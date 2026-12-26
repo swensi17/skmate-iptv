@@ -34,6 +34,41 @@ class LeftArchiveTest {
         assertEquals(now - 7_200_000L, recordedMoment(offsetSec = 7200, watchingMs = null, nowMs = now))
     }
 
+    private fun left(id: Long, wallMs: Long) = LeftArchive(
+        ChannelEntity(id = id, sourceId = 1, name = "ch", streamUrl = "http://archive.invalid/$id.ts"),
+        wallMs,
+    )
+
+    @Test
+    fun switchingToOtherChannelsKeepsThePlaceOfEveryArchiveLeft() {
+        var time = now
+        val places = ArchivePlaces { time }
+        places.leave(left(7, now - 5 * hour))
+        time += hour
+        places.leave(left(8, now - 2 * hour))
+        assertEquals(now - 5 * hour, places.of(7)?.wallMs)
+        assertEquals(6 * 3600, places.of(7)?.backSec(time))
+        assertEquals(now - 2 * hour, places.of(8)?.wallMs)
+        assertNull("never left in an archive", places.of(9))
+        places.leave(left(7, now - 4 * hour))
+        assertEquals("the last place counts", now - 4 * hour, places.of(7)?.wallMs)
+    }
+
+    @Test
+    fun aChannelPutLiveOrLeftLongAgoOrBarelyRewoundPlaysLive() {
+        var time = now
+        val places = ArchivePlaces { time }
+        places.leave(left(7, now - 5 * hour))
+        places.forget(7)
+        assertNull(places.of(7))
+        places.leave(left(8, now - 5 * hour))
+        places.leave(left(8, now - 60_000L))
+        assertNull("a minute back is no place to return to", places.of(8))
+        places.leave(left(9, now - 5 * hour))
+        time += ArchivePlaces.KEPT_MS + 1
+        assertNull("left long ago", places.of(9))
+    }
+
     @Test
     fun atLiveThereIsNoRecordedMoment() {
         assertNull(recordedMoment(offsetSec = null, watchingMs = null, nowMs = now))

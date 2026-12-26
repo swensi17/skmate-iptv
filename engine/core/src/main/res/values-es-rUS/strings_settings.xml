@@ -1342,6 +1342,9 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> segundos</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> segundos</item>
     </plurals>
+    <string name="settings_design">Diseño</string>
+    <string name="settings_design_description">El aspecto de los canales y del reproductor. DRM es una lista simple sobre la imagen; se regresa desde su menú.</string>
+    <string name="settings_design_failed">El diseño DRM no se abrió, se activó SkMate</string>
     <string name="settings_live_layout">Diseño de TV en vivo</string>
     <string name="settings_live_layout_description">Categorías en un panel o siempre en pantalla</string>
     <string name="settings_live_layout_stage">Escenario</string>

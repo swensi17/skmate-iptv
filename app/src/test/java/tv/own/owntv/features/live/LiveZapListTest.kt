@@ -81,6 +81,48 @@ class LiveZapListTest {
     }
 
     @Test
+    fun `the list opens on the playing channel after another category was looked at`() {
+        val h = Harness()
+        h.zap.armFromBrowse(list, title = "Favorites", key = LiveKey.Favorites, categoryId = null)
+        h.playing = 2
+        h.zap.armForKey(LiveKey.All, null, { (100L..102L).map(::channel) }) {}
+        h.await("the other category") { h.zap.key.value == LiveKey.All }
+        h.zap.backToPlaying(list[1])
+        assertEquals(list, h.zap.channels.value)
+        assertEquals(LiveKey.Favorites, h.zap.key.value)
+        assertEquals("Favorites", h.zap.title.value)
+        h.stop()
+    }
+
+    @Test
+    fun `a category still loading when the list closes does not take its place`() {
+        val h = Harness()
+        h.zap.armFromBrowse(list, title = "Favorites", key = LiveKey.Favorites, categoryId = null)
+        h.playing = 2
+        var release = false
+        h.zap.armForKey(LiveKey.All, null, {
+            while (!release) delay(2)
+            (100L..102L).map(::channel)
+        }) {}
+        h.zap.backToPlaying(list[1])
+        release = true
+        runBlocking { delay(100) }
+        assertEquals(list, h.zap.channels.value)
+        assertEquals(LiveKey.Favorites, h.zap.key.value)
+        h.stop()
+    }
+
+    @Test
+    fun `a channel whose list is not known opens its own category`() {
+        val h = Harness(category = list)
+        h.zap.armFromBrowse((100L..102L).map(::channel), title = "Sports", key = null, categoryId = 20)
+        h.playing = 2
+        h.zap.backToPlaying(list[1])
+        h.await("its category") { h.zap.channels.value == list }
+        h.stop()
+    }
+
+    @Test
     fun `looking at another category does not stop CH on the playing channel`() {
         val h = Harness()
         h.zap.armFromBrowse(list, title = "Favorites", key = LiveKey.Favorites, categoryId = null)

@@ -1288,6 +1288,9 @@
     <plurals name="settings_nav_hide_after_seconds">
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g>초</item>
     </plurals>
+    <string name="settings_design">디자인</string>
+    <string name="settings_design_description">채널과 플레이어의 모양입니다. DRM은 화면 위의 간단한 목록이며, 해당 메뉴에서 되돌아올 수 있습니다.</string>
+    <string name="settings_design_failed">DRM 디자인을 열지 못해 SkMate로 전환했습니다</string>
     <string name="settings_live_layout">실시간 TV 레이아웃</string>
     <string name="settings_live_layout_description">카테고리를 시트로 열거나 항상 표시</string>
     <string name="settings_live_layout_stage">스테이지</string>

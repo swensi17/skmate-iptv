@@ -57,6 +57,7 @@ import tv.own.owntv.features.setup.Onboarding
 import tv.own.owntv.features.shell.OwnTVShell
 import tv.own.owntv.features.shell.ShellViewModel
 import tv.own.owntv.ui.theme.BlurredBackdrop
+import tv.own.owntv.ui.components.exitAsBack
 import tv.own.owntv.ui.theme.LocalBackground
 import tv.own.owntv.ui.theme.LocalBlurredBackdrop
 import tv.own.owntv.ui.theme.LocalGlass
@@ -73,7 +74,10 @@ private const val BG_TAG = "BgImage"
 
 open class MainActivity : ComponentActivity() {
 
-    /** Esc on a keyboard (or the emulator's) is Back, as on the remote. */
+    /** The DRM design reads the remote itself while it is on the screen: a key is its own, whatever holds the focus. */
+    internal var keyDoor: ((android.view.KeyEvent) -> Boolean)? = null
+
+    /** Esc on a keyboard and Exit on a remote are Back (see [exitAsBack]). */
     @Suppress("RestrictedApi") // androidx.core marks the override restricted; the app is not in that library group
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
         if (event.action == android.view.KeyEvent.ACTION_DOWN) sleepReceiver.onKey()
@@ -87,13 +91,9 @@ open class MainActivity : ComponentActivity() {
             return true
         }
         if (menuPressedFiveTimes(event)) return true
-        if (dropRepeatThatOutrunsScreen(event)) return true
-        if (event.keyCode == android.view.KeyEvent.KEYCODE_ESCAPE) {
-            return super.dispatchKeyEvent(
-                android.view.KeyEvent(event.downTime, event.eventTime, event.action, android.view.KeyEvent.KEYCODE_BACK, event.repeatCount),
-            )
-        }
-        return super.dispatchKeyEvent(event)
+        val key = event.exitAsBack()
+        if (dropRepeatThatOutrunsScreen(key) || keyDoor?.invoke(key) == true) return true
+        return super.dispatchKeyEvent(key)
     }
 
     /**
@@ -206,6 +206,9 @@ open class MainActivity : ComponentActivity() {
 
         /** The fade between the top-level screens (the profile gate and the app). */
         private const val ScreenFadeMs = 320
+
+        /** "Who's watching?" among the screens; the ones before it make a profile. */
+        private const val SCREEN_GATE = 4
 
         /** Key repeats of a held Back that count as "hold to exit" (about a second). */
         private const val LONG_BACK_REPEATS = 12
@@ -445,6 +448,7 @@ open class MainActivity : ComponentActivity() {
         tv.own.owntv.ui.theme.MotionPrefs.init(this)
         tv.own.owntv.ui.theme.UpdatePrefs.init(this)
         tv.own.owntv.ui.theme.NumberingPrefs.init(this)
+        tv.own.owntv.device.Device.init(this)
         tv.own.owntv.ui.theme.HomePrefs.init(this)
         tv.own.owntv.ui.theme.ChannelViewPrefs.init(this)
         tv.own.owntv.ui.theme.ArchiveTagPrefs.init(this)
@@ -650,8 +654,10 @@ open class MainActivity : ComponentActivity() {
                     val path = bgImagePath
                     value = produceBlurredBackdrop(path, rootSizePx, supportsFrostPyramid)
                 }
+                // The size of the interface is a TV's setting: a phone has the system's own.
+                val mobile = tv.own.owntv.device.Device.mobile
                 CompositionLocalProvider(
-                    LocalDensity provides Density(
+                    LocalDensity provides if (mobile) base else Density(
                         base.density * UiZoom.factor(uiZoomPercent),
                         base.fontScale * UiFontScale.factor(fontCustomization.sizePercent),
                     ),
@@ -669,7 +675,10 @@ open class MainActivity : ComponentActivity() {
                     // until they are accepted; declining closes the app. Blank for the moment the answer is read.
                     val termsAccepted by viewModel.termsAccepted.collectAsStateWithLifecycle()
                     if (termsAccepted != true) {
-                        if (termsAccepted == false) {
+                        if (termsAccepted == false && mobile) {
+                            tv.own.owntv.features.mobile.MobileWindow()
+                            tv.own.owntv.features.mobile.start.MobileTerms(viewModel::acceptTerms) { finishAffinity() }
+                        } else if (termsAccepted == false) {
                             tv.own.owntv.features.setup.termsOfUseScreen(
                                 onAccept = viewModel::acceptTerms,
                                 onDecline = { finishAffinity() },
@@ -692,7 +701,9 @@ open class MainActivity : ComponentActivity() {
 
                         // A phone on Android 15 draws the app under its bars and the camera hole: the menu and the
                         // clock stood there. Nothing to keep clear on a TV, nor on older phones.
-                        val kept = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+                        val tvInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+                        val kept = if (mobile) WindowInsets(0) else tvInsets
+                        if (mobile) tv.own.owntv.features.mobile.MobileWindow()
                         Box(modifier = Modifier.fillMaxSize().windowInsetsPadding(kept)) {
                         val profile = activeProfileId
                         // Which screen is up, so moving between them (the gate → the app) fades instead of cutting.
@@ -716,6 +727,27 @@ open class MainActivity : ComponentActivity() {
                         when {
                             shown != screen -> Unit // the screen fading out keeps no live content
                             profile == null || !profilesLoaded -> Unit // active id / Room list loading
+                            mobile && shown < SCREEN_GATE -> tv.own.owntv.features.mobile.start.MobileOnboarding(
+                                firstRun = profile < 0L && !addingProfile,
+                                onDone = { id ->
+                                    if (addingProfile) {
+                                        gateSession.completeAddingProfile(id)
+                                    } else {
+                                        gateSession.authenticateProfile(id)
+                                    }
+                                },
+                                onCancel = { gateSession.cancelAddingProfile() },
+                            )
+                            mobile && shown == SCREEN_GATE -> tv.own.owntv.features.mobile.start.MobileProfileGate(
+                                onEnter = { id -> gateSession.authenticateProfile(id) },
+                                onAddProfile = { gateSession.startAddingProfile() },
+                            )
+                            mobile && shellReady -> tv.own.owntv.features.mobile.MobileShell(
+                                shell = viewModel, selected = selectedSection, visible = visibleSections,
+                                playlists = playlists, profile = activeProfileId,
+                                link = pendingDeepLink, onLinkConsumed = { pendingDeepLink = null },
+                                onSwitchProfile = { gateSession.requestSwitchProfile() }, onExit = { finish() },
+                            )
                             // Adding a profile from the gate → onboard the new profile.
                             addingProfile -> Onboarding(
                                 firstRun = false,

@@ -1315,6 +1315,9 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> sekund</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> sekunder</item>
     </plurals>
+    <string name="settings_design">Utseende</string>
+    <string name="settings_design_description">Utseendet på kanaler og spiller. DRM er en enkel liste over bildet, og du kommer tilbake fra menyen der.</string>
+    <string name="settings_design_failed">DRM-utseendet åpnet ikke, SkMate er slått på</string>
     <string name="settings_live_layout">Oppsett for Direkte-TV</string>
     <string name="settings_live_layout_description">Kategorier i et ark eller alltid på skjermen</string>
     <string name="settings_live_layout_stage">Scene</string>

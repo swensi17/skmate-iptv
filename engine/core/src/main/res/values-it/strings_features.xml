@@ -565,4 +565,15 @@
     <string name="settings_logo_source_description">Quali loghi mostrare per primi. Se un canale non ne ha lì, usa l’altra origine. I loghi scelti da te restano sempre</string>
     <string name="settings_logo_source_playlist">Dalla playlist</string>
     <string name="settings_logo_source_guide">Dalla guida TV</string>
+    <string name="mobile_playlist_link">Link della playlist</string>
+    <string name="mobile_import_rest">Film e serie si stanno ancora caricando in background. Puoi già guardare i canali.</string>
+    <string name="mobile_alpha">alfa</string>
+    <string name="mobile_file_not_playlist">Questo file non è una playlist</string>
+    <string name="mobile_xtream_line">Server, nome utente e password</string>
+    <string name="mobile_stalker_line">Indirizzo del portale e indirizzo MAC</string>
+    <string name="mobile_startup_last_section">L\'ultima sezione</string>
+    <string name="settings_device_mode">Tipo di dispositivo</string>
+    <string name="settings_device_mode_description">Quale interfaccia mostrare: per telecomando o touch</string>
+    <string name="settings_device_tv">TV</string>
+    <string name="settings_device_phone">Telefono o tablet</string>
 </resources>

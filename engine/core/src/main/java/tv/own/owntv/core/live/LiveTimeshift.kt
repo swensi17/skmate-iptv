@@ -108,16 +108,16 @@ class LiveTimeshift(
 
     /**
      * Put [ch] at [offsetSec] behind live (absolute, not relative — this is aiming, so a second pick
-     * from the "Go back to…" list must not stack on top of the first).
+     * from the "Go back to…" list must not stack on top of the first). [atOnce]: one deliberate aim, nothing to coalesce.
      */
-    fun beginAt(ch: ChannelEntity, offsetSec: Int) {
+    fun beginAt(ch: ChannelEntity, offsetSec: Int, atOnce: Boolean = false) {
         if (!canRewind(ch)) return
         noteLiveLag(ch)
         stoppedAt = null
         failed = null
         val off = archiveFloor(ch, offsetSec.coerceIn(1, reachSec(ch).coerceAtLeast(1)), towardLive = false)
         _offsetSec.value = off
-        scheduleLoad(ch, off)
+        scheduleLoad(ch, off, waitMs = if (atOnce) 0L else coalesceMs)
     }
 
     /**
@@ -275,14 +275,19 @@ class LiveTimeshift(
         return if (startsOnTheMinute && watching in start..asked) start + MINUTE_MS else asked
     }
 
-    private fun scheduleLoad(ch: ChannelEntity, offsetSec: Int, towardLive: Boolean = false) {
+    private fun scheduleLoad(
+        ch: ChannelEntity,
+        offsetSec: Int,
+        towardLive: Boolean = false,
+        waitMs: Long = coalesceMs,
+    ) {
         loadJob?.cancel()
         tickJob?.cancel()
         rewoundId = ch.id
         if (!ch.catchup && local != null) {
             // The saved copy: re-open it at the aimed instant. The follower below keeps the counters.
             loadJob = scope.launch {
-                delay(coalesceMs)
+                delay(waitMs)
                 val edge = local.liveEdgeWallMs() ?: nowMs()
                 localSettleUntil = nowMs() + LOCAL_SETTLE_MS
                 local.seek(edge - offsetSec * 1000L)
@@ -290,7 +295,7 @@ class LiveTimeshift(
             return
         }
         loadJob = scope.launch {
-            delay(coalesceMs) // coalesce rapid rewind/forward presses into one archive load
+            delay(waitMs) // coalesce rapid rewind/forward presses into one archive load
             val live = nowMs() - lagMs
             val asked = (live - offsetSec * 1000L).let { if (towardLive) ahead(it) else it }
             if (towardLive && live - asked < CatchupJumps.MIN_OFFSET_SEC * 1000L) {

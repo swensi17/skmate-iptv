@@ -45,6 +45,7 @@ class LiveTimeshiftTest {
         val effectiveStart: (Long) -> Long = { it },
         /** How far the live picture trails the clock. */
         var liveLagMs: Long? = null,
+        coalesceMs: Long = 20,
     ) {
         val scope = CoroutineScope(Dispatchers.Default)
         var now = 1_000_000_000L
@@ -60,7 +61,7 @@ class LiveTimeshiftTest {
             },
             onLiveEdge = { liveEdgeRequests++ },
             nowMs = { now },
-            coalesceMs = 20,
+            coalesceMs = coalesceMs,
             tickMs = 10,
             liveLagMs = { liveLagMs },
         )
@@ -116,6 +117,15 @@ class LiveTimeshiftTest {
         assertEquals(h.now - 138_000L, h.loads.last().first)
         // And "behind live" is measured against that picture: the archive at its start is 2 min behind it.
         h.await("the counter") { h.timeshift.offsetSec.value == 120 }
+        h.stop()
+    }
+
+    @Test
+    fun `a return to a channel's archive opens it without waiting for more presses`() {
+        val h = Harness(coalesceMs = 60_000)
+        h.timeshift.beginAt(channel, 900, atOnce = true)
+        h.await("the load") { h.loads.isNotEmpty() }
+        assertEquals(h.now - 900_000L, h.loads.single().first)
         h.stop()
     }
 

@@ -589,4 +589,15 @@
     <string name="settings_logo_source_description">Które logo pokazywać najpierw. Kanał bez logo w tym miejscu bierze je z drugiego źródła. Logo wybrane przez Ciebie zawsze zostaje</string>
     <string name="settings_logo_source_playlist">Z playlisty</string>
     <string name="settings_logo_source_guide">Z przewodnika TV</string>
+    <string name="mobile_playlist_link">Link do playlisty</string>
+    <string name="mobile_import_rest">Filmy i seriale wciąż wczytują się w tle. Kanały można już oglądać.</string>
+    <string name="mobile_alpha">alfa</string>
+    <string name="mobile_file_not_playlist">Ten plik nie jest playlistą</string>
+    <string name="mobile_xtream_line">Serwer, nazwa użytkownika i hasło</string>
+    <string name="mobile_stalker_line">Adres portalu i adres MAC</string>
+    <string name="mobile_startup_last_section">Ostatnia sekcja</string>
+    <string name="settings_device_mode">Typ urządzenia</string>
+    <string name="settings_device_mode_description">Który interfejs pokazać: dla pilota czy dotyku</string>
+    <string name="settings_device_tv">Telewizor</string>
+    <string name="settings_device_phone">Telefon lub tablet</string>
 </resources>

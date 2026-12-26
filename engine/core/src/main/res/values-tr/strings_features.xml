@@ -605,4 +605,15 @@
     <string name="settings_logo_source_description">Önce hangi logoların gösterileceği. Orada logosu olmayan kanal, diğer kaynaktan alır. Kendi seçtiğiniz logolar her zaman kalır</string>
     <string name="settings_logo_source_playlist">Oynatma listesinden</string>
     <string name="settings_logo_source_guide">TV rehberinden</string>
+    <string name="mobile_playlist_link">Oynatma listesi bağlantısı</string>
+    <string name="mobile_import_rest">Filmler ve diziler arka planda yüklenmeye devam ediyor. Kanalları şimdiden izleyebilirsiniz.</string>
+    <string name="mobile_alpha">alfa</string>
+    <string name="mobile_file_not_playlist">Bu dosya bir oynatma listesi değil</string>
+    <string name="mobile_xtream_line">Sunucu, kullanıcı adı ve parola</string>
+    <string name="mobile_stalker_line">Portal adresi ve MAC adresi</string>
+    <string name="mobile_startup_last_section">Son bölüm</string>
+    <string name="settings_device_mode">Cihaz türü</string>
+    <string name="settings_device_mode_description">Gösterilecek arayüz: kumanda veya dokunma için</string>
+    <string name="settings_device_tv">TV</string>
+    <string name="settings_device_phone">Telefon veya tablet</string>
 </resources>

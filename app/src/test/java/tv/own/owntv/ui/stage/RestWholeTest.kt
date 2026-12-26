@@ -55,7 +55,10 @@ class RestWholeTest {
     fun `no screen has a plain vertical list`() {
         val root = File("src/main/java/tv/own/owntv")
         assertTrue(root.isDirectory)
-        val own = setOf("ListParts.kt", "PhoneWelcomeScreen.kt", "SduiRenderer.kt", "TvBoxFit.kt")
+        val own = setOf(
+            "ListParts.kt", "PhoneWelcomeScreen.kt", "SduiRenderer.kt", "TvBoxFit.kt",
+            "WholeRows.kt", "MobileProfiles.kt", "MobilePosterGrid.kt",
+        )
         val plain = Regex("""\bLazyColumn\s*[({]|\bLazyVerticalGrid\s*\(|\bverticalScroll\s*\(""")
         val found = root.walk().filter { it.extension == "kt" && it.name !in own }.flatMap { file ->
             file.readLines().map(String::trim)

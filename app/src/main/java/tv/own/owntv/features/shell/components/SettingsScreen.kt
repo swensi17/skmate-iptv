@@ -107,6 +107,7 @@ import tv.own.owntv.core.theme.UiZoom
 import kotlin.math.roundToInt
 import java.io.File
 import java.util.Locale
+import tv.own.owntv.features.settings.deviceModeChoice
 import tv.own.owntv.ui.theme.labelRes
 import tv.own.owntv.ui.theme.primary
 
@@ -747,6 +748,7 @@ fun SettingsScreen(
             onClick = { tv.own.owntv.ui.theme.MotionPrefs.toggleAuto() },
         ),
         RootGroup("group_layout", stringResource(R.string.settings_group_layout), OwnTVIcon.LIST_GRID, stringResource(R.string.settings_group_summary_layout)),
+        designRootRow(settingsVm),
         navigationRootRow(settingsVm, navigationRowFocus) { saveScroll(); dialogReturn = navigationRowFocus; showNavigation = true },
         liveLayoutRootRow(settingsVm, liveLayoutRowFocus) { saveScroll(); dialogReturn = liveLayoutRowFocus; showLiveLayout = true },
         *stageLayoutRows(settingsVm, stageSettings) { saveScroll(); dialogReturn = it }.toTypedArray(),
@@ -960,7 +962,7 @@ fun SettingsScreen(
         ),
         // About and the error log live in More. A page of facts and a log are
         // not preferences; both are More rows now, opening the very same dialogs.
-    ).filterNot { it.key in RemovedRootKeys }.let { items ->
+    ).withDeviceMode().filterNot { it.key in RemovedRootKeys }.let { items ->
         val at = items.indexOfFirst { it.key == "group_content_metadata" }.takeIf { it >= 0 } ?: items.size
         items.take(at) + fixedCategoryItems + items.drop(at)
     }
@@ -1135,6 +1137,7 @@ fun SettingsScreen(
             ) { saveScroll(); dialogReturn = searchFieldFocus; showGuideDays = true },
             SettingsSearchEntry(stringResource(R.string.settings_group_sources), stringResource(R.string.settings_search_guide_logos), stringResource(R.string.settings_search_keywords_logos), OwnTVIcon.EPG, TileTone.SECONDARY) { open(SettingsTab.EPG) },
             SettingsSearchEntry(stringResource(R.string.settings_group_content_metadata), stringResource(R.string.settings_customize), stringResource(R.string.settings_search_keywords_customize), OwnTVIcon.SORT, TileTone.PRIMARY) { open(SettingsTab.CUSTOMIZE) },
+            designSearchEntry(settingsVm),
             navigationSearchEntry(settingsVm) { saveScroll(); dialogReturn = searchFieldFocus; showNavigation = true },
             liveLayoutSearchEntry(settingsVm) { saveScroll(); dialogReturn = searchFieldFocus; showLiveLayout = true },
             SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_live_opens_in), stringResource(R.string.settings_search_keywords_live_opens_in), OwnTVIcon.LIVE_TV, TileTone.PRIMARY) { saveScroll(); dialogReturn = searchFieldFocus; stageSettings.open = StageSettingsDialog.LIVE_OPENS_IN },
@@ -1903,6 +1906,43 @@ private fun VodLayoutDialog(
     )
 }
 
+/** The Layout group's first row: the app's own look, or the DRM one. OK turns it over, as the segments do. */
+@Composable
+private fun designRootRow(settingsVm: SettingsViewModel): RootRow {
+    val design by settingsVm.design.collectAsStateWithLifecycle()
+    return RootRow(
+        "design", TileTone.PRIMARY, OwnTVIcon.PALETTE,
+        title = stringResource(R.string.settings_design), desc = stringResource(R.string.settings_design_description),
+        chip = stringResource(designLabelRes(design)), chipTone = TileTone.PRIMARY,
+        onClick = settingsVm::nextDesign,
+    )
+}
+
+@Composable
+private fun designSearchEntry(settingsVm: SettingsViewModel): SettingsSearchEntry {
+    val design by settingsVm.design.collectAsStateWithLifecycle()
+    return SettingsSearchEntry(
+        stringResource(R.string.settings_group_layout), stringResource(R.string.settings_design),
+        stringResource(R.string.settings_search_keywords_live_layout), OwnTVIcon.PALETTE, TileTone.PRIMARY,
+        chip = stringResource(designLabelRes(design)), chipTone = TileTone.PRIMARY, onClick = settingsVm::nextDesign,
+    )
+}
+
+private fun designLabelRes(design: tv.own.owntv.core.settings.SettingsRepository.Design): Int = when (design) {
+    tv.own.owntv.core.settings.SettingsRepository.Design.SKMATE -> R.string.settings_design_skmate
+    tv.own.owntv.core.settings.SettingsRepository.Design.DRM -> R.string.settings_design_drm
+}
+
+@Composable
+private fun designExtra(vm: SettingsViewModel): RowExtra {
+    val design by vm.design.collectAsStateWithLifecycle()
+    val all = tv.own.owntv.core.settings.SettingsRepository.Design.entries
+    return RowExtra(
+        SettingValue.Segmented(all.map { stringResource(designLabelRes(it)) }, all.indexOf(design)),
+        onStep = { vm.nextDesign() }, onClick = vm::nextDesign,
+    )
+}
+
 /** The Layout group's Navigation row, built here to keep [SettingsScreen] under the JVM method-size limit. */
 @Composable
 private fun navigationRootRow(settingsVm: SettingsViewModel, focus: FocusRequester, onClick: () -> Unit): RootRow {
@@ -2439,6 +2479,7 @@ data class SettingsStart(val group: Int?, val search: Boolean) {
     internal companion object {
         /** Watching & recording, the page the recordings are opened from. */
         fun watching() = SettingsStart(SettingsGroup.WATCHING.ordinal, search = false)
+        fun sources() = SettingsStart(SettingsGroup.SOURCES.ordinal, search = false)
     }
 }
 
@@ -2936,6 +2977,18 @@ private data class RootRow(
     val showChevron: Boolean get() = chevron ?: key.startsWith("tab_")
 }
 
+/** The screen kind, after "close on sleep"; only a device with a touch panel has the choice. */
+@Composable
+private fun List<RootItem>.withDeviceMode(): List<RootItem> {
+    val choice = deviceModeChoice() ?: return this
+    val row = RootRow(
+        "device_mode", TileTone.SECONDARY, OwnTVIcon.PHONE, title = choice.title, desc = choice.line,
+        chip = choice.value, onClick = choice.next,
+    )
+    val at = indexOfFirst { it.key == tabRowKey(SettingsTab.STORAGE) }
+    return if (at < 0) this + row else take(at) + row + drop(at)
+}
+
 /** Settings › App: closing with the box's sleep. Not offered on a phone or a tablet. */
 @Composable
 private fun closeOnSleepRow(vm: SettingsViewModel): RootRow? {
@@ -3278,6 +3331,7 @@ private fun stageRowExtras(
             chosen = navStyle.ordinal,
             recommended = 1,
         ),
+        "design" to designExtra(vm),
         "live_layout" to RowExtra(
             SettingValue.Segmented(liveLayouts.map { stringResource(if (it == tv.own.owntv.core.settings.SettingsRepository.LiveLayout.STAGE) R.string.settings_live_layout_stage else R.string.settings_seg_separate) }, liveLayouts.indexOf(liveLayout)),
             onStep = { vm.setLiveLayout(cycle(liveLayouts, liveLayout, it)) },
@@ -3458,7 +3512,7 @@ private fun partDefs(group: SettingsGroup): List<PartDef> = when (group) {
         PartDef(R.string.settings_part_animation, OwnTVIcon.MOTION, emptySet()),
     )
     SettingsGroup.LAYOUT -> listOf(
-        PartDef(R.string.settings_part_navigation, OwnTVIcon.MENU, setOf("navigation", "live_layout", "live_opens_in", "tab_CH_NAV")),
+        PartDef(R.string.settings_part_navigation, OwnTVIcon.MENU, setOf("design", "navigation", "live_layout", "live_opens_in", "tab_CH_NAV")),
         PartDef(R.string.settings_part_lists, OwnTVIcon.LIST_GRID, emptySet()),
         PartDef(R.string.settings_part_categories, OwnTVIcon.LIST, FixedCategoryRowKeys.values.toSet()),
     )

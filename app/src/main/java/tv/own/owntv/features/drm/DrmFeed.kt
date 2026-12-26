@@ -1,0 +1,92 @@
+package tv.own.owntv.features.drm
+
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import tv.own.owntv.core.database.entity.ChannelEntity
+import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.features.live.LiveViewModel
+
+private const val SECOND_MS = 1_000L
+
+/**
+ * The DRM design's contract over the app's own live screen: the same channels, favourites, history, archive and
+ * player, read from [vm] and never kept a second time. Only changes go to the page.
+ */
+internal class DrmFeed(
+    private val vm: LiveViewModel,
+    private val settings: SettingsRepository,
+    shell: StateFlow<DrmShell>,
+    private val words: DrmWords,
+    private val scope: CoroutineScope,
+    private val act: DrmHands,
+) {
+    private var say: (String) -> Unit = {}
+    private val lists = DrmLists(vm, shell, words)
+    private val picture = DrmPicture(vm, shell, words)
+    private val guide = DrmGuide(vm, lists::get)
+
+    /** The page is up: it is told everything, then what changes. */
+    fun start(to: (String) -> Unit) {
+        say = to
+        scope.launch {
+            val last = vm.lastWatchedLiveChannel()?.takeIf { vm.isVisibleToActiveProfile(it) }
+            say(DrmSay.hello(words.language, settings.drmPrefs.first(), last?.id, vm.selectedKey.value.drmCode()))
+            launch { lists.run(say) }
+            launch { picture.run(this, say) }
+            launch { guide.run(say) }
+        }
+    }
+
+    fun heard(ask: DrmAsk) {
+        when (ask) {
+            is DrmAsk.Open -> open(ask)
+            is DrmAsk.OpenAt -> openAt(ask)
+            is DrmAsk.Favorite -> lists[ask.channel]?.let(vm::toggleFavorite)
+            is DrmAsk.Prefs -> scope.launch { settings.setDrmPrefs(ask.text) }
+            else -> if (!picture.heard(ask, say) && !guide.heard(ask, scope, say)) outside(ask)
+        }
+    }
+
+    /** What is not the live screen's but the app's around it. */
+    private fun outside(ask: DrmAsk) {
+        when (ask) {
+            DrmAsk.Ready -> act.ready()
+            is DrmAsk.Failed -> act.failed(ask.message)
+            DrmAsk.Leave -> act.leave()
+            is DrmAsk.Picture -> act.actions().picture(ask.box)
+            is DrmAsk.Playlist -> act.actions().playlist(ask.id)
+            DrmAsk.Reload -> act.actions().reload()
+            is DrmAsk.Settings -> act.actions().settings(ask.playlists)
+            DrmAsk.Exit -> act.actions().exit()
+            else -> Unit
+        }
+    }
+
+    private fun open(ask: DrmAsk.Open) {
+        val ch = lists[ask.channel] ?: return
+        val rail = lists.rail(ask.category)
+        picture.opens(ask.category)
+        // The channels screen stands on the same category when the design is changed back.
+        rail?.let { vm.select(it.key) }
+        vm.watchFullscreen(ch, rail?.list.orEmpty())
+        show(ch)
+    }
+
+    private fun openAt(ask: DrmAsk.OpenAt) {
+        val ch = lists[ask.channel] ?: return
+        picture.opens()
+        scope.launch {
+            val programme = if (ask.exact) null else guide.programmeAt(ch, ask.at)
+            val back = ((System.currentTimeMillis() - ask.at) / SECOND_MS).toInt()
+            if (programme != null) vm.playCatchupProgramme(ch, programme)
+            if (programme != null || (back > 0 && vm.playCatchupAt(ch, back))) show(ch)
+        }
+    }
+
+    /** With Live TV set to another player the channel went there: no full screen of ours opens over nothing. */
+    private fun show(ch: ChannelEntity) {
+        if (vm.opensHere(ch)) act.actions().watch()
+    }
+}

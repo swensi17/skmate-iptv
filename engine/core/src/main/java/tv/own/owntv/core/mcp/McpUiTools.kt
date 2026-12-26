@@ -265,6 +265,7 @@ internal class McpUiTools(
             "SUBTITLES" to "Subtitles.", "SETTINGS" to "Opens Settings: always kept, so a layout can be undone from the player.",
             "MINI_PLAYER" to "Floating mini player.", "MULTIVIEW" to "Multi-picture grid.", "AUDIO_ONLY" to "Sound-only mode.",
             "SLEEP_TIMER" to "Sleep timer.", "ASPECT" to "Picture fit / zoom.",
+            "SEARCH" to "Opens the app's search.",
             "EXIT" to "Closes the app, after a question.",
         )
 

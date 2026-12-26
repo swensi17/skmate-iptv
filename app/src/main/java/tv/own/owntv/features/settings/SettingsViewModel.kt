@@ -1134,6 +1134,15 @@ class SettingsViewModel(
     val liveLayout: StateFlow<tv.own.owntv.core.settings.SettingsRepository.LiveLayout> =
         settings.liveLayout.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.settings.SettingsRepository.LiveLayout.STAGE)
     fun setLiveLayout(layout: tv.own.owntv.core.settings.SettingsRepository.LiveLayout) { viewModelScope.launch { settings.setLiveLayout(layout) } }
+    val design: StateFlow<SettingsRepository.Design> =
+        settings.design.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsRepository.Design.SKMATE)
+    fun nextDesign() {
+        viewModelScope.launch {
+            val all = SettingsRepository.Design.entries
+            settings.setDesign(all[(settings.design.first().ordinal + 1) % all.size])
+        }
+    }
+
     val liveView: StateFlow<tv.own.owntv.core.settings.SettingsRepository.LiveView> =
         settings.liveView.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.settings.SettingsRepository.LiveView.LIST)
     fun setLiveView(view: tv.own.owntv.core.settings.SettingsRepository.LiveView) { viewModelScope.launch { settings.setLiveView(view) } }
