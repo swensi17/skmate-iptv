@@ -32,5 +32,6 @@ async function one(label, dist, design, extra = "") {
 // node speed.mjs <сборка> <повтор>: порядок дизайнов меняется от повтора к повтору
 const [which, turn] = [process.argv[2], Number(process.argv[3])]; fs.mkdirSync("out", { recursive: true });
 const [b, dist, extra] = which === "old" ? ["old", "pk/wgt", `S("skmate.shell.old","1");`] : ["обычная сборка", "web/apps/tv/dist", ""];
-for (const d of turn % 2 ? ["skmate", "drm"] : ["drm", "skmate"]) await one(`${b}, ${d}`, dist, d, extra);
-console.log(JSON.stringify(out)); fs.writeFileSync(`out/speed-${which}-${turn}.json`, JSON.stringify(out)); TV.close(); process.exit(Object.keys(out).length === 2 ? 0 : 1);
+const was = which === "old" ? "base/old" : "base/dist", RUNS = [["drm", dist, "drm"], ["drm 2.9.20", was, "drm"], ["skmate", dist, "skmate"]];
+for (let i = 0; i < 3; i++) { const [n, d, k] = RUNS[(i + turn) % 3]; await one(`${b}, ${n}`, d, k, extra); }
+console.log(JSON.stringify(out)); fs.writeFileSync(`out/speed-${which}-${turn}.json`, JSON.stringify(out)); TV.close(); process.exit(Object.keys(out).length === 3 ? 0 : 1);
