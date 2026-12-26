@@ -55,7 +55,7 @@ export function DrmPicture(p: Props) {
     userAgent: settings.userAgent, engine: settings.engine, openTimeoutMs: settings.openTimeout * 1000, autoRestart: settings.autoRestart,
     bufferSeconds: archive ? settings.vodBuffer : settings.buffer,
     tuneBudgetMs: archive ? 0 : Math.max(0, settings.tuneTimeoutPerPlaylist[p.playlistId] ?? settings.tuneTimeout) * 1000,
-    log: settings.playbackLog, trackKey: key, explain: true, live: !archive,
+    log: settings.playbackLog, trackKey: key, explain: true, live: !archive, small: p.box !== null,
     onLostPlace: (s) => { openAt.current(from + s * 1000); },
   }, mirrors);
   const [zoom, setZoom] = useState<ZoomMode>("fit");
