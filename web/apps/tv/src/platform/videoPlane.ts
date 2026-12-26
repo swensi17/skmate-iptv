@@ -10,13 +10,18 @@ import { repaintVideo } from "./repaint";
  * and paints the page colour on a layer behind it, with a hole cut exactly where each playing <video> is: `--video-hole`).
  * While nothing plays (opening, a switch, an error) the page keeps its own opaque background, so no lilac or black flashes.
  * Short stalls ("waiting") do not end it, they would make the picture flicker.
- * Samsung's own player (AVPlay) draws on the same plane while the page's <video> stays empty and hidden: its <object>
- * stands for the picture (PLANE_ATTR). Unseen here, the page stayed opaque over it: sound and a black screen.
+ * Samsung's own player (AVPlay) draws on the same plane while the page's <video> stays empty and hidden, marked with
+ * PLANE_ATTR. Unseen here, the page stayed opaque over it: sound and a black screen.
+ * The window a picture stands in (the preview, the guide, the search) has a black ground and the channel's logo of its
+ * own: it carries SEE_ATTR while the picture is there, and the styles take them away (#5053, #5160).
  */
+export const SEE_ATTR = "data-see";
+
 /** True when the element can really be seen: no ancestor is hidden, transparent or off the screen (a screen left behind keeps its <video> playing for a moment). */
 function shown(v: HTMLElement, r: DOMRect): boolean {
   if (r.right <= 0 || r.bottom <= 0 || r.left >= window.innerWidth || r.top >= window.innerHeight) return false;
-  for (let el: HTMLElement | null = v, depth = 0; el && depth < 12; el = el.parentElement, depth++) {
+  // Samsung's own player hides the video it draws for: what is around it tells.
+  for (let el: HTMLElement | null = v.getAttribute(PLANE_ATTR) ? v.parentElement : v, depth = 0; el && depth < 12; el = el.parentElement, depth++) {
     const cs = window.getComputedStyle(el);
     if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) < 0.05) return false;
   }
@@ -53,6 +58,7 @@ export function installVideoPlane(root: HTMLElement = document.documentElement, 
   let last = "";
   let strips: HTMLDivElement[] = [];
   let pageColor = "";
+  let frames: HTMLElement[] = [];
   // A weak Tizen box paid a style walk up twelve ancestors for every picture twice a second, over playing video and the
   // list scrolling: a picture that stays where it was keeps its answer, and the walk runs again on an event or every 2 s.
   // Only a picture that is seen: one still fading in was taken for hidden for those 2 s, its sound playing already.
@@ -63,9 +69,7 @@ export function installVideoPlane(root: HTMLElement = document.documentElement, 
     const deep = fresh !== false || ++tick % DEEP_EVERY === 0;
     const vs: HTMLElement[] = [];
     const videos = document.getElementsByTagName("video");
-    for (let i = 0; i < videos.length; i++) { const v = videos[i]; if (v && !v.paused && !v.ended && v.readyState >= 3 && v.videoWidth) vs.push(v); }
-    const objects = document.getElementsByTagName("object");
-    for (let i = 0; i < objects.length; i++) { const x = objects[i]; if (x && x.getAttribute(PLANE_ATTR)) vs.push(x); }
+    for (let i = 0; i < videos.length; i++) { const v = videos[i]; if (v && (v.getAttribute(PLANE_ATTR) || !v.paused && !v.ended && v.readyState >= 3 && v.videoWidth)) vs.push(v); }
     const holes: string[] = [];
     const open: HTMLElement[] = [];
     let first: { x1: number; y1: number; x2: number; y2: number } | null = null;
@@ -83,6 +87,10 @@ export function installVideoPlane(root: HTMLElement = document.documentElement, 
       open.push(v);
       if (!first) first = { x1, y1, x2, y2 };
     }
+    const now = open.map((v) => v.parentElement).filter((x): x is HTMLElement => x !== null);
+    frames.forEach((f) => { if (now.indexOf(f) < 0) f.removeAttribute(SEE_ATTR); });
+    now.forEach((f) => { if (frames.indexOf(f) < 0) f.setAttribute(SEE_ATTR, "on"); });
+    frames = now;
     const key = holes.join("|");
     if (key === last) return;
     last = key;
@@ -93,11 +101,11 @@ export function installVideoPlane(root: HTMLElement = document.documentElement, 
     if (light) strips = frameAround(strips, holes.length ? first : null, pageColor || "#232629");
     if (!holes.length) { root.classList.remove("video-on"); root.style.removeProperty("--video-hole"); return; }
     root.style.setProperty("--video-hole", `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${holes.join(", ")})`);
-    const opened = !root.classList.contains("video-on");
     root.classList.add("video-on");
     // A Samsung live stream may name its size only after "playing": the hole opens then, later than the redraws that
     // follow "playing", and the plane stayed blank under it until something else on the page was drawn (#4398).
-    if (opened) open.forEach((v) => repaintVideo(v));
+    // So does a picture that moved: into the channel list's window and back (#5273).
+    open.forEach((v) => repaintVideo(v));
   };
   for (const ev of ["playing", "pause", "ended", "emptied", "error", "abort", "loadeddata", "resize"]) document.addEventListener(ev, sync, true);
   window.addEventListener("resize", sync);

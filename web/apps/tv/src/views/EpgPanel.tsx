@@ -164,7 +164,6 @@ export function EpgPanel(p: Props) {
       {autoGuides.map((g) => row(`auto:${g.url}`, g.name, g.url, false))}
       {s.epgSources.map((x) => row(x.id, x.name, x.url, true))}
       <SHeading text={t("sa_settings_epg_catalog")} />
-      <SNote title="" body={t("sa_settings_epg_catalog_description")} />
       {EPG_CATALOG.map((g) => (
         <SRow key={g.url} id={`epgc-${g.url}`} icon="EPG" title={g.name} end={<Toggle on={catalogOn(g.url)} />}
           onOk={() => toggleCatalog(g.url, g.name)} />

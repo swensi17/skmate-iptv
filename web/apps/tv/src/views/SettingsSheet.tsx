@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useContext } from "preact/hooks";
-import { Drawer, focusFirst, Icon, isBack, useLayout, useOwnBack, typingOwnsBack } from "@skmate/ui";
+import { keepRowsWhole, Drawer, focusFirst, Icon, isBack, useLayout, useOwnBack, typingOwnsBack } from "@skmate/ui";
 import type { GuideData, SourceOutcome } from "@skmate/epg";
-import type { Channel } from "@skmate/core";
+import type { Channel, PlaylistKind } from "@skmate/core";
 import { t, type Key } from "../i18n";
 import { desktop, usePlayers } from "../state/desktop";
 import type { PlaylistEntry, PlaylistStore } from "../state/playlists";
@@ -19,24 +19,27 @@ import { Confirm } from "./Confirm";
 import { EpgPanel, epgSourceCount } from "./EpgPanel";
 import { PlaylistsPanel } from "./PlaylistsPanel";
 import { ProfilesPanel } from "./ProfilesPanel";
-import { SheetCtx, SHeading, SIcon, SNote, SRow, EditorLayer, tf, type SheetApi, OverSheet } from "./SettingsKit";
+import { SheetCtx, SHeading, SIcon, SNote, SRow, EditorLayer, type SheetApi, OverSheet } from "./SettingsKit";
 import {
   BrowsingPage, ChNavPage, DnsPage, FontsPage, GlassPage, GuideWidthPage, LanguagePage, MenusPage, MetadataPage, NotHerePage, PanelWidthPage,
   ProxyPage, SyncPage, WeatherPage,
 } from "./SettingsPages";
 import { HelpPage } from "./HelpPages";
-import { buildRows, GROUP_ITEMS, homeGroup, type Confirmation, type RowDef } from "./SettingsRows";
+import { InlineField } from "./InlineField";
+import { findSettings } from "./settingsSearch";
+import { buildRows, GROUP_ITEMS, type Confirmation, type RowDef } from "./SettingsRows";
 import { SyncDialog } from "./SyncDialog";
 import { UpdatePopup } from "./UpdateDialog";
 import "./settings.css";
 import "./compact.css";
 import { DuoMark } from "./DuoMark";
+import { DUO } from "./duoIcons";
 import { canExit, exitApp } from "../platform";
 
 /** The sheet's pages: the twelve groups, the lower block of the list, and "playlists" (opened straight from a screen). */
 export type Page =
   | "quick" | "profile" | "sources" | "guide" | "appearance" | "layout" | "content" | "player" | "picture" | "live" | "watching" | "app"
-  | "backup" | "sync" | "help" | "about" | "playlists";
+  | "search" | "backup" | "sync" | "help" | "about" | "playlists";
 
 /** The list (MorePages.kt SettingsCards + MoreScreen.kt extras): icon and the short name, which is also the page title. */
 const GROUPS: Array<{ id: Page; icon: string; title: Key }> = [
@@ -62,7 +65,7 @@ const EXTRAS: Array<{ id: Page; icon: string; title: Key }> = [
 ];
 /** A page's title where it differs from its line in the list (MoreScreen.kt InSheet titles). */
 const PAGE_TITLE: Partial<Record<Page, Key>> = {
-  backup: "sa_settings_backup_restore", sync: "sa_local_sync_title", about: "sa_settings_about", playlists: "sa_settings_playlists",
+  search: "navSearch", backup: "sa_settings_backup_restore", sync: "sa_local_sync_title", about: "sa_settings_about", playlists: "sa_settings_playlists",
 };
 /** The rows that open a page of their own, and that page's title. */
 const SUBS: Record<string, Key> = {
@@ -74,10 +77,6 @@ const SUBS: Record<string, Key> = {
   // screens 2.5.4: the recording rows (a TV browser cannot record): their page says it is only in the Android TV app.
   rec_reserve: "sa_settings_recording_reserve", rec_watching: "sa_settings_record_watching",
   rec_pre_roll: "sa_settings_recording_pre_roll", rec_post_roll: "sa_settings_recording_post_roll",
-};
-/** "Закреплено из раздела «…»" names the full group (SettingsGroup.titleRes). */
-const GROUP_NAME: Record<string, Key> = {
-  guide: "sa_settings_short_guide", layout: "sa_settings_short_layout", player: "sa_settings_vp_cat_player", picture: "sa_settings_vp_cat_picture", live: "sa_settings_live_tv", watching: "sa_settings_group_watching_recording",
 };
 
 interface Props {
@@ -91,11 +90,11 @@ interface Props {
   onChange: (s: Settings) => void;
   store: PlaylistStore;
   status: Status;
-  onAddPlaylist: (input: string, name?: string) => string | null;
-  onAddPlaylistFile: (name: string, text: string) => Promise<string | null>;
+  onAddPlaylist: (input: string, name?: string, kind?: PlaylistKind) => string | null;
+  onAddPlaylistFile: (name: string, text: string, kind?: PlaylistKind) => Promise<string | null>;
   onSelectPlaylist: (id: string) => void;
   onRefreshPlaylist: () => void;
-  onEditPlaylist: (id: string, name: string, url: string) => string | null;
+  onEditPlaylist: (id: string, name: string, url: string, kind?: PlaylistKind) => string | null;
   onAskDeletePlaylist: (id: string) => void;
   onAskReset: () => void;
   guide: { data: GuideData; status: GuideStatus; outcomes: SourceOutcome[]; linked: number; onRefresh: () => void; onClear: () => void };
@@ -132,11 +131,15 @@ export function SettingsSheet(p: Props) {
   const players = usePlayers();
   const [sub, setSub] = useState<string | null>(null);
   const [editor, setEditor] = useState<string | null>(null);
+  /** What is looked for on the search page. */
+  const [query, setQuery] = useState("");
   const [pinMenu, setPinMenu] = useState<string | null>(null);
   const [ask, setAsk] = useState<Confirmation | null>(null);
   const [updating, setUpdating] = useState(false);
   const [picking, setPicking] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  /** The name of the editor open over the rows. */
+  const [over, setOver] = useState<string | null>(null);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [dialogs, setDialogs] = useState<HTMLElement | null>(null);
   const backs = useRef<Array<() => void>>([]);
@@ -167,7 +170,7 @@ export function SettingsSheet(p: Props) {
   }, closeEditor);
 
   const api: SheetApi = useMemo(() => ({
-    closeEditor: () => undefined, focus, slot: null, dialogs: null,
+    closeEditor: () => undefined, focus, slot: null, dialogs: null, head: setOver,
     pushBack: (fn: () => void) => { backs.current.push(fn); return () => { backs.current = backs.current.filter((x) => x !== fn); }; },
   }), []);
   api.closeEditor = closeEditor;
@@ -216,7 +219,7 @@ export function SettingsSheet(p: Props) {
 
   // A page opens on its first control; back on the list, the focus is on the line just left.
   useEffect(() => {
-    setSub(null); setEditor(null);
+    setSub(null); setEditor(null); setQuery("");
     if (!p.show) return;
     if (page) left.current = page === "playlists" ? left.current : page;
     setTimeout(() => {
@@ -232,26 +235,19 @@ export function SettingsSheet(p: Props) {
     setTimeout(() => { if (body.current) body.current.scrollTop = 0; (body.current?.querySelector<HTMLElement>("[data-focus]:not([aria-disabled])") ?? body.current?.querySelector<HTMLElement>("[data-focus]"))?.focus(); }, 0);
   }, [sub]);
 
-  /** Keep one row of room ahead of the focused row (LiveStage.kt edgeScrollSpec). */
+  /** One row of room ahead of the focused row (LiveStage.kt edgeScrollSpec), the list always from a whole row. */
   const onFocusIn = (e: FocusEvent) => {
     const box = body.current;
     const el = e.target as HTMLElement;
     if (!box || !box.contains(el)) return;
     if (el.dataset.focus) lastFocus.current = el.dataset.focus;
-    let top = 0;
-    for (let n: HTMLElement | null = el; n && n !== box; n = n.offsetParent as HTMLElement | null) top += n.offsetTop;
-    const room = 92;
-    const bottom = top + el.offsetHeight;
-    if (top - room < box.scrollTop) box.scrollTop = Math.max(0, top - room);
-    else if (bottom + room > box.scrollTop + box.clientHeight) box.scrollTop = bottom + room - box.clientHeight;
+    keepRowsWhole(box, el);
   };
 
   const okOf = (r: RowDef) => r.ok ?? (r.editor ? () => setEditor(r.key) : SUBS[r.key] ? () => setSub(r.key) : undefined);
   const rowView = (r: RowDef, inQuick = false) => {
-    const home = homeGroup(r.key);
-    const line = inQuick && r.key.startsWith("vp_") && home && GROUP_NAME[home] ? tf("sa_settings_pinned_from", t(GROUP_NAME[home]!)) : r.line;
     return (
-      <SRow key={r.key} id={`row-${r.key}`} icon={r.icon} title={r.title} line={line} end={r.end} disabled={r.disabled}
+      <SRow key={r.key} id={`row-${r.key}`} icon={r.icon} title={r.title} line={r.line} end={r.end} disabled={r.disabled}
         pinned={!inQuick && s.quickPinned.includes(r.key)} marked={editor === r.key}
         onOk={okOf(r)} onStep={r.step} onHold={r.pin ? () => setPinMenu(r.key) : undefined} />
     );
@@ -275,6 +271,20 @@ export function SettingsSheet(p: Props) {
     const shown = s.quickPinned.map((k) => rows[k]).filter((r): r is RowDef => !!r && !r.hidden);
     if (shown.length === 0) return <SNote title={t("sa_settings_quick_empty_title")} body={t("sa_settings_quick_empty_hint")} />;
     return shown.map((r) => rowView(r, true));
+  };
+
+  const groupTitle = (g: string | null): Key | undefined => GROUPS.find((x) => x.id === g)?.title;
+  const searchRows = () => {
+    const found = findSettings(query, rows);
+    const pages = query.trim() ? [...GROUPS, ...EXTRAS].filter((g) => !GROUP_ITEMS[g.id] && t(g.title).toLowerCase().indexOf(query.trim().toLowerCase()) >= 0) : [];
+    return (
+      <>
+        <InlineField id="set-find" icon="SEARCH" label={t("navSearch")} value={query} autoOpen={!query} maxLength={40} onInput={setQuery} onCommit={setQuery} />
+        {found.map((f, i) => [<SHeading key={`f${i}`} text={t(groupTitle(f.group) ?? "sa_common_nav_settings")} />, ...f.keys.map((k) => rowView(rows[k]!))])}
+        {pages.map((g) => <Line key={g.id} id={`find-${g.id}`} icon={g.icon} mark={g.id} title={t(g.title)} onClick={() => p.onPage(g.id)} />)}
+        {query.trim() && found.length === 0 && pages.length === 0 ? <SNote title={t("gssNothingFound", { q: query.trim() })} /> : null}
+      </>
+    );
   };
 
   const subPage = (k: string) => {
@@ -311,6 +321,7 @@ export function SettingsSheet(p: Props) {
     if (sub) return subPage(sub);
     switch (pg) {
       case "quick": return quickRows();
+      case "search": return searchRows();
       case "profile": return (
         <ProfilesPanel book={p.book} onSwitch={p.onSwitchProfile} onAdd={p.onAddProfile} onRename={p.onRenameProfile} onAskDelete={p.onAskDeleteProfile}
           onSetPin={p.onSetPin} onRemovePin={p.onRemovePin} onToggleKids={p.onToggleKids}
@@ -326,9 +337,9 @@ export function SettingsSheet(p: Props) {
     }
   };
 
-  const title = sub ? t(SUBS[sub] ?? "sa_common_nav_settings")
+  const title = over ?? (sub ? t(SUBS[sub] ?? "sa_common_nav_settings")
     : page ? t(PAGE_TITLE[page] ?? [...GROUPS, ...EXTRAS].find((g) => g.id === page)?.title ?? "sa_common_nav_settings")
-      : t("sa_common_nav_settings");
+      : t("sa_common_nav_settings"));
   const editorRow = editor ? rows[editor] : undefined;
   // A phone has no Back key of its own on the screen: the head carries it (a close cross on the first page).
   const { compact } = useLayout();
@@ -342,6 +353,7 @@ export function SettingsSheet(p: Props) {
 
   const list = (
     <>
+      <Line id="sheet-search" icon="SEARCH" title={t("navSearch")} onClick={() => p.onPage("search")} />
       {GROUPS.filter((g) => { const items = GROUP_ITEMS[g.id]; return !items || items.length === 0 || items.some((it) => typeof it === "string" && rows[it] && !rows[it]!.hidden); }).map((g) => <Line key={g.id} id={`sheet-${g.id}`} icon={g.icon} title={t(g.title)} onClick={() => p.onPage(g.id)} />)}
       {EXTRAS.map((g) => <Line key={g.id} id={`sheet-${g.id}`} icon={g.icon} title={t(g.title)} onClick={() => p.onPage(g.id)} />)}
       <Line id="sheet-switch" icon="PERSON" mark="profile" title={t("sa_more_profile_switch")} onClick={() => setPicking(true)} />
@@ -355,9 +367,9 @@ export function SettingsSheet(p: Props) {
         <Drawer
           variant="sheet" label={title} onClose={() => (page ? p.onBack() : p.onClose())} closing={!p.show} returnFocus
           // 2.5.8: How to use has no title of its own: the questions start at once.
-          title={page === "help" && !sub && !compact ? undefined : title}
+          title={page === "help" && !sub && !over && !compact ? undefined : title}
           className={page && !sub ? `set-page-${page}` : undefined}
-          tools={compact && !page ? navButton : page === "about" && !sub ? <span class="set-version">{__APP_VERSION__.split("-")[0]}</span> : undefined}
+          tools={compact && !page ? navButton : page === "about" && !sub && !over ? <span class="set-version">{__APP_VERSION__.split("-")[0]}</span> : undefined}
         >
           <div class="set-body-wrap">
             <div class={`st-sheet-body${page === "about" ? " flush" : ""}`} ref={body} onFocusIn={onFocusIn as never}>
@@ -390,7 +402,7 @@ export function SettingsSheet(p: Props) {
 function Line(p: { id: string; icon: string; title: string; onClick: () => void; mark?: string }) {
   return (
     <button class="st-focusable st-line" data-focus={p.id} onClick={p.onClick}>
-      <span class="st-line-icon duo-box"><DuoMark name={p.mark ?? p.id.replace("sheet-", "")} size={40} /></span>
+      <span class="st-line-icon duo-box">{DUO[p.mark ?? p.id.replace("sheet-", "")] ? <DuoMark name={p.mark ?? p.id.replace("sheet-", "")} size={40} /> : <SIcon name={p.icon} size={36} />}</span>
       <span class="st-line-text">{p.title}</span>
     </button>
   );

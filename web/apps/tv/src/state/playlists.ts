@@ -1,4 +1,7 @@
-export interface PlaylistEntry { id: string; name: string; url: string }
+import type { PlaylistKind } from "@skmate/core";
+
+/** [kind]: what the viewer said is in it; absent: told by its entries. */
+export interface PlaylistEntry { id: string; name: string; url: string; kind?: PlaylistKind }
 
 import { scoped } from "./scope";
 
@@ -84,16 +87,17 @@ const SEQ_KEY = "skmate.playlistSeq.v1";
 function lastId(): number { try { return Number(localStorage.getItem(scoped(SEQ_KEY))) || 0; } catch { return 0; } }
 
 /** Adds a playlist; the same link twice is one playlist. */
-export function addPlaylist(list: readonly PlaylistEntry[], url: string, name?: string): PlaylistEntry[] {
-  if (list.some((p) => p.url === url)) return [...list];
+const withKind = (p: PlaylistEntry, kind: PlaylistKind): PlaylistEntry => { const { kind: _, ...rest } = p; return kind === "auto" ? rest : { ...rest, kind }; };
+export function addPlaylist(list: readonly PlaylistEntry[], url: string, name?: string, kind?: PlaylistKind): PlaylistEntry[] {
+  if (list.some((p) => p.url === url)) return kind ? list.map((p) => (p.url === url ? withKind(p, kind) : p)) : [...list];
   const id = String(Math.max(lastId(), ...list.map((p) => Number(p.id) || 0)) + 1);
-  return [...list, { id, name: name?.trim() || nameFromUrl(url), url }];
+  return [...list, withKind({ id, name: name?.trim() || nameFromUrl(url), url }, kind ?? "auto")];
 }
 
 /** A playlist with a new name and link; null when the link is already another playlist's. The id (and so the cache and the active mark) stays. */
-export function updatePlaylist(list: readonly PlaylistEntry[], id: string, name: string, url: string): PlaylistEntry[] | null {
+export function updatePlaylist(list: readonly PlaylistEntry[], id: string, name: string, url: string, kind?: PlaylistKind): PlaylistEntry[] | null {
   if (list.some((p) => p.id !== id && p.url === url)) return null;
-  return list.map((p) => (p.id === id ? { ...p, name: name.trim() || nameFromUrl(url), url } : p));
+  return list.map((p) => (p.id === id ? withKind({ ...p, name: name.trim() || nameFromUrl(url), url }, kind ?? p.kind ?? "auto") : p));
 }
 
 export function removePlaylist(list: readonly PlaylistEntry[], id: string): PlaylistEntry[] {

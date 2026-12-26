@@ -1,6 +1,6 @@
 /*
  * The new marks of the Settings list: the outlines of the Solar icon set by 480 Design, in the text colour
- * (https://github.com/480-Design/Solar-Icon-Set), CC BY 4.0, named in About. Paths as published (800-unit boxes);
+ * (https://github.com/480-Design/Solar-Icon-Set), CC BY 4.0, named in public/licenses.txt. Paths as published (800-unit boxes);
  * `exit` (a power mark) is drawn here in the same 50-unit line.
  */
 export interface DuoIcon { viewBox: string; paths: ReadonlyArray<readonly [d: string, evenOdd: number, transform: string]> }

@@ -143,9 +143,9 @@
   var T = { typed: "Key on the TV screen", afterTyped: "Confirm on the TV. If its code changed instead, the key was mistyped: enter the new code and key.", afterOpen: "Confirm on the TV. If nothing shows there, update the app on the TV or scan its QR.", confirm: "Confirm on the TV", tag: "Playlist to TV", link: "Link", server: "Server", user: "Login", pass: "Password", url: "Playlist address",
     name: "Name (optional)", oldBrowser: "Update your browser to send securely.", tagDefault: "Playlist to TV", badAddr: "Check the address, e.g. http://server.com:8080", badLink: "Check the link: it must be a web address", send: "Send to the TV", sent: "Sent", again: "Send another",
     unknown: "This code no longer works. Open the window on the TV again and scan the new QR.", busy: "Too many tries, wait a few minutes.",
-    bad: "Check the address.", net: "No connection, try again.", seal: "The link is damaged. Scan the QR on the TV again.", sending: "Sending…" };
+    bad: "Check the address.", off: "The phone has no internet. Connect it and send again.", net: "The phone could not reach the SkMate service. Turn on a VPN, or switch between Wi-Fi and mobile data, and send again. Or type the playlist in on the TV itself.", seal: "The link is damaged. Scan the QR on the TV again.", sending: "Sending…" };
   var R = { confirm: "Подтвердите на телевизоре", afterTyped: "Подтвердите на телевизоре. Если вместо этого там сменился код, ключ введён с ошибкой: введите новые код и ключ.", afterOpen: "Подтвердите на телевизоре. Если там ничего не появилось, обновите на нём приложение или отсканируйте QR.", unknown: "Этот код больше не действует. Откройте окно на телевизоре заново и отсканируйте новый QR.", busy: "Слишком много попыток, подождите несколько минут.",
-    bad: "Проверьте адрес.", net: "Нет связи, попробуйте ещё раз.", seal: "Ссылка повреждена, отсканируйте QR на телевизоре заново.", sending: "Отправляем…", send: "Отправить на телевизор", oldBrowser: "Обновите браузер: без него нельзя отправить безопасно.", tagDefault: "Плейлист на ТВ" };
+    bad: "Проверьте адрес.", off: "На телефоне нет интернета. Подключите его и отправьте ещё раз.", net: "Телефон не смог связаться с сервисом SkMate. Включите VPN или переключитесь с Wi-Fi на мобильный интернет (или обратно) и отправьте ещё раз. Либо введите плейлист прямо на телевизоре.", seal: "Ссылка повреждена, отсканируйте QR на телевизоре заново.", sending: "Отправляем…", send: "Отправить на телевизор", oldBrowser: "Обновите браузер: без него нельзя отправить безопасно.", tagDefault: "Плейлист на ТВ" };
   if (en) { document.documentElement.lang = "en"; document.getElementById("code").setAttribute("aria-label", "Code on the TV screen"); document.querySelectorAll("[data-t]").forEach(function (el) { var k = el.getAttribute("data-t"); if (T[k]) el.textContent = T[k]; }); }
   var say = function (k) { return en ? T[k] : R[k]; };
   var $ = function (id) { return document.getElementById(id); };
@@ -287,9 +287,12 @@
     var why = "net", short = !key && !!typed();
     $("after").textContent = say(key ? "confirm" : short ? "afterTyped" : "afterOpen");
     // A short drop of a phone's network (a lift, a switch between Wi-Fi and mobile data) is tried once more by itself.
+    // A network that swallows the request says nothing at all: after 12 s that is an answer too, and is not waited for twice.
     var post = function (body, left) {
-      return fetch("https://nutrokstore.xyz/skmate/tv/pair/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: sendCode, payload: body }) })
-        .catch(function (e) { if (left > 0) return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return post(body, left - 1); }); throw e; });
+      var silent = false, late;
+      return Promise.race([new Promise(function (ok, no) { late = setTimeout(function () { silent = true; no(new Error("silent")); }, 12000); }), fetch("https://nutrokstore.xyz/skmate/tv/pair/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: sendCode, payload: body }) })])
+        .then(function (r) { clearTimeout(late); return r; })
+        .catch(function (e) { clearTimeout(late); if (left > 0 && !silent) return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return post(body, left - 1); }); throw e; });
     };
     // A key the browser cannot read (a link cut short on the way) is said as such, not as a network fault.
     (key || short ? seal(payload, sendCode).catch(function (e) { why = "seal"; throw e; }) : Promise.resolve(payload))
@@ -301,7 +304,7 @@
         // A sealed link is for its own code only: after a stale one the TV's new QR is needed, a typed number would not open.
         if (r.status === 404 && !key) { code.hidden = false; code.value = ""; tk.value = ""; setTag(); code.focus(); refresh(); st.textContent = say("unknown"); }
       })
-      .catch(function () { go.textContent = say("send"); go.disabled = !ready(); haptic("err"); st.textContent = say(why); });
+      .catch(function () { go.textContent = say("send"); go.disabled = !ready(); haptic("err"); st.textContent = say(why === "net" && navigator.onLine === false ? "off" : why); });
   };
 })();
 </script>

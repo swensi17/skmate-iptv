@@ -102,8 +102,10 @@ export interface DrmHost {
   zoom(done: (name: string) => void): void;
   tracks(kind: DrmTrackKind, done: (list: readonly DrmTrack[]) => void): void;
   pickTrack(kind: DrmTrackKind, id: string | null): void;
-  /** Where the picture goes; null for the whole screen. */
-  picture(box: DrmBox | null): void;
+  /** Where the picture goes; null for the whole screen. [open]: a page or a programme's words stand over it. */
+  picture(box: DrmBox | null, open: boolean): void;
+  /** The design was taken off the memory while its channel played and is wanted again: it comes back to the bare picture. */
+  again?: boolean;
 
   favorite(id: string): void;
   /** Puts a channel of the category [key] before the channel [before], null for the end: the order the app's own lists keep. */

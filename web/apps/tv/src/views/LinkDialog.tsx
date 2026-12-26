@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { focusFirst, Icon, Qr, useOwnBack, useReturnFocus } from "@skmate/ui";
 import { t } from "../i18n";
 import { desktop, type CompanionEvent, type CompanionPayload } from "../state/desktop";
-import { dropPhoneCode, patiently, PHONE_PAGE, phoneCode, relayWait } from "../state/phoneRelay";
+import { dropPhoneCode, patiently, PHONE_PAGE, phoneCode, relayWait, untilCode } from "../state/phoneRelay";
 import { SheetHead } from "./SheetHead";
 import { CodeCard } from "./CodeCard";
 
@@ -20,12 +20,15 @@ function pageStrings(): Record<string, string> {
   };
 }
 
+/** No code for this long: the window says so and offers the link field and another try. */
+const SAY_AFTER_MS = 6_000;
+
 /**
  * This computer waiting for another device on the Wi-Fi, as the Android app's companion screen: its address as a
  * QR code and as text, and the PIN. "add": a phone sends a playlist; "sync": another SkMate sends or takes a backup.
  * The server runs while the dialog is open; ten wrong PINs close it, and Retry opens it again with a new PIN.
  */
-export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: string[]; backup?: string; onEvent: (e: CompanionEvent) => void; onClose: () => void; children?: preact.ComponentChildren }) {
+export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: string[]; backup?: string; onEvent: (e: CompanionEvent) => void; onClose: () => void; /** To the form where the link is typed on the TV. */ onManual?: () => void; children?: preact.ComponentChildren }) {
   const [link, setLink] = useState<{ urls: string[]; pin: string; until?: number; typed?: string } | null>(null);
   const [failed, setFailed] = useState(false);
   const [round, setRound] = useState(0);
@@ -49,12 +52,19 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
     freshCode.current = false;
     setLink(null);
     setFailed(false);
+    // A network that swallows the request answers nothing for 20 s: said after 6, while the asking goes on and its code still shows (#5324).
+    let late: ReturnType<typeof setTimeout> | undefined;
+    const soon = () => { clearTimeout(late); late = setTimeout(() => { if (live) setFailed(true); }, SAY_AFTER_MS); };
     void (async () => {
       try {
         for (;;) {
-          const c = await phoneCode(fresh, stop?.signal);
+          soon();
+          // Asked again by itself while the window is open (#5407); the text and Retry are there meanwhile.
+          const c = await untilCode(() => phoneCode(fresh, stop?.signal), () => live, () => { clearTimeout(late); setFailed(true); });
+          clearTimeout(late);
           fresh = false;
-          if (!live) return;
+          if (!live || !c) return;
+          setFailed(false);
           // The key goes after the "#": a browser never sends that part to a server, so only the phone that scans this gets it.
           setLink({ urls: [`${PHONE_PAGE}?c=${c.code}${c.key ? `#k=${c.key}` : ""}`], pin: c.code, until: c.until, typed: c.typed });
           for (;;) {
@@ -64,9 +74,9 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
             if (got) { dropPhoneCode(); setIncoming(got); return; } // used: the viewer decides; a new code if they cancel
           }
         }
-      } catch { if (live) setFailed(true); }
+      } catch { clearTimeout(late); if (live) setFailed(true); }
     })();
-    return () => { live = false; stop?.abort(); };
+    return () => { live = false; clearTimeout(late); stop?.abort(); };
   }, [round]);
   useEffect(() => {
     const app = desktop();
@@ -83,9 +93,12 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
   }, [round]);
   const root = useReturnFocus();
   useOwnBack(root, p.onClose);
-  useEffect(() => { focusFirst(document, incoming ? "link-accept" : failed ? "link-retry" : !desktop() && p.mode === "add" ? "link-code" : "link-done"); }, [failed, link === null, incoming === null]);
+  useEffect(() => { focusFirst(document, incoming ? "link-accept" : failed ? (p.onManual ? "link-manual" : "link-retry") : !desktop() && p.mode === "add" ? "link-code" : "link-done"); }, [failed, link === null, incoming === null]);
   const url = link?.urls[0];
   const relay = !desktop() && p.mode === "add" && !incoming && !failed; // a TV showing its code: the QR, the digits and one line
+  const typeHere = p.onManual ? (
+    <button class="st-focusable code-new" data-focus="link-manual" onClick={p.onManual}><Icon name="edit" size={26} /><span>{t("wizTypeHere")}</span></button>
+  ) : null;
   // Over the whole window, not inside the settings sheet it was opened from (the sheet is a frame of its own). Only
   // the Windows app shows this, and there the page is sized by Electron's zoom, not by scaling #app.
   return createPortal(
@@ -106,6 +119,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
             <button class="st-focusable code-new" data-focus="link-new" onClick={newCode}>
               <Icon name="refresh" size={26} /><span>{t("sa_settings_tg_remote_new_code")}</span>
             </button>
+            {typeHere}
           </>
         ) : url && !desktop() ? (
           <>
@@ -114,6 +128,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
             <button class="st-focusable code-new" data-focus="link-new" onClick={newCode}>
               <Icon name="refresh" size={26} /><span>{t("sa_settings_tg_remote_new_code")}</span>
             </button>
+            {typeHere}
           </>
         ) : url ? (
           <div class="link-body">
@@ -137,6 +152,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
             </>
           ) : (
             <>
+              {failed && p.onManual ? <button class="btn primary" data-focus="link-manual" onClick={p.onManual}>{t("wizTypeHere")}</button> : null}
               {failed ? <button class="btn" data-focus="link-retry" onClick={() => setRound((n) => n + 1)}>{t("playerRetry")}</button> : null}
               <button class="btn" data-focus="link-done" onClick={p.onClose}>{t("done")}</button>
             </>

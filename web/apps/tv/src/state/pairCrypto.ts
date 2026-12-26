@@ -9,6 +9,8 @@
  * is "skmate-pair-v1:" + the code, so a box made for one code opens for no other.
  */
 
+import { gcmOpen } from "./gcm";
+
 const ALG = "AES-GCM";
 const aad = (code: string): Uint8Array => new TextEncoder().encode(`skmate-pair-v1:${code}`);
 
@@ -56,6 +58,11 @@ export function newTyped(): string {
   return s;
 }
 
+/** Whether the engine makes a key out of the typed one: without that (webOS 3) no short key is shown, it would open nothing. */
+export async function canType(): Promise<boolean> {
+  try { await crypto.subtle.importKey("raw", new Uint8Array(8), "PBKDF2", false, ["deriveBits"]); return true; } catch { return false; }
+}
+
 /** The sealing key made from the typed one: PBKDF2-SHA256, slow on purpose, so the short key is not simply tried through. */
 export async function typedKey(typed: string, code: string): Promise<string | null> {
   try {
@@ -82,8 +89,12 @@ export async function openSealed(keyB64: string, code: string, n: string, b: str
     const iv = fromB64u(n);
     const box = fromB64u(b);
     if (!key || key.length !== 32 || !iv || iv.length !== 12 || !box || box.length < 17) return null;
-    const k = await crypto.subtle.importKey("raw", key, ALG, false, ["decrypt"]);
-    const plain = await crypto.subtle.decrypt({ name: ALG, iv, additionalData: aad(code), tagLength: 128 }, k, box);
+    let plain: Uint8Array | null;
+    try {
+      const k = await crypto.subtle.importKey("raw", key, ALG, false, ["decrypt"]);
+      plain = new Uint8Array(await crypto.subtle.decrypt({ name: ALG, iv, additionalData: aad(code), tagLength: 128 }, k, box)); // a view: the first TextDecoder takes no bare buffer
+    } catch { plain = gcmOpen(key, iv, aad(code), box); } // webOS 3 has the engine's own, and it opens nothing
+    if (!plain) return null;
     const obj = JSON.parse(new TextDecoder().decode(plain)) as unknown;
     if (!obj || typeof obj !== "object") return null;
     const out: Record<string, string> = {};

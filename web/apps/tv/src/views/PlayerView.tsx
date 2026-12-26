@@ -16,7 +16,7 @@ import {
 } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
 import { useLogoTint } from "./logoTint";
-import { fetchRenditions, defaultZoom, itemPrefs, showAudioTile, type TrackOption, showSubtitleTile, streamWarmer, WARM_NEXT_MS, type ZoomMode } from "@skmate/player";
+import { fetchRenditions, LG_SUBTITLE_BASE, defaultZoom, itemPrefs, showAudioTile, type TrackOption, showSubtitleTile, streamWarmer, WARM_NEXT_MS, type ZoomMode } from "@skmate/player";
 import { focusFirst, haptic, Icon, isBack, Presence, type IconName } from "@skmate/ui";
 import { t } from "../i18n";
 import { canExit, detectPlatform, exitApp, remoteKey, type RemoteKey } from "../platform";
@@ -215,6 +215,9 @@ export function PlayerView(p: Props) {
   const hlsSubsKey = `skmate.hlsSubs.${itemKey}`;
   const hlsSubsRemembered = () => { try { return localStorage.getItem(hlsSubsKey) === "1"; } catch { return false; } };
   useEffect(() => { setEngineOverride(avRemembered() ? "avplay" : hlsSubsRemembered() ? "hls" : null); setPendingAudio(null); setRenditions([]); setPendingSub(null); setSubRenditions([]); setAvAsk(false); }, [channel.id, archive?.url]);
+  const [panel, setPanel] = useState<PanelTab | null>(null);
+  /** Where the picture stands beside the channel list; null: over the whole screen. */
+  const [dock, setDock] = useState<DockRect | null>(null);
   /** A recording opened again that cannot be wound to where it was: the archive from that moment. */
   const lostRef = useRef<(s: number) => void>(() => undefined);
   const { state, engine, paused, retry, togglePause, tracks, selectAudio, selectSubtitle, reason, opening, facts: engineFacts } = usePlayback(video, target, {
@@ -227,6 +230,7 @@ export function PlayerView(p: Props) {
     trackKey: itemKey,
     explain: true,
     live: !archive,
+    small: panel !== null, // not [dock]: that one goes only after the list has slid away, and a picked channel opened twice
     // A recording that cannot be wound (a raw stream): its address from that moment.
     onLostPlace: (s) => lostRef.current(s),
   }, mirrors);
@@ -368,10 +372,11 @@ export function PlayerView(p: Props) {
   // 2.6.0: the tiles' step opens on the recently watched row; ▼ there brings the tools in under it.
   const [toolsOpen, setToolsOpenState] = useState(false);
   const setToolsOpen = (v: boolean) => { hud.current.tools = v; setToolsOpenState(v); };
-  const [panel, setPanel] = useState<PanelTab | null>(null);
   /** The panel was opened by the "archive" key: it opens on the channel's programme. */
   const [panelArchive, setPanelArchive] = useState(false);
-  useEffect(() => { if (panel === null) setPanelArchive(false); }, [panel]);
+  /** Opened by the "All channels" key: the whole list, whatever category plays. */
+  const [panelAll, setPanelAll] = useState(false);
+  useEffect(() => { if (panel === null) { setPanelArchive(false); setPanelAll(false); } }, [panel]);
   const sheet = p.settingsOpen === true;
   const [dialog, setDialog] = useState<"aspect" | "sleep" | "audio" | "subs" | "about" | null>(null);
   // Zoom (OwnTVPlayer setZoomModeByUser): each channel starts at the default zoom unless one was picked for it.
@@ -379,7 +384,6 @@ export function PlayerView(p: Props) {
   const [aspect, setAspect] = useState<ZoomMode>(() => zoomFor(itemKey));
   useEffect(() => { setAspect(zoomFor(itemKey)); }, [itemKey, settings.zoomMode, settings.aspect]);
   const pickZoom = (z: ZoomMode) => { setAspect(z); itemPrefs.rememberZoom(itemKey, z); };
-  const [dock, setDock] = useState<DockRect | null>(null);
   const hideTimer = useRef<ReturnType<typeof setTimeout>>();
   /** The tile that opened a dialog or the sheet, focused again when it closes. */
   const lastTile = useRef<string | null>(null);
@@ -775,11 +779,13 @@ export function PlayerView(p: Props) {
   // The TV's own decoder tells no audio tracks (Chromium keeps audioTracks behind a flag): the master playlist does.
   // Asked for with the buttons on screen, not beside every picture: it is one more connection, and a provider that
   // allows one cut the picture for it.
+  /** Only the subtitles an LG TV found inside the stream; the ones the playlist names are switched by hls.js. */
+  const tvSubs = tracks.subs.length > 0 && tracks.subs.every((x) => x.id >= LG_SUBTITLE_BASE);
   const soundAsked = shown && step === "tiles";
   useEffect(() => {
     if (!soundAsked) return;
     // Any address, not only one ending in .m3u8 (#822): the start of the answer tells whether it is a playlist.
-    if (state !== "playing" || engine !== "native" || (tracks.audio.length > 1 && tracks.subs.length > 0)) return;
+    if (state !== "playing" || engine !== "native" || (tracks.audio.length > 1 && tracks.subs.length > 0 && !tvSubs)) return;
     let live = true;
     fetchRenditions(target.url, target.headers).then((found) => { if (!live) return; if (found.audio.length > 1) setRenditions(found.audio); if (found.subs.length > 0) setSubRenditions(found.subs); }).catch(() => undefined);
     return () => { live = false; };
@@ -799,7 +805,8 @@ export function PlayerView(p: Props) {
     setPendingSub(null);
   }, [pendingSub, engine, tracks.subs]);
   const audioList = tracks.audio.length > 1 ? tracks.audio : renditions;
-  const subList = tracks.subs.length > 0 ? tracks.subs : engine === "native" ? subRenditions : [];
+  const hlsSubs = engine === "native" && subRenditions.length > 0 && (tracks.subs.length === 0 || tvSubs);
+  const subList = hlsSubs ? subRenditions : tracks.subs;
   // Samsung, a stream the page's decoder plays without telling its sound (no HLS playlist to read): AVPlay can.
   // Any stream, HLS included (#917): a second sound muxed into the picture's own stream is listed by no playlist and
   // switched by neither the page's decoder nor hls.js; Samsung's own player can.
@@ -897,6 +904,7 @@ export function PlayerView(p: Props) {
     const can: Partial<Record<LiveJob, () => void>> = {
       info: () => show("tiles"),
       list: () => openPanel("channels"),
+      all: () => { setPanelAll(true); openPanel("channels"); },
       history: () => openPanel("history"),
       next: () => zap(1, rep),
       previous: () => zap(-1, rep),
@@ -1351,7 +1359,7 @@ export function PlayerView(p: Props) {
       <Presence show={panel !== null}>
         {(out) => (
           <PlayerPanel
-            kind={panel ?? "channels"} archive={panelArchive} closing={out} columns={settings.threeColumns} wrap={settings.listWrap}
+            kind={panel ?? "channels"} archive={panelArchive} everything={panelAll} closing={out} columns={settings.threeColumns} wrap={settings.listWrap}
             channels={channels} catalog={catalog} playing={channel} at={archive ? watching : null} recents={p.recents} favorites={p.favorites} onFav={p.onFav} interests={settings.interests}
             preview={settings.preview} dwell={settings.panelDwell} loading={opensLong}
             onPick={(c, list) => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); if (c.id !== channel.id) p.onPick(c, list); }}
@@ -1378,7 +1386,7 @@ export function PlayerView(p: Props) {
             setDialog(null);
             if (dialog !== "audio") {
               selectSubtitle(x);
-              if (tracks.subs.length > 0) return;
+              if (!hlsSubs) return;
               try { localStorage.setItem(hlsSubsKey, "1"); } catch { /* not remembered */ }
               setPendingSub({ track: x }); setEngineOverride("hls"); // the TV's decoder cannot switch them: hls.js can
               return;

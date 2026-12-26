@@ -11,17 +11,16 @@ import { channelKey } from "../state/favorites";
 import type { Settings } from "../state/settings";
 import { UiContext } from "../state/UiContext";
 import { usePlayback } from "../state/usePlayback";
-import { detectPlatform } from "../platform";
+import { decodersOf, detectPlatform } from "../platform";
 import { ChannelRow } from "./ChannelRow";
 import "./player.css";
 
 /**
- * How many pictures this TV can decode at once. A Samsung Tizen TV gives a web app one hardware decoder (measured on a
- * Tizen 5 set): a second <video> would leave a black tile, or take the picture from the first. Android says this in the
- * tile ("This TV can't take another channel", multiview_decoder_exhausted), and so does this grid, without opening
- * the stream. Elsewhere the count is not known; a tile that cannot start says why after its engines give up.
+ * One more tile than the TV decodes would stay black, or take the picture from the first. Android says it in the tile
+ * ("This TV can't take another channel", multiview_decoder_exhausted), and so does this grid, without opening the stream.
+ * Where the count is not known, a tile that cannot start says why after its engines give up.
  */
-const DECODERS = detectPlatform() === "tizen" ? 1 : Infinity;
+const DECODERS = decodersOf(detectPlatform());
 
 const tileId = (i: number) => `mv-${i}`;
 

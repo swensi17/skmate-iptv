@@ -1,7 +1,7 @@
 import { note } from "./journal";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { OLD_TV, offlineNow } from "../platform/oldTv";
-import { detectPlatform } from "../platform";
+import { detectPlatform, LEAVING } from "../platform";
 import { BROKE_TRIES, brokeWait, PictureWatch, QUICK_REVIVES, REVIVES, reviveWait, stallWait, STEADY_MS, WATCH_MS } from "./stall";
 import { watchAway, watchWake } from "./wake";
 import { repaintOpening } from "../platform/repaint";
@@ -86,14 +86,19 @@ export interface PlaybackOptions {
   onLostPlace?: (seconds: number) => void;
   /** The picture must stay silent: a player that cannot be muted is not used. */
   silent?: boolean;
+  /** The picture stands in a small window (the preview, the player's channel list), not over the whole screen. */
+  small?: boolean;
   /** Settings › User-Agent: sent where the playlist names none (only Samsung's own player can send it). */
   userAgent?: string;
 }
 
 /** A sleep shorter than this (a look at the TV's own menu) leaves the picture as it is. */
 const WAKE_SLEEP_MS = 30_000;
-/** Behind the TV's own screen (Exit, Home, another app) longer than this, the stream is let go. */
-const AWAY_MS = 4_000;
+/**
+ * Behind the TV's own screen (Exit, Home, off, another app) the stream is let go at once: it used to wait 4 s, and a TV
+ * that froze the app sooner kept the provider's connection open (#4992).
+ */
+const AWAY_MS = 0;
 
 export interface Tracks { audio: TrackOption[]; subs: TrackOption[] }
 const NO_TRACKS: Tracks = { audio: [], subs: [] };
@@ -128,6 +133,15 @@ export function withAgent(headers: Record<string, string> | undefined, agent: st
   return { ...(headers ?? {}), "User-Agent": a };
 }
 
+/**
+ * True when a small window is left to the page's players though Samsung's own is chosen. On some TVs that one draws over
+ * the whole screen only: its sound goes on, the window stays black, and it says the picture is there (#5312). A stream
+ * that asks for a User-Agent stays with it: no other player can send one.
+ */
+export function pageInWindow(o: Pick<PlaybackOptions, "engine" | "small" | "userAgent">, headers: Record<string, string> | undefined, platform = detectPlatform()): boolean {
+  return o.small === true && o.engine === "avplay" && platform === "tizen" && agentOf(withAgent(headers, o.userAgent)) === null;
+}
+
 export function usePlayback(
   video: { current: HTMLVideoElement | null },
   channel: Channel,
@@ -143,12 +157,18 @@ export function usePlayback(
   const [attempt, setAttempt] = useState(0);
   /** The app is behind another screen: nothing is held open (see [watchAway] below). */
   const [away, setAway] = useState(false);
+  /** Closes the running stream now, without waiting for the next draw. */
+  const closeNow = useRef<(() => void) | null>(null);
   const [tracks, setTracks] = useState<Tracks>(NO_TRACKS);
   // 0 = the channel itself, n = the n-th copy.
   // Kept with the channel it belongs to: the next channel must not open its own n-th copy first.
   const [hopped, setHopped] = useState({ url: channel.url, n: 0 });
   const hop = hopped.url === channel.url ? hopped.n : 0;
   const source0 = hop > 0 ? mirrors[hop - 1] ?? channel : channel;
+  // A pause outlives the move into the window and back: opened on the other player, the picture would play on.
+  const inWindow = useRef(false);
+  if (!paused) inWindow.current = pageInWindow(o, source0.headers);
+  const byPage = inWindow.current;
   const restarts = useRef(0);
   /** The players that only said they play this address (falseStart, sound with no picture): the others open it first. */
   const refusedBy = useRef<{ url: string; ids: string[] }>({ url: "", ids: [] });
@@ -182,7 +202,7 @@ export function usePlayback(
     // Why an engine gave up goes to the console: the one line that tells a codec problem from a dead stream.
     // Only Samsung's own player sends it: elsewhere a set agent would only push the stream off the TV's decoder.
     const headers = withAgent(source0.headers, detectPlatform() === "tizen" ? o.userAgent : undefined);
-    const engines = defaultEngines({ preference: o.engine, agentFirst: agentOf(headers) !== null, hlsFirst: hlsFirstHere(), bufferSeconds: o.bufferSeconds, liveBehindSeconds: o.liveBehindSeconds, ...(o.maxHeight ? { maxHeight: o.maxHeight } : {}), ...(o.silent ? { silent: true } : {}), ...(OLD_TV && o.live ? { avStartSeconds: OLD_START_SECONDS } : {}) });
+    const engines = defaultEngines({ preference: byPage ? "auto" : o.engine, agentFirst: agentOf(headers) !== null, hlsFirst: hlsFirstHere(), bufferSeconds: o.bufferSeconds, liveBehindSeconds: o.liveBehindSeconds, ...(o.maxHeight ? { maxHeight: o.maxHeight } : {}), ...(o.silent ? { silent: true } : {}), ...(OLD_TV && o.live ? { avStartSeconds: OLD_START_SECONDS } : {}) });
     // On "Auto" the player that opened this stream last time goes first (no wait for the others to give up).
     const auto = (o.engine ?? "auto") === "auto" && !o.liveBehindSeconds && !o.maxHeight;
     const asked = Date.now();
@@ -458,7 +478,10 @@ export function usePlayback(
       );
     }, settle);
 
-    return () => {
+    let closed = false;
+    const close = () => {
+      if (closed) return;
+      closed = true;
       alive = false;
       clearTimeout(start);
       clearTimeout(stall);
@@ -480,7 +503,9 @@ export function usePlayback(
       ladder.stop();
       releaseVideo(el);
     };
-  }, [source0.url, attempt, o.engine, o.bufferSeconds, o.openTimeoutMs, o.autoRestart, o.liveBehindSeconds, o.tuneBudgetMs, o.userAgent, o.silent, away]);
+    closeNow.current = close;
+    return close;
+  }, [source0.url, attempt, o.engine, o.bufferSeconds, o.openTimeoutMs, o.autoRestart, o.liveBehindSeconds, o.tuneBudgetMs, o.userAgent, o.silent, away, byPage]);
 
   // "Exit" on a TV only puts the app away: the channel went on taking the provider's one connection, and the viewer
   // who turned it on elsewhere was refused, or banned (#4588). A recording paused by the viewer stays as it is: it
@@ -489,7 +514,10 @@ export function usePlayback(
   useEffect(() => {
     const tv = detectPlatform();
     if (isLive === undefined || (tv !== "tizen" && tv !== "webos")) return;
-    return watchAway(() => { if (isLive || !held.current) setAway(true); }, () => setAway(false), AWAY_MS);
+    const letGo = () => { closeNow.current?.(); };
+    window.addEventListener(LEAVING, letGo);
+    const stop = watchAway(() => { if (isLive || !held.current) { letGo(); setAway(true); } }, () => setAway(false), AWAY_MS);
+    return () => { window.removeEventListener(LEAVING, letGo); stop(); };
   }, [isLive]);
 
   // The sound went to another tile: the picture's limit moves with it, the streams stay as they are.

@@ -104,6 +104,18 @@ export function PreviewPane(p: {
     if (pick && told) data.describe(told.id, pick).then((d) => { if (live) setPickDesc(d); });
     return () => { live = false; };
   }, [pick, told?.id]);
+  // What is on now, without its description in memory: read from the stored guide, as the guide and the player do (#5365).
+  const onNow = pick ? null : nn?.now ?? null;
+  const [stored, setStored] = useState<{ of: string; text: string } | null>(null);
+  const nowKey = channel && onNow ? `${channel.id}|${onNow.start}` : "";
+  const bare = !!onNow && !onNow.desc;
+  useEffect(() => {
+    if (!bare || !channel || !onNow || stored?.of === nowKey) return;
+    let live = true;
+    const id = setTimeout(() => { void data.describe(channel.id, onNow).then((text) => { if (live && text) setStored({ of: nowKey, text }); }); }, 250);
+    return () => { live = false; clearTimeout(id); };
+  }, [nowKey, bare, data]);
+  const nowDesc = onNow?.desc ?? (stored && stored.of === nowKey ? stored.text : undefined);
   // The stream of the preview: only for the channel the cursor is still on, after the rest; any move releases it.
   const [rested, setRested] = useState<string | null>(null);
   useEffect(() => {
@@ -114,8 +126,6 @@ export function PreviewPane(p: {
     return () => clearTimeout(id);
   }, [channel?.url, away]);
   const live = channel && rested === channel.url && !away && !over ? channel : null;
-  /** The address whose picture is on screen: under it the card is see-through on Samsung (home.css .hp-card.on). */
-  const [seen, setSeen] = useState<string | null>(null);
   const address = live && (settings.preview || p.pinned) ? (recorded ? recorded.url : live.url) : null;
   // Bars stand in for the programme for a moment after the channel changes; then "no guide" if there is none.
   const [textWait, setTextWait] = useState(true);
@@ -158,11 +168,11 @@ export function PreviewPane(p: {
   return (
     <aside class="hp-pane" ref={pane} aria-label={t("setPreview")}>
       {scrolled ? <div class="hp-pane-fade" /> : null}
-      <div class={`hp-card${channel ? "" : " empty"}${address !== null && seen === address ? " on" : ""}`}>
+      <div class={`hp-card${channel ? "" : " empty"}`}>
         {channel ? (
           <>
             <span class="hp-logo"><ChannelLogo channel={channel} tile /></span>
-            {live && address !== null ? <PreviewVideo key={address} onSeen={(on) => setSeen(on ? address : null)} channel={live} settings={settings} stage recording={recorded} onAt={p.onLeftAt} onLost={() => setLost(recorded?.url ?? null)} /> : null}
+            {live && address !== null ? <PreviewVideo key={address} channel={live} settings={settings} stage recording={recorded} onAt={p.onLeftAt} onLost={() => setLost(recorded?.url ?? null)} /> : null}
             <div class="hp-shade" />
             <div class="hp-facts">{recorded ? <span class="hp-fact" aria-label={t("homeArchive")}><Icon name="history" size={22} /></span>
               : <span class="hp-fact" aria-label={t("homeLive")}><Mark shapes={ON_AIR} size={22} /></span>}</div>
@@ -203,7 +213,7 @@ export function PreviewPane(p: {
             <div class="hp-left">{timeLeftText(nn.now.stop, now)}</div>
             {/* The archive by day lives behind ▶: a channel that has one says so, or nobody finds it (2.6.2). */}
             {(channel?.catchupDays ?? 0) > 0 ? <div class="hp-hint">{t("homeArchiveDays")}</div> : null}
-            {nn.now.desc ? <div class="hp-desc"><ProgDetails prefix="hp" text={nn.now.desc} onLeave={p.onCardLeave} /></div> : null}
+            {nowDesc ? <div class="hp-desc"><ProgDetails prefix="hp" text={nowDesc} onLeave={p.onCardLeave} /></div> : null}
           </>
         ) : null}
         {channel && upcoming.length > 0 ? (
@@ -250,12 +260,10 @@ export function NoGuide() {
  * The preview's picture. [stage]: Android's look on the channels screen: a dark card while the channel opens (the
  * spinner over it), the picture fading in once it plays.
  */
-export function PreviewVideo({ channel, settings, stage, recording, onAt, onLost, onSeen }: {
+export function PreviewVideo({ channel, settings, stage, recording, onAt, onLost }: {
   channel: Channel; settings: Settings; stage?: boolean;
   /** Plays this recording of the channel instead of the channel itself. */
   recording?: LeftArchive | null; onAt?: (at: number) => void; onLost?: () => void;
-  /** The picture came, or went. */
-  onSeen?: (on: boolean) => void;
 }) {
   const video = useRef<HTMLVideoElement>(null);
   // A TV gets a finished Flussonic programme as a closed recording, as in the player (its live-looking list starts at the edge).
@@ -266,11 +274,10 @@ export function PreviewVideo({ channel, settings, stage, recording, onAt, onLost
     return closed ? [{ ...channel, url: closed }, [plain]] : [plain, []];
   }, [channel, recording?.url]);
   const { state, reason } = usePlayback(video, target, {
-    userAgent: settings.userAgent, engine: settings.engine, bufferSeconds: 10, openTimeoutMs: settings.openTimeout * 1000, autoRestart: false, live: !recording, silent: !settings.previewAudio,
+    userAgent: settings.userAgent, engine: settings.engine, bufferSeconds: 10, openTimeoutMs: settings.openTimeout * 1000, autoRestart: false, live: !recording, silent: !settings.previewAudio, small: true,
   }, spare);
   const waits = useLongLoading(state === "loading", target.url, settings.zapSpinner);
   useEffect(() => { if (recording && state === "failed") onLost?.(); }, [state]);
-  useEffect(() => { onSeen?.(state === "playing"); }, [state === "playing"]);
   useEffect(() => {
     if (!recording) return;
     const id = setInterval(() => { const el = video.current; if (el && !el.paused && el.currentTime > 0) onAt?.(recording.at + el.currentTime * 1000); }, 2000);

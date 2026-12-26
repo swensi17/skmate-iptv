@@ -17,6 +17,8 @@ export interface GuideBacking {
   describe(epgId: string, start: number): Promise<string | undefined>;
   /** Programmes of the whole stored guide whose title holds the words (see GuideCache.findTitles). */
   find?(query: string, limit?: number): Promise<Array<{ epg: string; programme: Programme }>>;
+  /** All the stored programmes of one guide channel, read and not kept (see GuideCache.channel). */
+  channel?(epgId: string): Promise<Programme[]>;
 }
 
 export interface GuideExtent {
@@ -31,9 +33,8 @@ export interface GuideExtent {
   loaded?: (from: number, to: number) => boolean;
 }
 
-/** Descriptions are kept only for what is on the screen soon, and short: the stored guide must fit a browser's 5 MB. */
+/** Descriptions are kept short, the far ones first to go: the stored guide must fit a browser's 5 MB. */
 const DESC_MAX = 220;
-const DESC_AHEAD_MS = 2 * 3_600_000;
 const BUDGET_CHARS = 4_200_000;
 
 /** Guide data: which guide channel each playlist channel is linked to, and the programmes of those. */
@@ -72,6 +73,14 @@ export class GuideData {
     const backing = this.extent.backing;
     if (epg === undefined || !backing) return Promise.resolve(undefined);
     return backing.describe(epg, p.start).catch(() => undefined);
+  }
+
+  /** The channel's whole programme, the archive's days too: from storage, for the one who asks, not kept in memory here. */
+  async whole(channelId: string): Promise<Programme[]> {
+    const epg = this.links.get(channelId);
+    if (epg === undefined) return [];
+    const near = this.programmes.get(epg) ?? [];
+    try { const list = await this.extent.backing?.channel?.(epg); return list && list.length > 0 ? list : near; } catch { return near; }
   }
 
   /** Programmes of the stored guide (not only those in memory) whose title holds [query], by playlist channel. */
@@ -133,23 +142,23 @@ export class GuideData {
   /** The compact copy for localStorage, kept without the shift (it is applied again after reading). */
   serialize(at: number = this.updatedAt, budget = BUDGET_CHARS): string {
     if (this.shiftMin !== 0) return this.withShift(0).serialize(at, budget);
-    const build = (withDesc: boolean, until: number) => {
+    const build = (descUntil: number, until: number) => {
       const programmes: Record<string, Array<[number, number, string, string?]>> = {};
       this.programmes.forEach((list, id) => {
         const rows = list.filter((p) => p.start < until).map((p): [number, number, string, string?] =>
-          withDesc && p.desc && p.start < at + DESC_AHEAD_MS && p.stop > at - KEEP_PAST_MS ? [p.start, p.stop, p.title, p.desc.slice(0, DESC_MAX)] : [p.start, p.stop, p.title]);
+          p.desc && p.start < descUntil && p.stop > at - KEEP_PAST_MS ? [p.start, p.stop, p.title, p.desc.slice(0, DESC_MAX)] : [p.start, p.stop, p.title]);
         if (rows.length > 0) programmes[id] = rows;
       });
       const logos: Record<string, string> = {};
       this.links.forEach((epg) => { const l = this.logos.get(epg); if (l) logos[epg] = l; });
       return JSON.stringify({ v: 2, at: this.updatedAt, links: Array.from(this.links), programmes, logos });
     };
-    // Over budget: first the descriptions go, then the far end of the day.
-    for (const [withDesc, hours] of [[true, 12], [false, 12], [false, 6], [false, 3]] as const) {
-      const json = build(withDesc, at + hours * 3_600_000);
+    // Over budget: first the far descriptions go, then the far end of the day.
+    for (const [desc, hours] of [[12, 12], [6, 12], [3, 12], [3, 6], [1, 3]] as const) {
+      const json = build(at + desc * 3_600_000, at + hours * 3_600_000);
       if (json.length <= budget) return json;
     }
-    return build(false, at + 2 * 3_600_000);
+    return build(0, at + 2 * 3_600_000);
   }
 
   static restore(json: string | null): GuideData {

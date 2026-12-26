@@ -130,6 +130,8 @@ export interface Settings {
   /** Navigation (stored: the TV-box rail does not use it, on Android too); Live TV layout (stored) and how it opens (App). */
   navStyle: "floating" | "docked";
   navSize: number;
+  /** Films, Series and Sport stay in the side menu with nothing in them. */
+  emptySections: boolean;
   navLength: number;
   liveLayout: "stage" | "separate";
   liveOpensIn: "list" | "guide";
@@ -280,7 +282,7 @@ export const DEFAULTS: Settings = {
   accent: "ink", accentHex: "", focusColor: "", focusWidth: 1,
   bgMode: 0, bgLook: 0, bgDim: 40, bgBlur: 40, bgGlow: true, glassOn: true, glassOpacity: 50,
   fontFamily: "PLUS_JAKARTA_SANS", fontSize: 100, logoSize: 100, popupFontSize: 100, popupSize: 100, motionSpeed: "normal",
-  weatherOn: true, weatherPlace: "", tempUnit: "c", navStyle: "docked", navSize: 0, navLength: 0, liveLayout: "stage", liveOpensIn: "list", design: "skmate",
+  weatherOn: true, weatherPlace: "", tempUnit: "c", navStyle: "docked", navSize: 0, emptySections: false, navLength: 0, liveLayout: "stage", liveOpensIn: "list", design: "skmate",
   // Android SettingsRepository: remember_cat_live / remember_last_live on, films and series off.
   chNav: true, chNavUp: 10, chNavDown: 10, seekStep: 10, liveLeftRightRewinds: false, liveRewindStep: 30, panelDwell: false, liveKeys: {}, browseLastCat: [true, false, false], browseLastItem: [true, false, false],
   extLive: false, extMovies: false, extSeries: false,

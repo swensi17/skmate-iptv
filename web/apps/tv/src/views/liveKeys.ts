@@ -3,9 +3,11 @@
  * job the viewer gave OK and the arrows on a channel. The page stores the label key of the chosen action per key
  * (`ok`, `up`, `down`, `left`, `right`); a key left alone does what it always did.
  */
+import type { Key } from "../i18n";
+
 export type LiveKeyName = "ok" | "up" | "down" | "left" | "right" | "back";
 export type LiveJob = "info" | "list" | "history" | "next" | "previous" | "last" | "rewind" | "forward" | "pause" | "describe" | "restart" | "archive" | "guide" | "nothing"
-  | "live" | "settings" | "favorite" | "audio" | "subtitles" | "aspect" | "multiview" | "sleep" | "exit" | "leave";
+  | "all" | "live" | "settings" | "favorite" | "audio" | "subtitles" | "aspect" | "multiview" | "sleep" | "exit" | "leave";
 
 /** The jobs that press a button of the player (state/playerTiles.ts). */
 export const LIVE_JOB_TILES: Partial<Record<LiveJob, string>> = {
@@ -30,6 +32,7 @@ export const BY_LABEL: Record<string, LiveJob> = {
   sa_settings_live_key_action_archive: "archive",
   sa_settings_live_key_action_guide: "guide",
   sa_settings_live_key_action_nothing: "nothing",
+  allChannels: "all",
   // Named as the buttons they press.
   tbGoLive: "live",
   navSettings: "settings",
@@ -42,6 +45,10 @@ export const BY_LABEL: Record<string, LiveJob> = {
   sa_common_exit: "exit",
   backUsual: "leave",
 };
+
+/** Said plainer than Android's words, which left viewers looking for what was already there (#5045). */
+const WORDS: Record<string, Key> = { sa_settings_live_key_action_history: "tbRecent", sa_settings_live_key_action_archive: "keyProgramme" };
+export const wordOf = (label: string): Key => WORDS[label] ?? (label as Key);
 
 /** What the viewer chose for [key] (the key's usual job when nothing, or something unknown, is stored). */
 export function liveKeyJob(map: Record<string, string> | undefined, key: LiveKeyName): LiveJob {

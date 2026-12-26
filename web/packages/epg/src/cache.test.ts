@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Channel } from "@skmate/core";
 import { BLOCK_MS, DAY_MS, GuideCache, GuideWriter, MEMORY_PAST_MS, clearStoredGuide, copyGuide, readGuideMeta, type GuideMeta } from "./cache";
 import { MemoryKv, type GuideKv, type KeyRange } from "./kv";
@@ -60,6 +60,26 @@ describe("the guide kept in storage", () => {
     expect(await cache.ensure([[now - MEMORY_PAST_MS, now + 6 * H]], now)).toBe(true);
     cache.snapshot(now);
     expect(cache.inMemory).toBe(first);
+  });
+
+  it("reads one channel's whole programme and keeps none of it: the archive's days of the other channels stay on disk (#5413)", async () => {
+    const kv = new MemoryKv();
+    const cache = new GuideCache(kv, "p1", await stored(kv, 20, 3), 60);
+    await cache.ensure([[now - MEMORY_PAST_MS, now + 6 * H]], now);
+    const data = cache.snapshot(now), held = cache.inMemory;
+    const list = await cache.channel("g7", now);
+    expect(list[0]!.stop).toBeGreaterThan(now - 6 * H);
+    expect(list[0]!.stop).toBeLessThanOrEqual(now - 4 * H); // as far back as is stored, moved by the shift
+    expect(list[list.length - 1]!.start).toBeGreaterThan(now + 2 * DAY_MS);
+    expect(list.every((p, i) => p.title.startsWith("П 7 ") && (i === 0 || p.start > list[i - 1]!.start))).toBe(true);
+    expect(list.filter((p) => data.of("7").some((q) => q.start === p.start))).toHaveLength(data.of("7").length);
+    const clock = vi.spyOn(Date, "now").mockReturnValue(now);
+    expect(await data.whole("7")).toEqual(list);
+    clock.mockRestore();
+    expect(await data.whole("none")).toEqual([]);
+    expect(await cache.ensure([[now - MEMORY_PAST_MS, now + 6 * H]], now)).toBe(false);
+    cache.snapshot(now);
+    expect(cache.inMemory).toBe(held);
   });
 
   it("tells a hole in the guide from hours not read in yet", async () => {
@@ -350,7 +370,7 @@ describe("a store too full for the guide (#4652)", () => {
       const anew = new MemoryKv();
       await copyGuide(writer.store, anew, "p1", meta, { days: 1, past: 6 * H }, now);
       const kept = (await readGuideMeta(anew, "p1"))!;
-      expect(kept).toMatchObject({ days: 1, past: 6 * H, desc: false });
+      expect(kept).toMatchObject({ days: 1, past: 6 * H, desc: true });
       const again = new GuideCache(anew, "p1", kept, 0, 7);
       await again.ensure([[now - H, now + 30 * H]], now);
       expect(again.snapshot(now).nowNext("59", now).now?.title).toBe("П 59 10");

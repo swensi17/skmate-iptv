@@ -37,6 +37,13 @@ describe("channel edits", () => {
     expect(laterShift({}, [a, plus2])).toBe(120);
     expect(editGuide(data, [a, plus2], patchEdit({}, editKey(b), { shiftMin: 0 })).of("b")[0]!.start).toBe(1_000_000);
   });
+  it("moves a channel's whole programme, read from storage, by the same minutes", async () => {
+    const p = { start: 1_000_000, stop: 2_000_000, title: "T" };
+    const data = new GuideData(new Map([["a", "g1"]]), new Map(), 0, new Map(), { backing: { need: () => undefined, describe: () => Promise.resolve(undefined), channel: (epg) => Promise.resolve(epg === "g1" ? [p] : []) } });
+    const g = editGuide(data, [a, b], patchEdit({}, editKey(b), { epgFrom: editKey(a), shiftMin: 60 }));
+    expect((await g.whole("b"))[0]!.start).toBe(1_000_000 + 3_600_000);
+    expect((await g.whole("a"))[0]!.start).toBe(1_000_000);
+  });
   it("shows another channel's guide and moves one channel's guide", () => {
     const p = { start: 1_000_000, stop: 2_000_000, title: "T" };
     const data = new GuideData(new Map([["a", "g1"]]), new Map([["g1", [p]]]));
