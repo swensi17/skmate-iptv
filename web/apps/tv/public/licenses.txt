@@ -1,0 +1,6 @@
+SkMate IPTV
+GNU General Public License v3.0 or later. Source code: https://github.com/swensi17/skmate-iptv
+
+Icons: Solar Icon Set by 480 Design, https://github.com/480-Design/Solar-Icon-Set
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Changes: drawn in the colour of the text.

@@ -17,6 +17,9 @@ describe("search in settings", () => {
     expect(findSettings("видео часы", rows)).toEqual([{ group: "player", keys: ["vp_clock"] }]);
     expect(findSettings("мини", rows).flatMap((f) => f.keys)).toEqual(["vp_live_preview"]);
   });
+  it("finds by the longer words that the row does not show", () => {
+    expect(findSettings("угол", { theme: { key: "theme", icon: "INFO", title: "Тема", find: "Часы в угол" } })).toEqual([{ group: "appearance", keys: ["theme"] }]);
+  });
   it("finds nothing for nothing", () => {
     expect(findSettings("  ", rows)).toEqual([]);
     expect(findSettings("ъъъ", rows)).toEqual([]);

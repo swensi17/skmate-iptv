@@ -21,7 +21,7 @@ export function findSettings(q: string, rows: Readonly<Record<string, RowDef>>, 
         if (typeof it !== "string" || seen.has(it) || left === 0) continue;
         const r = rows[it];
         if (!r || r.hidden) continue;
-        const text = plain(pass === byName ? r.title : `${r.title} ${r.line ?? ""}`);
+        const text = plain(pass === byName ? r.title : `${r.title} ${r.line ?? ""} ${r.find ?? ""}`);
         if (!words.every((w) => text.indexOf(w) >= 0)) continue;
         seen.add(it);
         keys.push(it);
