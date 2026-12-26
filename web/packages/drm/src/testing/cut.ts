@@ -31,7 +31,7 @@ export function cut(root: Element): string[] {
         const paged = c.classList.contains("d-read-v"), clamped = s.webkitLineClamp !== "none" && s.webkitLineClamp !== "";
         if (out && (paged || clamped)) { gone = true; break; }
         if (out) say("not seen", e, words); else if (b.top < k.top - room || b.bottom > k.bottom + room) say("cut across", e, words);
-        if ((b.left < k.left - 1.5 || b.right > k.right + 1.5) && s.textOverflow !== "ellipsis" && !clamped && !around.some((x) => c.contains(x) && getComputedStyle(x).textOverflow === "ellipsis")) say("cut at the side", e, words);
+        if ((b.left < k.left - 1.5 || b.right > k.right + 1.5) && s.textOverflow !== "ellipsis" && !clamped && !around.some((x) => x.classList.contains("roll")) && !around.some((x) => c.contains(x) && getComputedStyle(x).textOverflow === "ellipsis")) say("cut at the side", e, words);
         const pad = s.textOverflow === "ellipsis" ? parseFloat(s.paddingRight) || 0 : 0;
         r = meets(r, { left: k.left, top: k.top, right: k.right - pad, bottom: k.bottom });
       }

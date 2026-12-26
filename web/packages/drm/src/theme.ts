@@ -151,6 +151,9 @@ const FIXED = `
 .drm .d-s-next b{font-weight:500;padding-right:.6em}
 .drm .d-s-next{position:absolute;left:0;right:0;font-size:.86em;line-height:1.6em}
 .drm .d-s-next div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drm .d-tick{font-style:normal}
+.drm .roll{text-overflow:clip!important}
+.drm .roll .d-tick{display:inline-block;white-space:nowrap}
 .drm .d-in{position:absolute;left:6em;right:9em;top:.05em;width:auto;height:1.6em;padding:0 .5em;font:inherit;border:0;outline:0;border-radius:.2em}
 .drm .d-grid{position:absolute;overflow:hidden}
 .drm .d-g-hours,.drm .d-g-over{position:absolute;left:24%;right:0;top:0;height:1.5em}
