@@ -2,6 +2,7 @@ package tv.own.owntv.features.recovery
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.Resources
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
@@ -29,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.core.brand.AppIconSwitcher
+import tv.own.owntv.core.i18n.ActivityLanguage
 import tv.own.owntv.core.i18n.AppLocale
 import tv.own.owntv.core.i18n.LocaleStore
 
@@ -39,8 +41,13 @@ import tv.own.owntv.core.i18n.LocaleStore
 class NoSpaceActivity : ComponentActivity() {
 
     override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(AppLocale.wrap(newBase, LocaleStore.from(newBase).readBlocking()))
+        super.attachBaseContext(AppLocale.wrapActivity(newBase, LocaleStore.from(newBase).readBlocking(), language))
     }
+
+    private val language = ActivityLanguage()
+    override fun getResources(): Resources = language.resources(super.getResources())
+    override fun getTheme(): Resources.Theme = language.theme { super.getTheme() }
+    override fun setTheme(resid: Int) = language.theme { super.setTheme(resid) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
