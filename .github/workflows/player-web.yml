@@ -22,8 +22,8 @@ jobs:
       matrix:
         v: [ was, new ]
         c:
-          - { n: mtz, k: tizen, o: '{"part":"multi","settings":{"multiview":true}}' }
-          - { n: mlg, k: webos, o: '{"part":"multi","settings":{"multiview":true}}' }
+          - { n: mtz, k: tizen, o: '{"part":"tiles","settings":{"playerTilesOff":["tb-guide","tb-list","tb-history","tb-prev","tb-fav","tb-rec","tb-audio","tb-subs","tb-about","tb-settings","tb-mini","tb-mv","tb-sleep","tb-full","tb-aspect","tb-exit"]}}' }
+          - { n: mlg, k: webos, o: '{"part":"tiles","settings":{"playerTilesOff":["tb-guide","tb-list","tb-history","tb-prev","tb-fav","tb-rec","tb-audio","tb-subs","tb-about","tb-settings","tb-mini","tb-mv","tb-sleep","tb-full","tb-aspect","tb-exit"]}}' }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v4
