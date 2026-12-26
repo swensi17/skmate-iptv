@@ -345,20 +345,6 @@ class SettingsViewModel(
         }
     }
 
-    /** What OK on a channel does on the channels screen, whether it was chosen or not. */
-    val okInWindow: StateFlow<Boolean> =
-        combine(settings.okInWindow, settings.playerPanelDwell, settings.livePreviewEnabled) { chosen, dwell, preview ->
-            tv.own.owntv.features.live.okShowsInWindow(chosen, autoSwitch = dwell, window = preview, there = false)
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
-
-    /** The small window is the preview, so choosing it turns the preview on. */
-    fun setOkInWindow(inWindow: Boolean) {
-        viewModelScope.launch {
-            settings.setOkInWindow(inWindow)
-            if (inWindow && !settings.livePreviewEnabled.first()) settings.setLivePreviewEnabled(true)
-        }
-    }
-
     val listLogoScale: StateFlow<Int> = settings.listLogoScale
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.settings.LIST_LOGO_DEFAULT)
 

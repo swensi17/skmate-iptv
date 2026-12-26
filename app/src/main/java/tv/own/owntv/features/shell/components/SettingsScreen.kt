@@ -1120,6 +1120,8 @@ fun SettingsScreen(
         // built from the same format string the row itself uses, so the separator and its spacing
         // stay translated rather than hard-coded here.
     val searchResults: List<SettingsSearchEntry> = if (searchQuery.isBlank()) emptyList() else {
+        val previewNames = stringResource(R.string.settings_search_names_live_preview)
+
         @Suppress("SpreadOperator")
         val entries = listOfNotNull(
             SettingsSearchEntry(
@@ -1248,7 +1250,7 @@ fun SettingsScreen(
             SettingsSearchEntry(
                 tv.own.owntv.features.settings.videoRowPath("vp_live_preview"), stringResource(R.string.settings_quick_live_preview), stringResource(R.string.settings_search_keywords_live_preview), OwnTVIcon.LIVE_TV, TileTone.TERTIARY,
                 chip = if (livePreview) stringResource(R.string.common_on) else stringResource(R.string.common_off), chipTone = if (livePreview) TileTone.PRIMARY else TileTone.SECONDARY, showChevron = false
-            ) { toggleLivePreview(searchFieldFocus) },
+            ) { toggleLivePreview(searchFieldFocus) }.also { it.otherNames = previewNames },
             SettingsSearchEntry(
                 tv.own.owntv.features.settings.videoRowPath("vp_preview_audio"), stringResource(R.string.settings_preview_audio), stringResource(R.string.settings_search_keywords_sound), OwnTVIcon.AUDIO, TileTone.SECONDARY,
                 chip = if (previewAudio) stringResource(R.string.common_on) else stringResource(R.string.common_off), chipTone = if (previewAudio) TileTone.PRIMARY else TileTone.SECONDARY, showChevron = false
@@ -1380,7 +1382,6 @@ fun SettingsScreen(
         val videoKeywords = stringResource(R.string.settings_search_keywords_video)
         // Volume, audio sync and audio language: "lip sync" or "loud" is what someone types for these.
         val audioKeywords = stringResource(R.string.settings_search_keywords_audio)
-        val okOnChannelKeywords = stringResource(R.string.settings_search_keywords_mini)
         fun jumpTo(ref: tv.own.owntv.features.settings.VideoQuickRef): () -> Unit = { lastTab = null; jumpVideo(ref.key, false) }
         val videoEntries = tv.own.owntv.features.settings.VIDEO_QUICK_ROWS
             .filterNot { it.key in bespokeVideoKeys }
@@ -1398,8 +1399,6 @@ fun SettingsScreen(
                         // Who looks for it has an amplifier in mind, not a volume.
                         ref.key == "vp_passthrough" -> stringResource(R.string.settings_search_keywords_surround)
                         ref.key == "vp_audio_lang" -> audioKeywords
-                        // Looked for as a mini player or a preview: they are named the same in talk.
-                        ref.key == "vp_ok_in_window" -> okOnChannelKeywords
                         ref.section == tv.own.owntv.features.settings.SECTION_SOUND -> audioKeywords
                         else -> videoKeywords
                     },
@@ -1409,7 +1408,7 @@ fun SettingsScreen(
                     chipTone = if (binding?.primaryChip == true) TileTone.PRIMARY else TileTone.SECONDARY,
                     showChevron = binding?.onToggle == null,
                     onClick = binding?.onToggle ?: jump,
-                )
+                ).also { if (ref.key == "vp_panel_dwell") it.otherNames = previewNames }
             }
 
         // The rows inside hand-written screens and popups, by their own titles — before, only the
@@ -1453,13 +1452,19 @@ fun SettingsScreen(
         }
         // A setting is found by its own name only: "play" lists every setting with "play" in its name.
         val needle = searchQuery.trim().lowercase()
-        // "Recently watched" alone answers to its other names too: it is looked for as "history" or "recent".
+        // Few rows answer to other names too: "Recently watched" is looked for as "history", the channel playing
+        // beside the list as "mini" or "window".
         val recentsNamed = searchWordStarts(stringResource(R.string.settings_search_keywords_recent), needle)
         (entries + recentsEntry + videoEntries + screenRowEntries)
-            .filter { e -> e.title.lowercase().contains(needle) || (recentsNamed && e === recentsEntry) }
+            .filter { e ->
+                val named = (recentsNamed && e === recentsEntry) || searchWordStarts(e.otherNames, needle)
+                named || e.title.lowercase().contains(needle)
+            }
             .distinctBy { it.group + it.title }
     }
     val searching = searchQuery.isNotBlank() || searchMode
+    // A result says its group as the card and the page do, or the path leads to a word that is on no screen.
+    val cardNames = SettingsGroup.entries.associate { stringResource(it.titleRes) to stringResource(it.shortRes) }
     // Back from an empty search: to More when it was opened there, else to the group page.
     BackHandler(enabled = tab == SettingsTab.ROOT && searchMode && searchQuery.isBlank()) {
         searchMode = false
@@ -1531,7 +1536,7 @@ fun SettingsScreen(
                 searching && searchQuery.isBlank() -> Unit
                 searching && searchResults.isEmpty() -> StageSettingsNote(stringResource(R.string.settings_no_settings_match, searchQuery.trim()), null)
                 searching -> searchResults.forEach { e ->
-                    StageSearchResultRow(e.icon, e.group, e.title, e.chip, onClick = e.onClick)
+                    StageSearchResultRow(e.icon, cardNames[e.group] ?: e.group, e.title, e.chip, onClick = e.onClick)
                 }
                 parts.size >= 2 && group.video == null -> parts.forEachIndexed { i, p ->
                     if (p.video == null) StageSettingsHeading(p.title, p.rows.size, first = i == 0)
@@ -3227,7 +3232,10 @@ private class SettingsSearchEntry(
     val chipTone: TileTone = TileTone.PRIMARY,
     val showChevron: Boolean = true,
     val onClick: () -> Unit,
-)
+) {
+    /** Lowercase words the row is also found by, from their beginnings; only for a row called otherwise in talk. */
+    var otherNames: String = ""
+}
 
 /** What a root row shows and does on its Stage page beyond its chip. */
 private class RowExtra(

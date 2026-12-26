@@ -107,9 +107,12 @@ internal fun videoRowPath(key: String): String {
     val section = VIDEO_QUICK_ROWS.firstOrNull { it.key == key }?.section ?: SECTION_PICTURE
     val group = videoGroupOf(section)
     val part = group.parts.first { section in it.second }.first
-    val title = stringResource(group.titleRes)
+    // The group by the name on its card, or the path leads to a word that is nowhere on the screen.
+    val card = tv.own.owntv.features.shell.components.SettingsGroup.of(group)
+    val title = stringResource(card.shortRes)
     val heading = stringResource(part)
-    return if (heading == title) title else stringResource(R.string.settings_breadcrumb, title, heading)
+    val own = heading == title || part == group.titleRes
+    return if (own) title else stringResource(R.string.settings_breadcrumb, title, heading)
 }
 
 /** How many rows each section shows right now — rows that appear only with a switch on count only then. */
@@ -129,9 +132,8 @@ internal fun videoSectionCounts(vm: SettingsViewModel): List<Int> {
         else -> true
     }
     return (0..SECTION_GUIDE).map { sec ->
-        // Listed a second time: the autoswitch row under Live TV, "OK on a channel" under the mini player.
-        val again = if (sec == SECTION_LIVE || sec == SECTION_PLAYER) 1 else 0
-        VIDEO_QUICK_ROWS.count { it.section == sec && shown(it.key) } + again
+        // The autoswitch row is listed a second time under Live TV.
+        VIDEO_QUICK_ROWS.count { it.section == sec && shown(it.key) } + if (sec == SECTION_LIVE) 1 else 0
     }
 }
 
@@ -287,10 +289,6 @@ internal val VIDEO_QUICK_ROWS: List<VideoQuickRef> = listOf(
     VideoQuickRef("vp_multiview", SECTION_MULTIVIEW, OwnTVIcon.LIST_GRID, R.string.settings_multiview, R.string.settings_multiview_description),
     VideoQuickRef("vp_multiview_tiles", SECTION_MULTIVIEW, OwnTVIcon.LIST_GRID, R.string.settings_multiview_tiles_max, R.string.settings_multiview_description),
     VideoQuickRef("vp_mini", SECTION_PLAYER, OwnTVIcon.PIP, R.string.settings_mini_player_root, R.string.settings_mini_player_root_description),
-    VideoQuickRef(
-        "vp_ok_in_window", SECTION_LISTS, OwnTVIcon.PIP,
-        R.string.settings_ok_on_channel, R.string.settings_ok_on_channel_description,
-    ),
     VideoQuickRef("vp_volume", SECTION_SOUND, OwnTVIcon.VOLUME_HIGH, R.string.settings_default_volume, R.string.settings_default_volume_description),
     VideoQuickRef("vp_reset_volume", SECTION_SOUND, OwnTVIcon.VOLUME_HIGH, R.string.settings_reset_saved_volume, R.string.settings_reset_saved_volume_description),
     VideoQuickRef("vp_surround", SECTION_SOUND, OwnTVIcon.AUDIO, R.string.settings_surround_sound),
@@ -420,10 +418,6 @@ internal fun videoQuickBinding(key: String, vm: SettingsViewModel): VideoQuickBi
             val preview by vm.livePreviewEnabled.collectAsStateWithLifecycle()
             val on = dwell && preview
             toggle(onOff(on), on) { vm.setPlayerPanelDwell(!on) }
-        }
-        "vp_ok_in_window" -> {
-            val on by vm.okInWindow.collectAsStateWithLifecycle()
-            toggle(okOnChannelWords(on), on) { vm.setOkInWindow(!on) }
         }
         "vp_panel_columns" -> {
             val on by vm.playerPanelColumns.collectAsStateWithLifecycle()
@@ -750,25 +744,6 @@ private fun panelDwellRow(on: Boolean, onToggle: () -> Unit) {
     )
 }
 
-@Composable
-private fun okOnChannelWords(inWindow: Boolean): String =
-    stringResource(if (inWindow) R.string.settings_ok_on_channel_window else R.string.settings_ok_on_channel_full)
-
-/** Beside the auto-switch and, for those who look for it there, under the mini player: one row for both. */
-@Composable
-private fun okOnChannelRow(inWindow: Boolean, onToggle: () -> Unit) {
-    KeyedSettingRow(
-        quickKey = "vp_ok_in_window",
-        icon = OwnTVIcon.PIP,
-        title = stringResource(R.string.settings_ok_on_channel),
-        desc = stringResource(R.string.settings_ok_on_channel_description),
-        value = SettingValue.Choice(okOnChannelWords(inWindow)),
-        choices = listOf(okOnChannelWords(false), okOnChannelWords(true)),
-        chosen = if (inWindow) 1 else 0,
-        onClick = onToggle,
-    )
-}
-
 /**
  * The Video player rows of one Stage settings group: its parts, each under a sub-heading, drawn
  * inside the Settings page that hosts them. The rows' values, their popups and the Quick pins are
@@ -988,12 +963,6 @@ internal fun VideoPlayerGroupRows(
         if (!dwellOn && !livePreview) toggleLivePreview()
     }
 
-    val okInWindow by vm.okInWindow.collectAsStateWithLifecycle()
-    val toggleOkInWindow = {
-        vm.setOkInWindow(!okInWindow)
-        if (!okInWindow && !livePreview) toggleLivePreview()
-    }
-
     val zoomMode = runCatching { ZoomMode.valueOf(zoom) }.getOrDefault(ZoomMode.FIT)
 
     val counts = videoSectionCounts(vm)
@@ -1148,7 +1117,6 @@ internal fun VideoPlayerGroupRows(
             modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.MINI_PLAYER)),
             onClick = { savedScroll = scrollState.value; dialog = Dialog.MINI_PLAYER },
         )
-        okOnChannelRow(okInWindow, toggleOkInWindow)
         KeyedSettingRow(
             quickKey = "vp_vod_buffer",
             choices = vm.vodBufferChoicesSecs.map { vodAutoOrSeconds(it) },
@@ -1814,7 +1782,6 @@ internal fun VideoPlayerGroupRows(
             )
         }
         panelDwellRow(dwellOn, toggleDwell)
-        okOnChannelRow(okInWindow, toggleOkInWindow)
         KeyedSettingRow(
             quickKey = "vp_panel_columns",
             icon = OwnTVIcon.LIST,

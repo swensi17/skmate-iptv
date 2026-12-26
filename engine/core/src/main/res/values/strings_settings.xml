@@ -473,7 +473,7 @@
     <!-- Translators: Name of the phone's media playback notification channel, as listed in Android's notification settings for the app. -->
     <string name="settings_playback_group">Playback</string>
     <!-- Translators: Description of the Live preview setting. -->
-    <string name="settings_live_preview_description">Auto-play a channel when you focus it</string>
+    <string name="settings_live_preview_description">The first OK plays the channel in the window on the right, the second opens it full screen</string>
     <!-- Translators: Setting label for the preview sound toggle. -->
     <string name="settings_preview_audio">Preview audio</string>
     <!-- Translators: Description of the preview sound setting. -->
@@ -767,7 +767,7 @@
     <!-- Translators: Hidden keyword bag for the Channel numbers settings. 'lcn' is Logical Channel Number. Translate as individual search terms. -->
     <string name="settings_search_keywords_channel_numbers">channel number direct tune type digits keypad numeric zap lcn</string>
     <!-- Translators: Hidden keyword bag for the Mini-player settings. 'pip' is Picture-in-Picture. Translate as individual search terms. -->
-    <string name="settings_search_keywords_mini">preview small window docked pip miniplayer size position scale percent corner move turn off disable hide</string>
+    <string name="settings_search_keywords_mini">docked pip miniplayer size position scale percent corner move turn off disable hide</string>
     <!-- Translators: Hidden keyword bag for the Prefer SDR setting. Translate as individual search terms. -->
     <string name="settings_search_keywords_prefer_sdr">hdr sdr standard dynamic range washed out dark picture</string>
     <!-- Translators: Hidden keyword bag for the Auto frame rate settings. 'afr' is Auto Frame Rate. Translate as individual search terms. -->
@@ -2099,7 +2099,7 @@
     <string name="settings_mini_player_style_description">How playback follows you while you browse</string>
     <!-- Translators: Option for the row above. A small video window the user drags around the screen. -->
     <string name="settings_mini_player_style_floating">Floating window</string>
-    <string name="settings_mini_player_off_hint">Off: the video stops when you leave the full-screen player. To have OK play a channel in the small window beside the list first, choose that in “OK on a channel”.</string>
+    <string name="settings_mini_player_off_hint">Off: the video stops when you leave the full-screen player</string>
     <string name="settings_channel_spinner">Loading circle</string>
     <string name="settings_channel_spinner_description">A turning circle while a channel opens. When off, it appears only if the channel takes long</string>
     <!-- Translators: Option for the row above. A fixed bar just above the navigation tabs. -->
@@ -2691,7 +2691,7 @@
     <!-- Translators: One-line description under a setting's name on a Settings page; keep it short, it is cut to one line. -->
     <string name="settings_line_channel_numbers">The provider’s number beside the name</string>
     <!-- Translators: One-line description under a setting's name on a Settings page; keep it short, it is cut to one line. -->
-    <string name="settings_line_live_preview">Play the focused channel</string>
+    <string name="settings_line_live_preview">First OK: in the window, second: full screen</string>
     <!-- Translators: One-line description under a setting's name on a Settings page; keep it short, it is cut to one line. -->
     <string name="settings_line_timeshift">Channels without catch-up, saved while you watch</string>
     <!-- Translators: One-line description under a setting's name on a Settings page; keep it short, it is cut to one line. -->
@@ -2791,7 +2791,7 @@
     <!-- Translators: Explanation shown in the panel beside the Settings rows while this setting has focus. -->
     <string name="settings_help_sub_lang">Subtitles in this language are switched on by themselves when a stream has them. Otherwise subtitles stay off until you pick a track in the player.</string>
     <!-- Translators: Explanation shown in the panel beside the Settings rows while this setting has focus. -->
-    <string name="settings_help_live_preview">The focused channel plays in the preview beside the Live TV list, so you see what is on before you open it. Needs a layout with room for the preview.</string>
+    <string name="settings_help_live_preview">To the right of the list there is a window where the channel plays. The first OK plays it there, the second opens it full screen. With “Switch channels in the list by itself” on, a channel starts in the window by itself and OK opens it full screen at once. Off: OK opens a channel full screen at once.</string>
     <!-- Translators: Explanation shown in the panel beside the Settings rows while this setting has focus. -->
     <string name="settings_help_preview_audio">Plays the preview’s sound as well as its picture. Off keeps browsing quiet.</string>
     <!-- Translators: Explanation shown in the panel beside the Settings rows while this setting has focus. -->
@@ -3367,7 +3367,7 @@
     <string name="help_q7">Live TV stutters. Where is the buffer?</string>
     <string name="help_a7">Settings › Live and buffer › “Live buffer and delay”.\n\nWhich to pick:\n• “Low latency” is closest to live but needs a good connection.\n• “Balanced” is the default.\n• “Stable” keeps more in reserve: no stutter, the channel takes a couple of seconds longer to start.\n\nGood to know:\n• Films and catch-up have their own “Film and archive buffer” there.\n• One playlist can get its own delay.\n\n✓ If live TV stutters, start with “Stable”.</string>
     <string name="help_q8">A channel starts by itself while I scroll the list</string>
-    <string name="help_a8">Settings › Live and buffer › “Live preview”.\n\nWhat it is:\n• The channel chosen in the list plays in the window on the right.\n\nHow to turn it off:\n1. Open it and switch it off.\n2. Now a channel starts only on OK.\n\n✓ On slow boxes the list scrolls more lightly without the preview.</string>
+    <string name="help_a8">Settings › Screen layout › Channels in the list.\n\nTwo settings side by side:\n• “Live preview”: a window to the right of the list where the channel plays.\n• “Switch channels in the list by itself”: a channel starts by itself while you scroll.\n\nSo that a channel starts only on OK:\n1. Switch “Switch channels in the list by itself” off.\n2. Leave “Live preview” on.\n3. The first OK plays the channel in the window on the right, the second opens it full screen.\n\n✓ On slow boxes the list scrolls more lightly without the preview: OK then opens a channel full screen at once.</string>
     <string name="help_q9">There is sound but no picture</string>
     <string name="help_a9">1. Update the app to the latest version.\n2. Switch to another channel and back: the player opens the stream afresh.\n3. Look at the codec on the right of the channel info (OK in the player): older boxes often cannot decode H.265.\n\nIf it did not help:\n• Write to @skmatetv: the box model, the playlist and the channel.\n• Better still, attach the error log from “More”.\n\n✓ Most often switching the channel or updating helps.</string>
     <string name="help_q10">How do I update the app?</string>
@@ -3538,15 +3538,7 @@
     <string name="settings_part_live_list">Channels in the list</string>
     <string name="settings_part_guide_look">How the guide looks</string>
     <string name="settings_player_panel_dwell">Switch channels in the list by itself</string>
-    <string name="settings_player_panel_dwell_description">In the list over the player a channel plays after a 3-2-1 countdown, on Your channels at once in the pane. Off: scrolling switches nothing, a channel plays only on OK.</string>
-    <!-- Translators: Setting: what the OK button does first on a channel of a list. -->
-    <string name="settings_ok_on_channel">OK on a channel</string>
-    <!-- Translators: Explains the setting "OK on a channel". The words in quotes are its value settings_ok_on_channel_window. -->
-    <string name="settings_ok_on_channel_description">“First in the small window”: the first OK plays the channel in the window beside the list, the second opens it full screen. It works in the list over the player too.</string>
-    <!-- Translators: Value of "OK on a channel": the channel opens full screen at once. -->
-    <string name="settings_ok_on_channel_full">Full screen at once</string>
-    <!-- Translators: Value of "OK on a channel": the channel plays in the small window beside the list first. -->
-    <string name="settings_ok_on_channel_window">First in the small window</string>
+    <string name="settings_player_panel_dwell_description">In the list over the player a channel plays after a 3-2-1 countdown, on Your channels at once in the pane. Off: scrolling switches nothing, on Your channels the first OK plays a channel in the window on the right, the second opens it full screen.</string>
     <string name="settings_festive">New Year decoration</string>
     <string name="settings_festive_description">Snow on the channels screen from 25 November to 14 January</string>
     <string name="settings_adult_change_pin">Change the 18+ PIN</string>
@@ -3661,4 +3653,7 @@
     <string name="settings_programme_first_desc">The programme in large type, the channel in small. In both channel lists</string>
     <string name="settings_live_key_action_leave">Leave the player</string>
     <string name="settings_live_key_back_desc">A second press in a row always leaves the player, and holding the button closes the app.</string>
+    <string name="settings_line_panel_dwell">Plays without OK; OK then opens full screen at once</string>
+    <string name="settings_search_names_live_preview">preview mini mini-player small window pane picture beside the list 3 seconds countdown ok</string>
+    <string name="settings_mini_player_list_hint">To play a channel in a window beside the list on the first OK: <xliff:g id="path">%1$s</xliff:g> › “<xliff:g id="setting">%2$s</xliff:g>”.</string>
 </resources>

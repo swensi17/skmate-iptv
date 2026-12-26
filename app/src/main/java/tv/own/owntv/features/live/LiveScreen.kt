@@ -213,10 +213,9 @@ fun LiveScreen(
     // (list, panels, preview) on every key press, which a weak TV felt on each step.
     val pendingPreview = remember { kotlinx.coroutines.flow.MutableStateFlow<ChannelEntity?>(null) }
     // Settings › Auto-switch in the list, the same switch as the list over the picture: off, the channel under the
-    // cursor is not tuned as you scroll. What OK does first is a setting of its own (okShowsInWindow).
-    val settings = org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
-    val autoSwitch by settings.playerPanelDwell.collectAsStateWithLifecycle(false)
-    val okInWindow by settings.okInWindow.collectAsStateWithLifecycle(null)
+    // cursor is not tuned as you scroll; the first OK shows it in the pane, the second opens it full screen.
+    val autoSwitch by org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
+        .playerPanelDwell.collectAsStateWithLifecycle(false)
     val tuneOnFocus = !tv.own.owntv.features.shell.TvBoxNav || autoSwitch
     LaunchedEffect(Unit) {
         pendingPreview.collectLatest { ch ->
@@ -659,17 +658,6 @@ fun LiveScreen(
     val stageInfoFocus = remember { FocusRequester() }
     // TV-box look: ▶ on a channel puts its guide in the list's place; ◀ brings the list back.
     var guideChannel by remember { mutableStateOf<ChannelEntity?>(null) }
-    val okOnChannel = { channel: ChannelEntity ->
-        val there = previewChannel?.id == channel.id
-        if (okShowsInWindow(okInWindow, autoSwitch = tuneOnFocus, window = effectivePreview, there = there)) {
-            pendingPreview.value = null
-            vm.onChannelFocused(channel)
-        } else {
-            guideChannel = null
-            vm.openFromList(channel, channels.itemSnapshotList.items.filterNotNull())
-            if (vm.opensHere(channel)) onFullscreen()
-        }
-    }
     // The guide is a column beside the list: this says which of the two has the remote.
     var inGuide by remember { mutableStateOf(false) }
     // Read by the list's keys, written by the layout: whether the programme column stands beside the list.
@@ -1210,7 +1198,15 @@ fun LiveScreen(
                                     }
                                     if (rememberLive) perCategoryChannelIds[selectedKey] = channel.id
                                 },
-                                onClick = okOnChannel,
+                                onClick = { channel ->
+                                    if (!tuneOnFocus && effectivePreview && previewChannel?.id != channel.id) {
+                                        vm.onChannelFocused(channel)
+                                    } else {
+                                        guideChannel = null
+                                        vm.openFromList(channel, channels.itemSnapshotList.items.filterNotNull())
+                                        if (vm.opensHere(channel)) onFullscreen()
+                                    }
+                                },
                                 onLongClick = { channel -> contextChannel = channel; contextChannelId = channel.id },
                                 onLeftEdge = {
                                     when {
@@ -1350,7 +1346,17 @@ fun LiveScreen(
                                         }
                                         if (rememberLive) perCategoryChannelIds[selectedKey] = channel.id
                                     },
-                                    onClick = { okOnChannel(channel) },
+                                    onClick = click@{
+                                        // Without auto-switch the first OK puts the channel in the pane; OK on the
+                                        // channel already there opens it full screen.
+                                        if (!tuneOnFocus && effectivePreview && previewChannel?.id != channel.id) {
+                                            vm.onChannelFocused(channel)
+                                            return@click
+                                        }
+                                        guideChannel = null
+                                        vm.openFromList(channel, channels.itemSnapshotList.items.filterNotNull())
+                                        if (vm.opensHere(channel)) onFullscreen()
+                                    },
                                     onLongClick = { contextChannel = channel; contextChannelId = channel.id },
                                 )
                             }

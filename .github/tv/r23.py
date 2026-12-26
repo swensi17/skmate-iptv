@@ -22,21 +22,23 @@ def okwin():
     store('live_keys','OK=CHANNEL_LIST')
     def inpanel(tag):
         full(); key(23,wait=4); a=panel(); key(20,20,wait=.5); m=len(srv()); key(23,wait=5); b=panel(); o=opens(m); snap(tag+'-1'); key(23,wait=4); c=panel(); snap(tag+'-2'); say(tag,'rows',a,b,c,o); return a>4,b>4,c>4,bool(o)
-    x=inpanel('panel-usual'); ok('player list, nothing chosen: OK puts it away, as in 2.9.21',x[0] and not x[1],x)
-    if OLD: store('live_keys',''); return
-    flag('ok_in_window',True); x=inpanel('panel-window'); ok('player list, the window first: OK plays the channel and the list stays, the second one leaves it',x==(True,True,False,True),x)
-    store('live_keys',''); x=presses('ok-window'); ok('OK with auto-switch, the window first: window, then full screen',x==(True,False),x)
-    flag('ok_in_window',False); flag('player_panel_dwell',False); ok('OK, full screen chosen: at once',presses('ok-full')[0] is False)
-    # chosen by hand, from a TV where the window is off
-    flag('live_preview',False); goto(SET); key(*[19]*15,wait=.3); found=False
-    for want in ('Плеер|Настройки плеера|Видеоплеер','OK на канале'):
-        found=False
-        for i in range(70):
-            t=title(focused())
-            if re.search(want,t): found=True; break
-            key(20,wait=.3)
-        say('row',want,found,t); key(23,wait=4) if found else None
-    snap('ok-choice'); ok('the row is found in the player settings',found); press('^Сначала в маленьком окне',10); time.sleep(2); snap('ok-chosen'); x=presses('ok-byhand'); ok('chosen by hand: the window comes on and the first OK plays there',x==(True,False),x)
+    x=inpanel('panel-usual'); ok('player list: OK puts it away',x[0] and not x[1],x); store('live_keys','')
+    flag('player_panel_dwell',False); ok('auto-switch off, the window on: window, then full screen',presses('ok-again')==(True,False))
+    if OLD: return
+    # found: under its row, on the mini player's page and by the search
+    def to(*path):
+        for want in path:
+            found=False
+            for i in range(70):
+                t=title(focused())
+                if re.search(want,t): found=True; break
+                key(20,wait=.3)
+            say('row',want,found,t[:80])
+            if want!=path[-1]: key(23,wait=4)
+        return found
+    goto(SET); key(*[19]*15,wait=.3); a=to('^Вид экрана','^Предпросмотр эфира'); t=texts(snap('ok-row')); ok('the row says what the first and the second OK do',a and 'Первый OK: в окне справа' in t,t[-400:])
+    goto(SET); key(*[19]*15,wait=.3); a=to('^Плеер|^Настройки плеера','^Мини-плеер'); key(23,wait=4); t=texts(snap('ok-mini')); ok('the mini player page says where the window beside the list is','Вид экрана › Каналы в списке' in t and 'Предпросмотр эфира' in t,t[-500:])
+    goto(SET); press('^Поиск',10); key(23,wait=2); sh("input text 'mini'"); time.sleep(3); key(66,wait=3); t=texts(snap('ok-search')); ok('found by "mini": the window, the auto-switch and the mini player',all(w in t for w in ('Предпросмотр эфира','Автопереключение канала в списке','Мини-плеер','Вид экрана › Каналы в списке')),t[:600])
 def back():
     fresh(U+'pl.m3u')
     def here(tag,n):

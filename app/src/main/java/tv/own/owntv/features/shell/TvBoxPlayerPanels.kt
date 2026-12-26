@@ -135,9 +135,8 @@ internal fun TvBoxPlayerPanels(
         val watched by liveVm.watchedArchive.collectAsStateWithLifecycle()
         val loading by liveVm.previewEngine.buffering.collectAsStateWithLifecycle()
         val previewOn by liveVm.livePreviewEnabled.collectAsStateWithLifecycle()
-        val settings = org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
-        val dwellOn by settings.playerPanelDwell.collectAsStateWithLifecycle(false)
-        val okInWindow by settings.okInWindow.collectAsStateWithLifecycle(null)
+        val dwellOn by org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
+            .playerPanelDwell.collectAsStateWithLifecycle(false)
         WatchedArchiveScope(watched, onLive = { liveVm.ensurePlaying(it); startChannel = null; onClose() }) {
         CompositionLocalProvider(LocalChannelRowAction provides remember(liveVm) { starKey(liveVm) }) {
         TvBoxChannelPanel(
@@ -150,17 +149,7 @@ internal fun TvBoxPlayerPanels(
             scheduleFor = liveVm::scheduleFor,
             playingGuide = playingGuide,
             // The channel whose archive plays: the panel closes and the archive goes on.
-            onSelect = { ch ->
-                // Picked with OK, so Back leaves it on.
-                startChannel = null
-                // Here the picture is always beside the list; until the setting is touched one OK is enough.
-                val inWindow = tv.own.owntv.features.live.okShowsInWindow(
-                    chosen = okInWindow, autoSwitch = true,
-                    window = liveVm.opensHere(ch), there = ch.id == previewChannel?.id,
-                )
-                liveVm.returnTo(ch)
-                if (!inWindow) onClose()
-            },
+            onSelect = { liveVm.returnTo(it); startChannel = null; onClose() },
             onDismiss = {
                 startChannel?.let { start -> if (start.id != previewChannel?.id) liveVm.ensurePlaying(start) }
                 startChannel = null
