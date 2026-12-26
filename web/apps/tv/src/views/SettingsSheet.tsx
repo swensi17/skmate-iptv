@@ -19,7 +19,7 @@ import { Confirm } from "./Confirm";
 import { EpgPanel, epgSourceCount } from "./EpgPanel";
 import { PlaylistsPanel } from "./PlaylistsPanel";
 import { ProfilesPanel } from "./ProfilesPanel";
-import { SheetCtx, SHeading, SIcon, SNote, SRow, EditorLayer, tf, type SheetApi, OverSheet } from "./SettingsKit";
+import { SheetCtx, SHeading, SIcon, SNote, SRow, EditorLayer, type SheetApi, OverSheet } from "./SettingsKit";
 import {
   BrowsingPage, ChNavPage, DnsPage, FontsPage, GlassPage, GuideWidthPage, LanguagePage, MenusPage, MetadataPage, NotHerePage, PanelWidthPage,
   ProxyPage, SyncPage, WeatherPage,
@@ -27,7 +27,7 @@ import {
 import { HelpPage } from "./HelpPages";
 import { InlineField } from "./InlineField";
 import { findSettings } from "./settingsSearch";
-import { buildRows, GROUP_ITEMS, homeGroup, type Confirmation, type RowDef } from "./SettingsRows";
+import { buildRows, GROUP_ITEMS, type Confirmation, type RowDef } from "./SettingsRows";
 import { SyncDialog } from "./SyncDialog";
 import { UpdatePopup } from "./UpdateDialog";
 import "./settings.css";
@@ -77,10 +77,6 @@ const SUBS: Record<string, Key> = {
   // screens 2.5.4: the recording rows (a TV browser cannot record): their page says it is only in the Android TV app.
   rec_reserve: "sa_settings_recording_reserve", rec_watching: "sa_settings_record_watching",
   rec_pre_roll: "sa_settings_recording_pre_roll", rec_post_roll: "sa_settings_recording_post_roll",
-};
-/** "Закреплено из раздела «…»" names the full group (SettingsGroup.titleRes). */
-const GROUP_NAME: Record<string, Key> = {
-  guide: "sa_settings_short_guide", layout: "sa_settings_short_layout", player: "sa_settings_vp_cat_player", picture: "sa_settings_vp_cat_picture", live: "sa_settings_live_tv", watching: "sa_settings_group_watching_recording",
 };
 
 interface Props {
@@ -248,10 +244,8 @@ export function SettingsSheet(p: Props) {
 
   const okOf = (r: RowDef) => r.ok ?? (r.editor ? () => setEditor(r.key) : SUBS[r.key] ? () => setSub(r.key) : undefined);
   const rowView = (r: RowDef, inQuick = false) => {
-    const home = homeGroup(r.key);
-    const line = inQuick && r.key.startsWith("vp_") && home && GROUP_NAME[home] ? tf("sa_settings_pinned_from", t(GROUP_NAME[home]!)) : r.line;
     return (
-      <SRow key={r.key} id={`row-${r.key}`} icon={r.icon} title={r.title} line={line} end={r.end} disabled={r.disabled}
+      <SRow key={r.key} id={`row-${r.key}`} icon={r.icon} title={r.title} line={r.line} end={r.end} disabled={r.disabled}
         pinned={!inQuick && s.quickPinned.includes(r.key)} marked={editor === r.key}
         onOk={okOf(r)} onStep={r.step} onHold={r.pin ? () => setPinMenu(r.key) : undefined} />
     );
@@ -344,8 +338,6 @@ export function SettingsSheet(p: Props) {
   const title = sub ? t(SUBS[sub] ?? "sa_common_nav_settings")
     : page ? t(PAGE_TITLE[page] ?? [...GROUPS, ...EXTRAS].find((g) => g.id === page)?.title ?? "sa_common_nav_settings")
       : t("sa_common_nav_settings");
-  // Where the page is: a row's own page under its group, a group under Settings.
-  const above = sub ? t(groupTitle(page === "search" || page === "quick" ? homeGroup(sub) : page) ?? "sa_common_nav_settings") : page ? t("sa_common_nav_settings") : undefined;
   const editorRow = editor ? rows[editor] : undefined;
   // A phone has no Back key of its own on the screen: the head carries it (a close cross on the first page).
   const { compact } = useLayout();
@@ -374,7 +366,6 @@ export function SettingsSheet(p: Props) {
           variant="sheet" label={title} onClose={() => (page ? p.onBack() : p.onClose())} closing={!p.show} returnFocus
           // 2.5.8: How to use has no title of its own: the questions start at once.
           title={page === "help" && !sub && !compact ? undefined : title}
-          above={above}
           className={page && !sub ? `set-page-${page}` : undefined}
           tools={compact && !page ? navButton : page === "about" && !sub ? <span class="set-version">{__APP_VERSION__.split("-")[0]}</span> : undefined}
         >

@@ -305,9 +305,9 @@ describe("the remote", () => {
     f.host.open("c0", ALL);
     tap("left"); expect(title(r)).toBe("Menu");
     const steps = (word: string) => { for (let i = 0; i < 40 && picked(r) !== word; i++) tap("down"); };
-    steps("SkMate design"); tap("ok");
+    steps("Standard version"); tap("ok");
     expect(f.log).toContain("leave");
-    steps("Settings"); tap("ok"); steps("SkMate design"); f.log.length = 0; tap("ok");
+    steps("Settings"); tap("ok"); steps("Standard version"); f.log.length = 0; tap("ok");
     expect(f.log).toContain("leave");
   });
   it("goes from the picture to the list over it by Back, then closes it and asks about leaving", () => {
@@ -440,6 +440,22 @@ describe("what comes from the app", () => {
   });
 });
 
+describe("the marks of a row", () => {
+  it("are written in one go when a page turns, and stay right", () => {
+    const r = new FakeElement("div");
+    const list = makeList(r as unknown as HTMLElement, (i, row) => { row.name = `n${i}`; if (i >= 4) { row.on = true; row.part = 0.5; row.days = 7; row.sub = "now"; } });
+    list.size(4, 50, { x: 0, y: 0, w: 900, h: 200 }, true); list.set(12, 0, "", false);
+    const box = r.all("d-row")[1]!;
+    let own = box.className, writes = 0;
+    Object.defineProperty(box, "className", { get: () => own, set: (v: string) => { own = v; writes++; } });
+    list.move(5);
+    expect(own.split(" ").sort()).toEqual(["d-row", "on", "pick", "tagged", "wide"]);
+    expect(writes).toBeLessThanOrEqual(2);
+    writes = 0; list.move(8);
+    expect(own.split(" ").sort()).toEqual(["d-row", "on", "tagged", "wide"]);
+    expect(writes).toBe(1);
+  });
+});
 describe("a page turned by a held key", () => {
   const setup = () => {
     const frames: Array<() => void> = [];

@@ -19,3 +19,9 @@ From IconScout, free for commercial use, no attribution required; converted to v
 - `social_telegram.xml` — "Telegram", Icon 54 (flat, round).
 - `social_github.xml` — "github", Sandy (flat); filled light for the grey sheet.
 - `social_x.xml` — "x twitter", Sandy (flat), set in a round black badge.
+
+## Settings marks (LG webOS, Samsung Tizen)
+
+- Solar Icon Set by 480 Design, https://github.com/480-Design/Solar-Icon-Set, licensed under CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/). Drawn by `web/apps/tv/src/views/duoIcons.ts` and `settingsIcons.ts` in the
+  colour of the text; the same notice is in the packages as `licenses.txt`.

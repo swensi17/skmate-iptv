@@ -21,7 +21,7 @@ export interface Theme {
   pick?: string;
 }
 export const THEMES: readonly Theme[] = [
-  { name: "DRM", ground: "#000000", ink: "#ffffff", accent: "#b4ec72", cursor: 2, sub: "#b4ec72", pick: "#474a68" },
+  { name: "Classic", ground: "#000000", ink: "#ffffff", accent: "#b4ec72", cursor: 2, sub: "#b4ec72", pick: "#474a68" },
   { name: "Gold", ground: "#000000", ink: "#ffffff", accent: "#ffd75e", cursor: 2, sub: "#ffd75e", pick: "#3f5578" },
   { name: "Ocean", ground: "#000000", ink: "#ffffff", accent: "#9fe3df", cursor: 2, sub: "#9fe3df", pick: "#33555f" },
   { name: "Mono", ground: "#000000", ink: "#ffffff", accent: "#d7d7d7", cursor: 2, sub: "#d7d7d7", pick: "#4c4c55" },

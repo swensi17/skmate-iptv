@@ -136,7 +136,7 @@ export interface DrmHost {
 
   /** The app's own settings, over the picture. */
   settings(page: "all" | "playlists"): void;
-  /** Back to the SkMate design. */
+  /** Back to the Standard version. */
   leave(): void;
   exit(): void;
   /** The design is on the screen and works. */
