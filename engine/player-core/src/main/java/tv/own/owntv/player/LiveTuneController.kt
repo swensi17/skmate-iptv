@@ -1003,6 +1003,8 @@ class LiveTuneController(
                 return
             }
             engineLog("'${channel.name}' — no fallback left ($detail)")
+            // The error is on screen: left running, the alarm would cut off the viewer's own Retry.
+            standDownAlarm()
             host.recordLadderEvent(_liveOnExo.value, PlayerFailureReason.LIVE_NO_FALLBACK, "'${channel.name}': $detail")
             abandon(channel, detail)
             return

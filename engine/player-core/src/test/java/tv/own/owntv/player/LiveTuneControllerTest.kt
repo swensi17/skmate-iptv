@@ -183,6 +183,22 @@ class LiveTuneControllerTest {
         assertEquals(listOf(PlayerFailureReason.LIVE_NO_FALLBACK), host.events)
     }
 
+    /** The viewer presses Retry on the error: the alarm of the failed tune ended that try too. */
+    @Test
+    fun `a tune that failed stands the alarm down`() = runTest {
+        val engines = FakeEngines()
+        val host = FakeHost(this).apply { budgetSecs = 30 }
+        val c = controller(engines, host)
+        c.tune(channel(40))
+        advanceTimeBy(14_000)
+        engines.exoWatch!!.complete("open timeout")
+        advanceTimeBy(1_000)
+        assertEquals(1, engines.log.count { it == "exo-abandon" })
+        advanceTimeBy(60_000)
+        assertEquals(1, engines.log.count { it == "exo-abandon" })
+        assertEquals(1, host.events.size)
+    }
+
     @Test
     fun `a channel that opens stands the alarm down`() = runTest {
         val engines = FakeEngines()

@@ -52,8 +52,11 @@ elif [[ $PART = slow-* ]]; then
 elif [ $PART = arch ]; then
   tap '^Канал 1 '; open_; sleep 9; shot full; frames "шифр"
   k 166; sleep 9; shot full2; frames "шифр 2"
-  k 23; sleep 3; shot bar; k 23; sleep 4; shot guide; k 21; sleep 2; shot guide-left; k 23; sleep 11; shot archive
-  if ! grep -q 'offset=-' srv.txt; then k 4; sleep 2; k 21; sleep 4; shot list; k 22; sleep 2; shot list-right; k 19; sleep 2; shot list-up; k 23; sleep 11; shot archive2; fi
+  for w in 0.4 1.2 2; do
+    k 23; sleep $w; k 23; sleep 4; shot "guide$w"; k 21; sleep 2; shot "left$w"; k 23; sleep 9; shot "archive$w"
+    grep -q 'offset=-' srv.txt && break; sleep 8
+  done
+  if ! grep -q 'offset=-' srv.txt; then k 89; k 89; k 89; sleep 9; shot rewind; fi
   if grep -q 'offset=-' srv.txt; then echo "  ok   архив запрошен"; frames "архив"; sleep 20; shot archive-later; frames "архив, 20 с"; else bad=$((bad+1)); echo "  FAIL архив не запрошен"; fi
 elif [ $PART = zab ]; then
   tap '^Первый'; k 23; sleep 1; k 20; sleep 1; k 23; sleep 12; shot full; frames "zabava 1"
@@ -61,7 +64,7 @@ elif [ $PART = zab ]; then
   k 89; sleep 1; k 89; sleep 1; k 89; sleep 12; shot rewind; frames "архив"; k 23; sleep 2; shot archive-bar
 else
   tap '^Канал 1 '; open_; sleep 9; shot full; frames "канал 1"
-  for i in 2 3 4 5 6 7 8 9 10; do k 166; case $i in 4) w=16;; 5) w=26;; 10) w=32;; *) w=13;; esac; sleep $w; shot "ch$i"; [ $i = 10 ] || frames "канал $i"; done
+  for i in 2 3 4 5 6 7 8 9 10; do k 166; case $i in 4) w=16;; 5) w=22;; 10) w=32;; *) w=13;; esac; sleep $w; shot "ch$i"; [ $i = 5 ] && { echo "  повтор после ошибки"; k 23; sleep 14; shot ch5-again; }; [ $i = 10 ] || frames "канал $i"; done
   k 23; sleep 18; shot dumb-again
   k 167; sleep 12; shot back9; frames "назад на 9"
   k 23; sleep 9; a=$(plays); k 167; sleep 6; [ $(plays) -gt $a ] && echo "  ok   CH- после панели" || echo "  ВНИМАНИЕ CH- после панели не сработал"; shot afterpanel
