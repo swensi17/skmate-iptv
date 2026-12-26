@@ -23,9 +23,10 @@ const ev = async (expression) => { const r = await send("Runtime.evaluate", { ex
 for (let i = 0; !(await ev(`document.readyState==="complete"&&!!document.getElementById("font")&&typeof stand==="object"`)); i++) { if (i > 100) throw new Error("страница не загрузилась"); await sleep(100); }
 const T = (n) => [1920, 1280, 1024][n];
 const shots = [];
-for (const lang of ["ru", "de", "ar"]) for (const [w, h] of [[1920, 1080], [1280, 720], [1024, 576]]) for (const text of [1, 1.4, 1.8]) shots.push([lang, w, h, text, 120, {}, ["down", "ok", "ok"], "list"]);
-for (const n of [9, 5000]) for (const text of [1, 1.4]) shots.push(["ru", 1920, 1080, text, n, {}, ["down", "ok", "ok"], "list" + n]);
-shots.push(["ru", 1920, 1080, 1, 120, { numbers: false }, ["down", "ok", "ok"], "no-numbers"], ["ru", 1920, 1080, 1, 120, { numbers: false, logos: false }, ["down", "ok", "ok"], "no-logos"], ["ru", 1920, 1080, 1, 120, { palette: 0 }, ["down", "ok", "ok"], "green"], ["ru", 1920, 1080, 1, 120, {}, ["down", "ok", "red"], "programme"], ["ru", 1920, 1080, 1, 120, {}, ["down", "ok", "blue"], "categories"], ["ru", 1920, 1080, 1, 120, {}, ["down", "ok", "ok", "info"], "about"]);
+const L = ["down", "ok", "ok"];
+for (const p of [4, 5, 6, 7, 8, 9, 10, 0]) shots.push(["ru", 1920, 1080, 1, 120, { palette: p }, L, "theme" + p]);
+for (const p of [4, 5, 10]) { shots.push(["ru", 1920, 1080, 1, 120, { palette: p }, ["down", "ok", "yellow"], "menu" + p], ["ru", 1920, 1080, 1, 120, { palette: p }, ["down", "ok", "blue"], "cats" + p], ["ru", 1920, 1080, 1, 120, { palette: p }, ["down", "ok", "yellow", "ok"], "settings" + p], ["ru", 1920, 1080, 1, 120, { palette: p }, ["down", "ok", "red"], "prog" + p]); }
+shots.push(["ru", 1920, 1080, 1, 120, { palette: 5, accent: 10, cursor: 3 }, L, "own"], ["ru", 1920, 1080, 1, 120, { palette: 10, accent: 6, cursor: 2 }, L, "own-light"], ["ru", 1920, 1080, 1, 120, { palette: 5, accent: 7, sub: 3 }, L, "own-amber"], ["ru", 1920, 1080, 1, 120, { palette: 6 }, ["down"], "bar"], ["ru", 1920, 1080, 1, 120, { palette: 10 }, ["down"], "bar-light"], ["ru", 1920, 1080, 1, 120, { palette: 10, picture: "window" }, L, "window-light"], ["ar", 1280, 720, 1.4, 120, {}, ["down", "ok", "yellow"], "menu-ar"]);
 for (const [lang, w, h, text, n, more, keys, name] of shots) {
   await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false });
   await ev(`document.fonts.load("700 20px 'Plus Jakarta Sans'").then(()=>1)`);
