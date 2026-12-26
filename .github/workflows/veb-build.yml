@@ -1,0 +1,18 @@
+name: Web walk
+on: { push: { branches: [ proverka-dec26web ] } }
+concurrency: { group: dec26web, cancel-in-progress: true }
+permissions: { contents: read, actions: read }
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { include: [ { b: veb, p: lists, o: "code-window,rollback" }, { b: veb, p: lists, o: "ask-after-load" }, { b: veb, p: old, o: "desc-after-restart" }, { b: base, p: old, o: "desc-after-restart" } ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: "${{ matrix.b }}", path: b, run-id: "51936114688", github-token: "${{ github.token }}" }
+      - run: ONLY="${{ matrix.o }}" node .github/t/walk26.mjs b ${{ matrix.b }} ${{ matrix.p }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "walk-${{ matrix.b }}-${{ strategy.job-index }}", path: out }
