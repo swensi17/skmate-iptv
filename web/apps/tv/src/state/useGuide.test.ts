@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { copyText, keepCopy, memoryOnly, givenUp, nextSmall, relinkLegacy, descSpan, ranOut, keptSpan, keepOld, sourcesPrint, eased, descsOver, keepShort } from "./useGuide";
+import { copyText, keepCopy, memoryOnly, givenUp, nextSmall, relinkLegacy, descSpan, ranOut, keptSpan, keepOld, sourcesPrint, eased, descsOver, keepShort, descsNever } from "./useGuide";
 import { GuideCache, GuideData, GuideWriter, MemoryKv } from "@skmate/epg";
 
 describe("a refresh with a failed source", () => {
@@ -113,9 +113,10 @@ describe("keptSpan", () => {
 
 describe("a TV with little room and its descriptions (#5032, #5047, #5132)", () => {
   const DAY = 86_400_000, HOUR = 3_600_000;
-  it("tries the longer step again after two weeks, and at once with a mark from before", () => {
-    expect(eased("1", 0, 100 * DAY)).toBe("0");
-    expect(eased("0", 0, 100 * DAY)).toBeNull();
+  it("tries the longer step again after two weeks, a mark from before counted from now", () => {
+    expect(eased("1", 0, 100 * DAY)).toBe("1");
+    expect(eased("0", 0, 100 * DAY)).toBe("0");
+    expect(eased("0", 80 * DAY, 100 * DAY)).toBeNull();
     expect(eased("1", 95 * DAY, 100 * DAY)).toBe("1");
     expect(eased("1", 80 * DAY, 100 * DAY)).toBe("0");
     expect(eased("m5", 0, 100 * DAY)).toBe("m5");
@@ -127,6 +128,16 @@ describe("a TV with little room and its descriptions (#5032, #5047, #5132)", () 
     expect(descsOver({ at: now - 7 * HOUR }, now)).toBe(true);
     expect(descsOver({ at: now - 7 * HOUR, descTo: now + HOUR }, now)).toBe(false);
     expect(descsOver({ at: now - HOUR, descTo: now - 1 }, now)).toBe(false); // read just now: that is all there was room for
+  });
+  it("asks at once for a guide stored before 2.9.21 without them, never twice (#5286, #5294)", async () => {
+    expect(descsNever({ desc: false }, false)).toBe(true);
+    expect(descsNever({ desc: false }, true)).toBe(true);
+    expect(descsNever({ desc: true }, true)).toBe(true); // six hours of them, and a TV that dropped the rest
+    expect(descsNever({ desc: true }, false)).toBe(false); // a TV with room has them all
+    const w = new GuideWriter(new MemoryKv(), "p", DAY);
+    w.brief();
+    w.add("e", { start: DAY, stop: DAY + HOUR, title: "без описания" });
+    expect(descsNever(await w.commit(new Map([["a", "e"]]), new Map(), DAY, 1), true)).toBe(false);
   });
   it("keeps them in the short copy for half a day, not for two hours", async () => {
     const now = 1_000 * DAY;

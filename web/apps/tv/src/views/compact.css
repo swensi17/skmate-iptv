@@ -159,6 +159,7 @@ button.gc-item > svg { flex: none; margin-left: 8px; color: var(--st-muted); }
 :root[data-layout="compact"] .st-sheet .st-sheet-head > .st-sheet-tools { order: 2; margin: 0 0 0 auto; }
 :root[data-layout="compact"] .st-sheet .st-sheet-head > .st-sheet-tools:has(.set-nav.back) { order: -1; margin: 0 10px 0 0; }
 :root[data-layout="compact"] .st-sheet .st-sheet-title { font-size: 20px; }
+:root[data-layout="compact"] .st-sheet .st-sheet-above { margin-top: 0; font-size: 13px; line-height: 18px; }
 :root[data-layout="compact"] .st-sheet .st-sheet-body { padding: 4px 0 calc(var(--safe-bottom) + 24px); overscroll-behavior: contain; touch-action: pan-y; }
 :root[data-layout="compact"] .st-sheet .st-section { padding: 18px 20px 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--st-dim); }
 /* Rows as on the channels screen: one plain list with thin rules between, no card inside a card; the chosen row is the
