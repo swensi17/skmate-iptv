@@ -510,6 +510,10 @@ html.old-tv .st-focusable.st-lit .st-archive.corner:not(.days) * { color: #fff !
 .code-new > svg { width: 26px; height: 26px; margin-right: 12px; }
 .code-new:focus { background: #e0e2e4; color: #121212; outline: none; transform: scale(1.04); }
 /* A new code on its way: the QR's place a quiet rounded square, the digits dashes; the plate keeps its size. */
-.code-qr-wait { border-radius: 16px; background: #eef0f3; }
-.code-card.waiting .code-digits { color: #c4c9d1; }
+.code-card.waiting .code-qr { background: rgba(var(--st-ink-rgb, 255, 255, 255), 0.08); }
+.code-qr-wait { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.code-qr-spin { width: 72px; height: 72px; }
+.code-qr-spin .ticks rect { fill: var(--st-text); }
+.code-qr-say { margin-top: 24px; font-size: 24px; font-weight: 600; line-height: 1.35; color: var(--st-text); }
+.code-card.waiting .code-digits { color: var(--st-muted); }
 .code-qr-text { padding: 40px 20px; font-size: 32px; font-weight: 700; line-height: 1.3; color: #121212; }

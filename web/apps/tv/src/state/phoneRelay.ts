@@ -78,6 +78,15 @@ export async function patiently<T>(ask: () => Promise<T>, live: () => boolean, t
   }
 }
 
+/** [ask] until a code comes: again 2, 4 and then every 8 s after a miss, which [missed] tells the screen. Null once the window is closed. */
+export async function untilCode<T>(ask: () => Promise<T>, live: () => boolean, missed: () => void): Promise<T | null> {
+  for (let wait = 2_000; ; wait = Math.min(wait * 2, 8_000)) {
+    try { return await ask(); } catch { if (!live()) return null; missed(); }
+    await pause(wait);
+    if (!live()) return null;
+  }
+}
+
 /** A code lives ten minutes at most: on a TV whose clock is off, the end is counted by the TV's own clock from now. */
 const LIFE_S = 600;
 export const lifeEnd = (until: number, now: number): number => (until - now > 60 && until - now <= 2 * LIFE_S ? until : now + LIFE_S);

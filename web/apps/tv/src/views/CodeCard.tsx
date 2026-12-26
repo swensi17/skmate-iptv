@@ -1,5 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import { Qr } from "@skmate/ui";
+import { Ticks } from "./Spinner";
 import skMark from "../assets/skmate-sk.png";
 
 /** 9:41: what is left of a code's life, whole seconds. */
@@ -22,18 +23,21 @@ function Countdown({ until }: { until: number }) {
  * time and the hint. The plate takes the focus, so the remote's Back reaches the window. A new code comes by itself.
  */
 export function CodeCard(p: { qr?: string; code: string; address?: string; hint?: string; until?: number; big?: boolean; loading?: boolean }) {
-  // A new code on its way: the same plate, the same size, the QR's place a quiet square and dashes for the digits,
-  // so nothing jumps when it comes.
+  // A new code on its way: the same size, so nothing jumps when it comes, but a dark plate with a spinner and words. On a
+  // white one with a pale square it read as a QR that had not been drawn (#5407).
   if (p.loading) {
     const px = p.big ? 340 : 220;
     return (
       <div class="code-card with-qr waiting">
         <div class="code-qr" tabIndex={0} data-focus="link-code">
-          <div class="code-qr-wait" style={{ width: `${px}px`, height: `${px}px` }} />
+          <div class="code-qr-wait" style={{ width: `${px}px`, height: `${px}px` }}>
+            <div class="code-qr-spin"><Ticks /></div>
+            {p.hint ? <div class="code-qr-say">{p.hint}</div> : null}
+          </div>
           <div class="code-digits">––––––</div>
           <div class="code-life">&nbsp;</div>
         </div>
-        {p.hint ? <div class="code-hint">{p.hint}</div> : null}
+        <div class="code-hint">&nbsp;</div>
       </div>
     );
   }

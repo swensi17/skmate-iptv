@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cachedCode, dropPhoneCode, patiently, phoneCode, relayCode, relayWait, sanePayload } from "./phoneRelay";
+import { cachedCode, dropPhoneCode, patiently, phoneCode, untilCode, relayCode, relayWait, sanePayload } from "./phoneRelay";
 import { newKey, seal, typedKey } from "./pairCrypto";
 
 const store = new Map<string, string>();
@@ -136,6 +136,25 @@ describe("a network that swallows the request (#4419)", () => {
     await vi.advanceTimersByTimeAsync(40_000);
     await got;
     expect(asked.every((u) => u.startsWith("https:"))).toBe(true);
+  });
+  it("goes on asking for a code by itself after a failure, sooner than the viewer would press Retry (#5407)", async () => {
+    vi.useFakeTimers();
+    const at: number[] = [], t0 = Date.now(), missed = vi.fn();
+    const got = untilCode(async () => { at.push((Date.now() - t0) / 1000); if (at.length < 5) throw new Error("net"); return "code"; }, () => true, missed);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(await got).toBe("code");
+    expect(at).toEqual([0, 2, 6, 14, 22]);
+    expect(missed).toHaveBeenCalledTimes(4);
+  });
+  it("stops asking once the window is closed", async () => {
+    vi.useFakeTimers();
+    let live = true, n = 0;
+    const got = untilCode(async () => { n++; throw new Error("net"); }, () => live, () => undefined);
+    await vi.advanceTimersByTimeAsync(1_000);
+    live = false;
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(await got).toBeNull();
+    expect(n).toBe(1);
   });
   it("asks again after a short drop, and gives up after four in a row", async () => {
     vi.useFakeTimers();
