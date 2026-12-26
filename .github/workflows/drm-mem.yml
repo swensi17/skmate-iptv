@@ -28,7 +28,7 @@ jobs:
       fail-fast: false
       max-parallel: 6
       matrix:
-        turn: [ 1 ]
+        turn: [ 1, 2, 3 ]
         sets: [ "new:drm:120:0,new:drm:120:1,new:drm:2500:0,new:drm:2500:1", "new:skmate:120:0,new:skmate:120:1,new:skmate:2500:0,new:skmate:2500:1", "was:drm:120:0,was:drm:120:1,was:drm:2500:0,was:drm:2500:1", "was:skmate:120:0,was:skmate:120:1,was:skmate:2500:0,was:skmate:2500:1", "new:drm:2500:0:guide,new:drm:2500:0:logo,new:skmate:2500:0:guide,new:skmate:2500:0:logo" ]
     steps:
       - uses: actions/checkout@v7
@@ -36,7 +36,7 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/download-artifact@v7
         with: { pattern: "d-*", path: dl }
-      - run: for f in dl/*/d.tgz; do tar xzf $f; done; node .github/t/mem.mjs "${{ matrix.sets }}" ${{ matrix.turn }} 1
+      - run: for f in dl/*/d.tgz; do tar xzf $f; done; node .github/t/mem.mjs "${{ matrix.sets }}" ${{ matrix.turn }} 10
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "mem-${{ strategy.job-index }}", path: out }
