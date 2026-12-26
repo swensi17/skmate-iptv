@@ -394,7 +394,22 @@ def backs2():
     left('плеер → приложение',A); tap('@content_close',2,must=False)
     sh('am force-stop '+P); launch(); time.sleep(12); shot('cold',False)
     if has(G): tap('@profiles_add',4); back(); left('холодный старт: новый → профили',G); back(); time.sleep(2); print('холодный старт: с профилей вышли',not front())
-for f in ((first,backs2) if part=='m' else (first,backs) if part=='k' else (first,gest) if part=='g' else (first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
+def film(name,act,sec=6):
+    """Запись экрана, пока идёт act."""
+    p=subprocess.Popen(['adb','shell',f'screenrecord --bit-rate 12000000 --time-limit {sec} /sdcard/{name}.mp4']); time.sleep(1.5); act(); p.wait(timeout=40); time.sleep(1)
+    subprocess.run(['adb','pull',f'/sdcard/{name}.mp4',f'out/{name}.mp4'],capture_output=True)
+def cards():
+    """Настройки: карточка кончается целой строкой, без пустой подложки над панелью; переход между разделами."""
+    w,h=size(); tabs=[x for x in nodes() if x[0] in (S['common_nav_settings'],S['search_channels'])]
+    at=lambda k: [x for x in tabs if x[0]==S[k]][-1][2]; mid=lambda b: f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'
+    film('switch',lambda: (sh(mid(at('common_nav_settings'))),time.sleep(1),sh(mid(at('search_channels'))),time.sleep(1),sh(mid(at('common_nav_settings')))),9)
+    tap('@common_nav_settings',2); shot('cards')
+    for i,d in enumerate((.13,.09,.2,.31,.17,.4,.6,.6)): swipe(.5,.7,.5,.7-d,500); time.sleep(.6); shot(f'cards{i+2}')
+    film('scroll',lambda: (sh(f'input swipe {w//2} {int(h*.35)} {w//2} {int(h*.7)} 1200'),time.sleep(.6),sh(f'input swipe {w//2} {int(h*.6)} {w//2} {int(h*.4)} 900')),7)
+    turn(1); shot('cards-land'); 
+    for i in range(3): swipe(.6,.68,.6,.4,500); time.sleep(.6); shot(f'cards-land{i+2}')
+    turn(0); shot('cards-turned'); tap('@settings_playlists',3,must=False)
+for f in ((first,cards) if part=='n' else (first,backs2) if part=='m' else (first,backs) if part=='k' else (first,gest) if part=='g' else (first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
 open('out/vibr.txt','w').write(sh('dumpsys vibrator_manager') or sh('dumpsys vibrator'))
 crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); open('out/crash.txt','w').write(crash)
 log=subprocess.run(['adb','logcat','-d'],capture_output=True).stdout.decode('utf8','replace'); open('out/log.txt','w').write('\n'.join([l for l in log.splitlines() if re.search('AndroidRuntime|ANR in|FATAL|OwnTV|skmate|SyncManager|ImportFinalizer|SQLite',l) and 'OwnTVHome' not in l][-3000:]))

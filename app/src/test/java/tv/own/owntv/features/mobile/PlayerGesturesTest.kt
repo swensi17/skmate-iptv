@@ -8,9 +8,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import tv.own.owntv.features.mobile.player.PlayerAction
 import tv.own.owntv.features.mobile.player.PlayerDrag
-import tv.own.owntv.features.mobile.player.PlayerGesture
 import tv.own.owntv.features.mobile.player.PlayerGestures
 import tv.own.owntv.features.mobile.player.PlayerTap
 
@@ -41,15 +39,15 @@ class PlayerGesturesTest {
     }
 
     @Test fun `sideways switches a channel on air and winds the archive`() {
-        assertEquals(PlayerDrag.SIDEWAYS, drag(500f, 250f, 30f, 5f, onAir = true))
-        assertEquals(PlayerDrag.SIDEWAYS, drag(500f, 250f, 30f, 5f, full = false, onAir = true))
+        assertEquals(PlayerDrag.CHANNEL_SIDEWAYS, drag(500f, 250f, 30f, 5f, onAir = true))
+        assertEquals(PlayerDrag.CHANNEL_SIDEWAYS, drag(500f, 250f, 30f, 5f, full = false, onAir = true))
         assertEquals("the archive", PlayerDrag.SEEK, drag(500f, 250f, 30f, 5f))
         assertNull("the system's Back", drag(10f, 250f, 30f, 5f, onAir = true))
         assertNull(drag(990f, 250f, -30f, 5f))
         assertEquals("a film winds everywhere", PlayerDrag.SEEK, drag(500f, 250f, 30f, 0f, canZap = false, full = false))
-        assertEquals(PlayerGesture.SWIPE_RIGHT, PlayerGestures.swiped(200f, w))
-        assertEquals(PlayerGesture.SWIPE_LEFT, PlayerGestures.swiped(-200f, w))
-        assertEquals(null, PlayerGestures.swiped(100f, w))
+        assertEquals(1, PlayerGestures.sidewaysStep(200f, w))
+        assertEquals(-1, PlayerGestures.sidewaysStep(-200f, w))
+        assertEquals(0, PlayerGestures.sidewaysStep(100f, w))
     }
 
     @Test fun `the top and bottom edges are left to the system`() {
@@ -88,10 +86,10 @@ class PlayerGesturesTest {
         assertEquals(0, PlayerGestures.channelStep(40f, h))
     }
 
-    @Test fun `a tap goes by thirds`() {
-        assertEquals(PlayerTap.LEFT, PlayerGestures.third(200f, w))
-        assertEquals(PlayerTap.CENTER, PlayerGestures.third(500f, w))
-        assertEquals(PlayerTap.RIGHT, PlayerGestures.third(800f, w))
+    @Test fun `a double tap goes by thirds`() {
+        assertEquals(PlayerTap.BACK, PlayerGestures.doubleTap(200f, w))
+        assertEquals(PlayerTap.PLAY_PAUSE, PlayerGestures.doubleTap(500f, w))
+        assertEquals(PlayerTap.FORWARD, PlayerGestures.doubleTap(800f, w))
     }
 
     @Test fun `a pinch chooses between the whole picture and the whole screen`() {
@@ -104,21 +102,5 @@ class PlayerGesturesTest {
         assertEquals(0, PlayerGestures.volumeStep(0f, 15))
         assertEquals(8, PlayerGestures.volumeStep(0.5f, 15))
         assertEquals(15, PlayerGestures.volumeStep(1f, 15))
-    }
-
-    @Test fun `the viewer's own choice decides`() {
-        fun told(x: Float, dx: Float, dy: Float, action: PlayerAction, onAir: Boolean = true) =
-            PlayerGestures.dragFor(x, 250f, dx, dy, w, h, full = true, canZap = true, onAir = onAir) { action }
-        assertEquals(PlayerDrag.VOLUME, told(100f, 0f, 20f, PlayerAction.VOLUME))
-        assertEquals(PlayerDrag.CHANNEL, told(900f, 0f, 20f, PlayerAction.SWITCH))
-        assertNull(told(500f, 0f, 20f, PlayerAction.NOTHING))
-        assertEquals(PlayerDrag.SEEK, told(500f, 20f, 0f, PlayerAction.WIND))
-        assertEquals(PlayerDrag.SIDEWAYS, told(500f, 20f, 0f, PlayerAction.GUIDE))
-        assertNull(told(500f, 20f, 0f, PlayerAction.NOTHING))
-        assertEquals("the archive always winds", PlayerDrag.SEEK, told(500f, 20f, 0f, PlayerAction.NOTHING, onAir = false))
-    }
-
-    @Test fun `what a touch usually does is among its choices`() {
-        PlayerGesture.entries.forEach { assertTrue(it.name, it.usual in it.options) }
     }
 }

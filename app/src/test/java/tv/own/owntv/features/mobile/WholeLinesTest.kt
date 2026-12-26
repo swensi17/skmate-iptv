@@ -7,6 +7,7 @@ import org.junit.Test
 import tv.own.owntv.features.mobile.kit.RowSpan
 import tv.own.owntv.features.mobile.kit.posterColumns
 import tv.own.owntv.features.mobile.kit.restBy
+import tv.own.owntv.features.mobile.kit.wholeIn
 import tv.own.owntv.features.mobile.kit.wholeLines
 
 class WholeLinesTest {
@@ -46,6 +47,16 @@ class WholeLinesTest {
         val moved = List(8) { RowSpan(-45f + it * 60f, 60f) }
         val by = moved.restBy(200f)
         assertFalse(moved.map { it.copy(start = it.start - by) }.any { it.crossesStart(200f) })
+    }
+
+    @Test
+    fun `the ground of a card ends with its last whole row`() {
+        val rows = List(6) { RowSpan(20f + it * 60f, 60f) }
+        assertEquals(RowSpan(20f, 180f), rows.wholeIn(210f))
+        assertEquals(RowSpan(20f, 360f), rows.wholeIn(400f))
+        // Scrolled to the end: the row cut at the top has no ground either.
+        assertEquals(RowSpan(20f, 180f), List(6) { RowSpan(-160f + it * 60f, 60f) }.wholeIn(200f))
+        assertEquals(null, List(2) { RowSpan(180f + it * 60f, 60f) }.wholeIn(200f))
     }
 
     @Test
