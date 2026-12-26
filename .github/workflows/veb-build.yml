@@ -1,0 +1,30 @@
+name: Web update path
+on: { push: { branches: [ proverka-dec26web ] } }
+concurrency: { group: dec26web, cancel-in-progress: true }
+permissions: { contents: read, actions: read }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy: { matrix: { v: [ new, base ] } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: "${{ matrix.v == 'base' && 'd35c1b812d47e6ac8dba2cc74c2e1f9a21ef2ae8' || github.sha }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: cd web; npm ci; npm run build; npm run build:old; mkdir ../b; cp -r apps/tv/dist apps/tv/dist-old ../b/; find ../b -name '*.map' -delete
+      - uses: actions/upload-artifact@v7
+        with: { name: "veb-${{ matrix.v }}", path: b }
+  scroll:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { v: [ base, new ], k: [ dist, dist-old ], t: [ hist27, place27 ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: "veb-${{ matrix.v }}", path: b }
+      - run: timeout 1500 node .github/t/${{ matrix.t }}.mjs b/${{ matrix.k }} ${{ matrix.v }}-${{ matrix.k }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "s-${{ matrix.t }}-${{ matrix.v }}-${{ matrix.k }}", path: out }
