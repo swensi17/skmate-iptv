@@ -1372,8 +1372,12 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> секунд</item>
     </plurals>
     <string name="settings_design">Дизайн</string>
-    <string name="settings_design_description">Вид каналов и плеера. SkMate Lite это простой список поверх картинки, вернуться можно из его меню.</string>
-    <string name="settings_design_failed">Дизайн SkMate Lite не открылся, включён SkMate</string>
+    <string name="settings_design_description">Как выглядят каналы и плеер. Поменять можно в любой момент.</string>
+    <string name="settings_design_skmate">Обычная версия</string>
+    <string name="settings_design_drm">Lite версия</string>
+    <string name="settings_design_skmate_description">Все разделы, мини-плеер и карточки каналов</string>
+    <string name="settings_design_drm_description">Простой список каналов поверх видео</string>
+    <string name="settings_design_failed">Lite версия не открылась, включена обычная</string>
     <string name="settings_live_layout">Оформление Прямого эфира</string>
     <string name="settings_live_layout_description">Категории в выдвижной панели или всегда на экране</string>
     <string name="settings_live_layout_stage">Сцена</string>

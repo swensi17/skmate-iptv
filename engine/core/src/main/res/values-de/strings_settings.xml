@@ -1316,8 +1316,12 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> Sekunden</item>
     </plurals>
     <string name="settings_design">Oberfläche</string>
-    <string name="settings_design_description">Aussehen der Sender und des Players. SkMate Lite ist eine einfache Liste über dem Bild, zurück geht es über ihr Menü.</string>
-    <string name="settings_design_failed">Die SkMate Lite-Oberfläche ließ sich nicht öffnen, SkMate ist aktiv</string>
+    <string name="settings_design_description">Aussehen der Sender und des Players. Lässt sich jederzeit ändern.</string>
+    <string name="settings_design_skmate">Standardversion</string>
+    <string name="settings_design_drm">Lite-Version</string>
+    <string name="settings_design_skmate_description">Alle Bereiche, Mini-Player und Senderkarten</string>
+    <string name="settings_design_drm_description">Eine einfache Senderliste über dem Video</string>
+    <string name="settings_design_failed">Die Lite-Version ließ sich nicht öffnen, die Standardversion ist aktiv</string>
     <string name="settings_live_layout">Layout für Live-TV</string>
     <string name="settings_live_layout_description">Kategorien als Seitenleiste oder immer sichtbar</string>
     <string name="settings_live_layout_stage">Bühne</string>

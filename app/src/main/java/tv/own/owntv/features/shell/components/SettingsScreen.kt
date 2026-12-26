@@ -170,6 +170,8 @@ fun SettingsScreen(
     /** More › Settings: open at a root group, or with search open. */
     start: SettingsStart? = null,
     onStartConsumed: () -> Unit = {},
+    /** The Lite version was picked: it opens at once instead of waiting under this screen. */
+    onLite: () -> Unit = {},
 ) {
     // A cross-script language change recreates the Activity so Android can apply the new script's
     // shaping and font fallback. Keep the open settings sub-screen across that configuration change
@@ -748,7 +750,7 @@ fun SettingsScreen(
             onClick = { tv.own.owntv.ui.theme.MotionPrefs.toggleAuto() },
         ),
         RootGroup("group_layout", stringResource(R.string.settings_group_layout), OwnTVIcon.LIST_GRID, stringResource(R.string.settings_group_summary_layout)),
-        designRootRow(settingsVm),
+        designRootRow(settingsVm, stageSettings) { saveScroll(); dialogReturn = it },
         navigationRootRow(settingsVm, navigationRowFocus) { saveScroll(); dialogReturn = navigationRowFocus; showNavigation = true },
         liveLayoutRootRow(settingsVm, liveLayoutRowFocus) { saveScroll(); dialogReturn = liveLayoutRowFocus; showLiveLayout = true },
         *stageLayoutRows(settingsVm, stageSettings) { saveScroll(); dialogReturn = it }.toTypedArray(),
@@ -1137,7 +1139,7 @@ fun SettingsScreen(
             ) { saveScroll(); dialogReturn = searchFieldFocus; showGuideDays = true },
             SettingsSearchEntry(stringResource(R.string.settings_group_sources), stringResource(R.string.settings_search_guide_logos), stringResource(R.string.settings_search_keywords_logos), OwnTVIcon.EPG, TileTone.SECONDARY) { open(SettingsTab.EPG) },
             SettingsSearchEntry(stringResource(R.string.settings_group_content_metadata), stringResource(R.string.settings_customize), stringResource(R.string.settings_search_keywords_customize), OwnTVIcon.SORT, TileTone.PRIMARY) { open(SettingsTab.CUSTOMIZE) },
-            designSearchEntry(settingsVm),
+            designSearchEntry(settingsVm) { saveScroll(); dialogReturn = searchFieldFocus; stageSettings.open = StageSettingsDialog.DESIGN },
             navigationSearchEntry(settingsVm) { saveScroll(); dialogReturn = searchFieldFocus; showNavigation = true },
             liveLayoutSearchEntry(settingsVm) { saveScroll(); dialogReturn = searchFieldFocus; showLiveLayout = true },
             SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_live_opens_in), stringResource(R.string.settings_search_keywords_live_opens_in), OwnTVIcon.LIVE_TV, TileTone.PRIMARY) { saveScroll(); dialogReturn = searchFieldFocus; stageSettings.open = StageSettingsDialog.LIVE_OPENS_IN },
@@ -1641,7 +1643,7 @@ fun SettingsScreen(
     }
     if (showVodLayout) VodLayoutDialog(settingsVm, vodLayout, onClose = { showVodLayout = false })
     if (showLiveLayout) LiveLayoutDialog(settingsVm, onClose = { showLiveLayout = false })
-    StageSettingsDialogHost(settingsVm, stageSettings)
+    StageSettingsDialogHost(settingsVm, stageSettings, onLite)
     if (showFocusHighlight) {
         FocusHighlightDialog(
             highlight = focusHighlight,
@@ -1906,26 +1908,55 @@ private fun VodLayoutDialog(
     )
 }
 
-/** The Layout group's first row: the app's own look, or the DRM one. OK turns it over, as the segments do. */
+/** The Layout group's first row: the standard version or the Lite one, each with a line of what it is. */
 @Composable
-private fun designRootRow(settingsVm: SettingsViewModel): RootRow {
+private fun designRootRow(settingsVm: SettingsViewModel, state: StageSettingsState, onOpen: (FocusRequester) -> Unit): RootRow {
     val design by settingsVm.design.collectAsStateWithLifecycle()
+    val focus = state.focus.getValue(StageSettingsDialog.DESIGN)
     return RootRow(
         "design", TileTone.PRIMARY, OwnTVIcon.PALETTE,
         title = stringResource(R.string.settings_design), desc = stringResource(R.string.settings_design_description),
         chip = stringResource(designLabelRes(design)), chipTone = TileTone.PRIMARY,
-        onClick = settingsVm::nextDesign,
+        focus = focus,
+        onClick = { onOpen(focus); state.open = StageSettingsDialog.DESIGN },
     )
 }
 
 @Composable
-private fun designSearchEntry(settingsVm: SettingsViewModel): SettingsSearchEntry {
+private fun designSearchEntry(settingsVm: SettingsViewModel, onClick: () -> Unit): SettingsSearchEntry {
     val design by settingsVm.design.collectAsStateWithLifecycle()
     return SettingsSearchEntry(
         stringResource(R.string.settings_group_layout), stringResource(R.string.settings_design),
         stringResource(R.string.settings_search_keywords_live_layout), OwnTVIcon.PALETTE, TileTone.PRIMARY,
-        chip = stringResource(designLabelRes(design)), chipTone = TileTone.PRIMARY, onClick = settingsVm::nextDesign,
+        chip = stringResource(designLabelRes(design)), chipTone = TileTone.PRIMARY, onClick = onClick,
     )
+}
+
+@Composable
+private fun DesignDialog(settingsVm: SettingsViewModel, onLite: () -> Unit, onClose: () -> Unit) {
+    val design by settingsVm.design.collectAsStateWithLifecycle()
+    val all = tv.own.owntv.core.settings.SettingsRepository.Design.entries
+    tv.own.owntv.features.settings.PickerDialog(
+        title = stringResource(R.string.settings_design),
+        subtitle = stringResource(R.string.settings_design_description),
+        options = all.map { it.name to stringResource(designLabelRes(it)) },
+        descriptions = all.associate { it.name to stringResource(designDescriptionRes(it)) },
+        selected = design.name,
+        onSelect = {
+            val picked = tv.own.owntv.core.settings.SettingsRepository.Design.valueOf(it)
+            onClose()
+            if (picked != design) {
+                settingsVm.setDesign(picked)
+                if (picked == tv.own.owntv.core.settings.SettingsRepository.Design.DRM) onLite()
+            }
+        },
+        onDismiss = onClose,
+    )
+}
+
+private fun designDescriptionRes(design: tv.own.owntv.core.settings.SettingsRepository.Design): Int = when (design) {
+    tv.own.owntv.core.settings.SettingsRepository.Design.SKMATE -> R.string.settings_design_skmate_description
+    tv.own.owntv.core.settings.SettingsRepository.Design.DRM -> R.string.settings_design_drm_description
 }
 
 private fun designLabelRes(design: tv.own.owntv.core.settings.SettingsRepository.Design): Int = when (design) {
@@ -1936,11 +1967,7 @@ private fun designLabelRes(design: tv.own.owntv.core.settings.SettingsRepository
 @Composable
 private fun designExtra(vm: SettingsViewModel): RowExtra {
     val design by vm.design.collectAsStateWithLifecycle()
-    val all = tv.own.owntv.core.settings.SettingsRepository.Design.entries
-    return RowExtra(
-        SettingValue.Segmented(all.map { stringResource(designLabelRes(it)) }, all.indexOf(design)),
-        onStep = { vm.nextDesign() }, onClick = vm::nextDesign,
-    )
+    return RowExtra(SettingValue.Opens(stringResource(designLabelRes(design))))
 }
 
 /** The Layout group's Navigation row, built here to keep [SettingsScreen] under the JVM method-size limit. */
@@ -2124,7 +2151,7 @@ private fun GuideDaysDialog(settingsVm: SettingsViewModel, guideDays: Int, onClo
     )
 }
 
-private enum class StageSettingsDialog { LIVE_OPENS_IN, RECENTS, REMINDERS, REMINDER_LEAD }
+private enum class StageSettingsDialog { DESIGN, LIVE_OPENS_IN, RECENTS, REMINDERS, REMINDER_LEAD }
 
 /** Which Stage picker is open, and each row's focus to come back to. */
 @androidx.compose.runtime.Stable
@@ -2176,9 +2203,10 @@ private fun stageGuideRows(settingsVm: SettingsViewModel, state: StageSettingsSt
 }
 
 @Composable
-private fun StageSettingsDialogHost(settingsVm: SettingsViewModel, state: StageSettingsState) {
+private fun StageSettingsDialogHost(settingsVm: SettingsViewModel, state: StageSettingsState, onLite: () -> Unit) {
     val close = { state.open = null }
     when (state.open) {
+        StageSettingsDialog.DESIGN -> DesignDialog(settingsVm, onLite, close)
         StageSettingsDialog.LIVE_OPENS_IN -> LiveOpensInDialog(settingsVm, close)
         StageSettingsDialog.RECENTS -> tv.own.owntv.features.live.HistoryMenuHost(onDismiss = close)
         StageSettingsDialog.REMINDERS -> RemindersDialog(settingsVm, close)

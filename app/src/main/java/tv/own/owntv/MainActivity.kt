@@ -81,10 +81,11 @@ open class MainActivity : ComponentActivity() {
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
         if (event.action == android.view.KeyEvent.ACTION_DOWN) sleepReceiver.onKey()
         // Back held down (about a second of key repeats) closes the app outright, in every layout; onStop then
-        // stops every engine, so nothing plays on behind the launcher.
+        // stops every engine, so nothing plays on behind the launcher. The Lite version opens its settings then,
+        // and is closed by a much longer hold.
         val backDown = event.keyCode == android.view.KeyEvent.KEYCODE_BACK &&
             event.action == android.view.KeyEvent.ACTION_DOWN
-        val held = event.isLongPress || event.repeatCount >= LONG_BACK_REPEATS
+        val held = heldBackCloses(event.repeatCount, event.isLongPress, lite = keyDoor != null)
         if (backDown && held) {
             finish()
             return true
@@ -215,6 +216,10 @@ open class MainActivity : ComponentActivity() {
 
         /** Key repeats of a held Back that count as "hold to exit" (about a second). */
         private const val LONG_BACK_REPEATS = 12
+        private const val LITE_BACK_REPEATS = 60
+
+        internal fun heldBackCloses(repeats: Int, longPress: Boolean, lite: Boolean): Boolean =
+            if (lite) repeats >= LITE_BACK_REPEATS else longPress || repeats >= LONG_BACK_REPEATS
         private const val QUICK_RELAUNCH_COUNT = 3
         private const val QUICK_RELAUNCH_WINDOW_MS = 40_000L
         private const val MENU_RESET_PRESSES = 5

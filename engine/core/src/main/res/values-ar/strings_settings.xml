@@ -1424,8 +1424,12 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ثانية</item>
     </plurals>
     <string name="settings_design">التصميم</string>
-    <string name="settings_design_description">مظهر القنوات والمشغّل. تصميم SkMate Lite قائمة بسيطة فوق الصورة، والعودة منه عبر قائمته.</string>
-    <string name="settings_design_failed">تعذّر فتح تصميم SkMate Lite، تم تشغيل SkMate</string>
+    <string name="settings_design_description">مظهر القنوات والمشغّل. يمكن تغييره في أي وقت.</string>
+    <string name="settings_design_skmate">النسخة العادية</string>
+    <string name="settings_design_drm">نسخة Lite</string>
+    <string name="settings_design_skmate_description">كل الأقسام والمشغّل المصغّر وبطاقات القنوات</string>
+    <string name="settings_design_drm_description">قائمة قنوات بسيطة فوق الفيديو</string>
+    <string name="settings_design_failed">تعذّر فتح نسخة Lite، تم تشغيل النسخة العادية</string>
     <string name="settings_live_layout">تخطيط البث التلفزيوني المباشر</string>
     <string name="settings_live_layout_description">الفئات كلوحة منبثقة أو ظاهرة دائمًا</string>
     <string name="settings_live_layout_stage">المسرح</string>

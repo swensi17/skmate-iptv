@@ -1289,8 +1289,12 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> 秒</item>
     </plurals>
     <string name="settings_design">界面设计</string>
-    <string name="settings_design_description">频道和播放器的外观。SkMate Lite 是画面上的简洁列表，可从其菜单返回。</string>
-    <string name="settings_design_failed">SkMate Lite 界面未能打开，已切换到 SkMate</string>
+    <string name="settings_design_description">频道和播放器的外观，可随时更改。</string>
+    <string name="settings_design_skmate">标准版</string>
+    <string name="settings_design_drm">Lite 版</string>
+    <string name="settings_design_skmate_description">全部栏目、迷你播放器和频道卡片</string>
+    <string name="settings_design_drm_description">视频上方的简洁频道列表</string>
+    <string name="settings_design_failed">Lite 版未能打开，已切换到标准版</string>
     <string name="settings_live_layout">直播电视布局</string>
     <string name="settings_live_layout_description">分类以侧栏打开，或始终显示</string>
     <string name="settings_live_layout_stage">舞台</string>
