@@ -28,6 +28,7 @@ import tv.own.owntv.core.stalker.StalkerCredentials
 import tv.own.owntv.core.stalker.StalkerDeviceIdentity
 import tv.own.owntv.core.sync.ImportFinalizer
 import tv.own.owntv.core.sync.ImportStage
+import tv.own.owntv.core.sync.M3uContent
 import tv.own.owntv.core.sync.SyncContentTypes
 import tv.own.owntv.core.sync.SyncCounts
 import tv.own.owntv.core.sync.SyncResult
@@ -238,6 +239,7 @@ class SourceImporter(
         autoRefresh: PlaylistRefresh = PlaylistRefresh.OFF,
         makeDefault: Boolean = false,
         httpReferer: String = "",
+        content: M3uContent = M3uContent.AUTO,
     ) {
         // A provider's `get.php` "M3U" is an Xtream account; import it as one when the panel agrees.
         // Its M3U export files movies and series under Live TV, and some panels refuse it.
@@ -260,6 +262,9 @@ class SourceImporter(
                     name = name, server = link.server, username = link.username, password = link.password,
                     userAgent = userAgent, epgUrl = epgUrl, autoRefresh = autoRefresh,
                     preferHls = link.preferHls, makeDefault = makeDefault, httpReferer = httpReferer,
+                    live = if (content.live) SyncScopeChoice.Now else SyncScopeChoice.Off,
+                    movies = if (content.movies) SyncScopeChoice.Now else SyncScopeChoice.Off,
+                    series = if (content.series) SyncScopeChoice.Now else SyncScopeChoice.Off,
                 )
             }
         }
@@ -272,6 +277,7 @@ class SourceImporter(
                 userAgent = userAgent.trim().takeIf { it.isNotBlank() },
                 epgUrl = epgUrl.trim().takeIf { it.isNotBlank() },
                 httpReferer = httpReferer.trim().takeIf { it.isNotBlank() },
+                content = content,
             )
         }
     }

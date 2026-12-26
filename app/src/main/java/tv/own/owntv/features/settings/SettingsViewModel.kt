@@ -1305,7 +1305,10 @@ class SettingsViewModel(
             }
             // Another address or login is another list: without a sync the old channels stayed until the next one.
             val connectionChanged = existing.connection() != updated.connection()
-            if (scopeTurnedOn || connectionChanged || updated.lastSyncAt == null) {
+            // Another answer to "what is in it": the whole list is sorted anew, and what moved leaves its old section.
+            val resorted = scopeChanged && existing.type == tv.own.owntv.core.model.SourceType.M3U
+            val scopeToSync = scopeTurnedOn || resorted
+            if (scopeToSync || connectionChanged || updated.lastSyncAt == null) {
                 val counts = importFinalizer.contentCounts(id)
                 catalogSyncScheduler.enqueueSync(
                     id,
@@ -1315,6 +1318,7 @@ class SettingsViewModel(
                 )
             }
             // Hidden sections must drop from the Android TV launcher immediately.
+                    forcePrune = resorted,
             runCatching { refreshActiveTvHome(allowBrowsableRequest = true) }
         }
     }
@@ -1504,8 +1508,20 @@ class SettingsViewModel(
         )
     }
 
-    fun addM3u(name: String, url: String, userAgent: String = "", epgUrl: String = "", autoRefresh: PlaylistRefresh = PlaylistRefresh.OFF, isDefault: Boolean = false, httpReferer: String = "") = runImport {
-        importer.m3u(name, url, userAgent, epgUrl, autoRefresh, makeDefault = isDefault, httpReferer = httpReferer)
+    fun addM3u(
+        name: String,
+        url: String,
+        userAgent: String = "",
+        epgUrl: String = "",
+        autoRefresh: PlaylistRefresh = PlaylistRefresh.OFF,
+        isDefault: Boolean = false,
+        httpReferer: String = "",
+        content: tv.own.owntv.core.sync.M3uContent = tv.own.owntv.core.sync.M3uContent.AUTO,
+    ) = runImport {
+        importer.m3u(
+            name, url, userAgent, epgUrl, autoRefresh,
+            makeDefault = isDefault, httpReferer = httpReferer, content = content,
+        )
     }
 
     /**
