@@ -39,15 +39,15 @@ adb install -r f/new.apk || exit 1
 adb logcat -G 8M; adb logcat -c; start; sleep 14; popups; until_ updated "$W" 20
 for d in $(adb shell ls /data/data/$P/databases | tr -d '\r' | grep -vE 'wal|shm|journal'); do echo "$d: $(adb shell "sqlite3 /data/data/$P/databases/$d 'select count(*) from channels'" 2>&1 | head -1)"; done
 if [ $PART = zab ]; then
-  tap '^Первый'; sleep 9; shot pane; k 23; sleep 10; shot full; frames "zabava 1"
+  tap '^Первый'; k 23; sleep 1; k 20; sleep 1; k 23; sleep 12; shot full; frames "zabava 1"
   for i in 1 2 3; do k 166; sleep 11; shot "zab-up$i"; frames "zabava ещё $i"; done
   k 89; sleep 1; k 89; sleep 1; k 89; sleep 12; shot rewind; frames "архив"; k 23; sleep 2; shot archive-bar
 else
-  tap '^Канал 1 '; sleep 6; shot pane; k 23; sleep 5; shot full; frames "канал 1"
+  tap '^Канал 1 '; k 23; sleep 1; k 23; sleep 9; shot full; frames "канал 1"
   for i in 2 3 4 5 6 7 8 9 10; do k 166; case $i in 4) w=16;; 5) w=26;; 10) w=32;; *) w=13;; esac; sleep $w; shot "ch$i"; [ $i = 10 ] || frames "канал $i"; done
   k 167; sleep 12; shot back9; frames "назад на 9"
   # мини-плеер: назад к списку
-  k 4; sleep 5; shot mini; frames "окошко"
+  k 4; sleep 3; shot mini; k 4; sleep 5; shot mini2; frames "окошко"
 fi
 lg > out/live.txt; cat out/live.txt | cut -c1-230 | head -260
 echo ------ server; cp srv.txt out/ 2>/dev/null; grep -v ':8000' srv.txt | awk '!/ask .live.*m3u8/ || c[$2 $5 $6]++<4' | head -90
