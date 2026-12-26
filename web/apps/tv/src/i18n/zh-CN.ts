@@ -606,6 +606,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   tgWelcomeTitle: "我们的 Telegram 聊天群",
   tgWelcomeBody: "应用新闻、帮助以及与其他观众交流。欢迎提问、反馈错误或提出想法。在 Telegram 上找到我们：",
   tgWelcomeOk: "知道了，谢谢",
+  cmMove: "移动频道",
   cmRename: "重命名",
   cmLogo: "自定义台标",
   cmLogoHint: "图片地址（https://…）。留空：使用播放列表中的台标",

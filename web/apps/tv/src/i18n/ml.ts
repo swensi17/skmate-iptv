@@ -606,6 +606,7 @@ export const ml: Record<keyof typeof en, string> = {
   tgWelcomeTitle: "ഞങ്ങളുടെ Telegram ചാറ്റ്",
   tgWelcomeBody: "ആപ്പ് വാർത്തകൾ, സഹായം, മറ്റ് കാഴ്ചക്കാരുമായി സംസാരം. ചോദ്യം ചോദിക്കുക, പിശക് അറിയിക്കുക, ആശയം നിർദ്ദേശിക്കുക. Telegram-ൽ ഞങ്ങളെ കണ്ടെത്തുക:",
   tgWelcomeOk: "മനസ്സിലായി, നന്ദി",
+  cmMove: "ചാനൽ നീക്കുക",
   cmRename: "പേര് മാറ്റുക",
   cmLogo: "സ്വന്തം ലോഗോ",
   cmLogoHint: "ചിത്രത്തിന്റെ വിലാസം (https://…). ശൂന്യം: പ്ലേലിസ്റ്റിലെ ലോഗോ",

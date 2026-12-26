@@ -606,6 +606,7 @@ export const da: Record<keyof typeof en, string> = {
   tgWelcomeTitle: "Vores Telegram-chat",
   tgWelcomeBody: "Nyheder om appen, hjælp og snak med andre seere. Stil et spørgsmål, meld en fejl, eller foreslå en idé. Find os på Telegram:",
   tgWelcomeOk: "Forstået, tak",
+  cmMove: "Flyt kanalen",
   cmRename: "Omdøb",
   cmLogo: "Eget logo",
   cmLogoHint: "Billedadresse (https://…). Tom: afspilningslistens logo",

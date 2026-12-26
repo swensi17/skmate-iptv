@@ -606,6 +606,7 @@ export const hi: Record<keyof typeof en, string> = {
   tgWelcomeTitle: "हमारी Telegram चैट",
   tgWelcomeBody: "ऐप के समाचार, मदद और दूसरे दर्शकों से बातचीत। सवाल पूछें, बग बताएँ या कोई सुझाव दें। हमें Telegram पर खोजें:",
   tgWelcomeOk: "समझ गया, धन्यवाद",
+  cmMove: "चैनल का स्थान बदलें",
   cmRename: "नाम बदलें",
   cmLogo: "अपना लोगो",
   cmLogoHint: "चित्र का पता (https://…)। खाली: प्लेलिस्ट का लोगो",

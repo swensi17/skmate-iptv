@@ -606,6 +606,7 @@ export const ko: Record<keyof typeof en, string> = {
   tgWelcomeTitle: "Telegram 채팅",
   tgWelcomeBody: "앱 소식, 도움말, 다른 시청자와의 대화. 질문하거나 오류를 알리거나 아이디어를 제안하세요. Telegram에서 만나요:",
   tgWelcomeOk: "확인, 감사합니다",
+  cmMove: "채널 순서 바꾸기",
   cmRename: "이름 변경",
   cmLogo: "사용자 로고",
   cmLogoHint: "이미지 주소(https://…). 비워 두면 재생목록의 로고",

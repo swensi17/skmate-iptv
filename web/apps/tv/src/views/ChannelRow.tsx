@@ -42,6 +42,9 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
   onSchedule?: (c: Channel) => void;
   /** "Move" in the menu, for a list the viewer may put in their own order. */
   onMove?: (c: Channel) => void;
+  /** "Move" carries it within its own category (state/moveIn.ts). */
+  moveOwn?: boolean;
+  canMove?: (channel: Channel) => boolean;
   /**
    * "live": Android's channel row of the channels screen (LiveStage.kt LiveStageRow, TV-box look): 92 high, the
    * number from the left, the logo plate, the name and "programme · time left", the progress bar on the focused row,
@@ -103,7 +106,7 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
               setTimeout(() => { const on = document.activeElement; if (!on || on === document.body) focusSurvivor(ids); }, 30);
             }}
             onHide={(hide) => { const ids = rowsAround("ch-", channel.id); hide(); close(false); setTimeout(() => focusSurvivor(ids), 30); }}
-            onMove={props.onMove ? () => { close(false); props.onMove?.(channel); } : undefined}
+            onMove={props.onMove && props.canMove?.(channel) !== false ? () => { close(false); props.onMove?.(channel); } : undefined} moveOwn={props.moveOwn}
             onWatch={() => { close(false); props.onOpen(channel); }}
             onSchedule={() => {
               if (props.onSchedule) { close(false); props.onSchedule(channel); } else setLayer("schedule");

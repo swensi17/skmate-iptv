@@ -606,6 +606,7 @@ export const ar: Record<keyof typeof en, string> = {
   tgWelcomeTitle: "دردشتنا على Telegram",
   tgWelcomeBody: "أخبار التطبيق والمساعدة والحديث مع مشاهدين آخرين. اطرح سؤالًا أو أبلغ عن خطأ أو اقترح فكرة. تجدنا على Telegram:",
   tgWelcomeOk: "فهمت، شكرًا",
+  cmMove: "نقل القناة",
   cmRename: "إعادة تسمية",
   cmLogo: "شعار خاص",
   cmLogoHint: "عنوان الصورة (https://…). فارغ: شعار القائمة",

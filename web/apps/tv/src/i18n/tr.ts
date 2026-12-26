@@ -606,6 +606,7 @@ export const tr: Record<keyof typeof en, string> = {
   tgWelcomeTitle: "Telegram sohbetimiz",
   tgWelcomeBody: "Uygulama haberleri, yardım ve diğer izleyicilerle sohbet. Soru sorun, hata bildirin veya fikir önerin. Bizi Telegram'da bulun:",
   tgWelcomeOk: "Anladım, teşekkürler",
+  cmMove: "Kanalı taşı",
   cmRename: "Yeniden adlandır",
   cmLogo: "Kendi logonuz",
   cmLogoHint: "Resim adresi (https://…). Boş: listedeki logo",

@@ -606,6 +606,7 @@ export const pt: Record<keyof typeof en, string> = {
   tgWelcomeTitle: "Nosso chat no Telegram",
   tgWelcomeBody: "Novidades do app, ajuda e conversa com outros usuários. Faça uma pergunta, relate um erro ou sugira uma ideia. Encontre a gente no Telegram:",
   tgWelcomeOk: "Entendi, obrigado",
+  cmMove: "Mover o canal",
   cmRename: "Renomear",
   cmLogo: "Logo próprio",
   cmLogoHint: "Endereço da imagem (https://…). Vazio: o logo da playlist",
