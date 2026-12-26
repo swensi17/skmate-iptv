@@ -11,6 +11,18 @@ m+=f'#EXTINF:-1 group-title="Спорт",Нет сигнала\n{B}/dead.m3u8\n'
 for i in range(12): m+=f'#EXTINF:-1 group-title="Фильмы {i%2+1}",Осенний марафон {i+1} (19{70+i})\n{B}/movie/{i}.mp4\n'
 for i in range(6): m+=f'#EXTINF:-1 group-title="Сериалы",Следствие ведут S01E0{i+1}\n{B}/series/{i}.mp4\n'
 open('pl.m3u','w').write(m)
+k='#EXTM3U\n'
+for i in range(60): k+=f'#EXTINF:-1 group-title="{("Боевики","Комедии")[i%2]}",Кинолента {i+1} (20{10+i%15})\n{B}/movie/k{i}.mp4\n'
+for i in range(12): k+=f'#EXTINF:-1 group-title="Сериалы",Тайна S01E{i+1:02d}\n{B}/series/t{i}.mp4\n'
+open('vod.m3u','w').write(k)
+import gzip
+gzip.open('gz.m3u.gz','wb').write(m.encode()); open('u16.m3u','wb').write(b'\xff\xfe'+m.encode('utf-16-le'))
+with open('big.m3u','w') as o:
+    o.write('#EXTM3U\n')
+    for i in range(30000): o.write(f'#EXTINF:-1 tvg-id="b{i}" tvg-logo="{B}/p.jpg" group-title="Группа {i//500}",Большой канал {i}\n{B}/s/live.m3u8?b={i}\n')
+with open('huge.m3u','w') as o:
+    o.write('#EXTM3U\n'); pad='описание'*120
+    for i in range(80000): o.write(f'#EXTINF:-1 tvg-id="h{i}" tvg-info="{pad}" group-title="Огромная {i//1000}",Канал из огромного {i}\n{B}/s/live.m3u8?h={i}\n')
 f=lambda t:datetime.datetime.fromtimestamp(t,datetime.timezone.utc).strftime('%Y%m%d%H%M%S +0000')
 t0=int(time.time())//1800*1800-2*86400; x='<?xml version="1.0" encoding="UTF-8"?><tv>'
 for i in range(40): x+=f'<channel id="c{i}"><display-name>{N[i%5]} {i+1}</display-name></channel>'

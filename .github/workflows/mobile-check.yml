@@ -9,7 +9,7 @@ name: Mobile check
 # anything new fails the job.
 on:
   push:
-    branches: [ proverka-mobile-off ]
+    branches: [ proverka-mobile ]
 
 permissions:
   contents: read
@@ -59,7 +59,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { n: tests, run: './gradlew testStandardDebugUnitTest --stacktrace' }
+          - { n: tests, run: './gradlew testStandardDebugUnitTest :engine:core:testDebugUnitTest :engine:player-core:testDebugUnitTest --stacktrace' }
           - { n: lint, run: './gradlew lintStandardDebug --stacktrace' }
           - { n: licence, run: './gradlew :app:licenseeAndroidStandardRelease --stacktrace && python3 tools/licenses/gen_third_party.py check' }
     steps:

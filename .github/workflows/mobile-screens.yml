@@ -28,13 +28,24 @@ jobs:
   phone:
     needs: apk
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
         include:
           - { p: q, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
           - { p: q, d: { k: small, l: ru, t: light, api: 34, f: 1.0 } }
+          - { p: f, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
+          - { p: f, d: { k: normal, l: ru, t: dark, api: 24, f: 1.0 } }
+          - { p: f, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0, rel: v2.9.21 } }
+          - { p: e, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
+          - { p: e, d: { k: normal, l: ru, t: dark, api: 24, f: 1.0 } }
+          - { p: e, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0, rel: v2.9.21 } }
+          - { p: u, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0, rel: v2.9.21 } }
+          - { p: u, d: { k: normal, l: ru, t: dark, api: 24, f: 1.0, rel: v2.9.21 } }
+          - { p: k, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
+          - { p: m, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
+          - { p: j, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v7
@@ -59,7 +70,7 @@ jobs:
         run: |
           boot(){ timeout 400 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; }
           boot; sleep 15; adb root; sleep 5; adb wait-for-device
-          R='${{ matrix.d.rel }}'; if [ -n "$R" ]; then rm f/*.apk; curl -sfL -o f/r.apk "https://github.com/${{ github.repository }}/releases/download/$R/SkMate-IPTV-$R-x86_64.apk"; fi
+          R='${{ matrix.d.rel }}'; if [ -n "$R" ]; then mv f/*.apk new.apk; curl -sfL -o f/r.apk "https://github.com/${{ github.repository }}/releases/download/$R/SkMate-IPTV-$R-x86_64.apk"; fi
           adb install f/*.apk; pip install -q pillow; python3 .github/drive.py ${{ matrix.d.k }} ${{ matrix.d.l }} ${{ matrix.d.t }} ${{ matrix.p }} ${{ matrix.d.f }} ${{ matrix.d.old }}
       - uses: actions/upload-artifact@v7
         if: always()
