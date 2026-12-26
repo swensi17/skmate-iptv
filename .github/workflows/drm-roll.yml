@@ -1,0 +1,45 @@
+name: DRM roll
+on: { push: { branches: [ proverka-drm ], paths: [ ".github/workflows/drm-roll.yml", ".github/t/roll.mjs" ] } }
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { of: [ new, base ] } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - if: matrix.of == 'base'
+        run: git checkout -q 508e4ebb1fbfcf2c574bb14b3b9e7242fd07f7ea
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: |
+          cd web; npm ci; npm run build; npm run build:old
+          size() { (cd $1; for f in $(find . -name '*.js' | sort); do echo "$(gzip -c $f | wc -c) $(wc -c < $f) $f"; done); }
+          size apps/tv/dist; echo == old; size apps/tv/dist-old
+      - if: matrix.of == 'new'
+        run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null
+          mkdir -p seg; ffmpeg -loglevel error -f lavfi -i testsrc2=size=640x360:rate=25 -f lavfi -i sine=frequency=300 -t 60 -c:v libx264 -preset veryfast -g 50 -keyint_min 50 -sc_threshold 0 -b:v 300k -c:a aac -f hls -hls_time 2 -hls_list_size 0 -hls_segment_filename 'seg/%d.ts' seg/v.m3u8
+          cd web; openssl genpkey -algorithm ed25519 -out $RUNNER_TEMP/k.pem; SKMATE_OTA_KEY=$RUNNER_TEMP/k.pem node scripts/package-tv.mjs
+          cd ..; mkdir -p pk/wgt; (cd pk/wgt; unzip -q ../../web/release/*.wgt); tar czf built.tgz seg pk web/apps/tv/dist web/release/webos
+      - if: matrix.of == 'new'
+        uses: actions/upload-artifact@v7
+        with: { name: built, path: built.tgz, retention-days: 1 }
+      - if: matrix.of == 'base'
+        run: mkdir -p base; mv web/apps/tv/dist base/dist; mv web/apps/tv/dist-old base/old; tar czf was.tgz base
+      - if: matrix.of == 'base'
+        uses: actions/upload-artifact@v7
+        with: { name: was, path: was.tgz, retention-days: 1 }
+  roll:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { turn: [ 1, 2, 3, 4 ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: built }
+      - uses: actions/download-artifact@v7
+        with: { name: was }
+      - run: tar xzf built.tgz; tar xzf was.tgz; LONG=1 node .github/t/roll.mjs ${{ matrix.turn }}
