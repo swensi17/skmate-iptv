@@ -215,6 +215,8 @@ export function PlayerView(p: Props) {
   const hlsSubsKey = `skmate.hlsSubs.${itemKey}`;
   const hlsSubsRemembered = () => { try { return localStorage.getItem(hlsSubsKey) === "1"; } catch { return false; } };
   useEffect(() => { setEngineOverride(avRemembered() ? "avplay" : hlsSubsRemembered() ? "hls" : null); setPendingAudio(null); setRenditions([]); setPendingSub(null); setSubRenditions([]); setAvAsk(false); }, [channel.id, archive?.url]);
+  /** Where the picture stands beside the channel list; null: over the whole screen. */
+  const [dock, setDock] = useState<DockRect | null>(null);
   /** A recording opened again that cannot be wound to where it was: the archive from that moment. */
   const lostRef = useRef<(s: number) => void>(() => undefined);
   const { state, engine, paused, retry, togglePause, tracks, selectAudio, selectSubtitle, reason, opening, facts: engineFacts } = usePlayback(video, target, {
@@ -227,6 +229,7 @@ export function PlayerView(p: Props) {
     trackKey: itemKey,
     explain: true,
     live: !archive,
+    small: dock !== null,
     // A recording that cannot be wound (a raw stream): its address from that moment.
     onLostPlace: (s) => lostRef.current(s),
   }, mirrors);
@@ -379,7 +382,6 @@ export function PlayerView(p: Props) {
   const [aspect, setAspect] = useState<ZoomMode>(() => zoomFor(itemKey));
   useEffect(() => { setAspect(zoomFor(itemKey)); }, [itemKey, settings.zoomMode, settings.aspect]);
   const pickZoom = (z: ZoomMode) => { setAspect(z); itemPrefs.rememberZoom(itemKey, z); };
-  const [dock, setDock] = useState<DockRect | null>(null);
   const hideTimer = useRef<ReturnType<typeof setTimeout>>();
   /** The tile that opened a dialog or the sheet, focused again when it closes. */
   const lastTile = useRef<string | null>(null);
