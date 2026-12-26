@@ -1,0 +1,52 @@
+name: DRM mem
+on:
+  push:
+    branches: [ proverka-drm-android ]
+    paths: [ ".github/workflows/drm-mem.yml" ]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include:
+          - { api: 28, part: mem, apk: new, design: lite, n: 2500, r: 1 }
+          - { api: 28, part: mem, apk: new, design: lite, n: 2500, r: 2 }
+          - { api: 28, part: mem, apk: new, design: lite, n: 2500, r: 3 }
+          - { api: 28, part: mem, apk: new, design: full, n: 2500, r: 1 }
+          - { api: 28, part: mem, apk: new, design: full, n: 2500, r: 2 }
+          - { api: 28, part: mem, apk: new, design: full, n: 2500, r: 3 }
+          - { api: 28, part: mem, apk: prev, design: lite, n: 2500, r: 1 }
+          - { api: 28, part: mem, apk: prev, design: lite, n: 2500, r: 2 }
+          - { api: 28, part: mem, apk: prev, design: lite, n: 2500, r: 3 }
+          - { api: 28, part: mem, apk: prev, design: full, n: 2500, r: 1 }
+          - { api: 28, part: mem, apk: prev, design: full, n: 2500, r: 2 }
+          - { api: 28, part: mem, apk: prev, design: full, n: 2500, r: 3 }
+          - { api: 28, part: mem, apk: new, design: lite, n: 120, r: 1 }
+          - { api: 28, part: mem, apk: new, design: full, n: 120, r: 1 }
+          - { api: 28, part: mem, apk: prev, design: lite, n: 120, r: 1 }
+          - { api: 28, part: mem, apk: prev, design: full, n: 120, r: 1 }
+    env: { ANDROID_AVD_HOME: /home/runner/avd, LOGO: png, GUIDE: 1000, APK: "${{ matrix.apk }}", DESIGN: "${{ matrix.design }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with: { name: apk, path: f, run-id: 51955111683, github-token: "${{ github.token }}" }
+      - run: curl -fsSL -o f/old.apk https://github.com/swensi17/skmate-iptv/releases/download/v2.9.19/SkMate-IPTV-v2.9.19-x86_64.apk && curl -fsSL -o f/prev.apk https://github.com/swensi17/skmate-iptv/releases/download/v2.9.20/SkMate-IPTV-v2.9.20-x86_64.apk
+      - run: |
+          sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
+          (sudo apt-get install -y -qq ffmpeg tesseract-ocr tesseract-ocr-rus >/dev/null; mkdir -p seg; ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=frequency=300 -t 60 -c:v libx264 -preset veryfast -profile:v baseline -pix_fmt yuv420p -g 50 -keyint_min 50 -sc_threshold 0 -b:v 4000k -c:a aac -f hls -hls_time 2 -hls_list_size 0 -hls_segment_filename 'seg/%d.ts' seg/v.m3u8) & ff=$!
+          IMG='system-images;android-${{ matrix.api }};google_apis;x86_64'; yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null || true; mkdir -p $ANDROID_AVD_HOME
+          echo no | $SM/avdmanager create avd -n tv -k "$IMG" --force
+          printf 'hw.lcd.width=1920\nhw.lcd.height=1080\nhw.lcd.density=320\nhw.keyboard=yes\nhw.dPad=yes\nhw.ramSize=3072\n' >> $ANDROID_AVD_HOME/tv.avd/config.ini
+          wait $ff; ls seg | wc -l
+          nohup node .github/t/serve.mjs ${{ matrix.n }} > srv.log 2>&1 &
+          sleep 1; nohup $ANDROID_HOME/emulator/emulator -avd tv -no-window -no-audio -no-boot-anim -no-snapshot -change-locale ru-RU -gpu swiftshader_indirect > emu.log 2>&1 &
+      - run: bash .github/t/smoke.sh ${{ matrix.part }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "amem-${{ matrix.apk }}-${{ matrix.design }}-${{ matrix.n }}-${{ matrix.r }}", path: out }

@@ -37,10 +37,30 @@ if [ $PART = update ]; then
   adb shell am force-stop $P; start; sleep 10; shot second-start; adb shell pidof $P >/dev/null || { bad=$((bad+1)); echo "  FAIL нет процесса"; }
   adb logcat -d -b crash > out/crash.txt; adb logcat -d | grep -iE 'AndroidRuntime|ANR in|FATAL' | tail -100 > out/log.txt; grep -q "$P" out/crash.txt && { head -40 out/crash.txt; bad=$((bad+1)); }; grep "ANR in $P" out/log.txt && bad=$((bad+1)); echo "bad=$bad"; exit $bad
 fi
-adb install -r f/new.apk; adb logcat -c; start; sleep 14; popups; until_ updated 'Канал 1' 15
+APK=${APK:-new}; adb install -r f/$APK.apk; adb logcat -c; start; sleep 14; popups; until_ updated 'Канал 1' 15
 # Настройки › Вид экрана › Дизайн
 for i in 1 2 3; do popups; k 21 21; gear; sleep 3; dump | grep -qE 'Вид экрана|Screen layout' && break; k 4; sleep 2; done; shot settings; for i in 1 2 3 4; do tap '^Вид экрана|Screen layout'; dump > u.txt; grep -qE '^Дизайн' u.txt && break; done; until_ design-row '^Дизайн' 5
+if [ $PART = mem ]; then [ $DESIGN = lite ] && { tap '^Дизайн'; sleep 2; [ $APK = new ] && tap '^Lite версия'; sleep 4; }
+else
 tap '^Дизайн'; sleep 1; dump > u.txt; grep -q 'Обычная версия' u.txt && grep -q 'Lite версия' u.txt && echo '  ok   выбор версии' || { bad=$((bad+1)); echo '  FAIL выбора версии нет'; }; shot design-choice; tap '^Lite версия'; sleep 4; shot design-set
+fi
+if [ $PART = mem ]; then
+  # Память: без видео через минуту, с видео через 1 и 10 минут. DESIGN lite | full, APK new | prev
+  read_; shot chosen
+  if [ $DESIGN = full ]; then :; fi
+  M(){ { echo "### $1"; adb shell dumpsys meminfo $P; for w in $(adb shell ps -A 2>/dev/null | tr -d '\r' | awk '/webview/{print $2":"$NF}'); do echo "### $1 ${w#*:}"; adb shell dumpsys meminfo ${w%%:*}; done; } > m.txt; cat m.txt >> out/meminfo.txt; shot "$1"; python3 - "$1" <<'Q'
+import re,sys
+t=open('m.txt',encoding='utf8',errors='ignore').read(); r=[]
+for b in t.split('### ')[1:]:
+    g=lambda k:(re.search(r'^\s*'+k+r'[: ]\s*(\d+)',b,re.M) or [0,'0'])[1]
+    r.append((b.split('\n')[0],{k:round(int(g(k))/1024,1) for k in ('Java Heap','Native Heap','Code','Stack','Graphics','Private Other','System','TOTAL')}))
+print('  память',r)
+Q
+  }
+  adb shell am force-stop $P; start; sleep 75; popups; M idle; : > seen.mark; cp seen.txt seen.mark
+  if [ $DESIGN = lite ]; then k 20 20 20 23; else tap '^Канал 4'; sleep 5; k 23; fi; sleep 60; M play1; tail -1 seen.txt | grep -q /live/ && echo '  ok   канал играет' || { bad=$((bad+1)); echo '  FAIL не играет'; }; frames "видео"
+  sleep 535; M play10; frames "видео через 10 минут"; echo "bad=$bad"; exit $bad
+fi
 if [ $PART = tiles ]; then
   # Снимает само устройство: нажатие, затем кадры через 0,3, 1, 3 и 6 секунд
   cat > tl.sh <<'D'
