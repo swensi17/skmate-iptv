@@ -14,21 +14,33 @@ import tv.own.owntv.features.live.LiveViewModel
 
 private const val MINUTE_MS = 60_000L
 private const val SECOND_MS = 1_000L
+private const val HOURS_KEPT = 40
+private const val LOAD = 0.75f
+private const val NEXT_SHOWN = 3
 
 /** The programme guide for the page: now and next of the rows it shows, one channel's days, a programme's text. */
 internal class DrmGuide(private val vm: LiveViewModel, private val channel: (Long) -> ChannelEntity?) {
     private val wanted = MutableStateFlow<List<Long>>(emptyList())
     private var day: Pair<Long, List<EpgProgrammeEntity>>? = null
     private var dayJob: Job? = null
+    private var gridJob: Job? = null
+
+    /** The channels of the table read last, the oldest given up first. */
+    private val hours = object : LinkedHashMap<Long, List<EpgProgrammeEntity>>(HOURS_KEPT, LOAD, true) {
+        override fun removeEldestEntry(eldest: Map.Entry<Long, List<EpgProgrammeEntity>>) = size > HOURS_KEPT
+    }
 
     suspend fun run(say: (String) -> Unit) {
-        combine(wanted, vm.guideChanged) { ids, _ -> ids }.collectLatest { ids ->
+        combine(wanted, vm.guideChanged, ::Pair).collectLatest { (ids, changed) ->
+            if (changed != hoursOf) { hoursOf = changed; hours.clear() }
             while (ids.isNotEmpty()) {
                 say(DrmSay.now(nowOf(ids.mapNotNull(channel))))
                 delay(MINUTE_MS - System.currentTimeMillis() % MINUTE_MS)
             }
         }
     }
+
+    private var hoursOf = 0
 
     private suspend fun nowOf(list: List<ChannelEntity>): Map<Long, Pair<DrmProgramme?, DrmProgramme?>> {
         val found = vm.nowAndNext(list)
@@ -60,7 +72,11 @@ internal class DrmGuide(private val vm: LiveViewModel, private val channel: (Lon
     fun heard(ask: DrmAsk, scope: CoroutineScope, say: (String) -> Unit): Boolean {
         when (ask) {
             is DrmAsk.Want -> wanted.value = ask.channels
-            is DrmAsk.Details -> scope.launch { say(DrmSay.details(ask.n, describe(ask))) }
+            is DrmAsk.Details -> scope.launch { say(DrmSay.details(ask.n, describe(ask), following(ask))) }
+            is DrmAsk.Grid -> {
+                gridJob?.cancel()
+                gridJob = scope.launch { ask.channels.mapNotNull(channel).forEach { say(row(ask, it)) } }
+            }
             is DrmAsk.Day -> channel(ask.channel)?.let { ch ->
                 dayJob?.cancel()
                 dayJob = scope.launch {
@@ -71,6 +87,17 @@ internal class DrmGuide(private val vm: LiveViewModel, private val channel: (Lon
             else -> return false
         }
         return true
+    }
+
+    private suspend fun row(ask: DrmAsk.Grid, ch: ChannelEntity): String {
+        val all = hours[ch.id] ?: vm.programmesAround(ch).also { hours[ch.id] = it }
+        val some = all.filter { it.stopMs > ask.from && it.startMs < ask.to }
+        return DrmSay.grid(ask.n, ch.id, some.map { it.wire(ch) })
+    }
+
+    private suspend fun following(ask: DrmAsk.Details): List<DrmProgramme> {
+        val ch = channel(ask.channel) ?: return emptyList()
+        return dayOf(ch).filter { it.startMs > ask.start }.take(NEXT_SHOWN).map { it.wire(ch) }
     }
 
     private suspend fun describe(ask: DrmAsk.Details): String? {

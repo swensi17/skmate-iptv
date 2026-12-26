@@ -1,6 +1,7 @@
 package tv.own.owntv.features.drm
 
 import android.content.Context
+import java.io.File
 
 /**
  * Two starts of the design cut off before it was on the screen, and the app opens in its own look: a system WebView
@@ -8,6 +9,9 @@ import android.content.Context
  */
 internal class DrmStart(context: Context) {
     private val prefs = context.getSharedPreferences("drm_design", Context.MODE_PRIVATE)
+
+    /** The design was on this TV before this start: every start of it leaves this file behind. */
+    val known: Boolean = File(context.filesDir.parentFile, "shared_prefs/drm_design.xml").exists()
 
     /** False when the design is not to be tried again. */
     fun begin(): Boolean {

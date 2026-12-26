@@ -87,14 +87,6 @@ internal fun TvBoxPlayerPanels(
     var startChannel by remember { mutableStateOf<ChannelEntity?>(null) }
     var categoryMenu by remember { mutableStateOf<LiveRailItem?>(null) }
     var channelMenu by remember { mutableStateOf<ChannelEntity?>(null) }
-    // The category the panel opened on: closed without a pick from another one, the list goes back to it, so
-    // the next ◀ opens on the playing channel, not where browsing stopped.
-    val openKey = remember { categoryKey }
-    val keepPlayingList = {
-        val playingId = previewChannel?.id
-        val lost = playingId != null && zapChannels.none { it.id == playingId }
-        if (lost && openKey != null && openKey != categoryKey) liveVm.loadChannelsForCategory(openKey, keepOpen = true)
-    }
     if (zapChannels.isNotEmpty()) {
         val playingGuide by liveVm.zapGuide.collectAsStateWithLifecycle()
         val watched by liveVm.watchedArchive.collectAsStateWithLifecycle()
@@ -118,7 +110,7 @@ internal fun TvBoxPlayerPanels(
             onDismiss = {
                 startChannel?.let { start -> if (start.id != previewChannel?.id) liveVm.ensurePlaying(start) }
                 startChannel = null
-                keepPlayingList()
+                liveVm.listOfPlaying()
                 onClose()
             },
             onOpenCategories = { liveVm.showCategories() },
@@ -169,7 +161,7 @@ internal fun TvBoxPlayerPanels(
             onBack = {
                 liveVm.hideCategoryBrowser()
                 startChannel = null
-                keepPlayingList()
+                liveVm.listOfPlaying()
                 onClose()
             },
             width = categoriesWidth,

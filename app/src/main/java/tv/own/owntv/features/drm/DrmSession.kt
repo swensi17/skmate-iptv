@@ -40,6 +40,7 @@ internal class DrmSession(
             ready = ::up,
             failed = ::fail,
             leave = ::leave,
+            known = start.known,
         )
         val feed = DrmFeed(vm, settings, shell, DrmWords(context), scope, hands)
         // A box without a working WebView throws right here.

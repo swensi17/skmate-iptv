@@ -312,4 +312,6 @@
     <string name="setup_card_type_line">Xtream, M3U</string>
     <string name="sync_error_rate_limited">Bu sunucuya çok fazla istek gidiyor. Daha sonra denenmesini istiyor.</string>
     <string name="setup_error_secure">Sunucuyla güvenli bağlantı kurulamadı. Bu cihazın tarih ve saatini kontrol edin</string>
+    <string name="setup_m3u_content">Listede ne var</string>
+    <string name="setup_m3u_content_desc">Otomatik, dosya türüne ve gruba göre ayırır: kanallar, filmler, diziler</string>
 </resources>

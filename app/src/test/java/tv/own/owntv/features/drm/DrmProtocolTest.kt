@@ -68,6 +68,35 @@ class DrmProtocolTest {
         )
     }
 
+    @Test fun `an order made on the page is read`() {
+        assertEquals(
+            DrmAsk.Move("FOLDER:3", 12, 9),
+            DrmAsk.of("""{"t":"move","key":"FOLDER:3","id":"12","before":"9"}"""),
+        )
+        assertEquals(DrmAsk.Move("~fav", 12, null), DrmAsk.of("""{"t":"move","key":"~fav","id":"12","before":null}"""))
+        assertEquals(
+            DrmAsk.MoveCategory("FOLDER:3", "FOLDER:1"),
+            DrmAsk.of("""{"t":"moveCategory","key":"FOLDER:3","before":"FOLDER:1"}"""),
+        )
+        assertEquals(
+            DrmAsk.Grid(4, listOf(1, 2), 1_000, 2_000),
+            DrmAsk.of("""{"t":"grid","n":4,"ids":["1","2"],"from":1000,"to":2000}"""),
+        )
+        assertEquals(DrmAsk.Search, DrmAsk.of("""{"t":"search"}"""))
+    }
+
+    @Test fun `an item stands right before the other one, or last`() {
+        fun moved(from: Int, before: String?): String {
+            val list = mutableListOf("a", "b", "c", "d")
+            val to = placeFor(list.toList(), from, before)
+            list.add(to, list.removeAt(from))
+            return list.joinToString("")
+        }
+        assertEquals("bacd", moved(0, "c"))
+        assertEquals("dabc", moved(3, "a"))
+        assertEquals("bcda", moved(0, null))
+    }
+
     @Test fun `anything else is not a request`() {
         listOf(
             "", "null", "[]", "{}", """{"t":"eval","code":"1"}""", """{"t":"open"}""",
@@ -91,7 +120,7 @@ class DrmProtocolTest {
     }
 
     @Test fun `the page hears the app's text size`() {
-        val said = DrmRemote.suspend(false, 1.5f)
+        val said = DrmRemote.suspend(false, 1.5f, 1.2f)
         assertTrue(said, said.contains("\"text\":1.5") && said.contains("\"on\":false"))
     }
 

@@ -2397,7 +2397,7 @@ fun OwnTVShell(
                               val on = overlayProgrammes[ch.id]
                               tv.own.owntv.player.TvBoxRecent(
                                   ch.id, ch.name, ch.displayLogoUrl, on?.title, on?.startMs ?: 0L, on?.stopMs ?: 0L,
-                              ) { liveVm.playPicked(ch) }
+                              ) { liveVm.returnTo(ch) }
                           }
                       },
                   ) {
@@ -2426,7 +2426,7 @@ fun OwnTVShell(
                             (railHasFocus && playerMode == PlayerMode.FULLSCREEN) || menuPending,
                         onChannelUp = zap?.let { z -> { z(-1) } },
                         onChannelDown = zap?.let { z -> { z(1) } },
-                        onOpenChannelList = { showChannelList = true }
+                        onOpenChannelList = { liveVm.listOfPlaying(); showChannelList = true }
                             .takeIf { isTunedLive && zapChannels.isNotEmpty() },
                         // Live channels only, and only once Multiview is switched on: the channel on screen
                         // becomes tile 1 and the grid takes over. Everything it needs is already tuned.
@@ -2658,7 +2658,7 @@ fun OwnTVShell(
                             playlistMarks = overlayPlaylistMarks,
                             title = zapOverlayTitle,
                             showNumbers = directTuneEnabled,
-                            onSelect = { liveVm.ensurePlaying(it); showChannelList = false },
+                            onSelect = { liveVm.returnTo(it); showChannelList = false },
                             onDismiss = { showChannelList = false },
                             onOpenCategories = { liveVm.showCategories() },
                             modifier = Modifier.fillMaxSize(),
@@ -2694,7 +2694,7 @@ fun OwnTVShell(
                         title = stringResource(R.string.content_category_recently_watched),
                         showNumbers = directTuneEnabled,
                         alignEnd = true,
-                        onSelect = { liveVm.playPicked(it); showHistoryList = false },
+                        onSelect = { liveVm.returnTo(it); showHistoryList = false },
                         onDismiss = { showHistoryList = false },
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -2736,6 +2736,11 @@ fun OwnTVShell(
                         if (playlists) tv.own.owntv.features.shell.components.SettingsStart.sources() else null
                     contentFocusPending = true
                     onSelectSection(MainSection.SETTINGS)
+                }
+                override fun search() {
+                    if (playerMode == PlayerMode.FULLSCREEN) leavePictureFor(MainSection.SEARCH)
+                    contentFocusPending = true
+                    onSelectSection(MainSection.SEARCH)
                 }
                 override fun left() {
                     restoreFocus = true
