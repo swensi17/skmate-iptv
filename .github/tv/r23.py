@@ -153,6 +153,116 @@ def sets():
             if re.search(want,title(focused())): break
             key(20,wait=.3)
         key(23,wait=4); run('sets-player')
+def write(c):
+    c.commit(); c.execute('pragma wal_checkpoint(truncate)'); c.close(); f=f'{D}/databases/owntv.db'; o=sh(f'stat -c %u:%g {D}'); adb('push','d/owntv.db',f); sh(f'rm -f {f}-wal {f}-shm; chown {o} {f}; restorecon {f}')
+def letters(t): return {x for x in 'АБ' if re.search(rf'(^|[^А-Яа-я]){x}-(канал|фильм|сериал)',t)}
+def off():
+    # two playlists watched, the second one last and more: what is seen of it while it is off, after it is on again and after it is removed
+    def e(l,b,n): return '\n'.join(['#EXTM3U']+[f'#EXTINF:-1 group-title="Г",{l}-канал {i}\n{U}live/{b+i}.ts' for i in range(n)]+[f'#EXTINF:-1 group-title="Кино",{l}-фильм {i}\n{U}movie/{b+i}.mp4' for i in range(3)]+[f'#EXTINF:-1 group-title="Сер",{l}-сериал S01E{i:02d}\n{U}video/{l}{b+i}.mkv' for i in range(1,4)])+'\n'
+    open('w/a.m3u','w',encoding='utf8').write(e('А',0,12)); open('w/b.m3u','w',encoding='utf8').write(e('Б',100,40)); fresh(U+'a.m3u'); a,b=add(('Плейлист Б',U+'b.m3u',1,1))
+    c=pull(); me=c.execute('select profileId from profile_source').fetchone()[0]; now=int(time.time()*1000); cols=[x[1] for x in c.execute('pragma table_info(watch_history)')]; pc=[x[1:3]+(x[3],x[4]) for x in c.execute('pragma table_info(playback_progress)')]; say('history has',cols,'progress has',[x[0] for x in pc])
+    of=lambda s: [('LIVE',i) for i, in c.execute('select id from channels where sourceId=? order by id',(s,))]+[('MOVIE',i) for i, in c.execute('select id from movies where sourceId=?',(s,))]+[('SERIES',i) for i, in c.execute('select id from series where sourceId=?',(s,))]+[('EPISODE',i) for i, in c.execute('select e.id from episodes e join series s on s.id=e.seriesId where s.sourceId=?',(s,))]
+    c.execute('delete from watch_history'); c.execute('delete from playback_progress'); n={}
+    for s,ago in ((a,7200000),(b,600000)):
+        r=of(s); n[s]=len(r)
+        for k,(t,i) in enumerate(r):
+            c.execute('insert into watch_history (profileId,mediaType,itemId,watchedAt) values (?,?,?,?)',(me,t,i,now-ago+k*1000))
+            if t in ('MOVIE','EPISODE'):
+                v=dict(profileId=me,mediaType=t,itemId=i,positionMs=120000,durationMs=900000,updatedAt=now-ago+k*1000); v={k_:x for k_,x in v.items() if k_ in [y[0] for y in pc]}; v.update({y[0]:0 for y in pc if y[2] and y[3] is None and y[0] not in v and y[0]!='id'})
+                c.execute(f'insert into playback_progress ({",".join(v)}) values ({",".join("?"*len(v))})',list(v.values()))
+    write(c); say('watched',n); store('live_keys','OK=HISTORY'); store(f'startup_mode_{me}','LAST_CHANNEL')
+    def look(tag):
+        got={}; m=len(srv()); start(); time.sleep(8); o=[int(l.split(' ')[1]) for l in opens(m)]; got['start']={'Б' if x>=100 else 'А' for x in o[:1]}
+        key(23,wait=4); t=texts(snap(f'off-{tag}-player')); got['player']=letters(t); key(4,wait=2); key(4,wait=3)
+        store(f'startup_mode_{me}','HOME'); start(); key(*[21]*4,wait=1.2); got['menu']=letters(texts(snap(f'off-{tag}-menu')))
+        start(); got['history']=letters(' '.join(seen(12))) if category('История') else {'?'}; snap(f'off-{tag}-history')
+        for p in range(5): start(); away(p); t=texts(snap(f'off-{tag}-place{p}')); got[f'place{p}']=letters(t) if not re.search('Все каналы',t) else set()
+        store(f'startup_mode_{me}','LAST_CHANNEL'); say('SEEN',tag,{k:''.join(sorted(v)) for k,v in got.items()}); return got
+    def row(): goto(SET); key(*[19]*15,wait=.3); to('^Плейлисты и EPG','^Плейлисты','^Плейлист Б'); key(23,wait=3); return texts(snap('off-row'))
+    def switch(word):
+        t=row()
+        if not press('^'+word+'[|]',8): key(22,wait=1); snap('off-row2'); press('^'+word+'[|]',8)
+        time.sleep(3); snap('off-switched'); time.sleep(8)
+    home=lambda tag: say('TV home',tag,sh('content query --uri content://android.media.tv/preview_program --projection title 2>&1 | head -30')[:600],sh('content query --uri content://android.media.tv/watch_next_program --projection title 2>&1 | head -12')[:400])
+    x=look('on'); home('on'); ok('off: before, the second playlist is seen',x['start']=={'Б'} and 'Б' in x['player'] and 'Б' in x['history'],x)
+    switch('Отключить, не удаляя'); y=look('off'); home('off'); ok('off: nothing of it anywhere',not any('Б' in v for v in y.values()),{k:v for k,v in y.items() if 'Б' in v}); ok('off: the other playlist is still remembered',y['start']=={'А'} and y['player']=={'А'} and y['history']=={'А'},y)
+    c=pull(); q=c.execute('select count(*) from watch_history').fetchone()[0]; c.close(); ok('off: nothing is erased',q>=sum(n.values()),q,n)
+    switch('Включить'); z=look('again'); ok('off: on again, all of it is back',z['player']==x['player'] and 'Б' in z['history'],z)
+    t=row()
+    if not press('^Удалить[|]',8): key(22,wait=1); press('^Удалить[|]',8)
+    time.sleep(3); snap('off-delete'); r=still_dump(); q=[k for k in r.iter('node') if re.match('^Удалить[|]',label(k))]
+    if q: tap(q[-1])
+    time.sleep(12); snap('off-deleted'); c=pull(); s=c.execute('select count(*) from sources').fetchone()[0]; h=c.execute('select count(*) from watch_history').fetchone()[0]; g=c.execute('select count(*) from playback_progress').fetchone()[0]
+    lost=c.execute("select count(*) from watch_history where mediaType='LIVE' and itemId not in (select id from channels)").fetchone()[0]; c.close(); ok('removed: its history went with it, the other stayed',s==1 and lost==0 and n[a]<=h<=n[a]+2 and g==6,'playlists',s,'history',h,'of',n[a],'progress',g,'rows of nothing',lost)
+def match():
+    # thousands of guide channels, the wanted ones under a far letter or in the other alphabet
+    names=['Первый HD','RU: Россия 1 FHD','Рен ТВ +2','Звезда HD','Rossiya 24','Рыбалка Плюс']; open('w/m.m3u','w',encoding='utf8').write('#EXTM3U\n'+''.join(f'#EXTINF:-1 group-title="Г",{x}\n{U}live/{i}.ts\n' for i,x in enumerate(names)))
+    fresh(U+'m.m3u'); time.sleep(5); c=pull(); src=c.execute('select id from sources').fetchone()[0]; c.execute('delete from epg_channels'); c.execute('delete from epg_programmes'); now=int(time.time()*1000)
+    al='АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЭЮЯ'; big=[f'{l}{al[(k*7)%27].lower()}{al[(k*11+3)%27].lower()}{al[(k//27)%27].lower()}ория {k}' for l in al for k in range(180)]; want=['Rossiya 1','Rossiya K','REN TV','REN TV +2','Телеканал «Звезда»','Россия 24','Ретро ТВ']; full_=[w for w in want]
+    for i,w in enumerate(big+want):
+        c.execute('insert into epg_channels (sourceId,epgChannelId,displayName) values (?,?,?)',(src,f'g{i}',w)); c.execute('insert into epg_programmes (sourceId,epgChannelId,startMs,stopMs,title) values (?,?,?,?,?)',(src,f'g{i}',now-3600000,now+7200000,'Передача'))
+    say('guide channels',c.execute('select count(*) from epg_channels').fetchone()); write(c)
+    def open_(i,tag,film=False):
+        start(); key(20,wait=1); key(*[19]*12,wait=.2); key(*[20]*i,wait=.5); f=focused()
+        for k in range(8):
+            if names[i] in f: break
+            key(20,wait=.5); f=focused()
+        say('channel',f[:80]); held()
+        for k in range(30):
+            if re.search('^Сопоставить EPG',title(focused())): break
+            key(20,wait=.3)
+        if film: p=subprocess.Popen(['adb','shell','screenrecord --size 1280x720 --time-limit 12 /sdcard/m.mp4']); time.sleep(3)
+        key(23,wait=0)
+        if film:
+            p.wait(); adb('pull','/sdcard/m.mp4','m.mp4'); v=cv2.VideoCapture('m.mp4'); was=None; ch=[]
+            while True:
+                g,im=v.read()
+                if not g: break
+                t=v.get(cv2.CAP_PROP_POS_MSEC); im=cv2.cvtColor(im,cv2.COLOR_BGR2GRAY).astype(int)
+                if was is not None and (abs(im-was)>25).mean()>.012: ch.append(round(t))
+                was=im
+            say('TIME',tag,'from the window to the list, ms',ch[-1]-ch[0] if len(ch)>1 else None,ch[:12])
+        time.sleep(7); snap('match-'+tag)
+    def listed():
+        r=still_dump(); return [label(n).split('|')[0] for n in r.iter('node') if re.search(r'g\d+$',label(n)) is None and label(n).split('|')[0] in set(big+want)]
+    for i,tag,first in ((1,'cyr-lat','Rossiya 1'),(2,'shift','REN TV +2'),(3,'words','Телеканал «Звезда»'),(4,'lat-cyr','Россия 24')):
+        open_(i,tag,film=True); f=focused(); l=listed(); ok(f'picker: {names[i]} is offered {first} first and in focus',f.startswith(first) and l[:1]==[first],f[:80],'|',l[:4]); key(4,wait=2); key(4,wait=2)
+    # to the letter Р and to the last name
+    open_(5,'letter'); a=focused(); key(22,wait=2); snap('match-letters'); b=focused(); key(23,wait=3); snap('match-letter-r'); d=focused(); ok('picker: right and OK lead to the first name of the channel letter',title(b)=='Р' and d.startswith('Р'),a[:40],'|',b[:20],'|',d[:60])
+    key(22,wait=1.5); key(*[20]*14,wait=.35); time.sleep(1); b=focused(); key(21,wait=3); snap('match-letter-end'); d=focused(); ok('picker: the last letter is within reach',title(b)=='Я' and d.startswith('Я'),b[:20],'|',d[:60])
+    key(*[20]*4,wait=.5); d=focused(); key(23,wait=4); say('picked',d[:60]); c=pull(); c.close(); start(); open_(5,'chosen'); t=texts(still_dump()); ok('picker: the choice is kept',d.split(' ')[0] in t or 'Удалить сопоставление' in t,t[:200])
+    key(*[19]*3,wait=.5); key(4,wait=2)
+    open_(1,'search'); key(19,wait=1); say('focus',focused()[:60]); key(23,wait=2); sh("input text 'rossiya'"); time.sleep(3); key(66,wait=3); snap('match-search'); l=listed(); ok('picker: the search works as before','Rossiya 1' in l and 'Rossiya K' in l and not any(x in big for x in l),l[:6])
+def keys():
+    # a button given another job in the settings: on its row at once, after a new start, and at work on a channel
+    fresh(U+'rich.m3u'); time.sleep(30)
+    def page(): goto(SET); key(*[19]*15,wait=.3); a=to('^Вид экрана','^Кнопки пульта'); key(23,wait=4); return a
+    def choose(row,job,tag):
+        key(*[19]*60,wait=.05); time.sleep(1); hit=False
+        for i in range(40):
+            f=focused()
+            if title(f).startswith(row): hit=True; break
+            key(20,wait=.3)
+        say('row',row,hit,f[:120]); key(23,wait=3); snap('keys-'+tag+'-choices'); key(*[19]*45,wait=.05); time.sleep(1)
+        for i in range(45):
+            if title(focused()).startswith(job): break
+            key(20,wait=.25)
+        g=focused(); key(23,wait=3); h=focused(); snap('keys-'+tag); return h if title(g).startswith(job) else 'no such job: '+g[:80]
+    def now(row):
+        key(*[19]*60,wait=.05); time.sleep(1)
+        for i in range(40):
+            f=focused()
+            if title(f).startswith(row): return f
+            key(20,wait=.3)
+        return '?'
+    page(); jobs=(('OK','Список каналов'),('Назад','Список каналов'),('Влево','Пауза'),('Канал +','Переместить в мини-плеер'))
+    for i,(r,j) in enumerate(jobs): h=choose(r,j,f'set{i}'); ok(f'keys: {r} shows the job just chosen',j in h,h[:160])
+    page()
+    for r,j in jobs: h=now(r); ok(f'keys: {r} has it after a new start',j in h,h[:160])
+    page(); h=choose('OK','Информация о канале','back'); ok('keys: the usual job can be given back','Информация о канале' in h,h[:160])
+    # with the older switch for the arrows on
+    sh(f'am force-stop {P}'); store('live_keys',''); flag('live_left_right_rewinds',True); page(); h=now('Влево'); say('with the switch on the row says',h[:160]); h=choose('Влево','Список каналов','left'); full(); n=len(srv()); key(21,wait=1); time.sleep(5); t=texts(snap('keys-left-works')); o=opens(n); ok('keys: left opens the list chosen for it and does not rewind','Каналы' in t or panel()>4 or len(re.findall(r'\d\d:\d\d',t))>8,'opened',o,t[:300]); ok('keys: no archive opened',not any('utc=' in x for x in o),o)
+    key(4,wait=2); n=len(srv()); key(*[22]*3,wait=1); time.sleep(5); say('right still',opens(n),texts(snap('keys-right'))[:200]); flag('live_left_right_rewinds',False); store('live_keys','')
 def picture(): return cv2.imdecode(np.frombuffer(adb('exec-out','screencap -p',out=True),np.uint8),1)
 def hour(minutes=60):
     # the guide, switching, the archive, sleep and waking on 1 GB of memory, in one run of the app

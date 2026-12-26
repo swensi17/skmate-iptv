@@ -40,6 +40,6 @@ class FolderMergeTest {
         val both = listOf(1L to "News", 11L to "News")
         assertEquals(LiveKey.Folder(11L), folderAfterSwitch(LiveKey.Folder(11L), "News", both))
         assertEquals(LiveKey.Favorites, folderAfterSwitch(LiveKey.Favorites, null, both))
-        assertEquals(LiveKey.Custom(4L), folderAfterSwitch(LiveKey.Custom(4L), null, both))
+        assertEquals(LiveKey.Custom("mine"), folderAfterSwitch(LiveKey.Custom("mine"), null, both))
     }
 }

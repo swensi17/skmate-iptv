@@ -47,7 +47,9 @@ fun ChNavSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val upSkip by vm.chNavUpSkip.collectAsStateWithLifecycle()
     val downSkip by vm.chNavDownSkip.collectAsStateWithLifecycle()
     val bindings by vm.remoteShortcutBindings.collectAsStateWithLifecycle()
-    val liveKeys by vm.liveKeys.collectAsStateWithLifecycle()
+    val chosenKeys by vm.liveKeys.collectAsStateWithLifecycle()
+    val rewinds by vm.liveLeftRightRewinds.collectAsStateWithLifecycle()
+    val liveKeys = remember(chosenKeys, rewinds) { chosenKeys.withRewinds(rewinds) }
     val tiles by vm.playerTiles.collectAsStateWithLifecycle()
     val tileFocus = remember { tv.own.owntv.core.settings.PlayerTile.entries.associateWith { FocusRequester() } }
     // A moved tile's row keeps the cursor once the saved order has caught up with the move.

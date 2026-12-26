@@ -540,22 +540,15 @@ interface ChannelDao {
     )
     fun pagingHistory(profileId: Long, sourceIds: List<Long>, limit: Int): PagingSource<Int, ChannelEntity>
 
-    /** Recently-watched row at the top of Live TV. */
+    /** Recently-watched row at the top of Live TV, of [sourceIds] only: chosen before the LIMIT is applied. */
     @Query(
         "SELECT c.* FROM channels c " +
             "INNER JOIN watch_history h ON h.itemId = c.id AND h.mediaType = 'LIVE' " +
-            "WHERE h.profileId = :profileId ORDER BY h.watchedAt DESC LIMIT :limit",
+            "WHERE h.profileId = :profileId AND c.sourceId IN (:sourceIds) ORDER BY h.watchedAt DESC LIMIT :limit",
     )
-    fun recentlyWatched(profileId: Long, limit: Int): Flow<List<ChannelEntity>>
+    fun recentlyWatched(profileId: Long, sourceIds: List<Long>, limit: Int): Flow<List<ChannelEntity>>
 
-    @Query(
-        "SELECT c.*, h.watchedAt FROM channels c " +
-            "INNER JOIN watch_history h ON h.itemId = c.id AND h.mediaType = 'LIVE' " +
-            "WHERE h.profileId = :profileId ORDER BY h.watchedAt DESC LIMIT :limit",
-    )
-    fun recentlyWatchedWithTimestamp(profileId: Long, limit: Int): Flow<List<ChannelWithWatchedAt>>
-
-    /** Recently-watched live channels, filtered to the active playlist ids before the LIMIT is applied. */
+    /** Recently-watched live channels, filtered to [sourceIds] before the LIMIT is applied. */
     @Query(
         "SELECT c.*, h.watchedAt FROM channels c " +
             "INNER JOIN watch_history h ON h.itemId = c.id AND h.mediaType = 'LIVE' " +

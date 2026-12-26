@@ -94,38 +94,27 @@ class GuideCandidates(
     }
 
     /**
-     * The picker's list: [all], filtered by what the user typed and ranked so the channels resembling
-     * [channelName] come first rather than appearing in whatever order the feeds arrived in.
-     *
-     * Ranking the whole set and then capping — rather than capping first — is what makes the right
-     * answer reachable: the best name match is frequently nowhere near the top of an arbitrary order.
+     * The picker's list: [all], filtered by what the user typed. The channels resembling any of [channelNames] (the
+     * playlist's name and the viewer's own) come first, then everything in alphabetical order, nothing cut off.
      */
-    suspend fun forPicker(
-        channelName: String,
-        query: String,
-        limit: Int = MAX_CANDIDATES,
-        resultLimit: Int = PICKER_RESULTS,
-    ): List<GuideCandidate> {
-        val all = all(limit)
-        // Filtered through the matcher's own normalizer rather than a raw substring — see
-        // [EpgMatcher.matchesSearch] for the two things a raw substring could not do.
-        val filtered = if (query.isBlank()) {
-            all
-        } else {
-            all.filter { EpgMatcher.matchesNormalizedSearch(query, it.normName, it.normId) }
-        }
-        if (filtered.isEmpty()) return emptyList()
-        val startedAt = SystemClock.elapsedRealtime()
-        return EpgMatcher
-            .rankForPickerParallel(channelName, filtered, { it.displayName }, { it.epgChannelId })
-            .take(resultLimit)
-            .also { ranked ->
+    suspend fun forPicker(channelNames: List<String>, query: String, limit: Int = MAX_CANDIDATES): GuidePick =
+        withContext(Dispatchers.Default) {
+            val all = all(limit)
+            // Filtered through the matcher's own normalizer rather than a raw substring — see
+            // [EpgMatcher.matchesSearch] for the two things a raw substring could not do.
+            val filtered = if (query.isBlank()) {
+                all
+            } else {
+                all.filter { EpgMatcher.matchesNormalizedSearch(query, it.normName, it.normId) }
+            }
+            val startedAt = SystemClock.elapsedRealtime()
+            GuidePickOrder.of(channelNames, filtered, whole = query.isBlank()).also { pick ->
                 CorePerf.log {
-                    "guide_picker candidates=${all.size} filtered=${filtered.size} ranked=${ranked.size} " +
+                    "guide_picker candidates=${all.size} filtered=${filtered.size} similar=${pick.similar.size} " +
                         "rankMs=${SystemClock.elapsedRealtime() - startedAt}"
                 }
             }
-    }
+        }
 
     companion object {
         private val SPACES = Regex("\\s+")
@@ -207,9 +196,6 @@ class GuideCandidates(
 
         /** Per table. Large enough for any real feed; a ceiling rather than a page size. */
         const val MAX_CANDIDATES = 20_000
-
-        /** How many ranked entries the dialog shows. Beyond this nobody scrolls. */
-        const val PICKER_RESULTS = 300
 
         private const val LOG_TAG = "GuideCandidates"
     }

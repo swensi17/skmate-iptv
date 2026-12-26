@@ -141,15 +141,6 @@ class EpgMatcherTest {
     }
 
     @Test
-    fun rankForPicker_putsRelatedChannelsFirstKeepsRestInOrder() {
-        val items = listOf("A Channel", "B Channel", "MTV Hits", "MTV France", "Zebra TV")
-        val ranked = EpgMatcher.rankForPicker("FR| MTV", items, { it }, { it })
-        assertEquals("MTV France", ranked[0]) // country stripped → exact match
-        assertEquals("MTV Hits", ranked[1])
-        assertEquals(listOf("A Channel", "B Channel", "Zebra TV"), ranked.drop(2))
-    }
-
-    @Test
     fun jaroWinkler_identicalAndDisjoint() {
         assertEquals(1.0, EpgMatcher.jaroWinkler("cnn", "cnn"), 0.0)
         assertEquals(0.0, EpgMatcher.jaroWinkler("cnn", ""), 0.0)

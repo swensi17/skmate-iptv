@@ -39,7 +39,7 @@ import tv.own.owntv.core.database.dao.resolveExistingProfileId
 import tv.own.owntv.core.epg.CatchupUrl
 import tv.own.owntv.core.epg.EpgAutoMatcher
 import tv.own.owntv.core.epg.EpgBackoff
-import tv.own.owntv.core.epg.GuideCandidate
+import tv.own.owntv.core.epg.GuidePick
 import tv.own.owntv.core.epg.GuideCandidates
 import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.parser.XtreamClient
@@ -1141,11 +1141,13 @@ class EpgViewModel(
         return overridden
     }
 
-    /** Guide channels for the manual "Match EPG" picker, ranked so ones resembling [channelName]
-     *  come first. The candidate set is core's and is filtered by no source — see [GuideCandidates]. */
-    suspend fun availableEpgChannels(channelName: String, query: String): List<GuideCandidate> {
-        currentProfileId() ?: return emptyList()
-        return guideCandidates.forPicker(channelName, query)
+    /** Guide channels for the manual "Match EPG" picker, the ones resembling [channel] first,
+     *  then all of them from A to Z. The candidate set is core's, filtered by no source: see [GuideCandidates]. */
+    suspend fun availableEpgChannels(channel: ChannelEntity, query: String): GuidePick {
+        currentProfileId() ?: return GuidePick()
+        // A renamed channel is looked for by the playlist's name too.
+        val names = listOfNotNull(channel.name, channelDao.getById(channel.id)?.name)
+        return guideCandidates.forPicker(names, query)
     }
 
     private suspend fun currentProfileId(): Long? {

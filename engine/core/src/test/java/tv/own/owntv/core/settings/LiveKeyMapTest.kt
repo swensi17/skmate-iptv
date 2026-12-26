@@ -87,4 +87,17 @@ class LiveKeyMapTest {
     fun aPressCannotDoWhatAPressDoes() {
         assertEquals(LiveKeyMap.DEFAULT, LiveKeyMap.decode("OK=AS_PRESS"))
     }
+
+    @Test
+    fun theOlderRewindSwitchGivesWayToAChoiceMadeForTheKey() {
+        val shown = LiveKeyMap.DEFAULT.withRewinds(true)
+        assertEquals(LiveKeyAction.REWIND, shown[LiveKey.LEFT])
+        assertEquals(LiveKeyAction.FORWARD, shown[LiveKey.RIGHT])
+        val chosen = LiveKeyMap.decode(shown.with(LiveKey.LEFT, LiveKeyAction.CHANNEL_LIST).encode())
+        assertEquals(LiveKeyAction.CHANNEL_LIST, chosen[LiveKey.LEFT])
+        assertEquals(LiveKeyAction.FORWARD, chosen[LiveKey.RIGHT])
+        val own = LiveKeyMap.DEFAULT.with(LiveKey.LEFT, LiveKeyAction.PLAY_PAUSE)
+        assertEquals(LiveKeyAction.PLAY_PAUSE, own.withRewinds(true)[LiveKey.LEFT])
+        assertEquals(own, own.withRewinds(false))
+    }
 }

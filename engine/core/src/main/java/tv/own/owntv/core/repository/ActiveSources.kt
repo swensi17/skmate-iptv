@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.model.MediaType
@@ -62,6 +63,22 @@ fun activeProfileSources(
                 }
             }
         }
+        .distinctUntilChanged()
+
+/**
+ * The profile's playlists that are switched on, whichever of them is chosen to show: what the history, "continue"
+ * and the last channel are read from. A playlist switched off keeps its rows, they are only not read, so switching
+ * it on again brings them back.
+ */
+fun switchedOnSources(settings: SettingsRepository, sourceDao: SourceDao, profileId: Long): Flow<List<SourceEntity>> =
+    combine(sourceDao.observeForProfile(profileId), settings.hiddenSourceIds) { all, hidden ->
+        all.filter { it.id !in hidden }
+    }.distinctUntilChanged()
+
+/** The ids of [switchedOnSources]; -1, which no playlist has, when there are none. */
+fun switchedOnSourceIds(settings: SettingsRepository, sourceDao: SourceDao, profileId: Long): Flow<List<Long>> =
+    switchedOnSources(settings, sourceDao, profileId)
+        .map { sources -> sources.map { it.id }.ifEmpty { listOf(-1L) } }
         .distinctUntilChanged()
 
 /**

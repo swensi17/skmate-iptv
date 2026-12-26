@@ -8,6 +8,15 @@ import kotlinx.coroutines.flow.Flow
 import tv.own.owntv.core.database.entity.WatchHistoryEntity
 import tv.own.owntv.core.model.MediaType
 
+/** One profile's rows whose item belongs to one of the playlists named; an item that is gone belongs to none. */
+private const val OF_PLAYLISTS =
+    "SELECT h.* FROM watch_history h " +
+        "LEFT JOIN channels c ON h.mediaType = 'LIVE' AND c.id = h.itemId " +
+        "LEFT JOIN movies m ON h.mediaType = 'MOVIE' AND m.id = h.itemId " +
+        "LEFT JOIN episodes e ON h.mediaType = 'EPISODE' AND e.id = h.itemId " +
+        "LEFT JOIN series s ON s.id = CASE h.mediaType WHEN 'SERIES' THEN h.itemId ELSE e.seriesId END " +
+        "WHERE h.profileId = :profileId AND COALESCE(c.sourceId, m.sourceId, s.sourceId) IN (:sourceIds)"
+
 /** Write side of watch history; the recently-watched content rows live in the content DAOs (joins). */
 @Dao
 interface HistoryDao {
@@ -69,13 +78,13 @@ interface HistoryDao {
     @Query("SELECT COUNT(*) FROM watch_history WHERE profileId = :profileId AND mediaType = :type")
     fun count(profileId: Long, type: MediaType): Flow<Int>
 
-    /** The single most-recently-watched item (any type) — drives the top-bar Continue chip. */
-    @Query("SELECT * FROM watch_history WHERE profileId = :profileId ORDER BY watchedAt DESC LIMIT 1")
-    fun observeMostRecent(profileId: Long): Flow<WatchHistoryEntity?>
+    /** The most-recently-watched item (any type) of the playlists [sourceIds]: drives the top-bar Continue chip. */
+    @Query("$OF_PLAYLISTS ORDER BY h.watchedAt DESC LIMIT 1")
+    fun observeMostRecent(profileId: Long, sourceIds: List<Long>): Flow<WatchHistoryEntity?>
 
-    /** The most-recently-watched item of one type — the TV rail's details line (Last channel, Resume …). */
-    @Query("SELECT * FROM watch_history WHERE profileId = :profileId AND mediaType = :type ORDER BY watchedAt DESC LIMIT 1")
-    fun observeMostRecentOfType(profileId: Long, type: MediaType): Flow<WatchHistoryEntity?>
+    /** The same of one type: the TV rail's details line (Last channel, Resume …). */
+    @Query("$OF_PLAYLISTS AND h.mediaType = :type ORDER BY h.watchedAt DESC LIMIT 1")
+    fun observeMostRecentOfType(profileId: Long, type: MediaType, sourceIds: List<Long>): Flow<WatchHistoryEntity?>
 
     /** One profile's history rows, so a "clear" can record each deletion before it happens. */
     @Query("SELECT * FROM watch_history WHERE profileId = :profileId")

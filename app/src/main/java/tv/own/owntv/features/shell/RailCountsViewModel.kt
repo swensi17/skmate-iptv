@@ -6,6 +6,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -22,6 +23,7 @@ import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.repository.activeProfileSources
+import tv.own.owntv.core.repository.switchedOnSourceIds
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.util.throttleLatest
 
@@ -77,15 +79,19 @@ class RailCountsViewModel(
         .flatMapLatest { pid ->
             if (pid < 0) return@flatMapLatest flowOf(RailDetails())
             suspend fun allowed(categoryId: Long?) = AdultCategoryClassifier.allows(pid, categoryId, profileDao, categoryDao)
-            val live = historyDao.observeMostRecentOfType(pid, MediaType.LIVE).map { h ->
+            // A playlist switched off is not offered here either.
+            val on = switchedOnSourceIds(settings, sourceDao, pid)
+            fun last(type: MediaType) =
+                on.flatMapLatest { historyDao.observeMostRecentOfType(pid, type, it) }.distinctUntilChanged()
+            val live = last(MediaType.LIVE).map { h ->
                 h?.let { channelDao.getById(it.itemId) }?.takeIf { allowed(it.categoryId) }?.name
             }
-            val movie = historyDao.observeMostRecentOfType(pid, MediaType.MOVIE).map { h ->
+            val movie = last(MediaType.MOVIE).map { h ->
                 h?.let { movieDao.getById(it.itemId) }
                     ?.takeIf { allowed(it.categoryId) && (progressDao.get(pid, MediaType.MOVIE, it.id)?.positionMs ?: 0L) > 0 }
                     ?.name
             }
-            val episode = historyDao.observeMostRecentOfType(pid, MediaType.EPISODE).map { h ->
+            val episode = last(MediaType.EPISODE).map { h ->
                 val ep = h?.let { seriesDao.getEpisodeById(it.itemId) } ?: return@map null
                 val s = seriesDao.getSeriesById(ep.seriesId)?.takeIf { allowed(it.categoryId) } ?: return@map null
                 val pos = progressDao.get(pid, MediaType.EPISODE, ep.id)?.positionMs ?: 0L

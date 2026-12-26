@@ -18,6 +18,8 @@ import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.PlaybackProgressEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.core.repository.switchedOnSources
+import tv.own.owntv.core.settings.SettingsRepository
 import java.nio.ByteBuffer
 import java.security.MessageDigest
 
@@ -28,6 +30,7 @@ class LauncherRecommendationPlanner(
     private val progressDao: ProgressDao,
     private val categoryDao: CategoryDao,
     private val profileDao: ProfileDao,
+    private val settings: SettingsRepository,
 ) {
     companion object {
         private const val WATCH_NEXT_MIN_POSITION_MS = 10_000L
@@ -91,8 +94,9 @@ class LauncherRecommendationPlanner(
         }
     }
 
+    /** The profile's playlists that are switched on: nothing of the others goes to the TV's home screen. */
     suspend fun sourcesForProfile(profileId: Long): List<tv.own.owntv.core.database.entity.SourceEntity> =
-        sourceDao.observeForProfile(profileId).first()
+        switchedOnSources(settings, sourceDao, profileId).first()
 
     suspend fun sourceIdsForProfile(profileId: Long): Set<Long> = sourcesForProfile(profileId).map { it.id }.toSet()
 

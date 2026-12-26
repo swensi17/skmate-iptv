@@ -84,6 +84,7 @@ import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.core.parser.XtreamClient
 import tv.own.owntv.core.repository.activeProfileSources
+import tv.own.owntv.core.repository.switchedOnSourceIds
 import tv.own.owntv.core.settings.SourceOverrides
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.player.LiveExoWatchdog
@@ -1291,10 +1292,12 @@ class LiveViewModel(
     fun sourceNameOf(sourceId: Long): String? = sourceById[sourceId]?.name
 
     /** Distinct EPG channels for the "Match EPG" picker (across the profile's playlists + EPG feeds),
-     *  ranked so guide channels resembling [channelName] come first instead of a plain A-Z list. */
-    suspend fun availableEpgChannels(channelName: String, query: String): List<tv.own.owntv.core.epg.GuideCandidate> {
-        if (currentProfileId() == null) return emptyList()
-        return guideCandidates.forPicker(channelName, query)
+     *  the ones resembling [channel] first, then all of them from A to Z. */
+    suspend fun availableEpgChannels(channel: ChannelEntity, query: String): tv.own.owntv.core.epg.GuidePick {
+        if (currentProfileId() == null) return tv.own.owntv.core.epg.GuidePick()
+        // A renamed channel is looked for by the playlist's name too.
+        val names = listOfNotNull(channel.name, channelDao.getById(channel.id)?.name)
+        return guideCandidates.forPicker(names, query)
     }
 
     /** List view or Guide view: what Live TV shows, and so what it opens in next time. */
@@ -1348,7 +1351,8 @@ class LiveViewModel(
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
     val recentlyWatched: StateFlow<List<ChannelEntity>> = ctx
-        .flatMapLatest { channelDao.recentlyWatched(it.profileId, 20) }
+        .map { it.profileId }.distinctUntilChanged()
+        .flatMapLatest { pid -> watchedSourceIds(pid).flatMapLatest { channelDao.recentlyWatched(pid, it, 20) } }
         .combine(custResolved) { list, cs ->
             list.filter {
                 !cs.cust.hidesChannel(it) &&
@@ -1533,6 +1537,11 @@ class LiveViewModel(
     private val previewFollows: StateFlow<Boolean> = settings.playerPanelDwell
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    init {
+        // Another viewer comes back to nothing of this one's.
+        viewModelScope.launch { ctx.map { it.profileId }.distinctUntilChanged().collect { watchedFull = null } }
+    }
+
     /** Full screen closed on a live channel: it is the one to come back to. */
     fun leftFullscreen() { watchedFull = _previewChannel.value ?: watchedFull }
 
@@ -1543,15 +1552,20 @@ class LiveViewModel(
 
     /**
      * Puts the list and the cursor on [channel]: in the list on screen when it is there, else in the one it was
-     * watched from, its own group or all channels. False when none of them holds it.
+     * watched from, its own group or all channels. False when none of them holds it, or the list on screen does not
+     * and it is to stay ([stay]).
      */
-    suspend fun revealChannel(channel: ChannelEntity): Boolean {
+    suspend fun revealChannel(channel: ChannelEntity, stay: Boolean = false): Boolean {
         val opened = _selected.value to _search.value.trim()
         val group = channel.categoryId?.let { id ->
             LiveKey.Folder(railFolderId(mergedFolders.value, id))
         }
-        val others = if (lockedKey == null) listOfNotNull(zapList.key.value, group, LiveKey.All) else emptyList()
-        val lists = listOf(opened) + (listOf(opened.first) + others).map { it to "" }
+        val others = when {
+            stay -> emptyList()
+            lockedKey != null -> listOf(opened.first)
+            else -> listOfNotNull(opened.first, zapList.key.value, group, LiveKey.All)
+        }
+        val lists = listOf(opened) + others.map { it to "" }
         val rules = settledRules()
         val found = lists.distinct().filter { isListed(channel, rules, it.first) }.firstNotNullOfOrNull { (key, query) ->
             val here = opened == (key to query)
@@ -1566,6 +1580,15 @@ class LiveViewModel(
             _reveal.value = reveal
         }
         return found != null
+    }
+
+    /**
+     * The channels opened again after another section, where nothing plays on: the cursor goes to the channel that
+     * was being watched, not to the top. The group on screen stays; one without that channel opens at its top.
+     */
+    fun returnToWatched(): Long? = returnChannel()?.let { watched ->
+        viewModelScope.launch { revealChannel(watched, stay = true) }
+        watched.id
     }
 
     /** [revealChannel] for a key press. */
@@ -1826,13 +1849,17 @@ class LiveViewModel(
         }
     }
 
+    /** The playlists whose channels the history may show: the ones switched on, whichever is chosen to show. */
+    private fun watchedSourceIds(profileId: Long): Flow<List<Long>> = switchedOnSourceIds(settings, sourceDao, profileId)
+
     /** The profile's recently-watched channels and when each was watched, for the right-hand in-player
      *  history overlay. */
     suspend fun historyChannels(
         limit: Int = HistoryLimit.rows(historyLimit.value, HISTORY_LIST_LIMIT),
     ): List<tv.own.owntv.core.database.dao.ChannelWithWatchedAt> {
         val pid = currentProfileId() ?: return emptyList()
-        return seen(channelDao.recentlyWatchedWithTimestamp(pid, limit).first(), settledRules())
+        val rows = channelDao.recentlyWatchedWithTimestampFiltered(pid, watchedSourceIds(pid).first(), limit).first()
+        return seen(rows, settledRules())
     }
 
     /** [historyChannels] as it changes: a channel removed, hidden or renamed from the panel's own menu. */
@@ -1840,7 +1867,9 @@ class LiveViewModel(
         val pid = currentProfileId() ?: return@flow
         val limit = HistoryLimit.rows(historyLimit.value, HISTORY_LIST_LIMIT)
         val rules = listRules.filterNotNull().map { it.state }
-        emitAll(combine(channelDao.recentlyWatchedWithTimestamp(pid, limit), rules, ::seen))
+        val rows = watchedSourceIds(pid)
+            .flatMapLatest { channelDao.recentlyWatchedWithTimestampFiltered(pid, it, limit) }
+        emitAll(combine(rows, rules, ::seen))
     }
 
     private fun seen(rows: List<tv.own.owntv.core.database.dao.ChannelWithWatchedAt>, rules: CustState) = rows
@@ -1915,7 +1944,7 @@ class LiveViewModel(
      *  for the profile to be known, then reads the newest watch-history row. Null if there is none. */
     suspend fun lastWatchedLiveChannel(): ChannelEntity? {
         val pid = ctx.first { it.profileId >= 0 }.profileId
-        return channelDao.recentlyWatched(pid, 1).first().firstOrNull()
+        return channelDao.recentlyWatched(pid, watchedSourceIds(pid).first(), 1).first().firstOrNull()
     }
 
     /** Final startup/deep-entry visibility check, including profile source and Customize policy. */

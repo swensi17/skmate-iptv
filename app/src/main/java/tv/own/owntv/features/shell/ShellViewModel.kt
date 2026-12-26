@@ -98,15 +98,17 @@ class ShellViewModel(
         viewModelScope.launch { followHidden() }
     }
 
-    /** A group or a channel hidden in the app leaves the TV's home screen too, a moment after the last change. */
+    /** What is hidden in the app (a group, a channel, a playlist) leaves the TV's home screen too, a moment later. */
     @OptIn(kotlinx.coroutines.FlowPreview::class)
     private suspend fun followHidden() {
         settings.activeProfileId.distinctUntilChanged()
             .flatMapLatest { pid ->
                 if (pid < 0) return@flatMapLatest emptyFlow()
-                combine(HOME_ROW_TYPES.map { customize.observe(pid, it) }) { all ->
+                val hidden = combine(HOME_ROW_TYPES.map { customize.observe(pid, it) }) { all ->
                     all.map { it.hiddenCategories to it.hiddenItems.keys }
-                }.distinctUntilChanged().drop(1).debounce(HIDDEN_SETTLE_MS).map { pid }
+                }
+                combine(hidden, settings.hiddenSourceIds, ::Pair)
+                    .distinctUntilChanged().drop(1).debounce(HIDDEN_SETTLE_MS).map { pid }
             }
             .collect { pid -> runCatching { launcherIntegrationRepository.refreshProfile(pid) } }
     }

@@ -45,7 +45,7 @@ def phone():
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     k=base64.urlsafe_b64decode(s.split('#k=')[1]+'='); e=lambda x: base64.urlsafe_b64encode(x).decode().rstrip('='); nonce=os.urandom(12)
     box_=AESGCM(k).encrypt(nonce,json.dumps({'kind':'m3u','url':'http://10.0.2.2:8000/only.m3u','name':'С телефона'}).encode(),b'skmate-pair-v1:654321')
-    open('w/b.tmp','w').write(json.dumps({'kind':'enc','n':e(nonce),'b':e(box_)})); os.rename('w/b.tmp','w/box.json'); time.sleep(12); r=snap('ph-form'); ok('phone: the playlist sent there is in the form','only.m3u' in texts(r) or 'С телефона' in texts(r),texts(r)[:300])
+    open('w/b.tmp','w').write(json.dumps({'kind':'enc','n':e(nonce),'b':e(box_)})); os.rename('w/b.tmp','w/box.json'); time.sleep(20); r=snap('ph-form'); ok('phone: the playlist sent there is in the form','only.m3u' in texts(r) or 'С телефона' in texts(r),texts(r)[:300])
 def update():
     hosts('api.github.com'); sh(f'rm -f {D}/files/update-answer.json {D}/cache/releases.*'); sh('logcat -c'); start(); a=see('Доступно обновление',60); r=snap('up-card'); ok('update: found without the API',bool(a) and '2.9.21' in texts(r),a)
     f=sh(f'cat {D}/files/update-answer.json'); say('kept',re.sub('[0-9a-f]{50}','…',f)[:300])
@@ -54,7 +54,11 @@ def update():
     hosts('api.github.com','github.com'); at=sh(f'cat {D}/files/update-answer.json')[:40]; start(); a=see('^Установить',60); snap('up-again'); ok('update: the next start asks nobody',bool(a) and sh(f'cat {D}/files/update-answer.json')[:40]==at,a)
 def versions():
     hosts('api.github.com'); sh(f'pm grant {P} android.permission.WRITE_EXTERNAL_STORAGE'); start(); key(4,wait=2) if see('^Обновить сейчас',6) else None
-    if not goto(SET): ok('versions: settings',False); return
+    # the card of the update already downloaded comes with every start: it goes first, then the menu
+    for n in (-2,-2,-3):
+        start(); see('^Позже',20); key(4,wait=4); away(n); t=texts(dump() or dump())
+        if re.search(SET,t): break
+    else: snap('ver-lost'); ok('versions: settings',False,t[:200]); return
     key(*[19]*15,wait=.3)
     for want in ('Общие настройки|Приложение','Другие версии'):
         for i in range(30):

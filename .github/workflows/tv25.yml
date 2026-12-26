@@ -91,7 +91,7 @@ jobs:
           printf 'hw.lcd.width=1920\nhw.lcd.height=1080\nhw.lcd.density=320\nhw.keyboard=yes\nhw.dPad=yes\nhw.ramSize=%s\n' $M >> $ANDROID_AVD_HOME/tv.avd/config.ini
           nohup $ANDROID_HOME/emulator/emulator -avd tv -memory $M -no-window -no-audio -no-boot-anim -no-snapshot -writable-system -gpu swiftshader_indirect > emu.log 2>&1 &
       - name: Run
-        run: case ${{ matrix.v }} in start) mkdir a; mv f/new.apk a/; for v in v2.7.7 v2.9.19; do gh release download $v -R ${{ github.repository }} -p '*x86_64.apk' -O a/$v.apk; done; bash .github/tv/start.sh start;; up-*) x=${{ matrix.v }}; bash .github/tv/upd.sh ${x#up-};; upr-v*) x=${{ matrix.v }}; bash .github/tv/upd.sh ${x#upr-} open,late;; upr-*) bash .github/tv/upd.sh new open,cache,late;; cut-*) x=${{ matrix.v }}; bash .github/tv/cut.sh ${x#cut-};; net-*) bash .github/tv/net.sh;; dec-*) x=${{ matrix.v }}; bash .github/tv/dec26.sh ${x#dec-};; r-*) x=${{ matrix.v }}; x=${x#r-}; o=; case $x in *-old) o=old; x=${x%-old};; esac; case $x in a) w=okwin,back;; b) w=same,films;; c) w=sets;; esac; bash .github/tv/r23.sh $w $o;; h*) bash .github/tv/r23.sh longhour;; u*-21) bash .github/tv/upd.sh v2.9.21 plain;; u*-lim) bash .github/tv/upd.sh new api403,api429,apibad;; *) bash .github/tv/run.sh ${{ matrix.v }};; esac
+        run: case ${{ matrix.v }} in start) mkdir a; mv f/new.apk a/; for v in v2.7.7 v2.9.19; do gh release download $v -R ${{ github.repository }} -p '*x86_64.apk' -O a/$v.apk; done; bash .github/tv/start.sh start;; up-*) x=${{ matrix.v }}; bash .github/tv/upd.sh ${x#up-};; upr-v*) x=${{ matrix.v }}; bash .github/tv/upd.sh ${x#upr-} open,late;; upr-*) bash .github/tv/upd.sh new open,cache,late;; cut-*) x=${{ matrix.v }}; bash .github/tv/cut.sh ${x#cut-};; net-*) bash .github/tv/net.sh;; dec-*) x=${{ matrix.v }}; bash .github/tv/dec26.sh ${x#dec-};; r-*) x=${{ matrix.v }}; x=${x#r-}; o=; case $x in *-old) o=old; x=${x%-old};; esac; case $x in a) w=okwin,back;; b) w=same,films;; c) w=sets;; d) w=off;; e) w=match;; f) w=keys;; esac; bash .github/tv/r23.sh $w $o;; h*) bash .github/tv/r23.sh longhour;; u*-21) bash .github/tv/upd.sh v2.9.21 plain;; u*-lim) bash .github/tv/upd.sh new api403,api429,apibad;; *) bash .github/tv/run.sh ${{ matrix.v }};; esac
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "tv-${{ matrix.v }}", path: "out/*" }
@@ -100,6 +100,25 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, 'без экрана') && !cancelled() && (needs.apk.result == 'success' || contains(github.event.head_commit.message, 'apk=')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    strategy: { fail-fast: false, max-parallel: 14, matrix: { v: [ r-a, r-b, r-c, h7, h9, u7-21, u9-21, u7-lim, u9-lim, r-a-old, r-b-old, r-c-old, h9-old, dec-line, dec-tracks, net-7, net-9 ] } }
+    strategy: { fail-fast: false, max-parallel: 14, matrix: { v: [ r-d, r-e, r-f, r-d-old, r-e-old, r-f-old, r-a, r-b, r-c, h7, h9, u7-21, u9-21, u7-lim, u9-lim, r-a-old, r-b-old, r-c-old, h9-old, dec-line, dec-tracks, net-7, net-9 ] } }
     env: *env
     steps: *steps
+  db:
+    if: ${{ !contains(github.event.head_commit.message, 'apk=') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v6
+      - run: |
+          sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); IMG="system-images;android-28;google_apis;x86_64"
+          chmod +x gradlew; ./gradlew -q -p engine :core:assembleDebugAndroidTest; ./gradlew --stop
+          yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null; export ANDROID_AVD_HOME=$HOME/avd; mkdir -p $ANDROID_AVD_HOME; echo no | $SM/avdmanager create avd -n db -k "$IMG" --force
+          nohup $ANDROID_HOME/emulator/emulator -avd db -memory 3072 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emu.log 2>&1 &
+          export PATH=$PATH:$ANDROID_HOME/platform-tools; timeout 600 adb wait-for-device; for i in $(seq 200); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done
+          ./gradlew -p engine :core:connectedDebugAndroidTest --continue
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: db, path: "engine/core/build/reports/androidTests/**" }

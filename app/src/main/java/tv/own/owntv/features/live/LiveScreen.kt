@@ -566,9 +566,20 @@ fun LiveScreen(
             delay(60)
             runCatching { firstItemFocus.requestFocus() }
             // Watched from another list, or too far down for the rows read so far: the list goes to it.
-            vm.returnChannel()?.takeIf { it.id == ch?.id }?.let { vm.revealChannel(it) }
+            if (ch == null) {
+                vm.returnToWatched()
+            } else {
+                vm.returnChannel()?.takeIf { it.id == ch.id }?.let { vm.revealChannel(it) }
+            }
         }
         onRestored()
+    }
+    // Opened from the menu: leaving the section stopped the channel, and with it went the row to land on.
+    LaunchedEffect(Unit) {
+        val landing = restoreFocus || previewChannel != null || vm.reveal.value != null
+        if (tv.own.owntv.features.shell.TvBoxNav && !landing) {
+            vm.returnToWatched()?.let { perCategoryChannelIds[selectedKey] = it }
+        }
     }
     // Search's "Go to channel": scroll to where the channel sits so that part of the list loads, find
     // its row by id and focus it. The list can still be the old category's for a moment, so focus is
@@ -1648,7 +1659,7 @@ fun LiveScreen(
         EpgMatchDialog(
             channelName = ch.name,
             currentMatch = vm.currentEpgMatch(ch),
-            loadChannels = { q -> vm.availableEpgChannels(ch.name, q) },
+            loadChannels = { q -> vm.availableEpgChannels(ch, q) },
             onPick = { epgId -> vm.setEpgMatch(ch, epgId); matchingEpg = null },
             onClear = { vm.setEpgMatch(ch, null); matchingEpg = null },
             onDismiss = { matchingEpg = null },
@@ -2151,103 +2162,6 @@ private fun CatchupDialog(
     }
 }
 
-/** Manual EPG matching: pick which guide channel this channel uses (search across all EPG feeds).
- *  Shared with the Guide screen (long-press a channel → Match EPG). */
-@Composable
-internal fun EpgMatchDialog(
-    channelName: String,
-    currentMatch: String?,
-    loadChannels: suspend (String) -> List<tv.own.owntv.core.epg.GuideCandidate>,
-    onPick: (String) -> Unit,
-    onClear: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var query by remember { mutableStateOf("") }
-    val results by androidx.compose.runtime.produceState<List<tv.own.owntv.core.epg.GuideCandidate>?>(initialValue = null, query) {
-        kotlinx.coroutines.delay(250)
-        value = runCatching { loadChannels(query) }.getOrDefault(emptyList())
-    }
-    androidx.activity.compose.BackHandler { onDismiss() }
-
-    // Pull focus into the dialog once the list first arrives (first result, else the search bar).
-    // One-shot, so later search-driven reloads don't steal focus from the field while typing.
-    val firstItemFocus = remember { FocusRequester() }
-    val searchFocus = remember { FocusRequester() }
-    var didInitialFocus by remember { mutableStateOf(false) }
-    LaunchedEffect(results) {
-        if (didInitialFocus || results == null) return@LaunchedEffect
-        didInitialFocus = true
-        kotlinx.coroutines.delay(60)
-        if (results!!.isNotEmpty()) runCatching { firstItemFocus.requestFocus() }
-        else runCatching { searchFocus.requestFocus() }
-    }
-
-    // The Stage picker: a menu panel over the scrim, focus trapped inside, the list capped so Close stays reachable.
-    tv.own.owntv.ui.components.OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true) {
-        androidx.compose.foundation.layout.Box(
-            Modifier.fillMaxSize().background(tv.own.owntv.ui.theme.StageColors.Scrim),
-            contentAlignment = Alignment.Center,
-        ) {
-            tv.own.owntv.ui.stage.StageMenu(Modifier.width(640.mpx).trapAllFocusExit().focusGroup()) {
-                tv.own.owntv.ui.stage.StageMenuHeader(
-                    title = stringResource(R.string.content_match_epg),
-                    subtitle = if (currentMatch != null) {
-                        stringResource(R.string.content_epg_match_prompt_current, channelName, currentMatch)
-                    } else {
-                        stringResource(R.string.content_epg_match_prompt, channelName)
-                    },
-                )
-                tv.own.owntv.ui.stage.StageSearchField(
-                    query = query, onQueryChange = { query = it },
-                    placeholder = stringResource(R.string.content_search_guide_channels).trimEnd('…'),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.mpx).focusRequester(searchFocus),
-                )
-                Spacer(Modifier.height(12.mpx))
-                val list = results
-                when {
-                    list == null -> androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(120.mpx), contentAlignment = Alignment.Center) { OwnTVSpinner(sizeDp = 24) }
-                    list.isEmpty() -> Text(
-                        if (query.isBlank()) stringResource(R.string.content_no_epg_data) else stringResource(R.string.content_no_guide_channels, query),
-                        style = tv.own.owntv.ui.theme.stageText(18, 500), color = tv.own.owntv.ui.theme.StageColors.Muted,
-                        modifier = Modifier.padding(horizontal = 14.mpx, vertical = 12.mpx),
-                    )
-                    else -> ListColumn(Modifier.fillMaxWidth().height(400.mpx)) {
-                        items(list, key = { it.epgChannelId }) { epg ->
-                            tv.own.owntv.ui.stage.StageMenuItem(
-                                text = epg.displayName ?: epg.epgChannelId,
-                                value = epg.epgChannelId.takeIf { epg.displayName != null },
-                                checked = epg.epgChannelId == currentMatch,
-                                onClick = { onPick(epg.epgChannelId) },
-                                // The guide channel's own logo, so the right one is picked by sight.
-                                leading = {
-                                    tv.own.owntv.ui.components.ChannelLogoTile(
-                                        logoUrl = tv.own.owntv.core.epg.EpgLogoStore.iconForGuideId(epg.epgChannelId),
-                                        modifier = Modifier.size(width = 56.mpx, height = 40.mpx),
-                                    ) {
-                                        tv.own.owntv.ui.components.OwnTVIcon(
-                                            tv.own.owntv.ui.components.OwnTVIcon.LIVE_TV,
-                                            tint = tv.own.owntv.ui.theme.StageColors.Dim,
-                                            modifier = Modifier.size(28.mpx),
-                                        )
-                                    }
-                                },
-                                modifier = if (epg == list.first()) Modifier.focusRequester(firstItemFocus) else Modifier,
-                            )
-                        }
-                    }
-                }
-                Row(
-                    Modifier.fillMaxWidth().padding(top = 14.mpx),
-                    horizontalArrangement = Arrangement.spacedBy(12.mpx, Alignment.End),
-                ) {
-                    if (currentMatch != null) tv.own.owntv.ui.stage.StageButton(stringResource(R.string.content_clear_match), onClick = onClear, height = 56.mpx, textSize = 19)
-                    tv.own.owntv.ui.stage.StageButton(stringResource(R.string.content_close), onClick = onDismiss, height = 56.mpx, textSize = 19, tinted = true)
-                }
-            }
-        }
-    }
-}
-
 /**
  * Per-channel EPG time offset. Providers often hang both the East and the West stream of a network
  * off ONE guide, so one of them runs hours out; this moves that channel's guide only. Shared with the
@@ -2470,7 +2384,7 @@ internal fun PlayerChannelMenu(
         PlayerMenuStep.MATCH -> EpgMatchDialog(
             channelName = channel.name,
             currentMatch = vm.currentEpgMatch(channel),
-            loadChannels = { q -> vm.availableEpgChannels(channel.name, q) },
+            loadChannels = { q -> vm.availableEpgChannels(channel, q) },
             onPick = { epgId -> then { vm.setEpgMatch(channel, epgId) } },
             onClear = { then { vm.setEpgMatch(channel, null) } },
             onDismiss = onDone,
