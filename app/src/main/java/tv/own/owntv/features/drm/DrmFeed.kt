@@ -11,7 +11,7 @@ import tv.own.owntv.features.live.LiveViewModel
 private const val SECOND_MS = 1_000L
 
 /** web/packages/drm/src/prefs.ts, FIRST_LOOK. */
-private const val FIRST_LOOK = """{"lines":25,"picture":"window","side":"right"}"""
+private const val FIRST_LOOK = """{"lines":25,"picture":"window","side":"right","palette":0}"""
 
 /**
  * The DRM design's contract over the app's own live screen: the same channels, favourites, history, archive and
