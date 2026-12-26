@@ -1526,6 +1526,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	${src.name} · ${catchupOverrideLabel(src)}
 2	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	+
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	-
+1	compiler	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	FunctionNaming
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	LongParameterList
 1	protocol	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	MANUAL:
 2	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	SpreadOperator
