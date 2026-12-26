@@ -38,12 +38,13 @@ open_(){ local a=$(plays) i; for i in 1 2 3; do k 23; sleep 3; [ $(plays) -gt $a
 lg(){ adb logcat -d -v time -s $TAG:I | sed 's/^[0-9-]* //' ; }
 adb install -r f/new.apk || exit 1
 [ $ENG = system ] && adb shell "echo '<map><string name=\"choice\">SYSTEM</string></map>' > /data/data/$P/shared_prefs/live_player.xml; chown $U:$U /data/data/$P/shared_prefs/live_player.xml; chmod 660 /data/data/$P/shared_prefs/live_player.xml; restorecon /data/data/$P/shared_prefs/live_player.xml"
+DS=$(adb shell ls /data/data/$P/files/datastore | tr -d '\r'); echo "$DS"; F=/data/data/$P/files/datastore/owntv_settings.preferences_pb; adb shell am force-stop $P; adb pull $F ds.pb >/dev/null; printf '\x0a\x12\x0a\x0clive_preview\x12\x02\x08\x01' >> ds.pb; adb push ds.pb $F >/dev/null; adb shell "chown $U:$U $F; chmod 600 $F; restorecon $F"
 adb logcat -G 8M; adb logcat -c; start; sleep 14; popups; until_ updated "$W" 20
 for d in $(adb shell ls /data/data/$P/databases | tr -d '\r' | grep -vE 'wal|shm|journal'); do echo "$d: $(adb shell "sqlite3 /data/data/$P/databases/$d 'select count(*) from channels'" 2>&1 | head -1)"; done
 if [ $PART = arch ]; then
   tap '^Канал 1 '; open_; sleep 9; shot full; frames "шифр"
   k 166; sleep 9; shot full2; frames "шифр 2"
-  k 23; sleep 2; shot bar; k 23; sleep 3; shot guide; k 19; sleep 1; k 19; sleep 1; shot guide-up; k 23; sleep 9; shot archive; frames "архив"
+  k 23; sleep 2; shot bar; k 23; sleep 3; shot guide; k 21; sleep 1; shot guide-left; k 23; sleep 11; shot archive; frames "архив"
   grep -q 'offset=-' srv.txt && echo "  ok   архив запрошен" || { k 23; sleep 9; shot archive2; grep -q 'offset=-' srv.txt && echo "  ok   архив запрошен" || { bad=$((bad+1)); echo "  FAIL архив не запрошен"; }; }
 elif [ $PART = zab ]; then
   tap '^Первый'; k 23; sleep 1; k 20; sleep 1; k 23; sleep 12; shot full; frames "zabava 1"
@@ -54,7 +55,8 @@ else
   for i in 2 3 4 5 6 7 8 9 10; do k 166; case $i in 4) w=16;; 5) w=26;; 10) w=32;; *) w=13;; esac; sleep $w; shot "ch$i"; [ $i = 10 ] || frames "канал $i"; done
   k 167; sleep 12; shot back9; frames "назад на 9"
   k 23; sleep 9; a=$(plays); k 167; sleep 6; [ $(plays) -gt $a ] && echo "  ok   CH- после панели" || echo "  ВНИМАНИЕ CH- после панели не сработал"; shot afterpanel
-  k 4; sleep 3; k 19; sleep 9; shot pane; frames "окошко"
+  k 4; sleep 4; shot pane0; frames "окошко после выхода"; k 19; sleep 9; shot pane; frames "окошко соседнего"
+  echo "pane restart" ; adb shell am force-stop $P; start; sleep 14; popups; tap '^Канал 1 '; k 23; sleep 5; [ $(adb shell dumpsys window windows | grep -c mCurrentFocus) -gt 0 ]; k 20; sleep 13; shot pane-silent; frames "окошко, сервер молчит"
 fi
 lg > out/live.txt; cat out/live.txt | cut -c1-230 | head -260
 echo ------ server; cp srv.txt out/ 2>/dev/null; grep -v ':8000' srv.txt | awk '!/ask .live.*m3u8/ || c[$2 $5 $6]++<4' | head -90

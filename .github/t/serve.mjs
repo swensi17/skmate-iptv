@@ -33,7 +33,7 @@ function serve(port, wait) {
       let o = `#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:2\n${port === 8006 ? `#EXT-X-KEY:METHOD=AES-128,URI="/key",IV=0x${"07".repeat(16)}\n` : ""}#EXT-X-MEDIA-SEQUENCE:${n - 6}\n#EXT-X-DISCONTINUITY-SEQUENCE:${Math.floor((n - 6) / SEG)}\n`;
       for (let i = n - 6; i < n; i++) o += `${i % SEG === 0 ? "#EXT-X-DISCONTINUITY\n" : ""}#EXTINF:2,\nhttp://${q.headers.host}/seg/${i % SEG}.ts\n`; s.end(o);
     };
-    const ms = awake.has(p) && wait(ua) !== null ? 0 : wait(ua); if (ms === null) return; ms ? setTimeout(go, ms) : go();
+    const ms = (awake.has(p) || p.startsWith("/seg/")) && wait(ua) !== null ? 0 : wait(ua); if (ms === null) return; ms ? setTimeout(go, ms) : go();
   });
   srv.requestTimeout = 0; srv.listen(port, "0.0.0.0");
 }
