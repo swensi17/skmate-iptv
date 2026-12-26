@@ -41,6 +41,24 @@ adb install -r f/new.apk; adb logcat -c; start; sleep 14; popups; until_ updated
 # Настройки › Вид экрана › Дизайн
 for i in 1 2 3; do popups; k 21 21; gear; sleep 3; dump | grep -qE 'Вид экрана|Screen layout' && break; k 4; sleep 2; done; shot settings; for i in 1 2 3 4; do tap '^Вид экрана|Screen layout'; dump > u.txt; grep -qE '^Дизайн' u.txt && break; done; until_ design-row '^Дизайн' 5
 tap '^Дизайн'; sleep 1; dump > u.txt; grep -q 'Обычная версия' u.txt && grep -q 'Lite версия' u.txt && echo '  ok   выбор версии' || { bad=$((bad+1)); echo '  FAIL выбора версии нет'; }; shot design-choice; tap '^Lite версия'; sleep 4; shot design-set
+if [ $PART = tiles ]; then
+  # Снимает само устройство: нажатие, затем кадры через 0,3, 1, 3 и 6 секунд
+  cat > tl.sh <<'D'
+n=$1; shift; for x in "$@"; do input keyevent $x; done; s=$(date +%s%N)
+for t in 300 1000 3000 6000; do e=$(( ($(date +%s%N) - s) / 1000000 )); w=$((t - e)); [ $w -gt 0 ] && sleep $(printf '%d.%03d' $((w/1000)) $((w%1000))); echo "$n $t на деле $(( ($(date +%s%N) - s) / 1000000 ))"; screencap /data/local/tmp/t-$n-$t.raw; done
+D
+  adb push tl.sh /data/local/tmp/tl.sh >/dev/null; T(){ adb shell sh /data/local/tmp/tl.sh "$@"; for q in 300 1000 3000 6000; do adb exec-out "gzip -c /data/local/tmp/t-$1-$q.raw" > raw.gz; python3 - out/$1-$q.png <<'Q'
+import gzip,struct,sys,zlib
+b=gzip.open('raw.gz').read(); w,h,f=struct.unpack('<3I',b[:12]); o=len(b)-w*h*4; r=b[o:]
+def c(k,d): return struct.pack('>I',len(d))+k+d+struct.pack('>I',zlib.crc32(k+d))
+open(sys.argv[1],'wb').write(b'\x89PNG\r\n\x1a\n'+c(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0))+c(b'IDAT',zlib.compress(b''.join(b'\0'+r[i*w*4:(i+1)*w*4] for i in range(h)),1))+c(b'IEND',b''))
+Q
+  done; }
+  read_; k 20 20 20 23; seen "канал открыт" '/live/3\.'; sleep 8
+  for z in "1920x1080 1.0" "1280x720 1.0" "1024x576 1.3"; do set -- $z; [ $1 = 1920x1080 ] || { adb shell wm size $1; adb shell settings put system font_scale $2; sleep 7; }; k 23; sleep 2
+    for r in 1 2 3; do T $1-r$r-menu 185; T $1-r$r-info 4 4 165; k 4; sleep 1; k 23; sleep 2; done; k 4; done
+  adb logcat -d -b crash > out/crash.txt; grep -q "$P" out/crash.txt && bad=$((bad+1)); echo "bad=$bad"; exit $bad
+fi
 if [ $PART = noview ]; then
   read_; grep -qE 'Меню канала|Все каналы ·' u.txt && { bad=$((bad+1)); echo "  FAIL дизайн открылся без WebView"; }; seen_ back-to-skmate 'Ваши каналы|Настройки'; adb shell pidof $P >/dev/null || { bad=$((bad+1)); echo "  FAIL нет процесса"; }
   adb logcat -d | grep -q "back to the app's own design" && echo "  ok   запись о возврате" || { bad=$((bad+1)); echo "  FAIL нет записи о возврате"; }
