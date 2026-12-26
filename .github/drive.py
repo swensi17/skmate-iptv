@@ -441,6 +441,7 @@ def moving(sec=2):
     a=grab(); time.sleep(sec); b=grab()
     if not a or not b or a.size!=b.size: return False
     from PIL import ImageChops
+    if sum(1 for p in b.getdata() if max(p)-min(p)>150)<b.size[0]*b.size[1]*.03: return False   # кружок не картинка
     d=ImageChops.difference(a,b).convert('L').crop((0,30,a.size[0],a.size[1])); return sum(1 for v in d.getdata() if v>40)>60
 def until(f,t):
     z=time.time()
@@ -455,8 +456,18 @@ def pick(name,root=False):
     if int(sh('getprop ro.build.version.sdk'))<29 and not vis():
         m=[x for x in nodes() if x[1]=='More options']
         if m:
-            press(m[0]); q=[x for x in nodes() if 'internal storage' in x[0].lower() or 'sd card' in x[0].lower()]; print('меню',[x[0] for x in nodes() if x[0]][:8])
+            press(m[0]); q=[x for x in nodes() if 'Show internal storage' in x[0]]
             press(q[0]) if q else key(4)
+        d=[x for x in nodes() if x[1]=='Show roots']
+        if d: press(d[0]); q=[x for x in nodes() if x[0] and x[0]==model]; print('корни',[x[0] for x in nodes() if x[0]][:10]); press(q[-1]) if q else None
+        for hop in range(2):
+            for _ in range(4):
+                if vis(): press(vis()[0]); return True
+                if hop==0 and [x for x in nodes() if x[0]=='Download'] and not root: break
+                swipe(.5,.75,.5,.35,300)
+            g=[x for x in nodes() if x[0]=='Download']
+            if g: press(g[0])
+        shot('picker-lost',False); return False
     for k in range(3):
         f=vis()
         if f: press(f[0]); return True

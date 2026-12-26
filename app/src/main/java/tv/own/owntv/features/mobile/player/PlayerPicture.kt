@@ -3,18 +3,28 @@
 package tv.own.owntv.features.mobile.player
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.tv.material3.Text
+import kotlinx.coroutines.delay
+import org.koin.compose.koinInject
+import tv.own.owntv.R
+import tv.own.owntv.core.network.ConnectivityObserver
 import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.engine
+import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.player.AudioOnlyBadge
 import tv.own.owntv.player.ExoPreviewSurface
 import tv.own.owntv.player.MpvVideoSurface
@@ -22,6 +32,7 @@ import tv.own.owntv.player.SubtitleOverlay
 import tv.own.owntv.ui.components.OwnTVSpinner
 
 private const val SMALL_SUBTITLES = 0.6f
+private const val NETWORK_CHECK_MS = 2_000L
 
 /** The picture itself, at whatever size it is given. The same call in every layout, so moving it never restarts the stream. */
 @Composable
@@ -40,7 +51,25 @@ internal fun PlayerPicture(playback: MobilePlayback, compact: Boolean, large: Bo
         }
         if (soundOnly) AudioOnlyBadge(Modifier.fillMaxSize(), compact = true)
         if (buffering && error == null) {
-            OwnTVSpinner(Modifier.align(Alignment.Center).padding(4.dp), sizeDp = if (compact) 20 else 44, color = Color.White)
+            Column(Modifier.align(Alignment.Center), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
+                OwnTVSpinner(Modifier.padding(4.dp), sizeDp = if (compact) 20 else 44, color = Color.White)
+                if (!compact && withoutNetwork(atOnce = false)) {
+                    Text(stringResource(R.string.player_error_title_internet), style = MobileType.Body, color = Color.White)
+                }
+            }
         }
     }
+}
+
+/** Whether the phone is on no network at all. Asked only where it is shown: a wait or an error on the picture. */
+@Composable
+internal fun withoutNetwork(atOnce: Boolean): Boolean {
+    val connectivity = koinInject<ConnectivityObserver>()
+    val without by produceState(atOnce && !connectivity.hasNetworkNow(), connectivity) {
+        while (true) {
+            delay(NETWORK_CHECK_MS)
+            value = !connectivity.hasNetworkNow()
+        }
+    }
+    return without
 }
