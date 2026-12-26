@@ -39,7 +39,6 @@ import tv.own.owntv.features.shell.components.VodPosterArt
 import tv.own.owntv.features.shell.components.vodCount
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.stage.ListGrid
-import tv.own.owntv.ui.stage.StageIcon
 import tv.own.owntv.ui.stage.StagePoster
 import tv.own.owntv.ui.theme.mpx
 
@@ -133,7 +132,7 @@ private fun FolderTile(tile: LiveCategoryEntry, page: FolderPage, width: Dp, mod
                 Modifier.align(Alignment.TopStart).padding(8.mpx).size(BADGE.mpx)
                     .background(Color.Black.copy(alpha = BADGE_SHADE), RoundedCornerShape(8.mpx)),
                 contentAlignment = Alignment.Center,
-            ) { StageIcon(OwnTVIcon.FOLDER, Color.White, BADGE_ICON.mpx) }
+            ) { OwnTVIcon(OwnTVIcon.FOLDER, Color.White, Modifier.size(BADGE_ICON.mpx)) }
         }
     }
 }

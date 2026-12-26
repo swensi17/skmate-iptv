@@ -1482,6 +1482,7 @@
 1	preference-key	app/src/main/java/tv/own/owntv/features/shell/TelegramWelcome.kt	telegram_shown_at
 1	technical	app/src/main/java/tv/own/owntv/features/shell/TelegramWelcome.kt	welcome
 2	compiler	app/src/main/java/tv/own/owntv/features/shell/TvBoxPlayerPanels.kt	FunctionNaming
+1	technical	app/src/main/java/tv/own/owntv/features/shell/TvBoxPlayerPanels.kt	LongParameterList
 1	technical	app/src/main/java/tv/own/owntv/features/shell/TvBoxPlayerPanels.kt	dockGuideShift
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/AvatarPickerDialog.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/ChannelListOverlay.kt	CH±
