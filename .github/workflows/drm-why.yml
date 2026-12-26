@@ -1,6 +1,8 @@
 name: DRM why
 on:
-  workflow_dispatch:
+  push:
+    branches: [ proverka-drm-android ]
+    paths: [ ".github/workflows/drm-why.yml" ]
 permissions:
   contents: read
   actions: read
@@ -8,12 +10,12 @@ jobs:
   smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { include: [ { api: 28, part: why, r: lite, ts: 1 } ] } }
+    strategy: { fail-fast: false, matrix: { include: [ { api: 28, part: rest, r: 1, ts: 1 }, { api: 30, part: rest, r: 1, ts: 1 } ] } }
     env: { ANDROID_AVD_HOME: /home/runner/avd, TS: "${{ matrix.ts }}", DESIGN: "${{ matrix.r }}" }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
-        with: { name: apk, path: f, run-id: 52000294621, github-token: "${{ github.token }}" }
+        with: { name: apk, path: f, run-id: 52017773070, github-token: "${{ github.token }}" }
       - run: curl -fsSL -o f/old.apk https://github.com/swensi17/skmate-iptv/releases/download/v2.9.19/SkMate-IPTV-v2.9.19-x86_64.apk && curl -fsSL -o f/prev.apk https://github.com/swensi17/skmate-iptv/releases/download/v2.9.20/SkMate-IPTV-v2.9.20-x86_64.apk
       - run: |
           sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH

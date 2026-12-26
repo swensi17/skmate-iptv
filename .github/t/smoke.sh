@@ -97,7 +97,7 @@ if [ $PART = rest ]; then
   adb shell am send-trim-memory $P RUNNING_LOW; sleep 12; [ $(log_ 'put away') = 0 ] && yes "сразу не уходит" || no "ушла раньше минуты"
   for r in 1 2 3; do
     put $c && yes "ушла $r" || no "не ушла $r"; c=$((c+1)); sleep 4; M "нет$r"; frames "без страницы $r"; [ "$(opens)" = "$a" ] && yes "канал не переоткрыт $r" || no "канал переоткрыт $r: $(tail -3 conn.txt)"; [ "$(now_)" = 1 ] || no "подключений $(now_)"
-    k 23; seen_ "список вернулся $r" "$LIST"; grep -qE 'К?[аa]н[аa]\w+ 4( |$)|Kan\w+ 4( |$)' u.txt && yes "канал 4 в списке" || no "канала 4 нет"; [ "$(opens)" = "$a" ] && yes "канал тот же $r" || no "канал открыт заново $r: $(tail -3 conn.txt)"; sleep 5; M "снова$r"; k 4; sleep 2
+    k 23; seen_ "список вернулся $r" "$LIST"; grep -qE 'К?[аa]н[аa]\w+ 4( |$)|Kan\w+ 4( |$)' u.txt && yes "канал 4 в списке" || no "канала 4 нет: $(head -c 300 u.txt | tr '\n' '|')"; cp r.png out/back-$r.png; [ "$(opens)" = "$a" ] && yes "канал тот же $r" || no "канал открыт заново $r: $(tail -3 conn.txt)"; sleep 5; M "снова$r"; k 4; sleep 2
   done
   put $c && yes "ушла для переключения" || no "не ушла"; c=$((c+1)); k 19; seen "следующий канал с пустого места" '/live/(2|4)\.'; sleep 4; [ "$(now_)" = 1 ] && yes "одно подключение" || no "подключений $(now_)"; shot switched
   put $c && yes "ушла для Назад" || no "не ушла"; c=$((c+1)); k 4; seen_ "Назад открыл список" "$LIST"
