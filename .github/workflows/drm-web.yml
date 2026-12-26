@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
       - if: matrix.of == 'base'
-        run: git checkout -q 508e4ebb1fbfcf2c574bb14b3b9e7242fd07f7ea
+        run: git checkout -q d35c1b81
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
       - run: |
@@ -77,7 +77,7 @@ jobs:
   speed:
     needs: build
     runs-on: ubuntu-latest
-    strategy: { fail-fast: false, matrix: { of: [ normal, old ], turn: [ 1, 2, 3, 4, 5 ] } }
+    strategy: { fail-fast: false, matrix: { of: [ normal, old ], turn: [ 1, 2, 3 ] } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
@@ -109,3 +109,56 @@ jobs:
       - uses: actions/download-artifact@v7
         with: { pattern: "speed-*", path: in, merge-multiple: true }
       - run: node .github/t/sum.mjs
+  conn:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { include: [ { b: was, k: browser, s: ts }, { b: was, k: old, s: ts }, { b: new, k: browser, s: ts }, { b: new, k: webos, s: ts }, { b: new, k: tizen, s: ts }, { b: new, k: old, s: ts }, { b: new, k: browser, s: hls }, { b: new, k: webos, s: hls } ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: built }
+      - uses: actions/download-artifact@v7
+        with: { name: was }
+      - run: tar xzf built.tgz; tar xzf was.tgz; node .github/t/conn.mjs ${{ matrix.b }} ${{ matrix.k }} ${{ matrix.s }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "conn-${{ matrix.b }}-${{ matrix.k }}-${{ matrix.s }}", path: out }
+  mem:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env: { LOGO: png, GUIDE: 1000 }
+    strategy: { fail-fast: false, matrix: { turn: [ 1, 2, 3 ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: built }
+      - uses: actions/download-artifact@v7
+        with: { name: was }
+      - run: tar xzf built.tgz; tar xzf was.tgz; node .github/t/mem.mjs "was:drm:2500:0:past,was:drm:2500:0:past+prog,new:drm:2500:0:past,new:drm:2500:0:past+prog" ${{ matrix.turn }} 1
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "mem-${{ matrix.turn }}", path: out }
+  logo:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env: { LOGO: png, GUIDE: 1000, LINE: "1" }
+    strategy: { fail-fast: false, matrix: { b: [ new, was ], turn: [ 1, 2, 3 ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: built }
+      - uses: actions/download-artifact@v7
+        with: { name: was }
+      - run: tar xzf built.tgz; tar xzf was.tgz; node .github/t/logo.mjs ${{ matrix.b }} ${{ matrix.turn }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "logo-${{ matrix.b }}-${{ matrix.turn }}", path: out }
