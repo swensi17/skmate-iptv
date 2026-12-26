@@ -38,7 +38,7 @@ def lists():
     if not see('^Недавние|.',1): pass
     key(23,wait=4); f1=focused(); snap('list-1'); say('again',f1); ok('list: opens on the playing channel',bool(f0) and f0.split(' / ')[0][:14]==f1.split(' / ')[0][:14],f0,'|',f1); store('live_keys','')
 def names():
-    r=dump(); return [] if r is None else [label(n).split('|')[0] for n in r.iter('node') if re.search(r'(Первый канал|Россия 1 HD|Матч ТВ|ТНТ4 HD|который не помещается.*) ?\\d+[|]',label(n))]
+    r=dump(); return [] if r is None else [label(n).split('|')[0] for n in r.iter('node') if re.search(r'(Первый канал|Россия 1 HD|Матч ТВ|ТНТ4 HD|который не помещается.*) ?\d+[|]',label(n))]
 def moves():
     store('live_keys','OK=CHANNEL_LIST'); full(); key(23,wait=4); snap('move-all'); sh('input keyevent --longpress 23'); time.sleep(3); key(*[20]*22,wait=.3); a=texts(snap('move-all-menu')); say('from',a[:80]); key(4,wait=2)
     key(21,wait=3); snap('move-cats'); n=find(dump(),'^Общие[|]'); 
