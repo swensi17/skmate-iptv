@@ -841,8 +841,8 @@ export function PlayerView(p: Props) {
     // Straight out of the app, without the menu first (Android 26f5da32).
     ...(canExit() ? [{ id: "tb-exit", icon: "power" as IconName, label: t("sa_common_exit"), run: () => { hide(); p.onExit(); exitApp(); } }] : []),
   ];
-  const arranged = arrangeTiles(allTiles, settings.playerTiles ?? [], settings.playerTilesOff ?? []);
-  const tiles = arranged.length > 0 ? arranged : allTiles;
+  // Every button switched off: no row at all, the whole set came back instead (#5513).
+  const tiles = arrangeTiles(allTiles, settings.playerTiles ?? [], settings.playerTilesOff ?? []);
   // 2.6.0 TvBoxRecentRow: the guide, the history, then up to 10 channels watched before this one.
   const recentRow = p.recents.filter((c) => c.id !== channel.id).slice(0, RECENT_MAX);
   const rowCards: RowCard[] = recentRow.length === 0 || !settings.playerRecents ? [] : [
@@ -883,7 +883,7 @@ export function PlayerView(p: Props) {
     const onRow = rowCards.length > 0 && !toolsOpen && !lastTile.current;
     const id = onRow ? rowCards[0]?.id : lastTile.current && tiles.some((x) => x.id === lastTile.current) ? lastTile.current : tiles[0]?.id;
     lastTile.current = null;
-    setTimeout(() => focusFirst(document, id), 16);
+    if (id) setTimeout(() => focusFirst(document, id), 16);
   }, [shown, step, inert, toolsOpen]);
   // The timeline step lands on pause (2.6.0).
   // The timeline step lands on the bar itself (#674): ◀ ▶ there wind; ▼ goes down to the keys under it.
@@ -1039,6 +1039,12 @@ export function PlayerView(p: Props) {
         const onRow = focused.startsWith("tr-");
         const ids = (onRow ? rowCards : tiles).map((x) => x.id);
         const at = ids.indexOf(focused);
+        // No button to go to: OK puts the info away, the other keys only keep it.
+        if (tiles.length === 0 && (onRow ? k === "down" : k === "ok" || k === "left" || k === "right")) {
+          swallow(e);
+          if (k !== "ok") wake(true); else if (!e.repeat) { if (paused) playPause(); else hide(); }
+          return;
+        }
         if (onRow && k === "down") { swallow(e); setToolsOpen(true); setTimeout(() => focusFirst(document, tiles[0]?.id), 16); wake(true); return; }
         if (onRow && k === "up") { swallow(e); if (canWind) { keptKey = { id: "tp-pause", at: Date.now(), of: channel.id }; show("seek"); } else wake(true); return; }
         if (!onRow && k === "up" && rowCards.length > 0) { swallow(e); setToolsOpen(false); setTimeout(() => focusFirst(document, rowCards[0]?.id), 16); wake(true); return; }
@@ -1339,7 +1345,7 @@ export function PlayerView(p: Props) {
             <div class="tb-col" data-text={String(Math.min(3, Math.max(0, settings.infoText | 0)))}>
               {info}
               {step === "tiles" && rowCards.length > 0 ? <RecentRow cards={rowCards} now={tick} /> : null}
-              {step === "tiles" && (toolsOpen || rowCards.length === 0 || compactLayout()) ? (
+              {step === "tiles" && tiles.length > 0 && (toolsOpen || rowCards.length === 0 || compactLayout()) ? (
                 <div class="tb-tiles" role="toolbar">
                   {tiles.map((x) => (
                     <button key={x.id} class={`tb-tile${x.active ? " active" : ""}`} data-focus={x.id} aria-pressed={x.active} onClick={(ev) => { if ((ev as MouseEvent).detail > 0) runTile(x); }}>
