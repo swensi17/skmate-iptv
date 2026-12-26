@@ -248,6 +248,11 @@ android {
             // Compressed inside the APK: the download is about half the size (the player libraries are most
             // of it). Android unpacks them once at install.
             useLegacyPackaging = true
+            // libVLC is a third of the file: the app fetches it by itself after the first screen (VlcEngine), from the
+            // archives tools/engine/pack.py makes of src/main/jniLibs. -Powntv.bundleVlc=true keeps it inside.
+            if (providers.gradleProperty("owntv.bundleVlc").orNull != "true") {
+                excludes += listOf("**/libvlc.so", "**/libvlcjni.so")
+            }
         }
     }
 

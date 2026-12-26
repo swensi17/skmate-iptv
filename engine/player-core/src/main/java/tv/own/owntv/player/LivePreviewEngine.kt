@@ -11,6 +11,7 @@ import android.view.Surface
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import org.videolan.libvlc.LibVLC
 import org.videolan.libvlc.Media
 import org.videolan.libvlc.MediaPlayer
@@ -18,6 +19,7 @@ import org.videolan.libvlc.interfaces.IMedia
 import tv.own.owntv.core.network.HttpClient
 import tv.own.owntv.core.player.PlaybackPrefsStore
 import tv.own.owntv.core.settings.LiveBuffer
+import tv.own.owntv.player.engine.VlcEngine
 
 /**
  * The live TV engine: one libVLC player for the preview pane and for full screen.
@@ -281,6 +283,11 @@ class LivePreviewEngine(
 
     init {
         LiveDiagnosticsLog.init(context)
+        // A channel given up because only libVLC can show it opens by itself when libVLC comes.
+        settingsScope.launch {
+            VlcEngine.here.first { it }
+            main.post { if (gaveUp && !backgrounded && currentUrl?.let { it in SYSTEM_REFUSED } == true) retry() }
+        }
         // The global "Live latency" choice: a playlist's own choice still wins (liveBufferOverride).
         settingsScope.launch {
             kotlinx.coroutines.flow.combine(settings.liveLatencyMode, settings.liveLatencyCustomSecs) { mode, custom ->
@@ -664,10 +671,13 @@ class LivePreviewEngine(
     /** This stream is an archive: it plays from its first second, not from a live edge. */
     private var fromStart = false
 
-    private fun wantsSystemPlayer(url: String): Boolean = url !in SYSTEM_REFUSED && when (LivePlayerChoice.effective(context, url)) {
-        LivePlayerChoice.VLC -> false
-        LivePlayerChoice.SYSTEM -> true
-        LivePlayerChoice.AUTO -> AutoPlayer.system(tunnelOn, url in systemMemory, SharedLibVlc.fontsReady)
+    private fun wantsSystemPlayer(url: String): Boolean {
+        val refused = url in SYSTEM_REFUSED
+        val choice = LivePlayerChoice.effective(context, url)
+        if (!refused && choice == LivePlayerChoice.SYSTEM) return true
+        // Its libraries may still be on their way, or never come: the channel does not wait for them.
+        if (!SharedLibVlc.usable(context)) return true
+        return !refused && choice == LivePlayerChoice.AUTO && AutoPlayer.system(tunnelOn, url in systemMemory, SharedLibVlc.fontsReady)
     }
 
     // Tunneled playback, the viewer's choice and off by default. libVLC cannot tunnel, so while it is on the
@@ -774,7 +784,10 @@ class LivePreviewEngine(
         LiveDiagnosticsLog.event("system player cannot show this channel ($why) — back to libVLC")
         SYSTEM_REFUSED += url
         systemMemory.forget(url)
-        open(url)
+        if (SharedLibVlc.usable(context)) { open(url); return }
+        // Nothing else can show it yet: the usual tries and their error, and libVLC opens it once it has come.
+        VlcEngine.want()
+        lost(why)
     }
 
     private val exoEvents = object : LiveExoBackend.Listener {
@@ -1793,7 +1806,11 @@ class LivePreviewEngine(
         if (onExo) {
             val pick = audioTracks.firstOrNull { it.mpvId == id }
             // A track the box cannot decode: libVLC plays it, so the channel moves there on that track.
-            if (pick != null && !pick.playable) { audioOnVlc = audioTracks.indexOf(pick); refuseSystem("sound track ${pick.label}"); return }
+            if (pick != null && !pick.playable) {
+                // libVLC is not here yet: the sound that plays goes on.
+                if (!SharedLibVlc.usable(context)) { VlcEngine.want(); return }
+                audioOnVlc = audioTracks.indexOf(pick); refuseSystem("sound track ${pick.label}"); return
+            }
             exoBackend?.selectAudio(id); return
         }
         player?.let { p -> ctlPost { p.audioTrack = id; readTracksNow(p) } }
