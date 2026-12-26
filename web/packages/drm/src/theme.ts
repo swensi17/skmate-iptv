@@ -125,7 +125,7 @@ const FIXED = `
 .drm .d-side.under.low .d-s-title{max-height:1.6em}
 .drm .d-side.under .d-s-time{text-align:center}
 .drm .d-side.big{font-size:1.25em}
-.drm .d-side.mid{font-size:1.2em}
+.drm .d-side.mid{font-size:1.4em}
 .drm .d-s-time{padding-top:.2em;font-size:.86em;line-height:1.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drm .d-s-poster{float:left;width:6em;height:9em;margin:.2em .8em 0 0;background:center center no-repeat;background-size:cover}
 .drm .d-read-v{position:relative;overflow:hidden}
@@ -134,7 +134,8 @@ const FIXED = `
 .drm .d-s-text{margin-top:.4em}
 .drm .d-s-text .d-read-in,.drm .d-s-text .d-read-n{font-size:.86em}
 .drm .d-s-text .d-s-poster{font-size:1.16em}
-.drm .d-s-next{position:absolute;left:0;right:0;bottom:0;font-size:.86em;line-height:1.6em}
+.drm .d-s-next b{font-weight:500;padding-right:.6em}
+.drm .d-s-next{position:absolute;left:0;right:0;font-size:.86em;line-height:1.6em}
 .drm .d-s-next div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drm .d-in{position:absolute;left:6em;right:9em;top:.05em;width:auto;height:1.6em;padding:0 .5em;font:inherit;border:0;outline:0;border-radius:.2em}
 .drm .d-grid{position:absolute;overflow:hidden}
@@ -201,8 +202,8 @@ export function look(p: Pick<Prefs, "palette" | "accent" | "cursor" | "sub" | "d
 .drm .d-digits,.drm .d-note{background:${on(c.ground, 0.9)}}.drm .d-digits.over,.drm .d-note.over{background:${c.ground}}
 .drm .d-head,.drm .d-foot{border-color:${ink(0.14)}}
 .drm .d-clock span,.drm .d-num{color:${c.dim}}
-.drm .d-sub,.drm .d-mark{color:${c.sub}}
-.drm .d-row.head .d-name,.drm .d-row.on .d-name,.drm .d-s-next b${c.bold ? ",.drm .d-s-title" : ""}{color:${c.mark}}
+.drm .d-sub,.drm .d-mark,.drm .d-s-time,.drm .d-s-next b{color:${c.sub}}
+.drm .d-row.head .d-name,.drm .d-row.on .d-name${c.bold ? ",.drm .d-s-title" : ""}{color:${c.mark}}
 ${c.bold ? ".drm .d-row.wide .d-sub{font-size:1.08em;font-weight:700}.drm .tall .d-row.wide .d-sub,.drm .d-row.wide.deep .d-sub{font-size:1em}" : ""}
 .drm .d-s-text,.drm .d-story{color:${mix(c.ink, c.ground, 0.12)}}
 .drm .d-row.pick,.drm .d-cell.pick,.drm .d-g-name.pick{background:${c.pick};color:${c.pickInk}}
