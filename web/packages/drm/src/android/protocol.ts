@@ -14,7 +14,7 @@ export type ProgrammeRow = [number, number, string, number];
 
 /** From the app to the page. */
 export type FromApp =
-  | { t: "hello"; language: string; prefs: string | null; last: { id: string; category: string } | null }
+  | { t: "hello"; language: string; prefs: string | null; last: { id: string; category: string } | null; again?: boolean }
   | { t: "channels"; from: number; total: number; list: ChannelRow[] }
   | { t: "lists"; categories: DrmCategory[]; playlists: DrmPlaylist[]; loading: boolean; error?: string }
   /** [moment]: on the picture at [at]; it runs on from there unless paused. */
@@ -35,7 +35,7 @@ export type ToApp =
   | { t: "ready" } | { t: "failed"; message: string }
   | { t: "open"; id: string; category: string } | { t: "openAt"; id: string; at: number; exact: boolean } | { t: "live" }
   | { t: "pause"; on: boolean } | { t: "restart" } | { t: "zoom"; n: number } | { t: "tracks"; n: number; kind: DrmTrackKind } | { t: "pickTrack"; kind: DrmTrackKind; id: string | null }
-  | { t: "picture"; box: DrmBox | null; width: number; height: number }
+  | { t: "picture"; box: DrmBox | null; open: boolean; width: number; height: number }
   | { t: "want"; ids: string[] } | { t: "day"; id: string } | { t: "details"; n: number; id: string; start: number; title: string }
   | { t: "favorite"; id: string } | { t: "hide"; id: string } | { t: "hideCategory"; key: string } | { t: "search" }
   /** [before]: the channel or the category it is put before, null for the end. */

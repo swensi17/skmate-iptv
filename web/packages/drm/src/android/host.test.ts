@@ -55,6 +55,13 @@ describe("the port", () => {
     x.link.take(JSON.stringify({ t: "lists", categories: [], playlists: [], loading: false }));
     expect(x.link.host.data().channels).toHaveLength(1);
   });
+  it("knows what plays before it is greeted when it takes the place of a page put away", () => {
+    const seen: Array<string | null> = [];
+    const link = makeAndroidHost(() => undefined, { key: () => undefined, suspend: () => undefined, hello: () => { seen.push(link.host.play().id, String(link.host.again)); } });
+    link.take(JSON.stringify({ t: "play", play: { phase: "playing", id: "1", category: "~all", paused: false, archive: null }, moment: 1, at: 1 }));
+    link.take(JSON.stringify({ t: "hello", language: "ru", prefs: null, last: null, again: true }));
+    expect(seen).toEqual(["1", "true"]);
+  });
   it("runs a recording's moment on by itself and stands still in a pause", async () => {
     vi.useFakeTimers();
     try {

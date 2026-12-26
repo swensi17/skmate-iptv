@@ -94,6 +94,7 @@ export function makeAndroidHost(send: (text: string) => void, on: { key(k: KeyNa
     day(id, done) { asked = { id, done }; out({ t: "day", id }); },
     details(id, p, done) { onDetails = { n: ++n, done }; out({ t: "details", n, id, start: p.start, title: p.title }); },
     last: () => (hello ? hello.last : null),
+    get again() { return !!hello && !!hello.again; },
     open: (id, category) => out({ t: "open", id, category }),
     openAt(id, at, exact) {
       const keeps = days[`$${id}`] || 0;
@@ -105,7 +106,7 @@ export function makeAndroidHost(send: (text: string) => void, on: { key(k: KeyNa
     zoom(done) { onZoom = { n: ++n, done }; out({ t: "zoom", n }); },
     tracks(kind, done) { onTracks = { n: ++n, done }; out({ t: "tracks", n, kind }); },
     pickTrack: (kind, id) => out({ t: "pickTrack", kind, id }),
-    picture: (box) => out({ t: "picture", box, width: window.innerWidth, height: window.innerHeight }),
+    picture: (box, open) => out({ t: "picture", box, open, width: window.innerWidth, height: window.innerHeight }),
     move: (key, id, before) => out({ t: "move", key, id, before }), moveCategory: (key, before) => out({ t: "moveCategory", key, before }),
     hide: (id) => out({ t: "hide", id }), hideCategory: (key) => out({ t: "hideCategory", key }), search: () => out({ t: "search" }),
     grid(ids, from, to, done) { onGrid = { n: ++n, done }; out({ t: "grid", n, ids: ids.slice(), from, to }); },
