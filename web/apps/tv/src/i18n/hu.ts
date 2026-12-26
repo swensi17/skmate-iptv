@@ -606,6 +606,7 @@ export const hu: Record<keyof typeof en, string> = {
   tgWelcomeTitle: "Telegram-csevegésünk",
   tgWelcomeBody: "Hírek az alkalmazásról, segítség és beszélgetés más nézőkkel. Kérdezzen, jelezzen hibát, vagy javasoljon ötletet. Itt talál minket a Telegramon:",
   tgWelcomeOk: "Értem, köszönöm",
+  cmMove: "Csatorna áthelyezése",
   cmRename: "Átnevezés",
   cmLogo: "Saját logó",
   cmLogoHint: "Kép címe (https://…). Üres: a lista logója",

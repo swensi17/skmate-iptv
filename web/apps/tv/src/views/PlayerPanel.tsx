@@ -27,6 +27,7 @@ import { ChannelMenu } from "./ChannelMenu";
 import { FAV_ORDER, loadChannelOrder, mergeOrder, orderChannels, saveChannelOrder } from "../state/channelOrder";
 import { editKey } from "../state/channelEdits";
 import { MoveOrder } from "./CategoryMenu";
+import { moveIn } from "../state/moveIn";
 import { NoGuide } from "./PreviewPane";
 import { DaysTag } from "./DaysTag";
 import { useFocusInside } from "./focusInside";
@@ -238,18 +239,22 @@ export function PlayerPanel(p: {
   const [movingCh, setMovingCh] = useState<Channel | null>(null);
   const movingRef = useRef(false);
   movingRef.current = movingCh !== null;
-  const movable = !history && (catKey === "~fav" || catKey.charAt(0) !== "~") && list.length > 1;
+  const shownKey = history ? "~recent" : catKey;
+  const moveOwn = shownKey !== "~fav" && shownKey.charAt(0) === "~";
+  const moveKey = (c: Channel) => moveIn(shownKey, c.group, false, (key) => (key === shownKey ? list : cats.find((x) => x.key === key)?.channels ?? []).length);
+  const moveList = !movingCh ? [] : moveOwn ? cats.find((x) => x.key === moveKey(movingCh))?.channels ?? [] : list;
   const endMove = (ids?: string[]) => {
     const c = movingCh;
     setMovingCh(null);
     if (!c) return;
     if (ids) {
-      const byId = new Map(list.map((x) => [x.id, x]));
+      const byId = new Map(moveList.map((x) => [x.id, x]));
       const next = ids.map((id) => byId.get(id) as Channel);
       const order = loadChannelOrder();
-      const at = catKey === "~fav" ? FAV_ORDER : catKey;
+      const key = moveKey(c) ?? c.group;
+      const at = key === "~fav" ? FAV_ORDER : key;
       saveChannelOrder({ ...order, [at]: mergeOrder(order[at], next.map(editKey)) });
-      setList(next);
+      if (!moveOwn) setList(next);
       setOrderRev((n) => n + 1);
     }
     setFocused(c);
@@ -455,14 +460,14 @@ export function PlayerPanel(p: {
           channel={menuCh} favorite={isFavorite(p.favorites, menuCh)} closing={false} onClose={closeMenuCh}
           onFav={() => { p.onFav(menuCh); closeMenuCh(); }}
           onHide={(hide) => { const ids = rowsAround("pc-", menuCh.id); hide(); setMenuCh(null); setTimeout(() => focusSurvivor(ids), 30); }}
-          onMove={movable ? () => { setMovingCh(menuCh); setMenuCh(null); } : undefined}
+          moveOwn={moveOwn} onMove={moveKey(menuCh) ? () => { setMovingCh(menuCh); setMenuCh(null); } : undefined}
           onWatch={() => { setMenuCh(null); watchLive(menuCh); }}
           onSchedule={() => { const c = menuCh; setMenuCh(null); setTimeout(() => { if (!hasLines(c, data.of(c.id))) { focusFirst(document, `pc-${c.id}`); return; } if (cols) setColActive(true); else setGuideCh(c); }, 30); }}
         />
       ) : null}
       {movingCh ? createPortal(
-        <MoveOrder title={t("kp_move")} names={list.map((c) => c.id)} labels={new Map(list.map((c) => [c.id, c.name]))}
-          start={Math.max(0, list.findIndex((c) => c.id === movingCh.id))} closing={false} onCancel={() => endMove()} onSave={(ids) => endMove(ids)} />,
+        <MoveOrder title={t("cmMove")} names={moveList.map((c) => c.id)} labels={new Map(moveList.map((c) => [c.id, c.name]))}
+          start={Math.max(0, moveList.findIndex((c) => c.id === movingCh.id))} closing={false} onCancel={() => endMove()} onSave={(ids) => endMove(ids)} />,
         document.getElementById("app") ?? document.body,
       ) : null}
       {menuOpen ? (

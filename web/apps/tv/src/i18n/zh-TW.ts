@@ -606,6 +606,7 @@ export const zhTW: Record<keyof typeof en, string> = {
   tgWelcomeTitle: "我們的 Telegram 聊天室",
   tgWelcomeBody: "應用程式消息、協助以及與其他觀眾交流。歡迎提問、回報錯誤或提出想法。在 Telegram 上找到我們：",
   tgWelcomeOk: "知道了，謝謝",
+  cmMove: "移動頻道",
   cmRename: "重新命名",
   cmLogo: "自訂台標",
   cmLogoHint: "圖片網址（https://…）。留空：使用播放清單中的台標",

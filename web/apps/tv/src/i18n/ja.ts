@@ -606,6 +606,7 @@ export const ja: Record<keyof typeof en, string> = {
   tgWelcomeTitle: "Telegram チャット",
   tgWelcomeBody: "アプリのニュース、サポート、ほかの視聴者との会話。質問、不具合の報告、アイデアの提案はこちらへ。Telegram で見つけてください：",
   tgWelcomeOk: "わかりました",
+  cmMove: "チャンネルを並べ替える",
   cmRename: "名前を変更",
   cmLogo: "独自のロゴ",
   cmLogoHint: "画像のアドレス（https://…）。空欄：プレイリストのロゴ",

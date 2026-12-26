@@ -617,7 +617,7 @@ export function Wizard(p: Props) {
       <StepNumbers current={STEP_OF[page]} />
 
       {page === "remote" ? (
-        <LinkDialog mode="add" title={t("wizRemote")} hints={[t("wizRemoteHint")]} onClose={() => go("playlist")}
+        <LinkDialog mode="add" title={t("wizRemote")} hints={[t("wizRemoteHint")]} onClose={() => go("playlist")} onManual={() => go("type")}
           onEvent={(e) => { if (e.kind === "payload") void takeRemote(e.payload); }}>
           {remoteError ? <div class="status error" style={{ textAlign: "center" }}>{remoteError}</div> : null}
         </LinkDialog>

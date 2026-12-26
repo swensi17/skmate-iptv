@@ -606,6 +606,7 @@ export const eu: Record<keyof typeof en, string> = {
   tgWelcomeTitle: "Gure Telegram txata",
   tgWelcomeBody: "Aplikazioaren berriak, laguntza eta beste ikusleekin hizketa. Egin galdera bat, eman akats baten berri edo proposatu ideia bat. Aurkitu gaitzazu Telegramen:",
   tgWelcomeOk: "Ulertuta, eskerrik asko",
+  cmMove: "Mugitu kanala",
   cmRename: "Aldatu izena",
   cmLogo: "Logo propioa",
   cmLogoHint: "Irudiaren helbidea (https://…). Hutsik: zerrendako logoa",

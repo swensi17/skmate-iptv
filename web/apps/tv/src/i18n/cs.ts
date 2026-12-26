@@ -606,6 +606,7 @@ export const cs: Record<keyof typeof en, string> = {
   tgWelcomeTitle: "Náš chat na Telegramu",
   tgWelcomeBody: "Novinky o aplikaci, pomoc a povídání s dalšími diváky. Zeptejte se, nahlaste chybu nebo navrhněte nápad. Najdete nás na Telegramu:",
   tgWelcomeOk: "Rozumím, díky",
+  cmMove: "Přesunout kanál",
   cmRename: "Přejmenovat",
   cmLogo: "Vlastní logo",
   cmLogoHint: "Adresa obrázku (https://…). Prázdné: logo z playlistu",

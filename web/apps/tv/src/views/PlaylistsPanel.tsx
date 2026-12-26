@@ -204,7 +204,7 @@ export function PlaylistsPanel(p: Props) {
         )}
       </Presence>
       {remote ? (
-        <LinkDialog mode="add" title={t("fromPhone")} hints={[t("fromPhoneHint")]} onClose={() => setRemote(false)}
+        <LinkDialog mode="add" title={t("fromPhone")} hints={[t("fromPhoneHint")]} onClose={() => setRemote(false)} onManual={() => { setRemote(false); setAdding("type"); }}
           onEvent={(e) => { if (e.kind === "payload") void take(e.payload); }}>
           {remoteError ? <div class="status error" style={{ textAlign: "center" }}>{remoteError}</div> : null}
         </LinkDialog>

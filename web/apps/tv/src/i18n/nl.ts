@@ -606,6 +606,7 @@ export const nl: Record<keyof typeof en, string> = {
   tgWelcomeTitle: "Onze Telegram-chat",
   tgWelcomeBody: "Nieuws over de app, hulp en gesprekken met andere kijkers. Stel een vraag, meld een fout of deel een idee. Je vindt ons op Telegram:",
   tgWelcomeOk: "Begrepen, bedankt",
+  cmMove: "Zender verplaatsen",
   cmRename: "Naam wijzigen",
   cmLogo: "Eigen logo",
   cmLogoHint: "Adres van de afbeelding (https://…). Leeg: het logo uit de afspeellijst",
