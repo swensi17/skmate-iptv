@@ -7,6 +7,8 @@ export interface Row {
   num: string; logo: string; name: string; sub: string; mark: string;
   /** Marks before the words and at the end of the row, and a round sample of a colour there. */
   icon: IconName | ""; tail: IconName | ""; tint: string;
+  /** Days of the archive: a tag with the clock and the number, as in the first design. */
+  days: number;
   /** 0..1 of the programme on air; below 0 for no meter. */
   part: number;
   /** A coloured key drawn at the end of the row ("red"). */
@@ -16,7 +18,7 @@ export interface Row {
   /** A line that only divides (a day): the cursor passes over it. */
   head: boolean;
 }
-export const emptyRow = (): Row => ({ num: "", logo: "", name: "", sub: "", mark: "", icon: "", tail: "", tint: "", chip: "", part: -1, on: false, head: false });
+export const emptyRow = (): Row => ({ num: "", logo: "", name: "", sub: "", mark: "", icon: "", tail: "", tint: "", chip: "", days: 0, part: -1, on: false, head: false });
 
 interface Line { box: HTMLElement; num: HTMLElement; logo: HTMLElement; body: HTMLElement; name: HTMLElement; sub: HTMLElement; mark: HTMLElement; meter: HTMLElement; done: HTMLElement; src: string; want: string }
 
@@ -142,16 +144,16 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     const inside = i < count && (!heads || i < top + onPage());
     show(l.box, inside);
     if (!inside) { l.want = ""; return; }
-    row.num = row.logo = row.name = row.sub = row.mark = row.chip = row.icon = row.tail = row.tint = ""; row.part = -1; row.on = row.head = false;
+    row.num = row.logo = row.name = row.sub = row.mark = row.chip = row.icon = row.tail = row.tint = ""; row.part = -1; row.days = 0; row.on = row.head = false;
     fill(i, row);
-    text(l.num, row.num); text(l.name, row.name); text(l.sub, row.sub ? `  ${row.sub}` : ""); text(l.mark, row.chip ? "\u00a0" : row.mark);
-    const cls = row.chip ? `d-mark d-key k-${row.chip}` : row.tint ? "d-mark d-swatch" : row.tail ? `d-mark d-ic d-i-${row.tail}` : "d-mark";
+    text(l.num, row.num); text(l.name, row.name); text(l.sub, row.sub ? `  ${row.sub}` : ""); text(l.mark, row.chip ? "\u00a0" : row.days ? String(row.days) : row.mark);
+    const cls = row.days ? "d-mark d-days" : row.chip ? `d-mark d-key k-${row.chip}` : row.tint ? "d-mark d-swatch" : row.tail ? `d-mark d-ic d-i-${row.tail}` : "d-mark";
     if (l.mark.className !== cls) l.mark.className = cls;
     if (l.mark.style.backgroundColor || row.tint) l.mark.style.backgroundColor = row.tint;
     flag(l.box, "deep", DEEP.test(row.name) || DEEP.test(row.sub));
     flag(l.box, "on", row.on); flag(l.box, "head", row.head);
     const wide = row.part >= 0;
-    flag(l.box, "wide", wide); flag(l.box, "marked", !!row.chip || row.mark.length > 1); flag(l.box, "value", !wide && !!row.sub); flag(l.box, "dot", !!(row.tail || row.tint) || row.mark.length === 1);
+    flag(l.box, "wide", wide); flag(l.box, "tagged", row.days > 0); flag(l.box, "marked", !!row.chip || row.mark.length > 1); flag(l.box, "value", !wide && !!row.sub); flag(l.box, "dot", !!(row.tail || row.tint) || row.mark.length === 1);
     if (heads) {
       flag(l.box, "solo", !row.head && !row.sub);
       l.body.style.left = `${pad + (row.head || !icons ? 0 : Math.round(2.1 * em))}px`;

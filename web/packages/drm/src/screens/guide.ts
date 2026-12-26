@@ -11,7 +11,7 @@ const ASK_MS = 90;
 const AHEAD = 47 * HOUR;
 
 interface Cell { box: HTMLElement; p: DrmProgramme | null; from: number; to: number }
-interface Line { box: HTMLElement; logo: HTMLElement; src: string; name: HTMLElement; track: HTMLElement; cells: Cell[]; used: number; i: number }
+interface Line { box: HTMLElement; logo: HTMLElement; src: string; days: HTMLElement; name: HTMLElement; track: HTMLElement; cells: Cell[]; used: number; i: number }
 interface Kept { from: number; to: number; list: readonly DrmProgramme[] }
 
 /**
@@ -56,6 +56,8 @@ export function guidePage(ctx: Ctx, key: string): Page {
     l.used = 0;
     if (c) {
       text(l.name, c.name);
+      const kept1 = wide && c.days > 0;
+      text(l.days, kept1 ? String(c.days) : ""); show(l.days, kept1); flag(l.box, "tagged", kept1);
       if (l.src !== c.logo) { l.src = ""; l.logo.className = "d-logo"; l.logo.style.backgroundImage = "none"; }
       const k = kept[`$${c.id}`], list = k ? k.list : [];
       let end = left;
@@ -95,7 +97,7 @@ export function guidePage(ctx: Ctx, key: string): Page {
     if (picked && picked !== next) picked.box.classList.remove("pick");
     if (next) next.box.classList.add("pick");
     picked = next;
-    lines.forEach((x) => { const cls = `d-g-name${x === l ? " pick" : ""}`; if (x.name.className !== cls) x.name.className = cls; });
+    lines.forEach((x) => { const cls = `d-g-name${x === l ? " pick" : ""}`; if (x.name.className !== cls) x.name.className = cls; flag(x.box, "pick", x === l); });
     if (timer !== null) clearTimeout(timer);
     timer = setTimeout(rest, ASK_MS);
   };
@@ -182,7 +184,7 @@ export function guidePage(ctx: Ctx, key: string): Page {
         wide = r.w >= r.h; span = (wide ? 4 : 2) * HALF;
         const head = px(1.5), under = Math.min(px(9.8), Math.round(r.h * 0.36)), room = r.h - head - under;
         const n = Math.max(1, Math.min(9, Math.floor(room / px(2.3)))), high = Math.floor(room / n);
-        while (lines.length < n) { const box = el("d-g-row", g); const name = el("d-g-name", box), logo = el("d-logo", box), track = el("d-g-track", box); name.setAttribute("dir", "auto"); lines.push({ box, logo, src: "", name, track, cells: [], used: 0, i: -1 }); }
+        while (lines.length < n) { const box = el("d-g-row", g); const name = el("d-g-name", box), logo = el("d-logo", box), days = el("d-days", box), track = el("d-g-track", box); name.setAttribute("dir", "auto"); lines.push({ box, logo, src: "", days, name, track, cells: [], used: 0, i: -1 }); }
         while (lines.length > n) g.removeChild((lines.pop() as Line).box);
         lines.forEach((l, k) => { const b = l.box.style; b.top = `${head + k * high}px`; b.height = `${high}px`; b.lineHeight = `${high - 2}px`; });
         const f = title.parentNode as HTMLElement;
