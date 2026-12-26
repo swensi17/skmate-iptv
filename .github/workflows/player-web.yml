@@ -1,0 +1,21 @@
+name: Player web
+on:
+  push:
+    branches: [ proverka-player ]
+jobs:
+  part:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [ "npm run typecheck", "npm test -- --shard=1/2", "npm test -- --shard=2/2", "npm run build", "npm run build:old" ]
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - run: ${{ matrix.run }}
+      - if: startsWith(matrix.run, 'npm run build')
+        uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.run == 'npm run build' && 'dist' || 'dist-old' }}", path: "web/apps/tv/${{ matrix.run == 'npm run build' && 'dist' || 'dist-old' }}", retention-days: 1 }
