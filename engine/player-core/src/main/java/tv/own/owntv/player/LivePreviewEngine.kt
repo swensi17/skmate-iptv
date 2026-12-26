@@ -1616,8 +1616,8 @@ class LivePreviewEngine(
 
     /**
      * A channel that has not opened yet and that this engine is still working on: a reconnect or a request
-     * under the other player name ([SilentServerRetry]) is under way, or data arrives without a picture and the software decoder has not had its chance yet ([SOFTWARE_GRACE_MS] after its
-     * open). The tune's watchdog waits for this instead of giving the channel up.
+     * under the other player name ([SilentServerRetry]) is under way, or data arrives without a picture and the
+     * software decoder has not had its chance yet ([SOFTWARE_GRACE_MS] after its open). The tune's watchdog waits for this instead of giving the channel up.
      */
     val stillOpening: Boolean
         get() = when {
