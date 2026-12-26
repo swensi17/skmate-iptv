@@ -505,7 +505,6 @@
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/player/ScreenControl.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/player/ScreenControl.kt	MaxLineLength
 1	technical	app/src/main/java/tv/own/owntv/features/mobile/playlist/MobileAddPlaylist.kt	\0
-1	technical	app/src/main/java/tv/own/owntv/features/mobile/playlist/MobileAddPlaylist.kt	#EXT
 1	technical	app/src/main/java/tv/own/owntv/features/mobile/playlist/MobileAddPlaylist.kt	*/*
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/playlist/MobileAddPlaylist.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/playlist/MobileAddPlaylist.kt	LongParameterList

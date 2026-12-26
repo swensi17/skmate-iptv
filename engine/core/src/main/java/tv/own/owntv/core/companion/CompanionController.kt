@@ -3,6 +3,7 @@ package tv.own.owntv.core.companion
 import android.content.Context
 import android.util.Log
 import java.io.File
+import java.io.InputStream
 import java.net.BindException
 import java.security.SecureRandom
 import kotlinx.coroutines.CoroutineScope
@@ -286,6 +287,13 @@ class CompanionController(
     fun savePlaylistText(content: String): String? =
         savePlaylistUpload(CompanionPayload(type = tv.own.owntv.core.model.SourceType.M3U, playlistContent = content)).server.ifBlank { null }
 
+    /** A playlist file picked on this device: the address to load, or null when it is no playlist or could not be kept. */
+    suspend fun savePlaylistFile(open: () -> InputStream?): String? {
+        val dir = File(appContext.filesDir, PLAYLIST_UPLOAD_DIR)
+        val file = File(dir, "${System.currentTimeMillis()}-$PICKED_NAME")
+        return file.takeIf { keepPlaylist(it, open) }?.also { pruneUploads(dir) }?.absolutePath
+    }
+
     /** A playlist that came another way (the SkMate service, [PhoneRelay]): handed on exactly as the page's own. */
     fun deliver(payload: CompanionPayload) {
         _lastPayload.value = payload
@@ -312,6 +320,7 @@ class CompanionController(
 
     private companion object {
         const val TAG = "CompanionController"
+        const val PICKED_NAME = "playlist.m3u"
 
         /** Under `filesDir`, so an upload survives until the TV user actually imports it. */
         const val PLAYLIST_UPLOAD_DIR = "companion-playlists"
