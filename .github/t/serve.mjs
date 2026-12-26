@@ -73,5 +73,7 @@ http.createServer((q, s) => {
   if (from >= all.length) { s.writeHead(416); return s.end(); }
   s.writeHead(from ? 206 : 200, { "Content-Length": all.length - from, "Accept-Ranges": "bytes", ...(from ? { "Content-Range": `bytes ${from}-${all.length - 1}/${all.length}` } : {}) });
   if (mode === "cut") { s.write(all.subarray(from, from + 3000000)); return void setTimeout(() => { s.destroy(); log("engine cut"); }, 9000); }
+  // A trickle until the mode changes: the file comes at the moment the test wants.
+  if (mode === "slow") { let at = from; const t = setInterval(() => { if (s.destroyed) return clearInterval(t); const now = fs.readFileSync("engmode", "utf8").trim(); if (now !== "slow") { clearInterval(t); return s.end(all.subarray(at)); } s.write(all.subarray(at, at + 20000)); at += 20000; }, 1000); return; }
   s.end(all.subarray(from)); s.on("finish", () => log("engine sent"));
 }).listen(8010, "0.0.0.0");

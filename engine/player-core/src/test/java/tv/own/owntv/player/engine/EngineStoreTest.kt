@@ -117,6 +117,17 @@ class EngineStoreTest {
         assertEquals(emptyList<String>(), asked)
     }
 
+    @Test fun `room gone on the way leaves nothing behind`() {
+        var room = Long.MAX_VALUE / 4
+        var gone = false
+        val s = EngineStore(root, pack, { client { q -> if (gone) { room = 1_000_000; answer(q, 500, ByteArray(0)) } else serve(q, good) } }) { room }
+        s.get(pace = { false })
+        gone = true
+        assertEquals(EngineStore.Outcome.NO_SPACE, s.get("one", "two"))
+        assertEquals(2, asked.size)
+        assertTrue(root.listFiles().orEmpty().isEmpty())
+    }
+
     @Test fun `other versions go, this one stays`() {
         val s = store { serve(it, good) }
         s.get()

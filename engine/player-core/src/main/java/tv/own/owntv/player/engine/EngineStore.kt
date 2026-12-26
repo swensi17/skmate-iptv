@@ -63,6 +63,8 @@ internal class EngineStore(
                 note("$address: ${e.message}")
             } catch (e: IOException) {
                 note("$address: ${e.javaClass.simpleName} ${e.message}")
+                // The room went to something else meanwhile: what has come so far must not keep the app from starting.
+                if (space(root) < SPARE_BYTES) { part.delete(); return Outcome.NO_SPACE }
             } finally {
                 unpacked.deleteRecursively()
             }
@@ -173,6 +175,6 @@ internal class EngineStore(
         const val ARCHIVE_PERCENT = 60
         const val PARTIAL = 206
         const val RANGE_PAST_END = 416
-        const val SPARE_BYTES = 30L * 1024 * 1024
+        const val SPARE_BYTES = 100L * 1024 * 1024
     }
 }

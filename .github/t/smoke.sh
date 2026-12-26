@@ -21,7 +21,7 @@ popups(){ for i in 1 2 3; do dump > u.txt; if grep -qE 'Больше не нап
 gear(){ local y; for y in 693 766; do adb shell input tap 45 $y; sleep 3; dump > u.txt; grep -qE 'Вид экрана|Screen layout' u.txt && return 0; k 4; sleep 2; k 21 21; done; }
 seen(){ local re=$2; for i in $(seq 15); do tail -1 seen.txt | grep -qE "$re" && { echo "  ok   $1"; return 0; }; sleep 1; done; bad=$((bad+1)); echo "  FAIL $1 | $(tail -2 seen.txt)"; }
 frames(){ adb exec-out screencap -p > a.png; sleep 1; adb exec-out screencap -p > b.png; cmp -s a.png b.png && { bad=$((bad+1)); echo "  FAIL $1: картинка стоит"; } || echo "  ok   $1: картинка идёт"; }
-timeout 300 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; ok=0; for i in $(seq 60); do if [ "$(adb shell getprop persist.sys.locale | tr -d '\r')" = ru-RU ] && adb shell pm path android 2>/dev/null | grep -q package && adb shell dumpsys window 2>/dev/null | grep -q mCurrentFocus; then ok=$((ok+1)); else ok=0; fi; [ $ok -ge 8 ] && break; sleep 3; done; echo "система спокойна: $ok"
+timeout 300 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; ok=0; for i in $(seq $([ "$(adb shell getprop ro.build.version.sdk | tr -d "\r")" = 24 ] && echo 8 || echo 60)); do if [ "$(adb shell getprop persist.sys.locale | tr -d '\r')" = ru-RU ] && adb shell pm path android 2>/dev/null | grep -q package && adb shell dumpsys window 2>/dev/null | grep -q mCurrentFocus; then ok=$((ok+1)); else ok=0; fi; [ $ok -ge 8 ] && break; sleep 3; done; echo "система спокойна: $ok"
 adb shell dumpsys webviewupdate | head -8; adb shell pm list packages | grep -i webview
 [ $PART = noview ] && for w in com.google.android.webview com.android.webview com.android.chrome; do adb shell pm uninstall --user 0 $w; adb shell pm disable-user --user 0 $w; done; [ $PART = noview ] && { adb root; sleep 3; adb wait-for-device; adb shell pm list packages | grep -iE "webview|chrome"; }
 FIRST=f/old.apk; [[ $PART = eng-* ]] && echo off > engmode
@@ -59,7 +59,7 @@ elif [[ $PART = eng-* ]]; then
   who(){ adb logcat -d -s $TAG:I | tr -d '\r' | grep -oE 'system player: opening|open timing: queue' | tail -1; }
   go(){ adb shell am force-stop $P; echo "count STEP $1" >> srv.txt; echo "== $1 ($(cat engmode))"; adb logcat -c; start; sleep ${2:-10}; popups; [ $(plays) -gt 0 ] || { tap '^Канал 1 '; open_; }; sleep 3; k 166; sleep 6; k 166; sleep 7; shot "$1"; frames "$1"; echo "  плеер: $(who) | кадр: $(adb logcat -d -s $TAG:I | grep -oE 'zap key press to first frame [0-9]+' | grep -oE '[0-9]+$' | tr '\n' ' ')"; adb logcat -d | grep -iE 'libVLC (is not|has come|would|download)|subtitle fonts' | cut -c1-260 | tail -5; ls_ "$1"; adb logcat -d -b crash | grep -A12 "$P" | head -20; }
   want(){ [[ "$(who)" = $2* ]] && echo "  ok   $1" || { bad=$((bad+1)); echo "  FAIL $1: $(who)"; }; }
-  here(){ local i; for i in $(seq 40); do adb shell "ls $D/*[4a]/libvlcjni.so" 2>/dev/null | grep -q '^/' && { echo "  ok   файл на месте, $((i*3)) с"; return 0; }; sleep 3; done; bad=$((bad+1)); echo "  FAIL файл не пришёл"; ls_ late; }
+  here(){ local i; for i in $(seq 90); do adb shell "ls $D/*[4a]/libvlcjni.so" 2>/dev/null | grep -q '^/' && { echo "  ok   файл на месте, $((i*3)) с"; return 0; }; sleep 3; done; bad=$((bad+1)); echo "  FAIL файл не пришёл"; ls_ late; }
   adb shell "mkdir -p $EXT; echo http://10.0.2.2:8010/a/ > $EXT/engine-test-url.txt; echo http://10.0.2.2:8010/b/ >> $EXT/engine-test-url.txt; chmod 777 $EXT; chmod 666 $EXT/engine-test-url.txt; chown $U $EXT/engine-test-url.txt; ls -l $EXT" | tail -3
   views(){ grep -c 'count view' srv.txt; }
   halves(){ adb exec-out screencap > a.raw; sleep 1.5; adb exec-out screencap > b.raw; python3 - "$1" <<'Q'
@@ -87,9 +87,10 @@ Q
   adb logcat -d | grep 'not here yet' | grep -q 'http 404.*http 404' && echo "  ok   сертификаты приняты" || { bad=$((bad+1)); echo "  FAIL сертификаты"; }
   adb shell rm -f $EXT/engine-test-url.txt; go real 10; want 'до файла системный' 'system player'; here; go realvlc; want 'настоящий файл, играет libVLC' 'open timing'
  elif [ $ENG = mv ]; then
-  go before 8; k 23; sleep 2; shot hud; tap '^Мультиэкран'; sleep 8; shot grid1; halves 'одна плитка'; dump > u.txt; grep -E 'Добавить канал|Канал' u.txt | head -4
+  echo slow > engmode
+  go before 8; k 23; sleep 2; shot hud; for i in $(seq 16); do dump > u.txt; grep -q '^Мультиэкран' u.txt && break; k 22; done; tap '^Мультиэкран'; sleep 8; shot grid1; halves 'одна плитка'; dump > u.txt; grep -E 'Добавить канал|Канал' u.txt | head -4
   add(){ k 22; k 23; sleep 5; shot pick$1; k 20; k 23; sleep 10; shot grid$1; halves "две плитки $1"; }
-  add 2; echo ok > engmode; for i in 1 2 3 4 5 6; do sleep 10; halves "закачка $i"; adb shell "ls $D/*[4a]/libvlcjni.so" 2>/dev/null | grep -q '^/' && break; done; here; halves 'файл пришёл'; adb logcat -c
+  add 2; echo ok > engmode; for i in 1 2 3 4 5 6 7 8; do sleep 10; halves "закачка $i"; adb shell "ls $D/*[4a]/libvlcjni.so" 2>/dev/null | grep -q '^/' && break; done; here; halves 'файл пришёл'; adb logcat -c
   k --longpress 23; sleep 2; shot menu; tap '^Сменить канал'; sleep 4; shot pick3; k 20; k 23; sleep 12; shot grid3; halves 'вторая плитка после файла'; echo "  плеер новой плитки: $(who)"; want 'новая плитка на libVLC' 'open timing'
  else
   go none; want 'без файла играет системный' 'system player'
@@ -100,7 +101,7 @@ Q
   adb shell 'for i in 1 2 3 4 5 6; do input keyevent 167; done'; sleep 9; frames 'листание на libVLC'
   J=$(adb shell "ls $D/*[4a]/libvlcjni.so" | tr -d '\r'); Z=$(adb shell stat -c %s $J | tr -d '\r'); adb shell "chmod 600 $J; dd if=/dev/zero of=$J bs=$Z count=1 2>/dev/null; chown $U:$U $J; chmod 400 $J; restorecon $J"; echo off > engmode
   go spoiled; want 'испорчен на диске, играет системный' 'system player'
-  adb shell am force-stop $P; adb shell "rm -rf $D"; F=$(adb shell df -k /data | tail -1 | awk '{print $4}' | tr -d '\r'); echo "  свободно ${F}K"; adb shell "fallocate -l $(( (F-90000)*1024 )) /data/local/tmp/fill || dd if=/dev/zero of=/data/local/tmp/fill bs=1048576 count=$(( F/1024-88 )) 2>/dev/null"; adb shell df -k /data | tail -1; echo ok > engmode
+  adb shell am force-stop $P; adb shell "rm -rf $D"; F=$(adb shell df -k /data | tail -1 | awk '{print $4}' | tr -d '\r'); echo "  свободно ${F}K"; adb shell "fallocate -l $(( (F-160000)*1024 )) /data/local/tmp/fill || dd if=/dev/zero of=/data/local/tmp/fill bs=1048576 count=$(( F/1024-156 )) 2>/dev/null"; adb shell df -k /data | tail -1; echo ok > engmode
   go nospace 25; want 'мало места, играет системный' 'system player'; adb shell rm -f /data/local/tmp/fill
  fi
   grep -E 'engine|STEP' srv.txt | sed 's/^/  /' | head -60

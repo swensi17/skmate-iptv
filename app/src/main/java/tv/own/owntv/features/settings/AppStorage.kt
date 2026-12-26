@@ -85,6 +85,7 @@ object AppStorage {
             listOfNotNull(context.cacheDir, context.externalCacheDir).forEach { deleteOld(it, keepAfter) }
         },
         { File(context.filesDir, UPDATES_DIR).deleteRecursively() },
+        { tv.own.owntv.player.engine.VlcEngine.folder(context).deleteRecursively() },
     )
 
     private fun deleteOld(f: File, keepAfter: Long) {
