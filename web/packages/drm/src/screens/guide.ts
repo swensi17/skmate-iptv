@@ -113,7 +113,7 @@ export function guidePage(ctx: Ctx, key: string): Page {
     mark();
   };
   let words1: Room | null = null, em = 1;
-  const size = (): void => { if (words1) story.fit(words1.h - title.offsetHeight - time.offsetHeight, Math.round(1.24 * em), 0); };
+  const size = (): void => { if (words1) story.fit(words1.h - title.offsetHeight - time.offsetHeight - Math.round(0.5 * em), Math.round(1.24 * em), 0); };
   const vertical = (d: number, held: boolean, page: boolean): void => {
     const n = sizeOf(ctx, cat());
     if (n === 0) return;
