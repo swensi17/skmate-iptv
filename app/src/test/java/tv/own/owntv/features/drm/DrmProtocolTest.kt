@@ -140,7 +140,7 @@ class DrmProtocolTest {
             .forEach { assertFalse("drm.js has $it", code.contains(it)) }
     }
 
-    /** Held Back is the way to the settings of the Lite version; only a hold of several seconds closes the app there. */
+    /** Held Back opens the settings of the Lite version; only a hold of several seconds closes the app there. */
     @Test fun `held Back belongs to the Lite version`() {
         val closes = tv.own.owntv.MainActivity.Companion::heldBackCloses
         assertFalse(closes(1, true, true))
