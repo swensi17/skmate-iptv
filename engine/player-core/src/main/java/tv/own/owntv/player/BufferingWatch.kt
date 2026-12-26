@@ -7,17 +7,18 @@ package tv.own.owntv.player
  */
 internal class BufferingWatch {
     private var movedAt = 0L
-    private var percent = 0f
+    private var buffered = 0f
     private var shown = 0
 
     /**
-     * Every look of the watchdog. True once neither the buffer nor the picture has moved for [LIMIT_MS] of loading, and
-     * then not before as long again: said at every look, it put off the very reconnect it had asked for.
+     * Every look of the watchdog; [buffered] is libVLC's percent or the system player's milliseconds.
+     * True once neither the buffer nor the picture has moved for [LIMIT_MS] of loading, and then not before as long
+     * again: said at every look, it put off the very reconnect it had asked for.
      */
-    fun isStuck(now: Long, loading: Boolean, percent: Float, shown: Int): Boolean {
-        val moved = !loading || movedAt == 0L || percent != this.percent || shown != this.shown
+    fun isStuck(now: Long, loading: Boolean, buffered: Float, shown: Int): Boolean {
+        val moved = !loading || movedAt == 0L || buffered != this.buffered || shown != this.shown
         if (moved) movedAt = now
-        this.percent = percent
+        this.buffered = buffered
         this.shown = shown
         val stuck = now - movedAt >= LIMIT_MS
         if (stuck) movedAt = now

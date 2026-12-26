@@ -44,7 +44,8 @@ for d in $(adb shell ls /data/data/$P/databases | tr -d '\r' | grep -vE 'wal|shm
 if [[ $PART = long-* ]]; then
   tap '^Канал 1 '; open_
   for m in 40 80 120 160 200; do sleep 37; shot "loop$m"; frames "петля, $m с"; done
-  k 166; for m in 40 80 120 160 200; do sleep 37; shot "real$m"; frames "Dvojka, $m с"; done
+  k 166; for m in 40 80; do sleep 37; shot "real$m"; frames "Dvojka, $m с"; done
+  k 166; for m in 40 80 120 160 200; do sleep 37; shot "good$m"; frames "петля с верным номером, $m с"; done
 elif [[ $PART = slow-* ]]; then
   tap '^Канал 1 '; open_; sleep 5; k 166; sleep 5; k 166; sleep 8
   for i in 4 5 6; do k 166; sleep 26; shot "slow$i"; frames "медленный $i"; done

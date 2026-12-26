@@ -9,7 +9,7 @@ const list = "#EXTM3U\n" + [
   ch(7, "Jednotka", "http://212.102.38.45/live/test_jednotka_25p/playlist.m3u8"), ch(8, "Dvojka", "http://212.102.38.45/live/test_dvojka_25p/playlist.m3u8"), ch(9, "Markiza", "http://212.102.38.45/live/test_markiza_25p/playlist.m3u8"),
   ch(10, "Немой", `${H}:8002/live/10.m3u8`)].join("\n") + "\n";
 const list3 = "#EXTM3U\n" + [1, 2, 3].map((n) => ch(n, "Обычный", `${H}:8000/live/${n}.m3u8`)).concat([4, 5, 6].map((n) => ch(n, "Медленный", `${H}:8003/live/${n}.m3u8`))).join("\n") + "\n";
-const list4 = "#EXTM3U\n" + ch(1, "Петля", `${H}:8000/live/1.m3u8`) + "\n" + ch(2, "Dvojka", "http://212.102.38.45/live/test_dvojka_25p/playlist.m3u8", "#EXTVLCOPT:http-user-agent=Mozilla/5.0\n") + "\n";
+const list4 = "#EXTM3U\n" + ch(1, "Петля", `${H}:8000/live/1.m3u8`) + "\n" + ch(2, "Dvojka", "http://212.102.38.45/live/test_dvojka_25p/playlist.m3u8", "#EXTVLCOPT:http-user-agent=Mozilla/5.0\n") + "\n" + ch(3, "Петля2", `${H}:8000/live/9.m3u8`) + "\n";
 const KEY = Buffer.from("00112233445566778899aabbccddeeff", "hex"); const two = (n) => String(n).padStart(2, "0"); const stamp = (t) => { const d = new Date(t); return `${d.getUTCFullYear()}${two(d.getUTCMonth() + 1)}${two(d.getUTCDate())}${two(d.getUTCHours())}${two(d.getUTCMinutes())}00 +0000`; };
 const list2 = `#EXTM3U url-tvg="${H}:8000/epg.xml" catchup="append" catchup-days="3" catchup-source="?offset=-\${offset}"\n` + ch(1, "Шифр", `${H}:8006/live/11.m3u8`, "#EXTVLCOPT:http-user-agent=HlsWinkPlayer\n") + "\n" + ch(12, "Шифр2", `${H}:8006/live/12.m3u8`, "#EXTVLCOPT:http-user-agent=HlsWinkPlayer\n") + "\n";
 function epg() { let x = '<?xml version="1.0"?><tv>'; const t0 = Math.floor(Date.now() / 18e5) * 18e5 - 24 * 36e5; for (const c of ["c1", "c12"]) x += `<channel id="${c}"><display-name>${c}</display-name></channel>`; for (const c of ["c1", "c12"]) for (let k = 0; k < 80; k++) x += `<programme start="${stamp(t0 + k * 18e5)}" stop="${stamp(t0 + (k + 1) * 18e5)}" channel="${c}"><title>Передача ${k}</title></programme>`; return x + "</tv>"; }
@@ -34,7 +34,7 @@ function serve(port, wait) {
       if (p.startsWith("/seg/")) { s.writeHead(200, { "Content-Type": "video/mp2t" }); return fs.createReadStream("." + p).pipe(s); }
       if (!p.startsWith("/live/")) { s.writeHead(404); return s.end(); }
       s.writeHead(200, { "Content-Type": "application/vnd.apple.mpegurl" }); const n = Math.floor(Date.now() / 2000);
-      let o = `#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:2\n${port === 8006 ? `#EXT-X-KEY:METHOD=AES-128,URI="/key",IV=0x${"07".repeat(16)}\n` : ""}#EXT-X-MEDIA-SEQUENCE:${n - 6}\n#EXT-X-DISCONTINUITY-SEQUENCE:${Math.floor((n - 6) / SEG)}\n`;
+      let o = `#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:2\n${port === 8006 ? `#EXT-X-KEY:METHOD=AES-128,URI="/key",IV=0x${"07".repeat(16)}\n` : ""}#EXT-X-MEDIA-SEQUENCE:${n - 6}\n#EXT-X-DISCONTINUITY-SEQUENCE:${p === "/live/9.m3u8" ? Math.ceil((n - 6) / SEG) : Math.floor((n - 6) / SEG)}\n`;
       for (let i = n - 6; i < n; i++) o += `${i % SEG === 0 ? "#EXT-X-DISCONTINUITY\n" : ""}#EXTINF:2,\nhttp://${q.headers.host}/seg/${i % SEG}.ts\n`; s.end(o);
     };
     const ms = (awake.has(p) || p.startsWith("/seg/")) && wait(ua) !== null ? 0 : wait(ua); if (ms === null) return; ms ? setTimeout(go, ms) : go();
