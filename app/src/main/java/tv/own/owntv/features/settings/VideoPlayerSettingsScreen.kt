@@ -2676,8 +2676,8 @@ internal fun PickerDialog(
                 onQueryChange = { query = it },
                 placeholder = stringResource(R.string.common_search_hint),
                 modifier = Modifier.fillMaxWidth().focusRequester(searchFr).focusProperties {
-                    // Down goes to the choice in use, not to the ones shown above it.
-                    if (list.layoutInfo.visibleItemsInfo.any { it.index == selIndex }) down = fr
+                    // On a list just opened down goes to the choice in use, not to the rows shown above it.
+                    if (query.isBlank() && list.firstVisibleItemIndex == rowAbove(selIndex)) down = fr
                 },
                 height = 56.mpx,
                 radius = 18.mpx,

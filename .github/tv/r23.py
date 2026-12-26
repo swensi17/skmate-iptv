@@ -243,10 +243,11 @@ def keys():
             f=focused()
             if title(f).startswith(row): hit=True; break
             key(20,wait=.3)
-        say('row',row,hit,f[:120]); key(23,wait=3); snap('keys-'+tag+'-choices'); key(*[19]*45,wait=.05); time.sleep(1)
-        for i in range(45):
-            if title(focused()).startswith(job): break
-            key(20,wait=.25)
+        say('row',row,hit,f[:120]); key(23,wait=3); snap('keys-'+tag+'-choices'); key(20,wait=1); say('down from the search is',focused()[:60])
+        for k in [19]*30+[20]*45:
+            f=title(focused())
+            if f.startswith(job): break
+            if k==20 or f: key(k,wait=.25)
         g=focused(); key(23,wait=3); h=focused(); snap('keys-'+tag); return h if title(g).startswith(job) else 'no such job: '+g[:80]
     def now(row):
         key(*[19]*60,wait=.05); time.sleep(1)

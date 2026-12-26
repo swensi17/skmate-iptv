@@ -42,8 +42,14 @@ def names():
     r=dump(); return [] if r is None else [label(n).split('|')[0] for n in r.iter('node') if re.search(r'(Первый канал|Россия 1 HD|Матч ТВ|ТНТ4 HD|который не помещается.*) ?\d+[|]',label(n))]
 PLACE={'Избранное':0,'Общие':4}
 def category(name):
-    key(21,wait=3); r=dump() or dump() or dump(); n=None if r is None else find(r,'^'+name+'[|]')
+    key(21,wait=3); r=None
+    for i in range(5):
+        r=dump()
+        if r is not None: break
+        time.sleep(3)
+    n=None if r is None else find(r,'^'+name+'[|]')
     if n is not None: tap(n); time.sleep(3); return True
+    if name not in PLACE: say('no such group on the screen',name,'-' if r is None else texts(r)[:200]); key(4,wait=2); return False
     # the player's column has no names for the helper: by its place, then the name over the list
     key(*[19]*14,wait=.3); key(*[20]*PLACE[name],wait=.4); key(23,wait=4); r=snap('cat-'+str(PLACE[name])); t='' if r is None else texts(r); say('category',t[:60])
     return name in t[:40]
