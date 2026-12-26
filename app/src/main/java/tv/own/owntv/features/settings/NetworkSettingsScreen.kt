@@ -80,7 +80,7 @@ fun NetworkSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         StageSettingRow(
             icon = OwnTVIcon.NETWORK,
             title = useTitle,
-            desc = about,
+            desc = null,
             value = useValue,
             onClick = { enabled = !enabled; save() },
             help = settingHelp(null, useTitle, about, useValue, pinnable = false).copy(extra = notes),

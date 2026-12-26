@@ -16,7 +16,8 @@ import java.util.Locale
 fun TrackOption.displayLabel(): String {
     val configuration = LocalResources.current.configuration
     val locale = if (configuration.locales.isEmpty) Locale.ENGLISH else configuration.locales[0]
-    val raw = label.takeIf { it.isNotBlank() }
+    // A track with no name goes by its bare number in the engine: here it is "Audio track 2".
+    val raw = label.takeIf { it.isNotBlank() && it != displayNumber().toString() }
     val language = lang
         ?.takeIf { it.isNotBlank() && !it.equals("und", ignoreCase = true) }
         ?.let { code ->

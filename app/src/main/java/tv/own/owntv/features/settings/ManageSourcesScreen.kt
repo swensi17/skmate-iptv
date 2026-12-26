@@ -176,7 +176,13 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     )
                     editingSource = null
                 },
-                onStartM3u = { n, url, ua, ref, epg, autoRefresh, isDefault -> vm.updateSource(src.id, n, url, "", "", ua, epg, autoRefresh, isDefault, httpReferer = ref); editingSource = null },
+                onStartM3u = { n, url, ua, ref, epg, autoRefresh, isDefault, content ->
+                    vm.updateSource(
+                        src.id, n, url, "", "", ua, epg, autoRefresh, isDefault, httpReferer = ref,
+                        syncLive = content.live, syncMovies = content.movies, syncSeries = content.series,
+                    )
+                    editingSource = null
+                },
                 onStartStalker = { n, url, mac, serialNumber, deviceId, deviceId2, signature, login, pass, ua, ref, autoRefresh, isDefault, live, movies, series ->
                     vm.updateSource(
                         src.id, n, url, login, pass, ua, "", autoRefresh, isDefault, mac = mac, httpReferer = ref,
@@ -222,7 +228,12 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                         onStartXtream = { n, server, u, p, ua, ref, epg, autoRefresh, live, movies, series, isDefault, preferHls ->
                             vm.addXtream(n.ifBlank { defaultIptvName }, server, u, p, ua, epg, autoRefresh, live, movies, series, isDefault, preferHls, httpReferer = ref)
                         },
-                        onStartM3u = { n, url, ua, ref, epg, autoRefresh, isDefault -> vm.addM3u(n.ifBlank { defaultPlaylistName }, url, ua, epg, autoRefresh, isDefault, httpReferer = ref) },
+                        onStartM3u = { n, url, ua, ref, epg, autoRefresh, isDefault, content ->
+                            vm.addM3u(
+                                n.ifBlank { defaultPlaylistName }, url, ua, epg, autoRefresh, isDefault,
+                                httpReferer = ref, content = content,
+                            )
+                        },
                         onStartStalker = { n, url, mac, serialNumber, deviceId, deviceId2, signature, login, pass, ua, ref, autoRefresh, isDefault, live, movies, series ->
                             vm.addStalker(
                                 n.ifBlank { defaultPortalName }, url, mac, serialNumber, deviceId,

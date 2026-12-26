@@ -110,6 +110,9 @@ internal class M3uSyncer(
             // Live-style keys of the entries delivered as movies/series, for [M3uReclassifiedLive].
             val vodLiveKeyCounters = HashMap<String, Int>()
             val seenAsVodKeys = HashSet<String>()
+            val seriesKeyCounters = HashMap<String, Int>()
+            val seenAsSeriesKeys = HashSet<String>()
+            val sorter = M3uSorter(M3uContent.of(s))
             val seenGroupsByType = HashMap<MediaType, MutableSet<String>>()
             val newCategoriesByType = HashMap<MediaType, MutableList<CategoryEntity>>()
 
@@ -415,10 +418,12 @@ internal class M3uSyncer(
             }
 
             val onEntry: suspend (tv.own.owntv.core.parser.M3uEntry) -> Unit = { e ->
-                if (e.isSeries || e.isVod) seenAsVodKeys.add(stableKey(vodLiveKeyCounters, e.name, e.groupTitle))
-                when {
-                    // type="series" / tvg-type="series" → grouped into the Series tab.
-                    e.isSeries -> {
+                val kind = sorter.kindOf(e)
+                if (kind != MediaType.LIVE) seenAsVodKeys.add(stableKey(vodLiveKeyCounters, e.name, e.groupTitle))
+                when (kind) {
+                    // Episodes are grouped into the Series tab.
+                    MediaType.SERIES -> {
+                        seenAsSeriesKeys.add(stableKey(seriesKeyCounters, e.name, e.groupTitle))
                         e.groupTitle?.let { queueCategory(MediaType.SERIES, it) }
                         val parsed = parseM3uEpisode(e.name)
                         val show = seriesAccumulator.getOrPut(parsed.show.lowercase()) {
@@ -439,8 +444,7 @@ internal class M3uSyncer(
                         pendingEpisodeRows++
                         if (pendingEpisodeRows >= SERIES_EPISODE_FLUSH_ROWS) flushSeries(final = false)
                     }
-                    // Other VOD tags (type/tvg-type "vod"/"movie"), or an untagged film URL → the movie grid.
-                    e.isVod -> {
+                    MediaType.MOVIE -> {
                         e.groupTitle?.let { queueCategory(MediaType.MOVIE, it) }
                         movieBuffer.add(PendingM3uChannel(order = order++, entry = e))
                         if (movieBuffer.size >= chunkSize) {
@@ -479,6 +483,7 @@ internal class M3uSyncer(
             // A forced pass (the author's own playlist, a clean resync) also prunes when nothing arrived: the
             // playlist really was emptied.
             M3uReclassifiedLive.prune(s.id, seenChannelKeys, seenAsVodKeys, channelDao, categoryDao)
+            M3uReclassifiedLive.pruneMovies(s.id, seenMovieKeys, seenChannelKeys, seenAsSeriesKeys, movieDao)
             if (processed > 0 || stats.forcePrune) {
                 val pruned = support.pruneRemoteIds("M3U live", s.id, seenChannelKeys, stats, { channelDao.remoteIdsForSource(it) }) { src, ids ->
                     channelDao.deleteByRemoteIds(src, ids)
@@ -578,8 +583,19 @@ internal class M3uSyncer(
         /** "Season 1 Episode 5" / "Season 1 - Ep. 5" — the marker written out in words. */
         private val M3U_EPISODE_WORDS = Regex("""(?i)\bSeason\s*(\d{1,4})\s*[.,:\-_ ]*\s*(?:Episode|Ep\.?)\s*(\d{1,4})\b""")
 
+        /** "1 сезон 5 серия" and "Сезон 1, серия 5". */
+        private val M3U_EPISODE_RU = Regex(
+            """(\d{1,3})\s*[-–]?\s*(?:й\s*)?сезон[\s.,:\-–]*(\d{1,4})\s*[-–]?\s*(?:я\s*)?серия""",
+            RegexOption.IGNORE_CASE,
+        )
+        private val M3U_EPISODE_RU_WORDS =
+            Regex("""сезон\s*(\d{1,3})[\s.,:\-–]*серия\s*(\d{1,4})""", RegexOption.IGNORE_CASE)
+
         /** "1x05" alternative marker. */
         private val M3U_EPISODE_NXN = Regex("""(?i)\b(\d{1,2})x(\d{1,3})\b""")
+
+        private val M3U_EPISODES =
+            listOf(M3U_EPISODE_SXXEYY, M3U_EPISODE_WORDS, M3U_EPISODE_RU, M3U_EPISODE_RU_WORDS, M3U_EPISODE_NXN)
 
         /**
          * Splits an M3U series entry title like "Stranger Things S01E05" / "Show Season 2 Episode 3" /
@@ -589,7 +605,7 @@ internal class M3uSyncer(
          */
         internal fun parseM3uEpisode(rawName: String): ParsedM3uEpisode {
             val name = rawName.trim()
-            for (pattern in listOf(M3U_EPISODE_SXXEYY, M3U_EPISODE_WORDS, M3U_EPISODE_NXN)) {
+            for (pattern in M3U_EPISODES) {
                 val m = pattern.find(name) ?: continue
                 val show = name.substring(0, m.range.first).trim(' ', '-', '.', '_', ':')
                 val title = name.substring(m.range.last + 1).trim(' ', '-', '.', '_', ':').takeIf { it.isNotEmpty() }
@@ -599,6 +615,10 @@ internal class M3uSyncer(
             }
             return ParsedM3uEpisode(show = name, season = 1, episode = 0, title = null) // episode 0 → sequential
         }
+
+        /** Whether a name carries an episode in full. "2x2" is a channel as often, so [M3U_EPISODE_NXN] is not asked. */
+        internal fun namesEpisode(name: String): Boolean =
+            M3U_EPISODES.any { it !== M3U_EPISODE_NXN && it.containsMatchIn(name) }
 
         /** Bound on the in-memory series accumulator — episode rows buffered before an early
          *  flush. Matched to the bulk-insert chunk so a flush is one normal-sized DB batch. */

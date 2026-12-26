@@ -48,8 +48,7 @@ import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
 
 /**
- * The eyebrow a popup shows when it gives none of its own: a Settings page provides
- * "SETTINGS · PLAYER", so every popup opened from it is labelled with its path.
+ * The eyebrow a popup shows when it gives none of its own: none, unless a screen provides one.
  */
 val LocalPopupEyebrow = staticCompositionLocalOf<String?> { null }
 

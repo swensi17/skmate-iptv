@@ -57,6 +57,7 @@ import tv.own.owntv.features.setup.Onboarding
 import tv.own.owntv.features.shell.OwnTVShell
 import tv.own.owntv.features.shell.ShellViewModel
 import tv.own.owntv.ui.theme.BlurredBackdrop
+import tv.own.owntv.ui.components.exitAsBack
 import tv.own.owntv.ui.theme.LocalBackground
 import tv.own.owntv.ui.theme.LocalBlurredBackdrop
 import tv.own.owntv.ui.theme.LocalGlass
@@ -76,27 +77,24 @@ open class MainActivity : ComponentActivity() {
     /** The DRM design reads the remote itself while it is on the screen: a key is its own, whatever holds the focus. */
     internal var keyDoor: ((android.view.KeyEvent) -> Boolean)? = null
 
-    /** Esc on a keyboard (or the emulator's) is Back, as on the remote. */
+    /** Esc on a keyboard and Exit on a remote are Back (see [exitAsBack]). */
     @Suppress("RestrictedApi") // androidx.core marks the override restricted; the app is not in that library group
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
         if (event.action == android.view.KeyEvent.ACTION_DOWN) sleepReceiver.onKey()
         // Back held down (about a second of key repeats) closes the app outright, in every layout; onStop then
-        // stops every engine, so nothing plays on behind the launcher.
+        // stops every engine, so nothing plays on behind the launcher. The Lite version opens its settings then,
+        // and is closed by a much longer hold.
         val backDown = event.keyCode == android.view.KeyEvent.KEYCODE_BACK &&
             event.action == android.view.KeyEvent.ACTION_DOWN
-        val held = event.isLongPress || event.repeatCount >= LONG_BACK_REPEATS
+        val held = heldBackCloses(event.repeatCount, event.isLongPress, lite = keyDoor != null)
         if (backDown && held) {
             finish()
             return true
         }
         if (menuPressedFiveTimes(event)) return true
-        if (dropRepeatThatOutrunsScreen(event) || keyDoor?.invoke(event) == true) return true
-        if (event.keyCode == android.view.KeyEvent.KEYCODE_ESCAPE) {
-            return super.dispatchKeyEvent(
-                android.view.KeyEvent(event.downTime, event.eventTime, event.action, android.view.KeyEvent.KEYCODE_BACK, event.repeatCount),
-            )
-        }
-        return super.dispatchKeyEvent(event)
+        val key = event.exitAsBack()
+        if (dropRepeatThatOutrunsScreen(key) || keyDoor?.invoke(key) == true) return true
+        return super.dispatchKeyEvent(key)
     }
 
     /**
@@ -215,6 +213,10 @@ open class MainActivity : ComponentActivity() {
 
         /** Key repeats of a held Back that count as "hold to exit" (about a second). */
         private const val LONG_BACK_REPEATS = 12
+        private const val LITE_BACK_REPEATS = 60
+
+        internal fun heldBackCloses(repeats: Int, longPress: Boolean, lite: Boolean): Boolean =
+            if (lite) repeats >= LITE_BACK_REPEATS else longPress || repeats >= LONG_BACK_REPEATS
         private const val QUICK_RELAUNCH_COUNT = 3
         private const val QUICK_RELAUNCH_WINDOW_MS = 40_000L
         private const val MENU_RESET_PRESSES = 5
@@ -447,12 +449,19 @@ open class MainActivity : ComponentActivity() {
         // Must be installed BEFORE super.onCreate() per the library's contract. It also applies
         // postSplashScreenTheme (Theme.OwnTV), so the activity ends up in the same theme as before.
         val splash = installSplashScreen()
+        if (tv.own.owntv.features.recovery.LowStorage.full) {
+            super.onCreate(savedInstanceState)
+            startActivity(Intent(this, tv.own.owntv.features.recovery.NoSpaceActivity::class.java))
+            finish() // from here straight to onDestroy: no other callback runs, and the database stays closed
+            return
+        }
         resetLayoutOnQuickRelaunch()
         tv.own.owntv.ui.theme.MotionPrefs.init(this)
         tv.own.owntv.ui.theme.UpdatePrefs.init(this)
         tv.own.owntv.ui.theme.NumberingPrefs.init(this)
         tv.own.owntv.device.Device.init(this)
         tv.own.owntv.ui.theme.HomePrefs.init(this)
+        tv.own.owntv.features.shell.MenuMemory.init(this)
         tv.own.owntv.ui.theme.ChannelViewPrefs.init(this)
         tv.own.owntv.ui.theme.ArchiveTagPrefs.init(this)
         super.onCreate(savedInstanceState)

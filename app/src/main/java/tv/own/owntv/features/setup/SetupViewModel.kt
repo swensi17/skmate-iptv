@@ -191,8 +191,17 @@ class SetupViewModel(
         )
     }
 
-    fun startM3u(name: String, url: String, userAgent: String = "", epgUrl: String = "", autoRefresh: PlaylistRefresh = PlaylistRefresh.OFF, httpReferer: String = "") =
-        runImport { importer.m3u(name, url, userAgent, epgUrl, autoRefresh, httpReferer = httpReferer) }
+    fun startM3u(
+        name: String,
+        url: String,
+        userAgent: String = "",
+        epgUrl: String = "",
+        autoRefresh: PlaylistRefresh = PlaylistRefresh.OFF,
+        httpReferer: String = "",
+        content: tv.own.owntv.core.sync.M3uContent = tv.own.owntv.core.sync.M3uContent.AUTO,
+    ) = runImport {
+        importer.m3u(name, url, userAgent, epgUrl, autoRefresh, httpReferer = httpReferer, content = content)
+    }
 
     /**
      * Runs one import in the activity-scoped [viewModelScope] so "Run in background" can walk away

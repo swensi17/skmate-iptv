@@ -15,6 +15,7 @@ internal interface DrmActions {
     fun playlist(id: Long)
     fun reload()
     fun settings(playlists: Boolean)
+    fun search()
 
     /** The app's own look is back on the screen. */
     fun left()
@@ -27,6 +28,8 @@ internal class DrmHands(
     val ready: () -> Unit,
     val failed: (String) -> Unit,
     val leave: () -> Unit,
+    /** The design was used before its settings were written down: it opens as it did in 2.9.20. */
+    val known: Boolean,
 )
 
 /** What the shell knows and the design shows. */

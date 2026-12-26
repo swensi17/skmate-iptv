@@ -138,7 +138,7 @@ fun LocalSyncScreen(
             StageSettingRow(
                 icon = OwnTVIcon.PHONE,
                 title = stringResource(R.string.local_sync_mode),
-                desc = stringResource(R.string.more_sync_mode_description),
+                desc = null,
                 value = SettingValue.Switch(listening != null),
                 modifier = Modifier.focusRequester(firstFocus),
                 onClick = { if (listening != null) vm.stopHosting() else vm.startHosting() },
@@ -146,7 +146,7 @@ fun LocalSyncScreen(
             StageSettingRow(
                 icon = OwnTVIcon.SEARCH,
                 title = stringResource(R.string.local_sync_connect),
-                desc = stringResource(R.string.local_sync_connect_description),
+                desc = null,
                 value = SettingValue.Opens(null),
                 modifier = Modifier.focusRequester(connectFocus),
                 onClick = { stepFocus.value = connectFocus; vm.beginPairing() },

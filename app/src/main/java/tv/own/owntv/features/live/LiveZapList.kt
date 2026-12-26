@@ -64,6 +64,9 @@ class LiveZapList(
 
     private var loadJob: Job? = null
 
+    /** [loadJob] brings a category only looked at, not the list of a channel that was opened. */
+    private var browsing = false
+
     /** Bumped every time a rebuild starts OR is cancelled. The background rebuild captures this at
      *  start and re-checks it before publishing, so an older build cannot overwrite the list after a
      *  newer navigation, a newer numeric tune, or a CH± fallback. */
@@ -96,6 +99,7 @@ class LiveZapList(
     fun armFor(channel: ChannelEntity) {
         if (armed && channel.categoryId == categoryId && list.any { it.id == channel.id }) return
         loadJob?.cancel()
+        browsing = false
         loadJob = scope.launch {
             publish(
                 loaded = loadForChannel(channel),
@@ -111,6 +115,7 @@ class LiveZapList(
      *  focusable, so the browser stays open and they can pick another. */
     fun armForCategory(categoryId: Long, onLoaded: () -> Unit) {
         loadJob?.cancel()
+        browsing = true
         loadJob = scope.launch {
             val loaded = loadForCategory(categoryId)
             if (loaded.isEmpty()) return@launch
@@ -125,6 +130,7 @@ class LiveZapList(
      *  strings, chosen from [key]). */
     fun armForKey(key: LiveKey, title: String?, load: suspend () -> List<ChannelEntity>, onLoaded: () -> Unit) {
         loadJob?.cancel()
+        browsing = true
         loadJob = scope.launch {
             val loaded = load()
             if (loaded.isEmpty()) return@launch
@@ -143,6 +149,24 @@ class LiveZapList(
     ) {
         loadJob?.cancel()
         publish(channels, categoryId = categoryId, title = title, key = key)
+    }
+
+    /**
+     * The list [playing] is watched from, whatever category was looked at since. A category still loading is let go:
+     * it landed after the panel had closed, and the next opening stood where the browsing had stopped.
+     */
+    fun backToPlaying(playing: ChannelEntity?) {
+        if (browsing) loadJob?.cancel()
+        val id = playing?.id?.let(::placeOf)
+        if (playing == null || id == null || contains(id)) return
+        val back = left?.takeIf { l -> l.list.any { it.id == id } }
+        if (back != null) {
+            left = null
+            publish(back.list, back.categoryId, back.title, back.key)
+        } else if (browsing || loadJob?.isActive != true) {
+            // Its list is not known: its own category. One already on its way for it is left to land.
+            if (rebuildJob?.isActive != true) armFor(playing)
+        }
     }
 
     /**

@@ -10,6 +10,9 @@ import tv.own.owntv.features.live.LiveViewModel
 
 private const val SECOND_MS = 1_000L
 
+/** web/packages/drm/src/prefs.ts, FIRST_LOOK. */
+private const val FIRST_LOOK = """{"lines":25,"picture":"window","side":"right","palette":0}"""
+
 /**
  * The DRM design's contract over the app's own live screen: the same channels, favourites, history, archive and
  * player, read from [vm] and never kept a second time. Only changes go to the page.
@@ -26,13 +29,15 @@ internal class DrmFeed(
     private val lists = DrmLists(vm, shell, words)
     private val picture = DrmPicture(vm, shell, words)
     private val guide = DrmGuide(vm, lists::get)
+    private val arrange = DrmArrange(vm, lists, scope)
 
     /** The page is up: it is told everything, then what changes. */
     fun start(to: (String) -> Unit) {
         say = to
         scope.launch {
             val last = vm.lastWatchedLiveChannel()?.takeIf { vm.isVisibleToActiveProfile(it) }
-            say(DrmSay.hello(words.language, settings.drmPrefs.first(), last?.id, vm.selectedKey.value.drmCode()))
+            val prefs = settings.drmPrefs.first() ?: FIRST_LOOK.takeIf { act.known }
+            say(DrmSay.hello(words.language, prefs, last?.id, vm.selectedKey.value.drmCode()))
             launch { lists.run(say) }
             launch { picture.run(this, say) }
             launch { guide.run(say) }
@@ -45,7 +50,7 @@ internal class DrmFeed(
             is DrmAsk.OpenAt -> openAt(ask)
             is DrmAsk.Favorite -> lists[ask.channel]?.let(vm::toggleFavorite)
             is DrmAsk.Prefs -> scope.launch { settings.setDrmPrefs(ask.text) }
-            else -> if (!picture.heard(ask, say) && !guide.heard(ask, scope, say)) outside(ask)
+            else -> if (!picture.heard(ask, say) && !guide.heard(ask, scope, say) && !arrange.heard(ask)) outside(ask)
         }
     }
 
@@ -59,6 +64,7 @@ internal class DrmFeed(
             is DrmAsk.Playlist -> act.actions().playlist(ask.id)
             DrmAsk.Reload -> act.actions().reload()
             is DrmAsk.Settings -> act.actions().settings(ask.playlists)
+            DrmAsk.Search -> act.actions().search()
             DrmAsk.Exit -> act.actions().exit()
             else -> Unit
         }

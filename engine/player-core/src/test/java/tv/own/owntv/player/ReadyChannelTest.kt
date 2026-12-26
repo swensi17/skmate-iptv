@@ -67,7 +67,7 @@ class ReadyChannelTest {
         assertEquals(0, asked.get())
     }
 
-    private fun TestScope.ready() = ReadyChannel(backgroundScope, { client }, "agent")
+    private fun TestScope.ready() = ReadyChannel(backgroundScope, { client }, { "agent" })
 
     private companion object {
         val TARGET = ReadyChannel.Target("http://tv.example/live/7.ts", null, emptyMap())

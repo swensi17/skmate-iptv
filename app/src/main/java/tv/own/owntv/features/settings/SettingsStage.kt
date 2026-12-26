@@ -213,13 +213,16 @@ fun settingHelp(
     return SettingHelp(title, text, choices, current, recommended, settingHints(value, pinnable))
 }
 
-/** A row's name and short line on a Stage page: the page's own wording where [SETTING_TITLE] / [SETTING_LINE] have one. */
+/**
+ * A row's name and short line on a Stage page: the page's own wording where [SETTING_TITLE] / [SETTING_LINE] have
+ * one, no line for [SETTING_BARE].
+ */
 class SettingWords(val title: String, val line: String?)
 
 @Composable
 fun settingWords(key: String?, title: String, desc: String?): SettingWords = SettingWords(
     key?.let { SETTING_TITLE[it] }?.let { stringResource(it) } ?: title,
-    key?.let { SETTING_LINE[it] }?.let { stringResource(it, *NO_ARGS) } ?: desc,
+    if (key in SETTING_BARE) null else key?.let { SETTING_LINE[it] }?.let { stringResource(it, *NO_ARGS) } ?: desc,
 )
 
 /** Key hints for a row, from what pressing it does. [pinnable] adds "Hold OK · Pin to Quick". */
@@ -278,11 +281,7 @@ fun StageSettingsPage(
 ) {
     val searching = searchQuery.isNotBlank()
     androidx.compose.runtime.LaunchedEffect(searching) { if (searching) panel.help = null }
-    // Popups opened from this page are labelled with its path, "SETTINGS · PLAYER".
-    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
-    val from = ((if (settingsRoot) listOf(stringResource(R.string.common_nav_settings)) else emptyList()) + parents).lastOrNull()
-    val eyebrow = (if (from != null) stringResource(R.string.settings_breadcrumb_eyebrow, from, group) else group).uppercase(locale)
-    CompositionLocalProvider(LocalSettingsPanel provides panel, tv.own.owntv.ui.stage.LocalPopupEyebrow provides eyebrow) {
+    CompositionLocalProvider(LocalSettingsPanel provides panel) {
         if (SettingsAsSidePanel) {
             SettingsSidePage(
                 parent = if (crumb) ((if (settingsRoot) listOf(stringResource(R.string.common_nav_settings)) else emptyList()) + parents).lastOrNull() else null,
@@ -577,7 +576,11 @@ fun SettingsSheet(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.mpx),
                         ) {
-                            Text(title, style = stageText(32, 800, (-1f / 46f).em), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            Text(
+                                title, style = stageText(32, 800, (-1f / 46f).em), color = StageColors.Text,
+                                maxLines = SIDE_TITLE_LINES, overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
                             if (headerTools != null) Row(horizontalArrangement = Arrangement.spacedBy(8.mpx), verticalAlignment = Alignment.CenterVertically, content = headerTools)
                         }
                         // Inset from the panel's edges, so a focused row's grey card has room around it.
@@ -596,6 +599,9 @@ fun SettingsSheet(
         }
     }
 }
+
+/** A name longer than the sheet is wide goes on to the next line instead of ending in dots. */
+private const val SIDE_TITLE_LINES = 3
 
 /** Keeps the sheet apart from the screen under it: a soft shadow beside its edge and a thin light line on it. */
 private fun Modifier.sheetEdge(): Modifier = drawWithCache {
@@ -1059,9 +1065,11 @@ fun StageSettingRow(
                                 title,
                                 style = stageText(if (side) 26 else 21, if (side) 600 else 700),
                                 color = if (enabled) StageColors.Text else StageColors.Dim,
-                                maxLines = 1,
-                                overflow = marqueeOverflow(focused),
-                                modifier = Modifier.weight(1f, fill = false).focusMarquee(focused),
+                                // The sheet has the height for the whole name; on the wide page it runs under focus.
+                                maxLines = if (side) SIDE_TITLE_LINES else 1,
+                                overflow = if (side) TextOverflow.Ellipsis else marqueeOverflow(focused),
+                                modifier = Modifier.weight(1f, fill = false)
+                                    .then(if (side) Modifier else Modifier.focusMarquee(focused)),
                             )
                             if (pinned) Box(Modifier.size(7.mpx).background(a.accent, CircleShape))
                         }

@@ -28,8 +28,8 @@
     <string name="settings_done_check">Tamamlandı ✓</string>
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <string name="settings_hidden">Gizli</string>
-    <string name="settings_static">Statik</string>
-    <string name="settings_dynamic">Dinamik</string>
+    <string name="settings_static">Hepsini göster</string>
+    <string name="settings_dynamic">Listeye göre</string>
     <string name="settings_use_proxy">Proxy kullan</string>
     <string name="settings_proxy_description">Tüm SkMate IPTV trafiğini ve oynatmayı bir HTTP proxy üzerinden gönderin.</string>
     <string name="settings_host">Sunucu</string>
@@ -1290,7 +1290,7 @@
     <string name="settings_nav_widen">Odakta genişlet</string>
     <string name="settings_nav_widen_desc">Sabit ve kompakt: menü odaktayken adları içeriğin üzerinde gösterir</string>
     <string name="settings_nav_menu_items">Menü öğeleri</string>
-    <string name="settings_nav_menu_items_desc">Dinamik: çalma listesinin içeriğine göre · Sabit: kendiniz seçin</string>
+    <string name="settings_nav_menu_items_desc">Listeye göre: boş bölüm olmaz · Hepsini göster: her zaman görünür. İşaretsiz bölüm her durumda gizlidir</string>
     <string name="settings_nav_bar">Çubuk</string>
     <string name="settings_nav_labels">Etiketler</string>
     <string name="settings_nav_icons_only">Yalnızca simgeler</string>
@@ -1315,8 +1315,12 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> saniye</item>
     </plurals>
     <string name="settings_design">Tasarım</string>
-    <string name="settings_design_description">Kanalların ve oynatıcının görünümü. DRM görüntünün üzerinde sade bir listedir, kendi menüsünden geri dönülür.</string>
-    <string name="settings_design_failed">DRM tasarımı açılmadı, SkMate etkin</string>
+    <string name="settings_design_description">Kanalların ve oynatıcının görünümü. İstediğiniz zaman değiştirebilirsiniz.</string>
+    <string name="settings_design_skmate">Standart sürüm</string>
+    <string name="settings_design_drm">Lite sürüm</string>
+    <string name="settings_design_skmate_description">Tüm bölümler, mini oynatıcı ve kanal kartları</string>
+    <string name="settings_design_drm_description">Videonun üzerinde sade bir kanal listesi</string>
+    <string name="settings_design_failed">Lite sürüm açılmadı, standart sürüm etkin</string>
     <string name="settings_live_layout">Canlı TV düzeni</string>
     <string name="settings_live_layout_description">Kategoriler bir panelde veya her zaman ekranda</string>
     <string name="settings_live_layout_stage">Sahne</string>

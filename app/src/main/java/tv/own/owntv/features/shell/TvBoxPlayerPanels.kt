@@ -48,13 +48,56 @@ private fun WatchedArchiveScope(
     )
 }
 
-/** The recently watched panel sliding in over the player, archive or live. */
-@Suppress("FunctionNaming")
+/** The recently watched panel sliding in over the player, archive or live; a held OK opens the channel's menu. */
+@Suppress("FunctionNaming", "LongParameterList")
 @Composable
-internal fun HistoryPanelEnter(liveVm: LiveViewModel, onClose: () -> Unit, content: @Composable () -> Unit) {
+internal fun TvBoxHistoryPanel(
+    liveVm: LiveViewModel,
+    channels: List<ChannelEntity>,
+    currentId: Long?,
+    nowProgrammes: Map<Long, XtEpgEntry>,
+    watchedAt: Map<Long, Long>,
+    onClose: () -> Unit,
+) {
+    val playingGuide by liveVm.zapGuide.collectAsStateWithLifecycle()
     val watched by liveVm.watchedArchive.collectAsStateWithLifecycle()
+    val title = stringResource(R.string.content_category_recently_watched)
+    var channelMenu by remember { mutableStateOf<ChannelEntity?>(null) }
+    // What was read as the panel opened, then the list as the menu changes it.
+    val fresh by remember(liveVm) { liveVm.historyRows() }.collectAsStateWithLifecycle(null)
+    val rows = remember(fresh, channels) { fresh?.map { it.channel } ?: channels }
+    val times = remember(fresh, watchedAt) { fresh?.associate { it.channel.id to it.watchedAt } ?: watchedAt }
+    if (rows.isEmpty()) {
+        androidx.compose.runtime.LaunchedEffect(Unit) { onClose() }
+        return
+    }
     WatchedArchiveScope(watched, onLive = { liveVm.playPicked(it); onClose() }) {
-        PanelEnter(fromX = HISTORY_FROM_X, content = content)
+        PanelEnter(fromX = HISTORY_FROM_X) {
+            TvBoxChannelPanel(
+                channels = rows,
+                currentId = currentId,
+                title = title,
+                nowProgrammes = nowProgrammes,
+                scheduleFor = liveVm::scheduleFor,
+                playingGuide = playingGuide,
+                watchedAt = times,
+                onSelect = { liveVm.returnTo(it); onClose() },
+                onDismiss = onClose,
+                onChannelMenu = { channelMenu = it },
+                active = channelMenu == null,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+    }
+    channelMenu?.let { ch ->
+        tv.own.owntv.features.live.PlayerChannelMenu(
+            vm = liveVm,
+            channel = ch,
+            categoryKey = LiveKey.History,
+            categoryTitle = title,
+            onPlayCatchup = { channelMenu = null; onClose() },
+            onDone = { channelMenu = null },
+        )
     }
 }
 
@@ -87,14 +130,6 @@ internal fun TvBoxPlayerPanels(
     var startChannel by remember { mutableStateOf<ChannelEntity?>(null) }
     var categoryMenu by remember { mutableStateOf<LiveRailItem?>(null) }
     var channelMenu by remember { mutableStateOf<ChannelEntity?>(null) }
-    // The category the panel opened on: closed without a pick from another one, the list goes back to it, so
-    // the next ◀ opens on the playing channel, not where browsing stopped.
-    val openKey = remember { categoryKey }
-    val keepPlayingList = {
-        val playingId = previewChannel?.id
-        val lost = playingId != null && zapChannels.none { it.id == playingId }
-        if (lost && openKey != null && openKey != categoryKey) liveVm.loadChannelsForCategory(openKey, keepOpen = true)
-    }
     if (zapChannels.isNotEmpty()) {
         val playingGuide by liveVm.zapGuide.collectAsStateWithLifecycle()
         val watched by liveVm.watchedArchive.collectAsStateWithLifecycle()
@@ -118,7 +153,7 @@ internal fun TvBoxPlayerPanels(
             onDismiss = {
                 startChannel?.let { start -> if (start.id != previewChannel?.id) liveVm.ensurePlaying(start) }
                 startChannel = null
-                keepPlayingList()
+                liveVm.listOfPlaying()
                 onClose()
             },
             onOpenCategories = { liveVm.showCategories() },
@@ -169,7 +204,7 @@ internal fun TvBoxPlayerPanels(
             onBack = {
                 liveVm.hideCategoryBrowser()
                 startChannel = null
-                keepPlayingList()
+                liveVm.listOfPlaying()
                 onClose()
             },
             width = categoriesWidth,

@@ -1256,15 +1256,14 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     }
 
     // --- Nav menu customization (v4.3.0) ---
-    // DYNAMIC: the side icons adapt to what the active playlist actually contains (Home & Settings
-    // always show; Live/Guide show when there are channels; Movies/Series show when their content
-    // exists). STATIC: the user picks exactly which icons to hide. Default STATIC (all visible) → existing users see no
-    // change until they opt into Dynamic.
+    // DYNAMIC (the default): the side icons adapt to what the active playlist actually contains, see
+    // MainSection.dynamicVisible. STATIC: every icon, whatever the playlist holds. What the user hid stays
+    // hidden in both.
 
     enum class NavMenuMode { DYNAMIC, STATIC }
 
     val navMenuMode: Flow<NavMenuMode> = prefsFlow { prefs ->
-        prefs[Keys.NAV_MENU_MODE]?.let { runCatching { NavMenuMode.valueOf(it) }.getOrNull() } ?: NavMenuMode.STATIC
+        prefs[Keys.NAV_MENU_MODE]?.let { runCatching { NavMenuMode.valueOf(it) }.getOrNull() } ?: NavMenuMode.DYNAMIC
     }
 
     suspend fun setNavMenuMode(mode: NavMenuMode) {
@@ -1278,7 +1277,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         context.dataStore.edit { it[Keys.APP_ICON] = icon.name }
     }
 
-    /** Names of the `MainSection` browse items the user has hidden (STATIC mode). */
+    /** Names of the `MainSection` browse items the user has hidden, in either mode. */
     val navMenuHidden: Flow<Set<String>> = prefsFlow { it[Keys.NAV_MENU_HIDDEN] ?: emptySet() }
 
     /** Replace the whole hidden set. Empty = all visible. */

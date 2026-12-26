@@ -16,11 +16,31 @@ class MainSectionTest {
     }
 
     @Test
-    fun `dynamic mode always shows sports, with or without a playlist`() {
-        for (live in listOf(false, true)) for (movies in listOf(false, true)) for (series in listOf(false, true)) {
-            assertTrue(MainSection.SPORTS in MainSection.dynamicVisible(live, movies, series))
+    fun `sections the playlist has nothing for are not in the menu`() {
+        val channelsOnly = MainSection.dynamicVisible(hasLive = true, hasMovies = false, hasSeries = false, hasSports = false)
+        assertEquals(setOf(MainSection.HOME, MainSection.LIVE_TV, MainSection.EPG), channelsOnly)
+        assertEquals(MainSection.allBrowse, MainSection.dynamicVisible(true, true, true, hasSports = true))
+    }
+
+    @Test
+    fun `films alone keep the channels screen, the television's first one`() {
+        val films = MainSection.dynamicVisible(hasLive = false, hasMovies = true, hasSeries = false)
+        assertEquals(setOf(MainSection.HOME, MainSection.LIVE_TV, MainSection.MOVIES), films)
+    }
+
+    @Test
+    fun `with nothing to judge by the whole menu shows`() {
+        assertEquals(MainSection.allBrowse, MainSection.dynamicVisible(false, false, false))
+    }
+
+    @Test
+    fun `sport is told by the name of a group or a channel`() {
+        for (name in listOf("Спорт", "СПОРТИВНЫЕ", "Матч ТВ HD", "UK| Sports", "Eurosport 1", "beIN 4K", "TR Spor", "体育")) {
+            assertTrue(name, SportNames.matches(name))
         }
-        assertEquals(setOf(MainSection.HOME, MainSection.SPORTS), MainSection.dynamicVisible(false, false, false))
+        for (name in listOf("Новости", "Transport TV", "Паспорт", "Первый канал", "Kids")) {
+            assertFalse(name, SportNames.matches(name))
+        }
     }
 
     @Test

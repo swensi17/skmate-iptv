@@ -11,7 +11,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.tv.material3.Text
@@ -58,18 +57,12 @@ fun NavigationSettingsPopup(
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
     BackHandler { onDismiss() }
-    val locale = LocalConfiguration.current.locales[0]
-    val eyebrow = stringResource(
-        R.string.settings_breadcrumb_eyebrow,
-        stringResource(R.string.settings_title),
-        stringResource(R.string.settings_group_layout),
-    ).uppercase(locale)
     val styles = listOf(
         NavStyle.FLOATING to (R.string.settings_nav_floating to R.string.settings_nav_floating_desc),
         NavStyle.DOCKED to (R.string.settings_nav_docked to R.string.settings_nav_docked_desc),
     )
 
-    StagePopup(onDismiss = onDismiss, title = stringResource(R.string.settings_navigation), eyebrow = eyebrow) {
+    StagePopup(onDismiss = onDismiss, title = stringResource(R.string.settings_navigation), eyebrow = null) {
         styles.forEachIndexed { i, (value, text) ->
             StagePopupOption(
                 title = stringResource(text.first),
@@ -114,23 +107,21 @@ fun NavigationSettingsPopup(
             onClick = { onMenuMode(if (static) NavMenuMode.DYNAMIC else NavMenuMode.STATIC) },
             leading = { OwnTVIcon(OwnTVIcon.GRID, StageColors.Text, Modifier.size(21.mpx)) },
         )
-        // Static: the browse sections as toggles, in rail order; Search and More can never be hidden.
-        if (static) {
-            FlowRow(
-                Modifier.padding(start = 61.mpx, end = 22.mpx, top = 6.mpx, bottom = 14.mpx),
-                horizontalArrangement = Arrangement.spacedBy(12.mpx),
-                verticalArrangement = Arrangement.spacedBy(12.mpx),
-            ) {
-                MenuSections.forEach { (section, icon) ->
-                    val shown = section !in hiddenSections
-                    StagePill(
-                        text = stringResource(section.labelRes),
-                        onClick = { onSectionHidden(section, shown) },
-                        icon = icon,
-                        trailingIcon = if (shown) OwnTVIcon.CHECK else OwnTVIcon.EYE_OFF,
-                        dimmed = !shown,
-                    )
-                }
+        // The browse sections as toggles, in rail order; Search and More can never be hidden.
+        FlowRow(
+            Modifier.padding(start = 61.mpx, end = 22.mpx, top = 6.mpx, bottom = 14.mpx),
+            horizontalArrangement = Arrangement.spacedBy(12.mpx),
+            verticalArrangement = Arrangement.spacedBy(12.mpx),
+        ) {
+            MenuSections.forEach { (section, icon) ->
+                val shown = section !in hiddenSections
+                StagePill(
+                    text = stringResource(section.labelRes),
+                    onClick = { onSectionHidden(section, shown) },
+                    icon = icon,
+                    trailingIcon = if (shown) OwnTVIcon.CHECK else OwnTVIcon.EYE_OFF,
+                    dimmed = !shown,
+                )
             }
         }
         if (style == NavStyle.FLOATING) {

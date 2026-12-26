@@ -515,7 +515,7 @@
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	m3u
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	n
 2	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	name
-1	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	new
+2	technical	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	new
 1	url	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	nutrokstore.xyz/skmate/tv/pair
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	pair $status
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	password
@@ -1182,6 +1182,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	AND LOWER(TRIM(epgChannelId)) NOT IN (SELECT DISTINCT epgChannelId FROM epg_programmes)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	AND c.id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :ftsQuery)
 2	regex	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	AND id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :query) ORDER BY name ASC
+1	technical	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	AND id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :query))
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	DELETE FROM channels WHERE sourceId = :sourceId
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	DELETE FROM channels WHERE sourceId = :sourceId AND remoteId IN (:remoteIds)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	DELETE FROM channels WHERE sourceId = :sourceId AND remoteId IS NULL
@@ -1243,6 +1244,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT DISTINCT LOWER(TRIM(epgChannelId)) FROM channels
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT DISTINCT LOWER(TRIM(epgChannelId)) FROM channels WHERE epgChannelId IS NOT NULL AND epgChannelId != ''
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT DISTINCT epgChannelId FROM epg_programmes WHERE sourceId IN (:sourceIds)
+1	technical	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT EXISTS(SELECT 1 FROM channels WHERE sourceId IN (:sourceIds)
 9	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT c.* FROM channels c
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT c.* FROM channels c INNER JOIN (
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT c.* FROM channels c INNER JOIN favorites f ON f.itemId = c.id AND f.mediaType = 'LIVE'
@@ -1501,6 +1503,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT COUNT(*) FROM watch_history h INNER JOIN movies m ON m.id = h.itemId
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT categoryId, COUNT(*) AS itemCount FROM movies
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT categoryId, COUNT(*) AS itemCount FROM movies WHERE sourceId = :sourceId AND categoryId IS NOT NULL GROUP BY categoryId
+1	technical	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT categoryId, posterUrl, MIN(sortOrder) AS place FROM movies
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT id, sourceId, categoryId, name, year, remoteId, sortOrder, canonicalTitle,
 10	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT m.* FROM movies m
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT m.* FROM movies m INNER JOIN favorites f ON f.itemId = m.id AND f.mediaType = 'MOVIE'
@@ -1525,6 +1528,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE m.sourceId IN (:sourceIds) AND h.itemId IS NULL ORDER BY f.addedAt DESC LIMIT :limit
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE sourceId = :sourceId AND id IN
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE sourceId = :sourceId AND titleSignature IN (:titleSignatures)
+1	technical	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE sourceId IN (:sourceIds) AND categoryId IS NOT NULL AND posterUrl LIKE 'http%' GROUP BY categoryId
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE sourceId IN (:sourceIds) AND categoryId IS NOT NULL GROUP BY categoryId
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	titleSignature, parsedYear, providerLanguage, qualityRank, advertisedCapabilities FROM movies
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/PlaybackPrefsDao.kt	AND audioLang IS NULL AND subtitleLang IS NULL
@@ -2824,6 +2828,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	MULTIVIEW
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Multi-picture grid.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Opens Settings: always kept, so a layout can be undone from the player.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Opens the app's search.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Opens the channel list.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Opens the programme guide.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Opens the volume panel.
@@ -2842,6 +2847,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Reports the stream (shown only while Info is open).
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Return to the previously watched channel.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Run code: no CSS, JavaScript, HTML or scripts; pictures only as http(s) links.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	SEARCH
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	SETTINGS
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	SLEEP_TIMER
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	SUBTITLES
@@ -3256,6 +3262,50 @@
 2	json	core/src/main/java/tv/own/owntv/core/model/HomeRow.kt	order
 2	preference-key	core/src/main/java/tv/own/owntv/core/model/HomeRow.kt	recentLiveMode
 2	json	core/src/main/java/tv/own/owntv/core/model/HomeRow.kt	trendingStyle
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	$it*
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	OR
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	[\\p{L}\\p{N}\\p{M}]+
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	basketball
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	bein
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	boxing
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	dazn
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	deport
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	espn
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	esport
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	eurosport
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	football
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	fotbal
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	fussball
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	futbol
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	fußball
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	fútbol
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	hockey
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	nba
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	nfl
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	nhl
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	racing
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	setanta
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	soccer
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	spor
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	sport
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	tennis
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	ufc
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	баскетбол
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	бокс
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	евроспорт
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	матч
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	спорт
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	теннис
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	футбол
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	хоккей
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	الرياض
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	رياض
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	खेल
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	খেলা
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	スポーツ
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	体育
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	體育
+1	technical	core/src/main/java/tv/own/owntv/core/nav/SportNames.kt	스포츠
 1	url	core/src/main/java/tv/own/owntv/core/network/DnsConfig.kt	$base${if ('?' in base) '&' else '?'}dns=$query
 1	technical	core/src/main/java/tv/own/owntv/core/network/DnsConfig.kt	${cfg.dohUrl}|${cfg.host}:${cfg.port}|$hostname
 2	technical	core/src/main/java/tv/own/owntv/core/network/DnsConfig.kt	Accept
@@ -5757,6 +5807,20 @@
 2	protocol	core/src/main/java/tv/own/owntv/core/sync/LocalPlaylistFile.kt	playlist_file_unavailable
 1	protocol	core/src/main/java/tv/own/owntv/core/sync/LocalPlaylistFile.kt	playlist_path_unsupported
 1	technical	core/src/main/java/tv/own/owntv/core/sync/LocalPlaylistFile.kt	r
+1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	/movie/[^/]+/[^/]+/\\d+(\\.\\w+)?(\\?.*)?$
+1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	/series/[^/]+/[^/]+/\\d+(\\.\\w+)?(\\?.*)?$
+1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	[(\\[](19|20)\\d\\d[)\\]]
+1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	cinema
+1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	dizi
+1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	film
+1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	movie
+1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	serial
+1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	series
+1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	tv show
+1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	vod
+1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	мультфильм
+1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	сериал
+1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	фильм
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uReclassifiedLive.kt	M3U reclassified live prune sourceId=$sourceId removed=${stale.size} ms=${SystemClock.elapsedRealtime() - start}
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uReclassifiedLive.kt	M3uReclassified
 1	preference-key	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	
@@ -5769,6 +5833,7 @@
 1	regex	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	(?i)\\b(\\d{1,2})x(\\d{1,3})\\b
 1	regex	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	(?i)\\bS(\\d{1,4})\\s*[.\\-_ ]?\\s*E(\\d{1,4})\\b
 1	regex	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	(?i)\\bSeason\\s*(\\d{1,4})\\s*[.,:\\-_ ]*\\s*(?:Episode|Ep\\.?)\\s*(\\d{1,4})\\b
+1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	(\\d{1,3})\\s*[-–]?\\s*(?:й\\s*)?сезон[\\s.,:\\-–]*(\\d{1,4})\\s*[-–]?\\s*(?:я\\s*)?серия
 1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	/
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	M3U categories flush sourceId=${s.id} rows=${pendingCategories.size} ms=${SystemClock.elapsedRealtime() - start}
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	M3U channel flush sourceId=${s.id} rows=${channels.size} dbInserted=${upsert.inserted}
@@ -5793,6 +5858,7 @@
 2	log	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	ms=${SystemClock.elapsedRealtime() - start}
 1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	series
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	totalShows=$seriesProcessed ms=${SystemClock.elapsedRealtime() - start}
+1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	сезон\\s*(\\d{1,3})[\\s.,:\\-–]*серия\\s*(\\d{1,4})
 1	sql	core/src/main/java/tv/own/owntv/core/sync/M3uVodResort.kt	%.$it%
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uVodResort.kt	M3uVodResort
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uVodResort.kt	m3uVodResort check failed
@@ -7261,7 +7327,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePlayerChoice.kt	%02x
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePlayerChoice.kt	SHA-256
 1	preference-key	player-core/src/main/java/tv/own/owntv/player/LivePlayerChoice.kt	live_player_channel
-2	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	\0
+1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	\0
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	$channels.0
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${channels - 1}.1
 2	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${h}p
@@ -7292,7 +7358,6 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	STEREO
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	UNUSED_PARAMETER
 1	protocol	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	User-Agent
-1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	VLC/3.0.20 LibVLC/3.0.20
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	VP8
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	VP9
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	abandon: $reason
@@ -7324,6 +7389,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	mpeg-2
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	mpgv
 1	protocol	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	network timeout
+1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	no answer after ${openingFor()}ms — asking once more under another player name
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	off screen: the stream is let go
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	open timeout
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	open timing: queue ${startedAt - queuedAt}ms, stop+set ${mediaSetAt - startedAt}ms,
@@ -7530,7 +7596,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	archive didn't start on hardware
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	archive stalled for ${now - stillSince}ms at ${pos}ms
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	attachSurface
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	audio
+2	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	audio
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	audio drained ${"%.1f".format(vfps / cfps)}× too fast
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	audio filters: ${getPropertyString("af").orEmpty().ifEmpty { "none" }}
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	audio output produced no sound
@@ -7700,6 +7766,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mpv-cmd
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mpv-version
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mpv: $reason
+1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mpv: no answer after ${openingMs}ms — asking again under another player name
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mpv_load live=$isLive url=${HttpClient.redactUrl(url)}
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	msg-level
 2	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mute
@@ -7782,6 +7849,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	tls-verify
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	tone-mapping
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$i/codec
+1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$i/demux-channel-count
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$i/demux-fps
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$i/demux-h
 2	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$i/id
@@ -8035,6 +8103,47 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/SmartBuffer.kt	gib
 1	technical	player-core/src/main/java/tv/own/owntv/player/SmartBuffer.kt	kib
 1	technical	player-core/src/main/java/tv/own/owntv/player/SmartBuffer.kt	mib
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	$name $nth
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	${i + 1}
+3	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	AAC
+2	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	DTS
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	Dolby AC-4
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	Dolby Atmos
+4	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	Dolby Digital
+4	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	Dolby Digital+
+3	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	Dolby TrueHD
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	FLAC
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	MP3
+3	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	MPEG
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	Opus
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	Vorbis
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	a/52
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	a/52 b
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	a52
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	aac
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	ac-3
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	ac3
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	ac4
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	audio/
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	dts
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	e-ac3
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	eac3
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	eac3-joc
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	ec-3
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	flac
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	mlp
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	mp2
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	mp3
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	mp4a
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	mpeg
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	mpeg aac
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	mpga
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	opus
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	true-hd
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	truehd
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	vnd.dts
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	vorbis
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	·
 3	empty	player-core/src/main/java/tv/own/owntv/player/StartBuffer.kt	\0
 1	technical	player-core/src/main/java/tv/own/owntv/player/StartBuffer.kt	%02x
 1	technical	player-core/src/main/java/tv/own/owntv/player/StartBuffer.kt	,
