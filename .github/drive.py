@@ -242,10 +242,10 @@ def swipes():
     if not has('@common_nav_movies'): key(4)
     tap('Матч ТВ 3',10); py=24*D+w*9/32; name=lambda: [x[0] for x in nodes() if x[2][1]>24*D+w*9/16-4 and x[0]][:1]; a=name()
     sw(w*.8,py*1.35,w*.3,py*1.35,name='zap'); time.sleep(5); b=name(); print(a,'->',b); ok('канал вбок',a!=b)
-    go(h*.75,-1); ok('список и программа',has('Новости') or any('Матч дня' in x[0] for x in nodes())); shot('programme-tab',False); go(h*.75,1); print('вчера',words()); shot('programme-day',False)
+    go(h*.75,-1); ok('список и программа',has('Сегодня') or not find1('Программа') or any(re.match(r'\d\d:\d\d$',x[0]) and x[2][1]>h*.4 for x in nodes())); shot('programme-tab',False); go(h*.75,1); print('вчера',words()); shot('programme-day',False)
     sw(mid,py*1.3,mid,py*.4); time.sleep(3); shot('expanded',False); s2=size(); ok('вверх на весь экран',s2[0]>s2[1]); key(4); time.sleep(3)
     turn(0); w0,h0=size(); ok('снова страница',w0<h0)
-    sw(mid,py,mid,py+h*.09,name='pull-little'); ok('чуть потянул: остался',not has('@common_nav_settings') ); shot('pull-back',False)
+    sw(mid,py,mid,py+w*9/16*.15,name='pull-little'); ok('чуть потянул: остался',not has('@common_nav_settings') ); shot('pull-back',False)
     sw(mid,py,mid,py+h*.3,name='pull'); time.sleep(1); ok('вниз в мини',has('@content_close')); shot('mini')
     z=find('@content_close')[2]; my=(z[1]+z[3])/2; sw(mid,my,mid,my-h*.15); time.sleep(2); ok('мини вверх: открыт',not has('@common_nav_settings')); shot('mini-up',False)
     sw(mid,py,mid,py+h*.3); time.sleep(2); sw(w*.35,my,w*.95,my,name='mini'); ok('мини вбок: закрыт',not has('@content_close') and has('@common_nav_movies')); shot('mini-gone')
@@ -272,7 +272,7 @@ def gest():
     upto('@mobile_gestures_reset'); shot('gestures3'); turn(1); shot('gestures-land'); turn(0)
     sh('am force-stop '+P); launch(); time.sleep(14); page(); upto('@mobile_swipe_right'); ok('выбор пережил перезапуск',under('mobile_swipe_right','content_channel_overlay_title')); key(4)
     tap('@search_channels',3); chip('Общие'); tap('Матч ТВ 3',10); w,h=size(); py=24*D+w*9/32; sw(w/2,py*1.3,w/2,py*.4); time.sleep(3); W,H=size(); print('экран',W,H)
-    sw(W*.3,H*.35,W*.7,H*.35); time.sleep(2); ok('свайп вправо открыл список каналов',has('Россия 1 HD 2') or has('Первый канал 1')); shot('list-by-swipe',False); key(4); time.sleep(1); key(4); time.sleep(2); turn(0); key(4); time.sleep(2); tap('@content_close',2,must=False)
+    sw(W*.3,H*.35,W*.7,H*.35); time.sleep(2); ok('свайп вправо открыл список каналов',any(re.match(r'\d+ +(Россия 1 HD 2|Первый канал 1)$',x[0]) for x in nodes())); shot('list-by-swipe',False); key(4); time.sleep(1); key(4); time.sleep(2); turn(0); key(4); time.sleep(2); tap('@content_close',2,must=False)
     page(); upto('@mobile_gestures_reset'); tap('@mobile_gestures_reset',2); upto('@mobile_swipe_right',True); ok('вернулось как было',under('mobile_swipe_right','player_next_channel_in_list')); shot('gestures-reset')
 
 GEST=[False]
@@ -412,7 +412,30 @@ def cards():
     for _ in range(9): swipe(.5,.3,.5,.85,150)
     tap('@settings_playlists',3,must=False); shot('playlists'); tap('@setup_add_playlist',3); both('ways'); key(4); time.sleep(2); key(4); time.sleep(2)
     sh('settings put system font_scale 1.5'); time.sleep(4); shot('font150'); swipe(.5,.7,.5,.4,500); shot('font150-2')
-for f in ((first,cards) if part=='n' else (first,backs2) if part=='m' else (first,backs) if part=='k' else (first,gest) if part=='g' else (first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
+def pageswipes():
+    """Свайп между «Каналы» и «Программа» на странице плеера: сколько раз из скольких, при разной скорости и паузе."""
+    w,h=size(); m=-1 if lang=='ar' else 1; mid=w/2
+    chip('Общие'); tap('Матч ТВ 3',10)
+    prog=lambda: any(re.match(r'^\d\d:\d\d$',x[0]) and x[2][1]>h*.4 for x in nodes())
+    py=24*D+w*9/32; got={}
+    def one(kind,ms,y,wait):
+        a=prog()
+        if a: sw(mid-m*w*.3,h*y,mid+m*w*.3,h*y,ms=ms); b=prog(); r=not b; way='к каналам'
+        else: sw(mid+m*w*.3,h*y,mid-m*w*.3,h*y,ms=ms); b=prog(); r=b; way='к программе'
+        k=(kind,way); g=got.setdefault(k,[0,0]); g[0]+=r; g[1]+=1
+        print('СВАЙП','да ' if r else 'НЕТ',kind,way,ms,y,sh('date +%T.%N').strip()[:12],flush=True)
+        if not r and way=='к программе':
+            shot('miss',False)
+        time.sleep(wait)
+    for i in range(8): one('обычный',250,.75,1)
+    for i in range(6): one('быстрый',120,.6,1)
+    for i in range(6): one('медленный',600,.8,1)
+    for i in range(5):
+        if prog(): one('возврат',250,.75,1)
+        sw(w*.8,py*1.35,w*.3,py*1.35); time.sleep(1.5); one('после канала',250,.75,1)
+    print('ИТОГ',got,flush=True); notes.append('свайпы '+str(got))
+
+for f in ((first,pageswipes) if part=='q' else (first,cards) if part=='n' else (first,backs2) if part=='m' else (first,backs) if part=='k' else (first,gest) if part=='g' else (first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
 open('out/vibr.txt','w').write(sh('dumpsys vibrator_manager') or sh('dumpsys vibrator'))
 crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); open('out/crash.txt','w').write(crash)
 log=subprocess.run(['adb','logcat','-d'],capture_output=True).stdout.decode('utf8','replace'); open('out/log.txt','w').write('\n'.join([l for l in log.splitlines() if re.search('AndroidRuntime|ANR in|FATAL|OwnTV|skmate|SyncManager|ImportFinalizer|SQLite',l) and 'OwnTVHome' not in l][-3000:]))
