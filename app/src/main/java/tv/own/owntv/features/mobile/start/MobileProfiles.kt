@@ -36,6 +36,7 @@ import androidx.tv.material3.Text
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ProfileEntity
+import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.WholeRows
 import tv.own.owntv.features.mobile.kit.felt
@@ -46,9 +47,9 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StageColors
 
-/** "Who's watching?" on a phone. */
+/** "Who's watching?" on a phone; [onBack] when the app is still behind it. */
 @Composable
-internal fun MobileProfileGate(onEnter: (Long) -> Unit, onAddProfile: () -> Unit) {
+internal fun MobileProfileGate(onEnter: (Long) -> Unit, onAddProfile: () -> Unit, onBack: (() -> Unit)? = null) {
     val vm: ProfilesViewModel = koinViewModel()
     val profiles by vm.profiles.collectAsStateWithLifecycle()
     var pinFor by remember { mutableStateOf<ProfileEntity?>(null) }
@@ -81,6 +82,7 @@ internal fun MobileProfileGate(onEnter: (Long) -> Unit, onAddProfile: () -> Unit
                 }
             }
         }
+        if (onBack != null) MobileIconButton(OwnTVIcon.BACK, stringResource(R.string.common_back), onBack, Modifier.align(Alignment.TopStart).padding(4.dp), mirrored = true)
     }
     pinFor?.let { profile ->
         PinSheet(
