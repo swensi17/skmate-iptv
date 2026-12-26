@@ -1,7 +1,7 @@
 import type { ComponentChildren } from "preact";
 import { createContext } from "preact";
 import { keepRowsWhole, createPortal, typingOwnsBack } from "@skmate/ui";
-import { useContext, useEffect, useRef } from "preact/hooks";
+import { useContext, useEffect, useLayoutEffect, useRef } from "preact/hooks";
 import { focusFirst, isBack } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { MarkShapes } from "./MarkShapes";
@@ -219,9 +219,11 @@ export interface SheetApi {
   pushBack: (fn: () => void) => () => void;
   /** Where popups opened from the sheet go: after the sheet in the same box, so they are always the topmost dialog. */
   dialogs: HTMLElement | null;
+  /** The sheet's heading while an editor is open: that editor's name, or null for the page's own. */
+  head: (title: string | null) => void;
 }
 
-export const SheetCtx = createContext<SheetApi>({ closeEditor: () => undefined, focus: () => undefined, slot: null, pushBack: () => () => undefined, dialogs: null });
+export const SheetCtx = createContext<SheetApi>({ closeEditor: () => undefined, focus: () => undefined, slot: null, pushBack: () => () => undefined, dialogs: null, head: () => undefined });
 export const useSheet = () => useContext(SheetCtx);
 
 /**
@@ -246,10 +248,12 @@ export function useSheetBack(active: boolean, fn: () => void): void {
 
 /** The editor overlay: over the rows, in the sheet's own fill; focus cannot leave it (data-modal). */
 export function EditorLayer({ title, children }: { title: string; children: ComponentChildren }) {
-  const { slot } = useSheet();
+  const { slot, head } = useSheet();
+  // In the sheet the name stands in its heading, instead of the page's: one heading, not two.
+  useLayoutEffect(() => { head(title); return () => head(null); }, [title]);
   const layer = (
     <div class="set-editor" data-modal onFocusIn={((e: FocusEvent) => keepRowsWhole(e.currentTarget as HTMLElement, e.target as HTMLElement, ".set-editor-title")) as never}>
-      <div class="set-editor-title">{title}</div>
+      {slot ? null : <div class="set-editor-title">{title}</div>}
       {children}
     </div>
   );

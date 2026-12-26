@@ -71,6 +71,17 @@ describe("the guide on a thread of its own", () => {
     expect(sink.all.some(([, p]) => p.desc)).toBe(true);
   });
 
+  it("sends short descriptions where only those are kept", async () => {
+    const long = "слово ".repeat(400);
+    const xml = `<tv><channel id="g0"><display-name>Канал 0</display-name></channel><programme channel="g0" start="${stamp(now)}" stop="${stamp(now + 3_600_000)}"><title>А</title><desc>${long}</desc></programme></tv>`;
+    for (const brief of [true, false]) {
+      const sink = new Sink();
+      const open = async () => new Response(xml);
+      await syncGuidesOn(fakeWorker(), order(sink, [], { sources: [{ id: "a", name: "A", url: "http://g/long" }], open }), { from: now, until: now + 86_400_000, brief });
+      expect(sink.all[0]?.[1].desc?.length).toBe(brief ? 320 : long.trim().length);
+    }
+  });
+
   it("stops when another playlist is chosen, and passes on the store's own error", async () => {
     let gone = false;
     const sink = new Sink();

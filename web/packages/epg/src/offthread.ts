@@ -1,6 +1,7 @@
 import type { Channel } from "@skmate/core";
 import { GuideData } from "./store";
 import { syncGuides, type EpgSource, type SourceOutcome, type Stage, type SyncOptions } from "./sync";
+import { briefText } from "./briefs";
 import type { Programme } from "./xmltv";
 
 /*
@@ -26,6 +27,8 @@ export class WorkerLost extends Error { constructor(why: string) { super(`guide 
 interface Start {
   t: "start"; sources: EpgSource[]; channels: Channel[]; past: number[] | null; now: number;
   aheadMs?: number | undefined; pastMs?: number | undefined; shortPastMs?: number | undefined; descFrom: number; descUntil: number;
+  /** Only short descriptions are kept: cut before they are sent. */
+  brief: boolean;
 }
 type Links = [Array<[string, string]>, Array<[string, string]>];
 interface Calls {
@@ -73,7 +76,7 @@ export function serveGuideWorker(port: Port): void {
         return { ok: r.ok, status: r.status, body: { getReader: () => reader } } as unknown as Response;
       },
       sink: {
-        add: (id, p) => { batch.push(id, p.start, p.stop, p.title, p.desc && p.stop > o.descFrom && p.start < o.descUntil ? p.desc : undefined); },
+        add: (id, p) => { batch.push(id, p.start, p.stop, p.title, p.desc && p.stop > o.descFrom && p.start < o.descUntil ? (o.brief ? briefText(p.desc, p.start, o.now) : p.desc) : undefined); },
         get full() { return batch.length >= BATCH * FIELDS; },
         flush,
       },
@@ -115,7 +118,7 @@ function readerOf(res: Response): Reader {
  * [syncGuides] on [worker], which is ended when it is through. Needs a sink (the rows go straight to the store). Rejects
  * with [WorkerLost] when the worker does not start or dies; any other rejection is one the plain call would give too.
  */
-export function syncGuidesOn(worker: WorkerLike, o: SyncOptions & { sink: NonNullable<SyncOptions["sink"]> }, desc = { from: -Infinity, until: Infinity }): Promise<{ data: GuideData; outcomes: SourceOutcome[] }> {
+export function syncGuidesOn(worker: WorkerLike, o: SyncOptions & { sink: NonNullable<SyncOptions["sink"]> }, desc: { from: number; until: number; brief?: boolean } = { from: -Infinity, until: Infinity }): Promise<{ data: GuideData; outcomes: SourceOutcome[] }> {
   const data = new GuideData(new Map(), new Map(), o.now);
   const readers = new Map<number, Reader>();
   let ids = 0;
@@ -177,7 +180,7 @@ export function syncGuidesOn(worker: WorkerLike, o: SyncOptions & { sink: NonNul
           const slim = o.channels.map((c) => ({ id: c.id, name: c.name, tvgId: c.tvgId, tvgName: c.tvgName }) as Channel);
           worker.postMessage({
             t: "start", sources: o.sources.map((s) => ({ id: s.id, name: s.name, url: s.url })), channels: slim, past: o.pastFor ? o.channels.map(o.pastFor) : null,
-            now: o.now, aheadMs: o.aheadMs, pastMs: o.pastMs, shortPastMs: o.shortPastMs, descFrom: desc.from, descUntil: desc.until,
+            now: o.now, aheadMs: o.aheadMs, pastMs: o.pastMs, shortPastMs: o.shortPastMs, descFrom: desc.from, descUntil: desc.until, brief: desc.brief === true,
           } satisfies Start);
           break;
         }
