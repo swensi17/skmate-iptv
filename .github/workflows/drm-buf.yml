@@ -1,0 +1,19 @@
+name: DRM buf
+on:
+  push:
+    branches: [ proverka-drm ]
+    paths: [ ".github/t/buf.mjs", ".github/workflows/drm-buf.yml" ]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  buf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { pattern: "d-*", path: dl, run-id: 51962654764, github-token: "${{ github.token }}" }
+      - run: for f in dl/*/d.tgz; do tar xzf $f; done; node .github/t/buf.mjs 210
