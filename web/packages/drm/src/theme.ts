@@ -95,6 +95,8 @@ const FIXED = `
 .drm .d-row{position:absolute;left:0;right:.9em;white-space:nowrap;overflow:hidden;contain:strict}
 .drm .d-row.wide .d-name{float:left;max-width:67%;padding-right:.7em;overflow:hidden;text-overflow:ellipsis}
 .drm .d-row.wide .d-sub{display:block;overflow:hidden;text-overflow:ellipsis}
+.drm .d-row.value .d-name{float:left;max-width:72%;padding-right:.8em;overflow:hidden;text-overflow:ellipsis}
+.drm .d-row.value .d-sub{display:block;text-align:right;overflow:hidden;text-overflow:ellipsis}
 .drm .d-row.deep .d-name{font-size:.88em}
 .drm .d-row.head{opacity:.75}
 .drm .d-num{position:absolute;left:0;top:0;text-align:left}
@@ -105,7 +107,7 @@ const FIXED = `
 .drm .d-row.pick .d-ic{background-position:0 -1.1em}
 .drm .d-text{position:absolute;top:0;right:.4em;overflow:hidden;text-overflow:ellipsis}
 .drm .d-row.marked .d-text{right:4.2em}
-.drm .d-row.dot .d-text{right:1.8em}
+.drm .d-row.dot .d-text,.drm .d-row.value .d-text{right:1.8em}
 .drm .d-row.on .d-name{font-weight:700}
 .drm .d-mark{position:absolute;right:.4em;top:0}
 .drm .d-mark.d-ic{top:50%;width:.9em;height:.9em;margin-top:-.45em;background-size:.9em 1.8em}
@@ -206,7 +208,7 @@ ${c.bold ? ".drm .d-row.wide .d-sub{font-size:1.08em;font-weight:700}.drm .tall 
 .drm .d-row.pick,.drm .d-cell.pick,.drm .d-g-name.pick{background:${c.pick};color:${c.pickInk}}
 .drm .d-row.pick .d-num,.drm .d-row.pick .d-sub,.drm .d-row.pick .d-mark{color:${c.pickSub}}
 .drm .d-row.pick.on .d-name{color:${c.pickMark}}
-.drm .d-meter{background:${mix(c.ground, c.ink, 0.14)}}.drm .d-meter b{background:${mix(c.ground, c.accent, 0.6)}}
+.drm .d-meter{background:${mix(c.ground, c.ink, 0.14)}}.drm .d-meter b{background:${mix(c.ground, c.mark, 0.6)}}
 .drm .d-row.pick .d-meter{background:${mix(c.pick, c.pickInk, 0.2)}}.drm .d-row.pick .d-meter b{background:${legible(c.accent, c.pick, 3)}}
 .drm .d-b-line{background:${mix(c.ground, c.ink, 0.2)}}.drm .d-b-line b{background:${legible(c.accent, c.ground, 3)}}.drm .d-b-line i{background:${c.ink}}
 .drm .d-scroll{background:${ink(0.08)}}.drm .d-scroll b{background:${ink(0.42)}}
