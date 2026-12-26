@@ -171,7 +171,7 @@ def pictures():
     return o
 def pinned(): return 'pinned' in sh('dumpsys activity activities | grep -iE "windowingMode=pinned|mode=pinned|type=.*pinned"')
 def to_mini(tag):
-    press('^Плеер([|]|$)',15); time.sleep(1); ok(tag+': the row is there',press('^Мини-плеер',15)); return texts(snap(tag))
+    press('^(Плеер|Настройки плеера)([|]|$)',15); time.sleep(1); ok(tag+': the row is there',press('^Мини-плеер',15)); return texts(snap(tag))
 def row(tag):
     r=snap(tag); t=texts(r); say('row',t[t.find('Мини-плеер')-5:][:200]); return t
 def minis():
@@ -241,6 +241,22 @@ def sorts():
         for i in range(3): tap(n)
         snap('back-chosen'); press('^Сохранить'); time.sleep(20); r=count(); ok('choice: changed later, everything moved',(r['channels'],r['movies'])==(12,0),r)
     else: ok('choice: the row is in the edit form',False)
+def tracks():
+    # two sounds of one language: what each of them is stands under its name; asked again after a return
+    fresh('http://10.0.2.2:8000/mix.m3u'); store('live_keys','OK=AUDIO'); start(); key(23,wait=6); key(23,wait=6); time.sleep(4)
+    for tag in ('tracks','tracks-again'):
+        key(23,wait=4); t=texts(snap(tag)); ok(tag+': both say what they are',t.count('Dolby Digital')==2,t[:300]); key(4,wait=2); key(167,wait=8); key(166,wait=10)
+    store('live_keys','')
+def archline():
+    # the archive's line covers hours: the programme's two times stand together under it, in the live line at its ends
+    def times(tag):
+        r=snap(tag); o=[]
+        for n in ([] if r is None else r.iter('node')):
+            x=label(n).strip('|')
+            if re.fullmatch('\u2212?\\d+:\\d\\d(:\\d\\d)?',x): o.append((x,box(n)))
+        say(tag,o); return o
+    full(); key(23,wait=1); a=times('al-live'); left=[b for x,b in a if '\u2212' in x]; ok('live: to go stands at the right end',bool(left) and left[0][0]>1500,a)
+    store('live_keys','LEFT=REWIND,RIGHT=FORWARD'); full(); key(*[21]*8,wait=1); time.sleep(8); key(23,wait=0); b=times('al-archive'); left=[c for x,c in b if '\u2212' in x]; ok('archive: both times are together on the left',bool(left) and left[0][2]<600,b); store('live_keys','')
 if __name__=='__main__':
     still(True); sh('wm size 1920x1080; wm density 285'); zoom(112); want=sys.argv[1].split(',') if len(sys.argv)>1 else ['archive','lists','moves','menus','minis','corner','films','search','exits','sorts']
     for f in want: say('=====',f); part(globals()[f])

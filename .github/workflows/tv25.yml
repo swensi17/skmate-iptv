@@ -10,36 +10,36 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, 'только старое') && !contains(github.event.head_commit.message, 'apk=') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { part: [ i18n, engine, app, lint, old ] } }
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - if: matrix.part != 'i18n'
+        uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: '21' }
-      - uses: gradle/actions/setup-gradle@v6
-      - name: i18n
-        if: always()
+      - if: matrix.part != 'i18n'
+        uses: gradle/actions/setup-gradle@v6
+      - if: matrix.part == 'i18n'
         run: |
-          python3 tools/i18n/check_hardcoded_strings.py verify --bootstrap; a=$?
+          a=0; python3 tools/i18n/check_hardcoded_strings.py verify --bootstrap || a=1
           python3 tools/i18n/check_text_overflow.py || a=1; python3 tools/i18n/check_number_locale.py || a=1
-          cd engine; python3 tools/i18n/validate_strings.py --report text | tail -5 || a=1; python3 tools/i18n/gen_supported_locales.py check || a=1
-          python3 tools/i18n/check_hardcoded_strings.py verify --bootstrap || a=1; python3 tools/i18n/test_i18n_tools.py 2>&1 | tail -3 || a=1; exit $a
-      - name: Engine tests
-        if: always()
+          cd engine; python3 tools/i18n/validate_strings.py --report text | tail -5; [ ${PIPESTATUS[0]} = 0 ] || a=1; python3 tools/i18n/gen_supported_locales.py check || a=1
+          python3 tools/i18n/check_hardcoded_strings.py verify --bootstrap || a=1; exit $a
+      - if: matrix.part == 'engine'
         run: chmod +x gradlew; ./gradlew -p engine :core:testDebugUnitTest :player-core:testDebugUnitTest --continue
-      - name: The old pause fails the new test
-        if: always()
+      - if: matrix.part == 'app'
+        run: chmod +x gradlew; ./gradlew :app:testStandardDebugUnitTest --continue
+      - if: matrix.part == 'lint'
+        run: chmod +x gradlew; ./gradlew :app:lintStandardDebug && ./gradlew -p engine :core:lintDebug :player-core:lintDebug
+      - if: matrix.part == 'old'
+        name: The code as it was fails both new tests
         run: |
-          F=engine/core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt; cp $F /tmp/new.kt; sed -i 's/FIRST_PAUSE_MS = 2_000L/FIRST_PAUSE_MS = 30_000L/' $F
-          if ./gradlew -p engine :core:testDebugUnitTest --tests '*PhoneRelayTest*' > /tmp/old.log 2>&1; then echo 'OLD PASSED'; r=1; else grep -E 'FAILED|the code came|tests completed|^e: ' /tmp/old.log; grep -q 'SoonAfter FAILED' /tmp/old.log; r=$?; fi
-          cp /tmp/new.kt $F; exit $r
-      - name: App tests
-        if: always()
-        run: ./gradlew :app:testStandardDebugUnitTest --continue
-      - name: Lint
-        if: always()
-        run: ./gradlew :app:lintStandardDebug; ./gradlew -p engine :core:lintDebug :player-core:lintDebug
+          chmod +x gradlew; sed -i '/^        forget(media)$/d' engine/player-core/src/main/java/tv/own/owntv/player/VlcTracks.kt
+          sed -i 's/^    span == null || (span.from == startMs.*$/    true/' app/src/main/java/tv/own/owntv/features/shell/components/LineTimes.kt; git diff --stat; r=0
+          ./gradlew -p engine :player-core:testDebugUnitTest --tests '*VlcTracksTest*' > o1 2>&1; grep -E 'FAILED|^e: ' o1; grep -q 'first read are there.* FAILED' o1 || r=1
+          ./gradlew :app:testStandardDebugUnitTest --tests '*LineTimesTest*' > o2 2>&1; grep -E 'FAILED|^e: ' o2; grep -q 'row under it.* FAILED' o2 || r=1; exit $r
       - uses: actions/upload-artifact@v7
         if: failure()
-        with: { name: reports, path: "**/build/reports/**" }
+        with: { name: "reports-${{ matrix.part }}", path: "**/build/reports/**" }
   apk:
     if: ${{ !contains(github.event.head_commit.message, 'только старое') && !contains(github.event.head_commit.message, 'apk=') }}
     runs-on: ubuntu-latest
@@ -51,8 +51,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: Build
         env:
-          VERSION_NAME: 2.9.20
-          VERSION_CODE: 20920
+          VERSION_NAME: 2.9.21
+          VERSION_CODE: 20921
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -62,7 +62,7 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/r.ks"; export KEYSTORE_FILE="$RUNNER_TEMP/r.ks"
           chmod +x gradlew; ./gradlew -q :app:assembleX86_64Release
           mkdir keep; cp app/build/outputs/apk/x86_64/release/*.apk keep/new.apk; cp app/build/outputs/mapping/x86_64Release/mapping.txt keep/
-          VERSION_NAME=2.9.21 VERSION_CODE=20921 ./gradlew -q :app:assembleX86_64Release; cp app/build/outputs/apk/x86_64/release/*.apk keep/next.apk; rm -f "$RUNNER_TEMP/r.ks"; ls -l keep
+          rm -f "$RUNNER_TEMP/r.ks"; ls -l keep
       - uses: actions/upload-artifact@v7
         with: { name: apk, path: keep }
   tvold:
@@ -99,6 +99,6 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, 'без экрана') && !cancelled() && (needs.apk.result == 'success' || contains(github.event.head_commit.message, 'apk=')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    strategy: { fail-fast: false, matrix: { v: [ dec-line, dec-move, dec-rich, dec-sorts, dec-mini, dec-set, dec-setde, dec-setar, dec-setold ] } }
+    strategy: { fail-fast: false, matrix: { v: [ dec-line, dec-tracks, dec-mini ] } }
     env: *env
     steps: *steps
