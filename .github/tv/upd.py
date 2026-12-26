@@ -85,8 +85,8 @@ def c_open():
     time.sleep(3); press('^Попробовать ещё раз',15); time.sleep(16); shot('open-room'); ok('open: the channels are there once there is room',see('^(Ваши каналы|Все каналы)',40) is not None); ok('open: no crash',P not in sh('logcat -d -b crash'))
 def c_cache():
     # as full, but 40 MB of it are the app's own pictures: it makes room and opens
-    u=sh(f'stat -c %u {D}'); sh(f'mkdir -p {D}/cache/image_cache; dd if=/dev/zero of={D}/cache/image_cache/old.0 bs=1M count=40; chown -R {u}:{u} {D}/cache; restorecon -RF {D}/cache')
-    adb('logcat','-c'); fill(os.path.getsize(f'up/{TO}.apk')//1024); say('  a write of 2 MB:',sh('dd if=/dev/zero of=/data/local/tmp/try bs=1M count=2 2>&1 | tail -1; rm -f /data/local/tmp/try')); start(); time.sleep(22); shot('cache'); why('cache')
+    u=sh(f'stat -c %u {D}'); sh(f'mkdir -p {D}/cache/image_cache; dd if=/dev/zero of={D}/cache/image_cache/old.0 bs=1048576 count=40; chown -R {u}:{u} {D}/cache; restorecon -RF {D}/cache')
+    adb('logcat','-c'); fill(os.path.getsize(f'up/{TO}.apk')//1024); say('  a write of 2 MB:',sh('dd if=/dev/zero of=/data/local/tmp/try bs=1048576 count=2 2>&1 | tail -1; rm -f /data/local/tmp/try')); start(); time.sleep(22); shot('cache'); why('cache')
     ok('cache: the channels are there',see('^(Ваши каналы|Все каналы)',40) is not None); ok('cache: no crash',P not in sh('logcat -d -b crash')); say('  pictures left',sh(f'ls {D}/cache/image_cache')); sh('rm -f /data/local/tmp/fill')
 def c_late():
     # the card is on screen already, then the room is gone

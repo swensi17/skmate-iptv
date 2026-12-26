@@ -26,7 +26,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.tv.material3.Button
 import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.core.brand.AppIconSwitcher
@@ -95,10 +94,8 @@ private fun NoSpaceScreen(onRetry: () -> Unit, onManage: () -> Unit) {
                 color = Color.White,
             )
             Text(stringResource(R.string.storage_full_text), fontSize = 18.sp, color = Color(QUIET))
-            Button(onClick = onManage, modifier = Modifier.focusRequester(focus)) {
-                Text(stringResource(R.string.storage_full_manage))
-            }
-            Button(onClick = onRetry) { Text(stringResource(R.string.recovery_retry)) }
+            RecoveryButton(stringResource(R.string.storage_full_manage), onManage, Modifier.focusRequester(focus))
+            RecoveryButton(stringResource(R.string.recovery_retry), onRetry)
         }
     }
 }

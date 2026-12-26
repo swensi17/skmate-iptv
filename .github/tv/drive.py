@@ -1,3 +1,4 @@
+import os
 # Walks the app by what is written on the screen.
 import re,subprocess,sys,time,xml.etree.ElementTree as ET
 P='uz.skmate.iptv'
@@ -31,7 +32,10 @@ def walk(url):
     tries=0; last=None; same=0
     for step in range(60):
         root=dump()
-        if root is None: print('step',step,'moving, OK',flush=True); key(23,wait=3); continue
+        if root is None:
+            print('step',step,'moving, OK',flush=True); os.makedirs('out',exist_ok=True)
+            if step<12: open(f'out/moving-{step}.png','wb').write(adb('exec-out','screencap -p',out=True))
+            key(23,wait=3); continue
         texts=[label(n) for n in root.iter('node') if label(n)!='|']; now=' / '.join(texts)[:400]; print('step',step,now,flush=True)
         same=same+1 if now==last else 0; last=now
         go=find(root,'^Начать импорт'); later=find(root,'Больше не напоминать')
@@ -62,4 +66,5 @@ def walk(url):
         else: key(20)
     return False
 if __name__=='__main__':
-    ok=walk(sys.argv[1]); still(False); sys.exit(0 if ok else 1)
+    still(True); ok=walk(sys.argv[1]); still(False)
+    os.makedirs('out',exist_ok=True); open('out/walk.png','wb').write(adb('exec-out','screencap -p',out=True)); sys.exit(0 if ok else 1)

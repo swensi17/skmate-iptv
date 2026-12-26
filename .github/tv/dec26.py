@@ -87,13 +87,17 @@ def goto(name):
         key(20,wait=.7)
     say('no section',name,focused()); return False
 SET='Настройки|Einstellungen|الإعدادات'
-SKIP='брос|Удал|Очист|Выйти|рофил|бновить|Проверить|ерси|Экспорт|опия|копи|Синхрон|иагност|чёт|Помощь|О прил|ограмм|Язык'
+SKIP='Поиск|брос|Удал|Очист|Выйти|рофил|бновить|Проверить|ерси|Экспорт|опия|копи|Синхрон|иагност|чёт|Помощь|О прил|ограмм|Язык'
 def title(f): return f.split(' / ')[0].strip()
 def pages(tag,walk):
     # every group of the settings, every row of it; walk: open the row and come back to it
     from collections import OrderedDict
     start()
     if not goto(SET): ok(tag+': the settings open',False); return
+    if walk:
+        key(*[19]*15,wait=.3); f=focused(); r=snap(tag+'-list'); ok(tag+': search is the first line','Поиск' in f,f); key(23,wait=4); snap(tag+'-search'); say('search',focused()); key(4,wait=2)
+        if 'Поиск' not in focused(): key(4,wait=3)
+        ok(tag+': Back from search lands on it','Поиск' in focused(),focused())
     groups=[]; key(*[19]*15,wait=.3)
     for i in range(25):
         t=title(focused())
