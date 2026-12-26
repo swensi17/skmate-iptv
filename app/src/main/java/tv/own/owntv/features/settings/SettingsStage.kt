@@ -602,7 +602,7 @@ fun SettingsSheet(
 }
 
 /** The page a sheet's page was opened from: small above its title ([SheetTitle]). */
-private val LocalSheetParent = androidx.compose.runtime.staticCompositionLocalOf<String?> { null }
+internal val LocalSheetParent = androidx.compose.runtime.staticCompositionLocalOf<String?> { null }
 
 /** The sheet's heading: where the page belongs, small, and the page's own name on as many lines as it needs. */
 @Suppress("FunctionNaming")

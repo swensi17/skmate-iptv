@@ -244,6 +244,9 @@ private var lastOpenedCard: Int? = null
 /** The line below the groups (Backup, Sync, About, …) last opened, so Back lands on it and not at the top. */
 private var lastOpenedExtra: Int? = null
 
+/** [lastOpenedExtra] of the search line, which stands above the groups. */
+private const val SEARCH_LINE = -1
+
 @Composable
 internal fun SettingsPage(entry: FocusRequester, pinned: Int, onOpenGroup: (Int) -> Unit, onSearch: () -> Unit, extras: List<SettingsExtra> = emptyList()) {
     if (tv.own.owntv.features.settings.SettingsAsSidePanel) {
@@ -316,6 +319,10 @@ private fun SettingsGroupList(entry: FocusRequester, onOpenGroup: (Int) -> Unit,
                 .padding(start = 0.mpx, end = 0.mpx, top = 12.mpx, bottom = 40.mpx),
             verticalArrangement = Arrangement.spacedBy(0.mpx),
         ) {
+            // The remote still starts on the first group; search is one press above it.
+            GroupLine(OwnTVIcon.SEARCH, stringResource(R.string.more_settings_search), Modifier.then(if (lastOpenedExtra == SEARCH_LINE) Modifier.focusRequester(entry) else Modifier)) {
+                lastOpenedCard = null; lastOpenedExtra = SEARCH_LINE; onSearch()
+            }
             SettingsCards.forEachIndexed { index, card ->
                 // One word each, as Android TV names its own settings; the page itself carries the full name.
                 GroupLine(card.icon, stringResource(card.shortRes), Modifier.then(if (index == back || (back == null && lastOpenedExtra == null && index == 0)) Modifier.focusRequester(entry) else Modifier), mark = GroupMarks.getOrNull(index)) {
