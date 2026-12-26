@@ -2,6 +2,7 @@ import type { DrmChannel, DrmProgramme } from "../contract";
 import { clock, day, el, flag, show, text } from "../dom";
 import type { Ctx, Page, Room } from "../page";
 import { makeReader, type Reader } from "../reader";
+import { makeTicker, type Ticker } from "../ticker";
 import { channelMenu } from "./channel";
 import { categoryOf, channelAt, hint, indexIn, sizeOf } from "./channels";
 
@@ -22,7 +23,7 @@ export function guidePage(ctx: Ctx, key: string): Page {
   const w = ctx.words;
   const cat = () => categoryOf(ctx, key);
   const channel = (i: number): DrmChannel | undefined => channelAt(ctx, cat(), i);
-  let root: HTMLElement | null = null, hours: HTMLElement[] = [], nowLine: HTMLElement, title: HTMLElement, time: HTMLElement, story: Reader;
+  let root: HTMLElement | null = null, hours: HTMLElement[] = [], nowLine: HTMLElement, title: HTMLElement, time: HTMLElement, story: Reader, timeLine: Ticker;
   let lines: Line[] = [];
   let span = 4 * HALF;
   /** Room for the channels' pictures: not on an upright phone. */
@@ -86,7 +87,8 @@ export function guidePage(ctx: Ctx, key: string): Page {
   const tell = (c: DrmChannel | undefined, p: DrmProgramme | null): void => {
     const mine = ++turn;
     text(title, p ? p.title : c ? c.name : "");
-    text(time, p ? `${c ? c.name : ""}   ${day(p.start)}  ${clock(p.start)} - ${clock(p.stop)}` : "");
+    const when = p ? `${c ? c.name : ""}   ${day(p.start)}  ${clock(p.start)} - ${clock(p.stop)}` : "";
+    text(timeLine.inner, when); timeLine.run(when);
     const about = c && p ? `${c.id} ${p.start}` : "";
     const say = (x: string): void => { said = x; story.set(x); size(); };
     if (about !== told || !about) { told = about; say(""); }
@@ -174,7 +176,7 @@ export function guidePage(ctx: Ctx, key: string): Page {
           const bar = el("d-g-hours", root);
           hours = [0, 1, 2, 3].map(() => el("", bar));
           const words = el("d-g-words", root);
-          title = el("d-s-title", words); time = el("d-s-time", words); story = makeReader(words, "d-s-text");
+          title = el("d-s-title", words); time = el("d-s-time", words); timeLine = makeTicker(time); story = makeReader(words, "d-s-text");
           title.setAttribute("dir", "auto");
           const over = el("d-g-over", root);
           nowLine = el("d-g-now", over);
@@ -203,7 +205,7 @@ export function guidePage(ctx: Ctx, key: string): Page {
       },
       /** Every row is asked for again, and what is on the screen stays there until the answer. */
       refresh() { if (!root) return; for (const id in kept) (kept[id] as Kept).to = 0; draw(); },
-      close() { if (timer !== null) clearTimeout(timer); timer = null; turn++; if (root) { story.stop(); if (root.parentNode) root.parentNode.removeChild(root); } root = null; lines = []; picked = null; },
+      close() { if (timer !== null) clearTimeout(timer); timer = null; turn++; if (root) { story.stop(); timeLine.stop(); if (root.parentNode) root.parentNode.removeChild(root); } root = null; lines = []; picked = null; },
     },
   };
 }
