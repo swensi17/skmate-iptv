@@ -93,7 +93,7 @@ class PhoneRelayTest {
 
     private val answer = 200 to JSONObject("""{"code":"123456","secret":"s","until":0}""")
     private val first = RelayWay.FIRST
-    private val second = RelayWay("2", "https://second.example/pair")
+    private val second = RelayWay("2", "second.example/pair")
     private val none: suspend () -> List<RelayWay> = { emptyList() }
 
     @Test
@@ -195,8 +195,8 @@ class PhoneRelayTest {
         assertTrue("the code came at $currentTime ms", currentTime <= networkAt + 5_000L)
     }
 
-    private val file = """{"v":1,"pair":[{"id":"1","url":"https://nutrokstore.xyz/skmate/tv/pair"},""" +
-        """{"id":"2","url":"https://second.example/pair/"}]}"""
+    private val file = """[{ "id": "1", "base": "nutrokstore.xyz/skmate/tv/pair" },""" +
+        """{ "id": "2", "base": "second.example/pair" }]"""
 
     @Test
     fun theAddressThatGaveTheLastCodeIsAskedFirst() {
@@ -212,14 +212,17 @@ class PhoneRelayTest {
     fun aBrokenListChangesNothing() {
         val ways = RelayWays(memoryPrefs())
         ways.came(file)
-        val open = """{"pair":[{"id":"3","url":"http://open.example"}]}"""
-        for (bad in listOf("", "<html>blocked</html>", "{}", """{"pair":[]}""", open)) {
+        val schemed = """[{"id":"3","base":"https://a.example/p"}]"""
+        for (bad in listOf("", "<html>blocked</html>", "{}", "[]", schemed)) {
             assertEquals(emptyList<RelayWay>(), ways.came(bad))
         }
         assertEquals(listOf(first, second), ways.known())
-        val mixed = """{"pair":[{"id":"A B","url":"https://a.example"},{"id":"3","url":"https://c.example/p?x=1"},""" +
-            """{"id":"4","url":"https://d.example"}]}"""
-        assertEquals(listOf(RelayWay("4", "https://d.example")), RelayWays.parse(mixed))
+        val mixed = """[null,{"id":"x y","base":"a.b"},{"id":"3","base":"a.b/../c"},{"id":"5","base":"user@a.b"},""" +
+            """{"id":"6","base":"a.b:8443/p","more":1}]"""
+        assertEquals(listOf(RelayWay("6", "a.b:8443/p")), RelayWays.parse(mixed))
+        // A list that forgot the first address: the built-in one stays the last to ask.
+        ways.came(mixed)
+        assertEquals(listOf(RelayWay("6", "a.b:8443/p"), first), ways.known())
     }
 
     @Test

@@ -112,7 +112,7 @@ object PhoneRelay {
      */
     suspend fun codeOnceReachable(client: okhttp3.OkHttpClient, ways: RelayWays, onMiss: () -> Unit): Code = withContext(Dispatchers.IO) {
         val fresh = suspend { runCatchingIo { get(client, RelayWays.LIST) }?.let(ways::came).orEmpty() }
-        codeOnceReachable(ways::known, fresh, onMiss) { way, plain -> post(client, way.base(plain), "new", JSONObject()) }
+        codeOnceReachable(ways::known, fresh, onMiss) { way, plain -> post(client, way.url(plain), "new", JSONObject()) }
             .also { ways.answered(it.way) }
     }
 
@@ -158,7 +158,7 @@ object PhoneRelay {
      * going to a request nobody reads.
      */
     suspend fun wait(client: okhttp3.OkHttpClient, c: Code): Wait {
-        val (status, json) = post(client, c.way.base(c.plain && c.key != null), "wait", JSONObject().put("code", c.code).put("secret", c.secret))
+        val (status, json) = post(client, c.way.url(c.plain && c.key != null), "wait", JSONObject().put("code", c.code).put("secret", c.secret))
         return when {
             status == HttpURLConnection.HTTP_FORBIDDEN -> Wait.Gone
             status != HttpURLConnection.HTTP_OK -> error("pair $status")
@@ -230,7 +230,7 @@ object PhoneRelay {
                 c.key?.let { putString(KEY_KEY, b64(it)) }
                 putString(KEY_TYPED, c.typed)
                 putBoolean(KEY_PLAIN, c.plain)
-                putString(KEY_WAY, c.way.id).putString(KEY_WAY_URL, c.way.url)
+                putString(KEY_WAY, c.way.id).putString(KEY_WAY_BASE, c.way.base)
             }
         }.apply()
     }
@@ -246,8 +246,8 @@ object PhoneRelay {
         val typed = prefs.getString(KEY_TYPED, null)
         if (typed == null && !plain) return null
         // Kept by a version that knew one address only: the code is of that one.
-        val url = prefs.getString(KEY_WAY_URL, null)
-        val way = prefs.getString(KEY_WAY, null)?.let { id -> url?.let { RelayWay(id, it) } } ?: RelayWay.FIRST
+        val base = prefs.getString(KEY_WAY_BASE, null)
+        val way = prefs.getString(KEY_WAY, null)?.let { id -> base?.let { RelayWay(id, it) } } ?: RelayWay.FIRST
         return if (until - System.currentTimeMillis() < minLeftMs) null else Code(code, secret, until, key, typed, plain, way)
     }
 
@@ -310,7 +310,7 @@ object PhoneRelay {
     private const val KEY_TYPED = "typed"
     private const val KEY_PLAIN = "plain"
     private const val KEY_WAY = "way"
-    private const val KEY_WAY_URL = "way_url"
+    private const val KEY_WAY_BASE = "way_base"
     private const val KEY_BYTES = 32
 
     /** Letters and digits nobody mixes up when typing them (no I, O, 0, 1). */

@@ -28,7 +28,7 @@ def wizard(pat):
     say('lost at',texts(dump())[:300])
 def phone():
     first=sorted({a[4][0] for a in socket.getaddrinfo('nutrokstore.xyz',443,socket.AF_INET)}); say('first address',len(first)); sh('ip6tables -P OUTPUT DROP')
-    ways=json.dumps({'v':1,'pair':[{'id':'1','url':'https://nutrokstore.xyz/skmate/tv/pair'},{'id':'2','url':'https://10.0.2.2:8443/pair'}]}).replace('"','&quot;')
+    ways=json.dumps([{'id':'1','base':'nutrokstore.xyz/skmate/tv/pair'},{'id':'2','base':'10.0.2.2:8443/pair'}]).replace('"','&quot;')
     put('phone_relay_ways',f'<string name="list">{ways}</string>')
     for a in first: drop(True,'-d '+a)
     start(); n=wizard('^Удалённо'); 
