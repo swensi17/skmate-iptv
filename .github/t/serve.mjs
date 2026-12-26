@@ -62,3 +62,16 @@ serve(8000, () => 0); serve(8001, (ua) => vlc(ua) ? null : 0); serve(8002, () =>
 serve(8003, () => 6500); serve(8004, (ua) => vlc(ua) ? 7000 : null); serve(8005, () => 0); serve(8006, () => 0);
 
 counting(8007, 100); counting(8009, 3000);
+
+// The player engine's archive. The mode is read from a file at every request: ok | off | cut | bad.
+http.createServer((q, s) => {
+  const mode = fs.existsSync("engmode") ? fs.readFileSync("engmode", "utf8").trim() : "ok", name = q.url.split("/").pop();
+  log(`engine ask ${name} mode ${mode} range ${q.headers.range || "-"}`);
+  if (mode === "off" || !fs.existsSync("eng/" + name)) { s.writeHead(404); return s.end(); }
+  const all = Buffer.from(fs.readFileSync("eng/" + name)); if (mode === "bad") all.fill(7, 100000, 200000);
+  const from = Number((/bytes=(\d+)-/.exec(q.headers.range || "") || [])[1] || 0);
+  if (from >= all.length) { s.writeHead(416); return s.end(); }
+  s.writeHead(from ? 206 : 200, { "Content-Length": all.length - from, "Accept-Ranges": "bytes", ...(from ? { "Content-Range": `bytes ${from}-${all.length - 1}/${all.length}` } : {}) });
+  if (mode === "cut") { s.write(all.subarray(from, from + 3000000)); return void setTimeout(() => { s.destroy(); log("engine cut"); }, 9000); }
+  s.end(all.subarray(from)); s.on("finish", () => log("engine sent"));
+}).listen(8010, "0.0.0.0");

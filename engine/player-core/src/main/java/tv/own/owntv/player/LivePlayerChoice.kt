@@ -1,6 +1,7 @@
 package tv.own.owntv.player
 
 import android.content.Context
+import tv.own.owntv.player.engine.VlcEngine
 
 /**
  * Which player draws live channels. [AUTO]: libVLC, and the system player (ExoPlayer on the box's own decoders) for
@@ -16,6 +17,7 @@ enum class LivePlayerChoice {
 
         fun set(context: Context, choice: LivePlayerChoice) {
             prefs(context).edit().putString(KEY, choice.name).apply()
+            if (choice == VLC) VlcEngine.want()
         }
 
         /** The viewer's own pick for one channel, over the one for all of them; null when it follows that one. */
@@ -27,7 +29,11 @@ enum class LivePlayerChoice {
             val edit = channelPrefs(context).edit()
             if (choice == AUTO) edit.remove(hash(url)) else edit.putString(hash(url), choice.name)
             edit.apply()
+            if (choice == VLC) VlcEngine.want()
         }
+
+        /** Whether channels of this viewer play on libVLC at all: a start need not build it otherwise. */
+        fun usesVlc(context: Context): Boolean = of(context) != SYSTEM || channelPrefs(context).all.values.any { it == VLC.name }
 
         /** What draws [url]: its own pick, else the one for all channels. */
         fun effective(context: Context, url: String): LivePlayerChoice = forChannel(context, url) ?: of(context)

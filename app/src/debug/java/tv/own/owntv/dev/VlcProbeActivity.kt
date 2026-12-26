@@ -29,6 +29,7 @@ class VlcProbeActivity : Activity() {
         val layout = VLCVideoLayout(this)
         setContentView(layout)
         val url = intent.getStringExtra("url") ?: return finish()
+        if (!tv.own.owntv.player.engine.VlcEngine.load(this)) return finish()
         vlc = LibVLC(this, arrayListOf("--network-caching=3000", "--http-reconnect", "--deinterlace=-1", "-vv"))
         player = MediaPlayer(vlc)
         player.attachViews(layout, null, false, false)

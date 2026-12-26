@@ -1,5 +1,5 @@
 # smoke.sh <часть>: main | noview. Приложение ставится чистым, дальше только пульт.
-set -u; LIST=http://10.0.2.2:8000/pl.m3u; ENG=$1; APK=new; case $1 in pair-*) ENG=$(echo $1 | cut -d- -f2); APK=p21; LIST=http://10.0.2.2:8000/pl5.m3u;; zap-*) ENG=$(echo $1 | cut -d- -f2); APK=$(echo $1 | cut -d- -f3); LIST=http://10.0.2.2:8000/pl5.m3u;; long-*) ENG=$(echo $1 | cut -d- -f2); APK=$(echo $1 | cut -d- -f3); LIST=http://10.0.2.2:8000/pl4.m3u;; slow-*) ENG=$(echo $1 | cut -d- -f2); APK=$(echo $1 | cut -d- -f3); LIST=http://10.0.2.2:8000/pl3.m3u;; esac; [ $1 = arch ] && LIST=http://10.0.2.2:8000/pl2.m3u; [ $1 = zab ] && LIST=https://raw.githubusercontent.com/CrocoUser/zabava-project/refs/heads/main/zabava-full.m3u; P=uz.skmate.iptv; PART=$1; mkdir -p out; n=0; bad=0
+set -u; LIST=http://10.0.2.2:8000/pl.m3u; ENG=$1; APK=new; case $1 in eng-*) ENG=$(echo $1 | cut -d- -f2); APK=new; LIST=http://10.0.2.2:8000/pl5.m3u;; pair-*) ENG=$(echo $1 | cut -d- -f2); APK=p21; LIST=http://10.0.2.2:8000/pl5.m3u;; zap-*) ENG=$(echo $1 | cut -d- -f2); APK=$(echo $1 | cut -d- -f3); LIST=http://10.0.2.2:8000/pl5.m3u;; long-*) ENG=$(echo $1 | cut -d- -f2); APK=$(echo $1 | cut -d- -f3); LIST=http://10.0.2.2:8000/pl4.m3u;; slow-*) ENG=$(echo $1 | cut -d- -f2); APK=$(echo $1 | cut -d- -f3); LIST=http://10.0.2.2:8000/pl3.m3u;; esac; [ $1 = arch ] && LIST=http://10.0.2.2:8000/pl2.m3u; [ $1 = zab ] && LIST=https://raw.githubusercontent.com/CrocoUser/zabava-project/refs/heads/main/zabava-full.m3u; P=uz.skmate.iptv; PART=$1; mkdir -p out; n=0; bad=0
 dump(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out cat /sdcard/u.xml > u.xml 2>/dev/null; grep -oE '(text|content-desc)="[^"]+"' u.xml | cut -d'"' -f2 | sort -u; }
 read_(){ adb exec-out screencap -p > r.png; tesseract r.png - -l rus+eng --psm 11 2>/dev/null | grep -v '^ *$' > u.txt; }
 # SkMate Lite на экране: в обычном SkMate есть заголовок «Ваши каналы» и «Поиск: Все каналы»
@@ -16,16 +16,16 @@ for t in re.findall(r'<node [^>]*>',open('u.xml',encoding='utf8',errors='ignore'
         b=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',t)[1]))); print((b[0]+b[2])//2,(b[1]+b[3])//2); break
 Q
 ); echo "  tap $1 -> ${xy:-none}"; [ -n "$xy" ] && adb shell input tap $xy; sleep 1.5; }
-start(){ for i in 1 2 3 4 5 6 7 8; do adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -p $P >/dev/null 2>&1 || true; adb shell monkey -p $P -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1; sleep 4; adb shell dumpsys window windows | grep -E "mCurrentFocus|mFocusedApp" | grep -q $P && return 0; sleep 5; done; echo "  FAIL приложение не запустилось"; bad=$((bad+1)); }
+start(){ for i in 1 2 3 4 5 6 7 8; do adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -p $P >/dev/null 2>&1 || true; adb shell monkey -p $P -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1; sleep 4; adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" | grep -q $P && return 0; sleep 5; done; echo "  FAIL приложение не запустилось"; bad=$((bad+1)); }
 popups(){ for i in 1 2 3; do dump > u.txt; if grep -qE 'Больше не напоминать|not remind' u.txt; then tap 'Больше не напоминать|not remind'; elif grep -qE '^Позже$|^Later$' u.txt; then tap '^Позже|^Later'; else return 0; fi; sleep 1; done; }
 gear(){ local y; for y in 693 766; do adb shell input tap 45 $y; sleep 3; dump > u.txt; grep -qE 'Вид экрана|Screen layout' u.txt && return 0; k 4; sleep 2; k 21 21; done; }
 seen(){ local re=$2; for i in $(seq 15); do tail -1 seen.txt | grep -qE "$re" && { echo "  ok   $1"; return 0; }; sleep 1; done; bad=$((bad+1)); echo "  FAIL $1 | $(tail -2 seen.txt)"; }
 frames(){ adb exec-out screencap -p > a.png; sleep 1; adb exec-out screencap -p > b.png; cmp -s a.png b.png && { bad=$((bad+1)); echo "  FAIL $1: картинка стоит"; } || echo "  ok   $1: картинка идёт"; }
-timeout 300 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; ok=0; for i in $(seq 60); do if [ "$(adb shell getprop persist.sys.locale | tr -d '\r')" = ru-RU ] && adb shell pm path android 2>/dev/null | grep -q package && adb shell dumpsys window windows 2>/dev/null | grep -q mCurrentFocus; then ok=$((ok+1)); else ok=0; fi; [ $ok -ge 8 ] && break; sleep 3; done; echo "система спокойна: $ok"
+timeout 300 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; ok=0; for i in $(seq 60); do if [ "$(adb shell getprop persist.sys.locale | tr -d '\r')" = ru-RU ] && adb shell pm path android 2>/dev/null | grep -q package && adb shell dumpsys window 2>/dev/null | grep -q mCurrentFocus; then ok=$((ok+1)); else ok=0; fi; [ $ok -ge 8 ] && break; sleep 3; done; echo "система спокойна: $ok"
 adb shell dumpsys webviewupdate | head -8; adb shell pm list packages | grep -i webview
 [ $PART = noview ] && for w in com.google.android.webview com.android.webview com.android.chrome; do adb shell pm uninstall --user 0 $w; adb shell pm disable-user --user 0 $w; done; [ $PART = noview ] && { adb root; sleep 3; adb wait-for-device; adb shell pm list packages | grep -iE "webview|chrome"; }
-FIRST=f/old.apk
-for i in 1 2 3 4 5 6; do adb install -r $FIRST && break; sleep 10; done; adb shell pm path $P | grep -q package || { echo "нет приложения"; exit 1; }; adb root >/dev/null; sleep 4; adb wait-for-device; U=$(adb shell stat -c %u /data/data/$P | tr -d '\r'); adb shell "mkdir -p /data/data/$P/shared_prefs; echo '<map><string name=\"mode\">TV</string></map>' > /data/data/$P/shared_prefs/device_mode.xml; chown -R $U:$U /data/data/$P/shared_prefs; chmod 771 /data/data/$P/shared_prefs; chmod 660 /data/data/$P/shared_prefs/device_mode.xml; restorecon -R /data/data/$P/shared_prefs; cat /data/data/$P/shared_prefs/device_mode.xml"
+FIRST=f/old.apk; [[ $PART = eng-* ]] && { FIRST=f/p21.apk; [ $ENG = clean ] && FIRST=f/new.apk; echo off > engmode; }
+for i in 1 2 3 4 5 6; do { adb install -r -g $FIRST || adb install -r $FIRST; } && break; sleep 10; done; adb shell pm path $P | grep -q package || { echo "нет приложения"; exit 1; }; adb root >/dev/null; sleep 4; adb wait-for-device; U=$(adb shell stat -c %u /data/data/$P | tr -d '\r'); adb shell "mkdir -p /data/data/$P/shared_prefs; echo '<map><string name=\"mode\">TV</string></map>' > /data/data/$P/shared_prefs/device_mode.xml; chown -R $U:$U /data/data/$P/shared_prefs; chmod 771 /data/data/$P/shared_prefs; chmod 660 /data/data/$P/shared_prefs/device_mode.xml; restorecon -R /data/data/$P/shared_prefs; cat /data/data/$P/shared_prefs/device_mode.xml"
 adb logcat -c; start; sleep 8
 for i in $(seq 8); do dump | grep -q 'Принять\|Accept\|Agree' && break; sleep 2; done; shot first
 tap '^Принять|^Accept|^Agree'; sleep 2; tap 'Добавить плейлист|Add playlist'; dump | grep -qE 'Вручную|Manual' || { sleep 3; tap 'Добавить плейлист|Add playlist'; }; tap '^Вручную|^Manual'
@@ -50,6 +50,25 @@ if [[ $PART = long-* ]]; then
 elif [[ $PART = slow-* ]]; then
   tap '^Канал 1 '; open_; sleep 5; k 166; sleep 4; k 166; sleep 1; k 166; sleep 13; shot slow4; frames "медленный 4"
   k 166; sleep 14; shot slow5; frames "медленный 5"; k 166; sleep 20; shot slow6; frames "медленный 6"
+elif [[ $PART = eng-* ]]; then
+  D=/data/data/$P/no_backup/engine; EXT=/sdcard/Android/data/$P/files
+  ls_(){ echo "  файлы $1: $(adb shell "ls -lR $D 2>/dev/null" | tr -d '\r' | grep -E 'so|part' | awk '{print $1,$5,$NF}' | tr '\n' ';')"; }
+  who(){ adb logcat -d -s $TAG:I | tr -d '\r' | grep -oE 'system player: opening|open timing: queue' | tail -1; }
+  go(){ adb shell am force-stop $P; echo "count STEP $1" >> srv.txt; echo "== $1 ($(cat engmode))"; adb logcat -c; start; sleep ${2:-10}; popups; [ $(plays) -gt 0 ] || { tap '^Канал 1 '; open_; }; sleep 3; k 166; sleep 6; k 166; sleep 7; shot "$1"; frames "$1"; echo "  плеер: $(who) | кадр: $(adb logcat -d -s $TAG:I | grep -oE 'zap key press to first frame [0-9]+' | grep -oE '[0-9]+$' | tr '\n' ' ')"; adb logcat -d | grep -iE 'libVLC (is not|has come|would|download)|subtitle fonts' | cut -c1-260 | tail -5; ls_ "$1"; adb logcat -d -b crash | grep -A12 "$P" | head -20; }
+  want(){ [[ "$(who)" = $2* ]] && echo "  ok   $1" || { bad=$((bad+1)); echo "  FAIL $1: $(who)"; }; }
+  here(){ local i; for i in $(seq 40); do adb shell "ls $D/*/libvlcjni.so" 2>/dev/null | grep -q '^/' && { echo "  ok   файл на месте, $((i*3)) с"; return 0; }; sleep 3; done; bad=$((bad+1)); echo "  FAIL файл не пришёл"; ls_ late; }
+  adb shell "mkdir -p $EXT; echo http://10.0.2.2:8010/a/ > $EXT/engine-test-url.txt; echo http://10.0.2.2:8010/b/ >> $EXT/engine-test-url.txt; chmod 777 $EXT; chmod 666 $EXT/engine-test-url.txt; chown $U $EXT/engine-test-url.txt; ls -l $EXT" | tail -3
+  go none; want 'без файла играет системный' 'system player'
+  echo cut > engmode; go cut 30; sleep 25; ls_ "после обрыва"; want 'при обрыве играет системный' 'system player'
+  echo bad > engmode; go bad 12; sleep 35; ls_ "битый"; adb shell "ls $D/*/libvlc.so" 2>/dev/null | grep -q '^/' && { bad=$((bad+1)); echo "  FAIL битый файл встал на место"; } || echo "  ok   битый файл не принят"
+  echo ok > engmode; go good 10; frames 'пока качается'; here; sleep 25; shot come; frames 'после закачки'
+  go vlc; want 'файл на месте, играет libVLC' 'open timing'
+  adb shell 'for i in 1 2 3 4 5 6; do input keyevent 167; done'; sleep 9; frames 'листание на libVLC'
+  J=$(adb shell "ls $D/*/libvlcjni.so" | tr -d '\r'); Z=$(adb shell stat -c %s $J | tr -d '\r'); adb shell "chmod 600 $J; dd if=/dev/zero of=$J bs=$Z count=1 2>/dev/null; chown $U:$U $J; chmod 400 $J; restorecon $J"; echo off > engmode
+  go spoiled; want 'испорчен на диске, играет системный' 'system player'
+  adb shell am force-stop $P; adb shell "rm -rf $D"; F=$(adb shell df -k /data | tail -1 | awk '{print $4}' | tr -d '\r'); echo "  свободно ${F}K"; adb shell "fallocate -l $(( (F-60000)*1024 )) /data/local/tmp/fill || dd if=/dev/zero of=/data/local/tmp/fill bs=1048576 count=$(( F/1024-60 )) 2>/dev/null"; adb shell df -k /data | tail -1; echo ok > engmode
+  go nospace 25; want 'мало места, играет системный' 'system player'; adb shell rm -f /data/local/tmp/fill
+  grep -E 'engine|STEP' srv.txt | sed 's/^/  /' | head -60
 elif [[ $PART = pair-* ]]; then
   # The same emulator, the versions in turn and back, so a slow machine is slow for all of them.
   sleep 75
@@ -88,7 +107,7 @@ else
   k 167; sleep 12; shot back9; frames "назад на 9"
   k 23; sleep 9; a=$(plays); k 167; sleep 6; [ $(plays) -gt $a ] && echo "  ok   CH- после панели" || echo "  ВНИМАНИЕ CH- после панели не сработал"; shot afterpanel
   k 4; sleep 4; shot pane0; frames "окошко после выхода"; k 19; sleep 9; shot pane; frames "окошко соседнего"
-  echo "pane restart" ; adb shell am force-stop $P; start; sleep 14; popups; tap '^Канал 1 '; k 23; sleep 5; [ $(adb shell dumpsys window windows | grep -c mCurrentFocus) -gt 0 ]; k 20; sleep 13; shot pane-silent; frames "окошко, сервер молчит"
+  echo "pane restart" ; adb shell am force-stop $P; start; sleep 14; popups; tap '^Канал 1 '; k 23; sleep 5; [ $(adb shell dumpsys window | grep -c mCurrentFocus) -gt 0 ]; k 20; sleep 13; shot pane-silent; frames "окошко, сервер молчит"
 fi
 grep 'offset=' srv.txt | head -6 | sed 's/^/  srv /'; lg > out/live.txt; cut -c1-230 out/live.txt | head -260; grep offset= srv.txt | head -5
 echo ------ server; cp srv.txt out/ 2>/dev/null; grep -v ':8000' srv.txt | awk '!/ask .live.*m3u8/ || c[$2 $5 $6]++<4' | head -90
