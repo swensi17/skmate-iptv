@@ -136,10 +136,10 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     if (!p) { bar.story(words.noGuide); return; }
     const id = c.id;
     let known = false;
-    bar.story(p.title);
+    bar.story("");
     // The app answers only when it has something: silence is said in words, not left as a bare title.
-    after("about", ABOUT_MS, () => { if (story && !known && host.play().id === id) bar.story(`${p.title}\n${words.noAbout}`); });
-    host.details(id, p, safe((d) => { if (story && d.text && host.play().id === id) { known = true; bar.story(`${p.title}\n${d.text}`); } }));
+    after("about", ABOUT_MS, () => { if (story && !known && host.play().id === id) bar.story(words.noAbout); });
+    host.details(id, p, safe((d) => { if (story && d.text && host.play().id === id) { known = true; bar.story(d.text); } }));
   };
   const hideBar = (): void => { barTill = 0; story = false; bar.story(null); paintBar(); };
 
@@ -179,7 +179,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     screen.fit(prefs.get(), w, h, scale, l, t);
     // Read from the sofa: a quarter larger than the lists' letters where the screen is wide enough.
     const plain = emOf(w, h, scale * Math.max(0.6, Math.min(1.5, host.popup ? host.popup() : 1)));
-    bar.fit(h, w > h ? Math.max(plain, Math.min(plain * 1.25, w / 34, h / 20)) : plain);
+    bar.fit(w > h ? Math.max(plain, Math.min(plain * 1.25, w / 34, h / 20)) : plain);
     aside();
   };
   /** A list opened by a key: over the picture it is the first page, over a page it takes its place. */
