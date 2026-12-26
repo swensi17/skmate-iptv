@@ -20,7 +20,7 @@ export interface Row {
 }
 export const emptyRow = (): Row => ({ num: "", logo: "", name: "", sub: "", mark: "", icon: "", tail: "", tint: "", chip: "", days: 0, part: -1, on: false, head: false });
 
-interface Line { box: HTMLElement; num: HTMLElement; logo: HTMLElement; body: HTMLElement; name: HTMLElement; sub: HTMLElement; mark: HTMLElement; meter: HTMLElement; done: HTMLElement; src: string; want: string }
+interface Line { box: HTMLElement; num: HTMLElement; logo: HTMLElement; body: HTMLElement; name: HTMLElement; sub: HTMLElement; mark: HTMLElement; meter: HTMLElement; done: HTMLElement; src: string; want: string; look: string }
 
 /**
  * Logos are asked for once the list has rested this long. Every step of a held key puts it off: eighteen pictures read in
@@ -99,7 +99,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     const sub = el("d-sub", body, "span");
     const mark = el("d-mark", box);
     const meter = el("d-meter", box);
-    return { box, num, logo, body, name, sub, mark, meter, done: el("", meter, "b"), src: "", want: "" };
+    return { box, num, logo, body, name, sub, mark, meter, done: el("", meter, "b"), src: "", want: "", look: "" };
   };
   const rest = (): void => { if (timer !== null) clearTimeout(timer); timer = setTimeout(loadLogos, LOGO_REST_MS); };
   const loadLogos = (): void => {
@@ -107,7 +107,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     lines.forEach((l) => {
       if (l.src === l.want) return;
       l.src = l.want;
-      if (l.want) l.logo.className = "d-logo art";
+      if (l.want && l.logo.className !== "d-logo art") l.logo.className = "d-logo art";
       l.logo.style.backgroundImage = l.want ? `url("${l.want.replace(/["\\\n]/g, encodeURIComponent)}")` : "none";
     });
   };
@@ -150,12 +150,11 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     const cls = row.days ? "d-mark d-days" : row.chip ? `d-mark d-key k-${row.chip}` : row.tint ? "d-mark d-swatch" : row.tail ? `d-mark d-ic d-i-${row.tail}` : "d-mark";
     if (l.mark.className !== cls) l.mark.className = cls;
     if (l.mark.style.backgroundColor || row.tint) l.mark.style.backgroundColor = row.tint;
-    flag(l.box, "deep", DEEP.test(row.name) || DEEP.test(row.sub));
-    flag(l.box, "on", row.on); flag(l.box, "head", row.head);
     const wide = row.part >= 0;
-    flag(l.box, "wide", wide); flag(l.box, "tagged", row.days > 0); flag(l.box, "marked", !!row.chip || row.mark.length > 1); flag(l.box, "value", !wide && !!row.sub); flag(l.box, "dot", !!(row.tail || row.tint) || row.mark.length === 1);
+    // One write for all of them: eight, a row at a time, were a third of a page's turn.
+    const look = `${DEEP.test(row.name) || DEEP.test(row.sub) ? " deep" : ""}${row.on ? " on" : ""}${row.head ? " head" : ""}${wide ? " wide" : row.sub ? " value" : ""}${row.days > 0 ? " tagged" : ""}${row.chip || row.mark.length > 1 ? " marked" : ""}${row.tail || row.tint || row.mark.length === 1 ? " dot" : ""}${heads && !row.head && !row.sub ? " solo" : ""}`;
+    if (look !== l.look) { l.look = look; l.box.className = `d-row${look}${l.box.classList.contains("two") ? " two" : ""}${l === picked ? " pick" : ""}`; }
     if (heads) {
-      flag(l.box, "solo", !row.head && !row.sub);
       l.body.style.left = `${pad + (row.head || !icons ? 0 : Math.round(2.1 * em))}px`;
       show(l.logo, !row.head && icons);
     }
@@ -227,7 +226,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
       const other = !!heads !== !!headings;
       heads = headings;
       if (heads) starts = pagesOf(n, lines.length || 1, units, heads);
-      if (other) { top = 0; lines.forEach((l) => flag(l.box, "solo", false)); stand(); lines.forEach(place); }
+      if (other) { top = 0; stand(); lines.forEach(place); }
       at = Math.max(0, Math.min(n - 1, cursor));
       // A list without logos has times or dates there: "08:00", "25.12".
       placed = counted;
