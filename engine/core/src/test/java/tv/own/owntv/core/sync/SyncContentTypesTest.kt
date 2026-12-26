@@ -22,6 +22,19 @@ class SyncContentTypesTest {
     }
 
     @Test
+    fun `an M3U list of films only is still read, and counts as synced`() {
+        val films = SourceEntity(
+            name = "m3u", type = SourceType.M3U, url = "http://x",
+            syncLive = false, syncMovies = true, syncSeries = false,
+        )
+        for (asked in listOf(SyncContentTypes(), SyncContentTypes.enabledOf(films), SyncContentTypes.enabledFor(films))) {
+            val effective = asked.effectiveFor(films)
+            assertTrue(effective.hasAny)
+            assertTrue(effective.isCompleteFor(SyncContentTypes.enabledFor(films)))
+        }
+    }
+
+    @Test
     fun `effectiveFor drops Off sections`() {
         val source = SourceEntity(
             name = "x", type = SourceType.XTREAM, url = "http://x",

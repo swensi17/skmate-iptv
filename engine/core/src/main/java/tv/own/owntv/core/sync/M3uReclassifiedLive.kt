@@ -4,6 +4,7 @@ import android.os.SystemClock
 import android.util.Log
 import tv.own.owntv.core.database.dao.CategoryDao
 import tv.own.owntv.core.database.dao.ChannelDao
+import tv.own.owntv.core.database.dao.MovieDao
 import tv.own.owntv.core.model.MediaType
 
 /**
@@ -42,6 +43,20 @@ internal object M3uReclassifiedLive {
                 .forEach { categoryDao.deleteByRemoteIds(sourceId, MediaType.LIVE, it) }
         }
         Log.i(TAG, "M3U reclassified live prune sourceId=$sourceId removed=${stale.size} ms=${SystemClock.elapsedRealtime() - start}")
+        return stale.size
+    }
+
+    /** The same for films whose entry now arrives as an episode or a channel. */
+    suspend fun pruneMovies(
+        sourceId: Long,
+        seenMovies: Set<String>,
+        seenLive: Set<String>,
+        seenAsEpisode: Set<String>,
+        movieDao: MovieDao,
+    ): Int {
+        val stored = movieDao.remoteIdsForSource(sourceId)
+        val stale = staleKeys(stored, seenMovies, seenLive) + staleKeys(stored, seenMovies, seenAsEpisode)
+        stale.chunked(SyncSupport.QUERY_CHUNK).forEach { movieDao.deleteByRemoteIds(sourceId, it) }
         return stale.size
     }
 }

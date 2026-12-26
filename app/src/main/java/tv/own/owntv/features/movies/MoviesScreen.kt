@@ -98,6 +98,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.live.displayLabel
@@ -135,6 +136,9 @@ import tv.own.owntv.ui.format.localizedInteger
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.shell.sideKey
 import tv.own.owntv.features.shell.towardsMenu
+
+/** How long a folder just opened is given to bring its titles before the cursor goes to the search. */
+private const val FOLDER_READ_MS = 3_000L
 
 @Composable
 fun MoviesScreen(
@@ -182,6 +186,16 @@ fun MoviesScreen(
         DisposableEffect(pinned) {
             vm.lock(pinned)
             onDispose { vm.unlock() }
+        }
+    }
+    // The groups of an M3U playlist as folders; the titles of one come after it is opened.
+    val contentFocus = remember { mutableStateOf(false) }
+    val fromFolder = remember { mutableStateOf(false) }
+    if (lockedKey == null) {
+        val folders = rememberVodFolders(vm, contentFocus, fromFolder)
+        if (folders != null) {
+            VodFolders(folders, contentFocus, onChildFocused, restoreFocus, onRestored, onEntryHook, modifier)
+            return
         }
     }
     val refetchingTmdbMessage = stringResource(R.string.content_refetching_tmdb)
@@ -441,6 +455,14 @@ fun MoviesScreen(
         }
     }
 
+    // A folder was opened: its first title, once the titles are read.
+    LaunchedEffect(Unit) {
+        if (!fromFolder.value) return@LaunchedEffect
+        fromFolder.value = false
+        kotlinx.coroutines.withTimeoutOrNull(FOLDER_READ_MS) { snapshotFlow { movies.itemCount }.first { it > 0 } }
+        focusTitles()
+    }
+
     // The way in from the rail: Separate lands on the open category in the column (as Live TV's
     // Separate panels), Cinematic on the title the hero shows. The shell's focus restorer would
     // otherwise return to whatever had focus last, such as the search field.
@@ -609,7 +631,7 @@ fun MoviesScreen(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .onFocusChanged { if (it.hasFocus) onChildFocused() },
+            .onFocusChanged { contentFocus.value = it.hasFocus; if (it.hasFocus) onChildFocused() },
     ) {
         // Horizontal geometry is a fraction of the 1920 design width, so every zoom reflows.
         val screenW = maxWidth

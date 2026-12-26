@@ -4,6 +4,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -45,6 +46,7 @@ class LiveTimeshiftTest {
         val effectiveStart: (Long) -> Long = { it },
         /** How far the live picture trails the clock. */
         var liveLagMs: Long? = null,
+        coalesceMs: Long = 20,
     ) {
         val scope = CoroutineScope(Dispatchers.Default)
         var now = 1_000_000_000L
@@ -60,7 +62,7 @@ class LiveTimeshiftTest {
             },
             onLiveEdge = { liveEdgeRequests++ },
             nowMs = { now },
-            coalesceMs = 20,
+            coalesceMs = coalesceMs,
             tickMs = 10,
             liveLagMs = { liveLagMs },
         )
@@ -116,6 +118,15 @@ class LiveTimeshiftTest {
         assertEquals(h.now - 138_000L, h.loads.last().first)
         // And "behind live" is measured against that picture: the archive at its start is 2 min behind it.
         h.await("the counter") { h.timeshift.offsetSec.value == 120 }
+        h.stop()
+    }
+
+    @Test
+    fun `a return to a channel's archive opens it without waiting for more presses`() {
+        val h = Harness(coalesceMs = 60_000)
+        h.timeshift.beginAt(channel, 900, atOnce = true)
+        h.await("the load") { h.loads.isNotEmpty() }
+        assertEquals(h.now - 900_000L, h.loads.single().first)
         h.stop()
     }
 
@@ -248,6 +259,32 @@ class LiveTimeshiftTest {
             h.await("the second load") { h.loads.size == 2 }
             assertEquals(moment, h.loads[1].first)
             assertEquals(0, h.liveEdgeRequests)
+        } finally { h.stop() }
+    }
+
+    @Test
+    fun `whoever sees the rewind end can open the archive again right then`() {
+        val h = Harness()
+        val answers = java.util.concurrent.CopyOnWriteArrayList<Boolean>()
+        try {
+            // Unconfined: told inside the very line that ends the rewind, not some time after it.
+            h.scope.launch(Dispatchers.Unconfined) {
+                h.timeshift.offsetSec.collect { offset ->
+                    val over = offset == null && h.playback.hasError
+                    if (over && answers.isEmpty()) answers += h.timeshift.resume(channel, played = false)
+                }
+            }
+            h.timeshift.beginAt(channel, 3_600)
+            h.await("the archive to load") { h.loads.size == 1 && h.timeshift.watchingWallMs.value != null }
+            h.playback.positionMs = 600_000
+            h.now += 600_000
+            val moment = h.loads[0].first + 600_000
+            h.await("the clock to follow") { h.timeshift.watchingWallMs.value == moment }
+            h.playback.hasError = true
+            h.await("the answer") { answers.isNotEmpty() }
+            assertTrue(answers.first())
+            h.await("the second load") { h.loads.size == 2 }
+            assertEquals(moment, h.loads[1].first)
         } finally { h.stop() }
     }
 

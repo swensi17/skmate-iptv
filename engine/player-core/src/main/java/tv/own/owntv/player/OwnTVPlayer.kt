@@ -67,6 +67,8 @@ data class TrackOption(
     val labelKind: TrackLabelKind = TrackLabelKind.AUDIO,
     /** The engine that lists it can play it. The system player also lists the sound tracks the box cannot decode. */
     val playable: Boolean = true,
+    /** What the sound is, "5.1 · Dolby Digital": the line under the name ([SoundTrackText.detail]). */
+    val detail: String? = null,
 )
 
 /** Image-based subtitle codecs. They carry no text, so the app-drawn (direct render) overlay can't show
@@ -2944,6 +2946,30 @@ class OwnTVPlayer(
         scope.launch { vodEngineStore.migrateKey(url, stableKey) }
     }
 
+    /**
+     * A live server silent for [openingMs] under the default name is asked once more under the other one, and
+     * once more under the default when that name is met with silence too ([SilentServerRetry]). True: reopened.
+     */
+    private fun retrySilentServer(openingMs: Long): Boolean {
+        val url = currentUrl ?: return false
+        if (item.silentUaRetry) {
+            if (openingMs < SilentServerRetry.OTHER_NAME_MS) return false
+            item.silentUaRetry = false
+            item.uaFallbackPending = false
+            currentUserAgent = null
+        } else {
+            val asked = currentUserAgent != null || item.triedUaFallback || load.lastMpvError != null
+            if (asked || openingMs < SilentServerRetry.SILENT_MS || !LiveStreamQuirks.defaultUserAgentUnproven(url)) return false
+            item.silentUaRetry = true
+            item.triedUaFallback = true
+            item.uaFallbackPending = true
+            currentUserAgent = HttpClient.FALLBACK_USER_AGENT
+        }
+        LiveDiagnosticsLog.event("mpv: no answer after ${openingMs}ms — asking again under another player name")
+        loadUrl(url, currentMetaSnapshot(), isLive = true, startPositionMs = 0L, resetRetries = false)
+        return true
+    }
+
     private fun loadUrl(
         url: String,
         meta: MediaMeta,
@@ -3403,6 +3429,7 @@ class OwnTVPlayer(
                     if (gen != loadGeneration || !isLiveContent) return@launch
                     if (load.expectingPlayback) {
                         val openingMs = android.os.SystemClock.elapsedRealtime() - load.loadStartTime
+                        if (retrySilentServer(openingMs)) return@launch
                         if (openingMs >= LIVE_OPEN_TIMEOUT_MS) {
                             // Only bound the silent hang here. The `.ts`↔`.m3u8` switch belongs to the
                             // END_FILE ladder, which already owns `item.triedAltFormat`; flipping the format
@@ -4620,6 +4647,8 @@ class OwnTVPlayer(
                     lang = lang,
                     typeIndex = typeIndex,
                     labelKind = if (type == "sub") TrackLabelKind.SUBTITLE else TrackLabelKind.AUDIO,
+                    detail = SoundTrackText.detail(codec, m.getPropertyInt("track-list/$i/demux-channel-count"))
+                        .takeIf { type == "audio" },
                 ),
             )
             typeIndex++
@@ -5022,9 +5051,12 @@ class OwnTVPlayer(
                 // A load that only succeeded once the fallback identity was tried is the proof that this
                 // panel blocklists the default User-Agent. Record it panel-wide (session-only) so every
                 // other channel here — either engine — opens first time instead of repeating the failure.
+                item.silentUaRetry = false
                 if (item.uaFallbackPending) {
                     item.uaFallbackPending = false
                     currentUrl?.let { LiveStreamQuirks.rememberBlocksDefaultUserAgent(it) }
+                } else if (currentUserAgent == null) {
+                    currentUrl?.let { LiveStreamQuirks.rememberAnswersDefaultUserAgent(it) }
                 }
                 _audioTrackList.value = queryTracks("audio")
                 _subTrackList.value = queryTracks("sub")
@@ -5707,6 +5739,8 @@ internal data class ItemState(
     /** That retry is in flight: if it loads, the panel really was refusing the default identity, and the
      *  lesson is recorded panel-wide in `LiveStreamQuirks`. */
     @field:Volatile var uaFallbackPending: Boolean = false,
+    /** That retry was made because the server said nothing at all, not because it refused. */
+    @field:Volatile var silentUaRetry: Boolean = false,
     /** T_OPEN first-strike: a hung open gets ONE silent hard-reset + reload of the same item before any
      *  error is shown. Covers auto-play advancing while the provider still holds the previous episode's
      *  connection slot. */

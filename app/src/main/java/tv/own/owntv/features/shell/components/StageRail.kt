@@ -183,12 +183,9 @@ fun StageRail(
         selected == MainSection.SEARCH || selected in visibleSections -> selected
         else -> StageRailOrder.firstOrNull { it in visibleSections } ?: MainSection.MORE
     }
-    // TV-box style: the channels are Home (the Live TV screen). Films and series are always
-    // there, right after Sport: with no library in the playlist their screen says where one comes from.
+    // TV-box style: the channels are Home (the Live TV screen).
     val items = if (tvBox) {
-        val shown = TvBoxRailOrder.filter {
-            it == MainSection.SEARCH || it in TvBoxAlwaysShown || it in visibleSections
-        }
+        val shown = TvBoxRailOrder.filter { it == MainSection.SEARCH || it in visibleSections }
         (shown + MainSection.MORE).filter { it !in TvBoxHiddenSections }
     } else {
         StageRailOrder.filter { it == MainSection.SEARCH || it in visibleSections } + MainSection.MORE
@@ -582,9 +579,6 @@ private val TvBoxRailOrder = listOf(
     MainSection.LIVE_TV, MainSection.SPORTS, MainSection.MOVIES, MainSection.SERIES,
     MainSection.EPG, MainSection.SEARCH,
 )
-
-/** Shown in the TV-box menu whatever the playlist holds (an empty one says how to get a library). */
-private val TvBoxAlwaysShown = setOf(MainSection.MOVIES, MainSection.SERIES)
 
 /**
  * Whether a screen's own panel (Live TV's categories) is open beside the menu: then the menu is a plain

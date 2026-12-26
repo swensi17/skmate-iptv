@@ -1,6 +1,8 @@
 package tv.own.owntv.player
 
 import java.util.concurrent.ConcurrentHashMap
+import tv.own.owntv.core.network.HttpClient
+import tv.own.owntv.core.timeshift.TimeshiftServer
 
 /**
  * Per-provider live-stream quirks learned at runtime, shared by both engines.
@@ -120,6 +122,7 @@ object LiveStreamQuirks {
     private val tolerantDemuxStreams = urlLessonSet()
     private val softwareArchiveHosts = ConcurrentHashMap.newKeySet<String>()
     private val uaBlockingHosts = ConcurrentHashMap.newKeySet<String>()
+    private val uaAnsweringHosts = ConcurrentHashMap.newKeySet<String>()
     private val providerMessages = ConcurrentHashMap<String, Pair<Int, String>>()
 
     /** Record that [url]'s host serves HLS even when its advertised URL says `.ts`. */
@@ -329,6 +332,19 @@ object LiveStreamQuirks {
 
     fun blocksDefaultUserAgent(url: String): Boolean = hostKey(url) in uaBlockingHosts
 
+    /** The name to ask [url] with when neither the playlist nor the settings give one. */
+    fun defaultUserAgent(url: String): String =
+        if (blocksDefaultUserAgent(url)) HttpClient.FALLBACK_USER_AGENT else HttpClient.DEFAULT_USER_AGENT
+
+    /** This panel has answered the default User-Agent: when it is silent it is slow, not refusing the name. */
+    fun rememberAnswersDefaultUserAgent(url: String) {
+        if (!blocksDefaultUserAgent(url)) uaAnsweringHosts += hostKey(url)
+    }
+
+    /** Nothing is known yet of how this panel takes the default User-Agent. The app's own local server is not asked. */
+    fun defaultUserAgentUnproven(url: String): Boolean =
+        !blocksDefaultUserAgent(url) && hostKey(url) !in uaAnsweringHosts && !TimeshiftServer.isLocal(url)
+
     /** The panel's own words for [responseCode], if it gave any this session; null otherwise. */
     fun providerMessage(url: String, responseCode: Int): String? =
         providerMessages[hostKey(url)]?.takeIf { it.first == responseCode }?.second
@@ -339,6 +355,6 @@ object LiveStreamQuirks {
         brokenTimestampStreams.clear(); softwareArchiveHosts.clear()
         noHlsVariantStreams.clear(); noHlsVariantMpvStreams.clear()
         tolerantDemuxStreams.clear()
-        uaBlockingHosts.clear(); providerMessages.clear()
+        uaBlockingHosts.clear(); uaAnsweringHosts.clear(); providerMessages.clear()
     }
 }
