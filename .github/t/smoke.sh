@@ -40,7 +40,7 @@ fi
 APK=${APK:-new}; adb install -r f/$APK.apk; adb logcat -c; start; sleep 14; popups; until_ updated 'Канал 1' 15
 # Настройки › Вид экрана › Дизайн
 for i in 1 2 3; do popups; k 21 21; gear; sleep 3; dump | grep -qE 'Вид экрана|Screen layout' && break; k 4; sleep 2; done; shot settings; for i in 1 2 3 4; do tap '^Вид экрана|Screen layout'; dump > u.txt; grep -qE '^Дизайн' u.txt && break; done; until_ design-row '^Дизайн' 5
-if [ $PART = mem ] || [ $PART = still ]; then [ $DESIGN = lite ] && { tap '^Дизайн'; sleep 2; [ $APK = new ] && tap '^Lite версия'; sleep 4; }
+if [ $PART = mem ] || [ $PART = why ]; then [ $DESIGN = lite ] && { tap '^Дизайн'; sleep 2; [ $APK = new ] && tap '^Lite версия'; sleep 4; }
 else
 tap '^Дизайн'; sleep 1; dump > u.txt; grep -q 'Обычная версия' u.txt && grep -q 'Lite версия' u.txt && echo '  ok   выбор версии' || { bad=$((bad+1)); echo '  FAIL выбора версии нет'; }; shot design-choice; tap '^Lite версия'; sleep 4; shot design-set
 fi
@@ -108,10 +108,14 @@ if [ $PART = rest ]; then
   # 200 быстрых переключений
   a=$(opens); for i in $(seq 40); do adb shell input keyevent 19 19 19 19 19; done; sleep 12; frames "после 200 переключений"; echo "  открыто за 200 нажатий: $(($(opens) - a)), сейчас $(now_), больше всего $(most)"; [ "$(now_)" = 1 ] && yes "осталось одно" || no "осталось $(now_)"; M "после200"; k 165; shot after200
   cp conn.txt out/; adb logcat -d -s DrmDesign | tail -40
-elif [ $PART = still ]; then
-  # Канал просто идёт семь минут: сколько раз плеер сам открыл его заново. DESIGN lite | full
-  if [ $DESIGN = lite ]; then read_; k 20 20 20 23; else for i in 1 2 3; do dump | grep -qE 'Ваши каналы' && break; k 4; sleep 2; done; tap '^Канал 4'; sleep 4; k 23; fi
-  sleep 420; shot still; echo "### $DESIGN"; cat conn.txt; cp conn.txt out/; adb logcat -d | grep -iE 'Live|Player|Exo|mpv|engine' | grep -v chromium | tail -600 > out/player.txt; grep -iE 'reopen|retry|reconnect|switch|fallback|stall|heavy|handover' out/player.txt | tail -30
+elif [ $PART = why ]; then
+  # Из-за чего канал открывается заново: каждый шаг со временем, рядом подключения и журнал плеера. DESIGN lite | full
+  T(){ echo "$(date +%s%3N) = $1" >> conn2.txt; adb shell log -t STEP "$1"; }; : > conn2.txt
+  if [ $DESIGN = lite ]; then read_; k 20 20 20 23; else k 4; adb shell am force-stop $P; start; sleep 14; popups; k 20 20 20 23; sleep 6; k 23; fi
+  T open; sleep 90; shot open; T "ok"; k 23; sleep 15; shot list; T "back"; k 4; sleep 60
+  T "trim-low"; adb shell am send-trim-memory $P RUNNING_LOW; sleep 90; shot after-trim; T "ok"; k 23; sleep 15; T "back"; k 4; sleep 60
+  T "meminfo"; adb shell dumpsys meminfo $P >/dev/null; sleep 40; T "channel up"; k 4; sleep 7; k 19; sleep 100; T "trim-low"; adb shell am send-trim-memory $P RUNNING_LOW; sleep 60; T "screens"; for i in $(seq 8); do read_; done; sleep 30; T end; sleep 1
+  cat conn.txt conn2.txt | sort -n > out/steps.txt; sed -n '/= open/,$p' out/steps.txt; tail -4 conn.txt; adb logcat -d -v epoch > out/logcat.txt; ls -l out/logcat.txt
 elif [ $PART = noview ]; then
   read_; grep -qE 'Меню канала|Все каналы ·' u.txt && { bad=$((bad+1)); echo "  FAIL дизайн открылся без WebView"; }; seen_ back-to-skmate 'Ваши каналы|Настройки'; adb shell pidof $P >/dev/null || { bad=$((bad+1)); echo "  FAIL нет процесса"; }
   adb logcat -d | grep -q "back to the app's own design" && echo "  ok   запись о возврате" || { bad=$((bad+1)); echo "  FAIL нет записи о возврате"; }
