@@ -8098,6 +8098,7 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/SegmentPrefetcher.kt	prefetch start host=${e.uri.host}
 2	log	player-core/src/main/java/tv/own/owntv/player/SegmentPrefetcher.kt	segment too large to hold
 1	technical	player-core/src/main/java/tv/own/owntv/player/SegmentPrefetcher.kt	segment-prefetch
+1	log	player-core/src/main/java/tv/own/owntv/player/SharedLibVlc.kt	libVLC is not here
 1	technical	player-core/src/main/java/tv/own/owntv/player/SharedLibVlc.kt	vlc
 1	technical	player-core/src/main/java/tv/own/owntv/player/SharedLibVlc.kt	vlc-warmup
 1	empty	player-core/src/main/java/tv/own/owntv/player/SmartBuffer.kt	\0
@@ -8253,3 +8254,71 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/VolumeBoost.kt	volume boost failed: ${it.javaClass.simpleName}
 1	log	player-core/src/main/java/tv/own/owntv/player/VolumeBoost.kt	volume boost unavailable: ${it.javaClass.simpleName}
 1	log	player-core/src/main/java/tv/own/owntv/player/ZapTiming.kt	(zap key press to first frame ${it}ms)
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EnginePacks.kt	$id.zip
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EnginePacks.kt	$name-$version-$abi
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EnginePacks.kt	07e229f3f9135a32d1c37c8b6c08382dba866d9f0a0c48eb4cea47734638daee
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EnginePacks.kt	297561796d082657b0a4a3f233cc54ad5010e2209e35fca1e42bd959ba213e0d
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EnginePacks.kt	3.7.7-1
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EnginePacks.kt	45dc18c2b67fb6462e3e69202bef72b6f8395058e77a7cddb6a088be5aa61d89
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EnginePacks.kt	520bbfb9180fb69e1d26da547e3981f4b1f2458ec7f49eed45722ceeb6895f50
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EnginePacks.kt	9aa5f0ba96f5f29b12a6970548c8bc6d6571fec483396534848a407dcd53d892
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EnginePacks.kt	a8c53db84085eebb39a2e2898c74731357d459543282a1306d608b299ff7fafa
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EnginePacks.kt	arm64-v8a
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EnginePacks.kt	armeabi-v7a
+1	url	player-core/src/main/java/tv/own/owntv/player/engine/EnginePacks.kt	https://github.com/swensi17/skmate-iptv/releases/download/engine-vlc-$VLC_VERSION/
+1	url	player-core/src/main/java/tv/own/owntv/player/engine/EnginePacks.kt	https://skmate.uz/engine/
+3	technical	player-core/src/main/java/tv/own/owntv/player/engine/EnginePacks.kt	libvlc.so
+3	technical	player-core/src/main/java/tv/own/owntv/player/engine/EnginePacks.kt	libvlcjni.so
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EnginePacks.kt	vlc
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EnginePacks.kt	x86_64
+3	technical	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	\0
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	$address: ${e.javaClass.simpleName} ${e.message}
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	$address: ${e.message}
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	$total bytes is too much
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	$trouble; $what
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	${lib.name} is not the pinned file
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	${lib.name} is too large
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	${pack.id}.new
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	${pack.id}.part
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	${pack.name}-
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	%02x
+1	protocol	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	Accept-Encoding
+1	protocol	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	Content-Range
+1	protocol	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	Range
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	SHA-256
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	another part was sent
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	bad archive
+1	protocol	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	bytes
+1	protocol	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	bytes=$have-
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	could not be made read-only
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	could not be put in place
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	cut at $done of $total
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	http ${response.code}
+1	protocol	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	identity
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	missing ${wanted.keys}
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	more than $done bytes
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	no folder
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	short archive
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/EngineStore.kt	unknown file inside
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	\0
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	arm
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	arm64
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	arm64-v8a
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	armeabi-v7a
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	c++_shared
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	engine
+1	protocol	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	engine-fetch
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	engine-test-url.txt
+1	protocol	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	engine-tidy
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	http
+1	log	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	libVLC download: ${it.message}
+1	log	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	libVLC has come
+1	log	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	libVLC is not here yet: $outcome ${own.trouble}
+1	log	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	libVLC would not load: ${done.exceptionOrNull()?.message}
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	libvlc.so
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	libvlcjni.so
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	sLoaded
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	the app is not up
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	tries-${EnginePacks.VLC_VERSION}-${CoreBuildInfo.versionCode}
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	vlc_engine
+2	technical	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	x86_64
