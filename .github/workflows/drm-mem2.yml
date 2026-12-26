@@ -1,0 +1,29 @@
+name: DRM mem2
+on:
+  push:
+    branches: [ proverka-drm ]
+    paths: [ ".github/workflows/drm-mem2.yml" ]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  mem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env: { LOGO: png, GUIDE: 1000 }
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        turn: [ 1, 2, 3 ]
+        sets: [ "new:drm:2500:0,new:drm:2500:0:views,new:drm:2500:0:small,new:drm:2500:0:short", "new:drm:2500:1,new:drm:2500:1:buf5,new:drm:2500:1:buf10,new:drm:2500:1:views+small+short+buf10" ]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { pattern: "d-*", path: dl, run-id: 51962654764, github-token: "${{ github.token }}" }
+      - run: for f in dl/*/d.tgz; do tar xzf $f; done; node .github/t/mem.mjs "${{ matrix.sets }}" ${{ matrix.turn }} 1
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "mem2-${{ strategy.job-index }}", path: out }

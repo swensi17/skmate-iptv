@@ -4,12 +4,12 @@ const CHROME = "google-chrome";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2" };
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** open({dist, width, height, dpr, mobile, seed (JS run before the page), ua, args}) -> {ev, key, shot, size, reload, errors, send, close} */
-export async function open({ dist, width = 1920, height = 1080, dpr = 1, mobile = false, seed = "", ua = "", args = [] }) {
+export async function open({ dist, width = 1920, height = 1080, dpr = 1, mobile = false, seed = "", ua = "", args = [], block = null }) {
   const root = path.resolve(dist);
   const srv = http.createServer((q, s) => {
     let f = path.join(root, decodeURIComponent(q.url.split("?")[0])); if (!f.startsWith(root)) { s.writeHead(403); return s.end(); }
     if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, "index.html");
-    if (!fs.existsSync(f)) { s.writeHead(404); return s.end(); }
+    if (block?.test(f) || !fs.existsSync(f)) { s.writeHead(404); return s.end(); }
     s.writeHead(200, { "Content-Type": TYPES[path.extname(f)] ?? "application/octet-stream" }); fs.createReadStream(f).pipe(s);
   });
   await new Promise((r) => srv.listen(0, "127.0.0.1", r));
