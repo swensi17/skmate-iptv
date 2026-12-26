@@ -67,6 +67,8 @@ data class TrackOption(
     val labelKind: TrackLabelKind = TrackLabelKind.AUDIO,
     /** The engine that lists it can play it. The system player also lists the sound tracks the box cannot decode. */
     val playable: Boolean = true,
+    /** What the sound is, "5.1 · Dolby Digital": the line under the name ([SoundTrackText.detail]). */
+    val detail: String? = null,
 )
 
 /** Image-based subtitle codecs. They carry no text, so the app-drawn (direct render) overlay can't show
@@ -4620,6 +4622,8 @@ class OwnTVPlayer(
                     lang = lang,
                     typeIndex = typeIndex,
                     labelKind = if (type == "sub") TrackLabelKind.SUBTITLE else TrackLabelKind.AUDIO,
+                    detail = SoundTrackText.detail(codec, m.getPropertyInt("track-list/$i/demux-channel-count"))
+                        .takeIf { type == "audio" },
                 ),
             )
             typeIndex++

@@ -32,6 +32,8 @@ private val LIVE_ACTIONS = listOf(
     // The archive first: the one thing a long OK on a channel is most often for. A saved order keeps its own.
     MenuActionRef("catchup", R.string.content_catchup),
     MenuActionRef("favourite", R.string.content_add_favourite),
+    MenuActionRef("move", R.string.content_move),
+    MenuActionRef("move_to_category", R.string.content_move_to_category),
     MenuActionRef("rename", R.string.content_rename),
     // The channel's own logo, for a playlist and guide that have none. Listed for the same reason as `record`.
     MenuActionRef("logo", R.string.content_channel_logo),
@@ -52,8 +54,6 @@ private val LIVE_ACTIONS = listOf(
     // television's survived — and it is the only way to *start* a grid from the channel list.
     MenuActionRef("add_to_multiview", R.string.multiview_add_to),
     MenuActionRef("play_external", R.string.content_play_external),
-    MenuActionRef("move", R.string.content_move),
-    MenuActionRef("move_to_category", R.string.content_move_to_category),
     // Only offered inside a category the user created; it takes the channel out of that one alone.
     MenuActionRef("remove_from_category", R.string.content_remove_from_category),
     MenuActionRef("hide", R.string.content_hide_channel),
