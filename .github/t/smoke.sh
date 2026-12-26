@@ -48,7 +48,7 @@ if [ $PART = mem ]; then
   # Память: без видео через минуту, с видео через 1 и 10 минут. DESIGN lite | full, APK new | prev
   read_; shot chosen
   if [ $DESIGN = full ]; then :; fi
-  M(){ { echo "### $1"; adb shell dumpsys meminfo $P; for w in $(adb shell ps -A 2>/dev/null | tr -d '\r' | awk '/webview/{print $2":"$NF}'); do echo "### $1 ${w#*:}"; adb shell dumpsys meminfo ${w%%:*}; done; } > m.txt; cat m.txt >> out/meminfo.txt; shot "$1"; python3 - "$1" <<'Q'
+  M(){ { echo "### $1"; adb shell dumpsys meminfo $P; for w in $(adb shell ps -A 2>/dev/null | tr -d '\r' | awk '/webview|chrome|sandboxed/{print $2":"$NF}'); do echo "### $1 ${w#*:}"; adb shell dumpsys meminfo ${w%%:*}; done; } > m.txt; cat m.txt >> out/meminfo.txt; shot "$1"; python3 - "$1" <<'Q'
 import re,sys
 t=open('m.txt',encoding='utf8',errors='ignore').read(); r=[]
 for b in t.split('### ')[1:]:
@@ -57,9 +57,9 @@ for b in t.split('### ')[1:]:
 print('  память',r)
 Q
   }
-  adb shell am force-stop $P; start; sleep 75; popups; M idle; : > seen.mark; cp seen.txt seen.mark
-  if [ $DESIGN = lite ]; then k 20 20 20 23; else tap '^Канал 4'; sleep 5; k 23; fi; sleep 60; M play1; tail -1 seen.txt | grep -q /live/ && echo '  ok   канал играет' || { bad=$((bad+1)); echo '  FAIL не играет'; }; frames "видео"
-  sleep 535; M play10; frames "видео через 10 минут"; echo "bad=$bad"; exit $bad
+  adb shell am force-stop $P; start; sleep 75; popups; M idle; adb shell ps -A | tail -40 > out/ps.txt
+  if [ $DESIGN = lite ]; then k 20 20 20 23; else k 20 20 20 23; sleep 6; k 23; fi; sleep 60; M play1; tail -1 seen.txt | grep -q /live/ && echo '  ok   канал играет' || { bad=$((bad+1)); echo '  FAIL не играет'; }; frames "видео"
+  if [ $R != 1 ]; then echo "bad=$bad"; exit $bad; fi; sleep 535; M play10; frames "видео через 10 минут"; echo "bad=$bad"; exit $bad
 fi
 if [ $PART = tiles ]; then
   # Снимает само устройство: нажатие, затем кадры через 0,3, 1, 3 и 6 секунд
