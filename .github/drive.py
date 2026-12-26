@@ -452,7 +452,11 @@ def until(f,t):
 def pick(name,root=False):
     """Файл в системном окне выбора: в «Загрузках» или в памяти телефона."""
     model=sh('getprop ro.product.model').strip(); vis=lambda: [x for x in nodes() if x[0]==name]
-    def press(x): b=x[2]; at((b[0]+b[2])/2,(b[1]+b[3])/2,2.5)
+    slow=int(sh('getprop ro.build.version.sdk'))<29
+    def press(x):
+        b=x[2]; X,Y=int((b[0]+b[2])/2),int((b[1]+b[3])/2)
+        # Android 7 считает такое касание мышью: файл открывает двойное
+        sh(f'(input tap {X} {Y} &); sleep 0.12; input tap {X} {Y}' if slow and x[0] in (name,'Download') else f'input tap {X} {Y}'); time.sleep(2.5)
     if int(sh('getprop ro.build.version.sdk'))<29 and not vis():
         m=[x for x in nodes() if x[1]=='More options']
         if m:
@@ -585,7 +589,78 @@ def pins():
         if has('@'+k): tap('@'+k,3); back(); left('раздел '+k,A); note('с раздела на каналы',has('@recording_title') or has('@content_category_browser_title'),words()[:60]); time.sleep(4)
     leaves()
 
-X={'f':files,'e':events,'u':update,'j':pins}
+def importing(url,wait):
+    [key(4) for _ in range(3) if not has('@common_nav_settings')]; tap('@common_nav_settings',3); [swipe(.5,.35,.5,.8,200) for _ in range(6)]; tap('@settings_playlists',3); tap('@setup_add_playlist',3); tap('@mobile_playlist_link'); edit(0,url); keyboard(); tap('@setup_start_import',5)
+    t=until(lambda: has('@settings_playlists') and has('@setup_add_playlist') and not has('@mobile_playlist_link'),wait); print('импорт',url[-12:],t,flush=True); [key(4) for _ in range(3) if not has('@common_nav_settings')]; tap('@search_channels',3)
+def gfx():
+    o=sh('dumpsys gfxinfo '+P); g=lambda k: (re.search(k+r': (\d+)',o) or [0,'-1'])[1]
+    return 'кадров %s, рывков %s, 50/90/95/99: %s/%s/%s/%s мс'%tuple(g(k) for k in ('Total frames rendered','Janky frames','50th percentile','90th percentile','95th percentile','99th percentile'))
+def speed():
+    """Скорость: 2.9.21 и новая сборка по очереди на одном эмуляторе, одни и те же данные."""
+    importing('http://10.0.2.2:8000/big.m3u',240); time.sleep(40); w,h=size(); M=P+'/tv.own.owntv.MainActivity'; mid=w//2
+    pull=lambda n: subprocess.run(['adb','pull','/data/local/tmp/'+n,'out/'+n],capture_output=True)
+    fl=lambda a,b: sh(f'input swipe {mid} {int(h*a)} {mid} {int(h*b)} 90; sleep 0.45')
+    def clean(): sh('dumpsys gfxinfo '+P+' reset')
+    for turn_,(tag,apk) in enumerate((('2.9.21','f/r.apk'),('новая','new.apk'),('2.9.21','f/r.apk'),('новая','new.apk'))):
+        z=subprocess.run(['adb','install','-r','-d',apk],capture_output=True); q=(z.stdout+z.stderr).decode('utf8','replace').strip()[-90:]; print('УСТАНОВКА',tag,q.replace(chr(10),' '),flush=True)
+        if 'Success' not in q: continue
+        launch(); time.sleep(12); sh('am force-stop '+P); sh('cmd package compile -m speed-profile -f '+P,240)
+        c=[]
+        for _ in range(9):
+            sh('am force-stop '+P); time.sleep(2.5); m=re.search(r'TotalTime: (\d+)',sh('am start -W -n '+M)); c.append(int(m[1]) if m else -1); time.sleep(3)
+        print('ЗАМЕР',tag,'холодный запуск, мс:',sorted(c),'середина',sorted(c)[4],flush=True); time.sleep(5)
+        if turn_==0: shot('v-start',False)
+        chip('Все каналы'); clean(); [fl(.75,.3) for _ in range(25)]; print('ЗАМЕР',tag,'список 30 тысяч вниз:',gfx(),flush=True)
+        clean(); [fl(.35,.8) for _ in range(12)]; print('ЗАМЕР',tag,'список вверх:',gfx(),flush=True)
+        if turn_<2: shot('v-list',False)
+        tap('@common_nav_movies',4); clean(); [fl(.75,.35) for _ in range(6)]+[fl(.35,.8) for _ in range(6)]; print('ЗАМЕР',tag,'фильмы:',gfx(),flush=True)
+        tap('@common_nav_settings',3); clean(); [fl(.75,.35) for _ in range(5)]+[fl(.35,.8) for _ in range(5)]; print('ЗАМЕР',tag,'настройки:',gfx(),flush=True)
+        bar=[[x for x in nodes() if x[0]==S[k]][-1][2] for k in ('search_channels','common_nav_movies','common_nav_series','common_nav_settings')]; clean()
+        for k in (0,1,2,3,0,1,2,3): b=bar[k]; sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}; sleep 0.7')
+        print('ЗАМЕР',tag,'разделы:',gfx(),flush=True)
+        tap('@search_channels',3); chip('Общие'); o=[]
+        for i in range(8):
+            f=find(('Матч ТВ 3','Россия 1 HD 2')[i%2])
+            if not f: print('нет канала',words()); break
+            b=f[2]; sh('logcat -c'); sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(5 if i else 9)
+            l=[x for x in sh('logcat -d -v epoch').splitlines() if 'first frame after' in x or 'START' in x]; m=[re.search(r'first frame after (\d+)ms',x) for x in l]; m=[int(x[1]) for x in m if x]; o.append(m[0] if m else -1)
+        print('ЗАМЕР',tag,'первый кадр канала, мс:',o,flush=True); clean()
+        [sw(mid-w*.3*d,h*.75,mid+w*.3*d,h*.75,200,wait=1) for d in (-1,1,-1,1,-1,1)]; print('ЗАМЕР',tag,'свайпы под плеером:',gfx(),flush=True)
+        print('ЗАМЕР',tag,'память:',re.findall(r'TOTAL(?: PSS:)? +(\d+)',sh('dumpsys meminfo '+P))[:1],flush=True)
+        key(4); time.sleep(2); tap('@content_close',3,must=False)
+    # куда уходит время в новой сборке
+    sh('rm -f /data/local/tmp/*.trace'); sh('am force-stop '+P); time.sleep(2); sh('am start -W --sampling 1000 -P /data/local/tmp/start.trace -n '+M); time.sleep(6); sh('am profile stop '+P); time.sleep(3); pull('start.trace')
+    time.sleep(3); chip('Все каналы'); sh('am profile start --sampling 1000 '+P+' /data/local/tmp/list.trace'); [fl(.75,.3) for _ in range(12)]; sh('am profile stop '+P); time.sleep(3); pull('list.trace'); alive('speed')
+LANGS=(('de','Deutsch'),('ar','العربية'),('zh-rCN','简体中文'),('fr','Français'),('ru','Русский'))
+def langs():
+    """Смена языка: строки каждого языка на месте, в том числе после перезапуска."""
+    def top(): [swipe(.5,.35,.5,.8,200) for _ in range(7)]
+    for c,name in LANGS:
+        if not has('@common_nav_settings'): home()
+        tap('@common_nav_settings',3); top(); tap('@settings_language',3); hit=None
+        for k in range(16):
+            hit=[x for x in nodes() if x[0].startswith(name)]
+            if hit: break
+            swipe(.5,.55,.5,.9,200) if k<7 else swipe(.5,.85,.5,.6,300)
+        if not hit: note('язык '+c+' в списке',False,words()); key(4); continue
+        b=hit[-1][2]; at((b[0]+b[2])/2,(b[1]+b[3])/2,5); d=dict(BASE); d.update(strings('-'+c)); S.clear(); S.update(d)
+        if not has('@common_nav_settings'): key(4); time.sleep(2)
+        own=lambda: has('@common_nav_settings') and has('@common_nav_movies'); a=own(); tap('@common_nav_settings',3,must=False); shot('l-'+c,False)
+        sh('am force-stop '+P); launch(); time.sleep(12); b2=own(); shot('l-'+c+'-2',False); note('язык '+c,a and b2,'' if a and b2 else f'сразу {a}, после перезапуска {b2} '+words())
+    alive('langs')
+def watch():
+    """Канал, программа, архив, фильм, поворот."""
+    chip('Общие'); tap('Матч ТВ 3',10); note('канал играет',until(moving,20) is not None); turn(1); note('на боку играет',moving()); shot('w-land',False); turn(0)
+    tap('@common_nav_guide_short',4); tap('@content_epg_yesterday',3); x=find('Х/ф «Осенний марафон»',last=True)
+    if x: b=x[2]; at((b[0]+b[2])/2,(b[1]+b[3])/2,2); tap('@content_epg_watch_start',10); note('архив играет',until(moving,25) is not None); shot('w-archive',False)
+    else: note('архив: передача вчера',False,words())
+    key(4); time.sleep(2); tap('@content_close',2,must=False); tap('@common_nav_movies',4); tap('Осенний марафон 1',4); tap('@content_play',10); note('фильм играет',until(moving,25) is not None); shot('w-film',False); turn(1); note('фильм на боку играет',moving()); turn(0); key(4); time.sleep(2); tap('@content_close',2,must=False); key(4); alive('watch')
+def nonet():
+    """Без сети с холодного запуска: списки на месте, канал честно говорит, сеть вернулась."""
+    sh('svc wifi disable'); sh('svc data disable'); time.sleep(3); sh('am force-stop '+P); launch(); time.sleep(14); shot('n-start',False); note('без сети список на месте',has('Матч ТВ 3') or any('Матч ТВ 3' in x[0] for x in nodes()),words())
+    tap('Матч ТВ 3',35); shot('n-channel',False); note('без сети сказано почему',has('@player_error_title_internet'),words()); sh('svc data enable'); sh('svc wifi enable'); note('сеть вернулась: играет',until(moving,90) is not None); alive('nonet')
+def whole(): step(watch); step(langs); step(nonet)
+X={'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
 for f in ((first,X[part]) if part in X else (first,pageswipes) if part=='q' else (first,cards) if part=='n' else (first,backs2) if part=='m' else (first,backs) if part=='k' else (first,gest) if part=='g' else (first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
 open('out/vibr.txt','w').write(sh('dumpsys vibrator_manager') or sh('dumpsys vibrator'))
 crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); open('out/crash.txt','w').write(crash)

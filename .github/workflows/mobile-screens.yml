@@ -25,6 +25,8 @@ jobs:
           chmod +x gradlew; ./gradlew -q :app:assembleX86_64Release; rm -f "$RUNNER_TEMP/r.ks"
       - uses: actions/upload-artifact@v7
         with: { name: apk, path: app/build/outputs/apk/x86_64/release/*.apk }
+      - uses: actions/upload-artifact@v7
+        with: { name: mapping, path: app/build/outputs/mapping/x86_64Release/mapping.txt }
   phone:
     needs: apk
     runs-on: ubuntu-latest
@@ -33,13 +35,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { p: v, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0, rel: v2.9.21 } }
+          - { p: v, d: { k: normal, l: ru, t: dark, api: 24, f: 1.0, rel: v2.9.21 } }
           - { p: f, d: { k: normal, l: ru, t: dark, api: 24, f: 1.0 } }
           - { p: f, d: { k: normal, l: ru, t: dark, api: 24, f: 1.0, rel: v2.9.21 } }
-          - { p: e, d: { k: normal, l: ru, t: dark, api: 24, f: 1.0 } }
-          - { p: e, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
-          - { p: e, d: { k: small, l: ru, t: dark, api: 34, f: 1.0 } }
-          - { p: e, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0, rel: v2.9.21 } }
-          - { p: g, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
+          - { p: z, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
+          - { p: z, d: { k: normal, l: ru, t: dark, api: 24, f: 1.0 } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v7
