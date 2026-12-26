@@ -13,8 +13,9 @@ export function slide(e: HTMLElement, x: number, y: number, seconds: number): vo
 /**
  * One line that is longer than its box goes past like a news line: it stands, runs to its last letter, stands and
  * begins again. A line that fits never moves. What is in [inner] is written by the caller, then told by [run].
+ * [pace]: heights of the line a second.
  */
-export function makeTicker(box: HTMLElement) {
+export function makeTicker(box: HTMLElement, pace = 2.2) {
   const inner = el("d-tick", box, "i");
   let timer: ReturnType<typeof setTimeout> | null = null, said = "";
   const stop = (): void => {
@@ -29,7 +30,7 @@ export function makeTicker(box: HTMLElement) {
     flag(box, "roll", true);
     const far = inner.offsetWidth - room;
     if (far <= 1) { flag(box, "roll", false); return; }
-    const seconds = Math.max(1, Math.round((far / Math.max(1, 2.2 * inner.offsetHeight)) * 10) / 10);
+    const seconds = Math.max(1, Math.round((far / Math.max(1, pace * inner.offsetHeight)) * 10) / 10);
     slide(inner, getComputedStyle(box).direction === "rtl" ? far : -far, 0, seconds);
     timer = setTimeout(() => { const words = said; stop(); said = words; timer = setTimeout(go, WAIT_MS); }, seconds * 1000 + END_MS);
   };
