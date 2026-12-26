@@ -1289,8 +1289,8 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> 秒</item>
     </plurals>
     <string name="settings_design">介面設計</string>
-    <string name="settings_design_description">頻道和播放器的外觀。DRM 是畫面上的簡潔清單，可從其選單返回。</string>
-    <string name="settings_design_failed">DRM 介面無法開啟，已切換至 SkMate</string>
+    <string name="settings_design_description">頻道和播放器的外觀。SkMate Lite 是畫面上的簡潔清單，可從其選單返回。</string>
+    <string name="settings_design_failed">SkMate Lite 介面無法開啟，已切換至 SkMate</string>
     <string name="settings_live_layout">電視直播版面</string>
     <string name="settings_live_layout_description">分類以側欄開啟，或一律顯示</string>
     <string name="settings_live_layout_stage">舞台</string>
