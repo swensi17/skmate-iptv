@@ -3,4 +3,7 @@
     <string name="content_search_channels">Rechercher des chaînes…</string>
     <string name="content_search_movies">Rechercher des films…</string>
     <string name="content_search_series">Rechercher des séries…</string>
+    <string name="settings_live_key_action_as_press">Comme un appui court</string>
+    <string name="settings_ch_nav_one_screen">Un écran</string>
+    <string name="settings_remote_action_channel_guide">Programme et archives de la chaîne</string>
 </resources>

@@ -277,8 +277,13 @@ object ChNavLimits {
     const val HARD_MAX = 1000
     /** Above this value the settings UI shows an advisory warning (high skips overshoot short lists). */
     const val WARN_THRESHOLD = 50
-    /** Default per-direction skip (single CH+/- press moves this many items). */
+    /** Skip in a list that cannot say how many rows it shows. */
     const val DEFAULT_SKIP = 10
+
+    /** The usual skip: as many items as the list shows at once. Never stored, so a number is always the viewer's. */
+    const val PAGE = 0
+
+    fun skipOf(stored: Int?): Int = (stored ?: PAGE).coerceIn(PAGE, HARD_MAX)
 }
 
 /** How long a channel's info stays on screen before it hides by itself. */
@@ -426,6 +431,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val VOD_NETWORK_TIMEOUT_SECS = intPreferencesKey("vod_network_timeout_secs")
         val VOD_RECONNECTS = intPreferencesKey("vod_reconnects")
         val AUDIO_PASSTHROUGH = booleanPreferencesKey("audio_passthrough")
+        val AUDIO_DIRECT = booleanPreferencesKey("audio_direct")
         val NIGHT_MODE = booleanPreferencesKey("night_mode")
         val VOLUME_LEVELLING = booleanPreferencesKey("volume_levelling")
         val MAX_VIDEO_HEIGHT = intPreferencesKey("max_video_height")
@@ -639,7 +645,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val SHEET_COUNTS = booleanPreferencesKey("sheet_counts")
         // CH+- key paging for browse panels (Live/Movies/Series: category rail + item list/grid).
         // Master toggle + a per-direction skip count (CH+ toward first, CH− toward last). Counts are
-        // clamped to [1, CH_NAV_HARD_MAX] on write; the UI warns above CH_NAV_WARN_THRESHOLD.
+        // clamped to CH_NAV_HARD_MAX on write; absent = a screen at a time; warns above CH_NAV_WARN_THRESHOLD.
         val CH_NAV_ENABLED = booleanPreferencesKey("ch_nav_enabled")
         val CH_NAV_UP_SKIP = intPreferencesKey("ch_nav_up_skip")
         val CH_NAV_DOWN_SKIP = intPreferencesKey("ch_nav_down_skip")
@@ -1869,8 +1875,15 @@ class SettingsRepository(private val context: Context, private val localeStore: 
      *  play it (on, as before). Off: decoded in the app. mpv always decodes. */
     val audioPassthrough: Flow<Boolean> = prefsFlow { it[Keys.AUDIO_PASSTHROUGH] ?: true }
 
-    suspend fun setAudioPassthrough(enabled: Boolean) {
-        context.dataStore.edit { it[Keys.AUDIO_PASSTHROUGH] = enabled }
+    /** The viewer's own "straight to the amplifier": channels and films alike, where the output takes the format.
+     *  Off until turned on; [audioPassthrough] is what a film did before anybody chose. */
+    val audioDirect: Flow<Boolean> = prefsFlow { it[Keys.AUDIO_DIRECT] ?: false }
+
+    suspend fun setAudioDirect(enabled: Boolean) {
+        context.dataStore.edit {
+            it[Keys.AUDIO_DIRECT] = enabled
+            it[Keys.AUDIO_PASSTHROUGH] = enabled
+        }
     }
 
     /** Night mode: loud passages are turned down and quiet ones up. Off by default. */
@@ -2080,24 +2093,25 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     }
 
     // --- CH+- key paging (browse panels): master toggle + per-direction skip counts ---
-    // Clamped to [1, ChNavLimits.HARD_MAX] on write so an accidental huge value can never persist.
+    // Clamped to ChNavLimits.HARD_MAX on write so an accidental huge value can never persist.
     val chNavEnabled: Flow<Boolean> = prefsFlow { it[Keys.CH_NAV_ENABLED] ?: true }
     suspend fun setChNavEnabled(enabled: Boolean) {
         context.dataStore.edit { it[Keys.CH_NAV_ENABLED] = enabled }
     }
     /** CH+ skip count (jumps this many items toward the first item). */
     val chNavUpSkip: Flow<Int> = prefsFlow {
-        (it[Keys.CH_NAV_UP_SKIP] ?: ChNavLimits.DEFAULT_SKIP).coerceIn(1, ChNavLimits.HARD_MAX)
+        ChNavLimits.skipOf(it[Keys.CH_NAV_UP_SKIP])
     }
-    suspend fun setChNavUpSkip(n: Int) {
-        context.dataStore.edit { it[Keys.CH_NAV_UP_SKIP] = n.coerceIn(1, ChNavLimits.HARD_MAX) }
-    }
+    suspend fun setChNavUpSkip(n: Int) = setSkip(Keys.CH_NAV_UP_SKIP, n)
     /** CH− skip count (jumps this many items toward the last item). */
     val chNavDownSkip: Flow<Int> = prefsFlow {
-        (it[Keys.CH_NAV_DOWN_SKIP] ?: ChNavLimits.DEFAULT_SKIP).coerceIn(1, ChNavLimits.HARD_MAX)
+        ChNavLimits.skipOf(it[Keys.CH_NAV_DOWN_SKIP])
     }
-    suspend fun setChNavDownSkip(n: Int) {
-        context.dataStore.edit { it[Keys.CH_NAV_DOWN_SKIP] = n.coerceIn(1, ChNavLimits.HARD_MAX) }
+    suspend fun setChNavDownSkip(n: Int) = setSkip(Keys.CH_NAV_DOWN_SKIP, n)
+
+    private suspend fun setSkip(key: Preferences.Key<Int>, n: Int) {
+        val skip = ChNavLimits.skipOf(n)
+        context.dataStore.edit { if (skip == ChNavLimits.PAGE) it.remove(key) else it[key] = skip }
     }
 
     /** Configurable remote shortcuts. An absent key means factory defaults; an empty set means none. */
@@ -3572,7 +3586,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             Keys.AUDIO_PER_CHANNEL,
             Keys.MULTIVIEW_ENABLED, Keys.MULTIVIEW_WARNING_ACCEPTED,
             Keys.RECORDING_RESERVE_CONNECTION, Keys.RECORD_WHAT_IM_WATCHING, Keys.RECORDING_OVER_MOBILE_DATA,
-            Keys.AUDIO_PASSTHROUGH, Keys.NIGHT_MODE, Keys.VOLUME_LEVELLING, Keys.TUNNELED_PLAYBACK,
+            Keys.AUDIO_PASSTHROUGH, Keys.AUDIO_DIRECT, Keys.NIGHT_MODE, Keys.VOLUME_LEVELLING, Keys.TUNNELED_PLAYBACK,
             Keys.TIMESHIFT_ENABLED,
         )
         val floats = listOf(Keys.SUB_SCALE, Keys.SUB_SCALE_MPV, Keys.SUB_SCALE_EXO)
@@ -3652,7 +3666,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     private val deviceSpecificSettings: Set<String> = listOf(
         Keys.LIVE_ENGINE, Keys.VOD_ENGINE, Keys.VOD_PREFER_EXO, Keys.HW_DECODING, Keys.SOFTWARE_DECODE_ABOVE_1080P, Keys.AUTO_FRAME_RATE,
         Keys.AFR_PAUSE_SECS, Keys.AFR_MATCH_RESOLUTION,
-        Keys.PREFER_SDR, Keys.SURROUND_MODE, Keys.SURROUND_SOUND, Keys.AUDIO_PASSTHROUGH,
+        Keys.PREFER_SDR, Keys.SURROUND_MODE, Keys.SURROUND_SOUND, Keys.AUDIO_PASSTHROUGH, Keys.AUDIO_DIRECT,
         Keys.TUNNELED_PLAYBACK,
     ).map { it.name }.toSet()
 

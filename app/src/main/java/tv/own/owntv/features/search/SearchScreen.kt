@@ -1,5 +1,6 @@
 package tv.own.owntv.features.search
 
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.theme.headlineText
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.theme.stageTone
@@ -24,7 +25,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -96,6 +96,7 @@ import tv.own.owntv.features.shell.components.VodMeta
 import tv.own.owntv.features.shell.components.VodTitleInfo
 import tv.own.owntv.features.shell.components.vodRating
 import tv.own.owntv.features.shell.components.vodRuntime
+import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.components.BlurredPoster
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.format.localizedInteger
@@ -227,10 +228,11 @@ fun SearchScreen(
 
     // A channel shows Live TV's preview: the same guide lookup, and the same 700 ms settle before playing.
     LaunchedEffect(activeChannel?.id, previewOn) {
-        val ch = activeChannel
-        if (ch == null) { liveVm.stopPreview(); return@LaunchedEffect }
+        val pane = SearchPane.of(activeChannel != null, paneFree = previewEnabled, previewSetting = livePreviewSetting)
+        if (pane == SearchPane.STOP) liveVm.stopPreview()
+        val ch = activeChannel ?: return@LaunchedEffect
         liveVm.onChannelFocused(ch)
-        if (!previewOn) return@LaunchedEffect
+        if (pane != SearchPane.PLAY) return@LaunchedEffect
         delay(700)
         liveVm.playPreview(ch)
     }
@@ -413,7 +415,7 @@ fun SearchScreen(
 
         if (showingResults && !shown.isEmpty) {
             val sep = dotSeparator()
-            LazyColumn(
+            ListColumn(
                 state = listState,
                 modifier = Modifier
                     .padding(start = listX, top = if (searching) ResultsTop else 192.mpx, bottom = 80.mpx)
@@ -651,6 +653,9 @@ private fun GroupHeading(text: String, modifier: Modifier = Modifier) {
     )
 }
 
+/** From a result's text to the row's edge: the gap before the end group and the row's own padding. */
+private const val SEARCH_ROW_END = 36
+
 /** `.srow`: 84 high, 18 padding and gap; art, title 21/700, a 16 px muted line, then tags and the playlist mark. Focused = FX. */
 @Composable
 private fun SearchRow(
@@ -670,9 +675,14 @@ private fun SearchRow(
             leading()
             Column(Modifier.weight(1f)) {
                 // The focused row's lines run to their end when they do not fit.
+                // The archive tag sits in the row's top corner: the title stops short of it.
+                val taken = SEARCH_ROW_END + if (mark != null) PLAYLIST_NAME_WIDTH else 0
+                val tagRoom = archive?.let { tv.own.owntv.features.live.archiveTagRoom(it, taken) } ?: 0.mpx
                 Text(
-                    title, style = stageText(21, 700), color = if (focused) StageColors.FxText else StageColors.Text, maxLines = 1,
-                    overflow = marqueeOverflow(focused), modifier = Modifier.focusMarquee(focused),
+                    title, style = stageText(21, 700), maxLines = 1,
+                    color = if (focused) StageColors.FxText else StageColors.Text,
+                    overflow = marqueeOverflow(focused),
+                    modifier = Modifier.padding(end = tagRoom).focusMarquee(focused),
                 )
                 Spacer(Modifier.height(4.mpx))
                 Text(
@@ -728,7 +738,7 @@ private fun PosterPanel(info: VodTitleInfo, series: Boolean, modifier: Modifier 
                 )
             } else if (!posterUrl.isNullOrBlank()) {
                 BlurredPoster(url = posterUrl, modifier = Modifier.fillMaxSize())
-                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)))
+                Box(Modifier.fillMaxSize().overMiniPlayer().background(Color.Black.copy(alpha = 0.45f)))
                 AsyncImage(
                     model = posterUrl, contentDescription = null, contentScale = ContentScale.Fit,
                     modifier = Modifier.align(Alignment.TopEnd).padding(end = 40.mpx, top = 36.mpx).height(frameH - 72.mpx).clip(RoundedCornerShape(14.mpx)),

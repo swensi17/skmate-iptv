@@ -657,4 +657,15 @@
     <string name="settings_logo_source_description">Какие логотипы показывать в первую очередь. Если там логотипа нет, берётся из другого источника. Свои логотипы остаются всегда</string>
     <string name="settings_logo_source_playlist">Из плейлиста</string>
     <string name="settings_logo_source_guide">Из телегида</string>
+    <string name="mobile_playlist_link">Ссылка на плейлист</string>
+    <string name="mobile_import_rest">Фильмы и сериалы ещё загружаются в фоне. Каналы уже можно смотреть.</string>
+    <string name="mobile_alpha">альфа</string>
+    <string name="mobile_file_not_playlist">Этот файл не плейлист</string>
+    <string name="mobile_xtream_line">Сервер, имя пользователя и пароль</string>
+    <string name="mobile_stalker_line">Адрес портала и MAC-адрес</string>
+    <string name="mobile_startup_last_section">Последний раздел</string>
+    <string name="settings_device_mode">Тип устройства</string>
+    <string name="settings_device_mode_description">Какой интерфейс показывать: для пульта или для касаний</string>
+    <string name="settings_device_tv">Телевизор</string>
+    <string name="settings_device_phone">Телефон или планшет</string>
 </resources>

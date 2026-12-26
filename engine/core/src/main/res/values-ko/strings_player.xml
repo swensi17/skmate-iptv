@@ -307,4 +307,5 @@
     <string name="player_trailer_blocked_title">이 예고편은 SkMate IPTV에서 재생할 수 없습니다</string>
     <string name="player_trailer_blocked_body">소유자가 YouTube에서만 재생을 허용합니다.</string>
     <string name="player_trailer_open_youtube">YouTube에서 열기</string>
+    <string name="player_av_sync_unavailable">지금 실행 중인 플레이어는 화면에 맞춰 소리를 옮길 수 없습니다.</string>
 </resources>

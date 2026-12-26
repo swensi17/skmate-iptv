@@ -1765,11 +1765,7 @@ class OwnTVPlayer(
     }
 
     /** The current audio output (HDMI/ARC receiver) can bitstream [mime] undecoded. */
-    private fun outputTakesPassthrough(mime: String): Boolean = runCatching {
-        val attributes = OWNTV_MEDIA_AUDIO
-        androidx.media3.exoplayer.audio.AudioCapabilities.getCapabilities(context, attributes, null, emptyList())
-            .isPassthroughPlaybackSupported(androidx.media3.common.Format.Builder().setSampleMimeType(mime).build(), attributes)
-    }.getOrDefault(false)
+    private fun outputTakesPassthrough(mime: String): Boolean = DirectAudio.outputTakes(context, mime)
 
     /** Does this device expose a (hardware or software) MediaCodec decoder for [mime]? */
     private fun deviceHasAudioDecoder(mime: String): Boolean = runCatching {
@@ -3113,7 +3109,7 @@ class OwnTVPlayer(
         // v44 — the playlist's own Movies & Series engine wins over the global one.
         // Without mpv (Android 7) ExoPlayer is the only engine, for catch-up too.
         val vodEngine = if (!MpvSupport.available) tv.own.owntv.core.player.EnginePreference.EXO_ONLY
-            else vodEngineOverride ?: vodEngine
+            else FilmEngine.forSound(vodEngineOverride ?: vodEngine, playbackSettings.value)
         val startOnExo = if (drmProtected || !MpvSupport.available) true else pinnedToExo ?: !vodEngine.startsOnMpv
         // A pin that contradicts an "only" setting re-opens the handover for this one item: the user
         // named an engine for it *against* the global rule, so locking that item to the engine they

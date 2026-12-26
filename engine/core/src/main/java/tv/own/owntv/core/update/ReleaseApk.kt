@@ -23,12 +23,15 @@ enum class ReleaseAbi {
 
 /**
  * The download URL of the release APK for [abi], from (asset name, url) pairs. Releases carry
- * `-arm.apk` (32-bit arm), `-arm64.apk` and `-x86_64.apk`, plus `SkMate-IPTV.apk`, a copy of the arm one.
+ * `-arm.apk` (32-bit arm), `-arm64.apk` and `-x86_64.apk`, plus `SkMate-IPTV.apk`, a copy of the arm one, and
+ * `SkMate-Phone-arm64.apk`, a copy of the arm64 one.
  * A 64-bit install falls back to the 32-bit arm file on a release without a 64-bit one. Never an APK for
  * another processor family.
  */
 fun pickReleaseApk(assets: List<Pair<String, String>>, abi: ReleaseAbi): String? {
+    // The copy for phones goes last: the same release has a file of its own for a TV.
     val apks = assets.filter { it.first.endsWith(".apk", ignoreCase = true) }
+        .sortedBy { it.first.contains("phone", ignoreCase = true) }
     fun named(part: String) = apks.firstOrNull { it.first.contains(part, ignoreCase = true) }?.second
     val arm = apks.firstOrNull {
         !it.first.contains("x86_64", ignoreCase = true) && !it.first.contains("arm64", ignoreCase = true)

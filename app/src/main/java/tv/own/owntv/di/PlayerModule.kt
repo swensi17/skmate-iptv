@@ -4,6 +4,7 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 import tv.own.owntv.player.HeroPreviewEngine
 import tv.own.owntv.player.OwnTVPlayer
+import tv.own.owntv.player.PlaybackSession.FocusPolicy
 import tv.own.owntv.player.livePreviewEngine
 import tv.own.owntv.player.ownTVPlayer
 
@@ -34,7 +35,13 @@ val playerModule = module {
         )
     }
     // Audio focus (duck-don't-pause) + the system MediaSession, driven by whichever engine is playing.
-    single { tv.own.owntv.player.PlaybackSession(androidContext()) }
+    // On a phone a call pauses the picture instead of quietening it, and so does pulling the headphones out.
+    single {
+        tv.own.owntv.device.Device.init(androidContext())
+        val mobile = tv.own.owntv.device.Device.mobile
+        val focus = if (mobile) FocusPolicy.PAUSE else FocusPolicy.DUCK
+        tv.own.owntv.player.PlaybackSession(androidContext(), focus, pauseWhenOutputDisconnects = mobile)
+    }
     // Ends itself when the session detaches; what "stop" means is assigned by the shell.
     single { tv.own.owntv.player.ScreenOff(androidContext()) }
     single { tv.own.owntv.player.SleepTimer(active = get<tv.own.owntv.player.PlaybackSession>().active, screenOff = get(), itemEnd = get<OwnTVPlayer>()) }

@@ -1075,15 +1075,9 @@ fun OwnTVShell(
             RemoteShortcutAction.PLAY_PAUSE -> if (playerMode != PlayerMode.NONE) dockedEngine.togglePlayPause()
             RemoteShortcutAction.RETURN_TO_LIVE -> if (playerMode != PlayerMode.NONE && zapSource == MainSection.LIVE_TV && timeshifted) liveVm.goToLive()
             RemoteShortcutAction.PREVIOUS_CHANNEL -> if (playerMode != PlayerMode.NONE && zapSource == MainSection.LIVE_TV) liveVm.previousChannel()
-            RemoteShortcutAction.PAGE_TOWARD_FIRST,
-            RemoteShortcutAction.PAGE_TOWARD_LAST,
-            RemoteShortcutAction.JUMP_TO_FIRST,
-            RemoteShortcutAction.JUMP_TO_LAST,
-            RemoteShortcutAction.OPEN_SUBTITLE_CONTROLS,
-            RemoteShortcutAction.OPEN_AUDIO_CONTROLS,
-            RemoteShortcutAction.OPEN_ASPECT_CONTROLS,
-            RemoteShortcutAction.TOGGLE_PLAYBACK_INFO,
-            -> Unit
+            RemoteShortcutAction.TOGGLE_MUTE -> if (playerMode != PlayerMode.NONE) dockedEngine.toggleMute()
+            // The jobs of a list and of the full-screen player: each does its own.
+            else -> Unit
         }
     }
     val latestRemoteShortcutDispatch by rememberUpdatedState(dispatchRemoteShortcut)
@@ -1354,6 +1348,10 @@ fun OwnTVShell(
                     // A key pressed on the rail is the user using it, however focus got there.
                     if (railHasFocus) railFocused = true
                 }
+                val leaves = tv.own.owntv.player.secondBackLeaves(e, playerMode == PlayerMode.FULLSCREEN) {
+                    if (showChannelList || showHistoryList || showGuideOverlay) exitPlayerNow() else exitPlayer()
+                }
+                if (leaves) return@onPreviewKeyEvent true
                 if (e.key != Key.Back) return@onPreviewKeyEvent false
                 when (e.type) {
                     KeyEventType.KeyDown -> {
@@ -1445,6 +1443,8 @@ fun OwnTVShell(
                 }
             },
     ) {
+    // First, so everything else is drawn over it: the live picture shows through windows cut in the screens above.
+    tv.own.owntv.player.LiveVideoStage(liveVm.previewEngine)
     // The side menu, one definition for the browse screens and for the one called up over a full-screen picture.
     val railMenu: @Composable (onSelect: (MainSection) -> Unit, enterContent: (() -> Boolean)?) -> Unit = { onSelect, enterContent ->
             tv.own.owntv.features.shell.components.StageRail(
@@ -1611,7 +1611,7 @@ fun OwnTVShell(
                                     } else 0.dp,
                                 )
                                 // TV-box style the open menu pushes the screen to the right, as one strip.
-                                .graphicsLayer { translationX = menuPush.toPx() }
+                                .pushedFromStart { menuPush }
                                 // ◀ with nothing further left in the content goes back to the rail, however the
                                 // content was entered. The D-pad search alone missed it whenever the open rail
                                 // overlapped the content's left edge, which left Back as the only way out.
@@ -1678,17 +1678,13 @@ fun OwnTVShell(
                         Box(
                             Modifier
                                 .fillMaxSize()
-                                .graphicsLayer {
-                                    translationX = (1f - sheetProgress) * size.width
-                                    alpha = sheetProgress.coerceIn(0f, 1f)
-                                }
+                                .slidOverEnd { 1f - sheetProgress }
+                                .graphicsLayer { alpha = sheetProgress.coerceIn(0f, 1f) }
                                 .then(if (sheetOn) Modifier else Modifier.focusProperties { canFocus = false })
                                 // ◀ the sheet's rows leave alone opens the side menu, as from any screen; found by a
                                 // focus search it landed behind the sheet, where nothing showed it.
                                 .onKeyEvent { e ->
-                                    if (TvBoxNav && sheetOn && e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown &&
-                                        e.key == androidx.compose.ui.input.key.Key.DirectionLeft
-                                    ) { focusRail(); true } else false
+                                    if (TvBoxNav && sheetOn && e.towardsMenu) { focusRail(); true } else false
                                 },
                         ) {
                             tv.own.owntv.features.sdui.SduiHostBox(
@@ -2597,7 +2593,7 @@ fun OwnTVShell(
                 // Left — the playing channel's own provider category.
                 if (showChannelList && isLiveChannel) {
                     if (TvBoxNav) {
-                      Box(Modifier.graphicsLayer { translationX = menuPush.toPx() }) {
+                      Box(Modifier.pushedFromStart { menuPush }) {
                       PanelEnter(fromX = -48f) {
                         TvBoxPlayerPanels(
                             liveVm = liveVm,
@@ -2740,6 +2736,11 @@ fun OwnTVShell(
                         if (playlists) tv.own.owntv.features.shell.components.SettingsStart.sources() else null
                     contentFocusPending = true
                     onSelectSection(MainSection.SETTINGS)
+                }
+                override fun search() {
+                    if (playerMode == PlayerMode.FULLSCREEN) leavePictureFor(MainSection.SEARCH)
+                    contentFocusPending = true
+                    onSelectSection(MainSection.SEARCH)
                 }
                 override fun left() {
                     restoreFocus = true

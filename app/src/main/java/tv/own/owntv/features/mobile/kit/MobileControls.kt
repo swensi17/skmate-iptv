@@ -1,0 +1,187 @@
+@file:Suppress("FunctionNaming", "LongParameterList", "MaxLineLength")
+
+package tv.own.owntv.features.mobile.kit
+
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.tv.material3.Text
+import kotlinx.coroutines.delay
+import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.theme.LocalStagePalette
+import tv.own.owntv.ui.theme.StageColors
+import tv.own.owntv.ui.theme.liveAccent
+
+/** The accent of the touch interface and what is written on it. */
+internal val mobileAccent: Color @Composable get() = liveAccent
+internal val onMobileAccent: Color @Composable get() = if (liveAccent.luminanceIsHigh()) Color.Black else Color.White
+
+private fun Color.luminanceIsHigh() = red * RED_SHARE + green * GREEN_SHARE + blue * BLUE_SHARE > LIGHT_FROM
+
+private const val RED_SHARE = 0.299f
+private const val GREEN_SHARE = 0.587f
+private const val BLUE_SHARE = 0.114f
+private const val LIGHT_FROM = 0.62f
+
+/** An icon with a finger-sized area around it. [mirrored] follows right-to-left writing (back, chevrons). */
+@Composable
+internal fun MobileIconButton(
+    icon: OwnTVIcon,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    tint: Color = StageColors.Text,
+    filled: Boolean = false,
+    mirrored: Boolean = false,
+) {
+    val flip = mirrored && LocalLayoutDirection.current == LayoutDirection.Rtl
+    Box(
+        modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = felt(MobileHaptics.PRESS, onClick))
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        OwnTVIcon(icon, tint, Modifier.size(24.dp).graphicsLayer { if (flip) scaleX = -1f }, filled)
+    }
+}
+
+@Composable
+internal fun MobileButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    filled: Boolean = true,
+    icon: OwnTVIcon? = null,
+    enabled: Boolean = true,
+) {
+    val accent = mobileAccent
+    val ink = if (filled) onMobileAccent else accent
+    Row(
+        modifier.wholeRow().heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp))
+            .then(if (filled) Modifier.background(accent) else Modifier.border(1.5.dp, accent, RoundedCornerShape(24.dp)))
+            .graphicsLayer { alpha = if (enabled) 1f else DISABLED }
+            .clickable(enabled = enabled, role = Role.Button, onClick = felt(MobileHaptics.PRESS, onClick))
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        if (icon != null) OwnTVIcon(icon, ink, Modifier.padding(end = 8.dp).size(20.dp), filled = true)
+        Text(label, style = MobileType.Button, color = ink, textAlign = TextAlign.Center)
+    }
+}
+
+private const val DISABLED = 0.45f
+
+@Composable
+internal fun MobileChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val accent = mobileAccent
+    Box(
+        modifier.wholeRow().heightIn(min = 40.dp).widthIn(max = 200.dp).clip(RoundedCornerShape(20.dp))
+            .background(if (selected) accent else StageColors.Ink.copy(alpha = 0.07f))
+            .clickable(role = Role.Tab, onClick = felt(action = onClick)).padding(horizontal = 14.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            label, style = MobileType.Line, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            color = if (selected) onMobileAccent else StageColors.ItemText,
+        )
+    }
+}
+
+@Composable
+internal fun MobileSwitch(on: Boolean) {
+    val shift by animateDpAsState(if (on) 20.dp else 0.dp, label = "switch")
+    Box(
+        Modifier.size(width = 48.dp, height = 28.dp).clip(CircleShape)
+            .background(if (on) mobileAccent else StageColors.Ink.copy(alpha = 0.18f)).padding(4.dp),
+    ) {
+        Box(Modifier.offset(x = shift).size(20.dp).background(if (on) onMobileAccent else Color.White, CircleShape))
+    }
+}
+
+/** A window too low for the usual sizes: a phone on its side. */
+internal val lowWindow: Boolean
+    @Composable
+    @ReadOnlyComposable
+    get() = LocalWindowInfo.current.containerDpSize.height < 480.dp
+
+/** Nothing here, or it failed: a drawing and a sentence in the middle and, when there is one, what to do about it. */
+@Composable
+internal fun MobileEmpty(text: String, art: MobileArt, modifier: Modifier = Modifier, action: String? = null, onAction: () -> Unit = {}) {
+    val low = lowWindow
+    Column(
+        modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = if (low) 4.dp else 24.dp),
+        verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        // On its side with large letters the words and the button need all of the height.
+        if (!low || LocalDensity.current.fontScale < ROOMY_TYPE) MobileArtwork(art, if (low) 96.dp else 168.dp)
+        Text(text, Modifier.padding(top = if (low) 4.dp else 16.dp).widthIn(max = 420.dp), style = MobileType.Body, color = StageColors.Muted, textAlign = TextAlign.Center)
+        if (action != null) MobileButton(action, onAction, Modifier.padding(top = if (low) 8.dp else 20.dp))
+    }
+}
+
+private const val ROOMY_TYPE = 1.2f
+private const val PROBLEM_MS = 5_000L
+
+/** A failure said over the page, in its middle. It leaves by itself or at a touch. */
+@Composable
+internal fun MobileProblem(text: String, art: MobileArt, modifier: Modifier = Modifier, onGone: () -> Unit) {
+    val gone by rememberUpdatedState(onGone)
+    FeelOnce(MobileHaptics.FAIL)
+    LaunchedEffect(text) {
+        delay(PROBLEM_MS)
+        gone()
+    }
+    val palette = LocalStagePalette.current
+    val shape = RoundedCornerShape(24.dp)
+    Column(
+        modifier.padding(24.dp).widthIn(max = 320.dp).shadow(12.dp, shape).clip(shape).background(palette.page).border(1.dp, palette.ink.copy(alpha = 0.1f), shape)
+            .clickable(onClick = onGone).padding(20.dp).semantics { liveRegion = LiveRegionMode.Assertive },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        MobileArtwork(art, if (lowWindow) 96.dp else 144.dp)
+        Text(text, Modifier.padding(top = 12.dp), style = MobileType.Body, color = StageColors.Text, textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+internal fun MobileLoading(modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxSize().padding(48.dp), contentAlignment = Alignment.Center) {
+        tv.own.owntv.ui.components.OwnTVSpinner(sizeDp = 40)
+    }
+}

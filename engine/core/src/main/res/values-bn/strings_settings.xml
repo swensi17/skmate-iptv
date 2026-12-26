@@ -223,7 +223,7 @@
     <string name="settings_surround_sound">সারাউন্ড সাউন্ড</string>
     <string name="settings_surround_description_mobile">এই ডিভাইসে সংযুক্ত প্রকৃত 5.1/7.1 রিসিভারের জন্য Dolby/DTS অডিও সারাউন্ডে (5.1/7.1) ডিকোড করুন। বিল্ট-ইন স্পিকার, হেডফোন বা স্টেরিও সাউন্ডবারের জন্য বন্ধ রাখুন — মাল্টিচ্যানেল অডিও ভিডিওর চেয়ে পিছিয়ে যেতে পারে। তাল হারালে প্লেয়ারের অডিও মেনু → A/V সিঙ্ক সামান্য সমন্বয় করুন।</string>
     <string name="settings_audio_passthrough">Dolby ও DTS পাসথ্রু</string>
-    <string name="settings_audio_passthrough_description">চালু: টিভি, সাউন্ডবার বা রিসিভার চালাতে পারে বলে জানালে Dolby ও DTS ডিকোড না করে পাঠানো হয় (ExoPlayer)। বন্ধ: অ্যাপ এগুলো ডিকোড করে, আর যেখানে সারাউন্ড সাউন্ড অনুমতি দেয় সেখানে সারাউন্ডই থাকে। mpv সবসময় ডিকোড করে। নাইট মোড বা ভলিউম সমতাকরণ চালু থাকলে ব্যবহার হয় না।</string>
+    <string name="settings_audio_passthrough_description">চালু: টিভি, সাউন্ডবার বা রিসিভার চালাতে পারে বলে জানালে Dolby ও DTS ডিকোড না করে পাঠানো হয়। চ্যানেল, সিনেমা ও সিরিজে কাজ করে। তখন ভলিউম টিভি বা অ্যামপ্লিফায়ার থেকে ঠিক করতে হয়। শব্দ না এলে বন্ধ করুন। নাইট মোড বা ভলিউম সমতাকরণ চালু থাকলে ব্যবহার হয় না।</string>
     <string name="settings_ffmpeg_audio">ExoPlayer-এর জন্য FFmpeg অডিও</string>
     <string name="settings_ffmpeg_audio_description">চালু: যে শব্দের জন্য ডিভাইসে কোনো ডিকোডার নেই, যেমন DTS, TrueHD বা MP2, ExoPlayer তাও ডিকোড করতে পারে। ডিভাইসের নিজস্ব ডিকোডারই আগে ব্যবহার হয়। বন্ধ: ExoPlayer শুধু ডিভাইসের ডিকোডার ব্যবহার করে। mpv সবসময় FFmpeg দিয়ে ডিকোড করে। এটি বদলালে SkMate IPTV রিস্টার্ট হয়।</string>
     <string name="settings_line_ffmpeg_audio">যে শব্দ ডিভাইস ডিকোড করতে পারে না তার জন্য</string>
@@ -352,7 +352,7 @@
     <string name="settings_search_keywords_mini">ডক-করা pip মিনি-প্লেয়ার আকার অবস্থান স্কেল শতাংশ কোণ সরান বন্ধ করুন লুকান</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr স্ট্যান্ডার্ড ডাইনামিক রেঞ্জ ফ্যাকাশে অন্ধকার ছবি</string>
     <string name="settings_search_keywords_afr">afr রিফ্রেশ রেট hz জাডার 24fps 25fps 50hz 60hz ডিসপ্লে মোড মিল</string>
-    <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 রিসিভার অডিও</string>
+    <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 রিসিভার অডিও passthrough bitstream ac3 hdmi</string>
     <string name="settings_search_keywords_autoplay">স্বয়ংক্রিয়-চালনা সিরিজ সিজন</string>
     <string name="settings_search_keywords_catchup">আর্কাইভ সময়-অঞ্চল অফসেট ক্যাচ-আপ বাহ্যিক প্লেয়ার vlc mx</string>
     <string name="settings_search_keywords_video">ডিকোডার সাবটাইটেল সিঙ্ক</string>
@@ -1828,4 +1828,39 @@
     <string name="settings_clock_top_left">উপরে বামে</string>
     <string name="settings_clock_bottom_right">নিচে ডানে</string>
     <string name="settings_clock_bottom_left">নিচে বাঁয়ে</string>
+    <string name="settings_sound_where">এই সেটিংগুলো কোথায় কাজ করে</string>
+    <string name="settings_sound_where_description">সিনেমা, সিরিজ, আর্কাইভ ও রেকর্ডিং সবগুলো ব্যবহার করে। লাইভ চ্যানেল অডিও সিঙ্ক ব্যবহার করে; সেগুলোর ভলিউম ও ট্র্যাক প্লেয়ারে অডিও অংশে আছে।</string>
+    <string name="versions_title">অন্য সংস্করণ</string>
+    <string name="versions_desc">সবকিছু নতুন করে সেট না করেই পুরোনো সংস্করণে ফিরুন</string>
+    <string name="versions_keywords">ফেরত পুরোনো আগের সংস্করণ</string>
+    <string name="versions_installed">ইনস্টল করা</string>
+    <string name="versions_failed">সংস্করণের তালিকা লোড হয়নি</string>
+    <string name="versions_why">নতুনটির ওপর পুরোনো সংস্করণ বসানো যায় না</string>
+    <string name="versions_why_desc">Android কেবল অ্যাপ সরানোর পরেই এটি করতে দেয়, আর তার সঙ্গে ডেটাও চলে যায়। এই ধাপগুলো আগে সব সংরক্ষণ করে। এগুলোর ছবি তুলে রাখুন: অ্যাপের সঙ্গে এগুলোও চলে যাবে।</string>
+    <string name="versions_backup">1. প্লেলিস্ট ও সেটিং সংরক্ষণ</string>
+    <string name="versions_backup_desc">Download ফোল্ডারে একটি ব্যাকআপ ফাইল, অ্যাপ সরালেও থেকে যায়।</string>
+    <string name="versions_profiles_left">PIN দেওয়া প্রোফাইল এতে নেই। সেগুলো ব্যাকআপ অংশে সংরক্ষণ করুন।</string>
+    <string name="versions_apk">2. সংস্করণ <xliff:g id="version">%1$s</xliff:g> সংরক্ষণ</string>
+    <string name="versions_apk_desc">GitHub থেকে ইনস্টল ফাইল, <xliff:g id="size">%1$s</xliff:g>, এটিও Download ফোল্ডারে।</string>
+    <string name="versions_remove">3. এই সংস্করণ সরান</string>
+    <string name="versions_remove_desc">সিস্টেমের নিজের প্রশ্ন খোলে। প্রথম দুই ধাপের পরে পাওয়া যায়।</string>
+    <string name="versions_install">4. পুরোনোটি ইনস্টল করুন</string>
+    <string name="versions_install_desc">Download ফোল্ডারে <xliff:g id="file">%1$s</xliff:g> ফাইল ম্যানেজার দিয়ে খুলুন। না থাকলে অন্য ডিভাইসে নামান: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. সব ফিরিয়ে আনুন</string>
+    <string name="versions_restore_desc">প্রথম স্ক্রিনে ব্যাকআপ বাছুন, তারপর Download ফোল্ডারে <xliff:g id="file">%1$s</xliff:g>। চাইলে ফাইলের অনুমতি দিন। নতুনতর সেটিং বাদ যায়।</string>
+    <string name="versions_storage_failed">Download ফোল্ডারে লেখা যায়নি।</string>
+    <string name="live_screen_title">আপনার চ্যানেল</string>
+    <string name="content_preview_pick_channel">এখানে প্রিভিউ দেখতে একটি চ্যানেল বেছে নিন</string>
+    <string name="content_no_guide">এই চ্যানেলের টিভি গাইড নেই</string>
+    <string name="content_no_guide_short">টিভি গাইড নেই</string>
+    <string name="content_guide_loading">টিভি গাইড লোড হচ্ছে…</string>
+    <string name="shell_press_back_again">বেরিয়ে যেতে আবার ব্যাক চাপুন</string>
+    <string name="player_error_title_signal">চ্যানেলটি সাড়া দিচ্ছে না</string>
+    <string name="player_error_title_internet">ইন্টারনেট নেই</string>
+    <string name="settings_live_player_choice">লাইভ টিভি প্লেয়ার</string>
+    <string name="update_install">ইনস্টল করুন</string>
+    <string name="settings_programme_first">অনুষ্ঠানের নাম বড়</string>
+    <string name="settings_programme_first_desc">অনুষ্ঠান বড় অক্ষরে, চ্যানেল ছোট অক্ষরে। চ্যানেলের দুই তালিকাতেই</string>
+    <string name="settings_live_key_action_leave">প্লেয়ার থেকে বের হন</string>
+    <string name="settings_live_key_back_desc">পরপর দ্বিতীয়বার চাপলে সবসময় প্লেয়ার থেকে বের হয়, আর চেপে ধরে রাখলে অ্যাপ বন্ধ হয়।</string>
 </resources>

@@ -105,7 +105,7 @@ fun MiniPlayerSettingsDialog(onDismiss: () -> Unit) {
     tv.own.owntv.ui.stage.StagePopup(onDismiss = onDismiss, title = stringResource(R.string.settings_mini_player), body = stringResource(R.string.settings_mini_player_description)) { form() }
 }
 
-/** On as a floating window, or off, with what off means under it. */
+/** On as a floating window, or off, with what that means under it. */
 @Suppress("FunctionNaming")
 @Composable
 private fun MiniPlayerSwitch(on: Boolean, onSet: (Boolean) -> Unit, focus: FocusRequester) {
@@ -116,12 +116,18 @@ private fun MiniPlayerSwitch(on: Boolean, onSet: (Boolean) -> Unit, focus: Focus
         focusRequester = focus,
     )
     Text(
-        stringResource(R.string.settings_mini_player_off_hint),
+        stringResource(miniPlayerHint(on) ?: return),
         style = tv.own.owntv.ui.theme.stageText(HINT_SIZE, HINT_WEIGHT),
         color = tv.own.owntv.ui.theme.StageColors.Muted,
         modifier = Modifier.padding(start = 8.mpx, end = 8.mpx, bottom = 14.mpx),
     )
 }
+
+/**
+ * The line under the choice says "Off: …", so it stands there only while the mini-player is off: under one that was on
+ * it read as its state, the choice under the cursor being filled whichever it is.
+ */
+internal fun miniPlayerHint(on: Boolean): Int? = if (on) null else R.string.settings_mini_player_off_hint
 
 private const val HINT_SIZE = 15.5f
 private const val HINT_WEIGHT = 400

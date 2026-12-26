@@ -224,7 +224,7 @@
     <string name="settings_surround_sound">Audio surround</string>
     <string name="settings_surround_description_mobile">Decodifica Dolby/DTS in surround (5.1/7.1) per un vero ricevitore 5.1/7.1 collegato a questo dispositivo. Lascia l\'opzione DISATTIVATA per l\'altoparlante integrato, le cuffie o una soundbar stereo — l\'audio multicanale può risultare in ritardo rispetto al video. Se perde la sincronizzazione, regola leggermente Menu Audio del player → Sincronizzazione A/V.</string>
     <string name="settings_audio_passthrough">Passthrough Dolby e DTS</string>
-    <string name="settings_audio_passthrough_description">Attivo: Dolby e DTS vengono inviati non decodificati al TV, alla soundbar o al ricevitore se dichiara di poterli riprodurre (ExoPlayer). Disattivo: l\'app li decodifica, sempre in surround dove Audio surround lo consente. mpv decodifica sempre. Non usato finché Modalità notte o Livellamento del volume è attivo.</string>
+    <string name="settings_audio_passthrough_description">Attivo: Dolby e DTS vengono inviati non decodificati al TV, alla soundbar o al ricevitore se dichiara di poterli riprodurre. Vale per canali, film e serie. Il volume si regola allora sul TV o sull\'amplificatore. Se non c\'è audio, disattivalo. Non usato finché Modalità notte o Livellamento del volume è attivo.</string>
     <string name="settings_ffmpeg_audio">Audio FFmpeg per ExoPlayer</string>
     <string name="settings_ffmpeg_audio_description">Attivo: ExoPlayer può decodificare anche l\'audio per cui il dispositivo non ha un decoder, come DTS, TrueHD o MP2. I decoder del dispositivo restano prioritari. Disattivo: ExoPlayer usa solo i decoder del dispositivo. mpv decodifica sempre con FFmpeg. Modificarlo riavvia SkMate IPTV.</string>
     <string name="settings_line_ffmpeg_audio">Per l\'audio che il dispositivo non sa decodificare</string>
@@ -354,7 +354,7 @@
     <string name="settings_search_keywords_mini">agganciato PiP mini player dimensione posizione scala percentuale angolo sposta disattivare spegnere nascondere</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr gamma dinamica standard immagine slavata scura</string>
     <string name="settings_search_keywords_afr">AFR frequenza aggiornamento Hz scatti 24fps 25fps 50Hz 60Hz modalità schermo corrispondenza</string>
-    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 ricevitore audio</string>
+    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 ricevitore audio passthrough bitstream ac3 hdmi amplificatore soundbar</string>
     <string name="settings_search_keywords_autoplay">riproduzione automatica serie stagione</string>
     <string name="settings_search_keywords_catchup">archivio fuso orario differenza visione in differita player esterno VLC MX</string>
     <string name="settings_search_keywords_video">decoder sottotitoli sincronizzazione</string>
@@ -1867,4 +1867,40 @@
     <string name="settings_clock_top_left">In alto a sinistra</string>
     <string name="settings_clock_bottom_right">In basso a destra</string>
     <string name="settings_clock_bottom_left">In basso a sinistra</string>
+    <string name="settings_sound_where">Dove funzionano queste impostazioni</string>
+    <string name="settings_sound_where_description">Film, serie, archivio e registrazioni le usano tutte. I canali in diretta usano la sincronizzazione audio; volume e traccia sono nel lettore, in Audio.</string>
+    <string name="versions_title">Altre versioni</string>
+    <string name="versions_desc">Tornare a una versione precedente senza riconfigurare tutto</string>
+    <string name="versions_keywords">tornare versione precedente vecchia downgrade</string>
+    <string name="versions_installed">Installata</string>
+    <string name="versions_failed">L\'elenco delle versioni non è stato caricato</string>
+    <string name="versions_why">Una versione precedente non si installa sopra una più recente</string>
+    <string name="versions_why_desc">Android lo permette solo dopo aver rimosso l\'app, e i suoi dati vanno via con essa. Questi passi salvano prima tutto. Fotografali: spariscono insieme all\'app.</string>
+    <string name="versions_backup">1. Salva playlist e impostazioni</string>
+    <string name="versions_backup_desc">Un file di backup nella cartella Download, che resta quando l\'app viene rimossa.</string>
+    <string name="versions_profiles_left">I profili con PIN non ci sono. Salvali in Backup e ripristino.</string>
+    <string name="versions_apk">2. Salva la versione <xliff:g id="version">%1$s</xliff:g></string>
+    <string name="versions_apk_desc">Il file di installazione da GitHub, <xliff:g id="size">%1$s</xliff:g>, anch\'esso nella cartella Download.</string>
+    <string name="versions_remove">3. Rimuovi questa versione</string>
+    <string name="versions_remove_desc">Apre la domanda del sistema. Disponibile dopo i primi due passi.</string>
+    <string name="versions_install">4. Installa quella precedente</string>
+    <string name="versions_install_desc">Apri <xliff:g id="file">%1$s</xliff:g> nella cartella Download con un gestore di file. Se non c\'è, scaricalo su un altro dispositivo: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. Riporta tutto</string>
+    <string name="versions_restore_desc">Nella prima schermata scegli un backup e poi <xliff:g id="file">%1$s</xliff:g> nella cartella Download. Consenti l\'accesso ai file se richiesto. Le impostazioni più recenti vengono saltate.</string>
+    <string name="versions_storage_failed">Impossibile scrivere nella cartella Download.</string>
+    <string name="live_screen_title">I tuoi canali</string>
+    <string name="content_preview_pick_channel">Scegli un canale per vederlo qui</string>
+    <string name="content_no_guide">Nessuna guida TV per questo canale</string>
+    <string name="content_no_guide_short">Nessuna guida TV</string>
+    <string name="content_guide_loading">Caricamento della guida TV…</string>
+    <string name="shell_press_back_again">Premi di nuovo Indietro per uscire</string>
+    <string name="live_more_title">Altro</string>
+    <string name="player_error_title_signal">Il canale non risponde</string>
+    <string name="player_error_title_internet">Nessuna connessione a internet</string>
+    <string name="settings_live_player_choice">Lettore per la TV in diretta</string>
+    <string name="update_install">Installa</string>
+    <string name="settings_programme_first">Titolo del programma più grande</string>
+    <string name="settings_programme_first_desc">Il programma in caratteri grandi, il canale in piccoli. In entrambi gli elenchi dei canali</string>
+    <string name="settings_live_key_action_leave">Esci dal lettore</string>
+    <string name="settings_live_key_back_desc">Una seconda pressione di seguito esce sempre dal lettore, tenerlo premuto chiude l’app.</string>
 </resources>

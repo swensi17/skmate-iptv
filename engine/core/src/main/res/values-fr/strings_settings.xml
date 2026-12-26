@@ -224,7 +224,7 @@
     <string name="settings_surround_sound">Son surround</string>
     <string name="settings_surround_description_mobile">Décoder Dolby/DTS en son surround (5.1/7.1) pour un véritable récepteur 5.1/7.1 relié à cet appareil. Laissez cette option DÉSACTIVÉE avec le haut-parleur intégré, un casque ou une barre de son stéréo — le multicanal peut retarder le son par rapport à l’image. En cas de décalage progressif, ajustez le menu Audio du lecteur → Synchronisation A/V.</string>
     <string name="settings_audio_passthrough">Passthrough Dolby et DTS</string>
-    <string name="settings_audio_passthrough_description">Activé : le Dolby et le DTS sont envoyés non décodés au téléviseur, à la barre de son ou à l\'ampli s\'il indique pouvoir les lire (ExoPlayer). Désactivé : l\'application les décode, toujours en surround là où Son surround le permet. mpv décode toujours. Inutilisé tant que Mode nuit ou Nivellement du volume est activé.</string>
+    <string name="settings_audio_passthrough_description">Activé : le Dolby et le DTS sont envoyés non décodés au téléviseur, à la barre de son ou à l\'ampli s\'il indique pouvoir les lire. Fonctionne pour les chaînes, les films et les séries. Le volume se règle alors sur le téléviseur ou l\'ampli. S\'il n\'y a pas de son, désactivez. Inutilisé tant que Mode nuit ou Nivellement du volume est activé.</string>
     <string name="settings_ffmpeg_audio">Audio FFmpeg pour ExoPlayer</string>
     <string name="settings_ffmpeg_audio_description">Activé : ExoPlayer peut aussi décoder le son pour lequel l\'appareil n\'a pas de décodeur, comme le DTS, le TrueHD ou le MP2. Les décodeurs de l\'appareil restent prioritaires. Désactivé : ExoPlayer n\'utilise que les décodeurs de l\'appareil. mpv décode toujours avec FFmpeg. Modifier ce réglage redémarre SkMate IPTV.</string>
     <string name="settings_line_ffmpeg_audio">Pour le son que l\'appareil ne sait pas décoder</string>
@@ -354,7 +354,7 @@
     <string name="settings_search_keywords_mini">ancré pip mini-lecteur taille position échelle pourcentage coin déplacer désactiver éteindre masquer</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr plage dynamique standard image délavée sombre</string>
     <string name="settings_search_keywords_afr">afr rafraîchissement fréquence hz saccades 24fps 25fps 50hz 60hz affichage mode adaptation</string>
-    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 récepteur audio</string>
+    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 récepteur audio passthrough bitstream ac3 hdmi amplificateur barre de son</string>
     <string name="settings_search_keywords_autoplay">lecture automatique séries saison</string>
     <string name="settings_search_keywords_catchup">archive fuseau horaire décalage rattrapage lecteur externe vlc mx</string>
     <string name="settings_search_keywords_video">décodeur sous-titres synchronisation</string>
@@ -1867,4 +1867,40 @@
     <string name="settings_clock_top_left">En haut à gauche</string>
     <string name="settings_clock_bottom_right">En bas à droite</string>
     <string name="settings_clock_bottom_left">En bas à gauche</string>
+    <string name="settings_sound_where">Où ces réglages s\'appliquent</string>
+    <string name="settings_sound_where_description">Films, séries, archives et enregistrements les utilisent tous. Les chaînes en direct utilisent la synchro audio ; leur volume et leur piste sont dans le lecteur, sous Audio.</string>
+    <string name="versions_title">Autres versions</string>
+    <string name="versions_desc">Revenir à une version plus ancienne sans tout reconfigurer</string>
+    <string name="versions_keywords">retour ancienne version précédente rétrograder</string>
+    <string name="versions_installed">Installée</string>
+    <string name="versions_failed">La liste des versions ne s\'est pas chargée</string>
+    <string name="versions_why">Une ancienne version ne s\'installe pas par-dessus une plus récente</string>
+    <string name="versions_why_desc">Android l\'autorise seulement après la suppression de l\'application, et ses données partent avec. Ces étapes enregistrent d\'abord tout. Prenez-les en photo : elles disparaîtront avec l\'application.</string>
+    <string name="versions_backup">1. Enregistrer les playlists et les réglages</string>
+    <string name="versions_backup_desc">Un fichier de sauvegarde dans le dossier Download, conservé quand l\'application est supprimée.</string>
+    <string name="versions_profiles_left">Les profils avec un code PIN n\'y sont pas. Enregistrez-les dans Sauvegarde et restauration.</string>
+    <string name="versions_apk">2. Enregistrer la version <xliff:g id="version">%1$s</xliff:g></string>
+    <string name="versions_apk_desc">Le fichier d\'installation de GitHub, <xliff:g id="size">%1$s</xliff:g>, aussi dans le dossier Download.</string>
+    <string name="versions_remove">3. Supprimer cette version</string>
+    <string name="versions_remove_desc">Ouvre la question du système. Disponible après les deux premières étapes.</string>
+    <string name="versions_install">4. Installer l\'ancienne</string>
+    <string name="versions_install_desc">Ouvrez <xliff:g id="file">%1$s</xliff:g> dans le dossier Download avec un gestionnaire de fichiers. Sinon, téléchargez-le sur un autre appareil : <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. Tout retrouver</string>
+    <string name="versions_restore_desc">Sur le premier écran, choisissez une sauvegarde puis <xliff:g id="file">%1$s</xliff:g> dans le dossier Download. Autorisez l\'accès aux fichiers si demandé. Les réglages plus récents sont ignorés.</string>
+    <string name="versions_storage_failed">Impossible d\'écrire dans le dossier Download.</string>
+    <string name="live_screen_title">Vos chaînes</string>
+    <string name="content_preview_pick_channel">Choisissez une chaîne pour l’afficher ici</string>
+    <string name="content_no_guide">Pas de guide TV pour cette chaîne</string>
+    <string name="content_no_guide_short">Pas de guide TV</string>
+    <string name="content_guide_loading">Chargement du guide TV…</string>
+    <string name="shell_press_back_again">Appuyez encore sur Retour pour quitter</string>
+    <string name="live_more_title">Plus</string>
+    <string name="player_error_title_signal">La chaîne ne répond pas</string>
+    <string name="player_error_title_internet">Pas d’accès à Internet</string>
+    <string name="settings_live_player_choice">Lecteur TV en direct</string>
+    <string name="update_install">Installer</string>
+    <string name="settings_programme_first">Titre de l’émission plus grand</string>
+    <string name="settings_programme_first_desc">L’émission en gros caractères, la chaîne en petits. Dans les deux listes de chaînes</string>
+    <string name="settings_live_key_action_leave">Quitter le lecteur</string>
+    <string name="settings_live_key_back_desc">Un second appui à la suite quitte toujours le lecteur, un appui long ferme l’application.</string>
 </resources>

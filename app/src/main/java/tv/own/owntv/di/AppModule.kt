@@ -3,6 +3,7 @@ package tv.own.owntv.di
 import tv.own.owntv.features.sports.SportsPlayback
 import tv.own.owntv.features.sports.SportsSettingsViewModel
 import tv.own.owntv.features.sports.SportsViewModel
+import tv.own.owntv.features.update.VersionsViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.singleOf
 import tv.own.owntv.features.movies.CinemaCatalog
@@ -177,6 +178,7 @@ val appModule = module {
     viewModelOf(::CustomizeViewModel)
     viewModelOf(::CustomizeItemsViewModel)
     viewModelOf(::BackupViewModel)
+    viewModelOf(::VersionsViewModel)
     viewModelOf(::EpgSourcesViewModel)
     viewModelOf(::ChannelNameCleanupViewModel)
     // The counts the More rows and the Favourites / History tabs carry.

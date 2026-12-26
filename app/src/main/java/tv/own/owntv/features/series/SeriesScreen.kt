@@ -2,6 +2,8 @@
 
 package tv.own.owntv.features.series
 
+import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.ListGrid
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.features.shell.components.VOD_SEARCH_W
 import tv.own.owntv.features.shell.components.VOD_TOOL_H
@@ -30,7 +32,9 @@ import tv.own.owntv.features.shell.components.VodGroupOrganise
 import tv.own.owntv.features.shell.components.VodGroupWatch
 import tv.own.owntv.features.shell.components.VodHeader
 import tv.own.owntv.features.shell.components.VodEmptyState
+import tv.own.owntv.features.shell.components.VodFit
 import tv.own.owntv.features.shell.components.VodHero
+import tv.own.owntv.features.shell.components.vodFit
 import tv.own.owntv.features.shell.components.VodListRow
 import tv.own.owntv.features.shell.components.VodOptionsMenu
 import tv.own.owntv.features.shell.components.VodPosterArt
@@ -49,7 +53,6 @@ import tv.own.owntv.features.shell.components.vodRuntime
 import tv.own.owntv.ui.stage.StageButton
 import tv.own.owntv.ui.stage.StageEpisode
 import tv.own.owntv.ui.stage.StageGroupLabel
-import tv.own.owntv.ui.stage.StageKeyHints
 import tv.own.owntv.ui.stage.StageMenuChoice
 import tv.own.owntv.ui.stage.StageMenuHeader
 import tv.own.owntv.ui.stage.StageMenuItem
@@ -83,12 +86,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 // Aliased: the grid and list versions share a name, and both are used in this file.
 import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -119,6 +120,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
 import tv.own.owntv.ui.components.nearestRead
+import tv.own.owntv.ui.components.pageTo
+import tv.own.owntv.ui.components.pageView
 import tv.own.owntv.ui.components.peekRow
 import tv.own.owntv.ui.components.rowAt
 import tv.own.owntv.ui.components.rowKey
@@ -155,6 +158,7 @@ import tv.own.owntv.ui.components.OwnTVSpinner
 import tv.own.owntv.ui.components.ResumeDialog
 import tv.own.owntv.ui.components.SetTmdbNameDialog
 import tv.own.owntv.ui.components.TrailerPlayerScreen
+import tv.own.owntv.ui.components.PagedList
 import tv.own.owntv.ui.components.chNavPaging
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -163,6 +167,8 @@ import tv.own.owntv.ui.components.rememberTargetId
 import tv.own.owntv.ui.format.localizedInteger
 import tv.own.owntv.ui.format.rememberAirDateFormatter
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.features.shell.sideKey
+import tv.own.owntv.features.shell.towardsMenu
 
 @Composable
 fun SeriesScreen(
@@ -550,10 +556,19 @@ private fun SeriesGrid(
             enabled = chNavEnabled,
             upSkip = chNavUpSkip,
             downSkip = chNavDownSkip,
-            isFocused = { railPaneFocused },
-            lastIndex = { railItems.size - 1 },
-            currentTargetIndex = { catFocusIndex ?: selectedIndex },
-            onJumpToIndex = { idx -> catFocusIndex = idx; railFocusRow = idx },
+            list = PagedList(
+                isFocused = { railPaneFocused },
+                lastIndex = { railItems.size - 1 },
+                current = { catFocusIndex ?: selectedIndex },
+                view = { catListState.pageView() },
+                onJump = { idx ->
+                    scope.launch {
+                        catListState.pageTo(catFocusIndex ?: selectedIndex, idx)
+                        catFocusIndex = idx
+                        railFocusRow = idx
+                    }
+                },
+            ),
         )
     val onCategorySelect: (Int) -> Unit = { idx ->
         railItems.getOrNull(idx)?.let { vm.select(it.key) }
@@ -579,6 +594,13 @@ private fun SeriesGrid(
     val playHint = stringResource(R.string.common_ok) to stringResource(R.string.content_episodes)
     val optionsHint = stringResource(R.string.content_key_hold_ok) to stringResource(R.string.content_key_options)
 
+    val cursorRow: () -> Int = {
+        val sel = selectedSeries
+        val idx = if (sel != null) series.itemSnapshotList.indexOfFirst { it?.id == sel.id } else -1
+        if (idx >= 0) idx
+        else if (usesList) effectiveListState.firstVisibleItemIndex
+        else effectiveGridState.firstVisibleItemIndex
+    }
     // The toolbar and the titles: one focus group, entered on a title, never the search field.
     val paneModifier = Modifier
         .onFocusChanged { gridPaneFocused = it.hasFocus }
@@ -586,35 +608,33 @@ private fun SeriesGrid(
             enabled = chNavEnabled,
             upSkip = chNavUpSkip,
             downSkip = chNavDownSkip,
-            isFocused = { gridPaneFocused },
-            // On the "All" list (every series) a long-press jump to the very last item is
-            // pointless and janks, so disable long-press there — short-press skipping stays.
-            longPressEnabled = { selectedKey != LiveKey.All },
-            lastIndex = { series.itemCount - 1 },
-            currentTargetIndex = {
-                val sel = selectedSeries
-                val idx = if (sel != null) series.itemSnapshotList.indexOfFirst { it?.id == sel.id } else -1
-                if (idx >= 0) idx
-                else if (usesList) effectiveListState.firstVisibleItemIndex
-                else effectiveGridState.firstVisibleItemIndex
-            },
-            onJumpToIndex = { idx ->
-                // Scroll the target into view, then set it as the selected show so selFocus binds to it
-                // (gridFocusTarget keys on selectedSeries.id), and request focus after one frame.
-                scope.launch {
-                    val item = series.peekRow(idx)
-                    scrollToIndex(idx)
-                    withFrameNanos { }
-                    if (item != null) {
-                        // The remembered show is the focus target, so it must move with the jump.
-                        onShowFocus(item)
+            list = PagedList(
+                isFocused = { gridPaneFocused },
+                // On the "All" list (every series) a long-press jump to the very last item is
+                // pointless and janks, so disable long-press there — short-press skipping stays.
+                jumps = { selectedKey != LiveKey.All },
+                lastIndex = { series.itemCount - 1 },
+                current = cursorRow,
+                view = { if (usesList) effectiveListState.pageView() else effectiveGridState.pageView() },
+                onJump = { idx ->
+                    // Scroll the target into view, then set it as the selected show so selFocus binds to it
+                    // (gridFocusTarget keys on selectedSeries.id), and request focus after one frame.
+                    val from = cursorRow()
+                    scope.launch {
+                        val item = series.peekRow(idx)
+                        if (usesList) effectiveListState.pageTo(from, idx) else effectiveGridState.pageTo(from, idx)
                         withFrameNanos { }
-                        runCatching { gridSelFocus.requestFocus() }
-                    } else {
-                        runCatching { firstItemFocus.requestFocus() }
+                        if (item != null) {
+                            // The remembered show is the focus target, so it must move with the jump.
+                            onShowFocus(item)
+                            withFrameNanos { }
+                            runCatching { gridSelFocus.requestFocus() }
+                        } else {
+                            runCatching { firstItemFocus.requestFocus() }
+                        }
                     }
-                }
-            },
+                },
+            ),
         )
         .focusProperties {
             onEnter = {
@@ -643,7 +663,7 @@ private fun SeriesGrid(
     // found nothing here may be in another category), but not while typing, where ◀ moves the cursor.
     var searchEditing by remember { mutableStateOf(false) }
     val searchLeft = Modifier.onPreviewKeyEvent { e ->
-        if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft && !searchEditing && lockedKey == null) {
+        if (e.towardsMenu && !searchEditing && lockedKey == null) {
             if (cinematic) categoriesOpen = true else runCatching { railFocus.requestFocus() }
             true
         } else false
@@ -661,7 +681,10 @@ private fun SeriesGrid(
         val screenW = maxWidth
         fun fx(px: Int) = screenW * (px / 1920f)
         if (cinematic) {
-            val heroH = if (panelShares != null) maxHeight * (cinematicDetailsPct / 100f) else 464.mpx
+            val fit = vodFit(maxHeight, if (panelShares != null) maxHeight * (cinematicDetailsPct / 100f) else 464.mpx)
+            val heroH = fit.hero.mpx
+            val posterH = fit.poster.mpx
+            val posterW = posterH / VodFit.POSTER_RATIO
             // An empty library has no hero: the toolbar sits under the header and the empty block takes the
             // middle of the screen, not a strip under a blank backdrop.
             val empty = series.itemCount == 0 && series.loadState.refresh !is androidx.paging.LoadState.Loading
@@ -675,7 +698,10 @@ private fun SeriesGrid(
                     modifier = Modifier.padding(start = fx(84), top = if (tv.own.owntv.features.shell.TvBoxNav) 28.mpx else 52.mpx)
                         .width(fx(900)),
                 )
-                titleInfo?.let { VodHero(it, Modifier.padding(start = fx(84), top = 122.mpx).width(fx(1000)).height(heroH)) }
+                titleInfo?.takeIf { fit.hero > 0f }?.let {
+                    val place = Modifier.padding(start = fx(84), top = 122.mpx)
+                    VodHero(it, heroH, place.width(fx(1000)).height(heroH))
+                }
                 Column(Modifier.padding(top = toolTop).fillMaxSize().then(paneModifier)) {
                     Row(
                         Modifier.padding(start = fx(68), end = fx(64)).fillMaxWidth()
@@ -713,17 +739,17 @@ private fun SeriesGrid(
                         // (a grid, not a single row). Glow room on every side.
                         val glowRoom = 24.mpx
                         val rowW = screenW - fx(84) - fx(64)
-                        val columns = ((rowW + 26.mpx) / 222.mpx).toInt().coerceAtLeast(1)
+                        val columns = ((rowW + 26.mpx) / (posterW + 26.mpx)).toInt().coerceAtLeast(1)
                         // A fixed gap under the toolbar that scrolling posters never enter; the grid's own
                         // top padding is only the room the focused poster's lift and ring need.
-                        Spacer(Modifier.height(14.mpx))
+                        Spacer(Modifier.height(VodFit.GRID_GAP.mpx))
                         CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
-                            LazyVerticalGrid(
+                            ListGrid(
                                 state = effectiveGridState,
                                 columns = GridCells.Fixed(columns),
                                 horizontalArrangement = Arrangement.spacedBy(26.mpx),
                                 verticalArrangement = Arrangement.spacedBy(30.mpx),
-                                contentPadding = PaddingValues(start = fx(84), end = fx(64), top = 14.mpx, bottom = glowRoom),
+                                contentPadding = PaddingValues(fx(84), VodFit.RING.mpx, fx(64), glowRoom),
                                 modifier = Modifier.fillMaxWidth().weight(1f),
                             ) {
                                 items(count = series.itemCount, key = series.rowKey { it.id }, contentType = series.rowType("series")) { index ->
@@ -731,7 +757,7 @@ private fun SeriesGrid(
                                     StagePoster(
                                         title = show.name,
                                         rating = show.rating?.takeIf { it > 0 }?.let(::vodRating),
-                                        width = 196.mpx, height = 294.mpx,
+                                        width = posterW, height = posterH,
                                         progress = seriesProgress[show.id],
                                         onClick = { onOpenAt(index); vm.openSeries(show) },
                                         onLongClick = { openMenu(show, index) },
@@ -746,7 +772,7 @@ private fun SeriesGrid(
                                             .onFocusChanged { if (it.isFocused) onShowFocus(show) }
                                             .onPreviewKeyEvent { e ->
                                                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                                                when (e.key) {
+                                                when (e.sideKey) {
                                                     Key.Menu -> { openMenu(show, index); true }
                                                     // ◀ from the first column opens the categories.
                                                     Key.DirectionLeft -> index % columns == 0 && run { categoriesOpen = true; true }
@@ -835,7 +861,7 @@ private fun SeriesGrid(
                 } else if (viewMode == SettingsRepository.VodViewMode.LIST) {
                     Spacer(Modifier.height(20.mpx))
                     CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
-                        LazyColumn(
+                        ListColumn(
                             state = effectiveListState,
                             verticalArrangement = Arrangement.spacedBy(6.mpx),
                             contentPadding = PaddingValues(start = glowRoom, end = glowRoom, bottom = 16.mpx),
@@ -864,7 +890,7 @@ private fun SeriesGrid(
                                         .onFocusChanged { if (it.isFocused) onShowFocus(show) }
                                         .onPreviewKeyEvent { e ->
                                             if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                                            when (e.key) {
+                                            when (e.sideKey) {
                                                 Key.Menu -> { openMenu(show, index); true }
                                                 Key.DirectionLeft -> !locked && run { runCatching { railFocus.requestFocus() }; true }
                                                 // Step by row number: a held key outran the paged list and stopped (playbook 2).
@@ -884,7 +910,7 @@ private fun SeriesGrid(
                     // A fixed gap under the toolbar that scrolled posters never enter (as Cinematic).
                     Spacer(Modifier.height(20.mpx))
                     CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
-                        LazyVerticalGrid(
+                        ListGrid(
                             state = effectiveGridState,
                             columns = GridCells.Fixed(columns),
                             horizontalArrangement = Arrangement.spacedBy(20.mpx),
@@ -1604,24 +1630,28 @@ private fun EpisodeView(
                 enabled = chNavEnabled,
                 upSkip = chNavUpSkip,
                 downSkip = chNavDownSkip,
-                isFocused = { epPaneFocused },
-                lastIndex = { visibleEpisodes.lastIndex },
-                currentTargetIndex = {
-                    val sel = selectedEpisode
-                    if (sel != null) visibleEpisodes.indexOfFirst { it.id == sel.id }
-                    else if (isEpisodeGrid) epGridState.firstVisibleItemIndex else epListState.firstVisibleItemIndex
-                },
-                onJumpToIndex = { idx ->
-                    // The target becomes the context anchor so epContextFocus binds to it, then scroll + focus.
-                    val jump = visibleEpisodes.getOrNull(idx) ?: return@chNavPaging
-                    contextEpisodeId = jump.id
-                    vm.onEpisodeFocused(jump)
-                    scope.launch {
-                        runCatching { scrollEpisodes(idx) }
-                        withFrameNanos { }
-                        runCatching { epContextFocus.requestFocus() }
-                    }
-                },
+                list = PagedList(
+                    isFocused = { epPaneFocused },
+                    lastIndex = { visibleEpisodes.lastIndex },
+                    current = {
+                        val sel = selectedEpisode
+                        if (sel != null) visibleEpisodes.indexOfFirst { it.id == sel.id }
+                        else if (isEpisodeGrid) epGridState.firstVisibleItemIndex else epListState.firstVisibleItemIndex
+                    },
+                    view = { if (isEpisodeGrid) epGridState.pageView() else epListState.pageView() },
+                    onJump = { idx ->
+                        // The target becomes the context anchor so epContextFocus binds to it, then scroll + focus.
+                        val jump = visibleEpisodes.getOrNull(idx) ?: return@PagedList
+                        val from = visibleEpisodes.indexOfFirst { it.id == selectedEpisode?.id }
+                        contextEpisodeId = jump.id
+                        vm.onEpisodeFocused(jump)
+                        scope.launch {
+                            if (isEpisodeGrid) epGridState.pageTo(from, idx) else epListState.pageTo(from, idx)
+                            withFrameNanos { }
+                            runCatching { epContextFocus.requestFocus() }
+                        }
+                    },
+                ),
             )
         val openMenu: (EpisodeEntity) -> Unit = { ep -> contextEpisode = ep; contextEpisodeId = ep.id }
         when {
@@ -1640,7 +1670,7 @@ private fun EpisodeView(
                 val columns = ((rowW + 26.mpx) / 362.mpx).toInt().coerceAtLeast(1)
                 val tileW = (rowW - 26.mpx * (columns - 1)) / columns
                 CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
-                    LazyVerticalGrid(
+                    ListGrid(
                         state = epGridState,
                         columns = GridCells.Fixed(columns),
                         horizontalArrangement = Arrangement.spacedBy(26.mpx),
@@ -1671,7 +1701,7 @@ private fun EpisodeView(
             else -> {
                 // `.dl` rows 1790 × 138, 12 apart, the still 224 × 126.
                 CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
-                    LazyColumn(
+                    ListColumn(
                         state = epListState,
                         verticalArrangement = Arrangement.spacedBy(12.mpx),
                         contentPadding = PaddingValues(start = fx(68), end = fx(62), top = 20.mpx, bottom = 40.mpx),

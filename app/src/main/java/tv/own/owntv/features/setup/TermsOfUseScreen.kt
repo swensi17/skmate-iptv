@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,10 +29,11 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.Text
 import kotlinx.coroutines.launch
 import tv.own.owntv.R
+import tv.own.owntv.ui.stage.PartText as Text
 import tv.own.owntv.ui.stage.StageButton
+import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
@@ -42,7 +42,7 @@ import tv.own.owntv.ui.theme.stageText
 const val TERMS_VERSION = 1
 
 /** The terms, section by section: a heading (none for the opening) and its text. */
-private val TermsSections = listOf(
+internal val TermsSections = listOf(
     null to R.string.terms_intro,
     R.string.terms_h_player to R.string.terms_player,
     R.string.terms_h_content to R.string.terms_content,
@@ -98,7 +98,7 @@ fun termsOfUseScreen(onAccept: () -> Unit, onDecline: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(stringResource(R.string.terms_title), style = stageText(TITLE_TEXT, BOLD), color = StageColors.Text)
-            Column(Modifier.weight(1f).fillMaxWidth().padding(top = 28.mpx).verticalScroll(scroll)) {
+            Column(Modifier.weight(1f).fillMaxWidth().padding(top = 28.mpx).listScroll(scroll)) {
                 TermsSections.forEach { (heading, body) ->
                     if (heading != null) {
                         Text(

@@ -1,7 +1,38 @@
 package tv.own.owntv.core.settings
 
-/** The remote's own five keys, as the full-screen channel player reads them with its controls hidden. */
-enum class LiveKey { OK, UP, DOWN, LEFT, RIGHT }
+/** The remote's own five keys, pressed or held, as the full-screen player reads them with its controls hidden. */
+enum class LiveKey {
+    OK,
+    UP,
+    DOWN,
+    LEFT,
+    RIGHT,
+    OK_LONG,
+    UP_LONG,
+    DOWN_LONG,
+    LEFT_LONG,
+    RIGHT_LONG,
+
+    /** Has no job for holding: held, it closes the app, whatever a press does. */
+    BACK,
+    ;
+
+    /** The same key pressed briefly. */
+    val short: LiveKey
+        get() = when (this) {
+            OK_LONG -> OK
+            UP_LONG -> UP
+            DOWN_LONG -> DOWN
+            LEFT_LONG -> LEFT
+            RIGHT_LONG -> RIGHT
+            else -> this
+        }
+
+    val isLong: Boolean get() = short != this
+
+    /** The same key held; itself where holding has no job to choose. */
+    val long: LiveKey get() = entries.firstOrNull { it.isLong && it.short == short } ?: this
+}
 
 /** What one of those keys does while a channel plays full screen. */
 enum class LiveKeyAction {
@@ -32,7 +63,30 @@ enum class LiveKeyAction {
     /** The TV's own volume, for remotes that have no buttons for it. */
     VOLUME_UP,
     VOLUME_DOWN,
+    MUTE,
+    FAVORITE,
+    RECORD,
+    AUDIO,
+    SUBTITLES,
+    QUALITY,
+    ASPECT,
+    STREAM_INFO,
+    SLEEP_TIMER,
+    MULTIVIEW,
+    GO_LIVE,
+    MINI_PLAYER,
+    AUDIO_ONLY,
+    SEARCH,
+    SETTINGS,
+    PLAYLISTS,
+    RECORDINGS,
+
+    /** A held key with no job of its own: it does what a short press does, over and over where that repeats. */
+    AS_PRESS,
     NOTHING,
+
+    /** Out of the player, back to the screen it was opened from. */
+    LEAVE,
 }
 
 /**
@@ -59,6 +113,8 @@ data class LiveKeyMap(private val chosen: Map<LiveKey, LiveKeyAction> = emptyMap
             LiveKey.DOWN -> LiveKeyAction.PREVIOUS_CHANNEL
             LiveKey.LEFT -> LiveKeyAction.CHANNEL_LIST
             LiveKey.RIGHT -> LiveKeyAction.HISTORY
+            LiveKey.BACK -> LiveKeyAction.LEAVE
+            else -> LiveKeyAction.AS_PRESS
         }
 
         /** Unknown keys and actions (a newer backup, a typo) are dropped; the rest is kept. */
@@ -68,7 +124,7 @@ data class LiveKeyMap(private val chosen: Map<LiveKey, LiveKeyAction> = emptyMap
                 val key = LiveKey.entries.firstOrNull { it.name == k.trim() } ?: return@mapNotNull null
                 val action = LiveKeyAction.entries.firstOrNull { it.name == v.trim() } ?: return@mapNotNull null
                 key to action
-            }.toMap(),
+            }.filter { (key, action) -> key.isLong || action != LiveKeyAction.AS_PRESS }.toMap(),
         )
     }
 }

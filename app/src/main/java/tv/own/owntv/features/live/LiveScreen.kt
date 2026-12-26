@@ -1,5 +1,8 @@
 package tv.own.owntv.features.live
 
+import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.listScroll
+import tv.own.owntv.features.shell.pushedFromStart
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.features.sdui.sduiZone
 import kotlinx.coroutines.flow.distinctUntilChangedBy
@@ -7,7 +10,6 @@ import tv.own.owntv.core.epg.displayLogoUrl
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -21,7 +23,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -60,6 +61,8 @@ import androidx.compose.ui.zIndex
 import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.ui.focus.FocusRequester as RowFocus
+import tv.own.owntv.ui.components.pageTo
+import tv.own.owntv.ui.components.pageView
 import tv.own.owntv.ui.components.peekRow
 import tv.own.owntv.ui.components.rowAt
 import tv.own.owntv.ui.components.rowKey
@@ -81,10 +84,12 @@ import tv.own.owntv.core.database.entity.ContentOrderEntity
 import tv.own.owntv.features.customize.MoveToCategoryDialog
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.core.settings.PanelSection
+import tv.own.owntv.core.settings.RemoteShortcutAction
 import tv.own.owntv.features.settings.data.computePanelWidths
 import tv.own.owntv.features.settings.rememberPanelShares
 import tv.own.owntv.features.shell.components.CategoryContextMenu
 import tv.own.owntv.ui.components.MoveOrderOverlay
+import tv.own.owntv.ui.components.PagedList
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.longPressMenuGuard
 import tv.own.owntv.ui.components.trapAllFocusExit
@@ -100,6 +105,8 @@ import tv.own.owntv.ui.format.rememberBestDateFormatter
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.live.ProviderTags
+import tv.own.owntv.features.shell.sideKey
+import tv.own.owntv.features.shell.towardsMenu
 
 /** Live TV: the channel list, the stage beside it and the categories as a sheet or a column. */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
@@ -657,7 +664,7 @@ fun LiveScreen(
     // The programme stands in the channels' place (the usual look after ▶): the list is hidden meanwhile.
     var guideInListPlace by remember { mutableStateOf(false) }
     // The programme under the cursor in the programme column: the stage beside tells about it.
-    var guidePicked by remember { mutableStateOf<tv.own.owntv.core.parser.XtEpgEntry?>(null) }
+    var guidePicked by remember { mutableStateOf<PickedProgramme?>(null) }
     LaunchedEffect(guideChannel?.id) { guidePicked = null }
     var guideRefocus by remember { mutableIntStateOf(0) }
     var guidePoster by remember { mutableStateOf<tv.own.owntv.core.metadata.ProgrammeArt?>(null) }
@@ -763,10 +770,19 @@ fun LiveScreen(
             enabled = chNavEnabled,
             upSkip = chNavUpSkip,
             downSkip = chNavDownSkip,
-            isFocused = { railPaneFocused },
-            lastIndex = { railItems.size - 1 },
-            currentTargetIndex = { catFocusIndex ?: selectedIndex },
-            onJumpToIndex = { idx -> catFocusIndex = idx; railFocusRow = idx },
+            list = PagedList(
+                isFocused = { railPaneFocused },
+                lastIndex = { railItems.size - 1 },
+                current = { catFocusIndex ?: selectedIndex },
+                view = { catListState.pageView() },
+                onJump = { idx ->
+                    scope.launch {
+                        catListState.pageTo(catFocusIndex ?: selectedIndex, idx)
+                        catFocusIndex = idx
+                        railFocusRow = idx
+                    }
+                },
+            ),
         )
     val onCategorySelect: (Int) -> Unit = { idx ->
         railItems.getOrNull(idx)?.let { vm.select(it.key) }
@@ -885,6 +901,7 @@ fun LiveScreen(
         // The categories push the list aside and it gives up their width, so the picture keeps its place.
         val pushed = if (tvBox) listPush else 0.dp
         val listWidth = (if (previewShown) listW else row - (listX - margin)) - listSqueeze - pushed
+        val rowParts = rowPartsFor(listW - if (tvBox && categoriesOpen) sheetW else 0.dp)
         SideEffect { guideInListPlace = !threeColumns && guideChannel != null }
         tv.own.owntv.features.shell.MiniPlayerKeepsClear(tvBox && categoriesOpen, sheetW)
 
@@ -924,13 +941,21 @@ fun LiveScreen(
         }
         val targetChannelId by targetChannelIdState
 
+        // The row under the cursor; the channel in the pane may be another one.
+        val cursorRow: () -> Int = {
+            val rows = channels.itemSnapshotList
+            listOfNotNull(focusedRowId[0], previewChannel?.id)
+                .map { id -> rows.indexOfFirst { it?.id == id } }
+                .firstOrNull { it >= 0 }
+                ?: channelAt(effectiveListState.firstVisibleItemIndex)
+        }
         Box(
             Modifier
                 .fillMaxSize()
                 .onFocusChanged { if (tvBox && it.hasFocus && categoriesOpen) categoriesOpen = false }
                 .then(
                     when {
-                        tvBox -> Modifier.graphicsLayer { translationX = listPush.toPx() }
+                        tvBox -> Modifier.pushedFromStart { listPush }
                         categoriesOpen -> Modifier.graphicsLayer { alpha = 0.4f }
                         else -> Modifier
                     },
@@ -957,37 +982,56 @@ fun LiveScreen(
                         enabled = chNavEnabled,
                         upSkip = chNavUpSkip,
                         downSkip = chNavDownSkip,
-                        isFocused = { channelPaneFocused },
-                        longPressEnabled = { selectedKey != LiveKey.All },
-                        lastIndex = { channels.itemCount - 1 },
-                        currentTargetIndex = {
-                            // From the row under the cursor; the channel in the pane may be another one.
-                            val rows = channels.itemSnapshotList
-                            listOfNotNull(focusedRowId[0], previewChannel?.id)
-                                .map { id -> rows.indexOfFirst { it?.id == id } }
-                                .firstOrNull { it >= 0 }
-                                ?: channelAt(effectiveListState.firstVisibleItemIndex)
-                        },
-                        onJumpToIndex = { idx ->
-                            val target = channels.itemSnapshotList.getOrNull(idx)?.id
-                            scope.launch {
-                                runCatching { effectiveListState.scrollToItem(itemOf(idx)) }
-                                withFrameNanos { }
-                                if (target != null) {
-                                    val item = channels.itemSnapshotList.items.firstOrNull { it.id == target }
-                                    if (item != null) {
-                                        // The remembered channel is the focus target, so it moves with the jump;
-                                        // focus by row number, which holds whatever the row's other requesters are.
-                                        if (tuneOnFocus) vm.onChannelFocused(item)
-                                        if (rememberLive) perCategoryChannelIds[selectedKey] = item.id
-                                        withFrameNanos { }
-                                        runCatching { rowFocus(idx).requestFocus() }
+                        list = PagedList(
+                            isFocused = { channelPaneFocused },
+                            jumps = { selectedKey != LiveKey.All },
+                            lastIndex = { channels.itemCount - 1 },
+                            current = cursorRow,
+                            view = { effectiveListState.pageView(channelAt(1)) },
+                            onRowAction = { action, row ->
+                                val channel = channels.peekRow(row)
+                                when {
+                                    channel == null -> false
+                                    action == RemoteShortcutAction.TOGGLE_FAVORITE -> {
+                                        vm.toggleFavorite(channel)
+                                        true
                                     }
-                                } else {
-                                    runCatching { firstItemFocus.requestFocus() }
+                                    action == RemoteShortcutAction.OPEN_CHANNEL_GUIDE && tvBox -> {
+                                        guideChannel = channel
+                                        inGuide = true
+                                        guideRefocus++
+                                        true
+                                    }
+                                    else -> false
                                 }
-                            }
-                        },
+                            },
+                            onJump = { idx ->
+                                val from = itemOf(cursorRow())
+                                scope.launch {
+                                    effectiveListState.pageTo(from, itemOf(idx))
+                                    // Paging fast through a long list lands on rows not read yet: they come soon.
+                                    kotlinx.coroutines.withTimeoutOrNull(STEP_LOAD_WAIT_MS) {
+                                        val read = { idx >= channels.itemCount || channels.peekRow(idx) != null }
+                                        androidx.compose.runtime.snapshotFlow(read).first { it }
+                                    }
+                                    val target = channels.itemSnapshotList.getOrNull(idx)?.id
+                                    withFrameNanos { }
+                                    if (target != null) {
+                                        val item = channels.itemSnapshotList.items.firstOrNull { it.id == target }
+                                        if (item != null) {
+                                            // The remembered channel is the focus target, so it moves with the jump;
+                                            // focus by row number, which holds whatever the row's other requesters are.
+                                            if (tuneOnFocus) vm.onChannelFocused(item)
+                                            if (rememberLive) perCategoryChannelIds[selectedKey] = item.id
+                                            withFrameNanos { }
+                                            runCatching { rowFocus(idx).requestFocus() }
+                                        }
+                                    } else {
+                                        runCatching { firstItemFocus.requestFocus() }
+                                    }
+                                }
+                            },
+                        ),
                     )
                     // Entering this pane lands on a channel row, never the search field.
                     .focusProperties {
@@ -1038,10 +1082,7 @@ fun LiveScreen(
                             .onFocusChanged { if (it.hasFocus && previewEnabled && !tv.own.owntv.features.shell.TvBoxNav) vm.stopPreview() }
                             // ◀ Categories from the search field too, as from the rows (not while typing — a search that found nothing here may be in another category).
                             .onPreviewKeyEvent { e ->
-                                if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown &&
-                                    e.key == androidx.compose.ui.input.key.Key.DirectionLeft &&
-                                    !searchEditing && lockedKey == null
-                                ) {
+                                if (e.towardsMenu && !searchEditing && lockedKey == null) {
                                     if (separate) runCatching { railFocus.requestFocus() } else categoriesOpen = true
                                     true
                                 } else false
@@ -1116,18 +1157,11 @@ fun LiveScreen(
                     // default pins focus a third of the way down, so each ▼ moved the highlight a row
                     // and then slid the whole list back under it — a double step.
                     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-                    val baseRow = channelRowHeight(tv.own.owntv.features.shell.TvBoxNav)
+                    val baseRow = channelRowHeight()
                     val rowGap = 8.mpx
                     val viewMode = tv.own.owntv.ui.theme.ChannelViewPrefs.mode
-                    val wantedRows = tv.own.owntv.ui.theme.ChannelViewPrefs.rows
                     // A set number of channels on screen sets the row's height; "auto" keeps the usual row.
-                    val listRows = if (wantedRows > 0) wantedRows else if (viewMode == tv.own.owntv.ui.theme.ChannelViewPrefs.COMPACT) COMPACT_ROWS else 0
-                    val listRowH = if (listRows > 0 && viewMode != tv.own.owntv.ui.theme.ChannelViewPrefs.TILES) {
-                        with(androidx.compose.ui.platform.LocalDensity.current) {
-                            val room = maxHeight.toPx().toInt()
-                            tv.own.owntv.ui.stage.rowHeightFor(listRows, room, rowGap.roundToPx()).toDp()
-                        }.coerceAtLeast(MIN_ROW_HEIGHT.mpx)
-                    } else null
+                    val listRowH = chosenRowHeight(maxHeight, rowGap)
                     // Logos alone keep the usual row: the list is cut to whole rows by the height they really have.
                     val shownRowH = listRowH.takeUnless { threeColumnsNow && inGuide }
                     if (viewMode == tv.own.owntv.ui.theme.ChannelViewPrefs.TILES) {
@@ -1197,8 +1231,12 @@ fun LiveScreen(
                             ),
                         )
                     } else
-                    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides edgeScrollSpec) {
-                    LazyColumn(
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides edgeScrollSpec,
+                        LocalNarrowRows provides (tvBox && categoriesOpen),
+                        LocalRowParts provides rowParts,
+                    ) {
+                    ListColumn(
                         state = effectiveListState,
                         verticalArrangement = Arrangement.spacedBy(8.mpx),
                         modifier = Modifier.fillMaxSize().let { tv.own.owntv.ui.stage.wholeRows(it, shownRowH ?: baseRow, rowGap) }
@@ -1259,7 +1297,7 @@ fun LiveScreen(
                                             }
                                             return@onPreviewKeyEvent true
                                         }
-                                        when (e.key) {
+                                        when (e.sideKey) {
                                             // The remote's Menu key opens the same menu as holding OK.
                                             androidx.compose.ui.input.key.Key.Menu -> { contextChannel = channel; contextChannelId = channel.id; true }
                                             // ◀ Categories: the sheet (Stage) or the column (Separate); pinned lists have none.
@@ -1382,7 +1420,7 @@ fun LiveScreen(
                     contextChannel = target
                     contextChannelId = target.id
                 },
-                onLine = { if (it != null) guidePicked = it },
+                onLine = { p -> if (p != null) guideChannel?.let { guidePicked = PickedProgramme(it, p) } },
                 // Only beside the list: in the list's place there is no card to step to, and the remote stayed on
                 // the hidden list under a programme that has nothing in it.
                 onRightEdge = if (threeColumns) {
@@ -1414,8 +1452,8 @@ fun LiveScreen(
             }
 
             if (previewShown) {
-                // The programme on the pane, its poster ready for OK.
-                val stageArt = tv.own.owntv.ui.components.rememberProgrammeArt((guidePicked ?: nowNext?.now)?.title)
+                val story = stageStory(guidePicked, guideChannel?.id, previewChannel?.id, nowNext)
+                val stageArt = tv.own.owntv.ui.components.rememberProgrammeArt(story.guide?.now?.title)
                 // Counted again only when the list or the channel changes, not on every step through the list.
                 val stagePlace by remember(channels, previewChannel?.id) {
                     androidx.compose.runtime.derivedStateOf {
@@ -1424,6 +1462,7 @@ fun LiveScreen(
                 }
                 androidx.compose.runtime.CompositionLocalProvider(
                     LocalWatchedArchive provides watchedArchive.takeIf { archiveInPane },
+                    LocalStoryChannel provides story.otherChannel,
                 ) {
                 LiveStagePane(
                     // With numbering by group on, the picture shows the place in the list, like the row beside it.
@@ -1435,8 +1474,7 @@ fun LiveScreen(
                         previewChannel
                     },
                     channelName = previewChannel?.let { ProviderTags.parse(it.name).name },
-                    nowNext = guidePicked?.takeIf { guideChannel != null && guideChannel?.id == previewChannel?.id }
-                        ?.let { tv.own.owntv.core.live.EpgNowNext(it, null) } ?: nowNext,
+                    nowNext = story.guide,
                     previewEngine = vm.previewEngine,
                     mpvPlayer = vm.player.takeIf { previewChannel?.id != null && previewOnMpv == previewChannel?.id },
                     showVideo = effectivePreview,
@@ -1829,7 +1867,7 @@ fun LiveScreen(
             itemNames = ms.items.map { it.name },
             activeIndex = ms.activeIndex,
             onMove = vm::move,
-            onCommit = vm::commitMove,
+            onCommit = { vm.commitMove() },
             onCancel = vm::cancelMove,
         )
     }
@@ -1991,7 +2029,7 @@ private fun ChannelContextMenu(
                 Modifier
                     .padding(vertical = 40.mpx)
                     .width(640.mpx)
-                    .verticalScroll(rememberScrollState())
+                    .listScroll(rememberScrollState())
                     .trapAllFocusExit()
                     .focusGroup(),
             ) {
@@ -2090,7 +2128,9 @@ private fun CatchupDialog(
                     Text(stringResource(R.string.content_catchup_empty), style = tv.own.owntv.ui.theme.stageText(18, 500), color = tv.own.owntv.ui.theme.StageColors.Muted)
                 }
             } else {
-                LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(2.mpx)) {
+                ListColumn(
+                    Modifier.fillMaxWidth().weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(2.mpx),
+                ) {
                     // The guide often covers fewer days than the archive: any moment of it by day and time.
                     if (jumpWindowSec > 0) item(key = "exact") { ExactTimeOption { manualTime = true } }
                     items(progs, key = { it.id }) { p ->
@@ -2166,7 +2206,7 @@ internal fun EpgMatchDialog(
                         style = tv.own.owntv.ui.theme.stageText(18, 500), color = tv.own.owntv.ui.theme.StageColors.Muted,
                         modifier = Modifier.padding(horizontal = 14.mpx, vertical = 12.mpx),
                     )
-                    else -> LazyColumn(Modifier.fillMaxWidth().height(400.mpx)) {
+                    else -> ListColumn(Modifier.fillMaxWidth().height(400.mpx)) {
                         items(list, key = { it.epgChannelId }) { epg ->
                             tv.own.owntv.ui.stage.StageMenuItem(
                                 text = epg.displayName ?: epg.epgChannelId,
@@ -2238,7 +2278,7 @@ internal fun EpgOffsetDialog(
             radius = 18.mpx,
             focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
             modifier = Modifier.fillMaxWidth().height(tv.own.owntv.ui.stage.roomFor(84.mpx, 36.mpxSp)).focusRequester(valueFocus).onPreviewKeyEvent { e ->
-                val d = when (e.key) { Key.DirectionLeft -> -1; Key.DirectionRight -> 1; else -> 0 }
+                val d = when (e.sideKey) { Key.DirectionLeft -> -1; Key.DirectionRight -> 1; else -> 0 }
                 if (d != 0 && e.type == KeyEventType.KeyDown) minutes = (minutes + d * 30).coerceIn(-12 * 60, 14 * 60)
                 d != 0
             },
@@ -2302,10 +2342,6 @@ private const val SHEET_HIDE_MS = 240
 
 /** The three-column TV-box list: the programme column and the picture column, in design pixels. */
 private const val GUIDE_COLUMN = 619
-
-/** Channels on screen in the compact view with no number chosen, and the shortest row. */
-private const val COMPACT_ROWS = 10
-private const val MIN_ROW_HEIGHT = 30
 
 /** The channel list squeezed to its logos while the programme has the remote. */
 private const val LIST_LOGOS = 150

@@ -1,6 +1,7 @@
 package tv.own.owntv.features.shell.components
 
 import androidx.compose.foundation.focusGroup
+import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.stage.StageTitleArt
@@ -228,11 +229,12 @@ internal fun VodCinematicBackdrop(url: String?, series: Boolean, modifier: Modif
  * fails to load), the meta line, a two-line synopsis and six cast photos. Display only — focus never
  * leaves the poster row.
  */
+@Suppress("FunctionNaming")
 @Composable
-internal fun VodHero(info: VodTitleInfo, modifier: Modifier = Modifier) {
-    Column(modifier.clipToBounds()) {
+internal fun VodHero(info: VodTitleInfo, height: Dp, modifier: Modifier = Modifier) {
+    WholeColumn(modifier) {
         var logoFailed by remember(info.logoUrl) { mutableStateOf(false) }
-        Box(Modifier.fillMaxWidth().height(170.mpx), contentAlignment = Alignment.BottomStart) {
+        Box(Modifier.fillMaxWidth().height(minOf(170.mpx, height)), contentAlignment = Alignment.BottomStart) {
             if (!info.logoUrl.isNullOrBlank() && !logoFailed) {
                 StageTitleArt(
                     url = info.logoUrl,
@@ -546,7 +548,7 @@ internal fun VodCategoryMenu(
     }
     androidx.activity.compose.BackHandler { onDismiss() }
     tv.own.owntv.ui.components.OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true) {
-        Box(Modifier.fillMaxSize().background(StageColors.Scrim), contentAlignment = Alignment.TopEnd) {
+        Box(Modifier.fillMaxSize().overMiniPlayer().background(StageColors.Scrim), contentAlignment = Alignment.TopEnd) {
             tv.own.owntv.ui.stage.StageLazyMenu(
                 rows,
                 Modifier.padding(top = CATEGORY_MENU_TOP.mpx, end = CATEGORY_MENU_END.mpx).width(CATEGORY_MENU_W.mpx)

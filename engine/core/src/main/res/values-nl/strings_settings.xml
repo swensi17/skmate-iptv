@@ -223,7 +223,7 @@
     <string name="settings_surround_sound">Surroundsound</string>
     <string name="settings_surround_description_mobile">Decodeer Dolby/DTS naar surround (5.1/7.1) voor een echte 5.1/7.1-ontvanger die op dit apparaat is aangesloten. Laat dit UIT voor de ingebouwde luidspreker, een koptelefoon of een stereosoundbar — meerkanaalsaudio kan achterlopen op het beeld. Als het geluid wegdrijft, pas je dit licht aan via het menu Audio van de speler → A/V-synchronisatie.</string>
     <string name="settings_audio_passthrough">Dolby- en DTS-passthrough</string>
-    <string name="settings_audio_passthrough_description">Aan: Dolby en DTS gaan ongedecodeerd naar de tv, soundbar of receiver als die zegt ze te kunnen afspelen (ExoPlayer). Uit: de app decodeert ze, nog steeds als surround waar Surroundsound dat toestaat. mpv decodeert altijd. Niet gebruikt zolang Nachtmodus of Volume-egalisatie aan staat.</string>
+    <string name="settings_audio_passthrough_description">Aan: Dolby en DTS gaan ongedecodeerd naar de tv, soundbar of receiver als die zegt ze te kunnen afspelen. Werkt voor zenders, films en series. Het volume regel je dan op de tv of versterker. Geen geluid: zet dit uit. Niet gebruikt zolang Nachtmodus of Volume-egalisatie aan staat.</string>
     <string name="settings_ffmpeg_audio">FFmpeg-audio voor ExoPlayer</string>
     <string name="settings_ffmpeg_audio_description">Aan: ExoPlayer kan ook geluid decoderen waarvoor het apparaat geen decoder heeft, zoals DTS, TrueHD of MP2. De eigen decoders van het apparaat gaan nog steeds voor. Uit: ExoPlayer gebruikt alleen de decoders van het apparaat. mpv decodeert altijd met FFmpeg. Wijzigen herstart SkMate IPTV.</string>
     <string name="settings_line_ffmpeg_audio">Voor geluid dat het apparaat niet kan decoderen</string>
@@ -352,7 +352,7 @@
     <string name="settings_search_keywords_mini">vastgezet pip minispeler grootte positie schaal percentage hoek verplaatsen uitschakelen uitzetten verbergen</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr standaard dynamisch bereik flets donker beeld</string>
     <string name="settings_search_keywords_afr">afr vernieuwingsfrequentie hz schokken 24fps 25fps 50hz 60hz weergavemodus afstemmen</string>
-    <string name="settings_search_keywords_surround">dolby DTS 5.1 7.1 ontvanger audio</string>
+    <string name="settings_search_keywords_surround">dolby DTS 5.1 7.1 ontvanger audio passthrough bitstream ac3 hdmi</string>
     <string name="settings_search_keywords_autoplay">automatisch afspelen series seizoen</string>
     <string name="settings_search_keywords_catchup">archief tijdzone afwijking terugkijken externe speler vlc mx</string>
     <string name="settings_search_keywords_video">decoder ondertiteling synchronisatie</string>
@@ -1829,4 +1829,40 @@
     <string name="settings_clock_top_left">Linksboven</string>
     <string name="settings_clock_bottom_right">Rechtsonder</string>
     <string name="settings_clock_bottom_left">Linksonder</string>
+    <string name="settings_sound_where">Waar deze instellingen werken</string>
+    <string name="settings_sound_where_description">Films, series, het archief en opnamen gebruiken ze allemaal. Livezenders gebruiken de audiosynchronisatie; hun volume en geluidsspoor staan in de speler, onder Audio.</string>
+    <string name="versions_title">Andere versies</string>
+    <string name="versions_desc">Terug naar een oudere versie zonder alles opnieuw in te stellen</string>
+    <string name="versions_keywords">terug oudere versie vorige downgrade</string>
+    <string name="versions_installed">Geïnstalleerd</string>
+    <string name="versions_failed">De lijst met versies is niet geladen</string>
+    <string name="versions_why">Een oudere versie gaat niet over een nieuwere heen</string>
+    <string name="versions_why_desc">Android staat dit pas toe nadat de app is verwijderd, en de gegevens gaan mee. Deze stappen bewaren eerst alles. Maak er een foto van: ze verdwijnen met de app.</string>
+    <string name="versions_backup">1. Afspeellijsten en instellingen bewaren</string>
+    <string name="versions_backup_desc">Een back-upbestand in de map Download, dat blijft staan als de app wordt verwijderd.</string>
+    <string name="versions_profiles_left">Profielen met een pincode zitten er niet in. Bewaar ze via Back-up en herstel.</string>
+    <string name="versions_apk">2. Versie <xliff:g id="version">%1$s</xliff:g> bewaren</string>
+    <string name="versions_apk_desc">Het installatiebestand van GitHub, <xliff:g id="size">%1$s</xliff:g>, ook in de map Download.</string>
+    <string name="versions_remove">3. Deze versie verwijderen</string>
+    <string name="versions_remove_desc">Opent de vraag van het systeem zelf. Beschikbaar na de eerste twee stappen.</string>
+    <string name="versions_install">4. De oudere installeren</string>
+    <string name="versions_install_desc">Open <xliff:g id="file">%1$s</xliff:g> in de map Download met een bestandsbeheerder. Zonder zo\'n app haal je het op een ander apparaat op: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. Alles terugzetten</string>
+    <string name="versions_restore_desc">Kies op het eerste scherm een back-up en dan <xliff:g id="file">%1$s</xliff:g> in de map Download. Sta toegang tot bestanden toe als dat wordt gevraagd. Nieuwere instellingen worden overgeslagen.</string>
+    <string name="versions_storage_failed">Kon niet schrijven naar de map Download.</string>
+    <string name="live_screen_title">Uw zenders</string>
+    <string name="content_preview_pick_channel">Kies een zender om die hier te bekijken</string>
+    <string name="content_no_guide">Geen tv-gids voor deze zender</string>
+    <string name="content_no_guide_short">Geen tv-gids</string>
+    <string name="content_guide_loading">Tv-gids laden…</string>
+    <string name="shell_press_back_again">Druk nogmaals op Terug om af te sluiten</string>
+    <string name="live_more_title">Meer</string>
+    <string name="player_error_title_signal">De zender reageert niet</string>
+    <string name="player_error_title_internet">Geen internet</string>
+    <string name="settings_live_player_choice">Speler voor live-tv</string>
+    <string name="update_install">Installeren</string>
+    <string name="settings_programme_first">Grotere programmatitel</string>
+    <string name="settings_programme_first_desc">Het programma in grote letters, de zender in kleine. In beide zenderlijsten</string>
+    <string name="settings_live_key_action_leave">Speler verlaten</string>
+    <string name="settings_live_key_back_desc">Twee keer achter elkaar drukken verlaat altijd de speler en ingedrukt houden sluit de app.</string>
 </resources>

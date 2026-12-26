@@ -223,7 +223,7 @@
     <string name="settings_surround_sound">Surroundljud</string>
     <string name="settings_surround_description_mobile">Avkoda Dolby/DTS till surroundljud (5.1/7.1) för en riktig 5.1/7.1-mottagare som är ansluten till den här enheten. Låt vara AV för den inbyggda högtalaren, hörlurar eller en soundbar med stereo — flerkanalsljud kan göra att ljudet hamnar efter bilden. Om synkroniseringen glider justerar du Spelarens ljudmeny → A/V-synkronisering.</string>
     <string name="settings_audio_passthrough">Dolby- och DTS-passthrough</string>
-    <string name="settings_audio_passthrough_description">På: Dolby och DTS skickas oavkodade till tv:n, soundbaren eller receivern när den anger att den kan spela upp dem (ExoPlayer). Av: appen avkodar dem, fortfarande som surround där Surroundljud tillåter det. mpv avkodar alltid. Används inte medan Nattläge eller Volymutjämning är på.</string>
+    <string name="settings_audio_passthrough_description">På: Dolby och DTS skickas oavkodade till tv:n, soundbaren eller receivern när den anger att den kan spela upp dem. Gäller kanaler, filmer och serier. Volymen ställs då in på tv:n eller förstärkaren. Stäng av om det inte hörs något ljud. Används inte medan Nattläge eller Volymutjämning är på.</string>
     <string name="settings_ffmpeg_audio">FFmpeg-ljud för ExoPlayer</string>
     <string name="settings_ffmpeg_audio_description">På: ExoPlayer kan även avkoda ljud som enheten saknar avkodare för, till exempel DTS, TrueHD eller MP2. Enhetens egna avkodare går fortfarande först. Av: ExoPlayer använder bara enhetens avkodare. mpv avkodar alltid med FFmpeg. En ändring startar om SkMate IPTV.</string>
     <string name="settings_line_ffmpeg_audio">För ljud som enheten inte kan avkoda</string>
@@ -352,7 +352,7 @@
     <string name="settings_search_keywords_mini">dockad pip minispelare storlek position skala procent hörn flytta stäng av inaktivera dölj</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr standard dynamiskt omfång blek mörk bild</string>
     <string name="settings_search_keywords_afr">afr uppdateringsfrekvens hz bildryck 24fps 25fps 50hz 60hz visningsläge matcha</string>
-    <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 mottagare ljud</string>
+    <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 mottagare ljud passthrough bitstream ac3 hdmi</string>
     <string name="settings_search_keywords_autoplay">automatisk uppspelning serier säsong</string>
     <string name="settings_search_keywords_catchup">arkiv tidszon förskjutning tv-arkiv extern spelare vlc mx</string>
     <string name="settings_search_keywords_video">avkodare undertexter synkronisering</string>
@@ -1828,4 +1828,39 @@
     <string name="settings_clock_top_left">Uppe till vänster</string>
     <string name="settings_clock_bottom_right">Nederst till höger</string>
     <string name="settings_clock_bottom_left">Nederst till vänster</string>
+    <string name="settings_sound_where">Var de här inställningarna gäller</string>
+    <string name="settings_sound_where_description">Filmer, serier, arkivet och inspelningar använder alla. Livekanaler använder ljudsynkningen; deras volym och ljudspår finns i spelaren under Ljud.</string>
+    <string name="versions_title">Andra versioner</string>
+    <string name="versions_desc">Gå tillbaka till en äldre version utan att ställa in allt igen</string>
+    <string name="versions_keywords">tillbaka äldre tidigare version nedgradera</string>
+    <string name="versions_installed">Installerad</string>
+    <string name="versions_failed">Listan över versioner lästes inte in</string>
+    <string name="versions_why">En äldre version kan inte läggas över en nyare</string>
+    <string name="versions_why_desc">Android tillåter det först när appen har tagits bort, och dess data följer med. De här stegen sparar allt först. Ta en bild på dem: de försvinner med appen.</string>
+    <string name="versions_backup">1. Spara spellistor och inställningar</string>
+    <string name="versions_backup_desc">En säkerhetskopia i mappen Download, som finns kvar när appen tas bort.</string>
+    <string name="versions_profiles_left">Profiler med pinkod ingår inte. Spara dem under Säkerhetskopia.</string>
+    <string name="versions_apk">2. Spara version <xliff:g id="version">%1$s</xliff:g></string>
+    <string name="versions_apk_desc">Installationsfilen från GitHub, <xliff:g id="size">%1$s</xliff:g>, också i mappen Download.</string>
+    <string name="versions_remove">3. Ta bort den här versionen</string>
+    <string name="versions_remove_desc">Öppnar systemets egen fråga. Klart efter de två första stegen.</string>
+    <string name="versions_install">4. Installera den äldre</string>
+    <string name="versions_install_desc">Öppna <xliff:g id="file">%1$s</xliff:g> i mappen Download med en filhanterare. Saknas en sådan hämtar du filen på en annan enhet: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. Få tillbaka allt</string>
+    <string name="versions_restore_desc">Välj en säkerhetskopia på den första skärmen och sedan <xliff:g id="file">%1$s</xliff:g> i mappen Download. Tillåt åtkomst till filer om du blir tillfrågad. Nyare inställningar hoppas över.</string>
+    <string name="versions_storage_failed">Det gick inte att skriva till mappen Download.</string>
+    <string name="live_screen_title">Dina kanaler</string>
+    <string name="content_preview_pick_channel">Välj en kanal för att se den här</string>
+    <string name="content_no_guide">Ingen tv-guide för den här kanalen</string>
+    <string name="content_no_guide_short">Ingen tv-guide</string>
+    <string name="content_guide_loading">Läser in tv-guiden…</string>
+    <string name="shell_press_back_again">Tryck på Bakåt igen för att avsluta</string>
+    <string name="player_error_title_signal">Kanalen svarar inte</string>
+    <string name="player_error_title_internet">Inget internet</string>
+    <string name="settings_live_player_choice">Spelare för live-tv</string>
+    <string name="update_install">Installera</string>
+    <string name="settings_programme_first">Större programtitel</string>
+    <string name="settings_programme_first_desc">Programmet med stor text, kanalen med liten. I båda kanallistorna</string>
+    <string name="settings_live_key_action_leave">Lämna spelaren</string>
+    <string name="settings_live_key_back_desc">Ett andra tryck direkt efter lämnar alltid spelaren, och ett långt tryck stänger appen.</string>
 </resources>

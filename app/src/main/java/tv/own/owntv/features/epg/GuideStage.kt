@@ -1,6 +1,6 @@
 package tv.own.owntv.features.epg
 
-import tv.own.owntv.ui.theme.textColumn
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.theme.stageShadow
 import tv.own.owntv.ui.theme.LocalStagePalette
@@ -24,12 +24,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -46,8 +44,10 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusProperties
+import tv.own.owntv.ui.components.PagedList
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.jumpLazyListTo
+import tv.own.owntv.ui.components.pageView
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -72,6 +72,11 @@ import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.home.durationText
 import tv.own.owntv.features.live.LivePlate
+import tv.own.owntv.features.live.LocalNarrowRows
+import tv.own.owntv.features.live.archiveTagRoom
+import tv.own.owntv.features.live.guidePartsFor
+import tv.own.owntv.features.shell.components.clearOfClock
+import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.longPressMenuGuard
@@ -198,7 +203,10 @@ internal fun GuideProgrammeBlock(
     val a = stageAccent
     Column(modifier) {
         if (eyebrow != null) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.fillMaxWidth().clearOfClock(),
+                horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalAlignment = Alignment.CenterVertically,
+            ) {
                 OwnTVIcon(OwnTVIcon.CLOCK, a.accent, Modifier.size(18.mpx))
                 Text(eyebrow, style = stageText(18, 700, 0.02.em), color = a.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -206,7 +214,7 @@ internal fun GuideProgrammeBlock(
         if (title != null) {
             Text(
                 title, style = tv.own.owntv.ui.theme.headlineText(60, 800, (-1.5).mpxSp), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 10.mpx, bottom = 6.mpx),
+                modifier = Modifier.padding(top = 10.mpx, bottom = 6.mpx).fillMaxWidth().clearOfClock(),
             )
         }
         if (details != null) Text(details, style = stageText(19, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -290,57 +298,61 @@ internal fun rulerFirstSlot(scrollPx: Int, pxPerMs: Float, leadMs: Long, slotMs:
     kotlin.math.floor((scrollPx / pxPerMs - leadMs) / slotMs).toInt().coerceAtLeast(0)
 
 /**
- * A channel's label column: the playlist's 7 px dot, the number (38 wide, 17/700 dim), the
- * logo on a 58×40 plate, the name 17/700, and the Rewind mark when the channel has catch-up (as in
- * the channel lists). The row the focus is in has its number, name and mark in accent.
+ * A channel's label column: the number (20/700 dim), the logo 64 × 44, the name 21 running to its end on the chosen
+ * row, and the archive as the same blue corner tag as in the channel lists, its days alone: the column is narrow. The
+ * row the focus is in has its number and name in accent. At a large font the name keeps its letters and the number,
+ * then the logo, give way.
  */
+@Suppress("FunctionNaming")
 @Composable
-internal fun GuideChannelLabel(channel: ChannelEntity, name: String, dot: Color?, selected: Boolean, numberWidth: Dp, modifier: Modifier = Modifier) {
-    val tvBox = tv.own.owntv.features.shell.TvBoxNav
-    val a = if (tvBox) stageAccent.copy(accent = tv.own.owntv.ui.theme.liveAccent) else stageAccent
-    // TV-box look: a wider column, number 20, logo 64×44, the name 21 and running to its end on the chosen row; the
-    // archive is the same blue corner tag as in the channel lists.
-    Box(modifier) {
-    Row(
-        Modifier.padding(start = 8.mpx, end = if (tvBox) 12.mpx else 0.mpx),
-        horizontalArrangement = Arrangement.spacedBy(if (tvBox) 12.mpx else 10.mpx),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // TV-box look: no coloured playlist dots before the numbers.
-        if (!tvBox) {
-            Box(Modifier.size(7.mpx).background(dot ?: Color.Transparent, RoundedCornerShape(50)))
+internal fun GuideChannelLabel(
+    channel: ChannelEntity,
+    name: String,
+    selected: Boolean,
+    numberWidth: Dp,
+    width: Dp,
+) {
+    val accent = tv.own.owntv.ui.theme.liveAccent
+    CompositionLocalProvider(LocalNarrowRows provides true) {
+        val tagRoom = if (channel.catchup) archiveTagRoom(channel.catchupDays, taken = GUIDE_NAME_END) else 0.mpx
+        val parts = guidePartsFor(width, numberWidth, tagRoom)
+        Box(Modifier.width(width)) {
+            Row(
+                Modifier.padding(start = 8.mpx, end = GUIDE_NAME_END.mpx),
+                horizontalArrangement = Arrangement.spacedBy(12.mpx),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (parts.number) {
+                    Text(
+                        channel.number?.toString().orEmpty(),
+                        style = stageText(20, 700).copy(fontFeatureSettings = Tabular),
+                        color = if (selected) accent else StageColors.Dim,
+                        // Always whole: the column fits the longest number in the list; only the name is cut.
+                        maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.width(numberWidth),
+                    )
+                }
+                if (parts.logo) {
+                    LivePlate(channel.displayLogoUrl, 64.mpx, 44.mpx, radius = 10.mpx)
+                    Spacer(Modifier.width(2.mpx))
+                }
+                Text(
+                    name, style = stageText(21, 700), color = if (selected) accent else StageColors.Text, maxLines = 1,
+                    overflow = tv.own.owntv.ui.components.marqueeOverflow(selected),
+                    modifier = Modifier.weight(1f).padding(end = tagRoom).focusMarquee(selected),
+                )
+            }
+            if (channel.catchup) {
+                tv.own.owntv.features.live.ArchiveCornerTag(
+                    channel.catchupDays, Modifier.align(Alignment.TopEnd), small = true,
+                )
+            }
         }
-        Text(
-            channel.number?.toString().orEmpty(),
-            style = stageText(if (tvBox) 20 else 17, 700).copy(fontFeatureSettings = Tabular), color = if (selected) a.accent else StageColors.Dim,
-            // Always whole: the column fits the longest number in the list; only the name is cut.
-            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(numberWidth),
-        )
-        if (tvBox) {
-            LivePlate(channel.displayLogoUrl, 64.mpx, 44.mpx, radius = 10.mpx)
-            Spacer(Modifier.width(2.mpx))
-            Text(
-                name, style = stageText(21, 700), color = if (selected) a.accent else StageColors.Text, maxLines = 1,
-                overflow = tv.own.owntv.ui.components.marqueeOverflow(selected),
-                modifier = Modifier.weight(1f)
-                    .padding(end = if (channel.catchup) GUIDE_TAG_ROOM.textColumn() else 0.mpx).focusMarquee(selected),
-            )
-        } else {
-            LivePlate(channel.displayLogoUrl, 58.mpx, 40.mpx, radius = 10.mpx)
-            Text(name, style = stageText(17, 700), color = if (selected) a.accent else StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            if (channel.catchup) OwnTVIcon(OwnTVIcon.REWIND, if (selected) a.accent else StageColors.Dim, Modifier.padding(end = 8.mpx).size(20.mpx))
-        }
-    }
-    if (tvBox && channel.catchup) {
-        tv.own.owntv.features.live.ArchiveCornerTag(
-            channel.catchupDays, Modifier.align(Alignment.TopEnd), small = true,
-        )
-    }
     }
 }
 
-/** The name stops this far from the column's end, where the archive tag sits. */
-private const val GUIDE_TAG_ROOM = 52
+/** From a name's end to the column's edge. */
+private const val GUIDE_NAME_END = 12
 
 /** The 3 px accent now-line with its glow, over the rows. */
 internal fun Modifier.guideNowLine(accent: Color): Modifier = drawBehind {
@@ -360,7 +372,7 @@ internal fun GuideMenuHost(x: Float, top: Dp, width: Dp, onDismiss: () -> Unit, 
     OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true) {
         // TV-box look: one small window in the middle of the screen, as tall as it needs and scrolling past that.
         val centred = tv.own.owntv.features.shell.TvBoxNav
-        BoxWithConstraints(Modifier.fillMaxSize().background(StageColors.Scrim).longPressMenuGuard(), contentAlignment = if (centred) Alignment.Center else Alignment.TopStart) {
+        BoxWithConstraints(Modifier.fillMaxSize().overMiniPlayer().background(StageColors.Scrim).longPressMenuGuard(), contentAlignment = if (centred) Alignment.Center else Alignment.TopStart) {
             StageMenu(
                 Modifier
                     .then(
@@ -769,7 +781,7 @@ internal fun GuideReviewPopup(
         runCatching { focusOf(i).let { if (skipped) it.skip else it.accept }.requestFocus() }
     }
     OwnTVPopup(onDismissRequest = onDone, stageLayout = true) {
-        BoxWithConstraints(Modifier.fillMaxSize().background(StageColors.Scrim)) {
+        BoxWithConstraints(Modifier.fillMaxSize().overMiniPlayer().background(StageColors.Scrim)) {
             Column(
                 Modifier
                     .padding(start = maxWidth * (420f / 1920f), top = 150.mpx, bottom = 24.mpx)
@@ -799,7 +811,7 @@ internal fun GuideReviewPopup(
                     style = stageText(18, 400), color = StageColors.Muted,
                     modifier = Modifier.padding(bottom = 18.mpx),
                 )
-                LazyColumn(
+                ListColumn(
                     state = listState,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -810,12 +822,17 @@ internal fun GuideReviewPopup(
                                 enabled = chNavEnabled,
                                 upSkip = chNavUpSkip,
                                 downSkip = chNavDownSkip,
-                                isFocused = { listFocused },
-                                lastIndex = { suggestions.lastIndex },
-                                currentTargetIndex = { focusedRow },
-                                onJumpToIndex = { i ->
-                                    scope.jumpLazyListTo(listState, i) { focusOf(i).accept.requestFocus() }
-                                },
+                                list = PagedList(
+                                    isFocused = { listFocused },
+                                    lastIndex = { suggestions.lastIndex },
+                                    current = { focusedRow },
+                                    view = { listState.pageView() },
+                                    onJump = { i ->
+                                        scope.jumpLazyListTo(listState, i, from = focusedRow) {
+                                            focusOf(i).accept.requestFocus()
+                                        }
+                                    },
+                                ),
                             ),
                         ),
                 ) {
@@ -933,7 +950,9 @@ internal fun ReminderPrompt(
     BackHandler { onDismiss() }
     val eyebrow = reminderEyebrow(reminder)
     OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true) {
-        Box(Modifier.fillMaxSize().background(StageColors.Scrim), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.fillMaxSize().overMiniPlayer().background(StageColors.Scrim), contentAlignment = Alignment.Center,
+        ) {
             Column(
                 Modifier
                     .width(760.mpx)

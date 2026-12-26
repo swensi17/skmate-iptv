@@ -543,4 +543,15 @@
     <string name="settings_logo_source_description">Hvilke logoer der vises først. En kanal uden logo dér får det fra den anden kilde. Logoer, du selv har valgt, bliver altid</string>
     <string name="settings_logo_source_playlist">Fra playlisten</string>
     <string name="settings_logo_source_guide">Fra tv-guiden</string>
+    <string name="mobile_playlist_link">Link til playliste</string>
+    <string name="mobile_import_rest">Film og serier indlæses stadig i baggrunden. Du kan allerede se kanaler.</string>
+    <string name="mobile_alpha">alfa</string>
+    <string name="mobile_file_not_playlist">Denne fil er ikke en playliste</string>
+    <string name="mobile_xtream_line">Server, brugernavn og adgangskode</string>
+    <string name="mobile_stalker_line">Portaladresse og MAC-adresse</string>
+    <string name="mobile_startup_last_section">Den seneste sektion</string>
+    <string name="settings_device_mode">Enhedstype</string>
+    <string name="settings_device_mode_description">Hvilken brugerflade der vises: til fjernbetjening eller berøring</string>
+    <string name="settings_device_tv">TV</string>
+    <string name="settings_device_phone">Telefon eller tablet</string>
 </resources>

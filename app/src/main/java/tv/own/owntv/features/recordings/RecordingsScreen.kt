@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -54,6 +53,7 @@ import tv.own.owntv.features.live.edgeScrollSpec
 import tv.own.owntv.ui.components.BrowseMode
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.StorageBrowser
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.StageTool
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
@@ -255,7 +255,7 @@ private fun RecordingsList(
             return@Box
         }
         CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
-            LazyColumn(
+            ListColumn(
                 state = focus.listState,
                 contentPadding = PaddingValues(start = glowRoom, end = glowRoom, bottom = 40.mpx),
                 modifier = Modifier.fillMaxSize().widerBy(glowRoom)

@@ -222,7 +222,7 @@
     <string name="settings_surround_sound">环绕声</string>
     <string name="settings_surround_description_mobile">为连接到此设备的真正 5.1/7.1 接收器将 Dolby/DTS 解码为环绕声（5.1/7.1）。使用内置扬声器、耳机或立体声音箱时请保持关闭 — 多声道可能导致音频滞后于视频。如果出现不同步，请在播放器的“音频”菜单 →“音视频同步”中进行微调。</string>
     <string name="settings_audio_passthrough">Dolby/DTS 直通</string>
-    <string name="settings_audio_passthrough_description">开启：当电视、回音壁或功放表示可以播放时，Dolby 和 DTS 不经解码直接发送（ExoPlayer）。关闭：由应用解码，在环绕声允许时仍为环绕声。mpv 始终解码。夜间模式或音量均衡开启时不使用。</string>
+    <string name="settings_audio_passthrough_description">开启：当电视、回音壁或功放表示可以播放时，Dolby 和 DTS 不经解码直接发送。适用于频道、电影和剧集。此时音量在电视或功放上调节。如果没有声音，请关闭。夜间模式或音量均衡开启时不使用。</string>
     <string name="settings_ffmpeg_audio">ExoPlayer 使用 FFmpeg 音频解码</string>
     <string name="settings_ffmpeg_audio_description">开启：ExoPlayer 还能解码设备没有解码器的音频，例如 DTS、TrueHD 或 MP2。设备自带的解码器仍然优先。关闭：ExoPlayer 只使用设备的解码器。mpv 始终使用 FFmpeg 解码。更改后 SkMate IPTV 将重启。</string>
     <string name="settings_line_ffmpeg_audio">用于设备无法解码的音频</string>
@@ -350,7 +350,7 @@
     <string name="settings_search_keywords_mini">停靠 pip 迷你播放器 大小 位置 缩放 百分比 角落 移动 关闭 停用 隐藏</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr 标准动态范围 发灰 过暗 画面</string>
     <string name="settings_search_keywords_afr">afr 刷新率 hz 卡顿 24fps 25fps 50hz 60hz 显示模式 匹配</string>
-    <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 接收器 音频</string>
+    <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 接收器 音频 passthrough bitstream ac3 hdmi</string>
     <string name="settings_search_keywords_autoplay">自动播放 剧集 季</string>
     <string name="settings_search_keywords_catchup">存档 时区 时差 回看 外部播放器 vlc mx</string>
     <string name="settings_search_keywords_video">解码器 字幕 同步</string>
@@ -1790,4 +1790,39 @@
     <string name="settings_clock_top_left">左上角</string>
     <string name="settings_clock_bottom_right">右下</string>
     <string name="settings_clock_bottom_left">左下</string>
+    <string name="settings_sound_where">这些设置在哪里生效</string>
+    <string name="settings_sound_where_description">电影、剧集、回看和录制会用到全部设置。直播频道会用到音频同步，其音量和音轨在播放器的“音频”中调整。</string>
+    <string name="versions_title">其他版本</string>
+    <string name="versions_desc">退回旧版本，无需重新设置</string>
+    <string name="versions_keywords">退回 旧版本 以前 降级</string>
+    <string name="versions_installed">已安装</string>
+    <string name="versions_failed">版本列表未能加载</string>
+    <string name="versions_why">旧版本不能覆盖安装在新版本上</string>
+    <string name="versions_why_desc">Android 只允许在卸载应用后安装旧版本，应用数据也会随之删除。以下步骤会先保存一切。请拍下本页：它会和应用一起消失。</string>
+    <string name="versions_backup">1. 保存播放列表和设置</string>
+    <string name="versions_backup_desc">Download 文件夹中的备份文件，卸载应用后仍会保留。</string>
+    <string name="versions_profiles_left">其中不含带 PIN 的配置文件，请在“备份”中保存它们。</string>
+    <string name="versions_apk">2. 保存版本 <xliff:g id="version">%1$s</xliff:g></string>
+    <string name="versions_apk_desc">来自 GitHub 的安装文件，<xliff:g id="size">%1$s</xliff:g>，同样保存在 Download 文件夹。</string>
+    <string name="versions_remove">3. 卸载此版本</string>
+    <string name="versions_remove_desc">打开系统自己的确认窗口。完成前两步后可用。</string>
+    <string name="versions_install">4. 安装旧版本</string>
+    <string name="versions_install_desc">用文件管理器打开 Download 文件夹中的 <xliff:g id="file">%1$s</xliff:g>。如果没有，请在其他设备上下载：<xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. 恢复一切</string>
+    <string name="versions_restore_desc">在第一个界面选择备份，然后选 Download 文件夹中的 <xliff:g id="file">%1$s</xliff:g>。如有提示，请允许访问文件。旧版本没有的设置会被跳过。</string>
+    <string name="versions_storage_failed">无法写入 Download 文件夹。</string>
+    <string name="live_screen_title">您的频道</string>
+    <string name="content_preview_pick_channel">选择一个频道即可在此预览</string>
+    <string name="content_no_guide">此频道没有节目表</string>
+    <string name="content_no_guide_short">没有节目表</string>
+    <string name="content_guide_loading">正在加载节目表…</string>
+    <string name="shell_press_back_again">再按一次返回键退出</string>
+    <string name="player_error_title_signal">频道没有响应</string>
+    <string name="player_error_title_internet">没有网络连接</string>
+    <string name="settings_live_player_choice">直播播放器</string>
+    <string name="update_install">安装</string>
+    <string name="settings_programme_first">放大节目名称</string>
+    <string name="settings_programme_first_desc">节目用大字，频道用小字，两个频道列表都适用</string>
+    <string name="settings_live_key_action_leave">退出播放器</string>
+    <string name="settings_live_key_back_desc">连续按两次总会退出播放器，长按则关闭应用。</string>
 </resources>

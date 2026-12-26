@@ -3122,12 +3122,11 @@
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	imax|extended|uncut|remastered|vip|
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	multi[- ]?sub|multisub|dual[- ]?audio|remux|web[- ]?dl|webrip|bluray|bdrip|dvdrip|hdrip|
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	vostfr|vost|vf|subbed|dubbed|dublado|legendado|castellano|truefrench|hdlight|
-1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	$SERVER${if (size in SIZES) size else "w500"}/$file
 1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	${TmdbProvider.IMAGE_BASE}/w92/y6QnREbCTPmI4TvkqIsfydDjrns.jpg
-1	log	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	TMDB picture: HTTP ${answer.code}
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	${TmdbWay.SERVER}${if (size in SIZES) size else "w500"}/$file
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	TMDB picture: HTTP ${it.code}
 1	log	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	TMDB picture: no answer
 1	regex	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	[A-Za-z0-9]{8,64}\\.(?:jpg|png)
-1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	https://nutrokstore.xyz/skmate/tmdb/
 1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	image.tmdb.org
 1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	media.themoviedb.org
 1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	p
@@ -3237,6 +3236,14 @@
 1	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbTrendingParser.kt	title
 1	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbTrendingParser.kt	total_pages
 1	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbTrendingParser.kt	vote_average
+1	empty	core/src/main/java/tv/own/owntv/core/metadata/TmdbWay.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbWay.kt	${TmdbProvider.TMDB_DIRECT_BASE}/
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbWay.kt	TMDB: no answer
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbWay.kt	api
+1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbWay.kt	https://nutrokstore.xyz/skmate/tmdb/
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbWay.kt	pictures
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbWay.kt	tmdb_way
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbWay.kt	{
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/TrailerKeys.kt	,
 2	preference-key	core/src/main/java/tv/own/owntv/core/model/HomeRow.kt	favoriteLiveMode
 1	technical	core/src/main/java/tv/own/owntv/core/model/HomeRow.kt	heroIncludeLive
@@ -3249,9 +3256,6 @@
 2	json	core/src/main/java/tv/own/owntv/core/model/HomeRow.kt	order
 2	preference-key	core/src/main/java/tv/own/owntv/core/model/HomeRow.kt	recentLiveMode
 2	json	core/src/main/java/tv/own/owntv/core/model/HomeRow.kt	trendingStyle
-1	log	core/src/main/java/tv/own/owntv/core/network/BoundedDns.kt	${HttpClient.redactHost(hostname)}: no DNS answer in time
-1	log	core/src/main/java/tv/own/owntv/core/network/BoundedDns.kt	dns ${HttpClient.redactHost(hostname)} failed (${failure.javaClass.simpleName}) — using its last known addresses
-1	technical	core/src/main/java/tv/own/owntv/core/network/BoundedDns.kt	owntv-dns
 1	url	core/src/main/java/tv/own/owntv/core/network/DnsConfig.kt	$base${if ('?' in base) '&' else '?'}dns=$query
 1	technical	core/src/main/java/tv/own/owntv/core/network/DnsConfig.kt	${cfg.dohUrl}|${cfg.host}:${cfg.port}|$hostname
 2	technical	core/src/main/java/tv/own/owntv/core/network/DnsConfig.kt	Accept
@@ -4026,6 +4030,7 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	app_icon
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	audio_delay_by_output
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	audio_delay_ms
+1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	audio_direct
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	audio_on_mobile_data
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	audio_on_screen_off
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	audio_passthrough
@@ -6804,9 +6809,51 @@
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpecStore.kt	ui_spec
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpecStore.kt	versions
 4	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpecStore.kt	{}
+1	file-path	core/src/main/java/tv/own/owntv/core/update/PublicDownloads.kt	$stem ($it).$ending
+1	file-path	core/src/main/java/tv/own/owntv/core/update/PublicDownloads.kt	${Environment.DIRECTORY_DOWNLOADS}/
+1	compiler	core/src/main/java/tv/own/owntv/core/update/PublicDownloads.kt	DEPRECATION
+1	log	core/src/main/java/tv/own/owntv/core/update/PublicDownloads.kt	no Download folder
+1	log	core/src/main/java/tv/own/owntv/core/update/PublicDownloads.kt	no entry in Downloads
+1	log	core/src/main/java/tv/own/owntv/core/update/PublicDownloads.kt	short copy: $copied of ${source.length()}
+1	protocol	core/src/main/java/tv/own/owntv/core/update/PublicDownloads.kt	w
 1	file-path	core/src/main/java/tv/own/owntv/core/update/ReleaseApk.kt	.apk
 2	technical	core/src/main/java/tv/own/owntv/core/update/ReleaseApk.kt	arm64
+1	technical	core/src/main/java/tv/own/owntv/core/update/ReleaseApk.kt	phone
 3	technical	core/src/main/java/tv/own/owntv/core/update/ReleaseApk.kt	x86_64
+1	empty	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	\0
+1	file-path	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	${BrandName.NAME.replace(' ', '-')}-v${release.version}.apk
+1	protocol	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	Accept
+1	protocol	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	ETag
+1	protocol	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	If-None-Match
+1	protocol	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	SHA-256
+2	protocol	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	User-Agent
+1	mime	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	application/vnd.android.package-archive
+1	mime	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	application/vnd.github+json
+1	log	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	download: ${response.code}
+1	url	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	github.com/${CoreBuildInfo.releaseRepo}/releases/tag/v${release.version}
+1	url	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	https://api.github.com/repos/${CoreBuildInfo.releaseRepo}/releases?per_page=$PAGE
+1	file-path	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	release-${release.version}.part
+1	file-path	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	releases.etag
+1	file-path	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	releases.json
+1	log	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	releases: ${response.code}
+1	protocol	core/src/main/java/tv/own/owntv/core/update/ReleaseList.kt	UTC
+1	regex	core/src/main/java/tv/own/owntv/core/update/ReleaseList.kt	^sha256:([0-9a-f]{64})$
+1	regex	core/src/main/java/tv/own/owntv/core/update/ReleaseList.kt	^v?(\\d+(?:\\.\\d+){1,3})$
+1	json	core/src/main/java/tv/own/owntv/core/update/ReleaseList.kt	assets
+1	json	core/src/main/java/tv/own/owntv/core/update/ReleaseList.kt	browser_download_url
+1	json	core/src/main/java/tv/own/owntv/core/update/ReleaseList.kt	digest
+1	json	core/src/main/java/tv/own/owntv/core/update/ReleaseList.kt	draft
+1	url	core/src/main/java/tv/own/owntv/core/update/ReleaseList.kt	https://github.com/$repo/releases/download/
+1	json	core/src/main/java/tv/own/owntv/core/update/ReleaseList.kt	name
+1	json	core/src/main/java/tv/own/owntv/core/update/ReleaseList.kt	prerelease
+1	json	core/src/main/java/tv/own/owntv/core/update/ReleaseList.kt	published_at
+1	json	core/src/main/java/tv/own/owntv/core/update/ReleaseList.kt	size
+1	json	core/src/main/java/tv/own/owntv/core/update/ReleaseList.kt	tag_name
+1	technical	core/src/main/java/tv/own/owntv/core/update/ReleaseList.kt	v
+1	technical	core/src/main/java/tv/own/owntv/core/update/ReleaseList.kt	yyyy-MM-dd'T'HH:mm:ss
+1	empty	core/src/main/java/tv/own/owntv/core/update/UpdateFile.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/update/UpdateFile.kt	SHA-256
+1	empty	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	\0
 1	file-path	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	$keepStem.
 1	file-path	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	$keepStem.apk
 1	file-path	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	.accepted
@@ -6829,7 +6876,7 @@
 1	mime	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	application/vnd.github+json
 1	json	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	assets
 1	json	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	body
-1	json	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	browser_download_url
+2	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	browser_download_url
 1	protocol	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	bytes=$offset-
 1	log	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	could not keep the download
 1	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	http
@@ -6838,6 +6885,7 @@
 1	log	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	install refused status=$status message=$message
 1	json	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	name
 1	log	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	not newer than the installed build
+1	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	not the published file (${apk.length()} bytes)
 1	file-path	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	owntv-update
 1	uri	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	package:
 1	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	relaunch-after-update
@@ -7073,7 +7121,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/AudioOutputPolicy.kt	·
 1	preference-key	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	live_fields_checked
 1	preference-key	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	live_heavy_stream
-1	preference-key	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	live_software_decode_2
+1	technical	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	live_software_decode_3
 1	technical	player-core/src/main/java/tv/own/owntv/player/ChannelWarmer.kt	.m3u8
 1	technical	player-core/src/main/java/tv/own/owntv/player/ChannelWarmer.kt	User-Agent
 1	technical	player-core/src/main/java/tv/own/owntv/player/ChannelWarmer.kt	[?&](username|password|mac)=
@@ -7093,6 +7141,9 @@
 1	protocol	player-core/src/main/java/tv/own/owntv/player/DecoderNames.kt	omx.
 1	protocol	player-core/src/main/java/tv/own/owntv/player/DecoderNames.kt	omx.ffmpeg.
 1	protocol	player-core/src/main/java/tv/own/owntv/player/DecoderNames.kt	omx.google.
+1	technical	player-core/src/main/java/tv/own/owntv/player/DirectAudio.kt	decoded
+1	technical	player-core/src/main/java/tv/own/owntv/player/DirectAudio.kt	encoded:$flags
+1	technical	player-core/src/main/java/tv/own/owntv/player/DirectAudio.kt	sound: ${now ?: "decoded"}
 1	log	player-core/src/main/java/tv/own/owntv/player/ExoAudioGate.kt	OwnTV-FfmpegAudio
 2	technical	player-core/src/main/java/tv/own/owntv/player/ExoAudioGate.kt	aac
 1	technical	player-core/src/main/java/tv/own/owntv/player/ExoAudioGate.kt	ac-3
@@ -7184,36 +7235,6 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/HeroPreviewEngine.kt	Hero preview produced no frame in ${NO_FRAME_TIMEOUT_MS}ms — falling back to the poster
 1	log	player-core/src/main/java/tv/own/owntv/player/HeroPreviewEngine.kt	HeroPreviewEngine
 1	technical	player-core/src/main/java/tv/own/owntv/player/HeroPreviewEngine.kt	User-Agent
-5	empty	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	\0
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	#extm3u
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	(?i)/(?:live|movie|series|vod|timeshift)/([^/]+)/([^/]+)/
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	***
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	.key
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	.m3u8
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	.m4s
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	.mp4
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	.ts
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	<!doctype
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	<[^>]*>
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	<html
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	[
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	\\s+
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	empty
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	ftyp
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	hls-manifest
-2	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	html
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	id3/audio
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	json
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	key
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	matroska
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	mp4
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	mpeg-ps
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	mpeg-ts
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	playlist
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	segment
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	stream
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	unknown
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	{
 4	empty	player-core/src/main/java/tv/own/owntv/player/LiveDiagnosticsLog.kt	\0
 1	log	player-core/src/main/java/tv/own/owntv/player/LiveDiagnosticsLog.kt	${timeFmt.format(LocalDateTime.now())} $message
 1	log	player-core/src/main/java/tv/own/owntv/player/LiveDiagnosticsLog.kt	MM-dd HH:mm:ss.SSS
@@ -7312,11 +7333,14 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	play ${SystemClock.elapsedRealtime() - mediaSetAt}ms
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	play() engine=$engineId url=${HttpClient.redactUrl(url)} muted=$muted
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	preview: control step failed (${t.javaClass.simpleName}: ${t.message})
+1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	preview: video track left off, on again after ${waited}ms
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	probe after give-up: $raw
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	sound track ${pick.label}
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stalled
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stop() — intentional
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stream coding: ${if (scan == FieldCoding.Scan.FIELDS) "fields (1080i)" else "frames"}
+1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	the buffer stands still
+1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	the channel was held ready
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	the sound came ${lateMs}ms before the picture, start step $openedStep
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	the stream has a length, finished: ${finished ?: "?"}
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	the video ended, from its start again
@@ -7964,14 +7988,23 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/PlayerDiagnostics.kt	timed out
 1	log	player-core/src/main/java/tv/own/owntv/player/PlayerDiagnostics.kt	timeout
 1	log	player-core/src/main/java/tv/own/owntv/player/PlayerDiagnostics.kt	unrecognized file format
+1	protocol	player-core/src/main/java/tv/own/owntv/player/ReadyChannel.kt	127.0.0.1
+1	url	player-core/src/main/java/tv/own/owntv/player/ReadyChannel.kt	://
+1	protocol	player-core/src/main/java/tv/own/owntv/player/ReadyChannel.kt	HTTP/1.1 200 OK Content-Type: video/mp2t Cache-Control: no-cache Connection: close
+1	protocol	player-core/src/main/java/tv/own/owntv/player/ReadyChannel.kt	User-Agent
+1	regex	player-core/src/main/java/tv/own/owntv/player/ReadyChannel.kt	\\.(m3u8?|mpd|mp4|mkv)$
+1	url	player-core/src/main/java/tv/own/owntv/player/ReadyChannel.kt	http
+1	url	player-core/src/main/java/tv/own/owntv/player/ReadyChannel.kt	http://$HOST:
+1	url	player-core/src/main/java/tv/own/owntv/player/ReadyChannel.kt	http://$HOST:${server.localPort}/$token.ts
+1	technical	player-core/src/main/java/tv/own/owntv/player/ReadyChannel.kt	ready-channel
+1	technical	player-core/src/main/java/tv/own/owntv/player/ReadyChannel.kt	ready-close
+1	technical	player-core/src/main/java/tv/own/owntv/player/ReadyChannel.kt	ready-player
 1	technical	player-core/src/main/java/tv/own/owntv/player/ResolutionLabel.kt	${height}p
 1	technical	player-core/src/main/java/tv/own/owntv/player/ResolutionLabel.kt	1080p
 1	technical	player-core/src/main/java/tv/own/owntv/player/ResolutionLabel.kt	1440p
 1	technical	player-core/src/main/java/tv/own/owntv/player/ResolutionLabel.kt	480p
 1	technical	player-core/src/main/java/tv/own/owntv/player/ResolutionLabel.kt	4K
 1	technical	player-core/src/main/java/tv/own/owntv/player/ResolutionLabel.kt	720p
-1	log	player-core/src/main/java/tv/own/owntv/player/ResponseDeadline.kt	no response headers within ${deadlineMs}ms
-1	technical	player-core/src/main/java/tv/own/owntv/player/ResponseDeadline.kt	owntv-response-deadline
 1	log	player-core/src/main/java/tv/own/owntv/player/ScreenOff.kt	ScreenOff
 1	log	player-core/src/main/java/tv/own/owntv/player/ScreenOff.kt	lockNow failed
 1	technical	player-core/src/main/java/tv/own/owntv/player/SdrVariants.kt	#
@@ -7994,6 +8027,7 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/SegmentPrefetcher.kt	prefetch start host=${e.uri.host}
 2	log	player-core/src/main/java/tv/own/owntv/player/SegmentPrefetcher.kt	segment too large to hold
 1	technical	player-core/src/main/java/tv/own/owntv/player/SegmentPrefetcher.kt	segment-prefetch
+1	technical	player-core/src/main/java/tv/own/owntv/player/SharedLibVlc.kt	vlc
 1	technical	player-core/src/main/java/tv/own/owntv/player/SharedLibVlc.kt	vlc-warmup
 1	empty	player-core/src/main/java/tv/own/owntv/player/SmartBuffer.kt	\0
 1	technical	player-core/src/main/java/tv/own/owntv/player/SmartBuffer.kt	${roundUpToMib(bytes) / MIB}MiB
@@ -8037,6 +8071,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/StreamInfo.kt	$width×$height
 1	technical	player-core/src/main/java/tv/own/owntv/player/StreamInfo.kt	5.1
 1	technical	player-core/src/main/java/tv/own/owntv/player/StreamInfo.kt	7.1
+1	technical	player-core/src/main/java/tv/own/owntv/player/StreamTail.kt	PLATFORM_CLASS_MAPPED_TO_KOTLIN
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleFonts.kt	Dancing Script
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleFonts.kt	Lora
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleFonts.kt	Playfair Display
@@ -8100,6 +8135,9 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleShift.kt	webvtt
 2	technical	player-core/src/main/java/tv/own/owntv/player/SurfaceFrameRate.kt	DEPRECATION
 1	technical	player-core/src/main/java/tv/own/owntv/player/VideoQuality.kt	video/
+1	technical	player-core/src/main/java/tv/own/owntv/player/VlcFonts.kt	.cache-
+1	technical	player-core/src/main/java/tv/own/owntv/player/VlcFonts.kt	.cache/fontconfig
+1	technical	player-core/src/main/java/tv/own/owntv/player/VlcFonts.kt	subtitle fonts read in ${ms}ms: ${done.getOrDefault(false)}
 1	log	player-core/src/main/java/tv/own/owntv/player/VolumeBoost.kt	volume boost failed: ${it.javaClass.simpleName}
 1	log	player-core/src/main/java/tv/own/owntv/player/VolumeBoost.kt	volume boost unavailable: ${it.javaClass.simpleName}
 1	log	player-core/src/main/java/tv/own/owntv/player/ZapTiming.kt	(zap key press to first frame ${it}ms)

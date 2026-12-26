@@ -4,6 +4,7 @@ import tv.own.owntv.core.companion.CompanionController
 import tv.own.owntv.core.companion.ClipboardPlaylist
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.widthIn
+import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.stage.solidCard
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
@@ -571,7 +572,9 @@ private fun CenterStatus(content: @Composable androidx.compose.foundation.layout
     // A solid card in the middle of the whole screen, over a dimmed backdrop: drawn as glass inside the
     // settings sheet it showed the screen behind straight through.
     tv.own.owntv.ui.components.OwnTVPopup(onDismissRequest = {}, stageLayout = true) {
-        Box(Modifier.fillMaxSize().background(StageColors.Scrim), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.fillMaxSize().overMiniPlayer().background(StageColors.Scrim), contentAlignment = Alignment.Center,
+        ) {
             Column(
                 Modifier.widthIn(min = 640.mpx, max = 1000.mpx)
                     .solidCard(30.mpx)

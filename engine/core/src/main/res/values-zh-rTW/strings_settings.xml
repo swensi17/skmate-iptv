@@ -222,7 +222,7 @@
     <string name="settings_surround_sound">環繞音效</string>
     <string name="settings_surround_description_mobile">針對連接到此裝置的真正 5.1/7.1 接收器，將 Dolby/DTS 解碼為環繞音效（5.1/7.1）。使用內建揚聲器、耳機或立體聲聲霸時請保持關閉 — 多聲道音訊可能落後於畫面。如果音訊逐漸不同步，請微調播放器的「音訊」選單 → A/V 同步。</string>
     <string name="settings_audio_passthrough">Dolby/DTS 直通</string>
-    <string name="settings_audio_passthrough_description">開啟：當電視、聲霸或擴大機表示可以播放時，Dolby 和 DTS 不經解碼直接傳送（ExoPlayer）。關閉：由應用程式解碼，在環繞音效允許時仍為環繞音效。mpv 一律解碼。夜間模式或音量平衡開啟時不使用。</string>
+    <string name="settings_audio_passthrough_description">開啟：當電視、聲霸或擴大機表示可以播放時，Dolby 和 DTS 不經解碼直接傳送。適用於頻道、電影和影集。此時音量在電視或擴大機上調整。如果沒有聲音，請關閉。夜間模式或音量平衡開啟時不使用。</string>
     <string name="settings_ffmpeg_audio">ExoPlayer 使用 FFmpeg 音訊解碼</string>
     <string name="settings_ffmpeg_audio_description">開啟：ExoPlayer 也能解碼裝置沒有解碼器的音訊，例如 DTS、TrueHD 或 MP2。裝置本身的解碼器仍然優先。關閉：ExoPlayer 只使用裝置的解碼器。mpv 一律使用 FFmpeg 解碼。變更後 SkMate IPTV 會重新啟動。</string>
     <string name="settings_line_ffmpeg_audio">用於裝置無法解碼的音訊</string>
@@ -350,7 +350,7 @@
     <string name="settings_search_keywords_mini">停駐 子母畫面 迷你播放器 大小 位置 縮放 百分比 角落 移動 關閉 停用 隱藏</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr 標準動態範圍 泛白 過暗 畫面</string>
     <string name="settings_search_keywords_afr">AFR 更新率 Hz 畫面抖動 24fps 25fps 50Hz 60Hz 顯示模式 配合</string>
-    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 接收器 音訊</string>
+    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 接收器 音訊 passthrough bitstream ac3 hdmi</string>
     <string name="settings_search_keywords_autoplay">自動播放 影集 季</string>
     <string name="settings_search_keywords_catchup">封存 時區 時差 回看 外部播放器 VLC MX</string>
     <string name="settings_search_keywords_video">解碼器 字幕 同步</string>
@@ -1790,4 +1790,39 @@
     <string name="settings_clock_top_left">左上角</string>
     <string name="settings_clock_bottom_right">右下</string>
     <string name="settings_clock_bottom_left">左下</string>
+    <string name="settings_sound_where">這些設定在哪裡生效</string>
+    <string name="settings_sound_where_description">電影、影集、回看和錄影會用到全部設定。直播頻道會用到音訊同步，其音量和音軌在播放器的「音訊」中調整。</string>
+    <string name="versions_title">其他版本</string>
+    <string name="versions_desc">退回舊版本，不必重新設定</string>
+    <string name="versions_keywords">退回 舊版本 以前 降級</string>
+    <string name="versions_installed">已安裝</string>
+    <string name="versions_failed">版本清單未能載入</string>
+    <string name="versions_why">舊版本不能覆蓋安裝在新版本上</string>
+    <string name="versions_why_desc">Android 只允許在移除應用程式後安裝舊版本，其資料也會一併刪除。以下步驟會先儲存一切。請拍下本頁：它會和應用程式一起消失。</string>
+    <string name="versions_backup">1. 儲存播放清單和設定</string>
+    <string name="versions_backup_desc">Download 資料夾中的備份檔，移除應用程式後仍會保留。</string>
+    <string name="versions_profiles_left">其中不含有 PIN 的個人檔案，請在「備份」中儲存它們。</string>
+    <string name="versions_apk">2. 儲存版本 <xliff:g id="version">%1$s</xliff:g></string>
+    <string name="versions_apk_desc">來自 GitHub 的安裝檔，<xliff:g id="size">%1$s</xliff:g>，同樣儲存在 Download 資料夾。</string>
+    <string name="versions_remove">3. 移除此版本</string>
+    <string name="versions_remove_desc">開啟系統自己的確認視窗。完成前兩步後可用。</string>
+    <string name="versions_install">4. 安裝舊版本</string>
+    <string name="versions_install_desc">用檔案管理員開啟 Download 資料夾中的 <xliff:g id="file">%1$s</xliff:g>。如果沒有，請在其他裝置上下載：<xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. 還原一切</string>
+    <string name="versions_restore_desc">在第一個畫面選擇備份，然後選 Download 資料夾中的 <xliff:g id="file">%1$s</xliff:g>。如有提示，請允許存取檔案。舊版本沒有的設定會被略過。</string>
+    <string name="versions_storage_failed">無法寫入 Download 資料夾。</string>
+    <string name="live_screen_title">您的頻道</string>
+    <string name="content_preview_pick_channel">選擇頻道即可在此預覽</string>
+    <string name="content_no_guide">此頻道沒有節目表</string>
+    <string name="content_no_guide_short">沒有節目表</string>
+    <string name="content_guide_loading">正在載入節目表…</string>
+    <string name="shell_press_back_again">再按一次返回鍵退出</string>
+    <string name="player_error_title_signal">頻道沒有回應</string>
+    <string name="player_error_title_internet">沒有網路連線</string>
+    <string name="settings_live_player_choice">直播播放器</string>
+    <string name="update_install">安裝</string>
+    <string name="settings_programme_first">放大節目名稱</string>
+    <string name="settings_programme_first_desc">節目用大字，頻道用小字，兩個頻道清單都適用</string>
+    <string name="settings_live_key_action_leave">離開播放器</string>
+    <string name="settings_live_key_back_desc">連續按兩次一定會離開播放器，長按則關閉應用程式。</string>
 </resources>

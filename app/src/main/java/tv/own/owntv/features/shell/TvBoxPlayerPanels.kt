@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -21,10 +22,12 @@ import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.parser.XtEpgEntry
+import tv.own.owntv.core.settings.RemoteShortcutAction
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.live.displayLabel
 import tv.own.owntv.features.shell.components.CategoryContextMenu
+import tv.own.owntv.features.shell.components.LocalChannelRowAction
 import tv.own.owntv.features.shell.components.TvBoxCategoryColumn
 import tv.own.owntv.features.shell.components.TvBoxChannelPanel
 
@@ -100,6 +103,7 @@ internal fun TvBoxPlayerPanels(
         val dwellOn by org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
             .playerPanelDwell.collectAsStateWithLifecycle(false)
         WatchedArchiveScope(watched, onLive = { liveVm.ensurePlaying(it); startChannel = null; onClose() }) {
+        CompositionLocalProvider(LocalChannelRowAction provides remember(liveVm) { starKey(liveVm) }) {
         TvBoxChannelPanel(
             channels = remember(zapChannels, categoryKey) {
                 tv.own.owntv.ui.theme.NumberingPrefs.placed(zapChannels, categoryKey)
@@ -140,6 +144,7 @@ internal fun TvBoxPlayerPanels(
             dockProgress = dockProgress,
             modifier = Modifier.fillMaxSize().slideInFromLeft(Unit),
         )
+        }
         }
     }
     channelMenu?.let { ch ->
@@ -188,6 +193,13 @@ internal fun TvBoxPlayerPanels(
     }
 }
 
+/** The remote's favourite button in the channel list over the picture: the channel under the cursor. */
+private fun starKey(vm: LiveViewModel) = { action: RemoteShortcutAction, channel: ChannelEntity ->
+    val star = action == RemoteShortcutAction.TOGGLE_FAVORITE
+    if (star) vm.toggleFavorite(channel)
+    star
+}
+
 /**
  * The one entrance of every panel that opens over the picture (the guide, the channels, the recently watched):
  * it fades in while sliding a few dozen pixels from the edge it belongs to, over the same time and curve, so
@@ -206,11 +218,12 @@ internal fun PanelEnter(fromX: Float = 0f, fromY: Float = 0f, startAlpha: Float 
         progress.animateTo(1f, androidx.compose.animation.core.tween(duration, easing = androidx.compose.animation.core.FastOutSlowInEasing))
     }
     val density = androidx.compose.ui.platform.LocalDensity.current.density
+    val side = androidx.compose.ui.platform.LocalLayoutDirection.current.sign()
     Box(
         Modifier.fillMaxSize().graphicsLayer {
             val left = 1f - progress.value
             alpha = startAlpha + (1f - startAlpha) * progress.value
-            translationX = left * fromX * density
+            translationX = left * fromX * side * density
             translationY = left * fromY * density
         },
     ) { content() }
@@ -305,7 +318,8 @@ internal fun rememberVideoDock(
             val dh = lerp(h.toFloat(), (dockW * 9f / 16f).toPx()).roundToInt().coerceAtLeast(1)
             val p = measurable.measure(androidx.compose.ui.unit.Constraints.fixed(dw, dh))
             val x = lerp(0f, (dock.Left + menuShift() + guideShift).toPx()).roundToInt()
-            layout(w, h) { p.place(x, lerp(0f, dock.Top.toPx()).roundToInt()) }
+            // The corner is at the end of the line, beside the list: in Arabic on the left.
+            layout(w, h) { p.placeRelative(x, lerp(0f, dock.Top.toPx()).roundToInt()) }
         }
     }
 }
@@ -330,7 +344,7 @@ private fun Modifier.slideInFromLeft(key: Any): Modifier {
             ),
         )
     }
-    return graphicsLayer { translationX = -shift.value * size.width * 0.25f; alpha = 1f - shift.value }
+    return slidOverEnd { -shift.value * 0.25f }.graphicsLayer { alpha = 1f - shift.value }
 }
 
 private const val PANEL_SLIDE_MS = 240

@@ -7,19 +7,25 @@ import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.TextureView
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.core.settings.SettingsRepository
@@ -190,6 +196,7 @@ private val surfaceOwners = mutableStateMapOf<LivePreviewEngine, List<Any>>()
  * create and released on destroy. [keepAwake] holds the screen on (TV screensaver off) while actively
  * watching full-screen/PiP.
  */
+@Suppress("FunctionNaming", "LongParameterList")
 @Composable
 fun ExoPreviewSurface(
     engine: LivePreviewEngine,
@@ -216,6 +223,8 @@ fun ExoPreviewSurface(
      * quarter-screen tile and a bad one for full screen — hence a parameter rather than a change.
      */
     useTextureView: Boolean = false,
+    /** How much of the picture shows over what lies under it, 0 to 1: the preview fades in over the channel's logo. */
+    fade: () -> Float = { 1f },
 ) {
     // Only the full-screen live player passes autoFrameRate = true — the in-pane preview must never
     // reconfigure the display while the user is just scrolling the channel list.
@@ -224,14 +233,11 @@ fun ExoPreviewSurface(
     // previews/mini-player and make the full-screen path obey the same AFR setting.
     LaunchedEffect(engine, autoFrameRate) { engine.setAutoFrameRateEnabled(autoFrameRate) }
     AutoFrameRateEffect(fps, autoFrameRate)
-    BoxWithConstraints(modifier.background(Color.Black).clipToBounds(), contentAlignment = Alignment.Center) {
+    val black = Modifier.drawBehind { drawRect(Color.Black, alpha = fade()) }
+    BoxWithConstraints(modifier.then(black).clipToBounds(), contentAlignment = Alignment.Center) {
         val aspect by engine.videoAspect.collectAsStateWithLifecycle()
         val videoSize by engine.videoSize.collectAsStateWithLifecycle()
         val zoom by engine.zoomMode.collectAsStateWithLifecycle()
-        // Keyed on the engine's surface generation: when it releases a 4K decoder it bumps the counter,
-        // which drops this SurfaceView and builds a new one. Some hardware decoders only ever accept one
-        // 4K codec per Surface — see LivePreviewEngine.recreateSurface.
-        val surfaceGeneration by engine.surfaceGeneration.collectAsStateWithLifecycle()
         val viewModifier = Modifier.videoZoom(zoom, aspect, videoSize, maxWidth, maxHeight)
         val owner = remember { Any() }
         DisposableEffect(engine) {
@@ -241,44 +247,11 @@ fun ExoPreviewSurface(
                 if (rest.isEmpty()) surfaceOwners.remove(engine) else surfaceOwners[engine] = rest
             }
         }
-        if (surfaceOwners[engine]?.lastOrNull() === owner) key(surfaceGeneration) {
-            if (useTextureView) {
-                AndroidView(
-                    modifier = viewModifier,
-                    factory = { ctx ->
-                        TextureView(ctx).apply {
-                            // The Surface is ours to make and ours to release: a TextureView hands out
-                            // a SurfaceTexture, not a Surface, and leaking one keeps a decoder alive.
-                            var surface: Surface? = null
-                            surfaceTextureListener = object : TextureView.SurfaceTextureListener {
-                                override fun onSurfaceTextureAvailable(texture: SurfaceTexture, width: Int, height: Int) {
-                                    val made = Surface(texture)
-                                    surface = made
-                                    engine.setSurface(made)
-                                    engine.setSurfaceSize(made, width, height)
-                                }
-
-                                override fun onSurfaceTextureSizeChanged(texture: SurfaceTexture, width: Int, height: Int) {
-                                    surface?.let { engine.setSurfaceSize(it, width, height) }
-                                }
-
-                                override fun onSurfaceTextureDestroyed(texture: SurfaceTexture): Boolean {
-                                    // Freed only once libVLC has let go of it; the texture goes with it, not before.
-                                    val s = surface ?: return true
-                                    surface = null
-                                    engine.detachSurface(s) { s.release(); texture.release() }
-                                    return false
-                                }
-
-                                override fun onSurfaceTextureUpdated(texture: SurfaceTexture) = Unit
-                            }
-                        }
-                    },
-                    update = { it.keepScreenOn = keepAwake },
-                )
-            } else {
-                PaddedSurfaceView(engine, viewModifier, keepAwake)
-            }
+        val stage = if (useTextureView) null else liveVideoStages[engine]
+        if (stage != null) {
+            LiveVideoWindow(stage, viewModifier, keepAwake, fade)
+        } else if (surfaceOwners[engine]?.lastOrNull() === owner) {
+            OwnVideoView(engine, viewModifier, keepAwake, useTextureView)
         }
         // Subtitle overlay — mounted ONLY while subs are on, so 4K live keeps its direct hardware-overlay path.
         // Sized like the video, not like the screen: at any zoom other than Fit the two differ, and
@@ -290,23 +263,95 @@ fun ExoPreviewSurface(
         if (subOn) {
             StyledSubtitleView(cues = cues, modifier = viewModifier)
         }
-        // Between channels the screen is plain black: the old picture, or a new one not yet sized to the window,
-        // never shows. The picture comes in a beat after the new channel's first frame, already in place.
-        val state by engine.state.collectAsStateWithLifecycle()
-        val shown by engine.pictureShown.collectAsStateWithLifecycle()
-        // Keyed on the box's size too: when the picture moves (the channel panel docking it, or letting it go) the
-        // frame already on screen is drawn at the old size for a moment, so it is covered until redrawn.
-        val revealed by androidx.compose.runtime.produceState(false, state, shown, if (coverOnResize) maxWidth else null, if (coverOnResize) maxHeight else null, revealKey) {
-            // Covered again at once on every change (produceState keeps its last value across keys otherwise).
-            value = false
-            // Shown once libVLC has displayed the new channel's first picture (a beat to be drawn at the window's
-            // size). The video output opening and the buffer filling both come earlier: until that first picture the
-            // surface still holds the last channel's final frame, which then flashed on the new channel. A stream
-            // whose count never arrives is shown after a longer wait.
-            val wait = if (shown) REVEAL_READY_MS else REVEAL_UNREADY_MS
-            if (state == LivePreviewEngine.State.PLAYING) { kotlinx.coroutines.delay(wait); value = true }
-        }
-        if (!revealed) androidx.compose.foundation.layout.Box(Modifier.matchParentSize().background(Color.Black))
+        PictureCover(engine, if (coverOnResize) maxWidth to maxHeight else null, revealKey, stage != null, black)
+    }
+}
+
+/**
+ * Between channels the screen is plain black: the old picture, or a new one not yet sized to the window, never shows.
+ * The picture comes in a beat after the new channel's first frame, already in place.
+ *
+ * Keyed on the window's [size] too: when the picture moves (the channel panel docking it, or letting it go) the frame
+ * already on screen is drawn at the old size for a moment, so it is covered until redrawn. A picture already playing
+ * when the window opens [onStage] (full screen from the preview, and back) is not covered at all: it goes on under the
+ * new window, and while that window grows to its place.
+ */
+@Suppress("FunctionNaming")
+@Composable
+private fun PictureCover(engine: LivePreviewEngine, size: Pair<Dp, Dp>?, key: Any?, onStage: Boolean, black: Modifier) {
+    val state by engine.state.collectAsStateWithLifecycle()
+    val shown by engine.pictureShown.collectAsStateWithLifecycle()
+    val going = remember { onStage && shown && state == LivePreviewEngine.State.PLAYING }
+    val look = PictureLook(state, shown, size, key)
+    val seen = remember { mutableStateOf<PictureLook?>(null) }
+    val revealed by produceState(going, look) {
+        val was = seen.value
+        seen.value = look
+        if (value && (was == null || was.goesOnAs(look))) return@produceState
+        // Covered again at once on every change (produceState keeps its last value across keys otherwise).
+        value = false
+        // Shown once libVLC has displayed the new channel's first picture (a beat to be drawn at the window's size).
+        // The video output opening and the buffer filling both come earlier: until that first picture the surface
+        // still holds the last channel's final frame, which then flashed on the new channel. A stream whose count
+        // never arrives is shown after a longer wait.
+        val wait = if (shown) REVEAL_READY_MS else REVEAL_UNREADY_MS
+        if (state == LivePreviewEngine.State.PLAYING) { kotlinx.coroutines.delay(wait); value = true }
+    }
+    if (!revealed) Box(Modifier.fillMaxSize().then(black))
+}
+
+/** What the picture is covered on a change of: the channel's state and the place ([size] null: it is on the move). */
+internal data class PictureLook(
+    val state: LivePreviewEngine.State,
+    val shown: Boolean,
+    val size: Pair<Dp, Dp>?,
+    val key: Any?,
+) {
+    /** The same picture, its window only starting to move or come to rest: no reason to cover it. */
+    fun goesOnAs(next: PictureLook): Boolean =
+        (size == null || next.size == null) && copy(size = null) == next.copy(size = null)
+}
+
+/** A view of the engine's own, for one with no [LiveVideoStage]: a Multiview tile, or a picture outside the shell. */
+@Suppress("FunctionNaming")
+@Composable
+private fun OwnVideoView(engine: LivePreviewEngine, viewModifier: Modifier, keepAwake: Boolean, useTextureView: Boolean) {
+    if (useTextureView) {
+        AndroidView(
+            modifier = viewModifier,
+            factory = { ctx ->
+                TextureView(ctx).apply {
+                    // The Surface is ours to make and ours to release: a TextureView hands out
+                    // a SurfaceTexture, not a Surface, and leaking one keeps a decoder alive.
+                    var surface: Surface? = null
+                    surfaceTextureListener = object : TextureView.SurfaceTextureListener {
+                        override fun onSurfaceTextureAvailable(texture: SurfaceTexture, width: Int, height: Int) {
+                            val made = Surface(texture)
+                            surface = made
+                            engine.setSurface(made)
+                            engine.setSurfaceSize(made, width, height)
+                        }
+
+                        override fun onSurfaceTextureSizeChanged(texture: SurfaceTexture, width: Int, height: Int) {
+                            surface?.let { engine.setSurfaceSize(it, width, height) }
+                        }
+
+                        override fun onSurfaceTextureDestroyed(texture: SurfaceTexture): Boolean {
+                            // Freed only once libVLC has let go of it; the texture goes with it, not before.
+                            val s = surface ?: return true
+                            surface = null
+                            engine.detachSurface(s) { s.release(); texture.release() }
+                            return false
+                        }
+
+                        override fun onSurfaceTextureUpdated(texture: SurfaceTexture) = Unit
+                    }
+                }
+            },
+            update = { it.keepScreenOn = keepAwake },
+        )
+    } else {
+        PaddedSurfaceView(engine, viewModifier, keepAwake)
     }
 }
 

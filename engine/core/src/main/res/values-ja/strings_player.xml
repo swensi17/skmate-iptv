@@ -307,4 +307,5 @@
     <string name="player_trailer_blocked_title">この予告編は SkMate IPTV では再生できません</string>
     <string name="player_trailer_blocked_body">所有者が YouTube での再生のみを許可しています。</string>
     <string name="player_trailer_open_youtube">YouTube で開く</string>
+    <string name="player_av_sync_unavailable">現在のプレーヤーでは、映像に対して音声をずらせません。</string>
 </resources>

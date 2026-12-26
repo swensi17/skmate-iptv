@@ -275,7 +275,7 @@
     <string name="settings_surround_sound">Térhatású hang</string>
     <string name="settings_surround_description_mobile">A Dolby/DTS térhangzásra (5.1/7.1) dekódolása egy ehhez az eszközhöz csatlakoztatott igazi 5.1/7.1 vevőhöz. A beépített hangszóróhoz, fejhallgatóhoz vagy sztereó hangprojektorhoz hagyd KI — a többcsatornás hang a kép mögé csúszhat. Ha elcsúszik, igazíts a lejátszó Hang menü → A/V szinkron beállításán.</string>
     <string name="settings_audio_passthrough">Dolby és DTS továbbítás</string>
-    <string name="settings_audio_passthrough_description">Be: a Dolby és a DTS dekódolatlanul jut a tévéhez, hangprojektorhoz vagy erősítőhöz, ha az jelzi, hogy le tudja játszani (ExoPlayer). Ki: az alkalmazás dekódolja, továbbra is térhangként, ahol a(z) Térhatású hang megengedi. Az mpv mindig dekódol. Nem használatos, amíg a(z) Éjszakai mód vagy a(z) Hangerő-kiegyenlítés be van kapcsolva.</string>
+    <string name="settings_audio_passthrough_description">Be: a Dolby és a DTS dekódolatlanul jut a tévéhez, hangprojektorhoz vagy erősítőhöz, ha az jelzi, hogy le tudja játszani. Csatornáknál, filmeknél és sorozatoknál is működik. A hangerőt ilyenkor a tévén vagy az erősítőn kell állítani. Ha nincs hang, kapcsolja ki. Nem használatos, amíg a(z) Éjszakai mód vagy a(z) Hangerő-kiegyenlítés be van kapcsolva.</string>
     <string name="settings_ffmpeg_audio">FFmpeg hang az ExoPlayerhez</string>
     <string name="settings_ffmpeg_audio_description">Be: az ExoPlayer olyan hangot is dekódolhat, amelyhez az eszköznek nincs dekódere, például DTS, TrueHD vagy MP2. Az eszköz saját dekóderei továbbra is elsőbbséget élveznek. Ki: az ExoPlayer csak az eszköz dekódereit használja. Az mpv mindig FFmpeggel dekódol. A módosítás újraindítja az SkMate IPTV-t.</string>
     <string name="settings_line_ffmpeg_audio">Az eszköz által nem dekódolható hanghoz</string>
@@ -404,7 +404,7 @@
     <string name="settings_search_keywords_mini">dokkolt pip mini lejátszó méret pozíció méretezés százalék sarok mozgatás kikapcsolás letiltás elrejtés</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr normál dinamikatartomány fakó sötét kép</string>
     <string name="settings_search_keywords_afr">afr frissítési frekvencia hz remegés 24fps 25fps 50hz 60hz megjelenítési mód igazítás</string>
-    <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 vevő hang</string>
+    <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 vevő hang passthrough bitstream ac3 hdmi</string>
     <string name="settings_search_keywords_autoplay">automatikus lejátszás sorozat évad</string>
     <string name="settings_search_keywords_catchup">archívum időzóna eltolás visszanézés külső lejátszó vlc mx</string>
     <string name="settings_search_keywords_video">dekóder feliratok szinkron</string>
@@ -1828,4 +1828,39 @@
     <string name="settings_clock_top_left">Bal felül</string>
     <string name="settings_clock_bottom_right">Jobb alul</string>
     <string name="settings_clock_bottom_left">Bal alul</string>
+    <string name="settings_sound_where">Hol működnek ezek a beállítások</string>
+    <string name="settings_sound_where_description">A filmek, sorozatok, az archívum és a felvételek mindet használják. Az élő csatornák a hangszinkront használják; a hangerejük és a hangsávjuk a lejátszóban, a Hang alatt van.</string>
+    <string name="versions_title">Más verziók</string>
+    <string name="versions_desc">Vissza egy régebbi verzióra, újbóli beállítás nélkül</string>
+    <string name="versions_keywords">vissza régebbi korábbi verzió</string>
+    <string name="versions_installed">Telepítve</string>
+    <string name="versions_failed">A verziók listája nem töltődött be</string>
+    <string name="versions_why">Régebbi verzió nem telepíthető újabbra</string>
+    <string name="versions_why_desc">Az Android ezt csak az alkalmazás eltávolítása után engedi, és vele együtt az adatai is törlődnek. Ezek a lépések előbb mindent elmentenek. Fényképezd le őket: az alkalmazással együtt eltűnnek.</string>
+    <string name="versions_backup">1. Lejátszási listák és beállítások mentése</string>
+    <string name="versions_backup_desc">Mentésfájl a Download mappában, amely az alkalmazás eltávolítása után is megmarad.</string>
+    <string name="versions_profiles_left">A PIN-kódos profilok nincsenek benne. Mentsd el őket a Biztonsági mentés részben.</string>
+    <string name="versions_apk">2. A(z) <xliff:g id="version">%1$s</xliff:g> verzió mentése</string>
+    <string name="versions_apk_desc">A telepítőfájl a GitHubról, <xliff:g id="size">%1$s</xliff:g>, szintén a Download mappában.</string>
+    <string name="versions_remove">3. Ennek a verziónak az eltávolítása</string>
+    <string name="versions_remove_desc">Megnyitja a rendszer saját kérdését. Az első két lépés után érhető el.</string>
+    <string name="versions_install">4. A régebbi telepítése</string>
+    <string name="versions_install_desc">Nyisd meg fájlkezelővel a Download mappában: <xliff:g id="file">%1$s</xliff:g>. Ha nincs, töltsd le egy másik eszközön: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. Minden visszaállítása</string>
+    <string name="versions_restore_desc">Az első képernyőn válaszd a mentést, majd a Download mappában ezt: <xliff:g id="file">%1$s</xliff:g>. Engedélyezd a fájlok elérését, ha kéri. Az újabb beállítások kimaradnak.</string>
+    <string name="versions_storage_failed">Nem sikerült írni a Download mappába.</string>
+    <string name="live_screen_title">Az Ön csatornái</string>
+    <string name="content_preview_pick_channel">Válasszon csatornát, és itt megjelenik</string>
+    <string name="content_no_guide">Ehhez a csatornához nincs műsorújság</string>
+    <string name="content_no_guide_short">Nincs műsorújság</string>
+    <string name="content_guide_loading">Műsorújság betöltése…</string>
+    <string name="shell_press_back_again">Kilépéshez nyomja meg újra a Vissza gombot</string>
+    <string name="player_error_title_signal">A csatorna nem válaszol</string>
+    <string name="player_error_title_internet">Nincs internetkapcsolat</string>
+    <string name="settings_live_player_choice">Élő tévé lejátszója</string>
+    <string name="update_install">Telepítés</string>
+    <string name="settings_programme_first">Nagyobb műsorcím</string>
+    <string name="settings_programme_first_desc">A műsor nagy betűkkel, a csatorna kicsikkel. Mindkét csatornalistában</string>
+    <string name="settings_live_key_action_leave">Kilépés a lejátszóból</string>
+    <string name="settings_live_key_back_desc">A közvetlenül megismételt gombnyomás mindig kilép a lejátszóból, a nyomva tartás bezárja az alkalmazást.</string>
 </resources>

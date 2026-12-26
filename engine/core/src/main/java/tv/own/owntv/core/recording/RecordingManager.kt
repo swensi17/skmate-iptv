@@ -5,6 +5,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -106,6 +107,12 @@ class RecordingManager(
             usingFallback = runCatching { MediaRoot.isFallback(context, configured) }.getOrDefault(false),
         )
     }
+
+    /** How many of the playlist's connections its recordings and Multiview tiles hold right now. */
+    fun streamsOn(sourceId: Long): Int = streams.openOn(sourceId).total
+
+    /** The connections recordings and Multiview tiles hold, as they come and go. */
+    val streamsHeld: StateFlow<List<OpenStreamRegistry.Claim>> get() = streams.claims
 
     /**
      * Would one more recording on this playlist be allowed right now? The apps ask before they offer

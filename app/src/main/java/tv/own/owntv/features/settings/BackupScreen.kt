@@ -26,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -34,10 +33,10 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
-import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.core.backup.BackupManager
 import tv.own.owntv.core.backup.SavedCopies
+import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.components.BrowseMode
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVSpinner
@@ -49,8 +48,11 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.em
+import tv.own.owntv.ui.stage.PartText as Text
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.stage.StageTile
+import tv.own.owntv.ui.stage.listScroll
+import tv.own.owntv.ui.stage.wholePart
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.StageColors
@@ -175,7 +177,7 @@ fun BackupScreen(
             }
             .focusGroup()
             // The cards and the saved copies are taller than the sheet at a large font.
-            .verticalScroll(rememberScrollState()),
+            .listScroll(rememberScrollState()),
     ) {
         if (!tv.own.owntv.ui.theme.LocalInSettingsSheet.current) Text(stringResource(R.string.settings_backup_title), style = stageText(42, 800, (-1).mpxSp), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
         val last = lastBackup
@@ -189,6 +191,7 @@ fun BackupScreen(
             Modifier
                 .padding(top = 26.mpx)
                 .fillMaxWidth()
+                .wholePart()
                 .background(StageColors.Ink.copy(alpha = 0.05f), cardShape)
                 .padding(24.mpx),
             horizontalArrangement = Arrangement.spacedBy(20.mpx),
@@ -427,7 +430,7 @@ fun BackupScreen(
 
     // Remote export: full-screen panel with PIN + QR while the file is served for download.
     if (showRemoteExport) {
-        Box(Modifier.fillMaxSize().background(tv.own.owntv.ui.theme.LocalStagePalette.current.page)) {
+        Box(Modifier.fillMaxSize().overMiniPlayer().background(tv.own.owntv.ui.theme.LocalStagePalette.current.page)) {
             RemoteBackupExportScreen(
                 state = remoteState,
                 preparing = state == BackupViewModel.State.Working,
@@ -442,7 +445,7 @@ fun BackupScreen(
     // Remote restore: full-screen companion panel (PIN + QR). An uploaded file feeds the normal
     // inspect → section-picker flow; the panel closes itself when a file arrives.
     if (showRemoteRestore) {
-        Box(Modifier.fillMaxSize().background(tv.own.owntv.ui.theme.LocalStagePalette.current.page)) {
+        Box(Modifier.fillMaxSize().overMiniPlayer().background(tv.own.owntv.ui.theme.LocalStagePalette.current.page)) {
             RemoteBackupRestoreScreen(
                 state = remoteState,
                 backups = vm.remoteBackups,
@@ -456,8 +459,9 @@ fun BackupScreen(
 }
 
 /** A single-secret prompt with a confirm (encrypt/restore), a skip (no passwords) and cancel. */
+@Suppress("FunctionNaming", "LongParameterList")
 @Composable
-private fun BackupPasswordDialog(
+internal fun BackupPasswordDialog(
     title: String,
     message: String,
     confirmLabel: String,

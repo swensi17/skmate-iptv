@@ -2043,10 +2043,15 @@ class LiveViewModel(
         viewModelScope.launch {
             previewEngine.tuneAgain.collect { _previewChannel.value?.takeIf { live.liveOnExo.value }?.let(::startTune) }
         }
+        // A recording that begins may need the very connection the next channel is held ready on.
+        viewModelScope.launch { recordings.streamsHeld.collect { previewEngine.dropReady() } }
         viewModelScope.launch {
             previewEngine.pictureShown.collect { shown ->
                 val next = if (shown && live.liveOnExo.value) zapList.peek(zapWay) else null
-                if (next != null) wake(next, tv.own.owntv.player.ChannelWarmer.NEXT_MS)
+                if (next != null) {
+                    wake(next, tv.own.owntv.player.ChannelWarmer.NEXT_MS)
+                    holdReady(next, tv.own.owntv.player.ReadyChannel.NEXT_MS)
+                }
             }
         }
     }
@@ -2055,7 +2060,14 @@ class LiveViewModel(
     fun onChannelHovered(channel: ChannelEntity) {
         if (_previewChannel.value?.id != channel.id || !previewEngine.isPlaying.value) {
             wake(channel, tv.own.owntv.player.ChannelWarmer.REST_MS)
+            viewModelScope.launch { holdReady(channel, tv.own.owntv.player.ReadyChannel.REST_MS) }
         }
+    }
+
+    /** Has [channel] come in ahead, so that it opens at once: only where the playlist allows one more stream. */
+    private suspend fun holdReady(channel: ChannelEntity, afterMs: Long) {
+        val target = live.readyTarget(channel, others = recordings.streamsOn(channel.sourceId)) ?: return
+        previewEngine.holdReady(target, afterMs)
     }
 
     /** Asks for [channel]'s playlist ahead (see ChannelWarmer): only a plain playlist's, never an account's. */
@@ -3106,11 +3118,12 @@ class LiveViewModel(
         _moveState.value = s.copy(items = list, activeIndex = to)
     }
 
-    fun commitMove() {
-        val s = _moveState.value ?: return
+    /** The job ends once the order is stored. */
+    fun commitMove(): Job? {
+        val s = _moveState.value ?: return null
         _moveState.value = null
         sortBeforeMove = null // the new order IS playlist order — staying on it is the point
-        viewModelScope.launch {
+        return viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
             contentOrderDao.replaceContext(
                 profileId = pid,

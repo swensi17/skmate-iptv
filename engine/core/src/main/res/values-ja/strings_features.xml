@@ -520,4 +520,15 @@
     <string name="settings_logo_source_description">優先して表示するロゴ。そこにロゴがないチャンネルはもう一方から表示します。自分で設定したロゴは常に残ります</string>
     <string name="settings_logo_source_playlist">プレイリスト</string>
     <string name="settings_logo_source_guide">番組表</string>
+    <string name="mobile_playlist_link">プレイリストのリンク</string>
+    <string name="mobile_import_rest">映画とシリーズはバックグラウンドで読み込み中です。チャンネルはもう視聴できます。</string>
+    <string name="mobile_alpha">アルファ版</string>
+    <string name="mobile_file_not_playlist">このファイルはプレイリストではありません</string>
+    <string name="mobile_xtream_line">サーバー、ユーザー名、パスワード</string>
+    <string name="mobile_stalker_line">ポータルのアドレスとMACアドレス</string>
+    <string name="mobile_startup_last_section">前回のセクション</string>
+    <string name="settings_device_mode">デバイスの種類</string>
+    <string name="settings_device_mode_description">表示する画面：リモコン用またはタッチ用</string>
+    <string name="settings_device_tv">テレビ</string>
+    <string name="settings_device_phone">スマートフォンまたはタブレット</string>
 </resources>

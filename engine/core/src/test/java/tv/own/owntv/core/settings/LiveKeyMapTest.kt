@@ -47,4 +47,44 @@ class LiveKeyMapTest {
         assertEquals(LiveKeyAction.NEXT_CHANNEL, map[LiveKey.UP])
         assertEquals(LiveKeyAction.NOTHING, map[LiveKey.DOWN])
     }
+
+    @Test
+    fun aHeldKeyDoesWhatAPressDoesUntilChosen() {
+        val held = LiveKey.entries.filter { it.isLong }
+        assertEquals(LiveKey.entries.filterNot { it.isLong || it == LiveKey.BACK }, held.map { it.short })
+        assertTrue(held.all { LiveKeyMap.DEFAULT[it] == LiveKeyAction.AS_PRESS })
+        assertTrue(held.all { it.short.long == it })
+        // Saved before keys could be held.
+        assertEquals(LiveKeyAction.AS_PRESS, LiveKeyMap.decode("OK=CHANNEL_LIST")[LiveKey.OK_LONG])
+    }
+
+    @Test
+    fun aJobForHoldingIsKeptApartFromThePress() {
+        val map = LiveKeyMap.DEFAULT.with(LiveKey.OK_LONG, LiveKeyAction.FAVORITE)
+        val back = LiveKeyMap.decode(map.encode())
+        assertEquals("OK_LONG=FAVORITE", map.encode())
+        assertEquals(LiveKeyAction.FAVORITE, back[LiveKey.OK_LONG])
+        assertFalse(back.isCustom(LiveKey.OK))
+    }
+
+    @Test
+    fun everyActionSurvivesSaving() {
+        LiveKeyAction.entries.forEach { action ->
+            val map = LiveKeyMap.DEFAULT.with(LiveKey.UP_LONG, action)
+            assertEquals(action, LiveKeyMap.decode(map.encode())[LiveKey.UP_LONG])
+        }
+    }
+
+    @Test
+    fun backLeavesThePlayerUntilChosenAndHasNoJobForHolding() {
+        assertEquals(LiveKeyAction.LEAVE, LiveKeyMap.DEFAULT[LiveKey.BACK])
+        assertEquals(LiveKey.BACK, LiveKey.BACK.long)
+        val map = LiveKeyMap.DEFAULT.with(LiveKey.BACK, LiveKeyAction.CHANNEL_LIST)
+        assertEquals(LiveKeyAction.CHANNEL_LIST, LiveKeyMap.decode(map.encode())[LiveKey.BACK])
+    }
+
+    @Test
+    fun aPressCannotDoWhatAPressDoes() {
+        assertEquals(LiveKeyMap.DEFAULT, LiveKeyMap.decode("OK=AS_PRESS"))
+    }
 }

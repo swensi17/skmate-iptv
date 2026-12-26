@@ -10,6 +10,10 @@ name: Release
 #   SkMate-IPTV-vX.Y.Z-x86_64.apk   emulators and rare Intel boxes
 #   SkMate-IPTV.apk                 copy of the arm APK under a fixed name for
 #                                   https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk
+#   SkMate-Phone-arm64.apk          copy of the arm64 APK under a fixed name for phones and tablets: many of them
+#                                   take 64-bit apps only. The name matters: installed versions update with the first
+#                                   APK, in the order of names, that says neither x86_64 nor arm64 (up to 2.4.2: not
+#                                   x86_64), so this one says arm64 and comes after SkMate-IPTV-v*.
 #   SHA256SUMS.txt                  sha256 of every file above
 #   mapping-vX.Y.Z.txt              R8 mapping, to read crash stack traces
 on:
@@ -103,6 +107,7 @@ jobs:
           cp "$X86" "dist/SkMate-IPTV-v$NAME-x86_64.apk"
           cp "$ARM64" "dist/SkMate-IPTV-v$NAME-arm64.apk"
           cp "$ARM" "dist/SkMate-IPTV.apk"
+          cp "$ARM64" "dist/SkMate-Phone-arm64.apk"
           for apk in dist/*.apk; do
             # "Signer #1 certificate SHA-256 digest:" or, in newer build-tools, "V2 Signer: certificate SHA-256 digest:"
             CERT=$("$BT/apksigner" verify --print-certs "$apk" | sed -n 's/^.*certificate SHA-256 digest: //p' | head -n1)
@@ -149,7 +154,7 @@ jobs:
           fi
           # Uploaded last on purpose: builds up to 2.4.2 update with the first non-x86 APK of the release,
           # and that has to be the arm one, which installs on every TV.
-          gh release upload "$TAG" "dist/SkMate-IPTV-v$NAME-arm64.apk" --clobber
+          gh release upload "$TAG" "dist/SkMate-IPTV-v$NAME-arm64.apk" dist/SkMate-Phone-arm64.apk --clobber
 
       # The README's badges live in the repository (docs/badges): GitHub shows outside badge pictures broken. The
       # version and the download count are drawn again here, after each release, and land on main by themselves.

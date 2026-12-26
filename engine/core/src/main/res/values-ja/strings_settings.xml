@@ -222,7 +222,7 @@
     <string name="settings_surround_sound">サラウンドサウンド</string>
     <string name="settings_surround_description_mobile">このデバイスに接続した実際の5.1/7.1対応レシーバー向けにDolby/DTSをサラウンド（5.1/7.1）へデコードします。内蔵スピーカー、ヘッドホン、ステレオサウンドバーではオフのままにしてください。マルチチャンネル音声が映像より遅れることがあります。ずれが生じる場合は、プレーヤーの「音声」メニュー→「A/V同期」で微調整してください。</string>
     <string name="settings_audio_passthrough">Dolby/DTS パススルー</string>
-    <string name="settings_audio_passthrough_description">オン：テレビ、サウンドバー、AV アンプが再生できると通知した場合、Dolby と DTS をデコードせずに送ります（ExoPlayer）。オフ：アプリでデコードします。「サラウンドサウンド」が許可していればサラウンドのままです。mpv は常にデコードします。「ナイトモード」または「音量の平準化」がオンの間は使われません。</string>
+    <string name="settings_audio_passthrough_description">オン：テレビ、サウンドバー、AV アンプが再生できると通知した場合、Dolby と DTS をデコードせずに送ります。チャンネル、映画、シリーズで使えます。音量はテレビまたはアンプ側で調整します。音が出ない場合はオフにしてください。「ナイトモード」または「音量の平準化」がオンの間は使われません。</string>
     <string name="settings_ffmpeg_audio">ExoPlayer の FFmpeg 音声デコード</string>
     <string name="settings_ffmpeg_audio_description">オン：ExoPlayer は、デバイスにデコーダーがない音声（DTS、TrueHD、MP2 など）もデコードできます。デバイス自身のデコーダーが引き続き優先されます。オフ：ExoPlayer はデバイスのデコーダーだけを使います。mpv は常に FFmpeg でデコードします。変更すると SkMate IPTV が再起動します。</string>
     <string name="settings_line_ffmpeg_audio">デバイスがデコードできない音声用</string>
@@ -350,7 +350,7 @@
     <string name="settings_search_keywords_mini">ドッキング PiP ミニプレーヤー サイズ 位置 拡大縮小 パーセント 隅 移動 オフ 無効 非表示</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr 標準ダイナミックレンジ 白っぽい 暗い 映像</string>
     <string name="settings_search_keywords_afr">AFR リフレッシュレート Hz ジャダー 24fps 25fps 50Hz 60Hz 表示モード 一致</string>
-    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 レシーバー 音声</string>
+    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 レシーバー 音声 passthrough bitstream ac3 hdmi</string>
     <string name="settings_search_keywords_autoplay">自動再生 シリーズ シーズン</string>
     <string name="settings_search_keywords_catchup">アーカイブ タイムゾーン オフセット 見逃し配信 外部プレーヤー VLC MX</string>
     <string name="settings_search_keywords_video">デコーダー 字幕 同期</string>
@@ -1790,4 +1790,39 @@
     <string name="settings_clock_top_left">左上</string>
     <string name="settings_clock_bottom_right">右下</string>
     <string name="settings_clock_bottom_left">左下</string>
+    <string name="settings_sound_where">これらの設定が効く場所</string>
+    <string name="settings_sound_where_description">映画、シリーズ、アーカイブ、録画ではすべて使われます。ライブチャンネルでは音声同期が使われ、音量と音声トラックはプレーヤーの「音声」で変更します。</string>
+    <string name="versions_title">ほかのバージョン</string>
+    <string name="versions_desc">設定をやり直さずに古いバージョンへ戻す</string>
+    <string name="versions_keywords">戻す 古い 以前 バージョン ダウングレード</string>
+    <string name="versions_installed">インストール済み</string>
+    <string name="versions_failed">バージョン一覧を読み込めませんでした</string>
+    <string name="versions_why">古いバージョンは新しいものに上書きできません</string>
+    <string name="versions_why_desc">Androidではアプリを削除してからでないと入れられず、データも一緒に消えます。この手順では先にすべて保存します。アプリと一緒に消えるので、この画面を写真に撮ってください。</string>
+    <string name="versions_backup">1. プレイリストと設定を保存</string>
+    <string name="versions_backup_desc">Downloadフォルダのバックアップファイル。アプリを削除しても残ります。</string>
+    <string name="versions_profiles_left">PIN付きプロフィールは含まれません。「バックアップ」で保存してください。</string>
+    <string name="versions_apk">2. バージョン<xliff:g id="version">%1$s</xliff:g>を保存</string>
+    <string name="versions_apk_desc">GitHubのインストールファイル(<xliff:g id="size">%1$s</xliff:g>)。これもDownloadフォルダに保存します。</string>
+    <string name="versions_remove">3. このバージョンを削除</string>
+    <string name="versions_remove_desc">システムの確認画面を開きます。最初の2つの手順の後に使えます。</string>
+    <string name="versions_install">4. 古いバージョンをインストール</string>
+    <string name="versions_install_desc">ファイルマネージャーでDownloadフォルダの<xliff:g id="file">%1$s</xliff:g>を開きます。ない場合は別の端末で入手: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. すべてを元に戻す</string>
+    <string name="versions_restore_desc">最初の画面でバックアップを選び、Downloadフォルダの<xliff:g id="file">%1$s</xliff:g>を指定します。求められたらファイルへのアクセスを許可してください。新しい設定項目は省かれます。</string>
+    <string name="versions_storage_failed">Downloadフォルダに書き込めませんでした。</string>
+    <string name="live_screen_title">チャンネル一覧</string>
+    <string name="content_preview_pick_channel">チャンネルを選ぶとここに表示されます</string>
+    <string name="content_no_guide">このチャンネルの番組表はありません</string>
+    <string name="content_no_guide_short">番組表なし</string>
+    <string name="content_guide_loading">番組表を読み込んでいます…</string>
+    <string name="shell_press_back_again">もう一度「戻る」を押すと終了します</string>
+    <string name="player_error_title_signal">チャンネルが応答しません</string>
+    <string name="player_error_title_internet">インターネットに接続されていません</string>
+    <string name="settings_live_player_choice">ライブTVのプレーヤー</string>
+    <string name="update_install">インストール</string>
+    <string name="settings_programme_first">番組名を大きく</string>
+    <string name="settings_programme_first_desc">番組名を大きく、チャンネル名を小さく表示します。両方のチャンネル一覧に適用されます</string>
+    <string name="settings_live_key_action_leave">プレーヤーを閉じる</string>
+    <string name="settings_live_key_back_desc">続けてもう一度押すと必ずプレーヤーを閉じ、長押しするとアプリを終了します。</string>
 </resources>

@@ -3,4 +3,7 @@
     <string name="content_search_channels">Kanalen zoeken…</string>
     <string name="content_search_movies">Films zoeken…</string>
     <string name="content_search_series">Series zoeken…</string>
+    <string name="settings_live_key_action_as_press">Zelfde als kort indrukken</string>
+    <string name="settings_ch_nav_one_screen">Eén scherm</string>
+    <string name="settings_remote_action_channel_guide">Programma en archief van de zender</string>
 </resources>

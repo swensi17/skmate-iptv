@@ -1,5 +1,6 @@
 package tv.own.owntv.features.shell.components
 
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.theme.StageColors
@@ -31,7 +32,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -107,12 +107,13 @@ import tv.own.owntv.core.theme.UiZoom
 import kotlin.math.roundToInt
 import java.io.File
 import java.util.Locale
+import tv.own.owntv.features.settings.deviceModeChoice
 import tv.own.owntv.ui.theme.labelRes
 import tv.own.owntv.ui.theme.primary
 
 internal enum class TileTone { PRIMARY, SECONDARY, TERTIARY }
 
-private enum class SettingsTab { ROOT, LANGUAGE, SOURCES, EPG, BACKUP, LOCAL_SYNC, CUSTOMIZE, HOME, NETWORK, DNS, TG_REMOTE, MCP, METADATA, OPEN_SUBTITLES, WEATHER, CH_NAV, PANEL_WIDTH, GUIDE_WIDTH, GLASS_EFFECT, CONTENT_MENUS, FONTS, BROWSING, SUBTITLE_STYLE, SPORTS, STORAGE, REPORT }
+private enum class SettingsTab { ROOT, LANGUAGE, SOURCES, EPG, BACKUP, LOCAL_SYNC, CUSTOMIZE, HOME, NETWORK, DNS, TG_REMOTE, MCP, METADATA, OPEN_SUBTITLES, WEATHER, CH_NAV, PANEL_WIDTH, GUIDE_WIDTH, GLASS_EFFECT, CONTENT_MENUS, FONTS, BROWSING, SUBTITLE_STYLE, SPORTS, STORAGE, REPORT, VERSIONS }
 
 @Composable
 internal fun surroundModeLabel(mode: SurroundMode): String = stringResource(
@@ -446,6 +447,9 @@ fun SettingsScreen(
         SettingsTab.REPORT -> {
             tv.own.owntv.features.settings.ProblemReportScreen(onBack = { tab = SettingsTab.ROOT }, modifier = modifier)
         }
+        SettingsTab.VERSIONS -> {
+            tv.own.owntv.features.update.VersionsScreen(onBack = { tab = SettingsTab.ROOT }, modifier = modifier)
+        }
         SettingsTab.LOCAL_SYNC -> { LocalSyncScreen(onBack = { tab = SettingsTab.ROOT }, modifier = sub) }
         SettingsTab.CUSTOMIZE -> { CustomizeScreen(onBack = { tab = SettingsTab.ROOT }, modifier = modifier) }
         SettingsTab.HOME -> { HomeSettingsScreen(onBack = { tab = SettingsTab.ROOT }, modifier = modifier) }
@@ -489,6 +493,8 @@ fun SettingsScreen(
     // The channel list's fixed categories, each can be hidden: on the channels screen and in the player panel.
     // They close Screen layout, so they go in just before the next group.
     val fixedCategoryItems = fixedCategoryRows(hiddenLiveKeys, settingsVm::setLiveKeyShown)
+
+    @Suppress("SpreadOperator")
     val rootItems: List<RootItem> = listOfNotNull(
         // The most-used toggles, pinned above the nine real groups and separated from them by a
         // hairline. They are ordinary rows that flip in place — the header strip they replace could
@@ -879,24 +885,17 @@ fun SettingsScreen(
             onClick = { tv.own.owntv.autostart.AutoStart.toggle(appContext) },
         ),
         closeOnSleepRow(settingsVm),
-        RootRow(
-            tabRowKey(SettingsTab.STORAGE), TileTone.SECONDARY, OwnTVIcon.FOLDER,
-            title = stringResource(R.string.storage_title), desc = stringResource(R.string.storage_desc),
-            focus = rowFocus.getValue(SettingsTab.STORAGE),
-            onClick = { open(SettingsTab.STORAGE) },
-        ),
-        RootRow(
-            tabRowKey(SettingsTab.REPORT), TileTone.SECONDARY, OwnTVIcon.SEND,
-            title = stringResource(R.string.report_title), desc = stringResource(R.string.report_desc),
-            focus = rowFocus.getValue(SettingsTab.REPORT),
-            onClick = { open(SettingsTab.REPORT) },
-        ),
+        tabRow(SettingsTab.STORAGE, OwnTVIcon.FOLDER, R.string.storage_title, R.string.storage_desc, rowFocus, open),
+        tabRow(SettingsTab.REPORT, OwnTVIcon.SEND, R.string.report_title, R.string.report_desc, rowFocus, open),
         RootRow(
             "check_updates", TileTone.PRIMARY, OwnTVIcon.REFRESH,
             title = stringResource(R.string.settings_check_updates), desc = stringResource(R.string.settings_check_updates_description),
             chip = "v${tv.own.owntv.BuildConfig.VERSION_NAME}",
             focus = updateRowFocus,
             onClick = { saveScroll(); dialogReturn = updateRowFocus; showUpdate = true },
+        ),
+        tabRow(
+            SettingsTab.VERSIONS, OwnTVIcon.HISTORY, R.string.versions_title, R.string.versions_desc, rowFocus, open,
         ),
         RootRow(
             "update_startup", TileTone.SECONDARY, OwnTVIcon.REFRESH,
@@ -963,7 +962,7 @@ fun SettingsScreen(
         ),
         // About and the error log live in More. A page of facts and a log are
         // not preferences; both are More rows now, opening the very same dialogs.
-    ).filterNot { it.key in RemovedRootKeys }.let { items ->
+    ).withDeviceMode().filterNot { it.key in RemovedRootKeys }.let { items ->
         val at = items.indexOfFirst { it.key == "group_content_metadata" }.takeIf { it >= 0 } ?: items.size
         items.take(at) + fixedCategoryItems + items.drop(at)
     }
@@ -1119,6 +1118,7 @@ fun SettingsScreen(
         // built from the same format string the row itself uses, so the separator and its spacing
         // stay translated rather than hard-coded here.
     val searchResults: List<SettingsSearchEntry> = if (searchQuery.isBlank()) emptyList() else {
+        @Suppress("SpreadOperator")
         val entries = listOfNotNull(
             SettingsSearchEntry(
                 stringResource(R.string.settings_app_group), stringResource(R.string.settings_language), stringResource(R.string.settings_search_keywords_language), OwnTVIcon.LANGUAGE, TileTone.PRIMARY,
@@ -1254,10 +1254,6 @@ fun SettingsScreen(
             ) { settingsVm.setDirectTune(!channelNumbers) },
             SettingsSearchEntry(tv.own.owntv.features.settings.videoRowPath("vp_mini"), stringResource(R.string.settings_mini_player_root), stringResource(R.string.settings_search_keywords_mini), OwnTVIcon.PIP, TileTone.TERTIARY) { openMiniPlayer = true; jumpVideo("vp_mini", false) },
             SettingsSearchEntry(
-                tv.own.owntv.features.settings.videoRowPath("vp_hdr"), stringResource(R.string.settings_quick_prefer_sdr), stringResource(R.string.settings_search_keywords_prefer_sdr), OwnTVIcon.VIDEO, TileTone.PRIMARY,
-                chip = if (hdr) stringResource(R.string.common_on) else stringResource(R.string.common_off), chipTone = if (hdr) TileTone.PRIMARY else TileTone.SECONDARY, showChevron = false
-            ) { settingsVm.setPreferSdr(!hdr) },
-            SettingsSearchEntry(
                 tv.own.owntv.features.settings.videoRowPath("vp_afr"), stringResource(R.string.settings_auto_frame_rate), stringResource(R.string.settings_search_keywords_afr), OwnTVIcon.VIDEO, TileTone.PRIMARY,
                 chip = if (autoFrameRate) stringResource(R.string.common_on) else stringResource(R.string.common_off), chipTone = if (autoFrameRate) TileTone.PRIMARY else TileTone.SECONDARY, showChevron = false
             ) { toggleAutoFrameRate(searchFieldFocus) },
@@ -1265,10 +1261,6 @@ fun SettingsScreen(
                 tv.own.owntv.features.settings.videoRowPath("vp_surround"), stringResource(R.string.settings_surround_sound), stringResource(R.string.settings_search_keywords_surround), OwnTVIcon.AUDIO, TileTone.SECONDARY,
                 chip = surroundModeLabel(surroundMode), chipTone = if (surroundMode == SurroundMode.STEREO) TileTone.SECONDARY else TileTone.PRIMARY, showChevron = false
             ) { settingsVm.cycleSurroundMode() },
-            SettingsSearchEntry(
-                tv.own.owntv.features.settings.videoRowPath("vp_autoplay"), stringResource(R.string.settings_autoplay_next), stringResource(R.string.settings_search_keywords_autoplay), OwnTVIcon.AUTOPLAY_NEXT, TileTone.SECONDARY,
-                chip = if (autoPlayNext) stringResource(R.string.common_on) else stringResource(R.string.common_off), chipTone = if (autoPlayNext) TileTone.PRIMARY else TileTone.SECONDARY, showChevron = false
-            ) { settingsVm.setAutoPlayNext(!autoPlayNext) },
             SettingsSearchEntry(
                 stringResource(R.string.settings_group_sources), stringResource(R.string.settings_catchup), stringResource(R.string.settings_search_keywords_catchup), OwnTVIcon.CATCHUP, TileTone.SECONDARY,
                 chip = when (catchupTz) {
@@ -1293,20 +1285,14 @@ fun SettingsScreen(
             SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_content_menus_title), stringResource(R.string.settings_search_keywords_customize), OwnTVIcon.MENU, TileTone.PRIMARY) { open(SettingsTab.CONTENT_MENUS) },
             SettingsSearchEntry(tv.own.owntv.features.settings.videoRowPath("vp_sub_style"), stringResource(R.string.settings_subtitle_appearance), stringResource(R.string.settings_search_keywords_subtitle_appearance), OwnTVIcon.SUBTITLE, TileTone.TERTIARY) { open(SettingsTab.SUBTITLE_STYLE) },
             SettingsSearchEntry(tv.own.owntv.features.settings.videoRowPath("vp_live_latency"), stringResource(R.string.settings_live_latency), stringResource(R.string.settings_search_keywords_latency), OwnTVIcon.LIVE_TV, TileTone.TERTIARY) { jumpVideo("vp_live_latency", false) },
-            SettingsSearchEntry(tv.own.owntv.features.settings.videoRowPath("vp_preroll"), stringResource(R.string.settings_live_preroll), stringResource(R.string.settings_search_keywords_live_preroll), OwnTVIcon.LIVE_TV, TileTone.TERTIARY) { jumpVideo("vp_preroll", false) },
             SettingsSearchEntry(tv.own.owntv.features.settings.videoRowPath("vp_logging"), stringResource(R.string.settings_detailed_playback_logging), stringResource(R.string.settings_search_keywords_detailed_logging), OwnTVIcon.CODE, TileTone.SECONDARY) { jumpVideo("vp_logging", false) },
             SettingsSearchEntry(stringResource(R.string.settings_breadcrumb, stringResource(R.string.settings_group_app), stringResource(R.string.settings_group_network)), stringResource(R.string.common_proxy), stringResource(R.string.settings_search_keywords_proxy), OwnTVIcon.NETWORK, TileTone.SECONDARY) { open(SettingsTab.NETWORK) },
             SettingsSearchEntry(stringResource(R.string.settings_breadcrumb, stringResource(R.string.settings_group_app), stringResource(R.string.settings_group_network)), stringResource(R.string.settings_dns), stringResource(R.string.settings_search_keywords_dns), OwnTVIcon.DNS, TileTone.SECONDARY) { open(SettingsTab.DNS) },
-            SettingsSearchEntry(
-                stringResource(R.string.settings_group_app),
-                stringResource(R.string.storage_title), stringResource(R.string.storage_keywords),
-                OwnTVIcon.FOLDER, TileTone.SECONDARY,
-            ) { open(SettingsTab.STORAGE) },
-            SettingsSearchEntry(
-                stringResource(R.string.settings_group_app),
-                stringResource(R.string.report_title), stringResource(R.string.report_keywords),
-                OwnTVIcon.SEND, TileTone.SECONDARY,
-            ) { open(SettingsTab.REPORT) },
+            appTabEntry(SettingsTab.STORAGE, OwnTVIcon.FOLDER, R.string.storage_title, R.string.storage_keywords, open),
+            appTabEntry(SettingsTab.REPORT, OwnTVIcon.SEND, R.string.report_title, R.string.report_keywords, open),
+            appTabEntry(
+                SettingsTab.VERSIONS, OwnTVIcon.HISTORY, R.string.versions_title, R.string.versions_keywords, open,
+            ),
             SettingsSearchEntry(
                 stringResource(R.string.settings_breadcrumb, stringResource(R.string.settings_group_app), stringResource(R.string.settings_group_network)),
                 stringResource(R.string.settings_tg_remote), stringResource(R.string.settings_search_keywords_tg_remote), OwnTVIcon.SEND, TileTone.SECONDARY,
@@ -1377,8 +1363,8 @@ fun SettingsScreen(
         // in place, or carry a confirmation the search field has to own — so the catalogue skips them
         // rather than listing them a second time.
         val bespokeVideoKeys = setOf(
-            "vp_live_preview", "vp_preview_audio", "vp_channel_numbers", "vp_mini", "vp_hdr", "vp_afr",
-            "vp_surround", "vp_autoplay", "vp_sub_style", "vp_live_latency", "vp_preroll", "vp_logging",
+            "vp_live_preview", "vp_preview_audio", "vp_channel_numbers", "vp_mini", "vp_afr",
+            "vp_surround", "vp_sub_style", "vp_live_latency", "vp_logging",
         )
         // …and every OTHER player-group row, taken straight from the catalogue those groups already draw
         // from. Twenty-four settings had no entry of any kind — Multiview, the engine pickers, the seek
@@ -1402,7 +1388,13 @@ fun SettingsScreen(
                 SettingsSearchEntry(
                     tv.own.owntv.features.settings.videoRowPath(ref.key),
                     stringResource(ref.titleRes),
-                    if (ref.section == tv.own.owntv.features.settings.SECTION_SOUND || ref.key == "vp_audio_lang") audioKeywords else videoKeywords,
+                    when {
+                        // Who looks for it has an amplifier in mind, not a volume.
+                        ref.key == "vp_passthrough" -> stringResource(R.string.settings_search_keywords_surround)
+                        ref.key == "vp_audio_lang" -> audioKeywords
+                        ref.section == tv.own.owntv.features.settings.SECTION_SOUND -> audioKeywords
+                        else -> videoKeywords
+                    },
                     ref.icon,
                     TileTone.TERTIARY,
                     chip = binding?.chip,
@@ -1794,7 +1786,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.StartupChannelList(
         )
         return
     }
-    LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(2.mpx)) {
+    ListColumn(Modifier.fillMaxWidth().weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(2.mpx)) {
         items(channels, key = { it.id }) { channel ->
             val isSelected = selected?.let { ref ->
                 ref.sourceId == channel.sourceId &&
@@ -2985,6 +2977,18 @@ private data class RootRow(
     val showChevron: Boolean get() = chevron ?: key.startsWith("tab_")
 }
 
+/** The screen kind, after "close on sleep"; only a device with a touch panel has the choice. */
+@Composable
+private fun List<RootItem>.withDeviceMode(): List<RootItem> {
+    val choice = deviceModeChoice() ?: return this
+    val row = RootRow(
+        "device_mode", TileTone.SECONDARY, OwnTVIcon.PHONE, title = choice.title, desc = choice.line,
+        chip = choice.value, onClick = choice.next,
+    )
+    val at = indexOfFirst { it.key == tabRowKey(SettingsTab.STORAGE) }
+    return if (at < 0) this + row else take(at) + row + drop(at)
+}
+
 /** Settings › App: closing with the box's sleep. Not offered on a phone or a tablet. */
 @Composable
 private fun closeOnSleepRow(vm: SettingsViewModel): RootRow? {
@@ -3021,9 +3025,18 @@ private fun subScreenSearchEntries(open: (SettingsTab) -> Unit): List<SettingsSe
         SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_movies_keep_watching), stringResource(R.string.settings_search_keywords_home), OwnTVIcon.HOME, TileTone.SECONDARY) { open(SettingsTab.HOME) },
         SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_series_keep_watching), stringResource(R.string.settings_search_keywords_home), OwnTVIcon.HOME, TileTone.SECONDARY) { open(SettingsTab.HOME) },
         SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_android_tv_home), stringResource(R.string.settings_search_keywords_home), OwnTVIcon.HOME, TileTone.SECONDARY) { open(SettingsTab.HOME) },
-        SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_ch_nav_up), stringResource(R.string.settings_search_keywords_home), OwnTVIcon.CH_NAV, TileTone.SECONDARY) { open(SettingsTab.CH_NAV) },
-        SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_ch_nav_down), stringResource(R.string.settings_search_keywords_home), OwnTVIcon.CH_NAV, TileTone.SECONDARY) { open(SettingsTab.CH_NAV) },
-        SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_remote_shortcuts), stringResource(R.string.settings_search_keywords_home), OwnTVIcon.CH_NAV, TileTone.SECONDARY) { open(SettingsTab.CH_NAV) },
+        SettingsSearchEntry(
+            stringResource(R.string.settings_group_layout), stringResource(R.string.settings_ch_nav_up),
+            stringResource(R.string.settings_search_keywords_ch), OwnTVIcon.CH_NAV, TileTone.SECONDARY,
+        ) { open(SettingsTab.CH_NAV) },
+        SettingsSearchEntry(
+            stringResource(R.string.settings_group_layout), stringResource(R.string.settings_ch_nav_down),
+            stringResource(R.string.settings_search_keywords_ch), OwnTVIcon.CH_NAV, TileTone.SECONDARY,
+        ) { open(SettingsTab.CH_NAV) },
+        SettingsSearchEntry(
+            stringResource(R.string.settings_group_layout), stringResource(R.string.settings_remote_shortcuts),
+            stringResource(R.string.settings_search_keywords_live_keys), OwnTVIcon.CH_NAV, TileTone.SECONDARY,
+        ) { open(SettingsTab.CH_NAV) },
         SettingsSearchEntry(
             stringResource(R.string.settings_group_layout), stringResource(R.string.settings_live_keys),
             stringResource(R.string.settings_search_keywords_live_keys), OwnTVIcon.CH_NAV, TileTone.SECONDARY,
@@ -3037,6 +3050,28 @@ private fun subScreenSearchEntries(open: (SettingsTab) -> Unit): List<SettingsSe
         SettingsSearchEntry(stringResource(R.string.settings_group_content_metadata), stringResource(R.string.player_subtitles_filter_title), stringResource(R.string.settings_search_keywords_subtitle_appearance), OwnTVIcon.SUBTITLE, TileTone.SECONDARY) { open(SettingsTab.OPEN_SUBTITLES) },
         SettingsSearchEntry(stringResource(R.string.settings_group_content_metadata), stringResource(R.string.player_subtitles_stay_signed_in), stringResource(R.string.settings_search_keywords_subtitle_appearance), OwnTVIcon.SUBTITLE, TileTone.SECONDARY) { open(SettingsTab.OPEN_SUBTITLES) },
 )
+
+/** A row of Settings › App that opens [tab] (kept out of line: the root function is at the JVM size limit). */
+@Suppress("LongParameterList")
+@Composable
+private fun tabRow(
+    tab: SettingsTab,
+    icon: OwnTVIcon,
+    title: Int,
+    desc: Int,
+    focus: Map<SettingsTab, FocusRequester>,
+    open: (SettingsTab) -> Unit,
+) = RootRow(
+    tabRowKey(tab), TileTone.SECONDARY, icon, stringResource(title), stringResource(desc),
+    focus = focus.getValue(tab), onClick = { open(tab) },
+)
+
+/** The same row as Settings search finds it. */
+@Composable
+private fun appTabEntry(tab: SettingsTab, icon: OwnTVIcon, title: Int, keywords: Int, open: (SettingsTab) -> Unit) =
+    SettingsSearchEntry(
+        stringResource(R.string.settings_group_app), stringResource(title), stringResource(keywords), icon, TileTone.SECONDARY,
+    ) { open(tab) }
 
 /** The list key of the row that opens [tab], so a Back from that sub-screen can find its index. */
 private fun tabRowKey(tab: SettingsTab) = "tab_${tab.name}"
@@ -3483,7 +3518,10 @@ private fun partDefs(group: SettingsGroup): List<PartDef> = when (group) {
     )
     SettingsGroup.APP -> listOf(
         PartDef(R.string.settings_app_group, OwnTVIcon.GEAR, emptySet()),
-        PartDef(R.string.settings_part_updates, OwnTVIcon.REFRESH, setOf("check_updates", "update_startup", "update_auto", "update_every", "update_window")),
+        PartDef(
+            R.string.settings_part_updates, OwnTVIcon.REFRESH,
+            setOf("check_updates", "tab_VERSIONS", "update_startup", "update_auto", "update_every", "update_window"),
+        ),
         PartDef(R.string.settings_group_network, OwnTVIcon.NETWORK, setOf("tab_NETWORK", "tab_DNS", "tab_TG_REMOTE", "tab_MCP")),
     )
     else -> emptyList()

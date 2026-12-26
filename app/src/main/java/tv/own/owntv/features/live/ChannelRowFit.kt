@@ -40,10 +40,15 @@ internal object ChannelRowFit {
      * between the name's end and the row's edge. The whole tag used to be left free on top of those, and in the
      * list narrowed by the categories two dots remained of the name.
      */
-    fun archiveRoom(label: String, clock: Boolean, taken: Int, fontScale: Float): Int {
+    fun archiveRoom(label: String, clock: Boolean, taken: Int, fontScale: Float): Int =
+        (tagWidth(label, clock, fontScale).coerceAtMost(TAG_LONGEST) - taken).coerceAtLeast(0)
+
+    /** The tag with its clock and this [label] would lie over the name's end: only the days are written then. */
+    fun tagTooLong(label: String, fontScale: Float): Boolean = tagWidth(label, clock = true, fontScale) > TAG_LONGEST
+
+    private fun tagWidth(label: String, clock: Boolean, fontScale: Float): Int {
         val letters = label.sumOf { if (it.code >= WIDE_LETTERS) TAG_WIDE_LETTER else TAG_LETTER } * fontScale
-        val tag = TAG_SIDES + (if (clock) (TAG_CLOCK * maxOf(1f, fontScale)).toInt() else 0) + letters.toInt()
-        return (tag.coerceAtMost(TAG_LONGEST) - taken).coerceAtLeast(0)
+        return TAG_SIDES + (if (clock) (TAG_CLOCK * maxOf(1f, fontScale)).toInt() else 0) + letters.toInt()
     }
 
     /** The tag's paddings with a small gap before it, its clock, and one letter of its type. */

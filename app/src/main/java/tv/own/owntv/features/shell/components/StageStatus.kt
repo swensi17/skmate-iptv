@@ -2,6 +2,7 @@ package tv.own.owntv.features.shell.components
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
@@ -50,6 +51,7 @@ import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageText
 import java.util.Date
+import tv.own.owntv.ui.theme.fontGrowth
 
 /** The Continue pill's content: the icon, the small action label ("Resume") and the title. */
 data class ContinuePill(val icon: OwnTVIcon, val iconFilled: Boolean, val action: String, val title: String, val onClick: () -> Unit)
@@ -114,7 +116,7 @@ fun StageStatusCluster(
             )
         }
         }
-        StageClock(weatherInfo, weatherFahrenheit, clockColors)
+        Box(Modifier.marksClock()) { StageClock(weatherInfo, weatherFahrenheit, clockColors) }
     }
 }
 
@@ -193,7 +195,9 @@ fun StageClock(weatherInfo: WeatherInfo?, fahrenheit: Boolean, colors: ClockColo
                 // The weather mark beside both lines, as tall as they are; date and degrees roll like the digits.
                 if (weatherInfo != null) WeatherConditionIcon(weatherInfo, Modifier.size(42.mpx))
                 Column(horizontalAlignment = Alignment.Start) {
-                    val sub: TextStyle = stageText(19, 600).copy(shadow = shadow)
+                    // Two lines beside one: at the largest font they grew down over the picture below.
+                    val held = minOf(1f, SUB_LINES_GROWTH / fontGrowth())
+                    val sub: TextStyle = stageText(SUB_LINES_TEXT * held, 600).copy(shadow = shadow)
                     RollingText(date, sub, dateColor)
                     if (weatherInfo != null) {
                         val degrees = if (fahrenheit) (weatherInfo.temperatureC * 9 / 5 + 32).toInt() else weatherInfo.temperatureC.toInt()
@@ -239,28 +243,6 @@ fun StageClock(weatherInfo: WeatherInfo?, fahrenheit: Boolean, colors: ClockColo
     }
 }
 
-/** [text] whose changed characters roll up into place, as the iPhone's counters do (the clock's digits). */
-@Composable
-private fun RollingText(text: String, style: TextStyle, color: Color) {
-    Row {
-        text.forEachIndexed { i, ch ->
-            androidx.compose.runtime.key(i) {
-                androidx.compose.animation.AnimatedContent(
-                    targetState = ch,
-                    transitionSpec = {
-                        (androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(RollMs))) { it } +
-                            androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(RollMs)))
-                        ) togetherWith
-                            (
-                                androidx.compose.animation.slideOutVertically(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(RollMs))) { -it } +
-                                androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(RollMs)))
-                            )
-                    },
-                    label = "clockDigit",
-                ) { c -> Text(c.toString(), style = style, color = color, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
-            }
-        }
-    }
-}
-
-private const val RollMs = 420
+/** How far the date and the weather beside the clock grow with the font. */
+private const val SUB_LINES_GROWTH = 1.5f
+private const val SUB_LINES_TEXT = 19f

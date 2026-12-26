@@ -8,54 +8,56 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Interceptor
 import okhttp3.Request
 import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import java.io.IOException
-import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeUnit.MILLISECONDS
 
 /**
  * TMDB's pictures where TMDB's picture server is closed: some DNS servers answer 127.0.0.1 for it, in Russia above all.
  * The same picture is then asked from SkMate's own server, which keeps them on its disk. The straight way goes first,
- * so only those who need the server load it; once it failed while the server answered, the server goes first for a day.
- * Every other address passes untouched. Belongs to the image loader's client only.
+ * so only those who need the server load it ([TmdbWay]). A closed picture often starts and then stops halfway, so the
+ * picture is read whole here: half of one is a failure like any other, and the next way is asked. Every other address
+ * passes untouched. Belongs to the image loader's client only.
  */
-class TmdbPictureFallback(private val now: () -> Long = System::currentTimeMillis) : Interceptor {
-    @Volatile
-    private var serverUntil = 0L
-
+class TmdbPictureFallback(
+    private val way: TmdbWay = TmdbWay(),
+    private val waitMs: Int = WAIT_MS,
+) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val straight = chain.request()
         val other = serverPicture(straight.url) ?: return chain.proceed(straight)
         // Nothing of the viewer's goes to the server: the address of the picture and no headers of the request.
         val server = Request.Builder().url(other).build()
-        val serverFirst = now() < serverUntil
-        val ways = if (serverFirst) listOf(server, straight) else listOf(straight, server)
+        val ways = if (way.serverFirst) listOf(server, straight) else listOf(straight, server)
         var failure: IOException? = null
-        for (way in ways) {
-            val answer = try {
-                chain.withConnectTimeout(CONNECT_S, TimeUnit.SECONDS).proceed(way)
+        for (request in ways) {
+            val picture = try {
+                whole(chain.withConnectTimeout(waitMs, MILLISECONDS).withReadTimeout(waitMs, MILLISECONDS).proceed(request))
             } catch (e: IOException) {
                 if (chain.call().isCanceled()) throw e
                 failure = e
                 null
             } ?: continue
-            if (isPicture(answer)) {
-                serverUntil = if (way !== server) 0L else if (serverFirst) serverUntil else now() + KEEP_MS
-                closedNow.value = false
-                return answer
-            }
-            answer.close()
-            failure = IOException("TMDB picture: HTTP ${answer.code}")
+            way.came(server = request === server)
+            closedNow.value = false
+            return picture
         }
         throw failure ?: IOException("TMDB picture: no answer")
     }
 
+    /** The answer with its picture read to the end. */
+    private fun whole(answer: Response): Response = answer.use {
+        if (!isPicture(it)) throw IOException("TMDB picture: HTTP ${it.code}")
+        it.newBuilder().body(it.body.bytes().toResponseBody(it.body.contentType())).build()
+    }
+
     /** A closed country is answered with a page or a 403; the server without the pictures answers with a page too. */
     private fun isPicture(answer: Response): Boolean =
-        answer.isSuccessful && answer.body?.contentType()?.type != "text"
+        answer.isSuccessful && answer.body.contentType()?.type != "text"
 
     companion object {
-        private const val SERVER = "https://nutrokstore.xyz/skmate/tmdb/"
-        private const val KEEP_MS = 24 * 3_600_000L
-        private const val CONNECT_S = 6
+        /** A closed address may take the connection and stay silent: so long is waited before the next way. */
+        private const val WAIT_MS = 5_000
         private const val PATH_PARTS = 4
         private val HOSTS = setOf("image.tmdb.org", "media.themoviedb.org")
         private val FILE = Regex("""[A-Za-z0-9]{8,64}\.(?:jpg|png)""")
@@ -69,7 +71,7 @@ class TmdbPictureFallback(private val now: () -> Long = System::currentTimeMilli
             if (url.host !in HOSTS || parts.size != PATH_PARTS || parts[0] != "t" || parts[1] != "p") return null
             val (size, file) = parts.takeLast(2)
             if (!FILE.matches(file)) return null
-            return "$SERVER${if (size in SIZES) size else "w500"}/$file".toHttpUrl()
+            return "${TmdbWay.SERVER}${if (size in SIZES) size else "w500"}/$file".toHttpUrl()
         }
 
         private val closedNow = MutableStateFlow(false)

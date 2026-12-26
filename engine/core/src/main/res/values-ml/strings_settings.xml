@@ -223,7 +223,7 @@
     <string name="settings_surround_sound">സറൗണ്ട് സൗണ്ട്</string>
     <string name="settings_surround_description_mobile">ഈ ഉപകരണവുമായി ബന്ധിപ്പിച്ച യഥാർഥ 5.1/7.1 റിസീവറിനായി Dolby/DTS സറൗണ്ടിലേക്ക് (5.1/7.1) ഡീകോഡ് ചെയ്യുക. ബിൽറ്റ്-ഇൻ സ്പീക്കറിനോ ഹെഡ്‌ഫോണുകൾക്കോ സ്റ്റീരിയോ സൗണ്ട്ബാറിനോ ഇത് പ്രവർത്തനരഹിതമായി വിടുക — മൾട്ടിചാനൽ ശബ്ദം വീഡിയോയെക്കാൾ വൈകാൻ ഇടയാക്കാം. സമന്വയം തെറ്റുകയാണെങ്കിൽ പ്ലെയറിലെ ഓഡിയോ മെനു → A/V സമന്വയം ക്രമീകരിക്കുക.</string>
     <string name="settings_audio_passthrough">Dolby, DTS പാസ്ത്രൂ</string>
-    <string name="settings_audio_passthrough_description">ഓൺ: ടിവി, സൗണ്ട്ബാർ അല്ലെങ്കിൽ റിസീവർ പ്ലേ ചെയ്യാനാകുമെന്ന് അറിയിച്ചാൽ Dolby, DTS എന്നിവ ഡീകോഡ് ചെയ്യാതെ അയയ്ക്കുന്നു (ExoPlayer). ഓഫ്: ആപ്പ് അവ ഡീകോഡ് ചെയ്യുന്നു; സറൗണ്ട് സൗണ്ട് അനുവദിക്കുന്നിടത്ത് സറൗണ്ടായി തന്നെ. mpv എപ്പോഴും ഡീകോഡ് ചെയ്യുന്നു. നൈറ്റ് മോഡ് അല്ലെങ്കിൽ വോളിയം സമീകരണം ഓണായിരിക്കുമ്പോൾ ഉപയോഗിക്കില്ല.</string>
+    <string name="settings_audio_passthrough_description">ഓൺ: ടിവി, സൗണ്ട്ബാർ അല്ലെങ്കിൽ റിസീവർ പ്ലേ ചെയ്യാനാകുമെന്ന് അറിയിച്ചാൽ Dolby, DTS എന്നിവ ഡീകോഡ് ചെയ്യാതെ അയയ്ക്കുന്നു. ചാനലുകൾ, സിനിമകൾ, സീരീസ് എന്നിവയിൽ പ്രവർത്തിക്കും. അപ്പോൾ ശബ്ദം ടിവിയിലോ ആംപ്ലിഫയറിലോ ക്രമീകരിക്കുക. ശബ്ദമില്ലെങ്കിൽ ഓഫ് ചെയ്യുക. നൈറ്റ് മോഡ് അല്ലെങ്കിൽ വോളിയം സമീകരണം ഓണായിരിക്കുമ്പോൾ ഉപയോഗിക്കില്ല.</string>
     <string name="settings_ffmpeg_audio">ExoPlayer-നുള്ള FFmpeg ഓഡിയോ</string>
     <string name="settings_ffmpeg_audio_description">ഓൺ: ഉപകരണത്തിൽ ഡീകോഡർ ഇല്ലാത്ത ശബ്ദവും (ഉദാ. DTS, TrueHD, MP2) ExoPlayer-ന് ഡീകോഡ് ചെയ്യാം. ഉപകരണത്തിന്റെ സ്വന്തം ഡീകോഡറുകൾക്കാണ് ഇപ്പോഴും മുൻഗണന. ഓഫ്: ExoPlayer ഉപകരണത്തിന്റെ ഡീകോഡറുകൾ മാത്രം ഉപയോഗിക്കുന്നു. mpv എപ്പോഴും FFmpeg ഉപയോഗിച്ച് ഡീകോഡ് ചെയ്യുന്നു. ഇത് മാറ്റിയാൽ SkMate IPTV റീസ്റ്റാർട്ട് ചെയ്യും.</string>
     <string name="settings_line_ffmpeg_audio">ഉപകരണത്തിന് ഡീകോഡ് ചെയ്യാനാകാത്ത ശബ്ദത്തിന്</string>
@@ -352,7 +352,7 @@
     <string name="settings_search_keywords_mini">ഡോക്ക് ചെയ്തത് pip മിനി പ്ലെയർ വലുപ്പം സ്ഥാനം സ്കെയിൽ ശതമാനം മൂല നീക്കുക ഓഫ് ചെയ്യുക മറയ്ക്കുക</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr സ്റ്റാൻഡേർഡ് ഡൈനാമിക് റേഞ്ച് മങ്ങിയ ഇരുണ്ട ചിത്രം</string>
     <string name="settings_search_keywords_afr">afr പുതുക്കൽ നിരക്ക് hz ജഡർ 24fps 25fps 50hz 60hz ഡിസ്പ്ലേ മോഡ് പൊരുത്തപ്പെടുത്തൽ</string>
-    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 റിസീവർ ഓഡിയോ</string>
+    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 റിസീവർ ഓഡിയോ passthrough bitstream ac3 hdmi</string>
     <string name="settings_search_keywords_autoplay">സ്വയംപ്ലേ സീരീസ് സീസൺ</string>
     <string name="settings_search_keywords_catchup">ആർക്കൈവ് സമയമേഖല വ്യത്യാസം ക്യാച്ച്-അപ്പ് ബാഹ്യ പ്ലെയർ vlc mx</string>
     <string name="settings_search_keywords_video">ഡീകോഡർ സബ്‌ടൈറ്റിലുകൾ സമന്വയിപ്പിക്കൽ</string>
@@ -1828,4 +1828,39 @@
     <string name="settings_clock_top_left">മുകളിൽ ഇടത്</string>
     <string name="settings_clock_bottom_right">താഴെ വലത്</string>
     <string name="settings_clock_bottom_left">താഴെ ഇടത്</string>
+    <string name="settings_sound_where">ഈ ക്രമീകരണങ്ങൾ എവിടെ പ്രവർത്തിക്കും</string>
+    <string name="settings_sound_where_description">സിനിമകളും സീരീസും ആർക്കൈവും റെക്കോർഡിംഗുകളും എല്ലാം ഉപയോഗിക്കുന്നു. ലൈവ് ചാനലുകൾ ഓഡിയോ സിങ്ക് ഉപയോഗിക്കുന്നു; അവയുടെ വോളിയവും ട്രാക്കും പ്ലെയറിൽ ഓഡിയോയിലാണ്.</string>
+    <string name="versions_title">മറ്റു പതിപ്പുകൾ</string>
+    <string name="versions_desc">എല്ലാം വീണ്ടും സജ്ജീകരിക്കാതെ പഴയ പതിപ്പിലേക്ക് മടങ്ങുക</string>
+    <string name="versions_keywords">മടങ്ങുക പഴയ മുൻ പതിപ്പ്</string>
+    <string name="versions_installed">ഇൻസ്റ്റാൾ ചെയ്തിരിക്കുന്നു</string>
+    <string name="versions_failed">പതിപ്പുകളുടെ പട്ടിക ലോഡ് ആയില്ല</string>
+    <string name="versions_why">പുതിയതിനു മുകളിൽ പഴയ പതിപ്പ് ഇടാനാവില്ല</string>
+    <string name="versions_why_desc">ആപ്പ് നീക്കിയ ശേഷമേ Android ഇത് അനുവദിക്കൂ, ഡാറ്റയും ഒപ്പം പോകും. ഈ ഘട്ടങ്ങൾ ആദ്യം എല്ലാം സൂക്ഷിക്കുന്നു. ഇവയുടെ ഫോട്ടോ എടുക്കുക: ആപ്പിനൊപ്പം ഇവ അപ്രത്യക്ഷമാകും.</string>
+    <string name="versions_backup">1. പ്ലേലിസ്റ്റുകളും ക്രമീകരണങ്ങളും സൂക്ഷിക്കുക</string>
+    <string name="versions_backup_desc">Download ഫോൾഡറിലെ ബാക്കപ്പ് ഫയൽ; ആപ്പ് നീക്കിയാലും അവിടെ തുടരും.</string>
+    <string name="versions_profiles_left">PIN ഉള്ള പ്രൊഫൈലുകൾ ഇതിലില്ല. അവ ബാക്കപ്പിൽ സൂക്ഷിക്കുക.</string>
+    <string name="versions_apk">2. പതിപ്പ് <xliff:g id="version">%1$s</xliff:g> സൂക്ഷിക്കുക</string>
+    <string name="versions_apk_desc">GitHub ഇൻസ്റ്റലേഷൻ ഫയൽ, <xliff:g id="size">%1$s</xliff:g>, ഇതും Download ഫോൾഡറിൽ.</string>
+    <string name="versions_remove">3. ഈ പതിപ്പ് നീക്കുക</string>
+    <string name="versions_remove_desc">സിസ്റ്റത്തിന്റെ സ്വന്തം ചോദ്യം തുറക്കും. ആദ്യ രണ്ടു ഘട്ടങ്ങൾക്കു ശേഷം ലഭ്യം.</string>
+    <string name="versions_install">4. പഴയത് ഇൻസ്റ്റാൾ ചെയ്യുക</string>
+    <string name="versions_install_desc">Download ഫോൾഡറിലെ <xliff:g id="file">%1$s</xliff:g> ഫയൽ മാനേജറിൽ തുറക്കുക. ഇല്ലെങ്കിൽ മറ്റൊരു ഉപകരണത്തിൽ എടുക്കുക: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. എല്ലാം തിരികെ കൊണ്ടുവരിക</string>
+    <string name="versions_restore_desc">ആദ്യ സ്ക്രീനിൽ ബാക്കപ്പ് തിരഞ്ഞെടുത്ത് Download ഫോൾഡറിലെ <xliff:g id="file">%1$s</xliff:g> എടുക്കുക. ചോദിച്ചാൽ ഫയൽ അനുമതി നൽകുക. പുതിയ ക്രമീകരണങ്ങൾ ഒഴിവാക്കും.</string>
+    <string name="versions_storage_failed">Download ഫോൾഡറിൽ എഴുതാനായില്ല.</string>
+    <string name="live_screen_title">നിങ്ങളുടെ ചാനലുകൾ</string>
+    <string name="content_preview_pick_channel">ഇവിടെ കാണാൻ ഒരു ചാനൽ തിരഞ്ഞെടുക്കുക</string>
+    <string name="content_no_guide">ഈ ചാനലിന് ടിവി ഗൈഡ് ഇല്ല</string>
+    <string name="content_no_guide_short">ടിവി ഗൈഡ് ഇല്ല</string>
+    <string name="content_guide_loading">ടിവി ഗൈഡ് ലോഡ് ചെയ്യുന്നു…</string>
+    <string name="shell_press_back_again">പുറത്തുകടക്കാൻ ബാക്ക് വീണ്ടും അമർത്തുക</string>
+    <string name="player_error_title_signal">ചാനൽ പ്രതികരിക്കുന്നില്ല</string>
+    <string name="player_error_title_internet">ഇന്റർനെറ്റ് ഇല്ല</string>
+    <string name="settings_live_player_choice">ലൈവ് ടിവി പ്ലെയർ</string>
+    <string name="update_install">ഇൻസ്റ്റാൾ ചെയ്യുക</string>
+    <string name="settings_programme_first">പരിപാടിയുടെ പേര് വലുതായി</string>
+    <string name="settings_programme_first_desc">പരിപാടി വലിയ അക്ഷരത്തിലും ചാനൽ ചെറുതിലും. രണ്ട് ചാനൽ പട്ടികകളിലും</string>
+    <string name="settings_live_key_action_leave">പ്ലെയറിൽ നിന്ന് പുറത്തുകടക്കുക</string>
+    <string name="settings_live_key_back_desc">തുടർച്ചയായി രണ്ടാമതും അമർത്തിയാൽ എപ്പോഴും പ്ലെയറിൽ നിന്ന് പുറത്തുകടക്കും, അമർത്തിപ്പിടിച്ചാൽ ആപ്പ് അടയും.</string>
 </resources>

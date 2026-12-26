@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
@@ -56,9 +55,11 @@ import tv.own.owntv.features.shell.components.VOD_TOOL_H
 import tv.own.owntv.features.shell.components.VOD_TOOL_TEXT
 import tv.own.owntv.features.shell.components.VodEmptyState
 import tv.own.owntv.features.shell.components.VodPosterArt
+import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.trapAllFocusExit
+import tv.own.owntv.ui.stage.ListGrid
 import tv.own.owntv.ui.stage.StageMenu
 import tv.own.owntv.ui.stage.StageMenuHeader
 import tv.own.owntv.ui.stage.StageMenuItem
@@ -204,7 +205,7 @@ internal fun CinemaScreen(
                 val posterW: Dp = (screenW - fx(EDGE_L) - fx(EDGE_R) - gap * (PER_ROW - 1)) / PER_ROW
                 val posterH: Dp = posterW * POSTER_RATIO
                 Spacer(Modifier.height(14.mpx))
-                LazyVerticalGrid(
+                ListGrid(
                     state = gridState,
                     columns = GridCells.Fixed(PER_ROW),
                     horizontalArrangement = Arrangement.spacedBy(gap),
@@ -312,7 +313,9 @@ private fun CinemaGenreMenu(
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     BackHandler { onDismiss() }
     OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true) {
-        Box(Modifier.fillMaxSize().background(StageColors.Scrim), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.fillMaxSize().overMiniPlayer().background(StageColors.Scrim), contentAlignment = Alignment.Center,
+        ) {
             StageMenu(Modifier.width(MENU_W.mpx).trapAllFocusExit().focusGroup()) {
                 StageMenuHeader(title = title, subtitle = null)
                 StageMenuItem(
