@@ -2,6 +2,7 @@ package tv.own.owntv.features.drm
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -32,15 +33,26 @@ internal class DrmLists(
     private var rails: Map<String, Rail> = emptyMap()
     private var sent: List<Row>? = null
 
+    /** An order inside a category changed: nothing the app watches tells of it. */
+    private val again = MutableStateFlow(0)
+
+    fun reread() { again.value++ }
+
     operator fun get(id: Long): ChannelEntity? = byId[id]
 
     fun rail(category: String): Rail? = rails[category] ?: rails[DRM_ALL]
 
+    /** The category itself, never "all" in its place: it is about to be changed. */
+    fun keyOf(category: String): LiveKey? = rails[category]?.key
+
+    /** The playlist's and the viewer's own categories, in their order. */
+    fun own(): List<String> = rails.filterValues { it.key is LiveKey.Folder || it.key is LiveKey.Custom }.keys.toList()
+
     @OptIn(FlowPreview::class)
     suspend fun run(say: (String) -> Unit) {
         val outside = shell.map { it.playlists to it.loading }.distinctUntilChanged()
-        combine(vm.listsChanged, vm.favoriteIds, vm.recentlyWatched, outside) { lists, favourites, recent, state ->
-            listOf(lists, favourites, recent.map { it.id }, state)
+        combine(vm.listsChanged, vm.favoriteIds, vm.recentlyWatched, outside, again) { lists, favourites, recent, state, n ->
+            listOf(lists, favourites, recent.map { it.id }, state, n)
         }.debounce(REST_MS).collectLatest { tell(say) }
     }
 

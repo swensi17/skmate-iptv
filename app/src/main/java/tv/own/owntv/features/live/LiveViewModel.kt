@@ -3146,11 +3146,12 @@ class LiveViewModel(
         _moveState.value = s.copy(items = list, activeIndex = to)
     }
 
-    fun commitMove() {
-        val s = _moveState.value ?: return
+    /** The job ends once the order is stored. */
+    fun commitMove(): Job? {
+        val s = _moveState.value ?: return null
         _moveState.value = null
         sortBeforeMove = null // the new order IS playlist order — staying on it is the point
-        viewModelScope.launch {
+        return viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
             contentOrderDao.replaceContext(
                 profileId = pid,

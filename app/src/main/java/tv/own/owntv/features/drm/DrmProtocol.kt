@@ -88,8 +88,14 @@ internal object DrmSay {
     fun day(channel: Long, list: List<DrmProgramme>): String =
         message("day").put("id", channel.toString()).put("list", list.array { it.json() }).toString()
 
-    fun details(n: Int, text: String?): String =
-        message("details").put("n", n).put("text", text?.ifBlank { null }).toString()
+    /** [next]: what follows the programme, three at most. */
+    fun details(n: Int, text: String?, next: List<DrmProgramme>): String =
+        message("details").put("n", n).put("text", text?.ifBlank { null })
+            .put("next", next.array { it.json() }).toString()
+
+    /** The programmes of one of the channels asked for by [DrmAsk.Grid]. */
+    fun grid(n: Int, channel: Long, list: List<DrmProgramme>): String =
+        message("grid").put("n", n).put("id", channel.toString()).put("list", list.array { it.json() }).toString()
 
     /** Id, name and whether it is the one playing. */
     fun tracks(n: Int, list: List<Triple<String, String, Boolean>>): String {
@@ -105,9 +111,12 @@ internal object DrmRemote {
     fun key(name: String, down: Boolean, repeat: Boolean): String =
         message("key").put("key", name).put("down", down).put("repeat", repeat).toString()
 
-    /** [on]: a screen of the app stands over the page. [text]: the app's text size, 1 is the usual one. */
-    fun suspend(on: Boolean, text: Float): String =
-        message("suspend").put("on", on).put("text", text.toDouble()).toString()
+    /**
+     * [on]: a screen of the app stands over the page. [text]: the app's text size, 1 is the usual one; [popup]: that
+     * of its windows over the picture.
+     */
+    fun suspend(on: Boolean, text: Float, popup: Float): String =
+        message("suspend").put("on", on).put("text", text.toDouble()).put("popup", popup.toDouble()).toString()
 }
 
 private fun message(type: String) = JSONObject().put("t", type)
@@ -135,6 +144,14 @@ internal sealed interface DrmAsk {
     data class Day(val channel: Long) : DrmAsk
     data class Details(val n: Int, val channel: Long, val start: Long) : DrmAsk
     data class Favorite(val channel: Long) : DrmAsk
+
+    /** The channel goes before [before] in its category, null for the end. */
+    data class Move(val category: String, val channel: Long, val before: Long?) : DrmAsk
+    data class MoveCategory(val category: String, val before: String?) : DrmAsk
+    data class Hide(val channel: Long) : DrmAsk
+    data class HideCategory(val category: String) : DrmAsk
+    data class Grid(val n: Int, val channels: List<Long>, val from: Long, val to: Long) : DrmAsk
+    data object Search : DrmAsk
     data class Playlist(val id: Long) : DrmAsk
     data object Reload : DrmAsk
     data class Prefs(val text: String) : DrmAsk
@@ -162,6 +179,12 @@ internal sealed interface DrmAsk {
             "day" to { o -> Day(id(o)) },
             "details" to { o -> Details(o.getInt("n"), id(o), o.getLong("start")) },
             "favorite" to { o -> Favorite(id(o)) },
+            "move" to { o -> Move(o.getString("key"), id(o), before(o)?.toLong()) },
+            "moveCategory" to { o -> MoveCategory(o.getString("key"), before(o)) },
+            "hide" to { o -> Hide(id(o)) },
+            "hideCategory" to { o -> HideCategory(o.getString("key")) },
+            "grid" to { o -> Grid(o.getInt("n"), ids(o.getJSONArray("ids")), o.getLong("from"), o.getLong("to")) },
+            "search" to { _ -> Search },
             "playlist" to { o -> Playlist(id(o)) },
             "reload" to { _ -> Reload },
             "prefs" to { o -> o.getString("text").takeIf { it.length <= PREFS_MAX }?.let(::Prefs) },
@@ -175,6 +198,8 @@ internal sealed interface DrmAsk {
         }.getOrNull()
 
         private fun id(o: JSONObject): Long = o.getString("id").toLong()
+
+        private fun before(o: JSONObject): String? = if (o.isNull("before")) null else o.getString("before")
 
         private fun audio(o: JSONObject): Boolean = o.getString("kind") == "audio"
 
