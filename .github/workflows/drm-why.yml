@@ -1,8 +1,6 @@
 name: DRM why
 on:
-  push:
-    branches: [ proverka-drm-android ]
-    paths: [ ".github/workflows/drm-why.yml" ]
+  workflow_dispatch:
 permissions:
   contents: read
   actions: read

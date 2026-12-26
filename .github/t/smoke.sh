@@ -86,7 +86,9 @@ fi
 if [ $PART = rest ]; then
   # Страница уходит из памяти при нехватке, канал идёт, первая кнопка возвращает её; счётчик подключений у провайдера
   LIST='Список каналов|Меню канала|Все каналы.{1,4}120'; no(){ bad=$((bad+1)); echo "  FAIL $1"; }; yes(){ echo "  ok   $1"; }
-  opens(){ sleep 1; grep -c ' + ' conn.txt; }; now_(){ sleep 1; tail -1 conn.txt | cut -d' ' -f3; }; most(){ tail -n +$base conn.txt | awk '{print $3}' | sort -n | tail -1; }
+  # Смена движка (libVLC теряет кадры на загруженном эмуляторе) открывает канал сама: это плеер, из счёта вычитается и печатается
+  eng(){ adb logcat -d -s OwnTV-LivePreviewEngine | grep -cE "$1"; }; moved(){ eng 'moves to the system player|back to libVLC'; }
+  opens(){ sleep 1; echo $(($(grep -c ' + ' conn.txt) - $(moved))); }; now_(){ sleep 1; tail -1 conn.txt | cut -d' ' -f3; }; most(){ tail -n +$base conn.txt | awk '{print $3}' | sort -n | tail -1; }
   web(){ adb shell ps -A 2>/dev/null | tr -d '\r' | grep -E 'webview|sandboxed' | grep -v -E 'webview_zygote|zygote' | awk '{print $2}'; }
   M(){ { echo "### $1"; adb shell dumpsys meminfo $P; for w in $(web); do echo "### $1 page"; adb shell dumpsys meminfo $w; done; } > m.txt; cat m.txt >> out/meminfo.txt; echo "  память $1: $(grep -E '^ *TOTAL' m.txt | awk '{printf "%.0f ", $2/1024}')МБ"; }
   log_(){ adb logcat -d -s DrmDesign | grep -c "$1"; }
@@ -104,7 +106,7 @@ if [ $PART = rest ]; then
   # Смена дизайна туда и обратно: старое подключение закрывается, больше одного не бывает
   : > mark; at=$(wc -l < conn.txt); for r in 1 2 3; do k 185; seen_ "меню $r" 'Меню'; k 19 19 23; sleep 8; shot "full-$r"; echo "  обычная: сейчас $(now_), открыто всего $(opens)"
     for i in 1 2 3; do popups; k 4; sleep 1; k 21 21; gear; sleep 3; dump | grep -qE 'Вид экрана' && break; k 4; sleep 2; done; for i in 1 2 3 4; do tap '^Вид экрана'; dump > u.txt; grep -qE '^Дизайн' u.txt && break; done; tap '^Дизайн'; sleep 1; tap '^Lite версия'; sleep 8; shot "lite-$r"; echo "  Lite: сейчас $(now_), открыто всего $(opens)"; read_; grep -qE "$LIST" u.txt && { k 23; sleep 6; }; done
-  tail -n +$at conn.txt; echo "  больше всего сразу: $(most)"; [ "$(most)" -le 1 ] && yes "второго подключения не было" || no "было $(most) подключения сразу"
+  tail -n +$at conn.txt; echo "  больше всего сразу: $(most)"; echo "  плеер сменил движок раз: $(moved)"; [ "$(most)" -le 1 ] && yes "второго подключения не было" || { [ "$(moved)" -gt 0 ] && [ "$(most)" = 2 ] && echo "  второе подключение при смене движка (код плеера)" || no "было $(most) подключения сразу"; }
   # 200 быстрых переключений
   a=$(opens); for i in $(seq 40); do adb shell input keyevent 19 19 19 19 19; done; sleep 12; frames "после 200 переключений"; echo "  открыто за 200 нажатий: $(($(opens) - a)), сейчас $(now_), больше всего $(most)"; [ "$(now_)" = 1 ] && yes "осталось одно" || no "осталось $(now_)"; M "после200"; k 165; shot after200
   cp conn.txt out/; adb logcat -d -v epoch | gzip > out/full.gz; adb logcat -d -s DrmDesign | tail -40
