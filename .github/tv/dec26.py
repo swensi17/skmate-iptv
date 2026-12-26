@@ -69,15 +69,57 @@ def menus():
     x=[i for i in a if 'Переместить' not in i]; y=[i for i in b if 'Переместить' not in i]; ok('menus: the channels screen has the same items in the same order',len(x)>4 and x==y,a,b)
     key(167,wait=8); key(167,wait=8); key(22,wait=4); d=menu('menu-recent'); ok('menus: the recently watched have the menu',len(d)>4,d); snap('recent-list'); key(4,wait=2); store('live_keys','')
 def films():
-    start(); key(*[21]*4,wait=1.2); n=find(dump(),'(^|[|])Фильмы([|]|$)')
-    if n is None: ok('films: the section is in the menu',False); snap('films-menu'); return
-    tap(n); time.sleep(5); r=snap('films-folders'); t=texts(r); ok('films: groups are folders with a count','Фильмы 1' in t and '16 фильмов' in t,t[:300]); say('focus',focused())
+    start()
+    if not goto('Фильмы'): ok('films: the section is in the menu',False); snap('films-menu'); return
+    time.sleep(3); r=snap('films-folders'); t=texts(r); ok('films: groups are folders with a count','Фильмы 1' in t and '16 фильмов' in t,t[:300]); say('focus',focused())
     if find(dump(),'^Фильмы 1[|]') is None: return
     for i in range(12):
         if 'Фильмы 2' in focused(): break
         key(22,wait=.8)
     say('focus',focused()); key(23,wait=6); r=snap('films-titles'); f=focused(); say('focus',f); ok('films: inside are the films, the cursor on one',re.search('Фильм|кино',f) is not None and 'фильмов' not in f,f)
     key(20,22,wait=1); snap('films-moved'); key(4,wait=4); snap('films-back'); f=focused(); ok('films: Back leads to the same folder','Фильмы 2' in f,f); key(4,wait=4); snap('films-out'); say('app',on(),focused())
+RAIL=[21]
+def goto(name):
+    # by its name: the menu shows only the sections there is something in
+    key(*RAIL*4,wait=1.2); key(*[19]*9,wait=.4)
+    for i in range(10):
+        if re.search(name,focused()): key(23,wait=4); return True
+        key(20,wait=.7)
+    say('no section',name,focused()); return False
+SET='Настройки|Einstellungen|الإعدادات'
+SKIP='брос|Удал|Очист|Выйти|рофил|бновить|Проверить|ерси|Экспорт|опия|копи|Синхрон|иагност|чёт|Помощь|О прил|ограмм|Язык'
+def title(f): return f.split(' / ')[0].strip()
+def pages(tag,walk):
+    # every group of the settings, every row of it; walk: open the row and come back to it
+    from collections import OrderedDict
+    start()
+    if not goto(SET): ok(tag+': the settings open',False); return
+    groups=[]; key(*[19]*15,wait=.3)
+    for i in range(25):
+        t=title(focused())
+        if groups and t==groups[-1]: break
+        groups.append(t); key(20,wait=.5)
+    say(tag,'GROUPS',groups); lost=[]; bare=[]
+    for g,name in enumerate(groups):
+        if re.search(SKIP,name): continue
+        start(); goto(SET); key(*[19]*15,wait=.3); key(*[20]*g,wait=.4)
+        if title(focused())!=name: say('not on',name,focused()); continue
+        key(23,wait=3); r=snap(f'{tag}-{g:02d}'); say(tag,'PAGE',name,'::',texts(r)[:160]); last=None
+        for i in range(45):
+            f=focused(); t=title(f)
+            if f==last: break
+            last=f; ' / ' in f or bare.append((name,f)); say('  row',f[:200])
+            if i and i%6==0: snap(f'{tag}-{g:02d}-{i:02d}')
+            if walk and t and not re.search(SKIP,t):
+                key(23,wait=2); b=focused()
+                if title(b)!=t:
+                    key(4,wait=2); c=focused()
+                    if title(c)!=t: lost.append((name,t,'->',title(b),'->',title(c))); say('  LOST',t,'|',b[:80],'|',c[:80]); start(); goto(SET); key(*[19]*15,wait=.3); key(*[20]*g,wait=.4); key(23,wait=3); key(*[20]*i,wait=.4); last=focused()
+            key(20,wait=.7)
+    say(tag,'rows of one line:',bare); walk and ok(tag+': Back leads to the same row',not lost,lost)
+def sets():
+    pages('set-ru',True); lang('de'); zoom(140); pages('set-de',False); lang('ar'); zoom(112); RAIL[0]=22; pages('set-ar',False); RAIL[0]=21; lang('ru')
+def setshots(): pages('set-ru',False)
 def pictures():
     # every visible SurfaceView of the window in front, by its size
     o=[]
@@ -91,9 +133,9 @@ def to_mini(tag):
 def row(tag):
     r=snap(tag); t=texts(r); say('row',t[t.find('Мини-плеер')-5:][:200]); return t
 def minis():
-    start(); to_rail(7); key(23,wait=4); to_mini('m-dialog'); say('focus',focused()); ok('mini: Off is there',press('^Выкл',10)); t=texts(snap('m-off')); say('focus',focused()); ok('mini: it says what Off means','Выключен: видео' in t,t[-300:]); key(4,wait=2); row('m-row')
-    start(); to_rail(7); key(23,wait=4); t=to_mini('m-again'); ok('mini: still off after a restart','Выключен: видео' in t,t[-300:]); say('focus',focused())
-    full(); say('full',pictures()); key(4,wait=5); snap('m-back'); say('channels',pictures()); to_rail(2); key(23,wait=5); snap('m-films'); p=pictures(); ok('mini: nothing in the films section',not p,p)
+    start(); goto(SET); to_mini('m-dialog'); say('focus',focused()); ok('mini: Off is there',press('^Выкл',10)); t=texts(snap('m-off')); say('focus',focused()); ok('mini: it says what Off means','Выключен: видео' in t,t[-300:]); key(4,wait=2); row('m-row')
+    start(); goto(SET); t=to_mini('m-again'); ok('mini: still off after a restart','Выключен: видео' in t,t[-300:]); say('focus',focused())
+    full(); say('full',pictures()); key(4,wait=5); snap('m-back'); say('channels',pictures()); goto('Фильмы'); snap('m-films'); p=pictures(); ok('mini: nothing in the films section',not p,p)
     store('live_keys','OK=MINI_PLAYER'); full(); key(23,wait=5); snap('m-key'); p=pictures(); ok('mini: the key does not dock it',all(w>1800 for w,_ in p),p)
     for job in ('SETTINGS','SEARCH','GUIDE'):
         store('live_keys','OK='+job); full(); key(23,wait=6); snap('m-'+job.lower()); p=pictures(); say(job,p); ok('mini: no picture in the corner in '+job,all(w>1800 for w,_ in p) if job=='GUIDE' else not p,p)
@@ -117,9 +159,9 @@ def search():
 def ex(): sh('for e in /dev/input/event*; do sendevent $e 1 174 1; sendevent $e 0 0 0; sendevent $e 1 174 0; sendevent $e 0 0 0; done'); time.sleep(3)
 def exits():
     say(sh('getevent -lp 2>/dev/null | grep -c KEY_EXIT'),'devices know Exit')
-    start(); to_rail(6); key(23,wait=4); a=texts(snap('exit-settings')); key(22,wait=1); key(23,wait=3); b=texts(snap('exit-deeper')); ex(); c=texts(snap('exit-1')); say('app',on()); ex(); d=texts(snap('exit-2')); say('app',on()); ok('exit: closes what is on top',c!=b); ok('exit: the app is still open',on())
+    start(); goto(SET); a=texts(snap('exit-settings')); key(22,wait=1); key(23,wait=3); b=texts(snap('exit-deeper')); ex(); c=texts(snap('exit-1')); say('app',on()); ex(); d=texts(snap('exit-2')); say('app',on()); ok('exit: closes what is on top',c!=b); ok('exit: the app is still open',on())
     full(); key(23,wait=3); snap('exit-player'); ex(); snap('exit-player-1'); ex(); snap('exit-player-2'); say('app',on())
-def rail(tag): start(); to_rail(0); key(21,wait=1); t=texts(snap(tag+'-menu')); say('MENU',tag,t[:400]); return t
+def rail(tag): start(); key(*[21]*4,wait=1.2); t=texts(snap(tag+'-menu')); say('MENU',tag,t[:400]); return t
 def has(t,w): return re.search(r'(^|[|/ ])'+w+r'([|/ ]|$)',t) is not None
 def fresh(url,kind=0,tag=''):
     sh(f'pm clear {P}'); start()
@@ -147,7 +189,7 @@ def sorts():
     fresh(U+'only.m3u'); t=rail('only'); ok('menu: channels alone, no empty section',not any(has(t,w) for w in ('Фильмы','Сериалы','Спорт')),t[:300])
     fresh(U+'only.m3u',2,'films'); r=count(); ok('choice: films are films',(r['channels'],r['movies'])==(0,12),r); t=rail('films'); ok('menu: films are there',has(t,'Фильмы'))
     # the same playlist, said to be channels after all
-    start(); to_rail(6); key(23,wait=4); form('back'); d=dump(); n=None if d is None else find(d,'^Что в плейлисте',20)
+    start(); goto(SET); form('back'); d=dump(); n=None if d is None else find(d,'^Что в плейлисте',20)
     for i in range(10):
         if n is not None: break
         key(20,wait=1); d=dump(); n=None if d is None else find(d,'^Что в плейлисте',20)

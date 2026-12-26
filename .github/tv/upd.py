@@ -42,7 +42,7 @@ def same(a,b):
     return not lost and b'ui_zoom_percent' in b[1] and b'live_keys' in b[1],lost
 def fresh():
     stop(); 
-    if ver()!=FROM: adb('uninstall',P); adb('install',OLD)
+    if ver()!=FROM: adb('uninstall',P); adb('install',OLD); __import__('subprocess').run(['bash','.github/tv/tvpref.sh'])
     u=sh(f'stat -c %u {D}'); sh(f'rm -rf {D}/*; tar -xf /data/local/tmp/base.tar -C /data/data; chown -R {u}:{u} {D}; restorecon -RF {D}; rm -f /data/local/tmp/fill')
     sh(f'appops set {P} REQUEST_INSTALL_PACKAGES allow'); sh('am force-stop com.google.android.packageinstaller; am force-stop com.android.packageinstaller')
 def accept():
@@ -116,7 +116,7 @@ def c_spoilt():
     ok('spoilt: a good file replaces it',ver()==TO,'downloads',len(served())-n); 
     if ver()==TO: after()
 def c_empty(): mode(cut=.000001); card(); see('Не удалось|пуст',60); shot('empty'); works('nothing came'); mode(); press('^Попробовать ещё раз'); time.sleep(3); accept() or (press('^Установить',60) and accept()); after()
-still(True); sh('settings put global hide_error_dialogs 1; pm disable-user --user 0 com.google.android.apps.photos'); adb('install',OLD); sh(f'cmd package compile -m speed-profile -f {P}'); start(); time.sleep(20)
+still(True); sh('settings put global hide_error_dialogs 1; pm disable-user --user 0 com.google.android.apps.photos'); adb('install',OLD); __import__('subprocess').run(['bash','.github/tv/tvpref.sh']); sh(f'cmd package compile -m speed-profile -f {P}'); start(); time.sleep(20)
 w=subprocess.run(['python3','.github/tv/drive.py','http://10.0.2.2:8000/rich.m3u'],capture_output=True,text=True); say('walk',w.returncode,w.stdout[-200:]); still(True); time.sleep(40)
 from feat import store
 store('ui_zoom_percent',95); store('live_keys','OK=CHANNEL_LIST'); store('font_size_percent',100); stop(); sh(f'rm -rf {D}/files/updates; tar -cf /data/local/tmp/base.tar -C /data/data {P}'); BASE=data(); say('from',ver(),'tables',{k:v for k,v in BASE[0].items() if v})

@@ -77,7 +77,7 @@ jobs:
       - uses: actions/checkout@v7
       - if: matrix.v == 'new' || matrix.v == 'start' || startsWith(matrix.v, 'cut') || startsWith(matrix.v, 'up') || startsWith(matrix.v, 'dec')
         env: { M: "${{ github.event.head_commit.message }}" }
-        run: R=$(echo "$M" | grep -oE 'apk=[0-9]+' | cut -d= -f2); [ ${{ matrix.v }} = dec-miniold ] && R=51938607361; gh run download ${R:-${{ github.run_id }}} -R ${{ github.repository }} -n apk -D f
+        run: R=$(echo "$M" | grep -oE 'apk=[0-9]+' | cut -d= -f2); case ${{ matrix.v }} in dec-*old) R=51938607361;; esac; gh run download ${R:-${{ github.run_id }}} -R ${{ github.repository }} -n apk -D f
       - run: |
           mkdir -p f; ls f; [ -f f/new.apk ] || gh release download ${{ matrix.v }} -R ${{ github.repository }} -p '*x86_64.apk' -O f/new.apk; ls -l f
           sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg python3-numpy python3-opencv > /dev/null; bash .github/tv/serve.sh
@@ -99,6 +99,6 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, 'без экрана') && !cancelled() && (needs.apk.result == 'success' || contains(github.event.head_commit.message, 'apk=')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    strategy: { fail-fast: false, matrix: { v: [ dec-rich, dec-sorts, upr-new, dec-mini, dec-miniold ] } }
+    strategy: { fail-fast: false, matrix: { v: [ dec-rich, dec-sorts, upr-new, dec-mini, dec-miniold, dec-set, dec-setold ] } }
     env: *env
     steps: *steps
