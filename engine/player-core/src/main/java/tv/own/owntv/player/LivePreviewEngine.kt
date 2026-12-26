@@ -1222,7 +1222,9 @@ class LivePreviewEngine(
                 return
             }
             if (!shownThisOpen && openingFor() > silentServer.openTimeoutMs(OPEN_TIMEOUT_MS) && !sawLife) {
-                lost(OPEN_TIMEOUT_WHY, fatalAfter = if (hasPlayed) MAX_RECONNECTS else 1)
+                // Silent to both names: a third try only kept the viewer under the spinner for as long again.
+                val tries = if (hasPlayed) MAX_RECONNECTS else if (silentServer.spent(url)) 0 else 1
+                lost(OPEN_TIMEOUT_WHY, fatalAfter = tries)
                 return
             }
             // A server that sends a little and falls silent without closing raises no event either: the spinner
