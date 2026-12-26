@@ -1,7 +1,7 @@
 import { note } from "./journal";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { OLD_TV, offlineNow } from "../platform/oldTv";
-import { detectPlatform } from "../platform";
+import { detectPlatform, LEAVING } from "../platform";
 import { BROKE_TRIES, brokeWait, PictureWatch, QUICK_REVIVES, REVIVES, reviveWait, stallWait, STEADY_MS, WATCH_MS } from "./stall";
 import { watchAway, watchWake } from "./wake";
 import { repaintOpening } from "../platform/repaint";
@@ -92,8 +92,11 @@ export interface PlaybackOptions {
 
 /** A sleep shorter than this (a look at the TV's own menu) leaves the picture as it is. */
 const WAKE_SLEEP_MS = 30_000;
-/** Behind the TV's own screen (Exit, Home, another app) longer than this, the stream is let go. */
-const AWAY_MS = 4_000;
+/**
+ * Behind the TV's own screen (Exit, Home, off, another app) the stream is let go at once: it used to wait 4 s, and a TV
+ * that froze the app sooner kept the provider's connection open (#4992).
+ */
+const AWAY_MS = 0;
 
 export interface Tracks { audio: TrackOption[]; subs: TrackOption[] }
 const NO_TRACKS: Tracks = { audio: [], subs: [] };
@@ -143,6 +146,8 @@ export function usePlayback(
   const [attempt, setAttempt] = useState(0);
   /** The app is behind another screen: nothing is held open (see [watchAway] below). */
   const [away, setAway] = useState(false);
+  /** Closes the running stream now, without waiting for the next draw. */
+  const closeNow = useRef<(() => void) | null>(null);
   const [tracks, setTracks] = useState<Tracks>(NO_TRACKS);
   // 0 = the channel itself, n = the n-th copy.
   // Kept with the channel it belongs to: the next channel must not open its own n-th copy first.
@@ -458,7 +463,10 @@ export function usePlayback(
       );
     }, settle);
 
-    return () => {
+    let closed = false;
+    const close = () => {
+      if (closed) return;
+      closed = true;
       alive = false;
       clearTimeout(start);
       clearTimeout(stall);
@@ -480,6 +488,8 @@ export function usePlayback(
       ladder.stop();
       releaseVideo(el);
     };
+    closeNow.current = close;
+    return close;
   }, [source0.url, attempt, o.engine, o.bufferSeconds, o.openTimeoutMs, o.autoRestart, o.liveBehindSeconds, o.tuneBudgetMs, o.userAgent, o.silent, away]);
 
   // "Exit" on a TV only puts the app away: the channel went on taking the provider's one connection, and the viewer
@@ -489,7 +499,10 @@ export function usePlayback(
   useEffect(() => {
     const tv = detectPlatform();
     if (isLive === undefined || (tv !== "tizen" && tv !== "webos")) return;
-    return watchAway(() => { if (isLive || !held.current) setAway(true); }, () => setAway(false), AWAY_MS);
+    const letGo = () => { closeNow.current?.(); };
+    window.addEventListener(LEAVING, letGo);
+    const stop = watchAway(() => { if (isLive || !held.current) { letGo(); setAway(true); } }, () => setAway(false), AWAY_MS);
+    return () => { window.removeEventListener(LEAVING, letGo); stop(); };
   }, [isLive]);
 
   // The sound went to another tile: the picture's limit moves with it, the streams stay as they are.

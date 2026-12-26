@@ -1,3 +1,4 @@
+import { wordOf } from "./liveKeys";
 import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
 import { Presence, Stepper, Toggle } from "@skmate/ui";
@@ -140,9 +141,9 @@ function ColorEnd({ label, css }: { label: string; css: string }) {
 }
 
 export const KEY_ACTIONS: Key[] = [
-  "sa_settings_live_key_action_info", "sa_settings_live_key_action_list", "sa_settings_live_key_action_history", "sa_settings_live_key_action_next",
-  "sa_settings_live_key_action_previous", "sa_settings_live_key_action_last", "sa_settings_live_key_action_rewind", "sa_settings_live_key_action_forward",
-  "sa_settings_live_key_action_pause", "sa_settings_live_key_action_describe", "sa_settings_live_key_action_archive", "sa_settings_live_key_action_guide",
+  "sa_settings_live_key_action_info", "sa_settings_live_key_action_list", "allChannels", "sa_settings_live_key_action_history", "sa_settings_live_key_action_archive", "sa_settings_live_key_action_describe",
+  "sa_settings_live_key_action_next", "sa_settings_live_key_action_previous", "sa_settings_live_key_action_last", "sa_settings_live_key_action_rewind", "sa_settings_live_key_action_forward",
+  "sa_settings_live_key_action_pause", "sa_settings_live_key_action_guide",
   "sa_settings_live_key_action_restart", "tbGoLive", "navSettings", "tbFavorite", "pfAudio", "pfSubtitles", "tbAspect", "tbMultiview", "tbSleep", "sa_common_exit",
   "sa_settings_live_key_action_nothing",
 ];
@@ -185,7 +186,7 @@ export function ChNavPage({ s, set }: P) {
   useSheetBack(!!editing || !!skip, () => (skip ? backSkip() : back()));
   const editor = row ? (
       <EditorLayer title={tf("sa_settings_live_keys_choose", t(row[1]))}>
-        <ChoiceList idPrefix="key" value={s.liveKeys[row[0]] ?? row[2]} options={(row[0] === "back" ? ["backUsual" as Key, ...KEY_ACTIONS] : KEY_ACTIONS).map((k) => ({ value: k as string, label: t(k) }))}
+        <ChoiceList idPrefix="key" value={s.liveKeys[row[0]] ?? row[2]} options={(row[0] === "back" ? ["backUsual" as Key, ...KEY_ACTIONS] : KEY_ACTIONS).map((k) => ({ value: k as string, label: t(wordOf(k)) }))}
           onPick={(v) => { const next = { ...s.liveKeys }; if (v === row[2]) delete next[row[0]]; else next[row[0]] = v; set({ liveKeys: next }); back(); }} onClose={back} />
       </EditorLayer>
   ) : null;
@@ -204,7 +205,7 @@ export function ChNavPage({ s, set }: P) {
       { h: "sa_settings_live_keys", first: true },
       ...LIVE_KEYS.map(([k, title, usual]): Line => ({
         id: `k-${k}`, icon: keyIcon(k), title: t(title),
-        line: s.liveKeys[k] ? `${t(s.liveKeys[k] as Key)}${k === "back" ? ` · ${t("backHint")}` : ""}` : tf("sa_settings_live_key_default", t(usual)), onOk: () => setEditing(k),
+        line: s.liveKeys[k] ? `${t(wordOf(s.liveKeys[k]))}${k === "back" ? ` · ${t("backHint")}` : ""}` : tf("sa_settings_live_key_default", t(wordOf(usual))), onOk: () => setEditing(k),
       })),
       ...(custom ? [{ id: "k-reset", icon: "REFRESH", title: t("sa_settings_live_keys_reset"), line: t("sa_settings_live_keys_reset_description"), onOk: () => set({ liveKeys: {} }) } as Line] : []),
       { id: "k-on", icon: "CH_NAV", title: t("sa_settings_remote_shortcuts_enabled"), line: t("sa_settings_line_remote_shortcuts_on"), end: <Toggle on={s.chNav} />, onOk: () => set({ chNav: !s.chNav }) },

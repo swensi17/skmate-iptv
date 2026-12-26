@@ -218,8 +218,11 @@ html[data-rtl] #app .mq-tail { unicode-bidi: isolate; }
 :root[data-platform="tizen"] .hp-card video.hp-video { transition: none; }
 /* Under the picture nothing of the page may lie, as in the player: for its first seconds the picture is drawn anew over
    and over (repaint.ts), and between two frames the card with the channel's logo showed through it (Tizen 4, #4857). */
-:root[data-platform="tizen"].video-on .hp-card.on { background: transparent; }
-:root[data-platform="tizen"].video-on .hp-card.on .hp-logo { visibility: hidden; }
+:root[data-platform="tizen"] .hp-card[data-see] { background: transparent; border-radius: 0; }
+:root[data-platform="tizen"] .hp-card[data-see] .hp-logo { visibility: hidden; }
+/* Short of data for a moment: the picture stands, the card does not close over it. */
+:root[data-platform="tizen"] .hp-card[data-see] .hp-skeleton { opacity: 0; transition: none; }
+:root[data-platform="tizen"] .hp-card[data-see] video.hp-video { opacity: 1; }
 .hp-skeleton { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: #1a1c1f; transition: opacity 260ms var(--st-ease); }
 .hp-skeleton.gone { opacity: 0; }
 .hp-card .spinner.hp-spin { width: 65px; height: 65px; margin: -32.5px 0 0 -32.5px; opacity: 0.85; }

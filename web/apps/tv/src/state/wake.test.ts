@@ -56,4 +56,10 @@ describe("put away behind another screen", () => {
       f.hide(); stop(); vi.advanceTimersByTime(10_000); expect(said).toEqual(["away", "back"]);
     } finally { vi.useRealTimers(); }
   });
+  it("lets go on the event itself when told not to wait: the TV may freeze the page before a timer runs (#4992)", () => {
+    const f = fakeEnv(); const said: string[] = [];
+    watchAway(() => said.push("away"), () => said.push("back"), 0, f.env);
+    f.hide(); expect(said).toEqual(["away"]);
+    f.hide(); f.show(); expect(said).toEqual(["away", "back"]);
+  });
 });

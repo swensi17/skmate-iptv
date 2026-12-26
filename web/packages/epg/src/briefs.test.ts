@@ -1,0 +1,79 @@
+import { describe, expect, it } from "vitest";
+import { BRIEF_MAX, Briefs, SLOT_MS } from "./briefs";
+import { copyGuide, GuideCache, GuideWriter } from "./cache";
+import { MemoryKv } from "./kv";
+
+const H = 3_600_000, now = 480_000 * H - (480_000 * H) % SLOT_MS;
+const prog = (h: number, desc = "о".repeat(300)) => ({ start: now + h * H, stop: now + (h + 1) * H, title: `П${h}`, desc });
+
+/** A store that takes [room] characters of descriptions and no more; [frees]: what is deleted gives its room back at once. */
+class Tight extends MemoryKv {
+  private readonly all: number;
+  constructor(private room: number, private readonly frees = true, private readonly only = /^x\|/) { super(); this.all = room; }
+  override async write(...a: Parameters<MemoryKv["write"]>): Promise<void> {
+    if (this.frees && a[1]?.some(([lo]) => this.only.test(lo))) this.room = this.all;
+    const n = a[0].reduce((s, [k, v]) => s + (this.only.test(k) ? JSON.stringify(v).length : 0), 0);
+    if (n > this.room) throw Object.assign(new Error("full"), { name: "QuotaExceededError" });
+    this.room -= n;
+    return super.write(...a);
+  }
+}
+
+describe("short descriptions within a fixed size", () => {
+  it("drop the far hours when there are too many, never what is on", () => {
+    const b = new Briefs(now, 60_000);
+    for (let c = 0; c < 40; c++) for (let h = 0; h < 24; h++) b.add(`c${c}`, prog(h));
+    expect(b.size).toBeLessThanOrEqual(60_000);
+    expect(b.until).toBeLessThan(now + 24 * H);
+    expect(b.records().some((r) => r.slot === Math.floor(now / SLOT_MS) && r.rows.size > 0)).toBe(true);
+    let on = 0;
+    for (const r of b.records()) r.rows.forEach((flat) => { if (flat.indexOf(now) >= 0) on++; });
+    expect(on).toBe(40);
+  });
+  it("are cut to a few sentences", () => {
+    const b = new Briefs(now);
+    b.add("a", prog(0, "ж".repeat(5_000)));
+    expect(b.size).toBe(BRIEF_MAX);
+  });
+});
+
+describe("a guide on a TV with little room", () => {
+  const write = async (kv: MemoryKv, brief: boolean) => {
+    const w = new GuideWriter(kv, "p", now);
+    if (brief) w.brief();
+    for (let c = 0; c < 20; c++) for (let h = 0; h < 24; h++) w.add(`c${c}`, prog(h));
+    return { w, meta: await w.commit(new Map([["a", "c1"]]), new Map(), now, 1) };
+  };
+  it("tells about what is on and what follows", async () => {
+    const kv = new MemoryKv();
+    const { meta } = await write(kv, true);
+    const c = new GuideCache(kv, "p", meta);
+    expect(await c.describe("c1", now)).toBeTruthy();
+    expect(await c.describe("c1", now + 20 * H)).toBeTruthy();
+    expect(meta.descTo).toBe(now + 24 * H);
+  });
+  it("keeps the nearest when the store has no room for all", async () => {
+    for (const brief of [true, false]) {
+      const kv = new Tight(40_000);
+      const { meta } = await write(kv, brief);
+      const c = new GuideCache(kv, "p", meta);
+      expect(meta.desc).toBe(true);
+      expect(await c.describe("c1", now)).toBeTruthy();
+      expect(await c.describe("c1", now + 23 * H)).toBeUndefined();
+      expect(meta.descTo).toBeLessThan(now + 24 * H);
+    }
+  });
+  it("says so when neither fitted, so that the next one brings short ones alone", async () => {
+    expect((await write(new Tight(40_000, false), false)).w.lost).toBe(true);
+    expect((await write(new Tight(40_000, false), true)).w.lost).toBe(false);
+    expect((await write(new MemoryKv(), false)).w.lost).toBe(false);
+  });
+  it("moves to a store made anew together with them", async () => {
+    const { w, meta } = await write(new MemoryKv(), true);
+    const next = new Tight(40_000);
+    const kept = await copyGuide(w.store, next, "p", meta, { days: 1, past: 6 * H }, now);
+    const c = new GuideCache(next, "p", kept);
+    expect(await c.describe("c1", now)).toBeTruthy();
+    expect(await c.describe("c1", now + 23 * H)).toBeUndefined();
+  });
+});

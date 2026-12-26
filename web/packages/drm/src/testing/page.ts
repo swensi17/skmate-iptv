@@ -5,6 +5,9 @@ export class FakeElement {
   parentNode: FakeElement | null = null;
   style: Record<string, string> = {};
   className = "";
+  type = ""; value = "";
+  focus() { /* no focus here */ }
+  blur() { /* no focus here */ }
   own = "";
   onclick: Fn | null = null;
   clientHeight = 1080; clientWidth = 1920; offsetWidth = 0;

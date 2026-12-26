@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { copyText, keepCopy, memoryOnly, givenUp, nextSmall, relinkLegacy, descSpan, ranOut, keptSpan, keepOld, sourcesPrint } from "./useGuide";
+import { copyText, keepCopy, memoryOnly, givenUp, nextSmall, relinkLegacy, descSpan, ranOut, keptSpan, keepOld, sourcesPrint, eased, descsOver, keepShort } from "./useGuide";
+import { GuideCache, GuideData, GuideWriter, MemoryKv } from "@skmate/epg";
 
 describe("a refresh with a failed source", () => {
   it("does not take a fuller guide's place, unless that one is over", () => {
@@ -106,6 +107,39 @@ describe("keptSpan", () => {
   it("keeps fewer days on a TV with little room, never more than asked", () => {
     expect(keptSpan({ persistent: true, small: true }, 7, 169 * H, 0)).toMatchObject({ days: 2, past: 24 * H });
     expect(keptSpan({ persistent: true, small: true }, 1, 6 * H, 0)).toMatchObject({ days: 1, past: 6 * H });
-    expect(keptSpan({ persistent: true, small: true }, 7, 169 * H, 1)).toMatchObject({ days: 1, past: 6 * H, desc: 0 });
+    expect(keptSpan({ persistent: true, small: true }, 7, 169 * H, 1)).toMatchObject({ days: 1, past: 6 * H, brief: true });
+  });
+});
+
+describe("a TV with little room and its descriptions (#5032, #5047, #5132)", () => {
+  const DAY = 86_400_000, HOUR = 3_600_000;
+  it("tries the longer step again after two weeks, and at once with a mark from before", () => {
+    expect(eased("1", 0, 100 * DAY)).toBe("0");
+    expect(eased("0", 0, 100 * DAY)).toBeNull();
+    expect(eased("1", 95 * DAY, 100 * DAY)).toBe("1");
+    expect(eased("1", 80 * DAY, 100 * DAY)).toBe("0");
+    expect(eased("m5", 0, 100 * DAY)).toBe("m5");
+    expect(eased("1r", 0, 100 * DAY)).toBe("1r");
+  });
+  it("asks for the guide again when they have run out, or a stored guide never had them", () => {
+    const now = 100 * DAY;
+    expect(descsOver({ at: now - 7 * HOUR, descTo: now - 1 }, now)).toBe(true);
+    expect(descsOver({ at: now - 7 * HOUR }, now)).toBe(true);
+    expect(descsOver({ at: now - 7 * HOUR, descTo: now + HOUR }, now)).toBe(false);
+    expect(descsOver({ at: now - HOUR, descTo: now - 1 }, now)).toBe(false); // read just now: that is all there was room for
+  });
+  it("keeps them in the short copy for half a day, not for two hours", async () => {
+    const now = 1_000 * DAY;
+    const kv = new MemoryKv();
+    const w = new GuideWriter(kv, "p", now);
+    w.brief();
+    for (let h = 0; h < 14; h++) w.add("e", { start: now + h * HOUR, stop: now + (h + 1) * HOUR, title: `П${h}`, desc: `О${h}` });
+    const c = new GuideCache(kv, "p", await w.commit(new Map([["a", "e"]]), new Map(), now, 1));
+    await c.ensure([[now, now + 14 * HOUR]], now);
+    let text = "";
+    await keepShort("p", c, now, async (_p, d) => { text = d.serialize(now); return "file"; });
+    const back = GuideData.restore(text);
+    expect(back.nowNext("a", now + 9.5 * HOUR).now?.desc).toBe("О9");
+    expect(c.snapshot(now).nowNext("a", now + 9.5 * HOUR).now?.desc).toBeUndefined(); // memory is as before
   });
 });

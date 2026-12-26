@@ -4,6 +4,7 @@ import { GuideData, type GuideBacking } from "./store";
 import type { GuideSink } from "./sync";
 import type { Programme } from "./xmltv";
 import { breathe } from "./yielder";
+import { BRIEF_SPARE, Briefs, groupOf, SLOT_MS, slotOf } from "./briefs";
 
 /*
  * The guide kept in IndexedDB, as the Android app keeps it in its database: every day the viewer chose (Settings ›
@@ -24,9 +25,6 @@ const HOUR = 3_600_000;
 export const DAY_MS = 24 * HOUR;
 /** Programmes are stored by the 6-hour block they end in: the smallest piece read into memory. */
 export const BLOCK_MS = 6 * HOUR;
-/** Descriptions by the 3-hour slot they start in, a quarter of the channels per record. */
-export const SLOT_MS = 3 * HOUR;
-export const DESC_GROUPS = 4;
 /** A description is kept whole up to this length (#883: shown in full now); only a runaway text is cut. */
 export const DESC_MAX = 1500;
 /** A programme that is over stays stored this long (Android RECENT_PAST_MS)... */
@@ -47,12 +45,6 @@ const PUTS_PER_TASK = 6;
 const DESC_TABLES = 2;
 
 export const blockOf = (stop: number): number => Math.floor((stop - 1) / BLOCK_MS);
-export const slotOf = (start: number): number => Math.floor(start / SLOT_MS);
-export function groupOf(id: string): number {
-  let h = 0;
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
-  return (h >>> 0) % DESC_GROUPS;
-}
 
 /** A stored record: channel ids and, at the same index, that channel's flat rows. */
 interface Rec { ids: string[]; rows: Array<Array<number | string>> }
@@ -82,6 +74,8 @@ export interface GuideMeta {
   srcs?: string;
   /** Whether descriptions were written (dropped when the disk was full). */
   desc: boolean;
+  /** Descriptions reach this far (missing: a guide from before 2.9.21, which may have none). */
+  descTo?: number;
 }
 
 const safe = (pid: string) => pid.replace(/\|/g, "_");
@@ -113,7 +107,7 @@ function isRec(v: unknown): v is Rec {
 
 /**
  * Takes the programmes of a download ([syncGuides]'s sink) and writes them in batches under a new gen; [commit]
- * makes them the guide, [abort] throws them away. A full disk costs the descriptions, not the guide.
+ * makes them the guide, [abort] throws them away. A full disk costs the far descriptions, not the guide.
  */
 export class GuideWriter implements GuideSink {
   private blocks = new Map<number, Map<string, Array<number | string>>>();
@@ -121,6 +115,7 @@ export class GuideWriter implements GuideSink {
   private seq = 0;
   private count = 0;
   private withDesc = true;
+  private briefs: Briefs;
   private swept = false;
   private readonly ids = new Set<string>();
   private readonly blockSet = new Set<number>();
@@ -145,7 +140,13 @@ export class GuideWriter implements GuideSink {
   spilled: MemoryKv | null = null;
   private readonly disk: GuideKv;
 
-  constructor(private kv: GuideKv, private readonly pid: string, readonly gen: number = Date.now()) { this.disk = kv; }
+  constructor(private kv: GuideKv, private readonly pid: string, readonly gen: number = Date.now()) { this.disk = kv; this.briefs = new Briefs(gen, BRIEF_SPARE); }
+
+  /** A TV with little room: only short descriptions of the hours ahead, within a fixed size (see [Briefs]). */
+  brief(back = 0): void { this.withDesc = false; this.briefs = new Briefs(this.gen, undefined, back); }
+
+  /** The store took neither the whole descriptions nor the short ones: the next guide is to bring short ones alone. */
+  lost = false;
 
   /** Where this download's rows are now: the store it was given, or the memory it had to move to. */
   get store(): GuideKv { return this.kv; }
@@ -157,6 +158,7 @@ export class GuideWriter implements GuideSink {
     if (!rows) this.blocks.set(block, (rows = new Map()));
     const flat = rows.get(id);
     if (flat) flat.push(p.start, p.stop, p.title); else rows.set(id, [p.start, p.stop, p.title]);
+    this.briefs.add(id, p);
     if (this.withDesc && p.desc && p.stop > this.descFrom && p.start < this.descUntil) {
       const key = `${slotOf(p.start)}|${groupOf(id)}`;
       let d = this.descs.get(key);
@@ -203,7 +205,7 @@ export class GuideWriter implements GuideSink {
         try { await put(); return; } catch (again) { if (!isQuotaError(again)) throw again; }
       }
       if (!this.withDesc) throw e;
-      // Still full: every description goes (the old guide's too), the programmes still fit.
+      // Still full: the whole descriptions go (the old guide's too), the short ones follow at the end ([commit]).
       this.withDesc = false;
       try { await this.kv.write(rows, [prefixRange(descPrefix(this.pid))]); } catch (last) {
         if (!isQuotaError(last) || this.spilled) throw last;
@@ -273,6 +275,7 @@ export class GuideWriter implements GuideSink {
     return {
       v: 3, gen: this.gen, at, days, links: pairs, logos: usedLogos,
       ids: Array.from(this.ids), blocks: Array.from(this.blockSet).sort((a, b) => a - b), until: this.until, desc: this.withDesc,
+      ...(this.withDesc ? { descTo: Math.min(this.descUntil, this.until) } : {}),
       past: this.past, chans: this.chans, srcs: this.srcs,
     };
   }
@@ -290,12 +293,17 @@ export class GuideWriter implements GuideSink {
       await this.kv.write([[metaKey(this.pid), meta]], olderThan(rowsPrefix(this.pid), this.gen).concat(olderThan(descPrefix(this.pid), this.gen)));
       return meta;
     };
-    try { return await write(); } catch (e) {
+    let meta: GuideMeta;
+    try { meta = await write(); } catch (e) {
       if (!isQuotaError(e) || this.spilled) throw e;
       this.withDesc = false;
       await this.spill();
-      return write();
+      meta = await write();
     }
+    if (this.withDesc) return meta;
+    const full = await addDescs(this.kv, this.pid, meta, this.briefs.records().map((r): DescPut => [r.slot, `${r.group}|0`, pack(r.rows)]), this.briefs.until);
+    this.lost = !full.desc && this.briefs.size > 0;
+    return full;
   }
 
   /**
@@ -317,6 +325,29 @@ export class GuideWriter implements GuideSink {
   }
 }
 
+type DescPut = [slot: number, rest: string, rec: unknown];
+
+/**
+ * Writes descriptions beside the stored guide [meta], the nearest hours first, as many as the store takes: what does not
+ * go in is the far end. Never costs the guide itself.
+ */
+async function addDescs(kv: GuideKv, pid: string, meta: GuideMeta, puts: readonly DescPut[], until: number): Promise<GuideMeta> {
+  let to = until;
+  let some = false;
+  for (const [slot, rest, rec] of puts) {
+    await breathe();
+    try { await kv.write([[`${descPrefix(pid)}${meta.gen}|${slot}|${rest}`, rec]]); some = true; } catch (e) {
+      if (!isQuotaError(e)) throw e;
+      to = Math.min(to, slot * SLOT_MS);
+      break;
+    }
+  }
+  // Not one went in: asked again with the next guide, not at every look.
+  const full: GuideMeta = { ...meta, desc: some, descTo: some || puts.length === 0 ? to : until };
+  await kv.write([[metaKey(pid), full]]).catch((e: unknown) => { if (!isQuotaError(e)) throw e; });
+  return full;
+}
+
 /** The stored guide of [pid], or null when there is none (or one from an older version). */
 export async function readGuideMeta(kv: GuideKv, pid: string): Promise<GuideMeta | null> {
   const m = await kv.get<GuideMeta>(metaKey(pid));
@@ -325,9 +356,9 @@ export async function readGuideMeta(kv: GuideKv, pid: string): Promise<GuideMeta
 
 /**
  * The guide [meta] in [from] written into [to] (a store made anew), only what [span] keeps of it. Rejects when that does
- * not fit either.
+ * not fit either; descriptions are copied as far ahead as there is room.
  */
-export async function copyGuide(from: GuideKv, to: GuideKv, pid: string, meta: GuideMeta, span: { days: number; past: number }, now = Date.now()): Promise<void> {
+export async function copyGuide(from: GuideKv, to: GuideKv, pid: string, meta: GuideMeta, span: { days: number; past: number }, now = Date.now()): Promise<GuideMeta> {
   const after = now - span.past, before = now + span.days * DAY_MS;
   const own = `${rowsPrefix(pid)}${meta.gen}|`;
   const rows: Array<[string, unknown]> = [];
@@ -346,6 +377,14 @@ export async function copyGuide(from: GuideKv, to: GuideKv, pid: string, meta: G
   for (let i = 0; i < rows.length; i += PUTS_PER_TASK) { await breathe(); await to.write(rows.slice(i, i + PUTS_PER_TASK)); }
   const kept: GuideMeta = { ...meta, days: Math.min(meta.days, span.days), past: Math.min(meta.past ?? STORED_PAST_MS, span.past), until: Math.min(meta.until, before), blocks: Array.from(blocks).sort((a, b) => a - b), desc: false };
   await to.write([[metaKey(pid), kept]]);
+  if (!meta.desc) return kept;
+  const from0 = `${descPrefix(pid)}${meta.gen}|`;
+  const puts: DescPut[] = [];
+  await from.scan(from0, (k, v) => {
+    const rest = k.slice(from0.length), cut = rest.indexOf("|"), slot = Number(rest.slice(0, cut));
+    if ((slot + 1) * SLOT_MS > now && slot * SLOT_MS < before) puts.push([slot, rest.slice(cut + 1), v]);
+  });
+  return addDescs(to, pid, kept, puts.sort((a, b) => a[0] - b[0]), Math.min(meta.descTo ?? before, before));
 }
 
 /** Forgets the stored guide of [pid] entirely. */
@@ -527,12 +566,12 @@ export class GuideCache {
    * Gives what is on now and soon its description (the home screen and the lists show it), and takes it from
    * what is no longer soon. True when that changed anything.
    */
-  refreshNear(now: number): Promise<boolean> {
+  refreshNear(now: number, ahead = NEAR_DESC_MS): Promise<boolean> {
     return this.run(async () => {
       if (!this.meta.desc) return false;
       const shift = this.shiftMin * 60_000;
-      const until = now + NEAR_DESC_MS;
-      // The programmes that should carry a description: on now, or starting within NEAR_DESC_MS.
+      const until = now + ahead;
+      // The programmes that should carry a description: on now, or starting within [ahead].
       const want = new Map<string, Map<number, Programme>>();
       let earliest = now;
       this.pieces.forEach((m) => m.forEach((list, id) => {

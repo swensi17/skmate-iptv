@@ -1,4 +1,5 @@
 import { detectPlatform } from "./index";
+import { PLANE_ATTR } from "@skmate/player";
 
 const NUDGE = "0.999";
 
@@ -11,9 +12,8 @@ const NUDGE = "0.999";
  */
 export function repaintVideo(el: HTMLElement, platform = detectPlatform()): void {
   if (platform !== "tizen") return;
-  // Hidden while Samsung's own player draws: its object, just before the video, is what stands over the plane.
-  const own = el.style.visibility === "hidden" ? el.previousElementSibling as HTMLElement | null : null;
-  if (own && own.tagName === "OBJECT") el = own;
+  // Hidden while Samsung's own player draws: its object is what stands over the plane.
+  if (el.style.visibility === "hidden") el = document.querySelector<HTMLElement>(`object[${PLANE_ATTR}]`) ?? el;
   const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (fn: () => void) => setTimeout(fn, 16);
   if (el.style.opacity === NUDGE) return; // being drawn already: taken for its own opacity, the nudge would stay on
   const before = el.style.opacity;

@@ -1,10 +1,10 @@
 // Ничего не обрезано: каждый экран дизайна в настоящем Chrome на всех размерах окна, текста и языках.
-// node packages/drm/check-bounds.mjs [папка снимков] [язык] [1920x1080,…]      CHROME=путь к браузеру, если он не google-chrome
+// node packages/drm/check-bounds.mjs [папка снимков] [язык] [1920x1080,…] [1,1.4] [full|window]      CHROME=путь к браузеру, если он не google-chrome
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { spawn } from "node:child_process"; import { fileURLToPath } from "node:url";
 import { build } from "vite";
-const here = path.dirname(fileURLToPath(import.meta.url)), out = process.argv[2] ? path.resolve(process.argv[2]) : "", only = process.argv[3], few = process.argv[4];
+const here = path.dirname(fileURLToPath(import.meta.url)), out = process.argv[2] ? path.resolve(process.argv[2]) : "", only = process.argv[3], few = process.argv[4], texts = process.argv[5], kinds = process.argv[6];
 const SIZES = [[1920, 1080], [1280, 720], [1024, 576], [960, 540], [1280, 526], [915, 412], [412, 915], [360, 640], [768, 1024]].filter((x) => !few || few.split(",").includes(x.join("x")));
-const LANGS = ["ru", "de", "ar", "ml"].filter((x) => !only || x === only), TEXTS = [1, 1.2, 1.4];
+const LANGS = ["ru", "de", "ar", "ml"].filter((x) => !only || x === only), TEXTS = [1, 1.2, 1.4].filter((x) => !texts || texts.split(",").includes(String(x)));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const [made] = await build({ configFile: false, logLevel: "warn", root: here, build: { write: false, minify: false, lib: { entry: path.join(here, "src/testing/stand.ts"), formats: ["iife"], name: "SkStand" } } });
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "skdrm-"));
@@ -30,9 +30,9 @@ async function look(where, screen, shot) {
 }
 for (const lang of LANGS) for (const [w, h] of SIZES) {
   await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false });
-  for (const text of TEXTS) for (const kind of ["full", "window"]) {
+  for (const text of TEXTS) for (const kind of ["full", "window"].filter((x) => !kinds || x === kinds)) {
     const at = `${lang} ${w}x${h} ${text * 100}% ${kind}`, pic = kind === "full" || (text === 1 && w > h);
-    const args = `"${lang}",${text},${JSON.stringify({ picture: kind, side: kind === "window" ? "right" : "left", lines: kind === "window" ? 25 : 18 })},${kind === "window" || text !== 1.2}`;
+    const args = `"${lang}",${text},${JSON.stringify({ picture: kind, side: kind === "window" ? "right" : "left", lines: kind === "window" ? 25 : 16 })},${kind === "window" || text !== 1.2}`;
     // Каждый шаг начинается заново и называет, что должно быть на экране: иначе проверялось бы не то.
     const go = async (screen, must, keys, before = "") => { await ev(`stand.start(${args})`); if (before) await ev(before); for (const k of keys) await (k[0] === "+" ? ev(`stand.hold("${k.slice(1)}")`) : tap(k)); await look(at, screen, pic); if (!(await ev(`!!document.querySelector(".drm")&&(${must})`))) { bad++; found.set(`${screen}: не тот экран`, { n: 1, at, x: "не тот экран" }); } };
     const on = (c, min = 1) => `[].filter.call(document.querySelectorAll("${c}"),e=>e.getClientRects().length).length>=${min}`, page = on(".d-row"), bar = `${on(".d-bar")}&&!(${on(".d-panel")})`;
@@ -42,10 +42,13 @@ for (const lang of LANGS) for (const [w, h] of SIZES) {
     await go("story", `${bar}&&${on(".d-story")}`, ["down", "ok", "info"]); await go("about", on(".d-side.big"), ["down", "info"]); await ev("stand.turn()"); await look(at, "about-turned", false); await go("programme", page, ["down", "red"]); await go("programme-end", page, ["down", "red", "up", "chDown", "chDown", "chDown", "chDown", "chDown"]);
     await go("winding", `${bar}&&${on(".d-b-line i")}`, ["ok", "red", "up", "up", "ok", "up"]); await go("records", page, ["down", "green"]);
     await go("menu", page, ["ok", "yellow"]); await go("menu-end", page, ["ok", "yellow", "up"]); await go("failed", bar, ["ok"]); await ev(`stand.state({phase:"failed",error:stand.long("${lang}")})`); await look(at, "failed", pic);
-    await go("tracks", page, ["ok", "yellow", ...Array(9).fill("down"), "ok"]); await go("settings", page, ["yellow", "up", "up", "up", "up", "ok"]); await go("playlists", page, ["yellow", ...Array(5).fill("up"), "ok"]);
-    await go("keys", page, ["yellow", "up", "up", "up", "up", "ok", ...Array(9).fill("down"), "ok"]); await tap("ok"); await look(at, "job", pic);
-    await go("note", `${page}&&${on(".d-note")}`, ["down", "+ok"]); await go("note-over", on(".d-note"), ["ok", "back", "back", "back"]); await go("digits", `${page}&&${on(".d-digits")}`, ["1", "2", "3", "4", "5"]);
+    await go("tracks", page, ["ok", "yellow", ...Array(12).fill("down"), "ok"]); await go("settings", page, ["yellow", "ok"]); await go("playlists", page, ["yellow", "up", "up", "up", "ok"]);
+    await go("keys", page, ["yellow", "ok", "up", "up", "up", "ok"]); await tap("ok"); await look(at, "job", pic);
+    await go("note", `${page}&&${on(".d-note")}`, ["down", "+ok", "ok"]); await go("note-over", on(".d-note"), ["ok", "back", "back", "back"]); await go("digits", `${page}&&${on(".d-digits")}`, ["1", "2", "3", "4", "5"]);
     await go("digits-over", `${on(".d-digits")}&&!(${on(".d-panel")})`, ["ok", "1", "2", "3", "4", "5"]);
+    await go("list-over", page, ["down", "ok", "ok"]); await go("channel-menu", page, ["down", "+ok"]); await go("move", page, ["blue", ...Array(5).fill("down"), "ok", "down", "+ok", "down", "down", "ok", "up"]);
+    await go("guide", on(".d-cell", 3), ["down", "ok", "guide"]); await go("guide-moved", on(".d-cell", 3), ["down", "ok", "guide", "right", "right", "right", "down", "down", "down"]); await go("guide-back", on(".d-cell", 3), ["down", "ok", "guide", "left", "left", "left", "chDown"]);
+    await go("search", on(".d-in"), ["yellow", ...Array(5).fill("down"), "ok"], ""); await ev(`(function(){var e=document.querySelector(".d-in");e.value="1";e.dispatchEvent(new Event("input"))})()`); await sleep(300); await look(at, "search-found", pic);
     await go("error", on(".d-empty"), [], `stand.change({channels:[],categories:[],error:stand.long("${lang}")})`);
   }
 }

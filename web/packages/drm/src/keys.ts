@@ -30,9 +30,9 @@ export function keyName(e: { key?: string; keyCode: number; shiftKey?: boolean }
   return CODES[c] || null;
 }
 
-/** OK held this long is the second meaning of OK (favourites). */
+/** OK held this long is the second meaning of OK (the channel's menu). */
 export const HOLD_MS = 600;
-/** Back held this long leaves the app. */
+/** Back held this long opens the settings. */
 export const LONG_BACK_MS = 1000;
 
 export interface KeySink {

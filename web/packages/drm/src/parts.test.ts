@@ -25,9 +25,9 @@ describe("keys", () => {
     frame!(); k.down("down", true);
     expect(got).toHaveLength(3);
   });
-  it("never loses the way back: OK and Back cannot be given away", () => {
-    expect(actionOf({ ok: "none", back: "list" }, "ok")).toBe("list");
-    expect(FREE_KEYS).not.toContain("ok"); expect(FREE_KEYS).not.toContain("back");
+  it("lets OK be given another job but never Back: held down it is the way to the settings", () => {
+    expect(actionOf({}, "ok")).toBe("list"); expect(actionOf({ ok: "recents" }, "ok")).toBe("recents");
+    expect(actionOf({ back: "list" }, "back")).toBe("none"); expect(FREE_KEYS).not.toContain("back");
     Object.values(DEFAULT_KEYS).forEach((a) => expect(ACTIONS).toContain(a));
   });
 });

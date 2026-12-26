@@ -12,10 +12,13 @@ function native(w: World) {
   const favs = new Set(w.favorites);
   const got: ToApp[] = [];
   const say = (m: FromApp) => { queue.push(JSON.stringify(m)); };
-  const places = (f: (c: World["channels"][0]) => boolean) => w.channels.map((c, i) => (f(c) ? i : -1)).filter((i) => i >= 0);
+  let order = w.channels.map((c) => c.id), groups = ["News", "Films"];
+  const gone = new Set<string>();
+  const places = (f: (c: World["channels"][0]) => boolean) => order.filter((x) => !gone.has(x)).map((x) => w.channels.findIndex((c) => c.id === x)).filter((i) => f(w.channels[i]!));
+  const before = (l: string[], x: string, b: string | null) => { const o = l.filter((y) => y !== x); o.splice(b === null ? o.length : o.indexOf(b), 0, x); return o; };
   const lists = () => say({ t: "lists", loading: false, playlists: [{ id: "p", name: "P", active: true }], categories: [
     { key: "~fav", label: "Fav", items: places((c) => favs.has(c.id)) }, { key: "~all", label: "All", items: null },
-    { key: "News", label: "News", items: places((c) => c.group === "News") }, { key: "Films", label: "Films", items: places((c) => c.group === "Films") }] });
+    ...groups.map((g) => ({ key: g, label: g, items: places((c) => c.group === g) }))] });
   let id: string | null = null, category = "~all";
   const play = (archive: ProgrammeRow | null, moment: number) => say({ t: "play", play: { phase: "playing", id, category, paused: false, archive }, moment, at: Date.now() });
   const hear = (text: string) => {
@@ -24,6 +27,11 @@ function native(w: World) {
     if (m.t === "openAt") { id = m.id; play(row(w.guide[m.id]!.find((p) => p.start <= m.at && m.at < p.stop)), m.at); }
     if (m.t === "live") play(null, Date.now());
     if (m.t === "favorite") { if (!favs.delete(m.id)) favs.add(m.id); lists(); }
+    if (m.t === "move") { order = before(order, m.id, m.before); lists(); }
+    if (m.t === "moveCategory") { groups = before(groups, m.key, m.before); lists(); }
+    if (m.t === "hide") { gone.add(m.id); lists(); }
+    if (m.t === "hideCategory") { groups = groups.filter((g) => g !== m.key); lists(); }
+    if (m.t === "grid") m.ids.forEach((x) => say({ t: "grid", n: m.n, id: x, list: (w.guide[x] ?? []).filter((p) => p.stop > m.from && p.start < m.to).map((p) => row(p)!) }));
     if (m.t === "day") say({ t: "day", id: m.id, list: (w.guide[m.id] ?? []).map((p) => row(p)!) });
     if (m.t === "want") { const list: Record<string, [ProgrammeRow | null, ProgrammeRow | null]> = {}; m.ids.forEach((x) => { const l = w.guide[x] ?? []; const i = l.findIndex((p) => p.start <= Date.now() && Date.now() < p.stop); list[x] = [row(l[i]), row(i < 0 ? null : l[i + 1])]; }); say({ t: "now", list }); }
   };

@@ -1,6 +1,6 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
-import { hashPin } from "@skmate/core";
+import { hashPin, type PlaylistKind } from "@skmate/core";
 import { Button, Drawer, focusFirst, Icon, isBack, Option, Popup, Presence, Segmented, Stepper, Toggle, useLayout, type IconName, typingOwnsBack } from "@skmate/ui";
 import { applyLanguage, t, type Key } from "../i18n";
 import { LANGUAGES, resolveLanguage } from "../i18n/languages";
@@ -422,8 +422,8 @@ export function Wizard(p: Props) {
     setImporting({ url, name: nm, origin });
     go("importing");
   };
-  const addLink = (link: string, origin: Page, nm: string | null = null): string | null => {
-    const err = pl.add(link, nm ?? undefined);
+  const addLink = (link: string, origin: Page, nm: string | null = null, has?: PlaylistKind): string | null => {
+    const err = pl.add(link, nm ?? undefined, has);
     if (err) return err;
     startImport(link, nm, origin);
     return null;
@@ -467,9 +467,9 @@ export function Wizard(p: Props) {
     const added = pl.store.list.find((e) => !fileUrls.current?.has(e.url));
     if (added) { fileUrls.current = null; setImporting({ ...importing, url: added.url, name: importing.name ?? added.name }); }
   }, [pl.store.list, importing]);
-  const addFile = async (fileName: string, text: string): Promise<string | null> => {
+  const addFile = async (fileName: string, text: string, has?: PlaylistKind): Promise<string | null> => {
     const before = new Set(pl.store.list.map((e) => e.url));
-    const err = await pl.addFile(fileName, text);
+    const err = await pl.addFile(fileName, text, has);
     if (err) return err;
     fileUrls.current = before;
     startImport(null, null, "type");
@@ -617,7 +617,7 @@ export function Wizard(p: Props) {
       <StepNumbers current={STEP_OF[page]} />
 
       {page === "remote" ? (
-        <LinkDialog mode="add" title={t("wizRemote")} hints={[t("wizRemoteHint")]} onClose={() => go("playlist")}
+        <LinkDialog mode="add" title={t("wizRemote")} hints={[t("wizRemoteHint")]} onClose={() => go("playlist")} onManual={() => go("type")}
           onEvent={(e) => { if (e.kind === "payload") void takeRemote(e.payload); }}>
           {remoteError ? <div class="status error" style={{ textAlign: "center" }}>{remoteError}</div> : null}
         </LinkDialog>
@@ -632,7 +632,7 @@ export function Wizard(p: Props) {
               {compact ? <button class="sw-path-back" data-focus="sw-back" aria-label={t("wizBack")} onClick={() => go("playlist")}><Icon name="back" size={26} /></button> : null}
               <span class="sw-path-parent">{t("wizAddSource")}</span><span class="sw-path-sep">›</span><span>{t("wizTypeHere")}</span></div>
             <div class="sw-form-body">
-              <AddSourceForm idPrefix="sw" onSubmit={(link, name) => addLink(link, "type", name ?? null)} onFile={addFile} />
+              <AddSourceForm idPrefix="sw" onSubmit={(link, name, has) => addLink(link, "type", name ?? null, has)} onFile={addFile} />
             </div>
           </div>
         ) : (

@@ -53,14 +53,19 @@ export function watchWake(onWake: () => void, minSleepMs: number, env: WakeEnv =
 
 /**
  * The page went behind another screen and stayed there for [afterMs]: [onAway]; shown again after that: [onBack], once
- * each. A look at the TV's own menu shorter than that changes nothing.
+ * each. A look at the TV's own menu shorter than that changes nothing. With 0 it is called at once, on the event itself:
+ * a TV may freeze the page before any timer runs.
  */
 export function watchAway(onAway: () => void, onBack: () => void, afterMs: number, env: Pick<WakeEnv, "hidden" | "onVisibility"> = browserEnv()): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let gone = false;
   const look = () => {
     clearTimeout(timer);
-    if (env.hidden()) { if (!gone) timer = setTimeout(() => { gone = true; onAway(); }, afterMs); return; }
+    if (env.hidden()) { if (gone) return;
+      const leave = () => { gone = true; onAway(); };
+      if (afterMs > 0) timer = setTimeout(leave, afterMs); else leave();
+      return;
+    }
     if (gone) { gone = false; onBack(); }
   };
   const stop = env.onVisibility(look);

@@ -1,5 +1,7 @@
 import { clearCaches } from "./backup";
+import { bigDropAll } from "./fetchPlaylist";
 import { note } from "./journal";
+import { askRoom, dropGuideStore } from "./updateRoom";
 import { forgetBefore, keepBuilds, OLD_LINE, openOta, otaTx, readOta } from "./otaStore";
 import { shellSources, shellStateKey } from "./shellUpdates";
 
@@ -65,7 +67,8 @@ export const turned = <T,>(list: readonly T[], first: number): T[] => list.slice
 const isFull = (e: unknown): boolean => /quota/i.test(`${(e as Error | null)?.name ?? ""} ${(e as Error | null)?.message ?? ""}`);
 const faultOf = (e: unknown): InstallError => (e instanceof InstallError ? e : new InstallError(isFull(e) ? "space" : "start", `${(e as Error | null)?.name ?? ""} ${(e as Error | null)?.message ?? e}`.trim()));
 
-/** Room for the build: first the builds nobody runs, then the guide, which is downloaded again. */
+/** Room for the build, a step at a time: the builds nobody runs, the guide, the kept copies of playlists; all but the first are downloaded again. */
+const ROOM_STEPS = 3;
 async function makeRoom(db: IDBDatabase, build: number, step: number): Promise<void> {
   if (step === 0) {
     const s = readOta(localStorage);
@@ -74,33 +77,44 @@ async function makeRoom(db: IDBDatabase, build: number, step: number): Promise<v
     note("update", "no room: older builds let go");
     return;
   }
+  if (step === 2) {
+    note("update", "no room: kept playlists let go");
+    await bigDropAll();
+    return;
+  }
   note("update", "no room: the kept guide let go");
-  await new Promise<void>((done) => {
-    const timer = setTimeout(done, 5000);
-    const end = () => { clearTimeout(timer); done(); };
-    // The guide's own connection steps aside when asked (kv.ts, onversionchange).
-    const req = indexedDB.deleteDatabase("skmate-guide");
-    req.onsuccess = end; req.onerror = end;
-  });
+  askRoom(build);
+  await dropGuideStore();
 }
 
 /**
  * Fetches [build] (or a newer one the sites have), checks it and leaves it for the shell to start. Resolves to the build
- * kept; rejects with an [InstallError]. A second call while one runs gets the same. [keepGuide]: behind a picture, the
- * guide on screen is not given up for the room.
+ * kept; rejects with an [InstallError]. A second call while one runs gets the same. An update comes before the stored guide:
+ * that one goes to memory for the room, and back to the disk once the build runs (updateRoom.ts).
  */
 let running: Promise<number> | null = null;
 let listener: (share: number) => void = () => undefined;
-export function installBuild(build: number, progress: (share: number) => void = () => undefined, keepGuide = false): Promise<number> {
+
+/** Fetches a past release to go back to (pastBuilds.ts), kept but not yet written down as the one to start: rollback.ts does. */
+export async function installPast(version: string, bases: readonly string[], progress: (share: number) => void = () => undefined): Promise<{ build: number; version: string }> {
+  if (running) await running.catch(() => undefined);
+  const file = `update${OLD_LINE ? "-old" : ""}.json`;
+  const job = run(0, progress, { version, sources: bases.map((b) => b + file) }).catch((e: unknown) => { throw faultOf(e); });
+  const end = () => { running = null; };
+  running = job; running.then(end, end);
+  return { build: await job, version };
+}
+
+export function installBuild(build: number, progress: (share: number) => void = () => undefined): Promise<number> {
   listener = progress;
-  if (!running) { running = run(build, (n) => listener(n), keepGuide).catch((e: unknown) => { throw faultOf(e); }); const end = () => { running = null; }; running.then(end, end); }
+  if (!running) { running = run(build, (n) => listener(n)).catch((e: unknown) => { throw faultOf(e); }); const end = () => { running = null; }; running.then(end, end); }
   return running;
 }
 
-async function run(build: number, progress: (share: number) => void, keepGuide: boolean): Promise<number> {
+async function run(build: number, progress: (share: number) => void, past?: { version: string; sources: string[] }): Promise<number> {
   const s = shellNow();
   if (!s) throw new InstallError("start", "no shell");
-  const sources = shellSources(OLD_LINE);
+  const sources = past?.sources ?? shellSources(OLD_LINE);
   let m: Manifest | null = null;
   let signed = "";
   let from = 0;
@@ -110,6 +124,7 @@ async function run(build: number, progress: (share: number) => void, keepGuide: 
       const text = new TextDecoder("utf-8").decode(new Uint8Array(await readBytes(`${sources[i]}?t=${Date.now()}`, () => undefined, 10_000)));
       const got = s.shell.opened(JSON.parse(text), s.nacl);
       if (!got) { last = new InstallError("check", "signature"); continue; }
+      if (past && got.version !== past.version) { last = new InstallError("check", "another version"); continue; }
       if (got.build < build || (got.line === "old") !== OLD_LINE) continue;
       if ((got.minShell ?? 1) > s.shell.SHELL) throw new InstallError("start", "needs a newer package");
       m = got; signed = text; from = i;
@@ -125,7 +140,7 @@ async function run(build: number, progress: (share: number) => void, keepGuide: 
   const put = async (name: string, blob: Blob): Promise<void> => {
     for (;;) {
       try { await otaTx(db, "readwrite", (st) => st.put(blob, `${man.build}/${name}`)); return; } catch (e) {
-        if (!isFull(e) || step > (keepGuide ? 0 : 1)) throw e;
+        if (!isFull(e) || step >= ROOM_STEPS) throw e;
         await makeRoom(db, man.build, step++);
       }
     }
@@ -165,6 +180,7 @@ async function run(build: number, progress: (share: number) => void, keepGuide: 
       await put("@manifest", new Blob([signed]));
     }
   } finally { db.close(); }
+  if (past) return man.build;
   const write = () => {
     const now = readOta(localStorage);
     if ((now.candidate?.build ?? 0) >= man.build && now.tries < 2) return; // the shell got there meanwhile

@@ -11,6 +11,28 @@ interface ShellWindow { __skmateShell?: { OLD?: boolean }; __SKMATE_EMBEDDED__?:
 
 export interface Rollback { version: string; apply: () => void }
 
+/** Goes back to [to], a past release already fetched (ownInstall.ts installPast); false when the storage took no note. */
+export function goBackTo(
+  to: Kept, running: number, old: boolean,
+  store: Pick<Storage, "getItem" | "setItem"> = localStorage, reload: () => void = () => location.reload(),
+): boolean {
+  const key = old ? "skmate.ota.old.v1" : "skmate.ota.v1";
+  try {
+    const s = JSON.parse(store.getItem(key) ?? "null") as ShellState | null;
+    const bad = (s && Array.isArray(s.bad) ? s.bad : []).filter((b) => b !== to.build).slice(-8).concat(running);
+    if (s?.candidate && s.candidate.build > running) bad.push(s.candidate.build);
+    store.setItem(LEFT, JSON.stringify(bad));
+    store.setItem(key, JSON.stringify({ current: { build: to.build, version: to.version }, previous: null, candidate: null, tries: 0, bad }));
+  } catch { return false; }
+  reload();
+  return true;
+}
+
+/** The version the TV package itself holds, or null in a browser. */
+export function packageVersion(win: ShellWindow = window as unknown as ShellWindow): string | null {
+  return (win.__skmateShell?.OLD ? win.__SKMATE_EMBEDDED_OLD__ : win.__SKMATE_EMBEDDED__)?.version ?? null;
+}
+
 /** What can be gone back to from the build [running]; null in a browser, or with nothing older on the TV. */
 export function rollbackTarget(
   running: number, win: ShellWindow = window as unknown as ShellWindow,

@@ -54,7 +54,7 @@ export function programmePage(ctx: Ctx, c: DrmChannel, onlyRecords: boolean): Pa
       if (onlyRecords) row.num = day(p.start); else { row.num = clock(p.start); row.mark = p.archive ? "•" : ""; }
       row.on = p.start <= now && now < p.stop;
     },
-    side(i, put) { const p = programme(i); if (p) tell(ctx, c.id, p, programme(i + 1), c.name, put); else put({ title: c.name }); },
+    side(i, put) { const p = programme(i); if (p) tell(ctx, c.id, p, [1, 2, 3].map((d) => programme(i + d)).filter((x): x is DrmProgramme => !!x), c.name, put); else put({ title: c.name }); },
     hints: () => [{ keys: ["back"], text: ctx.words.close }, hint(ctx, "info", ctx.words.about), { keys: ["ok"], text: ctx.words.watch }, { keys: ["left"], text: ctx.words.channels }],
     ok: (i) => watch(i, false),
     hold: (i) => watch(i, true),

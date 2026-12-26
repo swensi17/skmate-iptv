@@ -1,6 +1,6 @@
 import type { ComponentChildren } from "preact";
 import { createContext } from "preact";
-import { createPortal, typingOwnsBack } from "@skmate/ui";
+import { keepRowsWhole, createPortal, typingOwnsBack } from "@skmate/ui";
 import { useContext, useEffect, useRef } from "preact/hooks";
 import { focusFirst, isBack } from "@skmate/ui";
 import { t, type Key } from "../i18n";
@@ -248,7 +248,7 @@ export function useSheetBack(active: boolean, fn: () => void): void {
 export function EditorLayer({ title, children }: { title: string; children: ComponentChildren }) {
   const { slot } = useSheet();
   const layer = (
-    <div class="set-editor" data-modal>
+    <div class="set-editor" data-modal onFocusIn={((e: FocusEvent) => keepRowsWhole(e.currentTarget as HTMLElement, e.target as HTMLElement, ".set-editor-title")) as never}>
       <div class="set-editor-title">{title}</div>
       {children}
     </div>

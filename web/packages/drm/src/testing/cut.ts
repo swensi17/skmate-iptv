@@ -4,7 +4,7 @@ const meets = (a: Rect, b: Rect): Rect => ({ left: Math.max(a.left, b.left), top
 const seenAt = (e: Element): boolean => { const s = getComputedStyle(e); return s.display !== "none" && s.visibility !== "hidden" && (e as HTMLElement).getClientRects().length > 0; };
 const name = (e: Element): string => e.className || (e.parentElement ? `${e.parentElement.className}>${e.tagName}` : e.tagName);
 /** Whole boxes: none of them may be cut by anything. */
-const WHOLE = ".d-row,.d-logo,.d-meter,.d-key,.d-mark,.d-hint,.d-b-logo,.d-b-line,.d-b-size,.d-note,.d-digits,.d-story,.d-bar,.d-list,.d-side,.d-foot,.d-head,.d-hole,.d-s-poster,.d-s-title,.d-s-time,.d-s-next,.d-read,.d-read-n";
+const WHOLE = ".d-row,.d-logo,.d-meter,.d-key,.d-mark,.d-hint,.d-b-logo,.d-b-line,.d-b-size,.d-note,.d-digits,.d-story,.d-bar,.d-list,.d-side,.d-foot,.d-head,.d-hole,.d-s-poster,.d-s-title,.d-s-time,.d-s-next,.d-read,.d-read-n,.d-g-row,.d-g-name,.d-g-words,.d-in";
 
 export function cut(root: Element): string[] {
   const bad: string[] = [];
@@ -66,7 +66,9 @@ export function cut(root: Element): string[] {
   root.querySelectorAll(".d-row").forEach((row) => {
     if (!seenAt(row)) return;
     const box = Array.from(row.children).filter((e) => seenAt(e) && (e.textContent || e.classList.contains("d-logo") || e.classList.contains("d-meter")));
-    box.forEach((a, i) => box.slice(i + 1).forEach((b) => { const m = meets(a.getBoundingClientRect(), b.getBoundingClientRect()); if (m.right - m.left > 1 && m.bottom - m.top > 1) say(`lies on ${name(b)}`, a, row.textContent || ""); }));
+    // The line of the programme's course runs along the row's very foot, under the letters.
+    const thin = (e: Element): boolean => e.classList.contains("d-meter") && e.getBoundingClientRect().height <= Math.max(3, row.getBoundingClientRect().height * 0.09);
+    box.forEach((a, i) => box.slice(i + 1).forEach((b) => { if (thin(a) || thin(b)) return; const m = meets(a.getBoundingClientRect(), b.getBoundingClientRect()); if (m.right - m.left > 1 && m.bottom - m.top > 1) say(`lies on ${name(b)}`, a, row.textContent || ""); }));
   });
   return bad.filter((x, i) => bad.indexOf(x) === i);
 }

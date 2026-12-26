@@ -56,11 +56,13 @@ export const canResume = (positionMs: number, durationMs: number): boolean => po
 const SXXEYY = /\bS(\d{1,4})\s*[.\-_ ]?\s*E(\d{1,4})\b/i;
 const WORDS = /\bSeason\s*(\d{1,4})\s*[.,:\-_ ]*\s*(?:Episode|Ep\.?)\s*(\d{1,4})\b/i;
 const NXN = /\b(\d{1,2})x(\d{1,3})\b/i;
+const RU_AFTER = /(\d{1,4})\s*(?:-?й\s*)?сезон[.,:\-_ ]*(\d{1,4})\s*(?:-?я\s*)?сери[яи]/i;
+const RU_BEFORE = /сезон\s*(\d{1,4})[.,:\-_ ]*сери[яи]\s*(\d{1,4})/i;
 const trimMarks = (s: string): string => s.replace(/^[ \-._:]+|[ \-._:]+$/g, "");
 
 /** "Stranger Things S01E05 - The Flea…" → show, season 1, episode 5, its title; no marker → season 1, episode 0. */
 export function parseEpisodeName(name: string): { show: string; season: number; episode: number; title: string | null } {
-  for (const re of [SXXEYY, WORDS, NXN]) {
+  for (const re of [SXXEYY, WORDS, NXN, RU_AFTER, RU_BEFORE]) {
     const m = re.exec(name);
     if (!m) continue;
     const show = trimMarks(name.slice(0, m.index));
