@@ -2157,7 +2157,7 @@ fun OwnTVShell(
         val isFull = playerMode == PlayerMode.FULLSCREEN
         val pipActivity = tv.own.owntv.MainActivity.from(androidx.compose.ui.platform.LocalContext.current)
         val pipActive = pipActivity?.inPip == true
-        androidx.compose.runtime.SideEffect { pipActivity?.pipEligible = isFull }
+        HomeShrinks(pipActivity, isFull)
         // TV-box look: full screen grows out of the channels screen's preview (and shrinks back into it on
         // Back), by laying the picture out at the in-between size — a SurfaceView ignores layer scaling.
         // Smooth (the default): the picture opens out of the preview like a curtain, black while it moves (see

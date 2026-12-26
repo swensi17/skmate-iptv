@@ -282,7 +282,11 @@ fun StageSettingsPage(
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val from = ((if (settingsRoot) listOf(stringResource(R.string.common_nav_settings)) else emptyList()) + parents).lastOrNull()
     val eyebrow = (if (from != null) stringResource(R.string.settings_breadcrumb_eyebrow, from, group) else group).uppercase(locale)
-    CompositionLocalProvider(LocalSettingsPanel provides panel, tv.own.owntv.ui.stage.LocalPopupEyebrow provides eyebrow) {
+    CompositionLocalProvider(
+        LocalSettingsPanel provides panel,
+        tv.own.owntv.ui.stage.LocalPopupEyebrow provides eyebrow,
+        LocalSheetParent provides from.takeIf { crumb },
+    ) {
         if (SettingsAsSidePanel) {
             SettingsSidePage(
                 parent = if (crumb) ((if (settingsRoot) listOf(stringResource(R.string.common_nav_settings)) else emptyList()) + parents).lastOrNull() else null,
@@ -577,7 +581,7 @@ fun SettingsSheet(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.mpx),
                         ) {
-                            Text(title, style = stageText(32, 800, (-1f / 46f).em), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            SheetTitle(title, Modifier.weight(1f))
                             if (headerTools != null) Row(horizontalArrangement = Arrangement.spacedBy(8.mpx), verticalAlignment = Alignment.CenterVertically, content = headerTools)
                         }
                         // Inset from the panel's edges, so a focused row's grey card has room around it.
@@ -596,6 +600,34 @@ fun SettingsSheet(
         }
     }
 }
+
+/** The page a sheet's page was opened from: small above its title ([SheetTitle]). */
+private val LocalSheetParent = androidx.compose.runtime.staticCompositionLocalOf<String?> { null }
+
+/** The sheet's heading: where the page belongs, small, and the page's own name on as many lines as it needs. */
+@Suppress("FunctionNaming")
+@Composable
+private fun SheetTitle(title: String, modifier: Modifier) {
+    val parent = LocalSheetParent.current
+    Column(modifier) {
+        if (!parent.isNullOrBlank()) {
+            Text(
+                parent, style = stageText(PARENT_SIZE, 600), color = StageColors.Muted,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 2.mpx),
+            )
+        }
+        Text(
+            title, style = stageText(TITLE_SIZE, 800, (-1f / 46f).em), color = StageColors.Text,
+            maxLines = SIDE_TITLE_LINES, overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+private const val PARENT_SIZE = 20
+private const val TITLE_SIZE = 32
+
+/** A name longer than the sheet is wide goes on to the next line instead of ending in dots. */
+private const val SIDE_TITLE_LINES = 3
 
 /** Keeps the sheet apart from the screen under it: a soft shadow beside its edge and a thin light line on it. */
 private fun Modifier.sheetEdge(): Modifier = drawWithCache {
@@ -1059,9 +1091,11 @@ fun StageSettingRow(
                                 title,
                                 style = stageText(if (side) 26 else 21, if (side) 600 else 700),
                                 color = if (enabled) StageColors.Text else StageColors.Dim,
-                                maxLines = 1,
-                                overflow = marqueeOverflow(focused),
-                                modifier = Modifier.weight(1f, fill = false).focusMarquee(focused),
+                                // The sheet has the height for the whole name; on the wide page it runs under focus.
+                                maxLines = if (side) SIDE_TITLE_LINES else 1,
+                                overflow = if (side) TextOverflow.Ellipsis else marqueeOverflow(focused),
+                                modifier = Modifier.weight(1f, fill = false)
+                                    .then(if (side) Modifier else Modifier.focusMarquee(focused)),
                             )
                             if (pinned) Box(Modifier.size(7.mpx).background(a.accent, CircleShape))
                         }
