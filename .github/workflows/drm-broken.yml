@@ -23,4 +23,4 @@ jobs:
           set +e; node packages/drm/check-bounds.mjs $RUNNER_TEMP/o ru 1024x576 1.4 full > log; code=$?; cat log
           want=$([ ${{ matrix.how }} = foot ] && echo 'keys on two lines' || echo 'empty on the left')
           [ $code != 0 ] && grep -q "$want" log
-# запуск 1798286405
+# запуск 1798286634

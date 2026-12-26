@@ -43,3 +43,4 @@ jobs:
       - uses: actions/download-artifact@v7
         with: { name: was }
       - run: tar xzf built.tgz; tar xzf was.tgz; LONG=1 node .github/t/roll.mjs ${{ matrix.turn }}
+# запуск 1798286634
