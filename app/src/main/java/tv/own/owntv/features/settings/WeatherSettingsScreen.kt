@@ -84,7 +84,7 @@ fun WeatherSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         StageSettingRow(
             icon = OwnTVIcon.SUN,
             title = showTitle,
-            desc = stringResource(R.string.settings_line_show_weather),
+            desc = null,
             value = showValue,
             onClick = { vm.setWeatherEnabled(!enabled) },
             help = settingHelp(null, showTitle, stringResource(R.string.settings_show_weather_description), showValue, pinnable = false),

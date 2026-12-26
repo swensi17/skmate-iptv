@@ -94,8 +94,7 @@ fun DnsSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         StageSettingRow(
             icon = OwnTVIcon.DNS,
             title = useTitle,
-            desc = if (toggleOn && !serverConfigured) stringResource(R.string.settings_dns_server_missing)
-                else stringResource(R.string.settings_dns_toggle_description),
+            desc = if (toggleOn && !serverConfigured) stringResource(R.string.settings_dns_server_missing) else null,
             value = useValue,
             onClick = { applyToggle(!toggleOn) },
             help = settingHelp(null, useTitle, explanation, useValue, pinnable = false).copy(text = explanation, extra = notes),
