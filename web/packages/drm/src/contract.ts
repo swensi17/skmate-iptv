@@ -106,6 +106,17 @@ export interface DrmHost {
   picture(box: DrmBox | null): void;
 
   favorite(id: string): void;
+  /** Puts a channel of the category [key] before the channel [before], null for the end: the order the app's own lists keep. */
+  move(key: string, id: string, before: string | null): void;
+  /** The same for a category of the playlist. */
+  moveCategory(key: string, before: string | null): void;
+  /** Out of every list; the app's own settings bring it back. */
+  hide(id: string): void;
+  hideCategory(key: string): void;
+  /** The programmes of several channels between two moments, a channel at a time, as they are read. */
+  grid(ids: readonly string[], from: number, to: number, done: (id: string, list: readonly DrmProgramme[]) => void): void;
+  /** The app's own search, where a page cannot call the keyboard up by itself. */
+  search?(): void;
   playlist(id: string): void;
   /** Reads the playlist and the guide again. */
   reload(): void;

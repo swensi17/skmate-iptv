@@ -34,10 +34,10 @@ export function itemsPage(ctx: Ctx, title: string, items: () => Item[], more: { 
 export function menuPage(ctx: Ctx): Page {
   const w = ctx.words;
   const p = ctx.host.play();
-  const line = (a: Action, name: string): Item => ({ name, key: keyFor(ctx.prefs.get().keys, a, ctx.host.colours), run: () => ctx.run(a) });
+  const line = (a: Action, name: string): Item => ({ name, key: keyFor(ctx.prefs.get().keys, a, ctx.host.colours, ctx.prefs.get().seen), run: () => ctx.run(a) });
   const over = (run: () => void) => () => { ctx.toPicture(); run(); };
   return itemsPage(ctx, w.menu, () => {
-    const out: Item[] = [line("settings", w.settings), line("favorites", w.favorites), line("recents", w.recents), line("categories", w.categories)];
+    const out: Item[] = [line("settings", w.settings), line("favorites", w.favorites), line("recents", w.recents), line("categories", w.categories), line("guide", w.guide), line("search", w.search)];
     if (p.id) {
       out.push(line("programme", w.programme), line("records", w.records));
       if (p.archive) out.push({ name: w.live, run: over(() => ctx.host.live()) });

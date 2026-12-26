@@ -47,7 +47,8 @@ function start(language: string, text: number, prefs: object, poster: boolean): 
     open: (id, category) => state({ phase: "playing", id, category, archive: null }), openAt: (id) => { state({ phase: "playing", id, archive: show(-3) }); return true; },
     live: () => state({ archive: null }), pause: (paused) => state({ paused }), restart: () => undefined, zoom: (done) => done(say.long),
     tracks: (_k, done) => done(Array.from({ length: 24 }, (_, i) => ({ id: String(i), label: i % 2 ? say.long : `Dolby Digital ${i}`, on: i === 1 }))), pickTrack: () => undefined,
-    picture: () => undefined, favorite: () => undefined, playlist: () => undefined, reload: () => undefined, loadPrefs: () => kept, savePrefs: (s) => { kept = s; },
+    picture: () => undefined, favorite: () => undefined, move: () => undefined, moveCategory: () => undefined, hide: () => undefined, hideCategory: () => undefined,
+    grid: (ids, from, to, done) => ids.forEach((id) => { const i = Number(id.slice(1)); done(id, i % 5 === 4 ? [] : Array.from({ length: 24 }, (_, k) => Object.assign(show(k - 8), { title: show(k + i).title })).filter((p) => p.stop > from && p.start < to)); }), playlist: () => undefined, reload: () => undefined, loadPrefs: () => kept, savePrefs: (s) => { kept = s; },
     language: () => language, text: () => size, colours: true, settings: () => undefined, leave: () => undefined, exit: () => undefined, ready: () => undefined, failed: (m) => { throw new Error(m); },
   };
   app = mount(document.body, host, false);

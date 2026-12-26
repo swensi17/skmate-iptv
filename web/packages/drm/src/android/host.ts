@@ -34,6 +34,7 @@ export function makeAndroidHost(send: (text: string) => void, on: { key(k: KeyNa
   let n = 0;
   let size = 1, popup = 1;
   let onDetails: { n: number; done: (d: DrmDetails) => void } | null = null;
+  let onGrid: { n: number; done: (id: string, list: readonly DrmProgramme[]) => void } | null = null;
   let onTracks: { n: number; done: (l: readonly DrmTrack[]) => void } | null = null;
   let onZoom: { n: number; done: (name: string) => void } | null = null;
   const out = (m: ToApp): void => send(JSON.stringify(m));
@@ -71,7 +72,8 @@ export function makeAndroidHost(send: (text: string) => void, on: { key(k: KeyNa
         return;
       }
       case "day": if (asked && asked.id === m.id) asked.done(m.list.map((r) => programme(r) as DrmProgramme)); return;
-      case "details": if (onDetails && onDetails.n === m.n) onDetails.done({ text: m.text, poster: m.poster }); return;
+      case "details": if (onDetails && onDetails.n === m.n) onDetails.done({ text: m.text, poster: m.poster, next: m.next ? m.next.map((r) => programme(r) as DrmProgramme) : undefined }); return;
+      case "grid": if (onGrid && onGrid.n === m.n) onGrid.done(m.id, m.list.map((r) => programme(r) as DrmProgramme)); return;
       case "tracks": if (onTracks && onTracks.n === m.n) onTracks.done(m.list); return;
       case "zoom": if (onZoom && onZoom.n === m.n) onZoom.done(m.name); return;
       case "key": on.key(m.key, m.down, m.repeat); return;
@@ -104,11 +106,14 @@ export function makeAndroidHost(send: (text: string) => void, on: { key(k: KeyNa
     tracks(kind, done) { onTracks = { n: ++n, done }; out({ t: "tracks", n, kind }); },
     pickTrack: (kind, id) => out({ t: "pickTrack", kind, id }),
     picture: (box) => out({ t: "picture", box, width: window.innerWidth, height: window.innerHeight }),
+    move: (key, id, before) => out({ t: "move", key, id, before }), moveCategory: (key, before) => out({ t: "moveCategory", key, before }),
+    hide: (id) => out({ t: "hide", id }), hideCategory: (key) => out({ t: "hideCategory", key }), search: () => out({ t: "search" }),
+    grid(ids, from, to, done) { onGrid = { n: ++n, done }; out({ t: "grid", n, ids: ids.slice(), from, to }); },
     favorite: (id) => out({ t: "favorite", id }), playlist: (id) => out({ t: "playlist", id }), reload: () => out({ t: "reload" }),
     loadPrefs: () => prefs, savePrefs(text) { prefs = text; out({ t: "prefs", text }); },
     language: () => (hello ? hello.language : "en"),
     text: () => size, popup: () => popup,
-    colours: true,
+    colours: false, // most boxes have none: they are named once one is pressed
     settings: (page) => out({ t: "settings", page }), leave: () => out({ t: "leave" }), exit: () => out({ t: "exit" }),
     ready: () => out({ t: "ready" }), failed: (message) => out({ t: "failed", message }),
   };

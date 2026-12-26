@@ -4,6 +4,7 @@ import type { GuideData } from "@skmate/epg";
 import { loadCategories } from "../state/categories";
 import type { Settings } from "../state/settings";
 import { withoutHidden } from "../state/categories";
+import { loadChannelOrder, orderChannels } from "../state/channelOrder";
 import { categoryList, channelsOf } from "../views/LiveView";
 import { logoOf } from "../views/logoPick";
 
@@ -18,6 +19,8 @@ export interface WebState {
   error?: string;
   guide: GuideData;
   settings: Settings;
+  /** Goes up when the viewer arranged channels or categories here: both are kept outside the app's state. */
+  rev: number;
 }
 
 /** A channel for the design. The logo is looked up only for the rows on the screen. */
@@ -46,7 +49,7 @@ export function dataMaker(state: () => WebState): () => DrmData {
     const s = state();
     if (last) {
       const o = last.s;
-      if (o.channels === s.channels && o.favorites === s.favorites && o.recents === s.recents && o.playlists === s.playlists && o.activeId === s.activeId && o.loading === s.loading && o.error === s.error && o.settings === s.settings) return last.data;
+      if (o.channels === s.channels && o.favorites === s.favorites && o.recents === s.recents && o.playlists === s.playlists && o.activeId === s.activeId && o.loading === s.loading && o.error === s.error && o.settings === s.settings && o.rev === s.rev) return last.data;
     }
     if (of !== s.channels) {
       of = s.channels;
@@ -57,10 +60,11 @@ export function dataMaker(state: () => WebState): () => DrmData {
     const groups = groupsOf(s.channels as Channel[]);
     const cats = loadCategories(s.activeId);
     const shown = withoutHidden(s.channels, groups, cats);
+    const order = loadChannelOrder();
     const archived = shown.filter((c) => (c.catchupDays ?? 0) > 0).length;
     const categories: DrmCategory[] = categoryList(shown, 0, s.recents.length, s.settings.interests, cats, { groups, archived }, s.settings).map((g) => ({
       key: g.key, label: g.label,
-      items: g.key === "~all" ? (shown.length === s.channels.length ? null : places(shown)) : places(channelsOf(g.key, g.key === "~archive" ? shown : s.channels, s.favorites, s.recents) ?? []),
+      items: g.key === "~all" ? (shown.length === s.channels.length ? null : places(shown)) : places(orderChannels(channelsOf(g.key, g.key === "~archive" ? shown : s.channels, s.favorites, s.recents) ?? [], g.key.charAt(0) === "~" ? undefined : order[g.key])),
     }));
     const data: DrmData = {
       channels: items, categories, all: shown.length === s.channels.length ? null : places(shown), loading: s.loading, error: s.error,

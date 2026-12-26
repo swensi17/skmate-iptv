@@ -1,4 +1,4 @@
-import { actionOf, type Action } from "./actions";
+import { actionOf, RARE, type Action } from "./actions";
 import { makeBar } from "./bar";
 import { ALL, FAV, RECENT, type DrmChannel, type DrmData, type DrmHost, type DrmNow, type DrmProgramme } from "./contract";
 import { el, flag, show, text } from "./dom";
@@ -7,7 +7,9 @@ import { keyName, makeKeys, type KeyName } from "./keys";
 import type { Ctx, Page } from "./page";
 import { makePrefs } from "./prefs";
 import { makeScreen } from "./screen";
-import { brief, categoriesPage, categoryOf, channelAt, channelsPage, homeOf, indexIn, sizeOf } from "./screens/channels";
+import { channelMenu, favour } from "./screens/channel";
+import { categoriesPage, categoryOf, channelAt, channelsPage, homeOf, indexIn, searchPage, sizeOf } from "./screens/channels";
+import { guidePage } from "./screens/guide";
 import { menuPage, playlistsPage, tracksPage } from "./screens/menu";
 import { programmePage } from "./screens/programme";
 import { settingsPage } from "./screens/settings";
@@ -19,6 +21,8 @@ const DIGITS_MS = 1600;
 const NOTE_MS = 3500;
 const EXIT_MS = 2500;
 const ABOUT_MS = 1500;
+/** The Samsung keyboard's own Done and Cancel. */
+const IME_DONE = 65376, IME_CANCEL = 65385;
 
 export interface DrmApp {
   /** A key by its name, for an app that reads the remote itself. */
@@ -151,7 +155,12 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     host, prefs, words, place, note: say,
     open(page) { if (screen.page) under.push({ page: screen.page, at: screen.at }); open(page); },
     swap: (page) => open(page),
-    back() { const u = under.pop(); if (u) { screen.open(u.page, u.at); aside(); } else ctx.toPicture(); },
+    back(name, at) {
+      const u = under.pop();
+      if (!u) { ctx.toPicture(); return; }
+      screen.open(u.page, at !== undefined ? at : u.at); aside();
+      if (name) screen.expect(name);
+    },
     toPicture() { leaving = false; under = []; screen.close(); aside(); showBar(); },
     redraw: (page, name) => screen.arrive(page || null, name || ""),
     row: () => screen.at,
@@ -207,6 +216,10 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     switch (a) {
       case "none": return;
       case "list": show1(channelsPage(ctx, homeOf(ctx, p.category, p.id).key)); return;
+      case "all": show1(channelsPage(ctx, ALL)); return;
+      case "guide": show1(guidePage(ctx, homeOf(ctx, p.category, p.id).key)); return;
+      case "search": if (host.search) host.search(); else show1(searchPage(ctx)); return;
+      case "chMenu": { const x = current(); if (x) ctx.open(channelMenu(ctx, x, homeOf(ctx, p.category, x.id).key)); return; }
       case "categories": show1(categoriesPage(ctx, p.category)); return;
       case "favorites": show1(channelsPage(ctx, FAV)); return;
       case "recents": show1(channelsPage(ctx, RECENT)); return;
@@ -230,7 +243,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
         say(words.empty);
         return;
       }
-      case "addFav": if (c) { const f = categoryOf(ctx, FAV); const had = f.key === FAV && indexIn(ctx, f, c.id) >= 0; host.favorite(c.id); say(`${brief(c.name)}: ${had ? words.unfavDone : words.favDone}`); } return;
+      case "addFav": if (c) favour(ctx, c); return;
       case "pause": host.pause(!p.paused); showBar(p.paused ? undefined : 3600000); return;
       case "restart": if (p.archive) host.live(); else host.restart(); showBar(); return;
       case "aspect": host.zoom(safe(say)); return;
@@ -298,6 +311,14 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
       screen.describe(false);
       if (same) return;
     }
+    if (page.carry && (k === "up" || k === "down" || k === "chUp" || k === "chDown")) {
+      const by = k === "up" || k === "down" ? 1 : screen.lines;
+      page.carry(k === "up" || k === "chUp" ? -by : by, held);
+      return;
+    }
+    if (page.carry && k !== "ok") return;
+    if (page.own && page.own.key(k, held)) return;
+    if (page.typed && k === "up" && i <= 0 && !held) { screen.type(true); return; }
     if (k === "up" || k === "down") { screen.move(k === "up" ? -1 : 1, held); return; }
     if (k === "ok") { if (typed) tune(); else page.ok(i); return; }
     if (k === "chUp" || k === "rewind" || k === "prev") { screen.leaf(-1); return; }
@@ -318,6 +339,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
   };
   const press = (k: KeyName, held: boolean): void => {
     fresh = false;
+    if (!held && RARE.indexOf(k) >= 0 && prefs.get().seen.indexOf(k) < 0) { prefs.set({ seen: prefs.get().seen.concat([k]) }); screen.hints(); }
     if (k === "back") { back(); return; }
     backAt = 0;
     const page = screen.page;
@@ -348,9 +370,14 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
   const keys = makeKeys({
     press: safe(press),
     hold: safe((k) => {
-      if (k === "back") { host.exit(); return; }
-      const page = screen.page;
-      if (page && page.hold) page.hold(screen.at); else if (page) page.ok(screen.at); else if (current()) run("addFav");
+      // The one way to the settings no choice of buttons can close.
+      if (k === "back") { if (typed) { typed = ""; drop("digits"); show(digits, false); } wind = null; drop("wind"); show1(settingsPage(ctx)); return; }
+      const page = screen.page, a = actionOf(prefs.get().keys, "okHold");
+      if (page && page.carry) page.ok(screen.at);
+      else if (page && page.hold) page.hold(screen.at);
+      else if (page && !page.plain) { if (!page.act || !page.act(a, screen.at)) run(a); }
+      else if (page) { if (!page.act || !page.act("chMenu", screen.at)) page.ok(screen.at); }
+      else run(a);
     }),
   }, frame);
 
@@ -387,6 +414,13 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
 
   const onKey = (down: boolean) => (e: KeyboardEvent): void => {
     if (suspended || stopped) return;
+    if (screen.typing) {
+      // The keyboard's keys are its own; what ends the typing leaves the arrows to the list.
+      e.stopImmediatePropagation();
+      const c = e.keyCode, name = c === 8 ? null : keyName(e);
+      if (down && (name === "ok" || name === "back" || name === "up" || name === "down" || c === IME_DONE || c === IME_CANCEL)) { e.preventDefault(); screen.type(false); if (name === "back" && screen.count === 0) back(); }
+      return;
+    }
     const k = keyName(e);
     if (!k) return;
     e.preventDefault();

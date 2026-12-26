@@ -21,7 +21,9 @@ export type FromApp =
   | { t: "play"; play: Omit<DrmPlay, "archive"> & { archive: ProgrammeRow | null }; moment: number; at: number }
   | { t: "now"; list: Record<string, [ProgrammeRow | null, ProgrammeRow | null]> }
   | { t: "day"; id: string; list: ProgrammeRow[] }
-  | { t: "details"; n: number; text?: string; poster?: string }
+  | { t: "details"; n: number; text?: string; poster?: string; next?: ProgrammeRow[] }
+  /** One channel of those asked for by "grid" [n]. */
+  | { t: "grid"; n: number; id: string; list: ProgrammeRow[] }
   | { t: "tracks"; n: number; list: DrmTrack[] }
   | { t: "zoom"; n: number; name: string }
   | { t: "key"; key: KeyName; down: boolean; repeat: boolean }
@@ -35,5 +37,8 @@ export type ToApp =
   | { t: "pause"; on: boolean } | { t: "restart" } | { t: "zoom"; n: number } | { t: "tracks"; n: number; kind: DrmTrackKind } | { t: "pickTrack"; kind: DrmTrackKind; id: string | null }
   | { t: "picture"; box: DrmBox | null; width: number; height: number }
   | { t: "want"; ids: string[] } | { t: "day"; id: string } | { t: "details"; n: number; id: string; start: number; title: string }
-  | { t: "favorite"; id: string } | { t: "playlist"; id: string } | { t: "reload" } | { t: "prefs"; text: string }
+  | { t: "favorite"; id: string } | { t: "hide"; id: string } | { t: "hideCategory"; key: string } | { t: "search" }
+  /** [before]: the channel or the category it is put before, null for the end. */
+  | { t: "move"; key: string; id: string; before: string | null } | { t: "moveCategory"; key: string; before: string | null }
+  | { t: "grid"; n: number; ids: string[]; from: number; to: number } | { t: "playlist"; id: string } | { t: "reload" } | { t: "prefs"; text: string }
   | { t: "settings"; page: "all" | "playlists" } | { t: "leave" } | { t: "exit" };

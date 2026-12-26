@@ -3,13 +3,15 @@ import type { Channel } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
 import { viewSize } from "@skmate/ui";
 import { render } from "preact";
-import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { detectPlatform } from "../platform";
+import { EditsContext } from "../state/EditsContext";
 import type { WebState } from "./data";
 import { DrmPicture } from "./DrmPicture";
 import { drmPlace, loadDrmPrefs, saveDrmPrefs } from "./store";
 import { makeWebHost, openMoment, type Picture, type WebActions } from "./webHost";
 
-export interface DrmViewProps extends WebState {
+export interface DrmViewProps extends Omit<WebState, "rev"> {
   playing: { list: readonly Channel[]; index: number; archive?: { programme: Programme; url: string } } | null;
   playlistId: string;
   /** The moment on the ordinary player's picture when the design was switched: a recording goes on from it. */
@@ -28,8 +30,12 @@ const PAGE_CSS = `#app{background:transparent!important;z-index:2;pointer-events
 
 /** The DRM design over the app's own state: nothing here is kept apart from what the ordinary design uses. */
 export function DrmView(p: DrmViewProps) {
-  const now = useRef(p);
-  now.current = p;
+  const [rev, setRev] = useState(0);
+  const now = useRef({ ...p, rev });
+  now.current = { ...p, rev };
+  const edits = useContext(EditsContext);
+  const editing = useRef(edits);
+  editing.current = edits;
   const stage = useRef<HTMLDivElement | null>(null);
   const picture = useRef<Picture | null>(null);
   const category = useRef("~all");
@@ -58,7 +64,7 @@ export function DrmView(p: DrmViewProps) {
       ...s.act,
       play: (c, list, key) => { category.current = key; drmPlace.save(now.current.playlistId, { id: c.id, category: key }); now.current.act.play(c, list, key); },
       archive: (c, programme, url) => now.current.act.archive(c, programme, url),
-      live: () => now.current.act.live(), favorite: (c) => now.current.act.favorite(c), playlist: (id) => now.current.act.playlist(id),
+      live: () => now.current.act.live(), favorite: (c) => now.current.act.favorite(c), hide: (c) => editing.current?.edit(c, { hidden: true }), arranged: () => setRev((n) => n + 1), playlist: (id) => now.current.act.playlist(id),
       reload: () => now.current.act.reload(), settings: (page) => now.current.act.settings(page), exit: () => now.current.act.exit(),
       ready: () => now.current.act.ready(), failed: (m) => now.current.act.failed(m),
       leave: () => {
@@ -80,7 +86,7 @@ export function DrmView(p: DrmViewProps) {
       text: () => now.current.settings.fontSize / 100,
       popup: () => (now.current.settings.popupFontSize / 100) * (now.current.settings.popupSize / 100),
       language: () => document.documentElement.lang || "en",
-      colours: true,
+      colours: detectPlatform() !== "tizen", // a Samsung remote has had none since 2016: they are named once one is pressed
     };
     const made = makeWebHost(() => now.current, () => picture.current, () => category.current, act);
     emit.current = made.emit;
@@ -121,7 +127,7 @@ export function DrmView(p: DrmViewProps) {
     return !!c && openMoment(c, v.guide.of(id), at, v.act.archive);
   };
 
-  useEffect(() => { emit.current("data"); }, [p.channels, p.favorites, p.recents, p.playlists, p.activeId, p.loading, p.error, p.settings]);
+  useEffect(() => { emit.current("data"); }, [p.channels, p.favorites, p.recents, p.playlists, p.activeId, p.loading, p.error, p.settings, rev]);
   useEffect(() => { emit.current("look"); }, [p.settings.fontSize, p.settings.popupFontSize, p.settings.popupSize]);
   useEffect(() => { emit.current("guide"); }, [p.guide, p.now]);
   useEffect(() => { app.current?.suspend(p.suspended); }, [p.suspended]);
