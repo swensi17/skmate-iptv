@@ -7,6 +7,7 @@ import { clampMoment, heldStep } from "./seek";
 import { WORDS } from "./strings/keys";
 import { wordsFor } from "./strings";
 import { TABLE } from "./strings/table";
+import { ACCENTS, contrast, look, shades, THEME_ORDER } from "./theme";
 
 describe("keys", () => {
   it("reads the remotes of LG, Samsung and Android", () => {
@@ -39,6 +40,23 @@ describe("settings", () => {
     expect(parsePrefs('{"lines":999,"palette":77,"keys":{"red":"fly"}}')).toEqual(defaults());
     expect(parsePrefs(null)).toEqual(defaults());
   });
+});
+describe("themes", () => {
+  it("keeps every word readable whatever the viewer puts together", () => {
+    const bad: string[] = [];
+    THEME_ORDER.forEach((palette) => ACCENTS.forEach((_a, accent) => [0, 1, 2, 3].forEach((cursor) => [0, 1, 2, 3].forEach((sub) => {
+      const c = shades({ palette, accent, cursor, sub });
+      const pairs: Array<[string, string, string]> = [["name", c.ink, c.ground], ["playing", c.mark, c.ground], ["programme", c.sub, c.ground], ["number", c.dim, c.ground], ["chosen", c.pickInk, c.pick], ["chosen playing", c.pickMark, c.pick], ["chosen programme", c.pickSub, c.pick]];
+      pairs.forEach(([what, on, under]) => { if (contrast(on, under) < 4.5) bad.push(`${palette}/${accent}/${cursor}/${sub} ${what} ${on} on ${under}`); });
+    }))));
+    expect(bad).toEqual([]);
+  });
+  it("keeps the viewer's colours and repairs unknown ones", () => {
+    const p = { ...defaults(), palette: 5, accent: 3, cursor: 3, sub: 2 };
+    expect(parsePrefs(JSON.stringify(p))).toEqual(p);
+    expect(parsePrefs('{"accent":99,"cursor":9,"sub":-1}')).toEqual(defaults());
+  });
+  it("puts no variable, flex or gap on a 2015 screen", () => { expect(look(defaults())).not.toMatch(/var\(|flex|[;{]gap:|undefined|NaN/); });
 });
 describe("pages and winding", () => {
   it("finds the page of a row", () => { expect([pageOf(0, 18), pageOf(17, 18), pageOf(18, 18), pageOf(9999, 18)]).toEqual([0, 0, 18, 9990]); });
