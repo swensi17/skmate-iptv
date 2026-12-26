@@ -88,7 +88,7 @@ internal object DrmSay {
     fun day(channel: Long, list: List<DrmProgramme>): String =
         message("day").put("id", channel.toString()).put("list", list.array { it.json() }).toString()
 
-    /** [next]: what follows the programme, three at most. */
+    /** [next]: what follows the programme, ten at most. */
     fun details(n: Int, text: String?, next: List<DrmProgramme>): String =
         message("details").put("n", n).put("text", text?.ifBlank { null })
             .put("next", next.array { it.json() }).toString()
