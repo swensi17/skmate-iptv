@@ -50,9 +50,9 @@ elif [[ $PART = slow-* ]]; then
   tap '^Канал 1 '; open_; sleep 5; k 166; sleep 4; k 166; sleep 1; k 166; sleep 13; shot slow4; frames "медленный 4"
   k 166; sleep 14; shot slow5; frames "медленный 5"; k 166; sleep 20; shot slow6; frames "медленный 6"
 elif [ $PART = arch ]; then
-  tap '^Канал 1 '; open_; sleep 9; shot full; frames "шифр"
-  k 166; sleep 9; shot full2; frames "шифр 2"
-  for w in 0.4 1.2 2; do
+  for i in 1 2 3 4; do dump >/dev/null; tap '^Канал 1 '; sleep 4; b=$(plays); k 166; sleep 5; [ $(plays) -gt $b ] && { echo "  ok   пульт слушается, попытка $i"; break; }; shot "deaf$i"; k 4; sleep 3; k 22; sleep 3; shot "list$i"; done
+  sleep 6; shot full2; frames "шифр"
+  for w in 1.2 0.4 2; do
     k 23; sleep $w; k 23; sleep 4; shot "guide$w"; k 21; sleep 2; shot "left$w"; k 23; sleep 9; shot "archive$w"
     grep -q 'offset=-' srv.txt && break; sleep 8
   done

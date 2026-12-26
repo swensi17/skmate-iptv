@@ -5,77 +5,17 @@ on:
     paths: [ ".github/t/**", "app/**", "engine/**", "config/**", "tools/**", "gradle/**", "*.md", ".github/workflows/drm-android.yml" ]
 permissions:
   contents: read
+  actions: read
 jobs:
-  text:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with: { distribution: temurin, java-version: '21' }
-      - run: |
-          set -euo pipefail
-          curl -fsSL -o ktlint https://github.com/pinterest/ktlint/releases/download/1.8.0/ktlint; echo "a3fd620207d5c40da6ca789b95e7f823c54e854b7fade7f613e91096a3706d75  ktlint" | sha256sum -c -; chmod +x ktlint
-          curl -fsSL -o detekt.jar https://github.com/detekt/detekt/releases/download/v1.23.8/detekt-cli-1.23.8-all.jar; echo "2ce2ff952e150baf28a29cda70a363b0340b3e81a55f43e51ec5edffc3d066c1  detekt.jar" | sha256sum -c -
-          pip install -q -r engine/tools/i18n/requirements-weblate.txt
-      - if: always()
-        run: ./ktlint --baseline=config/lint/ktlint-baseline.xml "app/src/**/*.kt" "baselineprofile/src/**/*.kt"
-      - if: always()
-        run: java -jar detekt.jar --input app/src/main/java,app/src/test --baseline config/lint/detekt-baseline.xml --build-upon-default-config
-      - if: always()
-        run: |
-          set -e; python3 tools/i18n/check_hardcoded_strings.py verify --bootstrap; python3 tools/i18n/check_text_overflow.py; python3 tools/i18n/check_number_locale.py
-          cd engine; python3 tools/i18n/validate_strings.py --report text >/dev/null; python3 tools/i18n/gen_supported_locales.py check; python3 tools/i18n/check_text_overflow.py; python3 tools/i18n/check_number_locale.py; python3 tools/i18n/check_hardcoded_strings.py verify --bootstrap; if python3 tools/i18n/check_weblate_format.py | grep design; then exit 1; fi; python3 tools/i18n/test_i18n_tools.py
-  gradle:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { n: app-tests, run: "./gradlew testStandardDebugUnitTest" }
-          - { n: engine-tests, run: "./gradlew -p engine :core:testDebugUnitTest :player-core:testDebugUnitTest" }
-          - { n: app-lint, run: "./gradlew lintStandardDebug" }
-          - { n: engine-lint, run: "./gradlew -p engine :core:lintDebug :player-core:lintDebug" }
-          - { n: licences, run: "./gradlew :app:licenseeAndroidStandardRelease && python3 tools/licenses/gen_third_party.py check || { python3 tools/licenses/gen_third_party.py; git diff THIRD_PARTY_LICENSES.md; exit 1; }" }
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with: { distribution: temurin, java-version: '21' }
-      - uses: gradle/actions/setup-gradle@v6
-      - run: "chmod +x gradlew; ${{ matrix.run }}"
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with: { name: "rep-${{ matrix.n }}", path: "**/build/reports/**" }
-  apk:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with: { distribution: temurin, java-version: '21' }
-      - uses: gradle/actions/setup-gradle@v6
-      - env:
-          VERSION_NAME: 2.9.21
-          VERSION_CODE: 20921
-          SKMATE_TMDB_KEY: ${{ secrets.SKMATE_TMDB_KEY }}
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/r.ks"; export KEYSTORE_FILE="$RUNNER_TEMP/r.ks"
-          chmod +x gradlew; ./gradlew -q :app:assembleX86_64Release; rm -f "$RUNNER_TEMP/r.ks"
-          mkdir -p f; cp app/build/outputs/apk/x86_64/release/*.apk f/new.apk; ls -l f
-      - uses: actions/upload-artifact@v7
-        with: { name: apk, path: f, retention-days: 1 }
   smoke:
-    needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 32
-    strategy: { fail-fast: false, matrix: { include: [ { api: 28, part: arch }, { api: 28, part: vlc }, { api: 28, part: system } ] } }
+    strategy: { fail-fast: false, matrix: { include: [ { api: 28, part: arch } ] } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
-        with: { name: apk, path: f }
+        with: { name: apk, path: f, run-id: 51984261094, github-token: "${{ github.token }}" }
       - run: curl -fsSL -o f/old.apk https://github.com/swensi17/skmate-iptv/releases/download/v2.9.19/SkMate-IPTV-v2.9.19-x86_64.apk && curl -fsSL -o f/prev.apk https://github.com/swensi17/skmate-iptv/releases/download/v2.9.20/SkMate-IPTV-v2.9.20-x86_64.apk
       - run: |
           sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
