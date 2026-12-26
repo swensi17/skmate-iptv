@@ -41,10 +41,10 @@ internal object DrmSay {
     /** Channels in one message: a longer text would stop the page for a while on a weak box. */
     private const val PART = 500
 
-    fun hello(language: String, prefs: String?, last: Long?, category: String): String {
+    fun hello(language: String, prefs: String?, last: Long?, category: String, again: Boolean = false): String {
         val seen = last?.let { JSONObject().put("id", it.toString()).put("category", category) }
         return message("hello").put("language", language).put("prefs", prefs.orNull()).put("last", seen.orNull())
-            .toString()
+            .put("again", again).toString()
     }
 
     /** The whole list in parts; the page shows it once [lists] follows. */
@@ -139,7 +139,8 @@ internal sealed interface DrmAsk {
     data class PickTrack(val audio: Boolean, val id: Int?) : DrmAsk
 
     /** Where the picture goes, as shares of the page; null for the whole screen. */
-    data class Picture(val box: DrmBox?) : DrmAsk
+    /** [open]: a page of the design stands over the picture. */
+    data class Picture(val box: DrmBox?, val open: Boolean = true) : DrmAsk
     data class Want(val channels: List<Long>) : DrmAsk
     data class Day(val channel: Long) : DrmAsk
     data class Details(val n: Int, val channel: Long, val start: Long) : DrmAsk
@@ -174,7 +175,7 @@ internal sealed interface DrmAsk {
             "zoom" to { o -> Zoom(o.getInt("n")) },
             "tracks" to { o -> Tracks(o.getInt("n"), audio(o)) },
             "pickTrack" to { o -> PickTrack(audio(o), if (o.isNull("id")) null else o.getString("id").toInt()) },
-            "picture" to { o -> Picture(if (o.isNull("box")) null else box(o)) },
+            "picture" to { o -> Picture(if (o.isNull("box")) null else box(o), o.optBoolean("open", true)) },
             "want" to { o -> Want(ids(o.getJSONArray("ids"))) },
             "day" to { o -> Day(id(o)) },
             "details" to { o -> Details(o.getInt("n"), id(o), o.getLong("start")) },

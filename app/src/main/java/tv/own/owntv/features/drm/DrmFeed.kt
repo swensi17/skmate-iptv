@@ -26,8 +26,8 @@ internal class DrmFeed(
     private val act: DrmHands,
 ) {
     private var say: (String) -> Unit = {}
-    private val lists = DrmLists(vm, shell, words)
-    private val picture = DrmPicture(vm, shell, words)
+    private val lists = DrmLists(vm, shell, words, act.listed)
+    private val picture = DrmPicture(vm, shell, words, act.playing)
     private val guide = DrmGuide(vm, lists::get)
     private val arrange = DrmArrange(vm, lists, scope)
 
@@ -35,13 +35,34 @@ internal class DrmFeed(
     fun start(to: (String) -> Unit) {
         say = to
         scope.launch {
-            val last = vm.lastWatchedLiveChannel()?.takeIf { vm.isVisibleToActiveProfile(it) }
-            val prefs = settings.drmPrefs.first() ?: FIRST_LOOK.takeIf { act.known }
-            say(DrmSay.hello(words.language, prefs, last?.id, vm.selectedKey.value.drmCode()))
-            launch { lists.run(say) }
-            launch { picture.run(this, say) }
-            launch { guide.run(say) }
+            hello(false)
+            // The page may be another one by the time something changes.
+            launch { lists.run { say(it) } }
+            launch { picture.run(this) { say(it) } }
+            launch { guide.run { say(it) } }
         }
+    }
+
+    /** A new page in the place of one taken off the memory: first the picture, so that it opens no list over it. */
+    fun again(to: (String) -> Unit) {
+        say = to
+        scope.launch {
+            picture.again(say)
+            hello(true)
+            lists.whole()
+        }
+    }
+
+    /** There is no page for a while; the picture is still watched. */
+    fun rest() {
+        say = {}
+        guide.rest()
+    }
+
+    private suspend fun hello(again: Boolean) {
+        val last = vm.lastWatchedLiveChannel()?.takeIf { vm.isVisibleToActiveProfile(it) }
+        val prefs = settings.drmPrefs.first() ?: FIRST_LOOK.takeIf { act.known }
+        say(DrmSay.hello(words.language, prefs, last?.id, vm.selectedKey.value.drmCode(), again))
     }
 
     fun heard(ask: DrmAsk) {
@@ -60,7 +81,10 @@ internal class DrmFeed(
             DrmAsk.Ready -> act.ready()
             is DrmAsk.Failed -> act.failed(ask.message)
             DrmAsk.Leave -> act.leave()
-            is DrmAsk.Picture -> act.actions().picture(ask.box)
+            is DrmAsk.Picture -> {
+                act.open(ask.open)
+                act.actions().picture(ask.box)
+            }
             is DrmAsk.Playlist -> act.actions().playlist(ask.id)
             DrmAsk.Reload -> act.actions().reload()
             is DrmAsk.Settings -> act.actions().settings(ask.playlists)

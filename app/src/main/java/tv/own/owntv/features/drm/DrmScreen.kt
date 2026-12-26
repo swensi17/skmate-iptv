@@ -3,6 +3,7 @@ package tv.own.owntv.features.drm
 import android.view.KeyEvent
 import android.view.View
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -10,11 +11,13 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -91,18 +94,24 @@ internal fun DrmScreen(here: Boolean, liveVm: LiveViewModel, shell: DrmShell, ac
     LaunchedEffect(here, text, popup, session.ready) {
         if (session.ready) session.page?.say(DrmRemote.suspend(!here, text, popup))
     }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { session.page?.onPause() }
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { session.page?.onResume() }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { session.shown(false) }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { session.shown(true) }
     DrmKeys(here, session)
 
     // Nothing plays: the page stands on black, not over the screens of the app.
     Box(Modifier.fillMaxSize().then(if (here && !shell.playing) Modifier.background(Color.Black) else Modifier)) {
-        session.page?.let { web ->
-            AndroidView(
-                factory = { web },
-                modifier = Modifier.fillMaxSize(),
-                update = { it.visibility = if (here) View.VISIBLE else View.INVISIBLE },
-            )
+        val web = session.page
+        if (web != null) {
+            // One page may take another's place at once: each has a view of its own.
+            key(web) {
+                AndroidView(
+                    factory = { web },
+                    modifier = Modifier.fillMaxSize(),
+                    update = { it.visibility = if (here) View.VISIBLE else View.INVISIBLE },
+                )
+            }
+        } else if (here) {
+            Box(Modifier.fillMaxSize().pointerInput(session) { detectTapGestures { session.tap() } })
         }
     }
 }
