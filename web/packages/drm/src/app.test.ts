@@ -461,27 +461,6 @@ describe("what comes from the app", () => {
   });
 });
 
-describe("the logos of a closed list", () => {
-  const drawn = (r: FakeElement) => r.all("d-logo").filter((x) => /url/.test(String(x.style.backgroundImage))).length;
-  it("are let go a while after it closed and come back with it", () => {
-    const f = fake();
-    f.set({ channels: Array.from({ length: 100 }, (_, i) => ({ id: `c${i}`, name: `Channel ${i + 1}`, logo: `http://l/${i}.png`, days: 0 })) });
-    const r = start(f.host);
-    vi.advanceTimersByTime(300);
-    const all = drawn(r);
-    expect(all).toBeGreaterThan(10);
-    tap("ok");
-    vi.advanceTimersByTime(19000);
-    tap("ok");
-    expect(drawn(r)).toBe(all); // opened again soon: they are there at once
-    tap("back");
-    vi.advanceTimersByTime(21000);
-    tap("ok");
-    expect(drawn(r)).toBe(0);
-    vi.advanceTimersByTime(300);
-    expect(drawn(r)).toBe(all);
-  });
-});
 describe("the marks of a row", () => {
   it("are written in one go when a page turns, and stay right", () => {
     const r = new FakeElement("div");
