@@ -1,0 +1,42 @@
+name: Web update path
+on: { push: { branches: [ proverka-dec26web ] } }
+concurrency: { group: dec26web, cancel-in-progress: true }
+permissions: { contents: read, actions: read }
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { m: [ 1, 2, 3 ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: veb, path: v, run-id: "51953078650", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v7
+        with: { name: base, path: b, run-id: "51936114688", github-token: "${{ github.token }}" }
+      - run: |
+          mkdir g; for x in "one http://epg.one/epg.xml.gz" "it999 http://epg.it999.ru/ru2.xml.gz" "iptvx https://iptvx.one/epg/epg.xml.gz"; do set -- $x; curl -sSL --retry 3 -m 200 -o g/$1.gz $2; gzip -t g/$1.gz && echo "$1 $(stat -c%s g/$1.gz)"; done
+      - run: |
+          for l in "" 80 56; do for r in b v; do LIMIT=$l REFRESH=$r timeout 300 node .github/t/upd26.mjs b v dist 9 est 2>&1 | grep -E "CHECK|rror" | head -8 || true; echo "CHECK end $r limit ${l:-none} ${PIPESTATUS[0]}"; done; done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "upd-${{ strategy.job-index }}", path: out }
+  trim:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { t: [ new, prev ], k: [ new, old ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - if: matrix.t == 'new'
+        uses: actions/download-artifact@v7
+        with: { name: veb, path: b, run-id: "51953078650", github-token: "${{ github.token }}" }
+      - if: matrix.t == 'prev'
+        uses: actions/download-artifact@v7
+        with: { name: veb, path: b, run-id: "51949339020", github-token: "${{ github.token }}" }
+      - run: |
+          D=b/${{ matrix.k == 'old' && 'dist-old' || 'dist' }}; [ -d $D ] || D=b/veb/${D#b/}; ls b $D | head; cat $D/licenses.txt || true
+          node .github/t/trim26.mjs $D ${{ matrix.t }} ${{ matrix.k }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "trim-${{ matrix.t }}-${{ matrix.k }}", path: out }
