@@ -408,6 +408,13 @@
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/kit/MobileArt.kt	MaxLineLength
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/kit/MobileCard.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/kit/MobileCard.kt	MaxLineLength
+1	compiler	app/src/main/java/tv/own/owntv/features/mobile/kit/MobileChips.kt	FunctionNaming
+1	compiler	app/src/main/java/tv/own/owntv/features/mobile/kit/MobileChips.kt	LongParameterList
+1	compiler	app/src/main/java/tv/own/owntv/features/mobile/kit/MobileChips.kt	MaxLineLength
+1	technical	app/src/main/java/tv/own/owntv/features/mobile/kit/MobileChips.kt	chip
+1	technical	app/src/main/java/tv/own/owntv/features/mobile/kit/MobileChips.kt	chip ink
+1	technical	app/src/main/java/tv/own/owntv/features/mobile/kit/MobileChips.kt	fade after
+1	technical	app/src/main/java/tv/own/owntv/features/mobile/kit/MobileChips.kt	fade before
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/kit/MobileControls.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/kit/MobileControls.kt	LongParameterList
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/kit/MobileControls.kt	MaxLineLength

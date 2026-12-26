@@ -27,6 +27,7 @@ import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileListSheet
 import tv.own.owntv.features.mobile.kit.MobileRow
+import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.settings.EpgSyncUi
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -64,7 +65,7 @@ internal fun MobilePlaylists(vm: SettingsViewModel, nav: MobileNav) {
                         if (source.id == defaultId) stringResource(R.string.setup_default_playlist) else null,
                     ).joinToString(" \u00b7 "),
                 ) {
-                    if (busy) OwnTVSpinner(sizeDp = 22) else OwnTVIcon(OwnTVIcon.MORE, StageColors.Muted)
+                    if (busy) OwnTVSpinner(sizeDp = 22, color = mobileAccent) else OwnTVIcon(OwnTVIcon.MORE, StageColors.Muted)
                 }
             }
         }
@@ -110,7 +111,7 @@ private fun PlaylistMenu(
     }
     item {
         MobileCheckRow(
-            stringResource(R.string.setup_default_playlist), isDefault, line = stringResource(R.string.setup_default_playlist_description),
+            stringResource(R.string.setup_default_playlist), isDefault,
         ) { close { vm.setDefaultSource(if (isDefault) NO_DEFAULT else source.id) } }
     }
     item {

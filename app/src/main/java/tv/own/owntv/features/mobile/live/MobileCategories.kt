@@ -5,26 +5,21 @@ package tv.own.owntv.features.mobile.live
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,19 +29,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
-import kotlinx.coroutines.flow.collectLatest
 import tv.own.owntv.R
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.live.displayLabel
 import tv.own.owntv.features.mobile.kit.LocalSwipeEdges
-import tv.own.owntv.features.mobile.kit.MobileChevron
-import tv.own.owntv.features.mobile.kit.MobileChip
+import tv.own.owntv.features.mobile.kit.MobileChipStrip
 import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileSearchField
 import tv.own.owntv.features.mobile.kit.MobileSheet
-import tv.own.owntv.features.mobile.kit.MobileStrip
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.Neighbour
 import tv.own.owntv.features.mobile.kit.SwipePages
@@ -91,25 +83,12 @@ internal fun CategoryPages(categories: MobileCategories, onSelect: (LiveKey) -> 
 @Composable
 internal fun MobileCategoryStrip(categories: MobileCategories, onSelect: (LiveKey) -> Unit, modifier: Modifier = Modifier) {
     var all by remember { mutableStateOf(false) }
-    val row = rememberLazyListState()
-    val index = categories.items.indexOfFirst { it.key == categories.selected }
-    // Also when the width changes: a turned phone must not leave the chosen category out of sight.
-    LaunchedEffect(index) {
-        if (index >= 0) snapshotFlow { row.layoutInfo.viewportSize.width }.collectLatest { if (it > 0) row.animateScrollToItem(index) }
-    }
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         MobileIconButton(OwnTVIcon.LIST, stringResource(R.string.content_category_browser_title), { all = true }, Modifier.padding(start = 4.dp))
-        MobileStrip(
-            state = row, modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(start = 4.dp, end = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            items(categories.items, key = { it.key.toString() }) { item ->
-                MobileChip(item.displayLabel(categories.allLabel), item.key == categories.selected, { onSelect(item.key) })
-            }
-        }
-        // A chip that does not fit is not drawn, so something has to say that there are more.
-        Box(Modifier.padding(end = 6.dp).size(18.dp)) { if (row.canScrollForward) MobileChevron() }
+        MobileChipStrip(
+            categories.items, categories.items.indexOfFirst { it.key == categories.selected }, { it.displayLabel(categories.allLabel) }, { onSelect(it.key) },
+            Modifier.weight(1f), PaddingValues(start = 4.dp, end = 16.dp),
+        ) { it.key.toString() }
     }
     if (all) {
         MobileSheet(stringResource(R.string.content_category_browser_title), { all = false }) { close ->
