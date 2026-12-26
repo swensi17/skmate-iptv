@@ -28,6 +28,7 @@ tap '^Принять|^Accept|^Agree'; sleep 2; tap 'Добавить плейл�
 adb shell settings put secure show_ime_with_hard_keyboard 1; k 20 20 23; sleep 2; adb shell input text 'http://10.0.2.2:8000/pl.m3u'; sleep 1; k 66; sleep 1; adb shell dumpsys input_method | grep -q 'mInputShown=true' && k 4
 tap 'Начать импорт|Start import'; sleep 2; dump | grep -qE 'Начать импорт|Start import' && k 20 20 20 20 23; sleep 8; shot imported; tap '^Продолжить|^Continue'; sleep 4; tap 'Больше не напоминать|not remind'; until_ skmate 'Канал 1' 15
 if [ $PART = update ]; then
+  adb install -r f/prev.apk && start; sleep 14; until_ prev 'Канал 1' 15; adb shell dumpsys package $P | grep versionName
   tap '^Канал 3'; sleep 2; shot old-list; adb shell dumpsys package $P | grep versionName; adb install -r f/new.apk || { bad=$((bad+1)); echo "  FAIL обновление не встало"; }
   adb shell dumpsys package $P | grep -q "versionName=2.9.21" && echo "  ok   версия 2.9.21" || { bad=$((bad+1)); echo "  FAIL версия"; }
   adb logcat -c; start; sleep 12; until_ after-update 'Канал [1-5]' 20; k 20 20; k 23; sleep 6; k 23; seen "канал после обновления" '/live/'; sleep 9; shot playing; frames "после обновления"; k 4; sleep 2; shot backed
