@@ -143,7 +143,7 @@ export class GuideWriter implements GuideSink {
   constructor(private kv: GuideKv, private readonly pid: string, readonly gen: number = Date.now()) { this.disk = kv; this.briefs = new Briefs(gen, BRIEF_SPARE); }
 
   /** A TV with little room: only short descriptions of the hours ahead, within a fixed size (see [Briefs]). */
-  brief(back = 0): void { this.withDesc = false; this.briefs = new Briefs(this.gen, undefined, back); }
+  brief(back = 0, budget?: number): void { this.withDesc = false; this.briefs = new Briefs(this.gen, budget, back); }
 
   /** The store took neither the whole descriptions nor the short ones: the next guide is to bring short ones alone. */
   lost = false;

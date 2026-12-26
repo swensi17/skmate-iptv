@@ -22,13 +22,25 @@ class Tight extends MemoryKv {
 describe("short descriptions within a fixed size", () => {
   it("drop the far hours when there are too many, never what is on", () => {
     const b = new Briefs(now, 60_000);
-    for (let c = 0; c < 40; c++) for (let h = 0; h < 24; h++) b.add(`c${c}`, prog(h));
+    for (let c = 0; c < 40; c++) for (let h = 0; h < 24; h++) b.add(`c${c}`, prog(h, `${c} ${h} ${"о".repeat(300)}`));
     expect(b.size).toBeLessThanOrEqual(60_000);
     expect(b.until).toBeLessThan(now + 24 * H);
     expect(b.records().some((r) => r.slot === Math.floor(now / SLOT_MS) && r.rows.size > 0)).toBe(true);
     let on = 0;
     for (const r of b.records()) r.rows.forEach((flat) => { if (flat.indexOf(now) >= 0) on++; });
     expect(on).toBe(40);
+  });
+  it("reach half a day ahead with 1253 channels, as in the guides of the viewers (#5286)", () => {
+    const b = new Briefs(now);
+    // As measured in it999 and iptvx.one: 24 000-33 000 programmes a day, 4 of 5 with a text of about 300, half of them repeated.
+    for (let c = 0; c < 1253; c++) for (let h = 0; h < 24; h++) if ((c + h) % 5) b.add(`c${c}`, prog(h, `${c >> 1} ${h} ${"о".repeat(290)}`));
+    expect(b.size).toBeLessThanOrEqual(2_000_000);
+    expect(b.until).toBeGreaterThanOrEqual(now + 12 * H);
+  });
+  it("counts a text that repeats once", () => {
+    const b = new Briefs(now);
+    for (let c = 0; c < 50; c++) b.add(`c${c}`, prog(0));
+    expect(b.size).toBe(300);
   });
   it("are cut to a few sentences", () => {
     const b = new Briefs(now);
@@ -41,7 +53,7 @@ describe("a guide on a TV with little room", () => {
   const write = async (kv: MemoryKv, brief: boolean) => {
     const w = new GuideWriter(kv, "p", now);
     if (brief) w.brief();
-    for (let c = 0; c < 20; c++) for (let h = 0; h < 24; h++) w.add(`c${c}`, prog(h));
+    for (let c = 0; c < 20; c++) for (let h = 0; h < 24; h++) w.add(`c${c}`, prog(h, `${c} ${h} ${"о".repeat(300)}`));
     return { w, meta: await w.commit(new Map([["a", "c1"]]), new Map(), now, 1) };
   };
   it("tells about what is on and what follows", async () => {

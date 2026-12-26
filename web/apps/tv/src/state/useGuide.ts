@@ -8,7 +8,7 @@ import { distinctGuides, parseM3UChunked } from "@skmate/core";
 import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { resolveArchiveZone, setArchiveZone, type Channel } from "@skmate/core";
 import {
-  BASE_AHEAD_MS, BRIEF_AHEAD_MS, clearStoredGuide, DAY_MS, GuideCache, GuideData, guidesForPlaylist, GuideWriter, MEMORY_PAST_MS, MemoryKv,
+  BASE_AHEAD_MS, BRIEF_AHEAD_MS, BRIEF_BUDGET_OLD, clearStoredGuide, DAY_MS, GuideCache, GuideData, guidesForPlaylist, GuideWriter, MEMORY_PAST_MS, MemoryKv,
   copyGuide, isQuotaError, packText, unpackNow, unpackText, openGuideKv, readGuideMeta, STORED_PAST_MS, syncGuides, syncGuidesOn, WorkerLost, type WorkerLike, type EpgSource, type GuideKv, type GuideMeta, type SourceOutcome,
 } from "@skmate/epg";
 import { t } from "../i18n";
@@ -442,7 +442,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       const span = descSpan(at, settings.epgEvery);
       writer.descFrom = span.from;
       writer.descUntil = span.until;
-      if (kept.brief) { const back = reach - STORED_PAST_MS; writer.brief(back); writer.descFrom = at - back; writer.descUntil = at + BRIEF_AHEAD_MS; }
+      if (kept.brief) { const back = reach - STORED_PAST_MS; writer.brief(back, OLD_TV ? BRIEF_BUDGET_OLD : undefined); writer.descFrom = at - back; writer.descUntil = at + BRIEF_AHEAD_MS; }
       const worker = await guideWorker();
       const order: Parameters<typeof syncGuidesOn>[1] = {
         sources, channels, now: at, open: restingOpener(guardedOpener(guideOpener(settings.proxy), () => activeId.current !== pid), byHand), isCancelled: () => activeId.current !== pid,
@@ -604,7 +604,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       || (m !== null && persistent && (again.current || descsNever(m, kept.brief)))
       || (m === null && !persistent && !syncedThisRun && shortOld(active.id))
       // Short descriptions reach only as far as they went in.
-      || (m !== null && persistent && kept.brief && settings.epgEvery !== 0 && descsOver(m))
+      || (m !== null && persistent && (kept.brief || m.descTo !== undefined) && settings.epgEvery !== 0 && descsOver(m))
       // A guide kept from before 2.6.3 (or for a playlist with a shallower archive) lacks the archive's days.
       || (m !== null && persistent && !OLD_TV && (m.past ?? STORED_PAST_MS) < Math.max(kept.past, reach))
       // What is kept has run out (a week's guide on the next Monday): the sources have the new one, and it came only by
