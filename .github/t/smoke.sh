@@ -53,7 +53,7 @@ elif [ $PART = arch ]; then
   for i in 1 2 3 4; do dump >/dev/null; tap '^Канал 1 '; sleep 4; b=$(plays); k 166; sleep 5; [ $(plays) -gt $b ] && { echo "  ok   пульт слушается, попытка $i"; break; }; shot "deaf$i"; k 4; sleep 3; k 22; sleep 3; shot "list$i"; done
   sleep 6; shot full2; frames "шифр"
   for w in 1.2 0.4 2; do
-    k 23; sleep $w; k 23; sleep 4; shot "guide$w"; k 21; sleep 2; shot "left$w"; k 23; sleep 9; shot "archive$w"
+    k 23; sleep $w; k 23; sleep 4; shot "guide$w"; k 23; sleep 1; k 21; sleep 1; shot "left$w"; k 23; sleep 9; shot "archive$w"
     grep -q 'offset=-' srv.txt && break; sleep 8
   done
   if ! grep -q 'offset=-' srv.txt; then k 89; k 89; k 89; sleep 9; shot rewind; fi
@@ -71,7 +71,7 @@ else
   k 4; sleep 4; shot pane0; frames "окошко после выхода"; k 19; sleep 9; shot pane; frames "окошко соседнего"
   echo "pane restart" ; adb shell am force-stop $P; start; sleep 14; popups; tap '^Канал 1 '; k 23; sleep 5; [ $(adb shell dumpsys window windows | grep -c mCurrentFocus) -gt 0 ]; k 20; sleep 13; shot pane-silent; frames "окошко, сервер молчит"
 fi
-lg > out/live.txt; cut -c1-230 out/live.txt | head -260; grep offset= srv.txt | head -5
+grep 'offset=' srv.txt | head -6 | sed 's/^/  srv /'; lg > out/live.txt; cut -c1-230 out/live.txt | head -260; grep offset= srv.txt | head -5
 echo ------ server; cp srv.txt out/ 2>/dev/null; grep -v ':8000' srv.txt | awk '!/ask .live.*m3u8/ || c[$2 $5 $6]++<4' | head -90
 adb logcat -d -b crash > out/crash.txt; grep -q "$P" out/crash.txt && { head -40 out/crash.txt; bad=$((bad+1)); }
 echo "bad=$bad"; exit $bad
