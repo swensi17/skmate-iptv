@@ -1,5 +1,5 @@
 import type { DrmChannel, DrmProgramme } from "../contract";
-import { clock, day, el, show, text } from "../dom";
+import { clock, day, el, flag, show, text } from "../dom";
 import type { Ctx, Page, Room } from "../page";
 import { makeReader, type Reader } from "../reader";
 import { channelMenu } from "./channel";
@@ -11,7 +11,7 @@ const ASK_MS = 90;
 const AHEAD = 47 * HOUR;
 
 interface Cell { box: HTMLElement; p: DrmProgramme | null; from: number; to: number }
-interface Line { box: HTMLElement; name: HTMLElement; track: HTMLElement; cells: Cell[]; used: number; i: number }
+interface Line { box: HTMLElement; logo: HTMLElement; src: string; name: HTMLElement; track: HTMLElement; cells: Cell[]; used: number; i: number }
 interface Kept { from: number; to: number; list: readonly DrmProgramme[] }
 
 /**
@@ -25,6 +25,8 @@ export function guidePage(ctx: Ctx, key: string): Page {
   let root: HTMLElement | null = null, hours: HTMLElement[] = [], nowLine: HTMLElement, title: HTMLElement, time: HTMLElement, story: Reader;
   let lines: Line[] = [];
   let span = 4 * HALF;
+  /** Room for the channels' pictures: not on an upright phone. */
+  let wide = true;
   let at = Math.max(0, indexIn(ctx, cat(), ctx.host.play().id));
   let top = 0;
   let t = Date.now(), left = Math.floor(t / HALF) * HALF;
@@ -54,6 +56,7 @@ export function guidePage(ctx: Ctx, key: string): Page {
     l.used = 0;
     if (c) {
       text(l.name, c.name);
+      if (l.src !== c.logo) { l.src = ""; l.logo.className = "d-logo"; l.logo.style.backgroundImage = "none"; }
       const k = kept[`$${c.id}`], list = k ? k.list : [];
       let end = left;
       for (let n = 0; n < list.length; n++) {
@@ -67,6 +70,16 @@ export function guidePage(ctx: Ctx, key: string): Page {
       if (end < left + span) cell(l, null, end, left + span, end === left && k ? w.noGuide : "");
     }
     for (let n = l.used; n < l.cells.length; n++) show((l.cells[n] as Cell).box, false);
+  };
+  /** The channels' pictures, once the cursor rests; a page without a single one gives their room to the names. */
+  const pictures = (): void => {
+    lines.forEach((l) => {
+      const c = channel(l.i), src = (c && wide && ctx.prefs.get().logos && c.logo) || "";
+      if (l.src === src) return;
+      l.src = src;
+      l.logo.className = src ? "d-logo art" : "d-logo";
+      l.logo.style.backgroundImage = src ? `url("${src.replace(/["\\\n]/g, encodeURIComponent)}")` : "none";
+    });
   };
   const tell = (c: DrmChannel | undefined, p: DrmProgramme | null): void => {
     const mine = ++turn;
@@ -90,6 +103,7 @@ export function guidePage(ctx: Ctx, key: string): Page {
   const rest = (): void => {
     timer = null;
     if (!root) return;
+    pictures();
     const want: string[] = [];
     lines.forEach((l) => { const c = channel(l.i), k = c && kept[`$${c.id}`]; if (c && (!k || k.from > left || k.to < left + span)) want.push(c.id); });
     if (want.length) {
@@ -110,6 +124,7 @@ export function guidePage(ctx: Ctx, key: string): Page {
     picked = null;
     hours.forEach((h, k) => { text(h, clock(left + k * HALF)); show(h, k * HALF < span); h.style.left = `${((k * HALF) / span) * 100}%`; });
     lines.forEach((l, k) => write(l, top + k));
+    flag(root as HTMLElement, "pics", wide && ctx.prefs.get().logos && lines.some((l) => { const c = channel(l.i); return !!c && !!c.logo; }));
     const now = Date.now();
     show(nowLine, now > left && now < left + span);
     nowLine.style.left = `${((now - left) / span) * 100}%`;
@@ -164,10 +179,10 @@ export function guidePage(ctx: Ctx, key: string): Page {
         }
         const g = root as HTMLElement, s = g.style, px = (n: number): number => Math.round(n * em);
         s.left = `${r.x}px`; s.top = `${r.y}px`; s.width = `${r.w}px`; s.height = `${r.h}px`;
-        span = (r.h > r.w ? 2 : 4) * HALF;
+        wide = r.w >= r.h; span = (wide ? 4 : 2) * HALF;
         const head = px(1.5), under = Math.min(px(9.8), Math.round(r.h * 0.36)), room = r.h - head - under;
         const n = Math.max(1, Math.min(9, Math.floor(room / px(2.3)))), high = Math.floor(room / n);
-        while (lines.length < n) { const box = el("d-g-row", g); const name = el("d-g-name", box), track = el("d-g-track", box); name.setAttribute("dir", "auto"); lines.push({ box, name, track, cells: [], used: 0, i: -1 }); }
+        while (lines.length < n) { const box = el("d-g-row", g); const name = el("d-g-name", box), logo = el("d-logo", box), track = el("d-g-track", box); name.setAttribute("dir", "auto"); lines.push({ box, logo, src: "", name, track, cells: [], used: 0, i: -1 }); }
         while (lines.length > n) g.removeChild((lines.pop() as Line).box);
         lines.forEach((l, k) => { const b = l.box.style; b.top = `${head + k * high}px`; b.height = `${high}px`; b.lineHeight = `${high - 2}px`; });
         const f = title.parentNode as HTMLElement;
