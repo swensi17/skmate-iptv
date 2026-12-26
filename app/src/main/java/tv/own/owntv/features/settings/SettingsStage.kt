@@ -766,7 +766,7 @@ fun androidx.compose.foundation.layout.ColumnScope.PanelChoices(picker: PanelPic
     val recommended = help?.choices?.getOrNull(help.recommended)
     val first = remember { FocusRequester() }
     val search = remember { FocusRequester() }
-    val list = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = (selIndex - 2).coerceAtLeast(0))
+    val list = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = rowAbove(selIndex))
     androidx.compose.runtime.LaunchedEffect(Unit) {
         // The list is composed in the frame the row is clicked; focus it once it is placed.
         kotlinx.coroutines.delay(60)
