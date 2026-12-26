@@ -2,9 +2,10 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/ho
 import { comparer } from "../state/collate";
 import type { Movie, Show, VodCategory } from "@skmate/core";
 import { StageIcon } from "./GroupIcon";
-import { focusFirst, Icon, Menu, MenuItem, useLayout, useOwnBack, VirtualList } from "@skmate/ui";
+import { focusFirst, Icon, isBack, Menu, MenuItem, typingOwnsBack, useLayout, useOwnBack, VirtualList } from "@skmate/ui";
 import { t } from "../i18n";
 import type { VodKind, VodSource } from "../state/library";
+import { foldersOf, type Folder } from "../state/folders";
 import type { Progress } from "../state/progress";
 import { hueOf, monogram } from "../text";
 import { LoadingState } from "./Spinner";
@@ -77,9 +78,10 @@ export function sorted(items: Item[], sort: Sort): Item[] {
  * Where the viewer was on Films and on Series: the category, the order and the poster last opened. OK on a cinema
  * card opens a channel over this screen; Back then lands on that same poster, not on the search.
  */
-const place: Record<VodKind, { cat: string | null; sort: Sort; focus: string | null }> = {
-  movie: { cat: null, sort: "provider", focus: null },
-  series: { cat: null, sort: "provider", focus: null },
+/** [inside]: a folder is open (or "all films"), where the playlist's groups are shown as folders first. */
+const place: Record<VodKind, { cat: string | null; sort: Sort; focus: string | null; inside: boolean }> = {
+  movie: { cat: null, sort: "provider", focus: null, inside: false },
+  series: { cat: null, sort: "provider", focus: null, inside: false },
 };
 
 export function VodView(p: {
@@ -94,6 +96,8 @@ export function VodView(p: {
   const [cats, setCats] = useState<VodCategory[]>([]);
   const [cat, setCatNow] = useState<string | null>(place[p.kind].cat);
   const setCat = (c: string | null) => { place[p.kind].cat = c; setCatNow(c); };
+  const [inside, setInsideNow] = useState(place[p.kind].inside);
+  const setInside = (on: boolean) => { place[p.kind].inside = on; setInsideNow(on); };
   const [items, setItems] = useState<Item[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const shownOf = useRef("");
@@ -108,14 +112,14 @@ export function VodView(p: {
   useEffect(() => { const id = setTimeout(() => setSettled(query), TYPING_PAUSE_MS); return () => clearTimeout(id); }, [query]);
 
   useEffect(() => {
-    setCatNow(place[p.kind].cat); setCats([]);
+    setCatNow(place[p.kind].cat); setInsideNow(place[p.kind].inside); setCats([]);
     let live = true;
     p.source?.categories(p.kind).then((list) => {
       if (!live) return;
       setCats(list);
       // Another playlist: the category chosen in the one before is not here, and its list was empty under "All films".
       const chosen = place[p.kind].cat;
-      if (chosen !== null && list.length > 0 && !list.some((c) => c.id === chosen)) { place[p.kind].focus = null; setCat(null); }
+      if (chosen !== null && list.length > 0 && !list.some((c) => c.id === chosen)) { place[p.kind].focus = null; setCat(null); setInside(false); }
     }, () => { if (live) setCats([]); });
     return () => { live = false; };
   }, [p.source, p.kind]);
@@ -163,6 +167,48 @@ export function VodView(p: {
   const grid = compact && size.w > 0 ? posterGrid(size.w, size.fs) : null;
   const perRow = grid?.perRow ?? PER_ROW;
   const rowH = grid ? wholeRows(grid.rowH, size.h) : ROW_H;
+  const asFolders = !!p.source?.folders && cats.length > 1;
+  const folders = useMemo(() => (asFolders && !inside && cat === null && settled.trim() === "" && items ? foldersOf(items, cats, allLabel) : null),
+    [asFolders, inside, cat, settled, items, cats, allLabel]);
+  const folderRows = useMemo(() => {
+    const out: Folder[][] = [];
+    for (let i = 0; folders && i < folders.length; i += perRow) out.push(folders.slice(i, i + perRow));
+    return out;
+  }, [folders, perRow]);
+  /** The folder left last: the focus goes back to it. */
+  const left = useRef<string | null>(null);
+  const openFolder = (f: Folder) => {
+    place[p.kind].focus = null; left.current = `vod-folder-${f.id ?? ""}`;
+    setCat(f.id); setInside(true);
+    entered.current = true;
+  };
+  const entered = useRef(false);
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!entered.current || folders || items === null || items.length === 0) return;
+    entered.current = false;
+    setTimeout(() => root.current?.querySelector<HTMLElement>(".vod-main .vlist .poster")?.focus(), 0);
+  }, [items, folders, cat]);
+  // Back from a folder: to the folders, not out of Films.
+  const toFolders = useRef<(() => boolean) | null>(null);
+  toFolders.current = () => {
+    if (!asFolders || (!inside && settled.trim() === "")) return false;
+    place[p.kind].focus = null; back.current = null;
+    setQuery(""); setSettled(""); setCat(null); setInside(false);
+    const id = left.current ?? "vod-folder-";
+    setTimeout(() => focusFirst(document, id), 60);
+    return true;
+  };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const box = root.current;
+      if (!isBack(e) || !box || typingOwnsBack() || !box.contains(document.activeElement) || document.querySelector("[data-modal]")) return;
+      if (document.activeElement instanceof HTMLInputElement && e.key === "Backspace") return;
+      if (toFolders.current?.()) { e.preventDefault(); e.stopImmediatePropagation(); }
+    };
+    document.addEventListener("keydown", onKey, true);
+    return () => document.removeEventListener("keydown", onKey, true);
+  }, []);
   const rows = useMemo(() => {
     const out: Item[][] = [];
     for (let i = 0; i < shown.length; i += perRow) out.push(shown.slice(i, i + perRow));
@@ -182,7 +228,7 @@ export function VodView(p: {
     : (settled.trim() ? t("vodNoSeriesFound", { q: settled.trim() }) : t("vodNoSeries"));
 
   return (
-    <div class="screen vod">
+    <div class="screen vod" ref={root}>
       <h2>{t(p.kind === "movie" ? "navMovies" : "navSeries")}</h2>
       {/* The search first on the left, then the order: one row over the categories and the posters, all 56 high. */}
       <div class="toolbar vod-tools">
@@ -216,6 +262,26 @@ export function VodView(p: {
           ) : null}
           {items === null ? (
             <LoadingState class="vod-state" title={t("playlistLoading")} />
+          ) : folders ? (
+            <VirtualList
+              key={`${p.kind}|folders|${grid ? `${perRow}.${size.h}` : ""}`} items={folderRows}
+              initialIndex={Math.max(0, folderRows.findIndex((r) => r.some((f) => `vod-folder-${f.id ?? ""}` === left.current)))}
+              rowHeight={rowH} height={resume.length > 0 ? rowH : grid ? size.h : LIST_H} toTop={compact ? t("homeToTop") : undefined}
+              idOf={(r) => `vod-folders-${r[0]?.id ?? ""}`}
+              renderRow={(r) => (
+                <div class="poster-row">
+                  {r.map((f) => (
+                    <button class="poster" key={f.id ?? ""} data-focus={`vod-folder-${f.id ?? ""}`} onClick={() => openFolder(f)}>
+                      <span class="poster-frame">
+                        <Poster src={f.poster} name={f.name} />
+                        <span class="poster-year">{f.count}</span>
+                      </span>
+                      <span class="poster-name">{f.name}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            />
           ) : rows.length === 0 ? (
             // Android a3d4cabf VodEmptyState, larger and without the circle: the mark, a short line, the hint, in the middle.
             <div class="empty-idle state vod-state">
@@ -250,7 +316,7 @@ export function VodView(p: {
       </div>
       {picking ? (
         <CatMenu all={allLabel} cats={cats} cat={cat}
-          onPick={(id) => { setCat(id); setPicking(false); setTimeout(() => focusFirst(document, "vod-cat-pick"), 0); }}
+          onPick={(id) => { setCat(id); setInside(true); setPicking(false); setTimeout(() => focusFirst(document, "vod-cat-pick"), 0); }}
           onClose={() => { setPicking(false); setTimeout(() => focusFirst(document, "vod-cat-pick"), 0); }} />
       ) : null}
       {sorting ? <SortMenu sort={sort} onPick={(x) => { setSort(x); setSorting(false); setTimeout(() => focusFirst(document, "vod-sort"), 0); }}
