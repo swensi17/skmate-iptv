@@ -36,7 +36,7 @@ def data():
             for (t,) in c.execute("select name from sqlite_master where type='table' and sql not like '%VIRTUAL%'").fetchall():
                 if not re.search('fts|room_master|android_meta|sqlite_|epg_prog',t): r[t]=c.execute(f'select count(*) from "{t}"').fetchone()[0]
         except sqlite3.Error as e: r[f]=str(e)
-    s=adb('exec-out',f'cat {D}/files/datastore/owntv_settings.preferences_pb',out=True); return r,s
+    s=adb('exec-out',f'cat {D}/files/datastore/owntv_settings.preferences_pb',out=True); print('  files',sh(f'ls -l {D}/files/datastore'),flush=True); return r,s
 def same(a,b):
     lost={t:(n,b[0].get(t)) for t,n in a[0].items() if isinstance(n,int) and n>0 and (b[0].get(t) or 0)<n and 'work' not in t.lower() and 'sync' not in t.lower()}
     return not lost and b'ui_zoom_percent' in b[1] and b'live_keys' in b[1],lost
@@ -123,6 +123,10 @@ def c_spoilt():
         press('^(done|ok|close)[|]',8); stop(); start()
     ok('spoilt: a good file replaces it',ver()==TO,'downloads',len(served())-n); 
     if ver()==TO: after()
+def c_killed():
+    # what a process killed between the two steps of saving leaves: the finished copy, no file
+    F=f'{D}/files/datastore/owntv_settings.preferences_pb'; sh(f'mv {F} {F}.tmp'); adb('logcat','-c'); start(); time.sleep(14); shot('killed-old'); say('  the old version shows',see('Условия|^(Ваши каналы|Все каналы)',20)); stop(); say('  left',sh(f'ls -l {D}/files/datastore'))
+    fresh(); sh(f'mv {F} {F}.tmp'); say(adb('install','-r',f'up/{TO}.apk')); start(); time.sleep(14); shot('killed-new'); say('  the new version shows',see('Условия|^(Ваши каналы|Все каналы)',20)); after()
 def c_empty(): mode(cut=.000001); card(); see('Не удалось|пуст',60); shot('empty'); works('nothing came'); mode(); press('^Попробовать ещё раз'); time.sleep(3); accept() or (press('^Установить',60) and accept()); after()
 def asks():
     # the answer kept from the starts before is let go: this start asks, as the first one three hours later does
