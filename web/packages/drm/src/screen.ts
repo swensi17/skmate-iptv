@@ -6,6 +6,7 @@ import { makeList } from "./list";
 import type { Hint, Page, Side } from "./page";
 import type { Prefs } from "./prefs";
 import { makeReader } from "./reader";
+import { makeTicker, type Ticker } from "./ticker";
 import type { WordKey, Words } from "./strings";
 
 /** The words beside the list wait this long for the cursor to rest. */
@@ -52,8 +53,8 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   const sText = makeReader(side, "d-s-text");
   const sNext = el("d-s-next", side);
   const foot = el("d-foot", panel);
-  const nexts: Array<{ box: HTMLElement; time: HTMLElement; name: HTMLElement }> = [];
-  for (let i = 0; i < NEXT_MOST; i++) { const x = el("", sNext); x.setAttribute("dir", "auto"); nexts.push({ box: x, time: el("", x, "b"), name: el("", x, "span") }); }
+  const nexts: Array<{ line: Ticker; box: HTMLElement; time: HTMLElement; name: HTMLElement }> = [];
+  for (let i = 0; i < NEXT_MOST; i++) { const x = el("", sNext); x.setAttribute("dir", "auto"); const line = makeTicker(x); nexts.push({ line, box: x, time: el("", line.inner, "b"), name: el("", line.inner, "span") }); }
   [titles, sTitle].forEach((x) => x.setAttribute("dir", "auto"));
   let wants: FitWants | null = null;
   let logos = true;
@@ -98,6 +99,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
     };
     if (now) run(); else rest = setTimeout(run, SIDE_REST_MS);
   };
+  const quiet = (): void => { sText.stop(); nexts.forEach((x) => x.line.stop()); };
   /** The words' own place, or the list's; on an upright screen the two together. */
   const wordsAt = (f: Fit): Place => (!telling ? f.side : f.tall ? { x: f.list.x, y: f.list.y, w: f.list.w, h: f.side.y + f.side.h - f.list.y } : f.list);
   const cover = (): void => { const on = !(page && page.own) && (!fit || !fit.column || telling || words2); show(side, on); show(card, on && !!fit && !!fit.column && !telling); };
@@ -109,12 +111,12 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
     const line = Math.round(1.24 * em), one = Math.round(1.4 * em), gap = Math.round(0.5 * em);
     let fits = Math.min(NEXT_KEPT, next.length);
     while (fits > 0 && h - taken < fits * one + gap + (fits > 1 ? 2 * line : 0)) fits--;
-    const told = sText.fit(h - taken - (fits > 0 ? fits * one + gap : 0), line, 9.2 * em, !telling && !!wants && !wants.window);
+    const told = sText.fit(h - taken - (fits > 0 ? fits * one + gap : 0), line, 9.2 * em, telling);
     const from = taken + told + (told > 0 ? gap : 0);
     if (fits > 0) fits = Math.max(fits, Math.min(NEXT_MOST, next.length, Math.floor((h - from) / one)));
     nexts.forEach((x, i) => {
       const words = i < fits ? next[i] || "" : "";
-      show(x.box, i < fits); text(x.time, words.slice(0, 5)); text(x.name, words.slice(5));
+      show(x.box, i < fits); text(x.time, words.slice(0, 5)); text(x.name, words.slice(5)); x.line.run(words);
     });
     show(sNext, fits > 0);
     sNext.style.top = `${from}px`;
@@ -260,7 +262,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
       page = null;
       if (telling) { telling = false; arrange(true); }
       turn++;
-      sText.stop();
+      quiet();
       if (rest !== null) clearTimeout(rest);
       show(panel, false);
       calls.picture(null);
@@ -322,7 +324,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
       const now = clock(Date.now(), true);
       text(time, now.slice(0, 5)); text(seconds, now.slice(5));
     },
-    stop(): void { list.stop(); sText.stop(); if (rest !== null) clearTimeout(rest); },
+    stop(): void { list.stop(); quiet(); if (rest !== null) clearTimeout(rest); },
   };
   return self;
 }
