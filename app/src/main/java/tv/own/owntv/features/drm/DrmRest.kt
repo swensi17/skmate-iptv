@@ -68,9 +68,8 @@ internal class DrmMemory(context: Context, private val short: () -> Unit) : Comp
     @Suppress("DEPRECATION") // Boxes with older Android are told by it
     override fun onTrimMemory(level: Int) {
         // UI_HIDDEN is every press of Home, not a shortage.
-        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW && level != ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
-            short()
-        }
+        val home = level == ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN
+        if (!home && level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) short()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) = Unit
