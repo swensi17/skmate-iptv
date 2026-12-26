@@ -172,7 +172,8 @@ fun LiveScreen(
     val sortMode by vm.sortMode.collectAsStateWithLifecycle()
     val livePreviewSetting by vm.livePreviewEnabled.collectAsStateWithLifecycle()
     val channels = vm.channels.collectAsLazyPagingItems()
-    val moveState by vm.moveState.collectAsStateWithLifecycle()
+    val anyMove by vm.moveState.collectAsStateWithLifecycle()
+    val moveState = anyMove?.takeUnless { it.overPlayer }
     val categoryMoveState by vm.categoryMoveState.collectAsStateWithLifecycle()
 
     // Current programme title for each loaded channel (id → title), against the stored guide. Drives
@@ -1673,8 +1674,8 @@ fun LiveScreen(
             isFavorite = favoriteIds.contains(ch.id),
             epgMatchManual = vm.currentEpgMatch(ch) != null,
             epgShiftMinutes = vm.currentEpgShift(ch),
-            canMove = selectedKey is LiveKey.Folder || selectedKey is LiveKey.Custom ||
-                selectedKey == LiveKey.Favorites || selectedKey == LiveKey.All,
+            canMove = selectedKey.keepsOwnOrder(),
+            canCopy = selectedKey.leadsToCategory(),
             isHistory = selectedKey == LiveKey.History,
             onToggleFavorite = { vm.toggleFavorite(ch); contextChannel = null },
             onRename = { renaming = ch; contextChannel = null },
@@ -1867,7 +1868,7 @@ fun LiveScreen(
             itemNames = ms.items.map { it.name },
             activeIndex = ms.activeIndex,
             onMove = vm::move,
-            onCommit = vm::commitMove,
+            onCommit = { vm.commitMove() },
             onCancel = vm::cancelMove,
         )
     }
@@ -1918,6 +1919,7 @@ private fun ChannelContextMenu(
     subtitle: String?,
     isFavorite: Boolean,
     canMove: Boolean,
+    canCopy: Boolean,
     isHistory: Boolean,
     epgMatchManual: Boolean,
     epgShiftMinutes: Int?,
@@ -2003,6 +2005,8 @@ private fun ChannelContextMenu(
         add(MenuAction("epg_offset", stringResource(R.string.content_epg_time_offset), OwnTVIcon.CLOCK, group = guide, onClick = onEpgOffset))
         if (canMove) {
             add(MenuAction("move", stringResource(R.string.content_move), OwnTVIcon.MOVE, group = organise, onClick = onMove))
+        }
+        if (canCopy) {
             add(MenuAction("move_to_category", stringResource(R.string.content_move_to_category), OwnTVIcon.FOLDER, group = organise, onClick = onMoveToCategory))
         }
         if (onRemoveFromCategory != null) {
@@ -2367,7 +2371,7 @@ private const val GUIDE_AFTER_SHEET_MS = 350L
 
 /**
  * The held-OK menu of a channel in the player's channel panel: the same menu and the same dialogs as on the
- * channels screen. Only reordering by hand is left to that screen, where the list can be moved in place.
+ * channels screen, putting the channel elsewhere in its list included.
  */
 @Suppress("FunctionNaming", "LongMethod")
 @Composable
@@ -2411,7 +2415,8 @@ internal fun PlayerChannelMenu(
             isFavorite = channel.id in favoriteIds,
             epgMatchManual = vm.currentEpgMatch(channel) != null,
             epgShiftMinutes = vm.currentEpgShift(channel),
-            canMove = false,
+            canMove = categoryKey.keepsOwnOrder(),
+            canCopy = categoryKey.leadsToCategory(),
             isHistory = categoryKey == LiveKey.History,
             onToggleFavorite = { then { vm.toggleFavorite(channel) } },
             onRename = { step = PlayerMenuStep.RENAME },
@@ -2438,8 +2443,8 @@ internal fun PlayerChannelMenu(
             } else {
                 null
             },
-            onMove = {},
-            onMoveToCategory = { if (originKey != null) step = PlayerMenuStep.MOVE },
+            onMove = { step = PlayerMenuStep.ORDER },
+            onMoveToCategory = { step = PlayerMenuStep.MOVE },
             onRemoveFromHistory = { then { vm.removeFromHistory(channel.id) } },
             onRemoveFromCategory = (categoryKey as? LiveKey.Custom)?.let { k ->
                 { then { vm.removeFromCustomCategory(channel, k) } }
@@ -2496,6 +2501,7 @@ internal fun PlayerChannelMenu(
             },
             onDismiss = onDone,
         )
+        PlayerMenuStep.ORDER -> PlayerChannelOrder(vm, channel, categoryKey, onDone)
         PlayerMenuStep.MOVE -> if (creatingCategory) {
             TextInputDialog(
                 title = stringResource(R.string.settings_customize_new_category_title),
@@ -2505,14 +2511,14 @@ internal fun PlayerChannelMenu(
                 onConfirm = { vm.createCustomCategory(it); creatingCategory = false },
                 onDismiss = { creatingCategory = false },
             )
-        } else if (originKey != null) {
+        } else {
             MoveToCategoryDialog(
                 moveTargets = moveTargets.filterNot { it.id == originKey },
                 originName = categoryTitle,
                 onNewCategory = { creatingCategory = true },
                 onMove = { targetId, keepInOrigin ->
                     val key = CustomizeKeys.channel(channel)
-                    then { vm.moveToCategory(key, channel.id, originKey, targetId, keepInOrigin) }
+                    then { vm.moveToCategory(key, channel.id, originKey, targetId, keepInOrigin || originKey == null) }
                 },
                 onDismiss = onDone,
             )
@@ -2521,4 +2527,4 @@ internal fun PlayerChannelMenu(
 }
 
 /** What [PlayerChannelMenu] shows: the menu itself, or the dialog one of its items opened. */
-private enum class PlayerMenuStep { MENU, RENAME, LOGO, MATCH, OFFSET, CATCHUP, SCHEDULE, MOVE }
+private enum class PlayerMenuStep { MENU, RENAME, LOGO, MATCH, OFFSET, CATCHUP, SCHEDULE, ORDER, MOVE }

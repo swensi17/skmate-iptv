@@ -470,7 +470,13 @@ class LiveViewModel(
     }
 
 
-    data class ChannelMoveState(val items: List<ChannelEntity>, val activeIndex: Int, val contextKey: String)
+    /** [overPlayer]: asked for in the list over the picture, which shows it instead of the channels screen. */
+    data class ChannelMoveState(
+        val items: List<ChannelEntity>,
+        val activeIndex: Int,
+        val contextKey: String,
+        val overPlayer: Boolean = false,
+    )
     private val _moveState = MutableStateFlow<ChannelMoveState?>(null)
     val moveState: StateFlow<ChannelMoveState?> = _moveState.asStateFlow()
 
@@ -3107,8 +3113,8 @@ class LiveViewModel(
             historyLimit = historyLimit.value,
         )
 
-    fun enterMoveMode(channel: ChannelEntity, key: LiveKey) {
-        viewModelScope.launch {
+    fun enterMoveMode(channel: ChannelEntity, key: LiveKey, overPlayer: Boolean = false): Job {
+        return viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
             val contextKey = when (key) {
                 is LiveKey.Folder -> folderContextKeys.value[key.id] ?: return@launch
@@ -3125,7 +3131,7 @@ class LiveViewModel(
             }
             val idx = items.indexOfFirst { it.id == channel.id }
             if (idx < 0) return@launch
-            _moveState.value = ChannelMoveState(items, idx, contextKey)
+            _moveState.value = ChannelMoveState(items, idx, contextKey, overPlayer)
             // Manual order is only visible in playlist order, so Move switches the list to it — but that
             // is a means, not a choice the user made. Remember what they had so Cancel can put it back.
             sortBeforeMove = sortMode.value
@@ -3146,11 +3152,12 @@ class LiveViewModel(
         _moveState.value = s.copy(items = list, activeIndex = to)
     }
 
-    fun commitMove() {
-        val s = _moveState.value ?: return
+    /** The job ends once the order is stored. */
+    fun commitMove(): Job? {
+        val s = _moveState.value ?: return null
         _moveState.value = null
         sortBeforeMove = null // the new order IS playlist order — staying on it is the point
-        viewModelScope.launch {
+        return viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
             contentOrderDao.replaceContext(
                 profileId = pid,
