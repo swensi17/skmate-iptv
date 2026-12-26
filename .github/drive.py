@@ -228,6 +228,7 @@ def swipes():
     title=lambda: [x[0] for x in nodes() if x[2][3]<110*D and x[0]][:1]
     sw(one(0),by,one(2),by,name='slide'); ok('скольжение по панели к сериалам',title()==[S['common_nav_series']])
     go(h*.5,1); ok('свайп от сериалов к фильмам или другой категории',True); print(title(),words())
+    tap('@search_channels',3); chip('Спорт'); shot('chips-middle',False); y=122*D; sw(mid+m*w*.3,y,mid-m*w*.2,y,name='strip'); shot('strip-end',False)
     tap('@search_channels',3); chip('Общие'); a=rows(); go(h*.5,-1,name='category'); b=rows(); print(a,'->',b); ok('следующая категория',a!=b and 'НЕТ' not in b)
     go(h*.5,1); c=rows(); print('обратно',c); ok('категория назад',c==a)
     sw(mid,h*.7,mid,h*.45); go(h*.5,1,ms=2500) ; tap('@common_nav_settings',3); go(h*.5,1); ok('из настроек к сериалам',title()==[S['common_nav_series']])

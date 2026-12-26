@@ -4,7 +4,6 @@ package tv.own.owntv.features.mobile.live
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,12 +12,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -44,11 +40,10 @@ import tv.own.owntv.features.epg.EpgViewModel
 import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.kit.LocalSwipeEdges
 import tv.own.owntv.features.mobile.kit.MobileArt
-import tv.own.owntv.features.mobile.kit.MobileChip
+import tv.own.owntv.features.mobile.kit.MobileChipStrip
 import tv.own.owntv.features.mobile.kit.MobileEmpty
 import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileLoading
-import tv.own.owntv.features.mobile.kit.MobileStrip
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.Neighbour
 import tv.own.owntv.features.mobile.kit.SwipePages
@@ -123,21 +118,10 @@ private fun dayLabel(date: LocalDate, today: LocalDate, zone: ZoneId): String {
 }
 
 @Composable
-private fun DayStrip(days: List<ProgrammeDay>, chosen: LocalDate, today: LocalDate, zone: ZoneId, onPick: (LocalDate) -> Unit) {
-    val at = days.indexOfFirst { it.date == chosen }.coerceAtLeast(0)
-    val row = rememberLazyListState((at - 1).coerceAtLeast(0))
-    // A day reached by a swipe is brought into sight, one picked by its chip already is.
-    LaunchedEffect(at) { if (row.layoutInfo.visibleItemsInfo.isNotEmpty()) row.animateScrollToItem((at - 1).coerceAtLeast(0)) }
-    MobileStrip(
-        state = row,
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        items(days, key = { it.date.toEpochDay() }) { day ->
-            MobileChip(dayLabel(day.date, today, zone), day.date == chosen, { onPick(day.date) })
-        }
-    }
-}
+private fun DayStrip(days: List<ProgrammeDay>, chosen: LocalDate, today: LocalDate, zone: ZoneId, onPick: (LocalDate) -> Unit) = MobileChipStrip(
+    days, days.indexOfFirst { it.date == chosen }, { dayLabel(it.date, today, zone) }, { onPick(it.date) },
+    Modifier.fillMaxWidth(), PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+) { it.date.toEpochDay() }
 
 @Composable
 private fun ProgrammeRows(channel: ChannelEntity, day: ProgrammeDay, now: Long, epg: EpgViewModel, onOpen: (EpgProgrammeEntity) -> Unit) {

@@ -4,7 +4,6 @@ package tv.own.owntv.features.mobile.vod
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -38,11 +37,10 @@ import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.kit.MobileArt
-import tv.own.owntv.features.mobile.kit.MobileChip
+import tv.own.owntv.features.mobile.kit.MobileChipStrip
 import tv.own.owntv.features.mobile.kit.MobileEmpty
 import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileLoading
-import tv.own.owntv.features.mobile.kit.MobileStrip
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.mobileAccent
@@ -155,12 +153,10 @@ private fun LazyListScope.episodeRows(state: EpisodeListState, vm: SeriesViewMod
     val season = if (state.season in seasons) state.season else seasons.first()
     if (seasons.size > 1) {
         item {
-            MobileStrip(
-                Modifier.widthIn(max = 720.dp).fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items(seasons) { MobileChip(stringResource(R.string.content_season, it), it == season, { vm.selectSeason(it) }) }
-            }
+            MobileChipStrip(
+                seasons, seasons.indexOf(season), { stringResource(R.string.content_season, it) }, vm::selectSeason,
+                Modifier.widthIn(max = 720.dp).fillMaxWidth(), PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            ) { it }
         }
     }
     items(state.episodes.filter { it.seasonNumber == season }.sortedBy { it.episodeNumber }, key = { "e${it.id}" }) { episode ->

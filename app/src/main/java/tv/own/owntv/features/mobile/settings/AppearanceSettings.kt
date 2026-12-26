@@ -27,7 +27,7 @@ import tv.own.owntv.features.settings.LanguageSettingsViewModel
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.LocalStagePalette
-import tv.own.owntv.ui.theme.SkMateBlue
+import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.isGrey
 import tv.own.owntv.ui.theme.primary
 
@@ -50,10 +50,10 @@ internal fun AppearanceSettings(vm: SettingsViewModel) {
     }
 }
 
-/** The colour itself says more than its name. The neutral one is drawn in the brand's blue, as everywhere on a phone. */
+/** The colour itself says more than its name. The neutral one is white or black by the theme, as everywhere on a phone. */
 @Composable
 private fun AccentMark(accent: AccentColor) {
-    val color = accent.primary(isDark = !LocalStagePalette.current.isLight).let { if (it.isGrey()) SkMateBlue else it }
+    val color = accent.primary(isDark = !LocalStagePalette.current.isLight).let { if (it.isGrey()) StageColors.Text else it }
     Box(Modifier.padding(end = 14.dp).size(22.dp).background(color, CircleShape))
 }
 

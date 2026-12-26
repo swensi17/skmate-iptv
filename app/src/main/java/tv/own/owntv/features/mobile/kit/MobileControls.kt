@@ -38,19 +38,22 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.LocalStagePalette
+import tv.own.owntv.ui.theme.OwnTVTheme
 import tv.own.owntv.ui.theme.StageColors
-import tv.own.owntv.ui.theme.liveAccent
+import tv.own.owntv.ui.theme.isGrey
 
-/** The accent of the touch interface and what is written on it. */
-internal val mobileAccent: Color @Composable get() = liveAccent
-internal val onMobileAccent: Color @Composable get() = if (liveAccent.luminanceIsHigh()) Color.Black else Color.White
+/** The neutral accent, which the app starts with: white on a dark page, black on a light one. */
+internal val neutralAccent: Boolean @Composable get() = OwnTVTheme.colors.primary.isGrey()
+
+/** The accent of the touch interface and what is written on it: a colour only when the viewer picked one. */
+internal val mobileAccent: Color @Composable get() = if (neutralAccent) StageColors.Text else OwnTVTheme.colors.primary
+internal val onMobileAccent: Color @Composable get() = if (mobileAccent.luminanceIsHigh()) Color.Black else Color.White
 
 private fun Color.luminanceIsHigh() = red * RED_SHARE + green * GREEN_SHARE + blue * BLUE_SHARE > LIGHT_FROM
 
@@ -106,22 +109,6 @@ internal fun MobileButton(
 }
 
 private const val DISABLED = 0.45f
-
-@Composable
-internal fun MobileChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val accent = mobileAccent
-    Box(
-        modifier.wholeRow().heightIn(min = 40.dp).widthIn(max = 200.dp).clip(RoundedCornerShape(20.dp))
-            .background(if (selected) accent else StageColors.Ink.copy(alpha = 0.07f))
-            .clickable(role = Role.Tab, onClick = felt(action = onClick)).padding(horizontal = 14.dp, vertical = 8.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            label, style = MobileType.Line, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            color = if (selected) onMobileAccent else StageColors.ItemText,
-        )
-    }
-}
 
 @Composable
 internal fun MobileSwitch(on: Boolean) {
@@ -182,6 +169,6 @@ internal fun MobileProblem(text: String, art: MobileArt, modifier: Modifier = Mo
 @Composable
 internal fun MobileLoading(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxSize().padding(48.dp), contentAlignment = Alignment.Center) {
-        tv.own.owntv.ui.components.OwnTVSpinner(sizeDp = 40)
+        tv.own.owntv.ui.components.OwnTVSpinner(sizeDp = 40, color = mobileAccent)
     }
 }

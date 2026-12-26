@@ -14,7 +14,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,20 +50,22 @@ internal fun MobileField(
 ) {
     Column(modifier.wholeRow().fillMaxWidth().padding(vertical = 6.dp)) {
         Text(label, style = MobileType.Line, color = StageColors.Muted, modifier = Modifier.padding(bottom = 6.dp))
-        BasicTextField(
-            value = value,
-            onValueChange = onChange,
-            singleLine = true,
-            textStyle = MobileType.Row.copy(color = StageColors.Text),
-            cursorBrush = SolidColor(mobileAccent),
-            keyboardOptions = KeyboardOptions(
-                autoCorrectEnabled = keyboard == KeyboardType.Text && !password,
-                keyboardType = if (password) KeyboardType.Password else keyboard,
-                imeAction = if (last) ImeAction.Done else ImeAction.Next,
-            ),
-            visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
-            decorationBox = { field -> FieldBox(value.isEmpty(), example, field) },
-        )
+        SelectionColors {
+            BasicTextField(
+                value = value,
+                onValueChange = onChange,
+                singleLine = true,
+                textStyle = MobileType.Row.copy(color = StageColors.Text),
+                cursorBrush = SolidColor(mobileAccent),
+                keyboardOptions = KeyboardOptions(
+                    autoCorrectEnabled = keyboard == KeyboardType.Text && !password,
+                    keyboardType = if (password) KeyboardType.Password else keyboard,
+                    imeAction = if (last) ImeAction.Done else ImeAction.Next,
+                ),
+                visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
+                decorationBox = { field -> FieldBox(value.isEmpty(), example, field) },
+            )
+        }
         if (problem != null) {
             Text(problem, style = MobileType.Line, color = StageColors.Danger, modifier = Modifier.padding(top = 4.dp))
         }
@@ -85,36 +91,46 @@ private val HINT_LEAST = 10.sp
 @Composable
 internal fun MobileSearchField(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, hint: String? = null) {
     val keyboard = LocalSoftwareKeyboardController.current
-    BasicTextField(
-        value = value,
-        onValueChange = onChange,
-        singleLine = true,
-        textStyle = MobileType.Row.copy(color = StageColors.Text),
-        cursorBrush = SolidColor(mobileAccent),
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
-        modifier = modifier,
-        decorationBox = { field ->
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp))
-                    .background(StageColors.Ink.copy(alpha = 0.07f)).padding(start = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                OwnTVIcon(OwnTVIcon.SEARCH, StageColors.Muted, Modifier.padding(end = 10.dp).size(20.dp))
-                Box(Modifier.weight(1f).padding(vertical = 10.dp), contentAlignment = Alignment.CenterStart) {
-                    if (value.isEmpty()) {
-                        MobileFitText(hint ?: stringResource(R.string.common_search_hint), MobileType.Row, StageColors.Dim, least = HINT_LEAST)
+    SelectionColors {
+        BasicTextField(
+            value = value,
+            onValueChange = onChange,
+            singleLine = true,
+            textStyle = MobileType.Row.copy(color = StageColors.Text),
+            cursorBrush = SolidColor(mobileAccent),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
+            modifier = modifier,
+            decorationBox = { field ->
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp))
+                        .background(StageColors.Ink.copy(alpha = 0.07f)).padding(start = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    OwnTVIcon(OwnTVIcon.SEARCH, StageColors.Muted, Modifier.padding(end = 10.dp).size(20.dp))
+                    Box(Modifier.weight(1f).padding(vertical = 10.dp), contentAlignment = Alignment.CenterStart) {
+                        if (value.isEmpty()) {
+                            MobileFitText(hint ?: stringResource(R.string.common_search_hint), MobileType.Row, StageColors.Dim, least = HINT_LEAST)
+                        }
+                        field()
                     }
-                    field()
+                    if (value.isNotEmpty()) {
+                        MobileIconButton(
+                            OwnTVIcon.CLOSE, stringResource(R.string.common_clear), { onChange("") }, tint = StageColors.Muted,
+                        )
+                    } else {
+                        Box(Modifier.size(16.dp))
+                    }
                 }
-                if (value.isNotEmpty()) {
-                    MobileIconButton(
-                        OwnTVIcon.CLOSE, stringResource(R.string.common_clear), { onChange("") }, tint = StageColors.Muted,
-                    )
-                } else {
-                    Box(Modifier.size(16.dp))
-                }
-            }
-        },
-    )
+            },
+        )
+    }
+}
+
+/** Marked text and its handles in the app's own colour: the system's are blue. */
+@Composable
+private fun SelectionColors(field: @Composable () -> Unit) {
+    val accent = mobileAccent
+    val colors = remember(accent) { TextSelectionColors(handleColor = accent, backgroundColor = accent.copy(alpha = 0.3f)) }
+    CompositionLocalProvider(LocalTextSelectionColors provides colors, content = field)
 }
