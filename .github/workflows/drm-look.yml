@@ -10,7 +10,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
       - run: npm ci
-      - run: node ../.github/t/look.mjs $GITHUB_WORKSPACE/out
+      - run: node packages/drm/look.mjs $GITHUB_WORKSPACE/out
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: look, path: out }
