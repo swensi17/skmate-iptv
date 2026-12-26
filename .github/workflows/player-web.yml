@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        v: [ was, new ]
+        v: [ new ]
         c:
           - { n: walk, k: webos, o: '{}' }
           - { n: slow, k: webos, o: '{"slow":3000}' }
@@ -50,3 +50,17 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "shots-${{ matrix.v }}-${{ matrix.c.n }}", path: w/out, retention-days: 1 }
+  plane:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { v: [ was, new ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with: { name: "dist-${{ matrix.v }}", path: dist }
+      - run: |
+          cp -r .github/t w; cd w
+          for s in 80 100 130; do for p in 0 2; do node plane.mjs ../dist ${{ matrix.v }}-$s-$p "{\"uiScale\":$s,\"previewSize\":$p}" | sed 's/^/ | /'; done; done
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "plane-${{ matrix.v }}", path: "w/*.jpg", retention-days: 1 }
