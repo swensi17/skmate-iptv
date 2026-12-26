@@ -70,7 +70,7 @@ export const ru = {
   setClockCornerBottomLeft: "Слева снизу",
   zoom135: "135%",
   setRollback: "Вернуть прошлую версию",
-  setRollbackDesc: "Можно выбрать любую из прошлых, плейлисты и настройки останутся",
+  aboutVersions: "Приложение {app}, пакет {pkg}", aboutPackage: "Приложение обновляется само, а номер пакета меняется только при его установке на телевизор.", setRollbackDesc: "Можно выбрать любую из прошлых, плейлисты и настройки останутся",
   setRollbackDo: "Вернуть {v}",
   setInfoShowFirst: "Сначала передача",
   setInfoShowFirstDesc: "В плашке эфира крупно название передачи, канал под ним",

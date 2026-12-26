@@ -72,7 +72,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   setClockCornerBottomLeft: "左下",
   zoom135: "135%",
   setRollback: "上一版本",
-  setRollbackDesc: "可选择任一旧版本，播放列表和设置会保留",
+  aboutVersions: "应用 {app}，安装包 {pkg}", aboutPackage: "应用会自动更新，只有在电视上重新安装时，安装包的版本号才会改变。", setRollbackDesc: "可选择任一旧版本，播放列表和设置会保留",
   setRollbackDo: "返回 {v}",
   setInfoShowFirst: "节目优先",
   setInfoShowFirstDesc: "信息栏以大字显示节目，下方显示频道",

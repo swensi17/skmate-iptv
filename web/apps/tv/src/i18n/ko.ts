@@ -72,7 +72,7 @@ export const ko: Record<keyof typeof en, string> = {
   setClockCornerBottomLeft: "왼쪽 하단",
   zoom135: "135%",
   setRollback: "이전 버전",
-  setRollbackDesc: "이전 버전 중 선택할 수 있으며 재생목록과 설정은 유지됩니다",
+  aboutVersions: "앱 {app}, 패키지 {pkg}", aboutPackage: "앱은 자동으로 업데이트되며, 패키지 번호는 TV에 패키지를 설치할 때만 바뀝니다.", setRollbackDesc: "이전 버전 중 선택할 수 있으며 재생목록과 설정은 유지됩니다",
   setRollbackDo: "{v}(으)로 돌아가기",
   setInfoShowFirst: "프로그램 먼저",
   setInfoShowFirstDesc: "정보 표시줄에 프로그램을 크게, 그 아래에 채널을 표시합니다",

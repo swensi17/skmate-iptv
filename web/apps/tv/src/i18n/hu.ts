@@ -72,7 +72,7 @@ export const hu: Record<keyof typeof en, string> = {
   setClockCornerBottomLeft: "Bal alul",
   zoom135: "135%",
   setRollback: "Előző verzió",
-  setRollbackDesc: "Bármelyik korábbi választható, a listák és beállítások megmaradnak",
+  aboutVersions: "Alkalmazás: {app}, csomag: {pkg}", aboutPackage: "Az alkalmazás magától frissül, a csomag száma csak a tévére telepítéskor változik.", setRollbackDesc: "Bármelyik korábbi választható, a listák és beállítások megmaradnak",
   setRollbackDo: "Vissza erre: {v}",
   setInfoShowFirst: "Elöl a műsor",
   setInfoShowFirstDesc: "Az infósáv nagyban mutatja a műsort, alatta a csatornát",

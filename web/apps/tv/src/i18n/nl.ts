@@ -72,7 +72,7 @@ export const nl: Record<keyof typeof en, string> = {
   setClockCornerBottomLeft: "Linksonder",
   zoom135: "135%",
   setRollback: "Vorige versie",
-  setRollbackDesc: "Kies een van de vorige, afspeellijsten en instellingen blijven",
+  aboutVersions: "App {app}, pakket {pkg}", aboutPackage: "De app werkt zichzelf bij; het pakketnummer verandert alleen als het pakket op de tv wordt geïnstalleerd.", setRollbackDesc: "Kies een van de vorige, afspeellijsten en instellingen blijven",
   setRollbackDo: "Terug naar {v}",
   setInfoShowFirst: "Programma eerst",
   setInfoShowFirstDesc: "De infobalk toont het programma groot, met de zender eronder",

@@ -72,7 +72,7 @@ export const nb: Record<keyof typeof en, string> = {
   setClockCornerBottomLeft: "Nederst til venstre",
   zoom135: "135%",
   setRollback: "Forrige versjon",
-  setRollbackDesc: "Velg en av de tidligere, spillelister og innstillinger beholdes",
+  aboutVersions: "App {app}, pakke {pkg}", aboutPackage: "Appen oppdaterer seg selv; pakkenummeret endres bare når pakken installeres på TV-en.", setRollbackDesc: "Velg en av de tidligere, spillelister og innstillinger beholdes",
   setRollbackDo: "Tilbake til {v}",
   setInfoShowFirst: "Programmet først",
   setInfoShowFirstDesc: "Infolinjen viser programmet stort med kanalen under",

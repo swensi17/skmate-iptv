@@ -72,7 +72,7 @@ export const ar: Record<keyof typeof en, string> = {
   setClockCornerBottomLeft: "أسفل اليسار",
   zoom135: "135%",
   setRollback: "الإصدار السابق",
-  setRollbackDesc: "اختر أي إصدار سابق، وتبقى القوائم والإعدادات",
+  aboutVersions: "التطبيق {app}، الحزمة {pkg}", aboutPackage: "يتحدّث التطبيق تلقائيًا، ولا يتغير رقم الحزمة إلا عند تثبيتها على التلفاز.", setRollbackDesc: "اختر أي إصدار سابق، وتبقى القوائم والإعدادات",
   setRollbackDo: "العودة إلى {v}",
   setInfoShowFirst: "البرنامج أولًا",
   setInfoShowFirstDesc: "يعرض شريط المعلومات البرنامج بخط كبير والقناة تحته",

@@ -72,7 +72,7 @@ export const pl: Record<keyof typeof en, string> = {
   setClockCornerBottomLeft: "U dołu po lewej",
   zoom135: "135%",
   setRollback: "Poprzednia wersja",
-  setRollbackDesc: "Wybierz dowolną z poprzednich, playlisty i ustawienia zostaną",
+  aboutVersions: "Aplikacja {app}, pakiet {pkg}", aboutPackage: "Aplikacja aktualizuje się sama, a numer pakietu zmienia się tylko po jego instalacji na telewizorze.", setRollbackDesc: "Wybierz dowolną z poprzednich, playlisty i ustawienia zostaną",
   setRollbackDo: "Wróć do {v}",
   setInfoShowFirst: "Najpierw program",
   setInfoShowFirstDesc: "Pasek informacji pokazuje duży tytuł programu, a pod nim kanał",

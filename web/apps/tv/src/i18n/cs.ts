@@ -72,7 +72,7 @@ export const cs: Record<keyof typeof en, string> = {
   setClockCornerBottomLeft: "Vlevo dole",
   zoom135: "135%",
   setRollback: "Předchozí verze",
-  setRollbackDesc: "Vyberte kteroukoli z minulých, playlisty a nastavení zůstanou",
+  aboutVersions: "Aplikace {app}, balíček {pkg}", aboutPackage: "Aplikace se aktualizuje sama, číslo balíčku se změní až při jeho instalaci do televize.", setRollbackDesc: "Vyberte kteroukoli z minulých, playlisty a nastavení zůstanou",
   setRollbackDo: "Vrátit {v}",
   setInfoShowFirst: "Nejdřív pořad",
   setInfoShowFirstDesc: "Informační lišta ukazuje velký název pořadu a pod ním kanál",

@@ -72,7 +72,7 @@ export const zhTW: Record<keyof typeof en, string> = {
   setClockCornerBottomLeft: "左下",
   zoom135: "135%",
   setRollback: "上一個版本",
-  setRollbackDesc: "可選擇任一舊版本，播放清單和設定會保留",
+  aboutVersions: "應用程式 {app}，安裝套件 {pkg}", aboutPackage: "應用程式會自動更新，只有在電視上重新安裝時，安裝套件的版本號才會改變。", setRollbackDesc: "可選擇任一舊版本，播放清單和設定會保留",
   setRollbackDo: "返回 {v}",
   setInfoShowFirst: "節目優先",
   setInfoShowFirstDesc: "資訊列以大字顯示節目，下方顯示頻道",

@@ -72,7 +72,7 @@ export const de: Record<keyof typeof en, string> = {
   setClockCornerBottomLeft: "Unten links",
   zoom135: "135%",
   setRollback: "Vorherige Version",
-  setRollbackDesc: "Eine der früheren wählen, Playlists und Einstellungen bleiben",
+  aboutVersions: "App {app}, Paket {pkg}", aboutPackage: "Die App aktualisiert sich selbst, die Paketnummer ändert sich nur bei der Installation auf dem Fernseher.", setRollbackDesc: "Eine der früheren wählen, Playlists und Einstellungen bleiben",
   setRollbackDo: "Zurück zu {v}",
   setInfoShowFirst: "Sendung zuerst",
   setInfoShowFirstDesc: "Die Infoleiste zeigt die Sendung groß, darunter den Sender",

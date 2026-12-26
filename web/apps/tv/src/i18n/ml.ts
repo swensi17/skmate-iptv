@@ -72,7 +72,7 @@ export const ml: Record<keyof typeof en, string> = {
   setClockCornerBottomLeft: "താഴെ ഇടത്",
   zoom135: "135%",
   setRollback: "മുൻ പതിപ്പ്",
-  setRollbackDesc: "മുമ്പത്തെ ഏതും തിരഞ്ഞെടുക്കാം, പ്ലേലിസ്റ്റുകളും ക്രമീകരണങ്ങളും നിലനിൽക്കും",
+  aboutVersions: "ആപ്പ് {app}, പാക്കേജ് {pkg}", aboutPackage: "ആപ്പ് സ്വയം അപ്ഡേറ്റ് ആകും; ടിവിയിൽ പാക്കേജ് ഇൻസ്റ്റാൾ ചെയ്യുമ്പോൾ മാത്രമേ അതിന്റെ നമ്പർ മാറൂ.", setRollbackDesc: "മുമ്പത്തെ ഏതും തിരഞ്ഞെടുക്കാം, പ്ലേലിസ്റ്റുകളും ക്രമീകരണങ്ങളും നിലനിൽക്കും",
   setRollbackDo: "{v}-ലേക്ക് മടങ്ങുക",
   setInfoShowFirst: "ആദ്യം പരിപാടി",
   setInfoShowFirstDesc: "വിവര ബാറിൽ പരിപാടി വലുതായും ചാനൽ അതിന് താഴെയും കാണിക്കും",

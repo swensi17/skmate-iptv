@@ -72,7 +72,7 @@ export const bn: Record<keyof typeof en, string> = {
   setClockCornerBottomLeft: "নিচে বাঁয়ে",
   zoom135: "135%",
   setRollback: "আগের সংস্করণ",
-  setRollbackDesc: "আগের যেকোনোটি বেছে নিন, প্লেলিস্ট ও সেটিংস থাকবে",
+  aboutVersions: "অ্যাপ {app}, প্যাকেজ {pkg}", aboutPackage: "অ্যাপ নিজেই আপডেট হয়; প্যাকেজের নম্বর শুধু টিভিতে প্যাকেজ ইনস্টল করলে বদলায়।", setRollbackDesc: "আগের যেকোনোটি বেছে নিন, প্লেলিস্ট ও সেটিংস থাকবে",
   setRollbackDo: "{v}-এ ফিরে যান",
   setInfoShowFirst: "আগে অনুষ্ঠান",
   setInfoShowFirstDesc: "তথ্য বারে অনুষ্ঠান বড় করে, তার নিচে চ্যানেল দেখায়",

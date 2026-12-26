@@ -72,7 +72,7 @@ export const ja: Record<keyof typeof en, string> = {
   setClockCornerBottomLeft: "左下",
   zoom135: "135%",
   setRollback: "前のバージョン",
-  setRollbackDesc: "過去の版から選べます。プレイリストと設定は残ります",
+  aboutVersions: "アプリ {app}、パッケージ {pkg}", aboutPackage: "アプリは自動で更新されます。パッケージの番号は、テレビにインストールし直したときだけ変わります。", setRollbackDesc: "過去の版から選べます。プレイリストと設定は残ります",
   setRollbackDo: "{v} に戻す",
   setInfoShowFirst: "番組を先に表示",
   setInfoShowFirstDesc: "情報バーに番組名を大きく、その下にチャンネルを表示",

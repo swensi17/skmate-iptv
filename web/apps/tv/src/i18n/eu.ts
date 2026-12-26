@@ -72,7 +72,7 @@ export const eu: Record<keyof typeof en, string> = {
   setClockCornerBottomLeft: "Behean ezkerrean",
   zoom135: "135%",
   setRollback: "Aurreko bertsioa",
-  setRollbackDesc: "Aukeratu aurreko edozein, zerrendak eta ezarpenak gordeko dira",
+  aboutVersions: "Aplikazioa {app}, paketea {pkg}", aboutPackage: "Aplikazioa bere kabuz eguneratzen da; paketearen zenbakia telebistan instalatzean bakarrik aldatzen da.", setRollbackDesc: "Aukeratu aurreko edozein, zerrendak eta ezarpenak gordeko dira",
   setRollbackDo: "Itzuli {v} bertsiora",
   setInfoShowFirst: "Saioa lehenengo",
   setInfoShowFirstDesc: "Informazio-barrak saioa handi erakusten du, eta kanala azpian",
