@@ -203,7 +203,8 @@ def match():
         c.execute('insert into epg_channels (sourceId,epgChannelId,displayName) values (?,?,?)',(src,f'g{i}',w)); c.execute('insert into epg_programmes (sourceId,epgChannelId,startMs,stopMs,title) values (?,?,?,?,?)',(src,f'g{i}',now-3600000,now+7200000,'Передача'))
     say('guide channels',c.execute('select count(*) from epg_channels').fetchone()); write(c)
     def open_(i,tag,film=False):
-        start(); key(20,wait=1); key(*[19]*12,wait=.2); key(*[20]*i,wait=.5); f=focused()
+        # a channel in the window first: in 2.9.21 the ring beside the list hides the screen from the helper
+        start(); key(20,wait=1); key(23,wait=6); key(*[19]*12,wait=.2); key(*[20]*i,wait=.5); f=focused()
         for k in range(8):
             if names[i] in f: break
             key(20,wait=.5); f=focused()
