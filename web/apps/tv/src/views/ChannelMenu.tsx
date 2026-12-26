@@ -4,7 +4,7 @@ import { isAdultCategory, isAdultChannel, type Channel } from "@skmate/core";
 import { Drawer, focusFirst, Icon, isBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { ChannelLogo } from "./ChannelLogo";
-import { jaroWinkler, normalizeForEpg } from "@skmate/epg";
+import { likeness, normalizeForEpg } from "@skmate/epg";
 import { EditsContext } from "../state/EditsContext";
 import { RecentContext } from "../state/RecentContext";
 import { focusSurvivor, rowsAround } from "../state/hideFocus";
@@ -118,7 +118,7 @@ export function ChannelMenu(p: {
     const me = normalizeForEpg(original?.name ?? p.channel.name);
     return all
       .filter((c) => editKey(c) !== editKey(p.channel) && data.stored(c.id))
-      .map((c) => ({ c, s: jaroWinkler(me, normalizeForEpg(c.name)) }))
+      .map((c) => ({ c, s: likeness(me, normalizeForEpg(c.name)) }))
       .sort((x, y) => y.s - x.s)
       .slice(0, 40)
       .map((x) => x.c);
