@@ -132,7 +132,7 @@ export class Warmer {
   private fetch(url: string, o: WarmOptions, ctrl: AbortController, piece: boolean): Promise<Kept | null> {
     const asked = this.now();
     const late = setTimeout(() => ctrl.abort(), REQUEST_MS);
-    const work = this.get(url, { ...(o.headers ? { headers: o.headers } : {}), signal: ctrl.signal }).then(async (r): Promise<Kept | null> => {
+    const work = this.get(url, { ...(piece ? { cache: "no-store" as const } : {}), ...(o.headers ? { headers: o.headers } : {}), signal: ctrl.signal }).then(async (r): Promise<Kept | null> => {
       if (!r.ok || (piece && Number(r.headers.get("content-length") ?? 0) > MAX_PIECE_BYTES)) { ctrl.abort(); return null; }
       const first = this.now() - asked;
       const data = piece ? await r.arrayBuffer() : await r.text();
