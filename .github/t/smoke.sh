@@ -3,7 +3,7 @@ set -u; P=uz.skmate.iptv; PART=$1; mkdir -p out; n=0; bad=0
 dump(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out cat /sdcard/u.xml > u.xml 2>/dev/null; grep -oE '(text|content-desc)="[^"]+"' u.xml | cut -d'"' -f2 | sort -u; }
 read_(){ adb exec-out screencap -p > r.png; tesseract r.png - -l rus+eng --psm 11 2>/dev/null | grep -v '^ *$' > u.txt; }
 # SkMate Lite на экране: в обычном SkMate есть заголовок «Ваши каналы» и «Поиск: Все каналы»
-lite_(){ grep -qE "Список каналов|Все каналы" u.txt && ! grep -q "Ваши каналы" u.txt; }
+lite_(){ grep -qE "Удержание ОК|Меню канала|Список каналов|Все каналы" u.txt && ! grep -q "Ваши каналы" u.txt; }
 seen_(){ local what=$1 re=$2 t=${3:-6}; for i in $(seq $t); do read_; grep -qiE "$re" u.txt && { case "$re" in *"Список каналов"*) lite_;; esac; } && { echo "  ok   $what"; shot "$what"; return 0; }; done; bad=$((bad+1)); echo "  FAIL $what | $(head -c 400 u.txt | tr '\n' '|')"; shot "FAIL-$what"; }
 shot(){ n=$((n+1)); adb exec-out screencap -p > out/$(printf %02d $n)-$1.png; }
 k(){ for x in "$@"; do adb shell input keyevent $x; sleep 0.6; done; }
@@ -42,9 +42,9 @@ fi
 adb install -r f/new.apk; adb logcat -c; start; sleep 14; popups; until_ updated 'Канал 1' 15
 # Настройки › Вид экрана › Дизайн
 for i in 1 2 3; do popups; k 21 21; gear; sleep 3; dump | grep -qE 'Вид экрана|Screen layout' && break; k 4; sleep 2; done; shot settings; for i in 1 2 3 4; do tap '^Вид экрана|Screen layout'; dump > u.txt; grep -qE '^Дизайн' u.txt && break; done; until_ design-row '^Дизайн' 5
-for i in 1 2 3; do tap '^Дизайн'; sleep 1; dump > u.txt; grep -qE '^(DRM|SkMate Lite)|Категория: Все|Все каналы ·|не открылся' u.txt && break; [ $PART = noview ] && [ $i = 2 ] && break; done; shot design-set
+for i in 1 2 3; do tap '^Дизайн'; dump > u.txt; grep -qE '^Lite (версия|version)' u.txt && break; done; shot design-choice; tap '^Lite версия|^Lite version'; sleep 1; read_; grep -q 'не открылась' u.txt && echo "  сообщение: $(grep 'не открылась' u.txt | head -1)"; shot design-set
 if [ $PART = noview ]; then
-  k 4; sleep 4; read_; shot after-back; lite_ && { bad=$((bad+1)); echo "  FAIL дизайн открылся без WebView"; }; k 4; sleep 3; seen_ back-to-skmate 'Ваши каналы|Настройки'; adb shell pidof $P >/dev/null || { bad=$((bad+1)); echo "  FAIL нет процесса"; }
+  sleep 4; read_; shot after-choice; lite_ && { bad=$((bad+1)); echo "  FAIL дизайн открылся без WebView"; }; seen_ back-to-skmate 'Ваши каналы'; adb shell pidof $P >/dev/null || { bad=$((bad+1)); echo "  FAIL нет процесса"; }
   adb logcat -d | grep -q "back to the app's own design" && echo "  ok   запись о возврате" || { bad=$((bad+1)); echo "  FAIL нет записи о возврате"; }
 else
   for i in 1 2 3 4; do read_; lite_ && break; k 4; sleep 2; done
@@ -60,7 +60,7 @@ else
   for z in "1280x720 1.0" "1280x526 1.0" "1024x576 1.3" "1920x1080 1.45"; do set -- $z; adb shell wm size $1; adb shell settings put system font_scale $2; sleep 7; read_; lite_ || { k 23; sleep 2; }; seen_ "size-$1-$2" 'Список каналов|Все каналы'; k 185; sleep 1; shot "size-$1-$2-menu"; k 4 4; k 165; shot "size-$1-$2-info"; k 4; done
   adb shell wm size reset; adb shell settings put system font_scale 1.0; sleep 5
   adb shell am force-stop $P; start; sleep 6; seen "после перезапуска играет" '/live/3\.'; k 165; seen_ restart 'Канал 4' 4; sleep 6; frames "после перезапуска"
-  k 185; seen_ menu2 'Меню'; k 19 19 23; sleep 5; shot left; read_; grep -qE 'Выход|Дизайн SkMate' u.txt && { bad=$((bad+1)); echo "  FAIL дизайн не ушёл"; }; frames "в SkMate"
+  k 185; seen_ menu2 'Меню'; k 19 19 23; sleep 5; shot left; read_; grep -qE 'Выход|Обычная версия' u.txt && { bad=$((bad+1)); echo "  FAIL дизайн не ушёл"; }; frames "в SkMate"
   k 4; sleep 2; seen_ skmate-list 'Ваши каналы|осталось'; adb shell am force-stop $P; start; sleep 12; shot restart-skmate; read_; lite_ && { bad=$((bad+1)); echo "  FAIL после перезапуска снова DRM"; }
 fi
 adb logcat -d -b crash > out/crash.txt; adb logcat -d | grep -iE 'DrmDesign|chromium|AndroidRuntime|ANR in|FATAL' | tail -200 > out/log.txt; grep -E 'DrmDesign|Uncaught' out/log.txt | tail
