@@ -2,7 +2,7 @@ name: DRM android
 on:
   push:
     branches: [ proverka-r21a ]
-    paths: [ "app/**", "engine/**", "config/**", "tools/**", "gradle/**", "*.md", ".github/workflows/drm-android.yml" ]
+    paths: [ ".github/t/**", "app/**", "engine/**", "config/**", "tools/**", "gradle/**", "*.md", ".github/workflows/drm-android.yml" ]
 permissions:
   contents: read
 jobs:
