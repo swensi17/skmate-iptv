@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -72,6 +73,23 @@ internal object SwipeRules {
             else -> flicked && abs(moved) >= reach * FLICK_SHARE
         }
         return if (turns) moved.sign.toInt() else 0
+    }
+}
+
+/**
+ * How far the finger went between its last move and letting go. While a page is drawn for the first time the moves
+ * pile up, and the rest of the way comes with the finger already off the glass: a drag leaves that out.
+ */
+private class LastStretch {
+    var by = 0f
+}
+
+private fun Modifier.notes(stretch: LastStretch): Modifier = pointerInput(stretch) {
+    awaitPointerEventScope {
+        while (true) {
+            val off = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.changedToUpIgnoreConsumed() }
+            stretch.by = off?.let { it.position.x - it.previousPosition.x } ?: 0f
+        }
     }
 }
 
@@ -172,25 +190,18 @@ internal fun SwipePages(before: Neighbour?, after: Neighbour?, modifier: Modifie
     val motion = remember(density, feel) { with(density) { PagesMotion(scope, feel, PeekWidth.toPx(), Flick.toPx(), enter) } }
     val start by rememberUpdatedState(before)
     val end by rememberUpdatedState(after)
+    val stretch = remember { LastStretch() }
     LaunchedEffect(motion) { motion.enter() }
     Box(
-        modifier.fillMaxSize().clipToBounds().onSizeChanged { android.util.Log.i("OwnTV-SW", "size $it"); motion.measured(it.width) }.then(
-            Modifier.pointerInput(Unit) {
-                awaitPointerEventScope {
-                    while (true) {
-                        val a = awaitPointerEvent(PointerEventPass.Initial)
-                        val c0 = a.changes.joinToString { "${it.isConsumed}" }
-                        val e = awaitPointerEvent(PointerEventPass.Final)
-                        android.util.Log.i("OwnTV-SW", "${a.type} in=$c0 out=" + e.changes.joinToString { "${it.position} ${it.isConsumed} t=${it.uptimeMillis} h=${it.historical.size}" } + " now=${android.os.SystemClock.uptimeMillis()}")
-                    }
-                }
-            },
-        ).draggable(
-            rememberDraggableState { android.util.Log.i("OwnTV-SW", "drag $it"); motion.drag(it * dir, start != null, end != null) },
+        modifier.fillMaxSize().clipToBounds().onSizeChanged { motion.measured(it.width) }.notes(stretch).draggable(
+            rememberDraggableState { motion.drag(it * dir, start != null, end != null) },
             Orientation.Horizontal,
             enabled = !motion.turning,
-            onDragStarted = { android.util.Log.i("OwnTV-SW", "start"); motion.grab() },
-            onDragStopped = { velocity -> android.util.Log.i("OwnTV-SW", "stop v=$velocity ${start?.name} ${end?.name} ${motion.moved} ${motion.reach}"); motion.letGo(velocity * dir, start, end) },
+            onDragStarted = { motion.grab() },
+            onDragStopped = { velocity ->
+                motion.drag(stretch.by * dir, start != null, end != null)
+                motion.letGo(velocity * dir, start, end)
+            },
         ),
     ) {
         Box(Modifier.fillMaxSize().graphicsLayer { translationX = dir * motion.place(size.width); alpha = motion.alpha }) { content() }
@@ -278,9 +289,14 @@ internal fun rememberSlideMotion(enters: Boolean, onGone: () -> Unit): SlideMoti
 @Composable
 internal fun Modifier.slidesAway(motion: SlideMotion, enabled: Boolean = true): Modifier {
     val dir = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
-    return draggable(
+    val stretch = remember { LastStretch() }
+    return notes(stretch).draggable(
         rememberDraggableState { motion.drag(it * dir) }, Orientation.Horizontal, enabled,
-        onDragStarted = { motion.grab() }, onDragStopped = { velocity -> motion.letGo(velocity * dir) },
+        onDragStarted = { motion.grab() },
+        onDragStopped = { velocity ->
+            motion.drag(stretch.by * dir)
+            motion.letGo(velocity * dir)
+        },
     )
 }
 

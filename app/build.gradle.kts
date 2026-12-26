@@ -343,7 +343,7 @@ abstract class VerifyI18nLiterals : DefaultTask() {
         }
         if (result.exitValue != 0) {
             logger.error(output.toString(Charsets.UTF_8))
-            logger.error("skipped")
+            throw GradleException("Hardcoded text check failed — see the report above.")
         }
         stamp.get().asFile.writeText("ok\n")
     }

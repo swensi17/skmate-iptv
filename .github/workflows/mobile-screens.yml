@@ -34,18 +34,17 @@ jobs:
       matrix:
         include:
           - { p: q, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
-          - { p: q, d: { k: small, l: ru, t: light, api: 34, f: 1.0 } }
-          - { p: f, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
+          - { p: q, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0, rel: v2.9.21 } }
+          - { p: q, d: { k: small, l: ru, t: dark, api: 34, f: 1.0 } }
+          - { p: q, d: { k: normal, l: ru, t: dark, api: 24, f: 1.0 } }
+          - { p: s, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
           - { p: f, d: { k: normal, l: ru, t: dark, api: 24, f: 1.0 } }
-          - { p: f, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0, rel: v2.9.21 } }
-          - { p: e, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
           - { p: e, d: { k: normal, l: ru, t: dark, api: 24, f: 1.0 } }
-          - { p: e, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0, rel: v2.9.21 } }
-          - { p: u, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0, rel: v2.9.21 } }
-          - { p: u, d: { k: normal, l: ru, t: dark, api: 24, f: 1.0, rel: v2.9.21 } }
+          - { p: e, d: { k: normal, l: ru, t: dark, api: 24, f: 1.0, rel: v2.9.21 } }
+          - { p: e, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
           - { p: k, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
-          - { p: m, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
           - { p: j, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
+          - { p: j, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0, rel: v2.9.21 } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v7
