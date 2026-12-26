@@ -7,7 +7,7 @@
 // The version comes from apps/tv/package.json and is written into config.xml and appinfo.json here,
 // so the three never disagree. Source maps, tests and dev files never get in: only dist and the icons.
 import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, cpSync } from "node:fs";
-import { join, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { zipSync } from "fflate";
 import { createHash, createPrivateKey, sign } from "node:crypto";
@@ -59,7 +59,7 @@ writeFileSync(join(dist, "update.json"), JSON.stringify({ payload, sig }));
 const embedded = { ...manifest, files: Object.fromEntries(assets.map((n) => [n, 1])) };
 
 // One package for every TV (2.7.5): the light build (`npm run build:old` → apps/tv/dist-old: ES5, CSS without
-// variables, heavy effects off) travels inside it as old/. A TV whose engine has no CSS variables (Samsung Tizen
+// variables, heavy effects off) travels inside it as old/assets/. A TV whose engine has no CSS variables (Samsung Tizen
 // 2.4/3.0, LG webOS 1-3) starts it and follows update-old.json (signed the same way), served at the site's root next
 // to update.json; the site keeps the light build's files at old/, so old/assets/ is the same path in both places.
 const distOld = join(app, "dist-old");
@@ -95,7 +95,13 @@ for (const [dir, m] of [[dist, manifest], [distOld, manifestOld]]) if (!styled(d
 const payloadOld = JSON.stringify(manifestOld);
 const sigOld = sign(null, Buffer.from(payloadOld, "utf8"), createPrivateKey(readFileSync(keyPath))).toString("base64");
 writeFileSync(join(dist, "update-old.json"), JSON.stringify({ payload: payloadOld, sig: sigOld }));
-const embeddedOld = { ...manifestOld, files: Object.fromEntries(assetsOld.map((n) => [n, 1])) };
+// What both builds have (languages, pictures, fonts: the name carries the content's hash, compared here all the same) lies
+// in the package once, in assets/: 2 in the light build's list (shell.js placeOf). Its scripts name pictures and fonts by
+// one folder, so every one of those goes there.
+const shared = new Set(assetsOld.filter((n) => assets.includes(n) && filesOf[n].sha256 === filesOfOld[n].sha256));
+const moved = assetsOld.filter((n) => !shared.has(n) && !/\.(js|chunk)$/.test(n));
+if (moved.some((n) => assets.includes(n))) { console.error(`two files under one name: ${moved.join(", ")}`); process.exit(1); }
+const embeddedOld = { ...manifestOld, assets: "assets/", files: Object.fromEntries(assetsOld.map((n) => [n, shared.has(n) || moved.includes(n) ? 2 : 1])) };
 const shellHtml = `<!doctype html>
 <html lang="ru">
   <head>
@@ -118,7 +124,6 @@ const naclJs = readFileSync(join(web, "node_modules/tweetnacl/nacl-fast.min.js")
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 const app_ = files(dist);
-const old_ = Object.fromEntries(Object.entries(files(distOld)).map(([k, v]) => [`old/${k}`, v]));
 // The bundled fonts (Plus Jakarta Sans, Roboto Cyrillic) are SIL OFL 1.1: their licence travels with every package.
 const fonts = join(web, "packages/ui/src/fonts");
 for (const name of readdirSync(fonts).filter((n) => n.startsWith("OFL-"))) app_[`licenses/${name}`] = readFileSync(join(fonts, name));
@@ -126,12 +131,20 @@ const zip = (entries) => zipSync(entries, { level: 9, mtime: new Date("2026-01-0
 
 writeFileSync(join(out, `SkMate-IPTV-web-v${version}.zip`), zip(app_));
 
+// On a TV the shell starts the legacy builds and nothing else: the modern scripts, the site's own pages (add/ for the
+// phone, mcp/) and the signed lists of the site stay out of its packages.
+const tv = Object.fromEntries(Object.entries(app_).filter(([k]) => k === "version.json" || k === "licenses.txt" || k.startsWith("licenses/")));
+for (const n of assets) tv[`assets/${n}`] = app_[`assets/${n}`];
+for (const n of moved) tv[`assets/${n}`] = readFileSync(join(distOld, "assets", n));
+for (const n of assetsOld) if (embeddedOld.files[n] === 1) tv[`old/assets/${n}`] = readFileSync(join(distOld, "assets", n));
+// Every file the shell will look for is where it will look.
+for (const e of [embedded, embeddedOld]) for (const n in e.files) if (!tv[(e.files[n] === 2 ? e.assets : e.path) + n]) { console.error(`not packed: ${n}`); process.exit(1); }
+
 // Tizen 2.4 and newer in one package: the light build inside covers 2.4 and 3.0.
 const config = readFileSync(join(platform, "tizen/config.xml"), "utf8").replace(/(<widget[^>]*\sversion=")[^"]*/, `$1${version}`)
   .replace(/required_version="[^"]*"/, 'required_version="2.4"');
 writeFileSync(join(out, `SkMate-IPTV-tizen-v${version}.wgt`), zip({
-  ...app_,
-  ...old_,
+  ...tv,
   // Samsung's webapis (AVPlay: the sound of a raw stream, #822), only in the Tizen package.
   "index.html": new TextEncoder().encode(shellHtml.replace('<script src="nacl.min.js">', '<script src="$WEBAPIS/webapis/webapis.js"></script>\n    <script src="nacl.min.js">')),
   "shell.js": shellJs,
@@ -141,17 +154,14 @@ writeFileSync(join(out, `SkMate-IPTV-tizen-v${version}.wgt`), zip({
 }));
 
 const webos = join(out, "webos");
-cpSync(dist, webos, { recursive: true, filter: (p) => !p.endsWith(".map") });
+for (const [name, data] of Object.entries(tv)) { mkdirSync(dirname(join(webos, name)), { recursive: true }); writeFileSync(join(webos, name), data); }
 writeFileSync(join(webos, "index.html"), shellHtml);
 writeFileSync(join(webos, "shell.js"), shellJs);
 writeFileSync(join(webos, "nacl.min.js"), naclJs);
-mkdirSync(join(webos, "licenses"), { recursive: true });
-for (const name of readdirSync(fonts).filter((n) => n.startsWith("OFL-"))) cpSync(join(fonts, name), join(webos, "licenses", name));
 const info = JSON.parse(readFileSync(join(platform, "webos/appinfo.json"), "utf8"));
 writeFileSync(join(webos, "appinfo.json"), JSON.stringify({ ...info, version }, null, 2) + "\n");
 cpSync(join(platform, "icon.png"), join(webos, "icon.png"));
 cpSync(join(platform, "icon-large.png"), join(webos, "icon-large.png"));
 cpSync(join(platform, "splash.png"), join(webos, "splash.png"));
-cpSync(distOld, join(webos, "old"), { recursive: true, filter: (p) => !p.endsWith(".map") });
 
 console.log(`packed v${version} into ${relative(process.cwd(), out) || out}`);
