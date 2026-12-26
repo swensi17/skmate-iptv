@@ -127,6 +127,16 @@ class PhoneRelayTest {
     }
 
     @Test
+    fun aTvWhoseNetworkComesUpLateGetsItsCodeSoonAfter() = runTest {
+        val networkAt = 6_000L
+        val code = PhoneRelay.codeOnceReachable(onMiss = {}) {
+            if (currentTime < networkAt) throw java.net.UnknownHostException("no network yet") else answer
+        }
+        assertEquals("123456", code.code)
+        assertTrue("the code came at $currentTime ms", currentTime <= networkAt + 5_000L)
+    }
+
+    @Test
     fun aClockThatIsOffDoesNotEndTheCode() {
         val now = 1_700_000_000_000L
         assertEquals(now + 500_000, PhoneRelay.lifeEnd(now + 500_000, now))
