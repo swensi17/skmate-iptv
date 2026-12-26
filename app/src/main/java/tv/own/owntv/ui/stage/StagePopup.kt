@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -35,13 +34,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
-import androidx.tv.material3.Text
 import tv.own.owntv.ui.components.LocalTvImeMetrics
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.marqueeOverflow
 import tv.own.owntv.ui.components.trapAllFocusExit
+import tv.own.owntv.ui.stage.PartText as Text
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
@@ -102,7 +101,7 @@ fun StagePopup(
                     .then(if (tv.own.owntv.features.shell.TvBoxNav) Modifier.solidCard(30.mpx) else Modifier.stageGlass(30.mpx, overContent = true))
                     // Taps on the panel itself stay on it instead of reaching the closing backdrop.
                     .pointerInput(Unit) { detectTapGestures { } }
-                    .then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+                    .then(if (scroll) Modifier.listScroll(rememberScrollState()) else Modifier)
                     // Close to the sides, so the rows get the width; the heading lines up with their text.
                     // Without buttons the last row is the foot: no empty band left under it.
                     .padding(start = POPUP_SIDE_PADDING.mpx, end = POPUP_SIDE_PADDING.mpx, top = 30.mpx, bottom = (POPUP_SIDE_PADDING + POPUP_TEXT_STEP).mpx),

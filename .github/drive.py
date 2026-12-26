@@ -208,7 +208,48 @@ def scrolls():
             swipe(.5,.65,.5,.25,300); print('  ',k,i,rows(),flush=True)
         time.sleep(4); e=rows(); print('  ',k,'позже',e,flush=True)
         if 'Нет сигнала'[:9] not in e: notes.append(f'последний канал не виден, круг {k}: {e}'); shot(f'scroll{k}',False)
-for f in ((first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
+
+def sw(x0,y0,x1,y1,ms=250,name=None,wait=2):
+    """Жест в точках экрана; с именем: снимок на полпути, палец ещё на экране."""
+    c=f'input swipe {int(x0)} {int(y0)} {int(x1)} {int(y1)} {ms if not name else 3500}'
+    if not name: sh(c); time.sleep(wait); return
+    q=subprocess.Popen(['adb','shell',c]); time.sleep(2.6); shot('hold-'+name,False); q.wait(); time.sleep(wait)
+def seen(): return [x for x in nodes() if x[0] or x[1]]
+def words(): return ' | '.join((x[0] or x[1])[:22] for x in seen()[:9])
+def ok(what,cond):
+    print('ЖЕСТ','да ' if cond else 'НЕТ',what,'' if cond else words(),flush=True)
+    if not cond: notes.append('жест не сработал: '+what); shot('bad',False)
+def has(k): return find1(S[k[1:]] if k.startswith('@') else k)
+def swipes():
+    w,h=size(); m=-1 if lang=='ar' else 1; mid=w/2; go=lambda y,d,**k: sw(mid-d*m*w*.3,y,mid+d*m*w*.3,y,**k)   # d=1: к предыдущему
+    bar=[x for x in nodes() if x[0]==S['common_nav_movies']][-1][2]; by=(bar[1]+bar[3])/2; bx=(bar[0]+bar[2])/2
+    sw(bx,by,bx,by,name='bar'); tap('@search_channels',2)
+    one=lambda k: w/8*(2*k+1) if m>0 else w-w/8*(2*k+1)
+    title=lambda: [x[0] for x in nodes() if x[2][3]<110*D and x[0]][:1]
+    sw(one(0),by,one(2),by,name='slide'); ok('скольжение по панели к сериалам',title()==[S['common_nav_series']])
+    go(h*.5,1); ok('свайп от сериалов к фильмам или другой категории',True); print(title(),words())
+    tap('@search_channels',3); chip('Общие'); a=rows(); go(h*.5,-1,name='category'); b=rows(); print(a,'->',b); ok('следующая категория',a!=b and 'НЕТ' not in b)
+    go(h*.5,1); c=rows(); print('обратно',c); ok('категория назад',c==a)
+    sw(mid,h*.7,mid,h*.45); go(h*.5,1,ms=2500) ; tap('@common_nav_settings',3); go(h*.5,1); ok('из настроек к сериалам',title()==[S['common_nav_series']])
+    tap('@common_nav_movies',4); chip('Фильмы 1'); f=[x for x in nodes() if 'Осенний марафон' in x[0]]
+    if f: b=f[0][2]; at((b[0]+b[2])/2,(b[1]+b[3])/2,3); ok('фильм открыт',has('@content_play')); go(h*.6,1,name='page'); ok('фильм закрыт свайпом',not has('@content_play'))
+    else: notes.append('нет фильмов')
+    tap('@common_nav_settings',3); tap('@settings_theme',3); q=[x for x in nodes() if x[2][1]>h*.3 and x[0]]; y=(q[0][2][1]+q[0][2][3])/2 if q else h*.7
+    y=max(y,h*.55); sw(mid,y,mid,min(h-60*D,y+h*.3),name='sheet'); time.sleep(1); ok('шторка закрыта свайпом',has('@common_nav_movies') and has('@settings_playlists'))
+    tap('@settings_playlists',3); go(h*.6,1); ok('плейлисты закрыты свайпом',has('@common_nav_movies'))
+    tap('@search_channels',3); chip('Общие'); n=find('Матч ТВ 3'); b=n[2]; sw((b[0]+b[2])/2,(b[1]+b[3])/2,(b[0]+b[2])/2,(b[1]+b[3])/2,name='row'); key(4) if not has('@common_nav_movies') else None; time.sleep(1)
+    if not has('@common_nav_movies'): key(4)
+    tap('Матч ТВ 3',10); py=24*D+w*9/32; name=lambda: [x[0] for x in nodes() if x[2][1]>24*D+w*9/16-4 and x[0]][:1]; a=name()
+    sw(w*.8,py*1.35,w*.3,py*1.35,name='zap'); time.sleep(5); b=name(); print(a,'->',b); ok('канал вбок',a!=b)
+    go(h*.75,-1); ok('список и программа',has('Новости') or any('Матч дня' in x[0] for x in nodes())); shot('programme-tab',False); go(h*.75,1); print('вчера',words()); shot('programme-day',False)
+    sw(mid,py*1.3,mid,py*.4); time.sleep(3); shot('expanded',False); s2=size(); ok('вверх на весь экран',s2[0]>s2[1]); key(4); time.sleep(3)
+    turn(0); w0,h0=size(); ok('снова страница',w0<h0)
+    sw(mid,py,mid,py+h*.09,name='pull-little'); ok('чуть потянул: остался',not has('@common_nav_settings') ); shot('pull-back',False)
+    sw(mid,py,mid,py+h*.3,name='pull'); time.sleep(1); ok('вниз в мини',has('@content_close')); shot('mini')
+    z=find('@content_close')[2]; my=(z[1]+z[3])/2; sw(mid,my,mid,my-h*.15); time.sleep(2); ok('мини вверх: открыт',not has('@common_nav_settings')); shot('mini-up',False)
+    sw(mid,py,mid,py+h*.3); time.sleep(2); sw(w*.35,my,w*.95,my,name='mini'); ok('мини вбок: закрыт',not has('@content_close') and has('@common_nav_movies')); shot('mini-gone')
+    turn(1); time.sleep(2); shot('land'); tap('Матч ТВ 3',9,must=False); W,H=size(); shot('land-player',False); sw(W*.5,H*.3,W*.5,H*.75,name='land-zap'); time.sleep(4); corner(76,28*D); shot('land-list',False); sw(W*.5 if m>0 else W*.5,H*.5,W*.5+m*W*.35,H*.5,name='land-list'); shot('land-list-gone',False); turn(0); time.sleep(3); shot('end',False)
+for f in ((first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
 open('out/vibr.txt','w').write(sh('dumpsys vibrator_manager') or sh('dumpsys vibrator'))
 crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); open('out/crash.txt','w').write(crash)
 log=subprocess.run(['adb','logcat','-d'],capture_output=True).stdout.decode('utf8','replace'); open('out/log.txt','w').write('\n'.join([l for l in log.splitlines() if re.search('AndroidRuntime|ANR in|FATAL|OwnTV|skmate|SyncManager|ImportFinalizer|SQLite',l) and 'OwnTVHome' not in l][-3000:]))

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -207,6 +208,13 @@ private fun PlayerHintView(hint: PlayerHint, modifier: Modifier) {
                 }
             }
             is PlayerHint.Wind -> Text(windText(hint), style = MobileType.Heading, color = Color.White)
+            is PlayerHint.Channel -> {
+                OwnTVIcon(if (hint.next) OwnTVIcon.SKIP_NEXT else OwnTVIcon.SKIP_PREVIOUS, Color.White, Modifier.size(22.dp), filled = true)
+                Text(
+                    hint.name, style = MobileType.Row, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = 12.dp).widthIn(max = 220.dp),
+                )
+            }
             is PlayerHint.Zoom -> Text(stringResource(hint.mode.labelRes), style = MobileType.Row, color = Color.White)
         }
     }

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -36,15 +37,22 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import kotlin.math.sign
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.launcher.LauncherDeepLink
 import tv.own.owntv.core.nav.MainSection
+import tv.own.owntv.features.mobile.kit.LocalPagePlace
+import tv.own.owntv.features.mobile.kit.LocalSwipeEdges
 import tv.own.owntv.features.mobile.kit.MobileFullPage
 import tv.own.owntv.features.mobile.kit.MobileHaptics
 import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileTopBar
+import tv.own.owntv.features.mobile.kit.Neighbour
+import tv.own.owntv.features.mobile.kit.PagePlace
+import tv.own.owntv.features.mobile.kit.SwipeEdges
+import tv.own.owntv.features.mobile.kit.SwipePages
 import tv.own.owntv.features.mobile.kit.rememberTouch
 import tv.own.owntv.features.mobile.live.MobileChannels
 import tv.own.owntv.features.mobile.live.MobileProgramme
@@ -105,13 +113,14 @@ internal fun MobileShell(
         val covered = playback.mode == PlayerMode.FULLSCREEN || playback.guideOf != null
         Box(if (covered) Modifier.clearAndSetSemantics {} else Modifier) {
             Frame(playback, nav, tabs, tab, select, { slot = it }) { wide ->
-                Section(tab, wide, playback, settings, nav, onSwitchProfile)
+                Section(tabs, tab, wide, playback, settings, nav, select, onSwitchProfile)
             }
         }
         MobilePlayerHost(playback, slot)
         playback.guideOf?.let { channel ->
-            BackHandler(onBack = playback::closeProgramme)
-            MobileFullPage(channel.name, playback::closeProgramme) { MobileProgramme(channel, playback, Modifier.fillMaxSize()) }
+            CompositionLocalProvider(LocalPagePlace provides PagePlace(enters = true, top = true)) {
+                MobileFullPage(channel.name, playback::closeProgramme) { MobileProgramme(channel, playback, Modifier.fillMaxSize()) }
+            }
         }
         MobileNotices(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing).padding(bottom = if (playback.mode == PlayerMode.MINI) 152.dp else 80.dp))
         MobileFailures(Modifier.align(Alignment.Center).windowInsetsPadding(WindowInsets.safeDrawing))
@@ -175,7 +184,7 @@ private fun Frame(
                     .then(if (bottom) Modifier.consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)) else Modifier),
             ) {
                 Box(if (nav.top == null) Modifier else Modifier.clearAndSetSemantics {}) { content(wide) }
-                nav.top?.let { route -> key(route) { Page(route, playback, nav) } }
+                nav.shown.forEach { route -> key(route) { Opened(route, playback, nav) } }
             }
             if (bottom) {
                 val edges = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
@@ -188,8 +197,43 @@ private fun Frame(
     }
 }
 
+/** A page opened over the sections; one under another waits there, out of reach and with its keyboard put away. */
 @Composable
-private fun Section(tab: MainSection, wide: Boolean, playback: MobilePlayback, settings: SettingsViewModel, nav: MobileNav, onSwitchProfile: () -> Unit) {
+private fun Opened(route: MobileRoute, playback: MobilePlayback, nav: MobileNav) {
+    val top = route == nav.top
+    val focus = LocalFocusManager.current
+    LaunchedEffect(top) { if (!top) focus.clearFocus() }
+    val enters = remember { nav.fresh == route }
+    CompositionLocalProvider(LocalPagePlace provides PagePlace(enters, top)) {
+        Box(if (top) Modifier else Modifier.clearAndSetSemantics {}) { Page(route, playback, nav) }
+    }
+}
+
+/** The section open, between the ones beside it: a swipe goes to them, and it comes in from where it lies. */
+@Composable
+private fun SectionPages(tabs: List<MainSection>, tab: MainSection, onSelect: (MainSection) -> Unit, content: @Composable () -> Unit) {
+    val index = tabs.indexOf(tab)
+    val last = remember { intArrayOf(index) }
+    val side = remember(tab) { (index - last[0]).sign.also { last[0] = index } }
+    val names = tabs.map { it.mobileTitle() }
+    fun beside(at: Int) = tabs.getOrNull(at)?.let { Neighbour(names[at]) { onSelect(it) } }
+    val edges = SwipeEdges(beside(index - 1), beside(index + 1))
+    key(tab) {
+        CompositionLocalProvider(LocalSwipeEdges provides edges) { SwipePages(edges.before, edges.after, enter = side, content = content) }
+    }
+}
+
+@Composable
+private fun Section(
+    tabs: List<MainSection>,
+    tab: MainSection,
+    wide: Boolean,
+    playback: MobilePlayback,
+    settings: SettingsViewModel,
+    nav: MobileNav,
+    onSelect: (MainSection) -> Unit,
+    onSwitchProfile: () -> Unit,
+) {
     val kept = rememberSaveableStateHolder()
     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
         MobileTopBar(tab.mobileTitle()) {
@@ -199,12 +243,14 @@ private fun Section(tab: MainSection, wide: Boolean, playback: MobilePlayback, s
             MobileIconButton(OwnTVIcon.SEARCH, stringResource(R.string.common_nav_search), { nav.open(MobileRoute.Search) })
         }
         Box(Modifier.weight(1f)) {
-            kept.SaveableStateProvider(tab.name) {
-                when (tab) {
-                    MainSection.MOVIES -> MobileMovies(playback, wide) { nav.open(MobileRoute.Movie(it)) }
-                    MainSection.SERIES -> MobileSeries(playback, wide) { nav.open(MobileRoute.Series(it)) }
-                    MainSection.SETTINGS -> MobileSettings(settings, playback.models.live, nav, onSwitchProfile)
-                    else -> MobileChannels(playback, wide, playback::programmeOf) { nav.open(MobileRoute.AddPlaylist) }
+            SectionPages(tabs, tab, onSelect) {
+                kept.SaveableStateProvider(tab.name) {
+                    when (tab) {
+                        MainSection.MOVIES -> MobileMovies(playback, wide) { nav.open(MobileRoute.Movie(it)) }
+                        MainSection.SERIES -> MobileSeries(playback, wide) { nav.open(MobileRoute.Series(it)) }
+                        MainSection.SETTINGS -> MobileSettings(settings, playback.models.live, nav, onSwitchProfile)
+                        else -> MobileChannels(playback, wide, playback::programmeOf) { nav.open(MobileRoute.AddPlaylist) }
+                    }
                 }
             }
         }

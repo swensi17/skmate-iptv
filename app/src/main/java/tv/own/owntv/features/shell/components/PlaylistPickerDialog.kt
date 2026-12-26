@@ -1,20 +1,20 @@
 package tv.own.owntv.features.shell.components
 
+import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.theme.StageColors
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import tv.own.owntv.ui.theme.mpx
-import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
@@ -25,6 +25,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.components.trapAllFocusExit
 
 /**
@@ -53,7 +54,7 @@ fun StagePlaylistMenu(
     LaunchedEffect(Unit) { runCatching { selectedFocus.requestFocus() } }
     BackHandler { onDismiss() }
 
-    Box(Modifier.fillMaxSize().background(StageColors.Scrim)) {
+    Box(Modifier.fillMaxSize().overMiniPlayer().background(StageColors.Scrim)) {
         if (pillBounds != null) {
             val density = androidx.compose.ui.platform.LocalDensity.current
             with(density) {
@@ -65,7 +66,10 @@ fun StagePlaylistMenu(
                     enabled = false,
                     highlighted = true,
                     modifier = Modifier
-                        .offset { androidx.compose.ui.unit.IntOffset(pillBounds.left.toInt(), pillBounds.top.toInt()) }
+                        .align(androidx.compose.ui.AbsoluteAlignment.TopLeft)
+                        .absoluteOffset {
+                            androidx.compose.ui.unit.IntOffset(pillBounds.left.toInt(), pillBounds.top.toInt())
+                        }
                         .width(pillBounds.width.toDp()),
                 )
             }
@@ -84,7 +88,7 @@ fun StagePlaylistMenu(
             )
             // The list scrolls under a fixed heading: without it the menu ran off the bottom of the screen
             // at about 17 playlists, and the rest could not be reached (#6).
-            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+            Column(Modifier.weight(1f, fill = false).listScroll(rememberScrollState())) {
                 tv.own.owntv.ui.stage.StageMenuItem(
                     text = stringResource(R.string.content_all_playlists),
                     icon = tv.own.owntv.ui.components.OwnTVIcon.LAYERS,

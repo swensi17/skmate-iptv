@@ -3,4 +3,7 @@
     <string name="content_search_channels">搜索频道…</string>
     <string name="content_search_movies">搜索电影…</string>
     <string name="content_search_series">搜索剧集…</string>
+    <string name="settings_live_key_action_as_press">与短按相同</string>
+    <string name="settings_ch_nav_one_screen">一屏</string>
+    <string name="settings_remote_action_channel_guide">频道节目单和回看</string>
 </resources>

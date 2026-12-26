@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
@@ -61,14 +60,19 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.em
-import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.features.live.edgeScrollSpec
+import tv.own.owntv.features.shell.leftOf
+import tv.own.owntv.features.shell.overMiniPlayer
+import tv.own.owntv.features.shell.sideKey
+import tv.own.owntv.features.shell.slidOverEnd
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.longPressMenuGuard
 import tv.own.owntv.ui.components.marqueeOverflow
 import tv.own.owntv.ui.components.trapAllFocusExit
+import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.PartText as Text
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StageKeyHints
 import tv.own.owntv.ui.stage.StageSearchField
@@ -76,6 +80,7 @@ import tv.own.owntv.ui.stage.StageStepper
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.stage.StageSwitch
 import tv.own.owntv.ui.stage.StageTag
+import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.stage.sheetBleed
 import tv.own.owntv.ui.stage.stageGlass
@@ -357,7 +362,7 @@ fun StageSettingsPage(
                         .fillMaxHeight()
                         .focusRequester(rowsFocus)
                         .focusGroup()
-                        .verticalScroll(scroll)
+                        .listScroll(scroll)
                         .padding(bottom = 40.mpx),
                     verticalArrangement = Arrangement.spacedBy(6.mpx),
                     content = rows,
@@ -424,7 +429,7 @@ private fun SettingsSidePage(
                         .fillMaxSize()
                         .focusRequester(rowsFocus)
                         .focusGroup()
-                        .verticalScroll(scroll)
+                        .listScroll(scroll)
                         .padding(start = 0.mpx, end = 0.mpx, top = 12.mpx, bottom = 40.mpx),
                     verticalArrangement = Arrangement.spacedBy(0.mpx),
                     content = rows,
@@ -449,7 +454,7 @@ private fun SettingsSidePage(
                         .fillMaxSize()
                         .background(sheetFill())
                         .focusGroup()
-                        .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                        .listScroll(androidx.compose.foundation.rememberScrollState())
                         .padding(start = SheetEditorInset, end = SheetEditorInset, top = 20.mpx, bottom = 40.mpx),
                 ) {
                     // Lists of choices reach past this padding to the sheet's edges, as the sheet's own rows do.
@@ -540,7 +545,7 @@ fun SettingsSheet(
                 detectTapGestures { backDispatcher?.onBackPressed() }
             },
         )
-        val slide = Modifier.graphicsLayer { translationX = panelIn.value * size.width }
+        val slide = Modifier.slidOverEnd { panelIn.value }
         Box(Modifier.align(Alignment.CenterEnd).then(slide).sheetEdge()) {
             // Always the dark grey sheet, whatever the app's theme, with SkMate blue for switches.
             CompositionLocalProvider(
@@ -592,23 +597,24 @@ fun SettingsSheet(
     }
 }
 
-/** Keeps the sheet apart from the screen under it: a soft shadow left of its edge and a thin light line on it. */
+/** Keeps the sheet apart from the screen under it: a soft shadow beside its edge and a thin light line on it. */
 private fun Modifier.sheetEdge(): Modifier = drawWithCache {
     val reach = SHEET_SHADOW.mpx.toPx()
     val line = 1.mpx.toPx().coerceAtLeast(1f)
     val shade = androidx.compose.ui.graphics.Brush.horizontalGradient(
         listOf(Color.Transparent, Color(SHEET_SHADE)),
-        startX = -reach,
-        endX = 0f,
+        startX = layoutDirection.leftOf(-reach, 0f, size.width),
+        endX = layoutDirection.leftOf(0f, 0f, size.width),
     )
     onDrawWithContent {
         val area = androidx.compose.ui.geometry.Size(reach, size.height)
-        drawRect(shade, topLeft = androidx.compose.ui.geometry.Offset(-reach, 0f), size = area)
+        val beside = layoutDirection.leftOf(-reach, reach, size.width)
+        drawRect(shade, topLeft = androidx.compose.ui.geometry.Offset(beside, 0f), size = area)
         drawContent()
         val inset = SHEET_RADIUS.mpx.toPx()
         drawRect(
             Color.White.copy(alpha = SHEET_LINE_ALPHA),
-            topLeft = androidx.compose.ui.geometry.Offset(0f, inset),
+            topLeft = androidx.compose.ui.geometry.Offset(layoutDirection.leftOf(0f, line, size.width), inset),
             size = androidx.compose.ui.geometry.Size(line, size.height - inset * 2),
         )
     }
@@ -774,7 +780,7 @@ fun androidx.compose.foundation.layout.ColumnScope.PanelChoices(picker: PanelPic
                 modifier = Modifier.fillMaxWidth().padding(bottom = 10.mpx).focusRequester(search),
             )
         }
-        androidx.compose.foundation.lazy.LazyColumn(
+        ListColumn(
             Modifier.weight(1f, fill = false), state = list,
             // In the sheet the rows touch, as the sheet's own rows do.
             verticalArrangement = Arrangement.spacedBy(choiceGap(sheet)),
@@ -1023,7 +1029,7 @@ fun StageSettingRow(
             .then(
                 if (onStep != null) {
                     Modifier.onPreviewKeyEvent { e ->
-                        val step = when (e.key) {
+                        val step = when (e.sideKey) {
                             Key.DirectionLeft -> -1
                             Key.DirectionRight -> 1
                             else -> 0
@@ -1043,40 +1049,48 @@ fun StageSettingRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             OwnTVIcon(icon, StageColors.Muted, Modifier.size(textIcon(if (side) 38.mpx else 36.mpx)))
-            Column(Modifier.weight(1f)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        title,
-                        style = stageText(if (side) 26 else 21, if (side) 600 else 700),
-                        color = if (enabled) StageColors.Text else StageColors.Dim,
-                        maxLines = 1,
-                        overflow = marqueeOverflow(focused),
-                        modifier = Modifier.weight(1f, fill = false).focusMarquee(focused),
-                    )
-                    if (pinned) Box(Modifier.size(7.mpx).background(a.accent, CircleShape))
-                }
-                if (side) {
-                    // In the sheet the line under the title is the current value, as TV boxes show it.
-                    // The whole description under the title, on as many lines as it needs: no running text.
-                    val line = sideValueLine(value) ?: desc
-                    if (!line.isNullOrBlank()) Text(
-                        line, style = stageText(20, 500),
-                        color = if (focused) FocusedDesc else StageColors.Muted,
-                        maxLines = SIDE_DESC_LINES, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 3.mpx),
-                    )
-                } else if (!desc.isNullOrBlank()) {
-                    Text(
-                        desc, style = stageText(15.5f, 500),
-                        color = if (focused) FocusedDesc else StageColors.Muted,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 3.mpx),
-                    )
-                }
-            }
-            if (value != null && (!side || sideKeepsValue(value))) {
-                focusedBlue(focused) { SettingValueView(value, onStep) }
-            }
+            BesideOrUnder(
+                mayGoUnder = side,
+                modifier = Modifier.weight(1f),
+                text = {
+                    Column {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                title,
+                                style = stageText(if (side) 26 else 21, if (side) 600 else 700),
+                                color = if (enabled) StageColors.Text else StageColors.Dim,
+                                maxLines = 1,
+                                overflow = marqueeOverflow(focused),
+                                modifier = Modifier.weight(1f, fill = false).focusMarquee(focused),
+                            )
+                            if (pinned) Box(Modifier.size(7.mpx).background(a.accent, CircleShape))
+                        }
+                        if (side) {
+                            // In the sheet the line under the title is the current value, as TV boxes show it.
+                            // The whole description under the title, on as many lines as it needs: no running text.
+                            val line = sideValueLine(value) ?: desc
+                            if (!line.isNullOrBlank()) Text(
+                                line, style = stageText(20, 500),
+                                color = if (focused) FocusedDesc else StageColors.Muted,
+                                maxLines = SIDE_DESC_LINES, overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(top = 3.mpx),
+                            )
+                        } else if (!desc.isNullOrBlank()) {
+                            Text(
+                                desc, style = stageText(15.5f, 500),
+                                color = if (focused) FocusedDesc else StageColors.Muted,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(top = 3.mpx),
+                            )
+                        }
+                    }
+                },
+                value = {
+                    if (value != null && (!side || sideKeepsValue(value))) {
+                        Box { focusedBlue(focused) { SettingValueView(value, onStep) } }
+                    }
+                },
+            )
         }
     }
 }
@@ -1340,7 +1354,7 @@ fun StageFormPage(
             tv.own.owntv.ui.theme.StageAccent(tv.own.owntv.ui.theme.liveAccent, Color.White, Color.White),
     ) {
         Row(
-            modifier.fillMaxSize().background(palette.page)
+            modifier.fillMaxSize().overMiniPlayer().background(palette.page)
                 // Taps on the page never reach the screen behind it.
                 .pointerInput(Unit) { detectTapGestures { } },
         ) {
@@ -1356,7 +1370,7 @@ fun StageFormPage(
                         .weight(1f, fill = false)
                         .focusRequester(rowsFocus)
                         .focusGroup()
-                        .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                        .listScroll(androidx.compose.foundation.rememberScrollState())
                         .padding(bottom = 24.mpx),
                     verticalArrangement = Arrangement.spacedBy(6.mpx),
                 ) {
@@ -1830,7 +1844,7 @@ fun StageActionMenu(
     androidx.activity.compose.BackHandler { onDismiss() }
     tv.own.owntv.ui.components.OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true) {
         Box(
-            Modifier.fillMaxSize().background(StageColors.Scrim).longPressMenuGuard(),
+            Modifier.fillMaxSize().overMiniPlayer().background(StageColors.Scrim).longPressMenuGuard(),
             contentAlignment = Alignment.Center,
         ) {
             tv.own.owntv.ui.stage.StageMenu(

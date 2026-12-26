@@ -1,5 +1,6 @@
 package tv.own.owntv.features.sports
 
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.stage.textExtra
@@ -20,7 +21,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -70,6 +70,7 @@ import tv.own.owntv.core.sports.WatchOption
 import tv.own.owntv.core.sports.model.Match
 import tv.own.owntv.core.sports.model.MatchState
 import tv.own.owntv.core.sports.model.Sport
+import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
@@ -198,7 +199,7 @@ fun SportsHubScreen(
                 active = active,
                 onPlay = { onPlayChannel(it.channels.first(), it.channels) },
             )
-        } else LazyColumn(
+        } else ListColumn(
             Modifier.fillMaxSize().focusGroup(),
             contentPadding = PaddingValues(top = 39.mpx, bottom = 110.mpx),
         ) {
@@ -648,7 +649,7 @@ private fun FollowRemindMenu(
     val first = remember { FocusRequester() }
     androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { first.requestFocus() } }
     OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true) {
-        Box(Modifier.fillMaxSize().background(StageColors.Scrim).longPressMenuGuard(), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().overMiniPlayer().background(StageColors.Scrim).longPressMenuGuard(), contentAlignment = Alignment.Center) {
             StageMenu(Modifier.width(560.mpx).trapAllFocusExit().focusGroup()) {
                 StageMenuHeader(MatchNotifications.pair(LocalContext.current, match), leagueName(match))
                 match.competitors.forEachIndexed { i, c ->

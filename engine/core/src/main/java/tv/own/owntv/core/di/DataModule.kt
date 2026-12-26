@@ -125,9 +125,13 @@ val dataModule = module {
     // Per-install allowance for the shared default Worker (40/min, 150/hr, 400/day). Own key and
     // self-hosted server are never metered.
     single { tv.own.owntv.core.metadata.MetadataBudget(androidContext()) }
+    single { tv.own.owntv.core.metadata.TmdbWays(androidContext()) }
     single<tv.own.owntv.core.metadata.MetadataProvider> {
         val locales = get<tv.own.owntv.core.i18n.LocaleStore>()
-        tv.own.owntv.core.metadata.TmdbProvider(get(), get(), get(), get()) {
+        val quick = tv.own.owntv.core.network.HttpClient(
+            get<OkHttpClient>().newBuilder().connectTimeout(5, TimeUnit.SECONDS).readTimeout(7, TimeUnit.SECONDS).build(),
+        )
+        tv.own.owntv.core.metadata.TmdbProvider(get(), get(), get(), get(), get(), quick) {
             locales.currentTag.value.ifBlank { java.util.Locale.getDefault().language }
         }
     }
@@ -374,11 +378,17 @@ val dataModule = module {
     single { tv.own.owntv.core.profile.ProfileManager(get(), get(), get(), get(), get(), get()) }
     // context, okHttpClient — in-app updates from GitHub Releases
     single { UpdateManager(androidContext(), get(), get()) }
+    single { tv.own.owntv.core.update.ReleaseArchive(androidContext(), get()) }
     single { CatalogSyncScheduler(androidContext()) }
     single { EpgSyncScheduler(androidContext()) }
     // settings, sourceRepository, profileDao, catalogSyncScheduler, epgSyncScheduler, epgSourceStore,
     // epgDao, importFinalizer, vodResort — the Auto refresh settings, run by both apps on start and resume.
-    single { tv.own.owntv.core.sync.AutoRefresh(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single {
+        val app = androidContext()
+        tv.own.owntv.core.sync.AutoRefresh(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) {
+            app.packageManager.getPackageInfo(app.packageName, 0).lastUpdateTime
+        }
+    }
     // settings, sourceDao, channelDao, catalogSyncScheduler, importFinalizer
     single { tv.own.owntv.core.sync.M3uVodResort(get(), get(), get(), get(), get()) }
     // profileDao, sourceDao, sourceRepository, backup, settings, connectivity, importFinalizer,

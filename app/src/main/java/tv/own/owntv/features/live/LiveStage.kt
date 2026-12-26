@@ -1,5 +1,6 @@
 package tv.own.owntv.features.live
 
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.OnAirChip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -7,13 +8,14 @@ import androidx.compose.foundation.layout.widthIn
 import tv.own.owntv.ui.components.GuideStatusText
 import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.marqueeOverflow
+import tv.own.owntv.ui.stage.PartText
+import tv.own.owntv.ui.stage.listScroll
+import tv.own.owntv.features.shell.sign
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.theme.stageShadow
 import androidx.compose.foundation.background
 import tv.own.owntv.features.shell.components.cardStop
-import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
@@ -31,7 +33,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.ui.draw.drawWithContent
 import tv.own.owntv.ui.components.reportOkHeld
 import androidx.compose.foundation.lazy.LazyListState
@@ -49,7 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
@@ -87,6 +88,8 @@ import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.core.parser.EpgDetails
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.features.home.timeLeftText
+import tv.own.owntv.features.shell.awayFromMenu
+import tv.own.owntv.features.shell.towardsMenu
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.ChannelSpinner
 import tv.own.owntv.ui.components.trapVerticalFocusExit
@@ -183,16 +186,19 @@ internal fun LiveStageRow(
 ) {
     val tvBox = tv.own.owntv.features.shell.TvBoxNav
     // A shorter row shrinks its type and logo with it, and drops the programme line below 0.7.
-    val scale = rowHeight?.let { (it.value / (if (tvBox) ROW_HEIGHT_TV_BOX else ROW_HEIGHT)).coerceIn(ROW_SCALE_MIN, 1.2f) } ?: 1f
-    val fontScale = rowFontScale()
-    val nameSize = if (tvBox) ROW_NAME_TV_BOX else ROW_NAME_TEXT
-    val programmeSize = if (tvBox) ROW_PROGRAMME_TV_BOX else ROW_PROGRAMME_TEXT
     // A set height takes the type that fits it; the usual row grows with the type instead.
-    val fit = rowHeight?.let { ChannelRowFit.fit(it.value / 1.mpx.value, nameSize, programmeSize, scale, fontScale) }
-    val textScale = fit?.scale ?: 1f
-    val showProgramme = fit?.programme ?: true
+    val fit = channelRowScale(rowHeight)
+    val scale = fit.content
+    val fontScale = rowFontScale()
+    val textScale = fit.text
+    val showProgramme = fit.programme
+    val type = channelRowType(
+        tv.own.owntv.ui.theme.ChannelViewPrefs.programmeFirst,
+        withProgramme = showProgramme && (now?.title ?: nowTitle) != null,
+    )
     val lite = tv.own.owntv.ui.theme.DevicePerf.lite
     val archiveTag = if (tvBox && channel.catchup && trailing == null) channel.catchupDays else null
+    val corner = rowMark(rowHeight, playing, archiveTag)
     // Whether the row is lit, for the corner mark drawn over it (outside the row's own focus scope).
     var rowFocused by remember { mutableStateOf(false) }
     // An assistant may have drawn the inside of the row (the list's history sheet keeps its own end group).
@@ -204,7 +210,7 @@ internal fun LiveStageRow(
             onLongClick = onLongClick,
             height = rowHeight
                 ?: drawn?.optJSONObject("style")?.optInt("height", 0)?.takeIf { it > 0 }?.mpx
-                ?: channelRowHeight(tvBox),
+                ?: channelRowHeight(),
             modifier = Modifier.fillMaxWidth().onFocusChanged { rowFocused = it.hasFocus; if (it.hasFocus) onFocus() }
                 // TV-box look: a hairline under each channel.
                 .tableRule(tv.own.owntv.features.shell.TvBoxNav),
@@ -223,7 +229,8 @@ internal fun LiveStageRow(
                     LogoCell(channel.number, now?.let { progressOf(it) }) { LivePlate(channel.displayLogoUrl, LOGO_ONLY_W.mpx, LOGO_ONLY_H.mpx) }
                 }
             }
-            if (showNumber && !logosOnly) {
+            val parts = LocalRowParts.current
+            if (showNumber && parts.number && !logosOnly) {
                 Text(
                     channel.number?.toString().orEmpty(),
                     // TV-box look: from the left, so the numbers start on the search field's line.
@@ -236,15 +243,16 @@ internal fun LiveStageRow(
                     modifier = Modifier.width((ROW_NUMBER_WIDTH * fontScale).mpx),
                 )
             }
-            if (!logosOnly) {
+            if (!logosOnly && parts.logo) {
                 val logoScale = tv.own.owntv.features.shell.components.TvBoxPanels.logoScale * scale
                 LivePlate(channel.displayLogoUrl, tv.own.owntv.features.shell.components.ROW_LOGO_W.mpx * logoScale, tv.own.owntv.features.shell.components.ROW_LOGO_H.mpx * logoScale)
             }
             if (!logosOnly) Column(Modifier.weight(1f)) {
                 // The archive tag sits in the row's top corner: the name stops short of it.
-                val nameRoom = archiveTag?.let { archiveTagRoom(it, taken = ROW_NAME_END) } ?: 0.mpx
+                val markRoom = if (playing || watched) corner.nameRoom else 0
+                val nameRoom = archiveTag?.let { archiveTagRoom(it, ROW_NAME_END - markRoom) } ?: 0.mpx
                 Box(Modifier.padding(end = nameRoom)) {
-                    rowName((nameSize * textScale).toInt(), name.name, focused)
+                    rowName(type, textScale, name.name, focused)
                 }
                 val title = now?.title ?: nowTitle
                 if (title != null && showProgramme) {
@@ -255,7 +263,7 @@ internal fun LiveStageRow(
                             append(title)
                             if (left != null) withStyle(SpanStyle(color = (if (focused) StageColors.FxLine else StageColors.Muted).copy(alpha = 0.6f))) { append(" · $left") }
                         },
-                        style = stageText((programmeSize * textScale).toInt(), 400),
+                        style = stageText((type.programme * textScale).toInt(), type.programmeWeight),
                         color = if (focused) StageColors.FxLine else StageColors.Muted,
                         maxLines = 1, overflow = marqueeOverflow(focused), modifier = Modifier.focusMarquee(focused),
                     )
@@ -296,15 +304,14 @@ internal fun LiveStageRow(
             val markTint =
                 if (rowFocused) stageTone(Color(0xFFE6F2EE), StageColors.FxLine) else tv.own.owntv.ui.theme.liveAccent
             tv.own.owntv.ui.components.PlayingMark(
-                Modifier.align(Alignment.CenterEnd).padding(end = WATCHED_MARK_INSET.mpx),
+                Modifier.align(Alignment.TopEnd).rowMarkPlace(corner, WATCHED_MARK_INSET, archiveTag),
                 tint = markTint,
             )
         }
         if (watched && !playing && cornerFree) {
             OwnTVIcon(
                 OwnTVIcon.HISTORY, StageColors.Dim,
-                Modifier.align(Alignment.BottomEnd).padding(end = WATCHED_MARK_INSET.mpx, bottom = WATCHED_MARK_INSET.mpx)
-                    .size(WATCHED_MARK.mpx),
+                Modifier.align(Alignment.TopEnd).rowMarkPlace(corner, WATCHED_MARK_INSET, archiveTag),
             )
         }
     }
@@ -316,10 +323,10 @@ private fun rowFontScale(): Float = androidx.compose.ui.platform.LocalDensity.cu
 
 /** The usual channel row's height at the current font size. */
 @Composable
-internal fun channelRowHeight(tvBox: Boolean): androidx.compose.ui.unit.Dp = ChannelRowFit.height(
-    base = if (tvBox) ROW_HEIGHT_TV_BOX else ROW_HEIGHT,
-    name = if (tvBox) ROW_NAME_TV_BOX else ROW_NAME_TEXT,
-    programme = if (tvBox) ROW_PROGRAMME_TV_BOX else ROW_PROGRAMME_TEXT,
+internal fun channelRowHeight(): androidx.compose.ui.unit.Dp = ChannelRowFit.height(
+    base = ROW_USUAL_HEIGHT,
+    name = ROW_LARGE_TEXT,
+    programme = ROW_SMALL_TEXT,
     fontScale = rowFontScale(),
 ).mpx
 
@@ -404,15 +411,21 @@ internal fun ArchiveCornerTag(days: Int, modifier: Modifier = Modifier, small: B
     }
 }
 
+/** The channel rows stand beside the open categories, where there is little room for a name. */
+internal val LocalNarrowRows = androidx.compose.runtime.compositionLocalOf { false }
+
 /** What the archive mark says: "Archive 7", or only the days beside the clock. */
 @Composable
 private fun archiveTagLabel(days: Int): String? {
+    val prefs = tv.own.owntv.ui.theme.ArchiveTagPrefs
     val word = stringResource(R.string.content_catchup)
-    return when {
-        tv.own.owntv.ui.theme.ArchiveTagPrefs.look == tv.own.owntv.ui.theme.ArchiveTagPrefs.CLOCK ->
-            days.takeIf { it > 0 }?.toString()
-        days > 0 -> "$word $days"
-        else -> word
+    val full = if (days > 0) "$word $days" else word
+    // Where the word would take the channel's name away, the clock says it alone.
+    val tight = LocalNarrowRows.current || ChannelRowFit.tagTooLong(full, rowFontScale())
+    return if (prefs.look == prefs.CLOCK || (tight && prefs.look != prefs.WORD)) {
+        days.takeIf { it > 0 }?.toString()
+    } else {
+        full
     }
 }
 
@@ -428,13 +441,8 @@ internal fun archiveTagRoom(days: Int, taken: Int): androidx.compose.ui.unit.Dp 
     return ChannelRowFit.archiveRoom(archiveTagLabel(days).orEmpty(), clock, taken, rowFontScale()).mpx
 }
 
-private const val WATCHED_MARK = 20
-private const val FULL_HD_WIDTH = 1920
-
 /** A category's playlist name, in the narrower category list. */
 private const val CATEGORY_PLAYLIST_NAME_WIDTH = 84
-
-private const val ROW_END_MIN = 48
 
 /** From a name's end to the row's edge: the row's end group, the gap before it and the row's own padding. */
 private const val ROW_NAME_END = ROW_END_MIN + 18 + 20
@@ -575,7 +583,11 @@ internal fun LiveStagePane(
             else -> Unit
         }
     }
-    val skeleton = showVideo && channel != null && readyFor != channel.id && mpvPlayer == null &&
+    // Back from full screen on the same stream: its picture goes on in the pane, with nothing to wait for.
+    val shown by previewEngine.pictureShown.collectAsStateWithLifecycle()
+    val goesOn = shown && sawLoadingFor != channel?.id && previewEngine.currentUrl == channel?.streamUrl &&
+        previewState == tv.own.owntv.player.LivePreviewEngine.State.PLAYING
+    val skeleton = showVideo && channel != null && readyFor != channel.id && mpvPlayer == null && !goesOn &&
         previewState != tv.own.owntv.player.LivePreviewEngine.State.ERROR
     val surfaceAlpha by androidx.compose.animation.core.animateFloatAsState(if (skeleton) 0f else 1f, androidx.compose.animation.core.tween(if (skeleton) 0 else tv.own.owntv.ui.theme.MotionPrefs.dur(260)), label = "previewSurface")
     val videoR = 28.mpx
@@ -586,6 +598,11 @@ internal fun LiveStagePane(
     val paneScroll = androidx.compose.foundation.rememberScrollState()
     val paneScope = androidx.compose.runtime.rememberCoroutineScope()
     LaunchedEffect(channel?.id) { paneScroll.scrollTo(0) }
+    // The fade draws the pane on a layer of its own, where no window to the video can be cut: only once the picture
+    // has gone up out of sight.
+    val side = androidx.compose.ui.platform.LocalLayoutDirection.current.sign()
+    var pictureH by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val pictureGone by remember { androidx.compose.runtime.derivedStateOf { paneScroll.value > pictureH } }
     // The last place the preview was is kept when this screen goes: full screen shrinks back into it.
     androidx.compose.runtime.CompositionLocalProvider(
         androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides edgeScrollSpec,
@@ -595,7 +612,7 @@ internal fun LiveStagePane(
             Modifier
         ).then(
             if (tvBox) {
-                Modifier.paneTopFade(paneScroll.value > 0).verticalScroll(paneScroll)
+                Modifier.padding(bottom = PANE_FOOT.mpx).paneTopFade(pictureGone).listScroll(paneScroll)
             } else {
                 Modifier
             },
@@ -605,6 +622,7 @@ internal fun LiveStagePane(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
+                .onSizeChanged { pictureH = it.height }
                 .then(
                     if (tv.own.owntv.features.shell.TvBoxNav) {
                         Modifier.onGloballyPositioned { tv.own.owntv.features.shell.components.TvBoxPanels.previewRect = it.boundsInRoot() }
@@ -613,11 +631,12 @@ internal fun LiveStagePane(
                 .then(
                     if (aside > 0f) {
                         Modifier.graphicsLayer {
-                            translationX = -PANE_ASIDE_X.mpx.toPx() * aside
+                            translationX = -PANE_ASIDE_X.mpx.toPx() * aside * side
                             val k = 1f - (1f - asideScale) * aside
                             scaleX = k
                             scaleY = k
-                            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f)
+                            transformOrigin =
+                                androidx.compose.ui.graphics.TransformOrigin(if (side > 0f) 1f else 0f, 0f)
                         }
                     } else Modifier,
                 )
@@ -644,15 +663,11 @@ internal fun LiveStagePane(
                 ) { OwnTVIcon(OwnTVIcon.LIVE_TV, tint = StageColors.Dim, modifier = Modifier.size(84.mpx)) }
             }
             if (mpvPlayer != null && showVideo) tv.own.owntv.player.MpvVideoSurface(player = mpvPlayer, modifier = Modifier.fillMaxSize(), autoFrameRate = false)
-            // A TextureView, drawn with the rest of the screen: a SurfaceView is a hole the display fills on its own,
-            // and on MediaTek TVs every menu or settings sheet sliding over it flashed it black for a moment.
+            // A window on the shell's own video surface, the one full screen shows: the channel goes on from one to
+            // the other on the same decoder, and the TV's own hardware draws it here too.
             else if (playing) {
-                // Through the GPU a 4K picture freezes on a weak TV while its sound goes on: it gets the hardware path.
-                val size by previewEngine.videoSize.collectAsStateWithLifecycle()
                 tv.own.owntv.player.ExoPreviewSurface(
-                    engine = previewEngine,
-                    modifier = Modifier.fillMaxSize().graphicsLayer { alpha = surfaceAlpha },
-                    useTextureView = (size?.first ?: 0) <= FULL_HD_WIDTH,
+                    engine = previewEngine, modifier = Modifier.fillMaxSize(), fade = { surfaceAlpha },
                 )
             }
             if (skeleton) {
@@ -728,22 +743,26 @@ internal fun LiveStagePane(
                 else NoGuideCard()
             }
             if (now != null) {
-                Text(now.title, style = stageText(42, 800, (-0.5).mpxSp), color = StageColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(
+                val other = LocalStoryChannel.current
+                other?.let {
+                    // The picture stays on its own channel: the text says whose programme this is.
+                    storyChannelLine(it, StageColors.Muted)
+                }
+                PartText(
+                    now.title, style = stageText(42, 800, (-0.5).mpxSp), color = StageColors.Text, maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                PartText(
                     detailsLine(now, nowNext.nowDetails),
                     style = stageText(19, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 8.mpx, bottom = 16.mpx),
                 )
                 // No bar here: the channel's own row has one.
-                val at = recordedAt?.takeIf { it in now.startMs until now.stopMs } ?: LiveClock.now.longValue
-                Text(
-                    timeLeftText(minutesLeft(now, at)),
-                    style = stageText(17, 400).copy(fontFeatureSettings = Tabular), color = StageColors.Muted,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
+                stageTimeLeft(now, recordedAt.takeIf { other == null })
                 // The archive by day lives behind ▶; a channel that has one says so, or nobody finds it.
-                if (tvBox && channel?.catchup == true && !besideGuide) {
-                    Text(
+                val offersArchive = channel?.catchup == true && other == null
+                if (tvBox && offersArchive && !besideGuide) {
+                    PartText(
                         stringResource(R.string.content_hint_archive_days),
                         style = stageText(17, 600), color = stageAccent.accent,
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 12.mpx),
@@ -766,7 +785,7 @@ internal fun LiveStagePane(
                     }
                 } else {
                     story?.let {
-                        Text(
+                        PartText(
                             it, style = stageText(19, 400).copy(lineHeight = (19 * 1.55f).mpxSp, textAlign = TextAlign.Justify, hyphens = androidx.compose.ui.text.style.Hyphens.Auto, lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph), color = stageTone(Color(0xFFCCD6D2), StageColors.Body),
                             maxLines = Int.MAX_VALUE, overflow = TextOverflow.Ellipsis,
                             // No poster: the text itself takes the cursor that ▶ brings over.
@@ -799,7 +818,7 @@ internal fun LiveStagePane(
                                 }
                             } else {
                                 Modifier.heightIn(max = 240.mpx)
-                                    .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                                    .listScroll(androidx.compose.foundation.rememberScrollState())
                             },
                         )
                         .focusGroup(),
@@ -809,7 +828,7 @@ internal fun LiveStagePane(
                     LiveScheduleItem(
                         next, accentTime = true, onClick = { onOpenProgramme(next) },
                         modifier = Modifier.focusRequester(scheduleFocus).onPreviewKeyEvent { e ->
-                            if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) { onBackToList(); true } else false
+                            if (e.towardsMenu) { onBackToList(); true } else false
                         },
                     )
                     // ▼ on the last line stays there: it went on out of the pane, which then slid back down.
@@ -878,22 +897,8 @@ private fun Modifier.paneTopFade(on: Boolean): Modifier = if (!on) this else thi
 private const val TV_BOX_MORE_ROWS = 14
 private const val PANE_FADE = 36
 
-/** Scroll only as far as the focused item, plus one row of room, needs (the TV default pins it a third down). */
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-internal val edgeScrollSpec = object : androidx.compose.foundation.gestures.BringIntoViewSpec {
-    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
-        // One row of room kept ahead of the highlight, so the next row is already laid out: a held
-        // ▲/▼ otherwise outran the list at the edge and stopped.
-        val room = size.coerceAtMost((containerSize - size).coerceAtLeast(0f) / 2f)
-        val lead = offset - room
-        val trailing = offset + size + room - containerSize
-        return when {
-            lead >= 0f && trailing <= 0f -> 0f
-            lead < 0f || size > containerSize -> lead
-            else -> trailing
-        }
-    }
-}
+/** Scroll only as far as the focused item, plus one row of room, needs. */
+internal val edgeScrollSpec = tv.own.owntv.ui.stage.EdgeScroll()
 
 /** A category as the Stage sheet / column shows it: the rail item, its parsed name and its count. */
 internal data class LiveCategoryEntry(
@@ -1049,7 +1054,7 @@ internal fun LiveCategories(
     // Where the fixed entries end and the provider groups begin (the "GROUPS · DE" heading).
     val firstGroup = entries.indexOfFirst { it.item.key is tv.own.owntv.core.live.LiveKey.Folder || it.item.key is tv.own.owntv.core.live.LiveKey.Custom }
     val rightKey = Modifier.onPreviewKeyEvent { e ->
-        if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionRight) { onNavigateRight(); true } else false
+        if (e.awayFromMenu) { onNavigateRight(); true } else false
     }
     val a = stageAccent
     // TV-box look: focus resting on a group counts down 3, 2, 1 beside it and then opens it, no OK needed.
@@ -1114,7 +1119,7 @@ internal fun LiveCategories(
             androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides edgeScrollSpec,
             tv.own.owntv.ui.stage.LocalEdgeToEdgeRows provides edgeRows,
         ) {
-        LazyColumn(
+        ListColumn(
             state = listState,
             modifier = Modifier
                 .fillMaxWidth()
@@ -1390,18 +1395,7 @@ private fun RowProgress(now: XtEpgEntry, focused: Boolean, tvBox: Boolean, lite:
     }
 }
 
-/** The channel row's type: large enough to read from the sofa, the row's height leaves room for it. */
-private const val ROW_NAME_TEXT = 25
-private const val ROW_NAME_TV_BOX = 26
-private const val ROW_PROGRAMME_TEXT = 19
-private const val ROW_PROGRAMME_TV_BOX = 20
 private const val ROW_NUMBER_TEXT = 22
-
-/** The usual row's height, and how far a set number of rows may shrink or grow its content. */
-private const val ROW_HEIGHT = 84
-private const val ROW_HEIGHT_TV_BOX = 92
-private const val ROW_SCALE_MIN = 0.45f
-private const val ROW_NUMBER_WIDTH = 50
 
 /** The flat progress bar's height ([StageProgress]), kept as room on rows that do not draw it. */
 private const val ROW_PROGRESS_HEIGHT = 4
@@ -1423,10 +1417,10 @@ internal fun LogoCell(number: Int?, progress: Float?, logo: @Composable () -> Un
 
 /** A channel's name in its row: one line, scrolling to its end while the row has focus. */
 @Composable
-private fun rowName(size: Int, text: String, focused: Boolean) {
+private fun rowName(type: ChannelRowType, scale: Float, text: String, focused: Boolean) {
     val color = if (focused) StageColors.FxText else StageColors.Text
     Text(
-        text, style = stageText(size, 700), color = color,
+        text, style = stageText((type.name * scale).toInt(), type.nameWeight), color = color,
         maxLines = 1, overflow = marqueeOverflow(focused), modifier = Modifier.focusMarquee(focused),
     )
 }
@@ -1436,3 +1430,6 @@ private const val EDGE_SEARCH_SIDE = 28
 
 /** How far the picture steps left while the settings sheet (the right 37 % of the screen) is over it. */
 private const val PANE_ASIDE_X = 648
+
+/** The text under the picture ends this far above the screen's edge, as the panels beside it do. */
+private const val PANE_FOOT = 24

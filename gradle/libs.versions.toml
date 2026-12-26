@@ -45,6 +45,7 @@ profileinstaller = "1.4.1"
 # Compat splash screen. Backports the API 31 splash contract to API 26 so the cold
 # start shows the OwnTV play-mark instead of a blank window while the profile row loads.
 splashscreen = "1.2.0"
+webkit = "1.14.0"
 
 # Macrobenchmark + the baseline-profile Gradle plugin. The plugin and the runtime
 # library are versioned together — bump both or neither. Must be 1.5.0-alpha+: the 1.4.x plugin
@@ -132,6 +133,7 @@ androidx-paging-compose = { group = "androidx.paging", name = "paging-compose", 
 
 # Baseline profile installer (AOT-compiles hot paths from bundled profiles on sideloaded installs)
 androidx-profileinstaller = { group = "androidx.profileinstaller", name = "profileinstaller", version.ref = "profileinstaller" }
+androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "webkit" }
 androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "splashscreen" }
 
 # Coroutines

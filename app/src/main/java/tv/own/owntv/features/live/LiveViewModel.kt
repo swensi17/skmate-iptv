@@ -1934,6 +1934,49 @@ class LiveViewModel(
         }
     }
 
+    // ---- The DRM design (features/drm): the same lists and the same guide, read whole ----------------------
+
+    /** Goes off when [wholeLists] would answer differently: another playlist, group, order, name or channel. */
+    internal val listsChanged: Flow<Any> = combine(
+        ctx, railItems, custResolved, combine(sortMode, orderedContexts, ::Pair),
+        ctx.flatMapLatest { channelDao.observeCountsByCategory(it.sourceIds.ifEmpty { listOf(-1L) }) }
+            .distinctUntilChanged(),
+    ) { c, rail, rules, sort, counts -> listOf(c, rail, rules, sort, counts) }
+
+    internal val guideChanged: StateFlow<Int> = epgRefresh.asStateFlow()
+
+    /** Every category of the channels screen with all its channels, in the screen's own order and by its rules. */
+    internal suspend fun wholeLists(): List<Pair<LiveRailItem, List<ChannelEntity>>> {
+        val c = ctx.value
+        if (c.profileId < 0) return emptyList()
+        val cs = settledRules()
+        val sort = sortMode.value
+        suspend fun read(key: LiveKey): List<ChannelEntity> {
+            val whole = PagingSource.LoadParams.Refresh<Int>(null, WHOLE_LIST_LIMIT, placeholdersEnabled = false)
+            return (pagingSource(key, c, "", sort).load(whole) as? PagingSource.LoadResult.Page)?.data.orEmpty()
+        }
+        val all = read(LiveKey.All)
+        // A group is cut out of the one big read; only one put in an order by hand is asked for by itself.
+        val groups = all.groupBy { it.categoryId }
+        return railItems.value.map { item ->
+            val key = item.key
+            val list = when {
+                key == LiveKey.History -> return@map item to historyChannels().map { it.channel }
+                key == LiveKey.All -> all
+                key is LiveKey.Folder && folderContextKeys.value[key.id] !in orderedContexts.value ->
+                    folderIds(key.id).flatMap { groups[it].orEmpty() }
+                else -> read(key)
+            }
+            item to list.listed(cs.cust) { isListed(it, cs, key) }
+        }
+    }
+
+    internal suspend fun nowAndNext(list: List<ChannelEntity>) =
+        epgReader.nowAndNextFor(list, customLoaded(), epgOffset.value)
+
+    internal suspend fun programmesAround(ch: ChannelEntity) =
+        epgReader.programmesAround(ch, customLoaded(), epgOffset.value, backMs = catchupWindowOf(ch) * MS_PER_SECOND)
+
     /** Whether the screen's list under [key] shows [ch]: not hidden, and not moved out of this very folder. */
     private fun isListed(ch: ChannelEntity, cs: CustState, key: LiveKey): Boolean {
         if (!isChannelVisible(ch, cs.cust, cs.hiddenCats, key)) return false
@@ -1992,6 +2035,9 @@ class LiveViewModel(
         zapList.next(delta)?.let { zapTo(it) }
     }
 
+    /** The channel [zap] would switch to, for showing its name first. */
+    fun channelBeside(delta: Int): ChannelEntity? = zapList.peek(delta)
+
     /** The way the viewer goes through the channels: the next one that way is woken while this one plays. */
     private var zapWay = 1
 
@@ -2000,10 +2046,15 @@ class LiveViewModel(
         viewModelScope.launch {
             previewEngine.tuneAgain.collect { _previewChannel.value?.takeIf { live.liveOnExo.value }?.let(::startTune) }
         }
+        // A recording that begins may need the very connection the next channel is held ready on.
+        viewModelScope.launch { recordings.streamsHeld.collect { previewEngine.dropReady() } }
         viewModelScope.launch {
             previewEngine.pictureShown.collect { shown ->
                 val next = if (shown && live.liveOnExo.value) zapList.peek(zapWay) else null
-                if (next != null) wake(next, tv.own.owntv.player.ChannelWarmer.NEXT_MS)
+                if (next != null) {
+                    wake(next, tv.own.owntv.player.ChannelWarmer.NEXT_MS)
+                    holdReady(next, tv.own.owntv.player.ReadyChannel.NEXT_MS)
+                }
             }
         }
     }
@@ -2012,7 +2063,14 @@ class LiveViewModel(
     fun onChannelHovered(channel: ChannelEntity) {
         if (_previewChannel.value?.id != channel.id || !previewEngine.isPlaying.value) {
             wake(channel, tv.own.owntv.player.ChannelWarmer.REST_MS)
+            viewModelScope.launch { holdReady(channel, tv.own.owntv.player.ReadyChannel.REST_MS) }
         }
+    }
+
+    /** Has [channel] come in ahead, so that it opens at once: only where the playlist allows one more stream. */
+    private suspend fun holdReady(channel: ChannelEntity, afterMs: Long) {
+        val target = live.readyTarget(channel, others = recordings.streamsOn(channel.sourceId)) ?: return
+        previewEngine.holdReady(target, afterMs)
     }
 
     /** Asks for [channel]'s playlist ahead (see ChannelWarmer): only a plain playlist's, never an account's. */
@@ -3150,6 +3208,7 @@ class LiveViewModel(
         // In-player channel lists: one category is normally far smaller, but cap the uncategorized
         // → All Channels fallback so a huge playlist can't be pulled into memory on every tune.
         const val ZAP_LIST_LIMIT = 2_000
+        const val WHOLE_LIST_LIMIT = 50_000
 
         /** Names and ids asked for at most in the hidden-channel lookup (SQLite takes 999 arguments). */
         const val HIDDEN_LOOKUP_MAX = 400

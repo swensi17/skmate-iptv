@@ -4,6 +4,7 @@ package tv.own.owntv.features.mobile.player
 
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +21,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
 internal sealed interface PlayerHint {
     data class Level(val icon: OwnTVIcon, val share: Float) : PlayerHint
     data class Wind(val deltaMs: Long, val targetMs: Long?) : PlayerHint
+    data class Channel(val name: String, val next: Boolean) : PlayerHint
     data class Zoom(val mode: ZoomMode) : PlayerHint
 }
 
@@ -53,6 +55,13 @@ internal class PlayerState(
     /** The channel keeps an archive: it can be wound back. */
     var rewinds by mutableStateOf(false)
     override var canZap by mutableStateOf(false)
+
+    override val winds: Boolean get() = engine.seekable || rewinds
+
+    /** How far down a finger holds the player on the way to putting it away, in pixels. */
+    var pull by mutableFloatStateOf(0f)
+    var pulling by mutableStateOf(false)
+        private set
 
     private var startLevel = 0f
     private var startMs by mutableLongStateOf(0L)
@@ -122,6 +131,7 @@ internal class PlayerState(
         when (drag) {
             PlayerDrag.BRIGHTNESS -> startLevel = screen.brightness
             PlayerDrag.VOLUME -> startLevel = screen.volume
+            PlayerDrag.MINIMISE -> pulling = true
             else -> startMs = engine.position.value
         }
     }
@@ -147,9 +157,24 @@ internal class PlayerState(
                 notch((delta / WIND_NOTCH_MS).toInt())
             }
             // Felt where letting go already does it.
-            PlayerDrag.CHANNEL -> notch(PlayerGestures.channelStep(moved.y, height), MobileHaptics.PRESS)
-            PlayerDrag.MINIMISE -> notch(if (PlayerGestures.minimises(moved.y, height)) 1 else 0, MobileHaptics.PRESS)
+            PlayerDrag.CHANNEL -> toChannel(PlayerGestures.channelStep(moved.y, height))
+            PlayerDrag.CHANNEL_SIDEWAYS -> toChannel(PlayerGestures.sidewaysStep(moved.x, width))
+            PlayerDrag.MINIMISE -> {
+                pull = moved.y.coerceAtLeast(0f)
+                notch(if (PlayerGestures.minimises(moved.y, height)) 1 else 0, MobileHaptics.PRESS)
+            }
+            PlayerDrag.EXPAND -> notch(if (PlayerGestures.expands(moved.y, height)) 1 else 0, MobileHaptics.PRESS)
         }
+    }
+
+    /** The channel letting go would switch to, by its name. */
+    private fun toChannel(step: Int) {
+        notch(step, MobileHaptics.PRESS)
+        hint = if (step == 0) null else playback.models.live.channelBeside(step)?.let { PlayerHint.Channel(it.name, step > 0) }
+    }
+
+    private fun zap(step: Int) {
+        if (step != 0) playback.models.live.zap(step)
     }
 
     override fun dragEnd(drag: PlayerDrag, moved: Offset, width: Float, height: Float) {
@@ -160,14 +185,30 @@ internal class PlayerState(
                 val target = startMs + delta
                 wind(if (engine.seekable) target - engine.position.value else delta)
             }
-            PlayerDrag.CHANNEL -> {
-                val step = PlayerGestures.channelStep(moved.y, height)
-                if (step != 0) playback.models.live.zap(step)
+            PlayerDrag.CHANNEL -> zap(PlayerGestures.channelStep(moved.y, height))
+            PlayerDrag.CHANNEL_SIDEWAYS -> zap(PlayerGestures.sidewaysStep(moved.x, width))
+            PlayerDrag.MINIMISE -> {
+                pulling = false
+                if (PlayerGestures.minimises(moved.y, height)) {
+                    pull = 0f
+                    putAway()
+                }
             }
-            PlayerDrag.MINIMISE -> if (PlayerGestures.minimises(moved.y, height)) playback.minimise()
+            PlayerDrag.EXPAND -> if (PlayerGestures.expands(moved.y, height)) playback.expanded = true
             else -> Unit
         }
         gestures++
+    }
+
+    /** From the whole screen back to where it was opened, or out of the way. */
+    fun putAway() {
+        if (playback.expanded) playback.expanded = false else playback.minimise()
+    }
+
+    /** The picture was moved elsewhere: whatever held it does not any more. */
+    fun dropped() {
+        pulling = false
+        pull = 0f
     }
 
     override fun pinch(fills: Boolean) {

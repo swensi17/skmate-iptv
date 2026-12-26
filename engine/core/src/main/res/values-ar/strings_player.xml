@@ -352,4 +352,5 @@
     <string name="player_trailer_blocked_title">لا يمكن تشغيل هذا الإعلان في SkMate IPTV</string>
     <string name="player_trailer_blocked_body">يسمح مالكه بتشغيله على YouTube فقط.</string>
     <string name="player_trailer_open_youtube">فتح في YouTube</string>
+    <string name="player_av_sync_unavailable">المشغّل العامل الآن لا يستطيع إزاحة الصوت بالنسبة إلى الصورة.</string>
 </resources>

@@ -46,6 +46,14 @@ class ChannelRowFitTest {
     }
 
     @Test
+    fun aWordThatWouldLieOverTheNameLeavesOnlyTheDays() {
+        assertEquals(false, ChannelRowFit.tagTooLong("Архив 7", 1f))
+        assertEquals(false, ChannelRowFit.tagTooLong("Catch-up 3", 1f))
+        assertEquals(true, ChannelRowFit.tagTooLong("Programação retroativa 14", 1f))
+        assertEquals(true, ChannelRowFit.tagTooLong("مشاهدة البث الفائت 3", 1f))
+    }
+
+    @Test
     fun theProgrammeGoesBeforeTheNameIsRunInto() {
         assertEquals(false, ChannelRowFit.fit(50f, 26, 20, 0.54f, 1f).programme)
         assertEquals(ChannelRowFit.Fit(1f, programme = true), ChannelRowFit.fit(92f, 26, 20, 1f, 1f))

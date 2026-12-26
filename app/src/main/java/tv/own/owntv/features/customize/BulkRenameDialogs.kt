@@ -1,5 +1,8 @@
 package tv.own.owntv.features.customize
 
+import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.PartText as Text
+import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
@@ -16,11 +19,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,7 +39,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.core.customize.BULK_RENAME_MAX_ROWS
@@ -192,7 +192,7 @@ private fun BulkRuleBuilderDialog(session: BulkRenameSession) {
         },
     ) {
                 Column(
-                    Modifier.heightIn(max = 450.mpx).verticalScroll(rememberScrollState()),
+                    Modifier.heightIn(max = 450.mpx).listScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.mpx),
                 ) {
                     draft.forEachIndexed { i, rule ->
@@ -350,7 +350,7 @@ private fun BulkReviewDialog(session: BulkRenameSession) {
                val listHeight = 480.mpx
                Row(Modifier.fillMaxWidth()) {
                    // Left: the pending rows. Rows are removed on Apply/Decline; keys keep the list stable.
-                   LazyColumn(
+                   ListColumn(
                        Modifier.weight(1f).height(listHeight),
                        verticalArrangement = Arrangement.spacedBy(6.mpx),
                    ) {

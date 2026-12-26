@@ -3,4 +3,7 @@
     <string name="content_search_channels">Hledat kanály…</string>
     <string name="content_search_movies">Hledat filmy…</string>
     <string name="content_search_series">Hledat seriály…</string>
+    <string name="settings_live_key_action_as_press">Stejně jako krátký stisk</string>
+    <string name="settings_ch_nav_one_screen">Jedna obrazovka</string>
+    <string name="settings_remote_action_channel_guide">Program a archiv kanálu</string>
 </resources>

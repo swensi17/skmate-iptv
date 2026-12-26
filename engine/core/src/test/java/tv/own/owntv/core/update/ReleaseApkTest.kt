@@ -34,6 +34,16 @@ class ReleaseApkTest {
         assertEquals("u/arm", listed.first { it.first.endsWith(".apk") && !it.first.contains("x86_64") }.second)
     }
 
+    /** The phones' copy may come before the TV's file in the list, and installed versions must not depend on it. */
+    @Test fun a_tv_takes_the_tv_file() {
+        val phone = "SkMate-Phone-arm64.apk" to "u/phone"
+        for (files in listOf(split + phone, listOf(phone) + split)) {
+            assertEquals("u/arm", pickReleaseApk(files, ReleaseAbi.ARM))
+            assertEquals("u/arm64", pickReleaseApk(files, ReleaseAbi.ARM64))
+            assertEquals("u/x86", pickReleaseApk(files, ReleaseAbi.X86_64))
+        }
+    }
+
     @Test fun arm64_falls_back_to_arm_on_an_older_release() {
         assertEquals("o/arm", pickReleaseApk(old, ReleaseAbi.ARM64))
     }

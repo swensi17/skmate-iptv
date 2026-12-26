@@ -298,7 +298,7 @@
     <string name="settings_surround_sound">Surround soinua</string>
     <string name="settings_surround_description_mobile">Deskodetu Dolby/DTS surround-era (5.1/7.1) gailu honetara konektatutako benetako 5.1/7.1 hartzaile baterako. Utzi DESAKTIBATUTA barneko bozgorailurako, aurikularretarako edo soinu-barra estereo baterako — kanal anitzek audioa bideoaren atzean utz dezakete. Desinkronizatzen bada, doitu erreproduzigailuaren Audio menua → A/B sinkronizazioa.</string>
     <string name="settings_audio_passthrough">Dolby eta DTS passthrough</string>
-    <string name="settings_audio_passthrough_description">Aktibatuta: Dolby eta DTS deskodetu gabe doaz telebistara, soinu-barrara edo hartzailera hark erreproduzitu ditzakeela esaten duenean (ExoPlayer). Desaktibatuta: aplikazioak deskodetzen ditu, Surround soinuak onartzen duen tokian surround gisa. mpvk beti deskodetzen du. Ez da erabiltzen Gau modua edo Bolumenaren berdinketa aktibatuta daudenean.</string>
+    <string name="settings_audio_passthrough_description">Aktibatuta: Dolby eta DTS deskodetu gabe doaz telebistara, soinu-barrara edo hartzailera hark erreproduzitu ditzakeela esaten duenean. Kanaletan, filmetan eta serieetan dabil. Bolumena telebistan edo anplifikadorean doitzen da orduan. Soinurik ez badago, desaktibatu. Ez da erabiltzen Gau modua edo Bolumenaren berdinketa aktibatuta daudenean.</string>
     <string name="settings_ffmpeg_audio">FFmpeg audioa ExoPlayer-entzat</string>
     <string name="settings_ffmpeg_audio_description">Aktibatuta: ExoPlayer-ek gailuak deskodetzailerik ez duen soinua ere deskodetu dezake, adibidez DTS, TrueHD edo MP2. Gailuaren deskodetzaileek lehentasuna dute oraindik. Desaktibatuta: ExoPlayer-ek gailuaren deskodetzaileak soilik erabiltzen ditu. mpv-k beti FFmpeg bidez deskodetzen du. Aldatzean SkMate IPTV berrabiarazten da.</string>
     <string name="settings_line_ffmpeg_audio">Gailuak deskodetu ezin duen soinurako</string>
@@ -427,7 +427,7 @@
     <string name="settings_search_keywords_mini">ainguratua pip miniplayer tamaina kokalekua eskala ehunekoa izkina mugitu docked size position scale percent corner move desaktibatu itzali ezkutatu turn off</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr barruti dinamiko estandarra irudi margula iluna</string>
     <string name="settings_search_keywords_afr">afr freskatze-maiztasuna hz dardara 24fps 25fps 50hz 60hz pantaila modua parekatu refresh rate judder display mode match</string>
-    <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 hartzailea audioa receiver audio</string>
+    <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 hartzailea audioa receiver audio passthrough bitstream ac3 hdmi</string>
     <string name="settings_search_keywords_autoplay">erreprodukzio automatikoa telesailak denboraldia autoplay series season</string>
     <string name="settings_search_keywords_catchup">artxiboa ordu-zona desplazamendua berrikusi kanpoko erreproduzigailua vlc mx archive timezone offset catchup external player</string>
     <string name="settings_search_keywords_video">deskodetzailea azpitituluak sinkronizazioa decoder subtitles sync</string>
@@ -1318,6 +1318,9 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> segundo</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> segundo</item>
     </plurals>
+    <string name="settings_design">Diseinua</string>
+    <string name="settings_design_description">Kanalen eta erreproduzitzailearen itxura. DRM irudiaren gaineko zerrenda soila da, eta bere menutik itzultzen da.</string>
+    <string name="settings_design_failed">DRM diseinua ez da ireki, SkMate piztu da</string>
     <string name="settings_live_layout">Zuzeneko telebistaren diseinua</string>
     <string name="settings_live_layout_description">Kategoriak orri gisa, edo beti pantailan</string>
     <string name="settings_live_layout_stage">Eszena</string>
@@ -1825,4 +1828,39 @@
     <string name="settings_clock_top_left">Goian ezkerrean</string>
     <string name="settings_clock_bottom_right">Behean eskuinean</string>
     <string name="settings_clock_bottom_left">Behean ezkerrean</string>
+    <string name="settings_sound_where">Non funtzionatzen duten ezarpen hauek</string>
+    <string name="settings_sound_where_description">Filmek, serieek, artxiboak eta grabazioek denak erabiltzen dituzte. Zuzeneko kanalek audioaren sinkronizazioa erabiltzen dute; bolumena eta pista erreproduzigailuan daude, Audio atalean.</string>
+    <string name="versions_title">Beste bertsioak</string>
+    <string name="versions_desc">Itzuli bertsio zaharrago batera dena berriro konfiguratu gabe</string>
+    <string name="versions_keywords">itzuli bertsio zaharra aurrekoa</string>
+    <string name="versions_installed">Instalatuta</string>
+    <string name="versions_failed">Bertsioen zerrenda ez da kargatu</string>
+    <string name="versions_why">Bertsio zaharrago bat ezin da berriago baten gainean instalatu</string>
+    <string name="versions_why_desc">Androidek aplikazioa kendu ondoren bakarrik uzten du, eta haren datuak ere badoaz. Urrats hauek dena gordetzen dute lehenik. Atera argazki bat: aplikazioarekin batera desagertuko dira.</string>
+    <string name="versions_backup">1. Gorde zerrendak eta ezarpenak</string>
+    <string name="versions_backup_desc">Babeskopia-fitxategi bat Download karpetan; aplikazioa kentzean bertan geratzen da.</string>
+    <string name="versions_profiles_left">PINa duten profilak ez daude barruan. Gorde itzazu Babeskopia atalean.</string>
+    <string name="versions_apk">2. Gorde <xliff:g id="version">%1$s</xliff:g> bertsioa</string>
+    <string name="versions_apk_desc">GitHubeko instalazio-fitxategia, <xliff:g id="size">%1$s</xliff:g>, hau ere Download karpetan.</string>
+    <string name="versions_remove">3. Kendu bertsio hau</string>
+    <string name="versions_remove_desc">Sistemaren beraren galdera irekitzen du. Lehen bi urratsen ondoren erabilgarri.</string>
+    <string name="versions_install">4. Instalatu zaharra</string>
+    <string name="versions_install_desc">Ireki <xliff:g id="file">%1$s</xliff:g> Download karpetan fitxategi-kudeatzaile batekin. Ez baduzu, deskargatu beste gailu batean: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. Berreskuratu dena</string>
+    <string name="versions_restore_desc">Lehen pantailan hautatu babeskopia eta gero <xliff:g id="file">%1$s</xliff:g> Download karpetan. Baimendu fitxategietarako sarbidea eskatzen badu. Ezarpen berriagoak saltatu egiten dira.</string>
+    <string name="versions_storage_failed">Ezin izan da Download karpetan idatzi.</string>
+    <string name="live_screen_title">Zure kateak</string>
+    <string name="content_preview_pick_channel">Aukeratu kate bat hemen ikusteko</string>
+    <string name="content_no_guide">Kate honek ez du telebista-gidarik</string>
+    <string name="content_no_guide_short">Telebista-gidarik ez</string>
+    <string name="content_guide_loading">Telebista-gida kargatzen…</string>
+    <string name="shell_press_back_again">Sakatu Atzera berriro irteteko</string>
+    <string name="player_error_title_signal">Kateak ez du erantzuten</string>
+    <string name="player_error_title_internet">Ez dago internetik</string>
+    <string name="settings_live_player_choice">Zuzeneko telebistaren erreproduzigailua</string>
+    <string name="update_install">Instalatu</string>
+    <string name="settings_programme_first">Saioaren izena handiago</string>
+    <string name="settings_programme_first_desc">Saioa letra handiz, katea txikiz. Bi kate-zerrendetan</string>
+    <string name="settings_live_key_action_leave">Irten erreproduzigailutik</string>
+    <string name="settings_live_key_back_desc">Jarraian bigarrenez sakatzeak beti irteten du erreproduzigailutik, eta sakatuta edukitzeak aplikazioa ixten du.</string>
 </resources>

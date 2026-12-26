@@ -39,13 +39,13 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/MainActivity.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="208" column="27" source="standard:property-naming" />
+        <error line="211" column="27" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/OwnTVApp.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/core/i18n/LocalizedContent.kt">
-        <error line="130" column="1" source="standard:final-newline" />
+        <error line="133" column="1" source="standard:final-newline" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/di/AppModule.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -76,11 +76,11 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="286" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="374" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="583" column="1" source="standard:no-blank-line-before-rbrace" />
-        <error line="796" column="1" source="standard:no-blank-line-before-rbrace" />
-        <error line="1024" column="29" source="standard:keyword-spacing" />
+        <error line="282" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="373" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="582" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="782" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="1009" column="29" source="standard:keyword-spacing" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
@@ -108,7 +108,7 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="107" column="19" source="standard:property-naming" />
+        <error line="112" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/home/HomeRowText.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -175,29 +175,29 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt">
         <error line="5" column="1" source="standard:import-ordering" />
-        <error line="418" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="951" column="17" source="standard:wrapping" />
-        <error line="953" column="13" source="standard:wrapping" />
-        <error line="955" column="17" source="standard:wrapping" />
-        <error line="957" column="13" source="standard:wrapping" />
-        <error line="958" column="17" source="standard:wrapping" />
-        <error line="960" column="13" source="standard:wrapping" />
-        <error line="961" column="17" source="standard:wrapping" />
-        <error line="964" column="13" source="standard:wrapping" />
-        <error line="965" column="17" source="standard:wrapping" />
-        <error line="967" column="13" source="standard:wrapping" />
-        <error line="969" column="21" source="standard:wrapping" />
-        <error line="971" column="17" source="standard:wrapping" />
-        <error line="973" column="21" source="standard:wrapping" />
+        <error line="420" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="973" column="17" source="standard:wrapping" />
+        <error line="975" column="13" source="standard:wrapping" />
+        <error line="977" column="17" source="standard:wrapping" />
+        <error line="979" column="13" source="standard:wrapping" />
+        <error line="980" column="17" source="standard:wrapping" />
+        <error line="982" column="13" source="standard:wrapping" />
         <error line="983" column="17" source="standard:wrapping" />
-        <error line="986" column="17" source="standard:wrapping" />
-        <error line="988" column="13" source="standard:wrapping" />
+        <error line="986" column="13" source="standard:wrapping" />
+        <error line="987" column="17" source="standard:wrapping" />
+        <error line="989" column="13" source="standard:wrapping" />
         <error line="991" column="21" source="standard:wrapping" />
-        <error line="995" column="17" source="standard:wrapping" />
-        <error line="996" column="21" source="standard:wrapping" />
-        <error line="998" column="17" source="standard:wrapping" />
-        <error line="1000" column="17" source="standard:wrapping" />
-        <error line="1002" column="13" source="standard:wrapping" />
+        <error line="993" column="17" source="standard:wrapping" />
+        <error line="995" column="21" source="standard:wrapping" />
+        <error line="1005" column="17" source="standard:wrapping" />
+        <error line="1008" column="17" source="standard:wrapping" />
+        <error line="1010" column="13" source="standard:wrapping" />
+        <error line="1013" column="21" source="standard:wrapping" />
+        <error line="1017" column="17" source="standard:wrapping" />
+        <error line="1018" column="21" source="standard:wrapping" />
+        <error line="1020" column="17" source="standard:wrapping" />
+        <error line="1022" column="17" source="standard:wrapping" />
+        <error line="1024" column="13" source="standard:wrapping" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/multiview/MultiviewScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -241,50 +241,50 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/series/SeriesScreen.kt">
         <error line="5" column="1" source="standard:import-ordering" />
-        <error line="79" column="1" source="standard:import-ordering" />
-        <error line="127" column="1" source="standard:import-ordering" />
-        <error line="481" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="989" column="17" source="standard:wrapping" />
-        <error line="991" column="13" source="standard:wrapping" />
-        <error line="992" column="17" source="standard:wrapping" />
-        <error line="994" column="13" source="standard:wrapping" />
-        <error line="995" column="17" source="standard:wrapping" />
-        <error line="997" column="13" source="standard:wrapping" />
-        <error line="999" column="21" source="standard:wrapping" />
-        <error line="1001" column="17" source="standard:wrapping" />
-        <error line="1003" column="21" source="standard:wrapping" />
-        <error line="1013" column="17" source="standard:wrapping" />
-        <error line="1016" column="17" source="standard:wrapping" />
-        <error line="1018" column="13" source="standard:wrapping" />
-        <error line="1021" column="21" source="standard:wrapping" />
-        <error line="1025" column="17" source="standard:wrapping" />
-        <error line="1026" column="21" source="standard:wrapping" />
-        <error line="1028" column="17" source="standard:wrapping" />
-        <error line="1753" column="17" source="standard:wrapping" />
-        <error line="1755" column="13" source="standard:wrapping" />
-        <error line="1756" column="17" source="standard:wrapping" />
-        <error line="1758" column="13" source="standard:wrapping" />
-        <error line="1760" column="17" source="standard:wrapping" />
-        <error line="1763" column="13" source="standard:wrapping" />
-        <error line="1764" column="17" source="standard:wrapping" />
-        <error line="1766" column="13" source="standard:wrapping" />
-        <error line="1769" column="21" source="standard:wrapping" />
-        <error line="1773" column="17" source="standard:wrapping" />
-        <error line="1775" column="17" source="standard:wrapping" />
-        <error line="1777" column="13" source="standard:wrapping" />
-        <error line="1828" column="17" source="standard:wrapping" />
-        <error line="1830" column="13" source="standard:wrapping" />
-        <error line="1831" column="17" source="standard:wrapping" />
-        <error line="1833" column="13" source="standard:wrapping" />
-        <error line="1834" column="17" source="standard:wrapping" />
-        <error line="1836" column="13" source="standard:wrapping" />
-        <error line="1837" column="17" source="standard:wrapping" />
-        <error line="1839" column="13" source="standard:wrapping" />
-        <error line="1841" column="21" source="standard:wrapping" />
-        <error line="1843" column="17" source="standard:wrapping" />
-        <error line="1844" column="21" source="standard:wrapping" />
-        <error line="1846" column="17" source="standard:wrapping" />
-        <error line="1979" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="82" column="1" source="standard:import-ordering" />
+        <error line="130" column="1" source="standard:import-ordering" />
+        <error line="487" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="1015" column="17" source="standard:wrapping" />
+        <error line="1017" column="13" source="standard:wrapping" />
+        <error line="1018" column="17" source="standard:wrapping" />
+        <error line="1020" column="13" source="standard:wrapping" />
+        <error line="1021" column="17" source="standard:wrapping" />
+        <error line="1023" column="13" source="standard:wrapping" />
+        <error line="1025" column="21" source="standard:wrapping" />
+        <error line="1027" column="17" source="standard:wrapping" />
+        <error line="1029" column="21" source="standard:wrapping" />
+        <error line="1039" column="17" source="standard:wrapping" />
+        <error line="1042" column="17" source="standard:wrapping" />
+        <error line="1044" column="13" source="standard:wrapping" />
+        <error line="1047" column="21" source="standard:wrapping" />
+        <error line="1051" column="17" source="standard:wrapping" />
+        <error line="1052" column="21" source="standard:wrapping" />
+        <error line="1054" column="17" source="standard:wrapping" />
+        <error line="1783" column="17" source="standard:wrapping" />
+        <error line="1785" column="13" source="standard:wrapping" />
+        <error line="1786" column="17" source="standard:wrapping" />
+        <error line="1788" column="13" source="standard:wrapping" />
+        <error line="1790" column="17" source="standard:wrapping" />
+        <error line="1793" column="13" source="standard:wrapping" />
+        <error line="1794" column="17" source="standard:wrapping" />
+        <error line="1796" column="13" source="standard:wrapping" />
+        <error line="1799" column="21" source="standard:wrapping" />
+        <error line="1803" column="17" source="standard:wrapping" />
+        <error line="1805" column="17" source="standard:wrapping" />
+        <error line="1807" column="13" source="standard:wrapping" />
+        <error line="1858" column="17" source="standard:wrapping" />
+        <error line="1860" column="13" source="standard:wrapping" />
+        <error line="1861" column="17" source="standard:wrapping" />
+        <error line="1863" column="13" source="standard:wrapping" />
+        <error line="1864" column="17" source="standard:wrapping" />
+        <error line="1866" column="13" source="standard:wrapping" />
+        <error line="1867" column="17" source="standard:wrapping" />
+        <error line="1869" column="13" source="standard:wrapping" />
+        <error line="1871" column="21" source="standard:wrapping" />
+        <error line="1873" column="17" source="standard:wrapping" />
+        <error line="1874" column="21" source="standard:wrapping" />
+        <error line="1876" column="17" source="standard:wrapping" />
+        <error line="2009" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/series/SeriesViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
@@ -312,7 +312,7 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/BackupScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="414" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="417" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/BackupViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -368,7 +368,7 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/LocalSyncScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="69" column="1" source="standard:import-ordering" />
+        <error line="70" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/ManageSourcesScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -404,8 +404,8 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt">
-        <error line="394" column="11" source="standard:property-naming" />
-        <error line="643" column="1" source="standard:kdoc" />
+        <error line="399" column="11" source="standard:property-naming" />
+        <error line="649" column="1" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
@@ -449,17 +449,17 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/setup/WizardFrame.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="305" column="19" source="standard:property-naming" />
-        <error line="307" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="308" column="19" source="standard:property-naming" />
+        <error line="311" column="19" source="standard:property-naming" />
+        <error line="313" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="314" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="2439" column="35" source="standard:wrapping" />
-        <error line="2976" column="19" source="standard:property-naming" />
-        <error line="2988" column="1" source="standard:kdoc" />
-        <error line="2994" column="19" source="standard:property-naming" />
-        <error line="2995" column="19" source="standard:property-naming" />
+        <error line="2446" column="35" source="standard:wrapping" />
+        <error line="3013" column="19" source="standard:property-naming" />
+        <error line="3025" column="1" source="standard:kdoc" />
+        <error line="3031" column="19" source="standard:property-naming" />
+        <error line="3032" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -478,8 +478,8 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/ChannelListOverlay.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="127" column="19" source="standard:wrapping" />
-        <error line="128" column="125" source="standard:wrapping" />
+        <error line="129" column="19" source="standard:wrapping" />
+        <error line="130" column="125" source="standard:wrapping" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/GlassEffectPage.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -509,7 +509,7 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/StageRail.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="117" column="1" source="standard:kdoc" />
+        <error line="118" column="1" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/StageStatus.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -523,27 +523,27 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/TvBoxChannelPanel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
-        <error line="166" column="9" source="standard:property-naming" />
-        <error line="167" column="9" source="standard:property-naming" />
+        <error line="184" column="9" source="standard:property-naming" />
+        <error line="185" column="9" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/TvBoxPlayerInfo.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="576" column="20" source="standard:property-naming" />
-        <error line="577" column="20" source="standard:property-naming" />
         <error line="578" column="20" source="standard:property-naming" />
         <error line="579" column="20" source="standard:property-naming" />
+        <error line="580" column="20" source="standard:property-naming" />
+        <error line="581" column="20" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/sports/SportsBoard.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="139" column="1" source="standard:spacing-between-declarations-with-annotations" />
-        <error line="142" column="1" source="standard:spacing-between-declarations-with-annotations" />
-        <error line="160" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="140" column="1" source="standard:spacing-between-declarations-with-annotations" />
+        <error line="143" column="1" source="standard:spacing-between-declarations-with-annotations" />
+        <error line="161" column="5" source="standard:spacing-between-declarations-with-comments" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -556,30 +556,30 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/sports/SportsSettingsScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="152" column="9" source="standard:wrapping" />
-        <error line="153" column="86" source="standard:wrapping" />
-        <error line="161" column="9" source="standard:wrapping" />
-        <error line="162" column="100" source="standard:wrapping" />
-        <error line="163" column="9" source="standard:wrapping" />
-        <error line="164" column="106" source="standard:wrapping" />
-        <error line="167" column="9" source="standard:wrapping" />
-        <error line="168" column="82" source="standard:wrapping" />
-        <error line="172" column="9" source="standard:wrapping" />
-        <error line="173" column="150" source="standard:wrapping" />
-        <error line="188" column="9" source="standard:wrapping" />
-        <error line="189" column="144" source="standard:wrapping" />
-        <error line="206" column="9" source="standard:wrapping" />
-        <error line="207" column="76" source="standard:wrapping" />
-        <error line="210" column="9" source="standard:wrapping" />
-        <error line="211" column="159" source="standard:wrapping" />
-        <error line="216" column="9" source="standard:wrapping" />
-        <error line="217" column="140" source="standard:wrapping" />
-        <error line="290" column="39" source="standard:wrapping" />
-        <error line="292" column="29" source="standard:wrapping" />
-        <error line="331" column="43" source="standard:wrapping" />
-        <error line="334" column="33" source="standard:wrapping" />
-        <error line="363" column="47" source="standard:wrapping" />
-        <error line="364" column="80" source="standard:wrapping" />
+        <error line="153" column="9" source="standard:wrapping" />
+        <error line="154" column="86" source="standard:wrapping" />
+        <error line="162" column="9" source="standard:wrapping" />
+        <error line="163" column="100" source="standard:wrapping" />
+        <error line="164" column="9" source="standard:wrapping" />
+        <error line="165" column="106" source="standard:wrapping" />
+        <error line="168" column="9" source="standard:wrapping" />
+        <error line="169" column="82" source="standard:wrapping" />
+        <error line="173" column="9" source="standard:wrapping" />
+        <error line="174" column="150" source="standard:wrapping" />
+        <error line="189" column="9" source="standard:wrapping" />
+        <error line="190" column="144" source="standard:wrapping" />
+        <error line="207" column="9" source="standard:wrapping" />
+        <error line="208" column="76" source="standard:wrapping" />
+        <error line="211" column="9" source="standard:wrapping" />
+        <error line="212" column="159" source="standard:wrapping" />
+        <error line="217" column="9" source="standard:wrapping" />
+        <error line="218" column="140" source="standard:wrapping" />
+        <error line="291" column="39" source="standard:wrapping" />
+        <error line="293" column="29" source="standard:wrapping" />
+        <error line="332" column="43" source="standard:wrapping" />
+        <error line="335" column="33" source="standard:wrapping" />
+        <error line="364" column="47" source="standard:wrapping" />
+        <error line="365" column="80" source="standard:wrapping" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/sports/SportsSettingsViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -632,7 +632,7 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/player/PlayerHud.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="473" column="9" source="standard:keyword-spacing" />
+        <error line="463" column="9" source="standard:keyword-spacing" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/player/PlayerHudChrome.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -678,10 +678,6 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/components/FocusTrap.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-    </file>
-    <file name="app/src/main/java/tv/own/owntv/ui/components/GenreColor.kt">
-        <error line="1" column="1" source="standard:filename" />
-        <error line="35" column="5" source="standard:spacing-between-declarations-with-comments" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/components/InAppToast.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -829,13 +825,13 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/stage/StageComponents.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="199" column="1" source="standard:spacing-between-declarations-with-annotations" />
-        <error line="201" column="32" source="standard:annotation" />
-        <error line="948" column="19" source="standard:wrapping" />
-        <error line="951" column="27" source="standard:wrapping" />
-        <error line="1028" column="18" source="standard:wrapping" />
-        <error line="1029" column="94" source="standard:wrapping" />
-        <error line="1436" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="198" column="1" source="standard:spacing-between-declarations-with-annotations" />
+        <error line="200" column="32" source="standard:annotation" />
+        <error line="953" column="19" source="standard:wrapping" />
+        <error line="956" column="27" source="standard:wrapping" />
+        <error line="1033" column="18" source="standard:wrapping" />
+        <error line="1034" column="94" source="standard:wrapping" />
+        <error line="1441" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/stage/StageControls.kt">
         <error line="3" column="1" source="standard:import-ordering" />

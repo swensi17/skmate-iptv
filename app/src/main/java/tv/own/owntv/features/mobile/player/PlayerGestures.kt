@@ -1,4 +1,4 @@
-@file:Suppress("MaxLineLength")
+@file:Suppress("MaxLineLength", "TooManyFunctions")
 
 package tv.own.owntv.features.mobile.player
 
@@ -6,7 +6,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** What a finger moving over the picture does. */
-internal enum class PlayerDrag { BRIGHTNESS, VOLUME, SEEK, CHANNEL, MINIMISE }
+internal enum class PlayerDrag { BRIGHTNESS, VOLUME, SEEK, CHANNEL, CHANNEL_SIDEWAYS, MINIMISE, EXPAND }
 
 /** What a double tap does, by the third of the picture it lands on. */
 internal enum class PlayerTap { BACK, PLAY_PAUSE, FORWARD }
@@ -33,7 +33,11 @@ internal object PlayerGestures {
     /** This much of the height switches the channel. */
     private const val CHANNEL_SHARE = 0.16f
 
-    private const val MINIMISE_SHARE = 0.25f
+    /** And this much of the width. */
+    private const val SIDEWAYS_SHARE = 0.15f
+
+    /** This much of the height puts the player away, or opens it on the whole screen. */
+    private const val PULL_SHARE = 0.25f
 
     private const val ZOOM_IN_FROM = 1.12f
     private const val ZOOM_OUT_FROM = 0.89f
@@ -42,20 +46,25 @@ internal object PlayerGestures {
     private const val HALF_TURN = 180
     private const val THIRD = 1f / 3f
 
-    /** Which gesture starts at ([x], [y]) moving by ([dx], [dy]); null when it belongs to the system. */
-    @Suppress("LongParameterList")
-    fun dragFor(x: Float, y: Float, dx: Float, dy: Float, width: Float, height: Float, full: Boolean, canZap: Boolean): PlayerDrag? {
+    /**
+     * Which gesture starts at ([x], [y]) moving by ([dx], [dy]); null when it belongs to the system. Over the small
+     * picture a channel is switched sideways: it is too low to do it upwards, and the time line is right there.
+     * On the whole screen sideways winds, where what plays [winds] at all.
+     */
+    @Suppress("LongParameterList", "CyclomaticComplexMethod")
+    fun dragFor(x: Float, y: Float, dx: Float, dy: Float, width: Float, height: Float, full: Boolean, canZap: Boolean, winds: Boolean): PlayerDrag? {
         if (width <= 0f || height <= 0f) return null
         val edge = if (full) height * SYSTEM_EDGE_SHARE else 0f
         val vertical = abs(dy) > abs(dx)
         return when {
             vertical && (y < edge || y > height - edge) -> null
-            !vertical -> PlayerDrag.SEEK
-            // Over the small picture of an upright phone a swipe down puts the player away.
-            !full -> if (dy > 0f) PlayerDrag.MINIMISE else null
+            !vertical -> if (canZap && (!full || !winds)) PlayerDrag.CHANNEL_SIDEWAYS else PlayerDrag.SEEK
+            // Over the small picture of an upright phone down puts the player away and up opens it wide.
+            !full -> if (dy > 0f) PlayerDrag.MINIMISE else PlayerDrag.EXPAND
             x < width * EDGE_SHARE -> PlayerDrag.BRIGHTNESS
             x > width * (1f - EDGE_SHARE) -> PlayerDrag.VOLUME
             canZap -> PlayerDrag.CHANNEL
+            dy > 0f -> PlayerDrag.MINIMISE
             else -> null
         }
     }
@@ -78,12 +87,20 @@ internal object PlayerGestures {
     }
 
     /** Pulled far enough down to put the player away. */
-    fun minimises(dy: Float, height: Float): Boolean = height > 0f && dy > height * MINIMISE_SHARE
+    fun minimises(dy: Float, height: Float): Boolean = height > 0f && dy > height * PULL_SHARE
+
+    /** Pulled far enough up to open on the whole screen. */
+    fun expands(dy: Float, height: Float): Boolean = minimises(-dy, height)
 
     /** Swiped up: the next channel (1); down: the one before (-1); too short: 0. */
-    fun channelStep(dy: Float, height: Float): Int = when {
-        height <= 0f || abs(dy) < height * CHANNEL_SHARE -> 0
-        dy < 0 -> 1
+    fun channelStep(dy: Float, height: Float): Int = step(dy, height * CHANNEL_SHARE)
+
+    /** Swiped to the left: the next channel (1), as a page is turned; to the right: the one before (-1). */
+    fun sidewaysStep(dx: Float, width: Float): Int = step(dx, width * SIDEWAYS_SHARE)
+
+    private fun step(moved: Float, enough: Float): Int = when {
+        enough <= 0f || abs(moved) < enough -> 0
+        moved < 0 -> 1
         else -> -1
     }
 

@@ -45,6 +45,8 @@ class AutoRefresh(
     private val importFinalizer: ImportFinalizer,
     private val vodResort: M3uVodResort,
     private val guideAutoLink: tv.own.owntv.core.epg.GuideAutoLink,
+    /** When this build was put on the TV. */
+    private val installedAt: () -> Long,
 ) {
     private var coldStartCheckDone = false
     private var lastResumeCheckAtElapsed = 0L
@@ -137,7 +139,7 @@ class AutoRefresh(
         if (settings.m3uParserRevision.first() >= M3U_PARSER_REVISION) return
         runCatching {
             sourceRepository.observeSources(pid).first()
-                .filter { it.type == tv.own.owntv.core.model.SourceType.M3U }
+                .filter { needsNewReading(it, installedAt()) }
                 .forEach { source ->
                     val counts = importFinalizer.contentCounts(source.id)
                     Log.i(TAG, "parser revision $M3U_PARSER_REVISION: re-reading sourceId=${source.id}")
@@ -219,3 +221,10 @@ class AutoRefresh(
         private const val REENTRY_MS = 5 * 60_000L
     }
 }
+
+/**
+ * A playlist an older build read. One this build has read already lacks nothing: right after an installation the
+ * playlist just added was read a second time, with its spinner back on the screen that had said it was ready.
+ */
+internal fun needsNewReading(source: tv.own.owntv.core.database.entity.SourceEntity, installedAt: Long): Boolean =
+    source.type == tv.own.owntv.core.model.SourceType.M3U && (source.lastSyncAt ?: 0L) < installedAt

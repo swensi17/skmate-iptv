@@ -223,7 +223,7 @@
     <string name="settings_surround_sound">Çevresel ses</string>
     <string name="settings_surround_description_mobile">Bu cihaza bağlı gerçek bir 5.1/7.1 alıcı için Dolby/DTS sesini çevresel sese (5.1/7.1) dönüştürün. Dahili hoparlör, kulaklık veya stereo soundbar kullanıyorsanız KAPALI bırakın — çok kanallı ses, sesin görüntünün gerisinde kalmasına yol açabilir. Eşitleme kayarsa oynatıcının Ses menüsü → A/V eşitleme ayarını hafifçe değiştirin.</string>
     <string name="settings_audio_passthrough">Dolby ve DTS doğrudan aktarım</string>
-    <string name="settings_audio_passthrough_description">Açık: TV, soundbar veya alıcı oynatabildiğini bildirdiğinde Dolby ve DTS ona çözülmeden gönderilir (ExoPlayer). Kapalı: uygulama bunları çözer; Çevresel ses izin verdiği yerde yine çok kanallı olarak. mpv her zaman çözer. Gece modu veya Ses seviyesi dengeleme açıkken kullanılmaz.</string>
+    <string name="settings_audio_passthrough_description">Açık: TV, soundbar veya alıcı oynatabildiğini bildirdiğinde Dolby ve DTS ona çözülmeden gönderilir. Kanallarda, filmlerde ve dizilerde çalışır. Ses düzeyi o zaman TV veya amplifikatörden ayarlanır. Ses yoksa kapatın. Gece modu veya Ses seviyesi dengeleme açıkken kullanılmaz.</string>
     <string name="settings_ffmpeg_audio">ExoPlayer için FFmpeg ses</string>
     <string name="settings_ffmpeg_audio_description">Açık: ExoPlayer, cihazın kod çözücüsü olmayan sesleri de (ör. DTS, TrueHD veya MP2) çözebilir. Cihazın kendi kod çözücüleri yine önceliklidir. Kapalı: ExoPlayer yalnızca cihazın kod çözücülerini kullanır. mpv her zaman FFmpeg ile çözer. Değiştirmek SkMate IPTV uygulamasını yeniden başlatır.</string>
     <string name="settings_line_ffmpeg_audio">Cihazın çözemediği sesler için</string>
@@ -352,7 +352,7 @@
     <string name="settings_search_keywords_mini">sabitlenmiş pip mini oynatıcı boyut konum ölçek yüzde köşe taşı kapat devre dışı gizle</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr standart dinamik aralık soluk karanlık görüntü</string>
     <string name="settings_search_keywords_afr">afr yenileme hızı hz titreme 24fps 25fps 50hz 60hz ekran modu eşleştirme</string>
-    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 alıcı ses</string>
+    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 alıcı ses passthrough bitstream ac3 hdmi amplifikatör soundbar</string>
     <string name="settings_search_keywords_autoplay">otomatik oynatma dizi sezon</string>
     <string name="settings_search_keywords_catchup">arşiv saat dilimi zaman farkı geri izleme harici oynatıcı vlc mx</string>
     <string name="settings_search_keywords_video">kod çözücü altyazılar eşitleme</string>
@@ -1314,6 +1314,9 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> saniye</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> saniye</item>
     </plurals>
+    <string name="settings_design">Tasarım</string>
+    <string name="settings_design_description">Kanalların ve oynatıcının görünümü. DRM görüntünün üzerinde sade bir listedir, kendi menüsünden geri dönülür.</string>
+    <string name="settings_design_failed">DRM tasarımı açılmadı, SkMate etkin</string>
     <string name="settings_live_layout">Canlı TV düzeni</string>
     <string name="settings_live_layout_description">Kategoriler bir panelde veya her zaman ekranda</string>
     <string name="settings_live_layout_stage">Sahne</string>
@@ -1775,7 +1778,7 @@
     <string name="settings_player_tiles_hidden">Gizli</string>
     <string name="settings_player_tiles_reset">Varsayılan kutucuklar</string>
     <string name="settings_live_key_default"><xliff:g id="action">%1$s</xliff:g> · varsayılan</string>
-    <string name="settings_search_keywords_live_keys">kumanda tuşlar ok oklar kanal listesi liste aç ok ile yukarı aşağı sol sağ zap geri sar</string>
+    <string name="settings_search_keywords_live_keys">kumanda tuşlar ok oklar kanal listesi liste aç ok ile yukarı aşağı sol sağ zap geri sar favori kayıt ses altyazı uyku zamanlayıcı çoklu ekran uzun basma</string>
     <string name="settings_short_telegram">Telegram kumandası</string>
     <string name="settings_tg_remote">Telegram kumandası</string>
     <string name="settings_tg_remote_description">Bu TV\'yi Telegram\'dan kontrol edin</string>
@@ -2009,4 +2012,30 @@
     <string name="settings_cyclic_scroll_desc">Son kanalda ▼ ilkine, ilkinde ▲ sonuncuya geçer</string>
     <string name="settings_player_corner_clock">Kanal değişince saat ve tarih</string>
     <string name="settings_player_corner_clock_description">Oynatıcıda kanal bilgisiyle birlikte saat ve tarih. Kanal logosunu kapatıyorlarsa aşağıdan başka bir yer seçin</string>
+    <string name="settings_sound_where">Bu ayarlar nerede çalışır</string>
+    <string name="settings_sound_where_description">Filmler, diziler, arşiv ve kayıtlar hepsini kullanır. Canlı kanallar ses senkronunu kullanır; ses düzeyi ve ses parçası oynatıcıda, Ses bölümündedir.</string>
+    <string name="versions_title">Diğer sürümler</string>
+    <string name="versions_desc">Her şeyi yeniden ayarlamadan eski bir sürüme dönün</string>
+    <string name="versions_keywords">geri dön eski önceki sürüm</string>
+    <string name="versions_installed">Yüklü</string>
+    <string name="versions_failed">Sürüm listesi yüklenmedi</string>
+    <string name="versions_why">Eski sürüm yenisinin üzerine kurulamaz</string>
+    <string name="versions_why_desc">Android buna ancak uygulama kaldırıldıktan sonra izin verir ve verileri de onunla gider. Bu adımlar önce her şeyi kaydeder. Fotoğrafını çekin: uygulamayla birlikte kaybolurlar.</string>
+    <string name="versions_backup">1. Oynatma listelerini ve ayarları kaydet</string>
+    <string name="versions_backup_desc">Download klasöründe bir yedek dosyası; uygulama kaldırılınca da kalır.</string>
+    <string name="versions_profiles_left">PIN kodlu profiller içinde yok. Onları Yedekleme bölümünde kaydedin.</string>
+    <string name="versions_apk">2. <xliff:g id="version">%1$s</xliff:g> sürümünü kaydet</string>
+    <string name="versions_apk_desc">GitHub kurulum dosyası, <xliff:g id="size">%1$s</xliff:g>, o da Download klasöründe.</string>
+    <string name="versions_remove">3. Bu sürümü kaldır</string>
+    <string name="versions_remove_desc">Sistemin kendi sorusunu açar. İlk iki adımdan sonra kullanılabilir.</string>
+    <string name="versions_install">4. Eskisini kur</string>
+    <string name="versions_install_desc">Download klasöründeki <xliff:g id="file">%1$s</xliff:g> dosyasını bir dosya yöneticisiyle açın. Yoksa başka bir cihazda indirin: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. Her şeyi geri getir</string>
+    <string name="versions_restore_desc">İlk ekranda yedeği seçin ve Download klasöründeki <xliff:g id="file">%1$s</xliff:g> dosyasını gösterin. Sorulursa dosya erişimine izin verin. Daha yeni ayarlar atlanır.</string>
+    <string name="versions_storage_failed">Download klasörüne yazılamadı.</string>
+    <string name="settings_live_player_choice">Canlı TV oynatıcısı</string>
+    <string name="settings_programme_first">Program adı daha büyük</string>
+    <string name="settings_programme_first_desc">Program büyük, kanal küçük yazıyla. Her iki kanal listesinde de</string>
+    <string name="settings_live_key_action_leave">Oynatıcıdan çık</string>
+    <string name="settings_live_key_back_desc">Art arda ikinci basış her zaman oynatıcıdan çıkar, basılı tutmak uygulamayı kapatır.</string>
 </resources>

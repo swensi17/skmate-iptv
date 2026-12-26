@@ -12,6 +12,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.foundation.layout.offset
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
+import tv.own.owntv.features.shell.overMiniPlayer
+import tv.own.owntv.ui.stage.PartText as Text
+import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.mpxSp
@@ -48,7 +51,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -63,7 +65,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.em
-import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.stage.StageFocus
@@ -120,7 +121,7 @@ internal fun WizardFrame(
     // draws them, told the step here); a frame used on its own draws them itself.
     val header = LocalWizardHeader.current
     if (header != null) SideEffect { header(step) }
-    BoxWithConstraints(Modifier.fillMaxSize().then(if (header == null) Modifier.background(SetupBackdrop) else Modifier)) {
+    BoxWithConstraints(Modifier.fillMaxSize().overMiniPlayer().then(if (header == null) Modifier.background(SetupBackdrop) else Modifier)) {
         if (header == null) WizardHeader(step)
 
         val frameW = width.coerceAtMost(maxWidth - 128.mpx)
@@ -129,12 +130,16 @@ internal fun WizardFrame(
                 .align(Alignment.Center)
                 .width(frameW)
                 .heightIn(max = maxHeight - 210.mpx)
-                .focusGroup()
-                .verticalScroll(rememberScrollState()),
+                .focusGroup(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            titleAbove?.invoke()
             var titleWidth by remember { mutableStateOf(0.mpx) }
+            // The buttons stay under it: scrolled along, they were cut in half by the edge on a large scale.
+            Column(
+                Modifier.weight(1f, fill = false).listScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+            titleAbove?.invoke()
             val titleDensity = LocalDensity.current
             Row(
                 Modifier.onSizeChanged { titleWidth = with(titleDensity) { it.width.toDp() } },
@@ -154,6 +159,7 @@ internal fun WizardFrame(
                 )
             }
             Column(Modifier.fillMaxWidth().padding(top = bodyTop), verticalArrangement = Arrangement.spacedBy(6.mpx), content = body)
+            }
             if (back != null || next != null || extraLeft.isNotEmpty()) {
                 val buttons = (listOfNotNull(back) + extraLeft).map { it to false } + listOfNotNull(next).map { it to true }
                 val backButton = back

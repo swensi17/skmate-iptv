@@ -325,4 +325,5 @@
     <string name="player_trailer_blocked_title">Este trailer não pode ser reproduzido na SkMate IPTV</string>
     <string name="player_trailer_blocked_body">O proprietário só permite a reprodução no YouTube.</string>
     <string name="player_trailer_open_youtube">Abrir no YouTube</string>
+    <string name="player_av_sync_unavailable">O leitor em uso não consegue deslocar o som em relação à imagem.</string>
 </resources>

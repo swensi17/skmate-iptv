@@ -3,4 +3,7 @@
     <string name="content_search_channels">チャンネルを検索…</string>
     <string name="content_search_movies">映画を検索…</string>
     <string name="content_search_series">シリーズを検索…</string>
+    <string name="settings_live_key_action_as_press">短押しと同じ</string>
+    <string name="settings_ch_nav_one_screen">1画面分</string>
+    <string name="settings_remote_action_channel_guide">チャンネルの番組表とアーカイブ</string>
 </resources>

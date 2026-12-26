@@ -31,6 +31,10 @@ const val MAX_CATCHUP_DAYS = 31
 private const val CATCHUP_LOOKBACK_CAP_MS = 7L * 24 * 60 * 60 * 1000
 private const val MAX_CATCHUP_ROWS = 3000
 
+// How far ahead a channel's whole programme goes, and how far the one after the present is looked for.
+private const val AHEAD_MS = 48L * 60 * 60 * 1000
+private const val NEXT_LOOKAHEAD_MS = 6L * 60 * 60 * 1000
+
 // How far past a finished catch-up programme to look for the next one. Beyond this the guide has a
 // gap rather than a next programme, and auto-play stops instead of leaping hours ahead.
 private const val NEXT_PROGRAMME_GAP_CAP_MS = 3L * 60 * 60 * 1000
@@ -126,7 +130,7 @@ class LiveEpgReader(
                 // the same title in Next AND at the head of Later, and Now came from whichever feed's
                 // block started last. Now is read from the same resolved rows, so it is the
                 // higher-priority feed's programme too.
-                val rows = epgSourceStore.priority().resolve(epgDao.upcomingOnce(epgKey, at, UPCOMING_LIMIT))
+                val rows = epgSourceStore.priority().resolve(epgDao.upcomingOnce(epgKey, at, UPCOMING_LIMIT), at)
                 val nowProg = rows.onAirAt(at)
                 val future = rows.filter { it.startMs > (nowProg?.startMs ?: 0) }
                 val nextProg = future.firstOrNull()
@@ -304,7 +308,7 @@ class LiveEpgReader(
                 .groupBy { it.epgChannelId }
             for ((channelId, epgKey, _) in group) {
                 rowsByKey[epgKey]
-                    ?.let { priority.resolve(it) }
+                    ?.let { priority.resolve(it, at) }
                     ?.firstOrNull { at in it.startMs until it.stopMs }
                     ?.let { result[channelId] = XtEpgEntry(it.title, null, it.startMs + delta, it.stopMs + delta) }
             }
@@ -374,13 +378,61 @@ class LiveEpgReader(
         // instant and move what comes back, or the card would disagree with the archive it describes.
         val shift = EpgShift.minutesFor(cust, ch, globalShiftMinutes)
         val at = EpgShift.toStored(atMs, shift)
-        val rows = epgSourceStore.priority().resolve(epgDao.upcomingOnce(epgKey, at, UPCOMING_LIMIT))
-        val playing = rows.onAirAt(at)
-        val then = rows.firstOrNull { it.startMs > (playing?.startMs ?: 0) }
-        if (playing == null && then == null) return@withContext null
-        fun EpgProgrammeEntity.shifted() = EpgShift.apply(this, shift).toXt()
-        EpgNowNext(playing?.shifted(), then?.shifted())
+        val now = EpgShift.toStored(System.currentTimeMillis(), shift)
+        // Titles and times only, days of them; the two that are shown are then read whole.
+        val rows = epgDao.programmeSummariesForChannel(epgKey, at, ArchiveSlot.readUntil(now))
+        val slot = ArchiveSlot.of(rows, epgSourceStore.priority(), at, now)
+        if (slot.playing == null && slot.then == null) return@withContext null
+        suspend fun EpgProgrammeEntity.whole() = EpgShift.apply(epgDao.programmeById(id) ?: this, shift).toXt()
+        EpgNowNext(slot.playing?.whole(), slot.then?.whole())
     }
+
+    /**
+     * What is on now and what follows on each of [channels], in one query over the stored guide, display time.
+     * A channel without a guide has no entry; the provider is never asked, as in [nowProgrammesFor].
+     */
+    suspend fun nowAndNextFor(
+        channels: List<ChannelEntity>,
+        cust: SectionCustomizations,
+        globalShiftMinutes: Int,
+    ): Map<Long, Pair<EpgProgrammeEntity?, EpgProgrammeEntity?>> = withContext(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        val keyed = channels.mapNotNull { ch -> guideKey(ch, cust)?.let { Triple(ch.id, it, EpgShift.minutesFor(cust, ch, globalShiftMinutes)) } }
+        val priority = epgSourceStore.priority()
+        val found = HashMap<Long, Pair<EpgProgrammeEntity?, EpgProgrammeEntity?>>()
+        for ((shift, group) in keyed.groupBy { it.third }) {
+            val at = EpgShift.toStored(now, shift)
+            val rows = group.map { it.second }.distinct().chunked(400)
+                .flatMap { epgDao.programmeSummariesForChannels(it, at, at + NEXT_LOOKAHEAD_MS) }
+                .groupBy { it.epgChannelId }
+            for ((id, key, _) in group) {
+                val list = priority.resolve(rows[key] ?: continue)
+                val on = list.onAirAt(at)
+                val next = list.firstOrNull { it.startMs > (on?.startMs ?: at) }
+                if (on != null || next != null) found[id] = on?.let { EpgShift.apply(it, shift) } to next?.let { EpgShift.apply(it, shift) }
+            }
+        }
+        found
+    }
+
+    /** [ch]'s whole programme, oldest first, from [backMs] ago to two days ahead; the provider's short guide when none is stored. */
+    suspend fun programmesAround(
+        ch: ChannelEntity,
+        cust: SectionCustomizations,
+        globalShiftMinutes: Int,
+        backMs: Long,
+    ): List<EpgProgrammeEntity> = withContext(Dispatchers.IO) {
+        val shift = EpgShift.minutesFor(cust, ch, globalShiftMinutes)
+        val at = EpgShift.toStored(System.currentTimeMillis(), shift)
+        val stored = guideKey(ch, cust)?.let { key ->
+            val rows = epgDao.programmeSummariesForChannel(key, at - backMs.coerceAtMost(CATCHUP_LOOKBACK_CAP_MS), at + AHEAD_MS)
+            epgSourceStore.priority().resolve(rows).sortedBy { it.startMs }.map { EpgShift.apply(it, shift) }
+        }
+        stored?.takeIf { it.isNotEmpty() } ?: providerProgrammes(ch, cust, globalShiftMinutes)
+    }
+
+    private fun guideKey(ch: ChannelEntity, cust: SectionCustomizations): String? =
+        (cust.epgMatchResolver.epgIdFor(ch) ?: ch.epgChannelId)?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
 
     /** Recent (already-aired) programmes for a catch-up channel, newest first — drives the Live TV
      *  catch-up picker. Bounded to the EPG we retain (7 days) and the channel's archive window.
@@ -404,9 +456,9 @@ class LiveEpgReader(
         val shift = EpgShift.minutesFor(cust, ch, globalShiftMinutes)
         val at = EpgShift.toStored(now, shift)
         val from = at - windowMs
-        val to = at + 60 * 60 * 1000
+        val to = at + GUIDE_AHEAD_MS // the same guide has to answer here and for the archive on screen
         val rows = if (descriptions) epgDao.programmesForChannel(epgKey, from, to) else epgDao.programmeSummariesForChannel(epgKey, from, to)
-        epgSourceStore.priority().resolve(rows)
+        epgSourceStore.priority().resolve(rows, at)
             .filter { it.startMs <= at }           // already started → catch-up applies
             .sortedByDescending { it.startMs }      // most recent first
             // The whole archive window, not the last 80 rows: on a channel of short programmes 80 was about eight
@@ -451,10 +503,6 @@ class LiveEpgReader(
     // The "Match EPG" picker used to be answered from here, filtered to the profile's own sources.
     // It is now [tv.own.owntv.core.epg.GuideCandidates], which filters by no source at all — the same
     // rule every guide read already followed, and the half of it that was missing.
-
-    /** The programme airing at [at] in start-ordered rows: the latest to have started, if two overlap. */
-    private fun List<EpgProgrammeEntity>.onAirAt(at: Long): EpgProgrammeEntity? =
-        lastOrNull { it.startMs <= at && it.stopMs > at }
 
     private fun EpgProgrammeEntity.toXt() =
         XtEpgEntry(title = title, description = description, startMs = startMs, stopMs = stopMs)

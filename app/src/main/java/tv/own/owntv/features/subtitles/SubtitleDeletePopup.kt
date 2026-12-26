@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -14,6 +13,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.core.database.dao.LinkedSubtitle
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -47,7 +47,9 @@ fun SubtitleDeletePopup(
         scroll = false,
         buttons = { tv.own.owntv.ui.stage.StageButton(stringResource(R.string.settings_close), onClick = onDismiss, height = 56.mpx, textSize = 19) },
     ) {
-        LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(4.mpx)) {
+        ListColumn(
+            Modifier.fillMaxWidth().weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(4.mpx),
+        ) {
             items(items, key = { it.cacheId }) { item ->
                 tv.own.owntv.ui.stage.StagePopupOption(
                     title = item.languageName ?: item.language ?: stringResource(R.string.player_subtitles_subtitle),

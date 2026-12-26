@@ -9,10 +9,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import tv.own.owntv.core.player.MiniPlayerPosition
 import tv.own.owntv.core.player.MiniPlayerSize
@@ -39,7 +42,7 @@ internal data class MiniPlayerWindow(
 /**
  * The docked picture in the corner the viewer chose, moved (and narrowed when it must be) just enough to leave the
  * open panels alone. It is drawn over the whole app, so without this it covered the first lines of Settings. With no
- * room beside the panels it goes past the screen's edge: the sound plays on, and the picture is back once they close.
+ * room near that corner it goes past the screen's edge: the sound plays on, and the picture is back once they close.
  */
 internal fun miniPlayerWindow(room: MiniPlayerRoom, percent: Int, position: MiniPlayerPosition): MiniPlayerWindow {
     val across = room.width - 2 * room.gap
@@ -47,8 +50,8 @@ internal fun miniPlayerWindow(room: MiniPlayerRoom, percent: Int, position: Mini
     val wanted = minOf(across * MiniPlayerSize.fraction(percent), down * WIDE).roundToInt()
     val from = room.gap + room.panelLeft
     val to = room.width - room.gap - room.panelRight
-    val fits = to - from >= minOf(wanted, room.width / LEAST_PART)
-    val width = (if (fits) minOf(wanted, to - from) else wanted).coerceAtLeast(1)
+    val wide = to - from >= minOf(wanted, room.width / LEAST_PART)
+    val width = (if (wide) minOf(wanted, to - from) else wanted).coerceAtLeast(1)
     val height = (width / WIDE).roundToInt().coerceAtLeast(1)
     val left = when (position) {
         MiniPlayerPosition.TOP_LEFT, MiniPlayerPosition.BOTTOM_LEFT -> room.gap
@@ -59,14 +62,17 @@ internal fun miniPlayerWindow(room: MiniPlayerRoom, percent: Int, position: Mini
         MiniPlayerPosition.TOP_LEFT, MiniPlayerPosition.TOP_CENTER, MiniPlayerPosition.TOP_RIGHT -> room.gap
         else -> room.height - room.gap - height
     }
-    return MiniPlayerWindow(if (fits) left.coerceIn(from, to - width) else room.width, top, width, height, shown = fits)
+    // Beside the narrow menu it steps a little aside; across the screen it does not go, the place is the viewer's own.
+    val near = if (wide) left.coerceIn(from, to - width) else room.width
+    val shown = wide && abs(near - left) <= room.width / FAR_PART
+    return MiniPlayerWindow(if (shown) near else room.width, top, width, height, shown)
 }
 
 /** Lays the docked picture out in its [miniPlayerWindow]; [sheet]: Settings are open over the screen. */
 internal fun Modifier.miniPlayerWindow(percent: Int, position: MiniPlayerPosition, sheet: Boolean): Modifier =
     layout { measurable, constraints ->
         // The side menu and the lists beside it open from the start of the line, Settings from its end.
-        val start = (TvBoxPanels.menuWidth + StartPanels.width).roundToPx()
+        val start = (TvBoxPanels.menuWidth + StartPanels.width).coerceAtMost(constraints.maxWidth.toDp()).roundToPx()
         val end = if (sheet) TvBoxPanels.sheetWidth.roundToPx() else 0
         val ltr = layoutDirection == LayoutDirection.Ltr
         val at = miniPlayerWindow(
@@ -85,6 +91,29 @@ internal fun Modifier.miniPlayerWindow(percent: Int, position: MiniPlayerPositio
 /** Whether the open panels left the docked picture any room. */
 internal object MiniPlayerPlace {
     var outOfSight by mutableStateOf(false)
+}
+
+/** Under a page or a scrim over the whole screen: the docked picture is out of sight while this is on it. */
+internal fun Modifier.overMiniPlayer(): Modifier = this then OverMiniPlayerElement
+
+private data object OverMiniPlayerElement : ModifierNodeElement<OverMiniPlayerNode>() {
+    override fun create() = OverMiniPlayerNode()
+
+    override fun update(node: OverMiniPlayerNode) = Unit
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "overMiniPlayer"
+    }
+}
+
+private class OverMiniPlayerNode : Modifier.Node() {
+    override fun onAttach() {
+        StartPanels.open[this] = Dp.Infinity
+    }
+
+    override fun onDetach() {
+        StartPanels.open.remove(this)
+    }
 }
 
 /** The panels a screen has open at the start of the line (categories, a poster over everything), by their owner. */
@@ -108,6 +137,9 @@ private const val WIDE = 16f / 9f
 
 /** Narrower than this part of the screen (unless chosen so) the picture is no use: it steps out of sight instead. */
 private const val LEAST_PART = 8
+
+/** It steps aside by no more than this part of the screen: further off it stood in the middle of the page. */
+private const val FAR_PART = 8
 
 /** The gap between the docked picture and the edges, dp. */
 private const val MINI_GAP = 24

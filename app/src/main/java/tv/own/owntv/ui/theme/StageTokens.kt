@@ -285,6 +285,9 @@ internal fun Number.textColumn(): Dp = (toFloat() * fontGrowth()).mpx
 internal fun headlineText(size: Number, weight: Int, letterSpacing: TextUnit = TextUnit.Unspecified) =
     stageText(size.toFloat() / fontGrowth(), weight, letterSpacing)
 
+/** SkMate's brand blue. */
+internal val SkMateBlue = Color(0xFF0086FC)
+
 /**
  * The app's live colour (on-air tags, progress, the playing channel, focus rings): the user's chosen accent,
  * or the brand blue while the accent is the default near-black ink, which would vanish on the dark page.
@@ -292,7 +295,7 @@ internal fun headlineText(size: Number, weight: Int, letterSpacing: TextUnit = T
 val liveAccent: Color
     @Composable
     @ReadOnlyComposable
-    get() = OwnTVTheme.colors.primary.let { if (it.isGrey()) tv.own.owntv.ui.brand.SkMateBlue else it }
+    get() = OwnTVTheme.colors.primary.let { if (it.isGrey()) SkMateBlue else it }
 
 /** The default ink accent is black or white by theme: a grey, no colour of its own. */
 fun Color.isGrey(): Boolean = maxOf(red, green, blue) - minOf(red, green, blue) < GREY_CHROMA

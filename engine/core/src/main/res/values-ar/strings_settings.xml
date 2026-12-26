@@ -227,7 +227,7 @@
     <string name="settings_surround_sound">الصوت المحيطي</string>
     <string name="settings_surround_description_mobile">فك ترميز Dolby/DTS إلى صوت محيطي (5.1/7.1) لجهاز استقبال حقيقي يدعم 5.1/7.1 متصل بهذا الجهاز. اتركه متوقفًا للسماعة المدمجة أو سماعات الرأس أو مكبّر صوت استريو — قد يتأخر الصوت متعدد القنوات عن الفيديو. إذا انحرفت المزامنة، فاضبط قليلًا قائمة الصوت في المشغّل ← مزامنة A/V.</string>
     <string name="settings_audio_passthrough">تمرير Dolby وDTS</string>
-    <string name="settings_audio_passthrough_description">تشغيل: يُرسَل Dolby وDTS دون فك ترميز إلى التلفزيون أو مكبر الصوت الشريطي أو جهاز الاستقبال عندما يفيد بأنه يستطيع تشغيلهما (ExoPlayer). إيقاف: يفك التطبيق ترميزهما، ويظل الصوت محيطيًا حيث يسمح الصوت المحيطي. يفك mpv الترميز دائمًا. لا يُستخدم أثناء تشغيل الوضع الليلي أو موازنة مستوى الصوت.</string>
+    <string name="settings_audio_passthrough_description">تشغيل: يُرسَل Dolby وDTS دون فك ترميز إلى التلفزيون أو مكبر الصوت الشريطي أو جهاز الاستقبال عندما يفيد بأنه يستطيع تشغيلهما. يعمل مع القنوات والأفلام والمسلسلات. يُضبط مستوى الصوت عندئذٍ من التلفزيون أو مضخم الصوت. إذا لم يوجد صوت فأوقفه. لا يُستخدم أثناء تشغيل الوضع الليلي أو موازنة مستوى الصوت.</string>
     <string name="settings_ffmpeg_audio">صوت FFmpeg لمشغّل ExoPlayer</string>
     <string name="settings_ffmpeg_audio_description">تشغيل: يمكن لـ ExoPlayer أيضًا فك ترميز الصوت الذي لا يملك الجهاز وحدة فك ترميز له، مثل DTS أو TrueHD أو MP2. تبقى الأولوية لوحدات فك الترميز الخاصة بالجهاز. إيقاف: يستخدم ExoPlayer وحدات فك ترميز الجهاز فقط. يفك mpv الترميز دائمًا باستخدام FFmpeg. يؤدي تغيير هذا الإعداد إلى إعادة تشغيل SkMate IPTV.</string>
     <string name="settings_line_ffmpeg_audio">للصوت الذي لا يستطيع الجهاز فك ترميزه</string>
@@ -360,7 +360,7 @@
     <string name="settings_search_keywords_mini">إرساء pip مشغّل مصغّر حجم موضع مقياس نسبة زاوية نقل إيقاف تعطيل إخفاء</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr نطاق ديناميكي قياسي صورة باهتة داكنة</string>
     <string name="settings_search_keywords_afr">afr تحديث معدل هرتز تقطع 24fps 25fps 50hz 60hz وضع عرض مطابقة</string>
-    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 جهاز استقبال صوت</string>
+    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 جهاز استقبال صوت passthrough bitstream ac3 hdmi</string>
     <string name="settings_search_keywords_autoplay">تشغيل تلقائي مسلسل موسم</string>
     <string name="settings_search_keywords_catchup">أرشيف منطقة زمنية إزاحة مشاهدة البث الفائت مشغّل خارجي vlc mx</string>
     <string name="settings_search_keywords_video">وحدة فك الترميز ترجمة مزامنة</string>
@@ -1423,6 +1423,9 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> ثانية</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ثانية</item>
     </plurals>
+    <string name="settings_design">التصميم</string>
+    <string name="settings_design_description">مظهر القنوات والمشغّل. تصميم DRM قائمة بسيطة فوق الصورة، والعودة منه عبر قائمته.</string>
+    <string name="settings_design_failed">تعذّر فتح تصميم DRM، تم تشغيل SkMate</string>
     <string name="settings_live_layout">تخطيط البث التلفزيوني المباشر</string>
     <string name="settings_live_layout_description">الفئات كلوحة منبثقة أو ظاهرة دائمًا</string>
     <string name="settings_live_layout_stage">المسرح</string>
@@ -1981,4 +1984,39 @@
     <string name="settings_clock_top_left">أعلى اليسار</string>
     <string name="settings_clock_bottom_right">أسفل اليمين</string>
     <string name="settings_clock_bottom_left">أسفل اليسار</string>
+    <string name="settings_sound_where">أين تعمل هذه الإعدادات</string>
+    <string name="settings_sound_where_description">الأفلام والمسلسلات والأرشيف والتسجيلات تستخدمها كلها. القنوات المباشرة تستخدم مزامنة الصوت، أما مستوى صوتها ومسارها ففي المشغّل تحت الصوت.</string>
+    <string name="versions_title">إصدارات أخرى</string>
+    <string name="versions_desc">العودة إلى إصدار أقدم دون إعداد كل شيء من جديد</string>
+    <string name="versions_keywords">رجوع إصدار أقدم سابق</string>
+    <string name="versions_installed">مثبّت</string>
+    <string name="versions_failed">لم تُحمَّل قائمة الإصدارات</string>
+    <string name="versions_why">لا يُثبَّت إصدار أقدم فوق إصدار أحدث</string>
+    <string name="versions_why_desc">لا يسمح أندرويد بذلك إلا بعد إزالة التطبيق، ومعه تزول بياناته. هذه الخطوات تحفظ كل شيء أولًا. التقط صورة لها: ستختفي مع التطبيق.</string>
+    <string name="versions_backup">1. حفظ قوائم التشغيل والإعدادات</string>
+    <string name="versions_backup_desc">ملف نسخة احتياطية في مجلد Download يبقى بعد إزالة التطبيق.</string>
+    <string name="versions_profiles_left">الملفات الشخصية ذات رمز PIN ليست فيه. احفظها من النسخ الاحتياطي.</string>
+    <string name="versions_apk">2. حفظ الإصدار <xliff:g id="version">%1$s</xliff:g></string>
+    <string name="versions_apk_desc">ملف التثبيت من GitHub، <xliff:g id="size">%1$s</xliff:g>، في مجلد Download أيضًا.</string>
+    <string name="versions_remove">3. إزالة هذا الإصدار</string>
+    <string name="versions_remove_desc">يفتح سؤال النظام نفسه. متاح بعد أول خطوتين.</string>
+    <string name="versions_install">4. تثبيت الإصدار الأقدم</string>
+    <string name="versions_install_desc">افتح <xliff:g id="file">%1$s</xliff:g> في مجلد Download بمدير ملفات. إن لم يوجد فنزّله على جهاز آخر: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. استعادة كل شيء</string>
+    <string name="versions_restore_desc">في الشاشة الأولى اختر نسخة احتياطية ثم <xliff:g id="file">%1$s</xliff:g> في مجلد Download. اسمح بالوصول إلى الملفات إن طُلب ذلك. الإعدادات الأحدث يتم تخطيها.</string>
+    <string name="versions_storage_failed">تعذّرت الكتابة في مجلد Download.</string>
+    <string name="live_screen_title">قنواتك</string>
+    <string name="content_preview_pick_channel">اختر قناة لمعاينتها هنا</string>
+    <string name="content_no_guide">لا يوجد دليل برامج لهذه القناة</string>
+    <string name="content_no_guide_short">لا يوجد دليل برامج</string>
+    <string name="content_guide_loading">جارٍ تحميل دليل البرامج…</string>
+    <string name="shell_press_back_again">اضغط «رجوع» مرة أخرى للخروج</string>
+    <string name="player_error_title_signal">القناة لا تستجيب</string>
+    <string name="player_error_title_internet">لا يوجد اتصال بالإنترنت</string>
+    <string name="settings_live_player_choice">مشغّل البث المباشر</string>
+    <string name="update_install">تثبيت</string>
+    <string name="settings_programme_first">اسم البرنامج أكبر</string>
+    <string name="settings_programme_first_desc">البرنامج بخط كبير والقناة بخط صغير، في قائمتي القنوات</string>
+    <string name="settings_live_key_action_leave">الخروج من المشغّل</string>
+    <string name="settings_live_key_back_desc">الضغط مرة ثانية على التوالي يُخرجك دائمًا من المشغّل، والضغط المطوّل يغلق التطبيق.</string>
 </resources>

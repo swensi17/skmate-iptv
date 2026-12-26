@@ -3,12 +3,13 @@ package tv.own.owntv.player
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,6 +35,7 @@ import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.features.shell.components.ExitDialog
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 import tv.own.owntv.ui.theme.stageAccent
@@ -50,14 +52,11 @@ import tv.own.owntv.ui.format.localizedDecimal
 
 private val SPEEDS = listOf(0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0)
 
-/** A/V-sync nudge step, kept identical to the Settings stepper so a value found in the player can be
- *  reproduced there exactly. */
-private const val AV_SYNC_STEP_MS = 25
-
 /** Subtitle timing: 0.1 s per ◀ ▶, up to a minute either way. */
 private const val SUB_DELAY_STEP_MS = 100
 private const val SUB_DELAY_MAX_MS = 60_000
 
+@Suppress("FunctionNaming", "LongMethod", "LongParameterList", "CyclomaticComplexMethod")
 @Composable
 internal fun TrackDialog(
     title: String,
@@ -65,12 +64,8 @@ internal fun TrackDialog(
     onSelect: (TrackOption) -> Unit,
     onOff: (() -> Unit)?,
     onDismiss: () -> Unit,
-    audioDelayMs: Int? = null, // non-null on the Audio dialog (VOD) → show the A/V-sync nudge
-    onAdjustAudioDelay: ((Int) -> Unit)? = null,
-    // Whether this item already has a remembered A/V-sync offset, and the action that remembers or
-    // forgets it. Both accompany [onAdjustAudioDelay].
-    audioDelayRemembered: Boolean = false,
-    onToggleRememberAudioDelay: (() -> Unit)? = null,
+    /** More rows under the tracks: the Sound sheet's volume and A/V sync. */
+    extras: LazyListScope.() -> Unit = {},
     // Non-null on the Subtitles dialog for a movie/episode → an "ADD SUBTITLES" row that opens the
     // OpenSubtitles search. Absent for Live TV and when no item context exists.
     onSearchSubtitles: (() -> Unit)? = null,
@@ -109,7 +104,13 @@ internal fun TrackDialog(
     }
     DialogScaffold(title = title, onDismiss = onDismiss, state = listState) {
         if (tracks.isEmpty() && onOff == null) {
-            item { Text(stringResource(R.string.player_no_tracks), style = stageText(18, 400), color = StageColors.Muted, modifier = Modifier.padding(vertical = 10.mpx)) }
+            item {
+                // It takes the focus, so ▼ goes on to the rows under it while there is no track to stand on.
+                Text(
+                    stringResource(R.string.player_no_tracks), style = stageText(18, 400), color = StageColors.Muted,
+                    modifier = Modifier.focusRequester(focus).focusable().padding(vertical = 10.mpx),
+                )
+            }
         }
         if (onOff != null) {
             item {
@@ -155,32 +156,7 @@ internal fun TrackDialog(
                 )
             }
         }
-        // A/V-sync nudge (audio dialog, VOD only) — fixes a badly-muxed file where audio leads/lags the video.
-        if (onAdjustAudioDelay != null) {
-            item {
-                // 25 ms steps, matching Settings: what this corrects is the display's own picture-processing
-                // delay, which lands in the tens of milliseconds — 50 ms could bracket it but not hit it.
-                StepperRow(
-                    title = stringResource(R.string.player_av_sync),
-                    value = formatDelay(audioDelayMs ?: 0),
-                    step = AV_SYNC_STEP_MS,
-                    canStep = { it in -5_000..5_000 },
-                    current = audioDelayMs ?: 0,
-                    onStep = onAdjustAudioDelay,
-                )
-            }
-            // Lip-sync error belongs to the stream, not to the user: this keeps the offset for THIS
-            // film or channel, so it comes back next time without following you onto anything else.
-            if (onToggleRememberAudioDelay != null) {
-                item {
-                    tv.own.owntv.ui.stage.StagePopupOption(
-                        title = stringResource(R.string.player_av_sync_remember),
-                        onClick = onToggleRememberAudioDelay,
-                        leading = { f -> tv.own.owntv.ui.stage.StagePopupCheck(audioDelayRemembered, f) },
-                    )
-                }
-            }
-        }
+        extras()
     }
 }
 
@@ -194,13 +170,6 @@ private suspend fun requestFocusRetrying(focus: FocusRequester) {
         if (runCatching { focus.requestFocus() }.getOrDefault(false)) return
         delay(50)
     }
-}
-
-@Composable
-private fun formatDelay(ms: Int): String = when {
-    ms == 0 -> stringResource(R.string.player_delay_zero)
-    ms > 0 -> stringResource(R.string.player_delay_positive, ms)
-    else -> stringResource(R.string.player_delay_negative, ms)
 }
 
 @Composable
@@ -395,8 +364,17 @@ private fun formatSubDelay(ms: Int): String = when {
  * The settings-row stepper in a popup: the row holds focus, ◀ ▶ move [current] by [step] while
  * [canStep] allows the result, and the value sits on the right as "− 0 ms +".
  */
+@Suppress("FunctionNaming", "LongParameterList")
 @Composable
-private fun StepperRow(title: String, value: String, step: Int, canStep: (Int) -> Boolean, current: Int, onStep: (Int) -> Unit, onClick: () -> Unit = {}) {
+internal fun StepperRow(
+    title: String,
+    value: String,
+    step: Int,
+    canStep: (Int) -> Boolean,
+    current: Int,
+    onStep: (Int) -> Unit,
+    onClick: () -> Unit = {},
+) {
     tv.own.owntv.ui.stage.StagePopupOption(
         title = title,
         onClick = onClick,
@@ -434,7 +412,10 @@ private fun DialogScaffold(
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {
     tv.own.owntv.ui.stage.StagePopup(onDismiss = onDismiss, title = title, eyebrow = null, width = 640.mpx, scroll = false) {
-        LazyColumn(state = state, modifier = Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(4.mpx), content = content)
+        ListColumn(
+            state = state, modifier = Modifier.weight(1f, fill = false),
+            verticalArrangement = Arrangement.spacedBy(4.mpx), content = content,
+        )
     }
 }
 

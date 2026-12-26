@@ -3,4 +3,7 @@
     <string name="content_search_channels">ചാനലുകൾ തിരയുക…</string>
     <string name="content_search_movies">സിനിമകൾ തിരയുക…</string>
     <string name="content_search_series">പരമ്പരകൾ തിരയുക…</string>
+    <string name="settings_live_key_action_as_press">ചെറിയ അമർത്തൽ പോലെ</string>
+    <string name="settings_ch_nav_one_screen">ഒരു സ്ക്രീൻ</string>
+    <string name="settings_remote_action_channel_guide">ചാനലിന്റെ പരിപാടികളും ആർക്കൈവും</string>
 </resources>

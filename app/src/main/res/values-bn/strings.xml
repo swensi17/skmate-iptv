@@ -3,4 +3,7 @@
     <string name="content_search_channels">চ্যানেল অনুসন্ধান করুন…</string>
     <string name="content_search_movies">সিনেমা অনুসন্ধান করুন…</string>
     <string name="content_search_series">সিরিজ অনুসন্ধান করুন…</string>
+    <string name="settings_live_key_action_as_press">সংক্ষিপ্ত চাপের মতোই</string>
+    <string name="settings_ch_nav_one_screen">এক স্ক্রিন</string>
+    <string name="settings_remote_action_channel_guide">চ্যানেলের অনুষ্ঠানসূচি ও আর্কাইভ</string>
 </resources>

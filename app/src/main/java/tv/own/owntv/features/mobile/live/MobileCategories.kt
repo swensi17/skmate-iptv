@@ -39,6 +39,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.live.displayLabel
+import tv.own.owntv.features.mobile.kit.LocalSwipeEdges
 import tv.own.owntv.features.mobile.kit.MobileChevron
 import tv.own.owntv.features.mobile.kit.MobileChip
 import tv.own.owntv.features.mobile.kit.MobileIconButton
@@ -47,6 +48,8 @@ import tv.own.owntv.features.mobile.kit.MobileSearchField
 import tv.own.owntv.features.mobile.kit.MobileSheet
 import tv.own.owntv.features.mobile.kit.MobileStrip
 import tv.own.owntv.features.mobile.kit.MobileType
+import tv.own.owntv.features.mobile.kit.Neighbour
+import tv.own.owntv.features.mobile.kit.SwipePages
 import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.kit.wholeRow
@@ -69,6 +72,20 @@ internal val categoriesWidth: Dp
     @Composable
     @ReadOnlyComposable
     get() = 260.dp * LocalDensity.current.fontScale.coerceIn(1f, WIDEST)
+
+/** The list of the chosen category: a swipe goes to the category beside it, and past the last one to the next section. */
+@Composable
+internal fun CategoryPages(categories: MobileCategories, onSelect: (LiveKey) -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val edges = LocalSwipeEdges.current
+    val index = categories.items.indexOfFirst { it.key == categories.selected }
+    val before = categories.items.getOrNull(index - 1)
+    val after = if (index >= 0) categories.items.getOrNull(index + 1) else null
+    SwipePages(
+        before?.let { Neighbour(it.displayLabel(categories.allLabel)) { onSelect(it.key) } } ?: edges.before,
+        after?.let { Neighbour(it.displayLabel(categories.allLabel)) { onSelect(it.key) } } ?: edges.after,
+        modifier, content = content,
+    )
+}
 
 /** The strip of categories over a list; its first button opens all of them with a search. */
 @Composable

@@ -452,8 +452,8 @@ class SettingsViewModel(
     }
 
     // Passthrough, night mode, volume levelling.
-    val audioPassthrough: StateFlow<Boolean> = settings.audioPassthrough.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
-    fun setAudioPassthrough(enabled: Boolean) { viewModelScope.launch { settings.setAudioPassthrough(enabled) } }
+    val audioDirect: StateFlow<Boolean> = settings.audioDirect.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+    fun setAudioDirect(enabled: Boolean) { viewModelScope.launch { settings.setAudioDirect(enabled) } }
     val nightMode: StateFlow<Boolean> = settings.nightMode.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
     fun setNightMode(enabled: Boolean) { viewModelScope.launch { settings.setNightMode(enabled) } }
     val volumeLevelling: StateFlow<Boolean> = settings.volumeLevelling.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
@@ -866,9 +866,11 @@ class SettingsViewModel(
 
     val chNavEnabled: StateFlow<Boolean> = settings.chNavEnabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
     fun setChNavEnabled(enabled: Boolean) { viewModelScope.launch { settings.setChNavEnabled(enabled) } }
-    val chNavUpSkip: StateFlow<Int> = settings.chNavUpSkip.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ChNavLimits.DEFAULT_SKIP)
+    val chNavUpSkip: StateFlow<Int> =
+        settings.chNavUpSkip.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ChNavLimits.PAGE)
     fun setChNavUpSkip(n: Int) { viewModelScope.launch { settings.setChNavUpSkip(n) } }
-    val chNavDownSkip: StateFlow<Int> = settings.chNavDownSkip.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ChNavLimits.DEFAULT_SKIP)
+    val chNavDownSkip: StateFlow<Int> =
+        settings.chNavDownSkip.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ChNavLimits.PAGE)
     fun setChNavDownSkip(n: Int) { viewModelScope.launch { settings.setChNavDownSkip(n) } }
     val remoteShortcutBindings: StateFlow<List<tv.own.owntv.core.settings.RemoteShortcutBinding>> =
         settings.remoteShortcutBindings.stateIn(
@@ -1132,6 +1134,15 @@ class SettingsViewModel(
     val liveLayout: StateFlow<tv.own.owntv.core.settings.SettingsRepository.LiveLayout> =
         settings.liveLayout.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.settings.SettingsRepository.LiveLayout.STAGE)
     fun setLiveLayout(layout: tv.own.owntv.core.settings.SettingsRepository.LiveLayout) { viewModelScope.launch { settings.setLiveLayout(layout) } }
+    val design: StateFlow<SettingsRepository.Design> =
+        settings.design.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsRepository.Design.SKMATE)
+    fun nextDesign() {
+        viewModelScope.launch {
+            val all = SettingsRepository.Design.entries
+            settings.setDesign(all[(settings.design.first().ordinal + 1) % all.size])
+        }
+    }
+
     val liveView: StateFlow<tv.own.owntv.core.settings.SettingsRepository.LiveView> =
         settings.liveView.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.settings.SettingsRepository.LiveView.LIST)
     fun setLiveView(view: tv.own.owntv.core.settings.SettingsRepository.LiveView) { viewModelScope.launch { settings.setLiveView(view) } }

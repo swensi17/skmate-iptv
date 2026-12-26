@@ -29,6 +29,33 @@ enum class RemoteShortcutAction {
     OPEN_AUDIO_CONTROLS,
     OPEN_ASPECT_CONTROLS,
     TOGGLE_PLAYBACK_INFO,
+    OPEN_CHANNEL_LIST,
+    OPEN_HISTORY,
+
+    /** The programme and the archive of the channel, over the picture or beside the list for the row in focus. */
+    OPEN_CHANNEL_GUIDE,
+    SHOW_CHANNEL_INFO,
+    SHOW_DESCRIPTION,
+    NEXT_CHANNEL,
+
+    /** One up in the list; [PREVIOUS_CHANNEL] is the one watched before. */
+    PREVIOUS_IN_LIST,
+    REWIND,
+    FAST_FORWARD,
+    RESTART_CHANNEL,
+    TOGGLE_FAVORITE,
+    TOGGLE_RECORDING,
+    OPEN_QUALITY_CONTROLS,
+    OPEN_SLEEP_TIMER,
+    OPEN_MULTIVIEW,
+    TOGGLE_MUTE,
+    VOLUME_UP,
+    VOLUME_DOWN,
+    ;
+
+    /** Moves through a list; full screen has no list, so a key with such a job keeps its usual one there. */
+    val isPaging: Boolean
+        get() = this == PAGE_TOWARD_FIRST || this == PAGE_TOWARD_LAST || this == JUMP_TO_FIRST || this == JUMP_TO_LAST
 }
 
 enum class RemoteShortcutPress { SHORT, LONG }
@@ -78,6 +105,25 @@ object RemoteShortcutBindings {
         bindings: Collection<RemoteShortcutBinding>,
         binding: RemoteShortcutBinding,
     ): List<RemoteShortcutBinding> = bindings.filterNot { it.id == binding.id } + binding
+
+    /**
+     * What [keyCode] does in a list. Many boxes' remotes send Page Up / Page Down for their CH+ / CH-: with no job of
+     * their own these keys page as the channel keys do.
+     */
+    fun inList(bindings: Collection<RemoteShortcutBinding>, keyCode: Int): List<RemoteShortcutBinding> {
+        val own = bindings.filter { it.keyCode == keyCode }
+        val channelKey = CHANNEL_KEY_OF[keyCode]?.takeIf { own.isEmpty() }
+        return own + bindings.filter { it.keyCode == channelKey && it.action.isPaging }
+    }
+
+    /** What [keyCode] does outside the lists: its jobs, paging aside. */
+    fun outsideList(bindings: Collection<RemoteShortcutBinding>, keyCode: Int): List<RemoteShortcutBinding> =
+        bindings.filter { it.keyCode == keyCode && !it.action.isPaging }
+
+    private val CHANNEL_KEY_OF = mapOf(
+        KeyEvent.KEYCODE_PAGE_UP to KeyEvent.KEYCODE_CHANNEL_UP,
+        KeyEvent.KEYCODE_PAGE_DOWN to KeyEvent.KEYCODE_CHANNEL_DOWN,
+    )
 
     fun isProtectedKey(keyCode: Int): Boolean = keyCode in protectedKeys
 

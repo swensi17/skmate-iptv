@@ -224,7 +224,7 @@
     <string name="settings_surround_sound">Som surround</string>
     <string name="settings_surround_description_mobile">Decodifique Dolby/DTS para som surround (5.1/7.1) com um receiver 5.1/7.1 de verdade conectado a este dispositivo. Deixe DESATIVADO para o alto-falante embutido, fones de ouvido ou uma soundbar estéreo — o áudio multicanal pode ficar atrasado em relação ao vídeo. Se perder a sincronização, faça um pequeno ajuste em Áudio, no menu do reprodutor → Sincronização A/V.</string>
     <string name="settings_audio_passthrough">Passthrough de Dolby e DTS</string>
-    <string name="settings_audio_passthrough_description">Ativado: Dolby e DTS vão sem decodificar para a TV, a soundbar ou o receiver quando ele informa que consegue reproduzi-los (ExoPlayer). Desativado: o app os decodifica, ainda em surround onde Som surround permitir. O mpv sempre decodifica. Não é usado enquanto Modo noturno ou Nivelamento de volume estiver ativado.</string>
+    <string name="settings_audio_passthrough_description">Ativado: Dolby e DTS vão sem decodificar para a TV, a soundbar ou o receiver quando ele informa que consegue reproduzi-los. Funciona em canais, filmes e séries. O volume passa a ser ajustado na TV ou no amplificador. Se não houver som, desative. Não é usado enquanto Modo noturno ou Nivelamento de volume estiver ativado.</string>
     <string name="settings_ffmpeg_audio">Áudio FFmpeg para o ExoPlayer</string>
     <string name="settings_ffmpeg_audio_description">Ativado: o ExoPlayer também pode decodificar sons para os quais o dispositivo não tem decodificador, como DTS, TrueHD ou MP2. Os decodificadores do próprio dispositivo continuam tendo prioridade. Desativado: o ExoPlayer usa só os decodificadores do dispositivo. O mpv sempre decodifica com FFmpeg. Alterar isso reinicia o SkMate IPTV.</string>
     <string name="settings_line_ffmpeg_audio">Para sons que o dispositivo não consegue decodificar</string>
@@ -354,7 +354,7 @@
     <string name="settings_search_keywords_mini">encaixado pip minirreprodutor tamanho posição escala porcentagem canto mover desligar desativar ocultar</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr faixa dinâmica padrão imagem desbotada escura</string>
     <string name="settings_search_keywords_afr">afr taxa de atualização hz trepidação 24fps 25fps 50hz 60hz modo de exibição ajustar</string>
-    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 receiver áudio</string>
+    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 receiver áudio passthrough bitstream ac3 hdmi amplificador soundbar</string>
     <string name="settings_search_keywords_autoplay">reprodução automática séries temporada</string>
     <string name="settings_search_keywords_catchup">arquivo fuso horário deslocamento programação retroativa reprodutor externo vlc mx</string>
     <string name="settings_search_keywords_video">decodificador legendas sincronização</string>
@@ -1342,6 +1342,9 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> segundos</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> segundos</item>
     </plurals>
+    <string name="settings_design">Visual</string>
+    <string name="settings_design_description">O visual dos canais e do player. DRM é uma lista simples sobre a imagem; a volta fica no menu dela.</string>
+    <string name="settings_design_failed">O visual DRM não abriu, SkMate foi ativado</string>
     <string name="settings_live_layout">Layout de TV ao vivo</string>
     <string name="settings_live_layout_description">Categorias em um painel ou sempre na tela</string>
     <string name="settings_live_layout_stage">Palco</string>
@@ -1865,4 +1868,40 @@
     <string name="settings_clock_top_left">Canto superior esquerdo</string>
     <string name="settings_clock_bottom_right">Inferior direito</string>
     <string name="settings_clock_bottom_left">Inferior esquerdo</string>
+    <string name="settings_sound_where">Onde estas configurações funcionam</string>
+    <string name="settings_sound_where_description">Filmes, séries, arquivo e gravações usam todas. Os canais ao vivo usam a sincronização de áudio; o volume e a faixa ficam no reprodutor, em Áudio.</string>
+    <string name="versions_title">Outras versões</string>
+    <string name="versions_desc">Voltar a uma versão anterior sem configurar tudo de novo</string>
+    <string name="versions_keywords">voltar versão anterior antiga downgrade</string>
+    <string name="versions_installed">Instalada</string>
+    <string name="versions_failed">A lista de versões não foi carregada</string>
+    <string name="versions_why">Uma versão antiga não é instalada sobre uma mais nova</string>
+    <string name="versions_why_desc">O Android só permite isso depois de remover o aplicativo, e os dados vão junto. Estes passos salvam tudo antes. Tire uma foto deles: eles somem com o aplicativo.</string>
+    <string name="versions_backup">1. Salvar playlists e configurações</string>
+    <string name="versions_backup_desc">Um arquivo de backup na pasta Download, que permanece quando o aplicativo é removido.</string>
+    <string name="versions_profiles_left">Perfis com PIN não estão nele. Salve-os em Backup e restauração.</string>
+    <string name="versions_apk">2. Salvar a versão <xliff:g id="version">%1$s</xliff:g></string>
+    <string name="versions_apk_desc">O arquivo de instalação do GitHub, <xliff:g id="size">%1$s</xliff:g>, também na pasta Download.</string>
+    <string name="versions_remove">3. Remover esta versão</string>
+    <string name="versions_remove_desc">Abre a pergunta do sistema. Disponível após os dois primeiros passos.</string>
+    <string name="versions_install">4. Instalar a antiga</string>
+    <string name="versions_install_desc">Abra <xliff:g id="file">%1$s</xliff:g> na pasta Download com um gerenciador de arquivos. Se não houver, baixe em outro dispositivo: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. Trazer tudo de volta</string>
+    <string name="versions_restore_desc">Na primeira tela, escolha um backup e depois <xliff:g id="file">%1$s</xliff:g> na pasta Download. Permita o acesso aos arquivos se for pedido. Configurações mais novas são ignoradas.</string>
+    <string name="versions_storage_failed">Não foi possível gravar na pasta Download.</string>
+    <string name="live_screen_title">Seus canais</string>
+    <string name="content_preview_pick_channel">Escolha um canal para vê-lo aqui</string>
+    <string name="content_no_guide">Este canal não tem guia de TV</string>
+    <string name="content_no_guide_short">Sem guia de TV</string>
+    <string name="content_guide_loading">Carregando o guia de TV…</string>
+    <string name="shell_press_back_again">Pressione Voltar novamente para sair</string>
+    <string name="live_more_title">Mais</string>
+    <string name="player_error_title_signal">O canal não responde</string>
+    <string name="player_error_title_internet">Sem internet</string>
+    <string name="settings_live_player_choice">Player de TV ao vivo</string>
+    <string name="update_install">Instalar</string>
+    <string name="settings_programme_first">Título do programa maior</string>
+    <string name="settings_programme_first_desc">O programa em letras grandes, o canal em pequenas. Nas duas listas de canais</string>
+    <string name="settings_live_key_action_leave">Sair do player</string>
+    <string name="settings_live_key_back_desc">Pressionar duas vezes seguidas sempre sai do player, e manter pressionado fecha o app.</string>
 </resources>

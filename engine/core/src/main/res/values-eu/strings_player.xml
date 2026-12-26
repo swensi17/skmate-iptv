@@ -316,4 +316,5 @@
     <string name="player_trailer_blocked_title">Trailer hau ezin da ikusi SkMate IPTV-n</string>
     <string name="player_trailer_blocked_body">Bere jabeak Youtuben ikustea ahalbidetzen du soilik.</string>
     <string name="player_trailer_open_youtube">Ireki YouTuben</string>
+    <string name="player_av_sync_unavailable">Orain martxan dagoen erreproduzigailuak ezin du soinua irudiarekiko mugitu.</string>
 </resources>

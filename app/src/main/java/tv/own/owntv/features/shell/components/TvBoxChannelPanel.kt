@@ -2,6 +2,9 @@
 
 package tv.own.owntv.features.shell.components
 
+import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.PartText
+import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.theme.mpxSp
 import androidx.compose.runtime.derivedStateOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -9,8 +12,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.background
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -29,7 +30,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,7 +45,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -57,7 +56,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
@@ -71,14 +69,30 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.core.parser.XtEpgEntry
+import tv.own.owntv.core.settings.RemoteShortcutAction
+import tv.own.owntv.features.live.LocalChosenRowHeight
 import tv.own.owntv.features.live.LogoCell
+import tv.own.owntv.features.live.channelRowHeight
+import tv.own.owntv.features.live.channelRowScale
+import tv.own.owntv.features.live.channelRowType
+import tv.own.owntv.features.live.chosenRowHeight
+import tv.own.owntv.features.live.rowMark
+import tv.own.owntv.features.live.rowMarkPlace
 import tv.own.owntv.features.live.tableRule
+import tv.own.owntv.features.shell.ReadingSide
+import tv.own.owntv.features.shell.awayFromMenu
+import tv.own.owntv.features.shell.leftOf
+import tv.own.owntv.features.shell.sideKey
+import tv.own.owntv.features.shell.towardsMenu
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.GuideStatusText
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.PagedList
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.focusMarquee
+import tv.own.owntv.ui.components.firstAfter
 import tv.own.owntv.ui.components.marqueeOverflow
+import tv.own.owntv.ui.components.pageView
 import tv.own.owntv.ui.components.withPoster
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.ui.stage.roomFor
@@ -122,6 +136,10 @@ internal fun panelFallbackIndex(
     val index = if (sameList) lastIndex else target?.let { new.indexOf(it) } ?: 0
     return index.coerceIn(0, maxOf(new.lastIndex, 0))
 }
+
+/** A remote's key with a job for the channel under the cursor; false where the panel has no such job. */
+internal val LocalChannelRowAction =
+    androidx.compose.runtime.staticCompositionLocalOf { { _: RemoteShortcutAction, _: ChannelEntity -> false } }
 
 /**
  * The TV-box player's channel panel (◀ for the category, ▶ for history): dark glass columns over the
@@ -186,13 +204,18 @@ fun TvBoxChannelPanel(
     val firstFocus = remember { FocusRequester() }
     val prefs = org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
     val paging by prefs.chNavEnabled.collectAsStateWithLifecycle(true)
-    val pageUp by prefs.chNavUpSkip.collectAsStateWithLifecycle(tv.own.owntv.core.settings.ChNavLimits.DEFAULT_SKIP)
-    val pageDown by prefs.chNavDownSkip.collectAsStateWithLifecycle(tv.own.owntv.core.settings.ChNavLimits.DEFAULT_SKIP)
+    val pageUp by prefs.chNavUpSkip.collectAsStateWithLifecycle(tv.own.owntv.core.settings.ChNavLimits.PAGE)
+    val pageDown by prefs.chNavDownSkip.collectAsStateWithLifecycle(tv.own.owntv.core.settings.ChNavLimits.PAGE)
     val cyclic by remember { tv.own.owntv.features.settings.cyclicScrollFlow() }.collectAsStateWithLifecycle(false)
     var wrapTick by remember { mutableStateOf(0) }
+    val rowAction = LocalChannelRowAction.current
+    // Where a page key puts the list; -1 = the usual place above the row (the list's other end).
+    val pagedTop = remember { intArrayOf(-1) }
     LaunchedEffect(wrapTick) {
         if (wrapTick == 0) return@LaunchedEffect
-        runCatching { listState.scrollToItem((focusedIndex - WRAP_ROWS_ABOVE).coerceAtLeast(0)) }
+        val top = pagedTop[0].takeIf { it >= 0 } ?: (focusedIndex - WRAP_ROWS_ABOVE).coerceAtLeast(0)
+        pagedTop[0] = -1
+        runCatching { listState.scrollToItem(top) }
         delay(WRAP_SETTLE_MS)
         runCatching { firstFocus.requestFocus() }
     }
@@ -359,14 +382,16 @@ fun TvBoxChannelPanel(
                         // so the picture is seen shrinking, not jumping inside a fixed frame.
                         val t = dockProgress()
                         fun lerp(a: Float, b: Float) = a + (b - a) * t
-                        val left = lerp(0f, (TvBoxDock.Left + guideShift).toPx())
+                        val across = lerp(size.width, dockW.toPx())
+                        val start = lerp(0f, (TvBoxDock.Left + guideShift).toPx())
+                        val left = layoutDirection.leftOf(start, across, size.width)
                         val top = lerp(0f, TvBoxDock.Top.toPx())
                         // Softly rounded: the panel covers the picture's square corners.
                         val radius = CornerRadius(TvBoxDock.Radius.toPx() * t)
                         shape.reset()
                         shape.fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd
                         shape.addRect(androidx.compose.ui.geometry.Rect(Offset.Zero, size))
-                        val right = left + lerp(size.width, dockW.toPx())
+                        val right = left + across
                         val bottom = top + lerp(size.height, (dockW * 9f / 16f).toPx())
                         shape.addRoundRect(androidx.compose.ui.geometry.RoundRect(left, top, right, bottom, radius))
                         // Opaque, the same grey as the guide column: one colour across the panel, no seam between.
@@ -392,14 +417,27 @@ fun TvBoxChannelPanel(
                         enabled = paging,
                         upSkip = pageUp,
                         downSkip = pageDown,
-                        isFocused = { active },
-                        lastIndex = { channels.lastIndex },
-                        currentTargetIndex = { lastIndex },
-                        onJumpToIndex = { focusedId = channels[it].id; wrapTick++ },
+                        list = PagedList(
+                            isFocused = { active },
+                            lastIndex = { channels.lastIndex },
+                            current = { lastIndex },
+                            view = { listState.pageView() },
+                            onRowAction = { action, row ->
+                                val ch = channels.getOrNull(row)
+                                val guide = ch != null && action == RemoteShortcutAction.OPEN_CHANNEL_GUIDE
+                                if (guide) { sideFor = ch; inSide = true; sideRefocus++ }
+                                guide || (ch != null && rowAction(action, ch))
+                            },
+                            onJump = {
+                                pagedTop[0] = listState.pageView().firstAfter(lastIndex, it)
+                                focusedId = channels[it].id
+                                wrapTick++
+                            },
+                        ),
                     )
                     .onPreviewKeyEvent { e ->
                         if (!active) false
-                        else if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) {
+                        else if (e.towardsMenu) {
                             if (onOpenCategories != null) onOpenCategories() else onDismiss()
                             true
                         } else if (e.type == KeyEventType.KeyDown && (
@@ -414,7 +452,7 @@ fun TvBoxChannelPanel(
                                 wrapTick++
                             }
                             true
-                        } else if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionRight) {
+                        } else if (e.awayFromMenu) {
                             // A list still loading has no channel to show the guide of: the key waits.
                             focused?.let { sideFor = it; inSide = true; sideRefocus++ }
                             true
@@ -424,11 +462,20 @@ fun TvBoxChannelPanel(
             ) {
                 Text(title, style = stageText(24, 700), color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 28.mpx))
                 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-                val lineHeight = channelLineHeight()
-                androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides tv.own.owntv.features.live.edgeScrollSpec) {
-                LazyColumn(
+                androidx.compose.foundation.layout.BoxWithConstraints(
+                    Modifier.fillMaxWidth().weight(1f).padding(top = 14.mpx),
+                ) {
+                // The number of channels on screen is one setting for this list and the channels screen.
+                val chosen = chosenRowHeight(maxHeight, CHANNEL_ROW_GAP.mpx).takeUnless { threeColumns && inSide }
+                val lineHeight = chosen ?: channelRowHeight()
+                val follow = tv.own.owntv.features.live.edgeScrollSpec
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides follow,
+                    LocalChosenRowHeight provides chosen,
+                ) {
+                ListColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 14.mpx)
+                    modifier = Modifier.fillMaxSize()
                         .let { tv.own.owntv.ui.stage.wholeRows(it, lineHeight, CHANNEL_ROW_GAP.mpx) },
                     // The rows span the column from edge to edge, as every list does; their content keeps its place.
                     contentPadding = PaddingValues(bottom = 0.mpx),
@@ -469,6 +516,7 @@ fun TvBoxChannelPanel(
                     }
                 }
                 }
+                }
             }
         }
         // Under the picture: the focused channel, the poster and the guide in one list, so going down the guide
@@ -489,7 +537,7 @@ fun TvBoxChannelPanel(
                 val cardP = picked ?: onAir
                 val cardArt = tv.own.owntv.ui.components.rememberProgrammeArt(cardP?.title)
                 val cardScroll = androidx.compose.foundation.rememberScrollState()
-                Column(Modifier.fillMaxWidth().verticalScroll(cardScroll)) {
+                Column(Modifier.fillMaxWidth().listScroll(cardScroll)) {
                     androidx.compose.runtime.CompositionLocalProvider(
                         LocalCardFocus provides CardFocus(
                             cardFocus,
@@ -498,6 +546,8 @@ fun TvBoxChannelPanel(
                         ),
                     ) {
                     if (threeColumns || picked != null) {
+                        val other = tv.own.owntv.features.live.otherChannelName(head, currentId)
+                        other?.let { tv.own.owntv.features.live.storyChannelLine(it, Soft) }
                         programmeCard(cardP, at, formatTime)
                     } else {
                         guideCompanion(numberedHead ?: head, art, onAir, at, formatTime)
@@ -544,14 +594,14 @@ fun TvBoxChannelPanel(
                     if (aired != null) onPlayArchive?.invoke(head, aired)
                     else if (now in line.startMs until line.stopMs) onWatchLive(head)
                 }
-                LazyColumn(Modifier.fillMaxSize(), state = scheduleState) {
+                ListColumn(Modifier.fillMaxSize(), state = scheduleState) {
                     item(key = "head") { panelHeader(numberedHead ?: head, c.text, Soft) }
                     posterArt?.let { a ->
                         item(key = "art") {
                             // Fades in and moves the guide down smoothly when the poster arrives, instead of a jump.
                             Box(if (smooth) Modifier.animateItem() else Modifier) {
                                 panelProgrammeArt(a, c.text, Soft, posterFocus, onFocused = { showFrom(0) }) { key ->
-                                    when (key) {
+                                    when (sideKey(key, ReadingSide.fromRight)) {
                                         Key.DirectionLeft -> { runCatching { firstFocus.requestFocus() }; true }
                                         // ▼ goes to the line right under the poster: what is on, or, once earlier
                                         // programmes were brought in above it, the first of them. The on-air line is
@@ -738,8 +788,15 @@ internal fun aroundPoster(
         // Too narrow for a poster and text side by side (the categories open beside): text only, plainly set.
         if (maxWidth < AROUND_MIN_WIDTH.mpx) {
             Column(verticalArrangement = Arrangement.spacedBy(ART_TITLE_GAP.mpx)) {
-                title?.let { Text(it, style = titleStyle, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-                if (story.isNotEmpty()) Text(story, style = stageText(ART_TEXT, MEDIUM), color = soft, modifier = Modifier.cardStop(cf, first = true))
+                title?.let {
+                    PartText(
+                        it, style = titleStyle, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (story.isNotEmpty()) PartText(
+                    story, style = stageText(ART_TEXT, MEDIUM), color = soft,
+                    modifier = Modifier.cardStop(cf, first = true),
+                )
             }
             return@BoxWithConstraints
         }
@@ -762,15 +819,19 @@ internal fun aroundPoster(
                 androidx.compose.foundation.layout.Box(Modifier.width(posterW.mpx)) { poster() }
                 // Exactly the width the text was measured at: wider or narrower, a last word fell onto a line alone.
                 Column(Modifier.width(with(density) { besideW.toDp() }), verticalArrangement = Arrangement.spacedBy(ART_TITLE_GAP.mpx)) {
-                    title?.let { Text(it, style = titleStyle, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-                    if (beside.isNotEmpty()) Text(beside, style = aboutStyle, color = soft)
+                    title?.let {
+                        PartText(
+                            it, style = titleStyle, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    if (beside.isNotEmpty()) PartText(beside, style = aboutStyle, color = soft)
                 }
             }
-            if (below.isNotEmpty()) Text(below, style = aboutStyle, color = soft, modifier = Modifier.cardStop(cf))
+            if (below.isNotEmpty()) PartText(below, style = aboutStyle, color = soft, modifier = Modifier.cardStop(cf))
             val (ratings, roles) = remember(credits) { credits.partition { it.first in RatingSources } }
             if (ratings.isNotEmpty()) {
                 // One line, as on the TVs: "Оценки: Кинопоиск 5,7  IMDb 6,1", each score in its colour.
-                Text(
+                PartText(
                     androidx.compose.ui.text.buildAnnotatedString {
                         pushStyle(androidx.compose.ui.text.SpanStyle(color = ink, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold))
                         append(androidx.compose.ui.res.stringResource(R.string.content_ratings_label))
@@ -794,7 +855,7 @@ internal fun aroundPoster(
             }
             roles.forEach { (role, names) ->
                 val score: Float? = null
-                Text(
+                PartText(
                     androidx.compose.ui.text.buildAnnotatedString {
                         pushStyle(androidx.compose.ui.text.SpanStyle(color = ink, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold))
                         append(role)
@@ -834,7 +895,7 @@ internal fun Modifier.cardStop(cf: CardFocus?, first: Boolean = false, onOk: (()
         .onFocusChanged { on = it.isFocused }
         .onPreviewKeyEvent { e ->
             if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-            when (e.key) {
+            when (e.sideKey) {
                 Key.DirectionLeft -> { cf.onBack(); true }
                 Key.DirectionRight -> true
                 Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> { onOk?.invoke(); onOk != null }
@@ -1074,7 +1135,7 @@ private fun scheduleLine(
             .onFocusChanged { if (it.isFocused) onFocused() }
             .onPreviewKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                when (e.key) {
+                when (e.sideKey) {
                     Key.DirectionLeft -> { toList(); true }
                     Key.DirectionRight -> true
                     Key.DirectionUp -> onUpAtTop?.let { it(); true } ?: false
@@ -1162,12 +1223,20 @@ private fun ChannelLine(
     val c = tvBoxPanelColors()
     val ink = if (focused) c.focusInk else c.text
     val soft = if (focused) c.focusInk.copy(alpha = 0.62f) else c.faint
+    val rowHeight = LocalChosenRowHeight.current
+    val tagDays = channel.catchupDays.takeIf { channel.catchup }
+    val corner = rowMark(rowHeight, playing = true, days = tagDays)
+    val fit = channelRowScale(rowHeight)
+    val programmeFirst = tv.own.owntv.ui.theme.ChannelViewPrefs.programmeFirst
+    val type = channelRowType(programmeFirst, withProgramme = fit.programme && now != null)
+    val nameStyle = stageText((type.name * fit.text).toInt(), type.nameWeight)
+    val programmeStyle = stageText((type.programme * fit.text).toInt(), type.programmeWeight)
     // The archive as on the channels screen: the blue tag in the row's top-right corner, the name stopping short of it.
     androidx.compose.foundation.layout.Box(modifier.fillMaxWidth()) {
     Row(
         Modifier
             .fillMaxWidth()
-            .height(channelLineHeight())
+            .height(rowHeight ?: channelRowHeight())
             .background(if (focused) c.focus else Color.Transparent, tv.own.owntv.ui.stage.FocusBarShape)
             .onFocusChanged { if (it.isFocused) onFocus() }
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick, onLongClick = onLongClick)
@@ -1191,38 +1260,41 @@ private fun ChannelLine(
             return@Row
         }
         // Larger logos, the same on the channels screen: the row has the room (#976).
-        Logo(channel, ROW_LOGO_W.mpx * TvBoxPanels.logoScale, ROW_LOGO_H.mpx * TvBoxPanels.logoScale)
+        val logoScale = TvBoxPanels.logoScale * fit.content
+        Logo(channel, ROW_LOGO_W.mpx * logoScale, ROW_LOGO_H.mpx * logoScale)
         // The pause mark of the channel on air has its own room at the row's end: the programme and its line stop
         // short of it, so it never lies over a word or the progress line.
         val markRoom = if (playing && countdown <= 0) PLAYING_MARK_ROOM.mpx else 0.mpx
-        Column(Modifier.weight(1f).padding(end = markRoom), verticalArrangement = Arrangement.spacedBy(5.mpx)) {
-            val nameEnd = CHANNEL_LINE_INSET + if (playing && countdown <= 0) PLAYING_MARK_ROOM else 0
+        Column(Modifier.weight(1f).padding(end = markRoom), verticalArrangement = Arrangement.spacedBy((LINE_GAP * fit.text).mpx)) {
+            val nameEnd = CHANNEL_LINE_INSET + if (playing && countdown <= 0) PLAYING_MARK_ROOM - corner.nameRoom else 0
             val tagRoom =
                 if (channel.catchup) tv.own.owntv.features.live.archiveTagRoom(channel.catchupDays, nameEnd) else 0.mpx
             Row(Modifier.padding(end = tagRoom), horizontalArrangement = Arrangement.spacedBy(10.mpx)) {
                 channel.number?.let {
                     Text(
-                        it.toString(), style = stageText(LINE_NAME_TEXT, 700), color = soft,
+                        it.toString(), style = nameStyle, color = soft,
                         maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     )
                 }
                 // The channel being watched: its name in brand blue, nothing else.
                 Text(
-                    channel.name, style = stageText(LINE_NAME_TEXT, 700), color = if (playing) tv.own.owntv.ui.theme.liveAccent else ink,
+                    channel.name, style = nameStyle, color = if (playing) tv.own.owntv.ui.theme.liveAccent else ink,
                     maxLines = 1, overflow = marqueeOverflow(focused),
                     modifier = Modifier.weight(1f, fill = false).focusMarquee(focused),
                 )
             }
-            if (now != null) {
+            if (!fit.programme) {
+                // A short row has room for the name alone.
+            } else if (now != null) {
                 Text(
-                    now.title, style = stageText(LINE_PROGRAMME_TEXT, 500), color = soft,
+                    now.title, style = programmeStyle, color = soft,
                     maxLines = 1, overflow = marqueeOverflow(focused), modifier = Modifier.focusMarquee(focused),
                 )
                 // The same thin line as the channels list: blue, the whole width, running out as the programme does.
                 tv.own.owntv.ui.stage.StageProgress(((nowMs - now.startMs).toFloat() / (now.stopMs - now.startMs).coerceAtLeast(1)).coerceIn(0f, 1f), Modifier.fillMaxWidth(), flat = true)
             } else {
                 GuideStatusText(
-                    stringResource(R.string.content_no_guide_short), stageText(LINE_PROGRAMME_TEXT, 500), soft,
+                    stringResource(R.string.content_no_guide_short), programmeStyle, soft,
                 )
             }
         }
@@ -1238,21 +1310,12 @@ private fun ChannelLine(
     // focus ink on the lit row, where the blue would sink into the highlight.
     if (playing && countdown <= 0 && !logosOnly) {
         tv.own.owntv.ui.components.PlayingMark(
-            Modifier.align(Alignment.CenterEnd).padding(end = CHANNEL_LINE_INSET.mpx),
+            Modifier.align(Alignment.TopEnd).rowMarkPlace(corner, CHANNEL_LINE_INSET, tagDays),
             tint = if (focused) c.focusInk else tv.own.owntv.ui.theme.liveAccent,
         )
     }
     }
 }
-
-/** A panel row's height: it grows when large type no longer fits the usual one. */
-@Composable
-private fun channelLineHeight(): Dp = tv.own.owntv.features.live.ChannelRowFit.height(
-    base = CHANNEL_ROW_H,
-    name = LINE_NAME_TEXT,
-    programme = LINE_PROGRAMME_TEXT,
-    fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f),
-).mpx
 
 /** Minutes left, as the rest of the app says it. */
 @Composable
@@ -1318,13 +1381,8 @@ private const val NOW_TICK_MS = 30_000L
 private const val PANEL_LOGOS = 170
 private const val CHANNEL_LINE_INSET = 28
 
-/** The name stops this far from the row's end, where the archive tag sits. */
-
-private const val CHANNEL_ROW_H = 92
-
-/** The channel line's type: read from the sofa over a playing picture, the row's height leaves room for it. */
-private const val LINE_NAME_TEXT = 24
-private const val LINE_PROGRAMME_TEXT = 19
+/** Between the name, the programme and its line. */
+private const val LINE_GAP = 5
 private const val CHANNEL_ROW_GAP = 4
 
 private const val WRAP_ROWS_ABOVE = 3

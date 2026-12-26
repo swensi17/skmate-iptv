@@ -316,4 +316,5 @@
     <string name="player_trailer_blocked_title">Denne traileren kan ikke spilles av i SkMate IPTV</string>
     <string name="player_trailer_blocked_body">Eieren tillater bare avspilling på YouTube.</string>
     <string name="player_trailer_open_youtube">Åpne i YouTube</string>
+    <string name="player_av_sync_unavailable">Spilleren som kjører nå, kan ikke forskyve lyden i forhold til bildet.</string>
 </resources>

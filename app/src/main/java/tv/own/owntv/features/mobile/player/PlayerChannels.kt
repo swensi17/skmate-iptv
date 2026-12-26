@@ -2,6 +2,7 @@
 
 package tv.own.owntv.features.mobile.player
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -41,6 +42,9 @@ import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileType
+import tv.own.owntv.features.mobile.kit.rememberSlideMotion
+import tv.own.owntv.features.mobile.kit.slidWith
+import tv.own.owntv.features.mobile.kit.slidesAway
 import tv.own.owntv.features.mobile.live.ChannelRowState
 import tv.own.owntv.features.mobile.live.MobileChannelMenu
 import tv.own.owntv.features.mobile.live.MobileChannelRow
@@ -90,16 +94,18 @@ internal fun PlayerChannelList(playback: MobilePlayback, onProgramme: (ChannelEn
     menuFor?.let { MobileChannelMenu(it, playback, onProgramme, onDismiss = { menuFor = null }) }
 }
 
-/** The same list over a full-screen picture, from its end side; a tap on the picture puts it away. */
+/** The same list over a full-screen picture, from its end side; a tap on the picture or a swipe to that side puts it away. */
 @Composable
 internal fun PlayerChannelPanel(playback: MobilePlayback, onProgramme: (ChannelEntity) -> Unit, onClose: () -> Unit) {
     val title by playback.models.live.zapListTitle.collectAsStateWithLifecycle()
+    val motion = rememberSlideMotion(enters = true, onClose)
+    BackHandler(onBack = motion::leave)
     Box(
-        Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, indication = null, onClick = onClose),
+        Modifier.fillMaxSize().slidesAway(motion).clickable(remember { MutableInteractionSource() }, indication = null, onClick = motion::leave),
         contentAlignment = Alignment.CenterEnd,
     ) {
         Column(
-            Modifier.width(360.dp).fillMaxHeight()
+            Modifier.width(360.dp).fillMaxHeight().slidWith(motion)
                 .background(LocalStagePalette.current.page.copy(alpha = PANEL_ALPHA))
                 .clickable(remember { MutableInteractionSource() }, indication = null) {}
                 .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.End + WindowInsetsSides.Vertical)),
@@ -109,7 +115,7 @@ internal fun PlayerChannelPanel(playback: MobilePlayback, onProgramme: (ChannelE
                     title ?: stringResource(R.string.content_channel_overlay_title), style = MobileType.Heading, color = StageColors.Text,
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                 )
-                MobileIconButton(OwnTVIcon.CLOSE, stringResource(R.string.common_back), onClose)
+                MobileIconButton(OwnTVIcon.CLOSE, stringResource(R.string.common_back), motion::leave)
             }
             PlayerChannelList(playback, onProgramme, Modifier.weight(1f))
         }

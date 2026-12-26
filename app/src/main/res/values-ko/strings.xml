@@ -3,4 +3,7 @@
     <string name="content_search_channels">채널 검색…</string>
     <string name="content_search_movies">영화 검색…</string>
     <string name="content_search_series">시리즈 검색…</string>
+    <string name="settings_live_key_action_as_press">짧게 누르기와 동일</string>
+    <string name="settings_ch_nav_one_screen">한 화면</string>
+    <string name="settings_remote_action_channel_guide">채널 편성표 및 아카이브</string>
 </resources>

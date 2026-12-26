@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -51,7 +50,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.Text
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.backup.BackupManager
@@ -63,6 +61,9 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.rememberDialogFocusRestore
 import tv.own.owntv.ui.components.restoreAfterDialogClose
 import tv.own.owntv.ui.components.trapVerticalFocusExit
+import tv.own.owntv.ui.stage.PartText as Text
+import tv.own.owntv.ui.stage.listScroll
+import tv.own.owntv.ui.stage.wholePart
 import tv.own.owntv.ui.theme.animationsOn
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -124,7 +125,7 @@ fun LocalSyncScreen(
     // QR card appears beside the devices while Sync mode is on, so nothing below it moves.
     Column(
         modifier = modifier
-            .verticalScroll(scrollState)
+            .listScroll(scrollState)
             .focusGroup()
             .trapVerticalFocusExit(),
     ) {
@@ -412,6 +413,7 @@ private fun BusyRow() {
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 6.dp)
+            .wholePart()
             .clip(RoundedCornerShape(16.dp))
             .background(tv.own.owntv.ui.theme.StageColors.Ink.copy(alpha = 0.08f))
             .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -495,9 +497,8 @@ private fun HostingCard(state: CompanionServerState.Listening) {
         }
         Text(
             state.pin,
-            style = tv.own.owntv.ui.theme.stageText(48, 700),
+            style = tv.own.owntv.ui.theme.stageText(48, 700).copy(letterSpacing = 8.sp),
             color = tv.own.owntv.ui.theme.stageAccent.accent,
-            letterSpacing = 8.sp,
             modifier = Modifier.padding(top = 18.mpx),
         )
     }

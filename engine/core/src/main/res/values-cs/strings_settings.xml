@@ -225,7 +225,7 @@
     <string name="settings_surround_sound">Prostorový zvuk</string>
     <string name="settings_surround_description_mobile">Dekódovat Dolby/DTS do prostorového zvuku (5.1/7.1) pro skutečný přijímač 5.1/7.1 připojený k tomuto zařízení. U vestavěného reproduktoru, sluchátek nebo stereofonního soundbaru ponechte VYPNUTO — vícekanálový zvuk může zaostávat za obrazem. Pokud se rozchází, upravte v nabídce Zvuk přehrávače → Synchronizace A/V.</string>
     <string name="settings_audio_passthrough">Passthrough Dolby a DTS</string>
-    <string name="settings_audio_passthrough_description">Zapnuto: Dolby a DTS jdou nedekódované do televizoru, soundbaru nebo receiveru, pokud hlásí, že je umí přehrát (ExoPlayer). Vypnuto: aplikace je dekóduje, stále jako prostorový zvuk tam, kde to Prostorový zvuk dovoluje. mpv dekóduje vždy. Nepoužívá se, dokud běží Noční režim nebo Vyrovnání hlasitosti.</string>
+    <string name="settings_audio_passthrough_description">Zapnuto: Dolby a DTS jdou nedekódované do televizoru, soundbaru nebo receiveru, pokud hlásí, že je umí přehrát. Platí pro kanály, filmy i seriály. Hlasitost se pak nastavuje na televizoru nebo zesilovači. Pokud není slyšet zvuk, vypněte to. Nepoužívá se, dokud běží Noční režim nebo Vyrovnání hlasitosti.</string>
     <string name="settings_ffmpeg_audio">Zvuk FFmpeg pro ExoPlayer</string>
     <string name="settings_ffmpeg_audio_description">Zapnuto: ExoPlayer umí dekódovat i zvuk, pro který zařízení nemá dekodér, například DTS, TrueHD nebo MP2. Vlastní dekodéry zařízení mají stále přednost. Vypnuto: ExoPlayer používá jen dekodéry zařízení. mpv vždy dekóduje pomocí FFmpeg. Změna restartuje SkMate IPTV.</string>
     <string name="settings_line_ffmpeg_audio">Pro zvuk, který zařízení neumí dekódovat</string>
@@ -356,7 +356,7 @@
     <string name="settings_search_keywords_mini">ukotvený pip minipřehrávač velikost umístění měřítko procenta roh přesunout vypnout zakázat skrýt</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr standardní dynamický rozsah vybledlý tmavý obraz</string>
     <string name="settings_search_keywords_afr">afr obnovovací frekvence hz trhání 24fps 25fps 50hz 60hz režim obrazovky přizpůsobit</string>
-    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 přijímač zvuk</string>
+    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 přijímač zvuk passthrough bitstream ac3 hdmi zesilovač soundbar</string>
     <string name="settings_search_keywords_autoplay">automatické přehrávání seriály řada</string>
     <string name="settings_search_keywords_catchup">archiv časové pásmo posun TV archiv externí přehrávač vlc mx</string>
     <string name="settings_search_keywords_video">dekodér titulky synchronizace</string>
@@ -1369,6 +1369,9 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> sekund</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> sekund</item>
     </plurals>
+    <string name="settings_design">Vzhled aplikace</string>
+    <string name="settings_design_description">Vzhled kanálů a přehrávače. DRM je jednoduchý seznam přes obraz, zpět se dostanete z jeho nabídky.</string>
+    <string name="settings_design_failed">Vzhled DRM se neotevřel, zapnut SkMate</string>
     <string name="settings_live_layout">Rozvržení Živého vysílání</string>
     <string name="settings_live_layout_description">Kategorie jako vysouvací panel, nebo stále na obrazovce</string>
     <string name="settings_live_layout_stage">Pódium</string>
@@ -1904,4 +1907,40 @@
     <string name="settings_clock_top_left">Vlevo nahoře</string>
     <string name="settings_clock_bottom_right">Vpravo dole</string>
     <string name="settings_clock_bottom_left">Vlevo dole</string>
+    <string name="settings_sound_where">Kde tato nastavení fungují</string>
+    <string name="settings_sound_where_description">Filmy, seriály, archiv a nahrávky používají všechna. Živé kanály používají synchronizaci zvuku; jejich hlasitost a zvuková stopa jsou v přehrávači v části Zvuk.</string>
+    <string name="versions_title">Jiné verze</string>
+    <string name="versions_desc">Návrat ke starší verzi bez nového nastavování</string>
+    <string name="versions_keywords">návrat starší předchozí verze</string>
+    <string name="versions_installed">Nainstalovaná</string>
+    <string name="versions_failed">Seznam verzí se nenačetl</string>
+    <string name="versions_why">Starší verzi nelze nainstalovat přes novější</string>
+    <string name="versions_why_desc">Android to dovolí až po odebrání aplikace a s ní zmizí i její data. Tyto kroky nejdřív vše uloží. Vyfoťte si je: zmizí spolu s aplikací.</string>
+    <string name="versions_backup">1. Uložit playlisty a nastavení</string>
+    <string name="versions_backup_desc">Soubor zálohy ve složce Download, který po odebrání aplikace zůstane.</string>
+    <string name="versions_profiles_left">Profily s PINem v něm nejsou. Uložte je v části Zálohování a obnovení.</string>
+    <string name="versions_apk">2. Uložit verzi <xliff:g id="version">%1$s</xliff:g></string>
+    <string name="versions_apk_desc">Instalační soubor z GitHubu, <xliff:g id="size">%1$s</xliff:g>, také ve složce Download.</string>
+    <string name="versions_remove">3. Odebrat tuto verzi</string>
+    <string name="versions_remove_desc">Otevře dotaz samotného systému. Dostupné po prvních dvou krocích.</string>
+    <string name="versions_install">4. Nainstalovat starší</string>
+    <string name="versions_install_desc">Otevřete <xliff:g id="file">%1$s</xliff:g> ve složce Download správcem souborů. Pokud ho nemáte, stáhněte soubor na jiném zařízení: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. Vrátit vše zpět</string>
+    <string name="versions_restore_desc">Na první obrazovce zvolte zálohu a pak <xliff:g id="file">%1$s</xliff:g> ve složce Download. Povolte přístup k souborům, pokud se zeptá. Novější nastavení se přeskočí.</string>
+    <string name="versions_storage_failed">Do složky Download se nepodařilo zapsat.</string>
+    <string name="live_screen_title">Vaše kanály</string>
+    <string name="content_preview_pick_channel">Vyberte kanál a zobrazí se tu náhled</string>
+    <string name="content_no_guide">Pro tento kanál není TV program</string>
+    <string name="content_no_guide_short">Bez TV programu</string>
+    <string name="content_guide_loading">Načítá se TV program…</string>
+    <string name="shell_press_back_again">Dalším stisknutím Zpět aplikaci ukončíte</string>
+    <string name="live_more_title">Více</string>
+    <string name="player_error_title_signal">Kanál neodpovídá</string>
+    <string name="player_error_title_internet">Není připojení k internetu</string>
+    <string name="settings_live_player_choice">Přehrávač živého vysílání</string>
+    <string name="update_install">Nainstalovat</string>
+    <string name="settings_programme_first">Větší název pořadu</string>
+    <string name="settings_programme_first_desc">Pořad velkým písmem, kanál malým. V obou seznamech kanálů</string>
+    <string name="settings_live_key_action_leave">Opustit přehrávač</string>
+    <string name="settings_live_key_back_desc">Druhé stisknutí za sebou vždy opustí přehrávač, podržení tlačítka zavře aplikaci.</string>
 </resources>

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.gestures.animateScrollBy
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -29,11 +28,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.Text
 import org.koin.compose.koinInject
 import tv.own.owntv.R
 import androidx.compose.ui.unit.em
+import tv.own.owntv.ui.stage.PartText as Text
 import tv.own.owntv.ui.stage.StageButton
+import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
@@ -127,7 +127,7 @@ fun UpdateDialog(onDismiss: () -> Unit, checkOnOpen: Boolean = false) {
                         style = stageText(17, 400).copy(lineHeight = (17 * 1.5f).mpxSp),
                         color = StageColors.Muted,
                         // The notes scroll; the buttons under them stay on screen.
-                        modifier = Modifier.weight(1f, fill = false).verticalScroll(notesScroll),
+                        modifier = Modifier.weight(1f, fill = false).listScroll(notesScroll),
                     )
                 }
             }

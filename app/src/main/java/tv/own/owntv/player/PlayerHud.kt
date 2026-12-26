@@ -62,8 +62,7 @@ import tv.own.owntv.core.i18n.HorizontalDirection
 import tv.own.owntv.core.i18n.horizontalDirection
 import tv.own.owntv.core.player.PlayerControl
 import tv.own.owntv.core.settings.LiveKey
-import tv.own.owntv.core.settings.LiveKeyAction
-import tv.own.owntv.core.settings.RemoteShortcutAction
+import tv.own.owntv.core.settings.RemoteShortcutBindings
 import tv.own.owntv.core.settings.RemoteShortcutPress
 import tv.own.owntv.ui.components.LocalRemoteShortcuts
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -119,12 +118,6 @@ internal const val DIRECT_TUNE_TIMEOUT_MS = 2_000L
 private const val DIRECT_TUNE_FEEDBACK_MS = 1_500L
 private const val DIRECT_TUNE_PLAYBACK_WAIT_MS = 8_000L
 private const val MAX_DIRECT_TUNE_DIGITS = 5
-private const val PLAYER_SHORTCUT_LONG_PRESS_MS = 600L
-
-/** Re-poll for late-arriving audio/subtitle tracks while the track menu is open and still empty.
- *  20 × 300 ms = 6 s, comfortably past the slowest observed HDR/DTS track report, then it stops. */
-private const val TRACK_POLL_MS = 300L
-private const val TRACK_POLL_TRIES = 20
 
 /** A stall shorter than this is an ordinary re-buffer and gets the plain spinner. Past it, a line under the
  *  spinner says the stream is reconnecting by itself, so a long outage doesn't look like a hung app.
@@ -257,9 +250,6 @@ fun PlayerHud(
     val streamChips by player.streamChips.collectAsStateWithLifecycle()
     val streamFacts by player.streamFacts.collectAsStateWithLifecycle()
     val engineChip by player.engineChip.collectAsStateWithLifecycle()
-    val audioCount by player.audioCount.collectAsStateWithLifecycle()
-    val audioDelayMs by player.audioDelayMs.collectAsStateWithLifecycle()
-    val audioDelayRemembered by player.audioDelayRemembered.collectAsStateWithLifecycle()
     val subCount by player.subCount.collectAsStateWithLifecycle()
     val zoomMode by player.zoomMode.collectAsStateWithLifecycle()
     val speed by player.speed.collectAsStateWithLifecycle()
@@ -591,19 +581,8 @@ fun PlayerHud(
     // stay flat regardless of glass mode: opt out of the DIALOGS default explicitly.
     val remoteShortcuts = LocalRemoteShortcuts.current
     var shortcutKeyCode by remember { mutableIntStateOf(android.view.KeyEvent.KEYCODE_UNKNOWN) }
-    // OK with a chosen action runs on release: run on press, a list it opens would take the release
-    // as its own OK and start whatever channel sits under the focus.
-    var liveOkHeld by remember { mutableStateOf(false) }
+    val liveKeyHold = remember { LiveKeyHold() }
     var shortcutPressedAt by remember { mutableStateOf(0L) }
-    val dispatchPlayerShortcut: (RemoteShortcutAction) -> Unit = { action ->
-        when (action) {
-            RemoteShortcutAction.OPEN_SUBTITLE_CONTROLS -> { controlsVisible = true; dialog = HudDialog.SUBS }
-            RemoteShortcutAction.OPEN_AUDIO_CONTROLS -> { controlsVisible = true; dialog = HudDialog.AUDIO }
-            RemoteShortcutAction.OPEN_ASPECT_CONTROLS -> { controlsVisible = true; dialog = HudDialog.ZOOM }
-            RemoteShortcutAction.TOGGLE_PLAYBACK_INFO -> showInfo = !showInfo
-            else -> remoteShortcuts.dispatch(action)
-        }
-    }
     Box(
         modifier = modifier.fillMaxSize()
             // A mouse or an air remote's pointer (arrows off): a click on the left edge opens the channel list as ◀
@@ -625,6 +604,35 @@ fun PlayerHud(
                 }
             }
             .onPreviewKeyEvent { e ->
+            // What a key the viewer gave a job can do now. Built here, on a press, and not in the composable's body:
+            // that body is at the size where R8's output fails to load on Android 7 to 9.
+            val abilities = {
+                HudAbilities(
+                    context = reportContext,
+                    engine = player,
+                    remote = remoteShortcuts,
+                    info = { controlsVisible = true; passiveInfo = false; tvSeek = false; tvActions = true },
+                    hide = { controlsVisible = false },
+                    dialog = { controlsVisible = true; dialog = it },
+                    streamInfo = { showInfo = !showInfo },
+                    list = onOpenChannelList,
+                    history = onOpenHistoryList,
+                    guide = onOpenGuide,
+                    zap = zap.takeIf { canZap },
+                    scrub = onScrubLive?.let { scrubBy ->
+                        { sec: Int ->
+                            scrubBy(sec)
+                            focusSeekOnShow = true
+                            controlsVisible = true
+                            if (tvLive) { tvActions = false; tvSeek = true; seekOnBar = true }
+                        }
+                    },
+                    favorite = onToggleFavorite,
+                    favoriteOn = favorite,
+                    record = onRecordThis,
+                    multiview = onMultiview,
+                )
+            }
             // ---- Direct-tune digit capture (before the existing KeyDown guard) ----
             // Number keys are consumed globally here, HUD visible or not: on a TV remote a digit press
             // during live playback can only mean "tune to this channel", and swallowing both KeyDown and
@@ -632,7 +640,8 @@ fun PlayerHud(
             // onTuneToNumber is null outside fullscreen live (see OwnTVShell), so nothing else is affected.
             if (onTuneToNumber != null && !inert && dialog == HudDialog.NONE) {
                 val digit = keyToDigit(e.key)
-                if (digit != null) {
+                val free = zeroIsAssigned(digit, digitBuffer, e.nativeKeyEvent.keyCode, remoteShortcuts)
+                if (digit != null && (!free || e.key in heldDigitKeys)) {
                     if (e.type == KeyEventType.KeyUp) {
                         heldDigitKeys.remove(e.key)
                         return@onPreviewKeyEvent true
@@ -677,13 +686,7 @@ fun PlayerHud(
             // tune above has first priority, so number keys keep changing live channels fullscreen.
             if (remoteShortcuts.enabled && !inert && dialog == HudDialog.NONE && !digitsActive) {
                 val keyCode = e.nativeKeyEvent.keyCode
-                val keyBindings = remoteShortcuts.bindings.filter {
-                    it.keyCode == keyCode &&
-                        it.action != RemoteShortcutAction.PAGE_TOWARD_FIRST &&
-                        it.action != RemoteShortcutAction.PAGE_TOWARD_LAST &&
-                        it.action != RemoteShortcutAction.JUMP_TO_FIRST &&
-                        it.action != RemoteShortcutAction.JUMP_TO_LAST
-                }
+                val keyBindings = RemoteShortcutBindings.outsideList(remoteShortcuts.bindings, keyCode)
                 if (keyBindings.isNotEmpty()) {
                     when (e.type) {
                         KeyEventType.KeyDown -> {
@@ -694,7 +697,7 @@ fun PlayerHud(
                             return@onPreviewKeyEvent true
                         }
                         KeyEventType.KeyUp -> if (shortcutKeyCode == keyCode) {
-                            val heldLong = e.nativeKeyEvent.eventTime - shortcutPressedAt >= PLAYER_SHORTCUT_LONG_PRESS_MS
+                            val heldLong = e.nativeKeyEvent.eventTime - shortcutPressedAt >= KEY_HOLD_MS
                             val binding = if (heldLong) {
                                 keyBindings.firstOrNull { it.press == RemoteShortcutPress.LONG }
                                     ?: keyBindings.firstOrNull { it.press == RemoteShortcutPress.SHORT }
@@ -702,7 +705,7 @@ fun PlayerHud(
                                 keyBindings.firstOrNull { it.press == RemoteShortcutPress.SHORT }
                             }
                             shortcutKeyCode = android.view.KeyEvent.KEYCODE_UNKNOWN
-                            binding?.let { dispatchPlayerShortcut(it.action) }
+                            binding?.let { runHudShortcut(it.action, abilities()) }
                             return@onPreviewKeyEvent true
                         }
                     }
@@ -719,7 +722,7 @@ fun PlayerHud(
                 val arrow = e.key == Key.DirectionUp || e.key == Key.DirectionDown ||
                     e.key == Key.DirectionLeft || e.key == Key.DirectionRight
                 // A job the viewer gave OK keeps it, here as everywhere.
-                if (ok && e.nativeKeyEvent.repeatCount == 0 && !liveKeys.isCustom(LiveKey.OK)) {
+                if (ok && e.nativeKeyEvent.repeatCount == 0 && !liveKeys.answers(LiveKey.OK, bare = true)) {
                     passiveInfo = false
                     // OK opens the info with the cursor on the tiles under it, archive or not.
                     tvSeek = false
@@ -731,14 +734,8 @@ fun PlayerHud(
             }
             val liveKeysApply = isLive && error == null && !inert && dialog == HudDialog.NONE && !digitsActive
             if (liveKeysApply) {
-                val liveKey = when (e.key) {
-                    Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> LiveKey.OK
-                    Key.DirectionUp -> LiveKey.UP
-                    Key.DirectionDown -> LiveKey.DOWN
-                    Key.DirectionLeft -> LiveKey.LEFT
-                    Key.DirectionRight -> LiveKey.RIGHT
-                    else -> null
-                }
+                if (!controlsVisible && backJobRuns(e, liveKeys) { hudJobs(abilities()) }) return@onPreviewKeyEvent true
+                val liveKey = liveKeyOf(e.key)
                 // With the controls up the arrows move through them; OK alone keeps the viewer's job on the
                 // TV-box info line, which every new channel shows for a moment (its tiles still pause).
                 // On the info line OK and ◀ ▶ keep the viewer's jobs as well: rewinding is on the timeline, a ▼ away.
@@ -748,49 +745,13 @@ fun PlayerHud(
                 // Behind the live edge ◀ ▶ rewind and forward, whatever job they were given for live.
                 val seeking = (liveKey == LiveKey.LEFT || liveKey == LiveKey.RIGHT) && timeshiftOffset() != null
                 val ownJob = free && !seeking
-                if (liveKey != null && ownJob && liveKeys.isCustom(liveKey)) {
-                    val ok = liveKey == LiveKey.OK
-                    val run = if (ok) {
-                        if (e.type == KeyEventType.KeyDown) liveOkHeld = true
-                        e.type == KeyEventType.KeyUp && liveOkHeld.also { liveOkHeld = false }
-                    } else {
-                        e.type == KeyEventType.KeyDown
-                    }
-                    val jobs = buildMap<LiveKeyAction, () -> Unit> {
-                        put(LiveKeyAction.INFO) { controlsVisible = true; passiveInfo = false; tvSeek = false; tvActions = true }
-                        onOpenChannelList?.let { open ->
-                            put(LiveKeyAction.CHANNEL_LIST) { controlsVisible = false; open() }
-                        }
-                        onOpenHistoryList?.let { open ->
-                            put(LiveKeyAction.HISTORY) { controlsVisible = false; open() }
-                        }
-                        onOpenGuide?.let { open ->
-                            put(LiveKeyAction.GUIDE) { controlsVisible = false; open() }
-                        }
-                        if (canZap) {
-                            put(LiveKeyAction.NEXT_CHANNEL) { zap(1) }
-                            put(LiveKeyAction.PREVIOUS_CHANNEL) { zap(-1) }
-                        }
-                        put(LiveKeyAction.LAST_CHANNEL) {
-                            dispatchPlayerShortcut(RemoteShortcutAction.PREVIOUS_CHANNEL)
-                        }
-                        onScrubLive?.let { scrubBy ->
-                            val scrub = { sec: Int ->
-                                scrubBy(sec)
-                                focusSeekOnShow = true
-                                controlsVisible = true
-                                if (tvLive) { tvActions = false; tvSeek = true; seekOnBar = true }
-                            }
-                            put(LiveKeyAction.REWIND) { scrub(LIVE_SCRUB_STEP_SEC) }
-                            put(LiveKeyAction.FORWARD) { scrub(-LIVE_SCRUB_STEP_SEC) }
-                        }
-                        put(LiveKeyAction.PLAY_PAUSE) { player.togglePlayPause() }
-                        put(LiveKeyAction.RESTART) { player.retry() }
-                        put(LiveKeyAction.VOLUME_UP) { stepVolume(reportContext, player, up = true) }
-                        put(LiveKeyAction.VOLUME_DOWN) { stepVolume(reportContext, player, up = false) }
-                        put(LiveKeyAction.NOTHING) {}
-                    }
-                    val handled = !run || runLiveKey(liveKeys[liveKey], e.nativeKeyEvent.repeatCount == 0, jobs)
+                val step = liveKey?.let { keyStep(it, e.nativeKeyEvent) }
+                step?.let(liveKeyHold::begin)
+                val answers = ownJob && liveKeys.answers(liveKey, bare = !controlsVisible || passiveInfo)
+                if (step != null && (answers || liveKeyHold.waits(liveKeys, step.key))) {
+                    val mirrored = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
+                    val usual = usualLiveAction(step.key, hasArchive && liveLeftRightRewinds, mirrored)
+                    val handled = runLiveKey(liveKeyHold.step(liveKeys, step, usual), hudJobs(abilities()))
                     if (handled) return@onPreviewKeyEvent true
                 }
             }
@@ -1125,9 +1086,11 @@ fun PlayerHud(
                                     OwnTVIcon.REC, it, active = recordingThis,
                                 )
                             },
-                            // The sound's track and its delay live in one sheet: shown whenever either can be changed.
-                            tv.own.owntv.core.settings.PlayerTile.AUDIO to TvBoxAction(stringResource(R.string.player_tool_audio), OwnTVIcon.AUDIO, { dialog = HudDialog.AUDIO })
-                                .takeIf { audioCount > 1 || player.audioDelayAvailable() },
+                            // Always there: the sheet has the channel's volume and sync even when it has one track.
+                            tv.own.owntv.core.settings.PlayerTile.AUDIO to TvBoxAction(
+                                stringResource(R.string.player_tool_audio), OwnTVIcon.AUDIO,
+                                { dialog = HudDialog.AUDIO },
+                            ),
                             tv.own.owntv.core.settings.PlayerTile.QUALITY to TvBoxAction(stringResource(R.string.player_tool_quality), OwnTVIcon.VIDEO, { dialog = HudDialog.QUALITY })
                                 .takeIf { qualityCount > 1 },
                             tv.own.owntv.core.settings.PlayerTile.SUBTITLES to TvBoxAction(stringResource(R.string.player_tool_subtitles), OwnTVIcon.SUBTITLE, { dialog = HudDialog.SUBS }).takeIf { subCount > 0 },
@@ -1383,40 +1346,9 @@ fun PlayerHud(
         // heavy HDR/DTS streams report their tracks late). Reading player.xxxTracks() directly in
         // composition handed the dialog a fresh list on every HUD recomposition, endlessly rebuilding
         // the rows and losing/yanking D-pad focus.
-        //
-        // The re-poll is BOUNDED: a stream that genuinely has no such track (most radio channels have
-        // no subtitles) would otherwise wake the CPU every 300 ms for as long as the menu stays open.
-        // Tracks that arrive later than TRACK_POLL_TRIES × 300 ms have never been observed.
-        HudDialog.AUDIO -> {
-            var audioTracks by remember { mutableStateOf(player.audioTracks()) }
-            LaunchedEffect(Unit) {
-                repeat(TRACK_POLL_TRIES) {
-                    if (audioTracks.isNotEmpty()) return@LaunchedEffect
-                    delay(TRACK_POLL_MS)
-                    audioTracks = player.audioTracks()
-                }
-            }
-            TrackDialog(
-                stringResource(R.string.player_audio_track), audioTracks,
-                onSelect = { player.selectAudio(it.mpvId); dialog = HudDialog.NONE }, onOff = null,
-                onDismiss = { dialog = HudDialog.NONE },
-                // A/V-sync nudge wherever the engine can actually shift audio: mpv, VOD *and* live (a live
-                // stream can arrive with the provider's own drift baked in), on mpv and ExoPlayer alike.
-                audioDelayMs = if (player.audioDelayAvailable()) audioDelayMs else null,
-                onAdjustAudioDelay = if (player.audioDelayAvailable()) ({ d -> player.adjustAudioDelay(d) }) else null,
-                audioDelayRemembered = audioDelayRemembered,
-                onToggleRememberAudioDelay = if (player.audioDelayAvailable()) ({ player.toggleRememberAudioDelay() }) else null,
-            )
-        }
+        HudDialog.AUDIO -> SoundSheet(player, isLive) { dialog = HudDialog.NONE }
         HudDialog.SUBS -> {
-            var subTracks by remember { mutableStateOf(player.textTracks()) }
-            LaunchedEffect(Unit) {
-                repeat(TRACK_POLL_TRIES) {
-                    if (subTracks.isNotEmpty()) return@LaunchedEffect
-                    delay(TRACK_POLL_MS)
-                    subTracks = player.textTracks()
-                }
-            }
+            val subTracks = rememberTrackList(player::textTracks)
             val subDelay by player.subDelayMs.collectAsStateWithLifecycle()
             TrackDialog(
                 stringResource(R.string.player_subtitles), subTracks,
@@ -1482,23 +1414,6 @@ internal fun errorTitleOf(art: tv.own.owntv.ui.stage.ErrorArt): Int = when (art)
     tv.own.owntv.ui.stage.ErrorArt.SIGNAL -> R.string.player_error_title_signal
     tv.own.owntv.ui.stage.ErrorArt.NO_INTERNET -> R.string.player_error_title_internet
     tv.own.owntv.ui.stage.ErrorArt.DEVICE -> R.string.player_error_title_device
-}
-
-/**
- * Runs the job a viewer gave one of the remote's keys on a channel, from [jobs]: what the player can
- * do here. Returns false when the job is not among them (no archive to rewind, no list to open), so
- * the key keeps its usual job. Held keys repeat: zapping and rewinding go on, the rest happens once.
- */
-private fun runLiveKey(action: LiveKeyAction, firstPress: Boolean, jobs: Map<LiveKeyAction, () -> Unit>): Boolean {
-    // The description is the info line, opened with the whole text: it needs no job of the player's own.
-    if (action == LiveKeyAction.DESCRIPTION) {
-        val info = jobs[LiveKeyAction.INFO] ?: return false
-        if (firstPress) { TvBoxAbout.open = !TvBoxAbout.open; info() }
-        return true
-    }
-    val job = jobs[action] ?: return false
-    if (firstPress || action in LIVE_KEY_REPEATS) job()
-    return true
 }
 
 /** TV-box live: whether ▼ has put the viewer on the timeline, where ◀ ▶ rewind; the info draws it raised. */
@@ -1605,15 +1520,6 @@ private const val SEEK_RUN_SHOW_MS = 1_500L
 /** TV-box live: how long the timeline or the tiles stay up after the last key. */
 private const val TV_BOX_BUSY_HIDE_MS = 8_000L
 private const val MS_PER_SECOND = 1_000L
-
-private val LIVE_KEY_REPEATS = setOf(
-    LiveKeyAction.NEXT_CHANNEL,
-    LiveKeyAction.PREVIOUS_CHANNEL,
-    LiveKeyAction.REWIND,
-    LiveKeyAction.FORWARD,
-    LiveKeyAction.VOLUME_UP,
-    LiveKeyAction.VOLUME_DOWN,
-)
 
 /** Any key but Back wakes the panel; volume and mute belong to the system and are left alone. */
 private fun wakesPanel(key: Key) = key !in setOf(Key.Back, Key.VolumeUp, Key.VolumeDown, Key.VolumeMute)

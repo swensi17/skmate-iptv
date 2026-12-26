@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -48,6 +47,7 @@ import tv.own.owntv.features.shell.components.surroundModeLabel
 import tv.own.owntv.core.player.SurroundMode
 import tv.own.owntv.core.player.TrackLanguages
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.core.theme.AppFontFamily
 import tv.own.owntv.core.ui.findActivity
@@ -180,8 +180,8 @@ private val RemovedVideoRows = setOf(
     // buffer (vp_vod_buffer) is mpv's film cache, which an archive programme plays through.
     "vp_preroll", "vp_preroll_sources",
     "vp_timeshift", "vp_timeshift_window", "vp_timeshift_resume", "vp_live_left_right", "vp_seek_step", "vp_rewind_step",
-    "vp_volume", "vp_reset_volume", "vp_surround", "vp_passthrough", "vp_ffmpeg_audio", "vp_night_mode", "vp_volume_leveling",
-    "vp_audio_sync", "vp_output_audio_delay", "vp_reset_audio_delay", "vp_audio_lang", "vp_sub_lang", "vp_sub_style",
+    // The sound rows are shown again: films, series, the archive and recordings read all of them, and channels read the
+    // sync and the undecoded output ([SoundRowsNote] says so above them).
     "vp_measured_stats",
 )
 
@@ -255,6 +255,10 @@ internal val VIDEO_QUICK_ROWS: List<VideoQuickRef> = listOf(
     VideoQuickRef("vp_vod_reconnects", SECTION_STREAMING, OwnTVIcon.REFRESH, R.string.settings_vod_reconnects, R.string.settings_vod_reconnects_description),
     VideoQuickRef("vp_channel_numbers", SECTION_LISTS, OwnTVIcon.LIVE_TV, R.string.settings_channel_numbers, R.string.settings_channel_numbers_description),
     VideoQuickRef("vp_cyclic_scroll", SECTION_LISTS, OwnTVIcon.LIST, R.string.settings_cyclic_scroll, R.string.settings_cyclic_scroll_desc),
+    VideoQuickRef(
+        "vp_list_programme_first", SECTION_LISTS, OwnTVIcon.LIST,
+        R.string.settings_programme_first, R.string.settings_programme_first_desc,
+    ),
     VideoQuickRef("vp_live_preview", SECTION_LISTS, OwnTVIcon.LIVE_TV, R.string.settings_quick_live_preview, R.string.settings_live_preview_description),
     VideoQuickRef("vp_preview_audio", SECTION_LISTS, OwnTVIcon.AUDIO, R.string.settings_preview_audio, R.string.settings_preview_audio_description),
     VideoQuickRef(
@@ -551,6 +555,10 @@ internal fun videoQuickBinding(key: String, vm: SettingsViewModel): VideoQuickBi
             val on by vm.cyclicScroll.collectAsStateWithLifecycle()
             toggle(onOff(on), on) { vm.setCyclicScroll(!on) }
         }
+        "vp_list_programme_first" -> {
+            val view = tv.own.owntv.ui.theme.ChannelViewPrefs
+            toggle(onOff(view.programmeFirst), view.programmeFirst) { view.switchProgrammeFirst() }
+        }
         "vp_live_left_right" -> {
             val on by vm.liveLeftRightRewinds.collectAsStateWithLifecycle()
             toggle(onOff(on), on) { vm.setLiveLeftRightRewinds(!on) }
@@ -588,8 +596,8 @@ internal fun videoQuickBinding(key: String, vm: SettingsViewModel): VideoQuickBi
             link(surroundModeLabel(mode), mode != SurroundMode.STEREO)
         }
         "vp_passthrough" -> {
-            val on by vm.audioPassthrough.collectAsStateWithLifecycle()
-            toggle(onOff(on), on) { vm.setAudioPassthrough(!on) }
+            val on by vm.audioDirect.collectAsStateWithLifecycle()
+            toggle(onOff(on), on) { vm.setAudioDirect(!on) }
         }
         "vp_night_mode" -> {
             val on by vm.nightMode.collectAsStateWithLifecycle()
@@ -813,7 +821,7 @@ internal fun VideoPlayerGroupRows(
     val multiviewTiles by vm.multiviewTiles.collectAsStateWithLifecycle()
     val multiviewWarningAccepted by vm.multiviewWarningAccepted.collectAsStateWithLifecycle()
     val surroundMode by vm.surroundMode.collectAsStateWithLifecycle()
-    val audioPassthrough by vm.audioPassthrough.collectAsStateWithLifecycle()
+    val audioDirect by vm.audioDirect.collectAsStateWithLifecycle()
     val nightMode by vm.nightMode.collectAsStateWithLifecycle()
     val volumeLevelling by vm.volumeLevelling.collectAsStateWithLifecycle()
     val maxVideoHeight by vm.maxVideoHeight.collectAsStateWithLifecycle()
@@ -1517,6 +1525,7 @@ internal fun VideoPlayerGroupRows(
         }
                     }
                     SECTION_SOUND -> {
+        SoundRowsNote()
         KeyedSettingRow(
             quickKey = "vp_volume",
             onStep = { vm.setDefaultVolume((defaultVolume + it * 5).coerceIn(0, 150)) },
@@ -1560,8 +1569,8 @@ internal fun VideoPlayerGroupRows(
             icon = OwnTVIcon.AUDIO,
             title = stringResource(R.string.settings_audio_passthrough),
             desc = stringResource(R.string.settings_audio_passthrough_description),
-            value = SettingValue.Switch(audioPassthrough),
-            onClick = { vm.setAudioPassthrough(!audioPassthrough) },
+            value = SettingValue.Switch(audioDirect),
+            onClick = { vm.setAudioDirect(!audioDirect) },
         )
         // Shows what this process runs with; a change is saved only together with the restart it needs.
         KeyedSettingRow(
@@ -1735,6 +1744,14 @@ internal fun VideoPlayerGroupRows(
             desc = stringResource(R.string.settings_channel_rows_desc),
             value = SettingValue.Choice(if (view.rows == 0) stringResource(R.string.settings_channel_rows_auto) else view.rows.toString()),
             onClick = { view.nextRows() },
+        )
+        KeyedSettingRow(
+            quickKey = "vp_list_programme_first",
+            icon = OwnTVIcon.LIST,
+            title = stringResource(R.string.settings_programme_first),
+            desc = stringResource(R.string.settings_programme_first_desc),
+            value = SettingValue.Switch(view.programmeFirst),
+            onClick = { view.switchProgrammeFirst() },
         )
         KeyedSettingRow(
             quickKey = "vp_cyclic_scroll",
@@ -2654,7 +2671,10 @@ internal fun PickerDialog(
             )
             Spacer(Modifier.height(14.mpx))
         }
-        LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false), state = list, verticalArrangement = Arrangement.spacedBy(4.mpx)) {
+        ListColumn(
+            Modifier.fillMaxWidth().weight(1f, fill = false), state = list,
+            verticalArrangement = Arrangement.spacedBy(4.mpx),
+        ) {
             itemsIndexed(shown, key = { _, o -> o.first }) { index, (value, label) ->
                 val isSel = value == selected
                 Column {

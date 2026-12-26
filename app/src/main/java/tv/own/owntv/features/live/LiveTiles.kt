@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -18,23 +17,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.Dp
 import androidx.paging.compose.LazyPagingItems
 import androidx.tv.material3.Text
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.parser.XtEpgEntry
+import tv.own.owntv.features.shell.awayFromMenu
+import tv.own.owntv.features.shell.towardsMenu
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.marqueeOverflow
 import tv.own.owntv.ui.components.peekRow
 import tv.own.owntv.ui.components.rowAt
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.StageProgress
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.theme.StageColors
@@ -75,7 +74,7 @@ internal class TileActions(
 internal fun LiveTileGrid(state: LazyListState, set: TileSet, actions: TileActions, modifier: Modifier = Modifier) {
     val cols = set.columns
     val rowCount = (set.items.itemCount + cols - 1) / cols
-    LazyColumn(
+    ListColumn(
         state = state,
         modifier = modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(TILE_GAP.mpx),
@@ -114,10 +113,10 @@ private fun ChannelTile(
     val now = set.programmes[channel.id]
     val playing = set.playingId == channel.id
     val keys = Modifier.onPreviewKeyEvent { e ->
-        if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+        val last = column == columns - 1 || index == set.items.itemCount - 1
         when {
-            e.key == Key.DirectionLeft && column == 0 -> actions.onLeftEdge()
-            e.key == Key.DirectionRight && (column == columns - 1 || index == set.items.itemCount - 1) -> actions.onRightEdge(channel)
+            e.towardsMenu && column == 0 -> actions.onLeftEdge()
+            e.awayFromMenu && last -> actions.onRightEdge(channel)
             else -> false
         }
     }
