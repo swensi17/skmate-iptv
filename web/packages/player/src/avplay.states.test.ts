@@ -59,7 +59,7 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("the box of Samsung's picture", () => {
   it("is asked for again when the TV refused it", async () => {
-    t.x.refuseRects = 2; // the whole and its part on the screen
+    t.x.refuseRects = 4; // the whole and its part on the screen, before it plays and once it does
     const e = new AvPlayEngine();
     await e.start(screen(), { url: "u" });
     expect(t.x.rect).toBe("");
@@ -79,6 +79,25 @@ describe("the box of Samsung's picture", () => {
     vi.advanceTimersByTime(400);
     expect(t.x.rect).toBe("1180,133,711,400");
     expect((objects[0]?.style as Record<string, string>).left).toBe("1180px"); // the object goes with it
+    e.stop();
+  });
+  it("a window's object lies on the page, in the page's pixels, not in the scaled stage", async () => {
+    box = { left: 980, top: 133, width: 912, height: 513 };
+    const put: Array<Record<string, unknown>> = [];
+    const body: Record<string, unknown> = { removeChild: (o: Record<string, unknown>) => { put.splice(put.indexOf(o), 1); } };
+    body.appendChild = (o: Record<string, unknown>) => { o.parentElement = body; put.push(o); };
+    (document as unknown as { body: unknown }).body = body;
+    const e = new AvPlayEngine();
+    await e.start(screen(), { url: "u" });
+    expect(objects).toHaveLength(0);
+    expect(put[0]?.style).toMatchObject({ position: "fixed", left: "980px", top: "133px", width: "912px", height: "513px" });
+    expect(t.x.rect).toBe("980,133,912,513");
+    e.stop();
+    expect(put).toHaveLength(0);
+    // The whole screen: beside the video, as before.
+    box = { left: 0, top: 0, width: 1920, height: 1080 };
+    await e.start(screen(), { url: "u" });
+    expect(objects).toHaveLength(1);
     e.stop();
   });
   it("grown past the screen (a crop) takes the screen: the TV refuses a negative corner", async () => {
@@ -174,9 +193,9 @@ describe("sound with no picture", () => {
     t.x.current = [A];
     const { said } = await watch();
     const rects = () => t.calls.filter((c) => c.startsWith("rect")).length;
-    expect(rects()).toBe(1);
+    expect(rects()).toBe(2); // given with the address, and again once it plays
     vi.advanceTimersByTime(9_000);
-    expect(rects()).toBe(2);
+    expect(rects()).toBe(3);
     expect(said).toEqual([]);
     vi.advanceTimersByTime(6_000);
     expect(said).toEqual([false]);

@@ -1,11 +1,17 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { detectPlatform, exitApp, LEAVING, onExitKey, registerRemoteKeys, remoteKey } from "./index";
+import { decodersOf, detectPlatform, exitApp, LEAVING, onExitKey, registerRemoteKeys, remoteKey } from "./index";
 
 describe("detectPlatform", () => {
   it("recognises webOS and Tizen", () => {
     expect(detectPlatform("Mozilla/5.0 (Web0S; Linux/SmartTV) Chrome/79")).toBe("webos");
     expect(detectPlatform("Mozilla/5.0 (SMART-TV; Linux; Tizen 6.5) Chrome/85")).toBe("tizen");
     expect(detectPlatform("Mozilla/5.0 (Macintosh) Chrome/120")).toBe("browser");
+  });
+});
+
+describe("decodersOf", () => {
+  it("one picture at a time on Samsung and LG: a second one put the first out (#5003)", () => {
+    expect([decodersOf("tizen"), decodersOf("webos"), decodersOf("browser")]).toEqual([1, 1, Infinity]);
   });
 });
 

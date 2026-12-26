@@ -10,6 +10,13 @@ export function detectPlatform(ua: string = navigator.userAgent): PlatformId {
   return "browser";
 }
 
+/**
+ * How many pictures a TV can decode at once for a page. Samsung gives one hardware decoder (measured on a Tizen 5 set).
+ * LG plays one media at a time (its own FAQ, "Can I use two video tags at the same time?"): the second channel put the
+ * first one out for good, with no word to the page (webOS 25, #5003). Elsewhere the count is not known.
+ */
+export const decodersOf = (platform: PlatformId): number => (platform === "browser" ? Infinity : 1);
+
 interface TizenApi { tvinputdevice?: { registerKey(name: string): void } }
 
 /**
