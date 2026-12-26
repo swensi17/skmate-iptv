@@ -74,6 +74,19 @@ object AppStorage {
         return (before - after).coerceAtLeast(0L)
     }
 
+    /**
+     * What may go when the box has no room left even to open the database, the least missed first: the pictures,
+     * the other temporary files, a downloaded update. For the app's very start, before anything uses them.
+     */
+    fun spareParts(context: Context): List<() -> Unit> = listOf(
+        { listOf(IMAGE_DIR, LOGO_ART_DIR).forEach { File(context.cacheDir, it).deleteRecursively() } },
+        {
+            val keepAfter = System.currentTimeMillis() - IN_USE_MS
+            listOfNotNull(context.cacheDir, context.externalCacheDir).forEach { deleteOld(it, keepAfter) }
+        },
+        { File(context.filesDir, UPDATES_DIR).deleteRecursively() },
+    )
+
     private fun deleteOld(f: File, keepAfter: Long) {
         if (f.isDirectory) {
             f.listFiles()?.forEach { deleteOld(it, keepAfter) }
@@ -91,6 +104,7 @@ object AppStorage {
 
     private const val IMAGE_DIR = "image_cache"
     private const val LOGO_ART_DIR = "tv-live-logo-art"
+    private const val UPDATES_DIR = "updates"
     private const val DB_PROBE = "probe"
     private const val MB = 1024L * 1024
     private const val MAX_IMAGE_CACHE_BYTES = 250L * MB

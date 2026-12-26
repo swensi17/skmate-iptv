@@ -1074,4 +1074,8 @@
     <string name="settings_device_mode_description">Which interface to show: for a remote or for touch</string>
     <string name="settings_device_tv">TV</string>
     <string name="settings_device_phone">Phone or tablet</string>
+    <string name="storage_full_title">No free space left on this device</string>
+    <string name="storage_full_text">SkMate IPTV needs a few megabytes to open. Delete apps or files you do not need. Your playlists, favorites and settings are safe.</string>
+    <string name="storage_full_manage">Open device storage</string>
+    <string name="storage_full_still">Still not enough space</string>
 </resources>

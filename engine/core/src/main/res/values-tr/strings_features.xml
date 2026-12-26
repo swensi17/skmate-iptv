@@ -616,4 +616,8 @@
     <string name="settings_device_mode_description">Gösterilecek arayüz: kumanda veya dokunma için</string>
     <string name="settings_device_tv">TV</string>
     <string name="settings_device_phone">Telefon veya tablet</string>
+    <string name="storage_full_title">Cihazda boş yer kalmadı</string>
+    <string name="storage_full_text">SkMate IPTV’nin açılması için birkaç megabayt gerekiyor. Gereksiz uygulamaları veya dosyaları silin. Çalma listeleriniz, favorileriniz ve ayarlarınız duruyor.</string>
+    <string name="storage_full_manage">Cihaz depolamasını aç</string>
+    <string name="storage_full_still">Hâlâ yeterli yer yok</string>
 </resources>

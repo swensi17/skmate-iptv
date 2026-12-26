@@ -645,6 +645,8 @@
 6	compiler	app/src/main/java/tv/own/owntv/features/recordings/RecordingsScreen.kt	FunctionNaming
 2	technical	app/src/main/java/tv/own/owntv/features/recordings/RecordingsScreen.kt	LongParameterList
 1	empty	app/src/main/java/tv/own/owntv/features/recordings/RecordingsViewModel.kt	\0
+1	technical	app/src/main/java/tv/own/owntv/features/recovery/LowStorage.kt	room.probe
+1	technical	app/src/main/java/tv/own/owntv/features/recovery/NoSpaceActivity.kt	FunctionNaming
 14	technical	app/src/main/java/tv/own/owntv/features/remote/OwnTelegramBot.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/remote/OwnTelegramBot.kt	$API$t/$method
 1	technical	app/src/main/java/tv/own/owntv/features/remote/OwnTelegramBot.kt	$method failed: ${it.javaClass.simpleName}
@@ -963,6 +965,7 @@
 5	regex	app/src/main/java/tv/own/owntv/features/settings/AccentPopup.kt	#
 1	technical	app/src/main/java/tv/own/owntv/features/settings/AccentPopup.kt	4E952A
 2	regex	app/src/main/java/tv/own/owntv/features/settings/AppStorage.kt	FunctionNaming
+1	technical	app/src/main/java/tv/own/owntv/features/settings/AppStorage.kt	updates
 3	empty	app/src/main/java/tv/own/owntv/features/settings/BackupScreen.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/settings/BackupScreen.kt	FunctionNaming
 1	technical	app/src/main/java/tv/own/owntv/features/settings/BackupScreen.kt	LongParameterList
