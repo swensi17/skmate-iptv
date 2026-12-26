@@ -386,6 +386,8 @@ def backs2():
         print('  ещё ›',l[:30],'|',words()); back(); time.sleep(1); print('    назад: на экране',front(),size(),words()[:60])
         if not front(): notes.append('назад: плеер › '+l+' закрыло приложение'); home(); break
         if has(A) or size()[0]<size()[1]: break
+    if size()[0]>size()[1] and GEST[0]:
+        W,H=size(); c=f'input swipe 2 {int(H*.45)} {int(W*.4)} {int(H*.45)} 150'; sh(c+'; sleep 0.8; '+c); time.sleep(3); print('два свайпа подряд на весь экран: вышли',size()[0]<size()[1])
     for _ in range(3):
         if has(A) or not front(): break
         back(); print('дальше назад',front(),size(),words()[:60])
