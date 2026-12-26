@@ -1,9 +1,12 @@
 import { el, flag, show, text } from "./dom";
 import type { Place } from "./fit";
+import type { IconName } from "./icons";
 
 /** What one row shows. The same object is filled again for every row: no garbage while a key is held. */
 export interface Row {
   num: string; logo: string; name: string; sub: string; mark: string;
+  /** Marks before the words and at the end of the row, and a round sample of a colour there. */
+  icon: IconName | ""; tail: IconName | ""; tint: string;
   /** 0..1 of the programme on air; below 0 for no meter. */
   part: number;
   /** A coloured key drawn at the end of the row ("red"). */
@@ -13,7 +16,7 @@ export interface Row {
   /** A line that only divides (a day): the cursor passes over it. */
   head: boolean;
 }
-export const emptyRow = (): Row => ({ num: "", logo: "", name: "", sub: "", mark: "", chip: "", part: -1, on: false, head: false });
+export const emptyRow = (): Row => ({ num: "", logo: "", name: "", sub: "", mark: "", icon: "", tail: "", tint: "", chip: "", part: -1, on: false, head: false });
 
 interface Line { box: HTMLElement; num: HTMLElement; logo: HTMLElement; body: HTMLElement; name: HTMLElement; sub: HTMLElement; mark: HTMLElement; meter: HTMLElement; done: HTMLElement; src: string; want: string }
 
@@ -54,6 +57,8 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
   /** A page of channels without a single logo gives their room to the words too. */
   let seen = true;
   let numbers = true;
+  /** The rows begin with a mark. */
+  let icons = false;
   /** Letters in the longest number: five figures need more room than three. */
   let figures = 3;
   /** Pixels of a letter's em, and of the row's ground past its first word. */
@@ -80,6 +85,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     lines.forEach((l) => {
       if (l.src === l.want) return;
       l.src = l.want;
+      if (l.want) l.logo.className = "d-logo art";
       l.logo.style.backgroundImage = l.want ? `url("${l.want.replace(/["\\\n]/g, encodeURIComponent)}")` : "none";
     });
   };
@@ -89,27 +95,33 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     const px = (n: number): string => `${pad + Math.round(n * em)}px`;
     l.num.style.left = px(0); l.num.style.width = `${wide}em`;
     show(l.num, numbers);
-    show(l.logo, pics);
+    show(l.logo, pics || icons);
     l.logo.style.left = px(x);
-    l.meter.style.left = l.body.style.left = px(x + (pics ? 2.1 : 0));
+    l.meter.style.left = l.body.style.left = px(x + (icons ? 1.65 : pics ? 2.15 : 0));
   };
   const write = (l: Line, i: number): void => {
     const inside = i < count;
     show(l.box, inside);
     if (!inside) { l.want = ""; return; }
-    row.num = row.logo = row.name = row.sub = row.mark = row.chip = ""; row.part = -1; row.on = row.head = false;
+    row.num = row.logo = row.name = row.sub = row.mark = row.chip = row.icon = row.tail = row.tint = ""; row.part = -1; row.on = row.head = false;
     fill(i, row);
     text(l.num, row.num); text(l.name, row.name); text(l.sub, row.sub ? `  ${row.sub}` : ""); text(l.mark, row.chip ? "\u00a0" : row.mark);
-    const cls = row.chip ? `d-mark d-key k-${row.chip}` : "d-mark";
+    const cls = row.chip ? `d-mark d-key k-${row.chip}` : row.tint ? "d-mark d-swatch" : row.tail ? `d-mark d-ic d-i-${row.tail}` : "d-mark";
     if (l.mark.className !== cls) l.mark.className = cls;
+    if (l.mark.style.backgroundColor || row.tint) l.mark.style.backgroundColor = row.tint;
     flag(l.box, "deep", DEEP.test(row.name) || DEEP.test(row.sub));
     flag(l.box, "on", row.on); flag(l.box, "head", row.head);
     const wide = row.part >= 0;
-    flag(l.box, "wide", wide); flag(l.box, "marked", !!row.chip || row.mark.length > 1); flag(l.box, "dot", row.mark.length === 1);
+    flag(l.box, "wide", wide); flag(l.box, "marked", !!row.chip || row.mark.length > 1); flag(l.box, "dot", !!(row.tail || row.tint));
     show(l.meter, wide);
     if (wide) l.done.style.width = `${Math.round(row.part * 100)}%`;
     l.want = logos ? row.logo : "";
-    if (l.want !== l.src) { l.src = ""; l.logo.style.backgroundImage = "none"; }
+    if (l.want !== l.src || !l.want) {
+      const art1 = row.icon ? `d-logo d-ic d-i-${row.icon}` : "d-logo", picture = row.icon ? "" : "none";
+      l.src = "";
+      if (l.logo.className !== art1) l.logo.className = art1;
+      if (l.logo.style.backgroundImage !== picture) l.logo.style.backgroundImage = picture;
+    }
   };
   /** The rows of the page, from the end the cursor comes in at: [some] of them now, the rest over the next frames. */
   const rows = (some: number): void => {
@@ -163,12 +175,12 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
       lines.forEach((l) => flag(l.box, "pick", false));
     },
     /** Another list, or the same one with other rows. */
-    set(n: number, cursor: number, words: string, plain: boolean, withArt = true, counted = withArt): void {
+    set(n: number, cursor: number, words: string, plain: boolean, withArt = true, counted = withArt, withIcons = false): void {
       count = n;
       at = Math.max(0, Math.min(n - 1, cursor));
       // A list without logos has times or dates there: "08:00", "25.12".
       const long = counted ? String(n).length : 5;
-      if (numbers === plain || art !== withArt || (!plain && long !== figures)) { numbers = !plain; art = withArt; figures = long; lines.forEach(place); }
+      if (numbers === plain || art !== withArt || icons !== withIcons || (!plain && long !== figures)) { numbers = !plain; art = withArt; icons = withIcons; figures = long; lines.forEach(place); }
       text(empty, n === 0 ? words : "");
       draw(); mark();
     },

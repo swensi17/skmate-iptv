@@ -20,6 +20,8 @@ export interface Page {
   empty(): string;
   /** Its rows have logos. */
   logos?: boolean;
+  /** Its rows begin with a mark. */
+  icons?: boolean;
   /** No column of numbers. */
   plain?: boolean;
   fill(i: number, row: Row): void;
