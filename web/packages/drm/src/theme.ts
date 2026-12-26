@@ -117,6 +117,11 @@ const FIXED = `
 .drm .d-row.marked .d-text{right:4.2em}
 .drm .d-row.dot .d-text,.drm .d-row.value .d-text{right:1.8em}
 .drm .d-row.on .d-name{font-weight:700}
+.drm .d-row.tagged .d-text{right:2.9em}
+.drm .d-mark.d-days{right:.6em;top:50%}
+.drm .d-days{position:absolute;right:.6em;top:50%;height:1.7em;margin-top:-.85em;padding:0 .5em 0 1.85em;border-radius:.35em;background:.4em .27em no-repeat;background-size:1.16em 2.32em;font-size:.64em;font-weight:700;line-height:1.7em;white-space:nowrap}
+.drm .d-g-row .d-days{right:76%;margin-right:.6em;font-size:.76em}
+.drm .d-g-row.tagged .d-g-name{padding-right:2.4em}
 .drm .d-mark{position:absolute;right:.4em;top:0}
 .drm .d-mark.d-ic{top:50%;width:.9em;height:.9em;margin-top:-.45em;background-size:.9em 1.8em}
 .drm .d-row.pick .d-mark.d-ic{background-position:0 -.9em}
@@ -207,6 +212,8 @@ export function look(p: Pick<Prefs, "palette" | "accent" | "cursor" | "sub" | "d
   const on = (hex: string, a: number): string => `rgba(${parts(hex).join(",")},${a})`;
   // A ground lighter than black needs more of itself to be as dark over a bright picture.
   const part = c.ground === "#000000" ? p.dim / 100 : 1 - (1 - p.dim / 100) / 2;
+  // The archive's tag in the theme's own colour; on a row of that very colour it is a shade of the row.
+  const onTag = light(c.accent) > 0.3 ? "#101214" : "#ffffff", same = c.pick === c.accent;
   const under = on(c.ground, part), ink = (a: number): string => on(c.ink, a);
   const icons = (Object.keys(ICONS) as IconName[]).map((k) => `.drm .d-i-${k}{background-image:${iconUrl(k, c.dim, c.pickInk)}}`).join("");
   return `${FIXED}
@@ -226,6 +233,8 @@ ${c.bold ? ".drm .d-row.wide .d-sub{font-size:1.08em;font-weight:700}.drm .tall 
 .drm .d-row.pick,.drm .d-g-name.pick,.drm .d-g-row .d-cell.pick{background:${c.pick};color:${c.pickInk}}
 .drm .d-row.pick .d-num,.drm .d-row.pick .d-sub,.drm .d-row.pick .d-mark{color:${c.pickSub}}
 .drm .d-row.pick.on .d-name{color:${c.pickMark}}
+.drm .d-days,.drm .d-row.pick .d-days{background-color:${c.accent};color:${onTag};background-image:${iconUrl("history", onTag, "none")}}
+${same ? `.drm .pick .d-days,.drm .d-row.pick .d-days{background-color:${mix(c.pick, c.pickInk, 0.18)};color:${c.pickInk};background-image:${iconUrl("history", c.pickInk, "none")}}` : ""}
 .drm .d-meter{background:${mix(c.ground, c.ink, 0.05)}}.drm .d-meter b{background:${mix(c.ground, c.mark, 0.8)}}
 .drm .d-row.pick .d-meter{background:${mix(c.pick, c.pickInk, 0.12)}}.drm .d-row.pick .d-meter b{background:${legible(c.accent, c.pick, 3)}}
 .drm .d-b-line{background:${mix(c.ground, c.ink, 0.2)}}.drm .d-b-line b{background:${legible(c.accent, c.ground, 3)}}.drm .d-b-line i{background:${c.ink}}
