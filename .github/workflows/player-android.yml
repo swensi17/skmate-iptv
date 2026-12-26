@@ -9,8 +9,8 @@ permissions:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy: { fail-fast: false, matrix: { include: [ { api: 28, part: slow-vlc-new }, { api: 28, part: slow-vlc-prev }, { api: 28, part: slow-system-new }, { api: 28, part: slow-system-prev } ] } }
+    timeout-minutes: 32
+    strategy: { fail-fast: false, matrix: { include: [ { api: 28, part: slow-vlc-new }, { api: 28, part: slow-vlc-prev }, { api: 28, part: slow-system-new }, { api: 28, part: slow-system-prev }, { api: 28, part: arch }, { api: 28, part: system }, { api: 28, part: long-system-new }, { api: 28, part: long-system-prev } ] } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v7
