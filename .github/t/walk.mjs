@@ -30,10 +30,12 @@ async function walk(name, dist, ua, extra = "") {
     await press("Enter"); await sleep(700);
     for (let i = 0; i < 30 && !/^Дизайн/.test(await foc()); i++) await press("ArrowDown");
     await shot("0-setting"); console.log("  строка:", await foc());
-    await press("Enter"); await sleep(1500);
+    if (!/Обычная версия/.test(await foc())) { bad++; console.log("  FAIL в строке не обычная версия"); }
+    await press("Enter"); await until("выбор версии", async () => /Обычная версия/.test(await foc()) && !/^Дизайн/.test(await foc()) && /Простой список каналов/.test(await a.ev("document.body.innerText"))); await shot("0b-choice");
+    await press("ArrowDown"); if (!/^Lite версия/.test(await foc())) { bad++; console.log("  FAIL под курсором не Lite", await foc()); } await press("Enter"); await sleep(1500);
     await until("дизайн drm включён", async () => (await design()) === "drm" && await a.ev(`!!document.querySelector(".drm")`));
     await shot("1-setting-drm");
-    for (let i = 0; i < 4 && await a.ev(`!!document.querySelector(".st-sheet-body")`); i++) { await press("Escape"); await sleep(500); }
+    await until("настройки закрылись сами", async () => !(await a.ev(`!!document.querySelector(".st-sheet-body")`)));
     await until("список каналов", title(/^Все каналы · 120$/)); await sleep(700); await shot("2-list");
     await press("ArrowDown", "ArrowDown", "ArrowDown", "Enter");
     await until("канал играет", plays, 25000); await until("полоса с названием", async () => /Канал 4/.test(await text(".d-b-name"))); await shot("3-info");
@@ -61,7 +63,7 @@ async function walk(name, dist, ua, extra = "") {
     await until("видео в окне рядом со списком", () => a.ev(`(function(){var v=document.querySelector("video");return v.getBoundingClientRect().width<innerWidth/2})()`)); await press("Enter"); await sleep(700); await until("видео на весь экран под списком", () => a.ev(`(function(){var v=document.querySelector("video");return v.getBoundingClientRect().width>innerWidth/2})()`)); await shot("13-full");
     await pick(/Кнопки пульта/); await press("Enter"); await until("кнопки пульта", title(/Настройки · Кнопки пульта/)); await until("под кнопкой её дело", async () => /^OK\s*Список каналов$/.test(await text(".pick"))); await shot("13-keys");
     for (let i = 0; i < 40; i++) { await press("ArrowDown"); if (/нажатие/.test(await text(".pick"))) { bad++; console.log("  FAIL курсор на заголовке"); break; } } await press("Escape"); await until("назад на ту же строку", async () => /Кнопки пульта/.test(await text(".pick")));
-    await pick(/Дизайн SkMate/); await press("Enter"); await until("обычный дизайн вернулся", async () => (await design()) === "skmate" && !(await a.ev(`!!document.querySelector(".drm")`))); await sleep(2500); await shot("14-skmate");
+    await pick(/Обычная версия/); await press("Enter"); await until("обычный дизайн вернулся", async () => (await design()) === "skmate" && !(await a.ev(`!!document.querySelector(".drm")`))); await sleep(2500); await shot("14-skmate");
     const back = Number(/utc=(\d+)/.exec(TV.seen[TV.seen.length - 1])?.[1]); if (Math.abs(back - at) < 120) console.log("  ok   место в архиве", back - at, "с"); else { bad++; console.log("  FAIL место в архиве", at, back); }
     await until("после возврата играет", plays, 15000);
     // Снова DRM через хранилище и перезапуск
