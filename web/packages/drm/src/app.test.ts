@@ -111,6 +111,15 @@ describe("the remote", () => {
     tap("up"); expect(f.log[f.log.length - 1]).toBe("open c8 ~all");
     tap("ok"); expect(title(r)).toBe("Channels"); expect(picked(r)).toBe("Channel 9");
   });
+  it("opens all channels by OK after one of the watched last, and the favourites after a favourite (#5045)", () => {
+    const f = fake();
+    const r = start(f.host);
+    f.set({ categories: [{ key: FAV, label: "Fav", items: [2, 9] }, { key: "~recent", label: "Recent", items: [30, 5] }, { key: ALL, label: "All", items: null }] });
+    f.host.open("c30", "~recent");
+    tap("ok"); expect(title(r)).toBe("Channels. Category: All"); expect(picked(r)).toBe("Channel 31");
+    tap("back"); f.host.open("c9", FAV);
+    tap("ok"); expect(title(r)).toBe("Channels. Category: Fav"); expect(picked(r)).toBe("Channel 10");
+  });
   it("tunes by number, at once with OK", () => {
     const f = fake();
     start(f.host).all("d-digits");

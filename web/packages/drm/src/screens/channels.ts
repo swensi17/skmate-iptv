@@ -1,5 +1,5 @@
 import { keyFor } from "../actions";
-import { ALL, FAV, type DrmCategory, type DrmChannel, type DrmProgramme } from "../contract";
+import { ALL, FAV, RECENT, type DrmCategory, type DrmChannel, type DrmProgramme } from "../contract";
 import { clock, share } from "../dom";
 import type { Ctx, Hint, Page, Side } from "../page";
 import { programmePage } from "./programme";
@@ -16,11 +16,12 @@ export const categoryOf = (ctx: Ctx, key: string): DrmCategory => {
 
 /**
  * The category the channel [id] is walked in: the one it was opened from while it holds the channel, else all channels.
- * An empty favourites or a list without the channel left the keys dead (#5005).
+ * An empty favourites or a list without the channel left the keys dead (#5005). The ones watched last are never walked:
+ * every step changes their order, and OK is expected to open the whole list (#5045).
  */
 export function homeOf(ctx: Ctx, key: string, id: string | null): DrmCategory {
   const c = categoryOf(ctx, key);
-  return sizeOf(ctx, c) > 0 && (id === null || indexIn(ctx, c, id) >= 0) ? c : categoryOf(ctx, ALL);
+  return c.key !== RECENT && sizeOf(ctx, c) > 0 && (id === null || indexIn(ctx, c, id) >= 0) ? c : categoryOf(ctx, ALL);
 }
 
 /** The channel at a place of a category. */
