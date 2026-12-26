@@ -6,7 +6,7 @@ const PREFS = "skmate.drm.v1";
 const PLACE = "skmate.drm.place.v1";
 
 /** What the design opened with in 2.9.20 (prefs.ts, FIRST_LOOK): the package itself is fetched only with the design. */
-export const FIRST_LOOK = '{"lines":25,"picture":"window","side":"right"}';
+export const FIRST_LOOK = '{"lines":25,"picture":"window","side":"right","palette":0}';
 
 /** Nothing kept, but a channel was opened from this design before: the viewer knows it from 2.9.20, when nothing was written down until changed. */
 export function loadDrmPrefs(): string | null {

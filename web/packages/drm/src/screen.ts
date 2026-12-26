@@ -31,7 +31,7 @@ export interface ScreenCalls {
 export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) {
   const panel = el("d-panel see", root);
   const hole = el("d-hole", panel);
-  const column = el("d-back", panel), card = el("d-back", panel);
+  const column = el("d-back", panel), card = el("d-back d-shade", panel);
   const head = el("d-head", panel);
   const title = el("d-title", head);
   const clockBox = el("d-clock", head);
@@ -55,6 +55,8 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   let telling = false;
   let fit: Fit | null = null;
   let footHigh = -1;
+  /** The keys at the foot, the most needed first. */
+  let drawn: HTMLElement[] = [];
   let corner = { x: 0, y: 0 };
   let rest: ReturnType<typeof setTimeout> | null = null;
   let turn = 0;
@@ -97,15 +99,28 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   const settle = (): void => {
     if (!fit) return;
     const em = fit.em * (telling ? BIG : fit.column ? MID : 1), h = wordsAt(fit).h, taken = sTitle.offsetHeight + sTime.offsetHeight + Math.round(0.4 * em);
-    // What follows gives way to the story: three programmes with room for four lines of it, else one, else none.
+    // What follows: as many of the three as leave two lines to the story.
     const line = Math.round(1.24 * em), one = Math.round(1.4 * em);
-    const most = Math.min(3, next.length), fits = h - taken >= most * one + 4 * line ? most : h - taken >= one ? Math.min(1, most) : 0;
+    let fits = Math.min(3, next.length);
+    while (fits > 0 && h - taken < fits * one + (fits > 1 ? 2 * line : 0)) fits--;
     nexts.forEach((x, i) => { show(x, i < fits); text(x, i < fits ? next[i] || "" : ""); });
     show(sNext, fits > 0);
-    sText.fit(h - taken - fits * one, line, 9.2 * em);
+    sText.fit(h - taken - fits * one, line, 9.2 * em, !telling && !!wants && !wants.window);
   };
   const at = (e: HTMLElement, p: { x: number; y: number; w: number; h: number }): void => { const s = e.style; s.left = `${p.x}px`; s.top = `${p.y}px`; s.width = `${p.w}px`; s.height = `${p.h}px`; };
-  /** Everything into its place; the line of keys is measured, it takes a second line where the first is short. */
+  /** One line of keys, whatever the letters: first they stand closer, then the least needed go, whole. */
+  const trim = (): void => {
+    drawn.forEach((x) => show(x, true));
+    flag(foot, "tight", false);
+    const room = foot.clientWidth;
+    if (!room || !fit || drawn.length === 0) return;
+    const wide = drawn.map((x) => x.offsetWidth), em = fit.em;
+    let n = wide.length, sum = wide.reduce((a, b) => a + b, 0), gap = 1.1 * em;
+    if (sum + gap * (n - 1) > room) { gap = 0.5 * em; flag(foot, "tight", true); }
+    while (n > 1 && sum + gap * (n - 1) > room) sum -= wide[--n] as number;
+    drawn.forEach((x, i) => show(x, i < n));
+  };
+  /** Everything into its place; the line of keys is measured, never counted. */
   const arrange = (always: boolean): void => {
     if (!wants) return;
     const high = foot.offsetHeight;
@@ -125,11 +140,16 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
     panel.className = fit.box || col ? "d-panel" : "d-panel see";
     // Past the safe edges too: no strip of the picture between the column and the screen's side.
     if (col) at(column, { x: col.x - (col.x <= 0 ? corner.x : 0), y: -corner.y, w: col.w + corner.x + (col.x > 0 ? corner.x : 0), h: col.h + 2 * corner.y + 200 });
-    if (col) at(card, { x: words1.x - gap, y: words1.y - gap, w: words1.w + 2 * gap, h: words1.h + 2 * gap });
+    if (col) {
+      // The words' shade begins softly over them and goes on to the edges of the screen.
+      const y = words1.y - gap - Math.round(3 * fit.em), x = col.x > 0 ? -corner.x : col.w;
+      at(card, { x, y, w: col.x > 0 ? col.x + corner.x : wants.w - col.w + corner.x, h: wants.h - y + corner.y + 200 });
+    }
     show(column, !!col); cover();
     [head, foot].forEach((x) => { x.style.left = `${a.x}px`; x.style.width = `${a.w}px`; });
     show(hole, !!fit.box);
     if (fit.box) at(hole, fit.box);
+    trim();
     if (page && page.own) page.own.fit(panel, fit.list, fit.em);
     box = fit.box ? { x: fit.box.x + corner.x, y: fit.box.y + corner.y, w: fit.box.w, h: fit.box.h } : null;
   };
@@ -142,18 +162,22 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   };
   const drawHints = (hints: Hint[]): void => {
     foot.innerHTML = "";
-    hints.forEach((h) => {
+    drawn = [];
+    // "Close" is known without words: it is the first to go where the line is short.
+    const back = (h: Hint): boolean => h.keys[0] === "back";
+    hints.filter((h) => !back(h)).concat(hints.filter(back)).forEach((h) => {
       if (h.keys.length === 0) return; // no key of this remote does it
       const x = el("d-hint", foot, "span");
       h.keys.forEach((k) => text(el(`d-key${COLOUR[k] ? ` k-${k}` : ""}`, x, "span"), COLOUR[k] ? "\u00a0" : k === "ok" ? "OK" : SIGN[k] || words[`key_${k}` as WordKey] || ""));
-      x.appendChild(document.createTextNode(h.text));
+      text(el("d-word", x, "span"), h.text);
+      drawn.push(x);
       x.onclick = (e) => { e.stopPropagation(); const k = h.keys[0]; if (k && k !== "okHold") calls.hint(k); };
     });
   };
   const rows = (cursor: number): void => {
     if (!page) return;
     text(title, page.title());
-    list.set(page.count(), cursor, page.empty(), !!page.plain || (!!page.logos && !numbers), !!page.logos);
+    list.set(page.count(), cursor, page.empty(), !!page.plain || (!!page.logos && !numbers), !!page.logos, !!page.logos || !!page.carry);
     range = "";
     seen();
   };
@@ -200,6 +224,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
       if (!was) show(panel, true);
       drawHints(next.hints());
       arrange(again || !!next.own || widened);
+      trim();
       rows(cursor === undefined ? next.start() : cursor);
       tell(true);
       self.tick();
@@ -263,12 +288,13 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
     },
     /** Another page of the words. */
     leafWords(d: number): void { sText.turn(d); },
-    hints(): void { if (page && !telling) { const n = list.lines; drawHints(page.hints()); arrange(false); if (n !== list.lines) rows(list.at); } },
+    hints(): void { if (page && !telling) { const n = list.lines; drawHints(page.hints()); arrange(false); trim(); if (n !== list.lines) rows(list.at); } },
     tick(): void {
       if (!page) return;
       // The letters came late or changed: the keys may take another line now.
       const was = footHigh;
       arrange(false);
+      if (foot.scrollWidth > foot.clientWidth + 1) trim();
       if (was !== footHigh) { rows(list.at); settle(); }
       const now = clock(Date.now(), true);
       text(time, now.slice(0, 5)); text(seconds, now.slice(5));

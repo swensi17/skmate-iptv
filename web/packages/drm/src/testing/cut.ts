@@ -63,6 +63,20 @@ export function cut(root: Element): string[] {
     if (top !== n) say("is under something", n);
     root.querySelectorAll(".d-row,.d-side,.d-clock").forEach((e) => { if (!seenAt(e)) return; const m = meets(n.getBoundingClientRect(), e.getBoundingClientRect()); if (m.right - m.left > 1 && m.bottom - m.top > 1) say(`lies on ${name(e)}`, n); });
   });
+  // The keys take one line, whole, and never move the list.
+  const hints = Array.from(root.querySelectorAll(".d-hint")).filter(seenAt).map((e) => e.getBoundingClientRect()), foot = root.querySelector(".d-foot");
+  if (foot && seenAt(foot) && hints.length) {
+    const f = foot.getBoundingClientRect();
+    if (hints.some((r) => Math.abs(r.top - (hints[0] as DOMRect).top) > 1)) say("keys on two lines", foot);
+    if (hints.some((r) => r.right > f.right + 1)) say("keys past the side", foot);
+  }
+  // Nothing but the usual margin to the left of a row's first thing.
+  const em = parseFloat(getComputedStyle(root).fontSize), list = root.querySelector(".d-list");
+  root.querySelectorAll(".d-row").forEach((row) => {
+    if (!list || !seenAt(row)) return;
+    const first = Math.min(...Array.from(row.children).filter((e) => seenAt(e) && !e.classList.contains("d-meter") && !e.classList.contains("d-mark") && (e.textContent || e.classList.contains("d-logo"))).map((e) => e.getBoundingClientRect().left));
+    if (first - list.getBoundingClientRect().left > em * 0.8) say("empty on the left", row, row.textContent || "");
+  });
   root.querySelectorAll(".d-row").forEach((row) => {
     if (!seenAt(row)) return;
     const box = Array.from(row.children).filter((e) => seenAt(e) && (e.textContent || e.classList.contains("d-logo") || e.classList.contains("d-meter")));

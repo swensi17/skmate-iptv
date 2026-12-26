@@ -3,12 +3,13 @@
  * carries it. Written for a 2015 engine: no variables, no flex, no gap; every size in em of the root (fit.ts), and
  * a box that clips has the height of its lines.
  */
-export interface Palette { title: string; line: string; pick: string; bar: string; rest: string }
+export interface Palette { title: string; line: string; pick: string; bar: string; rest: string; /** What is on now, where the colour is only for what is chosen, plays or goes on. */ calm?: string }
 export const COLOURS: readonly Palette[] = [
   { title: "#b4ec72", line: "#4f7f3c", pick: "#474a68", bar: "#8fd45a", rest: "#34413a" },
   { title: "#ffd75e", line: "#a98a2c", pick: "#3f5578", bar: "#ffcb3d", rest: "#31456b" },
   { title: "#9fe3df", line: "#4f9c98", pick: "#33555f", bar: "#6fd0ca", rest: "#30484c" },
   { title: "#d7d7d7", line: "#7d7d7d", pick: "#4c4c55", bar: "#e4e4e4", rest: "#444" },
+  { title: "#8fcdf7", line: "#5d8096", pick: "#2f4354", bar: "#8fcdf7", rest: "#363c43", calm: "#b7bdc4" },
 ];
 
 const FIXED = `
@@ -29,22 +30,21 @@ const FIXED = `
 .drm .d-clock span{font-size:.75em}
 .drm .d-list,.drm .d-side{position:absolute;overflow:hidden}
 .drm .d-row{position:absolute;left:0;right:.9em;white-space:nowrap;overflow:hidden;contain:strict}
-.drm .d-row.wide .d-name{float:left;max-width:72%;padding-right:.7em;overflow:hidden;text-overflow:ellipsis}
+.drm .d-row.wide .d-name{float:left;max-width:67%;padding-right:.7em;overflow:hidden;text-overflow:ellipsis}
 .drm .d-row.wide .d-sub{display:block;font-size:1.08em;font-weight:700;overflow:hidden;text-overflow:ellipsis}
 .drm .d-row.deep .d-name{font-size:.88em}
 .drm .d-row.wide.deep .d-sub{font-size:1em}
 .drm .d-row.head{opacity:.75}
-.drm .d-num{position:absolute;left:0;top:0;width:2.6em;text-align:right}
+.drm .d-num{position:absolute;left:0;top:0;text-align:left}
 .drm .d-logo{position:absolute;left:3em;width:1.8em;height:84%;top:8%;background:center center no-repeat;background-size:contain}
 .drm .d-text{position:absolute;top:0;right:.4em;overflow:hidden;text-overflow:ellipsis}
 .drm .d-row.marked .d-text{right:4.2em}
 .drm .d-row.dot .d-text{right:1.3em}
-.drm .tall .d-row.wide .d-name{max-width:50%}
 .drm .tall .d-row.wide .d-sub{font-size:1em}
 .drm .d-row.on .d-name{font-weight:700}
 .drm .d-mark{position:absolute;right:.4em;top:0}
 .drm .d-mark.d-key{top:18%;height:.9em;width:.7em;min-width:.7em;margin:0}
-.drm .d-meter{position:absolute;right:.4em;bottom:0;height:.08em;min-height:2px}
+.drm .d-meter{position:absolute;right:.4em;bottom:0;height:.05em;min-height:1px}
 .drm .d-meter b{position:absolute;left:0;top:0;height:100%;width:0}
 .drm .d-scroll{position:absolute;right:0;top:0;width:.42em;height:100%;border:.06em solid rgba(255,255,255,.4)}
 .drm .d-scroll b{position:absolute;left:0;width:100%;background:rgba(255,255,255,.75)}
@@ -78,9 +78,11 @@ const FIXED = `
 .drm .d-cell.now{background:rgba(255,255,255,.17)}
 .drm .d-g-now{position:absolute;top:0;bottom:0;width:2px;background:#e0322c}
 .drm .d-g-words{position:absolute;left:0;right:0;overflow:hidden}
-.drm .d-foot{position:absolute;left:.8em;bottom:.3em;padding-top:.3em;border-top:.06em solid;font-size:1em;line-height:1.5em}
-.drm .d-hint{display:inline-block;vertical-align:top;max-width:100%;margin-right:1.2em;font-size:.9em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.drm .d-key{display:inline-block;min-width:1.5em;height:1.4em;line-height:1.35em;margin-right:.35em;padding:0 .35em;border-radius:.25em;background:#55585e;color:#fff;text-align:center;font-size:.86em}
+.drm .d-foot{position:absolute;left:.8em;bottom:.3em;padding-top:.3em;border-top:.06em solid;font-size:1em;height:1.9em;line-height:1.5em;white-space:nowrap;overflow:hidden}
+.drm .d-foot.tight .d-hint{margin-right:.55em}
+.drm .d-word{vertical-align:middle}
+.drm .d-hint{display:inline-block;vertical-align:top;max-width:100%;margin-right:1.2em;font-size:.9em;line-height:1.66em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drm .d-key{display:inline-block;vertical-align:middle;min-width:1.5em;height:1.4em;line-height:1.35em;margin-right:.35em;padding:0 .35em;border-radius:.25em;background:#55585e;color:#fff;text-align:center;font-size:.86em}
 .drm .k-red,.drm .k-green,.drm .k-yellow,.drm .k-blue{min-width:.8em;width:.8em;padding:0}
 .drm .k-red{background:#e0322c}.drm .k-green{background:#27a745}.drm .k-yellow{background:#f3c614}.drm .k-blue{background:#2b6fe8}
 .drm .d-bar{position:absolute;left:0;right:0;bottom:0;height:6.6em}
@@ -126,7 +128,15 @@ export function look(p: Palette, dim: number): string {
 .drm .d-cell.pick{color:${p.title}}
 .drm .d-row.pick .d-name{color:${p.title}}
 .drm .d-meter,.drm .d-b-line{background:${p.rest}}
-.drm .d-meter b,.drm .d-b-line b{background:${p.bar}}
+.drm .d-meter b{background:${p.line}}
+.drm .d-row.pick .d-meter b,.drm .d-b-line b{background:${p.bar}}
+.drm .d-shade{background:linear-gradient(rgba(0,0,0,0),${dark} 3.4em)}
 .drm .d-mark{color:${p.title}}
-`;
+${p.calm ? `.drm .d-head,.drm .d-foot{border-color:rgba(255,255,255,.2)}
+.drm .d-sub,.drm .d-mark{color:${p.calm}}
+.drm .d-row.wide .d-sub{font-size:1em;font-weight:500}
+.drm .d-row.pick .d-sub{color:#e6ebf0}
+.drm .d-row.on .d-name{color:${p.title}}
+.drm .d-s-title{color:#fff}
+` : ""}`;
 }

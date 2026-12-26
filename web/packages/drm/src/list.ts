@@ -56,6 +56,8 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
   let numbers = true;
   /** Letters in the longest number: five figures need more room than three. */
   let figures = 3;
+  /** Pixels of a letter's em, and of the row's ground past its first word. */
+  let em = 16, pad = 0;
   let timer: ReturnType<typeof setTimeout> | null = null;
   /** The page being written in pieces; another one takes its place. */
   let writing = 0;
@@ -83,11 +85,12 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
   };
   const place = (l: Line): void => {
     // From the left: the number, the logo, the words; what is not shown gives its room away.
-    const wide = Math.max(1.5, Math.round(figures * 7) / 10), pics = logos && art && seen;
-    l.num.style.width = `${wide}em`;
+    const wide = figures * 0.64, x = numbers ? wide + 0.45 : 0, pics = logos && art && seen;
+    const px = (n: number): string => `${pad + Math.round(n * em)}px`;
+    l.num.style.left = px(0); l.num.style.width = `${wide}em`;
     show(l.logo, pics);
-    l.meter.style.left = l.body.style.left = `${(numbers ? wide + 0.4 : 0.4) + (pics ? 2.1 : 0)}em`;
-    l.logo.style.left = numbers ? `${wide + 0.4}em` : ".3em";
+    l.logo.style.left = px(x);
+    l.meter.style.left = l.body.style.left = px(x + (pics ? 2.1 : 0));
   };
   const write = (l: Line, i: number): void => {
     const inside = i < count;
@@ -144,24 +147,26 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     /** [n] rows of [h] whole pixels: the list is exactly as high as they are. [letters]: their share of a row. */
     size(n: number, h: number, where: Place, withLogos: boolean, letters = 0.66): void {
       logos = withLogos;
+      // The words begin where the heading does: the colour of a row reaches a little to the left of them.
+      em = Math.round(h * letters); pad = Math.min(where.x, Math.round(h * 0.2));
       const r = root.style;
-      r.left = `${where.x}px`; r.top = `${where.y}px`; r.width = `${where.w}px`; r.height = `${where.h}px`;
+      r.left = `${where.x - pad}px`; r.top = `${where.y}px`; r.width = `${where.w + pad}px`; r.height = `${where.h}px`;
       while (lines.length < n) lines.push(line());
       while (lines.length > n) { const l = lines.pop() as Line; root.removeChild(l.box); }
       lines.forEach((l, k) => {
         const s = l.box.style;
-        s.top = `${k * h}px`; s.height = `${h}px`; s.lineHeight = `${h}px`; s.fontSize = `${Math.round(h * letters)}px`;
+        s.top = `${k * h}px`; s.height = `${h}px`; s.lineHeight = `${h}px`; s.fontSize = `${em}px`;
         place(l);
       });
       picked = null;
       lines.forEach((l) => flag(l.box, "pick", false));
     },
     /** Another list, or the same one with other rows. */
-    set(n: number, cursor: number, words: string, plain: boolean, withArt = true): void {
+    set(n: number, cursor: number, words: string, plain: boolean, withArt = true, counted = withArt): void {
       count = n;
       at = Math.max(0, Math.min(n - 1, cursor));
       // A list without logos has times or dates there: "08:00", "25.12".
-      const long = withArt ? String(n).length : 5;
+      const long = counted ? String(n).length : 5;
       if (numbers === plain || art !== withArt || (!plain && long !== figures)) { numbers = !plain; art = withArt; figures = long; lines.forEach(place); }
       text(empty, n === 0 ? words : "");
       draw(); mark();
