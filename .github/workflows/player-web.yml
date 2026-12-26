@@ -22,13 +22,8 @@ jobs:
       matrix:
         v: [ was, new ]
         c:
-          - { n: s80, k: tizen, o: '{"part":"view","settings":{"uiScale":80}}' }
-          - { n: s100, k: tizen, o: '{"part":"view"}' }
-          - { n: s130, k: tizen, o: '{"part":"view","settings":{"uiScale":130}}' }
-          - { n: wide, k: tizen, o: '{"part":"view","settings":{"previewSize":2,"threeColumns":true}}' }
-          - { n: lg, k: webos, o: '{"part":"view"}' }
-          - { n: mtz, k: tizen, o: '{"part":"multi"}' }
-          - { n: mlg, k: webos, o: '{"part":"multi"}' }
+          - { n: mtz, k: tizen, o: '{"part":"multi","settings":{"multiview":true}}' }
+          - { n: mlg, k: webos, o: '{"part":"multi","settings":{"multiview":true}}' }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v4

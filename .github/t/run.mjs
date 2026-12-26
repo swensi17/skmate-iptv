@@ -35,9 +35,11 @@ try {
     await a.key("Enter"); await sleep(3500); await edges("full"); await a.key("Escape"); await sleep(1500); await a.key("Escape"); await sleep(3000); await edges("back");
   } else if (part === "multi") {
     await a.key("Enter"); await sleep(2500); if (!/^19\d\d:/.test(await vid())) await a.key("Enter"); await sleep(4000);
-    const txt = () => a.ev(`document.body.innerText.replace(/\\s+/g," ").slice(0,600)`);
-    await a.key("ArrowDown"); await sleep(1200); console.log(`${tag} | bar | ${await a.ev(`[].slice.call(document.querySelectorAll("[data-focus]")).map(function(e){return e.getAttribute("data-focus")}).filter(function(x){return /^pl-|^tb-|multi/.test(x)}).join(" ")`)}`);
-    console.log(`${tag} | multi button | ${await a.ev(`(function(){var e=[].slice.call(document.querySelectorAll("button,[data-focus]")).filter(function(x){return /ультиэкран/i.test((x.getAttribute("aria-label")||"")+x.textContent)}).pop();if(!e)return false;e.focus();e.click();return e.getAttribute("data-focus")})()`)}`); await sleep(1200); await a.shot(`out/${tag}-multi.jpg`); console.log(`${tag} | text | ${await txt()}`);
+    const has = () => a.ev(`!!document.querySelector("[data-focus='tb-mv'],[data-focus$='tb-mv']")`);
+    for (const k of ["Enter", "ArrowDown", "ArrowDown", "Enter"]) { if (await has()) break; await a.key(k); await sleep(1300); }
+    console.log(`${tag} | multi | кнопка ${await has()} | нажата ${await click("[data-focus$='tb-mv']")}`); await sleep(1200); await a.shot(`out/${tag}-multi.jpg`);
+    console.log(`${tag} | multi | сетка ${await a.ev(`!!document.querySelector(".multiview")`)} | текст ${await a.ev(`(document.body.innerText.match(/.*(канал одновременно|ещё канал|ещё один канал|не тянет|декод)[^\\n]*/i)||["нет"])[0]`)} | видео ${await vid()}`);
+    if (await a.ev(`!!document.querySelector(".multiview")`)) { await a.key("ArrowRight"); await sleep(500); await a.key("Enter"); await sleep(1500); await a.shot(`out/${tag}-multi-pick.jpg`); }
   } else if (part === "limit") {
     await a.key("Enter"); await sleep(2500); if (!/^19\d\d:/.test(await vid())) await a.key("Enter"); await step("full");
     TV.o.refuse = true; await step("refused-60s", 60000); TV.o.refuse = false; await step("allowed", 25000);
