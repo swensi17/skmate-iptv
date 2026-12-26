@@ -2667,21 +2667,10 @@ fun OwnTVShell(
                 }
                 // Right — recently watched, to hop straight back to the previous channel.
                 if (showHistoryList && isLiveChannel && historyChannels.isNotEmpty() && TvBoxNav) {
-                    val playingGuide by liveVm.zapGuide.collectAsStateWithLifecycle()
-                    HistoryPanelEnter(liveVm, onClose = { showHistoryList = false }) {
-                    tv.own.owntv.features.shell.components.TvBoxChannelPanel(
-                        channels = historyChannels,
-                        currentId = previewChannel?.id,
-                        title = stringResource(R.string.content_category_recently_watched),
-                        nowProgrammes = overlayProgrammes,
-                        scheduleFor = liveVm::scheduleFor,
-                        playingGuide = playingGuide,
-                        watchedAt = historyWatchedAt,
-                        onSelect = { liveVm.returnTo(it); showHistoryList = false },
-                        onDismiss = { showHistoryList = false },
-                        modifier = Modifier.fillMaxSize(),
+                    TvBoxHistoryPanel(
+                        liveVm, historyChannels, previewChannel?.id, overlayProgrammes, historyWatchedAt,
+                        onClose = { showHistoryList = false },
                     )
-                    }
                 } else if (showHistoryList && isLiveChannel && historyChannels.isNotEmpty()) {
                     tv.own.owntv.features.shell.components.ChannelListOverlay(
                         channels = historyChannels,
