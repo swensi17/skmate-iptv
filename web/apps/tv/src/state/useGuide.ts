@@ -8,7 +8,7 @@ import { distinctGuides, parseM3UChunked } from "@skmate/core";
 import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { resolveArchiveZone, setArchiveZone, type Channel } from "@skmate/core";
 import {
-  BASE_AHEAD_MS, clearStoredGuide, DAY_MS, GuideCache, GuideData, guidesForPlaylist, GuideWriter, MEMORY_PAST_MS, MemoryKv,
+  BASE_AHEAD_MS, BRIEF_AHEAD_MS, clearStoredGuide, DAY_MS, GuideCache, GuideData, guidesForPlaylist, GuideWriter, MEMORY_PAST_MS, MemoryKv,
   copyGuide, isQuotaError, packText, unpackNow, unpackText, openGuideKv, readGuideMeta, STORED_PAST_MS, syncGuides, syncGuidesOn, WorkerLost, type WorkerLike, type EpgSource, type GuideKv, type GuideMeta, type SourceOutcome,
 } from "@skmate/epg";
 import { t } from "../i18n";
@@ -44,12 +44,28 @@ const GUIDE_PROGRESS_MS = 8_000;
  * even the first does not fit; the step that did is remembered.
  * An engine that does not tell its room (Chrome 53) is taken for such a TV once its store was full ("0").
  */
-const SMALL_STEPS = [{ ahead: 2, past: DAY_MS, desc: 6 * 3_600_000 }, { ahead: 1, past: STORED_PAST_MS, desc: 0 }] as const;
+const SMALL_STEPS = [{ ahead: 2, past: DAY_MS }, { ahead: 1, past: STORED_PAST_MS }] as const;
 const SMALL_KEY = "skmate.guideSmall";
 let smallMark: string | null | undefined;
 /** What was kept when the app started. */
 let smallBegan: string | null = null;
-const smallKept = (): string | null => { if (smallMark === undefined) { try { smallMark = localStorage.getItem(SMALL_KEY); } catch { smallMark = null; } smallBegan = smallMark; } return smallMark ?? null; };
+/** When the step was taken: after two weeks the longer one is tried again, the store may have room by now. */
+const SMALL_AT = "skmate.guideSmallAt";
+const SMALL_FOR = 14 * DAY_MS;
+/** The step to begin this start with, [at] being when it was taken (0: before 2.9.21, tried again at once). */
+export const eased = (kept: string | null, at: number, now = Date.now()): string | null =>
+  ((kept !== "0" && kept !== "1") || (now >= at && now - at < SMALL_FOR) ? kept : kept === "1" ? "0" : null);
+const smallKept = (): string | null => {
+  if (smallMark === undefined) {
+    try {
+      const was = localStorage.getItem(SMALL_KEY);
+      smallMark = eased(was, Number(localStorage.getItem(SMALL_AT)) || 0);
+      if (smallMark !== was) keepSmall(smallMark);
+    } catch { smallMark = null; }
+    smallBegan = smallMark;
+  }
+  return smallMark ?? null;
+};
 const smallStep = (): number => (smallKept() === null || smallKept()?.charAt(0) === "0" ? 0 : 1);
 /** "m<when>": not even the least fitted. The guide stays in memory (a short copy in localStorage for the next start), the store is tried again after a week. */
 const MEMORY_FOR = 7 * DAY_MS;
@@ -76,6 +92,15 @@ export async function keepCopy(pid: string, data: Pick<GuideData, "serialize">, 
   note("guide", "no room for the copy either");
   return null;
 }
+/** The short copy of [c], with the descriptions of the hours it holds (in memory only what is on soon has them). */
+export async function keepShort(pid: string, c: Pick<GuideCache, "refreshNear" | "snapshot">, now = Date.now(), keep: typeof keepCopy = keepCopy): Promise<void> {
+  await c.refreshNear(now, 12 * 3_600_000);
+  await keep(pid, c.snapshot(now), now);
+  await c.refreshNear(now);
+}
+const hoursOf = (m: GuideMeta): number => (m.desc && m.descTo ? Math.max(0, Math.round((m.descTo - Date.now()) / 3_600_000)) : 0);
+/** Whether the descriptions of the stored guide [m] have run out before the guide itself, on a TV that keeps short ones. */
+export const descsOver = (m: Pick<GuideMeta, "descTo" | "at">, now = Date.now()): boolean => now - m.at > RAN_OUT_GAP && now > (m.descTo ?? 0);
 async function loadShort(pid: string): Promise<GuideData | null> {
   try {
     const v = await fileRead(shortFile(pid));
@@ -91,7 +116,7 @@ export function copyText(kept: string | null): string | null {
   for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
   return unpackNow(b);
 }
-const keepSmall = (v: string | null) => { smallMark = v; try { if (v === null) localStorage.removeItem(SMALL_KEY); else localStorage.setItem(SMALL_KEY, v); } catch { /* this run only */ } };
+const keepSmall = (v: string | null) => { smallMark = v; try { if (v === null) localStorage.removeItem(SMALL_KEY); else { localStorage.setItem(SMALL_KEY, v); localStorage.setItem(SMALL_AT, String(Date.now())); } } catch { /* this run only */ } };
 /** The step to try after the store was full, given what is kept so far; null when there is none left. */
 export const nextSmall = (small: boolean, kept: string | null): "0" | "1" | null => (kept?.charAt(0) === "1" || memoryOnly(kept) ? null : small || kept?.charAt(0) === "0" ? "1" : "0");
 /**
@@ -102,11 +127,11 @@ export const nextSmall = (small: boolean, kept: string | null): "0" | "1" | null
 export const givenUp = (began: string | null, small: boolean, now = Date.now()): string => (began === "1r" ? `m${now}` : began === "0r" || small ? "1r" : "0r");
 
 /** The days ahead and the time back this TV stores, out of what the viewer asked for. */
-export function keptSpan(kv: Pick<GuideKv, "persistent" | "small"> | null, days: number, archive: number, step = smallStep()): { days: number; past: number; desc: number } {
-  if (OLD_TV) return { days: OLD_TV_DAYS, past: STORED_PAST_MS, desc: 0 };
-  if (!kv?.persistent) return { days: Math.min(days, MEMORY_DAYS), past: STORED_PAST_MS, desc: Infinity };
+export function keptSpan(kv: Pick<GuideKv, "persistent" | "small"> | null, days: number, archive: number, step = smallStep()): { days: number; past: number; brief: boolean } {
+  if (OLD_TV) return { days: OLD_TV_DAYS, past: STORED_PAST_MS, brief: true };
+  if (!kv?.persistent) return { days: Math.min(days, MEMORY_DAYS), past: STORED_PAST_MS, brief: true };
   const s = SMALL_STEPS[step] ?? SMALL_STEPS[1];
-  return kv.small ? { days: Math.min(days, s.ahead), past: Math.min(archive, s.past), desc: s.desc } : { days, past: archive, desc: Infinity };
+  return kv.small ? { days: Math.min(days, s.ahead), past: Math.min(archive, s.past), brief: true } : { days, past: archive, brief: false };
 }
 
 /** IndexedDB, opened once for the app; the in-memory stand-in where there is none. */
@@ -265,7 +290,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
         const read = kv.persistent ? await readGuideMeta(kv, legacyKey(pid)) : null;
         if (gone) return;
         // A guide that downloads at every start (#3596): a report says what was found on the TV.
-        note("guide", `kept on ${kv.persistent ? "disk" : "memory"}: ${read ? `${read.links.length} channels, ${Math.round((Date.now() - read.at) / 3_600_000)} h old${read.partial ? ", unfinished" : ""}` : "nothing"}`);
+        note("guide", `kept on ${kv.persistent ? "disk" : "memory"}: ${read ? `${read.links.length} channels, ${Math.round((Date.now() - read.at) / 3_600_000)} h old${read.partial ? ", unfinished" : ""}, descriptions ${hoursOf(read)} h ahead` : "nothing"}`);
         // A guide linked before 2.7.0 keeps its channels by their place in the list ("0", "1", …): turned into the
         // lasting ids through the copy of the very list it was linked for, so it shows at once, not after a download.
         // The copy is read in short slices (a whole-list parse was 0.7 s of a frozen screen at the start, while the first channels are scrolled).
@@ -338,8 +363,8 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
         await kv.reset?.();
         kv.packed = true;
         const kept = keptSpan({ persistent: true, small: true }, days, archive);
-        await copyGuide(memory, kv, legacyKey(pid), m, { days: kept.days, past: Math.max(kept.past, reach) });
-        note("guide", `store was full: kept packed, ${kept.days} day(s)`);
+        const stored = await copyGuide(memory, kv, legacyKey(pid), m, { days: kept.days, past: Math.max(kept.past, reach) });
+        note("guide", `store was full: kept packed, ${kept.days} day(s), descriptions ${hoursOf(stored)} h`);
         void fileDrop(shortFile(pid));
         return;
       } catch (e) { note("guide", `store still full: ${String((e as { name?: string } | null)?.name ?? e)}`); }
@@ -349,7 +374,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
     kvOnce = Promise.resolve(memory);
     kvRef.current = memory;
     const c = cache.current;
-    if (c && activeId.current === pid) await keepCopy(pid, c.snapshot(Date.now()));
+    if (c && activeId.current === pid) await keepShort(pid, c);
   };
 
   const missKey = `${active?.id ?? ""}|${chosen}`;
@@ -375,7 +400,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
     try {
       const kv = kvRef.current ?? (await guideKv());
       kvRef.current = kv;
-      if (kv.small && (await kv.makeRoom?.())) note("guide", "store was full: made anew");
+      if ((kv.small || smallKept() !== null) && (await kv.makeRoom?.())) note("guide", "store was full: made anew");
       const small = !!kv.small || smallKept() !== null;
       kv.packed = small && kv.persistent;
       const kept = keptSpan({ persistent: kv.persistent, small }, settings.guideDays, archiveDepthMs(channels));
@@ -387,8 +412,8 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       writer.srcs = chosen;
       const span = descSpan(at, settings.epgEvery);
       writer.descFrom = span.from;
-      writer.descUntil = OLD_TV ? span.from : Math.min(span.until, at + kept.desc); // the old TVs store no descriptions at all
-      if (kv.persistent && small) writer.descFrom = kept.desc > 0 ? at - 3_600_000 : Infinity;
+      writer.descUntil = span.until;
+      if (kept.brief) { const back = reach - STORED_PAST_MS; writer.brief(back); writer.descFrom = at - back; writer.descUntil = at + BRIEF_AHEAD_MS; }
       const worker = await guideWorker();
       const order: Parameters<typeof syncGuidesOn>[1] = {
         sources, channels, now: at, open: restingOpener(guardedOpener(guideOpener(settings.proxy), () => activeId.current !== pid), byHand), isCancelled: () => activeId.current !== pid,
@@ -463,6 +488,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       misses.current = NO_MISSES;
       const m = await writer.commit(result.data.links, result.data.logos, at, days);
       const memory = writer.spilled;
+      if (writer.lost && !kept.brief && !memory) { note("guide", "no room for descriptions: short ones next time"); keepSmall("0"); m.descTo = 0; }
       writer = null;
       if (activeId.current !== pid) return;
       await adopt(memory ?? kv, pid, m);
@@ -476,7 +502,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
         setTimeout(() => {
           const c = cache.current;
           if (!c || activeId.current !== pid) return;
-          void keepCopy(pid, c.snapshot(Date.now()));
+          void keepShort(pid, c).catch(() => undefined);
         }, 1500);
       }
     } catch (e) {
@@ -546,6 +572,8 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       || (settings.epgEvery > 0 && Date.now() - data.updatedAt > settings.epgEvery * 3_600_000)
       || (settings.epgEvery === -1 && !syncedThisRun)
       || (m !== null && m.days < kept.days && persistent)
+      // Short descriptions reach only as far as they went in; a guide from before 2.9.21 has none on such a TV.
+      || (m !== null && persistent && kept.brief && settings.epgEvery !== 0 && descsOver(m))
       // A guide kept from before 2.6.3 (or for a playlist with a shallower archive) lacks the archive's days.
       || (m !== null && persistent && !OLD_TV && (m.past ?? STORED_PAST_MS) < Math.max(kept.past, reach))
       // What is kept has run out (a week's guide on the next Monday): the sources have the new one, and it came only by
@@ -624,7 +652,7 @@ export function archiveDepthMs(channels: readonly { catchupDays?: number }[]): n
 
 /**
  * A TV of 2014-2016 has little memory (a webOS 2.2 set restarted itself after some minutes): its guide holds a day
- * ahead, a few hours back and no descriptions.
+ * ahead, a few hours back and short descriptions.
  */
 const OLD_TV_DAYS = 1;
 

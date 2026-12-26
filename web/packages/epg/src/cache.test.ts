@@ -350,7 +350,7 @@ describe("a store too full for the guide (#4652)", () => {
       const anew = new MemoryKv();
       await copyGuide(writer.store, anew, "p1", meta, { days: 1, past: 6 * H }, now);
       const kept = (await readGuideMeta(anew, "p1"))!;
-      expect(kept).toMatchObject({ days: 1, past: 6 * H, desc: false });
+      expect(kept).toMatchObject({ days: 1, past: 6 * H, desc: true });
       const again = new GuideCache(anew, "p1", kept, 0, 7);
       await again.ensure([[now - H, now + 30 * H]], now);
       expect(again.snapshot(now).nowNext("59", now).now?.title).toBe("П 59 10");
