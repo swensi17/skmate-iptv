@@ -78,6 +78,35 @@ def films():
         key(22,wait=.8)
     say('focus',focused()); key(23,wait=6); r=snap('films-titles'); f=focused(); say('focus',f); ok('films: inside are the films, the cursor on one',re.search('Фильм|кино',f) is not None and 'фильмов' not in f,f)
     key(20,22,wait=1); snap('films-moved'); key(4,wait=4); snap('films-back'); f=focused(); ok('films: Back leads to the same folder','Фильмы 2' in f,f); key(4,wait=4); snap('films-out'); say('app',on(),focused())
+def pictures():
+    # every visible SurfaceView of the window in front, by its size
+    o=[]
+    for m in re.finditer(r'SurfaceView\{\S+ (\S+) \S+ (-?\d+),(-?\d+)-(-?\d+),(-?\d+)',sh('dumpsys activity top')):
+        w,h=int(m[4])-int(m[2]),int(m[5])-int(m[3])
+        if m[1][0]=='V' and w>8: o.append((w,h))
+    return o
+def pinned(): return 'pinned' in sh('dumpsys activity activities | grep -iE "windowingMode=pinned|mode=pinned|type=.*pinned"')
+def to_mini(tag):
+    press('^Плеер([|]|$)',15); time.sleep(1); ok(tag+': the row is there',press('^Мини-плеер',15)); return texts(snap(tag))
+def row(tag):
+    r=snap(tag); t=texts(r); say('row',t[t.find('Мини-плеер')-5:][:200]); return t
+def minis():
+    start(); to_rail(7); key(23,wait=4); to_mini('m-dialog'); say('focus',focused()); ok('mini: Off is there',press('^Выкл',10)); t=texts(snap('m-off')); say('focus',focused()); ok('mini: it says what Off means','Выключен: видео' in t,t[-300:]); key(4,wait=2); row('m-row')
+    start(); to_rail(7); key(23,wait=4); t=to_mini('m-again'); ok('mini: still off after a restart','Выключен: видео' in t,t[-300:]); say('focus',focused())
+    full(); say('full',pictures()); key(4,wait=5); snap('m-back'); say('channels',pictures()); to_rail(2); key(23,wait=5); snap('m-films'); p=pictures(); ok('mini: nothing in the films section',not p,p)
+    store('live_keys','OK=MINI_PLAYER'); full(); key(23,wait=5); snap('m-key'); p=pictures(); ok('mini: the key does not dock it',all(w>1800 for w,_ in p),p)
+    for job in ('SETTINGS','SEARCH','GUIDE'):
+        store('live_keys','OK='+job); full(); key(23,wait=6); snap('m-'+job.lower()); p=pictures(); say(job,p); ok('mini: no picture in the corner in '+job,all(w>1800 for w,_ in p) if job=='GUIDE' else not p,p)
+        if job=='SETTINGS': key(4,wait=8); snap('m-settings-back'); p=pictures(); ok('mini: Back opens the channel again',any(w>1800 for w,_ in p),p)
+    # on again, and switched off while the picture is in its corner, by keys alone
+    store('mini_player_style','FLOATING'); store('live_keys','OK=SETTINGS'); full(); key(23,wait=6); p=pictures(); say('docked',p); to_mini('m-docked'); say('focus',focused())
+    for i in range(3):
+        key(22,23,wait=2); t=texts(snap(f'm-dock-off-{i}')); f=focused(); p=pictures(); ok(f'mini: off by the keys {i}','Выключен: видео' in t and not p and 'Выкл' in f,f,p)
+        key(21,23,wait=2); t=texts(snap(f'm-dock-on-{i}')); f=focused(); ok(f'mini: on by the keys {i}','Выключен: видео' not in t and 'окно' in f,f)
+    store('live_keys','')
+def corner():
+    put('home_button','<boolean name="corner" value="true" />'); full(); key(4,wait=6); snap('c-list'); key(3,wait=4); p=pinned(); snap('c-home-list'); ok('home: the channel list does not go to the corner',not p); 
+    full(); key(3,wait=4); p=pinned(); snap('c-home-full'); ok('home: a channel on full screen does, as asked',p); put('home_button','<boolean name="corner" value="false" />'); full(); key(3,wait=4); ok('home: switched off, it does not',not pinned())
 def search():
     store('live_keys','OK=INFO'); full(); key(23,wait=3); snap('panel'); r=dump(); n=None if r is None else find(r,'^Поиск'); ok('search: the button is there',n is not None)
     if n is None:
@@ -127,7 +156,7 @@ def sorts():
         snap('back-chosen'); press('^Сохранить'); time.sleep(20); r=count(); ok('choice: changed later, everything moved',(r['channels'],r['movies'])==(12,0),r)
     else: ok('choice: the row is in the edit form',False)
 if __name__=='__main__':
-    still(True); sh('wm size 1920x1080; wm density 285'); zoom(112); want=sys.argv[1].split(',') if len(sys.argv)>1 else ['archive','lists','moves','menus','films','search','exits','sorts']
+    still(True); sh('wm size 1920x1080; wm density 285'); zoom(112); want=sys.argv[1].split(',') if len(sys.argv)>1 else ['archive','lists','moves','menus','minis','corner','films','search','exits','sorts']
     for f in want: say('=====',f); part(globals()[f])
     c=sh('logcat -d -b crash'); ok('no crash',P not in c,c[:1500] if P in c else ''); say('RESULT failed:',bad2 or 'none')
     sys.exit(1 if bad2 else 0)

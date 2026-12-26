@@ -25,6 +25,12 @@ jobs:
       - name: Engine tests
         if: always()
         run: chmod +x gradlew; ./gradlew -p engine :core:testDebugUnitTest :player-core:testDebugUnitTest --continue
+      - name: Old code fails the new test
+        if: always()
+        run: |
+          F=engine/core/src/main/java/tv/own/owntv/core/live/LiveTimeshift.kt; cp $F /tmp/new.kt; cp .github/tv/LiveTimeshift.old $F
+          if ./gradlew -p engine :core:testDebugUnitTest --tests '*LiveTimeshiftTest*' > /tmp/old.log 2>&1; then echo 'OLD PASSED'; r=1; else grep -E 'FAILED|tests completed|^e: ' /tmp/old.log; grep -q 'right then FAILED' /tmp/old.log; r=$?; fi
+          cp /tmp/new.kt $F; for i in 1 2 3 4 5; do ./gradlew -q -p engine :core:testDebugUnitTest --tests '*LiveTimeshiftTest*' --rerun || r=1; done; exit $r
       - name: App tests
         if: always()
         run: ./gradlew :app:testStandardDebugUnitTest --continue
@@ -71,7 +77,7 @@ jobs:
       - uses: actions/checkout@v7
       - if: matrix.v == 'new' || matrix.v == 'start' || startsWith(matrix.v, 'cut') || startsWith(matrix.v, 'up') || startsWith(matrix.v, 'dec')
         env: { M: "${{ github.event.head_commit.message }}" }
-        run: R=$(echo "$M" | grep -oE 'apk=[0-9]+' | cut -d= -f2); gh run download ${R:-${{ github.run_id }}} -R ${{ github.repository }} -n apk -D f
+        run: R=$(echo "$M" | grep -oE 'apk=[0-9]+' | cut -d= -f2); [ ${{ matrix.v }} = dec-miniold ] && R=51938607361; gh run download ${R:-${{ github.run_id }}} -R ${{ github.repository }} -n apk -D f
       - run: |
           mkdir -p f; ls f; [ -f f/new.apk ] || gh release download ${{ matrix.v }} -R ${{ github.repository }} -p '*x86_64.apk' -O f/new.apk; ls -l f
           sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg python3-numpy python3-opencv > /dev/null; bash .github/tv/serve.sh
@@ -93,6 +99,6 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, 'без экрана') && !cancelled() && (needs.apk.result == 'success' || contains(github.event.head_commit.message, 'apk=')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    strategy: { fail-fast: false, matrix: { v: [ dec-rich, dec-sorts, upr-new ] } }
+    strategy: { fail-fast: false, matrix: { v: [ dec-rich, dec-sorts, upr-new, dec-mini, dec-miniold ] } }
     env: *env
     steps: *steps

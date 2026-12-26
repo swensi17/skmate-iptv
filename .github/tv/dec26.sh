@@ -3,5 +3,5 @@ timeout 500 adb wait-for-device; for i in $(seq 200); do [ "$(adb shell getprop 
 adb root; sleep 4; adb wait-for-device; adb remount; adb shell 'for h in github.com api.github.com raw.githubusercontent.com objects.githubusercontent.com skmate.uz www.skmate.uz; do echo 127.0.0.1 $h >> /system/etc/hosts; done'; adb logcat -G 8M; adb shell settings put secure show_ime_with_hard_keyboard 0
 adb shell wm size 1920x1080; adb shell wm density 285; adb install f/new.apk; adb shell cmd package compile -m speed-profile -f $P
 adb shell monkey -p $P -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null; sleep 20
-if [ "$1" = rich ]; then python3 .github/tv/drive.py http://10.0.2.2:8000/rich.m3u; echo "walk $?"; sleep 40; W=archive,lists,moves,menus,films,search,exits; else python3 .github/tv/drive.py http://10.0.2.2:8000/only.m3u; W=sorts; fi
+if [ "$1" = rich ] || [ "$1" = mini ] || [ "$1" = miniold ]; then python3 .github/tv/drive.py http://10.0.2.2:8000/rich.m3u; echo "walk $?"; sleep 40; W=archive,lists,moves,menus,films,search,exits; [ "$1" = rich ] || W=minis,corner; else python3 .github/tv/drive.py http://10.0.2.2:8000/only.m3u; W=sorts; fi
 timeout 3600 python3 .github/tv/dec26.py $W; r=$?; adb logcat -d > out/log.txt; cp w/srv.log out/; exit $r
