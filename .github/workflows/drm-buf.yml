@@ -10,10 +10,12 @@ jobs:
   buf:
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    strategy: { fail-fast: false, matrix: { line: [ "", "1" ] } }
+    env: { LINE: "${{ matrix.line }}" }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/download-artifact@v7
         with: { pattern: "d-*", path: dl, run-id: 51962654764, github-token: "${{ github.token }}" }
-      - run: for f in dl/*/d.tgz; do tar xzf $f; done; node .github/t/buf.mjs 210
+      - run: for f in dl/*/d.tgz; do tar xzf $f; done; ls web/apps/tv/dist/assets | grep -i hls; if [ -n "$LINE" ]; then sudo apt-get install -y -qq ffmpeg >/dev/null; rm -r seg; mkdir seg; ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=frequency=300 -t 400 -c:v libx264 -preset veryfast -g 50 -keyint_min 50 -sc_threshold 0 -b:v 4000k -c:a aac -f hls -hls_time 2 -hls_list_size 0 -hls_segment_filename 'seg/%d.ts' seg/v.m3u8; fi; node .github/t/buf.mjs 210

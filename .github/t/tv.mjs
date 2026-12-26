@@ -3,6 +3,7 @@ import fs from "node:fs"; import http from "node:http"; import zlib from "node:z
 const SEG = fs.existsSync("seg") ? fs.readdirSync("seg").filter((x) => x.endsWith(".ts")).length : 0;
 const two = (n) => String(n).padStart(2, "0"); const stamp = (t) => { const d = new Date(t); return `${d.getUTCFullYear()}${two(d.getUTCMonth() + 1)}${two(d.getUTCDate())}${two(d.getUTCHours())}${two(d.getUTCMinutes())}00 +0000`; };
 const SHOWS = ["Новости", "Живая природа", "Кино вечера", "Большой футбол", "Мультфильмы", "Погода и дороги"];
+const T0 = Date.now(); // LINE: прямой эфир без склеек
 const LONG = !!process.env.LONG;
 // Для замера памяти: логотипы настоящего размера и телегид на много каналов
 const PNG = process.env.LOGO === "png", GUIDE = Number(process.env.GUIDE || 60);
@@ -20,7 +21,7 @@ export async function provider(count, without = "") {
     if (u.pathname.startsWith("/live/")) {
       seen.push(q.url); s.writeHead(200, { ...h, "Content-Type": "application/vnd.apple.mpegurl" }); const past = u.searchParams.get("utc");
       if (past) return s.end("#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n" + Array.from({ length: SEG }, (_, i) => `#EXTINF:2,\n${base}/seg/${i}.ts`).join("\n") + "\n#EXT-X-ENDLIST\n");
-      const n = Math.floor(Date.now() / 2000); let o = `#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:${n - 6}\n#EXT-X-DISCONTINUITY-SEQUENCE:${Math.floor((n - 6) / SEG)}\n`;
+      const n = process.env.LINE ? Math.floor((Date.now() - T0) / 2000) + 6 : Math.floor(Date.now() / 2000); let o = `#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:${n - 6}\n#EXT-X-DISCONTINUITY-SEQUENCE:${Math.floor((n - 6) / SEG)}\n`;
       for (let i = n - 6; i < n; i++) o += `${i % SEG === 0 ? "#EXT-X-DISCONTINUITY\n" : ""}#EXTINF:2,\n${base}/seg/${i % SEG}.ts\n`; return s.end(o);
     }
     if (u.pathname.startsWith("/seg/")) { s.writeHead(200, { ...h, "Content-Type": "video/mp2t" }); return fs.createReadStream("." + u.pathname).pipe(s); }
