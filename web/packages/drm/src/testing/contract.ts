@@ -91,6 +91,31 @@ export function contractTests(make: (w: World) => Promise<Made>): void {
     expect(names(host.data(), FAV)).toEqual(["Alpha"]);
     expect(told).toBeGreaterThan(0);
   });
+  it("puts a channel and a category where the viewer did, and hides them", async () => {
+    const { host, settle } = await start();
+    const own = (): string[] => host.data().categories.map((c) => c.key).filter((k) => k.charAt(0) !== "~");
+    const was = own(), last = was[was.length - 1] as string;
+    host.move("News", "b", "a"); await settle();
+    expect(names(host.data(), "News")).toEqual(["Beta", "Alpha"]);
+    host.move("News", "b", null); await settle();
+    expect(names(host.data(), "News")).toEqual(["Alpha", "Beta"]);
+    host.moveCategory(last, was[0] as string); await settle();
+    expect(own()).toEqual([last].concat(was.slice(0, -1)));
+    host.hideCategory("Films"); await settle();
+    expect(own()).toEqual(["News"]);
+    host.hide("b"); await settle();
+    expect(names(host.data(), "News")).toEqual(["Alpha"]);
+  });
+  it("gives the programmes of several channels between two moments", async () => {
+    const { host, settle, now } = await start();
+    const got: Record<string, readonly DrmProgramme[]> = {};
+    host.grid(["a", "b"], now, now + 2 * HOUR, (id, l) => { got[id] = l; });
+    await settle();
+    expect(got["b"]).toEqual([]);
+    const a = got["a"] as readonly DrmProgramme[];
+    expect(a.length).toBeGreaterThanOrEqual(2); expect(a.length).toBeLessThanOrEqual(3);
+    a.forEach((p) => expect(p.stop > now && p.start < now + 2 * HOUR).toBe(true));
+  });
   it("knows what is on now for the rows asked about", async () => {
     const { host, settle } = await start();
     host.want(["a", "b"]);

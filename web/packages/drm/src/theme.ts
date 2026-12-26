@@ -66,6 +66,18 @@ const FIXED = `
 .drm .d-s-text .d-s-poster{font-size:1.16em}
 .drm .d-s-next{position:absolute;left:0;right:0;bottom:0;font-size:.86em;line-height:1.6em}
 .drm .d-s-next div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drm .d-in{position:absolute;left:6em;right:9em;top:.05em;width:auto;height:1.6em;padding:0 .5em;font:inherit;color:#fff;background:rgba(255,255,255,.16);border:0;outline:0;border-radius:.2em}
+.drm .d-in:focus{background:#fff;color:#111}
+.drm .d-grid{position:absolute;overflow:hidden}
+.drm .d-g-hours,.drm .d-g-over{position:absolute;left:24%;right:0;top:0;height:1.5em}
+.drm .d-g-hours div{position:absolute;top:0;line-height:1.4em;padding-left:.3em;border-left:.06em solid rgba(255,255,255,.4)}
+.drm .d-g-row{position:absolute;left:0;right:0}
+.drm .d-g-name{position:absolute;left:0;top:1px;bottom:1px;width:24%;padding:0 .6em 0 .3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drm .d-g-track{position:absolute;left:24%;right:0;top:0;bottom:0}
+.drm .d-cell{position:absolute;top:1px;bottom:1px;padding:0 .3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;contain:strict;border-left:2px solid #000;background:rgba(255,255,255,.08)}
+.drm .d-cell.now{background:rgba(255,255,255,.17)}
+.drm .d-g-now{position:absolute;top:0;bottom:0;width:2px;background:#e0322c}
+.drm .d-g-words{position:absolute;left:0;right:0;overflow:hidden}
 .drm .d-foot{position:absolute;left:.8em;bottom:.3em;padding-top:.3em;border-top:.06em solid;font-size:1em;line-height:1.5em}
 .drm .d-hint{display:inline-block;vertical-align:top;max-width:100%;margin-right:1.2em;font-size:.9em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drm .d-key{display:inline-block;min-width:1.5em;height:1.4em;line-height:1.35em;margin-right:.35em;padding:0 .35em;border-radius:.25em;background:#55585e;color:#fff;text-align:center;font-size:.86em}
@@ -110,7 +122,8 @@ export function look(p: Palette, dim: number): string {
 .drm .inset .d-panel.see{box-shadow:0 0 0 200em ${dark}}.drm .inset .d-bar{box-shadow:0 4em 0 0 ${dark}}
 .drm .d-head,.drm .d-foot{border-color:${p.line}}
 .drm .d-sub,.drm .d-s-title,.drm .d-s-next b,.drm .d-row.head .d-name{color:${p.title}}
-.drm .d-row.pick{background:${p.pick}}
+.drm .d-row.pick,.drm .d-cell.pick,.drm .d-g-name.pick{background:${p.pick}}
+.drm .d-cell.pick{color:${p.title}}
 .drm .d-row.pick .d-name{color:${p.title}}
 .drm .d-meter,.drm .d-b-line{background:${p.rest}}
 .drm .d-meter b,.drm .d-b-line b{background:${p.bar}}

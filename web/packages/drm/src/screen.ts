@@ -10,6 +10,8 @@ import type { WordKey, Words } from "./strings";
 
 /** The words beside the list wait this long for the cursor to rest. */
 const SIDE_REST_MS = 140;
+/** A pause this long in the typing looks the words up. */
+const TYPE_REST_MS = 250;
 /** The words in the list's place are this much larger: theme.ts, .d-side.big. */
 const BIG = 1.25;
 /** On a card over the picture: theme.ts, .d-side.mid. */
@@ -34,6 +36,9 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   const title = el("d-title", head);
   const clockBox = el("d-clock", head);
   const time = el("", clockBox, "b"), seconds = el("", clockBox, "span");
+  const input = el("d-in", head, "input") as HTMLInputElement;
+  input.type = "text"; input.setAttribute("autocomplete", "off"); input.setAttribute("dir", "auto");
+  show(input, false);
   let page: Page | null = null;
   const list = makeList(panel, (i, row) => { if (page) page.fill(i, row); });
   const side = el("d-side", panel);
@@ -57,6 +62,8 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   let range = "";
   let next: string[] = [];
   let numbers = true;
+  /** The frame was last made for a page that draws itself. */
+  let widened = false;
   /** The row has more to say than its own name: without that no empty card covers the picture. */
   let words2 = false;
   /** What the cursor stands on, by name: asked while the list is still the one drawn. */
@@ -85,7 +92,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   };
   /** The words' own place, or the list's; on an upright screen the two together. */
   const wordsAt = (f: Fit): Place => (!telling ? f.side : f.tall ? { x: f.list.x, y: f.list.y, w: f.list.w, h: f.side.y + f.side.h - f.list.y } : f.list);
-  const cover = (): void => { const on = !fit || !fit.column || telling || words2; show(side, on); show(card, on && !!fit && !!fit.column && !telling); };
+  const cover = (): void => { const on = !(page && page.own) && (!fit || !fit.column || telling || words2); show(side, on); show(card, on && !!fit && !!fit.column && !telling); };
   /** The words beside the list end where it ends: whole lines, the rest on the text's next page. */
   const settle = (): void => {
     if (!fit) return;
@@ -104,15 +111,16 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
     const high = foot.offsetHeight;
     if (!always && high === footHigh) return;
     footHigh = high;
-    fit = fitAll(wants, high);
+    fit = fitAll(page && page.own ? Object.assign({}, wants, { wide: true }) : wants, high);
     // Large letters on an upright phone: the words need the logos' room.
+    widened = !!page && !!page.own;
     list.size(fit.rows, fit.row, fit.list, logos && !(fit.tall && wants.text >= 1.25), fit.tall ? 0.6 : 0.66);
     const words1 = wordsAt(fit);
     at(side, words1);
     flag(side, "low", words1.h < 9 * fit.em);
     flag(side, "under", !!fit.box && !fit.tall && !telling);
     flag(side, "big", telling); flag(side, "mid", !!fit.column && !telling);
-    show(list.root, !telling);
+    show(list.root, !telling && !(page && page.own));
     const col = fit.column, gap = Math.round(0.6 * fit.em), a = fit.across;
     panel.className = fit.box || col ? "d-panel" : "d-panel see";
     // Past the safe edges too: no strip of the picture between the column and the screen's side.
@@ -122,6 +130,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
     [head, foot].forEach((x) => { x.style.left = `${a.x}px`; x.style.width = `${a.w}px`; });
     show(hole, !!fit.box);
     if (fit.box) at(hole, fit.box);
+    if (page && page.own) page.own.fit(panel, fit.list, fit.em);
     box = fit.box ? { x: fit.box.x + corner.x, y: fit.box.y + corner.y, w: fit.box.w, h: fit.box.h } : null;
   };
   const seen = (): void => {
@@ -134,10 +143,11 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   const drawHints = (hints: Hint[]): void => {
     foot.innerHTML = "";
     hints.forEach((h) => {
+      if (h.keys.length === 0) return; // no key of this remote does it
       const x = el("d-hint", foot, "span");
-      h.keys.forEach((k) => text(el(`d-key${COLOUR[k] ? ` k-${k}` : ""}`, x, "span"), COLOUR[k] ? "\u00a0" : SIGN[k] || words[`key_${k}` as WordKey] || ""));
+      h.keys.forEach((k) => text(el(`d-key${COLOUR[k] ? ` k-${k}` : ""}`, x, "span"), COLOUR[k] ? "\u00a0" : k === "ok" ? "OK" : SIGN[k] || words[`key_${k}` as WordKey] || ""));
       x.appendChild(document.createTextNode(h.text));
-      x.onclick = (e) => { e.stopPropagation(); if (h.keys[0]) calls.hint(h.keys[0]); };
+      x.onclick = (e) => { e.stopPropagation(); const k = h.keys[0]; if (k && k !== "okHold") calls.hint(k); };
     });
   };
   const rows = (cursor: number): void => {
@@ -155,6 +165,8 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
     const i = list.rowAt(e.clientY - list.root.getBoundingClientRect().top);
     if (i >= 0 && i !== list.at) { list.move(i); tell(false); }
   });
+  let typing: ReturnType<typeof setTimeout> | undefined;
+  input.addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => { if (page && page.typed) page.typed(input.value); }, TYPE_REST_MS); });
   side.addEventListener("wheel", (e) => { e.stopPropagation(); sText.turn(e.deltaY > 0 ? 1 : -1); });
   list.root.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -168,6 +180,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
     /** How high the line of keys is: a message takes its place, never a row's. */
     get foot(): number { return footHigh; },
     get count(): number { return list.count; },
+    get lines(): number { return list.lines; },
     /** The room of the heading and the keys. */
     get across(): { x: number; w: number } | null { return fit && fit.column ? fit.across : null; },
     /** The sizes for this window and these settings. */
@@ -181,17 +194,22 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
       const again = telling;
       telling = false;
       const was = page;
+      if (was && was !== next && was.own) was.own.close();
       page = next;
+      input.value = ""; show(input, !!next.typed);
       if (!was) show(panel, true);
       drawHints(next.hints());
-      arrange(again);
+      arrange(again || !!next.own || widened);
       rows(cursor === undefined ? next.start() : cursor);
       tell(true);
       self.tick();
-      if (!was) calls.picture(box);
+      calls.picture(box);
+      if (next.typed) input.focus(); else if (document.activeElement === input) input.blur();
     },
     close(): void {
       if (!page) return;
+      if (page.own) page.own.close();
+      if (document.activeElement === input) input.blur();
       page = null;
       if (telling) { telling = false; arrange(true); }
       turn++;
@@ -213,10 +231,16 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
       list.move(d > 0 ? Math.min(list.count - 1, list.at + n) : Math.max(0, list.at - n));
       seen(); tell(false);
     },
+    /** The words are being typed: the keys are the keyboard's. */
+    get typing(): boolean { return !!page && !!page.typed && document.activeElement === input; },
+    type(on: boolean): void { if (on) input.focus(); else input.blur(); },
+    /** The rows are about to change: the cursor will stand on this one. */
+    expect(name: string): void { on = name; },
     jump(i: number): void { list.move(i); seen(); tell(false); },
     /** Rows changed under the cursor: it stays on the same thing where that is still there. */
     reload(name = on): void {
       if (!page) return;
+      if (page.own) { text(title, page.title()); page.own.refresh(); return; }
       const i = name && page.find ? page.find(name) : -1;
       rows(i >= 0 ? i : list.at);
       tell(true);
@@ -226,7 +250,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
       if (!page || (p && p !== page)) return;
       if (list.count === 0) { rows(page.start()); tell(true); } else self.reload(name || on);
     },
-    refresh(): void { if (page) { list.refresh(); tell(false); } },
+    refresh(): void { if (page && page.own) page.own.refresh(); else if (page) { list.refresh(); tell(false); } },
     get telling(): boolean { return telling; },
     /** The words of the row in the list's place, and back. */
     describe(on: boolean): void {

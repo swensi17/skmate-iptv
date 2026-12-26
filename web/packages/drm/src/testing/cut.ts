@@ -4,7 +4,7 @@ const meets = (a: Rect, b: Rect): Rect => ({ left: Math.max(a.left, b.left), top
 const seenAt = (e: Element): boolean => { const s = getComputedStyle(e); return s.display !== "none" && s.visibility !== "hidden" && (e as HTMLElement).getClientRects().length > 0; };
 const name = (e: Element): string => e.className || (e.parentElement ? `${e.parentElement.className}>${e.tagName}` : e.tagName);
 /** Whole boxes: none of them may be cut by anything. */
-const WHOLE = ".d-row,.d-logo,.d-meter,.d-key,.d-mark,.d-hint,.d-b-logo,.d-b-line,.d-b-size,.d-note,.d-digits,.d-story,.d-bar,.d-list,.d-side,.d-foot,.d-head,.d-hole,.d-s-poster,.d-s-title,.d-s-time,.d-s-next,.d-read,.d-read-n";
+const WHOLE = ".d-row,.d-logo,.d-meter,.d-key,.d-mark,.d-hint,.d-b-logo,.d-b-line,.d-b-size,.d-note,.d-digits,.d-story,.d-bar,.d-list,.d-side,.d-foot,.d-head,.d-hole,.d-s-poster,.d-s-title,.d-s-time,.d-s-next,.d-read,.d-read-n,.d-g-row,.d-g-name,.d-g-words,.d-in";
 
 export function cut(root: Element): string[] {
   const bad: string[] = [];
