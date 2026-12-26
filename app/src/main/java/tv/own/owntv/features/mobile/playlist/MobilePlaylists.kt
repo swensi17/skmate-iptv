@@ -111,7 +111,7 @@ private fun PlaylistMenu(
     }
     item {
         MobileCheckRow(
-            stringResource(R.string.setup_default_playlist), isDefault, line = stringResource(R.string.setup_default_playlist_description),
+            stringResource(R.string.setup_default_playlist), isDefault,
         ) { close { vm.setDefaultSource(if (isDefault) NO_DEFAULT else source.id) } }
     }
     item {
