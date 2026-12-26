@@ -37,7 +37,7 @@ try {
     await a.key("Enter"); await sleep(2500); if (!/^19\d\d:/.test(await vid())) await a.key("Enter"); await sleep(4000);
     const has = () => a.ev(`!!document.querySelector("[data-focus='tb-mv'],[data-focus$='tb-mv']")`);
     for (const k of ["Enter", "ArrowDown", "ArrowDown", "Enter"]) { if (await has()) break; await a.key(k); await sleep(1300); }
-    console.log(`${tag} | multi | кнопка ${await has()} | нажата ${await click("[data-focus$='tb-mv']")}`); await sleep(1200); await a.shot(`out/${tag}-multi.jpg`);
+    console.log(`${tag} | multi | кнопка ${await has()} | на ней ${await a.ev(`(function(){var e=document.querySelector("[data-focus$='tb-mv']");if(!e)return false;e.focus();return document.activeElement===e})()`)}`); await a.key("Enter"); await sleep(1200); await a.shot(`out/${tag}-multi.jpg`);
     console.log(`${tag} | multi | сетка ${await a.ev(`!!document.querySelector(".multiview")`)} | текст ${await a.ev(`(document.body.innerText.match(/.*(канал одновременно|ещё канал|ещё один канал|не тянет|декод)[^\\n]*/i)||["нет"])[0]`)} | видео ${await vid()}`);
     if (await a.ev(`!!document.querySelector(".multiview")`)) { await a.key("ArrowRight"); await sleep(500); await a.key("Enter"); await sleep(1500); await a.shot(`out/${tag}-multi-pick.jpg`); }
   } else if (part === "limit") {
