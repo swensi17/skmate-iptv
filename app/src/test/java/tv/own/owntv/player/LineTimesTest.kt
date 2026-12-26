@@ -1,10 +1,13 @@
 package tv.own.owntv.player
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.features.shell.components.LineTimes
 import tv.own.owntv.features.shell.components.lineTimes
+import tv.own.owntv.features.shell.components.timesAtEnds
 
 /** The ends of the player's line: gone by on the left, to go on the right. */
 class LineTimesTest {
@@ -34,5 +37,21 @@ class LineTimesTest {
     @Test
     fun `an unknown length shows no times`() {
         assertNull(lineTimes(5_000, 0))
+    }
+
+    @Test
+    fun `a line of several hours leaves the programme's times to the row under it`() {
+        // 23 minutes into a programme of 40, six minutes behind live: the dot stands near the end of three hours.
+        val start = 100 * minute
+        val watching = start + 23 * minute
+        val span = seekWindow(watching, now = watching + 6 * minute, reachMs = 72 * 60 * minute)
+        assertTrue(fracIn(watching, span) > 0.9f)
+        assertFalse(timesAtEnds(span, start, start + 40 * minute))
+    }
+
+    @Test
+    fun `a line that is the programme has its times at the ends`() {
+        assertTrue(timesAtEnds(null, 0, 40 * minute))
+        assertTrue(timesAtEnds(SeekSpan(0, 40 * minute), 0, 40 * minute))
     }
 }

@@ -104,14 +104,14 @@ class LivePreviewEngine(
         now = SystemClock::elapsedRealtime,
         blamed = SavedMarks(context, "channel_warmer", ChannelWarmer.BLAMED_MS),
         slow = SavedMarks(context, "channel_warmer_slow", ChannelWarmer.SLOW_FOR_MS),
-        ask = { t -> askPlaylist(streamingHttp.client, t, DEFAULT_UA) },
+        ask = { t -> askPlaylist(streamingHttp.client, t, LiveStreamQuirks.defaultUserAgent(t.url)) },
     )
 
     /** The channel the viewer is about to open, already coming in ([ReadyChannel]). */
     private val readyChannel = ReadyChannel(
         scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main),
         client = { streamingHttp.client },
-        defaultAgent = DEFAULT_UA,
+        defaultAgent = LiveStreamQuirks::defaultUserAgent,
     )
 
     /** Where the channel being opened is played from, when it was held ready: for this one open only. */
@@ -227,10 +227,6 @@ class LivePreviewEngine(
 
     /** When [lastRead] was taken: the bitrate is the bytes read between two of the watchdog's looks. */
     private var lastReadAt = 0L
-    /** Media's cached track list (kept by the app's ProGuard rules for org.videolan). */
-    private val tracksField: java.lang.reflect.Field? by lazy {
-        runCatching { Media::class.java.getDeclaredField("mNativeTracks").apply { isAccessible = true } }.getOrNull()
-    }
     private val _videoFps = MutableStateFlow<Float?>(null)
     val videoFps: StateFlow<Float?> = _videoFps.asStateFlow()
     val cues: StateFlow<List<androidx.media3.common.text.Cue>> = MutableStateFlow(emptyList())
@@ -461,6 +457,7 @@ class LivePreviewEngine(
         this.muted = muted
         this.userAgent = userAgent
         this.headers = httpHeaders
+        silentServer.begin()
         this.liveBufferOverride = liveBufferOverride
         prerollOverride = prerollSecsOverride
         this.manifestType = manifestType
@@ -690,11 +687,15 @@ class LivePreviewEngine(
         currentUrl?.let(::open)
     }
 
-    /** The channel's own User-Agent from the playlist, else the one set for the playlist, else ours. */
-    private fun streamAgent(): String {
+    /** The channel's own User-Agent from the playlist, else the one set for the playlist; null when neither is given. */
+    private fun ownAgent(): String? {
         val own = tv.own.owntv.core.network.StreamHeaders.userAgentOf(tv.own.owntv.core.network.StreamHeaders.decode(headers))
-        return own ?: userAgent?.takeIf { it.isNotBlank() } ?: DEFAULT_UA
+        return own ?: userAgent?.takeIf { it.isNotBlank() }
     }
+
+    private fun streamAgent(): String = ownAgent() ?: silentServer.agent(currentUrl.orEmpty())
+
+    private val silentServer = SilentServerRetry()
 
     /**
      * Opens [url] on the system player. libVLC stops and lets go of the surface first, on its control thread (two
@@ -1100,7 +1101,7 @@ class LivePreviewEngine(
     /** The stream's sounds as libVLC describes them. getMedia() retains the native Media, so it is released here. */
     private fun vlcSounds(p: MediaPlayer): List<IMedia.AudioTrack> = p.media?.let { m ->
         try {
-            (0 until m.trackCount).mapNotNull { m.getTrack(it) as? IMedia.AudioTrack }
+            VlcTracks.sounds(m)
         } finally {
             m.release()
         }
@@ -1110,11 +1111,7 @@ class LivePreviewEngine(
         val listed = p.audioTracks?.filter { it.id >= 0 }.orEmpty()
         val names = SoundTrackText.distinct(listed.map { it.name })
         return listed.mapIndexed { i, t ->
-            val sound = sounds.firstOrNull { it.id == t.id }
-            TrackOption(
-                names[i], t.id, t.id == p.audioTrack, typeIndex = i,
-                detail = sound?.let { SoundTrackText.detail(it.codec, it.channels) },
-            )
+            TrackOption(names[i], t.id, t.id == p.audioTrack, typeIndex = i, detail = VlcTracks.detail(sounds, t.id))
         }
     }
 
@@ -1205,7 +1202,18 @@ class LivePreviewEngine(
             // and without this the picture stayed black for good. Two silent opens is a failure.
             // The same for a reconnect of a channel that had played: a server that takes the connection and sends
             // nothing raises no event, and the spinner stayed for good. That channel keeps its patience for drops.
-            if (!shownThisOpen && openingFor() > OPEN_TIMEOUT_MS && !sawLife) {
+            // libVLC says "playing" once it has the playlist, before the first segment is read.
+            val answered = sawLife || shownThisOpen || (startedGen == openGen &&
+                (_isPlaying.value || bufferedPercent > 0f || (onExo && (exoBackend?.receivedBytes ?: 0L) > 0L)))
+            if (answered) {
+                silentServer.answered(url, ownAgent() != null)
+            } else if (!hasPlayed && !backgrounded && !gaveUp && silentServer.due(url, openingFor(), ownAgent() != null)) {
+                // The first connection is closed by the open itself, before the new one is made.
+                LiveDiagnosticsLog.event("no answer after ${openingFor()}ms — asking once more under another player name")
+                open(url)
+                return
+            }
+            if (!shownThisOpen && openingFor() > silentServer.openTimeoutMs(OPEN_TIMEOUT_MS) && !sawLife) {
                 lost(OPEN_TIMEOUT_WHY, fatalAfter = if (hasPlayed) MAX_RECONNECTS else 1)
                 return
             }
@@ -1236,7 +1244,7 @@ class LivePreviewEngine(
                             try {
                                 // Size still unknown: libVLC keeps the track list it read first, when many streams
                                 // had no size yet, so it is read afresh until the picture's size is there.
-                                if (p.currentVideoTrack?.height == 0) forgetTracks(m)
+                                if (p.currentVideoTrack?.height == 0) VlcTracks.forget(m)
                                 m.stats
                             } finally {
                                 m.release()
@@ -1324,15 +1332,6 @@ class LivePreviewEngine(
      * zero for good, so the frames a second are measured from decoded pictures (see [noteRates]) and the size is
      * shown only once it is known; the codec and the sound come from the tracks.
      */
-    /**
-     * Drops the track list libVLC's Media keeps after its first read (only a re-parse renews it): a stream whose
-     * size the demuxer learns later, as many TS and HLS streams do, otherwise reports height 0 for good.
-     */
-    private fun forgetTracks(m: org.videolan.libvlc.interfaces.IMedia) {
-        val field = tracksField ?: return
-        synchronized(m) { runCatching { field.set(m, null) } }
-    }
-
     private fun noteFacts(p: MediaPlayer, video: org.videolan.libvlc.interfaces.IMedia.VideoTrack) {
         // getMedia() retains the native Media: it is released here, or every channel's stayed in memory.
         val channels = p.media?.let { m ->
@@ -1439,6 +1438,7 @@ class LivePreviewEngine(
         if (gaveUp) return
         // Off screen nothing reconnects: a reopen there played sound from an app the viewer had left.
         if (backgrounded) { lostWhileAway = true; return }
+        silentServer.lost()
         val now = SystemClock.elapsedRealtime()
         if (reconnects == 0) droppedAt = now
         if (reconnectSpent(hasPlayed, reconnects, fatalAfter, now - droppedAt)) {
@@ -1599,14 +1599,14 @@ class LivePreviewEngine(
     val stillReconnecting: Boolean get() = !gaveUp && reconnects > 0
 
     /**
-     * A channel that has not opened yet and that this engine is still working on: a reconnect is under way, or data
-     * arrives without a picture and the software decoder has not had its chance yet ([SOFTWARE_GRACE_MS] after its
-     * open). The tune's watchdog waits for this instead of giving the channel up.
+     * A channel that has not opened yet and that this engine is still working on: a reconnect or a request
+     * under the other player name ([SilentServerRetry]) is under way, or data arrives without a picture and the
+     * software decoder has not had its chance yet ([SOFTWARE_GRACE_MS] after its open). The tune's watchdog waits for this instead of giving the channel up.
      */
     val stillOpening: Boolean
         get() = when {
             gaveUp || hasPlayed -> false
-            reconnects > 0 -> true
+            reconnects > 0 || silentServer.trying -> true
             !sawLife -> false
             else -> !softwareTried || SystemClock.elapsedRealtime() - openedAt < SOFTWARE_GRACE_MS
         }
@@ -1755,6 +1755,7 @@ class LivePreviewEngine(
 
     override fun retry() {
         reconnects = 0; gaveUp = false
+        silentServer.begin()
         val url = currentUrl
         if (url != null) { reopen(url, played = false); return }
         _error.value = null; _errorInfo.value = null
@@ -1889,7 +1890,6 @@ class LivePreviewEngine(
         /** Kept for the tune controller's watchers: playback this long earns back the reconnect budget. */
         internal const val HEALTHY_MS = 60_000L
         internal const val DEATH_VERDICT_MS = 30_000L
-        private const val DEFAULT_UA = "VLC/3.0.20 LibVLC/3.0.20"
         /** The give-up probe's connect and read limits, and where a status starts meaning "the server failed". */
         private const val PROBE_TIMEOUT_MS = 4_000
         /** From the video output opening to the decoder's first frame drawn on the direct output. */

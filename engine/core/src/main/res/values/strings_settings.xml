@@ -2474,10 +2474,18 @@
     </plurals>
     <!-- Translators: Settings row title: which of the two looks the channels and the player have. -->
     <string name="settings_design">Design</string>
-    <!-- Translators: Description of the Design setting. DRM is the name of the second look and is not translated. -->
-    <string name="settings_design_description">How the channels and the player look. DRM is a plain list over the picture; the way back is in its menu.</string>
-    <!-- Translators: Notice: the DRM design could not start, the app opened in its own look. SkMate and DRM are names. -->
-    <string name="settings_design_failed">The DRM design did not open, SkMate is on</string>
+    <!-- Translators: Description of the Design setting. -->
+    <string name="settings_design_description">How the channels and the player look. You can change it at any time.</string>
+    <!-- Translators: Name of the usual look of the app, one of the two choices of Design. -->
+    <string name="settings_design_skmate">Standard version</string>
+    <!-- Translators: Name of the light look of the app, one of the two choices of Design. Lite is a name. -->
+    <string name="settings_design_drm">Lite version</string>
+    <!-- Translators: What the standard version has, a line under its name. -->
+    <string name="settings_design_skmate_description">All sections, the mini player and channel cards</string>
+    <!-- Translators: What the Lite version is, a line under its name. -->
+    <string name="settings_design_drm_description">A simple channel list over the video</string>
+    <!-- Translators: Notice: the Lite version could not start, the app opened in the standard one. -->
+    <string name="settings_design_failed">The Lite version did not open, the standard one is on</string>
     <!-- Translators: Settings row title: how the Live TV screen is laid out. -->
     <string name="settings_live_layout">Live TV layout</string>
     <!-- Translators: Subtitle of the Live TV layout setting. -->

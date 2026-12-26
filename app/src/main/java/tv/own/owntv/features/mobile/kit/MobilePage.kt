@@ -1,4 +1,4 @@
-@file:Suppress("FunctionNaming", "MaxLineLength")
+@file:Suppress("FunctionNaming", "LongParameterList", "MaxLineLength")
 
 package tv.own.owntv.features.mobile.kit
 
@@ -41,14 +41,24 @@ internal fun MobileTopBar(title: String, modifier: Modifier = Modifier, onBack: 
     }
 }
 
-/** A page of its own over the whole window, clear of the system bars, the camera hole and the keyboard. */
+/**
+ * A page of its own over the whole window, clear of the system bars, the camera hole and the keyboard. A swipe
+ * takes it off unless [swipes] is false; without [slides] Back only changes what is on it.
+ */
 @Composable
-internal fun MobileFullPage(title: String, onBack: () -> Unit, actions: @Composable RowScope.() -> Unit = {}, content: @Composable () -> Unit) {
+internal fun MobileFullPage(
+    title: String,
+    onBack: () -> Unit,
+    actions: @Composable RowScope.() -> Unit = {},
+    swipes: Boolean = true,
+    slides: Boolean = true,
+    content: @Composable () -> Unit,
+) = SwipeBack(swipes, slides, onBack) { back ->
     Column(
         Modifier.fillMaxSize().background(LocalStagePalette.current.page).swallowTouches()
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
-        MobileTopBar(title, onBack = onBack, actions = actions)
+        MobileTopBar(title, onBack = back, actions = actions)
         // Its own page: the list it was opened from has no say in it.
         Box(Modifier.weight(1f)) { CompositionLocalProvider(LocalRowsArea provides null, content = content) }
     }

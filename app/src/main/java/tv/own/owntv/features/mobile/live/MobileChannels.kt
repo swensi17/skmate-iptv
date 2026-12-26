@@ -58,7 +58,9 @@ internal fun MobileChannels(playback: MobilePlayback, wide: Boolean, onProgramme
         return
     }
     val list: @Composable (Modifier) -> Unit = { modifier ->
-        ChannelList(vm, playback, channels, query, listKey = selected to query, onProgramme, modifier)
+        CategoryPages(categories, vm::select, modifier) {
+            ChannelList(vm, playback, channels, query, listKey = selected to query, onProgramme, Modifier)
+        }
     }
     if (wide) {
         Row(Modifier.fillMaxSize()) {

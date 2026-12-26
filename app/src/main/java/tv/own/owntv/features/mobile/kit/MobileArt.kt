@@ -67,18 +67,23 @@ private const val FIELD_WIDTH = 160f
 private const val FIELD_HEIGHT = 120f
 private const val SOFT_ALPHA = 0.16f
 private const val MUTED_ALPHA = 0.2f
+private const val NEUTRAL_ALPHA = 0.45f
 private const val LIGHT_PAGE = 0.5f
 private const val CARD_ALPHA = 0.08f
 private val Warm = Color(red = 1f, green = 0.42f, blue = 0.34f)
 private val OverPicture = Color(red = 0.13f, green = 0.14f, blue = 0.16f)
 
+/** White on white would leave nothing of a drawing: without a colour its body is a grey between the lines and the page. */
+@Composable
+private fun artAccent(ink: Color, page: Color): Color = if (neutralAccent) ink.copy(alpha = NEUTRAL_ALPHA).compositeOver(page) else mobileAccent
+
 /** [overPicture]: drawn on the darkened video, where the theme's own colours would be lost. */
 @Composable
 internal fun MobileArtwork(art: MobileArt, width: Dp = 168.dp, overPicture: Boolean = false) {
-    val accent = mobileAccent
     val ink = if (overPicture) Color.White else StageColors.Text
     val page = if (overPicture) OverPicture else LocalStagePalette.current.page
     val card = if (page.red > LIGHT_PAGE) Color.White else Color.White.copy(alpha = CARD_ALPHA).compositeOver(page)
+    val accent = artAccent(ink, page)
     val context = LocalContext.current
     val shapes = remember(art) {
         ArtFile.layers(context, art).map { layer ->

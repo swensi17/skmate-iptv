@@ -109,4 +109,25 @@ class ProfileGateSessionViewModelTest {
         vm.invalidateIfNotProfile(20L)
         assertNull(vm.authenticatedProfileId)
     }
+
+    @Test
+    fun `cancelling a profile added from a requested switch keeps the app behind the gate`() {
+        val vm = ProfileGateSessionViewModel()
+        vm.requestSwitchProfile()
+        vm.startAddingProfile()
+        vm.cancelAddingProfile(toSwitch = true)
+        assertEquals(true, vm.switchProfileRequested)
+
+        vm.cancelSwitchProfileRequest(10L)
+        assertEquals(10L, vm.authenticatedProfileId)
+        assertEquals(false, vm.switchProfileRequested)
+    }
+
+    @Test
+    fun `cancelling a profile added at a cold start asks for no switch`() {
+        val vm = ProfileGateSessionViewModel()
+        vm.startAddingProfile()
+        vm.cancelAddingProfile(toSwitch = true)
+        assertEquals(false, vm.switchProfileRequested)
+    }
 }

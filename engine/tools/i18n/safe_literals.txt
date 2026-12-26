@@ -7358,7 +7358,6 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	STEREO
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	UNUSED_PARAMETER
 1	protocol	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	User-Agent
-1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	VLC/3.0.20 LibVLC/3.0.20
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	VP8
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	VP9
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	abandon: $reason
@@ -7383,13 +7382,13 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	hvc1
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	live-fields
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	live-finished
-1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	mNativeTracks
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	memory pressure: the preview lets go
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	mp2v
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	mp4v
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	mpeg-2
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	mpgv
 1	protocol	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	network timeout
+1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	no answer after ${openingFor()}ms — asking once more under another player name
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	off screen: the stream is let go
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	open timeout
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	open timing: queue ${startedAt - queuedAt}ms, stop+set ${mediaSetAt - startedAt}ms,
@@ -7766,6 +7765,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mpv-cmd
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mpv-version
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mpv: $reason
+1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mpv: no answer after ${openingMs}ms — asking again under another player name
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mpv_load live=$isLive url=${HttpClient.redactUrl(url)}
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	msg-level
 2	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mute
@@ -8246,6 +8246,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/VlcFonts.kt	.cache-
 1	technical	player-core/src/main/java/tv/own/owntv/player/VlcFonts.kt	.cache/fontconfig
 1	technical	player-core/src/main/java/tv/own/owntv/player/VlcFonts.kt	subtitle fonts read in ${ms}ms: ${done.getOrDefault(false)}
+1	technical	player-core/src/main/java/tv/own/owntv/player/VlcTracks.kt	mNativeTracks
 1	log	player-core/src/main/java/tv/own/owntv/player/VolumeBoost.kt	volume boost failed: ${it.javaClass.simpleName}
 1	log	player-core/src/main/java/tv/own/owntv/player/VolumeBoost.kt	volume boost unavailable: ${it.javaClass.simpleName}
 1	log	player-core/src/main/java/tv/own/owntv/player/ZapTiming.kt	(zap key press to first frame ${it}ms)

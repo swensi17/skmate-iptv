@@ -1319,8 +1319,12 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> segundo</item>
     </plurals>
     <string name="settings_design">Diseinua</string>
-    <string name="settings_design_description">Kanalen eta erreproduzitzailearen itxura. DRM irudiaren gaineko zerrenda soila da, eta bere menutik itzultzen da.</string>
-    <string name="settings_design_failed">DRM diseinua ez da ireki, SkMate piztu da</string>
+    <string name="settings_design_description">Kanalen eta erreproduzitzailearen itxura. Edonoiz alda daiteke.</string>
+    <string name="settings_design_skmate">Bertsio arrunta</string>
+    <string name="settings_design_drm">Lite bertsioa</string>
+    <string name="settings_design_skmate_description">Atal guztiak, erreproduzitzaile txikia eta kanalen txartelak</string>
+    <string name="settings_design_drm_description">Kanalen zerrenda soila bideoaren gainean</string>
+    <string name="settings_design_failed">Lite bertsioa ez da ireki, arrunta piztu da</string>
     <string name="settings_live_layout">Zuzeneko telebistaren diseinua</string>
     <string name="settings_live_layout_description">Kategoriak orri gisa, edo beti pantailan</string>
     <string name="settings_live_layout_stage">Eszena</string>

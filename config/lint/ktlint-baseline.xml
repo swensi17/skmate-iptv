@@ -39,7 +39,7 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/MainActivity.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="208" column="27" source="standard:property-naming" />
+        <error line="209" column="27" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/OwnTVApp.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -217,7 +217,7 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/profiles/ProfileGateSessionViewModel.kt">
-        <error line="115" column="1" source="standard:final-newline" />
+        <error line="124" column="1" source="standard:final-newline" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/profiles/ProfilePictureChooser.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -395,7 +395,6 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/PanelWidthSettingsScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="523" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/ProfileSettingsRows.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -455,11 +454,11 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="2446" column="35" source="standard:wrapping" />
-        <error line="3002" column="19" source="standard:property-naming" />
-        <error line="3014" column="1" source="standard:kdoc" />
-        <error line="3020" column="19" source="standard:property-naming" />
-        <error line="3021" column="19" source="standard:property-naming" />
+        <error line="2454" column="35" source="standard:wrapping" />
+        <error line="3015" column="19" source="standard:property-naming" />
+        <error line="3027" column="1" source="standard:kdoc" />
+        <error line="3033" column="19" source="standard:property-naming" />
+        <error line="3034" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -911,7 +910,7 @@
         <error line="241" column="24" source="standard:annotation-spacing" />
     </file>
     <file name="app/src/test/java/tv/own/owntv/features/profiles/ProfileGateSessionViewModelTest.kt">
-        <error line="112" column="1" source="standard:final-newline" />
+        <error line="133" column="1" source="standard:final-newline" />
     </file>
     <file name="app/src/test/java/tv/own/owntv/features/settings/SettingsSearchRowsTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />

@@ -52,6 +52,7 @@ import tv.own.owntv.features.mobile.kit.MobileScroll
 import tv.own.owntv.features.mobile.kit.MobileText
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.lowWindow
+import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVSpinner
 import tv.own.owntv.ui.components.TvNotices
@@ -77,7 +78,9 @@ internal fun MobileAddPlaylist(import: PlaylistImport, onDone: () -> Unit, onBac
     }
     BackHandler(onBack = back)
     val form = draft
-    MobileFullPage(stringResource(R.string.setup_add_playlist), back) {
+    // A swipe must not stop a playlist that is loading, and between the steps the page itself stays.
+    val idle = view == ImportView.Idle
+    MobileFullPage(stringResource(R.string.setup_add_playlist), back, swipes = idle, slides = idle && form == null) {
         when (view) {
             is ImportView.Running -> ImportRunning(view, onBackground, back)
             is ImportView.Done -> ImportDone(view, onDone)
@@ -181,7 +184,7 @@ private const val HEAD_CHARS = 4_096
 private fun ImportPage(title: String, lines: List<String?>, spinner: Boolean = false, art: MobileArt? = null, buttons: @Composable () -> Unit) {
     MobileScroll(Modifier.fillMaxSize(), Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         if (art != null) Box(Modifier.padding(bottom = 16.dp)) { MobileArtwork(art, if (lowWindow) 96.dp else 168.dp) }
-        if (spinner) OwnTVSpinner(Modifier.padding(bottom = 16.dp), sizeDp = 40)
+        if (spinner) OwnTVSpinner(Modifier.padding(bottom = 16.dp), sizeDp = 40, color = mobileAccent)
         Text(title, style = MobileType.Title, color = StageColors.Text, textAlign = TextAlign.Center)
         lines.filterNotNull().filter { it.isNotBlank() }.distinct().forEach {
             MobileText(it, MobileType.Body, StageColors.Muted, Modifier.padding(top = 10.dp), TextAlign.Center)

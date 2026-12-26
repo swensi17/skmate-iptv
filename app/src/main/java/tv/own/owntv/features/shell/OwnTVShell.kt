@@ -893,6 +893,13 @@ fun OwnTVShell(
         }
     }
 
+    val openLite = {
+        if (!returnToPicture()) {
+            restoreFocus = true
+            onSelectSection(MainSection.LIVE_TV)
+        }
+    }
+
     // Switch the current stream to audio-only and surface the now-playing bar in the top bar. Stop the
     // video decoder FIRST, then drop the video surface by leaving FULLSCREEN/MINI.
     val toAudioMode = {
@@ -1709,6 +1716,7 @@ fun OwnTVShell(
                                                         onEpgAddConsumed = { openEpgAdd = false },
                                                         start = settingsStart,
                                                         onStartConsumed = { settingsStart = null },
+                                                        onLite = openLite,
                                                         modifier = Modifier
                                                             .fillMaxSize()
                                                             .onFocusChanged { if (it.hasFocus) focusedLayer = ShellLayer.CONTENT }
@@ -2725,6 +2733,11 @@ fun OwnTVShell(
                         if (playlists) tv.own.owntv.features.shell.components.SettingsStart.sources() else null
                     contentFocusPending = true
                     onSelectSection(MainSection.SETTINGS)
+                }
+                override fun search() {
+                    if (playerMode == PlayerMode.FULLSCREEN) leavePictureFor(MainSection.SEARCH)
+                    contentFocusPending = true
+                    onSelectSection(MainSection.SEARCH)
                 }
                 override fun left() {
                     restoreFocus = true

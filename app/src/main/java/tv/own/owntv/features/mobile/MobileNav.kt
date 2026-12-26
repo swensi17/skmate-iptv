@@ -24,11 +24,21 @@ internal class MobileNav {
     private val pages = mutableStateListOf<MobileRoute>()
     val top: MobileRoute? get() = pages.lastOrNull()
 
+    /** The page on top and the one under it, which shows while the top one is swiped away. */
+    val shown: List<MobileRoute> get() = pages.takeLast(2)
+
+    /** The page opened last, until Back: it slides in, one that was only covered does not. */
+    var fresh: MobileRoute? = null
+        private set
+
     fun open(route: MobileRoute) {
-        if (top != route) pages.add(route)
+        if (top == route) return
+        pages.add(route)
+        fresh = route
     }
 
     fun back() {
+        fresh = null
         pages.removeLastOrNull()
     }
 

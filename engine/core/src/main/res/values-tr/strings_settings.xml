@@ -1315,8 +1315,12 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> saniye</item>
     </plurals>
     <string name="settings_design">Tasarım</string>
-    <string name="settings_design_description">Kanalların ve oynatıcının görünümü. DRM görüntünün üzerinde sade bir listedir, kendi menüsünden geri dönülür.</string>
-    <string name="settings_design_failed">DRM tasarımı açılmadı, SkMate etkin</string>
+    <string name="settings_design_description">Kanalların ve oynatıcının görünümü. İstediğiniz zaman değiştirebilirsiniz.</string>
+    <string name="settings_design_skmate">Standart sürüm</string>
+    <string name="settings_design_drm">Lite sürüm</string>
+    <string name="settings_design_skmate_description">Tüm bölümler, mini oynatıcı ve kanal kartları</string>
+    <string name="settings_design_drm_description">Videonun üzerinde sade bir kanal listesi</string>
+    <string name="settings_design_failed">Lite sürüm açılmadı, standart sürüm etkin</string>
     <string name="settings_live_layout">Canlı TV düzeni</string>
     <string name="settings_live_layout_description">Kategoriler bir panelde veya her zaman ekranda</string>
     <string name="settings_live_layout_stage">Sahne</string>
