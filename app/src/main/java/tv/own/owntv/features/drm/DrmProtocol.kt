@@ -139,6 +139,7 @@ internal sealed interface DrmAsk {
     data class PickTrack(val audio: Boolean, val id: Int?) : DrmAsk
 
     /** Where the picture goes, as shares of the page; null for the whole screen. */
+
     /** [open]: a page of the design stands over the picture. */
     data class Picture(val box: DrmBox?, val open: Boolean = true) : DrmAsk
     data class Want(val channels: List<Long>) : DrmAsk

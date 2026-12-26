@@ -27,6 +27,36 @@ private const val LOOK_MS = 10_000L
 /** A page lost twice in this time will be lost again. */
 private const val LOST_TWICE_MS = 60_000L
 
+/** The page of the design as it comes and goes: there, on its way, or put away. */
+internal class DrmPlace(private val scope: CoroutineScope) {
+    var page by mutableStateOf<DrmPage?>(null)
+        private set
+    var ready by mutableStateOf(false)
+        private set
+    private var late: Job? = null
+
+    /** Makes a page; [broken] hears why there is none, also when it is not up [within] the time. */
+    fun make(within: Long, broken: (String) -> Unit, build: () -> DrmPage) {
+        // A box without a working WebView throws right here.
+        page = runCatching(build).onFailure { Log.w(TAG, "no WebView", it) }.getOrNull()
+        if (page == null) return broken("could not be made")
+        late?.cancel()
+        late = scope.launch {
+            delay(within)
+            if (!ready) broken("not ready in time")
+        }
+    }
+
+    fun up() { ready = true }
+
+    fun drop() {
+        late?.cancel()
+        ready = false
+        page?.close()
+        page = null
+    }
+}
+
 /** One time of the design on the screen: its page, what feeds it, and the way back when it does not work. */
 internal class DrmSession(
     private val context: Context,
@@ -37,10 +67,9 @@ internal class DrmSession(
 ) {
     val shell = MutableStateFlow(DrmShell())
     var actions: DrmActions? = null
-    var page by mutableStateOf<DrmPage?>(null)
-        private set
-    var ready by mutableStateOf(false)
-        private set
+    private val place = DrmPlace(scope)
+    val page: DrmPage? get() = place.page
+    val ready: Boolean get() = place.ready
     private val start = DrmStart(context.applicationContext)
     private val rest = DrmRest(SystemClock::elapsedRealtime)
     private val memory = DrmMemory(context) { rest.asked() }
@@ -49,27 +78,41 @@ internal class DrmSession(
 
     /** The page is on its way back; what is pressed meanwhile waits for it. */
     private var waking = false
-    private var late: Job? = null
+
+    /** The app is on the screen; a page needed while it is not comes with it. */
     private var visible = true
     private var wanted = false
     private var lostAt = 0L
     private var wokeAt = 0L
 
+    private val watch = object : DrmWatch {
+        override fun plays(p: DrmPlay) {
+            rest.plays(p)
+            if (page == null && rest.needed) wake()
+        }
+
+        override fun over(on: Boolean) = rest.over(on)
+
+        override fun listed() {
+            if (!waking) return
+            waking = false
+            Log.i(TAG, "its lists are there after ${SystemClock.elapsedRealtime() - wokeAt} ms")
+            rest.kept().forEach { (name, down) -> page?.say(DrmRemote.key(name, down, false)) }
+        }
+    }
+
     fun open(vm: LiveViewModel) {
         val hands = DrmHands(
             actions = { actions!! },
-            ready = ::up,
+            ready = { start.done(); place.up() },
             failed = ::fail,
             leave = ::leave,
-            playing = ::plays,
-            open = rest::over,
-            listed = ::listed,
+            watch = watch,
             known = start.known,
         )
         feed = DrmFeed(vm, settings, shell, DrmWords(context), scope, hands)
-        // A box without a working WebView throws right here.
         if (!start.begin()) return fail("not to be tried again")
-        make(READY_WITHIN_MS) { page -> feed.start(page::say) }
+        place.make(READY_WITHIN_MS, ::fail) { DrmPage(context, { feed.start(it::say) }, feed::heard, ::fail, ::lost) }
         memory.watch()
         scope.launch {
             while (!closed) {
@@ -79,23 +122,14 @@ internal class DrmSession(
         }
     }
 
-    private fun make(within: Long, connected: (DrmPage) -> Unit) {
-        page = runCatching { DrmPage(context, connected, heard = feed::heard, broken = ::fail, lost = ::lost) }
-            .onFailure { Log.w(TAG, "no WebView", it) }.getOrNull()
-        if (page == null) return fail("could not be made")
-        late?.cancel()
-        late = scope.launch {
-            delay(within)
-            if (!ready) fail("not ready in time")
-        }
-    }
-
     fun key(e: KeyEvent): Boolean {
         val name = drmKeyOf(e.keyCode) ?: return false
+        val down = e.action == KeyEvent.ACTION_DOWN
         rest.touch()
-        if (page != null && !waking) page?.say(DrmRemote.key(name, e.isDown, e.repeatCount > 0))
-        else if (e.isDown || waking) {
-            rest.keep(name, e.isDown, e.repeatCount > 0)
+        if (page != null && !waking) {
+            page?.say(DrmRemote.key(name, down, e.repeatCount > 0))
+        } else if (down || waking) {
+            rest.keep(name, down, e.repeatCount > 0)
             wake()
         }
         return true
@@ -103,57 +137,8 @@ internal class DrmSession(
 
     /** A finger on the bare picture asks for the list, as it does with the page there. */
     fun tap() {
-        rest.keep("ok", down = true, repeat = false)
-        rest.keep("ok", down = false, repeat = false)
+        listOf(true, false).forEach { rest.keep("ok", it, repeat = false) }
         wake()
-    }
-
-    /** The page goes, the channel plays on: the picture is the app's own. */
-    private fun unload(why: String) {
-        Log.i(TAG, "the page is put away: $why")
-        drop()
-        feed.rest()
-    }
-
-    private fun wake() {
-        if (page != null || closed) return
-        waking = true
-        wanted = false
-        val from = SystemClock.elapsedRealtime()
-        wokeAt = from
-        make(BACK_WITHIN_MS) { page ->
-            Log.i(TAG, "the page is back after ${SystemClock.elapsedRealtime() - from} ms")
-            feed.again(page::say)
-        }
-    }
-
-    private fun listed() {
-        if (!waking) return
-        waking = false
-        Log.i(TAG, "its lists are there after ${SystemClock.elapsedRealtime() - wokeAt} ms")
-        rest.kept().forEach { (name, down) -> page?.say(DrmRemote.key(name, down, false)) }
-    }
-
-    private fun plays(p: DrmPlay) {
-        rest.plays(p)
-        if (page == null && rest.needed) call()
-    }
-
-    /** The system took the page's process, for memory as a rule: the design stays, the page is made anew. */
-    private fun lost() {
-        val now = SystemClock.elapsedRealtime()
-        val again = lostAt != 0L && now - lostAt < LOST_TWICE_MS
-        lostAt = now
-        if (!ready || again) return fail("renderer")
-        val open = rest.open
-        rest.over(false)
-        unload("its process is gone")
-        if (open || rest.needed) call()
-    }
-
-    /** The page is needed: at once, or when the app is on the screen again. */
-    private fun call() {
-        if (visible) wake() else wanted = true
     }
 
     fun shown(on: Boolean) {
@@ -162,25 +147,41 @@ internal class DrmSession(
         if (on && wanted) wake()
     }
 
+    /** The page goes, the channel plays on: the picture is the app's own. */
+    private fun unload(why: String) {
+        Log.i(TAG, "the page is put away: $why")
+        waking = false
+        actions?.picture(null)
+        place.drop()
+        feed.rest()
+    }
+
+    private fun wake() {
+        wanted = !visible
+        if (page != null || closed || !visible) return
+        waking = true
+        wokeAt = SystemClock.elapsedRealtime()
+        place.make(BACK_WITHIN_MS, ::fail) { DrmPage(context, { feed.again(it::say) }, feed::heard, ::fail, ::lost) }
+    }
+
+    /** The system took the page's process, for memory as a rule: the design stays, the page is made anew. */
+    private fun lost() {
+        val now = SystemClock.elapsedRealtime()
+        val twice = lostAt != 0L && now - lostAt < LOST_TWICE_MS
+        lostAt = now
+        if (!ready || twice) return fail("renderer")
+        val open = rest.open
+        rest.over(false)
+        unload("its process is gone")
+        if (open || rest.needed) wake()
+    }
+
     fun close() {
         closed = true
         memory.stop()
         start.done()
-        drop()
-    }
-
-    private fun drop() {
-        late?.cancel()
-        waking = false
-        ready = false
         actions?.picture(null)
-        page?.close()
-        page = null
-    }
-
-    private fun up() {
-        start.done()
-        ready = true
+        place.drop()
     }
 
     private fun leave() {

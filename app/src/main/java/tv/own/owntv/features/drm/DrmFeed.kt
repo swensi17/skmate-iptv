@@ -26,8 +26,8 @@ internal class DrmFeed(
     private val act: DrmHands,
 ) {
     private var say: (String) -> Unit = {}
-    private val lists = DrmLists(vm, shell, words, act.listed)
-    private val picture = DrmPicture(vm, shell, words, act.playing)
+    private val lists = DrmLists(vm, shell, words, act.watch::listed)
+    private val picture = DrmPicture(vm, shell, words, act.watch::plays)
     private val guide = DrmGuide(vm, lists::get)
     private val arrange = DrmArrange(vm, lists, scope)
 
@@ -82,7 +82,7 @@ internal class DrmFeed(
             is DrmAsk.Failed -> act.failed(ask.message)
             DrmAsk.Leave -> act.leave()
             is DrmAsk.Picture -> {
-                act.open(ask.open)
+                act.watch.over(ask.open)
                 act.actions().picture(ask.box)
             }
             is DrmAsk.Playlist -> act.actions().playlist(ask.id)

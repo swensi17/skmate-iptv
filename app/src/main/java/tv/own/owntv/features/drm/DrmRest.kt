@@ -4,7 +4,6 @@ import android.app.ActivityManager
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.res.Configuration
-import android.view.KeyEvent
 
 /** Nobody has touched the remote for this long: the viewer watches, the list is not about to be opened. */
 private const val QUIET_MS = 60_000L
@@ -69,8 +68,9 @@ internal class DrmMemory(context: Context, private val short: () -> Unit) : Comp
     @Suppress("DEPRECATION") // Boxes with older Android are told by it
     override fun onTrimMemory(level: Int) {
         // UI_HIDDEN is every press of Home, not a shortage.
-        val running = level in ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW until ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN
-        if (running || level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) short()
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW && level != ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+            short()
+        }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) = Unit
@@ -78,5 +78,3 @@ internal class DrmMemory(context: Context, private val short: () -> Unit) : Comp
     @Deprecated("Part of the older interface")
     override fun onLowMemory() = short()
 }
-
-internal val KeyEvent.isDown: Boolean get() = action == KeyEvent.ACTION_DOWN

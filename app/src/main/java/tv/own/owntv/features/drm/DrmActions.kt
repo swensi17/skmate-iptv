@@ -22,18 +22,25 @@ internal interface DrmActions {
     fun exit()
 }
 
+/** What the design's screen goes by to put the page away and to bring it back. */
+internal interface DrmWatch {
+    /** What the picture does now, whether there is a page to tell or not. */
+    fun plays(p: DrmPlay)
+
+    /** A page of the design stands over the picture, or nothing does. */
+    fun over(on: Boolean)
+
+    /** The page has its lists: the keys mean something to it. */
+    fun listed()
+}
+
 /** [actions] as they are at the moment of asking, and what the design's own screen does itself. */
 internal class DrmHands(
     val actions: () -> DrmActions,
     val ready: () -> Unit,
     val failed: (String) -> Unit,
     val leave: () -> Unit,
-    /** What the picture does now, whether there is a page to tell or not. */
-    val playing: (DrmPlay) -> Unit,
-    /** A page of the design stands over the picture, or nothing does. */
-    val open: (Boolean) -> Unit,
-    /** The page has its lists: the keys mean something to it. */
-    val listed: () -> Unit,
+    val watch: DrmWatch,
     /** The design was used before its settings were written down: it opens as it did in 2.9.20. */
     val known: Boolean,
 )
