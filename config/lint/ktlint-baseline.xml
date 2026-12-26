@@ -404,8 +404,8 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt">
-        <error line="399" column="11" source="standard:property-naming" />
-        <error line="649" column="1" source="standard:kdoc" />
+        <error line="403" column="11" source="standard:property-naming" />
+        <error line="681" column="1" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
