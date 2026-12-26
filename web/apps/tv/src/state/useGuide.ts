@@ -485,7 +485,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
           await inflight;
         },
       };
-      const result = worker ? await syncGuidesOn(worker as unknown as WorkerLike, order, { from: writer.descFrom, until: writer.descUntil }) : await syncGuides(order);
+      const result = worker ? await syncGuidesOn(worker as unknown as WorkerLike, order, { from: writer.descFrom, until: writer.descUntil, brief: kept.brief }) : await syncGuides(order);
       clearInterval(progress);
       progress = undefined;
       await inflight; // a look still reading must not undo the commit below

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BRIEF_MAX, Briefs, SLOT_MS } from "./briefs";
+import { BRIEF_FAR, BRIEF_MAX, briefText, Briefs, SLOT_MS } from "./briefs";
 import { copyGuide, GuideCache, GuideWriter } from "./cache";
 import { MemoryKv } from "./kv";
 
@@ -42,6 +42,9 @@ describe("short descriptions within a fixed size", () => {
     for (let c = 0; c < 50; c++) b.add(`c${c}`, prog(0));
     expect(b.size).toBe(300);
   });
+  it("a text cut on the way stays as it was cut", () => {
+    for (const h of [0, 9]) { const once = briefText("ж".repeat(5_000), now + h * H, now); expect(once.length).toBe(h ? BRIEF_FAR : BRIEF_MAX); expect(briefText(once, now + h * H, now)).toBe(once); }
+  });
   it("are cut to a few sentences", () => {
     const b = new Briefs(now);
     b.add("a", prog(0, "ж".repeat(5_000)));
@@ -79,6 +82,17 @@ describe("a guide on a TV with little room", () => {
     expect((await write(new Tight(40_000, false), false)).w.lost).toBe(true);
     expect((await write(new Tight(40_000, false), true)).w.lost).toBe(false);
     expect((await write(new MemoryKv(), false)).w.lost).toBe(false);
+  });
+  it("goes on in memory when not even the programmes fit beside the guide kept, instead of being thrown away", async () => {
+    const kv = new Tight(60_000, false, /^b\|/);
+    const w = new GuideWriter(kv, "p", now);
+    w.brief();
+    for (let h = 0; h < 24; h++) { for (let c = 0; c < 60; c++) w.add(`c${c}`, prog(h, `${c} ${h}`)); await w.flush(); }
+    const meta = await w.commit(new Map([["a", "c1"]]), new Map(), now, 1);
+    expect(w.spilled).not.toBeNull();
+    const c = new GuideCache(w.store, "p", meta);
+    expect(await c.describe("c1", now)).toBe("1 0");
+    expect(await c.describe("c59", now + 23 * H)).toBe("59 23");
   });
   it("moves to a store made anew together with them", async () => {
     const { w, meta } = await write(new MemoryKv(), true);

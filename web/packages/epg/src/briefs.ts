@@ -27,6 +27,12 @@ export const BRIEF_BUDGET_OLD = 1_000_000;
 /** The fallback kept beside the full ones, in case the store turns out full. */
 export const BRIEF_SPARE = 700_000;
 
+/** [desc] of a programme starting at [start], cut to what is kept of it. Cut again, it stays the same. */
+export function briefText(desc: string, start: number, now: number): string {
+  const max = start > now + SLOT_MS ? BRIEF_FAR : BRIEF_MAX;
+  return desc.length > max ? `${desc.slice(0, max - 1)}…` : desc;
+}
+
 export type FlatRows = Map<string, Array<number | string>>;
 type Slot = { chars: number; own: string[]; groups: Map<number, FlatRows> };
 
@@ -47,8 +53,7 @@ export class Briefs {
 
   add(id: string, p: Programme): void {
     if (!p.desc || p.stop <= this.now - this.back || p.start >= this.until) return;
-    const max = p.start > this.now + SLOT_MS ? BRIEF_FAR : BRIEF_MAX;
-    const cut = p.desc.length > max ? `${p.desc.slice(0, max - 1)}…` : p.desc;
+    const cut = briefText(p.desc, p.start, this.now);
     const known = this.texts.get(cut);
     const text = known ?? cut, more = known === undefined ? text.length : 0;
     const at = slotOf(p.start);

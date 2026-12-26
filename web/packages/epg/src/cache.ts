@@ -204,7 +204,13 @@ export class GuideWriter implements GuideSink {
         await this.sweep();
         try { await put(); return; } catch (again) { if (!isQuotaError(again)) throw again; }
       }
-      if (!this.withDesc) throw e;
+      if (!this.withDesc) {
+        // Short descriptions wait for the end, the rows alone did not fit beside the guide kept: on into memory with them.
+        if (this.spilled) throw e;
+        await this.spill();
+        await this.kv.write(rows);
+        return;
+      }
       // Still full: the whole descriptions go (the old guide's too), the short ones follow at the end ([commit]).
       this.withDesc = false;
       try { await this.kv.write(rows, [prefixRange(descPrefix(this.pid))]); } catch (last) {
