@@ -1503,6 +1503,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT COUNT(*) FROM watch_history h INNER JOIN movies m ON m.id = h.itemId
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT categoryId, COUNT(*) AS itemCount FROM movies
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT categoryId, COUNT(*) AS itemCount FROM movies WHERE sourceId = :sourceId AND categoryId IS NOT NULL GROUP BY categoryId
+1	technical	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT categoryId, posterUrl, MIN(sortOrder) AS place FROM movies
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT id, sourceId, categoryId, name, year, remoteId, sortOrder, canonicalTitle,
 10	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT m.* FROM movies m
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT m.* FROM movies m INNER JOIN favorites f ON f.itemId = m.id AND f.mediaType = 'MOVIE'
@@ -1527,6 +1528,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE m.sourceId IN (:sourceIds) AND h.itemId IS NULL ORDER BY f.addedAt DESC LIMIT :limit
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE sourceId = :sourceId AND id IN
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE sourceId = :sourceId AND titleSignature IN (:titleSignatures)
+1	technical	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE sourceId IN (:sourceIds) AND categoryId IS NOT NULL AND posterUrl LIKE 'http%' GROUP BY categoryId
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE sourceId IN (:sourceIds) AND categoryId IS NOT NULL GROUP BY categoryId
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	titleSignature, parsedYear, providerLanguage, qualityRank, advertisedCapabilities FROM movies
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/PlaybackPrefsDao.kt	AND audioLang IS NULL AND subtitleLang IS NULL
@@ -7325,7 +7327,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePlayerChoice.kt	%02x
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePlayerChoice.kt	SHA-256
 1	preference-key	player-core/src/main/java/tv/own/owntv/player/LivePlayerChoice.kt	live_player_channel
-2	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	\0
+1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	\0
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	$channels.0
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${channels - 1}.1
 2	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${h}p
@@ -7594,7 +7596,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	archive didn't start on hardware
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	archive stalled for ${now - stillSince}ms at ${pos}ms
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	attachSurface
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	audio
+2	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	audio
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	audio drained ${"%.1f".format(vfps / cfps)}× too fast
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	audio filters: ${getPropertyString("af").orEmpty().ifEmpty { "none" }}
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	audio output produced no sound
@@ -7846,6 +7848,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	tls-verify
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	tone-mapping
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$i/codec
+1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$i/demux-channel-count
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$i/demux-fps
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$i/demux-h
 2	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$i/id
@@ -8099,6 +8102,47 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/SmartBuffer.kt	gib
 1	technical	player-core/src/main/java/tv/own/owntv/player/SmartBuffer.kt	kib
 1	technical	player-core/src/main/java/tv/own/owntv/player/SmartBuffer.kt	mib
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	$name $nth
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	${i + 1}
+3	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	AAC
+2	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	DTS
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	Dolby AC-4
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	Dolby Atmos
+4	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	Dolby Digital
+4	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	Dolby Digital+
+3	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	Dolby TrueHD
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	FLAC
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	MP3
+3	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	MPEG
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	Opus
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	Vorbis
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	a/52
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	a/52 b
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	a52
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	aac
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	ac-3
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	ac3
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	ac4
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	audio/
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	dts
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	e-ac3
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	eac3
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	eac3-joc
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	ec-3
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	flac
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	mlp
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	mp2
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	mp3
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	mp4a
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	mpeg
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	mpeg aac
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	mpga
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	opus
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	true-hd
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	truehd
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	vnd.dts
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	vorbis
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	·
 3	empty	player-core/src/main/java/tv/own/owntv/player/StartBuffer.kt	\0
 1	technical	player-core/src/main/java/tv/own/owntv/player/StartBuffer.kt	%02x
 1	technical	player-core/src/main/java/tv/own/owntv/player/StartBuffer.kt	,

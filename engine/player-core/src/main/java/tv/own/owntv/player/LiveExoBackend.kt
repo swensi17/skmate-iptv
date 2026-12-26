@@ -340,10 +340,20 @@ internal class LiveExoBackend(
     val audioFormat: Format? get() = player?.audioFormat
 
     /** The sound tracks as the player panel lists them; the id is the track's place in this list. */
-    fun audioTracks(): List<TrackOption> = audioRefs().mapIndexed { i, (group, track) ->
-        val f = group.getTrackFormat(track)
-        val label = f.label ?: f.language?.let { java.util.Locale.forLanguageTag(it).displayLanguage.ifEmpty { it } }
-        TrackOption(label ?: "${i + 1}", i, group.isTrackSelected(track), lang = f.language, playable = group.isTrackSupported(track))
+    fun audioTracks(): List<TrackOption> {
+        val refs = audioRefs()
+        val formats = refs.map { (group, track) -> group.getTrackFormat(track) }
+        val names = SoundTrackText.distinct(
+            formats.map { f -> f.label ?: f.language?.let { java.util.Locale.forLanguageTag(it).displayLanguage.ifEmpty { it } } },
+        )
+        return refs.mapIndexed { i, (group, track) ->
+            val f = formats[i]
+            TrackOption(
+                names[i], i, group.isTrackSelected(track), lang = f.language, typeIndex = i,
+                playable = group.isTrackSupported(track),
+                detail = SoundTrackText.detail(f.sampleMimeType, f.channelCount),
+            )
+        }
     }
 
     fun selectAudio(id: Int) {
