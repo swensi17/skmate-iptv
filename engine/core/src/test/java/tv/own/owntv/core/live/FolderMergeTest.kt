@@ -18,4 +18,28 @@ class FolderMergeTest {
         val merged = mergeFoldersByName(listOf(1L to "A", 2L to "B"))
         assertEquals(mapOf(1L to listOf(1L), 2L to listOf(2L)), merged)
     }
+
+    @Test
+    fun aFolderIsShownUnderTheFirstOfItsName() {
+        val merged = mapOf(1L to listOf(1L, 11L))
+        assertEquals(1L, railFolderId(merged, 11L))
+        assertEquals(1L, railFolderId(merged, 1L))
+        assertEquals(5L, railFolderId(merged, 5L))
+    }
+
+    @Test
+    fun anotherPlaylistNeverKeepsTheFormerOnesFolder() {
+        val second = listOf(11L to "news ", 12L to "Films")
+        assertEquals(LiveKey.Folder(11L), folderAfterSwitch(LiveKey.Folder(1L), "News", second))
+        assertEquals(LiveKey.All, folderAfterSwitch(LiveKey.Folder(2L), "Kids", second))
+        assertEquals(LiveKey.All, folderAfterSwitch(LiveKey.Folder(3L), null, second))
+    }
+
+    @Test
+    fun aFolderStillOnScreenAndTheFixedOnesStay() {
+        val both = listOf(1L to "News", 11L to "News")
+        assertEquals(LiveKey.Folder(11L), folderAfterSwitch(LiveKey.Folder(11L), "News", both))
+        assertEquals(LiveKey.Favorites, folderAfterSwitch(LiveKey.Favorites, null, both))
+        assertEquals(LiveKey.Custom(4L), folderAfterSwitch(LiveKey.Custom(4L), null, both))
+    }
 }

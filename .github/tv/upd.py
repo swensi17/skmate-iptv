@@ -124,14 +124,17 @@ def c_spoilt():
     ok('spoilt: a good file replaces it',ver()==TO,'downloads',len(served())-n); 
     if ver()==TO: after()
 def c_empty(): mode(cut=.000001); card(); see('Не удалось|пуст',60); shot('empty'); works('nothing came'); mode(); press('^Попробовать ещё раз'); time.sleep(3); accept() or (press('^Установить',60) and accept()); after()
+def asks():
+    # the answer kept from the starts before is let go: this start asks, as the first one three hours later does
+    sh(f'rm -f {D}/files/update-answer.json')
 def refused(code,bad=False):
     # GitHub's API refuses this address: the version, the file and its sum come from the ordinary pages
-    mode(api=code); n=len(open('up/hub.log').read()); ok(f'{case}: offered though the API says {code}',card()); shot(case+'-card'); log=open('up/hub.log').read()[n:]; ok(f'{case}: the API was asked and refused, the pages answered',f'refused {code}' in log and 'page latest' in log and 'page sums' in log,log[-300:])
+    asks(); mode(api=code); n=len(open('up/hub.log').read()); ok(f'{case}: offered though the API says {code}',card()); shot(case+'-card'); log=open('up/hub.log').read()[n:]; ok(f'{case}: the API was asked and refused, the pages answered',f'refused {code}' in log and 'page latest' in log and 'page sums' in log,log[-300:])
     ok(case+': downloaded',press('^Установить',90)); accept(); ok(case+': the x86_64 file',f'v{TO}-x86_64.apk' in served()[-1]); after()
 def c_api403(): refused(403)
 def c_api429(): refused(429)
 def c_apibad():
-    mode(api=403,bad=True); card(); r=press('^Установить',45); shot('apibad'); ok('a file that does not match its published sum is not offered',not r); works('a spoilt file by the pages')
+    asks(); mode(api=403,bad=True); card(); r=press('^Установить',45); shot('apibad'); ok('a file that does not match its published sum is not offered',not r); works('a spoilt file by the pages')
 still(True); sh('settings put secure install_non_market_apps 1; settings put global hide_error_dialogs 1; pm disable-user --user 0 com.google.android.apps.photos'); adb('install',OLD); __import__('subprocess').run(['bash','.github/tv/tvpref.sh']); sh(f'cmd package compile -m speed-profile -f {P}'); start(); time.sleep(20)
 w=subprocess.run(['python3','.github/tv/drive.py','http://10.0.2.2:8000/rich.m3u'],capture_output=True,text=True); say('walk',w.returncode,w.stdout[-200:]); still(True); time.sleep(40)
 from feat import store

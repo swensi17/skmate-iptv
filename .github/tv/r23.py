@@ -12,48 +12,62 @@ def onlist(): r=dump(); return r is not None and find(r,'^(Ваши каналы
 def panel(): r=dump(); return 0 if r is None else sum(1 for n in r.iter('node') if re.match(NAMES,label(n)))
 def last(): o=[l for l in srv() if ' open ' in l]; return int(o[-1].split(' ')[2]) if o else -1
 def name(i): return ['Первый канал','Россия 1 HD','Матч ТВ','ТНТ4 HD'][i%4]+f' {i+1}'
-def rows(): r=dump() or dump(); return [] if r is None else [label(n).split('|')[0] for n in r.iter('node') if label(n)!='|']
+def still_dump():
+    # a picture that is still loading keeps the helper from reading the screen
+    for i in range(5):
+        r=dump()
+        if r is not None: return r
+        time.sleep(3)
+def rows(): r=still_dump(); return [] if r is None else [label(n).split('|')[0] for n in r.iter('node') if label(n)!='|']
 def presses(tag):
     start(); key(20,20,wait=2.5); time.sleep(3); key(23,wait=6); a=onlist(); snap(tag+'-1'); key(23,wait=6); b=onlist(); snap(tag+'-2'); say(tag,'list after the first OK',a,'after the second',b); return a,b
+def to(*path):
+    for want in path:
+        found=False
+        for i in range(90):
+            t=title(focused())
+            if re.search(want,t): found=True; break
+            key(20,wait=.3)
+        say('row',want,found,t[:80])
+        if want!=path[-1]: key(23,wait=4)
+    return found
 def okwin():
     fresh(U+'pl.m3u'); usual=presses('ok-usual'); ok('OK, nothing chosen: the window first, as in 2.9.21',usual==(True,False),usual)
     flag('live_preview',False); ok('OK without the window: full screen at once, as in 2.9.21',presses('ok-nowindow')[0] is False); flag('live_preview',True)
     flag('player_panel_dwell',True); ok('OK with auto-switch: full screen at once, as in 2.9.21',presses('ok-dwell')[0] is False)
     store('live_keys','OK=CHANNEL_LIST')
     def inpanel(tag):
-        full(); key(23,wait=4); a=panel(); key(20,20,wait=.5); m=len(srv()); key(23,wait=5); b=panel(); o=opens(m); snap(tag+'-1'); key(23,wait=4); c=panel(); snap(tag+'-2'); say(tag,'rows',a,b,c,o); return a>4,b>4,c>4,bool(o)
+        full(); a=panel()
+        if a<5: key(23,wait=4); a=panel()
+        key(20,20,wait=.5); m=len(srv()); key(23,wait=5); b=panel(); o=opens(m); snap(tag+'-1'); key(23,wait=4); c=panel(); snap(tag+'-2'); say(tag,'rows',a,b,c,o); return a>4,b>4,c>4,bool(o)
     x=inpanel('panel-usual'); ok('player list: OK puts it away',x[0] and not x[1],x); store('live_keys','')
     flag('player_panel_dwell',False); ok('auto-switch off, the window on: window, then full screen',presses('ok-again')==(True,False))
     if OLD: return
     # found: under its row, on the mini player's page and by the search
-    def to(*path):
-        for want in path:
-            found=False
-            for i in range(70):
-                t=title(focused())
-                if re.search(want,t): found=True; break
-                key(20,wait=.3)
-            say('row',want,found,t[:80])
-            if want!=path[-1]: key(23,wait=4)
-        return found
     goto(SET); key(*[19]*15,wait=.3); a=to('^Вид экрана','^Предпросмотр эфира'); t=texts(snap('ok-row')); ok('the row says what the first and the second OK do',a and 'Первый OK: в окне справа' in t,t[-400:])
-    goto(SET); key(*[19]*15,wait=.3); a=to('^Плеер|^Настройки плеера','^Мини-плеер'); key(23,wait=4); t=texts(snap('ok-mini')); ok('the mini player page says where the window beside the list is','Вид экрана › Каналы в списке' in t and 'Предпросмотр эфира' in t,t[-500:])
+    goto(SET); key(*[19]*15,wait=.3); a=to('^Настройки плеера','^Мини-плеер'); key(23,wait=4); t=texts(snap('ok-mini')); ok('the mini player page says where the window beside the list is','Вид экрана › Каналы в списке' in t and 'Предпросмотр эфира' in t,t[-500:])
     goto(SET); press('^Поиск',10); key(23,wait=2); sh("input text 'mini'"); time.sleep(3); key(66,wait=3); t=texts(snap('ok-search')); ok('found by "mini": the window, the auto-switch and the mini player',all(w in t for w in ('Предпросмотр эфира','Автопереключение канала в списке','Мини-плеер','Вид экрана › Каналы в списке')),t[:600])
 def back():
     fresh(U+'pl.m3u')
     def here(tag,n):
-        f=focused(); snap(tag); ok(f'{tag}: the list stands on the channel that plays',name(n) in f,name(n),'|',f[:120])
+        for i in range(5):
+            f=focused()
+            if name(n) in f: break
+            time.sleep(3)
+        snap(tag); ok(f'{tag}: the list stands on the channel that plays',name(n) in f,name(n),'|',f[:120])
     def leave():
         for i in range(3):
             key(4,wait=3)
             if onlist(): return
     full(); key(*[166]*37,wait=.35); time.sleep(6); n=last(); say('zapped to',name(n)); leave(); here('back-zapped',n)
-    # away through the menu and back into the channels
-    to_rail(7); key(23,wait=5); say('away',texts(dump())[:80])
-    for i in (1,0,2,3):
-        to_rail(i); key(23,wait=5)
-        if onlist(): break
-    say('menu place',i); time.sleep(2); here('back-menu',n)
+    # the settings and back, another section and back, the choice of the viewer and back
+    away(-2); say('away',texts(still_dump())[:120])
+    for i in range(4):
+        if onlist() and re.search(NAMES,focused()): break
+        key(4,wait=3)
+    here('back-settings',n)
+    away(1); say('away',texts(still_dump())[:120]); snap('away-section'); away(0); here('back-section',n)
+    away(-1); say('away',texts(still_dump())[:80]); key(23,wait=10); here('back-profile',n)
     start(); here('back-restart',n)
     # out in the same moment as the switch
     key(23,wait=5); key(23,wait=5) if onlist() else None; sh('input keyevent 166 166 166 166 166'); time.sleep(.2); leave(); time.sleep(4); here('back-quick',last())
@@ -90,16 +104,20 @@ def same():
         if category('Новости'): b=seen(18); snap('same-news-'+who); ok(f'{who}: a group of the same name too',only(b,who) and len(b)==6*len(who),len(b),sorted(b)[:12])
         else: say('no group on the screen')
         full(); m=len(srv()); key(*[166]*15,wait=1.2); time.sleep(4); o={int(l.split(' ')[1]) for l in opens(m)}; base={'А':range(12),'Б':range(100,112),'АБ':[*range(12),*range(100,112)]}[who]; ok(f'{who}: channel keys stay within it',bool(o) and o<=set(base),sorted(o))
-    # switched while the app is open, there and back
-    for want,who in (('Плейлист А','А'),('Плейлист Б','Б'),('Все плейлисты','АБ'),('Плейлист А','А')):
-        if want=='Плейлист А' and who=='А': start()
-        r=dump(); n=None if r is None else find(r,'^(Все плейлисты|Плейлист [АБВ])')
-        if n is None: say('no switch on the screen',texts(r)[:200]); ok('the switch is there',False); break
-        tap(n); r=dump(); q=[x for x in r.iter('node') if re.match('^'+want,label(x))]; snap('same-pick'); n=q[-1] if q else None
-        if n is None: say('not in the list',want); continue
-        tap(n); time.sleep(3)
-        if not onlist(): key(4,wait=3)
-        snap('same-open-'+who); a=seen(); ok(f'switched to {want}: nothing of the others',only(a,who),len(a),sorted(a)[:4])
+    # another playlist chosen in the settings while a group of the same name is open, there and back
+    long('default_source_id',ids[0]); start(); category('Новости'); a=seen(18); ok('open group: of А',only(a,'А') and len(a)==6,sorted(a)[:12])
+    for want,who in (('Плейлист Б','Б'),('Все плейлисты','АБ'),('Плейлист А','А'),('Плейлист Б','Б')):
+        away(-2); key(*[19]*15,wait=.3); to('^Плейлисты и EPG','^Плейлисты','^Показывать каналы'); key(23,wait=3); r=still_dump(); q=[x for x in r.iter('node') if re.match('^'+want,label(x))]; snap('same-pick')
+        if not q: ok('the choice is there: '+want,False,texts(r)[:300]); break
+        tap(q[-1]); time.sleep(2)
+        for i in range(6):
+            if onlist(): break
+            key(4,wait=2.5)
+        time.sleep(4); snap('same-open-'+who); a=seen(18); ok(f'switched to {want} with a group open: that group of its own',only(a,who) and len(a)==6*len(who),len(a),sorted(a)[:12])
+    # the guide over the same group of all the playlists
+    flag('guide_show_empty',True); long('default_source_id',-1); start(); category('Новости'); a=seen(18); ok('АБ: the group in the list',only(a,'АБ') and len(a)==12,len(a))
+    if press('^Вид телегида',10): time.sleep(6); snap('same-guide'); a=seen(18); ok('АБ: the same group in the guide',only(a,'АБ') and len(a)==12,len(a),sorted(a))
+    else: ok('the guide opens',False)
 def films():
     for k,nm in ((2,'films'),(3,'series')):
         fresh(U+'only.m3u',k,nm); r=count(); good=lambda r: r['channels']==0 and (r['movies']==12 if k==2 else r['series']>0); ok(nm+': none of it is a channel',good(r),r)
@@ -138,6 +156,8 @@ def sets():
 def picture(): return cv2.imdecode(np.frombuffer(adb('exec-out','screencap -p',out=True),np.uint8),1)
 def hour(minutes=60):
     # the guide, switching, the archive, sleep and waking on 1 GB of memory, in one run of the app
+    # the emulator gives a new system more than it is asked for: what is over 1 GB is taken away for good
+    over=int(sh('grep MemTotal /proc/meminfo').split()[1])//1024-1000; say('over 1 GB',over,sh(f'mkdir -p /data/local/hog; mount -t tmpfs -o size={over+20}m tmpfs /data/local/hog && dd if=/dev/zero of=/data/local/hog/z bs=1048576 count={over} 2>&1 | tail -1') if over>30 else ''); start()
     say(sh('grep -E "MemTotal|MemAvailable" /proc/meminfo')); store('live_keys','OK=GUIDE,LEFT=REWIND,RIGHT=FORWARD'); sh('logcat -c -b crash; logcat -c'); full(); t0=time.time(); pids=[sh(f'pidof {P}')]; mem=[]; n=0; lost=0
     while time.time()-t0<minutes*60:
         n+=1
@@ -145,14 +165,16 @@ def hour(minutes=60):
         key(*[21]*5,wait=1); time.sleep(8); key(*[22]*6,wait=1); time.sleep(4)
         key(23,wait=5); key(*[20]*10,wait=.4); key(*[22]*5,wait=.4); key(*[21]*5,wait=.4); shot(f'h-{n:02d}-guide') if n%4==1 else None; key(4,wait=4)
         key(223,wait=1); time.sleep(20); key(224,wait=1); key(82,wait=1) if 'mShowingLockscreen=true' in sh('dumpsys window') else None; time.sleep(7)
-        p=sh(f'pidof {P}'); m=sh(f'dumpsys meminfo {P} | grep -m1 -E "TOTAL"').split(); a=sh('grep MemAvailable /proc/meminfo').split(); mem.append(int(m[1]) if len(m)>1 and m[1].isdigit() else 0)
+        p=sh(f'pidof {P}'); say('  after waking on the list') if onlist() else None; m=sh(f'dumpsys meminfo {P} | grep -m1 -E "TOTAL"').split(); a=sh('grep MemAvailable /proc/meminfo').split(); mem.append(int(m[1]) if len(m)>1 and m[1].isdigit() else 0)
         top=on(); say(f'{(time.time()-t0)/60:.0f} min, round {n}: pid',p,'PSS MB',mem[-1]//1024,'free MB',int(a[1])//1024 if len(a)>1 else '?','on top',top); shot(f'h-{n:02d}') if n%4==1 else None
         if p!=pids[-1]:
             pids.append(p); lost+=1; say('  the app was started anew',sh("logcat -d | grep -aE 'lowmemorykiller|am_kill|Killing|am_proc_died' | grep "+P+" | tail -3")[:500])
-        if not top or onlist() or not p: say('  back to the picture'); full()
-        else:
-            for i in range(2):
-                if onlist(): full()
+        # back to the picture as the viewer does it, never by a new start
+        if not top or not p: say('  opened again'); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(14)
+        for i in range(3):
+            if not onlist(): break
+            key(23,wait=6)
+        else: say('  still on the list',focused()[:100])
     ok('hour: rounds done',n>5,n); ok('hour: one run of the app from start to end',lost==0,pids); anr=sh(f"logcat -d -b events | grep -a am_anr | grep {P} | head -3"); ok('hour: it never stopped answering',not anr,anr); half=mem[len(mem)//3:]; ok('hour: memory does not keep growing',len(half)>3 and half[-1]<half[0]*1.25+20000,[x//1024 for x in mem]); store('live_keys','')
 def longhour(): fresh(U+'rich.m3u'); time.sleep(40); hour()
 still(True); sh('wm size 1920x1080; wm density 285'); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(20)

@@ -56,9 +56,9 @@ def versions():
     hosts('api.github.com'); sh(f'pm grant {P} android.permission.WRITE_EXTERNAL_STORAGE'); start(); key(4,wait=2) if see('^Обновить сейчас',6) else None
     if not goto(SET): ok('versions: settings',False); return
     key(*[19]*15,wait=.3)
-    for want in ('Приложение','Другие версии'):
+    for want in ('Общие настройки|Приложение','Другие версии'):
         for i in range(30):
-            if want in title(focused()): break
+            if re.search(want,title(focused())): break
             key(20,wait=.4)
         key(23,wait=4)
     a=see('^2.9.20',40); r=snap('ver-list'); t=texts(r); ok('versions: the list is read off the pages',bool(a) and '2.9.19' in t,t[:300])

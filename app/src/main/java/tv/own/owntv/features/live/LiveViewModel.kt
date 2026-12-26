@@ -92,6 +92,8 @@ import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.core.live.LiveTimeshift
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.live.afterSwitch
+import tv.own.owntv.core.live.railFolderId
 import tv.own.owntv.features.search.positionOf
 import tv.own.owntv.core.live.forLive
 import tv.own.owntv.core.live.isChannelVisible
@@ -1427,6 +1429,20 @@ class LiveViewModel(
             }
         }
         categoryRestored = categoryRestore
+        // Another playlist, or all of them: the folder on screen is that choice's own, never the former one's.
+        viewModelScope.launch {
+            ctx.map { it.sourceIds }.distinctUntilChanged().drop(1).collectLatest { ids ->
+                val key = _selected.value
+                val own = categoryDao.afterSwitch(key, ids, MediaType.LIVE)
+                if (own != key && _selected.value == key) select(own)
+            }
+        }
+        viewModelScope.launch {
+            mergedFolders.collect { merged ->
+                val key = _selected.value as? LiveKey.Folder ?: return@collect
+                select(LiveKey.Folder(railFolderId(merged, key.id)))
+            }
+        }
         // Standing on a fixed category the viewer hid (All channels, where the screen starts, included): Favourites
         // when it has channels, else the first group, so the list never shows one that is not there. After the
         // restore above, so a remembered category that is still listed is kept.
@@ -1532,7 +1548,7 @@ class LiveViewModel(
     suspend fun revealChannel(channel: ChannelEntity): Boolean {
         val opened = _selected.value to _search.value.trim()
         val group = channel.categoryId?.let { id ->
-            LiveKey.Folder(mergedFolders.value.entries.firstOrNull { id in it.value }?.key ?: id)
+            LiveKey.Folder(railFolderId(mergedFolders.value, id))
         }
         val others = if (lockedKey == null) listOfNotNull(zapList.key.value, group, LiveKey.All) else emptyList()
         val lists = listOf(opened) + (listOf(opened.first) + others).map { it to "" }
@@ -2472,8 +2488,16 @@ class LiveViewModel(
         viewModelScope.launch { settings.setLastLiveWatched(key?.let { watchedRecord(channel.id, it) }.orEmpty()) }
     }
 
-    private suspend fun watchedKeyFor(channelId: Long): LiveKey? =
-        watchedKey(settings.lastLiveWatched.first(), channelId)
+    private suspend fun watchedKeyFor(channelId: Long): LiveKey? {
+        val key = watchedKey(settings.lastLiveWatched.first(), channelId)
+        if (key !is LiveKey.Folder) return key
+        // The playlists on screen may have changed since: the folder can stand in the rail under another one's id,
+        // known once the rail is built. Opened by its own id it listed one playlist's part under a wrong name.
+        kotlinx.coroutines.withTimeoutOrNull(RULES_WAIT_MS) {
+            railItems.first { list -> list.any { it.key is LiveKey.Folder } }
+        }
+        return LiveKey.Folder(railFolderId(mergedFolders.value, key.id))
+    }
 
     /** [ensurePlaying] without forgetting the zap press: the tune a CH+/- step opens, timed from that press. */
     private fun startTune(channel: ChannelEntity) {

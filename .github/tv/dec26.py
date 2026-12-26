@@ -42,7 +42,7 @@ def names():
     r=dump(); return [] if r is None else [label(n).split('|')[0] for n in r.iter('node') if re.search(r'(Первый канал|Россия 1 HD|Матч ТВ|ТНТ4 HD|который не помещается.*) ?\d+[|]',label(n))]
 PLACE={'Избранное':0,'Общие':4}
 def category(name):
-    key(21,wait=3); n=find(dump(),'^'+name+'[|]')
+    key(21,wait=3); r=dump() or dump() or dump(); n=None if r is None else find(r,'^'+name+'[|]')
     if n is not None: tap(n); time.sleep(3); return True
     # the player's column has no names for the helper: by its place, then the name over the list
     key(*[19]*14,wait=.3); key(*[20]*PLACE[name],wait=.4); key(23,wait=4); r=snap('cat-'+str(PLACE[name])); t='' if r is None else texts(r); say('category',t[:60])
@@ -99,11 +99,19 @@ def films():
     say('focus',focused()); key(23,wait=6); r=snap('films-titles'); f=focused(); say('focus',f); ok('films: inside are the films, the cursor on one',re.search('Фильм|кино',f) is not None and 'фильмов' not in f,f)
     key(20,22,wait=1); snap('films-moved'); key(4,wait=4); snap('films-back'); f=focused(); ok('films: Back leads to the same folder','Фильмы 2' in f,f); key(4,wait=4); snap('films-out'); say('app',on(),focused())
 RAIL=[21]
+def away(pos):
+    # down the side menu without a new start: the menu is as long as the playlist makes it, so the settings are counted from its foot
+    key(*RAIL*4,wait=1.2)
+    if pos<0: key(*[20]*14,wait=.3); key(*[19]*(-1-pos),wait=.6)
+    else: key(*[19]*14,wait=.3); key(*[20]*pos,wait=.6)
+    key(23,wait=6)
 def goto(name):
     # the closed menu is icons without names: the place first, then the name of what has opened
-    places={'Фильмы':(2,1,3)}.get(name,(6,5,7,4,8))
+    places={'Фильмы':(2,1,3),'Сериалы':(1,2,3,4)}.get(name,(-2,-2,-3))
     for n in places:
-        start(); key(*RAIL*4,wait=1.2); key(*[19]*9,wait=.4); key(*[20]*n,wait=.5); key(23,wait=5); r=dump() or dump() or dump(); t='' if r is None else texts(r)
+        start(); r=dump(); 
+        if r is not None and find(r,'^Кто смотрит'): key(23,wait=8)
+        away(n); r=dump() or dump() or dump(); t='' if r is None else texts(r)
         if re.search('(^|[/|] ?)('+name+')([|]|$| )',t if name==SET else t[:400]): return True
         say('  place',n,'is',t[:160],'...',t[-260:])
     snap('goto-lost'); return False
