@@ -46,13 +46,15 @@ internal class DrmLists(
     fun keyOf(category: String): LiveKey? = rails[category]?.key
 
     /** The playlist's and the viewer's own categories, in their order. */
-    fun own(): List<String> = rails.filterValues { it.key is LiveKey.Folder || it.key is LiveKey.Custom }.keys.toList()
+    fun own(): List<String> =
+        rails.filterValues { it.key is LiveKey.Folder || it.key is LiveKey.Custom }.keys.toList()
 
     @OptIn(FlowPreview::class)
     suspend fun run(say: (String) -> Unit) {
         val outside = shell.map { it.playlists to it.loading }.distinctUntilChanged()
-        combine(vm.listsChanged, vm.favoriteIds, vm.recentlyWatched, outside, again) { lists, favourites, recent, state, n ->
-            listOf(lists, favourites, recent.map { it.id }, state, n)
+        val recent = vm.recentlyWatched.map { list -> list.map { it.id } }
+        combine(vm.listsChanged, vm.favoriteIds, recent, outside, again) { all, favourites, last, state, n ->
+            listOf(all, favourites, last, state, n)
         }.debounce(REST_MS).collectLatest { tell(say) }
     }
 

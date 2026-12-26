@@ -12,12 +12,16 @@ import tv.own.owntv.features.live.LiveViewModel
 private const val READ_WITHIN_MS = 5_000L
 
 /** Channels and categories put elsewhere or hidden, by the same means as on the app's own channels screen. */
-internal class DrmArrange(private val vm: LiveViewModel, private val lists: DrmLists, private val scope: CoroutineScope) {
+internal class DrmArrange(
+    private val vm: LiveViewModel,
+    private val lists: DrmLists,
+    private val scope: CoroutineScope,
+) {
     /** False when [ask] is about something else. */
     fun heard(ask: DrmAsk): Boolean {
         when (ask) {
-            is DrmAsk.Move -> scope.launch { move(ask) }
-            is DrmAsk.MoveCategory -> scope.launch { moveCategory(ask) }
+            is DrmAsk.Move -> lists.keyOf(ask.category)?.let { scope.launch { move(ask, it) } }
+            is DrmAsk.MoveCategory -> lists.keyOf(ask.category)?.let { scope.launch { moveCategory(ask, it) } }
             is DrmAsk.Hide -> lists[ask.channel]?.let(vm::hideChannel)
             is DrmAsk.HideCategory -> lists.keyOf(ask.category)?.let(vm::hideCategory)
             else -> return false
@@ -25,9 +29,9 @@ internal class DrmArrange(private val vm: LiveViewModel, private val lists: DrmL
         return true
     }
 
-    private suspend fun move(ask: DrmAsk.Move) {
+    private suspend fun move(ask: DrmAsk.Move, key: LiveKey) {
         val channel = lists[ask.channel] ?: return
-        vm.enterMoveMode(channel, lists.keyOf(ask.category) ?: return)
+        vm.enterMoveMode(channel, key)
         val now = withTimeoutOrNull(READ_WITHIN_MS) { vm.moveState.filterNotNull().first() } ?: return
         val to = placeFor(now.items.map { it.id }, now.activeIndex, ask.before)
         vm.move(now.activeIndex, to)
@@ -35,15 +39,17 @@ internal class DrmArrange(private val vm: LiveViewModel, private val lists: DrmL
         lists.reread()
     }
 
-    private suspend fun moveCategory(ask: DrmAsk.MoveCategory) {
-        val key: LiveKey = lists.keyOf(ask.category) ?: return
+    private suspend fun moveCategory(ask: DrmAsk.MoveCategory, key: LiveKey) {
         vm.enterCategoryMoveMode(key)
         val now = withTimeoutOrNull(READ_WITHIN_MS) { vm.categoryMoveState.filterNotNull().first() } ?: return
         // The same list on both sides, or nothing is moved: two playlists can have categories of one name.
         val own = lists.own()
-        if (own.size != now.rows.size || own.getOrNull(now.activeIndex) != ask.category) return vm.cancelCategoryMove()
-        vm.moveCategory(now.activeIndex, placeFor(own, now.activeIndex, ask.before))
-        vm.commitCategoryMove()
+        if (own.size == now.rows.size && own.getOrNull(now.activeIndex) == ask.category) {
+            vm.moveCategory(now.activeIndex, placeFor(own, now.activeIndex, ask.before))
+            vm.commitCategoryMove()
+        } else {
+            vm.cancelCategoryMove()
+        }
     }
 }
 

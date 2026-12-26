@@ -28,6 +28,8 @@ internal class DrmHands(
     val ready: () -> Unit,
     val failed: (String) -> Unit,
     val leave: () -> Unit,
+    /** The design was used before its settings were written down: it opens as it did in 2.9.20. */
+    val known: Boolean,
 )
 
 /** What the shell knows and the design shows. */
