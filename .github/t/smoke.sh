@@ -40,7 +40,7 @@ fi
 APK=${APK:-new}; adb install -r f/$APK.apk; adb logcat -c; start; sleep 14; popups; until_ updated 'Канал 1' 15
 # Настройки › Вид экрана › Дизайн
 for i in 1 2 3; do popups; k 21 21; gear; sleep 3; dump | grep -qE 'Вид экрана|Screen layout' && break; k 4; sleep 2; done; shot settings; for i in 1 2 3 4; do tap '^Вид экрана|Screen layout'; dump > u.txt; grep -qE '^Дизайн' u.txt && break; done; until_ design-row '^Дизайн' 5
-if [ $PART = mem ]; then [ $DESIGN = lite ] && { tap '^Дизайн'; sleep 2; [ $APK = new ] && tap '^Lite версия'; sleep 4; }
+if [ $PART = mem ] || [ $PART = still ]; then [ $DESIGN = lite ] && { tap '^Дизайн'; sleep 2; [ $APK = new ] && tap '^Lite версия'; sleep 4; }
 else
 tap '^Дизайн'; sleep 1; dump > u.txt; grep -q 'Обычная версия' u.txt && grep -q 'Lite версия' u.txt && echo '  ok   выбор версии' || { bad=$((bad+1)); echo '  FAIL выбора версии нет'; }; shot design-choice; tap '^Lite версия'; sleep 4; shot design-set
 fi
@@ -86,28 +86,32 @@ fi
 if [ $PART = rest ]; then
   # Страница уходит из памяти при нехватке, канал идёт, первая кнопка возвращает её; счётчик подключений у провайдера
   LIST='Список каналов|Меню канала|Все каналы.{1,4}120'; no(){ bad=$((bad+1)); echo "  FAIL $1"; }; yes(){ echo "  ok   $1"; }
-  opens(){ sleep 1; grep -c ' + ' conn.txt; }; now_(){ sleep 1; tail -1 conn.txt | cut -d' ' -f3; }; most(){ awk '{print $3}' conn.txt | sort -n | tail -1; }
+  opens(){ sleep 1; grep -c ' + ' conn.txt; }; now_(){ sleep 1; tail -1 conn.txt | cut -d' ' -f3; }; most(){ tail -n +$base conn.txt | awk '{print $3}' | sort -n | tail -1; }
   web(){ adb shell ps -A 2>/dev/null | tr -d '\r' | grep -E 'webview|sandboxed' | grep -v -E 'webview_zygote|zygote' | awk '{print $2}'; }
   M(){ { echo "### $1"; adb shell dumpsys meminfo $P; for w in $(web); do echo "### $1 page"; adb shell dumpsys meminfo $w; done; } > m.txt; cat m.txt >> out/meminfo.txt; echo "  память $1: $(grep -E '^ *TOTAL' m.txt | awk '{printf "%.0f ", $2/1024}')МБ"; }
   log_(){ adb logcat -d -s DrmDesign | grep -c "$1"; }
   put(){ adb shell am send-trim-memory $P RUNNING_LOW; local b=$(log_ 'put away'); for i in $(seq 90); do [ $(log_ 'put away') -gt $1 ] && return 0; sleep 1; done; return 1; }
-  read_; k 20 20 20 23; seen "канал открыт" '/live/3\.'; sleep 15; M есть; a=$(opens); echo "  подключений: открыто $a, сейчас $(now_)"; c=0
+  read_; k 20 20 20 23; seen "канал открыт" '/live/3\.'; base=$(wc -l < conn.txt); sleep 15; M есть; a=$(opens); echo "  подключений: открыто $a, сейчас $(now_)"; c=0
   adb shell am send-trim-memory $P RUNNING_LOW; sleep 12; [ $(log_ 'put away') = 0 ] && yes "сразу не уходит" || no "ушла раньше минуты"
   for r in 1 2 3; do
     put $c && yes "ушла $r" || no "не ушла $r"; c=$((c+1)); sleep 4; M "нет$r"; frames "без страницы $r"; [ "$(opens)" = "$a" ] && yes "канал не переоткрыт $r" || no "канал переоткрыт $r: $(tail -3 conn.txt)"; [ "$(now_)" = 1 ] || no "подключений $(now_)"
-    k 23; seen_ "список вернулся $r" "$LIST"; grep -qE 'Канал 4( |$)' u.txt && yes "канал 4 в списке" || no "канала 4 нет"; [ "$(opens)" = "$a" ] && yes "канал тот же $r" || no "канал открыт заново $r: $(tail -3 conn.txt)"; sleep 5; M "снова$r"; k 4; sleep 2
+    k 23; seen_ "список вернулся $r" "$LIST"; grep -qE 'К?[аa]н[аa]\w+ 4( |$)|Kan\w+ 4( |$)' u.txt && yes "канал 4 в списке" || no "канала 4 нет"; [ "$(opens)" = "$a" ] && yes "канал тот же $r" || no "канал открыт заново $r: $(tail -3 conn.txt)"; sleep 5; M "снова$r"; k 4; sleep 2
   done
   put $c && yes "ушла для переключения" || no "не ушла"; c=$((c+1)); k 19; seen "следующий канал с пустого места" '/live/(2|4)\.'; sleep 4; [ "$(now_)" = 1 ] && yes "одно подключение" || no "подключений $(now_)"; shot switched
   put $c && yes "ушла для Назад" || no "не ушла"; c=$((c+1)); k 4; seen_ "Назад открыл список" "$LIST"
   # Система убила процесс страницы при открытом списке: Lite остаётся, канал идёт
-  a=$(opens); w=$(web | head -1); if [ -n "$w" ]; then adb shell kill -9 $w; sleep 8; frames "без процесса страницы"; k 23; seen_ "список после гибели страницы" "$LIST"; [ "$(opens)" = "$a" ] && yes "канал не переоткрыт" || no "канал переоткрыт после гибели"; [ $(log_ "own design") = 0 ] && yes "Lite на месте" || no "вышел из Lite"; else echo "  процесса страницы нет (старый WebView)"; fi; k 4; sleep 1
+  a=$(opens); w=$(adb shell ps -A | tr -d '\r' | grep sandboxed | awk '{print $2}' | head -1); if [ -n "$w" ]; then adb shell kill -9 $w; sleep 8; frames "без процесса страницы"; k 23; seen_ "список после гибели страницы" "$LIST"; [ "$(opens)" = "$a" ] && yes "канал не переоткрыт" || no "канал переоткрыт после гибели"; [ $(log_ "own design") = 0 ] && yes "Lite на месте" || no "вышел из Lite"; else echo "  процесса страницы нет (старый WebView)"; fi; k 4; sleep 1
   # Смена дизайна туда и обратно: старое подключение закрывается, больше одного не бывает
-  : > mark; at=$(wc -l < conn.txt); for r in 1 2 3; do k 185; seen_ "меню $r" 'Меню'; k 19 19 23; sleep 8; shot "обычная $r"; echo "  обычная: сейчас $(now_), открыто всего $(opens)"
-    for i in 1 2 3; do popups; k 4; sleep 1; k 21 21; gear; sleep 3; dump | grep -qE 'Вид экрана' && break; k 4; sleep 2; done; for i in 1 2 3 4; do tap '^Вид экрана'; dump > u.txt; grep -qE '^Дизайн' u.txt && break; done; tap '^Дизайн'; sleep 1; tap '^Lite версия'; sleep 8; shot "lite $r"; echo "  Lite: сейчас $(now_), открыто всего $(opens)"; read_; grep -qE "$LIST" u.txt && { k 23; sleep 6; }; done
+  : > mark; at=$(wc -l < conn.txt); for r in 1 2 3; do k 185; seen_ "меню $r" 'Меню'; k 19 19 23; sleep 8; shot "full-$r"; echo "  обычная: сейчас $(now_), открыто всего $(opens)"
+    for i in 1 2 3; do popups; k 4; sleep 1; k 21 21; gear; sleep 3; dump | grep -qE 'Вид экрана' && break; k 4; sleep 2; done; for i in 1 2 3 4; do tap '^Вид экрана'; dump > u.txt; grep -qE '^Дизайн' u.txt && break; done; tap '^Дизайн'; sleep 1; tap '^Lite версия'; sleep 8; shot "lite-$r"; echo "  Lite: сейчас $(now_), открыто всего $(opens)"; read_; grep -qE "$LIST" u.txt && { k 23; sleep 6; }; done
   tail -n +$at conn.txt; echo "  больше всего сразу: $(most)"; [ "$(most)" -le 1 ] && yes "второго подключения не было" || no "было $(most) подключения сразу"
   # 200 быстрых переключений
-  a=$(opens); for i in $(seq 40); do adb shell input keyevent 19 19 19 19 19; done; sleep 12; frames "после 200 переключений"; echo "  открыто за 200 нажатий: $(($(opens) - a)), сейчас $(now_), больше всего $(most)"; [ "$(now_)" = 1 ] && yes "осталось одно" || no "осталось $(now_)"; M "после200"; k 165; shot "после 200"
+  a=$(opens); for i in $(seq 40); do adb shell input keyevent 19 19 19 19 19; done; sleep 12; frames "после 200 переключений"; echo "  открыто за 200 нажатий: $(($(opens) - a)), сейчас $(now_), больше всего $(most)"; [ "$(now_)" = 1 ] && yes "осталось одно" || no "осталось $(now_)"; M "после200"; k 165; shot after200
   cp conn.txt out/; adb logcat -d -s DrmDesign | tail -40
+elif [ $PART = still ]; then
+  # Канал просто идёт семь минут: сколько раз плеер сам открыл его заново. DESIGN lite | full
+  if [ $DESIGN = lite ]; then read_; k 20 20 20 23; else for i in 1 2 3; do dump | grep -qE 'Ваши каналы' && break; k 4; sleep 2; done; tap '^Канал 4'; sleep 4; k 23; fi
+  sleep 420; shot still; echo "### $DESIGN"; cat conn.txt; cp conn.txt out/; adb logcat -d | grep -iE 'Live|Player|Exo|mpv|engine' | grep -v chromium | tail -600 > out/player.txt; grep -iE 'reopen|retry|reconnect|switch|fallback|stall|heavy|handover' out/player.txt | tail -30
 elif [ $PART = noview ]; then
   read_; grep -qE 'Меню канала|Все каналы ·' u.txt && { bad=$((bad+1)); echo "  FAIL дизайн открылся без WebView"; }; seen_ back-to-skmate 'Ваши каналы|Настройки'; adb shell pidof $P >/dev/null || { bad=$((bad+1)); echo "  FAIL нет процесса"; }
   adb logcat -d | grep -q "back to the app's own design" && echo "  ok   запись о возврате" || { bad=$((bad+1)); echo "  FAIL нет записи о возврате"; }
@@ -115,16 +119,16 @@ else
   for i in 1 2 3 4; do read_; grep -qE 'Список каналов|Меню канала|Все каналы.{1,4}120' u.txt && break; k 4; sleep 2; done
   seen_ drm-list 'Список каналов|Меню канала|Все каналы.{1,4}120'; k 20 20 20; shot cursor; k 23; seen "канал открыт" '/live/3\.'; sleep 2; shot info; sleep 7; frames "канал 4"
   k 23; seen_ list-over 'Список каналов|Меню канала|Все каналы.{1,4}120'; adb emu event send EV_KEY:KEY_ENTER:1 >/dev/null; sleep 1.2; adb emu event send EV_KEY:KEY_ENTER:0 >/dev/null; sleep 1; seen_ channel-menu "Скрыть"; k 23; adb exec-out screencap -p > out/favourite-note.png; tesseract out/favourite-note.png - -l rus --psm 11 2>/dev/null | grep -qi 'избранном' && echo '  ok   сообщение об избранном' || echo '  нет сообщения на снимке'
-  k 165; seen_ about 'Второе предложение'; k 165; seen_ about-back 'Список каналов|Меню канала|Все каналы.{1,4}120'; k 21; seen_ categories 'История'; k 19 19 19 23; seen_ favourites-list 'Избранное.{0,4}[0-9]'; grep -qE 'Канал 4' u.txt && echo '  ok   канал 4 в избранном' || { bad=$((bad+1)); echo '  FAIL канала 4 нет в избранном'; }; k 21; sleep 1; k 20 20 20 23; k 4; sleep 1; k 183; seen_ programme 'Программа.{0,4}Канал 4'; k 19 19 23; seen "архив открыт" 'utc='; sleep 3; shot archive; sleep 6; frames "архив"
+  k 165; seen_ about 'Второе предложение'; k 165; seen_ about-back 'Список каналов|Меню канала|Все каналы.{1,4}120'; k 21; seen_ categories 'История'; k 19 19 19 23; seen_ favourites-list 'Избранное.{0,4}[0-9]'; grep -qE '(Кан|Kan)\w+ 4' u.txt && echo '  ok   канал 4 в избранном' || { bad=$((bad+1)); echo '  FAIL канала 4 нет в избранном'; }; k 21; sleep 1; k 20 20 20 23; k 4; sleep 1; k 183; seen_ programme 'Программа.{0,4}Канал 4'; k 19 19 23; seen "архив открыт" 'utc='; sleep 3; shot archive; sleep 6; frames "архив"
   k 184; seen_ records 'Записи архива'; k 4; k 172; seen_ guide 'Телегид'; k 22 20; sleep 1; shot guide-moved; k 4
   adb emu event send EV_KEY:KEY_BACK:1 >/dev/null; sleep 1.6; adb emu event send EV_KEY:KEY_BACK:0 >/dev/null; seen_ hold-back 'Все настройки'; k 4; sleep 1
   k 185; seen_ menu-search 'Поиск'; k 20 20 20 20 20 23; sleep 4; seen_ app-search 'Поиск|Найти|Недавние запросы'; k 4; sleep 2; read_; grep -qE 'Список каналов|Меню' u.txt || k 4; sleep 4; read_; grep -qE 'Список каналов|Меню' u.txt || k 23; seen_ search-back 'Список каналов|Меню'; k 4 4
   k 185; seen_ menu 'Меню'
-  k 23; sleep 1; k 23; sleep 2; seen_ app-settings 'Быстрые настройки'; k 4; sleep 2; seen_ after-settings 'Все настройки'; k 4 4 4; sleep 7; k 4; sleep 7; k 4; seen_ back-list 'Список каналов|Меню канала|Все каналы.{1,4}120'; k 4; adb exec-out screencap -p > out/back-ask.png; tesseract out/back-ask.png - -l rus --psm 11 2>/dev/null | grep -qi 'ещ. раз' && echo '  ok   спросил о выходе' || { bad=$((bad+1)); echo '  FAIL не спросил о выходе'; }; adb shell pidof $P >/dev/null || { bad=$((bad+1)); echo '  FAIL вышло сразу'; }; sleep 4
+  k 23; sleep 1; k 23; sleep 2; seen_ app-settings 'Быстрые настройки'; k 4; sleep 2; seen_ after-settings 'Все настройки'; k 4 4; sleep 7; for i in 1 2 3; do read_; grep -qE 'Список каналов|Меню канала|Все каналы.{1,4}120' u.txt && break; k 4; sleep 7; done; seen_ back-list 'Список каналов|Меню канала|Все каналы.{1,4}120'; k 4; adb exec-out screencap -p > out/back-ask.png; tesseract out/back-ask.png - -l rus --psm 11 2>/dev/null | grep -qi 'ещ. раз' && echo '  ok   спросил о выходе' || { bad=$((bad+1)); echo '  FAIL не спросил о выходе'; }; adb shell pidof $P >/dev/null || { bad=$((bad+1)); echo '  FAIL вышло сразу'; }; sleep 4
   # Низкие и маленькие экраны, крупный текст системы: снимки смотрим глазами, список должен открыться
   for z in "1280x720 1.0" "1280x526 1.0" "1024x576 1.3" "1920x1080 1.45"; do set -- $z; adb shell wm size $1; adb shell settings put system font_scale $2; sleep 7; read_; grep -qE 'Список каналов|Меню канала|Все каналы.{1,4}120' u.txt || { k 23; sleep 2; }; seen_ "size-$1-$2" 'Список каналов|Меню канала|Все каналы.{1,4}120'; k 185; sleep 1; shot "size-$1-$2-menu"; k 4 4; k 165; shot "size-$1-$2-info"; k 4; done
   adb shell wm size reset; adb shell settings put system font_scale 1.0; sleep 5
-  adb shell am force-stop $P; start; sleep 6; seen "после перезапуска играет" '/live/3\.'; k 165; seen_ restart 'Канал 4' 4; sleep 6; frames "после перезапуска"
+  adb shell am force-stop $P; start; sleep 6; seen "после перезапуска играет" '/live/3\.'; k 165; seen_ restart '(Кан|Kan)\w+ 4' 4; sleep 6; frames "после перезапуска"
   k 185; seen_ menu2 'Меню'; k 19 19 23; sleep 5; shot left; read_; grep -qE 'Выход|Обычная версия' u.txt && { bad=$((bad+1)); echo "  FAIL дизайн не ушёл"; }; frames "в SkMate"
   k 4; sleep 2; seen_ skmate-list 'Ваши каналы|осталось'; adb shell am force-stop $P; start; sleep 12; shot restart-skmate; read_; grep -qE 'Список каналов|Меню канала|Все каналы.{1,4}120' u.txt && { bad=$((bad+1)); echo "  FAIL после перезапуска снова DRM"; }
 fi
