@@ -277,7 +277,6 @@ private fun PanelWidthDialog(
         }
     }
     val hint = tv.own.owntv.ui.theme.stageText(15, 500)
-    val muted = tv.own.owntv.ui.theme.StageColors.Muted
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = onDismiss,
         title = stringResource(R.string.settings_panel_width_dialog_title, sectionTitle(section)),
@@ -316,7 +315,6 @@ private fun PanelWidthDialog(
                     minimum = tv.own.owntv.core.settings.LiveStageWidths.LIVE_SHEET_MIN,
                     maximum = tv.own.owntv.core.settings.LiveStageWidths.LIVE_SHEET_MAX,
                 ) { sheetWidth = it }
-                Text(stringResource(R.string.settings_panel_width_cinematic_sheet_hint), style = hint, color = muted, modifier = Modifier.padding(horizontal = 22.mpx, vertical = 6.mpx))
             } else {
                 StepRow(stringResource(R.string.settings_panel_width_category), draft.category) { draft = draft.copy(category = it) }
                 StepRow(listLabel(section, cinematic), draft.list, maximum = PanelWidthLimits.listMax(draft.preview)) { draft = draft.copy(list = it) }
@@ -351,13 +349,11 @@ private fun PanelWidthDialog(
                     minimum = tv.own.owntv.core.settings.LiveStageWidths.LIVE_SHEET_MIN,
                     maximum = tv.own.owntv.core.settings.LiveStageWidths.LIVE_SHEET_MAX,
                 ) { stageDraft = stageDraft.copy(sheet = it) }
-                Text(stringResource(R.string.settings_panel_width_live_sheet_hint, *NO_ARGS), style = hint, color = muted, modifier = Modifier.padding(horizontal = 22.mpx, vertical = 6.mpx))
             }
             if (showDetailsHeight) {
                 // Below the total on purpose: it takes no part in the row's 100%.
                 tv.own.owntv.ui.stage.StagePopupDivider()
                 StepRow(stringResource(R.string.settings_panel_width_details_height), detailsHeight, minimum = 0, maximum = CINEMATIC_DETAILS_MAX) { detailsHeight = it }
-                Text(stringResource(R.string.settings_panel_width_details_hint), style = hint, color = muted, modifier = Modifier.padding(horizontal = 22.mpx, vertical = 6.mpx))
             }
             if (showError) {
                 Text(
@@ -519,4 +515,3 @@ internal fun StepRow(
         }
     }
 }
-

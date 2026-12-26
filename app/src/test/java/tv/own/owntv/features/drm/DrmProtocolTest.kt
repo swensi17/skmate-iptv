@@ -139,4 +139,15 @@ class DrmProtocolTest {
         listOf("=>", "`", "fetch(", "XMLHttpRequest", "eval(")
             .forEach { assertFalse("drm.js has $it", code.contains(it)) }
     }
+
+    /** Held Back opens the settings of the Lite version; only a hold of several seconds closes the app there. */
+    @Test fun `held Back belongs to the Lite version`() {
+        val closes = tv.own.owntv.MainActivity.Companion::heldBackCloses
+        assertFalse(closes(1, true, true))
+        assertFalse(closes(25, false, true))
+        assertTrue(closes(60, false, true))
+        assertTrue(closes(1, true, false))
+        assertTrue(closes(12, false, false))
+        assertFalse(closes(11, false, false))
+    }
 }

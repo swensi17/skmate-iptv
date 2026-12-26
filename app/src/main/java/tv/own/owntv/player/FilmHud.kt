@@ -51,6 +51,7 @@ import tv.own.owntv.core.player.ControlCluster
 import tv.own.owntv.core.player.PlayerControl
 import tv.own.owntv.core.uispec.UiSpecStore
 import tv.own.owntv.features.shell.components.Timeline
+import tv.own.owntv.features.shell.components.timedLine
 import tv.own.owntv.features.shell.components.transportKey
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
@@ -155,21 +156,23 @@ private fun filmTimeline(player: PlaybackEngine, place: FilmPlace, focus: FocusR
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val at = place.position()
-    Box(
-        Modifier.fillMaxWidth().focusRequester(focus)
-            .onKeyEvent { e ->
-                val by = when (e.key) {
-                    Key.DirectionLeft -> -step
-                    Key.DirectionRight -> step
-                    else -> null
+    timedLine(at, place.duration) {
+        Box(
+            Modifier.weight(1f).focusRequester(focus)
+                .onKeyEvent { e ->
+                    val by = when (e.key) {
+                        Key.DirectionLeft -> -step
+                        Key.DirectionRight -> step
+                        else -> null
+                    }
+                    if (by != null && e.type == KeyEventType.KeyDown) player.seekBy(by)
+                    by != null
                 }
-                if (by != null && e.type == KeyEventType.KeyDown) player.seekBy(by)
-                by != null
-            }
-            .focusable(interactionSource = interaction)
-            .pointerSeek { f -> player.seekBy((f * place.duration).toLong() - at) },
-    ) {
-        Timeline(progress = filmProgress(at, place.duration), behind = false, seeking = focused)
+                .focusable(interactionSource = interaction)
+                .pointerSeek { f -> player.seekBy((f * place.duration).toLong() - at) },
+        ) {
+            Timeline(progress = filmProgress(at, place.duration), behind = false, seeking = focused)
+        }
     }
 }
 
@@ -177,7 +180,7 @@ private fun filmTimeline(player: PlaybackEngine, place: FilmPlace, focus: FocusR
 internal fun filmProgress(positionMs: Long, durationMs: Long): Float =
     if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
 
-/** The place and the length on the left; in the middle the previous episode, back, pause, forward, the next one. */
+/** In the middle under the line: the previous episode, back, pause, forward, the next one. */
 @Composable
 private fun filmKeys(player: PlaybackEngine, place: FilmPlace, playFocus: FocusRequester) {
     val nav by player.nav.collectAsStateWithLifecycle()
@@ -190,7 +193,6 @@ private fun filmKeys(player: PlaybackEngine, place: FilmPlace, playFocus: FocusR
         shown = nav
     }
     Box(Modifier.fillMaxWidth()) {
-        if (place.duration > 0) filmTime(place, Modifier.align(Alignment.CenterStart))
         Row(
             Modifier.align(Alignment.Center),
             horizontalArrangement = Arrangement.spacedBy(KEY_GAP.mpx), verticalAlignment = Alignment.CenterVertically,
@@ -220,16 +222,6 @@ private fun filmKeys(player: PlaybackEngine, place: FilmPlace, playFocus: FocusR
             }
         }
     }
-}
-
-/** "12:40 / 1:52:03": the only piece beside the timeline that redraws as the film plays. */
-@Composable
-private fun filmTime(place: FilmPlace, modifier: Modifier) {
-    Text(
-        formatTime(place.position()) + " / " + formatTime(place.duration),
-        style = stageText(TIME, SEMI).copy(fontFeatureSettings = "tnum"), color = Color.White,
-        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = modifier,
-    )
 }
 
 /** The tools as the channels' tiles, in the shared order of controls (an assistant's film bar included). */
@@ -267,11 +259,9 @@ private const val BOTTOM = 36
 private const val STEP = 22
 private const val TITLE = 34
 private const val UNDER = 20
-private const val TIME = 22
 private const val KEY_GAP = 34
 private const val FACTS_W = 620
 private const val BOLD = 700
-private const val SEMI = 600
 private const val MEDIUM = 500
 private const val SOFT = 0.8f
 private const val MINUTE_MS = 60_000L

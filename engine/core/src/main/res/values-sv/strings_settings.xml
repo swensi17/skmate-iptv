@@ -1316,8 +1316,12 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> sekunder</item>
     </plurals>
     <string name="settings_design">Utseende</string>
-    <string name="settings_design_description">Utseendet på kanaler och spelare. SkMate Lite är en enkel lista över bilden, tillbaka kommer du från dess meny.</string>
-    <string name="settings_design_failed">SkMate Lite-utseendet öppnades inte, SkMate är på</string>
+    <string name="settings_design_description">Utseendet på kanaler och spelare. Kan ändras när som helst.</string>
+    <string name="settings_design_skmate">Standardversion</string>
+    <string name="settings_design_drm">Lite-version</string>
+    <string name="settings_design_skmate_description">Alla avdelningar, minispelaren och kanalkort</string>
+    <string name="settings_design_drm_description">En enkel kanallista över videon</string>
+    <string name="settings_design_failed">Lite-versionen öppnades inte, standardversionen är på</string>
     <string name="settings_live_layout">Layout för Live-tv</string>
     <string name="settings_live_layout_description">Kategorier i ett ark eller alltid på skärmen</string>
     <string name="settings_live_layout_stage">Scen</string>

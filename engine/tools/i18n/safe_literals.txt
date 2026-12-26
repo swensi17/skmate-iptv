@@ -515,7 +515,7 @@
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	m3u
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	n
 2	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	name
-1	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	new
+2	technical	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	new
 1	url	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	nutrokstore.xyz/skmate/tv/pair
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	pair $status
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	password

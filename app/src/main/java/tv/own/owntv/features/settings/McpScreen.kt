@@ -89,7 +89,7 @@ fun McpScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         StageSettingRow(
             icon = OwnTVIcon.NETWORK,
             title = toggle,
-            desc = stringResource(R.string.settings_mcp_toggle_desc),
+            desc = null,
             value = SettingValue.Switch(on),
             onClick = { if (on) mcp.stop() else mcp.start() },
             help = SettingHelp(toggle, explanation, hints = settingHints(SettingValue.Switch(on), pinnable = false)),
@@ -126,7 +126,7 @@ fun McpScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             StageSettingRow(
                 icon = OwnTVIcon.GRID,
                 title = reset,
-                desc = stringResource(R.string.settings_mcp_layout_reset_desc),
+                desc = null,
                 value = null,
                 onClick = {
                     mcp.resetLayout()
@@ -141,9 +141,7 @@ fun McpScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             StageSettingRow(
                 icon = OwnTVIcon.HISTORY,
                 title = revert,
-                desc = stringResource(
-                    if (reverted) R.string.settings_mcp_reverted else R.string.settings_mcp_revert_desc,
-                ),
+                desc = if (reverted) stringResource(R.string.settings_mcp_reverted) else null,
                 value = null,
                 onClick = {
                     scope.launch {
@@ -173,20 +171,18 @@ private fun mcpLogosReset(explanation: String) {
     StageSettingRow(
         icon = OwnTVIcon.REFRESH,
         title = title,
-        desc = stringResource(R.string.settings_mcp_logos_reset_desc),
+        desc = null,
         value = null,
         onClick = { scope.launch { store.clearItemLogos(id, MediaType.LIVE) } },
         help = SettingHelp(title, explanation, hints = settingHints(null, pinnable = false)),
     )
 }
 
-/** What this is, how to connect and why it is safe: plain reading under the rows, so the QR card stays short. */
+/** How to connect: plain reading under the rows, so the QR card stays short. */
 @Composable
 private fun McpHowTo() {
     Column(Modifier.fillMaxWidth().padding(top = 8.mpx, start = 14.mpx, end = 14.mpx, bottom = 8.mpx)) {
-        McpHowBlock(R.string.settings_mcp_how_what_title, R.string.settings_mcp_how_what)
         McpHowBlock(R.string.settings_mcp_how_steps_title, R.string.settings_mcp_how_steps)
-        McpHowBlock(R.string.settings_mcp_how_safe_title, R.string.settings_mcp_how_safe)
     }
 }
 
