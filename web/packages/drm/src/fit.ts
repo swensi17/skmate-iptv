@@ -1,6 +1,6 @@
 /**
  * Where everything stands, worked out from the window alone, so a test can go through every size. One rule for every
- * list: its height is a whole number of rows, and what is beside it ends on the same line. Nothing is ever cut.
+ * list: its height is a whole number of rows, and a window beside it ends on the same line; a card over the picture goes to its foot. Nothing is ever cut.
  */
 export interface FitWants {
   /** The room inside the screen's safe edges, whole pixels. */
@@ -78,9 +78,9 @@ export function fitAll(o: FitWants, foot: number): Fit {
   if (!o.window) {
     // The picture stays in sight: the list has a column, the words a card at the picture's foot.
     const wide = Math.round(o.w * 0.56), cw = o.w - wide - 4 * edge, ch = Math.min(high, Math.max(Math.round(high * 0.5), px(9)));
-    const x = left ? edge : o.w - wide - edge;
+    const x = left ? edge : o.w - wide - edge, sy = top + high - ch;
     return {
-      em, tall, rows, row, list: { x, y: top, w: wide, h: high }, side: { x: left ? wide + 3 * edge : edge, y: top + high - ch, w: cw, h: ch }, box: null, gap: px(0.2),
+      em, tall, rows, row, list: { x, y: top, w: wide, h: high }, side: { x: left ? wide + 3 * edge : edge, y: sy, w: cw, h: o.h - edge - sy }, box: null, gap: px(0.2),
       column: { x: x - edge, y: 0, w: wide + 2 * edge, h: o.h }, across: { x, w: wide },
     };
   }

@@ -49,7 +49,7 @@ function start(language: string, text: number, prefs: object, poster: boolean, r
     on(f) { on = on.concat([f]); return () => { on = on.filter((x) => x !== f); }; },
     now: (id) => { const i = Number(id.slice(1)); return { now: Object.assign(show(0), { title: show(i).title }), next: Object.assign(show(1), { title: show(i + 1).title }) }; },
     want: () => undefined, day: (_id, done) => done(Array.from({ length: 60 }, (_, i) => show(i - 40)).map((p, i) => Object.assign(p, { title: `${p.title} ${i}` }))),
-    details: (_id, _p, done) => done({ next: [1, 2, 3].map(show), text: new Array(real ? 5 : 16).join(say.story), poster: poster ? PICTURE : undefined }), last: () => null,
+    details: (_id, _p, done) => done({ next: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(show), text: new Array(real ? 5 : 16).join(say.story), poster: poster ? PICTURE : undefined }), last: () => null,
     open: (id, category) => state({ phase: "playing", id, category, archive: null }), openAt: (id) => { state({ phase: "playing", id, archive: show(-3) }); return true; },
     live: () => state({ archive: null }), pause: (paused) => state({ paused }), restart: () => undefined, zoom: (done) => done(say.long),
     tracks: (_k, done) => done(Array.from({ length: 24 }, (_, i) => ({ id: String(i), label: i % 2 ? say.long : `Dolby Digital ${i}`, on: i === 1 }))), pickTrack: () => undefined,
