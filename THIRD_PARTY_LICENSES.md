@@ -168,6 +168,7 @@ Do not edit by hand. SkMate IPTV itself is GPL-3.0-or-later; see LICENSE and NOT
 | `androidx.vectordrawable:vectordrawable-animated` | 1.1.0 | Apache-2.0 |
 | `androidx.versionedparcelable:versionedparcelable` | 1.1.1 | Apache-2.0 |
 | `androidx.viewpager:viewpager` | 1.0.0 | Apache-2.0 |
+| `androidx.webkit:webkit` | 1.14.0 | Apache-2.0 |
 | `androidx.window:window` | 1.5.0 | Apache-2.0 |
 | `androidx.window:window-core` | 1.5.0 | Apache-2.0 |
 | `androidx.window:window-core-android` | 1.5.0 | Apache-2.0 |

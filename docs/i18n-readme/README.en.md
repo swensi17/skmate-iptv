@@ -161,6 +161,7 @@ What is verified and how: [COMPARISON.md](../COMPARISON.md).
 **Does it include channels?** No. It is only a player: you add your own M3U, Xtream Codes or Stalker source.
 **Can I use it without installing files?** Yes, through Media Station X (beta): in MSX open Settings, Start Parameter, Setup and enter `skmate.uz`. Details and video: [docs/msx](../msx/README.en.md).
 **How do I add a playlist without typing with the remote?** Scan the QR code on the TV with your phone; both must be on the same Wi-Fi.
+**It says "App not installed"?** On a phone or tablet use the [phone APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk): many newer models only take 64-bit apps. If SkMate from another source is already there, uninstall it first; playlists have to be added again. Android 7.0 or newer is required.
 
 ## Screenshots
 
@@ -221,6 +222,7 @@ What is verified and how: [COMPARISON.md](../COMPARISON.md).
 | Device | System | File |
 |---|---|---|
 | Android TV and Google TV sets and boxes | Android 7.0+ | [APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
+| Phones and tablets (alpha) | Android 7.0+, 64-bit | [phone APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk) |
 | Amazon Fire TV | Fire OS 6+ | [the same APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
 | Samsung Smart TV | Tizen 2.4+ (2016 models and newer) | [.wgt](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt) |
 | LG Smart TV | webOS 1.0+ | [.ipk](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk) |
@@ -236,6 +238,8 @@ Samsung and LG builds: [swensi17/skmate-tv](https://github.com/swensi17/skmate-t
 2. On a TV, open the link in the **Downloader** app.
 3. Allow installs from that source and install the APK.
 4. Add a playlist in the app or from your phone via QR code.
+
+Phones and tablets (alpha) have a file of their own: **https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk**
 
 Runs on Android TV / Google TV 7.0+, Fire TV and Android set-top boxes (arm64-v8a, armeabi-v7a).
 
