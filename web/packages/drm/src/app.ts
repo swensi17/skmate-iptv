@@ -7,7 +7,7 @@ import { keyName, makeKeys, type KeyName } from "./keys";
 import type { Ctx, Page } from "./page";
 import { makePrefs } from "./prefs";
 import { makeScreen } from "./screen";
-import { brief, categoriesPage, categoryOf, channelAt, channelsPage, indexIn, sizeOf } from "./screens/channels";
+import { brief, categoriesPage, categoryOf, channelAt, channelsPage, homeOf, indexIn, sizeOf } from "./screens/channels";
 import { menuPage, playlistsPage, tracksPage } from "./screens/menu";
 import { programmePage } from "./screens/programme";
 import { settingsPage } from "./screens/settings";
@@ -104,7 +104,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
       play = Object.assign({}, p, { archive: at });
       if (!at) guide = undefined;
     }
-    const cat = categoryOf(ctx, p.category);
+    const cat = homeOf(ctx, p.category, p.id);
     const i = c ? indexIn(ctx, cat, c.id) : -1;
     bar.draw({
       num: i >= 0 ? String(i + 1) : "", name: c ? c.name : "", logo: c && prefs.get().logos ? c.logo || "" : "", play, guide, moment, winding: winding(),
@@ -168,12 +168,12 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
 
   // ---- What the keys do.
   const step = (d: number): void => {
-    const p = host.play(), cat = categoryOf(ctx, p.category);
+    const p = host.play(), cat = homeOf(ctx, p.category, p.id);
     const n = sizeOf(ctx, cat);
-    if (n === 0) return;
+    if (n === 0) { say(words.empty); return; }
     const at = indexIn(ctx, cat, p.id);
     const next = channelAt(ctx, cat, at < 0 ? 0 : (at + d + n) % n);
-    if (next) host.open(next.id, cat ? cat.key : ALL);
+    if (next) host.open(next.id, cat.key);
   };
   const applyWind = (): void => {
     drop("wind");
@@ -198,7 +198,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     const p = host.play();
     switch (a) {
       case "none": return;
-      case "list": show1(channelsPage(ctx, p.category)); return;
+      case "list": show1(channelsPage(ctx, homeOf(ctx, p.category, p.id).key)); return;
       case "categories": show1(categoriesPage(ctx, p.category)); return;
       case "favorites": show1(channelsPage(ctx, FAV)); return;
       case "recents": show1(channelsPage(ctx, RECENT)); return;
@@ -217,11 +217,12 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
       case "info": if (story) hideBar(); else if (barTill > Date.now()) tellStory(true); else showBar(30000); return;
       case "lastChannel": {
         const recent = categoryOf(ctx, RECENT);
-        if (!recent || recent.key !== RECENT) return;
-        for (let i = 0; i < Math.min(2, sizeOf(ctx, recent)); i++) { const x = channelAt(ctx, recent, i); if (x && x.id !== p.id) { host.open(x.id, p.category); return; } }
+        if (recent.key !== RECENT || sizeOf(ctx, recent) === 0) { say(words.empty); return; }
+        for (let i = 0; i < Math.min(2, sizeOf(ctx, recent)); i++) { const x = channelAt(ctx, recent, i); if (x && x.id !== p.id) { host.open(x.id, homeOf(ctx, p.category, x.id).key); return; } }
+        say(words.empty);
         return;
       }
-      case "addFav": if (c) { const f = categoryOf(ctx, FAV); const had = !!f && f.key === FAV && indexIn(ctx, f, c.id) >= 0; host.favorite(c.id); say(`${brief(c.name)}: ${had ? words.unfavDone : words.favDone}`); } return;
+      case "addFav": if (c) { const f = categoryOf(ctx, FAV); const had = f.key === FAV && indexIn(ctx, f, c.id) >= 0; host.favorite(c.id); say(`${brief(c.name)}: ${had ? words.unfavDone : words.favDone}`); } return;
       case "pause": host.pause(!p.paused); showBar(p.paused ? undefined : 3600000); return;
       case "restart": if (p.archive) host.live(); else host.restart(); showBar(); return;
       case "aspect": host.zoom(safe(say)); return;
@@ -241,9 +242,9 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     show(digits, false);
     if (!n) return;
     if (screen.page) { screen.jump(n - 1); return; }
-    const p = host.play(), cat = categoryOf(ctx, p.category);
+    const p = host.play(), cat = homeOf(ctx, p.category, p.id);
     const c = n <= sizeOf(ctx, cat) ? channelAt(ctx, cat, n - 1) : undefined;
-    if (c) host.open(c.id, cat ? cat.key : ALL);
+    if (c) host.open(c.id, cat.key); else say(`${n}: ${words.empty}`);
   };
   const digit = (d: string): void => {
     typed = (typed + d).slice(-5);
@@ -360,7 +361,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     started = true;
     if (host.play().id !== null) return;
     const last = host.last();
-    if (last && place(last.id) >= 0) { host.open(last.id, last.category); ctx.toPicture(); }
+    if (last && place(last.id) >= 0) { host.open(last.id, homeOf(ctx, last.category, last.id).key); ctx.toPicture(); }
   };
   const off = host.on(safe((what) => {
     if (what === "data") {

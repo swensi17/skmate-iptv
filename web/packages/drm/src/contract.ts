@@ -26,6 +26,8 @@ export interface DrmData {
   /** The app's own order: favourites, recent, archive, all, then the playlist's groups. */
   categories: readonly DrmCategory[];
   playlists: readonly DrmPlaylist[];
+  /** Every channel shown, as places in [channels], where the viewer took "all channels" off the categories. */
+  all?: readonly number[] | null;
   loading: boolean;
   /** Why there are no channels, in the viewer's language. */
   error?: string;

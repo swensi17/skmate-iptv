@@ -7,11 +7,21 @@ import { programmePage } from "./programme";
 /** A name in a message: what is said about it must fit on the same line. */
 export const brief = (name: string): string => (name.length > 22 ? `${name.slice(0, 21)}…` : name);
 
-export const categoryOf = (ctx: Ctx, key: string): DrmCategory | undefined => {
-  const list = ctx.host.data().categories;
-  const by = (k: string) => list.filter((c) => c.key === k)[0];
-  return by(key) || by(ALL) || list[0];
+export const categoryOf = (ctx: Ctx, key: string): DrmCategory => {
+  const d = ctx.host.data();
+  const by = (k: string) => d.categories.filter((c) => c.key === k)[0];
+  // "All channels" can be taken off the categories in the app's settings: it is still there to fall back to.
+  return by(key) || by(ALL) || { key: ALL, label: "", items: d.all || null };
 };
+
+/**
+ * The category the channel [id] is walked in: the one it was opened from while it holds the channel, else all channels.
+ * An empty favourites or a list without the channel left the keys dead (#5005).
+ */
+export function homeOf(ctx: Ctx, key: string, id: string | null): DrmCategory {
+  const c = categoryOf(ctx, key);
+  return sizeOf(ctx, c) > 0 && (id === null || indexIn(ctx, c, id) >= 0) ? c : categoryOf(ctx, ALL);
+}
 
 /** The channel at a place of a category. */
 export function channelAt(ctx: Ctx, cat: DrmCategory | undefined, i: number): DrmChannel | undefined {
@@ -54,7 +64,7 @@ export function channelsPage(ctx: Ctx, key: string, from?: string | null): Page 
   const programme = (i: number): void => { const c = at(i); if (c) ctx.open(programmePage(ctx, c, false)); };
   return {
     logos: true,
-    title: () => { const c = cat(); return `${ctx.words.channels}. ${ctx.words.category}: ${c ? c.label : ""}`; },
+    title: () => { const c = cat(); return c && c.label ? `${ctx.words.channels}. ${ctx.words.category}: ${c.label}` : ctx.words.channels; },
     count: () => sizeOf(ctx, cat()),
     start: () => Math.max(0, indexIn(ctx, cat(), from || ctx.host.play().id)),
     empty: () => { const d = ctx.host.data(); return d.loading ? ctx.words.loading : d.error || (d.playlists.length ? ctx.words.empty : ctx.words.addPlaylist); },

@@ -89,6 +89,28 @@ describe("the remote", () => {
     tap("up"); expect(f.log[f.log.length - 1]).toBe("open c4 G");
     tap("down"); expect(f.log[f.log.length - 1]).toBe("open c6 G");
   });
+  it("changes channels when the category it was opened from is empty or does not hold the channel (#5005)", () => {
+    const f = fake();
+    start(f.host);
+    f.set({ categories: [{ key: FAV, label: "Fav", items: [] }, { key: ALL, label: "All", items: null }, { key: "G", label: "Group", items: [4, 5, 6] }] });
+    const last = () => f.log[f.log.length - 1];
+    f.host.open("c5", FAV);
+    tap("up"); expect(last()).toBe("open c6 ~all");
+    f.host.open("c5", FAV);
+    tap("chDown"); expect(last()).toBe("open c4 ~all");
+    f.host.open("c50", "G");
+    tap("up"); expect(last()).toBe("open c51 ~all");
+    f.host.open("c5", FAV);
+    tap("9", "ok"); expect(last()).toBe("open c8 ~all");
+  });
+  it("changes channels with \"all channels\" taken off the categories", () => {
+    const f = fake();
+    const r = start(f.host);
+    f.set({ categories: [{ key: FAV, label: "Fav", items: [] }], all: [4, 6, 8] });
+    f.host.open("c6", ALL);
+    tap("up"); expect(f.log[f.log.length - 1]).toBe("open c8 ~all");
+    tap("ok"); expect(title(r)).toBe("Channels"); expect(picked(r)).toBe("Channel 9");
+  });
   it("tunes by number, at once with OK", () => {
     const f = fake();
     start(f.host).all("d-digits");
