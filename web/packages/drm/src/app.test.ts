@@ -210,6 +210,13 @@ describe("the remote", () => {
     const short = room(); tap("up"); expect(picked(r)).toBe("Channel 4134");
     expect(parseFloat(short)).toBeLessThan(1.5); expect(parseFloat(room())).toBeGreaterThan(2.4);
   });
+  it("marks a channel with records by the clock and the days, in the list and in the guide", () => {
+    const f = fake(4), r = start(f.host), data = f.host.data();
+    const days = data.channels.map((c) => (c.days > 0 ? String(c.days) : ""));
+    expect(days.some((d) => d)).toBe(true);
+    expect(r.all("d-row").slice(0, 4).map((x) => x.classList.contains("tagged"))).toEqual(days.map((d) => !!d));
+    expect(r.all("d-mark").slice(0, 4).map((x) => (x.classList.contains("d-days") ? x.textContent : ""))).toEqual(days);
+  });
   it("names only the keys this remote has", () => {
     const f = fake(100, { colours: false });
     const r = start(f.host);

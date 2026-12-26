@@ -78,7 +78,7 @@ export function channelsPage(ctx: Ctx, key: string, from?: string | null, found?
       const n = ctx.prefs.get().programme ? ctx.host.now(c.id) : undefined;
       row.num = String(i + 1); row.name = c.name; row.logo = c.logo || "";
       row.on = c.id === ctx.host.play().id;
-      row.tail = c.days > 0 ? "history" : "";
+      row.days = c.days > 0 ? c.days : 0;
       if (n && n.now) { row.sub = n.now.title; row.part = share(Date.now(), n.now.start, n.now.stop); }
     },
     side(i, put) {
