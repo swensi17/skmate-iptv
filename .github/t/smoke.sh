@@ -2,7 +2,9 @@
 set -u; P=uz.skmate.iptv; PART=$1; mkdir -p out; n=0; bad=0
 dump(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out cat /sdcard/u.xml > u.xml 2>/dev/null; grep -oE '(text|content-desc)="[^"]+"' u.xml | cut -d'"' -f2 | sort -u; }
 read_(){ adb exec-out screencap -p > r.png; tesseract r.png - -l rus+eng --psm 11 2>/dev/null | grep -v '^ *$' > u.txt; }
-seen_(){ local what=$1 re=$2 t=${3:-6}; for i in $(seq $t); do read_; grep -qiE "$re" u.txt && { echo "  ok   $what"; shot "$what"; return 0; }; done; bad=$((bad+1)); echo "  FAIL $what | $(head -c 400 u.txt | tr '\n' '|')"; shot "FAIL-$what"; }
+# SkMate Lite на экране: в обычном SkMate есть заголовок «Ваши каналы» и «Поиск: Все каналы»
+lite_(){ grep -qE "Список каналов|Все каналы" u.txt && ! grep -q "Ваши каналы" u.txt; }
+seen_(){ local what=$1 re=$2 t=${3:-6}; for i in $(seq $t); do read_; grep -qiE "$re" u.txt && { case "$re" in *"Список каналов"*) lite_;; esac; } && { echo "  ok   $what"; shot "$what"; return 0; }; done; bad=$((bad+1)); echo "  FAIL $what | $(head -c 400 u.txt | tr '\n' '|')"; shot "FAIL-$what"; }
 shot(){ n=$((n+1)); adb exec-out screencap -p > out/$(printf %02d $n)-$1.png; }
 k(){ for x in "$@"; do adb shell input keyevent $x; sleep 0.6; done; }
 until_(){ local what=$1 re=$2 t=${3:-8}; for i in $(seq $t); do dump > u.txt; grep -qE "$re" u.txt && { echo "  ok   $what"; shot "$what"; return 0; }; sleep 1; done; bad=$((bad+1)); echo "  FAIL $what | $(head -c 500 u.txt | tr '\n' '|')"; shot "FAIL-$what"; return 1; }
@@ -42,10 +44,10 @@ adb install -r f/new.apk; adb logcat -c; start; sleep 14; popups; until_ updated
 for i in 1 2 3; do popups; k 21 21; gear; sleep 3; dump | grep -qE 'Вид экрана|Screen layout' && break; k 4; sleep 2; done; shot settings; for i in 1 2 3 4; do tap '^Вид экрана|Screen layout'; dump > u.txt; grep -qE '^Дизайн' u.txt && break; done; until_ design-row '^Дизайн' 5
 for i in 1 2 3; do tap '^Дизайн'; sleep 1; dump > u.txt; grep -qE '^(DRM|SkMate Lite)|Категория: Все|Все каналы ·|не открылся' u.txt && break; [ $PART = noview ] && [ $i = 2 ] && break; done; shot design-set
 if [ $PART = noview ]; then
-  k 4; sleep 4; read_; shot after-back; grep -qiE 'Список каналов|Все каналы' u.txt && { bad=$((bad+1)); echo "  FAIL дизайн открылся без WebView"; }; k 4; sleep 3; seen_ back-to-skmate 'Ваши каналы|Настройки'; adb shell pidof $P >/dev/null || { bad=$((bad+1)); echo "  FAIL нет процесса"; }
+  k 4; sleep 4; read_; shot after-back; lite_ && { bad=$((bad+1)); echo "  FAIL дизайн открылся без WebView"; }; k 4; sleep 3; seen_ back-to-skmate 'Ваши каналы|Настройки'; adb shell pidof $P >/dev/null || { bad=$((bad+1)); echo "  FAIL нет процесса"; }
   adb logcat -d | grep -q "back to the app's own design" && echo "  ok   запись о возврате" || { bad=$((bad+1)); echo "  FAIL нет записи о возврате"; }
 else
-  for i in 1 2 3 4; do read_; grep -qE 'Список каналов|Все каналы' u.txt && break; k 4; sleep 2; done
+  for i in 1 2 3 4; do read_; lite_ && break; k 4; sleep 2; done
   seen_ drm-list 'Список каналов|Все каналы'; k 20 20 20; shot cursor; k 23; seen "канал открыт" '/live/3\.'; sleep 2; shot info; sleep 7; frames "канал 4"
   k 23; seen_ list-over 'Список каналов|Все каналы'; adb emu event send EV_KEY:KEY_ENTER:1 >/dev/null; sleep 1.2; adb emu event send EV_KEY:KEY_ENTER:0 >/dev/null; sleep 1; seen_ channel-menu "Скрыть"; k 23; adb exec-out screencap -p > out/favourite-note.png; tesseract out/favourite-note.png - -l rus --psm 11 2>/dev/null | grep -qi 'избранном' && echo '  ok   сообщение об избранном' || echo '  нет сообщения на снимке'
   k 165; seen_ about 'Второе предложение'; k 165; seen_ about-back 'Список каналов|Все каналы'; k 21; seen_ categories 'История'; k 19 19 19 23; seen_ favourites-list 'Избранное.{0,4}[0-9]'; grep -qE 'Канал 4' u.txt && echo '  ok   канал 4 в избранном' || { bad=$((bad+1)); echo '  FAIL канала 4 нет в избранном'; }; k 21; sleep 1; k 20 20 20 23; k 4; sleep 1; k 183; seen_ programme 'Программа.{0,4}Канал 4'; k 19 19 23; seen "архив открыт" 'utc='; sleep 3; shot archive; sleep 6; frames "архив"
@@ -55,11 +57,11 @@ else
   k 185; seen_ menu 'Меню'
   k 23; sleep 1; k 23; sleep 2; seen_ app-settings 'Быстрые настройки'; k 4; sleep 2; seen_ after-settings 'Все настройки'; k 4 4 4; sleep 7; k 4; sleep 7; k 4; seen_ back-list 'Список каналов|Все каналы'; k 4; adb exec-out screencap -p > out/back-ask.png; tesseract out/back-ask.png - -l rus --psm 11 2>/dev/null | grep -qi 'ещ. раз' && echo '  ok   спросил о выходе' || { bad=$((bad+1)); echo '  FAIL не спросил о выходе'; }; adb shell pidof $P >/dev/null || { bad=$((bad+1)); echo '  FAIL вышло сразу'; }; sleep 4
   # Низкие и маленькие экраны, крупный текст системы: снимки смотрим глазами, список должен открыться
-  for z in "1280x720 1.0" "1280x526 1.0" "1024x576 1.3" "1920x1080 1.45"; do set -- $z; adb shell wm size $1; adb shell settings put system font_scale $2; sleep 7; read_; grep -qE 'Список каналов|Все каналы' u.txt || { k 23; sleep 2; }; seen_ "size-$1-$2" 'Список каналов|Все каналы'; k 185; sleep 1; shot "size-$1-$2-menu"; k 4 4; k 165; shot "size-$1-$2-info"; k 4; done
+  for z in "1280x720 1.0" "1280x526 1.0" "1024x576 1.3" "1920x1080 1.45"; do set -- $z; adb shell wm size $1; adb shell settings put system font_scale $2; sleep 7; read_; lite_ || { k 23; sleep 2; }; seen_ "size-$1-$2" 'Список каналов|Все каналы'; k 185; sleep 1; shot "size-$1-$2-menu"; k 4 4; k 165; shot "size-$1-$2-info"; k 4; done
   adb shell wm size reset; adb shell settings put system font_scale 1.0; sleep 5
   adb shell am force-stop $P; start; sleep 6; seen "после перезапуска играет" '/live/3\.'; k 165; seen_ restart 'Канал 4' 4; sleep 6; frames "после перезапуска"
   k 185; seen_ menu2 'Меню'; k 19 19 23; sleep 5; shot left; read_; grep -qE 'Выход|Дизайн SkMate' u.txt && { bad=$((bad+1)); echo "  FAIL дизайн не ушёл"; }; frames "в SkMate"
-  k 4; sleep 2; seen_ skmate-list 'Ваши каналы|осталось'; adb shell am force-stop $P; start; sleep 12; shot restart-skmate; read_; grep -qE 'Список каналов|Все каналы' u.txt && { bad=$((bad+1)); echo "  FAIL после перезапуска снова DRM"; }
+  k 4; sleep 2; seen_ skmate-list 'Ваши каналы|осталось'; adb shell am force-stop $P; start; sleep 12; shot restart-skmate; read_; lite_ && { bad=$((bad+1)); echo "  FAIL после перезапуска снова DRM"; }
 fi
 adb logcat -d -b crash > out/crash.txt; adb logcat -d | grep -iE 'DrmDesign|chromium|AndroidRuntime|ANR in|FATAL' | tail -200 > out/log.txt; grep -E 'DrmDesign|Uncaught' out/log.txt | tail
 grep -q "$P" out/crash.txt && { head -40 out/crash.txt; bad=$((bad+1)); }; grep "ANR in $P" out/log.txt && bad=$((bad+1)); cp seen.txt out/; echo "bad=$bad"; exit $bad
