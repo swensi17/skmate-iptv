@@ -49,6 +49,9 @@ import tv.own.owntv.core.customize.applyCustomizations
 import tv.own.owntv.core.customize.railCategories
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
+import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.live.afterSwitch
+import tv.own.owntv.core.live.mergeFoldersByName
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.network.ConnectivityObserver
 import tv.own.owntv.core.repository.EpgRepository
@@ -430,7 +433,10 @@ class EpgViewModel(
         settings.defaultSourceId
             .drop(1)
             .distinctUntilChanged()
-            .onEach { load() }
+            .onEach {
+                keepFilterOnScreen()
+                load()
+            }
             .launchIn(viewModelScope)
         // Reload when the guide's own data changes underneath an open screen — a feed added,
         // re-synced or deleted. Leaving the Guide and coming back already picks it up (`load()` runs
@@ -899,6 +905,28 @@ class EpgViewModel(
         }
     }
 
+    /** The group chosen in the guide belongs to one playlist: with another one chosen it left the guide empty. */
+    private suspend fun keepFilterOnScreen() {
+        val key = _categoryFilter.value ?: return
+        val pid = currentProfileId() ?: return
+        val playlists = activeSourceIds(settings, sourceDao, pid, MediaType.LIVE)
+        val own = categoryDao.afterSwitch(key, playlists, MediaType.LIVE)
+        if (own != key && _categoryFilter.value == key) setCategoryFilter(own)
+    }
+
+    /** The groups [folder] stands for in the list of [playlistIds], by id: itself and its namesakes in the others. */
+    private suspend fun namesakes(
+        folder: LiveKey.Folder,
+        playlistIds: List<Long>,
+        cust: SectionCustomizations,
+        kids: Boolean,
+    ): Map<Long, String> {
+        val groups = categoryDao.observe(playlistIds, MediaType.LIVE).first()
+        val named = groups.railCategories(cust, kids).mapNotNull { e -> e.categoryId?.let { it to e.displayName } }
+        val ids = mergeFoldersByName(named).values.firstOrNull { folder.id in it } ?: listOf(folder.id)
+        return groups.filter { it.id in ids }.associate { it.id to CustomizeKeys.category(it) }
+    }
+
     private suspend fun runLoad() {
         val loadStartedAt = android.os.SystemClock.elapsedRealtime()
         // Show the spinner only on the FIRST load. The EpgViewModel is shared, so on re-entry the guide
@@ -964,8 +992,8 @@ class EpgViewModel(
     }
         val filter = _categoryFilter.value
         // A provider folder keeps out the channels the user moved from it into a custom category.
-        val folderKey = (filter as? tv.own.owntv.core.live.LiveKey.Folder)
-            ?.let { categoryDao.getById(it.id) }?.let(CustomizeKeys::category)
+        // Same-named folders of several playlists are one, as in the channel list.
+        val folders = (filter as? LiveKey.Folder)?.let { namesakes(it, playlistIds, cust, hidesAdult) }.orEmpty()
         val memberIds: Set<Long>? = when (filter) {
             is tv.own.owntv.core.live.LiveKey.Custom -> customCategoryDao.itemIds(pid, MediaType.LIVE, filter.id).toSet()
             tv.own.owntv.core.live.LiveKey.Favorites -> favoriteIds
@@ -998,12 +1026,9 @@ class EpgViewModel(
                 when (filter) {
                     null, tv.own.owntv.core.live.LiveKey.All -> sorted
                     tv.own.owntv.core.live.LiveKey.Catchup -> sorted.filter { it.catchup }
-                    is tv.own.owntv.core.live.LiveKey.Folder -> sorted.filter { ch ->
-                        ch.categoryId == filter.id &&
-                            (
-                                ch.id == pinnedId || folderKey == null ||
-                                    cust.movedFromOrigin[CustomizeKeys.channel(ch)] != folderKey
-                                )
+                    is LiveKey.Folder -> sorted.filter { ch ->
+                        val own = folders[ch.categoryId]
+                        own != null && (ch.id == pinnedId || cust.movedFromOrigin[CustomizeKeys.channel(ch)] != own)
                     }
                     else -> sorted.filter { it.id in memberIds.orEmpty() }
                 }
