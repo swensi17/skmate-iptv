@@ -1,0 +1,71 @@
+name: Web update path
+on: { push: { branches: [ proverka-dec26web ] } }
+concurrency: { group: dec26web, cancel-in-progress: true }
+permissions: { contents: read, actions: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { shard: [ 1, 2, 3 ] } }
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - if: matrix.shard == 1
+        run: npm run typecheck
+      - run: npx vitest run --shard=${{ matrix.shard }}/3
+  build:
+    runs-on: ubuntu-latest
+    env: { VITE_SKMATE_TMDB_KEY: "${{ secrets.SKMATE_TMDB_KEY }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: cd web; npm ci; npm run build; npm run build:old; mkdir ../b; cp -r apps/tv/dist apps/tv/dist-old ../b/; find ../b -name '*.map' -delete
+      - run: |
+          openssl genpkey -algorithm ed25519 -out $RUNNER_TEMP/k.pem; (cd web; SKMATE_OTA_KEY=$RUNNER_TEMP/k.pem node scripts/package-tv.mjs)
+          mkdir -p pk/wgt; (cd pk/wgt; unzip -q ../../web/release/*.wgt); node .github/t/screens.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: screens, path: out }
+      - uses: actions/upload-artifact@v7
+        with: { name: veb, path: b }
+  pane:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { r: [ b, v ], q: [ "0 dist 400 est", "0 dist 9 noest", "0 dist-old 16 noest" ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: veb, path: v }
+      - uses: actions/download-artifact@v7
+        with: { name: base, path: b, run-id: "51936114688", github-token: "${{ github.token }}" }
+      - run: |
+          mkdir g; for x in "one http://epg.one/epg.xml.gz" "it999 http://epg.it999.ru/ru2.xml.gz" "iptvx https://iptvx.one/epg/epg.xml.gz"; do set -- $x; curl -sSL --retry 3 -m 200 -o g/$1.gz $2; gzip -t g/$1.gz; done
+          set -- ${{ matrix.q }}; SHIFT=$1 PANE=${{ matrix.r }} node .github/t/upd26.mjs b v $2 $3 $4
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "pane-${{ strategy.job-index }}", path: out }
+  trim:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { t: [ new, prev ], k: [ new, old ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - if: matrix.t == 'new'
+        uses: actions/download-artifact@v7
+        with: { name: veb, path: b }
+      - if: matrix.t == 'prev'
+        uses: actions/download-artifact@v7
+        with: { name: veb, path: b, run-id: "51949339020", github-token: "${{ github.token }}" }
+      - run: |
+          D=b/${{ matrix.k == 'old' && 'dist-old' || 'dist' }}; [ -d $D ] || D=b/veb/${D#b/}; ls b $D | head; cat $D/licenses.txt || true
+          node .github/t/trim26.mjs $D ${{ matrix.t }} ${{ matrix.k }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "trim-${{ matrix.t }}-${{ matrix.k }}", path: out }
