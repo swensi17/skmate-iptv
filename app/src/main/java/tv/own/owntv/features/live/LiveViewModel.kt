@@ -1292,10 +1292,12 @@ class LiveViewModel(
     fun sourceNameOf(sourceId: Long): String? = sourceById[sourceId]?.name
 
     /** Distinct EPG channels for the "Match EPG" picker (across the profile's playlists + EPG feeds),
-     *  ranked so guide channels resembling [channelName] come first instead of a plain A-Z list. */
-    suspend fun availableEpgChannels(channelName: String, query: String): List<tv.own.owntv.core.epg.GuideCandidate> {
-        if (currentProfileId() == null) return emptyList()
-        return guideCandidates.forPicker(channelName, query)
+     *  the ones resembling [channel] first, then all of them from A to Z. */
+    suspend fun availableEpgChannels(channel: ChannelEntity, query: String): tv.own.owntv.core.epg.GuidePick {
+        if (currentProfileId() == null) return tv.own.owntv.core.epg.GuidePick()
+        // A renamed channel is looked for by the playlist's name too.
+        val names = listOfNotNull(channel.name, channelDao.getById(channel.id)?.name)
+        return guideCandidates.forPicker(names, query)
     }
 
     /** List view or Guide view: what Live TV shows, and so what it opens in next time. */

@@ -92,11 +92,11 @@
         <error line="801" column="27" source="standard:wrapping" />
         <error line="808" column="17" source="standard:wrapping" />
         <error line="1039" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="1166" column="9" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1170" column="9" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1174" column="9" source="standard:spacing-between-declarations-with-comments" />
+        <error line="1168" column="9" source="standard:spacing-between-declarations-with-comments" />
+        <error line="1172" column="9" source="standard:spacing-between-declarations-with-comments" />
         <error line="1176" column="9" source="standard:spacing-between-declarations-with-comments" />
         <error line="1178" column="9" source="standard:spacing-between-declarations-with-comments" />
+        <error line="1180" column="9" source="standard:spacing-between-declarations-with-comments" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/epg/GuideCore.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -118,9 +118,9 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/home/HomeViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="253" column="17" source="standard:backing-property-naming" />
-        <error line="254" column="17" source="standard:backing-property-naming" />
-        <error line="519" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="259" column="17" source="standard:backing-property-naming" />
+        <error line="260" column="17" source="standard:backing-property-naming" />
+        <error line="525" column="1" source="standard:no-blank-line-before-rbrace" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/CatchupJumpDialog.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -140,10 +140,10 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
-        <error line="475" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="590" column="17" source="standard:backing-property-naming" />
-        <error line="593" column="17" source="standard:backing-property-naming" />
-        <error line="599" column="5" source="standard:kdoc" />
+        <error line="476" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="591" column="17" source="standard:backing-property-naming" />
+        <error line="594" column="17" source="standard:backing-property-naming" />
+        <error line="600" column="5" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveZapList.kt">
         <error line="3" column="1" source="standard:import-ordering" />
