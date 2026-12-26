@@ -36,15 +36,19 @@ export function makeReader(parent: HTMLElement, cls: string) {
       show(poster, !!picture);
       poster.style.backgroundImage = picture ? `url("${picture}")` : "none";
     },
-    /** Into [room] pixels with lines of [high]; the height taken. [picture]: the poster's height, which is never cut. */
-    fit(room: number, high: number, picture: number): number {
+    /** Into [room] pixels with lines of [high]; the height taken. [picture]: the poster's height, which is never cut. [still]: what does not fit ends in an ellipsis, nothing turns. */
+    fit(room: number, high: number, picture: number, still = false): number {
       line = high; at = 0; page = Math.floor(room / line);
       show(root, page > 0);
       if (page < 1) { halt(); lines = 0; return 0; }
       root.style.lineHeight = `${line}px`;
       if (picture > (page - 1) * line) show(poster, false);
       art = poster.style.display === "none" ? 0 : picture;
+      const s = body.style as CSSStyleDeclaration & { webkitBoxOrient: string; webkitLineClamp: string };
+      s.display = still ? "-webkit-box" : ""; s.webkitBoxOrient = still ? "vertical" : ""; s.webkitLineClamp = still ? String(page) : "";
+      s.overflow = still ? "hidden" : ""; s.maxHeight = still ? `${page * line}px` : "";
       lines = Math.ceil(inner.offsetHeight / line);
+      if (still) lines = Math.min(lines, page);
       // The page's number takes a line of its own; with one line there is no room for it.
       const many = lines > page;
       if (many && page > 1) page -= 1;

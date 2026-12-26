@@ -28,14 +28,14 @@ export interface Prefs {
 }
 
 /** What the design opened with in 2.9.20: whoever used it then and changed nothing keeps that look. */
-export const FIRST_LOOK = '{"lines":25,"picture":"window","side":"right"}';
+export const FIRST_LOOK = '{"lines":25,"picture":"window","side":"right","palette":0}';
 
 export const LINES = [10, 12, 14, 16, 18, 20, 22, 25];
 export const DIMS = [55, 65, 75, 85, 100];
 export const INFO_SECONDS = [3, 5, 8, 12];
-export const PALETTES = 4;
+export const PALETTES = 5;
 
-export const defaults = (): Prefs => ({ lines: 16, picture: "full", side: "left", palette: 0, dim: 75, arrows: "go", logos: true, numbers: true, programme: true, info: 5, keys: {}, seen: [] });
+export const defaults = (): Prefs => ({ lines: 16, picture: "full", side: "left", palette: 4, dim: 75, arrows: "go", logos: true, numbers: true, programme: true, info: 5, keys: {}, seen: [] });
 
 const oneOf = <T>(v: unknown, list: readonly T[], or: T): T => (list.indexOf(v as T) >= 0 ? (v as T) : or);
 
@@ -49,7 +49,7 @@ export function parsePrefs(raw: string | null): Prefs {
   FREE_KEYS.forEach((k) => { if (ACTIONS.indexOf(kept[k] as Action) >= 0) keys[k] = kept[k] as Action; });
   return {
     lines: oneOf(o.lines, LINES, d.lines), picture: oneOf(o.picture, ["full", "window"] as const, d.picture), side: oneOf(o.side, ["left", "right"] as const, d.side),
-    palette: oneOf(o.palette, [0, 1, 2, 3], d.palette), dim: oneOf(o.dim, DIMS, d.dim), arrows: oneOf(o.arrows, ["go", "page"] as const, d.arrows),
+    palette: oneOf(o.palette, [0, 1, 2, 3, 4], d.palette), dim: oneOf(o.dim, DIMS, d.dim), arrows: oneOf(o.arrows, ["go", "page"] as const, d.arrows),
     logos: o.logos !== false, numbers: o.numbers !== false, programme: o.programme !== false, info: oneOf(o.info, INFO_SECONDS, d.info), keys,
     seen: Array.isArray(o.seen) ? RARE.filter((k) => (o.seen as unknown[]).indexOf(k) >= 0) : [],
   };

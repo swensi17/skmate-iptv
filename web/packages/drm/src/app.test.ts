@@ -67,7 +67,7 @@ describe("the remote", () => {
     const f = fake();
     const r = start(f.host);
     expect(f.log).toContain("ready");
-    expect(title(r)).toBe("Channels. Category: All");
+    expect(title(r)).toBe("All · 100");
     tap("down", "down", "ok");
     expect(f.log).toContain("open c2 ~all");
     expect(title(r)).toBe(null);
@@ -121,9 +121,9 @@ describe("the remote", () => {
     const r = start(f.host);
     f.set({ categories: [{ key: FAV, label: "Fav", items: [2, 9] }, { key: "~recent", label: "Recent", items: [30, 5] }, { key: ALL, label: "All", items: null }] });
     f.host.open("c30", "~recent");
-    tap("ok"); expect(title(r)).toBe("Channels. Category: All"); expect(picked(r)).toBe("Channel 31");
+    tap("ok"); expect(title(r)).toBe("All · 100"); expect(picked(r)).toBe("Channel 31");
     tap("back"); f.host.open("c9", FAV);
-    tap("ok"); expect(title(r)).toBe("Channels. Category: Fav"); expect(picked(r)).toBe("Channel 10");
+    tap("ok"); expect(title(r)).toBe("Fav · 1"); expect(picked(r)).toBe("Channel 10");
   });
   it("shows the description by one press, and says so when there is none (#5045)", () => {
     const f = fake();
@@ -159,10 +159,10 @@ describe("the remote", () => {
     f.host.open("c4", "G");
     tap("ok"); hold("ok"); expect(title(r)).toBe("Channel 5");
     expect(names(r)).toEqual(["Add or remove favourite", "Programme", expect.any(String), "Move", "Hide", expect.any(String), expect.any(String)]);
-    tap("ok"); expect(f.log).toContain("fav c4"); expect(title(r)).toBe("Channels. Category: Group");
+    tap("ok"); expect(f.log).toContain("fav c4"); expect(title(r)).toBe("Group · 3");
     hold("ok"); tap("down", "down", "down", "ok"); expect(title(r)).toBe("Move: Group"); expect(names(r)).toEqual(["Channel 5", "Channel 6", "Channel 7"]);
     tap("down"); expect(names(r)).toEqual(["Channel 6", "Channel 5", "Channel 7"]); expect(picked(r)).toBe("Channel 5");
-    tap("ok"); expect(f.log).toContain("move G c4 c6"); expect(title(r)).toBe("Channels. Category: Group");
+    tap("ok"); expect(f.log).toContain("move G c4 c6"); expect(title(r)).toBe("Group · 3");
     hold("ok"); tap("down", "down", "down", "ok", "down", "back"); expect(f.log.filter((x) => x.startsWith("move "))).toHaveLength(1);
     hold("ok"); tap("down", "down", "down", "down", "ok"); expect(f.log.some((x) => x.startsWith("hide c"))).toBe(true);
   });
@@ -236,7 +236,7 @@ describe("the remote", () => {
     const f = fake();
     const r = start(f.host);
     tap("left"); expect(title(r)).toBe("Categories");
-    tap("down", "ok"); expect(title(r)).toBe("Channels. Category: Group");
+    tap("down", "ok"); expect(title(r)).toBe("Group · 3");
     tap("ok"); expect(f.log).toContain("open c4 G");
     tap("red"); expect(title(r)).toBe("Programme. Channel 5"); expect(picked(r)).toBe("Show 0");
     tap("up", "ok"); expect(f.log).toContain("at c4 -90");
@@ -383,7 +383,7 @@ describe("what comes from the app", () => {
     const g = fake();
     r = start(g.host);
     tap("down"); g.host.open("c1", ALL);
-    expect(title(r)).toBe("Channels. Category: All");
+    expect(title(r)).toBe("All · 100");
   });
   it("keeps the cursor on its channel when the list changes", () => {
     const f = fake();
