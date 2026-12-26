@@ -98,7 +98,7 @@ const FIXED = `
 .drm .d-row.value .d-name{float:left;max-width:72%;padding-right:.8em;overflow:hidden;text-overflow:ellipsis}
 .drm .d-row.value .d-sub{display:block;text-align:right;overflow:hidden;text-overflow:ellipsis}
 .drm .d-row.deep .d-name{font-size:.88em}
-.drm .d-row.head{opacity:.75}
+.drm .d-row.head .d-num{font-weight:700}
 .drm .d-num{position:absolute;left:0;top:0;text-align:left}
 .drm .d-logo{position:absolute;left:3em;width:1.8em;height:84%;top:8%;background:center center no-repeat;background-size:contain}
 .drm .d-row.pick{border-radius:.16em}
@@ -210,7 +210,7 @@ export function look(p: Pick<Prefs, "palette" | "accent" | "cursor" | "sub" | "d
 .drm .d-head,.drm .d-foot{border-color:${ink(0.14)}}
 .drm .d-clock span,.drm .d-num,.drm .d-b-name span,.drm .d-b-row span,.drm .d-b-row~.d-b-row b,.drm .d-b-size{color:${c.dim}}
 .drm .d-sub,.drm .d-mark,.drm .d-s-time,.drm .d-s-next b{color:${c.sub}}
-.drm .d-row.head .d-name,.drm .d-row.on .d-name${c.bold ? ",.drm .d-s-title" : ""}{color:${c.mark}}
+.drm .d-row.head .d-num,.drm .d-row.on .d-name${c.bold ? ",.drm .d-s-title" : ""}{color:${c.mark}}
 ${c.bold ? ".drm .d-row.wide .d-sub{font-size:1.08em;font-weight:700}.drm .tall .d-row.wide .d-sub,.drm .d-row.wide.deep .d-sub{font-size:1em}" : ""}
 .drm .d-s-text,.drm .d-story{color:${mix(c.ink, c.ground, 0.12)}}
 .drm .d-row.pick,.drm .d-g-name.pick,.drm .d-g-row .d-cell.pick{background:${c.pick};color:${c.pickInk}}

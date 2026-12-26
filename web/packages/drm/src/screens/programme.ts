@@ -48,7 +48,7 @@ export function programmePage(ctx: Ctx, c: DrmChannel, onlyRecords: boolean): Pa
     fill(i, row) {
       const x = items[i];
       if (!x) return;
-      if (isDay(x)) { row.name = x.day; row.head = true; return; }
+      if (isDay(x)) { row.num = x.day; row.head = true; return; }
       const p = x.p, now = Date.now();
       row.name = p.title;
       if (onlyRecords) row.num = day(p.start); else { row.num = clock(p.start); row.tail = p.archive ? "history" : ""; }
