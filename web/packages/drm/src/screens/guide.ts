@@ -165,7 +165,7 @@ export function guidePage(ctx: Ctx, key: string): Page {
         const g = root as HTMLElement, s = g.style, px = (n: number): number => Math.round(n * em);
         s.left = `${r.x}px`; s.top = `${r.y}px`; s.width = `${r.w}px`; s.height = `${r.h}px`;
         span = (r.h > r.w ? 2 : 4) * HALF;
-        const head = px(1.5), under = Math.min(px(8), Math.round(r.h * 0.36)), room = r.h - head - under;
+        const head = px(1.5), under = Math.min(px(9.8), Math.round(r.h * 0.36)), room = r.h - head - under;
         const n = Math.max(1, Math.min(9, Math.floor(room / px(2.3)))), high = Math.floor(room / n);
         while (lines.length < n) { const box = el("d-g-row", g); const name = el("d-g-name", box), track = el("d-g-track", box); name.setAttribute("dir", "auto"); lines.push({ box, name, track, cells: [], used: 0, i: -1 }); }
         while (lines.length > n) g.removeChild((lines.pop() as Line).box);

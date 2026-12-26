@@ -161,12 +161,14 @@ const FIXED = `
 .drm .d-b-logo{position:absolute;left:1.2em;top:1.5em;width:5em;height:3.4em;background:center center no-repeat;background-size:contain}
 .drm .d-b-main{position:absolute;left:7.4em;right:9.6em;top:.5em;bottom:0;white-space:nowrap;line-height:1.5em}
 .drm .d-b-name{height:1.5em;overflow:hidden;text-overflow:ellipsis}
-.drm .d-b-name span{float:left;min-width:3em;margin-right:.6em}
+.drm .d-b-name span{float:left;margin-right:.6em}
 .drm .d-b-name b,.drm .d-b-row b{display:block;height:1.5em;overflow:hidden;text-overflow:ellipsis}
 .drm .d-b-line{position:relative;height:.26em;margin:.2em 0 .35em}
 .drm .d-b-line b{position:absolute;left:0;top:0;height:100%;width:0}
 .drm .d-b-line i{position:absolute;top:-.3em;width:.24em;height:.86em;margin-left:-.12em}
 .drm .d-b-row{position:relative;height:1.5em;padding-right:4em;overflow:hidden;text-overflow:ellipsis}
+.drm .d-b-name b,.drm .d-b-row b{font-weight:600}
+.drm .d-b-row~.d-b-row b{font-weight:500}
 .drm .d-b-row.long{padding-right:9em}
 .drm .d-b-row span{position:absolute;right:0;top:0}
 .drm .d-b-right{position:absolute;right:1.2em;top:.5em;width:8em;text-align:right}
@@ -204,7 +206,7 @@ export function look(p: Pick<Prefs, "palette" | "accent" | "cursor" | "sub" | "d
 .drm .d-shade{background:linear-gradient(${on(c.ground, 0)},${under} 3.4em)}
 .drm .d-digits,.drm .d-note{background:${on(c.ground, 0.9)}}.drm .d-digits.over,.drm .d-note.over{background:${c.ground}}
 .drm .d-head,.drm .d-foot{border-color:${ink(0.14)}}
-.drm .d-clock span,.drm .d-num{color:${c.dim}}
+.drm .d-clock span,.drm .d-num,.drm .d-b-name span,.drm .d-b-row span,.drm .d-b-row~.d-b-row b,.drm .d-b-size{color:${c.dim}}
 .drm .d-sub,.drm .d-mark,.drm .d-s-time,.drm .d-s-next b{color:${c.sub}}
 .drm .d-row.head .d-name,.drm .d-row.on .d-name${c.bold ? ",.drm .d-s-title" : ""}{color:${c.mark}}
 ${c.bold ? ".drm .d-row.wide .d-sub{font-size:1.08em;font-weight:700}.drm .tall .d-row.wide .d-sub,.drm .d-row.wide.deep .d-sub{font-size:1em}" : ""}
