@@ -117,9 +117,9 @@ data class SyncContentTypes(
         series = !priority.series && series,
     )
 
-    /** M3U/backup are single-stream (live-only) regardless of the persisted flags. */
+    /** M3U/backup are one pass over one file, whichever sections it fills ([M3uContent]): written as live only. */
     fun constrainedTo(type: SourceType) = when (type) {
-        SourceType.M3U, SourceType.LOCAL_BACKUP -> copy(movies = false, series = false)
+        SourceType.M3U, SourceType.LOCAL_BACKUP -> SyncContentTypes(live = hasAny, movies = false, series = false)
         else -> this
     }
 
@@ -128,7 +128,7 @@ data class SyncContentTypes(
 
     /** The single derivation used at every sync boundary: request ∩ enabled, then type-constrained. */
     fun effectiveFor(source: SourceEntity): SyncContentTypes =
-        intersect(enabledOf(source)).constrainedTo(source.type)
+        (if (source.type == SourceType.M3U) this else intersect(enabledOf(source))).constrainedTo(source.type)
 
     companion object {
         /** Raw persisted enabledScope (Off = false). */

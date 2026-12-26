@@ -668,4 +668,8 @@
     <string name="settings_device_mode_description">Какой интерфейс показывать: для пульта или для касаний</string>
     <string name="settings_device_tv">Телевизор</string>
     <string name="settings_device_phone">Телефон или планшет</string>
+    <string name="storage_full_title">На устройстве закончилось место</string>
+    <string name="storage_full_text">Чтобы открыться, SkMate IPTV нужно несколько мегабайт. Удалите ненужные приложения или файлы. Плейлисты, избранное и настройки на месте.</string>
+    <string name="storage_full_manage">Открыть память устройства</string>
+    <string name="storage_full_still">Места всё ещё не хватает</string>
 </resources>
