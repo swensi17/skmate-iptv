@@ -7,7 +7,7 @@ async function one(label, dist) {
   const a = await open({ dist, seed: PROBE + seed(TV.url, { design: "drm" }, `S("skmate.shell.old","1");`), args: ["--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1"] });
   try {
     await sleep(9000); await a.send("Emulation.setCPUThrottlingRate", { rate: 6 }); await a.reload(); await sleep(14000);
-    const moving = () => a.ev(`(function(){var n=0,e=document.querySelectorAll(".drm .d-read-in,.drm .roll .d-tick");for(var i=0;i<e.length;i++){var t=getComputedStyle(e[i]).transform;if(e[i].offsetHeight&&t&&t!=="none")n++}return n})()`);
+    const moving = () => a.ev(`(function(){var n=0,e=document.querySelectorAll(".drm .d-read-in,.drm .roll .d-tick");for(var i=0;i<e.length;i++){var t=getComputedStyle(e[i]).transform;if(e[i].offsetHeight&&(t&&t!=="none"||parseFloat(e[i].style.top)<0))n++}return n})()`);
     const r = {};
     for (const [name, wait, n] of [["ждёт", 1200, 12], ["едет", 7000, 10]]) {
       let moved = 0; await a.key("ArrowDown"); await sleep(wait); await a.ev("__k.length=0");
