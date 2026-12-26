@@ -15,7 +15,7 @@ export interface Theme {
   cursor: 1 | 2 | 3;
   /** What is on now, after the channel's name. */
   sub: string;
-  /** The list hides the picture whole: a dark pixel of an AMOLED screen is switched off. */
+  /** The list hides the picture whole: a black pixel of an AMOLED screen is switched off, and white paper stays white over a dark film. */
   solid?: boolean;
   /** The looks of 2.9.20: their own colour of the chosen row, the programme bold in the accent. */
   pick?: string;
@@ -31,7 +31,7 @@ export const THEMES: readonly Theme[] = [
   { name: "Violet", ground: "#1a1428", ink: "#f3effb", accent: "#cbbeff", cursor: 2, sub: "#b1a7c6" },
   { name: "Forest", ground: "#0f1d17", ink: "#eef5f0", accent: "#6fdb94", cursor: 2, sub: "#a0b3a7" },
   { name: "Coffee", ground: "#201813", ink: "#f7f1ea", accent: "#ffb95c", cursor: 3, sub: "#bdaea0" },
-  { name: "Light", ground: "#fbfaf9", ink: "#121212", accent: "#0086fc", cursor: 1, sub: "#5f5e5d" },
+  { name: "Light", ground: "#fbfaf9", ink: "#121212", accent: "#0086fc", cursor: 1, sub: "#5f5e5d", solid: true },
 ];
 /** The order the settings turn them in: SkMate's first, the looks of 2.9.20 last. */
 export const THEME_ORDER = [4, 5, 6, 7, 8, 9, 10, 0, 1, 2, 3];
