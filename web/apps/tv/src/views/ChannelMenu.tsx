@@ -178,6 +178,7 @@ export function ChannelMenu(p: {
             <button class="st-focusable st-menu-item" data-focus="cm-fav" aria-pressed={p.favorite} onClick={p.onFav}>
               <Icon name="favorite" size={28} /><span class="st-menu-item-text">{t(p.favorite ? "homeRemoveFavourite" : "homeAddFavourite")}</span>
             </button>
+            {p.onMove ? item("cm-move", "MOVE", t("cmMove"), p.onMove, p.moveOwn ? p.channel.group : undefined) : null}
             <button class="st-focusable st-menu-item" data-focus="cm-watch" onClick={p.onWatch}>
               <Icon name="play" size={28} /><span class="st-menu-item-text">{t("remindWatch")}</span>
             </button>
@@ -185,7 +186,6 @@ export function ChannelMenu(p: {
               <Icon name="epg" size={28} /><span class="st-menu-item-text">{t("navGuide")}</span>
             </button>
             <div class="st-menu-group">{t("gssGroupChannel")}</div>
-            {p.onMove ? item("cm-move", "MOVE", t("cmMove"), p.onMove, p.moveOwn ? p.channel.group : undefined) : null}
             {item("cm-rename", "PENCIL", t("cmRename"), () => setStep("rename"))}
             {item("cm-logo", "IMAGE", t("cmLogo"), () => setStep("logo"))}
             {item("cm-hide", "EYE_OFF", t("cmHide"), () => (p.onHide ? p.onHide(() => edit(p.channel, { hidden: true })) : done({ hidden: true })))}

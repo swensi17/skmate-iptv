@@ -9,7 +9,8 @@ import type { PlaylistEntry } from "../state/playlists";
 import { EntryRow } from "./EntryRow";
 
 /** What is in a playlist, in the words of the menu. */
-export const KIND_WORDS: Record<PlaylistKind, Key> = { auto: "motionAuto", live: "sa_common_nav_live_tv", movies: "sa_common_nav_movies", series: "sa_common_nav_series" };
+const KIND_WORDS: Record<PlaylistKind, Key[]> = { auto: ["motionAuto"], live: ["sa_common_nav_live_tv"], movies: ["sa_common_nav_movies", "sa_common_nav_series"] };
+export const kindWords = (k: PlaylistKind): string => KIND_WORDS[k].map((w) => t(w)).join(" + ");
 export const nextKind = (k: PlaylistKind): PlaylistKind => PLAYLIST_KINDS[(PLAYLIST_KINDS.indexOf(k) + 1) % PLAYLIST_KINDS.length] as PlaylistKind;
 
 /**
@@ -44,7 +45,7 @@ export function EditPlaylist(p: { entry: PlaylistEntry; onSave: (name: string, u
           )}
           {fromEntries(fixed ? p.entry.url : url) ? (
             <button type="button" class="st-focusable setting entry-row" data-focus="pe-kind" onClick={() => setKind(nextKind(kind))}>
-              <span class="st-setting-body"><span class="st-setting-title">{t("plHas")}</span><span class="st-setting-line">{t(KIND_WORDS[kind])}</span></span>
+              <span class="st-setting-body"><span class="st-setting-title">{t("plHas")}</span><span class="st-setting-line">{kindWords(kind)}</span></span>
             </button>
           ) : null}
           {error ? <div class="status error">{error}</div> : null}

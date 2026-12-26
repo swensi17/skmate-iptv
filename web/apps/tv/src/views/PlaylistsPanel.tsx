@@ -1,4 +1,5 @@
-import type { PlaylistKind } from "@skmate/core";
+import { kindOf, PLAYLIST_KINDS, type PlaylistKind } from "@skmate/core";
+import { fromEntries } from "../state/library";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { PL_EVERY, RefreshRows } from "./refreshRows";
 import { focusFirst, Icon, Popup, Presence, useOwnBack } from "@skmate/ui";
@@ -7,7 +8,7 @@ import { desktop, type CompanionPayload } from "../state/desktop";
 import { isLocal } from "../state/localFiles";
 import { stalkerSource, xtreamUrl, type PlaylistStore } from "../state/playlists";
 import type { Status } from "../state/usePlaylists";
-import { EditPlaylist } from "./EditPlaylist";
+import { EditPlaylist, kindWords } from "./EditPlaylist";
 import { LinkDialog } from "./LinkDialog";
 import { readCopiedPlaylist } from "../platform/clipboard";
 import { ChoiceList, EditorLayer, SIcon, SNote, SRow, useSheet, useSheetBack, OverSheet } from "./SettingsKit";
@@ -141,12 +142,26 @@ export function PlaylistsPanel(p: Props) {
     if (!err) setRemote(false);
   };
 
+  // Added and read: what is in it is asked at once (#5222), unless the form already said; auto is the first answer.
+  const [fresh, setFresh] = useState<string | null>(null);
+  const [asking, setAsking] = useState<string | null>(null);
+  const newOne = p.store.list.find((x) => x.id === fresh);
+  useEffect(() => {
+    if (!newOne) return;
+    if (p.status.kind === "error" || newOne.kind || !fromEntries(newOne.url)) { setFresh(null); return; }
+    if (p.status.kind !== "idle" || p.store.activeId !== newOne.id || p.channelCount === 0) return;
+    const id = setTimeout(() => { setFresh(null); setAsking(newOne.id); }, 400);
+    return () => clearTimeout(id);
+  }, [newOne, p.status.kind, p.store.activeId, p.channelCount]);
+  const asked = p.store.list.find((x) => x.id === asking) ?? null;
+
   // A playlist was added: the focus goes to it. One was deleted: to the one in use, or to "Add" when none is left.
   const count = useRef(p.store.list.length);
   useEffect(() => {
     const before = count.current;
     count.current = p.store.list.length;
     if (before === p.store.list.length) return;
+    if (p.store.list.length > before) setFresh(p.store.list[p.store.list.length - 1]?.id ?? null);
     const id = p.store.activeId ?? p.store.list[0]?.id;
     back(id ? `pl-${id}` : "pl-add-open");
   }, [p.store.list.length]);
@@ -189,6 +204,11 @@ export function PlaylistsPanel(p: Props) {
           { icon: "PENCIL", text: t("sa_settings_sources_edit"), run: () => setEditing(acting.id) },
           { icon: "TRASH", text: t("sa_settings_sources_delete"), danger: true, run: () => p.onAskDelete(acting.id) },
         ]} />
+      ) : null}
+      {asked ? (
+        <ActionsPopup title={`${asked.name}: ${t("channelsCount", { n: p.channelCount })}. ${t("plHas")}`} onClose={() => { setAsking(null); back(`pl-${asked.id}`); }}
+          actions={PLAYLIST_KINDS.map((k) => ({ icon: k === "live" ? "LIVE_TV" : k === "movies" ? "MOVIES" : "PLAYLIST", text: kindWords(k),
+            run: () => { if (k !== kindOf(asked.kind)) p.onEdit(asked.id, asked.name, asked.url, k); } }))} />
       ) : null}
       {editing !== null && p.store.list.some((x) => x.id === editing) ? (
         <EditPlaylist entry={p.store.list.find((x) => x.id === editing)!} onSave={(name, url, kind) => p.onEdit(editing, name, url, kind)}
