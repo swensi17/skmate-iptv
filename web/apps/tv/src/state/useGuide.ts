@@ -53,15 +53,16 @@ let smallBegan: string | null = null;
 /** When the step was taken: after two weeks the longer one is tried again, the store may have room by now. */
 const SMALL_AT = "skmate.guideSmallAt";
 const SMALL_FOR = 14 * DAY_MS;
-/** The step to begin this start with, [at] being when it was taken (0: before 2.9.21, tried again at once). */
+/** The step to begin this start with, [at] being when it was taken (0: before 2.9.21, counted from now: its short descriptions are sure to go in, a longer guide may not). */
 export const eased = (kept: string | null, at: number, now = Date.now()): string | null =>
-  ((kept !== "0" && kept !== "1") || (now >= at && now - at < SMALL_FOR) ? kept : kept === "1" ? "0" : null);
+  ((kept !== "0" && kept !== "1") || at === 0 || (now >= at && now - at < SMALL_FOR) ? kept : kept === "1" ? "0" : null);
 const smallKept = (): string | null => {
   if (smallMark === undefined) {
     try {
       const was = localStorage.getItem(SMALL_KEY);
-      smallMark = eased(was, Number(localStorage.getItem(SMALL_AT)) || 0);
-      if (smallMark !== was) keepSmall(smallMark);
+      const at = Number(localStorage.getItem(SMALL_AT)) || 0;
+      smallMark = eased(was, at);
+      if (smallMark !== was || (was !== null && at === 0)) keepSmall(smallMark);
     } catch { smallMark = null; }
     smallBegan = smallMark;
   }
@@ -93,15 +94,21 @@ export async function keepCopy(pid: string, data: Pick<GuideData, "serialize">, 
   note("guide", "no room for the copy either");
   return null;
 }
+/** Beside a short copy that has descriptions for half a day (2.9.21); one from before has them for two hours. */
+const SHORT_DESC = "skmate.guideDesc.";
 /** The short copy of [c], with the descriptions of the hours it holds (in memory only what is on soon has them). */
 export async function keepShort(pid: string, c: Pick<GuideCache, "refreshNear" | "snapshot">, now = Date.now(), keep: typeof keepCopy = keepCopy): Promise<void> {
   await c.refreshNear(now, 12 * 3_600_000);
   await keep(pid, c.snapshot(now), now);
+  try { localStorage.setItem(SHORT_DESC + pid, "1"); } catch { /* full: asked for once more at the next start */ }
   await c.refreshNear(now);
 }
 const hoursOf = (m: GuideMeta): number => (m.desc && m.descTo ? Math.max(0, Math.round((m.descTo - Date.now()) / 3_600_000)) : 0);
 /** Whether the descriptions of the stored guide [m] have run out before the guide itself, on a TV that keeps short ones. */
 export const descsOver = (m: Pick<GuideMeta, "descTo" | "at">, now = Date.now()): boolean => now - m.at > RAN_OUT_GAP && now > (m.descTo ?? 0);
+/** A guide stored before 2.9.21 on a TV that dropped its descriptions: read again at once, not when the interval is over (#5286, #5294). */
+export const descsNever = (m: Pick<GuideMeta, "desc" | "descTo">, brief: boolean): boolean => m.descTo === undefined && (brief || !m.desc);
+const shortOld = (pid: string): boolean => { try { return localStorage.getItem(SHORT_DESC + pid) === null; } catch { return false; } };
 async function loadShort(pid: string): Promise<GuideData | null> {
   try {
     const v = await fileRead(shortFile(pid));
@@ -183,6 +190,8 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
   const [hourTick, setHourTick] = useState(0);
   useEffect(() => { const id = setInterval(() => { if (!document.hidden) setHourTick((n) => n + 1); }, 10 * 60_000); return () => clearInterval(id); }, []);
   const running = useRef(false);
+  /** The descriptions did not go in beside a full guide: once more at once, with short ones. */
+  const again = useRef(false);
   /** Asked for while a download ran (a source added in the middle of it): looked at again when that one ends. */
   const asked = useRef(false);
   /** Downloads in a row that brought nothing for this playlist and these sources, and when the next may start by itself. */
@@ -404,7 +413,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
     if (running.current) { asked.current = true; return; }
     if (!active || channels.length === 0 || sources.length === 0) return;
     running.current = true;
-    asked.current = false;
+    asked.current = again.current = false;
     syncedThisRun = true;
     const pid = active.id;
     const missed = () => {
@@ -508,7 +517,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       misses.current = NO_MISSES;
       const m = await writer.commit(result.data.links, result.data.logos, at, days);
       const memory = writer.spilled;
-      if (writer.lost && !kept.brief && !memory) { note("guide", "no room for descriptions: short ones next time"); keepSmall("0"); m.descTo = 0; }
+      if (writer.lost && !kept.brief && !memory) { note("guide", "no room for descriptions: short ones next time"); keepSmall("0"); m.descTo = 0; again.current = true; }
       writer = null;
       if (activeId.current !== pid) return;
       await adopt(memory ?? kv, pid, m);
@@ -567,7 +576,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       running.current = false;
       setStatus({ kind: "idle" });
       // The playlist chosen while this one ran found the guide busy: it is looked at again now, not in ten minutes.
-      if (activeId.current !== pid || asked.current) setFreed((n) => n + 1);
+      if (activeId.current !== pid || asked.current || again.current) setFreed((n) => n + 1);
     }
   }, [active?.id, channels, sources, missKey, reach, settings.proxy, settings.guideDays, settings.epgEvery]);
 
@@ -592,7 +601,9 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       || (settings.epgEvery > 0 && Date.now() - data.updatedAt > settings.epgEvery * 3_600_000)
       || (settings.epgEvery === -1 && !syncedThisRun)
       || (m !== null && m.days < kept.days && persistent)
-      // Short descriptions reach only as far as they went in; a guide from before 2.9.21 has none on such a TV.
+      || (m !== null && persistent && (again.current || descsNever(m, kept.brief)))
+      || (m === null && !persistent && !syncedThisRun && shortOld(active.id))
+      // Short descriptions reach only as far as they went in.
       || (m !== null && persistent && kept.brief && settings.epgEvery !== 0 && descsOver(m))
       // A guide kept from before 2.6.3 (or for a playlist with a shallower archive) lacks the archive's days.
       || (m !== null && persistent && !OLD_TV && (m.past ?? STORED_PAST_MS) < Math.max(kept.past, reach))

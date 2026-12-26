@@ -275,7 +275,7 @@ export class GuideWriter implements GuideSink {
     return {
       v: 3, gen: this.gen, at, days, links: pairs, logos: usedLogos,
       ids: Array.from(this.ids), blocks: Array.from(this.blockSet).sort((a, b) => a - b), until: this.until, desc: this.withDesc,
-      ...(this.withDesc ? { descTo: Math.min(this.descUntil, this.until) } : {}),
+      descTo: this.withDesc ? Math.min(this.descUntil, this.until) : 0,
       past: this.past, chans: this.chans, srcs: this.srcs,
     };
   }
