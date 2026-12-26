@@ -665,8 +665,51 @@ def nonet():
     sh('svc wifi disable'); sh('svc data disable'); time.sleep(3); sh('am force-stop '+P); launch(); time.sleep(14); shot('n-start',False); note('без сети список на месте',has('Матч ТВ 3') or any('Матч ТВ 3' in x[0] for x in nodes()),words())
     tap('Матч ТВ 3',35); shot('n-channel',False); note('без сети сказано почему',has('@player_error_title_internet'),words()); sh('svc data enable'); sh('svc wifi enable'); t=until(moving,90); note('сеть вернулась: играет',t is not None,str(t)); shot('n-back',False); alive('nonet')
 def whole(): step(watch); step(langs); step(nonet)
+ENG='/data/data/'+P+'/no_backup/engine'
+def logs(p): return [l[-200:] for l in subprocess.run(['adb','logcat','-d'],capture_output=True).stdout.decode('utf8','replace').splitlines() if re.search(p,l)]
+def github(on):
+    """Закрыть или открыть выход к файлу libVLC; проверочный сервер на 10.0.2.2:8000 доступен всегда."""
+    for t in ('iptables','ip6tables'): sh(f'{t} -{"D" if on else "I"} OUTPUT -p tcp --dport 443 -j REJECT')
+def vlcfile():
+    x=sh(f'find {ENG} -name "libvlc*.so" 2>/dev/null | xargs ls -l 2>/dev/null'); return x.strip().replace(chr(10),' ; ')
+def arrive(limit): return until(lambda: bool(logs('libVLC has come')),limit)
+def closed():
+    sh('logcat -G 16M'); github(False); print('правила',sh('iptables -L OUTPUT -n | grep 443').strip(),flush=True)
+def engine():
+    """Чистая установка: канал до прихода libVLC, приход при включённом канале, следующий канал, выбран VLC."""
+    chip('Общие'); note('файла libVLC ещё нет',not vlcfile(),vlcfile()); tap('Матч ТВ 3',10); t=until(moving,30)
+    note('до прихода файла канал играет',t is not None,str(t)); print('чем играет',logs('system player: opening|first frame after')[-3:],flush=True); shot('x-before',False)
+    note('играет системный плеер',bool(logs('system player: opening'))); n0=opened(); e0=len(logs('system player: opening')); github(True); z=time.time(); still=0; bad=0
+    while not logs('libVLC has come') and time.time()-z<480:
+        if moving(): still+=1
+        else: bad+=1; print('картинка стоит на',round(time.time()-z),'с',flush=True)
+        time.sleep(4)
+    note('файл пришёл',bool(logs('libVLC has come')),f'через {round(time.time()-z)} с, {vlcfile()}')
+    for _ in range(5):
+        if moving(): still+=1
+        else: bad+=1
+    note('пока файл шёл и после, канал не прерывался',bad==0 and opened()==n0 and len(logs('system player: opening'))==e0,f'играет {still}, стоит {bad}, открытий {n0} → {opened()}, {e0} → '+str(len(logs('system player: opening')))); shot('x-came',False)
+    key(4); time.sleep(3); tap('@content_close',2,must=False); m=len(logs('.')); tap('Россия 1 HD 2',10); t=until(moving,30); note('следующий канал играет',t is not None,str(t)); print('чем играет',logs('system player: opening|first frame after|open timing')[-4:],flush=True); shot('x-next',False)
+    key(4); time.sleep(2); tap('@content_close',2,must=False); sh('am force-stop '+P); pick_player('VLC'); sh('logcat -c'); launch(); time.sleep(12); chip('Общие'); tap('Матч ТВ 3',10); t=until(moving,30)
+    note('выбран VLC, канал играет',t is not None and not logs('system player: opening'),f'{t} '+str(logs('system player: opening|first frame after|open timing|would not load')[-3:])); shot('x-vlc',False)
+    note('libVLC загружена в приложение','libvlc.so' in sh(f'grep -h libvlc.so /proc/$(pidof {P})/maps | tail -1')); alive('engine')
+def pick_player(c):
+    """В телефонных настройках «Плеера эфира» нет: выбор кладётся туда, где его читает приложение."""
+    d='/data/data/'+P+'/shared_prefs'; open('lp.xml','w',newline='\n').write(f'<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n    <string name="choice">{c}</string>\n</map>\n')
+    subprocess.run(['adb','push','lp.xml','/data/local/tmp/lp.xml'],capture_output=True); sh(f'cp /data/local/tmp/lp.xml {d}/live_player.xml; chown $(stat -c %u:%g {d}) {d}/live_player.xml; chmod 660 {d}/live_player.xml; restorecon {d}/live_player.xml'); print('выбор',sh(f'cat {d}/live_player.xml | grep choice; ls -lZ {d}/live_player.xml').strip(),flush=True)
+def fresh():
+    """Сразу после установки без сети: приложение живо, говорит почему, с сетью всё доходит само."""
+    sh('am force-stop '+P); print('очистка',sh('pm clear '+P).strip(),flush=True); sh('logcat -c'); sh('svc wifi disable'); sh('svc data disable'); time.sleep(4); launch(); time.sleep(18)
+    note('без сети открылось после установки',has('@terms_accept'),words()); tap('@terms_accept',5); time.sleep(16); tap('@setup_add_playlist',4); tap('@mobile_playlist_link'); edit(0,'http://10.0.2.2:8000/pl.m3u'); keyboard(); tap('@setup_start_import',10); shot('y-noweb',False)
+    print('без сети при добавлении:',words(),flush=True); note('приложение живо без сети',bool(sh('pidof '+P).strip()) and front()); note('без сети файла libVLC нет',not vlcfile(),vlcfile())
+    sh('svc data enable'); sh('svc wifi enable'); time.sleep(12); shot('y-web',False)
+    for _ in range(3):
+        if has('@setup_continue') or has('@common_nav_settings'): break
+        tap('@common_retry',10,must=False) or tap('@setup_start_import',10,must=False)
+    time.sleep(6); tap('@setup_continue',8,must=False); note('с сетью плейлист добавился',has('@common_nav_settings'),words()); chip('Общие'); tap('Матч ТВ 3',10); t=until(moving,40); note('с сетью канал играет',t is not None,str(t))
+    t=arrive(480); note('с сетью файл libVLC пришёл сам',t is not None,f'{t} с, {vlcfile()}'); note('канал всё ещё играет',until(moving,10) is not None); shot('y-end',False); alive('fresh')
 X={'w':nonet,'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
-for f in ((first,X[part]) if part in X else (first,pageswipes) if part=='q' else (first,cards) if part=='n' else (first,backs2) if part=='m' else (first,backs) if part=='k' else (first,gest) if part=='g' else (first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
+for f in ((closed,first,engine,fresh) if part=='l' else (first,X[part]) if part in X else (first,pageswipes) if part=='q' else (first,cards) if part=='n' else (first,backs2) if part=='m' else (first,backs) if part=='k' else (first,gest) if part=='g' else (first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
 open('out/vibr.txt','w').write(sh('dumpsys vibrator_manager') or sh('dumpsys vibrator'))
 crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); open('out/crash.txt','w').write(crash)
 log=subprocess.run(['adb','logcat','-d'],capture_output=True).stdout.decode('utf8','replace'); open('out/log.txt','w').write('\n'.join([l for l in log.splitlines() if re.search('AndroidRuntime|ANR in|FATAL|OwnTV|skmate|SyncManager|ImportFinalizer|SQLite',l) and 'OwnTVHome' not in l][-9000:]))

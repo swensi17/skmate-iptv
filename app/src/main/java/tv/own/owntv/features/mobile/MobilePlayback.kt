@@ -11,7 +11,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -25,7 +24,6 @@ import tv.own.owntv.core.database.entity.RecordingEntity
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.subtitles.SubtitleController
 import tv.own.owntv.features.live.LiveViewModel
-import tv.own.owntv.features.mobile.player.GesturePrefs
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.recordings.RecordingsViewModel
 import tv.own.owntv.features.series.SeriesViewModel
@@ -191,8 +189,6 @@ internal fun rememberMobilePlayback(shell: ShellViewModel): MobilePlayback {
     val player = koinInject<OwnTVPlayer>()
     val subtitles = koinInject<SubtitleController>()
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
-    GesturePrefs.init(context)
     return remember(player) { MobilePlayback(models, player, subtitles, scope) }
 }
 

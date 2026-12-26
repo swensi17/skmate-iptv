@@ -2,6 +2,8 @@
 
 package tv.own.owntv.features.mobile.playlist
 
+import android.content.Context
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -116,7 +118,7 @@ private fun PlaylistWays(onType: (SourceType) -> Unit, onReady: (String) -> Unit
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             reading = true
-            val address = withContext(Dispatchers.IO) { companion.savePlaylistFile { context.contentResolver.openInputStream(uri) } }
+            val address = withContext(Dispatchers.IO) { context.readPlaylist(uri)?.let(companion::savePlaylistText) }
             reading = false
             problem = if (address == null) badFile else null
             address?.let(onReady)
@@ -163,6 +165,20 @@ private fun PlaylistWays(onType: (SourceType) -> Unit, onReady: (String) -> Unit
     }
     problem?.let { text -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { MobileProblem(text, MobileArt.LINK) { problem = null } } }
 }
+
+/** The text of a picked file when it is a playlist; anything else (a film, a picture) is not read through. */
+private fun Context.readPlaylist(uri: Uri): String? = runCatching {
+    contentResolver.openInputStream(uri)?.bufferedReader()?.use { reader ->
+        reader.mark(HEAD_CHARS)
+        val head = CharArray(HEAD_CHARS)
+        val read = reader.read(head)
+        if (read <= 0 || !String(head, 0, read).contains("#EXT")) return null
+        reader.reset()
+        reader.readText()
+    }
+}.getOrNull()
+
+private const val HEAD_CHARS = 4_096
 
 @Composable
 private fun ImportPage(title: String, lines: List<String?>, spinner: Boolean = false, art: MobileArt? = null, buttons: @Composable () -> Unit) {
