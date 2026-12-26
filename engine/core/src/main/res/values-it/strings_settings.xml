@@ -1347,7 +1347,7 @@
     <string name="settings_design_skmate">Versione standard</string>
     <string name="settings_design_drm">Versione Lite</string>
     <string name="settings_design_skmate_description">Tutte le sezioni, il mini player e le schede dei canali</string>
-    <string name="settings_design_drm_description">Un elenco semplice dei canali sopra il video. Per tornare scegli «Versione standard» nel suo menu</string>
+    <string name="settings_design_drm_description">Un elenco semplice dei canali sopra il video</string>
     <string name="settings_design_failed">La versione Lite non si è aperta, è attiva quella standard</string>
     <string name="settings_live_layout">Layout di TV in diretta</string>
     <string name="settings_live_layout_description">Categorie in un pannello o sempre sullo schermo</string>

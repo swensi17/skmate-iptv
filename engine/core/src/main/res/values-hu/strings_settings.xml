@@ -1320,7 +1320,7 @@
     <string name="settings_design_skmate">Normál változat</string>
     <string name="settings_design_drm">Lite változat</string>
     <string name="settings_design_skmate_description">Minden rész, a minilejátszó és a csatornakártyák</string>
-    <string name="settings_design_drm_description">Egyszerű csatornalista a videó fölött. Visszatérni a menüjében a „Normál változat” sorral lehet</string>
+    <string name="settings_design_drm_description">Egyszerű csatornalista a videó fölött</string>
     <string name="settings_design_failed">A Lite változat nem nyílt meg, a normál aktív</string>
     <string name="settings_live_layout">Élő TV elrendezése</string>
     <string name="settings_live_layout_description">Kategóriák lenyíló panelen vagy mindig a képernyőn</string>

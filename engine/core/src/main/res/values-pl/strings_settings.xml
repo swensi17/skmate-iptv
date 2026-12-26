@@ -1374,7 +1374,7 @@
     <string name="settings_design_skmate">Wersja zwykła</string>
     <string name="settings_design_drm">Wersja Lite</string>
     <string name="settings_design_skmate_description">Wszystkie działy, miniodtwarzacz i karty kanałów</string>
-    <string name="settings_design_drm_description">Prosta lista kanałów na obrazie. Aby wrócić, wybierz „Wersja zwykła” w jej menu</string>
+    <string name="settings_design_drm_description">Prosta lista kanałów na obrazie</string>
     <string name="settings_design_failed">Wersja Lite się nie otworzyła, włączono zwykłą</string>
     <string name="settings_live_layout">Układ Telewizji na żywo</string>
     <string name="settings_live_layout_description">Kategorie w wysuwanym panelu lub zawsze na ekranie</string>

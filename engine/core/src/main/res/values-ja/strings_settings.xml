@@ -1293,7 +1293,7 @@
     <string name="settings_design_skmate">通常版</string>
     <string name="settings_design_drm">Lite 版</string>
     <string name="settings_design_skmate_description">すべてのセクション、ミニプレーヤー、チャンネルカード</string>
-    <string name="settings_design_drm_description">映像の上に出るシンプルなチャンネル一覧。戻るにはメニューの「通常版」を選びます</string>
+    <string name="settings_design_drm_description">映像の上に出るシンプルなチャンネル一覧</string>
     <string name="settings_design_failed">Lite 版を開けなかったため、通常版に戻しました</string>
     <string name="settings_live_layout">ライブTVのレイアウト</string>
     <string name="settings_live_layout_description">カテゴリをシートで表示、または常に表示</string>

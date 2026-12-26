@@ -1320,7 +1320,7 @@
     <string name="settings_design_skmate">সাধারণ সংস্করণ</string>
     <string name="settings_design_drm">Lite সংস্করণ</string>
     <string name="settings_design_skmate_description">সব বিভাগ, মিনি প্লেয়ার ও চ্যানেল কার্ড</string>
-    <string name="settings_design_drm_description">ভিডিওর ওপর চ্যানেলের সহজ তালিকা। ফিরতে এর মেনুতে “সাধারণ সংস্করণ” বেছে নিন</string>
+    <string name="settings_design_drm_description">ভিডিওর ওপর চ্যানেলের সহজ তালিকা</string>
     <string name="settings_design_failed">Lite সংস্করণ খোলা যায়নি, সাধারণ সংস্করণ চালু হয়েছে</string>
     <string name="settings_live_layout">লাইভ টিভির বিন্যাস</string>
     <string name="settings_live_layout_description">বিভাগগুলো একটি শিটে, অথবা সবসময় স্ক্রিনে</string>

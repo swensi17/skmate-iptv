@@ -1320,7 +1320,7 @@
     <string name="settings_design_skmate">सामान्य संस्करण</string>
     <string name="settings_design_drm">Lite संस्करण</string>
     <string name="settings_design_skmate_description">सभी अनुभाग, मिनी प्लेयर और चैनल कार्ड</string>
-    <string name="settings_design_drm_description">वीडियो के ऊपर चैनलों की सरल सूची। लौटने के लिए इसके मेनू में “सामान्य संस्करण” चुनें</string>
+    <string name="settings_design_drm_description">वीडियो के ऊपर चैनलों की सरल सूची</string>
     <string name="settings_design_failed">Lite संस्करण नहीं खुला, सामान्य संस्करण चालू है</string>
     <string name="settings_live_layout">लाइव टीवी का लेआउट</string>
     <string name="settings_live_layout_description">श्रेणियाँ एक शीट में, या हमेशा स्क्रीन पर</string>

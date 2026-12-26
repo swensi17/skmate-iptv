@@ -1320,7 +1320,7 @@
     <string name="settings_design_skmate">Standaardversie</string>
     <string name="settings_design_drm">Lite-versie</string>
     <string name="settings_design_skmate_description">Alle onderdelen, de minispeler en zenderkaarten</string>
-    <string name="settings_design_drm_description">Een eenvoudige zenderlijst over de video. Terug gaat via ‘Standaardversie’ in het menu</string>
+    <string name="settings_design_drm_description">Een eenvoudige zenderlijst over de video</string>
     <string name="settings_design_failed">De Lite-versie opende niet, de standaardversie is actief</string>
     <string name="settings_live_layout">Indeling van Live-tv</string>
     <string name="settings_live_layout_description">Categorieën in een paneel of altijd in beeld</string>

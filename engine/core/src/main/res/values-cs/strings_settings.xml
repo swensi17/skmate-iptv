@@ -1374,7 +1374,7 @@
     <string name="settings_design_skmate">Běžná verze</string>
     <string name="settings_design_drm">Verze Lite</string>
     <string name="settings_design_skmate_description">Všechny sekce, minipřehrávač a karty kanálů</string>
-    <string name="settings_design_drm_description">Jednoduchý seznam kanálů přes video. Zpět se vrátíte volbou „Běžná verze“ v nabídce</string>
+    <string name="settings_design_drm_description">Jednoduchý seznam kanálů přes video</string>
     <string name="settings_design_failed">Verze Lite se neotevřela, zapnuta je běžná</string>
     <string name="settings_live_layout">Rozvržení Živého vysílání</string>
     <string name="settings_live_layout_description">Kategorie jako vysouvací panel, nebo stále na obrazovce</string>

@@ -1320,7 +1320,7 @@
     <string name="settings_design_skmate">Standardversion</string>
     <string name="settings_design_drm">Lite-version</string>
     <string name="settings_design_skmate_description">Alle afsnit, miniafspilleren og kanalkort</string>
-    <string name="settings_design_drm_description">En enkel kanalliste over videoen. Kom tilbage med »Standardversion« i menuen</string>
+    <string name="settings_design_drm_description">En enkel kanalliste over videoen</string>
     <string name="settings_design_failed">Lite-versionen kunne ikke åbnes, standardversionen er slået til</string>
     <string name="settings_live_layout">Layout for Live-tv</string>
     <string name="settings_live_layout_description">Kategorier som et ark eller altid på skærmen</string>

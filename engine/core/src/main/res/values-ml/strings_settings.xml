@@ -1320,7 +1320,7 @@
     <string name="settings_design_skmate">സാധാരണ പതിപ്പ്</string>
     <string name="settings_design_drm">Lite പതിപ്പ്</string>
     <string name="settings_design_skmate_description">എല്ലാ വിഭാഗങ്ങളും മിനി പ്ലെയറും ചാനൽ കാർഡുകളും</string>
-    <string name="settings_design_drm_description">വീഡിയോയ്ക്ക് മുകളിൽ ലളിതമായ ചാനൽ പട്ടിക. മടങ്ങാൻ അതിന്റെ മെനുവിൽ “സാധാരണ പതിപ്പ്” തിരഞ്ഞെടുക്കുക</string>
+    <string name="settings_design_drm_description">വീഡിയോയ്ക്ക് മുകളിൽ ലളിതമായ ചാനൽ പട്ടിക</string>
     <string name="settings_design_failed">Lite പതിപ്പ് തുറന്നില്ല, സാധാരണ പതിപ്പ് ഓണാക്കി</string>
     <string name="settings_live_layout">തത്സമയ ടിവിയുടെ വിന്യാസം</string>
     <string name="settings_live_layout_description">വിഭാഗങ്ങൾ ഒരു ഷീറ്റിൽ, അല്ലെങ്കിൽ എപ്പോഴും സ്ക്രീനിൽ</string>

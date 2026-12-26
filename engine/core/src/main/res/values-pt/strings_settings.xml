@@ -1347,7 +1347,7 @@
     <string name="settings_design_skmate">Versão normal</string>
     <string name="settings_design_drm">Versão Lite</string>
     <string name="settings_design_skmate_description">Todas as seções, o mini player e os cartões dos canais</string>
-    <string name="settings_design_drm_description">Uma lista simples de canais sobre o vídeo. Para voltar, escolha “Versão normal” no menu dela</string>
+    <string name="settings_design_drm_description">Uma lista simples de canais sobre o vídeo</string>
     <string name="settings_design_failed">A versão Lite não abriu, a versão normal foi ativada</string>
     <string name="settings_live_layout">Layout de TV ao vivo</string>
     <string name="settings_live_layout_description">Categorias em um painel ou sempre na tela</string>

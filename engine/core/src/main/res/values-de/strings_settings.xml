@@ -1320,7 +1320,7 @@
     <string name="settings_design_skmate">Standardversion</string>
     <string name="settings_design_drm">Lite-Version</string>
     <string name="settings_design_skmate_description">Alle Bereiche, Mini-Player und Senderkarten</string>
-    <string name="settings_design_drm_description">Eine einfache Senderliste über dem Video. Zurück geht es im Menü mit „Standardversion“</string>
+    <string name="settings_design_drm_description">Eine einfache Senderliste über dem Video</string>
     <string name="settings_design_failed">Die Lite-Version ließ sich nicht öffnen, die Standardversion ist aktiv</string>
     <string name="settings_live_layout">Layout für Live-TV</string>
     <string name="settings_live_layout_description">Kategorien als Seitenleiste oder immer sichtbar</string>

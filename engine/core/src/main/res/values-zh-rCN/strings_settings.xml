@@ -1293,7 +1293,7 @@
     <string name="settings_design_skmate">标准版</string>
     <string name="settings_design_drm">Lite 版</string>
     <string name="settings_design_skmate_description">全部栏目、迷你播放器和频道卡片</string>
-    <string name="settings_design_drm_description">视频上方的简洁频道列表。要返回，请在其菜单中选择“标准版”</string>
+    <string name="settings_design_drm_description">视频上方的简洁频道列表</string>
     <string name="settings_design_failed">Lite 版未能打开，已切换到标准版</string>
     <string name="settings_live_layout">直播电视布局</string>
     <string name="settings_live_layout_description">分类以侧栏打开，或始终显示</string>

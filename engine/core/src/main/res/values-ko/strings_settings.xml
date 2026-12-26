@@ -1293,7 +1293,7 @@
     <string name="settings_design_skmate">일반 버전</string>
     <string name="settings_design_drm">Lite 버전</string>
     <string name="settings_design_skmate_description">모든 섹션, 미니 플레이어, 채널 카드</string>
-    <string name="settings_design_drm_description">영상 위에 표시되는 간단한 채널 목록. 돌아오려면 메뉴에서 ‘일반 버전’을 선택하세요</string>
+    <string name="settings_design_drm_description">영상 위에 표시되는 간단한 채널 목록</string>
     <string name="settings_design_failed">Lite 버전을 열지 못해 일반 버전으로 전환했습니다</string>
     <string name="settings_live_layout">실시간 TV 레이아웃</string>
     <string name="settings_live_layout_description">카테고리를 시트로 열거나 항상 표시</string>

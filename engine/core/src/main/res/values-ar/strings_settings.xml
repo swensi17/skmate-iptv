@@ -1428,7 +1428,7 @@
     <string name="settings_design_skmate">النسخة العادية</string>
     <string name="settings_design_drm">نسخة Lite</string>
     <string name="settings_design_skmate_description">كل الأقسام والمشغّل المصغّر وبطاقات القنوات</string>
-    <string name="settings_design_drm_description">قائمة قنوات بسيطة فوق الفيديو. للعودة اختر «النسخة العادية» من قائمتها</string>
+    <string name="settings_design_drm_description">قائمة قنوات بسيطة فوق الفيديو</string>
     <string name="settings_design_failed">تعذّر فتح نسخة Lite، تم تشغيل النسخة العادية</string>
     <string name="settings_live_layout">تخطيط البث التلفزيوني المباشر</string>
     <string name="settings_live_layout_description">الفئات كلوحة منبثقة أو ظاهرة دائمًا</string>

@@ -2482,8 +2482,8 @@
     <string name="settings_design_drm">Lite version</string>
     <!-- Translators: What the standard version has, a line under its name. -->
     <string name="settings_design_skmate_description">All sections, the mini player and channel cards</string>
-    <!-- Translators: What the Lite version is and the way back, a line under its name. -->
-    <string name="settings_design_drm_description">A simple channel list over the video. To come back, choose “Standard version” in its menu</string>
+    <!-- Translators: What the Lite version is, a line under its name. -->
+    <string name="settings_design_drm_description">A simple channel list over the video</string>
     <!-- Translators: Notice: the Lite version could not start, the app opened in the standard one. -->
     <string name="settings_design_failed">The Lite version did not open, the standard one is on</string>
     <!-- Translators: Settings row title: how the Live TV screen is laid out. -->

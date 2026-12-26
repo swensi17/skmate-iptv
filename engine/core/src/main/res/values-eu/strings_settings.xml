@@ -1323,7 +1323,7 @@
     <string name="settings_design_skmate">Bertsio arrunta</string>
     <string name="settings_design_drm">Lite bertsioa</string>
     <string name="settings_design_skmate_description">Atal guztiak, erreproduzitzaile txikia eta kanalen txartelak</string>
-    <string name="settings_design_drm_description">Kanalen zerrenda soila bideoaren gainean. Itzultzeko, aukeratu «Bertsio arrunta» bere menuan</string>
+    <string name="settings_design_drm_description">Kanalen zerrenda soila bideoaren gainean</string>
     <string name="settings_design_failed">Lite bertsioa ez da ireki, arrunta piztu da</string>
     <string name="settings_live_layout">Zuzeneko telebistaren diseinua</string>
     <string name="settings_live_layout_description">Kategoriak orri gisa, edo beti pantailan</string>
