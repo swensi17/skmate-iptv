@@ -13,7 +13,8 @@ function page() {
   const frame = { parentElement: null, setAttribute: (n: string, v: string) => { marks[n] = v; }, removeAttribute: (n: string) => { delete marks[n]; } };
   const video = {
     paused: false, ended: false, readyState: 4, videoWidth: 0, parentElement: frame, getAttribute: (n: string) => own[n] ?? null,
-    getBoundingClientRect: () => ({ left: 0, top: 0, right: 1920, bottom: 1080, width: 1920, height: 1080 }),
+    at: { left: 0, top: 0, right: 1920, bottom: 1080, width: 1920, height: 1080 },
+    getBoundingClientRect: () => video.at,
   };
   const root = {
     classList: { add: (c: string) => classes.add(c), remove: (c: string) => classes.delete(c), contains: (c: string) => classes.has(c) },
@@ -40,6 +41,19 @@ describe("installVideoPlane", () => {
     expect(repaint).toHaveBeenCalledTimes(1);
     vi.advanceTimersByTime(5000);
     expect(repaint).toHaveBeenCalledTimes(1);
+  });
+
+  it("draws the picture again once it moved into a window (#5273)", () => {
+    vi.useFakeTimers();
+    const p = page();
+    p.video.videoWidth = 1920;
+    p.say("playing");
+    expect(repaint).toHaveBeenCalledTimes(1);
+    p.video.at = { left: 980, top: 133, right: 1892, bottom: 646, width: 912, height: 513 };
+    vi.advanceTimersByTime(500);
+    expect(repaint).toHaveBeenCalledTimes(2);
+    vi.advanceTimersByTime(5000);
+    expect(repaint).toHaveBeenCalledTimes(2);
   });
 
   it("opens over Samsung's own player too: marked on the empty, hidden video", () => {
