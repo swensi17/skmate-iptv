@@ -114,23 +114,21 @@ fun NavigationSettingsPopup(
             onClick = { onMenuMode(if (static) NavMenuMode.DYNAMIC else NavMenuMode.STATIC) },
             leading = { OwnTVIcon(OwnTVIcon.GRID, StageColors.Text, Modifier.size(21.mpx)) },
         )
-        // Static: the browse sections as toggles, in rail order; Search and More can never be hidden.
-        if (static) {
-            FlowRow(
-                Modifier.padding(start = 61.mpx, end = 22.mpx, top = 6.mpx, bottom = 14.mpx),
-                horizontalArrangement = Arrangement.spacedBy(12.mpx),
-                verticalArrangement = Arrangement.spacedBy(12.mpx),
-            ) {
-                MenuSections.forEach { (section, icon) ->
-                    val shown = section !in hiddenSections
-                    StagePill(
-                        text = stringResource(section.labelRes),
-                        onClick = { onSectionHidden(section, shown) },
-                        icon = icon,
-                        trailingIcon = if (shown) OwnTVIcon.CHECK else OwnTVIcon.EYE_OFF,
-                        dimmed = !shown,
-                    )
-                }
+        // The browse sections as toggles, in rail order; Search and More can never be hidden.
+        FlowRow(
+            Modifier.padding(start = 61.mpx, end = 22.mpx, top = 6.mpx, bottom = 14.mpx),
+            horizontalArrangement = Arrangement.spacedBy(12.mpx),
+            verticalArrangement = Arrangement.spacedBy(12.mpx),
+        ) {
+            MenuSections.forEach { (section, icon) ->
+                val shown = section !in hiddenSections
+                StagePill(
+                    text = stringResource(section.labelRes),
+                    onClick = { onSectionHidden(section, shown) },
+                    icon = icon,
+                    trailingIcon = if (shown) OwnTVIcon.CHECK else OwnTVIcon.EYE_OFF,
+                    dimmed = !shown,
+                )
             }
         }
         if (style == NavStyle.FLOATING) {

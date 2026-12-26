@@ -505,6 +505,13 @@
                 android:resource="@xml/searchable" />
         </activity>
 
+        <!-- In place of the app when the box has no room left to open its database (see LowStorage). -->
+        <activity
+            android:name=".features.recovery.NoSpaceActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|screenSize|smallestScreenSize|screenLayout|orientation|uiMode|density|colorMode"
+            android:exported="false"
+            android:theme="@style/Theme.OwnTV" />
+
         <receiver
             android:name=".update.RelaunchAfterUpdateReceiver"
             android:exported="false">

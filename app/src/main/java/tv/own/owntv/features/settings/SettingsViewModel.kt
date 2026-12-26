@@ -981,9 +981,12 @@ class SettingsViewModel(
 
     // --- Nav menu customization (v4.3.0) ---
 
-    /** STATIC (default): user picks which icons to hide. DYNAMIC: icons adapt to the active playlist. */
+    /** DYNAMIC (default): icons adapt to the active playlist. STATIC: all of them, whatever it holds. */
     val navMenuMode: StateFlow<tv.own.owntv.core.settings.SettingsRepository.NavMenuMode> =
-        settings.navMenuMode.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.settings.SettingsRepository.NavMenuMode.STATIC)
+        settings.navMenuMode.stateIn(
+            viewModelScope, SharingStarted.WhileSubscribed(5_000),
+            tv.own.owntv.core.settings.SettingsRepository.NavMenuMode.DYNAMIC,
+        )
     fun setNavMenuMode(mode: tv.own.owntv.core.settings.SettingsRepository.NavMenuMode) {
         viewModelScope.launch { settings.setNavMenuMode(mode) }
     }
@@ -1014,7 +1017,7 @@ class SettingsViewModel(
         viewModelScope.launch { settings.setNavHideAfterMs(ms) }
     }
 
-    /** Browse sections the user has hidden (STATIC mode only). */
+    /** Browse sections the user has hidden. */
     val navMenuHidden: StateFlow<Set<tv.own.owntv.core.nav.MainSection>> = settings.navMenuHidden
         .map { raw -> raw.mapNotNull { name -> runCatching { tv.own.owntv.core.nav.MainSection.valueOf(name) }.getOrNull() }.toSet() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
@@ -1305,13 +1308,17 @@ class SettingsViewModel(
             }
             // Another address or login is another list: without a sync the old channels stayed until the next one.
             val connectionChanged = existing.connection() != updated.connection()
-            if (scopeTurnedOn || connectionChanged || updated.lastSyncAt == null) {
+            // Another answer to "what is in it": the whole list is sorted anew, and what moved leaves its old section.
+            val resorted = scopeChanged && existing.type == tv.own.owntv.core.model.SourceType.M3U
+            val scopeToSync = scopeTurnedOn || resorted
+            if (scopeToSync || connectionChanged || updated.lastSyncAt == null) {
                 val counts = importFinalizer.contentCounts(id)
                 catalogSyncScheduler.enqueueSync(
                     id,
                     reason = "scope_edit",
                     contentTypes = SyncContentTypes.enabledFor(updated),
                     baseItemCount = counts.channels + counts.movies + counts.series,
+                    forcePrune = resorted,
                 )
             }
             // Hidden sections must drop from the Android TV launcher immediately.
@@ -1504,8 +1511,20 @@ class SettingsViewModel(
         )
     }
 
-    fun addM3u(name: String, url: String, userAgent: String = "", epgUrl: String = "", autoRefresh: PlaylistRefresh = PlaylistRefresh.OFF, isDefault: Boolean = false, httpReferer: String = "") = runImport {
-        importer.m3u(name, url, userAgent, epgUrl, autoRefresh, makeDefault = isDefault, httpReferer = httpReferer)
+    fun addM3u(
+        name: String,
+        url: String,
+        userAgent: String = "",
+        epgUrl: String = "",
+        autoRefresh: PlaylistRefresh = PlaylistRefresh.OFF,
+        isDefault: Boolean = false,
+        httpReferer: String = "",
+        content: tv.own.owntv.core.sync.M3uContent = tv.own.owntv.core.sync.M3uContent.AUTO,
+    ) = runImport {
+        importer.m3u(
+            name, url, userAgent, epgUrl, autoRefresh,
+            makeDefault = isDefault, httpReferer = httpReferer, content = content,
+        )
     }
 
     /**

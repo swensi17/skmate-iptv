@@ -81,6 +81,13 @@ def c_open():
     # nothing but opening the app while the memory is nearly full
     mode(version=FROM); size=os.path.getsize(f'up/{TO}.apk')//1024; adb('logcat','-c'); fill(size); start(); time.sleep(20); shot('open'); why('open'); ok('open: the app is on screen',P in sh('dumpsys activity activities | grep -m1 ResumedActivity'))
     say('  start says',sh(f'am start -W -n {P}/tv.own.owntv.MainActivity')); time.sleep(10); shot('open2'); why('open2'); sh('rm -f /data/local/tmp/fill')
+    # the room is back: the same screen opens the app
+    time.sleep(3); press('^Попробовать ещё раз',15); time.sleep(16); shot('open-room'); ok('open: the channels are there once there is room',see('^(Ваши каналы|Все каналы)',40) is not None); ok('open: no crash',P not in sh('logcat -d -b crash'))
+def c_cache():
+    # as full, but 40 MB of it are the app's own pictures: it makes room and opens
+    u=sh(f'stat -c %u {D}'); sh(f'mkdir -p {D}/cache/image_cache; dd if=/dev/zero of={D}/cache/image_cache/old.0 bs=1M count=40; chown -R {u}:{u} {D}/cache; restorecon -RF {D}/cache')
+    adb('logcat','-c'); fill(os.path.getsize(f'up/{TO}.apk')//1024); say('  a write of 2 MB:',sh('dd if=/dev/zero of=/data/local/tmp/try bs=1M count=2 2>&1 | tail -1; rm -f /data/local/tmp/try')); start(); time.sleep(22); shot('cache'); why('cache')
+    ok('cache: the channels are there',see('^(Ваши каналы|Все каналы)',40) is not None); ok('cache: no crash',P not in sh('logcat -d -b crash')); say('  pictures left',sh(f'ls {D}/cache/image_cache')); sh('rm -f /data/local/tmp/fill')
 def c_late():
     # the card is on screen already, then the room is gone
     mode(); size=os.path.getsize(f'up/{TO}.apk')//1024; start(); see('^Обновить сейчас',60); adb('logcat','-c'); fill(size); press('^Обновить сейчас'); t=see('Недостаточно|места',60); shot('late'); say('  shown',t); why('late')

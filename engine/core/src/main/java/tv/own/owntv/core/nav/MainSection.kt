@@ -16,7 +16,6 @@ enum class MainSection(@param:StringRes val labelRes: Int) {
     HOME(R.string.common_nav_home),
     LIVE_TV(R.string.common_nav_live_tv),
 
-    /** Scores need no playlist, so DYNAMIC mode always shows it, like [HOME]. */
     SPORTS(R.string.sports_title),
     MOVIES(R.string.common_nav_movies),
     SERIES(R.string.common_nav_series),
@@ -53,17 +52,29 @@ enum class MainSection(@param:StringRes val labelRes: Int) {
         /** STATIC-mode rule: every browse item minus the names the user hid. An unknown name is ignored,
          *  and a section added later (Sports) shows, because no older hidden set names it. */
         fun staticVisible(hidden: Set<String>): Set<MainSection> =
-            allBrowse - hidden.mapNotNull { name -> runCatching { valueOf(name) }.getOrNull() }.toSet()
+            allBrowse - named(hidden)
+
+        /** The sections behind stored names; an unknown one is dropped. */
+        fun named(names: Set<String>): Set<MainSection> =
+            names.mapNotNull { name -> runCatching { valueOf(name) }.getOrNull() }.toSet()
 
         /**
          * DYNAMIC-mode rule: which browse items show, given the active playlist's content caps.
-         * Home and Sports always; Live and Guide when there are channels; Movies/Series when their
-         * tables have rows.
+         * Home and Live always (on a television the channels are the first screen, the one Back leaves from);
+         * the Guide when there are channels; Sports when one of them is about sport or a team is followed;
+         * Movies/Series when their tables have rows. With nothing at all yet (no playlist, or its first import
+         * has just begun) every item shows: there is no content to judge by.
          */
-        fun dynamicVisible(hasLive: Boolean, hasMovies: Boolean, hasSeries: Boolean): Set<MainSection> = buildSet {
+        fun dynamicVisible(
+            hasLive: Boolean,
+            hasMovies: Boolean,
+            hasSeries: Boolean,
+            hasSports: Boolean = hasLive,
+        ): Set<MainSection> = if (!hasLive && !hasMovies && !hasSeries) allBrowse else buildSet {
             add(HOME)
-            add(SPORTS)
-            if (hasLive) { add(LIVE_TV); add(EPG) }
+            add(LIVE_TV)
+            if (hasSports) add(SPORTS)
+            if (hasLive) add(EPG)
             if (hasMovies) add(MOVIES)
             if (hasSeries) add(SERIES)
         }

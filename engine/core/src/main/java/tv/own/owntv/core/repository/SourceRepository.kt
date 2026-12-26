@@ -10,6 +10,7 @@ import tv.own.owntv.core.database.entity.ProfileSourceCrossRef
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.sync.ImportStage
+import tv.own.owntv.core.sync.M3uContent
 import tv.own.owntv.core.sync.SyncContentTypes
 import tv.own.owntv.core.sync.SyncManager
 import tv.own.owntv.core.sync.SyncResult
@@ -54,9 +55,13 @@ class SourceRepository(
     suspend fun addM3uSource(
         profileId: Long, name: String, url: String, userAgent: String? = null, epgUrl: String? = null,
         httpReferer: String? = null,
+        content: M3uContent = M3uContent.AUTO,
     ): SourceEntity = addAndLink(
         profileId,
-        SourceEntity(name = name, type = SourceType.M3U, url = url, userAgent = userAgent, epgUrl = epgUrl, httpReferer = httpReferer),
+        SourceEntity(
+            name = name, type = SourceType.M3U, url = url, userAgent = userAgent, epgUrl = epgUrl, httpReferer = httpReferer,
+            syncLive = content.live, syncMovies = content.movies, syncSeries = content.series,
+        ),
     )
 
     suspend fun addStalkerSource(

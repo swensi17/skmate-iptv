@@ -444,12 +444,19 @@ open class MainActivity : ComponentActivity() {
         // Must be installed BEFORE super.onCreate() per the library's contract. It also applies
         // postSplashScreenTheme (Theme.OwnTV), so the activity ends up in the same theme as before.
         val splash = installSplashScreen()
+        if (tv.own.owntv.features.recovery.LowStorage.full) {
+            super.onCreate(savedInstanceState)
+            startActivity(Intent(this, tv.own.owntv.features.recovery.NoSpaceActivity::class.java))
+            finish() // from here straight to onDestroy: no other callback runs, and the database stays closed
+            return
+        }
         resetLayoutOnQuickRelaunch()
         tv.own.owntv.ui.theme.MotionPrefs.init(this)
         tv.own.owntv.ui.theme.UpdatePrefs.init(this)
         tv.own.owntv.ui.theme.NumberingPrefs.init(this)
         tv.own.owntv.device.Device.init(this)
         tv.own.owntv.ui.theme.HomePrefs.init(this)
+        tv.own.owntv.features.shell.MenuMemory.init(this)
         tv.own.owntv.ui.theme.ChannelViewPrefs.init(this)
         tv.own.owntv.ui.theme.ArchiveTagPrefs.init(this)
         super.onCreate(savedInstanceState)

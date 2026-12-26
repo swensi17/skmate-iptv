@@ -54,6 +54,7 @@ import tv.own.owntv.core.parser.HlsProbe
 import tv.own.owntv.core.parser.HlsTest
 import tv.own.owntv.core.parser.XtreamClient
 import tv.own.owntv.core.setup.addingText
+import tv.own.owntv.core.sync.M3uContent
 import tv.own.owntv.core.sync.SyncScopeChoice
 import tv.own.owntv.core.util.FriendlySyncFailure
 import tv.own.owntv.core.util.classifySyncFailure
@@ -108,7 +109,10 @@ fun AddSourceScreen(
         isDefault: Boolean,
         preferHls: Boolean,
     ) -> Unit,
-    onStartM3u: (name: String, url: String, userAgent: String, referer: String, epgUrl: String, autoRefresh: PlaylistRefresh, isDefault: Boolean) -> Unit,
+    onStartM3u: (
+        name: String, url: String, userAgent: String, referer: String, epgUrl: String,
+        autoRefresh: PlaylistRefresh, isDefault: Boolean, content: M3uContent,
+    ) -> Unit,
     // The last submission from the Remote companion screen, retained as a StateFlow so it survives the
     // Remote → Manual hand-off (this screen mounts after the remote browser posted). When present, the matching
     // type is selected and the fields pre-filled; the user then presses Start Import. Consumed once via
@@ -192,6 +196,9 @@ fun AddSourceScreen(
     }
     var syncSeries by remember(initial) {
         mutableStateOf(if (initial?.syncSeries == false) SyncScopeChoice.Off else SyncScopeChoice.Now)
+    }
+    var m3uContent by remember(initial) {
+        mutableStateOf(if (editing) M3uContent.of(initial) else draft?.content ?: M3uContent.AUTO)
     }
     var hasRemoteStalkerScopes by remember { mutableStateOf(false) }
     var showAutoRefreshPicker by remember { mutableStateOf(false) }
@@ -512,7 +519,8 @@ fun AddSourceScreen(
         // Kept only for this try: a failed import brings the form back filled in; a success, or leaving the
         // form, forgets it — the password is never held for a later form or another profile.
         if (!editing) {
-            AddSourceDraft.last = AddSourceDraft(kind, name, server, username, password, m3uUrl, portalUrl, mac)
+            AddSourceDraft.last =
+                AddSourceDraft(kind, name, server, username, password, m3uUrl, portalUrl, mac, m3uContent)
         }
         when (kind) {
             SourceKind.XTREAM -> onStartXtream(
@@ -520,7 +528,9 @@ fun AddSourceScreen(
                 syncLive, syncMovies, syncSeries, isDefault, preferHls,
             )
             SourceKind.M3U ->
-                onStartM3u(name, PlaylistInput.typed(m3uUrl), userAgent, referer, epgUrl, autoRefresh, isDefault)
+                onStartM3u(
+                    name, PlaylistInput.typed(m3uUrl), userAgent, referer, epgUrl, autoRefresh, isDefault, m3uContent,
+                )
             SourceKind.STALKER -> onStartStalker?.invoke(
                 name, portalUrl, mac, stalkerSerialNumber, stalkerDeviceId, stalkerDeviceId2,
                 stalkerSignature, username, password, userAgent, referer, autoRefresh, isDefault,
@@ -712,6 +722,9 @@ fun AddSourceScreen(
                     about = stringResource(R.string.settings_help_playlist_url), trailing = checkMark,
                 )
                 pasteRow(m3uUrl) { m3uUrl = it }
+                M3uContentRow(m3uContent, { m3uContent = it }, toSubmit) { title, text ->
+                    help(title, text, changeKeys)
+                }
                 // Playlist files on the TV are listed right here, like any other choice in the form: Android TV
                 // has no system file picker, and a separate file browser window was one step too many.
                 LocalPlaylistRows(
@@ -1113,6 +1126,7 @@ internal data class AddSourceDraft(
     val m3uUrl: String,
     val portalUrl: String,
     val mac: String,
+    val content: M3uContent = M3uContent.AUTO,
 ) {
     companion object {
         @Volatile var last: AddSourceDraft? = null
