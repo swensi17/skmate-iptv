@@ -53,11 +53,14 @@ class EngineStoreTest {
 
     private fun store(space: Long = Long.MAX_VALUE / 4, server: (Request) -> Response) = EngineStore(
         root, pack,
+        { client(server) },
+    ) { space }
+
+    private fun client(server: (Request) -> Response) =
         OkHttpClient.Builder().addInterceptor { chain ->
             asked += chain.request().url.host + " " + chain.request().header("Range").orEmpty()
             server(chain.request())
-        }.build(),
-    ) { space }
+        }.build()
 
     private fun EngineStore.get(vararg hosts: String = arrayOf("one"), pace: (Int) -> Boolean = { true }) =
         fetch(hosts.map { "http://$it/" }, {}, pace)

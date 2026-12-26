@@ -8318,6 +8318,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	libvlc.so
 1	technical	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	libvlcjni.so
 1	technical	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	sLoaded
+1	technical	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	the app is not up
 1	technical	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	tries-${EnginePacks.VLC_VERSION}-${CoreBuildInfo.versionCode}
 1	technical	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	vlc_engine
 2	technical	player-core/src/main/java/tv/own/owntv/player/engine/VlcEngine.kt	x86_64

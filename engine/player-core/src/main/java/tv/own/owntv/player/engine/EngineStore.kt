@@ -17,7 +17,7 @@ import java.util.zip.ZipInputStream
 internal class EngineStore(
     private val root: File,
     private val pack: EnginePack,
-    private val client: OkHttpClient,
+    private val client: () -> OkHttpClient,
     private val space: (File) -> Long = File::getUsableSpace,
 ) {
     enum class Outcome { READY, NO_SPACE, FAILED, STOPPED }
@@ -83,7 +83,7 @@ internal class EngineStore(
         val have = part.length()
         val request = Request.Builder().url(url).header("Accept-Encoding", "identity")
             .apply { if (have > 0) header("Range", "bytes=$have-") }.build()
-        client.newCall(request).execute().use { response ->
+        client().newCall(request).execute().use { response ->
             // Everything had come already, and only the unpacking was cut short.
             if (response.code == RANGE_PAST_END && have > 0) return true
             if (!response.isSuccessful) throw IOException("http ${response.code}")

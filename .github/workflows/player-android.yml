@@ -70,7 +70,7 @@ jobs:
     needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { api: [ 24, 28, 30, 34, 36 ], part: [ eng-auto ] } }
+    strategy: { fail-fast: false, matrix: { include: [ { api: 24, part: eng-auto }, { api: 28, part: eng-auto }, { api: 30, part: eng-auto }, { api: 34, part: eng-auto }, { api: 36, part: eng-auto }, { api: 24, part: eng-real }, { api: 34, part: eng-real }, { api: 24, part: eng-vlc }, { api: 34, part: eng-vlc }, { api: 30, part: eng-one }, { api: 24, part: eng-mv }, { api: 34, part: eng-mv }, { api: 28, part: pair-vlc }, { api: 28, part: pair-system } ] } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v7

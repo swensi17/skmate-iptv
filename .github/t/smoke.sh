@@ -6,7 +6,7 @@ read_(){ adb exec-out screencap -p > r.png; tesseract r.png - -l rus+eng --psm 1
 lite_(){ grep -qE "Удержание ОК|Меню канала|Список каналов|Все каналы" u.txt && ! grep -q "Ваши каналы" u.txt; }
 seen_(){ local what=$1 re=$2 t=${3:-6}; for i in $(seq $t); do read_; grep -qiE "$re" u.txt && { case "$re" in *"Список каналов"*) lite_;; esac; } && { echo "  ok   $what"; shot "$what"; return 0; }; done; bad=$((bad+1)); echo "  FAIL $what | $(head -c 400 u.txt | tr '\n' '|')"; shot "FAIL-$what"; }
 shot(){ n=$((n+1)); adb exec-out screencap -p > out/$(printf %02d $n)-$1.png; }
-k(){ for x in "$@"; do adb shell input keyevent $x; sleep 0.6; done; }
+k(){ [ "$1" = --longpress ] && { adb shell input keyevent --longpress $2; return; }; for x in "$@"; do adb shell input keyevent $x; sleep 0.6; done; }
 until_(){ local what=$1 re=$2 t=${3:-8}; for i in $(seq $t); do dump > u.txt; grep -qE "$re" u.txt && { echo "  ok   $what"; shot "$what"; return 0; }; sleep 1; done; bad=$((bad+1)); echo "  FAIL $what | $(head -c 500 u.txt | tr '\n' '|')"; shot "FAIL-$what"; return 1; }
 tap(){ dump >/dev/null; local xy=$(python3 - "$1" <<'Q'
 import re,sys
@@ -36,11 +36,13 @@ TAG=OwnTV-LivePreviewEngine
 W0="engine: tune"; plays(){ adb logcat -d -s $TAG:I | grep -c "$W0"; }
 open_(){ local a=0 i; sleep 2; [ $(plays) -gt 0 ] && return 0; for i in 1 2 3; do k 23; sleep 3; [ $(plays) -gt $a ] && return 0; done; bad=$((bad+1)); echo "  FAIL канал не открылся"; }
 lg(){ adb logcat -d -v time -s $TAG:I | sed 's/^[0-9-]* //' ; }
-[[ $PART = eng-* ]] && { adb install -r f/p21.apk || exit 1; adb shell am force-stop $P; adb logcat -c; start; sleep 15; popups; until_ v21 "$W" 20; tap '^Канал 1 '; k 23; sleep 8; k 166; sleep 6; echo "  2.9.21: играет $(plays), кадр $(adb logcat -d -s $TAG:I | grep -oE 'first frame [0-9]+' | tr '\n' ' ')"; }
+wp(){ echo "$2" > wp.xml; local f=/data/data/$P/shared_prefs/$1.xml; adb push wp.xml $f >/dev/null; adb shell "chown $U:$U $f; chmod 660 $f; restorecon $f"; }
+[[ $PART = eng-* ]] && { adb install -r f/p21.apk || exit 1; adb shell am force-stop $P; HU=$(printf 'http://10.0.2.2:8007/iptv/K7F3A9QX21/2/index.m3u8' | sha256sum | cut -c1-24)
+[ $ENG = vlc ] && wp live_player '<map><string name="choice">VLC</string></map>'; [ $ENG = one ] && { wp live_player '<map><string name="choice">SYSTEM</string></map>'; wp live_player_channel "<map><string name=\"$HU\">VLC</string></map>"; }; adb logcat -c; start; sleep 15; popups; until_ v21 "$W" 20; tap '^Канал 1 '; k 23; sleep 8; k 166; sleep 6; echo "  2.9.21: играет $(plays), кадр $(adb logcat -d -s $TAG:I | grep -oE 'first frame [0-9]+' | tr '\n' ' ')"; }
 adb install -r f/$APK.apk || exit 1
 echo "count STEP updated" >> srv.txt
 [ $ENG = system ] && adb shell "echo '<map><string name=\"choice\">SYSTEM</string></map>' > /data/data/$P/shared_prefs/live_player.xml; chown $U:$U /data/data/$P/shared_prefs/live_player.xml; chmod 660 /data/data/$P/shared_prefs/live_player.xml; restorecon /data/data/$P/shared_prefs/live_player.xml"
-DS=$(adb shell ls /data/data/$P/files/datastore | tr -d '\r'); echo "$DS"; F=/data/data/$P/files/datastore/owntv_settings.preferences_pb; adb shell am force-stop $P; adb pull $F ds.pb >/dev/null; [[ $PART = slow-* || $PART = long-* || $PART = arch ]] || printf '\x0a\x12\x0a\x0clive_preview\x12\x02\x08\x01' >> ds.pb; adb push ds.pb $F >/dev/null; adb shell "chown $U:$U $F; chmod 600 $F; restorecon $F"
+DS=$(adb shell ls /data/data/$P/files/datastore | tr -d '\r'); echo "$DS"; F=/data/data/$P/files/datastore/owntv_settings.preferences_pb; adb shell am force-stop $P; adb pull $F ds.pb >/dev/null; [[ $PART = slow-* || $PART = long-* || $PART = arch ]] || printf '\x0a\x12\x0a\x0clive_preview\x12\x02\x08\x01' >> ds.pb; [ $PART = eng-mv ] && printf '\x0a\x17\x0a\x11multiview_enabled\x12\x02\x08\x01' >> ds.pb; adb push ds.pb $F >/dev/null; adb shell "chown $U:$U $F; chmod 600 $F; restorecon $F"
 adb logcat -G 8M; adb logcat -c; start; sleep 14; popups; until_ updated "$W" 20
 for d in $(adb shell ls /data/data/$P/databases | tr -d '\r' | grep -vE 'wal|shm|journal'); do echo "$d: $(adb shell "sqlite3 /data/data/$P/databases/$d 'select count(*) from channels'" 2>&1 | head -1)"; done
 if [[ $PART = long-* ]]; then
@@ -57,27 +59,61 @@ elif [[ $PART = eng-* ]]; then
   who(){ adb logcat -d -s $TAG:I | tr -d '\r' | grep -oE 'system player: opening|open timing: queue' | tail -1; }
   go(){ adb shell am force-stop $P; echo "count STEP $1" >> srv.txt; echo "== $1 ($(cat engmode))"; adb logcat -c; start; sleep ${2:-10}; popups; [ $(plays) -gt 0 ] || { tap '^Канал 1 '; open_; }; sleep 3; k 166; sleep 6; k 166; sleep 7; shot "$1"; frames "$1"; echo "  плеер: $(who) | кадр: $(adb logcat -d -s $TAG:I | grep -oE 'zap key press to first frame [0-9]+' | grep -oE '[0-9]+$' | tr '\n' ' ')"; adb logcat -d | grep -iE 'libVLC (is not|has come|would|download)|subtitle fonts' | cut -c1-260 | tail -5; ls_ "$1"; adb logcat -d -b crash | grep -A12 "$P" | head -20; }
   want(){ [[ "$(who)" = $2* ]] && echo "  ok   $1" || { bad=$((bad+1)); echo "  FAIL $1: $(who)"; }; }
-  here(){ local i; for i in $(seq 40); do adb shell "ls $D/*/libvlcjni.so" 2>/dev/null | grep -q '^/' && { echo "  ok   файл на месте, $((i*3)) с"; return 0; }; sleep 3; done; bad=$((bad+1)); echo "  FAIL файл не пришёл"; ls_ late; }
+  here(){ local i; for i in $(seq 40); do adb shell "ls $D/*[4a]/libvlcjni.so" 2>/dev/null | grep -q '^/' && { echo "  ok   файл на месте, $((i*3)) с"; return 0; }; sleep 3; done; bad=$((bad+1)); echo "  FAIL файл не пришёл"; ls_ late; }
   adb shell "mkdir -p $EXT; echo http://10.0.2.2:8010/a/ > $EXT/engine-test-url.txt; echo http://10.0.2.2:8010/b/ >> $EXT/engine-test-url.txt; chmod 777 $EXT; chmod 666 $EXT/engine-test-url.txt; chown $U $EXT/engine-test-url.txt; ls -l $EXT" | tail -3
+  views(){ grep -c 'count view' srv.txt; }
+  halves(){ adb exec-out screencap > a.raw; sleep 1.5; adb exec-out screencap > b.raw; python3 - "$1" <<'Q'
+import sys,struct
+a=open('a.raw','rb').read(); b=open('b.raw','rb').read(); w,h=struct.unpack('<II',a[:8]); o=len(a)-w*h*4
+d=[0,0]
+for y in range(0,h,3):
+    r=o+y*w*4; q=w*2
+    d[0]+=a[r:r+q]!=b[r:r+q]; d[1]+=a[r+q:r+2*q]!=b[r+q:r+2*q]
+print('  половины',sys.argv[1],'левая',d[0],'правая',d[1],'строк изменилось из',h//3)
+Q
+  }
+ if [ $ENG = vlc ]; then
+  adb shell cat /data/data/$P/shared_prefs/live_player.xml | grep string; echo ok > engmode
+  go before 8; want 'VLC для всех: до файла системный' 'system player'
+  a=$(views); for i in 1 2 3 4 5 6 7 8 9 10 11 12; do frames "просмотр во время закачки $i"; adb shell "ls $D/*[4a]/libvlcjni.so" 2>/dev/null | grep -q '^/' && break; sleep 5; done; here; for i in 1 2 3 4; do frames "просмотр после прихода $i"; sleep 3; done; b=$(views)
+  [ $a = $b ] && echo "  ok   канал не переоткрывался ($a)" || { bad=$((bad+1)); echo "  FAIL канал переоткрылся: $a -> $b"; }; shot arrived
+  k 166; sleep 7; want 'VLC для всех: после файла libVLC' 'open timing'; frames 'libVLC'; adb shell cat /data/data/$P/shared_prefs/live_player.xml | grep string
+  adb shell am force-stop $P; adb shell "rm -rf $D"; echo "== выход посреди закачки"; echo "count STEP leave" >> srv.txt; start
+  for i in $(seq 40); do Z=$(adb shell "stat -c %s $D/*.part 2>/dev/null" | tr -d '\r'); [ "${Z:-0}" -gt 3000000 ] 2>/dev/null && break; sleep 1; done; k 3; sleep 2; adb shell am force-stop $P; Z=$(adb shell "stat -c %s $D/*.part" | tr -d '\r'); echo "  при выходе скачано $Z"; start; here; grep 'engine ask' srv.txt | tail -2; grep -q "range bytes=$Z-" srv.txt && echo "  ok   продолжено с $Z" || { bad=$((bad+1)); echo "  FAIL продолжено не с того места"; }
+ elif [ $ENG = one ]; then
+  echo ok > engmode; go before 8; adb logcat -c; k 167; sleep 7; want 'VLC у канала 2: до файла системный' 'system player'; here; k 166; sleep 7; want 'канал 3 на системном' 'system player'; adb logcat -c; k 167; sleep 8; want 'канал 2 после файла на libVLC' 'open timing'; frames 'канал 2'; adb shell cat /data/data/$P/shared_prefs/live_player.xml /data/data/$P/shared_prefs/live_player_channel.xml | grep string
+ elif [ $ENG = real ]; then
+  printf 'https://skmate.uz/engine/\nhttps://github.com/swensi17/skmate-iptv/releases/download/none/\n' > t.url; adb push t.url $EXT/engine-test-url.txt >/dev/null; go tls 14
+  adb logcat -d | grep 'not here yet' | grep -q 'http 404.*http 404' && echo "  ok   сертификаты приняты" || { bad=$((bad+1)); echo "  FAIL сертификаты"; }
+  adb shell rm -f $EXT/engine-test-url.txt; go real 10; want 'до файла системный' 'system player'; here; go realvlc; want 'настоящий файл, играет libVLC' 'open timing'
+ elif [ $ENG = mv ]; then
+  go before 8; k 23; sleep 2; shot hud; tap '^Мультиэкран'; sleep 8; shot grid1; halves 'одна плитка'; dump > u.txt; grep -E 'Добавить канал|Канал' u.txt | head -4
+  add(){ k 22; k 23; sleep 5; shot pick$1; k 20; k 23; sleep 10; shot grid$1; halves "две плитки $1"; }
+  add 2; echo ok > engmode; for i in 1 2 3 4 5 6; do sleep 10; halves "закачка $i"; adb shell "ls $D/*[4a]/libvlcjni.so" 2>/dev/null | grep -q '^/' && break; done; here; halves 'файл пришёл'; adb logcat -c
+  k --longpress 23; sleep 2; shot menu; tap '^Сменить канал'; sleep 4; shot pick3; k 20; k 23; sleep 12; shot grid3; halves 'вторая плитка после файла'; echo "  плеер новой плитки: $(who)"; want 'новая плитка на libVLC' 'open timing'
+ else
   go none; want 'без файла играет системный' 'system player'
   echo cut > engmode; go cut 30; sleep 25; ls_ "после обрыва"; want 'при обрыве играет системный' 'system player'
-  echo bad > engmode; go bad 12; sleep 35; ls_ "битый"; adb shell "ls $D/*/libvlc.so" 2>/dev/null | grep -q '^/' && { bad=$((bad+1)); echo "  FAIL битый файл встал на место"; } || echo "  ok   битый файл не принят"
+  echo bad > engmode; go bad 12; sleep 35; ls_ "битый"; adb shell "ls $D/*[4a]/libvlc.so" 2>/dev/null | grep -q '^/' && { bad=$((bad+1)); echo "  FAIL битый файл встал на место"; } || echo "  ok   битый файл не принят"
   echo ok > engmode; go good 10; frames 'пока качается'; here; sleep 25; shot come; frames 'после закачки'
   go vlc; want 'файл на месте, играет libVLC' 'open timing'
   adb shell 'for i in 1 2 3 4 5 6; do input keyevent 167; done'; sleep 9; frames 'листание на libVLC'
-  J=$(adb shell "ls $D/*/libvlcjni.so" | tr -d '\r'); Z=$(adb shell stat -c %s $J | tr -d '\r'); adb shell "chmod 600 $J; dd if=/dev/zero of=$J bs=$Z count=1 2>/dev/null; chown $U:$U $J; chmod 400 $J; restorecon $J"; echo off > engmode
+  J=$(adb shell "ls $D/*[4a]/libvlcjni.so" | tr -d '\r'); Z=$(adb shell stat -c %s $J | tr -d '\r'); adb shell "chmod 600 $J; dd if=/dev/zero of=$J bs=$Z count=1 2>/dev/null; chown $U:$U $J; chmod 400 $J; restorecon $J"; echo off > engmode
   go spoiled; want 'испорчен на диске, играет системный' 'system player'
-  adb shell am force-stop $P; adb shell "rm -rf $D"; F=$(adb shell df -k /data | tail -1 | awk '{print $4}' | tr -d '\r'); echo "  свободно ${F}K"; adb shell "fallocate -l $(( (F-60000)*1024 )) /data/local/tmp/fill || dd if=/dev/zero of=/data/local/tmp/fill bs=1048576 count=$(( F/1024-60 )) 2>/dev/null"; adb shell df -k /data | tail -1; echo ok > engmode
+  adb shell am force-stop $P; adb shell "rm -rf $D"; F=$(adb shell df -k /data | tail -1 | awk '{print $4}' | tr -d '\r'); echo "  свободно ${F}K"; adb shell "fallocate -l $(( (F-90000)*1024 )) /data/local/tmp/fill || dd if=/dev/zero of=/data/local/tmp/fill bs=1048576 count=$(( F/1024-88 )) 2>/dev/null"; adb shell df -k /data | tail -1; echo ok > engmode
   go nospace 25; want 'мало места, играет системный' 'system player'; adb shell rm -f /data/local/tmp/fill
+ fi
   grep -E 'engine|STEP' srv.txt | sed 's/^/  /' | head -60
 elif [[ $PART = pair-* ]]; then
   # The same emulator, the versions in turn and back, so a slow machine is slow for all of them.
   sleep 75
+  D=/data/data/$P/no_backup/engine; EXT=/sdcard/Android/data/$P/files; adb shell "mkdir -p $EXT; echo http://10.0.2.2:8010/a/ > $EXT/engine-test-url.txt; chmod 777 $EXT; chmod 666 $EXT/engine-test-url.txt"; echo ok > engmode
+  adb shell am force-stop $P; adb install -r -d f/new.apk >/dev/null; start; for i in $(seq 60); do adb shell "ls $D/*[4a]/libvlcjni.so" 2>/dev/null | grep -q '^/' && { echo "  ok   движок на месте"; break; }; sleep 3; done
   for v in p20 p21 new new p21 p20; do
     adb shell am force-stop $P; adb install -r -d f/$v.apk >/dev/null 2>inst.txt || { cat inst.txt; bad=$((bad+1)); continue; }
     adb shell cmd package compile -m speed-profile -f $P >/dev/null 2>&1; adb logcat -c; start; sleep 12; popups; [ $(plays) -gt 0 ] || { tap '^Канал 1 '; open_; }; sleep 3; k 23; sleep 5
     for i in 1 2 3 4 5 6 7 8; do k 166; sleep 4.4; done
-    echo "ПАРА $ENG $v: $(adb logcat -d -s $TAG:I | grep -oE 'zap key press to first frame [0-9]+' | grep -oE '[0-9]+$' | tr '\n' ' ')"; shot "$v"
+    echo "  первый канал $v: $(adb logcat -d -s $TAG:I | grep 'first frame' | head -1 | cut -c20-170)"; echo "  движок: $(adb logcat -d -s $TAG:I | grep -c 'open timing: queue') libVLC, $(adb logcat -d -s $TAG:I | grep -c 'system player: opening') системный"; echo "ПАРА $ENG $v: $(adb logcat -d -s $TAG:I | grep -oE 'zap key press to first frame [0-9]+' | grep -oE '[0-9]+$' | tr '\n' ' ')"; shot "$v"
   done
 elif [[ $PART = zap-* ]]; then
   say(){ echo "count STEP $1" >> srv.txt; }

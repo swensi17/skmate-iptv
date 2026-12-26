@@ -140,9 +140,17 @@ object VlcEngine {
         // The folder the installer put this app's own libraries in is named after what they were built for.
         val abi = ABI_OF_FOLDER[File(app.applicationInfo.nativeLibraryDir).name] ?: return null
         val pack = EnginePacks.vlc(abi) ?: return null
-        val client = OkHttpClient.Builder().connectTimeout(TIMEOUT_S, TimeUnit.SECONDS).readTimeout(TIMEOUT_S, TimeUnit.SECONDS).build()
         // Not in the backup of the app's data: another device may need another build.
-        return EngineStore(File(app.noBackupFilesDir, "engine"), pack, client).also { store = it }
+        return EngineStore(File(app.noBackupFilesDir, "engine"), pack, ::client).also { store = it }
+    }
+
+    /**
+     * The app's own client: the viewer's proxy and DNS, and the Let's Encrypt roots Android 7.0 lacks, which both
+     * addresses need. Asked for at the download, since this object starts before the app's parts are built.
+     */
+    private fun client(): OkHttpClient {
+        val shared = org.koin.core.context.GlobalContext.getOrNull()?.getOrNull<OkHttpClient>() ?: throw java.io.IOException("the app is not up")
+        return shared.newBuilder().readTimeout(TIMEOUT_S, TimeUnit.SECONDS).retryOnConnectionFailure(true).build()
     }
 
     /** A build that carries it inside, as every one did before. */
@@ -164,7 +172,7 @@ object VlcEngine {
 
     private val NAMES = listOf("libvlc.so", "libvlcjni.so")
     private val ABI_OF_FOLDER = mapOf("arm" to "armeabi-v7a", "arm64" to "arm64-v8a", "x86_64" to "x86_64")
-    private val RETRY_MS = longArrayOf(60_000L, 300_000L, 900_000L, 3_600_000L)
+    private val RETRY_MS = longArrayOf(60_000L, 300_000L, 900_000L, 3_600_000L, 21_600_000L)
     private const val TEST_URL_FILE = "engine-test-url.txt"
     private const val MAX_TRIES = 2
     private const val FIRST_WAIT_MS = 15_000L
