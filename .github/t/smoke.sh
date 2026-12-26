@@ -1,5 +1,5 @@
 # smoke.sh <часть>: main | noview. Приложение ставится чистым, дальше только пульт.
-set -u; LIST=http://10.0.2.2:8000/pl.m3u; ENG=$1; [ $1 = zab ] && LIST=https://raw.githubusercontent.com/CrocoUser/zabava-project/refs/heads/main/zabava-full.m3u; P=uz.skmate.iptv; PART=$1; mkdir -p out; n=0; bad=0
+set -u; LIST=http://10.0.2.2:8000/pl.m3u; ENG=$1; [ $1 = arch ] && LIST=http://10.0.2.2:8000/pl2.m3u; [ $1 = zab ] && LIST=https://raw.githubusercontent.com/CrocoUser/zabava-project/refs/heads/main/zabava-full.m3u; P=uz.skmate.iptv; PART=$1; mkdir -p out; n=0; bad=0
 dump(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out cat /sdcard/u.xml > u.xml 2>/dev/null; grep -oE '(text|content-desc)="[^"]+"' u.xml | cut -d'"' -f2 | sort -u; }
 read_(){ adb exec-out screencap -p > r.png; tesseract r.png - -l rus+eng --psm 11 2>/dev/null | grep -v '^ *$' > u.txt; }
 # SkMate Lite на экране: в обычном SkMate есть заголовок «Ваши каналы» и «Поиск: Все каналы»
@@ -33,21 +33,28 @@ adb shell settings put secure show_ime_with_hard_keyboard 1; k 20 20 23; sleep 2
 tap 'Начать импорт|Start import'; sleep 2; dump | grep -qE 'Начать импорт|Start import' && k 20 20 20 20 23; sleep 8; shot imported; tap '^Продолжить|^Continue'; sleep 4; tap 'Больше не напоминать|not remind'; popups; W='Канал 1'; [ $PART = zab ] && { W='Первый'; sleep 40; }; until_ skmate "$W" 40
 
 TAG=OwnTV-LivePreviewEngine
+plays(){ adb logcat -d -s $TAG:I | grep -c "play() engine"; }
+open_(){ local a=$(plays) i; for i in 1 2 3; do k 23; sleep 3; [ $(plays) -gt $a ] && return 0; done; bad=$((bad+1)); echo "  FAIL канал не открылся"; }
 lg(){ adb logcat -d -v time -s $TAG:I | sed 's/^[0-9-]* //' ; }
 adb install -r f/new.apk || exit 1
 [ $ENG = system ] && adb shell "echo '<map><string name=\"choice\">SYSTEM</string></map>' > /data/data/$P/shared_prefs/live_player.xml; chown $U:$U /data/data/$P/shared_prefs/live_player.xml; chmod 660 /data/data/$P/shared_prefs/live_player.xml; restorecon /data/data/$P/shared_prefs/live_player.xml"
 adb logcat -G 8M; adb logcat -c; start; sleep 14; popups; until_ updated "$W" 20
 for d in $(adb shell ls /data/data/$P/databases | tr -d '\r' | grep -vE 'wal|shm|journal'); do echo "$d: $(adb shell "sqlite3 /data/data/$P/databases/$d 'select count(*) from channels'" 2>&1 | head -1)"; done
-if [ $PART = zab ]; then
+if [ $PART = arch ]; then
+  tap '^Канал 1 '; open_; sleep 9; shot full; frames "шифр"
+  k 166; sleep 9; shot full2; frames "шифр 2"
+  k 23; sleep 2; shot bar; k 23; sleep 3; shot guide; k 19; sleep 1; k 19; sleep 1; shot guide-up; k 23; sleep 9; shot archive; frames "архив"
+  grep -q 'offset=-' srv.txt && echo "  ok   архив запрошен" || { k 23; sleep 9; shot archive2; grep -q 'offset=-' srv.txt && echo "  ok   архив запрошен" || { bad=$((bad+1)); echo "  FAIL архив не запрошен"; }; }
+elif [ $PART = zab ]; then
   tap '^Первый'; k 23; sleep 1; k 20; sleep 1; k 23; sleep 12; shot full; frames "zabava 1"
   for i in 1 2 3; do k 166; sleep 11; shot "zab-up$i"; frames "zabava ещё $i"; done
   k 89; sleep 1; k 89; sleep 1; k 89; sleep 12; shot rewind; frames "архив"; k 23; sleep 2; shot archive-bar
 else
-  tap '^Канал 1 '; k 23; sleep 1; k 23; sleep 9; shot full; frames "канал 1"
+  tap '^Канал 1 '; open_; sleep 9; shot full; frames "канал 1"
   for i in 2 3 4 5 6 7 8 9 10; do k 166; case $i in 4) w=16;; 5) w=26;; 10) w=32;; *) w=13;; esac; sleep $w; shot "ch$i"; [ $i = 10 ] || frames "канал $i"; done
   k 167; sleep 12; shot back9; frames "назад на 9"
-  # мини-плеер: назад к списку
-  k 4; sleep 3; shot mini; k 4; sleep 5; shot mini2; frames "окошко"
+  k 23; sleep 9; a=$(plays); k 167; sleep 6; [ $(plays) -gt $a ] && echo "  ok   CH- после панели" || echo "  ВНИМАНИЕ CH- после панели не сработал"; shot afterpanel
+  k 4; sleep 3; k 19; sleep 9; shot pane; frames "окошко"
 fi
 lg > out/live.txt; cat out/live.txt | cut -c1-230 | head -260
 echo ------ server; cp srv.txt out/ 2>/dev/null; grep -v ':8000' srv.txt | awk '!/ask .live.*m3u8/ || c[$2 $5 $6]++<4' | head -90
