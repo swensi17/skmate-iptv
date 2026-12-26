@@ -98,14 +98,43 @@ internal class PlayerState(
         hint = null
     }
 
-    override fun tap() = showControls(!controls)
+    override fun told(gesture: PlayerGesture): PlayerAction = GesturePrefs.of(gesture)
+
+    override fun tap(where: PlayerTap) {
+        val action = told(where.once)
+        if (action != PlayerAction.NOTHING && action != PlayerAction.CONTROLS) feel(MobileHaptics.PRESS)
+        perform(action)
+    }
 
     override fun doubleTap(where: PlayerTap) {
         feel(MobileHaptics.PRESS)
-        when (where) {
-            PlayerTap.PLAY_PAUSE -> engine.togglePlayPause()
-            PlayerTap.BACK -> step(-1)
-            PlayerTap.FORWARD -> step(1)
+        perform(told(where.twice))
+    }
+
+    private fun perform(action: PlayerAction) {
+        when (action) {
+            PlayerAction.CONTROLS -> showControls(!controls)
+            // Beside the picture the list is in sight already; a film has none.
+            PlayerAction.CHANNELS -> if (canZap && full) channels = true else showControls(!controls)
+            PlayerAction.PREVIOUS -> toNeighbour(-1)
+            PlayerAction.NEXT -> toNeighbour(1)
+            PlayerAction.PAUSE -> engine.togglePlayPause()
+            PlayerAction.BACK -> step(-1)
+            PlayerAction.FORWARD -> step(1)
+            PlayerAction.GUIDE -> playback.models.live.previewChannel.value?.takeIf { canZap }?.let(playback::programmeOf)
+            else -> Unit
+        }
+    }
+
+    private fun toNeighbour(step: Int) {
+        if (canZap) {
+            nameOf(step)
+            zap(step)
+            gestures++
+        } else if (step > 0) {
+            engine.next()
+        } else {
+            engine.previous()
         }
     }
 
@@ -158,7 +187,7 @@ internal class PlayerState(
             }
             // Felt where letting go already does it.
             PlayerDrag.CHANNEL -> toChannel(PlayerGestures.channelStep(moved.y, height))
-            PlayerDrag.CHANNEL_SIDEWAYS -> toChannel(PlayerGestures.sidewaysStep(moved.x, width))
+            PlayerDrag.SIDEWAYS -> aside(PlayerGestures.swiped(moved.x, width))
             PlayerDrag.MINIMISE -> {
                 pull = moved.y.coerceAtLeast(0f)
                 notch(if (PlayerGestures.minimises(moved.y, height)) 1 else 0, MobileHaptics.PRESS)
@@ -170,7 +199,23 @@ internal class PlayerState(
     /** The channel letting go would switch to, by its name. */
     private fun toChannel(step: Int) {
         notch(step, MobileHaptics.PRESS)
+        nameOf(step)
+    }
+
+    private fun nameOf(step: Int) {
         hint = if (step == 0) null else playback.models.live.channelBeside(step)?.let { PlayerHint.Channel(it.name, step > 0) }
+    }
+
+    /** Swiped to a side: what letting go does is felt, and a channel is named. */
+    private fun aside(gesture: PlayerGesture?) {
+        notch(gesture?.ordinal ?: 0, MobileHaptics.PRESS)
+        nameOf(
+            when (gesture?.let(::told)) {
+                PlayerAction.PREVIOUS -> -1
+                PlayerAction.NEXT -> 1
+                else -> 0
+            },
+        )
     }
 
     private fun zap(step: Int) {
@@ -186,7 +231,7 @@ internal class PlayerState(
                 wind(if (engine.seekable) target - engine.position.value else delta)
             }
             PlayerDrag.CHANNEL -> zap(PlayerGestures.channelStep(moved.y, height))
-            PlayerDrag.CHANNEL_SIDEWAYS -> zap(PlayerGestures.sidewaysStep(moved.x, width))
+            PlayerDrag.SIDEWAYS -> PlayerGestures.swiped(moved.x, width)?.let { perform(told(it)) }
             PlayerDrag.MINIMISE -> {
                 pulling = false
                 if (PlayerGestures.minimises(moved.y, height)) {
