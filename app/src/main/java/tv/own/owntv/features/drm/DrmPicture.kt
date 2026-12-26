@@ -38,7 +38,9 @@ internal class DrmPicture(
         val still get() = !on && !buffering && error == null
     }
 
-    private data class Told(val play: DrmPlay, val moment: Long, val at: Long)
+    private data class Told(val play: DrmPlay, val moment: Long, val at: Long) {
+        fun counted() = if (play.paused) moment else moment + System.currentTimeMillis() - at
+    }
 
     private val mpv = MpvPlaybackEngine(vm.player)
     private val engine: PlaybackEngine get() = if (vm.liveOnExo.value) vm.previewEngine else mpv
@@ -75,8 +77,6 @@ internal class DrmPicture(
             if (at != null && last != null && abs(at - last.counted()) > MOMENT_OFF_MS) tell(last.play, say)
         }
     }
-
-    private fun Told.counted() = if (play.paused) moment else moment + System.currentTimeMillis() - at
 
     private fun framesOf(e: PlaybackEngine): Flow<Frame> =
         combine(e.isPlaying, e.buffering, e.error, e.videoRes, ::Frame)

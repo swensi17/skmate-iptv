@@ -70,7 +70,8 @@ class DrmRestTest {
     }
 
     @Test fun `the page says whether something of it is over the picture`() {
-        assertEquals(DrmAsk.Picture(null, false), DrmAsk.of("""{"t":"picture","box":null,"open":false,"width":9,"height":5}"""))
-        assertTrue((DrmAsk.of("""{"t":"picture","box":null,"width":9,"height":5}""") as DrmAsk.Picture).open)
+        val bare = """{"t":"picture","box":null,"open":false,"width":9,"height":5}"""
+        assertEquals(DrmAsk.Picture(null, false), DrmAsk.of(bare))
+        assertEquals(DrmAsk.Picture(null, true), DrmAsk.of(bare.replace("false", "true")))
     }
 }
