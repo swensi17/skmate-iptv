@@ -23,9 +23,12 @@ class ReleaseArchive(private val context: Context, private val client: OkHttpCli
 
     enum class Problem { SPACE, NETWORK, DAMAGED, STORAGE }
 
-    class SaveException(val problem: Problem, cause: Throwable? = null) : IOException(problem.name, cause)
+    /** [needed]: the room the file takes, where that is the [problem]. */
+    class SaveException(val problem: Problem, cause: Throwable? = null, val needed: Long = 0L) : IOException(problem.name, cause)
 
     val installed: String = CoreBuildInfo.versionName
+
+    private val pages by lazy { ReleasePages(client, CoreBuildInfo.releaseRepo) }
 
     /** The page of [release] on GitHub, to get the file from on another device. */
     fun pageOf(release: AppRelease): String = "github.com/${CoreBuildInfo.releaseRepo}/releases/tag/v${release.version}"
@@ -35,9 +38,16 @@ class ReleaseArchive(private val context: Context, private val client: OkHttpCli
         val kept = File(context.cacheDir, LIST_FILE)
         runCatching {
             val fresh = kept.isFile && System.currentTimeMillis() - kept.lastModified() in 0 until FRESH_MS
-            if (!fresh) runCatching { refresh(kept) }.onFailure { if (!kept.isFile) throw it }
-            ReleaseList.parse(kept.readText(), CoreBuildInfo.releaseRepo, ReleaseAbi.current())
+            val refused = if (fresh) null else runCatching { refresh(kept) }.exceptionOrNull()
+            val known = if (!kept.isFile) emptyList() else ReleaseList.parse(kept.readText(), CoreBuildInfo.releaseRepo, ReleaseAbi.current())
+            if (refused == null) known else withPages(known).ifEmpty { throw refused }
         }
+    }
+
+    /** The API gives this address no answer: what is new since the list was kept, or all of it, is read off the pages. */
+    private fun withPages(known: List<AppRelease>): List<AppRelease> {
+        val pages = runCatching { pages.list(ReleaseAbi.current(), if (known.isEmpty()) ALL_PAGES else 1) }.getOrDefault(emptyList())
+        return ReleaseList.joined(known, pages)
     }
 
     private fun refresh(kept: File) {
@@ -63,13 +73,15 @@ class ReleaseArchive(private val context: Context, private val client: OkHttpCli
     }
 
     /**
-     * Downloads [release], checks it against GitHub's own sum and that it is this very app, and puts it in the TV's
+     * Downloads [chosen], checks it against GitHub's own sum and that it is this very app, and puts it in the TV's
      * Download folder. Returns the name of the file there; fails with a [SaveException].
      */
-    suspend fun save(release: AppRelease, onProgress: (Int) -> Unit): Result<String> = withContext(Dispatchers.IO) {
-        val part = File(context.cacheDir, "release-${release.version}.part")
+    suspend fun save(chosen: AppRelease, onProgress: (Int) -> Unit): Result<String> = withContext(Dispatchers.IO) {
+        val part = File(context.cacheDir, "release-${chosen.version}.part")
         val saved = runCatching {
-            if (context.cacheDir.usableSpace < release.bytes * COPIES) throw SaveException(Problem.SPACE)
+            val release = if (chosen.fromPage) withFile(chosen) else chosen
+            val needed = release.bytes * COPIES
+            if (context.cacheDir.usableSpace < needed) throw SaveException(Problem.SPACE, needed = needed)
             download(release, part, onProgress)
             if (!isThisApp(part)) throw SaveException(Problem.DAMAGED)
             store(part, release)
@@ -77,6 +89,14 @@ class ReleaseArchive(private val context: Context, private val client: OkHttpCli
         part.delete()
         currentCoroutineContext().ensureActive()
         saved
+    }
+
+    /** The file of a version read off the pages. Without its published sum it is not taken. */
+    private fun withFile(chosen: AppRelease): AppRelease = try {
+        val file = pages.file(chosen.version, ReleaseAbi.current()) ?: throw IOException("no published sum for ${chosen.version}")
+        file.copy(bytes = pages.sizeOf(file.apkUrl))
+    } catch (e: IOException) {
+        throw SaveException(Problem.NETWORK, e)
     }
 
     private suspend fun download(release: AppRelease, part: File, onProgress: (Int) -> Unit) {
@@ -130,6 +150,9 @@ class ReleaseArchive(private val context: Context, private val client: OkHttpCli
         const val TAG_FILE = "releases.etag"
         const val APK_MIME = "application/vnd.android.package-archive"
         const val PAGE = 100
+
+        /** Of ten releases each. */
+        const val ALL_PAGES = 5
         const val FRESH_MS = 10L * 60 * 1000
         const val NOT_MODIFIED = 304
 

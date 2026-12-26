@@ -32,7 +32,9 @@ internal sealed interface SaveStep {
 
     /** [file] is its name in the TV's Download folder. */
     data class Done(val file: String) : SaveStep
-    data class Failed(val problem: ReleaseArchive.Problem) : SaveStep
+
+    /** [needed]: the room the file takes, where that is the [problem]. */
+    data class Failed(val problem: ReleaseArchive.Problem, val needed: Long = 0L) : SaveStep
 }
 
 /** What is saved so far on the way to an older version. */
@@ -143,14 +145,14 @@ internal class VersionsViewModel(
         show(SaveStep.Working(0))
         saving = viewModelScope.launch {
             archive.save(release) { percent -> show(SaveStep.Working(percent)) }
-                .fold({ show(SaveStep.Done(it)) }, { show(SaveStep.Failed(problemOf(it))) })
+                .fold({ show(SaveStep.Done(it)) }, { show(failed(it)) })
         }
     }
 
-    private fun problemOf(error: Throwable): ReleaseArchive.Problem = when (error) {
-        is ReleaseArchive.SaveException -> error.problem
-        is IOException -> ReleaseArchive.Problem.NETWORK
-        else -> ReleaseArchive.Problem.STORAGE
+    private fun failed(error: Throwable): SaveStep.Failed = when (error) {
+        is ReleaseArchive.SaveException -> SaveStep.Failed(error.problem, error.needed)
+        is IOException -> SaveStep.Failed(ReleaseArchive.Problem.NETWORK)
+        else -> SaveStep.Failed(ReleaseArchive.Problem.STORAGE)
     }
 
     companion object {
