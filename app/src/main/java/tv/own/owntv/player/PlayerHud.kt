@@ -295,13 +295,20 @@ fun PlayerHud(
     // nothing on screen. OK is what opens the controls, as a TV's own player does.
     var passiveInfo by remember { mutableStateOf(true) }
     LaunchedEffect(controlsVisible) { if (!controlsVisible) passiveInfo = true }
-    val recentsNow = LocalTvBoxRecent.current
+    val recentsNow = recentsUnderInfo(timeshiftOffsetSec)
     val recentFocus = remember { FocusRequester() }
     // Between the info and the tiles: the timeline itself, where ◀ ▶ rewind. Only ▼ goes there, so ◀ ▶ on
     // a channel just opened never move the picture back by surprise.
     var tvSeek by remember { mutableStateOf(false) }
     // On the timeline step: the slider itself (◀ ▶ move through the archive) or the keys under it (◀ ▶ walk them).
     var seekOnBar by remember { mutableStateOf(true) }
+    // OK, or a key with its job: an archive opens on its timeline, a live channel on the row under the info.
+    val openControls = {
+        passiveInfo = false
+        tvSeek = opensOnTimeline(onScrubLive != null, timeshiftOffset())
+        seekOnBar = true
+        tvActions = !tvSeek
+    }
     val seekBarFocus = remember { FocusRequester() }
     // Only a channel with an archive has the slider; a channel without one goes straight to the tiles.
     val hasArchive = onScrubLive != null
@@ -611,7 +618,7 @@ fun PlayerHud(
                     context = reportContext,
                     engine = player,
                     remote = remoteShortcuts,
-                    info = { controlsVisible = true; passiveInfo = false; tvSeek = false; tvActions = true },
+                    info = { controlsVisible = true; openControls() },
                     hide = { controlsVisible = false },
                     dialog = { controlsVisible = true; dialog = it },
                     streamInfo = { showInfo = !showInfo },
@@ -723,10 +730,7 @@ fun PlayerHud(
                     e.key == Key.DirectionLeft || e.key == Key.DirectionRight
                 // A job the viewer gave OK keeps it, here as everywhere.
                 if (ok && e.nativeKeyEvent.repeatCount == 0 && !liveKeys.answers(LiveKey.OK, bare = true)) {
-                    passiveInfo = false
-                    // OK opens the info with the cursor on the tiles under it, archive or not.
-                    tvSeek = false
-                    tvActions = true
+                    openControls()
                     wakeTick++
                     return@onPreviewKeyEvent true
                 }
@@ -769,17 +773,15 @@ fun PlayerHud(
                 // the same way; there is deliberately no split between CH+ and D-pad Up. Wrapping is
                 // intended: CH-/Down from the first channel lands on the last, and vice versa.
                 // TV-box live: OK shows the channel info with the cursor on the tiles; ▲ goes to an archive's
-                // timeline (where the channel can be rewound), ▼ to the tools; Back puts it all away.
+                // timeline (where the channel can be rewound), ▼ to the tools; Back puts it all away. In an archive
+                // OK opens on the timeline itself, the tiles are a ▼ away.
                 // ◀ ▶ rewind on the timeline only; on the info they do what they do with it hidden.
                 // With it hidden, ▲ ▼ change channel (below) and OK shows the info.
                 // OK with nothing on screen opens the controls: the info, and focus on the row under it.
                 tvLive && error == null && !controlsVisible && !inert &&
                     (e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter) -> {
                     controlsVisible = true
-                    passiveInfo = false
-                    // The same on every channel: the guide tile is under the cursor, an archive's slider is a ▲ away.
-                    tvSeek = false
-                    tvActions = true
+                    openControls()
                     true
                 }
                 tvLive && error == null && controlsVisible && !tvActions && !tvSeek && hasArchive &&
@@ -1100,10 +1102,10 @@ fun PlayerHud(
                             tv.own.owntv.core.settings.PlayerTile.MULTIVIEW to onMultiview?.let { TvBoxAction(stringResource(R.string.multiview_button), OwnTVIcon.LIST_GRID, { controlsVisible = false; it() }) },
                             tv.own.owntv.core.settings.PlayerTile.AUDIO_ONLY to onAudioMode?.let { TvBoxAction(stringResource(R.string.player_tool_audio_only), OwnTVIcon.HEADPHONES, { controlsVisible = false; it() }) },
                             tv.own.owntv.core.settings.PlayerTile.SLEEP_TIMER to TvBoxAction(stringResource(R.string.player_sleep_timer), OwnTVIcon.BEDTIME, { dialog = HudDialog.SLEEP_TIMER }),
-                            tv.own.owntv.core.settings.PlayerTile.EXIT to
-                                TvBoxAction(
                             tv.own.owntv.core.settings.PlayerTile.SEARCH to
                                 searchTile(remoteShortcuts) { controlsVisible = false },
+                            tv.own.owntv.core.settings.PlayerTile.EXIT to
+                                TvBoxAction(
                                     stringResource(R.string.common_exit), OwnTVIcon.POWER,
                                     { sheetFromTile = true; dialog = HudDialog.EXIT },
                                 ),
