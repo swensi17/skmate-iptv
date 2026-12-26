@@ -1,0 +1,25 @@
+name: Web update path
+on: { push: { branches: [ proverka-dec26web ] } }
+concurrency: { group: dec26web, cancel-in-progress: true }
+permissions: { contents: read, actions: read }
+jobs:
+  qr:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { t: [ new ], k: [ dist-old ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - if: matrix.t == 'new'
+        uses: actions/download-artifact@v7
+        with: { name: veb, path: b, run-id: "51963233181", github-token: "${{ github.token }}" }
+      - if: matrix.t == 'prev'
+        uses: actions/download-artifact@v7
+        with: { name: base, path: b, run-id: "51936114688", github-token: "${{ github.token }}" }
+      - if: matrix.k == 'dist-old'
+        run: |
+          mkdir -p c38; cd c38; curl -sSLo c.zip https://commondatastorage.googleapis.com/chromium-browser-snapshots/Linux_x64/290041/chrome-linux.zip; unzip -q c.zip; cd ..
+          D=$(find b -maxdepth 3 -type d -name dist-old | head -1); timeout 500 node .github/t/qr38.mjs $D
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "qr-${{ matrix.t }}-${{ matrix.k }}", path: out }
