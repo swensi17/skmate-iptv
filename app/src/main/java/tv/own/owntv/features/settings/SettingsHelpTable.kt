@@ -94,6 +94,9 @@ internal val SETTING_LINE: Map<String, Int> = mapOf(
     "rec_watching" to R.string.settings_line_rec_watching,
     "rec_pre_roll" to R.string.settings_line_rec_pre_roll,
     "rec_post_roll" to R.string.settings_line_rec_post_roll,
+    "quick_live_preview" to R.string.settings_line_live_preview,
+    "vp_live_preview" to R.string.settings_line_live_preview,
+    "vp_panel_dwell" to R.string.settings_line_panel_dwell,
 )
 
 /**
@@ -101,15 +104,15 @@ internal val SETTING_LINE: Map<String, Int> = mapOf(
  * search. A line stays only where the choice is unclear or costs something without it.
  */
 internal val SETTING_BARE: Set<String> = setOf(
-    "quick_live_preview", "quick_preview_sound", "quick_channel_numbers", "quick_autoplay", "quick_check_update",
+    "quick_preview_sound", "quick_channel_numbers", "quick_autoplay", "quick_check_update",
     "tab_SOURCES", "tab_EPG",
     "festive", "ambient_glow", "logo_size", "motion_auto", "brand_accent",
     "app_autostart", "close_on_sleep", "update_startup", "update_auto", "tab_CUSTOMIZE",
     "tab_TG_REMOTE",
-    "vp_hw", "vp_sw_above_1080p", "vp_live_preview", "vp_preview_audio", "vp_channel_numbers",
+    "vp_hw", "vp_sw_above_1080p", "vp_preview_audio", "vp_channel_numbers",
     "vp_corner_clock", "vp_glass_panel", "vp_programme_first",
     "vp_list_programme_first", "vp_about", "vp_stream_facts", "vp_channel_spinner", "vp_info_text",
-    "vp_recents", "vp_panel_columns", "vp_panel_dwell",
+    "vp_recents", "vp_panel_columns",
     "vp_cyclic_scroll", "vp_seek_poster", "vp_multiview", "vp_volume_leveling", "vp_audio_sync",
 )
 

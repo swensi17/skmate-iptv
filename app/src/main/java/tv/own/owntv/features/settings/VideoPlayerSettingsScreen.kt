@@ -107,9 +107,12 @@ internal fun videoRowPath(key: String): String {
     val section = VIDEO_QUICK_ROWS.firstOrNull { it.key == key }?.section ?: SECTION_PICTURE
     val group = videoGroupOf(section)
     val part = group.parts.first { section in it.second }.first
-    val title = stringResource(group.titleRes)
+    // The group by the name on its card, or the path leads to a word that is nowhere on the screen.
+    val card = tv.own.owntv.features.shell.components.SettingsGroup.of(group)
+    val title = stringResource(card.shortRes)
     val heading = stringResource(part)
-    return if (heading == title) title else stringResource(R.string.settings_breadcrumb, title, heading)
+    val own = heading == title || part == group.titleRes
+    return if (own) title else stringResource(R.string.settings_breadcrumb, title, heading)
 }
 
 /** How many rows each section shows right now — rows that appear only with a switch on count only then. */
