@@ -13,9 +13,11 @@ const SIDE_REST_MS = 140;
 /** A pause this long in the typing looks the words up. */
 const TYPE_REST_MS = 250;
 /** The words in the list's place are this much larger: theme.ts, .d-side.big. */
-const BIG = 1.25;
+const BIG = 1.5;
 /** On a card over the picture: theme.ts, .d-side.mid. */
 const MID = 1.4;
+/** Under the window with the picture: theme.ts, .d-side.under. */
+const UNDER = 1.2;
 /** Programmes that follow: this many keep their place before a long story, up to NEXT_MOST fill what a short one leaves. */
 const NEXT_KEPT = 3, NEXT_MOST = 10;
 const COLOUR = { red: 1, green: 1, yellow: 1, blue: 1 } as Record<string, number>;
@@ -101,7 +103,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   /** The words beside the list end where it ends: whole lines, the rest on the text's next page. */
   const settle = (): void => {
     if (!fit) return;
-    const em = fit.em * (telling ? BIG : fit.column ? MID : 1), h = wordsAt(fit).h, taken = sTitle.offsetHeight + sTime.offsetHeight + Math.round(0.4 * em);
+    const em = fit.em * (telling ? BIG : fit.column ? MID : fit.box && !fit.tall ? UNDER : 1), h = wordsAt(fit).h, taken = sTitle.offsetHeight + sTime.offsetHeight + Math.round(0.4 * em);
     // Three of what follows keep their place while the story has two lines; then the story, and right under it as many as fit.
     const line = Math.round(1.24 * em), one = Math.round(1.4 * em), gap = Math.round(0.5 * em);
     let fits = Math.min(NEXT_KEPT, next.length);

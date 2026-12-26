@@ -294,7 +294,7 @@ describe("the remote", () => {
     expect(r.all("d-note")).toHaveLength(1);
     // Not pressed again in time: the picture goes on, and Back is the list again.
     vi.advanceTimersByTime(4000);
-    tap("back"); expect(title(r)).toMatch(/^Channel/); expect(f.log).not.toContain("exit");
+    tap("back"); expect(title(r)).toMatch(/^All · /); expect(f.log).not.toContain("exit");
     tap("back", "back"); expect(f.log).toContain("exit");
   });
   it("only closes a list opened by OK, and gets out of an error into the list", () => {
