@@ -2737,6 +2737,11 @@ fun OwnTVShell(
                     contentFocusPending = true
                     onSelectSection(MainSection.SETTINGS)
                 }
+                override fun search() {
+                    if (playerMode == PlayerMode.FULLSCREEN) leavePictureFor(MainSection.SEARCH)
+                    contentFocusPending = true
+                    onSelectSection(MainSection.SEARCH)
+                }
                 override fun left() {
                     restoreFocus = true
                     if (playerMode == PlayerMode.NONE) contentFocusPending = true

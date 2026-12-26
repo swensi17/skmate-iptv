@@ -1867,7 +1867,7 @@ fun LiveScreen(
             itemNames = ms.items.map { it.name },
             activeIndex = ms.activeIndex,
             onMove = vm::move,
-            onCommit = vm::commitMove,
+            onCommit = { vm.commitMove() },
             onCancel = vm::cancelMove,
         )
     }

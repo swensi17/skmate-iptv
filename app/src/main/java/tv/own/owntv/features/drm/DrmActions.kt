@@ -15,6 +15,7 @@ internal interface DrmActions {
     fun playlist(id: Long)
     fun reload()
     fun settings(playlists: Boolean)
+    fun search()
 
     /** The app's own look is back on the screen. */
     fun left()
