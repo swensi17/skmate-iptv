@@ -345,6 +345,9 @@ export function App() {
   const [left, setLeft] = useState<LeftArchive | null>(null);
   const moment = useRef<(() => number | null) | null>(null);
   const drmOn = useRef(false);
+  // The Lite version was just picked: it is shown at once, not from under the settings.
+  const lite = settings.design === "drm", wasLite = useRef(lite);
+  useEffect(() => { if (lite && !wasLite.current) setSheet(false); wasLite.current = lite; }, [lite]);
   const drmFrom = useRef<number | null>(null);
   const openLeft = (list: readonly Channel[], at: number) => {
     const back = left && leftArchive(left.channel, editedGuide.of(left.channel.id), at);
