@@ -102,6 +102,8 @@ internal fun TrackDialog(
             delay(50)
         }
     }
+    // Two tracks of one language are told apart by a number.
+    val names = SoundTrackText.distinct(tracks.map { it.displayLabel() })
     DialogScaffold(title = title, onDismiss = onDismiss, state = listState) {
         if (tracks.isEmpty() && onOff == null) {
             item {
@@ -125,7 +127,8 @@ internal fun TrackDialog(
             OptionRow(
                 // Image-based subs (PGS/VOBSUB/DVB) play via the ExoPlayer handoff on VOD — mark them so
                 // it's clear they're a different kind of track, but they're fully selectable.
-                label = if (!track.image) track.displayLabel() else stringResource(R.string.player_image_track, track.displayLabel()),
+                label = if (!track.image) names[index] else stringResource(R.string.player_image_track, names[index]),
+                detail = track.detail,
                 selected = track.selected,
                 modifier = if (focusThis) Modifier.focusRequester(focus) else Modifier,
                 onClick = { onSelect(track) },
@@ -420,10 +423,17 @@ private fun DialogScaffold(
 }
 
 /** `.opt` with a radio: one of a list, the current one ringed. */
+@Suppress("FunctionNaming")
 @Composable
-private fun OptionRow(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun OptionRow(
+    label: String,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    detail: String? = null,
+    onClick: () -> Unit,
+) {
     tv.own.owntv.ui.stage.StagePopupOption(
-        title = label, onClick = onClick, modifier = modifier, chosen = selected,
+        title = label, subtitle = detail, onClick = onClick, modifier = modifier, chosen = selected,
         trailing = { f -> tv.own.owntv.ui.stage.StagePopupRadio(selected, f) },
     )
 }

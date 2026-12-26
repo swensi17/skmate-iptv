@@ -322,7 +322,6 @@
 1	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	live_system_player
 1	player-core/src/main/java/tv/own/owntv/player/LiveExoBackend.kt	\0
 1	player-core/src/main/java/tv/own/owntv/player/LiveExoBackend.kt	${error.errorCodeName}${error.cause?.let { " (${it.javaClass.simpleName})" }.orEmpty()}
-1	player-core/src/main/java/tv/own/owntv/player/LiveExoBackend.kt	${i + 1}
 1	player-core/src/main/java/tv/own/owntv/player/LiveExoBackend.kt	(${it.javaClass.simpleName})
 1	player-core/src/main/java/tv/own/owntv/player/LiveExoBackend.kt	system player: behind the live window, back to the edge
 1	player-core/src/main/java/tv/own/owntv/player/LiveExoBackend.kt	system player: not a plain stream, opening as HLS

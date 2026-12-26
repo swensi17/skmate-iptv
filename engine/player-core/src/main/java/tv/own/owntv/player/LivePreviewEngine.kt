@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import org.videolan.libvlc.LibVLC
 import org.videolan.libvlc.Media
 import org.videolan.libvlc.MediaPlayer
+import org.videolan.libvlc.interfaces.IMedia
 import tv.own.owntv.core.network.HttpClient
 import tv.own.owntv.core.player.PlaybackPrefsStore
 import tv.own.owntv.core.settings.LiveBuffer
@@ -1096,8 +1097,30 @@ class LivePreviewEngine(
         ctlPost { readTracksNow(p) }
     }
 
+    /** The stream's sounds as libVLC describes them. getMedia() retains the native Media, so it is released here. */
+    private fun vlcSounds(p: MediaPlayer): List<IMedia.AudioTrack> = p.media?.let { m ->
+        try {
+            (0 until m.trackCount).mapNotNull { m.getTrack(it) as? IMedia.AudioTrack }
+        } finally {
+            m.release()
+        }
+    }.orEmpty()
+
+    private fun vlcAudioTracks(p: MediaPlayer, sounds: List<IMedia.AudioTrack>): List<TrackOption> {
+        val listed = p.audioTracks?.filter { it.id >= 0 }.orEmpty()
+        val names = SoundTrackText.distinct(listed.map { it.name })
+        return listed.mapIndexed { i, t ->
+            val sound = sounds.firstOrNull { it.id == t.id }
+            TrackOption(
+                names[i], t.id, t.id == p.audioTrack, typeIndex = i,
+                detail = sound?.let { SoundTrackText.detail(it.codec, it.channels) },
+            )
+        }
+    }
+
     private fun readTracksNow(p: MediaPlayer) {
         val video = (p.currentVideoTrack)
+        val sounds = vlcSounds(p)
         if (video != null && video.width > 0 && video.height > 0) {
             val w = video.width; val h = video.height
             val sar = if (video.sarDen > 0 && video.sarNum > 0) video.sarNum.toFloat() / video.sarDen else 1f
@@ -1110,25 +1133,15 @@ class LivePreviewEngine(
             _videoRes.value = "${h}p"
             val fps = if (video.frameRateDen > 0) video.frameRateNum.toFloat() / video.frameRateDen else null
             _videoFps.value = fps?.takeIf { it in 1f..MAX_FPS }
-            // getMedia() retains the native Media: it is released here, or every channel's stayed in memory.
-            val channels = p.media?.let { m ->
-                try {
-                    (0 until m.trackCount).map { m.getTrack(it) }
-                        .firstNotNullOfOrNull { it as? org.videolan.libvlc.interfaces.IMedia.AudioTrack }?.channels
-                } finally {
-                    m.release()
-                }
-            }
-            val stereo = channels
             _streamChips.value = listOfNotNull(
                 aspectLabel(w * sar / h),
                 "${h}p".uppercase(),
                 fps.plausibleFps()?.let { "${it.toInt()} FPS" },
-                stereo?.let(::channelsLabel),
+                sounds.firstOrNull()?.channels?.let(::channelsLabel),
             )
         }
         if (video != null) noteFacts(p, video)
-        audioTracks = p.audioTracks?.filter { it.id >= 0 }?.map { TrackOption(it.name ?: "", it.id, it.id == p.audioTrack) } ?: emptyList()
+        audioTracks = vlcAudioTracks(p, sounds)
         textTracks = p.spuTracks?.filter { it.id >= 0 }?.map { TrackOption(it.name ?: "", it.id, it.id == p.spuTrack) } ?: emptyList()
         _audioCount.value = audioTracks.size
         applyAudioFromSystem(p)
