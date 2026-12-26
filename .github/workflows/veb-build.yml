@@ -1,0 +1,49 @@
+name: Web update path
+on: { push: { branches: [ proverka-dec26web ] } }
+concurrency: { group: dec26web, cancel-in-progress: true }
+permissions: { contents: read, actions: read }
+jobs:
+  lg2016:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with: { name: veb, path: b, run-id: "51941706164", github-token: "${{ github.token }}" }
+      - run: |
+          git fetch -q --depth 1 origin 508e4ebb1fbfcf2c574bb14b3b9e7242fd07f7ea; mkdir c38; npm i --prefix /tmp/ts typescript@5 >/dev/null; mkdir -p web/node_modules; cp -r /tmp/ts/node_modules/typescript web/node_modules/
+          node .github/t/c38.mjs; cd c38; curl -sSLo c.zip https://commondatastorage.googleapis.com/chromium-browser-snapshots/Linux_x64/290041/chrome-linux.zip; unzip -q c.zip; cd ..
+          docker run --rm -v "$PWD:/w" ubuntu:16.04 bash /w/.github/t/c38.sh
+  update:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { c: [ "dist-old 16 noest", "dist 16 noest", "dist 5 est" ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: veb, path: v, run-id: "51941706164", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v7
+        with: { name: base, path: b, run-id: "51936114688", github-token: "${{ github.token }}" }
+      - run: |
+          mkdir g; for x in "one http://epg.one/epg.xml.gz" "it999 http://epg.it999.ru/ru2.xml.gz" "iptvx https://iptvx.one/epg/epg.xml.gz"; do set -- $x; curl -sSL --retry 3 -m 200 -o g/$1.gz $2; gzip -t g/$1.gz && echo "$1 $(stat -c%s g/$1.gz)"; done
+      - run: node .github/t/upd26.mjs b v ${{ matrix.c }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "upd-${{ strategy.job-index }}", path: out }
+  walk:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { include: [ { b: veb, p: settings }, { b: veb, p: old } ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - if: matrix.b == 'veb'
+        uses: actions/download-artifact@v7
+        with: { name: veb, path: b, run-id: "51941706164", github-token: "${{ github.token }}" }
+      - if: matrix.b == 'base'
+        uses: actions/download-artifact@v7
+        with: { name: base, path: b, run-id: "51936114688", github-token: "${{ github.token }}" }
+      - run: ONLY="set-search" node .github/t/walk26.mjs b ${{ matrix.b }} ${{ matrix.p }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "walk-${{ matrix.b }}-${{ matrix.p }}", path: out }
