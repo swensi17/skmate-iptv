@@ -30,6 +30,12 @@ object SharedLibVlc {
     /** The background build in progress, so a channel that cannot wait for it can hurry it. */
     @Volatile private var warming: Thread? = null
 
+    /**
+     * At the app's start. The libraries are not in the APK: where they are not here yet they are fetched, and channels
+     * play on the system player meanwhile. Built ahead only for a viewer whose channels play on libVLC.
+     */
+    fun start(context: Context) = VlcEngine.start(context) { if (LivePlayerChoice.usesVlc(context)) warmUp(context) }
+
     fun get(context: Context): LibVLC {
         instance?.let { return it }
         // The first channel waits here for the background build. At the lowest priority it got the processor last

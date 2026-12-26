@@ -68,7 +68,7 @@ http.createServer((q, s) => {
   const mode = fs.existsSync("engmode") ? fs.readFileSync("engmode", "utf8").trim() : "ok", name = q.url.split("/").pop();
   log(`engine ask ${name} mode ${mode} range ${q.headers.range || "-"}`);
   if (mode === "off" || !fs.existsSync("eng/" + name)) { s.writeHead(404); return s.end(); }
-  const all = Buffer.from(fs.readFileSync("eng/" + name)); if (mode === "bad") all.fill(7, 100000, 200000);
+  const all = Buffer.from(fs.readFileSync("eng/" + name)); if (mode === "bad") all.fill(7, all.length - 3000000, all.length - 2000000);
   const from = Number((/bytes=(\d+)-/.exec(q.headers.range || "") || [])[1] || 0);
   if (from >= all.length) { s.writeHead(416); return s.end(); }
   s.writeHead(from ? 206 : 200, { "Content-Length": all.length - from, "Accept-Ranges": "bytes", ...(from ? { "Content-Range": `bytes ${from}-${all.length - 1}/${all.length}` } : {}) });

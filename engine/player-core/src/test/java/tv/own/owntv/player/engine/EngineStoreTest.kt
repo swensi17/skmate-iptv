@@ -22,8 +22,10 @@ import kotlin.random.Random
 class EngineStoreTest {
     @get:Rule val folder = TemporaryFolder()
 
-    private val first = Random(1).nextBytes(300_000)
-    private val second = Random(2).nextBytes(5_000)
+    // As a library, what is packed is smaller than what comes out.
+    private fun code(seed: Int, size: Int) = Random(seed).let { r -> ByteArray(size) { r.nextInt(16).toByte() } }
+    private val first = code(1, 300_000)
+    private val second = code(2, 5_000)
     private val asked = ArrayList<String>()
     private lateinit var root: File
 

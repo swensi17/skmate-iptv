@@ -1077,7 +1077,7 @@ internal fun VideoPlayerGroupRows(
         )
         KeyedSettingRow(
             quickKey = "vp_live_player",
-            choices = tv.own.owntv.player.LivePlayerChoice.entries.map { tv.own.owntv.features.live.livePlayerText(it) },
+            choices = tv.own.owntv.features.live.livePlayerTexts(),
             chosen = livePlayer.ordinal,
             recommended = tv.own.owntv.player.LivePlayerChoice.AUTO.ordinal,
             icon = OwnTVIcon.PLAY,
@@ -3138,7 +3138,6 @@ private val CLOCK_COLORS = listOf(
     R.string.settings_clock_color_yellow,
     R.string.settings_clock_color_blue,
 )
-
 
 /** Which installed player takes a stream sent outside the app; OK moves to the next, the first asks every time. */
 @Composable

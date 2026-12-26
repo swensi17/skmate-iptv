@@ -24,7 +24,7 @@ frames(){ adb exec-out screencap -p > a.png; sleep 1; adb exec-out screencap -p 
 timeout 300 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; ok=0; for i in $(seq 60); do if [ "$(adb shell getprop persist.sys.locale | tr -d '\r')" = ru-RU ] && adb shell pm path android 2>/dev/null | grep -q package && adb shell dumpsys window 2>/dev/null | grep -q mCurrentFocus; then ok=$((ok+1)); else ok=0; fi; [ $ok -ge 8 ] && break; sleep 3; done; echo "система спокойна: $ok"
 adb shell dumpsys webviewupdate | head -8; adb shell pm list packages | grep -i webview
 [ $PART = noview ] && for w in com.google.android.webview com.android.webview com.android.chrome; do adb shell pm uninstall --user 0 $w; adb shell pm disable-user --user 0 $w; done; [ $PART = noview ] && { adb root; sleep 3; adb wait-for-device; adb shell pm list packages | grep -iE "webview|chrome"; }
-FIRST=f/old.apk; [[ $PART = eng-* ]] && { FIRST=f/p21.apk; [ $ENG = clean ] && FIRST=f/new.apk; echo off > engmode; }
+FIRST=f/old.apk; [[ $PART = eng-* ]] && echo off > engmode
 for i in 1 2 3 4 5 6; do { adb install -r -g $FIRST || adb install -r $FIRST; } && break; sleep 10; done; adb shell pm path $P | grep -q package || { echo "нет приложения"; exit 1; }; adb root >/dev/null; sleep 4; adb wait-for-device; U=$(adb shell stat -c %u /data/data/$P | tr -d '\r'); adb shell "mkdir -p /data/data/$P/shared_prefs; echo '<map><string name=\"mode\">TV</string></map>' > /data/data/$P/shared_prefs/device_mode.xml; chown -R $U:$U /data/data/$P/shared_prefs; chmod 771 /data/data/$P/shared_prefs; chmod 660 /data/data/$P/shared_prefs/device_mode.xml; restorecon -R /data/data/$P/shared_prefs; cat /data/data/$P/shared_prefs/device_mode.xml"
 adb logcat -c; start; sleep 8
 for i in $(seq 8); do dump | grep -q 'Принять\|Accept\|Agree' && break; sleep 2; done; shot first
@@ -36,6 +36,7 @@ TAG=OwnTV-LivePreviewEngine
 W0="engine: tune"; plays(){ adb logcat -d -s $TAG:I | grep -c "$W0"; }
 open_(){ local a=0 i; sleep 2; [ $(plays) -gt 0 ] && return 0; for i in 1 2 3; do k 23; sleep 3; [ $(plays) -gt $a ] && return 0; done; bad=$((bad+1)); echo "  FAIL канал не открылся"; }
 lg(){ adb logcat -d -v time -s $TAG:I | sed 's/^[0-9-]* //' ; }
+[[ $PART = eng-* ]] && { adb install -r f/p21.apk || exit 1; adb shell am force-stop $P; adb logcat -c; start; sleep 15; popups; until_ v21 "$W" 20; tap '^Канал 1 '; k 23; sleep 8; k 166; sleep 6; echo "  2.9.21: играет $(plays), кадр $(adb logcat -d -s $TAG:I | grep -oE 'first frame [0-9]+' | tr '\n' ' ')"; }
 adb install -r f/$APK.apk || exit 1
 echo "count STEP updated" >> srv.txt
 [ $ENG = system ] && adb shell "echo '<map><string name=\"choice\">SYSTEM</string></map>' > /data/data/$P/shared_prefs/live_player.xml; chown $U:$U /data/data/$P/shared_prefs/live_player.xml; chmod 660 /data/data/$P/shared_prefs/live_player.xml; restorecon /data/data/$P/shared_prefs/live_player.xml"

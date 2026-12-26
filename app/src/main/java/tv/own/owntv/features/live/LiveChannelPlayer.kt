@@ -25,13 +25,17 @@ internal fun channelPlayerLabel(choice: tv.own.owntv.player.LivePlayerChoice): I
     tv.own.owntv.player.LivePlayerChoice.SYSTEM -> R.string.settings_live_player_system
 }
 
-/** The same with how much of VLC has come, while the app is still fetching it: until then the system player stands in. */
+/** The same, and how much of VLC has come while the app still fetches it: the system player stands in. */
 @Composable
 internal fun livePlayerText(choice: tv.own.owntv.player.LivePlayerChoice): String {
     val name = stringResource(channelPlayerLabel(choice))
     val percent by tv.own.owntv.player.engine.VlcEngine.percent.collectAsStateWithLifecycle()
     return if (choice == tv.own.owntv.player.LivePlayerChoice.VLC && percent != null) "$name · $percent%" else name
 }
+
+/** Every choice in its order, for a list to pick from. */
+@Composable
+internal fun livePlayerTexts(): List<String> = tv.own.owntv.player.LivePlayerChoice.entries.map { livePlayerText(it) }
 
 /** Auto, VLC or the system player for one channel, in the menu's place. */
 @Suppress("FunctionNaming")
