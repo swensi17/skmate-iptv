@@ -97,7 +97,8 @@ private fun ExistingPlaylists(vm: SetupViewModel, onAdd: () -> Unit, onDone: () 
     BackHandler(onBack = onDone)
     MobileFullPage(stringResource(R.string.settings_playlists), onDone) {
         MobileScroll {
-            MobileRow(stringResource(R.string.setup_add_playlist), onAdd, icon = OwnTVIcon.ADD)
+            // The import before this one, for another profile, may still stand as finished: the page would close at once.
+            MobileRow(stringResource(R.string.setup_add_playlist), { vm.reset(); onAdd() }, icon = OwnTVIcon.ADD)
             if (sources.isNotEmpty()) {
                 MobileRow(
                     stringResource(R.string.setup_use_existing_playlists), { vm.linkExisting(sources.mapTo(HashSet()) { it.id }); onAdd() },
