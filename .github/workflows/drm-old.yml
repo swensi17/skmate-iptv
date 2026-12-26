@@ -1,0 +1,22 @@
+name: DRM old
+on:
+  push:
+    branches: [ proverka-drm ]
+    paths: [ ".github/workflows/drm-old.yml" ]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  old:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { run: [ "conn.mjs new old hls", "conn.mjs was old hls", "speed.mjs old 1", "speed.mjs old 2", "speed.mjs old 3", "speed.mjs old 4", "speed.mjs old 5", "conn.mjs new webos ts" ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: built, run-id: 51996870036, github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v7
+        with: { name: was, run-id: 51996870036, github-token: "${{ github.token }}" }
+      - run: tar xzf built.tgz; tar xzf was.tgz; node .github/t/${{ matrix.run }}; cat out/speed*.json 2>/dev/null || true
