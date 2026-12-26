@@ -177,7 +177,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   const rows = (cursor: number): void => {
     if (!page) return;
     text(title, page.title());
-    list.set(page.count(), cursor, page.empty(), !!page.plain || (!!page.logos && !numbers), !!page.logos, !!page.logos || !!page.carry);
+    list.set(page.count(), cursor, page.empty(), !!page.plain || (!!page.logos && !numbers), !!page.logos, !!page.logos || !!page.carry, !!page.icons);
     range = "";
     seen();
   };

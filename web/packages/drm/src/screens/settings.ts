@@ -1,7 +1,8 @@
 import { ACTIONS, actionOf, FREE_KEYS, type Action, type JobKey } from "../actions";
 import type { Ctx, Page } from "../page";
-import { DIMS, INFO_SECONDS, LINES, PALETTES, type Prefs } from "../prefs";
+import { DIMS, INFO_SECONDS, LINES, type Prefs } from "../prefs";
 import type { WordKey } from "../strings";
+import { ACCENTS, cursorOf, shades, THEME_ORDER, themeOf } from "../theme";
 import { itemsPage, type Item } from "./menu";
 
 const turned = <T>(list: readonly T[], now: T, d: number): T => list[(list.indexOf(now) + d + list.length) % list.length] as T;
@@ -13,13 +14,16 @@ export function settingsPage(ctx: Ctx): Page {
   const put = (p: Partial<Prefs>): void => { ctx.prefs.set(p); ctx.restyle(); };
   const yes = (v: boolean): string => (v ? w.on : w.off);
   return itemsPage(ctx, w.settings, () => {
-    const s = ctx.prefs.get();
+    const s = ctx.prefs.get(), c = shades(s);
     const out: Item[] = [
+      { name: w.setPalette, value: themeOf(s).name, tint: c.ground, turn: (d) => put({ palette: turned(THEME_ORDER, s.palette, d) }) },
+      { name: w.setAccent, value: s.accent ? "" : themeOf(s).name, tint: c.accent, turn: (d) => put({ accent: (s.accent + d + ACCENTS.length) % ACCENTS.length }) },
+      { name: w.setCursor, value: w[(["curLight", "curSoft", "setAccent"] as const)[cursorOf(s) - 1] as WordKey], tint: c.pick, turn: (d) => put({ cursor: turned([1, 2, 3], cursorOf(s), d) }) },
+      { name: w.setSub, value: s.sub ? "" : themeOf(s).name, tint: c.sub, turn: (d) => put({ sub: (s.sub + d + 4) % 4 }) },
       { name: w.allSettings, run: () => ctx.host.settings("all") },
       { name: w.setLines, value: String(s.lines), turn: (d) => put({ lines: turned(LINES, s.lines, d) }) },
       { name: w.setPicture, value: s.picture === "full" ? w.pictureFull : w.pictureWindow, turn: () => put({ picture: s.picture === "full" ? "window" : "full" }) },
       { name: w.setDim, value: `${s.dim}%`, turn: (d) => put({ dim: turned(DIMS, s.dim, d) }) },
-      { name: w.setPalette, value: String(s.palette + 1), turn: (d) => put({ palette: (s.palette + d + PALETTES) % PALETTES }) },
       { name: w.setSide, value: s.side === "left" ? w.key_left : w.key_right, turn: () => put({ side: s.side === "left" ? "right" : "left" }) },
       { name: w.setLogos, value: yes(s.logos), turn: () => put({ logos: !s.logos }) },
       { name: w.setNumbers, value: yes(s.numbers), turn: () => put({ numbers: !s.numbers }) },
