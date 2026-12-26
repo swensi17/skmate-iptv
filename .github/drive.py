@@ -456,7 +456,12 @@ def pick(name,root=False):
     def press(x):
         b=x[2]; X,Y=int((b[0]+b[2])/2),int((b[1]+b[3])/2)
         # Android 7 считает такое касание мышью: файл открывает двойное
-        sh(f'(input tap {X} {Y} &); sleep 0.12; input tap {X} {Y}' if slow and x[0] in (name,'Download') else f'input tap {X} {Y}'); time.sleep(2.5)
+        if slow and x[0] in (name,'Download'):
+            open('two.txt','w',newline='\n').write(f'type= raw events\ncount= 1\nspeed= 1.0\nstart data >>\nTap({X},{Y},40)\nUserWait(90)\nTap({X},{Y},40)\n'); subprocess.run(['adb','push','two.txt','/data/local/tmp/two.txt'],capture_output=True)
+            q=sh('monkey -f /data/local/tmp/two.txt 1'); time.sleep(2); same=[y for y in nodes() if y[0]==x[0]]
+            if same and [y for y in nodes() if y[1]=='Show roots']: print('двойное касание не открыло',q[-120:].replace(chr(10),' '),flush=True); sh('input keyevent 66')
+        else: sh(f'input tap {X} {Y}')
+        time.sleep(2.5)
     if int(sh('getprop ro.build.version.sdk'))<29 and not vis():
         m=[x for x in nodes() if x[1]=='More options']
         if m:
@@ -638,10 +643,10 @@ def langs():
     for c,name in LANGS:
         if not has('@common_nav_settings'): home()
         tap('@common_nav_settings',3); top(); tap('@settings_language',3); hit=None
-        for k in range(16):
+        for k in range(24):
             hit=[x for x in nodes() if x[0].startswith(name)]
             if hit: break
-            swipe(.5,.55,.5,.9,200) if k<7 else swipe(.5,.85,.5,.6,300)
+            swipe(.5,.85,.5,.6,300) if k<9 else swipe(.5,.55,.5,.75,300)
         if not hit: note('язык '+c+' в списке',False,words()); key(4); continue
         b=hit[-1][2]; at((b[0]+b[2])/2,(b[1]+b[3])/2,5); d=dict(BASE); d.update(strings('-'+c)); S.clear(); S.update(d)
         if not has('@common_nav_settings'): key(4); time.sleep(2)
@@ -658,9 +663,9 @@ def watch():
 def nonet():
     """Без сети с холодного запуска: списки на месте, канал честно говорит, сеть вернулась."""
     sh('svc wifi disable'); sh('svc data disable'); time.sleep(3); sh('am force-stop '+P); launch(); time.sleep(14); shot('n-start',False); note('без сети список на месте',has('Матч ТВ 3') or any('Матч ТВ 3' in x[0] for x in nodes()),words())
-    tap('Матч ТВ 3',35); shot('n-channel',False); note('без сети сказано почему',has('@player_error_title_internet'),words()); sh('svc data enable'); sh('svc wifi enable'); note('сеть вернулась: играет',until(moving,90) is not None); alive('nonet')
+    tap('Матч ТВ 3',35); shot('n-channel',False); note('без сети сказано почему',has('@player_error_title_internet'),words()); sh('svc data enable'); sh('svc wifi enable'); t=until(moving,90); note('сеть вернулась: играет',t is not None,str(t)); shot('n-back',False); alive('nonet')
 def whole(): step(watch); step(langs); step(nonet)
-X={'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
+X={'w':nonet,'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
 for f in ((first,X[part]) if part in X else (first,pageswipes) if part=='q' else (first,cards) if part=='n' else (first,backs2) if part=='m' else (first,backs) if part=='k' else (first,gest) if part=='g' else (first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
 open('out/vibr.txt','w').write(sh('dumpsys vibrator_manager') or sh('dumpsys vibrator'))
 crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); open('out/crash.txt','w').write(crash)

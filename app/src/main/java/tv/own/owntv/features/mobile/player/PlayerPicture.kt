@@ -9,8 +9,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -50,6 +54,7 @@ internal fun PlayerPicture(playback: MobilePlayback, compact: Boolean, large: Bo
             SubtitleOverlay(playback.player, Modifier.fillMaxSize(), sizeScale = if (large) 1f else SMALL_SUBTITLES)
         }
         if (soundOnly) AudioOnlyBadge(Modifier.fillMaxSize(), compact = true)
+        if (error != null) RetryOnceBack(engine::retry)
         if (buffering && error == null) {
             Column(Modifier.align(Alignment.Center), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
                 OwnTVSpinner(Modifier.padding(4.dp), sizeDp = if (compact) 20 else 44, color = Color.White)
@@ -57,6 +62,25 @@ internal fun PlayerPicture(playback: MobilePlayback, compact: Boolean, large: Bo
                     Text(stringResource(R.string.player_error_title_internet), style = MobileType.Body, color = Color.White)
                 }
             }
+        }
+    }
+}
+
+/**
+ * What failed without a network opens again by itself once there is one: the engine has given up by then, and
+ * the button would be the only way back. One attempt for one loss, so a dead channel is not asked over and over.
+ */
+@Composable
+private fun RetryOnceBack(retry: () -> Unit) {
+    val without = withoutNetwork(atOnce = true)
+    val lost = remember { mutableStateOf(false) }
+    val again by rememberUpdatedState(retry)
+    LaunchedEffect(without) {
+        if (without) {
+            lost.value = true
+        } else if (lost.value) {
+            lost.value = false
+            again()
         }
     }
 }
