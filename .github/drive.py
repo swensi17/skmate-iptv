@@ -413,32 +413,25 @@ def cards():
     tap('@settings_playlists',3,must=False); shot('playlists'); tap('@setup_add_playlist',3); both('ways'); key(4); time.sleep(2); key(4); time.sleep(2)
     sh('settings put system font_scale 1.5'); time.sleep(4); shot('font150'); swipe(.5,.7,.5,.4,500); shot('font150-2')
 def pageswipes():
-    """Свайп между «Каналы» и «Программа» на странице плеера: сколько раз из скольких, при разной скорости и паузе."""
-    w,h=size(); m=-1 if lang=='ar' else 1; mid=w/2
-    chip('Общие'); tap('Матч ТВ 3',10)
-    prog=lambda: any(re.match(r'^\d\d:\d\d$',x[0]) and x[2][1]>h*.4 for x in nodes())
-    py=24*D+w*9/32; got={}
-    def one(kind,ms,y,wait):
-        a=prog()
-        if a: sw(mid-m*w*.3,h*y,mid+m*w*.3,h*y,ms=ms); b=prog(); r=not b; way='к каналам'
-        else: sw(mid+m*w*.3,h*y,mid-m*w*.3,h*y,ms=ms); b=prog(); r=b; way='к программе'
-        k=(kind,way); g=got.setdefault(k,[0,0]); g[0]+=r; g[1]+=1
-        print('СВАЙП','да ' if r else 'НЕТ',kind,way,ms,y,sh('date +%T.%N').strip()[:12],flush=True)
-        if not r and way=='к программе':
-            shot('miss',False)
-        time.sleep(wait)
-    for i in range(8): one('обычный',250,.75,1)
-    for i in range(6): one('быстрый',120,.6,1)
-    for i in range(6): one('медленный',600,.8,1)
-    for i in range(5):
-        if prog(): one('возврат',250,.75,1)
-        sw(w*.8,py*1.35,w*.3,py*1.35); time.sleep(1.5); one('после канала',250,.75,1)
-    print('ИТОГ',got,flush=True); notes.append('свайпы '+str(got))
+    """Первый свайп к программе после каждого открытия канала."""
+    w,h=size(); mid=w/2; bad=0; N=14
+    chip('Общие')
+    prog=lambda: any(x[0]=='Сегодня' for x in nodes())
+    for i in range(N):
+        tap(('Матч ТВ 3','Россия 1 HD 2')[i%2],(10,3,6,1.5)[i%4])
+        if i%3==2: py=24*D+w*9/32; sw(w*.8,py*1.35,w*.3,py*1.35); time.sleep(3)
+        if i%2: nodes()
+        sh(f'log -p i -t OwnTV-SW "=== {i}"')
+        sw(mid+w*.3,h*.75,mid-w*.3,h*.75); r=prog(); bad+=not r
+        print('СВАЙП','да ' if r else 'НЕТ',i,flush=True)
+        if not r: shot('miss',False); sw(mid+w*.3,h*.75,mid-w*.3,h*.75); print('   второй',prog(),flush=True)
+        key(4); time.sleep(2); tap('@content_close',3,must=False)
+    print('ИТОГ не сработал',bad,'из',N,flush=True)
 
 for f in ((first,pageswipes) if part=='q' else (first,cards) if part=='n' else (first,backs2) if part=='m' else (first,backs) if part=='k' else (first,gest) if part=='g' else (first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
 open('out/vibr.txt','w').write(sh('dumpsys vibrator_manager') or sh('dumpsys vibrator'))
 crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); open('out/crash.txt','w').write(crash)
-log=subprocess.run(['adb','logcat','-d'],capture_output=True).stdout.decode('utf8','replace'); open('out/log.txt','w').write('\n'.join([l for l in log.splitlines() if re.search('AndroidRuntime|ANR in|FATAL|OwnTV|skmate|SyncManager|ImportFinalizer|SQLite',l) and 'OwnTVHome' not in l][-3000:]))
+log=subprocess.run(['adb','logcat','-d'],capture_output=True).stdout.decode('utf8','replace'); open('out/log.txt','w').write('\n'.join([l for l in log.splitlines() if re.search('AndroidRuntime|ANR in|FATAL|OwnTV|skmate|SyncManager|ImportFinalizer|SQLite',l) and 'OwnTVHome' not in l][-9000:]))
 if P in crash: notes.append('падение: '+crash[:1500])
 if 'ANR in '+P in log: notes.append('ANR')
 open('out/notes.txt','w').write('\n'.join(notes)); print('\n'.join(notes)); sys.exit(1 if any('паден' in x or 'не работает' in x or x=='ANR' for x in notes) else 0)

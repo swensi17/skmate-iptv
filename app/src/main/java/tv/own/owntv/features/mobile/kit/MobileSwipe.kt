@@ -172,12 +172,23 @@ internal fun SwipePages(before: Neighbour?, after: Neighbour?, modifier: Modifie
     val end by rememberUpdatedState(after)
     LaunchedEffect(motion) { motion.enter() }
     Box(
-        modifier.fillMaxSize().clipToBounds().onSizeChanged { motion.measured(it.width) }.draggable(
-            rememberDraggableState { motion.drag(it * dir, start != null, end != null) },
+        modifier.fillMaxSize().clipToBounds().onSizeChanged { android.util.Log.i("OwnTV-SW", "size $it"); motion.measured(it.width) }.then(
+            Modifier.androidx.compose.ui.input.pointer.pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val a = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                        val c0 = a.changes.joinToString { "${it.isConsumed}" }
+                        val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Final)
+                        android.util.Log.i("OwnTV-SW", "${a.type} in=$c0 out=" + e.changes.joinToString { "${it.position} ${it.isConsumed} t=${it.uptimeMillis} h=${it.historical.size}" } + " now=${android.os.SystemClock.uptimeMillis()}")
+                    }
+                }
+            },
+        ).draggable(
+            rememberDraggableState { android.util.Log.i("OwnTV-SW", "drag $it"); motion.drag(it * dir, start != null, end != null) },
             Orientation.Horizontal,
             enabled = !motion.turning,
-            onDragStarted = { motion.grab() },
-            onDragStopped = { velocity -> motion.letGo(velocity * dir, start, end) },
+            onDragStarted = { android.util.Log.i("OwnTV-SW", "start"); motion.grab() },
+            onDragStopped = { velocity -> android.util.Log.i("OwnTV-SW", "stop v=$velocity ${start?.name} ${end?.name} ${motion.moved} ${motion.reach}"); motion.letGo(velocity * dir, start, end) },
         ),
     ) {
         Box(Modifier.fillMaxSize().graphicsLayer { translationX = dir * motion.place(size.width); alpha = motion.alpha }) { content() }

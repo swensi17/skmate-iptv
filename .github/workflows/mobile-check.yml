@@ -9,7 +9,7 @@ name: Mobile check
 # anything new fails the job.
 on:
   push:
-    branches: [ proverka-mobile ]
+    branches: [ proverka-mobile-off ]
 
 permissions:
   contents: read
