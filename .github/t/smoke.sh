@@ -15,6 +15,8 @@ for t in re.findall(r'<node [^>]*>',open('u.xml',encoding='utf8',errors='ignore'
 Q
 ); echo "  tap $1 -> ${xy:-none}"; [ -n "$xy" ] && adb shell input tap $xy; sleep 1.5; }
 start(){ for i in 1 2 3 4 5 6 7 8; do adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -p $P >/dev/null 2>&1 || true; adb shell monkey -p $P -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1; sleep 4; adb shell dumpsys window windows | grep -E "mCurrentFocus|mFocusedApp" | grep -q $P && return 0; sleep 5; done; echo "  FAIL приложение не запустилось"; bad=$((bad+1)); }
+popups(){ for i in 1 2 3; do dump > u.txt; if grep -qE 'Больше не напоминать|not remind' u.txt; then tap 'Больше не напоминать|not remind'; elif grep -qE '^Позже$|^Later$' u.txt; then tap '^Позже|^Later'; else return 0; fi; sleep 1; done; }
+gear(){ dump > u.txt; if grep -qE '^(Настройки|Settings)$' u.txt; then tap '^(Настройки|Settings)[|]|[|](Настройки|Settings)$'; else adb shell input tap 45 693; fi; }
 seen(){ local re=$2; for i in $(seq 15); do tail -1 seen.txt | grep -qE "$re" && { echo "  ok   $1"; return 0; }; sleep 1; done; bad=$((bad+1)); echo "  FAIL $1 | $(tail -2 seen.txt)"; }
 frames(){ adb exec-out screencap -p > a.png; sleep 1; adb exec-out screencap -p > b.png; cmp -s a.png b.png && { bad=$((bad+1)); echo "  FAIL $1: картинка стоит"; } || echo "  ok   $1: картинка идёт"; }
 timeout 300 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; ok=0; for i in $(seq 60); do if [ "$(adb shell getprop persist.sys.locale | tr -d '\r')" = ru-RU ] && adb shell pm path android 2>/dev/null | grep -q package && adb shell dumpsys window windows 2>/dev/null | grep -q mCurrentFocus; then ok=$((ok+1)); else ok=0; fi; [ $ok -ge 8 ] && break; sleep 3; done; echo "система спокойна: $ok"
@@ -26,18 +28,18 @@ adb logcat -c; start; sleep 8
 for i in $(seq 8); do dump | grep -q 'Принять\|Accept\|Agree' && break; sleep 2; done; shot first
 tap '^Принять|^Accept|^Agree'; sleep 2; tap 'Добавить плейлист|Add playlist'; dump | grep -qE 'Вручную|Manual' || { sleep 3; tap 'Добавить плейлист|Add playlist'; }; tap '^Вручную|^Manual'
 adb shell settings put secure show_ime_with_hard_keyboard 1; k 20 20 23; sleep 2; adb shell input text 'http://10.0.2.2:8000/pl.m3u'; sleep 1; k 66; sleep 1; adb shell dumpsys input_method | grep -q 'mInputShown=true' && k 4
-tap 'Начать импорт|Start import'; sleep 2; dump | grep -qE 'Начать импорт|Start import' && k 20 20 20 20 23; sleep 8; shot imported; tap '^Продолжить|^Continue'; sleep 4; tap 'Больше не напоминать|not remind'; until_ skmate 'Канал 1' 15
+tap 'Начать импорт|Start import'; sleep 2; dump | grep -qE 'Начать импорт|Start import' && k 20 20 20 20 23; sleep 8; shot imported; tap '^Продолжить|^Continue'; sleep 4; tap 'Больше не напоминать|not remind'; popups; until_ skmate 'Канал 1' 15
 if [ $PART = update ]; then
-  adb install -r f/prev.apk && start; sleep 14; until_ prev 'Канал 1' 15; adb shell dumpsys package $P | grep versionName
+  adb install -r f/prev.apk && start; sleep 14; popups; until_ prev 'Канал 1' 15; adb shell dumpsys package $P | grep versionName
   tap '^Канал 3'; sleep 2; shot old-list; adb shell dumpsys package $P | grep versionName; adb install -r f/new.apk || { bad=$((bad+1)); echo "  FAIL обновление не встало"; }
   adb shell dumpsys package $P | grep -q "versionName=2.9.21" && echo "  ok   версия 2.9.21" || { bad=$((bad+1)); echo "  FAIL версия"; }
-  adb logcat -c; start; sleep 12; until_ after-update 'Канал [1-5]' 20; k 20 20; k 23; sleep 6; k 23; seen "канал после обновления" '/live/'; sleep 9; shot playing; frames "после обновления"; k 4; sleep 2; shot backed
+  adb logcat -c; start; sleep 12; popups; until_ after-update 'Канал [1-5]' 20; k 20 20; k 23; sleep 6; k 23; seen "канал после обновления" '/live/'; sleep 9; shot playing; frames "после обновления"; k 4; sleep 2; shot backed
   adb shell am force-stop $P; start; sleep 10; shot second-start; adb shell pidof $P >/dev/null || { bad=$((bad+1)); echo "  FAIL нет процесса"; }
   adb logcat -d -b crash > out/crash.txt; adb logcat -d | grep -iE 'AndroidRuntime|ANR in|FATAL' | tail -100 > out/log.txt; grep -q "$P" out/crash.txt && { head -40 out/crash.txt; bad=$((bad+1)); }; grep "ANR in $P" out/log.txt && bad=$((bad+1)); echo "bad=$bad"; exit $bad
 fi
-adb install -r f/new.apk; adb logcat -c; start; sleep 14; until_ updated 'Канал 1' 15
+adb install -r f/new.apk; adb logcat -c; start; sleep 14; popups; until_ updated 'Канал 1' 15
 # Настройки › Вид экрана › Дизайн
-for i in 1 2 3; do k 21 21; adb shell input tap 45 766; sleep 3; dump | grep -qE 'Вид экрана|Screen layout' && break; k 4; sleep 2; done; shot settings; for i in 1 2 3 4; do tap '^Вид экрана|Screen layout'; dump > u.txt; grep -qE '^Дизайн' u.txt && break; done; until_ design-row '^Дизайн' 5
+for i in 1 2 3; do popups; k 21 21; gear; sleep 3; dump | grep -qE 'Вид экрана|Screen layout' && break; k 4; sleep 2; done; shot settings; for i in 1 2 3 4; do tap '^Вид экрана|Screen layout'; dump > u.txt; grep -qE '^Дизайн' u.txt && break; done; until_ design-row '^Дизайн' 5
 for i in 1 2 3; do tap '^Дизайн'; sleep 1; dump > u.txt; grep -qE '^(DRM|SkMate Lite)|Категория: Все|Все каналы ·|не открылся' u.txt && break; [ $PART = noview ] && [ $i = 2 ] && break; done; shot design-set
 if [ $PART = noview ]; then
   k 4; sleep 4; read_; shot after-back; grep -qiE 'Список каналов|Все каналы' u.txt && { bad=$((bad+1)); echo "  FAIL дизайн открылся без WebView"; }; k 4; sleep 3; seen_ back-to-skmate 'Ваши каналы|Настройки'; adb shell pidof $P >/dev/null || { bad=$((bad+1)); echo "  FAIL нет процесса"; }
