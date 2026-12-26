@@ -10,7 +10,7 @@ import { desktop } from "../state/desktop";
 import { canonicalMac, normalizeUrl, stalkerSource, xtreamUrl } from "../state/playlists";
 import { SIcon, OverSheet } from "./SettingsKit";
 import { InlineField } from "./InlineField";
-import { KIND_WORDS, nextKind } from "./EditPlaylist";
+import { kindWords, nextKind } from "./EditPlaylist";
 import { readCopiedLink } from "../platform/clipboard";
 
 /*
@@ -205,7 +205,7 @@ export function AddSourceForm(p: {
           ) : null}
         </Fragment>
       ))}
-      {kind === "m3u" ? <FormRow id={id("has")} icon="MOVIES" title={t("plHas")} line={t(KIND_WORDS[has])} onKey={(e) => toGo(e)} onClick={() => setHas(nextKind(has))} /> : null}
+      {kind === "m3u" ? <FormRow id={id("has")} icon="MOVIES" title={t("plHas")} line={kindWords(has)} onKey={(e) => toGo(e)} onClick={() => setHas(nextKind(has))} /> : null}
       {kind === "m3u" && canPickFile ? (
         <>
           <FormRow id={id("file")} icon="FOLDER" title={t("plFilePick")} line={t("plKindHintFile")} onClick={filePick.open} onKey={(e) => toGo(e)} />

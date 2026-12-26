@@ -1,6 +1,8 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
-import { hashPin, type PlaylistKind } from "@skmate/core";
+import { hashPin, kindOf, PLAYLIST_KINDS, type PlaylistKind } from "@skmate/core";
+import { fromEntries } from "../state/library";
+import { kindWords } from "./EditPlaylist";
 import { Button, Drawer, focusFirst, Icon, isBack, Option, Popup, Presence, Segmented, Stepper, Toggle, useLayout, type IconName, typingOwnsBack } from "@skmate/ui";
 import { applyLanguage, t, type Key } from "../i18n";
 import { LANGUAGES, resolveLanguage } from "../i18n/languages";
@@ -591,12 +593,19 @@ export function Wizard(p: Props) {
   } else if (page === "ready") {
     title = t("wizAllSet");
     sub = t("wizSynced", { counts: t("channelsCount", { n: pl.channels.length.toLocaleString(document.documentElement.lang || undefined) }) });
-    body = (
+    const kindAt = PLAYLIST_KINDS.indexOf(kindOf(target?.kind));
+    const setKind = (i: number) => { const k = PLAYLIST_KINDS[i]; if (target && k) pl.update(target.id, target.name, target.url, k); };
+    body = (<>
+      {target && fromEntries(target.url) ? (
+        <Row id="sw-has" icon="list" title={t("plHas")} line={kindWords(PLAYLIST_KINDS[kindAt] ?? "auto")}
+          end={<Segmented options={PLAYLIST_KINDS.map((k) => kindWords(k))} selected={kindAt} onPick={setKind} />}
+          onClick={() => setKind((kindAt + 1) % PLAYLIST_KINDS.length)} onStep={(d) => setKind(Math.max(0, Math.min(PLAYLIST_KINDS.length - 1, kindAt + d)))} />
+      ) : null}
       <Row id="sw-guide" icon="epg" title={t("wizAddGuide")}
         line={t(p.guideLoading ? "wizGuideLoading" : p.guideAttached ? "wizGuideAttached" : "wizAddGuideLine")}
         end={<span class="sw-chevron"><Icon name="chevron" size={20} /></span>}
         onClick={() => { finish(); setTimeout(p.onAddGuide, 0); }} />
-    );
+    </>);
     actions = [{ id: "sw-next", label: t("wizContinue"), onClick: finish, kind: "primary" }];
   }
 

@@ -29,9 +29,11 @@ export function guidePage(ctx: Ctx, key: string): Page {
   let top = 0;
   let t = Date.now(), left = Math.floor(t / HALF) * HALF;
   let picked: Cell | null = null;
-  let kept: Record<string, Kept> = {};
+  const kept: Record<string, Kept> = {};
   let timer: ReturnType<typeof setTimeout> | null = null;
   let turn = 0;
+  /** The programme the words under the table are about, and the words. */
+  let told = "", said = "";
 
   const cellAt = (l: Line, moment: number): Cell | null => { for (let k = 0; k < l.used; k++) { const c = l.cells[k] as Cell; if (c.from <= moment && moment < c.to) return c; } return null; };
   const cell = (l: Line, p: DrmProgramme | null, from: number, to: number, words: string): void => {
@@ -70,9 +72,10 @@ export function guidePage(ctx: Ctx, key: string): Page {
     const mine = ++turn;
     text(title, p ? p.title : c ? c.name : "");
     text(time, p ? `${c ? c.name : ""}   ${day(p.start)}  ${clock(p.start)} - ${clock(p.stop)}` : "");
-    story.set("");
-    size();
-    if (c && p) ctx.host.details(c.id, p, (d) => { if (mine === turn && root) { story.set(d.text || ""); size(); } });
+    const about = c && p ? `${c.id} ${p.start}` : "";
+    const say = (x: string): void => { said = x; story.set(x); size(); };
+    if (about !== told || !about) { told = about; say(""); }
+    if (c && p) ctx.host.details(c.id, p, (d) => { if (mine === turn && root && d.text && d.text !== said) say(d.text); });
   };
   const mark = (): void => {
     const l = lines[at - top], next = l ? cellAt(l, t) : null;
@@ -181,7 +184,8 @@ export function guidePage(ctx: Ctx, key: string): Page {
         else return false;
         return true;
       },
-      refresh() { if (!root) return; kept = {}; draw(); },
+      /** Every row is asked for again, and what is on the screen stays there until the answer. */
+      refresh() { if (!root) return; for (const id in kept) (kept[id] as Kept).to = 0; draw(); },
       close() { if (timer !== null) clearTimeout(timer); timer = null; turn++; if (root) { story.stop(); if (root.parentNode) root.parentNode.removeChild(root); } root = null; lines = []; picked = null; },
     },
   };

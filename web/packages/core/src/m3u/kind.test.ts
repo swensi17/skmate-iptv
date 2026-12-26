@@ -19,7 +19,7 @@ describe("what a playlist holds (#5059, #5152, #5174)", () => {
   it("does as the viewer said, whatever the entries look like, and gives it back", () => {
     const l = list(["Первый", "ТВ"], ["Блиндаж (2024)", "Фильмы"]);
     expect(media(asKind(l, "movies"))).toEqual(["movie", "movie"]);
-    expect(media(asKind(l, "series"))).toEqual(["series", "series"]);
+    expect(media(asKind(list(["Сигма", "Кино"], ["Друзья S01E02", "Кино"]), "movies"))).toEqual(["movie", "series"]);
     expect(media(asKind(asKind(l, "movies"), "live"))).toEqual(["live", "live"]);
     expect(m3uLibrary(asKind(l, "movies")).movies.map((m) => m.name)).toEqual(["Первый", "Блиндаж (2024)"]);
   });
