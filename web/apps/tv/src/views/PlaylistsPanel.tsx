@@ -1,3 +1,4 @@
+import type { PlaylistKind } from "@skmate/core";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { PL_EVERY, RefreshRows } from "./refreshRows";
 import { focusFirst, Icon, Popup, Presence, useOwnBack } from "@skmate/ui";
@@ -19,10 +20,10 @@ interface Props {
   status: Status;
   /** How many channels the playlist in use has now (0 while it loads). */
   channelCount: number;
-  onAdd: (input: string, name?: string) => string | null;
-  onAddFile: (name: string, text: string) => Promise<string | null>;
+  onAdd: (input: string, name?: string, kind?: PlaylistKind) => string | null;
+  onAddFile: (name: string, text: string, kind?: PlaylistKind) => Promise<string | null>;
   onSelect: (id: string) => void;
-  onEdit: (id: string, name: string, url: string) => string | null;
+  onEdit: (id: string, name: string, url: string, kind?: PlaylistKind) => string | null;
   onAskDelete: (id: string) => void;
   /** Settings › playlist update (2.6.9) and "Update now". */
   every: number;
@@ -44,7 +45,7 @@ function sourceOf(url: string): string {
  */
 function AddSource(p: {
   closing: boolean; busy: boolean; chooser: boolean; onPhone: () => void; onChooser: () => void; onClose: () => void; onDone: () => void;
-  onAdd: (link: string, name?: string) => string | null; onAddFile: (name: string, text: string) => Promise<string | null>;
+  onAdd: (link: string, name?: string, kind?: PlaylistKind) => string | null; onAddFile: (name: string, text: string, kind?: PlaylistKind) => Promise<string | null>;
 }) {
   const [kind, setKind] = useState<Kind>("m3u");
   return (
@@ -63,8 +64,8 @@ function AddSource(p: {
         }} />
       ) : (
         <AddSourceForm idPrefix="pl" busy={p.busy} onKind={setKind}
-          onSubmit={(link, name) => { const err = p.onAdd(link, name); if (!err) p.onDone(); return err; }}
-          onFile={async (name, text) => { const err = await p.onAddFile(name, text); if (!err) p.onDone(); return err; }} />
+          onSubmit={(link, name, has) => { const err = p.onAdd(link, name, has); if (!err) p.onDone(); return err; }}
+          onFile={async (name, text, has) => { const err = await p.onAddFile(name, text, has); if (!err) p.onDone(); return err; }} />
       )}
     </SourceWindow>
   );
@@ -190,7 +191,7 @@ export function PlaylistsPanel(p: Props) {
         ]} />
       ) : null}
       {editing !== null && p.store.list.some((x) => x.id === editing) ? (
-        <EditPlaylist entry={p.store.list.find((x) => x.id === editing)!} onSave={(name, url) => p.onEdit(editing, name, url)}
+        <EditPlaylist entry={p.store.list.find((x) => x.id === editing)!} onSave={(name, url, kind) => p.onEdit(editing, name, url, kind)}
           onClose={() => { const id = editing; setEditing(null); back(`pl-${id}`); }} />
       ) : null}
       <Presence show={adding !== null}>

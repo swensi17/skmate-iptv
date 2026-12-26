@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "preact/hooks";
-import { guidesInHeader, parseM3UChunked, type Channel } from "@skmate/core";
+import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { asKind, guidesInHeader, kindOf, parseM3UChunked, type Channel, type PlaylistKind } from "@skmate/core";
 import { t, type Key } from "../i18n";
 import { bigGet, cacheAt, cacheDrop, cacheGet, cacheOld, cachePut, cacheStale, fetchPlaylist, playlistDue, PlaylistError } from "./fetchPlaylist";
 import { playlistOpener } from "./guideTransport";
@@ -60,7 +60,7 @@ export function usePlaylists(every = -1) {
     const list = addPlaylist(stored.list, fromAddress);
     return { list, activeId: list.find((p) => p.url === fromAddress)?.id ?? stored.activeId };
   });
-  const [channels, setChannels] = useState<Channel[]>([]);
+  const [read, setChannels] = useState<Channel[]>([]);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [headerGuides, setHeaderGuides] = useState<string[]>([]);
   /** False while a stored copy is still being read in slices (the first channels show at once); the guide waits for the whole list. */
@@ -100,6 +100,14 @@ export function usePlaylists(every = -1) {
   const members = together ? store.list.map((p) => p.url).join("\n") : "";
 
   useEffect(() => { saveStore(store); }, [store]);
+
+  /** Sorted into channels, films and series as each playlist says; another answer sorts them anew, nothing is read again. */
+  const kinds = together ? store.list.map((p) => `${p.id}:${p.kind ?? ""}`).join(" ") : kindOf(active?.kind);
+  const channels = useMemo(() => {
+    if (!together) return asKind(read, kinds as PlaylistKind);
+    const of = new Map(store.list.map((p) => [p.id, kindOf(p.kind)]));
+    return asKind(read, (c) => of.get(c.id.slice(c.id.lastIndexOf("@") + 1)) ?? "auto");
+  }, [read, kinds, together]);
 
   /**
    * Reads [text] in short slices (the keys and the picture stay smooth) and puts the whole list on screen at the end.
@@ -304,11 +312,11 @@ export function usePlaylists(every = -1) {
   }, [active?.id, members, every]);
 
   /** Returns an error text when the link is not usable, null when the playlist was added. */
-  const add = useCallback((input: string, name?: string): string | null => {
+  const add = useCallback((input: string, name?: string, kind?: PlaylistKind): string | null => {
     const url = isStalker(input) ? input : normalizeUrl(input);
     if (!url) return t("playlistBadUrl");
     setStore((s) => {
-      const list = addPlaylist(s.list, url, name);
+      const list = addPlaylist(s.list, url, name, kind);
       const id = list.find((p) => p.url === url)?.id ?? null;
       return { list, activeId: id };
     });
@@ -316,28 +324,28 @@ export function usePlaylists(every = -1) {
   }, []);
 
   /** A playlist from a file of this device (Windows, a browser): an error text, or null when it was added. */
-  const addFile = useCallback(async (fileName: string, text: string): Promise<string | null> => {
+  const addFile = useCallback(async (fileName: string, text: string, kind?: PlaylistKind): Promise<string | null> => {
     const { name, ok } = readPlaylistFile(fileName, text);
     if (!ok) { note("file", fileShape(fileName, text)); return t("srcFileBad"); }
     const url = localUrl();
     try { await filePut(url, text); } catch (e) { note("file", `could not keep ${text.length} chars: ${String((e as { message?: string } | null)?.message ?? e)}`); return t("srcFileBad"); }
     setStore((s) => {
-      const list = addPlaylist(s.list, url, name);
+      const list = addPlaylist(s.list, url, name, kind);
       return { list, activeId: list.find((p) => p.url === url)?.id ?? s.activeId };
     });
     return null;
   }, []);
 
   /** A playlist's name and link changed: an error text, or null when saved. A playlist from a file keeps its link. */
-  const update = useCallback((id: string, name: string, input: string): string | null => {
+  const update = useCallback((id: string, name: string, input: string, kind?: PlaylistKind): string | null => {
     const old = store.list.find((p) => p.id === id);
     if (!old) return null;
     const url = isLocal(old.url) ? old.url : isStalker(input) ? input : normalizeUrl(input);
     if (!url) return t("playlistBadUrl");
-    const list = updatePlaylist(store.list, id, name, url);
+    const list = updatePlaylist(store.list, id, name, url, kind);
     if (!list) return t("playlistBadUrl");
     if (url !== old.url) cacheDrop(id); // another link is another list: the copy kept for the old one is not shown
-    setStore((s) => ({ ...s, list: updatePlaylist(s.list, id, name, url) ?? s.list }));
+    setStore((s) => ({ ...s, list: updatePlaylist(s.list, id, name, url, kind) ?? s.list }));
     return null;
   }, [store.list]);
 
