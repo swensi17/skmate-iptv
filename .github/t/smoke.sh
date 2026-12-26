@@ -44,14 +44,18 @@ tap '^Дизайн'; sleep 1; dump > u.txt; grep -q 'Обычная версия
 if [ $PART = tiles ]; then
   # Снимает само устройство: нажатие, затем кадры через 0,3, 1, 3 и 6 секунд
   cat > tl.sh <<'D'
-n=$1; shift; for x in "$@"; do input keyevent $x; done; s=$(date +%s%N)
-for t in 300 1000 3000 6000; do e=$(( ($(date +%s%N) - s) / 1000000 )); w=$((t - e)); [ $w -gt 0 ] && sleep $(printf '%d.%03d' $((w/1000)) $((w%1000))); echo "$n $t на деле $(( ($(date +%s%N) - s) / 1000000 ))"; screencap /data/local/tmp/t-$n-$t.raw; done
+now(){ read u z < /proc/uptime; a=${u%.*}; b=${u#*.}; b=${b#0}; echo $((a * 100 + b)); }
+n=$1; shift; for x in "$@"; do input keyevent $x; done; s=$(now)
+for t in 30 100 300 600; do w=$((t - $(now) + s)); [ $w -gt 0 ] && sleep $((w / 100)).$(printf %02d $((w % 100))); echo "$n $t на деле $(($(now) - s))"; screencap /data/local/tmp/t-$n-$t.raw; done
 D
-  adb push tl.sh /data/local/tmp/tl.sh >/dev/null; T(){ adb shell sh /data/local/tmp/tl.sh "$@"; for q in 300 1000 3000 6000; do adb exec-out "gzip -c /data/local/tmp/t-$1-$q.raw" > raw.gz; python3 - out/$1-$q.png <<'Q'
-import gzip,struct,sys,zlib
-b=gzip.open('raw.gz').read(); w,h,f=struct.unpack('<3I',b[:12]); o=len(b)-w*h*4; r=b[o:]
+  adb push tl.sh /data/local/tmp/tl.sh >/dev/null; T(){ adb shell sh /data/local/tmp/tl.sh "$@"; for q in 30 100 300 600; do adb pull /data/local/tmp/t-$1-$q.raw raw.bin >/dev/null; python3 - out/$1-$q.png <<'Q'
+import struct,sys,zlib
+b=open('raw.bin','rb').read(); w,h,f=struct.unpack('<3I',b[:12]); o=len(b)-w*h*4; r=memoryview(b)[o:]
 def c(k,d): return struct.pack('>I',len(d))+k+d+struct.pack('>I',zlib.crc32(k+d))
-open(sys.argv[1],'wb').write(b'\x89PNG\r\n\x1a\n'+c(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0))+c(b'IDAT',zlib.compress(b''.join(b'\0'+r[i*w*4:(i+1)*w*4] for i in range(h)),1))+c(b'IEND',b''))
+rows=[]
+for y in range(0,h-1,2):
+    s=r[y*w*4:(y+1)*w*4].cast('I'); rows.append(b'\0'+s[::2].tobytes())
+open(sys.argv[1],'wb').write(b'\x89PNG\r\n\x1a\n'+c(b'IHDR',struct.pack('>IIBBBBB',(w+1)//2,len(rows),8,6,0,0,0))+c(b'IDAT',zlib.compress(b''.join(rows),6))+c(b'IEND',b''))
 Q
   done; }
   read_; k 20 20 20 23; seen "канал открыт" '/live/3\.'; sleep 8
