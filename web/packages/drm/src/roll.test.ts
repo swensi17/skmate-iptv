@@ -38,6 +38,11 @@ describe("a story longer than its room", () => {
     for (let i = 0; i < 16; i++) { vi.advanceTimersByTime(1000); const t = inner.style.transform as string; if (t !== seen[seen.length - 1]) seen.push(t); }
     expect(seen.slice(0, 5)).toEqual(["none", "translate(0px,-10px)", "translate(0px,-20px)", "translate(0px,-30px)", "none"]);
   });
+  it("changes line by line at once on the oldest TVs: nothing glides beside a list there", () => {
+    const p = box(), r = makeReader(asked(p), "x", true), inner = p.all("d-read-in")[0]!;
+    r.set("words"); r.fit(20, 10, 0); vi.advanceTimersByTime(4100);
+    expect(inner.style.top).toBe("-10px"); expect(inner.style.transform).toBeUndefined(); expect(inner.style.transition).toBeUndefined();
+  });
   it("is not thrown back to its beginning by a redraw", () => {
     const { r, inner } = story(20);
     vi.advanceTimersByTime(4100); r.fit(20, 10, 0); expect(inner.style.transform).toBe("translate(0px,-10px)");

@@ -13,7 +13,7 @@ const GLIDE_S = 0.4;
  * Words of any length in a window of whole lines. What does not fit rolls up by itself like the titles of a film:
  * the remote's arrows belong to the list, so a long story asks for no key. Opened on its own it turns by pages.
  */
-export function makeReader(parent: HTMLElement, cls: string) {
+export function makeReader(parent: HTMLElement, cls: string, weak = false) {
   const root = el(`d-read ${cls}`, parent);
   const view = el("d-read-v", root);
   const inner = el("d-read-in", view);
@@ -25,11 +25,13 @@ export function makeReader(parent: HTMLElement, cls: string) {
   let art = 0;
   let line = 1, lines = 0, page = 0, at = 0;
   let rolls = false, gone = 0, had = "", high1 = 0;
+  /** Without a glide the text is only put in its new place: no layer of its own, a step costs what it does over a still page. */
+  const move = (y: number, seconds: number): void => { if (weak) inner.style.top = `${y}px`; else slide(inner, 0, y, seconds); };
   const pages = (): number => (page > 0 && lines > page ? Math.ceil(lines / page) : 1);
   const put = (): void => {
     // The last page ends with the last line and is as full as the others, unless that would show half the poster.
     const full = Math.max(0, Math.min(at * page, lines - page));
-    slide(inner, 0, -line * (full * line < art ? at * page : full), 0);
+    move(-line * (full * line < art ? at * page : full), 0);
     text(count, pages() > 1 && !rolls ? `${at + 1}/${pages()}` : "");
   };
   const halt = (): void => { if (timer !== null) clearTimeout(timer); timer = null; };
@@ -37,7 +39,7 @@ export function makeReader(parent: HTMLElement, cls: string) {
     // Always whole lines: between two moves nothing is cut at the edges.
     if (gone >= lines - page) { at = 0; put(); wait(); return; }
     gone++;
-    slide(inner, 0, -line * gone, GLIDE_S);
+    move(-line * gone, GLIDE_S);
     const read = Math.max(1800, ((body.textContent || "").length / Math.max(1, lines) / LETTERS_A_SECOND) * 1000);
     timer = setTimeout(roll, gone >= lines - page ? STAND_MS : read);
   };
