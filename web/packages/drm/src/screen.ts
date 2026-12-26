@@ -15,7 +15,9 @@ const TYPE_REST_MS = 250;
 /** The words in the list's place are this much larger: theme.ts, .d-side.big. */
 const BIG = 1.25;
 /** On a card over the picture: theme.ts, .d-side.mid. */
-const MID = 1.2;
+const MID = 1.4;
+/** Programmes that follow: this many keep their place before a long story, up to NEXT_MOST fill what a short one leaves. */
+const NEXT_KEPT = 3, NEXT_MOST = 10;
 const COLOUR = { red: 1, green: 1, yellow: 1, blue: 1 } as Record<string, number>;
 const SIGN: Record<string, string> = { left: "‹", right: "›" };
 
@@ -47,7 +49,8 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   const sText = makeReader(side, "d-s-text");
   const sNext = el("d-s-next", side);
   const foot = el("d-foot", panel);
-  const nexts = [0, 1, 2].map(() => { const x = el("", sNext); x.setAttribute("dir", "auto"); return x; });
+  const nexts: Array<{ box: HTMLElement; time: HTMLElement; name: HTMLElement }> = [];
+  for (let i = 0; i < NEXT_MOST; i++) { const x = el("", sNext); x.setAttribute("dir", "auto"); nexts.push({ box: x, time: el("", x, "b"), name: el("", x, "span") }); }
   [title, sTitle].forEach((x) => x.setAttribute("dir", "auto"));
   let wants: FitWants | null = null;
   let logos = true;
@@ -99,13 +102,19 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   const settle = (): void => {
     if (!fit) return;
     const em = fit.em * (telling ? BIG : fit.column ? MID : 1), h = wordsAt(fit).h, taken = sTitle.offsetHeight + sTime.offsetHeight + Math.round(0.4 * em);
-    // What follows: as many of the three as leave two lines to the story.
-    const line = Math.round(1.24 * em), one = Math.round(1.4 * em);
-    let fits = Math.min(3, next.length);
-    while (fits > 0 && h - taken < fits * one + (fits > 1 ? 2 * line : 0)) fits--;
-    nexts.forEach((x, i) => { show(x, i < fits); text(x, i < fits ? next[i] || "" : ""); });
+    // Three of what follows keep their place while the story has two lines; then the story, and right under it as many as fit.
+    const line = Math.round(1.24 * em), one = Math.round(1.4 * em), gap = Math.round(0.5 * em);
+    let fits = Math.min(NEXT_KEPT, next.length);
+    while (fits > 0 && h - taken < fits * one + gap + (fits > 1 ? 2 * line : 0)) fits--;
+    const told = sText.fit(h - taken - (fits > 0 ? fits * one + gap : 0), line, 9.2 * em, !telling && !!wants && !wants.window);
+    const from = taken + told + (told > 0 ? gap : 0);
+    if (fits > 0) fits = Math.max(fits, Math.min(NEXT_MOST, next.length, Math.floor((h - from) / one)));
+    nexts.forEach((x, i) => {
+      const words = i < fits ? next[i] || "" : "";
+      show(x.box, i < fits); text(x.time, words.slice(0, 5)); text(x.name, words.slice(5));
+    });
     show(sNext, fits > 0);
-    sText.fit(h - taken - fits * one, line, 9.2 * em, !telling && !!wants && !wants.window);
+    sNext.style.top = `${from}px`;
   };
   const at = (e: HTMLElement, p: { x: number; y: number; w: number; h: number }): void => { const s = e.style; s.left = `${p.x}px`; s.top = `${p.y}px`; s.width = `${p.w}px`; s.height = `${p.h}px`; };
   /** One line of keys, whatever the letters: first they stand closer, then the least needed go, whole. */
@@ -177,7 +186,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   const rows = (cursor: number): void => {
     if (!page) return;
     text(title, page.title());
-    list.set(page.count(), cursor, page.empty(), !!page.plain || (!!page.logos && !numbers), !!page.logos, !!page.logos || !!page.carry);
+    list.set(page.count(), cursor, page.empty(), !!page.plain || (!!page.logos && !numbers), !!page.logos, !!page.logos || !!page.carry, !!page.icons);
     range = "";
     seen();
   };

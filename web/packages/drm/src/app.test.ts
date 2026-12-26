@@ -114,7 +114,7 @@ describe("the remote", () => {
     f.set({ categories: [{ key: FAV, label: "Fav", items: [] }], all: [4, 6, 8] });
     f.host.open("c6", ALL);
     tap("up"); expect(f.log[f.log.length - 1]).toBe("open c8 ~all");
-    tap("ok"); expect(title(r)).toBe("Channels"); expect(picked(r)).toBe("Channel 9");
+    tap("ok"); expect(title(r)).toBe("Channels · 3"); expect(picked(r)).toBe("Channel 9");
   });
   it("opens all channels by OK after one of the watched last, and the favourites after a favourite (#5045)", () => {
     const f = fake();
@@ -123,7 +123,7 @@ describe("the remote", () => {
     f.host.open("c30", "~recent");
     tap("ok"); expect(title(r)).toBe("All · 100"); expect(picked(r)).toBe("Channel 31");
     tap("back"); f.host.open("c9", FAV);
-    tap("ok"); expect(title(r)).toBe("Fav · 1"); expect(picked(r)).toBe("Channel 10");
+    tap("ok"); expect(title(r)).toBe("Fav · 2"); expect(picked(r)).toBe("Channel 10");
   });
   it("shows the description by one press, and says so when there is none (#5045)", () => {
     const f = fake();
@@ -288,7 +288,7 @@ describe("the remote", () => {
     const r = start(f.host);
     f.host.open("c4", ALL);
     vi.advanceTimersByTime(6000);
-    tap("back"); expect(title(r)).toMatch(/^Channel/); expect(picked(r)).toBe("Channel 5");
+    tap("back"); expect(title(r)).toMatch(/^All · /); expect(picked(r)).toBe("Channel 5");
     vi.advanceTimersByTime(4000);
     tap("back"); expect(title(r)).toBeNull(); expect(f.log).not.toContain("exit");
     expect(r.all("d-note")).toHaveLength(1);
@@ -304,7 +304,7 @@ describe("the remote", () => {
     f.host.open("c4", ALL);
     tap("ok", "back"); expect(title(r)).toBeNull(); expect(r.all("d-note")).toHaveLength(0);
     f.host.play = () => ({ ...play(), phase: "failed", error: "No" }); f.tell("play");
-    tap("back"); expect(title(r)).toMatch(/^Channel/);
+    tap("back"); expect(title(r)).toMatch(/^All · /);
     expect(f.log).not.toContain("exit");
   });
   it("makes the letters of every list larger with the app's text size, over the picture too", () => {

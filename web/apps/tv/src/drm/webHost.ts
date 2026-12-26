@@ -82,7 +82,7 @@ export function makeWebHost(state: () => WebState, picture: () => Picture | null
   };
   /** The three programmes that follow the moment [from]. */
   const dayOf2 = (id: string, from: number): DrmProgramme[] =>
-    state().guide.of(id).filter((p) => p.start >= from).sort((a, b) => a.start - b.start).slice(0, 3).map((p) => ({ start: p.start, stop: p.stop, title: p.title }));
+    state().guide.of(id).filter((p) => p.start >= from).sort((a, b) => a.start - b.start).slice(0, 10).map((p) => ({ start: p.start, stop: p.stop, title: p.title }));
   const ask = (): void => {
     if (!asked) return;
     const c = channel(asked.id);

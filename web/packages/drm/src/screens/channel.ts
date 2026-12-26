@@ -28,7 +28,7 @@ function movePage(ctx: Ctx, title: string, names: ReadonlyArray<{ id: string; na
     count: () => list.length,
     start: () => at,
     empty: () => ctx.words.empty,
-    fill(i, row) { const x = list[i]; if (!x) return; row.num = String(i + 1); row.name = x.name; row.on = i === at; if (i === at) row.mark = "↕"; },
+    fill(i, row) { const x = list[i]; if (!x) return; row.num = String(i + 1); row.name = x.name; row.on = i === at; if (i === at) row.tail = "move"; },
     side: (_i, put) => put({ title: "" }),
     hints: () => [{ keys: ["ok"], text: ctx.words.save }, { keys: ["back"], text: ctx.words.cancel }],
     carry(d, held) {
@@ -62,13 +62,13 @@ export function channelMenu(ctx: Ctx, c: DrmChannel, key: string): Page {
   };
   return itemsPage(ctx, c.name, () => {
     const out: Item[] = [
-      { name: w.addFav, run: () => { favour(ctx, c); ctx.back(); } },
-      { name: w.programme, run: () => ctx.swap(programmePage(ctx, c, false)) },
+      { name: w.addFav, icon: "heart", run: () => { favour(ctx, c); ctx.back(); } },
+      { name: w.programme, icon: "list", run: () => ctx.swap(programmePage(ctx, c, false)) },
     ];
-    if (c.days > 0) out.push({ name: w.records, run: () => ctx.swap(programmePage(ctx, c, true)) });
-    if (cat.key === key && orderly(key) && n > 1 && place >= 0) out.push({ name: w.move, run: move });
-    out.push({ name: w.hide, run: () => { ctx.host.hide(c.id); ctx.note(`${brief(c.name)}: ${w.hidden}`); ctx.back(); } });
-    if (on) out.push({ name: w.audio, run: () => ctx.run("audio") }, { name: w.subs, run: () => ctx.run("subs") });
+    if (c.days > 0) out.push({ name: w.records, icon: "history", run: () => ctx.swap(programmePage(ctx, c, true)) });
+    if (cat.key === key && orderly(key) && n > 1 && place >= 0) out.push({ name: w.move, icon: "move", run: move });
+    out.push({ name: w.hide, icon: "hide", run: () => { ctx.host.hide(c.id); ctx.note(`${brief(c.name)}: ${w.hidden}`); ctx.back(); } });
+    if (on) out.push({ name: w.audio, icon: "audio", run: () => ctx.run("audio") }, { name: w.subs, icon: "subs", run: () => ctx.run("subs") });
     return out;
   }, { left: false, start: 0 });
 }
@@ -82,8 +82,8 @@ export function categoryMenu(ctx: Ctx, key: string): Page | null {
   if (!c || key === ALL) return null;
   return itemsPage(ctx, c.label, () => {
     const out: Item[] = [];
-    if (own.length > 1) out.push({ name: w.move, run: () => ctx.swap(movePage(ctx, w.categories, own.map((x) => ({ id: x.key, name: x.label })), at, (id, before) => ctx.host.moveCategory(id, before), above)) });
-    out.push({ name: w.hide, run: () => { ctx.host.hideCategory(key); ctx.note(`${brief(c.label)}: ${w.hidden}`); ctx.back(); } });
+    if (own.length > 1) out.push({ name: w.move, icon: "move", run: () => ctx.swap(movePage(ctx, w.categories, own.map((x) => ({ id: x.key, name: x.label })), at, (id, before) => ctx.host.moveCategory(id, before), above)) });
+    out.push({ name: w.hide, icon: "hide", run: () => { ctx.host.hideCategory(key); ctx.note(`${brief(c.label)}: ${w.hidden}`); ctx.back(); } });
     return out;
   }, { left: false, start: 0 });
 }
