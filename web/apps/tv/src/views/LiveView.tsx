@@ -7,7 +7,7 @@ import { hasLines } from "./dayLines";
 import { GuideSide } from "./GuideSide";
 import { useFocusInside } from "./focusInside";
 import type { ArtSettings } from "../state/tmdb";
-import { Fragment } from "preact";
+import type { JSX } from "preact";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { groupsOf, type Channel } from "@skmate/core";
 import { streamWarmer, WARM_REST_MS } from "@skmate/player";
@@ -995,23 +995,24 @@ export function LiveView(p: Props) {
                 </div>
               ) : null}
               {plSections ? plSections.slice(0, plAt + 1).map(plHead) : null}
-              {(plSections && plFolded ? [] : catShown).map((g) => {
+              {/* One flat list, no wrapper around a category: Preact puts moved wrappers in the wrong place, and another
+                  playlist's line ended up among the open one's groups (#5450). */}
+              {(plSections && plFolded ? [] : catShown).reduce<JSX.Element[]>((out, g) => {
                 const meta = catMeta.get(g.key);
                 const i = meta ? meta.at : -1;
-                return (
-                  <Fragment key={g.key}>
-                    {i === firstGroup && catQuery.trim() === "" ? <div class="home-cats-head" key="__groups__">{t("homeGroups")}</div> : null}
-                    <button class={`st-focusable home-cat${g.key === group ? " sel" : ""}`} data-focus={`g:${g.key}`}
+                if (i === firstGroup && catQuery.trim() === "") out.push(<div class="home-cats-head" key="__groups__">{t("homeGroups")}</div>);
+                out.push(
+                    <button key={`g:${g.key}`} class={`st-focusable home-cat${g.key === group ? " sel" : ""}`} data-focus={`g:${g.key}`}
                       {...(compact && hasCatMenu(g.key) ? holdProps(() => setCatLayer({ kind: "menu", name: g.key })) : {})}
                       onContextMenu={compact && hasCatMenu(g.key) ? ((e: Event) => { e.preventDefault(); setCatLayer({ kind: "menu", name: g.key }); }) : undefined}
                       aria-pressed={g.key === group} onClick={() => { if (holdSpent()) return; pickCategory(g.key); }}>
                       <GroupIcon id={g.key} size={28} />
                       <span class="home-cat-name">{g.label}</span>
                       <span class="home-cat-count">{meta ? meta.count : g.count}</span>
-                    </button>
-                  </Fragment>
+                    </button>,
                 );
-              })}
+                return out;
+              }, [])}
               {plSections ? plSections.slice(plAt + 1).map(plHead) : null}
             </div>
           </aside>

@@ -32,6 +32,7 @@ async function textOf(p: PlaylistEntry, fresh: boolean): Promise<{ text: string 
   } catch { return await kept(); }
 }
 
+const NONE: Channel[] = [];
 /** A link that failed is asked again by itself no sooner than this. */
 const RETRY_MS = 30 * 60_000;
 /** A refused channel asks for the playlist again no sooner than this (its addresses may hold a token that ran out). */
@@ -60,7 +61,8 @@ export function usePlaylists(every = -1) {
     const list = addPlaylist(stored.list, fromAddress);
     return { list, activeId: list.find((p) => p.url === fromAddress)?.id ?? stored.activeId };
   });
-  const [read, setChannels] = useState<Channel[]>([]);
+  /** The channels read and whose they are: until the chosen playlist's own come, the ones before it are nobody's (#5450). */
+  const [held, setHeld] = useState<{ of: string; list: Channel[] }>({ of: "", list: NONE });
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [headerGuides, setHeaderGuides] = useState<string[]>([]);
   /** False while a stored copy is still being read in slices (the first channels show at once); the guide waits for the whole list. */
@@ -97,6 +99,9 @@ export function usePlaylists(every = -1) {
     ? { id: ALL_PLAYLISTS, name: t("allPlaylists"), url: ALL_PLAYLISTS }
     : store.list.find((p) => p.id === store.activeId) ?? null;
   /** What "All playlists" is made of: a playlist added, removed or re-linked is read again. */
+  const owner = active ? `${active.id}\n${active.url}` : "";
+  const mine = held.of === owner;
+  const read = mine ? held.list : NONE;
   const members = together ? store.list.map((p) => p.url).join("\n") : "";
 
   useEffect(() => { saveStore(store); }, [store]);
@@ -115,6 +120,7 @@ export function usePlaylists(every = -1) {
    * list on screen stays until the new one is ready. Resolves false when [live] turned false (another playlist chosen).
    */
   const show = (text: string, live: () => boolean, progressive: boolean): Promise<boolean> => {
+    const setChannels = (list: Channel[]) => setHeld({ of: owner, list });
     if (shownText.current === text) { setLoaded(true); return Promise.resolve(live()); }
     // The network copy often is the stored copy still being read: it is not read a second time.
     const now = reading.current;
@@ -123,8 +129,8 @@ export function usePlaylists(every = -1) {
     if (now && now.live === live && now.progressive) progressive = true;
     // Only the newest reading may put channels on screen: an older one (the stored copy, slower than the network on
     // an old TV) would otherwise end after it and put the stale list back.
-    const mine = ++readings.current;
-    const current = () => live() && readings.current === mine;
+    const turn = ++readings.current;
+    const current = () => live() && readings.current === turn;
     const done = (async () => {
       if (progressive) setLoaded(false);
       const all = await parseM3UChunked(text, {
@@ -149,9 +155,10 @@ export function usePlaylists(every = -1) {
     retry.current.timer = 0;
     const quiet = retry.current.now;
     retry.current.now = false;
-    if (!active) { setChannels([]); setLoaded(true); shownText.current = null; shownKey.current = ""; setStatus({ kind: "idle" }); return; }
+    if (!active) { setHeld({ of: "", list: NONE }); setLoaded(true); shownText.current = null; shownKey.current = ""; setStatus({ kind: "idle" }); return; }
     let live = true;
     const isLive = () => live;
+    const setChannels = (list: Channel[]) => setHeld({ of: owner, list });
     // The same playlist once more (its time to update came, "Update now"): what is on screen stays whole until the new
     // list is ready. It used to shrink to the first channels under the viewer's hands and fill up again.
     const key = `${active.id}\n${active.url}\n${members}`;
@@ -372,7 +379,7 @@ export function usePlaylists(every = -1) {
     setTick((x) => x + 1);
   }, [active?.id, active?.url]);
 
-  return { store, active, channels, loaded, status, headerGuides, add, addFile, select, update, remove, refresh, recheck, renewed };
+  return { store, active, channels, loaded: loaded && mine, status, headerGuides, add, addFile, select, update, remove, refresh, recheck, renewed };
 }
 
 /** How a file starts, as a word: never its own text (a first line can hold a login or a key). */
