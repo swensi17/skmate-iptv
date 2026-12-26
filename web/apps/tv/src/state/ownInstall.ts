@@ -94,16 +94,27 @@ async function makeRoom(db: IDBDatabase, build: number, step: number): Promise<v
  */
 let running: Promise<number> | null = null;
 let listener: (share: number) => void = () => undefined;
+
+/** Fetches a past release to go back to (pastBuilds.ts), kept but not yet written down as the one to start: rollback.ts does. */
+export async function installPast(version: string, bases: readonly string[], progress: (share: number) => void = () => undefined): Promise<{ build: number; version: string }> {
+  if (running) await running.catch(() => undefined);
+  const file = `update${OLD_LINE ? "-old" : ""}.json`;
+  const job = run(0, progress, { version, sources: bases.map((b) => b + file) }).catch((e: unknown) => { throw faultOf(e); });
+  const end = () => { running = null; };
+  running = job; running.then(end, end);
+  return { build: await job, version };
+}
+
 export function installBuild(build: number, progress: (share: number) => void = () => undefined): Promise<number> {
   listener = progress;
   if (!running) { running = run(build, (n) => listener(n)).catch((e: unknown) => { throw faultOf(e); }); const end = () => { running = null; }; running.then(end, end); }
   return running;
 }
 
-async function run(build: number, progress: (share: number) => void): Promise<number> {
+async function run(build: number, progress: (share: number) => void, past?: { version: string; sources: string[] }): Promise<number> {
   const s = shellNow();
   if (!s) throw new InstallError("start", "no shell");
-  const sources = shellSources(OLD_LINE);
+  const sources = past?.sources ?? shellSources(OLD_LINE);
   let m: Manifest | null = null;
   let signed = "";
   let from = 0;
@@ -113,6 +124,7 @@ async function run(build: number, progress: (share: number) => void): Promise<nu
       const text = new TextDecoder("utf-8").decode(new Uint8Array(await readBytes(`${sources[i]}?t=${Date.now()}`, () => undefined, 10_000)));
       const got = s.shell.opened(JSON.parse(text), s.nacl);
       if (!got) { last = new InstallError("check", "signature"); continue; }
+      if (past && got.version !== past.version) { last = new InstallError("check", "another version"); continue; }
       if (got.build < build || (got.line === "old") !== OLD_LINE) continue;
       if ((got.minShell ?? 1) > s.shell.SHELL) throw new InstallError("start", "needs a newer package");
       m = got; signed = text; from = i;
@@ -168,6 +180,7 @@ async function run(build: number, progress: (share: number) => void): Promise<nu
       await put("@manifest", new Blob([signed]));
     }
   } finally { db.close(); }
+  if (past) return man.build;
   const write = () => {
     const now = readOta(localStorage);
     if ((now.candidate?.build ?? 0) >= man.build && now.tries < 2) return; // the shell got there meanwhile

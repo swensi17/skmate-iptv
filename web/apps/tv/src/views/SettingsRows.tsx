@@ -1,5 +1,6 @@
 import { detectPlatform } from "../platform";
 import { rollbackTarget } from "../state/rollback";
+import { RollbackList } from "./RollbackList";
 import { LIVE_REWIND_CHOICES, liveRewindStepOf } from "./archiveSeek";
 import { clearDownloads } from "../state/backup";
 import { bigDropAll } from "../state/fetchPlaylist";
@@ -318,6 +319,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
       ]} note={t("sa_web_tvbox_no_effect")} />
     ) });
   const layoutAt = (d: number) => set({ liveLayout: cyc(["stage", "separate"] as const, s.liveLayout, d) });
+  add({ key: "nav_empty", icon: "MOVIES", title: t("navEmpty"), line: t("navEmptyDesc"), end: sw(s.emptySections), ok: () => set({ emptySections: !s.emptySections }) });
   add({ key: "live_layout", icon: "LIVE_TV", title: t("sa_settings_live_layout"), line: t(s.liveLayout === "stage" ? "sa_settings_live_layout_stage" : "sa_settings_seg_separate"), ok: () => layoutAt(1), step: layoutAt });
   const opensAt = (d: number) => set({ liveOpensIn: cyc(["list", "guide"] as const, s.liveOpensIn, d) });
   add({ key: "live_opens_in", icon: "LIVE_TV", title: t("sa_settings_live_opens_in"), line: t(s.liveOpensIn === "list" ? "sa_settings_view_list" : "sa_settings_seg_guide"), ok: () => opensAt(1), step: opensAt });
@@ -537,8 +539,8 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
     ok: () => { setHaptics(!s.haptics); if (!s.haptics) haptic("select"); set({ haptics: !s.haptics }); } });
   add({ key: "check_updates", icon: "REFRESH", title: t("sa_settings_check_updates"), line: t("sa_settings_check_now"), ok: c.openUpdate });
   const back = typeof window === "undefined" ? null : rollbackTarget(__APP_BUILD__);
-  add({ key: "update_back", icon: "HISTORY", title: t("setRollback"), line: back ? t("setRollbackDesc", { v: back.version }) : "", hidden: !back, pin: false,
-    editor: choice([{ value: false, label: t("confirmCancel") }, { value: true, label: t("setRollbackDo", { v: back?.version ?? "" }) }], false, (yes) => { if (yes) back?.apply(); }) });
+  add({ key: "update_back", icon: "HISTORY", title: t("setRollback"), line: t("setRollbackDesc"), hidden: !back, pin: false,
+    editor: () => (back ? <RollbackList kept={back} onClose={close} /> : null) });
   add({ key: "update_startup", icon: "REFRESH", title: t("sa_settings_update_startup"), line: t("sa_settings_line_when_app_opens"), end: sw(s.updateOnStart), ok: () => set({ updateOnStart: !s.updateOnStart }) });
   add({ key: "update_auto", icon: "REFRESH", title: t("sa_settings_update_auto"), line: t("sa_settings_update_auto_desc"), end: sw(s.autoUpdate), ok: () => set({ autoUpdate: !s.autoUpdate }) });
   add({ key: "update_every", icon: "CLOCK", title: t("sa_settings_update_every"), line: t(EVERY.find((x) => x.v === s.updateEvery)?.k ?? "sa_update_every_6h"),
@@ -898,7 +900,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
   appearance: [{ h: "sa_settings_part_theme", first: true }, "theme", "accent", "focus_highlight", "focus_width", "festive", "tab_GLASS_EFFECT",
     { h: "sa_settings_part_text" }, "fonts", "font_size", "logo_source", "logo_size", "popup_size", "ui_zoom",
     { h: "sa_settings_part_animation" }, "animations", "motion_speed", "motion_auto"],
-  layout: [{ h: "sa_settings_part_navigation", first: true }, "design", "navigation", "live_layout", "live_opens_in", "tab_CH_NAV",
+  layout: [{ h: "sa_settings_part_navigation", first: true }, "design", "navigation", "nav_empty", "live_layout", "live_opens_in", "tab_CH_NAV",
     { h: "sa_settings_part_lists" }, "tab_PANEL_WIDTH", "browsing_lists", "tab_CONTENT_MENUS", "tab_WEATHER",
     { h: "sa_settings_part_categories" }, "cat_all", "cat_archive",
     { h: "sa_settings_part_channels_list" }, "vp_channel_numbers", "vp_number_on_logo", "vp_big_program", "vp_days_look", "vp_days_color", "vp_number_per_group", "vp_live_preview", "vp_open_now", "vp_panel_dwell", "vp_preview_audio", "vp_preview_size", "vp_columns", "vp_channel_view", "vp_channel_rows", "vp_list_wrap",
