@@ -114,7 +114,7 @@ const FIXED = `
 .drm .d-row.pick .d-mark.d-ic{background-position:0 -.9em}
 .drm .d-mark.d-swatch{top:50%;width:1em;height:1em;margin-top:-.5em;border:.1em solid #fff;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 .drm .d-mark.d-key{top:18%;height:.9em;width:.7em;min-width:.7em;margin:0}
-.drm .d-meter{position:absolute;right:.4em;bottom:0;height:.05em;min-height:1px}
+.drm .d-meter{position:absolute;right:.4em;bottom:0;height:.07em;min-height:1px}
 .drm .d-meter b{position:absolute;left:0;top:0;height:100%;width:0}
 .drm .d-scroll{position:absolute;right:0;top:0;width:.2em;height:100%;border-radius:.1em}
 .drm .d-scroll b{position:absolute;left:0;width:100%;border-radius:.1em}
@@ -208,8 +208,8 @@ ${c.bold ? ".drm .d-row.wide .d-sub{font-size:1.08em;font-weight:700}.drm .tall 
 .drm .d-row.pick,.drm .d-cell.pick,.drm .d-g-name.pick{background:${c.pick};color:${c.pickInk}}
 .drm .d-row.pick .d-num,.drm .d-row.pick .d-sub,.drm .d-row.pick .d-mark{color:${c.pickSub}}
 .drm .d-row.pick.on .d-name{color:${c.pickMark}}
-.drm .d-meter{background:${mix(c.ground, c.ink, 0.14)}}.drm .d-meter b{background:${mix(c.ground, c.mark, 0.6)}}
-.drm .d-row.pick .d-meter{background:${mix(c.pick, c.pickInk, 0.2)}}.drm .d-row.pick .d-meter b{background:${legible(c.accent, c.pick, 3)}}
+.drm .d-meter{background:${mix(c.ground, c.ink, 0.05)}}.drm .d-meter b{background:${mix(c.ground, c.mark, 0.8)}}
+.drm .d-row.pick .d-meter{background:${mix(c.pick, c.pickInk, 0.12)}}.drm .d-row.pick .d-meter b{background:${legible(c.accent, c.pick, 3)}}
 .drm .d-b-line{background:${mix(c.ground, c.ink, 0.2)}}.drm .d-b-line b{background:${legible(c.accent, c.ground, 3)}}.drm .d-b-line i{background:${c.ink}}
 .drm .d-scroll{background:${ink(0.08)}}.drm .d-scroll b{background:${ink(0.42)}}
 .drm .d-logo.art{background-color:${light(c.ground) > 0.5 ? "#2a2e33" : mix(c.ground, "#ffffff", 0.07)}}
