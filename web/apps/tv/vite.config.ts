@@ -112,6 +112,33 @@ function singleStylesheet(): Plugin {
   };
 }
 
+/**
+ * The scripts of the TV builds that a start does not need (languages, players, settings) are named .chunk instead of .js.
+ * The update shell of a package up to 2.9.21 reads every .js and .css of the kept build as text and rewrites it at each
+ * start, 5 MB on a TV of 2017 (#5512); a file of another kind it only takes in hand. The shell itself is replaced by an
+ * install alone, a name comes with any update. A <script> runs whatever its file is called.
+ */
+function lazyChunks(): Plugin {
+  return {
+    name: "skmate-lazy-chunks",
+    apply: "build",
+    enforce: "post",
+    generateBundle(_o, bundle) {
+      const late = Object.values(bundle).filter((f) => f.type === "chunk" && !f.isEntry && /-legacy-[\w-]+\.js$/.test(f.fileName) && !/polyfills/.test(f.fileName)).map((f) => f.fileName);
+      if (late.length === 0) return;
+      const names = new Set(late.map((n) => n.split("/").pop() as string));
+      const calls = (code: string) => code.replace(/[\w.-]+-legacy-[\w-]+\.js\b/g, (n) => (names.has(n) ? n.replace(/\.js$/, ".chunk") : n));
+      for (const f of Object.values(bundle)) if (f.type === "chunk") f.code = calls(f.code);
+      for (const n of late) {
+        const f = bundle[n];
+        if (f?.type !== "chunk") continue;
+        delete bundle[n];
+        this.emitFile({ type: "asset", fileName: n.replace(/\.js$/, ".chunk"), source: f.code });
+      }
+    },
+  };
+}
+
 /** Next to the app, `version.json` says which build is deployed: a running app compares it with its own to find an update. */
 function versionFile(): Plugin {
   return {
@@ -174,9 +201,9 @@ export default defineConfig(({ mode }) => {
   resolve: { dedupe: ["preact"], alias: old ? [{ find: /^\.\/views\/screens$/, replacement: here("./src/views/screens.old.ts") }] : [] },
   define: { __APP_VERSION__: JSON.stringify(pkg.version), __APP_BUILD__: String(BUILD), __OLD_TV__: String(old), __SKMATE_TMDB_KEY__: JSON.stringify(tmdbKey()) },
   plugins: [devProxy(), versionFile(), preact(), old
-    ? legacy({ targets: ["ie >= 11"], renderModernChunks: false })
+    ? [legacy({ targets: ["ie >= 11"], renderModernChunks: false }), lazyChunks()]
     // Only here: the light build has no linked stylesheet, the copy inside its entry is the only one (2.9.16 went out without it).
-    : [legacy({ targets: ["chrome >= 53", "safari >= 10"] }), singleStylesheet()]],
+    : [legacy({ targets: ["chrome >= 53", "safari >= 10"] }), singleStylesheet(), lazyChunks()]],
   css: { postcss: { plugins: old ? [nodeRequire(here("./postcss/motion-off.cjs"))(), legacyCssPlugin, nodeRequire(here("./postcss/light-tv.cjs"))(), inlineVars({ files: [here("../../packages/ui/src/tokens.css"), here("../../packages/ui/src/ui.css"), here("./src/app.css")] }), nodeRequire(here("./postcss/button-align.cjs"))({ classes: buttonClasses(), base: /packages\/ui\/src\/ui\.css$/ }), nodeRequire(here("./postcss/webkit-prefix.cjs"))()] : [nodeRequire(here("./postcss/motion-off.cjs"))(), legacyCssPlugin, nodeRequire(here("./postcss/scale-fonts.cjs"))()] } },
   // esbuild minifies the CSS for the oldest engine too: it must not fold the fallbacks back (top/right/bottom/left
   // into `inset`, for one).
