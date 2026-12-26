@@ -1316,8 +1316,12 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> সেকেন্ড</item>
     </plurals>
     <string name="settings_design">ডিজাইন</string>
-    <string name="settings_design_description">চ্যানেল ও প্লেয়ারের চেহারা। SkMate Lite হলো ছবির ওপর একটি সহজ তালিকা, এর মেনু থেকেই ফেরা যায়।</string>
-    <string name="settings_design_failed">SkMate Lite ডিজাইন খোলা যায়নি, SkMate চালু হয়েছে</string>
+    <string name="settings_design_description">চ্যানেল ও প্লেয়ারের চেহারা। যেকোনো সময় বদলানো যায়।</string>
+    <string name="settings_design_skmate">সাধারণ সংস্করণ</string>
+    <string name="settings_design_drm">Lite সংস্করণ</string>
+    <string name="settings_design_skmate_description">সব বিভাগ, মিনি প্লেয়ার ও চ্যানেল কার্ড</string>
+    <string name="settings_design_drm_description">ভিডিওর ওপর চ্যানেলের সহজ তালিকা</string>
+    <string name="settings_design_failed">Lite সংস্করণ খোলা যায়নি, সাধারণ সংস্করণ চালু হয়েছে</string>
     <string name="settings_live_layout">লাইভ টিভির বিন্যাস</string>
     <string name="settings_live_layout_description">বিভাগগুলো একটি শিটে, অথবা সবসময় স্ক্রিনে</string>
     <string name="settings_live_layout_stage">স্টেজ</string>
