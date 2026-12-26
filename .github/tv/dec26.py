@@ -80,15 +80,17 @@ def films():
     key(20,22,wait=1); snap('films-moved'); key(4,wait=4); snap('films-back'); f=focused(); ok('films: Back leads to the same folder','Фильмы 2' in f,f); key(4,wait=4); snap('films-out'); say('app',on(),focused())
 RAIL=[21]
 def goto(name):
-    # by its name: the menu shows only the sections there is something in
-    key(*RAIL*4,wait=1.2); key(*[19]*9,wait=.4)
-    for i in range(10):
-        if re.search(name,focused()): key(23,wait=4); return True
-        key(20,wait=.7)
-    say('no section',name,focused()); return False
+    # the closed menu is icons without names: the place first, then the name of what has opened
+    places={'Фильмы':(2,1,3)}.get(name,(6,5,7,4,8))
+    for n in places:
+        start(); key(*RAIL*4,wait=1.2); key(*[19]*9,wait=.4); key(*[20]*n,wait=.5); key(23,wait=5); r=dump(); t='' if r is None else texts(r)
+        if re.search('(^|[/|] ?)('+name+')([|]|$| )',t[:400]) and (name!=SET or re.search('Плеер|Player|Abspielen|المشغل|Профил|Profil',t)): return True
+        say('  place',n,'is',t[:160])
+    snap('goto-lost'); return False
 SET='Настройки|Einstellungen|الإعدادات'
 SKIP='Поиск|брос|Удал|Очист|Выйти|рофил|бновить|Проверить|ерси|Экспорт|опия|копи|Синхрон|иагност|чёт|Помощь|О прил|ограмм|Язык'
 def title(f): return f.split(' / ')[0].strip()
+SHEET=lambda: (goto(SET),key(*[19]*15,wait=.3))
 def pages(tag,walk):
     # every group of the settings, every row of it; walk: open the row and come back to it
     from collections import OrderedDict
@@ -124,6 +126,20 @@ def pages(tag,walk):
 def sets():
     pages('set-ru',True); lang('de'); zoom(140); pages('set-de',False); lang('ar'); zoom(112); RAIL[0]=22; pages('set-ar',False); RAIL[0]=21; lang('ru')
 def setshots(): pages('set-ru',False)
+def ends(tag):
+    # the two times at the ends of the line: their sum is the whole length, the left one runs on
+    r=snap(tag); t=[label(n) for n in r.iter('node')] if r is not None else []; L=[x.strip('|') for x in t if re.fullmatch(r'\|?\d+:\d\d(:\d\d)?\|?',x)]; R=[x.strip('|') for x in t if re.search('\u2212\\d+:\\d\\d',x)]
+    say(tag,'left',L,'right',R); ok(tag+': gone by on the left, to go on the right',bool(R) and any(x.count(':')>=1 for x in L),L,R)
+def film(tag):
+    if not goto('Фильмы'): return
+    for i in range(4):
+        key(23,wait=5); r=snap(f'{tag}-{i}'); t='' if r is None else texts(r)
+        if '\u2212' in t: break
+    key(23,wait=2); ends(tag)
+def line():
+    full(); key(23,wait=2); ends('line-live'); time.sleep(5); full(); key(21,21,wait=1.5); time.sleep(6); key(20,wait=1); ends('line-archive'); film('line-film')
+    store('font_size_percent',140); full(); key(23,wait=2); ends('line-font140'); store('font_size_percent',100)
+    lang('ar'); full(); key(23,wait=2); ends('line-ar'); lang('ru')
 def pictures():
     # every visible SurfaceView of the window in front, by its size
     o=[]
