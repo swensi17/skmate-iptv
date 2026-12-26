@@ -10,7 +10,7 @@ jobs:
   smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { include: [ { api: 28, part: why, r: lite, ts: 1 }, { api: 28, part: why, r: full, ts: 1 } ] } }
+    strategy: { fail-fast: false, matrix: { include: [ { api: 28, part: why, r: lite, ts: 1 } ] } }
     env: { ANDROID_AVD_HOME: /home/runner/avd, TS: "${{ matrix.ts }}", DESIGN: "${{ matrix.r }}" }
     steps:
       - uses: actions/checkout@v7

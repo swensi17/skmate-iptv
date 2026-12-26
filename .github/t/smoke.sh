@@ -1,5 +1,5 @@
 # smoke.sh <часть>: main | noview. Приложение ставится чистым, дальше только пульт.
-set -u; P=uz.skmate.iptv; PART=$1; mkdir -p out; n=0; bad=0
+export LC_ALL=C.UTF-8; set -u; P=uz.skmate.iptv; PART=$1; mkdir -p out; n=0; bad=0
 dump(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out cat /sdcard/u.xml > u.xml 2>/dev/null; grep -oE '(text|content-desc)="[^"]+"' u.xml | cut -d'"' -f2 | sort -u; }
 read_(){ adb exec-out screencap -p > r.png; tesseract r.png - -l rus+eng --psm 11 2>/dev/null | grep -v '^ *$' > u.txt; }
 seen_(){ local what=$1 re=$2 t=${3:-6}; for i in $(seq $t); do read_; grep -qiE "$re" u.txt && { echo "  ok   $what"; shot "$what"; return 0; }; done; bad=$((bad+1)); echo "  FAIL $what | $(head -c 400 u.txt | tr '\n' '|')"; shot "FAIL-$what"; }
@@ -23,7 +23,7 @@ timeout 300 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop 
 adb shell dumpsys webviewupdate | head -8; adb shell pm list packages | grep -i webview
 [ $PART = noview ] && for w in com.google.android.webview com.android.webview com.android.chrome; do adb shell pm uninstall --user 0 $w; adb shell pm disable-user --user 0 $w; done; [ $PART = noview ] && { adb root; sleep 3; adb wait-for-device; adb shell pm list packages | grep -iE "webview|chrome"; }
 FIRST=f/old.apk
-for i in 1 2 3 4 5 6; do adb install -r $FIRST && break; sleep 10; done; adb shell pm path $P | grep -q package || { echo "нет приложения"; exit 1; }; adb root >/dev/null; sleep 4; adb wait-for-device; U=$(adb shell stat -c %u /data/data/$P | tr -d '\r'); adb shell "mkdir -p /data/data/$P/shared_prefs; echo '<map><string name=\"mode\">TV</string></map>' > /data/data/$P/shared_prefs/device_mode.xml; chown -R $U:$U /data/data/$P/shared_prefs; chmod 771 /data/data/$P/shared_prefs; chmod 660 /data/data/$P/shared_prefs/device_mode.xml; restorecon -R /data/data/$P/shared_prefs; cat /data/data/$P/shared_prefs/device_mode.xml"
+for i in 1 2 3 4 5 6; do adb logcat -G 16M; adb install -r $FIRST && break; sleep 10; done; adb shell pm path $P | grep -q package || { echo "нет приложения"; exit 1; }; adb root >/dev/null; sleep 4; adb wait-for-device; U=$(adb shell stat -c %u /data/data/$P | tr -d '\r'); adb shell "mkdir -p /data/data/$P/shared_prefs; echo '<map><string name=\"mode\">TV</string></map>' > /data/data/$P/shared_prefs/device_mode.xml; chown -R $U:$U /data/data/$P/shared_prefs; chmod 771 /data/data/$P/shared_prefs; chmod 660 /data/data/$P/shared_prefs/device_mode.xml; restorecon -R /data/data/$P/shared_prefs; cat /data/data/$P/shared_prefs/device_mode.xml"
 adb logcat -c; start; sleep 8
 for i in $(seq 8); do dump | grep -q 'Принять\|Accept\|Agree' && break; sleep 2; done; shot first
 tap '^Принять|^Accept|^Agree'; sleep 2; tap 'Добавить плейлист|Add playlist'; dump | grep -qE 'Вручную|Manual' || { sleep 3; tap 'Добавить плейлист|Add playlist'; }; tap '^Вручную|^Manual'
@@ -81,7 +81,7 @@ Q
   read_; k 20 20 20 23; seen "канал открыт" '/live/3\.'; sleep 8
   for z in "1920x1080 1.0" "1280x720 1.0" "1024x576 1.3"; do set -- $z; [ $1 = 1920x1080 ] || { adb shell wm size $1; adb shell settings put system font_scale $2; sleep 7; }; k 23; sleep 2
     for r in 1 2 3; do T $1-r$r-menu 185; T $1-r$r-info 4 4 165; k 4; sleep 1; k 23; sleep 2; done; k 4; done
-  adb logcat -d -b crash > out/crash.txt; grep -q "$P" out/crash.txt && bad=$((bad+1)); echo "bad=$bad"; exit $bad
+  adb logcat -d -v epoch | gzip > out/full.gz; adb logcat -d -b crash > out/crash.txt; grep -q "$P" out/crash.txt && bad=$((bad+1)); echo "bad=$bad"; exit $bad
 fi
 if [ $PART = rest ]; then
   # Страница уходит из памяти при нехватке, канал идёт, первая кнопка возвращает её; счётчик подключений у провайдера
@@ -107,7 +107,7 @@ if [ $PART = rest ]; then
   tail -n +$at conn.txt; echo "  больше всего сразу: $(most)"; [ "$(most)" -le 1 ] && yes "второго подключения не было" || no "было $(most) подключения сразу"
   # 200 быстрых переключений
   a=$(opens); for i in $(seq 40); do adb shell input keyevent 19 19 19 19 19; done; sleep 12; frames "после 200 переключений"; echo "  открыто за 200 нажатий: $(($(opens) - a)), сейчас $(now_), больше всего $(most)"; [ "$(now_)" = 1 ] && yes "осталось одно" || no "осталось $(now_)"; M "после200"; k 165; shot after200
-  cp conn.txt out/; adb logcat -d -s DrmDesign | tail -40
+  cp conn.txt out/; adb logcat -d -v epoch | gzip > out/full.gz; adb logcat -d -s DrmDesign | tail -40
 elif [ $PART = why ]; then
   # Из-за чего канал открывается заново: каждый шаг со временем, рядом подключения и журнал плеера. DESIGN lite | full
   T(){ echo "$(date +%s%3N) = $1" >> conn2.txt; adb shell log -t STEP "$1"; }; : > conn2.txt
@@ -136,5 +136,5 @@ else
   k 185; seen_ menu2 'Меню'; k 19 19 23; sleep 5; shot left; read_; grep -qE 'Выход|Обычная версия' u.txt && { bad=$((bad+1)); echo "  FAIL дизайн не ушёл"; }; frames "в SkMate"
   k 4; sleep 2; seen_ skmate-list 'Ваши каналы|осталось'; adb shell am force-stop $P; start; sleep 12; shot restart-skmate; read_; grep -qE 'Список каналов|Меню канала|Все каналы.{1,4}120' u.txt && { bad=$((bad+1)); echo "  FAIL после перезапуска снова DRM"; }
 fi
-adb logcat -d -b crash > out/crash.txt; adb logcat -d | grep -iE 'DrmDesign|chromium|AndroidRuntime|ANR in|FATAL' | tail -200 > out/log.txt; grep -E 'DrmDesign|Uncaught' out/log.txt | tail
+adb logcat -d -v epoch | gzip > out/full.gz; adb logcat -d -b crash > out/crash.txt; adb logcat -d | grep -iE 'DrmDesign|chromium|AndroidRuntime|ANR in|FATAL' | tail -200 > out/log.txt; grep -E 'DrmDesign|Uncaught' out/log.txt | tail
 grep -q "$P" out/crash.txt && { head -40 out/crash.txt; bad=$((bad+1)); }; grep "ANR in $P" out/log.txt && bad=$((bad+1)); cp seen.txt out/; echo "bad=$bad"; exit $bad
