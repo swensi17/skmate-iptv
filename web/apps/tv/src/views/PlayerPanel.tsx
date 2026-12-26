@@ -114,6 +114,8 @@ export function PlayerPanel(p: {
   kind: PanelTab;
   /** Opened by the "archive" key (#951): the playing channel's programme with its archive days, at once. */
   archive?: boolean;
+  /** Opened by the "all channels" key: the whole playlist, not the category that plays. */
+  everything?: boolean;
   closing: boolean;
   /** The list the player steps through now, the playing channel in it. */
   channels: readonly Channel[];
@@ -184,7 +186,9 @@ export function PlayerPanel(p: {
     return list;
   }, [p.catalog, p.favorites, p.recents, p.interests, orderRev]);
   // The category the playing list is: the one picked here last, else the playing channel's own group, else all.
+  const whole = p.everything ? cats.find((c) => c.key === "~all")?.channels ?? p.catalog : null;
   const initialKey = useMemo(() => {
+    if (whole) return "~all";
     const has = (key: string | null) => key !== null && cats.some((c) => c.key === key && c.channels.some((x) => x.id === p.playing.id));
     const playingList = (c: CatItem) => !c.head && c.channels.length === p.channels.length && c.channels.every((x, i) => x.id === p.channels[i]?.id);
     // The one picked here only while it is still the list that plays: a category just looked through is not (#3333).
@@ -200,7 +204,7 @@ export function PlayerPanel(p: {
     return has(p.playing.group) ? p.playing.group : all;
   }, []);
   const [catKey, setCatKey] = useState<string>(initialKey);
-  const [list, setList] = useState<readonly Channel[]>(history ? p.recents : p.channels);
+  const [list, setList] = useState<readonly Channel[]>(history ? p.recents : whole ?? p.channels);
   // A channel hidden, renamed or given a logo from its menu here: the list on screen follows the playlist.
   const catalogWas = useRef(p.catalog);
   useEffect(() => {
