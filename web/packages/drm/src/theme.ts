@@ -159,8 +159,8 @@ const FIXED = `
 .drm .k-red{background:#e0322c}.drm .k-green{background:#27a745}.drm .k-yellow{background:#f3c614}.drm .k-blue{background:#2b6fe8}
 .drm .d-bar{position:absolute;left:0;right:0;bottom:0;height:6.6em}
 .drm .d-b-logo{position:absolute;left:1.2em;top:1.5em;width:5em;height:3.4em;background:center center no-repeat;background-size:contain}
-.drm .d-b-main{position:absolute;left:7.4em;right:9.6em;top:.5em;bottom:0;white-space:nowrap;line-height:1.5em}
-.drm .d-b-name{height:1.5em;overflow:hidden;text-overflow:ellipsis}
+.drm .d-b-main{position:absolute;left:7.4em;right:1.2em;top:.5em;bottom:0;white-space:nowrap;line-height:1.5em}
+.drm .d-b-name{height:1.5em;padding-right:13em;overflow:hidden;text-overflow:ellipsis}
 .drm .d-b-name span{float:left;margin-right:.6em}
 .drm .d-b-name b,.drm .d-b-row b{display:block;height:1.5em;overflow:hidden;text-overflow:ellipsis}
 .drm .d-b-line{position:relative;height:.26em;margin:.2em 0 .35em}
@@ -171,15 +171,17 @@ const FIXED = `
 .drm .d-b-row~.d-b-row b{font-weight:500}
 .drm .d-b-row.long{padding-right:9em}
 .drm .d-b-row span{position:absolute;right:0;top:0}
-.drm .d-b-right{position:absolute;right:1.2em;top:.5em;width:8em;text-align:right}
-.drm .d-b-size{margin-top:.6em;font-size:.72em;line-height:1.5}
+.drm .d-b-right{position:absolute;right:1.2em;top:.5em;text-align:right;white-space:nowrap;line-height:1.5em}
+.drm .d-b-right div{float:right}
+.drm .d-b-size{margin-right:1.2em;font-size:.72em;line-height:2.08em}
 .drm .d-story{position:absolute;left:0;right:0;bottom:6.6em;padding:1em 1.4em .8em 7.4em}
 .drm .tall .d-bar{height:8em}
 .drm .tall .d-b-logo{left:.8em;top:.6em;width:3.2em;height:2.4em}
 .drm .tall .d-b-main{left:4.6em;right:.8em}
 .drm .tall .d-b-name{padding-right:5.4em}
 .drm .tall .d-b-right{left:4.6em;right:.8em;bottom:.3em;width:auto}
-.drm .tall .d-b-size{position:absolute;right:0;bottom:0;white-space:nowrap}
+.drm .tall .d-b-right div{float:none}
+.drm .tall .d-b-size{position:absolute;right:0;bottom:0;margin:0;line-height:1.5}
 .drm .tall .d-story{bottom:8em;padding:1em .8em .8em}
 .drm .d-digits{position:absolute;z-index:1;right:1.2em;top:.8em;padding:.2em .7em;font-size:2em;font-weight:700}
 .drm .d-note{position:absolute;z-index:1;left:50%;top:42%;width:32em;margin-left:-16em;padding:.9em 1.2em;text-align:center;word-wrap:break-word}
