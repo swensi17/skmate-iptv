@@ -15,6 +15,9 @@ import tv.own.owntv.core.database.entity.MovieEntity
 /** One category's current item count for a source (re-sync delta check). */
 data class CategoryItemCount(val categoryId: Long, val itemCount: Int)
 
+/** The poster of the first title of a category that has one; [place] is that title's place in the playlist. */
+data class CategoryCover(val categoryId: Long, val posterUrl: String, val place: Int)
+
 @Dao
 interface MovieDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -213,6 +216,13 @@ interface MovieDao {
             "WHERE sourceId IN (:sourceIds) AND categoryId IS NOT NULL GROUP BY categoryId",
     )
     fun observeCountsByCategory(sourceIds: List<Long>): Flow<List<CategoryItemCount>>
+
+    /** A picture for every category's folder. SQLite takes the other columns from the row of the smallest place. */
+    @Query(
+        "SELECT categoryId, posterUrl, MIN(sortOrder) AS place FROM movies " +
+            "WHERE sourceId IN (:sourceIds) AND categoryId IS NOT NULL AND posterUrl LIKE 'http%' GROUP BY categoryId",
+    )
+    fun observeCovers(sourceIds: List<Long>): Flow<List<CategoryCover>>
 
     @Query("SELECT COUNT(*) FROM movies WHERE sourceId IN (:sourceIds)")
     fun countAll(sourceIds: List<Long>): Flow<Int>

@@ -63,6 +63,7 @@ import tv.own.owntv.core.database.entity.PlaybackProgressEntity
 import tv.own.owntv.core.database.entity.WatchHistoryEntity
 import tv.own.owntv.core.launcher.LauncherIntegrationRepository
 import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.util.throttleLatest
 import tv.own.owntv.features.customize.MoveTarget
 import tv.own.owntv.core.customize.CategoryRestorePlan
@@ -506,6 +507,28 @@ class MovieViewModel(
     /** What the browse section was showing before the pin, so [unlock] can put it back. */
     private var previousKey: LiveKey? = null
 
+    /** Films of M3U playlists alone: their groups are shown as folders first ([VodFolders]). */
+    val m3uOnly: StateFlow<Boolean> = activeProfileSources(settings, sourceDao)
+        .map { aps -> aps.sources.filter { it.syncMovies }.let { films -> films.isNotEmpty() && films.all { it.type == SourceType.M3U } } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /** The folder pictures: the first poster of each group. */
+    val folderCovers: StateFlow<Map<Long, String>> = ctx
+        .flatMapLatest { c -> movieDao.observeCovers(c.sourceIds.ifEmpty { listOf(-1L) }).throttleLatest() }
+        .map { rows -> rows.associate { it.categoryId to it.posterUrl } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /** The folders are on screen, not the titles of one; kept while the app runs, so a film ends where it began. */
+    private val _foldersShown = MutableStateFlow(true)
+    val foldersShown: StateFlow<Boolean> = _foldersShown.asStateFlow()
+
+    fun showFolders() { _foldersShown.value = true }
+
+    fun openFolder(key: LiveKey) {
+        select(key)
+        _foldersShown.value = false
+    }
+
     fun lock(key: LiveKey) {
         if (lockedKey == null) previousKey = _selected.value
         lockedKey = key
@@ -559,7 +582,7 @@ class MovieViewModel(
                 kotlinx.coroutines.withTimeoutOrNull(2_000) { railItems.first { list -> list.any { it.key == folder } } } != null
             for (key in listOfNotNull(folder.takeIf { inRail }, LiveKey.All)) {
                 val position = pagingSource(key, c, "", sort).positionOf(movie.id, { it.id }) ?: continue
-                if (lockedKey == null) select(key)
+                if (lockedKey == null) openFolder(key)
                 _reveal.value = tv.own.owntv.features.search.Reveal(key, movie.id, position)
                 return@launch
             }
