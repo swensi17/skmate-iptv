@@ -19,6 +19,12 @@ class ContentMenusTest {
     }
 
     @Test
+    fun `moving a channel stands beside the favourites, not at the foot of the menu`() {
+        val shipped = catalogue(ContentMenu.LIVE).map { it.key }
+        assertEquals(listOf("favourite", "move", "move_to_category"), shipped.dropWhile { it != "favourite" }.take(3))
+    }
+
+    @Test
     fun `the recordings list joins the end of an order saved before it existed`() {
         val shipped = catalogue(ContentMenu.LIVE).map { it.key }
         val saved = shipped - "recordings"

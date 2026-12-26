@@ -1969,13 +1969,23 @@ private fun ChannelContextMenu(
     val recordings = tv.own.owntv.features.recordings.LocalRecordingsDoor.current
     val recordingsLabel = stringResource(R.string.recording_title)
     // Group ids = the four groups, in their order.
-    val watch = 0; val chan = 1; val guide = 2; val organise = 3
+    val organise = 0; val watch = 1; val chan = 2; val guide = 3
     val actions = buildList {
         // Favourites first: the action people come to this menu for, and "Record" on top was pressed by mistake.
         val favLabel = stringResource(
             if (isFavorite) R.string.content_remove_favourite else R.string.content_add_favourite,
         )
-        add(MenuAction("favourite", favLabel, OwnTVIcon.FAVORITE, group = watch, onClick = onToggleFavorite))
+        add(MenuAction("favourite", favLabel, OwnTVIcon.FAVORITE, group = organise, onClick = onToggleFavorite))
+        // Beside it: at the foot of a menu of twenty lines nobody found how to move a channel (#5211).
+        if (canMove) {
+            add(MenuAction("move", stringResource(R.string.content_move), OwnTVIcon.MOVE, group = organise, onClick = onMove))
+        }
+        if (canCopy) {
+            add(MenuAction("move_to_category", stringResource(R.string.content_move_to_category), OwnTVIcon.FOLDER, group = organise, onClick = onMoveToCategory))
+        }
+        if (onRemoveFromCategory != null) {
+            add(MenuAction("remove_from_category", stringResource(R.string.content_remove_from_category), OwnTVIcon.CLOSE, group = organise, onClick = onRemoveFromCategory))
+        }
         if (channel.catchup) add(MenuAction("catchup", stringResource(R.string.content_catchup), OwnTVIcon.REWIND, group = watch, onClick = onCatchup))
         // Record this channel from now. The guide's Record needs a programme, so a channel
         // the provider publishes no guide for can only be recorded from here. While it records, the
@@ -2003,25 +2013,16 @@ private fun ChannelContextMenu(
         if (isHistory) add(MenuAction("remove_history", stringResource(R.string.content_remove_history), OwnTVIcon.HISTORY, group = chan, onClick = onRemoveFromHistory))
         add(MenuAction("match_epg", stringResource(R.string.content_match_epg), OwnTVIcon.EPG, group = guide, onClick = onMatchEpg))
         add(MenuAction("epg_offset", stringResource(R.string.content_epg_time_offset), OwnTVIcon.CLOCK, group = guide, onClick = onEpgOffset))
-        if (canMove) {
-            add(MenuAction("move", stringResource(R.string.content_move), OwnTVIcon.MOVE, group = organise, onClick = onMove))
-        }
-        if (canCopy) {
-            add(MenuAction("move_to_category", stringResource(R.string.content_move_to_category), OwnTVIcon.FOLDER, group = organise, onClick = onMoveToCategory))
-        }
-        if (onRemoveFromCategory != null) {
-            add(MenuAction("remove_from_category", stringResource(R.string.content_remove_from_category), OwnTVIcon.CLOSE, group = organise, onClick = onRemoveFromCategory))
-        }
     }
     val values = mapOf(
         "catchup" to catchupValue, "match_epg" to matchValue, "epg_offset" to offsetValue,
         "player" to stringResource(channelPlayerLabel(ownPlayer)),
     )
     val groupLabels = listOf(
+        stringResource(R.string.content_menu_group_organise),
         stringResource(R.string.content_menu_group_watch),
         stringResource(R.string.content_menu_group_channel),
         stringResource(R.string.content_menu_group_guide_data),
-        stringResource(R.string.content_menu_group_organise),
     ).map { it.uppercase(androidx.compose.ui.text.intl.Locale.current.platformLocale) }
     tv.own.owntv.ui.components.OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true) {
         // In the middle of the screen, like every other popup.
