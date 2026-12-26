@@ -100,7 +100,7 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
     val next = upNext.takeIf { promoted == null }
     // A finished video in a channel's place: the line and the times are the video's own.
     val video = tv.own.owntv.player.LocalFinishedVideo.current
-    val videoTime = video?.let { clockOf(it.positionMs) + " / " + clockOf(it.durationMs) }
+    val videoLength = video?.let { clockOf(it.durationMs) }
     // A film or a series on air: its poster in the logo's place and what it is about under the times (TMDB).
     val art = tv.own.owntv.ui.components.rememberProgrammeArt(current?.title)
     val about = tv.own.owntv.player.TvBoxAbout.open
@@ -125,11 +125,11 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
             ) {
                 // The channel comes first, as on any television, unless the viewer put the programme there.
                 if (programmeFirst()) {
-                    programmeLine(current, watching, formatTime, CHANNEL_HEAD, videoTime)
+                    programmeLine(current, formatTime, CHANNEL_HEAD, videoLength)
                     channelLine(channel, CHANNEL_SMALL)
                 } else {
                     channelLine(channel, CHANNEL_HEAD)
-                    programmeLine(current, watching, formatTime, CHANNEL_NAME, videoTime)
+                    programmeLine(current, formatTime, CHANNEL_NAME, videoLength)
                 }
                 val running = art?.takeIf { runningAbout() }
                 if (about) fullAbout(current?.description, art) else running?.let { programmeAbout(it) }
@@ -159,53 +159,52 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
         val dot = span?.let { tv.own.owntv.player.fracIn(watching, it) } ?: progress
         val seekPoster = seekPosterOn()
         val under = span?.let { programmes.firstOrNull { p -> watching >= p.startMs && watching < p.stopMs } }
-        Box(
-            Modifier.fillMaxWidth().then(
-                if (transport != null) Modifier.focusRequester(transport.barFocus).focusable() else Modifier,
-            ).then(
-                // A pointer (air mouse, gyro remote) clicks a point on the line: the archive goes there.
-                video?.let { Modifier.pointerSeek(it::seekTo) } ?: seekTo?.let { go ->
-                    val from = span?.from ?: current?.startMs
-                    val to = span?.to ?: current?.stopMs
-                    if (from != null && to != null && to > from) {
-                        Modifier.pointerSeek { f -> go(minOf(from + (f * (to - from)).toLong(), now)) }
+        // At the ends of the line: how long the programme (or the video) has run and how much of it is left.
+        val length = video?.durationMs ?: current?.let { it.stopMs - it.startMs } ?: 0L
+        val gone = video?.positionMs ?: current?.let { watching - it.startMs } ?: 0L
+        val paused = tv.own.owntv.player.LocalTvBoxPaused.current
+        timedLine(gone, length, runs = tv.own.owntv.ui.theme.DevicePerf.lite && video == null && !paused) {
+            Box(
+                Modifier.weight(1f).then(
+                    if (transport != null) Modifier.focusRequester(transport.barFocus).focusable() else Modifier,
+                ).then(
+                    // A pointer (air mouse, gyro remote) clicks a point on the line: the archive goes there.
+                    video?.let { Modifier.pointerSeek(it::seekTo) } ?: seekTo?.let { go ->
+                        val from = span?.from ?: current?.startMs
+                        val to = span?.to ?: current?.stopMs
+                        if (from != null && to != null && to > from) {
+                            Modifier.pointerSeek { f -> go(minOf(from + (f * (to - from)).toLong(), now)) }
+                        } else {
+                            null
+                        }
+                    } ?: Modifier,
+                ),
+            ) {
+                Timeline(
+                    progress = dot,
+                    behind = (offsetSec ?: 0) > 0,
+                    seeking = tv.own.owntv.player.LocalTvBoxSeeking.current && transport?.onBar != false,
+                    marks = marks,
+                )
+                tv.own.owntv.player.LocalTvBoxSeekRun.current?.let { moved ->
+                    if (under != null) {
+                        // The poster already looked up for the info, when the dot is on the same programme.
+                        val poster = art?.posterUrl?.takeIf { under.title == current?.title && seekPoster }
+                        seekPeek(dot, under, poster, seekLabel(moved, watching), formatTime)
+                    } else if (video != null) {
+                        val at = clockOf(video.positionMs)
+                        seekCounter(dot, stringResource(R.string.player_seek_counter, signedDuration(moved), at))
                     } else {
-                        null
+                        seekCounter(dot, seekLabel(moved, watching))
                     }
-                } ?: Modifier,
-            ),
-        ) {
-            Timeline(
-                progress = dot,
-                behind = (offsetSec ?: 0) > 0,
-                seeking = tv.own.owntv.player.LocalTvBoxSeeking.current && transport?.onBar != false,
-                marks = marks,
-            )
-            tv.own.owntv.player.LocalTvBoxSeekRun.current?.let { moved ->
-                if (under != null) {
-                    // The poster already looked up for the info, when the dot is on the same programme: no new lookups.
-                    val poster = art?.posterUrl?.takeIf { under.title == current?.title && seekPoster }
-                    seekPeek(dot, under, poster, seekLabel(moved, watching), formatTime)
-                } else if (video != null) {
-                    val at = clockOf(video.positionMs)
-                    seekCounter(dot, stringResource(R.string.player_seek_counter, signedDuration(moved), at))
-                } else {
-                    seekCounter(dot, seekLabel(moved, watching))
                 }
             }
         }
-        // On the timeline: how far into the programme, and back, pause and forward as the keys there use them.
+        // On the timeline: back, pause and forward as the keys there use them.
         // Only a channel with an archive has a timeline and these keys: with nothing to go back to there is no row.
         if (tv.own.owntv.player.LocalTvBoxSeeking.current && tv.own.owntv.player.LocalTvBoxTransport.current != null) {
             transportRow(
-                // With no programme the video's time stands under the channel's name already.
-                time = when {
-                    video != null -> videoTime.takeIf { current != null }
-                    current == null -> null
-                    else -> clockOf((watching - current.startMs).coerceAtLeast(0)) + " / " +
-                        clockOf(current.stopMs - current.startMs)
-                },
-                paused = tv.own.owntv.player.LocalTvBoxPaused.current,
+                paused = paused,
                 moved = tv.own.owntv.player.LocalTvBoxSeekRun.current,
             )
         }
@@ -251,28 +250,20 @@ private fun channelLine(channel: ChannelEntity?, size: Int) {
     }
 }
 
-/** What is on: its times, a short bar, the minutes left and the title. */
+/** What is on: its times and the title; how far it has got stands at the ends of the line below. */
 @Composable
 private fun programmeLine(
     current: XtEpgEntry?,
-    watching: Long,
     formatTime: (Long) -> String,
     size: Int,
-    videoTime: String?,
+    videoLength: String?,
 ) {
     tv.own.owntv.player.timesAndTitle(Modifier.fillMaxWidth()) {
-        Row(horizontalArrangement = Arrangement.spacedBy(16.mpx), verticalAlignment = Alignment.CenterVertically) {
-            if (current == null) return@Row
-            val times = infoText(20, 500)
+        Box {
+            if (current == null) return@Box
             Text(
                 range(formatTime, current),
-                style = times, color = Soft, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
-            MiniBar(((watching - current.startMs).toFloat() / (current.stopMs - current.startMs).coerceAtLeast(1)).coerceIn(0f, 1f))
-            val left = ((current.stopMs - watching) / 60_000L).toInt().coerceAtLeast(0)
-            Text(
-                stringResource(R.string.player_duration_minutes, left),
-                style = times, color = Soft, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = infoText(20, 500), color = Soft, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -281,9 +272,9 @@ private fun programmeLine(
                     current.title, style = infoText(size, 700), color = Color.White,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
-            } else if (videoTime != null) {
+            } else if (videoLength != null) {
                 Text(
-                    videoTime, style = infoText(size, 700).copy(fontFeatureSettings = "tnum"), color = Color.White,
+                    videoLength, style = infoText(size, 700).copy(fontFeatureSettings = "tnum"), color = Color.White,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             } else {
@@ -313,43 +304,23 @@ private fun nextLine(next: XtEpgEntry?, formatTime: (Long) -> String) {
 private fun range(formatTime: (Long) -> String, p: XtEpgEntry): String =
     stringResource(R.string.content_live_time_range_plain, formatTime(p.startMs), formatTime(p.stopMs))
 
-/** The short bar after the times: how far the programme has got. */
-@Composable
-private fun MiniBar(progress: Float) {
-    Box(
-        Modifier.width(64.mpx).height(4.mpx).drawBehind {
-            val r = CornerRadius(size.height / 2)
-            drawRoundRect(Color.White.copy(alpha = 0.3f), cornerRadius = r)
-            drawRoundRect(Color.White, size = Size(size.width * progress, size.height), cornerRadius = r)
-        },
-    )
-}
-
 /**
- * Under the timeline: "49:55 / 1:00:00" on the left; in the middle |◀ ◀◀ ⏸ ▶▶ ▶|, on the right live and record, as
+ * Under the timeline: in the middle |◀ ◀◀ ⏸ ▶▶ ▶|, on the right live and record, as
  * keys focus walks with ◀ ▶ and OK presses (◀◀ ▶▶ held go on moving). The key in focus shows its name under it; the
  * one a run of presses is moving lights up.
  */
 @Composable
-private fun transportRow(time: String?, paused: Boolean, moved: Int?) {
+private fun transportRow(paused: Boolean, moved: Int?) {
     // The line above runs from left to right in every language: the keys that move along it do too.
     androidx.compose.runtime.CompositionLocalProvider(
         androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
-    ) { transportParts(time, paused, moved) }
+    ) { transportParts(paused, moved) }
 }
 
 @Composable
-private fun transportParts(time: String?, paused: Boolean, moved: Int?) {
+private fun transportParts(paused: Boolean, moved: Int?) {
     tv.own.owntv.player.threePartRow(TRANSPORT_H.mpx, Modifier.fillMaxWidth()) {
-        Box {
-            if (time != null) {
-                Text(
-                    time,
-                    style = stageText(TRANSPORT_TIME, 600).copy(fontFeatureSettings = "tnum"), color = Color.White,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
+        Box {}
         transportKeys(paused, moved)
         transportEnds()
     }
@@ -522,15 +493,7 @@ internal fun transportKey(
     }
 }
 
-/** "49:55" or "1:00:00". */
-private fun clockOf(ms: Long): String {
-    val s = ms / 1000
-    val h = s / 3600; val m = s % 3600 / 60; val sec = s % 60
-    return if (h > 0) "%d:%02d:%02d".format(java.util.Locale.ROOT, h, m, sec) else "%d:%02d".format(java.util.Locale.ROOT, m, sec)
-}
-
 private const val TRANSPORT_H = 96
-private const val TRANSPORT_TIME = 22
 private const val TRANSPORT_GAP = 34
 private const val TRANSPORT_KEY = 60
 private const val TRANSPORT_WIDE = 100

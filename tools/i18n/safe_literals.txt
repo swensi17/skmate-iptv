@@ -1482,6 +1482,10 @@
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/GlassEffectPage.kt	$l — $d
 2	technical	app/src/main/java/tv/own/owntv/features/shell/components/GlassEffectPage.kt	—
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/GlassEffectPage.kt	◀ ▶
+1	technical	app/src/main/java/tv/own/owntv/features/shell/components/LineTimes.kt	%d:%02d
+1	technical	app/src/main/java/tv/own/owntv/features/shell/components/LineTimes.kt	%d:%02d:%02d
+1	technical	app/src/main/java/tv/own/owntv/features/shell/components/LineTimes.kt	tnum
+1	technical	app/src/main/java/tv/own/owntv/features/shell/components/LineTimes.kt	−
 1	empty	app/src/main/java/tv/own/owntv/features/shell/components/MediaDetailsScreen.kt	\0
 2	technical	app/src/main/java/tv/own/owntv/features/shell/components/RollingLetters.kt	FunctionNaming
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/RollingLetters.kt	clockDigit
@@ -1635,14 +1639,11 @@
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/TvBoxChannelPanel.kt	panelGuideShift
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/TvBoxChannelPanel.kt	panelListSqueeze
 2	regex	app/src/main/java/tv/own/owntv/features/shell/components/TvBoxChannelPanel.kt	Кинопоиск
-1	technical	app/src/main/java/tv/own/owntv/features/shell/components/TvBoxPlayerInfo.kt	%d:%02d
-1	technical	app/src/main/java/tv/own/owntv/features/shell/components/TvBoxPlayerInfo.kt	%d:%02d:%02d
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/TvBoxPlayerInfo.kt	%s%d:%02d
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/TvBoxPlayerInfo.kt	%s%d:%02d:%02d
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/TvBoxPlayerInfo.kt	+
-2	technical	app/src/main/java/tv/own/owntv/features/shell/components/TvBoxPlayerInfo.kt	/
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/TvBoxPlayerInfo.kt	info-art
-2	technical	app/src/main/java/tv/own/owntv/features/shell/components/TvBoxPlayerInfo.kt	tnum
+1	technical	app/src/main/java/tv/own/owntv/features/shell/components/TvBoxPlayerInfo.kt	tnum
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/TvBoxPlayerInfo.kt	−
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodFit.kt	FunctionNaming
 3	empty	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	\0
@@ -1814,8 +1815,6 @@
 1	technical	app/src/main/java/tv/own/owntv/player/AudioNowPlayingBar.kt	liveDot
 1	technical	app/src/main/java/tv/own/owntv/player/AudioNowPlayingBar.kt	liveDotAlpha
 1	technical	app/src/main/java/tv/own/owntv/player/AudioNowPlayingBar.kt	tnum
-1	technical	app/src/main/java/tv/own/owntv/player/FilmHud.kt	/
-1	technical	app/src/main/java/tv/own/owntv/player/FilmHud.kt	tnum
 1	log	app/src/main/java/tv/own/owntv/player/FrameRateController.kt	AFR apply failed: ${it.message}
 1	log	app/src/main/java/tv/own/owntv/player/FrameRateController.kt	AFR reset failed: ${it.message}
 1	log	app/src/main/java/tv/own/owntv/player/FrameRateController.kt	AFR: ${fps}fps -> mode $targetId deferred ${waitMs}ms (cooldown)
