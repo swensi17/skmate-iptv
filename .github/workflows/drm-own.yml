@@ -1,0 +1,17 @@
+name: DRM own
+on: { push: { branches: [ proverka-drm ], paths: [ ".github/workflows/drm-own.yml", ".github/t/own.mjs" ] } }
+permissions: { contents: read }
+jobs:
+  own:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy: { fail-fast: false, matrix: { palette: [ 4, 5, 10 ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: cd web; npm ci >/dev/null; npm run build
+      - run: node .github/t/own.mjs ${{ matrix.palette }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "own-${{ matrix.palette }}", path: out }

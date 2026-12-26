@@ -1,0 +1,25 @@
+name: DRM broken
+on: { push: { branches: [ proverka-drm ], paths: [ ".github/workflows/drm-broken.yml" ] } }
+permissions: { contents: read }
+jobs:
+  broken:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { how: [ foot, left ] } }
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci >/dev/null; sudo apt-get install -y -qq fonts-noto-core fonts-roboto >/dev/null
+      - name: сломать вид
+        run: |
+          if [ ${{ matrix.how }} = foot ]; then
+            sed -i 's/height:1.9em;line-height:1.5em;white-space:nowrap;overflow:hidden}/height:3.6em;line-height:1.5em;white-space:normal}/' packages/drm/src/theme.ts
+            sed -i 's/    if (!room || !fit || drawn.length === 0) return;/    if (room >= 0 || !fit) return;/' packages/drm/src/screen.ts
+          else sed -i 's/l.num.style.left = px(0);/l.num.style.left = px(1.5);/' packages/drm/src/list.ts; fi
+          git diff --stat; ! git diff --quiet
+      - name: правило должно упасть
+        run: |
+          set +e; node packages/drm/check-bounds.mjs $RUNNER_TEMP/o ru 1024x576 1.4 full > log; code=$?; cat log
+          want=$([ ${{ matrix.how }} = foot ] && echo 'keys on two lines' || echo 'empty on the left')
+          [ $code != 0 ] && grep -q "$want" log

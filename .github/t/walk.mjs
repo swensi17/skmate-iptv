@@ -34,10 +34,10 @@ async function walk(name, dist, ua, extra = "") {
     await until("дизайн drm включён", async () => (await design()) === "drm" && await a.ev(`!!document.querySelector(".drm")`));
     await shot("1-setting-drm");
     for (let i = 0; i < 4 && await a.ev(`!!document.querySelector(".st-sheet-body")`); i++) { await press("Escape"); await sleep(500); }
-    await until("список каналов", title(/Категория: Все/)); await sleep(700); await shot("2-list");
+    await until("список каналов", title(/^Все каналы · 120$/)); await sleep(700); await shot("2-list");
     await press("ArrowDown", "ArrowDown", "ArrowDown", "Enter");
     await until("канал играет", plays, 25000); await until("полоса с названием", async () => /Канал 4/.test(await text(".d-b-name"))); await shot("3-info");
-    await press("Enter"); await until("список поверх видео", title(/Список каналов/)); await sleep(500);
+    await press("Enter"); await until("список поверх видео", title(/ · \d+$/)); await sleep(500);
     if (!(await plays())) { bad++; console.log("  FAIL видео не играет под списком"); } await shot("4-list-over");
     await press("info"); await until("описание", () => a.ev(`!!document.querySelector(".d-side.big")`)); await shot("4b-about"); await press("Escape"); await sleep(300);
     await press("PageDown", "PageDown"); await until("страницы листаются", async () => /Канал 36/.test(await text(".pick"))); await shot("5-page");
@@ -54,6 +54,9 @@ async function walk(name, dist, ua, extra = "") {
     const pick = async (re) => { for (let i = 0; i < 30 && !re.test(await text(".pick")); i++) await press("ArrowDown"); };
     await press("yellow"); await until("меню", title(/Меню/)); await shot("11-menu"); await pick(/^\s*Настройки\s*$/); 
     await press("Enter"); await until("настройки drm", title(/Настройки/)); await shot("12-settings");
+    if (/•/.test(await a.ev(`document.querySelector(".drm").textContent`))) { bad++; console.log("  FAIL точка вместо значка"); }
+    await pick(/^\s*Цвета/); await press("ArrowRight"); await until("тема AMOLED", async () => /AMOLED/.test(await text(".pick")) && await a.ev(`getComputedStyle(document.querySelector(".d-back")).backgroundColor==="rgb(0, 0, 0)"`)); await press("ArrowDown", "ArrowRight", "ArrowRight"); await shot("12a-amoled");
+    if (!(await a.ev(`/"palette":5/.test(JSON.stringify(localStorage))||/palette\\*":5/.test(JSON.stringify(localStorage))`))) { bad++; console.log("  FAIL тема не записана"); }
     await pick(/Видео при списке/); await press("Enter"); await sleep(700); await shot("12b-window");
     await until("видео в окне рядом со списком", () => a.ev(`(function(){var v=document.querySelector("video");return v.getBoundingClientRect().width<innerWidth/2})()`)); await press("Enter"); await sleep(700); await until("видео на весь экран под списком", () => a.ev(`(function(){var v=document.querySelector("video");return v.getBoundingClientRect().width>innerWidth/2})()`)); await shot("13-full");
     await pick(/Дизайн SkMate/); await press("Enter"); await until("обычный дизайн вернулся", async () => (await design()) === "skmate" && !(await a.ev(`!!document.querySelector(".drm")`))); await sleep(2500); await shot("14-skmate");
@@ -64,7 +67,7 @@ async function walk(name, dist, ua, extra = "") {
     await until("после перезапуска drm и последний канал", async () => await a.ev(`!!document.querySelector(".drm")`) && /Канал 4/.test(await text(".d-b-name")), 25000); await until("играет", plays, 20000); await shot("15-restart");
     await press("ArrowLeft"); await pick(/^\s*Настройки\s*$/); await press("Enter"); await until("все настройки первой строкой", async () => /Все настройки/.test(await text(".pick"))); await press("Enter"); await until("все настройки поверх", () => a.ev(`!!document.querySelector(".st-sheet-body")`)); await sleep(600); await shot("16-all-settings");
     await press("ArrowDown"); await press("Escape"); await sleep(700); if (/Настройки/.test(await text(".d-title"))) console.log("  ok   возврат из настроек"); else { bad++; console.log("  FAIL возврат из настроек", await text(".d-title")); }
-    await press("Escape", "Escape"); await sleep(6500); await press("Escape"); await until("назад открыл список поверх видео", title(/Список каналов/)); if (!(await plays())) { bad++; console.log("  FAIL видео встало"); } await sleep(500); await shot("17-back-list");
+    await press("Escape", "Escape"); await sleep(6500); await press("Escape"); await until("назад открыл список поверх видео", title(/ · \d+$/)); if (!(await plays())) { bad++; console.log("  FAIL видео встало"); } await sleep(500); await shot("17-back-list");
     await press("Escape"); await until("назад закрыл список и спросил", async () => !!(await text(".d-note")) && !(await a.ev(`document.querySelector(".d-panel").getClientRects().length>0`))); await shot("18-back-ask");
     await sleep(3000); await press("guide"); await until("телегид сеткой", title(/Телегид/)); await until("передачи в сетке", async () => (await text(".d-cell")).length > 60); await sleep(400); await shot("19-guide");
     await press("ArrowRight", "ArrowDown", "ArrowDown"); await sleep(500); await shot("20-guide-moved"); await press("Escape");
