@@ -177,7 +177,9 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     root.style.fontSize = `${em}px`;
     flag(room, "tall", h > w); flag(room, "inset", l + t + r + b > 0);
     screen.fit(prefs.get(), w, h, scale, l, t);
-    bar.fit(h, emOf(w, h, scale * Math.max(0.6, Math.min(1.5, host.popup ? host.popup() : 1))));
+    // Read from the sofa: a quarter larger than the lists' letters where the screen is wide enough.
+    const plain = emOf(w, h, scale * Math.max(0.6, Math.min(1.5, host.popup ? host.popup() : 1)));
+    bar.fit(h, w > h ? Math.max(plain, Math.min(plain * 1.25, w / 34, h / 20)) : plain);
     aside();
   };
   /** A list opened by a key: over the picture it is the first page, over a page it takes its place. */
