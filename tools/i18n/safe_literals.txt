@@ -78,7 +78,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmActions.kt	~archive
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmActions.kt	~fav
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmActions.kt	~recent
-1	json	app/src/main/java/tv/own/owntv/features/drm/DrmFeed.kt	{"lines":25,"picture":"window","side":"right"}
+1	json	app/src/main/java/tv/own/owntv/features/drm/DrmFeed.kt	{"lines":25,"picture":"window","side":"right","palette":0}
 1	url	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	$ORIGIN/assets/drm/index.html
 1	url	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	/assets/
 1	compiler	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	Asked by Android 6 and older
