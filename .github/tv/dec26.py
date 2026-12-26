@@ -59,6 +59,15 @@ def moves():
     if not category('Избранное'): ok('move: the favourites are there',False); return
     snap('fav-list'); now=carry('fav',1); key(4,wait=2)
     start(); key(23,wait=6); key(23,wait=6); key(23,wait=4); category('Избранное') and ok('fav: the order is there after a restart',names()[:3]==(now or [None])[:3],names()[:4]); store('live_keys','')
+ITEMS=['Добавить в избранное','Удалить из избранного','Убрать из избранного','Переместить','Переместить в категорию','Архив','Записать','Запланировать запись','Записи','Внешний плеер','Переименовать','Логотип','Скрыть канал','Убрать из истории']
+def menu(tag):
+    held(); r=snap(tag); out=[] if r is None else [label(n).strip('|').split('|')[0] for n in r.iter('node') if n.get('clickable')=='true' or n.get('focusable')=='true']; out=[x for x in out if x]; say(tag,out); key(4,wait=2); return out
+def menus():
+    start(); a=menu('menu-home'); store('live_keys','OK=CHANNEL_LIST,LEFT=CHANNEL_LIST,RIGHT=HISTORY'); full()
+    key(23,wait=4); b=menu('menu-list'); key(4,wait=2); key(21,wait=4); c=menu('menu-left'); key(4,wait=2)
+    ok('menus: the list by OK and by the left arrow are one menu',len(b)>4 and b==c,b,c)
+    x=[i for i in a if 'Переместить' not in i]; y=[i for i in b if 'Переместить' not in i]; ok('menus: the channels screen has the same items in the same order',len(x)>4 and x==y,a,b)
+    key(167,wait=8); key(167,wait=8); key(22,wait=4); d=menu('menu-recent'); ok('menus: the recently watched have the menu',len(d)>4,d); snap('recent-list'); key(4,wait=2); store('live_keys','')
 def films():
     start(); key(*[21]*4,wait=1.2); n=find(dump(),'(^|[|])Фильмы([|]|$)')
     if n is None: ok('films: the section is in the menu',False); snap('films-menu'); return
@@ -118,7 +127,7 @@ def sorts():
         snap('back-chosen'); press('^Сохранить'); time.sleep(20); r=count(); ok('choice: changed later, everything moved',(r['channels'],r['movies'])==(12,0),r)
     else: ok('choice: the row is in the edit form',False)
 if __name__=='__main__':
-    still(True); sh('wm size 1920x1080; wm density 285'); zoom(112); want=sys.argv[1].split(',') if len(sys.argv)>1 else ['archive','lists','moves','films','search','exits','sorts']
+    still(True); sh('wm size 1920x1080; wm density 285'); zoom(112); want=sys.argv[1].split(',') if len(sys.argv)>1 else ['archive','lists','moves','menus','films','search','exits','sorts']
     for f in want: say('=====',f); part(globals()[f])
     c=sh('logcat -d -b crash'); ok('no crash',P not in c,c[:1500] if P in c else ''); say('RESULT failed:',bad2 or 'none')
     sys.exit(1 if bad2 else 0)

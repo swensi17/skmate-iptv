@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
@@ -1815,11 +1816,25 @@ class LiveViewModel(
         limit: Int = HistoryLimit.rows(historyLimit.value, HISTORY_LIST_LIMIT),
     ): List<tv.own.owntv.core.database.dao.ChannelWithWatchedAt> {
         val pid = currentProfileId() ?: return emptyList()
-        val (cust, hiddenCats) = settledRules()
-        return channelDao.recentlyWatchedWithTimestamp(pid, limit).first()
-            .filter { (ch) -> !cust.hidesChannel(ch) && (ch.categoryId == null || ch.categoryId !in hiddenCats) }
-            .map { e -> cust.itemNames[CustomizeKeys.channel(e.channel)]?.let { e.copy(channel = e.channel.copy(name = it)) } ?: e }
+        return seen(channelDao.recentlyWatchedWithTimestamp(pid, limit).first(), settledRules())
     }
+
+    /** [historyChannels] as it changes: a channel removed, hidden or renamed from the panel's own menu. */
+    fun historyRows(): Flow<List<tv.own.owntv.core.database.dao.ChannelWithWatchedAt>> = flow {
+        val pid = currentProfileId() ?: return@flow
+        val limit = HistoryLimit.rows(historyLimit.value, HISTORY_LIST_LIMIT)
+        val rules = listRules.filterNotNull().map { it.state }
+        emitAll(combine(channelDao.recentlyWatchedWithTimestamp(pid, limit), rules, ::seen))
+    }
+
+    private fun seen(rows: List<tv.own.owntv.core.database.dao.ChannelWithWatchedAt>, rules: CustState) = rows
+        .filter { (ch) ->
+            !rules.cust.hidesChannel(ch) && (ch.categoryId == null || ch.categoryId !in rules.hiddenCats)
+        }
+        .map { e ->
+            val own = rules.cust.itemNames[CustomizeKeys.channel(e.channel)]
+            if (own == null) e else e.copy(channel = e.channel.copy(name = own))
+        }
 
     /** True when full-screen is running on the **ExoPlayer** engine (a promoted preview) rather than mpv.
      *  The shell renders the ExoPlayer surface instead of mpv's when this is set. */
