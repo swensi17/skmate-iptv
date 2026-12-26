@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { copyText, keepCopy, memoryOnly, nextSmall, relinkLegacy, descSpan, ranOut, keptSpan, keepOld, sourcesPrint } from "./useGuide";
+import { copyText, keepCopy, memoryOnly, givenUp, nextSmall, relinkLegacy, descSpan, ranOut, keptSpan, keepOld, sourcesPrint } from "./useGuide";
 
 describe("a refresh with a failed source", () => {
   it("does not take a fuller guide's place, unless that one is over", () => {
@@ -65,6 +65,14 @@ describe("nextSmall", () => {
 });
 
 describe("a store that takes nothing", () => {
+  it("is tried again at the next two starts before the week in memory: its room comes back when the app closes (#4851)", () => {
+    const first = givenUp(null, false, 5);
+    expect([first, memoryOnly(first, 6), nextSmall(false, first)]).toEqual(["0r", false, "1"]);
+    const second = givenUp(first, false, 5);
+    expect([second, memoryOnly(second, 6), nextSmall(false, second)]).toEqual(["1r", false, null]);
+    expect(givenUp(second, false, 5)).toBe("m5");
+    expect(givenUp(null, true, 5)).toBe("1r"); // a TV known for its little room has one step
+  });
   it("is left alone for a week, then tried again", () => {
     const day = 86_400_000;
     expect([memoryOnly("m1000", 1000 + day), memoryOnly("m1000", 1000 + 8 * day), memoryOnly("1", 5), memoryOnly(null, 5)]).toEqual([true, false, false, false]);

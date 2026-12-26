@@ -66,7 +66,9 @@ export function cut(root: Element): string[] {
   root.querySelectorAll(".d-row").forEach((row) => {
     if (!seenAt(row)) return;
     const box = Array.from(row.children).filter((e) => seenAt(e) && (e.textContent || e.classList.contains("d-logo") || e.classList.contains("d-meter")));
-    box.forEach((a, i) => box.slice(i + 1).forEach((b) => { const m = meets(a.getBoundingClientRect(), b.getBoundingClientRect()); if (m.right - m.left > 1 && m.bottom - m.top > 1) say(`lies on ${name(b)}`, a, row.textContent || ""); }));
+    // The line of the programme's course runs along the row's very foot, under the letters.
+    const thin = (e: Element): boolean => e.classList.contains("d-meter") && e.getBoundingClientRect().height <= Math.max(3, row.getBoundingClientRect().height * 0.09);
+    box.forEach((a, i) => box.slice(i + 1).forEach((b) => { if (thin(a) || thin(b)) return; const m = meets(a.getBoundingClientRect(), b.getBoundingClientRect()); if (m.right - m.left > 1 && m.bottom - m.top > 1) say(`lies on ${name(b)}`, a, row.textContent || ""); }));
   });
   return bad.filter((x, i) => bad.indexOf(x) === i);
 }

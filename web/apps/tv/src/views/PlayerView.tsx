@@ -1,8 +1,9 @@
 import { knowSegment, liveLagKnown, measureLiveLag } from "../state/liveLag";
 import { note } from "../state/journal";
+import { freshAddress } from "../state/followList";
 import { approachStep, behindAt, freshTick, openedAt, REACH_MARGIN_S, archiveSeekTarget, archiveStepSec, fracIn, heldZapDue, HOLD_GAP_MS, holdStepSec, liveRewindStepOf, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
-import { keepArchivePlace, sameAddress, SCRUB_FROM } from "../state/archiveResume";
-import { leftArchive, programmeAt, scrubUrl } from "../state/leftArchive";
+import { keepArchivePlace, INSIDE_WAIT_MS, insidePiece, sameAddress, SCRUB_FROM } from "../state/archiveResume";
+import { leftArchive, programmeAt, recordedAt, scrubUrl } from "../state/leftArchive";
 import { SeekTimeline } from "./SeekTimeline";
 import { FiniteWatch } from "../state/finite";
 import { Marquee } from "./ChannelRow";
@@ -18,8 +19,8 @@ import { useLogoTint } from "./logoTint";
 import { fetchRenditions, defaultZoom, itemPrefs, showAudioTile, type TrackOption, showSubtitleTile, streamWarmer, WARM_NEXT_MS, type ZoomMode } from "@skmate/player";
 import { focusFirst, haptic, Icon, isBack, Presence, type IconName } from "@skmate/ui";
 import { t } from "../i18n";
-import { detectPlatform, remoteKey, type RemoteKey } from "../platform";
-import { liveJobRepeats, liveKeyFree, liveKeyIsCustom, liveKeyJob, type LiveJob, type LiveKeyName } from "./liveKeys";
+import { canExit, detectPlatform, exitApp, remoteKey, type RemoteKey } from "../platform";
+import { backLeaves, LIVE_JOB_TILES, liveJobRepeats, liveKeyFree, liveKeyIsCustom, liveKeyJob, type LiveJob, type LiveKeyName } from "./liveKeys";
 
 const onTizen = typeof navigator !== "undefined" && detectPlatform() === "tizen";
 /** A TV whose own player opens recordings: Samsung or LG. */
@@ -44,7 +45,7 @@ import { PlayerPanel, type DockRect, type Go, type PanelTab } from "./PlayerPane
 import { aboutText, ProgrammePoster } from "./ProgrammeArt";
 import { engineLabel, LiveFacts, StreamCorner, useStreamFacts } from "./StreamCorner";
 import { useProgrammeArt, type ArtSettings } from "../state/tmdb";
-import { arrangeTiles } from "../state/playerTiles";
+import { arrangeTiles, canPip as canPipHere } from "../state/playerTiles";
 import { isVolumeKey } from "../platform/volumeKeys";
 import "./player.css";
 
@@ -54,6 +55,10 @@ interface Props {
   channels: readonly Channel[];
   /** The whole playlist: copies of a channel are looked up here, not only in the list being browsed. */
   catalog: readonly Channel[];
+  /** The playing channel has another address in the playlist now: it goes on from there. */
+  onFresh?: (c: Channel) => void;
+  /** The channel was refused: the playlist may be out of date. */
+  onRefused?: () => void;
   index: number;
   favorites: ReadonlySet<string>;
   /** Recently watched channels, the latest first. */
@@ -225,6 +230,14 @@ export function PlayerView(p: Props) {
     // A recording that cannot be wound (a raw stream): its address from that moment.
     onLostPlace: (s) => lostRef.current(s),
   }, mirrors);
+  // The channel does not open and the playlist has another address for it by now: that one is opened. A refusal (an old
+  // token) asks the link for the playlist again; the new list then brings the address here.
+  useEffect(() => {
+    if (state !== "failed" || archive) return;
+    const now = freshAddress(channel, catalog);
+    if (now) { note("player", `${channel.url} failed: the playlist's new address`); p.onFresh?.(now); return; }
+    if (reason === "http400" || reason === "http401" || reason === "http403" || reason === "http404") p.onRefused?.();
+  }, [state === "failed", reason, catalog]);
   // How a recording opened goes into the report: "the archive does not work" said nothing of what the player was given.
   useEffect(() => {
     if (!archive || (state !== "playing" && state !== "failed")) return;
@@ -411,7 +424,11 @@ export function PlayerView(p: Props) {
   // Where the archive is being watched, once a minute: the same programme opened again carries on from there.
   const watchedMinute = scrubFrom !== undefined && !run ? Math.floor(watching / 60_000) : null;
   useEffect(() => { if (watchedMinute !== null) keepArchivePlace(channel.id, watchedMinute * 60_000); }, [watchedMinute, channel.id]);
-  const at = programmeAt(programmes, watching);
+  const at = archive && scrubFrom !== undefined ? recordedAt(programmes, watching, archive.programme, channel.name, (a, b) => guide.data.loaded(a, b)) : programmeAt(programmes, watching);
+  // Only the hours round now are kept in memory: the ones round the recorded moment are asked for, and again after a
+  // panel that looked at another day.
+  const recordedHour = archive && scrubFrom !== undefined && panel === null ? Math.floor(watching / 3_600_000) : null;
+  useEffect(() => { if (recordedHour !== null) guide.data.need((recordedHour - 4) * 3_600_000, (recordedHour + 6) * 3_600_000); }, [recordedHour, channel.id, guide.data]);
 
   const wake = (busy = hud.current.step !== "info") => {
     clearTimeout(hideTimer.current);
@@ -469,8 +486,19 @@ export function PlayerView(p: Props) {
   };
   /** A place picked outright (a programme's start, a finger on the bar): the run of presses before it is over. */
   const jumpTo = (target: number) => { putRun(null); applyScrub(target); };
+  /** The moment [target] lies in the recording on screen, and the TV says it can be wound to. */
+  const inside = (target: number): boolean => {
+    const el = video.current;
+    if (!archive || scrubFrom === undefined || !el || el.ended) return false;
+    const ranges: Array<[number, number]> = [];
+    try { for (let i = 0; i < el.seekable.length; i++) ranges.push([el.seekable.start(i), el.seekable.end(i)]); } catch { return false; }
+    return insidePiece((target - scrubFrom) / 1000, ranges);
+  };
+  const insideTimer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(insideTimer.current), [channel.id, archive?.url]);
   const applyScrub = (target: number, pieceOver = false) => {
     clearTimeout(applyTimer.current);
+    clearTimeout(insideTimer.current);
     const now = Date.now();
     if (target >= now - LIVE_EDGE_S * 1000) { toLive(); return; }
     const back = `${Math.round((now - target) / 60_000)} min back`;
@@ -488,6 +516,20 @@ export function PlayerView(p: Props) {
         target += 60_000;
         if (target >= now - LIVE_EDGE_S * 1000) { toLive(); return; }
         found = scrubUrl(channel, programmes, target, now);
+      }
+      // Another minute of the recording that plays: wound to, not opened anew.
+      if (found && el && !pieceOver && inside(target)) {
+        const goal = (target - (scrubFrom as number)) / 1000, there = found;
+        el.currentTime = goal;
+        if (el.paused || el.ended) void el.play()?.catch?.(() => undefined);
+        placeNow.current = goal * 1000; setPosition(placeNow.current);
+        insideTimer.current = setTimeout(() => {
+          const at = el.currentTime;
+          if (!el.seeking && el.readyState >= 2 && at >= goal - 15 && at <= goal + INSIDE_WAIT_MS / 1000 + 15) return;
+          note("seek", "not wound inside the recording: opened anew");
+          SCRUB_FROM.set(there.url, openedAt(there.url, target)); p.onArchive(there.programme, there.url);
+        }, INSIDE_WAIT_MS);
+        return;
       }
       // How the moment was opened, for a report: the programme on air from its start, or a past one; the address's form only.
       note("seek", `${back}: ${found ? (found.programme.stop > now ? "programme on air" : "archive") : "no archive address"}, catchup ${channel.catchupType ?? "auto"}${found ? `, ${addressForm(found.url)}` : ""}`);
@@ -576,7 +618,7 @@ export function PlayerView(p: Props) {
     clearTimeout(applyTimer.current);
     // The lag may have been read while the presses came to rest.
     const late = () => (runLag.current === null ? 0 : liveLagKnown(channel.url) - runLag.current);
-    applyTimer.current = setTimeout(() => (toOff === 0 ? toLive() : applyScrub(base + moved * 1000 - late())), SCRUB_APPLY_MS);
+    applyTimer.current = setTimeout(() => (toOff === 0 ? toLive() : applyScrub(base + moved * 1000 - late())), toOff !== 0 && inside(base + moved * 1000) ? FILM_APPLY_MS : SCRUB_APPLY_MS);
     show("seek");
   };
   // Another channel before the presses came to rest: the moment picked was the channel before's, and its archive opened
@@ -693,6 +735,7 @@ export function PlayerView(p: Props) {
     hide();
     startOfPanel.current = null;
     hud.current.panel = kind;
+    backOpened.current = Date.now() - backAt.current < 200;
     setPanel(kind);
   };
   const closePanel = () => {
@@ -725,7 +768,7 @@ export function PlayerView(p: Props) {
     if (recording) stopRecording(recId);
     else startRecording(recId, channel.url, now ? `${channel.name} ${now.title}` : channel.name, channel.headers ?? {}, now?.stop ?? null);
   };
-  const canPip = typeof document !== "undefined" && (document as unknown as { pictureInPictureEnabled?: boolean }).pictureInPictureEnabled === true;
+  const canPip = canPipHere();
   const pip = () => { video.current?.requestPictureInPicture().catch(() => undefined); };
   const favorite = isFavorite(p.favorites, channel);
 
@@ -788,6 +831,8 @@ export function PlayerView(p: Props) {
     { id: "tb-sleep", icon: "clock", label: t("tbSleep"), run: () => setDialog("sleep"), active: sleepAt !== null },
     ...(full ? [{ id: "tb-full", icon: (full.on ? "fullscreen_exit" : "fullscreen") as IconName, label: t(full.on ? "fullScreenExit" : "fullScreen"), run: full.toggle }] : []),
     { id: "tb-aspect", icon: "aspect", label: t("tbAspect"), run: () => setDialog("aspect") },
+    // Straight out of the app, without the menu first (Android 26f5da32).
+    ...(canExit() ? [{ id: "tb-exit", icon: "power" as IconName, label: t("sa_common_exit"), run: () => { hide(); p.onExit(); exitApp(); } }] : []),
   ];
   const arranged = arrangeTiles(allTiles, settings.playerTiles ?? [], settings.playerTilesOff ?? []);
   const tiles = arranged.length > 0 ? arranged : allTiles;
@@ -838,30 +883,15 @@ export function PlayerView(p: Props) {
   useEffect(() => { if (shown && step === "seek" && !inert) setTimeout(() => focusFirst(document, keepKey(channel.id) ?? "tp-bar"), 16); }, [shown, step, inert]);
   const runTile = (x: TileDef) => { lastTile.current = x.id; x.run(); };
 
-  /** A job from Settings › remote keys (SettingsPages KEY_ACTIONS). */
-  const runKey = (action: string, rep: number) => {
-    switch (action.replace("sa_settings_live_key_action_", "")) {
-      case "info": show("tiles"); return;
-      case "list": openPanel("channels"); return;
-      case "history": openPanel("history"); return;
-      case "next": zap(1, rep); return; // the next number (#764)
-      case "previous": zap(-1, rep); return;
-      case "last": goPrevious(); return;
-      case "rewind": if (canWind) scrub(true, rep); return;
-      case "forward": if (canWind) scrub(false, rep); return;
-      case "pause": playPause(); show("info"); return;
-      case "describe": setDialog("about"); return;
-      case "guide": hide(); p.onGo("guide"); return; // the guide itself, on this channel (#4061)
-      case "archive": setPanelArchive(true); openPanel("channels"); return; // the channel's programme with its archive (#951)
-      case "restart": retry(); return; // the stream opened again now, not after the player notices it froze (#1665)
-      default: return; // nothing
-    }
-  };
-
   // ---- Remote keys. Capture phase: the player decides first; a panel, a dialog or the sheet takes its own. ----
   const okDownOn = useRef<string | null>(null);
   const lastKeyDown = useRef(false);
   const okJobHeld = useRef(false);
+  /** When Back was last pressed before this press, wherever it went (a list it opened, a window). */
+  const backBefore = useRef(0);
+  const backAt = useRef(0);
+  /** The list on screen was opened by Back: Back again goes on out of the player, not round in a circle. */
+  const backOpened = useRef(false);
   /** Runs the job the viewer gave a key; false when it cannot run here, so the key keeps its usual one (runLiveKey). */
   const runLiveJob = (job: LiveJob, first: boolean, rep: number): boolean => {
     const can: Partial<Record<LiveJob, () => void>> = {
@@ -871,7 +901,7 @@ export function PlayerView(p: Props) {
       next: () => zap(1, rep),
       previous: () => zap(-1, rep),
       last: goPrevious,
-      pause: () => { playPause(); wake(); },
+      pause: () => { playPause(); show("info"); },
       // 2.7.2 "Description": the programme on air, its whole text.
       describe: () => setDialog("about"),
       // Opens the stream again at once, for a picture stuck before the player gives up on it by itself.
@@ -880,10 +910,13 @@ export function PlayerView(p: Props) {
       archive: () => { setPanelArchive(true); openPanel("channels"); },
       // "TV guide": the guide itself, on the channel being watched, as on Android (the channel's programme is the job above).
       guide: () => { hide(); p.onGo("guide"); },
+      live: () => { if (archive || offsetAt(Date.now()) > 1) toLive(); show("info"); },
       nothing: () => undefined,
       ...(canWind ? { rewind: () => scrub(true, rep, liveRewindStepOf(settings)), forward: () => scrub(false, rep, liveRewindStepOf(settings)) } : {}),
     };
-    const run = can[job];
+    // The rest are the buttons under the picture: there when the button is (a second sound track, several channels at once).
+    const tile = LIVE_JOB_TILES[job];
+    const run = can[job] ?? (tile ? allTiles.find((x) => x.id === tile)?.run : undefined);
     if (!run) return false;
     if (first || liveJobRepeats(job)) run();
     return true;
@@ -891,6 +924,7 @@ export function PlayerView(p: Props) {
   useEffect(() => {
     const swallow = (e: KeyboardEvent) => { e.stopPropagation(); e.preventDefault(); };
     const onKey = (e: KeyboardEvent) => {
+      if (isBack(e) && !e.repeat) { backBefore.current = backAt.current; backAt.current = Date.now(); }
       if (suspended || panel !== null || hud.current.panel !== null) return; // the panel's own handler runs after this one
       // The volume and the mute keys are the TV's own: the first press changes the sound, the player shows nothing and takes nothing.
       if (isVolumeKey(e)) return;
@@ -960,7 +994,9 @@ export function PlayerView(p: Props) {
         swallow(e);
         // Nothing on screen: Back goes out to the channels screen, as in 2.9.5 and on Android; ◀ is the panel over
         // the picture. Both opening the panel left viewers with no way to their own list (#3967, #4005).
-        if (hidden) p.onExit();
+        // Given a job of its own (#4927), it does that; twice in a row it leaves all the same.
+        const twice = liveKeyIsCustom(settings.liveKeys, "back") && backLeaves(settings.liveKeys, backBefore.current, Date.now());
+        if (hidden || twice) { if (archive || film !== null || backLeaves(settings.liveKeys, backBefore.current, Date.now()) || !runLiveJob(liveKeyJob(settings.liveKeys, "back"), true, 0)) p.onExit(); }
         else if (step === "seek") show("info");
         else hide(); // the info, and the row under it: everything goes at once (2.6.0)
         return;
@@ -969,7 +1005,7 @@ export function PlayerView(p: Props) {
         swallow(e);
         // Settings › remote keys (#696): a key given its own job does that, whatever is usual.
         const own = k === "ok" || k === "up" || k === "down" || k === "left" || k === "right" ? settings.liveKeys[k] : undefined;
-        if (own) { if (!e.repeat || own.endsWith("rewind") || own.endsWith("forward")) runKey(own, rep); return; }
+        if (own && runLiveJob(liveKeyJob(settings.liveKeys, k as LiveKeyName), !e.repeat, rep)) return;
         // ▲ ▼ change channel, a recording included (Android: canZap && isLive, the channel being live content).
         if (k === "up") { zap(1, rep); return; }
         if (k === "down") { zap(-1, rep); return; }
@@ -1321,7 +1357,7 @@ export function PlayerView(p: Props) {
             onPick={(c, list) => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); if (c.id !== channel.id) p.onPick(c, list); }}
             onLive={archive ? () => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); p.onLive(); } : undefined}
             onPreview={(c, list) => { if (!startOfPanel.current) startOfPanel.current = { c: channel, list: channels, at: momentNow() }; p.onPick(c, list); }}
-            onDismiss={closePanel}
+            onDismiss={(byBack) => { const out = byBack === true && backOpened.current; closePanel(); if (out) p.onExit(); }}
             onUpcoming={p.onUpcoming}
             onGo={(to) => { hud.current.panel = null; setPanel(null); p.onGo(to); }}
             onSettings={() => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); p.onOpenSettings?.(); }}
@@ -1353,7 +1389,7 @@ export function PlayerView(p: Props) {
             else { setPendingAudio(x); setEngineOverride("hls"); } // the TV's decoder cannot switch: hls.js can
           }} />
       ) : null}
-      {dialog === "about" ? <AboutProgramme channel={channel} at={watching} onClose={() => setDialog(null)} /> : null}
+      {dialog === "about" ? <AboutProgramme channel={channel} at={watching} cur={at.now} next={at.next} story={about} onClose={() => setDialog(null)} /> : null}
       {dialog === "sleep" ? (
         <SleepDialog
           leftMs={sleepAt !== null ? sleepAt - Date.now() : null}
@@ -1401,9 +1437,12 @@ function RecentCard({ card, now }: { card: RowCard; now: number }) {
  * The whole description of what is on (#683, #695): the title in full, its time and what is left, the description and
  * what follows. Opened by a remote key given that job, or by OK on the info; OK or Back close it.
  */
-function AboutProgramme({ channel, at, onClose }: { channel: Channel; at: number; onClose: () => void }) {
+function AboutProgramme({ channel, at, cur, next, story, onClose }: {
+  channel: Channel; at: number; cur: Programme | null; next: Programme | null;
+  /** What the film is about (TMDB), for a guide that tells nothing: the info had it, this window did not (#4873). */
+  story: string; onClose: () => void;
+}) {
   const guide = useContext(GuideContext);
-  const { now: cur, next } = guide.data.nowNext(channel.id, at);
   const [desc, setDesc] = useState<string | undefined>(cur?.desc);
   useEffect(() => {
     let live = true;
@@ -1423,14 +1462,14 @@ function AboutProgramme({ channel, at, onClose }: { channel: Channel; at: number
     document.addEventListener("keydown", onKey, true);
     return () => document.removeEventListener("keydown", onKey, true);
   }, []);
-  const left = cur ? Math.max(0, Math.round((cur.stop - Date.now()) / 60_000)) : 0;
+  const left = cur ? Math.max(0, Math.round((cur.stop - at) / 60_000)) : 0;
   return (
     <div class="pv-about" data-modal role="dialog" aria-label={cur?.title ?? channel.name}>
       <div class="pv-about-card">
         <div class="pv-about-ch"><span class="pv-about-logo"><ChannelLogo channel={channel} /></span><span class="pv-about-name">{channel.name}</span></div>
         <div class="pv-about-title">{cur ? cur.title : t("tbNoGuide")}</div>
         {cur ? <div class="pv-about-time">{t("tbRange", { a: clock(cur.start), b: clock(cur.stop) })} · {t("tbMinutes", { n: left })}</div> : null}
-        {desc ? <div class="pv-about-desc" ref={text}>{desc}</div> : null}
+        {desc || story ? <div class="pv-about-desc" ref={text}>{desc || story}</div> : null}
         {next ? <div class="pv-about-next">{t("tbRange", { a: clock(next.start), b: clock(next.stop) })} {next.title}</div> : null}
         <button class="st-focusable pv-about-close" data-focus="about-close" onClick={onClose}><Icon name="close" size={22} /></button>
       </div>

@@ -7,6 +7,7 @@ import type { GuideData, Programme } from "@skmate/epg";
 import { Button, createPager, focusFirst, memo, focusWithoutScroll, Icon, isBack, isMenuKey, logoGate, Menu, MenuItem, useLayout, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { channelKey } from "../state/favorites";
+import { channelNumbers } from "../state/channelNumbers";
 import { GuideContext } from "../state/GuideContext";
 import type { GuideStatus } from "../state/useGuide";
 import type { Settings } from "../state/settings";
@@ -64,7 +65,8 @@ function labelWidth(names: readonly string[], numLeft: number): number {
 const LEFT = fx(48);
 const GRID_TOP = 44 + 360 + 30;
 const ROWS_TOP = GRID_TOP + 48;
-const VIEW_H = 972 - ROWS_TOP;
+/** Whole rows only: seven, the air under them left to the page (the eighth showed a strip of its top). */
+const VIEW_H = Math.floor((972 - ROWS_TOP + ROW_GAP) / ROW_STEP) * ROW_STEP - ROW_GAP;
 /** Android clips the strip 40 past its right edge, so the last cell runs a little under the screen's margin. */
 const CLIP_EXTRA = 40;
 /** Cells are kept this far beyond the view, so a step of the cursor rarely has to build new ones. */
@@ -129,7 +131,7 @@ function GuideGrid(p: Props) {
     const prev = prevRows.current;
     return next.length === prev.length && next.every((c, i) => c === prev[i]) ? prev : next;
   }, [channels, data, firstGuide]);
-  const numberOf = useMemo(() => { const m = new Map<string, number>(); channels.forEach((c, i) => m.set(c.id, i + 1)); return m; }, [channels]);
+  const numberOf = channelNumbers(channels);
   const numW = Math.max(38, String(channels.length).length * 11);
   const labelW = useMemo(() => labelWidth(rows.map((c) => c.name), onLogo ? 0 : numW + 12), [rows, onLogo, numW]);
   const GX = LEFT + labelW;
@@ -142,7 +144,7 @@ function GuideGrid(p: Props) {
     return guideWindow(now, Math.max(last, data.horizon));
   }, [rows, data, halfHour]);
   const maxX = Math.max(0, Math.round(pxAt(win.end, win.start) - TIMELINE_W));
-  const maxY = Math.max(0, rows.length * ROW_STEP - ROW_GAP + 24 - VIEW_H);
+  const maxY = Math.max(0, rows.length * ROW_STEP - ROW_GAP - VIEW_H);
 
   // --- Focus, cursor and the two scrolls (refs mirror them, so a held key counts from where the last press went) ---
   const startRow = Math.max(0, lastTuned ? rows.findIndex((c) => c.id === lastTuned) : 0);
@@ -184,7 +186,7 @@ function GuideGrid(p: Props) {
     const was = prev[st.current.row];
     const at = was ? rows.indexOf(was) : -1;
     if (at >= 0 && at !== st.current.row) {
-      const y = Math.min(Math.max(0, rows.length * ROW_STEP - ROW_GAP + 24 - VIEW_H), Math.max(0, st.current.scrollY + (at - st.current.row) * ROW_STEP));
+      const y = Math.min(Math.max(0, rows.length * ROW_STEP - ROW_GAP - VIEW_H), Math.max(0, st.current.scrollY + (at - st.current.row) * ROW_STEP));
       st.current.row = at;
       st.current.scrollY = y;
       setRow(at);

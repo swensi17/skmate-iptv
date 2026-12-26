@@ -78,6 +78,7 @@ export function DrmView(p: DrmViewProps) {
       box: (b) => setBox((had) => (had === b || (had && b && had.x === b.x && had.y === b.y && had.w === b.w && had.h === b.h) ? had : b)),
       loadPrefs: loadDrmPrefs, savePrefs: saveDrmPrefs,
       text: () => now.current.settings.fontSize / 100,
+      popup: () => (now.current.settings.popupFontSize / 100) * (now.current.settings.popupSize / 100),
       language: () => document.documentElement.lang || "en",
       colours: true,
     };
@@ -121,7 +122,7 @@ export function DrmView(p: DrmViewProps) {
   };
 
   useEffect(() => { emit.current("data"); }, [p.channels, p.favorites, p.recents, p.playlists, p.activeId, p.loading, p.error, p.settings]);
-  useEffect(() => { emit.current("look"); }, [p.settings.fontSize]);
+  useEffect(() => { emit.current("look"); }, [p.settings.fontSize, p.settings.popupFontSize, p.settings.popupSize]);
   useEffect(() => { emit.current("guide"); }, [p.guide, p.now]);
   useEffect(() => { app.current?.suspend(p.suspended); }, [p.suspended]);
   // The design draws outside #app. The shell of the TV packages looks into #app after 20 seconds and takes an empty

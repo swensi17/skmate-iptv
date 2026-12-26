@@ -1,5 +1,7 @@
 import type { IconName } from "@skmate/ui";
 import type { Key } from "../i18n";
+import { canExit } from "../platform";
+import { desktop } from "./desktop";
 
 /** The buttons under the picture in the player, in their default order. The person may hide them and move them (Settings › Player). */
 export const PLAYER_TILES: ReadonlyArray<{ id: string; label: Key; icon: IconName }> = [
@@ -18,7 +20,19 @@ export const PLAYER_TILES: ReadonlyArray<{ id: string; label: Key; icon: IconNam
   { id: "tb-sleep", label: "tbSleep", icon: "clock" },
   { id: "tb-full", label: "fullScreen", icon: "fullscreen" },
   { id: "tb-aspect", label: "tbAspect", icon: "aspect" },
+  { id: "tb-exit", label: "sa_common_exit", icon: "power" },
 ];
+
+/** Picture in picture: a browser and a tablet have it, a TV does not. */
+export const canPip = (): boolean => typeof document !== "undefined" && (document as unknown as { pictureInPictureEnabled?: boolean }).pictureInPictureEnabled === true;
+
+/**
+ * The buttons this device can have at all. Record and full screen are the Windows app's; offered on a TV, they were
+ * chosen and never came (webOS 25, #4861).
+ */
+export function tilesHere(app = desktop() !== null, pip = canPip(), exit = canExit()): string[] {
+  return KNOWN.filter((id) => (id === "tb-rec" || id === "tb-full" ? app : id === "tb-mini" ? pip : id === "tb-exit" ? exit : true));
+}
 
 const KNOWN = PLAYER_TILES.map((x) => x.id);
 
@@ -38,10 +52,13 @@ export function arrangeTiles<T extends { id: string }>(tiles: readonly T[], orde
   return tiles.map((x, i) => ({ x, i })).filter(({ x }) => !off.includes(x.id)).sort((a, b) => at(a.x.id) - at(b.x.id) || a.i - b.i).map(({ x }) => x);
 }
 
-/** The order after [id] moves one place up (-1) or down (1). */
-export function moveTile(order: readonly string[], id: string, d: -1 | 1): string[] {
-  const list = fullOrder(order), i = list.indexOf(id), j = i + d;
+/** The order after [id] moves one place up (-1) or down (1) among the buttons of [here]; the others are stepped over. */
+export function moveTile(order: readonly string[], id: string, d: -1 | 1, here: readonly string[] = KNOWN): string[] {
+  const list = fullOrder(order), i = list.indexOf(id);
+  let j = i + d;
+  while (j >= 0 && j < list.length && !here.includes(list[j] as string)) j += d;
   if (i < 0 || j < 0 || j >= list.length) return list;
-  [list[i], list[j]] = [list[j] as string, list[i] as string];
+  list.splice(i, 1);
+  list.splice(j, 0, id);
   return list;
 }

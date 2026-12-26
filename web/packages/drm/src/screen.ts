@@ -12,6 +12,8 @@ import type { WordKey, Words } from "./strings";
 const SIDE_REST_MS = 140;
 /** The words in the list's place are this much larger: theme.ts, .d-side.big. */
 const BIG = 1.25;
+/** On a card over the picture: theme.ts, .d-side.mid. */
+const MID = 1.2;
 const COLOUR = { red: 1, green: 1, yellow: 1, blue: 1 } as Record<string, number>;
 const SIGN: Record<string, string> = { left: "‹", right: "›" };
 
@@ -27,6 +29,7 @@ export interface ScreenCalls {
 export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) {
   const panel = el("d-panel see", root);
   const hole = el("d-hole", panel);
+  const column = el("d-back", panel), card = el("d-back", panel);
   const head = el("d-head", panel);
   const title = el("d-title", head);
   const clockBox = el("d-clock", head);
@@ -39,7 +42,8 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   const sText = makeReader(side, "d-s-text");
   const sNext = el("d-s-next", side);
   const foot = el("d-foot", panel);
-  [title, sTitle, sNext].forEach((x) => x.setAttribute("dir", "auto"));
+  const nexts = [0, 1, 2].map(() => { const x = el("", sNext); x.setAttribute("dir", "auto"); return x; });
+  [title, sTitle].forEach((x) => x.setAttribute("dir", "auto"));
   let wants: FitWants | null = null;
   let logos = true;
   /** The words stand where the list was, in larger letters. */
@@ -51,6 +55,10 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   let turn = 0;
   let box: DrmBox | null = null;
   let range = "";
+  let next: string[] = [];
+  let numbers = true;
+  /** The row has more to say than its own name: without that no empty card covers the picture. */
+  let words2 = false;
   /** What the cursor stands on, by name: asked while the list is still the one drawn. */
   let on = "";
   show(panel, false);
@@ -64,8 +72,10 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
       const mine = ++turn;
       const put = (s: Side): void => {
         if (mine !== turn) return;
-        text(sTitle, s.title); text(sTime, s.time || ""); text(sNext, s.next || "");
-        show(sTime, !!s.time); show(sNext, !!s.next);
+        text(sTitle, s.title); text(sTime, s.time || ""); show(sTime, !!s.time);
+        next = s.next || [];
+        words2 = !!(s.time || s.text || s.poster);
+        cover();
         sText.set(s.text || "", s.poster);
         settle();
       };
@@ -75,13 +85,17 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   };
   /** The words' own place, or the list's; on an upright screen the two together. */
   const wordsAt = (f: Fit): Place => (!telling ? f.side : f.tall ? { x: f.list.x, y: f.list.y, w: f.list.w, h: f.side.y + f.side.h - f.list.y } : f.list);
+  const cover = (): void => { const on = !fit || !fit.column || telling || words2; show(side, on); show(card, on && !!fit && !!fit.column && !telling); };
   /** The words beside the list end where it ends: whole lines, the rest on the text's next page. */
   const settle = (): void => {
     if (!fit) return;
-    const em = telling ? fit.em * BIG : fit.em, h = wordsAt(fit).h, taken = sTitle.offsetHeight + sTime.offsetHeight + Math.round(0.4 * em);
-    const next = sNext.offsetHeight;
-    if (next > 0 && taken + next > h) { show(sNext, false); sText.fit(h - taken, Math.round(1.24 * em), 9.2 * em); return; }
-    sText.fit(h - taken - next, Math.round(1.24 * em), 9.2 * em);
+    const em = fit.em * (telling ? BIG : fit.column ? MID : 1), h = wordsAt(fit).h, taken = sTitle.offsetHeight + sTime.offsetHeight + Math.round(0.4 * em);
+    // What follows gives way to the story: three programmes with room for four lines of it, else one, else none.
+    const line = Math.round(1.24 * em), one = Math.round(1.4 * em);
+    const most = Math.min(3, next.length), fits = h - taken >= most * one + 4 * line ? most : h - taken >= one ? Math.min(1, most) : 0;
+    nexts.forEach((x, i) => { show(x, i < fits); text(x, i < fits ? next[i] || "" : ""); });
+    show(sNext, fits > 0);
+    sText.fit(h - taken - fits * one, line, 9.2 * em);
   };
   const at = (e: HTMLElement, p: { x: number; y: number; w: number; h: number }): void => { const s = e.style; s.left = `${p.x}px`; s.top = `${p.y}px`; s.width = `${p.w}px`; s.height = `${p.h}px`; };
   /** Everything into its place; the line of keys is measured, it takes a second line where the first is short. */
@@ -92,13 +106,20 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
     footHigh = high;
     fit = fitAll(wants, high);
     // Large letters on an upright phone: the words need the logos' room.
-    list.size(fit.rows, fit.row, fit.list, logos && !(fit.tall && wants.text >= 1.25), fit.tall ? 0.6 : 0.7);
+    list.size(fit.rows, fit.row, fit.list, logos && !(fit.tall && wants.text >= 1.25), fit.tall ? 0.6 : 0.66);
     const words1 = wordsAt(fit);
     at(side, words1);
     flag(side, "low", words1.h < 9 * fit.em);
     flag(side, "under", !!fit.box && !fit.tall && !telling);
-    flag(side, "big", telling);
+    flag(side, "big", telling); flag(side, "mid", !!fit.column && !telling);
     show(list.root, !telling);
+    const col = fit.column, gap = Math.round(0.6 * fit.em), a = fit.across;
+    panel.className = fit.box || col ? "d-panel" : "d-panel see";
+    // Past the safe edges too: no strip of the picture between the column and the screen's side.
+    if (col) at(column, { x: col.x - (col.x <= 0 ? corner.x : 0), y: -corner.y, w: col.w + corner.x + (col.x > 0 ? corner.x : 0), h: col.h + 2 * corner.y + 200 });
+    if (col) at(card, { x: words1.x - gap, y: words1.y - gap, w: words1.w + 2 * gap, h: words1.h + 2 * gap });
+    show(column, !!col); cover();
+    [head, foot].forEach((x) => { x.style.left = `${a.x}px`; x.style.width = `${a.w}px`; });
     show(hole, !!fit.box);
     if (fit.box) at(hole, fit.box);
     box = fit.box ? { x: fit.box.x + corner.x, y: fit.box.y + corner.y, w: fit.box.w, h: fit.box.h } : null;
@@ -122,7 +143,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   const rows = (cursor: number): void => {
     if (!page) return;
     text(title, page.title());
-    list.set(page.count(), cursor, page.empty(), !!page.plain, !!page.logos);
+    list.set(page.count(), cursor, page.empty(), !!page.plain || (!!page.logos && !numbers), !!page.logos);
     range = "";
     seen();
   };
@@ -147,11 +168,12 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
     /** How high the line of keys is: a message takes its place, never a row's. */
     get foot(): number { return footHigh; },
     get count(): number { return list.count; },
+    /** The room of the heading and the keys. */
+    get across(): { x: number; w: number } | null { return fit && fit.column ? fit.across : null; },
     /** The sizes for this window and these settings. */
     fit(p: Prefs, w: number, h: number, scale: number, x: number, y: number): void {
       wants = { w, h, text: scale, lines: p.lines, window: p.picture === "window", side: p.side };
-      logos = p.logos; corner = { x, y };
-      panel.className = wants.window ? "d-panel" : "d-panel see";
+      logos = p.logos; numbers = p.numbers; corner = { x, y };
       arrange(true);
       if (page) { rows(list.at); settle(); calls.picture(box); }
     },

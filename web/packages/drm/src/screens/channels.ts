@@ -1,5 +1,5 @@
 import { keyFor } from "../actions";
-import { ALL, FAV, type DrmCategory, type DrmChannel, type DrmProgramme } from "../contract";
+import { ALL, FAV, RECENT, type DrmCategory, type DrmChannel, type DrmProgramme } from "../contract";
 import { clock, share } from "../dom";
 import type { Ctx, Hint, Page, Side } from "../page";
 import { programmePage } from "./programme";
@@ -7,11 +7,22 @@ import { programmePage } from "./programme";
 /** A name in a message: what is said about it must fit on the same line. */
 export const brief = (name: string): string => (name.length > 22 ? `${name.slice(0, 21)}…` : name);
 
-export const categoryOf = (ctx: Ctx, key: string): DrmCategory | undefined => {
-  const list = ctx.host.data().categories;
-  const by = (k: string) => list.filter((c) => c.key === k)[0];
-  return by(key) || by(ALL) || list[0];
+export const categoryOf = (ctx: Ctx, key: string): DrmCategory => {
+  const d = ctx.host.data();
+  const by = (k: string) => d.categories.filter((c) => c.key === k)[0];
+  // "All channels" can be taken off the categories in the app's settings: it is still there to fall back to.
+  return by(key) || by(ALL) || { key: ALL, label: "", items: d.all || null };
 };
+
+/**
+ * The category the channel [id] is walked in: the one it was opened from while it holds the channel, else all channels.
+ * An empty favourites or a list without the channel left the keys dead (#5005). The ones watched last are never walked:
+ * every step changes their order, and OK is expected to open the whole list (#5045).
+ */
+export function homeOf(ctx: Ctx, key: string, id: string | null): DrmCategory {
+  const c = categoryOf(ctx, key);
+  return c.key !== RECENT && sizeOf(ctx, c) > 0 && (id === null || indexIn(ctx, c, id) >= 0) ? c : categoryOf(ctx, ALL);
+}
 
 /** The channel at a place of a category. */
 export function channelAt(ctx: Ctx, cat: DrmCategory | undefined, i: number): DrmChannel | undefined {
@@ -26,18 +37,19 @@ export function indexIn(ctx: Ctx, cat: DrmCategory | undefined, id: string | nul
 }
 
 /** A programme beside a list: its name, its times, how far it has gone, its story. */
-export function tell(ctx: Ctx, id: string, p: DrmProgramme | null, next: DrmProgramme | null, name: string, put: (s: Side) => void): void {
+export function tell(ctx: Ctx, id: string, p: DrmProgramme | null, next: readonly DrmProgramme[], name: string, put: (s: Side) => void): void {
   if (!p) { put({ title: name, text: ctx.words.noGuide }); return; }
+  const line = (x: DrmProgramme): string => `${clock(x.start)}  ${x.title}`;
   const now = Date.now();
   const all = Math.round((p.stop - p.start) / 60000);
   const gone = Math.round((now - p.start) / 60000);
   const side: Side = {
     title: p.title,
     time: `${clock(p.start)} - ${clock(p.stop)} (${p.start <= now && now < p.stop ? `${gone}/` : ""}${all} ${ctx.words.min})`,
-    next: next ? `${clock(next.start)}  ${next.title}` : "",
+    next: next.map(line),
   };
   put(side);
-  ctx.host.details(id, p, (d) => put(Object.assign({}, side, { text: d.text, poster: d.poster })));
+  ctx.host.details(id, p, (d) => put(Object.assign({}, side, { text: d.text, poster: d.poster }, d.next && d.next.length > next.length ? { next: d.next.map(line) } : {})));
 }
 
 /** The hints with the key each action really has now. */
@@ -54,7 +66,7 @@ export function channelsPage(ctx: Ctx, key: string, from?: string | null): Page 
   const programme = (i: number): void => { const c = at(i); if (c) ctx.open(programmePage(ctx, c, false)); };
   return {
     logos: true,
-    title: () => { const c = cat(); return `${ctx.words.channels}. ${ctx.words.category}: ${c ? c.label : ""}`; },
+    title: () => { const c = cat(); return c && c.label ? `${ctx.words.channels}. ${ctx.words.category}: ${c.label}` : ctx.words.channels; },
     count: () => sizeOf(ctx, cat()),
     start: () => Math.max(0, indexIn(ctx, cat(), from || ctx.host.play().id)),
     empty: () => { const d = ctx.host.data(); return d.loading ? ctx.words.loading : d.error || (d.playlists.length ? ctx.words.empty : ctx.words.addPlaylist); },
@@ -71,7 +83,7 @@ export function channelsPage(ctx: Ctx, key: string, from?: string | null): Page 
       const c = at(i);
       if (!c) { put({ title: "" }); return; }
       const n = ctx.host.now(c.id);
-      tell(ctx, c.id, n ? n.now : null, n ? n.next : null, c.name, put);
+      tell(ctx, c.id, n ? n.now : null, n && n.next ? [n.next] : [], c.name, put);
     },
     hints: () => [
       { keys: ["back"], text: ctx.words.close }, hint(ctx, "info", ctx.words.about),

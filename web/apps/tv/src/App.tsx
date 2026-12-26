@@ -236,7 +236,8 @@ export function App() {
   const prompt = unlocked && pl.loaded && settings.reminderMode === "ask" ? firstDue : null;
   // The channel menu's own changes (Android: rename, own logo, hide, guide of another channel, guide shift, 18+).
   const [edits, setEdits] = useState<ChannelEdits>(loadEdits);
-  const guide = useGuide(pl.loaded ? pl.channels : NO_CHANNELS, pl.active, pl.headerGuides, settings, laterShift(edits));
+  const later = useMemo(() => laterShift(edits, pl.channels), [edits, pl.channels]);
+  const guide = useGuide(pl.loaded ? pl.channels : NO_CHANNELS, pl.active, pl.headerGuides, settings, later);
   // The playlist was read again and changed (or "Update now"): the guide follows it (#668).
   useEffect(() => { if (pl.renewed > 0) void guide.sync(); }, [pl.renewed]);
   applyLanguage(settings.language); // before anything is drawn: the whole screen speaks one language
@@ -346,7 +347,7 @@ export function App() {
   const drmOn = useRef(false);
   const drmFrom = useRef<number | null>(null);
   const openLeft = (list: readonly Channel[], at: number) => {
-    const back = left && leftArchive(left.channel, guide.data.of(left.channel.id), at);
+    const back = left && leftArchive(left.channel, editedGuide.of(left.channel.id), at);
     if (!left || !back) { if (left) open(left.channel, list); return; }
     setLeft(null);
     setPlaying({ list, index: Math.max(0, list.findIndex((x) => x.id === back.channel.id)), archive: { programme: back.programme, url: back.url } });
@@ -416,7 +417,7 @@ export function App() {
     const on = playing?.list[playing.index];
     if (on) leavePlace(on, channels, favorites, recents);
     const at = playing?.archive ? moment.current?.() ?? null : null;
-    setLeft(on && at !== null ? leftArchive(on, guide.data.of(on.id), at) : null);
+    setLeft(on && at !== null ? leftArchive(on, editedGuide.of(on.id), at) : null);
     setLeaving(true);
     setTimeout(() => { setPlaying(null); setLeaving(false); }, 200); // the player fades out before it is gone
   };
@@ -559,7 +560,7 @@ export function App() {
       prev: pv ? { label: `${episodeLabel(pv)}${pv.title ? `  ${pv.title}` : ""}`, play: () => playEpisode(show, episodes, pv, 0) } : null,
     });
   };
-  const recents = useMemo(() => recentChannels(channels, history), [channels, history]);
+  const recents = useMemo(() => { const all = recentChannels(channels, history); return settings.recentLimit > 0 ? all.slice(0, settings.recentLimit) : all; }, [channels, history, settings.recentLimit]);
   const recentApi = useMemo<RecentApi>(() => {
     const ids = new Set(recents.map((c) => c.id));
     const keep = (of: (h: string[]) => string[]) => setHistory((h) => { const next = of(h); saveHistory(next); return next; });
@@ -1012,7 +1013,8 @@ export function App() {
         channels={playing.list} catalog={channels} index={playing.index} favorites={favorites} recents={recents} closing={leaving}
         onPick={(c, list) => setPlaying({ list, index: Math.max(0, list.findIndex((x) => x.id === c.id)) })}
         onStep={(d) => setPlaying((cur) => (cur ? { list: cur.list, index: (cur.index + d + cur.list.length) % cur.list.length } : cur))}
-        onFav={toggleFavorite} onExit={exitPlayer}
+        onFav={toggleFavorite} onExit={exitPlayer} onRefused={pl.recheck}
+        onFresh={(c) => setPlaying((cur) => (cur && cur.list[cur.index]?.id === c.id ? { ...cur, list: cur.list.map((x, i) => (i === cur.index ? c : x)) } : cur))}
         onMultiview={openMultiview} onArchiveOf={openArchive} onUpcoming={openUpcoming}
         archive={playing.archive ?? null} moment={moment} onLive={() => setPlaying((cur) => (cur ? { list: cur.list, index: cur.index } : cur))}
         onArchive={(programme, url) => setPlaying((cur) => (cur ? { list: cur.list, index: cur.index, archive: { programme, url } } : cur))}

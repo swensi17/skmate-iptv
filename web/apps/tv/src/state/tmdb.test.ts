@@ -37,18 +37,18 @@ describe("loadPoster", () => {
     expect(await loadPoster("/here", 0)).toBe("/here");
     expect(await loadPoster("/here", 0)).toBe("/here");
     expect(await loadPoster("/gone", 0)).toBe(null);
-    expect(await loadPoster("/gone", 60_000)).toBe(null);
+    expect(await loadPoster("/gone", 30_000)).toBe(null);
     expect(asked).toEqual(["/here", "/gone"]);
-    await loadPoster("/gone", 600_000);
+    await loadPoster("/gone", 60_000);
     expect(asked.length).toBe(3);
     expect(await loadPoster("/other", 0)).toBe("/other"); // one lost picture is not a lost server
   });
-  it("a server that gives no picture at all rests for ten minutes", async () => {
+  it("a server that gives no picture at all rests for a minute", async () => {
     server(() => false);
     for (const u of ["/1", "/2", "/3", "/4"]) expect(await loadPoster(u, 1_000_000)).toBe(null);
     expect(asked).toEqual(["/1", "/2", "/3"]);
     server(() => true);
-    expect(await loadPoster("/4", 1_000_000 + 600_000)).toBe("/4");
+    expect(await loadPoster("/4", 1_000_000 + 60_000)).toBe("/4");
   });
 });
 

@@ -47,8 +47,10 @@ const GUIDE_PROGRESS_MS = 8_000;
 const SMALL_STEPS = [{ ahead: 2, past: DAY_MS, desc: 6 * 3_600_000 }, { ahead: 1, past: STORED_PAST_MS, desc: 0 }] as const;
 const SMALL_KEY = "skmate.guideSmall";
 let smallMark: string | null | undefined;
-const smallKept = (): string | null => { if (smallMark === undefined) { try { smallMark = localStorage.getItem(SMALL_KEY); } catch { smallMark = null; } } return smallMark ?? null; };
-const smallStep = (): number => (smallKept() === null || smallKept() === "0" ? 0 : 1);
+/** What was kept when the app started. */
+let smallBegan: string | null = null;
+const smallKept = (): string | null => { if (smallMark === undefined) { try { smallMark = localStorage.getItem(SMALL_KEY); } catch { smallMark = null; } smallBegan = smallMark; } return smallMark ?? null; };
+const smallStep = (): number => (smallKept() === null || smallKept()?.charAt(0) === "0" ? 0 : 1);
 /** "m<when>": not even the least fitted. The guide stays in memory (a short copy in localStorage for the next start), the store is tried again after a week. */
 const MEMORY_FOR = 7 * DAY_MS;
 export const memoryOnly = (kept: string | null, now = Date.now()): boolean => { const at = kept?.charAt(0) === "m" ? Number(kept.slice(1)) : 0; return at > 0 && now >= at && now - at < MEMORY_FOR; };
@@ -91,7 +93,13 @@ export function copyText(kept: string | null): string | null {
 }
 const keepSmall = (v: string | null) => { smallMark = v; try { if (v === null) localStorage.removeItem(SMALL_KEY); else localStorage.setItem(SMALL_KEY, v); } catch { /* this run only */ } };
 /** The step to try after the store was full, given what is kept so far; null when there is none left. */
-export const nextSmall = (small: boolean, kept: string | null): "0" | "1" | null => (kept === "1" || memoryOnly(kept) ? null : small || kept === "0" ? "1" : "0");
+export const nextSmall = (small: boolean, kept: string | null): "0" | "1" | null => (kept?.charAt(0) === "1" || memoryOnly(kept) ? null : small || kept?.charAt(0) === "0" ? "1" : "0");
+/**
+ * What is kept once no step fitted, given what this start began with. The store was made anew, but under the installed
+ * package its room comes back only when the app closes (the package holds a database of its own open): the next start
+ * tries the disk again, first the longer step ("0r"), the one after it the shorter ("1r"), and only then a week of memory.
+ */
+export const givenUp = (began: string | null, small: boolean, now = Date.now()): string => (began === "1r" ? `m${now}` : began === "0r" || small ? "1r" : "0r");
 
 /** The days ahead and the time back this TV stores, out of what the viewer asked for. */
 export function keptSpan(kv: Pick<GuideKv, "persistent" | "small"> | null, days: number, archive: number, step = smallStep()): { days: number; past: number; desc: number } {
@@ -337,7 +345,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       } catch (e) { note("guide", `store still full: ${String((e as { name?: string } | null)?.name ?? e)}`); }
     }
     await kv.reset?.().catch(() => undefined); // half a copy is no guide
-    keepSmall(`m${Date.now()}`);
+    keepSmall(givenUp(smallBegan, !!kv.small));
     kvOnce = Promise.resolve(memory);
     kvRef.current = memory;
     const c = cache.current;
@@ -459,6 +467,8 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       if (activeId.current !== pid) return;
       await adopt(memory ?? kv, pid, m);
       if (memory) { await keepWhatFits(kv, memory, pid, m, settings.guideDays, archiveDepthMs(channels)); return; }
+      const fitted = kv.persistent ? smallKept() : null;
+      if (fitted?.charAt(1) === "r") keepSmall(fitted.charAt(0)); // fitted after all: the step stays
       if (kv.persistent) {
         try { localStorage.removeItem(legacyKey(pid)); } catch { /* nothing stored */ }
       } else {
@@ -499,7 +509,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
         return;
       }
       if (kvRef.current?.persistent) {
-        if (isQuotaError(e)) keepSmall(`m${Date.now()}`);
+        if (isQuotaError(e)) keepSmall(givenUp(smallBegan, !!kvRef.current.small));
         const memory = new MemoryKv();
         kvOnce = Promise.resolve(memory);
         kvRef.current = memory;

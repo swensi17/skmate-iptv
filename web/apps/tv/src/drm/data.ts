@@ -63,7 +63,7 @@ export function dataMaker(state: () => WebState): () => DrmData {
       items: g.key === "~all" ? (shown.length === s.channels.length ? null : places(shown)) : places(channelsOf(g.key, g.key === "~archive" ? shown : s.channels, s.favorites, s.recents) ?? []),
     }));
     const data: DrmData = {
-      channels: items, categories, loading: s.loading, error: s.error,
+      channels: items, categories, all: shown.length === s.channels.length ? null : places(shown), loading: s.loading, error: s.error,
       playlists: s.playlists.map((p) => ({ id: p.id, name: p.name, active: p.id === s.activeId })),
     };
     last = { s, data };

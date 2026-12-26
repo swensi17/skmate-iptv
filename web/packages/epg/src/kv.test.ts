@@ -32,6 +32,33 @@ describe("openGuideKv", () => {
   });
 });
 
+describe("a store made anew", () => {
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  it("stays closed until the engine has given its room back (#4851)", async () => {
+    vi.useFakeTimers();
+    let open = 0, closedAt = -1, waited = -1;
+    vi.stubGlobal("indexedDB", {
+      open() {
+        if (closedAt >= 0 && waited < 0) waited = Date.now() - closedAt;
+        const req: Record<string, unknown> = {};
+        open++;
+        setTimeout(() => { req.result = { close() { open--; closedAt = Date.now(); }, objectStoreNames: { contains: () => true } }; (req.onsuccess as () => void)(); }, 1);
+        return req;
+      },
+      deleteDatabase() { const req: Record<string, unknown> = {}; expect(open).toBe(0); setTimeout(() => (req.onsuccess as () => void)(), 1); return req; },
+    });
+    const opening = openGuideKv();
+    await vi.advanceTimersByTimeAsync(2_100);
+    const kv = await opening;
+    const made = kv?.reset?.();
+    await vi.advanceTimersByTimeAsync(10_000);
+    await made;
+    expect(waited).toBeGreaterThan(2_000);
+    expect(open).toBe(1);
+  });
+});
+
 describe("room for the guide", () => {
   it("is short when a second copy would not fit beside what is taken", () => {
     expect(noRoom({ usage: 13_719_740, quota: 13_228_550 })).toBe(true); // a Samsung of 2019, not one row stored

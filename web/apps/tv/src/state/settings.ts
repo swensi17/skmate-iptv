@@ -4,7 +4,7 @@ import { applyLook, fontStack, setVar } from "./look";
 
 /** "black": the dark look on a full black ground (OLED screens). */
 export type ThemeSetting = "system" | "dark" | "light" | "black";
-export type EngineSetting = "auto" | "native" | "hls" | "mpegts";
+export type EngineSetting = "auto" | "native" | "hls" | "mpegts" | "avplay";
 export type AspectSetting = "fit" | "fill" | "cover";
 /** Seconds of video the web player keeps buffered: the live delay presets (10 / 30 / 60) or a custom 1–60. */
 export type BufferSetting = number;
@@ -31,6 +31,8 @@ export interface Settings {
   openAtOnce: boolean;
   /** ▼ past the last channel goes on to the first, ▲ past the first to the last. */
   listWrap: boolean;
+  /** The programme in the channel lists in the large type, the channel's name in the small one (#4890). */
+  bigProgram: boolean;
   /** The guide that comes by itself (playlist, provider, shared), as on Android. */
   epgAuto: boolean;
   /** The shared guides that fill channels without a programme (it999): on unless switched off in the EPG catalog. */
@@ -157,6 +159,8 @@ export interface Settings {
   extSeries: boolean;
   /** The recently watched row under the live info (2.6.8); off: the controls at once. */
   playerRecents: boolean;
+  /** How many channels "Recently watched" shows; 0 = all that are kept. */
+  recentLimit: number;
   /** The player's channel panel in three columns, the programme beside the list (2.7.1); off: by ▶ only. */
   threeColumns: boolean;
   /** The channels screen as a list (default) or as tiles, four in a row (#936). */
@@ -266,7 +270,7 @@ export interface Settings {
 const KEY = "skmate.settings.v1";
 export const DEFAULTS: Settings = {
   theme: "system", motion: "auto", language: "auto", engine: "auto", aspect: "fit", buffer: 30,
-  openTimeout: 12, osdSeconds: 5, showEngine: true, autoRestart: true, preview: false, openAtOnce: true, listWrap: false,
+  openTimeout: 12, osdSeconds: 5, showEngine: true, autoRestart: true, preview: false, openAtOnce: true, listWrap: false, bigProgram: false,
   epgAuto: true, epgShared: true, epgEvery: 12, plEvery: -1, epgSources: [], proxy: "",
   rowSize: 84, uiScale: 100, showLogos: true, showNumbers: true, numberOnLogo: true, numberPerGroup: false, showProgram: true, interests: [], autoUpdate: false,
   reminderMode: "ask", reminderLead: 5, externalPlayer: "off", multiview: false, multiviewTiles: 2, multiviewWarned: false,
@@ -280,7 +284,7 @@ export const DEFAULTS: Settings = {
   // Android SettingsRepository: remember_cat_live / remember_last_live on, films and series off.
   chNav: true, chNavUp: 10, chNavDown: 10, seekStep: 10, liveLeftRightRewinds: false, liveRewindStep: 30, panelDwell: false, liveKeys: {}, browseLastCat: [true, false, false], browseLastItem: [true, false, false],
   extLive: false, extMovies: false, extSeries: false,
-  playerRecents: true, threeColumns: false, channelView: "list", channelRows: 0, playerTiles: [], playerTilesOff: [], haptics: true, festive: false, playerClock: false, infoClock: true, infoClockPlace: 0, zapSpinner: true, logoSource: "auto", infoStory: true, infoShowFirst: false, infoStream: true, previewSize: 0, daysLook: 0, daysColor: 0, infoText: 0, userAgent: "", clockSize: 1, clockWeight: 1, clockBg: 1, clockColor: 0, clockAlpha: 1, clockCorner: 0,
+  playerRecents: true, recentLimit: 0, threeColumns: false, channelView: "list", channelRows: 0, playerTiles: [], playerTilesOff: [], haptics: true, festive: false, playerClock: false, infoClock: true, infoClockPlace: 0, zapSpinner: true, logoSource: "auto", infoStory: true, infoShowFirst: false, infoStream: true, previewSize: 0, daysLook: 0, daysColor: 0, infoText: 0, userAgent: "", clockSize: 1, clockWeight: 1, clockBg: 1, clockColor: 0, clockAlpha: 1, clockCorner: 0,
   zoomMode: "fit", afr: false, afrPause: 0, afrResolution: false,
   liveLatency: "balanced", liveCustomSec: 8, latencyPerPlaylist: {}, tuneTimeout: 30, tuneTimeoutPerPlaylist: {}, vodBuffer: 0,
   miniSize: 25, miniPos: "br", startup: "home", startupChannel: "", startupChannelName: "",
@@ -500,6 +504,7 @@ export function applyAll(s: Settings, throttled: boolean): void {
   setChNavConfig({ enabled: s.chNav, up: s.chNavUp, down: s.chNavDown });
   // settings functions (Android): fonts, popup size, animation speed, focus highlight colour (state/look.ts).
   applyLook(s);
+  if (s.bigProgram) root.setAttribute("data-big-prog", ""); else root.removeAttribute("data-big-prog");
   setVar(root, "--st-font", fontStack(s.fontFamily));
   // Settings › logo size: the list rows' channel logos (channels screen and player panel), one value for both.
   const k = Math.max(70, Math.min(130, s.logoSize || 100)) / 100;

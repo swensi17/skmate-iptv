@@ -6,7 +6,7 @@ import { bigDropAll } from "../state/fetchPlaylist";
 import { guideKv } from "../state/useGuide";
 import { clearJournal, entriesNow, lineOf } from "../state/journal";
 import { currentReport, sendReport } from "../state/report";
-import { fullOrder, moveTile, PLAYER_TILES } from "../state/playerTiles";
+import { fullOrder, moveTile, PLAYER_TILES, tilesHere } from "../state/playerTiles";
 import { measureMemory, sizeLabel, type MemoryUse } from "../state/memory";
 import { ColorWindow } from "./ColorWindow";
 import type { ComponentChildren } from "preact";
@@ -352,6 +352,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
     ]} />,
   });
   add({ key: "vp_list_wrap", icon: "LIST_GRID", title: t("listWrapTitle"), line: t("listWrapDesc"), end: sw(s.listWrap), ok: () => set({ listWrap: !s.listWrap }) });
+  add({ key: "vp_big_program", icon: "TEXT_SIZE", title: t("bigProgTitle"), line: t("bigProgDesc"), end: sw(s.bigProgram), ok: () => set({ bigProgram: !s.bigProgram }) });
   const views: Array<Choice<ChannelView>> = [{ value: "list", label: t("sa_settings_channel_view_list") }, { value: "compact", label: t("sa_settings_channel_view_compact") }, { value: "tiles", label: t("sa_settings_channel_view_tiles") }];
   add({ key: "vp_channel_view", icon: "GRID", title: t("sa_settings_channel_view"), line: views.find((o) => o.value === s.channelView)?.label, editor: choice(views, s.channelView, (v) => set({ channelView: v })) });
   const previewSizes = [t("previewSizeNormal"), t("previewSizeLarge"), t("previewSizeHuge")];
@@ -373,6 +374,9 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   const logoFrom: Array<Choice<Settings["logoSource"]>> = [{ value: "auto", label: t("sa_settings_auto"), recommended: true }, { value: "playlist", label: t("setLogoSourcePlaylist") }, { value: "guide", label: t("setLogoSourceGuide") }];
   add({ key: "logo_source", icon: "IMAGE", title: t("setLogoSource"), line: logoFrom.find((o) => o.value === s.logoSource)?.label ?? t("sa_settings_auto"),
     editor: () => <><div class="set-editor-sub">{t("setLogoSourceDesc")}</div>{choice(logoFrom, s.logoSource, (v) => set({ logoSource: v }))()}</> });
+  const limits: Array<Choice<number>> = [10, 20, 30].map((n) => ({ value: n, label: String(n) }));
+  limits.push({ value: 0, label: t("gssAll"), recommended: true });
+  add({ key: "recent_limit", icon: "HISTORY", title: t("recentLimit"), line: s.recentLimit > 0 ? String(s.recentLimit) : t("gssAll"), editor: choice(limits, s.recentLimit, (v) => set({ recentLimit: v })) });
   // The list itself, not only where it is shown: the way to clear it was in a channel's menu alone, and nobody found it (#4620).
   add({ key: "recent_clear", icon: "HISTORY", title: t("recentClear"), line: c.recents > 0 ? String(c.recents) : t("recentEmpty"), disabled: c.recents === 0, pin: false,
     ok: () => c.ask({ title: t("recentClear"), body: t("groupRecent"), confirm: t("recentClear"), onConfirm: c.clearRecents }) });
@@ -469,9 +473,13 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   // The TV's own decoder (NATIVE) or the page's players; hls.js also tells the frame rate and bitrate (chat).
   const engines: Array<{ value: Settings["engine"]; label: string }> = [
     { value: "auto", label: t("sa_settings_auto") }, { value: "native", label: "NATIVE" }, { value: "hls", label: "HLS" }, { value: "mpegts", label: "MPEG-TS" },
+    // Samsung's own player: on some TVs (Tizen 2.4) channels open sooner on it than in the page (#4736).
+    ...(detectPlatform() === "tizen" ? [{ value: "avplay" as const, label: "AVPLAY (SAMSUNG)" }] : []),
   ];
   add({ key: "vp_engine", icon: "PLAY_CIRCLE", title: t("setEngine"), line: engines.find((o) => o.value === s.engine)?.label ?? t("sa_settings_auto"),
     editor: choice(engines.map((o) => ({ ...o, recommended: o.value === "auto" })), s.engine, (v) => set({ engine: v })) });
+  // The TV's own output decides (#4928): said where people look for a switch.
+  add({ key: "vp_surround", icon: "AUDIO", title: t("surroundTitle"), line: t("surroundDesc"), hidden: detectPlatform() === "browser" });
   add({ key: "vp_vod_buffer", icon: "DOWNLOADS", title: t("sa_settings_vod_buffer"), line: vodBufferLabel(s.vodBuffer),
     editor: choice([0, 10, 20, 30, 60, 120, 300].map((n) => ({ value: n, label: vodBufferLabel(n), recommended: n === 0 })), s.vodBuffer, (v) => set({ vodBuffer: v })) });
   add({ key: "vp_channel_numbers", icon: "LIVE_TV", title: t("sa_settings_channel_numbers"), line: t("sa_settings_line_channel_numbers"), end: sw(s.showNumbers), ok: () => set({ showNumbers: !s.showNumbers }) });
@@ -632,12 +640,17 @@ const PICK_MAX = 300;
  * row picks it up: ▲ ▼ (held too) carry it, OK puts it down. A mouse drags a row up or down. The list stays open.
  */
 function TilesEditor(p: { s: Settings; set: RowsCtx["set"]; close: () => void }) {
-  const order = fullOrder(p.s.playerTiles ?? []);
-  const off = p.s.playerTilesOff ?? [];
+  const here = useMemo(() => tilesHere(), []);
+  const order = fullOrder(p.s.playerTiles ?? []).filter((id) => here.includes(id));
+  // Several channels at once have a switch of their own: while it is off the button is not in the player either.
+  const off = (p.s.playerTilesOff ?? []).concat(p.s.multiview ? [] : ["tb-mv"]);
   const [grab, setGrab] = useState<string | null>(null);
   // The order as it is this very moment: a held key comes faster than the list is drawn again.
   const live = useRef(order);
   live.current = order;
+  /** The same with the buttons this device has not: their places are kept. */
+  const whole = useRef<string[]>([]);
+  whole.current = fullOrder(p.s.playerTiles ?? []);
   const grabRef = useRef<string | null>(null);
   grabRef.current = grab;
   const press = useRef<{ id: string; picked: boolean } | null>(null);
@@ -647,12 +660,17 @@ function TilesEditor(p: { s: Settings; set: RowsCtx["set"]; close: () => void })
   const dragged = useRef(false);
   useEffect(() => { setTimeout(() => focusFirst(document, `pt-${order[0]}`), 0); }, []);
 
-  const toggle = (id: string) => p.set({ playerTilesOff: off.includes(id) ? off.filter((x) => x !== id) : [...off, id] });
+  const toggle = (id: string) => {
+    const kept = (p.s.playerTilesOff ?? []).filter((x) => x !== id);
+    const show = off.includes(id);
+    p.set({ playerTilesOff: show ? kept : [...kept, id], ...(show && id === "tb-mv" ? { multiview: true } : {}) });
+  };
   /** One place up or down; false at an end. */
   const move = (id: string, d: -1 | 1): boolean => {
-    const next = moveTile(live.current, id, d);
-    if (next.join() === live.current.join()) return false;
-    live.current = next;
+    const next = moveTile(whole.current, id, d, here);
+    if (next.join() === whole.current.join()) return false;
+    whole.current = next;
+    live.current = next.filter((x) => here.includes(x));
     p.set({ playerTiles: next });
     return true;
   };
@@ -740,7 +758,8 @@ function TilesEditor(p: { s: Settings; set: RowsCtx["set"]; close: () => void })
               onMouseDown={(e) => { drag.current = { id, y: e.clientY, h: (e.currentTarget as HTMLElement).offsetHeight || 84, done: 0, moved: false }; }}
               onClick={() => { if (!dragged.current) toggle(id); }}>
               <span class="set-ticon"><Icon name={def.icon} size={34} /></span>
-              <span class="set-choice-body"><span class="set-choice-label">{t(def.label)}</span></span>
+              <span class="set-choice-body"><span class="set-choice-label">{t(def.label)}</span>
+                {id === "tb-audio" || id === "tb-subs" ? <span class="set-choice-desc">{t("ptWhenChoice")}</span> : null}</span>
             </button>
             {i > 0 ? <button class="st-focusable set-tarrow u" data-arrow={id} data-focus={`pt-${id}-u`} aria-label={t("sa_settings_row_menu_move_up")} {...arrowProps(-1)}><SIcon name="CHEVRON_UP" size={22} /></button> : null}
             {i < order.length - 1 ? <button class="st-focusable set-tarrow d" data-arrow={id} data-focus={`pt-${id}-d`} aria-label={t("sa_settings_row_menu_move_down")} {...arrowProps(1)}><SIcon name="CHEVRON_DOWN" size={22} /></button> : null}
@@ -882,10 +901,10 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
   layout: [{ h: "sa_settings_part_navigation", first: true }, "design", "navigation", "live_layout", "live_opens_in", "tab_CH_NAV",
     { h: "sa_settings_part_lists" }, "tab_PANEL_WIDTH", "browsing_lists", "tab_CONTENT_MENUS", "tab_WEATHER",
     { h: "sa_settings_part_categories" }, "cat_all", "cat_archive",
-    { h: "sa_settings_part_channels_list" }, "vp_channel_numbers", "vp_number_on_logo", "vp_days_look", "vp_days_color", "vp_number_per_group", "vp_live_preview", "vp_open_now", "vp_panel_dwell", "vp_preview_audio", "vp_preview_size", "vp_columns", "vp_channel_view", "vp_channel_rows", "vp_list_wrap",
-    { h: "groupRecent" }, "cat_recent", "vp_recents", "recent_clear"],
+    { h: "sa_settings_part_channels_list" }, "vp_channel_numbers", "vp_number_on_logo", "vp_big_program", "vp_days_look", "vp_days_color", "vp_number_per_group", "vp_live_preview", "vp_open_now", "vp_panel_dwell", "vp_preview_audio", "vp_preview_size", "vp_columns", "vp_channel_view", "vp_channel_rows", "vp_list_wrap",
+    { h: "groupRecent" }, "cat_recent", "vp_recents", "recent_limit", "recent_clear"],
   content: ["tab_CUSTOMIZE", "tab_SPORTS"],
-  player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_engine", "vp_external", "vp_mini", "vp_vod_buffer",
+  player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_engine", "vp_surround", "vp_external", "vp_mini", "vp_vod_buffer",
     { h: "sa_settings_vp_cat_controls" }, "vp_tiles_edit", "vp_clock", "clock_corner", "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha", "vp_info_clock", "vp_info_clock_place", "vp_info_first", "vp_info_stream", "vp_info_story", "vp_info_text", "vp_info_hide"],
   picture: [{ h: "sa_settings_vp_cat_picture", first: true }, "vp_zoom", "vp_reset_zoom", { h: "sa_settings_vp_cat_frame_rate" }, "vp_afr", "vp_afr_pause", "vp_afr_resolution"],
   live: [{ h: "sa_settings_vp_cat_live_tuning", first: true }, "vp_live_preview", "vp_panel_dwell", "vp_live_latency", "vp_latency_sources", "vp_zap_spinner", "vp_tune_timeout", "vp_tune_timeout_sources", "vp_user_agent", "vp_live_left_right", "vp_rewind_step"],

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { t } from "../i18n";
 import { note } from "./journal";
-import { FIRST_WAIT_MS, pictureCame, pictureWays, searchTmdb, setPostersClosed, WAIT_MS } from "./tmdbVia";
+import { loadPicture, searchTmdb, setPostersClosed } from "./tmdbVia";
 
 /*
  * The poster and the "what it is about" of a film or a series on air, from TMDB (Android 2.5.3 ProgrammeArtLookup.kt,
@@ -312,40 +312,28 @@ const CINEMA_ONE_WORD_POPULARITY = 4;
 /** Posters whose picture is here, and those that did not come with the time they failed. */
 const ready = new Set<string>();
 const failed = new Map<string, number>();
-const RETRY_MS = 10 * 60_000;
+/** One minute: a slip of the network is no reason to leave a poster out for the evening (it was ten). */
+const RETRY_MS = 60_000;
 /** So many failures in a row are the picture server itself: some providers' DNS answers 127.0.0.1 for it (#4269). */
 const DOWN_AFTER = 3;
 let misses = 0;
 let downUntil = 0;
 
-/** One try for the picture at [url]; an address that only hangs is given up after a while. */
-function fetchPicture(url: string, wait: number = WAIT_MS): Promise<boolean> {
-  return new Promise((done) => {
-    const img = new Image();
-    const id = setTimeout(() => done(false), wait);
-    img.onload = () => { clearTimeout(id); done(true); };
-    img.onerror = () => { clearTimeout(id); done(false); };
-    img.src = url;
-  });
-}
-
 /**
  * Fetches a poster's picture before anything makes room for it: the channel's logo gives way only to a picture that is
  * there, never to an empty plate. The address it came by (TMDB's, or SkMate's server where TMDB is closed), or null
- * when it does not come; TMDB is then left alone for ten minutes.
+ * when it does not come; it is then left alone for a minute.
  */
 export async function loadPoster(url: string, now: number = Date.now()): Promise<string | null> {
   if (ready.has(url)) return url;
   if (now < downUntil || now - (failed.get(url) ?? -RETRY_MS) < RETRY_MS) return null;
-  const ways = pictureWays(url, now);
-  for (const way of ways) {
-    if (!ready.has(way) && !await fetchPicture(way, way === ways[ways.length - 1] ? WAIT_MS : FIRST_WAIT_MS)) continue;
+  const way = await loadPicture(url, now);
+  if (way) {
     tally.shown++;
     misses = 0;
     failed.delete(url);
     if (ready.size >= CACHE_SIZE) ready.clear();
     ready.add(way);
-    pictureCame(way, now);
     setPostersClosed(false);
     return way;
   }
@@ -353,7 +341,7 @@ export async function loadPoster(url: string, now: number = Date.now()): Promise
   failed.set(url, now);
   tally.lost++;
   stopped("found, but its picture did not come, straight nor through skmate");
-  if (++misses >= DOWN_AFTER) { misses = 0; downUntil = now + RETRY_MS; setPostersClosed(true); note("poster", "no picture from TMDB, nor through skmate: left alone for ten minutes"); }
+  if (++misses >= DOWN_AFTER) { misses = 0; downUntil = now + RETRY_MS; setPostersClosed(true); note("poster", "no picture from TMDB, nor through skmate: left alone for a minute"); }
   return null;
 }
 
@@ -366,9 +354,7 @@ const SAMPLE = "/y6QnREbCTPmI4TvkqIsfydDjrns.jpg";
 export async function checkPosters(): Promise<void> {
   if (typeof navigator !== "undefined" && navigator.onLine === false) return;
   if (!await searchTmdb("movie?query=a")) { stopped("search: no answer, straight nor through skmate"); setPostersClosed(true); return; }
-  for (const way of pictureWays(`${IMAGE_BASE}/w92${SAMPLE}`)) {
-    if (await fetchPicture(way)) { pictureCame(way); downUntil = 0; setPostersClosed(false); return; }
-  }
+  if (await loadPicture(`${IMAGE_BASE}/w92${SAMPLE}`)) { downUntil = 0; setPostersClosed(false); return; }
   setPostersClosed(true);
 }
 

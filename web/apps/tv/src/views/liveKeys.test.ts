@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { liveJobRepeats, liveKeyFree, liveKeyIsCustom, liveKeyJob } from "./liveKeys";
+import { KEY_ACTIONS } from "./SettingsPages";
+import { PLAYER_TILES } from "../state/playerTiles";
+import { backLeaves, BY_LABEL, LIVE_JOB_TILES, liveJobRepeats, liveKeyFree, liveKeyIsCustom, liveKeyJob } from "./liveKeys";
 
 describe("live keys (Settings > Remote buttons)", () => {
   it("a key left alone does its usual job (Android: OK info, up next, down previous, left list, right history)", () => {
@@ -21,6 +23,12 @@ describe("live keys (Settings > Remote buttons)", () => {
     expect(liveKeyIsCustom(map, "up")).toBe(false); // the usual job chosen again is not custom
     expect(liveKeyJob(map, "left")).toBe("list");
   });
+  it("every action offered is one the player knows, and a button's action names a button there is (#4736, #4737)", () => {
+    expect(KEY_ACTIONS.filter((k) => !BY_LABEL[k])).toEqual([]);
+    expect(Object.keys(BY_LABEL).filter((k) => !(KEY_ACTIONS as string[]).includes(k))).toEqual(["backUsual"]); // Back's own usual job, offered for Back alone
+    expect(Object.values(LIVE_JOB_TILES).filter((id) => !PLAYER_TILES.some((x) => x.id === id))).toEqual([]);
+    expect(liveKeyJob({ down: "navSettings" }, "down")).toBe("settings");
+  });
   it("applies with the controls hidden, and on the info for OK and the sideways arrows only", () => {
     expect(liveKeyFree(false, "info", "up")).toBe(true);
     expect(liveKeyFree(true, "info", "ok")).toBe(true);
@@ -28,6 +36,15 @@ describe("live keys (Settings > Remote buttons)", () => {
     expect(liveKeyFree(true, "info", "up")).toBe(false);
     expect(liveKeyFree(true, "tiles", "ok")).toBe(false);
     expect(liveKeyFree(true, "seek", "left")).toBe(false);
+  });
+  it("Back does the job it was given, and still leaves when pressed twice in a row (#4927)", () => {
+    expect(liveKeyJob({}, "back")).toBe("leave");
+    expect(backLeaves({}, 0, 100_000)).toBe(true);
+    const map = { back: "sa_settings_live_key_action_list" };
+    expect(liveKeyJob(map, "back")).toBe("list");
+    expect(backLeaves(map, 0, 100_000)).toBe(false);
+    expect(backLeaves(map, 99_000, 100_000)).toBe(true);
+    expect(liveKeyFree(true, "info", "back")).toBe(false);
   });
   it("a held key repeats only for zapping and rewinding", () => {
     expect(liveJobRepeats("next")).toBe(true);

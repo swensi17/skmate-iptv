@@ -124,7 +124,7 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
     return (
       <>
         <button
-          class={`st-focusable ltile${props.previewing ? " previewing" : ""}`} data-focus={`ch-${channel.id}`}
+          class={`st-focusable ltile${on ? " has-prog" : ""}${props.previewing ? " previewing" : ""}`} data-focus={`ch-${channel.id}`}
           onClick={() => props.onOpen(channel)}
           onFocus={() => { setLit(true); props.onFocus?.(channel); }}
           onBlur={() => { setLit(false); cancel(); }}
@@ -152,7 +152,7 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
     return (
       <>
         <button
-          class={`st-focusable st-row lrow${props.index === 0 ? " st-row-first" : ""}${props.opened ? " opened" : ""}${channel.catchupDays ? " has-days" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`ch-${channel.id}`}
+          class={`st-focusable st-row lrow${ui.program && (on || !settled) ? " has-prog" : ""}${props.index === 0 ? " st-row-first" : ""}${props.opened ? " opened" : ""}${channel.catchupDays ? " has-days" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`ch-${channel.id}`}
           {...(compact ? holdProps(() => { cancel(); setLayer("menu"); }) : {})}
           onClick={() => { if (holdSpent()) return; props.onOpen(channel); }}
           onFocus={() => { setLit(true); props.onFocus?.(channel); }}

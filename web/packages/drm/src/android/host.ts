@@ -32,7 +32,7 @@ export function makeAndroidHost(send: (text: string) => void, on: { key(k: KeyNa
   let prefs: string | null = null;
   let asked: { id: string; done: (list: readonly DrmProgramme[]) => void } | null = null;
   let n = 0;
-  let size = 1;
+  let size = 1, popup = 1;
   let onDetails: { n: number; done: (d: DrmDetails) => void } | null = null;
   let onTracks: { n: number; done: (l: readonly DrmTrack[]) => void } | null = null;
   let onZoom: { n: number; done: (name: string) => void } | null = null;
@@ -76,7 +76,7 @@ export function makeAndroidHost(send: (text: string) => void, on: { key(k: KeyNa
       case "zoom": if (onZoom && onZoom.n === m.n) onZoom.done(m.name); return;
       case "key": on.key(m.key, m.down, m.repeat); return;
       case "suspend":
-        if (m.text && m.text !== size) { size = m.text; tell("look"); }
+        if ((m.text || size) !== size || (m.popup || popup) !== popup) { size = m.text || size; popup = m.popup || popup; tell("look"); }
         on.suspend(m.on);
         return;
       default:
@@ -107,7 +107,7 @@ export function makeAndroidHost(send: (text: string) => void, on: { key(k: KeyNa
     favorite: (id) => out({ t: "favorite", id }), playlist: (id) => out({ t: "playlist", id }), reload: () => out({ t: "reload" }),
     loadPrefs: () => prefs, savePrefs(text) { prefs = text; out({ t: "prefs", text }); },
     language: () => (hello ? hello.language : "en"),
-    text: () => size,
+    text: () => size, popup: () => popup,
     colours: true,
     settings: (page) => out({ t: "settings", page }), leave: () => out({ t: "leave" }), exit: () => out({ t: "exit" }),
     ready: () => out({ t: "ready" }), failed: (message) => out({ t: "failed", message }),

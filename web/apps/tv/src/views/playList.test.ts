@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Channel } from "@skmate/core";
 import { favKey } from "../state/favorites";
-import { keepPlayList, startupList } from "./LiveView";
+import { keepPlayList, leavePlace, livePlace, startupList } from "./LiveView";
 
 const ch = (id: string, group: string): Channel => ({ id, name: id, group, url: id }) as Channel;
 const all = [ch("a", "News"), ch("b", "News"), ch("c", "Kids")];
@@ -21,5 +21,19 @@ describe("the list the last channel was watched from", () => {
     keepPlayList(all[1]!, [all[1]!, all[2]!], all, favs, []);
     keepPlayList(all[1]!, [all[1]!], all, favs, []);
     expect(startupList(all[1]!, all, favs, [])).toBe(all);
+  });
+});
+
+describe("the place the channels screen opens on after the player", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it("is a list that shows the channel, also when its group is hidden (#4857)", () => {
+    keepPlayList(all[0]!, all, all, new Set(), []);
+    vi.stubGlobal("localStorage", { getItem: (k: string) => (k.startsWith("skmate.liveCategories") ? JSON.stringify({ hidden: ["Kids"], order: [] }) : null), setItem: () => undefined });
+    leavePlace(all[2]!, all, favs, []);
+    expect(livePlace()).toMatchObject({ group: "~fav", channel: "c" });
+    leavePlace(all[0]!, all, new Set(), []);
+    expect(livePlace()).toMatchObject({ group: "~all", channel: "a" });
+    leavePlace(all[2]!, all, new Set(), [all[2]!]);
+    expect(livePlace()).toMatchObject({ group: "~recent", channel: "c" });
   });
 });

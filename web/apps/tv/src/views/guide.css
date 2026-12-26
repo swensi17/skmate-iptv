@@ -35,7 +35,7 @@
 :root[data-theme="light"] .gd-syn { color: var(--st-body); }
 
 /* ===== The grid: day, ruler (y 434), rows from 482 ===== */
-.gd-day { position: absolute; left: 59.2px; top: 434px; width: 354px; font-size: 19px; font-weight: 700; line-height: 1.27; color: var(--st-blue);
+.gd-day { text-align: left; position: absolute; left: 59.2px; top: 434px; width: 354px; font-size: 19px; font-weight: 700; line-height: 1.27; color: var(--st-blue);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gd-ruler { position: absolute; left: 421.2px; top: 434px; width: 1249.2px; height: 40px; }
 .gd-mark { position: absolute; left: 0; top: 4px; font-size: 18px; font-weight: 700; line-height: 22px; color: var(--st-muted);
@@ -45,7 +45,7 @@
 .gd-nowline { position: absolute; left: 0; top: 472px; bottom: 0; width: 3px; border-radius: 1.5px; background: var(--st-blue);
   box-shadow: 0 0 14px var(--st-blue); pointer-events: none; z-index: 2; }
 
-.gd-labels { position: absolute; left: 43.2px; top: 482px; width: 378px; height: 490px; overflow: hidden; contain: strict; }
+.gd-labels { position: absolute; left: 43.2px; top: 482px; width: 378px; height: 468px; overflow: hidden; contain: strict; }
 .gd-plane { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
 .gd-label { position: absolute; left: 0; width: 378px; height: 60px; box-sizing: border-box; display: flex; align-items: center; padding: 0 12px 0 8px; cursor: pointer; }
 .gd-num { flex: none; margin-right: 12px; font-size: 20px; font-weight: 700; color: var(--st-dim); font-variant-numeric: tabular-nums;
@@ -60,10 +60,10 @@
 .gd-label.sel .gd-num, .gd-label.sel .gd-name { color: var(--st-blue); }
 
 /* The strips: 40 wider than the timeline, as Android clips them. The element itself holds the focus of the grid. */
-.gd-view { position: absolute; left: 421.2px; top: 482px; width: 1289.2px; height: 490px; overflow: hidden; outline: none; contain: strict; }
+.gd-view { position: absolute; left: 421.2px; top: 482px; width: 1289.2px; height: 468px; overflow: hidden; outline: none; contain: strict; }
 .gd-row { position: absolute; left: 0; width: 0; height: 60px; }
 /* The strips' left edge fades into the page (a still layer; the page colour of each theme, no variables for the light build). */
-.gd-fade { position: absolute; left: 421.2px; top: 482px; width: 18px; height: 490px; z-index: 1; pointer-events: none;
+.gd-fade { position: absolute; left: 421.2px; top: 482px; width: 18px; height: 468px; z-index: 1; pointer-events: none;
   background: linear-gradient(to right, #232629, rgba(35, 38, 41, 0)); }
 :root[data-theme="light"] .gd-fade { background: linear-gradient(to right, #fbfaf9, rgba(251, 250, 249, 0)); }
 :root[data-black] .gd-fade { background: linear-gradient(to right, #000000, rgba(0, 0, 0, 0)); }

@@ -3,13 +3,19 @@
  * job the viewer gave OK and the arrows on a channel. The page stores the label key of the chosen action per key
  * (`ok`, `up`, `down`, `left`, `right`); a key left alone does what it always did.
  */
-export type LiveKeyName = "ok" | "up" | "down" | "left" | "right";
-export type LiveJob = "info" | "list" | "history" | "next" | "previous" | "last" | "rewind" | "forward" | "pause" | "describe" | "restart" | "archive" | "guide" | "nothing";
+export type LiveKeyName = "ok" | "up" | "down" | "left" | "right" | "back";
+export type LiveJob = "info" | "list" | "history" | "next" | "previous" | "last" | "rewind" | "forward" | "pause" | "describe" | "restart" | "archive" | "guide" | "nothing"
+  | "live" | "settings" | "favorite" | "audio" | "subtitles" | "aspect" | "multiview" | "sleep" | "exit" | "leave";
 
-/** LiveKeyMap.defaultFor: OK info, ▲ next channel, ▼ previous channel, ◀ the list, ▶ the history. */
-export const LIVE_KEY_DEFAULT: Record<LiveKeyName, LiveJob> = { ok: "info", up: "next", down: "previous", left: "list", right: "history" };
+/** The jobs that press a button of the player (state/playerTiles.ts). */
+export const LIVE_JOB_TILES: Partial<Record<LiveJob, string>> = {
+  settings: "tb-settings", favorite: "tb-fav", audio: "tb-audio", subtitles: "tb-subs", aspect: "tb-aspect", multiview: "tb-mv", sleep: "tb-sleep", exit: "tb-exit",
+};
 
-const BY_LABEL: Record<string, LiveJob> = {
+/** LiveKeyMap.defaultFor: OK info, ▲ next channel, ▼ previous channel, ◀ the list, ▶ the history, Back out to the channels. */
+export const LIVE_KEY_DEFAULT: Record<LiveKeyName, LiveJob> = { ok: "info", up: "next", down: "previous", left: "list", right: "history", back: "leave" };
+
+export const BY_LABEL: Record<string, LiveJob> = {
   sa_settings_live_key_action_info: "info",
   sa_settings_live_key_action_list: "list",
   sa_settings_live_key_action_history: "history",
@@ -24,6 +30,17 @@ const BY_LABEL: Record<string, LiveJob> = {
   sa_settings_live_key_action_archive: "archive",
   sa_settings_live_key_action_guide: "guide",
   sa_settings_live_key_action_nothing: "nothing",
+  // Named as the buttons they press.
+  tbGoLive: "live",
+  navSettings: "settings",
+  tbFavorite: "favorite",
+  pfAudio: "audio",
+  pfSubtitles: "subtitles",
+  tbAspect: "aspect",
+  tbMultiview: "multiview",
+  tbSleep: "sleep",
+  sa_common_exit: "exit",
+  backUsual: "leave",
 };
 
 /** What the viewer chose for [key] (the key's usual job when nothing, or something unknown, is stored). */
@@ -41,6 +58,7 @@ export function liveKeyIsCustom(map: Record<string, string> | undefined, key: Li
  * the sideways arrows (▲ ▼ move through the controls there). The timeline and the tiles keep their keys.
  */
 export function liveKeyFree(shown: boolean, step: "info" | "seek" | "tiles", key: LiveKeyName): boolean {
+  if (key === "back") return !shown; // on the controls it puts them away
   return !shown || (step === "info" && key !== "up" && key !== "down");
 }
 
@@ -48,3 +66,8 @@ export function liveKeyFree(shown: boolean, step: "info" | "seek" | "tiles", key
 export function liveJobRepeats(job: LiveJob): boolean {
   return job === "next" || job === "previous" || job === "rewind" || job === "forward";
 }
+
+/** Back given a job of its own still leaves the player: pressed again this soon after the last Back, it always does (#4927). */
+export const BACK_TWICE_MS = 2500;
+export const backLeaves = (map: Record<string, string> | undefined, last: number, now: number): boolean =>
+  liveKeyJob(map, "back") === "leave" || now - last < BACK_TWICE_MS;

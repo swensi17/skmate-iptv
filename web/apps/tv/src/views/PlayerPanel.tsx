@@ -6,6 +6,7 @@ import { createPortal } from "@skmate/ui";
 import { groupsOf, type Channel } from "@skmate/core";
 import { streamWarmer, WARM_REST_MS } from "@skmate/player";
 import { loadCategories, withoutHidden } from "../state/categories";
+import { channelNumbers } from "../state/channelNumbers";
 import { followList } from "../state/followList";
 import type { Programme } from "@skmate/epg";
 import { focusFirst, Icon, isBack, memoRow, runGate, useSettled, VirtualList, type IconName } from "@skmate/ui";
@@ -17,6 +18,7 @@ import { ChannelLogo } from "./ChannelLogo";
 import { CountdownRing, useDwell, useTick } from "./PlayerChrome";
 import { useProgrammeArt, type ArtSettings, type ProgrammeArt } from "../state/tmdb";
 import { PosterViewer, ProgDetails } from "./ProgrammeArt";
+import { hasLines } from "./dayLines";
 import { GuideSide } from "./GuideSide";
 import { categoryList, rememberLivePlace } from "./LiveView";
 import { GroupIcon } from "./GroupIcon";
@@ -31,7 +33,6 @@ import { useFocusInside } from "./focusInside";
 import { Marquee, PlaylistCorner, Title } from "./ChannelRow";
 import { markOf } from "../state/playlistMark";
 import { clock } from "../time";
-import { PanelGuide, scheduleLines, UNDER_HEAD } from "./Schedule";
 import { Ticks } from "./Spinner";
 import { focusSurvivor, rowsAround } from "../state/hideFocus";
 import "./player.css";
@@ -133,7 +134,8 @@ export function PlayerPanel(p: {
   /** The 3-2-1 on a row ran out: it plays in the corner, the panel stays. */
   onPreview: (c: Channel, list: readonly Channel[]) => void;
   /** Back: the panel closes. */
-  onDismiss: () => void;
+  /** [byBack]: closed with the Back key, not by an arrow or the cross. */
+  onDismiss: (byBack?: boolean) => void;
   onGo: (to: Go) => void;
   onSettings: () => void;
   /** Settings › channel list loops: ▼ on the last channel goes to the first. */
@@ -271,7 +273,7 @@ export function PlayerPanel(p: {
   // With the preview off (the default) the picture stays on its channel however long the cursor rests: no countdown. OK on another
   // channel puts it in the picture (the panel stays), OK on the channel in the picture closes the panel.
   // The same number as on the channels screen (the place in the whole playlist), or the place in this list when that is chosen.
-  const numberOf = useMemo(() => new Map(p.catalog.map((c, i) => [c.id, i + 1] as const)), [p.catalog]);
+  const numberOf = channelNumbers(p.catalog);
   const perGroup = loadSettings().numberPerGroup === true;
   const dwell = useDwell(focused?.id ?? null, !history && p.preview && p.dwell === true && listActive && !!focused && focused.id !== p.playing.id,
     CHANNEL_QUIET_MS, () => { if (focused) p.onPreview(focused, list); });
@@ -281,60 +283,22 @@ export function PlayerPanel(p: {
     return () => streamWarmer.forget();
   }, [focused?.id, listActive]);
 
-  // ---- Under the picture (2.5.3): the focused channel once it rests (120 ms the name, 250 ms its day), the poster
-  // and story of a film or series on it (TMDB), and its guide with the archive's aired programmes above what is on.
+  // ---- Under the picture (2.5.3): the focused channel once it rests (120 ms), its programme with its poster and story.
   const [head, setHead] = useState<Channel | null>(p.playing);
-  const [day, setDay] = useState<Channel | null>(p.playing);
   // A held ▲ ▼: a step takes a slow TV about as long as the 120 ms, so every row passed drew its programme, asked for its
-  // story and poster. While steps follow each other closely both wait until the list stands still.
+  // story and poster. While steps follow each other closely it waits until the list stands still.
   const movedAt = useRef(0);
   useEffect(() => {
     if (!focused) return;
     const t = Date.now(), running = t - movedAt.current < RUN_MS;
     movedAt.current = t;
-    const offs: Array<() => void> = [];
-    const still = (f: () => void) => () => { offs.push(runGate.wait(f)); };
-    const a = setTimeout(still(() => setHead(focused)), head ? (running ? RUN_MS : 120) : 0);
-    const b = setTimeout(still(() => setDay(focused)), running ? RUN_MS + 130 : 250);
-    return () => { clearTimeout(a); clearTimeout(b); offs.forEach((f) => f()); };
+    let off: (() => void) | undefined;
+    const id = setTimeout(() => { off = runGate.wait(() => setHead(focused)); }, head ? (running ? RUN_MS : 120) : 0);
+    return () => { clearTimeout(id); off?.(); };
   }, [focused?.id]);
-  const dayItems = day ? data.of(day.id) : null;
-  const lines = useMemo(() => (day && head && day.id === head.id && dayItems ? scheduleLines(day, dayItems, Date.now()) : null),
-    [day?.id, head?.id, dayItems, Math.floor(now / 60_000)]);
-  const onAirLine = lines?.find((l) => l.start <= now && now < l.stop) ?? null;
-  const art = useProgrammeArt(onAirLine?.title, p.art);
-  const onAirIndex = lines ? Math.max(0, lines.findIndex((l) => now < l.stop)) : 0;
-  // The guide starts at the programme before what is on; ▲ at its top brings earlier ones from the archive.
-  const [first, setFirst] = useState(0);
-  // What is focused under the picture: the poster, a line (its index in [lines]), or nothing (the list has the focus).
-  const [uAt, setUAt] = useState<"poster" | number | null>(null);
-  // Not under a cursor that stands on a line: a programme that ended meanwhile took an earlier line away from under it.
-  useEffect(() => { if (typeof uAt !== "number") setFirst(Math.max(0, onAirIndex - 1)); }, [head?.id, lines?.length]);
   const [big, setBig] = useState<ProgrammeArt | null>(null);
-  // Where the list under the picture is scrolled: by the focused line, to the top on the poster; it stays while focus
-  // is back in the channels (Android keeps its list state), and a new channel starts at the top.
-  const [view, setView] = useState<number | null>(null);
-  useEffect(() => { if (typeof uAt === "number") setView(uAt); else if (uAt === "poster") setView(null); }, [uAt]);
-  useEffect(() => { setView(null); }, [head?.id]);
-  const under = useRef({ uAt, big, first, lines, art, onAirIndex });
-  under.current = { uAt, big, first, lines, art, onAirIndex };
-  useEffect(() => {
-    if (uAt === null || big) return;
-    document.querySelector<HTMLElement>(`.tp-under [data-ug="${uAt}"]`)?.focus();
-  }, [uAt, first, art, big]);
-  // A poster that went (another programme, TMDB switched off) takes its focus with it, to the line under it.
-  useEffect(() => {
-    if (!art && uAt === "poster") setUAt(lines && lines.length > 0 ? onAirIndex : null);
-    if (!art) setBig(null);
-  }, [art]);
-  const toList = () => { setUAt(null); if (focused) focusFirst(document, `pc-${focused.id}`); };
-  const pickLine = (i: number) => {
-    const l = lines?.[i];
-    if (!l || !head) return;
-    if (l.archive) p.onArchive(head, l.archive, list);
-    else if (l.start <= Date.now() && Date.now() < l.stop) pick(head);
-    else if (l.start > Date.now()) { const x = dayItems?.find((y) => y.start === l.start); if (x) p.onUpcoming?.(head, x, list); } // a reminder, as in the guide beside
-  };
+  const poster = useRef(false);
+  poster.current = big !== null;
 
   // Categories: the playing list's category focused first. 2.6.9 (#667): resting ~300 ms on another shows its channels
   // beside at once, the categories staying open and the picture playing on; OK or ▶ go into the list.
@@ -390,39 +354,12 @@ export function PlayerPanel(p: {
       }
       if ((document.activeElement as HTMLElement | null)?.closest?.(".card-stops")) return; // the card takes its own keys
       if (guideOpen.current) return; // the programme column takes its own keys
-      const u = under.current;
       // The poster over the whole screen: nothing behind it moves; OK or Back closes it, back on the poster.
-      if (u.big) {
+      if (poster.current) {
         if (left || right || up || down || ok || back) {
           e.stopPropagation(); e.preventDefault();
           if ((ok || back) && !e.repeat) setBig(null);
         }
-        return;
-      }
-      // Under the picture: ◀ back to the list, ▲ ▼ through the guide, OK plays the line or opens the poster.
-      if (u.uAt !== null && !menuOpen && !catsOpen) {
-        if (!left && !right && !up && !down && !ok && !back) return;
-        e.stopPropagation();
-        e.preventDefault();
-        if (back) { p.onDismiss(); return; }
-        if (left) { toList(); return; }
-        if (right) return;
-        const L = u.lines ?? [];
-        if (u.uAt === "poster") {
-          // ▼ to the line right under the poster: what is on, or the first of the earlier ones brought in above it.
-          if (down && L.length > 0) setUAt(u.first === Math.max(0, u.onAirIndex - 1) ? u.onAirIndex : u.first);
-          else if (ok && !e.repeat && u.art) setBig(u.art);
-          return;
-        }
-        const i = u.uAt;
-        if (up) {
-          if (i === u.first && u.first > 0) { setFirst(u.first - 1); setUAt(u.first - 1); }
-          else if (i > u.first) setUAt(i - 1);
-          else if (u.art) setUAt("poster");
-          return;
-        }
-        if (down) { if (i < L.length - 1) setUAt(i + 1); return; }
-        if (ok && !e.repeat) pickLine(i);
         return;
       }
       // OK on a channel: a press tunes it on release, a hold opens its programme with the archive (#761, #768).
@@ -464,12 +401,12 @@ export function PlayerPanel(p: {
         setFocused(list.find((c) => c.id === p.playing.id) ?? focused);
         return;
       }
-      if (back) { p.onDismiss(); return; }
+      if (back) { p.onDismiss(true); return; }
       if (left) { if (history) p.onDismiss(); else { setCatFocus(catKey); setCatsOpen(true); } return; }
       // ▶ in the list: the channel's programme with the archive's days, as on the channels screen (#735).
       if (right && !e.repeat && focused) {
         // No programme for this channel: ▶ goes straight to the card beside, not into an empty column (Android 2.7.2).
-        if (data.of(focused.id).length === 0) { focusFirst(document, "tc-0"); return; }
+        if (!hasLines(focused, data.of(focused.id))) { focusFirst(document, "tc-0"); return; }
         if (cols) setColActive(true); else setGuideCh(focused);
       }
     };
@@ -499,7 +436,6 @@ export function PlayerPanel(p: {
   const recordedAt = (c: Channel): number | null => (p.at != null && c.id === p.playing.id ? p.at : null);
   const underTop = dock.y + dock.h + 24;
   const underBox = { left: `${dock.x}px`, top: `${underTop}px`, width: `${dock.w}px` };
-  const listIndex = (c: Channel) => places.get(c.id) ?? -1;
   return (
     <div class={`tp${p.closing ? " out" : ""}${cols ? " tp-cols" : " tp-home"}${!cols && guideCh ? " tp-home-guide" : ""}${cols && colActive ? " tp-guide-on" : ""}`} role="dialog" aria-label={title}>
       {guideCh ? (
@@ -517,7 +453,7 @@ export function PlayerPanel(p: {
           onHide={(hide) => { const ids = rowsAround("pc-", menuCh.id); hide(); setMenuCh(null); setTimeout(() => focusSurvivor(ids), 30); }}
           onMove={movable ? () => { setMovingCh(menuCh); setMenuCh(null); } : undefined}
           onWatch={() => { setMenuCh(null); watchLive(menuCh); }}
-          onSchedule={() => { const c = menuCh; setMenuCh(null); setTimeout(() => { if (data.of(c.id).length === 0) { focusFirst(document, `pc-${c.id}`); return; } if (cols) setColActive(true); else setGuideCh(c); }, 30); }}
+          onSchedule={() => { const c = menuCh; setMenuCh(null); setTimeout(() => { if (!hasLines(c, data.of(c.id))) { focusFirst(document, `pc-${c.id}`); return; } if (cols) setColActive(true); else setGuideCh(c); }, 30); }}
         />
       ) : null}
       {movingCh ? createPortal(
@@ -539,7 +475,7 @@ export function PlayerPanel(p: {
           <div class="tp-hole" style={{ left: `${dock.x}px`, top: `${dock.y}px`, width: `${dock.w}px`, height: `${dock.h}px` }} />
           {p.loading ? <div class="tp-spin" style={{ left: `${dock.x}px`, top: `${dock.y}px`, width: `${dock.w}px`, height: `${dock.h}px` }}><div class="spinner"><Ticks /></div></div> : null}
           <div class={`tp-list tp-shift${catsOpen ? " narrow" : ""}`} style={{ transform: `translateX(${inset}px)` }}>
-            <div class="tp-title">{title}{phone() ? <button class="tp-close" aria-label={t("sa_settings_close")} onClick={p.onDismiss}><Icon name="close" size={22} /></button> : null}</div>
+            <div class="tp-title">{title}{phone() ? <button class="tp-close" aria-label={t("sa_settings_close")} onClick={() => p.onDismiss()}><Icon name="close" size={22} /></button> : null}</div>
             <div class="tp-rows">
               {list.length === 0 ? <div class="tp-none">{t("recentEmpty")}</div> : (
                 <VirtualList
@@ -552,7 +488,7 @@ export function PlayerPanel(p: {
                     return (
                       <PanelRow showPlaylist={catKey === "~fav" && !history} channel={c} index={i} number={perGroup || (catKey === "~fav" && !history) ? i + 1 : numberOf.get(c.id) ?? i + 1} now={now} playing={c.id === p.playing.id} opened={head?.id === c.id}
                         lit={lit && !colActive && guideCh === null} count={counting ? dwell.n : 0} countFrom={counting ? dwell.startedAt : 0}
-                        onFocus={() => { setFocused(c); setUAt(null); }} onClick={() => choose(c)} />
+                        onFocus={() => setFocused(c)} onClick={() => choose(c)} />
                     );
                   }}
                 />
@@ -568,13 +504,7 @@ export function PlayerPanel(p: {
             </div>
           ) : null}
           <div class="tp-under" style={underBox}>
-            {head ? <ProgCard channel={guideCh ?? head} prog={guideCh || colActive ? cardProg : null} now={recordedAt(guideCh ?? head) ?? now} art={p.art} onLeave={leaveCard} onPoster={setBig} /> : head ? (
-              <PanelGuide
-                channel={head} number={ui.numbers && listIndex(head) >= 0 ? listIndex(head) + 1 : null} now={now}
-                lines={lines} first={first} art={art} at={uAt} view={view} viewH={Math.max(UNDER_HEAD, 972 - underTop)}
-                onLine={(i) => { setUAt(i); pickLine(i); }} onPoster={() => { setUAt("poster"); if (art) setBig(art); }}
-              />
-            ) : null}
+            {head ? <ProgCard channel={guideCh ?? head} prog={guideCh || colActive ? cardProg : null} now={recordedAt(guideCh ?? head) ?? now} art={p.art} onLeave={leaveCard} onPoster={setBig} /> : null}
           </div>
         </div>
         {catsOpen ? (
@@ -616,7 +546,7 @@ function ProgCard({ channel, prog, now, art: artSettings, onLeave, onPoster }: {
     setDesc(p?.desc);
     if (p) data.describe(channel.id, p).then((d) => { if (live) setDesc(d); });
     return () => { live = false; };
-  }, [p?.start, channel.id]);
+  }, [p, channel.id]);
   if (!p) return <NoGuide />;
   const on = p.start <= now && now < p.stop;
   const done = on ? Math.max(0, Math.min(1, (now - p.start) / Math.max(1, p.stop - p.start))) : 0;
@@ -656,7 +586,7 @@ const PanelRow = memoRow(function PanelRow(p: {
   const settled = useSettled(); // a skeleton under a held ▲ ▼ (see runGate)
   const on = ui.program && settled ? data.nowNext(c.id, p.now) : { now: null, next: null, progress: 0 };
   return (
-    <button class={`st-row tp-row${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`pc-${c.id}`} onFocus={p.onFocus} onClick={p.onClick}>
+    <button class={`st-row tp-row${ui.program && (on.now || on.next || !settled) ? " has-prog" : ""}${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`pc-${c.id}`} onFocus={p.onFocus} onClick={p.onClick}>
       {/* The number on the logo's top right corner, as on the channels screen (one look for both lists). */}
       {ui.logos ? <span class="tp-row-logo">{settled ? <ChannelLogo channel={c} /> : <span class="logo-tile wait" />}{ui.numbers && ui.onLogo !== false ? <span class="lrow-num">{p.number}</span> : null}</span> : null}
       <span class="tp-row-text">

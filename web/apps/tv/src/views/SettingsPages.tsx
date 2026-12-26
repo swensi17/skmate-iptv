@@ -139,17 +139,18 @@ function ColorEnd({ label, css }: { label: string; css: string }) {
   return <span class="set-swatch-end"><i class="set-swatch sq" style={{ background: css }} /><span class="set-hex blue">{label}</span><span class="set-chev">›</span></span>;
 }
 
-const KEY_ACTIONS: Key[] = [
+export const KEY_ACTIONS: Key[] = [
   "sa_settings_live_key_action_info", "sa_settings_live_key_action_list", "sa_settings_live_key_action_history", "sa_settings_live_key_action_next",
   "sa_settings_live_key_action_previous", "sa_settings_live_key_action_last", "sa_settings_live_key_action_rewind", "sa_settings_live_key_action_forward",
   "sa_settings_live_key_action_pause", "sa_settings_live_key_action_describe", "sa_settings_live_key_action_archive", "sa_settings_live_key_action_guide",
-  "sa_settings_live_key_action_restart", "sa_settings_live_key_action_nothing",
+  "sa_settings_live_key_action_restart", "tbGoLive", "navSettings", "tbFavorite", "pfAudio", "pfSubtitles", "tbAspect", "tbMultiview", "tbSleep", "sa_common_exit",
+  "sa_settings_live_key_action_nothing",
 ];
 /** The usual action of each key on a channel (LiveKeyLabels.kt): OK info, ▲ ▼ next/previous, ◀ ▶ list/history. */
 const LIVE_KEYS: Array<[string, Key, Key]> = [
   ["ok", "sa_settings_live_key_ok", "sa_settings_live_key_action_info"], ["up", "sa_settings_live_key_up", "sa_settings_live_key_action_next"],
   ["down", "sa_settings_live_key_down", "sa_settings_live_key_action_previous"], ["left", "sa_settings_live_key_left", "sa_settings_live_key_action_list"],
-  ["right", "sa_settings_live_key_right", "sa_settings_live_key_action_history"],
+  ["right", "sa_settings_live_key_right", "sa_settings_live_key_action_history"], ["back", "wizBack", "backUsual"],
 ];
 /**
  * The factory assignments of the free remote buttons (RemoteShortcuts.kt RemoteShortcutBindings.defaults), in the order Android
@@ -184,7 +185,7 @@ export function ChNavPage({ s, set }: P) {
   useSheetBack(!!editing || !!skip, () => (skip ? backSkip() : back()));
   const editor = row ? (
       <EditorLayer title={tf("sa_settings_live_keys_choose", t(row[1]))}>
-        <ChoiceList idPrefix="key" value={s.liveKeys[row[0]] ?? row[2]} options={KEY_ACTIONS.map((k) => ({ value: k as string, label: t(k) }))}
+        <ChoiceList idPrefix="key" value={s.liveKeys[row[0]] ?? row[2]} options={(row[0] === "back" ? ["backUsual" as Key, ...KEY_ACTIONS] : KEY_ACTIONS).map((k) => ({ value: k as string, label: t(k) }))}
           onPick={(v) => { const next = { ...s.liveKeys }; if (v === row[2]) delete next[row[0]]; else next[row[0]] = v; set({ liveKeys: next }); back(); }} onClose={back} />
       </EditorLayer>
   ) : null;
@@ -197,13 +198,13 @@ export function ChNavPage({ s, set }: P) {
     </EditorLayer>
   ) : null;
   const custom = Object.keys(s.liveKeys).length > 0;
-  const keyIcon = (k: string) => (k === "ok" ? "CHECK" : k === "up" ? "CHEVRON_UP" : k === "down" ? "CHEVRON_DOWN" : k === "left" ? "CHEVRON_LEFT" : "CHEVRON");
+  const keyIcon = (k: string) => (k === "ok" ? "CHECK" : k === "up" ? "CHEVRON_UP" : k === "down" ? "CHEVRON_DOWN" : k === "left" || k === "back" ? "CHEVRON_LEFT" : "CHEVRON");
   return (
     <>{editor}{skipEditor}<Lines items={[
       { h: "sa_settings_live_keys", first: true },
       ...LIVE_KEYS.map(([k, title, usual]): Line => ({
         id: `k-${k}`, icon: keyIcon(k), title: t(title),
-        line: s.liveKeys[k] ? t(s.liveKeys[k] as Key) : tf("sa_settings_live_key_default", t(usual)), onOk: () => setEditing(k),
+        line: s.liveKeys[k] ? `${t(s.liveKeys[k] as Key)}${k === "back" ? ` · ${t("backHint")}` : ""}` : tf("sa_settings_live_key_default", t(usual)), onOk: () => setEditing(k),
       })),
       ...(custom ? [{ id: "k-reset", icon: "REFRESH", title: t("sa_settings_live_keys_reset"), line: t("sa_settings_live_keys_reset_description"), onOk: () => set({ liveKeys: {} }) } as Line] : []),
       { id: "k-on", icon: "CH_NAV", title: t("sa_settings_remote_shortcuts_enabled"), line: t("sa_settings_line_remote_shortcuts_on"), end: <Toggle on={s.chNav} />, onOk: () => set({ chNav: !s.chNav }) },

@@ -5,8 +5,9 @@
  * IndexedDB), so a new release is never opened from the web site: its files are fetched once, checked (size and
  * SHA-256 against update.json), kept in IndexedDB and run here, under the same address.
  *
- * - Start: the newest build kept here that is not known bad, else the build inside the package. No network is waited
- *   for. A build that fails to start twice, or did not hold for HOLD_MS twice, is dropped for the one before it.
+ * - Start: the newest build kept here, else the one before it, else the build inside the package. No network is waited
+ *   for. A store that reads slowly is waited for while it goes on, and takes nothing away when it does not: the next
+ *   start tries the same build again. Files found missing or a build that does not start are fetched and checked anew.
  * - Later, quietly: update.json is read; a newer build this shell can run is fetched, checked and kept as the next
  *   start's candidate. Never in the middle of watching.
  * - At most two builds are kept (the one running and the one before it); "Updated to X.Y.Z" is told once, by the app.
@@ -25,12 +26,18 @@
   var DB = "skmate-ota";
   var HOLD_MS = 20000;
   var CHECK_AFTER_MS = 8000;
-  /** How long the kept build may take to be read back before the package's own build starts instead. */
-  var KEPT_MS = 15000;
-  /** A kept build that could not be read back (storage, not the build itself) is let go this many times before it is given up. */
-  var MISSES = 3;
-  /** A build whose start failed gets one more: a TV short of memory fails a good one now and then. */
-  var STRIKES = 2;
+  /** A store that says nothing for this long is given up for this start; while files keep coming it is waited for. */
+  var SILENCE_MS = 30000;
+  /** The same for the build before, when the first one's reading stopped. */
+  var NEXT_SILENCE_MS = 10000;
+  /** The longest wait in all. */
+  var READ_MAX_MS = 120000;
+  /** Starts of a new build cut off before it held (no word from the page: a crash, the power); then every second start is the build before it. */
+  var TRIES = 4;
+  /** Starts in a row that ended while the build was still being read; then one start goes without it. */
+  var READS = 4;
+  /** Failed starts after which the files are fetched and checked anew, and after which the build itself is to blame. */
+  var STRIKES = 2, GIVE_UP = 4;
   /** An address that says nothing (a network that drops the request) gives way to the next one. */
   var MANIFEST_MS = 15000;
   var FILE_MS = 300000;
@@ -82,6 +89,15 @@
       r.onload = function () { ok(String(r.result)); };
       r.onerror = function () { no(r.error); };
       r.readAsText(b);
+    });
+  }
+  /** Whether a kept file is still what the manifest says. */
+  function whole(b, sum) {
+    return new Promise(function (ok) {
+      var r = new FileReader();
+      r.onload = function () { ok(sha256(r.result) === sum); };
+      r.onerror = function () { ok(false); };
+      r.readAsArrayBuffer(b);
     });
   }
   /** GET [url] as "json" or "buffer": null for an answer that is not 200, a rejection for no answer in time. */
@@ -151,36 +167,45 @@
     } catch (e) { /* storage off */ }
   }
 
-  /** Which kept build to start: the candidate on its first two tries, else the one that held. Null: the package's own. */
-  function pick(s) {
-    if (s.candidate && s.tries < 2 && s.bad.indexOf(s.candidate.build) < 0) return { build: s.candidate, trial: true };
-    if (s.current && s.bad.indexOf(s.current.build) < 0) return { build: s.current, trial: false };
-    if (s.previous && s.bad.indexOf(s.previous.build) < 0) return { build: s.previous, trial: false };
-    return null;
+  function copy(s) { var o = {}; for (var k in s) o[k] = s[k]; return o; }
+  function is(b, build) { return !!b && b.build === build; }
+  /** The record of an older shell or app: what it held against its builds was mostly a slow store ([fresh]: seen for the first time). */
+  function tidy(s, fresh) {
+    var o = copy(s);
+    if (!o.bad || !o.bad.slice || fresh) o.bad = [];
+    if (typeof o.tries !== "number" || fresh) o.tries = 0;
+    if (fresh) { delete o.missed; delete o.failed; }
+    if (o.candidate && o.current && o.candidate.build <= o.current.build) {
+      if (o.candidate.build < o.current.build && (!o.previous || o.previous.build === o.current.build)) o.previous = o.candidate;
+      o.candidate = null; o.tries = 0;
+    }
+    return o;
+  }
+  /** The kept builds newer than the package's [own], in the order they are tried: the candidate, the one in use, the one before it. */
+  function order(s, own) {
+    var out = [];
+    function add(b, trial) {
+      if (!b || b.build <= own || s.bad.indexOf(b.build) >= 0 || is(s.broken, b.build)) return;
+      if (!out.some(function (x) { return x.build.build === b.build; })) out.push({ build: b, trial: trial });
+    }
+    if (s.tries < TRIES) add(s.candidate, true);
+    add(s.current, false);
+    add(s.previous, false);
+    return out;
   }
   /** The candidate held: it is the one in use, the one before it stays as the way back, the rest can go. */
   function promote(s) {
     if (!s.candidate) return s;
-    return { current: s.candidate, previous: s.current || s.previous, candidate: null, tries: 0, bad: s.bad, told: false };
+    var before = s.current && !is(s.broken, s.current.build) ? s.current : s.previous;
+    return { current: s.candidate, previous: before, candidate: null, tries: 0, bad: s.bad, told: false };
   }
-  /**
-   * The kept copy of a build could not be read (files missing, storage that did not answer in time): the build itself is
-   * not to blame, so the copy is let go and fetched again, and only after MISSES such starts is the build given up.
-   */
-  function miss(s, build) {
-    var n = s.missed && s.missed.build === build ? s.missed.n + 1 : 1;
-    if (n >= MISSES) return fail(s, build);
-    var f = fail(s, build);
-    f.bad = s.bad;
-    f.missed = { build: build, n: n };
-    return f;
-  }
-  /** A build's start failed: tried once more at the next start, and given up when that fails too. */
+  /** The kept files of a build are not whole: it keeps its place, is not started, and is fetched anew. */
+  function broke(s, build) { var o = copy(s); o.broken = { build: build }; return o; }
+  /** A build's start failed: tried again, then its files are checked and fetched anew, and only then is it given up. */
   function strike(s, build) {
-    var n = s.failed && s.failed.build === build ? s.failed.n + 1 : 1;
-    if (n >= STRIKES) return fail(s, build);
-    var o = {};
-    for (var k in s) o[k] = s[k];
+    var n = is(s.failed, build) ? s.failed.n + 1 : 1;
+    if (n >= GIVE_UP) return fail(s, build);
+    var o = n === STRIKES ? broke(s, build) : copy(s);
     o.failed = { build: build, n: n };
     return o;
   }
@@ -189,10 +214,19 @@
     var bad = s.bad.slice(-9);
     if (bad.indexOf(build) < 0) bad.push(build);
     var n = { current: s.current, previous: s.previous, candidate: s.candidate, tries: 0, bad: bad };
-    if (n.candidate && n.candidate.build === build) n.candidate = null;
-    if (n.current && n.current.build === build) { n.current = n.previous; n.previous = null; }
-    if (n.previous && n.previous.build === build) n.previous = null;
+    if (is(n.candidate, build)) n.candidate = null;
+    if (is(n.current, build)) { n.current = n.previous; n.previous = null; }
+    if (is(n.previous, build)) n.previous = null;
     return n;
+  }
+  /** The files of [m] are all here and checked: the next start's candidate, or the one in use whole again. */
+  function fetched(s, m) {
+    var o = copy(s);
+    if (is(o.broken, m.build)) delete o.broken;
+    if (is(o.current, m.build)) return o;
+    o.candidate = { build: m.build, version: m.version };
+    o.tries = 0;
+    return o;
   }
   /** Whether [m] (an update.json) is newer than what runs and is meant for this shell. */
   function wanted(m, s, running) {
@@ -200,8 +234,9 @@
     if ((m.minShell || 1) > SHELL) return false;
     if ((m.line === "old") !== OLD) return false; // a build of the other line (signed too) is never taken
     if (s.bad.indexOf(m.build) >= 0) return false;
-    // Closed twice before it held, the candidate is never picked again: it is fetched anew instead of standing in the way.
-    if (s.candidate && s.candidate.build >= m.build && s.tries < 2) return false;
+    if (is(s.broken, m.build)) return m.build > (running || 0); // its files are to be fetched anew
+    if (s.candidate && s.candidate.build >= m.build) return false;
+    if (s.current && s.current.build >= m.build) return false;
     return m.build > (running || 0);
   }
 
@@ -266,7 +301,7 @@
     return new Promise(function (ok, no) {
       var t = d.transaction("files", mode);
       var out = fn(t.objectStore("files"));
-      t.oncomplete = function () { ok(out && out.result !== undefined ? out.result : out); };
+      t.oncomplete = function () { ok(out ? out.result : undefined); }; // a file that is not there is undefined, never the request
       t.onerror = function () { no(t.error); };
       t.onabort = function () { no(t.error); };
     });
@@ -340,7 +375,7 @@
     });
   }
   /** The kept files of [build] as blob addresses, stylesheets and scripts pointed at their kept assets. */
-  function blobsOf(d, m) {
+  function blobsOf(d, m, beat) {
     var names = Object.keys(m.files);
     var urls = {};
     var plain = names.filter(function (n) { return !/\.(js|css)$/.test(n); });
@@ -351,6 +386,7 @@
         return getFile(d, m.build + "/" + n).then(function (b) {
           if (!b) throw new Error("missing " + n);
           return blobText(b).then(function (text) {
+            beat();
             urls[n] = URL.createObjectURL(new Blob([rewrite(text, urls)], { type: /\.css$/.test(n) ? "text/css" : "text/javascript" }));
           });
         });
@@ -361,6 +397,7 @@
     return Promise.all(plain.map(function (n) {
       return getFile(d, m.build + "/" + n).then(function (b) {
         if (!b) throw new Error("missing " + n);
+        beat();
         // Kept without a type: an svg from an untyped blob draws nothing (avatars), so name it.
         urls[n] = URL.createObjectURL(/\.svg$/.test(n) && b.type !== "image/svg+xml" ? new Blob([b], { type: "image/svg+xml" }) : b);
       });
@@ -399,69 +436,139 @@
   }
 
   // ---------- boot ----------
-  /**
-   * [p], or a failure after [ms]. A kept build that does not answer (IndexedDB on a TV whose storage is full: no
-   * success, no error, nothing) must not hold the start for ever: it counts as failed and the package's own build runs.
-   */
+  /** [p], or a failure after [ms]. */
   function inTime(p, ms, what) {
     return new Promise(function (ok, no) {
-      var t = setTimeout(function () { no(new Error(what || "kept build did not answer")); }, ms);
+      var t = setTimeout(function () { no(new Error(what || "no answer")); }, ms);
       p.then(function (v) { clearTimeout(t); ok(v); }, function (e) { clearTimeout(t); no(e); });
     });
   }
+  /**
+   * [job](beat), given up (e.slow) after [silence] ms without a beat or [max] in all. A store can say nothing at all, no
+   * success and no error (a TV whose storage is full), and must not hold the start for ever; one that is only slow is
+   * no reason to start an older version.
+   */
+  function patient(job, silence, max) {
+    return new Promise(function (ok, no) {
+      var t = 0;
+      function late() { clearTimeout(t); clearTimeout(all); var e = new Error("store silent"); e.slow = true; no(e); }
+      function beat() { clearTimeout(t); t = setTimeout(late, silence); }
+      var all = setTimeout(late, max);
+      beat();
+      job(beat).then(function (v) { clearTimeout(t); clearTimeout(all); ok(v); }, function (e) { clearTimeout(t); clearTimeout(all); no(e); });
+    });
+  }
+  /** A slow store: the name on the empty screen, so that the wait does not look like a hang. Returns what takes it away. */
+  function waiting() {
+    var box = null;
+    var t = setTimeout(function () {
+      box = root.document.createElement("div");
+      box.setAttribute("style", "position:fixed;left:0;top:45%;width:100%;text-align:center;color:#9aa0a6;font:32px sans-serif");
+      box.textContent = "SkMate IPTV\u2026";
+      root.document.body.appendChild(box);
+    }, 5000);
+    return function () { clearTimeout(t); if (box) { root.document.body.removeChild(box); box = null; } };
+  }
   function boot() {
     var store = root.localStorage;
-    var s = readState(store);
     var embedded = OLD ? root.__SKMATE_EMBEDDED_OLD__ : root.__SKMATE_EMBEDDED__;
-    var chosen = pick(s);
+    var fresh = false;
+    try { fresh = store.getItem(STATE + ".keeps") !== "1"; } catch (e) { /* storage off */ }
+    var s = tidy(readState(store), fresh);
     var running = embedded.build;
     /** The build being fetched now: its files are not swept away as leftovers. */
     var fetching = 0;
     var dbp = root.indexedDB ? db() : Promise.reject(new Error("no indexedDB"));
+    /** The store answered at all: when not, no other build can be read either. */
+    var open = false;
+    dbp.then(function () { open = true; }, function () { /* told where it is used */ });
 
-    function fromPackage() {
-      running = embedded.build;
-      return start(embedded, function (n) { return embedded.files[n] ? absUrl(embedded.path + n, root.location.href) : null; });
+    function wrote(e) {
+      try { store.setItem("skmate.ota.error", ((e.slow ? "slow " : "start ") + ((e && e.message) || e)).slice(0, 120)); } catch (x) { /* full */ }
+      try { console.warn("skmate shell: kept build", e); } catch (x) { /* no console */ }
     }
-    var read = false;
-    var started = chosen && chosen.build.build > embedded.build
-      ? inTime(dbp.then(function (d) {
-        return getFile(d, chosen.build.build + "/@manifest").then(function (mb) {
-          if (!mb) throw new Error("no manifest");
-          return blobText(mb).then(function (t) {
+    function run(m, urlOf) {
+      running = m.build;
+      var app = root.document.getElementById("app");
+      if (app && app.firstChild) app.innerHTML = ""; // left by a build that failed half way
+      armBlank();
+      return start(m, urlOf);
+    }
+    function fromPackage() {
+      return run(embedded, function (n) { return embedded.files[n] ? absUrl(embedded.path + n, root.location.href) : null; });
+    }
+    /** The kept files of [build], read back: { m, urls }. */
+    function readBack(build, silence) {
+      return patient(function (beat) {
+        return dbp.then(null, function (e) { var x = new Error("store " + ((e && e.name) || e)); x.slow = true; throw x; }).then(function (d) {
+          beat();
+          return getFile(d, build + "/@manifest").then(function (mb) {
+            if (!mb) throw new Error("no manifest");
+            return blobText(mb);
+          }).then(function (t) {
+            beat();
             var m = opened(JSON.parse(t), root.nacl);
-            if (!m || m.build !== chosen.build.build || (m.line === "old") !== OLD) throw new Error("kept manifest not signed");
-            if (chosen.trial) {
-              s.tries += 1; writeState(store, s);
-              // Told once by the app on this start: "Updated to X.Y.Z".
-              if (s.tries === 1) { try { store.setItem("skmate.ota.updated", chosen.build.version); } catch (e) { /* full */ } }
-            }
-            return blobsOf(d, m).then(function (urls) { return { m: m, urls: urls }; });
+            if (!m || m.build !== build || (m.line === "old") !== OLD) throw new Error("kept manifest not signed");
+            return blobsOf(d, m, beat).then(function (urls) { return { m: m, urls: urls }; });
           });
         });
-      }), KEPT_MS).then(function (k) {
-        read = true;
-        running = k.m.build;
-        return start(k.m, function (n) { return k.urls[n] || null; });
-      }).catch(function (e) {
-        // The kept build would not start: the package's own build runs now.
-        s = (read ? strike : miss)(s, chosen.build.build); writeState(store, s);
-        try { store.setItem("skmate.ota.error", ("start " + ((e && e.message) || e)).slice(0, 120)); } catch (x) { /* full */ }
-        try { console.warn("skmate shell: kept build failed", e); } catch (x) { /* no console */ }
-        return fromPackage();
-      })
-      : fromPackage();
-
-    started.then(function () {
-      setTimeout(function () {
-        s = readState(store);
-        if (chosen && chosen.trial && running === chosen.build.build && s.candidate && s.candidate.build === running) {
-          s = promote(s);
-          writeState(store, s);
-        } else if (s.failed && s.failed.build === running) {
-          delete s.failed; // it stands after all
-          writeState(store, s);
+      }, silence, READ_MAX_MS);
+    }
+    /** Starts the first of [list] that can be read and starts, else the package's own. */
+    function startFirst(list, silence) {
+      if (!list.length) return fromPackage();
+      var one = list[0], build = one.build.build;
+      s.reading = { build: build, n: is(s.reading, build) ? s.reading.n + 1 : 1 };
+      writeState(store, s);
+      return readBack(build, silence).then(function (k) {
+        delete s.reading;
+        if (one.trial) {
+          s.tries += 1;
+          // Told once by the app on this start: "Updated to X.Y.Z".
+          if (s.tries === 1) { try { store.setItem("skmate.ota.updated", one.build.version); } catch (e) { /* full */ } }
         }
+        writeState(store, s);
+        return run(k.m, function (n) { return k.urls[n] || null; }).catch(function (e) {
+          s = strike(s, build);
+          wrote(e);
+          throw e;
+        });
+      }, function (e) {
+        delete s.reading;
+        // Slow or shut: nothing is held against the build. Files missing or unreadable: fetched anew.
+        if (!e.slow) s = broke(s, build);
+        else silence = NEXT_SILENCE_MS;
+        wrote(e);
+        throw e;
+      }).catch(function () { writeState(store, s); return startFirst(open ? list.slice(1) : [], silence); });
+    }
+
+    var list = order(s, embedded.build);
+    if (s.candidate && s.tries >= TRIES) s.tries = TRIES - 1; // this start goes without it, the next one tries it again
+    if (list.length && is(s.reading, list[0].build.build) && s.reading.n >= READS) { list.shift(); delete s.reading; }
+    try { if (fresh) store.setItem(STATE + ".keeps", "1"); } catch (e) { /* full */ }
+    if (fresh) writeState(store, s);
+    var shown = waiting();
+    var armed = armBlank;
+    armBlank = function () { shown(); armed(); };
+
+    /** The build on screen works: held for HOLD_MS, or closed by the viewer once drawn (a crash tells the page nothing). */
+    function holds() {
+      var now = readState(store), was = JSON.stringify(now);
+      if (is(now.candidate, running)) now = promote(now);
+      if (is(now.failed, running)) delete now.failed;
+      if (JSON.stringify(now) !== was) writeState(store, now);
+      s = now;
+    }
+    var up = false;
+    function closing() { var app = root.document.getElementById("app"); if (up && app && app.firstChild) holds(); }
+    root.document.addEventListener("visibilitychange", function () { if (root.document.hidden) closing(); });
+    root.addEventListener("pagehide", closing);
+
+    startFirst(list, SILENCE_MS).then(function () {
+      up = true;
+      setTimeout(function () {
+        holds();
         dbp.then(function (d) {
           var keep = [s.current && s.current.build, s.previous && s.previous.build, s.candidate && s.candidate.build, fetching].filter(Boolean);
           return prune(d, keep);
@@ -481,10 +588,14 @@
         var signed = got.json;
         var m = opened(signed, root.nacl);
         var s2 = readState(store);
-        if (!wanted(m, s2, Math.max(run, (s2.current && s2.current.build) || 0))) return null;
+        if (!wanted(m, s2, run)) return null;
+        var anew = is(s2.broken, m.build);
         fetching = m.build;
         var stored = {};
-        var kept = function (n) { return dbp.then(function (d) { return getFile(d, m.build + "/" + n); }).then(function (b) { if (b && b.size === m.files[n].size) stored[n] = 1; return b; }); };
+        var kept = function (n) { return dbp.then(function (d) { return getFile(d, m.build + "/" + n); }).then(function (b) {
+          if (!b || b.size !== m.files[n].size) return null;
+          return (anew ? whole(b, m.files[n].sha256) : Promise.resolve(true)).then(function (good) { if (good) stored[n] = 1; return good ? b : null; });
+        }); };
         var keep = function (n, b) { var one = {}; one[n] = b; return dbp.then(function (d) { return putFiles(d, m.build, one); }).then(function () { stored[n] = 1; }); };
         // The files from each source in turn, first the one that answered: another may hang for minutes at every file.
         var bases = sources.slice(got.at).concat(sources.slice(0, got.at)).map(function (u) { return u.replace(/update(-old)?\.json(\?.*)?$/, ""); });
@@ -492,17 +603,14 @@
         return from(0).then(function (files) {
           files["@manifest"] = new Blob([JSON.stringify(signed)]);
           return dbp.then(function (d) {
-            return withRoom(function () { return putFiles(d, m.build, unkept(files, stored)); }, function () { return prune(d, [run, m.build]); });
-          }).then(function (dropped) {
-            var s3 = readState(store);
-            if (dropped) {
-              if (s3.current && s3.current.build !== run) s3.current = null;
-              if (s3.previous && s3.previous.build !== run) s3.previous = null;
-            }
-            try { store.removeItem("skmate.ota.error"); } catch (e) { /* none */ }
-            s3.candidate = { build: m.build, version: m.version };
-            s3.tries = 0;
-            writeState(store, s3);
+            // The build in use stays whatever the room: with it gone and the new one refused only the package's would be left.
+            var stays = s2.current ? s2.current.build : run;
+            return withRoom(function () { return putFiles(d, m.build, unkept(files, stored)); }, function () { return prune(d, [run, stays, m.build]); }).then(function (dropped) {
+              var s3 = fetched(readState(store), m);
+              if (dropped && s3.previous && s3.previous.build !== run && s3.previous.build !== stays) s3.previous = null;
+              try { store.removeItem("skmate.ota.error"); } catch (e) { /* none */ }
+              writeState(store, s3);
+            });
           });
         });
       }).catch(function (e) {
@@ -513,11 +621,11 @@
     }
   }
 
-  root.__skmateShell = { SHELL: SHELL, OLD: OLD, oldEngine: oldEngine, opened: opened, readState: readState, pick: pick, promote: promote, fail: fail, strike: strike, miss: miss, unkept: unkept, writeState: writeState, download: download, bytes: bytes, wanted: wanted, inTime: inTime, withRoom: withRoom, sha256: sha256, rewrite: rewrite };
+  root.__skmateShell = { SHELL: SHELL, OLD: OLD, oldEngine: oldEngine, opened: opened, KEEPS: 1, readState: readState, tidy: tidy, order: order, promote: promote, broke: broke, fetched: fetched, fail: fail, strike: strike, patient: patient, unkept: unkept, writeState: writeState, download: download, bytes: bytes, wanted: wanted, inTime: inTime, withRoom: withRoom, sha256: sha256, rewrite: rewrite };
   // On the light line Promise may be missing until its polyfills (core-js) are in: they are loaded first.
   /**
    * A TV where nothing gets drawn tells nothing about why (LG webOS 2.2: "a dark screen and that is all"). After
-   * BLANK_MS with the app still empty the screen says what failed and on what engine: a photo of it is the report.
+   * BLANK_MS from a build's start with the app still empty the screen says what failed and on what engine: a photo of it is the report.
    */
   var BLANK_MS = 20000;
   var errors = [];
@@ -530,7 +638,11 @@
         else note((e && e.message) + " (" + String(e && e.filename).split("/").pop() + ":" + (e && e.lineno) + ")");
       }, true);
     }
-    setTimeout(function () {
+  }
+  var blank = 0;
+  function armBlank() {
+    clearTimeout(blank);
+    blank = setTimeout(function () {
       var doc = root.document;
       var app = doc.getElementById("app");
       if (!app || app.firstChild) return;

@@ -3,6 +3,7 @@ import { HiddenChannels } from "./ChannelMenu";
 import { EditsContext } from "../state/EditsContext";
 import { createOkHold } from "../okHold";
 import { LoadingState } from "./Spinner";
+import { hasLines } from "./dayLines";
 import { GuideSide } from "./GuideSide";
 import { useFocusInside } from "./focusInside";
 import type { ArtSettings } from "../state/tmdb";
@@ -191,11 +192,13 @@ export const channelsOf = (g: string, channels: readonly Channel[], favorites: R
 
 /**
  * The player is left: the channels screen opens on the channel that was playing, also after zapping and after a start
- * that went straight to a channel (#4139: the cursor was on the first row). The category stays while it holds it.
+ * that went straight to a channel (#4139: the cursor was on the first row). The category stays while it shows it; a
+ * channel of a hidden group is not in "All channels" either, and the cursor fell to the first row there too (#4857): then
+ * the list that does show it, the favourites or the ones watched, comes in its place.
  */
 export function leavePlace(c: Channel, channels: readonly Channel[], favorites: ReadonlySet<string>, recents: readonly Channel[]): void {
-  const held = memory.group === ALL || channelsOf(memory.group, channels, favorites, recents)?.some((x) => x.id === c.id);
-  if (!held) memory.group = ALL;
+  const shows = (g: string) => (g === ALL ? allListFor(null, channels) : channelsOf(g, channels, favorites, recents))?.some((x) => x.id === c.id);
+  if (!shows(memory.group)) memory.group = [ALL, FAV, RECENT].find(shows) ?? ALL;
   memory.channel = c.id;
   pendingKey = null;
   pinnedId = c.id;
@@ -243,8 +246,12 @@ export function rememberLivePlace(group: string, channelId: string): void {
   memory.group = group;
   playGroup = group;
   memory.channel = channelId;
+  memory.query = ""; // a word typed before would leave the channel out of the list
   saveLast();
 }
+
+/** Where the channels screen opens next (tests). */
+export const livePlace = (): Readonly<typeof memory> => memory;
 
 export function primeLive(o: { favorites: boolean; rememberGroup: boolean; rememberItem: boolean }): void {
   if (primed) return; // once per start: a shell drawn again must not send the screen back to where it began
@@ -782,7 +789,7 @@ export function LiveView(p: Props) {
     if (key(e, "ArrowRight", 39)) {
       stop(e);
       // No programme for this channel: ▶ goes straight to the card beside, not into an empty column (Android 2.7.2).
-      if (focusedRef.current && !catsOpen && guide.data.of(focusedRef.current.id).length === 0) { focusFirst(document, "hp-0"); return; }
+      if (focusedRef.current && !catsOpen && !hasLines(focusedRef.current, guide.data.of(focusedRef.current.id))) { focusFirst(document, "hp-0"); return; }
       if (focusedRef.current && !catsOpen) { clearTimeout(guideFollow.current); setGuideCh(focusedRef.current); setGuideActive(true); }
       return;
     }
@@ -880,7 +887,7 @@ export function LiveView(p: Props) {
 
   return (
     <div class="screen home">
-      <div class={`home-side${shape ? " home-3col" : ""}${!shape && guideCh ? " home-guide" : ""}${catsOpen ? " pushed" : ""}${shape && guideActive ? " guide-on" : ""}${!shape && !guideCh && !catsOpen && !tiles && p.settings.previewSize ? ` pv-${p.settings.previewSize}` : ""}`} onFocusIn={() => { if (catsRef.current) setCatsOpen(false); }}>
+      <div class={`home-side${compact && sidePane ? " with-pane" : ""}${shape ? " home-3col" : ""}${!shape && guideCh ? " home-guide" : ""}${catsOpen ? " pushed" : ""}${shape && guideActive ? " guide-on" : ""}${!shape && !guideCh && !catsOpen && !tiles && p.settings.previewSize ? ` pv-${p.settings.previewSize}` : ""}`} onFocusIn={() => { if (catsRef.current) setCatsOpen(false); }}>
         <h1 class="home-title">{t("navLive")}</h1>
         <div class="home-list">
           <div class="home-tools" onKeyDown={onToolsKey as unknown as (e: Event) => void} onFocusIn={() => clearTimeout(timer.current)}>
@@ -962,7 +969,7 @@ export function LiveView(p: Props) {
           <PreviewPane channel={p.paused ? null : preview} left={p.left ?? null} onLeftAt={(at) => { leftAt.current = at; }} away={away} pinned={manual} settings={p.settings}
             number={preview ? (perGroup || group === FAV ? (perGroup ? shown : favs).findIndex((c) => c.id === preview.id) + 1 || undefined : numbers.get(preview.id)) : undefined}
             onBack={cardLeave}
-            onProgramme={(c, prog) => p.onUpcoming?.(c, prog, shown)} prog={guideActive ? lineProg : null}
+            onProgramme={(c, prog) => p.onUpcoming?.(c, prog, shown)} prog={guideActive ? lineProg : null} progOf={guideCh ?? preview}
             onCardLeave={cardLeave}
             onGuide={compact && preview ? () => { setGuideCh(preview); setGuideActive(true); } : undefined} />
         ) : null}

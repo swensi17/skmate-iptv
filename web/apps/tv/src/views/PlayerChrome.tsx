@@ -111,7 +111,7 @@ export function ErrorArt(p: { kind: "signal" | "internet" }) {
 /** The reason's sentence (Android PlayerFailureReason.messageRes). */
 export const REASON_TEXT: Record<FailureReason, Key> = {
   http509: "plReason509", oneSession: "plReasonOneSession", http403: "plReason403", http401: "plReason401", http404: "plReason404",
-  http400: "plReason400", ssl: "plReasonSsl", format: "plReasonFormat", network: "plReasonNetwork",
+  mixed: "plReasonMixed", http400: "plReason400", ssl: "plReasonSsl", format: "plReasonFormat", network: "plReasonNetwork",
 };
 
 export function PlayerError(p: { quiet?: boolean; onRetry: () => void; retryId: string; reason?: FailureReason | null; frame?: { x: number; y: number; w: number; h: number } | null }) {

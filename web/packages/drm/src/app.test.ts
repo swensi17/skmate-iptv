@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mount, type DrmApp } from "./app";
 import { ALL, FAV, type DrmData, type DrmEvent, type DrmHost, type DrmPlay, type DrmProgramme } from "./contract";
 import type { KeyName } from "./keys";
+import { FIRST_LOOK } from "./prefs";
 import { makeList } from "./list";
 import { FakeElement, fakePage } from "./testing/page";
 
@@ -72,7 +73,7 @@ describe("the remote", () => {
   });
   it("turns pages with CH and steps round the ends", () => {
     const r = start(fake().host);
-    tap("chDown"); expect(picked(r)).toBe("Channel 26");
+    tap("chDown"); expect(picked(r)).toBe("Channel 17");
     tap("chUp", "up"); expect(picked(r)).toBe("Channel 100");
     tap("down"); expect(picked(r)).toBe("Channel 1");
   });
@@ -88,6 +89,65 @@ describe("the remote", () => {
     f.host.open("c6", "G");
     tap("up"); expect(f.log[f.log.length - 1]).toBe("open c4 G");
     tap("down"); expect(f.log[f.log.length - 1]).toBe("open c6 G");
+  });
+  it("changes channels when the category it was opened from is empty or does not hold the channel (#5005)", () => {
+    const f = fake();
+    start(f.host);
+    f.set({ categories: [{ key: FAV, label: "Fav", items: [] }, { key: ALL, label: "All", items: null }, { key: "G", label: "Group", items: [4, 5, 6] }] });
+    const last = () => f.log[f.log.length - 1];
+    f.host.open("c5", FAV);
+    tap("up"); expect(last()).toBe("open c6 ~all");
+    f.host.open("c5", FAV);
+    tap("chDown"); expect(last()).toBe("open c4 ~all");
+    f.host.open("c50", "G");
+    tap("up"); expect(last()).toBe("open c51 ~all");
+    f.host.open("c5", FAV);
+    tap("9", "ok"); expect(last()).toBe("open c8 ~all");
+  });
+  it("changes channels with \"all channels\" taken off the categories", () => {
+    const f = fake();
+    const r = start(f.host);
+    f.set({ categories: [{ key: FAV, label: "Fav", items: [] }], all: [4, 6, 8] });
+    f.host.open("c6", ALL);
+    tap("up"); expect(f.log[f.log.length - 1]).toBe("open c8 ~all");
+    tap("ok"); expect(title(r)).toBe("Channels"); expect(picked(r)).toBe("Channel 9");
+  });
+  it("opens all channels by OK after one of the watched last, and the favourites after a favourite (#5045)", () => {
+    const f = fake();
+    const r = start(f.host);
+    f.set({ categories: [{ key: FAV, label: "Fav", items: [2, 9] }, { key: "~recent", label: "Recent", items: [30, 5] }, { key: ALL, label: "All", items: null }] });
+    f.host.open("c30", "~recent");
+    tap("ok"); expect(title(r)).toBe("Channels. Category: All"); expect(picked(r)).toBe("Channel 31");
+    tap("back"); f.host.open("c9", FAV);
+    tap("ok"); expect(title(r)).toBe("Channels. Category: Fav"); expect(picked(r)).toBe("Channel 10");
+  });
+  it("shows the description by one press, and says so when there is none (#5045)", () => {
+    const f = fake();
+    const r = start(f.host);
+    f.host.open("c0", ALL);
+    tap("right"); expect(r.all("d-story")[0]!.textContent).toContain("Story");
+    tap("right"); expect(r.all("d-story")).toHaveLength(0);
+    app!.stop();
+    const g = fake(9, { details: () => undefined });
+    const q = start(g.host);
+    g.host.open("c0", ALL);
+    tap("info"); vi.advanceTimersByTime(1600);
+    expect(q.all("d-story")[0]!.textContent).toContain("No description");
+  });
+  it("makes the channel's info follow the app's size of windows (#5023)", () => {
+    let popup = 1;
+    const f = fake(9, { popup: () => popup });
+    const r = start(f.host);
+    f.host.open("c0", ALL);
+    const size = () => parseFloat(r.all("d-bar")[0]!.style.fontSize || "0"), was = size();
+    popup = 1.2; f.tell("look");
+    expect(size()).toBeCloseTo(was * 1.2, 1);
+  });
+  it("has the settings on the first line of the menu, and the app's own on the first line there (#5022)", () => {
+    const f = fake();
+    start(f.host);
+    tap("yellow", "ok", "ok");
+    expect(f.log[f.log.length - 1]).toBe("settings all");
   });
   it("tunes by number, at once with OK", () => {
     const f = fake();
@@ -184,9 +244,16 @@ describe("the remote", () => {
       tap("back");
     }
   });
-  it("opens like DRM-play: the picture in a window, twenty-five rows, and more of them with smaller letters", () => {
+  it("opens over a whole picture: the list in a column, and the look is written down for later versions", () => {
+    const f = fake();
+    const r = start(f.host);
+    expect(f.log).not.toContain("box");
+    expect(r.all("d-row")).toHaveLength(16); expect(r.all("d-back").length).toBeGreaterThan(0);
+    expect(JSON.parse(f.prefs() as string)).toMatchObject({ picture: "full", side: "left", lines: 16 });
+  });
+  it("keeps the look of 2.9.20: the picture in a window, twenty-five rows, and more of them with smaller letters", () => {
     let size = 1;
-    const f = fake(100, { text: () => size });
+    const f = fake(100, { text: () => size, loadPrefs: () => FIRST_LOOK });
     const r = start(f.host);
     expect(f.log).toContain("box");
     expect(r.all("d-row")).toHaveLength(25);
@@ -264,9 +331,9 @@ describe("what comes from the app", () => {
   });
   it("draws one page of rows however long the list is", () => {
     const r = start(fake(10000).host);
-    expect(r.all("d-row")).toHaveLength(25);
+    expect(r.all("d-row")).toHaveLength(16);
     tap("up"); expect(picked(r)).toBe("Channel 10000");
-    expect(r.all("d-row").length).toBeLessThanOrEqual(25);
+    expect(r.all("d-row").length).toBeLessThanOrEqual(16);
   });
 });
 

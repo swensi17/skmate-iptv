@@ -34,6 +34,8 @@ async function textOf(p: PlaylistEntry, fresh: boolean): Promise<{ text: string 
 
 /** A link that failed is asked again by itself no sooner than this. */
 const RETRY_MS = 30 * 60_000;
+/** A refused channel asks for the playlist again no sooner than this (its addresses may hold a token that ran out). */
+const RECHECK_MS = 5 * 60_000;
 /** One in use that did not open is asked again after these, then every half hour: with every playlist update left "at start" it was not asked again at all. */
 const RETRIES = [15_000, 60_000, 3 * 60_000, 10 * 60_000, RETRY_MS] as const;
 
@@ -351,7 +353,18 @@ export function usePlaylists(every = -1) {
     });
   }, []);
 
-  return { store, active, channels, loaded, status, headerGuides, add, addFile, select, update, remove, refresh, renewed };
+  /** A channel was refused by its address: the link is read again quietly, no sooner than RECHECK_MS after the last time. */
+  const rechecked = useRef(0);
+  const recheck = useCallback(() => {
+    if (!active || active.id === ALL_PLAYLISTS || isLocal(active.url)) return;
+    const n = Date.now();
+    if (n - Math.max(rechecked.current, cacheAt(active.id) ?? 0) < RECHECK_MS) return;
+    rechecked.current = n;
+    retry.current.now = true;
+    setTick((x) => x + 1);
+  }, [active?.id, active?.url]);
+
+  return { store, active, channels, loaded, status, headerGuides, add, addFile, select, update, remove, refresh, recheck, renewed };
 }
 
 /** How a file starts, as a word: never its own text (a first line can hold a login or a key). */

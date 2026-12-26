@@ -26,6 +26,8 @@ export interface DrmData {
   /** The app's own order: favourites, recent, archive, all, then the playlist's groups. */
   categories: readonly DrmCategory[];
   playlists: readonly DrmPlaylist[];
+  /** Every channel shown, as places in [channels], where the viewer took "all channels" off the categories. */
+  all?: readonly number[] | null;
   loading: boolean;
   /** Why there are no channels, in the viewer's language. */
   error?: string;
@@ -45,7 +47,8 @@ export interface DrmProgramme {
   archive?: boolean;
 }
 export interface DrmNow { now: DrmProgramme | null; next: DrmProgramme | null }
-export interface DrmDetails { text?: string; poster?: string }
+/** [next]: the programmes that follow, three at most, where the app has them at hand. */
+export interface DrmDetails { text?: string; poster?: string; next?: readonly DrmProgramme[] }
 
 export type DrmPhase = "idle" | "loading" | "playing" | "failed";
 export interface DrmPlay {
@@ -113,6 +116,8 @@ export interface DrmHost {
   language(): string;
   /** The app's text size: 1 is the usual one, larger gives larger letters and fewer rows. "look" tells it changed. */
   text?(): number;
+  /** The app's size of windows over the picture, on top of [text]: the channel's info follows it. */
+  popup?(): number;
   /** The remote has red, green, yellow and blue keys. */
   colours: boolean;
 

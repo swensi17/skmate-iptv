@@ -6,6 +6,7 @@ import { hueOf, monogram } from "../text";
 import { StageIcon } from "./GroupIcon";
 import { hostOfLogo, logosOf, pickLogo } from "./logoPick";
 import { note } from "../state/journal";
+import { otherWay, pictureWays } from "../state/tmdbVia";
 
 /** Hosts whose logo failed, told once each per run: a report then shows which server the missing logos are on. */
 const toldHosts = new Set<string>();
@@ -65,6 +66,8 @@ export function ChannelLogo({ channel, tile }: { channel: Channel; tile?: boolea
     const cancel = logoGate.request(src, () => { loading.current = src; setArmed(src); }, () => {
       loading.current = null;
       const img = picture.current;
+      // A film's poster given as the logo, and TMDB silent here: the other way before the glyph.
+      if (img && src && !img.naturalWidth && otherWay(img)) return;
       if (img && !(img.complete && img.naturalWidth)) { img.removeAttribute("src"); setLateOrNext(src); }
     });
     // Gone mid-load: its place is freed. Only its own: another row loading the same logo keeps its place.
@@ -90,13 +93,13 @@ export function ChannelLogo({ channel, tile }: { channel: Channel; tile?: boolea
     return (
       <span ref={box} class={`logo-tile${show ? (loaded === src ? "" : " wait") : " none"}`} aria-hidden="true">
         {show
-          ? (ready ? <img ref={picture} src={src} alt="" decoding="async" onLoad={() => { finish(true); setLoaded(src); }} onError={() => { finish(false); setBroken(src); }} /> : null)
+          ? (ready ? <img ref={picture} src={src && pictureWays(src)[0]} alt="" decoding="async" onLoad={() => { finish(true); setLoaded(src); }} onError={() => { finish(false); setBroken(src); }} /> : null)
           : <StageIcon name="tv" size={24} />}
       </span>
     );
   }
   if (src && ready && broken !== src && !silent) {
-    return <img ref={picture} class="logo" src={src} alt="" decoding="async" onLoad={() => finish(true)} onError={() => { finish(false); setBroken(src); }} />;
+    return <img ref={picture} class="logo" src={src && pictureWays(src)[0]} alt="" decoding="async" onLoad={() => finish(true)} onError={() => { finish(false); setBroken(src); }} />;
   }
   return <span class="logo badge" style={{ "--h": String(hueOf(channel.name)) }} aria-hidden="true">{monogram(channel.name)}</span>;
 }

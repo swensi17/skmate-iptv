@@ -44,7 +44,7 @@ export function loadEdits(store: Pick<Storage, "getItem"> = localStorage): Chann
       if (typeof e.epgFrom === "string" && e.epgFrom) clean.epgFrom = e.epgFrom;
       if (clean.epgFrom && typeof e.epgWas === "string" && e.epgWas) clean.epgWas = e.epgWas.slice(0, 200);
       if (e.adult === "yes" || e.adult === "no") clean.adult = e.adult;
-      if (typeof e.shiftMin === "number" && Number.isFinite(e.shiftMin) && e.shiftMin !== 0) clean.shiftMin = Math.max(-1440, Math.min(1440, Math.round(e.shiftMin)));
+      if (typeof e.shiftMin === "number" && Number.isFinite(e.shiftMin)) clean.shiftMin = Math.max(-1440, Math.min(1440, Math.round(e.shiftMin)));
       if (Object.keys(clean).length > 0) out[k] = clean;
     }
     return out;
@@ -59,7 +59,7 @@ export function saveEdits(edits: ChannelEdits, store: Pick<Storage, "setItem"> =
 export function patchEdit(edits: ChannelEdits, key: string, patch: ChannelEdit): ChannelEdits {
   const next: ChannelEdit = { ...edits[key] };
   for (const [f, v] of Object.entries(patch) as Array<[keyof ChannelEdit, unknown]>) {
-    if (v === undefined || v === "" || v === false || v === 0) delete next[f]; else (next as Record<string, unknown>)[f] = v;
+    if (v === undefined || v === "" || v === false) delete next[f]; else (next as Record<string, unknown>)[f] = v;
   }
   const out = { ...edits };
   const kept = Object.keys(next).filter((f) => f !== "was" && f !== "epgWas");
@@ -126,10 +126,11 @@ export function applyEdits(channels: readonly Channel[], edits: ChannelEdits): {
 /**
  * The guide as the viewer set it: a channel may show another one's guide, and be moved by some minutes. The guide
  * itself is not copied: the same object is seen through these links, so this costs nothing when nothing is set.
+ * A channel the viewer moved nothing for follows the playlist's own `tvg-shift`.
  */
 export function editGuide(data: GuideData, channels: readonly Channel[], edits: ChannelEdits): GuideData {
-  // No edits at all (the usual case): nothing to walk.
-  let any = false;
+  // No edits at all (the usual case): nothing to walk but the playlist's own shifts.
+  let any = channels.some((c) => c.guideShiftMin !== undefined);
   for (const _ in edits) { any = true; break; }
   if (!any) return data;
   const redirects = new Map<string, string>();
@@ -138,9 +139,9 @@ export function editGuide(data: GuideData, channels: readonly Channel[], edits: 
   for (const c of channels) idOf.set(editKey(c), c.id);
   for (const c of channels) {
     const e = edits[editKey(c)];
-    if (!e) continue;
-    if (e.epgFrom) { const from = idOf.get(e.epgFrom); const epg = from ? data.links.get(from) : undefined; if (epg) redirects.set(c.id, epg); }
-    if (e.shiftMin) shifts.set(c.id, e.shiftMin);
+    const shift = e?.shiftMin ?? c.guideShiftMin;
+    if (shift) shifts.set(c.id, shift);
+    if (e?.epgFrom) { const from = idOf.get(e.epgFrom); const epg = from ? data.links.get(from) : undefined; if (epg) redirects.set(c.id, epg); }
   }
   if (redirects.size === 0 && shifts.size === 0) return data;
   const view = Object.create(data) as GuideData;
@@ -187,8 +188,9 @@ export function editGuide(data: GuideData, channels: readonly Channel[], edits: 
 }
 
 /** The furthest a channel's guide is moved later, in minutes: what is on there now is that much further back in the guide kept. */
-export function laterShift(edits: ChannelEdits): number {
+export function laterShift(edits: ChannelEdits, channels: readonly Channel[] = []): number {
   let most = 0;
+  for (const c of channels) if (c.guideShiftMin !== undefined) most = Math.max(most, c.guideShiftMin);
   for (const k in edits) most = Math.max(most, edits[k]?.shiftMin ?? 0);
   return most;
 }

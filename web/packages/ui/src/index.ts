@@ -1,6 +1,7 @@
 export * from "./spatial";
 export * from "./stage";
 export * from "./layout";
+export * from "./edges";
 export * from "./touch";
 export * from "./haptics";
 export * from "./pointer";

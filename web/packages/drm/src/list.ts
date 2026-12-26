@@ -51,6 +51,8 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
   let logos = true;
   /** The rows of this page have logos: without them their room goes to the words. */
   let art = true;
+  /** A page of channels without a single logo gives their room to the words too. */
+  let seen = true;
   let numbers = true;
   /** Letters in the longest number: five figures need more room than three. */
   let figures = 3;
@@ -81,11 +83,11 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
   };
   const place = (l: Line): void => {
     // From the left: the number, the logo, the words; what is not shown gives its room away.
-    const wide = Math.max(2.6, Math.round(figures * 7) / 10);
+    const wide = Math.max(1.5, Math.round(figures * 7) / 10), pics = logos && art && seen;
     l.num.style.width = `${wide}em`;
-    show(l.logo, logos && art);
+    show(l.logo, pics);
+    l.meter.style.left = l.body.style.left = `${(numbers ? wide + 0.4 : 0.4) + (pics ? 2.1 : 0)}em`;
     l.logo.style.left = numbers ? `${wide + 0.4}em` : ".3em";
-    l.body.style.left = `${(numbers ? wide + 0.4 : 0.5) + (logos && art ? 2.1 : 0)}em`;
   };
   const write = (l: Line, i: number): void => {
     const inside = i < count;
@@ -116,7 +118,9 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
         const k = down ? done : all.length - 1 - done;
         write(all[k] as Line, first + k);
       }
-      if (done < all.length) requestAnimationFrame(piece);
+      if (done < all.length) { requestAnimationFrame(piece); return; }
+      const any = !art || all.some((l) => !!l.want);
+      if (any !== seen) { seen = any; lines.forEach(place); }
     };
     piece();
   };
@@ -138,7 +142,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
   return {
     root,
     /** [n] rows of [h] whole pixels: the list is exactly as high as they are. [letters]: their share of a row. */
-    size(n: number, h: number, where: Place, withLogos: boolean, letters = 0.7): void {
+    size(n: number, h: number, where: Place, withLogos: boolean, letters = 0.66): void {
       logos = withLogos;
       const r = root.style;
       r.left = `${where.x}px`; r.top = `${where.y}px`; r.width = `${where.w}px`; r.height = `${where.h}px`;

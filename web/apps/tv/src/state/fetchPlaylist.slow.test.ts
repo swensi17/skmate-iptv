@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { gzipSync, strToU8 } from "fflate";
 import { fetchPlaylist, plainOwn } from "./fetchPlaylist";
 
 const OWN = "https://nutrokstore.xyz/skmate/playlist.m3u8";
@@ -15,6 +16,17 @@ const slow = (text: string, everyMs: number, silentAfter = Infinity) => {
     },
   }));
 };
+
+describe("a playlist kept as gzip", () => {
+  const packed = gzipSync(strToU8(M3U));
+  it("is unpacked as it comes", async () => {
+    expect(await fetchPlaylist("http://a/list", vi.fn(async () => new Response(packed)) as unknown as typeof fetch)).toContain("Первый");
+  });
+  it("is unpacked where the engine hands the file over whole", async () => {
+    const res = { ok: true, status: 200, body: null, arrayBuffer: async () => packed.slice().buffer, text: async () => "?" };
+    expect(await fetchPlaylist("http://a/list.m3u.gz", vi.fn(async () => res) as unknown as typeof fetch)).toContain("Первый");
+  });
+});
 
 describe("a playlist on a slow line (#4692)", () => {
   it("is not given up while it keeps coming, longer than the wait for an answer", async () => {
