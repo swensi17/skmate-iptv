@@ -15,13 +15,20 @@ export function groupOf(id: string): number {
 export const BRIEF_AHEAD_MS = 24 * HOUR;
 /** A short description, for a TV with little room: the first sentences. */
 export const BRIEF_MAX = 320;
-/** All of them together, in characters: about 1.5 MB of memory while a guide arrives, a fifth of that stored packed. */
-export const BRIEF_BUDGET = 800_000;
+/** And of what starts later than three hours from now: a sentence or two. A guide is read again within half a day. */
+export const BRIEF_FAR = 160;
+/**
+ * All of them together, in characters, a text that repeats counted once: 4 MB of memory at most while a guide arrives,
+ * under 1 MB stored packed. 1253 channels with a day ahead take 1.4-1.7 million; 800 000 reached one hour (#5286).
+ */
+export const BRIEF_BUDGET = 2_000_000;
+/** On the TVs of 2014-2016. */
+export const BRIEF_BUDGET_OLD = 1_000_000;
 /** The fallback kept beside the full ones, in case the store turns out full. */
-export const BRIEF_SPARE = 300_000;
+export const BRIEF_SPARE = 700_000;
 
 export type FlatRows = Map<string, Array<number | string>>;
-type Slot = { chars: number; groups: Map<number, FlatRows> };
+type Slot = { chars: number; own: string[]; groups: Map<number, FlatRows> };
 
 /**
  * Short descriptions of what is on and coming, within a fixed size. What does not go in is the far end of the day, never
@@ -30,6 +37,8 @@ type Slot = { chars: number; groups: Map<number, FlatRows> };
 export class Briefs {
   private readonly slots = new Map<number, Slot>();
   private chars = 0;
+  /** Each text once: series and the HD twin of a channel repeat theirs, half of a guide. */
+  private readonly texts = new Map<string, string>();
   /** Programmes starting from here on have none. */
   until: number;
 
@@ -38,28 +47,32 @@ export class Briefs {
 
   add(id: string, p: Programme): void {
     if (!p.desc || p.stop <= this.now - this.back || p.start >= this.until) return;
-    const text = p.desc.length > BRIEF_MAX ? `${p.desc.slice(0, BRIEF_MAX - 1)}…` : p.desc;
+    const max = p.start > this.now + SLOT_MS ? BRIEF_FAR : BRIEF_MAX;
+    const cut = p.desc.length > max ? `${p.desc.slice(0, max - 1)}…` : p.desc;
+    const known = this.texts.get(cut);
+    const text = known ?? cut, more = known === undefined ? text.length : 0;
     const at = slotOf(p.start);
     // What is on now stays whatever its size; the rest gives way from the far end.
-    while (this.chars + text.length > this.budget) {
+    while (more > 0 && this.chars + more > this.budget) {
       let last = -Infinity;
       this.slots.forEach((_, k) => { if (k > last) last = k; });
       const far = Math.max(last, at);
       if (far <= slotOf(this.now)) { if (p.start > this.now) return; break; }
-      this.chars -= this.slots.get(far)?.chars ?? 0;
+      const gone = this.slots.get(far);
+      if (gone) { this.chars -= gone.chars; gone.own.forEach((x) => this.texts.delete(x)); }
       this.slots.delete(far);
       this.until = far * SLOT_MS;
       if (p.start >= this.until) return;
     }
     let slot = this.slots.get(at);
-    if (!slot) this.slots.set(at, (slot = { chars: 0, groups: new Map() }));
+    if (!slot) this.slots.set(at, (slot = { chars: 0, own: [], groups: new Map() }));
     const g = groupOf(id);
     let rows = slot.groups.get(g);
     if (!rows) slot.groups.set(g, (rows = new Map()));
     const flat = rows.get(id);
     if (flat) flat.push(p.start, text); else rows.set(id, [p.start, text]);
-    slot.chars += text.length;
-    this.chars += text.length;
+    if (more > 0) { slot.chars += more; slot.own.push(text); this.texts.set(text, text); }
+    this.chars += more;
   }
 
   get size(): number { return this.chars; }

@@ -1,5 +1,5 @@
 import { actionOf, keyFor } from "../actions";
-import { ALL, RECENT, type DrmCategory, type DrmChannel, type DrmProgramme } from "../contract";
+import { ALL, ARCHIVE, FAV, RECENT, type DrmCategory, type DrmChannel, type DrmProgramme } from "../contract";
 import { clock, share } from "../dom";
 import type { Ctx, Hint, Page, Side } from "../page";
 import { categoryMenu, channelMenu, favour } from "./channel";
@@ -78,7 +78,7 @@ export function channelsPage(ctx: Ctx, key: string, from?: string | null, found?
       const n = ctx.prefs.get().programme ? ctx.host.now(c.id) : undefined;
       row.num = String(i + 1); row.name = c.name; row.logo = c.logo || "";
       row.on = c.id === ctx.host.play().id;
-      row.mark = c.days > 0 ? "•" : "";
+      row.tail = c.days > 0 ? "history" : "";
       if (n && n.now) { row.sub = n.now.title; row.part = share(Date.now(), n.now.start, n.now.stop); }
     },
     side(i, put) {
@@ -144,9 +144,11 @@ export function categoriesPage(ctx: Ctx, key: string): Page {
     start: () => Math.max(0, find(key)),
     empty: () => ctx.words.empty,
     plain: true,
+    icons: true,
     fill(i, row) {
       const c = list()[i];
       if (!c) return;
+      row.icon = c.key === FAV ? "heart" : c.key === RECENT ? "clock" : c.key === ARCHIVE ? "history" : c.key === ALL ? "tv" : "folder";
       row.name = c.label; row.mark = String(sizeOf(ctx, c)); row.on = c.key === ctx.host.play().category;
     },
     side(i, put) {

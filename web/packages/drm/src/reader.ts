@@ -32,11 +32,12 @@ export function makeReader(parent: HTMLElement, cls: string) {
   return {
     root,
     set(words: string, picture = ""): void {
-      text(body, words);
+      // Empty lines in a story from a guide are only lost room.
+      text(body, words.replace(/\s*\n\s*/g, "\n").trim());
       show(poster, !!picture);
       poster.style.backgroundImage = picture ? `url("${picture}")` : "none";
     },
-    /** Into [room] pixels with lines of [high]; the height taken. [picture]: the poster's height, which is never cut. [still]: what does not fit ends in an ellipsis, nothing turns. */
+    /** Into [room] pixels with lines of [high]; the height taken with the page's number. [picture]: the poster's height, which is never cut. [still]: what does not fit ends in an ellipsis, nothing turns. */
     fit(room: number, high: number, picture: number, still = false): number {
       line = high; at = 0; page = Math.floor(room / line);
       show(root, page > 0);
@@ -52,11 +53,12 @@ export function makeReader(parent: HTMLElement, cls: string) {
       // The page's number takes a line of its own; with one line there is no room for it.
       const many = lines > page;
       if (many && page > 1) page -= 1;
-      show(count, many && page * line + line <= room);
+      const numbered = many && page * line + line <= room;
+      show(count, numbered);
       const h = Math.min(lines, page) * line;
       view.style.height = `${h}px`;
       put(); wait();
-      return h;
+      return h + (numbered ? line : 0);
     },
     turn,
     stop: halt,

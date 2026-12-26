@@ -114,6 +114,37 @@ describe("the box of Samsung's picture", () => {
     expect(t.calls.filter((c) => c.startsWith("method")).pop()).toBe("method FULL_SCREEN");
     e.stop();
   });
+
+  const LIST = { left: 980, top: 133, width: 912, height: 513 };
+  /** A picture in a forced shape, then the channel list over it and back; what the TV was asked for meanwhile. */
+  async function list(shape: typeof box, size: string | null) {
+    t.x.current = [{ ...V, extra_info: size === null ? "" : `{"Width":"${size.split("x")[0]}","Height":"${size.split("x")[1]}"}` }, A];
+    fit = "fill"; box = shape;
+    const e = new AvPlayEngine();
+    await e.start(screen(), { url: "u" });
+    const from = t.calls.length;
+    fit = "contain"; box = LIST;
+    vi.advanceTimersByTime(400);
+    const inList = t.x.rect;
+    fit = "fill"; box = shape;
+    vi.advanceTimersByTime(400);
+    const methods = t.calls.slice(from).filter((c) => c.startsWith("method"));
+    e.stop();
+    return { inList, back: t.x.rect, methods };
+  }
+  it.each([
+    ["2.39:1", { left: 0, top: 138, width: 1920, height: 803 }, "0,138,1920,803"],
+    ["4:3", { left: 240, top: 0, width: 1440, height: 1080 }, "240,0,1440,1080"],
+    ["16:9 and stretched", { left: 0, top: 0, width: 1920, height: 1080 }, "0,0,1920,1080"],
+  ])("%s: the list over the picture leaves the display method alone (#5273)", async (_n, shape, back) => {
+    for (const size of ["3840x2160", "1920x1080", null]) expect(await list(shape, size)).toEqual({ inList: "980,133,912,513", back, methods: [] });
+  });
+  it("a picture of another shape keeps it in the list's window", async () => {
+    expect((await list({ left: 0, top: 138, width: 1920, height: 803 }, "1440x1080")).inList).toBe("1094,133,684,513");
+  });
+  it("SD goes by the TV's own letterbox: its pixels are not square", async () => {
+    expect((await list({ left: 0, top: 138, width: 1920, height: 803 }, "720x576")).methods).toEqual(["method LETTER_BOX", "method FULL_SCREEN"]);
+  });
 });
 
 describe("how much is loaded before the picture", () => {

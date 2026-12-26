@@ -101,11 +101,11 @@ export function installVideoPlane(root: HTMLElement = document.documentElement, 
     if (light) strips = frameAround(strips, holes.length ? first : null, pageColor || "#232629");
     if (!holes.length) { root.classList.remove("video-on"); root.style.removeProperty("--video-hole"); return; }
     root.style.setProperty("--video-hole", `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${holes.join(", ")})`);
-    const opened = !root.classList.contains("video-on");
     root.classList.add("video-on");
     // A Samsung live stream may name its size only after "playing": the hole opens then, later than the redraws that
     // follow "playing", and the plane stayed blank under it until something else on the page was drawn (#4398).
-    if (opened) open.forEach((v) => repaintVideo(v));
+    // So does a picture that moved: into the channel list's window and back (#5273).
+    open.forEach((v) => repaintVideo(v));
   };
   for (const ev of ["playing", "pause", "ended", "emptied", "error", "abort", "loadeddata", "resize"]) document.addEventListener(ev, sync, true);
   window.addEventListener("resize", sync);

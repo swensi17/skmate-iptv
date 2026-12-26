@@ -1048,7 +1048,7 @@ export const eu: Record<keyof typeof en, string> = {
   sa_settings_live_layout_stage: "Eszena",
   sa_settings_live_opens_in: "Zuzeneko telebista hemen irekitzen da",
   designTitle: "Diseinua",
-  designFailed: "DRM diseinua ez da ireki, SkMate piztu da",
+  designFailed: "SkMate Lite diseinua ez da ireki, SkMate piztu da",
   sa_settings_live_preroll_follow: "Jarraitu ezarpena",
   sa_settings_live_preroll_overrides_one: "{1} ezarrita",
   sa_settings_live_preroll_overrides_few: "{1} ezarrita",

@@ -133,6 +133,11 @@ const EVERY: Array<{ v: Settings["updateEvery"]; k: Key }> = [
   { v: "start", k: "sa_update_every_start" }, { v: "6h", k: "sa_update_every_6h" }, { v: "day", k: "sa_update_every_day" },
 ];
 
+const MINI_AT: Array<[string, Key]> = [
+  ["tl", "sa_player_mini_top_left"], ["tc", "sa_player_mini_top_center"], ["tr", "sa_player_mini_top_right"],
+  ["bl", "sa_player_mini_bottom_left"], ["bc", "sa_player_mini_bottom_center"], ["br", "sa_player_mini_bottom_right"],
+];
+
 /** A playlist's own value in a per-playlist list: "Имя  ·  значение". */
 function PerPlaylist<V>(p: {
   playlists: PlaylistEntry[]; valueOf: (id: string) => V | undefined; label: (v: V | undefined) => string;
@@ -324,7 +329,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   const opensAt = (d: number) => set({ liveOpensIn: cyc(["list", "guide"] as const, s.liveOpensIn, d) });
   add({ key: "live_opens_in", icon: "LIVE_TV", title: t("sa_settings_live_opens_in"), line: t(s.liveOpensIn === "list" ? "sa_settings_view_list" : "sa_settings_seg_guide"), ok: () => opensAt(1), step: opensAt });
   const designAt = () => set({ design: s.design === "drm" ? "skmate" : "drm" });
-  add({ key: "design", icon: "LIVE_TV", title: t("designTitle"), line: s.design === "drm" ? "DRM" : "SkMate", ok: designAt, step: designAt });
+  add({ key: "design", icon: "LIVE_TV", title: t("designTitle"), line: s.design === "drm" ? "SkMate Lite" : "SkMate", ok: designAt, step: designAt });
   add({ key: "tab_CH_NAV", icon: "CH_NAV", title: t("sa_settings_ch_paging"), line: onOffText(s.chNav) });
   add({ key: "tab_PANEL_WIDTH", icon: "PANEL_WIDTH", title: t("sa_settings_panel_width"), line: t((["previewSizeNormal", "previewSizeLarge", "previewSizeHuge"] as const)[s.previewSize | 0] ?? "previewSizeNormal") });
   add({ key: "tab_GUIDE_WIDTH", icon: "EPG", title: t("sa_settings_guide_width"), line: t("sa_settings_subtitle_default") });
@@ -339,7 +344,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   // ---- Категории
   add({ key: "tab_CUSTOMIZE", icon: "SORT", title: t("sa_settings_customize"), line: t("sa_settings_line_customize"), hidden: true });
   // 2.5.4: «Метаданные (TMDB)» sits after the categories row (SettingsScreen.kt tab_METADATA).
-  add({ key: "tab_METADATA", icon: "IMAGE", title: t("sa_settings_metadata"), line: t("sa_settings_line_metadata") });
+  add({ key: "tab_METADATA", icon: "IMAGE", title: t("sa_settings_metadata"), line: t(s.metadataOn ? "sa_settings_metadata_provider_plus_tmdb" : "sa_settings_metadata_provider_only") });
 
   // ---- Настройки плеера
   const extParts = [s.extLive && t("sa_common_nav_live_tv"), s.extMovies && t("sa_common_nav_movies"), s.extSeries && t("sa_common_nav_series")].filter(Boolean) as string[];
@@ -515,7 +520,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
     editor: choice([2, 3, 4].map((n) => ({ value: n, label: tf("sa_settings_multiview_tiles_max_value", n) })), Math.max(2, s.multiviewTiles), (v) => tiles(v)) });
   // Mini player: only where one exists (the browser's picture-in-picture; a Samsung or LG TV has none, so the row is not shown).
   const miniHere = typeof document !== "undefined" && (document as unknown as { pictureInPictureEnabled?: boolean }).pictureInPictureEnabled === true;
-  add({ key: "vp_mini", icon: "PIP", title: t("sa_settings_mini_player_root"), line: t("sa_settings_line_mini"), hidden: !miniHere, editor: () => <MiniEditor s={s} set={set} close={close} /> });
+  add({ key: "vp_mini", icon: "PIP", title: t("sa_settings_mini_player_root"), line: `${pct(s.miniSize)}, ${t(MINI_AT.find(([v]) => v === s.miniPos)?.[1] ?? "sa_player_mini_bottom_right")}`, hidden: !miniHere, editor: () => <MiniEditor s={s} set={set} close={close} /> });
 
   // ---- Запись (screens 2.5.4, RecordingSettingsScreen.kt): Android's rows and words; no value is shown, as none applies here.
   add({ key: "rec_reserve", icon: "LIVE_TV", title: t("sa_settings_recording_reserve"), line: t("sa_settings_recording_reserve_description"), pin: false });
@@ -532,7 +537,8 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
     editor: () => <StartupEditor s={s} set={set} channels={c.channels} close={close} /> });
   // A phone only (a TV, a remote and a mouse never vibrate): the light buzz under the finger (packages/ui haptics).
   const touchHere = typeof document !== "undefined" && document.documentElement.dataset.layout === "compact";
-  add({ key: "vp_tiles_edit", icon: "GRID", title: t("ptTitle"), line: t("ptDesc"), editor: () => <TilesEditor s={s} set={set} close={close} /> });
+  const buttons = tilesHere(), tilesOff = (s.playerTilesOff ?? []).concat(s.multiview ? [] : ["tb-mv"]);
+  add({ key: "vp_tiles_edit", icon: "GRID", title: t("ptTitle"), line: t("ptDesc"), end: <span class="set-hex">{buttons.filter((x) => tilesOff.indexOf(x) < 0).length} / {buttons.length}</span>, editor: () => <TilesEditor s={s} set={set} close={close} /> });
   add({ key: "app_memory", icon: "TRASH", title: t("memTitle"), line: t("memDesc"), editor: () => <MemoryEditor ask={c.ask} close={close} /> });
   add({ key: "app_journal", icon: "CODE", title: t("jrTitle"), line: t("jrDesc"), editor: () => <JournalEditor ask={c.ask} close={close} language={s.language} /> });
   add({ key: "app_haptics", icon: "MOTION", title: t("sa_settings_haptics"), line: t("sa_settings_haptics_desc"), end: sw(s.haptics), hidden: !touchHere,
@@ -598,17 +604,13 @@ function LatencyEditor(p: {
 
 /** Mini player (MiniPlayerSettingsDialog.kt): the size 10–50 % and where it sits, as the screen is laid out. */
 function MiniEditor(p: { s: Settings; set: (x: Partial<Settings>) => void; close: () => void }) {
-  const pos: Array<[string, Key]> = [
-    ["tl", "sa_player_mini_top_left"], ["tc", "sa_player_mini_top_center"], ["tr", "sa_player_mini_top_right"],
-    ["bl", "sa_player_mini_bottom_left"], ["bc", "sa_player_mini_bottom_center"], ["br", "sa_player_mini_bottom_right"],
-  ];
   return (
     <div class="set-mini">
       <div class="set-label">{t("sa_settings_size")}</div>
       <BigStepper value={pct(p.s.miniSize)} onDone={p.close} onStep={(d) => p.set({ miniSize: Math.max(10, Math.min(50, p.s.miniSize + d * 5)) })} />
       <div class="set-label">{t("sa_settings_position")}</div>
       <div class="set-pills">
-        {pos.map(([v, k]) => (
+        {MINI_AT.map(([v, k]) => (
           <button key={v} class={`st-focusable set-pill${p.s.miniPos === v ? " on" : ""}`} data-focus={`set-mini-${v}`} onClick={() => p.set({ miniPos: v })}>{t(k)}</button>
         ))}
       </div>

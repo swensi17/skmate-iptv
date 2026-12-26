@@ -1,5 +1,5 @@
 import type { CompanionPayload } from "./desktop";
-import { canSeal, newKey, newTyped, openSealed, typedKey } from "./pairCrypto";
+import { canSeal, canType, newKey, newTyped, openSealed, typedKey } from "./pairCrypto";
 
 /*
  * A playlist from a phone on a TV (LG, Samsung). The Windows and Android apps open a port of their own for the phone;
@@ -107,7 +107,7 @@ export async function phoneCode(fresh = false, signal?: AbortSignal): Promise<Re
   if (kept) return kept;
   // Plain HTTP only for a sealed playlist, and without the short key: that one is not for a line others can listen to.
   const c = await relayCode(canSeal(), signal);
-  if (canSeal()) { c.key = newKey(); if (!c.plain) c.typed = newTyped(); }
+  if (canSeal()) { c.key = newKey(); if (!c.plain) c.typed = (await canType()) ? newTyped() : ""; }
   try { localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch { /* this session only */ }
   return c;
 }

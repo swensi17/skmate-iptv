@@ -1048,7 +1048,7 @@ export const nb: Record<keyof typeof en, string> = {
   sa_settings_live_layout_stage: "Scene",
   sa_settings_live_opens_in: "Direkte-TV åpnes i",
   designTitle: "Utseende",
-  designFailed: "DRM-utseendet åpnet ikke, SkMate er slått på",
+  designFailed: "SkMate Lite-utseendet åpnet ikke, SkMate er slått på",
   sa_settings_live_preroll_follow: "Følg innstillingen",
   sa_settings_live_preroll_overrides_one: "{1} sett",
   sa_settings_live_preroll_overrides_few: "{1} sett",
