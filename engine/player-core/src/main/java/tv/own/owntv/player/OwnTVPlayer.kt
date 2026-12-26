@@ -2965,7 +2965,7 @@ class OwnTVPlayer(
             item.uaFallbackPending = true
             currentUserAgent = HttpClient.FALLBACK_USER_AGENT
         }
-        LiveDiagnosticsLog.event("mpv: no answer after ${openingMs}ms — asking again under ${if (item.silentUaRetry) "another" else "the usual"} player name")
+        LiveDiagnosticsLog.event("mpv: no answer after ${openingMs}ms — asking again under another player name")
         loadUrl(url, currentMetaSnapshot(), isLive = true, startPositionMs = 0L, resetRetries = false)
         return true
     }
