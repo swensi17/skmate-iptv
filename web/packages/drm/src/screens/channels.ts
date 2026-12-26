@@ -155,8 +155,11 @@ export function categoriesPage(ctx: Ctx, key: string): Page {
       for (let k = 0; c && k < 12; k++) { const ch = channelAt(ctx, c, k); if (ch) names.push(ch.name); }
       put({ title: c ? c.label : "", text: names.join("\n") });
     },
-    hints: () => [{ keys: ["back"], text: ctx.words.close }, { keys: ["ok", "right"], text: ctx.words.channels }, hint(ctx, "menu", ctx.words.menu)]
-      .concat(ctx.host.data().categories.filter((c) => c.key.charAt(0) !== "~").length > 1 ? [{ keys: ["okHold"], text: ctx.words.move } as Hint] : []),
+    hints: () => {
+      const out: Hint[] = [{ keys: ["back"], text: ctx.words.close }, { keys: ["ok", "right"], text: ctx.words.channels }, hint(ctx, "menu", ctx.words.menu)];
+      if (actionOf(ctx.prefs.get().keys, "okHold") === "chMenu" && list().filter((c) => c.key.charAt(0) !== "~").length > 1) out.push({ keys: ["okHold"], text: ctx.words.move });
+      return out;
+    },
     ok: enter,
     right: enter,
     left: () => ctx.run("menu"),
