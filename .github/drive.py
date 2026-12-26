@@ -249,7 +249,31 @@ def swipes():
     z=find('@content_close')[2]; my=(z[1]+z[3])/2; sw(mid,my,mid,my-h*.15); time.sleep(2); ok('мини вверх: открыт',not has('@common_nav_settings')); shot('mini-up',False)
     sw(mid,py,mid,py+h*.3); time.sleep(2); sw(w*.35,my,w*.95,my,name='mini'); ok('мини вбок: закрыт',not has('@content_close') and has('@common_nav_movies')); shot('mini-gone')
     turn(1); time.sleep(2); shot('land'); tap('Матч ТВ 3',9,must=False); W,H=size(); shot('land-player',False); sw(W*.5,H*.3,W*.5,H*.75,name='land-zap'); time.sleep(4); sw(W*.7,H*.4,W*.35,H*.4,name='land-side'); time.sleep(4); corner(76,28*D); shot('land-list',False); sw(W*.5 if m>0 else W*.5,H*.5,W*.5+m*W*.35,H*.5,name='land-list'); shot('land-list-gone',False); turn(0); time.sleep(3); shot('end',False)
-for f in ((first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
+
+def gest():
+    """Страница «Жесты»: строка говорит, что выбрано; выбор действует, переживает перезапуск, сбрасывается."""
+    def page():
+        tap('@common_nav_settings',3)
+        for _ in range(8):
+            if has('@mobile_gestures'): break
+            swipe(.5,.6,.5,.35,900)
+        tap('@mobile_gestures',3)
+    def under(a,b):
+        """Текст строки под названием a (последнего видимого раздела)."""
+        t=[x for x in nodes() if x[0]]; return any(t[i][0]==S[a] and t[i+1][0]==S[b] for i in range(len(t)-1))
+    def upto(k,back=False):
+        for _ in range(8):
+            if has(k): return
+            swipe(.5,.35,.5,.6,900) if back else swipe(.5,.6,.5,.35,900)
+    page(); shot('gestures'); ok('страница открыта',has('@mobile_gesture_tap'))
+    upto('@mobile_swipe_right'); ok('вправо: следующий',under('mobile_swipe_right','player_next_channel_in_list')); shot('gestures2')
+    tap('@mobile_swipe_right',2); shot('gestures-pick'); tap('@content_channel_overlay_title',3); ok('строка сменилась',under('mobile_swipe_right','content_channel_overlay_title'))
+    upto('@mobile_gestures_reset'); shot('gestures3'); turn(1); shot('gestures-land'); turn(0)
+    sh('am force-stop '+P); launch(); time.sleep(14); page(); upto('@mobile_swipe_right'); ok('выбор пережил перезапуск',under('mobile_swipe_right','content_channel_overlay_title')); key(4)
+    tap('@search_channels',3); chip('Общие'); tap('Матч ТВ 3',10); w,h=size(); py=24*D+w*9/32; sw(w/2,py*1.3,w/2,py*.4); time.sleep(3); W,H=size(); print('экран',W,H)
+    sw(W*.3,H*.35,W*.7,H*.35); time.sleep(2); ok('свайп вправо открыл список каналов',has('Россия 1 HD 2') or has('Первый канал 1')); shot('list-by-swipe',False); key(4); time.sleep(1); key(4); time.sleep(2); turn(0); key(4); time.sleep(2); tap('@content_close',2,must=False)
+    page(); upto('@mobile_gestures_reset'); tap('@mobile_gestures_reset',2); upto('@mobile_swipe_right',True); ok('вернулось как было',under('mobile_swipe_right','player_next_channel_in_list')); shot('gestures-reset')
+for f in ((first,gest) if part=='g' else (first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
 open('out/vibr.txt','w').write(sh('dumpsys vibrator_manager') or sh('dumpsys vibrator'))
 crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); open('out/crash.txt','w').write(crash)
 log=subprocess.run(['adb','logcat','-d'],capture_output=True).stdout.decode('utf8','replace'); open('out/log.txt','w').write('\n'.join([l for l in log.splitlines() if re.search('AndroidRuntime|ANR in|FATAL|OwnTV|skmate|SyncManager|ImportFinalizer|SQLite',l) and 'OwnTVHome' not in l][-3000:]))

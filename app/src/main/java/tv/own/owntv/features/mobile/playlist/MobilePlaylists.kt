@@ -45,6 +45,7 @@ internal fun MobilePlaylists(vm: SettingsViewModel, nav: MobileNav) {
     val add = { nav.open(MobileRoute.AddPlaylist) }
     MobileFullPage(
         stringResource(R.string.settings_playlists), nav::back,
+        over = stringResource(R.string.common_nav_settings),
         actions = { MobileIconButton(OwnTVIcon.ADD, stringResource(R.string.setup_add_playlist), add) },
     ) {
         val list = sources ?: return@MobileFullPage

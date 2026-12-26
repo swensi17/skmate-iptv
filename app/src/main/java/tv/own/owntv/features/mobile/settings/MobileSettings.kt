@@ -45,7 +45,7 @@ internal fun MobileSettings(vm: SettingsViewModel, live: LiveViewModel, nav: Mob
             AdultRow(live)
         }
         AppearanceSettings(vm)
-        PlayerSettings(vm)
+        PlayerSettings(vm) { nav.open(MobileRoute.Gestures) }
         WatchingSettings(vm)
         MobileCard(stringResource(R.string.settings_group_app)) {
             MobileRow(stringResource(R.string.settings_check_updates), { updating = true }, icon = OwnTVIcon.REFRESH) { MobileChevron() }
