@@ -30,12 +30,13 @@ def xt(q):
     if a: return []
     return {'user_info':{'username':'u','password':'p','auth':1,'status':'Active','exp_date':str(int(time.time())+9e6).split('.')[0],'max_connections':'3','active_cons':'0','is_trial':'0','allowed_output_formats':['m3u8','ts']},'server_info':{'url':'10.0.2.2','port':'8000','server_protocol':'http','timezone':'UTC','timestamp_now':int(time.time()),'time_now':time.strftime('%Y-%m-%d %H:%M:%S',time.gmtime())}}
 class H(http.server.SimpleHTTPRequestHandler):
+    protocol_version='HTTP/1.1'
     def do_GET(s):
         p=s.path.split('?')[0]
         if p=='/player_api.php':
             d=json.dumps(xt(urllib.parse.parse_qs(s.path.split('?')[1]))).encode(); s.send_response(200); s.send_header('Content-Type','application/json'); s.send_header('Content-Length',str(len(d))); s.end_headers(); s.wfile.write(d); s.wfile.flush(); time.sleep(.3); return
         if p=='/xmltv.php': s.path='/epg.xml'; return super().do_GET()
-        if p.startswith('/live/'): s.send_response(302); s.send_header('Location',B+'/s/live.m3u8'); s.end_headers(); return
+        if p.startswith('/live/'): s.send_response(302); s.send_header('Location',B+'/s/live.m3u8'); s.send_header('Content-Length','0'); s.end_headers(); return
         if p.endswith('.mp4'):
             d=open('film.mp4','rb').read(); r=s.headers.get('Range'); a=0; e=len(d)-1
             if r:
