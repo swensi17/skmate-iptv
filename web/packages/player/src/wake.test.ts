@@ -1,12 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { canWarm, StreamWarmer, WARM_BLAME_MS, WARM_BLAMED_MS, WARM_FAST_REST_MS, WARM_FAST_RUN, WARM_FRESH_MS, WARM_GAP_MS, WARM_REFUSED_MS, WARM_SLOW_FOR_MS, WARM_SLOW_MS } from "./wake";
 
-const ch = (n: number, host = "a.tv") => `https://${host}/ch${n}/video.m3u8?token=t`;
+const ch = (n: number, host = "a.tv") => `https://${host}/ch${n}/video.m3u8`;
 
 describe("canWarm", () => {
-  it("takes a playlist with a token", () => {
-    expect(canWarm("http://a.tv/8522/video.m3u8?token=x")).toBe(true);
-    expect(canWarm("https://a.tv/iptv/KEY/301/index.m3u8")).toBe(true);
+  it("takes a playlist whose address is the same for everybody", () => {
+    for (const u of ["http://a.tv/8522/video.m3u8", "https://a.tv/hls/first-channel/index.m3u8", "http://a.tv/s/301/index.m3u8?quality=hd"]) expect(canWarm(u), u).toBe(true);
+  });
+  it("leaves an address with the viewer's key alone: the provider counts what the key opens (#5451)", () => {
+    for (const u of ["http://a.tv/8522/video.m3u8?token=x", "https://a.tv/iptv/K7F3A9QX21/301/index.m3u8", "https://a.tv/iptv/ABCDEFGH/301/index.m3u8", "http://a.tv/301/index.m3u8?a=9f8e7d6c5b4a"]) expect(canWarm(u), u).toBe(false);
   });
   it("leaves accounts that count connections, raw streams and own headers alone", () => {
     for (const u of ["http://a.tv/live/u/p/1.m3u8", "http://a.tv:8080/u/p/123.m3u8", "http://a.tv/x.m3u8?username=u&password=p", "http://u:p@a.tv/x.m3u8", "http://a.tv/1.ts", "http://a.tv/play/1", "rtmp://a.tv/x.m3u8"]) expect(canWarm(u), u).toBe(false);

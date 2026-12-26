@@ -42,7 +42,7 @@ import { GuideView, openGuideAt } from "./views/GuideView";
 import { LiveView, allListFor, keepPlayList, leavePlace, primeLive, rememberLivePlace, resumePlace, startsOnAll, startupList, type LiveEntry } from "./views/LiveView";
 import { StageIcon, type StageIconName } from "./views/GroupIcon";
 import { HomeStatus } from "./views/HomeStatus";
-import { canExit, detectPlatform, exitApp, onExitKey } from "./platform";
+import { canExit, decodersOf, detectPlatform, exitApp, onExitKey } from "./platform";
 import { SIcon } from "./views/SettingsKit";
 import { watchWake } from "./state/wake";
 import { setCategoriesPlaylist } from "./state/categories";
@@ -127,6 +127,8 @@ export function App() {
   // The multiview: several live channels on one screen; the provider's connection limit comes with it.
   const [multiview, setMultiview] = useState<{ grid: Grid; limit: number } | null>(null);
   const openMultiview = (c: Channel) => {
+    // Said before a channel is picked for the other half: that half stayed empty (#5427, #5465).
+    if (decodersOf(detectPlatform()) < 2) { setFlash({ icon: "info", text: t("tbMvDecoder") }); return; }
     const max = clampTiles(settings.multiviewTiles);
     setPlaying(null);
     setMultiview({ grid: openGrid(c, max), limit: 0 });

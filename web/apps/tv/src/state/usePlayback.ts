@@ -9,7 +9,7 @@ import type { Channel } from "@skmate/core";
 import {
   agentOf, audioToSelect, classifyFailure, defaultEngines, engineMemory, itemPrefs, PlayerLadder, probeFailure, secureTwin, TWIN_TIMEOUT_MS, subtitleAction, SUBTITLES_OFF,
   type EngineFacts, type EnginePreference, type FailureReason, type PlayerEngine, type TrackOption, type TrackSource,
-  probeStream, streamWarmer, falseStart, heldFor, putLast,
+  probeStream, streamWarmer, BUSY_RX, falseStart, heldFor, putLast,
 } from "@skmate/player";
 
 export type PlayState = "loading" | "playing" | "failed";
@@ -472,7 +472,7 @@ export function usePlayback(
           if (!alive) return;
           clearTimeout(stall);
           if (outOfTime()) { giveUp(`no picture within ${Math.round((o.tuneBudgetMs ?? 0) / 1000)}s of tuning`); return; }
-          if (hop < mirrors.length) { log(`'${channel.name}' trying copy ${hop + 1} of ${mirrors.length}`); setHopped({ url: channel.url, n: hop + 1 }); } // the next copy, not an error screen yet
+          if (hop < mirrors.length && !said.some((x) => BUSY_RX.test(x))) { log(`'${channel.name}' trying copy ${hop + 1} of ${mirrors.length}`); setHopped({ url: channel.url, n: hop + 1 }); } // the next copy, not an error screen yet
           else { log(`'${channel.name}' — no engine left`); note("player", `${source0.url} no engine left (${said.slice(-2).join(" | ")})`); alive = false; gaveUpOn = source0.url; if (!comeBack()) { setState("failed"); explain(); } }
         },
       );

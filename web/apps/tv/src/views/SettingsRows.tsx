@@ -1,4 +1,4 @@
-import { detectPlatform } from "../platform";
+import { decodersOf, detectPlatform } from "../platform";
 import { rollbackTarget } from "../state/rollback";
 import { RollbackList } from "./RollbackList";
 import { LIVE_REWIND_CHOICES, liveRewindStepOf } from "./archiveSeek";
@@ -515,6 +515,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
     editor: choice(([3, 5, 8, 15, 30] as const).map((n) => ({ value: n, label: t("seconds", { n }), recommended: n === 5 })), s.osdSeconds, (v) => set({ osdSeconds: v })) });
 
   // ---- Мультиэкран
+  const oneOnly = decodersOf(detectPlatform()) < 2;
   const tiles = (n: number) => {
     if (n > 2 && !s.multiviewWarned) {
       c.ask({ title: t("sa_settings_multiview_warning_title"), body: t("sa_settings_multiview_warning_description"), confirm: t("sa_settings_multiview_use_anyway"),
@@ -523,8 +524,8 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
     }
     set({ multiviewTiles: n });
   };
-  add({ key: "vp_multiview", icon: "LIST_GRID", title: t("sa_settings_multiview"), find: t("sa_settings_vp_cat_multiview_summary_mobile"), end: sw(s.multiview), ok: () => set({ multiview: !s.multiview }) });
-  add({ key: "vp_multiview_tiles", icon: "LIST_GRID", title: t("sa_settings_multiview_tiles_max"), line: tf("sa_settings_multiview_tiles_max_value", Math.max(2, s.multiviewTiles)), hidden: !s.multiview,
+  add({ key: "vp_multiview", icon: "LIST_GRID", title: t("sa_settings_multiview"), line: oneOnly ? t("tbMvDecoder") : undefined, find: t("sa_settings_vp_cat_multiview_summary_mobile"), end: sw(s.multiview), ok: () => set({ multiview: !s.multiview }) });
+  add({ key: "vp_multiview_tiles", icon: "LIST_GRID", title: t("sa_settings_multiview_tiles_max"), line: tf("sa_settings_multiview_tiles_max_value", Math.max(2, s.multiviewTiles)), hidden: !s.multiview || oneOnly,
     editor: choice([2, 3, 4].map((n) => ({ value: n, label: tf("sa_settings_multiview_tiles_max_value", n) })), Math.max(2, s.multiviewTiles), (v) => tiles(v)) });
   // Mini player: only where one exists (the browser's picture-in-picture; a Samsung or LG TV has none, so the row is not shown).
   const miniHere = typeof document !== "undefined" && (document as unknown as { pictureInPictureEnabled?: boolean }).pictureInPictureEnabled === true;

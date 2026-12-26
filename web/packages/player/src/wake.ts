@@ -43,7 +43,13 @@ const REFUSED = [401, 403, 429, 458, 503];
 
 const hostOf = (url: string): string => (/^https?:\/\/([^/?#]+)/i.exec(url)?.[1] ?? "").toLowerCase();
 
-/** A playlist (`.m3u8`) with no login in its address and no headers of its own (a page cannot send them all). */
+/**
+ * A part of an address that is the viewer's own key: long with digits in it, or in capitals. A provider counts what is
+ * opened with one key: a channel only woken was one more viewing to it, and it stopped the picture (#5451).
+ */
+const keyLike = (part: string): boolean => /^(?=.*\d)[\w-]{8,}$/.test(part) || /^[A-Z][A-Z0-9]{5,}$/.test(part) || part.length >= 24;
+
+/** A playlist (`.m3u8`) with no login or key in its address and no headers of its own (a page cannot send them all). */
 export function canWarm(url: string, headers?: Record<string, string>): boolean {
   if (headers && Object.keys(headers).length > 0) return false;
   const m = /^https?:\/\/([^/?#]+)(\/[^?#]*)(\?[^#]*)?/i.exec(url);
@@ -52,7 +58,8 @@ export function canWarm(url: string, headers?: Record<string, string>): boolean 
   if (host.indexOf("@") >= 0 || !/\.m3u8$/i.test(path)) return false;
   // Xtream: /live/user/pass/1.m3u8 or /user/pass/1.m3u8.
   if (/^\/(live|movie|series|timeshift)\//i.test(path) || /^\/[^/]+\/[^/]+\/\d+\.m3u8$/i.test(path)) return false;
-  return !/[?&](username|password|mac)=/i.test(query);
+  if (path.split("/").slice(0, -1).some(keyLike)) return false;
+  return !/[?&](username|password|mac|token|key|auth|hash|sid|uid|user|u|t)=/i.test(query) && !query.slice(1).split("&").some((q) => keyLike(q.slice(q.indexOf("=") + 1)));
 }
 
 /** Asks for [url] and gives the status, 0 where the page may not know it. */

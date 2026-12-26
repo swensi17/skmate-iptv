@@ -22,6 +22,8 @@ export const DEFAULT_OPEN_TIMEOUT_MS = 12_000;
  */
 export const REFUSED_TIMEOUT_MS = 4_000;
 const REFUSED_RX = /http error (?:401|403|404|410)\b/i;
+/** "Too many at once" (429, 458, 509): every other player would only be one more viewing to the provider. */
+export const BUSY_RX = /http error (?:429|458|509)\b/i;
 
 function withTimeout<T>(work: Promise<T>, ms: number, engineId: string): Promise<T> {
   return new Promise<T>((resolve, reject) => {
@@ -85,6 +87,7 @@ export class PlayerLadder {
         last = e instanceof PlayFailure ? e : new PlayFailure(engine.id, "error", String(e));
         if (REFUSED_RX.test(last.message)) timeout = Math.min(timeout, REFUSED_TIMEOUT_MS);
         this.events.onFail?.(last);
+        if (BUSY_RX.test(last.message)) throw last;
       }
     }
     throw last ?? new PlayFailure("none", "unsupported");

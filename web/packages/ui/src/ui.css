@@ -542,6 +542,7 @@ html { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
    (videoPlane.ts cuts --video-hole); the page colour sits on a layer behind, so translucent panels never show the plane. */
 html.video-on, html.video-on body, html.video-on #root, html.video-on #app, html.video-on .player, html.video-on .pv-video { background: transparent !important; }
 html.video-on::before { content: ""; position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: -1; pointer-events: none; background: var(--page); clip-path: var(--video-hole, none); }
+html.video-framed::before { display: none; }
 /* The programme card's stops (ProgDetails): a soft plate on the one the remote is on, never a hard white one. */
 .card-stops { display: block; }
 button.card-stop { display: block; width: 100%; margin: 0 0 4px; padding: 8px 12px; box-sizing: border-box; border: 0; border-radius: 12px; background: none;
