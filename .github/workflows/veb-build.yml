@@ -1,0 +1,95 @@
+name: Web update path
+on: { push: { branches: [ proverka-dec26web ] } }
+concurrency: { group: dec26web, cancel-in-progress: true }
+permissions: { contents: read, actions: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci; npm run typecheck; npx vitest run | tail -6 | sed 's/^/CHECK /'
+        shell: bash -eo pipefail {0}
+  build:
+    runs-on: ubuntu-latest
+    strategy: { matrix: { v: [ new, base ] } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: "${{ matrix.v == 'base' && 'd35c1b812d47e6ac8dba2cc74c2e1f9a21ef2ae8' || github.sha }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: cd web; npm ci; npm run build; npm run build:old; mkdir ../b; cp -r apps/tv/dist apps/tv/dist-old ../b/; find ../b -name '*.map' -delete
+      - if: matrix.v == 'new'
+        run: |
+          openssl genpkey -algorithm ed25519 -out $RUNNER_TEMP/k.pem; (cd web; SKMATE_OTA_KEY=$RUNNER_TEMP/k.pem node scripts/package-tv.mjs)
+          npm i --prefix /tmp/ares @webos-tools/cli >/dev/null 2>&1; /tmp/ares/node_modules/.bin/ares-package --no-minify web/release/webos -o web/release | tail -2
+          ls -l web/release | sed 's/^/CHECK /'
+          mkdir -p pk/wgt; (cd pk/wgt; unzip -q ../../web/release/*.wgt); node .github/t/screens.mjs 2>&1 | tail -40 | sed 's/^/CHECK scr /'
+      - uses: actions/upload-artifact@v7
+        if: matrix.v == 'new'
+        with: { name: screens, path: out }
+      - uses: actions/upload-artifact@v7
+        with: { name: "veb-${{ matrix.v }}", path: b }
+  lg2016:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          git fetch -q --depth 1 origin 508e4ebb1fbfcf2c574bb14b3b9e7242fd07f7ea; mkdir c38; npm i --prefix /tmp/ts typescript@5 >/dev/null; mkdir -p web/node_modules; cp -r /tmp/ts/node_modules/typescript web/node_modules/
+          node .github/t/c38.mjs; cd c38; curl -sSLo c.zip https://commondatastorage.googleapis.com/chromium-browser-snapshots/Linux_x64/290041/chrome-linux.zip; unzip -q c.zip; cd ..
+          docker run --rm -v "$PWD:/w" ubuntu:16.04 bash /w/.github/t/c38.sh
+  one:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { c: [ "walk26 {N} new settings", "walk26 {B} base settings", "walk26 {N} new old", "walk26 {B} base old", "walk26 {N} new keys", "walk26 {B} base keys", "speed27 {N}/dist {B}/dist new", "speed27 {N}/dist-old {B}/dist-old old", "fav28 {N}/dist new 1 plain", "zap28 {N}/dist new 1 plain", "zap28 {B}/dist base 1 plain", "zap28 {N}/dist-old new-old 1 plain", "upd26 {B} {N} dist 16 est", "upd26 {B} {N} dist-old 16 noest" ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: veb-new, path: vn }
+      - uses: actions/download-artifact@v7
+        with: { name: veb-base, path: vb }
+      - run: |
+          C="${{ matrix.c }}"
+          case "$C" in fav28*|zap28*) sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg >/dev/null
+          ffmpeg -v error -f lavfi -i testsrc2=s=1280x720:r=25 -f lavfi -i sine=f=440 -t 4 -c:v libx264 -pix_fmt yuv420p -profile:v main -b:v 4M -minrate 4M -maxrate 4M -bufsize 4M -g 50 -c:a aac -f mpegts seg.ts; ffmpeg -v error -f lavfi -i testsrc2=s=200x120 -frames:v 1 logo.png;; esac
+          case "$C" in upd26*) mkdir g; for x in "one http://epg.one/epg.xml.gz" "it999 http://epg.it999.ru/ru2.xml.gz" "iptvx https://iptvx.one/epg/epg.xml.gz"; do set -- $x; curl -sSL --retry 3 -m 200 -o g/$1.gz $2; done;; esac
+          C="${C//\{N\}/vn}"; C="${C//\{B\}/vb}"; set -- $C; s=$1; shift; timeout 1500 node .github/t/$s.mjs "$@"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "o-${{ strategy.job-index }}", path: out }
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: |
+          openssl genpkey -algorithm ed25519 -out key.pem; openssl pkey -in key.pem -pubout -outform DER | tail -c 32 | base64 > testkey.pub
+          cd web; npm ci; npm run build; SKMATE_OTA_KEY=$PWD/../key.pem npm run package; cd ..; mkdir -p pk/new; unzip -q web/release/*.wgt -d pk/new; cp web/apps/tv/dist/update*.json pk/new/; ls -l web/release | sed 's/^/CHECK /'
+          for v in 2.9.15 2.9.19 2.9.20 2.9.21; do mkdir pk/$v; curl -sSLo w.zip https://github.com/swensi17/skmate-tv/releases/download/v$v/SkMate-IPTV-tizen-v$v.wgt; unzip -q w.zip -d pk/$v; done
+          (cd web/apps/tv; mkdir ../../../b; cp -r dist dist-old ../../../b/)
+          mkdir -p site; cp -r b/dist site/new; cp -r b/dist-old site/new/old; tar cf pk.tar pk testkey.pub b site
+      - uses: actions/upload-artifact@v7
+        with: { name: pk, path: pk.tar }
+  load:
+    needs: pack
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { include: [ { only: "kept new in shell new", n: 403380, line: full, k: 1 }, { only: "kept new in shell new", n: 403380, line: full, k: 2 }, { only: "kept new in shell 2.9.15", n: 352221, line: old, k: 1 }, { only: "kept new in shell 2.9.15", n: 352221, line: old, k: 2 }, { only: "kept 2.9.21 in shell (new|2.9.21)", n: 403380, line: full, k: 1 } ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: pk, path: . }
+      - env: { ONLY: "${{ matrix.only }}", LINE: "${{ matrix.line }}" }
+        run: |
+          tar xf pk.tar; mkdir chr; cd chr; curl -sSLo c.zip https://commondatastorage.googleapis.com/chromium-browser-snapshots/Linux_x64/${{ matrix.n }}/chrome-linux.zip; unzip -q c.zip; cd ..
+          printf 'FROM ubuntu:16.04\nRUN apt-get update -qq && apt-get install -y -qq xvfb libgtk2.0-0 libnss3 libgconf-2-4 libxss1 libasound2 libxtst6 libcups2 libgcrypt20 libgnome-keyring0 libpango1.0-0 && ln -sf /lib/x86_64-linux-gnu/libudev.so.1 /lib/x86_64-linux-gnu/libudev.so.0\n' > Dockerfile; docker build -q -t tvimg - < Dockerfile
+          timeout 1300 node .github/t/load28.mjs pk 5
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "ld-${{ strategy.job-index }}", path: out }
