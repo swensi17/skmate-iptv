@@ -141,6 +141,19 @@ describe("one package for every TV (2.7.5)", () => {
   });
 });
 
+describe("a start reads only what it needs (#5512)", () => {
+  const m = { entry: "index-legacy-a.js", polyfills: "polyfills-legacy-b.js" };
+  it("leaves the languages, the players and the settings for later, whatever their ending", () => {
+    expect(["index-legacy-a.js", "polyfills-legacy-b.js", "index-c.css", "logo.png", "font.ttf"].filter((n) => sh.isLate(m, n))).toEqual([]);
+    expect(["ru-legacy-d.js", "hls-legacy-e.chunk"].every((n) => sh.isLate(m, n))).toBe(true);
+  });
+  it("finds what both builds of the package share beside the full one", () => {
+    const e = { path: "old/assets/", assets: "assets/", files: { "index-legacy-a.js": 1, "de-legacy-f.chunk": 2 } };
+    expect(sh.placeOf(e, "index-legacy-a.js")).toBe("old/assets/index-legacy-a.js");
+    expect(sh.placeOf(e, "de-legacy-f.chunk")).toBe("assets/de-legacy-f.chunk");
+  });
+});
+
 describe("update.json must carry the author's signature", () => {
   it("opens only what the key signed", async () => {
     const { generateKeyPairSync, sign } = await import("node:crypto");
