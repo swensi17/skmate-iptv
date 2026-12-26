@@ -40,6 +40,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -128,7 +129,8 @@ internal fun Modifier.wholeRow(): Modifier {
     val place = rememberRowPlace(area)
     val cut by remember(place) { derivedStateOf { place.cut } }
     val shown by animateFloatAsState(if (cut) 0f else 1f, area.hiding())
-    return onGloballyPositioned(place::placed).graphicsLayer { alpha = shown }.then(if (cut) Modifier.pointerInput(Unit) { ignoreTaps() } else Modifier)
+    // The first picture of a page is drawn before [shown] hears of its rows, so there the place itself decides.
+    return onGloballyPositioned(place::placed).graphicsLayer { alpha = shown }.drawWithContent { if (!(area.fresh && cut)) drawContent() }.then(if (cut) Modifier.pointerInput(Unit) { ignoreTaps() } else Modifier)
 }
 
 @Composable
