@@ -16,7 +16,7 @@ private const val MINUTE_MS = 60_000L
 private const val SECOND_MS = 1_000L
 private const val HOURS_KEPT = 40
 private const val LOAD = 0.75f
-private const val NEXT_SHOWN = 3
+private const val NEXT_SHOWN = 10
 
 /** The programme guide for the page: now and next of the rows it shows, one channel's days, a programme's text. */
 internal class DrmGuide(private val vm: LiveViewModel, private val channel: (Long) -> ChannelEntity?) {
