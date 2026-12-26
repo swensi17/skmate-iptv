@@ -141,9 +141,9 @@
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
         <error line="472" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="581" column="17" source="standard:backing-property-naming" />
-        <error line="584" column="17" source="standard:backing-property-naming" />
-        <error line="590" column="5" source="standard:kdoc" />
+        <error line="587" column="17" source="standard:backing-property-naming" />
+        <error line="590" column="17" source="standard:backing-property-naming" />
+        <error line="596" column="5" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveZapList.kt">
         <error line="3" column="1" source="standard:import-ordering" />

@@ -37,6 +37,21 @@ def lists():
     key(*[20]*6,wait=.5); key(21,wait=2); snap('list-cats'); key(20,20,wait=1); key(23,wait=3); snap('list-other'); say('other category',focused()); key(20,20,wait=.6); key(4,wait=2); key(4,wait=2)
     if not see('^Недавние|.',1): pass
     key(23,wait=4); f1=focused(); snap('list-1'); say('again',f1); ok('list: opens on the playing channel',bool(f0) and f0.split(' / ')[0][:14]==f1.split(' / ')[0][:14],f0,'|',f1); store('live_keys','')
+def names():
+    r=dump(); return [] if r is None else [label(n).split('|')[0] for n in r.iter('node') if re.search(r'(Первый канал|Россия 1 HD|Матч ТВ|ТНТ4 HD|который не помещается.*) ?\\d+[|]',label(n))]
+def moves():
+    store('live_keys','OK=CHANNEL_LIST'); full(); key(23,wait=4); snap('move-all'); sh('input keyevent --longpress 23'); time.sleep(3); key(*[20]*22,wait=.3); a=texts(snap('move-all-menu')); say('from',a[:80]); key(4,wait=2)
+    key(21,wait=3); snap('move-cats'); n=find(dump(),'^Общие[|]'); 
+    if n is None: ok('move: the category is there',False); return
+    tap(n); time.sleep(3); snap('move-list'); was=names(); say('before',was[:8]); sh('input keyevent --longpress 23'); time.sleep(3)
+    n=None
+    for i in range(24):
+        d=dump(); n=None if d is None else find(d,'^Переместить[|]',20)
+        if n is not None: break
+        key(20,wait=.4)
+    snap('move-menu'); ok('move: the item is in the menu over the player',n is not None)
+    if n is None: return
+    tap(n); time.sleep(2); snap('move-open'); key(20,20,wait=1); snap('move-down'); key(22,wait=1); say('focus',focused()); key(23,wait=5); snap('move-saved'); now=names(); say('after',now[:8]); ok('move: the list over the picture is in the new order',now!=was and sorted(now)==sorted(was),now[:6]); say('focus',focused()); key(4,wait=2); say('app',on()); store('live_keys','')
 def search():
     store('live_keys','OK=INFO'); full(); key(23,wait=3); snap('panel'); r=dump(); n=None if r is None else find(r,'^Поиск'); ok('search: the button is there',n is not None)
     if n is None:
@@ -86,7 +101,7 @@ def sorts():
         snap('back-chosen'); press('^Сохранить'); time.sleep(20); r=count(); ok('choice: changed later, everything moved',(r['channels'],r['movies'])==(12,0),r)
     else: ok('choice: the row is in the edit form',False)
 if __name__=='__main__':
-    still(True); sh('wm size 1920x1080; wm density 285'); zoom(112); want=sys.argv[1].split(',') if len(sys.argv)>1 else ['archive','lists','search','exits','sorts']
+    still(True); sh('wm size 1920x1080; wm density 285'); zoom(112); want=sys.argv[1].split(',') if len(sys.argv)>1 else ['archive','lists','moves','search','exits','sorts']
     for f in want: say('=====',f); part(globals()[f])
     c=sh('logcat -d -b crash'); ok('no crash',P not in c,c[:1500] if P in c else ''); say('RESULT failed:',bad2 or 'none')
     sys.exit(1 if bad2 else 0)

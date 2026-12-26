@@ -244,6 +244,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/live/CatchupManualTimeDialog.kt	:
 1	technical	app/src/main/java/tv/own/owntv/features/live/CatchupManualTimeDialog.kt	EEEMMMd
 1	compiler	app/src/main/java/tv/own/owntv/features/live/CatchupManualTimeDialog.kt	FunctionNaming
+1	technical	app/src/main/java/tv/own/owntv/features/live/ChannelOrder.kt	FunctionNaming
 1	technical	app/src/main/java/tv/own/owntv/features/live/HistoryMenu.kt	$limit
 2	compiler	app/src/main/java/tv/own/owntv/features/live/HistoryMenu.kt	FunctionNaming
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveChannelPlayer.kt	FunctionNaming
