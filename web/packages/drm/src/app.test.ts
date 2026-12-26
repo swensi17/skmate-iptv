@@ -207,6 +207,7 @@ describe("the remote", () => {
     expect(rows).toBeLessThanOrEqual(9); expect(cells).toBeLessThanOrEqual(rows * 4);
     const on = () => r.all("d-cell").filter((x) => x.className.includes("pick")).map((x) => x.textContent)[0];
     expect(on()).toBe("Show 0");
+    f.tell("guide"); vi.advanceTimersByTime(70); expect(on()).toBe("Show 0"); vi.advanceTimersByTime(200); expect(on()).toBe("Show 0");
     tap("right"); expect(on()).toBe("Show 1"); tap("ok"); expect(title(r)).toMatch(/^TV guide/);
     tap("left", "left"); vi.advanceTimersByTime(200); expect(on()).toBe("Show -1");
     for (let i = 0; i < 40; i++) tap("down", "right"); expect(r.all("d-cell").length).toBeLessThanOrEqual(rows * 4);
