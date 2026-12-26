@@ -2,6 +2,8 @@ package tv.own.owntv.core.companion
 
 import android.content.SharedPreferences
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import org.json.JSONObject
@@ -90,11 +92,14 @@ class PhoneRelayTest {
     }
 
     private val answer = 200 to JSONObject("""{"code":"123456","secret":"s","until":0}""")
+    private val first = RelayWay.FIRST
+    private val second = RelayWay("2", "second.example/pair")
+    private val none: suspend () -> List<RelayWay> = { emptyList() }
 
     @Test
     fun aRefusedCertificateGoesToPlainHttpAtOnceAndWithoutTheShortKey() = runTest {
         val tries = mutableListOf<Boolean>()
-        val code = PhoneRelay.newCode { plain ->
+        val code = PhoneRelay.newCode(listOf(first), none) { _, plain ->
             tries += plain
             if (plain) answer else throw javax.net.ssl.SSLHandshakeException("Trust anchor not found")
         }!!
@@ -107,33 +112,117 @@ class PhoneRelayTest {
 
     @Test
     fun httpsThatAnswersKeepsTheShortKey() = runTest {
-        val code = PhoneRelay.newCode { plain -> if (plain) error("not asked") else answer }!!
+        val code = PhoneRelay.newCode(listOf(first), none) { _, plain ->
+            if (plain) error("not asked") else answer
+        }!!
         assertFalse(code.plain)
         assertEquals(8, code.typed?.length)
     }
 
     @Test
-    fun aSilentServiceIsAskedTwoRoundsAndTheOtherWayIsOfferedAfterTheFirst() = runTest {
-        val tries = mutableListOf<Boolean>()
-        var missedAt = -1L
-        val code = PhoneRelay.newCode(onMiss = { missedAt = currentTime }) { plain ->
-            tries += plain
-            kotlinx.coroutines.awaitCancellation()
+    fun aSilentFirstAddressCostsASecondAndTheCodeBelongsToTheSecond() = runTest {
+        var missed = false
+        val code = PhoneRelay.codeOnceReachable({ listOf(first, second) }, none, { missed = true }) { way, _ ->
+            if (way == first) kotlinx.coroutines.awaitCancellation() else answer
         }
-        assertNull(code)
-        assertEquals(listOf(false, true, false, true), tries)
-        assertEquals(14_000L, missedAt)
-        assertEquals(29_500L, currentTime)
+        assertEquals(second, code.way)
+        assertEquals(1_000L, currentTime)
+        assertFalse(missed)
+        assertTrue(code.pageUrl.startsWith("https://skmate.uz/add/?c=123456&s=2#k="))
+    }
+
+    @Test
+    fun theSecondAddressIsLeftAloneWhileTheFirstAnswers() = runTest {
+        val asked = mutableListOf<RelayWay>()
+        val code = PhoneRelay.newCode(listOf(first, second), none) { way, _ ->
+            asked += way
+            kotlinx.coroutines.delay(500)
+            answer
+        }!!
+        assertEquals(listOf(first), asked)
+        assertFalse(code.pageUrl.contains("&s="))
+    }
+
+    @Test
+    fun anAddressOnlyTheSiteKnowsIsAskedToo() = runTest {
+        val fresh: suspend () -> List<RelayWay> = {
+            kotlinx.coroutines.delay(300)
+            listOf(first, second)
+        }
+        val code = PhoneRelay.newCode(listOf(first), fresh) { way, _ ->
+            if (way == first) kotlinx.coroutines.awaitCancellation() else answer
+        }
+        assertEquals(second, code?.way)
+        assertEquals(300L, currentTime)
+    }
+
+    @Test
+    fun whenEveryAddressIsSilentTheOtherWayIsOfferedWithinSeconds() = runTest {
+        var missedAt = -1L
+        val asking = launch {
+            val onMiss = { if (missedAt < 0) missedAt = currentTime }
+            PhoneRelay.codeOnceReachable({ listOf(first, second) }, none, onMiss) { _, _ ->
+                kotlinx.coroutines.awaitCancellation()
+            }
+        }
+        advanceTimeBy(60_000)
+        assertTrue(asking.isActive) // the service is still asked, however long it takes
+        asking.cancel()
+        assertEquals(4_000L, missedAt)
+    }
+
+    @Test
+    fun aRefusedNetworkOffersTheOtherWayAtOnce() = runTest {
+        var missedAt = -1L
+        val asking = launch {
+            val onMiss = { if (missedAt < 0) missedAt = currentTime }
+            PhoneRelay.codeOnceReachable({ listOf(first, second) }, none, onMiss) { _, _ ->
+                throw java.net.ConnectException("refused")
+            }
+        }
+        advanceTimeBy(10_000)
+        asking.cancel()
+        assertEquals(1_000L, missedAt)
     }
 
     @Test
     fun aTvWhoseNetworkComesUpLateGetsItsCodeSoonAfter() = runTest {
         val networkAt = 6_000L
-        val code = PhoneRelay.codeOnceReachable(onMiss = {}) {
+        val code = PhoneRelay.codeOnceReachable({ listOf(first) }, none, {}) { _, _ ->
             if (currentTime < networkAt) throw java.net.UnknownHostException("no network yet") else answer
         }
         assertEquals("123456", code.code)
         assertTrue("the code came at $currentTime ms", currentTime <= networkAt + 5_000L)
+    }
+
+    private val file = """[{ "id": "1", "base": "nutrokstore.xyz/skmate/tv/pair" },""" +
+        """{ "id": "2", "base": "second.example/pair" }]"""
+
+    @Test
+    fun theAddressThatGaveTheLastCodeIsAskedFirst() {
+        val ways = RelayWays(memoryPrefs())
+        assertEquals(listOf(first), ways.known())
+        ways.came(file)
+        assertEquals(listOf(first, second), ways.known())
+        ways.answered(second)
+        assertEquals(listOf(second, first), ways.known())
+    }
+
+    @Test
+    fun aBrokenListChangesNothing() {
+        val ways = RelayWays(memoryPrefs())
+        ways.came(file)
+        val schemed = """[{"id":"3","base":"https://a.example/p"}]"""
+        for (bad in listOf("", "<html>blocked</html>", "{}", "[]", schemed)) {
+            assertEquals(emptyList<RelayWay>(), ways.came(bad))
+        }
+        assertEquals(listOf(first, second), ways.known())
+        val mixed = """[null,{"id":"x y","base":"a.b"},{"id":"3","base":"a.b/../c"},{"id":"5","base":"user@a.b"},""" +
+            """{"id":"6","base":"a.b:8443/p","more":1}]"""
+        assertEquals(listOf(RelayWay("6", "a.b:8443/p")), RelayWays.parse(mixed))
+        // A list that forgot the first address: the built-in one stays the last to ask.
+        ways.came(mixed)
+        assertEquals(listOf(RelayWay("6", "a.b:8443/p"), first), ways.known())
     }
 
     @Test
@@ -154,10 +243,21 @@ class PhoneRelayTest {
         assertNull(plain.typed)
         PhoneRelay.save(prefs, PhoneRelay.Code("123456", "s", until, key, "ABCD2345"))
         assertFalse(PhoneRelay.restore(prefs, 45_000)!!.plain)
+        PhoneRelay.save(prefs, PhoneRelay.Code("123456", "s", until, key, "ABCD2345", way = second))
+        assertEquals(second, PhoneRelay.restore(prefs, 45_000)!!.way)
         PhoneRelay.save(prefs, PhoneRelay.Code("123456", "s", until, key))
         assertNull(PhoneRelay.restore(prefs, 45_000)) // an older build's code: no short key to show
         PhoneRelay.save(prefs, null)
         assertNull(PhoneRelay.restore(prefs, 45_000))
+    }
+
+    @Test
+    fun aCodeKeptWithoutAnAddressIsOfTheFirstOne() {
+        val prefs = memoryPrefs()
+        val until = System.currentTimeMillis() + 500_000
+        prefs.edit().putString("code", "123456").putString("secret", "s").putLong("until", until)
+            .putString("key", PhoneRelay.b64(key)).putString("typed", "ABCD2345").putBoolean("plain", false).apply()
+        assertEquals(first, PhoneRelay.restore(prefs, 45_000)!!.way)
     }
 
     /** Preferences in memory: only the calls the kept code makes. */

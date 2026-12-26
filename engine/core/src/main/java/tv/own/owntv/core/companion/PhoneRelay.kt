@@ -1,11 +1,16 @@
 package tv.own.owntv.core.companion
 
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.RequestBody.Companion.toRequestBody
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.ProducerScope
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import tv.own.owntv.core.model.SourceType
 import java.net.HttpURLConnection
@@ -24,12 +29,12 @@ import java.net.HttpURLConnection
 object PhoneRelay {
     /** The page the phone opens. */
     const val PAGE = "https://skmate.uz/add/"
-    private const val BASE = "nutrokstore.xyz/skmate/tv/pair"
 
     /**
      * [key] null: a code of an older engine, which takes the open way; with a key only a sealed playlist is taken.
      * [plain]: taken over plain HTTP, since HTTPS gave no answer here (an old box without today's roots, a network that
      * drops it): only for what is sealed with [key], and never with the short [typed] key.
+     * [way]: the address that gave the code; only there the phone's playlist comes, so the QR names it.
      */
     class Code(
         val code: String,
@@ -38,8 +43,13 @@ object PhoneRelay {
         val key: ByteArray? = null,
         val typed: String? = null,
         val plain: Boolean = false,
+        val way: RelayWay = RelayWay.FIRST,
     ) {
-        val pageUrl: String get() = "$PAGE?c=$code" + (key?.let { "#k=${b64(it)}" } ?: "")
+        val pageUrl: String
+            get() {
+                val at = if (way.id == RelayWay.FIRST.id) "" else "&s=${way.id}"
+                return "$PAGE?c=$code$at" + (key?.let { "#k=${b64(it)}" } ?: "")
+            }
     }
 
     sealed interface Wait {
@@ -58,29 +68,39 @@ object PhoneRelay {
         .retryOnConnectionFailure(true)
         .build()
 
-    /**
-     * A new code, or null when the service cannot be reached: [ROUNDS] rounds, each over HTTPS and then over plain HTTP
-     * (see [Code.plain]). A silent service has [ANSWER_MS] a try; a refused one, as a certificate an old box does not
-     * know, goes on at once. [onMiss]: the first round brought nothing, so the screen can offer the other way meanwhile.
-     */
-    suspend fun newCode(client: okhttp3.OkHttpClient, onMiss: () -> Unit = {}): Code? = withContext(Dispatchers.IO) {
-        newCode(onMiss) { plain -> post(client, plain, "new", JSONObject()) }
+    /** Asks an address for a new code: the status and the JSON of its answer. */
+    internal fun interface Ask {
+        suspend fun new(way: RelayWay, plain: Boolean): Pair<Int, JSONObject?>
     }
 
-    internal suspend fun newCode(onMiss: () -> Unit = {}, ask: suspend (plain: Boolean) -> Pair<Int, JSONObject?>): Code? {
-        repeat(ROUNDS) { round ->
-            if (round > 0) {
-                onMiss()
-                delay(ROUND_PAUSE_MS)
+    /**
+     * One round over every address, or null when none gives a code. They are asked [STEP_MS] apart, the known ones first
+     * and then those the site's list adds ([fresh]), and the first code is taken: one closed address costs a second.
+     */
+    internal suspend fun newCode(known: List<RelayWay>, fresh: suspend () -> List<RelayWay>, ask: Ask): Code? = channelFlow {
+        startAll(known, ask)
+        launch { startAll(fresh() - known.toSet(), ask) }
+    }.firstOrNull()
+
+    private fun ProducerScope<Code>.startAll(ways: List<RelayWay>, ask: Ask) = ways.forEachIndexed { place, way ->
+        launch {
+            delay(place * STEP_MS)
+            codeAt(way, ask)?.let { send(it) }
+        }
+    }
+
+    /**
+     * Over HTTPS and then over plain HTTP (see [Code.plain]). A silent address has [ANSWER_MS] a try; a refused one, as a
+     * certificate an old box does not know, goes on at once.
+     */
+    private suspend fun codeAt(way: RelayWay, ask: Ask): Code? {
+        for (plain in listOf(false, true)) {
+            val answer = try {
+                withTimeoutOrNull(ANSWER_MS) { ask.new(way, plain) }
+            } catch (_: java.io.IOException) {
+                null
             }
-            for (plain in listOf(false, true)) {
-                val answer = try {
-                    withTimeoutOrNull(ANSWER_MS) { ask(plain) }
-                } catch (_: java.io.IOException) {
-                    null
-                }
-                answer?.let { codeOf(it, plain, System.currentTimeMillis()) }?.let { return it }
-            }
+            answer?.let { codeOf(it, plain, way, System.currentTimeMillis()) }?.let { return it }
         }
         return null
     }
@@ -88,21 +108,37 @@ object PhoneRelay {
     /**
      * A new code, however long the service stays out of reach. A TV just switched on has no network for its first
      * seconds and every try is refused at once, so the next ones follow closely and only then get rarer.
+     * [onMiss]: no code after [MISS_MS], or none at any address, so the screen can offer the other way meanwhile.
      */
-    suspend fun codeOnceReachable(client: okhttp3.OkHttpClient, onMiss: () -> Unit): Code = withContext(Dispatchers.IO) {
-        codeOnceReachable(onMiss) { plain -> post(client, plain, "new", JSONObject()) }
+    suspend fun codeOnceReachable(client: okhttp3.OkHttpClient, ways: RelayWays, onMiss: () -> Unit): Code = withContext(Dispatchers.IO) {
+        val fresh = suspend { runCatchingIo { get(client, RelayWays.LIST) }?.let(ways::came).orEmpty() }
+        codeOnceReachable(ways::known, fresh, onMiss) { way, plain -> post(client, way.url(plain), "new", JSONObject()) }
+            .also { ways.answered(it.way) }
     }
 
-    internal suspend fun codeOnceReachable(onMiss: () -> Unit, ask: suspend (plain: Boolean) -> Pair<Int, JSONObject?>): Code {
+    internal suspend fun codeOnceReachable(
+        known: () -> List<RelayWay>,
+        fresh: suspend () -> List<RelayWay>,
+        onMiss: () -> Unit,
+        ask: Ask,
+    ): Code = coroutineScope {
+        val missed = launch {
+            delay(MISS_MS)
+            onMiss()
+        }
         var pause = FIRST_PAUSE_MS
-        while (true) {
-            newCode(onMiss, ask)?.let { return it }
+        var code = newCode(known(), fresh, ask)
+        missed.cancel()
+        while (code == null) {
+            onMiss()
             delay(pause)
             pause = (pause * 2).coerceAtMost(LAST_PAUSE_MS)
+            code = newCode(known(), fresh, ask)
         }
+        code
     }
 
-    private fun codeOf(answer: Pair<Int, JSONObject?>, plain: Boolean, now: Long): Code? {
+    private fun codeOf(answer: Pair<Int, JSONObject?>, plain: Boolean, way: RelayWay, now: Long): Code? {
         val json = answer.second?.takeIf { answer.first == HttpURLConnection.HTTP_OK } ?: return null
         val code = json.optString("code").ifEmpty { return null }
         val secret = json.optString("secret").ifEmpty { return null }
@@ -110,7 +146,7 @@ object PhoneRelay {
         val key = ByteArray(KEY_BYTES).also { random.nextBytes(it) }
         // The short key is not for a line others can listen to: it could be guessed from what was heard.
         val typed = if (plain) null else String(CharArray(TYPED_LENGTH) { TYPED_SIGNS[random.nextInt(TYPED_SIGNS.length)] })
-        return Code(code, secret, lifeEnd(json.optLong("until") * MS_PER_SEC, now), key, typed, plain)
+        return Code(code, secret, lifeEnd(json.optLong("until") * MS_PER_SEC, now), key, typed, plain, way)
     }
 
     /** When the code ends by this device's clock: on a TV whose clock is off, ten minutes from [now]. */
@@ -122,7 +158,7 @@ object PhoneRelay {
      * going to a request nobody reads.
      */
     suspend fun wait(client: okhttp3.OkHttpClient, c: Code): Wait {
-        val (status, json) = post(client, c.plain && c.key != null, "wait", JSONObject().put("code", c.code).put("secret", c.secret))
+        val (status, json) = post(client, c.way.url(c.plain && c.key != null), "wait", JSONObject().put("code", c.code).put("secret", c.secret))
         return when {
             status == HttpURLConnection.HTTP_FORBIDDEN -> Wait.Gone
             status != HttpURLConnection.HTTP_OK -> error("pair $status")
@@ -194,6 +230,7 @@ object PhoneRelay {
                 c.key?.let { putString(KEY_KEY, b64(it)) }
                 putString(KEY_TYPED, c.typed)
                 putBoolean(KEY_PLAIN, c.plain)
+                putString(KEY_WAY, c.way.id).putString(KEY_WAY_BASE, c.way.base)
             }
         }.apply()
     }
@@ -208,7 +245,10 @@ object PhoneRelay {
         val plain = prefs.getBoolean(KEY_PLAIN, false)
         val typed = prefs.getString(KEY_TYPED, null)
         if (typed == null && !plain) return null
-        return if (until - System.currentTimeMillis() < minLeftMs) null else Code(code, secret, until, key, typed, plain)
+        // Kept by a version that knew one address only: the code is of that one.
+        val base = prefs.getString(KEY_WAY_BASE, null)
+        val way = prefs.getString(KEY_WAY, null)?.let { id -> base?.let { RelayWay(id, it) } } ?: RelayWay.FIRST
+        return if (until - System.currentTimeMillis() < minLeftMs) null else Code(code, secret, until, key, typed, plain, way)
     }
 
     /** The service's `{kind: m3u, url, name}` or `{kind: xtream, server, user, password, name}`; anything else is not a playlist. */
@@ -228,13 +268,27 @@ object PhoneRelay {
         else -> null
     }
 
+    private suspend fun post(client: okhttp3.OkHttpClient, base: String, path: String, body: JSONObject): Pair<Int, JSONObject?> {
+        val sent = body.toString().toRequestBody("application/json".toMediaType())
+        val (status, text) = answer(client, okhttp3.Request.Builder().url("$base/$path").post(sent).build())
+        return status to text?.let { runCatching { JSONObject(it) }.getOrNull() }
+    }
+
+    private suspend fun get(client: okhttp3.OkHttpClient, url: String): String? = withTimeoutOrNull(ANSWER_MS) {
+        val (status, text) = answer(client, okhttp3.Request.Builder().url(url).build())
+        text?.takeIf { status == HttpURLConnection.HTTP_OK }
+    }
+
+    private suspend fun runCatchingIo(block: suspend () -> String?): String? = try {
+        block()
+    } catch (_: java.io.IOException) {
+        null
+    }
+
     /** One request that a cancelled caller stops at once: the call is cancelled, its socket closed under the held read. */
-    private suspend fun post(client: okhttp3.OkHttpClient, plain: Boolean, path: String, body: JSONObject): Pair<Int, JSONObject?> =
+    private suspend fun answer(client: okhttp3.OkHttpClient, request: okhttp3.Request): Pair<Int, String?> =
         kotlinx.coroutines.suspendCancellableCoroutine { cont ->
-            val call = client.newCall(
-                okhttp3.Request.Builder().url("${if (plain) "http" else "https"}://$BASE/$path")
-                    .post(body.toString().toRequestBody("application/json".toMediaType())).build(),
-            )
+            val call = client.newCall(request)
             cont.invokeOnCancellation { call.cancel() }
             call.enqueue(object : okhttp3.Callback {
                 override fun onFailure(call: okhttp3.Call, e: java.io.IOException) {
@@ -243,7 +297,7 @@ object PhoneRelay {
 
                 override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) {
                     val text = response.use { runCatching { it.body?.string() }.getOrNull() }
-                    cont.resumeWith(Result.success(response.code to text?.let { runCatching { JSONObject(it) }.getOrNull() }))
+                    cont.resumeWith(Result.success(response.code to text))
                 }
             })
         }
@@ -255,6 +309,8 @@ object PhoneRelay {
     private const val KEY_KEY = "key"
     private const val KEY_TYPED = "typed"
     private const val KEY_PLAIN = "plain"
+    private const val KEY_WAY = "way"
+    private const val KEY_WAY_BASE = "way_base"
     private const val KEY_BYTES = 32
 
     /** Letters and digits nobody mixes up when typing them (no I, O, 0, 1). */
@@ -267,8 +323,12 @@ object PhoneRelay {
 
     /** The service answers a new code at once: a network that drops the request says nothing at all. */
     private const val ANSWER_MS = 7_000L
-    private const val ROUNDS = 2
-    private const val ROUND_PAUSE_MS = 1_500L
+
+    /** An address that is open answers within this, so the next one is asked only where it does not. */
+    private const val STEP_MS = 1_000L
+
+    /** How long the screen waits for a code before it shows the way over the TV's own Wi-Fi. */
+    private const val MISS_MS = 4_000L
     private const val FIRST_PAUSE_MS = 2_000L
     private const val LAST_PAUSE_MS = 30_000L
 
