@@ -215,6 +215,7 @@ export function PlayerView(p: Props) {
   const hlsSubsKey = `skmate.hlsSubs.${itemKey}`;
   const hlsSubsRemembered = () => { try { return localStorage.getItem(hlsSubsKey) === "1"; } catch { return false; } };
   useEffect(() => { setEngineOverride(avRemembered() ? "avplay" : hlsSubsRemembered() ? "hls" : null); setPendingAudio(null); setRenditions([]); setPendingSub(null); setSubRenditions([]); setAvAsk(false); }, [channel.id, archive?.url]);
+  const [panel, setPanel] = useState<PanelTab | null>(null);
   /** Where the picture stands beside the channel list; null: over the whole screen. */
   const [dock, setDock] = useState<DockRect | null>(null);
   /** A recording opened again that cannot be wound to where it was: the archive from that moment. */
@@ -229,7 +230,7 @@ export function PlayerView(p: Props) {
     trackKey: itemKey,
     explain: true,
     live: !archive,
-    small: dock !== null,
+    small: panel !== null, // not [dock]: that one goes only after the list has slid away, and a picked channel opened twice
     // A recording that cannot be wound (a raw stream): its address from that moment.
     onLostPlace: (s) => lostRef.current(s),
   }, mirrors);
@@ -371,7 +372,6 @@ export function PlayerView(p: Props) {
   // 2.6.0: the tiles' step opens on the recently watched row; ▼ there brings the tools in under it.
   const [toolsOpen, setToolsOpenState] = useState(false);
   const setToolsOpen = (v: boolean) => { hud.current.tools = v; setToolsOpenState(v); };
-  const [panel, setPanel] = useState<PanelTab | null>(null);
   /** The panel was opened by the "archive" key: it opens on the channel's programme. */
   const [panelArchive, setPanelArchive] = useState(false);
   useEffect(() => { if (panel === null) setPanelArchive(false); }, [panel]);
