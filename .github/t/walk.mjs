@@ -56,9 +56,11 @@ async function walk(name, dist, ua, extra = "") {
     await press("Enter"); await until("настройки drm", title(/Настройки/)); await shot("12-settings");
     if (/•/.test(await a.ev(`document.querySelector(".drm").textContent`))) { bad++; console.log("  FAIL точка вместо значка"); }
     await pick(/^\s*Цвета/); await press("ArrowRight"); await until("тема AMOLED", async () => /AMOLED/.test(await text(".pick")) && await a.ev(`getComputedStyle(document.querySelector(".d-back")).backgroundColor==="rgb(0, 0, 0)"`)); await press("ArrowDown", "ArrowRight", "ArrowRight"); await shot("12a-amoled");
-    if (!(await a.ev(`/"palette":5/.test(JSON.stringify(localStorage))||/palette\\*":5/.test(JSON.stringify(localStorage))`))) { bad++; console.log("  FAIL тема не записана"); }
+    if (!(await a.ev(`JSON.parse(localStorage.getItem("skmate.drm.v1")||"{}").palette===5`))) { bad++; console.log("  FAIL тема не записана"); }
     await pick(/Видео при списке/); await press("Enter"); await sleep(700); await shot("12b-window");
     await until("видео в окне рядом со списком", () => a.ev(`(function(){var v=document.querySelector("video");return v.getBoundingClientRect().width<innerWidth/2})()`)); await press("Enter"); await sleep(700); await until("видео на весь экран под списком", () => a.ev(`(function(){var v=document.querySelector("video");return v.getBoundingClientRect().width>innerWidth/2})()`)); await shot("13-full");
+    await pick(/Кнопки пульта/); await press("Enter"); await until("кнопки пульта", title(/Настройки · Кнопки пульта/)); await until("под кнопкой её дело", async () => /^OK\s*Список каналов$/.test(await text(".pick"))); await shot("13-keys");
+    for (let i = 0; i < 40; i++) { await press("ArrowDown"); if (/нажатие/.test(await text(".pick"))) { bad++; console.log("  FAIL курсор на заголовке"); break; } } await press("Escape"); await until("назад на ту же строку", async () => /Кнопки пульта/.test(await text(".pick")));
     await pick(/Дизайн SkMate/); await press("Enter"); await until("обычный дизайн вернулся", async () => (await design()) === "skmate" && !(await a.ev(`!!document.querySelector(".drm")`))); await sleep(2500); await shot("14-skmate");
     const back = Number(/utc=(\d+)/.exec(TV.seen[TV.seen.length - 1])?.[1]); if (Math.abs(back - at) < 120) console.log("  ok   место в архиве", back - at, "с"); else { bad++; console.log("  FAIL место в архиве", at, back); }
     await until("после возврата играет", plays, 15000);
