@@ -1,6 +1,7 @@
 package tv.own.owntv.features.drm
 
 import android.content.Context
+import android.os.Build
 import android.os.SystemClock
 import android.util.Log
 import android.view.KeyEvent
@@ -113,6 +114,8 @@ internal class DrmSession(
         feed = DrmFeed(vm, settings, shell, DrmWords(context), scope, hands)
         if (!start.begin()) return fail("not to be tried again")
         place.make(READY_WITHIN_MS, ::fail) { DrmPage(context, { feed.start(it::say) }, feed::heard, ::fail, ::lost) }
+        // Older Android draws the page in the app's own process and gives nothing back for it (measured on Android 7).
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         memory.watch()
         scope.launch {
             while (!closed) {
