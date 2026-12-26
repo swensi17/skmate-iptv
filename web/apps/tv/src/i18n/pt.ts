@@ -53,6 +53,7 @@ export const pt: Record<keyof typeof en, string> = {
   phoneScanHint: "Aponte a câmera do celular para o código QR",
   phoneGetting: "Obtendo o código…",
   phoneNoLink: "A TV não conseguiu acessar o servidor de códigos. Verifique a internet e tente de novo. Você também pode digitar o link aqui: “{add}”. É mais fácil pelo celular, no LG ThinQ ou SmartThings.",
+  phoneNoServer: "O servidor de códigos não está acessível na sua rede. A TV continua tentando. Você também pode digitar o link aqui: “{add}”. É mais fácil pelo celular, no LG ThinQ ou SmartThings.",
   phoneFromPc: "No computador: skmate.uz/add, o código e a chave",
   pasteLink: "Colar o link copiado",
   pasteNone: "Não há link na área de transferência",

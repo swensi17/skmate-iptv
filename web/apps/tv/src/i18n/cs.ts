@@ -53,6 +53,7 @@ export const cs: Record<keyof typeof en, string> = {
   phoneScanHint: "Namiřte fotoaparát telefonu na QR kód",
   phoneGetting: "Získávání kódu…",
   phoneNoLink: "Televize se nespojila se serverem kódů. Zkontrolujte internet a zkuste to znovu. Odkaz lze zadat i zde: „{add}“. Pohodlněji se píše z telefonu v aplikaci LG ThinQ nebo SmartThings.",
+  phoneNoServer: "Server kódů není ve vaší síti dostupný. Televize to zkouší dál. Odkaz lze zadat i zde: „{add}“. Pohodlněji se píše z telefonu v aplikaci LG ThinQ nebo SmartThings.",
   phoneFromPc: "Z počítače: skmate.uz/add, kód a klíč",
   pasteLink: "Vložit zkopírovaný odkaz",
   pasteNone: "Ve schránce není žádný odkaz",
