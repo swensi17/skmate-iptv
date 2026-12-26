@@ -71,7 +71,7 @@ async function walk(name, dist, ua, extra = "") {
     await a.key("Escape", 1300); await until("удержание Назад открыло настройки", title(/Настройки/)); await press("Escape"); await sleep(400);
     await press("yellow"); await pick(/Поиск/); await press("Enter"); await until("поиск", title(/Поиск/)); await a.send("Input.insertText", { text: "нал 77" }); await until("нашёлся канал", async () => /^Канал 77$/.test(await text(".d-row .d-name"))); await shot("21-search");
     await press("Enter", "Enter"); await until("найденный канал открыт", async () => /Канал 77/.test(await text(".d-b-name")));
-    await press("blue"); await until("категории", title(/Категории/)); await press("ArrowUp"); await a.key("Enter", 900); await sleep(300); await shot("22-category-menu");
+    await press("blue"); await until("категории", title(/Категории/)); await pick(/Детские/); await a.key("Enter", 900); await sleep(300); await shot("22-category-menu");
     const cat = await text(".d-title"); await pick(/Переместить/); await press("Enter"); await until("перемещение", title(/Переместить/)); await press("ArrowUp"); await shot("23-move"); await press("Enter"); await until("категория на новом месте", async () => { const l = (await text(".d-row .d-name")).split("|"); return l.indexOf(cat) === l.length - 2; });
     console.log("  errors", a.errors.length, a.errors.slice(0, 3)); if (a.errors.length) bad++;
   } catch (e) { bad++; console.log("  FAIL", e.message); await shot("throw"); } finally { await a.close(); }
