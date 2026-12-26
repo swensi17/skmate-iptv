@@ -37,7 +37,7 @@ fi
 adb install -r f/new.apk; adb logcat -c; start; sleep 14; until_ updated 'Канал 1' 15
 # Настройки › Вид экрана › Дизайн
 for i in 1 2 3; do k 21 21; adb shell input tap 45 766; sleep 3; dump | grep -qE 'Вид экрана|Screen layout' && break; k 4; sleep 2; done; shot settings; for i in 1 2 3 4; do tap '^Вид экрана|Screen layout'; dump > u.txt; grep -qE '^Дизайн' u.txt && break; done; until_ design-row '^Дизайн' 5
-for i in 1 2 3; do tap '^Дизайн'; sleep 1; dump > u.txt; grep -qE '^DRM|Категория: Все|не открылся' u.txt && break; [ $PART = noview ] && [ $i = 2 ] && break; done; shot design-set
+for i in 1 2 3; do tap '^Дизайн'; sleep 1; dump > u.txt; grep -qE '^DRM|Категория: Все|Все каналы ·|не открылся' u.txt && break; [ $PART = noview ] && [ $i = 2 ] && break; done; shot design-set
 if [ $PART = noview ]; then
   k 4; sleep 4; read_; shot after-back; grep -qiE 'Список каналов|Все каналы' u.txt && { bad=$((bad+1)); echo "  FAIL дизайн открылся без WebView"; }; k 4; sleep 3; seen_ back-to-skmate 'Ваши каналы|Настройки'; adb shell pidof $P >/dev/null || { bad=$((bad+1)); echo "  FAIL нет процесса"; }
   adb logcat -d | grep -q "back to the app's own design" && echo "  ok   запись о возврате" || { bad=$((bad+1)); echo "  FAIL нет записи о возврате"; }
@@ -45,7 +45,7 @@ else
   for i in 1 2 3 4; do read_; grep -qE 'Список каналов|Все каналы' u.txt && break; k 4; sleep 2; done
   seen_ drm-list 'Список каналов|Все каналы'; k 20 20 20; shot cursor; k 23; seen "канал открыт" '/live/3\.'; sleep 2; shot info; sleep 7; frames "канал 4"
   k 23; seen_ list-over 'Список каналов|Все каналы'; adb emu event send EV_KEY:KEY_ENTER:1 >/dev/null; sleep 1.2; adb emu event send EV_KEY:KEY_ENTER:0 >/dev/null; sleep 1; seen_ channel-menu "Скрыть"; k 23; adb exec-out screencap -p > out/favourite-note.png; tesseract out/favourite-note.png - -l rus --psm 11 2>/dev/null | grep -qi 'избранном' && echo '  ok   сообщение об избранном' || echo '  нет сообщения на снимке'
-  k 165; seen_ about 'Второе предложение'; k 165; seen_ about-back 'Список каналов|Все каналы'; k 21; seen_ categories 'История'; k 19 19 19 23; seen_ favourites-list 'Категория: Избранное'; grep -qE 'Канал 4' u.txt && echo '  ok   канал 4 в избранном' || { bad=$((bad+1)); echo '  FAIL канала 4 нет в избранном'; }; k 21; sleep 1; k 20 20 20 23; k 4; sleep 1; k 183; seen_ programme 'Программа. Канал 4'; k 19 19 23; seen "архив открыт" 'utc='; sleep 3; shot archive; sleep 6; frames "архив"
+  k 165; seen_ about 'Второе предложение'; k 165; seen_ about-back 'Список каналов|Все каналы'; k 21; seen_ categories 'История'; k 19 19 19 23; seen_ favourites-list 'Избранное.{0,4}[0-9]'; grep -qE 'Канал 4' u.txt && echo '  ok   канал 4 в избранном' || { bad=$((bad+1)); echo '  FAIL канала 4 нет в избранном'; }; k 21; sleep 1; k 20 20 20 23; k 4; sleep 1; k 183; seen_ programme 'Программа.{0,4}Канал 4'; k 19 19 23; seen "архив открыт" 'utc='; sleep 3; shot archive; sleep 6; frames "архив"
   k 184; seen_ records 'Записи архива'; k 4; k 172; seen_ guide 'Телегид'; k 22 20; sleep 1; shot guide-moved; k 4
   adb emu event send EV_KEY:KEY_BACK:1 >/dev/null; sleep 1.6; adb emu event send EV_KEY:KEY_BACK:0 >/dev/null; seen_ hold-back 'Все настройки'; k 4; sleep 1
   k 185; seen_ menu-search 'Поиск'; k 20 20 20 20 20 23; sleep 4; seen_ app-search 'Поиск|Найти|Недавние запросы'; k 4; sleep 2; read_; grep -qE 'Список каналов|Все каналы|Меню' u.txt || k 4; sleep 4; read_; grep -qE 'Список каналов|Все каналы|Меню' u.txt || k 23; seen_ search-back 'Список каналов|Все каналы|Меню'; k 4 4
