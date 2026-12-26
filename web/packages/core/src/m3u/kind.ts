@@ -1,11 +1,11 @@
 import type { Channel } from "./parse";
 
 /**
- * What a playlist holds, when the viewer says so (#5059, #5152, #5174): everything in it is live TV, films or series.
- * "auto" goes by the entries themselves.
+ * What a playlist holds, when the viewer says so (#5059, #5152, #5222): everything in it is live TV, or films and
+ * series (an episode by its name). "auto" goes by the entries themselves.
  */
-export type PlaylistKind = "auto" | "live" | "movies" | "series";
-export const PLAYLIST_KINDS: readonly PlaylistKind[] = ["auto", "live", "movies", "series"];
+export type PlaylistKind = "auto" | "live" | "movies";
+export const PLAYLIST_KINDS: readonly PlaylistKind[] = ["auto", "live", "movies"];
 export const kindOf = (v: unknown): PlaylistKind => (PLAYLIST_KINDS.indexOf(v as PlaylistKind) > 0 ? (v as PlaylistKind) : "auto");
 
 const FILM_GROUP = /фильм|кино|мульт|медиатек|movie|film|cinema|vod/i;
@@ -35,7 +35,7 @@ export function asKind(entries: readonly Channel[], kind: PlaylistKind | ((c: Ch
   for (let i = 0; i < entries.length; i++) {
     const c = entries[i] as Channel;
     const k = typeof kind === "string" ? kind : kind(c);
-    const media = k === "live" ? undefined : k === "movies" ? "movie" : k === "series" ? "series" : guess(c);
+    const media = k === "live" ? undefined : k === "movies" ? (c.media === "series" || EPISODE.test(c.name) ? "series" : "movie") : guess(c);
     if (media === c.media) { if (out) out.push(c); continue; }
     out ??= entries.slice(0, i);
     const next: Channel = { ...c };
