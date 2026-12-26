@@ -28,8 +28,8 @@
     <string name="settings_done_check">Готово ✓</string>
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <string name="settings_hidden">Скрыто</string>
-    <string name="settings_static">Статическое</string>
-    <string name="settings_dynamic">Динамическое</string>
+    <string name="settings_static">Показывать все</string>
+    <string name="settings_dynamic">По плейлисту</string>
     <string name="settings_use_proxy">Использовать прокси</string>
     <string name="settings_proxy_description">Направлять весь трафик SkMate IPTV и воспроизведение через HTTP-прокси.</string>
     <string name="settings_host">Хост</string>
@@ -1345,7 +1345,7 @@
     <string name="settings_nav_widen">Расширять при фокусе</string>
     <string name="settings_nav_widen_desc">Закреплённая и компактная: показывает названия поверх контента, пока панель в фокусе</string>
     <string name="settings_nav_menu_items">Пункты меню</string>
-    <string name="settings_nav_menu_items_desc">Динамически: по содержимому плейлиста · Вручную: выбираете вы</string>
+    <string name="settings_nav_menu_items_desc">По плейлисту: пустых разделов нет · Показывать все: разделы есть всегда. Раздел без галочки скрыт в любом случае</string>
     <string name="settings_nav_bar">Панель</string>
     <string name="settings_nav_labels">Подписи</string>
     <string name="settings_nav_icons_only">Только значки</string>

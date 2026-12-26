@@ -981,9 +981,12 @@ class SettingsViewModel(
 
     // --- Nav menu customization (v4.3.0) ---
 
-    /** STATIC (default): user picks which icons to hide. DYNAMIC: icons adapt to the active playlist. */
+    /** DYNAMIC (default): icons adapt to the active playlist. STATIC: all of them, whatever it holds. */
     val navMenuMode: StateFlow<tv.own.owntv.core.settings.SettingsRepository.NavMenuMode> =
-        settings.navMenuMode.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.settings.SettingsRepository.NavMenuMode.STATIC)
+        settings.navMenuMode.stateIn(
+            viewModelScope, SharingStarted.WhileSubscribed(5_000),
+            tv.own.owntv.core.settings.SettingsRepository.NavMenuMode.DYNAMIC,
+        )
     fun setNavMenuMode(mode: tv.own.owntv.core.settings.SettingsRepository.NavMenuMode) {
         viewModelScope.launch { settings.setNavMenuMode(mode) }
     }
@@ -1014,7 +1017,7 @@ class SettingsViewModel(
         viewModelScope.launch { settings.setNavHideAfterMs(ms) }
     }
 
-    /** Browse sections the user has hidden (STATIC mode only). */
+    /** Browse sections the user has hidden. */
     val navMenuHidden: StateFlow<Set<tv.own.owntv.core.nav.MainSection>> = settings.navMenuHidden
         .map { raw -> raw.mapNotNull { name -> runCatching { tv.own.owntv.core.nav.MainSection.valueOf(name) }.getOrNull() }.toSet() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
@@ -1315,10 +1318,10 @@ class SettingsViewModel(
                     reason = "scope_edit",
                     contentTypes = SyncContentTypes.enabledFor(updated),
                     baseItemCount = counts.channels + counts.movies + counts.series,
+                    forcePrune = resorted,
                 )
             }
             // Hidden sections must drop from the Android TV launcher immediately.
-                    forcePrune = resorted,
             runCatching { refreshActiveTvHome(allowBrowsableRequest = true) }
         }
     }

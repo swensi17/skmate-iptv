@@ -450,6 +450,7 @@ open class MainActivity : ComponentActivity() {
         tv.own.owntv.ui.theme.NumberingPrefs.init(this)
         tv.own.owntv.device.Device.init(this)
         tv.own.owntv.ui.theme.HomePrefs.init(this)
+        tv.own.owntv.features.shell.MenuMemory.init(this)
         tv.own.owntv.ui.theme.ChannelViewPrefs.init(this)
         tv.own.owntv.ui.theme.ArchiveTagPrefs.init(this)
         super.onCreate(savedInstanceState)

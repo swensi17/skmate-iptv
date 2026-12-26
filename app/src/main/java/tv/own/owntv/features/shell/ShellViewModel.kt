@@ -274,7 +274,9 @@ class ShellViewModel(
     /** Which browse sections currently show as icons in the rail (v4.3.0 — Nav menu customization).
      *  The rule itself lives in core's [NavVisibility], shared with the mobile app's bottom bar. */
     val visibleSections: StateFlow<Set<MainSection>> = navVisibility.visibleSections()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MainSection.allBrowse)
+        .onEach(MenuMemory::remember)
+        // What the menu showed last time: until the playlist is counted, no item comes only to go.
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MenuMemory.last)
 
     init {
         // v4.3.0 — if the section the user is viewing becomes hidden (in either mode), jump to the first
