@@ -72,8 +72,10 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
   let numbers = true;
   /** The rows begin with a mark. */
   let icons = false;
-  /** Letters in the longest number: five figures need more room than three. */
+  /** Letters in the longest number of this page: a list of thousands keeps no empty room before its first hundred. */
   let figures = 3;
+  /** The numbers are places in the list, not times. */
+  let placed = true;
   /** Pixels of a letter's em, and of the row's ground past its first word. */
   let em = 16, pad = 0;
   /** A plain row, pixels. */
@@ -109,7 +111,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
   };
   const place = (l: Line): void => {
     // From the left: the number, the logo, the words; what is not shown gives its room away.
-    const wide = figures * 0.64, x = numbers ? wide + 0.45 : 0, pics = logos && art && seen;
+    const wide = figures * 0.64, x = numbers ? wide + 0.4 : 0, pics = logos && art && seen;
     const px = (n: number): string => `${pad + Math.round(n * em)}px`;
     l.num.style.left = px(0); l.num.style.width = `${wide}em`;
     show(l.num, numbers);
@@ -186,6 +188,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     const n = lines.length || 1;
     top = begin(at);
     if (heads) stand();
+    if (numbers && placed) { const long = Math.max(2, String(Math.min(count, top + n)).length); if (long !== figures) { figures = long; lines.forEach(place); } }
     rows(held ? AT_ONCE : n);
     rest();
     const page = onPage();
@@ -225,7 +228,8 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
       if (other) { top = 0; lines.forEach((l) => flag(l.box, "solo", false)); stand(); lines.forEach(place); }
       at = Math.max(0, Math.min(n - 1, cursor));
       // A list without logos has times or dates there: "08:00", "25.12".
-      const long = counted ? String(n).length : 5;
+      placed = counted;
+      const long = counted ? figures : 5;
       if (numbers === plain || art !== withArt || icons !== withIcons || (!plain && long !== figures)) { numbers = !plain; art = withArt; icons = withIcons; figures = long; lines.forEach(place); }
       text(empty, n === 0 ? words : "");
       draw(); mark();
