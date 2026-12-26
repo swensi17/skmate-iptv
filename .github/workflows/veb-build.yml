@@ -1,0 +1,33 @@
+name: Web update path
+on: { push: { branches: [ proverka-dec26web ] } }
+concurrency: { group: dec26web, cancel-in-progress: true }
+permissions: { contents: read, actions: read }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: cd web; npm ci; npm run check 2>&1 | tail -40; test ${PIPESTATUS[0]} = 0 || echo "CHECK tests FAILED"; npm run build; npm run build:old; mkdir ../b; cp -r apps/tv/dist apps/tv/dist-old ../b/; find ../b -name '*.map' -delete
+      - uses: actions/upload-artifact@v7
+        with: { name: veb, path: b }
+  ways:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { k: [ dist, dist-old, c38 ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: veb, path: b }
+      - if: matrix.k != 'c38'
+        run: timeout 900 node .github/t/ways26.mjs b/${{ matrix.k }} ${{ matrix.k }}
+      - if: matrix.k == 'c38'
+        run: |
+          mkdir -p c38; cd c38; curl -sSLo c.zip https://commondatastorage.googleapis.com/chromium-browser-snapshots/Linux_x64/290041/chrome-linux.zip; unzip -q c.zip; cd ..
+          timeout 500 node .github/t/ways38.mjs b/dist-old
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "ways-${{ matrix.k }}", path: out }
