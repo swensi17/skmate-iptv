@@ -13,14 +13,20 @@ const videos = () => a.ev(`document.querySelectorAll("video").length`);
 let mark = 0; const tell = async (what) => { const l = S === "ts" ? TV.conns.slice(mark) : TV.seen.slice(mark); const most = S === "ts" ? Math.max(0, ...l.map((x) => x.n)) : "-"; const r = { what, opened: S === "ts" ? l.filter((x) => x.w === "+").length : l.length, most, now: S === "ts" ? TV.now() : "-", videos: await videos(), plays: await plays() }; mark = (S === "ts" ? TV.conns : TV.seen).length; console.log(JSON.stringify(r), S === "ts" ? l.map((x) => `${((x.t - t0) / 1000).toFixed(1)}${x.w}${x.u.replace("/live/", "").replace(/\?.*/, "a")}`).join(" ") : ""); if (S === "ts" && (r.now > 1 || most > 1)) { bad++; console.log("  FAIL подключений больше одного"); } return r; };
 console.log("##", B, K, S);
 await until("список", async () => /Все каналы/.test(await text(".d-title"))); await press("ArrowDown", "ArrowDown", "ArrowDown", "Enter"); await until("играет", plays); await sleep(4000); await tell("канал открыт в Lite");
-for (let r = 1; r <= 3; r++) {
+const toFull = async (r) => {
   await press("yellow"); await until("меню", async () => /Меню/.test(await text(".d-title"))); for (let i = 0; i < 20 && !/Обычная версия/.test(await text(".pick")); i++) await press("ArrowDown"); await press("Enter"); await until("обычная", async () => (await design()) === "skmate"); await until("играет в обычной", plays); await sleep(5000); await tell(`Lite > обычная ${r}`); await a.shot(`out/${r}-full.jpg`);
+};
+const toLite = async (r) => {
   for (let i = 0; i < 6 && !(await a.ev(`!!document.querySelector(".tb-rail")`)); i++) { await press("Escape"); await sleep(700); } await sleep(1500); await tell(`обычная, из плеера в список ${r}`);
   for (let i = 0; i < 6 && !(await a.ev(`!!document.activeElement.closest(".tb-rail")`)); i++) await press("ArrowLeft"); for (let i = 0; i < 16 && !/settings/.test(await a.ev(`document.activeElement.getAttribute("data-focus")||""`)); i++) await press("ArrowDown");
   await press("Enter"); await sleep(1500); for (let i = 0; i < 25 && !/Вид экрана/.test(await foc()); i++) await press("ArrowDown"); await press("Enter"); await sleep(700); for (let i = 0; i < 30 && !/^Дизайн/.test(await foc()); i++) await press("ArrowDown"); await press("Enter"); await sleep(700); await press("ArrowDown", "Enter");
   await until("Lite", async () => (await design()) === "drm" && await a.ev(`!!document.querySelector(".drm")`)); await sleep(6000); await tell(`обычная > Lite ${r}`); await a.shot(`out/${r}-lite.jpg`);
+};
+for (let r = 1; r <= 3; r++) { await toFull(r); await toLite(r);
   if (await a.ev(`document.querySelector(".d-panel").getClientRects().length>0`)) await press("Enter"); await until("играет в Lite", plays); await sleep(3000); await tell(`канал в Lite ${r}`);
 }
+// Запись архива переходит вместе с местом
+await press("red"); await until("программа", async () => /Программа/.test(await text(".d-title"))); await sleep(800); await press("ArrowUp", "ArrowUp", "Enter"); await until("архив играет", async () => /utc=/.test(TV.seen[TV.seen.length - 1]) && await plays()); await sleep(3000); await tell("архив в Lite"); await toFull("архив"); await toLite("архив"); if (await a.ev(`document.querySelector(".d-panel").getClientRects().length>0`)) await press("Enter"); await until("играет в Lite", plays); await sleep(2000); await tell("после архива");
 for (let r = 1; r <= 5; r++) { await a.reload(); await sleep(7000); await tell(`перезагрузка ${r}`); }
 await until("играет после перезагрузки", plays); await tell("перед переключениями");
 const n0 = TV.seen.length; for (let i = 0; i < 200; i++) { await a.key(i % 7 ? "ArrowUp" : "ArrowDown"); await sleep(60); } await until("играет после 200", plays); await sleep(4000); const s = await tell("200 быстрых переключений"); console.log("  запросов каналов за 200 нажатий", TV.seen.length - n0);
