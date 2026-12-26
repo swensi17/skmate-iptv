@@ -34,9 +34,7 @@ jobs:
     env: { ANDROID_AVD_HOME: /home/runner/avd, LOGO: png, GUIDE: 1000, R: "${{ matrix.r }}", APK: "${{ matrix.apk }}", DESIGN: "${{ matrix.design }}" }
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v7
-        with: { name: apk, path: f, run-id: 51955111683, github-token: "${{ github.token }}" }
-      - run: curl -fsSL -o f/old.apk https://github.com/swensi17/skmate-iptv/releases/download/v2.9.19/SkMate-IPTV-v2.9.19-x86_64.apk && curl -fsSL -o f/prev.apk https://github.com/swensi17/skmate-iptv/releases/download/v2.9.20/SkMate-IPTV-v2.9.20-x86_64.apk
+      - run: mkdir -p f && curl -fsSL -o f/new.apk https://github.com/swensi17/skmate-iptv/releases/download/v2.9.21/SkMate-IPTV-v2.9.21-x86_64.apk && curl -fsSL -o f/old.apk https://github.com/swensi17/skmate-iptv/releases/download/v2.9.19/SkMate-IPTV-v2.9.19-x86_64.apk && curl -fsSL -o f/prev.apk https://github.com/swensi17/skmate-iptv/releases/download/v2.9.20/SkMate-IPTV-v2.9.20-x86_64.apk
       - run: |
           sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
           (sudo apt-get install -y -qq ffmpeg tesseract-ocr tesseract-ocr-rus >/dev/null; mkdir -p seg; ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=frequency=300 -t 60 -c:v libx264 -preset veryfast -profile:v baseline -pix_fmt yuv420p -g 50 -keyint_min 50 -sc_threshold 0 -b:v 4000k -c:a aac -f hls -hls_time 2 -hls_list_size 0 -hls_segment_filename 'seg/%d.ts' seg/v.m3u8) & ff=$!
