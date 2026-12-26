@@ -209,7 +209,7 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
     if (!auto || !allowed || !busy || !found || !underShell() || !canInstall()) return;
     const id = setTimeout(() => {
       if (shellKept(local(), OLD_LINE) >= found.build) return;
-      void installBuild(found.build, undefined, true).then(() => note("update", `${found.version} fetched, starts next time`), (e: InstallError) => note("update", `${found.version} not fetched: ${e.fault}, ${e.message}`));
+      void installBuild(found.build).then(() => note("update", `${found.version} fetched, starts next time`), (e: InstallError) => note("update", `${found.version} not fetched: ${e.fault}, ${e.message}`));
     }, BEHIND_MS);
     return () => clearTimeout(id);
   }, [auto, allowed, busy, found?.build]);

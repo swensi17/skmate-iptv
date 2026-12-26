@@ -1,5 +1,5 @@
 // The marks of Settings and the menus: the Solar icon set by 480 Design, its "broken" style
-// (https://github.com/480-Design/Solar-Icon-Set, from @iconify-json/solar 1.2.17), CC BY 4.0, named in About.
+// (https://github.com/480-Design/Solar-Icon-Set, from @iconify-json/solar 1.2.17), CC BY 4.0, named in public/licenses.txt.
 // A 24 grid; [line] a shape drawn as an outline of that width, [full] filled, both in the text colour.
 export interface Shape { d?: string; cx?: number; cy?: number; r?: number; line?: number; full?: number; opacity?: number; evenOdd?: number }
 export const SET_ICONS: Record<string, Shape[]> = {

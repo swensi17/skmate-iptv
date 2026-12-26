@@ -2,6 +2,7 @@ import { Fragment } from "preact";
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { focusFirst, Icon, isBack, Popup, useOwnBack, type IconName, typingOwnsBack } from "@skmate/ui";
+import type { PlaylistKind } from "@skmate/core";
 import { t, type Key } from "../i18n";
 import { canPickFiles } from "../platform/files";
 import { useFilePicker } from "./useFilePicker";
@@ -9,6 +10,7 @@ import { desktop } from "../state/desktop";
 import { canonicalMac, normalizeUrl, stalkerSource, xtreamUrl } from "../state/playlists";
 import { SIcon, OverSheet } from "./SettingsKit";
 import { InlineField } from "./InlineField";
+import { kindWords, nextKind } from "./EditPlaylist";
 import { readCopiedLink } from "../platform/clipboard";
 
 /*
@@ -80,9 +82,9 @@ export function AddSourceForm(p: {
   /** A playlist is loading: adding another now would only restart it. */
   busy?: boolean;
   /** Gets the link and the typed name ("" none), and says what was wrong, if anything. */
-  onSubmit: (link: string, name?: string) => string | null;
+  onSubmit: (link: string, name?: string, has?: PlaylistKind) => string | null;
   /** A playlist from a file of this device (a browser has a file dialog; the TVs' own browsers have none). */
-  onFile?: (name: string, text: string) => Promise<string | null>;
+  onFile?: (name: string, text: string, has?: PlaylistKind) => Promise<string | null>;
   /** The kind chosen now (the page beside the form shows its mark). */
   onKind?: (kind: Kind) => void;
 }) {
@@ -95,10 +97,11 @@ export function AddSourceForm(p: {
   /** The first step: which kind of source. */
   const [choosing, setChoosing] = useState(true);
   const [name, setName] = useState("");
+  const [has, setHas] = useState<PlaylistKind>("auto");
   const [v, setV] = useState<Record<FieldId, string>>({ url: "", server: "", user: "", pass: "", portal: "", mac: "" });
   const [shown, setShown] = useState(false);
   const [sent, setSent] = useState<string | null>(null);
-  const filePick = useFilePicker("playlist", async (n, x) => (p.onFile ? p.onFile(n, x) : null), setSent);
+  const filePick = useFilePicker("playlist", async (n, x) => (p.onFile ? p.onFile(n, x, has) : null), setSent);
 
   useEffect(() => { const h = setTimeout(() => focusFirst(document, choosing ? id(`kind-${kind}`) : id(`f-${FIELDS_OF[kind][0]}`)), 30); return () => clearTimeout(h); }, [choosing]);
 
@@ -134,7 +137,7 @@ export function AddSourceForm(p: {
     if (!canStart) return;
     const link = kind === "m3u" ? normalizeUrl(v.url) : kind === "xtream" ? xtreamUrl(v.server, v.user, v.pass) : stalkerSource(v.portal, v.mac);
     if (!link) { setSent(t(kind === "m3u" ? "playlistBadUrl" : kind === "xtream" ? "xtBad" : "sa_setup_error_portal_address")); return; }
-    const err = p.onSubmit(link, name.trim() || undefined);
+    const err = p.onSubmit(link, name.trim() || undefined, kind === "m3u" ? has : undefined);
     setSent(err);
     if (!err) setV((x) => ({ ...x, url: "", pass: "" }));
   };
@@ -202,6 +205,7 @@ export function AddSourceForm(p: {
           ) : null}
         </Fragment>
       ))}
+      {kind === "m3u" ? <FormRow id={id("has")} icon="MOVIES" title={t("plHas")} line={kindWords(has)} onKey={(e) => toGo(e)} onClick={() => setHas(nextKind(has))} /> : null}
       {kind === "m3u" && canPickFile ? (
         <>
           <FormRow id={id("file")} icon="FOLDER" title={t("plFilePick")} line={t("plKindHintFile")} onClick={filePick.open} onKey={(e) => toGo(e)} />

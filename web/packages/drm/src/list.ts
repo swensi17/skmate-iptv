@@ -1,9 +1,14 @@
 import { el, flag, show, text } from "./dom";
 import type { Place } from "./fit";
+import type { IconName } from "./icons";
 
 /** What one row shows. The same object is filled again for every row: no garbage while a key is held. */
 export interface Row {
   num: string; logo: string; name: string; sub: string; mark: string;
+  /** Marks before the words and at the end of the row, and a round sample of a colour there. */
+  icon: IconName | ""; tail: IconName | ""; tint: string;
+  /** Days of the archive: a tag with the clock and the number, as in the first design. */
+  days: number;
   /** 0..1 of the programme on air; below 0 for no meter. */
   part: number;
   /** A coloured key drawn at the end of the row ("red"). */
@@ -13,9 +18,9 @@ export interface Row {
   /** A line that only divides (a day): the cursor passes over it. */
   head: boolean;
 }
-export const emptyRow = (): Row => ({ num: "", logo: "", name: "", sub: "", mark: "", chip: "", part: -1, on: false, head: false });
+export const emptyRow = (): Row => ({ num: "", logo: "", name: "", sub: "", mark: "", icon: "", tail: "", tint: "", chip: "", days: 0, part: -1, on: false, head: false });
 
-interface Line { box: HTMLElement; num: HTMLElement; logo: HTMLElement; body: HTMLElement; name: HTMLElement; sub: HTMLElement; mark: HTMLElement; meter: HTMLElement; done: HTMLElement; src: string; want: string }
+interface Line { box: HTMLElement; num: HTMLElement; logo: HTMLElement; body: HTMLElement; name: HTMLElement; sub: HTMLElement; mark: HTMLElement; meter: HTMLElement; done: HTMLElement; src: string; want: string; look: string }
 
 /**
  * Logos are asked for once the list has rested this long. Every step of a held key puts it off: eighteen pictures read in
@@ -28,6 +33,19 @@ const AT_ONCE = 2;
 
 /** Arabic, Indian and Thai letters reach far under the line: in a dense row they are a little smaller, or their feet are cut. */
 const DEEP = /[\u0600-\u0eff]/;
+
+/** A row that holds two lines, and one that only names those after it, as parts of a plain row's height. */
+export type Units = (i: number) => number;
+/** Where the pages begin when rows differ in height: a heading never ends a page. */
+export function pagesOf(count: number, room: number, units: Units, head: (i: number) => boolean): number[] {
+  const out = [0];
+  for (let i = 0, used = 0; i < count; i++) {
+    const need = units(i) + (head(i) && i + 1 < count ? units(i + 1) : 0);
+    if (used > 0 && used + need > room) { out.push(i); used = 0; }
+    used += units(i);
+  }
+  return out;
+}
 
 /** The page a place is on begins here. */
 export const pageOf = (at: number, lines: number): number => Math.floor(Math.max(0, at) / lines) * lines;
@@ -51,9 +69,22 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
   let logos = true;
   /** The rows of this page have logos: without them their room goes to the words. */
   let art = true;
+  /** A page of channels without a single logo gives their room to the words too. */
+  let seen = true;
   let numbers = true;
-  /** Letters in the longest number: five figures need more room than three. */
+  /** The rows begin with a mark. */
+  let icons = false;
+  /** Letters in the longest number of this page: a list of thousands keeps no empty room before its first hundred. */
   let figures = 3;
+  /** The numbers are places in the list, not times. */
+  let placed = true;
+  /** Pixels of a letter's em, and of the row's ground past its first word. */
+  let em = 16, pad = 0;
+  /** A plain row, pixels. */
+  let high = 1;
+  /** Rows of two lines under headings: which are headings, and the pages they make. */
+  let heads: ((i: number) => boolean) | null = null;
+  let starts: number[] = [0];
   let timer: ReturnType<typeof setTimeout> | null = null;
   /** The page being written in pieces; another one takes its place. */
   let writing = 0;
@@ -68,7 +99,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     const sub = el("d-sub", body, "span");
     const mark = el("d-mark", box);
     const meter = el("d-meter", box);
-    return { box, num, logo, body, name, sub, mark, meter, done: el("", meter, "b"), src: "", want: "" };
+    return { box, num, logo, body, name, sub, mark, meter, done: el("", meter, "b"), src: "", want: "", look: "" };
   };
   const rest = (): void => { if (timer !== null) clearTimeout(timer); timer = setTimeout(loadLogos, LOGO_REST_MS); };
   const loadLogos = (): void => {
@@ -76,34 +107,66 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     lines.forEach((l) => {
       if (l.src === l.want) return;
       l.src = l.want;
+      if (l.want && l.logo.className !== "d-logo art") l.logo.className = "d-logo art";
       l.logo.style.backgroundImage = l.want ? `url("${l.want.replace(/["\\\n]/g, encodeURIComponent)}")` : "none";
     });
   };
   const place = (l: Line): void => {
     // From the left: the number, the logo, the words; what is not shown gives its room away.
-    const wide = Math.max(2.6, Math.round(figures * 7) / 10);
-    l.num.style.width = `${wide}em`;
-    show(l.logo, logos && art);
-    l.logo.style.left = numbers ? `${wide + 0.4}em` : ".3em";
-    l.body.style.left = `${(numbers ? wide + 0.4 : 0.5) + (logos && art ? 2.1 : 0)}em`;
+    const wide = figures * 0.64, x = numbers ? wide + 0.4 : 0, pics = logos && art && seen;
+    const px = (n: number): string => `${pad + Math.round(n * em)}px`;
+    l.num.style.left = px(0); l.num.style.width = `${wide}em`;
+    show(l.num, numbers);
+    show(l.logo, pics || icons);
+    l.logo.style.left = px(x);
+    l.meter.style.left = l.body.style.left = px(x + (icons ? (heads ? 2.1 : 1.65) : pics ? 2.15 : 0));
+  };
+  const units = (i: number): number => (heads && !heads(i) ? 2 : 1);
+  const begin = (i: number): number => {
+    if (!heads) return pageOf(i, lines.length || 1);
+    let from = 0;
+    starts.forEach((s) => { if (s <= i) from = s; });
+    return from;
+  };
+  /** Rows on the page. */
+  const onPage = (): number => { if (!heads) return lines.length || 1; const k = starts.indexOf(top), end = starts[k + 1]; return (end === undefined ? count : end) - top; };
+  /** A row's place: [y] and its height, in plain rows. */
+  const shape = (l: Line, y: number, u: number): void => {
+    const s = l.box.style;
+    s.top = `${y * high}px`; s.height = `${u * high}px`; s.lineHeight = `${high}px`; s.fontSize = `${em}px`;
+    flag(l.box, "two", u === 2);
+  };
+  const stand = (): void => {
+    let y = 0;
+    lines.forEach((l, k) => { const u = heads && top + k < count ? units(top + k) : 1; shape(l, y, u); y += u; });
   };
   const write = (l: Line, i: number): void => {
-    const inside = i < count;
+    const inside = i < count && (!heads || i < top + onPage());
     show(l.box, inside);
     if (!inside) { l.want = ""; return; }
-    row.num = row.logo = row.name = row.sub = row.mark = row.chip = ""; row.part = -1; row.on = row.head = false;
+    row.num = row.logo = row.name = row.sub = row.mark = row.chip = row.icon = row.tail = row.tint = ""; row.part = -1; row.days = 0; row.on = row.head = false;
     fill(i, row);
-    text(l.num, row.num); text(l.name, row.name); text(l.sub, row.sub ? `  ${row.sub}` : ""); text(l.mark, row.chip ? "\u00a0" : row.mark);
-    const cls = row.chip ? `d-mark d-key k-${row.chip}` : "d-mark";
+    text(l.num, row.num); text(l.name, row.name); text(l.sub, row.sub ? `  ${row.sub}` : ""); text(l.mark, row.chip ? "\u00a0" : row.days ? String(row.days) : row.mark);
+    const cls = row.days ? "d-mark d-days" : row.chip ? `d-mark d-key k-${row.chip}` : row.tint ? "d-mark d-swatch" : row.tail ? `d-mark d-ic d-i-${row.tail}` : "d-mark";
     if (l.mark.className !== cls) l.mark.className = cls;
-    flag(l.box, "deep", DEEP.test(row.name) || DEEP.test(row.sub));
-    flag(l.box, "on", row.on); flag(l.box, "head", row.head);
+    if (l.mark.style.backgroundColor || row.tint) l.mark.style.backgroundColor = row.tint;
     const wide = row.part >= 0;
-    flag(l.box, "wide", wide); flag(l.box, "marked", !!row.chip || row.mark.length > 1); flag(l.box, "dot", row.mark.length === 1);
+    // One write for all of them: eight, a row at a time, were a third of a page's turn.
+    const look = `${DEEP.test(row.name) || DEEP.test(row.sub) ? " deep" : ""}${row.on ? " on" : ""}${row.head ? " head" : ""}${wide ? " wide" : row.sub ? " value" : ""}${row.days > 0 ? " tagged" : ""}${row.chip || row.mark.length > 1 ? " marked" : ""}${row.tail || row.tint || row.mark.length === 1 ? " dot" : ""}${heads && !row.head && !row.sub ? " solo" : ""}`;
+    if (look !== l.look) { l.look = look; l.box.className = `d-row${look}${l.box.classList.contains("two") ? " two" : ""}${l === picked ? " pick" : ""}`; }
+    if (heads) {
+      l.body.style.left = `${pad + (row.head || !icons ? 0 : Math.round(2.1 * em))}px`;
+      show(l.logo, !row.head && icons);
+    }
     show(l.meter, wide);
     if (wide) l.done.style.width = `${Math.round(row.part * 100)}%`;
     l.want = logos ? row.logo : "";
-    if (l.want !== l.src) { l.src = ""; l.logo.style.backgroundImage = "none"; }
+    if (l.want !== l.src || !l.want) {
+      const art1 = row.icon ? `d-logo d-ic d-i-${row.icon}` : "d-logo", picture = row.icon ? "" : "none";
+      l.src = "";
+      if (l.logo.className !== art1) l.logo.className = art1;
+      if (l.logo.style.backgroundImage !== picture) l.logo.style.backgroundImage = picture;
+    }
   };
   /** The rows of the page, from the end the cursor comes in at: [some] of them now, the rest over the next frames. */
   const rows = (some: number): void => {
@@ -116,17 +179,22 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
         const k = down ? done : all.length - 1 - done;
         write(all[k] as Line, first + k);
       }
-      if (done < all.length) requestAnimationFrame(piece);
+      if (done < all.length) { requestAnimationFrame(piece); return; }
+      const any = !art || all.some((l) => !!l.want);
+      if (any !== seen) { seen = any; lines.forEach(place); }
     };
     piece();
   };
   const draw = (held = false): void => {
     const n = lines.length || 1;
-    top = pageOf(at, n);
+    top = begin(at);
+    if (heads) stand();
+    if (numbers && placed) { const long = Math.max(2, String(Math.min(count, top + n)).length); if (long !== figures) { figures = long; lines.forEach(place); } }
     rows(held ? AT_ONCE : n);
     rest();
-    show(scroll, count > n);
-    if (count > n) { thumb.style.height = `${Math.max(4, (n / count) * 100)}%`; thumb.style.top = `${Math.min(96, (top / count) * 100)}%`; }
+    const page = onPage();
+    show(scroll, count > page);
+    if (count > page) { thumb.style.height = `${Math.max(4, (page / count) * 100)}%`; thumb.style.top = `${Math.min(96, (top / count) * 100)}%`; }
   };
   const mark = (): void => {
     const next = count > 0 ? lines[at - top] || null : null;
@@ -138,34 +206,39 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
   return {
     root,
     /** [n] rows of [h] whole pixels: the list is exactly as high as they are. [letters]: their share of a row. */
-    size(n: number, h: number, where: Place, withLogos: boolean, letters = 0.7): void {
+    size(n: number, h: number, where: Place, withLogos: boolean, letters = 0.66): void {
       logos = withLogos;
+      // The words begin where the heading does: the colour of a row reaches a little to the left of them.
+      em = Math.round(h * letters); pad = Math.min(where.x, Math.round(h * 0.2));
       const r = root.style;
-      r.left = `${where.x}px`; r.top = `${where.y}px`; r.width = `${where.w}px`; r.height = `${where.h}px`;
+      r.left = `${where.x - pad}px`; r.top = `${where.y}px`; r.width = `${where.w + pad}px`; r.height = `${where.h}px`;
       while (lines.length < n) lines.push(line());
       while (lines.length > n) { const l = lines.pop() as Line; root.removeChild(l.box); }
-      lines.forEach((l, k) => {
-        const s = l.box.style;
-        s.top = `${k * h}px`; s.height = `${h}px`; s.lineHeight = `${h}px`; s.fontSize = `${Math.round(h * letters)}px`;
-        place(l);
-      });
+      high = h;
+      if (heads) starts = pagesOf(count, n, units, heads);
+      lines.forEach((l, k) => { shape(l, k, 1); place(l); });
       picked = null;
       lines.forEach((l) => flag(l.box, "pick", false));
     },
     /** Another list, or the same one with other rows. */
-    set(n: number, cursor: number, words: string, plain: boolean, withArt = true): void {
+    set(n: number, cursor: number, words: string, plain: boolean, withArt = true, counted = withArt, withIcons = false, headings: ((i: number) => boolean) | null = null): void {
       count = n;
+      const other = !!heads !== !!headings;
+      heads = headings;
+      if (heads) starts = pagesOf(n, lines.length || 1, units, heads);
+      if (other) { top = 0; stand(); lines.forEach(place); }
       at = Math.max(0, Math.min(n - 1, cursor));
       // A list without logos has times or dates there: "08:00", "25.12".
-      const long = withArt ? String(n).length : 5;
-      if (numbers === plain || art !== withArt || (!plain && long !== figures)) { numbers = !plain; art = withArt; figures = long; lines.forEach(place); }
+      placed = counted;
+      const long = counted ? figures : 5;
+      if (numbers === plain || art !== withArt || icons !== withIcons || (!plain && long !== figures)) { numbers = !plain; art = withArt; icons = withIcons; figures = long; lines.forEach(place); }
       text(empty, n === 0 ? words : "");
       draw(); mark();
     },
     move(to: number, held = false): void {
       if (count === 0) return;
       at = Math.max(0, Math.min(count - 1, to));
-      if (pageOf(at, lines.length) !== top) draw(held); else if (held && timer !== null) rest();
+      if (begin(at) !== top) draw(held); else if (held && timer !== null) rest();
       mark();
     },
     /** The rows on the screen again, in place: their programmes came in. */
@@ -173,10 +246,14 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     get at(): number { return at; },
     get count(): number { return count; },
     get lines(): number { return lines.length; },
+    /** Rows on this page. */
+    get page(): number { return onPage(); },
     /** First and last row on the page. */
-    range(): [number, number] { return [top, Math.min(count, top + lines.length) - 1]; },
+    range(): [number, number] { return [top, Math.min(count, top + onPage()) - 1]; },
     /** The row under [y] pixels from the list's top (a pointer). */
-    rowAt(y: number): number { const h = lines[0] ? lines[0].box.offsetHeight : 1; const i = top + Math.floor(y / h); return i < count ? i : -1; },
+    rowAt(y: number): number { const h = high; let i = top + Math.floor(y / h);
+      if (heads) { let left = y / high; i = top; while (i < top + onPage() && left >= units(i)) left -= units(i++); if (i >= top + onPage() || heads(i)) return -1; }
+      return i < count ? i : -1; },
     stop(): void { writing++; if (timer !== null) clearTimeout(timer); },
   };
 }

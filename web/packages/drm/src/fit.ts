@@ -1,6 +1,6 @@
 /**
  * Where everything stands, worked out from the window alone, so a test can go through every size. One rule for every
- * list: its height is a whole number of rows, and what is beside it ends on the same line. Nothing is ever cut.
+ * list: its height is a whole number of rows, and a window beside it ends on the same line; a card over the picture goes to its foot. Nothing is ever cut.
  */
 export interface FitWants {
   /** The room inside the screen's safe edges, whole pixels. */
@@ -11,6 +11,8 @@ export interface FitWants {
   lines: number;
   window: boolean;
   side: "left" | "right";
+  /** One page over the whole room, nothing beside it. */
+  wide?: boolean;
 }
 export interface Place { x: number; y: number; w: number; h: number }
 export interface Fit {
@@ -19,6 +21,10 @@ export interface Fit {
   tall: boolean;
   rows: number; row: number;
   list: Place; side: Place; box: Place | null;
+  /** The dark column the list lies on, over a picture that stays whole; null where the whole screen is the list's. */
+  column: Place | null;
+  /** The room of the heading and of the line of keys. */
+  across: { x: number; w: number };
   /** From the last row to the line of keys: the same wherever the list ends. */
   gap: number;
 }
@@ -47,8 +53,13 @@ export function fitAll(o: FitWants, foot: number): Fit {
   const edge = px(0.8), top = px(2.35);
   const area = Math.max(low, o.h - top - foot - px(0.5));
   const inner = o.w - 2 * edge;
+  const across = { x: edge, w: inner };
   const row1 = Math.max(low, Math.floor(1.58 * em));
   const count = (room: number): number => Math.max(1, Math.min(Math.round(o.lines / text), Math.floor(room / row1)));
+  if (o.wide) {
+    const all = { x: edge, y: top, w: inner, h: area };
+    return { em, tall, rows: 1, row: area, list: all, side: { x: edge, y: top + area, w: inner, h: 0 }, box: null, gap: px(0.2), column: null, across };
+  }
   if (tall) {
     let y = top, box: Place | null = null;
     if (o.window) {
@@ -60,18 +71,23 @@ export function fitAll(o: FitWants, foot: number): Fit {
     const room = top + area - y - words - gap;
     const rows = count(room), row = Math.floor(room / rows);
     const sy = y + rows * row + gap;
-    return { em, tall, rows, row, list: { x: edge, y, w: inner, h: rows * row }, side: { x: edge, y: sy, w: inner, h: top + area - sy }, box, gap: px(0.2) };
+    return { em, tall, rows, row, list: { x: edge, y, w: inner, h: rows * row }, side: { x: edge, y: sy, w: inner, h: top + area - sy }, box, gap: px(0.2), column: null, across };
   }
   const rows = count(area), row = Math.floor(area / rows), high = rows * row;
-  const lw = Math.round(o.w * 0.58), sw = Math.min(Math.round(o.w * 0.4), inner - lw - px(0.8));
   const left = o.side === "left";
-  const sx = left ? o.w - edge - sw : edge;
-  let box: Place | null = null, sy = top;
-  if (o.window) {
-    // The window gives way to the words under it where the screen is low.
-    const h = Math.min(Math.round((sw * 9) / 16), Math.round(high * 0.6)), w = Math.min(sw, Math.round((h * 16) / 9));
-    box = { x: left ? o.w - edge - w : edge, y: top, w, h };
-    sy = top + h + px(0.4);
+  if (!o.window) {
+    // The picture stays in sight: the list has a column, the words a card at the picture's foot.
+    const wide = Math.round(o.w * 0.56), cw = o.w - wide - 4 * edge, ch = Math.min(high, Math.max(Math.round(high * 0.5), px(9)));
+    const x = left ? edge : o.w - wide - edge, sy = top + high - ch;
+    return {
+      em, tall, rows, row, list: { x, y: top, w: wide, h: high }, side: { x: left ? wide + 3 * edge : edge, y: sy, w: cw, h: o.h - edge - sy }, box: null, gap: px(0.2),
+      column: { x: x - edge, y: 0, w: wide + 2 * edge, h: o.h }, across: { x, w: wide },
+    };
   }
-  return { em, tall, rows, row, list: { x: left ? edge : o.w - edge - lw, y: top, w: lw, h: high }, side: { x: sx, y: sy, w: sw, h: top + high - sy }, box, gap: px(0.2) };
+  const lw = Math.round(o.w * 0.58), sw = Math.min(Math.round(o.w * 0.4), inner - lw - px(0.8));
+  const sx = left ? o.w - edge - sw : edge;
+  // The window gives way to the words under it where the screen is low.
+  const h = Math.min(Math.round((sw * 9) / 16), Math.round(high * 0.6)), w = Math.min(sw, Math.round((h * 16) / 9));
+  const box = { x: left ? o.w - edge - w : edge, y: top, w, h }, sy = top + h + px(0.4);
+  return { em, tall, rows, row, list: { x: left ? edge : o.w - edge - lw, y: top, w: lw, h: high }, side: { x: sx, y: sy, w: sw, h: top + high - sy }, box, gap: px(0.2), column: null, across };
 }

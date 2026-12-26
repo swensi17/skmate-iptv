@@ -1,5 +1,5 @@
 import type { CompanionPayload } from "./desktop";
-import { canSeal, newKey, newTyped, openSealed, typedKey } from "./pairCrypto";
+import { canSeal, canType, newKey, newTyped, openSealed, typedKey } from "./pairCrypto";
 
 /*
  * A playlist from a phone on a TV (LG, Samsung). The Windows and Android apps open a port of their own for the phone;
@@ -43,22 +43,28 @@ function post<T>(path: string, body: unknown, ms: number, signal?: AbortSignal, 
 
 const pause = (ms: number) => new Promise<void>((done) => { setTimeout(done, ms); });
 
+/** HTTPS silent for this long: plain HTTP is asked beside it, and the first answer counts. */
+const HEAD_START_MS = 2_500;
+
 /** A new code. [mayPlain]: each try that HTTPS leaves without an answer goes over plain HTTP too (see [RelayCode.plain]). */
 export async function relayCode(mayPlain = false, signal?: AbortSignal): Promise<RelayCode> {
-  const ways = mayPlain && !(typeof location !== "undefined" && location.protocol === "https:") ? [false, true] : [false];
-  let why: unknown;
-  for (let round = 0; round < 2; round++) {
-    if (round > 0) await pause(1500);
-    for (const plain of ways) {
-      if (signal?.aborted) throw new Error("closed");
-      try {
-        const r = await post<RelayCode>("new", {}, ANSWER_MS, signal, plain);
-        if (r.status !== 200 || !r.json?.code || !r.json.secret) throw new Error(`pair ${r.status}`);
-        return { code: r.json.code, secret: r.json.secret, until: lifeEnd(r.json.until, Date.now() / 1000), ...(plain ? { plain } : {}) };
-      } catch (e) { why = e; }
-    }
-  }
-  throw why;
+  const both = mayPlain && !(typeof location !== "undefined" && location.protocol === "https:");
+  const ask = async (plain: boolean): Promise<RelayCode> => {
+    const r = await post<RelayCode>("new", {}, ANSWER_MS, signal, plain);
+    if (r.status !== 200 || !r.json?.code || !r.json.secret) throw new Error(`pair ${r.status}`);
+    return { code: r.json.code, secret: r.json.secret, until: lifeEnd(r.json.until, Date.now() / 1000), ...(plain ? { plain } : {}) };
+  };
+  const round = () => new Promise<RelayCode>((ok, no) => {
+    let left = both ? 2 : 1, plainAsked = !both;
+    const lost = (e: unknown) => { if (--left === 0) no(e); };
+    const askPlain = () => { if (plainAsked) return; plainAsked = true; clearTimeout(late); ask(true).then(ok, lost); };
+    const late = both ? setTimeout(askPlain, HEAD_START_MS) : undefined;
+    ask(false).then((c) => { plainAsked = true; clearTimeout(late); ok(c); }, (e) => { askPlain(); lost(e); });
+  });
+  if (signal?.aborted) throw new Error("closed");
+  try { return await round(); } catch { await pause(1500); }
+  if (signal?.aborted) throw new Error("closed");
+  return round();
 }
 
 /** [ask] until it answers: a network that came and went does not take the code off the screen, only [tries] misses in a row do. */
@@ -69,6 +75,15 @@ export async function patiently<T>(ask: () => Promise<T>, live: () => boolean, t
       await pause(n * 2000);
       if (!live()) throw e;
     }
+  }
+}
+
+/** [ask] until a code comes: again 2, 4 and then every 8 s after a miss, which [missed] tells the screen. Null once the window is closed. */
+export async function untilCode<T>(ask: () => Promise<T>, live: () => boolean, missed: () => void): Promise<T | null> {
+  for (let wait = 2_000; ; wait = Math.min(wait * 2, 8_000)) {
+    try { return await ask(); } catch { if (!live()) return null; missed(); }
+    await pause(wait);
+    if (!live()) return null;
   }
 }
 
@@ -101,7 +116,7 @@ export async function phoneCode(fresh = false, signal?: AbortSignal): Promise<Re
   if (kept) return kept;
   // Plain HTTP only for a sealed playlist, and without the short key: that one is not for a line others can listen to.
   const c = await relayCode(canSeal(), signal);
-  if (canSeal()) { c.key = newKey(); if (!c.plain) c.typed = newTyped(); }
+  if (canSeal()) { c.key = newKey(); if (!c.plain) c.typed = (await canType()) ? newTyped() : ""; }
   try { localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch { /* this session only */ }
   return c;
 }

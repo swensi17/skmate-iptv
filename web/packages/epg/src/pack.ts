@@ -7,9 +7,11 @@ import { breathe } from "./yielder";
  */
 
 const PIECE = 64 * 1024;
+/** The packer's table: 32 KB for each record. By itself it took half a megabyte for each of a guide's hundreds, for the same size packed. */
+const TABLE = 2;
 
 /** A stored record packed: small pieces only (a few milliseconds each). */
-export const packRecord = (v: unknown): Uint8Array => deflateSync(strToU8(JSON.stringify(v)), { level: 6 });
+export const packRecord = (v: unknown): Uint8Array => deflateSync(strToU8(JSON.stringify(v)), { level: 6, mem: TABLE });
 export const unpackNow = (b: Uint8Array): string => strFromU8(inflateSync(b));
 export const unpackRecord = (b: Uint8Array): unknown => JSON.parse(unpackNow(b)) as unknown;
 
@@ -17,7 +19,7 @@ export const unpackRecord = (b: Uint8Array): unknown => JSON.parse(unpackNow(b))
 export async function packText(text: string): Promise<Uint8Array> {
   const out: Uint8Array[] = [];
   let size = 0;
-  const z = new Deflate({ level: 6 }, (chunk) => { out.push(chunk); size += chunk.length; });
+  const z = new Deflate({ level: 6, mem: TABLE }, (chunk) => { out.push(chunk); size += chunk.length; });
   for (let i = 0; i < text.length;) {
     let end = Math.min(text.length, i + PIECE);
     const last = text.charCodeAt(end - 1);

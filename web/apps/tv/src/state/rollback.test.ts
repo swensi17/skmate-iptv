@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { rollbackTarget } from "./rollback";
+import { goBackTo, rollbackTarget } from "./rollback";
 
 const win = { __skmateShell: {}, __SKMATE_EMBEDDED__: { build: 100, version: "2.9.5" } };
 function storeWith(state: unknown) {
@@ -24,6 +24,14 @@ describe("rollbackTarget", () => {
     expect(back.version).toBe("2.9.5");
     back.apply();
     expect(store.read().current).toBeNull();
+  });
+
+  it("starts a past release that was fetched, and lifts what was held against it", () => {
+    const store = storeWith({ current: { build: 300, version: "2.9.20" }, previous: { build: 300, version: "2.9.20" }, candidate: null, tries: 0, bad: [250] });
+    const reload = vi.fn();
+    expect(goBackTo({ build: 250, version: "2.9.19" }, 300, false, store, reload)).toBe(true);
+    expect(store.read()).toEqual({ current: { build: 250, version: "2.9.19" }, previous: null, candidate: null, tries: 0, bad: [300] });
+    expect(reload).toHaveBeenCalled();
   });
 
   it("offers nothing while the package's own build runs, or in a browser", () => {

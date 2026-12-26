@@ -5,7 +5,19 @@ const PREFS = "skmate.drm.v1";
 /** The category the last channel was opened from, a playlist each. */
 const PLACE = "skmate.drm.place.v1";
 
-export function loadDrmPrefs(): string | null { try { return localStorage.getItem(scoped(PREFS)); } catch { return null; } }
+/** What the design opened with in 2.9.20 (prefs.ts, FIRST_LOOK): the package itself is fetched only with the design. */
+export const FIRST_LOOK = '{"lines":25,"picture":"window","side":"right","palette":0}';
+
+/** Nothing kept, but a channel was opened from this design before: the viewer knows it from 2.9.20, when nothing was written down until changed. */
+export function loadDrmPrefs(): string | null {
+  try {
+    const kept = localStorage.getItem(scoped(PREFS));
+    if (kept !== null) return kept;
+    const place = scoped(`${PLACE}.`);
+    for (let i = 0; i < localStorage.length; i++) if ((localStorage.key(i) || "").indexOf(place) === 0) return FIRST_LOOK;
+  } catch { /* storage off */ }
+  return null;
+}
 export function saveDrmPrefs(text: string): void { try { localStorage.setItem(scoped(PREFS), text); } catch { /* storage off: until the app closes */ } }
 
 export interface DrmPlace { id: string; category: string }

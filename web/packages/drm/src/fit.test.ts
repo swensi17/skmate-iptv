@@ -19,11 +19,14 @@ describe("the places", () => {
         expect(f.row, what).toBeGreaterThanOrEqual(Math.min(w, h) < 500 ? 22 : 19);
         const all = [f.list, f.side].concat(f.box ? [f.box] : []);
         // The line of keys stands 0.3 em over the edge and is never reached.
-        all.forEach((p) => expect(inside(p, w, h - foot - 0.3 * em), what).toBe(true));
+        // A card over the picture stands beside the keys, not over them: it may go to the foot of the screen.
+        const card = f.column !== null, a = f.across;
+        all.forEach((p) => expect(inside(p, w, card && p === f.side ? h : h - foot - 0.3 * em), what).toBe(true));
+        if (card) expect(f.side.x >= a.x + a.w || f.side.x + f.side.w <= a.x, what).toBe(true);
         all.forEach((p, i) => all.slice(i + 1).forEach((q) => expect(apart(p, q), what).toBe(true)));
         // Room for a heading, its time and a line of the story at least.
         expect(f.side.h, what).toBeGreaterThanOrEqual(3.4 * em);
-        if (!f.tall) expect(f.list.y + f.list.h, what).toBe(f.side.y + f.side.h);
+        if (!f.tall && window) expect(f.list.y + f.list.h, what).toBe(f.side.y + f.side.h);
       }
     });
   }

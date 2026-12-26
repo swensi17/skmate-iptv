@@ -24,7 +24,7 @@ const store = (): Storage | null => (typeof localStorage !== "undefined" ? local
  * on Films or Series) the cards stay as they are, the new answers waiting, so a list never changes under the remote.
  */
 export function useCinema(channels: readonly Channel[], s: Pick<ArtSettings, "metadataOn" | "tmdbKey" | "tmdbLanguage">, on: boolean, hold: boolean):
-  { source: VodSource | null; channelOf: (card: unknown) => { channel: Channel; list: Channel[] } | null } {
+  { source: VodSource | null; has: { movies: boolean; series: boolean }; channelOf: (card: unknown) => { channel: Channel; list: Channel[] } | null } {
   const answers = useRef<Map<string, ShowAnswer> | null>(null);
   answers.current ??= loadAnswers(store());
   const [version, setVersion] = useState(0);
@@ -78,7 +78,7 @@ export function useCinema(channels: readonly Channel[], s: Pick<ArtSettings, "me
     // Only the films and shows TMDB found, each with its poster: a channel without one is not a film to pick here.
     const answerOf = (i: CinemaItem) => { const q = lookupTitle(i); return q ? known(q) : undefined; };
     const shown = items.filter((i) => !!answerOf(i)?.poster);
-    if (!on || shown.length === 0) return { source: null, channelOf: () => null };
+    if (!on || shown.length === 0) return { source: null, has: { movies: false, series: false }, channelOf: () => null };
     const cards = new Map<string, { card: CinemaCard; item: CinemaItem }>();
     const of = (kind: "movie" | "series") => shown.filter((i) => i.kind === kind).map((i) => {
       const card = cinemaCard(i, answerOf(i));
@@ -102,6 +102,6 @@ export function useCinema(channels: readonly Channel[], s: Pick<ArtSettings, "me
       const list = shown.filter((i) => i.kind === hit.item.kind).map((i) => i.channel);
       return { channel: hit.item.channel, list };
     };
-    return { source, channelOf };
+    return { source, has: { movies: movies.length > 0, series: shows.length > 0 }, channelOf };
   }, [items, on]);
 }

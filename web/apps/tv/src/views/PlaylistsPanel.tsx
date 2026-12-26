@@ -1,3 +1,5 @@
+import { kindOf, PLAYLIST_KINDS, type PlaylistKind } from "@skmate/core";
+import { fromEntries } from "../state/library";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { PL_EVERY, RefreshRows } from "./refreshRows";
 import { focusFirst, Icon, Popup, Presence, useOwnBack } from "@skmate/ui";
@@ -6,7 +8,7 @@ import { desktop, type CompanionPayload } from "../state/desktop";
 import { isLocal } from "../state/localFiles";
 import { stalkerSource, xtreamUrl, type PlaylistStore } from "../state/playlists";
 import type { Status } from "../state/usePlaylists";
-import { EditPlaylist } from "./EditPlaylist";
+import { EditPlaylist, kindWords } from "./EditPlaylist";
 import { LinkDialog } from "./LinkDialog";
 import { readCopiedPlaylist } from "../platform/clipboard";
 import { ChoiceList, EditorLayer, SIcon, SNote, SRow, useSheet, useSheetBack, OverSheet } from "./SettingsKit";
@@ -19,10 +21,10 @@ interface Props {
   status: Status;
   /** How many channels the playlist in use has now (0 while it loads). */
   channelCount: number;
-  onAdd: (input: string, name?: string) => string | null;
-  onAddFile: (name: string, text: string) => Promise<string | null>;
+  onAdd: (input: string, name?: string, kind?: PlaylistKind) => string | null;
+  onAddFile: (name: string, text: string, kind?: PlaylistKind) => Promise<string | null>;
   onSelect: (id: string) => void;
-  onEdit: (id: string, name: string, url: string) => string | null;
+  onEdit: (id: string, name: string, url: string, kind?: PlaylistKind) => string | null;
   onAskDelete: (id: string) => void;
   /** Settings › playlist update (2.6.9) and "Update now". */
   every: number;
@@ -44,7 +46,7 @@ function sourceOf(url: string): string {
  */
 function AddSource(p: {
   closing: boolean; busy: boolean; chooser: boolean; onPhone: () => void; onChooser: () => void; onClose: () => void; onDone: () => void;
-  onAdd: (link: string, name?: string) => string | null; onAddFile: (name: string, text: string) => Promise<string | null>;
+  onAdd: (link: string, name?: string, kind?: PlaylistKind) => string | null; onAddFile: (name: string, text: string, kind?: PlaylistKind) => Promise<string | null>;
 }) {
   const [kind, setKind] = useState<Kind>("m3u");
   return (
@@ -63,8 +65,8 @@ function AddSource(p: {
         }} />
       ) : (
         <AddSourceForm idPrefix="pl" busy={p.busy} onKind={setKind}
-          onSubmit={(link, name) => { const err = p.onAdd(link, name); if (!err) p.onDone(); return err; }}
-          onFile={async (name, text) => { const err = await p.onAddFile(name, text); if (!err) p.onDone(); return err; }} />
+          onSubmit={(link, name, has) => { const err = p.onAdd(link, name, has); if (!err) p.onDone(); return err; }}
+          onFile={async (name, text, has) => { const err = await p.onAddFile(name, text, has); if (!err) p.onDone(); return err; }} />
       )}
     </SourceWindow>
   );
@@ -140,12 +142,26 @@ export function PlaylistsPanel(p: Props) {
     if (!err) setRemote(false);
   };
 
+  // Added and read: what is in it is asked at once (#5222), unless the form already said; auto is the first answer.
+  const [fresh, setFresh] = useState<string | null>(null);
+  const [asking, setAsking] = useState<string | null>(null);
+  const newOne = p.store.list.find((x) => x.id === fresh);
+  useEffect(() => {
+    if (!newOne) return;
+    if (p.status.kind === "error" || newOne.kind || !fromEntries(newOne.url)) { setFresh(null); return; }
+    if (p.status.kind !== "idle" || p.store.activeId !== newOne.id || p.channelCount === 0) return;
+    const id = setTimeout(() => { setFresh(null); setAsking(newOne.id); }, 400);
+    return () => clearTimeout(id);
+  }, [newOne, p.status.kind, p.store.activeId, p.channelCount]);
+  const asked = p.store.list.find((x) => x.id === asking) ?? null;
+
   // A playlist was added: the focus goes to it. One was deleted: to the one in use, or to "Add" when none is left.
   const count = useRef(p.store.list.length);
   useEffect(() => {
     const before = count.current;
     count.current = p.store.list.length;
     if (before === p.store.list.length) return;
+    if (p.store.list.length > before) setFresh(p.store.list[p.store.list.length - 1]?.id ?? null);
     const id = p.store.activeId ?? p.store.list[0]?.id;
     back(id ? `pl-${id}` : "pl-add-open");
   }, [p.store.list.length]);
@@ -189,8 +205,13 @@ export function PlaylistsPanel(p: Props) {
           { icon: "TRASH", text: t("sa_settings_sources_delete"), danger: true, run: () => p.onAskDelete(acting.id) },
         ]} />
       ) : null}
+      {asked ? (
+        <ActionsPopup title={`${asked.name}: ${t("channelsCount", { n: p.channelCount })}. ${t("plHas")}`} onClose={() => { setAsking(null); back(`pl-${asked.id}`); }}
+          actions={PLAYLIST_KINDS.map((k) => ({ icon: k === "live" ? "LIVE_TV" : k === "movies" ? "MOVIES" : "PLAYLIST", text: kindWords(k),
+            run: () => { if (k !== kindOf(asked.kind)) p.onEdit(asked.id, asked.name, asked.url, k); } }))} />
+      ) : null}
       {editing !== null && p.store.list.some((x) => x.id === editing) ? (
-        <EditPlaylist entry={p.store.list.find((x) => x.id === editing)!} onSave={(name, url) => p.onEdit(editing, name, url)}
+        <EditPlaylist entry={p.store.list.find((x) => x.id === editing)!} onSave={(name, url, kind) => p.onEdit(editing, name, url, kind)}
           onClose={() => { const id = editing; setEditing(null); back(`pl-${id}`); }} />
       ) : null}
       <Presence show={adding !== null}>
@@ -203,7 +224,7 @@ export function PlaylistsPanel(p: Props) {
         )}
       </Presence>
       {remote ? (
-        <LinkDialog mode="add" title={t("fromPhone")} hints={[t("fromPhoneHint")]} onClose={() => setRemote(false)}
+        <LinkDialog mode="add" title={t("fromPhone")} hints={[t("fromPhoneHint")]} onClose={() => setRemote(false)} onManual={() => { setRemote(false); setAdding("type"); }}
           onEvent={(e) => { if (e.kind === "payload") void take(e.payload); }}>
           {remoteError ? <div class="status error" style={{ textAlign: "center" }}>{remoteError}</div> : null}
         </LinkDialog>

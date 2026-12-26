@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mount, type DrmApp } from "./app";
 import { ALL, FAV, type DrmData, type DrmEvent, type DrmHost, type DrmPlay, type DrmProgramme } from "./contract";
 import type { KeyName } from "./keys";
+import { FIRST_LOOK } from "./prefs";
 import { makeList } from "./list";
 import { FakeElement, fakePage } from "./testing/page";
 
@@ -39,6 +40,8 @@ function fake(n = 100, over: Partial<DrmHost> = {}) {
     restart: () => { log.push("restart"); }, zoom: (done) => done("Zoomed"), tracks: (_k, done) => done([{ id: "1", label: "Eng", on: true }, { id: "2", label: "Rus", on: false }]),
     pickTrack: (k, id) => { log.push(`track ${k} ${id}`); }, picture: (b) => { log.push(b ? "box" : "full"); },
     favorite(id) { log.push(`fav ${id}`); favs = favs.concat([Number(id.slice(1))]); make(); tell("data"); },
+    move: (k, id, b) => { log.push(`move ${k} ${id} ${b}`); }, moveCategory: (k, b) => { log.push(`moveCategory ${k} ${b}`); }, hide: (id) => { log.push(`hide ${id}`); }, hideCategory: (k) => { log.push(`hideCategory ${k}`); },
+    grid: (ids, _a, _b, done) => ids.forEach((id) => done(id, [-3, -2, -1, 0, 1, 2, 3, 4, 5].map(show))),
     playlist: (id) => { log.push(`playlist ${id}`); }, reload: () => { log.push("reload"); }, loadPrefs: () => prefs, savePrefs: (s) => { prefs = s; },
     language: () => "en", colours: true, settings: (p) => { log.push(`settings ${p}`); }, leave: () => { log.push("leave"); }, exit: () => { log.push("exit"); },
     ready: () => { log.push("ready"); }, failed: (m) => { log.push(`failed ${m}`); }, ...over,
@@ -47,6 +50,8 @@ function fake(n = 100, over: Partial<DrmHost> = {}) {
 }
 const start = (h: DrmHost): FakeElement => { app = mount(page.body as unknown as HTMLElement, h); return page.body.children[page.body.children.length - 1] as FakeElement; };
 const tap = (...keys: KeyName[]) => keys.forEach((k) => { app!.key(k, true, false); app!.key(k, false, false); });
+const hold = (k: KeyName) => { app!.key(k, true, false); vi.advanceTimersByTime(1100); app!.key(k, false, false); };
+const names = (r: FakeElement) => r.all("d-row").map((x) => x.all("d-name")[0]!.textContent);
 const picked = (r: FakeElement) => r.all("pick").map((x) => x.all("d-name")[0]!.textContent)[0];
 const title = (r: FakeElement) => (r.all("d-title")[0] ? r.all("d-title")[0]!.textContent : null);
 
@@ -62,7 +67,7 @@ describe("the remote", () => {
     const f = fake();
     const r = start(f.host);
     expect(f.log).toContain("ready");
-    expect(title(r)).toBe("Channels. Category: All");
+    expect(title(r)).toBe("All · 100");
     tap("down", "down", "ok");
     expect(f.log).toContain("open c2 ~all");
     expect(title(r)).toBe(null);
@@ -72,7 +77,7 @@ describe("the remote", () => {
   });
   it("turns pages with CH and steps round the ends", () => {
     const r = start(fake().host);
-    tap("chDown"); expect(picked(r)).toBe("Channel 26");
+    tap("chDown"); expect(picked(r)).toBe("Channel 17");
     tap("chUp", "up"); expect(picked(r)).toBe("Channel 100");
     tap("down"); expect(picked(r)).toBe("Channel 1");
   });
@@ -89,6 +94,164 @@ describe("the remote", () => {
     tap("up"); expect(f.log[f.log.length - 1]).toBe("open c4 G");
     tap("down"); expect(f.log[f.log.length - 1]).toBe("open c6 G");
   });
+  it("changes channels when the category it was opened from is empty or does not hold the channel (#5005)", () => {
+    const f = fake();
+    start(f.host);
+    f.set({ categories: [{ key: FAV, label: "Fav", items: [] }, { key: ALL, label: "All", items: null }, { key: "G", label: "Group", items: [4, 5, 6] }] });
+    const last = () => f.log[f.log.length - 1];
+    f.host.open("c5", FAV);
+    tap("up"); expect(last()).toBe("open c6 ~all");
+    f.host.open("c5", FAV);
+    tap("chDown"); expect(last()).toBe("open c4 ~all");
+    f.host.open("c50", "G");
+    tap("up"); expect(last()).toBe("open c51 ~all");
+    f.host.open("c5", FAV);
+    tap("9", "ok"); expect(last()).toBe("open c8 ~all");
+  });
+  it("changes channels with \"all channels\" taken off the categories", () => {
+    const f = fake();
+    const r = start(f.host);
+    f.set({ categories: [{ key: FAV, label: "Fav", items: [] }], all: [4, 6, 8] });
+    f.host.open("c6", ALL);
+    tap("up"); expect(f.log[f.log.length - 1]).toBe("open c8 ~all");
+    tap("ok"); expect(title(r)).toBe("Channels · 3"); expect(picked(r)).toBe("Channel 9");
+  });
+  it("opens all channels by OK after one of the watched last, and the favourites after a favourite (#5045)", () => {
+    const f = fake();
+    const r = start(f.host);
+    f.set({ categories: [{ key: FAV, label: "Fav", items: [2, 9] }, { key: "~recent", label: "Recent", items: [30, 5] }, { key: ALL, label: "All", items: null }] });
+    f.host.open("c30", "~recent");
+    tap("ok"); expect(title(r)).toBe("All · 100"); expect(picked(r)).toBe("Channel 31");
+    tap("back"); f.host.open("c9", FAV);
+    tap("ok"); expect(title(r)).toBe("Fav · 2"); expect(picked(r)).toBe("Channel 10");
+  });
+  it("shows the description by one press, and says so when there is none (#5045)", () => {
+    const f = fake();
+    const r = start(f.host);
+    f.host.open("c0", ALL);
+    tap("right"); expect(r.all("d-story")[0]!.textContent).toContain("Story");
+    tap("right"); expect(r.all("d-story")).toHaveLength(0);
+    app!.stop();
+    const g = fake(9, { details: () => undefined });
+    const q = start(g.host);
+    g.host.open("c0", ALL);
+    tap("info"); vi.advanceTimersByTime(1600);
+    expect(q.all("d-story")[0]!.textContent).toContain("No description");
+  });
+  it("makes the channel's info follow the app's size of windows (#5023)", () => {
+    let popup = 1;
+    const f = fake(9, { popup: () => popup });
+    const r = start(f.host);
+    f.host.open("c0", ALL);
+    const size = () => parseFloat(r.all("d-bar")[0]!.style.fontSize || "0"), was = size();
+    popup = 1.2; f.tell("look");
+    expect(size()).toBeCloseTo(was * 1.2, 1);
+  });
+  it("has the settings on the first line of the menu, and the app's own on the first line there (#5022)", () => {
+    const f = fake();
+    start(f.host);
+    tap("yellow", "ok", "ok");
+    expect(f.log[f.log.length - 1]).toBe("settings all");
+  });
+  it("opens a channel's menu by a held OK: favourite, move, hide (#5036)", () => {
+    const f = fake();
+    const r = start(f.host);
+    f.host.open("c4", "G");
+    tap("ok"); hold("ok"); expect(title(r)).toBe("Channel 5");
+    expect(names(r)).toEqual(["Add or remove favourite", "Programme", expect.any(String), "Move", "Hide", expect.any(String), expect.any(String)]);
+    tap("ok"); expect(f.log).toContain("fav c4"); expect(title(r)).toBe("Group · 3");
+    hold("ok"); tap("down", "down", "down", "ok"); expect(title(r)).toBe("Move: Group"); expect(names(r)).toEqual(["Channel 5", "Channel 6", "Channel 7"]);
+    tap("down"); expect(names(r)).toEqual(["Channel 6", "Channel 5", "Channel 7"]); expect(picked(r)).toBe("Channel 5");
+    tap("ok"); expect(f.log).toContain("move G c4 c6"); expect(title(r)).toBe("Group · 3");
+    hold("ok"); tap("down", "down", "down", "ok", "down", "back"); expect(f.log.filter((x) => x.startsWith("move "))).toHaveLength(1);
+    hold("ok"); tap("down", "down", "down", "down", "ok"); expect(f.log.some((x) => x.startsWith("hide c"))).toBe(true);
+  });
+  it("does not offer to move a channel where the order is the playlist's", () => {
+    const r = start(fake().host);
+    hold("ok"); expect(names(r).join()).not.toContain("Move");
+  });
+  it("moves and hides a category by a held OK, the app's own ones stay", () => {
+    const f = fake();
+    const r = start(f.host);
+    f.set({ categories: [{ key: FAV, label: "Fav", items: [2] }, { key: ALL, label: "All", items: null }, { key: "G", label: "Group", items: [4] }, { key: "H", label: "Home", items: [5] }] });
+    tap("blue"); hold("ok"); expect(title(r)).not.toBe("All");
+    tap("back", "back"); app!.stop();
+    const q = start(f.host);
+    tap("blue", "up", "up"); expect(picked(q)).toBe("Home");
+    hold("ok"); expect(title(q)).toBe("Home"); tap("ok", "up", "ok"); expect(f.log).toContain("moveCategory H G");
+    expect(title(q)).toBe("Categories");
+    hold("ok"); tap("down", "ok"); expect(f.log.some((x) => x.startsWith("hideCategory"))).toBe(true);
+  });
+  it("gives OK and a held OK other jobs, and a held Back still opens the settings (#5045, #5052)", () => {
+    const f = fake(100, { loadPrefs: () => JSON.stringify({ keys: { ok: "recents", okHold: "aspect", left: "aspect", right: "info", up: "programme", down: "recents" } }) });
+    const r = start(f.host);
+    f.host.open("c4", ALL);
+    hold("ok"); expect(r.all("d-note")[0]!.textContent).toBe("Zoomed");
+    tap("up"); expect(title(r)).toMatch(/^Programme/); tap("back");
+    hold("back"); expect(title(r)).toBe("Settings"); expect(f.log).not.toContain("exit");
+  });
+  it("shows under every key what it does now, keeps the row after a change, and passes over the headings", () => {
+    const f = fake(), r = start(f.host);
+    let kept = ""; f.host.savePrefs = (x) => { kept = x; };
+    f.host.open("c4", ALL);
+    const under = (): string => r.all("pick")[0]!.all("d-sub")[0]!.textContent.trim();
+    hold("back"); for (let i = 0; i < 30 && picked(r) !== "Remote buttons"; i++) tap("down");
+    tap("ok"); expect(title(r)).toBe("Settings · Remote buttons"); expect(picked(r)).toBe("OK"); expect(under()).toBe("Channel list");
+    tap("down"); expect(picked(r)).toBe("Red"); expect(under()).toBe("Programme");
+    tap("ok", "down", "ok"); expect(picked(r)).toBe("Red"); expect(under()).not.toBe("Programme");
+    expect(JSON.parse(kept).keys.red).toBeTruthy();
+    tap("up", "up"); expect(picked(r)).toBe("Restore usual buttons");
+    const seen: string[] = []; for (let i = 0; i < 40; i++) { tap("up"); seen.push(picked(r) || ""); }
+    expect(seen).not.toContain("Short press"); expect(seen).not.toContain("Long press"); expect(seen).toContain("BACK");
+  });
+  it("gives a number only the room its own page needs, however long the list", () => {
+    const f = fake(4134), r = start(f.host);
+    const room = (): string => r.all("d-num")[0]!.style.width as string;
+    const short = room(); tap("up"); expect(picked(r)).toBe("Channel 4134");
+    expect(parseFloat(short)).toBeLessThan(1.5); expect(parseFloat(room())).toBeGreaterThan(2.4);
+  });
+  it("marks a channel with records by the clock and the days, in the list and in the guide", () => {
+    const f = fake(4), r = start(f.host), data = f.host.data();
+    const days = data.channels.map((c) => (c.days > 0 ? String(c.days) : ""));
+    expect(days.some((d) => d)).toBe(true);
+    expect(r.all("d-row").slice(0, 4).map((x) => x.classList.contains("tagged"))).toEqual(days.map((d) => !!d));
+    expect(r.all("d-mark").slice(0, 4).map((x) => (x.classList.contains("d-days") ? x.textContent : ""))).toEqual(days);
+  });
+  it("names only the keys this remote has", () => {
+    const f = fake(100, { colours: false });
+    const r = start(f.host);
+    f.host.open("c4", ALL);
+    tap("ok"); expect(r.all("k-red")).toHaveLength(0);
+    tap("red", "back"); expect(r.all("k-red")).toHaveLength(1); expect(r.all("k-blue")).toHaveLength(0);
+  });
+  it("shows the guide as a table with only the cells of its window, and opens from it", () => {
+    const f = fake();
+    const r = start(f.host);
+    f.host.open("c4", ALL);
+    tap("guide"); vi.advanceTimersByTime(200);
+    expect(title(r)).toBe("TV guide. All");
+    const cells = r.all("d-cell").length, rows = r.all("d-g-row").length;
+    expect(rows).toBeLessThanOrEqual(9); expect(cells).toBeLessThanOrEqual(rows * 4);
+    const on = () => r.all("d-cell").filter((x) => x.className.includes("pick")).map((x) => x.textContent)[0];
+    expect(on()).toBe("Show 0");
+    f.tell("guide"); vi.advanceTimersByTime(70); expect(on()).toBe("Show 0"); vi.advanceTimersByTime(200); expect(on()).toBe("Show 0");
+    tap("right"); expect(on()).toBe("Show 1"); tap("ok"); expect(title(r)).toMatch(/^TV guide/);
+    tap("left", "left"); vi.advanceTimersByTime(200); expect(on()).toBe("Show -1");
+    for (let i = 0; i < 40; i++) tap("down", "right"); expect(r.all("d-cell").length).toBeLessThanOrEqual(rows * 4);
+    for (let i = 0; i < 40; i++) tap("up");
+    for (let i = 0; i < 60 && on() !== "Show -2"; i++) { tap("left"); vi.advanceTimersByTime(200); }
+    expect(on()).toBe("Show -2");
+    tap("ok"); expect(f.log.some((x) => x.startsWith("at c4"))).toBe(true); expect(title(r)).toBe(null); expect(r.all("d-grid")).toHaveLength(0);
+  });
+  it("finds a channel by a part of its name", () => {
+    const f = fake();
+    const r = start(f.host);
+    tap("yellow"); while (picked(r) !== "Search") tap("down"); tap("ok");
+    const input = r.all("d-in")[0]! as FakeElement & { value: string };
+    input.value = "NEL 77"; input.fire("input", {}); vi.advanceTimersByTime(300);
+    expect(names(r)).toEqual(["Channel 77"]);
+    tap("ok"); expect(f.log).toContain("open c76 ~all");
+  });
   it("tunes by number, at once with OK", () => {
     const f = fake();
     start(f.host).all("d-digits");
@@ -100,7 +263,7 @@ describe("the remote", () => {
     const f = fake();
     const r = start(f.host);
     tap("left"); expect(title(r)).toBe("Categories");
-    tap("down", "ok"); expect(title(r)).toBe("Channels. Category: Group");
+    tap("down", "ok"); expect(title(r)).toBe("Group · 3");
     tap("ok"); expect(f.log).toContain("open c4 G");
     tap("red"); expect(title(r)).toBe("Programme. Channel 5"); expect(picked(r)).toBe("Show 0");
     tap("up", "ok"); expect(f.log).toContain("at c4 -90");
@@ -121,8 +284,8 @@ describe("the remote", () => {
     tap("left", "back"); vi.advanceTimersByTime(2000);
     expect(f.log).toEqual([]);
   });
-  it("puts a channel into the favourites on a held OK and does not open it", () => {
-    const f = fake();
+  it("puts a channel into the favourites on a held OK where the viewer wants that, and does not open it", () => {
+    const f = fake(100, { loadPrefs: () => JSON.stringify({ keys: { okHold: "addFav" } }) });
     start(f.host);
     app!.key("ok", true, false); vi.advanceTimersByTime(700); app!.key("ok", false, false);
     expect(f.log).toContain("fav c0");
@@ -142,9 +305,9 @@ describe("the remote", () => {
     f.host.open("c0", ALL);
     tap("left"); expect(title(r)).toBe("Menu");
     const steps = (word: string) => { for (let i = 0; i < 40 && picked(r) !== word; i++) tap("down"); };
-    steps("SkMate design"); tap("ok");
+    steps("Standard version"); tap("ok");
     expect(f.log).toContain("leave");
-    steps("Settings"); tap("ok"); steps("SkMate design"); f.log.length = 0; tap("ok");
+    steps("Settings"); tap("ok"); steps("Standard version"); f.log.length = 0; tap("ok");
     expect(f.log).toContain("leave");
   });
   it("goes from the picture to the list over it by Back, then closes it and asks about leaving", () => {
@@ -152,13 +315,13 @@ describe("the remote", () => {
     const r = start(f.host);
     f.host.open("c4", ALL);
     vi.advanceTimersByTime(6000);
-    tap("back"); expect(title(r)).toMatch(/^Channel/); expect(picked(r)).toBe("Channel 5");
+    tap("back"); expect(title(r)).toMatch(/^All · /); expect(picked(r)).toBe("Channel 5");
     vi.advanceTimersByTime(4000);
     tap("back"); expect(title(r)).toBeNull(); expect(f.log).not.toContain("exit");
     expect(r.all("d-note")).toHaveLength(1);
     // Not pressed again in time: the picture goes on, and Back is the list again.
     vi.advanceTimersByTime(4000);
-    tap("back"); expect(title(r)).toMatch(/^Channel/); expect(f.log).not.toContain("exit");
+    tap("back"); expect(title(r)).toMatch(/^All · /); expect(f.log).not.toContain("exit");
     tap("back", "back"); expect(f.log).toContain("exit");
   });
   it("only closes a list opened by OK, and gets out of an error into the list", () => {
@@ -168,7 +331,7 @@ describe("the remote", () => {
     f.host.open("c4", ALL);
     tap("ok", "back"); expect(title(r)).toBeNull(); expect(r.all("d-note")).toHaveLength(0);
     f.host.play = () => ({ ...play(), phase: "failed", error: "No" }); f.tell("play");
-    tap("back"); expect(title(r)).toMatch(/^Channel/);
+    tap("back"); expect(title(r)).toMatch(/^All · /);
     expect(f.log).not.toContain("exit");
   });
   it("makes the letters of every list larger with the app's text size, over the picture too", () => {
@@ -184,9 +347,16 @@ describe("the remote", () => {
       tap("back");
     }
   });
-  it("opens like DRM-play: the picture in a window, twenty-five rows, and more of them with smaller letters", () => {
+  it("opens over a whole picture: the list in a column, and the look is written down for later versions", () => {
+    const f = fake();
+    const r = start(f.host);
+    expect(f.log).not.toContain("box");
+    expect(r.all("d-row")).toHaveLength(16); expect(r.all("d-back").length).toBeGreaterThan(0);
+    expect(JSON.parse(f.prefs() as string)).toMatchObject({ picture: "full", side: "left", lines: 16 });
+  });
+  it("keeps the look of 2.9.20: the picture in a window, twenty-five rows, and more of them with smaller letters", () => {
     let size = 1;
-    const f = fake(100, { text: () => size });
+    const f = fake(100, { text: () => size, loadPrefs: () => FIRST_LOOK });
     const r = start(f.host);
     expect(f.log).toContain("box");
     expect(r.all("d-row")).toHaveLength(25);
@@ -240,7 +410,7 @@ describe("what comes from the app", () => {
     const g = fake();
     r = start(g.host);
     tap("down"); g.host.open("c1", ALL);
-    expect(title(r)).toBe("Channels. Category: All");
+    expect(title(r)).toBe("All · 100");
   });
   it("keeps the cursor on its channel when the list changes", () => {
     const f = fake();
@@ -264,12 +434,28 @@ describe("what comes from the app", () => {
   });
   it("draws one page of rows however long the list is", () => {
     const r = start(fake(10000).host);
-    expect(r.all("d-row")).toHaveLength(25);
+    expect(r.all("d-row")).toHaveLength(16);
     tap("up"); expect(picked(r)).toBe("Channel 10000");
-    expect(r.all("d-row").length).toBeLessThanOrEqual(25);
+    expect(r.all("d-row").length).toBeLessThanOrEqual(16);
   });
 });
 
+describe("the marks of a row", () => {
+  it("are written in one go when a page turns, and stay right", () => {
+    const r = new FakeElement("div");
+    const list = makeList(r as unknown as HTMLElement, (i, row) => { row.name = `n${i}`; if (i >= 4) { row.on = true; row.part = 0.5; row.days = 7; row.sub = "now"; } });
+    list.size(4, 50, { x: 0, y: 0, w: 900, h: 200 }, true); list.set(12, 0, "", false);
+    const box = r.all("d-row")[1]!;
+    let own = box.className, writes = 0;
+    Object.defineProperty(box, "className", { get: () => own, set: (v: string) => { own = v; writes++; } });
+    list.move(5);
+    expect(own.split(" ").sort()).toEqual(["d-row", "on", "pick", "tagged", "wide"]);
+    expect(writes).toBeLessThanOrEqual(2);
+    writes = 0; list.move(8);
+    expect(own.split(" ").sort()).toEqual(["d-row", "on", "tagged", "wide"]);
+    expect(writes).toBe(1);
+  });
+});
 describe("a page turned by a held key", () => {
   const setup = () => {
     const frames: Array<() => void> = [];

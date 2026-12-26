@@ -77,8 +77,10 @@ export const hoursLabel = (min: number) => `${min > 0 ? "+" : min < 0 ? "−" : 
 export function ChannelMenu(p: {
   channel: Channel; favorite: boolean; closing: boolean;
   onFav: () => void; onWatch: () => void; onSchedule: () => void; onClose: () => void;
-  /** "Move": only in a list with an order of its own (a provider group, the favourites). */
+  /** "Move the channel" (state/moveIn.ts). */
   onMove?: () => void;
+  /** It moves within the channel's own category, not the list on screen: the menu says which. */
+  moveOwn?: boolean;
   /** "Hide": the list decides where the cursor goes, [hide] does the hiding (hideFocus.ts). */
   onHide?: (hide: () => void) => void;
 }) {
@@ -176,6 +178,7 @@ export function ChannelMenu(p: {
             <button class="st-focusable st-menu-item" data-focus="cm-fav" aria-pressed={p.favorite} onClick={p.onFav}>
               <Icon name="favorite" size={28} /><span class="st-menu-item-text">{t(p.favorite ? "homeRemoveFavourite" : "homeAddFavourite")}</span>
             </button>
+            {p.onMove ? item("cm-move", "MOVE", t("cmMove"), p.onMove, p.moveOwn ? p.channel.group : undefined) : null}
             <button class="st-focusable st-menu-item" data-focus="cm-watch" onClick={p.onWatch}>
               <Icon name="play" size={28} /><span class="st-menu-item-text">{t("remindWatch")}</span>
             </button>
@@ -183,7 +186,6 @@ export function ChannelMenu(p: {
               <Icon name="epg" size={28} /><span class="st-menu-item-text">{t("navGuide")}</span>
             </button>
             <div class="st-menu-group">{t("gssGroupChannel")}</div>
-            {p.onMove ? item("cm-move", "MOVE", t("kp_move"), p.onMove) : null}
             {item("cm-rename", "PENCIL", t("cmRename"), () => setStep("rename"))}
             {item("cm-logo", "IMAGE", t("cmLogo"), () => setStep("logo"))}
             {item("cm-hide", "EYE_OFF", t("cmHide"), () => (p.onHide ? p.onHide(() => edit(p.channel, { hidden: true })) : done({ hidden: true })))}

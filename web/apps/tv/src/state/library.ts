@@ -13,6 +13,8 @@ export type VodKind = "movie" | "series";
  * adult category here either. Lists are fetched once per playlist; a show's episodes when it is opened.
  */
 export interface VodSource {
+  /** The categories are shown first, as folders: the groups of an M3U. */
+  folders?: boolean;
   categories(kind: VodKind): Promise<VodCategory[]>;
   /** [category] null is every film. */
   movies(category: string | null): Promise<Movie[]>;
@@ -40,6 +42,7 @@ function kidsSafe(source: VodSource, kids: boolean): VodSource {
   if (!kids) return source;
   const adult = async (kind: VodKind) => new Set((await source.categories(kind)).filter((c) => isAdultCategory(c.name)).map((c) => c.id));
   return {
+    folders: source.folders,
     categories: async (kind) => (await source.categories(kind)).filter((c) => !isAdultCategory(c.name)),
     movies: async (cat) => { const bad = await adult("movie"); return cat && bad.has(cat) ? [] : (await source.movies(cat)).filter((m) => !bad.has(m.category)); },
     shows: async (cat) => { const bad = await adult("series"); return cat && bad.has(cat) ? [] : (await source.shows(cat)).filter((s) => !bad.has(s.category)); },
@@ -71,6 +74,7 @@ const inCategory = <T extends { category: string }>(list: T[], cat: string | nul
 function m3uSource(entries: readonly Channel[]): VodSource {
   const lib = m3uLibrary(entries);
   return {
+    folders: true,
     categories: async (kind) => (kind === "movie" ? lib.movieCategories : lib.showCategories),
     movies: async (cat) => inCategory(lib.movies, cat),
     shows: async (cat) => inCategory(lib.shows, cat),

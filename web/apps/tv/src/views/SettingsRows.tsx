@@ -1,5 +1,6 @@
-import { detectPlatform } from "../platform";
+import { decodersOf, detectPlatform } from "../platform";
 import { rollbackTarget } from "../state/rollback";
+import { RollbackList } from "./RollbackList";
 import { LIVE_REWIND_CHOICES, liveRewindStepOf } from "./archiveSeek";
 import { clearDownloads } from "../state/backup";
 import { bigDropAll } from "../state/fetchPlaylist";
@@ -36,7 +37,10 @@ export interface RowDef {
   key: string;
   icon: string;
   title: string;
+  /** What is chosen now, or a short word the choice cannot do without. */
   line?: string;
+  /** What the row does, in more words: not shown, the search finds the row by it. */
+  find?: string;
   end?: ComponentChildren;
   ok?: () => void;
   step?: (d: number) => void;
@@ -132,6 +136,11 @@ const EVERY: Array<{ v: Settings["updateEvery"]; k: Key }> = [
   { v: "start", k: "sa_update_every_start" }, { v: "6h", k: "sa_update_every_6h" }, { v: "day", k: "sa_update_every_day" },
 ];
 
+const MINI_AT: Array<[string, Key]> = [
+  ["tl", "sa_player_mini_top_left"], ["tc", "sa_player_mini_top_center"], ["tr", "sa_player_mini_top_right"],
+  ["bl", "sa_player_mini_bottom_left"], ["bc", "sa_player_mini_bottom_center"], ["br", "sa_player_mini_bottom_right"],
+];
+
 /** A playlist's own value in a per-playlist list: "Имя  ·  значение". */
 function PerPlaylist<V>(p: {
   playlists: PlaylistEntry[]; valueOf: (id: string) => V | undefined; label: (v: V | undefined) => string;
@@ -170,12 +179,12 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   // The first time the preview is turned on it comes with sound; once the viewer has set the sound, their choice holds.
   const preview = (on: boolean) => set(on && !s.previewAudioSet ? { preview: on, previewAudio: true } : { preview: on });
   const previewSound = () => set({ previewAudio: !s.previewAudio, previewAudioSet: true });
-  add({ key: "quick_live_preview", icon: "LIVE_TV", title: t("sa_settings_quick_live_preview"), line: t("sa_settings_line_quick_live_preview"), end: sw(s.preview), ok: () => preview(!s.preview) });
-  add({ key: "quick_preview_sound", icon: "AUDIO", title: t("sa_settings_quick_preview_sound"), line: t("sa_settings_line_preview_sound"), end: sw(s.previewAudio), ok: previewSound });
+  add({ key: "quick_live_preview", icon: "LIVE_TV", title: t("sa_settings_quick_live_preview"), find: t("sa_settings_line_quick_live_preview"), end: sw(s.preview), ok: () => preview(!s.preview) });
+  add({ key: "quick_preview_sound", icon: "AUDIO", title: t("sa_settings_quick_preview_sound"), find: t("sa_settings_line_preview_sound"), end: sw(s.previewAudio), ok: previewSound });
   add({ key: "quick_channel_numbers", icon: "LIVE_TV", title: t("sa_settings_quick_channel_numbers"), line: t("sa_settings_line_quick_channel_numbers"), end: sw(s.directTune), ok: () => set({ directTune: !s.directTune }) });
-  add({ key: "quick_hdr", icon: "VIDEO", title: t("sa_settings_quick_prefer_sdr"), line: t("sa_settings_line_prefer_sdr"), end: sw(s.preferSdr), ok: () => set({ preferSdr: !s.preferSdr }) });
+  add({ key: "quick_hdr", icon: "VIDEO", title: t("sa_settings_quick_prefer_sdr"), find: t("sa_settings_line_prefer_sdr"), end: sw(s.preferSdr), ok: () => set({ preferSdr: !s.preferSdr }) });
   add({ key: "quick_autoplay", icon: "AUTOPLAY_NEXT", title: t("sa_settings_quick_autoplay"), line: t("sa_settings_line_quick_autoplay"), end: sw(s.autoPlayNext), ok: () => set({ autoPlayNext: !s.autoPlayNext }) });
-  add({ key: "quick_check_update", icon: "DOWNLOADS", title: t("sa_settings_quick_check_update"), line: t("sa_settings_line_when_app_opens"), end: sw(s.updateOnStart), ok: () => set({ updateOnStart: !s.updateOnStart }) });
+  add({ key: "quick_check_update", icon: "DOWNLOADS", title: t("sa_settings_quick_check_update"), find: t("sa_settings_line_when_app_opens"), end: sw(s.updateOnStart), ok: () => set({ updateOnStart: !s.updateOnStart }) });
 
   // ---- Источники каналов
   add({ key: "tab_SOURCES", icon: "PLAYLIST", title: t("sa_settings_playlists"), line: pl("sa_more_playlist_count", c.playlists.length) });
@@ -229,7 +238,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   const dark = document.documentElement.getAttribute("data-theme") !== "light";
   const accentNow = accentColor(s, dark) ?? ACCENTS.ink[dark ? "dark" : "light"];
   add({
-    key: "accent", icon: "PALETTE", title: t("sa_settings_accent"), line: t("sa_settings_line_accent"),
+    key: "accent", icon: "PALETTE", title: t("sa_settings_accent"), find: t("sa_settings_line_accent"),
     end: <span class="set-swatch-end"><i class="set-swatch" style={{ background: accentNow }} /><span class="set-hex" style={{ color: accentNow }}>{accentNow.toUpperCase()}</span></span>,
     step: (d) => set({ accent: cyc(ACCENT_ORDER, s.accent, d), accentHex: "" }),
     editor: () => (
@@ -240,7 +249,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
     ),
   });
   add({
-    key: "focus_highlight", icon: "FOCUS_HIGHLIGHT", title: t("sa_settings_focus_highlight"), line: t("sa_settings_focus_highlight_description"),
+    key: "focus_highlight", icon: "FOCUS_HIGHLIGHT", title: t("sa_settings_focus_highlight"), find: t("sa_settings_focus_highlight_description"),
     end: <span class="set-swatch-end"><i class="set-swatch sm" style={{ background: s.focusColor || accentNow }} /><span class="set-hex">{t(FOCUS_WIDTHS[s.focusWidth] ?? FOCUS_WIDTHS[1]!)}</span><span class="set-chev">›</span></span>,
     // The colour popup's presets and the four widths (SettingsScreen.kt FocusHighlightPopup). On the TV-box look the
     // colour reaches the ring styles only; Android reads the width nowhere but in the popup's sample.
@@ -258,26 +267,26 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
     step: (d) => set({ focusWidth: (((s.focusWidth + d) % 4 + 4) % 4) as Settings["focusWidth"] }),
   });
   // In season only (25 November – 14 January): the snow and the lights on the channels screen (views/Festive.tsx).
-  add({ key: "festive", icon: "THEME", title: t("sa_settings_festive"), line: t("sa_settings_festive_desc"), end: sw(s.festive), hidden: !festiveSeason(),
+  add({ key: "festive", icon: "THEME", title: t("sa_settings_festive"), find: t("sa_settings_festive_desc"), end: sw(s.festive), hidden: !festiveSeason(),
     ok: () => set({ festive: !s.festive }) });
   add({ key: "tab_GLASS_EFFECT", icon: "LAYERS", title: t("sa_settings_glass_bg_title"), line: `Stage · ${pct(s.glassOpacity)}` });
   // Logo size right in the list too: ◀ ▶ on the row, the channel list behind shows it at once.
   add({
-    key: "logo_size", icon: "ZOOM", title: t("setLogoSize"), line: t("setLogoSizeHint"),
+    key: "logo_size", icon: "ZOOM", title: t("setLogoSize"), find: t("setLogoSizeHint"),
     end: <Stepper value={pct(s.logoSize || 100)} onStep={(d) => set({ logoSize: Math.max(70, Math.min(130, (s.logoSize || 100) + d * 10)) })} />,
     step: (d) => set({ logoSize: Math.max(70, Math.min(130, (s.logoSize || 100) + d * 10)) }),
     editor: () => <BigStepper value={pct(s.logoSize || 100)} onDone={close} onStep={(d) => set({ logoSize: Math.max(70, Math.min(130, (s.logoSize || 100) + d * 10)) })} />,
   });
   // Text size right in the list (2.7.1): ◀ ▶ on the row, no page to open.
   add({
-    key: "font_size", icon: "TEXT_SIZE", title: t("sa_settings_font_size"), line: t("sa_settings_line_fonts"),
+    key: "font_size", icon: "TEXT_SIZE", title: t("sa_settings_font_size"), find: t("sa_settings_line_fonts"),
     end: <Stepper value={pct(s.fontSize)} onStep={(d) => set({ fontSize: Math.max(60, Math.min(140, s.fontSize + d * 5)) })} />,
     step: (d) => set({ fontSize: Math.max(60, Math.min(140, s.fontSize + d * 5)) }),
     editor: () => <BigStepper value={pct(s.fontSize)} onDone={close} onStep={(d) => set({ fontSize: Math.max(60, Math.min(140, s.fontSize + d * 5)) })} />,
   });
   add({ key: "fonts", icon: "TEXT_SIZE", title: t("sa_settings_title_fonts"), line: `${fontName(s.fontFamily)} · ${pct(s.fontSize)}` });
   add({
-    key: "popup_size", icon: "PIP", title: t("sa_settings_popup_size"), line: t("sa_settings_line_popup_size"), end: <Stepper value={pct(s.popupSize)} onStep={(d) => set({ popupSize: Math.max(50, Math.min(120, s.popupSize + d * 5)) })} />,
+    key: "popup_size", icon: "PIP", title: t("sa_settings_popup_size"), find: t("sa_settings_line_popup_size"), end: <Stepper value={pct(s.popupSize)} onStep={(d) => set({ popupSize: Math.max(50, Math.min(120, s.popupSize + d * 5)) })} />,
     step: (d) => set({ popupSize: Math.max(50, Math.min(120, s.popupSize + d * 5)) }),
     editor: () => <BigStepper value={pct(s.popupSize)} onDone={close} onStep={(d) => set({ popupSize: Math.max(50, Math.min(120, s.popupSize + d * 5)) })} />,
   });
@@ -291,17 +300,17 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
     set({ uiScale: next });
   };
   add({
-    key: "ui_zoom", icon: "ZOOM", title: t("sa_settings_ui_zoom"), line: t("sa_settings_ui_zoom_description"),
+    key: "ui_zoom", icon: "ZOOM", title: t("sa_settings_ui_zoom"), find: t("sa_settings_ui_zoom_description"),
     end: <Stepper value={pct(clampZoom(s.uiScale))} onStep={(d) => zoomTo(s.uiScale + d * 5)} />, step: (d) => zoomTo(s.uiScale + d * 5),
     editor: () => <BigStepper value={pct(clampZoom(s.uiScale))} onDone={close} onStep={(d) => zoomTo(s.uiScale + d * 5)} />,
   });
   const animOn = s.motion !== "off";
   const motionAuto = s.motion === "auto" || (s.motion === "off" && c.throttled);
-  add({ key: "animations", icon: "MOTION", title: t("sa_settings_animations"), line: t("sa_settings_line_animations"), end: sw(animOn),
+  add({ key: "animations", icon: "MOTION", title: t("sa_settings_animations"), find: t("sa_settings_line_animations"), end: sw(animOn),
     ok: () => set({ motion: animOn ? "off" : "auto" }) });
   add({ key: "motion_speed", icon: "MOTION", title: t("sa_settings_motion_speed"), line: t(SPEEDS.find((x) => x.v === s.motionSpeed)?.k ?? "sa_motion_speed_normal"),
     ok: () => set({ motionSpeed: cyc(SPEEDS.map((x) => x.v), s.motionSpeed, 1) }) });
-  add({ key: "motion_auto", icon: "MOTION", title: t("sa_settings_motion_auto"), line: t(s.motion === "auto" && c.throttled ? "sa_settings_motion_auto_off_now" : "sa_settings_motion_auto_desc"),
+  add({ key: "motion_auto", icon: "MOTION", title: t("sa_settings_motion_auto"), line: s.motion === "auto" && c.throttled ? t("sa_settings_motion_auto_off_now") : undefined, find: t("sa_settings_motion_auto_desc"),
     end: sw(motionAuto), ok: () => set({ motion: s.motion === "auto" ? "on" : "auto" }) });
   add({ key: "tab_WEATHER", icon: "WEATHER", title: t("sa_settings_title_date_time_weather"),
     line: s.weatherOn ? [s.weatherPlace, s.tempUnit === "f" ? "°F" : "°C"].filter(Boolean).join(" · ") : t("sa_common_off") });
@@ -318,26 +327,32 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
       ]} note={t("sa_web_tvbox_no_effect")} />
     ) });
   const layoutAt = (d: number) => set({ liveLayout: cyc(["stage", "separate"] as const, s.liveLayout, d) });
+  add({ key: "nav_empty", icon: "MOVIES", title: t("navEmpty"), find: t("navEmptyDesc"), end: sw(s.emptySections), ok: () => set({ emptySections: !s.emptySections }) });
   add({ key: "live_layout", icon: "LIVE_TV", title: t("sa_settings_live_layout"), line: t(s.liveLayout === "stage" ? "sa_settings_live_layout_stage" : "sa_settings_seg_separate"), ok: () => layoutAt(1), step: layoutAt });
   const opensAt = (d: number) => set({ liveOpensIn: cyc(["list", "guide"] as const, s.liveOpensIn, d) });
   add({ key: "live_opens_in", icon: "LIVE_TV", title: t("sa_settings_live_opens_in"), line: t(s.liveOpensIn === "list" ? "sa_settings_view_list" : "sa_settings_seg_guide"), ok: () => opensAt(1), step: opensAt });
-  const designAt = () => set({ design: s.design === "drm" ? "skmate" : "drm" });
-  add({ key: "design", icon: "LIVE_TV", title: t("designTitle"), line: s.design === "drm" ? "DRM" : "SkMate", ok: designAt, step: designAt });
+  // Two versions, each with a line of what it is: turning it over at once left people in a screen they had not asked for.
+  add({ key: "design", icon: "PALETTE", title: t("designTitle"), line: t(s.design === "drm" ? "designLite" : "designFull"),
+    editor: () => (
+      <ChoiceList idPrefix="design" value={s.design} onClose={close}
+        options={[{ value: "skmate", label: t("designFull"), desc: t("designFullDesc") }, { value: "drm", label: t("designLite"), desc: t("designLiteDesc") }] as Array<Choice<Settings["design"]>>}
+        onPick={(v) => { close(); if (v !== s.design) set({ design: v }); }} />
+    ) });
   add({ key: "tab_CH_NAV", icon: "CH_NAV", title: t("sa_settings_ch_paging"), line: onOffText(s.chNav) });
   add({ key: "tab_PANEL_WIDTH", icon: "PANEL_WIDTH", title: t("sa_settings_panel_width"), line: t((["previewSizeNormal", "previewSizeLarge", "previewSizeHuge"] as const)[s.previewSize | 0] ?? "previewSizeNormal") });
   add({ key: "tab_GUIDE_WIDTH", icon: "EPG", title: t("sa_settings_guide_width"), line: t("sa_settings_subtitle_default") });
   // The fixed categories of the channel list (Все каналы, Недавно просмотренные, Архив): each can be hidden.
-  add({ key: "cat_all", icon: "LIST", title: t("homeAll"), line: t("sa_settings_cat_show_description"), end: sw(s.catAll), ok: () => set({ catAll: !s.catAll }) });
-  add({ key: "cat_recent", icon: "HISTORY", title: t("homeRecent"), line: t("sa_settings_cat_show_description"), end: sw(s.catRecent), ok: () => set({ catRecent: !s.catRecent }) });
-  add({ key: "cat_archive", icon: "EPG", title: t("homeArchive"), line: t("sa_settings_cat_show_description"), end: sw(s.catArchive), ok: () => set({ catArchive: !s.catArchive }) });
-  add({ key: "browsing_lists", icon: "LIST_GRID", title: t("sa_settings_browsing_lists"), line: t("sa_settings_line_browsing") });
+  add({ key: "cat_all", icon: "LIST", title: t("homeAll"), find: t("sa_settings_cat_show_description"), end: sw(s.catAll), ok: () => set({ catAll: !s.catAll }) });
+  add({ key: "cat_recent", icon: "HISTORY", title: t("homeRecent"), find: t("sa_settings_cat_show_description"), end: sw(s.catRecent), ok: () => set({ catRecent: !s.catRecent }) });
+  add({ key: "cat_archive", icon: "EPG", title: t("homeArchive"), find: t("sa_settings_cat_show_description"), end: sw(s.catArchive), ok: () => set({ catArchive: !s.catArchive }) });
+  add({ key: "browsing_lists", icon: "LIST_GRID", title: t("sa_settings_browsing_lists"), find: t("sa_settings_line_browsing") });
   // Not built in the web app (Android only): hidden, so no row leads to an empty page.
   add({ key: "tab_CONTENT_MENUS", icon: "MENU", title: t("sa_settings_content_menus_title"), line: t("sa_settings_line_content_menus"), hidden: true });
 
   // ---- Категории
   add({ key: "tab_CUSTOMIZE", icon: "SORT", title: t("sa_settings_customize"), line: t("sa_settings_line_customize"), hidden: true });
   // 2.5.4: «Метаданные (TMDB)» sits after the categories row (SettingsScreen.kt tab_METADATA).
-  add({ key: "tab_METADATA", icon: "IMAGE", title: t("sa_settings_metadata"), line: t("sa_settings_line_metadata") });
+  add({ key: "tab_METADATA", icon: "IMAGE", title: t("sa_settings_metadata"), line: t(s.metadataOn ? "sa_settings_metadata_provider_plus_tmdb" : "sa_settings_metadata_provider_only") });
 
   // ---- Настройки плеера
   const extParts = [s.extLive && t("sa_common_nav_live_tv"), s.extMovies && t("sa_common_nav_movies"), s.extSeries && t("sa_common_nav_series")].filter(Boolean) as string[];
@@ -351,8 +366,8 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
       { label: t("sa_common_nav_series"), on: s.extSeries, toggle: () => set({ extSeries: !s.extSeries }) },
     ]} />,
   });
-  add({ key: "vp_list_wrap", icon: "LIST_GRID", title: t("listWrapTitle"), line: t("listWrapDesc"), end: sw(s.listWrap), ok: () => set({ listWrap: !s.listWrap }) });
-  add({ key: "vp_big_program", icon: "TEXT_SIZE", title: t("bigProgTitle"), line: t("bigProgDesc"), end: sw(s.bigProgram), ok: () => set({ bigProgram: !s.bigProgram }) });
+  add({ key: "vp_list_wrap", icon: "LIST_GRID", title: t("listWrapTitle"), find: t("listWrapDesc"), end: sw(s.listWrap), ok: () => set({ listWrap: !s.listWrap }) });
+  add({ key: "vp_big_program", icon: "TEXT_SIZE", title: t("bigProgTitle"), find: t("bigProgDesc"), end: sw(s.bigProgram), ok: () => set({ bigProgram: !s.bigProgram }) });
   const views: Array<Choice<ChannelView>> = [{ value: "list", label: t("sa_settings_channel_view_list") }, { value: "compact", label: t("sa_settings_channel_view_compact") }, { value: "tiles", label: t("sa_settings_channel_view_tiles") }];
   add({ key: "vp_channel_view", icon: "GRID", title: t("sa_settings_channel_view"), line: views.find((o) => o.value === s.channelView)?.label, editor: choice(views, s.channelView, (v) => set({ channelView: v })) });
   const previewSizes = [t("previewSizeNormal"), t("previewSizeLarge"), t("previewSizeHuge")];
@@ -363,14 +378,14 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   add({ key: "vp_days_color", icon: "GRID", title: t("daysColorTitle"), line: daysColors[s.daysColor] ?? daysColors[0], editor: choice(daysColors.map((label, value) => ({ value, label })), s.daysColor, (v) => set({ daysColor: v })) });
   const rowsLabel = (n: ChannelRows) => (n === 0 ? t("sa_settings_channel_rows_auto") : String(n));
   add({ key: "vp_channel_rows", icon: "GRID", title: t("sa_settings_channel_rows"), line: rowsLabel(s.channelRows), editor: choice(CHANNEL_ROWS.map((n) => ({ value: n, label: rowsLabel(n), recommended: n === 0 })), s.channelRows, (v) => set({ channelRows: v })) });
-  add({ key: "vp_columns", icon: "LIST_GRID", title: t("sa_settings_player_panel_columns"), line: t("sa_settings_player_panel_columns_description"), end: sw(s.threeColumns), ok: () => set({ threeColumns: !s.threeColumns }) });
-  add({ key: "vp_recents", icon: "HISTORY", title: t("sa_settings_player_recents"), line: t("sa_settings_player_recents_description"), end: sw(s.playerRecents), ok: () => set({ playerRecents: !s.playerRecents }) });
-  add({ key: "vp_info_clock", icon: "CLOCK", title: t("sa_settings_info_clock"), line: t("sa_settings_info_clock_description"), end: sw(s.infoClock), ok: () => set({ infoClock: !s.infoClock }) });
+  add({ key: "vp_columns", icon: "LIST_GRID", title: t("sa_settings_player_panel_columns"), find: t("sa_settings_player_panel_columns_description"), end: sw(s.threeColumns), ok: () => set({ threeColumns: !s.threeColumns }) });
+  add({ key: "vp_recents", icon: "HISTORY", title: t("sa_settings_player_recents"), find: t("sa_settings_player_recents_description"), end: sw(s.playerRecents), ok: () => set({ playerRecents: !s.playerRecents }) });
+  add({ key: "vp_info_clock", icon: "CLOCK", title: t("sa_settings_info_clock"), find: t("sa_settings_info_clock_description"), end: sw(s.infoClock), ok: () => set({ infoClock: !s.infoClock }) });
   const places = [t("setClockCornerRight"), t("setClockCornerLeft"), t("setClockCornerBottomRight")];
   const place = places[s.infoClockPlace] ? s.infoClockPlace : 0;
   add({ key: "vp_info_clock_place", icon: "MOVE", title: t("setClockCorner"), line: places[place], hidden: !s.infoClock,
     editor: choice(places.map((label, value) => ({ value, label, recommended: value === 0 })), place, (v) => set({ infoClockPlace: v })) });
-  add({ key: "vp_zap_spinner", icon: "AUTOPLAY_NEXT", title: t("setZapSpinner"), line: t("setZapSpinnerDesc"), end: sw(s.zapSpinner), ok: () => set({ zapSpinner: !s.zapSpinner }) });
+  add({ key: "vp_zap_spinner", icon: "AUTOPLAY_NEXT", title: t("setZapSpinner"), find: t("setZapSpinnerDesc"), end: sw(s.zapSpinner), ok: () => set({ zapSpinner: !s.zapSpinner }) });
   const logoFrom: Array<Choice<Settings["logoSource"]>> = [{ value: "auto", label: t("sa_settings_auto"), recommended: true }, { value: "playlist", label: t("setLogoSourcePlaylist") }, { value: "guide", label: t("setLogoSourceGuide") }];
   add({ key: "logo_source", icon: "IMAGE", title: t("setLogoSource"), line: logoFrom.find((o) => o.value === s.logoSource)?.label ?? t("sa_settings_auto"),
     editor: () => <><div class="set-editor-sub">{t("setLogoSourceDesc")}</div>{choice(logoFrom, s.logoSource, (v) => set({ logoSource: v }))()}</> });
@@ -380,9 +395,9 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   // The list itself, not only where it is shown: the way to clear it was in a channel's menu alone, and nobody found it (#4620).
   add({ key: "recent_clear", icon: "HISTORY", title: t("recentClear"), line: c.recents > 0 ? String(c.recents) : t("recentEmpty"), disabled: c.recents === 0, pin: false,
     ok: () => c.ask({ title: t("recentClear"), body: t("groupRecent"), confirm: t("recentClear"), onConfirm: c.clearRecents }) });
-  add({ key: "vp_info_first", icon: "TEXT_SIZE", title: t("setInfoShowFirst"), line: t("setInfoShowFirstDesc"), end: sw(s.infoShowFirst), ok: () => set({ infoShowFirst: !s.infoShowFirst }) });
-  add({ key: "vp_info_stream", icon: "INFO", title: t("setInfoStream"), line: t("setInfoStreamDesc"), end: sw(s.infoStream), ok: () => set({ infoStream: !s.infoStream }) });
-  add({ key: "vp_info_story", icon: "TEXT_SIZE", title: t("sa_settings_info_story"), line: t("sa_settings_info_story_description"), end: sw(s.infoStory), ok: () => set({ infoStory: !s.infoStory }) });
+  add({ key: "vp_info_first", icon: "TEXT_SIZE", title: t("setInfoShowFirst"), find: t("setInfoShowFirstDesc"), end: sw(s.infoShowFirst), ok: () => set({ infoShowFirst: !s.infoShowFirst }) });
+  add({ key: "vp_info_stream", icon: "INFO", title: t("setInfoStream"), find: t("setInfoStreamDesc"), end: sw(s.infoStream), ok: () => set({ infoStream: !s.infoStream }) });
+  add({ key: "vp_info_story", icon: "TEXT_SIZE", title: t("sa_settings_info_story"), find: t("sa_settings_info_story_description"), end: sw(s.infoStory), ok: () => set({ infoStory: !s.infoStory }) });
   const textSizes = ["100%", "120%", "140%", "160%"];
   const textAt = (d: number) => set({ infoText: ((s.infoText | 0) + d + textSizes.length) % textSizes.length });
   add({ key: "vp_info_text", icon: "TEXT_SIZE", title: t("sa_settings_info_text"), line: textSizes[s.infoText | 0] ?? textSizes[0], ok: () => textAt(1), step: textAt, pin: false });
@@ -392,13 +407,13 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   const agentAt = Math.max(0, agents.findIndex(([v]) => v === s.userAgent));
   const agentStep = (d: number) => set({ userAgent: agents[(agentAt + d + agents.length) % agents.length]![0] });
   add({ key: "vp_user_agent", icon: "NETWORK", title: t("sa_settings_user_agent"), line: agents[agentAt]![1], ok: () => agentStep(1), step: agentStep, pin: false, hidden: detectPlatform() !== "tizen" });
-  add({ key: "vp_clock", icon: "CLOCK", title: t("sa_settings_player_clock"), line: t("sa_settings_player_clock_description"), end: sw(s.playerClock), ok: () => set({ playerClock: !s.playerClock }) });
+  add({ key: "vp_clock", icon: "CLOCK", title: t("sa_settings_player_clock"), find: t("sa_settings_player_clock_description"), end: sw(s.playerClock), ok: () => set({ playerClock: !s.playerClock }) });
   const look = (key: string, icon: string, title: Key, opts: Key[] | string[], field: "clockSize" | "clockWeight" | "clockBg" | "clockColor" | "clockAlpha" | "clockCorner", hidden = false) => {
     const labels = (opts as string[]).map((o) => (o.startsWith("sa_") ? t(o as Key) : o));
     const at = (d: number) => set({ [field]: (s[field] + d + labels.length) % labels.length } as Partial<Settings>);
     add({ key, icon, title: t(title), line: labels[s[field]] ?? labels[0], ok: () => at(1), step: at, hidden: !s.playerClock || hidden, pin: false });
   };
-  add({ key: "vp_recents", icon: "HISTORY", title: t("setPlayerRecents"), line: t("setPlayerRecentsDesc"), end: sw(s.playerRecents), ok: () => set({ playerRecents: !s.playerRecents }) });
+  add({ key: "vp_recents", icon: "HISTORY", title: t("setPlayerRecents"), find: t("setPlayerRecentsDesc"), end: sw(s.playerRecents), ok: () => set({ playerRecents: !s.playerRecents }) });
   look("clock_corner", "MOVE", "setClockCorner", ["setClockCornerRight", "setClockCornerLeft", "setClockCornerBottomRight", "setClockCornerBottomLeft"].map((k) => t(k as Key)), "clockCorner");
   look("clock_size", "ZOOM", "sa_settings_clock_size", ["sa_settings_clock_size_s", "sa_settings_clock_size_m", "sa_settings_clock_size_l"], "clockSize");
   look("clock_weight", "THEME", "sa_settings_clock_weight", ["sa_settings_clock_weight_regular", "sa_settings_clock_weight_bold"], "clockWeight");
@@ -418,7 +433,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
     key: "vp_reset_zoom", icon: "ASPECT", title: t("sa_settings_title_saved_zoom"), line: zooms > 0 ? String(zooms) : t("sa_settings_reset_player_choices_none"),
     ok: () => c.ask({ title: t("sa_settings_reset_saved_zoom_confirm"), body: t("sa_settings_reset_saved_zoom_confirm_description"), confirm: t("sa_common_reset"), onConfirm: () => { itemPrefs.clearZoom(); set({}); } }),
   });
-  add({ key: "vp_afr", icon: "VIDEO", title: t("sa_settings_auto_frame_rate"), line: t("sa_settings_vp_cat_frame_rate_summary"), end: sw(s.afr), ok: () => set({ afr: !s.afr }) });
+  add({ key: "vp_afr", icon: "VIDEO", title: t("sa_settings_auto_frame_rate"), find: t("sa_settings_vp_cat_frame_rate_summary"), end: sw(s.afr), ok: () => set({ afr: !s.afr }) });
   add({ key: "vp_afr_pause", icon: "PAUSE", title: t("sa_settings_afr_pause"), line: s.afrPause === 0 ? t("sa_common_off") : secs(s.afrPause),
     editor: choice([0, 1, 2, 3, 4, 5].map((n) => ({ value: n, label: n === 0 ? t("sa_common_off") : secs(n) })), s.afrPause, (v) => set({ afrPause: v })) });
   add({ key: "vp_afr_resolution", icon: "ASPECT", title: t("sa_settings_afr_resolution"), line: t("sa_settings_line_films_only"), end: sw(s.afrResolution), ok: () => set({ afrResolution: !s.afrResolution }) });
@@ -435,7 +450,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   });
   // Android vp_live_left_right (VideoPlayerSettingsScreen): with the controls hidden ◀ ▶ rewind a channel with an archive,
   // instead of opening the channel list and the recently watched.
-  add({ key: "vp_live_left_right", icon: "CATCHUP", title: t("sa_settings_live_left_right"), line: t("sa_settings_live_left_right_desc"),
+  add({ key: "vp_live_left_right", icon: "CATCHUP", title: t("sa_settings_live_left_right"), find: t("sa_settings_live_left_right_desc"),
     end: sw(s.liveLeftRightRewinds), ok: () => set({ liveLeftRightRewinds: !s.liveLeftRightRewinds }) });
   // Android vp_rewind_step: how far the first ◀ ▶ press goes in a channel's archive (asked for in the chat: a minute).
   add({ key: "vp_rewind_step", icon: "CATCHUP", title: t("sa_settings_live_rewind_step"), line: rewindLabel(s.liveRewindStep),
@@ -479,27 +494,28 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   add({ key: "vp_engine", icon: "PLAY_CIRCLE", title: t("setEngine"), line: engines.find((o) => o.value === s.engine)?.label ?? t("sa_settings_auto"),
     editor: choice(engines.map((o) => ({ ...o, recommended: o.value === "auto" })), s.engine, (v) => set({ engine: v })) });
   // The TV's own output decides (#4928): said where people look for a switch.
-  add({ key: "vp_surround", icon: "AUDIO", title: t("surroundTitle"), line: t("surroundDesc"), hidden: detectPlatform() === "browser" });
+  add({ key: "vp_surround", icon: "AUDIO", title: t("surroundTitle"), line: t("surroundDesc"), find: "Pass Through", hidden: detectPlatform() === "browser" });
   add({ key: "vp_vod_buffer", icon: "DOWNLOADS", title: t("sa_settings_vod_buffer"), line: vodBufferLabel(s.vodBuffer),
     editor: choice([0, 10, 20, 30, 60, 120, 300].map((n) => ({ value: n, label: vodBufferLabel(n), recommended: n === 0 })), s.vodBuffer, (v) => set({ vodBuffer: v })) });
-  add({ key: "vp_channel_numbers", icon: "LIVE_TV", title: t("sa_settings_channel_numbers"), line: t("sa_settings_line_channel_numbers"), end: sw(s.showNumbers), ok: () => set({ showNumbers: !s.showNumbers }) });
-  add({ key: "vp_number_on_logo", icon: "LIVE_TV", title: t("sa_settings_number_on_logo"), line: t("sa_settings_line_number_on_logo"), end: sw(s.numberOnLogo), ok: () => set({ numberOnLogo: !s.numberOnLogo }), hidden: !s.showNumbers });
-  add({ key: "vp_number_per_group", icon: "LIVE_TV", title: t("sa_settings_number_per_category"), line: t("sa_settings_number_per_category_desc"), end: sw(s.numberPerGroup), ok: () => set({ numberPerGroup: !s.numberPerGroup }), hidden: !s.showNumbers });
-  add({ key: "vp_live_preview", icon: "LIVE_TV", title: t("sa_settings_quick_live_preview"), line: t("sa_settings_line_live_preview"), end: sw(s.preview), ok: () => preview(!s.preview) });
-  add({ key: "vp_open_now", icon: "LIVE_TV", title: t("openNowTitle"), line: t("openNowDesc"), end: sw(s.openAtOnce), ok: () => set({ openAtOnce: !s.openAtOnce }), hidden: s.preview });
-  add({ key: "vp_panel_dwell", icon: "LIVE_TV", title: t("sa_settings_panel_dwell"), line: t("sa_settings_panel_dwell_desc"), end: sw(s.panelDwell === true), ok: () => set({ panelDwell: s.panelDwell !== true }), hidden: !s.preview });
-  add({ key: "vp_preview_audio", icon: "AUDIO", title: t("sa_settings_preview_audio"), line: t("sa_settings_line_preview_sound"), end: sw(s.previewAudio), ok: previewSound, hidden: !s.preview });
+  add({ key: "vp_channel_numbers", icon: "LIVE_TV", title: t("sa_settings_channel_numbers"), find: t("sa_settings_line_channel_numbers"), end: sw(s.showNumbers), ok: () => set({ showNumbers: !s.showNumbers }) });
+  add({ key: "vp_number_on_logo", icon: "LIVE_TV", title: t("sa_settings_number_on_logo"), find: t("sa_settings_line_number_on_logo"), end: sw(s.numberOnLogo), ok: () => set({ numberOnLogo: !s.numberOnLogo }), hidden: !s.showNumbers });
+  add({ key: "vp_number_per_group", icon: "LIVE_TV", title: t("sa_settings_number_per_category"), find: t("sa_settings_number_per_category_desc"), end: sw(s.numberPerGroup), ok: () => set({ numberPerGroup: !s.numberPerGroup }), hidden: !s.showNumbers });
+  add({ key: "vp_live_preview", icon: "LIVE_TV", title: t("sa_settings_quick_live_preview"), find: t("sa_settings_line_live_preview"), end: sw(s.preview), ok: () => preview(!s.preview) });
+  add({ key: "vp_open_now", icon: "LIVE_TV", title: t("openNowTitle"), find: t("openNowDesc"), end: sw(s.openAtOnce), ok: () => set({ openAtOnce: !s.openAtOnce }), hidden: s.preview });
+  add({ key: "vp_panel_dwell", icon: "LIVE_TV", title: t("sa_settings_panel_dwell"), find: t("sa_settings_panel_dwell_desc"), end: sw(s.panelDwell === true), ok: () => set({ panelDwell: s.panelDwell !== true }), hidden: !s.preview });
+  add({ key: "vp_preview_audio", icon: "AUDIO", title: t("sa_settings_preview_audio"), find: t("sa_settings_line_preview_sound"), end: sw(s.previewAudio), ok: previewSound, hidden: !s.preview });
   // screens 2.5.4 (Android VideoPlayerSettingsScreen vp_programme_posters): a film's poster from TMDB in the logo's place.
   add({ key: "vp_programme_posters", icon: "IMAGE", title: t("sa_settings_programme_posters"),
-    line: c.postersClosed && s.programmePosters && s.metadataOn ? t("postersClosed") : t("sa_settings_programme_posters_description"),
+    line: c.postersClosed && s.programmePosters && s.metadataOn ? t("postersClosed") : undefined, find: t("sa_settings_programme_posters_description"),
     end: sw(s.programmePosters), ok: () => set({ programmePosters: !s.programmePosters }) });
-  add({ key: "vp_seek_posters", icon: "IMAGE", title: t("sa_settings_seek_posters"), line: t("sa_settings_seek_posters_description"),
+  add({ key: "vp_seek_posters", icon: "IMAGE", title: t("sa_settings_seek_posters"), find: t("sa_settings_seek_posters_description"),
     end: sw(s.seekPosters), ok: () => set({ seekPosters: !s.seekPosters }) });
   // 2.5.8 (Android vp_info_hide): how long the channel info stays up; the same setting as the player panel's.
   add({ key: "vp_info_hide", icon: "CLOCK", title: t("sa_settings_info_hide"), line: t("seconds", { n: s.osdSeconds }),
     editor: choice(([3, 5, 8, 15, 30] as const).map((n) => ({ value: n, label: t("seconds", { n }), recommended: n === 5 })), s.osdSeconds, (v) => set({ osdSeconds: v })) });
 
   // ---- Мультиэкран
+  const oneOnly = decodersOf(detectPlatform()) < 2;
   const tiles = (n: number) => {
     if (n > 2 && !s.multiviewWarned) {
       c.ask({ title: t("sa_settings_multiview_warning_title"), body: t("sa_settings_multiview_warning_description"), confirm: t("sa_settings_multiview_use_anyway"),
@@ -508,18 +524,18 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
     }
     set({ multiviewTiles: n });
   };
-  add({ key: "vp_multiview", icon: "LIST_GRID", title: t("sa_settings_multiview"), line: t("sa_settings_vp_cat_multiview_summary_mobile"), end: sw(s.multiview), ok: () => set({ multiview: !s.multiview }) });
-  add({ key: "vp_multiview_tiles", icon: "LIST_GRID", title: t("sa_settings_multiview_tiles_max"), line: tf("sa_settings_multiview_tiles_max_value", Math.max(2, s.multiviewTiles)), hidden: !s.multiview,
+  add({ key: "vp_multiview", icon: "LIST_GRID", title: t("sa_settings_multiview"), line: oneOnly ? t("tbMvDecoder") : undefined, find: t("sa_settings_vp_cat_multiview_summary_mobile"), end: sw(s.multiview), ok: () => set({ multiview: !s.multiview }) });
+  add({ key: "vp_multiview_tiles", icon: "LIST_GRID", title: t("sa_settings_multiview_tiles_max"), line: tf("sa_settings_multiview_tiles_max_value", Math.max(2, s.multiviewTiles)), hidden: !s.multiview || oneOnly,
     editor: choice([2, 3, 4].map((n) => ({ value: n, label: tf("sa_settings_multiview_tiles_max_value", n) })), Math.max(2, s.multiviewTiles), (v) => tiles(v)) });
   // Mini player: only where one exists (the browser's picture-in-picture; a Samsung or LG TV has none, so the row is not shown).
   const miniHere = typeof document !== "undefined" && (document as unknown as { pictureInPictureEnabled?: boolean }).pictureInPictureEnabled === true;
-  add({ key: "vp_mini", icon: "PIP", title: t("sa_settings_mini_player_root"), line: t("sa_settings_line_mini"), hidden: !miniHere, editor: () => <MiniEditor s={s} set={set} close={close} /> });
+  add({ key: "vp_mini", icon: "PIP", title: t("sa_settings_mini_player_root"), line: `${pct(s.miniSize)}, ${t(MINI_AT.find(([v]) => v === s.miniPos)?.[1] ?? "sa_player_mini_bottom_right")}`, hidden: !miniHere, editor: () => <MiniEditor s={s} set={set} close={close} /> });
 
-  // ---- Запись (screens 2.5.4, RecordingSettingsScreen.kt): Android's rows and words; no value is shown, as none applies here.
-  add({ key: "rec_reserve", icon: "LIVE_TV", title: t("sa_settings_recording_reserve"), line: t("sa_settings_recording_reserve_description"), pin: false });
-  add({ key: "rec_watching", icon: "PLAY", title: t("sa_settings_record_watching"), line: t("sa_settings_record_watching_description"), pin: false });
-  add({ key: "rec_pre_roll", icon: "HISTORY", title: t("sa_settings_recording_pre_roll"), line: t("sa_settings_recording_pre_roll_description"), pin: false });
-  add({ key: "rec_post_roll", icon: "HISTORY", title: t("sa_settings_recording_post_roll"), line: t("sa_settings_recording_post_roll_description"), pin: false });
+  // ---- Запись (screens 2.5.4, RecordingSettingsScreen.kt): Android's rows; the line says they are for Android TV.
+  add({ key: "rec_reserve", icon: "LIVE_TV", title: t("sa_settings_recording_reserve"), line: t("sa_web_not_here_title"), find: t("sa_settings_recording_reserve_description"), pin: false });
+  add({ key: "rec_watching", icon: "PLAY", title: t("sa_settings_record_watching"), line: t("sa_web_not_here_title"), find: t("sa_settings_record_watching_description"), pin: false });
+  add({ key: "rec_pre_roll", icon: "HISTORY", title: t("sa_settings_recording_pre_roll"), line: t("sa_web_not_here_title"), find: t("sa_settings_recording_pre_roll_description"), pin: false });
+  add({ key: "rec_post_roll", icon: "HISTORY", title: t("sa_settings_recording_post_roll"), line: t("sa_web_not_here_title"), find: t("sa_settings_recording_post_roll_description"), pin: false });
 
   // ---- Общие настройки
   add({ key: "tab_SPORTS", icon: "SPORTS", title: t("sa_sports_title"), line: t("sa_sports_leagues"), hidden: true });
@@ -530,24 +546,25 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
     editor: () => <StartupEditor s={s} set={set} channels={c.channels} close={close} /> });
   // A phone only (a TV, a remote and a mouse never vibrate): the light buzz under the finger (packages/ui haptics).
   const touchHere = typeof document !== "undefined" && document.documentElement.dataset.layout === "compact";
-  add({ key: "vp_tiles_edit", icon: "GRID", title: t("ptTitle"), line: t("ptDesc"), editor: () => <TilesEditor s={s} set={set} close={close} /> });
-  add({ key: "app_memory", icon: "TRASH", title: t("memTitle"), line: t("memDesc"), editor: () => <MemoryEditor ask={c.ask} close={close} /> });
-  add({ key: "app_journal", icon: "CODE", title: t("jrTitle"), line: t("jrDesc"), editor: () => <JournalEditor ask={c.ask} close={close} language={s.language} /> });
-  add({ key: "app_haptics", icon: "MOTION", title: t("sa_settings_haptics"), line: t("sa_settings_haptics_desc"), end: sw(s.haptics), hidden: !touchHere,
+  const buttons = tilesHere(), tilesOff = (s.playerTilesOff ?? []).concat(s.multiview ? [] : ["tb-mv"]);
+  add({ key: "vp_tiles_edit", icon: "GRID", title: t("ptTitle"), find: t("ptDesc"), end: <span class="set-hex">{buttons.filter((x) => tilesOff.indexOf(x) < 0).length} / {buttons.length}</span>, editor: () => <TilesEditor s={s} set={set} close={close} /> });
+  add({ key: "app_memory", icon: "TRASH", title: t("memTitle"), find: t("memDesc"), editor: () => <MemoryEditor ask={c.ask} close={close} /> });
+  add({ key: "app_journal", icon: "CODE", title: t("jrTitle"), find: t("jrDesc"), editor: () => <JournalEditor ask={c.ask} close={close} language={s.language} /> });
+  add({ key: "app_haptics", icon: "MOTION", title: t("sa_settings_haptics"), find: t("sa_settings_haptics_desc"), end: sw(s.haptics), hidden: !touchHere,
     ok: () => { setHaptics(!s.haptics); if (!s.haptics) haptic("select"); set({ haptics: !s.haptics }); } });
-  add({ key: "check_updates", icon: "REFRESH", title: t("sa_settings_check_updates"), line: t("sa_settings_check_now"), ok: c.openUpdate });
+  add({ key: "check_updates", icon: "REFRESH", title: t("sa_settings_check_updates"), find: t("sa_settings_check_now"), ok: c.openUpdate });
   const back = typeof window === "undefined" ? null : rollbackTarget(__APP_BUILD__);
-  add({ key: "update_back", icon: "HISTORY", title: t("setRollback"), line: back ? t("setRollbackDesc", { v: back.version }) : "", hidden: !back, pin: false,
-    editor: choice([{ value: false, label: t("confirmCancel") }, { value: true, label: t("setRollbackDo", { v: back?.version ?? "" }) }], false, (yes) => { if (yes) back?.apply(); }) });
-  add({ key: "update_startup", icon: "REFRESH", title: t("sa_settings_update_startup"), line: t("sa_settings_line_when_app_opens"), end: sw(s.updateOnStart), ok: () => set({ updateOnStart: !s.updateOnStart }) });
-  add({ key: "update_auto", icon: "REFRESH", title: t("sa_settings_update_auto"), line: t("sa_settings_update_auto_desc"), end: sw(s.autoUpdate), ok: () => set({ autoUpdate: !s.autoUpdate }) });
+  add({ key: "update_back", icon: "HISTORY", title: t("setRollback"), line: t("memClearDesc"), find: t("setRollbackDesc"), hidden: !back, pin: false,
+    editor: () => (back ? <RollbackList kept={back} onClose={close} /> : null) });
+  add({ key: "update_startup", icon: "REFRESH", title: t("sa_settings_update_startup"), find: t("sa_settings_line_when_app_opens"), end: sw(s.updateOnStart), ok: () => set({ updateOnStart: !s.updateOnStart }) });
+  add({ key: "update_auto", icon: "REFRESH", title: t("sa_settings_update_auto"), find: t("sa_settings_update_auto_desc"), end: sw(s.autoUpdate), ok: () => set({ autoUpdate: !s.autoUpdate }) });
   add({ key: "update_every", icon: "CLOCK", title: t("sa_settings_update_every"), line: t(EVERY.find((x) => x.v === s.updateEvery)?.k ?? "sa_update_every_6h"),
     ok: () => set({ updateEvery: cyc(EVERY.map((x) => x.v), s.updateEvery, 1) }) });
   add({ key: "update_window", icon: "CLOCK", title: t("sa_settings_update_window"), line: t(s.updateWindow === "night" ? "sa_update_window_night" : "sa_update_window_any"),
     ok: () => set({ updateWindow: s.updateWindow === "night" ? "any" : "night" }) });
   add({ key: "tab_NETWORK", icon: "NETWORK", title: t("sa_common_proxy"), line: s.proxyOn && s.proxy ? hostOf(s.proxy) : t("sa_common_off") });
   add({ key: "tab_DNS", icon: "DNS", title: t("sa_settings_dns"), line: s.dnsOn ? (s.dnsServer ? hostOf(s.dnsServer) : t("sa_common_on")) : t("sa_common_off") });
-  add({ key: "vp_logging", icon: "CODE", title: t("sa_settings_detailed_playback_logging"), line: t("sa_settings_line_logging"), end: sw(s.playbackLog), ok: () => set({ playbackLog: !s.playbackLog }) });
+  add({ key: "vp_logging", icon: "CODE", title: t("sa_settings_detailed_playback_logging"), find: t("sa_settings_line_logging"), end: sw(s.playbackLog), ok: () => set({ playbackLog: !s.playbackLog }) });
 
   const out: Record<string, RowDef> = {};
   for (const r of list) out[r.key] = r;
@@ -596,17 +613,13 @@ function LatencyEditor(p: {
 
 /** Mini player (MiniPlayerSettingsDialog.kt): the size 10–50 % and where it sits, as the screen is laid out. */
 function MiniEditor(p: { s: Settings; set: (x: Partial<Settings>) => void; close: () => void }) {
-  const pos: Array<[string, Key]> = [
-    ["tl", "sa_player_mini_top_left"], ["tc", "sa_player_mini_top_center"], ["tr", "sa_player_mini_top_right"],
-    ["bl", "sa_player_mini_bottom_left"], ["bc", "sa_player_mini_bottom_center"], ["br", "sa_player_mini_bottom_right"],
-  ];
   return (
     <div class="set-mini">
       <div class="set-label">{t("sa_settings_size")}</div>
       <BigStepper value={pct(p.s.miniSize)} onDone={p.close} onStep={(d) => p.set({ miniSize: Math.max(10, Math.min(50, p.s.miniSize + d * 5)) })} />
       <div class="set-label">{t("sa_settings_position")}</div>
       <div class="set-pills">
-        {pos.map(([v, k]) => (
+        {MINI_AT.map(([v, k]) => (
           <button key={v} class={`st-focusable set-pill${p.s.miniPos === v ? " on" : ""}`} data-focus={`set-mini-${v}`} onClick={() => p.set({ miniPos: v })}>{t(k)}</button>
         ))}
       </div>
@@ -783,14 +796,14 @@ function MemoryEditor(p: { ask: RowsCtx["ask"]; close: () => void }) {
   const [use, setUse] = useState<MemoryUse | null>(null);
   useEffect(() => { void guideKv().then(measureMemory).then(setUse, () => undefined); }, []);
   const size = (n: number) => sizeLabel(n, [t("memB"), t("memKB"), t("memMB")]);
-  const row = (label: string, desc: string, n: number | null | undefined) => ({ value: "info", label: `${label}: ${n === undefined || n === null ? t("memCounting") : size(n)}`, desc });
+  const row = (label: string, n: number | null | undefined) => ({ value: "info", label: `${label}: ${n === undefined || n === null ? t("memCounting") : size(n)}` });
   const cache = use ? use.guide + use.playlists : 0;
   const options = [
-    row(t("memTotal"), t("memTotalDesc"), use ? use.guide + use.playlists + use.settings : undefined),
-    row(t("memGuide"), t("memGuideDesc"), use?.guide),
-    row(t("memPlaylists"), t("memPlaylistsDesc"), use?.playlists),
-    row(t("memSettings"), t("memSettingsDesc"), use?.settings),
-    ...(use && use.free !== null ? [row(t("memFree"), "", use.free)] : []),
+    row(t("memTotal"), use ? use.guide + use.playlists + use.settings : undefined),
+    row(t("memGuide"), use?.guide),
+    row(t("memPlaylists"), use?.playlists),
+    row(t("memSettings"), use?.settings),
+    ...(use && use.free !== null ? [row(t("memFree"), use.free)] : []),
     { value: "clear", label: t("memClear"), desc: t("memClearDesc") },
   ];
   return (
@@ -898,7 +911,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
   appearance: [{ h: "sa_settings_part_theme", first: true }, "theme", "accent", "focus_highlight", "focus_width", "festive", "tab_GLASS_EFFECT",
     { h: "sa_settings_part_text" }, "fonts", "font_size", "logo_source", "logo_size", "popup_size", "ui_zoom",
     { h: "sa_settings_part_animation" }, "animations", "motion_speed", "motion_auto"],
-  layout: [{ h: "sa_settings_part_navigation", first: true }, "design", "navigation", "live_layout", "live_opens_in", "tab_CH_NAV",
+  layout: [{ h: "sa_settings_part_navigation", first: true }, "design", "navigation", "nav_empty", "live_layout", "live_opens_in", "tab_CH_NAV",
     { h: "sa_settings_part_lists" }, "tab_PANEL_WIDTH", "browsing_lists", "tab_CONTENT_MENUS", "tab_WEATHER",
     { h: "sa_settings_part_categories" }, "cat_all", "cat_archive",
     { h: "sa_settings_part_channels_list" }, "vp_channel_numbers", "vp_number_on_logo", "vp_big_program", "vp_days_look", "vp_days_color", "vp_number_per_group", "vp_live_preview", "vp_open_now", "vp_panel_dwell", "vp_preview_audio", "vp_preview_size", "vp_columns", "vp_channel_view", "vp_channel_rows", "vp_list_wrap",
@@ -918,8 +931,3 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
     { h: "sa_settings_part_diagnostics" }, "vp_logging"],
 };
 
-/** The group a row lives in (for "Закреплено из раздела …" on a pinned player row). */
-export function homeGroup(key: string): string | null {
-  for (const [g, items] of Object.entries(GROUP_ITEMS)) if (items.includes(key)) return g;
-  return null;
-}

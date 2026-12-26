@@ -1,6 +1,9 @@
 import type { DrmNow, DrmPlay, DrmProgramme } from "./contract";
 import { clock, day, el, flag, share, show, text } from "./dom";
-import { makeReader } from "./reader";
+import { makeTicker } from "./ticker";
+
+/** A story is read, not glanced at: about eleven letters a second. */
+const NEWS_PACE = 3.6;
 
 export interface BarView {
   num: string; name: string; logo: string;
@@ -13,7 +16,7 @@ export interface BarView {
   state: string;
 }
 
-/** The channel's info along the foot of the picture, and its story over it. */
+/** The channel's info along the foot of the picture, and its story as a news line under it. */
 export function makeBar(root: HTMLElement) {
   const box = el("d-bar", root);
   const logo = el("d-b-logo", box);
@@ -33,24 +36,29 @@ export function makeBar(root: HTMLElement) {
   const right = el("d-b-right", box);
   const time = el("", right);
   const size = el("d-b-size", right);
-  const story = makeReader(root, "d-story");
+  const story = el("d-story", main);
+  story.setAttribute("dir", "auto");
+  const news = makeTicker(story, NEWS_PACE);
   [name, nowText, nextText].forEach((x) => x.setAttribute("dir", "auto"));
-  let em = 24, high = 1080;
-  const quiet = (): void => { story.stop(); show(story.root, false); };
+  const lines = [name, nowText, nextText].map((x) => makeTicker(x));
+  const say = (i: number, words: string): void => { const l = lines[i] as (typeof lines)[0]; text(l.inner, words); l.run(words); };
+  const quiet = (): void => { news.stop(); show(story, false); flag(box, "tells", false); };
   show(box, false); quiet();
-  /** Never over the top of the picture, never higher than sixteen lines' worth: the rest is on the next page. */
-  const place1 = (): void => { story.fit(Math.min(14.2 * em, high - box.offsetHeight - 3 * em), Math.round(1.42 * em), 0); };
   let src = "";
   const minutes = (ms: number): string => String(Math.max(0, Math.round(ms / 60000)));
   return {
-    show(on: boolean): void { show(box, on); if (!on) quiet(); },
-    /** The window's height, the size of the letters and the height of the info itself. */
-    fit(h: number, size1: number): void { high = h; em = size1; if (story.root.style.display !== "none") place1(); },
-    story(words: string | null): void { if (!words) { quiet(); return; } show(story.root, true); story.set(words); place1(); },
+    show(on: boolean): void { show(box, on); if (!on) { quiet(); lines.forEach((l) => l.stop()); } },
+    fit(size1: number): void { box.style.fontSize = `${size1}px`; },
+    /** One line under the programme that goes past to its last word; empty until the words come, null puts it away. */
+    story(words: string | null): void {
+      if (words === null) { quiet(); return; }
+      const line1 = words.replace(/\s+/g, " ").trim();
+      show(story, true); flag(box, "tells", true); text(news.inner, line1); news.run(line1);
+    },
     tick(): void { text(time, clock(Date.now(), true)); },
     draw(v: BarView): void {
       if (v.logo !== src) { src = v.logo; logo.style.backgroundImage = src ? `url("${src.replace(/["\\\n]/g, encodeURIComponent)}")` : "none"; }
-      text(num, v.num); text(name, v.name);
+      text(num, v.num); say(0, v.name);
       const past = v.play.archive;
       const p: DrmProgramme | null = past || (v.guide ? v.guide.now : null);
       const after = past ? null : v.guide ? v.guide.next : null;
@@ -59,10 +67,10 @@ export function makeBar(root: HTMLElement) {
       const place = p ? share(v.moment, p.start, p.stop) : 0;
       done.style.width = `${Math.round(place * 1000) / 10}%`;
       at.style.left = `${Math.round(place * 1000) / 10}%`;
-      text(nowText, v.state || (p ? `${clock(p.start)}  ${p.title}` : ""));
+      say(1, v.state || (p ? `${clock(p.start)}  ${p.title}` : ""));
       flag(now, "long", v.winding || !!past);
       text(left, v.winding || past ? `${day(v.moment)} ${clock(v.moment, true)}` : p ? `+${minutes(p.stop - v.moment)}` : "");
-      text(nextText, after ? `${clock(after.start)}  ${after.title}` : "");
+      say(2, after ? `${clock(after.start)}  ${after.title}` : "");
       text(long, after ? minutes(after.stop - after.start) : "");
       text(size, v.play.size || "");
       text(time, clock(Date.now(), true));

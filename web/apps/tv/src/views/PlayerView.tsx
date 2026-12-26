@@ -374,7 +374,9 @@ export function PlayerView(p: Props) {
   const setToolsOpen = (v: boolean) => { hud.current.tools = v; setToolsOpenState(v); };
   /** The panel was opened by the "archive" key: it opens on the channel's programme. */
   const [panelArchive, setPanelArchive] = useState(false);
-  useEffect(() => { if (panel === null) setPanelArchive(false); }, [panel]);
+  /** Opened by the "All channels" key: the whole list, whatever category plays. */
+  const [panelAll, setPanelAll] = useState(false);
+  useEffect(() => { if (panel === null) { setPanelArchive(false); setPanelAll(false); } }, [panel]);
   const sheet = p.settingsOpen === true;
   const [dialog, setDialog] = useState<"aspect" | "sleep" | "audio" | "subs" | "about" | null>(null);
   // Zoom (OwnTVPlayer setZoomModeByUser): each channel starts at the default zoom unless one was picked for it.
@@ -902,6 +904,7 @@ export function PlayerView(p: Props) {
     const can: Partial<Record<LiveJob, () => void>> = {
       info: () => show("tiles"),
       list: () => openPanel("channels"),
+      all: () => { setPanelAll(true); openPanel("channels"); },
       history: () => openPanel("history"),
       next: () => zap(1, rep),
       previous: () => zap(-1, rep),
@@ -1356,7 +1359,7 @@ export function PlayerView(p: Props) {
       <Presence show={panel !== null}>
         {(out) => (
           <PlayerPanel
-            kind={panel ?? "channels"} archive={panelArchive} closing={out} columns={settings.threeColumns} wrap={settings.listWrap}
+            kind={panel ?? "channels"} archive={panelArchive} everything={panelAll} closing={out} columns={settings.threeColumns} wrap={settings.listWrap}
             channels={channels} catalog={catalog} playing={channel} at={archive ? watching : null} recents={p.recents} favorites={p.favorites} onFav={p.onFav} interests={settings.interests}
             preview={settings.preview} dwell={settings.panelDwell} loading={opensLong}
             onPick={(c, list) => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); if (c.id !== channel.id) p.onPick(c, list); }}

@@ -4,7 +4,7 @@ const meets = (a: Rect, b: Rect): Rect => ({ left: Math.max(a.left, b.left), top
 const seenAt = (e: Element): boolean => { const s = getComputedStyle(e); return s.display !== "none" && s.visibility !== "hidden" && (e as HTMLElement).getClientRects().length > 0; };
 const name = (e: Element): string => e.className || (e.parentElement ? `${e.parentElement.className}>${e.tagName}` : e.tagName);
 /** Whole boxes: none of them may be cut by anything. */
-const WHOLE = ".d-row,.d-logo,.d-meter,.d-key,.d-mark,.d-hint,.d-b-logo,.d-b-line,.d-b-size,.d-note,.d-digits,.d-story,.d-bar,.d-list,.d-side,.d-foot,.d-head,.d-hole,.d-s-poster,.d-s-title,.d-s-time,.d-s-next,.d-read,.d-read-n";
+const WHOLE = ".d-row,.d-logo,.d-meter,.d-key,.d-mark,.d-days,.d-hint,.d-b-logo,.d-b-line,.d-b-size,.d-note,.d-digits,.d-story,.d-bar,.d-list,.d-side,.d-foot,.d-head,.d-hole,.d-s-poster,.d-s-title,.d-s-time,.d-s-next,.d-read,.d-read-n,.d-g-row,.d-g-name,.d-g-words,.d-in";
 
 export function cut(root: Element): string[] {
   const bad: string[] = [];
@@ -31,7 +31,7 @@ export function cut(root: Element): string[] {
         const paged = c.classList.contains("d-read-v"), clamped = s.webkitLineClamp !== "none" && s.webkitLineClamp !== "";
         if (out && (paged || clamped)) { gone = true; break; }
         if (out) say("not seen", e, words); else if (b.top < k.top - room || b.bottom > k.bottom + room) say("cut across", e, words);
-        if ((b.left < k.left - 1.5 || b.right > k.right + 1.5) && s.textOverflow !== "ellipsis" && !clamped && !around.some((x) => c.contains(x) && getComputedStyle(x).textOverflow === "ellipsis")) say("cut at the side", e, words);
+        if ((b.left < k.left - 1.5 || b.right > k.right + 1.5) && s.textOverflow !== "ellipsis" && !clamped && !around.some((x) => x.classList.contains("roll")) && !around.some((x) => c.contains(x) && getComputedStyle(x).textOverflow === "ellipsis")) say("cut at the side", e, words);
         const pad = s.textOverflow === "ellipsis" ? parseFloat(s.paddingRight) || 0 : 0;
         r = meets(r, { left: k.left, top: k.top, right: k.right - pad, bottom: k.bottom });
       }
@@ -63,10 +63,26 @@ export function cut(root: Element): string[] {
     if (top !== n) say("is under something", n);
     root.querySelectorAll(".d-row,.d-side,.d-clock").forEach((e) => { if (!seenAt(e)) return; const m = meets(n.getBoundingClientRect(), e.getBoundingClientRect()); if (m.right - m.left > 1 && m.bottom - m.top > 1) say(`lies on ${name(e)}`, n); });
   });
+  // The keys take one line, whole, and never move the list.
+  const hints = Array.from(root.querySelectorAll(".d-hint")).filter(seenAt).map((e) => e.getBoundingClientRect()), foot = root.querySelector(".d-foot");
+  if (foot && seenAt(foot) && hints.length) {
+    const f = foot.getBoundingClientRect();
+    if (hints.some((r) => Math.abs(r.top - (hints[0] as DOMRect).top) > 1)) say("keys on two lines", foot);
+    if (hints.some((r) => r.right > f.right + 1)) say("keys past the side", foot);
+  }
+  // Nothing but the usual margin to the left of a row's first thing.
+  const em = parseFloat(getComputedStyle(root).fontSize), list = root.querySelector(".d-list");
+  root.querySelectorAll(".d-row").forEach((row) => {
+    if (!list || !seenAt(row)) return;
+    const first = Math.min(...Array.from(row.children).filter((e) => seenAt(e) && !e.classList.contains("d-meter") && !e.classList.contains("d-mark") && !e.classList.contains("d-days") && (e.textContent || e.classList.contains("d-logo"))).map((e) => e.getBoundingClientRect().left));
+    if (first - list.getBoundingClientRect().left > em * 0.8) say("empty on the left", row, row.textContent || "");
+  });
   root.querySelectorAll(".d-row").forEach((row) => {
     if (!seenAt(row)) return;
     const box = Array.from(row.children).filter((e) => seenAt(e) && (e.textContent || e.classList.contains("d-logo") || e.classList.contains("d-meter")));
-    box.forEach((a, i) => box.slice(i + 1).forEach((b) => { const m = meets(a.getBoundingClientRect(), b.getBoundingClientRect()); if (m.right - m.left > 1 && m.bottom - m.top > 1) say(`lies on ${name(b)}`, a, row.textContent || ""); }));
+    // The line of the programme's course runs along the row's very foot, under the letters.
+    const thin = (e: Element): boolean => e.classList.contains("d-meter") && e.getBoundingClientRect().height <= Math.max(3, row.getBoundingClientRect().height * 0.09);
+    box.forEach((a, i) => box.slice(i + 1).forEach((b) => { if (thin(a) || thin(b)) return; const m = meets(a.getBoundingClientRect(), b.getBoundingClientRect()); if (m.right - m.left > 1 && m.bottom - m.top > 1) say(`lies on ${name(b)}`, a, row.textContent || ""); }));
   });
   return bad.filter((x, i) => bad.indexOf(x) === i);
 }

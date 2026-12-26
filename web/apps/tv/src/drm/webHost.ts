@@ -1,7 +1,11 @@
 import { hasArchive, type Channel } from "@skmate/core";
-import type { DrmBox, DrmDetails, DrmEvent, DrmHost, DrmNow, DrmPlay, DrmProgramme, DrmTrack, DrmTrackKind } from "@skmate/drm";
+import { FAV, type DrmBox, type DrmDetails, type DrmEvent, type DrmHost, type DrmNow, type DrmPlay, type DrmProgramme, type DrmTrack, type DrmTrackKind } from "@skmate/drm";
 import type { Programme } from "@skmate/epg";
+import { OLD_TV } from "../platform/oldTv";
 import { resumeMoment, SCRUB_FROM } from "../state/archiveResume";
+import { hideCategory, loadCategories, saveCategories } from "../state/categories";
+import { editKey } from "../state/channelEdits";
+import { FAV_ORDER, loadChannelOrder, mergeOrder, saveChannelOrder } from "../state/channelOrder";
 import { scrubUrl } from "../state/leftArchive";
 import { lookupArt, loadPoster, peekArt } from "../state/tmdb";
 import { openedAt } from "../views/archiveSeek";
@@ -27,6 +31,9 @@ export interface WebActions {
   archive(c: Channel, p: Programme, url: string): void;
   live(): void;
   favorite(c: Channel): void;
+  hide(c: Channel): void;
+  /** The order of the channels or the categories was changed in the storage. */
+  arranged(): void;
   playlist(id: string): void;
   reload(): void;
   settings(page: "all" | "playlists"): void;
@@ -41,6 +48,7 @@ export interface WebActions {
   savePrefs(text: string): void;
   language(): string;
   text(): number;
+  popup(): number;
   colours: boolean;
 }
 
@@ -73,6 +81,9 @@ export function makeWebHost(state: () => WebState, picture: () => Picture | null
     return state().guide.of(c.id).slice().sort((a, b) => a.start - b.start)
       .map((p) => ({ start: p.start, stop: p.stop, title: p.title, archive: p.start <= now && (p.stop > now ? (c.catchupDays ?? 0) > 0 : hasArchive(c, p.start, p.stop, now)) }));
   };
+  /** The three programmes that follow the moment [from]. */
+  const dayOf2 = (id: string, from: number): DrmProgramme[] =>
+    state().guide.of(id).filter((p) => p.start >= from).sort((a, b) => a.start - b.start).slice(0, 10).map((p) => ({ start: p.start, stop: p.stop, title: p.title }));
   const ask = (): void => {
     if (!asked) return;
     const c = channel(asked.id);
@@ -99,8 +110,9 @@ export function makeWebHost(state: () => WebState, picture: () => Picture | null
     day(id, done) { asked = { id, count: -1, done }; ask(); },
     details(id, p, done) {
       const s = state();
-      const out: DrmDetails = {};
+      const out: DrmDetails = { next: dayOf2(id, p.stop) };
       const tell = (): void => done(Object.assign({}, out));
+      if (out.next && out.next.length) tell();
       s.guide.describe(id, p).then((text) => { if (text) { out.text = text; tell(); } }, () => undefined);
       if (!s.settings.programmePosters || !s.settings.metadataOn) return;
       const known = peekArt(p.title, s.settings);
@@ -143,8 +155,33 @@ export function makeWebHost(state: () => WebState, picture: () => Picture | null
     pickTrack: (kind, id) => picture()?.pickTrack(kind, id),
     picture: act.box,
     favorite(id) { const c = channel(id); if (c) act.favorite(c); },
-    playlist: act.playlist, reload: act.reload, loadPrefs: act.loadPrefs, savePrefs: act.savePrefs, language: act.language, text: act.text, colours: act.colours,
-    settings: act.settings, leave: act.leave, exit: act.exit, ready: act.ready, failed: act.failed,
+    hide(id) { const c = channel(id); if (c) act.hide(c); },
+    move(key, id, before) {
+      const cat = data().categories.filter((x) => x.key === key)[0], all = state().channels;
+      if (!cat || !cat.items) return;
+      const list = cat.items.map((i) => all[i] as Channel), from = list.map((c) => c.id).indexOf(id);
+      if (from < 0) return;
+      const one = list.splice(from, 1)[0] as Channel, to = before === null ? -1 : list.map((c) => c.id).indexOf(before);
+      list.splice(to < 0 ? list.length : to, 0, one);
+      const order = loadChannelOrder(), at = key === FAV ? FAV_ORDER : key;
+      saveChannelOrder({ ...order, [at]: mergeOrder(order[at], list.map(editKey)) });
+      act.arranged();
+    },
+    moveCategory(key, before) {
+      const names = data().categories.map((c) => c.key).filter((k) => k.charAt(0) !== "~" && k !== key);
+      const to = before === null ? -1 : names.indexOf(before);
+      names.splice(to < 0 ? names.length : to, 0, key);
+      const s = state(), was = loadCategories(s.activeId);
+      saveCategories({ ...was, order: names.concat(was.order.filter((k) => names.indexOf(k) < 0)) }, s.activeId);
+      act.arranged();
+    },
+    hideCategory(key) { const s = state(); saveCategories(hideCategory(loadCategories(s.activeId), key), s.activeId); act.arranged(); },
+    grid(ids, from, to, done) {
+      state().guide.need(from, to);
+      ids.forEach((id) => { const c = channel(id); if (c) done(id, dayOf(c).filter((p) => p.stop > from && p.start < to)); });
+    },
+    playlist: act.playlist, reload: act.reload, loadPrefs: act.loadPrefs, savePrefs: act.savePrefs, language: act.language, text: act.text, popup: act.popup, colours: act.colours,
+    settings: act.settings, leave: act.leave, exit: act.exit, ready: act.ready, failed: act.failed, weak: OLD_TV,
   };
   return { host, emit(what) { if (what === "guide") ask(); listeners.forEach((f) => f(what)); } };
 }
