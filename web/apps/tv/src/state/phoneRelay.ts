@@ -43,22 +43,28 @@ function post<T>(path: string, body: unknown, ms: number, signal?: AbortSignal, 
 
 const pause = (ms: number) => new Promise<void>((done) => { setTimeout(done, ms); });
 
+/** HTTPS silent for this long: plain HTTP is asked beside it, and the first answer counts. */
+const HEAD_START_MS = 2_500;
+
 /** A new code. [mayPlain]: each try that HTTPS leaves without an answer goes over plain HTTP too (see [RelayCode.plain]). */
 export async function relayCode(mayPlain = false, signal?: AbortSignal): Promise<RelayCode> {
-  const ways = mayPlain && !(typeof location !== "undefined" && location.protocol === "https:") ? [false, true] : [false];
-  let why: unknown;
-  for (let round = 0; round < 2; round++) {
-    if (round > 0) await pause(1500);
-    for (const plain of ways) {
-      if (signal?.aborted) throw new Error("closed");
-      try {
-        const r = await post<RelayCode>("new", {}, ANSWER_MS, signal, plain);
-        if (r.status !== 200 || !r.json?.code || !r.json.secret) throw new Error(`pair ${r.status}`);
-        return { code: r.json.code, secret: r.json.secret, until: lifeEnd(r.json.until, Date.now() / 1000), ...(plain ? { plain } : {}) };
-      } catch (e) { why = e; }
-    }
-  }
-  throw why;
+  const both = mayPlain && !(typeof location !== "undefined" && location.protocol === "https:");
+  const ask = async (plain: boolean): Promise<RelayCode> => {
+    const r = await post<RelayCode>("new", {}, ANSWER_MS, signal, plain);
+    if (r.status !== 200 || !r.json?.code || !r.json.secret) throw new Error(`pair ${r.status}`);
+    return { code: r.json.code, secret: r.json.secret, until: lifeEnd(r.json.until, Date.now() / 1000), ...(plain ? { plain } : {}) };
+  };
+  const round = () => new Promise<RelayCode>((ok, no) => {
+    let left = both ? 2 : 1, plainAsked = !both;
+    const lost = (e: unknown) => { if (--left === 0) no(e); };
+    const askPlain = () => { if (plainAsked) return; plainAsked = true; clearTimeout(late); ask(true).then(ok, lost); };
+    const late = both ? setTimeout(askPlain, HEAD_START_MS) : undefined;
+    ask(false).then((c) => { plainAsked = true; clearTimeout(late); ok(c); }, (e) => { askPlain(); lost(e); });
+  });
+  if (signal?.aborted) throw new Error("closed");
+  try { return await round(); } catch { await pause(1500); }
+  if (signal?.aborted) throw new Error("closed");
+  return round();
 }
 
 /** [ask] until it answers: a network that came and went does not take the code off the screen, only [tries] misses in a row do. */

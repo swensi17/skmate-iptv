@@ -113,6 +113,22 @@ describe("a network that swallows the request (#4419)", () => {
     expect(asked).toEqual(["https://nutrokstore.xyz/skmate/tv/pair/new", "http://nutrokstore.xyz/skmate/tv/pair/new"]);
     expect(cachedCode()?.code).toBe("654321"); // kept like any other
   });
+  it("asks over plain HTTP beside a silent HTTPS, not after it: the code is there in under four seconds (#5213)", async () => {
+    vi.useFakeTimers();
+    net((u) => u.startsWith("https:"));
+    let got = false;
+    void phoneCode(true).then(() => { got = true; });
+    await vi.advanceTimersByTimeAsync(3_500);
+    expect(got).toBe(true);
+  });
+  it("gives up on a closed address in about twenty seconds, not half a minute", async () => {
+    vi.useFakeTimers();
+    net(() => true);
+    let said = "";
+    void phoneCode(true).catch(() => { said = "failed"; });
+    await vi.advanceTimersByTimeAsync(21_000);
+    expect(said).toBe("failed");
+  });
   it("keeps the sync of two TVs, whose data is not sealed, on HTTPS", async () => {
     vi.useFakeTimers();
     const asked = net(() => true);
