@@ -24,8 +24,6 @@ internal class DrmFeed(
     private val words: DrmWords,
     private val scope: CoroutineScope,
     private val act: DrmHands,
-    /** The design was used before its settings were written down: it opens as it did in 2.9.20. */
-    private val known: Boolean,
 ) {
     private var say: (String) -> Unit = {}
     private val lists = DrmLists(vm, shell, words)
@@ -38,7 +36,8 @@ internal class DrmFeed(
         say = to
         scope.launch {
             val last = vm.lastWatchedLiveChannel()?.takeIf { vm.isVisibleToActiveProfile(it) }
-            say(DrmSay.hello(words.language, settings.drmPrefs.first() ?: FIRST_LOOK.takeIf { known }, last?.id, vm.selectedKey.value.drmCode()))
+            val prefs = settings.drmPrefs.first() ?: FIRST_LOOK.takeIf { act.known }
+            say(DrmSay.hello(words.language, prefs, last?.id, vm.selectedKey.value.drmCode()))
             launch { lists.run(say) }
             launch { picture.run(this, say) }
             launch { guide.run(say) }
