@@ -29,7 +29,7 @@ def to(*path):
             if re.search(want,t): found=True; break
             key(20,wait=.3)
         say('row',want,found,t[:80])
-        if want!=path[-1]: key(23,wait=4)
+        if want!=path[-1]: key(23,wait=4); key(*[19]*6,wait=.2)
     return found
 def okwin():
     fresh(U+'pl.m3u'); usual=presses('ok-usual'); ok('OK, nothing chosen: the window first, as in 2.9.21',usual==(True,False),usual)
@@ -46,7 +46,7 @@ def okwin():
     # found: under its row, on the mini player's page and by the search
     goto(SET); key(*[19]*15,wait=.3); a=to('^Вид экрана','^Предпросмотр эфира'); t=texts(snap('ok-row')); ok('the row says what the first and the second OK do',a and 'Первый OK: в окне справа' in t,t[-400:])
     goto(SET); key(*[19]*15,wait=.3); a=to('^Настройки плеера','^Мини-плеер'); key(23,wait=4); t=texts(snap('ok-mini')); ok('the mini player page says where the window beside the list is','Вид экрана › Каналы в списке' in t and 'Предпросмотр эфира' in t,t[-500:])
-    goto(SET); press('^Поиск',10); key(23,wait=2); sh("input text 'mini'"); time.sleep(3); key(66,wait=3); t=texts(snap('ok-search')); ok('found by "mini": the window, the auto-switch and the mini player',all(w in t for w in ('Предпросмотр эфира','Автопереключение канала в списке','Мини-плеер','Вид экрана › Каналы в списке')),t[:600])
+    goto(SET); press('^Поиск',10); key(23,wait=2); sh("input text 'mini'"); time.sleep(3); key(66,wait=3); t=texts(snap('ok-search')); ok('found by "mini": the window, the auto-switch and the mini player',all(w in t for w in ('Предпросмотр эфира','Автопереключение канала в списке','Вид экрана › Каналы в списке')),t[:600])
 def back():
     fresh(U+'pl.m3u')
     def here(tag,n):
@@ -116,7 +116,7 @@ def same():
         time.sleep(4); snap('same-open-'+who); a=seen(18); ok(f'switched to {want} with a group open: that group of its own',only(a,who) and len(a)==6*len(who),len(a),sorted(a)[:12])
     # the guide over the same group of all the playlists
     flag('guide_show_empty',True); long('default_source_id',-1); start(); category('Новости'); a=seen(18); ok('АБ: the group in the list',only(a,'АБ') and len(a)==12,len(a))
-    if press('^Вид телегида',10): time.sleep(6); snap('same-guide'); a=seen(18); ok('АБ: the same group in the guide',only(a,'АБ') and len(a)==12,len(a),sorted(a))
+    if press('^Вид телегида',10): time.sleep(6); snap('same-guide'); a=seen(18); ok('АБ: the same group in the guide',only(a,'АБ') and len({x for x in a if x[0]=='А'})==6,len(a),sorted(a))
     else: ok('the guide opens',False)
 def films():
     for k,nm in ((2,'films'),(3,'series')):

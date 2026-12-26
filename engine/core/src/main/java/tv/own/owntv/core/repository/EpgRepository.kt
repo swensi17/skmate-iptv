@@ -352,7 +352,10 @@ class EpgRepository(
         url: String,
         userAgent: String?,
         onProgress: (channels: Int, programmes: Int) -> Unit = { _, _ -> },
-    ): Int = refreshLock.withLock { refreshUrlLocked(storeId, url, userAgent, onProgress) }
+    ): Int {
+        val askedAt = SystemClock.elapsedRealtime()
+        return refreshLock.withLock { refreshUrlLocked(storeId, url, userAgent, askedAt, onProgress) }
+    }
 
     /**
      * One guide at a time. Each sync holds a batch of programmes with their descriptions and the parser's
@@ -361,10 +364,14 @@ class EpgRepository(
      */
     private val refreshLock = kotlinx.coroutines.sync.Mutex()
 
+    /** The last whole download: it is also the answer to whoever asked for the same guide while it ran. */
+    @Volatile private var finished: FinishedDownload? = null
+
     private suspend fun refreshUrlLocked(
         storeId: Long,
         url: String,
         userAgent: String?,
+        askedAt: Long,
         onProgress: (channels: Int, programmes: Int) -> Unit,
     ): Int = withContext(Dispatchers.IO) {
         // A portal guide is not a download, so it cannot go through the XMLTV path below — but it is
@@ -387,6 +394,13 @@ class EpgRepository(
         // ~10–20× fewer rows. We still store ALL <channel> entries (cheap, needed as smart-match candidates).
         // Null = couldn't determine any ids → don't filter (never reduce the guide to empty).
         val needed = neededEpgIds()
+        // Adding a playlist asks for its guide twice, the screen and the background job: the second waited for the first
+        // and then read the whole feed again to write nothing.
+        val wanted = guideWants(needed, aheadMs)
+        finished?.takeIf { it.answers(storeId, url, wanted, askedAt) }?.let {
+            Log.i("EpgRepository", "EPG sync joined sourceId=$storeId written=${it.written}")
+            return@withContext it.written
+        }
         Log.d("EpgRepository", "EPG channel filter sourceId=$storeId ids=${needed?.size ?: 0} active=${needed != null}")
         val chunkSize = if (freshSource) BulkInsertHelper.CHUNK_FRESH else BulkInsertHelper.CHUNK
         val channels = LinkedHashMap<String, EpgChannelEntity>()
@@ -607,6 +621,7 @@ class EpgRepository(
             }
             .onFailure { Log.w("EpgRepository", "Unable to analyze EPG tables", it) }
         trimLog()
+        if (parseCompleted) finished = FinishedDownload(storeId, url, wanted, SystemClock.elapsedRealtime(), writtenCount)
         onProgress(channelsWithProgrammes.size, processedCount)
         Log.i(
             "EpgRepository",
@@ -1055,6 +1070,7 @@ class EpgRepository(
 
     /** Drop a removed EPG source's stored programmes, and the downloaded file they could be filled from again. */
     suspend fun clear(storeId: Long) = withContext(Dispatchers.IO) {
+        finished = null
         cacheFile(storeId).delete()
         epgDao.clearSource(storeId)
         epgDao.clearChannelsForSource(storeId)

@@ -42,6 +42,8 @@ def walk(url):
         if later is not None: tap(later); continue
         if find(root,'^(Ваши каналы|Все каналы)\\|') is not None and go is None and find(root,'^Продолжить') is None: print('in'); return True
         if go is not None:
+            m3u=find(root,'^M3U / M3U8') if find(root,'^Имя пользователя') is not None else None
+            if m3u is not None: tap(m3u); continue
             if url not in ' '.join(texts):
                 tries+=1
                 if tries%3==1: key(20,20,23)
