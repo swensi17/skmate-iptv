@@ -5,11 +5,21 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import tv.own.owntv.core.database.entity.ProfileSourceCrossRef
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.model.HlsSupport
+
+/** The playlist of a history or progress row's item, or NULL when the item is gone. */
+private const val PLAYLIST_OF_ITEM =
+    "COALESCE(" +
+        "(SELECT sourceId FROM channels WHERE mediaType = 'LIVE' AND id = itemId), " +
+        "(SELECT sourceId FROM movies WHERE mediaType = 'MOVIE' AND id = itemId), " +
+        "(SELECT sourceId FROM series WHERE mediaType = 'SERIES' AND id = itemId), " +
+        "(SELECT s.sourceId FROM episodes e JOIN series s ON s.id = e.seriesId " +
+        "WHERE mediaType = 'EPISODE' AND e.id = itemId))"
 
 @Dao
 interface SourceDao {
@@ -132,4 +142,20 @@ interface SourceDao {
 
     @Query("SELECT * FROM profile_source")
     suspend fun allLinks(): List<ProfileSourceCrossRef>
+
+    /**
+     * What was watched of a playlist about to be removed: history and resume positions name an item by its number,
+     * with no foreign key, so they outlived the playlist. Asked per row, never by reading the whole playlist.
+     */
+    @Transaction
+    suspend fun forgetWatched(sourceId: Long) {
+        forgetHistory(sourceId)
+        forgetProgress(sourceId)
+    }
+
+    @Query("DELETE FROM watch_history WHERE $PLAYLIST_OF_ITEM = :sourceId")
+    suspend fun forgetHistory(sourceId: Long)
+
+    @Query("DELETE FROM playback_progress WHERE $PLAYLIST_OF_ITEM = :sourceId")
+    suspend fun forgetProgress(sourceId: Long)
 }

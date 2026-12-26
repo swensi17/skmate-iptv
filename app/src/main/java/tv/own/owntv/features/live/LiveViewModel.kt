@@ -84,6 +84,7 @@ import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.core.parser.XtreamClient
 import tv.own.owntv.core.repository.activeProfileSources
+import tv.own.owntv.core.repository.switchedOnSourceIds
 import tv.own.owntv.core.settings.SourceOverrides
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.player.LiveExoWatchdog
@@ -1348,7 +1349,8 @@ class LiveViewModel(
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
     val recentlyWatched: StateFlow<List<ChannelEntity>> = ctx
-        .flatMapLatest { channelDao.recentlyWatched(it.profileId, 20) }
+        .map { it.profileId }.distinctUntilChanged()
+        .flatMapLatest { pid -> watchedSourceIds(pid).flatMapLatest { channelDao.recentlyWatched(pid, it, 20) } }
         .combine(custResolved) { list, cs ->
             list.filter {
                 !cs.cust.hidesChannel(it) &&
@@ -1826,13 +1828,17 @@ class LiveViewModel(
         }
     }
 
+    /** The playlists whose channels the history may show: the ones switched on, whichever is chosen to show. */
+    private fun watchedSourceIds(profileId: Long): Flow<List<Long>> = switchedOnSourceIds(settings, sourceDao, profileId)
+
     /** The profile's recently-watched channels and when each was watched, for the right-hand in-player
      *  history overlay. */
     suspend fun historyChannels(
         limit: Int = HistoryLimit.rows(historyLimit.value, HISTORY_LIST_LIMIT),
     ): List<tv.own.owntv.core.database.dao.ChannelWithWatchedAt> {
         val pid = currentProfileId() ?: return emptyList()
-        return seen(channelDao.recentlyWatchedWithTimestamp(pid, limit).first(), settledRules())
+        val rows = channelDao.recentlyWatchedWithTimestampFiltered(pid, watchedSourceIds(pid).first(), limit).first()
+        return seen(rows, settledRules())
     }
 
     /** [historyChannels] as it changes: a channel removed, hidden or renamed from the panel's own menu. */
@@ -1840,7 +1846,9 @@ class LiveViewModel(
         val pid = currentProfileId() ?: return@flow
         val limit = HistoryLimit.rows(historyLimit.value, HISTORY_LIST_LIMIT)
         val rules = listRules.filterNotNull().map { it.state }
-        emitAll(combine(channelDao.recentlyWatchedWithTimestamp(pid, limit), rules, ::seen))
+        val rows = watchedSourceIds(pid)
+            .flatMapLatest { channelDao.recentlyWatchedWithTimestampFiltered(pid, it, limit) }
+        emitAll(combine(rows, rules, ::seen))
     }
 
     private fun seen(rows: List<tv.own.owntv.core.database.dao.ChannelWithWatchedAt>, rules: CustState) = rows
@@ -1915,7 +1923,7 @@ class LiveViewModel(
      *  for the profile to be known, then reads the newest watch-history row. Null if there is none. */
     suspend fun lastWatchedLiveChannel(): ChannelEntity? {
         val pid = ctx.first { it.profileId >= 0 }.profileId
-        return channelDao.recentlyWatched(pid, 1).first().firstOrNull()
+        return channelDao.recentlyWatched(pid, watchedSourceIds(pid).first(), 1).first().firstOrNull()
     }
 
     /** Final startup/deep-entry visibility check, including profile source and Customize policy. */
