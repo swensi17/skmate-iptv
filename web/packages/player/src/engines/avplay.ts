@@ -99,6 +99,28 @@ export function avPicture(total: readonly AvTrack[] | null | undefined, current:
   return size && Number(size[1]) === 0 ? "none" : "yes";
 }
 
+/** The size of the picture that plays, null when the TV does not tell it. */
+function streamSize(av: AvPlay): { w: number; h: number } | null {
+  try {
+    const info = av.getCurrentStreamInfo?.().find((t) => t.type === "VIDEO")?.extra_info || "";
+    const read = (name: string) => Number(new RegExp(`"?${name}"?\\s*[:=]\\s*"?(\\d+)`, "i").exec(info)?.[1] ?? 0);
+    const w = read("width"), h = read("height");
+    return w > 0 && h > 0 ? { w, h } : null;
+  } catch { return null; }
+}
+
+type Box = [number, number, number, number];
+/**
+ * The largest box of the picture's own shape inside [b]. Null for a size not known and for SD, whose pixels are not
+ * square (720x576 is 4:3 or 16:9): there only the TV's own letterbox knows the shape.
+ */
+export function fitted(b: Box, size: { w: number; h: number } | null): Box | null {
+  if (!size || size.w < 1280) return null;
+  const s = Math.min(b[2] / size.w, b[3] / size.h);
+  const w = Math.round(size.w * s), h = Math.round(size.h * s);
+  return [b[0] + Math.round((b[2] - w) / 2), b[1] + Math.round((b[3] - h) / 2), w, h];
+}
+
 /** The engine the TV's one player works for: another one, stopped later, must not close it. */
 let owner: AvPlayEngine | null = null;
 
@@ -252,14 +274,19 @@ export class AvPlayEngine implements PlayerEngine {
     const v = this.video;
     const r = (v ?? obj).getBoundingClientRect();
     const fill = v ? getComputedStyle(v).objectFit === "fill" : false;
-    if (fill !== this.filled) {
-      this.filled = fill;
-      try { av.setDisplayMethod?.(fill ? "PLAYER_DISPLAY_MODE_FULL_SCREEN" : "PLAYER_DISPLAY_MODE_LETTER_BOX"); } catch { /* older models */ }
-    }
     const k = 1920 / Math.max(1, window.innerWidth || 1920);
-    const box = [r.left, r.top, r.width, r.height].map((n) => Math.round(n * k)) as [number, number, number, number];
-    const key = box.join(",");
+    let box = [r.left, r.top, r.width, r.height].map((n) => Math.round(n * k)) as [number, number, number, number];
+    const key = `${box.join(",")},${fill}`;
     if (key === this.rect || box[2] < 1 || box[3] < 1) return; // no box yet: at the next look
+    // Once stretched (2.39:1, 4:3 …) the method stays while the stream plays: the channel list takes the picture into a
+    // fitted window, and the method switched back and forth there left 4K black (#5273). The window is fitted by hand.
+    const size = this.filled && !fill ? streamSize(av) : null;
+    // A TV that tells no size: a small window is 16:9 like nearly every channel, over the screen the TV letterboxes.
+    const held = !this.filled || fill ? null : size ? fitted(box, size) : box[2] < 1900 ? box : null;
+    if (held) box = held;
+    else if (fill !== this.filled) {
+      try { av.setDisplayMethod?.(fill ? "PLAYER_DISPLAY_MODE_FULL_SCREEN" : "PLAYER_DISPLAY_MODE_LETTER_BOX"); this.filled = fill; } catch { /* older models */ }
+    }
     // The object goes with the picture (Samsung asks for it): the page is opened over the object's box.
     const host = obj.parentElement;
     if (this.onPage) {
