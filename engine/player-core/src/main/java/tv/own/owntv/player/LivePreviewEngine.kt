@@ -1304,8 +1304,11 @@ class LivePreviewEngine(
         noteRates(read, shown)
         noteDecoder(snap)
         lastShown = shown; lastRead = read
-        val loading = !onExo && pictured && drawn && _buffering.value
-        if (bufferingWatch.isStuck(SystemClock.elapsedRealtime(), loading, bufferedPercent, shown)) {
+        val loading = pictured && drawn && _buffering.value
+        // The system player went on asking for the playlist, and that alone counted as data: a stream it could not
+        // take any further stood under the spinner for good.
+        val buffered = if (onExo) (exoBackend?.bufferedMs ?: 0L).toFloat() else bufferedPercent
+        if (bufferingWatch.isStuck(SystemClock.elapsedRealtime(), loading, buffered, shown)) {
             // The next look belongs to the reopened channel, which arms the watchdog itself.
             main.removeCallbacks(watchdog)
             lost("the buffer stands still")
