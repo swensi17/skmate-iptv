@@ -1441,6 +1441,7 @@
 1	regex	app/src/main/java/tv/own/owntv/features/setup/RemoteSetupScreen.kt	%d:%02d
 2	regex	app/src/main/java/tv/own/owntv/features/setup/RemoteSetupScreen.kt	FunctionNaming
 1	regex	app/src/main/java/tv/own/owntv/features/setup/RemoteSetupScreen.kt	phone_relay
+1	technical	app/src/main/java/tv/own/owntv/features/setup/RemoteSetupScreen.kt	phone_relay_ways
 1	regex	app/src/main/java/tv/own/owntv/features/setup/RemoteSetupScreen.kt	tnum
 1	regex	app/src/main/java/tv/own/owntv/features/setup/RemoteSetupScreen.kt	––––––
 1	technical	app/src/main/java/tv/own/owntv/features/setup/RemoteSetupScreen.kt	…

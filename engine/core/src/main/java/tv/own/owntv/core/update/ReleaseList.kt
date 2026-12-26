@@ -6,13 +6,18 @@ import java.util.TimeZone
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** One published version this device can install. [sha256] is GitHub's own sum of its file, null if it has none. */
+/**
+ * One published version this device can install. [sha256] is GitHub's own sum of its file, null if it has none.
+ * [fromPage]: read off GitHub's pages, which name neither the size nor the sum; the file is taken only once
+ * [ReleasePages.file] has given its sum.
+ */
 data class AppRelease(
     val version: String,
     val publishedAtMs: Long,
     val apkUrl: String,
     val bytes: Long,
     val sha256: String?,
+    val fromPage: Boolean = false,
 )
 
 /** Where a release stands against the version that is running. */
@@ -20,7 +25,7 @@ enum class ReleaseAge { OLDER, INSTALLED, NEWER }
 
 /** The releases page of the project as a list to choose a version from: what can be installed here, newest first. */
 object ReleaseList {
-    private val VERSION = Regex("""^v?(\d+(?:\.\d+){1,3})$""")
+    internal val VERSION = Regex("""^v?(\d+(?:\.\d+){1,3})$""")
     private val SHA256 = Regex("""^sha256:([0-9a-f]{64})$""")
 
     /**
@@ -36,6 +41,10 @@ object ReleaseList {
             .distinctBy { it.version }
             .sortedWith { a, b -> compare(b.version, a.version) }
     }
+
+    /** [known] with the versions only [more] has, newest first. */
+    fun joined(known: List<AppRelease>, more: List<AppRelease>): List<AppRelease> =
+        (known + more).distinctBy { it.version }.sortedWith { a, b -> compare(b.version, a.version) }
 
     private fun release(o: JSONObject, home: String, abi: ReleaseAbi): AppRelease? {
         val version = VERSION.find(o.optString("tag_name"))?.groupValues?.get(1)
@@ -58,7 +67,7 @@ object ReleaseList {
     /** GitHub's own sum of an asset, null if it gives none. */
     internal fun sumOf(asset: JSONObject): String? = SHA256.find(asset.optString("digest"))?.groupValues?.get(1)
 
-    private fun dateOf(iso: String): Long = runCatching {
+    internal fun dateOf(iso: String): Long = runCatching {
         val format = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.ROOT)
         format.timeZone = TimeZone.getTimeZone("UTC")
         format.parse(iso)?.time
