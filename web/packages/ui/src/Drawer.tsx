@@ -94,7 +94,8 @@ export function Drawer(p: {
 export function PanelHeader(p: { title: string; above?: string; tools?: ComponentChildren }) {
   return (
     <div class="st-sheet-head">
-      <div class="st-sheet-title">{p.above ? <span class="st-sheet-above">{p.above}</span> : null}{p.title}</div>
+      {p.above ? <div class="st-sheet-above">{p.above}</div> : null}
+      <div class="st-sheet-title">{p.title}</div>
       {p.tools ? <div class="st-sheet-tools">{p.tools}</div> : null}
     </div>
   );

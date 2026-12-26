@@ -4,7 +4,7 @@ const meets = (a: Rect, b: Rect): Rect => ({ left: Math.max(a.left, b.left), top
 const seenAt = (e: Element): boolean => { const s = getComputedStyle(e); return s.display !== "none" && s.visibility !== "hidden" && (e as HTMLElement).getClientRects().length > 0; };
 const name = (e: Element): string => e.className || (e.parentElement ? `${e.parentElement.className}>${e.tagName}` : e.tagName);
 /** Whole boxes: none of them may be cut by anything. */
-const WHOLE = ".d-row,.d-logo,.d-meter,.d-key,.d-mark,.d-hint,.d-b-logo,.d-b-line,.d-b-size,.d-note,.d-digits,.d-story,.d-bar,.d-list,.d-side,.d-foot,.d-head,.d-hole,.d-s-poster,.d-s-title,.d-s-time,.d-s-next,.d-read,.d-read-n,.d-g-row,.d-g-name,.d-g-words,.d-in";
+const WHOLE = ".d-row,.d-logo,.d-meter,.d-key,.d-mark,.d-days,.d-hint,.d-b-logo,.d-b-line,.d-b-size,.d-note,.d-digits,.d-story,.d-bar,.d-list,.d-side,.d-foot,.d-head,.d-hole,.d-s-poster,.d-s-title,.d-s-time,.d-s-next,.d-read,.d-read-n,.d-g-row,.d-g-name,.d-g-words,.d-in";
 
 export function cut(root: Element): string[] {
   const bad: string[] = [];
@@ -74,7 +74,7 @@ export function cut(root: Element): string[] {
   const em = parseFloat(getComputedStyle(root).fontSize), list = root.querySelector(".d-list");
   root.querySelectorAll(".d-row").forEach((row) => {
     if (!list || !seenAt(row)) return;
-    const first = Math.min(...Array.from(row.children).filter((e) => seenAt(e) && !e.classList.contains("d-meter") && !e.classList.contains("d-mark") && (e.textContent || e.classList.contains("d-logo"))).map((e) => e.getBoundingClientRect().left));
+    const first = Math.min(...Array.from(row.children).filter((e) => seenAt(e) && !e.classList.contains("d-meter") && !e.classList.contains("d-mark") && !e.classList.contains("d-days") && (e.textContent || e.classList.contains("d-logo"))).map((e) => e.getBoundingClientRect().left));
     if (first - list.getBoundingClientRect().left > em * 0.8) say("empty on the left", row, row.textContent || "");
   });
   root.querySelectorAll(".d-row").forEach((row) => {
