@@ -16,5 +16,6 @@ eps=[f'#EXTINF:-1 group-title="Разное",Кухня S01E{i:02d}\n{U}video/k{
 open('mix.m3u','w',encoding='utf8').write('\n'.join(['#EXTM3U']+two+ch+films+eps)+'\n')
 open('only.m3u','w',encoding='utf8').write('\n'.join(['#EXTM3U']+ch)+'\n')
 P
+ffmpeg -loglevel error -f lavfi -i testsrc2=size=640x360:rate=12 -f lavfi -i sine=440 -t 900 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -g 24 -b:v 300k -c:a aac -movflags +faststart film.mp4
 python3 ../.github/tv/rich.py; { echo '#EXTM3U'; for i in $(seq 400 200 2200); do printf '#EXTINF:-1 group-title="A",Dud %s\nhttp://10.0.2.2:8000/dud/%s.ts\n' $i $i; done; } > dud.m3u; cp ../.github/tv/server.py .; nohup python3 server.py > srv.log 2>&1 &
 sleep 2; ls -l

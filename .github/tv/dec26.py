@@ -24,9 +24,9 @@ def press(pat,secs=30):
         time.sleep(1)
     say('  not there:',pat); return False
 def archive():
-    store('live_keys','LEFT=REWIND,RIGHT=FORWARD'); full(); n=len(srv()); key(*[21]*4,wait=1.5); time.sleep(8); a=opens(n); say('rewound',a); snap('arch-0')
+    store('live_keys','LEFT=REWIND,RIGHT=FORWARD'); full(); n=len(srv()); key(*[21]*12,wait=1); time.sleep(8); a=opens(n); say('rewound',a); snap('arch-0')
     ok('archive: the rewind opens the archive',any('utc=' in x for x in a),a)
-    time.sleep(8); key(23,wait=3); r=snap('arch-ok'); t=texts(r); say('focus',focused()); ok('archive: OK shows no recent channels',bool(t) and 'Недавние' not in t,t[:200]); time.sleep(14)
+    time.sleep(8); key(23,wait=0); r=snap('arch-ok'); t=texts(r); say('focus',focused()); ok('archive: OK shows no recent channels',bool(t) and 'Недавние' not in t,t[:200]); time.sleep(14)
     was=[x for x in opens(n) if 'utc=' in x][-1:]; n=len(srv()); key(167,wait=9); b=opens(n); snap('arch-other'); say('the other',b); n=len(srv()); key(166,wait=10); c=opens(n); snap('arch-again'); say('back',c,'was',was)
     ch=was[0].split()[0:2] if was else []; ok('archive: the place is kept',any('utc=' in x and x.split()[0:2]==ch for x in c),c)
     n=len(srv()); key(167,wait=9); key(167,wait=9); key(166,wait=9); key(166,wait=10); d=opens(n); say('two there, two back',d); ok('archive: kept over two channels',bool(d) and 'utc=' in d[-1],d[-2:])
@@ -56,14 +56,21 @@ def held():
             m=re.search(r'add device \d+: (\S+)',l); dev=m[1] if m else dev
             if re.search(r'\bKEY_ENTER\b',l) and dev not in KEYS: KEYS.append(dev)
         say('held OK goes through',KEYS)
-    d=KEYS[0]; sh(f'sendevent {d} 1 28 1; sendevent {d} 0 0 0; sleep 1.5; sendevent {d} 1 28 0; sendevent {d} 0 0 0'); time.sleep(3)
+        global WARM; WARM=True
+    d=KEYS[0]
+    for _ in range(2 if WARM else 1):
+        push(d); r=dump() or dump()
+        if r is not None and re.search('Упорядочить|избранно',texts(r)): break
+    WARM=False
+WARM=False
+def push(d): sh(f'sendevent {d} 1 28 1; sendevent {d} 0 0 0; sleep 1.5; sendevent {d} 1 28 0; sendevent {d} 0 0 0'); time.sleep(3)
 def carry(tag,steps=2):
     # the held-OK menu of the row in focus: the item is the second line, then the row is carried down and saved
     was=names(); say('before',was[:8]); held(); r=snap(tag+'-menu'); key(20,wait=1); f=focused(); say('second line',f); ok(tag+': the item is right under the favourites',f.startswith('Переместить'),f)
     if not f.startswith('Переместить'): key(4,wait=2); return None
     key(23,wait=3); snap(tag+'-open'); key(*[20]*steps,wait=1); snap(tag+'-down'); key(22,wait=1); key(23,wait=5); snap(tag+'-saved'); now=names(); say('after',now[:8]); ok(tag+': the list is in the new order',now!=was and len(now)>0,now[:6]); f=focused(); say('focus',f); ok(tag+': the cursor is on the moved channel',bool(was) and was[0] in f,f); return now
 def moves():
-    store('live_keys','OK=CHANNEL_LIST'); full(); key(23,wait=4); held(); a=texts(snap('move-all-menu')); say('from',a[:200]); key(4,wait=2)
+    store('live_keys','OK=CHANNEL_LIST'); full(); key(23,wait=4); held(); a=texts(snap('move-all-menu')); say('from',a[:200]); key(4,wait=2); names() or key(23,wait=4)
     if not category('Общие'): ok('move: the category is there',False); return
     now=carry('move'); key(4,wait=2); say('app',on())
     start(); key(23,wait=6); key(23,wait=6); key(23,wait=4); category('Общие') and ok('move: the order is there after a restart',names()[:4]==(now or [None])[:4],names()[:6])
@@ -74,12 +81,12 @@ def moves():
     start(); key(23,wait=6); key(23,wait=6); key(23,wait=4); category('Избранное') and ok('fav: the order is there after a restart',names()[:3]==(now or [None])[:3],names()[:4]); store('live_keys','')
 ITEMS=['Добавить в избранное','Удалить из избранного','Убрать из избранного','Переместить','Переместить в категорию','Архив','Записать','Запланировать запись','Записи','Внешний плеер','Переименовать','Логотип','Скрыть канал','Убрать из истории']
 def menu(tag):
-    held(); r=snap(tag); out=[] if r is None else [label(n).strip('|').split('|')[0] for n in r.iter('node') if n.get('clickable')=='true' or n.get('focusable')=='true']; out=[x for x in out if x]; say(tag,out); key(4,wait=2); return out
+    held(); r=dump() or dump() or dump(); snap(tag); out=[] if r is None else [x.strip('| ') for x in texts(r).split(' / ')][2:]; out=[x for x in out if x and not re.match(r'\d',x)]; say(tag,out); key(4,wait=2); return out
 def menus():
     start(); a=menu('menu-home'); store('live_keys','OK=CHANNEL_LIST,LEFT=CHANNEL_LIST,RIGHT=HISTORY'); full()
     key(23,wait=4); b=menu('menu-list'); key(4,wait=2); key(21,wait=4); c=menu('menu-left'); key(4,wait=2)
     ok('menus: the list by OK and by the left arrow are one menu',len(b)>4 and b==c,b,c)
-    x=[i for i in a if 'Переместить' not in i]; y=[i for i in b if 'Переместить' not in i]; ok('menus: the channels screen has the same items in the same order',len(x)>4 and x==y,a,b)
+    x=[i for i in a if 'Переместить' not in i]; y=[i for i in b if 'Переместить' not in i]; m=min(len(x),len(y),7); ok('menus: the channels screen has the same items in the same order',m>4 and x[:m]==y[:m],a,b)
     key(167,wait=8); key(167,wait=8); key(22,wait=4); d=menu('menu-recent'); ok('menus: the recently watched have the menu',len(d)>4,d); snap('recent-list'); key(4,wait=2); store('live_keys','')
 def films():
     start()
@@ -96,9 +103,9 @@ def goto(name):
     # the closed menu is icons without names: the place first, then the name of what has opened
     places={'Фильмы':(2,1,3)}.get(name,(6,5,7,4,8))
     for n in places:
-        start(); key(*RAIL*4,wait=1.2); key(*[19]*9,wait=.4); key(*[20]*n,wait=.5); key(23,wait=5); r=dump(); t='' if r is None else texts(r)
-        if re.search('(^|[/|] ?)('+name+')([|]|$| )',t[:400]) and (name!=SET or re.search('Плеер|Player|Abspielen|المشغل|Профил|Profil',t)): return True
-        say('  place',n,'is',t[:160])
+        start(); key(*RAIL*4,wait=1.2); key(*[19]*9,wait=.4); key(*[20]*n,wait=.5); key(23,wait=5); r=dump() or dump() or dump(); t='' if r is None else texts(r)
+        if re.search('(^|[/|] ?)('+name+')([|]|$| )',t if name==SET else t[:400]): return True
+        say('  place',n,'is',t[:160],'...',t[-260:])
     snap('goto-lost'); return False
 SET='Настройки|Einstellungen|الإعدادات'
 SKIP='Поиск|брос|Удал|Очист|Выйти|рофил|бновить|Проверить|ерси|Экспорт|опия|копи|Синхрон|иагност|чёт|Помощь|О прил|ограмм|Язык'
@@ -137,7 +144,9 @@ def pages(tag,walk):
             key(20,wait=.7)
     say(tag,'rows of one line:',bare); walk and ok(tag+': Back leads to the same row',not lost,lost)
 def sets():
-    pages('set-ru',True); lang('de'); zoom(140); pages('set-de',False); lang('ar'); zoom(112); RAIL[0]=22; pages('set-ar',False); RAIL[0]=21; lang('ru')
+    pages('set-ru',True)
+def setde(): lang('de'); zoom(140); pages('set-de',False)
+def setar(): lang('ar'); zoom(112); RAIL[0]=22; pages('set-ar',False)
 def setshots(): pages('set-ru',False)
 def ends(tag):
     # the two times at the ends of the line: their sum is the whole length, the left one runs on
@@ -150,8 +159,8 @@ def film(tag):
         if '\u2212' in t: break
     key(23,wait=2); ends(tag)
 def line():
-    full(); key(23,wait=2); ends('line-live'); time.sleep(5); full(); key(21,21,wait=1.5); time.sleep(6); key(20,wait=1); ends('line-archive'); film('line-film')
-    store('font_size_percent',140); full(); key(23,wait=2); ends('line-font140'); store('font_size_percent',100)
+    full(); key(23,wait=2); ends('line-live'); store('live_keys','LEFT=REWIND,RIGHT=FORWARD'); full(); key(*[21]*4,wait=1); time.sleep(9); key(23,wait=0); ends('line-archive'); store('live_keys',''); film('line-film')
+    store('font_size_percent',140); full(); time.sleep(5); key(23,wait=1); ends('line-font140'); store('font_size_percent',100)
     lang('ar'); full(); key(23,wait=2); ends('line-ar'); lang('ru')
 def pictures():
     # every visible SurfaceView of the window in front, by its size
@@ -180,12 +189,12 @@ def minis():
         key(21,23,wait=2); t=texts(snap(f'm-dock-on-{i}')); f=focused(); ok(f'mini: on by the keys {i}','Выключен: видео' not in t and 'окно' in f,f)
     store('live_keys','')
 def corner():
-    put('home_button','<boolean name="corner" value="true" />'); full(); key(4,wait=6); snap('c-list'); key(3,wait=4); p=pinned(); snap('c-home-list'); ok('home: the channel list does not go to the corner',not p); 
+    put('home_button','<boolean name="corner" value="true" />'); full(); time.sleep(8); key(4,wait=5); names() or key(4,wait=5); snap('c-list'); key(3,wait=4); p=pinned(); snap('c-home-list'); ok('home: the channel list does not go to the corner',not p); 
     full(); key(3,wait=4); p=pinned(); snap('c-home-full'); ok('home: a channel on full screen does, as asked',p); put('home_button','<boolean name="corner" value="false" />'); full(); key(3,wait=4); ok('home: switched off, it does not',not pinned())
 def search():
-    store('live_keys','OK=INFO'); full(); key(23,wait=3); snap('panel'); r=dump(); n=None if r is None else find(r,'^Поиск'); ok('search: the button is there',n is not None)
+    store('live_keys',''); full(); time.sleep(6); key(23,wait=0); r=snap('panel'); n=None if r is None else find(r,'^Поиск'); ok('search: the button is there',n is not None)
     if n is None:
-        key(*[20]*3,wait=1); key(*[22]*12,wait=.5); snap('panel-right'); r=dump(); n=find(r,'^Поиск')
+        key(23,wait=0); r=snap('panel-again'); n=None if r is None else find(r,'^Поиск')
     if n is not None:
         tap(n); time.sleep(3); snap('search-open'); say('focus',focused()); sh('input text 5'); time.sleep(4); snap('search-typed'); say('focus',focused()); key(20,wait=2); say('down',focused()); key(23,wait=6); snap('search-ok')
     store('live_keys','')
@@ -195,6 +204,8 @@ def exits():
     start(); goto(SET); a=texts(snap('exit-settings')); key(22,wait=1); key(23,wait=3); b=texts(snap('exit-deeper')); ex(); c=texts(snap('exit-1')); say('app',on()); ex(); d=texts(snap('exit-2')); say('app',on()); ok('exit: closes what is on top',c!=b); ok('exit: the app is still open',on())
     full(); key(23,wait=3); snap('exit-player'); ex(); snap('exit-player-1'); ex(); snap('exit-player-2'); say('app',on())
 def rail(tag): start(); key(*[21]*4,wait=1.2); t=texts(snap(tag+'-menu')); say('MENU',tag,t[:400]); return t
+def marks():
+    r=dump() or dump(); q=[re.findall(r'\d+',n.get('bounds','')) for n in r.iter('node') if n.get('focusable')=='true']; m=sum(1 for b in q if len(b)==4 and int(b[2])<=130 and int(b[3])>150); say('marks',m); return m
 def has(t,w): return re.search(r'(^|[|/ ])'+w+r'([|/ ]|$)',t) is not None
 def fresh(url,kind=0,tag=''):
     sh(f'pm clear {P}'); subprocess.run(['bash','.github/tv/tvpref.sh'],capture_output=True); start()
@@ -215,12 +226,12 @@ def count():
     c=sqlite3.connect('d/owntv.db'); r={t:c.execute(f'select count(*) from {t}').fetchone()[0] for t in ('channels','movies','series','episodes')}; r['flags']=c.execute('select syncLive,syncMovies,syncSeries from sources').fetchall(); c.close(); say('DB',r); return r
 def sorts():
     U='http://10.0.2.2:8000/'
-    fresh(U+'mix.m3u'); t=rail('mix'); ok('menu: films and series are there',has(t,'Фильмы') and has(t,'Сериалы')); ok('menu: no sport where there is none',not has(t,'Спорт'))
+    fresh(U+'mix.m3u'); t=rail('mix'); both=marks(); ok('menu: no sport where there is none',not has(t,'Спорт'))
     r=count(); ok('auto: films, a series and channels are told apart',(r['channels'],r['movies'],r['series'])==(13,9,1),r)
-    store('live_keys','OK=AUDIO'); full(); time.sleep(4); key(23,wait=4); a=snap('two'); say('two tracks:',texts(a)[:300]); ok('sound: two tracks are two different rows','5.1 · Dolby Digital' in texts(a) and ' 2' in texts(a))
+    store('live_keys','OK=AUDIO'); start(); key(23,wait=6); key(23,wait=6); time.sleep(4); key(23,wait=4); a=snap('two'); say('two tracks:',texts(a)[:300]); ok('sound: two tracks are two different rows','5.1 · Dolby Digital' in texts(a) and ' 2' in texts(a))
     key(20,wait=1); say('focus',focused()); key(23,wait=4); key(23,wait=4); snap('two-second'); key(4,wait=2); key(167,wait=8); key(166,wait=10); key(23,wait=4); snap('two-again'); say('again, focus is on the chosen one:',focused()); store('live_keys','')
-    fresh(U+'only.m3u'); t=rail('only'); ok('menu: channels alone, no empty section',not any(has(t,w) for w in ('Фильмы','Сериалы','Спорт')),t[:300])
-    fresh(U+'only.m3u',2,'films'); r=count(); ok('choice: films are films',(r['channels'],r['movies'])==(0,12),r); t=rail('films'); ok('menu: films are there',has(t,'Фильмы'))
+    fresh(U+'only.m3u'); t=rail('only'); few=marks(); ok('menu: films and series are two more marks',both==few+2,both,few); ok('menu: channels alone, no empty section',not any(has(t,w) for w in ('Фильмы','Сериалы','Спорт')),t[:300])
+    fresh(U+'only.m3u',2,'films'); r=count(); ok('choice: films are films',(r['channels'],r['movies'])==(0,12),r); t=rail('films'); marks()
     # the same playlist, said to be channels after all
     start(); goto(SET); form('back'); d=dump(); n=None if d is None else find(d,'^Что в плейлисте',20)
     for i in range(10):

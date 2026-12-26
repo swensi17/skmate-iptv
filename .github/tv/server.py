@@ -1,4 +1,4 @@
-import http.server, socketserver, time, os
+import http.server, socketserver, time, os, re
 T0=time.time(); LEN=60.0
 DUD={}; NULL=bytes([0x47,0x1f,0xff,0x10])+bytes([255])*184
 class H(http.server.BaseHTTPRequestHandler):
@@ -25,6 +25,14 @@ class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         t=time.time(); p=self.path.split('?')[0]
         if p.startswith('/dud/'): self.dud(int(p[5:].split('.')[0]),t); return
+        if p.startswith('/movie/'):
+            b=open('film.mp4','rb').read(); g=re.match(r'bytes=(\d+)-(\d*)',self.headers.get('Range') or ''); a=int(g[1]) if g else 0; z=int(g[2]) if g and g[2] else len(b)-1
+            self.send_response(206 if g else 200); self.send_header('Content-Type','video/mp4'); self.send_header('Accept-Ranges','bytes'); self.send_header('Content-Length',str(z+1-a))
+            if g: self.send_header('Content-Range',f'bytes {a}-{z}/{len(b)}')
+            self.end_headers()
+            try: self.wfile.write(b[a:z+1])
+            except OSError: pass
+            return
         if not p.startswith('/live/'):
             try: b=open('.'+p,'rb').read()
             except OSError: self.send_error(404); return
