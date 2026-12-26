@@ -1,0 +1,16 @@
+name: DRM perf
+on: { push: { branches: [ proverka-drm ], paths: [ ".github/workflows/drm-perf.yml" ] } }
+permissions: { contents: read }
+jobs:
+  perf:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { turn: [ 1, 2, 3, 4 ] } }
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci >/dev/null
+      - run: |
+          v="halves whole now was"; [ $((${{ matrix.turn }} % 2)) = 0 ] && v="was now whole halves"
+          CHROME=google-chrome node packages/drm/perf/perf.mjs $(for x in $v; do echo "$x=packages/drm/perf/$x/testing/stand.ts"; done)

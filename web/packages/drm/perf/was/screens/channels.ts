@@ -1,0 +1,139 @@
+import { keyFor } from "../actions";
+import { ALL, FAV, type DrmCategory, type DrmChannel, type DrmProgramme } from "../contract";
+import { clock, share } from "../dom";
+import type { Ctx, Hint, Page, Side } from "../page";
+import { programmePage } from "./programme";
+
+/** A name in a message: what is said about it must fit on the same line. */
+export const brief = (name: string): string => (name.length > 22 ? `${name.slice(0, 21)}…` : name);
+
+export const categoryOf = (ctx: Ctx, key: string): DrmCategory | undefined => {
+  const list = ctx.host.data().categories;
+  const by = (k: string) => list.filter((c) => c.key === k)[0];
+  return by(key) || by(ALL) || list[0];
+};
+
+/** The channel at a place of a category. */
+export function channelAt(ctx: Ctx, cat: DrmCategory | undefined, i: number): DrmChannel | undefined {
+  const all = ctx.host.data().channels;
+  if (!cat) return all[i];
+  return cat.items ? all[cat.items[i] as number] : all[i];
+}
+export const sizeOf = (ctx: Ctx, cat: DrmCategory | undefined): number => (cat && cat.items ? cat.items.length : ctx.host.data().channels.length);
+export function indexIn(ctx: Ctx, cat: DrmCategory | undefined, id: string | null): number {
+  const at = ctx.place(id);
+  return cat && cat.items && at >= 0 ? cat.items.indexOf(at) : at;
+}
+
+/** A programme beside a list: its name, its times, how far it has gone, its story. */
+export function tell(ctx: Ctx, id: string, p: DrmProgramme | null, next: DrmProgramme | null, name: string, put: (s: Side) => void): void {
+  if (!p) { put({ title: name, text: ctx.words.noGuide }); return; }
+  const now = Date.now();
+  const all = Math.round((p.stop - p.start) / 60000);
+  const gone = Math.round((now - p.start) / 60000);
+  const side: Side = {
+    title: p.title,
+    time: `${clock(p.start)} - ${clock(p.stop)} (${p.start <= now && now < p.stop ? `${gone}/` : ""}${all} ${ctx.words.min})`,
+    next: next ? `${clock(next.start)}  ${next.title}` : "",
+  };
+  put(side);
+  ctx.host.details(id, p, (d) => put(Object.assign({}, side, { text: d.text, poster: d.poster })));
+}
+
+/** The hints with the key each action really has now. */
+export function hint(ctx: Ctx, action: Parameters<typeof keyFor>[1], text: string, first?: "left" | "right"): Hint {
+  const k = keyFor(ctx.prefs.get().keys, action, ctx.host.colours);
+  const keys = first && ctx.prefs.get().arrows === "go" ? [first] : [];
+  return { keys: (keys as Hint["keys"]).concat(k ? [k] : []), text };
+}
+
+export function channelsPage(ctx: Ctx, key: string, from?: string | null): Page {
+  const cat = (): DrmCategory | undefined => categoryOf(ctx, key);
+  const at = (i: number): DrmChannel | undefined => channelAt(ctx, cat(), i);
+  const toCategories = (): void => ctx.swap(categoriesPage(ctx, key));
+  const programme = (i: number): void => { const c = at(i); if (c) ctx.open(programmePage(ctx, c, false)); };
+  return {
+    logos: true,
+    title: () => { const c = cat(); return `${ctx.words.channels}. ${ctx.words.category}: ${c ? c.label : ""}`; },
+    count: () => sizeOf(ctx, cat()),
+    start: () => Math.max(0, indexIn(ctx, cat(), from || ctx.host.play().id)),
+    empty: () => { const d = ctx.host.data(); return d.loading ? ctx.words.loading : d.error || (d.playlists.length ? ctx.words.empty : ctx.words.addPlaylist); },
+    fill(i, row) {
+      const c = at(i);
+      if (!c) return;
+      const n = ctx.prefs.get().programme ? ctx.host.now(c.id) : undefined;
+      row.num = String(i + 1); row.name = c.name; row.logo = c.logo || "";
+      row.on = c.id === ctx.host.play().id;
+      row.mark = c.days > 0 ? "•" : "";
+      if (n && n.now) { row.sub = n.now.title; row.part = share(Date.now(), n.now.start, n.now.stop); }
+    },
+    side(i, put) {
+      const c = at(i);
+      if (!c) { put({ title: "" }); return; }
+      const n = ctx.host.now(c.id);
+      tell(ctx, c.id, n ? n.now : null, n ? n.next : null, c.name, put);
+    },
+    hints: () => [
+      { keys: ["back"], text: ctx.words.close }, hint(ctx, "info", ctx.words.about),
+      hint(ctx, "categories", ctx.words.categories, "left"), hint(ctx, "programme", ctx.words.programme, "right"), hint(ctx, "menu", ctx.words.menu),
+    ],
+    ok(i) {
+      const c = at(i);
+      if (!c) { ctx.host.settings("playlists"); return; }
+      const p = ctx.host.play();
+      if (p.id !== c.id || p.archive || p.phase === "failed" || p.phase === "idle") ctx.host.open(c.id, key);
+      ctx.toPicture();
+    },
+    hold(i) {
+      const c = at(i);
+      if (!c) return;
+      const fav = categoryOf(ctx, FAV);
+      const had = !!fav && fav.key === FAV && indexIn(ctx, fav, c.id) >= 0;
+      ctx.host.favorite(c.id);
+      ctx.note(`${brief(c.name)}: ${had ? ctx.words.unfavDone : ctx.words.favDone}`);
+    },
+    left: toCategories,
+    right: programme,
+    act(a, i) {
+      const c = at(i);
+      if (a === "categories") toCategories();
+      else if (a === "programme") programme(i);
+      else if (a === "records") { if (c) ctx.open(programmePage(ctx, c, true)); } else return false;
+      return true;
+    },
+    ids(a, b) { const out: string[] = []; for (let i = a; i <= b; i++) { const c = at(i); if (c) out.push(c.id); } return out; },
+    nameOf: (i) => { const c = at(i); return c ? c.id : ""; },
+    find: (id) => indexIn(ctx, cat(), id),
+  };
+}
+
+export function categoriesPage(ctx: Ctx, key: string): Page {
+  const list = (): readonly DrmCategory[] => ctx.host.data().categories;
+  const find = (k: string): number => { const l = list(); for (let i = 0; i < l.length; i++) if ((l[i] as DrmCategory).key === k) return i; return -1; };
+  const enter = (i: number): void => { const c = list()[i]; if (c) ctx.swap(channelsPage(ctx, c.key)); };
+  return {
+    title: () => ctx.words.categories,
+    count: () => list().length,
+    start: () => Math.max(0, find(key)),
+    empty: () => ctx.words.empty,
+    plain: true,
+    fill(i, row) {
+      const c = list()[i];
+      if (!c) return;
+      row.name = c.label; row.mark = String(sizeOf(ctx, c)); row.on = c.key === ctx.host.play().category;
+    },
+    side(i, put) {
+      const c = list()[i];
+      const names: string[] = [];
+      for (let k = 0; c && k < 12; k++) { const ch = channelAt(ctx, c, k); if (ch) names.push(ch.name); }
+      put({ title: c ? c.label : "", text: names.join("\n") });
+    },
+    hints: () => [{ keys: ["back"], text: ctx.words.close }, { keys: ["ok", "right"], text: ctx.words.channels }, hint(ctx, "menu", ctx.words.menu)],
+    ok: enter,
+    right: enter,
+    left: () => ctx.run("menu"),
+    act(a, i) { if (a !== "list") return false; enter(i); return true; },
+    nameOf: (i) => { const c = list()[i]; return c ? c.key : ""; },
+    find,
+  };
+}
