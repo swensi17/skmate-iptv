@@ -11,7 +11,7 @@ describe("the User-Agent chosen in the settings", () => {
 });
 
 describe("a small window with Samsung's own player chosen (#5312)", () => {
-  const here = (o: Parameters<typeof pageInWindow>[0], headers?: Record<string, string>, tv: Parameters<typeof pageInWindow>[2] = "tizen") => pageInWindow({ small: true, engine: "avplay", ...o }, headers, tv);
+  const here = (o: Partial<Parameters<typeof pageInWindow>[0]>, headers?: Record<string, string>, tv: Parameters<typeof pageInWindow>[2] = "tizen") => pageInWindow({ small: true, engine: "avplay", ...o }, headers, tv);
   it("is left to the page's players, the whole screen is not", () => {
     expect(here({})).toBe(true);
     expect(here({ small: false })).toBe(false);
