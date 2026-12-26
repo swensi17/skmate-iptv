@@ -277,7 +277,8 @@ def hour(minutes=60):
         key(*[166]*8,wait=2.2); key(*[167]*3,wait=2.2); sh('input keyevent 166 166 166 166 166 166'); time.sleep(5)
         key(*[21]*5,wait=1); time.sleep(8); key(*[22]*6,wait=1); time.sleep(4)
         key(23,wait=5); key(*[20]*10,wait=.4); key(*[22]*5,wait=.4); key(*[21]*5,wait=.4); shot(f'h-{n:02d}-guide') if n%4==1 else None; key(4,wait=4)
-        key(223,wait=1); time.sleep(20); key(224,wait=1); key(82,wait=1) if 'mShowingLockscreen=true' in sh('dumpsys window') else None; time.sleep(7)
+        if os.environ.get('TV')=='h7': pass  # the Android 7 emulator itself hangs for good in the fifth sleep, with 2.9.21 as well
+        else: key(223,wait=1); time.sleep(20); key(224,wait=1); key(82,wait=1) if 'mShowingLockscreen=true' in sh('dumpsys window') else None; time.sleep(7)
         p=sh(f'pidof {P}'); say('  after waking on the list') if onlist() else None; m=sh(f'dumpsys meminfo {P} | grep -m1 -E "TOTAL"').split(); a=sh('grep MemAvailable /proc/meminfo').split(); mem.append(int(m[1]) if len(m)>1 and m[1].isdigit() else 0)
         top=on(); say(f'{(time.time()-t0)/60:.0f} min, round {n}: pid',p,'PSS MB',mem[-1]//1024,'free MB',int(a[1])//1024 if len(a)>1 else '?','on top',top); shot(f'h-{n:02d}') if n%4==1 else None
         if p!=pids[-1]:
@@ -289,7 +290,7 @@ def hour(minutes=60):
             key(23,wait=6)
         else: say('  still on the list',focused()[:100])
     ok('hour: rounds done',n>5,n); ok('hour: one run of the app from start to end',lost==0,pids); anr=sh(f"logcat -d -b events | grep -a am_anr | grep {P} | head -3"); ok('hour: it never stopped answering',not anr,anr); half=mem[len(mem)//3:]; ok('hour: memory does not keep growing',len(half)>3 and half[-1]<half[0]*1.25+20000,[x//1024 for x in mem]); store('live_keys','')
-def longhour(): fresh(U+'rich.m3u'); time.sleep(40); hour()
+def longhour(): fresh(U+'rich.m3u'); time.sleep(40); hour(60 if os.environ.get('TV')=='hfull' else 25)
 still(True); sh('wm size 1920x1080; wm density 285'); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(20)
 for f in sys.argv[1].split(','): say('=====',f); part(globals()[f])
 c=sh('logcat -d -b crash'); ok('no crash',P not in c,c[:1500] if P in c else ''); say('RESULT failed:',dec26.bad2 or 'none'); sys.exit(1 if dec26.bad2 else 0)

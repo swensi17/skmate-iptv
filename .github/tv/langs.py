@@ -2,6 +2,8 @@
 from dec26 import *
 import dec26
 T={'de':('de','en-US'),'ar':('ar','en-US'),'hi':('hi','ru-RU'),'pt-rPT':('pt-PT','en-US'),'es-rUS':('es-US','en-US'),'zh-rTW':('zh-TW','en-US'),'pl':('pl','ru-RU'),'device-fr':('','fr-FR'),'ru':('ru','en-US'),'en':('en-US','ru-RU')}
+import os
+q={'langs':'de ar pt-rPT zh-rTW device-fr','langs-b':'hi es-rUS pl ru en'}.get(os.environ.get('TV',''),'de ar zh-rTW device-fr').split(); T={k:T[k] for k in q}
 D=f'/data/data/{P}'
 def words():
     for i in range(4):
