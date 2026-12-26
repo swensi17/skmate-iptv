@@ -1,11 +1,14 @@
 import { PlayFailure, type PlayerEngine, type Source } from "../engine";
 import { playWithSound } from "../autoplay";
-import { elementTracks, type TrackSource } from "../tracks";
+import { LgSubtitles, lgTracks } from "../lgTracks";
+import type { TrackSource } from "../tracks";
 
 /** The TV's own decoder through `<video src>`: the lightest path, and the one that knows the TV's codecs. */
 export class NativeEngine implements PlayerEngine {
   readonly id = "native";
   private video: HTMLVideoElement | null = null;
+  /** What an LG TV tells of the subtitles inside the stream. */
+  private inside: LgSubtitles | null = null;
   /** Takes the listeners of the start in progress off the element. */
   private off: (() => void) | null = null;
 
@@ -17,6 +20,8 @@ export class NativeEngine implements PlayerEngine {
   start(video: HTMLVideoElement, source: Source): Promise<void> {
     this.off?.();
     this.video = video;
+    this.inside?.stop();
+    this.inside = new LgSubtitles(video);
     return new Promise<void>((resolve, reject) => {
       let toStart: (() => void) | null = null;
       const off = () => {
@@ -26,7 +31,7 @@ export class NativeEngine implements PlayerEngine {
         if (toStart) video.removeEventListener("loadedmetadata", toStart);
         if (this.off === off) this.off = null;
       };
-      const onPlaying = () => { off(); resolve(); };
+      const onPlaying = () => { off(); this.inside?.playing(); resolve(); };
       // An old TV engine reports the emptied element of the channel left a moment ago as an error after the new address
       // is set; by then the element has no error of its own, and that one is not this stream's failure.
       const onError = () => { if (!video.error) return; off(); reject(new PlayFailure(this.id, "error", String(video.error.code))); };
@@ -46,13 +51,15 @@ export class NativeEngine implements PlayerEngine {
     });
   }
 
-  /** The element's own lists: `textTracks`, and `audioTracks` where the browser or the TV has it. */
+  /** The element's own lists: `textTracks`, and `audioTracks` where the browser or the TV has it; on LG the subtitles inside the stream too. */
   tracks(): TrackSource | null {
-    return this.video ? elementTracks(this.video) : null;
+    return this.video && this.inside ? lgTracks(this.video, this.inside) : null;
   }
 
   stop(): void {
     this.off?.();
+    this.inside?.stop();
+    this.inside = null;
     const v = this.video;
     this.video = null;
     if (!v) return;

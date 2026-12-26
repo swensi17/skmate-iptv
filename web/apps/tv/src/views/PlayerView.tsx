@@ -16,7 +16,7 @@ import {
 } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
 import { useLogoTint } from "./logoTint";
-import { fetchRenditions, defaultZoom, itemPrefs, showAudioTile, type TrackOption, showSubtitleTile, streamWarmer, WARM_NEXT_MS, type ZoomMode } from "@skmate/player";
+import { fetchRenditions, LG_SUBTITLE_BASE, defaultZoom, itemPrefs, showAudioTile, type TrackOption, showSubtitleTile, streamWarmer, WARM_NEXT_MS, type ZoomMode } from "@skmate/player";
 import { focusFirst, haptic, Icon, isBack, Presence, type IconName } from "@skmate/ui";
 import { t } from "../i18n";
 import { canExit, detectPlatform, exitApp, remoteKey, type RemoteKey } from "../platform";
@@ -775,11 +775,13 @@ export function PlayerView(p: Props) {
   // The TV's own decoder tells no audio tracks (Chromium keeps audioTracks behind a flag): the master playlist does.
   // Asked for with the buttons on screen, not beside every picture: it is one more connection, and a provider that
   // allows one cut the picture for it.
+  /** Only the subtitles an LG TV found inside the stream; the ones the playlist names are switched by hls.js. */
+  const tvSubs = tracks.subs.length > 0 && tracks.subs.every((x) => x.id >= LG_SUBTITLE_BASE);
   const soundAsked = shown && step === "tiles";
   useEffect(() => {
     if (!soundAsked) return;
     // Any address, not only one ending in .m3u8 (#822): the start of the answer tells whether it is a playlist.
-    if (state !== "playing" || engine !== "native" || (tracks.audio.length > 1 && tracks.subs.length > 0)) return;
+    if (state !== "playing" || engine !== "native" || (tracks.audio.length > 1 && tracks.subs.length > 0 && !tvSubs)) return;
     let live = true;
     fetchRenditions(target.url, target.headers).then((found) => { if (!live) return; if (found.audio.length > 1) setRenditions(found.audio); if (found.subs.length > 0) setSubRenditions(found.subs); }).catch(() => undefined);
     return () => { live = false; };
@@ -799,7 +801,8 @@ export function PlayerView(p: Props) {
     setPendingSub(null);
   }, [pendingSub, engine, tracks.subs]);
   const audioList = tracks.audio.length > 1 ? tracks.audio : renditions;
-  const subList = tracks.subs.length > 0 ? tracks.subs : engine === "native" ? subRenditions : [];
+  const hlsSubs = engine === "native" && subRenditions.length > 0 && (tracks.subs.length === 0 || tvSubs);
+  const subList = hlsSubs ? subRenditions : tracks.subs;
   // Samsung, a stream the page's decoder plays without telling its sound (no HLS playlist to read): AVPlay can.
   // Any stream, HLS included (#917): a second sound muxed into the picture's own stream is listed by no playlist and
   // switched by neither the page's decoder nor hls.js; Samsung's own player can.
@@ -1378,7 +1381,7 @@ export function PlayerView(p: Props) {
             setDialog(null);
             if (dialog !== "audio") {
               selectSubtitle(x);
-              if (tracks.subs.length > 0) return;
+              if (!hlsSubs) return;
               try { localStorage.setItem(hlsSubsKey, "1"); } catch { /* not remembered */ }
               setPendingSub({ track: x }); setEngineOverride("hls"); // the TV's decoder cannot switch them: hls.js can
               return;
