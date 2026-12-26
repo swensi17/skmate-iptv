@@ -19,13 +19,19 @@ class BufferingWatchTest {
     /** Said again a second later, it moved the reconnect a second further each time, and the channel never opened. */
     @Test
     fun `the reconnect it asks for is left to happen`() {
-        val said = (1..60).filter { watch.isStuck(it * 1_000L, loading = true, percent = 40f, shown = 12) }
+        val said = (1..60).filter { watch.isStuck(it * 1_000L, loading = true, buffered = 40f, shown = 12) }
         assertEquals(listOf(21, 41), said)
     }
 
     @Test
     fun `a slow connection is left alone`() {
         assertNull(firstStuck(90, percent = { it / 3f }, shown = { 12 }))
+    }
+
+    /** The system player says it in milliseconds: a second of video in ten, and then nothing more. */
+    @Test
+    fun `a buffer that grew and stopped is noticed`() {
+        assertEquals(50, firstStuck(90, percent = { minOf(it / 10, 3) * 1_000f }, shown = { 12 }))
     }
 
     @Test

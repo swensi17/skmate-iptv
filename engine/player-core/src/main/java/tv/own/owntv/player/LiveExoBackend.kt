@@ -84,6 +84,9 @@ internal class LiveExoBackend(
     @Volatile private var bytes = AtomicLong(0L)
     val receivedBytes: Long get() = bytes.get()
 
+    /** How much is ready to play ahead of the picture. Unlike [receivedBytes], a playlist asked for again adds nothing. */
+    val bufferedMs: Long get() = player?.totalBufferedDuration ?: 0L
+
     /** The video decoder ExoPlayer picked, for the problem report ("c2.amlogic.avc.decoder"). */
     var decoderName: String? = null
         private set
