@@ -1093,7 +1093,7 @@ class LivePreviewEngine(
         // Not while the channel opens: the probe is a second connection, and many providers allow one.
         main.removeCallbacks(fieldsRun)
         // The look at the stream is one more viewing to a provider that counts them: only for a channel that is watched.
-        val personal = currentUrl?.let(ChannelWarmer::isPersonal) == true
+        val personal = currentUrl?.let(tv.own.owntv.core.live.PersonalAddress::isPersonal) == true
         if (!onExo) main.postDelayed(fieldsRun, if (personal) FIELDS_AFTER_PERSONAL_MS else FIELDS_AFTER_MS)
         if (!_pictureShown.value) { main.removeCallbacks(markShown); main.postDelayed(markShown, FIRST_FRAME_DRAW_MS) }
     }

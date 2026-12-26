@@ -3,6 +3,7 @@ package tv.own.owntv.core.live
 import android.util.Log
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.core.model.SourceType
 
 /** What is known about one playlist's stream limit, and how it came to be known. */
 data class ConnectionLimit(
@@ -86,13 +87,22 @@ class ConnectionLimits(
             // again next time it is asked rather than frozen at today's answer.
             return ConnectionLimit(streams = reported, measured = false, measuredAt = 0, atLeast = false)
         }
+        // Unasked, never by the viewer's own login or key: up to four streams at once is what a provider that counts
+        // them stops the picture for. Re-test in the playlist's settings still measures it.
+        if (!force && source.type == SourceType.STALKER) return known(source)
         val urls = channels.urlsFor(source)
+        if (!force && urls.any(PersonalAddress::isPersonal)) {
+            Log.i(TAG, "source ${source.id} has personal addresses, not measured unasked")
+            return known(source)
+        }
         if (urls.isEmpty()) {
             // Nothing playable to measure with. Recorded as attempted so it is not retried forever,
             // and left unknown rather than guessed at.
             Log.i(TAG, "no playable channels for source ${source.id}")
             return store(source.id, ConnectionProbeResult.Unknown)
         }
+        // Noted before the streams open: a run cut short is not started over at the next launch.
+        if (!force) sourceDao.updateProbedConnections(source.id, 0, System.currentTimeMillis())
         val result = probe.measure(
             channels = { index -> urls.getOrNull(index) },
             userAgent = source.userAgent,
