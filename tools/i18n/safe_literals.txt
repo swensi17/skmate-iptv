@@ -671,6 +671,7 @@
 1	empty	app/src/main/java/tv/own/owntv/features/recordings/RecordingsViewModel.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/recovery/LowStorage.kt	room.probe
 1	technical	app/src/main/java/tv/own/owntv/features/recovery/NoSpaceActivity.kt	FunctionNaming
+1	technical	app/src/main/java/tv/own/owntv/features/recovery/RecoveryButton.kt	FunctionNaming
 14	technical	app/src/main/java/tv/own/owntv/features/remote/OwnTelegramBot.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/remote/OwnTelegramBot.kt	$API$t/$method
 1	technical	app/src/main/java/tv/own/owntv/features/remote/OwnTelegramBot.kt	$method failed: ${it.javaClass.simpleName}
