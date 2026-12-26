@@ -23,6 +23,11 @@ KNOWN = {
     "com.pierfrancescosoffritti.androidyoutubeplayer:core": "MIT",
 }
 
+# Drawings that come with the app and are not a dependency: their licences ask for the author to be named.
+ASSETS = [
+    "| Solar icon set by 480 Design, https://github.com/480-Design/Solar-Icon-Set | broken style, drawn in code | CC-BY-4.0 |",
+]
+
 
 def licence(a: dict) -> str:
     key = f"{a['groupId']}:{a['artifactId']}"
@@ -48,7 +53,7 @@ def render() -> str:
     ]
     for a in sorted(artifacts, key=lambda x: (x["groupId"], x["artifactId"])):
         lines.append(f"| `{a['groupId']}:{a['artifactId']}` | {a['version']} | {licence(a)} |")
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines + ASSETS) + "\n"
 
 
 def main() -> int:
@@ -60,7 +65,7 @@ def main() -> int:
         print("THIRD_PARTY_LICENSES.md is up to date")
         return 0
     OUT.write_text(text)
-    print(f"wrote {OUT.name} ({text.count(chr(10)) - 7} components)")
+    print(f"wrote {OUT.name} ({text.count(chr(10)) - 7 - len(ASSETS)} components)")
     return 0
 
 

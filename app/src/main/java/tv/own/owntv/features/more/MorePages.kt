@@ -651,8 +651,6 @@ internal fun AboutPage(vm: MoreCountsViewModel, entry: FocusRequester) {
         line()
         // The disclaimer as one paragraph, no heading.
         Text(stringResource(R.string.about_disclaimer), style = stageText(17, 500), color = StageColors.Muted, modifier = Modifier.padding(start = AboutInset, end = AboutInset, top = 18.mpx))
-        // The licence of the marks asks for their author to be named.
-        Text(ICON_CREDIT, style = stageText(16, 500), color = StageColors.Dim, modifier = Modifier.padding(start = AboutInset, end = AboutInset, top = 12.mpx))
     }
     if (showUpdate) {
         UpdateDialog(onDismiss = { showUpdate = false }, checkOnOpen = true)
@@ -661,8 +659,6 @@ internal fun AboutPage(vm: MoreCountsViewModel, entry: FocusRequester) {
 
 /** A line of the settings sheet that opens one of More's own pages. */
 internal class SettingsExtra(val icon: OwnTVIcon, val title: String, val mark: String? = null, val onClick: () -> Unit)
-
-private const val ICON_CREDIT = "Icons: Solar by 480 Design, CC BY 4.0"
 
 /** The author's name on GitHub, Telegram and X. */
 private const val SOCIAL_HANDLE = "swensi17"

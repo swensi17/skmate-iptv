@@ -263,3 +263,4 @@ Do not edit by hand. SkMate IPTV itself is GPL-3.0-or-later; see LICENSE and NOT
 | `org.jspecify:jspecify` | 1.0.0 | Apache-2.0 |
 | `org.videolan.android:libvlc-all` | 3.7.7 | https://www.gnu.org/licenses/old-licenses/lgpl-2.1.en.html |
 | `uz.skmate.iptv:libmpv` | 2026.10.4 | GPL-3.0-or-later (binaries: mpv, FFmpeg), MIT (wrapper); source: libmpv/ |
+| Solar icon set by 480 Design, https://github.com/480-Design/Solar-Icon-Set | broken style, drawn in code | CC-BY-4.0 |
