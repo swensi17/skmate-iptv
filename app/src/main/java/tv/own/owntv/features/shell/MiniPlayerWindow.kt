@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import tv.own.owntv.MainActivity
 import tv.own.owntv.core.player.MiniPlayerPosition
 import tv.own.owntv.core.player.MiniPlayerSize
 import tv.own.owntv.features.shell.components.TvBoxPanels
@@ -143,3 +144,16 @@ private const val FAR_PART = 8
 
 /** The gap between the docked picture and the edges, dp. */
 private const val MINI_GAP = 24
+
+/**
+ * Home may shrink the picture into the system's corner window only while it is on full screen ([full]). Taken back as
+ * the player leaves the screen: left standing, Home shrank the channel list itself after any channel had been watched.
+ */
+@Suppress("FunctionNaming")
+@Composable
+internal fun HomeShrinks(activity: MainActivity?, full: Boolean) {
+    DisposableEffect(activity, full) {
+        activity?.pipEligible = full
+        onDispose { activity?.pipEligible = false }
+    }
+}

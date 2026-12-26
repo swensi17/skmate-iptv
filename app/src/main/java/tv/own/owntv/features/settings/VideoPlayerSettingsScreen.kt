@@ -1695,14 +1695,12 @@ internal fun VideoPlayerGroupRows(
         KeyedSettingRow(
             icon = OwnTVIcon.LIVE_TV,
             title = stringResource(R.string.settings_number_per_category),
-            desc = stringResource(R.string.settings_number_per_category_desc),
             value = SettingValue.Switch(tv.own.owntv.ui.theme.NumberingPrefs.perCategory),
             onClick = { tv.own.owntv.ui.theme.NumberingPrefs.toggle() },
         )
         KeyedSettingRow(
             icon = OwnTVIcon.LIVE_TV,
             title = stringResource(R.string.settings_home_corner),
-            desc = stringResource(R.string.settings_home_corner_desc),
             value = SettingValue.Switch(tv.own.owntv.ui.theme.HomePrefs.corner),
             onClick = { tv.own.owntv.ui.theme.HomePrefs.toggle() },
         )
@@ -2832,7 +2830,7 @@ fun SubtitleStylePage(onBack: () -> Unit, modifier: Modifier = Modifier) {
         val custom = stringResource(R.string.settings_subtitle_customize)
         val customValue = SettingValue.Switch(enabled)
         StageSettingRow(
-            icon = OwnTVIcon.SUBTITLE, title = custom, desc = stringResource(R.string.settings_subtitle_customize_off),
+            icon = OwnTVIcon.SUBTITLE, title = custom, desc = null,
             value = customValue, onClick = { vm.setSubtitleStyleEnabled(!enabled) },
             help = settingHelp(null, custom, stringResource(R.string.settings_subtitle_customize_description), customValue, pinnable = false),
             modifier = Modifier.focusRequester(first),

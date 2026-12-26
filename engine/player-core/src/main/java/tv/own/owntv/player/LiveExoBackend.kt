@@ -79,7 +79,10 @@ internal class LiveExoBackend(
 
     /** The stream was opened as HLS after the progressive readers did not recognise it. */
     private var triedHls = false
-    private val bytes = AtomicLong(0L)
+
+    /** What this open has received. A new one for every open: the last bytes of the channel being left still arrive. */
+    @Volatile private var bytes = AtomicLong(0L)
+    val receivedBytes: Long get() = bytes.get()
 
     /** The video decoder ExoPlayer picked, for the problem report ("c2.amlogic.avc.decoder"). */
     var decoderName: String? = null
@@ -87,12 +90,12 @@ internal class LiveExoBackend(
 
     val active: Boolean get() = player != null && url != null
 
-    private val transfer = object : TransferListener {
+    private fun transferInto(count: AtomicLong) = object : TransferListener {
         override fun onTransferInitializing(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) = Unit
         override fun onTransferStart(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) = Unit
         override fun onTransferEnd(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) = Unit
         override fun onBytesTransferred(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean, bytesTransferred: Int) {
-            bytes.addAndGet(bytesTransferred.toLong())
+            count.addAndGet(bytesTransferred.toLong())
         }
     }
 
@@ -170,7 +173,7 @@ internal class LiveExoBackend(
         this.mime = mimeHint
         triedHls = mimeHint == MimeTypes.APPLICATION_M3U8
         decoderName = null
-        bytes.set(0L)
+        bytes = AtomicLong(0L)
         warm(userAgent, headers, bufferMs, softwareFirst, lowSpec, tunneled)
         val p = player ?: return
         this.surface = surface
@@ -217,7 +220,7 @@ internal class LiveExoBackend(
         val data = OkHttpDataSource.Factory(streamingHttp.client)
             .setUserAgent(userAgent)
             .setDefaultRequestProperties(headers)
-            .setTransferListener(transfer)
+            .setTransferListener(transferInto(bytes))
         return when (Util.inferContentTypeForUriAndMimeType(Uri.parse(url), mimeHint)) {
             C.CONTENT_TYPE_HLS -> HlsMediaSource.Factory(data)
                 .setExtractorFactory(DefaultHlsExtractorFactory(TS_FLAGS, true))
@@ -340,10 +343,20 @@ internal class LiveExoBackend(
     val audioFormat: Format? get() = player?.audioFormat
 
     /** The sound tracks as the player panel lists them; the id is the track's place in this list. */
-    fun audioTracks(): List<TrackOption> = audioRefs().mapIndexed { i, (group, track) ->
-        val f = group.getTrackFormat(track)
-        val label = f.label ?: f.language?.let { java.util.Locale.forLanguageTag(it).displayLanguage.ifEmpty { it } }
-        TrackOption(label ?: "${i + 1}", i, group.isTrackSelected(track), lang = f.language, playable = group.isTrackSupported(track))
+    fun audioTracks(): List<TrackOption> {
+        val refs = audioRefs()
+        val formats = refs.map { (group, track) -> group.getTrackFormat(track) }
+        val names = SoundTrackText.distinct(
+            formats.map { f -> f.label ?: f.language?.let { java.util.Locale.forLanguageTag(it).displayLanguage.ifEmpty { it } } },
+        )
+        return refs.mapIndexed { i, (group, track) ->
+            val f = formats[i]
+            TrackOption(
+                names[i], i, group.isTrackSelected(track), lang = f.language, typeIndex = i,
+                playable = group.isTrackSupported(track),
+                detail = SoundTrackText.detail(f.sampleMimeType, f.channelCount),
+            )
+        }
     }
 
     fun selectAudio(id: Int) {

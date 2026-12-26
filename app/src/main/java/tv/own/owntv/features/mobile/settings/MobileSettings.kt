@@ -73,7 +73,7 @@ private fun AdultRow(live: LiveViewModel) {
     MobileRow(
         stringResource(if (locked) R.string.live_adult_open else R.string.live_adult_close),
         { if (locked) asking = true else live.lockAdult() },
-        line = if (locked) stringResource(R.string.live_adult_open_hint) else null, icon = OwnTVIcon.EYE_OFF,
+        icon = OwnTVIcon.EYE_OFF,
     )
     if (asking) {
         PinSheet(

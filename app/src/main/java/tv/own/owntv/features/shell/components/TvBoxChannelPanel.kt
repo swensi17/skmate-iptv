@@ -220,7 +220,12 @@ fun TvBoxChannelPanel(
         runCatching { firstFocus.requestFocus() }
     }
     // Back from the categories: the channel being watched again, not wherever the list was left.
-    LaunchedEffect(active) { if (active && channels.any { it.id == currentId }) focusedId = currentId }
+    // Back from a channel's menu: that channel, wherever it stands now.
+    val menuOpen = remember { booleanArrayOf(false) }
+    LaunchedEffect(active) {
+        if (active && !menuOpen[0] && channels.any { it.id == currentId }) focusedId = currentId
+        if (active) menuOpen[0] = false
+    }
     LaunchedEffect(channels, active) {
         // Only scroll when the focused row is off screen: the list re-emits as programmes load.
         // A list that no longer holds the focused channel is another one: its rows on screen say nothing.
@@ -506,6 +511,7 @@ fun TvBoxChannelPanel(
                             onFocus = onFocus,
                             onClick = { onSelect(ch) },
                             onLongClick = {
+                                menuOpen[0] = onChannelMenu != null
                                 onChannelMenu?.invoke(ch) ?: run { sideFor = ch; inSide = true; sideRefocus++ }
                             },
                             logosOnly = threeColumns && inSide,
@@ -690,6 +696,7 @@ fun TvBoxChannelPanel(
                 { ch ->
                     inSide = false
                     if (!threeColumns) sideFor = null
+                    menuOpen[0] = true
                     open(ch)
                 }
             },

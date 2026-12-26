@@ -78,13 +78,13 @@ import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.i18n.SupportedLocales
 import tv.own.owntv.features.mobile.kit.MobileList
+import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.kit.wholeRow
 import tv.own.owntv.features.settings.LanguageSettingsViewModel
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.LocalMainFontFamily
 import tv.own.owntv.ui.theme.MotionPrefs
 import tv.own.owntv.ui.theme.StageColors
-import tv.own.owntv.ui.theme.liveAccent
 
 /**
  * The phone's first page: the wordmark and the language, a picture, what the app is, and the two ways on
@@ -266,7 +266,7 @@ private const val FLING_PX = 1500f
 
 @Composable
 private fun LanguageRow(name: String, line: String, selected: Boolean, onClick: () -> Unit) {
-    val accent = liveAccent
+    val accent = mobileAccent
     Row(
         Modifier.wholeRow().fillMaxWidth().heightIn(min = 60.dp).clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -287,7 +287,7 @@ private fun LanguageRow(name: String, line: String, selected: Boolean, onClick: 
 /** A TV outline with a play sign on a stand, drawn in the accent colour and scaled to [width]. */
 @Composable
 private fun TvPicture(width: Dp) = Column(horizontalAlignment = Alignment.CenterHorizontally) {
-    val accent = liveAccent
+    val accent = mobileAccent
     val stroke = width * 0.032f
     Box(
         Modifier.size(width = width, height = width * 0.63f).border(stroke, accent, RoundedCornerShape(width * 0.055f)),
@@ -311,7 +311,7 @@ private fun TvPicture(width: Dp) = Column(horizontalAlignment = Alignment.Center
 
 @Composable
 private fun PillButton(label: String, filled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val accent = liveAccent
+    val accent = mobileAccent
     Box(
         modifier
             .fillMaxWidth()

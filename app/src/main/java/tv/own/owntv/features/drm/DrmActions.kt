@@ -28,6 +28,12 @@ internal class DrmHands(
     val ready: () -> Unit,
     val failed: (String) -> Unit,
     val leave: () -> Unit,
+    /** What the picture does now, whether there is a page to tell or not. */
+    val playing: (DrmPlay) -> Unit,
+    /** A page of the design stands over the picture, or nothing does. */
+    val open: (Boolean) -> Unit,
+    /** The page has its lists: the keys mean something to it. */
+    val listed: () -> Unit,
     /** The design was used before its settings were written down: it opens as it did in 2.9.20. */
     val known: Boolean,
 )

@@ -42,6 +42,14 @@ internal class DrmGuide(private val vm: LiveViewModel, private val channel: (Lon
 
     private var hoursOf = 0
 
+    /** The page went off the memory: what was read for its lists goes too, and a new one asks for its rows anew. */
+    fun rest() {
+        listOf(dayJob, gridJob).forEach { it?.cancel() }
+        wanted.value = emptyList()
+        day = null
+        hours.clear()
+    }
+
     private suspend fun nowOf(list: List<ChannelEntity>): Map<Long, Pair<DrmProgramme?, DrmProgramme?>> {
         val found = vm.nowAndNext(list)
         val playing = vm.previewChannel.value?.id

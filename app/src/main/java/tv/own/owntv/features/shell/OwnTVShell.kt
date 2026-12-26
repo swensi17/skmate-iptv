@@ -2165,7 +2165,7 @@ fun OwnTVShell(
         val isFull = playerMode == PlayerMode.FULLSCREEN
         val pipActivity = tv.own.owntv.MainActivity.from(androidx.compose.ui.platform.LocalContext.current)
         val pipActive = pipActivity?.inPip == true
-        androidx.compose.runtime.SideEffect { pipActivity?.pipEligible = isFull }
+        HomeShrinks(pipActivity, isFull)
         // TV-box look: full screen grows out of the channels screen's preview (and shrinks back into it on
         // Back), by laying the picture out at the in-between size — a SurfaceView ignores layer scaling.
         // Smooth (the default): the picture opens out of the preview like a curtain, black while it moves (see
@@ -2405,7 +2405,7 @@ fun OwnTVShell(
                               val on = overlayProgrammes[ch.id]
                               tv.own.owntv.player.TvBoxRecent(
                                   ch.id, ch.name, ch.displayLogoUrl, on?.title, on?.startMs ?: 0L, on?.stopMs ?: 0L,
-                              ) { liveVm.playPicked(ch) }
+                              ) { liveVm.returnTo(ch) }
                           }
                       },
                   ) {
@@ -2434,7 +2434,7 @@ fun OwnTVShell(
                             (railHasFocus && playerMode == PlayerMode.FULLSCREEN) || menuPending,
                         onChannelUp = zap?.let { z -> { z(-1) } },
                         onChannelDown = zap?.let { z -> { z(1) } },
-                        onOpenChannelList = { showChannelList = true }
+                        onOpenChannelList = { liveVm.listOfPlaying(); showChannelList = true }
                             .takeIf { isTunedLive && zapChannels.isNotEmpty() },
                         // Live channels only, and only once Multiview is switched on: the channel on screen
                         // becomes tile 1 and the grid takes over. Everything it needs is already tuned.
@@ -2666,7 +2666,7 @@ fun OwnTVShell(
                             playlistMarks = overlayPlaylistMarks,
                             title = zapOverlayTitle,
                             showNumbers = directTuneEnabled,
-                            onSelect = { liveVm.ensurePlaying(it); showChannelList = false },
+                            onSelect = { liveVm.returnTo(it); showChannelList = false },
                             onDismiss = { showChannelList = false },
                             onOpenCategories = { liveVm.showCategories() },
                             modifier = Modifier.fillMaxSize(),
@@ -2675,21 +2675,10 @@ fun OwnTVShell(
                 }
                 // Right — recently watched, to hop straight back to the previous channel.
                 if (showHistoryList && isLiveChannel && historyChannels.isNotEmpty() && TvBoxNav) {
-                    val playingGuide by liveVm.zapGuide.collectAsStateWithLifecycle()
-                    HistoryPanelEnter(liveVm, onClose = { showHistoryList = false }) {
-                    tv.own.owntv.features.shell.components.TvBoxChannelPanel(
-                        channels = historyChannels,
-                        currentId = previewChannel?.id,
-                        title = stringResource(R.string.content_category_recently_watched),
-                        nowProgrammes = overlayProgrammes,
-                        scheduleFor = liveVm::scheduleFor,
-                        playingGuide = playingGuide,
-                        watchedAt = historyWatchedAt,
-                        onSelect = { liveVm.returnTo(it); showHistoryList = false },
-                        onDismiss = { showHistoryList = false },
-                        modifier = Modifier.fillMaxSize(),
+                    TvBoxHistoryPanel(
+                        liveVm, historyChannels, previewChannel?.id, overlayProgrammes, historyWatchedAt,
+                        onClose = { showHistoryList = false },
                     )
-                    }
                 } else if (showHistoryList && isLiveChannel && historyChannels.isNotEmpty()) {
                     tv.own.owntv.features.shell.components.ChannelListOverlay(
                         channels = historyChannels,
@@ -2702,7 +2691,7 @@ fun OwnTVShell(
                         title = stringResource(R.string.content_category_recently_watched),
                         showNumbers = directTuneEnabled,
                         alignEnd = true,
-                        onSelect = { liveVm.playPicked(it); showHistoryList = false },
+                        onSelect = { liveVm.returnTo(it); showHistoryList = false },
                         onDismiss = { showHistoryList = false },
                         modifier = Modifier.fillMaxSize(),
                     )

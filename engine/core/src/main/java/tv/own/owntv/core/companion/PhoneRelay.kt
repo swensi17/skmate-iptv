@@ -85,6 +85,23 @@ object PhoneRelay {
         return null
     }
 
+    /**
+     * A new code, however long the service stays out of reach. A TV just switched on has no network for its first
+     * seconds and every try is refused at once, so the next ones follow closely and only then get rarer.
+     */
+    suspend fun codeOnceReachable(client: okhttp3.OkHttpClient, onMiss: () -> Unit): Code = withContext(Dispatchers.IO) {
+        codeOnceReachable(onMiss) { plain -> post(client, plain, "new", JSONObject()) }
+    }
+
+    internal suspend fun codeOnceReachable(onMiss: () -> Unit, ask: suspend (plain: Boolean) -> Pair<Int, JSONObject?>): Code {
+        var pause = FIRST_PAUSE_MS
+        while (true) {
+            newCode(onMiss, ask)?.let { return it }
+            delay(pause)
+            pause = (pause * 2).coerceAtMost(LAST_PAUSE_MS)
+        }
+    }
+
     private fun codeOf(answer: Pair<Int, JSONObject?>, plain: Boolean, now: Long): Code? {
         val json = answer.second?.takeIf { answer.first == HttpURLConnection.HTTP_OK } ?: return null
         val code = json.optString("code").ifEmpty { return null }
@@ -252,6 +269,8 @@ object PhoneRelay {
     private const val ANSWER_MS = 7_000L
     private const val ROUNDS = 2
     private const val ROUND_PAUSE_MS = 1_500L
+    private const val FIRST_PAUSE_MS = 2_000L
+    private const val LAST_PAUSE_MS = 30_000L
 
     /** Longer than the service holds a wait (25 s). */
     private const val HOLD_MS = 45_000L

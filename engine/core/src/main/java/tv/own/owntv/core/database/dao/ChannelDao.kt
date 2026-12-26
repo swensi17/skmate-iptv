@@ -435,6 +435,13 @@ interface ChannelDao {
     fun observeCatchupCount(sourceIds: List<Long>): Flow<Int>
 
     // --- Search (FTS4) ---
+    /** Whether any channel's name answers [query], an FTS expression. */
+    @Query(
+        "SELECT EXISTS(SELECT 1 FROM channels WHERE sourceId IN (:sourceIds) " +
+            "AND id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :query))",
+    )
+    suspend fun anyNamed(sourceIds: List<Long>, query: String): Boolean
+
     @Query(
         "SELECT * FROM channels WHERE sourceId IN (:sourceIds) " +
             "AND id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :query) ORDER BY name ASC",

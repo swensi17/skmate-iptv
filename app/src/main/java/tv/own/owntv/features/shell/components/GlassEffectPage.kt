@@ -180,7 +180,7 @@ internal fun GlassBackgroundPage(
         StageSettingRow(
             icon = OwnTVIcon.LAYERS,
             title = glassTitle,
-            desc = stringResource(R.string.settings_line_glass_switch),
+            desc = null,
             value = SettingValue.Switch(glassOn),
             onClick = onToggleGlass,
             help = SettingHelp(glassTitle + dotSeparator() + previewTitle, glassHelp, hints = okHints, extra = preview),

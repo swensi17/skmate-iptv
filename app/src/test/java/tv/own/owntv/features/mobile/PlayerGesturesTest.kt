@@ -1,4 +1,4 @@
-@file:Suppress("LongParameterList")
+@file:Suppress("LongParameterList", "MaxLineLength")
 
 package tv.own.owntv.features.mobile
 
@@ -16,14 +16,15 @@ class PlayerGesturesTest {
     private val w = 1000f
     private val h = 500f
 
-    private fun drag(x: Float, y: Float, dx: Float, dy: Float, canZap: Boolean = true, full: Boolean = true) =
-        PlayerGestures.dragFor(x, y, dx, dy, w, h, full, canZap)
+    private fun drag(x: Float, y: Float, dx: Float, dy: Float, canZap: Boolean = true, full: Boolean = true, onAir: Boolean = false) =
+        PlayerGestures.dragFor(x, y, dx, dy, w, h, full, canZap, onAir)
 
     @Test fun `edges set brightness and volume, the middle switches channels`() {
         assertEquals(PlayerDrag.BRIGHTNESS, drag(100f, 250f, 2f, -20f))
         assertEquals(PlayerDrag.VOLUME, drag(900f, 250f, 2f, 20f))
         assertEquals(PlayerDrag.CHANNEL, drag(500f, 250f, 2f, -20f))
         assertNull("a film has no next channel", drag(500f, 250f, 2f, -20f, canZap = false))
+        assertEquals("but it is put away", PlayerDrag.MINIMISE, drag(500f, 250f, 2f, 20f, canZap = false))
     }
 
     @Test fun `a phone held sideways either way keeps the picture turned by itself`() {
@@ -37,17 +38,30 @@ class PlayerGesturesTest {
         assertEquals(PlayerDrag.SEEK, drag(900f, 250f, -30f, 5f))
     }
 
+    @Test fun `sideways switches a channel on air and winds the archive`() {
+        assertEquals(PlayerDrag.CHANNEL_SIDEWAYS, drag(500f, 250f, 30f, 5f, onAir = true))
+        assertEquals(PlayerDrag.CHANNEL_SIDEWAYS, drag(500f, 250f, 30f, 5f, full = false, onAir = true))
+        assertEquals("the archive", PlayerDrag.SEEK, drag(500f, 250f, 30f, 5f))
+        assertNull("the system's Back", drag(10f, 250f, 30f, 5f, onAir = true))
+        assertNull(drag(990f, 250f, -30f, 5f))
+        assertEquals("a film winds everywhere", PlayerDrag.SEEK, drag(500f, 250f, 30f, 0f, canZap = false, full = false))
+        assertEquals(1, PlayerGestures.sidewaysStep(200f, w))
+        assertEquals(-1, PlayerGestures.sidewaysStep(-200f, w))
+        assertEquals(0, PlayerGestures.sidewaysStep(100f, w))
+    }
+
     @Test fun `the top and bottom edges are left to the system`() {
         assertNull(drag(100f, 5f, 0f, 30f))
         assertNull(drag(900f, 495f, 0f, -30f))
     }
 
-    @Test fun `a swipe down puts the small player away`() {
+    @Test fun `a swipe down puts the small player away and a swipe up opens it wide`() {
         assertEquals(PlayerDrag.MINIMISE, drag(100f, 5f, 0f, 30f, full = false))
-        assertNull(drag(900f, 250f, 0f, -30f, full = false))
-        assertEquals(PlayerDrag.SEEK, drag(500f, 250f, 30f, 0f, full = false))
+        assertEquals(PlayerDrag.EXPAND, drag(900f, 250f, 0f, -30f, full = false))
         assertEquals(true, PlayerGestures.minimises(200f, h))
         assertEquals(false, PlayerGestures.minimises(60f, h))
+        assertEquals(true, PlayerGestures.expands(-200f, h))
+        assertEquals(false, PlayerGestures.expands(200f, h))
     }
 
     @Test fun `a level follows the finger and stays in range`() {

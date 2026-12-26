@@ -108,16 +108,16 @@ class LiveTimeshift(
 
     /**
      * Put [ch] at [offsetSec] behind live (absolute, not relative — this is aiming, so a second pick
-     * from the "Go back to…" list must not stack on top of the first).
+     * from the "Go back to…" list must not stack on top of the first). [atOnce]: one deliberate aim, nothing to coalesce.
      */
-    fun beginAt(ch: ChannelEntity, offsetSec: Int) {
+    fun beginAt(ch: ChannelEntity, offsetSec: Int, atOnce: Boolean = false) {
         if (!canRewind(ch)) return
         noteLiveLag(ch)
         stoppedAt = null
         failed = null
         val off = archiveFloor(ch, offsetSec.coerceIn(1, reachSec(ch).coerceAtLeast(1)), towardLive = false)
         _offsetSec.value = off
-        scheduleLoad(ch, off)
+        scheduleLoad(ch, off, waitMs = if (atOnce) 0L else coalesceMs)
     }
 
     /**
@@ -195,11 +195,11 @@ class LiveTimeshift(
         val base = archiveBaseWall
         val watched = _watchingWallMs.value
         val id = rewoundId
-        clear()
-        failed = when {
+        val broken = when {
             id == null || base == null || watched == null || watched - base < PLAYED_MS -> before
             else -> Failed(id, watched, reopened = 0)
         }
+        end(broken)
     }
 
     /**
@@ -223,17 +223,23 @@ class LiveTimeshift(
      * would otherwise throw the user back to the live edge while the counter kept ticking upward
      * against a stream that was no longer the archive.
      */
-    fun clear() {
+    fun clear() = end(broken = null)
+
+    /**
+     * The end of a rewind. [broken] is in place before anyone can see that the rewind is over: whoever answers that at
+     * once asks where the archive broke off, and with the moment not kept yet the answer was "live".
+     */
+    private fun end(broken: Failed?) {
         loadJob?.cancel()
         tickJob?.cancel()
         followingLocal = false
-        _offsetSec.value = null
         archiveBaseWall = null
         stoppedAt = null
-        failed = null
+        failed = broken
         startsOnTheMinute = false
-        _watchingWallMs.value = null
         lagMs = 0L
+        _watchingWallMs.value = null
+        _offsetSec.value = null
     }
 
     /** "Live" for a provider archive: the instant the live picture showed when the rewind began. */
@@ -275,14 +281,19 @@ class LiveTimeshift(
         return if (startsOnTheMinute && watching in start..asked) start + MINUTE_MS else asked
     }
 
-    private fun scheduleLoad(ch: ChannelEntity, offsetSec: Int, towardLive: Boolean = false) {
+    private fun scheduleLoad(
+        ch: ChannelEntity,
+        offsetSec: Int,
+        towardLive: Boolean = false,
+        waitMs: Long = coalesceMs,
+    ) {
         loadJob?.cancel()
         tickJob?.cancel()
         rewoundId = ch.id
         if (!ch.catchup && local != null) {
             // The saved copy: re-open it at the aimed instant. The follower below keeps the counters.
             loadJob = scope.launch {
-                delay(coalesceMs)
+                delay(waitMs)
                 val edge = local.liveEdgeWallMs() ?: nowMs()
                 localSettleUntil = nowMs() + LOCAL_SETTLE_MS
                 local.seek(edge - offsetSec * 1000L)
@@ -290,7 +301,7 @@ class LiveTimeshift(
             return
         }
         loadJob = scope.launch {
-            delay(coalesceMs) // coalesce rapid rewind/forward presses into one archive load
+            delay(waitMs) // coalesce rapid rewind/forward presses into one archive load
             val live = nowMs() - lagMs
             val asked = (live - offsetSec * 1000L).let { if (towardLive) ahead(it) else it }
             if (towardLive && live - asked < CatchupJumps.MIN_OFFSET_SEC * 1000L) {

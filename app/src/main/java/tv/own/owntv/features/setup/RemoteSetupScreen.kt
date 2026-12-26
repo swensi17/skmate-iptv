@@ -283,12 +283,7 @@ private fun rememberPhoneRelay(round: Int, onPayload: (CompanionPayload) -> Unit
         while (true) {
             val code = PhoneRelay.restore(prefs, RELAY_MIN_LEFT_MS)
                 // The TV's own server is offered while the service is asked once more.
-                ?: PhoneRelay.newCode(client, onMiss = { shown = null })?.also { PhoneRelay.save(prefs, it) }
-            if (code == null) {
-                shown = null
-                delay(RELAY_RETRY_MS)
-                continue
-            }
+                ?: PhoneRelay.codeOnceReachable(client, onMiss = { shown = null }).also { PhoneRelay.save(prefs, it) }
             val qr = withContext(Dispatchers.Default) { CompanionLink.renderQr(code.pageUrl) }
             shown = RelayShown(code, qr)
             while (System.currentTimeMillis() < code.untilMs) {
@@ -371,7 +366,6 @@ private const val LINE_MAX_W = 900
 private const val TYPED_GROUP = 4
 private const val PROBLEM_TEXT = 18
 private const val PROBLEM_WEIGHT = 500
-private const val RELAY_RETRY_MS = 30_000L
 private const val RELAY_RETRY_SHORT_MS = 5_000L
 private const val MS_PER_SEC = 1000L
 private const val SEC_PER_MIN = 60L

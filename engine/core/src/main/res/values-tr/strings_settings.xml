@@ -28,8 +28,8 @@
     <string name="settings_done_check">Tamamlandı ✓</string>
     <string name="settings_mode"><xliff:g id="mode">%1$s</xliff:g></string>
     <string name="settings_hidden">Gizli</string>
-    <string name="settings_static">Statik</string>
-    <string name="settings_dynamic">Dinamik</string>
+    <string name="settings_static">Hepsini göster</string>
+    <string name="settings_dynamic">Listeye göre</string>
     <string name="settings_use_proxy">Proxy kullan</string>
     <string name="settings_proxy_description">Tüm SkMate IPTV trafiğini ve oynatmayı bir HTTP proxy üzerinden gönderin.</string>
     <string name="settings_host">Sunucu</string>
@@ -1290,7 +1290,7 @@
     <string name="settings_nav_widen">Odakta genişlet</string>
     <string name="settings_nav_widen_desc">Sabit ve kompakt: menü odaktayken adları içeriğin üzerinde gösterir</string>
     <string name="settings_nav_menu_items">Menü öğeleri</string>
-    <string name="settings_nav_menu_items_desc">Dinamik: çalma listesinin içeriğine göre · Sabit: kendiniz seçin</string>
+    <string name="settings_nav_menu_items_desc">Listeye göre: boş bölüm olmaz · Hepsini göster: her zaman görünür. İşaretsiz bölüm her durumda gizlidir</string>
     <string name="settings_nav_bar">Çubuk</string>
     <string name="settings_nav_labels">Etiketler</string>
     <string name="settings_nav_icons_only">Yalnızca simgeler</string>

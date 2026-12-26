@@ -11,6 +11,40 @@ internal data class LeftArchive(val channel: ChannelEntity, val wallMs: Long) {
     fun backSec(nowMs: Long): Int = ((nowMs - wallMs) / MS_PER_SEC).coerceIn(1L, Int.MAX_VALUE.toLong()).toInt()
 }
 
+/**
+ * Where the archives left for another channel stood: coming back to a channel, however it is reached, goes on from
+ * there. A rewind of a minute or two is no place worth a return, and a place left hours ago is not what the viewer
+ * comes back for: such a channel plays live.
+ */
+internal class ArchivePlaces(private val nowMs: () -> Long = System::currentTimeMillis) {
+    private class Place(val archive: LeftArchive, val leftMs: Long)
+
+    private val places = LinkedHashMap<Long, Place>()
+
+    fun leave(archive: LeftArchive) {
+        val now = nowMs()
+        val id = archive.channel.id
+        places.remove(id)
+        if (now - archive.wallMs >= WORTH_KEEPING_MS) places[id] = Place(archive, now)
+        if (places.size > MAX_PLACES) places.remove(places.keys.first())
+    }
+
+    /** Where the archive of [channelId] goes on; null when it was not left in one, or too long ago. */
+    fun of(channelId: Long): LeftArchive? =
+        places[channelId]?.takeIf { nowMs() - it.leftMs <= KEPT_MS }?.archive
+
+    /** The channel went live by the viewer's own choice. */
+    fun forget(channelId: Long) {
+        places.remove(channelId)
+    }
+
+    companion object {
+        const val WORTH_KEEPING_MS = 180_000L
+        const val KEPT_MS = 6 * 3_600_000L
+        private const val MAX_PLACES = 20
+    }
+}
+
 /** What an archive shows: the channel, the recorded moment (to the minute) and the programme of that moment. */
 data class WatchedArchive(val channelId: Long, val atMs: Long, val programme: XtEpgEntry?)
 

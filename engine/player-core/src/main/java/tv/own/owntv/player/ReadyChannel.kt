@@ -26,7 +26,7 @@ import okhttp3.Request
 class ReadyChannel(
     private val scope: CoroutineScope,
     private val client: () -> OkHttpClient,
-    private val defaultAgent: String,
+    private val defaultAgent: (String) -> String,
 ) {
     data class Target(val url: String, val userAgent: String?, val headers: Map<String, String>)
 
@@ -110,7 +110,7 @@ class ReadyChannel(
         private fun read() {
             val request = Request.Builder().url(target.url).apply {
                 target.headers.forEach { (k, v) -> header(k, v) }
-                header("User-Agent", target.userAgent?.takeIf { it.isNotBlank() } ?: defaultAgent)
+                header("User-Agent", target.userAgent?.takeIf { it.isNotBlank() } ?: defaultAgent(target.url))
             }.build()
             val asked = client().newCall(request).also { call = it }
             if (closed) return

@@ -22,7 +22,7 @@ import tv.own.owntv.ui.theme.HomePrefs
 @Composable
 internal fun PlayerSettings(vm: SettingsViewModel) {
     MobileCard(stringResource(R.string.settings_playback_group)) {
-        SwitchRow(OwnTVIcon.PIP, stringResource(R.string.settings_pip), HomePrefs.corner, stringResource(R.string.settings_line_pip_mobile)) { HomePrefs.toggle() }
+        SwitchRow(OwnTVIcon.PIP, stringResource(R.string.settings_pip), HomePrefs.corner) { HomePrefs.toggle() }
         ChoiceRow(
             OwnTVIcon.SEEK_FORWARD, stringResource(R.string.settings_seek_step), vm.seekStepSec, SeekSteps.SEEK_CHOICES,
             { stringResource(R.string.settings_live_buffer_seconds, it) }, onPick = vm::setSeekStepSec,
@@ -34,17 +34,13 @@ internal fun PlayerSettings(vm: SettingsViewModel) {
             OwnTVIcon.HISTORY, stringResource(R.string.settings_resume_playback), vm.resumeMode,
             SettingsRepository.ResumeMode.entries, { stringResource(it.label()) },
         ) { vm.setResumeMode(it.name) }
-        SwitchRow(
-            OwnTVIcon.AUTOPLAY_NEXT, stringResource(R.string.settings_autoplay_next), vm.autoPlayNext, stringResource(R.string.settings_line_autoplay), vm::setAutoPlayNext,
-        )
+        SwitchRow(OwnTVIcon.AUTOPLAY_NEXT, stringResource(R.string.settings_autoplay_next), vm.autoPlayNext, onChange = vm::setAutoPlayNext)
         ChoiceRow(
             OwnTVIcon.VIDEO, stringResource(R.string.settings_max_video_quality), vm.maxVideoHeight,
             vm.maxVideoHeightChoices, { videoQualityLabel(it) }, onPick = vm::setMaxVideoHeight,
         )
         SwitchRow(OwnTVIcon.EQ, stringResource(R.string.settings_volume_leveling), vm.volumeLevelling, onChange = vm::setVolumeLevelling)
-        SwitchRow(
-            OwnTVIcon.BEDTIME, stringResource(R.string.settings_night_mode), vm.nightMode, stringResource(R.string.settings_line_night_mode), vm::setNightMode,
-        )
+        SwitchRow(OwnTVIcon.BEDTIME, stringResource(R.string.settings_night_mode), vm.nightMode, onChange = vm::setNightMode)
         EngineRows(vm)
         ExternalRows(vm)
     }

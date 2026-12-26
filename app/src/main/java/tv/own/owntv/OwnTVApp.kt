@@ -123,6 +123,9 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
         tv.own.owntv.player.SubtitleFontAssets.resourceOf = { it.subtitleFontResource }
         // The six icon colours are MainActivity + a suffix (see MainActivityColours.kt); core switches them.
         tv.own.owntv.core.brand.AppIconSwitcher.mainActivityClass = MainActivity::class.java.name
+        // A box with no room left cannot open the database, and everything from here on reads it (some parts are
+        // built with Koin itself): room is made first, and without it NoSpaceActivity starts the app anew.
+        if (tv.own.owntv.features.recovery.LowStorage.check(this)) return
         startKoin {
             androidLogger(if (BuildConfig.DEBUG) Level.ERROR else Level.NONE)
             androidContext(this@OwnTVApp)

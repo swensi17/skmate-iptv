@@ -258,7 +258,7 @@ val dataModule = module {
         )
     }
     // settings, sourceRepository, channelDao, movieDao, seriesDao
-    single { tv.own.owntv.core.nav.NavVisibility(get(), get(), get(), get(), get()) }
+    single { tv.own.owntv.core.nav.NavVisibility(get(), get(), get(), get(), get(), get()) }
     single {
         SyncManager(
             context = androidContext(),

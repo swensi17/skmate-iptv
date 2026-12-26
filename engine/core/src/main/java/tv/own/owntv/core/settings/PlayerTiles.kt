@@ -17,17 +17,24 @@ enum class PlayerTile {
     AUDIO_ONLY,
     SLEEP_TIMER,
     ASPECT,
+    SEARCH,
     EXIT,
 }
 
 /**
  * The viewer's order of the player's tiles and the ones taken away. A tile a newer version adds and the
- * saved order does not name goes after the named ones, shown, so an update never hides a new feature.
+ * saved order does not name goes after the named ones (before an Exit standing last), shown, so an update never
+ * hides a new feature.
  */
 data class PlayerTileLayout(val order: List<PlayerTile> = PlayerTile.entries, val hidden: Set<PlayerTile> = emptySet()) {
 
     /** Every tile, in the viewer's order. */
-    val all: List<PlayerTile> get() = order + (PlayerTile.entries - order.toSet())
+    val all: List<PlayerTile>
+        get() {
+            val new = PlayerTile.entries - order.toSet()
+            val exitLast = order.size > 1 && order.last() == PlayerTile.EXIT
+            return if (exitLast) order.dropLast(1) + new + PlayerTile.EXIT else order + new
+        }
 
     /** The tiles to draw, in order. */
     val shown: List<PlayerTile> get() = all.filter { it !in hidden }

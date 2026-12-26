@@ -185,6 +185,7 @@ object PopupWindows {
 
     fun opened(window: Window) {
         open += window
+        window.readExitAsBack()
     }
 
     fun closed(window: Window) {
