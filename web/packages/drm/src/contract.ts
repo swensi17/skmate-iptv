@@ -26,6 +26,8 @@ export interface DrmData {
   /** The app's own order: favourites, recent, archive, all, then the playlist's groups. */
   categories: readonly DrmCategory[];
   playlists: readonly DrmPlaylist[];
+  /** Every channel shown, as places in [channels], where the viewer took "all channels" off the categories. */
+  all?: readonly number[] | null;
   loading: boolean;
   /** Why there are no channels, in the viewer's language. */
   error?: string;
@@ -45,7 +47,8 @@ export interface DrmProgramme {
   archive?: boolean;
 }
 export interface DrmNow { now: DrmProgramme | null; next: DrmProgramme | null }
-export interface DrmDetails { text?: string; poster?: string }
+/** [next]: the programmes that follow, three at most, where the app has them at hand. */
+export interface DrmDetails { text?: string; poster?: string; next?: readonly DrmProgramme[] }
 
 export type DrmPhase = "idle" | "loading" | "playing" | "failed";
 export interface DrmPlay {
@@ -103,6 +106,17 @@ export interface DrmHost {
   picture(box: DrmBox | null): void;
 
   favorite(id: string): void;
+  /** Puts a channel of the category [key] before the channel [before], null for the end: the order the app's own lists keep. */
+  move(key: string, id: string, before: string | null): void;
+  /** The same for a category of the playlist. */
+  moveCategory(key: string, before: string | null): void;
+  /** Out of every list; the app's own settings bring it back. */
+  hide(id: string): void;
+  hideCategory(key: string): void;
+  /** The programmes of several channels between two moments, a channel at a time, as they are read. */
+  grid(ids: readonly string[], from: number, to: number, done: (id: string, list: readonly DrmProgramme[]) => void): void;
+  /** The app's own search, where a page cannot call the keyboard up by itself. */
+  search?(): void;
   playlist(id: string): void;
   /** Reads the playlist and the guide again. */
   reload(): void;
@@ -113,6 +127,8 @@ export interface DrmHost {
   language(): string;
   /** The app's text size: 1 is the usual one, larger gives larger letters and fewer rows. "look" tells it changed. */
   text?(): number;
+  /** The app's size of windows over the picture, on top of [text]: the channel's info follows it. */
+  popup?(): number;
   /** The remote has red, green, yellow and blue keys. */
   colours: boolean;
 

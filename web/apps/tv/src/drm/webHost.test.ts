@@ -24,7 +24,7 @@ function make(w: World) {
   } as unknown as GuideData;
   let state: WebState = {
     channels, favorites: new Set(channels.filter((c) => w.favorites.includes(c.id)).map(favKey)), recents: [], playlists: [{ id: "p", name: "P" }], activeId: "p",
-    loading: false, guide, settings: { ...DEFAULTS, interests: [] },
+    loading: false, guide, settings: { ...DEFAULTS, interests: [] }, rev: 0,
   };
   let play: Omit<DrmPlay, "category"> | null = null, url: string | null = null, opened = 0, from = 0, category = "~all";
   const put = (p: Omit<DrmPlay, "category">, at: number, u: string | null) => { play = p; from = at; url = u; opened = Date.now(); made.emit("play"); };
@@ -37,6 +37,8 @@ function make(w: World) {
     archive: (c: Channel, p: Programme, u: string) => put({ phase: "playing", id: c.id, paused: false, archive: { start: p.start, stop: p.stop, title: p.title } }, at, u),
     live: () => put({ ...(play as DrmPlay), archive: null }, 0, null),
     favorite: (c: Channel) => { state = { ...state, favorites: toggle(state.favorites as Set<string>, favKey(c)) }; made.emit("data"); },
+    hide: (c: Channel) => { state = { ...state, channels: state.channels.filter((x) => x !== c) }; made.emit("data"); },
+    arranged: () => { state = { ...state, rev: state.rev + 1 }; made.emit("data"); },
     loadPrefs: loadDrmPrefs, savePrefs: saveDrmPrefs, last: () => null, language: () => "en", colours: true,
   } as unknown as WebActions;
   const made = makeWebHost(() => state, picture, () => category, act);

@@ -1,4 +1,4 @@
-import { actionOf, type Action } from "./actions";
+import { actionOf, RARE, type Action } from "./actions";
 import { makeBar } from "./bar";
 import { ALL, FAV, RECENT, type DrmChannel, type DrmData, type DrmHost, type DrmNow, type DrmProgramme } from "./contract";
 import { el, flag, show, text } from "./dom";
@@ -7,7 +7,9 @@ import { keyName, makeKeys, type KeyName } from "./keys";
 import type { Ctx, Page } from "./page";
 import { makePrefs } from "./prefs";
 import { makeScreen } from "./screen";
-import { brief, categoriesPage, categoryOf, channelAt, channelsPage, indexIn, sizeOf } from "./screens/channels";
+import { channelMenu, favour } from "./screens/channel";
+import { categoriesPage, categoryOf, channelAt, channelsPage, homeOf, indexIn, searchPage, sizeOf } from "./screens/channels";
+import { guidePage } from "./screens/guide";
 import { menuPage, playlistsPage, tracksPage } from "./screens/menu";
 import { programmePage } from "./screens/programme";
 import { settingsPage } from "./screens/settings";
@@ -18,6 +20,9 @@ import { COLOURS, look } from "./theme";
 const DIGITS_MS = 1600;
 const NOTE_MS = 3500;
 const EXIT_MS = 2500;
+const ABOUT_MS = 1500;
+/** The Samsung keyboard's own Done and Cancel. */
+const IME_DONE = 65376, IME_CANCEL = 65385;
 
 export interface DrmApp {
   /** A key by its name, for an app that reads the remote itself. */
@@ -87,6 +92,9 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
   const aside = (): void => {
     const over = !!screen.page;
     flag(note, "over", over); flag(digits, "over", over);
+    const a = over ? screen.across : null, edge = 0.8 * parseFloat(root.style.fontSize);
+    note.style.left = a ? `${a.x - edge}px` : ""; note.style.width = a ? `${a.w + 2 * edge}px` : "";
+    digits.style.right = a ? `${(root.clientWidth || 1920) - a.x - a.w + 5.6 * edge * 1.25}px` : "";
     note.style.height = over ? `${screen.foot + Math.round(0.3 * parseFloat(root.style.fontSize))}px` : "";
   };
   const say = (words1: string): void => { text(note, words1); aside(); show(note, !!words1); if (words1) after("note", NOTE_MS, () => show(note, false)); };
@@ -104,7 +112,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
       play = Object.assign({}, p, { archive: at });
       if (!at) guide = undefined;
     }
-    const cat = categoryOf(ctx, p.category);
+    const cat = homeOf(ctx, p.category, p.id);
     const i = c ? indexIn(ctx, cat, c.id) : -1;
     bar.draw({
       num: i >= 0 ? String(i + 1) : "", name: c ? c.name : "", logo: c && prefs.get().logos ? c.logo || "" : "", play, guide, moment, winding: winding(),
@@ -126,8 +134,12 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     const p = host.play().archive || (n ? n.now : null);
     paintBar();
     if (!p) { bar.story(words.noGuide); return; }
+    const id = c.id;
+    let known = false;
     bar.story(p.title);
-    host.details(c.id, p, safe((d) => { if (story) bar.story(d.text ? `${p.title}\n${d.text}` : p.title); }));
+    // The app answers only when it has something: silence is said in words, not left as a bare title.
+    after("about", ABOUT_MS, () => { if (story && !known && host.play().id === id) bar.story(`${p.title}\n${words.noAbout}`); });
+    host.details(id, p, safe((d) => { if (story && d.text && host.play().id === id) { known = true; bar.story(`${p.title}\n${d.text}`); } }));
   };
   const hideBar = (): void => { barTill = 0; story = false; bar.story(null); paintBar(); };
 
@@ -143,7 +155,12 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     host, prefs, words, place, note: say,
     open(page) { if (screen.page) under.push({ page: screen.page, at: screen.at }); open(page); },
     swap: (page) => open(page),
-    back() { const u = under.pop(); if (u) { screen.open(u.page, u.at); aside(); } else ctx.toPicture(); },
+    back(name, at) {
+      const u = under.pop();
+      if (!u) { ctx.toPicture(); return; }
+      screen.open(u.page, at !== undefined ? at : u.at); aside();
+      if (name) screen.expect(name);
+    },
     toPicture() { leaving = false; under = []; screen.close(); aside(); showBar(); },
     redraw: (page, name) => screen.arrive(page || null, name || ""),
     row: () => screen.at,
@@ -160,7 +177,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     root.style.fontSize = `${em}px`;
     flag(room, "tall", h > w); flag(room, "inset", l + t + r + b > 0);
     screen.fit(prefs.get(), w, h, scale, l, t);
-    bar.fit(h, em);
+    bar.fit(h, emOf(w, h, scale * Math.max(0.6, Math.min(1.5, host.popup ? host.popup() : 1))));
     aside();
   };
   /** A list opened by a key: over the picture it is the first page, over a page it takes its place. */
@@ -168,12 +185,12 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
 
   // ---- What the keys do.
   const step = (d: number): void => {
-    const p = host.play(), cat = categoryOf(ctx, p.category);
+    const p = host.play(), cat = homeOf(ctx, p.category, p.id);
     const n = sizeOf(ctx, cat);
-    if (n === 0) return;
+    if (n === 0) { say(words.empty); return; }
     const at = indexIn(ctx, cat, p.id);
     const next = channelAt(ctx, cat, at < 0 ? 0 : (at + d + n) % n);
-    if (next) host.open(next.id, cat ? cat.key : ALL);
+    if (next) host.open(next.id, cat.key);
   };
   const applyWind = (): void => {
     drop("wind");
@@ -198,7 +215,11 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     const p = host.play();
     switch (a) {
       case "none": return;
-      case "list": show1(channelsPage(ctx, p.category)); return;
+      case "list": show1(channelsPage(ctx, homeOf(ctx, p.category, p.id).key)); return;
+      case "all": show1(channelsPage(ctx, ALL)); return;
+      case "guide": show1(guidePage(ctx, homeOf(ctx, p.category, p.id).key)); return;
+      case "search": if (host.search) host.search(); else show1(searchPage(ctx)); return;
+      case "chMenu": { const x = current(); if (x) ctx.open(channelMenu(ctx, x, homeOf(ctx, p.category, x.id).key)); return; }
       case "categories": show1(categoriesPage(ctx, p.category)); return;
       case "favorites": show1(channelsPage(ctx, FAV)); return;
       case "recents": show1(channelsPage(ctx, RECENT)); return;
@@ -214,14 +235,15 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     if (screen.page) ctx.toPicture();
     const c = current();
     switch (a) {
-      case "info": if (story) hideBar(); else if (barTill > Date.now()) tellStory(true); else showBar(30000); return;
+      case "info": if (story) hideBar(); else tellStory(true); return;
       case "lastChannel": {
         const recent = categoryOf(ctx, RECENT);
-        if (!recent || recent.key !== RECENT) return;
-        for (let i = 0; i < Math.min(2, sizeOf(ctx, recent)); i++) { const x = channelAt(ctx, recent, i); if (x && x.id !== p.id) { host.open(x.id, p.category); return; } }
+        if (recent.key !== RECENT || sizeOf(ctx, recent) === 0) { say(words.empty); return; }
+        for (let i = 0; i < Math.min(2, sizeOf(ctx, recent)); i++) { const x = channelAt(ctx, recent, i); if (x && x.id !== p.id) { host.open(x.id, homeOf(ctx, p.category, x.id).key); return; } }
+        say(words.empty);
         return;
       }
-      case "addFav": if (c) { const f = categoryOf(ctx, FAV); const had = !!f && f.key === FAV && indexIn(ctx, f, c.id) >= 0; host.favorite(c.id); say(`${brief(c.name)}: ${had ? words.unfavDone : words.favDone}`); } return;
+      case "addFav": if (c) favour(ctx, c); return;
       case "pause": host.pause(!p.paused); showBar(p.paused ? undefined : 3600000); return;
       case "restart": if (p.archive) host.live(); else host.restart(); showBar(); return;
       case "aspect": host.zoom(safe(say)); return;
@@ -241,9 +263,9 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     show(digits, false);
     if (!n) return;
     if (screen.page) { screen.jump(n - 1); return; }
-    const p = host.play(), cat = categoryOf(ctx, p.category);
+    const p = host.play(), cat = homeOf(ctx, p.category, p.id);
     const c = n <= sizeOf(ctx, cat) ? channelAt(ctx, cat, n - 1) : undefined;
-    if (c) host.open(c.id, cat ? cat.key : ALL);
+    if (c) host.open(c.id, cat.key); else say(`${n}: ${words.empty}`);
   };
   const digit = (d: string): void => {
     typed = (typed + d).slice(-5);
@@ -289,6 +311,14 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
       screen.describe(false);
       if (same) return;
     }
+    if (page.carry && (k === "up" || k === "down" || k === "chUp" || k === "chDown")) {
+      const by = k === "up" || k === "down" ? 1 : screen.lines;
+      page.carry(k === "up" || k === "chUp" ? -by : by, held);
+      return;
+    }
+    if (page.carry && k !== "ok") return;
+    if (page.own && page.own.key(k, held)) return;
+    if (page.typed && k === "up" && i <= 0 && !held) { screen.type(true); return; }
     if (k === "up" || k === "down") { screen.move(k === "up" ? -1 : 1, held); return; }
     if (k === "ok") { if (typed) tune(); else page.ok(i); return; }
     if (k === "chUp" || k === "rewind" || k === "prev") { screen.leaf(-1); return; }
@@ -309,6 +339,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
   };
   const press = (k: KeyName, held: boolean): void => {
     fresh = false;
+    if (!held && RARE.indexOf(k) >= 0 && prefs.get().seen.indexOf(k) < 0) { prefs.set({ seen: prefs.get().seen.concat([k]) }); screen.hints(); }
     if (k === "back") { back(); return; }
     backAt = 0;
     const page = screen.page;
@@ -339,9 +370,14 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
   const keys = makeKeys({
     press: safe(press),
     hold: safe((k) => {
-      if (k === "back") { host.exit(); return; }
-      const page = screen.page;
-      if (page && page.hold) page.hold(screen.at); else if (page) page.ok(screen.at); else if (current()) run("addFav");
+      // The one way to the settings no choice of buttons can close.
+      if (k === "back") { if (typed) { typed = ""; drop("digits"); show(digits, false); } wind = null; drop("wind"); show1(settingsPage(ctx)); return; }
+      const page = screen.page, a = actionOf(prefs.get().keys, "okHold");
+      if (page && page.carry) page.ok(screen.at);
+      else if (page && page.hold) page.hold(screen.at);
+      else if (page && !page.plain) { if (!page.act || !page.act(a, screen.at)) run(a); }
+      else if (page) { if (!page.act || !page.act("chMenu", screen.at)) page.ok(screen.at); }
+      else run(a);
     }),
   }, frame);
 
@@ -360,7 +396,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     started = true;
     if (host.play().id !== null) return;
     const last = host.last();
-    if (last && place(last.id) >= 0) { host.open(last.id, last.category); ctx.toPicture(); }
+    if (last && place(last.id) >= 0) { host.open(last.id, homeOf(ctx, last.category, last.id).key); ctx.toPicture(); }
   };
   const off = host.on(safe((what) => {
     if (what === "data") {
@@ -378,6 +414,13 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
 
   const onKey = (down: boolean) => (e: KeyboardEvent): void => {
     if (suspended || stopped) return;
+    if (screen.typing) {
+      // The keyboard's keys are its own; what ends the typing leaves the arrows to the list.
+      e.stopImmediatePropagation();
+      const c = e.keyCode, name = c === 8 ? null : keyName(e);
+      if (down && (name === "ok" || name === "back" || name === "up" || name === "down" || c === IME_DONE || c === IME_CANCEL)) { e.preventDefault(); screen.type(false); if (name === "back" && screen.count === 0) back(); }
+      return;
+    }
     const k = keyName(e);
     if (!k) return;
     e.preventDefault();

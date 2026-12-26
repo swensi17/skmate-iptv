@@ -1,17 +1,29 @@
-import { keyFor } from "../actions";
-import { ALL, FAV, type DrmCategory, type DrmChannel, type DrmProgramme } from "../contract";
+import { actionOf, keyFor } from "../actions";
+import { ALL, RECENT, type DrmCategory, type DrmChannel, type DrmProgramme } from "../contract";
 import { clock, share } from "../dom";
 import type { Ctx, Hint, Page, Side } from "../page";
+import { categoryMenu, channelMenu, favour } from "./channel";
 import { programmePage } from "./programme";
 
 /** A name in a message: what is said about it must fit on the same line. */
 export const brief = (name: string): string => (name.length > 22 ? `${name.slice(0, 21)}…` : name);
 
-export const categoryOf = (ctx: Ctx, key: string): DrmCategory | undefined => {
-  const list = ctx.host.data().categories;
-  const by = (k: string) => list.filter((c) => c.key === k)[0];
-  return by(key) || by(ALL) || list[0];
+export const categoryOf = (ctx: Ctx, key: string): DrmCategory => {
+  const d = ctx.host.data();
+  const by = (k: string) => d.categories.filter((c) => c.key === k)[0];
+  // "All channels" can be taken off the categories in the app's settings: it is still there to fall back to.
+  return by(key) || by(ALL) || { key: ALL, label: "", items: d.all || null };
 };
+
+/**
+ * The category the channel [id] is walked in: the one it was opened from while it holds the channel, else all channels.
+ * An empty favourites or a list without the channel left the keys dead (#5005). The ones watched last are never walked:
+ * every step changes their order, and OK is expected to open the whole list (#5045).
+ */
+export function homeOf(ctx: Ctx, key: string, id: string | null): DrmCategory {
+  const c = categoryOf(ctx, key);
+  return c.key !== RECENT && sizeOf(ctx, c) > 0 && (id === null || indexIn(ctx, c, id) >= 0) ? c : categoryOf(ctx, ALL);
+}
 
 /** The channel at a place of a category. */
 export function channelAt(ctx: Ctx, cat: DrmCategory | undefined, i: number): DrmChannel | undefined {
@@ -26,35 +38,37 @@ export function indexIn(ctx: Ctx, cat: DrmCategory | undefined, id: string | nul
 }
 
 /** A programme beside a list: its name, its times, how far it has gone, its story. */
-export function tell(ctx: Ctx, id: string, p: DrmProgramme | null, next: DrmProgramme | null, name: string, put: (s: Side) => void): void {
+export function tell(ctx: Ctx, id: string, p: DrmProgramme | null, next: readonly DrmProgramme[], name: string, put: (s: Side) => void): void {
   if (!p) { put({ title: name, text: ctx.words.noGuide }); return; }
+  const line = (x: DrmProgramme): string => `${clock(x.start)}  ${x.title}`;
   const now = Date.now();
   const all = Math.round((p.stop - p.start) / 60000);
   const gone = Math.round((now - p.start) / 60000);
   const side: Side = {
     title: p.title,
     time: `${clock(p.start)} - ${clock(p.stop)} (${p.start <= now && now < p.stop ? `${gone}/` : ""}${all} ${ctx.words.min})`,
-    next: next ? `${clock(next.start)}  ${next.title}` : "",
+    next: next.map(line),
   };
   put(side);
-  ctx.host.details(id, p, (d) => put(Object.assign({}, side, { text: d.text, poster: d.poster })));
+  ctx.host.details(id, p, (d) => put(Object.assign({}, side, { text: d.text, poster: d.poster }, d.next && d.next.length > next.length ? { next: d.next.map(line) } : {})));
 }
 
 /** The hints with the key each action really has now. */
 export function hint(ctx: Ctx, action: Parameters<typeof keyFor>[1], text: string, first?: "left" | "right"): Hint {
-  const k = keyFor(ctx.prefs.get().keys, action, ctx.host.colours);
-  const keys = first && ctx.prefs.get().arrows === "go" ? [first] : [];
+  const p = ctx.prefs.get(), k = keyFor(p.keys, action, ctx.host.colours, p.seen);
+  const keys = first && p.arrows === "go" ? [first] : [];
   return { keys: (keys as Hint["keys"]).concat(k ? [k] : []), text };
 }
 
-export function channelsPage(ctx: Ctx, key: string, from?: string | null): Page {
-  const cat = (): DrmCategory | undefined => categoryOf(ctx, key);
+/** [found]: only these of all the channels, a search's answer. */
+export function channelsPage(ctx: Ctx, key: string, from?: string | null, found?: () => readonly number[]): Page {
+  const cat = (): DrmCategory | undefined => (found ? { key, label: "", items: found() } : categoryOf(ctx, key));
   const at = (i: number): DrmChannel | undefined => channelAt(ctx, cat(), i);
   const toCategories = (): void => ctx.swap(categoriesPage(ctx, key));
   const programme = (i: number): void => { const c = at(i); if (c) ctx.open(programmePage(ctx, c, false)); };
   return {
     logos: true,
-    title: () => { const c = cat(); return `${ctx.words.channels}. ${ctx.words.category}: ${c ? c.label : ""}`; },
+    title: () => { const c = cat(); return c && c.label ? `${ctx.words.channels}. ${ctx.words.category}: ${c.label}` : ctx.words.channels; },
     count: () => sizeOf(ctx, cat()),
     start: () => Math.max(0, indexIn(ctx, cat(), from || ctx.host.play().id)),
     empty: () => { const d = ctx.host.data(); return d.loading ? ctx.words.loading : d.error || (d.playlists.length ? ctx.words.empty : ctx.words.addPlaylist); },
@@ -71,11 +85,12 @@ export function channelsPage(ctx: Ctx, key: string, from?: string | null): Page 
       const c = at(i);
       if (!c) { put({ title: "" }); return; }
       const n = ctx.host.now(c.id);
-      tell(ctx, c.id, n ? n.now : null, n ? n.next : null, c.name, put);
+      tell(ctx, c.id, n ? n.now : null, n && n.next ? [n.next] : [], c.name, put);
     },
     hints: () => [
       { keys: ["back"], text: ctx.words.close }, hint(ctx, "info", ctx.words.about),
       hint(ctx, "categories", ctx.words.categories, "left"), hint(ctx, "programme", ctx.words.programme, "right"), hint(ctx, "menu", ctx.words.menu),
+      { keys: ["okHold"], text: ctx.words[actionOf(ctx.prefs.get().keys, "okHold") as "chMenu"] || ctx.words.chMenu },
     ],
     ok(i) {
       const c = at(i);
@@ -84,20 +99,14 @@ export function channelsPage(ctx: Ctx, key: string, from?: string | null): Page 
       if (p.id !== c.id || p.archive || p.phase === "failed" || p.phase === "idle") ctx.host.open(c.id, key);
       ctx.toPicture();
     },
-    hold(i) {
-      const c = at(i);
-      if (!c) return;
-      const fav = categoryOf(ctx, FAV);
-      const had = !!fav && fav.key === FAV && indexIn(ctx, fav, c.id) >= 0;
-      ctx.host.favorite(c.id);
-      ctx.note(`${brief(c.name)}: ${had ? ctx.words.unfavDone : ctx.words.favDone}`);
-    },
     left: toCategories,
     right: programme,
     act(a, i) {
       const c = at(i);
       if (a === "categories") toCategories();
       else if (a === "programme") programme(i);
+      else if (a === "chMenu") { if (c) ctx.open(channelMenu(ctx, c, key)); }
+      else if (a === "addFav") { if (c) favour(ctx, c); }
       else if (a === "records") { if (c) ctx.open(programmePage(ctx, c, true)); } else return false;
       return true;
     },
@@ -105,6 +114,24 @@ export function channelsPage(ctx: Ctx, key: string, from?: string | null): Page 
     nameOf: (i) => { const c = at(i); return c ? c.id : ""; },
     find: (id) => indexIn(ctx, cat(), id),
   };
+}
+
+/** Channels by a part of the name; every word typed must be in it. */
+export function searchPage(ctx: Ctx): Page {
+  let words: string[] = [], of: readonly DrmChannel[] | null = null, answer: number[] = [];
+  const found = (): number[] => {
+    const all = ctx.host.data().channels;
+    if (of === all) return answer;
+    of = all; answer = [];
+    if (words.length) all.forEach((c, i) => { const n = c.name.toLowerCase(); if (words.every((x) => n.indexOf(x) >= 0)) answer.push(i); });
+    return answer;
+  };
+  const page = channelsPage(ctx, ALL, null, found);
+  page.title = () => ctx.words.search;
+  page.start = () => 0;
+  page.empty = () => (words.length ? ctx.words.none : "");
+  page.typed = (text) => { words = text.toLowerCase().split(/\s+/).filter((x) => !!x); of = null; ctx.redraw(page, ""); };
+  return page;
 }
 
 export function categoriesPage(ctx: Ctx, key: string): Page {
@@ -132,7 +159,11 @@ export function categoriesPage(ctx: Ctx, key: string): Page {
     ok: enter,
     right: enter,
     left: () => ctx.run("menu"),
-    act(a, i) { if (a !== "list") return false; enter(i); return true; },
+    act(a, i) {
+      const c = list()[i];
+      if (a === "chMenu") { const m = c ? categoryMenu(ctx, c.key) : null; if (m) ctx.open(m); } else if (a === "list") enter(i); else return false;
+      return true;
+    },
     nameOf: (i) => { const c = list()[i]; return c ? c.key : ""; },
     find,
   };

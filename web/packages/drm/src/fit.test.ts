@@ -23,7 +23,7 @@ describe("the places", () => {
         all.forEach((p, i) => all.slice(i + 1).forEach((q) => expect(apart(p, q), what).toBe(true)));
         // Room for a heading, its time and a line of the story at least.
         expect(f.side.h, what).toBeGreaterThanOrEqual(3.4 * em);
-        if (!f.tall) expect(f.list.y + f.list.h, what).toBe(f.side.y + f.side.h);
+        if (!f.tall && window) expect(f.list.y + f.list.h, what).toBe(f.side.y + f.side.h);
       }
     });
   }

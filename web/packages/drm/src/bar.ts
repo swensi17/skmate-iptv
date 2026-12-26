@@ -45,7 +45,7 @@ export function makeBar(root: HTMLElement) {
   return {
     show(on: boolean): void { show(box, on); if (!on) quiet(); },
     /** The window's height, the size of the letters and the height of the info itself. */
-    fit(h: number, size1: number): void { high = h; em = size1; if (story.root.style.display !== "none") place1(); },
+    fit(h: number, size1: number): void { high = h; em = size1; box.style.fontSize = story.root.style.fontSize = `${size1}px`; if (story.root.style.display !== "none") place1(); },
     story(words: string | null): void { if (!words) { quiet(); return; } show(story.root, true); story.set(words); place1(); },
     tick(): void { text(time, clock(Date.now(), true)); },
     draw(v: BarView): void {
