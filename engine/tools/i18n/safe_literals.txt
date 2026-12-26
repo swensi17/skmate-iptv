@@ -7382,7 +7382,6 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	hvc1
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	live-fields
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	live-finished
-1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	mNativeTracks
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	memory pressure: the preview lets go
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	mp2v
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	mp4v
@@ -8247,6 +8246,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/VlcFonts.kt	.cache-
 1	technical	player-core/src/main/java/tv/own/owntv/player/VlcFonts.kt	.cache/fontconfig
 1	technical	player-core/src/main/java/tv/own/owntv/player/VlcFonts.kt	subtitle fonts read in ${ms}ms: ${done.getOrDefault(false)}
+1	technical	player-core/src/main/java/tv/own/owntv/player/VlcTracks.kt	mNativeTracks
 1	log	player-core/src/main/java/tv/own/owntv/player/VolumeBoost.kt	volume boost failed: ${it.javaClass.simpleName}
 1	log	player-core/src/main/java/tv/own/owntv/player/VolumeBoost.kt	volume boost unavailable: ${it.javaClass.simpleName}
 1	log	player-core/src/main/java/tv/own/owntv/player/ZapTiming.kt	(zap key press to first frame ${it}ms)

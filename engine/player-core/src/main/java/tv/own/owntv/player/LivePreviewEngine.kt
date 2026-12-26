@@ -227,10 +227,6 @@ class LivePreviewEngine(
 
     /** When [lastRead] was taken: the bitrate is the bytes read between two of the watchdog's looks. */
     private var lastReadAt = 0L
-    /** Media's cached track list (kept by the app's ProGuard rules for org.videolan). */
-    private val tracksField: java.lang.reflect.Field? by lazy {
-        runCatching { Media::class.java.getDeclaredField("mNativeTracks").apply { isAccessible = true } }.getOrNull()
-    }
     private val _videoFps = MutableStateFlow<Float?>(null)
     val videoFps: StateFlow<Float?> = _videoFps.asStateFlow()
     val cues: StateFlow<List<androidx.media3.common.text.Cue>> = MutableStateFlow(emptyList())
@@ -1105,7 +1101,7 @@ class LivePreviewEngine(
     /** The stream's sounds as libVLC describes them. getMedia() retains the native Media, so it is released here. */
     private fun vlcSounds(p: MediaPlayer): List<IMedia.AudioTrack> = p.media?.let { m ->
         try {
-            (0 until m.trackCount).mapNotNull { m.getTrack(it) as? IMedia.AudioTrack }
+            VlcTracks.sounds(m)
         } finally {
             m.release()
         }
@@ -1115,11 +1111,7 @@ class LivePreviewEngine(
         val listed = p.audioTracks?.filter { it.id >= 0 }.orEmpty()
         val names = SoundTrackText.distinct(listed.map { it.name })
         return listed.mapIndexed { i, t ->
-            val sound = sounds.firstOrNull { it.id == t.id }
-            TrackOption(
-                names[i], t.id, t.id == p.audioTrack, typeIndex = i,
-                detail = sound?.let { SoundTrackText.detail(it.codec, it.channels) },
-            )
+            TrackOption(names[i], t.id, t.id == p.audioTrack, typeIndex = i, detail = VlcTracks.detail(sounds, t.id))
         }
     }
 
@@ -1252,7 +1244,7 @@ class LivePreviewEngine(
                             try {
                                 // Size still unknown: libVLC keeps the track list it read first, when many streams
                                 // had no size yet, so it is read afresh until the picture's size is there.
-                                if (p.currentVideoTrack?.height == 0) forgetTracks(m)
+                                if (p.currentVideoTrack?.height == 0) VlcTracks.forget(m)
                                 m.stats
                             } finally {
                                 m.release()
@@ -1340,15 +1332,6 @@ class LivePreviewEngine(
      * zero for good, so the frames a second are measured from decoded pictures (see [noteRates]) and the size is
      * shown only once it is known; the codec and the sound come from the tracks.
      */
-    /**
-     * Drops the track list libVLC's Media keeps after its first read (only a re-parse renews it): a stream whose
-     * size the demuxer learns later, as many TS and HLS streams do, otherwise reports height 0 for good.
-     */
-    private fun forgetTracks(m: org.videolan.libvlc.interfaces.IMedia) {
-        val field = tracksField ?: return
-        synchronized(m) { runCatching { field.set(m, null) } }
-    }
-
     private fun noteFacts(p: MediaPlayer, video: org.videolan.libvlc.interfaces.IMedia.VideoTrack) {
         // getMedia() retains the native Media: it is released here, or every channel's stayed in memory.
         val channels = p.media?.let { m ->

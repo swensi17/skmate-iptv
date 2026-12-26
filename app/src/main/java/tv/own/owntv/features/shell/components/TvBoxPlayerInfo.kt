@@ -159,11 +159,14 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
         val dot = span?.let { tv.own.owntv.player.fracIn(watching, it) } ?: progress
         val seekPoster = seekPosterOn()
         val under = span?.let { programmes.firstOrNull { p -> watching >= p.startMs && watching < p.stopMs } }
-        // At the ends of the line: how long the programme (or the video) has run and how much of it is left.
+        // How long the programme (or the video) has run and how much of it is left: at the ends of a line that is
+        // the programme itself, under a line of several hours.
         val length = video?.durationMs ?: current?.let { it.stopMs - it.startMs } ?: 0L
         val gone = video?.positionMs ?: current?.let { watching - it.startMs } ?: 0L
         val paused = tv.own.owntv.player.LocalTvBoxPaused.current
-        timedLine(gone, length, runs = tv.own.owntv.ui.theme.DevicePerf.lite && video == null && !paused) {
+        val runs = tv.own.owntv.ui.theme.DevicePerf.lite && video == null && !paused
+        val atEnds = video != null || timesAtEnds(span, current?.startMs, current?.stopMs)
+        timedLine(gone, if (atEnds) length else 0L, runs) {
             Box(
                 Modifier.weight(1f).then(
                     if (transport != null) Modifier.focusRequester(transport.barFocus).focusable() else Modifier,
@@ -206,7 +209,7 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
             transportRow(
                 paused = paused,
                 moved = tv.own.owntv.player.LocalTvBoxSeekRun.current,
-            )
+            ) { if (!atEnds) timesUnderLine(gone, length, runs) }
         }
     }
 }
@@ -305,22 +308,22 @@ private fun range(formatTime: (Long) -> String, p: XtEpgEntry): String =
     stringResource(R.string.content_live_time_range_plain, formatTime(p.startMs), formatTime(p.stopMs))
 
 /**
- * Under the timeline: in the middle |◀ ◀◀ ⏸ ▶▶ ▶|, on the right live and record, as
- * keys focus walks with ◀ ▶ and OK presses (◀◀ ▶▶ held go on moving). The key in focus shows its name under it; the
- * one a run of presses is moving lights up.
+ * Under the timeline: on the left the programme's [times], in the middle |◀ ◀◀ ⏸ ▶▶ ▶|, on the right live and
+ * record, as keys focus walks with ◀ ▶ and OK presses (◀◀ ▶▶ held go on moving). The key in focus shows its name
+ * under it; the one a run of presses is moving lights up.
  */
 @Composable
-private fun transportRow(paused: Boolean, moved: Int?) {
+private fun transportRow(paused: Boolean, moved: Int?, times: @Composable () -> Unit) {
     // The line above runs from left to right in every language: the keys that move along it do too.
     androidx.compose.runtime.CompositionLocalProvider(
         androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
-    ) { transportParts(paused, moved) }
+    ) { transportParts(paused, moved, times) }
 }
 
 @Composable
-private fun transportParts(paused: Boolean, moved: Int?) {
+private fun transportParts(paused: Boolean, moved: Int?, times: @Composable () -> Unit) {
     tv.own.owntv.player.threePartRow(TRANSPORT_H.mpx, Modifier.fillMaxWidth()) {
-        Box {}
+        Box { times() }
         transportKeys(paused, moved)
         transportEnds()
     }
