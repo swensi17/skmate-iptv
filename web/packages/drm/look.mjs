@@ -28,6 +28,7 @@ for (const [lang, w, h, t] of [["ru", 1920, 1080, 1], ["ru", 1920, 1080, 1.4], [
 shots.push(["ru", 1920, 1080, 1, 120, { palette: 10 }, L, "light"], ["ru", 1920, 1080, 1, 120, { palette: 5 }, ["down", "ok", "red"], "prog"], ["ru", 1920, 1080, 1, 120, { picture: "window" }, L, "window"], ["ru", 1920, 1080, 1, 120, { palette: 5 }, ["down", "ok", "ok", "info"], "about"], ["ru", 1920, 1080, 1, 120, {}, ["down", "ok"], "bar"], ["ru", 1920, 1080, 1, 120, {}, ["down", "ok", "guide"], "guide"]);
 shots.push(["ru", 1920, 1080, 1, 120, { palette: 5 }, ["down", "ok", "guide", "down", "right"], "guide-dark"], ["ru", 1280, 720, 1.4, 120, {}, ["down", "ok", "guide"], "guide-big"], ["ru", 1280, 526, 1, 120, { picture: "window" }, L, "window-low"]);
 shots.push(["ru", 1920, 1080, 1, 120, {}, ["down", "ok", "info"], "story"], ["ru", 1920, 1080, 1, 120, { palette: 10 }, ["down", "ok"], "bar-light"], ["ru", 1024, 576, 1.4, 120, {}, ["down", "ok"], "bar-small"]);
+shots.push(["ru", 412, 915, 1, 120, {}, ["down", "ok"], "bar-tall"], ["ar", 915, 412, 1.4, 120, {}, ["down", "ok"], "bar-low"], ["ru", 1920, 1080, 1, 120, {}, ["ok", "red", "up", "up", "ok", "up"], "wind"]);
 for (const [lang, w, h, text, n, more, keys, name] of shots) {
   await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false });
   await ev(`document.fonts.load("700 20px 'Plus Jakarta Sans'").then(()=>1)`);
