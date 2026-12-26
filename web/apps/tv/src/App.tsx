@@ -39,7 +39,7 @@ import { TelegramWelcome } from "./views/TelegramWelcome";
 import { PlaylistPicker } from "./views/PlaylistPicker";
 import { Terms, Wizard, withWizardProfile, type WizardResult } from "./views/Wizard";
 import { GuideView, openGuideAt } from "./views/GuideView";
-import { LiveView, allListFor, keepPlayList, leavePlace, primeLive, rememberLivePlace, resumePlace, startsOnAll, startupList, type LiveEntry } from "./views/LiveView";
+import { LiveView, allListFor, keepPlayList, leavePlace, primeLive, rememberLivePlace, resumePlace, startsOnAll, startupList, turnPlaylist, type LiveEntry } from "./views/LiveView";
 import { StageIcon, type StageIconName } from "./views/GroupIcon";
 import { HomeStatus } from "./views/HomeStatus";
 import { canExit, detectPlatform, exitApp, onExitKey } from "./platform";
@@ -227,6 +227,7 @@ export function App() {
     return 0;
   });
   const pl = usePlaylists(settings.plEvery);
+  turnPlaylist(pl.active?.id ?? null);
   // With every playlist shown at once, the playlist each search result comes from (Android 2.8.3).
   const marks = useMemo(() => playlistMarks(pl.lives, pl.active?.id === ALL_PLAYLISTS), [pl.lives, pl.active?.id]);
   const rem = useReminders();

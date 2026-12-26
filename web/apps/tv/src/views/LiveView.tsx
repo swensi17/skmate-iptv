@@ -127,6 +127,8 @@ export interface LiveEntry {
  * top of "All channels". A profile switch reloads the page, which starts this afresh.
  */
 const memory: { group: string; query: string; channel: string | null } = { group: ALL, query: "", channel: null };
+/** What the typed filter has found: a channel that is not in it cannot be the row to come back to. */
+let filtered: readonly Channel[] = [];
 /** The channel in the mini window while the preview does not follow the cursor (Android's weak-device way): the one the viewer opened with OK. */
 let pinnedId: string | null = null;
 
@@ -199,9 +201,13 @@ export const channelsOf = (g: string, channels: readonly Channel[], favorites: R
  */
 export function leavePlace(c: Channel, channels: readonly Channel[], favorites: ReadonlySet<string>, recents: readonly Channel[]): void {
   const shows = (g: string) => (g === ALL ? allListFor(null, channels) : channelsOf(g, channels, favorites, recents))?.some((x) => x.id === c.id);
-  if (!shows(memory.group)) memory.group = [ALL, FAV, RECENT].find(shows) ?? ALL;
+  // A long playlist still being read (the start went straight to the channel): its row comes with a later part (#5472).
+  const here = channels.some((x) => x.id === c.id);
+  if (here && !shows(memory.group)) memory.group = [ALL, FAV, RECENT].find(shows) ?? ALL;
+  // Picked in the player, from the ones watched or the guide: a word typed before would hide its row.
+  if (memory.query !== "" && !filtered.some((x) => x.id === c.id)) memory.query = "";
   memory.channel = c.id;
-  pendingKey = null;
+  pendingKey = here ? null : rowKey(c);
   pinnedId = c.id;
   lastKey = rowKey(c);
   saveLast();
@@ -249,6 +255,27 @@ export function rememberLivePlace(group: string, channelId: string): void {
   memory.channel = channelId;
   memory.query = ""; // a word typed before would leave the channel out of the list
   saveLast();
+}
+
+/** The place in each playlist, while the app runs: another one looked into and left again opens where it was (#5472). */
+const places = new Map<string, { group: string; key: string | null }>();
+let placeIn: string | null = null;
+let turns = 0;
+/** [playlist] is the open one now (also under the player, where its channels are picked too): its own place comes, the one of the playlist before it is kept. True when it changed. */
+export function turnPlaylist(playlist: string | null): boolean {
+  if (playlist === null || playlist === placeIn) return false;
+  const first = placeIn === null;
+  if (placeIn !== null) places.set(placeIn, { group: memory.group, key: memory.channel === null ? null : lastKey });
+  placeIn = playlist;
+  if (first) return false;
+  const had = places.get(playlist);
+  memory.group = had?.group ?? ALL;
+  memory.channel = null;
+  pendingKey = had?.key ?? null;
+  playGroup = memory.group;
+  turns++;
+  saveLast();
+  return true;
 }
 
 /** Where the channels screen opens next (tests). */
@@ -339,6 +366,8 @@ export function LiveView(p: Props) {
   const perGroup = p.settings.numberPerGroup === true;
   const numbers = useMemo(() => new Map(p.channels.map((c, i) => [c.id, i + 1])), [p.channels]);
   const [group, setGroupState] = useState<string>(memory.group);
+  const turn = useRef(turns);
+  if (turn.current !== turns) { turn.current = turns; if (group !== memory.group) setGroupState(memory.group); }
   // The long-press menu of a provider category (Android CategoryContextMenu): hide, move, restore.
   const [cats, setCatsState] = useState<CategoryState>(() => loadCategories(p.playlistId ?? null));
   // Another playlist shown: its own hidden groups and order.
@@ -486,6 +515,7 @@ export function LiveView(p: Props) {
     const copy = [...found].sort((a, b) => byName(a.name, b.name));
     return sort === "az" ? copy : copy.reverse();
   }, [found, sort, settled, p.recents]);
+  if (settled.trim() !== "" && !searching) filtered = shown;
   const tileRows = useMemo(() => { const out: Channel[][] = []; for (let i = 0; i < shown.length; i += TILES_PER_ROW) out.push(shown.slice(i, i + TILES_PER_ROW)); return out; }, [shown]);
 
   // Favourites and Recently watched always; Archive only when some channel keeps one (LiveViewModel.kt railItems).
@@ -617,7 +647,6 @@ export function LiveView(p: Props) {
   const pickPlaylist = (id: string) => {
     if (id === p.playlistId) { plFoldedMemory = !plFolded; setPlFolded(!plFolded); return; }
     plFoldedMemory = false; setPlFolded(false);
-    memory.channel = null; setGroup(ALL);
     p.onSelectPlaylist?.(id);
     setTimeout(() => focusFirst(document, `pl:${id}`), 60);
   };
@@ -726,7 +755,7 @@ export function LiveView(p: Props) {
     if (!catsOpen || catFocus === null || catFocus === group || menu !== null || catLayer !== null) return;
     // Not under a held ▲ ▼: the pause before a remote's first repeat is as long as this rest.
     let off: (() => void) | undefined;
-    const id = setTimeout(() => { off = runGate.wait(() => { memory.channel = null; setGroup(catFocus); }); }, CATEGORY_FOLLOW_MS);
+    const id = setTimeout(() => { off = runGate.wait(() => { memory.channel = preview?.id ?? null; setGroup(catFocus); }); }, CATEGORY_FOLLOW_MS);
     catStop.current = () => { clearTimeout(id); off?.(); };
   };
   const setCatFocus = (key: string | null) => { if (key === catRest.current) return; catRest.current = key; followCat(); };
@@ -881,7 +910,7 @@ export function LiveView(p: Props) {
     const el = box?.querySelector<HTMLElement>(`[data-focus="chip:${group}"]`);
     if (box && el) box.scrollLeft = Math.max(0, el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2);
   }, [compact, group, groupItems.length]);
-  const chooseChip = (key: string) => { if (key !== group) { memory.channel = null; setGroup(key); } };
+  const chooseChip = (key: string) => { if (key !== group) { memory.channel = preview?.id ?? null; setGroup(key); } };
   const playing = (p.settings.preview || manual) && !p.paused ? preview?.id ?? null : null;
   const empty = shown.length === 0;
   const emptyText = settled.trim() !== "" ? t("homeNoChannelsFound", { q: settled.trim() }) : p.channels.length === 0 ? t("homeNoPlaylist") : t("homeNoChannelsHere");

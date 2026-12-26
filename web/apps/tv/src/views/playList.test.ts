@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Channel } from "@skmate/core";
 import { favKey } from "../state/favorites";
-import { keepPlayList, leavePlace, livePlace, startupList } from "./LiveView";
+import { keepPlayList, leavePlace, livePlace, rememberLivePlace, startupList, turnPlaylist } from "./LiveView";
 
 const ch = (id: string, group: string): Channel => ({ id, name: id, group, url: id }) as Channel;
 const all = [ch("a", "News"), ch("b", "News"), ch("c", "Kids")];
@@ -35,5 +35,20 @@ describe("the place the channels screen opens on after the player", () => {
     expect(livePlace()).toMatchObject({ group: "~all", channel: "a" });
     leavePlace(all[2]!, all, new Set(), [all[2]!]);
     expect(livePlace()).toMatchObject({ group: "~recent", channel: "c" });
+  });
+  it("stays in its category while the playlist is still being read (#5472)", () => {
+    rememberLivePlace("Kids", "a");
+    leavePlace(all[2]!, all.slice(0, 2), new Set(), []);
+    expect(livePlace()).toMatchObject({ group: "Kids", channel: "c" });
+  });
+  it("is each playlist's own (#5472)", () => {
+    turnPlaylist("1");
+    rememberLivePlace("Kids", "c");
+    leavePlace(all[2]!, all, new Set(), []);
+    expect(turnPlaylist("1")).toBe(false);
+    expect(turnPlaylist("2")).toBe(true);
+    expect(livePlace()).toMatchObject({ group: "~all", channel: null });
+    expect(turnPlaylist("1")).toBe(true);
+    expect(livePlace().group).toBe("Kids");
   });
 });
