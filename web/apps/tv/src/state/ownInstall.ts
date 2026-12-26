@@ -1,5 +1,7 @@
 import { clearCaches } from "./backup";
+import { bigDropAll } from "./fetchPlaylist";
 import { note } from "./journal";
+import { askRoom, dropGuideStore } from "./updateRoom";
 import { forgetBefore, keepBuilds, OLD_LINE, openOta, otaTx, readOta } from "./otaStore";
 import { shellSources, shellStateKey } from "./shellUpdates";
 
@@ -65,7 +67,8 @@ export const turned = <T,>(list: readonly T[], first: number): T[] => list.slice
 const isFull = (e: unknown): boolean => /quota/i.test(`${(e as Error | null)?.name ?? ""} ${(e as Error | null)?.message ?? ""}`);
 const faultOf = (e: unknown): InstallError => (e instanceof InstallError ? e : new InstallError(isFull(e) ? "space" : "start", `${(e as Error | null)?.name ?? ""} ${(e as Error | null)?.message ?? e}`.trim()));
 
-/** Room for the build: first the builds nobody runs, then the guide, which is downloaded again. */
+/** Room for the build, a step at a time: the builds nobody runs, the guide, the kept copies of playlists; all but the first are downloaded again. */
+const ROOM_STEPS = 3;
 async function makeRoom(db: IDBDatabase, build: number, step: number): Promise<void> {
   if (step === 0) {
     const s = readOta(localStorage);
@@ -74,30 +77,30 @@ async function makeRoom(db: IDBDatabase, build: number, step: number): Promise<v
     note("update", "no room: older builds let go");
     return;
   }
+  if (step === 2) {
+    note("update", "no room: kept playlists let go");
+    await bigDropAll();
+    return;
+  }
   note("update", "no room: the kept guide let go");
-  await new Promise<void>((done) => {
-    const timer = setTimeout(done, 5000);
-    const end = () => { clearTimeout(timer); done(); };
-    // The guide's own connection steps aside when asked (kv.ts, onversionchange).
-    const req = indexedDB.deleteDatabase("skmate-guide");
-    req.onsuccess = end; req.onerror = end;
-  });
+  askRoom(build);
+  await dropGuideStore();
 }
 
 /**
  * Fetches [build] (or a newer one the sites have), checks it and leaves it for the shell to start. Resolves to the build
- * kept; rejects with an [InstallError]. A second call while one runs gets the same. [keepGuide]: behind a picture, the
- * guide on screen is not given up for the room.
+ * kept; rejects with an [InstallError]. A second call while one runs gets the same. An update comes before the stored guide:
+ * that one goes to memory for the room, and back to the disk once the build runs (updateRoom.ts).
  */
 let running: Promise<number> | null = null;
 let listener: (share: number) => void = () => undefined;
-export function installBuild(build: number, progress: (share: number) => void = () => undefined, keepGuide = false): Promise<number> {
+export function installBuild(build: number, progress: (share: number) => void = () => undefined): Promise<number> {
   listener = progress;
-  if (!running) { running = run(build, (n) => listener(n), keepGuide).catch((e: unknown) => { throw faultOf(e); }); const end = () => { running = null; }; running.then(end, end); }
+  if (!running) { running = run(build, (n) => listener(n)).catch((e: unknown) => { throw faultOf(e); }); const end = () => { running = null; }; running.then(end, end); }
   return running;
 }
 
-async function run(build: number, progress: (share: number) => void, keepGuide: boolean): Promise<number> {
+async function run(build: number, progress: (share: number) => void): Promise<number> {
   const s = shellNow();
   if (!s) throw new InstallError("start", "no shell");
   const sources = shellSources(OLD_LINE);
@@ -125,7 +128,7 @@ async function run(build: number, progress: (share: number) => void, keepGuide: 
   const put = async (name: string, blob: Blob): Promise<void> => {
     for (;;) {
       try { await otaTx(db, "readwrite", (st) => st.put(blob, `${man.build}/${name}`)); return; } catch (e) {
-        if (!isFull(e) || step > (keepGuide ? 0 : 1)) throw e;
+        if (!isFull(e) || step >= ROOM_STEPS) throw e;
         await makeRoom(db, man.build, step++);
       }
     }

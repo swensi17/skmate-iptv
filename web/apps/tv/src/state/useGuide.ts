@@ -15,6 +15,7 @@ import { t } from "../i18n";
 import { guardedOpener, guideOpener } from "./guideTransport";
 import { restingOpener, restUntil } from "./guideRest";
 import { dropOldBuilds } from "./otaStore";
+import { onGuideLeaves, roomHeld } from "./updateRoom";
 import { fileDrop, filePut, fileRead, SHORT_GUIDE } from "./localFiles";
 import { scoped } from "./scope";
 import type { PlaylistEntry } from "./playlists";
@@ -137,7 +138,7 @@ export function keptSpan(kv: Pick<GuideKv, "persistent" | "small"> | null, days:
 /** IndexedDB, opened once for the app; the in-memory stand-in where there is none. */
 let kvOnce: Promise<GuideKv> | null = null;
 export function guideKv(): Promise<GuideKv> {
-  if (!kvOnce && memoryOnly(smallKept())) kvOnce = Promise.resolve(new MemoryKv());
+  if (!kvOnce && (memoryOnly(smallKept()) || roomHeld(__APP_BUILD__))) kvOnce = Promise.resolve(new MemoryKv());
   if (!kvOnce) kvOnce = openGuideKv().then((kv) => kv ?? new MemoryKv(), () => new MemoryKv());
   return kvOnce;
 }
@@ -376,6 +377,25 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
     const c = cache.current;
     if (c && activeId.current === pid) await keepShort(pid, c);
   };
+
+  // An update needs the room: the guide goes on from memory, with a short copy for the next start (updateRoom.ts).
+  useEffect(() => {
+    onGuideLeaves(async () => {
+      const kv = kvRef.current, pid = activeId.current;
+      const memory = new MemoryKv();
+      kvOnce = Promise.resolve(memory);
+      kvRef.current = memory;
+      const m = meta.current;
+      if (!kv?.persistent || !pid || !m) return;
+      const kept = keptSpan({ persistent: false }, opts.current.days, STORED_PAST_MS);
+      const moved = await copyGuide(kv, memory, legacyKey(pid), m, { days: kept.days, past: reach });
+      if (activeId.current !== pid) return;
+      await adopt(memory, pid, moved);
+      const c = cache.current;
+      if (c) await keepShort(pid, c);
+    });
+    return () => onGuideLeaves(null);
+  }, [reach]);
 
   const missKey = `${active?.id ?? ""}|${chosen}`;
   /** Counts the downloads given up for another playlist (see the end of [sync]). */
