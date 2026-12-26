@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { detectPlatform, exitApp, remoteKey } from "./index";
+import { detectPlatform, exitApp, LEAVING, onExitKey, registerRemoteKeys, remoteKey } from "./index";
 
 describe("detectPlatform", () => {
   it("recognises webOS and Tizen", () => {
@@ -43,6 +43,33 @@ describe("exitApp (Back on the entry screen must leave the app: LG and Samsung s
     w.tizen = { application: { getCurrentApplication: () => ({ exit }) } };
     expect(exitApp("tizen")).toBe(true);
     expect(exit).toHaveBeenCalledOnce();
+  });
+  it("lets the stream go before closing on Tizen (#4992)", () => {
+    const said: string[] = [];
+    const was = w.dispatchEvent;
+    w.dispatchEvent = (e: Event) => { said.push(e.type); return true; };
+    w.tizen = { application: { getCurrentApplication: () => ({ exit: () => { said.push("exit"); } }) } };
+    try { exitApp("tizen"); } finally { w.dispatchEvent = was; }
+    expect(said).toEqual([LEAVING, "exit"]);
+  });
+  it("Exit on a Samsung remote closes what is open first, and leaves the app when nothing is (#5031)", () => {
+    const exit = vi.fn();
+    const keys: string[] = [];
+    let press: (e: unknown) => void = () => undefined;
+    const was = w.addEventListener;
+    w.addEventListener = (type: string, fn: typeof press) => { if (type === "keydown") press = fn; };
+    w.tizen = { application: { getCurrentApplication: () => ({ exit }) }, tvinputdevice: { registerKey: (k: string) => { keys.push(k); } } };
+    const hit = () => press({ keyCode: 10182, repeat: false, preventDefault() {}, stopImmediatePropagation() {} });
+    try {
+      registerRemoteKeys("tizen");
+      expect(keys).toContain("Exit");
+      let open = true;
+      onExitKey(() => { const was = open; open = false; return was; });
+      hit(); expect(exit).not.toHaveBeenCalled();
+      hit(); expect(exit).toHaveBeenCalledOnce();
+      onExitKey(null);
+      hit(); expect(exit).toHaveBeenCalledTimes(2);
+    } finally { w.addEventListener = was; onExitKey(null); }
   });
   it("calls webOS.platformBack, else PalmSystem.platformBack, on webOS", () => {
     const back = vi.fn();

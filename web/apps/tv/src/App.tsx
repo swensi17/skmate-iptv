@@ -42,7 +42,7 @@ import { GuideView, openGuideAt } from "./views/GuideView";
 import { LiveView, allListFor, keepPlayList, leavePlace, primeLive, rememberLivePlace, resumePlace, startsOnAll, startupList, type LiveEntry } from "./views/LiveView";
 import { StageIcon, type StageIconName } from "./views/GroupIcon";
 import { HomeStatus } from "./views/HomeStatus";
-import { canExit, detectPlatform, exitApp } from "./platform";
+import { canExit, detectPlatform, exitApp, onExitKey } from "./platform";
 import { SIcon } from "./views/SettingsKit";
 import { watchWake } from "./state/wake";
 import { setCategoriesPlaylist } from "./state/categories";
@@ -309,6 +309,9 @@ export function App() {
     stage.addEventListener("scroll", pin, { passive: true });
     return () => stage.removeEventListener("scroll", pin);
   }, []);
+
+  // Exit on the remote closes the settings whole, from any of their pages; elsewhere it leaves the app.
+  useEffect(() => { onExitKey(sheet ? () => { setSheet(false); return true; } : null); return () => onExitKey(null); }, [sheet]);
 
   // Back: dialog → closes, player → list, any section but the first → the first, in the first → leave the app to the TV.
   useEffect(() => installDpad(() => {
