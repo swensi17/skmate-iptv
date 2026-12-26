@@ -2,7 +2,7 @@ name: DRM buf
 on:
   push:
     branches: [ proverka-drm ]
-    paths: [ ".github/t/buf.mjs", ".github/workflows/drm-buf.yml" ]
+    paths: [ ".github/workflows/drm-buf.yml" ]
 permissions:
   contents: read
   actions: read

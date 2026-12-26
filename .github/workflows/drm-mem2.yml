@@ -10,20 +10,20 @@ jobs:
   mem:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    env: { LOGO: png, GUIDE: 1000 }
+    env: { LOGO: png, GUIDE: 1000, LINE: "1" }
     strategy:
       fail-fast: false
       max-parallel: 9
       matrix:
         turn: [ 1, 2, 3 ]
-        sets: [ "new:drm:2500:1:hls,new:skmate:2500:1:hls,new:drm:2500:1:hls+buf5" ]
+        sets: [ "new:drm:2500:1:hls,new:skmate:2500:1:hls,new:drm:2500:1" ]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/download-artifact@v7
         with: { pattern: "d-*", path: dl, run-id: 51962654764, github-token: "${{ github.token }}" }
-      - run: for f in dl/*/d.tgz; do tar xzf $f; done; node .github/t/mem.mjs "${{ matrix.sets }}" ${{ matrix.turn }} 1
+      - run: for f in dl/*/d.tgz; do tar xzf $f; done; sudo apt-get install -y -qq ffmpeg >/dev/null; rm -r seg; mkdir seg; ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=frequency=300 -t 480 -c:v libx264 -preset veryfast -g 50 -keyint_min 50 -sc_threshold 0 -b:v 4000k -c:a aac -f hls -hls_time 2 -hls_list_size 0 -hls_segment_filename 'seg/%d.ts' seg/v.m3u8; node .github/t/mem.mjs "${{ matrix.sets }}" ${{ matrix.turn }} 4
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "mem2-${{ strategy.job-index }}", path: out }
