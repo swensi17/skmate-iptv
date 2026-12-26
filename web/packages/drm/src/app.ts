@@ -15,7 +15,7 @@ import { programmePage } from "./screens/programme";
 import { settingsPage } from "./screens/settings";
 import { clampMoment, DIGIT_SEEK, heldStep, LIVE_EDGE_MS, SEEK_REST_MS } from "./seek";
 import { wordsFor } from "./strings";
-import { COLOURS, look } from "./theme";
+import { look } from "./theme";
 
 const DIGITS_MS = 1600;
 const NOTE_MS = 3500;
@@ -167,7 +167,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     restyle() { style(); fitNow(); screen.hints(); },
     run: (a) => run(a),
   };
-  const style = (): void => { const p = prefs.get(); sheet.textContent = look(COLOURS[p.palette] || (COLOURS[0] as (typeof COLOURS)[0]), p.dim); };
+  const style = (): void => { sheet.textContent = look(prefs.get()); };
   /** The window, less what a phone's notch and home line take, with the letters as large as the app's. */
   const fitNow = (): void => {
     const l = before.offsetWidth, t = before.offsetHeight, r = behind.offsetWidth, b = behind.offsetHeight;

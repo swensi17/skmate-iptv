@@ -10,6 +10,7 @@ export const WORDS = [
   "noAbout",
   "setNumbers", "all", "move", "save", "cancel", "hide", "hidden", "guide", "search", "key_okHold",
   "chMenu", "keepBack",
+  "setAccent", "setCursor", "setSub", "curLight", "curSoft",
 ] as const;
 /** Names written on the remote itself: the same in every language. */
 export const MARKS = { key_ok: "OK", key_back: "BACK", key_info: "INFO", key_menu: "MENU", key_guide: "GUIDE", key_chUp: "CH+", key_chDown: "CH-", key_rewind: "REW", key_forward: "FF", key_stop: "STOP" };

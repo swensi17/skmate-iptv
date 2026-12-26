@@ -1,5 +1,5 @@
 import { actionOf, keyFor } from "../actions";
-import { ALL, RECENT, type DrmCategory, type DrmChannel, type DrmProgramme } from "../contract";
+import { ALL, ARCHIVE, FAV, RECENT, type DrmCategory, type DrmChannel, type DrmProgramme } from "../contract";
 import { clock, share } from "../dom";
 import type { Ctx, Hint, Page, Side } from "../page";
 import { categoryMenu, channelMenu, favour } from "./channel";
@@ -68,7 +68,7 @@ export function channelsPage(ctx: Ctx, key: string, from?: string | null, found?
   const programme = (i: number): void => { const c = at(i); if (c) ctx.open(programmePage(ctx, c, false)); };
   return {
     logos: true,
-    title: () => { const c = cat(); return c && c.label ? `${ctx.words.channels}. ${ctx.words.category}: ${c.label}` : ctx.words.channels; },
+    title: () => { const c = cat(); return `${(c && c.label) || ctx.words.channels} · ${sizeOf(ctx, c)}`; },
     count: () => sizeOf(ctx, cat()),
     start: () => Math.max(0, indexIn(ctx, cat(), from || ctx.host.play().id)),
     empty: () => { const d = ctx.host.data(); return d.loading ? ctx.words.loading : d.error || (d.playlists.length ? ctx.words.empty : ctx.words.addPlaylist); },
@@ -78,7 +78,7 @@ export function channelsPage(ctx: Ctx, key: string, from?: string | null, found?
       const n = ctx.prefs.get().programme ? ctx.host.now(c.id) : undefined;
       row.num = String(i + 1); row.name = c.name; row.logo = c.logo || "";
       row.on = c.id === ctx.host.play().id;
-      row.mark = c.days > 0 ? "•" : "";
+      row.tail = c.days > 0 ? "history" : "";
       if (n && n.now) { row.sub = n.now.title; row.part = share(Date.now(), n.now.start, n.now.stop); }
     },
     side(i, put) {
@@ -88,8 +88,8 @@ export function channelsPage(ctx: Ctx, key: string, from?: string | null, found?
       tell(ctx, c.id, n ? n.now : null, n && n.next ? [n.next] : [], c.name, put);
     },
     hints: () => [
-      { keys: ["back"], text: ctx.words.close }, hint(ctx, "info", ctx.words.about),
       hint(ctx, "categories", ctx.words.categories, "left"), hint(ctx, "programme", ctx.words.programme, "right"), hint(ctx, "menu", ctx.words.menu),
+      hint(ctx, "info", ctx.words.about), { keys: ["back"], text: ctx.words.close },
       { keys: ["okHold"], text: ctx.words[actionOf(ctx.prefs.get().keys, "okHold") as "chMenu"] || ctx.words.chMenu },
     ],
     ok(i) {
@@ -144,9 +144,11 @@ export function categoriesPage(ctx: Ctx, key: string): Page {
     start: () => Math.max(0, find(key)),
     empty: () => ctx.words.empty,
     plain: true,
+    icons: true,
     fill(i, row) {
       const c = list()[i];
       if (!c) return;
+      row.icon = c.key === FAV ? "heart" : c.key === RECENT ? "clock" : c.key === ARCHIVE ? "history" : c.key === ALL ? "tv" : "folder";
       row.name = c.label; row.mark = String(sizeOf(ctx, c)); row.on = c.key === ctx.host.play().category;
     },
     side(i, put) {

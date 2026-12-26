@@ -51,7 +51,7 @@ export function programmePage(ctx: Ctx, c: DrmChannel, onlyRecords: boolean): Pa
       if (isDay(x)) { row.name = x.day; row.head = true; return; }
       const p = x.p, now = Date.now();
       row.name = p.title;
-      if (onlyRecords) row.num = day(p.start); else { row.num = clock(p.start); row.mark = p.archive ? "•" : ""; }
+      if (onlyRecords) row.num = day(p.start); else { row.num = clock(p.start); row.tail = p.archive ? "history" : ""; }
       row.on = p.start <= now && now < p.stop;
     },
     side(i, put) { const p = programme(i); if (p) tell(ctx, c.id, p, [1, 2, 3].map((d) => programme(i + d)).filter((x): x is DrmProgramme => !!x), c.name, put); else put({ title: c.name }); },
