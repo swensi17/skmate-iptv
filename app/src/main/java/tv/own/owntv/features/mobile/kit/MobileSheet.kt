@@ -42,11 +42,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -60,11 +65,34 @@ import tv.own.owntv.ui.theme.MotionPrefs
 import tv.own.owntv.ui.theme.StageColors
 
 /** The motion of one sheet: how much of it is shown, and how far a finger has pulled it down. */
-private class SheetMotion(private val scope: CoroutineScope, private val onGone: () -> Unit) {
+private class SheetMotion(private val scope: CoroutineScope, private val feel: (MobileHaptics) -> Unit, private val onGone: () -> Unit) : NestedScrollConnection {
     val shown = Animatable(0f)
     var height by mutableIntStateOf(0)
     var pulled by mutableFloatStateOf(0f)
     private var closing = false
+    private val far: Boolean get() = pulled > height * CLOSE_SHARE
+
+    /** Down by [d], or back up again; answers how much of it was used. */
+    fun pull(d: Float): Float {
+        val before = pulled
+        val wasFar = far
+        pulled = (pulled + d).coerceAtLeast(0f)
+        if (far && !wasFar) feel(MobileHaptics.TICK)
+        return pulled - before
+    }
+
+    // A list on the sheet pulls it down once it stands at its own top, and gives it back before it scrolls again.
+    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset =
+        if (source == NestedScrollSource.UserInput && pulled > 0f && available.y < 0f) Offset(0f, pull(available.y)) else Offset.Zero
+
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
+        if (source == NestedScrollSource.UserInput && available.y > 0f) Offset(0f, pull(available.y)) else Offset.Zero
+
+    override suspend fun onPreFling(available: Velocity): Velocity {
+        if (pulled <= 0f) return Velocity.Zero
+        letGo(available.y)
+        return available
+    }
 
     suspend fun open() = shown.animateTo(1f, tween(MotionPrefs.dur(IN_MS), easing = LinearOutSlowInEasing))
 
@@ -79,7 +107,7 @@ private class SheetMotion(private val scope: CoroutineScope, private val onGone:
     }
 
     suspend fun letGo(velocity: Float) {
-        if (pulled > height * CLOSE_SHARE || velocity > FLING_PX) close()
+        if (far || (pulled > 0f && velocity > FLING_PX)) close()
         else animate(pulled, 0f, animationSpec = tween(MotionPrefs.dur(OUT_MS))) { v, _ -> pulled = v }
     }
 
@@ -99,7 +127,7 @@ private const val LOW_SHARE = 0.93f
 private val LowWindow = 480.dp
 
 /**
- * A sheet from the bottom edge over a dimmed page. Tapping outside, Back or a pull down closes it.
+ * A sheet from the bottom edge over a dimmed page. Tapping outside, Back or a pull down from anywhere on it closes it.
  * [content] gets `close`: it slides the sheet away first and only then does what was picked.
  */
 @Composable
@@ -109,7 +137,8 @@ internal fun MobileSheet(
     content: @Composable ColumnScope.(close: (() -> Unit) -> Unit) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    val motion = remember { SheetMotion(scope, onDismiss) }
+    val feel = rememberTouch()
+    val motion = remember { SheetMotion(scope, feel, onDismiss) }
     LaunchedEffect(motion.height > 0) { if (motion.height > 0) motion.open() }
     Dialog(
         onDismissRequest = { motion.close() },
@@ -124,7 +153,11 @@ internal fun MobileSheet(
             // The sheet lies under the system's buttons: they take its colours, not the dimmed page's.
             window?.let { WindowCompat.getInsetsController(it, view).isAppearanceLightNavigationBars = light }
         }
-        BoxWithConstraints(Modifier.fillMaxSize()) {
+        BoxWithConstraints(
+            Modifier.fillMaxSize().draggable(
+                rememberDraggableState { motion.pull(it) }, Orientation.Vertical, onDragStopped = { velocity -> motion.letGo(velocity) },
+            ),
+        ) {
             Box(
                 Modifier.fillMaxSize().graphicsLayer { alpha = motion.shown.value }
                     .background(Color.Black.copy(alpha = SCRIM))
@@ -141,9 +174,9 @@ internal fun MobileSheet(
                     }
                     .clip(shape).background(LocalStagePalette.current.page).background(StageColors.Ink.copy(alpha = 0.04f))
                     .clickable(remember { MutableInteractionSource() }, indication = null) {}
-                    .navigationBarsPadding(),
+                    .nestedScroll(motion).navigationBarsPadding(),
             ) {
-                SheetHandle(title, motion)
+                SheetHandle(title)
                 // A sheet opened from a row is a window of its own, not a part of that row's list.
                 CompositionLocalProvider(LocalRowsArea provides null) { content { then -> motion.close(then) } }
             }
@@ -152,13 +185,9 @@ internal fun MobileSheet(
 }
 
 @Composable
-private fun SheetHandle(title: String?, motion: SheetMotion) {
+private fun SheetHandle(title: String?) {
     Column(
-        Modifier.fillMaxWidth().draggable(
-            rememberDraggableState { d -> motion.pulled = (motion.pulled + d).coerceAtLeast(0f) },
-            Orientation.Vertical,
-            onDragStopped = { velocity -> motion.letGo(velocity) },
-        ).padding(top = 10.dp, bottom = 8.dp),
+        Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.size(width = 36.dp, height = 4.dp).background(StageColors.Muted.copy(alpha = 0.4f), CircleShape))

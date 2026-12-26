@@ -668,6 +668,9 @@ open class MainActivity : ComponentActivity() {
                     LocalGlass provides glassConfig,
                     LocalBlurredBackdrop provides blurred,
                     LocalBackground provides background,
+                    androidx.compose.foundation.LocalIndication provides
+                        if (mobile) tv.own.owntv.features.mobile.kit.MobilePress
+                        else androidx.compose.foundation.LocalIndication.current,
                 ) {
                     // Wrap the shell in the locale locals (LocalResources/LocalContext/
                     // LocalConfiguration/LocalLayoutDirection) for the currently selected locale, and
