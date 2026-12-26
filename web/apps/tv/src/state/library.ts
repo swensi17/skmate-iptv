@@ -38,7 +38,7 @@ async function getJson(url: string): Promise<unknown> {
 }
 
 /** Keeps the kids' rule: no category whose name is adult, nothing filed under one. */
-function kidsSafe(source: VodSource, kids: boolean): VodSource {
+export function kidsSafe(source: VodSource, kids: boolean): VodSource {
   if (!kids) return source;
   const adult = async (kind: VodKind) => new Set((await source.categories(kind)).filter((c) => isAdultCategory(c.name)).map((c) => c.id));
   return {

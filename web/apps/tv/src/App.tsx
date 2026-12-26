@@ -59,6 +59,7 @@ const VodPlayer = lazyView(loadVodPlayer);
 const VodView = lazyView(loadVodView);
 import { vodKindsOf, fromEntries, vodSourceOf } from "./state/library";
 import { useCinema } from "./state/useCinema";
+import { FILMS, isFilmId, joinSources, useFilms } from "./state/films";
 import { continueWatching, loadProgress, migrateStoredProgress, progressKey, saveProgress, type Progress } from "./state/progress";
 import { cacheGet } from "./state/fetchPlaylist";
 import { isStalker, loadStore } from "./state/playlists";
@@ -227,7 +228,7 @@ export function App() {
   });
   const pl = usePlaylists(settings.plEvery);
   // With every playlist shown at once, the playlist each search result comes from (Android 2.8.3).
-  const marks = useMemo(() => playlistMarks(pl.store.list, pl.active?.id === ALL_PLAYLISTS), [pl.store.list, pl.active?.id]);
+  const marks = useMemo(() => playlistMarks(pl.lives, pl.active?.id === ALL_PLAYLISTS), [pl.lives, pl.active?.id]);
   const rem = useReminders();
   // The reminder whose moment has come first; asked about only in the "ask" mode, and never over the lock screen.
   const firstDue = rem.due[0] ?? null;
@@ -518,13 +519,16 @@ export function App() {
   const ownKinds = useMemo(() => (pl.active ? vodKindsOf(pl.active.url, pl.channels) : { movies: false, series: false }), [pl.active?.url, pl.channels]);
   const cinemaOn = !!pl.active && !ownKinds.movies && !ownKinds.series;
   const cinema = useCinema(channels, settings, cinemaOn, section === "movies" || section === "series");
-  const vod = cinemaOn ? cinema.source : vodOwn;
+  // The playlists marked "Films + Series" are there whichever one is open (#5443).
+  const films = useFilms(pl.films, settings.plEvery, pl.renewed, hideAdult);
+  const vod = useMemo(() => joinSources(cinemaOn ? cinema.source : vodOwn, films.source), [cinemaOn, cinema.source, vodOwn, films.source]);
+  const vodSafe = useMemo(() => joinSources(vodOwn, films.source), [vodOwn, films.source]);
   // The sections with nothing in them leave the side menu; until the list is read they are as in the last run.
   const sport = useMemo(() => hasSport(channels), [channels]);
   const filledOf = pl.active?.url ?? "";
   const known = useMemo(() => savedFilled(filledOf), [filledOf]);
   const listed = !!pl.active && pl.loaded && pl.channels.length > 0;
-  const movies = cinemaOn ? cinema.has.movies : ownKinds.movies, series = cinemaOn ? cinema.has.series : ownKinds.series;
+  const movies = films.has.movies || (cinemaOn ? cinema.has.movies : ownKinds.movies), series = films.has.series || (cinemaOn ? cinema.has.series : ownKinds.series);
   const filled = useMemo<Filled>(() => (listed ? { movies, series, sport } : known ?? ALL_FILLED), [listed, movies, series, sport, known]);
   useEffect(() => { if (listed) saveFilled(filledOf, filled); }, [listed, filledOf, filled]);
   /** A card of a cinema channel opens the channel itself; any other the film's or the show's page. */
@@ -538,28 +542,32 @@ export function App() {
   const [progressTick, setProgressTick] = useState(0);
   // Read once per card opened: it was read and parsed whole again for every episode of a show, at every draw of the list.
   const progressBook = useMemo(() => (details ? loadProgress() : {}), [details, progressTick, playlistId]);
-  const progressOf = (kind: "movie" | "series") => (id: string): Progress | undefined => progressBook[progressKey(playlistId, kind, id)];
+  /** Whose a film or an episode is: its place is kept under that playlist, or under the playlists of films. */
+  const placeOf = (id: string): string => (isFilmId(id) ? FILMS : playlistId);
+  const progressOf = (kind: "movie" | "series") => (id: string): Progress | undefined => progressBook[progressKey(placeOf(id), kind, id)];
   // With adult things hidden, "Continue watching" keeps only what the sections themselves would show: a film's category
   // must be one of those left. Not known yet (or not to be had): nothing is shown rather than too much.
-  const [safeCats, setSafeCats] = useState<{ of: typeof vodOwn; ids: Set<string> } | null>(null);
+  const [safeCats, setSafeCats] = useState<{ of: typeof vodSafe; ids: Set<string> } | null>(null);
   useEffect(() => {
-    if (!hideAdult || !vodOwn) return;
+    if (!hideAdult || !vodSafe) return;
     let live = true;
-    Promise.all([vodOwn.categories("movie"), vodOwn.categories("series")]).then(([m, s]) => {
-      if (live) setSafeCats({ of: vodOwn, ids: new Set(m.map((c) => `movie|${c.id}`).concat(s.map((c) => `series|${c.id}`))) });
+    Promise.all([vodSafe.categories("movie"), vodSafe.categories("series")]).then(([m, s]) => {
+      if (live) setSafeCats({ of: vodSafe, ids: new Set(m.map((c) => `movie|${c.id}`).concat(s.map((c) => `series|${c.id}`))) });
     }, () => undefined);
     return () => { live = false; };
-  }, [vodOwn, hideAdult]);
+  }, [vodSafe, hideAdult]);
   const continueRow = useMemo(() => {
-    const all = continueWatching(playlistId);
+    const mine = (id: string | undefined) => pl.films.some((p) => id !== undefined && id.slice(-p.id.length - 1) === `@${p.id}`);
+    const kept = pl.films.length > 0 ? continueWatching(FILMS).filter((r) => mine(r.kind === "movie" ? r.itemId : r.episodeId)) : [];
+    const all = kept.length > 0 ? continueWatching(playlistId).concat(kept).sort((a, b) => b.at - a.at).slice(0, 10) : continueWatching(playlistId);
     if (!hideAdult) return all;
-    const ids = safeCats && safeCats.of === vodOwn ? safeCats.ids : null;
+    const ids = safeCats && safeCats.of === vodSafe ? safeCats.ids : null;
     return ids ? all.filter((r) => !r.item.category || ids.has(`${r.kind}|${r.item.category}`)) : [];
-  }, [playlistId, progressTick, hideAdult, safeCats, vodOwn]);
+  }, [playlistId, progressTick, hideAdult, safeCats, vodSafe, pl.films]);
   const playMovie = (m: Movie, startMs: number) => {
     setDetails(null);
     setVodPlay({
-      key: progressKey(playlistId, "movie", m.id), title: m.name, url: m.url, headers: m.headers, startMs,
+      key: progressKey(placeOf(m.id), "movie", m.id), title: m.name, url: m.url, headers: m.headers, startMs,
       meta: { kind: "movie", itemId: m.id, name: m.name, poster: m.poster, item: m },
     });
   };
@@ -568,7 +576,7 @@ export function App() {
     const n = nextEpisode(episodes, e.id);
     const pv = previousEpisode(episodes, e.id);
     setVodPlay({
-      key: progressKey(playlistId, "series", e.id), title: show.name, subtitle: `${episodeLabel(e)}${e.title ? `  ${e.title}` : ""}`, url: e.url,
+      key: progressKey(placeOf(e.id), "series", e.id), title: show.name, subtitle: `${episodeLabel(e)}${e.title ? `  ${e.title}` : ""}`, url: e.url,
       headers: e.headers, startMs, meta: { kind: "series", itemId: show.id, name: show.name, poster: show.poster, item: show, episodeId: e.id, episodeLabel: episodeLabel(e) },
       next: n ? { label: `${episodeLabel(n)}${n.title ? `  ${n.title}` : ""}`, play: () => playEpisode(show, episodes, n, 0) } : null,
       prev: pv ? { label: `${episodeLabel(pv)}${pv.title ? `  ${pv.title}` : ""}`, play: () => playEpisode(show, episodes, pv, 0) } : null,
@@ -989,7 +997,7 @@ export function App() {
       <GuideContext.Provider value={guideValue}><EditsContext.Provider value={editsApi}><RecentContext.Provider value={recentApi}>
       <DrmGate
         key={`${settings.language}.${langReady}`} channels={channels} favorites={favorites} recents={recents} activeId={pl.active?.id ?? null}
-        playlists={pl.store.list.length > 1 ? [{ id: ALL_PLAYLISTS, name: t("allPlaylists") }, ...pl.store.list] : pl.store.list}
+        playlists={pl.lives.length > 1 ? [{ id: ALL_PLAYLISTS, name: t("allPlaylists") }, ...pl.lives] : pl.lives}
         loading={!pl.loaded || pl.status.kind === "loading"} error={pl.status.kind === "error" ? pl.status.message : undefined}
         guide={editedGuide} now={guide.now} settings={liveSettings} playing={playing} playlistId={playlistId} from={drmFrom.current}
         startsLast={() => settings.startup !== "last" && settings.startup !== "channel" && mayStartPlaying()}
@@ -1036,7 +1044,7 @@ export function App() {
         settingsOpen={sheet} onOpenSettings={() => openSheet(null, "menu")}
         // player functions (Android): the playlist's own "Stop retrying after"
         playlistId={playlistId}
-        playlistName={pl.store.list.length > 1 ? pl.active?.name : undefined}
+        playlistName={pl.lives.length > 1 ? pl.active?.name : undefined}
       />
       </Guard>
       {settingsLayer}
@@ -1057,7 +1065,7 @@ export function App() {
             channels={channels} favorites={favorites} status={pl.loaded ? pl.status : { kind: "loading" }} settings={liveSettings}
             onOpen={open} onFav={toggleFavorite} left={left} onOpenLeft={openLeft} onForgetLeft={() => setLeft(null)}
             onAddPlaylist={() => openSheet("playlists", "screen")}
-            playlists={pl.store.list.length > 1 ? [{ id: ALL_PLAYLISTS, name: t("allPlaylists") }, ...pl.store.list] : pl.store.list} playlistId={pl.active?.id ?? null} onSelectPlaylist={pl.select}
+            playlists={pl.lives.length > 1 ? [{ id: ALL_PLAYLISTS, name: t("allPlaylists") }, ...pl.lives] : pl.lives} playlistId={pl.active?.id ?? null} onSelectPlaylist={pl.select}
             recents={recents} paused={book === null || redo || (sheet && OLD_TV && detectPlatform() === "tizen") /* Tizen 2.4 draws the picture through the settings (#3394) */} /* the wizard covers the screen: no preview stream may hold the TV's only decoder behind it */
             onGuideView={() => showLiveAs("guide")} onUpcoming={openUpcoming} onArchive={openArchive} entry={liveEntry}
             adultLocked={settings.adultLock ? adultLocked : null} onAdult={toggleAdult}
@@ -1168,7 +1176,7 @@ export function App() {
       {settingsLayer}
       <Presence show={picking}>
         {(out) => (
-          <PlaylistPicker store={pl.store} onSelect={pl.select} onClose={() => setPicking(false)} closing={out}
+          <PlaylistPicker store={{ list: pl.lives, activeId: pl.store.activeId }} onSelect={pl.select} onClose={() => setPicking(false)} closing={out}
             onManage={() => { setPicking(false); openSheet("playlists", "picker"); }} />
         )}
       </Presence>

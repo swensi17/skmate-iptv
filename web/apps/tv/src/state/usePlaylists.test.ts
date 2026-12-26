@@ -46,4 +46,27 @@ describe("another playlist chosen", () => {
     await until(() => last() === "1:true:a1,a2");
     expect(seen.some((x) => /^1:.*b1|^2:.*a1/.test(x))).toBe(false);
   });
+
+  it("one of films is read once and the channels open before it come back, none of its films among them (#5443)", async () => {
+    const { usePlaylists } = await import("./usePlaylists");
+    const { loadStore, saveStore } = await import("./playlists");
+    saveStore({ list: [{ id: "1", name: "A", url: "http://a.example/a" }], activeId: "1" });
+    let pl!: ReturnType<typeof usePlaylists>;
+    const Probe = () => { pl = usePlaylists(0); return null; };
+    render(h(Probe, null), root as unknown as Element);
+    await until(() => answers.has("http://a.example/a"));
+    answers.get("http://a.example/a")?.(m3u("a1", "a2"));
+    await until(() => pl.loaded && pl.channels.length === 2);
+    pl.add("http://f.example/f", "Films", "movies");
+    await until(() => answers.has("http://f.example/f"));
+    answers.get("http://f.example/f")?.(m3u("f1", "f2", "f3"));
+    await until(() => pl.active?.id === "1" && pl.loaded);
+    expect(pl.channels.map((c) => c.name)).toEqual(["a1", "a2"]);
+    expect(pl.films.map((p) => p.name)).toEqual(["Films"]);
+    expect(loadStore().activeId).toBe("1");
+    // Taken back: it is a playlist of channels again.
+    pl.update("2", "Films", "http://f.example/f", "auto");
+    await until(() => pl.films.length === 0);
+    expect(pl.lives).toHaveLength(2);
+  });
 });
