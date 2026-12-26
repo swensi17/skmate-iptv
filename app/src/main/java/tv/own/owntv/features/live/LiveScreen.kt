@@ -1489,7 +1489,9 @@ fun LiveScreen(
                     nowNext = story.guide,
                     previewEngine = vm.previewEngine,
                     mpvPlayer = vm.player.takeIf { previewChannel?.id != null && previewOnMpv == previewChannel?.id },
-                    showVideo = effectivePreview,
+                    // The channel remembered from the last time waits to be opened: nothing is loading yet.
+                    showVideo = effectivePreview &&
+                        (previewArmed || previewState != tv.own.owntv.player.LivePreviewEngine.State.IDLE),
                     singleSessionBlocked = previewBlockedSingleSession,
                     scheduleFocus = scheduleFocus,
                     infoFocus = stageInfoFocus.takeIf { guideChannel != null },

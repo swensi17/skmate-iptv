@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
@@ -2615,6 +2616,14 @@ internal fun KeyedSettingRow(
 }
 
 /**
+ * Where a list opens for its row [chosen]: the rows before it are in sight. With the chosen one at the very top
+ * nothing showed there was more above, and ▲ found the search field instead of a row not yet laid out.
+ */
+internal fun rowAbove(chosen: Int): Int = (chosen - ROWS_ABOVE).coerceAtLeast(0)
+
+private const val ROWS_ABOVE = 2
+
+/**
  * A single-select list dialog (value → label), as a Stage popup: the page's eyebrow, the title, an
  * optional line, then one row per choice with a radio (the current one focused first). OK picks;
  * Back closes. [searchable] adds a search field that filters the labels live.
@@ -2647,7 +2656,7 @@ internal fun PickerDialog(
         options
     }
     val selIndex = shown.indexOfFirst { it.first == selected }.coerceAtLeast(0)
-    val list = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = selIndex)
+    val list = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = rowAbove(selIndex))
     LaunchedEffect(shown, selected, searchable) {
         // Nested pickers attach in the same frame their opener loses focus. Wait until this popup's
         // focus window exists, otherwise focus remains on the Add/Remove or Prefix/Suffix button.
@@ -2666,7 +2675,10 @@ internal fun PickerDialog(
                 query = query,
                 onQueryChange = { query = it },
                 placeholder = stringResource(R.string.common_search_hint),
-                modifier = Modifier.fillMaxWidth().focusRequester(searchFr),
+                modifier = Modifier.fillMaxWidth().focusRequester(searchFr).focusProperties {
+                    // Down goes to the choice in use, not to the ones shown above it.
+                    if (list.layoutInfo.visibleItemsInfo.any { it.index == selIndex }) down = fr
+                },
                 height = 56.mpx,
                 radius = 18.mpx,
             )

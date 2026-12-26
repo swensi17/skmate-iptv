@@ -67,7 +67,7 @@ def back():
         key(4,wait=3)
     here('back-settings',n)
     away(1); say('away',texts(still_dump())[:120]); snap('away-section'); away(0); here('back-section',n)
-    away(-1); say('away',texts(still_dump())[:80]); key(23,wait=10); here('back-profile',n)
+    away(-1); say('away',texts(still_dump())[:80]); key(23,wait=10); snap('back-profile'); ok('back-profile: the list opens',onlist())
     start(); here('back-restart',n)
     # out in the same moment as the switch
     key(23,wait=5); key(23,wait=5) if onlist() else None; sh('input keyevent 166 166 166 166 166'); time.sleep(.2); leave(); time.sleep(4); here('back-quick',last())

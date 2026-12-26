@@ -111,6 +111,8 @@ def goto(name):
     for n in places:
         start(); r=dump(); 
         if r is not None and find(r,'^Кто смотрит'): key(23,wait=8)
+        card=None if r is None else find(r,'Больше не напоминать')
+        if card is not None: tap(card)
         away(n); r=dump() or dump() or dump(); t='' if r is None else texts(r)
         if re.search('(^|[/|] ?)('+name+')([|]|$| )',t if name==SET else t[:400]): return True
         say('  place',n,'is',t[:160],'...',t[-260:])

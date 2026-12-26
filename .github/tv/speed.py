@@ -35,6 +35,7 @@ def measure(v,n,first):
     time.sleep(20); l=logs(); open(f'out/log-{v}-{n}.txt','w',encoding='utf8').write(l)
     for k,p in (('m3u parse, ms',r'parse end entries=\d+ totalMs=(\d+)'),('m3u whole, ms',r'M3U phase end .*?ms=(\d+)'),('indexes, ms',r'ensureContentIndexes end ms=(\d+)')): m=re.findall(p,l); rec(v,k,list(map(int,m)))
     c=[cold() for i in range(6)]; rec(v,'cold start, ms',[x[0] for x in c]); rec(v,'cold start steps',c[-1][1]); rec(v,'cold start skipped frames',[x[2] for x in c])
+    put('owntv_locale','<string name="ui_language">de-DE</string>'); c=[cold() for i in range(6)]; rec(v,'cold start in German, ms',[x[0] for x in c]); rec(v,'cold start in German, steps',c[-1][1]); snap(f'sp-{v}-german'); put('owntv_locale','<string name="ui_language">ru-RU</string>'); start()
     snap(f'sp-{v}-list'); m=sh(f'dumpsys meminfo {P} | grep -m1 -E "TOTAL"').split(); rec(v,'memory on the list, MB',int(m[1])//1024 if len(m)>1 and m[1].isdigit() else -1)
     rec(v,'arrow held on the list 6 s',frames(1,lambda:hold(108,6)))
     rec(v,'page keys on the list',frames(1,lambda:key(*[166]*6,wait=.35)))

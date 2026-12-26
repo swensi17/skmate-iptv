@@ -12,7 +12,7 @@ def words():
     return [x for x in t if not re.search(r'\d\d:\d\d|\d+[.,]\d+ ?(MB|ГБ|GB)',x) and len(x)>1]
 def screens(tag):
     out={}; start(); key(4,wait=2) if '2.9.2' in ' '.join(words()) else None; out['list']=words(); shot('l-'+tag+'-list'); held(); out['menu']=words(); shot('l-'+tag+'-menu'); key(4,wait=2)
-    away(-2); key(*[19]*20,wait=.2); w=[]; 
+    out['notices']=sorted(set(re.findall(r'mName=([^,]+),',sh(f'dumpsys notification --noredact | grep -A400 "AppSettings: {P} " | grep -m30 NotificationChannel')))); away(-2); key(*[19]*20,wait=.2); w=[]; 
     for i in range(6): w+=words(); key(*[20]*7,wait=.15)
     out['settings']=w; shot('l-'+tag+'-settings'); key(4,wait=2); start(); full(); key(23,wait=2); out['player']=words(); shot('l-'+tag+'-player'); key(20,wait=1); key(20,23,wait=2); out['player menu']=words(); start(); away(2); out['section']=words(); shot('l-'+tag+'-section'); sh('input keyevent 3'); time.sleep(2); return out
 got={}
@@ -28,4 +28,8 @@ for v in ('old','new'):
 for q in T:
     for k in got['old',q]:
         a,b=set(got['old',q][k]),set(got['new',q][k]); lost,more=sorted(a-b),sorted(b-a); ok(f'{q}: {k} says the same',len(b)>=min(3,len(a)) and len(lost)+len(more)<=max(3,len(a)//6),len(a),len(b),'only old',lost[:12],'only new',more[:12])
+# the Lite design is a page in a WebView: in a language read from a file it opens and plays as in Russian
+for tag in ('ru-RU','de-DE','ar'):
+    store('design','DRM'); put('owntv_locale',f'<string name="ui_language">{tag}</string>'); sh('logcat -c'); start(); time.sleep(12); a=words(); shot('l-lite-'+tag); key(23,wait=8); shot('l-lite-play-'+tag); w=sh("logcat -d | grep -ciE 'chromium|cr_|WebViewFactory'"); say('Lite',tag,'web lines',w,a[:14]); ok(f'Lite in {tag}: the page is up',on() and w.isdigit() and int(w)>0,w)
+store('design','SKMATE'); put('owntv_locale','<string name="ui_language">ru-RU</string>'); start(); ok('back from Lite to the usual look in Russian','Ваши каналы' in words(),words()[:5])
 c=sh('logcat -d -b crash'); ok('no crash',P not in c,c[:1500] if P in c else ''); say('RESULT failed:',dec26.bad2 or 'none'); sys.exit(1 if dec26.bad2 else 0)

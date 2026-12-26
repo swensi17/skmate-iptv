@@ -70,7 +70,7 @@ def versions():
         if title(focused()).startswith('2.9.19'): break
         key(20,wait=.5)
     key(23,wait=4); snap('ver-page'); press('^2. Сохранить версию',20); key(23); a=see('Сохранено в .*2.9.19',150); snap('ver-saved'); m=sh('sha256sum /sdcard/Download/*2.9.19*.apk').split(' ')[0]
-    sums=urllib.request.urlopen('https://github.com/swensi17/skmate-iptv/releases/download/v2.9.19/SHA256SUMS.txt').read().decode(); ok('versions: the older file is saved and is the published one',bool(m) and m+'  SkMate-IPTV-v2.9.19-x86_64.apk' in sums,a,m[:12])
+    sums=urllib.request.urlopen('https://github.com/swensi17/skmate-iptv/releases/download/v2.9.19/SHA256SUMS.txt').read().decode(); m or say('  storage',sh(f'ls -ld /sdcard/Download /storage/emulated/0; df -k /sdcard | tail -1; dumpsys package {P} | grep -E "userId=|EXTERNAL_STORAGE"; U=$(stat -c %u {D}); su $U sh -c "echo a > /sdcard/Download/a.txt; ls -l /sdcard/Download" 2>&1')); ok('versions: the older file is saved and is the published one',bool(m) and m+'  SkMate-IPTV-v2.9.19-x86_64.apk' in sums,a,m[:12])
 still(True); zoom(112) if sh(f'ls {D}/files/datastore 2>/dev/null') else None
 sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(20); subprocess.run(['bash','.github/tv/tvpref.sh'],capture_output=True)
 say('===== phone'); part(phone)
