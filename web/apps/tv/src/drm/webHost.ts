@@ -1,6 +1,7 @@
 import { hasArchive, type Channel } from "@skmate/core";
 import { FAV, type DrmBox, type DrmDetails, type DrmEvent, type DrmHost, type DrmNow, type DrmPlay, type DrmProgramme, type DrmTrack, type DrmTrackKind } from "@skmate/drm";
 import type { Programme } from "@skmate/epg";
+import { OLD_TV } from "../platform/oldTv";
 import { resumeMoment, SCRUB_FROM } from "../state/archiveResume";
 import { hideCategory, loadCategories, saveCategories } from "../state/categories";
 import { editKey } from "../state/channelEdits";
@@ -180,7 +181,7 @@ export function makeWebHost(state: () => WebState, picture: () => Picture | null
       ids.forEach((id) => { const c = channel(id); if (c) done(id, dayOf(c).filter((p) => p.stop > from && p.start < to)); });
     },
     playlist: act.playlist, reload: act.reload, loadPrefs: act.loadPrefs, savePrefs: act.savePrefs, language: act.language, text: act.text, popup: act.popup, colours: act.colours,
-    settings: act.settings, leave: act.leave, exit: act.exit, ready: act.ready, failed: act.failed,
+    settings: act.settings, leave: act.leave, exit: act.exit, ready: act.ready, failed: act.failed, weak: OLD_TV,
   };
   return { host, emit(what) { if (what === "guide") ask(); listeners.forEach((f) => f(what)); } };
 }

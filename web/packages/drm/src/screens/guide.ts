@@ -88,7 +88,7 @@ export function guidePage(ctx: Ctx, key: string): Page {
     const mine = ++turn;
     text(title, p ? p.title : c ? c.name : "");
     const when = p ? `${c ? c.name : ""}   ${day(p.start)}  ${clock(p.start)} - ${clock(p.stop)}` : "";
-    text(timeLine.inner, when); timeLine.run(when);
+    text(timeLine.inner, when); if (!ctx.host.weak) timeLine.run(when);
     const about = c && p ? `${c.id} ${p.start}` : "";
     const say = (x: string): void => { said = x; story.set(x); size(); };
     if (about !== told || !about) { told = about; say(""); }
@@ -176,7 +176,7 @@ export function guidePage(ctx: Ctx, key: string): Page {
           const bar = el("d-g-hours", root);
           hours = [0, 1, 2, 3].map(() => el("", bar));
           const words = el("d-g-words", root);
-          title = el("d-s-title", words); time = el("d-s-time", words); timeLine = makeTicker(time); story = makeReader(words, "d-s-text");
+          title = el("d-s-title", words); time = el("d-s-time", words); timeLine = makeTicker(time); story = makeReader(words, "d-s-text", ctx.host.weak);
           title.setAttribute("dir", "auto");
           const over = el("d-g-over", root);
           nowLine = el("d-g-now", over);

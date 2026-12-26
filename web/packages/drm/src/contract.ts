@@ -129,6 +129,8 @@ export interface DrmHost {
   text?(): number;
   /** The app's size of windows over the picture, on top of [text]: the channel's info follows it. */
   popup?(): number;
+  /** One of the oldest TVs: beside a list nothing moves by itself but whole lines, at once. A step is slower while something glides. */
+  weak?: boolean;
   /** The remote has red, green, yellow and blue keys. */
   colours: boolean;
 
