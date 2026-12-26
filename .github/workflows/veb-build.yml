@@ -1,0 +1,54 @@
+name: Web update path
+on: { push: { branches: [ proverka-dec26web ] } }
+concurrency: { group: dec26web, cancel-in-progress: true }
+permissions: { contents: read, actions: read }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: |
+          openssl genpkey -algorithm ed25519 -out key.pem; openssl pkey -in key.pem -pubout -outform DER | tail -c 32 | base64 > testkey.pub
+          cd web; npm ci; npx vitest run | tail -5; npm run build; SKMATE_OTA_KEY=$PWD/../key.pem npm run package; cd ..; mkdir -p pk/new; unzip -q web/release/*.wgt -d pk/new; ls -l web/release | sed 's/^/CHECK /'
+          for v in 2.9.15 2.9.19 2.9.20 2.9.21; do mkdir pk/$v; curl -sSLo w.zip https://github.com/swensi17/skmate-tv/releases/download/v$v/SkMate-IPTV-tizen-v$v.wgt; unzip -q w.zip -d pk/$v; done
+          (cd web/apps/tv; mkdir ../../../b; cp -r dist dist-old ../../../b/)
+          tar cf pk.tar pk testkey.pub b
+      - uses: actions/upload-artifact@v7
+        with: { name: pk, path: pk.tar }
+  load:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { include: [ { only: "^package", n: 352221, line: old }, { only: "in shell (2.9.21|new)|new in shell 2.9.15|2.9.15 in shell 2.9.15", n: 352221, line: old }, { only: "package (2.9.21|new)|in shell (2.9.21|new)", n: 403380, line: full }, { only: "package (2.9.21|new)|in shell (2.9.21|new)", n: 290041, line: old } ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: pk, path: . }
+      - env: { ONLY: "${{ matrix.only }}", LINE: "${{ matrix.line }}" }
+        run: |
+          tar xf pk.tar; mkdir chr; cd chr; curl -sSLo c.zip https://commondatastorage.googleapis.com/chromium-browser-snapshots/Linux_x64/${{ matrix.n }}/chrome-linux.zip; unzip -q c.zip; cd ..
+          printf 'FROM ubuntu:16.04\nRUN apt-get update -qq && apt-get install -y -qq xvfb libgtk2.0-0 libnss3 libgconf-2-4 libxss1 libasound2 libxtst6 libcups2 libgcrypt20 libgnome-keyring0 libpango1.0-0 && ln -sf /lib/x86_64-linux-gnu/libudev.so.1 /lib/x86_64-linux-gnu/libudev.so.0\n' > Dockerfile; docker build -q -t tvimg - < Dockerfile
+          timeout 2400 node .github/t/load28.mjs pk 5
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "s-${{ strategy.job-index }}", path: out }
+  fav:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { p: [ "1 plain", "1 header", "0 plain" ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: pk, path: . }
+      - run: |
+          tar xf pk.tar; sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg >/dev/null
+          ffmpeg -v error -f lavfi -i testsrc2=s=1280x720:r=25 -f lavfi -i sine=f=440 -t 4 -c:v libx264 -pix_fmt yuv420p -profile:v main -b:v 4M -minrate 4M -maxrate 4M -bufsize 4M -g 50 -c:a aac -f mpegts seg.ts; ffmpeg -v error -f lavfi -i testsrc2=s=200x120 -frames:v 1 logo.png; ls -l seg.ts
+          timeout 1500 node .github/t/fav28.mjs b/dist new ${{ matrix.p }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "f-${{ strategy.job-index }}", path: out }
