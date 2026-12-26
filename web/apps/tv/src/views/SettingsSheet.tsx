@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useContext } from "preact/hooks";
-import { Drawer, focusFirst, Icon, isBack, useLayout, useOwnBack, typingOwnsBack } from "@skmate/ui";
+import { keepRowsWhole, Drawer, focusFirst, Icon, isBack, useLayout, useOwnBack, typingOwnsBack } from "@skmate/ui";
 import type { GuideData, SourceOutcome } from "@skmate/epg";
-import type { Channel } from "@skmate/core";
+import type { Channel, PlaylistKind } from "@skmate/core";
 import { t, type Key } from "../i18n";
 import { desktop, usePlayers } from "../state/desktop";
 import type { PlaylistEntry, PlaylistStore } from "../state/playlists";
@@ -91,11 +91,11 @@ interface Props {
   onChange: (s: Settings) => void;
   store: PlaylistStore;
   status: Status;
-  onAddPlaylist: (input: string, name?: string) => string | null;
-  onAddPlaylistFile: (name: string, text: string) => Promise<string | null>;
+  onAddPlaylist: (input: string, name?: string, kind?: PlaylistKind) => string | null;
+  onAddPlaylistFile: (name: string, text: string, kind?: PlaylistKind) => Promise<string | null>;
   onSelectPlaylist: (id: string) => void;
   onRefreshPlaylist: () => void;
-  onEditPlaylist: (id: string, name: string, url: string) => string | null;
+  onEditPlaylist: (id: string, name: string, url: string, kind?: PlaylistKind) => string | null;
   onAskDeletePlaylist: (id: string) => void;
   onAskReset: () => void;
   guide: { data: GuideData; status: GuideStatus; outcomes: SourceOutcome[]; linked: number; onRefresh: () => void; onClear: () => void };
@@ -232,18 +232,13 @@ export function SettingsSheet(p: Props) {
     setTimeout(() => { if (body.current) body.current.scrollTop = 0; (body.current?.querySelector<HTMLElement>("[data-focus]:not([aria-disabled])") ?? body.current?.querySelector<HTMLElement>("[data-focus]"))?.focus(); }, 0);
   }, [sub]);
 
-  /** Keep one row of room ahead of the focused row (LiveStage.kt edgeScrollSpec). */
+  /** One row of room ahead of the focused row (LiveStage.kt edgeScrollSpec), the list always from a whole row. */
   const onFocusIn = (e: FocusEvent) => {
     const box = body.current;
     const el = e.target as HTMLElement;
     if (!box || !box.contains(el)) return;
     if (el.dataset.focus) lastFocus.current = el.dataset.focus;
-    let top = 0;
-    for (let n: HTMLElement | null = el; n && n !== box; n = n.offsetParent as HTMLElement | null) top += n.offsetTop;
-    const room = 92;
-    const bottom = top + el.offsetHeight;
-    if (top - room < box.scrollTop) box.scrollTop = Math.max(0, top - room);
-    else if (bottom + room > box.scrollTop + box.clientHeight) box.scrollTop = bottom + room - box.clientHeight;
+    keepRowsWhole(box, el);
   };
 
   const okOf = (r: RowDef) => r.ok ?? (r.editor ? () => setEditor(r.key) : SUBS[r.key] ? () => setSub(r.key) : undefined);

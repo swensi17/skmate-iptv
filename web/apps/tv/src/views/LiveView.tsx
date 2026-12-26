@@ -12,7 +12,7 @@ import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } fro
 import { groupsOf, type Channel } from "@skmate/core";
 import { streamWarmer, WARM_REST_MS } from "@skmate/player";
 import type { Programme } from "@skmate/epg";
-import { focusFirst, Icon, isBack, createPager, isMenuKey, Menu, MenuItem, pagingDirection, Presence, runGate, useLayout, VirtualList } from "@skmate/ui";
+import { keepRowsWhole, focusFirst, Icon, isBack, createPager, isMenuKey, Menu, MenuItem, pagingDirection, Presence, runGate, useLayout, VirtualList } from "@skmate/ui";
 import { comparer } from "../state/collate";
 import { arrangeCategories, hideCategory, loadCategories, restoreAll, saveCategories, withoutHidden, type CategoryState } from "../state/categories";
 import { CategoryMenu, MoveOrder, RestoreConfirm } from "./CategoryMenu";
@@ -854,11 +854,7 @@ export function LiveView(p: Props) {
     setCatFocus(el.dataset.focus?.startsWith("g:") ? el.dataset.focus.slice(2) : null);
     const box = catList.current;
     if (!box || !box.contains(el)) return;
-    const room = Math.min(el.offsetHeight, (box.clientHeight - el.offsetHeight) / 2);
-    const top = el.offsetTop - room;
-    const bottom = el.offsetTop + el.offsetHeight + room;
-    if (top < box.scrollTop) box.scrollTop = top;
-    else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom - box.clientHeight;
+    keepRowsWhole(box, el);
   };
   const listKey = `${p.playlistId ?? ""}|${group}|${settled}|${sort}`;
   // Compact: the list is as tall as the room it has (the window changes with rotation and the soft keyboard).
