@@ -1,0 +1,40 @@
+name: Web update path
+on: { push: { branches: [ proverka-dec26web ] } }
+concurrency: { group: dec26web, cancel-in-progress: true }
+permissions: { contents: read, actions: read }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { x: [ w, c ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: |
+          cd web; B=packages/epg/src/briefs.ts
+          if [ ${{ matrix.x }} = w ]; then sed -i 's/if (!p.desc || p.stop <= this.now - this.back/if (this.now > 0 || !p.desc || p.stop <= this.now - this.back/' $B; fi
+          if [ ${{ matrix.x }} = c ]; then sed -i 's/^    return out.sort((a, b) => a.slot - b.slot || a.group - b.group);/    return out.slice(0, 0);/' $B; fi
+          git diff --stat | grep -q briefs || exit 1
+          npm ci; npm run build; mkdir ../b; cp -r apps/tv/dist ../b/; find ../b -name '*.map' -delete
+      - uses: actions/upload-artifact@v7
+        with: { name: "x-${{ matrix.x }}", path: b }
+  memory:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { m: [ 1, 2, 3, 4, 5, 6 ], k: [ dist ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: x-w, path: w }
+      - uses: actions/download-artifact@v7
+        with: { name: x-c, path: c }
+      - uses: actions/download-artifact@v7
+        with: { name: x-v, path: v, run-id: "51980462101", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v7
+        with: { name: x-n, path: n, run-id: "51980462101", github-token: "${{ github.token }}" }
+      - run: |
+          mkdir g; for x in "one http://epg.one/epg.xml.gz" "it999 http://epg.it999.ru/ru2.xml.gz" "iptvx https://iptvx.one/epg/epg.xml.gz"; do set -- $x; curl -sSL --retry 3 -m 200 -o g/$1.gz $2; gzip -t g/$1.gz && echo "$1 $(stat -c%s g/$1.gz)"; done
+      - run: |
+          for r in v n w c; do LIMIT=80 REFRESH=$r timeout 360 node .github/t/upd26.mjs n v dist 9 est 2>&1 | grep -E "CHECK|rror" | head -14 || true; echo "CHECK end $r ${PIPESTATUS[0]}"; done
