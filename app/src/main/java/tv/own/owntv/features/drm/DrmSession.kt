@@ -40,8 +40,9 @@ internal class DrmSession(
             ready = ::up,
             failed = ::fail,
             leave = ::leave,
+            known = start.known,
         )
-        val feed = DrmFeed(vm, settings, shell, DrmWords(context), scope, hands, start.known)
+        val feed = DrmFeed(vm, settings, shell, DrmWords(context), scope, hands)
         // A box without a working WebView throws right here.
         page = if (!start.begin()) null else runCatching {
             DrmPage(context, connected = { page -> feed.start(page::say) }, heard = feed::heard, broken = ::fail)

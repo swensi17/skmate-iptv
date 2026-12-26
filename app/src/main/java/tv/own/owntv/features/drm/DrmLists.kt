@@ -46,7 +46,8 @@ internal class DrmLists(
     fun keyOf(category: String): LiveKey? = rails[category]?.key
 
     /** The playlist's and the viewer's own categories, in their order. */
-    fun own(): List<String> = rails.filterValues { it.key is LiveKey.Folder || it.key is LiveKey.Custom }.keys.toList()
+    fun own(): List<String> =
+        rails.filterValues { it.key is LiveKey.Folder || it.key is LiveKey.Custom }.keys.toList()
 
     @OptIn(FlowPreview::class)
     suspend fun run(say: (String) -> Unit) {

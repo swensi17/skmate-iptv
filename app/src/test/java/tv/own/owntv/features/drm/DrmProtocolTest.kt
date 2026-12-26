@@ -69,7 +69,10 @@ class DrmProtocolTest {
     }
 
     @Test fun `an order made on the page is read`() {
-        assertEquals(DrmAsk.Move("FOLDER:3", 12, 9), DrmAsk.of("""{"t":"move","key":"FOLDER:3","id":"12","before":"9"}"""))
+        assertEquals(
+            DrmAsk.Move("FOLDER:3", 12, 9),
+            DrmAsk.of("""{"t":"move","key":"FOLDER:3","id":"12","before":"9"}"""),
+        )
         assertEquals(DrmAsk.Move("~fav", 12, null), DrmAsk.of("""{"t":"move","key":"~fav","id":"12","before":null}"""))
         assertEquals(
             DrmAsk.MoveCategory("FOLDER:3", "FOLDER:1"),
