@@ -68,7 +68,7 @@ export function channelsPage(ctx: Ctx, key: string, from?: string | null, found?
   const programme = (i: number): void => { const c = at(i); if (c) ctx.open(programmePage(ctx, c, false)); };
   return {
     logos: true,
-    title: () => { const c = cat(); return c && c.label ? `${ctx.words.channels}. ${ctx.words.category}: ${c.label}` : ctx.words.channels; },
+    title: () => { const c = cat(); return `${(c && c.label) || ctx.words.channels} · ${sizeOf(ctx, c)}`; },
     count: () => sizeOf(ctx, cat()),
     start: () => Math.max(0, indexIn(ctx, cat(), from || ctx.host.play().id)),
     empty: () => { const d = ctx.host.data(); return d.loading ? ctx.words.loading : d.error || (d.playlists.length ? ctx.words.empty : ctx.words.addPlaylist); },
@@ -88,8 +88,8 @@ export function channelsPage(ctx: Ctx, key: string, from?: string | null, found?
       tell(ctx, c.id, n ? n.now : null, n && n.next ? [n.next] : [], c.name, put);
     },
     hints: () => [
-      { keys: ["back"], text: ctx.words.close }, hint(ctx, "info", ctx.words.about),
       hint(ctx, "categories", ctx.words.categories, "left"), hint(ctx, "programme", ctx.words.programme, "right"), hint(ctx, "menu", ctx.words.menu),
+      hint(ctx, "info", ctx.words.about), { keys: ["back"], text: ctx.words.close },
       { keys: ["okHold"], text: ctx.words[actionOf(ctx.prefs.get().keys, "okHold") as "chMenu"] || ctx.words.chMenu },
     ],
     ok(i) {
