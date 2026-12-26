@@ -1,7 +1,7 @@
 name: DRM bounds
 on:
   push:
-    branches: [ proverka-r20 ]
+    branches: [ proverka-r21 ]
     paths: [ "web/packages/drm/**", ".github/workflows/drm-bounds.yml" ]
 permissions:
   contents: read
@@ -20,6 +20,3 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "bounds-${{ matrix.lang }}-${{ strategy.job-index }}", path: out }
-
-# выпуск 2.9.20
-# значки

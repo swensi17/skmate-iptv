@@ -1,7 +1,8 @@
 name: Web build
 on:
   push:
-    branches: [ proverka-r20 ]
+    branches: [ proverka-r21 ]
+concurrency: { group: r21web, cancel-in-progress: true }
 permissions:
   contents: read
 env:
@@ -37,3 +38,32 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: screens, path: out }
+
+  base:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: 508e4ebb1fbfcf2c574bb14b3b9e7242fd07f7ea }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: cd web; npm ci; npm run build; npm run build:old; mkdir ../b; cp -r apps/tv/dist apps/tv/dist-old ../b/; find ../b -name '*.map' -delete
+      - uses: actions/upload-artifact@v7
+        with: { name: base, path: b }
+  walk:
+    needs: [ build, base ]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { build: [ veb, base ], part: [ settings, lists, keys, exit, old, mem ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: "${{ matrix.build }}", path: b }
+      - if: matrix.part != 'mem'
+        run: node .github/t/walk26.mjs b ${{ matrix.build }} ${{ matrix.part }}
+      - if: matrix.part == 'mem'
+        run: node .github/t/mem26.mjs b ${{ matrix.build }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "walk-${{ matrix.build }}-${{ matrix.part }}", path: out }
