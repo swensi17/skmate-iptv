@@ -19,6 +19,9 @@ internal interface PlayerTouchTarget {
     val full: Boolean
     val canZap: Boolean
 
+    /** A channel as it goes out, not its archive. */
+    val onAir: Boolean
+
     fun tap()
     fun doubleTap(where: PlayerTap)
     fun dragStart(drag: PlayerDrag)
@@ -29,10 +32,13 @@ internal interface PlayerTouchTarget {
     fun pinch(fills: Boolean)
 }
 
-/** One finger: a tap, a double tap or a drag; two: a pinch. Decided once per touch and kept until it lifts. */
+/**
+ * One finger: a tap, a double tap or a drag; two: a pinch. Decided once per touch and kept until it lifts. A drag
+ * may begin on a button too, they take up half of the small picture; a tap there stays the button's.
+ */
 internal fun Modifier.playerTouch(target: () -> PlayerTouchTarget): Modifier = pointerInput(Unit) {
     awaitEachGesture {
-        val down = awaitFirstDown()
+        val down = awaitFirstDown(requireUnconsumed = false)
         when (val move = awaitMove(down, target())) {
             Move.Tap -> awaitSecondTap(target())
             Move.None -> Unit
@@ -52,6 +58,7 @@ private sealed interface Move {
 private fun PointerEvent.twoFingers() = changes.count { it.pressed } > 1
 
 private suspend fun AwaitPointerEventScope.awaitMove(down: PointerInputChange, target: PlayerTouchTarget): Move {
+    val onButton = down.isConsumed
     var found: Move? = null
     while (found == null) {
         val event = awaitPointerEvent()
@@ -60,13 +67,20 @@ private suspend fun AwaitPointerEventScope.awaitMove(down: PointerInputChange, t
         found = when {
             event.twoFingers() -> Move.Pinch(event.calculateZoom())
             change == null -> Move.None
-            !change.pressed -> Move.Tap
+            !change.pressed -> if (onButton || change.isConsumed) Move.None else Move.Tap
+            // The time line follows the finger itself.
+            change.isConsumed -> Move.None
             moved.getDistance() > viewConfiguration.touchSlop -> {
                 val drag = PlayerGestures.dragFor(
                     down.position.x, down.position.y, moved.x, moved.y,
-                    size.width.toFloat(), size.height.toFloat(), target.full, target.canZap,
+                    size.width.toFloat(), size.height.toFloat(), target.full, target.canZap, target.onAir,
                 )
-                if (drag == null) Move.None else Move.Drag(drag, change.position)
+                if (drag == null) {
+                    Move.None
+                } else {
+                    change.consume()
+                    Move.Drag(drag, change.position)
+                }
             }
             else -> null
         }

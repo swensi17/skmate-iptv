@@ -195,11 +195,11 @@ class LiveTimeshift(
         val base = archiveBaseWall
         val watched = _watchingWallMs.value
         val id = rewoundId
-        clear()
-        failed = when {
+        val broken = when {
             id == null || base == null || watched == null || watched - base < PLAYED_MS -> before
             else -> Failed(id, watched, reopened = 0)
         }
+        end(broken)
     }
 
     /**
@@ -223,17 +223,23 @@ class LiveTimeshift(
      * would otherwise throw the user back to the live edge while the counter kept ticking upward
      * against a stream that was no longer the archive.
      */
-    fun clear() {
+    fun clear() = end(broken = null)
+
+    /**
+     * The end of a rewind. [broken] is in place before anyone can see that the rewind is over: whoever answers that at
+     * once asks where the archive broke off, and with the moment not kept yet the answer was "live".
+     */
+    private fun end(broken: Failed?) {
         loadJob?.cancel()
         tickJob?.cancel()
         followingLocal = false
-        _offsetSec.value = null
         archiveBaseWall = null
         stoppedAt = null
-        failed = null
+        failed = broken
         startsOnTheMinute = false
-        _watchingWallMs.value = null
         lagMs = 0L
+        _watchingWallMs.value = null
+        _offsetSec.value = null
     }
 
     /** "Live" for a provider archive: the instant the live picture showed when the rewind began. */

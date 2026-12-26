@@ -1316,8 +1316,8 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> sekunder</item>
     </plurals>
     <string name="settings_design">Udseende</string>
-    <string name="settings_design_description">Udseendet på kanaler og afspiller. DRM er en enkel liste over billedet, og du kommer tilbage fra dens menu.</string>
-    <string name="settings_design_failed">DRM-designet kunne ikke åbnes, SkMate er slået til</string>
+    <string name="settings_design_description">Udseendet på kanaler og afspiller. SkMate Lite er en enkel liste over billedet, og du kommer tilbage fra dens menu.</string>
+    <string name="settings_design_failed">SkMate Lite-designet kunne ikke åbnes, SkMate er slået til</string>
     <string name="settings_live_layout">Layout for Live-tv</string>
     <string name="settings_live_layout_description">Kategorier som et ark eller altid på skærmen</string>
     <string name="settings_live_layout_stage">Scene</string>

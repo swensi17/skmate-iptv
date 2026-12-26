@@ -2062,6 +2062,9 @@ class LiveViewModel(
         zapList.next(delta)?.let { zapTo(it) }
     }
 
+    /** The channel [zap] would switch to, for showing its name first. */
+    fun channelBeside(delta: Int): ChannelEntity? = zapList.peek(delta)
+
     /** The way the viewer goes through the channels: the next one that way is woken while this one plays. */
     private var zapWay = 1
 

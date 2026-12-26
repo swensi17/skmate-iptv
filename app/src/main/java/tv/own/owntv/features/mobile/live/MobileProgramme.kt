@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,6 +18,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +42,7 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.features.epg.EpgViewModel
 import tv.own.owntv.features.mobile.MobilePlayback
+import tv.own.owntv.features.mobile.kit.LocalSwipeEdges
 import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.kit.MobileChip
 import tv.own.owntv.features.mobile.kit.MobileEmpty
@@ -49,6 +50,8 @@ import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileLoading
 import tv.own.owntv.features.mobile.kit.MobileStrip
 import tv.own.owntv.features.mobile.kit.MobileType
+import tv.own.owntv.features.mobile.kit.Neighbour
+import tv.own.owntv.features.mobile.kit.SwipePages
 import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.kit.wholeRow
@@ -72,9 +75,11 @@ internal fun MobileProgramme(channel: ChannelEntity, playback: MobilePlayback, m
         value = programmeDays(archive, epg.programmesFor(channel), zone)
     }
     val loaded = days
+    val edges = LocalSwipeEdges.current
     when {
-        loaded == null -> MobileLoading(modifier)
-        loaded.isEmpty() -> MobileEmpty(stringResource(R.string.content_no_guide), MobileArt.GUIDE, modifier)
+        loaded.isNullOrEmpty() -> SwipePages(edges.before, edges.after, modifier) {
+            if (loaded == null) MobileLoading() else MobileEmpty(stringResource(R.string.content_no_guide), MobileArt.GUIDE)
+        }
         else -> ProgrammeList(channel, loaded, epg, playback, zone, modifier)
     }
 }
@@ -95,28 +100,41 @@ private fun ProgrammeList(
     var details by remember { mutableStateOf<EpgProgrammeEntity?>(null) }
     Column(modifier.fillMaxSize()) {
         if (days.size > 1) DayStrip(days, day.date, today, zone) { date = it }
-        ProgrammeRows(channel, day, now, epg) { details = it }
+        val at = days.indexOf(day)
+        val edges = LocalSwipeEdges.current
+        SwipePages(
+            days.getOrNull(at - 1)?.let { Neighbour(dayLabel(it.date, today, zone)) { date = it.date } } ?: edges.before,
+            days.getOrNull(at + 1)?.let { Neighbour(dayLabel(it.date, today, zone)) { date = it.date } } ?: edges.after,
+            Modifier.weight(1f),
+        ) { ProgrammeRows(channel, day, now, epg) { details = it } }
     }
     details?.let { MobileProgrammeSheet(channel, it, epg, playback, onDismiss = { details = null }) }
 }
 
 @Composable
-private fun DayStrip(days: List<ProgrammeDay>, chosen: LocalDate, today: LocalDate, zone: ZoneId, onPick: (LocalDate) -> Unit) {
+private fun dayLabel(date: LocalDate, today: LocalDate, zone: ZoneId): String {
     val format = rememberBestDateFormatter("EEEd")
-    val first = remember { days.indexOfFirst { it.date == chosen }.coerceAtLeast(0) }
+    return when (date) {
+        today -> stringResource(R.string.content_epg_today)
+        today.minusDays(1) -> stringResource(R.string.content_epg_yesterday)
+        today.plusDays(1) -> stringResource(R.string.content_epg_tomorrow)
+        else -> format(date.atStartOfDay(zone).toInstant().toEpochMilli())
+    }
+}
+
+@Composable
+private fun DayStrip(days: List<ProgrammeDay>, chosen: LocalDate, today: LocalDate, zone: ZoneId, onPick: (LocalDate) -> Unit) {
+    val at = days.indexOfFirst { it.date == chosen }.coerceAtLeast(0)
+    val row = rememberLazyListState((at - 1).coerceAtLeast(0))
+    // A day reached by a swipe is brought into sight, one picked by its chip already is.
+    LaunchedEffect(at) { if (row.layoutInfo.visibleItemsInfo.isNotEmpty()) row.animateScrollToItem((at - 1).coerceAtLeast(0)) }
     MobileStrip(
-        state = rememberLazyListState((first - 1).coerceAtLeast(0)),
+        state = row,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(days, key = { it.date.toEpochDay() }) { day ->
-            val label = when (day.date) {
-                today -> stringResource(R.string.content_epg_today)
-                today.minusDays(1) -> stringResource(R.string.content_epg_yesterday)
-                today.plusDays(1) -> stringResource(R.string.content_epg_tomorrow)
-                else -> format(day.date.atStartOfDay(zone).toInstant().toEpochMilli())
-            }
-            MobileChip(label, day.date == chosen, { onPick(day.date) })
+            MobileChip(dayLabel(day.date, today, zone), day.date == chosen, { onPick(day.date) })
         }
     }
 }

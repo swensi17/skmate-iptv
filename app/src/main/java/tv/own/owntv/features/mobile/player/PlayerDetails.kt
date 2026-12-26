@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -23,11 +24,15 @@ import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.mobile.MobilePlayback
+import tv.own.owntv.features.mobile.kit.LocalSwipeEdges
 import tv.own.owntv.features.mobile.kit.MobileChip
 import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileScroll
 import tv.own.owntv.features.mobile.kit.MobileText
 import tv.own.owntv.features.mobile.kit.MobileType
+import tv.own.owntv.features.mobile.kit.Neighbour
+import tv.own.owntv.features.mobile.kit.SwipeEdges
+import tv.own.owntv.features.mobile.kit.SwipePages
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.live.MobileProgramme
 import tv.own.owntv.features.mobile.vod.MobileEpisodes
@@ -77,15 +82,21 @@ private fun TitleRow(playback: MobilePlayback) {
 private fun LiveDetails(playback: MobilePlayback) {
     val channel by playback.models.live.previewChannel.collectAsStateWithLifecycle()
     var guide by rememberSaveable { mutableStateOf(false) }
+    val list = stringResource(R.string.content_channel_overlay_title)
+    val programme = stringResource(R.string.common_nav_guide_short)
     Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        MobileChip(stringResource(R.string.content_channel_overlay_title), !guide, { guide = false })
-        MobileChip(stringResource(R.string.common_nav_guide_short), guide, { guide = true })
+        MobileChip(list, !guide, { guide = false })
+        MobileChip(programme, guide, { guide = true })
     }
     val playing = channel
     if (guide && playing != null) {
-        MobileProgramme(playing, playback)
+        CompositionLocalProvider(LocalSwipeEdges provides SwipeEdges(before = Neighbour(list) { guide = false })) {
+            MobileProgramme(playing, playback)
+        }
     } else {
-        PlayerChannelList(playback, onProgramme = { playback.programmeOf(it) })
+        SwipePages(before = null, after = Neighbour(programme) { guide = true }) {
+            PlayerChannelList(playback, onProgramme = { playback.programmeOf(it) })
+        }
     }
 }
 
