@@ -1048,7 +1048,7 @@ export const hu: Record<keyof typeof en, string> = {
   sa_settings_live_layout_stage: "Színpad",
   sa_settings_live_opens_in: "Élő TV nyitó nézete",
   designTitle: "Megjelenés",
-  designFailed: "A DRM megjelenés nem nyílt meg, a SkMate aktív",
+  designFailed: "A SkMate Lite megjelenés nem nyílt meg, a SkMate aktív",
   sa_settings_live_preroll_follow: "Beállítás követése",
   sa_settings_live_preroll_overrides_one: "{1} beállítva",
   sa_settings_live_preroll_overrides_few: "{1} beállítva",

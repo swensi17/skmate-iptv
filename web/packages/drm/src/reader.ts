@@ -32,7 +32,8 @@ export function makeReader(parent: HTMLElement, cls: string) {
   return {
     root,
     set(words: string, picture = ""): void {
-      text(body, words);
+      // Empty lines in a story from a guide are only lost room.
+      text(body, words.replace(/\s*\n\s*/g, "\n").trim());
       show(poster, !!picture);
       poster.style.backgroundImage = picture ? `url("${picture}")` : "none";
     },

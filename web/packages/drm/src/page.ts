@@ -24,6 +24,10 @@ export interface Page {
   icons?: boolean;
   /** No column of numbers. */
   plain?: boolean;
+  /** The page this one belongs to, named before the title. */
+  over?: string;
+  /** Rows of two lines, what is chosen under the name; true for a heading, which the cursor passes over. */
+  heading?(i: number): boolean;
   fill(i: number, row: Row): void;
   side(i: number, put: (s: Side) => void): void;
   hints(): Hint[];

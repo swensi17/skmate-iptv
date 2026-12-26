@@ -1048,7 +1048,7 @@ export const en: Record<keyof typeof ru, string> = {
   sa_settings_live_layout_stage: "Stage",
   sa_settings_live_opens_in: "Live TV opens in",
   designTitle: "Design",
-  designFailed: "The DRM design did not open, SkMate is on",
+  designFailed: "The SkMate Lite design did not open, SkMate is on",
   sa_settings_live_preroll_follow: "Follow setting",
   sa_settings_live_preroll_overrides_one: "{1} set",
   sa_settings_live_preroll_overrides_few: "{1} set",

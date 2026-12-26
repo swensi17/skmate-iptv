@@ -32,6 +32,19 @@ const AT_ONCE = 2;
 /** Arabic, Indian and Thai letters reach far under the line: in a dense row they are a little smaller, or their feet are cut. */
 const DEEP = /[\u0600-\u0eff]/;
 
+/** A row that holds two lines, and one that only names those after it, as parts of a plain row's height. */
+export type Units = (i: number) => number;
+/** Where the pages begin when rows differ in height: a heading never ends a page. */
+export function pagesOf(count: number, room: number, units: Units, head: (i: number) => boolean): number[] {
+  const out = [0];
+  for (let i = 0, used = 0; i < count; i++) {
+    const need = units(i) + (head(i) && i + 1 < count ? units(i + 1) : 0);
+    if (used > 0 && used + need > room) { out.push(i); used = 0; }
+    used += units(i);
+  }
+  return out;
+}
+
 /** The page a place is on begins here. */
 export const pageOf = (at: number, lines: number): number => Math.floor(Math.max(0, at) / lines) * lines;
 
@@ -63,6 +76,11 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
   let figures = 3;
   /** Pixels of a letter's em, and of the row's ground past its first word. */
   let em = 16, pad = 0;
+  /** A plain row, pixels. */
+  let high = 1;
+  /** Rows of two lines under headings: which are headings, and the pages they make. */
+  let heads: ((i: number) => boolean) | null = null;
+  let starts: number[] = [0];
   let timer: ReturnType<typeof setTimeout> | null = null;
   /** The page being written in pieces; another one takes its place. */
   let writing = 0;
@@ -97,10 +115,29 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     show(l.num, numbers);
     show(l.logo, pics || icons);
     l.logo.style.left = px(x);
-    l.meter.style.left = l.body.style.left = px(x + (icons ? 1.65 : pics ? 2.15 : 0));
+    l.meter.style.left = l.body.style.left = px(x + (icons ? (heads ? 2.1 : 1.65) : pics ? 2.15 : 0));
+  };
+  const units = (i: number): number => (heads && !heads(i) ? 2 : 1);
+  const begin = (i: number): number => {
+    if (!heads) return pageOf(i, lines.length || 1);
+    let from = 0;
+    starts.forEach((s) => { if (s <= i) from = s; });
+    return from;
+  };
+  /** Rows on the page. */
+  const onPage = (): number => { if (!heads) return lines.length || 1; const k = starts.indexOf(top), end = starts[k + 1]; return (end === undefined ? count : end) - top; };
+  /** A row's place: [y] and its height, in plain rows. */
+  const shape = (l: Line, y: number, u: number): void => {
+    const s = l.box.style;
+    s.top = `${y * high}px`; s.height = `${u * high}px`; s.lineHeight = `${high}px`; s.fontSize = `${em}px`;
+    flag(l.box, "two", u === 2);
+  };
+  const stand = (): void => {
+    let y = 0;
+    lines.forEach((l, k) => { const u = heads && top + k < count ? units(top + k) : 1; shape(l, y, u); y += u; });
   };
   const write = (l: Line, i: number): void => {
-    const inside = i < count;
+    const inside = i < count && (!heads || i < top + onPage());
     show(l.box, inside);
     if (!inside) { l.want = ""; return; }
     row.num = row.logo = row.name = row.sub = row.mark = row.chip = row.icon = row.tail = row.tint = ""; row.part = -1; row.on = row.head = false;
@@ -112,7 +149,12 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     flag(l.box, "deep", DEEP.test(row.name) || DEEP.test(row.sub));
     flag(l.box, "on", row.on); flag(l.box, "head", row.head);
     const wide = row.part >= 0;
-    flag(l.box, "wide", wide); flag(l.box, "marked", !!row.chip || row.mark.length > 1); flag(l.box, "value", !wide && !!row.sub); flag(l.box, "dot", !!(row.tail || row.tint));
+    flag(l.box, "wide", wide); flag(l.box, "marked", !!row.chip || row.mark.length > 1); flag(l.box, "value", !wide && !!row.sub); flag(l.box, "dot", !!(row.tail || row.tint) || row.mark.length === 1);
+    if (heads) {
+      flag(l.box, "solo", !row.head && !row.sub);
+      l.body.style.left = `${pad + (row.head || !icons ? 0 : Math.round(2.1 * em))}px`;
+      show(l.logo, !row.head && icons);
+    }
     show(l.meter, wide);
     if (wide) l.done.style.width = `${Math.round(row.part * 100)}%`;
     l.want = logos ? row.logo : "";
@@ -142,11 +184,13 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
   };
   const draw = (held = false): void => {
     const n = lines.length || 1;
-    top = pageOf(at, n);
+    top = begin(at);
+    if (heads) stand();
     rows(held ? AT_ONCE : n);
     rest();
-    show(scroll, count > n);
-    if (count > n) { thumb.style.height = `${Math.max(4, (n / count) * 100)}%`; thumb.style.top = `${Math.min(96, (top / count) * 100)}%`; }
+    const page = onPage();
+    show(scroll, count > page);
+    if (count > page) { thumb.style.height = `${Math.max(4, (page / count) * 100)}%`; thumb.style.top = `${Math.min(96, (top / count) * 100)}%`; }
   };
   const mark = (): void => {
     const next = count > 0 ? lines[at - top] || null : null;
@@ -166,17 +210,19 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
       r.left = `${where.x - pad}px`; r.top = `${where.y}px`; r.width = `${where.w + pad}px`; r.height = `${where.h}px`;
       while (lines.length < n) lines.push(line());
       while (lines.length > n) { const l = lines.pop() as Line; root.removeChild(l.box); }
-      lines.forEach((l, k) => {
-        const s = l.box.style;
-        s.top = `${k * h}px`; s.height = `${h}px`; s.lineHeight = `${h}px`; s.fontSize = `${em}px`;
-        place(l);
-      });
+      high = h;
+      if (heads) starts = pagesOf(count, n, units, heads);
+      lines.forEach((l, k) => { shape(l, k, 1); place(l); });
       picked = null;
       lines.forEach((l) => flag(l.box, "pick", false));
     },
     /** Another list, or the same one with other rows. */
-    set(n: number, cursor: number, words: string, plain: boolean, withArt = true, counted = withArt, withIcons = false): void {
+    set(n: number, cursor: number, words: string, plain: boolean, withArt = true, counted = withArt, withIcons = false, headings: ((i: number) => boolean) | null = null): void {
       count = n;
+      const other = !!heads !== !!headings;
+      heads = headings;
+      if (heads) starts = pagesOf(n, lines.length || 1, units, heads);
+      if (other) { top = 0; lines.forEach((l) => flag(l.box, "solo", false)); stand(); lines.forEach(place); }
       at = Math.max(0, Math.min(n - 1, cursor));
       // A list without logos has times or dates there: "08:00", "25.12".
       const long = counted ? String(n).length : 5;
@@ -187,7 +233,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     move(to: number, held = false): void {
       if (count === 0) return;
       at = Math.max(0, Math.min(count - 1, to));
-      if (pageOf(at, lines.length) !== top) draw(held); else if (held && timer !== null) rest();
+      if (begin(at) !== top) draw(held); else if (held && timer !== null) rest();
       mark();
     },
     /** The rows on the screen again, in place: their programmes came in. */
@@ -195,10 +241,14 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     get at(): number { return at; },
     get count(): number { return count; },
     get lines(): number { return lines.length; },
+    /** Rows on this page. */
+    get page(): number { return onPage(); },
     /** First and last row on the page. */
-    range(): [number, number] { return [top, Math.min(count, top + lines.length) - 1]; },
+    range(): [number, number] { return [top, Math.min(count, top + onPage()) - 1]; },
     /** The row under [y] pixels from the list's top (a pointer). */
-    rowAt(y: number): number { const h = lines[0] ? lines[0].box.offsetHeight : 1; const i = top + Math.floor(y / h); return i < count ? i : -1; },
+    rowAt(y: number): number { const h = high; let i = top + Math.floor(y / h);
+      if (heads) { let left = y / high; i = top; while (i < top + onPage() && left >= units(i)) left -= units(i++); if (i >= top + onPage() || heads(i)) return -1; }
+      return i < count ? i : -1; },
     stop(): void { writing++; if (timer !== null) clearTimeout(timer); },
   };
 }

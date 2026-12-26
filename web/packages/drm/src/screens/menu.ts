@@ -5,15 +5,16 @@ import type { KeyName } from "../keys";
 import type { Ctx, Hint, Page } from "../page";
 import type { WordKey } from "../strings";
 
-export interface Item { name: string; value?: string; icon?: IconName; /** A sample of the colour it sets. */ tint?: string; key?: KeyName | null; on?: boolean; about?: string; run?: () => void; turn?: (d: number) => void }
+export interface Item { name: string; value?: string; icon?: IconName; /** A sample of the colour it sets. */ tint?: string; key?: KeyName | null; on?: boolean; about?: string; /** Only names the lines after it. */ head?: boolean; run?: () => void; turn?: (d: number) => void }
 
-const ICON: { [a in Action]?: IconName } = {
+export const ICON: { [a in Action]?: IconName } = {
   settings: "settings", favorites: "heart", addFav: "heart", recents: "clock", categories: "folder", guide: "guide", search: "search", programme: "list", records: "history",
+  list: "list", all: "tv", chMenu: "list", menu: "home", info: "guide", none: "hide", pause: "pause", back1: "history", ahead1: "play", chNext: "swap", chPrev: "swap",
   lastChannel: "swap", restart: "refresh", audio: "audio", subs: "subs", aspect: "aspect", playlists: "playlist",
 };
 
 /** A page of plain lines: the menu, the settings, the playlists, the tracks. */
-export function itemsPage(ctx: Ctx, title: string, items: () => Item[], more: { hints?: Hint[]; start?: number; left?: boolean; empty?: string } = {}): Page {
+export function itemsPage(ctx: Ctx, title: string, items: () => Item[], more: { hints?: Hint[]; start?: number; left?: boolean; empty?: string; over?: string; /** What is chosen stands under the name. */ two?: boolean } = {}): Page {
   let list = items();
   const at = (i: number): Item | undefined => list[i];
   const go = (i: number, d: number): void => {
@@ -27,10 +28,12 @@ export function itemsPage(ctx: Ctx, title: string, items: () => Item[], more: { 
     start: () => { if (more.start !== undefined) return more.start; for (let i = 0; i < list.length; i++) if ((list[i] as Item).on) return i; return 0; },
     empty: () => more.empty || ctx.words.empty,
     plain: true,
+    over: more.over,
+    heading: more.two ? (i) => !!(at(i) && (at(i) as Item).head) : undefined,
     get icons() { return list.some((x) => !!x.icon); },
-    fill(i, row) { const x = at(i); if (!x) return; row.name = x.name; row.sub = x.value || ""; row.icon = x.icon || ""; row.tint = x.tint || ""; row.on = !!x.on; const colour = x.key === "red" || x.key === "green" || x.key === "yellow" || x.key === "blue";
+    fill(i, row) { const x = at(i); if (!x) return; row.name = x.name; row.sub = x.value || ""; row.icon = x.icon || ""; row.tint = x.tint || ""; row.on = !!x.on; row.head = !!x.head; const colour = x.key === "red" || x.key === "green" || x.key === "yellow" || x.key === "blue";
       if (colour) row.chip = x.key as string; else row.mark = x.key ? ctx.words[`key_${x.key}` as WordKey] || "" : ""; },
-    side(i, put) { const x = at(i); put({ title: x ? x.name : "", time: x ? x.value : "", text: x ? x.about : "" }); },
+    side(i, put) { const x = at(i); put({ title: x ? x.name : "", time: x && !more.two ? x.value : "", text: x ? x.about : "" }); },
     hints: () => [{ keys: ["back"], text: ctx.words.close } as Hint].concat(more.hints || [{ keys: ["ok"], text: ctx.words.choose }]),
     ok(i) { const x = at(i); if (x && x.run) x.run(); else go(i, 1); },
     left: more.left === false ? () => undefined : (i) => go(i, -1),

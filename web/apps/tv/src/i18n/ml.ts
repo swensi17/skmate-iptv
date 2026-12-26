@@ -1048,7 +1048,7 @@ export const ml: Record<keyof typeof en, string> = {
   sa_settings_live_layout_stage: "സ്റ്റേജ്",
   sa_settings_live_opens_in: "തത്സമയ ടിവി തുറക്കുന്നത്",
   designTitle: "ഡിസൈൻ",
-  designFailed: "DRM ഡിസൈൻ തുറന്നില്ല, SkMate ഓണാക്കി",
+  designFailed: "SkMate Lite ഡിസൈൻ തുറന്നില്ല, SkMate ഓണാക്കി",
   sa_settings_live_preroll_follow: "ക്രമീകരണം പിന്തുടരുക",
   sa_settings_live_preroll_overrides_one: "{1} സെറ്റ്",
   sa_settings_live_preroll_overrides_few: "{1} സെറ്റ്",

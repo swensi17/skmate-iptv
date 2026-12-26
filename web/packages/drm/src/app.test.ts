@@ -190,6 +190,20 @@ describe("the remote", () => {
     tap("up"); expect(title(r)).toMatch(/^Programme/); tap("back");
     hold("back"); expect(title(r)).toBe("Settings"); expect(f.log).not.toContain("exit");
   });
+  it("shows under every key what it does now, keeps the row after a change, and passes over the headings", () => {
+    const f = fake(), r = start(f.host);
+    let kept = ""; f.host.savePrefs = (x) => { kept = x; };
+    f.host.open("c4", ALL);
+    const under = (): string => r.all("pick")[0]!.all("d-sub")[0]!.textContent.trim();
+    hold("back"); for (let i = 0; i < 30 && picked(r) !== "Remote buttons"; i++) tap("down");
+    tap("ok"); expect(title(r)).toBe("Settings · Remote buttons"); expect(picked(r)).toBe("OK"); expect(under()).toBe("Channel list");
+    tap("down"); expect(picked(r)).toBe("Red"); expect(under()).toBe("Programme");
+    tap("ok", "down", "ok"); expect(picked(r)).toBe("Red"); expect(under()).not.toBe("Programme");
+    expect(JSON.parse(kept).keys.red).toBeTruthy();
+    tap("up", "up"); expect(picked(r)).toBe("Restore usual buttons");
+    const seen: string[] = []; for (let i = 0; i < 40; i++) { tap("up"); seen.push(picked(r) || ""); }
+    expect(seen).not.toContain("Short press"); expect(seen).not.toContain("Long press"); expect(seen).toContain("BACK");
+  });
   it("names only the keys this remote has", () => {
     const f = fake(100, { colours: false });
     const r = start(f.host);
@@ -294,7 +308,7 @@ describe("the remote", () => {
     expect(r.all("d-note")).toHaveLength(1);
     // Not pressed again in time: the picture goes on, and Back is the list again.
     vi.advanceTimersByTime(4000);
-    tap("back"); expect(title(r)).toMatch(/^Channel/); expect(f.log).not.toContain("exit");
+    tap("back"); expect(title(r)).toMatch(/^All · /); expect(f.log).not.toContain("exit");
     tap("back", "back"); expect(f.log).toContain("exit");
   });
   it("only closes a list opened by OK, and gets out of an error into the list", () => {

@@ -13,9 +13,11 @@ const SIDE_REST_MS = 140;
 /** A pause this long in the typing looks the words up. */
 const TYPE_REST_MS = 250;
 /** The words in the list's place are this much larger: theme.ts, .d-side.big. */
-const BIG = 1.25;
+const BIG = 1.5;
 /** On a card over the picture: theme.ts, .d-side.mid. */
 const MID = 1.4;
+/** Under the window with the picture: theme.ts, .d-side.under. */
+const UNDER = 1.2;
 /** Programmes that follow: this many keep their place before a long story, up to NEXT_MOST fill what a short one leaves. */
 const NEXT_KEPT = 3, NEXT_MOST = 10;
 const COLOUR = { red: 1, green: 1, yellow: 1, blue: 1 } as Record<string, number>;
@@ -35,7 +37,8 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   const hole = el("d-hole", panel);
   const column = el("d-back", panel), card = el("d-back d-shade", panel);
   const head = el("d-head", panel);
-  const title = el("d-title", head);
+  const titles = el("d-title", head);
+  const over = el("d-over", titles, "span"), title = el("", titles, "span");
   const clockBox = el("d-clock", head);
   const time = el("", clockBox, "b"), seconds = el("", clockBox, "span");
   const input = el("d-in", head, "input") as HTMLInputElement;
@@ -51,7 +54,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   const foot = el("d-foot", panel);
   const nexts: Array<{ box: HTMLElement; time: HTMLElement; name: HTMLElement }> = [];
   for (let i = 0; i < NEXT_MOST; i++) { const x = el("", sNext); x.setAttribute("dir", "auto"); nexts.push({ box: x, time: el("", x, "b"), name: el("", x, "span") }); }
-  [title, sTitle].forEach((x) => x.setAttribute("dir", "auto"));
+  [titles, sTitle].forEach((x) => x.setAttribute("dir", "auto"));
   let wants: FitWants | null = null;
   let logos = true;
   /** The words stand where the list was, in larger letters. */
@@ -101,7 +104,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   /** The words beside the list end where it ends: whole lines, the rest on the text's next page. */
   const settle = (): void => {
     if (!fit) return;
-    const em = fit.em * (telling ? BIG : fit.column ? MID : 1), h = wordsAt(fit).h, taken = sTitle.offsetHeight + sTime.offsetHeight + Math.round(0.4 * em);
+    const em = fit.em * (telling ? BIG : fit.column ? MID : fit.box && !fit.tall ? UNDER : 1), h = wordsAt(fit).h, taken = sTitle.offsetHeight + sTime.offsetHeight + Math.round(0.4 * em);
     // Three of what follows keep their place while the story has two lines; then the story, and right under it as many as fit.
     const line = Math.round(1.24 * em), one = Math.round(1.4 * em), gap = Math.round(0.5 * em);
     let fits = Math.min(NEXT_KEPT, next.length);
@@ -185,10 +188,20 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   };
   const rows = (cursor: number): void => {
     if (!page) return;
+    text(over, page.over ? `${page.over} · ` : "");
     text(title, page.title());
-    list.set(page.count(), cursor, page.empty(), !!page.plain || (!!page.logos && !numbers), !!page.logos, !!page.logos || !!page.carry, !!page.icons);
+    list.set(page.count(), cursor, page.empty(), !!page.plain || (!!page.logos && !numbers), !!page.logos, !!page.logos || !!page.carry, !!page.icons, page.heading || null);
     range = "";
     seen();
+  };
+  /** The nearest row to stand on: a heading is passed over the way the cursor goes, at an end the other way. */
+  const near = (i: number, d: number): number => {
+    const is = page && page.heading;
+    if (!is) return i;
+    let to = i;
+    while (to >= 0 && to < list.count && is(to)) to += d;
+    if (to < 0 || to >= list.count) { to = i; while (to >= 0 && to < list.count && is(to)) to -= d; }
+    return Math.max(0, Math.min(list.count - 1, to));
   };
   // The pointer of an LG remote (or a mouse): a row under it is the cursor, a click is OK.
   let px = -1, py = -1;
@@ -258,11 +271,12 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
       let to = list.at + d;
       // Past an end: a press goes round to the other one, a held key stops there.
       if (to < 0) to = held ? 0 : n - 1; else if (to >= n) to = held ? n - 1 : 0;
-      list.move(to, held); seen(); tell(false);
+      if (to === 0 && d < 0 && !held && page && page.heading && page.heading(0)) to = n - 1;
+      list.move(near(to, d < 0 ? -1 : 1), held); seen(); tell(false);
     },
     leaf(d: number): void {
-      const n = list.lines;
-      list.move(d > 0 ? Math.min(list.count - 1, list.at + n) : Math.max(0, list.at - n));
+      const n = list.page;
+      list.move(near(d > 0 ? Math.min(list.count - 1, list.at + n) : Math.max(0, list.at - n), d < 0 ? -1 : 1));
       seen(); tell(false);
     },
     /** The words are being typed: the keys are the keyboard's. */
@@ -270,11 +284,11 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
     type(on: boolean): void { if (on) input.focus(); else input.blur(); },
     /** The rows are about to change: the cursor will stand on this one. */
     expect(name: string): void { on = name; },
-    jump(i: number): void { list.move(i); seen(); tell(false); },
+    jump(i: number): void { list.move(near(i, 1)); seen(); tell(false); },
     /** Rows changed under the cursor: it stays on the same thing where that is still there. */
     reload(name = on): void {
       if (!page) return;
-      if (page.own) { text(title, page.title()); page.own.refresh(); return; }
+      if (page.own) { text(over, ""); text(title, page.title()); page.own.refresh(); return; }
       const i = name && page.find ? page.find(name) : -1;
       rows(i >= 0 ? i : list.at);
       tell(true);

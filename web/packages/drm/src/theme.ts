@@ -98,7 +98,15 @@ const FIXED = `
 .drm .d-row.value .d-name{float:left;max-width:72%;padding-right:.8em;overflow:hidden;text-overflow:ellipsis}
 .drm .d-row.value .d-sub{display:block;text-align:right;overflow:hidden;text-overflow:ellipsis}
 .drm .d-row.deep .d-name{font-size:.88em}
-.drm .d-row.head{opacity:.75}
+.drm .d-row.head .d-num{font-weight:700}
+.drm .d-row.head .d-name{font-size:.8em;font-weight:700}
+.drm .d-row.two .d-text{top:.12em;bottom:0}
+.drm .d-row.two .d-name{display:block;float:none;max-width:none;padding:0;overflow:hidden;text-overflow:ellipsis}
+.drm .d-row.two .d-sub{display:block;margin-top:-.2em;font-size:.82em;line-height:1.35em;text-align:left;overflow:hidden;text-overflow:ellipsis}
+.drm .d-row.two .d-text[dir="rtl"] .d-sub{text-align:right}
+.drm .d-row.two.solo .d-text{top:25%}
+.drm .d-row.two .d-logo.d-ic{font-size:1.25em}
+.drm .d-over{font-size:.86em}
 .drm .d-num{position:absolute;left:0;top:0;text-align:left}
 .drm .d-logo{position:absolute;left:3em;width:1.8em;height:84%;top:8%;background:center center no-repeat;background-size:contain}
 .drm .d-row.pick{border-radius:.16em}
@@ -121,10 +129,11 @@ const FIXED = `
 .drm .d-empty{position:absolute;left:1em;right:1em;top:1em;white-space:normal;word-wrap:break-word}
 .drm .d-s-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:1.05em;font-weight:700;line-height:1.4em;max-height:2.8em;overflow:hidden;word-wrap:break-word}
 .drm .low .d-s-title{-webkit-line-clamp:1;max-height:1.4em}
-.drm .d-side.under .d-s-title{padding-top:.2em;font-size:1.25em;text-align:center;max-height:3em}
+.drm .d-side.under .d-s-title{padding-top:.2em;font-size:1.1em;text-align:center;max-height:3em}
 .drm .d-side.under.low .d-s-title{max-height:1.6em}
 .drm .d-side.under .d-s-time{text-align:center}
-.drm .d-side.big{font-size:1.25em}
+.drm .d-side.under{font-size:1.2em}
+.drm .d-side.big{font-size:1.5em}
 .drm .d-side.mid{font-size:1.4em}
 .drm .d-s-time{padding-top:.2em;font-size:.86em;line-height:1.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drm .d-s-poster{float:left;width:6em;height:9em;margin:.2em .8em 0 0;background:center center no-repeat;background-size:cover}
@@ -143,6 +152,8 @@ const FIXED = `
 .drm .d-g-hours div{position:absolute;top:0;line-height:1.4em;padding-left:.3em;border-left:.06em solid}
 .drm .d-g-row{position:absolute;left:0;right:0}
 .drm .d-g-name{position:absolute;left:0;top:1px;bottom:1px;width:24%;padding:0 .6em 0 .3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drm .d-g-name,.drm .d-cell{font-size:1.2em}
+.drm .d-g-words{font-size:1.2em}
 .drm .d-g-track{position:absolute;left:24%;right:0;top:0;bottom:0}
 .drm .d-cell{position:absolute;top:1px;bottom:1px;padding:0 .3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;contain:strict;border-left:2px solid}
 .drm .d-g-now{position:absolute;top:0;bottom:0;width:2px;background:#e0322c}
@@ -150,37 +161,41 @@ const FIXED = `
 .drm .d-foot{position:absolute;left:.8em;bottom:.3em;padding-top:.3em;border-top:.06em solid;font-size:1em;height:1.9em;line-height:1.5em;white-space:nowrap;overflow:hidden}
 .drm .d-foot.tight .d-hint{margin-right:.55em}
 .drm .d-word{vertical-align:middle}
-.drm .d-hint{display:inline-block;vertical-align:top;max-width:100%;margin-right:1.2em;font-size:.9em;line-height:1.66em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drm .d-hint{display:inline-block;vertical-align:top;max-width:100%;margin-right:1.2em;font-size:.9em;height:1.66em;line-height:1.66em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drm .d-key{display:inline-block;vertical-align:middle;min-width:1.5em;height:1.4em;line-height:1.35em;margin-right:.35em;padding:0 .35em;border-radius:.25em;background:#55585e;color:#fff;text-align:center;font-size:.86em}
 .drm .k-red,.drm .k-green,.drm .k-yellow,.drm .k-blue{min-width:.8em;width:.8em;padding:0}
 .drm .k-red{background:#e0322c}.drm .k-green{background:#27a745}.drm .k-yellow{background:#f3c614}.drm .k-blue{background:#2b6fe8}
 .drm .d-bar{position:absolute;left:0;right:0;bottom:0;height:6.6em}
 .drm .d-b-logo{position:absolute;left:1.2em;top:1.5em;width:5em;height:3.4em;background:center center no-repeat;background-size:contain}
-.drm .d-b-main{position:absolute;left:7.4em;right:9.6em;top:.5em;bottom:0;white-space:nowrap;line-height:1.5em}
-.drm .d-b-name{height:1.5em;overflow:hidden;text-overflow:ellipsis}
-.drm .d-b-name span{float:left;min-width:3em;margin-right:.6em}
+.drm .d-b-main{position:absolute;left:7.4em;right:1.2em;top:.5em;bottom:0;white-space:nowrap;line-height:1.5em}
+.drm .d-b-name{height:1.5em;padding-right:13em;overflow:hidden;text-overflow:ellipsis}
+.drm .d-b-name span{float:left;margin-right:.6em}
 .drm .d-b-name b,.drm .d-b-row b{display:block;height:1.5em;overflow:hidden;text-overflow:ellipsis}
 .drm .d-b-line{position:relative;height:.26em;margin:.2em 0 .35em}
 .drm .d-b-line b{position:absolute;left:0;top:0;height:100%;width:0}
 .drm .d-b-line i{position:absolute;top:-.3em;width:.24em;height:.86em;margin-left:-.12em}
 .drm .d-b-row{position:relative;height:1.5em;padding-right:4em;overflow:hidden;text-overflow:ellipsis}
+.drm .d-b-name b,.drm .d-b-row b{font-weight:600}
+.drm .d-b-row~.d-b-row b{font-weight:500}
 .drm .d-b-row.long{padding-right:9em}
 .drm .d-b-row span{position:absolute;right:0;top:0}
-.drm .d-b-right{position:absolute;right:1.2em;top:.5em;width:8em;text-align:right}
-.drm .d-b-size{margin-top:.6em;font-size:.72em;line-height:1.5}
+.drm .d-b-right{position:absolute;right:1.2em;top:.5em;text-align:right;white-space:nowrap;line-height:1.5em}
+.drm .d-b-right div{float:right}
+.drm .d-b-size{margin-right:1.2em;font-size:.72em;line-height:2.08em}
 .drm .d-story{position:absolute;left:0;right:0;bottom:6.6em;padding:1em 1.4em .8em 7.4em}
 .drm .tall .d-bar{height:8em}
 .drm .tall .d-b-logo{left:.8em;top:.6em;width:3.2em;height:2.4em}
 .drm .tall .d-b-main{left:4.6em;right:.8em}
 .drm .tall .d-b-name{padding-right:5.4em}
 .drm .tall .d-b-right{left:4.6em;right:.8em;bottom:.3em;width:auto}
-.drm .tall .d-b-size{position:absolute;right:0;bottom:0;white-space:nowrap}
+.drm .tall .d-b-right div{float:none}
+.drm .tall .d-b-size{position:absolute;right:0;bottom:0;margin:0;line-height:1.5}
 .drm .tall .d-story{bottom:8em;padding:1em .8em .8em}
 .drm .d-digits{position:absolute;z-index:1;right:1.2em;top:.8em;padding:.2em .7em;font-size:2em;font-weight:700}
 .drm .d-note{position:absolute;z-index:1;left:50%;top:42%;width:32em;margin-left:-16em;padding:.9em 1.2em;text-align:center;word-wrap:break-word}
 .drm .tall .d-note{left:.8em;right:.8em;width:auto;margin-left:0}
 .drm .d-note.over{left:0;right:0;top:auto;bottom:0;width:auto;margin-left:0;padding:.36em .8em 0;overflow:hidden;line-height:1.5em;white-space:nowrap;text-overflow:ellipsis}
-.drm .tall .d-note.over{white-space:normal}
+.drm .tall .d-note.over{font-size:.9em}
 .drm .d-digits.over{top:.2em;right:6.4em;padding:0 .5em;font-size:1em;line-height:1.8em}
 `;
 
@@ -201,12 +216,12 @@ export function look(p: Pick<Prefs, "palette" | "accent" | "cursor" | "sub" | "d
 .drm .d-shade{background:linear-gradient(${on(c.ground, 0)},${under} 3.4em)}
 .drm .d-digits,.drm .d-note{background:${on(c.ground, 0.9)}}.drm .d-digits.over,.drm .d-note.over{background:${c.ground}}
 .drm .d-head,.drm .d-foot{border-color:${ink(0.14)}}
-.drm .d-clock span,.drm .d-num{color:${c.dim}}
+.drm .d-clock span,.drm .d-over,.drm .d-num,.drm .d-b-name span,.drm .d-b-row span,.drm .d-b-row~.d-b-row b,.drm .d-b-size{color:${c.dim}}
 .drm .d-sub,.drm .d-mark,.drm .d-s-time,.drm .d-s-next b{color:${c.sub}}
-.drm .d-row.head .d-name,.drm .d-row.on .d-name${c.bold ? ",.drm .d-s-title" : ""}{color:${c.mark}}
+.drm .d-row.head .d-num,.drm .d-row.head .d-name,.drm .d-row.on .d-name${c.bold ? ",.drm .d-s-title" : ""}{color:${c.mark}}
 ${c.bold ? ".drm .d-row.wide .d-sub{font-size:1.08em;font-weight:700}.drm .tall .d-row.wide .d-sub,.drm .d-row.wide.deep .d-sub{font-size:1em}" : ""}
 .drm .d-s-text,.drm .d-story{color:${mix(c.ink, c.ground, 0.12)}}
-.drm .d-row.pick,.drm .d-cell.pick,.drm .d-g-name.pick{background:${c.pick};color:${c.pickInk}}
+.drm .d-row.pick,.drm .d-g-name.pick,.drm .d-g-row .d-cell.pick{background:${c.pick};color:${c.pickInk}}
 .drm .d-row.pick .d-num,.drm .d-row.pick .d-sub,.drm .d-row.pick .d-mark{color:${c.pickSub}}
 .drm .d-row.pick.on .d-name{color:${c.pickMark}}
 .drm .d-meter{background:${mix(c.ground, c.ink, 0.05)}}.drm .d-meter b{background:${mix(c.ground, c.mark, 0.8)}}
