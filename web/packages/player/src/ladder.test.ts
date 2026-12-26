@@ -118,3 +118,22 @@ describe("the look at a stream that does not name its type", () => {
     expect(probe).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("a server that says there are too many viewings", () => {
+  const engine = (id: string, says?: string) => ({ id, supports: () => true, start: vi.fn(() => (says ? Promise.reject(new PlayFailure(id, "error", says)) : Promise.resolve())), stop: () => undefined });
+  it("is not asked by the other players (#5451)", async () => {
+    for (const status of [429, 458, 509]) {
+      const next = engine("native");
+      await expect(new PlayerLadder([engine("hlsjs", `http error ${status}`), next]).play(video, src)).rejects.toBeInstanceOf(PlayFailure);
+      expect(next.start).not.toHaveBeenCalled();
+    }
+  });
+  it("refusing a channel on the player it just played on, is not asked by the others", async () => {
+    const next = engine("native");
+    await expect(new PlayerLadder([engine("hlsjs", "http error 403"), next], {}, { playedOn: "hlsjs" }).play(video, src)).rejects.toBeInstanceOf(PlayFailure);
+    expect(next.start).not.toHaveBeenCalled();
+  });
+  it("refusing a channel that has not played, leaves the other players their turn", async () => {
+    expect((await new PlayerLadder([engine("hlsjs", "http error 403"), engine("native")], {}, { playedOn: "native" }).play(video, src)).id).toBe("native");
+  });
+});
