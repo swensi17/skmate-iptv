@@ -157,7 +157,6 @@ fun EpgSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, startOnA
         )
         // Ready guides: one switch each, no address to type.
         StageSettingsHeading(stringResource(R.string.settings_epg_catalog), null)
-        StageSettingsNote(stringResource(R.string.settings_epg_catalog_description), null)
         EpgCatalog.guides.forEach { guide ->
             val on = sources.any { EpgCatalog.same(guide, it) }
             StageSettingRow(

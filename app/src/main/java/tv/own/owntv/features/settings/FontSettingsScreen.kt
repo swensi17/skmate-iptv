@@ -61,7 +61,7 @@ fun FontSettingsScreen(
         StageSettingRow(
             icon = OwnTVIcon.TEXT_SIZE,
             title = sizeTitle,
-            desc = stringResource(R.string.settings_font_size_range, UiFontScale.MIN, UiFontScale.MAX),
+            desc = null,
             value = sizeValue,
             onClick = { editing = FontEdit.SIZE },
             onStep = stepSize,
@@ -73,7 +73,7 @@ fun FontSettingsScreen(
         StageSettingRow(
             icon = OwnTVIcon.TEXT_SIZE,
             title = popupTitle,
-            desc = stringResource(R.string.settings_popup_font_size_description),
+            desc = null,
             value = popupValue,
             onClick = { editing = FontEdit.POPUP },
             onStep = stepPopup,

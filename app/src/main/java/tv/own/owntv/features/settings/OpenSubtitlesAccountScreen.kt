@@ -519,7 +519,6 @@ private fun OpenSubtitlesApiPopup(
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = stringResource(R.string.settings_metadata_optional),
             )
-            Text(stringResource(R.string.settings_open_subtitles_access_priority), style = tv.own.owntv.ui.theme.stageText(15, 500), color = tv.own.owntv.ui.theme.StageColors.Muted)
         }
     }
 }
@@ -586,7 +585,6 @@ private fun OpenSubtitlesSignInDialog(
         // field right above Sign in reads like something is missing.
         tv.own.owntv.ui.stage.StagePopupDivider()
         tv.own.owntv.ui.stage.StagePopupLabel(stringResource(R.string.settings_open_subtitles_advanced).uppercase(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]))
-        Text(stringResource(R.string.settings_open_subtitles_advanced_description), style = tv.own.owntv.ui.theme.stageText(15, 500), color = tv.own.owntv.ui.theme.StageColors.Muted, modifier = Modifier.padding(bottom = 12.mpx))
         Column(verticalArrangement = Arrangement.spacedBy(12.mpx)) {
             tv.own.owntv.features.settings.StageFieldRow(
                 icon = tv.own.owntv.ui.components.OwnTVIcon.PENCIL,
@@ -604,7 +602,6 @@ private fun OpenSubtitlesSignInDialog(
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = stringResource(R.string.settings_metadata_optional),
             )
-            Text(stringResource(R.string.settings_open_subtitles_access_priority), style = tv.own.owntv.ui.theme.stageText(15, 500), color = tv.own.owntv.ui.theme.StageColors.Muted)
         }
     }
 }

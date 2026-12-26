@@ -213,13 +213,16 @@ fun settingHelp(
     return SettingHelp(title, text, choices, current, recommended, settingHints(value, pinnable))
 }
 
-/** A row's name and short line on a Stage page: the page's own wording where [SETTING_TITLE] / [SETTING_LINE] have one. */
+/**
+ * A row's name and short line on a Stage page: the page's own wording where [SETTING_TITLE] / [SETTING_LINE] have
+ * one, no line for [SETTING_BARE].
+ */
 class SettingWords(val title: String, val line: String?)
 
 @Composable
 fun settingWords(key: String?, title: String, desc: String?): SettingWords = SettingWords(
     key?.let { SETTING_TITLE[it] }?.let { stringResource(it) } ?: title,
-    key?.let { SETTING_LINE[it] }?.let { stringResource(it, *NO_ARGS) } ?: desc,
+    if (key in SETTING_BARE) null else key?.let { SETTING_LINE[it] }?.let { stringResource(it, *NO_ARGS) } ?: desc,
 )
 
 /** Key hints for a row, from what pressing it does. [pinnable] adds "Hold OK · Pin to Quick". */
@@ -278,15 +281,7 @@ fun StageSettingsPage(
 ) {
     val searching = searchQuery.isNotBlank()
     androidx.compose.runtime.LaunchedEffect(searching) { if (searching) panel.help = null }
-    // Popups opened from this page are labelled with its path, "SETTINGS · PLAYER".
-    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
-    val from = ((if (settingsRoot) listOf(stringResource(R.string.common_nav_settings)) else emptyList()) + parents).lastOrNull()
-    val eyebrow = (if (from != null) stringResource(R.string.settings_breadcrumb_eyebrow, from, group) else group).uppercase(locale)
-    CompositionLocalProvider(
-        LocalSettingsPanel provides panel,
-        tv.own.owntv.ui.stage.LocalPopupEyebrow provides eyebrow,
-        LocalSheetParent provides from.takeIf { crumb },
-    ) {
+    CompositionLocalProvider(LocalSettingsPanel provides panel) {
         if (SettingsAsSidePanel) {
             SettingsSidePage(
                 parent = if (crumb) ((if (settingsRoot) listOf(stringResource(R.string.common_nav_settings)) else emptyList()) + parents).lastOrNull() else null,
@@ -581,7 +576,11 @@ fun SettingsSheet(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.mpx),
                         ) {
-                            SheetTitle(title, Modifier.weight(1f))
+                            Text(
+                                title, style = stageText(32, 800, (-1f / 46f).em), color = StageColors.Text,
+                                maxLines = SIDE_TITLE_LINES, overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
                             if (headerTools != null) Row(horizontalArrangement = Arrangement.spacedBy(8.mpx), verticalAlignment = Alignment.CenterVertically, content = headerTools)
                         }
                         // Inset from the panel's edges, so a focused row's grey card has room around it.
@@ -600,31 +599,6 @@ fun SettingsSheet(
         }
     }
 }
-
-/** The page a sheet's page was opened from: small above its title ([SheetTitle]). */
-internal val LocalSheetParent = androidx.compose.runtime.staticCompositionLocalOf<String?> { null }
-
-/** The sheet's heading: where the page belongs, small, and the page's own name on as many lines as it needs. */
-@Suppress("FunctionNaming")
-@Composable
-private fun SheetTitle(title: String, modifier: Modifier) {
-    val parent = LocalSheetParent.current
-    Column(modifier) {
-        if (!parent.isNullOrBlank()) {
-            Text(
-                parent, style = stageText(PARENT_SIZE, 600), color = StageColors.Muted,
-                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 2.mpx),
-            )
-        }
-        Text(
-            title, style = stageText(TITLE_SIZE, 800, (-1f / 46f).em), color = StageColors.Text,
-            maxLines = SIDE_TITLE_LINES, overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-private const val PARENT_SIZE = 20
-private const val TITLE_SIZE = 32
 
 /** A name longer than the sheet is wide goes on to the next line instead of ending in dots. */
 private const val SIDE_TITLE_LINES = 3

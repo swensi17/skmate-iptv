@@ -25,12 +25,12 @@ jobs:
       - name: Engine tests
         if: always()
         run: chmod +x gradlew; ./gradlew -p engine :core:testDebugUnitTest :player-core:testDebugUnitTest --continue
-      - name: Old code fails the new test
+      - name: The old pause fails the new test
         if: always()
         run: |
-          F=engine/core/src/main/java/tv/own/owntv/core/live/LiveTimeshift.kt; cp $F /tmp/new.kt; cp .github/tv/LiveTimeshift.old $F
-          if ./gradlew -p engine :core:testDebugUnitTest --tests '*LiveTimeshiftTest*' > /tmp/old.log 2>&1; then echo 'OLD PASSED'; r=1; else grep -E 'FAILED|tests completed|^e: ' /tmp/old.log; grep -q 'right then FAILED' /tmp/old.log; r=$?; fi
-          cp /tmp/new.kt $F; for i in 1 2 3 4 5; do ./gradlew -q -p engine :core:testDebugUnitTest --tests '*LiveTimeshiftTest*' --rerun || r=1; done; exit $r
+          F=engine/core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt; cp $F /tmp/new.kt; sed -i 's/FIRST_PAUSE_MS = 2_000L/FIRST_PAUSE_MS = 30_000L/' $F
+          if ./gradlew -p engine :core:testDebugUnitTest --tests '*PhoneRelayTest*' > /tmp/old.log 2>&1; then echo 'OLD PASSED'; r=1; else grep -E 'FAILED|the code came|tests completed|^e: ' /tmp/old.log; grep -q 'SoonAfter FAILED' /tmp/old.log; r=$?; fi
+          cp /tmp/new.kt $F; exit $r
       - name: App tests
         if: always()
         run: ./gradlew :app:testStandardDebugUnitTest --continue
@@ -99,6 +99,6 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, 'без экрана') && !cancelled() && (needs.apk.result == 'success' || contains(github.event.head_commit.message, 'apk=')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    strategy: { fail-fast: false, matrix: { v: [ dec-line, dec-rich, dec-sorts, upr-new, dec-mini, dec-miniold, dec-set, dec-setold ] } }
+    strategy: { fail-fast: false, matrix: { v: [ dec-line, dec-move, dec-rich, dec-sorts, upr-new, dec-mini, dec-miniold, dec-set, dec-setold ] } }
     env: *env
     steps: *steps

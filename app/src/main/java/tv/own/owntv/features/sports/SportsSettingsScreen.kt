@@ -142,7 +142,9 @@ private fun MainRows(vm: SportsSettingsViewModel, c: SportsConfig, shown: Boolea
     val sports = SportsCatalog.sports.filter { s -> leagues.any { SportsCatalog.league(it)?.sport == s } }
 
     StageSettingsHeading(stringResource(R.string.sports_settings_what), 5, first = true)
-    Row(OwnTVIcon.TILES, stringResource(R.string.sports_show_in_menu), stringResource(R.string.sports_show_in_menu_description), SettingValue.Switch(shown)) { vm.setShownInMenu(!shown) }
+    Row(OwnTVIcon.TILES, stringResource(R.string.sports_show_in_menu), null, SettingValue.Switch(shown)) {
+        vm.setShownInMenu(!shown)
+    }
     Row(
         OwnTVIcon.LAYERS, stringResource(R.string.sports_leagues),
         (sports.take(4).map { sportLabel(it) } + pluralStringResource(R.plurals.sports_league_count, leagues.size, leagues.size)).joinToString(sep),
@@ -175,12 +177,12 @@ private fun MainRows(vm: SportsSettingsViewModel, c: SportsConfig, shown: Boolea
     Row(OwnTVIcon.EPG, stringResource(R.string.sports_only_confirmed), stringResource(R.string.sports_only_confirmed_description), SettingValue.Switch(c.onlyConfirmed)) {
         vm.update { it.copy(onlyConfirmed = !it.onlyConfirmed) }
     }
-    Row(OwnTVIcon.LAYERS, stringResource(R.string.sports_strict_filter), stringResource(R.string.sports_strict_filter_description), SettingValue.Switch(c.strictFilter)) {
+    Row(OwnTVIcon.LAYERS, stringResource(R.string.sports_strict_filter), null, SettingValue.Switch(c.strictFilter)) {
         vm.update { it.copy(strictFilter = !it.strictFilter) }
     }
 
     StageSettingsHeading(stringResource(R.string.sports_settings_while_watching), 3)
-    Row(OwnTVIcon.LIVE_TV, stringResource(R.string.sports_score_info_bar), stringResource(R.string.sports_score_info_bar_description), SettingValue.Switch(c.scoreInInfoBar)) {
+    Row(OwnTVIcon.LIVE_TV, stringResource(R.string.sports_score_info_bar), null, SettingValue.Switch(c.scoreInInfoBar)) {
         vm.update { it.copy(scoreInInfoBar = !it.scoreInInfoBar) }
     }
     Row(OwnTVIcon.BELL, stringResource(R.string.sports_channel_goal_alerts), stringResource(R.string.sports_goal_alerts_description), SettingValue.Opens(alertsSummary(c))) { open(SportsSettingsPage.ALERTS) }

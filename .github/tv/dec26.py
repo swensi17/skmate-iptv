@@ -26,24 +26,37 @@ def press(pat,secs=30):
 def archive():
     store('live_keys','LEFT=REWIND,RIGHT=FORWARD'); full(); n=len(srv()); key(*[21]*4,wait=1.5); time.sleep(8); a=opens(n); say('rewound',a); snap('arch-0')
     ok('archive: the rewind opens the archive',any('utc=' in x for x in a),a)
-    key(4,wait=2) if False else None
-    time.sleep(8); key(23,wait=3); r=snap('arch-ok'); t=texts(r); say('focus',focused()); ok('archive: OK shows no recent channels','Недавние' not in t); key(4,wait=2)
+    time.sleep(8); key(23,wait=3); r=snap('arch-ok'); t=texts(r); say('focus',focused()); ok('archive: OK shows no recent channels',bool(t) and 'Недавние' not in t,t[:200]); time.sleep(14)
     was=[x for x in opens(n) if 'utc=' in x][-1:]; n=len(srv()); key(167,wait=9); b=opens(n); snap('arch-other'); say('the other',b); n=len(srv()); key(166,wait=10); c=opens(n); snap('arch-again'); say('back',c,'was',was)
     ch=was[0].split()[0:2] if was else []; ok('archive: the place is kept',any('utc=' in x and x.split()[0:2]==ch for x in c),c)
     n=len(srv()); key(167,wait=9); key(167,wait=9); key(166,wait=9); key(166,wait=10); d=opens(n); say('two there, two back',d); ok('archive: kept over two channels',bool(d) and 'utc=' in d[-1],d[-2:])
     say('on',on()); store('live_keys','')
 def lists():
     store('live_keys','OK=CHANNEL_LIST'); full(); key(23,wait=4); f0=focused(); snap('list-0'); say('playing row',f0)
-    key(*[20]*6,wait=.5); key(21,wait=2); snap('list-cats'); key(20,20,wait=1); key(23,wait=3); snap('list-other'); say('other category',focused()); key(20,20,wait=.6); key(4,wait=2); key(4,wait=2)
-    if not see('^Недавние|.',1): pass
+    key(*[20]*6,wait=.5); key(21,wait=2); snap('list-cats'); key(20,20,wait=1); key(23,wait=3); snap('list-other'); say('other category',focused()); key(20,20,wait=.6)
+    for i in range(4):
+        key(4,wait=2)
+        if not names(): break
     key(23,wait=4); f1=focused(); snap('list-1'); say('again',f1); ok('list: opens on the playing channel',bool(f0) and f0.split(' / ')[0][:14]==f1.split(' / ')[0][:14],f0,'|',f1); store('live_keys','')
 def names():
     r=dump(); return [] if r is None else [label(n).split('|')[0] for n in r.iter('node') if re.search(r'(Первый канал|Россия 1 HD|Матч ТВ|ТНТ4 HD|который не помещается.*) ?\d+[|]',label(n))]
+PLACE={'Избранное':0,'Общие':4}
 def category(name):
     key(21,wait=3); n=find(dump(),'^'+name+'[|]')
-    if n is None: say('no category',name); return False
-    tap(n); time.sleep(3); return True
-def held(): sh('input keyevent --longpress 23'); time.sleep(3)
+    if n is not None: tap(n); time.sleep(3); return True
+    # the player's column has no names for the helper: by its place, then the name over the list
+    key(*[19]*14,wait=.3); key(*[20]*PLACE[name],wait=.4); key(23,wait=4); r=snap('cat-'+str(PLACE[name])); t='' if r is None else texts(r); say('category',t[:60])
+    return name in t[:40]
+KEYS=[]
+def held():
+    # a finger holds OK as a remote does: down, a second and a half, up (keyevent --longpress lets go at once)
+    if not KEYS:
+        dev=None
+        for l in sh('getevent -lp').splitlines():
+            m=re.search(r'add device \d+: (\S+)',l); dev=m[1] if m else dev
+            if re.search(r'\bKEY_ENTER\b',l) and dev not in KEYS: KEYS.append(dev)
+        say('held OK goes through',KEYS)
+    d=KEYS[0]; sh(f'sendevent {d} 1 28 1; sendevent {d} 0 0 0; sleep 1.5; sendevent {d} 1 28 0; sendevent {d} 0 0 0'); time.sleep(3)
 def carry(tag,steps=2):
     # the held-OK menu of the row in focus: the item is the second line, then the row is carried down and saved
     was=names(); say('before',was[:8]); held(); r=snap(tag+'-menu'); key(20,wait=1); f=focused(); say('second line',f); ok(tag+': the item is right under the favourites',f.startswith('Переместить'),f)
@@ -184,7 +197,7 @@ def exits():
 def rail(tag): start(); key(*[21]*4,wait=1.2); t=texts(snap(tag+'-menu')); say('MENU',tag,t[:400]); return t
 def has(t,w): return re.search(r'(^|[|/ ])'+w+r'([|/ ]|$)',t) is not None
 def fresh(url,kind=0,tag=''):
-    sh(f'pm clear {P}'); start()
+    sh(f'pm clear {P}'); subprocess.run(['bash','.github/tv/tvpref.sh'],capture_output=True); start()
     if not kind: r=subprocess.run(['python3','.github/tv/drive.py',url],capture_output=True,text=True); say('walk',r.returncode,r.stdout[-200:]); time.sleep(8); still(True); return
     r=subprocess.run(['python3','.github/tv/drive.py',url,'stop'],capture_output=True,text=True); say('form',r.returncode,r.stdout[-200:]); still(True); snap(tag+'-form')
     for i in range(12):
