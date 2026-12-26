@@ -1,7 +1,6 @@
 package tv.own.owntv.features.recovery
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,7 +21,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.tv.material3.Button
 import androidx.tv.material3.Text
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
@@ -58,17 +56,16 @@ fun DatabaseRecoveryScreen(
             if (!message.isNullOrBlank()) {
                 Text(message, fontSize = 14.sp, color = Color(0xFF8A8A94))
             }
-            Button(onClick = onRetry, modifier = Modifier.focusRequester(focus).focusable()) {
-                Text(stringResource(R.string.recovery_retry))
-            }
+            RecoveryButton(stringResource(R.string.recovery_retry), onRetry, Modifier.focusRequester(focus))
             Text(
                 stringResource(R.string.recovery_backup_hint),
                 fontSize = 14.sp,
                 color = Color(0xFF8A8A94),
             )
-            Button(onClick = { if (confirmingReset) onResetData() else confirmingReset = true }) {
-                Text(stringResource(if (confirmingReset) R.string.recovery_confirm_reset else R.string.recovery_reset))
-            }
+            RecoveryButton(
+                stringResource(if (confirmingReset) R.string.recovery_confirm_reset else R.string.recovery_reset),
+                onClick = { if (confirmingReset) onResetData() else confirmingReset = true },
+            )
         }
     }
 }

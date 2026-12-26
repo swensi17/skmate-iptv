@@ -16,8 +16,11 @@ object LowStorage {
     /** With this much free nothing is tried: a start on a healthy box costs one look at the free space. */
     internal const val PLENTY = 200L * MB
 
-    /** The database's working files, twice over. */
-    private const val NEEDED = 2 * MB
+    /**
+     * The database's working files and what the rest of the box takes meanwhile: with 2 MB asked for, the check
+     * passed and the database failed a second later.
+     */
+    private const val NEEDED = 8 * MB
     private const val PROBE = "room.probe"
 
     /** No room when this process started: the database is not to be touched by it. */
