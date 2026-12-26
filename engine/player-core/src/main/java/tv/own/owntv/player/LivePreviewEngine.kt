@@ -598,6 +598,7 @@ class LivePreviewEngine(
      */
     private fun checkFields(url: String) {
         if (fromStart || LivePlayerChoice.effective(context, url) != LivePlayerChoice.AUTO) return
+        if (LiveStreamQuirks.isSingleSession(url)) return
         if (url in fieldsChecked || url in fieldsUnknown || !looksHls(url) || !probing.add(url)) return
         val parsed = tv.own.owntv.core.network.StreamHeaders.decode(headers)
         val agent = streamAgent()
@@ -1091,7 +1092,9 @@ class LivePreviewEngine(
         readTracks()
         // Not while the channel opens: the probe is a second connection, and many providers allow one.
         main.removeCallbacks(fieldsRun)
-        if (!onExo) main.postDelayed(fieldsRun, FIELDS_AFTER_MS)
+        // The look at the stream is one more viewing to a provider that counts them: only for a channel that is watched.
+        val personal = currentUrl?.let(ChannelWarmer::isPersonal) == true
+        if (!onExo) main.postDelayed(fieldsRun, if (personal) FIELDS_AFTER_PERSONAL_MS else FIELDS_AFTER_MS)
         if (!_pictureShown.value) { main.removeCallbacks(markShown); main.postDelayed(markShown, FIRST_FRAME_DRAW_MS) }
     }
 
@@ -2013,6 +2016,7 @@ class LivePreviewEngine(
         /** How long a paused archive keeps its connection with the app off screen: a look at another app, not an evening. */
         private const val ARCHIVE_KEEP_MS = 60_000L
         private const val FIELDS_AFTER_MS = 4_000L
+        private const val FIELDS_AFTER_PERSONAL_MS = 20_000L
         /** Channels that needed the software decoder this session: they open on it straight away. */
         private val SOFTWARE_URLS = java.util.Collections.synchronizedSet(HashSet<String>())
 
