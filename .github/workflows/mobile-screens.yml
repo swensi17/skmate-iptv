@@ -33,10 +33,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { p: g, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
-          - { p: g, d: { k: small, l: de, t: light, api: 24, f: 1.3 } }
-          - { p: g, d: { k: normal, l: ar, t: dark, api: 34, f: 1.0 } }
-          - { p: s, d: { k: small, l: ru, t: light, api: 34, f: 1.0 } }
+          - { p: k, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0, rel: v2.9.20 } }
+          - { p: k, d: { k: normal, l: ru, t: dark, api: 36, f: 1.0, rel: v2.9.20 } }
+          - { p: k, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
+          - { p: k, d: { k: normal, l: ru, t: dark, api: 36, f: 1.0 } }
+          - { p: k, d: { k: small, l: ru, t: light, api: 24, f: 1.0 } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v7
@@ -61,7 +62,8 @@ jobs:
         run: |
           boot(){ timeout 400 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; }
           boot; sleep 15; adb root; sleep 5; adb wait-for-device
+          R='${{ matrix.d.rel }}'; if [ -n "$R" ]; then rm f/*.apk; curl -sfL -o f/r.apk "https://github.com/${{ github.repository }}/releases/download/$R/SkMate-IPTV-$R-x86_64.apk"; fi
           adb install f/*.apk; pip install -q pillow; python3 .github/drive.py ${{ matrix.d.k }} ${{ matrix.d.l }} ${{ matrix.d.t }} ${{ matrix.p }} ${{ matrix.d.f }} ${{ matrix.d.old }}
       - uses: actions/upload-artifact@v7
         if: always()
-        with: { name: "phone-${{ matrix.d.k }}-${{ matrix.d.l }}-${{ matrix.d.api }}-${{ matrix.p }}${{ matrix.d.old && '-old' }}", path: "out/*" }
+        with: { name: "phone-${{ matrix.d.k }}-${{ matrix.d.l }}-${{ matrix.d.api }}-${{ matrix.p }}${{ matrix.d.old && '-old' }}${{ matrix.d.rel && '-rel' }}", path: "out/*" }

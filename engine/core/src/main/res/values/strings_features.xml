@@ -1066,24 +1066,6 @@
     <string name="mobile_import_rest">Movies and series are still loading in the background. You can already watch channels.</string>
     <!-- Translators: Stands after the version number: the phone interface is an early (alpha) release. -->
     <string name="mobile_alpha">alpha</string>
-    <string name="mobile_gestures">Gestures</string>
-    <string name="mobile_gestures_line">Touches and swipes over the picture</string>
-    <string name="mobile_gesture_tap">Single tap</string>
-    <string name="mobile_gesture_double">Double tap</string>
-    <string name="mobile_gesture_swipe">Swipe sideways</string>
-    <string name="mobile_gesture_updown">Swipe up and down</string>
-    <string name="mobile_zone_left">On the left</string>
-    <string name="mobile_zone_center">In the middle</string>
-    <string name="mobile_zone_right">On the right</string>
-    <string name="mobile_swipe_left">To the left</string>
-    <string name="mobile_swipe_right">To the right</string>
-    <string name="mobile_gesture_controls">Player buttons</string>
-    <string name="mobile_gesture_wind">Seeking</string>
-    <string name="mobile_gesture_switch">Switch channels</string>
-    <string name="mobile_gesture_nothing">Nothing</string>
-    <string name="mobile_gestures_reset">Restore defaults</string>
-    <string name="mobile_gestures_air">For channels. In films and the archive a swipe seeks.</string>
-    <string name="mobile_gestures_full">On the full screen. Next to the list, a swipe down puts the player away and a swipe up opens it on the full screen.</string>
     <string name="mobile_file_not_playlist">This file is not a playlist</string>
     <string name="mobile_xtream_line">Server, username and password</string>
     <string name="mobile_stalker_line">Portal address and MAC address</string>

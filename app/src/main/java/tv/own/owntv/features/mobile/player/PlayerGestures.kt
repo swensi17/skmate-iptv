@@ -6,14 +6,10 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** What a finger moving over the picture does. */
-internal enum class PlayerDrag { BRIGHTNESS, VOLUME, SEEK, CHANNEL, SIDEWAYS, MINIMISE, EXPAND }
+internal enum class PlayerDrag { BRIGHTNESS, VOLUME, SEEK, CHANNEL, CHANNEL_SIDEWAYS, MINIMISE, EXPAND }
 
-/** The third of the picture a tap lands on, with what the viewer can tell it to do. */
-internal enum class PlayerTap(val once: PlayerGesture, val twice: PlayerGesture) {
-    LEFT(PlayerGesture.TAP_LEFT, PlayerGesture.DOUBLE_LEFT),
-    CENTER(PlayerGesture.TAP_CENTER, PlayerGesture.DOUBLE_CENTER),
-    RIGHT(PlayerGesture.TAP_RIGHT, PlayerGesture.DOUBLE_RIGHT),
-}
+/** What a double tap does, by the third of the picture it lands on. */
+internal enum class PlayerTap { BACK, PLAY_PAUSE, FORWARD }
 
 /**
  * The decisions behind the touches on the picture, kept apart from the drawing so they can be tested.
@@ -54,39 +50,26 @@ internal object PlayerGestures {
     private const val THIRD = 1f / 3f
 
     /**
-     * Which gesture starts at ([x], [y]) moving by ([dx], [dy]); null when it belongs to the system or
-     * to nothing. A film and the archive are always wound sideways, a channel [onAir] does what [told] says.
+     * Which gesture starts at ([x], [y]) moving by ([dx], [dy]); null when it belongs to the system. A channel
+     * [onAir] is switched sideways and wound by its time line; a film or the archive is wound sideways.
      */
     @Suppress("LongParameterList", "CyclomaticComplexMethod")
-    fun dragFor(x: Float, y: Float, dx: Float, dy: Float, width: Float, height: Float, full: Boolean, canZap: Boolean, onAir: Boolean, told: (PlayerGesture) -> PlayerAction = { it.usual }): PlayerDrag? {
+    fun dragFor(x: Float, y: Float, dx: Float, dy: Float, width: Float, height: Float, full: Boolean, canZap: Boolean, onAir: Boolean): PlayerDrag? {
         if (width <= 0f || height <= 0f) return null
         val edge = if (full) height * SYSTEM_EDGE_SHARE else 0f
         val vertical = abs(dy) > abs(dx)
         return when {
             vertical && (y < edge || y > height - edge) -> null
             !vertical && (x < width * BACK_EDGE_SHARE || x > width * (1f - BACK_EDGE_SHARE)) -> null
-            !vertical -> if (onAir) sideways(told(if (dx < 0f) PlayerGesture.SWIPE_LEFT else PlayerGesture.SWIPE_RIGHT)) else PlayerDrag.SEEK
+            !vertical -> if (onAir) PlayerDrag.CHANNEL_SIDEWAYS else PlayerDrag.SEEK
             // Over the small picture of an upright phone down puts the player away and up opens it wide.
             !full -> if (dy > 0f) PlayerDrag.MINIMISE else PlayerDrag.EXPAND
-            x < width * EDGE_SHARE -> upDown(told(PlayerGesture.UP_DOWN_LEFT), canZap)
-            x > width * (1f - EDGE_SHARE) -> upDown(told(PlayerGesture.UP_DOWN_RIGHT), canZap)
-            // A film has no channels to switch: there the middle puts it away.
-            !canZap && told(PlayerGesture.UP_DOWN_CENTER) == PlayerAction.SWITCH -> if (dy > 0f) PlayerDrag.MINIMISE else null
-            else -> upDown(told(PlayerGesture.UP_DOWN_CENTER), canZap)
+            x < width * EDGE_SHARE -> PlayerDrag.BRIGHTNESS
+            x > width * (1f - EDGE_SHARE) -> PlayerDrag.VOLUME
+            canZap -> PlayerDrag.CHANNEL
+            dy > 0f -> PlayerDrag.MINIMISE
+            else -> null
         }
-    }
-
-    private fun sideways(action: PlayerAction): PlayerDrag? = when (action) {
-        PlayerAction.NOTHING -> null
-        PlayerAction.WIND -> PlayerDrag.SEEK
-        else -> PlayerDrag.SIDEWAYS
-    }
-
-    private fun upDown(action: PlayerAction, canZap: Boolean): PlayerDrag? = when (action) {
-        PlayerAction.BRIGHTNESS -> PlayerDrag.BRIGHTNESS
-        PlayerAction.VOLUME -> PlayerDrag.VOLUME
-        PlayerAction.SWITCH -> if (canZap) PlayerDrag.CHANNEL else null
-        else -> null
     }
 
     /** A level (0..1) after the finger moved [dy] pixels; up is more. */
@@ -115,12 +98,8 @@ internal object PlayerGestures {
     /** Swiped up: the next channel (1); down: the one before (-1); too short: 0. */
     fun channelStep(dy: Float, height: Float): Int = step(dy, height * CHANNEL_SHARE)
 
-    /** Swiped far enough to a side, or null. */
-    fun swiped(dx: Float, width: Float): PlayerGesture? = when (step(dx, width * SIDEWAYS_SHARE)) {
-        1 -> PlayerGesture.SWIPE_LEFT
-        -1 -> PlayerGesture.SWIPE_RIGHT
-        else -> null
-    }
+    /** Swiped to the right: the next channel (1), where its button is and where a film goes forward; to the left: the one before (-1). */
+    fun sidewaysStep(dx: Float, width: Float): Int = step(-dx, width * SIDEWAYS_SHARE)
 
     private fun step(moved: Float, enough: Float): Int = when {
         enough <= 0f || abs(moved) < enough -> 0
@@ -128,10 +107,10 @@ internal object PlayerGestures {
         else -> -1
     }
 
-    fun third(x: Float, width: Float): PlayerTap = when {
-        x < width * THIRD -> PlayerTap.LEFT
-        x > width * (1f - THIRD) -> PlayerTap.RIGHT
-        else -> PlayerTap.CENTER
+    fun doubleTap(x: Float, width: Float): PlayerTap = when {
+        x < width * THIRD -> PlayerTap.BACK
+        x > width * (1f - THIRD) -> PlayerTap.FORWARD
+        else -> PlayerTap.PLAY_PAUSE
     }
 
     /** Fingers spread: fill the screen (true); pinched: the whole picture (false); a tremble: null. */

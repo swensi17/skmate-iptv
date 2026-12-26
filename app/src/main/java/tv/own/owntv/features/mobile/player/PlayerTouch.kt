@@ -22,10 +22,7 @@ internal interface PlayerTouchTarget {
     /** A channel as it goes out, not its archive. */
     val onAir: Boolean
 
-    /** What the viewer told [gesture] to do. */
-    fun told(gesture: PlayerGesture): PlayerAction
-
-    fun tap(where: PlayerTap)
+    fun tap()
     fun doubleTap(where: PlayerTap)
     fun dragStart(drag: PlayerDrag)
 
@@ -43,7 +40,7 @@ internal fun Modifier.playerTouch(target: () -> PlayerTouchTarget): Modifier = p
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
         when (val move = awaitMove(down, target())) {
-            Move.Tap -> awaitSecondTap(PlayerGestures.third(down.position.x, size.width.toFloat()), target())
+            Move.Tap -> awaitSecondTap(target())
             Move.None -> Unit
             is Move.Pinch -> followPinch(move.scale, target())
             is Move.Drag -> followDrag(down, move, target())
@@ -76,7 +73,7 @@ private suspend fun AwaitPointerEventScope.awaitMove(down: PointerInputChange, t
             moved.getDistance() > viewConfiguration.touchSlop -> {
                 val drag = PlayerGestures.dragFor(
                     down.position.x, down.position.y, moved.x, moved.y,
-                    size.width.toFloat(), size.height.toFloat(), target.full, target.canZap, target.onAir, target::told,
+                    size.width.toFloat(), size.height.toFloat(), target.full, target.canZap, target.onAir,
                 )
                 if (drag == null) {
                     Move.None
@@ -91,18 +88,14 @@ private suspend fun AwaitPointerEventScope.awaitMove(down: PointerInputChange, t
     return found
 }
 
-/** A tap counts only once a second one did not follow, or a double tap would flash the buttons; where that does nothing, at once. */
-private suspend fun AwaitPointerEventScope.awaitSecondTap(where: PlayerTap, target: PlayerTouchTarget) {
-    if (target.told(where.twice) == PlayerAction.NOTHING) {
-        target.tap(where)
-        return
-    }
+/** A tap shows the buttons only once a second one did not follow, or a double tap would flash them. */
+private suspend fun AwaitPointerEventScope.awaitSecondTap(target: PlayerTouchTarget) {
     val second = withTimeoutOrNull(viewConfiguration.doubleTapTimeoutMillis) { awaitFirstDown() }
     if (second == null) {
-        target.tap(where)
+        target.tap()
     } else {
         second.consume()
-        target.doubleTap(PlayerGestures.third(second.position.x, size.width.toFloat()))
+        target.doubleTap(PlayerGestures.doubleTap(second.position.x, size.width.toFloat()))
         awaitLift()
     }
 }
