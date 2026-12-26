@@ -192,7 +192,8 @@ const FIXED = `
 .drm .d-b-right{position:absolute;right:1.2em;top:.5em;text-align:right;white-space:nowrap;line-height:1.5em}
 .drm .d-b-right div{float:right}
 .drm .d-b-size{margin-right:1.2em;font-size:.72em;line-height:2.08em}
-.drm .d-story{position:absolute;left:0;right:0;bottom:6.6em;padding:1em 1.4em .8em 7.4em}
+.drm .d-story{height:1.5em;margin-top:.15em;overflow:hidden;text-overflow:ellipsis}
+.drm .d-bar.tells{height:8.2em}
 .drm .tall .d-bar{height:8em}
 .drm .tall .d-b-logo{left:.8em;top:.6em;width:3.2em;height:2.4em}
 .drm .tall .d-b-main{left:4.6em;right:.8em}
@@ -200,7 +201,7 @@ const FIXED = `
 .drm .tall .d-b-right{left:4.6em;right:.8em;bottom:.3em;width:auto}
 .drm .tall .d-b-right div{float:none}
 .drm .tall .d-b-size{position:absolute;right:0;bottom:0;margin:0;line-height:1.5}
-.drm .tall .d-story{bottom:8em;padding:1em .8em .8em}
+.drm .tall .d-bar.tells{height:9.6em}
 .drm .d-digits{position:absolute;z-index:1;right:1.2em;top:.8em;padding:.2em .7em;font-size:2em;font-weight:700}
 .drm .d-note{position:absolute;z-index:1;left:50%;top:42%;width:32em;margin-left:-16em;padding:.9em 1.2em;text-align:center;word-wrap:break-word}
 .drm .tall .d-note{left:.8em;right:.8em;width:auto;margin-left:0}
@@ -221,7 +222,7 @@ export function look(p: Pick<Prefs, "palette" | "accent" | "cursor" | "sub" | "d
   const icons = (Object.keys(ICONS) as IconName[]).map((k) => `.drm .d-i-${k}{background-image:${iconUrl(k, c.dim, c.pickInk)}}`).join("");
   return `${FIXED}
 .drm{color:${c.ink}}
-.drm .d-panel.see,.drm .d-bar,.drm .d-story{background:${under}}
+.drm .d-panel.see,.drm .d-bar{background:${under}}
 .drm .d-back{background:${t.solid ? c.ground : under}}
 .drm .d-hole{box-shadow:0 0 0 200em ${c.ground}}
 .drm .inset .d-panel.see{box-shadow:0 0 0 200em ${under}}.drm .inset .d-bar{box-shadow:0 4em 0 0 ${under}}

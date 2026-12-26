@@ -4,9 +4,10 @@ import { slide } from "./ticker";
 /** A page of a long text stays at least this long, and longer the more lines it has. */
 const PAGE_MS = 6000;
 const LINE_MS = 1500;
-/** A rolling text stands this long at its beginning and at its end; between them it goes at a reader's pace. */
+/** A rolling text stands this long at its beginning and at its end; between them it goes up line by line at a reader's pace. */
 const STAND_MS = 4000;
 const LETTERS_A_SECOND = 18;
+const GLIDE_S = 0.4;
 
 /**
  * Words of any length in a window of whole lines. What does not fit rolls up by itself like the titles of a film:
@@ -23,7 +24,7 @@ export function makeReader(parent: HTMLElement, cls: string) {
   let timer: ReturnType<typeof setTimeout> | null = null;
   let art = 0;
   let line = 1, lines = 0, page = 0, at = 0;
-  let rolls = false, had = "", high1 = 0;
+  let rolls = false, gone = 0, had = "", high1 = 0;
   const pages = (): number => (page > 0 && lines > page ? Math.ceil(lines / page) : 1);
   const put = (): void => {
     // The last page ends with the last line and is as full as the others, unless that would show half the poster.
@@ -33,12 +34,14 @@ export function makeReader(parent: HTMLElement, cls: string) {
   };
   const halt = (): void => { if (timer !== null) clearTimeout(timer); timer = null; };
   const roll = (): void => {
-    const from = Math.min(at * page, lines - page), left = lines - page - from;
-    const seconds = Math.round(left * Math.max(1.8, (body.textContent || "").length / Math.max(1, lines) / LETTERS_A_SECOND) * 10) / 10;
-    if (left > 0) slide(inner, 0, -line * (lines - page), seconds);
-    timer = setTimeout(() => { at = 0; put(); wait(); }, seconds * 1000 + STAND_MS);
+    // Always whole lines: between two moves nothing is cut at the edges.
+    if (gone >= lines - page) { at = 0; put(); wait(); return; }
+    gone++;
+    slide(inner, 0, -line * gone, GLIDE_S);
+    const read = Math.max(1800, ((body.textContent || "").length / Math.max(1, lines) / LETTERS_A_SECOND) * 1000);
+    timer = setTimeout(roll, gone >= lines - page ? STAND_MS : read);
   };
-  const wait = (): void => { halt(); if (pages() > 1 && rolls) timer = setTimeout(roll, STAND_MS); else if (pages() > 1) timer = setTimeout(() => turn(1), PAGE_MS + page * LINE_MS); };
+  const wait = (): void => { halt(); gone = Math.max(0, Math.min(at * page, lines - page)); if (pages() > 1 && rolls) timer = setTimeout(roll, STAND_MS); else if (pages() > 1) timer = setTimeout(() => turn(1), PAGE_MS + page * LINE_MS); };
   const turn = (d: number): void => { const n = pages(); at = (at + d + n) % n; put(); wait(); };
   return {
     root,

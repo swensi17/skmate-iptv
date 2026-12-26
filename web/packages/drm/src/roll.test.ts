@@ -32,15 +32,15 @@ describe("a line longer than its box", () => {
 describe("a story longer than its room", () => {
   // The fake page gives every box 50 pixels: with lines of 10 the story has five.
   const story = (room: number, paged = false) => { const p = box(), r = makeReader(asked(p), "x"); r.set("words"); r.fit(room, 10, 0, paged); return { p, r, inner: p.all("d-read-in")[0]!, count: () => p.all("d-read-n")[0]?.textContent || "" }; };
-  it("rolls to its last line by itself and comes back, without a page's number", () => {
-    const { inner, count } = story(20);
+  it("goes up line by line to its last one and comes back, without a page's number", () => {
+    const { inner, count } = story(20), seen: string[] = [];
     expect(count()).toBe(""); expect(inner.style.transform).toBe("none");
-    vi.advanceTimersByTime(4100); expect(inner.style.transform).toBe("translate(0px,-30px)"); expect(inner.style.transition).toContain("linear");
-    vi.advanceTimersByTime(9500); expect(inner.style.transform).toBe("none");
+    for (let i = 0; i < 16; i++) { vi.advanceTimersByTime(1000); const t = inner.style.transform as string; if (t !== seen[seen.length - 1]) seen.push(t); }
+    expect(seen.slice(0, 5)).toEqual(["none", "translate(0px,-10px)", "translate(0px,-20px)", "translate(0px,-30px)", "none"]);
   });
   it("is not thrown back to its beginning by a redraw", () => {
     const { r, inner } = story(20);
-    vi.advanceTimersByTime(4100); r.fit(20, 10, 0); expect(inner.style.transform).toBe("translate(0px,-30px)");
+    vi.advanceTimersByTime(4100); r.fit(20, 10, 0); expect(inner.style.transform).toBe("translate(0px,-10px)");
     r.set("other"); r.fit(20, 10, 0); expect(inner.style.transform).toBe("none");
   });
   it("stands still when it fits and stops with the page", () => {
