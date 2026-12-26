@@ -1343,8 +1343,12 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> secondi</item>
     </plurals>
     <string name="settings_design">Aspetto</string>
-    <string name="settings_design_description">L’aspetto dei canali e del player. SkMate Lite è un elenco semplice sopra l’immagine; si torna indietro dal suo menu.</string>
-    <string name="settings_design_failed">L’aspetto SkMate Lite non si è aperto, è attivo SkMate</string>
+    <string name="settings_design_description">L’aspetto dei canali e del player. Si può cambiare in qualsiasi momento.</string>
+    <string name="settings_design_skmate">Versione standard</string>
+    <string name="settings_design_drm">Versione Lite</string>
+    <string name="settings_design_skmate_description">Tutte le sezioni, il mini player e le schede dei canali</string>
+    <string name="settings_design_drm_description">Un elenco semplice dei canali sopra il video. Per tornare scegli «Versione standard» nel suo menu</string>
+    <string name="settings_design_failed">La versione Lite non si è aperta, è attiva quella standard</string>
     <string name="settings_live_layout">Layout di TV in diretta</string>
     <string name="settings_live_layout_description">Categorie in un pannello o sempre sullo schermo</string>
     <string name="settings_live_layout_stage">Palco</string>

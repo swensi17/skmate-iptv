@@ -1289,8 +1289,12 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g>초</item>
     </plurals>
     <string name="settings_design">디자인</string>
-    <string name="settings_design_description">채널과 플레이어의 모양입니다. SkMate Lite은 화면 위의 간단한 목록이며, 해당 메뉴에서 되돌아올 수 있습니다.</string>
-    <string name="settings_design_failed">SkMate Lite 디자인을 열지 못해 SkMate로 전환했습니다</string>
+    <string name="settings_design_description">채널과 플레이어의 모양입니다. 언제든지 바꿀 수 있습니다.</string>
+    <string name="settings_design_skmate">일반 버전</string>
+    <string name="settings_design_drm">Lite 버전</string>
+    <string name="settings_design_skmate_description">모든 섹션, 미니 플레이어, 채널 카드</string>
+    <string name="settings_design_drm_description">영상 위에 표시되는 간단한 채널 목록. 돌아오려면 메뉴에서 ‘일반 버전’을 선택하세요</string>
+    <string name="settings_design_failed">Lite 버전을 열지 못해 일반 버전으로 전환했습니다</string>
     <string name="settings_live_layout">실시간 TV 레이아웃</string>
     <string name="settings_live_layout_description">카테고리를 시트로 열거나 항상 표시</string>
     <string name="settings_live_layout_stage">스테이지</string>

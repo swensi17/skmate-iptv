@@ -1316,8 +1316,12 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> സെക്കൻഡ്</item>
     </plurals>
     <string name="settings_design">ഡിസൈൻ</string>
-    <string name="settings_design_description">ചാനലുകളുടെയും പ്ലെയറിന്റെയും രൂപം. SkMate Lite ചിത്രത്തിന് മുകളിലെ ലളിതമായ പട്ടികയാണ്, അതിന്റെ മെനുവിൽ നിന്ന് മടങ്ങാം.</string>
-    <string name="settings_design_failed">SkMate Lite ഡിസൈൻ തുറന്നില്ല, SkMate ഓണാക്കി</string>
+    <string name="settings_design_description">ചാനലുകളുടെയും പ്ലെയറിന്റെയും രൂപം. എപ്പോൾ വേണമെങ്കിലും മാറ്റാം.</string>
+    <string name="settings_design_skmate">സാധാരണ പതിപ്പ്</string>
+    <string name="settings_design_drm">Lite പതിപ്പ്</string>
+    <string name="settings_design_skmate_description">എല്ലാ വിഭാഗങ്ങളും മിനി പ്ലെയറും ചാനൽ കാർഡുകളും</string>
+    <string name="settings_design_drm_description">വീഡിയോയ്ക്ക് മുകളിൽ ലളിതമായ ചാനൽ പട്ടിക. മടങ്ങാൻ അതിന്റെ മെനുവിൽ “സാധാരണ പതിപ്പ്” തിരഞ്ഞെടുക്കുക</string>
+    <string name="settings_design_failed">Lite പതിപ്പ് തുറന്നില്ല, സാധാരണ പതിപ്പ് ഓണാക്കി</string>
     <string name="settings_live_layout">തത്സമയ ടിവിയുടെ വിന്യാസം</string>
     <string name="settings_live_layout_description">വിഭാഗങ്ങൾ ഒരു ഷീറ്റിൽ, അല്ലെങ്കിൽ എപ്പോഴും സ്ക്രീനിൽ</string>
     <string name="settings_live_layout_stage">സ്റ്റേജ്</string>
