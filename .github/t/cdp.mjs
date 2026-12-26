@@ -4,7 +4,7 @@ const CHROME = "google-chrome";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2" };
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** open({dist, width, height, dpr, mobile, seed (JS run before the page), ua, args}) -> {ev, key, shot, size, reload, errors, send, close} */
-export async function open({ dist, width = 1920, height = 1080, dpr = 1, mobile = false, seed = "", ua = "", args = [] }) {
+export async function open({ dist, width = 1920, height = 1080, dpr = 1, mobile = false, seed = "", query = "", ua = "", args = [] }) {
   const root = path.resolve(dist);
   const srv = http.createServer((q, s) => {
     let f = path.join(root, decodeURIComponent(q.url.split("?")[0])); if (!f.startsWith(root)) { s.writeHead(403); return s.end(); }
@@ -13,7 +13,7 @@ export async function open({ dist, width = 1920, height = 1080, dpr = 1, mobile 
     s.writeHead(200, { "Content-Type": TYPES[path.extname(f)] ?? "application/octet-stream" }); fs.createReadStream(f).pipe(s);
   });
   await new Promise((r) => srv.listen(0, "127.0.0.1", r));
-  const url = `http://127.0.0.1:${srv.address().port}/index.html`, dir = fs.mkdtempSync(path.join(os.tmpdir(), "skcdp-"));
+  const url = `http://127.0.0.1:${srv.address().port}/index.html${query}`, dir = fs.mkdtempSync(path.join(os.tmpdir(), "skcdp-"));
   const p = spawn(CHROME, ["--headless=new", "--no-sandbox", "--remote-debugging-port=0", `--user-data-dir=${dir}`, "--no-first-run", "--mute-audio", "--autoplay-policy=no-user-gesture-required", ...args, "about:blank"], { stdio: "ignore" });
   let port; for (let i = 0; i < 450 && !port; i++) { await sleep(100); try { port = fs.readFileSync(path.join(dir, "DevToolsActivePort"), "utf8").split("\n")[0]; } catch { /* not yet */ } }
   const tab = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === "page");
