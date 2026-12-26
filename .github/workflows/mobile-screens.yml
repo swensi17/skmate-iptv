@@ -33,11 +33,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { p: k, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0, rel: v2.9.20 } }
-          - { p: k, d: { k: normal, l: ru, t: dark, api: 36, f: 1.0, rel: v2.9.20 } }
-          - { p: k, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
-          - { p: k, d: { k: normal, l: ru, t: dark, api: 36, f: 1.0 } }
-          - { p: k, d: { k: small, l: ru, t: light, api: 24, f: 1.0 } }
+          - { p: m, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0, rel: v2.9.20 } }
+          - { p: m, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
+          - { p: m, d: { k: normal, l: ru, t: light, api: 36, f: 1.0 } }
+          - { p: m, d: { k: small, l: ru, t: light, api: 24, f: 1.0 } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v7

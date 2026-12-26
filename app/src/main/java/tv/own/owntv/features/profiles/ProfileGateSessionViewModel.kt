@@ -78,8 +78,12 @@ class ProfileGateSessionViewModel : ViewModel() {
         }
     }
 
+    /** The add-profile flow was opened from a gate the user asked for, with the app still behind it. */
+    private var addingFromSwitch = false
+
     /** Open the add-profile onboarding from the gate. */
     fun startAddingProfile() {
+        addingFromSwitch = switchProfileRequested
         addingProfile = true
         switchProfileRequested = false
     }
@@ -90,9 +94,14 @@ class ProfileGateSessionViewModel : ViewModel() {
         authenticateProfile(profileId)
     }
 
-    /** Add-profile onboarding cancelled: back to the gate. */
-    fun cancelAddingProfile() {
+    /**
+     * Add-profile onboarding cancelled: back to the gate. With [toSwitch] a gate the user asked for is again the
+     * one Back leaves for the app; otherwise it would be taken for the cold-start gate, where Back closes the app.
+     */
+    fun cancelAddingProfile(toSwitch: Boolean = false) {
         addingProfile = false
+        if (toSwitch && addingFromSwitch) switchProfileRequested = true
+        addingFromSwitch = false
     }
 
     /** Back out of a user-requested switch: restore authentication for the unchanged active profile. */

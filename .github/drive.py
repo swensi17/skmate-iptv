@@ -353,7 +353,45 @@ def backs():
     tab('@common_nav_settings'); turn(1); tap('@settings_playlists',3); back(); left('плейлисты на боку','@common_nav_movies'); turn(0)
     tab('@common_nav_settings'); tap('@settings_playlists',3); key(3); time.sleep(3); launch(); time.sleep(4); back(); left('плейлисты после сворачивания','@common_nav_movies')
     tab('@search_channels'); chip('Спорт'); back(); print('с категории:',words()); shot('live-back',False); left('первый свайп на каналах','@common_nav_movies'); time.sleep(5); back(); left('ещё один позже','@common_nav_movies'); back(); print('второй подряд: на экране',front())
-for f in ((first,backs) if part=='k' else (first,gest) if part=='g' else (first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
+
+def backs2():
+    """Профили, меню плейлиста, плеер: каждый шаг назад."""
+    gestural(); w,h=size()
+    top=lambda: [swipe(.5,.35,.5,.8,200) for _ in range(5)]
+    def gate(): home(); (tap('@common_nav_settings',3) if has('@common_nav_settings') else None); top(); tap('@more_profile_switch',4)
+    G='@profiles_gate_title'; A='@common_nav_settings'
+    gate(); shot('gate',False); tap('@profiles_add',4); shot('new-profile',False); back(); left('один профиль: новый → профили',G); back(); left('один профиль: профили → приложение',A)
+    gate(); tap('@profiles_add',4); edit(0,'Two'); keyboard(); scroll_to(S['profiles_create']); tap('@profiles_create',4); shot('new-lists',False); tap('@setup_add_playlist',3,must=False); back(); shot('new-lists-back',False); left('новый профиль: добавить → плейлисты','@setup_skip_for_now'); back(); time.sleep(3); left('новый профиль: плейлисты → приложение',A)
+    gate(); shot('gate2',False); tap('@profiles_add',4); back(); left('два профиля: новый → профили',G); back(); left('два профиля: профили → приложение',A)
+    gate(); back(); left('два профиля: сразу назад',A)
+    gate()
+    if has('@common_back'): tap('@common_back',3); left('два профиля: стрелка',A); gate()
+    tap(S.get('setup_default_profile','Профиль'),6); shot('switched',False)
+    home(); tap('@common_nav_settings',3); top(); tap('@settings_playlists',3)
+    L='@setup_add_playlist'; ls=[x for x in rowsof() if 'лейлист' in x[0]]; print('плейлисты',[x[0] for x in ls]); name=ls[-1][0] if ls else 'Мой плейлист'
+    tap(name,3); shot('list-menu',False); back(); left('меню плейлиста',L)
+    tap(name,3); tap('@common_edit',3); shot('list-edit',False); back(); left('изменить плейлист',L)
+    tap(name,3); tap('@common_delete',3); shot('list-delete',False); back(); left('удалить плейлист?',L); back(); left('плейлисты',A)
+    tap('@settings_device_mode',3); back(); left('тип устройства',A)
+    tap('@common_nav_series',3); f=[x for x in rowsof() if 'Следствие' in x[0]]
+    if f: b=f[0][1]; at((b[0]+b[2])/2,(b[1]+b[3])/2,4); shot('series',False); back(); left('сериал',A)
+    else: print('сериала нет',words())
+    tap('@search_channels',3); tap('Матч ТВ 3',9); w,h=size(); py=24*D+w*9/32; sw(w/2,py*1.3,w/2,py*.4); time.sleep(3); W,H=size(); print('экран',W,H)
+    corner(76,28*D); shot('panel',False); back(); shot('panel-back',False); print('список → видео',front(),size())
+    corner(28,28*D); shot('more',False); r=[x[0] for x in rowsof()]; print('ещё',r); back(); print('ещё → видео',front(),size())
+    for l in r[:12]:
+        corner(28,28*D); 
+        if not tap(l,3,must=False): print('  нет',l); back(); continue
+        print('  ещё ›',l[:30],'|',words()); back(); time.sleep(1); print('    назад: на экране',front(),size(),words()[:60])
+        if not front(): notes.append('назад: плеер › '+l+' закрыло приложение'); home(); break
+        if has(A) or size()[0]<size()[1]: break
+    for _ in range(3):
+        if has(A) or not front(): break
+        back(); print('дальше назад',front(),size(),words()[:60])
+    left('плеер → приложение',A); tap('@content_close',2,must=False)
+    sh('am force-stop '+P); launch(); time.sleep(12); shot('cold',False)
+    if has(G): tap('@profiles_add',4); back(); left('холодный старт: новый → профили',G); back(); time.sleep(2); print('холодный старт: с профилей вышли',not front())
+for f in ((first,backs2) if part=='m' else (first,backs) if part=='k' else (first,gest) if part=='g' else (first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
 open('out/vibr.txt','w').write(sh('dumpsys vibrator_manager') or sh('dumpsys vibrator'))
 crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); open('out/crash.txt','w').write(crash)
 log=subprocess.run(['adb','logcat','-d'],capture_output=True).stdout.decode('utf8','replace'); open('out/log.txt','w').write('\n'.join([l for l in log.splitlines() if re.search('AndroidRuntime|ANR in|FATAL|OwnTV|skmate|SyncManager|ImportFinalizer|SQLite',l) and 'OwnTVHome' not in l][-3000:]))
