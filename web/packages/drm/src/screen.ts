@@ -13,8 +13,6 @@ import type { WordKey, Words } from "./strings";
 const SIDE_REST_MS = 140;
 /** A pause this long in the typing looks the words up. */
 const TYPE_REST_MS = 250;
-/** A list closed for this long is not about to be opened again: its logos, ten megabytes of pictures, are let go. */
-const DIM_MS = 20000;
 /** The words in the list's place are this much larger: theme.ts, .d-side.big. */
 const BIG = 1.5;
 /** On a card over the picture: theme.ts, .d-side.mid. */
@@ -70,7 +68,6 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   let drawn: HTMLElement[] = [];
   let corner = { x: 0, y: 0 };
   let rest: ReturnType<typeof setTimeout> | null = null;
-  let unlit: ReturnType<typeof setTimeout> | undefined;
   let turn = 0;
   let box: DrmBox | null = null;
   let range = "";
@@ -250,7 +247,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
       if (was && was !== next && was.own) was.own.close();
       page = next;
       input.value = ""; show(input, !!next.typed);
-      if (!was) { clearTimeout(unlit); show(panel, true); }
+      if (!was) show(panel, true);
       drawHints(next.hints());
       arrange(again || !!next.own || widened);
       trim();
@@ -270,7 +267,6 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
       quiet();
       if (rest !== null) clearTimeout(rest);
       show(panel, false);
-      unlit = setTimeout(list.dim, DIM_MS);
       calls.picture(null, false);
     },
     move(d: number, held: boolean): void {
@@ -330,7 +326,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
       const now = clock(Date.now(), true);
       text(time, now.slice(0, 5)); text(seconds, now.slice(5));
     },
-    stop(): void { clearTimeout(unlit); list.stop(); quiet(); if (rest !== null) clearTimeout(rest); },
+    stop(): void { list.stop(); quiet(); if (rest !== null) clearTimeout(rest); },
   };
   return self;
 }

@@ -254,11 +254,6 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     rowAt(y: number): number { const h = high; let i = top + Math.floor(y / h);
       if (heads) { let left = y / high; i = top; while (i < top + onPage() && left >= units(i)) left -= units(i++); if (i >= top + onPage() || heads(i)) return -1; }
       return i < count ? i : -1; },
-    /** Out of sight: the logos of the page are let go, the rows stay. Shown again, they come with the page. */
-    dim(): void {
-      if (timer !== null) { clearTimeout(timer); timer = null; }
-      lines.forEach((l) => { if (l.src) { l.src = ""; l.logo.style.backgroundImage = "none"; } });
-    },
     stop(): void { writing++; if (timer !== null) clearTimeout(timer); },
   };
 }
