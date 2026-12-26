@@ -1211,7 +1211,8 @@ class LivePreviewEngine(
             // The same for a reconnect of a channel that had played: a server that takes the connection and sends
             // nothing raises no event, and the spinner stayed for good. That channel keeps its patience for drops.
             // libVLC says "playing" once it has the playlist, before the first segment is read.
-            val answered = sawLife || shownThisOpen || (startedGen == openGen && (_isPlaying.value || bufferedPercent > 0f))
+            val answered = sawLife || shownThisOpen || (startedGen == openGen &&
+                (_isPlaying.value || bufferedPercent > 0f || (onExo && (exoBackend?.receivedBytes ?: 0L) > 0L)))
             if (answered) {
                 silentServer.answered(url, ownAgent() != null)
             } else if (!hasPlayed && !backgrounded && !gaveUp && silentServer.due(url, openingFor(), ownAgent() != null)) {

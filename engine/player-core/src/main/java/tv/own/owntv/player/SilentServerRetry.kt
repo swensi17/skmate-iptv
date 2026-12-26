@@ -53,6 +53,6 @@ internal class SilentServerRetry {
         const val SILENT_MS = 4_000L
 
         /** The other name's share: enough for a server that is merely slow (6 to 7 s). */
-        const val OTHER_NAME_MS = 8_000L
+        const val OTHER_NAME_MS = 9_000L
     }
 }
