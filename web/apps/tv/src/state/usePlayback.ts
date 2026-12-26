@@ -9,13 +9,13 @@ import type { Channel } from "@skmate/core";
 import {
   agentOf, audioToSelect, classifyFailure, defaultEngines, engineMemory, itemPrefs, PlayerLadder, probeFailure, secureTwin, TWIN_TIMEOUT_MS, subtitleAction, SUBTITLES_OFF,
   type EngineFacts, type EnginePreference, type FailureReason, type PlayerEngine, type TrackOption, type TrackSource,
-  probeStream, streamWarmer, BUSY_RX, falseStart, heldFor, putLast,
+  probeStream, streamWarmer, BUSY_RX, LIMIT_RX, falseStart, heldFor, putLast,
 } from "@skmate/player";
 
 export type PlayState = "loading" | "playing" | "failed";
 
 /** A quick Up/Down zapping must not open a stream per key press: only the channel the finger stops on is opened. */
-export const ZAP_SETTLE_MS = 250;
+export const ZAP_SETTLE_MS = 400;
 /** A channel opened after a rest this long (not in the middle of a zapping run) starts at once, without waiting for the settle time. */
 export const ZAP_RUN_MS = 700;
 /**
@@ -175,7 +175,7 @@ export function usePlayback(
   /** Paused by the viewer: the check for a stream opened but left standing must not play it on. */
   const held = useRef(false);
   /** The channel that has shown a picture since it was chosen, and how often it was brought back after giving up. */
-  const played = useRef<{ url: string; back: number } | null>(null);
+  const played = useRef<{ url: string; back: number; on: string } | null>(null);
   /** The running tune's deadline: set when a channel (or Retry) starts one, null once a picture came or with no budget. */
   const tune = useRef<{ url: string; deadline: number | null } | null>(null);
   /** How far a recording has played: opened again (a freeze, Retry, another player), it goes on from there. */
@@ -215,7 +215,7 @@ export function usePlayback(
     const ladder = new PlayerLadder(
       refused().reduce((list, id) => putLast(list, id), inTurn),
       { onFail: (f) => { fails.push(f.message); if (f.reason !== "timeout") said.push(f.message); console.warn(`[player] ${f.message}`); }, onTry: (id) => { tries.push({ id, at: Date.now() }); log(`'${source0.name}' trying ${id}`); } },
-      { openTimeoutMs: twin ? Math.min(o.openTimeoutMs, TWIN_TIMEOUT_MS) : o.openTimeoutMs, probe: probeStream },
+      { openTimeoutMs: twin ? Math.min(o.openTimeoutMs, TWIN_TIMEOUT_MS) : o.openTimeoutMs, probe: probeStream, playedOn: played.current?.url === channel.url ? played.current.on : undefined },
     );
     let alive = true;
     streamWarmer.cancel(source0.url);
@@ -257,7 +257,7 @@ export function usePlayback(
     const comeBack = (): boolean => {
       const p = played.current;
       if (!o.live || !o.autoRestart || !p || p.url !== channel.url || p.back >= REVIVES) return false;
-      const wait = reviveWait(p.back);
+      const wait = reviveWait(p.back, said.some((x) => LIMIT_RX.test(x)));
       revive = setTimeout(() => {
         p.back++;
         log(`'${channel.name}' played before: trying again (${p.back} of ${REVIVES})`);
@@ -456,7 +456,7 @@ export function usePlayback(
           e.onBroken = (why) => { if (!alive) return; dead = why; if (frozeAt) broke(why); };
           wind();
           if (heightRef.current !== o.maxHeight) e.limitHeight?.(heightRef.current); // changed while it was opening
-          if (played.current?.url !== channel.url) played.current = { url: channel.url, back: 0 };
+          if (played.current?.url !== channel.url) played.current = { url: channel.url, back: 0, on: e.id }; else played.current.on = e.id;
           // Opened but left standing (a Tizen archive of the programme on air, #2283): nobody paused it, so it plays.
           // What the element was doing goes in the journal, so a report shows it.
           setTimeout(() => {
