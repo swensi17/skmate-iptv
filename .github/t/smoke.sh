@@ -1,5 +1,5 @@
 # smoke.sh <часть>: main | noview. Приложение ставится чистым, дальше только пульт.
-set -u; LIST=http://10.0.2.2:8000/pl.m3u; ENG=$1; [ $1 = arch ] && LIST=http://10.0.2.2:8000/pl2.m3u; [ $1 = zab ] && LIST=https://raw.githubusercontent.com/CrocoUser/zabava-project/refs/heads/main/zabava-full.m3u; P=uz.skmate.iptv; PART=$1; mkdir -p out; n=0; bad=0
+set -u; LIST=http://10.0.2.2:8000/pl.m3u; ENG=$1; APK=new; case $1 in slow-*) ENG=$(echo $1 | cut -d- -f2); APK=$(echo $1 | cut -d- -f3); LIST=http://10.0.2.2:8000/pl3.m3u;; esac; [ $1 = arch ] && LIST=http://10.0.2.2:8000/pl2.m3u; [ $1 = zab ] && LIST=https://raw.githubusercontent.com/CrocoUser/zabava-project/refs/heads/main/zabava-full.m3u; P=uz.skmate.iptv; PART=$1; mkdir -p out; n=0; bad=0
 dump(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out cat /sdcard/u.xml > u.xml 2>/dev/null; grep -oE '(text|content-desc)="[^"]+"' u.xml | cut -d'"' -f2 | sort -u; }
 read_(){ adb exec-out screencap -p > r.png; tesseract r.png - -l rus+eng --psm 11 2>/dev/null | grep -v '^ *$' > u.txt; }
 # SkMate Lite на экране: в обычном SkMate есть заголовок «Ваши каналы» и «Поиск: Все каналы»
@@ -36,12 +36,15 @@ TAG=OwnTV-LivePreviewEngine
 plays(){ adb logcat -d -s $TAG:I | grep -c "play() engine"; }
 open_(){ local a=$(plays) i; for i in 1 2 3; do k 23; sleep 3; [ $(plays) -gt $a ] && return 0; done; bad=$((bad+1)); echo "  FAIL канал не открылся"; }
 lg(){ adb logcat -d -v time -s $TAG:I | sed 's/^[0-9-]* //' ; }
-adb install -r f/new.apk || exit 1
+adb install -r f/$APK.apk || exit 1
 [ $ENG = system ] && adb shell "echo '<map><string name=\"choice\">SYSTEM</string></map>' > /data/data/$P/shared_prefs/live_player.xml; chown $U:$U /data/data/$P/shared_prefs/live_player.xml; chmod 660 /data/data/$P/shared_prefs/live_player.xml; restorecon /data/data/$P/shared_prefs/live_player.xml"
 DS=$(adb shell ls /data/data/$P/files/datastore | tr -d '\r'); echo "$DS"; F=/data/data/$P/files/datastore/owntv_settings.preferences_pb; adb shell am force-stop $P; adb pull $F ds.pb >/dev/null; printf '\x0a\x12\x0a\x0clive_preview\x12\x02\x08\x01' >> ds.pb; adb push ds.pb $F >/dev/null; adb shell "chown $U:$U $F; chmod 600 $F; restorecon $F"
 adb logcat -G 8M; adb logcat -c; start; sleep 14; popups; until_ updated "$W" 20
 for d in $(adb shell ls /data/data/$P/databases | tr -d '\r' | grep -vE 'wal|shm|journal'); do echo "$d: $(adb shell "sqlite3 /data/data/$P/databases/$d 'select count(*) from channels'" 2>&1 | head -1)"; done
-if [ $PART = arch ]; then
+if [[ $PART = slow-* ]]; then
+  tap '^Канал 1 '; open_; sleep 5; k 166; sleep 5; k 166; sleep 8
+  for i in 4 5 6; do k 166; sleep 26; shot "slow$i"; frames "медленный $i"; done
+elif [ $PART = arch ]; then
   tap '^Канал 1 '; open_; sleep 9; shot full; frames "шифр"
   k 166; sleep 9; shot full2; frames "шифр 2"
   k 23; sleep 2; shot bar; k 23; sleep 3; shot guide; k 21; sleep 1; shot guide-left; k 23; sleep 11; shot archive; frames "архив"

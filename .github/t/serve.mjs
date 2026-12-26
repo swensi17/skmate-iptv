@@ -8,6 +8,7 @@ const list = "#EXTM3U\n" + [
   ch(4, "Медленный", `${H}:8003/live/4.m3u8`), ch(5, "ТолькоVLC", `${H}:8004/live/5.m3u8`), ch(6, "СвоёИмя", `${H}:8005/live/6.m3u8`, "#EXTVLCOPT:http-user-agent=VLC/9.9\n"),
   ch(7, "Jednotka", "http://212.102.38.45/live/test_jednotka_25p/playlist.m3u8"), ch(8, "Dvojka", "http://212.102.38.45/live/test_dvojka_25p/playlist.m3u8"), ch(9, "Markiza", "http://212.102.38.45/live/test_markiza_25p/playlist.m3u8"),
   ch(10, "Немой", `${H}:8002/live/10.m3u8`)].join("\n") + "\n";
+const list3 = "#EXTM3U\n" + [1, 2, 3].map((n) => ch(n, "Обычный", `${H}:8000/live/${n}.m3u8`)).concat([4, 5, 6].map((n) => ch(n, "Медленный", `${H}:8003/live/${n}.m3u8`))).join("\n") + "\n";
 const KEY = Buffer.from("00112233445566778899aabbccddeeff", "hex"); const two = (n) => String(n).padStart(2, "0"); const stamp = (t) => { const d = new Date(t); return `${d.getUTCFullYear()}${two(d.getUTCMonth() + 1)}${two(d.getUTCDate())}${two(d.getUTCHours())}${two(d.getUTCMinutes())}00 +0000`; };
 const list2 = `#EXTM3U url-tvg="${H}:8000/epg.xml" catchup="append" catchup-days="3" catchup-source="?offset=-\${offset}"\n` + ch(1, "Шифр", `${H}:8006/live/11.m3u8`, "#EXTVLCOPT:http-user-agent=HlsWinkPlayer\n") + "\n" + ch(12, "Шифр2", `${H}:8006/live/12.m3u8`, "#EXTVLCOPT:http-user-agent=HlsWinkPlayer\n") + "\n";
 function epg() { let x = '<?xml version="1.0"?><tv>'; const t0 = Math.floor(Date.now() / 18e5) * 18e5 - 24 * 36e5; for (const c of ["c1", "c12"]) x += `<channel id="${c}"><display-name>${c}</display-name></channel>`; for (const c of ["c1", "c12"]) for (let k = 0; k < 80; k++) x += `<programme start="${stamp(t0 + k * 18e5)}" stop="${stamp(t0 + (k + 1) * 18e5)}" channel="${c}"><title>Передача ${k}</title></programme>`; return x + "</tv>"; }
@@ -19,6 +20,7 @@ function serve(port, wait) {
     let done = false; s.on("close", () => { if (!done) log(`${port} #${me} closed unanswered [${ua}]`); });
     const go = () => {
       if (s.destroyed) return; done = true; awake.add(p); if (!p.startsWith("/seg/")) log(`${port} #${me} answer`);
+      if (p === "/pl3.m3u") { s.writeHead(200); return s.end(list3); }
       if (p === "/pl2.m3u") { s.writeHead(200); return s.end(list2); }
       if (p === "/epg.xml") { s.writeHead(200); return s.end(epg()); }
       if (port === 8006) {
