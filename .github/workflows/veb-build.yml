@@ -1,0 +1,77 @@
+name: Web update path
+on: { push: { branches: [ proverka-dec26web ] } }
+concurrency: { group: dec26web, cancel-in-progress: true }
+permissions: { contents: read, actions: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { shard: [ 1, 2, 3 ] } }
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - if: matrix.shard == 1
+        run: npm run typecheck
+      - run: npx vitest run --shard=${{ matrix.shard }}/3
+  build:
+    runs-on: ubuntu-latest
+    strategy: { matrix: { v: [ new, base ] } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: "${{ matrix.v == 'base' && 'd35c1b812d47e6ac8dba2cc74c2e1f9a21ef2ae8' || github.sha }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: cd web; npm ci; npm run build; npm run build:old; mkdir ../b; cp -r apps/tv/dist apps/tv/dist-old ../b/; find ../b -name '*.map' -delete
+      - uses: actions/upload-artifact@v7
+        with: { name: "veb-${{ matrix.v }}", path: b }
+      - if: matrix.v == 'new'
+        run: |
+          openssl genpkey -algorithm ed25519 -out $RUNNER_TEMP/k.pem; (cd web; SKMATE_OTA_KEY=$RUNNER_TEMP/k.pem node scripts/package-tv.mjs)
+          mkdir -p pk/wgt; (cd pk/wgt; unzip -q ../../web/release/*.wgt); node .github/t/screens.mjs
+      - uses: actions/upload-artifact@v7
+        if: matrix.v == 'new'
+        with: { name: screens, path: out }
+  speed:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { k: [ "dist reg", "dist-old old" ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: veb-new, path: n }
+      - uses: actions/download-artifact@v7
+        with: { name: veb-base, path: b }
+      - run: set -- ${{ matrix.k }}; timeout 1200 node .github/t/speed27.mjs n/$1 b/$1 $2
+  walk:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { v: [ new, base ], p: [ settings, old ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: "veb-${{ matrix.v }}", path: b }
+      - run: timeout 1200 node .github/t/walk26.mjs b ${{ matrix.v }} ${{ matrix.p }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "walk-${{ matrix.v }}-${{ matrix.p }}", path: out }
+  c38:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: veb-new, path: b }
+      - run: |
+          mkdir -p c38; cd c38; curl -sSLo c.zip https://commondatastorage.googleapis.com/chromium-browser-snapshots/Linux_x64/290041/chrome-linux.zip; unzip -q c.zip; cd ..
+          timeout 500 node .github/t/ways38.mjs b/dist-old
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: c38, path: out }
