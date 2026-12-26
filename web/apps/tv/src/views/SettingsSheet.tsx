@@ -138,6 +138,8 @@ export function SettingsSheet(p: Props) {
   const [updating, setUpdating] = useState(false);
   const [picking, setPicking] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  /** The name of the editor open over the rows. */
+  const [over, setOver] = useState<string | null>(null);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [dialogs, setDialogs] = useState<HTMLElement | null>(null);
   const backs = useRef<Array<() => void>>([]);
@@ -168,7 +170,7 @@ export function SettingsSheet(p: Props) {
   }, closeEditor);
 
   const api: SheetApi = useMemo(() => ({
-    closeEditor: () => undefined, focus, slot: null, dialogs: null,
+    closeEditor: () => undefined, focus, slot: null, dialogs: null, head: setOver,
     pushBack: (fn: () => void) => { backs.current.push(fn); return () => { backs.current = backs.current.filter((x) => x !== fn); }; },
   }), []);
   api.closeEditor = closeEditor;
@@ -335,9 +337,9 @@ export function SettingsSheet(p: Props) {
     }
   };
 
-  const title = sub ? t(SUBS[sub] ?? "sa_common_nav_settings")
+  const title = over ?? (sub ? t(SUBS[sub] ?? "sa_common_nav_settings")
     : page ? t(PAGE_TITLE[page] ?? [...GROUPS, ...EXTRAS].find((g) => g.id === page)?.title ?? "sa_common_nav_settings")
-      : t("sa_common_nav_settings");
+      : t("sa_common_nav_settings"));
   const editorRow = editor ? rows[editor] : undefined;
   // A phone has no Back key of its own on the screen: the head carries it (a close cross on the first page).
   const { compact } = useLayout();
@@ -365,9 +367,9 @@ export function SettingsSheet(p: Props) {
         <Drawer
           variant="sheet" label={title} onClose={() => (page ? p.onBack() : p.onClose())} closing={!p.show} returnFocus
           // 2.5.8: How to use has no title of its own: the questions start at once.
-          title={page === "help" && !sub && !compact ? undefined : title}
+          title={page === "help" && !sub && !over && !compact ? undefined : title}
           className={page && !sub ? `set-page-${page}` : undefined}
-          tools={compact && !page ? navButton : page === "about" && !sub ? <span class="set-version">{__APP_VERSION__.split("-")[0]}</span> : undefined}
+          tools={compact && !page ? navButton : page === "about" && !sub && !over ? <span class="set-version">{__APP_VERSION__.split("-")[0]}</span> : undefined}
         >
           <div class="set-body-wrap">
             <div class={`st-sheet-body${page === "about" ? " flush" : ""}`} ref={body} onFocusIn={onFocusIn as never}>
