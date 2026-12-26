@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { copyText, keepCopy, memoryOnly, givenUp, nextSmall, relinkLegacy, descSpan, ranOut, keptSpan, keepOld, sourcesPrint, eased, descsOver, keepShort, descsNever } from "./useGuide";
+import { copyText, keepCopy, memoryOnly, givenUp, nextSmall, relinkLegacy, descSpan, ranOut, keptSpan, keepOld, sourcesPrint, eased, descsOver, keepShort, descsNever, stepsLeft } from "./useGuide";
 import { GuideCache, GuideData, GuideWriter, MemoryKv } from "@skmate/epg";
 
 describe("a refresh with a failed source", () => {
@@ -57,6 +57,12 @@ describe("a kept guide that has run out (#4006)", () => {
 });
 
 describe("nextSmall", () => {
+  it("leaves the last step two tries, also to a TV that began with it", () => {
+    expect(stepsLeft(false, null)).toEqual(["0", "1", "1"]);
+    expect(stepsLeft(false, "0")).toEqual(["1", "1"]);
+    expect(stepsLeft(false, "1")).toEqual(["1", "1"]);
+    expect(stepsLeft(true, null)).toEqual(["1", "1"]);
+  });
   it("a full store keeps fewer days, then fewer still, then gives up; also where the engine does not tell its room", () => {
     expect(nextSmall(false, null)).toBe("0"); // Chrome 53: no estimate
     expect(nextSmall(false, "0")).toBe("1");

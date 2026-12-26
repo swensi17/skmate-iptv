@@ -128,6 +128,11 @@ const keepSmall = (v: string | null) => { smallMark = v; try { if (v === null) l
 /** The step to try after the store was full, given what is kept so far; null when there is none left. */
 export const nextSmall = (small: boolean, kept: string | null): "0" | "1" | null => (kept?.charAt(0) === "1" || memoryOnly(kept) ? null : small || kept?.charAt(0) === "0" ? "1" : "0");
 /**
+ * The steps to try one after another once the guide is in memory, the last of them twice: a store that was full gives its
+ * room back only when it is made anew the second time, and a TV already at the last step had one try (and no guide kept).
+ */
+export const stepsLeft = (small: boolean, kept: string | null): Array<"0" | "1"> => (nextSmall(small, kept) === "0" ? ["0", "1", "1"] : ["1", "1"]);
+/**
  * What is kept once no step fitted, given what this start began with. The store was made anew, but under the installed
  * package its room comes back only when the app closes (the package holds a database of its own open): the next start
  * tries the disk again, first the longer step ("0r"), the one after it the shorter ("1r"), and only then a week of memory.
@@ -365,7 +370,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
    * fits (packed, fewer days), without another download. When nothing does, a short copy goes to localStorage.
    */
   const keepWhatFits = async (kv: GuideKv, memory: MemoryKv, pid: string, m: GuideMeta, days: number, archive: number) => {
-    for (let step: "0" | "1" | null = nextSmall(!!kv.small, smallKept()) ?? "1"; step !== null; step = nextSmall(!!kv.small, step)) {
+    for (const step of stepsLeft(!!kv.small, smallKept())) {
       try {
         keepSmall(step);
         // The room is shared with the app's own builds, 5 MB each: those no longer run go, at the last step the one before too.
