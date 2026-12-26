@@ -88,6 +88,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     const wide = figures * 0.64, x = numbers ? wide + 0.45 : 0, pics = logos && art && seen;
     const px = (n: number): string => `${pad + Math.round(n * em)}px`;
     l.num.style.left = px(0); l.num.style.width = `${wide}em`;
+    show(l.num, numbers);
     show(l.logo, pics);
     l.logo.style.left = px(x);
     l.meter.style.left = l.body.style.left = px(x + (pics ? 2.1 : 0));
