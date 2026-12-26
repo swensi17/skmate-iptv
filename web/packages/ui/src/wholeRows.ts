@@ -1,3 +1,5 @@
+import { trimNow } from "./edges";
+
 /**
  * A list of rows of any heights starts on a whole row wherever it is scrolled to. Scrolled by what the focused row
  * needed, it stopped in the middle of the row at the top; that one is not drawn (edges.ts), and the hole in its place,
@@ -34,6 +36,13 @@ export function startOf(rows: readonly Span[], at: number, scroll: number, view:
 
 /** Brings the focused [el] of [box] into view by [startOf]. [marks]: what begins a line besides what takes the focus (headings). */
 export function keepRowsWhole(box: HTMLElement, el: HTMLElement, marks = ".caption"): void {
+  moveTo(box, el, marks);
+  // In the same step, before anything is painted: left for the next frame (and under a held arrow for the moment it is
+  // let go), a row hidden at the bottom edge went up the list still hidden, a hole among the others (#5460).
+  trimNow(box);
+}
+
+function moveTo(box: HTMLElement, el: HTMLElement, marks: string): void {
   const all = box.querySelectorAll<HTMLElement>(`[data-focus],${marks}`);
   const at = Array.prototype.indexOf.call(all, el) as number;
   if (at < 0) return;
