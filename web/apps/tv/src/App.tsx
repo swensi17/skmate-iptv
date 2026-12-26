@@ -19,7 +19,9 @@ import { EditsContext, type EditsApi } from "./state/EditsContext";
 import { RecentContext, type RecentApi } from "./state/RecentContext";
 import { applyEdits, laterShift, editGuide, editKey, isAdultFor, loadEdits, patchEdit, followEdits, saveEdits, type ChannelEdits } from "./state/channelEdits";
 import { followList } from "./state/followList";
-import { historyKey, historyResolver, loadHistory, pushRecent, recentChannels, saveHistory, withoutRecent } from "./state/history";
+import { historyKey, historyResolver } from "./state/history";
+import { findSeen, playlistOf } from "./state/seen";
+import { useHistory } from "./state/useHistory";
 import { UiContext } from "./state/UiContext";
 import { useGuide } from "./state/useGuide";
 import { useUpdates } from "./state/useUpdates";
@@ -165,7 +167,6 @@ export function App() {
   const [upcoming, setUpcoming] = useState<{ channel: Channel; programme: Programme; list: readonly Channel[] } | null>(null);
   const [note, setNote] = useState<Reminder | null>(null);
   const [qr, setQr] = useState<{ name: string; address: string } | null>(null);
-  const [history, setHistory] = useState<string[]>(loadHistory);
   const [leaving, setLeaving] = useState(false);
   const [railOpen, setRail] = useState(false);
   // Left and Right in quick turns must not make the menu and the screen beside it sway: the menu opens at once and
@@ -405,7 +406,7 @@ export function App() {
     if (!app || settings.externalPlayer === "off") { openHere(c, list); return; }
     const player = settings.externalPlayer;
     app.openInPlayer(player, c.url, c.name, c.headers ?? {}).then((ok) => {
-      if (ok) setHistory((h) => { const next = pushRecent(h, historyKey(c)); saveHistory(next); return next; });
+      if (ok) seen.push(c);
       else { setFlash({ icon: "warning", text: t("externalFailed", { player: player === "vlc" ? "VLC" : "mpv" }) }); openHere(c, list); }
     }, () => openHere(c, list));
   };
@@ -583,11 +584,11 @@ export function App() {
       prev: pv ? { label: `${episodeLabel(pv)}${pv.title ? `  ${pv.title}` : ""}`, play: () => playEpisode(show, episodes, pv, 0) } : null,
     });
   };
-  const recents = useMemo(() => { const all = recentChannels(channels, history); return settings.recentLimit > 0 ? all.slice(0, settings.recentLimit) : all; }, [channels, history, settings.recentLimit]);
+  const seen = useHistory(channels, pl.active?.id ?? "", pl.store.list.length, pl.loaded, settings.recentLimit);
+  const recents = seen.recents;
   const recentApi = useMemo<RecentApi>(() => {
     const ids = new Set(recents.map((c) => c.id));
-    const keep = (of: (h: string[]) => string[]) => setHistory((h) => { const next = of(h); saveHistory(next); return next; });
-    return { has: (c) => ids.has(c.id), remove: (c) => keep((h) => withoutRecent(channels, h, c)), clear: () => keep(() => []), count: recents.length };
+    return { has: (c) => ids.has(c.id), remove: seen.remove, clear: seen.clear, count: recents.length };
   }, [recents]);
   // settings functions (Android): the live delay of the playing playlist (Эфир и буфер › per playlist) for the player
   // and the preview. What the player changes goes back into the general settings, never the playlist's own value.
@@ -629,10 +630,10 @@ export function App() {
     }
     // "Last": the one watched last by its own key. While the playlist is still being read it may not be there yet:
     // wait for it rather than open an older one of the recents.
-    const lastOne = mode === "last" && history[0] ? historyResolver(channels)(history[0]) : undefined;
+    const lastOne = mode === "last" ? seen.last() : undefined;
     // A kept copy comes onto the screen part by part with the status already idle: a channel far down the list (a later
     // category) is not there yet in the first parts, and the start took another one. It waits for the whole list.
-    if (!lastOne && (pl.status.kind === "loading" || !pl.loaded) && (mode === "last" ? !!history[0] : true)) return;
+    if (!lastOne && (pl.status.kind === "loading" || !pl.loaded) && (mode === "last" ? seen.any : true)) return;
     const c = mode === "last" ? lastOne ?? recents[0] : historyResolver(channels)(settings.startupChannel);
     // Favourites and the like are cut from the playlist: from a part of it they would stay short for good.
     if (mode === "last" && c && !pl.loaded && startupList(c, channels, favorites, recents) !== channels) return;
@@ -720,7 +721,7 @@ export function App() {
   const openUpcoming = (c: Channel, p: Programme, list: readonly Channel[]) => setUpcoming({ channel: c, programme: p, list });
   const watchReminder = (r: Reminder) => {
     rem.remove(r);
-    const c = historyResolver(channels)(r.channel);
+    const c = findSeen(channels, pl.active?.id ?? "", r.channel, r.of ? [r.of] : undefined); // never the same name in another playlist
     if (!c) { setNote(r); return; } // not in this playlist: said at least
     setVodPlay(null);
     setMultiview(null);
@@ -739,9 +740,10 @@ export function App() {
   // A channel counts as watched once it has been on for a moment: zapping past it does not fill the history.
   useEffect(() => {
     if (!watching) return;
-    const id = setTimeout(() => setHistory((h) => { const next = pushRecent(h, historyKey(watching)); saveHistory(next); return next; }), 2500);
+    const of = pl.active?.id ?? ""; // the playlist open now: another may be picked before the moment has passed
+    const id = setTimeout(() => seen.push(watching, of), 2500);
     return () => clearTimeout(id);
-  }, [watching?.id]);
+  }, [watching?.id, watching?.url]);
   // [lang] changes with the language (and once its table is in): rows that draw again only when their data changes
   // (memoRow) read this context, so they are drawn in the new language at once.
   // The groups' order and hidden ones are kept per playlist; the player's panel and Search read the one shown.
@@ -857,6 +859,8 @@ export function App() {
     closeMenuToContent();
   };
   const toggleFavorite = (c: Channel) => setFavorites((f) => toggle(f, favKey(c)));
+  // Its channels leave the history and its reminders go with it, as on Android (SourceRepository.deleteSource).
+  const removePlaylist = (id: string) => { seen.forget(id, pl.store.list.filter((p) => p.id !== id).length); rem.forget(id); pl.remove(id); };
   const doomed = deleting ? pl.store.list.find((p) => p.id === deleting) : undefined;
   // A programme still to come (the guide, the search, the player's day of a channel): watch its channel or be reminded.
   const programmeDialog = upcoming ? (
@@ -865,7 +869,7 @@ export function App() {
         onWatch={() => { open(upcoming.channel, upcoming.list); setUpcoming(null); }}
         onRemind={() => {
           const { channel: c, programme: p } = upcoming;
-          if (canRemind(p.start, Date.now())) rem.add({ channel: historyKey(c), channelName: c.name, title: p.title, start: p.start, stop: p.stop, lead: settings.reminderLead });
+          if (canRemind(p.start, Date.now())) rem.add({ channel: historyKey(c), of: playlistOf(c, pl.active?.id ?? ""), channelName: c.name, title: p.title, start: p.start, stop: p.stop, lead: settings.reminderLead });
           setUpcoming(null);
         }}
         onCancelRemind={() => { rem.remove({ channel: remKey(upcoming.channel, upcoming.programme.start), start: upcoming.programme.start }); setUpcoming(null); }}
@@ -952,7 +956,7 @@ export function App() {
         <Confirm
           title={t("confirmDeleteTitle")} body={doomed.name} confirm={t("playlistDelete")}
           onCancel={() => setDeleting(null)}
-          onConfirm={() => { pl.remove(doomed.id); setDeleting(null); }}
+          onConfirm={() => { removePlaylist(doomed.id); setDeleting(null); }}
         />
       ) : null}
     </>
@@ -1075,7 +1079,7 @@ export function App() {
         {/* guide-sport-search: the programme menu sets or cancels a reminder and (un)favours the channel in place (Android GuideProgrammeMenu). */}
         {section === "guide" ? <GuideView onNoGuide={() => { setGuideAsLive(false); setSection("live"); }} onList={guideAsLive ? () => showLiveAs("list") : undefined} settings={settings} channels={channels} favorites={favorites} status={guide.status} onRefresh={() => void guide.sync(true)} onOpen={open} onArchive={openArchive} onUpcoming={openUpcoming} reminded={reminded}
           onFav={toggleFavorite}
-          onRemind={(c, p) => { if (reminded(c, p)) rem.remove({ channel: remKey(c, p.start), start: p.start }); else if (canRemind(p.start, Date.now())) rem.add({ channel: historyKey(c), channelName: c.name, title: p.title, start: p.start, stop: p.stop, lead: settings.reminderLead }); }} /> : null}
+          onRemind={(c, p) => { if (reminded(c, p)) rem.remove({ channel: remKey(c, p.start), start: p.start }); else if (canRemind(p.start, Date.now())) rem.add({ channel: historyKey(c), of: playlistOf(c, pl.active?.id ?? ""), channelName: c.name, title: p.title, start: p.start, stop: p.stop, lead: settings.reminderLead }); }} /> : null}
         {section === "sport" ? <SportView channels={channels} favorites={favorites} onOpen={open} onFav={toggleFavorite} /> : null}
         {section === "movies" || section === "series" ? (
           <VodView kind={section === "movies" ? "movie" : "series"} playlist={pl.active?.id ?? ""} source={vod}

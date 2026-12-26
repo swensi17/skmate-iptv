@@ -4,6 +4,8 @@
 /** A programme to be reminded of. [channel] is the stable channel key the app looks the channel up by. */
 export interface Reminder {
   channel: string;
+  /** The playlist it was set in; absent on one set before 2.9.23. */
+  of?: string;
   channelName: string;
   title: string;
   start: number;

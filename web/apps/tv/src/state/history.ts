@@ -32,11 +32,25 @@ export function historyResolver(channels: readonly Channel[]): (key: string) => 
   // One per list: the recent channels are worked out again after every channel played, and reading every key of a
   // playlist of thousands each time was a pause as the player closed.
   let r = RESOLVERS.get(channels);
-  if (!r) { r = makeResolver(channels); RESOLVERS.set(channels, r); }
+  if (!r) { r = makeResolver(channels, false); RESOLVERS.set(channels, r); }
   return r;
 }
 
-function makeResolver(channels: readonly Channel[]): (key: string) => Channel | undefined {
+/** The same for a key known to be of this very playlist: its provider may have moved to another address meanwhile. */
+const OWN = new WeakMap<readonly Channel[], (key: string) => Channel | undefined>();
+export function ownResolver(channels: readonly Channel[]): (key: string) => Channel | undefined {
+  let r = OWN.get(channels);
+  if (!r) { r = makeResolver(channels, true); OWN.set(channels, r); }
+  return r;
+}
+
+/** Whether [key] holds the stream of [c], whatever token follows the address. */
+export function sameStream(key: string, c: Channel): boolean {
+  const cut = key.lastIndexOf("|http");
+  return key === historyKey(c) || (cut > 0 && pathOf(key.slice(cut + 1)) === pathOf(c.url));
+}
+
+function makeResolver(channels: readonly Channel[], own: boolean): (key: string) => Channel | undefined {
   // Each table is made when a key first needs it: with nothing watched yet there is nothing to look up.
   let byKey: Map<string, Channel> | null = null;
   let byOld: Map<string, Channel> | null = null;
@@ -61,6 +75,7 @@ function makeResolver(channels: readonly Channel[]): (key: string) => Channel | 
     }
     const same = named.filter((c) => hostOf(c.url) === host);
     if (same.length === 1) return same[0];
+    if (own && same.length === 0) return named.length === 1 ? named[0] : undefined;
     // Several of that name there: the one at the same address, only its token changed.
     const path = pathOf(url);
     const at = same.filter((c) => pathOf(c.url) === path);
