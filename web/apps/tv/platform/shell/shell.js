@@ -46,6 +46,8 @@
    * whole FILE_MS, longer than the app is open, and no update ever came (webOS 26, #4636). While bytes come it is waited for.
    */
   var SILENT_MS = 30000;
+  /** The files a start did without are taken in hand this long after it. */
+  var LATER_MS = 4000;
   /** No answer (a TV just switched on has no network yet) or a broken fetch: looked again after these. */
   var AGAIN_MS = [60000, 300000, 900000];
   // Plain HTTP last: LG webOS 3-4 (2017-2018) knows none of Let's Encrypt's roots, and both sites are certified by it
@@ -81,6 +83,8 @@
   function absUrl(rel, base) {
     try { return new URL(rel, base).href; } catch (e) { var a = root.document.createElement("a"); a.href = rel; return a.href; }
   }
+  /** Where the package keeps the file [n] of its build [e]: what both builds have lies once, beside the full one (2). */
+  function placeOf(e, n) { return (e.files[n] === 2 ? e.assets : e.path) + n; }
   /** A kept file's text. */
   function blobText(b) {
     if (typeof Response === "function") return new Response(b).text();
@@ -348,60 +352,95 @@
   function addCss(href) {
     var l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; document.head.appendChild(l);
   }
-  /** Starts a build from [m] (its manifest); [urlOf](name) gives each file's address. */
-  function start(m, urlOf) {
+  /**
+   * Starts a build from [m] (its manifest); [urlOf](name) gives each file's address. A script [urlOf] has none for yet is
+   * asked of [late](name) when the app first wants it.
+   */
+  function start(m, urlOf, late) {
     (m.css || []).forEach(function (n) { addCss(urlOf(n)); });
     return addScript(urlOf(m.polyfills)).then(function () {
       var System = root.System;
       var proto = System.constructor.prototype;
       var resolve = proto.resolve;
       var context = proto.createContext;
-      var nameOf = {};
-      for (var n in m.files) { var u0 = urlOf(n); if (u0) nameOf[u0] = n; }
+      var instantiate = proto.instantiate;
+      var nameOf = {}, lateOf = {};
+      for (var n in m.files) {
+        var u0 = urlOf(n);
+        if (u0) nameOf[u0] = n; else if (late) lateOf[absUrl(m.path + n, root.location.href)] = n;
+      }
       // A kept copy lives at a blob: address, which cannot be the base of new URL(...). Its import.meta.url is the
       // address the file would have in the package; what it names was written in as kept copies already.
       proto.createContext = function (url) {
         var c = context.call(this, url);
-        if (nameOf[url] && /^blob:/.test(url)) c.url = absUrl(m.path + nameOf[url], root.location.href);
+        if (nameOf[url] && (m.assets || /^blob:/.test(url))) c.url = absUrl((m.assets || m.path) + nameOf[url], root.location.href);
         return c;
+      };
+      if (late) proto.instantiate = function (url, parent, meta) {
+        var loader = this;
+        return lateOf[url] ? late(lateOf[url]).then(function (u) { return instantiate.call(loader, u, parent, meta); }) : instantiate.call(loader, url, parent, meta);
       };
       // Chunks ask for each other by "./assets/name": answered with the kept copy of that name.
       proto.resolve = function (id, parent) {
         var name = String(id).split("/").pop().split("?")[0];
-        var u = urlOf(name);
-        return u && m.files[name] ? u : resolve.call(this, id, parent);
+        if (!m.files[name]) return resolve.call(this, id, parent);
+        return urlOf(name) || (late ? absUrl(m.path + name, root.location.href) : resolve.call(this, id, parent));
       };
       return System.import(urlOf(m.entry));
     });
   }
-  /** The kept files of [build] as blob addresses, stylesheets and scripts pointed at their kept assets. */
+  /** A script: the scripts the app asks for later are named .chunk (vite.config.ts lazyChunks). */
+  var SCRIPT = /\.(js|chunk)$/;
+  /** What a start does not need: the languages, the players, the settings. Read when the app asks for it. */
+  function isLate(m, n) { return SCRIPT.test(n) && n !== m.entry && n !== m.polyfills; }
+  /** How many files of [build] are kept: a missing one is found out without reading any. */
+  function keptCount(d, build) {
+    return tx(d, "readonly", function (s) { return s.count(root.IDBKeyRange.bound(build + "/", build + "0", false, true)); });
+  }
+  /**
+   * The kept files of [build] as blob addresses, stylesheets and scripts pointed at their kept assets: { urls, late, hold }.
+   * Every start read and rewrote all 39 files, 24 languages and three players among them, so a start after an update was
+   * slower than the package's own (#5512).
+   */
   function blobsOf(d, m, beat) {
     var names = Object.keys(m.files);
-    var urls = {};
-    var plain = names.filter(function (n) { return !/\.(js|css)$/.test(n); });
+    var urls = {}, asked = {}, held = {};
+    var plain = names.filter(function (n) { return !SCRIPT.test(n) && !/\.css$/.test(n); });
     var styles = names.filter(function (n) { return /\.css$/.test(n); });
-    var scripts = names.filter(function (n) { return /\.js$/.test(n); });
+    var scripts = names.filter(function (n) { return SCRIPT.test(n) && !isLate(m, n); });
+    var later = names.filter(function (n) { return isLate(m, n); });
+    function file(n) { return getFile(d, m.build + "/" + n).then(function (b) { if (!b) throw new Error("missing " + n); return b; }); }
+    function asText(n, b) {
+      return blobText(b).then(function (text) {
+        return URL.createObjectURL(new Blob([rewrite(text, urls)], { type: /\.css$/.test(n) ? "text/css" : "text/javascript" }));
+      });
+    }
     function texts(list) {
-      return Promise.all(list.map(function (n) {
-        return getFile(d, m.build + "/" + n).then(function (b) {
-          if (!b) throw new Error("missing " + n);
-          return blobText(b).then(function (text) {
-            beat();
-            urls[n] = URL.createObjectURL(new Blob([rewrite(text, urls)], { type: /\.css$/.test(n) ? "text/css" : "text/javascript" }));
-          });
-        });
-      }));
+      return Promise.all(list.map(function (n) { return file(n).then(function (b) { return asText(n, b); }).then(function (u) { beat(); urls[n] = u; }); }));
+    }
+    function late(n) {
+      if (!asked[n]) asked[n] = (held[n] ? Promise.resolve(held[n]) : file(n)).then(function (b) { return asText(n, b); })
+        .then(null, function (e) { delete asked[n]; throw e; });
+      return asked[n];
+    }
+    /** The files read later, taken in hand (not read) one by one: they stay whatever is swept from the store meanwhile. */
+    function hold(i) {
+      var n = later[i || 0];
+      if (n) file(n).then(function (b) { held[n] = b; }).then(null, function () { /* late() tells */ }).then(function () { setTimeout(function () { hold((i || 0) + 1); }, 60); });
     }
     // Pictures and fonts first, then the stylesheets that name them, then the scripts that name both. Scripts name
     // other scripts through System.resolve (see start), never written in.
-    return Promise.all(plain.map(function (n) {
-      return getFile(d, m.build + "/" + n).then(function (b) {
-        if (!b) throw new Error("missing " + n);
-        beat();
-        // Kept without a type: an svg from an untyped blob draws nothing (avatars), so name it.
-        urls[n] = URL.createObjectURL(/\.svg$/.test(n) && b.type !== "image/svg+xml" ? new Blob([b], { type: "image/svg+xml" }) : b);
-      });
-    })).then(function () { return texts(styles); }).then(function () { return texts(scripts); }).then(function () { return urls; });
+    return keptCount(d, m.build).then(function (n) {
+      beat();
+      if (n < names.length + 1) throw new Error("missing files"); // and @manifest
+      return Promise.all(plain.map(function (p) {
+        return file(p).then(function (b) {
+          beat();
+          // Kept without a type: an svg from an untyped blob draws nothing (avatars), so name it.
+          urls[p] = URL.createObjectURL(/\.svg$/.test(p) && b.type !== "image/svg+xml" ? new Blob([b], { type: "image/svg+xml" }) : b);
+        });
+      }));
+    }).then(function () { return texts(styles); }).then(function () { return texts(scripts); }).then(function () { return { urls: urls, late: late, hold: hold }; });
   }
 
   // ---------- fetching an update ----------
@@ -487,15 +526,15 @@
       try { store.setItem("skmate.ota.error", ((e.slow ? "slow " : "start ") + ((e && e.message) || e)).slice(0, 120)); } catch (x) { /* full */ }
       try { console.warn("skmate shell: kept build", e); } catch (x) { /* no console */ }
     }
-    function run(m, urlOf) {
+    function run(m, urlOf, late) {
       running = m.build;
       var app = root.document.getElementById("app");
       if (app && app.firstChild) app.innerHTML = ""; // left by a build that failed half way
       armBlank();
-      return start(m, urlOf);
+      return start(m, urlOf, late);
     }
     function fromPackage() {
-      return run(embedded, function (n) { return embedded.files[n] ? absUrl(embedded.path + n, root.location.href) : null; });
+      return run(embedded, function (n) { return embedded.files[n] ? absUrl(placeOf(embedded, n), root.location.href) : null; });
     }
     /** The kept files of [build], read back: { m, urls }. */
     function readBack(build, silence) {
@@ -509,7 +548,7 @@
             beat();
             var m = opened(JSON.parse(t), root.nacl);
             if (!m || m.build !== build || (m.line === "old") !== OLD) throw new Error("kept manifest not signed");
-            return blobsOf(d, m, beat).then(function (urls) { return { m: m, urls: urls }; });
+            return blobsOf(d, m, beat).then(function (k) { k.m = m; return k; });
           });
         });
       }, silence, READ_MAX_MS);
@@ -528,7 +567,9 @@
           if (s.tries === 1) { try { store.setItem("skmate.ota.updated", one.build.version); } catch (e) { /* full */ } }
         }
         writeState(store, s);
-        return run(k.m, function (n) { return k.urls[n] || null; }).catch(function (e) {
+        return run(k.m, function (n) { return k.urls[n] || null; }, function (n) {
+          return k.late(n).then(null, function (e) { s = broke(readState(store), build); writeState(store, s); wrote(e); throw e; });
+        }).then(function (app) { setTimeout(k.hold, LATER_MS); return app; }).catch(function (e) {
           s = strike(s, build);
           wrote(e);
           throw e;
@@ -570,7 +611,7 @@
       setTimeout(function () {
         holds();
         dbp.then(function (d) {
-          var keep = [s.current && s.current.build, s.previous && s.previous.build, s.candidate && s.candidate.build, fetching].filter(Boolean);
+          var keep = [s.current && s.current.build, s.previous && s.previous.build, s.candidate && s.candidate.build, fetching, running].filter(Boolean);
           return prune(d, keep);
         }).catch(function () { /* nothing kept */ });
       }, HOLD_MS);
@@ -621,7 +662,7 @@
     }
   }
 
-  root.__skmateShell = { SHELL: SHELL, OLD: OLD, oldEngine: oldEngine, opened: opened, KEEPS: 1, readState: readState, tidy: tidy, order: order, promote: promote, broke: broke, fetched: fetched, fail: fail, strike: strike, patient: patient, unkept: unkept, writeState: writeState, download: download, bytes: bytes, wanted: wanted, inTime: inTime, withRoom: withRoom, sha256: sha256, rewrite: rewrite };
+  root.__skmateShell = { SHELL: SHELL, OLD: OLD, oldEngine: oldEngine, opened: opened, KEEPS: 1, readState: readState, tidy: tidy, order: order, promote: promote, broke: broke, fetched: fetched, fail: fail, strike: strike, patient: patient, unkept: unkept, writeState: writeState, download: download, bytes: bytes, wanted: wanted, inTime: inTime, withRoom: withRoom, sha256: sha256, rewrite: rewrite, placeOf: placeOf, isLate: isLate };
   // On the light line Promise may be missing until its polyfills (core-js) are in: they are loaded first.
   /**
    * A TV where nothing gets drawn tells nothing about why (LG webOS 2.2: "a dark screen and that is all"). After
@@ -662,7 +703,7 @@
     watchBlank();
     if (typeof Promise !== "undefined") { boot(); return; }
     var e = root.__SKMATE_EMBEDDED_OLD__, sc = root.document.createElement("script");
-    sc.src = e.path + e.polyfills;
+    sc.src = placeOf(e, e.polyfills);
     sc.onload = function () { boot(); };
     root.document.body.appendChild(sc);
   }
