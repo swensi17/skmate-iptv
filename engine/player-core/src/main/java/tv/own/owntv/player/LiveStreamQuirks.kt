@@ -123,6 +123,7 @@ object LiveStreamQuirks {
     private val softwareArchiveHosts = ConcurrentHashMap.newKeySet<String>()
     private val uaBlockingHosts = ConcurrentHashMap.newKeySet<String>()
     private val uaAnsweringHosts = ConcurrentHashMap.newKeySet<String>()
+    private val silentToEveryNameHosts = ConcurrentHashMap.newKeySet<String>()
     private val providerMessages = ConcurrentHashMap<String, Pair<Int, String>>()
 
     /** Record that [url]'s host serves HLS even when its advertised URL says `.ts`. */
@@ -345,6 +346,12 @@ object LiveStreamQuirks {
     fun defaultUserAgentUnproven(url: String): Boolean =
         !blocksDefaultUserAgent(url) && hostKey(url) !in uaAnsweringHosts && !TimeshiftServer.isLocal(url)
 
+    /** [url]'s host was silent to the default name and to the other one. */
+    fun rememberSilentToEveryName(url: String) { silentToEveryNameHosts += hostKey(url) }
+
+    /** True once after [rememberSilentToEveryName]: the next channel of that host is asked for under one name only. */
+    fun takeSilentToEveryName(url: String): Boolean = silentToEveryNameHosts.remove(hostKey(url))
+
     /** The panel's own words for [responseCode], if it gave any this session; null otherwise. */
     fun providerMessage(url: String, responseCode: Int): String? =
         providerMessages[hostKey(url)]?.takeIf { it.first == responseCode }?.second
@@ -355,6 +362,6 @@ object LiveStreamQuirks {
         brokenTimestampStreams.clear(); softwareArchiveHosts.clear()
         noHlsVariantStreams.clear(); noHlsVariantMpvStreams.clear()
         tolerantDemuxStreams.clear()
-        uaBlockingHosts.clear(); uaAnsweringHosts.clear(); providerMessages.clear()
+        uaBlockingHosts.clear(); uaAnsweringHosts.clear(); silentToEveryNameHosts.clear(); providerMessages.clear()
     }
 }

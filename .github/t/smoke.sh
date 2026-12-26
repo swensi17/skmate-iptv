@@ -34,7 +34,7 @@ tap 'Начать импорт|Start import'; sleep 2; dump | grep -qE 'Нача
 
 TAG=OwnTV-LivePreviewEngine
 W0="engine: tune"; plays(){ adb logcat -d -s $TAG:I | grep -c "$W0"; }
-open_(){ local a=$(plays) i; for i in 1 2 3; do k 23; sleep 3; [ $(plays) -gt $a ] && return 0; done; bad=$((bad+1)); echo "  FAIL канал не открылся"; }
+open_(){ local a=0 i; sleep 2; [ $(plays) -gt 0 ] && return 0; for i in 1 2 3; do k 23; sleep 3; [ $(plays) -gt $a ] && return 0; done; bad=$((bad+1)); echo "  FAIL канал не открылся"; }
 lg(){ adb logcat -d -v time -s $TAG:I | sed 's/^[0-9-]* //' ; }
 adb install -r f/$APK.apk || exit 1
 [ $ENG = system ] && adb shell "echo '<map><string name=\"choice\">SYSTEM</string></map>' > /data/data/$P/shared_prefs/live_player.xml; chown $U:$U /data/data/$P/shared_prefs/live_player.xml; chmod 660 /data/data/$P/shared_prefs/live_player.xml; restorecon /data/data/$P/shared_prefs/live_player.xml"
@@ -47,13 +47,14 @@ if [[ $PART = long-* ]]; then
   k 166; for m in 40 80; do sleep 37; shot "real$m"; frames "Dvojka, $m с"; done
   k 166; for m in 40 80 120 160 200; do sleep 37; shot "good$m"; frames "петля с верным номером, $m с"; done
 elif [[ $PART = slow-* ]]; then
-  tap '^Канал 1 '; open_; sleep 5; k 166; sleep 5; k 166; sleep 8
-  for i in 4 5 6; do k 166; sleep 26; shot "slow$i"; frames "медленный $i"; done
+  tap '^Канал 1 '; open_; sleep 5; k 166; sleep 4; k 166; sleep 1; k 166; sleep 13; shot slow4; frames "медленный 4"
+  k 166; sleep 14; shot slow5; frames "медленный 5"; k 166; sleep 20; shot slow6; frames "медленный 6"
 elif [ $PART = arch ]; then
   tap '^Канал 1 '; open_; sleep 9; shot full; frames "шифр"
   k 166; sleep 9; shot full2; frames "шифр 2"
-  for i in 1 2 3 4; do k 23; sleep 3; dump > u.txt; grep -q 'Передача 5[012]' u.txt && break; done; shot guide; k 21; sleep 2; shot guide-left; k 23; sleep 11; shot archive; frames "архив"
-  grep -q 'offset=-' srv.txt && echo "  ok   архив запрошен" || { k 23; sleep 9; shot archive2; grep -q 'offset=-' srv.txt && echo "  ok   архив запрошен" || { bad=$((bad+1)); echo "  FAIL архив не запрошен"; }; }
+  k 23; sleep 3; shot bar; k 23; sleep 4; shot guide; k 21; sleep 2; shot guide-left; k 23; sleep 11; shot archive
+  if ! grep -q 'offset=-' srv.txt; then k 4; sleep 2; k 21; sleep 4; shot list; k 22; sleep 2; shot list-right; k 19; sleep 2; shot list-up; k 23; sleep 11; shot archive2; fi
+  if grep -q 'offset=-' srv.txt; then echo "  ok   архив запрошен"; frames "архив"; sleep 20; shot archive-later; frames "архив, 20 с"; else bad=$((bad+1)); echo "  FAIL архив не запрошен"; fi
 elif [ $PART = zab ]; then
   tap '^Первый'; k 23; sleep 1; k 20; sleep 1; k 23; sleep 12; shot full; frames "zabava 1"
   for i in 1 2 3; do k 166; sleep 11; shot "zab-up$i"; frames "zabava ещё $i"; done
@@ -61,6 +62,7 @@ elif [ $PART = zab ]; then
 else
   tap '^Канал 1 '; open_; sleep 9; shot full; frames "канал 1"
   for i in 2 3 4 5 6 7 8 9 10; do k 166; case $i in 4) w=16;; 5) w=26;; 10) w=32;; *) w=13;; esac; sleep $w; shot "ch$i"; [ $i = 10 ] || frames "канал $i"; done
+  k 23; sleep 18; shot dumb-again
   k 167; sleep 12; shot back9; frames "назад на 9"
   k 23; sleep 9; a=$(plays); k 167; sleep 6; [ $(plays) -gt $a ] && echo "  ok   CH- после панели" || echo "  ВНИМАНИЕ CH- после панели не сработал"; shot afterpanel
   k 4; sleep 4; shot pane0; frames "окошко после выхода"; k 19; sleep 9; shot pane; frames "окошко соседнего"
