@@ -16,6 +16,7 @@ export function settingsPage(ctx: Ctx): Page {
   return itemsPage(ctx, w.settings, () => {
     const s = ctx.prefs.get();
     const out: Item[] = [
+      { name: w.allSettings, run: () => ctx.host.settings("all") },
       { name: w.setLines, value: String(s.lines), turn: (d) => put({ lines: turned(LINES, s.lines, d) }) },
       { name: w.setPicture, value: s.picture === "full" ? w.pictureFull : w.pictureWindow, turn: () => put({ picture: s.picture === "full" ? "window" : "full" }) },
       { name: w.setDim, value: `${s.dim}%`, turn: (d) => put({ dim: turned(DIMS, s.dim, d) }) },
@@ -27,7 +28,6 @@ export function settingsPage(ctx: Ctx): Page {
       { name: w.setInfo, value: `${s.info} ${w.sec}`, turn: (d) => put({ info: turned(INFO_SECONDS, s.info, d) }) },
       { name: w.setKeys, run: () => ctx.open(keysPage(ctx)) },
       { name: w.playlists, run: () => ctx.run("playlists") },
-      { name: w.allSettings, run: () => ctx.host.settings("all") },
       { name: w.skmate, about: w.skmateAbout, run: () => ctx.host.leave() },
     ];
     return out;

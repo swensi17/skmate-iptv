@@ -133,6 +133,21 @@ describe("the remote", () => {
     tap("info"); vi.advanceTimersByTime(1600);
     expect(q.all("d-story")[0]!.textContent).toContain("No description");
   });
+  it("makes the channel's info follow the app's size of windows (#5023)", () => {
+    let popup = 1;
+    const f = fake(9, { popup: () => popup });
+    const r = start(f.host);
+    f.host.open("c0", ALL);
+    const size = () => parseFloat(r.all("d-bar")[0]!.style.fontSize || "0"), was = size();
+    popup = 1.2; f.tell("look");
+    expect(size()).toBeCloseTo(was * 1.2, 1);
+  });
+  it("has the settings on the first line of the menu, and the app's own on the first line there (#5022)", () => {
+    const f = fake();
+    start(f.host);
+    tap("yellow", "ok", "ok");
+    expect(f.log[f.log.length - 1]).toBe("settings all");
+  });
   it("tunes by number, at once with OK", () => {
     const f = fake();
     start(f.host).all("d-digits");
