@@ -30,6 +30,8 @@ export interface ScreenCalls {
   /** The rows on the page changed. */
   shown(from: number, to: number): void;
   picture(box: DrmBox | null): void;
+  /** Nothing glides beside the list (DrmHost.weak). */
+  weak: boolean;
 }
 
 /** The one frame every list is shown in: a heading with the clock, the list, the words beside it, the keys at the foot. */
@@ -50,7 +52,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   const side = el("d-side", panel);
   const sTitle = el("d-s-title", side);
   const sTime = el("d-s-time", side);
-  const sText = makeReader(side, "d-s-text");
+  const sText = makeReader(side, "d-s-text", calls.weak);
   const sNext = el("d-s-next", side);
   const foot = el("d-foot", panel);
   const nexts: Array<{ line: Ticker; box: HTMLElement; time: HTMLElement; name: HTMLElement }> = [];
@@ -116,7 +118,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
     if (fits > 0) fits = Math.max(fits, Math.min(NEXT_MOST, next.length, Math.floor((h - from) / one)));
     nexts.forEach((x, i) => {
       const words = i < fits ? next[i] || "" : "";
-      show(x.box, i < fits); text(x.time, words.slice(0, 5)); text(x.name, words.slice(5)); x.line.run(words);
+      show(x.box, i < fits); text(x.time, words.slice(0, 5)); text(x.name, words.slice(5)); if (!calls.weak) x.line.run(words);
     });
     show(sNext, fits > 0);
     sNext.style.top = `${from}px`;
