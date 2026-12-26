@@ -156,16 +156,25 @@ class ChannelWarmer(
         private val ADDRESS = Regex("^https?://([^/?#]+)(/[^?#]*)(\\?[^#]*)?", RegexOption.IGNORE_CASE)
         private val XTREAM_KIND = Regex("^/(live|movie|series|timeshift)/", RegexOption.IGNORE_CASE)
         private val XTREAM_SHORT = Regex("^/[^/]+/[^/]+/\\d+\\.m3u8$", RegexOption.IGNORE_CASE)
-        private val LOGIN = Regex("[?&](username|password|mac)=", RegexOption.IGNORE_CASE)
+        private val LOGIN = Regex("[?&](username|password|mac|token|key|auth|hash|sid|uid|user|u|t)=", RegexOption.IGNORE_CASE)
+        /**
+         * A part of an address that is the viewer's own key: long with digits in it, or in capitals. A provider counts
+         * what is opened with one key: a channel only woken was one more viewing to it, and it stopped the picture.
+         */
+        private val KEY = Regex("(?=.*\\d)[\\w-]{8,}|[A-Z][A-Z0-9]{5,}|.{24,}")
 
         private fun hostOf(url: String): String = ADDRESS.find(url)?.groupValues?.get(1)?.lowercase().orEmpty()
 
-        /** A playlist (`.m3u8`) with no login in its address. */
-        fun canWarm(url: String): Boolean {
-            val (host, path, query) = ADDRESS.find(url)?.destructured ?: return false
-            return '@' !in host && path.endsWith(".m3u8", ignoreCase = true) &&
-                !XTREAM_KIND.containsMatchIn(path) && !XTREAM_SHORT.matches(path) && !LOGIN.containsMatchIn(query)
+        /** The provider can tell whose viewing [url] is: a login or a key stands in it. */
+        fun isPersonal(url: String): Boolean {
+            val (host, path, query) = ADDRESS.find(url)?.destructured ?: return true
+            return '@' in host || XTREAM_KIND.containsMatchIn(path) || XTREAM_SHORT.matches(path) || LOGIN.containsMatchIn(query) ||
+                path.split('/').dropLast(1).any(KEY::matches) || query.drop(1).split('&').any { KEY.matches(it.substringAfter('=')) }
         }
+
+        /** A playlist (`.m3u8`) whose address is the same for everybody. */
+        fun canWarm(url: String): Boolean =
+            url.substringBefore('?').substringBefore('#').endsWith(".m3u8", ignoreCase = true) && !isPersonal(url)
     }
 }
 
