@@ -46,12 +46,12 @@ export function GlassPage({ s, set }: P) {
       { id: "g-pic", icon: "FOLDER", title: t("sa_settings_bg_picture"), line: t("sa_settings_bg_none"), disabled: true },
       { id: "g-look", icon: "IMAGE", title: t("sa_settings_bg_look"), line: picture ? t(looks[s.bgLook] ?? looks[0]!) : t("sa_settings_bg_picture_only"), disabled: !picture,
         onOk: () => set({ bgLook: (s.bgLook + 1) % 3 }), onStep: (d) => set({ bgLook: clamp(s.bgLook + d, 0, 2) }) },
-      { id: "g-dim", icon: "LAYERS", title: t("sa_settings_bg_darken"), line: t("sa_settings_line_bg_darken"), end: <Stepper value={pct(s.bgDim)} />, onStep: (d) => set({ bgDim: clamp(s.bgDim + d * 5, 0, 90) }) },
-      { id: "g-blur", icon: "LAYERS", title: t("sa_settings_bg_blur"), line: t("sa_settings_line_bg_blur"), end: <Stepper value={pct(s.bgBlur)} />, onStep: (d) => set({ bgBlur: clamp(s.bgBlur + d * 10, 0, 100) }) },
-      { id: "g-glow", icon: "SUN", title: t("sa_settings_bg_accent_light"), line: t("sa_settings_line_bg_accent_light"), end: <Toggle on={s.bgGlow} />, onOk: () => set({ bgGlow: !s.bgGlow }) },
+      { id: "g-dim", icon: "LAYERS", title: t("sa_settings_bg_darken"), end: <Stepper value={pct(s.bgDim)} />, onStep: (d) => set({ bgDim: clamp(s.bgDim + d * 5, 0, 90) }) },
+      { id: "g-blur", icon: "LAYERS", title: t("sa_settings_bg_blur"), end: <Stepper value={pct(s.bgBlur)} />, onStep: (d) => set({ bgBlur: clamp(s.bgBlur + d * 10, 0, 100) }) },
+      { id: "g-glow", icon: "SUN", title: t("sa_settings_bg_accent_light"), end: <Toggle on={s.bgGlow} />, onOk: () => set({ bgGlow: !s.bgGlow }) },
       { h: "sa_settings_glass_section" },
-      { id: "g-glass", icon: "LAYERS", title: t("sa_settings_glass_section"), line: t("sa_settings_line_glass_switch"), end: <Toggle on={s.glassOn} />, onOk: () => set({ glassOn: !s.glassOn }) },
-      { id: "g-opacity", icon: "LAYERS", title: t("sa_settings_glass_opacity"), line: t("sa_settings_line_glass_opacity"), end: <Stepper value={s.glassOn ? pct(s.glassOpacity) : "—"} />,
+      { id: "g-glass", icon: "LAYERS", title: t("sa_settings_glass_section"), end: <Toggle on={s.glassOn} />, onOk: () => set({ glassOn: !s.glassOn }) },
+      { id: "g-opacity", icon: "LAYERS", title: t("sa_settings_glass_opacity"), end: <Stepper value={s.glassOn ? pct(s.glassOpacity) : "—"} />,
         onStep: (d) => { if (s.glassOn) set({ glassOpacity: clamp(s.glassOpacity + d * 5, 20, 100) }); }, disabled: !s.glassOn },
       { id: "g-reset", icon: "REFRESH", title: t("sa_common_reset"), line: tf("sa_settings_line_glass_reset", pct(50)),
         onOk: () => set({ bgMode: 0, bgLook: 0, bgDim: 40, bgBlur: 40, bgGlow: true, glassOn: true, glassOpacity: 50 }) },
@@ -76,8 +76,8 @@ export function FontsPage({ s, set }: P) {
   return (
     <>{editor}<Lines items={[
       { id: "f-font", icon: "TEXT_SIZE", title: t("sa_settings_main_interface_font"), line: fontName(s.fontFamily), onOk: () => setChoosing(true) },
-      { id: "f-size", icon: "TEXT_SIZE", title: t("sa_settings_font_size"), line: t("sa_settings_line_fonts"), end: <Stepper value={pct(s.fontSize)} />, onStep: (d) => set({ fontSize: clamp(s.fontSize + d * 5, 60, 140) }) },
-      { id: "f-popup", icon: "TEXT_SIZE", title: t("sa_settings_popup_font_size"), line: t("sa_settings_popup_font_size_description"), end: <Stepper value={pct(s.popupFontSize)} />,
+      { id: "f-size", icon: "TEXT_SIZE", title: t("sa_settings_font_size"), end: <Stepper value={pct(s.fontSize)} />, onStep: (d) => set({ fontSize: clamp(s.fontSize + d * 5, 60, 140) }) },
+      { id: "f-popup", icon: "TEXT_SIZE", title: t("sa_settings_popup_font_size"), end: <Stepper value={pct(s.popupFontSize)} />,
         onStep: (d) => set({ popupFontSize: clamp(s.popupFontSize + d * 5, 50, 120) }) },
       { id: "f-reset", icon: "REFRESH", title: t("sa_common_reset"), onOk: () => set({ fontFamily: "PLUS_JAKARTA_SANS", fontSize: 100 }) },
     ]} /></>
@@ -117,13 +117,13 @@ export function WeatherPage({ s, set }: P) {
     <>
       {editor}
       <Lines items={[
-        { id: "w-on", icon: "SUN", title: t("sa_settings_show_weather"), line: t("sa_settings_line_show_weather"), end: <Toggle on={s.weatherOn} />, onOk: () => set({ weatherOn: !s.weatherOn }) },
+        { id: "w-on", icon: "SUN", title: t("sa_settings_show_weather"), end: <Toggle on={s.weatherOn} />, onOk: () => set({ weatherOn: !s.weatherOn }) },
         { id: "w-place", icon: "LANGUAGE", title: t("sa_settings_custom_location"), line: s.weatherPlace || t("sa_settings_auto"), onOk: () => setTyping(true) },
         { id: "w-unit", icon: "SUN", title: t("sa_settings_temperature_unit"), line: s.tempUnit === "f" ? "°F" : "°C", onOk: () => set({ tempUnit: s.tempUnit === "f" ? "c" : "f" }), onStep: units },
         { h: "sa_settings_clock_colors" },
-        { id: "w-time", icon: "CLOCK", title: t("sa_settings_clock_time_color"), line: t("sa_settings_line_clock_time"), end: end("clockTimeColor"), onOk: () => setColoring("clockTimeColor") },
-        { id: "w-date", icon: "CALENDAR", title: t("sa_settings_clock_date_color"), line: t("sa_settings_line_clock_date"), end: end("clockDateColor"), onOk: () => setColoring("clockDateColor") },
-        { id: "w-weather", icon: "SUN", title: t("sa_settings_clock_weather_color"), line: t("sa_settings_line_clock_weather"), end: end("clockWeatherColor"), onOk: () => setColoring("clockWeatherColor") },
+        { id: "w-time", icon: "CLOCK", title: t("sa_settings_clock_time_color"), end: end("clockTimeColor"), onOk: () => setColoring("clockTimeColor") },
+        { id: "w-date", icon: "CALENDAR", title: t("sa_settings_clock_date_color"), end: end("clockDateColor"), onOk: () => setColoring("clockDateColor") },
+        { id: "w-weather", icon: "SUN", title: t("sa_settings_clock_weather_color"), end: end("clockWeatherColor"), onOk: () => setColoring("clockWeatherColor") },
       ]} />
       <Presence show={typing}>
         {(out) => (
@@ -195,7 +195,7 @@ export function ChNavPage({ s, set }: P) {
     <EditorLayer title={t(skip === "up" ? "sa_settings_ch_nav_up" : "sa_settings_ch_nav_down")}>
       <BigStepper value={String(s[field])} onDone={backSkip}
         onStep={(d) => set({ [field]: clamp(s[field] + d * 5, 1, SKIP_MAX) } as Partial<Settings>)}
-        preview={<>{t(skip === "up" ? "sa_settings_ch_nav_up_description" : "sa_settings_ch_nav_down_description")}{s[field] > SKIP_WARN ? <><br />{t("sa_settings_large_skips_warning")}</> : null}</>} />
+        preview={s[field] > SKIP_WARN ? t("sa_settings_large_skips_warning") : undefined} />
     </EditorLayer>
   ) : null;
   const custom = Object.keys(s.liveKeys).length > 0;
@@ -208,7 +208,7 @@ export function ChNavPage({ s, set }: P) {
         line: s.liveKeys[k] ? `${t(wordOf(s.liveKeys[k]))}${k === "back" ? ` · ${t("backHint")}` : ""}` : tf("sa_settings_live_key_default", t(wordOf(usual))), onOk: () => setEditing(k),
       })),
       ...(custom ? [{ id: "k-reset", icon: "REFRESH", title: t("sa_settings_live_keys_reset"), line: t("sa_settings_live_keys_reset_description"), onOk: () => set({ liveKeys: {} }) } as Line] : []),
-      { id: "k-on", icon: "CH_NAV", title: t("sa_settings_remote_shortcuts_enabled"), line: t("sa_settings_line_remote_shortcuts_on"), end: <Toggle on={s.chNav} />, onOk: () => set({ chNav: !s.chNav }) },
+      { id: "k-on", icon: "CH_NAV", title: t("sa_settings_remote_shortcuts_enabled"), end: <Toggle on={s.chNav} />, onOk: () => set({ chNav: !s.chNav }) },
       { h: "sa_settings_remote_shortcuts_assignments" },
       ...BINDINGS.map(([icon, button, press, action], i): Line => ({ id: `b-${i}`, icon, title: `${t(button)} · ${t(press)}`, line: t(action) })),
       { note: t("sa_web_remote_buttons") },
@@ -236,7 +236,7 @@ export function GuideWidthPage() {
   return (
     <Lines items={[
       { id: "gw-guide", icon: "EPG", title: t("sa_content_epg_title"), line: t("sa_settings_subtitle_default"), disabled: true },
-      { note: t("sa_web_not_here_title"), body: t("sa_web_not_here_body") },
+      { note: t("sa_web_not_here_title") },
     ]} />
   );
 }
@@ -261,14 +261,14 @@ export function MenusPage() {
   return (
     <Lines items={[
       ...rows.map(([icon, k], i): Line => ({ id: `cm-${i}`, icon, title: t(k), line: t("sa_settings_subtitle_default"), disabled: true })),
-      { note: t("sa_web_not_here_title"), body: t("sa_web_not_here_body") },
+      { note: t("sa_web_not_here_title") },
     ]} />
   );
 }
 
 /** A page whose Android screen is not built in the web app yet: said plainly, nothing pretends to work. */
 export function NotHerePage() {
-  return <SNote title={t("sa_web_not_here_title")} body={t("sa_web_not_here_body")} />;
+  return <SNote title={t("sa_web_not_here_title")} />;
 }
 
 const ENGLISH: Record<string, string> = {
@@ -282,7 +282,7 @@ export function LanguagePage({ s, set }: P) {
   const tick = (on: boolean) => <span class="set-tick">{on ? <SIcon name="CHECK" size={24} /> : null}</span>;
   return (
     <Lines items={[
-      { id: "lang-auto", icon: "CHECK", title: t("sa_settings_language_system_default"), line: t("sa_settings_language_system_default_description"), end: tick(s.language === "auto"), onOk: () => set({ language: "auto" }) },
+      { id: "lang-auto", icon: "CHECK", title: t("sa_settings_language_system_default"), end: tick(s.language === "auto"), onOk: () => set({ language: "auto" }) },
       ...LANGUAGES.map((l): Line => ({ id: `lang-${l.code}`, icon: "LANGUAGE", title: l.name, line: ENGLISH[l.code], end: tick(s.language === l.code), onOk: () => set({ language: l.code }) })),
     ]} />
   );
@@ -295,7 +295,7 @@ export function ProxyPage({ s, set }: P) {
   return (
     <>
       <Lines items={[
-        { id: "px-on", icon: "NETWORK", title: t("sa_settings_use_proxy"), line: t("sa_web_proxy_line"), end: <Toggle on={s.proxyOn} />, onOk: () => set({ proxyOn: !s.proxyOn }) },
+        { id: "px-on", icon: "NETWORK", title: t("sa_settings_use_proxy"), end: <Toggle on={s.proxyOn} />, onOk: () => set({ proxyOn: !s.proxyOn }) },
         { id: "px-host", icon: "PENCIL", title: t("sa_settings_host"), line: s.proxy || t("sa_web_proxy_hint"), onOk: () => setTyping(true) },
       ]} />
       <Presence show={typing}>
@@ -318,13 +318,13 @@ export function DnsPage({ s, set }: P) {
   return (
     <>
       <Lines items={[
-        { id: "dns-on", icon: "DNS", title: t("sa_settings_dns_use_custom"), line: t(s.dnsOn && !s.dnsServer ? "sa_settings_dns_server_missing" : "sa_settings_dns_toggle_description"), end: <Toggle on={s.dnsOn} />, onOk: () => set({ dnsOn: !s.dnsOn }) },
+        { id: "dns-on", icon: "DNS", title: t("sa_settings_dns_use_custom"), line: s.dnsOn && !s.dnsServer ? t("sa_settings_dns_server_missing") : undefined, end: <Toggle on={s.dnsOn} />, onOk: () => set({ dnsOn: !s.dnsOn }) },
         ...(s.dnsOn ? [
           { id: "dns-preset", icon: "DNS", title: t("sa_settings_presets"), line: at >= 0 ? presets[at]![0] : "—",
             onOk: () => set({ dnsServer: presets[(at + 1) % 3]![1] }), onStep: (d: number) => set({ dnsServer: presets[Math.max(0, Math.min(2, (at < 0 ? 0 : at) + d))]![1] }) } as Line,
           { id: "dns-server", icon: "PENCIL", title: t("sa_settings_dns_server"), line: s.dnsServer || t("sa_settings_dns_server_hint"), onOk: () => setTyping(true) } as Line,
         ] : []),
-        { note: t("sa_web_dns_title"), body: t("sa_web_dns_body") },
+        { note: t("sa_web_dns_title") },
       ]} />
       <Presence show={typing}>
         {(out) => (
@@ -389,8 +389,8 @@ export function MetadataPage({ s, set }: P) {
     <EditorLayer title={t("sa_settings_metadata_source")}>
       <ChoiceList idPrefix="md" value={s.metadataOn} onClose={close} onPick={(v) => { set({ metadataOn: v }); close(); }}
         options={[
-          { value: false, label: t("sa_settings_metadata_provider_only"), desc: t("sa_settings_metadata_provider_description") },
-          { value: true, label: t("sa_settings_metadata_provider_plus_tmdb"), desc: t("sa_settings_metadata_provider_tmdb_description") },
+          { value: false, label: t("sa_settings_metadata_provider_only") },
+          { value: true, label: t("sa_settings_metadata_provider_plus_tmdb") },
         ]} />
     </EditorLayer>
   ) : open === "language" ? (

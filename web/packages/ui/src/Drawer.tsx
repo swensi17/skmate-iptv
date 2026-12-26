@@ -24,8 +24,6 @@ export function Drawer(p: {
   instant?: boolean;
   title?: string;
   subtitle?: string;
-  /** Sheet: the section the page belongs to, small over the title. */
-  above?: string;
   /** Header tools beside a sheet's title. */
   tools?: ComponentChildren;
   width?: number;
@@ -52,7 +50,7 @@ export function Drawer(p: {
           ref={root} role="dialog" aria-label={p.label} onClick={(e) => e.stopPropagation()}
           class={`st-sheet${p.wide ? " wide" : ""}${p.instant ? " instant" : ""}${p.closing ? " out" : ""}${extra}`}
         >
-          {p.title !== undefined ? <PanelHeader title={p.title} above={p.above} tools={p.tools} /> : null}
+          {p.title !== undefined ? <PanelHeader title={p.title} tools={p.tools} /> : null}
           {p.children}
         </aside>
       </div>
@@ -91,10 +89,9 @@ export function Drawer(p: {
 }
 
 /** The Settings sheet's title row (32/800 at 30 from the edge, 36 from the top), with optional tools beside it. */
-export function PanelHeader(p: { title: string; above?: string; tools?: ComponentChildren }) {
+export function PanelHeader(p: { title: string; tools?: ComponentChildren }) {
   return (
     <div class="st-sheet-head">
-      {p.above ? <div class="st-sheet-above">{p.above}</div> : null}
       <div class="st-sheet-title">{p.title}</div>
       {p.tools ? <div class="st-sheet-tools">{p.tools}</div> : null}
     </div>

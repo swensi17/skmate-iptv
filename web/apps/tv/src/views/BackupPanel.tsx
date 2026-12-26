@@ -90,15 +90,15 @@ export function BackupPanel({ playlists }: { playlists: number }) {
         </span>
       </div>
       {/* Rows like every other page, no cards. */}
-      <SRow id="bk-save" icon="FOLDER" title={t("sa_more_backup_save_here")} line={t("sa_more_backup_now_body")} onOk={() => void save()} />
+      <SRow id="bk-save" icon="FOLDER" title={t("sa_more_backup_save_here")} onOk={() => void save()} />
       {copies.map((c, i) => {
         const held = parseBackup(c.text);
         return <SRow key={c.at} id={`bk-copy-${i}`} icon="REFRESH" title={t("bkFrom", { when: copyTime(c.at) })}
           line={`${t("sa_settings_backup_restore_action")} · ${pl("sa_more_playlist_count", held ? playlistCount(held.items) : 0)}`} onOk={() => setAsked(c)} />;
       })}
-      <SRow id="bk-send" icon="NETWORK" title={t("sa_more_backup_send_other")} line={t("sa_more_backup_now")} onOk={other} />
-      {canPickFiles() ? <SRow id="bk-load" icon="REFRESH" title={t("sa_more_backup_restore_here")} line={t("sa_more_restore_body")} onOk={picker.open} /> : null}
-      <SRow id="bk-recv" icon="NETWORK" title={t("sa_more_backup_restore_other")} line={t("sa_settings_backup_restore_action")} onOk={other} />
+      <SRow id="bk-send" icon="NETWORK" title={t("sa_more_backup_send_other")} onOk={other} />
+      {canPickFiles() ? <SRow id="bk-load" icon="REFRESH" title={t("sa_more_backup_restore_here")} onOk={picker.open} /> : null}
+      <SRow id="bk-recv" icon="NETWORK" title={t("sa_more_backup_restore_other")} onOk={other} />
       {status ? <div ref={statusBox} class={`set-status${status.error ? " error" : status.ok ? " ok" : ""}`} role="status">{status.text}</div> : null}
       {picker.node}
       {asked ? <Confirm title={t("bkAsk", { when: copyTime(asked.at) })} body={t("bkAskBody")} confirm={t("sa_settings_backup_restore_action")}
