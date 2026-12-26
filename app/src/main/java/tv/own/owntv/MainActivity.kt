@@ -746,7 +746,8 @@ open class MainActivity : ComponentActivity() {
                             )
                             mobile && shown == SCREEN_GATE -> tv.own.owntv.features.mobile.start.MobileProfileGate(
                                 onEnter = { id -> gateSession.authenticateProfile(id) },
-                                onAddProfile = { gateSession.startAddingProfile() }, onBack = { gateSession.cancelSwitchProfileRequest(loadedProfileId) }.takeIf { switchProfileRequested },
+                                onAddProfile = { gateSession.startAddingProfile() },
+                                onBack = { gateSession.cancelSwitchProfileRequest(loadedProfileId) }.takeIf { switchProfileRequested },
                             )
                             mobile && shellReady -> tv.own.owntv.features.mobile.MobileShell(
                                 shell = viewModel, selected = selectedSection, visible = visibleSections,
