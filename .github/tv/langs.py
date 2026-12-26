@@ -1,7 +1,7 @@
 # The words on the same screens in several languages, on the published apk and on the new one: they must be the same.
 from dec26 import *
 import dec26
-T={'de':('de-DE','de-DE'),'ar':('ar','en-US'),'hi':('hi','ru-RU'),'pt-rPT':('pt-PT','en-US'),'es-rUS':('es-US','en-US'),'zh-rTW':('zh-TW','en-US'),'pl':('pl','ru-RU'),'device-fr':('','fr-FR'),'ru':('ru','en-US'),'en':('en-US','ru-RU')}
+T={'de':('de','en-US'),'ar':('ar','en-US'),'hi':('hi','ru-RU'),'pt-rPT':('pt-PT','en-US'),'es-rUS':('es-US','en-US'),'zh-rTW':('zh-TW','en-US'),'pl':('pl','ru-RU'),'device-fr':('','fr-FR'),'ru':('ru','en-US'),'en':('en-US','ru-RU')}
 D=f'/data/data/{P}'
 def words():
     for i in range(4):
@@ -29,7 +29,7 @@ for q in T:
     for k in got['old',q]:
         a,b=set(got['old',q][k]),set(got['new',q][k]); lost,more=sorted(a-b),sorted(b-a); ok(f'{q}: {k} says the same',len(b)>=min(3,len(a)) and len(lost)+len(more)<=max(3,len(a)//6),len(a),len(b),'only old',lost[:12],'only new',more[:12])
 # the Lite design is a page in a WebView: in a language read from a file it opens and plays as in Russian
-for tag in ('ru-RU','de-DE','ar'):
+for tag in ('ru','de','ar'):
     store('design','DRM'); put('owntv_locale',f'<string name="ui_language">{tag}</string>'); sh('logcat -c'); start(); time.sleep(12); a=words(); shot('l-lite-'+tag); key(23,wait=8); shot('l-lite-play-'+tag); w=sh("logcat -d | grep -ciE 'chromium|cr_|WebViewFactory'"); say('Lite',tag,'web lines',w,a[:14]); ok(f'Lite in {tag}: the page is up',on() and w.isdigit() and int(w)>0,w)
-store('design','SKMATE'); put('owntv_locale','<string name="ui_language">ru-RU</string>'); start(); ok('back from Lite to the usual look in Russian','Ваши каналы' in words(),words()[:5])
+store('design','SKMATE'); put('owntv_locale','<string name="ui_language">ru</string>'); start(); ok('back from Lite to the usual look in Russian','Ваши каналы' in words(),words()[:5])
 c=sh('logcat -d -b crash'); ok('no crash',P not in c,c[:1500] if P in c else ''); say('RESULT failed:',dec26.bad2 or 'none'); sys.exit(1 if dec26.bad2 else 0)

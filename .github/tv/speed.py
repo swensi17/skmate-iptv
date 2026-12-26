@@ -25,6 +25,8 @@ def logs(): return sh("logcat -d | grep -aE 'OwnTVPerf|parse end|M3U phase end|t
 def cold():
     sh(f'am force-stop {P}'); time.sleep(3); sh('logcat -c'); c=sh(f'cmd package resolve-activity --brief -c android.intent.category.LEANBACK_LAUNCHER {P} | tail -1').strip()
     m=re.search(r'TotalTime: (\d+)',sh(f'am start -W -n {c}')); time.sleep(8); l=logs(); p=re.findall(r'OwnTVPerf\s*:\s*(.*)',l); return int(m[1]) if m else -1,p[:12],sum(map(int,re.findall(r'Skipped (\d+)',l)))
+def words(n):
+    r=dump(); return [] if r is None else [label(x)[:30] for x in r.iter('node') if label(x)!='|'][:n]
 def measure(v,n,first):
     adb('uninstall',P); say(v,adb('install',f'a/{v}.apk')); sh(f'cmd package compile -m speed-profile -f {P}'); sh('logcat -c'); t=time.time(); dec26.WARM=False
     fresh('http://10.0.2.2:8000/big.m3u'); see('^(Ваши каналы|Все каналы)[|]',200); rec(v,'import: from the wizard to the list, s',round(time.time()-t))
@@ -35,7 +37,7 @@ def measure(v,n,first):
     time.sleep(20); l=logs(); open(f'out/log-{v}-{n}.txt','w',encoding='utf8').write(l)
     for k,p in (('m3u parse, ms',r'parse end entries=\d+ totalMs=(\d+)'),('m3u whole, ms',r'M3U phase end .*?ms=(\d+)'),('indexes, ms',r'ensureContentIndexes end ms=(\d+)')): m=re.findall(p,l); rec(v,k,list(map(int,m)))
     c=[cold() for i in range(6)]; rec(v,'cold start, ms',[x[0] for x in c]); rec(v,'cold start steps',c[-1][1]); rec(v,'cold start skipped frames',[x[2] for x in c])
-    put('owntv_locale','<string name="ui_language">de-DE</string>'); c=[cold() for i in range(6)]; rec(v,'cold start in German, ms',[x[0] for x in c]); rec(v,'cold start in German, steps',c[-1][1]); snap(f'sp-{v}-german'); put('owntv_locale','<string name="ui_language">ru-RU</string>'); start()
+    put('owntv_locale','<string name="ui_language">de</string>'); c=[cold() for i in range(6)]; rec(v,'cold start in German, ms',[x[0] for x in c]); rec(v,'words on it',words(4)); snap(f'sp-{v}-german'); put('owntv_locale','<string name="ui_language"></string>'); start()
     snap(f'sp-{v}-list'); m=sh(f'dumpsys meminfo {P} | grep -m1 -E "TOTAL"').split(); rec(v,'memory on the list, MB',int(m[1])//1024 if len(m)>1 and m[1].isdigit() else -1)
     rec(v,'arrow held on the list 6 s',frames(1,lambda:hold(108,6)))
     rec(v,'page keys on the list',frames(1,lambda:key(*[166]*6,wait=.35)))

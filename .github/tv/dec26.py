@@ -225,7 +225,13 @@ def marks():
 def has(t,w): return re.search(r'(^|[|/ ])'+w+r'([|/ ]|$)',t) is not None
 def fresh(url,kind=0,tag=''):
     sh(f'pm clear {P}'); subprocess.run(['bash','.github/tv/tvpref.sh'],capture_output=True); start()
-    if not kind: r=subprocess.run(['python3','.github/tv/drive.py',url],capture_output=True,text=True); say('walk',r.returncode,r.stdout[-200:]); time.sleep(8); still(True); return
+    if not kind:
+        for i in range(3):
+            r=subprocess.run(['python3','.github/tv/drive.py',url],capture_output=True,text=True); say('walk',r.returncode,r.stdout[-200:])
+            if r.returncode==0 or i==2: break
+            # the walker typed into the wrong field: once more from a clean start
+            sh(f'pm clear {P}'); subprocess.run(['bash','.github/tv/tvpref.sh'],capture_output=True); start()
+        time.sleep(8); still(True); return
     r=subprocess.run(['python3','.github/tv/drive.py',url,'stop'],capture_output=True,text=True); say('form',r.returncode,r.stdout[-200:]); still(True); snap(tag+'-form')
     for i in range(12):
         d=dump(); n=None if d is None else find(d,'^Что в плейлисте',20)
