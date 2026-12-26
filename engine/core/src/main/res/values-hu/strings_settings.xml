@@ -1316,8 +1316,8 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> másodperc</item>
     </plurals>
     <string name="settings_design">Megjelenés</string>
-    <string name="settings_design_description">A csatornák és a lejátszó megjelenése. A DRM egyszerű lista a kép fölött, visszatérni a menüjéből lehet.</string>
-    <string name="settings_design_failed">A DRM megjelenés nem nyílt meg, a SkMate aktív</string>
+    <string name="settings_design_description">A csatornák és a lejátszó megjelenése. A SkMate Lite egyszerű lista a kép fölött, visszatérni a menüjéből lehet.</string>
+    <string name="settings_design_failed">A SkMate Lite megjelenés nem nyílt meg, a SkMate aktív</string>
     <string name="settings_live_layout">Élő TV elrendezése</string>
     <string name="settings_live_layout_description">Kategóriák lenyíló panelen vagy mindig a képernyőn</string>
     <string name="settings_live_layout_stage">Színpad</string>

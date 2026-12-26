@@ -9,7 +9,7 @@
     <string name="brand_wordmark_second" translatable="false">MATE</string>
     <string name="app_name" translatable="false">SkMate IPTV</string>
     <string name="settings_design_skmate" translatable="false">SkMate</string>
-    <string name="settings_design_drm" translatable="false">DRM</string>
+    <string name="settings_design_drm" translatable="false">SkMate Lite</string>
     <string name="settings_player_exoplayer" translatable="false">ExoPlayer</string>
     <string name="settings_player_mpv" translatable="false">mpv</string>
     <string name="settings_degree_celsius" translatable="false">°C</string>
