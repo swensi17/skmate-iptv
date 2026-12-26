@@ -15,6 +15,12 @@ async function one(set) {
       if (!drm) for (let i = 0; i < 4 && !/Канал \d/.test(await a.ev("document.activeElement.textContent||''")); i++) { await a.key("ArrowRight"); await sleep(600); }
       await a.key("Enter"); await sleep(3000); if (!drm) { await a.key("Enter"); await sleep(1500); }
     }
+    if (/prog/.test(no)) { // «Программа» одного канала с архивом: открыть, дождаться передач, закрыть
+      await a.key("ArrowDown"); await sleep(300); await a.key("ArrowDown"); await sleep(300); await a.key("ArrowDown"); await sleep(500);
+      for (const type of ["rawKeyDown", "keyUp"]) await a.send("Input.dispatchKeyEvent", { type, key: "Unidentified", windowsVirtualKeyCode: 403 }); await sleep(6000);
+      res.prog = await a.ev(`document.querySelector(".drm").innerText.slice(0,300)`); console.log(set, "PROG", JSON.stringify(res.prog)); await a.shot(`out/${set.replace(/:/g, "-")}-prog.jpg`); if (!/Программа/.test(res.prog)) { bad++; res.BAD = "программа не открылась"; }
+      await a.key("Escape"); await sleep(1000);
+    }
     const probe = async (at) => {
       const raw = roll(page), g0 = gpu ? roll(gpu).pss : 0; await a.send("HeapProfiler.collectGarbage"); await sleep(1500); await a.send("HeapProfiler.collectGarbage"); await sleep(1500);
       const h = await a.send("Runtime.getHeapUsage"), d = await a.send("Memory.getDOMCounters");

@@ -13,10 +13,10 @@ jobs:
     env: { LOGO: png, GUIDE: 1000 }
     strategy:
       fail-fast: false
-      max-parallel: 6
+      max-parallel: 9
       matrix:
         turn: [ 1, 2, 3 ]
-        sets: [ "new:drm:2500:0,new:drm:2500:0:views,new:drm:2500:0:small,new:drm:2500:0:short", "new:drm:2500:1,new:drm:2500:1:buf5,new:drm:2500:1:buf10,new:drm:2500:1:views+small+short+buf10" ]
+        sets: [ "new:drm:2500:0,new:drm:2500:0:views,new:drm:2500:0:small,new:drm:2500:0:short", "new:drm:2500:1,new:drm:2500:1:buf5,new:drm:2500:1:buf10,new:drm:2500:1:views+small+short+buf10", "new:drm:2500:0:past,new:drm:2500:0:past+prog" ]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
