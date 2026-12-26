@@ -28,6 +28,16 @@ try {
       const got = await a.ev(`(async function(){var w=function(ms){return new Promise(function(r){setTimeout(r,ms)})};var q=function(s){return document.querySelector(s)};if(window.__skset){window.__skset({design:"${v}"});return "hook"}return "none"})()`);
       if (got !== "hook") { console.log("no hook"); break; } await step(`${n}-${i + 1}`, 5000);
     }
+  } else if (part === "view") {
+    // The strips have to stand edge to edge with the picture, on every size of the interface.
+    const edges = async (n) => { console.log(`${tag} | ${n} | ` + await a.ev(`(function(){var v=[].slice.call(document.querySelectorAll("video")).filter(function(x){return !x.paused&&x.videoWidth})[0];if(!v)return "no picture";var r=v.getBoundingClientRect();var z=[].slice.call(document.body.children).filter(function(d){return d.getAttribute("aria-hidden")&&d.style.zIndex==="-1"}).map(function(d){var q=d.getBoundingClientRect();return [q.left,q.top,q.right,q.bottom].map(Math.round).join(",")+" "+getComputedStyle(d).backgroundColor});return "video "+[r.left,r.top,r.right,r.bottom].map(Math.round).join(",")+" | strips "+(z.join(" ; ")||"none")+" | "+document.documentElement.className+" | hole "+(getComputedStyle(document.documentElement,"::before").display)})()`)); await a.shot(`out/${tag}-${n}.jpg`); };
+    await a.key("Enter"); await sleep(4500); await edges("list"); await click("[data-focus='nav-guide']"); await sleep(4500); await edges("guide"); await a.key("ArrowDown"); await sleep(4000); await edges("guide-next");
+    await a.key("Enter"); await sleep(3500); await edges("full"); await a.key("Escape"); await sleep(1500); await a.key("Escape"); await sleep(3000); await edges("back");
+  } else if (part === "multi") {
+    await a.key("Enter"); await sleep(2500); if (!/^19\d\d:/.test(await vid())) await a.key("Enter"); await sleep(4000);
+    const txt = () => a.ev(`document.body.innerText.replace(/\\s+/g," ").slice(0,600)`);
+    await a.key("ArrowDown"); await sleep(1200); console.log(`${tag} | bar | ${await a.ev(`[].slice.call(document.querySelectorAll("[data-focus]")).map(function(e){return e.getAttribute("data-focus")}).filter(function(x){return /^pl-|^tb-|multi/.test(x)}).join(" ")`)}`);
+    console.log(`${tag} | multi button | ${await a.ev(`(function(){var e=[].slice.call(document.querySelectorAll("button,[data-focus]")).filter(function(x){return /ультиэкран/i.test((x.getAttribute("aria-label")||"")+x.textContent)}).pop();if(!e)return false;e.focus();e.click();return e.getAttribute("data-focus")})()`)}`); await sleep(1200); await a.shot(`out/${tag}-multi.jpg`); console.log(`${tag} | text | ${await txt()}`);
   } else if (part === "limit") {
     await a.key("Enter"); await sleep(2500); if (!/^19\d\d:/.test(await vid())) await a.key("Enter"); await step("full");
     TV.o.refuse = true; await step("refused-60s", 60000); TV.o.refuse = false; await step("allowed", 25000);
