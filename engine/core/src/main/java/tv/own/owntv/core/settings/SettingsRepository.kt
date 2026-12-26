@@ -460,6 +460,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val PLAYER_INFO_TEXT = intPreferencesKey("player_info_text")
         val PLAYER_PANEL_COLUMNS = booleanPreferencesKey("player_panel_columns")
         val PLAYER_PANEL_DWELL = booleanPreferencesKey("player_panel_dwell")
+        val OK_IN_WINDOW = booleanPreferencesKey("ok_in_window")
         val FESTIVE = booleanPreferencesKey("festive_decor_281")
         val LIST_LOGO_SCALE = intPreferencesKey("list_logo_scale")
         val LOGO_SOURCE = stringPreferencesKey("channel_logo_source")
@@ -2839,6 +2840,16 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     /** The channel list over the player switches the picture to the row the cursor rests on (3-2-1); off, only OK does. */
     val playerPanelDwell: Flow<Boolean> = prefsFlow { it[Keys.PLAYER_PANEL_DWELL] ?: false }
 
+    /**
+     * OK on a channel of a list: true, it plays in the small window beside the list and the second OK opens it full
+     * screen; false, full screen at once. Null until chosen (see `okShowsInWindow`).
+     */
+    val okInWindow: Flow<Boolean?> = prefsFlow { it[Keys.OK_IN_WINDOW] }
+
+    suspend fun setOkInWindow(inWindow: Boolean) {
+        context.dataStore.edit { it[Keys.OK_IN_WINDOW] = inWindow }
+    }
+
     /** New Year snow on the channels screen, in its season: off unless switched on. A new key, so an old "on" is dropped once. */
     val festiveDecor: Flow<Boolean> = prefsFlow { it[Keys.FESTIVE] ?: false }
 
@@ -3566,7 +3577,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             Keys.INFO_HIDE_SECS)
         val bools = listOf(
             Keys.GUIDE_SHOW_EMPTY, Keys.GUIDE_PREVIEW, Keys.ADULT_LOCK,
-            Keys.LIVE_PREVIEW, Keys.LIVE_PREVIEW_AUDIO, Keys.LIVE_PREVIEW_AUDIO_SET, Keys.PROGRAMME_POSTERS, Keys.SEEK_POSTER, Keys.CAT_ALL, Keys.CAT_RECENT, Keys.CAT_ARCHIVE, Keys.HERO_PREVIEW, Keys.PREFER_SDR, Keys.AUTO_FRAME_RATE, Keys.AFR_MATCH_RESOLUTION, Keys.AUTO_FRAME_RATE_PROMPTED, Keys.PLAYER_CLOCK, Keys.PLAYER_RECENTS, Keys.PLAYER_CORNER_CLOCK, Keys.PLAYER_GLASS_PANEL, Keys.CHANNEL_SPINNER, Keys.PLAYER_ABOUT, Keys.PLAYER_STREAM_FACTS, Keys.PLAYER_PROGRAMME_FIRST, Keys.PLAYER_PANEL_COLUMNS, Keys.PLAYER_PANEL_DWELL, Keys.FESTIVE, Keys.ANDROID_TV_HOME, Keys.HW_DECODING, Keys.SOFTWARE_DECODE_ABOVE_1080P,
+            Keys.LIVE_PREVIEW, Keys.OK_IN_WINDOW, Keys.LIVE_PREVIEW_AUDIO, Keys.LIVE_PREVIEW_AUDIO_SET, Keys.PROGRAMME_POSTERS, Keys.SEEK_POSTER, Keys.CAT_ALL, Keys.CAT_RECENT, Keys.CAT_ARCHIVE, Keys.HERO_PREVIEW, Keys.PREFER_SDR, Keys.AUTO_FRAME_RATE, Keys.AFR_MATCH_RESOLUTION, Keys.AUTO_FRAME_RATE_PROMPTED, Keys.PLAYER_CLOCK, Keys.PLAYER_RECENTS, Keys.PLAYER_CORNER_CLOCK, Keys.PLAYER_GLASS_PANEL, Keys.CHANNEL_SPINNER, Keys.PLAYER_ABOUT, Keys.PLAYER_STREAM_FACTS, Keys.PLAYER_PROGRAMME_FIRST, Keys.PLAYER_PANEL_COLUMNS, Keys.PLAYER_PANEL_DWELL, Keys.FESTIVE, Keys.ANDROID_TV_HOME, Keys.HW_DECODING, Keys.SOFTWARE_DECODE_ABOVE_1080P,
             Keys.VOD_PREFER_EXO, Keys.MEASURED_STREAM_STATS, Keys.DETAILED_DIAGNOSTICS, Keys.DIRECT_TUNE, Keys.CYCLIC_SCROLL, Keys.LIVE_LEFT_RIGHT_REWINDS, Keys.EXTERNAL_PLAYER,
             Keys.EXTERNAL_PLAYER_LIVE, Keys.EXTERNAL_PLAYER_MOVIES, Keys.EXTERNAL_PLAYER_SERIES, Keys.UPDATE_CHECK_ON_START, Keys.CLOSE_ON_SLEEP, Keys.SURROUND_SOUND, Keys.AUTO_PLAY_NEXT, Keys.PROXY_ENABLED,
             Keys.WEATHER_ENABLED, Keys.WEATHER_FAHRENHEIT, Keys.RESUME_LAST_CHANNEL, Keys.METADATA_ENABLED, Keys.CH_NAV_ENABLED,

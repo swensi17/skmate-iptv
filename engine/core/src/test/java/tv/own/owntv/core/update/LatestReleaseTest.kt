@@ -122,6 +122,8 @@ class LatestReleaseTest {
         val found = ReleasePages(client(answers), repo).list(ReleaseAbi.ARM, pages = 5)
         assertEquals(listOf("2.9.21", "2.9.20", "2.9.19"), found.map { it.version })
         assertTrue(found.all { it.fromPage && it.sha256 == null })
+        val cut = ReleasePages(client(answers - "$home.atom?after=v2.9.20"), repo).list(ReleaseAbi.ARM, pages = 5)
+        assertEquals(listOf("2.9.21", "2.9.20"), cut.map { it.version })
         assertEquals(1_798_304_720_000L, found.first().publishedAtMs)
         val kept = AppRelease("2.9.20", 1L, "u", 42L, sum)
         val joined = ReleaseList.joined(listOf(kept), found)

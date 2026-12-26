@@ -767,7 +767,7 @@
     <!-- Translators: Hidden keyword bag for the Channel numbers settings. 'lcn' is Logical Channel Number. Translate as individual search terms. -->
     <string name="settings_search_keywords_channel_numbers">channel number direct tune type digits keypad numeric zap lcn</string>
     <!-- Translators: Hidden keyword bag for the Mini-player settings. 'pip' is Picture-in-Picture. Translate as individual search terms. -->
-    <string name="settings_search_keywords_mini">docked pip miniplayer size position scale percent corner move turn off disable hide</string>
+    <string name="settings_search_keywords_mini">preview small window docked pip miniplayer size position scale percent corner move turn off disable hide</string>
     <!-- Translators: Hidden keyword bag for the Prefer SDR setting. Translate as individual search terms. -->
     <string name="settings_search_keywords_prefer_sdr">hdr sdr standard dynamic range washed out dark picture</string>
     <!-- Translators: Hidden keyword bag for the Auto frame rate settings. 'afr' is Auto Frame Rate. Translate as individual search terms. -->
@@ -2099,7 +2099,7 @@
     <string name="settings_mini_player_style_description">How playback follows you while you browse</string>
     <!-- Translators: Option for the row above. A small video window the user drags around the screen. -->
     <string name="settings_mini_player_style_floating">Floating window</string>
-    <string name="settings_mini_player_off_hint">Off: the video stops when you leave the full-screen player</string>
+    <string name="settings_mini_player_off_hint">Off: the video stops when you leave the full-screen player. To have OK play a channel in the small window beside the list first, choose that in “OK on a channel”.</string>
     <string name="settings_channel_spinner">Loading circle</string>
     <string name="settings_channel_spinner_description">A turning circle while a channel opens. When off, it appears only if the channel takes long</string>
     <!-- Translators: Option for the row above. A fixed bar just above the navigation tabs. -->
@@ -3539,6 +3539,14 @@
     <string name="settings_part_guide_look">How the guide looks</string>
     <string name="settings_player_panel_dwell">Switch channels in the list by itself</string>
     <string name="settings_player_panel_dwell_description">In the list over the player a channel plays after a 3-2-1 countdown, on Your channels at once in the pane. Off: scrolling switches nothing, a channel plays only on OK.</string>
+    <!-- Translators: Setting: what the OK button does first on a channel of a list. -->
+    <string name="settings_ok_on_channel">OK on a channel</string>
+    <!-- Translators: Explains the setting "OK on a channel". The words in quotes are its value settings_ok_on_channel_window. -->
+    <string name="settings_ok_on_channel_description">“First in the small window”: the first OK plays the channel in the window beside the list, the second opens it full screen. It works in the list over the player too.</string>
+    <!-- Translators: Value of "OK on a channel": the channel opens full screen at once. -->
+    <string name="settings_ok_on_channel_full">Full screen at once</string>
+    <!-- Translators: Value of "OK on a channel": the channel plays in the small window beside the list first. -->
+    <string name="settings_ok_on_channel_window">First in the small window</string>
     <string name="settings_festive">New Year decoration</string>
     <string name="settings_festive_description">Snow on the channels screen from 25 November to 14 January</string>
     <string name="settings_adult_change_pin">Change the 18+ PIN</string>

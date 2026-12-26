@@ -1380,6 +1380,7 @@ fun SettingsScreen(
         val videoKeywords = stringResource(R.string.settings_search_keywords_video)
         // Volume, audio sync and audio language: "lip sync" or "loud" is what someone types for these.
         val audioKeywords = stringResource(R.string.settings_search_keywords_audio)
+        val okOnChannelKeywords = stringResource(R.string.settings_search_keywords_mini)
         fun jumpTo(ref: tv.own.owntv.features.settings.VideoQuickRef): () -> Unit = { lastTab = null; jumpVideo(ref.key, false) }
         val videoEntries = tv.own.owntv.features.settings.VIDEO_QUICK_ROWS
             .filterNot { it.key in bespokeVideoKeys }
@@ -1397,6 +1398,8 @@ fun SettingsScreen(
                         // Who looks for it has an amplifier in mind, not a volume.
                         ref.key == "vp_passthrough" -> stringResource(R.string.settings_search_keywords_surround)
                         ref.key == "vp_audio_lang" -> audioKeywords
+                        // Looked for as a mini player or a preview: they are named the same in talk.
+                        ref.key == "vp_ok_in_window" -> okOnChannelKeywords
                         ref.section == tv.own.owntv.features.settings.SECTION_SOUND -> audioKeywords
                         else -> videoKeywords
                     },

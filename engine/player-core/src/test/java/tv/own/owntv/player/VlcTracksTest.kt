@@ -3,6 +3,7 @@ package tv.own.owntv.player
 import java.lang.reflect.Proxy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.videolan.libvlc.Media
 import org.videolan.libvlc.interfaces.IMedia
@@ -24,16 +25,26 @@ class VlcTracksTest {
         } as IMedia
     }
 
-    private fun ac3(id: Int) = IMedia.AudioTrack("A52 Audio (aka AC3)", "a52 ", 0, id, 0, 0, 0, "rus", null, 6, 48_000)
+    private fun sound(id: Int, codec: String, channels: Int) =
+        IMedia.AudioTrack(codec, "", 0, id, 0, 0, 0, "rus", null, channels, 48_000)
+
+    /** Media counts its tracks from zero, whatever numbers the stream (and the player's own list) gives them. */
+    private val both = listOf(sound(1, "A52 Audio (aka AC3)", 6), sound(2, "MPEG AAC Audio", 2))
 
     @Test
     fun `sounds found after the first read are there`() {
         val stream = Stream()
         assertEquals(0, stream.media.trackCount)
-        stream.tracks = listOf(ac3(257), ac3(258))
-        val sounds = VlcTracks.sounds(stream.media) { stream.kept = null }
-        assertEquals(listOf(257, 258), sounds.map { it.id })
-        assertEquals("5.1 · Dolby Digital", VlcTracks.detail(sounds, 258))
+        stream.tracks = both
+        assertEquals(both, VlcTracks.sounds(stream.media) { stream.kept = null })
+    }
+
+    @Test
+    fun `each sound of the player's list is described by its place`() {
+        val details = VlcTracks.details(both, listed = 2)
+        assertEquals("5.1 · Dolby Digital", details[0])
+        assertTrue(details[1].orEmpty().endsWith("AAC"))
+        assertEquals(listOf(null, null, null), VlcTracks.details(both, listed = 3))
     }
 
     @Test

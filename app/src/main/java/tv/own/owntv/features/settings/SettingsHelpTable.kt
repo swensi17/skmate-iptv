@@ -109,7 +109,7 @@ internal val SETTING_BARE: Set<String> = setOf(
     "vp_hw", "vp_sw_above_1080p", "vp_live_preview", "vp_preview_audio", "vp_channel_numbers",
     "vp_corner_clock", "vp_glass_panel", "vp_programme_first",
     "vp_list_programme_first", "vp_about", "vp_stream_facts", "vp_channel_spinner", "vp_info_text",
-    "vp_recents", "vp_panel_columns", "vp_panel_dwell",
+    "vp_recents", "vp_panel_columns", "vp_panel_dwell", "vp_ok_in_window",
     "vp_cyclic_scroll", "vp_seek_poster", "vp_multiview", "vp_volume_leveling", "vp_audio_sync",
 )
 
@@ -193,6 +193,7 @@ internal val SETTING_HELP: Map<String, Int> = mapOf(
     "vp_recents" to R.string.settings_player_recents_description,
     "vp_panel_columns" to R.string.settings_player_panel_columns_description,
     "vp_panel_dwell" to R.string.settings_player_panel_dwell_description,
+    "vp_ok_in_window" to R.string.settings_ok_on_channel_description,
     "vp_seek_step" to R.string.settings_help_seek_step,
     "vp_resume" to R.string.settings_help_resume,
     "vp_mini" to R.string.settings_help_mini,

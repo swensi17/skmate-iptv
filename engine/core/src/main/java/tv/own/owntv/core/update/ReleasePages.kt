@@ -43,7 +43,13 @@ internal class ReleasePages(client: OkHttpClient, repo: String) {
         val found = mutableListOf<AppRelease>()
         var next = "$home.atom"
         repeat(pages) {
-            val some = ENTRY.findAll(text(next).orEmpty()).mapNotNull { entry ->
+            val feed = try {
+                text(next)
+            } catch (e: IOException) {
+                // A later page that does not come leaves the versions read so far.
+                if (found.isEmpty()) throw e else return found
+            }
+            val some = ENTRY.findAll(feed.orEmpty()).mapNotNull { entry ->
                 val (tag, day) = entry.destructured
                 versionOf(tag)?.let { version ->
                     val url = "$home/download/v$version/${nameOf(version, abi)}"

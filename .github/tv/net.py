@@ -53,7 +53,7 @@ def update():
     m=sh(f'sha256sum {D}/files/updates/*.apk').split(' ')[0]; ok('update: it is the published file',bool(m) and m+'  SkMate-IPTV-v2.9.21-x86_64.apk' in sums,m[:12])
     hosts('api.github.com','github.com'); at=sh(f'cat {D}/files/update-answer.json')[:40]; start(); a=see('^Установить',60); snap('up-again'); ok('update: the next start asks nobody',bool(a) and sh(f'cat {D}/files/update-answer.json')[:40]==at,a)
 def versions():
-    hosts('api.github.com'); sh(f'pm grant {P} android.permission.WRITE_EXTERNAL_STORAGE'); store('update_check_on_start',0); start()
+    hosts('api.github.com'); sh(f'pm grant {P} android.permission.WRITE_EXTERNAL_STORAGE'); start(); key(4,wait=2) if see('^Обновить сейчас',6) else None
     if not goto(SET): ok('versions: settings',False); return
     key(*[19]*15,wait=.3)
     for want in ('Приложение','Другие версии'):

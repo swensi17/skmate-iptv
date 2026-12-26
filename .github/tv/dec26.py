@@ -259,7 +259,7 @@ def archline():
             x=label(n).strip('|')
             if re.fullmatch('\u2212?\\d+:\\d\\d(:\\d\\d)?',x): o.append((x,box(n)))
         say(tag,o); return o
-    full(); key(23,wait=1); a=times('al-live'); left=[b for x,b in a if '\u2212' in x]; ok('live: to go stands at the right end',bool(left) and left[0][0]>1500,a)
+    full(); key(23,wait=1); a=times('al-live'); a=a or (key(23,wait=1),times('al-live2'))[1]; left=[b for x,b in a if '\u2212' in x]; ok('live: to go stands at the right end',bool(left) and left[0][0]>1500,a)
     store('live_keys','LEFT=REWIND,RIGHT=FORWARD'); full(); key(*[21]*8,wait=1); time.sleep(14); key(23,wait=1); b=times('al-archive'); b=b or (key(23,wait=1),times('al-archive2'))[1]; left=[c for x,c in b if '\u2212' in x]; ok('archive: both times are together on the left',bool(left) and left[0][2]<600,b); store('live_keys','')
 if __name__=='__main__':
     still(True); sh('wm size 1920x1080; wm density 285'); zoom(112); want=sys.argv[1].split(',') if len(sys.argv)>1 else ['archive','lists','moves','menus','minis','corner','films','search','exits','sorts']

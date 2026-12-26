@@ -27,7 +27,11 @@ internal object VlcTracks {
         return (0 until media.trackCount).mapNotNull { media.getTrack(it) as? IMedia.AudioTrack }
     }
 
-    /** The line under a sound's name in the menu: libVLC's list of sounds names them, its Media knows what they are. */
-    fun detail(sounds: List<IMedia.AudioTrack>, id: Int): String? =
-        sounds.firstOrNull { it.id == id }?.let { SoundTrackText.detail(it.codec, it.channels) }
+    /**
+     * The line under each of the [listed] sounds of the menu: the player's list names them, its Media knows what they
+     * are. The two number them differently (the player by the stream's own numbers, Media by a counter), only the order
+     * is one; where their lengths differ no sound is described by another one's words.
+     */
+    fun details(sounds: List<IMedia.AudioTrack>, listed: Int): List<String?> =
+        if (sounds.size == listed) sounds.map { SoundTrackText.detail(it.codec, it.channels) } else List(listed) { null }
 }

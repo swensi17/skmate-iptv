@@ -354,7 +354,7 @@
     <string name="settings_search_keywords_sound">звук прямой эфир предпросмотр</string>
     <string name="settings_search_keywords_audio">громкость громко тихо синхронизация губ задержка звуковая дорожка язык</string>
     <string name="settings_search_keywords_channel_numbers">канал номер прямой переход ввод цифры клавиатура числовой переключение lcn</string>
-    <string name="settings_search_keywords_mini">закреплённый PiP мини-плеер размер положение масштаб проценты угол перемещение выключить отключить убрать</string>
+    <string name="settings_search_keywords_mini">превью маленькое окно закреплённый PiP мини-плеер размер положение масштаб проценты угол перемещение выключить отключить убрать</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr стандартный динамический диапазон блёклое тёмное изображение</string>
     <string name="settings_search_keywords_afr">AFR частота обновления Гц рывки 24кадр/с 25кадр/с 50Гц 60Гц режим экрана согласование</string>
     <string name="settings_search_keywords_surround">dolby DTS 5.1 7.1 ресивер звук passthrough bitstream ac3 hdmi усилитель саундбар пробросить</string>
@@ -1161,7 +1161,7 @@
     <string name="settings_gesture_sensitivity">Чувствительность жестов</string>
     <string name="settings_mini_player_style_description">Как воспроизведение следует за вами при просмотре списков</string>
     <string name="settings_mini_player_style_floating">Плавающее окно</string>
-    <string name="settings_mini_player_off_hint">Выключен: видео останавливается, когда вы уходите с полного экрана</string>
+    <string name="settings_mini_player_off_hint">Выключен: видео останавливается, когда вы уходите с полного экрана. Чтобы канал по OK сначала играл в маленьком окне рядом со списком, выберите это в строке «OK на канале».</string>
     <string name="settings_channel_spinner">Кружок загрузки</string>
     <string name="settings_channel_spinner_description">Крутится, пока канал открывается. Если выключить, появится, только когда канал открывается долго</string>
     <string name="settings_mini_player_style_docked">Закреплённая панель</string>
@@ -2128,6 +2128,10 @@
     <string name="settings_part_guide_look">Вид программы</string>
     <string name="settings_player_panel_dwell">Автопереключение канала в списке</string>
     <string name="settings_player_panel_dwell_description">В списке поверх плеера канал включается после отсчёта 3-2-1, на экране «Ваши каналы» сразу в окне справа. Выключено: при листании ничего не переключается, канал включается только по OK.</string>
+    <string name="settings_ok_on_channel">OK на канале</string>
+    <string name="settings_ok_on_channel_description">«Сначала в маленьком окне»: первый OK включает канал в окне рядом со списком, второй открывает его на весь экран. Работает и в списке поверх плеера.</string>
+    <string name="settings_ok_on_channel_full">Сразу на весь экран</string>
+    <string name="settings_ok_on_channel_window">Сначала в маленьком окне</string>
     <string name="settings_festive">Новогоднее оформление</string>
     <string name="settings_festive_description">Снежинки на экране каналов с 25 ноября по 14 января</string>
     <string name="settings_adult_change_pin">Сменить PIN 18+</string>

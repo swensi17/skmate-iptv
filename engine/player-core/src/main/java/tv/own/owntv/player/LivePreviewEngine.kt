@@ -1110,8 +1110,9 @@ class LivePreviewEngine(
     private fun vlcAudioTracks(p: MediaPlayer, sounds: List<IMedia.AudioTrack>): List<TrackOption> {
         val listed = p.audioTracks?.filter { it.id >= 0 }.orEmpty()
         val names = SoundTrackText.distinct(listed.map { it.name })
+        val details = VlcTracks.details(sounds, listed.size)
         return listed.mapIndexed { i, t ->
-            TrackOption(names[i], t.id, t.id == p.audioTrack, typeIndex = i, detail = VlcTracks.detail(sounds, t.id))
+            TrackOption(names[i], t.id, t.id == p.audioTrack, typeIndex = i, detail = details[i])
         }
     }
 
