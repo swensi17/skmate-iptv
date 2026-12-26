@@ -126,11 +126,6 @@ internal val LocalRowsArea = compositionLocalOf<RowsArea?> { null }
 internal fun Modifier.wholeRow(): Modifier {
     val area = LocalRowsArea.current ?: return this
     val place = rememberRowPlace(area)
-    val card = LocalCardGround.current
-    DisposableEffect(place, card) {
-        card?.rows?.add(place)
-        onDispose { card?.rows?.remove(place) }
-    }
     val cut by remember(place) { derivedStateOf { place.cut } }
     val shown by animateFloatAsState(if (cut) 0f else 1f, area.hiding())
     return onGloballyPositioned(place::placed).graphicsLayer { alpha = shown }.then(if (cut) Modifier.pointerInput(Unit) { ignoreTaps() } else Modifier)

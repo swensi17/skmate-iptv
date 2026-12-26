@@ -27,14 +27,6 @@ internal fun List<RowSpan>.restBy(window: Float, end: Boolean = false): Float {
     return if (-cut.start > cut.size * HALF) cut.end else cut.start
 }
 
-/** From the first whole row in sight to the last one, null when there is none. The ground goes no further. */
-internal fun List<RowSpan>.wholeIn(window: Float): RowSpan? {
-    val whole = filter { !it.isCut(window) && it.size > 0f && it.end > SLACK_PX && it.start < window - SLACK_PX }
-    if (whole.isEmpty()) return null
-    val start = whole.minOf { it.start }
-    return RowSpan(start, whole.maxOf { it.end } - start)
-}
-
 /**
  * The part of a text to draw when it is longer than its window: from the first whole line to the last one, in
  * the text's own coordinates. [bottoms] are the lower edges of its lines, [start] is where the text begins.
