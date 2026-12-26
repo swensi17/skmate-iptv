@@ -53,6 +53,7 @@ export const nl: Record<keyof typeof en, string> = {
   phoneScanHint: "Richt de camera van je telefoon op de QR-code",
   phoneGetting: "Code ophalen…",
   phoneNoLink: "De tv kon de codeserver niet bereiken. Controleer het internet en probeer het opnieuw. Je kunt de link ook hier typen: ‘{add}’. Typen gaat makkelijker op je telefoon, met LG ThinQ of SmartThings.",
+  phoneNoServer: "De codeserver is niet bereikbaar vanaf je netwerk. De tv blijft het proberen. Je kunt de link ook hier typen: ‘{add}’. Typen gaat makkelijker op je telefoon, met LG ThinQ of SmartThings.",
   phoneFromPc: "Vanaf een computer: skmate.uz/add, de code en de sleutel",
   pasteLink: "Gekopieerde link plakken",
   pasteNone: "Er staat geen link op het klembord",

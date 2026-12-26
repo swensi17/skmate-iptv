@@ -53,6 +53,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   phoneScanHint: "用手机摄像头对准二维码",
   phoneGetting: "正在获取代码…",
   phoneNoLink: "电视无法连接代码服务器。请检查网络后重试。也可以在此输入链接：“{add}”。用手机上的 LG ThinQ 或 SmartThings 应用输入更方便。",
+  phoneNoServer: "您的网络无法访问代码服务器。电视会继续尝试。也可以在此输入链接：“{add}”。用手机上的 LG ThinQ 或 SmartThings 应用输入更方便。",
   phoneFromPc: "从电脑：skmate.uz/add，代码和密钥",
   pasteLink: "粘贴复制的链接",
   pasteNone: "剪贴板中没有链接",

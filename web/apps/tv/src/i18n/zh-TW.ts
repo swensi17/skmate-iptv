@@ -53,6 +53,7 @@ export const zhTW: Record<keyof typeof en, string> = {
   phoneScanHint: "用手機相機對準 QR 碼",
   phoneGetting: "正在取得代碼…",
   phoneNoLink: "電視無法連線到代碼伺服器。請檢查網路後再試一次。也可以在這裡輸入連結：「{add}」。用手機上的 LG ThinQ 或 SmartThings 應用程式輸入更方便。",
+  phoneNoServer: "您的網路無法連線到代碼伺服器。電視會繼續嘗試。也可以在這裡輸入連結：「{add}」。用手機上的 LG ThinQ 或 SmartThings 應用程式輸入更方便。",
   phoneFromPc: "從電腦：skmate.uz/add，代碼和金鑰",
   pasteLink: "貼上複製的連結",
   pasteNone: "剪貼簿中沒有連結",

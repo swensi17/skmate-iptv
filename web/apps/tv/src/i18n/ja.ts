@@ -53,6 +53,7 @@ export const ja: Record<keyof typeof en, string> = {
   phoneScanHint: "スマホのカメラをQRコードに向けてください",
   phoneGetting: "コードを取得しています…",
   phoneNoLink: "テレビがコードサーバーに接続できませんでした。インターネットを確認して、もう一度お試しください。リンクは「{add}」からここでも入力できます。LG ThinQ や SmartThings アプリを使うとスマホから楽に入力できます。",
+  phoneNoServer: "お使いのネットワークからコードサーバーに接続できません。テレビは接続を試み続けます。リンクは「{add}」からここでも入力できます。LG ThinQ や SmartThings アプリを使うとスマホから楽に入力できます。",
   phoneFromPc: "パソコンから：skmate.uz/add、コードとキー",
   pasteLink: "コピーしたリンクを貼り付け",
   pasteNone: "クリップボードにリンクがありません",

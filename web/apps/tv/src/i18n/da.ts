@@ -53,6 +53,7 @@ export const da: Record<keyof typeof en, string> = {
   phoneScanHint: "Ret telefonens kamera mod QR-koden",
   phoneGetting: "Henter koden…",
   phoneNoLink: "Tv'et kunne ikke nå kodeserveren. Tjek internettet, og prøv igen. Du kan også skrive linket her: »{add}«. Det er lettere at skrive fra telefonen, i LG ThinQ eller SmartThings.",
+  phoneNoServer: "Kodeserveren kan ikke nås på dit netværk. Tv'et bliver ved med at prøve. Du kan også skrive linket her: »{add}«. Det er lettere at skrive fra telefonen, i LG ThinQ eller SmartThings.",
   phoneFromPc: "Fra en computer: skmate.uz/add, koden og nøglen",
   pasteLink: "Indsæt det kopierede link",
   pasteNone: "Der er intet link i udklipsholderen",

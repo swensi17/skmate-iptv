@@ -53,6 +53,7 @@ export const ko: Record<keyof typeof en, string> = {
   phoneScanHint: "휴대폰 카메라를 QR 코드에 대세요",
   phoneGetting: "코드를 받는 중…",
   phoneNoLink: "TV가 코드 서버에 연결하지 못했습니다. 인터넷을 확인하고 다시 시도하세요. 링크는 여기서도 입력할 수 있습니다: ‘{add}’. LG ThinQ나 SmartThings 앱으로 휴대폰에서 입력하면 더 편합니다.",
+  phoneNoServer: "사용 중인 네트워크에서 코드 서버에 연결할 수 없습니다. TV가 계속 시도합니다. 링크는 여기서도 입력할 수 있습니다: ‘{add}’. LG ThinQ나 SmartThings 앱으로 휴대폰에서 입력하면 더 편합니다.",
   phoneFromPc: "컴퓨터에서: skmate.uz/add, 코드와 키",
   pasteLink: "복사한 링크 붙여넣기",
   pasteNone: "클립보드에 링크가 없습니다",
