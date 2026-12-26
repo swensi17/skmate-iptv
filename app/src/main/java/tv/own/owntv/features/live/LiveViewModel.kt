@@ -1702,6 +1702,9 @@ class LiveViewModel(
     /** Load channels for a category picked in the browser into the zap list. */
     fun loadChannelsForCategory(key: LiveKey, keepOpen: Boolean = false) {
         val close = { if (!keepOpen) _showCategoryBrowser.value = false }
+    /** The player's channel list opens, or closes with nothing picked: it is the list of the channel on screen. */
+    fun listOfPlaying() = zapList.backToPlaying(_previewChannel.value)
+
         when (key) {
             is LiveKey.Folder -> zapList.armForCategory(key.id, close)
             is LiveKey.Custom -> {

@@ -2426,7 +2426,7 @@ fun OwnTVShell(
                             (railHasFocus && playerMode == PlayerMode.FULLSCREEN) || menuPending,
                         onChannelUp = zap?.let { z -> { z(-1) } },
                         onChannelDown = zap?.let { z -> { z(1) } },
-                        onOpenChannelList = { showChannelList = true }
+                        onOpenChannelList = { liveVm.listOfPlaying(); showChannelList = true }
                             .takeIf { isTunedLive && zapChannels.isNotEmpty() },
                         // Live channels only, and only once Multiview is switched on: the channel on screen
                         // becomes tile 1 and the grid takes over. Everything it needs is already tuned.
