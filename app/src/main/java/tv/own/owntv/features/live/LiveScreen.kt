@@ -566,9 +566,20 @@ fun LiveScreen(
             delay(60)
             runCatching { firstItemFocus.requestFocus() }
             // Watched from another list, or too far down for the rows read so far: the list goes to it.
-            vm.returnChannel()?.takeIf { it.id == ch?.id }?.let { vm.revealChannel(it) }
+            if (ch == null) {
+                vm.returnToWatched()
+            } else {
+                vm.returnChannel()?.takeIf { it.id == ch.id }?.let { vm.revealChannel(it) }
+            }
         }
         onRestored()
+    }
+    // Opened from the menu: leaving the section stopped the channel, and with it went the row to land on.
+    LaunchedEffect(Unit) {
+        val landing = restoreFocus || previewChannel != null || vm.reveal.value != null
+        if (tv.own.owntv.features.shell.TvBoxNav && !landing) {
+            vm.returnToWatched()?.let { perCategoryChannelIds[selectedKey] = it }
+        }
     }
     // Search's "Go to channel": scroll to where the channel sits so that part of the list loads, find
     // its row by id and focus it. The list can still be the old category's for a moment, so focus is

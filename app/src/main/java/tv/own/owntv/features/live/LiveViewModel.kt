@@ -1537,6 +1537,11 @@ class LiveViewModel(
     private val previewFollows: StateFlow<Boolean> = settings.playerPanelDwell
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    init {
+        // Another viewer comes back to nothing of this one's.
+        viewModelScope.launch { ctx.map { it.profileId }.distinctUntilChanged().collect { watchedFull = null } }
+    }
+
     /** Full screen closed on a live channel: it is the one to come back to. */
     fun leftFullscreen() { watchedFull = _previewChannel.value ?: watchedFull }
 
@@ -1547,15 +1552,20 @@ class LiveViewModel(
 
     /**
      * Puts the list and the cursor on [channel]: in the list on screen when it is there, else in the one it was
-     * watched from, its own group or all channels. False when none of them holds it.
+     * watched from, its own group or all channels. False when none of them holds it, or the list on screen does not
+     * and it is to stay ([stay]).
      */
-    suspend fun revealChannel(channel: ChannelEntity): Boolean {
+    suspend fun revealChannel(channel: ChannelEntity, stay: Boolean = false): Boolean {
         val opened = _selected.value to _search.value.trim()
         val group = channel.categoryId?.let { id ->
             LiveKey.Folder(railFolderId(mergedFolders.value, id))
         }
-        val others = if (lockedKey == null) listOfNotNull(zapList.key.value, group, LiveKey.All) else emptyList()
-        val lists = listOf(opened) + (listOf(opened.first) + others).map { it to "" }
+        val others = when {
+            stay -> emptyList()
+            lockedKey != null -> listOf(opened.first)
+            else -> listOfNotNull(opened.first, zapList.key.value, group, LiveKey.All)
+        }
+        val lists = listOf(opened) + others.map { it to "" }
         val rules = settledRules()
         val found = lists.distinct().filter { isListed(channel, rules, it.first) }.firstNotNullOfOrNull { (key, query) ->
             val here = opened == (key to query)
@@ -1570,6 +1580,15 @@ class LiveViewModel(
             _reveal.value = reveal
         }
         return found != null
+    }
+
+    /**
+     * The channels opened again after another section, where nothing plays on: the cursor goes to the channel that
+     * was being watched, not to the top. The group on screen stays; one without that channel opens at its top.
+     */
+    fun returnToWatched(): Long? = returnChannel()?.let { watched ->
+        viewModelScope.launch { revealChannel(watched, stay = true) }
+        watched.id
     }
 
     /** [revealChannel] for a key press. */
