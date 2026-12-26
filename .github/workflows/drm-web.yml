@@ -109,3 +109,5 @@ jobs:
       - uses: actions/download-artifact@v7
         with: { pattern: "speed-*", path: in, merge-multiple: true }
       - run: node .github/t/sum.mjs
+
+# выпуск 2.9.21
