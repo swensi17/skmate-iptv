@@ -69,6 +69,7 @@ import { mayStartPlaying, startStood, START_SAFE_MS } from "./state/bootGuard";
 import { note as journalNote } from "./state/journal";
 import { warmNameIndex } from "./state/nameIndex";
 import { DrmGate } from "./drm/DrmGate";
+import { ALL_FILLED, hasSport, isShown, savedFilled, saveFilled, type Filled } from "./state/sections";
 
 type Section = "live" | "movies" | "series" | "guide" | "sport" | "search";
 const SECTIONS: readonly Section[] = ["live", "movies", "series", "guide", "sport", "search"];
@@ -90,10 +91,8 @@ const VOD_NAV: Array<[Section, StageIconName, Key]> = [
   ["movies", "movies", "sa_common_nav_movies"],
   ["series", "series", "sa_common_nav_series"],
 ];
-const navWith = (has: { movies: boolean; series: boolean }): Array<[Section, StageIconName, Key]> => {
-  const vod = VOD_NAV.filter(([id]) => (id === "movies" ? has.movies : has.series));
-  return vod.length > 0 ? [NAV[0]!, NAV[1]!, ...vod, ...NAV.slice(2)] : NAV;
-};
+const FULL_NAV = [NAV[0]!, NAV[1]!, ...VOD_NAV, ...NAV.slice(2)];
+const navWith = (has: Filled, always: boolean) => FULL_NAV.filter(([id]) => isShown(id, has, always));
 /** A second Back on the channels screen within this leaves the app (OwnTVShell.kt ExitBackWindowMs). */
 const EXIT_BACK_MS = 2000;
 /** A sleep this long means the TV was switched off: on power-on the app starts over (see the wake effect). */
@@ -510,9 +509,18 @@ export function App() {
   const vodOwn = useMemo(() => (pl.active ? vodSourceOf(pl.active.url, vodEntries, hideAdult) : null), [pl.active?.url, vodEntries, hideAdult, pl.renewed]);
   // A playlist with no films or series of its own (an M3U of channels, the author's): Films and Series are its cinema
   // channels, split by TMDB (state/cinema.ts). The visible channel list is used, so hidden and adult ones stay out.
-  const cinemaOn = useMemo(() => { if (!pl.active) return false; const k = vodKindsOf(pl.active.url, pl.channels); return !k.movies && !k.series; }, [pl.active?.url, pl.channels]);
+  const ownKinds = useMemo(() => (pl.active ? vodKindsOf(pl.active.url, pl.channels) : { movies: false, series: false }), [pl.active?.url, pl.channels]);
+  const cinemaOn = !!pl.active && !ownKinds.movies && !ownKinds.series;
   const cinema = useCinema(channels, settings, cinemaOn, section === "movies" || section === "series");
   const vod = cinemaOn ? cinema.source : vodOwn;
+  // The sections with nothing in them leave the side menu; until the list is read they are as in the last run.
+  const sport = useMemo(() => hasSport(channels), [channels]);
+  const filledOf = pl.active?.url ?? "";
+  const known = useMemo(() => savedFilled(filledOf), [filledOf]);
+  const listed = !!pl.active && pl.loaded && pl.channels.length > 0;
+  const movies = cinemaOn ? cinema.has.movies : ownKinds.movies, series = cinemaOn ? cinema.has.series : ownKinds.series;
+  const filled = useMemo<Filled>(() => (listed ? { movies, series, sport } : known ?? ALL_FILLED), [listed, movies, series, sport, known]);
+  useEffect(() => { if (listed) saveFilled(filledOf, filled); }, [listed, filledOf, filled]);
   /** A card of a cinema channel opens the channel itself; any other the film's or the show's page. */
   const openVod = (item: Movie | Show, kind: "movie" | "series") => {
     const hit = cinema.channelOf(item);
@@ -804,9 +812,7 @@ export function App() {
     setSection(view === "guide" ? "guide" : "live");
   };
   /** The menu's item of the place open now (or the gear while Settings is up): where focus lands on entering the menu. */
-  // Films and series are always in the menu (the viewer looks for them there); with none in the playlist the screen
-  // itself says so and how to add some.
-  const nav = navWith({ movies: true, series: true });
+  const nav = navWith(filled, settings.emptySections);
   const railTarget = () => (sheetRef.current ? "nav-settings" : `nav-${nav.some(([id]) => id === railSection) ? railSection : "live"}`);
   const focusRail = () => { document.querySelector<HTMLElement>(`.tb-rail [data-focus="${railTarget()}"]`)?.focus(); };
   /** Closes the menu: focus back into the screen (the channels: the open categories, else the current row). */
