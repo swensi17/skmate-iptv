@@ -104,6 +104,18 @@ export function PreviewPane(p: {
     if (pick && told) data.describe(told.id, pick).then((d) => { if (live) setPickDesc(d); });
     return () => { live = false; };
   }, [pick, told?.id]);
+  // What is on now, without its description in memory: read from the stored guide, as the guide and the player do (#5365).
+  const onNow = pick ? null : nn?.now ?? null;
+  const [stored, setStored] = useState<{ of: string; text: string } | null>(null);
+  const nowKey = channel && onNow ? `${channel.id}|${onNow.start}` : "";
+  const bare = !!onNow && !onNow.desc;
+  useEffect(() => {
+    if (!bare || !channel || !onNow || stored?.of === nowKey) return;
+    let live = true;
+    const id = setTimeout(() => { void data.describe(channel.id, onNow).then((text) => { if (live && text) setStored({ of: nowKey, text }); }); }, 250);
+    return () => { live = false; clearTimeout(id); };
+  }, [nowKey, bare, data]);
+  const nowDesc = onNow?.desc ?? (stored && stored.of === nowKey ? stored.text : undefined);
   // The stream of the preview: only for the channel the cursor is still on, after the rest; any move releases it.
   const [rested, setRested] = useState<string | null>(null);
   useEffect(() => {
@@ -201,7 +213,7 @@ export function PreviewPane(p: {
             <div class="hp-left">{timeLeftText(nn.now.stop, now)}</div>
             {/* The archive by day lives behind ▶: a channel that has one says so, or nobody finds it (2.6.2). */}
             {(channel?.catchupDays ?? 0) > 0 ? <div class="hp-hint">{t("homeArchiveDays")}</div> : null}
-            {nn.now.desc ? <div class="hp-desc"><ProgDetails prefix="hp" text={nn.now.desc} onLeave={p.onCardLeave} /></div> : null}
+            {nowDesc ? <div class="hp-desc"><ProgDetails prefix="hp" text={nowDesc} onLeave={p.onCardLeave} /></div> : null}
           </>
         ) : null}
         {channel && upcoming.length > 0 ? (
