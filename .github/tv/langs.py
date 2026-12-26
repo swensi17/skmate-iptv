@@ -1,0 +1,31 @@
+# The words on the same screens in several languages, on the published apk and on the new one: they must be the same.
+from dec26 import *
+import dec26
+T={'de':('de-DE','de-DE'),'ar':('ar','en-US'),'hi':('hi','ru-RU'),'pt-rPT':('pt-PT','en-US'),'es-rUS':('es-US','en-US'),'zh-rTW':('zh-TW','en-US'),'pl':('pl','ru-RU'),'device-fr':('','fr-FR'),'ru':('ru','en-US'),'en':('en-US','ru-RU')}
+D=f'/data/data/{P}'
+def words():
+    for i in range(4):
+        r=dump()
+        if r is not None: break
+        time.sleep(2)
+    t=[] if r is None else [x for n in r.iter('node') for x in label(n).split('|') if x.strip()]
+    return [x for x in t if not re.search(r'\d\d:\d\d|\d+[.,]\d+ ?(MB|ГБ|GB)',x) and len(x)>1]
+def screens(tag):
+    out={}; start(); key(4,wait=2) if '2.9.2' in ' '.join(words()) else None; out['list']=words(); shot('l-'+tag+'-list'); held(); out['menu']=words(); shot('l-'+tag+'-menu'); key(4,wait=2)
+    away(-2); key(*[19]*20,wait=.2); w=[]; 
+    for i in range(6): w+=words(); key(*[20]*7,wait=.15)
+    out['settings']=w; shot('l-'+tag+'-settings'); key(4,wait=2); start(); full(); key(23,wait=2); out['player']=words(); shot('l-'+tag+'-player'); key(20,wait=1); key(20,23,wait=2); out['player menu']=words(); start(); away(2); out['section']=words(); shot('l-'+tag+'-section'); sh('input keyevent 3'); time.sleep(2); return out
+got={}
+for v in ('old','new'):
+    adb('uninstall',P); say(v,adb('install',f'a/{v}.apk')); sh(f'cmd package compile -m speed-profile -f {P}'); fresh('http://10.0.2.2:8000/rich.m3u'); time.sleep(40)
+    for q,(tag,dev) in T.items():
+        sh(f'am force-stop {P}; setprop persist.sys.locale {dev}; stop; start'); time.sleep(35); adb('root'); time.sleep(3); still(True); put('owntv_locale',f'<string name="ui_language">{tag}</string>'); 
+        for i in range(3):
+            got[v,q]=screens(v+'-'+q)
+            if len(got[v,q]['settings'])>30: break
+            say('  again',v,q)
+        say(v,q,{k:len(x) for k,x in got[v,q].items()},got[v,q]['settings'][:6])
+for q in T:
+    for k in got['old',q]:
+        a,b=set(got['old',q][k]),set(got['new',q][k]); lost,more=sorted(a-b),sorted(b-a); ok(f'{q}: {k} says the same',len(b)>=min(3,len(a)) and len(lost)+len(more)<=max(3,len(a)//6),len(a),len(b),'only old',lost[:12],'only new',more[:12])
+c=sh('logcat -d -b crash'); ok('no crash',P not in c,c[:1500] if P in c else ''); say('RESULT failed:',dec26.bad2 or 'none'); sys.exit(1 if dec26.bad2 else 0)
