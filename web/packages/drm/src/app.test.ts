@@ -204,6 +204,12 @@ describe("the remote", () => {
     const seen: string[] = []; for (let i = 0; i < 40; i++) { tap("up"); seen.push(picked(r) || ""); }
     expect(seen).not.toContain("Short press"); expect(seen).not.toContain("Long press"); expect(seen).toContain("BACK");
   });
+  it("gives a number only the room its own page needs, however long the list", () => {
+    const f = fake(4134), r = start(f.host);
+    const room = (): string => r.all("d-num")[0]!.style.width as string;
+    const short = room(); tap("up"); expect(picked(r)).toBe("Channel 4134");
+    expect(parseFloat(short)).toBeLessThan(1.5); expect(parseFloat(room())).toBeGreaterThan(2.4);
+  });
   it("names only the keys this remote has", () => {
     const f = fake(100, { colours: false });
     const r = start(f.host);

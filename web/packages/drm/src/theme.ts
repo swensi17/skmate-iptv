@@ -154,6 +154,8 @@ const FIXED = `
 .drm .d-g-name{position:absolute;left:0;top:1px;bottom:1px;width:24%;padding:0 .6em 0 .3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drm .d-g-name,.drm .d-cell{font-size:1.2em}
 .drm .d-g-words{font-size:1.2em}
+.drm .d-g-row .d-logo{left:.4em;width:2.1em;height:72%;top:14%}
+.drm .d-grid.pics .d-g-name{padding-left:2.4em}
 .drm .d-g-track{position:absolute;left:24%;right:0;top:0;bottom:0}
 .drm .d-cell{position:absolute;top:1px;bottom:1px;padding:0 .3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;contain:strict;border-left:2px solid}
 .drm .d-g-now{position:absolute;top:0;bottom:0;width:2px;background:#e0322c}
