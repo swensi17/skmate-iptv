@@ -104,14 +104,14 @@ class LivePreviewEngine(
         now = SystemClock::elapsedRealtime,
         blamed = SavedMarks(context, "channel_warmer", ChannelWarmer.BLAMED_MS),
         slow = SavedMarks(context, "channel_warmer_slow", ChannelWarmer.SLOW_FOR_MS),
-        ask = { t -> askPlaylist(streamingHttp.client, t, DEFAULT_UA) },
+        ask = { t -> askPlaylist(streamingHttp.client, t, LiveStreamQuirks.defaultUserAgent(t.url)) },
     )
 
     /** The channel the viewer is about to open, already coming in ([ReadyChannel]). */
     private val readyChannel = ReadyChannel(
         scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main),
         client = { streamingHttp.client },
-        defaultAgent = DEFAULT_UA,
+        defaultAgent = LiveStreamQuirks::defaultUserAgent,
     )
 
     /** Where the channel being opened is played from, when it was held ready: for this one open only. */
@@ -461,6 +461,7 @@ class LivePreviewEngine(
         this.muted = muted
         this.userAgent = userAgent
         this.headers = httpHeaders
+        silentServer.begin()
         this.liveBufferOverride = liveBufferOverride
         prerollOverride = prerollSecsOverride
         this.manifestType = manifestType
@@ -690,11 +691,15 @@ class LivePreviewEngine(
         currentUrl?.let(::open)
     }
 
-    /** The channel's own User-Agent from the playlist, else the one set for the playlist, else ours. */
-    private fun streamAgent(): String {
+    /** The channel's own User-Agent from the playlist, else the one set for the playlist; null when neither is given. */
+    private fun ownAgent(): String? {
         val own = tv.own.owntv.core.network.StreamHeaders.userAgentOf(tv.own.owntv.core.network.StreamHeaders.decode(headers))
-        return own ?: userAgent?.takeIf { it.isNotBlank() } ?: DEFAULT_UA
+        return own ?: userAgent?.takeIf { it.isNotBlank() }
     }
+
+    private fun streamAgent(): String = ownAgent() ?: silentServer.agent(currentUrl.orEmpty())
+
+    private val silentServer = SilentServerRetry()
 
     /**
      * Opens [url] on the system player. libVLC stops and lets go of the surface first, on its control thread (two
@@ -1205,7 +1210,17 @@ class LivePreviewEngine(
             // and without this the picture stayed black for good. Two silent opens is a failure.
             // The same for a reconnect of a channel that had played: a server that takes the connection and sends
             // nothing raises no event, and the spinner stayed for good. That channel keeps its patience for drops.
-            if (!shownThisOpen && openingFor() > OPEN_TIMEOUT_MS && !sawLife) {
+            // libVLC says "playing" once it has the playlist, before the first segment is read.
+            val answered = sawLife || shownThisOpen || (startedGen == openGen && (_isPlaying.value || bufferedPercent > 0f))
+            if (answered) {
+                silentServer.answered(url, ownAgent() != null)
+            } else if (!hasPlayed && !backgrounded && !gaveUp && silentServer.due(url, openingFor(), ownAgent() != null)) {
+                // The first connection is closed by the open itself, before the new one is made.
+                LiveDiagnosticsLog.event("no answer after ${openingFor()}ms — asking once more under another player name")
+                open(url)
+                return
+            }
+            if (!shownThisOpen && openingFor() > silentServer.openTimeoutMs(OPEN_TIMEOUT_MS) && !sawLife) {
                 lost(OPEN_TIMEOUT_WHY, fatalAfter = if (hasPlayed) MAX_RECONNECTS else 1)
                 return
             }
@@ -1439,6 +1454,7 @@ class LivePreviewEngine(
         if (gaveUp) return
         // Off screen nothing reconnects: a reopen there played sound from an app the viewer had left.
         if (backgrounded) { lostWhileAway = true; return }
+        silentServer.lost()
         val now = SystemClock.elapsedRealtime()
         if (reconnects == 0) droppedAt = now
         if (reconnectSpent(hasPlayed, reconnects, fatalAfter, now - droppedAt)) {
@@ -1755,6 +1771,7 @@ class LivePreviewEngine(
 
     override fun retry() {
         reconnects = 0; gaveUp = false
+        silentServer.begin()
         val url = currentUrl
         if (url != null) { reopen(url, played = false); return }
         _error.value = null; _errorInfo.value = null
@@ -1889,7 +1906,6 @@ class LivePreviewEngine(
         /** Kept for the tune controller's watchers: playback this long earns back the reconnect budget. */
         internal const val HEALTHY_MS = 60_000L
         internal const val DEATH_VERDICT_MS = 30_000L
-        private const val DEFAULT_UA = "VLC/3.0.20 LibVLC/3.0.20"
         /** The give-up probe's connect and read limits, and where a status starts meaning "the server failed". */
         private const val PROBE_TIMEOUT_MS = 4_000
         /** From the video output opening to the decoder's first frame drawn on the direct output. */
