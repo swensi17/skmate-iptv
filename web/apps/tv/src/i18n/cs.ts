@@ -1043,7 +1043,7 @@ export const cs: Record<keyof typeof en, string> = {
   sa_settings_live_layout_stage: "Pódium",
   sa_settings_live_opens_in: "Živé vysílání se otevře v",
   designTitle: "Vzhled aplikace",
-  designFailed: "Vzhled DRM se neotevřel, zapnut SkMate",
+  designFailed: "Vzhled SkMate Lite se neotevřel, zapnut SkMate",
   sa_settings_live_preroll_follow: "Řídit se nastavením",
   sa_settings_live_preroll_overrides_one: "{1} nastavení",
   sa_settings_live_preroll_overrides_few: "{1} nastavení",

@@ -1043,7 +1043,7 @@ export const nl: Record<keyof typeof en, string> = {
   sa_settings_live_layout_stage: "Podium",
   sa_settings_live_opens_in: "Live-tv opent in",
   designTitle: "Vormgeving",
-  designFailed: "De DRM-vormgeving opende niet, SkMate is actief",
+  designFailed: "De SkMate Lite-vormgeving opende niet, SkMate is actief",
   sa_settings_live_preroll_follow: "Instelling volgen",
   sa_settings_live_preroll_overrides_one: "{1} ingesteld",
   sa_settings_live_preroll_overrides_few: "{1} ingesteld",

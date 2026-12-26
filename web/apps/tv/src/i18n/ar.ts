@@ -1043,7 +1043,7 @@ export const ar: Record<keyof typeof en, string> = {
   sa_settings_live_layout_stage: "المسرح",
   sa_settings_live_opens_in: "يفتح البث التلفزيوني المباشر على",
   designTitle: "التصميم",
-  designFailed: "تعذّر فتح تصميم DRM، تم تشغيل SkMate",
+  designFailed: "تعذّر فتح تصميم SkMate Lite، تم تشغيل SkMate",
   sa_settings_live_preroll_follow: "اتبع الإعداد",
   sa_settings_live_preroll_overrides_one: "{1} من قوائم التشغيل",
   sa_settings_live_preroll_overrides_few: "{1} من قوائم التشغيل",
