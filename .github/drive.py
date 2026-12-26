@@ -408,7 +408,8 @@ def cards():
     film('scroll',lambda: (sh(f'input swipe {w//2} {int(h*.35)} {w//2} {int(h*.7)} 1200'),time.sleep(.6),sh(f'input swipe {w//2} {int(h*.6)} {w//2} {int(h*.4)} 900')),7)
     turn(1); shot('cards-land'); 
     for i in range(3): swipe(.6,.68,.6,.4,500); time.sleep(.6); shot(f'cards-land{i+2}')
-    turn(0); shot('cards-turned'); tap('@settings_playlists',3,must=False)
+    turn(0); shot('cards-turned'); tap('@settings_playlists',3,must=False); shot('playlists'); tap('@setup_add_playlist',3); both('ways'); key(4); time.sleep(1); key(4); time.sleep(1)
+    sh('settings put system font_scale 1.5'); time.sleep(4); shot('font150'); swipe(.5,.7,.5,.4,500); shot('font150-2')
 for f in ((first,cards) if part=='n' else (first,backs2) if part=='m' else (first,backs) if part=='k' else (first,gest) if part=='g' else (first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
 open('out/vibr.txt','w').write(sh('dumpsys vibrator_manager') or sh('dumpsys vibrator'))
 crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); open('out/crash.txt','w').write(crash)
