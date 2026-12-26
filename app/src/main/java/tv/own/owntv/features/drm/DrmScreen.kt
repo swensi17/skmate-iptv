@@ -33,6 +33,8 @@ import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.sync.SyncActivityTracker
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.ui.components.TvNotices
+import tv.own.owntv.ui.theme.LocalPopupFontScaleFactor
+import tv.own.owntv.ui.theme.LocalPopupSizeScaleFactor
 
 private const val NOTICE_MS = 6_000L
 
@@ -85,8 +87,9 @@ internal fun DrmScreen(here: Boolean, liveVm: LiveViewModel, shell: DrmShell, ac
         onDispose { session.close() }
     }
     val text = LocalDensity.current.fontScale
-    LaunchedEffect(here, text, session.ready) {
-        if (session.ready) session.page?.say(DrmRemote.suspend(!here, text))
+    val popup = LocalPopupFontScaleFactor.current * LocalPopupSizeScaleFactor.current
+    LaunchedEffect(here, text, popup, session.ready) {
+        if (session.ready) session.page?.say(DrmRemote.suspend(!here, text, popup))
     }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { session.page?.onPause() }
     LifecycleEventEffect(Lifecycle.Event.ON_START) { session.page?.onResume() }

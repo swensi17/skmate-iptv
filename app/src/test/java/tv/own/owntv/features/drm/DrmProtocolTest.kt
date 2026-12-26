@@ -91,7 +91,7 @@ class DrmProtocolTest {
     }
 
     @Test fun `the page hears the app's text size`() {
-        val said = DrmRemote.suspend(false, 1.5f)
+        val said = DrmRemote.suspend(false, 1.5f, 1.2f)
         assertTrue(said, said.contains("\"text\":1.5") && said.contains("\"on\":false"))
     }
 

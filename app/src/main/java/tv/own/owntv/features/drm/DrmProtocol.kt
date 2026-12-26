@@ -105,9 +105,12 @@ internal object DrmRemote {
     fun key(name: String, down: Boolean, repeat: Boolean): String =
         message("key").put("key", name).put("down", down).put("repeat", repeat).toString()
 
-    /** [on]: a screen of the app stands over the page. [text]: the app's text size, 1 is the usual one. */
-    fun suspend(on: Boolean, text: Float): String =
-        message("suspend").put("on", on).put("text", text.toDouble()).toString()
+    /**
+     * [on]: a screen of the app stands over the page. [text]: the app's text size, 1 is the usual one; [popup]: that
+     * of its windows over the picture.
+     */
+    fun suspend(on: Boolean, text: Float, popup: Float): String =
+        message("suspend").put("on", on).put("text", text.toDouble()).put("popup", popup.toDouble()).toString()
 }
 
 private fun message(type: String) = JSONObject().put("t", type)
