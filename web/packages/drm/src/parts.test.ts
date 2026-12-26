@@ -1,13 +1,27 @@
 import { describe, expect, it } from "vitest";
 import { ACTIONS, actionOf, DEFAULT_KEYS, FREE_KEYS } from "./actions";
 import { keyName, makeKeys } from "./keys";
-import { pageOf } from "./list";
+import { pageOf, pagesOf } from "./list";
 import { defaults, parsePrefs } from "./prefs";
 import { clampMoment, heldStep } from "./seek";
 import { WORDS } from "./strings/keys";
 import { wordsFor } from "./strings";
 import { TABLE } from "./strings/table";
 import { ACCENTS, contrast, look, shades, THEME_ORDER } from "./theme";
+
+describe("pages of rows that differ in height", () => {
+  const heads = [1, 6, 14, 18], head = (i: number) => heads.indexOf(i) >= 0, units = (i: number) => (head(i) ? 1 : 2);
+  it("fit the room, hold every row once and never end with a heading", () => {
+    for (let room = 3; room < 30; room++) {
+      const from = pagesOf(21, room, units, head);
+      from.forEach((a, k) => {
+        const b = from[k + 1] === undefined ? 21 : (from[k + 1] as number);
+        let used = 0; for (let i = a; i < b; i++) used += units(i);
+        expect(b).toBeGreaterThan(a); expect(used, `${room}`).toBeLessThanOrEqual(room); expect(head(b - 1), `${room}`).toBe(false);
+      });
+    }
+  });
+});
 
 describe("keys", () => {
   it("reads the remotes of LG, Samsung and Android", () => {

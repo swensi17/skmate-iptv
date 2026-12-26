@@ -322,7 +322,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   const opensAt = (d: number) => set({ liveOpensIn: cyc(["list", "guide"] as const, s.liveOpensIn, d) });
   add({ key: "live_opens_in", icon: "LIVE_TV", title: t("sa_settings_live_opens_in"), line: t(s.liveOpensIn === "list" ? "sa_settings_view_list" : "sa_settings_seg_guide"), ok: () => opensAt(1), step: opensAt });
   const designAt = () => set({ design: s.design === "drm" ? "skmate" : "drm" });
-  add({ key: "design", icon: "LIVE_TV", title: t("designTitle"), line: s.design === "drm" ? "DRM" : "SkMate", ok: designAt, step: designAt });
+  add({ key: "design", icon: "LIVE_TV", title: t("designTitle"), line: s.design === "drm" ? "SkMate Lite" : "SkMate", ok: designAt, step: designAt });
   add({ key: "tab_CH_NAV", icon: "CH_NAV", title: t("sa_settings_ch_paging"), line: onOffText(s.chNav) });
   add({ key: "tab_PANEL_WIDTH", icon: "PANEL_WIDTH", title: t("sa_settings_panel_width"), line: t((["previewSizeNormal", "previewSizeLarge", "previewSizeHuge"] as const)[s.previewSize | 0] ?? "previewSizeNormal") });
   add({ key: "tab_GUIDE_WIDTH", icon: "EPG", title: t("sa_settings_guide_width"), line: t("sa_settings_subtitle_default") });
