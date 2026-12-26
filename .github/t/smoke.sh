@@ -1,0 +1,55 @@
+# smoke.sh <часть>: main | noview. Приложение ставится чистым, дальше только пульт.
+set -u; LIST=http://10.0.2.2:8000/pl.m3u; ENG=$1; [ $1 = zab ] && LIST=https://raw.githubusercontent.com/CrocoUser/zabava-project/refs/heads/main/zabava-full.m3u; P=uz.skmate.iptv; PART=$1; mkdir -p out; n=0; bad=0
+dump(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out cat /sdcard/u.xml > u.xml 2>/dev/null; grep -oE '(text|content-desc)="[^"]+"' u.xml | cut -d'"' -f2 | sort -u; }
+read_(){ adb exec-out screencap -p > r.png; tesseract r.png - -l rus+eng --psm 11 2>/dev/null | grep -v '^ *$' > u.txt; }
+# SkMate Lite на экране: в обычном SkMate есть заголовок «Ваши каналы» и «Поиск: Все каналы»
+lite_(){ grep -qE "Удержание ОК|Меню канала|Список каналов|Все каналы" u.txt && ! grep -q "Ваши каналы" u.txt; }
+seen_(){ local what=$1 re=$2 t=${3:-6}; for i in $(seq $t); do read_; grep -qiE "$re" u.txt && { case "$re" in *"Список каналов"*) lite_;; esac; } && { echo "  ok   $what"; shot "$what"; return 0; }; done; bad=$((bad+1)); echo "  FAIL $what | $(head -c 400 u.txt | tr '\n' '|')"; shot "FAIL-$what"; }
+shot(){ n=$((n+1)); adb exec-out screencap -p > out/$(printf %02d $n)-$1.png; }
+k(){ for x in "$@"; do adb shell input keyevent $x; sleep 0.6; done; }
+until_(){ local what=$1 re=$2 t=${3:-8}; for i in $(seq $t); do dump > u.txt; grep -qE "$re" u.txt && { echo "  ok   $what"; shot "$what"; return 0; }; sleep 1; done; bad=$((bad+1)); echo "  FAIL $what | $(head -c 500 u.txt | tr '\n' '|')"; shot "FAIL-$what"; return 1; }
+tap(){ dump >/dev/null; local xy=$(python3 - "$1" <<'Q'
+import re,sys
+for t in re.findall(r'<node [^>]*>',open('u.xml',encoding='utf8',errors='ignore').read()):
+    a=re.search(r' text="([^"]*)"',t)[1]+'|'+re.search(r'content-desc="([^"]*)"',t)[1]
+    if re.search(sys.argv[1],a,re.I):
+        b=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',t)[1]))); print((b[0]+b[2])//2,(b[1]+b[3])//2); break
+Q
+); echo "  tap $1 -> ${xy:-none}"; [ -n "$xy" ] && adb shell input tap $xy; sleep 1.5; }
+start(){ for i in 1 2 3 4 5 6 7 8; do adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -p $P >/dev/null 2>&1 || true; adb shell monkey -p $P -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1; sleep 4; adb shell dumpsys window windows | grep -E "mCurrentFocus|mFocusedApp" | grep -q $P && return 0; sleep 5; done; echo "  FAIL приложение не запустилось"; bad=$((bad+1)); }
+popups(){ for i in 1 2 3; do dump > u.txt; if grep -qE 'Больше не напоминать|not remind' u.txt; then tap 'Больше не напоминать|not remind'; elif grep -qE '^Позже$|^Later$' u.txt; then tap '^Позже|^Later'; else return 0; fi; sleep 1; done; }
+gear(){ local y; for y in 693 766; do adb shell input tap 45 $y; sleep 3; dump > u.txt; grep -qE 'Вид экрана|Screen layout' u.txt && return 0; k 4; sleep 2; k 21 21; done; }
+seen(){ local re=$2; for i in $(seq 15); do tail -1 seen.txt | grep -qE "$re" && { echo "  ok   $1"; return 0; }; sleep 1; done; bad=$((bad+1)); echo "  FAIL $1 | $(tail -2 seen.txt)"; }
+frames(){ adb exec-out screencap -p > a.png; sleep 1; adb exec-out screencap -p > b.png; cmp -s a.png b.png && { bad=$((bad+1)); echo "  FAIL $1: картинка стоит"; } || echo "  ok   $1: картинка идёт"; }
+timeout 300 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; ok=0; for i in $(seq 60); do if [ "$(adb shell getprop persist.sys.locale | tr -d '\r')" = ru-RU ] && adb shell pm path android 2>/dev/null | grep -q package && adb shell dumpsys window windows 2>/dev/null | grep -q mCurrentFocus; then ok=$((ok+1)); else ok=0; fi; [ $ok -ge 8 ] && break; sleep 3; done; echo "система спокойна: $ok"
+adb shell dumpsys webviewupdate | head -8; adb shell pm list packages | grep -i webview
+[ $PART = noview ] && for w in com.google.android.webview com.android.webview com.android.chrome; do adb shell pm uninstall --user 0 $w; adb shell pm disable-user --user 0 $w; done; [ $PART = noview ] && { adb root; sleep 3; adb wait-for-device; adb shell pm list packages | grep -iE "webview|chrome"; }
+FIRST=f/old.apk
+for i in 1 2 3 4 5 6; do adb install -r $FIRST && break; sleep 10; done; adb shell pm path $P | grep -q package || { echo "нет приложения"; exit 1; }; adb root >/dev/null; sleep 4; adb wait-for-device; U=$(adb shell stat -c %u /data/data/$P | tr -d '\r'); adb shell "mkdir -p /data/data/$P/shared_prefs; echo '<map><string name=\"mode\">TV</string></map>' > /data/data/$P/shared_prefs/device_mode.xml; chown -R $U:$U /data/data/$P/shared_prefs; chmod 771 /data/data/$P/shared_prefs; chmod 660 /data/data/$P/shared_prefs/device_mode.xml; restorecon -R /data/data/$P/shared_prefs; cat /data/data/$P/shared_prefs/device_mode.xml"
+adb logcat -c; start; sleep 8
+for i in $(seq 8); do dump | grep -q 'Принять\|Accept\|Agree' && break; sleep 2; done; shot first
+tap '^Принять|^Accept|^Agree'; sleep 2; tap 'Добавить плейлист|Add playlist'; dump | grep -qE 'Вручную|Manual' || { sleep 3; tap 'Добавить плейлист|Add playlist'; }; tap '^Вручную|^Manual'
+adb shell settings put secure show_ime_with_hard_keyboard 1; k 20 20 23; sleep 2; adb shell input text $LIST; sleep 1; k 66; sleep 1; adb shell dumpsys input_method | grep -q 'mInputShown=true' && k 4
+tap 'Начать импорт|Start import'; sleep 2; dump | grep -qE 'Начать импорт|Start import' && k 20 20 20 20 23; sleep 8; shot imported; tap '^Продолжить|^Continue'; sleep 4; tap 'Больше не напоминать|not remind'; popups; W='Канал 1'; [ $PART = zab ] && { W='Первый'; sleep 40; }; until_ skmate "$W" 40
+
+TAG=OwnTV-LivePreviewEngine
+lg(){ adb logcat -d -v time -s $TAG:I | sed 's/^[0-9-]* //' ; }
+adb install -r f/new.apk || exit 1
+[ $ENG = system ] && adb shell "echo '<map><string name=\"choice\">SYSTEM</string></map>' > /data/data/$P/shared_prefs/live_player.xml; chown $U:$U /data/data/$P/shared_prefs/live_player.xml; chmod 660 /data/data/$P/shared_prefs/live_player.xml; restorecon /data/data/$P/shared_prefs/live_player.xml"
+adb logcat -G 8M; adb logcat -c; start; sleep 14; popups; until_ updated "$W" 20
+for d in $(adb shell ls /data/data/$P/databases | tr -d '\r' | grep -vE 'wal|shm|journal'); do echo "$d: $(adb shell "sqlite3 /data/data/$P/databases/$d 'select count(*) from channels'" 2>&1 | head -1)"; done
+if [ $PART = zab ]; then
+  tap '^Первый'; sleep 9; shot pane; k 23; sleep 10; shot full; frames "zabava 1"
+  for i in 1 2 3; do k 166; sleep 11; shot "zab-up$i"; frames "zabava ещё $i"; done
+  k 89; sleep 1; k 89; sleep 1; k 89; sleep 12; shot rewind; frames "архив"; k 23; sleep 2; shot archive-bar
+else
+  tap '^Канал 1 '; sleep 6; shot pane; k 23; sleep 5; shot full; frames "канал 1"
+  for i in 2 3 4 5 6 7 8 9 10; do k 166; case $i in 4) w=16;; 5) w=26;; 10) w=32;; *) w=13;; esac; sleep $w; shot "ch$i"; [ $i = 10 ] || frames "канал $i"; done
+  k 167; sleep 12; shot back9; frames "назад на 9"
+  # мини-плеер: назад к списку
+  k 4; sleep 5; shot mini; frames "окошко"
+fi
+lg > out/live.txt; cat out/live.txt | cut -c1-230 | head -260
+echo ------ server; cp srv.txt out/ 2>/dev/null; grep -v ':8000' srv.txt | awk '!/ask .live.*m3u8/ || c[$2 $5 $6]++<4' | head -90
+adb logcat -d -b crash > out/crash.txt; grep -q "$P" out/crash.txt && { head -40 out/crash.txt; bad=$((bad+1)); }
+echo "bad=$bad"; exit $bad
