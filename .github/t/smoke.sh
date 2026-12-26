@@ -118,6 +118,15 @@ elif [ $PART = why ]; then
   T "trim-low"; adb shell am send-trim-memory $P RUNNING_LOW; sleep 90; shot after-trim; T "ok"; k 23; sleep 15; T "back"; k 4; sleep 60
   T "meminfo"; adb shell dumpsys meminfo $P >/dev/null; sleep 40; T "channel up"; k 4; sleep 7; k 19; sleep 100; T "trim-low"; adb shell am send-trim-memory $P RUNNING_LOW; sleep 60; T "screens"; for i in $(seq 8); do read_; done; sleep 30; T end; sleep 1
   cat conn.txt conn2.txt | sort -n > out/steps.txt; sed -n '/= open/,$p' out/steps.txt; tail -4 conn.txt; adb logcat -d -v epoch > out/logcat.txt; ls -l out/logcat.txt
+elif [ $PART = leak ]; then
+  # Растёт ли память от выгрузок страницы: те же кнопки и то же время, с нехваткой памяти (cycles) и без неё (calm). Перед замером сборка мусора.
+  adb root >/dev/null; sleep 5; adb reverse --list >/dev/null 2>&1
+  G(){ local w=$(adb shell pidof $P | tr -d '\r'); adb shell kill -10 $w; sleep 3; adb shell kill -10 $w; sleep 5; adb shell dumpsys meminfo $P > m.txt; { echo "### $1"; cat m.txt; } >> out/meminfo.txt; echo "  $1: всего $(grep -E '^ *TOTAL' m.txt | head -1 | awk '{printf "%.0f", $2/1024}') МБ, $(grep -E 'Java Heap:|Native Heap:|Code:' m.txt | awk '{printf "%s%s ", $1, int($3/1024)}'), $(grep -oE 'WebViews: +[0-9]+' m.txt)"; }
+  read_; k 20 20 20 23; seen "канал открыт" '/live/3\.'; sleep 20; G "0"
+  for r in 1 2 3 4 5 6; do [ $DESIGN = cycles ] && adb shell am send-trim-memory $P RUNNING_LOW; sleep 85; k 23; sleep 12; k 4; sleep 3; G "$r"; done
+  echo "  выгрузок: $(adb logcat -d -s DrmDesign | grep -c 'put away')"; k 19; sleep 20; G "другой канал"
+  for r in 1 2 3; do k 185; sleep 4; k 19 19 23; sleep 8; for i in 1 2 3; do popups; k 4; sleep 1; k 21 21; gear; sleep 3; dump | grep -qE 'Вид экрана' && break; k 4; sleep 2; done; for i in 1 2 3 4; do tap '^Вид экрана'; dump > u.txt; grep -qE '^Дизайн' u.txt && break; done; tap '^Дизайн'; sleep 1; tap '^Lite версия'; sleep 10; read_; grep -qE 'Список каналов|Меню канала|Все каналы.{1,4}120' u.txt && { k 23; sleep 6; }; G "смена $r"; shot "design-$r"; done
+  adb logcat -d -v epoch | gzip > out/full.gz
 elif [ $PART = noview ]; then
   read_; grep -qE 'Меню канала|Все каналы ·' u.txt && { bad=$((bad+1)); echo "  FAIL дизайн открылся без WebView"; }; seen_ back-to-skmate 'Ваши каналы|Настройки'; adb shell pidof $P >/dev/null || { bad=$((bad+1)); echo "  FAIL нет процесса"; }
   adb logcat -d | grep -q "back to the app's own design" && echo "  ok   запись о возврате" || { bad=$((bad+1)); echo "  FAIL нет записи о возврате"; }
