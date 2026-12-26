@@ -3,6 +3,8 @@
 package tv.own.owntv.features.mobile.player
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -26,13 +28,16 @@ import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlin.math.roundToInt
 import tv.own.owntv.MainActivity
 import tv.own.owntv.device.Device
 import tv.own.owntv.device.DeviceKind
@@ -44,6 +49,7 @@ import tv.own.owntv.features.mobile.kit.swallowTouches
 import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.ui.components.TimeshiftResumeDialog
 import tv.own.owntv.ui.theme.LocalStagePalette
+import tv.own.owntv.ui.theme.MotionPrefs
 import tv.own.owntv.ui.theme.StagePalette
 
 private const val WIDE_SHARE = 0.62f
@@ -78,22 +84,25 @@ internal fun MobilePlayerHost(playback: MobilePlayback, miniSlot: Rect?) {
         val turn = playback.expanded && !mini && Device.kind == DeviceKind.PHONE
         FullScreenEffect(full = layout == PlayerLayout.FULL && !pip, turn = turn, screen)
         HeldSidewaysEffect(watch = turn) { playback.expanded = false }
+        PullEffect(state, layout)
+        val pulled = Modifier.fadesWithPull(state, layout)
         if (layout != PlayerLayout.MINI) {
-            Box(Modifier.fillMaxSize().background(if (layout == PlayerLayout.FULL) Color.Black else LocalStagePalette.current.page).swallowTouches())
+            Box(Modifier.fillMaxSize().then(pulled).background(if (layout == PlayerLayout.FULL) Color.Black else LocalStagePalette.current.page).swallowTouches())
         }
         // Placed by hand and never mirrored: the slot's place is already the one on the glass.
-        Box(Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset(place.x, place.y).size(place.width, place.height)) {
+        Box(Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset(place.x, place.y).absoluteOffset { IntOffset(0, state.pull.roundToInt()) }.size(place.width, place.height)) {
             PlayerPicture(playback, compact = layout == PlayerLayout.MINI, large = layout == PlayerLayout.FULL && !pip, Modifier.fillMaxSize())
         }
         if (pip || layout == PlayerLayout.MINI) return@BoxWithConstraints
-        val back = { leave(playback, state) }
+        val back = { leave(state) }
         BackHandler(onBack = back)
-        Around(playback, layout, place, insets)
+        Box(Modifier.fillMaxSize().then(pulled).graphicsLayer { translationY = state.pull }) { Around(playback, layout, place, insets) }
+        // The touches stay where the picture was: on what moves, the finger would move along.
         Box(
             Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset(place.x, place.y).size(place.width, place.height).playerTouch { state },
         ) {
             CompositionLocalProvider(LocalStagePalette provides StagePalette.Dark) {
-                PlayerControls(playback, state, back) { toggleFull(playback, layout) }
+                Box(Modifier.graphicsLayer { translationY = state.pull }) { PlayerControls(playback, state, back) { toggleFull(playback, layout) } }
             }
         }
         CompositionLocalProvider(LocalStagePalette provides StagePalette.Dark) {
@@ -107,13 +116,26 @@ internal fun MobilePlayerHost(playback: MobilePlayback, miniSlot: Rect?) {
 }
 
 /** Back closes what is open over the picture first, then the whole screen, then puts the player away. */
-private fun leave(playback: MobilePlayback, state: PlayerState) {
-    when {
-        state.channels -> state.channels = false
-        playback.expanded -> playback.expanded = false
-        else -> playback.minimise()
+private fun leave(state: PlayerState) {
+    if (state.channels) state.channels = false else state.putAway()
+}
+
+/** Let go too early, the player goes back up. */
+@Composable
+private fun PullEffect(state: PlayerState, layout: PlayerLayout) {
+    LaunchedEffect(layout) { state.dropped() }
+    LaunchedEffect(state.pulling) {
+        if (!state.pulling && state.pull > 0f) animate(state.pull, 0f, animationSpec = tween(MotionPrefs.dur(BACK_MS))) { v, _ -> state.pull = v }
     }
 }
+
+/** Pulled down, the page around the picture goes with it and lets the section under it through. */
+private fun Modifier.fadesWithPull(state: PlayerState, layout: PlayerLayout): Modifier =
+    if (layout != PlayerLayout.PAGE && layout != PlayerLayout.SIDE) this
+    else graphicsLayer { alpha = 1f - (state.pull / (size.height * FADE_HEIGHT)).coerceIn(0f, 1f) }
+
+private const val BACK_MS = 220
+private const val FADE_HEIGHT = 0.6f
 
 private fun toggleFull(playback: MobilePlayback, layout: PlayerLayout) {
     when {
@@ -133,6 +155,7 @@ private fun FeedState(playback: MobilePlayback, state: PlayerState, full: Boolea
         state.full = full
         state.rewinds = playback.live && !archive && rewinds
         state.canZap = playback.live
+        state.onAir = playback.live && !archive
     }
     // The list over the picture belongs to the whole screen: elsewhere it already stands beside it.
     LaunchedEffect(full) { if (!full) state.channels = false }

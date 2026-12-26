@@ -48,6 +48,7 @@ import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.kit.posterColumns
 import tv.own.owntv.features.mobile.kit.wholeRow
+import tv.own.owntv.features.mobile.live.CategoryPages
 import tv.own.owntv.features.mobile.live.MobileCategories
 import tv.own.owntv.features.mobile.live.MobileCategoryList
 import tv.own.owntv.features.mobile.live.MobileCategoryStrip
@@ -89,7 +90,9 @@ internal fun <T : Any> MobilePosterSection(
     onOpen: (T) -> Unit,
     onVisible: (List<T>) -> Unit,
 ) {
-    val grid: @Composable (Modifier) -> Unit = { modifier -> PosterGrid(items, empty, art, listKey, id, card, onOpen, onVisible, modifier) }
+    val grid: @Composable (Modifier) -> Unit = { modifier ->
+        CategoryPages(categories, onSelect, modifier) { PosterGrid(items, empty, art, listKey, id, card, onOpen, onVisible, Modifier) }
+    }
     if (wide) {
         Row(Modifier.fillMaxSize()) {
             MobileCategoryList(categories, onSelect, Modifier.width(categoriesWidth))

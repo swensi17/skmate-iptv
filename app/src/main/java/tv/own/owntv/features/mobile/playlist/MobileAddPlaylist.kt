@@ -77,7 +77,9 @@ internal fun MobileAddPlaylist(import: PlaylistImport, onDone: () -> Unit, onBac
     }
     BackHandler(onBack = back)
     val form = draft
-    MobileFullPage(stringResource(R.string.setup_add_playlist), back) {
+    // A swipe must not stop a playlist that is loading, and between the steps the page itself stays.
+    val idle = view == ImportView.Idle
+    MobileFullPage(stringResource(R.string.setup_add_playlist), back, swipes = idle, slides = idle && form == null) {
         when (view) {
             is ImportView.Running -> ImportRunning(view, onBackground, back)
             is ImportView.Done -> ImportDone(view, onDone)
