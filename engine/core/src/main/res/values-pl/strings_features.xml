@@ -591,7 +591,6 @@
     <string name="settings_logo_source_guide">Z przewodnika TV</string>
     <string name="mobile_playlist_link">Link do playlisty</string>
     <string name="mobile_import_rest">Filmy i seriale wciąż wczytują się w tle. Kanały można już oglądać.</string>
-    <string name="mobile_alpha">alfa</string>
     <string name="touch_question">Obsługujesz palcem?</string>
     <string name="touch_question_line">Aplikacja wygląda teraz jak na telewizorze. Do dotyku jest widok z dużymi przyciskami i przesunięciami. Możesz to zmienić w ustawieniach.</string>
     <string name="touch_question_finger">Do dotyku</string>

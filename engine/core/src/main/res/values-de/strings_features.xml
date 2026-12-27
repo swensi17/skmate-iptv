@@ -544,7 +544,6 @@
     <string name="settings_logo_source_guide">Aus der Programmübersicht</string>
     <string name="mobile_playlist_link">Link zur Playlist</string>
     <string name="mobile_import_rest">Filme und Serien werden noch im Hintergrund geladen. Sender können Sie schon ansehen.</string>
-    <string name="mobile_alpha">Alpha</string>
     <string name="touch_question">Bedienen Sie mit dem Finger?</string>
     <string name="touch_question_line">Die App sieht jetzt aus wie auf dem Fernseher. Für Touch gibt es eine Ansicht mit großen Tasten und Wischgesten. Ändern lässt sich das in den Einstellungen.</string>
     <string name="touch_question_finger">Für Touch</string>

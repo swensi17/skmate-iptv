@@ -567,7 +567,6 @@
     <string name="settings_logo_source_guide">De la guía de TV</string>
     <string name="mobile_playlist_link">Enlace de la lista</string>
     <string name="mobile_import_rest">Las películas y series siguen cargándose en segundo plano. Ya puedes ver los canales.</string>
-    <string name="mobile_alpha">alfa</string>
     <string name="touch_question">¿Usas el dedo?</string>
     <string name="touch_question_line">La app se ve ahora como en un televisor. Para tocar hay una vista con botones grandes y deslizamientos. Puedes cambiarlo en Ajustes.</string>
     <string name="touch_question_finger">Para tocar</string>

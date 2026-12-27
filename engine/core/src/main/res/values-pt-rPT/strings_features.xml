@@ -566,7 +566,6 @@
     <string name="settings_logo_source_guide">Do guia de TV</string>
     <string name="mobile_playlist_link">Ligação da lista</string>
     <string name="mobile_import_rest">Os filmes e séries ainda estão a carregar em segundo plano. Já pode ver os canais.</string>
-    <string name="mobile_alpha">alfa</string>
     <string name="touch_question">Usa o dedo?</string>
     <string name="touch_question_line">A aplicação está como numa TV. Para toque há uma vista com botões grandes e gestos de deslizar. Pode mudar isto nas definições.</string>
     <string name="touch_question_finger">Para toque</string>
