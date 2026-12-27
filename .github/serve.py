@@ -10,6 +10,8 @@ for i in range(40):
 m+=f'#EXTINF:-1 group-title="Спорт",Нет сигнала\n{B}/dead.m3u8\n'
 for i in range(12): m+=f'#EXTINF:-1 group-title="Фильмы {i%2+1}",Осенний марафон {i+1} (19{70+i})\n{B}/movie/{i}.mp4\n'
 for i in range(6): m+=f'#EXTINF:-1 group-title="Сериалы",Следствие ведут S01E0{i+1}\n{B}/series/{i}.mp4\n'
+for n,q in (('1080','r1080'),('1080i','r1080i'),('576','r576'),('720','r720')): m+=f'#EXTINF:-1 group-title="Рама",Рама {n}\n{B}/s/{q}.m3u8\n'
+m+=f'#EXTINF:-1 group-title="Рама",Рама фильм (2020)\n{B}/movie/rama.mp4\n'
 open('pl.m3u','w').write(m)
 k='#EXTM3U\n'
 for i in range(60): k+=f'#EXTINF:-1 group-title="{("Боевики","Комедии")[i%2]}",Кинолента {i+1} (20{10+i%15})\n{B}/movie/k{i}.mp4\n'
@@ -58,7 +60,7 @@ class H(http.server.SimpleHTTPRequestHandler):
         if p=='/xmltv.php': s.path='/epg.xml'; return super().do_GET()
         if p.startswith('/live/'): s.send_response(302); s.send_header('Location',B+'/s/live.m3u8'); s.send_header('Content-Length','0'); s.end_headers(); return
         if p.endswith('.mp4'):
-            d=open('film.mp4','rb').read(); r=s.headers.get('Range'); a=0; e=len(d)-1
+            d=open('rama.mp4' if 'rama' in p else 'film.mp4','rb').read(); r=s.headers.get('Range'); a=0; e=len(d)-1
             if r:
                 q=r.split('=')[1].split('-'); a=int(q[0] or 0); e=int(q[1]) if q[1] else e
             s.send_response(206 if r else 200); s.send_header('Content-Type','video/mp4'); s.send_header('Accept-Ranges','bytes'); s.send_header('Content-Length',str(e-a+1))

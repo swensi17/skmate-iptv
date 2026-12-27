@@ -2,8 +2,8 @@
 import subprocess,re,sys,time,glob,os,json
 import xml.etree.ElementTree as ET
 from PIL import Image
-kind,lang,theme,part=sys.argv[1:5]; FONT=float(sys.argv[5]) if len(sys.argv)>5 else 1.0; OLD=len(sys.argv)>6
-SIZE={'small':('720x1280','320'),'normal':('1080x2340','420'),'tablet':('1600x2560','320'),'plain':('1080x1920','420')}[kind]
+kind,lang,theme,part=sys.argv[1:5]; FONT=float(sys.argv[5]) if len(sys.argv)>5 else 1.0; OLD=len(sys.argv)>6 and bool(sys.argv[6])
+SIZE={'small':('720x1280','320'),'normal':('1080x2340','420'),'tablet':('1600x2560','320'),'plain':('1080x1920','420'),'wide':('1080x2400','480')}[kind]
 os.makedirs('out',exist_ok=True); n=0; P='uz.skmate.iptv'; notes=[]
 def sh(c,t=60):
     try: return subprocess.run(['adb','shell',c],capture_output=True,timeout=t).stdout.decode('utf8','replace')
@@ -937,7 +937,75 @@ def bottoms():
     turn(0); home(); tap('@search_channels',3,must=False); b=find('Россия 1 HD 2')
     if b: y=(b[2][1]+b[2][3])//2; q=(b[2][0]+b[2][2])//2; sh(f'input swipe {q} {y} {q} {y} 900'); time.sleep(2); gap('меню канала, лист'); key(4)
     alive('bottoms')
-X={'B':bottoms,'H':themes,'G':guides_,'P':livechoice,'K':keys,'D':dead,'T':tvtouch,'R':filmsspeed,'o':chosen,'w':nonet,'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
+BANDS=((230,30,30),(30,200,30),(30,30,230),(230,230,30))
+def bands():
+    """Проверочный кадр из четырёх равных полос: где начинается и кончается каждая, в точках экрана."""
+    open('y.png','wb').write(subprocess.run(['adb','exec-out','screencap','-p'],capture_output=True).stdout); i=Image.open('y.png').convert('RGB'); w,h=i.size
+    def runs(px,n):
+        r=[]
+        for k in range(n):
+            c=px(k); q=min(range(4),key=lambda j:sum((a-b)**2 for a,b in zip(c,BANDS[j]))); q=q if sum((a-b)**2 for a,b in zip(c,BANDS[q]))<12000 else -1
+            if not r or r[-1][0]!=q: r.append([q,k,k+1])
+            else: r[-1][2]=k+1
+        return [x for x in r if x[0]>=0 and x[2]-x[1]>6]
+    v=runs(lambda y:i.getpixel((w//2+90,y)),h); y=v[0][1]+4 if v else h//4; c=runs(lambda x:i.getpixel((x,y)),w); return w,h,v,(c[0][1],c[-1][2]) if c else None
+Y=[0,0]
+ZOOMS=('fit_screen','fill_crop','stretch','original','force_16_9','force_4_3','force_239')
+def frame(name,mode,vw=1920,vh=1080,asp=16/9):
+    """Кадр стоит по середине, нужного размера, без сжатия."""
+    time.sleep(1); w,h,v,c=bands(); Y[0]+=1; a=w/h
+    if not v or w<h: Y[1]+=1; note('кадр '+name,False,f'{w}x{h} {v} {c}'); return
+    H={'fit_screen':min(h,w/asp),'fill_crop':min(h,w/asp)*1.2,'stretch':h,'original':vh,'force_16_9':min(h,w*9/16),'force_4_3':min(h,w*3/4),'force_239':min(h,w/2.39)}[mode]
+    top=v[0][1]; bot=h-v[-1][2]; mid=next((x[2] for x in v if x[0]==1),0); e=max(0,(h-H)/2); q=[x[2]-x[1] for x in v]; ok1=abs(top-bot)<=1 and abs(mid-h/2)<=2 and abs(top-e)<=2
+    Y[1]+=not ok1; print('КАДР','да ' if ok1 else 'НЕТ',name,mode,f'экран {w}x{h}, сверху {top}, снизу {bot}, ждали {e:.0f}, середина {mid} из {h/2:.0f}, полосы {q}, по бокам {c[0]} и {w-c[1]}',flush=True)
+    if not ok1: notes.append(f'шаг: кадр {name} {mode}: сверху {top}, снизу {bot}'); shot('y-bad',False)
+MORE=[None]
+def more():
+    w,h=size(); at(w//2,h//2,.3)
+    if not MORE[0] or MORE[0][0]!=w:
+        x=[y for y in nodes() if y[1]==S['common_nav_more'] and y[2][0]>w*.6]
+        if not x: at(w//2,h//2,.3); x=[y for y in nodes() if y[1]==S['common_nav_more'] and y[2][0]>w*.6]
+        if not x: return False
+        b=x[0][2]; MORE[0]=(w,(b[0]+b[2])//2,(b[1]+b[3])//2); time.sleep(5); at(w//2,h//2,.4)
+    at(MORE[0][1],MORE[0][2],2); return True
+def zoom(m):
+    more(); 
+    for _ in range(4):
+        if has('@player_tool_aspect'): break
+        swipe(.5,.8,.5,.5,500)
+    tap('@player_tool_aspect',2)
+    for _ in range(5):
+        x=[y for y in nodes() if y[0]==S['player_zoom_'+m] and y[2][3]<=size()[1]-8]
+        if x: break
+        swipe(.5,.85,.5,.55,500)
+    if not x: note('режим есть: '+m,False,words()); key(4); return False
+    b=x[-1][2]; at((b[0]+b[2])/2,(b[1]+b[3])/2,3); w,h=size(); time.sleep(3); return True
+def strip():
+    """Полоса под видео: все режимы, пути на весь экран, оба плеера, эфир и фильм."""
+    if len(sys.argv)>7: gestural()
+    print('панель',sh('cmd overlay list | grep "\\[x\\]"')[:300],flush=True); github(True) if 0 else None; arrive(300); print('libVLC',vlcfile()[-60:],flush=True)
+    sh('am force-stop '+P); 
+    for who in ('SYSTEM','VLC'):
+        sh('am force-stop '+P); pick_player(who); turn(0); launch(); time.sleep(12); [key(4) for _ in range(2) if not has('@search_channels')]; tap('@search_channels',3,must=False); chip('Рама')
+        for ch,vw,vh,asp in (('Рама 1080',1920,1080,16/9),('Рама 1080i',1920,1080,16/9),('Рама 576',720,576,16/9),('Рама 720',1280,720,16/9)):
+            t='эфир '+who+' '+ch; tap(ch,9); print(t,logs('system player: opening|open timing|first frame after')[-1:],flush=True); turn(1); time.sleep(5); shot('y-'+who+ch[5:],False); frame(t+' поворот','fit_screen',vw,vh,asp)
+            if ch=='Рама 1080':
+                sh('cmd statusbar expand-notifications'); time.sleep(2); sh('cmd statusbar collapse'); time.sleep(5); frame(t+' после шторки','fit_screen')
+                key(26); key(26); sh('wm dismiss-keyguard'); time.sleep(5); frame(t+' после блокировки','fit_screen')
+            for m in ZOOMS[1:]+ZOOMS[:1] if ch in ('Рама 1080','Рама 576') else ():
+                if zoom(m): frame(t,m,vw,vh,asp); shot('y-'+who+ch[5:]+m,False) if ch=='Рама 1080' else None
+            turn(0); time.sleep(2)
+            if ch=='Рама 1080':
+                corner(28,24*D+size()[0]*9/16-26*D,5); 
+                if size()[0]>size()[1]: frame(t+' кнопкой','fit_screen'); key(4); time.sleep(3)
+                else: print('кнопка не нажалась',flush=True)
+                key(4); time.sleep(3); shot('y-mini',False); turn(1); time.sleep(4); print('мини на боку',size(),flush=True); turn(0)
+            [key(4) for _ in range(1) if not has('@search_channels')]; tap('@content_close',2,must=False)
+    tap('@common_nav_movies',4); chip('Рама'); tap('Рама фильм',4); tap('@content_play',10); turn(1); time.sleep(4); frame('фильм поворот','fit_screen')
+    for m in ZOOMS[1:]+ZOOMS[:1]:
+        if zoom(m): frame('фильм',m)
+    shot('y-film',False); turn(0); print('ИТОГ кадров',Y[0],'не сошлось',Y[1],flush=True); alive('strip')
+X={'Y':strip,'B':bottoms,'H':themes,'G':guides_,'P':livechoice,'K':keys,'D':dead,'T':tvtouch,'R':filmsspeed,'o':chosen,'w':nonet,'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
 for f in ((closed,first,engine,fresh) if part=='l' else (closed,first,livechoice) if part=='P' else (first,X[part]) if part in X else (first,pageswipes) if part=='q' else (first,cards) if part=='n' else (first,backs2) if part=='m' else (first,backs) if part=='k' else (first,gest) if part=='g' else (first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
 open('out/vibr.txt','w').write(sh('dumpsys vibrator_manager') or sh('dumpsys vibrator'))
 crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); open('out/crash.txt','w').write(crash)
