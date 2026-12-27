@@ -137,17 +137,26 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
             }
             infoPoster(art?.posterUrl, posterWidth)
         }
-        val progress = video?.fraction() ?: current?.let {
-            ((watching - it.startMs).toFloat() / (it.stopMs - it.startMs).coerceAtLeast(1)).coerceIn(0f, 1f)
-        } ?: 1f
         // With the transport up the slider is a focus stop of its own, above the keys: ◀ ▶ there move the archive.
         val transport = tv.own.owntv.player.LocalTvBoxTransport.current
         val seekTo = tv.own.owntv.player.LocalTvBoxSeekTo.current
-        // Seeking through an archive the bar spans a few hours, not one programme: a mark where each programme
+        // The bar is the programme being watched. A rewind past its edge shows a few hours: a mark where each programme
         // starts, and over the dot, while it moves, the programme it is on with its poster.
         val programmes = tv.own.owntv.player.LocalTvBoxProgrammes.current
         val reachMs = tv.own.owntv.player.LocalTvBoxReachSec.current * MS_PER_SEC
-        val span = if (transport != null && programmes.isNotEmpty()) {
+        val listed = transport != null && programmes.isNotEmpty()
+        val run = tv.own.owntv.player.LocalTvBoxSeekRun.current
+        // The programme under the dot: the list knows it at once, the guide's lines above follow a moment later.
+        val under = if (listed) programmes.firstOrNull { p -> watching >= p.startMs && watching < p.stopMs } else null
+        val barFrom = under?.startMs ?: current?.startMs
+        val barTo = under?.stopMs ?: current?.stopMs
+        val progress = video?.fraction() ?: if (barFrom != null && barTo != null) {
+            ((watching - barFrom).toFloat() / (barTo - barFrom).coerceAtLeast(1)).coerceIn(0f, 1f)
+        } else {
+            1f
+        }
+        val away = run != null && tv.own.owntv.player.leftProgramme(programmes, watching - run * MS_PER_SEC, watching)
+        val span = if (listed && (under == null || away)) {
             tv.own.owntv.player.seekWindow(watching, now, reachMs)
         } else {
             null
@@ -158,14 +167,13 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
         }
         val dot = span?.let { tv.own.owntv.player.fracIn(watching, it) } ?: progress
         val seekPoster = seekPosterOn()
-        val under = span?.let { programmes.firstOrNull { p -> watching >= p.startMs && watching < p.stopMs } }
         // How long the programme (or the video) has run and how much of it is left: at the ends of a line that is
         // the programme itself, under a line of several hours.
-        val length = video?.durationMs ?: current?.let { it.stopMs - it.startMs } ?: 0L
-        val gone = video?.positionMs ?: current?.let { watching - it.startMs } ?: 0L
+        val length = video?.durationMs ?: if (barFrom != null && barTo != null) barTo - barFrom else 0L
+        val gone = video?.positionMs ?: barFrom?.let { watching - it } ?: 0L
         val paused = tv.own.owntv.player.LocalTvBoxPaused.current
         val runs = tv.own.owntv.ui.theme.DevicePerf.lite && video == null && !paused
-        val atEnds = video != null || timesAtEnds(span, current?.startMs, current?.stopMs)
+        val atEnds = video != null || timesAtEnds(span, barFrom, barTo)
         timedLine(gone, if (atEnds) length else 0L, runs) {
             Box(
                 Modifier.weight(1f).then(
@@ -173,8 +181,8 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
                 ).then(
                     // A pointer (air mouse, gyro remote) clicks a point on the line: the archive goes there.
                     video?.let { Modifier.pointerSeek(it::seekTo) } ?: seekTo?.let { go ->
-                        val from = span?.from ?: current?.startMs
-                        val to = span?.to ?: current?.stopMs
+                        val from = span?.from ?: barFrom
+                        val to = span?.to ?: barTo
                         if (from != null && to != null && to > from) {
                             Modifier.pointerSeek { f -> go(minOf(from + (f * (to - from)).toLong(), now)) }
                         } else {
