@@ -57,7 +57,7 @@ jobs:
         shell: bash
         run: |
           cp mk/libmpv-2.dll tauri/; sed -i 's/"resources": \[\]/"resources": ["libmpv-2.dll"]/' tauri/tauri.conf.json
-          cargo install tauri-cli --version '^2' --locked -q; cd tauri; cargo tauri build --bundles nsis; ls -la ../target/release/bundle/nsis
+          cd tauri; npx -y @tauri-apps/cli@2 build --bundles nsis; ls -la ../target/release/bundle/nsis
       - run: pip install -q psutil; python tools/zamer.py out/proba-${{ matrix.p }}.exe vyhod 2 hd.ts
       - uses: actions/upload-artifact@v7
         if: always()
