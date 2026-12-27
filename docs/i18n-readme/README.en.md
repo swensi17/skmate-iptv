@@ -214,7 +214,7 @@ A light look for the TV: the video fills the screen and lists open over it. OK o
 - Made for the remote: everything works with the arrows and OK, focus is always visible.
 - Dark and light themes, accent colour, interface scale, adjustable animations.
 - Profiles, category PIN lock, backups and sync between TVs.
-- Interface translations: 26 string sets (Russian, English, Chinese and about 20 more languages, some as regional variants).
+- Interface translations: 30 string sets (Russian, English, Uzbek, Kazakh, Tajik, Kyrgyz, Chinese and about 20 more languages, some as regional variants).
 
 **Updates**
 - The app finds a new version on GitHub Releases, verifies its signature and installs it.

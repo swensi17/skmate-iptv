@@ -89,6 +89,7 @@ import tv.own.owntv.features.mobile.vod.MobileMovies
 import tv.own.owntv.features.mobile.vod.MobileSeries
 import tv.own.owntv.features.mobile.vod.MobileSeriesPage
 import tv.own.owntv.features.settings.SettingsViewModel
+import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.features.shell.ShellViewModel
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.TvNotices

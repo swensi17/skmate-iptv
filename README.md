@@ -226,7 +226,7 @@ Android TV, Google TV, Fire TV, Samsung и LG. Каналы, программа 
 - Сделан под пульт: всё доступно стрелками и OK, фокус всегда виден.
 - Тёмная и светлая темы, акцентный цвет, масштаб интерфейса, настраиваемые анимации.
 - Профили, PIN-код на категории, резервные копии и синхронизация между телевизорами.
-- Переводы интерфейса: 26 наборов строк (русский, английский, китайский и ещё около 20 языков, часть регионального варианта).
+- Переводы интерфейса: 30 наборов строк (русский, английский, узбекский, казахский, таджикский, киргизский, китайский и ещё около 20 языков, часть регионального варианта).
 
 **Обновления**
 - Приложение само находит новую версию в GitHub Releases, проверяет подпись и устанавливает её.
@@ -266,7 +266,7 @@ SkMate рядом с самыми известными IPTV-плеерами.
 - **Всё нужное в одном месте:** M3U, Xtream Codes и Stalker, телегид, архив, перемотка эфира, запись, мультивид, профили и родительский контроль.
 - **Умные мелочи:** упал канал, включится его копия из другого плейлиста; поиск понимает неверную раскладку, транслит и опечатки; телегид находит канал по названию.
 - **Смотрите как удобно:** до четырёх каналов на одном экране, картинка в картинке, внешний плеер VLC и mpv, плейлист с телефона по QR-коду.
-- **23 языка интерфейса.**
+- **27 языков интерфейса.**
 
 <details><summary>Источники и как читать таблицу</summary>
 
@@ -421,7 +421,7 @@ SkMate рядом с самыми известными IPTV-плеерами.
 **Чем SkMate отличается от других IPTV-плееров?** Бесплатно, без рекламы, с открытым кодом. Работает на Android TV, Google TV, Fire TV, телефонах, Samsung и LG.
 **Есть ли в приложении каналы?** Нет. Это только плеер: вы добавляете свой M3U, Xtream Codes или Stalker.
 **Как добавить плейлист без набора адреса пультом?** Отсканируйте QR-код на телевизоре телефоном; телефон и ТВ должны быть в одной сети Wi-Fi.
-**Есть ли версия для Windows и Linux?** Да, первая версия 0.1.0: [Windows](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-windows.exe), [Linux](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-linux.AppImage). Windows спросит про неизвестного издателя: нажмите Подробнее, затем Выполнить в любом случае.
+**Есть ли версия для Windows и Linux?** Да, версия 0.1.2: [Windows](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-windows.exe), [Linux](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-linux.AppImage). Windows спросит про неизвестного издателя: нажмите Подробнее, затем Выполнить в любом случае.
 
 **А Samsung и LG?** Да, есть версия и для них: [swensi17/skmate-tv](https://github.com/swensi17/skmate-tv). Скачать: [Samsung (.wgt)](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt), [LG (.ipk)](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk). Инструкции: [Samsung](https://github.com/swensi17/skmate-tv/blob/main/docs/install-samsung.md), [LG](https://github.com/swensi17/skmate-tv/blob/main/docs/install-lg.md).
 **Можно без установки файлов?** Да, через Media Station X: в MSX откройте Settings, Start Parameter, Setup и введите `skmate.uz`. Подробно и видео: [docs/msx](docs/msx/README.md).

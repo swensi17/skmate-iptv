@@ -35,7 +35,7 @@ class PhonePrefs(private val context: Context) {
     }
 
     companion object {
-        val FILES = listOf("phone_gestures", "tablet_view", "phone_tags")
+        val FILES = listOf("phone_gestures", "tablet_view", "phone_tags", "phone_bar", "phone_touch", "phone_recordings")
     }
 }
 
