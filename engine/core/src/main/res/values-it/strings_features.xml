@@ -567,7 +567,6 @@
     <string name="settings_logo_source_guide">Dalla guida TV</string>
     <string name="mobile_playlist_link">Link della playlist</string>
     <string name="mobile_import_rest">Film e serie si stanno ancora caricando in background. Puoi già guardare i canali.</string>
-    <string name="mobile_alpha">alfa</string>
     <string name="touch_question">Usi il dito?</string>
     <string name="touch_question_line">L’app ora appare come su un televisore. Per il tocco c’è una vista con pulsanti grandi e scorrimenti. Puoi cambiarla nelle impostazioni.</string>
     <string name="touch_question_finger">Per il tocco</string>

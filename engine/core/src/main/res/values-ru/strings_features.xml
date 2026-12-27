@@ -659,7 +659,6 @@
     <string name="settings_logo_source_guide">Из телегида</string>
     <string name="mobile_playlist_link">Ссылка на плейлист</string>
     <string name="mobile_import_rest">Фильмы и сериалы ещё загружаются в фоне. Каналы уже можно смотреть.</string>
-    <string name="mobile_alpha">альфа</string>
     <string name="touch_question">Управляете пальцем?</string>
     <string name="touch_question_line">Сейчас приложение выглядит как на телевизоре. Для пальца есть вид с крупными кнопками и свайпами. Сменить его можно в настройках.</string>
     <string name="touch_question_finger">Удобно пальцем</string>
