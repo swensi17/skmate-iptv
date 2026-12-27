@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_color_red">Qizil</string>
+    <string name="tel_color_orange">Toʻq sariq</string>
+    <string name="tel_tags">Teglar</string>
+    <string name="tel_tag_shape">Shakli</string>
+    <string name="tel_tag_round">Yumaloq</string>
+    <string name="tel_tag_soft">Yumshoq burchaklar</string>
+    <string name="tel_tag_ground">Fon</string>
+    <string name="tel_tag_fill">Toʻldirilgan</string>
+    <string name="tel_tag_outline">Hoshiya</string>
+    <string name="tel_tag_chosen">Tanlangan teg rangi</string>
+    <string name="tel_tag_icons">Sevimlilar va Tarix belgilari</string>
+    <string name="tel_tag_order">Tartibi va rangi</string>
+    <string name="tel_tag_hidden">Yashirilgan</string>
+    <string name="tel_group_name">Guruh nomi</string>
+    <string name="tel_group_adult">Kattalar toifasi (18+)</string>
+    <string name="tel_group_adult_off">Kattalar rejimi yoqilganda yashirinadi</string>
+    <string name="tel_group_restore">Avvalgi holiga qaytarish</string>
+    <string name="tel_adult">Kattalar rejimi</string>
+    <string name="tel_no_description">Bu koʻrsatuvning tavsifi yoʻq</string>
+</resources>

@@ -690,7 +690,7 @@ object SupportedLocales {
             tier = 1,
             packaged = true,
             pickerVisible = true,
-            coverage = 99,
+            coverage = 100,
         ),
         SupportedLocale(
             id = "tg",
@@ -704,7 +704,7 @@ object SupportedLocales {
             tier = 1,
             packaged = true,
             pickerVisible = true,
-            coverage = 99,
+            coverage = 100,
         ),
         SupportedLocale(
             id = "kk",
@@ -718,7 +718,7 @@ object SupportedLocales {
             tier = 1,
             packaged = true,
             pickerVisible = true,
-            coverage = 99,
+            coverage = 100,
         ),
         SupportedLocale(
             id = "ky",
@@ -732,7 +732,7 @@ object SupportedLocales {
             tier = 1,
             packaged = true,
             pickerVisible = true,
-            coverage = 99,
+            coverage = 100,
         ),
     )
 

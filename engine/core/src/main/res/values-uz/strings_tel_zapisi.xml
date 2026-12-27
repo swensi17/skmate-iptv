@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="tel_rec_taken">Yozuvlar: <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_lasts">Joy taxminan <xliff:g id="time">%1$s</xliff:g> ga yetadi</string>
+    <string name="tel_rec_full">Yozuv uchun joy yoʻq</string>
+    <string name="tel_rec_done">Yozuv tayyor</string>
+    <string name="tel_rec_in_app">U Yozuvlar boʻlimida</string>
+    <string name="tel_rec_to_gallery">Galereyaga saqlash</string>
+    <string name="tel_rec_silent">Ovozsiz saqlash</string>
+    <string name="tel_rec_silent_mark">ovozsiz</string>
+    <string name="tel_rec_saving">Galereyaga saqlanmoqda, <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="tel_rec_copying">Galereyaga saqlanmoqda</string>
+    <string name="tel_rec_saved">Galereyaga saqlandi</string>
+    <string name="tel_rec_already">Galereyada allaqachon bor</string>
+    <string name="tel_rec_not_listed">Galereya uni koʻrsatmasligi mumkin. Fayl: <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_no_room">Joy kam, <xliff:g id="size">%1$s</xliff:g> kerak</string>
+    <string name="tel_rec_no_access">Saqlash uchun fayllarga ruxsat bering</string>
+    <string name="tel_rec_failed">Galereyaga saqlab boʻlmadi</string>
+    <string name="tel_rec_sound_stays">Bu yozuvdan ovozni olib boʻlmaydi</string>
+    <string name="tel_rec_auto">Yangi yozuvlar galereyaga</string>
+    <string name="tel_rec_auto_line">Nusxasi <xliff:g id="folder">%1$s</xliff:g> jildiga tushadi</string>
+    <string name="tel_rec_share_failed">Yozuvni ulashib boʻlmadi</string>
+    <string name="tel_rec_name">Nomi</string>
+</resources>

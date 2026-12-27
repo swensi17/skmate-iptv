@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="tel_rec_taken">Жазбалар: <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_lasts">Орын шамамен <xliff:g id="time">%1$s</xliff:g> уақытқа жетеді</string>
+    <string name="tel_rec_full">Жазуға орын жоқ</string>
+    <string name="tel_rec_done">Жазба дайын</string>
+    <string name="tel_rec_in_app">Ол Жазбалар бөлімінде</string>
+    <string name="tel_rec_to_gallery">Галереяға сақтау</string>
+    <string name="tel_rec_silent">Дыбыссыз сақтау</string>
+    <string name="tel_rec_silent_mark">дыбыссыз</string>
+    <string name="tel_rec_saving">Галереяға сақталуда, <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="tel_rec_copying">Галереяға сақталуда</string>
+    <string name="tel_rec_saved">Галереяға сақталды</string>
+    <string name="tel_rec_already">Галереяда бұрыннан бар</string>
+    <string name="tel_rec_not_listed">Галерея оны көрсетпеуі мүмкін. Файл: <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_no_room">Орын аз, <xliff:g id="size">%1$s</xliff:g> керек</string>
+    <string name="tel_rec_no_access">Сақтау үшін файлдарға рұқсат беріңіз</string>
+    <string name="tel_rec_failed">Галереяға сақталмады</string>
+    <string name="tel_rec_sound_stays">Бұл жазбадан дыбысты алып тастау мүмкін емес</string>
+    <string name="tel_rec_auto">Жаңа жазбалар галереяға</string>
+    <string name="tel_rec_auto_line">Көшірмесі <xliff:g id="folder">%1$s</xliff:g> қалтасына түседі</string>
+    <string name="tel_rec_share_failed">Жазбаны бөлісу мүмкін болмады</string>
+    <string name="tel_rec_name">Атауы</string>
+</resources>
