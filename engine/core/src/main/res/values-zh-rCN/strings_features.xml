@@ -532,6 +532,9 @@
     <string name="mobile_dock">视频显示在列表旁</string>
     <string name="mobile_dock_line">观看时频道列表保持可见</string>
     <string name="mobile_dock_empty">选择频道，在此播放</string>
+    <string name="mobile_group_hide">隐藏分组</string>
+    <string name="mobile_groups_hide_all">全部隐藏</string>
+    <string name="mobile_groups_show_all">全部显示</string>
     <string name="mobile_gestures">手势</string>
     <string name="mobile_gesture_tap">单击</string>
     <string name="mobile_gesture_double">双击</string>

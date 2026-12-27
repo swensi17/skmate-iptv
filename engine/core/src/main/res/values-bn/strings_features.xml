@@ -556,6 +556,9 @@
     <string name="mobile_dock">তালিকার পাশে ভিডিও</string>
     <string name="mobile_dock_line">দেখার সময় চ্যানেলগুলো চোখের সামনে থাকে</string>
     <string name="mobile_dock_empty">একটি চ্যানেল বাছুন, এখানে চলবে</string>
+    <string name="mobile_group_hide">গ্রুপ লুকান</string>
+    <string name="mobile_groups_hide_all">সব লুকান</string>
+    <string name="mobile_groups_show_all">সব দেখান</string>
     <string name="mobile_gestures">জেসচার</string>
     <string name="mobile_gesture_tap">একবার ট্যাপ</string>
     <string name="mobile_gesture_double">দুইবার ট্যাপ</string>

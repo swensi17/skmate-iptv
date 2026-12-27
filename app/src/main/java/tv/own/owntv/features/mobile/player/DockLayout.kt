@@ -46,6 +46,10 @@ private const val EVEN_SHARE = 0.5f
 private const val LIST_SHARE = 0.52f
 private const val HIGHEST_SHARE = 0.44f
 private const val HIGHEST_BESIDE = 0.6f
+private const val LOWEST_BESIDE = 0.4f
+
+/** The channel's title, the days and two programmes under the picture. */
+private const val UNDER_DP = 210f
 
 internal fun dockPlan(dock: Dock, width: Float, height: Float, fontScale: Float): DockPlan {
     val type = fontScale.coerceIn(1f, WIDEST_TYPE)
@@ -54,7 +58,8 @@ internal fun dockPlan(dock: Dock, width: Float, height: Float, fontScale: Float)
         Dock.BESIDE -> {
             val columns = width * (1f - SMALL_SHARE) >= TWO_COLUMNS_DP * type
             val side = width * if (columns) SMALL_SHARE else EVEN_SHARE
-            DockPlan(minOf(side, height * HIGHEST_BESIDE * RATIO), width - side, columns, guide = true)
+            val high = (height - UNDER_DP * type).coerceIn(height * LOWEST_BESIDE, height * HIGHEST_BESIDE)
+            DockPlan(minOf(side, high * RATIO), width - side, columns, guide = true)
         }
         Dock.ABOVE -> {
             val guide = width >= GUIDE_BESIDE_DP * type

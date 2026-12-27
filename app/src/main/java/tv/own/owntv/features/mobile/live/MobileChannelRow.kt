@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -52,6 +53,8 @@ internal data class ChannelRowState(
     val favourite: Boolean,
     val recording: Boolean,
     val number: Boolean,
+    /** The playlist it comes from, where several are shown together. */
+    val playlist: String? = null,
 )
 
 private const val LARGE_TYPE = 1.15f
@@ -86,7 +89,7 @@ internal fun MobileChannelRow(
                 if (channel.catchup) OwnTVIcon(OwnTVIcon.CATCHUP, StageColors.Dim, Modifier.padding(start = 6.dp).size(14.dp))
                 if (state.recording) OwnTVIcon(OwnTVIcon.REC, StageColors.Danger, Modifier.padding(start = 6.dp).size(14.dp), filled = true)
             }
-            state.now?.let { NowLine(it, state.nowMs, state.playing) }
+            if (state.now != null) NowLine(state.now, state.nowMs, state.playing, state.playlist) else state.playlist?.let { PlaylistName(it) }
         }
         MobileIconButton(OwnTVIcon.MORE, stringResource(R.string.content_key_menu), onMenu, tint = StageColors.Muted)
     }
@@ -112,13 +115,20 @@ internal fun MobileChannelLogo(channel: ChannelEntity, modifier: Modifier = Modi
 
 /** What is on now, and how much of it has passed. In the accent only for the channel being watched, or the whole list shouts. */
 @Composable
-internal fun NowLine(now: XtEpgEntry, nowMs: Long, playing: Boolean) {
-    Text(
-        now.title, style = MobileType.Line, color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.padding(top = 2.dp),
-    )
+internal fun NowLine(now: XtEpgEntry, nowMs: Long, playing: Boolean, playlist: String? = null) {
+    Row(Modifier.padding(top = 2.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            now.title, style = MobileType.Line, color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        if (playlist != null) PlaylistName(playlist, Modifier.padding(start = 8.dp).widthIn(max = 120.dp))
+    }
     MobileProgress(programmeShare(now.startMs, now.stopMs, nowMs), Modifier.padding(top = 5.dp, end = 8.dp), if (playing) mobileAccent else StageColors.Dim)
 }
+
+@Composable
+private fun PlaylistName(name: String, modifier: Modifier = Modifier) =
+    Text(name, modifier, style = MobileType.Label, color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
 
 internal fun programmeShare(startMs: Long, stopMs: Long, nowMs: Long): Float =
     if (stopMs <= startMs) 0f else ((nowMs - startMs).toFloat() / (stopMs - startMs)).coerceIn(0f, 1f)

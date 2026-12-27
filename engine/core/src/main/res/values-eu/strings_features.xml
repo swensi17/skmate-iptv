@@ -555,6 +555,9 @@
     <string name="mobile_dock">Bideoa zerrendaren ondoan</string>
     <string name="mobile_dock_line">Kanalak bistan geratzen dira ikusten duzun bitartean</string>
     <string name="mobile_dock_empty">Aukeratu kanal bat, hemen ikusiko da</string>
+    <string name="mobile_group_hide">Ezkutatu taldea</string>
+    <string name="mobile_groups_hide_all">Ezkutatu guztiak</string>
+    <string name="mobile_groups_show_all">Erakutsi guztiak</string>
     <string name="mobile_gestures">Keinuak</string>
     <string name="mobile_gesture_tap">Ukitu bat</string>
     <string name="mobile_gesture_double">Ukitu bikoitza</string>
