@@ -19,6 +19,7 @@ import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.settings.PlaylistRefresh
 import tv.own.owntv.features.mobile.MobileNav
 import tv.own.owntv.features.mobile.MobileRoute
+import tv.own.owntv.features.mobile.kit.FormWidth
 import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.kit.MobileCheckRow
 import tv.own.owntv.features.mobile.kit.MobileConfirm
@@ -28,6 +29,7 @@ import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileListSheet
 import tv.own.owntv.features.mobile.kit.MobileRow
+import tv.own.owntv.features.mobile.kit.RowsWidth
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.settings.GuideRow
 import tv.own.owntv.features.settings.EpgSourcesViewModel
@@ -50,6 +52,7 @@ internal fun MobilePlaylists(vm: SettingsViewModel, nav: MobileNav) {
     MobileFullPage(
         stringResource(R.string.settings_playlists), nav::back,
         actions = { MobileIconButton(OwnTVIcon.ADD, stringResource(R.string.setup_add_playlist), add) },
+        widest = RowsWidth,
     ) {
         val list = sources ?: return@MobileFullPage
         if (list.isEmpty()) {
@@ -129,7 +132,7 @@ internal fun MobileEditPlaylist(source: SourceEntity, vm: SettingsViewModel, onB
     val refresh by vm.playlistAutoRefresh.collectAsStateWithLifecycle()
     val defaultId by vm.defaultSourceId.collectAsStateWithLifecycle()
     var draft by remember(source.id) { mutableStateOf(source.asDraft(refresh[source.id] ?: PlaylistRefresh.OFF)) }
-    MobileFullPage(source.name, onBack) {
+    MobileFullPage(source.name, onBack, widest = FormWidth) {
         PlaylistForm(draft, editing = true, onChange = { draft = it }, guide = { PlaylistGuideRow(source.id) }) {
             vm.save(source, draft, isDefault = source.id == defaultId)
             onBack()

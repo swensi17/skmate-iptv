@@ -270,7 +270,7 @@ private fun Section(
             val plays = playback.shown && playback.live
             DockLayout(
                 docked, wide,
-                picture = { DockPicture(playback, plays, onDockSlot) },
+                picture = { DockPicture(plays, onDockSlot) },
                 title = { if (plays) DockTitle(playback) },
                 guide = { if (plays) DockGuide(playback) },
             ) { columns ->

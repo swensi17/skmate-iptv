@@ -5,7 +5,7 @@ package tv.own.owntv.features.mobile.player
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
@@ -28,11 +28,12 @@ import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
@@ -40,14 +41,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.roundToInt
 import tv.own.owntv.MainActivity
-import tv.own.owntv.device.Device
-import tv.own.owntv.device.DeviceKind
+import tv.own.owntv.R
 import tv.own.owntv.features.live.LiveRevivalEffect
 import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.Stand
 import tv.own.owntv.features.mobile.engine
+import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.rememberTouch
-import tv.own.owntv.features.mobile.kit.swallowTouches
 import tv.own.owntv.ui.components.TimeshiftResumeDialog
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.MotionPrefs
@@ -83,14 +83,12 @@ internal fun MobilePlayerHost(playback: MobilePlayback, stand: Stand, miniSlot: 
         val insets = WindowInsets.safeDrawing.asPaddingValues()
         val place = placeOf(layout, maxWidth, maxHeight, insets, miniSlot)
         FeedState(playback, state, layout == PlayerLayout.FULL)
-        val turn = playback.expanded && !mini && !playback.docks && Device.kind == DeviceKind.PHONE
+        val turn = !mini && playback.turnsPhone()
         FullScreenEffect(full = layout == PlayerLayout.FULL && !pip, turn = turn, screen)
         HeldSidewaysEffect(watch = turn) { playback.expanded = false }
         PullEffect(state, layout)
         val pulled = Modifier.fadesWithPull(state, layout)
-        if (!layout.small) {
-            Box(Modifier.fillMaxSize().then(pulled).background(if (layout == PlayerLayout.FULL) Color.Black else LocalStagePalette.current.page).swallowTouches())
-        }
+        if (!layout.small) Backdrop(layout, pulled)
         // Placed by hand and never mirrored: the slot's place is already the one on the glass.
         Box(Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset(place.x, place.y).absoluteOffset { IntOffset(0, state.pull.roundToInt()) }.size(place.width, place.height)) {
             PlayerPicture(playback, compact = layout == PlayerLayout.MINI, large = layout == PlayerLayout.FULL && !pip, Modifier.fillMaxSize())
@@ -108,20 +106,17 @@ internal fun MobilePlayerHost(playback: MobilePlayback, stand: Stand, miniSlot: 
                 Box(Modifier.graphicsLayer { translationY = state.pull }) { PlayerControls(playback, state, back) { toggleFull(playback, layout) } }
             }
         }
-        CompositionLocalProvider(LocalStagePalette provides StagePalette.Dark) {
-            if (layout == PlayerLayout.FULL && state.channels && playback.live) {
-                PlayerChannelPanel(playback, playback::programmeOf) { state.channels = false }
-            }
-        }
+        ChannelsOver(playback, state, layout)
         PlayerSheets(playback, state)
         TimeshiftOffer(playback)
     }
 }
 
-/** Beside the list the picture has no buttons of its own, only what went wrong with it. */
+/** Beside the list a touch opens the whole screen; what went wrong stands over it. The video takes every touch from what is under it. */
 @Composable
 private fun OverDock(playback: MobilePlayback, modifier: Modifier) {
-    Box(modifier) {
+    val label = stringResource(R.string.multiview_tile_fullscreen)
+    Box(modifier.clickable(onClickLabel = label, role = Role.Button, onClick = felt(action = playback::whole))) {
         CompositionLocalProvider(LocalStagePalette provides StagePalette.Dark) { PlayerError(playback, Modifier.align(Alignment.Center)) }
     }
     TimeshiftOffer(playback)
