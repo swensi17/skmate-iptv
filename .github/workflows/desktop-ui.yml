@@ -18,7 +18,7 @@ jobs:
   look:
     name: ${{ matrix.os }} ${{ matrix.part }}
     runs-on: ${{ matrix.os }}
-    strategy: { fail-fast: false, matrix: { os: [ windows-latest, ubuntu-24.04 ], part: [ mysh, ekrany, ekrany1080, lite ] } }
+    strategy: { fail-fast: false, matrix: { os: [ windows-latest, ubuntu-24.04 ], part: [ spisok, pleer, okno, ekrany, ekrany1080, lite ] } }
     steps:
       - uses: actions/checkout@v7
       # Программу собирает desktop.yml на том же коммите: второй раз её не собираем.

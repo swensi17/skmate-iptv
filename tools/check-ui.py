@@ -1,5 +1,5 @@
 """Окно и экраны собранной программы (--features check): настоящая мышь и клавиатура, снимки каждого экрана.
-check-ui.py <программа> <папка> <часть> <hd.ts>; части: mysh, ekrany, ekrany1080, lite"""
+check-ui.py <программа> <папка> <часть> <hd.ts>; части: spisok, pleer, okno, ekrany, ekrany1080, lite"""
 import ctypes, http.server, json, os, queue, shutil, subprocess, sys, threading, time, psutil
 sys.stdout.reconfigure(encoding="utf-8")
 exe, out, part, clip = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]), sys.argv[3], os.path.abspath(sys.argv[4])
@@ -176,6 +176,8 @@ def wizard():
             if p: move(*p); button(); time.sleep(.5); break
         else: time.sleep(.2)
     return say(False, "мастер дошёл до каналов", js("T.text()")[:200])
+def opened():
+    js("setTimeout(() => location.reload(), 50); 1"); time.sleep(2); wizard(); time.sleep(2)
 def rail(where):
     move(.004, .5); time.sleep(.45); return click(f'[data-focus="nav-{where}"]')
 def leave():
@@ -204,7 +206,7 @@ def screens():
 app = None
 try:
     size = {"x": 40, "y": 40, "w": 1280, "h": 720}
-    if part == "mysh":
+    if part == "spisok":
         start(state={"x": 20, "y": 30, "w": 1100, "h": 640}); X = client()
         say(X[2:] == (1100, 640), "размер окна из прошлого запуска", str(X)); shot("master"); wizard(); time.sleep(2)
         say(js('document.documentElement.dataset.layout') == "tv", "вид телевизора в маленьком окне"); shot("kanaly-malenkoe-okno", 1.5)
@@ -225,7 +227,9 @@ try:
         rail("guide"); until('!!document.querySelector(".gd-cell")', 15); time.sleep(1); a = js("document.querySelector('.gd-view .gd-plane').style.transform"); move(.6, .75); wheel(4); time.sleep(.5)
         say(a != js("document.querySelector('.gd-view .gd-plane').style.transform"), "колесо крутит телегид"); button(3); time.sleep(.5)
         say(js("!!document.querySelector('[data-focus=\"gm-watch\"]')"), "правая кнопка в телегиде"); shot("telegid-menu"); key("Escape"); time.sleep(.3)
-        rail("live"); time.sleep(.6); click(".lrow", "Канал 2 ", times=1); say(bool(ready()), "канал играет"); time.sleep(6)
+        stop()
+    elif part == "pleer":
+        start(state=size | {"w": 1100, "h": 640}); seed(); opened(); click(".lrow", "Канал 2 "); say(bool(ready()), "канал играет"); time.sleep(6)
         move(.5, .4); say(bool(until("!!T.where('.tb-tile')", 3)), "движение мыши показывает кнопки"); shot("pleer-knopki", .3)
         say(bool(until('T.on("mouse-still")', 6)), "курсор прячется"); move(.52, .42); say(not js('T.on("mouse-still")'), "курсор возвращается")
         wheel(4); say(js('localStorage["skmate.volume"]') == "80", "колесо меняет громкость", str(js('localStorage["skmate.volume"]'))); shot("gromkost", .2)
@@ -235,8 +239,10 @@ try:
         move(.5, .4); button(1, 2); time.sleep(1.2); say(client()[2] > small[2], "двойной щелчок на весь экран"); button(1, 2); time.sleep(1.2); say(client()[2:] == small[2:], "и обратно", str(client()))
         until("!T.where('.tb-tile')", 15); a = js("T.player()"); before = len(seen); key("Down"); time.sleep(1.5); say(len(seen) > before, "стрелка меняет канал")
         time.sleep(1); before = len(seen); key("1"); key("2"); time.sleep(.2); shot("cifry", .1); time.sleep(4); say(any("/12.ts" in s for s in seen[before:]), "цифры включают канал", str(seen[before:])); key("BackSpace"); time.sleep(.8)
-        say(bool(until("!T.player()", 6)), "Backspace выходит к списку"); time.sleep(3); shot("kartinka-u-spiska")
-        until("!!T.where('[data-focus=\"tgw-ok\"]')", 8) and click('[data-focus="tgw-ok"]'); key("F11"); time.sleep(1.2); wide = client(); stop()
+        say(bool(until("!T.player()", 6)), "Backspace выходит к списку"); time.sleep(3); shot("kartinka-u-spiska"); stop()
+    elif part == "okno":
+        start(state=size | {"w": 1100, "h": 640}); seed(); js('localStorage.removeItem("skmate.tgWelcome"); localStorage.setItem("skmate.volume", "80"); 1'); opened()
+        until("!!T.where('[data-focus=\"tgw-ok\"]')", 12) and click('[data-focus="tgw-ok"]'); key("F11"); time.sleep(1.2); wide = client(); stop()
         kept = json.load(open(os.path.join(data, "window.json"))); say(kept["fullscreen"] and (kept["w"], kept["h"]) == (1100, 640), "окно записано", json.dumps(kept))
         start(); time.sleep(1.5); say(client()[2:] == wide[2:], "второй запуск на весь экран", str(client())); key("Escape"); time.sleep(1.5); say(client()[2:] == (1100, 640), "Escape возвращает окно", str(client()))
         say(bool(until("!!T.where('.lrow')", 15)), "каналы на месте"); say(js('localStorage["skmate.volume"]') == "80", "громкость сохранилась")
@@ -244,8 +250,7 @@ try:
         start(state={"x": 9000, "y": 5000, "w": 1100, "h": 640}); X = client(); say(X[0] < 1900 and X[1] < 1000, "окно с отключённого монитора вернулось", str(X)); stop()
     else:
         big = part.endswith("1080")
-        start(state=size | ({"x": 0, "y": 0, "w": 1920, "h": 1080} if big else {})); seed(**({"design": "drm"} if part == "lite" else {})); wizard_ok = None
-        js("setTimeout(() => location.reload(), 50); 1"); time.sleep(2); wizard(); time.sleep(2)
+        start(state=size | ({"x": 0, "y": 0, "w": 1920, "h": 1080} if big else {})); seed(**({"design": "drm"} if part == "lite" else {})); opened()
         print("окно", client())
         if part == "lite":
             shot("lite-kanaly", 3); wheel(2); shot("lite-koleso"); key("Return"); until('T.on("video-on")', 20); shot("lite-pleer", 3)
