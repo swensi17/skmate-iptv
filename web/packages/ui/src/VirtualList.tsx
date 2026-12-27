@@ -47,6 +47,8 @@ export interface VirtualListProps<T> {
 export function VirtualList<T>(p: VirtualListProps<T>) {
   // Whole rows only: a row cut by the bottom edge (or a sliver of one at the top) never shows, whatever room the screen gives.
   const viewH = p.peek ? Math.max(p.rowHeight, p.height) : Math.max(p.rowHeight, Math.floor(p.height / p.rowHeight + 1e-6) * p.rowHeight);
+  // A pixel less where there is more below: on a scaled stage the edge falls between pixels, and a line of the next row showed.
+  const shownH = !p.peek && p.items.length * p.rowHeight > viewH ? viewH - 1 : viewH;
   const [rawTop, setTop] = useState(() => centerTop(p.initialIndex ?? 0, p.rowHeight, viewH, p.items.length));
   const top = keepInside(rawTop, p.rowHeight, viewH, p.items.length);
   useEffect(() => { if (rawTop !== top && p.items.length > 0) setTop(top); }, [rawTop, top]);
@@ -264,7 +266,7 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
   }
 
   return (
-    <div class="vlist" ref={box} style={{ height: `${viewH}px` }} onFocusIn={onFocusIn} onFocusOut={() => { focused.current = null; }} onKeyDown={onKeyDown} onKeyUp={onKeyUp} onWheel={onWheel}
+    <div class="vlist" ref={box} style={{ height: `${shownH}px` }} onFocusIn={onFocusIn} onFocusOut={() => { focused.current = null; }} onKeyDown={onKeyDown} onKeyUp={onKeyUp} onWheel={onWheel}
       onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd} onClickCapture={onClickCapture}>
       <div class="vinner" style={{ transform: `translateY(${-top}px)`, ...(snap.current ? { transition: "none" } : {}) }}>{rows}</div>
       {p.toTop ? (

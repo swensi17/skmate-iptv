@@ -1,4 +1,5 @@
-import { isFavorite } from "../state/favorites";
+import { isFavorite, migrateFavorites } from "../state/favorites";
+import { wholeRows } from "./posterGrid";
 import { HiddenChannels } from "./ChannelMenu";
 import { EditsContext } from "../state/EditsContext";
 import { createOkHold } from "../okHold";
@@ -430,7 +431,7 @@ export function LiveView(p: Props) {
   const textK = textScale(p.settings.fontSize);
   /** Compact: a row grows with the text past 120 %, so a name never touches the bar of the row above. */
   const rowC = ROW_C + Math.max(0, Math.round((p.settings.fontSize - 120) / 2));
-  const rowPitch = !tiles && listRows > 0 ? Math.max(38, Math.floor(LIST_HEIGHT / listRows)) : Math.max(ROW_PITCH, rowNeed(textK));
+  const rowPitch = !tiles && listRows > 0 ? Math.max(38, Math.floor(LIST_HEIGHT / listRows)) : wholeRows(Math.max(ROW_PITCH, rowNeed(textK)), LIST_HEIGHT - 8);
   const counted = !tiles && listRows > 0;
   const rowScale = counted ? Math.min(1.2, Math.max(0.45, rowPitch / ROW_PITCH)) : 1;
   // A counted row may not grow: its text stops growing instead, so the lines never run into the next row.

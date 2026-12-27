@@ -193,7 +193,7 @@
 /* Four words side by side: with large text they grow as far as the row holds them, instead of ending in "…". */
 :root[data-big-text]:not([data-layout="compact"]) .sr-kinds .sp-tab { padding: 13px 6px; }
 :root[data-big-text]:not([data-layout="compact"]) .sr-kinds .sp-tab-l, :root[data-big-text]:not([data-layout="compact"]) .sr-kinds .sp-tab-n { font-size: calc(25px * 1); }
-.sr-list { position: absolute; left: 57.6px; top: 268px; width: 761.4px; height: 624px; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+.sr-list { position: absolute; left: 57.6px; top: 268px; width: 761.4px; height: 694px; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
 .sr-list::-webkit-scrollbar { display: none; }
 .sr-list .sr-group { padding: 18px 0 8px 20px; font-size: 15px; color: var(--st-text); }
 .sr-row { position: relative; }
