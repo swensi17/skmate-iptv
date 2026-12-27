@@ -1202,6 +1202,7 @@ fun OwnTVShell(
     }
 
     var lastBackAt by remember { mutableLongStateOf(0L) }
+    val returnedByBack = remember { ReturnedByBack(ExitBackWindowMs) }
     val context = androidx.compose.ui.platform.LocalContext.current
     val pressBackAgain = androidx.compose.ui.res.stringResource(R.string.shell_press_back_again)
         fun closeMenuToContent() {
@@ -1236,6 +1237,20 @@ fun OwnTVShell(
         }
         runCatching { contentAreaFocus.requestFocus() }
         contentFocusPending = false
+    }
+    val openPlayerMenu = {
+        playerMenuOpen = true
+        menuPending = true
+        scope.launch {
+            // The panels stay, so the menu can take focus at once; ask until it has it.
+            var tries = 0
+            while (focusedLayer != ShellLayer.SIDEBAR && tries++ < 12) {
+                focusRail()
+                kotlinx.coroutines.delay(90)
+            }
+            menuPending = false
+        }
+        Unit
     }
     // The recordings are no menu item: Back leads to where they were opened from.
     var recordingsFrom by rememberSaveable { mutableStateOf(MainSection.SETTINGS) }
@@ -1295,7 +1310,12 @@ fun OwnTVShell(
             TvBoxNav -> {
                 val now = android.os.SystemClock.uptimeMillis()
                 if (now - lastBackAt < ExitBackWindowMs) context.findActivity()?.finish()
-                else {
+                // Back to what was on: the channel, or its archive at the same minute. Another Back right after it
+                // closes the app, as from the list.
+                else if (liveVm.returnChannel()?.let(liveVm::opensHere) == true && backToWatching()) {
+                    returnedByBack.returned(now)
+                    tv.own.owntv.ui.components.TvNotices.show(pressBackAgain, null, ExitBackWindowMs)
+                } else {
                     lastBackAt = now
                     // The cursor goes to the channel that was on, wherever it had wandered: OK opens it again.
                     val back = liveVm.returnChannel().takeIf { playerMode == PlayerMode.NONE }
@@ -1308,6 +1328,36 @@ fun OwnTVShell(
             else -> focusRail()
         }
     }
+
+    // The finger's buttons and swipes do what the arrows do.
+    androidx.compose.runtime.SideEffect {
+        val inSettings = selectedSection == MainSection.MORE || selectedSection == MainSection.SETTINGS
+        val full = playerMode == PlayerMode.FULLSCREEN
+        tv.own.owntv.features.touch.TouchNav.actions = tv.own.owntv.features.touch.TouchActions(
+            menu = {
+                when {
+                    focusedLayer == ShellLayer.SIDEBAR && !full -> closeMenuToContent()
+                    full -> openPlayerMenu()
+                    else -> focusRail()
+                }
+            },
+            settings = {
+                if (full) leavePictureFor(MainSection.MORE)
+                // Pressed again, it closes them: nothing deeper in Settings can keep the finger there.
+                val closes = inSettings && !full
+                if (!closes || !returnToPicture()) {
+                    tv.own.owntv.features.shell.components.TvBoxPanels.closeBeside++
+                    contentFocusPending = true
+                    onSelectSection(if (closes) MainSection.LIVE_TV else MainSection.MORE)
+                }
+            },
+            closeSide = {
+                if (focusedLayer == ShellLayer.SIDEBAR) closeMenuToContent()
+                else tv.own.owntv.features.shell.components.TvBoxPanels.closeBeside++
+            },
+        ).takeUnless { drmHere }
+    }
+    DisposableEffect(Unit) { onDispose { tv.own.owntv.features.touch.TouchNav.actions = null } }
 
     // With Glass on, the shell's own base paints must be transparent so the background (rendered in
     // MainActivity behind this shell) shows through the gaps between and around panels. Solid otherwise.
@@ -1355,6 +1405,11 @@ fun OwnTVShell(
                     // A key pressed on the rail is the user using it, however focus got there.
                     if (railHasFocus) railFocused = true
                 }
+                val down = e.type == KeyEventType.KeyDown
+                val closes = returnedByBack.takes(e.key == Key.Back, down, android.os.SystemClock.uptimeMillis()) {
+                    context.findActivity()?.finish()
+                }
+                if (closes) return@onPreviewKeyEvent true
                 val leaves = tv.own.owntv.player.secondBackLeaves(e, playerMode == PlayerMode.FULLSCREEN) {
                     if (showChannelList || showHistoryList || showGuideOverlay) exitPlayerNow() else exitPlayer()
                 }
@@ -2623,19 +2678,7 @@ fun OwnTVShell(
                             // The menu opens where the viewer is: over the picture, which stays playing.
                             // The same side menu as on the home screen: it slides in from the left and moves
                             // the channels, the categories and the picture aside; nothing closes under it.
-                            onOpenMenu = {
-                                playerMenuOpen = true
-                                menuPending = true
-                                scope.launch {
-                                    // The panels stay, so the menu can take focus at once; ask until it has it.
-                                    var tries = 0
-                                    while (focusedLayer != ShellLayer.SIDEBAR && tries++ < 12) {
-                                        focusRail()
-                                        kotlinx.coroutines.delay(90)
-                                    }
-                                    menuPending = false
-                                }
-                            },
+                            onOpenMenu = openPlayerMenu,
                         )
                       }
                       }

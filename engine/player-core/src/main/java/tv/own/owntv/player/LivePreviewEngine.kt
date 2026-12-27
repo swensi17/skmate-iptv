@@ -224,6 +224,11 @@ class LivePreviewEngine(
     val videoAspect: StateFlow<Float?> = _videoAspect.asStateFlow()
     private val _videoSize = MutableStateFlow<Pair<Int, Int>?>(null)
     val videoSize: StateFlow<Pair<Int, Int>?> = _videoSize.asStateFlow()
+    private val _framePadding = MutableStateFlow(FramePadding.NONE)
+
+    /** What the surface has to be larger by than the picture's place. */
+    val framePadding: StateFlow<FramePadding> = _framePadding.asStateFlow()
+    private val layoutListener = VideoLayoutListener()
     private val _streamFacts = MutableStateFlow<StreamFacts?>(null)
     override val streamFacts: StateFlow<StreamFacts?> = _streamFacts.asStateFlow()
 
@@ -391,7 +396,7 @@ class LivePreviewEngine(
             // Android does): the decoder's own frames go to the screen and the box's video hardware converts their
             // colours. Without one it falls back to its OpenGL output, where each GPU driver picks the colour range
             // and matrix itself: green pictures on some Amlogic boxes, different colours from box to box.
-            vout.attachViews(VideoLayoutListener)
+            vout.attachViews(layoutListener)
             if (surfaceW > 0 && surfaceH > 0) applyWindowNow(p, surfaceW, surfaceH)
             if (!onExo && startedGen == openGen) wakeVideo(p, openGen, SystemClock.elapsedRealtime())
         }
@@ -424,9 +429,12 @@ class LivePreviewEngine(
 
     /**
      * The picture's size and aspect are already laid out by the composable from the track: the listener is there so
-     * libVLC takes the direct output, and has nothing left to do.
+     * libVLC takes the direct output, and says how much of its buffer is the picture ([framePadding]).
      */
-    private object VideoLayoutListener : org.videolan.libvlc.interfaces.IVLCVout.OnNewVideoLayoutListener {
+    private inner class VideoLayoutListener : org.videolan.libvlc.interfaces.IVLCVout.OnNewVideoLayoutListener {
+        /** What libVLC laid out last, for the problem report. */
+        @Volatile var last: String? = null
+
         override fun onNewVideoLayout(
             vlcVout: org.videolan.libvlc.interfaces.IVLCVout?,
             width: Int,
@@ -435,7 +443,11 @@ class LivePreviewEngine(
             visibleHeight: Int,
             sarNum: Int,
             sarDen: Int,
-        ) = Unit
+        ) {
+            // An answer of the output already left behind: the system player has the surface now.
+            if (!onExo) _framePadding.value = FramePadding.of(width, height, visibleWidth, visibleHeight)
+            last = "buffer ${FrameFacts.size(width, height)}, picture ${FrameFacts.size(visibleWidth, visibleHeight)}, sar $sarNum:$sarDen"
+        }
     }
 
     // ---- tuning -------------------------------------------------------------------------------------------
@@ -735,6 +747,7 @@ class LivePreviewEngine(
             main.post { if (gen == openGen) startSystem(url) }
         }
         onExo = true
+        _framePadding.value = FramePadding.NONE // the system player's picture fills its buffer
         _softwareDecoding.value = hardwareOff
         freshOpen(keepPicture)
         if (keepPicture) {
@@ -1436,7 +1449,9 @@ class LivePreviewEngine(
             "decoder: $how ${facts?.codec ?: "?"} $size, " +
                 "stream ${facts?.fps?.let { "%.1f".format(java.util.Locale.ROOT, it) } ?: "?"} fps, " +
                 "decoded ${"%.1f".format(java.util.Locale.ROOT, rate)}/s, lost ${snap.lost - base.lost} in ${seconds.toInt()}s, " +
-                "output ${if (onExo) "exoplayer" else VlcVideoOutput.module(context)}",
+                "output ${if (onExo) "exoplayer" else VlcVideoOutput.module(context)}, " +
+                "${(if (onExo) exoBackend?.frameFacts() else layoutListener.last) ?: "buffer ?"}, " +
+                "surface ${FrameFacts.size(surfaceW, surfaceH)}",
         )
         decoderBase = snap; decoderBaseAt = at
         decoderNoteAt = at + DECODER_NOTE_MS

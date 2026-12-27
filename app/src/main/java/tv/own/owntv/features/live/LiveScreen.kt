@@ -107,6 +107,7 @@ import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.features.shell.sideKey
 import tv.own.owntv.features.shell.towardsMenu
+import tv.own.owntv.features.touch.TouchNav
 
 /** Live TV: the channel list, the stage beside it and the categories as a sheet or a column. */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
@@ -690,7 +691,10 @@ fun LiveScreen(
     var openProgramme by remember { mutableStateOf<Pair<ChannelEntity, tv.own.owntv.core.parser.XtEpgEntry>?>(null) }
     // Back closes the sheet: one level out.
     // TV-box style only while focus is in the categories: Back on the menu beside them closes the menu first.
-    androidx.activity.compose.BackHandler(enabled = categoriesOpen && (railPaneFocused || !tv.own.owntv.features.shell.TvBoxNav)) { categoriesOpen = false; focusCurrentRow() }
+    val byFinger = TouchNav.finger && tv.own.owntv.features.shell.components.TvBoxPanels.menuWidth == 0.dp
+    androidx.activity.compose.BackHandler(
+        enabled = categoriesOpen && (railPaneFocused || !tv.own.owntv.features.shell.TvBoxNav || byFinger),
+    ) { categoriesOpen = false; focusCurrentRow() }
     LaunchedEffect(categoriesOpen) {
         if (categoriesOpen) { withFrameNanos { }; runCatching { railFocus.requestFocus() } }
         // However the sheet closed (Back, a pick, ◀ to the rail), the next one starts fresh.
@@ -748,6 +752,12 @@ fun LiveScreen(
     val closeBesideAtStart = remember { closeBeside }
     LaunchedEffect(closeBeside) {
         if (closeBeside != closeBesideAtStart && categoriesOpen) { categoriesOpen = false; focusCurrentRow() }
+    }
+    // A finger has no ◀: its swipe opens the categories, and Back closes them wherever the focus was left.
+    DisposableEffect(TouchNav.finger, separate, categoriesOpen) {
+        val open = { categoriesOpen = true }
+        TouchNav.openGroups = open.takeIf { !separate && !categoriesOpen && lockedKey == null }
+        onDispose { TouchNav.openGroups = null }
     }
     // From the menu (▶ or Back): the categories when they are open beside it, else the shell's default.
     DisposableEffect(onEntryHook) {
@@ -1169,8 +1179,8 @@ fun LiveScreen(
                     // default pins focus a third of the way down, so each ▼ moved the highlight a row
                     // and then slid the whole list back under it — a double step.
                     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-                    val baseRow = channelRowHeight()
                     val rowGap = 8.mpx
+                    val baseRow = usualRowHeight(maxHeight, rowGap)
                     val viewMode = tv.own.owntv.ui.theme.ChannelViewPrefs.mode
                     // A set number of channels on screen sets the row's height; "auto" keeps the usual row.
                     val listRowH = chosenRowHeight(maxHeight, rowGap)

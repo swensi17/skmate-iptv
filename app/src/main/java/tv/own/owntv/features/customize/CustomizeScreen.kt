@@ -38,6 +38,7 @@ import org.koin.androidx.compose.koinViewModel
 import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.features.settings.StageFullPage
 import tv.own.owntv.features.settings.StageSettingRow
@@ -289,7 +290,7 @@ fun CustomizeScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 ListColumn(
                     state = listState,
                     verticalArrangement = Arrangement.spacedBy(6.mpx),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 40.mpx),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = ListFoot),
                     modifier = Modifier
                         .fillMaxSize()
                         // Pin vertical focus inside the category list: a held Up/Down that outruns the lazy

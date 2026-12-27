@@ -38,6 +38,7 @@ import tv.own.owntv.features.shell.components.VodHeader
 import tv.own.owntv.features.shell.components.VodPosterArt
 import tv.own.owntv.features.shell.components.vodCount
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.stage.ListGrid
 import tv.own.owntv.ui.stage.StagePoster
 import tv.own.owntv.ui.theme.mpx
@@ -101,7 +102,7 @@ internal fun VodFolders(
             columns = GridCells.Fixed(PER_ROW),
             horizontalArrangement = Arrangement.spacedBy(GAP.mpx),
             verticalArrangement = Arrangement.spacedBy(ROW_GAP.mpx),
-            contentPadding = PaddingValues(fx(EDGE_L), RING.mpx, fx(EDGE_R), FOOT.mpx),
+            contentPadding = PaddingValues(fx(EDGE_L), RING.mpx, fx(EDGE_R), ListFoot),
             modifier = Modifier.padding(top = GRID_TOP.mpx).fillMaxSize(),
         ) {
             itemsIndexed(
@@ -146,7 +147,6 @@ private const val TOP = 52
 private const val TOP_TV_BOX = 28
 private const val GRID_TOP = 112
 private const val RING = 14
-private const val FOOT = 24
 
 /** Six to a row, as the posters; lower than a poster, so two whole rows with their names stand on the screen. */
 private const val PER_ROW = 6

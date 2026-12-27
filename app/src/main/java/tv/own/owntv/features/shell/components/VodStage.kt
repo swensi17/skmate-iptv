@@ -5,6 +5,7 @@ import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.stage.StageTitleArt
+import tv.own.owntv.ui.stage.fittedRow
 import tv.own.owntv.ui.stage.backdropLeftWash
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
@@ -438,7 +439,7 @@ internal fun VodListRow(
     modifier: Modifier = Modifier,
 ) {
     Box(modifier.fillMaxWidth()) {
-        StageRow(onClick = onClick, onLongClick = onLongClick, height = 118.mpx, horizontalPadding = 16.mpx, gap = 20.mpx, modifier = Modifier.fillMaxWidth()) { focused ->
+        StageRow(onClick = onClick, onLongClick = onLongClick, height = fittedRow(118.mpx), horizontalPadding = 16.mpx, gap = 20.mpx, modifier = Modifier.fillMaxWidth()) { focused ->
             Box(Modifier.size(66.mpx, 99.mpx).clip(RoundedCornerShape(10.mpx)).background(StageColors.Ink.copy(alpha = 0.06f)), contentAlignment = Alignment.Center) {
                 if (!posterUrl.isNullOrBlank()) {
                     AsyncImage(model = posterUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())

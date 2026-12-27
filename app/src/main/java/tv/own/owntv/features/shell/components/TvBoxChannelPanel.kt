@@ -5,6 +5,7 @@ package tv.own.owntv.features.shell.components
 import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.PartText
 import tv.own.owntv.ui.stage.listScroll
+import tv.own.owntv.ui.theme.legibleOn
 import tv.own.owntv.ui.theme.mpxSp
 import androidx.compose.runtime.derivedStateOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -472,7 +473,7 @@ fun TvBoxChannelPanel(
                 ) {
                 // The number of channels on screen is one setting for this list and the channels screen.
                 val chosen = chosenRowHeight(maxHeight, CHANNEL_ROW_GAP.mpx).takeUnless { threeColumns && inSide }
-                val lineHeight = chosen ?: channelRowHeight()
+                val lineHeight = chosen ?: tv.own.owntv.features.live.usualRowHeight(maxHeight, CHANNEL_ROW_GAP.mpx)
                 val follow = tv.own.owntv.features.live.edgeScrollSpec
                 androidx.compose.runtime.CompositionLocalProvider(
                     androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides follow,
@@ -1243,7 +1244,7 @@ private fun ChannelLine(
     Row(
         Modifier
             .fillMaxWidth()
-            .height(rowHeight ?: channelRowHeight())
+            .height(rowHeight ?: tv.own.owntv.ui.stage.fittedRow(channelRowHeight()))
             .background(if (focused) c.focus else Color.Transparent, tv.own.owntv.ui.stage.FocusBarShape)
             .onFocusChanged { if (it.isFocused) onFocus() }
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick, onLongClick = onLongClick)
@@ -1285,7 +1286,7 @@ private fun ChannelLine(
                 }
                 // The channel being watched: its name in brand blue, nothing else.
                 Text(
-                    channel.name, style = nameStyle, color = if (playing) tv.own.owntv.ui.theme.liveAccent else ink,
+                    channel.name, style = nameStyle, color = if (playing) playingInk(if (focused) c.focus else c.fill) else ink,
                     maxLines = 1, overflow = marqueeOverflow(focused),
                     modifier = Modifier.weight(1f, fill = false).focusMarquee(focused),
                 )
@@ -1322,6 +1323,13 @@ private fun ChannelLine(
         )
     }
     }
+}
+
+/** The live colour as it reads on [ground]: the lit row's bar or the panel itself. */
+@Composable
+private fun playingInk(ground: Color): Color {
+    val live = tv.own.owntv.ui.theme.liveAccent
+    return remember(live, ground) { live.legibleOn(ground) }
 }
 
 /** Minutes left, as the rest of the app says it. */
@@ -1376,8 +1384,16 @@ internal fun tvBoxPanelColors(): TvBoxPanelColors =
         TvBoxPanelColors(Color(0xF2EEF1F4), Color(0xFF16181D), Color(0xCC16181D), Color(0x8C16181D), Color(0xFFDDE0E4), Color(0xFF16181D), Color(0x1A000000))
     } else {
         // Dark: the side menu's grey (TvBoxMenuFill), the focus bar a step lighter on it.
-        TvBoxPanelColors(tv.own.owntv.ui.theme.OledTheme.fill(Color(0xF2232629)), Color.White, Color.White.copy(alpha = 0.8f), Color.White.copy(alpha = 0.55f), Color(0xFF3A3F45), Color.White, Color(0x1FFFFFFF))
+        TvBoxPanelColors(
+            fill = tv.own.owntv.ui.theme.DarkGround.fill(Color(0xF2232629)),
+            text = Color.White, soft = Color.White.copy(alpha = 0.8f), faint = Color.White.copy(alpha = 0.55f),
+            focus = tv.own.owntv.ui.theme.DarkGround.raised(PanelFocusFill), focusInk = Color.White,
+            line = Color(0x1FFFFFFF),
+        )
     }
+
+/** The player panel's focus bar in the dark theme. */
+internal val PanelFocusFill = Color(0xFF3A3F45)
 private const val SCHEDULE_SETTLE_MS = 250L
 private const val SIDE_GAP = 24
 private const val SIDE_REFOCUS_MS = 40L

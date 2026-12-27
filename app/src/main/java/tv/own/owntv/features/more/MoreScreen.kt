@@ -61,6 +61,7 @@ import tv.own.owntv.player.PlaybackErrorLog
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.findActivity
 import tv.own.owntv.ui.stage.StageGroupItem
+import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.stage.StageKeyHints
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.stage.stageGlass
@@ -369,7 +370,9 @@ private fun InSheet(sheet: Boolean, title: String, trailing: String? = null, edg
         headerTools = trailing?.let { t -> { androidx.tv.material3.Text(t, style = tv.own.owntv.ui.theme.stageText(32, 800), color = tv.own.owntv.ui.theme.StageColors.Muted, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } },
     ) {
         // Edge to edge: the rows' focus bar runs across the whole sheet, as the settings rows' does.
-        Box(Modifier.fillMaxWidth().weight(1f).padding(start = if (edgeToEdge) 0.mpx else 18.mpx, end = if (edgeToEdge) 0.mpx else 18.mpx, top = 8.mpx, bottom = 24.mpx)) { content() }
+        val side = if (edgeToEdge) 0.mpx else 18.mpx
+        val foot = if (edgeToEdge) 0.mpx else ListFoot
+        Box(Modifier.fillMaxWidth().weight(1f).padding(side, 8.mpx, side, foot)) { content() }
     }
 }
 
