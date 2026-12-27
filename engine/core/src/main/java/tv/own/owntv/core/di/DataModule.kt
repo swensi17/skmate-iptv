@@ -254,7 +254,7 @@ val dataModule = module {
     single {
         SourceRepository(
             get(), get(), get(), get(), get(), get(), get(),
-            playbackQuirkDao = get(), playbackPrefsDao = get(), recordingDao = get(), reminderDao = get(),
+            playbackQuirkDao = get(), playbackPrefsDao = get(), recordingDao = get(), reminderDao = get(), customize = get(),
         )
     }
     // settings, sourceRepository, channelDao, movieDao, seriesDao
@@ -370,6 +370,7 @@ val dataModule = module {
             java.io.File(androidContext().filesDir, "backgrounds"),
             java.io.File(androidContext().filesDir, "subtitles"),
             get(),
+            tv.own.owntv.core.backup.PhonePrefs(androidContext()),
         )
     }
     // profileDao, sourceDao, settings, launcherIntegration, openSubtitlesAccounts — creating,

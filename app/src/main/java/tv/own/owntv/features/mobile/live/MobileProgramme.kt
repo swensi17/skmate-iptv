@@ -51,7 +51,6 @@ import tv.own.owntv.features.mobile.kit.Neighbour
 import tv.own.owntv.features.mobile.kit.SwipePages
 import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.mobileAccent
-import tv.own.owntv.features.mobile.kit.wholeRow
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.format.rememberBestDateFormatter
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
@@ -172,7 +171,7 @@ private fun ProgrammeRow(
         else -> StageColors.Text
     }
     Row(
-        Modifier.wholeRow().heightIn(min = 52.dp).clip(RoundedCornerShape(12.dp))
+        Modifier.heightIn(min = 52.dp).clip(RoundedCornerShape(12.dp))
             .then(if (onAir) Modifier.background(accent.copy(alpha = 0.12f)) else Modifier)
             .clickable(onClick = felt(action = onClick)).padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

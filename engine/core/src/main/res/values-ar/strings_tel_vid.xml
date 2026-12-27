@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_color_red">أحمر</string>
+    <string name="tel_color_orange">برتقالي</string>
+    <string name="tel_tags">الوسوم</string>
+    <string name="tel_tag_shape">الشكل</string>
+    <string name="tel_tag_round">دائري</string>
+    <string name="tel_tag_soft">زوايا ناعمة</string>
+    <string name="tel_tag_ground">التعبئة</string>
+    <string name="tel_tag_fill">معبأ</string>
+    <string name="tel_tag_outline">إطار</string>
+    <string name="tel_tag_chosen">لون الوسم المحدد</string>
+    <string name="tel_tag_icons">أيقونات على المفضلة والسجل</string>
+    <string name="tel_tag_order">الترتيب والألوان</string>
+    <string name="tel_tag_hidden">مخفي</string>
+    <string name="tel_group_name">اسم المجموعة</string>
+    <string name="tel_group_adult">مجموعة للكبار (+18)</string>
+    <string name="tel_group_adult_off">ستُخفى عند تفعيل وضع الكبار</string>
+    <string name="tel_group_restore">استعادة الأصل</string>
+    <string name="tel_adult">وضع الكبار</string>
+    <string name="tel_no_description">لا يوجد وصف لهذا البرنامج</string>
+</resources>

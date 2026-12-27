@@ -77,6 +77,7 @@ import tv.own.owntv.features.mobile.playlist.SettingsImport
 import tv.own.owntv.features.mobile.settings.MobileGestures
 import tv.own.owntv.features.mobile.settings.MobileGuides
 import tv.own.owntv.features.mobile.settings.MobileSettings
+import tv.own.owntv.features.mobile.settings.MobileTags
 import tv.own.owntv.features.mobile.settings.StartupUpdate
 import tv.own.owntv.features.mobile.vod.MobileMoviePage
 import tv.own.owntv.features.mobile.vod.MobileMovies
@@ -307,6 +308,7 @@ private fun Page(route: MobileRoute, playback: MobilePlayback, nav: MobileNav) {
         }
         is MobileRoute.Groups -> MobileGroups(route.playlist, route.name, route.section, nav::back)
         MobileRoute.Gestures -> MobileGestures(nav::back)
+        MobileRoute.Tags -> MobileTags(nav)
         MobileRoute.Guides -> MobileGuides(nav::back)
         MobileRoute.Recordings -> MobileRecordings(playback, nav::back)
         MobileRoute.Search -> MobileSearch(playback, nav)

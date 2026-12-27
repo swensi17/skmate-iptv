@@ -146,6 +146,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	owntv-backup.own
 13	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	p
 4	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	password
+2	technical	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	phonePrefs
 4	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	pinHash
 1	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	pinLocked
 2	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	playbackPrefs
@@ -206,6 +207,17 @@
 1	technical	core/src/main/java/tv/own/owntv/core/backup/DeviceIdentity.kt	SHA-256
 2	json	core/src/main/java/tv/own/owntv/core/backup/DeviceIdentity.kt	id
 2	json	core/src/main/java/tv/own/owntv/core/backup/DeviceIdentity.kt	name
+2	technical	core/src/main/java/tv/own/owntv/core/backup/PhonePrefs.kt	a
+2	technical	core/src/main/java/tv/own/owntv/core/backup/PhonePrefs.kt	b
+2	technical	core/src/main/java/tv/own/owntv/core/backup/PhonePrefs.kt	f
+2	technical	core/src/main/java/tv/own/owntv/core/backup/PhonePrefs.kt	i
+2	technical	core/src/main/java/tv/own/owntv/core/backup/PhonePrefs.kt	l
+1	technical	core/src/main/java/tv/own/owntv/core/backup/PhonePrefs.kt	phone_gestures
+1	technical	core/src/main/java/tv/own/owntv/core/backup/PhonePrefs.kt	phone_tags
+2	technical	core/src/main/java/tv/own/owntv/core/backup/PhonePrefs.kt	s
+2	technical	core/src/main/java/tv/own/owntv/core/backup/PhonePrefs.kt	t
+1	technical	core/src/main/java/tv/own/owntv/core/backup/PhonePrefs.kt	tablet_view
+3	technical	core/src/main/java/tv/own/owntv/core/backup/PhonePrefs.kt	v
 1	technical	core/src/main/java/tv/own/owntv/core/backup/SavedCopies.kt	own
 10	json	core/src/main/java/tv/own/owntv/core/backup/UserDataResolver.kt	at
 12	json	core/src/main/java/tv/own/owntv/core/backup/UserDataResolver.kt	ctx
@@ -877,19 +889,24 @@
 1	regex	core/src/main/java/tv/own/owntv/core/customize/ChannelNameCleanup.kt	^$SEPARATORS(?:$words)(?![\\p{L}\\p{N}])$SEPARATORS
 1	regex	core/src/main/java/tv/own/owntv/core/customize/ChannelNameCleanup.kt	|
 1	empty	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	$new:
+1	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	$old:
 1	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	${c.sourceId}:${c.remoteId ?: c.name}
 1	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	${ch.sourceId}:${ch.remoteId ?: ch.name}
 1	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	${m.sourceId}:${m.remoteId ?: m.name}
 1	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	${s.sourceId}:${s.remoteId ?: s.name}
-1	regex	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	0
-2	regex	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	1
+2	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	0
+6	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	1
 2	regex	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	adult
+2	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	adultCats
+2	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	catColors
 2	json	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	catNames
 2	json	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	catOrder
-2	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	cust_
+3	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	cust_
 1	preference-key	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	cust_${profileId}_${type.name}
 2	json	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	epgMatch
 2	preference-key	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	epgShift
+1	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	gone_
 2	json	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	hiddenCats
 2	json	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	hiddenItems
 1	protocol	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	http
@@ -4238,8 +4255,11 @@
 1	log	core/src/main/java/tv/own/owntv/core/repository/SeriesRepository.kt	episodes seriesId=$seriesId fetched=${fetched.size} new=${plan.inserts.size}
 1	log	core/src/main/java/tv/own/owntv/core/repository/SeriesRepository.kt	stalker episodes seriesId=${series.id} remoteId=$remoteId seasons=${seasons.size} episodes=${episodes.size}
 1	log	core/src/main/java/tv/own/owntv/core/repository/SeriesRepository.kt	updated=${plan.updates.size} removed=${plan.deleteIds.size}
+2	technical	core/src/main/java/tv/own/owntv/core/repository/SourceRepository.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/repository/SourceRepository.kt	%02x
 1	technical	core/src/main/java/tv/own/owntv/core/repository/SourceRepository.kt	Cancelled
 1	technical	core/src/main/java/tv/own/owntv/core/repository/SourceRepository.kt	Failed
+1	technical	core/src/main/java/tv/own/owntv/core/repository/SourceRepository.kt	SHA-256
 1	log	core/src/main/java/tv/own/owntv/core/repository/SourceRepository.kt	SourceRepository
 1	technical	core/src/main/java/tv/own/owntv/core/repository/SourceRepository.kt	Success
 1	log	core/src/main/java/tv/own/owntv/core/repository/SourceRepository.kt	core sync sourceId=${source.id} result=${result.name()} ms=${SystemClock.elapsedRealtime() - coreStartedAt}

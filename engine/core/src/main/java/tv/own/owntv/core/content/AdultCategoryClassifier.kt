@@ -74,6 +74,16 @@ object AdultCategoryClassifier {
         }
     }
 
+    /**
+     * Whether a group is for adults: the viewer's own word first, then its name. On a kids profile nobody can say
+     * that a group named so is not.
+     */
+    fun isAdult(category: CategoryEntity, isKidsProfile: Boolean, profileId: Long = AdultLock.activeProfile): Boolean =
+        isAdult(category.name, AdultLock.groupMark(category.mediaType, CustomizeKeys.category(category), profileId), isKidsProfile)
+
+    fun isAdult(name: String, mark: Boolean?, isKidsProfile: Boolean): Boolean =
+        mark == true || ((mark == null || isKidsProfile) && isAdult(name))
+
     /** Whether a channel is for adults by its own name, whatever its group. */
     fun isAdultChannel(name: String?): Boolean {
         if (name.isNullOrBlank()) return false
@@ -94,7 +104,7 @@ object AdultCategoryClassifier {
     ): Set<Long> = categories.asSequence()
         .filter { category ->
             CustomizeKeys.category(category) in customizedHiddenKeys ||
-                (hidesAdult(isKidsProfile) && isAdult(category.name))
+                (hidesAdult(isKidsProfile) && isAdult(category, isKidsProfile))
         }
         .mapTo(linkedSetOf()) { it.id }
 
@@ -108,8 +118,8 @@ object AdultCategoryClassifier {
         if (profileId < 0L) return false
         val profile = profileDao.getById(profileId) ?: return false
         if (!hidesAdult(profile.isKids)) return true
-        val categoryName = categoryId?.let { categoryDao.getById(it)?.name }
-        return !isAdult(categoryName)
+        val category = categoryId?.let { categoryDao.getById(it) } ?: return true
+        return !isAdult(category, profile.isKids, profileId)
     }
 
     private fun compact(value: String): String = value

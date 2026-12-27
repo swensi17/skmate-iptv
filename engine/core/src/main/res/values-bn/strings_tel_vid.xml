@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_color_red">লাল</string>
+    <string name="tel_color_orange">কমলা</string>
+    <string name="tel_tags">ট্যাগ</string>
+    <string name="tel_tag_shape">আকৃতি</string>
+    <string name="tel_tag_round">গোল</string>
+    <string name="tel_tag_soft">নরম কোণ</string>
+    <string name="tel_tag_ground">ভরাট</string>
+    <string name="tel_tag_fill">ভরা</string>
+    <string name="tel_tag_outline">রূপরেখা</string>
+    <string name="tel_tag_chosen">নির্বাচিত ট্যাগের রং</string>
+    <string name="tel_tag_icons">পছন্দ ও ইতিহাসে আইকন</string>
+    <string name="tel_tag_order">ক্রম ও রং</string>
+    <string name="tel_tag_hidden">লুকানো</string>
+    <string name="tel_group_name">গ্রুপের নাম</string>
+    <string name="tel_group_adult">প্রাপ্তবয়স্ক গ্রুপ (18+)</string>
+    <string name="tel_group_adult_off">প্রাপ্তবয়স্ক মোড চালু হলে লুকাবে</string>
+    <string name="tel_group_restore">আগের মতো করুন</string>
+    <string name="tel_adult">প্রাপ্তবয়স্ক মোড</string>
+    <string name="tel_no_description">এই অনুষ্ঠানের কোনো বিবরণ নেই</string>
+</resources>

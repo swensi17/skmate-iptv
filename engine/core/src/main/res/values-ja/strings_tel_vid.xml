@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_color_red">赤</string>
+    <string name="tel_color_orange">オレンジ</string>
+    <string name="tel_tags">タグ</string>
+    <string name="tel_tag_shape">形</string>
+    <string name="tel_tag_round">丸</string>
+    <string name="tel_tag_soft">角丸</string>
+    <string name="tel_tag_ground">塗り</string>
+    <string name="tel_tag_fill">塗りつぶし</string>
+    <string name="tel_tag_outline">枠線</string>
+    <string name="tel_tag_chosen">選択中のタグの色</string>
+    <string name="tel_tag_icons">お気に入りと履歴にアイコン</string>
+    <string name="tel_tag_order">順序と色</string>
+    <string name="tel_tag_hidden">非表示</string>
+    <string name="tel_group_name">グループ名</string>
+    <string name="tel_group_adult">成人向けグループ (18+)</string>
+    <string name="tel_group_adult_off">成人モードがオンの時に隠れます</string>
+    <string name="tel_group_restore">元に戻す</string>
+    <string name="tel_adult">成人モード</string>
+    <string name="tel_no_description">この番組の説明はありません</string>
+</resources>

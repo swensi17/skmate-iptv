@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_color_red">Kırmızı</string>
+    <string name="tel_color_orange">Turuncu</string>
+    <string name="tel_tags">Etiketler</string>
+    <string name="tel_tag_shape">Şekil</string>
+    <string name="tel_tag_round">Yuvarlak</string>
+    <string name="tel_tag_soft">Yumuşak köşeler</string>
+    <string name="tel_tag_ground">Dolgu</string>
+    <string name="tel_tag_fill">Dolu</string>
+    <string name="tel_tag_outline">Dış çizgi</string>
+    <string name="tel_tag_chosen">Seçili etiketin rengi</string>
+    <string name="tel_tag_icons">Favoriler ve Geçmiş simgeleri</string>
+    <string name="tel_tag_order">Sıra ve renkler</string>
+    <string name="tel_tag_hidden">Gizli</string>
+    <string name="tel_group_name">Grup adı</string>
+    <string name="tel_group_adult">Yetişkin grubu (18+)</string>
+    <string name="tel_group_adult_off">Yetişkin modu açıkken gizlenir</string>
+    <string name="tel_group_restore">Eski haline getir</string>
+    <string name="tel_adult">Yetişkin modu</string>
+    <string name="tel_no_description">Bu programın açıklaması yok</string>
+</resources>

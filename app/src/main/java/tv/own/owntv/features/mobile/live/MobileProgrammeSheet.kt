@@ -48,9 +48,11 @@ internal fun MobileProgrammeSheet(
                 stringResource(R.string.content_live_time_range, time(programme.startMs), time(programme.stopMs)),
                 style = MobileType.Line, color = StageColors.Muted, modifier = Modifier.padding(horizontal = 16.dp),
             )
-            if (!about.isNullOrBlank()) {
-                MobileText(about.orEmpty(), MobileType.Body, StageColors.Body, Modifier.padding(16.dp))
-            }
+            val known = !about.isNullOrBlank()
+            MobileText(
+                about?.takeIf { known } ?: stringResource(R.string.tel_no_description), MobileType.Body,
+                if (known) StageColors.Body else StageColors.Muted, Modifier.padding(16.dp),
+            )
             if (programme.startMs <= now && programme.stopMs > now) {
                 MobileRow(stringResource(R.string.content_epg_watch_channel), { close { playback.switchTo(channel) } }, icon = OwnTVIcon.PLAY)
             }

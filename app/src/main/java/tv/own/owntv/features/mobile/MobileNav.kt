@@ -16,6 +16,7 @@ internal sealed interface MobileRoute {
     data object AddPlaylist : MobileRoute
     data class EditPlaylist(val source: SourceEntity) : MobileRoute
     data object Gestures : MobileRoute
+    data object Tags : MobileRoute
 
     /** The groups of one playlist, or with [playlist] null of those on screen. */
     data class Groups(val section: MediaType, val playlist: Long? = null, val name: String? = null) : MobileRoute

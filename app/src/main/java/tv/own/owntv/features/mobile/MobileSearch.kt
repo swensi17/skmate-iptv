@@ -28,10 +28,10 @@ import tv.own.owntv.core.content.SearchResults
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.kit.MobileEmpty
-import tv.own.owntv.features.mobile.kit.MobileFullPage
 import tv.own.owntv.features.mobile.kit.MobileGroup
 import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileLoading
+import tv.own.owntv.features.mobile.kit.MobileRisingPage
 import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.mobile.kit.MobileSearchField
 import tv.own.owntv.features.mobile.kit.MobileStrip
@@ -58,7 +58,7 @@ internal fun MobileSearch(playback: MobilePlayback, nav: MobileNav) {
     var menuFor by remember { mutableStateOf<ChannelEntity?>(null) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { if (query.isBlank()) runCatching { focus.requestFocus() } }
-    MobileFullPage(stringResource(R.string.common_nav_search), nav::back, widest = RowsWidth) {
+    MobileRisingPage(stringResource(R.string.common_nav_search), nav::back, widest = RowsWidth) {
         Column(Modifier.fillMaxSize()) {
             MobileSearchField(query, vm::setQuery, Modifier.padding(horizontal = 16.dp, vertical = 4.dp).focusRequester(focus))
             when {

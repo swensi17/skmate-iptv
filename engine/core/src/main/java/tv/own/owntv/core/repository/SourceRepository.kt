@@ -31,6 +31,7 @@ class SourceRepository(
     private val playbackPrefsDao: tv.own.owntv.core.database.dao.PlaybackPrefsDao,
     private val recordingDao: tv.own.owntv.core.database.dao.RecordingDao,
     private val reminderDao: tv.own.owntv.core.database.dao.ReminderDao,
+    private val customize: tv.own.owntv.core.customize.CustomizationStore,
 ) {
     fun observeSources(profileId: Long): Flow<List<SourceEntity>> = sourceDao.observeForProfile(profileId)
 
@@ -85,6 +86,8 @@ class SourceRepository(
 
     private suspend fun addAndLink(profileId: Long, source: SourceEntity): SourceEntity {
         val id = sourceDao.insert(source)
+        // Before its groups arrive: the same playlist added again finds its hidden and renamed ones at once.
+        runCatching { customize.playlistAdded(source.identity(), id) }
         sourceDao.link(ProfileSourceCrossRef(profileId = profileId, sourceId = id))
         return source.copy(id = id)
     }
@@ -100,6 +103,7 @@ class SourceRepository(
         runCatching { recordingDao.deleteRulesForSource(source.id) }
         // Before the content goes: a row is known to be this playlist's by its channel, film or episode.
         runCatching { sourceDao.forgetWatched(source.id) }
+        runCatching { customize.playlistDeleted((sourceDao.getById(source.id) ?: source).identity(), source.id) }
         sourceDao.delete(source)
         runCatching { playbackQuirkDao.deleteBySource(source.id) }
         runCatching { playbackPrefsDao.deleteBySource(source.id) }
@@ -215,6 +219,13 @@ class SourceRepository(
         val relinkMutex = Mutex()
         val syncLocks = java.util.concurrent.ConcurrentHashMap<Long, Mutex>()
     }
+}
+
+/** One and the same playlist however often it is added: its address and login, hashed, since both are secrets. */
+internal fun SourceEntity.identity(): String {
+    val parts = listOf(type.name, url.trim().trimEnd('/'), username.orEmpty().trim(), mac.orEmpty().uppercase())
+    val bytes = java.security.MessageDigest.getInstance("SHA-256").digest(parts.joinToString("\n").toByteArray())
+    return bytes.joinToString("") { "%02x".format(java.util.Locale.ROOT, it) }
 }
 
 private fun SyncResult.name(): String = when (this) {

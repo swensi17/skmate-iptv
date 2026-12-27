@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,11 +44,9 @@ import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.kit.MobileEmpty
 import tv.own.owntv.features.mobile.kit.MobileLoading
 import tv.own.owntv.features.mobile.kit.MobileType
-import tv.own.owntv.features.mobile.kit.WholeRows
 import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.kit.posterColumns
-import tv.own.owntv.features.mobile.kit.wholeRow
 import tv.own.owntv.features.mobile.live.CategoryPages
 import tv.own.owntv.features.mobile.live.MobileCategories
 import tv.own.owntv.features.mobile.live.MobileCategoryList
@@ -133,16 +132,19 @@ private fun <T : Any> PosterGrid(
         val low = maxHeight < LowGrid
         val text = with(LocalDensity.current) { MobileType.Line.lineHeight.toDp() * (if (low) 1 else 2) + (if (low) 0.dp else MobileType.Label.lineHeight.toDp()) }
         val columns = posterColumns(maxWidth.value - SIDES, maxHeight.value - SIDES / 2, text.value + CAPTION_GAP, GAP)
-        WholeRows(state) {
-            LazyVerticalGrid(
-                GridCells.Fixed(columns), Modifier.fillMaxSize(), state,
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(GAP.dp), verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                items(items.itemCount, key = items.itemKey { id(it) }) { index ->
-                    val item = items[index] ?: return@items
-                    MobilePoster(card(item).let { if (low) it.copy(line = null) else it }, { onOpen(item) }, titleLines = if (low) 1 else 2)
+        LazyVerticalGrid(
+            GridCells.Fixed(columns), Modifier.fillMaxSize(), state,
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(GAP.dp), verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            items(items.itemCount, key = items.itemKey { id(it) }) { index ->
+                val item = items[index]
+                if (item == null) {
+                    // Not read yet, but its row takes its place, so the grid does not move while it is read anew.
+                    Spacer(Modifier.fillMaxWidth().aspectRatio(POSTER_RATIO))
+                    return@items
                 }
+                MobilePoster(card(item).let { if (low) it.copy(line = null) else it }, { onOpen(item) }, titleLines = if (low) 1 else 2)
             }
         }
     }
@@ -156,7 +158,7 @@ private const val CAPTION_GAP = 12f
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun MobilePoster(card: PosterCard, onClick: () -> Unit, modifier: Modifier = Modifier, titleLines: Int = 2) {
-    Column(modifier.wholeRow().clip(RoundedCornerShape(12.dp)).combinedClickable(onClick = felt(action = onClick))) {
+    Column(modifier.clip(RoundedCornerShape(12.dp)).combinedClickable(onClick = felt(action = onClick))) {
         Box(Modifier.fillMaxWidth().aspectRatio(POSTER_RATIO)) {
             PosterArt(card.poster, Modifier.fillMaxSize())
             if (card.favourite) {
