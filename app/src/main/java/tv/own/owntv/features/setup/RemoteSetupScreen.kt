@@ -51,6 +51,7 @@ import tv.own.owntv.core.companion.CompanionServerState
 import tv.own.owntv.ui.components.FollowHomeNetwork
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.displayText
+import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
@@ -134,7 +135,7 @@ private fun RemoteWindow(
     val listening = state as? CompanionServerState.Listening
     Column(
         // Scrolls when a large font or a phone on its side leaves too little height.
-        modifier.fillMaxSize().overMiniPlayer().background(Color.Black.copy(alpha = REMOTE_SCRIM))
+        modifier.fillMaxSize().overMiniPlayer().background(LocalStagePalette.current.page)
             .listScroll(rememberScrollState()).padding(24.mpx),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -357,7 +358,6 @@ private val LoadingGrey = Color(0xFFEEF0F3)
 private val LoadingDash = Color(0xFFC4C9D1)
 private const val LOADING_DIGITS = "––––––"
 private val TimerGrey = Color(TIMER_GREY)
-private const val REMOTE_SCRIM = 0.72f
 private const val RELAY_PREFS = "phone_relay"
 private const val WAYS_PREFS = "phone_relay_ways"
 private const val RELAY_MIN_LEFT_MS = 45_000L
