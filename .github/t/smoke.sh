@@ -98,7 +98,13 @@ Q
   echo slow > engmode
   go before 8
   # A slow box hides the panel before the screen is read: the button's place is known, so it is pressed by place, up to six times.
-  open=0; for t in 1 2 3 4 5 6; do k 23; sleep 1.5; k 20; sleep 0.7; shot tiles$t; adb shell input tap 1144 995; sleep 9; read_; shot try$t; grep -q 'Добавить' u.txt && { open=1; break; }; k 4; sleep 3; [ $(adb shell dumpsys window | grep mCurrentFocus | grep -c $P) = 1 ] || { start; sleep 8; }; done
+  # The grid with one channel: the picture on the left, an almost black tile on the right.
+  dark_(){ adb exec-out screencap > a.raw; python3 -c "
+import struct
+a=open('a.raw','rb').read(); w,h=struct.unpack('<II',a[:8]); o=len(a)-w*h*4
+f=lambda x0,x1: sum(sum(a[o+(y*w+x)*4:o+(y*w+x)*4+3]) for y in range(h//3,2*h//3,20) for x in range(x0,x1,20))/(len(range(h//3,2*h//3,20))*len(range(x0,x1,20))*3)
+l,r=f(60,w//2-60),f(w//2+60,w-60); print('  яркость слева %d справа %d'%(l,r)); raise SystemExit(not(r<30 and l>60))"; }
+  open=0; for t in 1 2 3 4 5 6; do k 23; sleep 1.5; k 20; sleep 0.7; shot tiles$t; adb shell input tap 1144 995; sleep 9; shot try$t; dark_ && { open=1; break; }; k 4; sleep 3; [ $(adb shell dumpsys window | grep mCurrentFocus | grep -c $P) = 1 ] || { start; sleep 8; }; done
   [ $open = 1 ] && echo '  ok   мультиэкран открыт' || { bad=$((bad+1)); echo '  FAIL мультиэкран не открылся'; }
   shot grid1; halves 'одна плитка'; dump > u.txt; grep -E 'Добавить канал|Канал' u.txt | head -4
   add(){ k 22; k 23; sleep 5; shot pick$1; k 20; k 23; sleep 10; shot grid$1; halves "две плитки $1"; }
