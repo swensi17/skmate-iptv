@@ -120,7 +120,10 @@ class ProbeChannelSource(
     }
 
     /** Thrown to abandon a streamed parse early. Never escapes this class. */
-    private class StopCollecting : RuntimeException(null, null, false, false)
+    private class StopCollecting : RuntimeException() {
+        // Nothing reads the stack. The constructor that leaves it out is not there before Android 7.
+        override fun fillInStackTrace(): Throwable = this
+    }
 
     private companion object {
         const val TAG = "ProbeChannelSource"

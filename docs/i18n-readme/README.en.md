@@ -300,6 +300,7 @@ What is verified and how: [COMPARISON.md](../COMPARISON.md).
 | Device | System | File |
 |---|---|---|
 | Android TV and Google TV sets and boxes | Android 7.0+ | [APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
+| TVs and boxes on Android 6 | Android 6.0 | [Android 6 APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-TV-Android6.apk) |
 | Phones and tablets | Android 7.0+, 64-bit | [phone APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk) |
 | Amazon Fire TV | Fire OS 6+ | [the same APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
 | Samsung Smart TV | Tizen 2.4+ (2016 models and newer) | [.wgt](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt) |

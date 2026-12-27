@@ -396,7 +396,7 @@ SkMate рядом с самыми известными IPTV-плеерами.
 
 **А Samsung и LG?** Да, есть версия и для них: [swensi17/skmate-tv](https://github.com/swensi17/skmate-tv). Скачать: [Samsung (.wgt)](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt), [LG (.ipk)](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk). Инструкции: [Samsung](https://github.com/swensi17/skmate-tv/blob/main/docs/install-samsung.md), [LG](https://github.com/swensi17/skmate-tv/blob/main/docs/install-lg.md).
 **Можно без установки файлов?** Да, через Media Station X: в MSX откройте Settings, Start Parameter, Setup и введите `skmate.uz`. Подробно и видео: [docs/msx](docs/msx/README.md).
-**Какой нужен Android?** Android TV / Google TV 7.0 и новее, Fire TV, приставки на arm64-v8a и armeabi-v7a, телефоны и планшеты с Android 7.0.
+**Какой нужен Android?** Android TV / Google TV 7.0 и новее, Fire TV, приставки на arm64-v8a и armeabi-v7a, телефоны и планшеты с Android 7.0. Для телевизора на Android 6 есть [отдельный файл](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-TV-Android6.apk).
 **Пишет «Приложение не установлено»?** На телефон и планшет ставьте [APK для телефона](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk): многие новые модели принимают только 64-битные приложения. Если SkMate уже стоял из другого источника, сначала удалите его, плейлисты придётся добавить заново. Нужен Android 7.0 или новее.
 
 ## Устройства
@@ -404,6 +404,7 @@ SkMate рядом с самыми известными IPTV-плеерами.
 | Устройство | Система | Файл |
 |---|---|---|
 | Телевизоры и приставки Android TV, Google TV | Android 7.0 и новее | [APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
+| Телевизоры и приставки на Android 6 | Android 6.0 | [APK для Android 6](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-TV-Android6.apk) |
 | Телефоны и планшеты | Android 7.0 и новее, 64 бита | [APK для телефона](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk) |
 | Amazon Fire TV | Fire OS 6 и новее | [тот же APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
 | Samsung Smart TV | Tizen 2.4 и новее (модели с 2016 года) | [.wgt](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt) |

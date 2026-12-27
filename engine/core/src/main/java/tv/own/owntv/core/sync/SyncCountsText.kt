@@ -2,8 +2,10 @@ package tv.own.owntv.core.sync
 
 import android.content.res.Resources
 import android.icu.text.CompactDecimalFormat
+import android.os.Build
 import tv.own.owntv.core.R
 import tv.own.owntv.core.i18n.mainLocale
+import java.text.NumberFormat
 
 /**
  * The words that go with an import's numbers: how much arrived, what went wrong on the way, and what
@@ -46,14 +48,17 @@ fun SyncProgressCounts.displayText(res: Resources): String {
 /**
  * The quantity a plural should agree with when [value] is shown through [compactCount]. From a thousand
  * the number on screen is "1,4 тыс." / "1.4K", which always takes the many-form ("каналов"), while the
- * exact 1371 picked the one-form ("канал").
+ * exact 1371 picked the one-form ("канал"). Android 6 cannot shorten a number and shows it whole.
  */
-fun compactPluralQuantity(value: Int): Int = if (value >= COMPACT_FROM) COMPACT_FROM else value
+fun compactPluralQuantity(value: Int): Int = if (value >= COMPACT_FROM && shortens) COMPACT_FROM else value
+
+private val shortens = Build.VERSION.SDK_INT != Build.VERSION_CODES.M
 
 private const val COMPACT_FROM = 1000
 
 fun compactCount(res: Resources, value: Int): String {
     val locale = res.configuration.mainLocale
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return NumberFormat.getIntegerInstance(locale).format(value)
     return CompactDecimalFormat.getInstance(locale, CompactDecimalFormat.CompactStyle.SHORT)
         .format(value.toLong())
 }

@@ -47,14 +47,14 @@ object AppStorage {
         val images = sizeOf(File(cache, IMAGE_DIR)) + sizeOf(File(cache, LOGO_ART_DIR))
         val database = sizeOf(context.getDatabasePath(DB_PROBE).parentFile)
         val cacheAll = sizeOf(cache) + (context.externalCacheDir?.let(::sizeOf) ?: 0L)
-        val total = sizeOf(context.dataDir) + (context.externalCacheDir?.let(::sizeOf) ?: 0L) +
+        val total = sizeOf(File(context.applicationInfo.dataDir)) + (context.externalCacheDir?.let(::sizeOf) ?: 0L) +
             (context.getExternalFilesDir(null)?.let(::sizeOf) ?: 0L)
         return Usage(
             total = total,
             database = database,
             images = images,
             temporary = (cacheAll - images).coerceAtLeast(0L),
-            free = runCatching { context.dataDir.usableSpace }.getOrDefault(0L),
+            free = runCatching { context.filesDir.usableSpace }.getOrDefault(0L),
         )
     }
 

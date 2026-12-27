@@ -30,7 +30,7 @@ object LowStorage {
     /** Looks again, and makes room if it can. True when there is still none. */
     fun check(context: Context): Boolean {
         val room = StartRoom(
-            free = { context.dataDir.usableSpace },
+            free = { context.filesDir.usableSpace },
             canWrite = { canWrite(context.filesDir) },
             spare = AppStorage.spareParts(context),
         )

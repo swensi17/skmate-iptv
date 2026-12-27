@@ -721,7 +721,10 @@ class XtreamClient(private val http: HttpClient) {
     // --- "Test HLS support" (playlist form) ---
 
     /** Thrown from the first-item callback to abort a streamed list early. Never escapes [firstLiveStreamId]. */
-    private class StopStreaming : RuntimeException(null, null, false, false)
+    private class StopStreaming : RuntimeException() {
+        // Nothing reads the stack. The constructor that leaves it out is not there before Android 7.
+        override fun fillInStackTrace(): Throwable = this
+    }
 
     /**
      * The stream id of the FIRST live channel the panel lists. Used to build a probe URL for a playlist
