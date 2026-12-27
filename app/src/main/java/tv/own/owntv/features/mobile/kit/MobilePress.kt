@@ -71,7 +71,7 @@ private class PressNode(private val source: InteractionSource) : Modifier.Node()
         if (after == null) moving?.cancel()
         moving = coroutineScope.launch {
             after?.join()
-            light.animateTo(value, tween(MotionPrefs.dur(ms)))
+            light.animateTo(value, tween(MotionPrefs.partMs(MotionPrefs.Part.PRESS, ms)))
         }
     }
 

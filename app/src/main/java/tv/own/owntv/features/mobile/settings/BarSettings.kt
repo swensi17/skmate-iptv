@@ -1,0 +1,90 @@
+@file:Suppress("FunctionNaming", "MaxLineLength")
+
+package tv.own.owntv.features.mobile.settings
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import tv.own.owntv.R
+import tv.own.owntv.core.nav.MainSection
+import tv.own.owntv.features.mobile.BarPrefs
+import tv.own.owntv.features.mobile.BarRules
+import tv.own.owntv.features.mobile.MobileTab
+import tv.own.owntv.features.mobile.kit.MobileCard
+import tv.own.owntv.features.mobile.kit.MobileFullPage
+import tv.own.owntv.features.mobile.kit.MobileHaptics
+import tv.own.owntv.features.mobile.kit.MobileIconButton
+import tv.own.owntv.features.mobile.kit.MobileRow
+import tv.own.owntv.features.mobile.kit.MobileScroll
+import tv.own.owntv.features.mobile.kit.MobileSwitch
+import tv.own.owntv.features.mobile.kit.MobileText
+import tv.own.owntv.features.mobile.kit.MobileType
+import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.theme.StageColors
+
+private const val LOCKED = 0.35f
+
+/** Which buttons stand on the bottom bar and in what order. The bar itself is in sight under the page and changes at once. */
+@Composable
+internal fun MobileBarSettings(visible: Set<MainSection>, onBack: () -> Unit) {
+    val shown = BarRules.shown(visible, BarPrefs.chosen)
+    val rest = BarRules.possible(visible) - shown.toSet()
+    MobileFullPage(stringResource(R.string.mobile_bar), onBack) {
+        MobileScroll(Modifier.fillMaxSize(), Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            MobileText(
+                stringResource(R.string.mobile_bar_count), MobileType.Line, StageColors.Muted,
+                Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 28.dp, vertical = 8.dp),
+            )
+            MobileCard {
+                shown.forEach { key(it) { ShownRow(it, shown) } }
+            }
+            if (rest.isNotEmpty()) {
+                MobileCard(modifier = Modifier.padding(top = 12.dp)) {
+                    rest.forEach { key(it) { TurnRow(it, shown) } }
+                }
+            }
+            MobileCard(modifier = Modifier.padding(top = 12.dp)) {
+                SwitchRow(OwnTVIcon.TEXT_SIZE, stringResource(R.string.mobile_bar_labels), BarPrefs.labels, onChange = BarPrefs::showLabels)
+                if (BarPrefs.chosen != null || !BarPrefs.labels) {
+                    MobileRow(stringResource(R.string.mobile_gestures_reset), BarPrefs::reset, icon = OwnTVIcon.REFRESH, touch = MobileHaptics.DONE)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShownRow(tab: MobileTab, shown: List<MobileTab>) = TurnRow(tab, shown) {
+    val at = shown.indexOf(tab)
+    Step(OwnTVIcon.CHEVRON_UP, R.string.settings_row_menu_move_up, at > 0) { BarPrefs.choose(BarRules.moved(shown, tab, -1)) }
+    Step(OwnTVIcon.CHEVRON_DOWN, R.string.settings_row_menu_move_down, at < shown.lastIndex) { BarPrefs.choose(BarRules.moved(shown, tab, 1)) }
+}
+
+/** The settings stay on the bar: their row has no switch and only moves. */
+@Composable
+private fun TurnRow(tab: MobileTab, shown: List<MobileTab>, steps: @Composable () -> Unit = {}) {
+    val on = tab in shown
+    val can = BarRules.canTurn(shown, tab)
+    MobileRow(
+        stringResource(tab.label), if (can) ({ BarPrefs.choose(BarRules.turned(shown, tab)) }) else null, icon = tab.icon,
+        touch = if (on) MobileHaptics.OFF else MobileHaptics.ON,
+    ) {
+        steps()
+        if (tab != MobileTab.SETTINGS) {
+            Box(Modifier.graphicsLayer { alpha = if (can) 1f else LOCKED }) { MobileSwitch(on) }
+        }
+    }
+}
+
+@Composable
+private fun Step(icon: OwnTVIcon, label: Int, enabled: Boolean, onClick: () -> Unit) =
+    MobileIconButton(icon, stringResource(label), { if (enabled) onClick() }, tint = if (enabled) StageColors.Text else StageColors.Text.copy(alpha = LOCKED))

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_motion">Animazioni e vibrazione</string>
+    <string name="mobile_motion_player">Lettore</string>
+    <string name="mobile_motion_pages">Pagine e finestre</string>
+    <string name="mobile_motion_press">Pulsanti ed elenchi</string>
+    <string name="mobile_vibration">Vibrazione al tocco</string>
+    <string name="mobile_vibration_off">Disattivata</string>
+    <string name="mobile_vibration_light">Leggera</string>
+    <string name="mobile_vibration_medium">Media</string>
+    <string name="mobile_vibration_strong">Forte</string>
+    <string name="mobile_bar">Barra inferiore</string>
+    <string name="mobile_bar_count">Da 3 a 5 pulsanti</string>
+    <string name="mobile_bar_labels">Nomi sotto le icone</string>
+</resources>

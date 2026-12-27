@@ -1,0 +1,149 @@
+@file:Suppress("FunctionNaming", "MaxLineLength")
+
+package tv.own.owntv.features.mobile.kit
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import tv.own.owntv.R
+import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.theme.MotionPrefs
+import tv.own.owntv.ui.theme.StageColors
+
+private const val JUMP_MS = 380
+private const val FILL_MS = 220
+private const val HIGHEST = 1.35f
+private const val LOWEST = 0.92f
+
+/** The star's jump and how much of it is filled. What it starts with stands still. */
+@Stable
+private class StarMotion(on: Boolean) {
+    val size = Animatable(1f)
+    val fill = Animatable(if (on) 1f else 0f)
+    private var last = on
+
+    suspend fun to(on: Boolean) {
+        if (on == last) return
+        last = on
+        val ms = MotionPrefs.partMs(MotionPrefs.Part.FAVOURITE, JUMP_MS)
+        if (ms == 0) {
+            fill.snapTo(if (on) 1f else 0f)
+            return
+        }
+        coroutineScope {
+            launch { fill.animateTo(if (on) 1f else 0f, tween(MotionPrefs.partMs(MotionPrefs.Part.FAVOURITE, FILL_MS))) }
+            launch { if (on) jump(ms) else size.animateTo(1f, tween(ms)) }
+        }
+    }
+
+    @Suppress("MagicNumber")
+    private suspend fun jump(ms: Int) {
+        size.animateTo(
+            1f,
+            keyframes {
+                durationMillis = ms
+                HIGHEST at ms * 2 / 5
+                LOWEST at ms * 7 / 10
+            },
+        )
+    }
+}
+
+@Composable
+private fun rememberStar(on: Boolean): StarMotion {
+    val star = remember { StarMotion(on) }
+    LaunchedEffect(on) { star.to(on) }
+    return star
+}
+
+/** The star alone: an outline that fills with the accent and jumps when the channel becomes a favourite. */
+@Composable
+internal fun FavouriteGlyph(on: Boolean, modifier: Modifier = Modifier, outline: Color = StageColors.Muted) {
+    val star = rememberStar(on)
+    Box(modifier.graphicsLayer { scaleX = star.size.value; scaleY = star.size.value }) {
+        OwnTVIcon(OwnTVIcon.STAR, outline, Modifier.fillMaxSize().graphicsLayer { alpha = 1f - star.fill.value })
+        OwnTVIcon(
+            OwnTVIcon.STAR, mobileAccent, filled = true,
+            modifier = Modifier.fillMaxSize().graphicsLayer {
+                scaleX = star.fill.value
+                scaleY = star.fill.value
+                alpha = star.fill.value
+            },
+        )
+    }
+}
+
+/** The small star in a channel's row: only a favourite has one, and a new one jumps in. */
+@Composable
+internal fun FavouriteMark(on: Boolean, modifier: Modifier = Modifier) {
+    val was = remember { mutableStateOf(on) }
+    if (!on) {
+        LaunchedEffect(Unit) { was.value = false }
+        return
+    }
+    var shown by remember { mutableStateOf(was.value) }
+    LaunchedEffect(Unit) { shown = true; was.value = true }
+    FavouriteGlyph(shown, modifier.size(14.dp), outline = Color.Transparent)
+}
+
+private fun label(on: Boolean): Int = if (on) R.string.content_remove_favourite else R.string.content_add_favourite
+
+private fun touch(on: Boolean): MobileHaptics = if (on) MobileHaptics.OFF else MobileHaptics.DONE
+
+/** The button that makes a channel a favourite, [on] when it is one. */
+@Composable
+internal fun FavouriteStar(on: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+    val name = stringResource(label(on))
+    Box(
+        modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = felt(touch(on), onToggle)).semantics { contentDescription = name },
+        contentAlignment = Alignment.Center,
+    ) { FavouriteGlyph(on, Modifier.size(24.dp)) }
+}
+
+/** The same in a menu: the star is seen filling, then the menu goes by [close]. */
+@Composable
+internal fun FavouriteRow(on: Boolean, onToggle: () -> Unit, close: (() -> Unit) -> Unit) {
+    val scope = rememberCoroutineScope()
+    var pressed by remember { mutableStateOf(false) }
+    MobileRow(
+        stringResource(label(on)),
+        {
+            if (!pressed) {
+                pressed = true
+                onToggle()
+                scope.launch {
+                    delay(MotionPrefs.partMs(MotionPrefs.Part.FAVOURITE, JUMP_MS).toLong())
+                    close {}
+                }
+            }
+        },
+        lead = { FavouriteGlyph(on, Modifier.padding(end = 16.dp).size(24.dp), outline = StageColors.Text) }, touch = touch(on), inset = true,
+    )
+}

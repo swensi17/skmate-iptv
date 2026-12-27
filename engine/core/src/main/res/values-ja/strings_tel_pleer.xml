@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_motion">アニメーションと振動</string>
+    <string name="mobile_motion_player">プレーヤー</string>
+    <string name="mobile_motion_pages">ページとウィンドウ</string>
+    <string name="mobile_motion_press">ボタンとリスト</string>
+    <string name="mobile_vibration">タッチ時の振動</string>
+    <string name="mobile_vibration_off">オフ</string>
+    <string name="mobile_vibration_light">弱</string>
+    <string name="mobile_vibration_medium">中</string>
+    <string name="mobile_vibration_strong">強</string>
+    <string name="mobile_bar">下部バー</string>
+    <string name="mobile_bar_count">ボタンは3～5個</string>
+    <string name="mobile_bar_labels">アイコンの下に名前</string>
+</resources>

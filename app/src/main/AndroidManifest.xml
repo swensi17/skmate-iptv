@@ -18,6 +18,9 @@
     <!-- Android 12+: an update the app installs over itself needs no confirmation. -->
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
+    <!-- The phone answers a touch by itself: the system's own feedback is off on many phones. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <!-- MODIFY_AUDIO_SETTINGS is declared by :player-core, which owns VolumeBoost. -->
 
     <!-- Android TV provider writes for Watch Next cards. -->

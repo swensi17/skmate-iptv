@@ -9,6 +9,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.features.mobile.MobilePlayback
+import tv.own.owntv.features.mobile.kit.FavouriteRow
 import tv.own.owntv.features.mobile.kit.MobileListSheet
 import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -38,10 +39,7 @@ internal fun MobileChannelMenu(
             )
         }
         item {
-            MobileRow(
-                stringResource(if (isFavourite) R.string.content_remove_favourite else R.string.content_add_favourite),
-                { close { vm.toggleFavorite(channel) } }, icon = OwnTVIcon.STAR,
-            )
+            FavouriteRow(isFavourite, { vm.toggleFavorite(channel) }, close)
         }
         item {
             MobileRow(

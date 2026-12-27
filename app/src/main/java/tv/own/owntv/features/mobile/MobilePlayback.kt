@@ -27,6 +27,7 @@ import tv.own.owntv.core.subtitles.SubtitleController
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.mobile.player.DockPrefs
 import tv.own.owntv.features.mobile.player.GesturePrefs
+import tv.own.owntv.features.mobile.player.PlayFace
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.recordings.RecordingsViewModel
 import tv.own.owntv.features.series.SeriesViewModel
@@ -71,6 +72,20 @@ internal class MobilePlayback(
     /** The phone's full screen button was pressed: the picture alone, whichever way the phone is held. */
     var expanded by mutableStateOf(false)
 
+    /** What the play button shows, see [PlayFaceEffect]; [held] when the viewer paused it here. */
+    var face by mutableStateOf(PlayFace.WAIT)
+    var held by mutableStateOf(false)
+
+    /** The play button and the touches that stand for it. What failed is tried again. */
+    fun togglePause(engine: PlaybackEngine) {
+        if (engine.error.value != null) {
+            engine.retry()
+            return
+        }
+        held = engine.isPlaying.value
+        engine.togglePlayPause()
+    }
+
     /** The window keeps a place for a channel beside its list, and that list is the one in sight. Told by the shell. */
     var docks = false
     var dockInSight = false
@@ -102,6 +117,7 @@ internal class MobilePlayback(
         if (from != MainSection.LIVE_TV) models.live.clearLiveOnExo()
         if (from != MainSection.MOVIES && from != MainSection.SERIES && from != MainSection.RECORDINGS) subtitles.clear()
         showPicture()
+        if (mode == PlayerMode.NONE) face = PlayFace.WAIT
         source = from
         // Opened from a search or a link: there is no list here for it to stand beside.
         if (from == MainSection.LIVE_TV && docks && !dockInSight) expanded = true
@@ -208,6 +224,7 @@ internal fun rememberMobilePlayback(shell: ShellViewModel): MobilePlayback {
     val context = LocalContext.current
     GesturePrefs.init(context)
     DockPrefs.init(context)
+    BarPrefs.init(context)
     return remember(player) { MobilePlayback(models, player, subtitles, scope) }
 }
 

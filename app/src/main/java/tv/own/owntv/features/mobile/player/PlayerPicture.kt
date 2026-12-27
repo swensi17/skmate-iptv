@@ -3,9 +3,7 @@
 package tv.own.owntv.features.mobile.player
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -38,13 +36,15 @@ import tv.own.owntv.ui.components.OwnTVSpinner
 private const val SMALL_SUBTITLES = 0.6f
 private const val NETWORK_CHECK_MS = 2_000L
 
-/** The picture itself, at whatever size it is given. The same call in every layout, so moving it never restarts the stream. */
+/**
+ * The picture itself, at whatever size it is given. The same call in every layout, so moving it never restarts the
+ * stream. [waits]: a circle turns on it while it loads; where a play button is in sight, that one does it.
+ */
 @Composable
-internal fun PlayerPicture(playback: MobilePlayback, compact: Boolean, large: Boolean, modifier: Modifier = Modifier) {
+internal fun PlayerPicture(playback: MobilePlayback, small: Boolean, waits: Boolean, large: Boolean, modifier: Modifier = Modifier) {
     val onExo by playback.models.live.liveOnExo.collectAsStateWithLifecycle()
     val engine = playback.engine()
     val soundOnly by engine.audioOnlyMedia.collectAsStateWithLifecycle()
-    val buffering by engine.buffering.collectAsStateWithLifecycle()
     val error by engine.error.collectAsStateWithLifecycle()
     Box(modifier.background(Color.Black)) {
         if (onExo) {
@@ -55,12 +55,14 @@ internal fun PlayerPicture(playback: MobilePlayback, compact: Boolean, large: Bo
         }
         if (soundOnly) AudioOnlyBadge(Modifier.fillMaxSize(), compact = true)
         if (error != null) RetryOnceBack(engine::retry)
-        if (buffering && error == null) {
-            Column(Modifier.align(Alignment.Center), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
-                OwnTVSpinner(Modifier.padding(4.dp), sizeDp = if (compact) 20 else 44, color = Color.White)
-                if (!compact && withoutNetwork(atOnce = false)) {
-                    Text(stringResource(R.string.player_error_title_internet), style = MobileType.Body, color = Color.White)
-                }
+        if (playback.face == PlayFace.WAIT && error == null && !small) {
+            if (waits) OwnTVSpinner(Modifier.align(Alignment.Center), sizeDp = 44, color = Color.White)
+            // Under the circle or the button that stands in its place.
+            if (withoutNetwork(atOnce = false)) {
+                Text(
+                    stringResource(R.string.player_error_title_internet), style = MobileType.Body, color = Color.White,
+                    modifier = Modifier.align(Alignment.Center).padding(top = 96.dp),
+                )
             }
         }
     }

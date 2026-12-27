@@ -1,21 +1,67 @@
 package tv.own.owntv.features.mobile
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Test
+import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.nav.MainSection
+import tv.own.owntv.features.mobile.MobileTab.CHANNELS
+import tv.own.owntv.features.mobile.MobileTab.FAVOURITES
+import tv.own.owntv.features.mobile.MobileTab.HISTORY
+import tv.own.owntv.features.mobile.MobileTab.MOVIES
+import tv.own.owntv.features.mobile.MobileTab.RECORDINGS
+import tv.own.owntv.features.mobile.MobileTab.SEARCH
+import tv.own.owntv.features.mobile.MobileTab.SERIES
+import tv.own.owntv.features.mobile.MobileTab.SETTINGS
 
 class MobileTabsTest {
-    @Test fun `hidden sections have no tab and settings always has one`() {
-        assertEquals(
-            listOf(MainSection.LIVE_TV, MainSection.SERIES, MainSection.SETTINGS),
-            mobileTabs(setOf(MainSection.LIVE_TV, MainSection.SERIES, MainSection.HOME)),
-        )
-        assertEquals(listOf(MainSection.LIVE_TV, MainSection.SETTINGS), mobileTabs(emptySet()))
+    private val live = setOf(MainSection.LIVE_TV)
+    private val all = setOf(MainSection.LIVE_TV, MainSection.MOVIES, MainSection.SERIES)
+
+    @Test fun `the usual bar depends on films`() {
+        val plain = listOf(CHANNELS, FAVOURITES, RECORDINGS, SEARCH, SETTINGS)
+        assertEquals(plain, BarRules.shown(live, null))
+        assertEquals("nothing to show yet", plain, BarRules.shown(emptySet(), null))
+        assertEquals(listOf(CHANNELS, MOVIES, SERIES, FAVOURITES, SETTINGS), BarRules.shown(all, null))
+        assertEquals(listOf(CHANNELS, SERIES, FAVOURITES, SETTINGS), BarRules.shown(all - MainSection.MOVIES, null))
     }
 
-    @Test fun `a section without a tab opens the first one`() {
-        val tabs = mobileTabs(setOf(MainSection.LIVE_TV, MainSection.MOVIES))
-        assertEquals(MainSection.LIVE_TV, tabs.tabFor(MainSection.HOME))
-        assertEquals(MainSection.MOVIES, tabs.tabFor(MainSection.MOVIES))
+    @Test fun `a chosen bar keeps its order, without hidden sections and never without settings`() {
+        assertEquals(listOf(SEARCH, CHANNELS, SETTINGS), BarRules.shown(live, listOf(SEARCH, MOVIES, CHANNELS)))
+        assertEquals(listOf(CHANNELS, SETTINGS), BarRules.shown(live, listOf(MOVIES, SERIES, SETTINGS)))
+    }
+
+    @Test fun `from three to five buttons`() {
+        val three = listOf(CHANNELS, SEARCH, SETTINGS)
+        assertFalse(BarRules.canTurn(three, CHANNELS))
+        val four = BarRules.turned(three, HISTORY)
+        assertEquals(listOf(CHANNELS, SEARCH, HISTORY, SETTINGS), four)
+        assertFalse(BarRules.canTurn(four, SETTINGS))
+        val five = BarRules.turned(four, RECORDINGS)
+        assertEquals(five, BarRules.turned(five, FAVOURITES))
+        assertEquals(four, BarRules.turned(five, RECORDINGS))
+    }
+
+    @Test fun `a button moves by one place and not past the ends`() {
+        val tabs = listOf(CHANNELS, SEARCH, SETTINGS)
+        assertEquals(listOf(SEARCH, CHANNELS, SETTINGS), BarRules.moved(tabs, SEARCH, -1))
+        assertEquals(tabs, BarRules.moved(tabs, CHANNELS, -1))
+        assertEquals(tabs, BarRules.moved(tabs, SETTINGS, 1))
+    }
+
+    @Test fun `the category of channels lights its own button`() {
+        val tabs = listOf(CHANNELS, FAVOURITES, SEARCH, SETTINGS)
+        assertEquals(FAVOURITES, BarRules.lit(tabs, MainSection.LIVE_TV, LiveKey.Favorites))
+        assertEquals(CHANNELS, BarRules.lit(tabs, MainSection.LIVE_TV, LiveKey.History))
+        assertEquals(CHANNELS, BarRules.lit(tabs, MainSection.HOME, LiveKey.All))
+        assertEquals(FAVOURITES, BarRules.lit(tabs - CHANNELS, MainSection.LIVE_TV, LiveKey.All))
+    }
+
+    @Test fun `a swipe passes over buttons of the same page`() {
+        val tabs = listOf(CHANNELS, FAVOURITES, SEARCH, SETTINGS)
+        assertEquals(SEARCH, BarRules.beside(tabs, CHANNELS, 1))
+        assertNull(BarRules.beside(tabs, FAVOURITES, -1))
+        assertEquals(FAVOURITES, BarRules.beside(tabs, SEARCH, -1))
     }
 }

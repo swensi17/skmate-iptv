@@ -72,7 +72,7 @@ internal class StripMotion(
         val way = SwipeRules.turn(aside, velocity, width * OFF_SHARE, flick)
         leaving = way != 0
         job = scope.launch {
-            animate(aside, way * width, animationSpec = tween(MotionPrefs.dur(MOVE_MS))) { v, _ -> aside = v }
+            animate(aside, way * width, animationSpec = tween(MotionPrefs.partMs(MotionPrefs.Part.PLAYER, MOVE_MS))) { v, _ -> aside = v }
             if (way != 0) playback.close()
         }
     }

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_motion">Animationer og vibration</string>
+    <string name="mobile_motion_player">Afspiller</string>
+    <string name="mobile_motion_pages">Sider og vinduer</string>
+    <string name="mobile_motion_press">Knapper og lister</string>
+    <string name="mobile_vibration">Vibration ved tryk</string>
+    <string name="mobile_vibration_off">Fra</string>
+    <string name="mobile_vibration_light">Let</string>
+    <string name="mobile_vibration_medium">Mellem</string>
+    <string name="mobile_vibration_strong">Kraftig</string>
+    <string name="mobile_bar">Bundlinje</string>
+    <string name="mobile_bar_count">Fra 3 til 5 knapper</string>
+    <string name="mobile_bar_labels">Navne under ikoner</string>
+</resources>

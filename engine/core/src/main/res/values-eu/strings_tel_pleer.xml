@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_motion">Animazioak eta dardara</string>
+    <string name="mobile_motion_player">Erreproduzigailua</string>
+    <string name="mobile_motion_pages">Orriak eta leihoak</string>
+    <string name="mobile_motion_press">Botoiak eta zerrendak</string>
+    <string name="mobile_vibration">Dardara ukitzean</string>
+    <string name="mobile_vibration_off">Desaktibatuta</string>
+    <string name="mobile_vibration_light">Arina</string>
+    <string name="mobile_vibration_medium">Ertaina</string>
+    <string name="mobile_vibration_strong">Indartsua</string>
+    <string name="mobile_bar">Beheko barra</string>
+    <string name="mobile_bar_count">3 eta 5 botoi artean</string>
+    <string name="mobile_bar_labels">Izenak ikonoen azpian</string>
+</resources>

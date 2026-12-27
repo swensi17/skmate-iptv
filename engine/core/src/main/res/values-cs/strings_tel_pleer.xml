@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_motion">Animace a vibrace</string>
+    <string name="mobile_motion_player">Přehrávač</string>
+    <string name="mobile_motion_pages">Stránky a okna</string>
+    <string name="mobile_motion_press">Tlačítka a seznamy</string>
+    <string name="mobile_vibration">Vibrace při dotyku</string>
+    <string name="mobile_vibration_off">Vypnuté</string>
+    <string name="mobile_vibration_light">Slabé</string>
+    <string name="mobile_vibration_medium">Střední</string>
+    <string name="mobile_vibration_strong">Silné</string>
+    <string name="mobile_bar">Dolní lišta</string>
+    <string name="mobile_bar_count">3 až 5 tlačítek</string>
+    <string name="mobile_bar_labels">Popisky pod ikonami</string>
+</resources>

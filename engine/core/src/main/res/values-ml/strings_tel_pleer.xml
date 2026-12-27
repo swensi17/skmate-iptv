@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_motion">ആനിമേഷനും വൈബ്രേഷനും</string>
+    <string name="mobile_motion_player">പ്ലെയർ</string>
+    <string name="mobile_motion_pages">പേജുകളും വിൻഡോകളും</string>
+    <string name="mobile_motion_press">ബട്ടണുകളും ലിസ്റ്റുകളും</string>
+    <string name="mobile_vibration">സ്പർശിക്കുമ്പോൾ വൈബ്രേഷൻ</string>
+    <string name="mobile_vibration_off">ഓഫ്</string>
+    <string name="mobile_vibration_light">നേരിയത്</string>
+    <string name="mobile_vibration_medium">ഇടത്തരം</string>
+    <string name="mobile_vibration_strong">ശക്തം</string>
+    <string name="mobile_bar">താഴത്തെ ബാർ</string>
+    <string name="mobile_bar_count">3 മുതൽ 5 വരെ ബട്ടണുകൾ</string>
+    <string name="mobile_bar_labels">ഐക്കണുകൾക്ക് താഴെ പേരുകൾ</string>
+</resources>

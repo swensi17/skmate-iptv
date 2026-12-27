@@ -2,7 +2,6 @@
 
 package tv.own.owntv.features.mobile.settings
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -45,7 +44,7 @@ internal fun MobileSettings(vm: SettingsViewModel, live: LiveViewModel, nav: Mob
             MobileRow(stringResource(R.string.more_profile_switch), onSwitchProfile, icon = OwnTVIcon.PERSON) { MobileChevron() }
             AdultRow(live)
         }
-        AppearanceSettings(vm)
+        AppearanceSettings(vm, nav)
         PlayerSettings(vm) { nav.open(MobileRoute.Gestures) }
         WatchingSettings(vm)
         MobileCard(stringResource(R.string.settings_group_app)) {

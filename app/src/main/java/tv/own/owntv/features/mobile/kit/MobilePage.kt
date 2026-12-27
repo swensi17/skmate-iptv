@@ -68,7 +68,7 @@ internal fun MobileFullPage(
         Modifier.fillMaxSize().background(LocalStagePalette.current.page).swallowTouches()
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
-        MobileTopBar(title, onBack = back, actions = actions)
+        MobileTopBar(title, onBack = back.takeUnless { LocalPagePlace.current.tab }, actions = actions)
         // Its own page: the list it was opened from has no say in it.
         Box(Modifier.align(Alignment.CenterHorizontally).weight(1f).widthIn(max = widest).fillMaxWidth()) { CompositionLocalProvider(LocalRowsArea provides null, content = content) }
     }

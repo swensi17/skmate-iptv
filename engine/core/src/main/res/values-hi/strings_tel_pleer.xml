@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_motion">ऐनिमेशन और कंपन</string>
+    <string name="mobile_motion_player">प्लेयर</string>
+    <string name="mobile_motion_pages">पेज और विंडो</string>
+    <string name="mobile_motion_press">बटन और सूचियां</string>
+    <string name="mobile_vibration">छूने पर कंपन</string>
+    <string name="mobile_vibration_off">बंद</string>
+    <string name="mobile_vibration_light">हल्का</string>
+    <string name="mobile_vibration_medium">मध्यम</string>
+    <string name="mobile_vibration_strong">तेज़</string>
+    <string name="mobile_bar">निचला बार</string>
+    <string name="mobile_bar_count">3 से 5 बटन</string>
+    <string name="mobile_bar_labels">आइकन के नीचे नाम</string>
+</resources>
