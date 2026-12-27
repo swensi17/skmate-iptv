@@ -281,7 +281,7 @@ export function PreviewVideo({ channel, settings, stage, recording, onAt, onLost
   const own = useRef<HTMLVideoElement | null>(null);
   // Before usePlayback puts the one that came over in its place.
   useLayoutEffect(() => { own.current = video.current; }, []);
-  const passes = stage === true && !recording && !OLD_TV;
+  const passes = stage === true && !recording;
   const { state, reason } = usePlayback(video, target, {
     userAgent: settings.userAgent, engine: settings.engine, bufferSeconds: 10, openTimeoutMs: settings.openTimeout * 1000, autoRestart: false, live: !recording, silent: !settings.previewAudio, takes: passes, gives: passes,
   }, spare);

@@ -223,7 +223,7 @@ export function PlayerView(p: Props) {
   const own = useRef<HTMLVideoElement | null>(null);
   useLayoutEffect(() => { own.current = video.current; }, []); // before usePlayback puts the one that came over in its place
   /** The channel already plays in the list's window: its picture goes on here. */
-  const passes = !archive && liveBehind === 0 && !OLD_TV;
+  const passes = !archive && liveBehind === 0;
   const [came] = useState(() => passes && canTake(target.url));
   /** A recording opened again that cannot be wound to where it was: the archive from that moment. */
   const lostRef = useRef<(s: number) => void>(() => undefined);
