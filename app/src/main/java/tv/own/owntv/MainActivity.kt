@@ -273,8 +273,13 @@ open class MainActivity : ComponentActivity() {
      */
     override fun attachBaseContext(newBase: android.content.Context) {
         val tag = tv.own.owntv.core.i18n.LocaleStore.from(newBase).readBlocking()
-        super.attachBaseContext(tv.own.owntv.core.i18n.AppLocale.wrap(newBase, tag))
+        super.attachBaseContext(tv.own.owntv.core.i18n.AppLocale.wrapOwner(newBase, tag, language))
     }
+
+    private val language = tv.own.owntv.core.i18n.OwnerLanguage()
+    override fun getResources(): android.content.res.Resources = language.resources(super.getResources())
+    override fun getTheme(): android.content.res.Resources.Theme = language.theme { super.getTheme() }
+    override fun setTheme(resid: Int) = language.theme { super.setTheme(resid) }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
