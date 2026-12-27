@@ -49,6 +49,9 @@ def begin(light=False):
     look(light); clean(); start(state={"x": 160, "y": 70, "w": 1600, "h": 900})
     seed(theme="light" if light else "dark"); opened(); until("[...document.images].filter((i) => i.complete && i.naturalWidth).length > 5", 15); time.sleep(4)
     print("окно", client(), js("T.text()")[:400], flush=True)
+def fit():
+    """Окно прежнего размера: на Linux картинка может его раздвинуть."""
+    time.sleep(1.5); client()[2:] == (1600, 900) or resize(1600, 900); time.sleep(1); print("размер", client()[2:], flush=True)
 def beside(name): click(".lrow", name); print("рядом играет", bool(until('T.on("video-on")', 25)), flush=True)
 def end():
     close()
@@ -59,13 +62,13 @@ try:
         begin(); beside("Кинозал"); screen("knopka-spisok", 4); click('[data-focus="live-cats"]'); screen("knopka-otkryta"); end()
     else:
         begin(); beside("Кинозал"); screen("spisok", 4, 3)
-        rail("guide"); until('!!document.querySelector(".gd-cell")', 15); screen("telegid", 5, 3)
-        for i, q in enumerate(("кино", "синтел", "гор")):
-            rail("search"); click('[data-focus="sr-field"]'); key("ctrl+a"); typed(q); screen(f"poisk-{i}", 3); key("Escape"); time.sleep(.4); key("Escape"); time.sleep(.6)
-        rail("live"); time.sleep(1); rail("settings"); time.sleep(1)
+        rail("guide"); until('!!document.querySelector(".gd-cell")', 15); time.sleep(3); fit(); screen("telegid", 3, 3)
+        for i, q in enumerate(("гор", "кино", "синтел")):
+            rail("search"); click('[data-focus="sr-field"]'); key("ctrl+a"); clipboard(q); key("ctrl+v"); time.sleep(2); fit(); key("Down"); time.sleep(.3); key("Down"); time.sleep(.5); print("выбрано", js("(document.activeElement.dataset.focus||'')+' '+document.activeElement.textContent.slice(0,60)"), until('T.on("video-on")', 12), flush=True); screen(f"poisk-{i}", 3, 2); key("Escape"); time.sleep(.4); key("Escape"); time.sleep(.6)
+        rail("live"); time.sleep(1); rail("settings"); time.sleep(1); fit()
         js("document.querySelector('[data-focus=\"sheet-appearance\"]').click()"); screen("nastroiki", 1.5, 2)
         end(); time.sleep(2); begin(True); beside("Горизонт HD"); screen("svetlaya", 4, 3)
-        end(); time.sleep(2); begin(); beside("Кинозал"); time.sleep(1); click(".lrow", "Кинозал"); print("плеер", bool(ready()), flush=True); time.sleep(2); key("F11"); time.sleep(6)
+        end(); time.sleep(2); begin(); key("F11"); time.sleep(2); print("весь экран", client(), flush=True); beside("Кинозал"); time.sleep(.5); click(".lrow", "Кинозал"); print("плеер", bool(ready()), flush=True); time.sleep(1)
         move(.5, .4); print("кнопки", bool(until("!!T.where('.tb-tile')", 4)), flush=True)
         for i in range(4): move(.5 + i * .004, .4); screen(f"pleer-{i}", .5)
         end()
