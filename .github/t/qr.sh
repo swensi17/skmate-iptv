@@ -72,7 +72,9 @@ node .github/t/phone.mjs take "$URL" out/save copy.own && ok "копия ска�
 tap 'Готово|Done'; sleep 2; shut "после сохранения"
 # Восстановить её же с телефона, сначала подбирая PIN
 page 'Восстановить с'; until_ restore-window 'PIN в брау|Восстановление с' 20; qr && ok "QR восстановления" || no "QR восстановления не читается"; way; SECRETS="$SECRETS $KEY"
-PIN=$(tr -d ' ' < u.txt | grep -oE '^[0-9]{6}$' | head -1); echo "  PIN виден: ${#PIN}"; is "верный PIN" "$(code -X POST http://$HP/pin -d "{\"pin\":\"$PIN\"}")" 200
+SEEN=$(tr -d ' ' < u.txt | grep -oE '^[0-9]{6}$' | head -1); PIN=; for i in 1 2 3 4 5; do adb shell rm -f /sdcard/p.xml; adb shell uiautomator dump /sdcard/p.xml >/dev/null 2>&1; PIN=$(adb exec-out cat /sdcard/p.xml 2>/dev/null | grep -oE 'text="[0-9]{6}"' | grep -oE '[0-9]{6}' | head -1); [ -n "$PIN" ] && break; sleep 1; done
+[ -n "$PIN" ] && echo "  PIN из дерева окна, на снимке $([ "$PIN" = "$SEEN" ] && echo тот же || echo прочитан иначе)" || { echo "  PIN только со снимка"; PIN=$SEEN; }
+echo "  PIN виден: ${#PIN}"; is "верный PIN" "$(code -X POST http://$HP/pin -d "{\"pin\":\"$PIN\"}")" 200
 W=$([ "$PIN" = 000000 ] && echo 111111 || echo 000000); for i in 1 2 3 4; do is "неверный PIN $i" "$(code -X POST http://$HP/pin -d "{\"pin\":\"$W\"}")" 403; done
 is "пятая ошибка" "$(code -X POST http://$HP/pin -d "{\"pin\":\"$W\"}")" 429; is "верный PIN после блокировки" "$(code -X POST http://$HP/pin -d "{\"pin\":\"$PIN\"}")" 429
 sleep 1; dump > u.txt; grep -qE 'PIN в брау' u.txt && no "PIN остался на экране" || ok "PIN убран с экрана"; shot pin-locked
