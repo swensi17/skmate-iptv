@@ -1307,25 +1307,23 @@ def groupsoff():
 def tablets():
     """Окошко рядом со списком: касания, поворот, размер окна, разделы. Поток не открывается заново."""
     A,B,C_='Матч ТВ 3','Россия 1 HD 2','ТНТ4 HD 4'
-    def row(name):
-        a=[x for x in nodes() if x[0]==name]; return min(a,key=lambda x:x[2][0]+(0 if x[2][1]>90*D else 9999)) if a else None
     def low(name):
-        """Строка списка, а не заголовок у окошка: в заголовке название без строки передачи под ним по левому краю."""
-        a=[x[2] for x in nodes() if x[0]==name]; w,h=size()
-        return (min(a,key=lambda b:b[0]) if w>h else max(a,key=lambda b:b[1])) if a else None
+        """Строка списка: перед названием стоит номер канала, у заголовка окошка номера нет."""
+        a=[x[2] for x in nodes() if re.fullmatch(r'\d+\s+'+re.escape(name),x[0].strip())]
+        return min(a,key=lambda b:(b[0],b[1])) if a else None
     def hit(name,wait=3):
         b=low(name)
         if not b: note('есть строка '+name,False,words()); return
         at((b[0]+b[2])/2,(b[1]+b[3])/2,wait)
-    def same(what,n0): note(what+': играет',until(moving,20) is not None); note(what+': поток не открыт заново',opened()==n0,f'{n0} → {opened()}')
-    def listed(): return find1(B) or find1(C_)
+    def same(what,n0): note(what+': играет',until(moving,20) is not None); note(what+': поток не открыт заново',n0>0 and opened()==n0,f'{n0} → {opened()}')
+    def listed(): return bool(low(B) or low(C_))
     def expand(): 
         b=next((x[2] for x in nodes() if x[1]==S['multiview_tile_fullscreen'] and x[2][2]-x[2][0]<90*D),None); return b
     for r,nm in ((1,'land'),(0,'port')): turn(r); shot('t-empty-'+nm)
     for r,nm in ((1,'land'),(0,'port')):
-        turn(r); hit(A,10); note(nm+': касание включает канал, список на месте',listed(),words()); note(nm+': играет',until(moving,25) is not None); shot('t-play-'+nm); n0=opened()
+        turn(r); hit(A,10); note(nm+': касание включает канал, список на месте',listed(),words()); note(nm+': играет',until(moving,25) is not None); shot('t-play-'+nm); print('ПАМЯТЬ',nm,sh('dumpsys meminfo '+P+' | grep -E "TOTAL|Graphics|Native Heap"').split('\n')[:4],flush=True); sh('dumpsys gfxinfo '+P+' reset'); [swipe(.2,.8,.2,.35,250) for _ in range(6)]; print('КАДРЫ',nm,re.findall(r'(?:Total frames rendered|Janky frames|50th percentile|90th percentile|99th percentile): .*',sh('dumpsys gfxinfo '+P)),flush=True); [swipe(.2,.35,.2,.85,200) for _ in range(7)]; time.sleep(2); n0=opened()
         hit(A,5); note(nm+': второе касание открывает весь экран',not listed(),words()); shot('t-full-'+nm,False); same(nm+' весь экран',n0)
-        key(4); time.sleep(3); note(nm+': назад к списку',listed() and find1(A),words()); same(nm+' назад',n0); shot('t-back-'+nm)
+        key(4); time.sleep(3); note(nm+': назад к списку',listed() and low(A) is not None,words()); same(nm+' назад',n0); shot('t-back-'+nm)
         b=expand(); note(nm+': есть кнопка на весь экран',b is not None)
         if b: X=(b[0]+b[2])//2; Y=b[1]-60*D; at(X,Y,5); note(nm+': касание окошка открывает весь экран',not listed(),words()); key(4); time.sleep(3); same(nm+' окошко',n0)
         hit(B,8); note(nm+': другой канал, список на месте',listed()); 
@@ -1350,7 +1348,7 @@ def tablets():
         for _ in range(5):
             if has('@common_nav_settings') and not has('@setup_xtream'): break
             key(4); time.sleep(2)
-        tap('@common_nav_movies',4); tap('Осенний марафон 1',5); shot('t-movie-'+nm); tap('@content_play',10); shot('t-film-'+nm,False); key(4); time.sleep(3); shot('t-film-mini-'+nm); tap('@content_close',2,must=False); key(4); time.sleep(2); tap('@search_channels',4)
+        tap('@common_nav_movies',4); tap('Осенний марафон 1',5); shot('t-movie-'+nm); tap('@content_play' if has('@content_play') else '@common_start_over',10); shot('t-film-'+nm,False); key(4); time.sleep(3); shot('t-film-mini-'+nm); tap('@content_close',2,must=False); key(4); time.sleep(2); tap('@search_channels',4)
     turn(1); hit(A,8); tap('@common_nav_settings',4)
     for _ in range(6):
         if find1(S['mobile_dock']): break
