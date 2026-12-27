@@ -1,7 +1,9 @@
 package tv.own.owntv.features.epg
 
 import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.theme.mpxSp
+import tv.own.owntv.ui.stage.fittedRow
 import tv.own.owntv.ui.stage.roomFor
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.focusGroup
@@ -80,7 +82,6 @@ import tv.own.owntv.ui.stage.StageButton
 import tv.own.owntv.ui.stage.stageFocusLook
 import tv.own.owntv.ui.stage.StageSearchField
 import tv.own.owntv.ui.stage.StageTool
-import tv.own.owntv.ui.stage.wholeRowsOnly
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.textColumn
@@ -706,9 +707,8 @@ fun EpgScreen(
                             state = rowListState,
                             modifier = Modifier
                                 // The last row keeps its distance from the screen's edge wherever the list stands.
-                                .padding(start = fx(48), end = fx(64), top = rulerH + 8.mpx, bottom = 24.mpx)
+                                .padding(start = fx(48), end = fx(64), top = rulerH + 8.mpx, bottom = ListFoot)
                                 .fillMaxSize()
-                                .wholeRowsOnly(guideRowHeight(), GuideGridDefaults.RowGap)
                                 .onFocusChanged { gridHasFocus = it.hasFocus }
                                 .guidePaging(
                                     focused = { gridHasFocus },
@@ -898,7 +898,7 @@ fun EpgScreen(
         tv.own.owntv.features.live.EpgMatchDialog(
             channelName = channel.name,
             currentMatch = vm.currentEpgMatch(channel),
-            loadChannels = { vm.availableEpgChannels(channel.name, it) },
+            loadChannels = { vm.availableEpgChannels(channel, it) },
             onPick = { vm.setEpgMatch(channel, it); matchingChannel = null },
             onClear = { vm.setEpgMatch(channel, null); matchingChannel = null },
             onDismiss = { matchingChannel = null },
@@ -990,7 +990,7 @@ private fun GuideRow(
             withFrameMillis { marqueeClock.longValue = it - start }
         }
     }
-    Row(Modifier.fillMaxWidth().height(guideRowHeight()), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().height(fittedRow(guideRowHeight(), fewest = 1)), verticalAlignment = Alignment.CenterVertically) {
         GuideChannelLabel(channel, name, selected = selectedRow, numberWidth = numberWidth, width = labelWidth)
         Box(
             Modifier

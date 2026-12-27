@@ -5,7 +5,7 @@
     <string name="setup_from_device">Lokalt</string>
     <string name="setup_from_phone">Fjärrenhet</string>
     <string name="setup_send_from_phone">Skicka från en annan enhet</string>
-    <string name="setup_phone_background_description">På valfri enhet med webbläsare i samma wifi – telefon, dator eller en annan tv – skanna QR-koden (eller öppna URL:en), ange den här PIN-koden och skicka ett foto. Det blir bakgrund direkt.</string>
+    <string name="setup_phone_background_description">På valfri enhet med webbläsare i samma wifi – telefon, dator eller en annan tv – skanna QR-koden (eller öppna URL:en och ange PIN-koden) och skicka ett foto. Det blir bakgrund direkt.</string>
     <string name="setup_opening_server">Öppnar servern…</string>
     <string name="setup_enter_pin_browser">Ange denna PIN i webbläsaren</string>
     <string name="setup_open_url">Eller öppna denna webbadress</string>
@@ -274,4 +274,17 @@
     <string name="storage_allow_files">Tillåt åtkomst till filer</string>
     <string name="sync_error_rate_limited">För många förfrågningar till servern. Den ber om ett nytt försök senare.</string>
     <string name="setup_error_secure">Den säkra anslutningen till servern misslyckades. Kontrollera datum och tid på den här enheten</string>
+    <string name="remote_lan_scan">Anslut telefonen till samma Wi-Fi som den här enheten och skanna koden. Internet behövs inte.</string>
+    <string name="remote_lan_by_hand">Ingen kamera? Öppna <xliff:g id="address">%1$s</xliff:g> och ange PIN-koden <xliff:g id="pin">%2$s</xliff:g></string>
+    <string name="remote_lan_expired">Koden har gått ut. Hämta en ny.</string>
+    <string name="remote_other_network">Telefon på ett annat nätverk</string>
+    <string name="remote_same_network">Telefon på samma nätverk</string>
+    <string name="remote_no_service">SkMate-tjänsten svarar inte. Anslut telefonen till samma Wi-Fi som den här enheten eller lägg till spellistan för hand.</string>
+    <string name="remote_no_home_network">Enheten är inte på ett Wi-Fi eller trådbundet nätverk som en telefon kan nå</string>
+    <string name="companion_phone_unreachable">Det går inte att nå TV:n. Telefonen måste vara på samma Wi-Fi som TV:n, inte på ett gästnätverk. Stäng av VPN på telefonen.</string>
+    <string name="companion_window_over">Fönstret på TV:n är stängt eller så har koden ändrats. Skanna koden på TV:n igen.</string>
+    <string name="companion_pin_blocked">För många felaktiga PIN-koder. Skanna QR-koden eller hämta en ny kod på TV:n.</string>
+    <string name="companion_open_by_pin">En sida som öppnats med PIN-kod är sämre skyddad än via QR-koden. Skicka bara i ditt eget hemnätverk.</string>
+    <string name="companion_file_too_large">Filen är för stor.</string>
+    <string name="companion_saved_source_next">Kontrollera uppgifterna på TV:n och starta importen med fjärrkontrollen.</string>
 </resources>

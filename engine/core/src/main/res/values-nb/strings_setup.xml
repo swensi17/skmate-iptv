@@ -5,7 +5,7 @@
     <string name="setup_from_device">Lokal</string>
     <string name="setup_from_phone">Eksternt</string>
     <string name="setup_send_from_phone">Send fra en annen enhet</string>
-    <string name="setup_phone_background_description">På en hvilken som helst enhet med nettleser på samme Wi-Fi – telefon, datamaskin eller en annen TV – skann QR-koden (eller åpne URL-en), skriv inn denne PIN-koden og send et bilde. Det blir bakgrunn med en gang.</string>
+    <string name="setup_phone_background_description">På en hvilken som helst enhet med nettleser på samme Wi-Fi – telefon, datamaskin eller en annen TV – skann QR-koden (eller åpne URL-en og skriv inn PIN-koden) og send et bilde. Det blir bakgrunn med en gang.</string>
     <string name="setup_opening_server">Åpner serveren…</string>
     <string name="setup_enter_pin_browser">Skriv inn denne PIN-koden i nettleseren</string>
     <string name="setup_open_url">Eller åpne denne URL-en</string>
@@ -274,4 +274,17 @@
     <string name="storage_allow_files">Tillat tilgang til filer</string>
     <string name="sync_error_rate_limited">For mange forespørsler til serveren. Den ber om å prøve igjen senere.</string>
     <string name="setup_error_secure">Den sikre tilkoblingen til serveren mislyktes. Sjekk dato og klokkeslett på denne enheten</string>
+    <string name="remote_lan_scan">Koble telefonen til samme Wi-Fi som denne enheten og skann koden. Internett er ikke nødvendig.</string>
+    <string name="remote_lan_by_hand">Ikke kamera? Åpne <xliff:g id="address">%1$s</xliff:g> og skriv inn PIN-koden <xliff:g id="pin">%2$s</xliff:g></string>
+    <string name="remote_lan_expired">Koden er utløpt. Hent en ny.</string>
+    <string name="remote_other_network">Telefon på et annet nettverk</string>
+    <string name="remote_same_network">Telefon på samme nettverk</string>
+    <string name="remote_no_service">SkMate-tjenesten svarer ikke. Koble telefonen til samme Wi-Fi som denne enheten, eller legg til spillelisten for hånd.</string>
+    <string name="remote_no_home_network">Enheten er ikke på et Wi-Fi eller kablet nettverk som en telefon kan nå</string>
+    <string name="companion_phone_unreachable">Får ikke kontakt med TV-en. Telefonen må være på samme Wi-Fi som TV-en, ikke på et gjestenettverk. Slå av VPN på telefonen.</string>
+    <string name="companion_window_over">Vinduet på TV-en er lukket, eller koden er endret. Skann koden på TV-en på nytt.</string>
+    <string name="companion_pin_blocked">For mange feil PIN-koder. Skann QR-koden, eller hent en ny kode på TV-en.</string>
+    <string name="companion_open_by_pin">En side åpnet med PIN-kode er dårligere beskyttet enn via QR-koden. Send bare på ditt eget hjemmenettverk.</string>
+    <string name="companion_file_too_large">Filen er for stor.</string>
+    <string name="companion_saved_source_next">Sjekk opplysningene på TV-en og start importen med fjernkontrollen.</string>
 </resources>

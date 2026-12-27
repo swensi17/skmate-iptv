@@ -114,6 +114,12 @@ class OwnTVRenderersFactory(
      * (6/BAD_INDEX)` on a Raspberry Pi 4 (`c2.v4l2.avc.decoder`). The Realtek TV decoders already wait.
      */
     private val onSurfaceOnly: Boolean = false,
+    /**
+     * Never the placeholder surface, for a running decoder either: with the screen's surface gone the decoder is
+     * let go. On Android 9 every placeholder a decoder was moved to kept its picture buffers for good, about 7 MB
+     * of 720p each time the box slept or the viewer pressed Home.
+     */
+    private val noPlaceholder: Boolean = false,
 ) : DefaultRenderersFactory(context) {
 
     override fun buildVideoRenderers(
@@ -130,7 +136,7 @@ class OwnTVRenderersFactory(
             context, extensionRendererMode, mediaCodecSelector, enableDecoderFallback,
             eventHandler, eventListener, allowedVideoJoiningTimeMs, out,
         )
-        if (!onSurfaceOnly) return
+        if (!onSurfaceOnly && !noPlaceholder) return
         val i = out.indexOfFirst { it is MediaCodecVideoRenderer }
         if (i < 0) return
         // Built as DefaultRenderersFactory builds its own; the options it adds are ones this factory never sets.
@@ -143,18 +149,23 @@ class OwnTVRenderersFactory(
                 .setEventHandler(eventHandler)
                 .setEventListener(eventListener)
                 .setMaxDroppedFramesToNotify(MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY),
+            onSurfaceOnly, noPlaceholder,
         )
     }
 
-    private class OnSurfaceVideoRenderer(builder: MediaCodecVideoRenderer.Builder) : MediaCodecVideoRenderer(builder) {
+    private class OnSurfaceVideoRenderer(
+        builder: MediaCodecVideoRenderer.Builder,
+        private val onSurfaceOnly: Boolean,
+        private val noPlaceholder: Boolean,
+    ) : MediaCodecVideoRenderer(builder) {
         // Only a codec still to be started is refused the stand-in: a running one keeps being moved, because
         // releasing it instead costs a black screen until the next keyframe (up to 2 s measured on the TCL).
         override fun shouldUsePlaceholderSurface(codecInfo: MediaCodecInfo): Boolean =
-            codec != null && super.shouldUsePlaceholderSurface(codecInfo)
+            !noPlaceholder && codec != null && super.shouldUsePlaceholderSurface(codecInfo)
 
         // Android 15's surface-less mode is the same start, moved later.
         override fun shouldUseDetachedSurface(codecInfo: MediaCodecInfo): Boolean =
-            codec != null && super.shouldUseDetachedSurface(codecInfo)
+            (!onSurfaceOnly || codec != null) && super.shouldUseDetachedSurface(codecInfo)
 
         // A codec kept across a change of picture size (the next channel, or a new HLS rendition) keeps its
         // output buffers at the old size on some decoders — the Android TV emulator's among them — and draws
@@ -162,7 +173,7 @@ class OwnTVRenderersFactory(
         // around it. A fresh codec per size costs a few frames and never shows that.
         override fun canReuseCodec(codecInfo: MediaCodecInfo, oldFormat: Format, newFormat: Format, flag: Boolean): DecoderReuseEvaluation {
             val sizeChanged = oldFormat.width != newFormat.width || oldFormat.height != newFormat.height
-            if (sizeChanged && oldFormat.width > 0 && newFormat.width > 0) {
+            if (onSurfaceOnly && sizeChanged && oldFormat.width > 0 && newFormat.width > 0) {
                 return DecoderReuseEvaluation(
                     codecInfo.name, oldFormat, newFormat,
                     DecoderReuseEvaluation.REUSE_RESULT_NO, DecoderReuseEvaluation.DISCARD_REASON_APP_OVERRIDE,

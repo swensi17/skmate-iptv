@@ -186,7 +186,8 @@ private fun PlayerError(playback: MobilePlayback, modifier: Modifier) {
         Column(Modifier.align(Alignment.Center).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (art != null) Box(Modifier.padding(bottom = 8.dp)) { MobileArtwork(MobileArt.SIGNAL, art, overPicture = true) }
             Text(
-                errorHeadline(failure, info?.reason, playback.live), style = MobileType.Body, color = Color.White,
+                if (withoutNetwork(atOnce = true)) stringResource(R.string.player_error_title_internet) else errorHeadline(failure, info?.reason, playback.live),
+                style = MobileType.Body, color = Color.White,
                 textAlign = TextAlign.Center, maxLines = 4, overflow = TextOverflow.Ellipsis,
             )
             MobileButton(stringResource(R.string.common_retry), engine::retry, Modifier.padding(top = 12.dp), icon = OwnTVIcon.REFRESH)

@@ -86,10 +86,11 @@ fun LiveVideoStage(engine: LivePreviewEngine) {
     }
     if (!wanted && !(kept && state != LivePreviewEngine.State.IDLE)) return
     val awake = stage.top?.keepAwake == true
+    val padding by engine.framePadding.collectAsStateWithLifecycle()
     AndroidView(
         modifier = Modifier.fillMaxSize().onGloballyPositioned { stage.here = it },
         factory = { StageSurface(it, engine, stage) },
-        update = { it.keepScreenOn = awake },
+        update = { it.keepScreenOn = awake; it.padding = padding },
     )
 }
 
@@ -128,6 +129,14 @@ private class StageSurface(
     private val place = Rect()
     private val now = Rect()
 
+    /** The rows a decoder adds under the picture hang out of the window, under what is drawn above the stage. */
+    var padding = FramePadding.NONE
+        set(value) {
+            if (field == value) return
+            field = value
+            if (!place.isEmpty) putVideo()
+        }
+
     init {
         isFocusable = false
         video.holder.addCallback(this)
@@ -161,11 +170,13 @@ private class StageSurface(
     }
 
     private fun putVideo() {
+        val width = padding.widthOf(place.width())
+        val height = padding.heightOf(place.height())
         video.measure(
-            MeasureSpec.makeMeasureSpec(place.width(), MeasureSpec.EXACTLY),
-            MeasureSpec.makeMeasureSpec(place.height(), MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY),
         )
-        video.layout(place.left, place.top, place.right, place.bottom)
+        video.layout(place.left, place.top, place.left + width, place.top + height)
     }
 
     override fun surfaceCreated(holder: SurfaceHolder) = engine.setSurface(holder.surface, overlay = true)

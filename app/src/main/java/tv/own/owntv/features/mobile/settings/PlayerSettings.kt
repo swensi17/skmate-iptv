@@ -4,6 +4,10 @@ package tv.own.owntv.features.mobile.settings
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.R
@@ -11,17 +15,24 @@ import tv.own.owntv.core.player.EnginePreference
 import tv.own.owntv.core.settings.SeekSteps
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.settings.SettingsRepository.ExternalPlayerSection
+import tv.own.owntv.features.live.channelPlayerLabel
 import tv.own.owntv.features.mobile.kit.MobileCard
+import tv.own.owntv.features.mobile.kit.MobileChevron
+import tv.own.owntv.features.mobile.kit.MobileChoiceSheet
+import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.features.settings.engineLabel
 import tv.own.owntv.features.settings.videoQualityLabel
+import tv.own.owntv.player.LivePlayerChoice
 import tv.own.owntv.player.ZoomMode
+import tv.own.owntv.player.engine.VlcEngine
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.HomePrefs
 
 @Composable
-internal fun PlayerSettings(vm: SettingsViewModel) {
+internal fun PlayerSettings(vm: SettingsViewModel, onGestures: () -> Unit) {
     MobileCard(stringResource(R.string.settings_playback_group)) {
+        MobileRow(stringResource(R.string.mobile_gestures), onGestures, icon = OwnTVIcon.MOVE) { MobileChevron() }
         SwitchRow(OwnTVIcon.PIP, stringResource(R.string.settings_pip), HomePrefs.corner) { HomePrefs.toggle() }
         ChoiceRow(
             OwnTVIcon.SEEK_FORWARD, stringResource(R.string.settings_seek_step), vm.seekStepSec, SeekSteps.SEEK_CHOICES,
@@ -57,8 +68,9 @@ private fun SettingsRepository.ResumeMode.label(): Int = when (this) {
 
 @Composable
 private fun EngineRows(vm: SettingsViewModel) {
+    LivePlayerRow()
     ChoiceRow(
-        OwnTVIcon.LIVE_TV, stringResource(R.string.settings_live_tv_player), vm.liveEnginePreference,
+        OwnTVIcon.LIVE_TV, stringResource(R.string.settings_live_tv_player) + MPV_MARK, vm.liveEnginePreference,
         EnginePreference.entries, { engineLabel(it) }, onPick = vm::setLiveEnginePreference,
     )
     ChoiceRow(
@@ -68,6 +80,38 @@ private fun EngineRows(vm: SettingsViewModel) {
     )
     SwitchRow(OwnTVIcon.GEAR, stringResource(R.string.settings_hardware_decoding), vm.hwDecoding, onChange = vm::setHwDecoding)
 }
+
+/** VLC, the system player, or the app's own choice; the line says what stands in while VLC is not here yet. */
+@Composable
+private fun LivePlayerRow() {
+    val context = LocalContext.current
+    var choice by remember { mutableStateOf(LivePlayerChoice.of(context)) }
+    var open by remember { mutableStateOf(false) }
+    val state = vlcState()
+    val title = stringResource(R.string.settings_live_player_choice)
+    val name = @Composable { of: LivePlayerChoice, more: String? -> listOfNotNull(stringResource(channelPlayerLabel(of)), more).joinToString("\n") }
+    MobileRow(title, { open = true }, line = name(choice, state.takeIf { choice != LivePlayerChoice.SYSTEM }), icon = OwnTVIcon.LIVE_TV) { MobileChevron() }
+    if (open) {
+        val options = LivePlayerChoice.entries.map { it to name(it, state.takeIf { _ -> it == LivePlayerChoice.VLC }) }
+        MobileChoiceSheet(title, options, choice, { LivePlayerChoice.set(context, it); choice = it }, { open = false })
+    }
+}
+
+/** Null when VLC is in its place and there is nothing to say. */
+@Composable
+private fun vlcState(): String? {
+    val here by VlcEngine.here.collectAsStateWithLifecycle()
+    val percent by VlcEngine.percent.collectAsStateWithLifecycle()
+    val come = percent
+    return when {
+        here -> null
+        come != null -> stringResource(R.string.mobile_vlc_loading, come)
+        else -> stringResource(R.string.mobile_vlc_absent)
+    }
+}
+
+/** Two rows are about live channels, and most languages call both the same. */
+private const val MPV_MARK = " \u00b7 mpv"
 
 @Composable
 private fun ExternalRows(vm: SettingsViewModel) {

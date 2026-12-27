@@ -23,6 +23,8 @@ internal class DrmLists(
     private val vm: LiveViewModel,
     private val shell: StateFlow<DrmShell>,
     private val words: DrmWords,
+    /** The page has the lists. */
+    private val told: () -> Unit,
 ) {
     class Rail(val key: LiveKey, val list: List<ChannelEntity>)
 
@@ -37,6 +39,15 @@ internal class DrmLists(
     private val again = MutableStateFlow(0)
 
     fun reread() { again.value++ }
+
+    /** A new page knows nothing: all of it goes again, at once. */
+    fun whole() {
+        sent = null
+        fresh = true
+        again.value++
+    }
+
+    private var fresh = false
 
     operator fun get(id: Long): ChannelEntity? = byId[id]
 
@@ -55,10 +66,11 @@ internal class DrmLists(
         val recent = vm.recentlyWatched.map { list -> list.map { it.id } }
         combine(vm.listsChanged, vm.favoriteIds, recent, outside, again) { all, favourites, last, state, n ->
             listOf(all, favourites, last, state, n)
-        }.debounce(REST_MS).collectLatest { tell(say) }
+        }.debounce { if (fresh) 0L else REST_MS }.collectLatest { tell(say) }
     }
 
     private suspend fun tell(say: (String) -> Unit) {
+        fresh = false
         val read = vm.wholeLists()
         val built = withContext(Dispatchers.Default) { build(read) }
         byId = built.byId
@@ -66,6 +78,7 @@ internal class DrmLists(
         built.parts.forEach(say)
         val state = shell.value
         say(DrmSay.lists(built.categories, state.playlists, loading = state.loading && byId.isEmpty()))
+        told()
     }
 
     private fun build(read: List<Pair<LiveRailItem, List<ChannelEntity>>>): Built {

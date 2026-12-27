@@ -59,6 +59,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.em
 import tv.own.owntv.R
 import tv.own.owntv.features.live.edgeScrollSpec
@@ -72,6 +73,8 @@ import tv.own.owntv.ui.components.longPressMenuGuard
 import tv.own.owntv.ui.components.marqueeOverflow
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.ListFoot
+import tv.own.owntv.ui.stage.LocalListRoom
 import tv.own.owntv.ui.stage.PartText as Text
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StageKeyHints
@@ -80,7 +83,10 @@ import tv.own.owntv.ui.stage.StageStepper
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.stage.StageSwitch
 import tv.own.owntv.ui.stage.StageTag
+import tv.own.owntv.ui.stage.fittedRow
 import tv.own.owntv.ui.stage.listScroll
+import tv.own.owntv.ui.stage.rememberListEnd
+import tv.own.owntv.ui.stage.rememberListRoom
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.stage.sheetBleed
 import tv.own.owntv.ui.stage.stageGlass
@@ -354,6 +360,7 @@ fun StageSettingsPage(
             }
             if (list != null) list(Modifier.padding(start = w * 50, top = rowsTop).width(w * 1060).fillMaxHeight())
             else CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
+                val end = rememberListEnd(6.mpx)
                 Column(
                     Modifier
                         .padding(start = w * 50, top = rowsTop)
@@ -361,9 +368,8 @@ fun StageSettingsPage(
                         .fillMaxHeight()
                         .focusRequester(rowsFocus)
                         .focusGroup()
-                        .listScroll(scroll)
-                        .padding(bottom = 40.mpx),
-                    verticalArrangement = Arrangement.spacedBy(6.mpx),
+                        .listScroll(scroll, end),
+                    verticalArrangement = end,
                     content = rows,
                 )
             }
@@ -397,6 +403,25 @@ fun StageSettingsPage(
  */
 const val SettingsAsSidePanel = true
 
+/** The rows of a page in the sheet, [height] high: they begin right under its title and end at its foot. */
+@Suppress("FunctionNaming")
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun SideRows(height: Dp, scroll: ScrollState, focus: FocusRequester, rows: @Composable ColumnScope.() -> Unit) {
+    val end = rememberListEnd()
+    CompositionLocalProvider(
+        LocalBringIntoViewSpec provides edgeScrollSpec,
+        LocalSettingsSide provides true,
+        LocalListRoom provides rememberListRoom(height),
+    ) {
+        Column(
+            Modifier.fillMaxSize().focusRequester(focus).focusGroup().listScroll(scroll, end),
+            verticalArrangement = end,
+            content = rows,
+        )
+    }
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SettingsSidePage(
@@ -419,21 +444,10 @@ private fun SettingsSidePage(
         if (top != null) Column(Modifier.padding(start = 24.mpx, end = 24.mpx, bottom = 4.mpx), content = top)
         // The search page (no path above its title) is the field and its results; group pages need no field.
         if (search != null && parent == null) Box(Modifier.padding(start = 24.mpx, end = 24.mpx, bottom = 8.mpx)) { search() }
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             // A page drawn as a list (EPG sources, playlists) has the same rows as every other page in the sheet.
             if (list != null) CompositionLocalProvider(LocalSettingsSide provides true) { list(Modifier.fillMaxSize()) }
-            else CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec, LocalSettingsSide provides true) {
-                Column(
-                    Modifier
-                        .fillMaxSize()
-                        .focusRequester(rowsFocus)
-                        .focusGroup()
-                        .listScroll(scroll)
-                        .padding(start = 0.mpx, end = 0.mpx, top = 12.mpx, bottom = 40.mpx),
-                    verticalArrangement = Arrangement.spacedBy(0.mpx),
-                    content = rows,
-                )
-            }
+            else SideRows(maxHeight, scroll, rowsFocus, rows)
             // A row's choices open over the rows, in the same sheet; Back closes them.
             // It slides in from the right and back out, the rows staying where they were underneath.
             val editor = panel.editor
@@ -454,7 +468,7 @@ private fun SettingsSidePage(
                         .background(sheetFill())
                         .focusGroup()
                         .listScroll(androidx.compose.foundation.rememberScrollState())
-                        .padding(start = SheetEditorInset, end = SheetEditorInset, top = 20.mpx, bottom = 40.mpx),
+                        .padding(start = SheetEditorInset, end = SheetEditorInset, top = ListFoot, bottom = ListFoot),
                 ) {
                     // Lists of choices reach past this padding to the sheet's edges, as the sheet's own rows do.
                     CompositionLocalProvider(tv.own.owntv.ui.stage.LocalSheetEditorInset provides SheetEditorInset) {
@@ -546,10 +560,9 @@ fun SettingsSheet(
         )
         val slide = Modifier.slidOverEnd { panelIn.value }
         Box(Modifier.align(Alignment.CenterEnd).then(slide).sheetEdge()) {
-            // Always the dark grey sheet, whatever the app's theme, with SkMate blue for switches.
+            // The sheet in the app's own theme, with the live colour for its switches.
             CompositionLocalProvider(
-                tv.own.owntv.ui.theme.LocalStagePalette provides (if (tv.own.owntv.ui.theme.LocalStagePalette.current.isLight) tv.own.owntv.ui.theme.StagePalette.Light else tv.own.owntv.ui.theme.StagePalette.Dark),
-                tv.own.owntv.ui.theme.LocalStageAccentOverride provides tv.own.owntv.ui.theme.StageAccent(tv.own.owntv.ui.theme.liveAccent, Color.White, Color.White),
+                tv.own.owntv.ui.theme.LocalStageAccentOverride provides tv.own.owntv.ui.theme.sheetAccent,
                 tv.own.owntv.ui.theme.LocalInSettingsSheet provides true,
             ) {
             // Flush with the right edge, full height, only its outer (left) corners softly rounded.
@@ -658,8 +671,8 @@ private val SideHeader = 132.mpx
 private val SideInMs: Int get() = 0
 
 // TV-box greys: the sheet, its header band.
-private val SideFill get() = tv.own.owntv.ui.theme.OledTheme.fill(Color(0xFF232629))
-private val SideHeaderFill get() = tv.own.owntv.ui.theme.OledTheme.fill(Color(0xFF333639))
+private val SideFill get() = tv.own.owntv.ui.theme.DarkGround.fill(Color(0xFF232629))
+private val SideHeaderFill get() = tv.own.owntv.ui.theme.DarkGround.fill(Color(0xFF333639))
 
 /** `.helpc h5`: 13/800 caps, +0.13em, dim. */
 @Composable
@@ -766,7 +779,7 @@ fun androidx.compose.foundation.layout.ColumnScope.PanelChoices(picker: PanelPic
     val recommended = help?.choices?.getOrNull(help.recommended)
     val first = remember { FocusRequester() }
     val search = remember { FocusRequester() }
-    val list = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = (selIndex - 2).coerceAtLeast(0))
+    val list = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = rowAbove(selIndex))
     androidx.compose.runtime.LaunchedEffect(Unit) {
         // The list is composed in the frame the row is clicked; focus it once it is placed.
         kotlinx.coroutines.delay(60)
@@ -798,7 +811,7 @@ fun androidx.compose.foundation.layout.ColumnScope.PanelChoices(picker: PanelPic
                     onClick = { picker.onSelect(value) },
                     radius = 14.mpx,
                     focusStyle = StageFocus.FX,
-                    modifier = Modifier.sheetBleed().fillMaxWidth().heightIn(min = choiceRowHeight(sheet))
+                    modifier = Modifier.sheetBleed().fillMaxWidth().heightIn(min = fittedRow(choiceRowHeight(sheet)))
                         .then(if (i == selIndex) Modifier.focusRequester(first) else Modifier),
                 ) { focused ->
                     Row(
@@ -1031,7 +1044,7 @@ fun StageSettingRow(
         modifier = modifier
             .focusRequester(self)
             .fillMaxWidth()
-            .then(if (side) Modifier.heightIn(min = 92.mpx) else Modifier.height(roomFor(84.mpx, 21.mpxSp, 15.5f.mpxSp)))
+            .then(if (side) Modifier.heightIn(min = fittedRow(SIDE_ROW.mpx)) else Modifier.height(roomFor(84.mpx, 21.mpxSp, 15.5f.mpxSp)))
             .then(
                 if (onStep != null) {
                     Modifier.onPreviewKeyEvent { e ->
@@ -1359,7 +1372,7 @@ fun StageFormPage(
     CompositionLocalProvider(
         LocalSettingsPanel provides null, LocalBringIntoViewSpec provides edgeScrollSpec,
         tv.own.owntv.ui.theme.LocalStageAccentOverride provides
-            tv.own.owntv.ui.theme.StageAccent(tv.own.owntv.ui.theme.liveAccent, Color.White, Color.White),
+            tv.own.owntv.ui.theme.sheetAccent,
     ) {
         Row(
             modifier.fillMaxSize().overMiniPlayer().background(palette.page)
@@ -1379,7 +1392,7 @@ fun StageFormPage(
                         .focusRequester(rowsFocus)
                         .focusGroup()
                         .listScroll(androidx.compose.foundation.rememberScrollState())
-                        .padding(bottom = 24.mpx),
+                        .padding(bottom = ListFoot),
                     verticalArrangement = Arrangement.spacedBy(6.mpx),
                 ) {
                     rows()
@@ -1448,7 +1461,7 @@ private fun windowScrim(): Color = if (tv.own.owntv.ui.theme.LocalStagePalette.c
 fun CenterWindow(onDismiss: () -> Unit, modifier: Modifier = Modifier, width: androidx.compose.ui.unit.Dp = 820.mpx, content: @Composable ColumnScope.() -> Unit) {
     androidx.activity.compose.BackHandler { onDismiss() }
     CompositionLocalProvider(
-        tv.own.owntv.ui.theme.LocalStageAccentOverride provides tv.own.owntv.ui.theme.StageAccent(tv.own.owntv.ui.theme.liveAccent, Color.White, Color.White),
+        tv.own.owntv.ui.theme.LocalStageAccentOverride provides tv.own.owntv.ui.theme.sheetAccent,
     ) {
         BoxWithConstraints(modifier.fillMaxSize().background(windowScrim()).pointerInput(Unit) { detectTapGestures { onDismiss() } }) {
             Column(
@@ -1557,7 +1570,7 @@ fun StageFieldRow(
         highlighted = editing,
         modifier = modifier
             .fillMaxWidth()
-            .then(if (LocalSettingsSide.current) Modifier.heightIn(min = 92.mpx) else Modifier.height(roomFor(90.mpx, 21.mpxSp, 18.mpxSp)))
+            .then(if (LocalSettingsSide.current) Modifier.heightIn(min = fittedRow(SIDE_ROW.mpx)) else Modifier.height(roomFor(90.mpx, 21.mpxSp, 18.mpxSp)))
             .focusRequester(rowFocus)
             .then(
                 if (password) Modifier.onPreviewKeyEvent { e ->
@@ -1616,6 +1629,8 @@ fun StageFieldRow(
                     androidx.compose.foundation.text.BasicTextField(
                         value = value,
                         onValueChange = onValueChange,
+                        // Closed, it takes no finger: a tap on its text goes to the row, which opens it.
+                        enabled = editing,
                         modifier = Modifier
                             .fillMaxWidth()
                             .bringIntoViewRequester(bring)
@@ -1830,6 +1845,9 @@ private fun choiceInset(sheet: Boolean) = (if (sheet) CHOICE_INSET_SHEET else CH
 /** In the sheet the choices touch, as the sheet's own rows do; in a panel they keep a hairline apart. */
 private fun choiceGap(sheet: Boolean) = (if (sheet) 0 else 2).mpx
 private const val CHOICE_ROW = 52
+
+/** A row of a settings page in the sheet; one of a page too long for the sheet grows a little to fill it. */
+private const val SIDE_ROW = 92
 private const val CHOICE_INSET_SHEET = 30
 private const val CHOICE_INSET = 14
 

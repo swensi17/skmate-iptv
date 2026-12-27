@@ -7,27 +7,43 @@ permissions:
   contents: read
   actions: read
 jobs:
-  leak:
+  p25:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { include: [ { api: 28, part: look }, { api: 28, part: oldlook } ] } }
+    timeout-minutes: 110
+    strategy: { fail-fast: false, matrix: { include: [
+      { api: 35, img: google_apis_ps16k, kind: normal, part: K, ram: 3072 },
+      { api: 36, img: google_apis, kind: tablet, part: T, ram: 3072 },
+      { api: 35, img: google_apis, kind: normal, part: T, ram: 3072 },
+      { api: 36, img: google_apis, kind: normal, part: F, ram: 3072 },
+      { api: 35, img: google_apis, kind: tablet, part: R, ram: 2048 } ] } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v7
-      - run: mkdir -p f; for v in old:2.9.19 new:2.9.23; do curl -fsSL -o f/${v%%:*}.apk https://github.com/swensi17/skmate-iptv/releases/download/v${v#*:}/SkMate-IPTV-v${v#*:}-x86_64.apk; done; ls -l f
       - uses: actions/download-artifact@v8
-        with: { name: apk, path: f, run-id: 52102730803, github-token: '${{ github.token }}' }
-      - run: |
-          sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
-          V="-f lavfi -i testsrc2=size=1280x720:rate=25"; A="-f lavfi -i sine=frequency=300"; case ${{ matrix.part }} in nosound) A=;; nopicture) V=;; esac
-          (sudo apt-get install -y -qq ffmpeg tesseract-ocr tesseract-ocr-rus >/dev/null; mkdir -p seg; ffmpeg -loglevel error $V $A -t 60 -c:v libx264 -preset veryfast -pix_fmt yuv420p -g 50 -keyint_min 50 -sc_threshold 0 -b:v 900k -c:a aac -f hls -hls_time 2 -hls_list_size 0 -hls_segment_filename 'seg/%d.ts' seg/v.m3u8) & ff=$!
-          IMG='system-images;android-${{ matrix.api }};google_apis;x86_64'; yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null || true; mkdir -p $ANDROID_AVD_HOME
-          echo no | $SM/avdmanager create avd -n tv -k "$IMG" --force
-          printf 'hw.lcd.width=1920\nhw.lcd.height=1080\nhw.lcd.density=320\nhw.keyboard=yes\nhw.dPad=yes\nhw.ramSize=3072\n' >> $ANDROID_AVD_HOME/tv.avd/config.ini
-          wait $ff; ls seg | wc -l
-          nohup node .github/t/serve.mjs > srv.log 2>&1 &
-          sleep 1; nohup $ANDROID_HOME/emulator/emulator -avd tv -no-window -no-audio -no-boot-anim -no-snapshot -change-locale ru-RU -gpu swiftshader_indirect > emu.log 2>&1 &
-      - run: bash .github/t/leak.sh ${{ matrix.part }}
+        with: { name: apk, path: f, run-id: 52130861994, github-token: '${{ github.token }}' }
+      - name: Stream
+        run: |
+          ls -lR f; sudo apt-get install -y -q ffmpeg > /dev/null; mkdir -p w/s; pip install -q pillow numpy
+          BA='drawbox=y=0:h=ih/4:color=0xE61E1E:t=fill,drawbox=y=ih/4:h=ih/4:color=0x1EC81E:t=fill,drawbox=y=ih/2:h=ih/4:color=0x1E1EE6:t=fill,drawbox=y=ih*3/4:h=ih/4:color=0xE6E61E:t=fill'
+          mk(){ ffmpeg -loglevel error -f lavfi -i color=black:size=1280x720:rate=25 -f lavfi -i testsrc2=size=320x90:rate=25 -f lavfi -i sine=440 -f lavfi -i sine=880 "${@:2}" -filter_complex "[0]$BA[a];[a][1]overlay=80:590,format=yuv420p[v]" -map '[v]' -map 2:a $M -c:v libx264 -preset veryfast -bf 0 -g 50 -b:v 1500k -c:a aac $X $1; }
+          M=; X='-t 60'; mk w/one.ts; X='-t 300 -movflags +faststart'; mk w/film.mp4
+          python3 -c "print('\n'.join(f'{i+1}\n00:{i//60:02d}:{i%60:02d},000 --> 00:{i//60:02d}:{i%60:02d},900\nСтрока {i}\n' for i in range(300)))" > w/s.srt
+          ffmpeg -loglevel error -i w/film.mp4 -f lavfi -t 300 -i sine=880 -i w/s.srt -map 0:v -map 0:a -map 1:a -map 2 -c:v copy -c:a aac -c:s srt -metadata:s:a:0 language=rus -metadata:s:a:1 language=eng -metadata:s:s:0 language=rus w/two.mkv
+          cp w/film.mp4 w/rama.mp4; ffmpeg -loglevel error -f lavfi -i mandelbrot=size=400x600 -frames:v 1 w/p.jpg; ls -l w
+          nohup ffmpeg -loglevel error -re -stream_loop -1 -i w/one.ts -c copy -f hls -hls_time 2 -hls_list_size 8 -hls_flags delete_segments w/s/live.m3u8 > ff.log 2>&1 &
+          nohup python3 .github/p/one.py > one.log 2>&1 &
+          nohup python3 .github/p/serve.py > srv.log 2>&1 &
+      - name: Emulator
+        run: |
+          sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH; IMG='system-images;android-${{ matrix.api }};${{ matrix.img }};x86_64'
+          yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null; mkdir -p $ANDROID_AVD_HOME; echo no | $SM/avdmanager create avd -n ph -k "$IMG" -d pixel --force
+          if [ ${{ matrix.kind }} = tablet ]; then sed -i '/^hw.lcd\|^skin\|^hw.initialOrientation/d' $ANDROID_AVD_HOME/ph.avd/config.ini; printf 'hw.lcd.width=1600\nhw.lcd.height=2560\nhw.lcd.density=320\nskin.name=1600x2560\nskin.path=_no_skin\n' >> $ANDROID_AVD_HOME/ph.avd/config.ini; fi
+          printf 'hw.keyboard=no\nhw.ramSize=${{ matrix.ram }}\n' >> $ANDROID_AVD_HOME/ph.avd/config.ini
+          nohup $ANDROID_HOME/emulator/emulator -avd ph -no-window -no-audio -no-boot-anim -no-snapshot -memory ${{ matrix.ram }} -gpu swiftshader_indirect > emu.log 2>&1 &
+      - name: Run
+        run: |
+          timeout 400 adb wait-for-device; for i in $(seq 200); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 20; adb root; sleep 5; adb wait-for-device; adb shell getconf PAGE_SIZE
+          adb install $(find f -name '*.apk' | head -1); python3 -u .github/p/p25.py ${{ matrix.kind }} ru dark ${{ matrix.part }} 1.0
       - uses: actions/upload-artifact@v7
         if: always()
-        with: { name: "leak-${{ matrix.api }}-${{ matrix.part }}", path: out }
+        with: { name: "p25-${{ matrix.api }}-${{ matrix.kind }}-${{ matrix.part }}", path: out }

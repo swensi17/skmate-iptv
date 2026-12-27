@@ -224,15 +224,16 @@ class LivePreviewEngine(
     val videoAspect: StateFlow<Float?> = _videoAspect.asStateFlow()
     private val _videoSize = MutableStateFlow<Pair<Int, Int>?>(null)
     val videoSize: StateFlow<Pair<Int, Int>?> = _videoSize.asStateFlow()
+    private val _framePadding = MutableStateFlow(FramePadding.NONE)
+
+    /** What the surface has to be larger by than the picture's place. */
+    val framePadding: StateFlow<FramePadding> = _framePadding.asStateFlow()
+    private val layoutListener = VideoLayoutListener()
     private val _streamFacts = MutableStateFlow<StreamFacts?>(null)
     override val streamFacts: StateFlow<StreamFacts?> = _streamFacts.asStateFlow()
 
     /** When [lastRead] was taken: the bitrate is the bytes read between two of the watchdog's looks. */
     private var lastReadAt = 0L
-    /** Media's cached track list (kept by the app's ProGuard rules for org.videolan). */
-    private val tracksField: java.lang.reflect.Field? by lazy {
-        runCatching { Media::class.java.getDeclaredField("mNativeTracks").apply { isAccessible = true } }.getOrNull()
-    }
     private val _videoFps = MutableStateFlow<Float?>(null)
     val videoFps: StateFlow<Float?> = _videoFps.asStateFlow()
     val cues: StateFlow<List<androidx.media3.common.text.Cue>> = MutableStateFlow(emptyList())
@@ -395,7 +396,7 @@ class LivePreviewEngine(
             // Android does): the decoder's own frames go to the screen and the box's video hardware converts their
             // colours. Without one it falls back to its OpenGL output, where each GPU driver picks the colour range
             // and matrix itself: green pictures on some Amlogic boxes, different colours from box to box.
-            vout.attachViews(VideoLayoutListener)
+            vout.attachViews(layoutListener)
             if (surfaceW > 0 && surfaceH > 0) applyWindowNow(p, surfaceW, surfaceH)
             if (!onExo && startedGen == openGen) wakeVideo(p, openGen, SystemClock.elapsedRealtime())
         }
@@ -428,9 +429,12 @@ class LivePreviewEngine(
 
     /**
      * The picture's size and aspect are already laid out by the composable from the track: the listener is there so
-     * libVLC takes the direct output, and has nothing left to do.
+     * libVLC takes the direct output, and says how much of its buffer is the picture ([framePadding]).
      */
-    private object VideoLayoutListener : org.videolan.libvlc.interfaces.IVLCVout.OnNewVideoLayoutListener {
+    private inner class VideoLayoutListener : org.videolan.libvlc.interfaces.IVLCVout.OnNewVideoLayoutListener {
+        /** What libVLC laid out last, for the problem report. */
+        @Volatile var last: String? = null
+
         override fun onNewVideoLayout(
             vlcVout: org.videolan.libvlc.interfaces.IVLCVout?,
             width: Int,
@@ -439,7 +443,11 @@ class LivePreviewEngine(
             visibleHeight: Int,
             sarNum: Int,
             sarDen: Int,
-        ) = Unit
+        ) {
+            // An answer of the output already left behind: the system player has the surface now.
+            if (!onExo) _framePadding.value = FramePadding.of(width, height, visibleWidth, visibleHeight)
+            last = "buffer ${FrameFacts.size(width, height)}, picture ${FrameFacts.size(visibleWidth, visibleHeight)}, sar $sarNum:$sarDen"
+        }
     }
 
     // ---- tuning -------------------------------------------------------------------------------------------
@@ -648,6 +656,7 @@ class LivePreviewEngine(
         vlcLengthMs = 0L; vlcSeekable = false; main.removeCallbacks(seekRun)
         loss.reset(); steadyAt = 0L
         _streamFacts.value = null // the last channel's facts are not this one's
+        shownFps.reset()
         // Nor its sound and subtitle tracks: the engine that opens this one lists its own.
         audioTracks = emptyList(); textTracks = emptyList(); _audioCount.value = 0; _subCount.value = 0
         audioPickedThisOpen = false
@@ -738,6 +747,7 @@ class LivePreviewEngine(
             main.post { if (gen == openGen) startSystem(url) }
         }
         onExo = true
+        _framePadding.value = FramePadding.NONE // the system player's picture fills its buffer
         _softwareDecoding.value = hardwareOff
         freshOpen(keepPicture)
         if (keepPicture) {
@@ -844,12 +854,7 @@ class LivePreviewEngine(
             _videoRes.value = "${h}p"
             val fps = video.frameRate.takeIf { it in 1f..MAX_FPS }
             _videoFps.value = fps
-            _streamChips.value = listOfNotNull(
-                aspectLabel(w * sar / h),
-                "${h}p".uppercase(),
-                fps?.let { "${it.toInt()} FPS" },
-                channels?.let(::channelsLabel),
-            )
+            showChips(aspectLabel(w * sar / h), h, channels)
         }
         if (video != null) {
             val was = _streamFacts.value
@@ -866,6 +871,18 @@ class LivePreviewEngine(
         _audioCount.value = audioTracks.size
         _subCount.value = 0
         rememberedAudioPick()?.let { backend.selectAudio(it.mpvId) }
+    }
+
+    /** The window's chips, remembered so that a frame rate learned later joins them. */
+    private var chips: () -> List<String> = { emptyList() }
+
+    /** The frame rate is the one the full screen shows ([StreamFacts.fps]): what the stream says, else what was counted. */
+    private fun showChips(aspect: String?, height: Int, channels: Int?) {
+        chips = {
+            val fps = _videoFps.value ?: shownFps.known?.toFloat()
+            listOfNotNull(aspect, "${height}p".uppercase(), fps?.let(::standardFps)?.let { "$it FPS" }, channels?.let(::channelsLabel))
+        }
+        _streamChips.value = chips()
     }
 
     // ---- frames lost on libVLC ----------------------------------------------------------------------------
@@ -1121,7 +1138,7 @@ class LivePreviewEngine(
     /** The stream's sounds as libVLC describes them. getMedia() retains the native Media, so it is released here. */
     private fun vlcSounds(p: MediaPlayer): List<IMedia.AudioTrack> = p.media?.let { m ->
         try {
-            (0 until m.trackCount).mapNotNull { m.getTrack(it) as? IMedia.AudioTrack }
+            VlcTracks.sounds(m)
         } finally {
             m.release()
         }
@@ -1130,12 +1147,9 @@ class LivePreviewEngine(
     private fun vlcAudioTracks(p: MediaPlayer, sounds: List<IMedia.AudioTrack>): List<TrackOption> {
         val listed = p.audioTracks?.filter { it.id >= 0 }.orEmpty()
         val names = SoundTrackText.distinct(listed.map { it.name })
+        val details = VlcTracks.details(sounds, listed.size)
         return listed.mapIndexed { i, t ->
-            val sound = sounds.firstOrNull { it.id == t.id }
-            TrackOption(
-                names[i], t.id, t.id == p.audioTrack, typeIndex = i,
-                detail = sound?.let { SoundTrackText.detail(it.codec, it.channels) },
-            )
+            TrackOption(names[i], t.id, t.id == p.audioTrack, typeIndex = i, detail = details[i])
         }
     }
 
@@ -1154,12 +1168,7 @@ class LivePreviewEngine(
             _videoRes.value = "${h}p"
             val fps = if (video.frameRateDen > 0) video.frameRateNum.toFloat() / video.frameRateDen else null
             _videoFps.value = fps?.takeIf { it in 1f..MAX_FPS }
-            _streamChips.value = listOfNotNull(
-                aspectLabel(w * sar / h),
-                "${h}p".uppercase(),
-                fps.plausibleFps()?.let { "${it.toInt()} FPS" },
-                sounds.firstOrNull()?.channels?.let(::channelsLabel),
-            )
+            showChips(aspectLabel(w * sar / h), h, sounds.firstOrNull()?.channels)
         }
         if (video != null) noteFacts(p, video)
         audioTracks = vlcAudioTracks(p, sounds)
@@ -1270,7 +1279,7 @@ class LivePreviewEngine(
                             try {
                                 // Size still unknown: libVLC keeps the track list it read first, when many streams
                                 // had no size yet, so it is read afresh until the picture's size is there.
-                                if (p.currentVideoTrack?.height == 0) forgetTracks(m)
+                                if (p.currentVideoTrack?.height == 0) VlcTracks.forget(m)
                                 m.stats
                             } finally {
                                 m.release()
@@ -1319,7 +1328,8 @@ class LivePreviewEngine(
         if (drawn && !noVideo && dataFlows && shown == lastShown && late && !pictured) stuckChecks++
         // Kept for the next launches only once that decoder has shown the picture the other did not.
         if (pictured && !onExo && softwareTried && url in SOFTWARE_URLS && url !in softwareMemory) softwareMemory.remember(url)
-        noteRates(read, shown)
+        countPictures(shown)
+        noteRates(read)
         noteDecoder(snap)
         lastShown = shown; lastRead = read
         val loading = pictured && drawn && _buffering.value
@@ -1361,15 +1371,6 @@ class LivePreviewEngine(
      * zero for good, so the frames a second are measured from decoded pictures (see [noteRates]) and the size is
      * shown only once it is known; the codec and the sound come from the tracks.
      */
-    /**
-     * Drops the track list libVLC's Media keeps after its first read (only a re-parse renews it): a stream whose
-     * size the demuxer learns later, as many TS and HLS streams do, otherwise reports height 0 for good.
-     */
-    private fun forgetTracks(m: org.videolan.libvlc.interfaces.IMedia) {
-        val field = tracksField ?: return
-        synchronized(m) { runCatching { field.set(m, null) } }
-    }
-
     private fun noteFacts(p: MediaPlayer, video: org.videolan.libvlc.interfaces.IMedia.VideoTrack) {
         // getMedia() retains the native Media: it is released here, or every channel's stayed in memory.
         val channels = p.media?.let { m ->
@@ -1390,11 +1391,22 @@ class LivePreviewEngine(
         )
     }
 
+    private val shownFps = ShownFps()
+
+    private fun countPictures(shown: Int) {
+        if (_videoFps.value != null) return
+        val was = shownFps.known
+        // A pause and a spinner are not the channel's pace.
+        if (!_isPlaying.value || _buffering.value) return shownFps.add(SystemClock.elapsedRealtime(), lastShown)
+        shownFps.add(SystemClock.elapsedRealtime(), shown)
+        if (shownFps.known != was && _streamChips.value.isNotEmpty()) _streamChips.value = chips()
+    }
+
     /**
      * The bitrate from the bytes the watchdog already reads each second: nothing more is asked of libVLC. Smoothed,
      * so the figure does not jump with every burst of a segmented stream.
      */
-    private fun noteRates(read: Long, shown: Int) {
+    private fun noteRates(read: Long) {
         val at = SystemClock.elapsedRealtime()
         val facts = _streamFacts.value
         val elapsed = at - lastReadAt
@@ -1402,15 +1414,8 @@ class LivePreviewEngine(
         if (facts == null || read <= lastRead || elapsed <= 0 || lastRead == 0L) return
         val kbps = ((read - lastRead) * BITS_PER_BYTE / elapsed).toInt()
         val smooth = facts.kbps?.let { (it * (1 - BITRATE_WEIGHT) + kbps * BITRATE_WEIGHT).toInt() } ?: kbps
-        // The decoder's own count when the stream does not say its frame rate: a round figure, as a TV shows it.
-        val measured = if (_videoFps.value == null && shown > lastShown && lastShown > 0) {
-            ((shown - lastShown) * MS_PER_SECOND / elapsed).toFloat().takeIf { it in 1f..MAX_FPS }
-        } else {
-            null
-        }
-        val fps = _videoFps.value ?: measured?.let { m ->
-            facts.fps?.let { (it * (1 - BITRATE_WEIGHT) + m * BITRATE_WEIGHT).toFloat() } ?: m
-        }
+        // Counted when the stream does not say its frame rate: a round figure, as a TV shows it.
+        val fps = _videoFps.value ?: shownFps.known?.toFloat()
         // Live, but at a steady beat: the smoothed figures go on screen every two seconds, so the line keeps moving
         // with the stream without re-writing itself on every look of the watchdog.
         if (facts.fps == null || facts.kbps == null || at - factsShownAt >= FACTS_BEAT_MS) {
@@ -1444,7 +1449,9 @@ class LivePreviewEngine(
             "decoder: $how ${facts?.codec ?: "?"} $size, " +
                 "stream ${facts?.fps?.let { "%.1f".format(java.util.Locale.ROOT, it) } ?: "?"} fps, " +
                 "decoded ${"%.1f".format(java.util.Locale.ROOT, rate)}/s, lost ${snap.lost - base.lost} in ${seconds.toInt()}s, " +
-                "output ${if (onExo) "exoplayer" else VlcVideoOutput.module(context)}",
+                "output ${if (onExo) "exoplayer" else VlcVideoOutput.module(context)}, " +
+                "${(if (onExo) exoBackend?.frameFacts() else layoutListener.last) ?: "buffer ?"}, " +
+                "surface ${FrameFacts.size(surfaceW, surfaceH)}",
         )
         decoderBase = snap; decoderBaseAt = at
         decoderNoteAt = at + DECODER_NOTE_MS

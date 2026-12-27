@@ -84,6 +84,7 @@ import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.core.parser.XtreamClient
 import tv.own.owntv.core.repository.activeProfileSources
+import tv.own.owntv.core.repository.switchedOnSourceIds
 import tv.own.owntv.core.settings.SourceOverrides
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.player.LiveExoWatchdog
@@ -92,6 +93,8 @@ import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.core.live.LiveTimeshift
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.live.afterSwitch
+import tv.own.owntv.core.live.railFolderId
 import tv.own.owntv.features.search.positionOf
 import tv.own.owntv.core.live.forLive
 import tv.own.owntv.core.live.isChannelVisible
@@ -1289,10 +1292,12 @@ class LiveViewModel(
     fun sourceNameOf(sourceId: Long): String? = sourceById[sourceId]?.name
 
     /** Distinct EPG channels for the "Match EPG" picker (across the profile's playlists + EPG feeds),
-     *  ranked so guide channels resembling [channelName] come first instead of a plain A-Z list. */
-    suspend fun availableEpgChannels(channelName: String, query: String): List<tv.own.owntv.core.epg.GuideCandidate> {
-        if (currentProfileId() == null) return emptyList()
-        return guideCandidates.forPicker(channelName, query)
+     *  the ones resembling [channel] first, then all of them from A to Z. */
+    suspend fun availableEpgChannels(channel: ChannelEntity, query: String): tv.own.owntv.core.epg.GuidePick {
+        if (currentProfileId() == null) return tv.own.owntv.core.epg.GuidePick()
+        // A renamed channel is looked for by the playlist's name too.
+        val names = listOfNotNull(channel.name, channelDao.getById(channel.id)?.name)
+        return guideCandidates.forPicker(names, query)
     }
 
     /** List view or Guide view: what Live TV shows, and so what it opens in next time. */
@@ -1346,7 +1351,8 @@ class LiveViewModel(
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
     val recentlyWatched: StateFlow<List<ChannelEntity>> = ctx
-        .flatMapLatest { channelDao.recentlyWatched(it.profileId, 20) }
+        .map { it.profileId }.distinctUntilChanged()
+        .flatMapLatest { pid -> watchedSourceIds(pid).flatMapLatest { channelDao.recentlyWatched(pid, it, 20) } }
         .combine(custResolved) { list, cs ->
             list.filter {
                 !cs.cust.hidesChannel(it) &&
@@ -1365,6 +1371,15 @@ class LiveViewModel(
 
     /** The remembered category's restore at startup, for [resumeFullscreen] to wait on. */
     private var categoryRestored: kotlinx.coroutines.Job? = null
+
+    /** The list the last played channel is watched from, for the next start. */
+    private val watchedList = WatchedList({ settings.lastLiveWatched.first() }, settings::setLastLiveWatched)
+
+    /** The last channel's way back to its list at startup ([resumeFullscreen]). */
+    private var resuming: kotlinx.coroutines.Job? = null
+
+    /** The viewer picked a category: nothing that is still being restored takes its place. */
+    private var categoryPicked = false
 
     /** What the browse section was showing before the pin, so [unlock] can put it back. */
     private var previousKey: LiveKey? = null
@@ -1392,7 +1407,13 @@ class LiveViewModel(
 
     fun select(key: LiveKey) {
         if (lockedKey != null) return
+        if (key != _selected.value) categoryPicked = true
         _selected.value = key
+    }
+
+    /** [select] by the app itself: restoring a category, or leaving one that is gone. */
+    private fun place(key: LiveKey) {
+        if (lockedKey == null) _selected.value = key
     }
 
     /**
@@ -1427,6 +1448,20 @@ class LiveViewModel(
             }
         }
         categoryRestored = categoryRestore
+        // Another playlist, or all of them: the folder on screen is that choice's own, never the former one's.
+        viewModelScope.launch {
+            ctx.map { it.sourceIds }.distinctUntilChanged().drop(1).collectLatest { ids ->
+                val key = _selected.value
+                val own = categoryDao.afterSwitch(key, ids, MediaType.LIVE)
+                if (own != key && _selected.value == key) place(own)
+            }
+        }
+        viewModelScope.launch {
+            mergedFolders.collect { merged ->
+                val key = _selected.value as? LiveKey.Folder ?: return@collect
+                place(LiveKey.Folder(railFolderId(merged, key.id)))
+            }
+        }
         // Standing on a fixed category the viewer hid (All channels, where the screen starts, included): Favourites
         // when it has channels, else the first group, so the list never shows one that is not there. After the
         // restore above, so a remembered category that is still listed is kept.
@@ -1440,11 +1475,11 @@ class LiveViewModel(
                     railCounts.first { LiveKey.Favorites in it }
                 }?.get(LiveKey.Favorites) ?: 0
                 if (favorites > 0) {
-                    select(LiveKey.Favorites)
+                    place(LiveKey.Favorites)
                 } else {
                     // Waited for as long as it takes: on a slow start giving up here opened an empty Favourites with
                     // the hidden list still beside it (#4030). Another category chosen meanwhile ends the wait.
-                    railItems.first { list -> list.any(isGroup) }.firstOrNull(isGroup)?.key?.let(::select)
+                    railItems.first { list -> list.any(isGroup) }.firstOrNull(isGroup)?.key?.let(::place)
                 }
             }
         }
@@ -1465,16 +1500,17 @@ class LiveViewModel(
             val c = ctx.first { it.profileId >= 0 }
             val channel = channelDao.getById(savedId)?.takeIf { isVisibleToActiveProfile(it) } ?: return@launch
             // A channel opened meanwhile (a launcher tile, the start setting) stays the one on screen.
-            if (playedChannelId < 0) _previewChannel.value = channel
+            if (playedChannelId < 0 && resuming == null) _previewChannel.value = channel
             // In the remembered category, scroll to the channel and focus it the way search's "Go to
             // channel" does: the list opens at its top, where the channel's row is often not loaded yet.
             val watched = watchedKeyFor(savedId)
             categoryRestore.join()
+            resuming?.join()
             // The list it was played from comes first, when it still holds the channel.
             val sort = settings.sortLive.first()
             val opened = _selected.value
             val (cust, hiddenCats) = settledRules()
-            val lists = listOfNotNull(watched, opened).distinct()
+            val lists = listOfNotNull(watched.takeUnless { categoryPicked }, opened).distinct()
                 .filter { isChannelVisible(channel, cust, hiddenCats, it) }
             val found = lists.firstNotNullOfOrNull { k ->
                 pagingSource(k, c, "", sort).positionOf(channel.id, { it.id })?.let { k to it }
@@ -1482,7 +1518,7 @@ class LiveViewModel(
             val (key, position) = found
             // A category picked while this was read is the viewer's own choice.
             if (lockedKey != null || _selected.value != opened) return@launch
-            select(key)
+            place(key)
             if (_reveal.value == null) _reveal.value = tv.own.owntv.features.search.Reveal(key, channel.id, position)
         }
     }
@@ -1517,6 +1553,11 @@ class LiveViewModel(
     private val previewFollows: StateFlow<Boolean> = settings.playerPanelDwell
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    init {
+        // Another viewer comes back to nothing of this one's.
+        viewModelScope.launch { ctx.map { it.profileId }.distinctUntilChanged().collect { watchedFull = null } }
+    }
+
     /** Full screen closed on a live channel: it is the one to come back to. */
     fun leftFullscreen() { watchedFull = _previewChannel.value ?: watchedFull }
 
@@ -1527,15 +1568,20 @@ class LiveViewModel(
 
     /**
      * Puts the list and the cursor on [channel]: in the list on screen when it is there, else in the one it was
-     * watched from, its own group or all channels. False when none of them holds it.
+     * watched from, its own group or all channels. False when none of them holds it, or the list on screen does not
+     * and it is to stay ([stay]).
      */
-    suspend fun revealChannel(channel: ChannelEntity): Boolean {
+    suspend fun revealChannel(channel: ChannelEntity, stay: Boolean = false): Boolean {
         val opened = _selected.value to _search.value.trim()
         val group = channel.categoryId?.let { id ->
-            LiveKey.Folder(mergedFolders.value.entries.firstOrNull { id in it.value }?.key ?: id)
+            LiveKey.Folder(railFolderId(mergedFolders.value, id))
         }
-        val others = if (lockedKey == null) listOfNotNull(zapList.key.value, group, LiveKey.All) else emptyList()
-        val lists = listOf(opened) + (listOf(opened.first) + others).map { it to "" }
+        val others = when {
+            stay -> emptyList()
+            lockedKey != null -> listOf(opened.first)
+            else -> listOfNotNull(opened.first, zapList.key.value, group, LiveKey.All)
+        }
+        val lists = listOf(opened) + others.map { it to "" }
         val rules = settledRules()
         val found = lists.distinct().filter { isListed(channel, rules, it.first) }.firstNotNullOfOrNull { (key, query) ->
             val here = opened == (key to query)
@@ -1546,10 +1592,19 @@ class LiveViewModel(
         if (found != null && _selected.value == opened.first) {
             val (reveal, query) = found
             if (query != opened.second) _search.value = query
-            select(reveal.key)
+            place(reveal.key)
             _reveal.value = reveal
         }
         return found != null
+    }
+
+    /**
+     * The channels opened again after another section, where nothing plays on: the cursor goes to the channel that
+     * was being watched, not to the top. The group on screen stays; one without that channel opens at its top.
+     */
+    fun returnToWatched(): Long? = returnChannel()?.let { watched ->
+        viewModelScope.launch { revealChannel(watched, stay = true) }
+        watched.id
     }
 
     /** [revealChannel] for a key press. */
@@ -1810,13 +1865,17 @@ class LiveViewModel(
         }
     }
 
+    /** The playlists whose channels the history may show: the ones switched on, whichever is chosen to show. */
+    private fun watchedSourceIds(profileId: Long): Flow<List<Long>> = switchedOnSourceIds(settings, sourceDao, profileId)
+
     /** The profile's recently-watched channels and when each was watched, for the right-hand in-player
      *  history overlay. */
     suspend fun historyChannels(
         limit: Int = HistoryLimit.rows(historyLimit.value, HISTORY_LIST_LIMIT),
     ): List<tv.own.owntv.core.database.dao.ChannelWithWatchedAt> {
         val pid = currentProfileId() ?: return emptyList()
-        return seen(channelDao.recentlyWatchedWithTimestamp(pid, limit).first(), settledRules())
+        val rows = channelDao.recentlyWatchedWithTimestampFiltered(pid, watchedSourceIds(pid).first(), limit).first()
+        return seen(rows, settledRules())
     }
 
     /** [historyChannels] as it changes: a channel removed, hidden or renamed from the panel's own menu. */
@@ -1824,7 +1883,9 @@ class LiveViewModel(
         val pid = currentProfileId() ?: return@flow
         val limit = HistoryLimit.rows(historyLimit.value, HISTORY_LIST_LIMIT)
         val rules = listRules.filterNotNull().map { it.state }
-        emitAll(combine(channelDao.recentlyWatchedWithTimestamp(pid, limit), rules, ::seen))
+        val rows = watchedSourceIds(pid)
+            .flatMapLatest { channelDao.recentlyWatchedWithTimestampFiltered(pid, it, limit) }
+        emitAll(combine(rows, rules, ::seen))
     }
 
     private fun seen(rows: List<tv.own.owntv.core.database.dao.ChannelWithWatchedAt>, rules: CustState) = rows
@@ -1899,7 +1960,7 @@ class LiveViewModel(
      *  for the profile to be known, then reads the newest watch-history row. Null if there is none. */
     suspend fun lastWatchedLiveChannel(): ChannelEntity? {
         val pid = ctx.first { it.profileId >= 0 }.profileId
-        return channelDao.recentlyWatched(pid, 1).first().firstOrNull()
+        return channelDao.recentlyWatched(pid, watchedSourceIds(pid).first(), 1).first().firstOrNull()
     }
 
     /** Final startup/deep-entry visibility check, including profile source and Customize policy. */
@@ -2013,32 +2074,78 @@ class LiveViewModel(
     }
 
     /**
-     * The last channel at startup: it plays at once on its own folder, then the list behind it becomes the
-     * category it was watched in (Favourites, a custom category), once that is restored and still holds it.
+     * The last channel at startup: it plays at once, and the list behind it becomes the category it was watched
+     * in (Favourites, a custom category, a group). Until that list is read the record of it stays as it was, and
+     * CH± waits for it instead of stepping through the channel's own group.
      */
     fun resumeFullscreen(channel: ChannelEntity) {
-        viewModelScope.launch {
-            // Read before the tune, which writes the record anew.
-            val watched = watchedKeyFor(channel.id)
-            watchFullscreen(channel, emptyList())
-            categoryRestored?.join()
-            val key = watched ?: _selected.value
-            val loaded = when (key) {
-                is LiveKey.Folder -> if (watched == null) return@launch else channelsInCategory(key.id)
-                is LiveKey.Custom -> channelsInCustom(key)
-                else -> channelsInRail(key)
-            }
-            if (_previewChannel.value?.id != channel.id || loaded.none { it.id == channel.id }) return@launch
-            val title = (key as? LiveKey.Custom)?.let { k -> railItems.value.firstOrNull { it.key == k }?.title }
-            zapList.armFromBrowse(
-                channels = loaded,
-                title = title,
-                key = key,
-                categoryId = (key as? LiveKey.Folder)?.id,
-            )
-            select(key)
-            rememberWatched(channel)
+        watchedList.begin(channel.id)
+        categoryPicked = false
+        // At once: the cursor's restore put its own channel here meanwhile, and the way back ended there.
+        if (opensHere(channel)) _previewChannel.value = channel
+        ensurePlaying(channel)
+        resuming?.cancel()
+        resuming = viewModelScope.launch { bringBack(channel) }
+    }
+
+    /** Puts [channel], already playing, back into the list it was watched from. */
+    private suspend fun bringBack(channel: ChannelEntity) {
+        ctx.first { it.profileId >= 0 }
+        val record = watchedList.record()
+        val recorded = recordedKey(record)
+        // A record of another channel says nothing about this one, unless its list holds this one too.
+        val own = watchedKey(record, channel.id) != null
+        // On screen before its channels are read: Back may be pressed before that.
+        if (own && recorded != null && recorded !is LiveKey.Folder) place(recorded)
+        categoryRestored?.join()
+        val (key, loaded) = listToResume(recorded)
+        if (!watchedList.brings(channel.id)) return
+        val playing = _previewChannel.value ?: channel
+        when {
+            // Another channel was opened past the lists (by its number, from the archive).
+            playing.id != channel.id -> zapList.backToPlaying(playing)
+            loaded.any { it.id == channel.id } -> resumeIn(key, loaded)
+            own -> resumeElsewhere(channel)
+            else -> zapList.armFor(channel)
         }
+        // Something else was tuned while the list was read: the record is that channel's now.
+        if (!watchedList.brings(channel.id)) return
+        watchedList.end()
+        if (playing.id == channel.id) rememberWatched(channel)
+    }
+
+    /** The list to go on in with its channels: the [recorded] one, else the category on screen. */
+    private suspend fun listToResume(recorded: LiveKey?): Pair<LiveKey, List<ChannelEntity>> {
+        if (recorded != null) return onRail(recorded).let { it to channelsUnder(it) }
+        val opened = _selected.value
+        // A group is left to the channel's own list, which CH± is given anyway.
+        return opened to if (opened is LiveKey.Folder) emptyList() else channelsUnder(opened)
+    }
+
+    private fun resumeIn(key: LiveKey, channels: List<ChannelEntity>) {
+        val title = (key as? LiveKey.Custom)?.let { k -> railItems.value.firstOrNull { it.key == k }?.title }
+        zapList.armFromBrowse(channels, title = title, key = key, categoryId = (key as? LiveKey.Folder)?.id)
+        if (!categoryPicked) place(key)
+    }
+
+    /** The list [channel] was watched in no longer holds it: all channels, or its own group where those are hidden. */
+    private suspend fun resumeElsewhere(channel: ChannelEntity) {
+        val group = channel.categoryId?.let { LiveKey.Folder(railFolderId(mergedFolders.value, it)) }
+        val key = if (group != null && LiveKey.All in settings.hiddenLiveKeys.first()) group else LiveKey.All
+        val loaded = channelsUnder(key)
+        if (!watchedList.brings(channel.id)) return
+        if (loaded.any { it.id == channel.id }) {
+            resumeIn(key, loaded)
+        } else {
+            zapList.armFor(channel)
+            if (!categoryPicked) place(key)
+        }
+    }
+
+    private suspend fun channelsUnder(key: LiveKey): List<ChannelEntity> = when (key) {
+        is LiveKey.Folder -> channelsInCategory(key.id)
+        is LiveKey.Custom -> channelsInCustom(key)
+        else -> channelsInRail(key)
     }
 
     /** Tune a channel picked outside the Live TV list — the Guide. Same as
@@ -2469,11 +2576,22 @@ class LiveViewModel(
     /** Keeps the list [channel] plays from (Favourites, a custom category), so the next start returns to it. */
     private fun rememberWatched(channel: ChannelEntity) {
         val key = zapList.key.value?.takeIf { zapList.contains(channel.id) }
-        viewModelScope.launch { settings.setLastLiveWatched(key?.let { watchedRecord(channel.id, it) }.orEmpty()) }
+        viewModelScope.launch { watchedList.tuned(channel.id, key) }
     }
 
     private suspend fun watchedKeyFor(channelId: Long): LiveKey? =
-        watchedKey(settings.lastLiveWatched.first(), channelId)
+        watchedKey(watchedList.record(), channelId)?.let { onRail(it) }
+
+    /** [key] as the rail knows it. */
+    private suspend fun onRail(key: LiveKey): LiveKey {
+        if (key !is LiveKey.Folder) return key
+        // The playlists on screen may have changed since: the folder can stand in the rail under another one's id,
+        // known once the rail is built. Opened by its own id it listed one playlist's part under a wrong name.
+        kotlinx.coroutines.withTimeoutOrNull(RULES_WAIT_MS) {
+            railItems.first { list -> list.any { it.key is LiveKey.Folder } }
+        }
+        return LiveKey.Folder(railFolderId(mergedFolders.value, key.id))
+    }
 
     /** [ensurePlaying] without forgetting the zap press: the tune a CH+/- step opens, timed from that press. */
     private fun startTune(channel: ChannelEntity) {

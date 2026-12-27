@@ -12,8 +12,7 @@ import java.util.Collections
  * Helpers for the Remote (companion) flow: discovering the device's LAN address and rendering the
  * URL the remote device opens as a scannable QR code.
  *
- * The QR encodes the **plain URL only** — never the PIN. The PIN is shown on the TV and typed on the
- * remote device's gate page, so a photographed/forwarded QR alone can't push a source.
+ * No QR ever carries the PIN. The one of a phone's window carries a one-time key after the `#` ([LanServer]).
  */
 object CompanionLink {
 
@@ -40,7 +39,9 @@ object CompanionLink {
         val out = ArrayList<String>()
         val interfaces = runCatching { Collections.list(NetworkInterface.getNetworkInterfaces()) }.getOrNull().orEmpty()
         interfaces.forEach { iface ->
-            if (runCatching { !iface.isUp || iface.isLoopback || iface.isVirtual }.getOrDefault(true)) return@forEach
+            if (runCatching { !iface.isUp || iface.isLoopback || iface.isVirtual || iface.isPointToPoint }.getOrDefault(true)) return@forEach
+            // A VPN's address looks like a home one, and nobody beside this device can open it.
+            if (LanAddress.kindOf(iface.name) == LanAddress.Kind.NOT_HOME) return@forEach
             Collections.list(iface.inetAddresses)
                 .filterIsInstance<Inet4Address>()
                 .forEach { address ->

@@ -554,11 +554,11 @@
     <string name="settings_guide_synced">Programmagids gesynchroniseerd</string>
     <string name="settings_guide_sync_failed">Synchroniseren van programmagids mislukt</string>
     <string name="settings_restore_remote_title">Herstellen vanaf een ander apparaat</string>
-    <string name="settings_restore_remote_description">Scan op een apparaat met een browser op hetzelfde wifi-netwerk — telefoon, computer of een andere tv — de QR-code (of open de URL), voer deze pincode in, kies je SkMate IPTV-back-upbestand en verstuur het. Daarna kies je hier wat je terugzet.</string>
+    <string name="settings_restore_remote_description">Scan op een apparaat met een browser op hetzelfde wifi-netwerk — telefoon, computer of een andere tv — de QR-code (of open de URL en voer de pincode in), kies je SkMate IPTV-back-upbestand en verstuur het. Daarna kies je hier wat je terugzet.</string>
     <string name="settings_try_again">Opnieuw proberen</string>
     <string name="settings_new_pin">Opnieuw beginnen met een nieuwe PIN</string>
     <string name="settings_download_remote_title">Downloaden op een ander apparaat</string>
-    <string name="settings_download_remote_description">Scan op een apparaat met een browser op hetzelfde wifi-netwerk — telefoon, computer of een andere tv — de QR-code (of open de URL), voer deze pincode in en download je back-upbestand om het veilig te bewaren.</string>
+    <string name="settings_download_remote_description">Scan op een apparaat met een browser op hetzelfde wifi-netwerk — telefoon, computer of een andere tv — de QR-code (of open de URL en voer de pincode in) en download je back-upbestand om het veilig te bewaren.</string>
     <string name="settings_preparing_backup">Back-up voorbereiden…</string>
     <string name="settings_ui_zoom_range">Schaal de volledige interface (<xliff:g id="min">%1$d</xliff:g>%%–<xliff:g id="max">%2$d</xliff:g>%%).</string>
     <string name="settings_low_zoom_warning_title">⚠️ Waarschuwing voor lage zoom</string>
@@ -1695,7 +1695,7 @@
     <string name="help_q7">Live-tv hapert. Waar is de buffer?</string>
     <string name="help_a7">Instellingen › Live en buffer › “Livevertraging”.\n\nWat kies je:\n• “Lage latentie” zit het dichtst bij live, maar vraagt een goede verbinding.\n• “Gebalanceerd” is de standaard.\n• “Stabiel” houdt meer in reserve: geen haperingen, de zender start een paar seconden later.\n\nGoed om te weten:\n• Films en terugkijken hebben daar hun eigen “Filmbuffer”.\n• Eén afspeellijst kan een eigen vertraging krijgen.\n\n✓ Hapert live-tv, begin dan met “Stabiel”.</string>
     <string name="help_q8">Een zender start vanzelf terwijl ik door de lijst scrol</string>
-    <string name="help_a8">Instellingen › Live en buffer › “Livevoorvertoning”.\n\nWat het is:\n• De zender die in de lijst is gekozen, speelt in het venster rechts.\n\nZo zet je het uit:\n1. Open het en zet het uit.\n2. Nu start een zender pas met OK.\n\n✓ Op trage boxen scrolt de lijst lichter zonder de voorvertoning.</string>
+    <string name="help_a8">Instellingen › Schermindeling › “Livevoorvertoning”.\n\nWat het is:\n• De zender die in de lijst is gekozen, speelt in het venster rechts.\n\nZo zet je het uit:\n1. Open het en zet het uit.\n2. Nu start een zender pas met OK.\n\n✓ Op trage boxen scrolt de lijst lichter zonder de voorvertoning.</string>
     <string name="help_q9">Er is geluid maar geen beeld</string>
     <string name="help_a9">1. Werk de app bij naar de nieuwste versie.\n2. Ga naar een andere zender en terug: de speler opent de stream opnieuw.\n3. Kijk naar de codec rechts in de zenderinfo (OK in de speler): oudere boxen kunnen H.265 vaak niet decoderen.\n\nHelpt het niet:\n• Schrijf naar @skmatetv: het model van de box, de afspeellijst en de zender.\n• Nog beter: voeg het foutenlogboek uit “Meer” toe.\n\n✓ Meestal helpt van zender wisselen of bijwerken.</string>
     <string name="help_q10">Hoe werk ik de app bij?</string>

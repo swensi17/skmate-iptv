@@ -551,11 +551,11 @@
     <string name="settings_guide_synced">电视节目指南已同步</string>
     <string name="settings_guide_sync_failed">电视节目指南同步失败</string>
     <string name="settings_restore_remote_title">从其他设备恢复</string>
-    <string name="settings_restore_remote_description">在同一 Wi-Fi 下任何带浏览器的设备（手机、电脑或另一台电视）上扫描二维码（或打开网址），输入此 PIN，选择你的 SkMate IPTV 备份文件并发送。然后在这里选择要恢复的内容。</string>
+    <string name="settings_restore_remote_description">在同一 Wi-Fi 下任何带浏览器的设备（手机、电脑或另一台电视）上扫描二维码（或打开网址并输入 PIN），选择你的 SkMate IPTV 备份文件并发送。然后在这里选择要恢复的内容。</string>
     <string name="settings_try_again">重试</string>
     <string name="settings_new_pin">使用新 PIN 重新开始</string>
     <string name="settings_download_remote_title">在其他设备上下载</string>
-    <string name="settings_download_remote_description">在同一 Wi-Fi 下任何带浏览器的设备（手机、电脑或另一台电视）上扫描二维码（或打开网址），输入此 PIN，下载你的备份文件并妥善保存。</string>
+    <string name="settings_download_remote_description">在同一 Wi-Fi 下任何带浏览器的设备（手机、电脑或另一台电视）上扫描二维码（或打开网址并输入 PIN），下载你的备份文件并妥善保存。</string>
     <string name="settings_preparing_backup">正在准备备份…</string>
     <string name="settings_ui_zoom_range">缩放整个界面（<xliff:g id="min">%1$d</xliff:g>%%–<xliff:g id="max">%2$d</xliff:g>%%）。</string>
     <string name="settings_low_zoom_warning_title">⚠️ 低缩放比例警告</string>
@@ -1656,7 +1656,7 @@
     <string name="help_q7">直播卡顿，缓冲在哪里设置？</string>
     <string name="help_a7">设置 › 直播与缓冲 › “直播延迟”。\n\n如何选择：\n• “低延迟”最接近实时，但需要良好的网络。\n• “平衡”是默认设置。\n• “稳定”预留更多缓冲：不卡顿，但频道启动会多花几秒。\n\n小提示：\n• 电影和回看在同一处有各自的“电影缓冲”。\n• 每个播放列表还可以单独设置延迟。\n\n✓ 如果直播卡顿，先试试“稳定”。</string>
     <string name="help_q8">滚动列表时频道会自动开始播放</string>
-    <string name="help_a8">设置 › 直播与缓冲 › “直播预览”。\n\n这是什么：\n• 列表中选中的频道会在右侧窗口播放。\n\n如何关闭：\n1. 打开该项并关闭。\n2. 之后只有按 OK 才会开始播放频道。\n\n✓ 在较慢的盒子上，关闭预览后列表滚动更流畅。</string>
+    <string name="help_a8">设置 › 屏幕布局 › “直播预览”。\n\n这是什么：\n• 列表中选中的频道会在右侧窗口播放。\n\n如何关闭：\n1. 打开该项并关闭。\n2. 之后只有按 OK 才会开始播放频道。\n\n✓ 在较慢的盒子上，关闭预览后列表滚动更流畅。</string>
     <string name="help_q9">有声音但没有画面</string>
     <string name="help_a9">1. 将应用更新到最新版本。\n2. 切换到其他频道再切回来：播放器会重新打开码流。\n3. 查看频道信息右侧的编码（在播放器中按 OK）：较旧的盒子常常无法解码 H.265。\n\n如果仍未解决：\n• 请联系 @skmatetv：说明盒子型号、播放列表和频道。\n• 最好附上“更多”中的错误日志。\n\n✓ 大多数情况下，切换频道或更新应用就能解决。</string>
     <string name="help_q10">如何更新应用？</string>

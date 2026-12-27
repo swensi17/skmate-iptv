@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.companion.PlaylistInput
 import tv.own.owntv.core.database.entity.SourceEntity
@@ -28,6 +29,8 @@ import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileListSheet
 import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.mobile.kit.mobileAccent
+import tv.own.owntv.features.mobile.settings.GuideRow
+import tv.own.owntv.features.settings.EpgSourcesViewModel
 import tv.own.owntv.features.settings.EpgSyncUi
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -127,11 +130,21 @@ internal fun MobileEditPlaylist(source: SourceEntity, vm: SettingsViewModel, onB
     val defaultId by vm.defaultSourceId.collectAsStateWithLifecycle()
     var draft by remember(source.id) { mutableStateOf(source.asDraft(refresh[source.id] ?: PlaylistRefresh.OFF)) }
     MobileFullPage(source.name, onBack) {
-        PlaylistForm(draft, editing = true, onChange = { draft = it }) {
+        PlaylistForm(draft, editing = true, onChange = { draft = it }, guide = { PlaylistGuideRow(source.id) }) {
             vm.save(source, draft, isDefault = source.id == defaultId)
             onBack()
         }
     }
+}
+
+/** The switch of the guide the playlist brings itself, the same as in the settings; like there, it works at once. */
+@Composable
+private fun PlaylistGuideRow(playlistId: Long) {
+    val vm: EpgSourcesViewModel = koinViewModel()
+    val guides by vm.playlistGuides.collectAsStateWithLifecycle()
+    val deleting by vm.deletingIds.collectAsStateWithLifecycle()
+    val guide = guides.firstOrNull { it.playlist.id == playlistId } ?: return
+    GuideRow(stringResource(R.string.mobile_guide_playlist), guide.urls.first(), guide.listed, deleting, vm) { vm.setPlaylistGuide(guide.playlist, it) }
 }
 
 /** What the form does not show (a portal's own numbers, the referer) goes back as it was. */

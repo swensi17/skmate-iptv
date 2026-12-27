@@ -323,8 +323,7 @@ class SearchReader(
     ): SearchResults =
         when (intent) {
             SearchIntent.CONTINUE -> SearchResults(
-                channels = channelDao.recentlyWatched(profileId, limit).first()
-                    .filter { it.sourceId in sources.liveSourceIds }
+                channels = channelDao.recentlyWatched(profileId, sources.liveSourceIds, limit).first()
                     .map { ChannelSearchResult(it, null) },
                 movies = if (sources.movieSourceIds.isEmpty()) emptyList()
                 else movieDao.recentlyWatchedSnapshot(profileId, sources.movieSourceIds, limit),

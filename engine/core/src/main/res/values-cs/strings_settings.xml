@@ -560,11 +560,11 @@
     <string name="settings_guide_synced">TV program synchronizován</string>
     <string name="settings_guide_sync_failed">Synchronizace TV programu se nezdařila</string>
     <string name="settings_restore_remote_title">Obnovit z jiného zařízení</string>
-    <string name="settings_restore_remote_description">Na libovolném zařízení s prohlížečem ve stejné Wi-Fi — telefonu, počítači nebo jiné televizi — naskenujte QR (nebo otevřete adresu), zadejte tento PIN, vyberte soubor zálohy SkMate IPTV a odešlete ho. Co obnovit, pak zvolíte zde.</string>
+    <string name="settings_restore_remote_description">Na libovolném zařízení s prohlížečem ve stejné Wi-Fi — telefonu, počítači nebo jiné televizi — naskenujte QR (nebo otevřete adresu a zadejte PIN), vyberte soubor zálohy SkMate IPTV a odešlete ho. Co obnovit, pak zvolíte zde.</string>
     <string name="settings_try_again">Zkusit znovu</string>
     <string name="settings_new_pin">Spustit znovu s novým PIN</string>
     <string name="settings_download_remote_title">Stáhnout na jiném zařízení</string>
-    <string name="settings_download_remote_description">Na libovolném zařízení s prohlížečem ve stejné Wi-Fi — telefonu, počítači nebo jiné televizi — naskenujte QR (nebo otevřete adresu), zadejte tento PIN a stáhněte si soubor zálohy, abyste ho měli v bezpečí.</string>
+    <string name="settings_download_remote_description">Na libovolném zařízení s prohlížečem ve stejné Wi-Fi — telefonu, počítači nebo jiné televizi — naskenujte QR (nebo otevřete adresu a zadejte PIN) a stáhněte si soubor zálohy, abyste ho měli v bezpečí.</string>
     <string name="settings_preparing_backup">Příprava zálohy…</string>
     <string name="settings_ui_zoom_range">Změnit měřítko celého rozhraní (<xliff:g id="min">%1$d</xliff:g>%%–<xliff:g id="max">%2$d</xliff:g>%%).</string>
     <string name="settings_low_zoom_warning_title">⚠️ Upozornění na malé přiblížení</string>
@@ -1773,7 +1773,7 @@
     <string name="help_q7">Živé vysílání se zasekává. Kde je vyrovnávací paměť?</string>
     <string name="help_a7">Nastavení › Živě a vyrovnávací paměť › „Zpoždění živého vysílání“.\n\nCo zvolit:\n• „Nízká latence“ je nejblíž živému vysílání, ale vyžaduje dobré připojení.\n• „Vyvážená“ je výchozí.\n• „Stabilní“ drží větší rezervu: bez zasekávání, kanál se spustí o pár sekund později.\n\nDobré vědět:\n• Filmy a záznam mají tamtéž vlastní „Vyrovnávací paměť filmů“.\n• Jeden playlist může dostat vlastní zpoždění.\n\n✓ Pokud se živé vysílání zasekává, začněte „Stabilní“.</string>
     <string name="help_q8">Kanál se spustí sám, když procházím seznam</string>
-    <string name="help_a8">Nastavení › Živě a vyrovnávací paměť › „Živý náhled“.\n\nCo to je:\n• Kanál vybraný v seznamu se přehrává v okně vpravo.\n\nJak ho vypnout:\n1. Otevřete a vypněte.\n2. Teď se kanál spustí až po OK.\n\n✓ Na pomalých boxech se seznam bez náhledu posouvá lehčeji.</string>
+    <string name="help_a8">Nastavení › Vzhled obrazovky › „Živý náhled“.\n\nCo to je:\n• Kanál vybraný v seznamu se přehrává v okně vpravo.\n\nJak ho vypnout:\n1. Otevřete a vypněte.\n2. Teď se kanál spustí až po OK.\n\n✓ Na pomalých boxech se seznam bez náhledu posouvá lehčeji.</string>
     <string name="help_q9">Je slyšet zvuk, ale není obraz</string>
     <string name="help_a9">1. Aktualizujte aplikaci na nejnovější verzi.\n2. Přepněte na jiný kanál a zpět: přehrávač stream otevře znovu.\n3. Podívejte se na kodek vpravo v informacích o kanálu (OK v přehrávači): starší boxy často neumějí dekódovat H.265.\n\nPokud to nepomohlo:\n• Napište na @skmatetv: model boxu, playlist a kanál.\n• Ještě lépe přiložte protokol chyb z „Více“.\n\n✓ Nejčastěji pomůže přepnutí kanálu nebo aktualizace.</string>
     <string name="help_q10">Jak aktualizuji aplikaci?</string>

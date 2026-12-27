@@ -554,11 +554,11 @@
     <string name="settings_guide_synced">Tv-guiden er synkroniseret</string>
     <string name="settings_guide_sync_failed">Synkronisering af tv-guiden mislykkedes</string>
     <string name="settings_restore_remote_title">Gendan fra en anden enhed</string>
-    <string name="settings_restore_remote_description">På en vilkårlig enhed med browser på samme wi-fi – telefon, computer eller et andet tv – scan QR-koden (eller åbn URL’en), indtast denne PIN-kode, vælg din SkMate IPTV-sikkerhedskopi, og send den. Du vælger derefter her, hvad der skal gendannes.</string>
+    <string name="settings_restore_remote_description">På en vilkårlig enhed med browser på samme wi-fi – telefon, computer eller et andet tv – scan QR-koden (eller åbn URL’en, og indtast PIN-koden), vælg din SkMate IPTV-sikkerhedskopi, og send den. Du vælger derefter her, hvad der skal gendannes.</string>
     <string name="settings_try_again">Prøv igen</string>
     <string name="settings_new_pin">Start igen med en ny PIN</string>
     <string name="settings_download_remote_title">Download på en anden enhed</string>
-    <string name="settings_download_remote_description">På en vilkårlig enhed med browser på samme wi-fi – telefon, computer eller et andet tv – scan QR-koden (eller åbn URL’en), indtast denne PIN-kode, og download din sikkerhedskopi for at gemme den.</string>
+    <string name="settings_download_remote_description">På en vilkårlig enhed med browser på samme wi-fi – telefon, computer eller et andet tv – scan QR-koden (eller åbn URL’en, og indtast PIN-koden), og download din sikkerhedskopi for at gemme den.</string>
     <string name="settings_preparing_backup">Forbereder sikkerhedskopi…</string>
     <string name="settings_ui_zoom_range">Skaler hele brugerfladen (<xliff:g id="min">%1$d</xliff:g>%%–<xliff:g id="max">%2$d</xliff:g>%%).</string>
     <string name="settings_low_zoom_warning_title">⚠️ Advarsel om lav zoom</string>
@@ -1695,7 +1695,7 @@
     <string name="help_q7">Live-tv hakker. Hvor er bufferen?</string>
     <string name="help_a7">Indstillinger › Live og buffer › “Liveforsinkelse”.\n\nHvad du skal vælge:\n• “Lav forsinkelse” er tættest på live, men kræver en god forbindelse.\n• “Balanceret” er standard.\n• “Stabil” holder mere i reserve: ingen hakken, men kanalen er et par sekunder længere om at starte.\n\nGod at vide:\n• Film og arkiv har deres egen “Filmbuffer” samme sted.\n• Én afspilningsliste kan få sin egen forsinkelse.\n\n✓ Hvis live-tv hakker, så start med “Stabil”.</string>
     <string name="help_q8">En kanal starter af sig selv, når jeg ruller i listen</string>
-    <string name="help_a8">Indstillinger › Live og buffer › “Liveforhåndsvisning”.\n\nHvad det er:\n• Kanalen, der er valgt i listen, afspilles i vinduet til højre.\n\nSådan slår du den fra:\n1. Åbn den og slå den fra.\n2. Nu starter en kanal først ved OK.\n\n✓ På langsomme bokse ruller listen lettere uden forhåndsvisning.</string>
+    <string name="help_a8">Indstillinger › Skærmlayout › “Liveforhåndsvisning”.\n\nHvad det er:\n• Kanalen, der er valgt i listen, afspilles i vinduet til højre.\n\nSådan slår du den fra:\n1. Åbn den og slå den fra.\n2. Nu starter en kanal først ved OK.\n\n✓ På langsomme bokse ruller listen lettere uden forhåndsvisning.</string>
     <string name="help_q9">Der er lyd, men intet billede</string>
     <string name="help_a9">1. Opdater appen til den nyeste version.\n2. Skift til en anden kanal og tilbage: afspilleren åbner streamen på ny.\n3. Se på codec\'en til højre i kanaloplysningerne (OK i afspilleren): ældre bokse kan ofte ikke afkode H.265.\n\nHvis det ikke hjalp:\n• Skriv til @skmatetv: boksens model, afspilningslisten og kanalen.\n• Endnu bedre, vedhæft fejlloggen fra “Mere”.\n\n✓ Oftest hjælper det at skifte kanal eller opdatere.</string>
     <string name="help_q10">Hvordan opdaterer jeg appen?</string>

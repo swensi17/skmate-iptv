@@ -9,7 +9,6 @@ import tv.own.owntv.core.database.dao.ChannelDao
 import tv.own.owntv.core.database.dao.MovieDao
 import tv.own.owntv.core.database.dao.ProgressDao
 import tv.own.owntv.core.database.dao.SeriesDao
-import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.dao.CategoryDao
 import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.entity.EpisodeEntity
@@ -17,7 +16,7 @@ import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.model.MediaType
 
 class LauncherLaunchResolver(
-    private val sourceDao: SourceDao,
+    private val planner: LauncherRecommendationPlanner,
     private val channelDao: ChannelDao,
     private val movieDao: MovieDao,
     private val seriesDao: SeriesDao,
@@ -26,7 +25,8 @@ class LauncherLaunchResolver(
     private val profileDao: ProfileDao,
 ) {
     suspend fun resolveLaunch(profileId: Long, deepLink: LauncherDeepLink): LauncherLaunch? = withContext(Dispatchers.IO) {
-        val sources = sourceDao.observeForProfile(profileId).first()
+        // A card made before its playlist was switched off opens nothing.
+        val sources = planner.sourcesForProfile(profileId)
         if (sources.isEmpty()) return@withContext null
         val liveIds = sources.filter { it.syncLive }.map { it.id }.toSet()
         val movieIds = sources.filter { it.syncMovies }.map { it.id }.toSet()

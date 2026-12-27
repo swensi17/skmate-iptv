@@ -16,6 +16,15 @@ class SettingsSearchWordsTest {
     }
 
     @Test
+    fun `the channel beside the list is found by what it is called in talk`() {
+        val names = Regex("""name="settings_search_names_live_preview">(.*?)<""")
+            .find(java.io.File("../engine/core/src/main/res/values-ru/strings_settings.xml").readText())!!.groupValues[1]
+        listOf("превью", "мини", "мини-плеер", "окно", "маленькое окно", "3 секунды", "предпросмотр")
+            .forEach { assertTrue(it, searchWordStarts(names, it)) }
+        assertFalse(searchWordStarts(names, "субтитры"))
+    }
+
+    @Test
     fun `not from its middle, by one letter or by another word`() {
         assertFalse(searchWordStarts(words, "тория"))
         assertFalse(searchWordStarts(words, "и"))

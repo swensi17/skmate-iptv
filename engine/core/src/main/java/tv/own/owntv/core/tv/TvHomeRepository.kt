@@ -30,7 +30,6 @@ import tv.own.owntv.core.database.dao.ChannelDao
 import tv.own.owntv.core.database.dao.MovieDao
 import tv.own.owntv.core.database.dao.ProgressDao
 import tv.own.owntv.core.database.dao.SeriesDao
-import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.dao.TvProviderProgramDao
 import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.MovieEntity
@@ -52,7 +51,6 @@ import java.util.Locale
 @SuppressLint("RestrictedApi")
 class TvHomeRepository(
     private val context: Context,
-    private val sourceDao: SourceDao,
     private val channelDao: ChannelDao,
     private val movieDao: MovieDao,
     private val seriesDao: SeriesDao,
@@ -203,12 +201,8 @@ class TvHomeRepository(
         val now = System.currentTimeMillis()
         if (!force && now - channelRow.lastPublishedAt < RECENT_LIVE_REFRESH_INTERVAL_MS) return
 
-        val liveSourceIds = sourceDao.observeForProfile(profileId).first()
-            .filter { it.syncLive }
-            .map { it.id }
-            .toSet()
-        val recentChannels = channelDao.recentlyWatched(profileId, RECENT_LIVE_MAX_ITEMS * 2).first()
-            .filter { it.sourceId in liveSourceIds }
+        val liveSourceIds = launcherPlanner.sourcesForProfile(profileId).filter { it.syncLive }.map { it.id }
+        val recentChannels = channelDao.recentlyWatched(profileId, liveSourceIds, RECENT_LIVE_MAX_ITEMS * 2).first()
             .filter { !isHidden(customizations, it) }
             .filter { launcherPlanner.isCategoryVisibleToProfile(profileId, it.categoryId) }
             .filter { !launcherPlanner.isCategoryHiddenByUser(it.categoryId, customizations) }

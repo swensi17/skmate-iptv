@@ -1,0 +1,29 @@
+{
+  "about": "key: base64url of 32 bytes, as in the QR after '#'. mark (X-Skmate-Key): the text 'skmate-lan-v1:' + that base64url text. HKDF: the 32 decoded bytes, no salt, info 'skmate-lan-v1', 32 bytes. AES-256-GCM: 12-byte iv, no additional data, the 16-byte tag at the end of data. POST /pin: {\"pin\":\"123456\"} -> 200 {\"ok\":true,\"key\":\"...\"}, 403 wrong, 429 locked.",
+  "examples": [
+    {
+      "note": "bytes 0..31",
+      "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "mark": "kHPsver0Img-brNo3gHwJw",
+      "cipherKeyHex": "a785e2cb6c0633d4a583d93f64d51ab2c55f4bedab63e21ea44dfb9da8f210c7",
+      "json": "{\"kind\":\"m3u\",\"url\":\"http://example.com/list.m3u\",\"name\":\"Пример\"}",
+      "body": {
+        "v": 1,
+        "iv": "AAECAwQFBgcICQoL",
+        "data": "S46pSdUyZj1EhahUo-UA0zcAcG6Tkgzco0CPuY3rDxRkFzQf4BJRgJvAaXmW-bdFqc6ibpuZkWNpd2ecac8Ap1OFtD9O90PeUKl7EEW9FfwNm0fL32cUtg"
+      }
+    },
+    {
+      "note": "bytes 255..224",
+      "key": "__79_Pv6-fj39vX08_Lx8O_u7ezr6uno5-bl5OPi4eA",
+      "mark": "DAuNoDUlW5rggjUXad5UpQ",
+      "cipherKeyHex": "bebd03c19cbaac470ce8181a6eed533455ad535882b070630d08c7f5c900a76a",
+      "json": "{\"kind\":\"xtream\",\"server\":\"http://example.com:8080\",\"user\":\"user\",\"password\":\"p@ss \\\"1\\\"\",\"name\":\"\"}",
+      "body": {
+        "v": 1,
+        "iv": "yMnKy8zNzs_Q0dLT",
+        "data": "lplv9uGS1myON0S_yecLl0rPPyABYErdVVbiTnFqE2MmRdNp9ExaGsIEHdYd0nM6Qiep75d4e6CO7Be9mUQfw8z3RxUIN-dgGfOFEheR6sMQGUT4yt-LAEC4kN5gxN_DCVMMluh1cvHKS4zAVTF87Bo5ky8"
+      }
+    }
+  ]
+}

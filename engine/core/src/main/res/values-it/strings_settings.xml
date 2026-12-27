@@ -557,11 +557,11 @@
     <string name="settings_guide_synced">Guida ai programmi sincronizzata</string>
     <string name="settings_guide_sync_failed">Sincronizzazione della guida ai programmi non riuscita</string>
     <string name="settings_restore_remote_title">Ripristina da un altro dispositivo</string>
-    <string name="settings_restore_remote_description">Su qualsiasi dispositivo con browser sulla stessa Wi-Fi — telefono, computer o un’altra TV — scansiona il QR (o apri l’URL), inserisci questo PIN, scegli il file di backup di SkMate IPTV e invialo. Poi scegli qui cosa ripristinare.</string>
+    <string name="settings_restore_remote_description">Su qualsiasi dispositivo con browser sulla stessa Wi-Fi — telefono, computer o un’altra TV — scansiona il QR (o apri l’URL e inserisci il PIN), scegli il file di backup di SkMate IPTV e invialo. Poi scegli qui cosa ripristinare.</string>
     <string name="settings_try_again">Riprova</string>
     <string name="settings_new_pin">Ricomincia con un nuovo PIN</string>
     <string name="settings_download_remote_title">Scarica su un altro dispositivo</string>
-    <string name="settings_download_remote_description">Su qualsiasi dispositivo con browser sulla stessa Wi-Fi — telefono, computer o un’altra TV — scansiona il QR (o apri l’URL), inserisci questo PIN e scarica il file di backup per conservarlo al sicuro.</string>
+    <string name="settings_download_remote_description">Su qualsiasi dispositivo con browser sulla stessa Wi-Fi — telefono, computer o un’altra TV — scansiona il QR (o apri l’URL e inserisci il PIN) e scarica il file di backup per conservarlo al sicuro.</string>
     <string name="settings_preparing_backup">Preparazione del backup…</string>
     <string name="settings_ui_zoom_range">Ridimensiona l\'intera interfaccia (<xliff:g id="min">%1$d</xliff:g>%%–<xliff:g id="max">%2$d</xliff:g>%%).</string>
     <string name="settings_low_zoom_warning_title">⚠️ Avviso per zoom ridotto</string>
@@ -1734,7 +1734,7 @@
     <string name="help_q7">La TV in diretta scatta. Dov’è il buffer?</string>
     <string name="help_a7">Impostazioni › Diretta e buffer › «Latenza della diretta».\n\nCosa scegliere:\n• «Bassa latenza» è la più vicina alla diretta, ma richiede una buona connessione.\n• «Bilanciata» è l’impostazione predefinita.\n• «Stabile» tiene più riserva: niente scatti, il canale impiega un paio di secondi in più ad avviarsi.\n\nBuono a sapersi:\n• I film e il catch-up hanno lì il proprio «Buffer dei film».\n• Una singola playlist può avere un proprio ritardo.\n\n✓ Se la TV in diretta scatta, inizia con «Stabile».</string>
     <string name="help_q8">Un canale si avvia da solo mentre scorro l’elenco</string>
-    <string name="help_a8">Impostazioni › Diretta e buffer › «Anteprima in diretta».\n\nCos’è:\n• Il canale selezionato nell’elenco va in onda nella finestra a destra.\n\nCome disattivarla:\n1. Aprila e disattivala.\n2. Ora un canale parte solo con OK.\n\n✓ Sui box lenti l’elenco scorre più agevolmente senza l’anteprima.</string>
+    <string name="help_a8">Impostazioni › Layout dello schermo › «Anteprima in diretta».\n\nCos’è:\n• Il canale selezionato nell’elenco va in onda nella finestra a destra.\n\nCome disattivarla:\n1. Aprila e disattivala.\n2. Ora un canale parte solo con OK.\n\n✓ Sui box lenti l’elenco scorre più agevolmente senza l’anteprima.</string>
     <string name="help_q9">C’è l’audio ma non l’immagine</string>
     <string name="help_a9">1. Aggiorna l’app all’ultima versione.\n2. Passa a un altro canale e torna indietro: il player riapre lo stream da capo.\n3. Guarda il codec a destra nelle info del canale (OK nel player): i box meno recenti spesso non sanno decodificare H.265.\n\nSe non è bastato:\n• Scrivi a @skmatetv: il modello del box, la playlist e il canale.\n• Meglio ancora, allega il registro errori di «Altro».\n\n✓ Il più delle volte basta cambiare canale o aggiornare.</string>
     <string name="help_q10">Come aggiorno l’app?</string>

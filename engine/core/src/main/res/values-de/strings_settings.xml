@@ -554,11 +554,11 @@
     <string name="settings_guide_synced">Programmübersicht synchronisiert</string>
     <string name="settings_guide_sync_failed">Synchronisierung der Programmübersicht fehlgeschlagen</string>
     <string name="settings_restore_remote_title">Von einem anderen Gerät wiederherstellen</string>
-    <string name="settings_restore_remote_description">Scannen Sie auf einem beliebigen Gerät mit Browser im selben WLAN – Smartphone, Computer oder ein anderer Fernseher – den QR-Code (oder öffnen Sie die URL), geben Sie diese PIN ein, wählen Sie Ihre SkMate IPTV-Sicherungsdatei und senden Sie sie. Was wiederhergestellt wird, wählen Sie dann hier.</string>
+    <string name="settings_restore_remote_description">Scannen Sie auf einem beliebigen Gerät mit Browser im selben WLAN – Smartphone, Computer oder ein anderer Fernseher – den QR-Code (oder öffnen Sie die URL und geben Sie die PIN ein), wählen Sie Ihre SkMate IPTV-Sicherungsdatei und senden Sie sie. Was wiederhergestellt wird, wählen Sie dann hier.</string>
     <string name="settings_try_again">Erneut versuchen</string>
     <string name="settings_new_pin">Mit einer neuen PIN neu starten</string>
     <string name="settings_download_remote_title">Auf einem anderen Gerät herunterladen</string>
-    <string name="settings_download_remote_description">Scannen Sie auf einem beliebigen Gerät mit Browser im selben WLAN – Smartphone, Computer oder ein anderer Fernseher – den QR-Code (oder öffnen Sie die URL), geben Sie diese PIN ein und laden Sie Ihre Sicherungsdatei herunter, um sie aufzubewahren.</string>
+    <string name="settings_download_remote_description">Scannen Sie auf einem beliebigen Gerät mit Browser im selben WLAN – Smartphone, Computer oder ein anderer Fernseher – den QR-Code (oder öffnen Sie die URL und geben Sie die PIN ein) und laden Sie Ihre Sicherungsdatei herunter, um sie aufzubewahren.</string>
     <string name="settings_preparing_backup">Sicherung wird vorbereitet…</string>
     <string name="settings_ui_zoom_range">Die gesamte Benutzeroberfläche skalieren (<xliff:g id="min">%1$d</xliff:g>%%–<xliff:g id="max">%2$d</xliff:g>%%).</string>
     <string name="settings_low_zoom_warning_title">⚠️ Warnung bei niedrigem Zoom</string>
@@ -1695,7 +1695,7 @@
     <string name="help_q7">Live-TV ruckelt. Wo ist der Puffer?</string>
     <string name="help_a7">Einstellungen › Live und Puffer › „Live-Latenz“.\n\nWas du wählen kannst:\n• „Niedrige Latenz“ liegt am nächsten am Live-Bild, braucht aber eine gute Verbindung.\n• „Ausgewogen“ ist die Standardeinstellung.\n• „Stabil“ hält mehr in Reserve: kein Ruckeln, der Sender braucht ein paar Sekunden länger zum Start.\n\nGut zu wissen:\n• Filme und Catch-up haben dort ihren eigenen „Film-Puffer“.\n• Eine einzelne Wiedergabeliste kann eine eigene Verzögerung bekommen.\n\n✓ Wenn Live-TV ruckelt, beginne mit „Stabil“.</string>
     <string name="help_q8">Ein Sender startet von selbst, wenn ich durch die Liste scrolle</string>
-    <string name="help_a8">Einstellungen › Live und Puffer › „Live-Vorschau“.\n\nWas es ist:\n• Der in der Liste gewählte Sender läuft im Fenster rechts.\n\nSo schaltest du sie aus:\n1. Öffne die Einstellung und schalte sie aus.\n2. Jetzt startet ein Sender erst mit OK.\n\n✓ Auf langsamen Boxen scrollt die Liste ohne Vorschau flüssiger.</string>
+    <string name="help_a8">Einstellungen › Bildschirmlayout › „Live-Vorschau“.\n\nWas es ist:\n• Der in der Liste gewählte Sender läuft im Fenster rechts.\n\nSo schaltest du sie aus:\n1. Öffne die Einstellung und schalte sie aus.\n2. Jetzt startet ein Sender erst mit OK.\n\n✓ Auf langsamen Boxen scrollt die Liste ohne Vorschau flüssiger.</string>
     <string name="help_q9">Ton ist da, aber kein Bild</string>
     <string name="help_a9">1. Aktualisiere die App auf die neueste Version.\n2. Wechsle zu einem anderen Sender und zurück: Der Player öffnet den Stream neu.\n3. Sieh dir den Codec rechts in den Senderinfos an (OK im Player): Ältere Boxen können H.265 oft nicht decodieren.\n\nFalls es nicht half:\n• Schreibe an @skmatetv: Boxmodell, Wiedergabeliste und Sender.\n• Noch besser: Hänge das Fehlerprotokoll unter „Mehr“ an.\n\n✓ Meist hilft ein Senderwechsel oder ein Update.</string>
     <string name="help_q10">Wie aktualisiere ich die App?</string>

@@ -1,6 +1,7 @@
 package tv.own.owntv.features.live
 
 import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.features.shell.pushedFromStart
 import tv.own.owntv.ui.theme.mpxSp
@@ -107,6 +108,7 @@ import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.features.shell.sideKey
 import tv.own.owntv.features.shell.towardsMenu
+import tv.own.owntv.features.touch.TouchNav
 
 /** Live TV: the channel list, the stage beside it and the categories as a sheet or a column. */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
@@ -566,9 +568,20 @@ fun LiveScreen(
             delay(60)
             runCatching { firstItemFocus.requestFocus() }
             // Watched from another list, or too far down for the rows read so far: the list goes to it.
-            vm.returnChannel()?.takeIf { it.id == ch?.id }?.let { vm.revealChannel(it) }
+            if (ch == null) {
+                vm.returnToWatched()
+            } else {
+                vm.returnChannel()?.takeIf { it.id == ch.id }?.let { vm.revealChannel(it) }
+            }
         }
         onRestored()
+    }
+    // Opened from the menu: leaving the section stopped the channel, and with it went the row to land on.
+    LaunchedEffect(Unit) {
+        val landing = restoreFocus || previewChannel != null || vm.reveal.value != null
+        if (tv.own.owntv.features.shell.TvBoxNav && !landing) {
+            vm.returnToWatched()?.let { perCategoryChannelIds[selectedKey] = it }
+        }
     }
     // Search's "Go to channel": scroll to where the channel sits so that part of the list loads, find
     // its row by id and focus it. The list can still be the old category's for a moment, so focus is
@@ -679,7 +692,10 @@ fun LiveScreen(
     var openProgramme by remember { mutableStateOf<Pair<ChannelEntity, tv.own.owntv.core.parser.XtEpgEntry>?>(null) }
     // Back closes the sheet: one level out.
     // TV-box style only while focus is in the categories: Back on the menu beside them closes the menu first.
-    androidx.activity.compose.BackHandler(enabled = categoriesOpen && (railPaneFocused || !tv.own.owntv.features.shell.TvBoxNav)) { categoriesOpen = false; focusCurrentRow() }
+    val byFinger = TouchNav.finger && tv.own.owntv.features.shell.components.TvBoxPanels.menuWidth == 0.dp
+    androidx.activity.compose.BackHandler(
+        enabled = categoriesOpen && (railPaneFocused || !tv.own.owntv.features.shell.TvBoxNav || byFinger),
+    ) { categoriesOpen = false; focusCurrentRow() }
     LaunchedEffect(categoriesOpen) {
         if (categoriesOpen) { withFrameNanos { }; runCatching { railFocus.requestFocus() } }
         // However the sheet closed (Back, a pick, ◀ to the rail), the next one starts fresh.
@@ -737,6 +753,12 @@ fun LiveScreen(
     val closeBesideAtStart = remember { closeBeside }
     LaunchedEffect(closeBeside) {
         if (closeBeside != closeBesideAtStart && categoriesOpen) { categoriesOpen = false; focusCurrentRow() }
+    }
+    // A finger has no ◀: its swipe opens the categories, and Back closes them wherever the focus was left.
+    DisposableEffect(TouchNav.finger, separate, categoriesOpen) {
+        val open = { categoriesOpen = true }
+        TouchNav.openGroups = open.takeIf { !separate && !categoriesOpen && lockedKey == null }
+        onDispose { TouchNav.openGroups = null }
     }
     // From the menu (▶ or Back): the categories when they are open beside it, else the shell's default.
     DisposableEffect(onEntryHook) {
@@ -1158,8 +1180,8 @@ fun LiveScreen(
                     // default pins focus a third of the way down, so each ▼ moved the highlight a row
                     // and then slid the whole list back under it — a double step.
                     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-                    val baseRow = channelRowHeight()
                     val rowGap = 8.mpx
+                    val baseRow = usualRowHeight(maxHeight, rowGap)
                     val viewMode = tv.own.owntv.ui.theme.ChannelViewPrefs.mode
                     // A set number of channels on screen sets the row's height; "auto" keeps the usual row.
                     val listRowH = chosenRowHeight(maxHeight, rowGap)
@@ -1434,7 +1456,7 @@ fun LiveScreen(
                 onShowPoster = { guidePoster = it },
                 modifier = if (threeColumns) {
                     Modifier
-                        .padding(start = listX + listWidth + gapStage - covered, top = 112.mpx, bottom = 24.mpx)
+                        .padding(start = listX + listWidth + gapStage - covered, top = 112.mpx, bottom = ListFoot)
                         .fillMaxHeight()
                         .width(guideW + listSqueeze + covered)
                         .sduiZone("programme")
@@ -1442,7 +1464,7 @@ fun LiveScreen(
                     // In the channels' place, the picture beside it stays as it is.
                     Modifier
                         .zIndex(1f)
-                        .padding(start = listX, top = 112.mpx, bottom = 24.mpx)
+                        .padding(start = listX, top = 112.mpx, bottom = ListFoot)
                         .fillMaxHeight()
                         .width(listWidth)
                         .sduiZone("programme")
@@ -1478,7 +1500,9 @@ fun LiveScreen(
                     nowNext = story.guide,
                     previewEngine = vm.previewEngine,
                     mpvPlayer = vm.player.takeIf { previewChannel?.id != null && previewOnMpv == previewChannel?.id },
-                    showVideo = effectivePreview,
+                    // The channel remembered from the last time waits to be opened: nothing is loading yet.
+                    showVideo = effectivePreview &&
+                        (previewArmed || previewState != tv.own.owntv.player.LivePreviewEngine.State.IDLE),
                     singleSessionBlocked = previewBlockedSingleSession,
                     scheduleFocus = scheduleFocus,
                     infoFocus = stageInfoFocus.takeIf { guideChannel != null },
@@ -1648,7 +1672,7 @@ fun LiveScreen(
         EpgMatchDialog(
             channelName = ch.name,
             currentMatch = vm.currentEpgMatch(ch),
-            loadChannels = { q -> vm.availableEpgChannels(ch.name, q) },
+            loadChannels = { q -> vm.availableEpgChannels(ch, q) },
             onPick = { epgId -> vm.setEpgMatch(ch, epgId); matchingEpg = null },
             onClear = { vm.setEpgMatch(ch, null); matchingEpg = null },
             onDismiss = { matchingEpg = null },
@@ -2151,103 +2175,6 @@ private fun CatchupDialog(
     }
 }
 
-/** Manual EPG matching: pick which guide channel this channel uses (search across all EPG feeds).
- *  Shared with the Guide screen (long-press a channel → Match EPG). */
-@Composable
-internal fun EpgMatchDialog(
-    channelName: String,
-    currentMatch: String?,
-    loadChannels: suspend (String) -> List<tv.own.owntv.core.epg.GuideCandidate>,
-    onPick: (String) -> Unit,
-    onClear: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var query by remember { mutableStateOf("") }
-    val results by androidx.compose.runtime.produceState<List<tv.own.owntv.core.epg.GuideCandidate>?>(initialValue = null, query) {
-        kotlinx.coroutines.delay(250)
-        value = runCatching { loadChannels(query) }.getOrDefault(emptyList())
-    }
-    androidx.activity.compose.BackHandler { onDismiss() }
-
-    // Pull focus into the dialog once the list first arrives (first result, else the search bar).
-    // One-shot, so later search-driven reloads don't steal focus from the field while typing.
-    val firstItemFocus = remember { FocusRequester() }
-    val searchFocus = remember { FocusRequester() }
-    var didInitialFocus by remember { mutableStateOf(false) }
-    LaunchedEffect(results) {
-        if (didInitialFocus || results == null) return@LaunchedEffect
-        didInitialFocus = true
-        kotlinx.coroutines.delay(60)
-        if (results!!.isNotEmpty()) runCatching { firstItemFocus.requestFocus() }
-        else runCatching { searchFocus.requestFocus() }
-    }
-
-    // The Stage picker: a menu panel over the scrim, focus trapped inside, the list capped so Close stays reachable.
-    tv.own.owntv.ui.components.OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true) {
-        androidx.compose.foundation.layout.Box(
-            Modifier.fillMaxSize().background(tv.own.owntv.ui.theme.StageColors.Scrim),
-            contentAlignment = Alignment.Center,
-        ) {
-            tv.own.owntv.ui.stage.StageMenu(Modifier.width(640.mpx).trapAllFocusExit().focusGroup()) {
-                tv.own.owntv.ui.stage.StageMenuHeader(
-                    title = stringResource(R.string.content_match_epg),
-                    subtitle = if (currentMatch != null) {
-                        stringResource(R.string.content_epg_match_prompt_current, channelName, currentMatch)
-                    } else {
-                        stringResource(R.string.content_epg_match_prompt, channelName)
-                    },
-                )
-                tv.own.owntv.ui.stage.StageSearchField(
-                    query = query, onQueryChange = { query = it },
-                    placeholder = stringResource(R.string.content_search_guide_channels).trimEnd('…'),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.mpx).focusRequester(searchFocus),
-                )
-                Spacer(Modifier.height(12.mpx))
-                val list = results
-                when {
-                    list == null -> androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(120.mpx), contentAlignment = Alignment.Center) { OwnTVSpinner(sizeDp = 24) }
-                    list.isEmpty() -> Text(
-                        if (query.isBlank()) stringResource(R.string.content_no_epg_data) else stringResource(R.string.content_no_guide_channels, query),
-                        style = tv.own.owntv.ui.theme.stageText(18, 500), color = tv.own.owntv.ui.theme.StageColors.Muted,
-                        modifier = Modifier.padding(horizontal = 14.mpx, vertical = 12.mpx),
-                    )
-                    else -> ListColumn(Modifier.fillMaxWidth().height(400.mpx)) {
-                        items(list, key = { it.epgChannelId }) { epg ->
-                            tv.own.owntv.ui.stage.StageMenuItem(
-                                text = epg.displayName ?: epg.epgChannelId,
-                                value = epg.epgChannelId.takeIf { epg.displayName != null },
-                                checked = epg.epgChannelId == currentMatch,
-                                onClick = { onPick(epg.epgChannelId) },
-                                // The guide channel's own logo, so the right one is picked by sight.
-                                leading = {
-                                    tv.own.owntv.ui.components.ChannelLogoTile(
-                                        logoUrl = tv.own.owntv.core.epg.EpgLogoStore.iconForGuideId(epg.epgChannelId),
-                                        modifier = Modifier.size(width = 56.mpx, height = 40.mpx),
-                                    ) {
-                                        tv.own.owntv.ui.components.OwnTVIcon(
-                                            tv.own.owntv.ui.components.OwnTVIcon.LIVE_TV,
-                                            tint = tv.own.owntv.ui.theme.StageColors.Dim,
-                                            modifier = Modifier.size(28.mpx),
-                                        )
-                                    }
-                                },
-                                modifier = if (epg == list.first()) Modifier.focusRequester(firstItemFocus) else Modifier,
-                            )
-                        }
-                    }
-                }
-                Row(
-                    Modifier.fillMaxWidth().padding(top = 14.mpx),
-                    horizontalArrangement = Arrangement.spacedBy(12.mpx, Alignment.End),
-                ) {
-                    if (currentMatch != null) tv.own.owntv.ui.stage.StageButton(stringResource(R.string.content_clear_match), onClick = onClear, height = 56.mpx, textSize = 19)
-                    tv.own.owntv.ui.stage.StageButton(stringResource(R.string.content_close), onClick = onDismiss, height = 56.mpx, textSize = 19, tinted = true)
-                }
-            }
-        }
-    }
-}
-
 /**
  * Per-channel EPG time offset. Providers often hang both the East and the West stream of a network
  * off ONE guide, so one of them runs hours out; this moves that channel's guide only. Shared with the
@@ -2470,7 +2397,7 @@ internal fun PlayerChannelMenu(
         PlayerMenuStep.MATCH -> EpgMatchDialog(
             channelName = channel.name,
             currentMatch = vm.currentEpgMatch(channel),
-            loadChannels = { q -> vm.availableEpgChannels(channel.name, q) },
+            loadChannels = { q -> vm.availableEpgChannels(channel, q) },
             onPick = { epgId -> then { vm.setEpgMatch(channel, epgId) } },
             onClear = { then { vm.setEpgMatch(channel, null) } },
             onDismiss = onDone,
