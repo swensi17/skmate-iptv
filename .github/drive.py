@@ -1321,28 +1321,28 @@ def tablets():
         b=next((x[2] for x in nodes() if x[1]==S['multiview_tile_fullscreen'] and x[2][2]-x[2][0]<90*D),None); return b
     for r,nm in ((1,'land'),(0,'port')): turn(r); shot('t-empty-'+nm)
     for r,nm in ((1,'land'),(0,'port')):
-        turn(r); hit(A,10); note(nm+': касание включает канал, список на месте',listed(),words()); note(nm+': играет',until(moving,25) is not None); shot('t-play-'+nm); print('ПАМЯТЬ',nm,sh('dumpsys meminfo '+P+' | grep -E "TOTAL|Graphics|Native Heap"').split('\n')[:4],flush=True); sh('dumpsys gfxinfo '+P+' reset'); [swipe(.2,.8,.2,.35,250) for _ in range(6)]; print('КАДРЫ',nm,re.findall(r'(?:Total frames rendered|Janky frames|50th percentile|90th percentile|99th percentile): .*',sh('dumpsys gfxinfo '+P)),flush=True); [swipe(.2,.35,.2,.85,200) for _ in range(7)]; time.sleep(2); n0=opened()
+        turn(r); hit(A,10); note(nm+': касание включает канал, список на месте',listed(),words()); note(nm+': играет',until(moving,25) is not None); shot('t-play-'+nm); print('ПАМЯТЬ',nm,sh('dumpsys meminfo '+P+' | grep -E "TOTAL|Graphics|Native Heap"').split('\n')[:4],flush=True); sh('dumpsys gfxinfo '+P+' reset'); [swipe(.2,.8,.2,.62,200) for _ in range(6)]; print('КАДРЫ',nm,re.findall(r'(?:Total frames rendered|Janky frames|50th percentile|90th percentile|99th percentile): .*',sh('dumpsys gfxinfo '+P)),flush=True); [swipe(.2,.62,.2,.84,150) for _ in range(16)]; time.sleep(3); n0=opened()
         hit(A,5); note(nm+': второе касание открывает весь экран',not listed(),words()); shot('t-full-'+nm,False); same(nm+' весь экран',n0)
         key(4); time.sleep(3); note(nm+': назад к списку',listed() and low(A) is not None,words()); same(nm+' назад',n0); shot('t-back-'+nm)
         b=expand(); note(nm+': есть кнопка на весь экран',b is not None)
-        if b: X=(b[0]+b[2])//2; Y=b[1]-60*D; at(X,Y,5); note(nm+': касание окошка открывает весь экран',not listed(),words()); key(4); time.sleep(3); same(nm+' окошко',n0)
+        if b: X=(b[0]+b[2])//2; Y=b[1]-60*D; was=listed(); at(X,Y,5); note(nm+': касание окошка открывает весь экран',was and not listed(),words()); key(4); time.sleep(3); same(nm+' окошко',n0)
         hit(B,8); note(nm+': другой канал, список на месте',listed()); 
     n0=opened()
     for r in (1,0,1,0): turn(r)
     same('поворот четыре раза',n0)
     turn(1); swipe(.2,.8,.2,.35,900); time.sleep(2); a=rows(); turn(0); b=rows(); turn(1); c=rows(); note('поворот не сбивает список',a.split(' .. ')[0]==c.split(' .. ')[0],f'{a} / {b} / {c}')
-    turn(0); n0=opened(); w,h=map(int,SIZE[0].split('x'))
+    [swipe(.2,.62,.2,.84,150) for _ in range(12)]; turn(0); [swipe(.2,.62,.2,.84,150) for _ in range(16)]; n0=opened(); w,h=map(int,SIZE[0].split('x'))
     for q in ((640,800),(480,900),(400,800),(700,680),(840,670),(w,h)):
         sh(f'wm size {q[0]}x{q[1]}'); time.sleep(6); same(f'окно {q[0]}x{q[1]}',n0); shot(f't-win-{q[0]}x{q[1]}')
     sh('wm size {0}'.format(SIZE[0])); time.sleep(4)
     if not listed(): key(4); time.sleep(3)
     for r,nm in ((1,'land'),(0,'port')):
-        turn(r); n0=opened(); tap('@common_nav_movies',4); shot('t-films-'+nm); same(nm+' фильмы, канал в полоске',n0); tap('@search_channels',4); note(nm+': канал снова рядом со списком',expand() is not None,words()); same(nm+' обратно',n0)
+        turn(r); n0=opened(); tap('@common_nav_movies',4); shot('t-films-'+nm); note(nm+' фильмы, канал в полоске: поток не открыт заново',n0>0 and opened()==n0); tap('@search_channels',4); note(nm+': канал снова рядом со списком',expand() is not None,words()); same(nm+' обратно',n0)
         tap('@common_nav_search',4); edit(0,'HD'); time.sleep(3); shot('t-search-keys-'+nm); keyboard(); time.sleep(2); shot('t-search-'+nm); key(4); time.sleep(2)
         if not has('@common_nav_settings'): key(4); time.sleep(2)
         b=low(A)
         if b: sh(f'input swipe {b[0]+20} {(b[1]+b[3])//2} {b[0]+20} {(b[1]+b[3])//2} 900'); time.sleep(3); shot('t-menu-'+nm); key(4); time.sleep(2)
-        tap('@common_nav_settings',4); shot('t-set-'+nm); swipe(.5,.7,.5,.25,400); shot('t-set2-'+nm); swipe(.5,.25,.5,.8,200); swipe(.5,.25,.5,.8,200)
+        tap('@common_nav_settings',4); shot('t-set-'+nm); swipe(.5,.7,.5,.25,400); shot('t-set2-'+nm); [swipe(.5,.35,.5,.75,200) for _ in range(5)]; time.sleep(1)
         tap('@settings_theme',3); shot('t-theme-'+nm); key(4); time.sleep(2)
         tap('@settings_playlists',4); shot('t-lists-'+nm); tap('@setup_add_playlist',4); shot('t-ways-'+nm); tap('@setup_xtream',4); shot('t-form-'+nm); keyboard()
         for _ in range(5):

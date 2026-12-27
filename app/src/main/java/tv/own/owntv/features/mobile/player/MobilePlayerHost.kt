@@ -5,6 +5,7 @@ package tv.own.owntv.features.mobile.player
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
@@ -31,6 +32,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
@@ -38,10 +41,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.roundToInt
 import tv.own.owntv.MainActivity
+import tv.own.owntv.R
 import tv.own.owntv.features.live.LiveRevivalEffect
 import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.Stand
 import tv.own.owntv.features.mobile.engine
+import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.rememberTouch
 import tv.own.owntv.ui.components.TimeshiftResumeDialog
 import tv.own.owntv.ui.theme.LocalStagePalette
@@ -107,10 +112,11 @@ internal fun MobilePlayerHost(playback: MobilePlayback, stand: Stand, miniSlot: 
     }
 }
 
-/** Beside the list the picture has no buttons of its own, only what went wrong with it. */
+/** Beside the list a touch opens the whole screen; what went wrong stands over it. The video takes every touch from what is under it. */
 @Composable
 private fun OverDock(playback: MobilePlayback, modifier: Modifier) {
-    Box(modifier) {
+    val label = stringResource(R.string.multiview_tile_fullscreen)
+    Box(modifier.clickable(onClickLabel = label, role = Role.Button, onClick = felt(action = playback::whole))) {
         CompositionLocalProvider(LocalStagePalette provides StagePalette.Dark) { PlayerError(playback, Modifier.align(Alignment.Center)) }
     }
     TimeshiftOffer(playback)

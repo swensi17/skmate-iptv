@@ -1,14 +1,73 @@
-name: Mobile strings
+name: Mobile screens
 on:
   push:
     branches: [ proverka-mobile ]
 permissions:
   contents: read
+  actions: read
 concurrency: { group: '${{ github.workflow }}-${{ github.sha }}', cancel-in-progress: false }
 jobs:
-  strings:
+  apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: python3 tools/i18n/check_hardcoded_strings.py verify --bootstrap 2>&1 | tail -40
-        shell: bash -eo pipefail {0}
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/r.ks"; export KEYSTORE_FILE="$RUNNER_TEMP/r.ks"
+          chmod +x gradlew; ./gradlew -q :app:assembleX86_64Release; rm -f "$RUNNER_TEMP/r.ks"
+      - uses: actions/upload-artifact@v7
+        with: { name: apk, path: app/build/outputs/apk/x86_64/release/*.apk }
+      - uses: actions/upload-artifact@v7
+        with: { name: mapping, path: app/build/outputs/mapping/x86_64Release/mapping.txt }
+  phone:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { p: N, d: { k: tab800, l: ru, t: dark, api: 34, f: 1.0, m: 3072 } }
+          - { p: N, d: { k: tab600, l: ru, t: dark, api: 24, f: 1.0, m: 2048 } }
+          - { p: N, d: { k: tab800, l: ru, t: light, api: 28, f: 1.0, m: 2048 } }
+          - { p: N, d: { k: tab600, l: ar, t: dark, api: 31, f: 1.0, m: 3072 } }
+          - { p: N, d: { k: tab800, l: ru, t: dark, api: 36, f: 1.0, m: 3072 } }
+          - { p: N, d: { k: tab800, l: ru, t: dark, api: 31, f: 1.5, m: 3072 } }
+          - { p: z, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0, m: 3072 } }
+    env: { ANDROID_AVD_HOME: /home/runner/avd }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with: { name: apk, path: f, github-token: "${{ github.token }}", run-id: "${{ matrix.d.old || github.run_id }}" }
+      - name: Stream
+        run: |
+          sudo apt-get install -y -q ffmpeg > /dev/null; mkdir -p w/s
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=440 -t 300 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -g 50 -b:v 800k -c:a aac -movflags +faststart w/film.mp4
+          ffmpeg -loglevel error -f lavfi -i mandelbrot=size=400x600 -frames:v 1 w/p.jpg
+          nohup ffmpeg -loglevel error -re -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=440 -c:v libx264 -preset ultrafast -profile:v baseline -g 50 -b:v 1500k -c:a aac -f hls -hls_time 2 -hls_list_size 8 -hls_flags delete_segments w/s/live.m3u8 > ff.log 2>&1 &
+          nohup python3 .github/serve.py > srv.log 2>&1 &
+      - name: Emulator
+        run: |
+          sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1)
+          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH; IMG='system-images;android-${{ matrix.d.api }};google_apis;x86_64'
+          yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null; mkdir -p $ANDROID_AVD_HOME
+          echo no | $SM/avdmanager create avd -n ph -k "$IMG" -d pixel --force
+          printf 'hw.keyboard=no\nhw.ramSize=${{ matrix.d.m }}\n' >> $ANDROID_AVD_HOME/ph.avd/config.ini
+          nohup $ANDROID_HOME/emulator/emulator -avd ph -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emu.log 2>&1 &
+      - name: Run
+        run: |
+          boot(){ timeout 400 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; }
+          boot; sleep 15; for i in 1 2 3 4 5 6; do adb root && break; sleep 10; adb reconnect || true; adb wait-for-device; done; sleep 5; adb wait-for-device
+          R='${{ matrix.d.rel }}'; if [ -n "$R" ]; then mv f/*.apk new.apk; curl -sfL -o f/r.apk "https://github.com/${{ github.repository }}/releases/download/$R/SkMate-IPTV-$R-x86_64.apk"; fi
+          adb install f/*.apk; pip install -q pillow; python3 .github/drive.py ${{ matrix.d.k }} ${{ matrix.d.l }} ${{ matrix.d.t }} ${{ matrix.p }} ${{ matrix.d.f }} ${{ matrix.d.old }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "phone-${{ matrix.d.k }}-${{ matrix.d.l }}-${{ matrix.d.api }}-${{ matrix.d.f }}-${{ matrix.p }}${{ matrix.d.old && '-old' }}${{ matrix.d.rel && '-rel' }}", path: "out/*" }

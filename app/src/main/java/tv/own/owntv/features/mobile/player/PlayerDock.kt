@@ -3,7 +3,6 @@
 package tv.own.owntv.features.mobile.player
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,7 +19,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -33,22 +31,17 @@ import tv.own.owntv.features.mobile.kit.LocalSwipeEdges
 import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.SwipeEdges
-import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.live.MobileProgramme
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.StageColors
 
-/** The place a wide window keeps for the channel: the picture stands on it, see [onSlot]. A touch opens the whole screen. */
+/** The place a wide window keeps for the channel: the picture stands on it, see [onSlot]. */
 @Composable
-internal fun DockPicture(playback: MobilePlayback, playing: Boolean, onSlot: (Rect?) -> Unit) {
+internal fun DockPicture(playing: Boolean, onSlot: (Rect?) -> Unit) {
     DisposableEffect(Unit) { onDispose { onSlot(null) } }
     Box(
-        Modifier.fillMaxSize().background(StageColors.Ink.copy(alpha = EMPTY_ALPHA)).onGloballyPositioned { onSlot(Rect(it.positionInRoot(), it.size.toSize())) }
-            .then(
-                if (!playing) Modifier
-                else Modifier.clickable(onClickLabel = stringResource(R.string.multiview_tile_fullscreen), role = Role.Button, onClick = felt(action = playback::whole)),
-            ),
+        Modifier.fillMaxSize().background(StageColors.Ink.copy(alpha = EMPTY_ALPHA)).onGloballyPositioned { onSlot(Rect(it.positionInRoot(), it.size.toSize())) },
         contentAlignment = Alignment.Center,
     ) {
         if (!playing) {
