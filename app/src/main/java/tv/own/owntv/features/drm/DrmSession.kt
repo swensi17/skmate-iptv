@@ -126,7 +126,7 @@ internal class DrmSession(
                 }
             },
             failed = ::fail,
-            leave = ::leave,
+            leave = { back(scope, settings, actions) },
             watch = watch,
             known = start.known,
         )
@@ -217,12 +217,6 @@ internal class DrmSession(
         place.drop()
     }
 
-    private fun leave() {
-        scope.launch { settings.setDesign(SettingsRepository.Design.SKMATE) }
-        actions?.picture(null)
-        actions?.left()
-    }
-
     private fun fail(why: String) {
         if (closed) return
         val from = kept
@@ -238,6 +232,13 @@ internal class DrmSession(
         Log.w(TAG, "back to the app's own design: $why")
         close()
         sorry()
-        leave()
+        back(scope, settings, actions)
     }
+}
+
+/** To the app's own look, for good. */
+private fun back(scope: CoroutineScope, settings: SettingsRepository, actions: DrmActions?) {
+    scope.launch { settings.setDesign(SettingsRepository.Design.SKMATE) }
+    actions?.picture(null)
+    actions?.left()
 }
