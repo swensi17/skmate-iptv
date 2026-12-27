@@ -2,7 +2,7 @@ import type Hls from "hls.js";
 import { playWithSound } from "../autoplay";
 import { PlayFailure, type PlayerEngine, type Source } from "../engine";
 import { isDenyClip } from "../diagnose";
-import type { EngineFacts } from "../facts";
+import { codecName, type EngineFacts } from "../facts";
 import { hlsTracks, type HlsTrackApi, type TrackSource } from "../tracks";
 import { lineFor, warmer, warmLoader } from "../warm";
 
@@ -112,9 +112,21 @@ export function pastDisk(context: object, windsBack: boolean, live: (level: numb
   return !windsBack && !!frag && frag.type === "main" && typeof frag.level === "number" && live(frag.level) === true;
 }
 
+type Heard = { video?: string | undefined; channels?: number | undefined };
+/** The codec and the number of channels in a piece as hls.js took it apart; [was] stays for what it does not say. */
+export function heardIn(tracks: object, was: Heard): Heard {
+  const t = tracks as { video?: { codec?: string }; audio?: { metadata?: { channelCount?: number } }; audiovideo?: { codec?: string } };
+  const n = t.audio?.metadata?.channelCount;
+  const av = t.audiovideo?.codec?.split(",").find((c) => codecName(c)?.startsWith("H."));
+  return { video: t.video?.codec || av || was.video, channels: n && n > 0 ? n : was.channels };
+}
+
 export class HlsJsEngine implements PlayerEngine {
   readonly id = "hlsjs";
   readonly plays = "hls" as const;
+
+  /** What the pieces themselves hold: a playlist without a master one says nothing of the codecs and the sound. */
+  private heard: Heard = {};
 
   constructor(private readonly options: HlsOptions = {}) {}
   private hls: Hls | null = null;
@@ -149,6 +161,7 @@ export class HlsJsEngine implements PlayerEngine {
   private once(HlsLib: typeof Hls, video: HTMLVideoElement, source: Source): Promise<void> {
     const bandwidth = knownBandwidth();
     this.measured = false;
+    this.heard = {};
     return new Promise<void>((resolve, refuse) => {
       let plays = false;
       const reject = (f: PlayFailure) => { if (plays) { if (!this.stopped) this.onBroken?.(f.message); } else refuse(f); };
@@ -219,6 +232,7 @@ export class HlsJsEngine implements PlayerEngine {
       // The picture is coming again: the next break of the line, hours later, has its own retry. One was given for the
       // whole evening, and the second break stood until the freeze was noticed and the channel opened anew.
       hls.on(HlsLib.Events.FRAG_BUFFERED, () => { network = 0; this.measured = true; });
+      hls.on(HlsLib.Events.BUFFER_CODECS, (_e, d) => { this.heard = heardIn(d, this.heard); });
       // A provider that sends a "deny" clip instead of the channel: shown as "access refused (403)", not a grey picture.
       const denied = (u: string | undefined | null) => {
         if (!isDenyClip(u, source.url)) return;
@@ -270,10 +284,10 @@ export class HlsJsEngine implements PlayerEngine {
     const audio = hls.audioTracks[hls.audioTrack] as { channels?: string } | undefined;
     const channels = audio?.channels ? parseInt(audio.channels, 10) : NaN;
     return {
-      codec: level?.videoCodec ?? null,
+      codec: level?.videoCodec || this.heard.video || null,
       fps: level?.frameRate && level.frameRate > 0 ? level.frameRate : null,
       kbps: level?.bitrate ? level.bitrate / 1000 : null,
-      channels: Number.isFinite(channels) ? channels : null,
+      channels: Number.isFinite(channels) ? channels : this.heard.channels ?? null,
       segmentSec: level?.details?.targetduration ?? null,
     };
   }

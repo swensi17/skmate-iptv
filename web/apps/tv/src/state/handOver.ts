@@ -1,0 +1,89 @@
+import type { PlayerEngine } from "@skmate/player";
+import { note } from "./journal";
+
+/**
+ * The picture that plays goes over from the full screen into the preview's window: its element and its player move, the
+ * stream is not opened again (#5543). It was closed and asked for anew: black for seconds, one more viewing to the provider.
+ * The player gives it only when the very screen that takes its place wants this address; otherwise it is closed at once.
+ */
+export interface HandedOver { url: string; el: HTMLVideoElement; engine: PlayerEngine; close: () => void }
+
+/** Longest a picture is kept between the two screens; they change in one go, so it is taken within a frame or two. */
+const KEEP_MS = 4_000;
+let running: string | null = null;
+let wanted: string | null = null;
+let kept: (HandedOver & { timer: ReturnType<typeof setTimeout>; holder: HTMLElement }) | null = null;
+/** A TV that lets the picture go when its element moves: from then on each screen opens its own. */
+let off = false;
+
+/** The address that plays full screen and may be handed over; null when it stopped. */
+export function runs(url: string | null): void { running = url; }
+/** True when [url] can be taken over: it plays full screen now, or lies between the screens. */
+export const canTake = (url: string): boolean => !off && (running === url || kept?.url === url);
+/** Said while the next screen is drawn: it takes [url] if it plays. */
+export function want(url: string): void {
+  if (off) return;
+  wanted = url;
+  void Promise.resolve().then(() => { if (wanted === url) wanted = null; });
+}
+
+function drop(): void {
+  const k = kept;
+  if (!k) return;
+  kept = null;
+  clearTimeout(k.timer);
+  k.close();
+  k.holder.parentNode?.removeChild(k.holder);
+}
+
+/** The player's screen goes: [h] is kept if the one coming wants it, else closed. */
+export function give(h: HandedOver): void {
+  running = null;
+  drop();
+  if (off) { h.close(); return; }
+  const holder = document.createElement("div");
+  holder.setAttribute("aria-hidden", "true");
+  holder.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden;";
+  document.body.appendChild(holder);
+  put(h, () => holder.appendChild(h.el));
+  kept = { ...h, holder, timer: setTimeout(drop, KEEP_MS) };
+  // The screens change in one go, the old one first or last: once it is done the answer is known.
+  if (wanted !== h.url) { const mine = kept; void Promise.resolve().then(() => { if (kept === mine && wanted !== h.url) drop(); }); }
+}
+
+/** The picture kept for [url], set in [own]'s place; null when there is none, or [fits] refuses its player. */
+export function take(url: string, own: HTMLVideoElement, fits: (engineId: string) => boolean): HandedOver | null {
+  const k = kept;
+  if (!k) return null;
+  if (k.url !== url || !own.parentNode || !fits(k.engine.id)) { drop(); return null; }
+  kept = null;
+  clearTimeout(k.timer);
+  dress(k.el, own);
+  put(k, () => own.parentNode?.insertBefore(k.el, own));
+  own.style.display = "none"; // stays where it is: the page's own tree is counted by it
+  k.holder.parentNode?.removeChild(k.holder);
+  return k;
+}
+
+/** [el] looks as [own] does; what Samsung's player set on it (hidden) stays. */
+export function dress(el: HTMLVideoElement, own: HTMLVideoElement): void {
+  if (el.className !== own.className) el.className = own.className;
+  const s = el.style;
+  s.objectFit = own.style.objectFit;
+  s.transform = s.left = s.top = s.width = s.height = "";
+}
+
+/** The browser pauses an element that is moved: it plays on at once. */
+function put(h: HandedOver, move: () => void): void {
+  move();
+  h.engine.moved?.();
+  if (h.engine.id !== "avplay") void h.el.play()?.catch?.(() => undefined);
+}
+
+/** The picture did not go on after it moved: this TV opens each screen's own stream from now on. */
+export function lostOnTheWay(url: string, engine: string): void {
+  off = true;
+  note("player", `${url} stood still after it moved into the window on ${engine}: opened again, no more moves`);
+}
+/** Tests only. */
+export function resetHandOver(): void { drop(); off = false; running = wanted = null; }

@@ -167,15 +167,9 @@ export class AvPlayEngine implements PlayerEngine {
     if (!host) throw new PlayFailure(this.id, "unsupported", "no box");
     if (owner && owner !== this) owner.stop();
     owner = this;
-    const obj = document.createElement("object");
-    obj.setAttribute("type", "application/avplayer");
-    obj.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;";
-    // A window (the preview, the guide): the stage it lies in is scaled and the window clips its corners, and an object
-    // in there is painted off its place, by the scale once more. It goes straight on the page, in the page's own pixels.
-    const page = typeof document.body !== "undefined" && document.body && !this.whole(video) ? document.body : null;
-    this.onPage = page !== null;
-    if (page) { obj.style.position = "fixed"; obj.style.zIndex = "-1"; page.appendChild(obj); } else host.insertBefore(obj, video);
-    this.object = obj;
+    this.object = null;
+    this.shows = false;
+    this.lay(video, host, !this.whole(video));
     video.style.visibility = "hidden";
     try { av.stop(); } catch { /* nothing played */ }
     try { av.close(); } catch { /* nothing was open */ }
@@ -207,7 +201,8 @@ export class AvPlayEngine implements PlayerEngine {
             av.play();
             plays = true;
             // The picture lies on the plane under the page: from now on the page is see-through over it.
-            obj.setAttribute(PLANE_ATTR, "on");
+            this.shows = true;
+            this.object?.setAttribute(PLANE_ATTR, "on");
             video.setAttribute?.(PLANE_ATTR, "on");
             // Asked once more now that it plays: the box given before the stream was ready does not hold on every model.
             this.rect = "";
@@ -264,15 +259,48 @@ export class AvPlayEngine implements PlayerEngine {
     this.tell("waiting"); // nothing is played out of a buffer here: the picture stands already
   }
 
+  /** The picture is on its plane. */
+  private shows = false;
+  /**
+   * Lays the object down, in place of the one before. A window (the preview, the guide, the channel list over the
+   * picture): the stage it lies in is scaled and the window clips its corners, and an object in there is painted off its
+   * place, by the scale once more. It goes straight on the page, in the page's own pixels; over the whole screen it lies
+   * beside the video. The new one stands before the old one goes: the TV's player must not be left without any.
+   */
+  private lay(video: HTMLVideoElement, host: HTMLElement, window: boolean): void {
+    const before = this.object;
+    const obj = document.createElement("object");
+    obj.setAttribute("type", "application/avplayer");
+    obj.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;";
+    if (this.shows) obj.setAttribute(PLANE_ATTR, "on");
+    const page = window && typeof document.body !== "undefined" && document.body ? document.body : null;
+    this.onPage = page !== null;
+    if (page) { obj.style.position = "fixed"; obj.style.zIndex = "-1"; page.appendChild(obj); } else host.insertBefore(obj, video);
+    this.object = obj;
+    before?.parentElement?.removeChild(before);
+  }
+
+  /** The video went to another screen, its picture with it: the place it lay in is about to go from the page. */
+  moved(): void {
+    const v = this.video, host = v?.parentElement;
+    if (!v || !host || !this.object) return;
+    if (!this.onPage) this.lay(v, host, true);
+    this.rect = "";
+    this.place();
+  }
+
   /** The plane in the object's box, in the 1920x1080 frame the TV's player counts in. */
   private place(): void {
     const av = avplay();
-    const obj = this.object;
-    if (!av || !obj) return;
+    if (!av || !this.object) return;
     // The picture goes where the (hidden) video element is: its box carries the viewer's zoom (2.39:1, 4:3 …) and a
     // transform, and "fill" there stretches the picture into that box rather than letterboxing it (#1670).
     const v = this.video;
-    const r = (v ?? obj).getBoundingClientRect();
+    const r = (v ?? this.object).getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) return; // no box yet: at the next look
+    // From the whole screen into a window or back: the object changes its place with it (#5312).
+    if (v?.parentElement && document.body && this.whole(v) === this.onPage) { this.lay(v, v.parentElement, !this.onPage); this.rect = ""; }
+    const obj = this.object;
     const fill = v ? getComputedStyle(v).objectFit === "fill" : false;
     const k = 1920 / Math.max(1, window.innerWidth || 1920);
     let box = [r.left, r.top, r.width, r.height].map((n) => Math.round(n * k)) as [number, number, number, number];

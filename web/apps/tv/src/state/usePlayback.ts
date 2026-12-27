@@ -1,4 +1,5 @@
 import { note } from "./journal";
+import { canTake, give, lostOnTheWay, runs, take, want } from "./handOver";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { OLD_TV, offlineNow } from "../platform/oldTv";
 import { detectPlatform, LEAVING } from "../platform";
@@ -40,6 +41,8 @@ export function openTimes(asked: number, tries: ReadonlyArray<{ id: string; at: 
 }
 /** An engine said it plays, the element still stands paused this long after: it is told to play. */
 const OPENED_PAUSED_MS = 1500;
+/** A picture that came over from another screen has gone on by then, or it is opened anew. */
+const ARRIVED_MS = 2500;
 /** [at] seconds lies in one of the ranges the element can seek to. */
 export function reaches(ranges: Pick<TimeRanges, "length" | "start" | "end">, at: number): boolean {
   for (let i = 0; i < ranges.length; i++) if (at >= ranges.start(i) && at <= ranges.end(i)) return true;
@@ -86,8 +89,10 @@ export interface PlaybackOptions {
   onLostPlace?: (seconds: number) => void;
   /** The picture must stay silent: a player that cannot be muted is not used. */
   silent?: boolean;
-  /** The picture stands in a small window (the preview, the player's channel list), not over the whole screen. */
-  small?: boolean;
+  /** This screen's live picture may go over into the next one's window (state/handOver.ts), */
+  gives?: boolean;
+  /** and this one takes such a picture instead of opening the channel again. */
+  takes?: boolean;
   /** Settings › User-Agent: sent where the playlist names none (only Samsung's own player can send it). */
   userAgent?: string;
 }
@@ -133,15 +138,6 @@ export function withAgent(headers: Record<string, string> | undefined, agent: st
   return { ...(headers ?? {}), "User-Agent": a };
 }
 
-/**
- * True when a small window is left to the page's players though Samsung's own is chosen. On some TVs that one draws over
- * the whole screen only: its sound goes on, the window stays black, and it says the picture is there (#5312). A stream
- * that asks for a User-Agent stays with it: no other player can send one.
- */
-export function pageInWindow(o: Pick<PlaybackOptions, "engine" | "small" | "userAgent">, headers: Record<string, string> | undefined, platform = detectPlatform()): boolean {
-  return o.small === true && o.engine === "avplay" && platform === "tizen" && agentOf(withAgent(headers, o.userAgent)) === null;
-}
-
 export function usePlayback(
   video: { current: HTMLVideoElement | null },
   channel: Channel,
@@ -149,7 +145,7 @@ export function usePlayback(
   /** Copies of this channel to try, in order, when it does not open (see `pickMirrors`). */
   mirrors: readonly Channel[] = [],
 ) {
-  const [state, setState] = useState<PlayState>("loading");
+  const [state, setState] = useState<PlayState>(() => (o.takes && canTake(channel.url) ? "playing" : "loading"));
   const [engine, setEngine] = useState<string | null>(null);
   /** The channel [state] and [engine] speak of: at the first draw of the next one they are still the last one's. */
   const about = useRef(channel.url);
@@ -165,10 +161,7 @@ export function usePlayback(
   const [hopped, setHopped] = useState({ url: channel.url, n: 0 });
   const hop = hopped.url === channel.url ? hopped.n : 0;
   const source0 = hop > 0 ? mirrors[hop - 1] ?? channel : channel;
-  // A pause outlives the move into the window and back: opened on the other player, the picture would play on.
-  const inWindow = useRef(false);
-  if (!paused) inWindow.current = pageInWindow(o, source0.headers);
-  const byPage = inWindow.current;
+  if (o.takes) want(channel.url);
   const restarts = useRef(0);
   /** The players that only said they play this address (falseStart, sound with no picture): the others open it first. */
   const refusedBy = useRef<{ url: string; ids: string[] }>({ url: "", ids: [] });
@@ -192,17 +185,28 @@ export function usePlayback(
   const keyRef = useRef(o.trackKey);
   keyRef.current = o.trackKey;
 
+  /** The screen itself goes, not only this stream. Set before the stream's own clean-up below: it is told by it. */
+  const gone = useRef(false);
+  const gives = useRef(false);
+  gives.current = o.gives === true;
+  /** An element that came over from another screen: the page's own tree does not know it, so it is taken off by hand. */
+  const came = useRef<HTMLVideoElement | null>(null);
+  useEffect(() => { gone.current = false; return () => { gone.current = true; }; }, []);
+
   useEffect(() => {
     about.current = channel.url;
-    const el = video.current;
-    if (!el || away) return;
+    const own = video.current;
+    if (!own || away) return;
+    const over = o.takes ? take(channel.url, own, (id) => id !== "avplay" || !o.silent) : null;
+    if (over) video.current = came.current = over.el;
+    const el = over ? over.el : own;
     /** On the https site a plain http stream is only allowed by its https twin; null everywhere else. */
     const twin = secureTwin(source0.url);
     const log = (line: string) => { if (o.log) console.info(`[player] ${line}`); };
     // Why an engine gave up goes to the console: the one line that tells a codec problem from a dead stream.
     // Only Samsung's own player sends it: elsewhere a set agent would only push the stream off the TV's decoder.
     const headers = withAgent(source0.headers, detectPlatform() === "tizen" ? o.userAgent : undefined);
-    const engines = defaultEngines({ preference: byPage ? "auto" : o.engine, agentFirst: agentOf(headers) !== null, hlsFirst: hlsFirstHere(), bufferSeconds: o.bufferSeconds, liveBehindSeconds: o.liveBehindSeconds, ...(o.maxHeight ? { maxHeight: o.maxHeight } : {}), ...(o.silent ? { silent: true } : {}), ...(OLD_TV && o.live ? { avStartSeconds: OLD_START_SECONDS } : {}) });
+    const engines = defaultEngines({ preference: o.engine, agentFirst: agentOf(headers) !== null, hlsFirst: hlsFirstHere(), bufferSeconds: o.bufferSeconds, liveBehindSeconds: o.liveBehindSeconds, ...(o.maxHeight ? { maxHeight: o.maxHeight } : {}), ...(o.silent ? { silent: true } : {}), ...(OLD_TV && o.live ? { avStartSeconds: OLD_START_SECONDS } : {}) });
     // On "Auto" the player that opened this stream last time goes first (no wait for the others to give up).
     const auto = (o.engine ?? "auto") === "auto" && !o.liveBehindSeconds && !o.maxHeight;
     const asked = Date.now();
@@ -339,8 +343,8 @@ export function usePlayback(
       }, wait);
     };
     // Over: Samsung's player leaves the element's own "ended" unset, and its clock stands for a good reason.
-    let over = false;
-    const onEnded = () => { over = true; if (o.live === true) broke("ended"); };
+    let finished = false;
+    const onEnded = () => { finished = true; if (o.live === true) broke("ended"); };
     const onError = () => {
       if (!el.error || !playingEngine.current) return;
       // hls.js and mpegts.js put a decoder's failure right themselves; if they do not, the freeze is noticed.
@@ -352,7 +356,7 @@ export function usePlayback(
     let stopRepaint: () => void = () => undefined;
     const onPlaying = () => {
       broken = false;
-      over = false;
+      finished = false;
       clearTimeout(stall);
       if (!alive) return;
       const froze = frozeAt ? Math.round((Date.now() - frozeAt) / 1000) : 0;
@@ -385,7 +389,7 @@ export function usePlayback(
     if (o.live === false) el.addEventListener("timeupdate", onTime);
     const picture = new PictureWatch();
     const watching = setInterval(() => {
-      if (!alive || !playingEngine.current || broken || over || el.ended || document.hidden) return;
+      if (!alive || !playingEngine.current || broken || finished || el.ended || document.hidden) return;
       const seen = picture.look(el.currentTime, frozeAt > 0, el.paused);
       if (seen === "frozen") { log(`'${channel.name}' picture stands with no word from the player`); onWaiting(); } else if (seen === "moving") onPlaying();
     }, WATCH_MS);
@@ -425,49 +429,53 @@ export function usePlayback(
     const sinceLast = Date.now() - lastTuneAt;
     lastTuneAt = Date.now();
     const settle = zapSettle(sinceLast, detectPlatform() === "tizen");
-    const start = setTimeout(() => {
+    /** [e] plays: just opened, or come over from the screen before. */
+    const plays = (e: PlayerEngine) => {
+      if (!alive) return;
+      log(`'${source0.name}' ${over ? "goes on" : "opened"} on ${e.id}`);
+      const opened = openedAt = Date.now();
+      if (o.live && !over) streamWarmer.opened(source0.url, opened - (tries[0]?.at ?? asked));
+      if (opened - asked >= SLOW_OPEN_MS) note("player", `${source0.url} opened in ${openTimes(asked, tries, opened)}`);
+      // The player changed, and why; Samsung's own is named each time (a hls.js channel opens on hls.js at every zap).
+      const why = fails.length > 0 ? ` after ${fails.join(", ")}` : refused().length > 0 ? `, refused: ${refused().join(", ")}` : e.id === "avplay" ? ` at once (${auto && engines[0]?.id !== "avplay" ? "remembered" : o.engine})` : "";
+      if (why && !over) note("player", `${source0.url} opened on ${e.id}${why}`);
+      const remember = () => { if (auto) engineMemory.remember(source.url, e.id); };
+      if (e.watchPicture) {
+        // Refused already: every other player has had its turn, so it stays; it is not remembered.
+        if (!refused().includes(e.id)) e.watchPicture((seen) => {
+          if (!alive) return;
+          if (seen) { remember(); return; }
+          note("player", `${source0.url} sound without picture on ${e.id}: the next player`);
+          refuse(e.id);
+          broken = true;
+          setState("loading");
+          setAttempt((n) => n + 1);
+        });
+      } else if (e.id === "native") settled = setTimeout(remember, heldFor(o.live === false)); // it may still take its word back (falseStart)
+      else remember();
+      setEngine(e.id); setState("playing"); clearTimeout(stall); standDown();
+      playingEngine.current = e;
+      if (o.gives) runs(channel.url);
+      e.onBroken = (why) => { if (!alive) return; dead = why; if (frozeAt) broke(why); };
+      wind();
+      if (heightRef.current !== o.maxHeight) e.limitHeight?.(heightRef.current); // changed while it was opening
+      if (played.current?.url !== channel.url) played.current = { url: channel.url, back: 0, on: e.id }; else played.current.on = e.id;
+      // Opened but left standing (a Tizen archive of the programme on air, #2283): nobody paused it, so it plays.
+      // What the element was doing goes in the journal, so a report shows it.
+      setTimeout(() => {
+        // Samsung's own player draws on its own plane: the page's element stays empty and "paused" by design.
+        if (!alive || held.current || e.id === "avplay" || !el.paused || el.ended) return;
+        note("player", `${source0.url} opened on ${e.id} but stood paused (ready ${el.readyState}, at ${Math.round(el.currentTime)}s): playing it`);
+        void el.play()?.catch?.(() => undefined);
+      }, OPENED_PAUSED_MS);
+      const src = e.tracks?.() ?? null;
+      if (src) attach(src);
+    };
+    let arrival: ReturnType<typeof setTimeout> | undefined;
+    const start = over ? undefined : setTimeout(() => {
       armAlarm();
       ladder.play(el, source).then(
-        (e) => {
-          if (!alive) return;
-          log(`'${source0.name}' opened on ${e.id}`);
-          const opened = openedAt = Date.now();
-          if (o.live) streamWarmer.opened(source0.url, opened - (tries[0]?.at ?? asked));
-          if (opened - asked >= SLOW_OPEN_MS) note("player", `${source0.url} opened in ${openTimes(asked, tries, opened)}`);
-          // The player changed, and why; Samsung's own is named each time (a hls.js channel opens on hls.js at every zap).
-          const why = fails.length > 0 ? ` after ${fails.join(", ")}` : refused().length > 0 ? `, refused: ${refused().join(", ")}` : e.id === "avplay" ? ` at once (${auto && engines[0]?.id !== "avplay" ? "remembered" : o.engine})` : "";
-          if (why) note("player", `${source0.url} opened on ${e.id}${why}`);
-          const remember = () => { if (auto) engineMemory.remember(source.url, e.id); };
-          if (e.watchPicture) {
-            // Refused already: every other player has had its turn, so it stays; it is not remembered.
-            if (!refused().includes(e.id)) e.watchPicture((seen) => {
-              if (!alive) return;
-              if (seen) { remember(); return; }
-              note("player", `${source0.url} sound without picture on ${e.id}: the next player`);
-              refuse(e.id);
-              broken = true;
-              setState("loading");
-              setAttempt((n) => n + 1);
-            });
-          } else if (e.id === "native") settled = setTimeout(remember, heldFor(o.live === false)); // it may still take its word back (falseStart)
-          else remember();
-          setEngine(e.id); setState("playing"); clearTimeout(stall); standDown();
-          playingEngine.current = e;
-          e.onBroken = (why) => { if (!alive) return; dead = why; if (frozeAt) broke(why); };
-          wind();
-          if (heightRef.current !== o.maxHeight) e.limitHeight?.(heightRef.current); // changed while it was opening
-          if (played.current?.url !== channel.url) played.current = { url: channel.url, back: 0, on: e.id }; else played.current.on = e.id;
-          // Opened but left standing (a Tizen archive of the programme on air, #2283): nobody paused it, so it plays.
-          // What the element was doing goes in the journal, so a report shows it.
-          setTimeout(() => {
-            // Samsung's own player draws on its own plane: the page's element stays empty and "paused" by design.
-            if (!alive || held.current || e.id === "avplay" || !el.paused || el.ended) return;
-            note("player", `${source0.url} opened on ${e.id} but stood paused (ready ${el.readyState}, at ${Math.round(el.currentTime)}s): playing it`);
-            void el.play()?.catch?.(() => undefined);
-          }, OPENED_PAUSED_MS);
-          const src = e.tracks?.() ?? null;
-          if (src) attach(src);
-        },
+        plays,
         () => {
           if (!alive) return;
           clearTimeout(stall);
@@ -477,13 +485,28 @@ export function usePlayback(
         },
       );
     }, settle);
+    if (over) {
+      ladder.adopt(over.engine);
+      plays(over.engine);
+      // A TV may let the picture go when its element moves: then the channel is opened as ever.
+      const from = el.currentTime;
+      arrival = setTimeout(() => {
+        if (!alive || held.current || el.currentTime !== from) return;
+        lostOnTheWay(source0.url, over.engine.id);
+        setAttempt((n) => n + 1);
+      }, ARRIVED_MS);
+    }
 
     let closed = false;
     const close = () => {
       if (closed) return;
       closed = true;
       alive = false;
+      const e = playingEngine.current;
+      const mayGo = gone.current && gives.current && e !== null && !broken && !dead && !held.current && !frozeAt;
+      if (o.gives) runs(null);
       clearTimeout(start);
+      clearTimeout(arrival);
       clearTimeout(stall);
       clearTimeout(steady);
       clearTimeout(alarm);
@@ -500,12 +523,15 @@ export function usePlayback(
       el.removeEventListener("playing", onPlaying);
       el.removeEventListener("ended", onEnded);
       el.removeEventListener("error", onError);
-      ladder.stop();
-      releaseVideo(el);
+      const end = () => { ladder.stop(); releaseVideo(el); };
+      if (mayGo && e) { e.onBroken = undefined; give({ url: channel.url, el, engine: e, close: end }); return; }
+      end();
     };
     closeNow.current = close;
     return close;
-  }, [source0.url, attempt, o.engine, o.bufferSeconds, o.openTimeoutMs, o.autoRestart, o.liveBehindSeconds, o.tuneBudgetMs, o.userAgent, o.silent, away, byPage]);
+  }, [source0.url, attempt, o.engine, o.bufferSeconds, o.openTimeoutMs, o.autoRestart, o.liveBehindSeconds, o.tuneBudgetMs, o.userAgent, o.silent, away]);
+
+  useEffect(() => () => { const el = came.current; came.current = null; el?.parentNode?.removeChild(el); }, []);
 
   // "Exit" on a TV only puts the app away: the channel went on taking the provider's one connection, and the viewer
   // who turned it on elsewhere was refused, or banned (#4588). A recording paused by the viewer stays as it is: it
