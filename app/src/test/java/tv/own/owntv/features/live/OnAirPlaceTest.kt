@@ -8,7 +8,7 @@ import tv.own.owntv.ui.stage.fittedRow
 class OnAirPlaceTest {
     @Test
     fun `as much of the column over the line on air as under it`() {
-        // 972: the television's screen at 100%. 108 above the programme, 15 rows of 57 under it.
+        // 972: the column under the page's heading at 100%. 108 above the programme, 15 rows of 57 under it.
         val room = 972 - 108
         val row = fittedRow(room, 56, 0)
         assertEquals(57, row)
