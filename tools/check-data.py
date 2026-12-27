@@ -4,7 +4,7 @@ import gzip, http.server, json, os, shutil, subprocess, sys, threading, time, ur
 sys.stdout.reconfigure(encoding="utf-8")
 here = os.path.dirname(os.path.abspath(__file__)); exe, out = map(os.path.abspath, sys.argv[1:3]); os.makedirs(out, exist_ok=True)
 B = "http://127.0.0.1:18090"; USER, PASS = "tester", "s e&c/ret"; seen = []; H0 = int(time.time()) // 3600 * 3600
-def say(*a): print(*a, flush=True)
+def say(*a, **k): print(*a, **k, flush=True)
 stamp = lambda s: time.strftime("%Y%m%d%H%M%S +0000", time.gmtime(s))
 def guide(prefix, n, hours):
     """Телегид по каналу за раз; у Xtream получается около 100 МБ."""
