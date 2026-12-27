@@ -178,7 +178,9 @@ if (typeof window !== "undefined") {
  */
 export function startupList(c: Channel, channels: readonly Channel[], favorites: ReadonlySet<string>, recents: readonly Channel[]): readonly Channel[] {
   const g = playGroup ?? memory.group;
-  const list = channelsOf(g, channels, favorites, recents);
+  // The start comes in the same moment as the playlist, before the saved favourites are set to its new addresses.
+  const favs = g === FAV ? migrateFavorites(favorites, channels) ?? favorites : favorites;
+  const list = channelsOf(g, channels, favs, recents);
   return list && list.includes(c) ? list : channels;
 }
 
@@ -222,6 +224,8 @@ const groupList = (channels: readonly Channel[], g: string): readonly Channel[] 
 function listKey(list: readonly Channel[], channels: readonly Channel[], favorites: ReadonlySet<string>, recents: readonly Channel[]): string | null {
   const held = new Set(list);
   const same = (other: readonly Channel[] | null) => !!other && other.length === list.length && other.every((x) => held.has(x));
+  // The one it was opened in first: with every channel a favourite the favourites were taken for "All channels" (#5594).
+  if (same(channelsOf(memory.group, channels, favorites, recents))) return memory.group;
   if (list === recents) return RECENT;
   if (list.length === channels.length) return ALL;
   if (same(channels.filter((x) => isFavorite(favorites, x)))) return FAV;
