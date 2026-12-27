@@ -1063,6 +1063,7 @@ export const ml: Record<keyof typeof en, string> = {
   designLite: "Lite പതിപ്പ്",
   designFullDesc: "എല്ലാ വിഭാഗങ്ങളും മിനി പ്ലെയറും ചാനൽ കാർഡുകളും",
   designLiteDesc: "വീഡിയോയ്ക്ക് മുകളിൽ ലളിതമായ ചാനൽ പട്ടിക",
+  wizDesignTitle: "ഏത് ഡിസൈൻ വേണം?",
   designFailed: "Lite പതിപ്പ് തുറന്നില്ല, സാധാരണ പതിപ്പ് ഓണാക്കി",
   sa_settings_live_preroll_follow: "ക്രമീകരണം പിന്തുടരുക",
   sa_settings_live_preroll_overrides_one: "{1} സെറ്റ്",

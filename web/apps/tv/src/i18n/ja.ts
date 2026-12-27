@@ -1063,6 +1063,7 @@ export const ja: Record<keyof typeof en, string> = {
   designLite: "Lite 版",
   designFullDesc: "すべてのセクション、ミニプレーヤー、チャンネルカード",
   designLiteDesc: "映像の上に出るシンプルなチャンネル一覧",
+  wizDesignTitle: "どのデザインにしますか？",
   designFailed: "Lite 版を開けなかったため、通常版に戻しました",
   sa_settings_live_preroll_follow: "設定に従う",
   sa_settings_live_preroll_overrides_one: "{1}件",

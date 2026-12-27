@@ -1063,6 +1063,7 @@ export const bn: Record<keyof typeof en, string> = {
   designLite: "Lite সংস্করণ",
   designFullDesc: "সব বিভাগ, মিনি প্লেয়ার ও চ্যানেল কার্ড",
   designLiteDesc: "ভিডিওর ওপর চ্যানেলের সহজ তালিকা",
+  wizDesignTitle: "কোন ডিজাইনটি চান?",
   designFailed: "Lite সংস্করণ খোলা যায়নি, সাধারণ সংস্করণ চালু হয়েছে",
   sa_settings_live_preroll_follow: "সেটিং অনুসরণ করুন",
   sa_settings_live_preroll_overrides_one: "{1} সেট",

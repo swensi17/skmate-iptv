@@ -1063,6 +1063,7 @@ export const fr: Record<keyof typeof en, string> = {
   designLite: "Version Lite",
   designFullDesc: "Toutes les sections, le mini-lecteur et les cartes des chaînes",
   designLiteDesc: "Une liste simple des chaînes sur la vidéo",
+  wizDesignTitle: "Quel design voulez-vous ?",
   designFailed: "La version Lite ne s’est pas ouverte, la version standard est activée",
   sa_settings_live_preroll_follow: "Suivre le paramètre",
   sa_settings_live_preroll_overrides_one: "{1} réglage personnalisé",

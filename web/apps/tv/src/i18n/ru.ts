@@ -1061,6 +1061,7 @@ export const ru = {
   designLite: "Lite версия",
   designFullDesc: "Все разделы, мини-плеер и карточки каналов",
   designLiteDesc: "Простой список каналов поверх видео",
+  wizDesignTitle: "Какой дизайн вам нужен?",
   designFailed: "Lite версия не открылась, включена обычная",
   sa_settings_live_preroll_follow: "Как в настройках",
   sa_settings_live_preroll_overrides_one: "{1} набор",

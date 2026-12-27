@@ -1063,6 +1063,7 @@ export const es: Record<keyof typeof en, string> = {
   designLite: "Versión Lite",
   designFullDesc: "Todas las secciones, el minirreproductor y las tarjetas de canales",
   designLiteDesc: "Una lista sencilla de canales sobre el vídeo",
+  wizDesignTitle: "¿Qué diseño quieres?",
   designFailed: "La versión Lite no se abrió, se activó la normal",
   sa_settings_live_preroll_follow: "Seguir el ajuste",
   sa_settings_live_preroll_overrides_one: "{1} conjunto",

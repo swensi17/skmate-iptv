@@ -1063,6 +1063,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   designLite: "Lite 版",
   designFullDesc: "全部栏目、迷你播放器和频道卡片",
   designLiteDesc: "视频上方的简洁频道列表",
+  wizDesignTitle: "您想要哪种设计？",
   designFailed: "Lite 版未能打开，已切换到标准版",
   sa_settings_live_preroll_follow: "跟随全局设置",
   sa_settings_live_preroll_overrides_one: "{1} 项设置",

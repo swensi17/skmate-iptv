@@ -1063,6 +1063,7 @@ export const da: Record<keyof typeof en, string> = {
   designLite: "Lite-version",
   designFullDesc: "Alle afsnit, miniafspilleren og kanalkort",
   designLiteDesc: "En enkel kanalliste over videoen",
+  wizDesignTitle: "Hvilket design vil du have?",
   designFailed: "Lite-versionen kunne ikke åbnes, standardversionen er slået til",
   sa_settings_live_preroll_follow: "Følg indstillingen",
   sa_settings_live_preroll_overrides_one: "{1} overstyring",

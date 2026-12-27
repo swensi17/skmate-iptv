@@ -1063,6 +1063,7 @@ export const tr: Record<keyof typeof en, string> = {
   designLite: "Lite sürüm",
   designFullDesc: "Tüm bölümler, mini oynatıcı ve kanal kartları",
   designLiteDesc: "Videonun üzerinde sade bir kanal listesi",
+  wizDesignTitle: "Hangi tasarımı istersin?",
   designFailed: "Lite sürüm açılmadı, standart sürüm etkin",
   sa_settings_live_preroll_follow: "Genel ayarı kullan",
   sa_settings_live_preroll_overrides_one: "{1} ayar",

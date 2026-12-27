@@ -1063,6 +1063,7 @@ export const nl: Record<keyof typeof en, string> = {
   designLite: "Lite-versie",
   designFullDesc: "Alle onderdelen, de minispeler en zenderkaarten",
   designLiteDesc: "Een eenvoudige zenderlijst over de video",
+  wizDesignTitle: "Welk ontwerp wil je?",
   designFailed: "De Lite-versie opende niet, de standaardversie is actief",
   sa_settings_live_preroll_follow: "Instelling volgen",
   sa_settings_live_preroll_overrides_one: "{1} ingesteld",

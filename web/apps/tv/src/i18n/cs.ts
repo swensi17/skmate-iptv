@@ -1063,6 +1063,7 @@ export const cs: Record<keyof typeof en, string> = {
   designLite: "Verze Lite",
   designFullDesc: "Všechny sekce, minipřehrávač a karty kanálů",
   designLiteDesc: "Jednoduchý seznam kanálů přes video",
+  wizDesignTitle: "Jaký vzhled chcete?",
   designFailed: "Verze Lite se neotevřela, zapnuta je běžná",
   sa_settings_live_preroll_follow: "Řídit se nastavením",
   sa_settings_live_preroll_overrides_one: "{1} nastavení",

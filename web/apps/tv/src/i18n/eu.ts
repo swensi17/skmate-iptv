@@ -1063,6 +1063,7 @@ export const eu: Record<keyof typeof en, string> = {
   designLite: "Lite bertsioa",
   designFullDesc: "Atal guztiak, erreproduzitzaile txikia eta kanalen txartelak",
   designLiteDesc: "Kanalen zerrenda soila bideoaren gainean",
+  wizDesignTitle: "Zein diseinu nahi duzu?",
   designFailed: "Lite bertsioa ez da ireki, arrunta piztu da",
   sa_settings_live_preroll_follow: "Jarraitu ezarpena",
   sa_settings_live_preroll_overrides_one: "{1} ezarrita",

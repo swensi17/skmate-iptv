@@ -1063,6 +1063,7 @@ export const zhTW: Record<keyof typeof en, string> = {
   designLite: "Lite 版",
   designFullDesc: "全部欄目、迷你播放器和頻道卡片",
   designLiteDesc: "影片上方的簡潔頻道列表",
+  wizDesignTitle: "您想要哪種設計？",
   designFailed: "Lite 版無法開啟，已切換至標準版",
   sa_settings_live_preroll_follow: "沿用設定",
   sa_settings_live_preroll_overrides_one: "{1} 個播放清單",

@@ -1063,6 +1063,7 @@ export const hi: Record<keyof typeof en, string> = {
   designLite: "Lite संस्करण",
   designFullDesc: "सभी अनुभाग, मिनी प्लेयर और चैनल कार्ड",
   designLiteDesc: "वीडियो के ऊपर चैनलों की सरल सूची",
+  wizDesignTitle: "आपको कौन सा डिज़ाइन चाहिए?",
   designFailed: "Lite संस्करण नहीं खुला, सामान्य संस्करण चालू है",
   sa_settings_live_preroll_follow: "सेटिंग का पालन करें",
   sa_settings_live_preroll_overrides_one: "{1} सेट",

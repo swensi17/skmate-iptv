@@ -1063,6 +1063,7 @@ export const ar: Record<keyof typeof en, string> = {
   designLite: "نسخة Lite",
   designFullDesc: "كل الأقسام والمشغّل المصغّر وبطاقات القنوات",
   designLiteDesc: "قائمة قنوات بسيطة فوق الفيديو",
+  wizDesignTitle: "أي تصميم تريد؟",
   designFailed: "تعذّر فتح نسخة Lite، تم تشغيل النسخة العادية",
   sa_settings_live_preroll_follow: "اتبع الإعداد",
   sa_settings_live_preroll_overrides_one: "{1} من قوائم التشغيل",

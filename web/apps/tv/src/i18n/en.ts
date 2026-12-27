@@ -1063,6 +1063,7 @@ export const en: Record<keyof typeof ru, string> = {
   designLite: "Lite version",
   designFullDesc: "All sections, the mini player and channel cards",
   designLiteDesc: "A simple channel list over the video",
+  wizDesignTitle: "Which design do you want?",
   designFailed: "The Lite version did not open, the standard one is on",
   sa_settings_live_preroll_follow: "Follow setting",
   sa_settings_live_preroll_overrides_one: "{1} set",

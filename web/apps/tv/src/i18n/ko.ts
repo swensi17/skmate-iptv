@@ -1063,6 +1063,7 @@ export const ko: Record<keyof typeof en, string> = {
   designLite: "Lite 버전",
   designFullDesc: "모든 섹션, 미니 플레이어, 채널 카드",
   designLiteDesc: "영상 위에 표시되는 간단한 채널 목록",
+  wizDesignTitle: "어떤 디자인을 원하시나요?",
   designFailed: "Lite 버전을 열지 못해 일반 버전으로 전환했습니다",
   sa_settings_live_preroll_follow: "설정 따르기",
   sa_settings_live_preroll_overrides_one: "{1}개 설정됨",

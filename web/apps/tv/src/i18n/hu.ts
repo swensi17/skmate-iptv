@@ -1063,6 +1063,7 @@ export const hu: Record<keyof typeof en, string> = {
   designLite: "Lite változat",
   designFullDesc: "Minden rész, a minilejátszó és a csatornakártyák",
   designLiteDesc: "Egyszerű csatornalista a videó fölött",
+  wizDesignTitle: "Melyik megjelenést szeretnéd?",
   designFailed: "A Lite változat nem nyílt meg, a normál aktív",
   sa_settings_live_preroll_follow: "Beállítás követése",
   sa_settings_live_preroll_overrides_one: "{1} beállítva",

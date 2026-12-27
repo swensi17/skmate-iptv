@@ -1063,6 +1063,7 @@ export const pl: Record<keyof typeof en, string> = {
   designLite: "Wersja Lite",
   designFullDesc: "Wszystkie działy, miniodtwarzacz i karty kanałów",
   designLiteDesc: "Prosta lista kanałów na obrazie",
+  wizDesignTitle: "Jaki wygląd wybierasz?",
   designFailed: "Wersja Lite się nie otworzyła, włączono zwykłą",
   sa_settings_live_preroll_follow: "Zgodnie z ustawieniem",
   sa_settings_live_preroll_overrides_one: "{1} nadpisane ustawienie",
