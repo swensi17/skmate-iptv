@@ -1,0 +1,41 @@
+name: Web full
+on: { push: { branches: [ proverka-dec27web ] } }
+concurrency: { group: dec27web, cancel-in-progress: true }
+permissions: { contents: read, actions: read }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { v: [ new, base ] } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 40 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          if [ ${{ matrix.v }} = base ]; then git checkout -q 58bef1d8; fi
+          cd web; npm ci --no-audit --no-fund >/dev/null
+          if [ ${{ matrix.v }} = new ]; then npm run check 2>&1 | tail -40 | sed 's/^/CHECK /'; test ${PIPESTATUS[0]} = 0; fi
+          npm run build >/dev/null; npm run build:old > /dev/null
+          for d in dist dist-old; do echo "CHECK ${{ matrix.v }} $d js $(cat apps/tv/$d/assets/*.js | wc -c) css $(cat apps/tv/$d/assets/*.css | wc -c) gz $(cat apps/tv/$d/assets/*.js apps/tv/$d/assets/*.css | gzip -9 | wc -c)"; done; ls apps/tv/dist
+      - uses: actions/upload-artifact@v7
+        with: { name: "veb-${{ matrix.v }}", path: "web/apps/tv/dist*" }
+  run:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { c: [ "fav28 vn/dist new 1 plain hlsjs", "fav28 vb/dist base 1 plain hlsjs", "zap28 vn/dist new 1 plain hlsjs", "zap28 vb/dist base 1 plain hlsjs", "old30 vn/dist-old old79 webos6", "old30 vn/dist-old old120 tizen4" ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: veb-new, path: vn }
+      - uses: actions/download-artifact@v7
+        with: { name: veb-base, path: vb }
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg >/dev/null
+          ffmpeg -v error -f lavfi -i testsrc2=s=1280x720:r=25 -f lavfi -i sine=f=440 -t 4 -c:v libx264 -pix_fmt yuv420p -profile:v main -b:v 4M -minrate 4M -maxrate 4M -bufsize 4M -g 50 -c:a aac -f mpegts seg.ts; ffmpeg -v error -f lavfi -i testsrc2=s=200x120 -frames:v 1 logo.png
+          set -- ${{ matrix.c }}; if [ $3 = old79 ]; then curl -sSLo c.zip https://commondatastorage.googleapis.com/chromium-browser-snapshots/Linux_x64/706915/chrome-linux.zip; unzip -q c.zip; export CHROME=$PWD/chrome-linux/chrome; fi
+          s=$1; shift; COUNT=80 timeout 1200 node .github/t/$s.mjs "$@"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "z-${{ strategy.job-index }}", path: out }
