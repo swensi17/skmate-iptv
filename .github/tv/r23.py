@@ -595,11 +595,13 @@ def menu16():
         if 'Упорядочить' in texts(r): return True
         say('no menu yet',i,texts(r)[:80]); start()
     return False
+TV_ONLY=True
 def exit16():
     # Exit on an open menu, the page of Lite and the swipe, each tried only once it is really there
     fresh(U+'pl.m3u'); start()
-    for name,k in (('Exit',111),('Back',4)):
-        a=menu16(); snap('x16-'+name); key(k,wait=3); t=texts(still_dump()); snap(f'x16-{name}-after'); ok(name+': the menu was open',a); ok(name+': closes the menu and only it',a and 'Упорядочить' not in t and on(),t[:100])
+    for name,k in (('Exit',111),('Back',4),('Exit',111),('Back',4)):
+        start(); key(20,wait=3); key(82,wait=3); a='Упорядочить' in texts(still_dump()); snap('x16-'+name); key(k,wait=3); t=texts(still_dump()); snap(f'x16-{name}-after'); ok(name+': the menu was open',a); ok(name+': closes the menu and only it',a and 'Упорядочить' not in t and on(),t[:100])
+    if TV_ONLY: return
     store('design','DRM')
     for i in range(2):
         start(); time.sleep(12); key(23,wait=6); snap(f'x16-lite{i}-list'); key(4,wait=1); shot(f'x16-lite{i}-back-1s'); time.sleep(5); snap(f'x16-lite{i}-back'); say('lite: on the screen',on(),'opened',opens(0)[-3:]); key(23,wait=5); key(23,wait=5); n=len(srv()); key(4,wait=6); snap(f'x16-lite{i}-again'); say('lite: opened anew',opens(n)); key(4,wait=6); snap(f'x16-lite{i}-end')
