@@ -95,7 +95,7 @@ Android TV, Google TV, Fire TV, Samsung and LG. Channels, programme and picture 
 
 ### Phone and tablet
 
-Large buttons, swipes and a mini window. A large tablet held sideways shows the list and the video side by side.
+Large buttons, swipes and a mini window. A tablet shows the list and the video on one screen.
 
 <table align="center">
 <tr>
