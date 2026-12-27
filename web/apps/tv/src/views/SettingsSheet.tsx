@@ -1,3 +1,4 @@
+import { takeSubNext } from "../state/settingsPlace";
 import { useEffect, useMemo, useRef, useState, useContext } from "preact/hooks";
 import { keepRowsWhole, Drawer, focusFirst, Icon, isBack, useLayout, useOwnBack, typingOwnsBack } from "@skmate/ui";
 import type { GuideData, SourceOutcome } from "@skmate/epg";
@@ -219,8 +220,9 @@ export function SettingsSheet(p: Props) {
 
   // A page opens on its first control; back on the list, the focus is on the line just left.
   useEffect(() => {
-    setSub(null); setEditor(null); setQuery("");
-    if (!p.show) return;
+    const straight = p.show ? takeSubNext() : null;
+    setSub(straight); setEditor(null); setQuery("");
+    if (!p.show || straight) return;
     if (page) left.current = page === "playlists" ? left.current : page;
     setTimeout(() => {
       if (body.current) body.current.scrollTop = 0;

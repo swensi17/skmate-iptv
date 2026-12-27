@@ -26,6 +26,7 @@ const onTizen = typeof navigator !== "undefined" && detectPlatform() === "tizen"
 /** A TV whose own player opens recordings: Samsung or LG. */
 const onTv = onTizen || (typeof navigator !== "undefined" && detectPlatform() === "webos");
 import { channelKey } from "../state/favorites";
+import { PictureMouse, useWatchedInBar } from "../state/windowBar";
 import { desktop, desktopWith, startRecording, stopRecording, useFullScreen, useRecording } from "../state/desktop";
 import { GuideContext } from "../state/GuideContext";
 import { logoOf } from "./logoPick";
@@ -444,6 +445,11 @@ export function PlayerView(p: Props) {
     if (s !== "tiles") { lastTile.current = null; setToolsOpen(false); }
     hud.current.passive = passive; hud.current.shown = true; hud.current.step = s; setShown(true); setStep(s); wake(s !== "info");
   };
+  const mouse = useRef(new PictureMouse());
+  const exit = useRef(p.onExit);
+  exit.current = p.onExit;
+  const leaveNow = useRef(() => { hide(); exit.current(); });
+  useWatchedInBar(channel.name, shown && !inert, leaveNow.current);
   const hide = () => { lastTile.current = null; clearTimeout(hideTimer.current); hud.current.shown = false; setShown(false); };
   // Every channel opened shows the info, which then goes by itself; a paused picture (TV-box) keeps it.
   useEffect(() => { const kept = keepKey(channel.id); show(kept ? "seek" : "info"); if (kept) setTimeout(() => focusFirst(document, kept), 60); return () => clearTimeout(hideTimer.current); }, [channel.id, archive?.url]);
@@ -1123,7 +1129,9 @@ export function PlayerView(p: Props) {
       const tile = tiles.find((x) => x.id === id) ?? rowCards.find((x) => x.id === id);
       if (el?.dataset.focus === id && tile) { e.preventDefault(); if (id.startsWith("tr-")) tile.run(); else runTile(tile as TileDef); }
     };
-    const onMove = (e: MouseEvent) => { if (!inert && (e.movementX !== 0 || e.movementY !== 0) && state !== "failed") { if (!shown || desktop() && hud.current.passive) { if (desktop()) show("tiles"); else show(); } else wake(); } };
+    const onMove = (e: MouseEvent) => { if (!inert && (e.movementX !== 0 || e.movementY !== 0) && state !== "failed") {
+      if (desktop() && !mouse.current.moved() && !shown) return; // a click put the buttons away: a shaking hand does not bring them
+      if (!shown || desktop() && hud.current.passive) { if (desktop()) show("tiles"); else show(); } else wake(); } };
     document.addEventListener("keydown", onKey, true);
     document.addEventListener("keyup", onKeyUp, true);
     document.addEventListener("mousemove", onMove, true);
@@ -1292,6 +1300,7 @@ export function PlayerView(p: Props) {
     // On a phone the info that came up by itself (a new channel) turns into the controls instead of going away.
     if (compactLayout()) { if (hud.current.shown && hud.current.step === "tiles") hide(); else show("tiles"); return; }
     // A mouse has no ▼ to step down with: the buttons come at once.
+    mouse.current.clicked(hud.current.shown);
     if (hud.current.shown) hide(); else show(desktop() ? "tiles" : "info");
   };
 

@@ -13,7 +13,9 @@ let stretches = false;
 let tall = STAGE_H;
 const watchers = new Set<(h: number) => void>();
 /** Call before `fitStage`: the stage follows the height of the window. A TV's stage never does. */
-export function stretchStage(): void { stretches = true; }
+export function stretchStage(top?: () => number): void { stretches = true; if (top) barAbove = top; }
+/** What the window keeps at its top for its own bar (views/WindowBar.tsx). */
+let barAbove: () => number = () => 0;
 /** The height of the stage now, in its own pixels. */
 export const stageHeight = (): number => tall;
 export function watchStageHeight(f: (h: number) => void): () => void {
@@ -82,7 +84,8 @@ export function fitStage(root: HTMLElement = document.documentElement, win: Wind
       root.style.removeProperty("--stage-top");
       return;
     }
-    const { w, h } = viewSize(win);
+    const { w, h: whole } = viewSize(win);
+    const above = barAbove(), h = whole - above;
     // A TV's on-screen keyboard makes the window shorter while a field is being typed in. Refitting then would shrink
     // the whole interface away from the viewer; the keyboard only covers the bottom, so the stage stays as it was
     // (the entry panel keeps its field near the top for this reason) and is fitted again once the keyboard is gone.
@@ -105,7 +108,7 @@ export function fitStage(root: HTMLElement = document.documentElement, win: Wind
     const { left, top } = stageOffset(w, h, tall);
     root.style.setProperty("--stage-scale", String(fitScale(w, h, tall)));
     root.style.setProperty("--stage-left", `${left}px`);
-    root.style.setProperty("--stage-top", `${top}px`);
+    root.style.setProperty("--stage-top", `${top + above}px`);
     // A browser without CSS variables (Tizen 2.4): the stage is placed by its own style.
     if (!varsWork) {
       const app = typeof win.document.getElementById === "function" ? win.document.getElementById("app") : null;

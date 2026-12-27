@@ -6,6 +6,8 @@ import { remoteKey } from "../platform";
 import type { Settings } from "../state/settings";
 import { defaultZoom, itemPrefs, showAudioTile, showSubtitleTile, type ZoomMode } from "@skmate/player";
 import { setVodSleep, sleepFor, sleepLeft, vodSleep, type VodSleep } from "../state/sleep";
+import { desktop } from "../state/desktop";
+import { PictureMouse, useWatchedInBar } from "../state/windowBar";
 import { usePlayback } from "../state/usePlayback";
 import {
   AspectDialog, compactLayout, CornerClock, infoClockPlace, hms, Loading, PauseMark, PlayerError, SleepDialog, TrackDialog, useZoomStyle,
@@ -145,6 +147,11 @@ export function VodPlayer(p: Props) {
   const dismiss = () => { setDismissed(true); if (shown) show("vod-play"); };
   const pick = (ms: number) => { const el = video.current; if (el) seek(ms / 1000 - el.currentTime); wake(); };
   const leave = () => { setVodSleep(null); report(); p.onExit(); };
+  const mouse = useRef(new PictureMouse());
+  const leaving = useRef(leave);
+  leaving.current = leave;
+  const leaveNow = useRef(() => leaving.current());
+  useWatchedInBar(p.title, shown, leaveNow.current);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -193,9 +200,10 @@ export function VodPlayer(p: Props) {
   const go = (to: { label: string; play: () => void } | null | undefined) => (to ? { label: to.label, run: () => { report(); to.play(); } } : null);
   // A mouse or an air remote: moving it brings the controls, a click on the picture itself shows or hides them.
   const free = !failed && !card && dialog === null && !p.suspended;
-  const onMove = (e: MouseEvent) => { if (free && document.documentElement.getAttribute("data-input") !== "touch" && (e.movementX !== 0 || e.movementY !== 0)) { if (!shown) show("vod-play"); else wake(); } };
+  const onMove = (e: MouseEvent) => { if (free && document.documentElement.getAttribute("data-input") !== "touch" && (e.movementX !== 0 || e.movementY !== 0)) { if (desktop() && !mouse.current.moved() && !shown) return; if (!shown) show("vod-play"); else wake(); } };
   const onPicture = (e: MouseEvent) => {
     if (!free || (e.target as HTMLElement | null)?.closest("button, .tb-time, .ch-next, [data-modal]")) return;
+    mouse.current.clicked(shown);
     if (shown) { clearTimeout(hide.current); setShown(false); } else show("vod-play");
   };
   return (

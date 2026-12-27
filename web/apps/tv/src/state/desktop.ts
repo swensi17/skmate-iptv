@@ -13,6 +13,8 @@ export interface RecordingUpdate {
 interface DesktopBridge {
   /** What this build of the app has already; a missing part is not offered (branch `desktop`, ui/bridge/window.js). */
   can?: { record?: boolean; stalker?: boolean; companion?: boolean };
+  /** The window itself, for its bar (views/WindowBar.tsx): the app draws it in place of the system's. */
+  window?: { drag(): void; minimize(): void; maximize(): void; close(): void; pin(): void; watch(listener: (is: { pinned: boolean; maximized: boolean }) => void): () => void };
   /** Closes the window ("Decline and leave", Back on the lock screen). */
   leave?(): void;
   toggleFullScreen(): void;

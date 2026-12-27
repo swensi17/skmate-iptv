@@ -51,6 +51,7 @@ import { setCategoriesPlaylist } from "./state/categories";
 import { PlayerView } from "./views/PlayerView";
 const SearchView = lazyView(loadSearchView);
 import type { Page } from "./views/SettingsSheet";
+import { openSubNext } from "./state/settingsPlace";
 const SettingsSheet = lazyView(loadSettingsSheet);
 const SportView = lazyView(loadSportView);
 const MultiviewScreen = lazyView(loadMultiviewScreen);
@@ -1191,7 +1192,7 @@ export function App() {
         ) : null}
       </nav>
       {/* The clock, the date and the weather (StageStatus.kt): on every screen but Settings; the menu does not move it. */}
-      {!sheet ? <HomeStatus look={settings} /> : null}
+      {!sheet ? <HomeStatus look={settings} onOpen={desktop() ? () => { openSubNext("tab_WEATHER"); openSheet("layout", "screen"); } : undefined} /> : null}
       {backAt ? <div class="toast home-exit-toast" role="status"><span>{t("homePressBackAgain")}</span></div> : null}
       {settingsLayer}
       <Presence show={picking}>
