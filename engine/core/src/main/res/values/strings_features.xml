@@ -1079,6 +1079,10 @@
     <string name="mobile_dock">Video beside the list</string>
     <string name="mobile_dock_line">The channels stay in sight while one plays</string>
     <string name="mobile_dock_empty">Pick a channel, it plays here</string>
+    <!-- Translators: Groups of a playlist on a phone: hide the one held, or all on the page at once. -->
+    <string name="mobile_group_hide">Hide group</string>
+    <string name="mobile_groups_hide_all">Hide all</string>
+    <string name="mobile_groups_show_all">Show all</string>
     <string name="mobile_gestures">Gestures</string>
     <string name="mobile_gesture_tap">Single tap</string>
     <string name="mobile_gesture_double">Double tap</string>

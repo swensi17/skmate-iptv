@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateListOf
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.nav.MainSection
 
 /** A page opened over the sections. */
@@ -15,6 +16,9 @@ internal sealed interface MobileRoute {
     data object AddPlaylist : MobileRoute
     data class EditPlaylist(val source: SourceEntity) : MobileRoute
     data object Gestures : MobileRoute
+
+    /** The groups of one playlist, or with [playlist] null of those on screen. */
+    data class Groups(val section: MediaType, val playlist: Long? = null, val name: String? = null) : MobileRoute
     data object Guides : MobileRoute
     data object Recordings : MobileRoute
     data object Search : MobileRoute

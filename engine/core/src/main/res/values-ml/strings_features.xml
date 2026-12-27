@@ -557,6 +557,9 @@
     <string name="mobile_dock">പട്ടികയ്ക്ക് അരികിൽ വീഡിയോ</string>
     <string name="mobile_dock_line">കാണുമ്പോഴും ചാനലുകൾ കാണാം</string>
     <string name="mobile_dock_empty">ഒരു ചാനൽ തിരഞ്ഞെടുക്കൂ, ഇവിടെ കാണാം</string>
+    <string name="mobile_group_hide">ഗ്രൂപ്പ് മറയ്ക്കുക</string>
+    <string name="mobile_groups_hide_all">എല്ലാം മറയ്ക്കുക</string>
+    <string name="mobile_groups_show_all">എല്ലാം കാണിക്കുക</string>
     <string name="mobile_gestures">ആംഗ്യങ്ങൾ</string>
     <string name="mobile_gesture_tap">ഒറ്റ ടാപ്പ്</string>
     <string name="mobile_gesture_double">ഇരട്ട ടാപ്പ്</string>

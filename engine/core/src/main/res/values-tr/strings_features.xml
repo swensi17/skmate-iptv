@@ -618,6 +618,9 @@
     <string name="mobile_dock">Listenin yanında video</string>
     <string name="mobile_dock_line">İzlerken kanallar görünür kalır</string>
     <string name="mobile_dock_empty">Bir kanal seçin, burada oynar</string>
+    <string name="mobile_group_hide">Grubu gizle</string>
+    <string name="mobile_groups_hide_all">Tümünü gizle</string>
+    <string name="mobile_groups_show_all">Tümünü göster</string>
     <string name="mobile_gestures">Hareketler</string>
     <string name="mobile_gesture_tap">Tek dokunma</string>
     <string name="mobile_gesture_double">Çift dokunma</string>
