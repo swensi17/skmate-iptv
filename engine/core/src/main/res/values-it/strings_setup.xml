@@ -5,7 +5,7 @@
     <string name="setup_from_device">Locale</string>
     <string name="setup_from_phone">Da remoto</string>
     <string name="setup_send_from_phone">Invia da un altro dispositivo</string>
-    <string name="setup_phone_background_description">Su qualsiasi dispositivo con browser sulla stessa Wi-Fi — telefono, computer o un’altra TV — scansiona il QR (o apri l’URL), inserisci questo PIN e invia una foto. Diventa subito lo sfondo.</string>
+    <string name="setup_phone_background_description">Su qualsiasi dispositivo con browser sulla stessa Wi-Fi — telefono, computer o un’altra TV — scansiona il QR (o apri l’URL e inserisci il PIN) e invia una foto. Diventa subito lo sfondo.</string>
     <string name="setup_opening_server">Apertura del server…</string>
     <string name="setup_enter_pin_browser">Inserisci questo PIN nel browser</string>
     <string name="setup_open_url">Oppure apri questo URL</string>

@@ -5,7 +5,7 @@
     <string name="setup_from_device">Helyi</string>
     <string name="setup_from_phone">Távoli</string>
     <string name="setup_send_from_phone">Küldés másik eszközről</string>
-    <string name="setup_phone_background_description">Bármelyik böngészős eszközön ugyanazon a Wi-Fin – telefonon, számítógépen vagy egy másik tévén – olvasd be a QR-kódot (vagy nyisd meg az URL-t), add meg ezt a PIN-t, és küldj egy fotót. Azonnal háttér lesz belőle.</string>
+    <string name="setup_phone_background_description">Bármelyik böngészős eszközön ugyanazon a Wi-Fin – telefonon, számítógépen vagy egy másik tévén – olvasd be a QR-kódot (vagy nyisd meg az URL-t, és add meg a PIN-t), és küldj egy fotót. Azonnal háttér lesz belőle.</string>
     <string name="setup_opening_server">Kiszolgáló indítása…</string>
     <string name="setup_enter_pin_browser">Írd be ezt a PIN-kódot a böngészőbe</string>
     <string name="setup_open_url">Vagy nyisd meg ezt az URL-t</string>

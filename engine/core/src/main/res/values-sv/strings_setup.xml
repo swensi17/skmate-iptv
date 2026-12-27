@@ -5,7 +5,7 @@
     <string name="setup_from_device">Lokalt</string>
     <string name="setup_from_phone">Fjärrenhet</string>
     <string name="setup_send_from_phone">Skicka från en annan enhet</string>
-    <string name="setup_phone_background_description">På valfri enhet med webbläsare i samma wifi – telefon, dator eller en annan tv – skanna QR-koden (eller öppna URL:en), ange den här PIN-koden och skicka ett foto. Det blir bakgrund direkt.</string>
+    <string name="setup_phone_background_description">På valfri enhet med webbläsare i samma wifi – telefon, dator eller en annan tv – skanna QR-koden (eller öppna URL:en och ange PIN-koden) och skicka ett foto. Det blir bakgrund direkt.</string>
     <string name="setup_opening_server">Öppnar servern…</string>
     <string name="setup_enter_pin_browser">Ange denna PIN i webbläsaren</string>
     <string name="setup_open_url">Eller öppna denna webbadress</string>

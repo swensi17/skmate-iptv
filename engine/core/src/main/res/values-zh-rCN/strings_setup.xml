@@ -5,7 +5,7 @@
     <string name="setup_from_device">本地</string>
     <string name="setup_from_phone">远程</string>
     <string name="setup_send_from_phone">从其他设备发送</string>
-    <string name="setup_phone_background_description">在同一 Wi-Fi 下任何带浏览器的设备（手机、电脑或另一台电视）上扫描二维码（或打开网址），输入此 PIN 并发送照片，它会立即成为背景。</string>
+    <string name="setup_phone_background_description">在同一 Wi-Fi 下任何带浏览器的设备（手机、电脑或另一台电视）上扫描二维码（或打开网址并输入 PIN），发送照片，它会立即成为背景。</string>
     <string name="setup_opening_server">正在启动服务器…</string>
     <string name="setup_enter_pin_browser">在浏览器中输入此 PIN</string>
     <string name="setup_open_url">或打开此网址</string>

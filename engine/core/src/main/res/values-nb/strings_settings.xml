@@ -554,11 +554,11 @@
     <string name="settings_guide_synced">Programoversikten er synkronisert</string>
     <string name="settings_guide_sync_failed">Synkronisering av programoversikten mislyktes</string>
     <string name="settings_restore_remote_title">Gjenopprett fra en annen enhet</string>
-    <string name="settings_restore_remote_description">På en hvilken som helst enhet med nettleser på samme Wi-Fi – telefon, datamaskin eller en annen TV – skann QR-koden (eller åpne URL-en), skriv inn denne PIN-koden, velg SkMate IPTV-sikkerhetskopien din og send den. Deretter velger du her hva som skal gjenopprettes.</string>
+    <string name="settings_restore_remote_description">På en hvilken som helst enhet med nettleser på samme Wi-Fi – telefon, datamaskin eller en annen TV – skann QR-koden (eller åpne URL-en og skriv inn PIN-koden), velg SkMate IPTV-sikkerhetskopien din og send den. Deretter velger du her hva som skal gjenopprettes.</string>
     <string name="settings_try_again">Prøv igjen</string>
     <string name="settings_new_pin">Start på nytt med en ny PIN-kode</string>
     <string name="settings_download_remote_title">Last ned på en annen enhet</string>
-    <string name="settings_download_remote_description">På en hvilken som helst enhet med nettleser på samme Wi-Fi – telefon, datamaskin eller en annen TV – skann QR-koden (eller åpne URL-en), skriv inn denne PIN-koden og last ned sikkerhetskopien for å ta vare på den.</string>
+    <string name="settings_download_remote_description">På en hvilken som helst enhet med nettleser på samme Wi-Fi – telefon, datamaskin eller en annen TV – skann QR-koden (eller åpne URL-en og skriv inn PIN-koden) og last ned sikkerhetskopien for å ta vare på den.</string>
     <string name="settings_preparing_backup">Klargjør sikkerhetskopien…</string>
     <string name="settings_ui_zoom_range">Skaler hele grensesnittet (<xliff:g id="min">%1$d</xliff:g>%%–<xliff:g id="max">%2$d</xliff:g>%%).</string>
     <string name="settings_low_zoom_warning_title">⚠️ Advarsel om lav zoom</string>
