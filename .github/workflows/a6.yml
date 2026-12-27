@@ -63,3 +63,32 @@ jobs:
           $BT/apksigner verify --verbose --min-sdk-version ${{ matrix.s }} --print-certs keep/${{ matrix.n }}.apk | grep -vi "warning" | grep -iE "verified|SHA-256 digest" ; $BT/apksigner verify --min-sdk-version 23 --max-sdk-version 23 keep/${{ matrix.n }}.apk && echo "ANDROID 6 TAKES THE SIGNATURE" || echo "android 6 refuses the signature"
       - uses: actions/upload-artifact@v7
         with: { name: "apk-${{ matrix.n }}", path: keep }
+  tv:
+    needs: apk
+    if: ${{ !contains(github.event.head_commit.message, 'без экрана') && !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy: { fail-fast: false, matrix: { v: [ a6-six, a6-sixrest, a6-upd ] } }
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ANDROID_AVD_HOME: /home/runner/avd
+      TV: ${{ matrix.v }}
+    steps:
+      - uses: actions/checkout@v7
+      - env: { M: "${{ github.event.head_commit.message }}" }
+        run: |
+          R=$(echo "$M" | grep -oE 'apk=[0-9]+' | cut -d= -f2); for a in new next; do gh run download ${R:-${{ github.run_id }}} -R ${{ github.repository }} -n apk-$a -D f$a; done; mkdir f; cp fnew/new.apk fnext/next.apk f/; ls -l f
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg python3-numpy python3-opencv python3-cryptography > /dev/null; bash .github/tv/serve.sh
+      - name: Emulator
+        run: |
+          sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH; IMG="system-images;android-23;google_apis;x86_64"
+          yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null; mkdir -p $ANDROID_AVD_HOME; echo no | $SM/avdmanager create avd -n tv -k "$IMG" --force
+          printf 'hw.lcd.width=1920\nhw.lcd.height=1080\nhw.lcd.density=320\nhw.keyboard=yes\nhw.dPad=yes\nhw.ramSize=2048\nhw.cpu.ncore=4\n' >> $ANDROID_AVD_HOME/tv.avd/config.ini
+          nohup $ANDROID_HOME/emulator/emulator -avd tv -memory 2048 -cores 4 -no-window -no-audio -no-boot-anim -no-snapshot -writable-system -gpu swiftshader_indirect > emu.log 2>&1 &
+      - name: Run
+        run: case $TV in a6-upd) bash .github/tv/upd.sh six plain,none,refuse,stop,api403;; *) bash .github/tv/r23.sh ${TV#a6-};; esac
+      - if: always()
+        run: mkdir -p out; tail -40 emu.log | tee out/emu.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "tv-${{ matrix.v }}", path: "out/*" }

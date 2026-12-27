@@ -631,6 +631,41 @@ def a16():
     # the very first start
     sh(f'pm clear {P}'); front(); answer(); snap('a16-phone-first'); ok('phone: the first start',alive())
     l=sh(f"logcat -d | grep -aE 'ANR in {P}|FATAL EXCEPTION|VerifyError|has died' | tail -8"); say('journal',l); ok('the app always answers',f'ANR in {P}' not in l)
+def player(choice):
+    sh(f'am force-stop {P}'); open('lp.xml','w').write(f"<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n    <string name=\"choice\">{choice}</string>\n</map>\n"); adb('push','lp.xml',f'{D}/shared_prefs/live_player.xml'); own(f'{D}/shared_prefs/live_player.xml'); sh(f'chmod 660 {D}/shared_prefs/live_player.xml')
+def home(): sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(12)
+def journal(tag):
+    l=sh(f"logcat -d | grep -aE 'ANR in {P}|FATAL EXCEPTION|VerifyError|has died|NoSuchMethodError|NoClassDefFoundError|UnsatisfiedLink|Rejecting re-init' | cut -c1-260 | sort | uniq -c | sort -rn | head -25"); say('journal',tag,l); return l
+def six():
+    # Android 6, a television from the first start on
+    say('system',sh('getprop ro.build.version.release'),sh('getprop ro.build.version.sdk'),sh('getprop ro.product.cpu.abilist'),sh(f'dumpsys package {P} | grep -E "versionName|targetSdk" | head -2'),'web view',sh('dumpsys package com.google.android.webview com.android.webview | grep versionName'))
+    sh(f'pm clear {P}'); subprocess.run(['bash','.github/tv/tvpref.sh'],capture_output=True); home(); snap('six-first'); ok('the first start',alive())
+    fresh(U+'pl.m3u'); start(); snap('six-list'); ok('the playlist is in, the channels are there',onlist())
+    # libVLC comes from GitHub by itself, over https
+    e=''
+    for i in range(24):
+        e=sh(f'ls -l {D}/no_backup/engine/* 2>&1'); 
+        if 'libvlcjni.so' in e: break
+        time.sleep(10)
+    say('engine after',i*10,'s',e); ok('VLC has come over https','libvlcjni.so' in e)
+    for choice in ('VLC','SYSTEM'):
+        player(choice); adb('logcat','-c'); m=len(srv()); full(); time.sleep(4); o=opens(m); shot('six-'+choice); a=moving(); l=sh(f'logcat -d | grep -aoE "libVLC is not here|would not load[^\\n]*|-> (vlc|exo)[^\\n]*|ExoPlayerImpl: Init|core/libvlc|VLC-std|VLC media" | sort | uniq -c'); say(choice,'journal',l); ok(choice+': a channel plays full screen',bool(o) and a and not listed(),o[-1:])
+        m=len(srv()); key(166,wait=8); ok(choice+': the next channel plays',bool(opens(m)) and moving(),opens(m)[-1:]); key(23,wait=2); snap(f'six-{choice}-panel'); key(4,4,wait=3); ok(choice+': Back leads to the list',on() and onlist())
+        q=sh(f'cat /proc/$(pidof {P})/maps | grep -c libvlc.so'); say(choice,'libvlc in the memory',q); journal(choice)
+    m=len(srv()); full(); key(3,wait=6); home(); snap('six-again'); ok('back from the home screen it is alive',alive())
+    start(); goto(SET); snap('six-settings'); ok('the settings open',alive() and re.search(SET,texts(still_dump())) is not None); journal('settings')
+    for page,word in ((-3,''),(1,''),(2,'')): start(); away(page); snap(f'six-page{page}'); ok(f'page {page} opens',alive())
+def sixrest():
+    calm(60); start(); snap('six-guide-list'); key(20,20,wait=1); key(22,wait=6); r=still_dump(); t=times(r); snap('six-guide'); ok('the guide has its times',len(t)>4,len(t),[x[4] for x in t][:8])
+    for tag,word in (('de','Ihre Sender'),('ar','قنواتك'),('zh-CN','您的频道'),('pl','Twoje kana'),('ru','Ваши каналы')):
+        put('owntv_locale',f'<string name="ui_language">{tag}</string>'); start(); t=texts(still_dump()); shot('six-lang-'+tag); ok(f'the words in {tag}',word in t,t[:100])
+    # an address with a Let's Encrypt certificate: the answer is no playlist, but the connection is made
+    r=subprocess.run(['python3','.github/tv/drive.py','https://valid-isrgrootx1.letsencrypt.org/'],capture_output=True,text=True); sh(f'pm clear {P}'); subprocess.run(['bash','.github/tv/tvpref.sh'],capture_output=True); adb('logcat','-c'); home(); subprocess.run(['python3','.github/tv/drive.py','https://valid-isrgrootx1.letsencrypt.org/','stop'],capture_output=True,text=True); r=still_dump(); n=find(r,'^Начать импорт') if r is not None else None
+    if n is not None: tap(n); time.sleep(12)
+    t=texts(still_dump()); snap('six-https'); l=sh("logcat -d | grep -aiE 'CertPath|SSLHandshake|Trust anchor|certificate' | head -5"); say('https',t[:300],'|',l); ok('https: the certificate is taken',n is not None and not l and not re.search('ертификат',t))
+    fresh(U+'pl.m3u'); adb('logcat','-c'); store('design','DRM'); start(); time.sleep(14); snap('six-lite'); key(23,wait=8); snap('six-lite-ok'); key(23,wait=8); snap('six-lite-play'); say('lite',sh("logcat -d | grep -aE 'chromium|Drm|WebView' | cut -c1-220 | tail -25")); ok('lite: the app is there',alive() and on()); journal('lite'); store('design','SKMATE'); start(); ok('after Lite the usual look is back',onlist()); snap('six-after-lite')
+    for i in range(3): start(); ok(f'start {i+1}: the channels are there',onlist())
+    say('memory',sh(f'dumpsys meminfo {P} | grep -E "TOTAL|Native Heap|Dalvik Heap" | head -4')); journal('end')
 back28=back16; exit28=exit16
 still(True); sh('wm size 1920x1080; wm density 285'); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(20)
 for f in sys.argv[1].split(','): say('=====',f); part(globals()[f])
