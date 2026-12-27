@@ -1,0 +1,7 @@
+{
+  "name": "uz.skmate.iptv.service",
+  "version": "1.0.0",
+  "description": "SkMate IPTV: the page a phone opens over the home Wi-Fi",
+  "main": "main.js",
+  "private": true
+}

@@ -22,7 +22,10 @@ export interface RelayCode {
 }
 
 /** The link in the QR. The key goes after the "#": a browser never sends that part to a server, so only the phone that scans this gets it. */
-export const phoneLink = (c: RelayCode): string => `${PHONE_PAGE}?c=${c.code}&s=${c.way ?? FIRST_WAY.id}${c.key ? `#k=${c.key}` : ""}`;
+export const phoneLink = (c: RelayCode): string => `${PHONE_PAGE}?${c.code ? `c=${c.code}&` : ""}s=${c.way ?? FIRST_WAY.id}${c.key ? `#k=${c.key}` : ""}`;
+
+/** A QR with no code of any server, for a broker alone (mqttDrop.ts): server 0 is none of ways.json's. */
+export const spareCode = (): RelayCode => ({ code: "", secret: "", until: Date.now() / 1000 + LIFE_S, key: newKey(), way: "0" });
 
 /** The service answers a new code at once and holds a wait for 25 s: a network that drops the request says nothing at all (#4419). */
 const ANSWER_MS = 7_000;
