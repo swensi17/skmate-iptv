@@ -33,6 +33,7 @@ import { GuideContext } from "../state/GuideContext";
 import { GroupIcon, StageIcon } from "./GroupIcon";
 import { ChannelRow } from "./ChannelRow";
 import { PreviewPane } from "./PreviewPane";
+import { canTake } from "../state/handOver";
 import type { LeftArchive } from "../state/leftArchive";
 import { SearchEntry } from "./EntryRow";
 import { SIcon } from "./SettingsKit";
@@ -928,10 +929,12 @@ export function LiveView(p: Props) {
   const chooseChip = (key: string) => { if (key !== group) { memory.channel = preview?.id ?? null; setGroup(key); } };
   const playing = (p.settings.preview || manual) && !p.paused ? preview?.id ?? null : null;
   const empty = shown.length === 0;
+  // Back from the player with the picture going on: the list stands at once beside it.
+  const [over] = useState(() => !!preview && canTake(preview.url));
   const emptyText = settled.trim() !== "" ? t("homeNoChannelsFound", { q: settled.trim() }) : p.channels.length === 0 ? t("homeNoPlaylist") : t("homeNoChannelsHere");
 
   return (
-    <div class="screen home">
+    <div class={`screen home${over ? " over" : ""}`}>
       <div class={`home-side${compact && sidePane ? " with-pane" : ""}${shape ? " home-3col" : ""}${!shape && guideCh ? " home-guide" : ""}${catsOpen ? " pushed" : ""}${shape && guideActive ? " guide-on" : ""}${!shape && !guideCh && !catsOpen && !tiles && p.settings.previewSize ? ` pv-${p.settings.previewSize}` : ""}`} onFocusIn={() => { if (catsRef.current) setCatsOpen(false); }}>
         <h1 class="home-title">{t("navLive")}</h1>
         <div class="home-list">

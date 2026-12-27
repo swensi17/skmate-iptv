@@ -2,7 +2,7 @@ import { isFavorite } from "../state/favorites";
 import { load as loadSettings } from "../state/settings";
 import { wholeRows } from "./posterGrid";
 import { rowNeed, textScale } from "./rowFit";
-import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { createPortal } from "@skmate/ui";
 import { groupsOf, type Channel } from "@skmate/core";
 import { streamWarmer, WARM_REST_MS } from "@skmate/player";
@@ -225,8 +225,9 @@ export function PlayerPanel(p: {
   const full = dockRect(0, 0, cols);
   // The side menu pushes the screen right: the picture and what is under it give up its width, nothing leaves the edge.
   const dock = narrowed(full, menu); // the group is pushed by the menu as a whole (tp-group), the picture with it
-  useEffect(() => { p.onDock(narrowed(dockRect(0, menu, cols), menu)); }, [menu, cols]);
-  useEffect(() => () => p.onDock(null), []);
+  // Before the first draw: the panel was seen with the picture still full screen behind its hole.
+  useLayoutEffect(() => { p.onDock(narrowed(dockRect(0, menu, cols), menu)); }, [menu, cols]);
+  useLayoutEffect(() => () => p.onDock(null), []);
 
   // Focus is kept by channel: on opening, and back from the categories, the playing one.
   const [focused, setFocused] = useState<Channel | null>(p.playing);

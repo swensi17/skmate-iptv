@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { avPicture, AvPlayEngine, PlayFailure, PlayerLadder, type PlayerEngine } from "./index";
+import { avPicture, AvPlayEngine, pictureMoved, PlayFailure, PlayerLadder, type PlayerEngine } from "./index";
 
 type Track = { index: number; type: string; extra_info: string };
 const V: Track = { index: 0, type: "VIDEO", extra_info: '{"fourCC":"H264","Width":"1920","Height":"1080"}' };
@@ -126,6 +126,29 @@ describe("the box of Samsung's picture", () => {
     expect(least).toBeGreaterThan(0); // the TV's player is never left without an object
     expect(t.calls.filter((c) => c.startsWith("open"))).toHaveLength(1);
     e.stop();
+  });
+  it("told its place changed: grows at once, shrinks when the page has been drawn (#5696)", async () => {
+    const body: Record<string, unknown> = { removeChild: () => undefined };
+    body.appendChild = (o: Record<string, unknown>) => { o.parentElement = body; };
+    (document as unknown as { body: unknown }).body = body;
+    const frames: Array<() => void> = [];
+    vi.stubGlobal("requestAnimationFrame", (f: () => void) => { frames.push(f); return 1; });
+    const e = new AvPlayEngine();
+    await e.start(screen(), { url: "u" });
+    box = { left: 980, top: 133, width: 912, height: 513 };
+    pictureMoved();
+    expect(t.x.rect).toBe("0,0,1920,1080"); // the list is not on the screen yet
+    frames.shift()?.();
+    expect(t.x.rect).toBe("0,0,1920,1080");
+    frames.shift()?.();
+    expect(t.x.rect).toBe("980,133,912,513");
+    box = { left: 0, top: 0, width: 1920, height: 1080 };
+    pictureMoved();
+    expect(t.x.rect).toBe("0,0,1920,1080");
+    e.stop();
+    box = { left: 980, top: 133, width: 912, height: 513 };
+    pictureMoved();
+    expect(t.x.rect).toBe("0,0,1920,1080"); // stopped: it follows nothing
   });
   it("grown past the screen (a crop) takes the screen: the TV refuses a negative corner", async () => {
     box = { left: -320, top: -180, width: 2560, height: 1440 };

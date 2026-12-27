@@ -1,4 +1,5 @@
 import { PlayFailure, type PlayerEngine, type Source } from "../engine";
+import { afterPaint, onPictureMoved } from "../place";
 import type { TrackOption, TrackSource } from "../tracks";
 
 /*
@@ -208,6 +209,7 @@ export class AvPlayEngine implements PlayerEngine {
             this.rect = "";
             this.place();
             this.mirror(video, av);
+            this.unfollow = onPictureMoved(() => this.follow());
             this.timer = setInterval(() => { this.place(); if (!this.over) { const t = video.currentTime; if (t > 0) this.at = t; } }, 400); // the box moves (the panel's corner, full screen)
             resolve();
             // What the page's element would say by itself: a film goes on from its saved place at the first, the spinner
@@ -286,7 +288,22 @@ export class AvPlayEngine implements PlayerEngine {
     if (!v || !host || !this.object) return;
     if (!this.onPage) this.lay(v, host, true);
     this.rect = "";
-    this.place();
+    this.follow();
+  }
+
+  private unfollow: (() => void) | undefined;
+  /** The page's box the picture stood in last. */
+  private stood: DOMRect | null = null;
+  /**
+   * The picture's place changed this moment. A larger one is taken at once, under the page as it still is. A smaller one
+   * only when the page has been drawn: the TV moves the plane before the page draws what comes round it, and the picture
+   * stood small on black until the channel list was there (#5696).
+   */
+  private follow(): void {
+    const r = this.video?.getBoundingClientRect(), was = this.stood;
+    if (!r || r.width < 1) return;
+    if (was && r.width * r.height < was.width * was.height) afterPaint(() => { if (!this.stopped) this.place(); });
+    else this.place();
   }
 
   /** The plane in the object's box, in the 1920x1080 frame the TV's player counts in. */
@@ -327,6 +344,7 @@ export class AvPlayEngine implements PlayerEngine {
       st.left = `${(r.left - h.left) / s}px`; st.top = `${(r.top - h.top) / s}px`; st.width = `${r.width / s}px`; st.height = `${r.height / s}px`;
     }
     // Kept only once the TV took it: refused (not ready), the same box is asked for again.
+    this.stood = r;
     if (this.show(av, box)) { this.rect = key; return; }
     // A picture grown past the screen (a crop) is refused for its negative corner: then the part on the screen.
     const x = Math.max(0, box[0]), y = Math.max(0, box[1]);
@@ -409,6 +427,9 @@ export class AvPlayEngine implements PlayerEngine {
     this.stopped = true;
     clearInterval(this.timer);
     this.timer = undefined;
+    this.unfollow?.();
+    this.unfollow = undefined;
+    this.stood = null;
     clearInterval(this.looking);
     this.looking = undefined;
     this.rect = "";
