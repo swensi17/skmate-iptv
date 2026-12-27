@@ -31,7 +31,7 @@ class H(http.server.BaseHTTPRequestHandler):
             except OSError: pass
             return
         body = pl if p.startswith("/pl") else guide if p.startswith("/epg") else None
-        self.send_response(200 if body else 404); self.send_header("Access-Control-Allow-Origin", "*"); self.send_header("Content-Length", str(len(body or b""))); self.end_headers(); self.wfile.write(body or b"")
+        self.send_response(200 if body else 404); self.send_header("Content-Length", str(len(body or b""))); self.end_headers(); self.wfile.write(body or b"")
     do_HEAD = do_GET
 class Server(http.server.ThreadingHTTPServer):
     def handle_error(self, *a): pass
@@ -77,11 +77,24 @@ def shot(name):
 # Папка data рядом с программой: проверка не трогает настоящие плейлисты и настройки.
 import shutil
 own = os.path.join(os.path.dirname(exe), "data"); shutil.rmtree(own, ignore_errors=True); os.makedirs(own)
+def bright(name):
+    """Доля сочных точек в снимке: их даёт только испытательная картинка, экраны серые."""
+    from PIL import Image
+    im = Image.open(name).convert("RGB"); im.thumbnail((320, 320)); d = list(im.getdata()); return round(sum(max(p) - min(p) > 150 for p in d) / len(d), 3)
+def fails(n, x):
+    if n == 0 and "added" not in x: yield "плейлист не добавился"
+    if "list" not in x: yield "нет списка каналов"
+    if len(x.get("ready", [])) < 2: yield "канал не открылся дважды"
+    if any('audio: ""' in v for _, v in x.get("ready", [])): yield "нет звуковой дорожки"
+    if x.get("bright_full", 0) < .5: yield "картинки не видно во весь экран"
+    if x.get("bright_mini", 0) < .06: yield "картинки не видно рядом со списком"
+    if " с картинкой 100%" not in x.get("scrollvideo", ""): yield "картинка пропадала при прокрутке"
+    yield from (str(v) for v in x.get("errors", []) + [x[k] for k in ("error", "exit") if k in x])
 res = []
 for n in range(runs):
     log = os.path.join(out, f"log{n}.txt"); open(log, "w").close()
     env = os.environ | {"SKMATE_CHECK_LOG": log, "SKMATE_CHECK_T0": str(int(time.time() * 1000)), "SKMATE_CHECK_JS": os.path.join(os.path.dirname(os.path.abspath(__file__)), "check.js")}
-    p = psutil.Popen([exe], env=env, stderr=open(os.path.join(out, f"err{n}.txt"), "wb")); PID = p.pid; seen, r, end = 0, {}, time.time() + 150
+    p = psutil.Popen([exe], env=env, stderr=open(os.path.join(out, f"err{n}.txt"), "wb")); PID = p.pid; seen, r, end = 0, {}, time.time() + 110
     while time.time() < end and p.is_running() and p.poll() is None:
         lines = open(log, encoding="utf-8", errors="replace").read().splitlines()
         for l in lines[seen:]:
@@ -91,17 +104,19 @@ for n in range(runs):
             if k == "player" and "Ready" in v: r.setdefault("ready", []).append([int(t), v])
             if k == "open" : r["open"] = int(t)
             if k == "jserror" or k == "player" and "Failed" in v: r.setdefault("errors", []).append(v)
+            if k in ("added", "error"): r[k] = v
             if k in ("idle", "full", "mini"):
                 r["mem_" + k] = mem(p); r["cpu_" + k] = cpu(p, 2)
-                if n == 0: shot(os.path.join(out, k + ".png"))
+                f = os.path.join(out, f"{k}{n}.png"); shot(f)
+                if k != "idle": r["bright_" + k] = bright(f)
             if k == "done": end = 0
         seen = len(lines); time.sleep(.1)
-    if n == 0: shot(os.path.join(out, "end.png"))
+    shot(os.path.join(out, f"end{n}.png"))
     if p.poll() is not None: r["exit"] = p.poll()
     for q in p.children(recursive=True) + [p] if p.is_running() else []:
         try: q.kill()
         except psutil.Error: pass
     res.append(r); print(json.dumps(r, ensure_ascii=False)); time.sleep(3)
 json.dump({"os": platform.platform(), "exe_mb": round(os.path.getsize(exe) / 1048576, 1), "runs": res}, open(os.path.join(out, "itog.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-bad = [x for x in res if "list" not in x or not x.get("ready") or x.get("errors") or "exit" in x or " с картинкой 0%" in x.get("scrollvideo", " с картинкой 0%")]
-if bad: print("не прошло:", json.dumps(bad, ensure_ascii=False)); sys.exit(1)
+bad = [f"запуск {n + 1}: {why}" for n, x in enumerate(res) for why in fails(n, x)]
+if bad: print("не прошло:", *bad, sep="\n  "); sys.exit(1)

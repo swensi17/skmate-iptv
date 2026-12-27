@@ -95,6 +95,17 @@ function place() {
 // На месте <object> от Samsung страница Chromium рисует серую заглушку.
 addEventListener("DOMContentLoaded", () => {
   const s = document.createElement("style");
-  s.textContent = 'object[type="application/avplayer"]{opacity:0}';
+  // Там, где под страницей стоит картинка (data-see), карточка с чёрным дном её не закрывает: на Samsung это делают
+  // правила data-platform="tizen". Углы скругляются цветом страницы, как на LG.
+  const card = (name, logo, radius) => `.${name}[data-see]{background:transparent!important;border-radius:0!important}
+.${name}[data-see] .${logo}{visibility:hidden}
+.${name}[data-see]::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border-radius:${radius};box-shadow:0 0 0 40px var(--page);pointer-events:none}`;
+  s.textContent = `object[type="application/avplayer"]{opacity:0}
+${card("hp-card", "hp-logo", "28px")}
+${card("gd-video", "gd-logo", "28px")}
+${card("sr-frame", "sr-frame-logo", "28px")}
+.home-3col .hp-card[data-see]::after{border-radius:22px}
+:root[data-layout="compact"] .hp-card[data-see]::after{border-radius:var(--r-card)}
+.hp-card[data-see] .hp-skeleton{opacity:0;transition:none}`;
   document.head.appendChild(s);
 });

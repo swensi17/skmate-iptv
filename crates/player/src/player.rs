@@ -16,6 +16,8 @@ const COMMON: &[(&str, &str)] = &[
     ("load-scripts", "no"),
     ("config", "no"),
     ("audio-client-name", "SkMate IPTV"),
+    // Нет звуковой карты или её вынули: канал идёт дальше без звука.
+    ("audio-fallback-to-null", "yes"),
     ("cache", "yes"),
     ("demuxer-max-bytes", "48MiB"),
     ("demuxer-max-back-bytes", "8MiB"),
