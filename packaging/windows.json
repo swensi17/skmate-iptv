@@ -1,0 +1,14 @@
+{
+  "bundle": {
+    "targets": ["nsis"],
+    "publisher": "SkMate",
+    "homepage": "https://github.com/swensi17/skmate-iptv",
+    "shortDescription": "SkMate IPTV",
+    "copyright": "GPL-3.0",
+    "resources": { "../out/libmpv-2.dll": "libmpv-2.dll", "../LICENSE": "LICENSE.txt", "../packaging/libmpv.txt": "libmpv.txt" },
+    "windows": {
+      "webviewInstallMode": { "type": "embedBootstrapper", "silent": true },
+      "nsis": { "installMode": "currentUser", "languages": ["Russian", "English"], "displayLanguageSelector": false, "installerIcon": "icons/icon.ico" }
+    }
+  }
+}

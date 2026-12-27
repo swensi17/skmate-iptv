@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=SkMate IPTV
+GenericName=IPTV
+Comment=IPTV player
+Comment[ru]=Каналы, телегид и архив из своих плейлистов
+Exec={{exec}}
+Icon={{icon}}
+Terminal=false
+Categories=AudioVideo;Video;TV;Player;
+StartupWMClass=skmate-iptv

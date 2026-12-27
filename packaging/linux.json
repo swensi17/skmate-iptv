@@ -1,0 +1,16 @@
+{
+  "productName": "skmate-iptv",
+  "bundle": {
+    "targets": ["deb", "appimage"],
+    "publisher": "SkMate",
+    "homepage": "https://github.com/swensi17/skmate-iptv",
+    "shortDescription": "IPTV: каналы, телегид, архив",
+    "longDescription": "Плейлисты M3U и Xtream, телегид, избранное, фильмы и сериалы. Картинку показывает mpv.",
+    "copyright": "GPL-3.0",
+    "category": "Video",
+    "linux": {
+      "deb": { "section": "video", "depends": ["libmpv2"], "desktopTemplate": "../packaging/skmate-iptv.desktop" },
+      "appimage": { "files": { "/usr/lib/libmpv.so.2": "/usr/lib/x86_64-linux-gnu/libmpv.so.2" } }
+    }
+  }
+}

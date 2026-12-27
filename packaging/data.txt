@@ -1,0 +1,7 @@
+В этой папке SkMate IPTV хранит плейлисты, избранное и настройки.
+Обновление: распакуйте новую версию поверх старой, папка data останется на месте.
+Без этой папки данные лежат в профиле Windows.
+
+SkMate IPTV keeps playlists, favourites and settings in this folder.
+To update, unpack the new version over the old one. The data folder stays as it is.
+Without this folder the data is kept in your Windows profile.

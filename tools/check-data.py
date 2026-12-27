@@ -1,0 +1,121 @@
+"""Проверка данных в сборке --features check: check-data.py <программа> <папка для снимков>.
+Три запуска с одной папкой data: добавить всё и закрыть окно, сверить и оборвать процесс, сверить ещё раз."""
+import gzip, http.server, json, os, shutil, subprocess, sys, threading, time, urllib.parse, zlib, psutil
+sys.stdout.reconfigure(encoding="utf-8")
+here = os.path.dirname(os.path.abspath(__file__)); exe, out = map(os.path.abspath, sys.argv[1:3]); os.makedirs(out, exist_ok=True)
+B = "http://127.0.0.1:18090"; USER, PASS = "tester", "s e&c/ret"; seen = []; H0 = int(time.time()) // 3600 * 3600
+def say(*a): print(*a, flush=True)
+stamp = lambda s: time.strftime("%Y%m%d%H%M%S +0000", time.gmtime(s))
+def guide(prefix, n, hours):
+    """Телегид по каналу за раз; у Xtream получается около 100 МБ."""
+    yield '<?xml version="1.0" encoding="UTF-8"?><tv>'
+    for i in range(1, n + 1): yield f'<channel id="{prefix}{i}"><display-name>{"Икс" if prefix == "x" else "Канал"} {i}</display-name></channel>'
+    when = [(h, stamp(H0 + h * 3600), stamp(H0 + h * 3600 + 3600)) for h in hours]
+    for i in range(1, n + 1): yield "".join(f'<programme channel="{prefix}{i}" start="{a}" stop="{b}"><title>Передача {i}-{h}</title><desc>Рассказ о том, что произойдёт в этой передаче и кто в ней участвует.</desc></programme>' for h, a, b in when)
+    yield "</tv>"
+q = urllib.parse.quote
+xlist = f'#EXTM3U\n' + "".join(f'#EXTINF:-1 tvg-id="x{i}" group-title="Группа {i % 20}",Икс {i}\n{B}/live/{q(USER)}/{q(PASS, "")}/{i}.m3u8\n' for i in range(1, 3001))
+mlist = f'#EXTM3U x-tvg-url="{B}/go/epg.xml.gz"\n' + "".join(f'#EXTINF:-1 tvg-id="c{i}" group-title="Группа {i % 40}",Канал {i}\n{B}/live/{i}.ts\n' for i in range(1, 30001))
+packed_guide = gzip.compress("".join(guide("c", 3000, range(-6, 24))).encode(), 1)
+API = {
+    "": {"user_info": {"auth": 1, "status": "Active", "max_connections": "2", "active_cons": "0"}, "server_info": {}},
+    "get_vod_categories": [{"category_id": "1", "category_name": "Боевики"}], "get_series_categories": [{"category_id": "5", "category_name": "Драмы"}],
+    "get_vod_streams": [{"stream_id": i, "name": f"Фильм {i}", "category_id": "1", "container_extension": "mp4", "added": "1700000000"} for i in range(1, 501)],
+    "get_series": [{"series_id": i, "name": f"Сериал {i}", "category_id": "5"} for i in range(1, 51)],
+    "get_series_info": {"episodes": {"1": [{"id": "9", "episode_num": 1, "title": "Серия 1", "container_extension": "mp4"}]}},
+}
+class H(http.server.BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    def log_message(self, *a): pass
+    def send(self, body, status=200, **head):
+        body = body if isinstance(body, bytes) else body.encode()
+        self.send_response(status); self.send_header("Content-Length", str(len(body)))
+        for k, v in head.items(): self.send_header(k.replace("_", "-"), v)
+        self.end_headers(); self.wfile.write(body)
+    def stream(self, parts, name, **head):
+        """Без длины, кусками; в seen попадает, дочитали ли до конца."""
+        self.send_response(200); self.send_header("Transfer-Encoding", "chunked")
+        for k, v in head.items(): self.send_header(k.replace("_", "-"), v)
+        self.end_headers(); n, t = 0, time.time()
+        try:
+            for p in parts:
+                if p: self.wfile.write(b"%x\r\n" % len(p) + p + b"\r\n"); n += len(p)
+            self.wfile.write(b"0\r\n\r\n"); how = "целиком"
+        except OSError: how = "оборвано"; self.close_connection = True
+        seen.append(f"{name} {how}"); say("сервер:", name, how, f"{n / 1e6:.1f} МБ за {time.time() - t:.1f} с")
+    def slow(self):
+        z = zlib.compressobj(1, zlib.DEFLATED, 31); b = mlist.encode(); step = len(b) // 4 + 1
+        for i in range(0, len(b), step):
+            if i: time.sleep(8)
+            yield z.compress(b[i:i + step]) + z.flush(zlib.Z_SYNC_FLUSH)
+        yield z.flush()
+    def do_GET(self):
+        u = urllib.parse.urlsplit(self.path); p, a = u.path, dict(urllib.parse.parse_qsl(u.query)); login = (a.get("username"), a.get("password")) == (USER, PASS)
+        if p.startswith("/go/"): self.send("", 302, Location="/on/" + p[4:]); return
+        if p.startswith("/on/"): self.send("", 301, Location=B + "/" + p[4:]); return
+        if p == "/echo":
+            body = self.rfile.read(int(self.headers.get("Content-Length") or 0)).decode()
+            self.send(f"{self.command} {self.headers.get('User-Agent')} {self.headers.get('Referer')} {body}"); return
+        if p == "/884": self.send("no", 884); return
+        if p == "/endless": self.stream((time.sleep(.05) or b"x" * 1000 for _ in range(2000)), "endless"); return
+        if p == "/list.m3u": self.stream(self.slow(), "list", Content_Encoding="gzip"); return
+        if p == "/epg.xml.gz": self.send(packed_guide, Content_Type="application/gzip"); seen.append("epg.gz"); return
+        if p in ("/get.php", "/xmltv.php", "/player_api.php"):
+            seen.append(f"{p} {'вход' if login else 'отказ'}")
+            if not login: self.send("", 403); return
+            if p == "/get.php": self.send(xlist, Content_Type="audio/x-mpegurl"); return
+            if p == "/xmltv.php": self.stream((x.encode() for x in guide("x", 3000, range(-24, 144))), "xmltv"); return
+            self.send(json.dumps(API.get(a.get("action", ""), []), ensure_ascii=False), Content_Type="application/json"); return
+        self.send("", 404)
+    do_POST = do_GET
+class Server(http.server.ThreadingHTTPServer):
+    daemon_threads = True
+    def handle_error(self, *a): pass
+server = Server(("127.0.0.1", 18090), H); threading.Thread(target=server.serve_forever, daemon=True).start()
+
+def shot(pid, name):
+    f = os.path.join(out, name + ".png")
+    if os.name != "nt": subprocess.run(["import", "-window", "root", f], timeout=30); return
+    import ctypes; from PIL import ImageGrab  # весь экран: только на машине GitHub, там чужих окон нет
+    ctypes.windll.user32.SetProcessDPIAware(); ImageGrab.grab().save(f)
+def close(pid):
+    """Закрыть как человек: крестиком."""
+    if os.name != "nt": subprocess.run("xdotool search --onlyvisible --pid %d windowquit %%@" % pid, shell=True); return
+    subprocess.run(["taskkill", "/PID", str(pid)], capture_output=True)
+data = os.path.join(os.path.dirname(exe), "data"); shutil.rmtree(data, ignore_errors=True); os.makedirs(data)
+bad = []; most = 0
+for run in range(3):
+    log = os.path.join(out, f"data{run}.txt"); open(log, "w").close(); end = time.time() + (480 if run == 0 else 150); n = 0; done = False
+    env = os.environ | {"SKMATE_CHECK_LOG": log, "SKMATE_CHECK_T0": str(int(time.time() * 1000)), "SKMATE_CHECK_JS": os.path.join(here, "check-data.js")}
+    p = psutil.Popen([exe], env=env, stderr=open(os.path.join(out, f"data-err{run}.txt"), "wb"))
+    while time.time() < end and p.poll() is None and not done:
+        lines = open(log, encoding="utf-8", errors="replace").read().splitlines()
+        for l in lines[n:]:
+            t, k, v = (l.split("\t") + ["", ""])[:3]; say(run, t, k, v[:700])
+            if k in ("bad", "error", "jserror"): bad.append(f"запуск {run + 1}: {k} {v}")
+            if k == "shot": shot(p.pid, v)
+            done |= k in ("done", "error")
+        n = len(lines)
+        try: most = max(most, p.memory_info().rss)
+        except psutil.Error: pass
+        time.sleep(.1)
+    if not done: bad.append(f"запуск {run + 1}: не дошёл до конца, код {p.poll()}")
+    if not done or bad: shot(p.pid, f"end{run}")
+    kids = p.children(recursive=True) if p.is_running() else []
+    if run == 0:
+        close(p.pid)
+        try: say("закрылась сама, код", p.wait(15))
+        except psutil.TimeoutExpired: bad.append("окно не закрылось")
+        if server: server.shutdown(); server.server_close(); server = None  # дальше без сети
+    for x in kids + [p]:
+        try: x.kill()
+        except psutil.Error: pass
+    time.sleep(3)
+    if any("error" in b or "не дошёл" in b for b in bad): break
+for need in ("/get.php отказ", "/get.php вход", "/xmltv.php вход", "/player_api.php вход", "list целиком", "xmltv целиком", "endless оборвано"):
+    if need not in seen: bad.append(f"сервер не видел: {need}")
+journal = open(os.path.join(data, "journal.log"), encoding="utf-8", errors="replace").read(); shutil.copy(os.path.join(data, "journal.log"), out)
+if any(x in journal for x in (PASS, q(PASS, ""), "username=")): bad.append("логин или пароль попал в журнал")
+say("память самой программы, не больше:", most >> 20, "МБ"); say("журнал:", journal[-1500:])
+if bad: say("не прошло:", *bad, sep="\n  "); sys.exit(1)
+say("всё прошло")
