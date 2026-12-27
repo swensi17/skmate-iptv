@@ -19,7 +19,7 @@ import androidx.compose.ui.platform.InspectorInfo
 import tv.own.owntv.device.Device
 import tv.own.owntv.device.DeviceKind
 
-/** A row, a heading or a card of a scrolling list, which is shown whole or not at all ([restWhole]). */
+/** A row, a heading or a card of a scrolling list, which its top edge does not cut ([restWhole]). */
 internal fun Modifier.wholePart(lines: TextLines? = null): Modifier = this then WholePartElement(lines)
 
 private data class WholePartElement(val lines: TextLines?) : ModifierNodeElement<WholePartNode>() {
@@ -59,9 +59,10 @@ private class WholePartNode(var lines: TextLines?) : Modifier.Node(), Traversabl
 }
 
 /**
- * Draws the list's resting window with whole rows only ([wholeWindow]). [rows]: the list's own rows where it knows
- * them (a lazy one), null where they are its marked parts. While it [moves] it keeps the window it had at rest
- * ([movingWindow]). On a phone, where a list is held by its rows, everything is drawn.
+ * Draws the list's resting window from a whole row on, and the next row peeking in at its foot ([wholeWindow]).
+ * [rows]: the list's own rows where it knows them (a lazy one), null where they are its marked parts.
+ * While it [moves] it keeps the window it had at rest ([movingWindow]). On a phone everything is drawn: there a list is
+ * held by its rows.
  */
 internal fun Modifier.restWhole(moves: () -> Boolean, rows: (() -> List<Strip>)?): Modifier =
     this then RestWholeElement(moves, rows)
@@ -97,15 +98,15 @@ private class RestWholeNode(var moves: () -> Boolean, var rows: (() -> List<Stri
         when {
             Device.kind == DeviceKind.PHONE -> drawContent()
             moves() -> draw(movingWindow(size.height, rested.takeIf { restedHeight == size.height }))
-            else -> draw(restingWindow(size.height).also { rested = it; restedHeight = size.height })
+            else -> draw(restingWindow(size.height, ListFoot.toPx()).also { rested = it; restedHeight = size.height })
         }
     }
 
-    private fun restingWindow(height: Float): Strip {
+    private fun restingWindow(height: Float, sliver: Float): Strip {
         val parts = parts()
         val kept = parts.filter { it.focused }.flatMap { it.strips(requireLayoutCoordinates()) }
         val all = rows?.invoke() ?: parts.flatMap { it.strips(requireLayoutCoordinates()) }
-        return wholeWindow(height, all, kept, alone = rows != null)
+        return wholeWindow(height, all, kept, alone = rows != null, sliver = sliver)
     }
 
     private fun ContentDrawScope.draw(window: Strip) {
