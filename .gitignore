@@ -1,0 +1,7 @@
+target/
+web/
+vyhod/
+*.dll
+*.7z
+*.ts
+__pycache__/

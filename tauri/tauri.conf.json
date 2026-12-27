@@ -1,0 +1,6 @@
+{
+  "productName": "proba-tauri", "version": "0.0.1", "identifier": "uz.skmate.proba",
+  "build": { "frontendDist": "../web" },
+  "app": { "withGlobalTauri": true, "windows": [], "security": { "csp": null } },
+  "bundle": { "active": true, "targets": ["nsis", "deb"], "icon": ["icons/icon.ico", "icons/icon.png"], "resources": [], "windows": { "webviewInstallMode": { "type": "downloadBootstrapper" } } }
+}

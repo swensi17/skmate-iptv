@@ -1,0 +1,12 @@
+[package]
+name = "proba-slint"
+version = "0.0.0"
+edition = "2024"
+license = "GPL-3.0-only"
+[build-dependencies]
+slint-build = "1.19"
+[dependencies]
+slint = { version = "1.19", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-femtovg", "raw-window-handle-06"] }
+raw-window-handle = "0.6"
+ureq = { version = "3", default-features = false }
+mpvlib = { path = "../mpvlib" }

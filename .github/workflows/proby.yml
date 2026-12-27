@@ -1,0 +1,89 @@
+name: Пробы
+on:
+  push:
+    branches: [ desktop-proby ]
+concurrency: { group: desktop-proby, cancel-in-progress: true }
+permissions: { contents: read }
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: lg-tizen, path: src }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: src/web/package-lock.json }
+      - run: |
+          cd src/web; npm ci; npm run build; cd apps/tv/dist; find . -name '*.map' -delete; du -sh .
+      - run: |
+          sudo apt-get update -q; sudo apt-get install -yq ffmpeg
+          ffmpeg -v error -f lavfi -i "testsrc2=s=1920x1080:r=50,noise=alls=12:allf=t" -f lavfi -i "sine=440:r=48000" -t 60 -c:v libx264 -preset veryfast -g 50 -b:v 6M -maxrate 6M -bufsize 6M -pix_fmt yuv420p -c:a aac -f mpegts hd.ts; ls -la hd.ts
+      - uses: actions/upload-artifact@v7
+        with: { name: web, path: src/web/apps/tv/dist }
+      - uses: actions/upload-artifact@v7
+        with: { name: clip, path: hd.ts }
+  win:
+    needs: web
+    runs-on: windows-latest
+    strategy: { fail-fast: false, matrix: { p: [ tauri, slint ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with: { name: web, path: web }
+      - uses: actions/download-artifact@v7
+        with: { name: clip }
+      - uses: Swatinem/rust-cache@v2
+        with: { key: "${{ matrix.p }}" }
+      - name: libmpv
+        shell: bash
+        run: |
+          get() { curl -sSfL -o m.7z "$1"; echo "$2  m.7z" | sha256sum -c; 7z x -y -o"$3" m.7z libmpv-2.dll >/dev/null; ls -la "$3"; }
+          get https://github.com/media-kit/libmpv-win32-video-cmake/releases/download/20261123/mpv-dev-x86_64-20261123-git-b0841e8c4d.7z 437191bc801cd6f9f87c24e79a7f4afd117d07f609d196184a031634bcc1dcd3 mk
+          get https://github.com/shinchiro/mpv-winbuild-cmake/releases/download/20261210/mpv-dev-x86_64-20261210-git-afd386480c.7z 9f7cb0c52e4e1297aa5ab2e33fe59273b81646a8d93b9361042d8d4c875d3af5 sh
+      - run: rustc --version; cargo build --release -p proba-${{ matrix.p }}
+      - name: Папка
+        shell: bash
+        run: |
+          mkdir -p out; cp target/release/proba-${{ matrix.p }}.exe out/; [ ${{ matrix.p }} = tauri ] && cp mk/*.dll out/ || cp sh/*.dll out/
+          7z a -mx9 out-size.7z ./out/* >/dev/null; ls -la out out-size.7z
+      - uses: actions/upload-artifact@v7
+        with: { name: "win-${{ matrix.p }}", path: out }
+      - name: Установщик
+        if: matrix.p == 'tauri'
+        shell: bash
+        run: |
+          cp mk/libmpv-2.dll tauri/; sed -i 's/"resources": \[\]/"resources": ["libmpv-2.dll"]/' tauri/tauri.conf.json
+          cargo install tauri-cli --version '^2' --locked -q; cd tauri; cargo tauri build --bundles nsis; ls -la ../target/release/bundle/nsis
+      - run: pip install -q psutil; python tools/zamer.py out/proba-${{ matrix.p }}.exe vyhod 2 hd.ts
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "zamer-win-${{ matrix.p }}", path: vyhod }
+  linux:
+    needs: web
+    runs-on: ubuntu-24.04
+    strategy: { fail-fast: false, matrix: { p: [ tauri, slint ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with: { name: web, path: web }
+      - uses: actions/download-artifact@v7
+        with: { name: clip }
+      - uses: Swatinem/rust-cache@v2
+        with: { key: "${{ matrix.p }}" }
+      - run: |
+          sudo apt-get update -q; sudo apt-get install -yq libmpv2 libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libxdo-dev libssl-dev libayatana-appindicator3-dev libfontconfig-dev libxkbcommon-dev xvfb xauth imagemagick sway grim fonts-noto-core fonts-noto-cjk openbox python3-psutil
+          cargo build --release -p proba-${{ matrix.p }}; ls -la target/release/proba-*
+      - name: X11
+        env: { PROBA_SOFT: "1" }
+        run: |
+          xvfb-run -a -s "-screen 0 1920x1080x24 +extension GLX" bash -c "openbox & sleep 1; GDK_BACKEND=x11 PROBA_FULL=1 python3 tools/zamer.py target/release/proba-${{ matrix.p }} vyhod/x11 2 hd.ts"
+      - name: Wayland
+        if: always()
+        env: { PROBA_SOFT: "1" }
+        run: |
+          export XDG_RUNTIME_DIR=$(mktemp -d) WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER_ALLOW_SOFTWARE=1
+          printf 'output HEADLESS-1 resolution 1920x1080\ndefault_border none\nxwayland disable\n' > sw.conf
+          (sway -c sw.conf > sway.log 2>&1 &) ; sleep 4; export WAYLAND_DISPLAY=$(ls $XDG_RUNTIME_DIR | grep -m1 '^wayland-[0-9]*$'); echo "$WAYLAND_DISPLAY"; tail -3 sway.log
+          env -u DISPLAY GDK_BACKEND=wayland PROBA_FULL=1 python3 tools/zamer.py target/release/proba-${{ matrix.p }} vyhod/wayland 1 hd.ts
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "zamer-linux-${{ matrix.p }}", path: vyhod }
