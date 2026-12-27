@@ -649,6 +649,9 @@
     <string name="mobile_dock">الفيديو بجانب القائمة</string>
     <string name="mobile_dock_line">تبقى القنوات ظاهرة أثناء المشاهدة</string>
     <string name="mobile_dock_empty">اختر قناة لتعمل هنا</string>
+    <string name="mobile_group_hide">إخفاء المجموعة</string>
+    <string name="mobile_groups_hide_all">إخفاء الكل</string>
+    <string name="mobile_groups_show_all">إظهار الكل</string>
     <string name="mobile_gestures">الإيماءات</string>
     <string name="mobile_gesture_tap">لمسة واحدة</string>
     <string name="mobile_gesture_double">لمسة مزدوجة</string>

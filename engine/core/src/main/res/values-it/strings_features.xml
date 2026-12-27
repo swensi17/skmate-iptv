@@ -579,6 +579,9 @@
     <string name="mobile_dock">Video accanto all\'elenco</string>
     <string name="mobile_dock_line">I canali restano visibili durante la visione</string>
     <string name="mobile_dock_empty">Scegli un canale, si vedrà qui</string>
+    <string name="mobile_group_hide">Nascondi gruppo</string>
+    <string name="mobile_groups_hide_all">Nascondi tutto</string>
+    <string name="mobile_groups_show_all">Mostra tutto</string>
     <string name="mobile_gestures">Gesti</string>
     <string name="mobile_gesture_tap">Un tocco</string>
     <string name="mobile_gesture_double">Doppio tocco</string>

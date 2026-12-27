@@ -579,6 +579,9 @@
     <string name="mobile_dock">Vidéo à côté de la liste</string>
     <string name="mobile_dock_line">Les chaînes restent visibles pendant la lecture</string>
     <string name="mobile_dock_empty">Choisissez une chaîne, elle s\'affiche ici</string>
+    <string name="mobile_group_hide">Masquer le groupe</string>
+    <string name="mobile_groups_hide_all">Tout masquer</string>
+    <string name="mobile_groups_show_all">Tout afficher</string>
     <string name="mobile_gestures">Gestes</string>
     <string name="mobile_gesture_tap">Un appui</string>
     <string name="mobile_gesture_double">Double appui</string>

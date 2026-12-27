@@ -557,6 +557,9 @@
     <string name="mobile_dock">Video naast de lijst</string>
     <string name="mobile_dock_line">De zenders blijven in beeld tijdens het kijken</string>
     <string name="mobile_dock_empty">Kies een zender, die speelt hier</string>
+    <string name="mobile_group_hide">Groep verbergen</string>
+    <string name="mobile_groups_hide_all">Alles verbergen</string>
+    <string name="mobile_groups_show_all">Alles tonen</string>
     <string name="mobile_gestures">Gebaren</string>
     <string name="mobile_gesture_tap">Eén tik</string>
     <string name="mobile_gesture_double">Dubbeltik</string>

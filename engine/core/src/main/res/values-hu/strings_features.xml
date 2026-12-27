@@ -557,6 +557,9 @@
     <string name="mobile_dock">Videó a lista mellett</string>
     <string name="mobile_dock_line">A csatornák nézés közben is látszanak</string>
     <string name="mobile_dock_empty">Válasszon csatornát, itt fog szólni</string>
+    <string name="mobile_group_hide">Csoport elrejtése</string>
+    <string name="mobile_groups_hide_all">Összes elrejtése</string>
+    <string name="mobile_groups_show_all">Összes megjelenítése</string>
     <string name="mobile_gestures">Kézmozdulatok</string>
     <string name="mobile_gesture_tap">Egy koppintás</string>
     <string name="mobile_gesture_double">Dupla koppintás</string>
