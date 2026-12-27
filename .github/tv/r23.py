@@ -764,6 +764,18 @@ def diz25():
     w=subprocess.run(['python3','.github/tv/drive.py',U+'pl.m3u'],capture_output=True,text=True); say('walk',w.returncode,w.stdout[-300:]); time.sleep(10); snap('diz-lite-in')
     fresh(U+'pl.m3u'); goto(SET); key(*[19]*15,wait=.3); snap('diz-settings'); r=to('^Дизайн'); snap('diz-row'); ok('settings: a row for the design',r); key(23,wait=4); t=texts(snap('diz-page')); ok('its page has both','Обычная версия' in t and 'Lite версия' in t,t[:300])
     key(4,wait=2); key(*[20]*20,wait=.2); snap('diz-settings-end')
+def hide25():
+    # hidden, a category gives its place to the next one: the cursor and the open list both
+    g=['Армения','Молдова','Россия','Узбекистан','Франция']; open('w/h.m3u','w',encoding='utf8').write('#EXTM3U\n'+''.join(f'#EXTINF:-1 group-title="{x}",{x} {i}\n{U}live/{k*20+i}.ts\n' for k,x in enumerate(g) for i in range(8)))
+    fresh(U+'h.m3u'); start(); answer(); snap('hide-start')
+    def menu(name):
+        key(21,wait=3); r=still_dump(); n=find(r,'^'+name+'[|]')
+        if n is None: say('no',name,texts(r)[:300]); return False
+        tap(n); time.sleep(3); key(21,wait=3); say('on',focused()); held(); r=snap('hide-menu-'+name); n=find(r,'^Скрыть')
+        if n is None: return False
+        tap(n); time.sleep(3); return True
+    for name,nxt in (('Молдова','Россия'),('Россия','Узбекистан'),('Франция','Узбекистан')):
+        m=menu(name); f=focused(); t=texts(snap('hide-after-'+name)); ok(f'{name} hidden: the cursor on {nxt}',m and f.startswith(nxt),f[:120]); key(4,wait=3); t=texts(snap('hide-list-'+name)); ok(f'and the list is of {nxt}',nxt+' 0' in t,t[:200])
 back28=back16; exit28=exit16
 still(True); sh('wm size 1920x1080; wm density 285'); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(20)
 for f in sys.argv[1].split(','): say('=====',f); part(globals()[f])
