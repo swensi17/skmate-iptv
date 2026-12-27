@@ -4,7 +4,7 @@ import http.server, json, os, select, shutil, socket, subprocess, sys, threading
 import psutil
 from PIL import Image
 sys.stdout.reconfigure(encoding="utf-8")
-exe, out, clip = (os.path.abspath(p) for p in sys.argv[1:4]); parts = sys.argv[4:] or ["efir", "obryv", "zapis"]
+exe, out, clip = (os.path.abspath(p) for p in sys.argv[1:4]); parts = sys.argv[4:] or ["efir", "obryv", "zapis"]  # ещё ugly: только углы картинки рядом со списком
 here = os.path.dirname(os.path.abspath(__file__)); os.makedirs(out, exist_ok=True)
 PORT = int(os.environ.get("SKMATE_CHECK_PORT", "18090")); B = f"http://127.0.0.1:{PORT}"
 TS = open(clip, "rb").read(); RATE = len(TS) / 40  # ролик длиной 40 секунд
@@ -151,8 +151,10 @@ def picture(name, box):
     def above(py):  # по красной полосе: левая шестая часть ролика
         got = [im.getpixel((int(x + w * p / 100), int(py))) for p in range(3, 15)] if 0 <= py < H else []
         return round(sum(red(*p) for p in got) / max(1, len(got)), 2)
+    # Скруглены ли углы: цвет ролика в самом углу значит, что страница над картинкой не нарисована.
+    square = [n for n, px, py, c in (("левый верхний", x + 2, y + 2, red), ("правый верхний", x + w - 3, y + 2, cyan)) if px < W and py < H and c(*im.getpixel((int(px), int(py))))]
     edge = max(4, w * .012)
-    return {"window": [W, H], "left": share(x + edge, red), "right": share(x + w - edge, cyan), "out_left": share(x - 4, red), "out_right": share(x + w + 4, cyan), "out_top": above(y - 4), "out_bottom": above(y + h + 4), "fits": y + h <= H + 2}
+    return {"window": [W, H], "left": share(x + edge, red), "right": share(x + w - edge, cyan), "out_left": share(x - 4, red), "out_right": share(x + w + 4, cyan), "out_top": above(y - 4), "out_bottom": above(y + h + 4), "fits": y + h <= H + 2, "square": square}
 def control(name, q):
     if name == "state": return Net.state()
     if name == "reset":

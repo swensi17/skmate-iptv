@@ -21,7 +21,7 @@
   const moves = async () => { const a = webapis.avplay.getCurrentTime(); await sleep(1500); return webapis.avplay.getCurrentTime() > a; };
   const seen = () => document.documentElement.classList.contains("video-on");
   const box = () => { const v = document.querySelector("video[data-plane]"); if (!v) return "0,0,0,0"; const r = v.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((n) => n / innerWidth).join(","); };
-  const look = async (name, what, at = box()) => { const p = await ctl("shot", { name: `${PART}-${name}`, box: at }); ok(what, p.left >= 0.7 && p.right >= 0.7 && p.fits && ![p.out_left, p.out_right, p.out_top, p.out_bottom].some((v) => v > 0.3), p); return p; };
+  const look = async (name, what, at = box()) => { const p = await ctl("shot", { name: `${PART}-${name}`, box: at }); ok(what, p.left >= 0.7 && p.right >= 0.7 && p.fits && ![p.out_left, p.out_right, p.out_top, p.out_bottom].some((v) => v > 0.3) && (Number(at.split(",")[2]) > 0.9 || !p.square.length), p); return p; };
   const report = async () => Object.fromEntries((await ctl("report")).split(" ").map((x) => x.split("=")));
   const tune = async (n) => { for (const d of String(n)) { key(d); await sleep(60); } key("Enter"); };
   const errorText = () => document.querySelector(".pv-error-title")?.innerText ?? "";
@@ -118,6 +118,18 @@
       await look("prokrutka", "картинка после прокрутки");
       s = await ctl("state");
       ok("в конце подключение одно", s.open.length === 1 && s.overlap <= 120, s);
+    },
+
+    // Страница над картинкой нарисована целиком: видны скруглённые верхние углы и значок эфира.
+    async ugly() {
+      must("предпросмотр открылся", await beside());
+      for (const n of [1, 2, 3]) { await sleep(1200); await look(`srazu-${n}`, `углы, снимок ${n}`); }
+      document.documentElement.style.opacity = "0.999"; await sleep(800);
+      await look("pererisovka", "углы после полной перерисовки страницы");
+      document.documentElement.style.opacity = ""; await sleep(800);
+      await look("posle", "углы ещё раз");
+      await ctl("size", { w: 1300, h: 740 }); await sleep(1200);
+      await look("razmer", "углы после смены размера");
     },
 
     async obryv() {

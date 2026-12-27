@@ -75,7 +75,8 @@ jobs:
           printf 'echo "== $1"; exec python3 tools/check-player.py out/skmate-iptv "vyhod/$1" ready/hd.ts $2\n' > ask.sh
           dbus-run-session -- xvfb-run -a -s "-screen 0 1600x900x24 +extension GLX" bash -c "openbox & sleep 1; GDK_BACKEND=x11 bash ask.sh x11" || bad="$bad x11"
           export WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1
-          while IFS="|" read -r name x part screen; do (
+          while IFS="|" read -r name x part screen set; do (
+            [ -z "$set" ] || export "$set"
             export XDG_RUNTIME_DIR=$(mktemp -d); mkdir -p "vyhod/$name"
             printf "output HEADLESS-1 resolution $screen\ndefault_border none\nxwayland $x\nfor_window [all] floating enable, move absolute position 0 0\n" > sway.conf
             sway -c sway.conf > "vyhod/$name/sway.log" 2>&1 & sway=$!; sleep 4
@@ -87,6 +88,9 @@ jobs:
           wayland|disable||1600x900
           xwayland|enable||1600x900
           wayland150|disable|obryv|2400x1350 scale 1.5
+          ugly|disable|ugly|1600x900
+          ugly-bez-dmabuf|disable|ugly|1600x900|WEBKIT_DISABLE_DMABUF_RENDERER=1
+          ugly-bez-sloev|disable|ugly|1600x900|WEBKIT_DISABLE_COMPOSITING_MODE=1
           SCREENS
           [ -z "$bad" ] || { echo "не прошло:$bad"; exit 1; }
       - uses: actions/upload-artifact@v7
