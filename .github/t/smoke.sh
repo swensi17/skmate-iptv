@@ -107,7 +107,7 @@ l,r=f(60,w//2-60),f(w//2+60,w-60); print('  яркость слева %d спр�
   open=0; for t in 1 2 3 4 5 6; do k 23; sleep 1.5; k 20; sleep 0.7; shot tiles$t; adb shell input tap 1144 995; sleep 9; shot try$t; dark_ && { open=1; break; }; k 4; sleep 3; [ $(adb shell dumpsys window | grep mCurrentFocus | grep -c $P) = 1 ] || { start; sleep 8; }; done
   [ $open = 1 ] && echo '  ok   мультиэкран открыт' || { bad=$((bad+1)); echo '  FAIL мультиэкран не открылся'; }
   shot grid1; halves 'одна плитка'; dump > u.txt; grep -E 'Добавить канал|Канал' u.txt | head -4
-  add(){ k 22; k 23; sleep 5; shot pick$1; k 20; k 23; sleep 10; shot grid$1; halves "две плитки $1"; }
+  add(){ k 22; k 23; sleep 5; shot pick$1; k 20; k 23; sleep 5; shot list$1; k 20; k 23; sleep 12; shot grid$1; halves "две плитки $1"; }
   echo ok > engmode; for i in $(seq 30); do sleep 10; halves "закачка $i"; adb shell "ls $D/*[4a]/libvlcjni.so" 2>/dev/null | grep -q '^/' && break; done; here; halves 'файл пришёл'; adb logcat -c
   sleep 5; add 2; echo "  плеер второй плитки: $(who)"; want 'вторая плитка на libVLC' 'open timing'; for i in 1 2 3; do sleep 8; halves "обе плитки $i"; done; shot grid3; echo "  открытий: $(views)"
  else
