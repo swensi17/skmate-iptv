@@ -35,9 +35,11 @@ def data():
             c=sqlite3.connect(f)
             for (t,) in c.execute("select name from sqlite_master where type='table' and sql not like '%VIRTUAL%'").fetchall():
                 if not re.search('fts|room_master|android_meta|sqlite_|epg_prog',t): r[t]=c.execute(f'select count(*) from "{t}"').fetchone()[0]
-        except sqlite3.Error as e: r[f]=str(e)
+        except sqlite3.Error as e: r[f]=str(e); print('  not read',f,e,os.path.getsize(f),sh(f'ls -l {D}/databases'),flush=True)
     s=adb('exec-out',f'cat {D}/files/datastore/owntv_settings.preferences_pb',out=True); print('  files',sh(f'ls -l {D}/files/datastore'),flush=True); return r,s
 def same(a,b):
+    # a slow emulator hands a file over half written: read once more before it counts
+    if not any(isinstance(n,int) for n in b[0].values()): time.sleep(5); b=data()
     lost={t:(n,b[0].get(t)) for t,n in a[0].items() if isinstance(n,int) and n>0 and (b[0].get(t) or 0)<n and 'work' not in t.lower() and 'sync' not in t.lower()}
     return not lost and b'ui_zoom_percent' in b[1] and b'live_keys' in b[1],lost
 def fresh():
