@@ -1,7 +1,10 @@
 import { packText, unpackText } from "@skmate/epg";
 import { fromB64u, newKey, openSealed, seal, toB64u } from "./pairCrypto";
-import { patiently, relayCode, relayLeave, relayWaitRaw, type RelayCode, untilCode } from "./phoneRelay";
+import { patiently, relayCode, relayWaitRaw, type RelayCode, untilCode } from "./phoneRelay";
 import { FIRST_WAY, leaveWay } from "./ways";
+
+/** A copy is larger than a question, and a home network can be slow. */
+const LEAVE_MS = 30_000;
 
 /*
  * A backup as a file on the viewer's phone and back (#5552, #5566, #5568): a copy inside the app goes with the app. The
@@ -50,7 +53,14 @@ export const copyLink = (c: RelayCode, way: "save" | "load"): string =>
   `${COPY_PAGE}?${way === "load" ? `c=${c.code}&` : ""}s=${c.way ?? FIRST_WAY.id}#${way === "save" ? `w=${c.code}.${encodeURIComponent(c.secret)}&` : ""}k=${c.key ?? ""}`;
 
 /** Leaves [text] for the phone. */
-export async function leaveCopy(c: RelayCode, text: string): Promise<void> { await relayLeave(c, await sealCopy(c, text)); }
+export async function leaveCopy(c: RelayCode, text: string): Promise<void> {
+  const payload = await sealCopy(c, text);
+  const base = `${c.plain === true && !!c.key ? "http" : "https"}://${c.base ?? FIRST_WAY.base}`;
+  const sent = fetch(`${base}/send`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: c.code, payload }) });
+  const r = await Promise.race([sent, new Promise<never>((_, no) => { setTimeout(() => no(new Error("pair 0")), LEAVE_MS); })]);
+  const said = await r.json().catch(() => null) as { ok?: boolean } | null;
+  if (r.status !== 200 || !said?.ok) throw new Error(`pair ${r.status}`);
+}
 
 /** What the window shows of the way there: the QR with the end of its life (s), null while the next one is on its way. */
 export interface CopyLook { onQr: (qr: { link: string; until: number } | null) => void; onMissed: () => void; onWrong: () => void }
