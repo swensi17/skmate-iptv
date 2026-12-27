@@ -76,7 +76,7 @@ jobs:
           nohup $ANDROID_HOME/emulator/emulator -avd ph -no-window -no-audio -no-boot-anim -no-snapshot -memory ${{ matrix.ram }} -gpu swiftshader_indirect > emu.log 2>&1 &
       - name: Run
         run: |
-          timeout 400 adb wait-for-device; for i in $(seq 200); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 20; adb root; sleep 5; adb wait-for-device; adb shell getconf PAGE_SIZE
+          timeout 400 adb wait-for-device; for i in $(seq 200); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 20; adb root; sleep 5; adb wait-for-device; adb shell getconf PAGE_SIZE || true
           adb install $(find f/${{ matrix.v }} -name '*.apk' | head -1); PLAYER=VLC python3 -u .github/p/p25.py ${{ matrix.kind }} ru dark ${{ matrix.part }} 1.0
       - uses: actions/upload-artifact@v7
         if: always()
