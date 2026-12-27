@@ -637,7 +637,6 @@
     <string name="settings_logo_source_guide">من دليل البرامج</string>
     <string name="mobile_playlist_link">رابط قائمة التشغيل</string>
     <string name="mobile_import_rest">لا تزال الأفلام والمسلسلات تُحمَّل في الخلفية. يمكنك مشاهدة القنوات الآن.</string>
-    <string name="mobile_alpha">ألفا</string>
     <string name="touch_question">هل تستخدم إصبعك؟</string>
     <string name="touch_question_line">يبدو التطبيق الآن كما على التلفاز. للّمس توجد واجهة بأزرار كبيرة وإيماءات سحب. يمكنك تغيير ذلك في الإعدادات.</string>
     <string name="touch_question_finger">للّمس</string>
