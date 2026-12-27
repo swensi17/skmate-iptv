@@ -72,7 +72,7 @@ $body
             .put("big", context.getString(R.string.companion_file_too_large))
             .put("unread", context.getString(R.string.companion_could_not_read))
             .put("sending", context.getString(R.string.companion_sending))
-            .put("loading", context.getString(R.string.common_loading))
+            .put("loading", context.getString(R.string.settings_loading))
         // "</" cannot end the script early: JSONObject writes the slash after "<" with a backslash, and this makes it sure.
         val setup = JSONObject().put("text", text).put("most", CompanionHttpProtocol.UPLOAD_BODY_LIMIT).toString().replace("</", "<\\/")
         return shell(
