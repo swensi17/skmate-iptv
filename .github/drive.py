@@ -1050,6 +1050,7 @@ def car():
         if not b: note('есть на экране: '+name,False,' | '.join(txt())[:160]); return False
         b=b[k]; at((b[0]+b[2])/2,(b[1]+b[3])/2,wait); return True
     Q='Управляете пальцем?'; R3=('Меню','Назад','Настройки')
+    def sett_(): t_=txt(); return 'Мой профиль' in t_ or 'Сменить профиль' in t_ or 'Общие настройки' in t_
     def strip_(): return all(on(x) for x in R3)
     def rail(): return bool(on('SkMate IPTV'))
     fresh_()
@@ -1085,9 +1086,9 @@ def car():
         else: key(4); time.sleep(1.5); print('   закрыто системной кнопкой',flush=True)
         back_=txt(); note('назад из: '+l[:28],len(set(back_)&set(was))>=min(4,len(set(was))-1),' | '.join(back_)[:140])
         if 'Мой профиль' not in back_ and not strip_(): key(4); time.sleep(1)
-        if not [x for x in back_ if x in T0[4:]]: hit('Настройки',3); (hit('Настройки',3) if 'Мой профиль' not in txt() else None)
-    [hit('Настройки',3) for _ in range(2) if 'Мой профиль' in txt()]
-    shot('c-closed',False); note('«Настройки» ещё раз закрывает','Мой профиль' not in txt() and bool(on('Ваши каналы')),' | '.join(txt())[:160])
+        if not [x for x in back_ if x in T0[4:]]: hit('Настройки',3); (hit('Настройки',3) if not sett_() else None)
+    [hit('Настройки',3) for _ in range(2) if sett_()]
+    shot('c-closed',False); note('«Настройки» ещё раз закрывает',not sett_() and bool(on('Ваши каналы')),' | '.join(txt())[:160])
     r=[x for x in nodes() if x[0].startswith(('Первый','Россия')) and x[2][0]<w*.5]
     if r:
         b=r[0][2]; X,Y_=(b[0]+b[2])/2,(b[1]+b[3])/2
@@ -1101,7 +1102,7 @@ def car():
         at(w*.5,h*.45,1); shot('c-full',False); note('канал во весь экран',not on('Ваши каналы')); at(w*.5,h*.45,6); shot('c-full-later',False)
         pill(1); shot('c-list',False); note('«Назад» поверх канала возвращает к списку',bool(on('Ваши каналы')),' | '.join(txt())[:100])
         at(X,Y_,8); at(X,Y_,8) if on('Ваши каналы') else None
-        pill(2); shot('c-full-settings',False); note('«Настройки» поверх канала открывает настройки','Мой профиль' in txt(),' | '.join(txt())[:100]); hit('Настройки',5); shot('c-full-settings-out',False); note('настройки закрылись, канал не потерян','Мой профиль' not in txt(),' | '.join(txt())[:100]); note('канал идёт после настроек',moving(1))
+        pill(2); shot('c-full-settings',False); note('«Настройки» поверх канала открывает настройки',sett_(),' | '.join(txt())[:100]); hit('Настройки',5); shot('c-full-settings-out',False); note('настройки закрылись, канал не потерян',not sett_(),' | '.join(txt())[:100]); note('канал идёт после настроек',moving(1))
         pill(0); shot('c-full-menu',False); print('меню поверх канала',txt()[:14],flush=True); pill(1); print('после',txt()[:12],flush=True)
         for _ in range(3):
             if on('Ваши каналы'): break
@@ -1239,16 +1240,25 @@ def tvframe():
             m_=[x for x in words_() if x.startswith('Мультиэкран')]; click(m_[0],3) if m_ else None; print('мультиэкран, страница',words_()[-14:],flush=True); shot('v-multi-set',False)
             m_=[x for x in words_() if x.startswith('Мультиэкран')]; click('Мультиэкран' if 'Мультиэкран' in m_ else m_[-1],3) if m_ else None; shot('v-multi-set2',False)
             for _ in range(4):
-                if 'Мой профиль' not in words_() and row_('Рама 1080'): break
+                t_=words_(); print('закрываю',[x for x in t_ if not x.startswith('Рама')][-9:],flush=True)
+                if not {'Мой профиль','Сменить профиль','Общие настройки','Мультиэкран','Записи','Мультиэкран и запись'}&set(t_) and row_('Рама 1080'): break
                 key(4); time.sleep(2)
             print('после включения',words_()[:12],flush=True)
         b=row_('Рама 1080')
         if b:
             X,Y_=(b[0]+b[2])/2,(b[1]+b[3])/2; at(X,Y_,8)
             if not full(): at(X,Y_,8)
-            key(23); time.sleep(1.5)
-            if click(S['multiview_button'],6) or (key(20) or click(S['multiview_button'],6)):
-                rec(who,'мультиэкран один'); click(S['multiview_add_channel'],4); shot('v-multi-add',False); byf=S['multiview_add_channel'] not in words_(); note(who+': окно мультиэкрана выбирается пальцем',byf,' | '.join(words_()[:12]))
+            note(who+': канал для мультиэкрана открыт',full()); shot('v-before-multi',False)
+            def openmv():
+                for _ in range(4):
+                    key(23); time.sleep(1)
+                    if click(S['multiview_button'],6): return True
+                    key(20); time.sleep(.5)
+                    if click(S['multiview_button'],6): return True
+                    time.sleep(6)
+                return False
+            if openmv():
+                rec(who,'мультиэкран один'); click(S['multiview_add_channel'],4); shot('v-multi-add',False); byf='Категории' in words_(); note(who+': окно мультиэкрана выбирается пальцем',byf,' | '.join(words_()[:12]))
                 if not byf: key(22,23); time.sleep(4); shot('v-multi-add2',False)
                 for _ in range(16):
                     if 'Рама' in words_() or 'Рама 720' in words_(): break
