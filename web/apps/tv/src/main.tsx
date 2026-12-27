@@ -12,6 +12,7 @@ import { installEdges, isCompact, fitStage, installHaptics, installLayout, insta
 import { detectPlatform, registerRemoteKeys } from "./platform";
 import { installAndroidBack } from "./platform/android";
 import { installWebBack } from "./platform/webBack";
+import { plainAddress, takeCarried } from "./platform/msxPlain";
 import { installVideoPlane } from "./platform/videoPlane";
 import { installDiag } from "./platform/diag";
 import { loadLanguage } from "./i18n";
@@ -67,9 +68,13 @@ const language = () => loadLanguage(load().language);
 /** The linked stylesheet is in (the legacy build carries no second copy of it): the first frame is never drawn bare. */
 const stylesheetReady = () => Promise.all(Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')).map((l) => (l.sheet ? undefined
   : new Promise<void>((done) => { l.addEventListener("load", () => done()); l.addEventListener("error", () => done()); setTimeout(done, 5000); })))).then(() => undefined);
+// In MSX over https most channels cannot play: on to the http address, with what is set up here.
+try { takeCarried(window); } catch { /* storage off */ }
+const plain = plainAddress(window);
+if (plain) location.replace(plain);
 // A cleared cache is finished first: the guide database can only be deleted before anything opens it. A TV that lost
 // localStorage (switched off at the wall) gets the viewer's data back from its copy and starts again with it.
-void restoreKept().then((back) => {
+if (!plain) void restoreKept().then((back) => {
   if (back) { location.reload(); return; }
   installKeep();
   watchShellStore();
