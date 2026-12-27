@@ -34,6 +34,16 @@ internal fun wholeWindow(
     return if (shown && window.bottom > window.top) window else all
 }
 
+/**
+ * What a list draws while it moves: the window it [rested] in. Drawn whole, a held key brought one more row in at the
+ * top and at the bottom, and they went again as it stopped. A list of a few large cards, where a cut one leaves much
+ * of the window empty, is drawn whole all the same; so is one that has not rested yet.
+ */
+internal fun movingWindow(height: Float, rested: Strip?): Strip {
+    val most = height * MOST_HIDDEN
+    return rested?.takeIf { it.top <= most && height - it.bottom <= most } ?: Strip(0f, height)
+}
+
 /** Moves a line out of the row it crosses, and again while it crosses another beside it. */
 private fun settle(from: Float, next: (Float) -> Float?): Float {
     var line = from
@@ -42,3 +52,6 @@ private fun settle(from: Float, next: (Float) -> Float?): Float {
 }
 
 private const val MOST_BESIDE = 8
+
+/** The part of the window that may stay empty at either end of a moving list: less than a row of six. */
+private const val MOST_HIDDEN = 1f / 6
