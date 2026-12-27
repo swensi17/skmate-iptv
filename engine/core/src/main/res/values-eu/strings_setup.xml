@@ -5,7 +5,6 @@
     <string name="setup_from_device">Lokala</string>
     <string name="setup_from_phone">Urrutikoa</string>
     <string name="setup_send_from_phone">Bidali beste gailu batetik</string>
-    <string name="setup_phone_background_description">Wi-Fi sare berean dagoen beste gailu batean — telefonoa, tableta edo ordenagailua — eskaneatu QRa (edo ireki URLa eta idatzi PINa) eta bidali argazki bat. Berehala bihurtzen da atzealdea.</string>
     <string name="setup_opening_server">Zerbitzaria irekitzen…</string>
     <string name="setup_enter_pin_browser">Idatzi PIN hau nabigatzailean</string>
     <string name="setup_open_url">Edo ireki URL hau</string>
@@ -87,7 +86,6 @@
     <string name="setup_continue">Jarraitu</string>
     <string name="setup_import_failed">Inportazioak huts egin du</string>
     <string name="setup_try_again_caps">Saiatu berriro</string>
-    <string name="setup_opening">Irekitzen…</string>
     <string name="setup_add_source">Gehitu iturburu bat</string>
     <string name="setup_edit_source">Editatu iturburua</string>
     <string name="setup_edit_source_description">Eguneratu iturburu honen datuak, edo aldatu bere freskatze automatikoaren ezarpena.</string>
@@ -157,7 +155,7 @@
     <string name="setup_mag254">MAG254</string>
     <string name="setup_mag270">MAG270</string>
     <string name="setup_mag420">MAG420</string>
-    <string name="companion_pin_page_title">SkMate IPTV — Idatzi PINa</string>
+    <string name="companion_pin_page_title">Idatzi PINa</string>
     <string name="companion_pin_heading">Idatzi PINa</string>
     <string name="companion_pin_description">Idatzi zure telebistan agertzen den 6 digituko PINa jarraitzeko.</string>
     <string name="companion_pin_placeholder">••••••</string>
@@ -172,14 +170,13 @@
     <string name="companion_open_subtitles_description">Hasi saioa OpenSubtitles-en zure telebistarako. Gehitu zure API datu propioak behean baldin badituzu soilik.</string>
     <string name="companion_service_config_sent">Konexio-datuak zure telebistan daude zain orain. Berrikusi eta gorde bertan.</string>
     <string name="companion_service_config_again">Bidali beste konexio-datu batzuk</string>
-    <string name="companion_add_page_title">SkMate IPTV — Gehitu iturburua</string>
+    <string name="companion_add_page_title">Gehitu iturburua</string>
     <string name="companion_add_heading">Gehitu iturburu bat</string>
-    <string name="companion_add_description">Bete iturburu bat eta sakatu Bidali. Telebistan agertzen da — hartu urrutiko agintea eta sakatu Hasi inportazioa bertan prest zaudenean.</string>
     <string name="companion_default_playlist">Erreprodukzio-zerrenda lehenetsia</string>
     <string name="companion_send_to_tv">Bidali telebistara</string>
     <string name="companion_sync_xtream_hint">Zer sinkronizatu — Orain lehenik inportatzen da, Geroago atzeko planoan sinkronizatzen da, Desaktibatuta inoiz ez da eskuratzen.</string>
     <string name="companion_sync_stalker_hint">Zer sinkronizatu — Zuzenekoak Orain lehenesten du; Filmak/Telesailak Geroago lehenesten dute (Stalker VOD motela da).</string>
-    <string name="companion_saved_page_title">SkMate IPTV — Bidalita</string>
+    <string name="companion_saved_page_title">Bidalita</string>
     <string name="companion_saved_heading">Zure telebistara bidali da ✓</string>
     <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> telebistaren Gehitu iturburua pantailan dago orain. Egiaztatu datuak bertan eta sakatu Hasi inportazioa urrutiko agintean.</string>
     <string name="companion_saved_send_another">Bidali beste iturburu bat</string>
@@ -187,9 +184,8 @@
     <string name="companion_saved_backup_link">Bidali beste fitxategi bat</string>
     <string name="companion_saved_image_body">Zure irudia telebistaren atzealdea da orain.</string>
     <string name="companion_saved_image_link">Bidali beste irudi bat</string>
-    <string name="companion_backup_page_title">SkMate IPTV — Leheneratu babeskopia</string>
+    <string name="companion_backup_page_title">Leheneratu babeskopia</string>
     <string name="companion_backup_heading">Leheneratu babeskopia bat</string>
-    <string name="companion_backup_description">Aukeratu SkMate IPTV babeskopia-fitxategi bat (.own, edo .json zaharrago bat) eta sakatu Bidali. Telebistara transferitzen da — hartu urrutiko agintea eta aukeratu bertan zer leheneratu.</string>
     <string name="companion_backup_file">Babeskopia-fitxategia</string>
     <string name="companion_choose_backup">Aukeratu babeskopia-fitxategi bat lehenik.</string>
     <string name="companion_playlist_file">Edo igo erreprodukzio-zerrendaren fitxategi bat</string>
@@ -198,15 +194,13 @@
     <string name="companion_upload_failed">Igoerak huts egin du (HTTP <xliff:g id="status">%1$d</xliff:g>). Egiaztatu PINa eta saiatu berriro.</string>
     <string name="companion_could_not_reach">Ezin izan da telebista atzitu. Jarraitu Wi-Fi sare berean eta saiatu berriro.</string>
     <string name="companion_could_not_read">Ezin izan da fitxategi hori irakurri.</string>
-    <string name="companion_image_page_title">SkMate IPTV — Atzealdeko irudia</string>
+    <string name="companion_image_page_title">Atzealdeko irudia</string>
     <string name="companion_image_heading">Bidali atzealdeko irudi bat</string>
-    <string name="companion_image_description">Aukeratu argazki bat (JPG, PNG edo WebP) eta sakatu Bidali. Telebistaren interfazearen atzeko irudia bihurtzen da.</string>
     <string name="companion_image_file">Irudi-fitxategia</string>
     <string name="companion_choose_image">Aukeratu irudi bat lehenik.</string>
     <string name="companion_image_too_large">Irudi hori handiegia da (gehienez 25 MB).</string>
-    <string name="companion_download_page_title">SkMate IPTV — Deskargatu babeskopia</string>
+    <string name="companion_download_page_title">Deskargatu babeskopia</string>
     <string name="companion_download_heading">Deskargatu zure babeskopia</string>
-    <string name="companion_download_description">Zure telebistak SkMate IPTV babeskopia-fitxategi bat prestatu du. Sakatu botoia gailu honetan gordetzeko (owntv-backup.own). Gorde leku seguru batean — geroago leheneratu dezakezu.</string>
     <string name="companion_download_backup">Deskargatu babeskopia</string>
     <string name="companion_error_bad_request">Eskaera okerra</string>
     <string name="companion_error_body_too_large">Eskaeraren gorputza handiegia da.</string>
@@ -275,7 +269,6 @@
     <string name="sync_error_rate_limited">Eskaera gehiegi zerbitzari honi. Geroago saiatzeko eskatzen du.</string>
     <string name="setup_error_secure">Ezin izan da konexio segurua ezarri zerbitzariarekin. Egiaztatu gailu honen data eta ordua</string>
     <string name="remote_lan_scan">Konektatu telefonoa gailu honen Wi-Fi berera eta eskaneatu kodea. Ez da internetik behar.</string>
-    <string name="remote_lan_by_hand">Kamerarik ez? Ireki <xliff:g id="address">%1$s</xliff:g> eta idatzi <xliff:g id="pin">%2$s</xliff:g> PINa</string>
     <string name="remote_lan_expired">Kodea iraungi da. Hartu berri bat.</string>
     <string name="remote_other_network">Telefonoa beste sare batean</string>
     <string name="remote_same_network">Telefonoa sare berean</string>

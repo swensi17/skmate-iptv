@@ -48,7 +48,6 @@ fun RemoteBackupRestoreScreen(
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = onBack,
         title = stringResource(R.string.settings_restore_remote_title),
-        body = stringResource(R.string.settings_restore_remote_description),
         width = 980.mpx,
         modifier = modifier,
         buttons = {
@@ -81,7 +80,6 @@ fun RemoteBackupExportScreen(
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = onBack,
         title = stringResource(R.string.settings_download_remote_title),
-        body = stringResource(R.string.settings_download_remote_description),
         width = 980.mpx,
         modifier = modifier,
         buttons = {
