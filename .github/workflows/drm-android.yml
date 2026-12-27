@@ -69,6 +69,7 @@ jobs:
         with: { name: apk, path: f, retention-days: 1 }
   smoke:
     needs: apk
+    if: ${{ !contains(github.event.head_commit.message, 'только окна') }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy: { fail-fast: false, matrix: { include: [ { api: 28, part: main }, { api: 28, part: update } ] } }
@@ -116,6 +117,7 @@ jobs:
         with: { name: "qr-${{ matrix.api }}", path: out }
   phonenew:
     needs: apk
+    if: ${{ !contains(github.event.head_commit.message, 'только окна') }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy:
@@ -162,7 +164,7 @@ jobs:
         with: { name: "new-${{ matrix.d.k }}-${{ matrix.d.l }}-${{ matrix.d.api }}-${{ matrix.p }}${{ matrix.d.old && '-old' }}${{ matrix.d.rel && '-rel' }}", path: "out/*" }
   tv:
     needs: apk
-    if: ${{ !contains(github.event.head_commit.message, 'без экрана') && !cancelled() }}
+    if: ${{ !contains(github.event.head_commit.message, 'только окна') && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 110
     strategy: { fail-fast: false, max-parallel: 14, matrix: { v: [ m-onair, m-backarch ] } }
