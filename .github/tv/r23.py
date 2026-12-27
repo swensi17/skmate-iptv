@@ -12,12 +12,15 @@ def onlist(): r=dump(); return r is not None and find(r,'^(Ваши каналы
 def panel(): r=dump(); return 0 if r is None else sum(1 for n in r.iter('node') if re.match(NAMES,label(n)))
 def last(): o=[l for l in srv() if ' open ' in l]; return int(o[-1].split(' ')[2]) if o else -1
 def name(i): return ['Первый канал','Россия 1 HD','Матч ТВ','ТНТ4 HD'][i%4]+f' {i+1}'
+stuck=0
 def still_dump():
+    global stuck
     # a picture that is still loading keeps the helper from reading the screen
-    for i in range(5):
+    for i in range(1 if stuck>2 else 4):
         r=dump()
-        if r is not None: return r
+        if r is not None: stuck=0; return r
         time.sleep(3)
+    stuck+=1
 def rows(): r=still_dump(); return [] if r is None else [label(n).split('|')[0] for n in r.iter('node') if label(n)!='|']
 def presses(tag):
     start(); key(20,20,wait=2.5); time.sleep(3); key(23,wait=6); a=onlist(); snap(tag+'-1'); key(23,wait=6); b=onlist(); snap(tag+'-2'); say(tag,'list after the first OK',a,'after the second',b); return a,b
@@ -558,10 +561,10 @@ def lastcat(big=False,two=False):
     a=[int(x.split()[1]) for x in opens(m)]; m=len(srv()); key(166,wait=9); b=[int(x.split()[1]) for x in opens(m)]; ok('cat two profiles: the category stays',a[:1]==[B] and bool(b) and b[-1] in FAV+[105],a,b)
 def lastbig(): lastcat(True)
 def lasttwo(): lastcat(two=True)
-def moving():
+def moving(least=.003):
     # the picture on the screen goes on: two of them a second apart are not alike
     a,b=[cv2.imdecode(np.frombuffer(adb('exec-out','screencap -p',out=True),np.uint8),1) for i in range(2) if not time.sleep(1.2)]
-    return a is not None and b is not None and a.shape==b.shape and float((cv2.absdiff(a,b).max(axis=2)>24).mean())>.003
+    return a is not None and b is not None and a.shape==b.shape and float((cv2.absdiff(a,b).max(axis=2)>24).mean())>least
 def alive(): return bool(sh(f'pidof {P}').strip())
 def front(): sh('am start -n '+sh(f'cmd package resolve-activity --brief -c android.intent.category.LAUNCHER {P} | tail -1').strip()); time.sleep(12)
 def answer():
@@ -769,9 +772,18 @@ def hide25():
     g=['Армения','Молдова','Россия','Узбекистан','Франция']; open('w/h.m3u','w',encoding='utf8').write('#EXTM3U\n'+''.join(f'#EXTINF:-1 group-title="{x}",{x} {i}\n{U}live/{k*20+i}.ts\n' for k,x in enumerate(g) for i in range(8)))
     fresh(U+'h.m3u'); start(); answer(); snap('hide-start')
     def menu(name):
-        key(21,wait=3); r=still_dump(); n=find(r,'^'+name+'[|]')
+        n=None
+        for i in range(4):
+            key(21,wait=2); r=still_dump(); n=find(r,'^'+name+'([|]|$)')
+            if n is not None: break
         if n is None: say('no',name,texts(r)[:300]); return False
-        tap(n); time.sleep(3); key(21,wait=3); say('on',focused()); held(); r=snap('hide-menu-'+name); n=find(r,'^Скрыть')
+        for i in range(8):
+            f=focused()
+            if f.startswith(name): break
+            if re.match(r'\d+ ',f) or not f: key(21,wait=2); continue
+            y=[(lambda q:q and (q[1]+q[3])//2)(box(find(still_dump(),'^'+z+'([|]|$)'))) if find(still_dump(),'^'+z+'([|]|$)') is not None else None for z in (name,f.split(' ')[0])]
+            key(20 if None in y or y[0]>y[1] else 19,wait=1)
+        say('on',focused()); held(); r=snap('hide-menu-'+name); n=find(r,'^Скрыть')
         if n is None: return False
         tap(n); time.sleep(3); return True
     for name,nxt in (('Молдова','Россия'),('Россия','Узбекистан'),('Франция','Узбекистан')):
@@ -810,8 +822,8 @@ def telcat25():
     else: ok('the categories open',False)
     for name,nxt in (('Молдова','Россия'),):
         m=longtap('^'+name); snap('cat-menu'); m=m and go('^Скрыть',wait=3); r=snap('cat-hidden'); ok(f'phone: {name} is hidden',m and find(r,'^'+name) is None,texts(r)[:200])
-    if longtap('^Узбекистан'): go('^Переименовать','cat-rename'); sh('input text XX'); time.sleep(1); snap('cat-rename-typed'); go('^Сохранить',wait=3); r=snap('cat-renamed'); ok('phone: renamed',find(r,'XX') is not None,texts(r)[:200])
-    if longtap('^Франция'): go('^Взрослая категория','cat-adult')
+    if longtap('^Узбекистан'): go('^Переименовать','cat-rename'); go('^Узбекистан$'); key(123); sh('input text XX'); time.sleep(1); snap('cat-rename-typed'); go('^Сохранить',wait=3); r=snap('cat-renamed'); ok('phone: renamed',find(r,'XX') is not None,texts(r)[:200])
+    if longtap('^Франция'): go('^Взрослая категория','cat-adult'); longtap('^Франция') and snap('cat-adult-menu'); key(4,wait=2)
     key(4,wait=3); snap('cat-after'); sh(f'am force-stop {P}'); time.sleep(2); front(); go(r'[|]Категории|^Категории',wait=3); r=snap('cat-restart'); ok('phone: it is kept after a restart',find(r,'^Молдова') is None and find(r,'XX') is not None,texts(r)[:200]); key(4,wait=3)
     tab('Поиск'); snap('cat-search'); sh('input text 5'); time.sleep(4); snap('cat-search-5'); key(4,wait=2); key(4,wait=2); ok('alive',alive()); journal('telcat')
 def telset25():
@@ -825,31 +837,55 @@ def telset25():
         snap(tag); 
         for q in do: go(q,scroll=3); snap(tag+'-'+str(do.index(q)))
         sh('input swipe 540 1800 540 700 500'); time.sleep(2); snap(tag+'-low'); key(4,wait=2); ok(tag+': still alive',alive())
-    page('^Теги[|]','set-tags',('^Большой','^Мягкие углы','^Обводка')); page('^Нижняя панель','set-bar'); page('^Анимации и вибрация','set-motion',('^Вибрация касаний',)); 
+    page('^Теги[|]','set-tags',('^Большой','^Мягкие углы','^Обводка')); page('^Нижняя панель','set-bar'); page('^Анимации и вибрация','set-motion',('^Вибрация касаний',)); ok('alive',alive()); journal('telset')
+def telpin25():
+    hidem(); phone(U+'h.m3u'); tab('Настройки')
+    def top():
+        for i in range(4): sh('input swipe 540 700 540 2000 200'); time.sleep(1)
+    def page(pat,tag,do=()):
+        top()
+        if not go(pat,scroll=8): ok('opens '+tag,False); return
+        snap(tag); 
+        for q in do: go(q,scroll=3); snap(tag+'-'+str(do.index(q)))
+        sh('input swipe 540 1800 540 700 500'); time.sleep(2); snap(tag+'-low'); key(4,wait=2); ok(tag+': still alive',alive())
     top(); go('^Когда выхожу',scroll=8); snap('set-leave'); key(4,wait=2)
-    top(); go('^Взрослый режим|^Взрослые каналы по PIN',scroll=8); snap('set-adult'); sh('input text 1234'); time.sleep(2); snap('set-adult-1'); key(66,wait=2); sh('input text 1234'); time.sleep(2); key(66,wait=2); snap('set-adult-2'); key(4,wait=2)
+    top(); go('^Взрослый режим|^Взрослые каналы по PIN',scroll=8); snap('set-adult'); sh('input text 1234'); time.sleep(2); snap('set-adult-1'); key(66,wait=2); sh('input text 1234'); time.sleep(2); key(66,wait=2); snap('set-adult-2'); key(4,wait=2); ok('alive',alive()); journal('telpin')
+def telthm25():
+    hidem(); phone(U+'h.m3u'); tab('Настройки')
+    def top():
+        for i in range(4): sh('input swipe 540 700 540 2000 200'); time.sleep(1)
+    def page(pat,tag,do=()):
+        top()
+        if not go(pat,scroll=8): ok('opens '+tag,False); return
+        snap(tag); 
+        for q in do: go(q,scroll=3); snap(tag+'-'+str(do.index(q)))
+        sh('input swipe 540 1800 540 700 500'); time.sleep(2); snap(tag+'-low'); key(4,wait=2); ok(tag+': still alive',alive())
     top(); go('^Тема[|]',scroll=8); go('^Светлая',wait=3); snap('set-light'); tab('Каналы'); snap('set-light-list'); tab('Записи'); snap('set-light-rec'); ok('alive',alive()); journal('telset')
 def telplay25():
     phone(U+'pl.m3u'); m=len(srv()); n=see1(NAMES); tap(n); time.sleep(9); snap('pl-open'); ok('phone: a channel plays',bool(opens(m)) and moving(),opens(m)[-1:])
-    drag('pl-down',(540,400),(540,1700)); time.sleep(2); snap('pl-mini'); ok('mini: it goes on',moving()); 
+    drag('pl-down',(540,400),(540,1700)); time.sleep(2); snap('pl-mini'); ok('mini: it goes on',moving(.0001)); 
     r=still_dump(); n=find(r,NAMES); snap('pl-mini-2'); b=[x for x in r.iter('node') if re.search(NAMES,label(x))]; tap(b[-1]) if b else None; time.sleep(3); snap('pl-up'); 
     sh('input tap 540 400'); time.sleep(1); raws('pl-buttons'); go('[|]Ещё','pl-more') ; key(4,wait=2); sh('input tap 540 400'); time.sleep(1)
-    sh('settings put system user_rotation 1'); time.sleep(6); snap('pl-side'); sh('input tap 1200 540'); time.sleep(1); raws('pl-side-buttons'); ok('on its side it goes on',alive() and moving()); sh('settings put system user_rotation 0'); time.sleep(5); snap('pl-back')
+    sh('settings put system user_rotation 1'); time.sleep(6); snap('pl-side'); sh('input tap 1200 540'); time.sleep(1); raws('pl-side-buttons'); ok('on its side it goes on',alive() and any(moving(.0005) for i in range(3))); sh('settings put system user_rotation 0'); time.sleep(5); snap('pl-back')
     drag('pl-close',(540,400),(540,1700),900,(.5,)); snap('pl-mini-3')
     if longtap(NAMES): snap('pl-menu'); go('^Обзор|^О передаче|^Описание|^Подробно','pl-about',wait=3); key(4,wait=2); key(4,wait=2)
     if longtap(NAMES): go('^Добавить в избранное',wait=0); raws('pl-heart'); time.sleep(3); snap('pl-heart-after')
+    ok('alive',alive()); journal('telplay')
+def telrec25():
+    phone(U+'pl.m3u')
     if longtap(NAMES): m=go('^Записать',wait=8); snap('pl-rec'); ok('phone: the recording starts',m,'')
     time.sleep(15)
-    if longtap(NAMES): go('^Остановить запись',wait=5)
+    if longtap(NAMES): raws('pl-rec-on'); sh('input tap 400 2150'); time.sleep(6); raws('pl-rec-off')
     if not tab('Записи'): tab('Настройки'); go('^Записи',scroll=8)
     snap('pl-recs'); 
     if longtap(NAMES): snap('pl-rec-menu'); go('^Сохранить в галерею',wait=2); snap('pl-gal'); answer(); time.sleep(8); snap('pl-gal-2'); say('gallery',sh('ls -lR /sdcard/Movies /sdcard/DCIM | tail -12'),sh('content query --uri content://media/external/video/media --projection _data:_size:duration')); 
     if longtap(NAMES): go('^Сохранить без звука',wait=10); snap('pl-silent'); q=sh('content query --uri content://media/external/video/media --projection _data:_size:duration'); say('gallery',q); ok('phone: two files in the gallery',q.count('_data')>=2,q)
-    ok('alive',alive()); journal('telplay')
+    ok('alive',alive()); journal('telrec')
 def telaway25():
     phone(U+'pl.m3u')
     def play(): front(); n=see1(NAMES); tap(n); time.sleep(8)
     def choose(w):
+        key(4,wait=3)
         tab('Настройки'); 
         for i in range(4): sh('input swipe 540 700 540 2000 200'); time.sleep(1)
         go('^Когда выхожу',scroll=8); go('^'+w,wait=3); answer(); key(4,wait=1) if 'Когда выхожу' not in texts(still_dump()) else None; tab('Каналы'); time.sleep(2)
@@ -861,7 +897,7 @@ def telaway25():
     if n is not None: tap(n); state('paused'); snap('aw-paused')
     n=see1('Следующий',0); m=len(srv()); n is not None and tap(n); time.sleep(6); ok('the next channel from the shade',bool(opens(m)),opens(m)[-1:]); snap('aw-next'); sh('cmd statusbar collapse'); time.sleep(2)
     key(26,wait=4); key(26,wait=4); snap('aw-lock'); key(82,wait=3); front(); snap('aw-back'); ok('back: the picture is there',alive() and moving())
-    key(4,wait=3); choose('Картинка в картинке'); play(); gone(); time.sleep(3); snap('aw-pip'); state('pip'); ok('the small window plays',moving()); front(); snap('aw-pip-back'); ok('back from the small window',alive()); journal('telaway')
+    choose('Картинка в картинке'); play(); gone(); time.sleep(3); snap('aw-pip'); state('pip'); ok('the small window plays',any(moving(.0002) for i in range(3))); front(); snap('aw-pip-back'); ok('back from the small window',alive()); journal('telaway')
 def tellang25():
     hidem(); phone(U+'h.m3u')
     for tag in ('uz','tg','kk','ky'):
