@@ -1077,6 +1077,10 @@
     <!-- Translators: Under the choice of the live TV player on a phone, while its VLC part is still on the way. -->
     <string name="mobile_vlc_loading">VLC is downloading, <xliff:g id="percent" example="42">%1$d</xliff:g>%%. Until then the system player is used</string>
     <string name="mobile_vlc_absent">VLC could not be downloaded, the system player is used</string>
+    <!-- Translators: A tablet setting: the playing channel stands in a small picture next to the list. The last line is shown in that place while nothing plays. -->
+    <string name="mobile_dock">Video beside the list</string>
+    <string name="mobile_dock_line">The channels stay in sight while one plays</string>
+    <string name="mobile_dock_empty">Pick a channel, it plays here</string>
     <string name="mobile_gestures">Gestures</string>
     <string name="mobile_gesture_tap">Single tap</string>
     <string name="mobile_gesture_double">Double tap</string>

@@ -3,7 +3,7 @@ import subprocess,re,sys,time,glob,os,json
 import xml.etree.ElementTree as ET
 from PIL import Image
 kind,lang,theme,part=sys.argv[1:5]; FONT=float(sys.argv[5]) if len(sys.argv)>5 else 1.0; OLD=len(sys.argv)>6 and bool(sys.argv[6])
-SIZE={'small':('720x1280','320'),'normal':('1080x2340','420'),'tablet':('1600x2560','320'),'plain':('1080x1920','420'),'wide':('1080x2400','480'),'car600':('600x1024','160'),'car720':('720x1280','213'),'carlow':('720x1920','240'),'carbig':('1200x2000','240')}[kind]
+SIZE={'small':('720x1280','320'),'normal':('1080x2340','420'),'tablet':('1600x2560','320'),'tab800':('800x1280','160'),'tab600':('600x960','160'),'plain':('1080x1920','420'),'wide':('1080x2400','480'),'car600':('600x1024','160'),'car720':('720x1280','213'),'carlow':('720x1920','240'),'carbig':('1200x2000','240')}[kind]
 LAND=part in ('V','C','M') or (part=='W' and kind!='normal')
 if LAND: SIZE=(lambda q:('x'.join(q[0].split('x')[::-1]),q[1]))(SIZE)
 os.makedirs('out',exist_ok=True); n=0; P='uz.skmate.iptv'; notes=[]
@@ -1278,6 +1278,58 @@ def tvframe():
         d=max(max(abs(p-q) for p,q in zip(x[:4]+tuple(x[4]),y[:4]+tuple(y[4]))) for x,y in zip(a,b)); bad+=d>2; print('СВЕРКА','да ' if d<=2 else 'НЕТ',where,'разница',d,flush=True)
         if d>2: notes.append(f'шаг: {where}: VLC и системный расходятся на {d}')
     print('ИТОГ сверено, разошлось',bad,flush=True)
+def tablets():
+    """Окошко рядом со списком: касания, поворот, размер окна, разделы. Поток не открывается заново."""
+    A,B,C_='Матч ТВ 3','Россия 1 HD 2','ТНТ4 HD 4'
+    def row(name):
+        a=[x for x in nodes() if x[0]==name]; return min(a,key=lambda x:x[2][0]+(0 if x[2][1]>90*D else 9999)) if a else None
+    def low(name):
+        """Строка списка, а не заголовок у окошка: в заголовке название без строки передачи под ним по левому краю."""
+        a=[x[2] for x in nodes() if x[0]==name]; w,h=size()
+        return (min(a,key=lambda b:b[0]) if w>h else max(a,key=lambda b:b[1])) if a else None
+    def hit(name,wait=3):
+        b=low(name)
+        if not b: note('есть строка '+name,False,words()); return
+        at((b[0]+b[2])/2,(b[1]+b[3])/2,wait)
+    def same(what,n0): note(what+': играет',until(moving,20) is not None); note(what+': поток не открыт заново',opened()==n0,f'{n0} → {opened()}')
+    def listed(): return find1(B) or find1(C_)
+    def expand(): 
+        b=next((x[2] for x in nodes() if x[1]==S['multiview_tile_fullscreen'] and x[2][2]-x[2][0]<90*D),None); return b
+    for r,nm in ((1,'land'),(0,'port')): turn(r); shot('t-empty-'+nm)
+    for r,nm in ((1,'land'),(0,'port')):
+        turn(r); hit(A,10); note(nm+': касание включает канал, список на месте',listed(),words()); note(nm+': играет',until(moving,25) is not None); shot('t-play-'+nm); n0=opened()
+        hit(A,5); note(nm+': второе касание открывает весь экран',not listed(),words()); shot('t-full-'+nm,False); same(nm+' весь экран',n0)
+        key(4); time.sleep(3); note(nm+': назад к списку',listed() and find1(A),words()); same(nm+' назад',n0); shot('t-back-'+nm)
+        b=expand(); note(nm+': есть кнопка на весь экран',b is not None)
+        if b: X=(b[0]+b[2])//2; Y=b[1]-60*D; at(X,Y,5); note(nm+': касание окошка открывает весь экран',not listed(),words()); key(4); time.sleep(3); same(nm+' окошко',n0)
+        hit(B,8); note(nm+': другой канал, список на месте',listed()); 
+    n0=opened()
+    for r in (1,0,1,0): turn(r)
+    same('поворот четыре раза',n0)
+    turn(1); swipe(.2,.8,.2,.35,900); time.sleep(2); a=rows(); turn(0); b=rows(); turn(1); c=rows(); note('поворот не сбивает список',a.split(' .. ')[0]==c.split(' .. ')[0],f'{a} / {b} / {c}')
+    turn(0); n0=opened(); w,h=map(int,SIZE[0].split('x'))
+    for q in ((640,800),(480,900),(400,800),(700,680),(840,670),(w,h)):
+        sh(f'wm size {q[0]}x{q[1]}'); time.sleep(6); same(f'окно {q[0]}x{q[1]}',n0); shot(f't-win-{q[0]}x{q[1]}')
+    sh('wm size {0}'.format(SIZE[0])); time.sleep(4)
+    if not listed(): key(4); time.sleep(3)
+    for r,nm in ((1,'land'),(0,'port')):
+        turn(r); n0=opened(); tap('@common_nav_movies',4); shot('t-films-'+nm); same(nm+' фильмы, канал в полоске',n0); tap('@search_channels',4); note(nm+': канал снова рядом со списком',expand() is not None,words()); same(nm+' обратно',n0)
+        tap('@common_nav_search',4); edit(0,'HD'); time.sleep(3); shot('t-search-keys-'+nm); keyboard(); time.sleep(2); shot('t-search-'+nm); key(4); time.sleep(2)
+        if not has('@common_nav_settings'): key(4); time.sleep(2)
+        b=low(A)
+        if b: sh(f'input swipe {b[0]+20} {(b[1]+b[3])//2} {b[0]+20} {(b[1]+b[3])//2} 900'); time.sleep(3); shot('t-menu-'+nm); key(4); time.sleep(2)
+        tap('@common_nav_settings',4); shot('t-set-'+nm); swipe(.5,.7,.5,.25,400); shot('t-set2-'+nm); swipe(.5,.25,.5,.8,200); swipe(.5,.25,.5,.8,200)
+        tap('@settings_theme',3); shot('t-theme-'+nm); key(4); time.sleep(2)
+        tap('@settings_playlists',4); shot('t-lists-'+nm); tap('@setup_add_playlist',4); shot('t-ways-'+nm); tap('@setup_xtream',4); shot('t-form-'+nm); keyboard()
+        for _ in range(5):
+            if has('@common_nav_settings') and not has('@setup_xtream'): break
+            key(4); time.sleep(2)
+        tap('@common_nav_movies',4); tap('Осенний марафон 1',5); shot('t-movie-'+nm); tap('@content_play',10); shot('t-film-'+nm,False); key(4); time.sleep(3); shot('t-film-mini-'+nm); tap('@content_close',2,must=False); key(4); time.sleep(2); tap('@search_channels',4)
+    turn(1); hit(A,8); tap('@common_nav_settings',4)
+    for _ in range(6):
+        if find1(S['mobile_dock']): break
+        swipe(.5,.7,.5,.4,500)
+    tap('@mobile_dock',3); shot('t-switch'); tap('@search_channels',4); shot('t-off'); hit(B,8); shot('t-off-play'); key(4); alive('tablets')
 def vitrina():
     def png(name): open(f'out/{name}.png','wb').write(subprocess.run(['adb','exec-out','screencap','-p'],capture_output=True).stdout); print('снимок',name,flush=True)
     def noon(): sh('date '+time.strftime('%m%d',time.gmtime())+'1200'+time.strftime('%y',time.gmtime())+'.05')
@@ -1299,7 +1351,7 @@ def vitrina():
     key(4); time.sleep(2); home(); time.sleep(2)
     tap('@common_nav_search',3,must=False); png('poisk-pusto'); edit(0,'HD'); time.sleep(3); png('poisk-klav'); keyboard(); time.sleep(2); png('poisk'); shot('w-search',False); print(words__()[:40],flush=True)
     key(4); time.sleep(1); home(); time.sleep(2); tap('@common_nav_settings',4,must=False); png('nastroiki'); shot('w-set',False)
-X={'M':tvframe,'W':vitrina,'V':tvframe,'C':car,'F':fields1080,'Y':strip,'B':bottoms,'H':themes,'G':guides_,'P':livechoice,'K':keys,'D':dead,'T':tvtouch,'R':filmsspeed,'o':chosen,'w':nonet,'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
+X={'N':tablets,'M':tvframe,'W':vitrina,'V':tvframe,'C':car,'F':fields1080,'Y':strip,'B':bottoms,'H':themes,'G':guides_,'P':livechoice,'K':keys,'D':dead,'T':tvtouch,'R':filmsspeed,'o':chosen,'w':nonet,'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
 for f in ((closed,first,engine,fresh) if part=='l' else (closed,first,livechoice) if part=='P' else (first,X[part]) if part in X else (first,pageswipes) if part=='q' else (first,cards) if part=='n' else (first,backs2) if part=='m' else (first,backs) if part=='k' else (first,gest) if part=='g' else (first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
 open('out/vibr.txt','w').write(sh('dumpsys vibrator_manager') or sh('dumpsys vibrator'))
 crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); open('out/crash.txt','w').write(crash)

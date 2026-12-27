@@ -63,4 +63,13 @@ class ArchiveSeekHoldTest {
         )
         assertEquals(listOf(0.25f, 0.75f), programmeMarks(list, span))
     }
+
+    @Test fun `the programmes beside show only once a rewind has left the one it began in`() {
+        val list = listOf(LiveProgramme(0, 50, "a"), LiveProgramme(50, 100, "b"), LiveProgramme(120, 150, "c"))
+        assertEquals(false, leftProgramme(list, 70, 70))
+        assertEquals(false, leftProgramme(list, 70, 50))
+        assertEquals(true, leftProgramme(list, 70, 49))
+        assertEquals(true, leftProgramme(list, 70, 100))
+        assertEquals("nothing known there", true, leftProgramme(list, 110, 110))
+    }
 }

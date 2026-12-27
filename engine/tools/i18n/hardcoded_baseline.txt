@@ -16,27 +16,14 @@
 1	core/src/main/java/tv/own/owntv/core/catalog/ProviderCatalogMetadata.kt	5.1 Audio
 1	core/src/main/java/tv/own/owntv/core/catalog/ProviderCatalogMetadata.kt	7.1 Audio
 1	core/src/main/java/tv/own/owntv/core/companion/ClipboardPlaylist.kt	﻿
-2	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	\0
 1	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	Failed to save uploaded playlist
 1	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	Saved uploaded playlist (${file.length()} bytes) → ${file.name}
 1	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	companion-playlists
 1	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	playlist-${System.currentTimeMillis()}.m3u
-3	core/src/main/java/tv/own/owntv/core/companion/CompanionHtml.kt	\0
-1	core/src/main/java/tv/own/owntv/core/companion/CompanionHtml.kt	%1$d
-1	core/src/main/java/tv/own/owntv/core/companion/CompanionHtml.kt	__STATUS__
-1	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpProtocol.kt	/m3u
 1	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpProtocol.kt	playlistFile
 1	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpProtocol.kt	playlistFileName
 1	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpProtocol.kt	playlist_file
 1	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpProtocol.kt	playlist_file_name
-2	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	\0
-1	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	/serviceconfig
-1	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	^[A-Za-z0-9._-]{8,256}$
-1	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	apiKey
-1	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	https
-1	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	password
-1	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	serverUrl
-1	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	username
 2	core/src/main/java/tv/own/owntv/core/companion/CompanionMode.kt	\0
 2	core/src/main/java/tv/own/owntv/core/companion/CompanionPayload.kt	\0
 1	core/src/main/java/tv/own/owntv/core/content/SmartSearch.kt	qwertyuiop[]asdfghjkl;'zxcvbnm,./`
@@ -328,9 +315,7 @@
 1	player-core/src/main/java/tv/own/owntv/player/LiveExoWatchdog.kt	'$channelName' not open after ${openBudgetMs / 1000}s, the engine is still trying (software decoder or reconnect)
 1	player-core/src/main/java/tv/own/owntv/player/LivePlayerChoice.kt	choice
 1	player-core/src/main/java/tv/own/owntv/player/LivePlayerChoice.kt	live_player
-2	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${h}p
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${it.first}x${it.second}
-1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${it.toInt()} FPS
 2	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	%.1f
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:avcodec-skiploopfilter=${if (weakCpu) SKIP_LOOP_FILTER_NON_KEY else SKIP_LOOP_FILTER_NON_REF}
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:deinterlace-mode=bob

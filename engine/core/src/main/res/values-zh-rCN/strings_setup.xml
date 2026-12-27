@@ -5,7 +5,7 @@
     <string name="setup_from_device">本地</string>
     <string name="setup_from_phone">远程</string>
     <string name="setup_send_from_phone">从其他设备发送</string>
-    <string name="setup_phone_background_description">在同一 Wi-Fi 下任何带浏览器的设备（手机、电脑或另一台电视）上扫描二维码（或打开网址），输入此 PIN 并发送照片，它会立即成为背景。</string>
+    <string name="setup_phone_background_description">在同一 Wi-Fi 下任何带浏览器的设备（手机、电脑或另一台电视）上扫描二维码（或打开网址并输入 PIN），发送照片，它会立即成为背景。</string>
     <string name="setup_opening_server">正在启动服务器…</string>
     <string name="setup_enter_pin_browser">在浏览器中输入此 PIN</string>
     <string name="setup_open_url">或打开此网址</string>
@@ -270,4 +270,17 @@
     <string name="storage_allow_files">允许访问文件</string>
     <string name="sync_error_rate_limited">对该服务器的请求过多，请稍后再试。</string>
     <string name="setup_error_secure">无法与服务器建立安全连接。请检查本设备的日期和时间</string>
+    <string name="remote_lan_scan">将手机连接到与本设备相同的 Wi-Fi，然后扫描二维码。无需互联网。</string>
+    <string name="remote_lan_by_hand">没有摄像头？打开 <xliff:g id="address">%1$s</xliff:g> 并输入 PIN 码 <xliff:g id="pin">%2$s</xliff:g></string>
+    <string name="remote_lan_expired">二维码已过期，请获取新的。</string>
+    <string name="remote_other_network">手机在其他网络</string>
+    <string name="remote_same_network">手机在同一网络</string>
+    <string name="remote_no_service">SkMate 服务没有响应。请将手机连接到与本设备相同的 Wi-Fi，或手动添加播放列表。</string>
+    <string name="remote_no_home_network">本设备未连接手机可访问的 Wi-Fi 或有线网络</string>
+    <string name="companion_phone_unreachable">无法连接电视。手机必须与电视在同一 Wi-Fi 中，不能使用访客网络。如果手机开启了 VPN，请关闭。</string>
+    <string name="companion_window_over">电视上的窗口已关闭或二维码已更换。请重新扫描电视上的二维码。</string>
+    <string name="companion_pin_blocked">PIN 码错误次数过多。请扫描二维码，或在电视上获取新的二维码。</string>
+    <string name="companion_open_by_pin">用 PIN 码打开的页面不如用二维码打开的安全。请仅在自己的家庭网络中发送。</string>
+    <string name="companion_file_too_large">文件过大。</string>
+    <string name="companion_saved_source_next">请在电视上核对信息，然后用遥控器开始导入。</string>
 </resources>

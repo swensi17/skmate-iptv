@@ -25,6 +25,7 @@ import tv.own.owntv.core.database.entity.RecordingEntity
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.subtitles.SubtitleController
 import tv.own.owntv.features.live.LiveViewModel
+import tv.own.owntv.features.mobile.player.DockPrefs
 import tv.own.owntv.features.mobile.player.GesturePrefs
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.recordings.RecordingsViewModel
@@ -70,6 +71,17 @@ internal class MobilePlayback(
     /** The phone's full screen button was pressed: the picture alone, whichever way the phone is held. */
     var expanded by mutableStateOf(false)
 
+    /** The window keeps a place for a channel beside its list, and that list is the one in sight. Told by the shell. */
+    var docks = false
+    var dockInSight = false
+
+    /** The whole screen, from the place beside the list. */
+    fun whole() {
+        if (mode == PlayerMode.NONE) return
+        expanded = true
+        mode = PlayerMode.FULLSCREEN
+    }
+
     /** The channel whose guide is open over everything, or null. */
     var guideOf by mutableStateOf<ChannelEntity?>(null)
         private set
@@ -91,6 +103,8 @@ internal class MobilePlayback(
         if (from != MainSection.MOVIES && from != MainSection.SERIES && from != MainSection.RECORDINGS) subtitles.clear()
         showPicture()
         source = from
+        // Opened from a search or a link: there is no list here for it to stand beside.
+        if (from == MainSection.LIVE_TV && docks && !dockInSight) expanded = true
         mode = PlayerMode.FULLSCREEN
     }
 
@@ -160,7 +174,7 @@ internal class MobilePlayback(
     }
 
     fun restore() {
-        if (mode == PlayerMode.MINI) mode = PlayerMode.FULLSCREEN
+        if (docks && live) whole() else if (mode == PlayerMode.MINI) mode = PlayerMode.FULLSCREEN
     }
 
     /** The place in a film is written before the stream goes: after it nobody knows whose it was. */
@@ -193,7 +207,19 @@ internal fun rememberMobilePlayback(shell: ShellViewModel): MobilePlayback {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     GesturePrefs.init(context)
+    DockPrefs.init(context)
     return remember(player) { MobilePlayback(models, player, subtitles, scope) }
+}
+
+/** Where the picture stands: nowhere, in the strip, beside the list of channels, or open over the app. */
+internal enum class Stand { NONE, STRIP, DOCK, OPEN }
+
+/** One and the same playback stands where the window has room for it, so a turn or a fold only moves the picture. */
+internal fun standOf(mode: PlayerMode, live: Boolean, expanded: Boolean, docks: Boolean, inSight: Boolean): Stand = when {
+    mode == PlayerMode.NONE -> Stand.NONE
+    docks && live && !(expanded && mode == PlayerMode.FULLSCREEN) -> if (inSight) Stand.DOCK else Stand.STRIP
+    mode == PlayerMode.MINI -> Stand.STRIP
+    else -> Stand.OPEN
 }
 
 /** The engine that plays now: a channel usually runs on ExoPlayer, everything else on mpv. */
