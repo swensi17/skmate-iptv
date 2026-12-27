@@ -12,6 +12,7 @@ import tv.own.owntv.ui.stage.PartText
 import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.features.shell.sign
 import tv.own.owntv.ui.stage.textIcon
+import tv.own.owntv.ui.theme.plateInk
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.theme.stageShadow
 import androidx.compose.foundation.background
@@ -392,7 +393,7 @@ internal fun ArchiveCornerTag(days: Int, modifier: Modifier = Modifier, small: B
         prefs.PLAIN -> Color.Transparent
         else -> tv.own.owntv.ui.theme.liveAccent
     }
-    val ink = if (prefs.color == prefs.PLAIN) StageColors.Muted else Color.White
+    val ink = if (prefs.color == prefs.PLAIN) StageColors.Muted else remember(plate) { plate.plateInk() }
     val size = if (small) ARCHIVE_TAG_SMALL_TEXT else ARCHIVE_TAG_TEXT_SIZE
     Row(
         modifier
@@ -649,7 +650,7 @@ internal fun LiveStagePane(
         ) {
             // No channel to show (an empty profile): a quiet note instead of a black box.
             if (channel == null && tv.own.owntv.features.shell.TvBoxNav) {
-                Box(Modifier.fillMaxSize().background(if (tv.own.owntv.ui.theme.LocalStagePalette.current.isLight) Color(0xFFEDEEF0) else tv.own.owntv.ui.theme.OledTheme.fill(Color(0xFF1E2125))), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxSize().background(if (tv.own.owntv.ui.theme.LocalStagePalette.current.isLight) Color(0xFFEDEEF0) else tv.own.owntv.ui.theme.DarkGround.fill(Color(0xFF1E2125))), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.mpx)) {
                         tv.own.owntv.ui.components.OwnTVIcon(tv.own.owntv.ui.components.OwnTVIcon.PLAY_CIRCLE, StageColors.Dim, Modifier.size(44.mpx))
                         Text(stringResource(R.string.content_preview_pick_channel), style = stageText(19, 600), color = StageColors.Muted)
@@ -1092,7 +1093,7 @@ internal fun LiveCategories(
             .then(
                 when {
                     // TV-box style: a full-height strip of the screen's own grey, not a floating card.
-                    sheet && tv.own.owntv.features.shell.TvBoxNav -> Modifier.background(if (tv.own.owntv.ui.theme.LocalStagePalette.current.isLight) tv.own.owntv.features.shell.components.TvBoxPanelLight else tv.own.owntv.ui.theme.OledTheme.fill(androidx.compose.ui.graphics.Color(0xFF232629)))
+                    sheet && tv.own.owntv.features.shell.TvBoxNav -> Modifier.background(if (tv.own.owntv.ui.theme.LocalStagePalette.current.isLight) tv.own.owntv.features.shell.components.TvBoxPanelLight else tv.own.owntv.ui.theme.DarkGround.fill(androidx.compose.ui.graphics.Color(0xFF232629)))
                         // The page's own colour, set off from the screen by a hairline on its open side.
                         .drawBehind { drawRect(androidx.compose.ui.graphics.Color(0x14000000), topLeft = androidx.compose.ui.geometry.Offset(drawContext.size.width - 1.mpx.toPx(), 0f), size = androidx.compose.ui.geometry.Size(1.mpx.toPx(), drawContext.size.height)) }.padding(vertical = 30.mpx)
                     sheet -> Modifier.stageGlass(StageRadii.Sheet, overContent = true).padding(horizontal = 16.mpx, vertical = 26.mpx)

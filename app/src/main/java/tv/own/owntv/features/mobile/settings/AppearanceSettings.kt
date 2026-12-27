@@ -19,6 +19,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.i18n.SupportedLocales
 import tv.own.owntv.core.theme.AccentColor
 import tv.own.owntv.core.theme.ThemeMode
+import tv.own.owntv.core.theme.colours
 import tv.own.owntv.device.Device
 import tv.own.owntv.device.DeviceMode
 import tv.own.owntv.device.label
@@ -35,7 +36,7 @@ import tv.own.owntv.ui.theme.primary
 internal fun AppearanceSettings(vm: SettingsViewModel) {
     MobileCard(stringResource(R.string.settings_group_appearance)) {
         ChoiceRow(
-            OwnTVIcon.THEME, stringResource(R.string.settings_theme), vm.themeMode, ThemeMode.entries, { stringResource(it.label()) }, onPick = vm::setThemeMode,
+            OwnTVIcon.THEME, stringResource(R.string.settings_theme), vm.themeMode, ThemeMode.entries, { it.colours?.title ?: stringResource(it.label()) }, onPick = vm::setThemeMode,
         )
         ChoiceRow(OwnTVIcon.PALETTE, stringResource(R.string.settings_accent), vm.accent, AccentColor.entries, { stringResource(it.label()) }, { AccentMark(it) }) {
             // A colour of the viewer's own stands over the presets until it is cleared.
@@ -70,10 +71,10 @@ private fun LanguageRow() {
 }
 
 private fun ThemeMode.label(): Int = when (this) {
-    ThemeMode.SYSTEM -> R.string.settings_theme_system
     ThemeMode.DARK -> R.string.settings_theme_dark
     ThemeMode.LIGHT -> R.string.settings_theme_light
     ThemeMode.OLED -> R.string.settings_theme_oled
+    else -> R.string.settings_theme_system
 }
 
 private fun AccentColor.label(): Int = when (this) {

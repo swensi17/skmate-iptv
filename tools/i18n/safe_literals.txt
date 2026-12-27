@@ -2006,6 +2006,7 @@
 1	compiler	app/src/main/java/tv/own/owntv/ui/theme/SystemBars.kt	DEPRECATION
 1	compiler	app/src/main/java/tv/own/owntv/ui/theme/SystemBars.kt	FunctionNaming
 2	empty	app/src/main/java/tv/own/owntv/ui/theme/Theme.kt	\0
+1	technical	app/src/main/java/tv/own/owntv/ui/theme/Theme.kt	#
 1	technical	app/src/main/java/tv/own/owntv/ui/theme/UpdatePrefs.kt	auto
 1	technical	app/src/main/java/tv/own/owntv/ui/theme/UpdatePrefs.kt	every
 1	technical	app/src/main/java/tv/own/owntv/ui/theme/UpdatePrefs.kt	updates
