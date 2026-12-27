@@ -79,18 +79,32 @@
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmActions.kt	~fav
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmActions.kt	~recent
 1	json	app/src/main/java/tv/own/owntv/features/drm/DrmFeed.kt	{"lines":25,"picture":"window","side":"right","palette":0}
+4	log	app/src/main/java/tv/own/owntv/features/drm/DrmLine.kt	DrmDesign
+1	file-path	app/src/main/java/tv/own/owntv/features/drm/DrmLine.kt	lite
+1	log	app/src/main/java/tv/own/owntv/features/drm/DrmLine.kt	no answer from the site: $e
+1	log	app/src/main/java/tv/own/owntv/features/drm/DrmLine.kt	page $page of the site is kept for the next opening
+1	log	app/src/main/java/tv/own/owntv/features/drm/DrmLine.kt	page ${r.page} of the site
+1	log	app/src/main/java/tv/own/owntv/features/drm/DrmLine.kt	page ${r.page} of the site is given up: cut off
+1	log	app/src/main/java/tv/own/owntv/features/drm/DrmLine.kt	the page of the site could not be kept
 1	url	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	$ORIGIN/assets/drm/index.html
+1	url	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	$ORIGIN/lite/${kept.release.page}/index.html
 1	url	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	/assets/
+1	url	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	/lite/${kept.release.page}/
 1	compiler	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	Asked by Android 6 and older
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	GET
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	Refused
 1	compiler	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	SetJavaScriptEnabled
 1	compiler	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	ViewConstructor
+1	mime	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	application/javascript
+1	file-path	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	drm.js
+1	file-path	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	drm/$path
 1	url	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	https://$HOST
+1	file-path	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	index.html
+1	log	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	kept page is damaged
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	page
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	skmate-drm
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	text/plain
-1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	utf-8
+2	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	utf-8
 2	empty	app/src/main/java/tv/own/owntv/features/drm/DrmPicture.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmPicture.kt	failed
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmPicture.kt	idle
@@ -199,6 +213,7 @@
 1	compiler	app/src/main/java/tv/own/owntv/features/drm/DrmRest.kt	Part of the older interface
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmRest.kt	failed
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	DrmDesign
+1	log	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	another takes its place
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	back to the app's own design: $why
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	could not be made
 1	log	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	its lists are there after ${SystemClock.elapsedRealtime() - wokeAt} ms
@@ -207,9 +222,33 @@
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	not ready in time
 1	log	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	not to be tried again
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	ok
+1	log	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	page ${from.release.page} of the site is given up: $why
 1	log	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	renderer
 1	log	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	the page is put away: $why
 1	log	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	the system is short of memory
+1	log	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	up after ${SystemClock.elapsedRealtime() - openedAt} ms
+1	file-path	app/src/main/java/tv/own/owntv/features/drm/DrmSite.kt	${it.page}/$JS
+1	file-path	app/src/main/java/tv/own/owntv/features/drm/DrmSite.kt	${r.page}.js
+1	file-path	app/src/main/java/tv/own/owntv/features/drm/DrmSite.kt	${to.name}.part
+1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmSite.kt	EC
+1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmSite.kt	SHA256withECDSA
+2	json	app/src/main/java/tv/own/owntv/features/drm/DrmSite.kt	asked
+1	json	app/src/main/java/tv/own/owntv/features/drm/DrmSite.kt	bridge
+1	file-path	app/src/main/java/tv/own/owntv/features/drm/DrmSite.kt	drm.js
+1	json	app/src/main/java/tv/own/owntv/features/drm/DrmSite.kt	files
+2	json	app/src/main/java/tv/own/owntv/features/drm/DrmSite.kt	kept
+1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmSite.kt	lite-android
+3	json	app/src/main/java/tv/own/owntv/features/drm/DrmSite.kt	max
+3	json	app/src/main/java/tv/own/owntv/features/drm/DrmSite.kt	min
+3	json	app/src/main/java/tv/own/owntv/features/drm/DrmSite.kt	page
+1	file-path	app/src/main/java/tv/own/owntv/features/drm/DrmSite.kt	page.json
+1	json	app/src/main/java/tv/own/owntv/features/drm/DrmSite.kt	payload
+3	json	app/src/main/java/tv/own/owntv/features/drm/DrmSite.kt	sha256
+1	json	app/src/main/java/tv/own/owntv/features/drm/DrmSite.kt	sig
+3	json	app/src/main/java/tv/own/owntv/features/drm/DrmSite.kt	size
+1	file-path	app/src/main/java/tv/own/owntv/features/drm/DrmSite.kt	state.json
+2	json	app/src/main/java/tv/own/owntv/features/drm/DrmSite.kt	top
+1	json	app/src/main/java/tv/own/owntv/features/drm/DrmSite.kt	what
 1	preference-key	app/src/main/java/tv/own/owntv/features/drm/DrmStart.kt	cut_starts
 1	preference-key	app/src/main/java/tv/own/owntv/features/drm/DrmStart.kt	drm_design
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmStart.kt	shared_prefs/drm_design.xml
