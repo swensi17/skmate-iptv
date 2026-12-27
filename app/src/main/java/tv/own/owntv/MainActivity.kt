@@ -78,7 +78,7 @@ open class MainActivity : ComponentActivity() {
     internal var keyDoor: ((android.view.KeyEvent) -> Boolean)? = null
 
     override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean =
-        tv.own.owntv.features.touch.TouchNav.takes(event, this) || super.dispatchTouchEvent(event)
+        tv.own.owntv.features.touch.TouchNav.takes(event) || super.dispatchTouchEvent(event)
 
     /** Esc on a keyboard and Exit on a remote are Back (see [exitAsBack]). */
     @Suppress("RestrictedApi") // androidx.core marks the override restricted; the app is not in that library group
