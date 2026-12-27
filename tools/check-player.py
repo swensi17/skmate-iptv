@@ -99,7 +99,7 @@ class Server(http.server.ThreadingHTTPServer):
     daemon_threads = True
     def handle_error(self, *a): pass
 
-APP = None; LOG = ""; size = (1280, 720)
+APP = None; LOG = ""
 def windows_api():
     import ctypes as c
     from ctypes import wintypes as w
@@ -123,17 +123,24 @@ def window_shot(name):
     Image.frombuffer("RGB", (W, H), buf.raw, "raw", "BGRX", 0, 1).save(name)
 def run(*a): return subprocess.run(a, capture_output=True, text=True, timeout=20).stdout
 def x11_window(): return run("xdotool", "search", "--onlyvisible", "--name", "SkMate IPTV").split()[-1]
+def window_size():
+    """Размер окна у самой системы, а не со слов страницы."""
+    if os.name == "nt": return list(windows_api()[-2:])
+    if os.environ.get("WAYLAND_DISPLAY"):
+        todo = [json.loads(run("swaymsg", "-t", "get_tree", "-r"))]
+        while todo:
+            n = todo.pop(); todo += n.get("nodes", []) + n.get("floating_nodes", [])
+            if n.get("pid") and "SkMate" in (n.get("name") or ""): return [n["rect"]["width"], n["rect"]["height"]]
+    g = dict(l.split("=") for l in run("xdotool", "getwindowgeometry", "--shell", x11_window()).split()); return [int(g["WIDTH"]), int(g["HEIGHT"])]
 def shot(name):
     if os.name == "nt": window_shot(name)
-    elif os.environ.get("WAYLAND_DISPLAY"): run("grim", "-g", f"0,0 {size[0]}x{size[1]}", name)
+    elif os.environ.get("WAYLAND_DISPLAY"): w, h = window_size(); run("grim", "-g", f"0,0 {w}x{h}", name)
     else: run("import", "-window", x11_window(), name)
 def resize(w, h):
-    global size
     if os.name == "nt":
         c, wt, u, g, win, W, H = windows_api(); r = wt.RECT(); u.GetWindowRect(win, c.byref(r)); u.SetWindowPos(win, None, 0, 0, r.right - r.left - W + w, r.bottom - r.top - H + h, 0x16)
     elif os.environ.get("WAYLAND_DISPLAY"): run("swaymsg", f"[title=SkMate.*] floating enable, resize set {w} {h}, move absolute position 0 0")
     else: run("xdotool", "windowsize", "--sync", x11_window(), str(w), str(h))
-    size = (w, h)
 def picture(name, box):
     """Стоит ли картинка ровно в `box` (доли ширины окна): слева у ролика красная полоса, справа голубая, вокруг поля."""
     im = Image.open(name).convert("RGB"); W, H = im.size; x, y, w, h = (v * W for v in box); k = min(w / 16, h / 9); x += (w - 16 * k) / 2; y += (h - 9 * k) / 2; w, h = 16 * k, 9 * k
@@ -151,6 +158,7 @@ def control(name, q):
     if name == "net": Net.on = q["on"] == "1"
     if name == "report": return ([l.split("\t")[2] for l in open(LOG, encoding="utf-8", errors="replace").read().splitlines() if "\treport\t" in l] or [""])[-1]
     if name == "size": resize(int(q["w"]), int(q["h"]))
+    if name == "window": return {"size": window_size()}
     if name == "shot":
         try:
             f = os.path.join(out, q["name"] + ".png"); shot(f); return picture(f, [float(v) for v in q["box"].split(",")]) if "box" in q else {}
@@ -163,7 +171,7 @@ own = os.path.join(os.path.dirname(exe), "data"); bad = []
 for part in parts:
     if os.path.isdir(own) and not os.path.exists(os.path.join(own, "check")): sys.exit(f"в {own} чужие данные: проверка их не трогает")
     shutil.rmtree(own, ignore_errors=True); os.makedirs(own); open(os.path.join(own, "check"), "w").close()
-    Net.on = True; Net.seen.clear(); size = (1280, 720); LOG = os.path.join(out, part + ".txt"); open(LOG, "w").close(); js = os.path.join(out, part + ".js")
+    Net.on = True; Net.seen.clear(); LOG = os.path.join(out, part + ".txt"); open(LOG, "w").close(); js = os.path.join(out, part + ".js")
     open(js, "w", encoding="utf-8").write(f'const PART = "{part}", BASE = "{B}";\n' + open(os.path.join(here, "check-player.js"), encoding="utf-8").read())
     env = os.environ | {"SKMATE_CHECK_LOG": LOG, "SKMATE_CHECK_T0": str(int(time.time() * 1000)), "SKMATE_CHECK_JS": js}
     APP = psutil.Popen([exe], env=env, stderr=open(os.path.join(out, part + "-err.txt"), "wb")); seen, done, end = 0, False, time.time() + 200

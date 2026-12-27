@@ -143,7 +143,21 @@
         await ctl("size", { w, h }); await sleep(1300);
         await look(`okno-${w}`, `во всё окно ${w}×${h}`);
       }
-      for (const on of [true, false]) { await window.skmateDesktop.toggleFullScreen(); await sleep(1300); mark("window", `${on} ${innerWidth}x${innerHeight}`); if (PLATFORM_SHOT) await look(`ves-${on}`, on ? "на весь экран" : "обратно в окно"); }
+      // Слой картинки не должен держать окно большим: и после полного экрана, и когда окно потом уменьшают.
+      for (const [w, h] of [[1280, 720], [1000, 700]]) {
+        await ctl("size", { w, h }); await sleep(1000);
+        for (const on of [true, false]) {
+          await window.skmateDesktop.toggleFullScreen(); await sleep(1300);
+          const real = (await ctl("window")).size;
+          const right = on ? Math.abs(innerWidth - screen.width) < 3 && Math.abs(innerHeight - screen.height) < 3 : innerWidth === w && innerHeight === h && Math.abs(real[0] - w) < 3 && Math.abs(real[1] - h) < 3;
+          ok(`${on ? "на весь экран из" : "обратно в"} ${w}×${h}`, right, `страница ${innerWidth}×${innerHeight}, окно ${real.join("×")}`);
+          await look(`ves-${w}-${on}`, `картинка ${on ? "на весь экран" : "после полного экрана"}`);
+        }
+        await ctl("size", { w: 960, h: 640 }); await sleep(1000);
+        ok("после полного экрана окно уменьшается", innerWidth === 960 && innerHeight === 640, `${innerWidth}×${innerHeight}`);
+        await look(`menshe-${w}`, "картинка в уменьшенном окне");
+      }
+      await ctl("size", { w: 1280, h: 720 }); await sleep(1000);
       s = await ctl("state");
       ok("смена размера не открывает поток заново", s.total === 1 && s.open.length === 1, s);
 
@@ -217,7 +231,6 @@
       av.stop(); av.close();
     },
   };
-  const PLATFORM_SHOT = /Windows/.test(navigator.userAgent);
   (async () => {
     while (!document.body) await sleep(15);
     // Мастер первого запуска: плейлист добавляется, как у человека.
