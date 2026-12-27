@@ -459,6 +459,75 @@ def themes():
         store('theme_mode',th); store('accent_color',ac); start(); key(*[20]*2,wait=1); time.sleep(3); shot(f'th-{th}-list'); key(22,wait=3); shot(f'th-{th}-guide'); goto(SET); shot(f'th-{th}-set'); x=to('^Вид экрана'); key(23,wait=3); shot(f'th-{th}-view')
         store('live_keys','OK=CHANNEL_LIST'); full(); key(23,wait=4); shot(f'th-{th}-panel'); store('live_keys','')
     goto(SET); to('^Вид экрана','^Тема'); key(23,wait=3); r=still_dump(); snap('th-choices'); t=texts(r); ok('themes: OK opens the list with the four colours',all(x in t for x in ('Midnight','Violet','Forest','Coffee')),t[:400]); store('theme_mode','DARK'); store('accent_color','INK')
+def prefs(name,**kv):
+    # settings files of the app by their name; a later entry takes the place of a former one
+    sh(f'am force-stop {P}'); time.sleep(1); f=f'{D}/files/datastore/{name}.preferences_pb'; o=sh(f'stat -c %u:%g {D}'); b=adb('exec-out',f'cat {f} 2>/dev/null',out=True)
+    for k,v in kv.items():
+        k=k.encode(); v=b'\x20'+var(v) if isinstance(v,int) else b'\x2a'+var(len(v.encode()))+v.encode(); e=b'\x0a'+var(len(k))+k+b'\x12'+var(len(v))+v; b+=b'\x0a'+var(len(e))+e
+    open('z.pb','wb').write(b); adb('push','z.pb',f); sh(f'chown {o} {f}; chmod 600 {f}; restorecon {f}')
+def pos(k):
+    b=adb('exec-out',f'cat {D}/files/datastore/owntv_positions.preferences_pb 2>/dev/null',out=True); i=b.rfind(b'\x0a'+bytes([len(k)])+k.encode()+b'\x12')
+    if i<0: return None
+    i+=3+len(k); n=b[i]; v=b[i+1:i+1+n]; return v[2:].decode('utf8','replace') if v[:1]==b'\x2a' else v.hex()
+def go(): sh(f'am force-stop {P}'); time.sleep(1); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1')
+REF=lambda src,i,name: {'sourceId':src,'name':name,'itemId':i}
+def lastcat(big=False):
+    # the last channel comes back in the category it was watched in, whenever the box is switched off (5589, 5594)
+    n=30000 if big else 60; G=300 if big else 20; W=30 if big else 14; T='big' if big else 'cat'
+    open('w/lc.m3u','w',encoding='utf8').write('#EXTM3U\n'+''.join(f'#EXTINF:-1 group-title="Группа {i//G}",Канал-{i}\n{U}live/{i}.ts\n' for i in range(n)))
+    fresh(U+'lc.m3u'); time.sleep(60 if big else 5); c=pull(); me,src=c.execute('select profileId,sourceId from profile_source').fetchone(); ids={int(x[1].split('-')[1]):x[0] for x in c.execute("select id,name from channels where name like 'Канал-%'")}; now=int(time.time()*1000); say('channels',len(ids))
+    if len(ids)<n*.9: ok(f'{T}: the playlist is in',False,len(ids)); return
+    B=G+5; FAV=[3,B,2*G+7]; CUS=[8,B,2*G+12]; HIS=[B,10,2*G]; grp=c.execute('select categoryId from channels where id=?',(ids[B],)).fetchone()[0]
+    def seed(c,fav=FAV):
+        c.execute("delete from favorites where mediaType='LIVE'"); c.execute("delete from watch_history where mediaType='LIVE'"); c.execute('delete from custom_category_members')
+        for k,i in enumerate(fav): c.execute('insert into favorites (profileId,mediaType,itemId,addedAt) values (?,?,?,?)',(me,'LIVE',ids[i],now-k*60000))
+        for k,i in enumerate(HIS): c.execute('insert into watch_history (profileId,mediaType,itemId,watchedAt) values (?,?,?,?)',(me,'LIVE',ids[i],now-k*60000))
+        for k,i in enumerate(CUS): c.execute('insert into custom_category_members (profileId,mediaType,contextKey,itemId,position) values (?,?,?,?,?)',(me,'LIVE','custom:abc',ids[i],k))
+    say('tables',[x[0] for x in c.execute("select name from sqlite_master where type='table'")][:60]); seed(c); write(c); start()
+    prefs('owntv_customizations',**{f'cust_{me}_LIVE':json.dumps({'customCats':[{'id':'custom:abc','name':'Моя подборка'}]})})
+    KEYS_={'fav':('FAV',{3,2*G+7},'Избранное'),'custom':('CUSTOM:custom:abc',{8,2*G+12},'Моя подборка'),'group':(f'FOLDER:{grp}',{B-1,B+1},'Группа 1'),'history':('HIST',{10,2*G},'Недавно')}
+    def look(tag,want,head,mode='LAST_CHANNEL'):
+        m=len(srv()); go(); time.sleep(W); a=[int(x.split()[1]) for x in opens(m)]; m=len(srv()); key(166,wait=9); b=[int(x.split()[1]) for x in opens(m)]; r1=pos('last_live_watched')
+        key(4,wait=5); t=texts(snap(f'lc-{T}-{tag}')); good=a[:1]==[B] and bool(b) and b[-1] in want and head in t[:260]
+        ok(f'{T} {tag}: channel, list and CH+ stay in the category',good,'opened',a,'CH+',b,'wanted',sorted(want),'record',r1,'|',t[:200])
+    def lay(key_,cursor=2*G+3,cat='ALL'):
+        prefs('owntv_positions',last_live_watched=f'{ids[B]}|{key_}',last_live_category=cat,last_live_channel=ids[cursor])
+    raw2=lambda mode: prefs('owntv_settings',**{f'startup_mode_{me}':mode})
+    raw2('LAST_CHANNEL')
+    # switched off 1, 3 and 10 s after the start, twice in a row, then a whole start
+    for tag,(k,want,head) in KEYS_.items():
+        for cut in ((1,3,10) if tag=='fav' or not big else (3,)):
+            lay(k)
+            for i in range(2): go(); time.sleep(cut); sh(f'am force-stop {P}'); time.sleep(1); say(tag,'off after',cut,'record',pos('last_live_watched'),'category',pos('last_live_category'))
+            c=pull(); c.execute("delete from watch_history where mediaType='LIVE'"); [c.execute('insert into watch_history (profileId,mediaType,itemId,watchedAt) values (?,?,?,?)',(me,'LIVE',ids[i],now-k_*60000)) for k_,i in enumerate(HIS)]; write(c)
+            look(f'{tag}-{cut}s',want,head)
+    if big: return
+    # as the viewer does it, by the remote
+    c=pull(); seed(c); write(c); raw2('HOME'); prefs('owntv_positions',last_live_watched='',last_live_category='ALL',last_live_channel=ids[2*G+3]); start(); category('Избранное'); m=len(srv()); key(22,wait=2); key(23,wait=6); key(23,wait=9); o=[int(x.split()[1]) for x in opens(m)]; say('by hand opened',o,'record',pos('last_live_watched')); snap('lc-hand')
+    key(4,wait=3); key(4,4,wait=.6); time.sleep(3); raw2('LAST_CHANNEL')
+    for i in range(2): go(); time.sleep(2); sh(f'am force-stop {P}')
+    m=len(srv()); go(); time.sleep(W); a=[int(x.split()[1]) for x in opens(m)]; m=len(srv()); key(166,wait=9); b=[int(x.split()[1]) for x in opens(m)]; key(4,wait=5); t=texts(snap('lc-hand-after')); ok('cat hand: watched in Favourites, comes back there',bool(o) and o[-1] in FAV and a[:1]==o[-1:] and b[-1:]!=[] and b[-1] in FAV and 'Избранное' in t[:260],o,a,b,t[:160])
+    # the box itself restarted
+    c=pull(); seed(c); write(c); lay('FAV'); go(); time.sleep(3); adb('reboot'); time.sleep(20); adb('wait-for-device'); boot(); adb('root'); time.sleep(4); adb('wait-for-device'); still(True); sh('wm size 1920x1080; wm density 285'); say('after the reboot: record',pos('last_live_watched')); look('reboot',{3,2*G+7},'Избранное')
+    # the other starts
+    c=pull(); seed(c); write(c); lay('FAV',cursor=B); raw2('HOME'); start(); t=texts(snap('lc-home')); ok('cat home: the list opens in the category',"Избранное" in t[:260],t[:200]); m=len(srv()); key(23,wait=6); key(23,wait=6); key(166,wait=9); b=[int(x.split()[1]) for x in opens(m)]; ok('cat home: played from it, CH+ stays in it',bool(b) and set(b)<=set(FAV),b)
+    lay('CUSTOM:custom:abc',cursor=B); raw2('FAVORITES'); start(); t=texts(snap('lc-favstart')); ok('cat favourites start: Favourites, not the last category','Избранное' in t[:260],t[:200])
+    prefs('owntv_settings',**{f'startup_channel_{me}':json.dumps(REF(src,ids[B],f'Канал-{B}'))}); lay('FAV'); raw2('SPECIFIC_CHANNEL'); m=len(srv()); go(); time.sleep(W); a=[int(x.split()[1]) for x in opens(m)]; ok('cat chosen channel: it opens',a[:1]==[B],a); snap('lc-specific')
+    # taken out of Favourites: all channels
+    raw2('LAST_CHANNEL'); c=pull(); seed(c,[3,2*G+7]); write(c); lay('FAV'); look('gone',{B-1,B+1},'Все каналы')
+    # All channels hidden
+    c=pull(); seed(c); write(c); flag('cat_all',False); lay('FAV'); look('all-hidden',{3,2*G+7},'Избранное'); c=pull(); seed(c); write(c); lay(f'FOLDER:{grp}'); look('all-hidden-group',{B-1,B+1},'Группа 1'); flag('cat_all',True)
+    # a category picked by the viewer while the list is still coming is left alone
+    c=pull(); seed(c); write(c); lay('FAV'); go(); time.sleep(6); key(4,wait=2); category('Группа 2'); time.sleep(6); t=texts(snap('lc-picked')); ok('cat picked: the choice of the viewer stays','Группа 2' in t[:260],t[:200])
+    # a second playlist, a second profile
+    open('w/lc2.m3u','w',encoding='utf8').write('#EXTM3U\n'+''.join(f'#EXTINF:-1 group-title="Группа {i//20}",Другой-{i}\n{U}live/{100+i}.ts\n' for i in range(40)))
+    add(('Плейлист Б',U+'lc2.m3u',1,1)); c=pull(); q=c.execute("select id from channels where name='Другой-5'").fetchone()
+    if not q: ok('cat two playlists: the second is in',False); return
+    seed(c); c.execute('insert into favorites (profileId,mediaType,itemId,addedAt) values (?,?,?,?)',(me,'LIVE',q[0],now-9*60000)); write(c); raw2('LAST_CHANNEL'); lay('FAV'); look('two-playlists',{3,2*G+7,105},'Избранное'); c=pull(); seed(c); write(c); lay(f'FOLDER:{grp}'); look('two-playlists-group',{B-1,B+1},'Группа 1')
+    c=pull(); cols=[x[1] for x in c.execute('pragma table_info(profiles)')]; one=dict(zip(cols,c.execute('select * from profiles where id=?',(me,)).fetchone())); two=dict(one,id=me+50,name='Второй'); c.execute(f'insert into profiles ({",".join(two)}) values ({",".join("?"*len(two))})',list(two.values())); c.execute('insert into profile_source values (?,?)',(me+50,src)); seed(c); write(c); lay('FAV'); m=len(srv()); go(); time.sleep(W); r=still_dump(); t=texts(r); snap('lc-gate'); say('two profiles, first screen',t[:200])
+    if 'Второй' in t: key(23,wait=W)
+    a=[int(x.split()[1]) for x in opens(m)]; m=len(srv()); key(166,wait=9); b=[int(x.split()[1]) for x in opens(m)]; ok('cat two profiles: the category stays',a[:1]==[B] and bool(b) and b[-1] in FAV+[105],a,b)
+def lastbig(): lastcat(True)
 still(True); sh('wm size 1920x1080; wm density 285'); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(20)
 for f in sys.argv[1].split(','): say('=====',f); part(globals()[f])
 c=sh('logcat -d -b crash'); ok('no crash',P not in c,c[:1500] if P in c else ''); say('RESULT failed:',dec26.bad2 or 'none'); sys.exit(1 if dec26.bad2 else 0)
