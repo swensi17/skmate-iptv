@@ -107,7 +107,7 @@ internal fun RenameRecording(recording: RecordingEntity, onDismiss: () -> Unit) 
     val recordings = koinInject<RecordingManager>()
     var name by rememberSaveable(recording.id) { mutableStateOf(recording.title) }
     MobileSheet(stringResource(R.string.content_rename), onDismiss) { close ->
-        MobileField(stringResource(R.string.tel_rec_name), name, { name = it }, Modifier.padding(horizontal = 16.dp), last = true)
+        MobileField(stringResource(R.string.tel_rec_name), name, { name = it }, Modifier.padding(horizontal = 16.dp), last = true, first = true)
         MobileButton(
             stringResource(R.string.common_save), { close { recordings.rename(recording, name) } },
             Modifier.fillMaxWidth().padding(16.dp), enabled = name.isNotBlank(),

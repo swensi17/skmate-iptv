@@ -165,7 +165,7 @@ private fun RenameSheet(name: String, onSave: (String) -> Unit, onDismiss: () ->
     var typed by remember { mutableStateOf(name) }
     MobileSheet(stringResource(R.string.content_rename), onDismiss) { close ->
         MobileScroll(Modifier.weight(1f, fill = false)) {
-            MobileField(stringResource(R.string.tel_group_name), typed, { typed = it }, Modifier.padding(horizontal = 16.dp), last = true)
+            MobileField(stringResource(R.string.tel_group_name), typed, { typed = it }, Modifier.padding(horizontal = 16.dp), last = true, first = true)
         }
         MobileButton(stringResource(R.string.common_save), { close { if (typed != name) onSave(typed) } }, Modifier.fillMaxWidth().padding(16.dp))
     }

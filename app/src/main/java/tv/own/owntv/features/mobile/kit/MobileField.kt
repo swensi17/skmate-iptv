@@ -18,10 +18,13 @@ import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
@@ -47,7 +50,11 @@ internal fun MobileField(
     password: Boolean = false,
     last: Boolean = false,
     problem: String? = null,
+    /** The only field of its window: typing starts at once. */
+    first: Boolean = false,
 ) {
+    val focus = remember { FocusRequester() }
+    if (first) LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     Column(modifier.fillMaxWidth().padding(vertical = 6.dp)) {
         Text(label, style = MobileType.Line, color = StageColors.Muted, modifier = Modifier.padding(bottom = 6.dp))
         SelectionColors {
@@ -62,6 +69,7 @@ internal fun MobileField(
                     keyboardType = if (password) KeyboardType.Password else keyboard,
                     imeAction = if (last) ImeAction.Done else ImeAction.Next,
                 ),
+                modifier = Modifier.focusRequester(focus),
                 visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
                 decorationBox = { field -> FieldBox(value.isEmpty(), example, field) },
             )
