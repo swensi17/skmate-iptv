@@ -1962,7 +1962,7 @@
 1	technical	app/src/main/java/tv/own/owntv/player/TvBoxStreamCorner.kt	EEE, d MMM
 1	technical	app/src/main/java/tv/own/owntv/player/TvBoxStreamCorner.kt	FHD
 1	technical	app/src/main/java/tv/own/owntv/player/TvBoxStreamCorner.kt	HD
-2	technical	app/src/main/java/tv/own/owntv/player/TvBoxStreamCorner.kt	MagicNumber
+1	technical	app/src/main/java/tv/own/owntv/player/TvBoxStreamCorner.kt	MagicNumber
 1	technical	app/src/main/java/tv/own/owntv/player/TvBoxStreamCorner.kt	SD
 1	technical	app/src/main/java/tv/own/owntv/player/TvBoxStreamCorner.kt	UHD
 1	technical	app/src/main/java/tv/own/owntv/player/TvBoxStreamCorner.kt	tnum

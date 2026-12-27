@@ -60,6 +60,15 @@ internal fun seekWindow(watching: Long, now: Long, reachMs: Long, span: Long = S
     return SeekSpan(from, from + w)
 }
 
+/**
+ * Whether the rewind that began at [from] has left the programme it began in: only then does the bar show the
+ * programmes beside it. Until then, and once the presses are over, it is the one programme, as in the info.
+ */
+internal fun leftProgramme(list: List<LiveProgramme>, from: Long, watching: Long): Boolean {
+    val home = list.firstOrNull { from >= it.startMs && from < it.stopMs } ?: return true
+    return watching < home.startMs || watching >= home.stopMs
+}
+
 /** Where on the span a moment lies, 0..1. */
 internal fun fracIn(t: Long, span: SeekSpan): Float =
     ((t - span.from).toFloat() / (span.to - span.from).coerceAtLeast(1)).coerceIn(0f, 1f)
