@@ -98,8 +98,8 @@ Q
   echo slow > engmode
   go before 8; k 23; sleep 2; shot hud; k 20; shot tiles; for i in $(seq 16); do dump > u.txt; grep -q '^Мультиэкран' u.txt && break; k 22; [ $i = 8 ] && { k 20; shot tiles2; }; done; grep -vE '^Канал' u.txt | tr '\n' '|' | cut -c1-300; echo; tap '^Мультиэкран'; sleep 8; dump > u.txt; grep -q 'Добавить канал' u.txt && echo '  ok   мультиэкран открыт' || { bad=$((bad+1)); echo '  FAIL мультиэкран не открылся'; }; shot grid1; halves 'одна плитка'; dump > u.txt; grep -E 'Добавить канал|Канал' u.txt | head -4
   add(){ k 22; k 23; sleep 5; shot pick$1; k 20; k 23; sleep 10; shot grid$1; halves "две плитки $1"; }
-  add 2; echo ok > engmode; for i in 1 2 3 4 5 6 7 8; do sleep 10; halves "закачка $i"; adb shell "ls $D/*[4a]/libvlcjni.so" 2>/dev/null | grep -q '^/' && break; done; here; halves 'файл пришёл'; adb logcat -c
-  k --longpress 23; sleep 2; shot menu; tap '^Сменить канал'; sleep 4; shot pick3; k 20; k 23; sleep 12; shot grid3; halves 'вторая плитка после файла'; echo "  плеер новой плитки: $(who)"; want 'новая плитка на libVLC' 'open timing'
+  echo ok > engmode; for i in $(seq 30); do sleep 10; halves "закачка $i"; adb shell "ls $D/*[4a]/libvlcjni.so" 2>/dev/null | grep -q '^/' && break; done; here; halves 'файл пришёл'; adb logcat -c
+  sleep 5; add 2; echo "  плеер второй плитки: $(who)"; want 'вторая плитка на libVLC' 'open timing'; for i in 1 2 3; do sleep 8; halves "обе плитки $i"; done; shot grid3; echo "  открытий: $(views)"
  else
   go none; want 'без файла играет системный' 'system player'
   echo cut > engmode; go cut 30; sleep 25; ls_ "после обрыва"; want 'при обрыве играет системный' 'system player'

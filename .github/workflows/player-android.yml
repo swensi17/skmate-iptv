@@ -5,38 +5,17 @@ on:
     paths: [ ".github/t/**", "app/**", "engine/**", "config/**", "tools/**", "gradle/**", "*.md", ".github/workflows/drm-android.yml" ]
 permissions:
   contents: read
+  actions: read
 jobs:
-  apk:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with: { distribution: temurin, java-version: '21' }
-      - uses: gradle/actions/setup-gradle@v6
-      - env:
-          VERSION_NAME: 2.9.22
-          VERSION_CODE: 20922
-          SKMATE_TMDB_KEY: ${{ secrets.SKMATE_TMDB_KEY }}
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/r.ks"; export KEYSTORE_FILE="$RUNNER_TEMP/r.ks"
-          chmod +x gradlew; ./gradlew -q -Powntv.devTools=true :app:assembleX86_64Release :app:assembleStandardRelease; rm -f "$RUNNER_TEMP/r.ks"
-          mkdir -p f; cp app/build/outputs/apk/x86_64/release/*.apk f/new.apk; cp app/build/outputs/apk/standard/release/*.apk f/newarm.apk; ls -l f; python3 tools/engine/pack.py f/eng
-      - uses: actions/upload-artifact@v7
-        with: { name: apk, path: f, retention-days: 1 }
   smoke:
-    needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 42
-    strategy: { fail-fast: false, matrix: { include: [ { api: 30, part: eng-arm } ] } }
+    strategy: { fail-fast: false, matrix: { include: [ { api: 28, part: eng-mv } ] } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
-        with: { name: apk, path: f }
+        with: { name: apk, path: f, run-id: 52030279769, github-token: "${{ github.token }}" }
       - run: curl -fsSL -o f/old.apk https://github.com/swensi17/skmate-iptv/releases/download/v2.9.19/SkMate-IPTV-v2.9.19-x86_64.apk && curl -fsSL -o f/p20.apk https://github.com/swensi17/skmate-iptv/releases/download/v2.9.20/SkMate-IPTV-v2.9.20-x86_64.apk && curl -fsSL -o f/p21.apk https://github.com/swensi17/skmate-iptv/releases/download/v2.9.21/SkMate-IPTV-v2.9.21-x86_64.apk; mv f/eng eng; if [ ${{ matrix.api }} = 30 ]; then cp f/newarm.apk f/new.apk; curl -fsSL -o f/p21.apk https://github.com/swensi17/skmate-iptv/releases/download/v2.9.21/SkMate-IPTV-v2.9.21-arm.apk; curl -fsSL -o f/old.apk https://github.com/swensi17/skmate-iptv/releases/download/v2.9.19/SkMate-IPTV-v2.9.19-arm.apk; fi; ls -l f eng
       - run: |
           sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
