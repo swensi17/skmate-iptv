@@ -44,10 +44,10 @@ const waits = new Map(), hears = [];
 ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id) { waits.get(m.id)?.(m); waits.delete(m.id); } else hears.forEach((f) => f(m)); };
 const cdp = (method, params = {}, sessionId) => new Promise((ok, no) => { waits.set(++id, (m) => (m.error ? no(new Error(`${method}: ${m.error.message}`)) : ok(m.result))); ws.send(JSON.stringify({ id, method, params, sessionId })); });
 async function tab(before) {
-  const { targetId } = await cdp("Target.createTarget", { url: "about:blank" });
+  const { targetId } = await cdp("Target.createTarget", { url: "about:blank", newWindow: true }); // two devices: neither covers the other, or the TV would close its port
   const { sessionId } = await cdp("Target.attachToTarget", { targetId, flatten: true });
   const on = (m, p) => cdp(m, p, sessionId);
-  await on("Page.enable"); await on("Runtime.enable"); await on("Network.enable");
+  await on("Page.enable"); await on("Runtime.enable"); await on("Network.enable"); await on("Emulation.setFocusEmulationEnabled", { enabled: true });
   if (before) await before(on, sessionId);
   const run = async (expression) => { const r = await on("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? "page error"); return r.result.value; };
   const until = async (expression, what, ms = 20_000) => { for (let t = 0; t < ms; t += 150) { const v = await run(expression).catch(() => null); if (v) return v; await sleep(150); } await shot("failed"); throw new Error(`не дождались: ${what}`); };
@@ -92,6 +92,7 @@ try {
   must(/^http:\/\/[\d.]+:\d+\/#[A-Za-z0-9_-]{43}$/.test(url), `QR ведёт на сам телевизор: ${url.split("#")[0]}`);
   must(await tv.run(`!!document.querySelector('[data-focus="link-way"]')`), "кнопка «Телефон в другой сети»");
   await sleep(500);
+  must((await tv.run(`document.activeElement?.dataset.focus`)) === "link-code", "пульт стоит на QR");
   await tv.shot("tv-qr");
 
   const phone = await tab(async (on) => { await on("Emulation.setDeviceMetricsOverride", { width: 390, height: 780, deviceScaleFactor: 2, mobile: true }); await on("Emulation.setLocaleOverride", { locale: "ru-RU" }).catch(() => undefined); });

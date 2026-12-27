@@ -42,7 +42,6 @@ export function CodeCard(p: { qr?: string; code: string; address?: string; hint?
     );
   }
   const life = p.until ? <Countdown key={p.code} until={p.until} /> : null;
-  // The QR of a broker has no digits to type.
   const digits = p.code ? <div class="code-digits" aria-label={p.code.split("").join(" ")}>{p.code}</div> : null;
   return (
     <div class={`code-card${p.qr ? " with-qr" : ""}`}>
