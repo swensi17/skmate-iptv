@@ -1,5 +1,5 @@
 import { Title } from "./ChannelRow";
-import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { flussonicRecordingUrl, type Channel } from "@skmate/core";
 import type { LeftArchive } from "../state/leftArchive";
 import { OLD_TV } from "../platform/oldTv";
@@ -8,6 +8,7 @@ import { Icon, Mark } from "@skmate/ui";
 import { t } from "../i18n";
 import { Spinner } from "./Spinner";
 import type { Settings } from "../state/settings";
+import { canTake, dress } from "../state/handOver";
 import { usePlayback } from "../state/usePlayback";
 import { useLongLoading } from "../state/useLongLoading";
 import { GuideContext } from "../state/GuideContext";
@@ -117,8 +118,12 @@ export function PreviewPane(p: {
   }, [nowKey, bare, data]);
   const nowDesc = onNow?.desc ?? (stored && stored.of === nowKey ? stored.text : undefined);
   // The stream of the preview: only for the channel the cursor is still on, after the rest; any move releases it.
-  const [rested, setRested] = useState<string | null>(null);
+  // Back from the full screen the picture is there already: no rest, it goes on in the window (state/handOver.ts).
+  const [rested, setRested] = useState<string | null>(() => (channel && canTake(channel.url) ? channel.url : null));
+  const cameOver = useRef(rested);
   useEffect(() => {
+    if (channel && cameOver.current === channel.url) { cameOver.current = null; return; }
+    cameOver.current = null;
     setRested(null);
     if (!channel) return;
     if (TV_REST_MS === 0) { setRested(channel.url); return; }
@@ -274,9 +279,12 @@ export function PreviewVideo({ channel, settings, stage, recording, onAt, onLost
     return closed ? [{ ...channel, url: closed }, [plain]] : [plain, []];
   }, [channel, recording?.url]);
   const { state, reason } = usePlayback(video, target, {
-    userAgent: settings.userAgent, engine: settings.engine, bufferSeconds: 10, openTimeoutMs: settings.openTimeout * 1000, autoRestart: false, live: !recording, silent: !settings.previewAudio, small: true,
+    userAgent: settings.userAgent, engine: settings.engine, bufferSeconds: 10, openTimeoutMs: settings.openTimeout * 1000, autoRestart: false, live: !recording, silent: !settings.previewAudio, takes: stage === true && !recording && !OLD_TV,
   }, spare);
   const waits = useLongLoading(state === "loading", target.url, settings.zapSpinner);
+  const own = useRef<HTMLVideoElement | null>(null);
+  // The element drawn below; from the first effect on [video] may be one that came over, and it is to look the same.
+  useLayoutEffect(() => { const el = video.current, mine = own.current ?? (own.current = el); if (el && mine && el !== mine) dress(el, mine); });
   useEffect(() => { if (recording && state === "failed") onLost?.(); }, [state]);
   useEffect(() => {
     if (!recording) return;

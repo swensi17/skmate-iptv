@@ -9,7 +9,7 @@ import { loadMultiviewScreen, loadSearchView, loadSettingsSheet, loadSportView, 
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { archiveUrl, canRemind, clampTiles, nextEpisode, previousEpisode, openGrid, type Grid, type Episode, type Movie, type Show, hashPin, validPin, verifyPin, adultResetLeftAfter, ADULT_RESET_MS, ADULT_RESET_TICK_MS, type Channel, type Reminder } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
-import { Icon, installDpad, pagingDirection, Presence, setHaptics, useLayout, watchFrames, type IconName } from "@skmate/ui";
+import { Icon, installDpad, isBack, pagingDirection, Presence, setHaptics, useLayout, watchFrames, type IconName } from "@skmate/ui";
 import { applyLanguage, loadLanguage, t, type Key } from "./i18n";
 import skLogo from "./assets/skmate-sk.png";
 import { channelKey, favKey, loadFavorites, migrateFavorites, saveFavorites, toggle } from "./state/favorites";
@@ -341,11 +341,23 @@ export function App() {
     // The guide goes back to the menu it was opened from; any other place to the channels.
     if (section === "guide") { focusRail(); return true; }
     if (section !== "live") { setSection("live"); return true; }
-    // The channels: a first Back says so, a second within 2 s leaves the app (no question asked).
+    // The channels: a first Back goes back into what was being watched (#5536), a second within 2 s leaves the app.
     if (Date.now() - backAt < EXIT_BACK_MS) return exitApp();
     setBackAt(Date.now());
+    backToWatched.current();
     return true;
   }, () => { exitApp(); /* Back held about a second closes the app (MainActivity.kt:66-75) */ }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, pickingAvatar, details, multiview, sheet, sheetPage, sheetFrom, playing, section, guideAsLive]);
+
+  // The second Back of the two comes to the player that the first one opened: before the player's own answer to it.
+  useEffect(() => {
+    if (!backAt || !playing) return;
+    const onKey = (e: KeyboardEvent) => { if (isBack(e) && !e.repeat) { e.preventDefault(); e.stopImmediatePropagation(); exitApp(); } };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [backAt, playing !== null]);
+  /** What the player was left on in this run, with the moment of a recording. */
+  const watched = useRef<{ channel: Channel; list: readonly Channel[]; at: number | null } | null>(null);
+  const backToWatched = useRef<() => void>(() => undefined);
 
   // The recording left for the channel list: it plays on in the preview there, and OK on its channel goes back into it
   // (it opened live, the place lost: #4620). Any other channel opened, or this one asked for live, forgets it.
@@ -428,8 +440,18 @@ export function App() {
     if (on) leavePlace(on, channels, favorites, recents);
     const at = playing?.archive ? moment.current?.() ?? null : null;
     setLeft(on && at !== null ? leftArchive(on, editedGuide.of(on.id), at) : null);
+    if (on && playing) watched.current = { channel: on, list: playing.list, at };
     setLeaving(true);
     setTimeout(() => { setPlaying(null); setLeaving(false); }, 200); // the player fades out before it is gone
+  };
+  backToWatched.current = () => {
+    const w = watched.current;
+    // What goes on in the picture beside the list comes first: the recording at its minute, or the channel put there.
+    if (!w || !channels.some((c) => c.id === w.channel.id) || liveEntry.current?.back()) return;
+    const rec = w.at !== null ? leftArchive(w.channel, editedGuide.of(w.channel.id), w.at) : null;
+    if (!rec) { open(w.channel, w.list); return; }
+    setLeft(null);
+    setPlaying({ list: w.list, index: Math.max(0, w.list.findIndex((x) => x.id === w.channel.id)), archive: { programme: rec.programme, url: rec.url } });
   };
   const me = book?.profiles.find((x) => x.id === book.activeId);
   // Мой профиль › 18+: off by default. Turned on, it asks for its own PIN once; adult groups and channels (their words, or
@@ -1030,6 +1052,7 @@ export function App() {
   }
   drmOn.current = false;
 
+  const exitToast = backAt ? <div class="toast home-exit-toast" role="status"><span>{t("homePressBackAgain")}</span></div> : null;
   if (playing) {
     const current = playing.list[playing.index] as Channel;
     return (
@@ -1054,6 +1077,7 @@ export function App() {
         playlistName={pl.lives.length > 1 ? pl.active?.name : undefined}
       />
       </Guard>
+      {exitToast}
       {settingsLayer}
       {programmeDialog}
       {overPicture}
@@ -1179,7 +1203,7 @@ export function App() {
       </nav>
       {/* The clock, the date and the weather (StageStatus.kt): on every screen but Settings; the menu does not move it. */}
       {!sheet ? <HomeStatus look={settings} /> : null}
-      {backAt ? <div class="toast home-exit-toast" role="status"><span>{t("homePressBackAgain")}</span></div> : null}
+      {exitToast}
       {settingsLayer}
       <Presence show={picking}>
         {(out) => (

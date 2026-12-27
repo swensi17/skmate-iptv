@@ -29,6 +29,8 @@ export interface PlayerEngine {
   onBroken?: ((why: string) => void) | undefined;
   /** Answers once whether what plays has its picture: false = the sound alone, though the stream has one. Absent: not known. */
   watchPicture?(done: (seen: boolean) => void): void;
+  /** The element it plays in was moved to another place on the page, playing on. */
+  moved?(): void;
   /** Releases everything; safe to call twice. */
   stop(): void;
   /** The audio and subtitle tracks of what plays, once [start] resolved; absent where the engine has no say. */

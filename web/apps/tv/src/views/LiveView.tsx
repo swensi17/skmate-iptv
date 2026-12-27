@@ -1,4 +1,5 @@
-import { isFavorite } from "../state/favorites";
+import { isFavorite, migrateFavorites } from "../state/favorites";
+import { wholeRows } from "./posterGrid";
 import { HiddenChannels } from "./ChannelMenu";
 import { EditsContext } from "../state/EditsContext";
 import { createOkHold } from "../okHold";
@@ -119,6 +120,8 @@ export interface LiveEntry {
   enter: () => boolean;
   /** The categories beside the menu close and the channel row gets the focus; false when they were not open. */
   closeBeside: () => boolean;
+  /** Full screen again with what goes on in the picture; false when it follows the cursor and says nothing of what was watched. */
+  back: () => boolean;
 }
 
 /**
@@ -176,7 +179,9 @@ if (typeof window !== "undefined") {
  */
 export function startupList(c: Channel, channels: readonly Channel[], favorites: ReadonlySet<string>, recents: readonly Channel[]): readonly Channel[] {
   const g = playGroup ?? memory.group;
-  const list = channelsOf(g, channels, favorites, recents);
+  // The start comes in the same moment as the playlist, before the saved favourites are set to its new addresses.
+  const favs = g === FAV ? migrateFavorites(favorites, channels) ?? favorites : favorites;
+  const list = channelsOf(g, channels, favs, recents);
   return list && list.includes(c) ? list : channels;
 }
 
@@ -220,6 +225,8 @@ const groupList = (channels: readonly Channel[], g: string): readonly Channel[] 
 function listKey(list: readonly Channel[], channels: readonly Channel[], favorites: ReadonlySet<string>, recents: readonly Channel[]): string | null {
   const held = new Set(list);
   const same = (other: readonly Channel[] | null) => !!other && other.length === list.length && other.every((x) => held.has(x));
+  // The one it was opened in first: with every channel a favourite the favourites were taken for "All channels" (#5594).
+  if (same(channelsOf(memory.group, channels, favorites, recents))) return memory.group;
   if (list === recents) return RECENT;
   if (list.length === channels.length) return ALL;
   if (same(channels.filter((x) => isFavorite(favorites, x)))) return FAV;
@@ -424,7 +431,7 @@ export function LiveView(p: Props) {
   const textK = textScale(p.settings.fontSize);
   /** Compact: a row grows with the text past 120 %, so a name never touches the bar of the row above. */
   const rowC = ROW_C + Math.max(0, Math.round((p.settings.fontSize - 120) / 2));
-  const rowPitch = !tiles && listRows > 0 ? Math.max(38, Math.floor(LIST_HEIGHT / listRows)) : Math.max(ROW_PITCH, rowNeed(textK));
+  const rowPitch = !tiles && listRows > 0 ? Math.max(38, Math.floor(LIST_HEIGHT / listRows)) : wholeRows(Math.max(ROW_PITCH, rowNeed(textK)), LIST_HEIGHT - 8);
   const counted = !tiles && listRows > 0;
   const rowScale = counted ? Math.min(1.2, Math.max(0.45, rowPitch / ROW_PITCH)) : 1;
   // A counted row may not grow: its text stops growing instead, so the lines never run into the next row.
@@ -682,6 +689,12 @@ export function LiveView(p: Props) {
     p.entry.current = {
       enter: () => (catsRef.current ? focusSelectedCategory() : focusCurrentRow()),
       closeBeside: () => { if (!catsRef.current) return false; closeCats(); return true; },
+      back: () => {
+        if (p.left && p.onOpenLeft) { p.onOpenLeft(shown, leftAt.current ?? p.left.at); return true; }
+        if (!manual || !preview) return false;
+        p.onOpen(preview, shown);
+        return true;
+      },
     };
   }
   useEffect(() => () => { if (p.entry) p.entry.current = null; }, []);

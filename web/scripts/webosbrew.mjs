@@ -27,7 +27,7 @@ const out = join(siteDir, "webosbrew");
 const offeredPath = join(web, "apps/tv/platform/webos/offered.json");
 let offered = null;
 try { offered = JSON.parse(readFileSync(offeredPath, "utf8")); } catch { /* none yet */ }
-const mark = packageMark(join(web, "release/webos"));
+const mark = packageMark(join(web, "release/webos"), join(web, "release/webos-service"));
 if (keepsPackage(offered, mark, out, force)) {
   console.log(`webosbrew repository: stays at ${offered.version}, the app updates itself to ${version} (--force to offer the new package)`);
   process.exit(0);

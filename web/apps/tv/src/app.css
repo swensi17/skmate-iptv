@@ -60,12 +60,12 @@ h2 { margin: 0 0 24px; font-size: 40px; font-weight: 700; }
 .srow-title { font-size: 28px; font-weight: 700; }
 .srow-hint { font-size: 20px; font-weight: 500; color: var(--muted); }
 .srow:focus { background: var(--focus-fill); color: var(--focus-text); }
-.srow:focus .srow-hint { color: var(--focus-text); opacity: .7; }
+.srow:focus .srow-hint { color: var(--focus-text); opacity: .85; }
 .chips { display: flex; gap: 8px; padding: 6px; border-radius: var(--radius); background: var(--control); }
 .chip { height: 52px; padding: 0 24px; display: flex; align-items: center; border-radius: var(--radius); font-size: 22px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .chip[aria-pressed="true"] { background: var(--page); color: var(--text); }
 .srow:focus .chips { background: rgba(0, 0, 0, .12); }
-.srow:focus .chip { color: var(--focus-text); opacity: .75; }
+.srow:focus .chip { color: var(--focus-text); opacity: .85; }
 .srow:focus .chip[aria-pressed="true"] { background: var(--focus-text); color: var(--focus-fill); opacity: 1; }
 
 .dialog.wide { width: 1240px; }
@@ -130,7 +130,7 @@ h2 { margin: 0 0 24px; font-size: 40px; font-weight: 700; }
 .grow.two { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .grow.two .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .prog { font-size: 20px; font-weight: 500; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.row:focus .prog { color: var(--focus-text); opacity: .7; }
+.row:focus .prog { color: var(--focus-text); opacity: .85; }
 .bar { display: block; height: 4px; border-radius: 2px; background: rgba(127,127,127,.28); overflow: hidden; }
 .bar-fill { display: block; height: 100%; background: var(--text); opacity: .8; }
 .row:focus .bar-fill { background: var(--focus-text); }
@@ -241,7 +241,7 @@ h2 { margin: 0 0 24px; font-size: 40px; font-weight: 700; }
 
 /* Remaining time and progress, the toolbar's sort, logos from the guide. */
 .prog .left { color: var(--dim); }
-.row:focus .prog .left { color: var(--focus-text); opacity: .7; }
+.row:focus .prog .left { color: var(--focus-text); opacity: .85; }
 .field.small { width: 360px; }
 .sorts { padding: 6px; }
 .toolbar { gap: 14px; }
@@ -294,7 +294,7 @@ html[data-rtl] #app * { unicode-bidi: plaintext; }
 .poster:focus .badge { background: rgba(0,0,0,.14); color: var(--focus-text); }
 .poster-name { font-size: 22px; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .poster-meta { font-size: 20px; color: var(--muted); }
-.poster:focus .poster-meta { color: var(--focus-text); opacity: .7; }
+.poster:focus .poster-meta { color: var(--focus-text); opacity: .85; }
 .poster.wide { width: 236px; }
 .poster-bar, .vd-ep-bar { display: block; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .poster-bar span, .vd-ep-bar span { display: block; height: 100%; background: var(--text); }
@@ -350,7 +350,7 @@ html[data-rtl] #app * { unicode-bidi: plaintext; }
 /* The player's channel list as on a set-top box: a see-through panel, the list on its left and the day of the channel under the cursor beside it. */
 .tm { display: flex; height: 100%; }
 .tm .row .prog { color: var(--muted); }
-.tm .row:focus .prog { color: var(--focus-text); opacity: .75; }
+.tm .row:focus .prog { color: var(--focus-text); opacity: .85; }
 .tm .row .bar { height: 3px; }
 .now-mark { color: var(--text); font-size: 22px; flex: none; }
 .row:focus .now-mark { color: var(--focus-text); }
@@ -457,7 +457,7 @@ nav.rail { background: var(--control); }
 .search .row .num { width: 52px; text-align: left; flex: none; }
 /* "In use" on a playlist row: plain grey text on the right, as in the other lists. */
 .srow .sub { flex: none; color: var(--muted); font-size: 22px; font-weight: 500; }
-.srow:focus .sub { color: var(--focus-text); opacity: .7; }
+.srow:focus .sub { color: var(--focus-text); opacity: .85; }
 
 /* settings functions (Android): popups get their own text size and their own scale (OwnTVPopup.kt: the popup font
    size replaces the main one inside, the popup size scales the whole card). --fs is read by every font size (state/look.ts). */
@@ -512,6 +512,9 @@ html.old-tv .st-focusable.st-lit .st-archive.corner:not(.days) * { color: #fff !
   border: 0; border-radius: 14px; background: rgba(var(--st-ink-rgb, 255, 255, 255), 0.1); color: var(--st-text); font: 700 22px var(--st-font); cursor: pointer; }
 .code-new > svg { width: 26px; height: 26px; margin-right: 12px; }
 .code-new:focus { background: #e0e2e4; color: #121212; outline: none; transform: scale(1.04); }
+.code-new + .code-new { margin-top: 12px; }
+/* The page on the home Wi-Fi was open its ten minutes. */
+.code-over { max-width: 520px; margin: 8px auto 0; font-size: 24px; font-weight: 600; line-height: 1.4; text-align: center; color: var(--st-text); }
 /* A new code on its way: the QR's place a quiet rounded square, the digits dashes; the plate keeps its size. */
 .code-card.waiting .code-qr { background: rgba(var(--st-ink-rgb, 255, 255, 255), 0.08); }
 .code-qr-wait { display: flex; flex-direction: column; align-items: center; justify-content: center; }

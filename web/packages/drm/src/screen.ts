@@ -198,10 +198,12 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
     range = "";
     seen();
   };
-  /** The nearest row to stand on: a heading is passed over the way the cursor goes, at an end the other way. */
+  /** A row that only names or divides others: nothing to stand on. */
+  const idle = (i: number): boolean => !!page && !!((page.heading && page.heading(i)) || (page.divider && page.divider(i)));
+  /** The nearest row to stand on: an idle one is passed over the way the cursor goes, at an end the other way. */
   const near = (i: number, d: number): number => {
-    const is = page && page.heading;
-    if (!is) return i;
+    const is = idle;
+    if (list.count === 0) return i;
     let to = i;
     while (to >= 0 && to < list.count && is(to)) to += d;
     if (to < 0 || to >= list.count) { to = i; while (to >= 0 && to < list.count && is(to)) to -= d; }
@@ -213,7 +215,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
     if (e.clientX === px && e.clientY === py) return; // the page moved under a still pointer
     px = e.clientX; py = e.clientY;
     const i = list.rowAt(e.clientY - list.root.getBoundingClientRect().top);
-    if (i >= 0 && i !== list.at) { list.move(i); tell(false); }
+    if (i >= 0 && i !== list.at && !idle(i)) { list.move(i); tell(false); }
   });
   let typing: ReturnType<typeof setTimeout> | undefined;
   input.addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => { if (page && page.typed) page.typed(input.value); }, TYPE_REST_MS); });
@@ -221,7 +223,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   list.root.addEventListener("click", (e) => {
     e.stopPropagation();
     const i = list.rowAt(e.clientY - list.root.getBoundingClientRect().top);
-    if (list.count === 0) calls.ok(0); else if (i >= 0) { list.move(i); calls.ok(i); }
+    if (list.count === 0) calls.ok(0); else if (i >= 0 && !idle(i)) { list.move(i); calls.ok(i); }
   });
 
   const self = {
@@ -275,7 +277,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
       let to = list.at + d;
       // Past an end: a press goes round to the other one, a held key stops there.
       if (to < 0) to = held ? 0 : n - 1; else if (to >= n) to = held ? n - 1 : 0;
-      if (to === 0 && d < 0 && !held && page && page.heading && page.heading(0)) to = n - 1;
+      if (to === 0 && d < 0 && !held && idle(0)) to = n - 1;
       list.move(near(to, d < 0 ? -1 : 1), held); seen(); tell(false);
     },
     leaf(d: number): void {

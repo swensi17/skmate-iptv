@@ -193,14 +193,24 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
   const [restored, setRestored] = useState(false);
   // Looked at again every 10 minutes while open, so "every N hours" also comes while the app stays on.
   const [hourTick, setHourTick] = useState(0);
-  useEffect(() => { const id = setInterval(() => { if (!document.hidden) setHourTick((n) => n + 1); }, 10 * 60_000); return () => clearInterval(id); }, []);
+  // And at once when the app is shown again or the network comes: LG keeps the app behind the screen, its timers standing.
+  useEffect(() => {
+    const look = () => { if (!document.hidden) setHourTick((n) => n + 1); };
+    const online = () => { misses.current = NO_MISSES; look(); };
+    const id = setInterval(look, 10 * 60_000);
+    document.addEventListener("visibilitychange", look);
+    window.addEventListener("online", online);
+    return () => { clearInterval(id); document.removeEventListener("visibilitychange", look); window.removeEventListener("online", online); };
+  }, []);
   const running = useRef(false);
   /** The descriptions did not go in beside a full guide: once more at once, with short ones. */
   const again = useRef(false);
   /** Asked for while a download ran (a source added in the middle of it): looked at again when that one ends. */
   const asked = useRef(false);
   /** Downloads in a row that brought nothing for this playlist and these sources, and when the next may start by itself. */
-  const misses = useRef({ of: "", n: 0, until: 0 });
+  const misses = useRef(NO_MISSES);
+  const soon = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(soon.current), []);
   const cache = useRef<GuideCache | null>(null);
   const meta = useRef<GuideMeta | null>(null);
   const kvRef = useRef<GuideKv | null>(null);
@@ -419,11 +429,14 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
     if (!active || channels.length === 0 || sources.length === 0) return;
     running.current = true;
     asked.current = again.current = false;
-    syncedThisRun = true;
     const pid = active.id;
-    const missed = () => {
-      const n = (misses.current.of === missKey ? misses.current.n : 0) + 1;
-      misses.current = { of: missKey, n, until: Date.now() + (MISS_WAITS[Math.min(n, MISS_WAITS.length) - 1] as number) };
+    /** [silent]: no server answered at all, as on a TV just switched on, whose network is not up yet. */
+    const missed = (silent = false) => {
+      const wait = missWait(misses.current.of === missKey ? misses.current : NO_MISSES, silent);
+      misses.current = { of: missKey, n: wait.n, quick: wait.quick, until: Date.now() + wait.ms };
+      if (!silent) { syncedThisRun = true; return; }
+      clearTimeout(soon.current);
+      if (wait.ms < MISS_WAITS[0]) soon.current = setTimeout(() => setHourTick((n) => n + 1), wait.ms + 100);
     };
     // Nothing stored yet (a new playlist): the guide fills in on screen as it downloads (2.5.2).
     const first = meta.current === null && cache.current === null && linkedNow.current === 0;
@@ -506,7 +519,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
         if (nextSource) setSkipped((cur) => [...cur, ...gone]);
       }
       // A refresh that found nothing must not wipe a guide that worked: the old one stays then.
-      if (result.data.linked === 0) { if (!nextSource) missed(); await writer.abort(); return; }
+      if (result.data.linked === 0) { if (!nextSource) missed(noneAnswered(result.outcomes)); await writer.abort(); return; }
       // Nor may one whose source failed or broke off halfway, when it knows clearly fewer channels than the guide kept,
       // as long as that one still has something to show.
       const kept0 = meta.current;
@@ -520,6 +533,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
         }
       }
       misses.current = NO_MISSES;
+      syncedThisRun = true;
       const m = await writer.commit(result.data.links, result.data.logos, at, days);
       const memory = writer.spilled;
       if (writer.lost && !kept.brief && !memory) { note("guide", "no room for descriptions: short ones next time"); keepSmall("0"); m.descTo = 0; again.current = true; }
@@ -603,7 +617,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
     if (m !== null && !m.partial && linkedHere > 0 && (!m.srcs || m.srcs === chosen) && sources.some((s) => restUntil(s.url) > 0) && !ranOut(data, channels, Date.now())) return;
     const stale = data.linked === 0 || linkedHere === 0 || (persistent && m === null) || (m !== null && m.partial === true)
       // Settings › guide update (2.6.9): never by itself (0), once at each start (-1), or every N hours.
-      || (settings.epgEvery > 0 && Date.now() - data.updatedAt > settings.epgEvery * 3_600_000)
+      || (settings.epgEvery > 0 && (Date.now() - data.updatedAt > settings.epgEvery * 3_600_000 || fromAhead(data.updatedAt, Date.now())))
       || (settings.epgEvery === -1 && !syncedThisRun)
       || (m !== null && m.days < kept.days && persistent)
       || (m !== null && persistent && (again.current || descsNever(m, kept.brief)))
@@ -645,8 +659,24 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
 }
 
 /** The wait before the next download by itself, after one, two, three and more in a row that brought nothing. */
-const NO_MISSES = { of: "", n: 0, until: 0 };
+const NO_MISSES = { of: "", n: 0, quick: 0, until: 0 };
 const MISS_WAITS = [30 * 60_000, 3_600_000, 3 * 3_600_000] as const;
+/** No server answered: a TV just switched on has its network some seconds later, and half an hour on it may be off again (#5548). */
+const QUICK_WAITS = [15_000, 30_000, 60_000, 180_000, 600_000] as const;
+
+/** The wait after one more miss, [was] being those before it. */
+export function missWait(was: { n: number; quick: number }, silent: boolean): { n: number; quick: number; ms: number } {
+  const quick = silent ? QUICK_WAITS[was.quick] : undefined;
+  if (quick !== undefined) return { n: was.n, quick: was.quick + 1, ms: quick };
+  return { n: was.n + 1, quick: was.quick, ms: MISS_WAITS[Math.min(was.n, MISS_WAITS.length - 1)] as number };
+}
+
+/** Whether not one source was reached: an answer with an error ("HTTP 404") is an answer. */
+export const noneAnswered = (list: ReadonlyArray<Pick<SourceOutcome, "ok" | "error">>): boolean =>
+  list.length > 0 && list.every((o) => !o.ok && /^no answer$|failed to fetch|networkerror|load failed/i.test(o.error ?? ""));
+
+/** A guide dated later than now, read while the TV's clock ran ahead: by its age it would never be renewed. */
+export const fromAhead = (at: number, now: number): boolean => at - now > 3_600_000;
 
 /** The viewer's sources as one short text. */
 export const sourcesPrint = (auto: boolean, shared: boolean, urls: readonly string[]): string => {

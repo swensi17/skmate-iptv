@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ACTIONS, actionOf, DEFAULT_KEYS, FREE_KEYS } from "./actions";
 import { keyName, makeKeys } from "./keys";
-import { pageOf, pagesOf } from "./list";
+import { lastOf, pageOf, pagesOf, topOf } from "./list";
 import { defaults, parsePrefs } from "./prefs";
 import { clampMoment, heldStep } from "./seek";
 import { WORDS } from "./strings/keys";
@@ -19,6 +19,31 @@ describe("pages of rows that differ in height", () => {
         let used = 0; for (let i = a; i < b; i++) used += units(i);
         expect(b).toBeGreaterThan(a); expect(used, `${room}`).toBeLessThanOrEqual(room); expect(head(b - 1), `${room}`).toBe(false);
       });
+    }
+  });
+});
+
+describe("the last page", () => {
+  it("is full, ends with the last row, and stays while the cursor is on it", () => {
+    for (const lines of [1, 7, 18, 25]) for (const count of [0, 1, lines, lines + 1, 48, 120]) {
+      const last = Math.max(0, count - lines);
+      let top = -1;
+      const walk = Array.from({ length: count }, (_, i) => i), way = walk.concat(walk.slice().reverse());
+      way.forEach((at) => {
+        const was = top;
+        top = topOf(at, top, lines, count);
+        expect(at >= top && at < top + lines && top <= last, `${at} of ${count}`).toBe(true);
+        if (was >= 0 && at >= was && at < was + lines) expect(top).toBe(was);
+      });
+      if (count) expect(topOf(count - 1, -1, lines, count)).toBe(last);
+    }
+  });
+  it("of rows that differ in height leaves less than one row of two lines", () => {
+    const head = (i: number) => [0, 5, 13, 17].indexOf(i) >= 0, units = (i: number) => (head(i) ? 1 : 2);
+    for (let room = 3; room < 38; room++) {
+      const from = lastOf(20, room, units);
+      let used = 0; for (let i = from; i < 20; i++) used += units(i);
+      expect(used, `${room}`).toBeLessThanOrEqual(room); if (from > 0) expect(used + units(from - 1), `${room}`).toBeGreaterThan(room);
     }
   });
 });

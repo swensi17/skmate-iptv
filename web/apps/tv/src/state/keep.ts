@@ -41,9 +41,11 @@ function run<T>(mode: IDBTransactionMode, work: (s: IDBObjectStore) => IDBReques
     open.onerror = () => no(open.error);
     open.onsuccess = () => {
       const db = open.result;
-      const req = work(db.transaction(STORE, mode).objectStore(STORE));
-      req.onsuccess = () => { ok(req.result); db.close(); };
-      req.onerror = () => { no(req.error); db.close(); };
+      const tx = db.transaction(STORE, mode);
+      const req = work(tx.objectStore(STORE));
+      // Only a finished transaction is on the disk: a full one still answers the request itself with success.
+      tx.oncomplete = () => { ok(req.result); db.close(); };
+      tx.onabort = tx.onerror = () => { no(tx.error); db.close(); };
     };
   });
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { approachStep, archiveSeekTarget, archiveStepSec, behindAt, freshTick, holdSpeed, holdStepSec, liveRewindStepOf, programmeMarks, seekWindow } from "./archiveSeek";
+import { approachStep, archiveSeekTarget, archiveStepSec, behindAt, freshTick, holdSpeed, holdStepSec, leftProgramme, liveRewindStepOf, programmeMarks, seekWindow } from "./archiveSeek";
 
 describe("the timeline's steps (Android ArchiveSeekStepTest)", () => {
   it("grows the step with the level", () => {
@@ -65,6 +65,14 @@ describe("the seeking timeline", () => {
     // The same page for every place on it: the scale does not move under the dot.
     expect(seekWindow(now - 1.2 * w, now, 86_400_000)).toEqual(next);
     expect(seekWindow(now - 3_000_000, now, 3_600_000)).toEqual({ from: now - 3_600_000, to: now });
+  });
+  it("shows the programmes beside only once a rewind has left the one it began in (#5544)", () => {
+    const list = [{ start: 0, stop: 50 }, { start: 50, stop: 100 }, { start: 120, stop: 150 }];
+    expect(leftProgramme(list, 70, 70)).toBe(false);
+    expect(leftProgramme(list, 70, 50)).toBe(false);
+    expect(leftProgramme(list, 70, 49)).toBe(true);
+    expect(leftProgramme(list, 70, 100)).toBe(true);
+    expect(leftProgramme(list, 110, 110)).toBe(true); // nothing known there
   });
   it("marks where each programme starts", () => {
     expect(programmeMarks([{ start: 0 }, { start: 50 }, { start: 100 }], 0, 100)).toEqual([0.5]);

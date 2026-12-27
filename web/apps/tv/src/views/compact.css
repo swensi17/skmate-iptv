@@ -250,7 +250,7 @@ button.gc-item > svg { flex: none; margin-left: 8px; color: var(--st-muted); }
 :root[data-layout="compact"] .vod-details .vd-meta, :root[data-layout="compact"] .vod-details .vd-plot { font-size: var(--fs-body); }
 :root[data-layout="compact"] .vod-details .vd-plot { -webkit-line-clamp: 8; }
 :root[data-layout="compact"] .vod-details .vd-actions .btn { flex: 1 1 auto; min-height: var(--touch-min); height: auto; padding: 8px 14px; font-size: var(--fs-body); }
-:root[data-layout="compact"] .vod-details .vd-body > .vd-episodes { overflow: visible; }
+:root[data-layout="compact"] .vod-details .vd-body > .vd-episodes { overflow: visible; margin-bottom: 0; }
 :root[data-layout="compact"] .vod-details .vd-episode { height: auto; min-height: var(--touch-min); padding: 6px 10px; font-size: var(--fs-body); }
 :root[data-layout="compact"] .vod-details .vd-episode .grow { overflow-wrap: break-word; }
 :root[data-layout="compact"] .vod-details .vd-ep-bar { width: 64px; }
