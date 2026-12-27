@@ -82,6 +82,14 @@ Q
   for i in $(seq 40); do Z=$(adb shell "stat -c %s $D/*.part 2>/dev/null" | tr -d '\r'); [ "${Z:-0}" -gt 3000000 ] 2>/dev/null && break; sleep 1; done; k 3; sleep 2; adb shell am force-stop $P; Z=$(adb shell "stat -c %s $D/*.part" | tr -d '\r'); echo "  при выходе скачано $Z"; start; here; grep 'engine ask' srv.txt | tail -2; grep -q "range bytes=$Z-" srv.txt && echo "  ok   продолжено с $Z" || { bad=$((bad+1)); echo "  FAIL продолжено не с того места"; }
  elif [ $ENG = one ]; then
   echo ok > engmode; go before 8; adb logcat -c; k 167; sleep 7; want 'VLC у канала 2: до файла системный' 'system player'; here; k 166; sleep 7; want 'канал 3 на системном' 'system player'; adb logcat -c; k 167; sleep 8; want 'канал 2 после файла на libVLC' 'open timing'; frames 'канал 2'; adb shell cat /data/data/$P/shared_prefs/live_player.xml /data/data/$P/shared_prefs/live_player_channel.xml | grep string
+ elif [ $ENG = arm ]; then
+  # The same channels on the same slow machine: 2.9.21 with libVLC inside, then the new build with the fetched one, and back.
+  echo ok > engmode; adb shell am force-stop $P; start; here
+  meas(){ local c=$1 v=$2 i s=0; wp live_player "<map><string name=\"choice\">$c</string></map>"; adb shell cmd package compile -m speed-profile -f $P >/dev/null 2>&1; adb logcat -c; start; sleep 14; popups; [ $(plays) -gt 0 ] || { tap '^Канал 1 '; open_; }; sleep 3; k 23; sleep 10
+    for z in 1 2 3; do k 166; sleep 12; for i in 1 2 3 4; do adb exec-out screencap -p > a.png; sleep 1; adb exec-out screencap -p > b.png; cmp -s a.png b.png && s=$((s+1)); done; done; shot "$c-$v"
+    echo "ПАРА arm $c $v: одинаковых пар $s из 12, libVLC $(adb logcat -d -s $TAG:I | grep -c 'open timing: queue'), системный $(adb logcat -d -s $TAG:I | grep -c 'system player: opening')"; adb logcat -d -s $TAG:I | tr -d '\r' | grep -E 'lost [0-9]+ of|moves to|picture ready|first frame|cannot show' | sed 's/.*Engine([ 0-9]*): /ПАРА   /' | cut -c1-150 | head -14; }
+  for v in p21 new p21 new; do adb shell am force-stop $P; adb install -r -d f/$v.apk >/dev/null; adb shell am force-stop $P; meas VLC $v; adb shell am force-stop $P; done
+  for v in p21 new; do adb install -r -d f/$v.apk >/dev/null; adb shell am force-stop $P; meas AUTO $v; adb shell am force-stop $P; done
  elif [ $ENG = real ]; then
   printf 'https://skmate.uz/engine/\nhttps://github.com/swensi17/skmate-iptv/releases/download/none/\n' > t.url; adb push t.url $EXT/engine-test-url.txt >/dev/null; go tls 14
   adb logcat -d | grep 'not here yet' | grep -q 'http 404.*http 404' && echo "  ok   сертификаты приняты" || { bad=$((bad+1)); echo "  FAIL сертификаты"; }
