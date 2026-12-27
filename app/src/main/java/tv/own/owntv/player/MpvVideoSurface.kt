@@ -253,7 +253,8 @@ fun ExoPreviewSurface(
         if (stage != null) {
             LiveVideoWindow(stage, viewModifier, keepAwake, fade)
         } else if (surfaceOwners[engine]?.lastOrNull() === owner) {
-            val padding by engine.framePadding.collectAsStateWithLifecycle()
+            val measured by engine.framePadding.collectAsStateWithLifecycle()
+            val padding = if (tv.own.owntv.device.Device.mobile) measured else FramePadding.NONE
             Box(viewModifier.clipToBounds()) {
                 OwnVideoView(engine, Modifier.fillMaxSize().paddedFrame(padding), keepAwake, useTextureView)
             }
