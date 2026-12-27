@@ -46,6 +46,7 @@ import { aboutText, ProgrammePoster } from "./ProgrammeArt";
 import { engineLabel, LiveFacts, StreamCorner, useStreamFacts } from "./StreamCorner";
 import { useProgrammeArt, type ArtSettings } from "../state/tmdb";
 import { arrangeTiles, canPip as canPipHere } from "../state/playerTiles";
+import { OLD_TV } from "../platform/oldTv";
 import { isVolumeKey } from "../platform/volumeKeys";
 import "./player.css";
 
@@ -230,7 +231,8 @@ export function PlayerView(p: Props) {
     trackKey: itemKey,
     explain: true,
     live: !archive,
-    small: panel !== null, // not [dock]: that one goes only after the list has slid away, and a picked channel opened twice
+    // Left for the channel list, the picture goes on in the window there.
+    gives: !archive && liveBehind === 0 && !OLD_TV,
     // A recording that cannot be wound (a raw stream): its address from that moment.
     onLostPlace: (s) => lostRef.current(s),
   }, mirrors);

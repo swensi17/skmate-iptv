@@ -100,6 +100,33 @@ describe("the box of Samsung's picture", () => {
     expect(objects).toHaveLength(1);
     e.stop();
   });
+  it("goes from the whole screen into a window and back with the stream untouched, its object with it (#5312, #5543)", async () => {
+    const put: Array<Record<string, unknown>> = [];
+    let least = 9;
+    const count = () => { least = Math.min(least, put.length + objects.length); };
+    const body: Record<string, unknown> = { removeChild: (o: Record<string, unknown>) => { put.splice(put.indexOf(o), 1); count(); } };
+    body.appendChild = (o: Record<string, unknown>) => { o.parentElement = body; put.push(o); };
+    (document as unknown as { body: unknown }).body = body;
+    const e = new AvPlayEngine();
+    await e.start(screen(), { url: "u" });
+    expect([objects.length, put.length]).toEqual([1, 0]);
+    box = { left: 980, top: 133, width: 912, height: 513 };
+    vi.advanceTimersByTime(400);
+    expect([objects.length, put.length]).toEqual([0, 1]);
+    expect(put[0]?.style).toMatchObject({ position: "fixed", left: "980px", top: "133px", width: "912px", height: "513px" });
+    expect((put[0]?.attrs as Record<string, string>)["data-plane"]).toBe("on");
+    expect(t.x.rect).toBe("980,133,912,513");
+    box = { left: 0, top: 0, width: 0, height: 0 }; // between two screens: the picture stays where it was
+    e.moved();
+    expect(t.x.rect).toBe("980,133,912,513");
+    box = { left: 0, top: 0, width: 1920, height: 1080 };
+    vi.advanceTimersByTime(400);
+    expect([objects.length, put.length]).toEqual([1, 0]);
+    expect(t.x.rect).toBe("0,0,1920,1080");
+    expect(least).toBeGreaterThan(0); // the TV's player is never left without an object
+    expect(t.calls.filter((c) => c.startsWith("open"))).toHaveLength(1);
+    e.stop();
+  });
   it("grown past the screen (a crop) takes the screen: the TV refuses a negative corner", async () => {
     box = { left: -320, top: -180, width: 2560, height: 1440 };
     const e = new AvPlayEngine();
