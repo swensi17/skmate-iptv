@@ -3,25 +3,7 @@ on: { push: { branches: [ proverka-flicker-web ] } }
 concurrency: { group: flicker-web, cancel-in-progress: true }
 permissions: { contents: read, actions: read }
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    strategy: { fail-fast: false, matrix: { v: [ new, base ] } }
-    steps:
-      - uses: actions/checkout@v7
-        with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: |
-          if [ ${{ matrix.v }} = base ]; then git checkout -q b369bf76; fi
-          cd web; npm ci --no-audit --no-fund >/dev/null
-          a=0; if [ ${{ matrix.v }} = new ]; then npm run check 2>&1 | tail -60 | sed 's/^/CHECK /'; a=${PIPESTATUS[0]}; fi
-          npm run build >/dev/null; npm run build:old > /dev/null; ls apps/tv/dist; echo "проверки $a" > apps/tv/dist/checks.txt; echo "CHECK код проверок $a"
-      - uses: actions/upload-artifact@v7
-        with: { name: "veb-${{ matrix.v }}", path: "web/apps/tv/dist*" }
-      - run: grep -q "проверки 0" web/apps/tv/dist/checks.txt
   run:
-    needs: build
-    if: always()
     runs-on: ubuntu-latest
     strategy: { fail-fast: false, matrix: { v: [ new, base ], c: [ "tizen4 6 auto", "tizen4 6 avplay", "webos6 4 auto", "webos25 4 auto", "tizen24 4 auto" ] } }
     steps:
@@ -29,7 +11,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/download-artifact@v7
-        with: { name: "veb-${{ matrix.v }}", path: d }
+        with: { name: "veb-${{ matrix.v }}", path: d, run-id: 52157741751, github-token: '${{ github.token }}' }
       - run: |
           set -- ${{ matrix.c }}; dist=d/dist; if [ $1 = tizen24 ]; then dist=d/dist-old; fi
           timeout 600 node .github/t/flick.mjs $dist ${{ matrix.v }} "$@"

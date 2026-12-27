@@ -14,7 +14,7 @@ export async function lab(o = {}) {
     if (p === "/pl.m3u") { n.pl++; s.writeHead(200, h); return s.end((typeof o.playlist === "function" ? o.playlist() : o.playlist) ?? `#EXTM3U url-tvg="http://127.0.0.1:${PORT}/g.xml"\n` + Array.from({ length: N }, (_, i) => `#EXTINF:-1 tvg-id="c${i}" group-title="Группа ${i % 8}" catchup="shift" tvg-rec="3",Канал номер ${i} HD\nhttp://127.0.0.1:${PORT}/live/${i}`).join("\n")); }
     if (p === "/g.xml") { n.g++; s.writeHead(200, h); return s.end(guide); }
     if (p.startsWith("/live/")) { if (o.dead?.(q.url)) { n.live.push([Date.now(), "404 " + q.url]); s.writeHead(404, h); return s.end(); } n.live.push([Date.now(), q.url]); return setTimeout(() => { const F = D + (/utc=/.test(q.url) ? "long.webm" : "live.webm"), st = fs.statSync(F), m = /bytes=(\d+)-(\d*)/.exec(q.headers.range ?? ""); const a = m ? +m[1] : 0, b = m && m[2] ? +m[2] : st.size - 1;
-      s.writeHead(m ? 206 : 200, { ...h, "Content-Type": "video/webm", "Accept-Ranges": "bytes", "Content-Length": b - a + 1, ...(m ? { "Content-Range": `bytes ${a}-${b}/${st.size}` } : {}) }); fs.createReadStream(F, { start: a, end: b }).pipe(s); }, delay); }
+      s.writeHead(m ? 206 : 200, { ...h, "Content-Type": "video/webm", "Cache-Control": "no-store", "Accept-Ranges": "bytes", "Content-Length": b - a + 1, ...(m ? { "Content-Range": `bytes ${a}-${b}/${st.size}` } : {}) }); fs.createReadStream(F, { start: a, end: b }).pipe(s); }, delay); }
     s.writeHead(404, h); s.end(); });
   await new Promise((r) => be.listen(PORT, "127.0.0.1", r));
   const seed = `if(!localStorage.getItem("skmate.playlists.v1")){const S=(k,v)=>localStorage.setItem(k,typeof v==="string"?v:JSON.stringify(v));
