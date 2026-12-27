@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.em
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import tv.own.owntv.R
+import tv.own.owntv.core.i18n.mainLocale
 import tv.own.owntv.core.sports.MatchAlert
 import tv.own.owntv.core.sports.MatchNotifications
 import tv.own.owntv.core.sports.model.Match
@@ -60,7 +61,7 @@ fun MatchScoreLine(playback: SportsPlayback, match: Match, spoilerFree: Boolean)
         if (m.isLive) LiveMark(stringResource(R.string.player_live), 15f)
         // Before kick-off: no score yet, and the day and time in the user's own words, not ESPN's US text.
         val pre = m.state == tv.own.owntv.core.sports.model.MatchState.PRE
-        val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+        val locale = androidx.compose.ui.platform.LocalConfiguration.current.mainLocale
         val today = stringResource(R.string.content_epg_today)
         Text(
             if (spoilerFree || pre) MatchNotifications.pair(context, m) else MatchNotifications.scoreLine(context, m),
@@ -91,7 +92,7 @@ fun OtherChannelsPanel(session: SportsSession, playingId: Long?, onSwitch: (Spor
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { first.requestFocus() } }
     val context = LocalContext.current
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = LocalConfiguration.current.mainLocale
     OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true) {
         Box(Modifier.fillMaxSize()) {
             Column(

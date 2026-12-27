@@ -29,6 +29,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 import tv.own.owntv.R
+import tv.own.owntv.core.i18n.mainLocale
 import tv.own.owntv.core.settings.InfoClockPlace
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
@@ -86,7 +87,7 @@ internal fun tvBoxStreamCorner(modifier: Modifier, side: Alignment.Horizontal) {
             now = System.currentTimeMillis()
         }
     }
-    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.mainLocale
     val time = remember(locale) { DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale) }
     val date = remember(locale) { DateTimeFormatter.ofPattern(DATE_PATTERN, locale) }
     val at = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault())
@@ -111,7 +112,7 @@ internal fun tvBoxStreamCorner(modifier: Modifier, side: Alignment.Horizontal) {
  */
 @Composable
 fun tvBoxStreamFacts(facts: StreamFacts) {
-    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.mainLocale
     androidx.compose.ui.layout.Layout(content = { factParts(facts, locale).forEach { factTag(it) } }) { tags, limits ->
         val gap = 7.mpx.roundToPx()
         var end = 0

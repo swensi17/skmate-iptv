@@ -65,7 +65,7 @@ fun LocalizedContent(
     // Activity alive across uiMode/density/screen changes, and wrap() copies the configuration at
     // call time — so without this key the screens would keep the old dark/light mode and density.
     val hostConfig = LocalConfiguration.current
-    val hostLocaleKey = hostConfig.locales.toLanguageTags()
+    val hostLocaleKey = AppLocale.localesOf(hostConfig)
     val wrapped = remember(hostContext, tag, hostConfig) { AppLocale.wrapForCompose(hostContext, tag) }
     val layoutDirection = remember(tag, hostLocaleKey) {
         if (wrapped.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
@@ -110,8 +110,7 @@ internal fun sameScriptFamily(a: String, b: String): Boolean = scriptForTag(a) =
 internal fun scriptForTag(tag: String): String {
     val trimmed = tag.trim()
     if (trimmed.isEmpty()) {
-        val list = android.content.res.Resources.getSystem().configuration.locales
-        val device = if (list.isEmpty) null else list[0]
+        val device = AppLocale.localesOf(android.content.res.Resources.getSystem().configuration).firstOrNull()
         val deviceTag = device?.toLanguageTag() ?: ""
         return SupportedLocales.scriptForTag(deviceTag) ?: likelyScript(deviceTag)
     }
@@ -122,10 +121,10 @@ internal fun scriptForTag(tag: String): String {
  * The ISO 15924 script for an arbitrary BCP-47 tag via ICU likely-subtags, which fills in the
  * likely script (Arab for ar, Hans for zh, Cyrl for ru, Latn for de/fr/…). Returns "" when the tag
  * cannot be resolved, so an unknown script never equals a known one falsely. Uses
- * `android.icu.util.ULocale.addLikelySubtags`, available since API 21 (minSdk 26 here).
+ * `android.icu.util.ULocale.addLikelySubtags`, there since Android 7; on Android 6 the answer is "".
  */
 private fun likelyScript(tag: String): String {
-    if (tag.isBlank()) return ""
+    if (tag.isBlank() || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.N) return ""
     return runCatching {
         val u = android.icu.util.ULocale.forLanguageTag(tag)
         android.icu.util.ULocale.addLikelySubtags(u).script

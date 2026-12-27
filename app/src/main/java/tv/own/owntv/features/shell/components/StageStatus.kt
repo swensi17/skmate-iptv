@@ -41,6 +41,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.settings.ClockColors
 import tv.own.owntv.core.weather.WeatherInfo
 import androidx.compose.runtime.staticCompositionLocalOf
+import tv.own.owntv.core.i18n.mainLocale
 import tv.own.owntv.ui.theme.parseAccentHex
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -141,7 +142,7 @@ fun StageClock(weatherInfo: WeatherInfo?, fahrenheit: Boolean, colors: ClockColo
     val dateColor = clockColor(colors.date, StageColors.Muted)
     val weatherColor = clockColor(colors.weather, StageColors.Muted)
     val context = LocalContext.current
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = LocalConfiguration.current.mainLocale
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(15_000); now = System.currentTimeMillis() } }
     val time = remember(now) { DateFormat.getTimeFormat(context).format(Date(now)) }

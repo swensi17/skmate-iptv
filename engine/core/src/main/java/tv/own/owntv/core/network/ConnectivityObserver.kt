@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
+import android.os.Build
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -61,7 +62,13 @@ class ConnectivityObserver(private val context: Context) {
         }
         trySend(isMeteredNow())
         val manager = cm
-        manager?.registerDefaultNetworkCallback(callback)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            manager?.registerDefaultNetworkCallback(callback)
+        } else {
+            // Android 6: every network with internet is listened to; the answer is the active one's all the same.
+            val internet = NetworkRequest.Builder().addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build()
+            manager?.registerNetworkCallback(internet, callback)
+        }
         awaitClose { runCatching { manager?.unregisterNetworkCallback(callback) } }
     }.distinctUntilChanged()
 

@@ -10,6 +10,7 @@ import androidx.work.ForegroundInfo
 import tv.own.owntv.core.R
 import tv.own.owntv.core.i18n.AppLocale
 import tv.own.owntv.core.i18n.LocaleStore
+import tv.own.owntv.core.i18n.mainLocale
 
 /**
  * The ongoing notification that keeps [EpgSyncWorker] alive as a foreground service.
@@ -92,7 +93,7 @@ internal object EpgSyncNotifications {
 
     private fun ensureChannel(context: Context, localized: Context) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
-        val effectiveLocale = localized.resources.configuration.locales[0]?.toLanguageTag().orEmpty()
+        val effectiveLocale = localized.resources.configuration.mainLocale.toLanguageTag()
         val key = "$effectiveLocale:${localized.getString(R.string.common_nav_guide)}"
         if (key == lastChannelLocaleKey) return
         // Channels exist from Android 8; below that a notification needs none.

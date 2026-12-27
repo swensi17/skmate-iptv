@@ -23,7 +23,8 @@ android {
     }
 
     defaultConfig {
-        minSdk = 24
+        // 23 for the Android 6 file: see oldestSdk in the app's build file.
+        minSdk = (providers.gradleProperty("skmate.minSdk").orNull ?: "24").toInt()
         consumerProguardFiles("consumer-rules.pro")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

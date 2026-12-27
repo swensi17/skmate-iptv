@@ -35,6 +35,7 @@ import tv.own.owntv.ui.theme.stageText
 import androidx.compose.ui.text.style.TextOverflow
 import tv.own.owntv.ui.stage.StageTag
 import androidx.compose.ui.res.pluralStringResource
+import tv.own.owntv.core.i18n.mainLocale
 
 /**
  * Setup's Language row: the current language with ▾, OK opens the list in a Stage popup (there
@@ -175,7 +176,7 @@ fun LanguageSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     }
 
     val systemName = remember {
-        val system = android.content.res.Resources.getSystem().configuration.locales[0]
+        val system = android.content.res.Resources.getSystem().configuration.mainLocale
         system.getDisplayName(system).replaceFirstChar { it.titlecase(system) }
     }
     val hints = listOf(
@@ -293,7 +294,7 @@ private const val ENGLISH = "en"
 
 /** The device's first language when the app has it (region first, then the language alone); else Russian. */
 internal fun firstRunLanguage(): String {
-    val device = android.content.res.Resources.getSystem().configuration.locales[0]?.takeIf { it.language != ENGLISH }
+    val device = android.content.res.Resources.getSystem().configuration.mainLocale.takeIf { it.language != ENGLISH }
     return device?.let { d ->
         SupportedLocales.canonicalTag(d.toLanguageTag())?.takeIf { it.isNotEmpty() }
             ?: SupportedLocales.canonicalTag(d.language)?.takeIf { it.isNotEmpty() }

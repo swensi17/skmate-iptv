@@ -10,6 +10,7 @@ import androidx.work.ForegroundInfo
 import tv.own.owntv.core.R
 import tv.own.owntv.core.i18n.AppLocale
 import tv.own.owntv.core.i18n.LocaleStore
+import tv.own.owntv.core.i18n.mainLocale
 
 /**
  * The ongoing notification that keeps [RecordingWorker] alive as a foreground service.
@@ -53,7 +54,7 @@ internal object RecordingNotifications {
 
     private fun ensureChannel(context: Context, localized: Context) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
-        val effectiveLocale = localized.resources.configuration.locales[0]?.toLanguageTag().orEmpty()
+        val effectiveLocale = localized.resources.configuration.mainLocale.toLanguageTag()
         val name = localized.getString(R.string.recording_notification_title)
         val key = "$effectiveLocale:$name"
         if (key == lastChannelLocaleKey) return

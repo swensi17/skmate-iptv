@@ -47,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
+import tv.own.owntv.core.i18n.mainLocale
 import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.core.sports.WatchFilter
 import tv.own.owntv.core.sports.WatchOption
@@ -371,7 +372,7 @@ private fun Form(m: Match, summary: MatchSummary?) {
 /** A language code as the user's language names it ("DE" → "German"). */
 @Composable
 internal fun languageName(code: String): String {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = LocalConfiguration.current.mainLocale
     return Locale.forLanguageTag(code.lowercase()).getDisplayLanguage(locale).replaceFirstChar { it.titlecase(locale) }
 }
 
@@ -413,14 +414,14 @@ private fun ScoreHeader(m: Match, summary: MatchSummary?, hidden: Boolean, onRev
                     if (m.isLive) LiveMark(stringResource(R.string.player_live) + stringResource(R.string.content_epg_bits_separator) + clockText(m))
                     else Text(
                         // Before kick-off ESPN's text is US-styled ("10/16 - 9:00 PM EDT"); the day in the user's own words instead.
-                        if (m.state == MatchState.PRE) dayOf(m.startMs, LocalConfiguration.current.locales[0]) ?: stringResource(R.string.content_epg_today) else m.statusText,
+                        if (m.state == MatchState.PRE) dayOf(m.startMs, LocalConfiguration.current.mainLocale) ?: stringResource(R.string.content_epg_today) else m.statusText,
                         style = stageText(17, 700), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
                 Side(away?.team, Modifier.weight(1f))
             }
             // Kick-off, round, venue (ESPN's), in the box rather than the crumb.
-            val locale = LocalConfiguration.current.locales[0]
+            val locale = LocalConfiguration.current.mainLocale
             val info = listOfNotNull(
                 // Before kick-off the big number already says the day and time.
                 ((dayOf(m.startMs, locale) ?: stringResource(R.string.content_epg_today)) + " " + timeText(m.startMs)).takeIf { m.state != MatchState.PRE },
@@ -638,7 +639,7 @@ private fun FindChannels(busy: Boolean, searching: Boolean, onFind: () -> Unit) 
 /** Find channels outside its window: when it opens, or that the match is over. */
 @Composable
 private fun ClosedNote(window: tv.own.owntv.core.sports.WatchWindow) {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = LocalConfiguration.current.mainLocale
     val text = when (window) {
         is tv.own.owntv.core.sports.WatchWindow.TooEarly ->
             stringResource(R.string.sports_find_channels_from, (dayOf(window.opensAt, locale) ?: stringResource(R.string.content_epg_today)) + " " + timeText(window.opensAt))

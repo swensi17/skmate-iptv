@@ -530,6 +530,9 @@
     <string name="mobile_guide_playlist">播放清單內建的節目表</string>
     <string name="mobile_vlc_loading">正在下載 VLC，<xliff:g id="percent">%1$d</xliff:g>%%。在此之前使用系統播放器</string>
     <string name="mobile_vlc_absent">無法下載 VLC，使用系統播放器</string>
+    <string name="mobile_dock">影片顯示在清單旁</string>
+    <string name="mobile_dock_line">觀看時頻道清單保持可見</string>
+    <string name="mobile_dock_empty">選擇頻道，在此播放</string>
     <string name="mobile_gestures">手勢</string>
     <string name="mobile_gesture_tap">點一下</string>
     <string name="mobile_gesture_double">點兩下</string>

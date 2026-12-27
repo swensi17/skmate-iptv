@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.annotation.StringRes
 import org.json.JSONObject
 import tv.own.owntv.core.R
+import tv.own.owntv.core.i18n.mainLocale
 import tv.own.owntv.core.sync.refreshDaysText
 
 /**
@@ -52,7 +53,7 @@ internal object LanPage {
 
     private fun shell(context: Context, title: String, body: String): String {
         val config = context.resources.configuration
-        val lang = (config.locales[0] ?: java.util.Locale.getDefault()).toLanguageTag().ifBlank { "en" }
+        val lang = config.mainLocale.toLanguageTag().ifBlank { "en" }
         val dir = if (config.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL) "rtl" else "ltr"
         return """<!doctype html><html lang="${lang.h()}" dir="$dir"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">

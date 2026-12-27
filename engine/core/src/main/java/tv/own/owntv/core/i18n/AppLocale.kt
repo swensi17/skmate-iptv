@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.res.Configuration
 import android.content.res.Resources
+import android.os.Build
 import android.os.LocaleList
 import java.util.Locale
 
@@ -21,6 +22,8 @@ import java.util.Locale
  * used **only** for device-locale metadata here, never for app strings (app strings resolve from the
  * wrapped context). Selecting "System default" is therefore a durable instruction to follow the TV's
  * locale list, not "leave the current app locale unchanged".
+ *
+ * Android 6 has one locale where later versions have a list: there the list is that one, and the first of ours is set.
  */
 object AppLocale {
 
@@ -28,26 +31,24 @@ object AppLocale {
     const val SYSTEM_DEFAULT_TAG = ""
 
     /**
-     * The effective `LocaleList` for [tag]. Empty tag → the device's current locale list. Non-empty
+     * The effective locale list for [tag]. Empty tag → the device's current locale list. Non-empty
      * tag → the parsed locale primary, followed by the non-duplicate device locales as fallback so
      * date/number formatting and resource fallback still behave naturally.
      */
-    fun effectiveLocaleList(tag: String): LocaleList {
+    fun effectiveLocales(tag: String): List<Locale> {
         val trimmed = tag.trim()
-        val deviceLocales = Resources.getSystem().configuration.locales
+        val deviceLocales = localesOf(Resources.getSystem().configuration)
         if (trimmed.isEmpty()) return deviceLocales
         val primary = Locale.forLanguageTag(trimmed)
-        return if (deviceLocales.isEmpty) {
-            LocaleList(primary)
-        } else {
-            val combined = ArrayList<Locale>(deviceLocales.size() + 1)
-            combined.add(primary)
-            for (i in 0 until deviceLocales.size()) {
-                val l = deviceLocales[i]
-                if (l != primary) combined.add(l)
-            }
-            LocaleList(*combined.toTypedArray())
-        }
+        return listOf(primary) + deviceLocales.filter { it != primary }
+    }
+
+    /** The languages of [config], the first one first. */
+    fun localesOf(config: Configuration): List<Locale> = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+        config.locales.let { all -> (0 until all.size()).map(all::get) }
+    } else {
+        @Suppress("DEPRECATION")
+        listOfNotNull(config.locale)
     }
 
     /**
@@ -56,10 +57,10 @@ object AppLocale {
      * Returns [base] unchanged when the effective list is empty (no locales to apply).
      */
     fun wrap(base: Context, tag: String): Context {
-        val locales = effectiveLocaleList(tag)
-        if (locales.isEmpty) return base
+        val locales = effectiveLocales(tag)
+        if (locales.isEmpty()) return base
         val own = LanguageFiles.forLocales(base, locales) ?: return configured(base, locales)
-        return LanguageContext(configured(base, LocaleList(own.locale)), own.texts)
+        return LanguageContext(configured(base, listOf(own.locale)), own.texts)
     }
 
     /**
@@ -68,20 +69,24 @@ object AppLocale {
      * texts are put on by [OwnerLanguage] in the owner's `getResources` instead.
      */
     fun wrapOwner(base: Context, tag: String, language: OwnerLanguage): Context {
-        val locales = effectiveLocaleList(tag)
-        if (locales.isEmpty) return base
+        val locales = effectiveLocales(tag)
+        if (locales.isEmpty()) return base
         val own = LanguageFiles.forLocales(base, locales)
         language.use(own?.texts)
-        return configured(base, own?.let { LocaleList(it.locale) } ?: locales)
+        return configured(base, own?.let { listOf(it.locale) } ?: locales)
     }
 
     /**
      * With the texts from a file [locales] is that one language. Of several Android puts first the one the app has
      * resources for, and English would then rule the dates, the plural forms and the side the text begins on.
      */
-    private fun configured(base: Context, locales: LocaleList): Context {
+    private fun configured(base: Context, locales: List<Locale>): Context {
         val config = Configuration(base.resources.configuration)
-        config.setLocales(locales)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            config.setLocales(LocaleList(*locales.toTypedArray()))
+        } else {
+            config.setLocale(locales.first())
+        }
         return base.createConfigurationContext(config)
     }
 
@@ -92,10 +97,10 @@ object AppLocale {
      * `DateFormat.getTimeFormat(ctx)`, which reads the context's own configuration.
      */
     fun applyGlobally(tag: String) {
-        val locales = effectiveLocaleList(tag)
-        if (locales.isEmpty) return
+        val locales = effectiveLocales(tag)
+        if (locales.isEmpty()) return
         Locale.setDefault(locales[0])
-        LocaleList.setDefault(locales)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) LocaleList.setDefault(LocaleList(*locales.toTypedArray()))
     }
 
     /**
@@ -123,6 +128,10 @@ object AppLocale {
         return null
     }
 }
+
+/** The language of the texts here: the first of the list, which Android 6 does not have. */
+val Configuration.mainLocale: Locale
+    get() = AppLocale.localesOf(this).firstOrNull() ?: Locale.getDefault()
 
 /** A localized resource view which still unwraps to the host Activity. */
 private class ActivityResourceContext(

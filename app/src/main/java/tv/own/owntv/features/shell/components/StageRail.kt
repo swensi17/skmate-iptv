@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.tv.material3.Text
 import kotlinx.coroutines.launch
 import tv.own.owntv.R
+import tv.own.owntv.core.i18n.mainLocale
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.settings.SettingsRepository.NavLength
 import tv.own.owntv.core.settings.SettingsRepository.NavSize
@@ -336,7 +337,7 @@ fun StageRail(
                             else -> section.stageIcon
                         },
                         label = stringResource((if (tvBox && section == MainSection.LIVE_TV) MainSection.HOME else section).labelRes),
-                        trailing = if (counts) count(section)?.let { NumberFormat.getIntegerInstance(LocalConfiguration.current.locales[0]).format(it) } else null,
+                        trailing = if (counts) count(section)?.let { NumberFormat.getIntegerInstance(LocalConfiguration.current.mainLocale).format(it) } else null,
                         detail = if (details) detail(section) else null,
                         open = open,
                         active = section == selected ||

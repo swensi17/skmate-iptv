@@ -169,7 +169,7 @@ private fun BottomButtons(playback: MobilePlayback, state: PlayerState, onFull: 
 }
 
 @Composable
-private fun PlayerError(playback: MobilePlayback, modifier: Modifier) {
+internal fun PlayerError(playback: MobilePlayback, modifier: Modifier) {
     val engine = playback.engine()
     val error by engine.error.collectAsStateWithLifecycle()
     val info by engine.errorInfo.collectAsStateWithLifecycle()

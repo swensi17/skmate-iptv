@@ -25,6 +25,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.core.i18n.mainLocale
 import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.components.trapAllFocusExit
 
@@ -48,7 +49,7 @@ fun StagePlaylistMenu(
     val counts by androidx.compose.runtime.produceState(emptyMap<Long, Int>(), playlists) {
         value = playlists.associate { it.id to runCatching { channelDao.countForSourceOnce(it.id) }.getOrDefault(0) }
     }
-    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.mainLocale
     val numbers = remember(locale) { java.text.NumberFormat.getIntegerInstance(locale) }
     val selectedFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { selectedFocus.requestFocus() } }

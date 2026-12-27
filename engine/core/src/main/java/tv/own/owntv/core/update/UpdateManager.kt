@@ -448,6 +448,8 @@ class UpdateManager(
      */
     /** Hands [apk] to the system installer screen; false when this TV has none that takes it. */
     private fun openSystemInstaller(apk: File): Boolean {
+        // Android 6's installer takes no content address; whatever else answers to one is not an installer.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return false
         val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + PROVIDER_SUFFIX, apk)
         val intent = Intent(Intent.ACTION_VIEW)
             .setDataAndType(uri, APK_MIME)

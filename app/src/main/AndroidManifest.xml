@@ -4,7 +4,9 @@
 
     <!-- The app runs from Android 7; libmpv was built for Android 8. Below 8 the player never
          loads it (see MpvSupport) and plays with ExoPlayer and libVLC instead. -->
-    <uses-sdk tools:overrideLibrary="dev.jdtech.mpv" />
+    <!-- The file for Android 6 (-Pskmate.minSdk=23): androidx.navigation asks for Android 7, and none of its code is
+         called, it is there for the versions of what it brings along. -->
+    <uses-sdk tools:overrideLibrary="dev.jdtech.mpv, androidx.navigation, androidx.navigation.common, androidx.navigation.compose" />
 
     <!-- INTERNET, ACCESS_NETWORK_STATE, FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC and
          POST_NOTIFICATIONS are declared by :core, together with WorkManager's foreground-service
@@ -105,14 +107,11 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
-    <!-- Back comes as a key, as on every Android before 16: a second Back, a job of the viewer's on it, a held one and
-         the Lite page all read the key, which the system no longer hands on where it shows where Back leads. -->
     <application
         android:name=".OwnTVApp"
         android:allowBackup="false"
         android:banner="@drawable/owntv_banner_eggshell"
         android:dataExtractionRules="@xml/data_extraction_rules"
-        android:enableOnBackInvokedCallback="false"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/owntv_icon_eggshell"
         android:label="@string/app_name"
@@ -121,7 +120,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.OwnTV"
         android:usesCleartextTraffic="true"
-        tools:targetApi="33">
+        tools:targetApi="26">
 
         <!-- Opens SkMate when the box is switched on, if the viewer turned that on. Exported because these
              are system broadcasts. -->

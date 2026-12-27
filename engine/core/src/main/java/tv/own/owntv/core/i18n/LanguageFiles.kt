@@ -1,7 +1,6 @@
 package tv.own.owntv.core.i18n
 
 import android.content.Context
-import android.os.LocaleList
 import java.io.IOException
 import java.util.Locale
 
@@ -29,10 +28,10 @@ internal object LanguageFiles {
 
     /** The texts for the first of [locales] the app speaks, or null when that one is a resource (or none is). */
     @Synchronized
-    fun forLocales(context: Context, locales: LocaleList): Found? {
-        if (locales.isEmpty || locales[0].language in INSIDE) return null
+    fun forLocales(context: Context, locales: List<Locale>): Found? {
+        if (locales.isEmpty() || locales[0].language in INSIDE) return null
         val files = packed ?: context.assets.list(DIR).orEmpty().filter { it != NAMES }.also { packed = it }
-        val (locale, file) = choose((0 until locales.size()).map(locales::get), files) ?: return null
+        val (locale, file) = choose(locales, files) ?: return null
         val texts = kept?.takeIf { it.first == file }?.second ?: load(context, file)?.also { kept = file to it }
         return texts?.let { Found(it, locale) }
     }

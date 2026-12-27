@@ -553,6 +553,9 @@
     <string name="mobile_guide_playlist">Műsorújság a lejátszási listából</string>
     <string name="mobile_vlc_loading">A VLC letöltése folyamatban, <xliff:g id="percent">%1$d</xliff:g>%%. Addig a rendszer lejátszója működik</string>
     <string name="mobile_vlc_absent">A VLC-t nem sikerült letölteni, a rendszer lejátszója működik</string>
+    <string name="mobile_dock">Videó a lista mellett</string>
+    <string name="mobile_dock_line">A csatornák nézés közben is látszanak</string>
+    <string name="mobile_dock_empty">Válasszon csatornát, itt fog szólni</string>
     <string name="mobile_gestures">Kézmozdulatok</string>
     <string name="mobile_gesture_tap">Egy koppintás</string>
     <string name="mobile_gesture_double">Dupla koppintás</string>

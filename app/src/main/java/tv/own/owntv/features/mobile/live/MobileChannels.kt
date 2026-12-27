@@ -42,7 +42,7 @@ private const val AHEAD = 12
 
 /** The channels of the chosen category. On a wide window the categories stand beside them. */
 @Composable
-internal fun MobileChannels(playback: MobilePlayback, wide: Boolean, onProgramme: (ChannelEntity) -> Unit, onAddPlaylist: () -> Unit) {
+internal fun MobileChannels(playback: MobilePlayback, wide: Boolean, docked: Boolean, onProgramme: (ChannelEntity) -> Unit, onAddPlaylist: () -> Unit) {
     val vm = playback.models.live
     val rail by vm.railItems.collectAsStateWithLifecycle()
     val counts by vm.railCounts.collectAsStateWithLifecycle()
@@ -51,6 +51,8 @@ internal fun MobileChannels(playback: MobilePlayback, wide: Boolean, onProgramme
     val query by vm.searchQuery.collectAsStateWithLifecycle()
     val channels = vm.channels.collectAsLazyPagingItems()
     val categories = MobileCategories(rail, counts, selected, R.string.content_category_all_channels)
+    // Kept here, above both arrangements: a turned tablet stays at the same channel.
+    val state = remember(selected, query) { LazyListState() }
     if (!hasSources) {
         MobileEmpty(
             stringResource(R.string.content_epg_add_playlist_first), MobileArt.PLAYLIST, action = stringResource(R.string.setup_add_playlist), onAction = onAddPlaylist,
@@ -59,7 +61,7 @@ internal fun MobileChannels(playback: MobilePlayback, wide: Boolean, onProgramme
     }
     val list: @Composable (Modifier) -> Unit = { modifier ->
         CategoryPages(categories, vm::select, modifier) {
-            ChannelList(vm, playback, channels, query, listKey = selected to query, onProgramme, Modifier)
+            ChannelList(vm, playback, channels, query, state, docked, onProgramme, Modifier)
         }
     }
     if (wide) {
@@ -81,7 +83,8 @@ private fun ChannelList(
     playback: MobilePlayback,
     channels: LazyPagingItems<ChannelEntity>,
     query: String,
-    listKey: Any,
+    state: LazyListState,
+    docked: Boolean,
     onProgramme: (ChannelEntity) -> Unit,
     modifier: Modifier,
 ) {
@@ -92,7 +95,8 @@ private fun ChannelList(
     val numbers by vm.showChannelNumbers.collectAsStateWithLifecycle()
     val nowMs = rememberMinute()
     var menuFor by remember { mutableStateOf<ChannelEntity?>(null) }
-    val state = remember(listKey) { LazyListState() }
+    val archive by vm.catchupActive.collectAsStateWithLifecycle()
+    if (docked) FollowEffect(playing?.id, channels, state)
     NowPlayingEffect(vm, channels, state, nowMs)
     val refresh = channels.loadState.refresh
     if (channels.itemCount == 0) {
@@ -108,7 +112,10 @@ private fun ChannelList(
                     now = now[channel.id], nowMs = nowMs, playing = playback.shown && playback.live && playing?.id == channel.id,
                     favourite = channel.id in favourites, recording = channel.id in recording, number = numbers,
                 ),
-                onOpen = { playback.channel(channel, channels.itemSnapshotList.items) },
+                onOpen = {
+                    val here = docked && playback.shown && playback.live && !archive && playing?.id == channel.id
+                    if (here) playback.whole() else playback.channel(channel, channels.itemSnapshotList.items)
+                },
                 onMenu = { menuFor = channel },
             )
         }
@@ -121,6 +128,14 @@ private fun ChannelList(
 @Composable
 private fun emptyText(query: String): String =
     if (query.isBlank()) stringResource(R.string.content_no_channels_here) else stringResource(R.string.content_no_channels_found, query)
+
+/** The channel was changed over the whole screen: the list beside the picture is found at that one. */
+@Composable
+private fun FollowEffect(playing: Long?, channels: LazyPagingItems<ChannelEntity>, state: LazyListState) = LaunchedEffect(playing, state) {
+    val at = channels.itemSnapshotList.indexOfFirst { it != null && it.id == playing }
+    val rows = state.layoutInfo.visibleItemsInfo
+    if (at >= 0 && rows.isNotEmpty() && rows.none { it.index == at }) state.scrollToItem((at - 1).coerceAtLeast(0))
+}
 
 /** Asks for the programmes of the rows on screen (and a few below), once the list rests, and again every minute. */
 @Composable

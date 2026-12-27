@@ -54,6 +54,7 @@ import tv.own.owntv.core.theme.AppFontFamily
 import tv.own.owntv.core.ui.findActivity
 import tv.own.owntv.ui.theme.asComposeFamily
 import androidx.compose.runtime.setValue
+import tv.own.owntv.core.i18n.mainLocale
 
 // The sections of this screen, in spine order. Kept small on purpose: a section is one screenful
 // on a television, so a long one is split rather than scrolled.
@@ -680,13 +681,13 @@ private val SUB_SIZES = listOf(0.8f to R.string.settings_subtitle_small, 1.0f to
 private fun langName(code: String): String = when (code) {
     "" -> stringResource(R.string.settings_none_auto)
     TrackLanguages.ORIGINAL -> stringResource(R.string.settings_language_original)
-    else -> TrackLanguages.displayName(code, LocalConfiguration.current.locales[0])
+    else -> TrackLanguages.displayName(code, LocalConfiguration.current.mainLocale)
 }
 
 /** No preference first, then (audio only) the title's original language, then every language by name. */
 @Composable
 private fun languageOptions(withOriginal: Boolean): List<Pair<String, String>> {
-    val display = LocalConfiguration.current.locales[0]
+    val display = LocalConfiguration.current.mainLocale
     val codes = listOf("") + listOfNotNull(TrackLanguages.ORIGINAL.takeIf { withOriginal }) +
         remember(display) { TrackLanguages.sortedFor(display) }
     return codes.map { it to langName(it) }

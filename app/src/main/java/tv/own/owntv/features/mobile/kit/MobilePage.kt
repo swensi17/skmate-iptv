@@ -13,18 +13,26 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StageColors
+
+/** Longer rows part the name from what stands at the other end of it. */
+internal val RowsWidth = 840.dp
+
+/** Fields to type in: a wider one is only emptier. */
+internal val FormWidth = 560.dp
 
 /** The bar at the top of a page: the way back, its name and what can be done on it. */
 @Composable
@@ -43,7 +51,8 @@ internal fun MobileTopBar(title: String, modifier: Modifier = Modifier, onBack: 
 
 /**
  * A page of its own over the whole window, clear of the system bars, the camera hole and the keyboard. A swipe
- * takes it off unless [swipes] is false; without [slides] Back only changes what is on it.
+ * takes it off unless [swipes] is false; without [slides] Back only changes what is on it. On a tablet its rows
+ * are no wider than [widest].
  */
 @Composable
 internal fun MobileFullPage(
@@ -52,6 +61,7 @@ internal fun MobileFullPage(
     actions: @Composable RowScope.() -> Unit = {},
     swipes: Boolean = true,
     slides: Boolean = true,
+    widest: Dp = Dp.Unspecified,
     content: @Composable () -> Unit,
 ) = SwipeBack(swipes, slides, onBack) { back ->
     Column(
@@ -60,6 +70,6 @@ internal fun MobileFullPage(
     ) {
         MobileTopBar(title, onBack = back, actions = actions)
         // Its own page: the list it was opened from has no say in it.
-        Box(Modifier.weight(1f)) { CompositionLocalProvider(LocalRowsArea provides null, content = content) }
+        Box(Modifier.align(Alignment.CenterHorizontally).weight(1f).widthIn(max = widest).fillMaxWidth()) { CompositionLocalProvider(LocalRowsArea provides null, content = content) }
     }
 }

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import tv.own.owntv.R
+import tv.own.owntv.core.i18n.mainLocale
 import tv.own.owntv.core.sports.MatchNotifications
 import tv.own.owntv.core.sports.SportsCatalog
 import tv.own.owntv.core.sports.model.Match
@@ -122,7 +123,7 @@ fun SportsLeagueScreen(vm: SportsViewModel, onOpenMatch: (Match) -> Unit, onBack
 /** `.lrow` of "This matchday": LIVE or the day, "Frankfurt 2–1 Köln", then the minute or kick-off. */
 @Composable
 private fun LeagueMatchRow(m: Match, spoilerFree: Boolean, onClick: () -> Unit) {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = LocalConfiguration.current.mainLocale
     val context = LocalContext.current
     StageRow(
         onClick = onClick, height = roomFor(84.mpx, 20.mpxSp, 18.mpxSp), modifier = Modifier.fillMaxWidth(),
