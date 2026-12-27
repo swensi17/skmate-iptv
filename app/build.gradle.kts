@@ -105,7 +105,8 @@ android {
         // it is signed with (base64, from web/packages/drm/sign-android.mjs). Without a key nothing is ever asked for.
         // The environment is for test builds, which have a site and a key of their own.
         val liteSite = System.getenv("LITE_SITE") ?: "https://skmate.uz/lite/android/"
-        val liteKey = System.getenv("LITE_KEY") ?: ""
+        val liteKey = System.getenv("LITE_KEY")
+            ?: "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEenUAiqJLkGcPhKTTiE/dSOIb2FVhx8kUVXb3ecLnCNAD7ourVJ9YVB5Il47Dn3mcyaTeVfiNTT0N5ezWGxTocw=="
         buildConfigField("String", "LITE_SITE", "\"$liteSite\"")
         buildConfigField("String", "LITE_KEY", "\"${liteKey.filter { it.isLetterOrDigit() || it in "+/=" }}\"")
 
