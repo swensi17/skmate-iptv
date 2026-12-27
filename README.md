@@ -7,8 +7,8 @@
 
 <h1 align="center">SkMate IPTV</h1>
 
-<p align="center"><b>Бесплатный IPTV-плеер с открытым кодом для Android TV, Google TV и Fire TV.</b> Для телевизоров Samsung и LG: <a href="https://github.com/swensi17/skmate-tv">SkMate для Smart TV</a>.<br>
-M3U и Xtream Codes, телегид (EPG), архив, профили — управление только пультом, без рекламы и аккаунтов.</p>
+<p align="center"><b>Бесплатный IPTV-плеер с открытым кодом для телевизора и телефона.</b> Android TV, Google TV, Fire TV, телефоны и планшеты на Android. Скоро Windows и Linux.<br> Для телевизоров Samsung и LG: <a href="https://github.com/swensi17/skmate-tv">SkMate для Smart TV</a>.<br>
+M3U и Xtream Codes, телегид (EPG), архив, профили — управление пультом или пальцем, без рекламы и аккаунтов.</p>
 
 <p align="center">
   <a href="https://t.me/skmates"><img alt="Канал в Telegram: @skmates" src="docs/brand/telegram/button-channel.svg" width="20%"></a><a href="https://t.me/skmatetv"><img alt="Группа в Telegram: @skmatetv" src="docs/brand/telegram/button-group.svg" width="20%"></a><a href="https://t.me/swensi17"><img alt="Связь с автором в Telegram: @swensi17" src="docs/brand/telegram/button-dm.svg" width="20%"></a><a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk"><img alt="Скачать APK для Android TV" src="docs/brand/telegram/button-android.svg" width="20%"></a>
@@ -16,33 +16,32 @@ M3U и Xtream Codes, телегид (EPG), архив, профили — упр
 
 <h3 align="center">Скачать</h3>
 <table align="center">
-  <tr><th>Чёрная (OLED)</th><th>Тёмная</th><th>Светлая</th></tr>
-  <tr>
-    <td width="33%"><a href="docs/screenshots/home-oled-guide.jpg"><img src="docs/screenshots/home-oled-guide.jpg" alt="Экран каналов с программой, Чёрная (OLED)"></a></td>
-    <td width="33%"><a href="docs/screenshots/home-dark-guide.jpg"><img src="docs/screenshots/home-dark-guide.jpg" alt="Экран каналов с программой, Тёмная"></a></td>
-    <td width="33%"><a href="docs/screenshots/home-light-guide.jpg"><img src="docs/screenshots/home-light-guide.jpg" alt="Экран каналов с программой, Светлая"></a></td>
-  </tr>
-  <tr>
-    <td width="33%"><a href="docs/screenshots/home-oled-plain.jpg"><img src="docs/screenshots/home-oled-plain.jpg" alt="Экран каналов без программы, Чёрная (OLED)"></a></td>
-    <td width="33%"><a href="docs/screenshots/home-dark-plain.jpg"><img src="docs/screenshots/home-dark-plain.jpg" alt="Экран каналов без программы, Тёмная"></a></td>
-    <td width="33%"><a href="docs/screenshots/home-light-plain.jpg"><img src="docs/screenshots/home-light-plain.jpg" alt="Экран каналов без программы, Светлая"></a></td>
-  </tr>
-</table>
-<p align="center"><sub>Сверху с телепрограммой посередине, снизу без неё. Снимки версии для Samsung и LG</sub></p>
-
-<table align="center">
   <tr>
     <td align="center" valign="top" width="33%">
-      <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk"><img alt="Скачать APK для Android TV" src="docs/brand/telegram/button-android.svg" width="170"></a><br>
+      <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk"><img alt="Скачать для Android TV" src="docs/brand/telegram/button-android.svg" width="150"></a><br>
       <sub>Android TV, Google TV, Fire TV<br>APK</sub>
     </td>
     <td align="center" valign="top" width="33%">
-      <a href="https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt"><img alt="Скачать для Samsung" src="docs/brand/telegram/button-samsung.svg" width="170"></a><br>
-      <sub>Samsung (Tizen), 2016 и новее<br>.wgt</sub>
+      <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk"><img alt="Скачать для телефона и планшета" src="docs/brand/telegram/button-phone.svg" width="150"></a><br>
+      <sub>Телефон и планшет, Android 7.0+<br>APK, альфа</sub>
     </td>
     <td align="center" valign="top" width="33%">
-      <a href="https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk"><img alt="Скачать для LG" src="docs/brand/telegram/button-lg.svg" width="170"></a><br>
+      <a href="https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt"><img alt="Скачать для Samsung" src="docs/brand/telegram/button-samsung.svg" width="150"></a><br>
+      <sub>Samsung (Tizen), 2016 и новее<br>.wgt</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk"><img alt="Скачать для LG" src="docs/brand/telegram/button-lg.svg" width="150"></a><br>
       <sub>LG (webOS)<br>.ipk</sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <img alt="Windows, скоро" src="docs/brand/telegram/button-windows.svg" width="150"><br>
+      <sub>Windows<br>бета готовится</sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <img alt="Linux, скоро" src="docs/brand/telegram/button-linux.svg" width="150"><br>
+      <sub>Linux<br>бета готовится</sub>
     </td>
   </tr>
 </table>
@@ -77,7 +76,68 @@ M3U и Xtream Codes, телегид (EPG), архив, профили — упр
 
 <p align="center"><b>Русский</b> · <a href="docs/i18n-readme/README.en.md">English</a> · <a href="docs/i18n-readme/README.zh.md">中文</a></p>
 
-<p align="center"><img src="docs/screenshots/live-dark.jpg" alt="SkMate IPTV — прямой эфир" width="900"></p>
+## SkMate на ваших экранах
+
+### Телевизор
+
+Android TV, Google TV, Fire TV, Samsung и LG. Каналы, программа и картинка на одном экране, всё управляется пультом.
+
+<p align="center"><a href="docs/screenshots/live-dark.jpg"><img src="docs/screenshots/live-dark.jpg" alt="Телевизор" width="900"></a></p>
+
+<table align="center">
+  <tr><th>Чёрная (OLED)</th><th>Тёмная</th><th>Светлая</th></tr>
+  <tr>
+    <td width="33%"><a href="docs/screenshots/home-oled-guide.jpg"><img src="docs/screenshots/home-oled-guide.jpg" alt="Экран каналов с программой, Чёрная (OLED)"></a></td>
+    <td width="33%"><a href="docs/screenshots/home-dark-guide.jpg"><img src="docs/screenshots/home-dark-guide.jpg" alt="Экран каналов с программой, Тёмная"></a></td>
+    <td width="33%"><a href="docs/screenshots/home-light-guide.jpg"><img src="docs/screenshots/home-light-guide.jpg" alt="Экран каналов с программой, Светлая"></a></td>
+  </tr>
+  <tr>
+    <td width="33%"><a href="docs/screenshots/home-oled-plain.jpg"><img src="docs/screenshots/home-oled-plain.jpg" alt="Экран каналов без программы, Чёрная (OLED)"></a></td>
+    <td width="33%"><a href="docs/screenshots/home-dark-plain.jpg"><img src="docs/screenshots/home-dark-plain.jpg" alt="Экран каналов без программы, Тёмная"></a></td>
+    <td width="33%"><a href="docs/screenshots/home-light-plain.jpg"><img src="docs/screenshots/home-light-plain.jpg" alt="Экран каналов без программы, Светлая"></a></td>
+  </tr>
+</table>
+<p align="center"><sub>Сверху с телепрограммой посередине, снизу без неё. Снимки версии для Samsung и LG</sub></p>
+
+### Телефон и планшет
+
+Крупные кнопки, свайпы и мини-окно. Планшет показывает список и видео рядом.
+
+<table align="center">
+<tr>
+<td align="center" valign="top" width="20%"><a href="docs/screenshots/phone-spisok.jpg"><img src="docs/screenshots/phone-spisok.jpg" alt="Телефон и планшет: Каналы"></a><br><sub>Каналы</sub></td>
+<td align="center" valign="top" width="20%"><a href="docs/screenshots/phone-kanal.jpg"><img src="docs/screenshots/phone-kanal.jpg" alt="Телефон и планшет: Канал и программа"></a><br><sub>Канал и программа</sub></td>
+<td align="center" valign="top" width="20%"><a href="docs/screenshots/phone-programma.jpg"><img src="docs/screenshots/phone-programma.jpg" alt="Телефон и планшет: Телегид"></a><br><sub>Телегид</sub></td>
+<td align="center" valign="top" width="20%"><a href="docs/screenshots/phone-poisk.jpg"><img src="docs/screenshots/phone-poisk.jpg" alt="Телефон и планшет: Поиск"></a><br><sub>Поиск</sub></td>
+<td align="center" valign="top" width="20%"><a href="docs/screenshots/phone-nastroiki.jpg"><img src="docs/screenshots/phone-nastroiki.jpg" alt="Телефон и планшет: Настройки"></a><br><sub>Настройки</sub></td>
+</tr>
+</table>
+
+<table align="center">
+<tr>
+<td align="center" valign="top" width="33%"><a href="docs/screenshots/phone-pleer.jpg"><img src="docs/screenshots/phone-pleer.jpg" alt="Канал на весь экран"></a><br><sub>Канал на весь экран</sub></td>
+</tr>
+</table>
+
+### Windows и Linux
+
+Версия для компьютера с теми же экранами: каналы, телегид, архив, поиск. Работает с мышью и клавиатурой, окно любого размера. <b>Бета готовится, скачать пока нельзя.</b> Когда выйдет, напишем в <a href="https://t.me/skmates">@skmates</a>.
+
+<p align="center"><b>Linux</b></p>
+
+<table align="center">
+<tr>
+<td align="center" valign="top" width="33%"><a href="docs/screenshots/linux-spisok.jpg"><img src="docs/screenshots/linux-spisok.jpg" alt="Linux: Каналы"></a><br><sub>Каналы</sub></td>
+<td align="center" valign="top" width="33%"><a href="docs/screenshots/linux-telegid.jpg"><img src="docs/screenshots/linux-telegid.jpg" alt="Linux: Телегид"></a><br><sub>Телегид</sub></td>
+<td align="center" valign="top" width="33%"><a href="docs/screenshots/linux-poisk.jpg"><img src="docs/screenshots/linux-poisk.jpg" alt="Linux: Поиск"></a><br><sub>Поиск</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%"><a href="docs/screenshots/linux-pleer.jpg"><img src="docs/screenshots/linux-pleer.jpg" alt="Linux: Канал на весь экран"></a><br><sub>Канал на весь экран</sub></td>
+<td align="center" valign="top" width="33%"><a href="docs/screenshots/linux-svetlaya.jpg"><img src="docs/screenshots/linux-svetlaya.jpg" alt="Linux: Светлая тема"></a><br><sub>Светлая тема</sub></td>
+</tr>
+</table>
+
+<p align="center"><sub>На снимках телефона и компьютера выдуманные каналы и кадры из фильма Sintel, © Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. SkMate каналов не содержит.</sub></p>
 
 <br>
 
@@ -106,7 +166,7 @@ M3U и Xtream Codes, телегид (EPG), архив, профили — упр
 - Несколько телегидов сразу: у каждого канала один источник программы, порядок задаёте вы.
 
 **Плеер**
-- Прямой эфир играет через **libVLC**: HLS, MPEG-TS, H.264/HEVC, чересстрочное видео 576i, MP2/AC-3 звук. Выбора движка в интерфейсе нет: он один.
+- Прямой эфир играет через **libVLC**: HLS, MPEG-TS, H.264/HEVC, чересстрочное видео 576i, MP2/AC-3 звук. Плеер эфира можно выбрать в настройках и отдельно для канала: авто, VLC или системный.
 - При обрыве потока — тихое переподключение, без перезапуска всего плеера. Скорость открытия канала на настоящих телевизорах пока не измерялась.
 - Переключение каналов кнопками ▲▼ и CH±, список каналов и категории поверх эфира (картинка не прерывается).
 - Предпросмотр канала прямо в списке, плавное открытие на весь экран.
@@ -197,7 +257,7 @@ SkMate рядом с самыми известными IPTV-плеерами.
 ## Подробно о возможностях
 
 ### Плеер
-Прямой эфир играет через один движок, **libVLC**. Выбора движка в настройках нет: когда-то было несколько, но в версии 0.1.0 остался один, и его настройки убрали. Интерфейс плеера один и тот же на всех экранах.
+Плеер прямого эфира выбирается в настройках: авто, **VLC** или системный. Для отдельного канала свой плеер задаётся в его меню. Интерфейс у них один и тот же.
 
 ### Не бросает вас на мёртвом канале
 - **Лестница отката.** Канал не открылся: пробуется другой формат (`.ts` ⇄ `.m3u8`), повтор с паузой, терпимый разбор потока. Только потом ошибка.
@@ -309,9 +369,11 @@ SkMate рядом с самыми известными IPTV-плеерами.
 
 ## Частые вопросы
 
-**Чем SkMate отличается от других IPTV-плееров?** Бесплатно, без рекламы, с открытым кодом. Работает на Android TV, Google TV и Fire TV.
+**Чем SkMate отличается от других IPTV-плееров?** Бесплатно, без рекламы, с открытым кодом. Работает на Android TV, Google TV, Fire TV, телефонах, Samsung и LG.
 **Есть ли в приложении каналы?** Нет. Это только плеер: вы добавляете свой M3U, Xtream Codes или Stalker.
 **Как добавить плейлист без набора адреса пультом?** Отсканируйте QR-код на телевизоре телефоном; телефон и ТВ должны быть в одной сети Wi-Fi.
+**Когда выйдет версия для Windows и Linux?** Бета готовится, дату объявим в [@skmates](https://t.me/skmates).
+
 **А Samsung и LG?** Да, есть версия и для них: [swensi17/skmate-tv](https://github.com/swensi17/skmate-tv). Скачать: [Samsung (.wgt)](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt), [LG (.ipk)](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk). Инструкции: [Samsung](https://github.com/swensi17/skmate-tv/blob/main/docs/install-samsung.md), [LG](https://github.com/swensi17/skmate-tv/blob/main/docs/install-lg.md).
 **Можно без установки файлов?** Да, через Media Station X (бета): в MSX откройте Settings, Start Parameter, Setup и введите `skmate.uz`. Подробно и видео: [docs/msx](docs/msx/README.md).
 **Какой нужен Android?** Android TV / Google TV 7.0 и новее, Fire TV, приставки на arm64-v8a и armeabi-v7a, телефоны и планшеты с Android 7.0 (альфа).
@@ -326,6 +388,8 @@ SkMate рядом с самыми известными IPTV-плеерами.
 | Amazon Fire TV | Fire OS 6 и новее | [тот же APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
 | Samsung Smart TV | Tizen 2.4 и новее (модели с 2016 года) | [.wgt](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt) |
 | LG Smart TV | webOS 1.0 и новее | [.ipk](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk) |
+| Windows 10 и 11 | бета готовится | пока нет |
+| Linux | бета готовится | пока нет |
 | Любой ТВ с Media Station X (бета) | Tizen, webOS, Android TV, Apple TV, VIDAA и др. | адрес `skmate.uz`, [как подключить](docs/msx/README.md) |
 
 Версии для Samsung и LG: [swensi17/skmate-tv](https://github.com/swensi17/skmate-tv). Новости: [канал @skmates](https://t.me/skmates), вопросы: [чат @skmatetv](https://t.me/skmatetv).
@@ -379,7 +443,7 @@ f39d6c0602dc6ed97f34fe0e8b47b95d9d879ed229a7941c150434c8270de209  SkMate-IPTV-v2
 
 ## О состоянии проекта
 
-Проект молодой: репозиторий создан 30 октября 2026, звёзд и форков пока нет, независимых обзоров тоже. Если вы пользовались приложением, расскажите, как оно работает у вас, в [issues](https://github.com/swensi17/skmate-iptv/issues): и что хорошо, и что сломано. Таблицы сравнения с конкурентами мы не ведём, пока для них нет проверяемых источников.
+Проект молодой: репозиторий создан 30 октября 2026, независимых обзоров пока нет. Если вы пользовались приложением, расскажите, как оно работает у вас, в [issues](https://github.com/swensi17/skmate-iptv/issues): и что хорошо, и что сломано. Таблицы сравнения с конкурентами мы не ведём, пока для них нет проверяемых источников.
 
 ## Сборка из исходников
 

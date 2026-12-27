@@ -7,8 +7,8 @@
 
 <h1 align="center">SkMate IPTV</h1>
 
-<p align="center"><b>A free, open-source IPTV player for Android TV, Google TV and Fire TV.</b> For Samsung and LG TVs: <a href="https://github.com/swensi17/skmate-tv">SkMate for Smart TV</a>.<br>
-M3U and Xtream Codes, TV guide (EPG), catch-up, profiles — built for the remote, no ads, no accounts.</p>
+<p align="center"><b>A free, open-source IPTV player for TVs and phones.</b> Android TV, Google TV, Fire TV, Android phones and tablets. Windows and Linux are coming.<br> For Samsung and LG TVs: <a href="https://github.com/swensi17/skmate-tv">SkMate for Smart TV</a>.<br>
+M3U and Xtream Codes, TV guide (EPG), catch-up, profiles — works with a remote or by touch, no ads, no accounts.</p>
 
 <p align="center">
   <a href="https://github.com/swensi17/skmate-iptv/releases/latest"><img alt="Latest release" src="../badges/release.svg"></a>
@@ -19,33 +19,32 @@ M3U and Xtream Codes, TV guide (EPG), catch-up, profiles — built for the remot
 
 <h3 align="center">Download</h3>
 <table align="center">
-  <tr><th>Black (OLED)</th><th>Dark</th><th>Light</th></tr>
-  <tr>
-    <td width="33%"><a href="../screenshots/home-oled-guide.jpg"><img src="../screenshots/home-oled-guide.jpg" alt="Channels with the programme, Black (OLED)"></a></td>
-    <td width="33%"><a href="../screenshots/home-dark-guide.jpg"><img src="../screenshots/home-dark-guide.jpg" alt="Channels with the programme, Dark"></a></td>
-    <td width="33%"><a href="../screenshots/home-light-guide.jpg"><img src="../screenshots/home-light-guide.jpg" alt="Channels with the programme, Light"></a></td>
-  </tr>
-  <tr>
-    <td width="33%"><a href="../screenshots/home-oled-plain.jpg"><img src="../screenshots/home-oled-plain.jpg" alt="Channels without the programme, Black (OLED)"></a></td>
-    <td width="33%"><a href="../screenshots/home-dark-plain.jpg"><img src="../screenshots/home-dark-plain.jpg" alt="Channels without the programme, Dark"></a></td>
-    <td width="33%"><a href="../screenshots/home-light-plain.jpg"><img src="../screenshots/home-light-plain.jpg" alt="Channels without the programme, Light"></a></td>
-  </tr>
-</table>
-<p align="center"><sub>Top row with the programme column, bottom row without it. Taken from the Samsung and LG version</sub></p>
-
-<table align="center">
   <tr>
     <td align="center" valign="top" width="33%">
-      <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk"><img alt="Download the APK for Android TV" src="../brand/telegram/button-android.svg" width="170"></a><br>
+      <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk"><img alt="Download for Android TV" src="../brand/telegram/button-android.svg" width="150"></a><br>
       <sub>Android TV, Google TV, Fire TV<br>APK</sub>
     </td>
     <td align="center" valign="top" width="33%">
-      <a href="https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt"><img alt="Download for Samsung" src="../brand/telegram/button-samsung.svg" width="170"></a><br>
-      <sub>Samsung (Tizen), 2016 and newer<br>.wgt</sub>
+      <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk"><img alt="Download for phones and tablets" src="../brand/telegram/button-phone.svg" width="150"></a><br>
+      <sub>Phones and tablets, Android 7.0+<br>APK, alpha</sub>
     </td>
     <td align="center" valign="top" width="33%">
-      <a href="https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk"><img alt="Download for LG" src="../brand/telegram/button-lg.svg" width="170"></a><br>
+      <a href="https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt"><img alt="Download for Samsung" src="../brand/telegram/button-samsung.svg" width="150"></a><br>
+      <sub>Samsung (Tizen), 2016 and newer<br>.wgt</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk"><img alt="Download for LG" src="../brand/telegram/button-lg.svg" width="150"></a><br>
       <sub>LG (webOS)<br>.ipk</sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <img alt="Windows, coming soon" src="../brand/telegram/button-windows.svg" width="150"><br>
+      <sub>Windows<br>beta in the works</sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <img alt="Linux, coming soon" src="../brand/telegram/button-linux.svg" width="150"><br>
+      <sub>Linux<br>beta in the works</sub>
     </td>
   </tr>
 </table>
@@ -71,7 +70,68 @@ M3U and Xtream Codes, TV guide (EPG), catch-up, profiles — built for the remot
 
 <p align="center"><a href="../../README.md">Русский</a> · <b>English</b> · <a href="README.zh.md">中文</a></p>
 
-<p align="center"><img src="../screenshots/live-dark.jpg" alt="SkMate IPTV — live TV" width="900"></p>
+## SkMate on your screens
+
+### TV
+
+Android TV, Google TV, Fire TV, Samsung and LG. Channels, programme and picture on one screen, all from the remote.
+
+<p align="center"><a href="../screenshots/live-dark.jpg"><img src="../screenshots/live-dark.jpg" alt="TV" width="900"></a></p>
+
+<table align="center">
+  <tr><th>Black (OLED)</th><th>Dark</th><th>Light</th></tr>
+  <tr>
+    <td width="33%"><a href="../screenshots/home-oled-guide.jpg"><img src="../screenshots/home-oled-guide.jpg" alt="Channels with the programme, Black (OLED)"></a></td>
+    <td width="33%"><a href="../screenshots/home-dark-guide.jpg"><img src="../screenshots/home-dark-guide.jpg" alt="Channels with the programme, Dark"></a></td>
+    <td width="33%"><a href="../screenshots/home-light-guide.jpg"><img src="../screenshots/home-light-guide.jpg" alt="Channels with the programme, Light"></a></td>
+  </tr>
+  <tr>
+    <td width="33%"><a href="../screenshots/home-oled-plain.jpg"><img src="../screenshots/home-oled-plain.jpg" alt="Channels without the programme, Black (OLED)"></a></td>
+    <td width="33%"><a href="../screenshots/home-dark-plain.jpg"><img src="../screenshots/home-dark-plain.jpg" alt="Channels without the programme, Dark"></a></td>
+    <td width="33%"><a href="../screenshots/home-light-plain.jpg"><img src="../screenshots/home-light-plain.jpg" alt="Channels without the programme, Light"></a></td>
+  </tr>
+</table>
+<p align="center"><sub>Top row with the programme column, bottom row without it. Taken from the Samsung and LG version</sub></p>
+
+### Phone and tablet
+
+Large buttons, swipes and a mini window. A tablet shows the list and the video side by side.
+
+<table align="center">
+<tr>
+<td align="center" valign="top" width="20%"><a href="../screenshots/phone-spisok.jpg"><img src="../screenshots/phone-spisok.jpg" alt="Phone and tablet: Channels"></a><br><sub>Channels</sub></td>
+<td align="center" valign="top" width="20%"><a href="../screenshots/phone-kanal.jpg"><img src="../screenshots/phone-kanal.jpg" alt="Phone and tablet: Channel and programme"></a><br><sub>Channel and programme</sub></td>
+<td align="center" valign="top" width="20%"><a href="../screenshots/phone-programma.jpg"><img src="../screenshots/phone-programma.jpg" alt="Phone and tablet: TV guide"></a><br><sub>TV guide</sub></td>
+<td align="center" valign="top" width="20%"><a href="../screenshots/phone-poisk.jpg"><img src="../screenshots/phone-poisk.jpg" alt="Phone and tablet: Search"></a><br><sub>Search</sub></td>
+<td align="center" valign="top" width="20%"><a href="../screenshots/phone-nastroiki.jpg"><img src="../screenshots/phone-nastroiki.jpg" alt="Phone and tablet: Settings"></a><br><sub>Settings</sub></td>
+</tr>
+</table>
+
+<table align="center">
+<tr>
+<td align="center" valign="top" width="33%"><a href="../screenshots/phone-pleer.jpg"><img src="../screenshots/phone-pleer.jpg" alt="Full screen"></a><br><sub>Full screen</sub></td>
+</tr>
+</table>
+
+### Windows and Linux
+
+A desktop version with the same screens: channels, guide, catch-up, search. It works with a mouse and keyboard in a window of any size. <b>The beta is in the works, there is nothing to download yet.</b> We will announce it in <a href="https://t.me/skmates">@skmates</a>.
+
+<p align="center"><b>Linux</b></p>
+
+<table align="center">
+<tr>
+<td align="center" valign="top" width="33%"><a href="../screenshots/linux-spisok.jpg"><img src="../screenshots/linux-spisok.jpg" alt="Linux: Channels"></a><br><sub>Channels</sub></td>
+<td align="center" valign="top" width="33%"><a href="../screenshots/linux-telegid.jpg"><img src="../screenshots/linux-telegid.jpg" alt="Linux: TV guide"></a><br><sub>TV guide</sub></td>
+<td align="center" valign="top" width="33%"><a href="../screenshots/linux-poisk.jpg"><img src="../screenshots/linux-poisk.jpg" alt="Linux: Search"></a><br><sub>Search</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%"><a href="../screenshots/linux-pleer.jpg"><img src="../screenshots/linux-pleer.jpg" alt="Linux: Full screen"></a><br><sub>Full screen</sub></td>
+<td align="center" valign="top" width="33%"><a href="../screenshots/linux-svetlaya.jpg"><img src="../screenshots/linux-svetlaya.jpg" alt="Linux: Light theme"></a><br><sub>Light theme</sub></td>
+</tr>
+</table>
+
+<p align="center"><sub>The phone and desktop pictures show made-up channels and frames from Sintel, © Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. SkMate comes with no channels.</sub></p>
 
 <br>
 
@@ -98,7 +158,7 @@ M3U and Xtream Codes, TV guide (EPG), catch-up, profiles — built for the remot
 - Catch-up and live rewind where the provider supports them.
 
 **Player**
-- Live TV plays through **libVLC**: HLS, MPEG-TS, H.264/HEVC, interlaced 576i, MP2/AC-3 audio. There is no engine picker in the interface: there is one engine.
+- Live TV plays through **libVLC**: HLS, MPEG-TS, H.264/HEVC, interlaced 576i, MP2/AC-3 audio. The live player can be set in the settings and per channel: auto, VLC or system.
 - Channels open in about a second; a dropped stream reconnects quietly instead of restarting the player.
 - Zap with ▲▼ and CH±, channel list and categories over the picture (playback never stops).
 - Live preview in the list and a smooth expand to full screen.
@@ -116,7 +176,7 @@ M3U and Xtream Codes, TV guide (EPG), catch-up, profiles — built for the remot
 ## Rare features: what sets SkMate apart from other IPTV players
 
 ### Several players in one app
-Live TV plays through a single engine, **libVLC**. There is no engine picker in the settings: there used to be several, but in 0.1.0 one was kept and the settings of the others were removed. The player interface is the same on every screen.
+The live TV player is set in the settings: auto, **VLC** or system. A single channel can have its own in the channel menu. They share one interface.
 
 ### It does not leave you on a dead channel
 - **Fallback ladder**: another format (`.ts` ⇄ `.m3u8`), a retry after a pause, tolerant demuxing, and only then an error.
@@ -226,6 +286,8 @@ What is verified and how: [COMPARISON.md](../COMPARISON.md).
 | Amazon Fire TV | Fire OS 6+ | [the same APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
 | Samsung Smart TV | Tizen 2.4+ (2016 models and newer) | [.wgt](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt) |
 | LG Smart TV | webOS 1.0+ | [.ipk](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk) |
+| Windows 10 and 11 | beta in the works | not yet |
+| Linux | beta in the works | not yet |
 | Any TV with Media Station X (beta) | Tizen, webOS, Android TV, Apple TV, VIDAA and more | address `skmate.uz`, [setup](../msx/README.en.md) |
 
 
