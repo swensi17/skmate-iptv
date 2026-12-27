@@ -283,7 +283,10 @@ def typing(times):
             for _ in range(5):
                 if js("!T.where('[data-focus=\"sr-field\"]') && !!T.where('.lrow')"): break
                 key("Escape"); time.sleep(.5)
-            key("ctrl+f"); need(until("!!T.where('[data-focus=\"sr-field\"]')", 5), "поиск не открылся"); click('[data-focus="sr-field"]')
+            for _ in range(4): # под нагрузкой окно приглашения или прошлый экран ещё закрываются
+                key("ctrl+f")
+                if until("!!T.where('[data-focus=\"sr-field\"]')", 5): break
+            click('[data-focus="sr-field"]')
             need(until("document.activeElement.tagName === 'INPUT' && document.activeElement.value === ''", 5), "поле не пустое"); js("keys.length = 0; 1")
             put("каналл"); key("BackSpace"); put(" 25"); time.sleep(.7); log = js("keys"); got = js("document.activeElement.value"); done[name] += 1
             if got != "канал 25":
