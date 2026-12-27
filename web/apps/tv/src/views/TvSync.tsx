@@ -32,20 +32,20 @@ export function playlistNames(b: Backup): string[] {
 }
 
 /** What comes, said before OK: the playlists by name (the rest is favourites and settings, said in the line above). */
-function Coming({ backup }: { backup: Backup }) {
+export function Coming({ backup }: { backup: Backup }) {
   const names = playlistNames(backup);
   return names.length > 0 ? <div class="ts-coming">{t("syComing", { names: names.slice(0, 6).join(", ") + (names.length > 6 ? "…" : "") })}</div> : null;
 }
 
 /** False when this TV's storage does not take it: everything stays as it was. */
-function apply(b: Backup): boolean {
+export function apply(b: Backup): boolean {
   if (restoreBackup(b, localStorage) === 0) return false;
   setTimeout(() => location.reload(), 900); // the profile, playlists and settings that came take effect from a clean start
   return true;
 }
 
 /** One step's window: the title, a line under it, its content and its buttons; Back closes it. */
-function StepWindow(p: { title: string; body?: string; onClose: () => void; buttons?: ComponentChildren; children?: ComponentChildren }) {
+export function StepWindow(p: { title: string; body?: string; onClose: () => void; buttons?: ComponentChildren; children?: ComponentChildren }) {
   const root = useRef<HTMLDivElement>(null);
   useOwnBack(root, p.onClose);
   return (
@@ -59,7 +59,7 @@ function StepWindow(p: { title: string; body?: string; onClose: () => void; butt
   );
 }
 
-function Note({ text, error }: { text: string; error?: boolean }) {
+export function Note({ text, error }: { text: string; error?: boolean }) {
   return <div class={`ts-note${error ? " error" : ""}`} role="status">{text}</div>;
 }
 

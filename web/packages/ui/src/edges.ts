@@ -1,4 +1,5 @@
 import { runGate } from "./runGate";
+import { fitRows, keepRowsWhole } from "./wholeRows";
 
 /**
  * Nothing is shown cut in half at the top or bottom of a list or a panel: a row that does not fit is not drawn at all,
@@ -13,6 +14,12 @@ export const EDGE_BOXES = [
   ".vod-main", ".vod-cats", ".vd-episodes", ".mv-groups", ".set-editor", ".hlp-text", ".src-main", ".st-sheet-body", ".st-panel-body", ".st-menu-list", ".st-popup",
   ".drawer-scroll", ".pv-about-desc", ".terms-text", ".tp-under", ".sc-list", ".set-update-notes",
 ].join(",");
+
+/** The lists of rows among them: whole rows from the top edge to the bottom one (wholeRows.ts). */
+const ROW_BOXES = ".st-sheet-body,.home-cats-list,.st-menu-list,.sr-list,.vod-cats,.vd-episodes,.mv-groups,.home-move-list,.st-panel-body,.drawer-scroll";
+/** Those that bring the focused row into view by themselves. */
+const OWN_BOXES = ".st-sheet-body,.home-cats-list";
+const ROW_MARKS = ".caption,.sr-group,.st-menu-group";
 
 /** A finger is still moving the box this long after its last scroll: the rows come and go as they are until it rests. */
 const TOUCH_REST_MS = 140;
@@ -137,7 +144,7 @@ export function installEdges(touch: () => boolean, restMs = 0): () => void {
   const run = () => {
     frame = 0; calm = undefined;
     if (all) { all = false; const l = document.querySelectorAll<HTMLElement>(EDGE_BOXES); for (let i = 0; i < l.length; i++) due.add(l[i]!); }
-    due.forEach((box) => { if (document.documentElement.contains(box)) trimEdges(box); });
+    due.forEach((box) => { if (!document.documentElement.contains(box)) return; if (box.matches(ROW_BOXES)) fitRows(box, box.matches(OWN_BOXES) ? undefined : ROW_MARKS); trimEdges(box); });
     due.clear();
   };
   const ask = () => {
@@ -175,6 +182,10 @@ export function installEdges(touch: () => boolean, restMs = 0): () => void {
     rest = setTimeout(() => { if (wheel) settle(box); askFor(box); }, TOUCH_REST_MS);
   };
   const onAny = (e: Event) => {
+    if (e.type === "focusin" && !touch() && Date.now() - wheeled > TOUCH_REST_MS * 3) {
+      const own = (e.target as HTMLElement).closest?.<HTMLElement>(ROW_BOXES);
+      if (own && !own.matches(OWN_BOXES)) keepRowsWhole(own, e.target as HTMLElement, ROW_MARKS);
+    }
     if (running()) return;
     const box = boxOf(e.target as Node);
     if (box && isFresh(box) && e.type === "focusin") return;

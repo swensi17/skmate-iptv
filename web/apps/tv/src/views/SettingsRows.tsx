@@ -21,7 +21,7 @@ import { itemPrefs } from "@skmate/player";
 import { historyKey } from "../state/history";
 import { FOCUS_PRESETS } from "../state/look";
 import type { PlaylistEntry } from "../state/playlists";
-import { ACCENTS, accentColor, bufferFor, CHANNEL_ROWS, clampZoom, type ChannelRows, type ChannelView, type Settings } from "../state/settings";
+import { ACCENTS, accentColor, bufferFor, CHANNEL_ROWS, clampZoom, type ChannelRows, type ChannelView, type Settings, TONES } from "../state/settings";
 import { BigStepper, ChoiceList, onOffText, SIcon, pl, SwitchList, tf, useSheet, useSheetBack, type Choice } from "./SettingsKit";
 import { Presence } from "@skmate/ui";
 import { TextEntry } from "./TextEntry";
@@ -233,8 +233,8 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   });
 
   // ---- Внешний вид
-  const themeAt = (d: number) => set({ theme: cyc(THEMES.map((x) => x.v), s.theme, d) });
-  add({ key: "theme", icon: "THEME", title: t("sa_settings_theme"), line: t(THEMES.find((x) => x.v === s.theme)?.k ?? "sa_settings_theme_system"), ok: () => themeAt(1), step: themeAt });
+  const themeAt = (d: number) => set({ theme: cyc([...THEMES.map((x) => x.v), ...TONES.map((x) => x.id)], s.theme, d) });
+  add({ key: "theme", icon: "THEME", title: t("sa_settings_theme"), line: TONES.find((x) => x.id === s.theme)?.name ?? t(THEMES.find((x) => x.v === s.theme)?.k ?? "sa_settings_theme_system"), ok: () => themeAt(1), step: themeAt });
   const dark = document.documentElement.getAttribute("data-theme") !== "light";
   const accentNow = accentColor(s, dark) ?? ACCENTS.ink[dark ? "dark" : "light"];
   add({

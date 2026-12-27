@@ -17,6 +17,23 @@ describe("the list the last channel was watched from", () => {
     keepPlayList(all[0]!, [all[0]!, all[1]!], all, new Set(), []);
     expect(startupList(all[0]!, all, new Set(), [])).toEqual([all[0], all[1]]);
   });
+  it("plays on in favourites when the provider gave its channels new addresses (#5589)", () => {
+    const at = (n: string, key: string) => ({ ...ch(n, "News"), url: `http://tv.example/${n}?token=${key}` }) as Channel;
+    const was = [at("a", "1"), at("b", "1"), at("c", "1")], now = [at("a", "2"), at("b", "2"), at("c", "2")];
+    const kept = new Set<string>([favKey(was[1]!), favKey(was[2]!)]);
+    keepPlayList(was[1]!, [was[1]!, was[2]!], was, kept, []);
+    // The start comes in the same moment as the playlist: the favourites on hand are still the ones saved.
+    expect(startupList(now[1]!, now, kept, [])).toEqual([now[1], now[2]]);
+  });
+  it("stays the category it was opened in when another holds the same channels", () => {
+    const every = new Set<string>(all.map(favKey));
+    rememberLivePlace("~fav", "a");
+    keepPlayList(all[0]!, all, all, every, []);
+    expect(livePlace().group).toBe("~fav");
+    rememberLivePlace("Kids", "c");
+    keepPlayList(all[2]!, [all[2]!], all, new Set([favKey(all[2]!)]), []);
+    expect(livePlace().group).toBe("Kids");
+  });
   it("forgets an older list after a channel opened from a search", () => {
     keepPlayList(all[1]!, [all[1]!, all[2]!], all, favs, []);
     keepPlayList(all[1]!, [all[1]!], all, favs, []);

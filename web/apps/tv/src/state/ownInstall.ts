@@ -1,7 +1,6 @@
 import { clearCaches } from "./backup";
-import { bigDropAll } from "./fetchPlaylist";
-import { note } from "./journal";
-import { askRoom, dropGuideStore } from "./updateRoom";
+import { isFull, letGo, settle, settleMs, withRoom } from "./room";
+import { askRoom } from "./updateRoom";
 import { forgetBefore, keepBuilds, OLD_LINE, openOta, otaTx, readOta } from "./otaStore";
 import { shellSources, shellStateKey } from "./shellUpdates";
 
@@ -64,28 +63,7 @@ export async function readBytes(url: string, got: (n: number) => void, silentMs 
 /** The addresses from [first] on, then those before it. */
 export const turned = <T,>(list: readonly T[], first: number): T[] => list.slice(first).concat(list.slice(0, first));
 
-const isFull = (e: unknown): boolean => /quota/i.test(`${(e as Error | null)?.name ?? ""} ${(e as Error | null)?.message ?? ""}`);
 const faultOf = (e: unknown): InstallError => (e instanceof InstallError ? e : new InstallError(isFull(e) ? "space" : "start", `${(e as Error | null)?.name ?? ""} ${(e as Error | null)?.message ?? e}`.trim()));
-
-/** Room for the build, a step at a time: the builds nobody runs, the guide, the kept copies of playlists; all but the first are downloaded again. */
-const ROOM_STEPS = 3;
-async function makeRoom(db: IDBDatabase, build: number, step: number): Promise<void> {
-  if (step === 0) {
-    const s = readOta(localStorage);
-    await keepBuilds(db, [__APP_BUILD__, build, s.current?.build ?? 0]);
-    forgetBefore();
-    note("update", "no room: older builds let go");
-    return;
-  }
-  if (step === 2) {
-    note("update", "no room: kept playlists let go");
-    await bigDropAll();
-    return;
-  }
-  note("update", "no room: the kept guide let go");
-  askRoom(build);
-  await dropGuideStore();
-}
 
 /**
  * Fetches [build] (or a newer one the sites have), checks it and leaves it for the shell to start. Resolves to the build
@@ -135,15 +113,16 @@ async function run(build: number, progress: (share: number) => void, past?: { ve
   const bases = sources.map((u) => u.replace(/update(-old)?\.json$/, ""));
   const names = Object.keys(man.files);
   const total = names.reduce((n, f) => n + (man.files[f]?.size ?? 0), 0) || 1;
-  const db = await openOta();
-  let step = 0;
+  let db = await openOta();
+  const room = { steps: 0 };
   const put = async (name: string, blob: Blob): Promise<void> => {
-    for (;;) {
-      try { await otaTx(db, "readwrite", (st) => st.put(blob, `${man.build}/${name}`)); return; } catch (e) {
-        if (!isFull(e) || step >= ROOM_STEPS) throw e;
-        await makeRoom(db, man.build, step++);
-      }
-    }
+    await withRoom(() => otaTx(db, "readwrite", (st) => st.put(blob, `${man.build}/${name}`)), async (step) => {
+      if (step === 1) askRoom(man.build);
+      await letGo(step, async () => { await keepBuilds(db, [__APP_BUILD__, man.build, readOta(localStorage).current?.build ?? 0]); forgetBefore(); });
+      db.close();
+      await settle(settleMs(step));
+      db = await openOta();
+    }, room);
   };
   const anew = (readOta(localStorage).broken as { build?: number } | undefined)?.build === man.build;
   const has = async (name: string): Promise<boolean> => {
