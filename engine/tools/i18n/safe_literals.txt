@@ -7403,9 +7403,10 @@
 1	preference-key	player-core/src/main/java/tv/own/owntv/player/LivePlayerChoice.kt	live_player_channel
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	\0
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	$channels.0
+1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	$it FPS
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${channels - 1}.1
+1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${height}p
 2	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${h}p
-1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${it.toInt()} FPS
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	%.2f:1
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	-
 2	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	.m3u8
@@ -8171,6 +8172,7 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/SharedLibVlc.kt	libVLC is not here
 1	technical	player-core/src/main/java/tv/own/owntv/player/SharedLibVlc.kt	vlc
 1	technical	player-core/src/main/java/tv/own/owntv/player/SharedLibVlc.kt	vlc-warmup
+1	compiler	player-core/src/main/java/tv/own/owntv/player/ShownFps.kt	MagicNumber
 1	empty	player-core/src/main/java/tv/own/owntv/player/SmartBuffer.kt	\0
 1	technical	player-core/src/main/java/tv/own/owntv/player/SmartBuffer.kt	${roundUpToMib(bytes) / MIB}MiB
 1	regex	player-core/src/main/java/tv/own/owntv/player/SmartBuffer.kt	(\\d+)\\s*([KkMmGg]i[Bb])?
