@@ -33,6 +33,8 @@
   (async () => {
     while (!document.body) await sleep(15);
     if (!kept) await firstRun();
+    // Приглашение в Telegram всплывает само через несколько секунд и забирает ввод: закрыть, как закрыл бы человек.
+    setInterval(() => { const ok = at("tgw-ok"); if (ok) { window.__mark("telegram"); ok.click(); } }, 200);
     while (!document.body || !/Канал \d/.test(document.body.innerText)) await sleep(15);
     await raf(); await raf();
     window.__mark("list", document.body.innerText.slice(0, 80).replace(/\s+/g, " "));
@@ -42,7 +44,9 @@
     window.__mark("scroll33", await hold(5000, 33));
     window.__mark("scroll0", await hold(5000, 0));
     window.__mark("focus", document.activeElement && document.activeElement.innerText.replace(/\s+/g, " ").slice(0, 90));
-    await sleep(500); key("Enter"); await sleep(3000); 
+    await sleep(500);
+    if (!document.activeElement?.classList.contains("lrow")) window.__mark("error", "курсор не в списке каналов: " + document.activeElement?.className);
+    key("Enter"); await sleep(3000);
     await sleep(4000); window.__mark("full", document.documentElement.className); await sleep(4000);
     // Один Escape возвращает к списку, картинка в окне рядом с ним открывается заново с задержкой.
     const on = () => document.documentElement.classList.contains("video-on");
