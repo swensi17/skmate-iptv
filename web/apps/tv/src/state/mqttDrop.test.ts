@@ -103,11 +103,12 @@ describe("a playlist through the open brokers", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
     const p = phone("?s=0", newKey(), 200);
     p.el("go").onclick!();
-    for (let i = 0; i < 400 && p.el("st").textContent === ""; i++) { await vi.advanceTimersByTimeAsync(50); await new Promise((ok) => setImmediate(ok)); }
+    // The keys are derived off the main thread: the page's clock may run only while real time passes for them too.
+    for (const end = performance.now() + 8_000; performance.now() < end && p.el("st").textContent === "";) { await vi.advanceTimersByTimeAsync(50); await new Promise((ok) => setImmediate(ok)); }
     vi.useRealTimers();
     expect(p.done).toBe(false);
     expect(p.el("st").textContent).toContain("Телефон не смог связаться");
-  });
+  }, 15_000);
   it("other people's noise in the mailbox changes nothing", async () => {
     const key = newKey(), t = tv(key), topic = dropTopic(key);
     await wait(60);
