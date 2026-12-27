@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "preact/hooks";
+import { focusFirst } from "@skmate/ui";
 import { t } from "../i18n";
+import { desktop } from "../state/desktop";
+import { canSeal } from "../state/pairCrypto";
 import { buildBackup, parseBackup, restoreBackup } from "../state/backup";
 import { copyTime, saveCopy, savedCopies, type SavedCopy } from "../state/savedCopies";
 import { loadFavorites } from "../state/favorites";
@@ -8,6 +11,7 @@ import { detectPlatform } from "../platform";
 import { canPickFiles } from "../platform/files";
 import { Confirm } from "./Confirm";
 import { pl, SRow, tf } from "./SettingsKit";
+import { PhoneCopy } from "./PhoneCopy";
 import { SyncDialog } from "./SyncDialog";
 import { useFilePicker } from "./useFilePicker";
 
@@ -36,6 +40,7 @@ export function BackupPanel({ playlists }: { playlists: number }) {
     try { el.scrollIntoView({ block: "nearest" }); } catch { el.scrollIntoView(false); }
   }, [status?.text]);
   const [sync, setSync] = useState(false);
+  const [phone, setPhone] = useState<"save" | "load" | null>(null);
   const favs = loadFavorites().size;
   const history = loadHistory().length;
 
@@ -45,6 +50,7 @@ export function BackupPanel({ playlists }: { playlists: number }) {
 
   const save = async () => {
     const backup = buildBackup(localStorage);
+    setStatus({ text: t("sa_settings_backup_working") }); // making room on a full TV takes seconds
     const kept = await saveCopy(backup).then(() => true, () => false);
     setCopies(await savedCopies());
     // A TV's browser takes no file, whatever it says: the copy above is the backup there.
@@ -90,6 +96,10 @@ export function BackupPanel({ playlists }: { playlists: number }) {
         </span>
       </div>
       {/* Rows like every other page, no cards. */}
+      {canSeal() && !desktop() ? <>
+        <SRow id="bk-phone" icon="PHONE" title={t("bkPhoneSave")} line={t("bkPhoneSaveLine")} onOk={() => setPhone("save")} />
+        <SRow id="bk-phone-load" icon="REFRESH" title={t("bkPhoneLoad")} onOk={() => setPhone("load")} />
+      </> : null}
       <SRow id="bk-save" icon="FOLDER" title={t("sa_more_backup_save_here")} onOk={() => void save()} />
       {copies.map((c, i) => {
         const held = parseBackup(c.text);
@@ -103,6 +113,7 @@ export function BackupPanel({ playlists }: { playlists: number }) {
       {picker.node}
       {asked ? <Confirm title={t("bkAsk", { when: copyTime(asked.at) })} body={t("bkAskBody")} confirm={t("sa_settings_backup_restore_action")}
         onConfirm={() => { const c = asked; setAsked(null); void load("", c.text); }} onCancel={() => setAsked(null)} /> : null}
+      {phone ? <PhoneCopy way={phone} onClose={() => { const id = phone === "save" ? "bk-phone" : "bk-phone-load"; setPhone(null); setTimeout(() => focusFirst(document, id), 0); }} /> : null}
       {sync ? <SyncDialog onClose={() => setSync(false)} /> : null}
     </>
   );

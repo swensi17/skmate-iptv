@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<title>SkMate IPTV</title>
+<!--
+  A backup of the TV app as a file on the phone, and back (Settings, Backup on an LG or Samsung TV). Two ways in, both
+  from a QR: "#w=CODE.SECRET&k=KEY" holds a copy to save, "?c=CODE#k=KEY" waits for a file from here. Everything after
+  the "#" stays in this browser, and with the key the copy is opened and sealed here (AES-256-GCM): the service only
+  passes bytes on. The other side is state/phoneCopy.ts. The check mark is Solar (480 Design, CC BY 4.0).
+-->
+<style>
+  :root { color-scheme: light; --bg: #ffffff; --text: #1b1c1f; --muted: #5f6670; --brand: #57c6f3; --brand-text: #0a86bd; --on-brand: #062433; --soft: #f1f4f8; --bad: #d93025; --ok: #188038; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body { margin: 0; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  header { padding: calc(env(safe-area-inset-top) + 18px) 20px 6px; }
+  .logo { display: block; width: clamp(72px, 21vw, 92px); height: auto; aspect-ratio: 468 / 104; }
+  main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; padding: 22px 24px 16px; text-align: center; }
+  h1 { margin: 0 0 10px; font-size: 26px; line-height: 1.2; }
+  p { margin: 0; font-size: 17px; color: var(--muted); }
+  .what { margin: 22px 0 0; padding: 14px 16px; border-radius: 14px; background: var(--soft); font-size: 15px; color: var(--text); overflow-wrap: anywhere; }
+  .check { width: 104px; height: 104px; margin: 0 auto 20px; color: var(--ok); }
+  .bar { padding: 8px 20px calc(env(safe-area-inset-bottom) + 14px); }
+  .st { margin: 0 0 12px; font-size: 15px; text-align: center; color: var(--bad); }
+  .st:empty { display: none; }
+  .go { display: block; width: 100%; min-height: 54px; padding: 8px 16px; border: 0; border-radius: 14px; background: var(--brand); color: var(--on-brand); font-weight: 700; font-size: 17px; font-family: inherit; cursor: pointer; }
+  .go:active:not(:disabled) { filter: brightness(.94); }
+  .go:disabled { background: var(--soft); color: var(--muted); cursor: default; }
+  .go:focus-visible { outline: 2px solid var(--brand-text); outline-offset: 2px; }
+  .card { display: contents; }
+  @media (min-width: 640px) {
+    body { align-items: center; justify-content: center; background: var(--soft); }
+    .card { display: flex; flex-direction: column; width: 460px; max-height: 96vh; border-radius: 28px; background: var(--bg); box-shadow: 0 18px 50px rgba(16, 24, 40, .10); }
+    header { padding: 28px 32px 4px; }
+    main { flex: 0 1 auto; padding: 32px 32px 24px; }
+    .bar { padding: 10px 32px 32px; }
+  }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="card">
+<header><img class="logo" src="../add/logo.png" alt="skmate" width="92" height="20"></header>
+<main>
+  <svg class="check" id="check" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5l2 2l5-5"/></svg>
+  <h1 id="h"></h1>
+  <p id="p"></p>
+  <div class="what" id="what" hidden></div>
+</main>
+<footer class="bar">
+  <div class="st" id="st" role="status"></div>
+  <button class="go" id="go" type="button" hidden></button>
+  <input id="file" type="file" hidden>
+</footer>
+</div>
+<script>
+(function () {
+  var en = !/^(ru|uk|be|kk|uz|ky|tg)/i.test(navigator.language || "");
+  var S = en ? {
+    getting: "Getting the copy from the TV", saveH: "The copy is here", saveP: "Save it as a file. To bring it back, open Settings › Backup on the TV and choose to restore from your phone.", save: "Save the file",
+    savedH: "File saved", savedP: "It is in this phone's downloads. Keep it: the settings can be restored from it even on another TV.", again: "Save again",
+    loadH: "Choose the backup file", loadP: "Its name begins with skmate-backup. Look in the phone's downloads.", pick: "Choose the file", send: "Sending…", other: "Choose another file",
+    sentH: "Sent to the TV", sentP: "Confirm on the TV, and the app there restarts with your settings.",
+    made: "Made", lists: "Playlists", link: "Scan the QR on the TV: this page opens from it.", gone: "This code no longer works. Open the window on the TV again and scan the new QR.",
+    net: "The phone could not reach the SkMate service. Turn on a VPN or switch between Wi-Fi and mobile data, then try again.", off: "The phone has no internet. Connect it and try again.",
+    old: "This browser is too old for this. Update it or open the QR in another one.", bad: "This is not a SkMate backup. Choose another file.", big: "This backup is too large to send.", busy: "Too many tries, wait a few minutes.", retry: "Try again"
+  } : {
+    getting: "Забираем копию с телевизора", saveH: "Копия пришла", saveP: "Сохраните её файлом. Чтобы вернуть настройки, откройте на телевизоре Настройки › Резервная копия и выберите возврат с телефона.", save: "Сохранить файл",
+    savedH: "Файл сохранён", savedP: "Он в загрузках этого телефона. Не удаляйте его: из него можно вернуть настройки даже на другом телевизоре.", again: "Сохранить ещё раз",
+    loadH: "Выберите файл копии", loadP: "Его имя начинается с skmate-backup. Ищите в загрузках телефона.", pick: "Выбрать файл", send: "Отправляем…", other: "Выбрать другой файл",
+    sentH: "Отправлено на телевизор", sentP: "Подтвердите на телевизоре, и приложение перезапустится с вашими настройками.",
+    made: "Сделана", lists: "Плейлисты", link: "Отсканируйте QR на телевизоре, эта страница открывается из него.", gone: "Этот код больше не действует. Откройте окно на телевизоре заново и отсканируйте новый QR.",
+    net: "Телефон не смог связаться с сервисом SkMate. Включите VPN или переключитесь между Wi-Fi и мобильным интернетом и попробуйте ещё раз.", off: "На телефоне нет интернета. Подключите его и попробуйте ещё раз.",
+    old: "Этот браузер слишком старый. Обновите его или откройте QR в другом.", bad: "Это не копия SkMate. Выберите другой файл.", big: "Эта копия слишком большая для отправки.", busy: "Слишком много попыток, подождите несколько минут.", retry: "Попробовать ещё раз"
+  };
+  if (en) document.documentElement.lang = "en";
+  var $ = function (id) { return document.getElementById(id); };
+  var go = $("go"), st = $("st"), file = $("file");
+  function view(h, p, button, act, done) {
+    $("h").textContent = h; $("p").textContent = p || ""; $("check").toggleAttribute("hidden", !done);
+    go.hidden = !button; go.disabled = false; go.textContent = button || ""; go.onclick = act || null;
+  }
+  function fail(e, act) {
+    var k = S[e && e.message] ? e.message : navigator.onLine === false ? "off" : "net";
+    st.textContent = S[k]; if (act && k !== "gone") { go.hidden = false; go.disabled = false; go.textContent = S.retry; go.onclick = act; } else if (k === "gone") go.hidden = true;
+  }
+
+  // The server is named by its number only, as on the page /add: an address in the link itself is never used.
+  var WAYS = [{ id: "1", base: "nutrokstore.xyz/skmate/tv/pair" }];
+  var listed = fetch("../ways.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (l) {
+    var out = [];
+    (Array.isArray(l) ? l : []).forEach(function (w) {
+      if (w && out.length < 8 && /^[A-Za-z0-9]{1,8}$/.test(w.id) && /^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d{1,5})?(\/[A-Za-z0-9_~-][A-Za-z0-9._~-]*)*$/i.test(w.base)) out.push({ id: String(w.id), base: String(w.base) });
+    });
+    if (out.length) WAYS = out;
+  }).catch(function () { /* the built-in one */ });
+  var soon = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
+  var sm = /[?&]s=([^&]*)/.exec(location.search), way = sm ? sm[1] : "1";
+  function post(path, body, ms) {
+    return Promise.race([listed, soon(4000)]).then(function () {
+      var w = WAYS.filter(function (x) { return x.id === way; })[0];
+      if (!w) throw new Error("link");
+      var late;
+      return Promise.race([
+        fetch("https://" + w.base + "/" + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+        new Promise(function (ok, no) { late = setTimeout(function () { no(new Error("net")); }, ms); })
+      ]).then(function (r) { clearTimeout(late); return r; }, function () { clearTimeout(late); throw new Error("net"); });
+    }).then(function (r) {
+      if (r.status === 403 || r.status === 404) throw new Error("gone");
+      if (r.status === 429) throw new Error("busy");
+      if (r.status !== 200) throw new Error("net");
+      return r.json();
+    });
+  }
+
+  var enc = function (s) { return new TextEncoder().encode(s); };
+  function b64u(b) { var s = ""; for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function unb64u(t) { var b = atob(t.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((t.length + 3) % 4)); var o = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); return o; }
+  function gcm(use) { return crypto.subtle.importKey("raw", unb64u(key), "AES-GCM", false, [use]); }
+  var alg = function (iv, c) { return { name: "AES-GCM", iv: iv, additionalData: enc("skmate-pair-v1:" + c), tagLength: 128 }; };
+  function through(stream, bytes) { return new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer().then(function (b) { return new Uint8Array(b); }); }
+
+  function open(text, c) {
+    var box; try { box = JSON.parse(text); } catch (e) { throw new Error("gone"); }
+    return gcm("decrypt").then(function (k) { return crypto.subtle.decrypt(alg(unb64u(box.n), c), k, unb64u(box.b)); })
+      .then(function (b) { return JSON.parse(new TextDecoder().decode(b)); }, function () { throw new Error("gone"); })
+      .then(function (x) {
+        if (typeof x.text === "string") return x.text;
+        var z; try { z = new DecompressionStream("deflate-raw"); } catch (e) { throw new Error("old"); }
+        return through(z, unb64u(x.gz)).then(function (b) { return new TextDecoder().decode(b); });
+      });
+  }
+  function seal(text, c) {
+    var iv = crypto.getRandomValues(new Uint8Array(12)), z = null;
+    if (text.length > 40000) { try { z = new CompressionStream("deflate-raw"); } catch (e) { /* sent as it is, if it fits */ } }
+    return (z ? through(z, enc(text)).then(function (b) { return { gz: b64u(b) }; }) : Promise.resolve({ text: text })).then(function (inside) {
+      return gcm("encrypt").then(function (k) { return crypto.subtle.encrypt(alg(iv, c), k, enc(JSON.stringify(inside))); });
+    }).then(function (b) {
+      var box = JSON.stringify({ sealed: 1, n: b64u(iv), b: b64u(new Uint8Array(b)) });
+      if (box.length > 199000) throw new Error(z ? "big" : "old");
+      return box;
+    });
+  }
+  /** The backup as an object, or null: what the app itself takes (state/backup.ts). */
+  function read(text) { try { var o = JSON.parse(text); return o && o.app === "skmate-web" && o.items && typeof o.items === "object" ? o : null; } catch (e) { return null; } }
+  function tell(o) {
+    var names = [];
+    try { names = (JSON.parse(o.items["skmate.playlists.v1"]).list || []).map(function (x) { return x.name; }).filter(Boolean); } catch (e) { /* none */ }
+    var when = o.at ? S.made + " " + new Date(o.at).toLocaleString(navigator.language, { dateStyle: "medium", timeStyle: "short" }) : "";
+    $("what").textContent = when + (names.length ? (when ? ". " : "") + S.lists + ": " + names.slice(0, 6).join(", ") + (names.length > 6 ? "…" : "") : "");
+    $("what").hidden = !$("what").textContent;
+  }
+
+  var km = /(?:^#|&)k=([A-Za-z0-9_-]{43})(?:&|$)/.exec(location.hash), key = km ? km[1] : "";
+  var wm = /(?:^#|&)w=(\d{6})\.([^&]+)/.exec(location.hash), cm = /[?&]c=(\d{6})(?:&|$)/.exec(location.search);
+  if (!key || !(wm || cm)) { view("SkMate IPTV", S.link); return; }
+  if (!(window.crypto && crypto.subtle && window.TextEncoder && window.TextDecoder)) { view("SkMate IPTV", S.old); return; }
+
+  if (wm) {
+    var get = function () {
+      st.textContent = ""; view(S.getting, "");
+      post("wait", { code: wm[1], secret: decodeURIComponent(wm[2]) }, 40000).then(function (r) {
+        if (!r.payload || typeof r.payload.text !== "string") throw new Error("gone");
+        return open(r.payload.text, wm[1]);
+      }).then(function (text) {
+        var o = read(text); if (!o) throw new Error("gone");
+        tell(o);
+        var d = new Date(o.at || Date.now()), two = function (n) { return (n < 10 ? "0" : "") + n; };
+        var name = "skmate-backup-" + d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()) + ".json";
+        var keep = function () {
+          var url = URL.createObjectURL(new Blob([text], { type: "application/json" })), a = document.createElement("a");
+          a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+          view(S.savedH, S.savedP, S.again, keep, true);
+        };
+        view(S.saveH, S.saveP, S.save, keep);
+      }).catch(function (e) { fail(e, get); });
+    };
+    get();
+    return;
+  }
+
+  var choose = function () { file.value = ""; file.click(); };
+  view(S.loadH, S.loadP, S.pick, choose);
+  file.onchange = function () {
+    var f = file.files && file.files[0]; if (!f) return;
+    st.textContent = ""; $("what").hidden = true;
+    if (f.size > 8e6) { fail(new Error("bad")); go.textContent = S.other; return; }
+    var r = new FileReader();
+    r.onerror = function () { fail(new Error("bad")); go.textContent = S.other; };
+    r.onload = function () {
+      var o = read(String(r.result).replace(/^\ufeff/, ""));
+      if (!o) { fail(new Error("bad")); go.textContent = S.other; return; }
+      tell(o);
+      var send = function () {
+        st.textContent = ""; go.disabled = true; go.textContent = S.send;
+        seal(JSON.stringify(o), cm[1]).then(function (box) { return post("send", { code: cm[1], payload: { kind: "backup", text: box } }, 40000); })
+          .then(function () { view(S.sentH, S.sentP, "", null, true); }).catch(function (e) { fail(e, send); });
+      };
+      send();
+    };
+    r.readAsText(f);
+  };
+})();
+</script>
+</body>
+</html>

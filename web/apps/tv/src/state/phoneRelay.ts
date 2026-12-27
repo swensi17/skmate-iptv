@@ -256,6 +256,12 @@ export async function relaySend(code: string, payload: Record<string, string>): 
   });
 }
 
+/** Leaves [payload] at this TV's own code, for the phone that scans the QR. */
+export async function relayLeave(c: RelayCode, payload: Record<string, string>): Promise<void> {
+  const r = await post<{ ok?: boolean }>(c.base ?? FIRST_WAY.base, "send", { code: c.code, payload }, SEND_MS, undefined, c.plain === true && !!c.key);
+  if (r.status !== 200 || !r.json?.ok) throw new Error(`pair ${r.status}`);
+}
+
 /** The service's payload as the companion's (the same handler adds it). */
 export function toPayload(p: Record<string, string>): CompanionPayload {
   const base: CompanionPayload = { type: "m3u", name: p.name ?? "", server: "", playlistContent: "", playlistFileName: "", user: "", pass: "", portalUrl: "", mac: "" };
