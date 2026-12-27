@@ -7750,6 +7750,7 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	preview: control step failed (${t.javaClass.simpleName}: ${t.message})
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	preview: video track left off, on again after ${waited}ms
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	probe after give-up: $raw
+1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	sound alone after ${SystemClock.elapsedRealtime() - openedAt}ms
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	sound track ${pick.label}
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stalled
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stop() — intentional

@@ -141,6 +141,20 @@ class LivePreviewEngine(
         soundAlone = on
         if (!on) pictureBackAt = SystemClock.elapsedRealtime()
         exoBackend?.soundAlone = on
+        if (on && bufferedOnce && !_buffering.value) heardAlone()
+    }
+
+    /**
+     * Off screen no picture will come: the channel has opened once its sound is there. Waiting for a picture gave up
+     * on a channel that was already heard, half a minute after it was switched to from the notification.
+     */
+    private fun heardAlone() {
+        if (!soundAlone || shownThisOpen) return
+        LiveDiagnosticsLog.event("sound alone after ${SystemClock.elapsedRealtime() - openedAt}ms")
+        hasPlayed = true
+        shownThisOpen = true
+        reconnects = 0
+        _state.value = State.PLAYING
     }
 
     /** The picture was just switched on again: filling its buffer is no stall of the provider's. */
@@ -833,6 +847,7 @@ class LivePreviewEngine(
                     LiveDiagnosticsLog.event("picture ready after ${SystemClock.elapsedRealtime() - openedAt}ms")
                 }
                 _buffering.value = false; _stalledSinceMs.value = null
+                heardAlone()
                 exoBackend?.finishedLengthMs()?.let { if (it >= FinishedVideoClock.MIN_LENGTH_MS) noteFinished(it) }
             }
         }
@@ -1016,6 +1031,7 @@ class LivePreviewEngine(
                     LiveDiagnosticsLog.event("picture ready after ${bufferedAt - openedAt}ms")
                 }
                 _buffering.value = false; _stalledSinceMs.value = null
+                heardAlone()
             }
             MediaPlayer.Event.Playing -> {
                 // Nothing moved during a pause, and that is no stall: the count of quiet seconds starts here.
@@ -1340,7 +1356,7 @@ class LivePreviewEngine(
         // One that never came has its own allowance: a stream may bring its first whole picture only seconds in.
         // While libVLC still reads the fonts no picture can come, and the decoder is not to blame.
         val late = openingFor() > FIRST_PICTURE_MS && (onExo || SharedLibVlc.fontsReady)
-        if (drawn && !noVideo && dataFlows && shown == lastShown && late && !pictured) stuckChecks++
+        if (drawn && !noVideo && dataFlows && shown == lastShown && late && !pictured && !pictureComesBack) stuckChecks++
         // Kept for the next launches only once that decoder has shown the picture the other did not.
         if (pictured && !onExo && softwareTried && url in SOFTWARE_URLS && url !in softwareMemory) softwareMemory.remember(url)
         countPictures(shown)
