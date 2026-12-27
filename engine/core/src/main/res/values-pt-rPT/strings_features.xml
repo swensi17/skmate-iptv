@@ -575,6 +575,9 @@
     <string name="mobile_guide_playlist">Guia da lista</string>
     <string name="mobile_vlc_loading">O VLC está a ser transferido, <xliff:g id="percent">%1$d</xliff:g>%%. Até lá é usado o leitor do sistema</string>
     <string name="mobile_vlc_absent">Não foi possível transferir o VLC, é usado o leitor do sistema</string>
+    <string name="mobile_dock">Vídeo ao lado da lista</string>
+    <string name="mobile_dock_line">Os canais ficam à vista enquanto vê</string>
+    <string name="mobile_dock_empty">Escolha um canal, abre aqui</string>
     <string name="mobile_gestures">Gestos</string>
     <string name="mobile_gesture_tap">Um toque</string>
     <string name="mobile_gesture_double">Toque duplo</string>

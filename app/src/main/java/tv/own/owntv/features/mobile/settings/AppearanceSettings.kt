@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -25,6 +26,9 @@ import tv.own.owntv.device.Device
 import tv.own.owntv.device.DeviceMode
 import tv.own.owntv.device.label
 import tv.own.owntv.features.mobile.kit.MobileCard
+import tv.own.owntv.features.mobile.player.Dock
+import tv.own.owntv.features.mobile.player.DockPrefs
+import tv.own.owntv.features.mobile.player.dockFor
 import tv.own.owntv.features.settings.LanguageSettingsViewModel
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -46,6 +50,10 @@ internal fun AppearanceSettings(vm: SettingsViewModel) {
             vm.setAccent(it)
         }
         LanguageRow()
+        val window = LocalConfiguration.current
+        if (dockFor(window.screenWidthDp.toFloat(), window.screenHeightDp.toFloat()) != Dock.NONE) {
+            SwitchRow(OwnTVIcon.LIVE_TV, stringResource(R.string.mobile_dock), DockPrefs.on, stringResource(R.string.mobile_dock_line), DockPrefs::set)
+        }
         val context = LocalContext.current
         PickRow(OwnTVIcon.PHONE, stringResource(R.string.settings_device_mode), Device.mode, DeviceMode.entries, { stringResource(it.label()) }) {
             Device.choose(context, it)

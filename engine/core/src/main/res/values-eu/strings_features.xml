@@ -554,6 +554,9 @@
     <string name="mobile_guide_playlist">Zerrendaren programazio-gida</string>
     <string name="mobile_vlc_loading">VLC deskargatzen ari da, <xliff:g id="percent">%1$d</xliff:g>%%. Bitartean sistemaren erreproduzigailua erabiltzen da</string>
     <string name="mobile_vlc_absent">Ezin izan da VLC deskargatu, sistemaren erreproduzigailua erabiltzen da</string>
+    <string name="mobile_dock">Bideoa zerrendaren ondoan</string>
+    <string name="mobile_dock_line">Kanalak bistan geratzen dira ikusten duzun bitartean</string>
+    <string name="mobile_dock_empty">Aukeratu kanal bat, hemen ikusiko da</string>
     <string name="mobile_gestures">Keinuak</string>
     <string name="mobile_gesture_tap">Ukitu bat</string>
     <string name="mobile_gesture_double">Ukitu bikoitza</string>
