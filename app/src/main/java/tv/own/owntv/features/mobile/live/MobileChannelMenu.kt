@@ -28,6 +28,7 @@ import tv.own.owntv.features.mobile.kit.MobileSheet
 import tv.own.owntv.features.mobile.kit.MobileText
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.mobileAccent
+import tv.own.owntv.features.mobile.recordLine
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVSpinner
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
@@ -72,7 +73,8 @@ internal fun MobileChannelMenu(
         item {
             MobileRow(
                 stringResource(if (isRecording) R.string.recording_stop else R.string.recording_record),
-                { close { if (isRecording) vm.stopRecordingOn(channel) else vm.recordNow(channel) } }, icon = OwnTVIcon.REC,
+                { close { if (isRecording) vm.stopRecordingOn(channel) else vm.recordNow(channel) } },
+                line = recordLine(playback, channel), icon = OwnTVIcon.REC,
             )
         }
         item {

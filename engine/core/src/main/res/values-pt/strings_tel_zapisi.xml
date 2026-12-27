@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="tel_rec_taken">Gravações: <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_lasts">Espaço para cerca de <xliff:g id="time">%1$s</xliff:g></string>
+    <string name="tel_rec_full">Sem espaço para gravar</string>
+    <string name="tel_rec_done">Gravação salva</string>
+    <string name="tel_rec_in_app">Está em Gravações</string>
+    <string name="tel_rec_to_gallery">Salvar na galeria</string>
+    <string name="tel_rec_silent">Salvar sem som</string>
+    <string name="tel_rec_silent_mark">sem som</string>
+    <string name="tel_rec_saving">Salvando na galeria, <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="tel_rec_copying">Salvando na galeria</string>
+    <string name="tel_rec_saved">Salvo na galeria</string>
+    <string name="tel_rec_already">Já está na galeria</string>
+    <string name="tel_rec_not_listed">A galeria pode não mostrar. Arquivo: <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_no_room">Falta espaço, são necessários <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_no_access">Permita o acesso aos arquivos para salvar</string>
+    <string name="tel_rec_failed">Não foi possível salvar na galeria</string>
+    <string name="tel_rec_sound_stays">Não dá para tirar o som desta gravação</string>
+    <string name="tel_rec_auto">Novas gravações na galeria</string>
+    <string name="tel_rec_auto_line">Uma cópia vai para <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_share_failed">Não foi possível compartilhar a gravação</string>
+    <string name="tel_rec_name">Nome</string>
+</resources>

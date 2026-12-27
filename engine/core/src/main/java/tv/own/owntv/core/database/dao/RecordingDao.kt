@@ -99,6 +99,9 @@ interface RecordingDao {
         timestamp: Long,
     )
 
+    @Query("UPDATE recordings SET title = :title, updatedAt = :timestamp WHERE id = :id")
+    suspend fun rename(id: Long, title: String, timestamp: Long)
+
     /** What a removed playlist still had to record: its channels are gone, and so is the reason for it. */
     @Query("DELETE FROM recordings WHERE sourceId = :sourceId AND status = 'SCHEDULED'")
     suspend fun deleteScheduledForSource(sourceId: Long)

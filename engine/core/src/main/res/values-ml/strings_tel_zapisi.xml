@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="tel_rec_taken">റെക്കോർഡിംഗുകൾ: <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_lasts">ഏകദേശം <xliff:g id="time">%1$s</xliff:g> ഇടമുണ്ട്</string>
+    <string name="tel_rec_full">റെക്കോർഡ് ചെയ്യാൻ ഇടമില്ല</string>
+    <string name="tel_rec_done">റെക്കോർഡിംഗ് സേവ് ചെയ്തു</string>
+    <string name="tel_rec_in_app">ഇത് റെക്കോർഡിംഗുകളിൽ ഉണ്ട്</string>
+    <string name="tel_rec_to_gallery">ഗാലറിയിൽ സേവ് ചെയ്യുക</string>
+    <string name="tel_rec_silent">ശബ്ദമില്ലാതെ സേവ് ചെയ്യുക</string>
+    <string name="tel_rec_silent_mark">ശബ്ദമില്ല</string>
+    <string name="tel_rec_saving">ഗാലറിയിൽ സേവ് ചെയ്യുന്നു, <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="tel_rec_copying">ഗാലറിയിൽ സേവ് ചെയ്യുന്നു</string>
+    <string name="tel_rec_saved">ഗാലറിയിൽ സേവ് ചെയ്തു</string>
+    <string name="tel_rec_already">ഗാലറിയിൽ ഇതിനകം ഉണ്ട്</string>
+    <string name="tel_rec_not_listed">ഗാലറി കാണിച്ചേക്കില്ല. ഫയൽ: <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_no_room">ഇടം പോരാ, <xliff:g id="size">%1$s</xliff:g> വേണം</string>
+    <string name="tel_rec_no_access">സേവ് ചെയ്യാൻ ഫയൽ ആക്സസ് അനുവദിക്കുക</string>
+    <string name="tel_rec_failed">ഗാലറിയിൽ സേവ് ചെയ്യാനായില്ല</string>
+    <string name="tel_rec_sound_stays">ഈ റെക്കോർഡിംഗിലെ ശബ്ദം നീക്കാനാവില്ല</string>
+    <string name="tel_rec_auto">പുതിയ റെക്കോർഡിംഗുകൾ ഗാലറിയിലേക്ക്</string>
+    <string name="tel_rec_auto_line">ഒരു പകർപ്പ് <xliff:g id="folder">%1$s</xliff:g> എന്നതിലേക്ക് പോകും</string>
+    <string name="tel_rec_share_failed">റെക്കോർഡിംഗ് പങ്കിടാനായില്ല</string>
+    <string name="tel_rec_name">പേര്</string>
+</resources>

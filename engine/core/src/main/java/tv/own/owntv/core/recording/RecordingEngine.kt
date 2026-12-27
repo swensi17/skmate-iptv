@@ -66,6 +66,8 @@ class RecordingEngine(
     private val connectivity: ConnectivityObserver,
     private val activityTracker: RecordingActivityTracker,
     private val clock: () -> Long = System::currentTimeMillis,
+    /** Hears of every recording that ended, as it now stands in the table. */
+    private val onFinished: (RecordingEntity) -> Unit = {},
 ) {
     /** Recordings currently running, so one can be stopped precisely without touching the others. */
     private val active = ConcurrentHashMap<Long, Job>()
@@ -190,9 +192,11 @@ class RecordingEngine(
      * at 20:00 should still record the rest of the programme.
      */
     private suspend fun runRecording(id: Long, onProgress: (RecordingProgress) -> Unit) {
-        val row = recordingDao.getById(id) ?: return
-        val target = MediaTarget.of(context, row.filePath) ?: return
-        val startedAt = clock()
+        val stored = recordingDao.getById(id) ?: return
+        val target = MediaTarget.of(context, stored.filePath) ?: return
+        val startedAt = stored.startedAt ?: clock()
+        // Carried in the row: every progress write takes it from there, and without it the start moved on with the clock.
+        val row = stored.copy(startedAt = startedAt)
         if (!canRecordInto(target)) {
             android.util.Log.w(TAG, "recording target unavailable id=$id path=${row.filePath}")
             finish(row, bytes = 0, failure = RecordingFailure.NO_SPACE, startedAt = startedAt)
@@ -826,16 +830,25 @@ class RecordingEngine(
         filePath: String? = null,
     ) {
         val (status, reason) = RecordingRules.outcomeOf(bytes, failure)
-        recordingDao.updateProgress(
-            id = row.id,
+        val ended = row.copy(
             status = status,
             failure = reason,
             bytes = bytes,
             filePath = filePath ?: row.filePath,
             startedAt = row.startedAt ?: startedAt,
             endedAt = clock(),
+        )
+        recordingDao.updateProgress(
+            id = ended.id,
+            status = ended.status,
+            failure = ended.failure,
+            bytes = ended.bytes,
+            filePath = ended.filePath,
+            startedAt = ended.startedAt,
+            endedAt = ended.endedAt,
             timestamp = clock(),
         )
+        onFinished(ended)
     }
 
     /** Nothing was written and nothing will be: the programme is gone and the row says why. */

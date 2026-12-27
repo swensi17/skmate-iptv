@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="tel_rec_taken">Opnames: <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_lasts">Ruimte voor ongeveer <xliff:g id="time">%1$s</xliff:g></string>
+    <string name="tel_rec_full">Geen ruimte om op te nemen</string>
+    <string name="tel_rec_done">Opname opgeslagen</string>
+    <string name="tel_rec_in_app">Hij staat bij Opnames</string>
+    <string name="tel_rec_to_gallery">Opslaan in galerij</string>
+    <string name="tel_rec_silent">Opslaan zonder geluid</string>
+    <string name="tel_rec_silent_mark">zonder geluid</string>
+    <string name="tel_rec_saving">Opslaan in galerij, <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="tel_rec_copying">Opslaan in galerij</string>
+    <string name="tel_rec_saved">Opgeslagen in galerij</string>
+    <string name="tel_rec_already">Staat al in de galerij</string>
+    <string name="tel_rec_not_listed">De galerij toont hem misschien niet. Bestand: <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_no_room">Te weinig ruimte, <xliff:g id="size">%1$s</xliff:g> nodig</string>
+    <string name="tel_rec_no_access">Geef toegang tot bestanden om op te slaan</string>
+    <string name="tel_rec_failed">Opslaan in galerij mislukt</string>
+    <string name="tel_rec_sound_stays">Het geluid kan niet uit deze opname</string>
+    <string name="tel_rec_auto">Nieuwe opnames naar galerij</string>
+    <string name="tel_rec_auto_line">Een kopie komt in <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_share_failed">Opname delen mislukt</string>
+    <string name="tel_rec_name">Naam</string>
+</resources>

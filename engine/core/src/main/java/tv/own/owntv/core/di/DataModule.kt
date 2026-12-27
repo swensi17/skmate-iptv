@@ -332,8 +332,12 @@ val dataModule = module {
     // recordingDao, okHttpClient, sourceDao, streamUrlResolver, openStreamRegistry, settings,
     // connectivity (the metered check that turns "not over mobile data" into a MISSED row rather
     // than a silent wait), tracker
+    single { tv.own.owntv.core.recording.RecordingGallery(androidContext(), get()) }
     single {
-        tv.own.owntv.core.recording.RecordingEngine(androidContext(), get(), get(), get(), get(), get(), get(), get(), get(), get())
+        val gallery = get<tv.own.owntv.core.recording.RecordingGallery>()
+        tv.own.owntv.core.recording.RecordingEngine(
+            androidContext(), get(), get(), get(), get(), get(), get(), get(), get(), get(), onFinished = gallery::recordingFinished,
+        )
     }
     // context, recordingDao — the AlarmManager half. Exact alarms where the user allows them,
     // inexact plus a bigger head start where they do not.
@@ -353,7 +357,7 @@ val dataModule = module {
     // only database read is `recordings` — a handful of rows — and it happens off the main thread.
     single(createdAtStart = true) {
         tv.own.owntv.core.recording.RecordingManager(
-            androidContext(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
+            androidContext(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
         )
     }
     // Programme reminders: context, reminderDao — then reminderDao, scheduler. Eager for the

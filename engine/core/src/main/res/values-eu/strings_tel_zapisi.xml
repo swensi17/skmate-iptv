@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="tel_rec_taken">Grabazioak: <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_lasts"><xliff:g id="time">%1$s</xliff:g> inguruko lekua</string>
+    <string name="tel_rec_full">Ez dago grabatzeko lekurik</string>
+    <string name="tel_rec_done">Grabazioa gordeta</string>
+    <string name="tel_rec_in_app">Grabazioak atalean dago</string>
+    <string name="tel_rec_to_gallery">Gorde galerian</string>
+    <string name="tel_rec_silent">Gorde soinurik gabe</string>
+    <string name="tel_rec_silent_mark">soinurik gabe</string>
+    <string name="tel_rec_saving">Galerian gordetzen, <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="tel_rec_copying">Galerian gordetzen</string>
+    <string name="tel_rec_saved">Galerian gordeta</string>
+    <string name="tel_rec_already">Galerian dago jada</string>
+    <string name="tel_rec_not_listed">Baliteke galeriak ez erakustea. Fitxategia: <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_no_room">Leku gutxi, <xliff:g id="size">%1$s</xliff:g> behar dira</string>
+    <string name="tel_rec_no_access">Gordetzeko, eman fitxategietarako sarbidea</string>
+    <string name="tel_rec_failed">Ezin izan da galerian gorde</string>
+    <string name="tel_rec_sound_stays">Ezin zaio soinua kendu grabazio honi</string>
+    <string name="tel_rec_auto">Grabazio berriak galeriara</string>
+    <string name="tel_rec_auto_line">Kopia bat hemen gordeko da: <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_share_failed">Ezin izan da grabazioa partekatu</string>
+    <string name="tel_rec_name">Izena</string>
+</resources>

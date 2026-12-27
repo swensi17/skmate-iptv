@@ -1807,6 +1807,7 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RecordingDao.kt	SELECT * FROM recordings WHERE status = 'SCHEDULED' ORDER BY startMs ASC
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RecordingDao.kt	SELECT * FROM recordings WHERE status IN ('SCHEDULED', 'RECORDING')
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RecordingDao.kt	UPDATE recordings SET status = :status, failure = :failure, bytes = :bytes,
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RecordingDao.kt	UPDATE recordings SET title = :title, updatedAt = :timestamp WHERE id = :id
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RecordingDao.kt	filePath = :filePath, startedAt = :startedAt, endedAt = :endedAt, updatedAt = :timestamp WHERE id = :id
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ReminderDao.kt	DELETE FROM programme_reminders WHERE channelId IN (SELECT id FROM channels WHERE sourceId = :sourceId)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ReminderDao.kt	DELETE FROM programme_reminders WHERE id = :id
@@ -4082,6 +4083,40 @@
 1	technical	core/src/main/java/tv/own/owntv/core/recording/DashRemux.kt	audio/
 1	log	core/src/main/java/tv/own/owntv/core/recording/DashRemux.kt	mux failed into ${output.name}: ${e.message}
 1	technical	core/src/main/java/tv/own/owntv/core/recording/DashRemux.kt	video/
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	${Environment.DIRECTORY_MOVIES}/${BrandName.SHORT}
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	${GalleryFile.FOLDER}/
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	.$name.part
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	.mp4
+2	compiler	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	DEPRECATION
+2	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	cannot open $uri
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	could not name $name
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	could not publish $uri
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	no Movies folder
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	no entry in Movies
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	rw
+1	mime	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	video/
+1	mime	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	video/mp2ts
+1	mime	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	video/mp4
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	w
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryPlan.kt	$marked.${way.extension}
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryPlan.kt	$stem (${StorageAccess.sanitize(mark)})
+1	mime	core/src/main/java/tv/own/owntv/core/recording/GalleryPlan.kt	audio/3gpp
+1	mime	core/src/main/java/tv/own/owntv/core/recording/GalleryPlan.kt	audio/amr-wb
+1	mime	core/src/main/java/tv/own/owntv/core/recording/GalleryPlan.kt	audio/mp4a-latm
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryPlan.kt	ftyp
+2	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryPlan.kt	mp4
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryPlan.kt	ts
+1	mime	core/src/main/java/tv/own/owntv/core/recording/GalleryPlan.kt	video/3gpp
+1	mime	core/src/main/java/tv/own/owntv/core/recording/GalleryPlan.kt	video/avc
+1	mime	core/src/main/java/tv/own/owntv/core/recording/GalleryPlan.kt	video/hevc
+1	mime	core/src/main/java/tv/own/owntv/core/recording/GalleryPlan.kt	video/mp4v-es
+1	log	core/src/main/java/tv/own/owntv/core/recording/GalleryRemux.kt	GalleryRemux
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryRemux.kt	aac without its config
+1	mime	core/src/main/java/tv/own/owntv/core/recording/GalleryRemux.kt	audio/
+1	mime	core/src/main/java/tv/own/owntv/core/recording/GalleryRemux.kt	audio/mp4a-latm
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryRemux.kt	csd-0
+1	log	core/src/main/java/tv/own/owntv/core/recording/GalleryRemux.kt	repack failed: ${e.message}
+1	mime	core/src/main/java/tv/own/owntv/core/recording/GalleryRemux.kt	video/
 1	technical	core/src/main/java/tv/own/owntv/core/recording/HlsAes.kt	0X
 1	technical	core/src/main/java/tv/own/owntv/core/recording/HlsAes.kt	0x
 1	technical	core/src/main/java/tv/own/owntv/core/recording/HlsAes.kt	AES
@@ -4135,6 +4170,18 @@
 1	log	core/src/main/java/tv/own/owntv/core/recording/RecordingEngine.kt	segment failed id=${row.id} rep=${track.id}: ${error.message}
 1	log	core/src/main/java/tv/own/owntv/core/recording/RecordingEngine.kt	segment refused id=${row.id} rep=${track.id} n=${segment.number}
 1	log	core/src/main/java/tv/own/owntv/core/recording/RecordingEngine.kt	segment refused id=${row.id} seq=${segment.sequence}
+1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingGallery.kt	$id$SEPARATOR$silent
+1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingGallery.kt	${made.first}$SEPARATOR$bytes
+1	log	core/src/main/java/tv/own/owntv/core/recording/RecordingGallery.kt	RecordingGallery
+2	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingGallery.kt	copy cancelled
+1	log	core/src/main/java/tv/own/owntv/core/recording/RecordingGallery.kt	copy failed id=$id: ${e.message}
+1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingGallery.kt	copy_$id
+1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingGallery.kt	copy_${id}_silent
+1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingGallery.kt	half
+1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingGallery.kt	recording_gallery
+1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingGallery.kt	short copy: $done of $expected
+1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingGallery.kt	wanted
+1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingGallery.kt	|
 1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingNotifications.kt	$effectiveLocale:$name
 1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingNotifications.kt	owntv_recordings
 1	protocol	core/src/main/java/tv/own/owntv/core/recording/RecordingReceivers.kt	android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED
@@ -4145,7 +4192,8 @@
 1	regex	core/src/main/java/tv/own/owntv/core/recording/RecordingRuleMatcher.kt	[^\\p{L}\\p{N}]+
 1	regex	core/src/main/java/tv/own/owntv/core/recording/RecordingRuleMatcher.kt	\\s*[-–—:]\\s*(?:episode|ep\\.?|part|pt\\.?)\\s*\\d+\\s*$
 1	regex	core/src/main/java/tv/own/owntv/core/recording/RecordingRuleMatcher.kt	\\s+
-1	file-path	core/src/main/java/tv/own/owntv/core/recording/RecordingRules.kt	$stem - $stamp.ts
+1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingRules.kt	${fitting(stem)} - $stamp.ts
+1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingRules.kt	${name.substringBeforeLast('.')} ($part).${name.substringAfterLast('.')}
 1	file-path	core/src/main/java/tv/own/owntv/core/recording/RecordingRules.kt	${name.substringBeforeLast('.', name)}$MUXED_EXTENSION
 1	file-path	core/src/main/java/tv/own/owntv/core/recording/RecordingRules.kt	-
 1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingRules.kt	.mp4

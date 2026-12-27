@@ -242,4 +242,20 @@ class RecordingRulesTest {
     fun `a recording with no title still gets a file name`() {
         assertTrue(RecordingRules.fileName("", "", 1_757_700_000_000L).endsWith(".ts"))
     }
+
+    @Test
+    fun `a long cyrillic title still fits a file name`() {
+        val name = RecordingRules.fileName("Первый канал", "Очень длинное название передачи ".repeat(8), 1_757_700_000_000L)
+        assertTrue("${name.toByteArray().size} bytes", name.toByteArray().size < 220)
+        assertTrue(name.startsWith("Первый канал - Очень"))
+        assertTrue(name.endsWith(".ts"))
+        // Cut between letters, never inside one.
+        val faces = RecordingRules.fileName("", "a" + "\uD83D\uDE00".repeat(59), 0L)
+        assertFalse(faces.substringBefore(" - ").last().isHighSurrogate())
+    }
+
+    @Test
+    fun `a second part within the same minute gets a file of its own`() {
+        assertEquals("News - 2026-12-28 21-00 (2).ts", RecordingRules.numbered("News - 2026-12-28 21-00.ts", 2))
+    }
 }

@@ -3,8 +3,12 @@
 package tv.own.owntv.features.mobile
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,14 +20,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
 import tv.own.owntv.features.mobile.kit.MobileArt
+import tv.own.owntv.features.mobile.kit.MobileHaptics
 import tv.own.owntv.features.mobile.kit.MobileProblem
 import tv.own.owntv.features.mobile.kit.MobileType
+import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.ui.components.TvNotices
 
 @Suppress("MagicNumber")
@@ -42,15 +49,29 @@ internal fun MobileNotices(modifier: Modifier = Modifier) {
                     delay(notice.millis)
                     TvNotices.items.remove(notice)
                 }
-                Column(
-                    Modifier.clip(RoundedCornerShape(16.dp)).background(Fill).padding(horizontal = 16.dp, vertical = 12.dp)
-                        .semantics { liveRegion = LiveRegionMode.Polite },
+                Row(
+                    Modifier.clip(RoundedCornerShape(16.dp)).background(Fill).semantics { liveRegion = LiveRegionMode.Polite },
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(notice.title, style = MobileType.Body, color = Color.White)
-                    notice.text?.let { Text(it, style = MobileType.Line, color = Color.White.copy(alpha = 0.7f)) }
+                    Column(Modifier.weight(1f, fill = false).padding(horizontal = 16.dp, vertical = 12.dp)) {
+                        Text(notice.title, style = MobileType.Body, color = Color.White)
+                        notice.text?.let { Text(it, style = MobileType.Line, color = Color.White.copy(alpha = 0.7f)) }
+                    }
+                    notice.action?.let { NoticeAction(it) { TvNotices.items.remove(notice) } }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun NoticeAction(action: TvNotices.Action, onUsed: () -> Unit) {
+    val use = felt(MobileHaptics.PRESS) {
+        onUsed()
+        action.run()
+    }
+    Box(Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = use).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+        Text(action.label, style = MobileType.Button, color = Color.White)
     }
 }
 

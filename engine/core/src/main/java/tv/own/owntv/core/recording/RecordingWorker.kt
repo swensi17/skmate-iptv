@@ -8,6 +8,7 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import kotlinx.coroutines.delay
 import tv.own.owntv.core.i18n.LocaleStore
 
 /**
@@ -27,21 +28,28 @@ class RecordingWorker(
     params: WorkerParameters,
     private val engine: RecordingEngine,
     private val localeStore: LocaleStore,
+    private val gallery: RecordingGallery,
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
         setForeground(RecordingNotifications.foregroundInfo(applicationContext, null, localeStore))
         var lastTick = 0L
-        engine.drainQueue { progress ->
-            val now = System.currentTimeMillis()
-            if (now - lastTick > NOTIFICATION_INTERVAL_MS) {
-                lastTick = now
-                runCatching {
-                    setForegroundAsync(
-                        RecordingNotifications.foregroundInfo(applicationContext, progress, localeStore),
-                    )
+        // The copies for the gallery go on under this same service, and a recording due meanwhile is not kept waiting:
+        // this worker is the only one there is, so it looks at the queue again between them.
+        while (true) {
+            engine.drainQueue { progress ->
+                val now = System.currentTimeMillis()
+                if (now - lastTick > NOTIFICATION_INTERVAL_MS) {
+                    lastTick = now
+                    runCatching {
+                        setForegroundAsync(
+                            RecordingNotifications.foregroundInfo(applicationContext, progress, localeStore),
+                        )
+                    }
                 }
             }
+            if (!gallery.busy) break
+            delay(COPY_POLL_MS)
         }
         return Result.success()
     }
@@ -49,6 +57,7 @@ class RecordingWorker(
     companion object {
         const val WORK_NAME = "owntv-recordings"
         private const val NOTIFICATION_INTERVAL_MS = 5_000L
+        private const val COPY_POLL_MS = 1_000L
 
         /**
          * Make sure anything due is being recorded. KEEP, not REPLACE: a worker already running will
