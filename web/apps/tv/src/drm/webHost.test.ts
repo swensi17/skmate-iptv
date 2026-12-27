@@ -19,7 +19,7 @@ function make(w: World) {
   const channels: Channel[] = w.channels.map((c) => ({ id: c.id, name: c.name, group: c.group, url: `http://tv.test/${c.id}/index.m3u8`, catchupDays: c.days, catchupType: c.days ? "shift" : undefined } as unknown as Channel));
   const of = (id: string) => (w.guide[id] ?? []) as Programme[];
   const guide = {
-    links: new Map(Object.keys(w.guide).map((k) => [k, {}])), of, need: () => undefined, describe: () => Promise.resolve(""),
+    links: new Map(Object.keys(w.guide).map((k) => [k, {}])), of, whole: (id: string) => Promise.resolve(of(id)), need: () => undefined, describe: () => Promise.resolve(""),
     nowNext: (id: string, t: number) => { const l = of(id); const i = l.findIndex((p) => p.start <= t && t < p.stop); return { now: l[i] ?? null, next: l[i + 1] ?? null }; },
   } as unknown as GuideData;
   let state: WebState = {
@@ -47,6 +47,37 @@ function make(w: World) {
 }
 
 describe("the web app answers the DRM design's contract", () => { contractTests((w) => Promise.resolve(make(w))); });
+
+describe("a channel's programme", () => {
+  const H = 3_600_000, now = Date.now(), day = (from: number, n: number) => Array.from({ length: n }, (_, i) => ({ start: from + i * H, stop: from + (i + 1) * H, title: `T${i}` }));
+  const world = (far: Programme[]) => {
+    const near = day(now - H, 4), needed: number[] = [], opened: Array<{ start: number }> = [];
+    const guide = { links: new Map([["1", "g"], ["2", "h"]]), updatedAt: 1, of: () => near, whole: vi.fn(() => Promise.resolve(far)), need: (a: number) => needed.push(a), describe: () => Promise.resolve("") };
+    const channels = ["1", "2"].map((id) => ({ id, name: id, group: "", url: `http://tv.test/${id}/index.m3u8`, catchupDays: 5, catchupType: "shift" }));
+    const state = { channels, favorites: new Set(), recents: [], playlists: [], activeId: "p", loading: false, guide, settings: DEFAULTS, rev: 0 } as unknown as WebState;
+    const made = makeWebHost(() => state, () => null, () => "~all", { archive: (_c: Channel, p: Programme) => opened.push(p) } as unknown as WebActions);
+    return { made, guide, needed, opened };
+  };
+  it("is read for that channel alone; the days of all the others are not asked into memory (#5413)", async () => {
+    const far = day(now - 100 * H, 140), w = world(far), got: number[] = [];
+    w.made.host.day("1", (list) => got.push(list.length));
+    await Promise.resolve(); await Promise.resolve();
+    expect(got).toEqual([4, 140]);
+    expect(w.needed).toEqual([]);
+    w.made.emit("guide");
+    expect(w.guide.whole).toHaveBeenCalledTimes(1); // the same guide is not read again
+    w.guide.updatedAt = 2;
+    w.made.emit("guide");
+    expect(w.guide.whole).toHaveBeenCalledTimes(2);
+  });
+  it("opens a recording days back as the programme it is, not as a bare hour", async () => {
+    const far = day(now - 100 * H, 140), w = world(far);
+    w.made.host.day("1", () => undefined);
+    await Promise.resolve(); await Promise.resolve();
+    expect(w.made.host.openAt("1", far[20]!.start, true)).toBe(true);
+    expect(w.opened[0]).toMatchObject({ start: far[20]!.start, title: "T20" });
+  });
+});
 
 describe("the design's own store", () => {
   it("remembers the category for the channel of each playlist", () => {

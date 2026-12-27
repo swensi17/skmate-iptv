@@ -17,6 +17,8 @@ export interface GuideBacking {
   describe(epgId: string, start: number): Promise<string | undefined>;
   /** Programmes of the whole stored guide whose title holds the words (see GuideCache.findTitles). */
   find?(query: string, limit?: number): Promise<Array<{ epg: string; programme: Programme }>>;
+  /** All the stored programmes of one guide channel, read and not kept (see GuideCache.channel). */
+  channel?(epgId: string): Promise<Programme[]>;
 }
 
 export interface GuideExtent {
@@ -71,6 +73,14 @@ export class GuideData {
     const backing = this.extent.backing;
     if (epg === undefined || !backing) return Promise.resolve(undefined);
     return backing.describe(epg, p.start).catch(() => undefined);
+  }
+
+  /** The channel's whole programme, the archive's days too: from storage, for the one who asks, not kept in memory here. */
+  async whole(channelId: string): Promise<Programme[]> {
+    const epg = this.links.get(channelId);
+    if (epg === undefined) return [];
+    const near = this.programmes.get(epg) ?? [];
+    try { const list = await this.extent.backing?.channel?.(epg); return list && list.length > 0 ? list : near; } catch { return near; }
   }
 
   /** Programmes of the stored guide (not only those in memory) whose title holds [query], by playlist channel. */

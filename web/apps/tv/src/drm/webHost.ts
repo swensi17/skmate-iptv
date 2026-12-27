@@ -52,7 +52,6 @@ export interface WebActions {
   colours: boolean;
 }
 
-const HOUR = 3_600_000;
 const IDLE: Omit<DrmPlay, "category"> = { phase: "idle", id: null, paused: false, archive: null };
 
 /** Opens [c]'s recording from the moment [at]; false when the provider keeps none there. */
@@ -65,7 +64,7 @@ export function openMoment(c: Channel, list: readonly Programme[], at: number, a
 }
 
 /** The design's contract over the web app's own state. [picture] is null while nothing plays. */
-export function makeWebHost(state: () => WebState, picture: () => Picture | null, category: () => string, act: WebActions): { host: DrmHost; emit(what: DrmEvent): void } {
+export function makeWebHost(state: () => WebState, picture: () => Picture | null, category: () => string, act: WebActions): { host: DrmHost; emit(what: DrmEvent): void; programmes(id: string): readonly Programme[] } {
   let listeners: Array<(what: DrmEvent) => void> = [];
   const data = dataMaker(state);
   let byId: { of: readonly Channel[]; map: Map<string, Channel> } | null = null;
@@ -76,20 +75,33 @@ export function makeWebHost(state: () => WebState, picture: () => Picture | null
   };
   /** The programme asked for last: more of it may still be read from the storage. */
   let asked: { id: string; count: number; done: (list: readonly DrmProgramme[]) => void } | null = null;
+  /** The whole programme of one channel, the last asked for; the app's own memory keeps only the hours around now. */
+  let whole: { id: string; of: string; list: readonly Programme[] | null } | null = null;
+  const programmes = (id: string): readonly Programme[] => (whole && whole.id === id && whole.list) || state().guide.of(id);
+  /** Reads it, once for each guide the app has. */
+  const read = (id: string): void => {
+    const g = state().guide, of = `${state().activeId} ${g.updatedAt} ${g.of(id).length}`;
+    if (whole && whole.id === id && whole.of === of) return;
+    const mine = whole = { id, of, list: whole && whole.id === id ? whole.list : null };
+    g.whole(id).then((list) => {
+      if (whole !== mine) return;
+      whole.list = list;
+      tell();
+    }, () => undefined);
+  };
   const dayOf = (c: Channel): DrmProgramme[] => {
     const now = Date.now();
-    return state().guide.of(c.id).slice().sort((a, b) => a.start - b.start)
+    return programmes(c.id).slice().sort((a, b) => a.start - b.start)
       .map((p) => ({ start: p.start, stop: p.stop, title: p.title, archive: p.start <= now && (p.stop > now ? (c.catchupDays ?? 0) > 0 : hasArchive(c, p.start, p.stop, now)) }));
   };
   /** The three programmes that follow the moment [from]. */
   const dayOf2 = (id: string, from: number): DrmProgramme[] =>
-    state().guide.of(id).filter((p) => p.start >= from).sort((a, b) => a.start - b.start).slice(0, 10).map((p) => ({ start: p.start, stop: p.stop, title: p.title }));
-  const ask = (): void => {
+    programmes(id).filter((p) => p.start >= from).sort((a, b) => a.start - b.start).slice(0, 10).map((p) => ({ start: p.start, stop: p.stop, title: p.title }));
+  const ask = (): void => { if (asked) { tell(); read(asked.id); } };
+  const tell = (): void => {
     if (!asked) return;
     const c = channel(asked.id);
     if (!c) return;
-    const now = Date.now();
-    state().guide.need(now - Math.max(1, c.catchupDays ?? 0) * 24 * HOUR, now + 48 * HOUR);
     const list = dayOf(c);
     if (list.length === asked.count) return;
     asked.count = list.length;
@@ -137,7 +149,9 @@ export function makeWebHost(state: () => WebState, picture: () => Picture | null
       const c = channel(id);
       if (!c || !((c.catchupDays ?? 0) > 0)) return false;
       const now = Date.now();
-      const list = state().guide.of(id);
+      const list = programmes(id);
+      if (asked && asked.id !== id) asked = null;
+      read(id); // the programmes around it, for what is wound to next
       const p = list.filter((x) => x.start <= at && at < x.stop)[0];
       const from = !exact && p ? resumeMoment(id, p) : at;
       const on = picture();
@@ -183,5 +197,5 @@ export function makeWebHost(state: () => WebState, picture: () => Picture | null
     playlist: act.playlist, reload: act.reload, loadPrefs: act.loadPrefs, savePrefs: act.savePrefs, language: act.language, text: act.text, popup: act.popup, colours: act.colours,
     settings: act.settings, leave: act.leave, exit: act.exit, ready: act.ready, failed: act.failed, weak: OLD_TV,
   };
-  return { host, emit(what) { if (what === "guide") ask(); listeners.forEach((f) => f(what)); } };
+  return { host, programmes, emit(what) { if (what === "guide") ask(); listeners.forEach((f) => f(what)); } };
 }

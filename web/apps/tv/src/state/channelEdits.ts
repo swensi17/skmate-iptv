@@ -177,6 +177,13 @@ export function editGuide(data: GuideData, channels: readonly Channel[], edits: 
         return to;
       },
     });
+    Object.defineProperty(view, "whole", {
+      async value(channelId: string): Promise<Programme[]> {
+        const d = (shifts.get(channelId) ?? 0) * 60_000;
+        const list = await GuideData.prototype.whole.call(view, channelId);
+        return d ? list.map((p) => ({ ...p, start: p.start + d, stop: p.stop + d })) : list;
+      },
+    });
     Object.defineProperty(view, "describe", {
       value(channelId: string, p: Programme) {
         const d = (shifts.get(channelId) ?? 0) * 60_000;

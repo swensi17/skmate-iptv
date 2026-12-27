@@ -29,7 +29,7 @@ export interface ScreenCalls {
   hint(k: KeyName): void;
   /** The rows on the page changed. */
   shown(from: number, to: number): void;
-  picture(box: DrmBox | null): void;
+  picture(box: DrmBox | null, open: boolean): void;
   /** Nothing glides beside the list (DrmHost.weak). */
   weak: boolean;
 }
@@ -238,7 +238,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
       wants = { w, h, text: scale, lines: p.lines, window: p.picture === "window", side: p.side };
       logos = p.logos; numbers = p.numbers; corner = { x, y };
       arrange(true);
-      if (page) { rows(list.at); settle(); calls.picture(box); }
+      if (page) { rows(list.at); settle(); calls.picture(box, true); }
     },
     open(next: Page, cursor?: number): void {
       const again = telling;
@@ -254,7 +254,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
       rows(cursor === undefined ? next.start() : cursor);
       tell(true);
       self.tick();
-      calls.picture(box);
+      calls.picture(box, true);
       if (next.typed) input.focus(); else if (document.activeElement === input) input.blur();
     },
     close(): void {
@@ -267,7 +267,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
       quiet();
       if (rest !== null) clearTimeout(rest);
       show(panel, false);
-      calls.picture(null);
+      calls.picture(null, false);
     },
     move(d: number, held: boolean): void {
       const n = list.count;

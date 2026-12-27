@@ -129,6 +129,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
   const tellStory = (on: boolean): void => {
     story = on;
     const c = current();
+    if (on && c && !screen.page) host.picture(null, true);
     if (!on || !c) { story = false; bar.story(null); paintBar(); return; }
     const n = host.now(c.id);
     const p = host.play().archive || (n ? n.now : null);
@@ -141,14 +142,14 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     after("about", ABOUT_MS, () => { if (story && !known && host.play().id === id) bar.story(words.noAbout); });
     host.details(id, p, safe((d) => { if (story && d.text && host.play().id === id) { known = true; bar.story(d.text); } }));
   };
-  const hideBar = (): void => { barTill = 0; story = false; bar.story(null); paintBar(); };
+  const hideBar = (): void => { barTill = 0; if (story && !screen.page) host.picture(null, false); story = false; bar.story(null); paintBar(); };
 
   // ---- Pages.
   const screen = makeScreen(room, words, {
     ok: safe((i) => { if (screen.page) screen.page.ok(i); }),
     hint: safe((k) => press(k, false)),
     shown: safe((a, b) => { const p = screen.page; if (p && p.ids) host.want(p.ids(a, b)); }),
-    picture: (box) => host.picture(box), weak: !!host.weak,
+    picture: (box, open) => host.picture(box, open), weak: !!host.weak,
   });
   const open = (page: Page, at?: number): void => { if (wind) applyWind(); if (!screen.page) hideBar(); screen.open(page, at); aside(); paintBar(); };
   const ctx: Ctx = {
@@ -388,7 +389,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     const p = host.play();
     flag(root, "on", p.id !== null && p.phase === "playing");
     if (p.id !== null && fresh) { fresh = false; under = []; screen.close(); }
-    if (p.id !== playing) { playing = p.id; wind = null; story = false; bar.story(null); if (p.id && !screen.page) showBar(); if (p.id) host.want([p.id]); }
+    if (p.id !== playing) { playing = p.id; wind = null; if (story && !screen.page) host.picture(null, false); story = false; bar.story(null); if (p.id && !screen.page) showBar(); if (p.id) host.want([p.id]); }
     // An error stays on the screen until something is done about it.
     if (p.phase === "failed" || p.paused) barTill = Date.now() + 3600000; else if (barTill > Date.now() + 60000) barTill = Date.now() + prefs.get().info * 1000;
     paintBar();
@@ -468,6 +469,8 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     style();
     fitNow();
     if (host.play().id === null) { show1(channelsPage(ctx, ALL)); fresh = true; }
+    // Back for a key pressed over the picture: that key is on its way, and nothing may stand before it.
+    else if (host.again) { playing = host.play().id; host.want([playing as string]); }
     sync();
     begin();
     host.ready();
