@@ -28,6 +28,8 @@ export interface Page {
   over?: string;
   /** Rows of two lines, what is chosen under the name; true for a heading, which the cursor passes over. */
   heading?(i: number): boolean;
+  /** A row of the usual height that only divides (a day): the cursor passes over it too. */
+  divider?(i: number): boolean;
   fill(i: number, row: Row): void;
   side(i: number, put: (s: Side) => void): void;
   hints(): Hint[];

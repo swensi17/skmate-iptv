@@ -270,6 +270,39 @@ describe("the remote", () => {
     expect(title(r)).toBe(null);
     tap("back"); tap("back"); expect(f.log[f.log.length - 1]).toBe("live");
   });
+  it("passes over the days of a programme with every key, and stands on a programme when none is on", () => {
+    const at = new Date(2026, 5, 10, 1, 20).getTime(); vi.setSystemTime(at);
+    const f = fake(), from = new Date(2026, 5, 8, 0, 0).getTime();
+    const all = Array.from({ length: 72 }, (_, i): DrmProgramme => ({ start: from + i * HOUR, stop: from + (i + 1) * HOUR, title: `P${i}`, archive: from + i * HOUR <= at }));
+    let list = all;
+    f.host.day = (_id, done) => done(list);
+    const r = start(f.host), seen: Array<string | undefined> = [];
+    f.host.open("c4", ALL);
+    const programme = (): void => { tap("red"); expect(title(r)).toMatch(/^Programme/); };
+    programme(); expect(picked(r)).toBe("P49");
+    tap("up"); expect(picked(r)).toBe("P48");
+    tap("up"); expect(picked(r)).toBe("P47");
+    tap("down"); expect(picked(r)).toBe("P48");
+    // Every row up and round the end, then down again: a day is never under the cursor.
+    for (let i = 0; i < 80; i++) { tap("up"); seen.push(picked(r)); }
+    for (let i = 0; i < 80; i++) { tap("down"); seen.push(picked(r)); }
+    for (let i = 0; i < 12; i++) { tap(i % 3 ? "chUp" : "chDown"); seen.push(picked(r)); }
+    expect(seen.filter((x) => !x)).toEqual([]); expect(new Set(seen).size).toBe(72);
+    // Held to the first row: the day over it stays in sight.
+    vi.stubGlobal("requestAnimationFrame", (cb: () => void) => setTimeout(cb, 16));
+    app!.key("up", true, false); for (let i = 0; i < 120; i++) { vi.advanceTimersByTime(40); app!.key("up", true, true); } app!.key("up", false, false); vi.advanceTimersByTime(500);
+    expect(picked(r)).toBe("P0"); expect(r.all("head").length).toBeGreaterThan(0);
+    tap("ok"); expect(f.log.filter((x) => x.indexOf("at c4") === 0)).toHaveLength(1);
+    f.host.live(); list = all.slice(0, 5); programme(); expect(picked(r)).toBe("P0");
+  });
+  it("goes back from any list to the recording at its place, never to live (#5536)", () => {
+    const f = fake(), r = start(f.host);
+    f.host.open("c4", ALL); f.host.openAt("c4", Date.now() - 2 * HOUR, true);
+    const was = f.host.play().archive, n = f.log.filter((x) => x === "live" || /^(open|at) /.test(x)).length;
+    const way: KeyName[][] = [["ok", "back"], ["ok", "down", "down", "back"], ["ok", "left", "back", "back"], ["red", "up", "back"], ["ok", "red", "back", "back"]];
+    way.forEach((keys) => { tap(...keys); expect(f.log[f.log.length - 1], keys.join()).toBe("full"); expect(f.host.play().archive, keys.join()).toBe(was); });
+    expect(f.log.filter((x) => x === "live" || /^(open|at) /.test(x))).toHaveLength(n);
+  });
   it("winds a recording: presses add up and are opened once", () => {
     const f = fake();
     start(f.host);
