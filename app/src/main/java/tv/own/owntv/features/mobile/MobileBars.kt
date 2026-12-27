@@ -50,6 +50,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -60,11 +61,9 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import kotlin.math.roundToInt
 import tv.own.owntv.R
-import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.mobile.kit.MobileFitText
 import tv.own.owntv.features.mobile.kit.MobileHaptics
 import tv.own.owntv.features.mobile.kit.MobileIconButton
@@ -73,32 +72,27 @@ import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.lowWindow
 import tv.own.owntv.features.mobile.kit.rememberTouch
+import tv.own.owntv.features.mobile.player.PlayButton
 import tv.own.owntv.features.mobile.player.titles
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.MotionPrefs
 import tv.own.owntv.ui.theme.StageColors
 
-private fun MainSection.icon(): OwnTVIcon = when (this) {
-    MainSection.MOVIES -> OwnTVIcon.MOVIES
-    MainSection.SERIES -> OwnTVIcon.SERIES
-    MainSection.SETTINGS -> OwnTVIcon.SETTINGS
-    else -> OwnTVIcon.LIVE_TV
-}
-
-private fun MainSection.title(): Int = if (this == MainSection.LIVE_TV) R.string.search_channels else labelRes
-
-@Composable
-internal fun MainSection.mobileTitle(): String = stringResource(title())
-
 private val PanelShape = RoundedCornerShape(26.dp)
+
+/** The colour of the plate, also what rounds off the picture lying on it. */
+@Composable
+internal fun mobilePanelColor(): Color {
+    val palette = LocalStagePalette.current
+    return if (palette.isLight) Color.White else palette.ink.copy(alpha = 0.09f).compositeOver(palette.page)
+}
 
 /** The plate the sections and the strip of the player lie on, apart from the edges of the window. */
 @Composable
 internal fun Modifier.mobilePanel(): Modifier {
     val palette = LocalStagePalette.current
-    val fill = if (palette.isLight) Color.White else palette.ink.copy(alpha = 0.09f).compositeOver(palette.page)
-    return shadow(if (palette.isLight) 8.dp else 0.dp, PanelShape).clip(PanelShape).background(fill)
+    return shadow(if (palette.isLight) 8.dp else 0.dp, PanelShape).clip(PanelShape).background(mobilePanelColor())
         .border(1.dp, palette.ink.copy(alpha = 0.07f), PanelShape)
 }
 
@@ -112,12 +106,12 @@ internal val sideTabsWidth: Dp
 
 /** The sections under the thumb: touched one by one, or slid over, with the one under the finger lit until it lifts. */
 @Composable
-internal fun BottomTabs(tabs: List<MainSection>, selected: MainSection, onSelect: (MainSection) -> Unit) {
+internal fun BottomTabs(tabs: List<MobileTab>, selected: MobileTab, onSelect: (MobileTab) -> Unit) {
     val feel = rememberTouch()
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     var width by remember { mutableIntStateOf(0) }
     var x by remember { mutableFloatStateOf(0f) }
-    var aimed by remember { mutableStateOf<MainSection?>(null) }
+    var aimed by remember { mutableStateOf<MobileTab?>(null) }
     val aim = { at: Float ->
         x = at
         val under = tabs[tabUnder(at, width, tabs.size, rtl)]
@@ -146,33 +140,36 @@ internal fun tabUnder(x: Float, width: Int, count: Int, rtl: Boolean): Int {
 
 /** The same sections at the side, where a window is wider than it is tall. */
 @Composable
-internal fun SideTabs(tabs: List<MainSection>, selected: MainSection, onSelect: (MainSection) -> Unit) {
+internal fun SideTabs(tabs: List<MobileTab>, selected: MobileTab, onSelect: (MobileTab) -> Unit) {
     MobileScroll(Modifier.width(sideTabsWidth).padding(horizontal = 6.dp).mobilePanel().padding(vertical = 4.dp)) {
         tabs.forEach { Tab(it, it == selected, { onSelect(it) }, Modifier.fillMaxWidth().padding(horizontal = 4.dp)) }
     }
 }
 
 @Composable
-private fun Tab(section: MainSection, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
+private fun Tab(tab: MobileTab, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
     // The section open is lit, the rest are dimmed: nothing else marks it. One held down lights up and gives a little.
     val touches = remember { MutableInteractionSource() }
     val held by touches.collectIsPressedAsState()
-    val ink by animateColorAsState(if (selected || held) StageColors.Text else StageColors.Muted, tween(MotionPrefs.dur(LIT_MS)))
-    val scale by animateFloatAsState(if (held) HELD_SCALE else 1f, tween(MotionPrefs.dur(LIT_MS)))
+    val ink by animateColorAsState(if (selected || held) StageColors.Text else StageColors.Muted, tween(MotionPrefs.partMs(MotionPrefs.Part.PRESS, LIT_MS)))
+    val scale by animateFloatAsState(if (held) HELD_SCALE else 1f, tween(MotionPrefs.partMs(MotionPrefs.Part.PRESS, LIT_MS)))
+    val name = stringResource(tab.label)
     Column(
-        modifier.heightIn(min = 60.dp).clickable(touches, indication = null, role = Role.Tab, onClick = felt(action = onClick)).semantics { this.selected = selected }
+        modifier.heightIn(min = if (BarPrefs.labels) 60.dp else 52.dp).clickable(touches, indication = null, role = Role.Tab, onClick = felt(action = onClick)).semantics { this.selected = selected; if (!BarPrefs.labels) contentDescription = name }
             .graphicsLayer { scaleX = scale; scaleY = scale }.padding(horizontal = 2.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
-        OwnTVIcon(section.icon(), ink, Modifier.size(26.dp))
-        MobileFitText(
-            section.mobileTitle(), MobileType.Label, ink, Modifier.padding(top = 5.dp), least = 6.sp, align = TextAlign.Center,
-        )
+        OwnTVIcon(tab.icon, ink, Modifier.size(26.dp))
+        if (BarPrefs.labels) MobileFitText(name, MobileType.Label, ink, Modifier.padding(top = 5.dp), least = 6.sp, align = TextAlign.Center)
     }
 }
 
 private const val LIT_MS = 120
 private const val HELD_SCALE = 0.92f
+
+/** Between the strip and the sections under it. */
+@Composable
+internal fun PanelLine() = Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(1.dp).background(LocalStagePalette.current.ink.copy(alpha = 0.1f)))
 
 private const val PICTURE_RATIO = 16f / 9f
 
@@ -182,8 +179,6 @@ private const val PICTURE_RATIO = 16f / 9f
  */
 @Composable
 internal fun MiniStrip(playback: MobilePlayback, onSlot: (Rect?) -> Unit) {
-    val engine = playback.engine()
-    val playing by engine.isPlaying.collectAsStateWithLifecycle()
     val titles = playback.titles()
     val low = lowWindow
     DisposableEffect(Unit) { onDispose { onSlot(null) } }
@@ -202,10 +197,7 @@ internal fun MiniStrip(playback: MobilePlayback, onSlot: (Rect?) -> Unit) {
             Text(titles.title, style = MobileType.Row, color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             titles.line?.let { Text(it, style = MobileType.Line, color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
-        MobileIconButton(
-            if (playing) OwnTVIcon.PAUSE else OwnTVIcon.PLAY, stringResource(if (playing) R.string.home_trending_pause else R.string.content_play),
-            engine::togglePlayPause, filled = true,
-        )
+        PlayButton(playback, StageColors.Text)
         MobileIconButton(OwnTVIcon.CLOSE, stringResource(R.string.content_close), playback::close)
     }
 }

@@ -36,6 +36,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.parser.XtEpgEntry
+import tv.own.owntv.features.mobile.kit.FavouriteMark
 import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.felt
@@ -85,7 +86,7 @@ internal fun MobileChannelRow(
                     channelTitle(channel, state.number, state.playing), style = MobileType.Row, maxLines = nameLines, overflow = TextOverflow.Ellipsis,
                     color = if (state.playing) accent else StageColors.Text, modifier = Modifier.weight(1f, fill = false),
                 )
-                if (state.favourite) OwnTVIcon(OwnTVIcon.STAR, accent, Modifier.padding(start = 6.dp).size(14.dp), filled = true)
+                FavouriteMark(state.favourite, Modifier.padding(start = 6.dp))
                 if (channel.catchup) OwnTVIcon(OwnTVIcon.CATCHUP, StageColors.Dim, Modifier.padding(start = 6.dp).size(14.dp))
                 if (state.recording) OwnTVIcon(OwnTVIcon.REC, StageColors.Danger, Modifier.padding(start = 6.dp).size(14.dp), filled = true)
             }

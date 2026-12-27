@@ -40,7 +40,7 @@ internal fun MobileSettings(vm: SettingsViewModel, live: LiveViewModel, nav: Mob
             MobileRow(stringResource(R.string.recording_title), { nav.open(MobileRoute.Recordings) }, icon = OwnTVIcon.REC) { MobileChevron() }
             MobileRow(stringResource(R.string.more_profile_switch), onSwitchProfile, icon = OwnTVIcon.PERSON) { MobileChevron() }
         }
-        AppearanceSettings(vm) { nav.open(MobileRoute.Tags) }
+        AppearanceSettings(vm, nav)
         PlayerSettings(vm) { nav.open(MobileRoute.Gestures) }
         AdultSettings(live)
         WatchingSettings(vm)

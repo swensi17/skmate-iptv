@@ -83,7 +83,7 @@ internal fun PlayerControls(playback: MobilePlayback, state: PlayerState, onBack
         AnimatedVisibility((state.controls && !state.channels) || error != null, enter = fadeIn(), exit = fadeOut()) {
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = SHADE)).windowInsetsPadding(cutout(state.full))) {
                 TopButtons(playback, state, onBack, Modifier.align(Alignment.TopCenter))
-                if (error == null) MiddleButtons(playback, state, playing, Modifier.align(Alignment.Center))
+                if (error == null) MiddleButtons(playback, state, Modifier.align(Alignment.Center))
                 BottomButtons(playback, state, onFull, Modifier.align(Alignment.BottomCenter))
             }
         }
@@ -121,7 +121,7 @@ private fun TopButtons(playback: MobilePlayback, state: PlayerState, onBack: () 
 }
 
 @Composable
-private fun MiddleButtons(playback: MobilePlayback, state: PlayerState, playing: Boolean, modifier: Modifier) {
+private fun MiddleButtons(playback: MobilePlayback, state: PlayerState, modifier: Modifier) {
     val engine = playback.engine()
     val nav by engine.nav.collectAsStateWithLifecycle()
     val winds = engine.seekable || state.rewinds
@@ -137,13 +137,7 @@ private fun MiddleButtons(playback: MobilePlayback, state: PlayerState, playing:
             if (winds) {
                 MobileIconButton(OwnTVIcon.SEEK_BACK, stringResource(R.string.player_skip_back), { state.touch(); state.step(-1) }, tint = Color.White)
             }
-            Box(Modifier.background(mobileAccent.copy(alpha = 0.9f), CircleShape).padding(6.dp)) {
-                MobileIconButton(
-                    if (playing) OwnTVIcon.PAUSE else OwnTVIcon.PLAY,
-                    stringResource(if (playing) R.string.home_trending_pause else R.string.content_play),
-                    { state.touch(); engine.togglePlayPause() }, tint = onMobileAccent, filled = true,
-                )
-            }
+            Box(Modifier.background(mobileAccent.copy(alpha = 0.9f), CircleShape).padding(6.dp)) { PlayButton(playback, onMobileAccent, state::touch) }
             if (winds) {
                 MobileIconButton(OwnTVIcon.SEEK_FORWARD, stringResource(R.string.player_skip_forward), { state.touch(); state.step(1) }, tint = Color.White)
             }

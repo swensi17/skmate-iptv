@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_motion">Animasyonlar ve titreşim</string>
+    <string name="mobile_motion_player">Oynatıcı</string>
+    <string name="mobile_motion_pages">Sayfalar ve pencereler</string>
+    <string name="mobile_motion_press">Düğmeler ve listeler</string>
+    <string name="mobile_vibration">Dokunma titreşimi</string>
+    <string name="mobile_vibration_off">Kapalı</string>
+    <string name="mobile_vibration_light">Hafif</string>
+    <string name="mobile_vibration_medium">Orta</string>
+    <string name="mobile_vibration_strong">Güçlü</string>
+    <string name="mobile_bar">Alt çubuk</string>
+    <string name="mobile_bar_count">3 ila 5 düğme</string>
+    <string name="mobile_bar_labels">Simgelerin altında adlar</string>
+</resources>

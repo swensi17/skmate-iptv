@@ -3,10 +3,9 @@
 package tv.own.owntv.features.mobile.player
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -24,92 +23,104 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.roundToInt
 import tv.own.owntv.MainActivity
 import tv.own.owntv.R
 import tv.own.owntv.features.live.LiveRevivalEffect
 import tv.own.owntv.features.mobile.MobilePlayback
-import tv.own.owntv.features.mobile.Stand
 import tv.own.owntv.features.mobile.engine
 import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.rememberTouch
+import tv.own.owntv.features.mobile.mobilePanelColor
 import tv.own.owntv.ui.components.TimeshiftResumeDialog
 import tv.own.owntv.ui.theme.LocalStagePalette
-import tv.own.owntv.ui.theme.MotionPrefs
 import tv.own.owntv.ui.theme.StagePalette
 
-private const val WIDE_SHARE = 0.62f
-private const val FILM_WIDTH = 16f
-private const val FILM_HEIGHT = 9f
-
-/** Where the picture stands, in the window's own coordinates. */
-private data class Place(val x: Dp, val y: Dp, val width: Dp, val height: Dp)
-
 /**
- * The player over the app. One picture moves between the strip, the page and the whole screen; what stands
- * around it changes with the layout. [miniSlot] is where the strip or the dock keeps the place for it, in window pixels.
+ * The player over the app. One picture moves between the strip, the page and the whole screen, see [PlayerMotion];
+ * what stands around it changes with the layout.
  */
 @Composable
-internal fun MobilePlayerHost(playback: MobilePlayback, stand: Stand, miniSlot: Rect?) {
+internal fun MobilePlayerHost(playback: MobilePlayback, stands: PlayerStands) {
     val activity = MainActivity.from(LocalContext.current)
     val pip = activity?.inPip == true
     SideEffect { activity?.pipEligible = playback.shown }
     val screen = rememberScreenControl()
+    val scope = rememberCoroutineScope()
+    val motion = remember(scope) { PlayerMotion(scope) }
     if (!playback.shown) {
+        SideEffect { motion.idle() }
         FullScreenEffect(full = false, turn = false, screen)
         return
     }
+    PlayFaceEffect(playback)
     val feel = rememberTouch()
-    val state = remember(playback, feel) { PlayerState(playback, screen, feel) }
+    val state = remember(playback, feel, motion) { PlayerState(playback, screen, feel, motion) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val mini = stand != Stand.OPEN
-        val docked = stand == Stand.DOCK && !pip
-        val layout = if (docked) PlayerLayout.DOCK else playerLayout(maxWidth.value, maxHeight.value, mini, playback.expanded, pip)
-        val insets = WindowInsets.safeDrawing.asPaddingValues()
-        val place = placeOf(layout, maxWidth, maxHeight, insets, miniSlot)
-        FeedState(playback, state, layout == PlayerLayout.FULL)
-        val turn = !mini && playback.turnsPhone()
-        FullScreenEffect(full = layout == PlayerLayout.FULL && !pip, turn = turn, screen)
-        HeldSidewaysEffect(watch = turn) { playback.expanded = false }
-        PullEffect(state, layout)
-        val pulled = Modifier.fadesWithPull(state, layout)
-        if (!layout.small) Backdrop(layout, pulled)
-        // Placed by hand and never mirrored: the slot's place is already the one on the glass.
-        Box(Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset(place.x, place.y).absoluteOffset { IntOffset(0, state.pull.roundToInt()) }.size(place.width, place.height)) {
-            PlayerPicture(playback, compact = layout == PlayerLayout.MINI, large = layout == PlayerLayout.FULL && !pip, Modifier.fillMaxSize())
-        }
-        if (docked) OverDock(playback, Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset(place.x, place.y).size(place.width, place.height))
-        if (pip || layout.small) return@BoxWithConstraints
-        val back = { leave(state) }
-        BackHandler(onBack = back)
-        Box(Modifier.fillMaxSize().then(pulled).graphicsLayer { translationY = state.pull }) { Around(playback, layout, place, insets) }
-        // The touches stay where the picture was: on what moves, the finger would move along.
-        Box(
-            Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset(place.x, place.y).size(place.width, place.height).playerTouch { state },
-        ) {
-            CompositionLocalProvider(LocalStagePalette provides StagePalette.Dark) {
-                Box(Modifier.graphicsLayer { translationY = state.pull }) { PlayerControls(playback, state, back) { toggleFull(playback, layout) } }
-            }
-        }
-        ChannelsOver(playback, state, layout)
-        PlayerSheets(playback, state)
-        TimeshiftOffer(playback)
+        val stage = playerStage(stands, playback.expanded, pip, WindowInsets.safeDrawing.asPaddingValues())
+        SideEffect { motion.stand(stage) }
+        Player(playback, state, motion, stage, pip, screen)
     }
+}
+
+@Suppress("CyclomaticComplexMethod")
+@Composable
+private fun BoxScope.Player(playback: MobilePlayback, state: PlayerState, motion: PlayerMotion, stage: PlayerStage, pip: Boolean, screen: ScreenControl) {
+    val layout = stage.layout
+    val full = layout == PlayerLayout.FULL
+    FeedState(playback, state, full)
+    val turn = !stage.mini && playback.turnsPhone()
+    FullScreenEffect(full = full && !pip, turn = turn, screen)
+    HeldSidewaysEffect(watch = turn) { playback.expanded = false }
+    // On its way to the strip the page it leaves is still seen, but no longer in the way of a finger.
+    val leaves = layout.small && (motion.moving || motion.layout != layout)
+    val around = !layout.small || leaves
+    if (around) Backdrop(stage.big, takes = !leaves, Modifier.showsWith(motion))
+    // Placed by hand and never mirrored: the slot's place is already the one on the glass.
+    val view = stage.view
+    val docked = layout == PlayerLayout.DOCK
+    val waits = pip || docked || !state.controls || state.channels
+    Box(Modifier.align(AbsoluteAlignment.TopLeft).at(view).movesWith(motion, view).cornersOver(motion, mobilePanelColor())) {
+        PlayerPicture(playback, small = layout == PlayerLayout.MINI, waits, large = full && !pip, Modifier.fillMaxSize())
+    }
+    if (docked) OverDock(playback, Modifier.align(AbsoluteAlignment.TopLeft).at(view))
+    if (pip) return
+    if (around) Box(Modifier.fillMaxSize().goesUnder(motion, stage.page)) { Around(playback, stage.big, stage.page, WindowInsets.safeDrawing.asPaddingValues()) }
+    if (!layout.small) Open(playback, state, layout, stage.page, motion)
+}
+
+/** What an open player adds to its picture: the touches, the buttons and the windows. */
+@Composable
+private fun BoxScope.Open(playback: MobilePlayback, state: PlayerState, layout: PlayerLayout, page: Rect, motion: PlayerMotion) {
+    val back = { leave(state) }
+    BackHandler(onBack = back)
+    // The touches stay where the picture was: on what moves, the finger would move along.
+    Box(Modifier.align(AbsoluteAlignment.TopLeft).at(page).playerTouch { state }) {
+        CompositionLocalProvider(LocalStagePalette provides StagePalette.Dark) {
+            Box(Modifier.movesWith(motion, page, fades = true)) { PlayerControls(playback, state, back) { toggleFull(playback, layout) } }
+        }
+    }
+    ChannelsOver(playback, state, layout)
+    PlayerSheets(playback, state)
+    TimeshiftOffer(playback)
+}
+
+/** A place on the glass, in window pixels. */
+@Composable
+private fun Modifier.at(place: Rect): Modifier = with(LocalDensity.current) {
+    absoluteOffset { IntOffset(place.left.roundToInt(), place.top.roundToInt()) }.size(place.width.toDp(), place.height.toDp())
 }
 
 /** Beside the list a touch opens the whole screen; what went wrong stands over it. The video takes every touch from what is under it. */
@@ -126,23 +137,6 @@ private fun OverDock(playback: MobilePlayback, modifier: Modifier) {
 private fun leave(state: PlayerState) {
     if (state.channels) state.channels = false else state.putAway()
 }
-
-/** Let go too early, the player goes back up. */
-@Composable
-private fun PullEffect(state: PlayerState, layout: PlayerLayout) {
-    LaunchedEffect(layout) { state.dropped() }
-    LaunchedEffect(state.pulling) {
-        if (!state.pulling && state.pull > 0f) animate(state.pull, 0f, animationSpec = tween(MotionPrefs.dur(BACK_MS))) { v, _ -> state.pull = v }
-    }
-}
-
-/** Pulled down, the page around the picture goes with it and lets the section under it through. */
-private fun Modifier.fadesWithPull(state: PlayerState, layout: PlayerLayout): Modifier =
-    if (layout != PlayerLayout.PAGE && layout != PlayerLayout.SIDE) this
-    else graphicsLayer { alpha = 1f - (state.pull / (size.height * FADE_HEIGHT)).coerceIn(0f, 1f) }
-
-private const val BACK_MS = 220
-private const val FADE_HEIGHT = 0.6f
 
 private fun toggleFull(playback: MobilePlayback, layout: PlayerLayout) {
     when {
@@ -169,59 +163,19 @@ private fun FeedState(playback: MobilePlayback, state: PlayerState, full: Boolea
     LiveRevivalEffect(playback.models.live, enabled = playback.live && !archive)
 }
 
-@Composable
-private fun placeOf(
-    layout: PlayerLayout,
-    width: Dp,
-    height: Dp,
-    insets: PaddingValues,
-    miniSlot: Rect?,
-): Place {
-    val top = insets.calculateTopPadding()
-    val left = insets.calculateLeftPadding(LayoutDirection.Ltr)
-    val right = insets.calculateRightPadding(LayoutDirection.Ltr)
-    return when (layout) {
-        PlayerLayout.FULL -> Place(0.dp, 0.dp, width, height)
-        PlayerLayout.PAGE -> {
-            // On a tall tablet a full-width picture would leave no room for the list.
-            val w = width - left - right
-            val h = minOf(w * (FILM_HEIGHT / FILM_WIDTH), height * HALF)
-            Place(left, top, w, h)
-        }
-        PlayerLayout.SIDE -> {
-            val w = (width - left - right) * WIDE_SHARE
-            val x = if (LocalLayoutDirection.current == LayoutDirection.Rtl) width - right - w else left
-            Place(x, top, w, w * (FILM_HEIGHT / FILM_WIDTH))
-        }
-        PlayerLayout.MINI, PlayerLayout.DOCK -> with(LocalDensity.current) {
-            miniSlot?.let { Place(it.left.toDp(), it.top.toDp(), it.width.toDp(), it.height.toDp()) } ?: Place(0.dp, height, 1.dp, 1.dp)
-        }
-    }
-}
-
-private const val HALF = 0.5f
-
 /** What fills the window around a picture that does not take all of it. */
 @Composable
-private fun Around(playback: MobilePlayback, layout: PlayerLayout, place: Place, insets: PaddingValues) {
+private fun Around(playback: MobilePlayback, layout: PlayerLayout, place: Rect, insets: PaddingValues) {
     val direction = LocalLayoutDirection.current
     val bottom = insets.calculateBottomPadding()
-    when (layout) {
-        PlayerLayout.PAGE -> PlayerDetails(
-            playback,
-            Modifier.padding(
-                start = insets.calculateStartPadding(direction), end = insets.calculateEndPadding(direction),
-                top = place.y + place.height, bottom = bottom,
-            ),
-        )
-        PlayerLayout.SIDE -> PlayerDetails(
-            playback,
-            Modifier.padding(
-                start = place.width + insets.calculateStartPadding(direction), end = insets.calculateEndPadding(direction),
-                top = place.y, bottom = bottom,
-            ),
-        )
-        else -> Unit
+    val start = insets.calculateStartPadding(direction)
+    val end = insets.calculateEndPadding(direction)
+    with(LocalDensity.current) {
+        when (layout) {
+            PlayerLayout.PAGE -> PlayerDetails(playback, Modifier.padding(start = start, end = end, top = place.bottom.toDp(), bottom = bottom))
+            PlayerLayout.SIDE -> PlayerDetails(playback, Modifier.padding(start = place.width.toDp() + start, end = end, top = place.top.toDp(), bottom = bottom))
+            else -> Unit
+        }
     }
 }
 

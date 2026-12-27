@@ -6,7 +6,6 @@ import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.model.MediaType
-import tv.own.owntv.core.nav.MainSection
 
 /** A page opened over the sections. */
 internal sealed interface MobileRoute {
@@ -23,6 +22,8 @@ internal sealed interface MobileRoute {
     data object Guides : MobileRoute
     data object Recordings : MobileRoute
     data object Search : MobileRoute
+    data object Motion : MobileRoute
+    data object Bar : MobileRoute
 }
 
 /** The pages opened one over another; Back takes the last one off. */
@@ -44,7 +45,11 @@ internal class MobileNav {
         fresh = route
     }
 
+    /** Where Back leads from a section, with no page opened over it. */
+    var home: () -> Unit = {}
+
     fun back() {
+        if (pages.isEmpty()) home()
         fresh = null
         pages.removeLastOrNull()
     }
@@ -56,14 +61,3 @@ internal class MobileNav {
         if (isNotEmpty()) removeAt(lastIndex)
     }
 }
-
-/**
- * The tabs at the bottom, by what the profile shows; Settings is always the last and always there. With nothing
- * to show yet the channels stay: their page is the one that offers to add a playlist.
- */
-internal fun mobileTabs(visible: Set<MainSection>): List<MainSection> =
-    listOf(MainSection.LIVE_TV, MainSection.MOVIES, MainSection.SERIES).filter { it in visible }
-        .ifEmpty { listOf(MainSection.LIVE_TV) } + MainSection.SETTINGS
-
-/** The tab for a section the app was left on, which may have no tab of its own here. */
-internal fun List<MainSection>.tabFor(section: MainSection): MainSection = if (section in this) section else first()

@@ -769,12 +769,14 @@ open class MainActivity : ComponentActivity() {
                                 onBack = { gateSession.cancelSwitchProfileRequest(loadedProfileId) }
                                     .takeIf { switchProfileRequested },
                             )
-                            mobile && shellReady -> tv.own.owntv.features.mobile.MobileShell(
-                                shell = viewModel, selected = selectedSection, visible = visibleSections,
-                                playlists = playlists, profile = activeProfileId,
-                                link = pendingDeepLink, onLinkConsumed = { pendingDeepLink = null },
-                                onSwitchProfile = { gateSession.requestSwitchProfile() }, onExit = { finish() },
-                            )
+                            mobile && shellReady -> tv.own.owntv.features.mobile.kit.FeltTouches {
+                                tv.own.owntv.features.mobile.MobileShell(
+                                    shell = viewModel, selected = selectedSection, visible = visibleSections,
+                                    playlists = playlists, profile = activeProfileId,
+                                    link = pendingDeepLink, onLinkConsumed = { pendingDeepLink = null },
+                                    onSwitchProfile = { gateSession.requestSwitchProfile() }, onExit = { finish() },
+                                )
+                            }
                             // Adding a profile from the gate → onboard the new profile.
                             addingProfile -> Onboarding(
                                 firstRun = false,

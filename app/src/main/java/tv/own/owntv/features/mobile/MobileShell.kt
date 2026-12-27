@@ -44,8 +44,10 @@ import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.launcher.LauncherDeepLink
+import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.nav.MainSection
+import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.mobile.kit.LocalPagePlace
 import tv.own.owntv.features.mobile.kit.LocalSwipeEdges
 import tv.own.owntv.features.mobile.kit.MobileFullPage
@@ -68,14 +70,17 @@ import tv.own.owntv.features.mobile.player.DockPicture
 import tv.own.owntv.features.mobile.player.DockPrefs
 import tv.own.owntv.features.mobile.player.DockTitle
 import tv.own.owntv.features.mobile.player.MobilePlayerHost
+import tv.own.owntv.features.mobile.player.PlayerStands
 import tv.own.owntv.features.mobile.player.dockFor
 import tv.own.owntv.features.mobile.playlist.MobileAddPlaylist
 import tv.own.owntv.features.mobile.playlist.MobileEditPlaylist
 import tv.own.owntv.features.mobile.playlist.MobilePlaylists
 import tv.own.owntv.features.mobile.playlist.PendingGuideEffect
 import tv.own.owntv.features.mobile.playlist.SettingsImport
+import tv.own.owntv.features.mobile.settings.MobileBarSettings
 import tv.own.owntv.features.mobile.settings.MobileGestures
 import tv.own.owntv.features.mobile.settings.MobileGuides
+import tv.own.owntv.features.mobile.settings.MobileMotionSettings
 import tv.own.owntv.features.mobile.settings.MobileSettings
 import tv.own.owntv.features.mobile.settings.MobileTags
 import tv.own.owntv.features.mobile.settings.StartupUpdate
@@ -108,38 +113,45 @@ internal fun MobileShell(
     val playback = rememberMobilePlayback(shell)
     val settings: SettingsViewModel = koinViewModel()
     val nav = remember { MobileNav() }
-    val tabs = mobileTabs(visible)
-    val tab = tabs.tabFor(selected)
+    val live = playback.models.live
+    val key by live.selectedKey.collectAsStateWithLifecycle()
+    val tabs = BarRules.shown(visible, BarPrefs.chosen)
+    val tab = BarRules.lit(tabs, selected, key)
     var slot by remember { mutableStateOf<Rect?>(null) }
     var dockSlot by remember { mutableStateOf<Rect?>(null) }
     val select = { section: MainSection -> nav.clear(); shell.selectSection(section) }
+    val open = rememberTabOpener(live, tabs, key, select)
+    nav.home = { open(tabs.first()) }
     BackgroundWork(playback, playlists)
     StartupAction(playback, select)
     DeepLinks(playback, nav, link, profile, select, onLinkConsumed)
     MobileSessionEffects(playback)
     PendingGuideEffect(settings)
     CloseOnLeave(playback)
-    ShellBack(nav, tabs, tab, select, onExit)
-    val hasChannels by playback.models.live.hasLiveSources.collectAsStateWithLifecycle()
+    ShellBack(nav, tabs, tab, open, onExit)
+    val hasChannels by live.hasLiveSources.collectAsStateWithLifecycle()
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val dock = if (DockPrefs.on && hasChannels) dockFor(maxWidth.value, maxHeight.value) else Dock.NONE
-        val inSight = tab == MainSection.LIVE_TV && nav.top == null
+        val inSight = tab.section == MainSection.LIVE_TV && nav.top == null
         SideEffect {
             playback.docks = dock != Dock.NONE
             playback.dockInSight = inSight
         }
         val stand = standOf(playback.mode, playback.live, playback.expanded, dock != Dock.NONE, inSight)
+        // Under an open player the strip already keeps its place: the picture has where to go, and the list does not jump.
+        val away = if (stand == Stand.NONE) stand else standOf(PlayerMode.MINI, playback.live, expanded = false, dock != Dock.NONE, inSight)
+        val after = if (playback.expanded) standOf(playback.mode, playback.live, expanded = false, dock != Dock.NONE, inSight) else away
         // What the player or a programme lies over is out of sight, so it is not read out either.
         val covered = stand == Stand.OPEN || playback.guideOf != null
         // The player opens over a page that may still be typed in: its keyboard goes away with it.
         val focus = LocalFocusManager.current
         LaunchedEffect(covered) { if (covered) focus.clearFocus() }
         Box(if (covered) Modifier.clearAndSetSemantics {} else Modifier) {
-            Frame(playback, stand, nav, tabs, tab, select, { slot = it }) { wide ->
-                Section(tabs, tab, wide, dock, { dockSlot = it }, playback, settings, nav, select, onSwitchProfile)
+            Frame(playback, away == Stand.STRIP, nav, tabs, tab, open, { Page(it, playback, nav, visible) }, { slot = it }) { wide ->
+                Section(tabs, tab, wide, dock, { dockSlot = it }, playback, settings, nav, open, onSwitchProfile)
             }
         }
-        MobilePlayerHost(playback, stand, if (stand == Stand.DOCK) dockSlot else slot)
+        MobilePlayerHost(playback, PlayerStands(stand, after, slot, dockSlot))
         playback.guideOf?.let { channel ->
             CompositionLocalProvider(LocalPagePlace provides PagePlace(enters = true, top = true)) {
                 MobileFullPage(channel.name, playback::closeProgramme, widest = RowsWidth) { MobileProgramme(channel, playback, Modifier.fillMaxSize()) }
@@ -151,8 +163,21 @@ internal fun MobileShell(
     }
 }
 
+/** Opens a button's page. The channels come back to the category they were left in, not to one with a button of its own. */
 @Composable
-private fun ShellBack(nav: MobileNav, tabs: List<MainSection>, tab: MainSection, onSelect: (MainSection) -> Unit, onExit: () -> Unit) {
+private fun rememberTabOpener(live: LiveViewModel, tabs: List<MobileTab>, key: LiveKey, onSection: (MainSection) -> Unit): (MobileTab) -> Unit {
+    val own = tabs.mapNotNull { it.key }
+    val last = remember { arrayOf<LiveKey>(LiveKey.All) }
+    SideEffect { if (key !in own) last[0] = key }
+    return { tab ->
+        onSection(tab.section)
+        val wanted = tab.key ?: last[0].takeIf { tab == MobileTab.CHANNELS && key in own }
+        if (wanted != null) live.select(wanted)
+    }
+}
+
+@Composable
+private fun ShellBack(nav: MobileNav, tabs: List<MobileTab>, tab: MobileTab, onSelect: (MobileTab) -> Unit, onExit: () -> Unit) {
     val again = stringResource(R.string.shell_press_back_again)
     val feel = rememberTouch()
     var pressedAt by remember { mutableLongStateOf(0L) }
@@ -175,14 +200,16 @@ private fun ShellBack(nav: MobileNav, tabs: List<MainSection>, tab: MainSection,
 }
 
 /** The tabs, the strip of the player put away, and what stands between them. */
+@Suppress("CyclomaticComplexMethod")
 @Composable
 private fun Frame(
     playback: MobilePlayback,
-    stand: Stand,
+    putAway: Boolean,
     nav: MobileNav,
-    tabs: List<MainSection>,
-    tab: MainSection,
-    onSelect: (MainSection) -> Unit,
+    tabs: List<MobileTab>,
+    tab: MobileTab,
+    onSelect: (MobileTab) -> Unit,
+    page: @Composable (MobileRoute) -> Unit,
     onSlot: (Rect?) -> Unit,
     content: @Composable (wide: Boolean) -> Unit,
 ) = BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -193,7 +220,7 @@ private fun Frame(
     val wide = maxWidth - taken - (if (side) sideTabsWidth else 0.dp) >= TwoColumnsFrom * LocalDensity.current.fontScale.coerceIn(1f, WIDEST_TYPE)
     // Typing leaves the window to the list: the tabs and the strip come back with the keyboard gone.
     val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
-    val strip = stand == Stand.STRIP && !typing
+    val strip = putAway && !typing
     val bottom = strip || (!side && !typing)
     Row(Modifier.fillMaxSize()) {
         if (side) {
@@ -208,12 +235,13 @@ private fun Frame(
                     .then(if (bottom) Modifier.consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)) else Modifier),
             ) {
                 Box(if (nav.top == null) Modifier else Modifier.clearAndSetSemantics {}) { content(wide) }
-                nav.shown.forEach { route -> key(route) { Opened(route, playback, nav) } }
+                nav.shown.forEach { route -> key(route) { Opened(route, nav) { page(route) } } }
             }
             if (bottom) {
                 val edges = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
                 Column(Modifier.windowInsetsPadding(edges).padding(horizontal = 10.dp, vertical = 4.dp).mobilePanel()) {
                     if (strip) MiniStrip(playback, onSlot)
+                    if (strip && !side) PanelLine()
                     if (!side && !typing) BottomTabs(tabs, tab, onSelect)
                 }
             }
@@ -223,53 +251,58 @@ private fun Frame(
 
 /** A page opened over the sections; one under another waits there, out of reach and with its keyboard put away. */
 @Composable
-private fun Opened(route: MobileRoute, playback: MobilePlayback, nav: MobileNav) {
+private fun Opened(route: MobileRoute, nav: MobileNav, page: @Composable () -> Unit) {
     val top = route == nav.top
     val focus = LocalFocusManager.current
     LaunchedEffect(top) { if (!top) focus.clearFocus() }
     val enters = remember { nav.fresh == route }
     CompositionLocalProvider(LocalPagePlace provides PagePlace(enters, top)) {
-        Box(if (top) Modifier else Modifier.clearAndSetSemantics {}) { Page(route, playback, nav) }
+        Box(if (top) Modifier else Modifier.clearAndSetSemantics {}) { page() }
     }
 }
 
 /** The section open, between the ones beside it: a swipe goes to them, and it comes in from where it lies. */
 @Composable
-private fun SectionPages(tabs: List<MainSection>, tab: MainSection, onSelect: (MainSection) -> Unit, content: @Composable () -> Unit) {
+private fun SectionPages(tabs: List<MobileTab>, tab: MobileTab, onSelect: (MobileTab) -> Unit, content: @Composable () -> Unit) {
     val index = tabs.indexOf(tab)
     val last = remember { intArrayOf(index) }
-    val side = remember(tab) { (index - last[0]).sign.also { last[0] = index } }
-    val names = tabs.map { it.mobileTitle() }
-    fun beside(at: Int) = tabs.getOrNull(at)?.let { Neighbour(names[at]) { onSelect(it) } }
-    val edges = SwipeEdges(beside(index - 1), beside(index + 1))
-    key(tab) {
+    val side = remember(tab.section) { (index - last[0]).sign }
+    SideEffect { last[0] = index }
+    @Composable
+    fun beside(step: Int) = BarRules.beside(tabs, tab, step)?.let { Neighbour(stringResource(it.label)) { onSelect(it) } }
+    val edges = SwipeEdges(beside(-1), beside(1))
+    key(tab.section) {
         CompositionLocalProvider(LocalSwipeEdges provides edges) { SwipePages(edges.before, edges.after, enter = side, content = content) }
     }
 }
 
+/** The section's name; what stands on the bar below needs no second button here. */
+@Composable
+private fun SectionBar(tabs: List<MobileTab>, tab: MobileTab, nav: MobileNav) = MobileTopBar(stringResource(tab.label)) {
+    if (tab.section == MainSection.LIVE_TV && MobileTab.RECORDINGS !in tabs) {
+        MobileIconButton(OwnTVIcon.REC, stringResource(R.string.recording_title), { nav.open(MobileRoute.Recordings) })
+    }
+    if (MobileTab.SEARCH !in tabs) MobileIconButton(OwnTVIcon.SEARCH, stringResource(R.string.common_nav_search), { nav.open(MobileRoute.Search) })
+}
+
 @Composable
 private fun Section(
-    tabs: List<MainSection>,
-    tab: MainSection,
+    tabs: List<MobileTab>,
+    tab: MobileTab,
     wide: Boolean,
     dock: Dock,
     onDockSlot: (Rect?) -> Unit,
     playback: MobilePlayback,
     settings: SettingsViewModel,
     nav: MobileNav,
-    onSelect: (MainSection) -> Unit,
+    onSelect: (MobileTab) -> Unit,
     onSwitchProfile: () -> Unit,
 ) {
     val kept = rememberSaveableStateHolder()
     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-        MobileTopBar(tab.mobileTitle()) {
-            if (tab == MainSection.LIVE_TV) {
-                MobileIconButton(OwnTVIcon.REC, stringResource(R.string.recording_title), { nav.open(MobileRoute.Recordings) })
-            }
-            MobileIconButton(OwnTVIcon.SEARCH, stringResource(R.string.common_nav_search), { nav.open(MobileRoute.Search) })
-        }
+        if (!tab.ownBar) SectionBar(tabs, tab, nav)
         Box(Modifier.weight(1f)) {
-            val docked = if (tab == MainSection.LIVE_TV) dock else Dock.NONE
+            val docked = if (tab.section == MainSection.LIVE_TV) dock else Dock.NONE
             val plays = playback.shown && playback.live
             DockLayout(
                 docked, wide,
@@ -278,11 +311,13 @@ private fun Section(
                 guide = { if (plays) DockGuide(playback) },
             ) { columns ->
                 SectionPages(tabs, tab, onSelect) {
-                    kept.SaveableStateProvider(tab.name) {
-                        when (tab) {
+                    kept.SaveableStateProvider(tab.section.name) {
+                        when (tab.section) {
                             MainSection.MOVIES -> MobileMovies(playback, columns, { nav.open(MobileRoute.Groups(MediaType.MOVIE)) }) { nav.open(MobileRoute.Movie(it)) }
                             MainSection.SERIES -> MobileSeries(playback, columns, { nav.open(MobileRoute.Groups(MediaType.SERIES)) }) { nav.open(MobileRoute.Series(it)) }
                             MainSection.SETTINGS -> MobileSettings(settings, playback.models.live, nav, onSwitchProfile)
+                            MainSection.RECORDINGS -> TabPage { MobileRecordings(playback, nav::back) }
+                            MainSection.SEARCH -> TabPage { MobileSearch(playback, nav) }
                             else -> MobileChannels(playback, columns, docked != Dock.NONE, { nav.open(MobileRoute.Groups(MediaType.LIVE)) }, playback::programmeOf) { nav.open(MobileRoute.AddPlaylist) }
                         }
                     }
@@ -292,8 +327,13 @@ private fun Section(
     }
 }
 
+/** A page that also opens over the sections, here as a section itself. */
 @Composable
-private fun Page(route: MobileRoute, playback: MobilePlayback, nav: MobileNav) {
+private fun TabPage(content: @Composable () -> Unit) =
+    CompositionLocalProvider(LocalPagePlace provides PagePlace(enters = false, top = true, tab = true), content = content)
+
+@Composable
+private fun Page(route: MobileRoute, playback: MobilePlayback, nav: MobileNav, visible: Set<MainSection>) {
     val settings: SettingsViewModel = koinViewModel()
     when (route) {
         is MobileRoute.Movie -> MobileMoviePage(route.movie, playback, nav::back)
@@ -312,5 +352,7 @@ private fun Page(route: MobileRoute, playback: MobilePlayback, nav: MobileNav) {
         MobileRoute.Guides -> MobileGuides(nav::back)
         MobileRoute.Recordings -> MobileRecordings(playback, nav::back)
         MobileRoute.Search -> MobileSearch(playback, nav)
+        MobileRoute.Motion -> MobileMotionSettings(settings, nav::back)
+        MobileRoute.Bar -> MobileBarSettings(visible, nav::back)
     }
 }

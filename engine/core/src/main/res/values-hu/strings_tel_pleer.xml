@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_motion">Animációk és rezgés</string>
+    <string name="mobile_motion_player">Lejátszó</string>
+    <string name="mobile_motion_pages">Oldalak és ablakok</string>
+    <string name="mobile_motion_press">Gombok és listák</string>
+    <string name="mobile_vibration">Rezgés érintéskor</string>
+    <string name="mobile_vibration_off">Ki</string>
+    <string name="mobile_vibration_light">Gyenge</string>
+    <string name="mobile_vibration_medium">Közepes</string>
+    <string name="mobile_vibration_strong">Erős</string>
+    <string name="mobile_bar">Alsó sáv</string>
+    <string name="mobile_bar_count">3 és 5 gomb között</string>
+    <string name="mobile_bar_labels">Nevek az ikonok alatt</string>
+</resources>

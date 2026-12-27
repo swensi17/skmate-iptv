@@ -20,6 +20,7 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.mobile.MobilePlayback
+import tv.own.owntv.features.mobile.kit.FavouriteRow
 import tv.own.owntv.features.mobile.kit.MobileListSheet
 import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.mobile.kit.MobileScroll
@@ -66,10 +67,7 @@ internal fun MobileChannelMenu(
             MobileRow(stringResource(R.string.content_media_overview), { going = true; close {} }, icon = OwnTVIcon.INFO)
         }
         item {
-            MobileRow(
-                stringResource(if (isFavourite) R.string.content_remove_favourite else R.string.content_add_favourite),
-                { close { vm.toggleFavorite(channel) } }, icon = OwnTVIcon.STAR,
-            )
+            FavouriteRow(isFavourite, { vm.toggleFavorite(channel) }, close)
         }
         item {
             MobileRow(

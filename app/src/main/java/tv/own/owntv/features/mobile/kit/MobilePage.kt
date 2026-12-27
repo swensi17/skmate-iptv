@@ -94,7 +94,7 @@ internal fun MobileFullPage(
     slides: Boolean = true,
     widest: Dp = Dp.Unspecified,
     content: @Composable () -> Unit,
-) = SwipeBack(swipes, slides, onBack) { back -> PageGround(widest, bar = { MobileTopBar(title, onBack = back, actions = actions) }, content) }
+) = SwipeBack(swipes, slides, onBack) { back -> PageGround(widest, bar = { MobileTopBar(title, onBack = back.takeUnless { LocalPagePlace.current.tab }, actions = actions) }, content) }
 
 @Composable
 private fun PageGround(widest: Dp, bar: @Composable () -> Unit, content: @Composable () -> Unit) = Column(

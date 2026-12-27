@@ -19,11 +19,11 @@ import tv.own.owntv.ui.theme.StagePalette
 /** The whole screen lies sideways on a phone; a tablet stays as it is held. */
 internal fun MobilePlayback.turnsPhone(): Boolean = expanded && !docks && Device.kind == DeviceKind.PHONE
 
-/** What the picture stands on: the app under it is neither seen nor touched. */
+/** What the picture stands on: the app under it is not seen, and not touched while the player [takes] the touches. */
 @Composable
-internal fun Backdrop(layout: PlayerLayout, modifier: Modifier) {
+internal fun Backdrop(layout: PlayerLayout, takes: Boolean, modifier: Modifier) {
     val fill = if (layout == PlayerLayout.FULL) Color.Black else LocalStagePalette.current.page
-    Box(Modifier.fillMaxSize().then(modifier).background(fill).swallowTouches())
+    Box(Modifier.fillMaxSize().then(modifier).background(fill).then(if (takes) Modifier.swallowTouches() else Modifier))
 }
 
 /** The channels over the whole screen. */

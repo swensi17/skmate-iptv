@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_motion">Анимации и вибрация</string>
+    <string name="mobile_motion_player">Плеер</string>
+    <string name="mobile_motion_pages">Страницы и окна</string>
+    <string name="mobile_motion_press">Кнопки и списки</string>
+    <string name="mobile_vibration">Вибрация касаний</string>
+    <string name="mobile_vibration_off">Выключена</string>
+    <string name="mobile_vibration_light">Лёгкая</string>
+    <string name="mobile_vibration_medium">Средняя</string>
+    <string name="mobile_vibration_strong">Сильная</string>
+    <string name="mobile_bar">Нижняя панель</string>
+    <string name="mobile_bar_count">От 3 до 5 кнопок</string>
+    <string name="mobile_bar_labels">Подписи под значками</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_motion">অ্যানিমেশন ও কম্পন</string>
+    <string name="mobile_motion_player">প্লেয়ার</string>
+    <string name="mobile_motion_pages">পৃষ্ঠা ও উইন্ডো</string>
+    <string name="mobile_motion_press">বোতাম ও তালিকা</string>
+    <string name="mobile_vibration">স্পর্শে কম্পন</string>
+    <string name="mobile_vibration_off">বন্ধ</string>
+    <string name="mobile_vibration_light">হালকা</string>
+    <string name="mobile_vibration_medium">মাঝারি</string>
+    <string name="mobile_vibration_strong">জোরালো</string>
+    <string name="mobile_bar">নিচের বার</string>
+    <string name="mobile_bar_count">৩ থেকে ৫টি বোতাম</string>
+    <string name="mobile_bar_labels">আইকনের নিচে নাম</string>
+</resources>

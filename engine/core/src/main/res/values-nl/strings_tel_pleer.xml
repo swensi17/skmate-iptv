@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_motion">Animaties en trillen</string>
+    <string name="mobile_motion_player">Speler</string>
+    <string name="mobile_motion_pages">Pagina\'s en vensters</string>
+    <string name="mobile_motion_press">Knoppen en lijsten</string>
+    <string name="mobile_vibration">Trillen bij aanraken</string>
+    <string name="mobile_vibration_off">Uit</string>
+    <string name="mobile_vibration_light">Licht</string>
+    <string name="mobile_vibration_medium">Gemiddeld</string>
+    <string name="mobile_vibration_strong">Sterk</string>
+    <string name="mobile_bar">Onderbalk</string>
+    <string name="mobile_bar_count">3 tot 5 knoppen</string>
+    <string name="mobile_bar_labels">Namen onder pictogrammen</string>
+</resources>
