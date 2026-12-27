@@ -1277,10 +1277,10 @@ def vitrina():
     def away():
         for w_ in ('Больше не напоминать','Не сейчас','Позже','Понятно'):
             if find1(w_): tap(w_,2,must=False)
-    w,h=size(); away(); print('начало',words__()[:40],flush=True); sh('pm disable-user --user 0 com.google.android.apps.nexuslauncher') if LAND else None; bar(); time.sleep(6); png('spisok'); (rewind(),time.sleep(2),png('spisok-2')) if not LAND else None; shot('w-list',False)
+    w,h=size(); away(); print('начало',words__()[:40],flush=True); sh('pm disable-user --user 0 com.google.android.apps.nexuslauncher') if LAND else None; time.sleep(12) if LAND else None; launch() if LAND else None; time.sleep(4); bar(); time.sleep(6); png('spisok'); (rewind(),time.sleep(2),png('spisok-2')) if not LAND else None; shot('w-list',False)
     if LAND:
         name={'carbig':'planshet','car720':'magnitola'}[kind]
-        tap('Кинозал',14); png(name); shot('w-land',False); print(words__()[:40],flush=True); time.sleep(3); png(name+'-2')
+        tap('Кинозал',14); noon(); bar(); time.sleep(3); png(name); shot('w-land',False); print(words__()[:40],flush=True); demo('exit'); time.sleep(2); bar(); time.sleep(4); png(name+'-2')
         noon(); at(w*.7,h*.3,.7); png(name+'-3'); time.sleep(6); png(name+'-4'); return
     tap('Кинозал',14); away(); png('kanal'); shot('w-chan',False); print(words__()[:40],flush=True)
     noon(); corner(28,24*D+w*9/16-26*D,6); W,H=size(); sh(f'input tap {W//2} {H//2}'); time.sleep(.8); png('pleer'); time.sleep(6); sh(f'input tap {W//2} {H//2}'); time.sleep(1.2); png('pleer-2'); shot('w-full',False); time.sleep(5); key(4); time.sleep(4)
