@@ -47,11 +47,38 @@ def look(light):
         subprocess.run(["xsetroot", "-solid", "#dce0e6" if light else "#2f353d"])
 def begin(light=False):
     look(light); clean(); start(state={"x": 160, "y": 70, "w": 1600, "h": 900})
-    seed(theme="light" if light else "dark"); opened(); until("[...document.images].filter((i) => i.complete && i.naturalWidth).length > 5", 15); time.sleep(4)
+    seed(theme="light" if light else "dark"); opened(); until("[...document.images].filter((i) => i.complete && i.naturalWidth).length > 5", 15); time.sleep(4); refuse()
+    if WIN and os.environ.get("GITHUB_ACTIONS"):
+        kids = {q.pid for q in app.children(recursive=True)}
+        for h, p, r in others():
+            if p not in kids: u.ShowWindow(h, 0) # окно задания GitHub просвечивает у края рамки
+    front()
     print("окно", client(), js("T.text()")[:400], flush=True)
 def fit():
     """Окно прежнего размера: на Linux картинка может его раздвинуть."""
-    time.sleep(1.5); client()[2:] == (1600, 900) or resize(1600, 900); time.sleep(1); print("размер", client()[2:], flush=True)
+    time.sleep(1.5)
+    for _ in range(6):
+        if client()[2:] == (1600, 900): break
+        resize(1600, 900); time.sleep(1)
+    print("размер", client()[2:], flush=True)
+def others():
+    """Видимые чужие окна: (окно, процесс, место)."""
+    found = []
+    @ctypes.WINFUNCTYPE(w.BOOL, w.HWND, w.LPARAM)
+    def each(h, _):
+        q = w.DWORD(); u.GetWindowThreadProcessId(h, ctypes.byref(q)); r = w.RECT(); u.GetWindowRect(h, ctypes.byref(r))
+        if u.IsWindowVisible(h) and q.value != app.pid and r.right - r.left > 40: found.append((h, q.value, (r.left, r.top, r.right, r.bottom)))
+        return True
+    u.EnumWindows(each, 0); return found
+def refuse():
+    """Windows спрашивает, можно ли читать буфер обмена: ответить «Block», как это сделал бы человек."""
+    if not WIN: return
+    for n in range(4):
+        X, Y, W, Hh = client(); kids = {q.pid for q in app.children(recursive=True)}
+        ask = [r for _, p, r in others() if p in kids and r[2] - r[0] < 600 and r[3] - r[1] < 400]
+        print("вопрос о буфере", ask, flush=True)
+        if not ask: return
+        l, t, r, b = ask[0]; u.SetCursorPos(int(l + (r - l) * .64), int(t + (b - t) * .82)); time.sleep(.3); button(); time.sleep(1.2)
 def beside(name): click(".lrow", name); print("рядом играет", bool(until('T.on("video-on")', 25)), flush=True)
 def end():
     close()
@@ -65,7 +92,7 @@ try:
         rail("guide"); until('!!document.querySelector(".gd-cell")', 15); time.sleep(3); fit(); screen("telegid", 3, 3)
         for i, q in enumerate(("гор", "кино", "синтел")):
             rail("search"); click('[data-focus="sr-field"]'); key("ctrl+a"); clipboard(q); key("ctrl+v"); time.sleep(2); fit(); key("Down"); time.sleep(.3); key("Down"); time.sleep(.5); print("выбрано", js("(document.activeElement.dataset.focus||'')+' '+document.activeElement.textContent.slice(0,60)"), until('T.on("video-on")', 12), flush=True); screen(f"poisk-{i}", 3, 2); key("Escape"); time.sleep(.4); key("Escape"); time.sleep(.6)
-        rail("live"); time.sleep(1); rail("settings"); time.sleep(1); fit()
+        rail("live"); time.sleep(1.5); fit(); js("document.querySelector('[data-focus=\"nav-settings\"]').click()"); time.sleep(1); fit()
         js("document.querySelector('[data-focus=\"sheet-appearance\"]').click()"); screen("nastroiki", 1.5, 2)
         end(); time.sleep(2); begin(True); beside("Горизонт HD"); screen("svetlaya", 4, 3)
         end(); time.sleep(2); begin(); key("F11"); time.sleep(2); print("весь экран", client(), flush=True); beside("Кинозал"); time.sleep(.5); click(".lrow", "Кинозал"); print("плеер", bool(ready()), flush=True); time.sleep(1)
