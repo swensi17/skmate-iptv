@@ -33,12 +33,26 @@ internal data class RowMark(val top: Float, val size: Float, val beside: Boolean
 
         fun tagHeight(font: Float): Float = TAG_PADDING + TAG_LINE * font
 
-        /** [size] at [usualTop] in a row of this [height], moved only when a [tag] is in the way. */
+        /** The usual place of a mark: the one on air in the row's middle, a watched one at its foot. */
+        fun of(height: Float, playing: Boolean, tag: Boolean, font: Float): RowMark =
+            if (playing) {
+                of(height, PLAYING, (height - PLAYING) / 2, tag, font)
+            } else {
+                of(height, WATCHED, height - WATCHED - WATCHED_FOOT, tag, font)
+            }
+
+        /**
+         * [size] at [usualTop] in a row of this [height], moved when a [tag] is in the way or the row is too low for
+         * the usual place: fifteen channels on a zoom of 135% put a watched mark over the row's top, and a padding less
+         * than nothing closed the app at every start.
+         */
         fun of(height: Float, size: Float, usualTop: Float, tag: Boolean, font: Float): RowMark {
             val under = tagHeight(font) + GAP
             val room = height - under - GAP
             return when {
-                !tag || usualTop >= under -> RowMark(usualTop, size, beside = false)
+                !tag || usualTop >= under -> minOf(size, height - 2 * GAP).coerceAtLeast(0f).let {
+                    RowMark(maxOf(GAP, minOf(usualTop, height - it - GAP)), it, beside = false)
+                }
                 room >= LEAST -> minOf(size, room).let { RowMark(under + (room - it) / 2, it, beside = false) }
                 else -> minOf(size, height - 2 * GAP).let { RowMark((height - it) / 2, it, beside = true) }
             }
@@ -50,9 +64,8 @@ internal data class RowMark(val top: Float, val size: Float, val beside: Boolean
 @Composable
 internal fun rowMark(rowHeight: Dp?, playing: Boolean, days: Int?): RowMark {
     val height = (rowHeight ?: channelRowHeight()) / 1.mpx
-    val size = if (playing) RowMark.PLAYING else RowMark.WATCHED
-    val top = if (playing) (height - size) / 2 else height - size - RowMark.WATCHED_FOOT
-    return RowMark.of(height, size, top, days != null && ArchiveTagPrefs.look != ArchiveTagPrefs.OFF, fontGrowth())
+    val tag = days != null && ArchiveTagPrefs.look != ArchiveTagPrefs.OFF
+    return RowMark.of(height, playing, tag, fontGrowth())
 }
 
 /** Puts the mark in its place from the row's top end corner, [end] pixels from the edge when it is under the tag. */

@@ -307,6 +307,36 @@ def hour(minutes=60):
             key(23,wait=6)
         else: say('  still on the list',focused()[:100])
     ok('hour: rounds done',n>5,n); ok('hour: one run of the app from start to end',lost==0,pids); anr=sh(f"logcat -d -b events | grep -a am_anr | grep {P} | head -3"); ok('hour: it never stopped answering',not anr,anr); half=mem[len(mem)//3:]; ok('hour: memory does not keep growing',len(half)>3 and half[-1]<half[0]*1.25+20000,[x//1024 for x in mem]); store('live_keys','')
+def zoomrows():
+    # every zoom with every number of channels: channels without an archive, all of them watched before
+    tv=os.environ.get('TV',''); open('w/z.m3u','w',encoding='utf8').write('#EXTM3U\n'+''.join(f'#EXTINF:-1 group-title="Новости",З-канал {i}\n{U}live/{i}.ts\n' for i in range(40)))
+    fresh(U+'z.m3u'); c=pull(); me=c.execute('select profileId from profile_source').fetchone()[0]; say('kinds',c.execute('select mediaType,count(*) from watch_history group by 1').fetchall())
+    for (i,) in c.execute('select id from channels').fetchall(): c.execute('insert or ignore into watch_history (profileId,mediaType,itemId,watchedAt) values (?,?,?,?)',(me,'LIVE',i,int(time.time()*1000)-i*1000))
+    c.commit(); c.execute('pragma wal_checkpoint(truncate)'); c.close(); f=f'{D}/databases/owntv.db'; o=sh(f'stat -c %u:%g {D}'); adb('push','d/owntv.db',f); sh(f'rm -f {f}-wal {f}-shm; chown {o} {f}; restorecon {f}')
+    combos=[(z,r,m) for z in range(50,151,5) for r in (0,5,7,10,15,20) for m in (0,)]+[(z,r,m) for z in (50,100,135,150) for r in (0,20) for m in (1,2)]
+    if tv=='z-old': combos=[(z,r,0) for z in (100,110,120,130,135,140,150) for r in (15,20)]
+    else: combos=combos[int(tv[2:])-1::2]
+    bad=[]; n=0
+    def shown(z,r,m,over=False):
+        nonlocal n
+        n+=1; sh('logcat -b crash -c'); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); got=0
+        for i in range(8):
+            time.sleep(1.5); d=dump(); got=0 if d is None else sum(1 for x in d.iter('node') if re.match('З-канал',label(x)))
+            if got or P in sh('logcat -d -b crash'): break
+        if over and got:
+            key(20,wait=1); key(23,wait=4); key(23,wait=5); key(23,wait=3); d=dump(); got=0 if d is None else sum(1 for x in d.iter('node') if 'З-канал' in label(x))
+        time.sleep(1); c=sh('logcat -d -b crash'); fell=P in c; why=re.findall(r'(java[^\n]*Exception[^\n]*)',c)[:1]; say(f'zoom {z} rows {r} mode {m}{" player" if over else ""}: channels on screen {got}{" CRASH "+why[0] if fell and why else " CRASH" if fell else ""}')
+        if fell or not got: bad.append((z,r,m,over)); shot(f'z-{z}-{r}-{m}')
+        elif r in (15,20) and z in (100,135,150): shot(f'z-{z}-{r}-{m}{"-player" if over else ""}')
+    store('live_keys','OK=CHANNEL_LIST')
+    for z,r,m in combos: store('ui_zoom_percent',z); view(mode=m,rows=r); sh(f'rm -f {D}/no_backup/early-crashes'); shown(z,r,m)
+    if tv!='z-old':
+        for z in (100,135,150):
+            for r in (15,20): store('ui_zoom_percent',z); view(rows=r); shown(z,r,0,over=True)
+        # the guard: two early crashes in a row before this start
+        view(rows=15); open('two','w').write('2'); adb('push','two',f'{D}/no_backup/early-crashes'); own(f'{D}/no_backup'); start(); time.sleep(3); x=sh(f'cat {D}/shared_prefs/channel_view.xml'); ok('guard: the usual list after two early crashes','name="rows"' not in x and 'name="mode"' not in x,x); ok('guard: the count begins anew','No such' in sh(f'ls {D}/no_backup/early-crashes 2>&1'))
+        view(rows=15); open('two','w').write('1'); adb('push','two',f'{D}/no_backup/early-crashes'); own(f'{D}/no_backup'); start(); time.sleep(3); x=sh(f'cat {D}/shared_prefs/channel_view.xml'); ok('guard: one crash changes nothing','name="rows" value="15"' in x,x)
+    sh('logcat -b crash -c'); ok(f'no crash at {n} looks',not bad,bad)
 def own(path,text=None):
     # a file of the app's, given to the app
     u=sh(f'stat -c %U:%G {D}'); sh(f'chown -R {u} {path}; restorecon -R {path}')
