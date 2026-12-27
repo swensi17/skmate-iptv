@@ -7,27 +7,54 @@ permissions:
   actions: read
 concurrency: { group: '${{ github.workflow }}-${{ github.sha }}', cancel-in-progress: false }
 jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/r.ks"; export KEYSTORE_FILE="$RUNNER_TEMP/r.ks"
+          chmod +x gradlew; ./gradlew -q :app:assembleX86_64Release; rm -f "$RUNNER_TEMP/r.ks"
+      - uses: actions/upload-artifact@v7
+        with: { name: apk, path: app/build/outputs/apk/x86_64/release/*.apk }
+      - uses: actions/upload-artifact@v7
+        with: { name: mapping, path: app/build/outputs/mapping/x86_64Release/mapping.txt }
   phonenew:
+    needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { p: W, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
-          - { p: W, d: { k: carbig, l: ru, t: dark, api: 34, f: 1.0 } }
-          - { p: W, d: { k: car720, l: ru, t: dark, api: 34, f: 1.0 } }
+          - { p: M, d: { k: plain, l: ru, t: dark, api: 24, f: 1.0 } }
+          - { p: M, d: { k: plain, l: ru, t: dark, api: 28, f: 1.0 } }
+          - { p: M, d: { k: plain, l: ru, t: dark, api: 34, f: 1.0 } }
+          - { p: M, d: { k: plain, l: ru, t: dark, api: 28, f: 1.0, rel: v2.9.23 } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
-        with: { name: apk, path: f, github-token: "${{ github.token }}", run-id: "52120546097" }
+        with: { name: apk, path: f, github-token: "${{ github.token }}", run-id: "${{ matrix.d.old || github.run_id }}" }
       - name: Stream
         run: |
-          sudo apt-get install -y -q ffmpeg fonts-dejavu-core > /dev/null; pip install -q pillow
-          curl -sfL -o trailer.mp4 https://download.blender.org/durian/trailer/sintel_trailer-1080p.mp4
-          nohup python3 .github/vserve.py > srv.log 2>&1 &
-          for i in $(seq 60); do grep -q готово srv.log && break; sleep 3; done; grep -v GET srv.log; curl -s localhost:8000/pl.m3u | head -5
+          sudo apt-get install -y -q ffmpeg > /dev/null; mkdir -p w/s
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=440 -t 300 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -g 50 -b:v 800k -c:a aac -movflags +faststart w/film.mp4
+          ffmpeg -loglevel error -f lavfi -i mandelbrot=size=400x600 -frames:v 1 w/p.jpg
+          nohup ffmpeg -loglevel error -re -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=440 -c:v libx264 -preset ultrafast -profile:v baseline -g 50 -b:v 1500k -c:a aac -f hls -hls_time 2 -hls_list_size 8 -hls_flags delete_segments w/s/live.m3u8 > ff.log 2>&1 &
+          BA='drawbox=y=0:h=ih/4:color=0xE61E1E:t=fill,drawbox=y=ih/4:h=ih/4:color=0x1EC81E:t=fill,drawbox=y=ih/2:h=ih/4:color=0x1E1EE6:t=fill,drawbox=y=ih*3/4:h=ih/4:color=0xE6E61E:t=fill,format=yuv420p'
+          rama(){ ffmpeg -loglevel error -f lavfi -i color=black:size=$2:rate=25 -f lavfi -i sine=440 -t 10 -vf "$BA,setsar=$3" -c:v libx264 -preset ultrafast -profile:v high -bf 0 -g 50 $4 -c:a aac w/$1.mp4; nohup ffmpeg -loglevel error -re -stream_loop -1 -i w/$1.mp4 -c copy -f hls -hls_time 2 -hls_list_size 8 -hls_flags delete_segments w/s/$1.m3u8 > $1.log 2>&1 & }
+          rama r1080 1920x1080 1; rama r1080i 1920x1080 1 '-flags +ildct+ilme -x264opts tff=1'; rama r576 720x576 64/45; rama r720 1280x720 1
+          ffmpeg -loglevel error -f lavfi -i color=black:size=1920x1080:rate=25 -f lavfi -i sine=440 -t 120 -vf "$BA" -c:v libx264 -preset ultrafast -g 50 -c:a aac -movflags +faststart w/rama.mp4
+          nohup python3 .github/serve.py > srv.log 2>&1 &
       - name: Emulator
         run: |
           sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1)
@@ -35,7 +62,7 @@ jobs:
           yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null; mkdir -p $ANDROID_AVD_HOME
           echo no | $SM/avdmanager create avd -n ph -k "$IMG" -d pixel --force
           case '${{ matrix.p }}-${{ matrix.d.k }}' in
-            V-*) L='1920 1080 320';; C-car600) L='1024 600 160';; C-car720|W-car720) L='1280 720 213';; C-carlow) L='1920 720 240';; C-carbig|W-carbig) L='2000 1200 240';; *) L='';;
+            V-*|M-*) L='1920 1080 320';; C-car600) L='1024 600 160';; C-car720) L='1280 720 213';; C-carlow) L='1920 720 240';; C-carbig) L='2000 1200 240';; *) L='';;
           esac
           if [ -n "$L" ]; then set -- $L; sed -i '/^hw.lcd\|^skin\|^hw.initialOrientation/d' $ANDROID_AVD_HOME/ph.avd/config.ini; printf "hw.lcd.width=$1\nhw.lcd.height=$2\nhw.lcd.density=$3\nskin.name=$1x$2\nskin.path=_no_skin\nhw.initialOrientation=landscape\n" >> $ANDROID_AVD_HOME/ph.avd/config.ini; fi
           printf 'hw.keyboard=no\nhw.ramSize=3072\n' >> $ANDROID_AVD_HOME/ph.avd/config.ini
@@ -44,8 +71,6 @@ jobs:
         run: |
           boot(){ timeout 400 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; }
           boot; sleep 15; adb root; sleep 5; adb wait-for-device
-          adb shell "settings put global auto_time 0; settings put global auto_time_zone 0; setprop persist.sys.timezone Europe/Moscow; settings put global sysui_demo_allowed 1; cmd overlay enable com.android.internal.systemui.navbar.gestural"
-          adb shell "date -u $(date -u +%m%d)0900$(date -u +%y).05"; adb shell date
           R='${{ matrix.d.rel }}'; if [ -n "$R" ]; then mv f/*.apk new.apk; curl -sfL -o f/r.apk "https://github.com/${{ github.repository }}/releases/download/$R/SkMate-IPTV-$R-x86_64.apk"; fi
           adb install f/*.apk; pip install -q pillow numpy; python3 .github/drive.py ${{ matrix.d.k }} ${{ matrix.d.l }} ${{ matrix.d.t }} ${{ matrix.p }} ${{ matrix.d.f }} '${{ matrix.d.old }}' ${{ matrix.d.g }}
       - uses: actions/upload-artifact@v7

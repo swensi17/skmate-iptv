@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 from PIL import Image
 kind,lang,theme,part=sys.argv[1:5]; FONT=float(sys.argv[5]) if len(sys.argv)>5 else 1.0; OLD=len(sys.argv)>6 and bool(sys.argv[6])
 SIZE={'small':('720x1280','320'),'normal':('1080x2340','420'),'tablet':('1600x2560','320'),'plain':('1080x1920','420'),'wide':('1080x2400','480'),'car600':('600x1024','160'),'car720':('720x1280','213'),'carlow':('720x1920','240'),'carbig':('1200x2000','240')}[kind]
-LAND=part in ('V','C') or (part=='W' and kind!='normal')
+LAND=part in ('V','C','M') or (part=='W' and kind!='normal')
 if LAND: SIZE=(lambda q:('x'.join(q[0].split('x')[::-1]),q[1]))(SIZE)
 os.makedirs('out',exist_ok=True); n=0; P='uz.skmate.iptv'; notes=[]
 def sh(c,t=60):
@@ -1191,7 +1191,7 @@ def tvframe():
         if 'Больше не напоминать' in words_(): click('Больше не напоминать')
         shot('v-home',False); g=group(); note('группа с проверочными каналами '+who,g,' | '.join(words_()[:20]))
         if not g: continue
-        for ch in ('Рама 1080','Рама 1080i','Рама 576','Рама 720'):
+        for ch in (() if part=='M' else ('Рама 1080','Рама 1080i','Рама 576','Рама 720')):
             b=row_(ch)
             if not b: note('строка '+ch,False,' | '.join(words_()[:16])); continue
             X,Y_=(b[0]+b[2])/2,(b[1]+b[3])/2; at(X,Y_,10)
@@ -1212,7 +1212,7 @@ def tvframe():
                 key(4); time.sleep(3)
             quiet(); rec(who,ch+' назад в списке')
         # один канал: с одного плеера на другой и обратно
-        b=row_('Рама 576')
+        b=row_('Рама 576') if part!='M' else None
         if b:
             X,Y_=(b[0]+b[2])/2,(b[1]+b[3])/2; at(X,Y_,8)
             if full(): key(4); time.sleep(4)
@@ -1248,9 +1248,15 @@ def tvframe():
             if not full(): at(X,Y_,8)
             key(23); time.sleep(1.5)
             if click(S['multiview_button'],6) or (key(20) or click(S['multiview_button'],6)):
-                rec(who,'мультиэкран один'); click(S['multiview_add_channel'],4); shot('v-multi-add',False)
-                if not click('Рама 720',9): click('Рама',4); click('Рама 720',9)
+                rec(who,'мультиэкран один'); click(S['multiview_add_channel'],4); shot('v-multi-add',False); byf=S['multiview_add_channel'] not in words_(); note(who+': окно мультиэкрана выбирается пальцем',byf,' | '.join(words_()[:12]))
+                if not byf: key(22,23); time.sleep(4); shot('v-multi-add2',False)
+                for _ in range(16):
+                    if 'Рама' in words_() or 'Рама 720' in words_(): break
+                    key(20)
+                if 'Рама 720' not in words_(): click('Рама',5); shot('v-multi-group',False)
+                click('Рама 720',12)
                 quiet(); rec(who,'мультиэкран два'); shot('v-multi',False)
+                W_,H_=size(); sh(f'input swipe {W_//4} {H_//2} {W_//4} {H_//2} 1200'); time.sleep(2); shot('v-multi-menu',False); note(who+': долгое касание открывает меню окна',S['multiview_change_channel'] in words_() if 'multiview_change_channel' in S else len(words_())>4,' | '.join(words_()[:12])); key(4); time.sleep(2)
                 for _ in range(3): key(4); time.sleep(2)
             else: note(who+': мультиэкран есть',False,' | '.join(words_()[:16]))
         alive('tv '+who)
@@ -1283,7 +1289,7 @@ def vitrina():
     key(4); time.sleep(2); home(); time.sleep(2)
     tap('@common_nav_search',3,must=False); png('poisk-pusto'); edit(0,'HD'); time.sleep(3); png('poisk-klav'); keyboard(); time.sleep(2); png('poisk'); shot('w-search',False); print(words__()[:40],flush=True)
     key(4); time.sleep(1); home(); time.sleep(2); tap('@common_nav_settings',4,must=False); png('nastroiki'); shot('w-set',False)
-X={'W':vitrina,'V':tvframe,'C':car,'F':fields1080,'Y':strip,'B':bottoms,'H':themes,'G':guides_,'P':livechoice,'K':keys,'D':dead,'T':tvtouch,'R':filmsspeed,'o':chosen,'w':nonet,'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
+X={'M':tvframe,'W':vitrina,'V':tvframe,'C':car,'F':fields1080,'Y':strip,'B':bottoms,'H':themes,'G':guides_,'P':livechoice,'K':keys,'D':dead,'T':tvtouch,'R':filmsspeed,'o':chosen,'w':nonet,'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
 for f in ((closed,first,engine,fresh) if part=='l' else (closed,first,livechoice) if part=='P' else (first,X[part]) if part in X else (first,pageswipes) if part=='q' else (first,cards) if part=='n' else (first,backs2) if part=='m' else (first,backs) if part=='k' else (first,gest) if part=='g' else (first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
 open('out/vibr.txt','w').write(sh('dumpsys vibrator_manager') or sh('dumpsys vibrator'))
 crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); open('out/crash.txt','w').write(crash)

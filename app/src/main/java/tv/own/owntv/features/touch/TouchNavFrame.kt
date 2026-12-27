@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -159,6 +161,14 @@ private fun Modifier.sideSwipe(full: Boolean): Modifier {
 
 private fun swiped(away: Boolean) {
     if (away) (TouchNav.openGroups ?: TouchNav.actions?.menu)?.invoke() else TouchNav.actions?.closeSide?.invoke()
+}
+
+/** A tap as OK and a long touch as a long OK, for what only listens to the remote's keys. */
+@Composable
+internal fun Modifier.fingerTaps(onLong: () -> Unit, onTap: () -> Unit): Modifier {
+    val long by rememberUpdatedState(onLong)
+    val tap by rememberUpdatedState(onTap)
+    return pointerInput(Unit) { detectTapGestures(onLongPress = { long() }) { tap() } }
 }
 
 /** How far the finger went sideways once it is clearly a swipe; 0 when it was a tap or a list took the finger. */
