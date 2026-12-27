@@ -21,7 +21,7 @@
   const moves = async () => { const a = webapis.avplay.getCurrentTime(); await sleep(1500); return webapis.avplay.getCurrentTime() > a; };
   const seen = () => document.documentElement.classList.contains("video-on");
   const box = () => { const v = document.querySelector("video[data-plane]"); if (!v) return "0,0,0,0"; const r = v.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((n) => n / innerWidth).join(","); };
-  const look = async (name, what) => { const p = await ctl("shot", { name: `${PART}-${name}`, box: box() }); ok(what, p.left >= 0.7 && p.right >= 0.7 && !(p.out_left > 0.3) && !(p.out_right > 0.3), p); return p; };
+  const look = async (name, what, at = box()) => { const p = await ctl("shot", { name: `${PART}-${name}`, box: at }); ok(what, p.left >= 0.7 && p.right >= 0.7 && !(p.out_left > 0.3) && !(p.out_right > 0.3), p); return p; };
   const report = async () => Object.fromEntries((await ctl("report")).split(" ").map((x) => x.split("=")));
   const tune = async (n) => { for (const d of String(n)) { key(d); await sleep(60); } key("Enter"); };
   const errorText = () => document.querySelector(".pv-error-title")?.innerText ?? "";
@@ -182,6 +182,10 @@
     // Через мост, без экранов: перемотка, дорожки, конец, запись без конца в списке.
     async zapis() {
       const av = webapis.avplay;
+      // Экраны здесь ни при чём: прячем их, чтобы картинка была видна на снимке.
+      document.head.append(Object.assign(document.createElement("style"), { textContent: "html, body, #app { background: transparent !important; clip-path: none !important } body * { visibility: hidden !important }" }));
+      const whole = () => { av.setDisplayRect(0, 0, 1920, 1080); return `0,0,1,${9 / 16}`; };
+      const seekDone = (from, sec) => till(() => events.find((e) => e.is === "time" && e.t >= from && Math.abs(e.at - sec) < 1.5), 4000);
       const open = async (path, live) => {
         const from = Date.now();
         av.stop(); av.close(); av.open(BASE + path); av.setSource({ live }); av.setMuted(false);
@@ -206,12 +210,16 @@
       ok("субтитры включились", await till(() => chosen("TEXT") === 1, 3000));
       let from = Date.now();
       av.seekTo(20000);
-      ok("перемотка на 20-ю секунду", await near(20), `${Date.now() - from} мс, ${av.getCurrentTime()}`);
+      let there = await seekDone(from, 20);
+      ok("перемотка на 20-ю секунду", there, there ? `плеер там через ${there.t - from} мс` : "");
+      const at = whole();
       await sleep(1200);
-      await ctl("shot", { name: "zapis-subtitry" });
+      await look("subtitry", "картинка фильма с субтитрами", at);
       ok("после перемотки идёт", await moves());
+      from = Date.now();
       for (const to of [25000, 30000, 10000, 12000]) av.seekTo(to);
-      ok("четыре перемотки подряд", await near(12), String(av.getCurrentTime()));
+      there = await seekDone(from, 12);
+      ok("четыре перемотки подряд", there && await near(12, 5), String(av.getCurrentTime()));
       av.setSelectTrack("TEXT", -1);
       ok("субтитры выключились", await till(() => chosen("TEXT") === null, 3000));
       av.pause(); await sleep(400);
@@ -221,8 +229,10 @@
       ok("после паузы идёт", await moves());
       av.seekTo(38000);
       ok("конец фильма назван один раз", await till(film.over, 6000) && (await sleep(500), film.over() === 1), String(film.over()));
+      from = Date.now();
       av.seekTo(5000);
-      ok("с конца можно отмотать назад", await near(5) && await moves(), String(av.getCurrentTime()));
+      ok("с конца можно отмотать назад", await seekDone(from, 5) && await moves(), String(av.getCurrentTime()));
+      await look("nazad", "картинка после возврата с конца", at);
 
       const kept = await open("/event/list.m3u8", false);
       ok("запись, которая ещё идёт, с начала", kept.good && await near(0), `${av.getCurrentTime()} мс`);
