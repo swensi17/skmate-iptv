@@ -1514,6 +1514,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	▶
 1	technical	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	◀ ▶
 2	compiler	app/src/main/java/tv/own/owntv/features/setup/DesignStep.kt	FunctionNaming
+1	compiler	app/src/main/java/tv/own/owntv/features/setup/DesignStep.kt	MagicNumber
 1	technical	app/src/main/java/tv/own/owntv/features/setup/M3uContentRow.kt	FunctionNaming
 1	regex	app/src/main/java/tv/own/owntv/features/setup/PhoneWelcomeScreen.kt	FunctionNaming
 1	regex	app/src/main/java/tv/own/owntv/features/setup/PhoneWelcomeScreen.kt	LongMethod
