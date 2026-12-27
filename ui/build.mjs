@@ -1,15 +1,17 @@
 // Экраны берутся из ветки `lg-tizen` на коммите из файла WEB, поверх ложатся правки из `patches`: node ui/build.mjs
 import { execSync } from "node:child_process";
-import { cpSync, existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const [web, dist] = [join(here, "web"), join(here, "dist")];
+// Не ui/web: для Windows это то же имя, что у файла WEB.
+const [web, dist] = [join(here, "../target/web"), join(here, "dist")];
 const run = (cmd, cwd) => execSync(cmd, { cwd, stdio: "inherit" });
 const commit = readFileSync(join(here, "WEB"), "utf8").trim();
 
 if (!existsSync(join(web, ".git"))) {
+  mkdirSync(web, { recursive: true });
   run(`git init -q "${web}"`, here);
   run("git config core.autocrlf false", web);
 }

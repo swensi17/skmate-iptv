@@ -1,0 +1,511 @@
+diff --git a/web/apps/tv/src/App.tsx b/web/apps/tv/src/App.tsx
+index 9418652..3f73c8f 100644
+--- a/web/apps/tv/src/App.tsx
++++ b/web/apps/tv/src/App.tsx
+@@ -131,7 +131,7 @@ export function App() {
+   const [multiview, setMultiview] = useState<{ grid: Grid; limit: number } | null>(null);
+   const openMultiview = (c: Channel) => {
+     // Said before a channel is picked for the other half: that half stayed empty (#5427, #5465).
+-    if (decodersOf(detectPlatform()) < 2) { setFlash({ icon: "info", text: t("tbMvDecoder") }); return; }
++    if (decodersOf(detectPlatform()) < 2 || desktop()) { setFlash({ icon: "info", text: t("tbMvDecoder") }); return; }
+     const max = clampTiles(settings.multiviewTiles);
+     setPlaying(null);
+     setMultiview({ grid: openGrid(c, max), limit: 0 });
+@@ -207,7 +207,7 @@ export function App() {
+   const { compact, orient } = useLayout();
+   const bottomBar = compact && orient === "portrait";
+   // Updates wait for the picture to end: nothing interrupts a channel.
+-  const update = useUpdates({ auto: settings.autoUpdate, onStart: settings.updateOnStart, every: settings.updateEvery, window: settings.updateWindow }, playing !== null || vodPlay !== null || multiview !== null);
++  const update = useUpdates({ auto: settings.autoUpdate && !desktop(), onStart: settings.updateOnStart && !desktop(), every: desktop() ? "start" : settings.updateEvery, window: settings.updateWindow }, playing !== null || vodPlay !== null || multiview !== null);
+   const [sheetPage, setSheetPage] = useState<Page | null>(() => (place?.sheet ? (place.sheet as Page) : null));
+   useEffect(() => { savePlace({ section, guideAsLive, sheet: sheet ? sheetPage ?? "" : null }); }, [section, guideAsLive, sheet, sheetPage]);
+   // Where an open settings section came from, so one step back returns there: the menu, the channel screen, or the
+@@ -261,8 +261,10 @@ export function App() {
+       if (e.movementX === 0 && e.movementY === 0) return;
+       const nav = document.querySelector(".tb-rail");
+       const inside = nav?.contains(document.activeElement);
+-      if (e.clientX < 24) setRailOpen(true);
+-      else if (e.clientX > 120 && !inside) setRailOpen(false);
++      // In a window of another shape the stage, and the menu with it, stand away from the window's edge.
++      const from = desktop() ? parseFloat(document.documentElement.style.getPropertyValue("--stage-left")) + 864 - 864 * parseFloat(document.documentElement.style.getPropertyValue("--stage-scale")) || 0 : 0;
++      if (e.clientX < from + 24) setRailOpen(true);
++      else if (e.clientX > from + 120 && !inside) setRailOpen(false);
+     };
+     document.addEventListener("mousemove", onMove, { passive: true });
+     return () => document.removeEventListener("mousemove", onMove);
+@@ -341,11 +343,13 @@ export function App() {
+     // The guide goes back to the menu it was opened from; any other place to the channels.
+     if (section === "guide") { focusRail(); return true; }
+     if (section !== "live") { setSection("live"); return true; }
++    // A window is closed by its own button; Escape on the channels only leaves the full screen.
++    if (full) { if (full.on) full.toggle(); return true; }
+     // The channels: a first Back says so, a second within 2 s leaves the app (no question asked).
+     if (Date.now() - backAt < EXIT_BACK_MS) return exitApp();
+     setBackAt(Date.now());
+     return true;
+-  }, () => { exitApp(); /* Back held about a second closes the app (MainActivity.kt:66-75) */ }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, pickingAvatar, details, multiview, sheet, sheetPage, sheetFrom, playing, section, guideAsLive]);
++  }, () => { exitApp(); /* Back held about a second closes the app (MainActivity.kt:66-75) */ }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, pickingAvatar, details, multiview, sheet, sheetPage, sheetFrom, playing, section, guideAsLive, full?.on]);
+ 
+   // The recording left for the channel list: it plays on in the preview there, and OK on its channel goes back into it
+   // (it opened live, the place lost: #4620). Any other channel opened, or this one asked for live, forgets it.
+@@ -393,6 +397,13 @@ export function App() {
+     }
+     wasLoading.current = loading;
+   }, [pl.status.kind]);
++  // The computer's own sound level (the wheel over the picture, + and −, M): said the way every short note is.
++  useEffect(() => {
++    if (!desktop()) return;
++    const on = (e: Event) => { const v = (e as CustomEvent<number>).detail; setFlash({ icon: v > 0 ? "volume_high" : "volume_mute", text: `${v}%` }); };
++    window.addEventListener("skmate:volume", on);
++    return () => window.removeEventListener("skmate:volume", on);
++  }, []);
+   const recEnd = useRecordingEnd();
+   useEffect(() => {
+     const e = recEnd.end;
+diff --git a/web/apps/tv/src/state/desktop.ts b/web/apps/tv/src/state/desktop.ts
+index da7fcce..2e97d80 100644
+--- a/web/apps/tv/src/state/desktop.ts
++++ b/web/apps/tv/src/state/desktop.ts
+@@ -11,6 +11,8 @@ export interface RecordingUpdate {
+ 
+ /** What the Windows app (desktop/preload.cjs) lends the page; absent on a TV and in a browser. */
+ interface DesktopBridge {
++  /** What this build of the app has already; a missing part is not offered (branch `desktop`, ui/bridge/window.js). */
++  can?: { record?: boolean; stalker?: boolean; companion?: boolean };
+   toggleFullScreen(): void;
+   isFullScreen(): Promise<boolean>;
+   onFullScreen(listener: (on: boolean) => void): () => void;
+@@ -50,6 +52,9 @@ export type SyncResult = { text: string; error?: undefined } | { text?: undefine
+ /** The Windows app's bridge; null on a TV and in a browser. */
+ export const desktop = (): DesktopBridge | null => (window as unknown as { skmateDesktop?: DesktopBridge }).skmateDesktop ?? null;
+ 
++/** The bridge while it has [part]; null where the app cannot do it yet, and the page goes the TV's way. */
++export const desktopWith = (part: "record" | "stalker" | "companion"): DesktopBridge | null => { const app = desktop(); return app && (!app.can || app.can[part]) ? app : null; };
++
+ /** Full screen in the Windows app: whether it is on and the switch; null where there is no window to switch. */
+ export function useFullScreen(): { on: boolean; toggle: () => void } | null {
+   const app = desktop();
+diff --git a/web/apps/tv/src/state/playerTiles.ts b/web/apps/tv/src/state/playerTiles.ts
+index cd7e858..33c957a 100644
+--- a/web/apps/tv/src/state/playerTiles.ts
++++ b/web/apps/tv/src/state/playerTiles.ts
+@@ -1,7 +1,7 @@
+ import type { IconName } from "@skmate/ui";
+ import type { Key } from "../i18n";
+ import { canExit } from "../platform";
+-import { desktop } from "./desktop";
++import { desktop, desktopWith } from "./desktop";
+ 
+ /** The buttons under the picture in the player, in their default order. The person may hide them and move them (Settings › Player). */
+ export const PLAYER_TILES: ReadonlyArray<{ id: string; label: Key; icon: IconName }> = [
+@@ -24,14 +24,14 @@ export const PLAYER_TILES: ReadonlyArray<{ id: string; label: Key; icon: IconNam
+ ];
+ 
+ /** Picture in picture: a browser and a tablet have it, a TV does not. */
+-export const canPip = (): boolean => typeof document !== "undefined" && (document as unknown as { pictureInPictureEnabled?: boolean }).pictureInPictureEnabled === true;
++export const canPip = (): boolean => desktop() === null && typeof document !== "undefined" && (document as unknown as { pictureInPictureEnabled?: boolean }).pictureInPictureEnabled === true;
+ 
+ /**
+  * The buttons this device can have at all. Record and full screen are the Windows app's; offered on a TV, they were
+  * chosen and never came (webOS 25, #4861).
+  */
+ export function tilesHere(app = desktop() !== null, pip = canPip(), exit = canExit()): string[] {
+-  return KNOWN.filter((id) => (id === "tb-rec" || id === "tb-full" ? app : id === "tb-mini" ? pip : id === "tb-exit" ? exit : true));
++  return KNOWN.filter((id) => (id === "tb-rec" ? app && (desktop() === null || desktopWith("record") !== null) : id === "tb-full" ? app : id === "tb-mv" ? desktop() === null : id === "tb-mini" ? pip : id === "tb-exit" ? exit : true));
+ }
+ 
+ const KNOWN = PLAYER_TILES.map((x) => x.id);
+diff --git a/web/apps/tv/src/views/AddSource.tsx b/web/apps/tv/src/views/AddSource.tsx
+index d0a8268..f52221c 100644
+--- a/web/apps/tv/src/views/AddSource.tsx
++++ b/web/apps/tv/src/views/AddSource.tsx
+@@ -6,7 +6,7 @@ import type { PlaylistKind } from "@skmate/core";
+ import { t, type Key } from "../i18n";
+ import { canPickFiles } from "../platform/files";
+ import { useFilePicker } from "./useFilePicker";
+-import { desktop } from "../state/desktop";
++import { desktopWith } from "../state/desktop";
+ import { canonicalMac, normalizeUrl, stalkerSource, xtreamUrl } from "../state/playlists";
+ import { SIcon, OverSheet } from "./SettingsKit";
+ import { InlineField } from "./InlineField";
+@@ -91,7 +91,7 @@ export function AddSourceForm(p: {
+   const id = (s: string) => `${p.idPrefix}-${s}`;
+   const canPickFile = !!p.onFile && canPickFiles();
+   // A portal wants a MAG box's headers, which only the Windows app can send (desktop/stalker.cjs).
+-  const kinds: Kind[] = ["m3u", "xtream", ...(desktop() ? ["stalker" as const] : [])];
++  const kinds: Kind[] = ["m3u", "xtream", ...(desktopWith("stalker") ? ["stalker" as const] : [])];
+   const [kind, setKind] = useState<Kind>("m3u");
+   useEffect(() => { p.onKind?.(kind); }, [kind]);
+   /** The first step: which kind of source. */
+diff --git a/web/apps/tv/src/views/GuideView.tsx b/web/apps/tv/src/views/GuideView.tsx
+index 1243b30..bbca7ed 100644
+--- a/web/apps/tv/src/views/GuideView.tsx
++++ b/web/apps/tv/src/views/GuideView.tsx
+@@ -351,10 +351,11 @@ function GuideGrid(p: Props) {
+   }, []);
+ 
+   // The rows get callbacks that never change, so `memo` skips every row whose own props did not move.
+-  const latest = useRef({ reminded: p.reminded, clickCell: (_i: number, _p: Programme | null, _at: number) => {} });
++  const latest = useRef({ reminded: p.reminded, clickCell: (_i: number, _p: Programme | null, _at: number) => {}, menuCell: (_i: number, _p: Programme | null) => {} });
+   const stable = useMemo(() => ({
+     reminded: (c: Channel, pr: Programme) => latest.current.reminded(c, pr),
+     onCell: (i: number, pr: Programme | null, at: number) => latest.current.clickCell(i, pr, at),
++    onMenu: (i: number, pr: Programme | null) => latest.current.menuCell(i, pr),
+   }), []);
+ 
+   // A pointer: a cell takes the cursor (and a second click on it is OK); a channel's label watches it.
+@@ -368,7 +369,27 @@ function GuideGrid(p: Props) {
+     setCellMode(true);
+     showCursor(t0);
+   };
+-  latest.current = { reminded: p.reminded, clickCell };
++  // The right button on a programme: the menu a held OK opens.
++  const menuCell = (i: number, prog: Programme | null) => {
++    const c = rows[i];
++    if (!c) return;
++    if (view.current && document.activeElement !== view.current) focusWithoutScroll(view.current);
++    st.current.row = i;
++    setRow(i);
++    if (prog) { stepped.current = true; setCellMode(true); setCursor(Math.max(prog.start, win.start)); }
++    setMenu({ channel: c, programme: prog ?? programmeAt(listOf(i), Date.now()) });
++  };
++  // The wheel slides the channels, with Shift (or a sideways wheel) the hours; the cursor stays on its row.
++  const onWheel = (e: WheelEvent) => {
++    if (menu) return;
++    e.preventDefault();
++    logoGate.busy();
++    const unit = e.deltaMode === 1 ? 33 : 1;
++    const dx = (e.shiftKey && e.deltaX === 0 ? e.deltaY : e.deltaX) * unit, dy = e.shiftKey ? 0 : e.deltaY * unit;
++    if (dx) { const x = Math.min(maxX, Math.max(0, Math.round(st.current.scrollX + dx * 2))); st.current.scrollX = x; setScrollX(x); }
++    if (dy) { const y = Math.min(maxY, Math.max(0, st.current.scrollY + Math.sign(dy) * ROW_STEP * Math.max(1, Math.round(Math.abs(dy) / 60)))); st.current.scrollY = y; setScrollY(y); }
++  };
++  latest.current = { reminded: p.reminded, clickCell, menuCell };
+ 
+   // --- What the top shows: the programme under the cursor on the focused row (Android: `selected`) ---
+   const topChannel = rows[Math.min(row, rows.length - 1)] ?? null;
+@@ -446,7 +467,8 @@ function GuideGrid(p: Props) {
+               {shownRows.map((i) => {
+                 const c = rows[i] as Channel;
+                 return (
+-                  <div class={`gd-label${gridFocused && i === row ? " sel" : ""}`} key={c.id} style={{ top: `${i * ROW_STEP}px`, width: `${labelW}px` }} onClick={() => watch(c)}>
++                  <div class={`gd-label${gridFocused && i === row ? " sel" : ""}`} key={c.id} style={{ top: `${i * ROW_STEP}px`, width: `${labelW}px` }} onClick={() => watch(c)} onWheel={onWheel}
++                    onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); menuCell(i, null); }}>
+                     {/* The number on the logo's corner, as in the channel list (Settings › channel number on the logo), or before it. */}
+                     {onLogo ? null : <span class="gd-num" style={{ width: `${numW}px` }}>{numberOf.get(c.id) ?? ""}</span>}
+                     <span class="gd-logo">
+@@ -463,7 +485,7 @@ function GuideGrid(p: Props) {
+           <div class="gd-fade" aria-hidden="true" style={{ left: `${GX}px` }} />
+           <div
+             class="gd-view" style={{ left: `${GX}px`, width: `${TIMELINE_W + CLIP_EXTRA}px` }} ref={view} tabIndex={-1} data-focus="guide-grid" aria-label={t("navGuide")}
+-            onKeyDown={onKeyDown} onKeyUp={onKeyUp}
++            onKeyDown={onKeyDown} onKeyUp={onKeyUp} onWheel={onWheel}
+             onFocus={() => {
+               setGridFocused(true);
+               if (st.current.cursor < win.start || st.current.cursor >= win.end) { stepped.current = false; setCursor(0); }
+@@ -479,7 +501,7 @@ function GuideGrid(p: Props) {
+                     key={c.id} index={i} channel={c} list={data.of(c.id)} ws={win.start} we={win.end} now={now} scrollX={scrollX} tw={TIMELINE_W}
+                     reading={!data.stored(c.id)}
+                     lit={sel && lit} cursor={sel && gridFocused ? (cellMode || cursor > 0 ? cursor : now) : -1} tick={tick}
+-                    reminded={stable.reminded} onCell={stable.onCell}
++                    reminded={stable.reminded} onCell={stable.onCell} onMenu={stable.onMenu}
+                   />
+                 );
+               })}
+@@ -576,10 +598,11 @@ interface StripProps {
+   tick: number;
+   reminded: (c: Channel, p: Programme) => boolean;
+   onCell: (i: number, p: Programme | null, at: number) => void;
++  onMenu: (i: number, p: Programme | null) => void;
+ }
+ 
+ /** One channel's programmes as TV-box cells (`ProgrammeStripCanvas`, TvBoxNav branch). */
+-const Strip = memo(function Strip({ index, channel, list, ws, we, now, scrollX, tw: TIMELINE_W, lit, cursor, reminded, onCell, reading }: StripProps) {
++const Strip = memo(function Strip({ index, channel, list, ws, we, now, scrollX, tw: TIMELINE_W, lit, cursor, reminded, onCell, onMenu, reading }: StripProps) {
+   const cells = cellsIn(list, ws, we, scrollX - OVERSCAN_X, scrollX + TIMELINE_W + OVERSCAN_X);
+   const top = index * ROW_STEP;
+   const focusOn = cursor >= 0 ? programmeAt(list, cursor) : null;
+@@ -621,6 +644,7 @@ const Strip = memo(function Strip({ index, channel, list, ws, we, now, scrollX,
+           <div
+             key={p.start} class={`gd-cell${focused ? " cur" : isNow ? " now" : ""}${past ? " past" : ""}`}
+             style={{ left: `${x}px`, width: `${w}px` }} onClick={() => onCell(index, p, p.start)}
++            onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); onMenu(index, p); }}
+           >
+             {textW > 44 ? (
+               <div class="gd-in" style={tx > vx ? { paddingLeft: `${16 + tx - vx}px` } : undefined}>
+diff --git a/web/apps/tv/src/views/LinkDialog.tsx b/web/apps/tv/src/views/LinkDialog.tsx
+index 53e95fb..2c1f1fa 100644
+--- a/web/apps/tv/src/views/LinkDialog.tsx
++++ b/web/apps/tv/src/views/LinkDialog.tsx
+@@ -2,7 +2,7 @@ import { createPortal } from "@skmate/ui";
+ import { useEffect, useRef, useState } from "preact/hooks";
+ import { focusFirst, Icon, Qr, useOwnBack, useReturnFocus } from "@skmate/ui";
+ import { t } from "../i18n";
+-import { desktop, type CompanionEvent, type CompanionPayload } from "../state/desktop";
++import { desktopWith, type CompanionEvent, type CompanionPayload } from "../state/desktop";
+ import { dropPhoneCode, patiently, phoneCode, phoneLink, relayWait, untilCode } from "../state/phoneRelay";
+ import { leaveWay, refreshWays } from "../state/ways";
+ import { SheetHead } from "./SheetHead";
+@@ -47,7 +47,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+   onEvent.current = p.onEvent;
+   // A TV (no port of its own): the code and the wait go through the SkMate service, a new code each ten minutes.
+   useEffect(() => {
+-    if (desktop() || p.mode !== "add") return;
++    if (desktopWith("companion") || p.mode !== "add") return;
+     let live = true;
+     // The held wait is cut when the window closes: a playlist sent later must reach the next wait, not a dead one.
+     const stop = typeof AbortController === "function" ? new AbortController() : null;
+@@ -88,7 +88,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+     return () => { live = false; clearTimeout(late); stop?.abort(); };
+   }, [round]);
+   useEffect(() => {
+-    const app = desktop();
++    const app = desktopWith("companion");
+     if (!app) return;
+     let live = true;
+     setLink(null);
+@@ -102,9 +102,9 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+   }, [round]);
+   const root = useReturnFocus();
+   useOwnBack(root, p.onClose);
+-  useEffect(() => { focusFirst(document, incoming ? "link-accept" : failed ? (p.onManual ? "link-manual" : "link-retry") : !desktop() && p.mode === "add" ? "link-code" : "link-done"); }, [failed, link === null, incoming === null]);
++  useEffect(() => { focusFirst(document, incoming ? "link-accept" : failed ? (p.onManual ? "link-manual" : "link-retry") : !desktopWith("companion") && p.mode === "add" ? "link-code" : "link-done"); }, [failed, link === null, incoming === null]);
+   const url = link?.urls[0];
+-  const relay = !desktop() && p.mode === "add" && !incoming && !failed; // a TV showing its code: the QR, the digits and one line
++  const relay = !desktopWith("companion") && p.mode === "add" && !incoming && !failed; // a TV showing its code: the QR, the digits and one line
+   const typeHere = p.onManual ? (
+     <button class="st-focusable code-new" data-focus="link-manual" onClick={p.onManual}><Icon name="edit" size={26} /><span>{t("wizTypeHere")}</span></button>
+   ) : null;
+@@ -112,8 +112,8 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+   // the Windows app shows this, and there the page is sized by Electron's zoom, not by scaling #app.
+   return createPortal(
+     <div class="scrim link-scrim" data-modal ref={root} onClick={p.onClose}>
+-      <div class={`dialog qr link${desktop() ? "" : " code"}${relay ? " bare" : ""}`} role="dialog" aria-label={p.title} onClick={(e) => e.stopPropagation()}>
+-        {relay ? null : <SheetHead title={desktop() || p.mode !== "add" ? p.title : t("phoneSendTitle")} />}
++      <div class={`dialog qr link${desktopWith("companion") ? "" : " code"}${relay ? " bare" : ""}`} role="dialog" aria-label={p.title} onClick={(e) => e.stopPropagation()}>
++        {relay ? null : <SheetHead title={desktopWith("companion") || p.mode !== "add" ? p.title : t("phoneSendTitle")} />}
+         {incoming ? (
+           <div class="link-confirm">
+             <div class="link-confirm-t">{t("phoneConfirmTitle")}</div>
+@@ -121,7 +121,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+             {incoming.name ? <div class="link-confirm-name">{incoming.name}</div> : null}
+           </div>
+         ) : failed ? (
+-          <div class="dialog-body" style={{ textAlign: "center" }}>{desktop() ? t("cpUnauthorized") : t(online ? "phoneNoServer" : "phoneNoLink", { add: t("sa_settings_sources_add") })}</div>
++          <div class="dialog-body" style={{ textAlign: "center" }}>{desktopWith("companion") ? t("cpUnauthorized") : t(online ? "phoneNoServer" : "phoneNoLink", { add: t("sa_settings_sources_add") })}</div>
+         ) : relay && !url ? (
+           <>
+             <CodeCard big loading code="" hint={t("phoneGetting")} />
+@@ -130,7 +130,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+             </button>
+             {typeHere}
+           </>
+-        ) : url && !desktop() ? (
++        ) : url && !desktopWith("companion") ? (
+           <>
+             <CodeCard big qr={url} code={link.pin} until={link.until} hint={t("phoneScanHint")} />
+             {link.typed ? <div class="code-pc">{t("phoneFromPc")} <b>{link.typed.slice(0, 4)} {link.typed.slice(4)}</b></div> : null}
+@@ -144,8 +144,8 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+             <div class="qr-code"><Qr text={url} size={300} /></div>
+             <div class="link-text">
+               <div class="link-url">{link.urls.map((u) => <div key={u}>{u.replace(/\/$/, "")}</div>)}</div>
+-              <div class="link-pin">{desktop() ? t("pinIs", { pin: link.pin }) : t("phoneCodeIs", { code: link.pin })}</div>
+-              {(desktop() ? p.hints : [t("phoneRelayHint")]).map((h) => <div class="link-hint" key={h}>{h}</div>)}
++              <div class="link-pin">{desktopWith("companion") ? t("pinIs", { pin: link.pin }) : t("phoneCodeIs", { code: link.pin })}</div>
++              {(desktopWith("companion") ? p.hints : [t("phoneRelayHint")]).map((h) => <div class="link-hint" key={h}>{h}</div>)}
+             </div>
+           </div>
+         ) : (
+@@ -170,6 +170,6 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+       </div>
+     </div>,
+     // A TV draws its whole interface in the scaled stage (#app): the dialog goes there to be sized with it.
+-    (desktop() ? document.body : document.getElementById("app") ?? document.body),
++    (desktopWith("companion") ? document.body : document.getElementById("app") ?? document.body),
+   );
+ }
+diff --git a/web/apps/tv/src/views/LiveView.tsx b/web/apps/tv/src/views/LiveView.tsx
+index 796020c..c3b8500 100644
+--- a/web/apps/tv/src/views/LiveView.tsx
++++ b/web/apps/tv/src/views/LiveView.tsx
+@@ -1033,7 +1033,7 @@ export function LiveView(p: Props) {
+                 out.push(
+                     <button key={`g:${g.key}`} class={`st-focusable home-cat${g.key === group ? " sel" : ""}`} data-focus={`g:${g.key}`}
+                       {...(compact && hasCatMenu(g.key) ? holdProps(() => setCatLayer({ kind: "menu", name: g.key })) : {})}
+-                      onContextMenu={compact && hasCatMenu(g.key) ? ((e: Event) => { e.preventDefault(); setCatLayer({ kind: "menu", name: g.key }); }) : undefined}
++                      onContextMenu={hasCatMenu(g.key) ? ((e: Event) => { e.preventDefault(); e.stopPropagation(); setCatLayer({ kind: "menu", name: g.key }); }) : undefined}
+                       aria-pressed={g.key === group} onClick={() => { if (holdSpent()) return; pickCategory(g.key); }}>
+                       <GroupIcon id={g.key} size={28} />
+                       <span class="home-cat-name">{g.label}</span>
+diff --git a/web/apps/tv/src/views/PlayerPanel.tsx b/web/apps/tv/src/views/PlayerPanel.tsx
+index fb51fd2..3add064 100644
+--- a/web/apps/tv/src/views/PlayerPanel.tsx
++++ b/web/apps/tv/src/views/PlayerPanel.tsx
+@@ -497,7 +497,7 @@ export function PlayerPanel(p: {
+                     return (
+                       <PanelRow showPlaylist={catKey === "~fav" && !history} channel={c} index={i} number={perGroup || (catKey === "~fav" && !history) ? i + 1 : numberOf.get(c.id) ?? i + 1} now={now} playing={c.id === p.playing.id} opened={head?.id === c.id}
+                         lit={lit && !colActive && guideCh === null} count={counting ? dwell.n : 0} countFrom={counting ? dwell.startedAt : 0}
+-                        onFocus={() => setFocused(c)} onClick={() => choose(c)} />
++                        onFocus={() => setFocused(c)} onClick={() => choose(c)} onMenu={() => { setFocused(c); setMenuCh(c); }} />
+                     );
+                   }}
+                 />
+@@ -587,6 +587,8 @@ const PanelRow = memoRow(function PanelRow(p: {
+   /** In Favourites: the playlist the channel is from. */
+   showPlaylist?: boolean;
+   onFocus: () => void; onClick: () => void;
++  /** The right button: the menu a held OK opens. */
++  onMenu: () => void;
+ }) {
+   const ui = useContext(UiContext);
+   const plMark = p.showPlaylist && ui.marks ? markOf(ui.marks, p.channel.id) : null;
+@@ -595,7 +597,8 @@ const PanelRow = memoRow(function PanelRow(p: {
+   const settled = useSettled(); // a skeleton under a held ▲ ▼ (see runGate)
+   const on = ui.program && settled ? data.nowNext(c.id, p.now) : { now: null, next: null, progress: 0 };
+   return (
+-    <button class={`st-row tp-row${ui.program && (on.now || on.next || !settled) ? " has-prog" : ""}${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`pc-${c.id}`} onFocus={p.onFocus} onClick={p.onClick}>
++    <button class={`st-row tp-row${ui.program && (on.now || on.next || !settled) ? " has-prog" : ""}${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`pc-${c.id}`} onFocus={p.onFocus} onClick={p.onClick}
++      onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); p.onMenu(); }}>
+       {/* The number on the logo's top right corner, as on the channels screen (one look for both lists). */}
+       {ui.logos ? <span class="tp-row-logo">{settled ? <ChannelLogo channel={c} /> : <span class="logo-tile wait" />}{ui.numbers && ui.onLogo !== false ? <span class="lrow-num">{p.number}</span> : null}</span> : null}
+       <span class="tp-row-text">
+diff --git a/web/apps/tv/src/views/PlayerView.tsx b/web/apps/tv/src/views/PlayerView.tsx
+index a9fe882..9e7b927 100644
+--- a/web/apps/tv/src/views/PlayerView.tsx
++++ b/web/apps/tv/src/views/PlayerView.tsx
+@@ -26,7 +26,7 @@ const onTizen = typeof navigator !== "undefined" && detectPlatform() === "tizen"
+ /** A TV whose own player opens recordings: Samsung or LG. */
+ const onTv = onTizen || (typeof navigator !== "undefined" && detectPlatform() === "webos");
+ import { channelKey } from "../state/favorites";
+-import { desktop, startRecording, stopRecording, useFullScreen, useRecording } from "../state/desktop";
++import { desktop, desktopWith, startRecording, stopRecording, useFullScreen, useRecording } from "../state/desktop";
+ import { GuideContext } from "../state/GuideContext";
+ import { logoOf } from "./logoPick";
+ import type { Settings } from "../state/settings";
+@@ -766,7 +766,7 @@ export function PlayerView(p: Props) {
+   // ---- Recording (the Windows app only), the mini window and full screen where they exist ----
+   const recId = channelKey(channel);
+   const recording = useRecording(recId);
+-  const canRecord = !archive && desktop() !== null;
++  const canRecord = !archive && desktopWith("record") !== null;
+   const toggleRecord = () => {
+     const now = at.now;
+     if (recording) stopRecording(recId);
+@@ -984,6 +984,8 @@ export function PlayerView(p: Props) {
+         if (!e.repeat) show("tiles");
+         return;
+       }
++      // The space bar pauses at once, whatever is on screen (a TV shows the info first).
++      if (k === "playPause" && desktop()) { swallow(e); if (!e.repeat) playPause(); return; }
+       const passiveArrow = shown && step === "info" && hud.current.passive && (k === "up" || k === "down" || k === "left" || k === "right");
+       if (passiveArrow) hide();
+       const hidden = !shown || passiveArrow;
+@@ -1121,7 +1123,7 @@ export function PlayerView(p: Props) {
+       const tile = tiles.find((x) => x.id === id) ?? rowCards.find((x) => x.id === id);
+       if (el?.dataset.focus === id && tile) { e.preventDefault(); if (id.startsWith("tr-")) tile.run(); else runTile(tile as TileDef); }
+     };
+-    const onMove = (e: MouseEvent) => { if (!inert && (e.movementX !== 0 || e.movementY !== 0) && state !== "failed") { if (!shown) show(); else wake(); } };
++    const onMove = (e: MouseEvent) => { if (!inert && (e.movementX !== 0 || e.movementY !== 0) && state !== "failed") { if (!shown || desktop() && hud.current.passive) { if (desktop()) show("tiles"); else show(); } else wake(); } };
+     document.addEventListener("keydown", onKey, true);
+     document.addEventListener("keyup", onKeyUp, true);
+     document.addEventListener("mousemove", onMove, true);
+@@ -1289,7 +1291,8 @@ export function PlayerView(p: Props) {
+     // A phone has no remote to step down to the tiles: a touch brings the info and the tiles together.
+     // On a phone the info that came up by itself (a new channel) turns into the controls instead of going away.
+     if (compactLayout()) { if (hud.current.shown && hud.current.step === "tiles") hide(); else show("tiles"); return; }
+-    if (hud.current.shown) hide(); else show("info");
++    // A mouse has no ▼ to step down with: the buttons come at once.
++    if (hud.current.shown) hide(); else show(desktop() ? "tiles" : "info");
+   };
+ 
+   return (
+diff --git a/web/apps/tv/src/views/SettingsKit.tsx b/web/apps/tv/src/views/SettingsKit.tsx
+index 0df9bbc..0fc29d6 100644
+--- a/web/apps/tv/src/views/SettingsKit.tsx
++++ b/web/apps/tv/src/views/SettingsKit.tsx
+@@ -149,6 +149,7 @@ export function SRow(p: RowProps) {
+       data-focus={p.id} aria-disabled={p.disabled || undefined}
+       onClick={(e) => { if ((e as MouseEvent).detail !== 0 && !p.disabled) p.onOk?.(); }}
+       onKeyDown={onKeyDown as never} onKeyUp={onKeyUp as never}
++      onContextMenu={p.onHold ? (e) => { e.preventDefault(); e.stopPropagation(); p.onHold?.(); } : undefined}
+       onFocus={(e) => startMarquee(e.currentTarget as HTMLElement)}
+       onBlur={(e) => { held.current = null; stopMarquee(e.currentTarget as HTMLElement); }}
+     >
+diff --git a/web/apps/tv/src/views/SettingsRows.tsx b/web/apps/tv/src/views/SettingsRows.tsx
+index cd58961..98b5302 100644
+--- a/web/apps/tv/src/views/SettingsRows.tsx
++++ b/web/apps/tv/src/views/SettingsRows.tsx
+@@ -1,4 +1,5 @@
+ import { decodersOf, detectPlatform } from "../platform";
++import { desktop } from "../state/desktop";
+ import { rollbackTarget } from "../state/rollback";
+ import { RollbackList } from "./RollbackList";
+ import { LIVE_REWIND_CHOICES, liveRewindStepOf } from "./archiveSeek";
+@@ -166,6 +167,16 @@ function PerPlaylist<V>(p: {
+   );
+ }
+ 
++/**
++ * What only a TV or the site has: its choice of player and decoder, its screen's refresh rate, updates of the TV build,
++ * several pictures at once, and the rows that already say they are not here. libmpv plays everything on a computer.
++ */
++const NOT_ON_DESKTOP = [
++  "quick_check_update", "check_updates", "update_back", "update_startup", "update_auto", "update_every", "update_window",
++  "vp_engine", "vp_hw", "quick_hdr", "vp_afr", "vp_afr_pause", "vp_afr_resolution", "vp_multiview", "vp_multiview_tiles", "vp_mini",
++  "rec_reserve", "rec_watching", "rec_pre_roll", "rec_post_roll",
++];
++
+ /** Every row, by key. Built on each render from the current settings (a few dozen small objects). */
+ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef> {
+   const { s, set } = c;
+@@ -568,6 +579,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
+ 
+   const out: Record<string, RowDef> = {};
+   for (const r of list) out[r.key] = r;
++  if (desktop()) for (const k of NOT_ON_DESKTOP) { const r = out[k]; if (r) r.hidden = true; }
+   return out;
+ }
+ 
+diff --git a/web/apps/tv/src/views/SettingsSheet.tsx b/web/apps/tv/src/views/SettingsSheet.tsx
+index c32a5f9..44216d6 100644
+--- a/web/apps/tv/src/views/SettingsSheet.tsx
++++ b/web/apps/tv/src/views/SettingsSheet.tsx
+@@ -329,7 +329,7 @@ export function SettingsSheet(p: Props) {
+           onToggleAdultLock={p.onToggleAdultLock} onChangeAdultPin={p.onChangeAdultPin} onCancelAdultReset={p.onCancelAdultReset} />
+       );
+       case "backup": return <BackupPanel playlists={p.store.list.length} />;
+-      case "sync": return <SyncPage onDesktop={desktop() ? () => setSyncing(true) : null} />;
++      case "sync": return <SyncPage onDesktop={desktopWith("companion") ? () => setSyncing(true) : null} />;
+       case "help": return <HelpPage />;
+       case "about": return <AboutPanel onQr={p.onQr} />;
+       case "playlists": return playlists();
+diff --git a/web/apps/tv/src/views/SyncDialog.tsx b/web/apps/tv/src/views/SyncDialog.tsx
+index 02c9df9..04bfc3d 100644
+--- a/web/apps/tv/src/views/SyncDialog.tsx
++++ b/web/apps/tv/src/views/SyncDialog.tsx
+@@ -2,7 +2,7 @@ import { createPortal } from "@skmate/ui";
+ import { useState } from "preact/hooks";
+ import { t } from "../i18n";
+ import { buildBackup, parseBackup, restoreBackup, type Backup } from "../state/backup";
+-import { desktop } from "../state/desktop";
++import { desktopWith } from "../state/desktop";
+ import { Confirm } from "./Confirm";
+ import { LinkDialog } from "./LinkDialog";
+ import { keepVisible } from "./keepVisible";
+@@ -18,7 +18,7 @@ const ERRORS = { unreachable: "syncUnreachable", unauthorized: "syncUnauthorized
+ export function SyncDialog({ onClose }: { onClose: () => void }) {
+   // A TV has no port of its own: it connects to the other TV's code through the SkMate service (the same in every run,
+   // so the hooks below keep their order).
+-  if (!desktop()) return <TvSyncConnect onClose={onClose} />;
++  if (!desktopWith("companion")) return <TvSyncConnect onClose={onClose} />;
+   const [address, setAddress] = useState("");
+   const [pin, setPin] = useState("");
+   const [note, setNote] = useState<{ text: string; error: boolean } | null>(null);
+@@ -28,7 +28,7 @@ export function SyncDialog({ onClose }: { onClose: () => void }) {
+   const [snapshot] = useState(mine);
+ 
+   const run = async (method: "GET" | "POST") => {
+-    const app = desktop();
++    const app = desktopWith("companion");
+     if (!app || busy) return;
+     if (!address.trim() || !/^\d{6}$/.test(pin.trim())) { setNote({ text: t("syncUnauthorized"), error: true }); return; }
+     setBusy(true);

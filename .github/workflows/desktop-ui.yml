@@ -1,0 +1,50 @@
+name: Окно и экраны
+on:
+  push:
+    branches: [ desktop-ui ]
+concurrency: { group: 'desktop-ui-check', cancel-in-progress: true }
+permissions: { contents: read, actions: read }
+jobs:
+  web:
+    name: Типы и тесты экранов
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node ui/build.mjs
+      - run: npm run check
+        working-directory: target/web/web
+  look:
+    name: ${{ matrix.os }} ${{ matrix.part }}
+    runs-on: ${{ matrix.os }}
+    strategy: { fail-fast: false, matrix: { os: [ windows-latest, ubuntu-24.04 ], part: [ mysh, ekrany, ekrany1080, lite ] } }
+    steps:
+      - uses: actions/checkout@v7
+      # Программу собирает desktop.yml на том же коммите: второй раз её не собираем.
+      - name: Дождаться сборки
+        shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          for i in $(seq 90); do
+            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/desktop.yml/runs?head_sha=$GITHUB_SHA" --jq '.workflow_runs[0] | "\(.id) \(.status)"')
+            id=${run% *}
+            if [ "$id" != null ] && gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/artifacts" --jq '.artifacts[].name' | grep -qx "app-${{ matrix.os }}"; then
+              gh run download "$id" -n "app-${{ matrix.os }}" -D out; gh run download "$id" -n ui -D ready; chmod +x out/* || true; ls -la out; exit 0
+            fi
+            [ "${run#* }" = completed ] && { echo "сборка кончилась без программы"; exit 1; }
+            sleep 15
+          done; exit 1
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq libmpv2 libwebkit2gtk-4.1-0 xvfb xauth imagemagick openbox dbus-x11 xdotool wmctrl xclip fonts-noto-core python3-psutil python3-pil
+      - if: runner.os == 'Linux'
+        run: dbus-run-session -- xvfb-run -a -s "-screen 0 1920x1080x24 +extension GLX" bash -c "openbox & sleep 1; GDK_BACKEND=x11 python3 tools/check-ui.py out/skmate-iptv vyhod ${{ matrix.part }} ready/hd.ts"
+      - if: runner.os == 'Windows'
+        run: |
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { Write-Host "экран: $_" }
+          pip install -q psutil pillow; python tools/check-ui.py out/skmate-iptv.exe vyhod ${{ matrix.part }} ready/hd.ts
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: 'ui-${{ matrix.os }}-${{ matrix.part }}', path: vyhod, retention-days: 7 }

@@ -13,6 +13,8 @@ const toggle = () => ask("fullscreen_set", { on: !full }).then(read);
 addEventListener("resize", () => { read(); });
 
 window.skmateDesktop = {
+  // Чего программа ещё не умеет, того страница не предлагает.
+  can: { record: false, stalker: false, companion: false },
   toggleFullScreen: toggle,
   isFullScreen: async () => { await read(); return full; },
   onFullScreen: (l) => { listeners.add(l); return () => listeners.delete(l); },
@@ -30,9 +32,89 @@ window.skmateDesktop = {
   syncRequest: () => Promise.reject(new Error("not yet")),
 };
 
+
+// ---- Клавиатура: клавиши компьютера переводятся в то, что экраны телевизора уже понимают ----
+const typing = (el = document.activeElement) => el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && !/^(checkbox|radio|button|range|file)$/.test(el.type));
+const player = () => document.querySelector(".player:not(.closing)");
+const over = () => document.querySelector("[data-modal], .st-sheet:not(.out), .tp:not(.out)");
+const ours = new WeakSet();
+function press(key, repeat = false) {
+  for (const type of repeat ? ["keydown"] : ["keydown", "keyup"]) {
+    const e = new KeyboardEvent(type, { key, bubbles: true, cancelable: true, repeat });
+    ours.add(e);
+    (document.activeElement || document.body).dispatchEvent(e);
+  }
+}
+const drop = (e) => { e.preventDefault(); e.stopImmediatePropagation(); };
+// Клавиши самого движка страницы: перезагрузка, печать, поиск по тексту и прочее в программе ни к чему.
+const browser = (e) => /^F(3|5|7)$/.test(e.key) || ((e.ctrlKey || e.metaKey) && /^Key[FGJOPRSU]$/.test(e.code));
+
 addEventListener("keydown", (e) => {
-  if (e.key !== "F11" && !(e.altKey && e.key === "Enter")) return;
-  e.preventDefault();
-  e.stopImmediatePropagation();
-  toggle();
+  if (ours.has(e)) return;
+  if (e.key === "F11" || (e.altKey && e.key === "Enter")) { drop(e); if (!e.repeat) toggle(); return; }
+  if (browser(e)) {
+    drop(e);
+    if (e.code === "KeyF" && !e.repeat && !player() && !over()) document.querySelector('[data-focus="nav-search"]')?.click();
+    return;
+  }
+  if (typing() || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.key === "Backspace") { drop(e); press("Escape", e.repeat); return; }
+  if (e.key === " " && player() && !over()) { drop(e); if (!e.repeat) press("MediaPlayPause"); return; }
+  if (e.key === "+" || e.key === "=") { drop(e); louder(5); return; }
+  if (e.key === "-") { drop(e); louder(-5); return; }
+  if (e.code === "KeyM") { drop(e); if (!e.repeat) hush(); }
 }, true);
+// Пробел, взятый на нажатии, не должен нажать кнопку под курсором, когда его отпустят.
+addEventListener("keyup", (e) => { if (e.key === " " && !typing() && player() && !over()) drop(e); }, true);
+
+// ---- Громкость программы: своя, системную не трогает ----
+const kept = Number(localStorage.getItem("skmate.volume") ?? 100);
+let volume = kept >= 0 && kept <= 100 ? kept : 100;
+let before = volume || 100;
+const apply = () => window.webapis.avplay.setVolume(volume);
+function setVolume(v) {
+  volume = Math.max(0, Math.min(100, v));
+  if (volume) before = volume;
+  localStorage.setItem("skmate.volume", String(volume));
+  apply();
+  dispatchEvent(new CustomEvent("skmate:volume", { detail: volume }));
+}
+const louder = (by) => setVolume(volume + by);
+const hush = () => setVolume(volume ? 0 : before);
+if (volume !== 100) apply();
+
+// ---- Мышь ----
+const picture = (e) => { const p = player(); return !!p && p.contains(e.target) && !over() && !e.target.closest("button, a, input, .tb-tiles, .tb-time, .tb-side, .tr-row"); };
+let turned = 0;
+addEventListener("wheel", (e) => {
+  if (e.ctrlKey) { e.preventDefault(); return; } // масштаб страницы
+  if (!e.deltaY || !picture(e)) return;
+  e.preventDefault();
+  // Тачпад шлёт мелкие шаги десятками: один шаг громкости на щелчок колеса.
+  turned += e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+  const steps = Math.trunc(turned / 60);
+  if (steps) { turned = 0; louder(-5 * Math.sign(steps)); }
+}, { capture: true, passive: false });
+addEventListener("dblclick", (e) => { if (picture(e)) toggle(); }, true);
+// Кнопка «назад» на мыши.
+addEventListener("mouseup", (e) => { if (e.button === 3) { drop(e); press("Escape"); } }, true);
+addEventListener("dragstart", (e) => e.preventDefault(), true);
+
+// Курсор прячется над каналом, если мышь не двигали.
+let still = 0;
+const root = () => document.documentElement;
+function moved(e) {
+  if (e.type === "mousemove" && !e.movementX && !e.movementY) return;
+  root().classList.remove("mouse-still");
+  clearTimeout(still);
+  still = setTimeout(() => { if (player() && !over()) root().classList.add("mouse-still"); }, 3000);
+}
+for (const type of ["mousemove", "mousedown", "wheel"]) addEventListener(type, moved, { capture: true, passive: true });
+
+addEventListener("DOMContentLoaded", () => {
+  const s = document.createElement("style");
+  s.textContent = `body{-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+.mouse-still:has(.player:not(.closing)),.mouse-still:has(.player:not(.closing)) *{cursor:none!important}`;
+  document.head.appendChild(s);
+});
