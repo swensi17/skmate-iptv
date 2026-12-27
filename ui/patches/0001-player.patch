@@ -38,6 +38,26 @@ index 9014fd5..29e6aca 100644
      const sinceLast = Date.now() - lastTuneAt;
      lastTuneAt = Date.now();
      const settle = zapSettle(sinceLast, detectPlatform() === "tizen");
+diff --git a/web/apps/tv/src/state/warmNext.ts b/web/apps/tv/src/state/warmNext.ts
+index d17db34..dd66bca 100644
+--- a/web/apps/tv/src/state/warmNext.ts
++++ b/web/apps/tv/src/state/warmNext.ts
+@@ -1,5 +1,5 @@
+ import type { Channel } from "@skmate/core";
+-import { engineMemory, warmUp, warmer, type EnginePreference } from "@skmate/player";
++import { engineMemory, inDesktop, warmUp, warmer, type EnginePreference } from "@skmate/player";
+ import { OLD_TV } from "../platform/oldTv";
+ 
+ /** The picture plays this long before the next channel is looked at: the channel just opened has the line to itself first. */
+@@ -50,7 +50,7 @@ function onHls(url: string, engine: EnginePreference): boolean {
+ 
+ /** Makes [next] ready for CH+ / CH- after a while of [playing]; the answer calls it off. */
+ export function warmNext(next: Channel, playing: Channel, engine: EnginePreference): () => void {
+-  if (OLD_TV || next.url === playing.url || !/\.m3u8(\?|$)/i.test(next.url) || !onHls(next.url, engine)) return () => undefined;
++  if (OLD_TV || inDesktop() || next.url === playing.url || !/\.m3u8(\?|$)/i.test(next.url) || !onHls(next.url, engine)) return () => undefined;
+   let off = false;
+   const id = setTimeout(() => {
+     void mayWarm(next.url).then((ok) => { if (ok && !off) void warmUp({ url: next.url, ...(next.headers ? { headers: next.headers } : {}) }); });
 diff --git a/web/apps/tv/src/views/StreamCorner.tsx b/web/apps/tv/src/views/StreamCorner.tsx
 index 8475d7b..d0662b7 100644
 --- a/web/apps/tv/src/views/StreamCorner.tsx
@@ -298,3 +318,15 @@ index f899377..1859684 100644
    const native = new NativeEngine();
    const hls = new HlsJsEngine({ bufferSeconds: options.bufferSeconds, liveBehindSeconds: options.liveBehindSeconds, maxHeight: options.maxHeight });
    if (options.liveBehindSeconds) return [hls];
+diff --git a/web/packages/player/src/wake.ts b/web/packages/player/src/wake.ts
+index 23e63d9..a920c02 100644
+--- a/web/packages/player/src/wake.ts
++++ b/web/packages/player/src/wake.ts
+@@ -112,6 +112,7 @@ export class StreamWarmer {
+   /** Wakes [url] in [after] ms, unless another channel is named or [cancel] is called first. */
+   soon(url: string, headers: Record<string, string> | undefined, after: number): void {
+     clearTimeout(this.timer);
++    if (typeof window !== "undefined" && "skmateMpv" in window) return; // the Windows and Linux app: one connection to a provider, always
+     if (typeof AbortController === "undefined" || !canWarm(url, headers) || !this.wants(url)) return;
+     this.timer = setTimeout(() => this.go(url), Math.max(after, this.lastAt + WARM_GAP_MS - this.now()));
+   }

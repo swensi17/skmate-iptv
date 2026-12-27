@@ -113,7 +113,7 @@ window.webapis.avplay = {
   setMuted(on) { muted = on; if (state !== "NONE" && state !== "IDLE") hush(); },
   getTotalTrackInfo: () => [...video(), ...tracks.map(asTrack)],
   getCurrentStreamInfo: () => [...video(), ...tracks.filter((t) => t.selected).map(asTrack)],
-  setSelectTrack(type, track) { ask({ do: "track", kind: type === "AUDIO" ? "audio" : "subtitle", id: track }); },
+  setSelectTrack(type, track) { ask({ do: "track", kind: type === "AUDIO" ? "audio" : "subtitle", id: track < 0 ? null : track }); },
 };
 
 if (sound.volume !== 100) ask({ do: "volume", value: sound.volume });

@@ -30,6 +30,10 @@ const COMMON: &[(&str, &str)] = &[
 ];
 /// Перемотка дольше этого показывает ожидание.
 const SLOW_SEEK: Duration = Duration::from_millis(400);
+/// Сервер принял подключение и молчит: `network-timeout` следит за этим не в каждой сборке mpv.
+const SILENCE: Duration = Duration::from_secs(10);
+/// Журнал mpv приходит после события об ошибке, а причина в нём.
+const LAST_WORDS: Duration = Duration::from_millis(60);
 /// Столько строк журнала mpv хранится и пишется на одно открытие.
 const LINES: usize = 40;
 
@@ -43,6 +47,9 @@ struct Now {
     started: bool,
     ready: bool,
     ended: bool,
+    opened: Option<Instant>,
+    /// Не открылось: что сказал mpv и когда. Странице это уйдёт вместе с причиной.
+    failed: Option<(String, Instant)>,
     seek: Option<Instant>,
     /// О долгой перемотке странице уже сказано.
     slow: bool,
@@ -123,7 +130,7 @@ impl Player {
     fn open(&self, id: u64, s: &Stream) -> Result<(), String> {
         let m = &self.mpv;
         let mut now = self.lock();
-        *now = Now { asked: id, live: s.live, ..Default::default() };
+        *now = Now { asked: id, live: s.live, opened: Some(Instant::now()), ..Default::default() };
         let header = |name: &str| s.headers.iter().find(|(k, _)| k.eq_ignore_ascii_case(name)).map(|(_, v)| v.as_str());
         m.set("user-agent", header("user-agent").unwrap_or("SkMate IPTV"))?;
         m.set("referrer", header("referer").unwrap_or(""))?;
@@ -151,7 +158,7 @@ impl Player {
 fn listen(mpv: &Mpv, now: &Mutex<Now>, tell: impl Fn(Event)) {
     let mut told = Instant::now();
     loop {
-        let left = now.lock().unwrap_or_else(|e| e.into_inner()).seek_left();
+        let left = now.lock().unwrap_or_else(|e| e.into_inner()).left();
         let event = mpv.wait(left.map_or(-1.0, |d| d.as_secs_f64()));
         let mut n = now.lock().unwrap_or_else(|e| e.into_inner());
         let id = n.asked;
@@ -159,6 +166,21 @@ fn listen(mpv: &Mpv, now: &Mutex<Now>, tell: impl Fn(Event)) {
         if n.seek_left().is_some_and(|d| d.is_zero()) {
             n.slow = true;
             say(News::Buffering { on: true });
+        }
+        if n.failed.as_ref().is_some_and(|(_, at)| at.elapsed() >= LAST_WORDS)
+            && let Some((said, _)) = n.failed.take()
+        {
+            say(News::Failed { why: why(&said, &n.log) });
+        }
+        if n.silence_left().is_some_and(|d| d.is_zero()) {
+            n.opened = None;
+            // Формат уже известен: данные идут, картинка вот-вот будет.
+            if mpv.get("file-format").is_none_or(|f| f.is_empty()) {
+                n.ended = true;
+                note("player", "silent server");
+                let _ = mpv.command(&["stop"]);
+                say(News::Failed { why: "network timeout".into() });
+            }
         }
         match event {
             MpvEvent::Shutdown => return,
@@ -177,10 +199,7 @@ fn listen(mpv: &Mpv, now: &Mutex<Now>, tell: impl Fn(Event)) {
                 let ended = std::mem::replace(&mut n.ended, true);
                 n.ready = false;
                 match failed {
-                    Some(said) => {
-                        let why = why(&said, &n.log);
-                        say(News::Failed { why });
-                    }
+                    Some(said) => n.failed = Some((said, Instant::now())),
                     None if !ended => say(News::Ended),
                     None => {}
                 }
@@ -228,6 +247,16 @@ fn listen(mpv: &Mpv, now: &Mutex<Now>, tell: impl Fn(Event)) {
 }
 
 impl Now {
+    /// Через сколько проснуться, даже если mpv молчит.
+    fn left(&self) -> Option<Duration> {
+        let words = self.failed.as_ref().map(|(_, at)| LAST_WORDS.saturating_sub(at.elapsed()));
+        [self.seek_left(), self.silence_left(), words].into_iter().flatten().min()
+    }
+
+    fn silence_left(&self) -> Option<Duration> {
+        self.opened.filter(|_| self.entry.is_some() && !self.ready && !self.ended).map(|at| SILENCE.saturating_sub(at.elapsed()))
+    }
+
     /// Сколько ещё молчать о перемотке.
     fn seek_left(&self) -> Option<Duration> {
         self.seek.filter(|_| self.ready && !self.slow).map(|at| SLOW_SEEK.saturating_sub(at.elapsed()))

@@ -15,13 +15,16 @@ fn status(line: &str) -> Option<String> {
 fn known(line: &str) -> Option<String> {
     let l = line.to_lowercase();
     let any = |words: &[&str]| words.iter().any(|w| l.contains(w));
-    let found = if any(&["failed to resolve", "name or service not known", "no such host"]) {
+    let found = if any(&["failed to resolve", "name or service not known", "no such host", "could not resolve"]) {
         "network timeout: server not found"
     } else if any(&["certificate"]) {
         "certificate verify failed"
-    } else if any(&["timed out", "error number -138 "]) {
+    } else if any(&["timed out", "timeout was reached", "error number -138 "]) {
         "network timeout"
-    } else if any(&["connection refused", "connection reset", "network is unreachable", "no route to host"]) || l.contains("connection ") && l.contains(" failed") {
+    } else if any(&["connection refused", "connection reset", "network is unreachable", "no route to host"])
+        || any(&["could not connect", "server returned nothing", "failure when receiving"])
+        || l.contains("connection ") && l.contains(" failed")
+    {
         "connection refused"
     } else if any(&["invalid data found", "unrecognized file format"]) {
         "unrecognized file format"
@@ -45,6 +48,11 @@ mod tests {
         assert_eq!(of(&["ffmpeg: tcp: Connection to tcp://127.0.0.1:1 failed: Connection refused"]), "connection refused");
         assert_eq!(of(&["ffmpeg: tcp: Connection to tcp://10.0.0.1:80 failed: Error number -138 occurred"]), "network timeout");
         assert_eq!(of(&["ffmpeg: tcp: Failed to resolve hostname tv.example: Name or service not known"]), "network timeout: server not found");
+        // В сборке для Windows по сети ходит curl, слова у него свои.
+        assert_eq!(of(&["curl: error: Could not connect to server", "stream: Failed to open http://a/b."]), "connection refused");
+        assert_eq!(of(&["curl: HTTP error 404"]), "http error 404");
+        assert_eq!(of(&["curl: error: Timeout was reached"]), "network timeout");
+        assert_eq!(of(&["curl: error: Could not resolve hostname"]), "network timeout: server not found");
         assert_eq!(of(&["ffmpeg/demuxer: something else"]), "loading failed");
         assert_eq!(of(&["http error"]), "loading failed");
     }

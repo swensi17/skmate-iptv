@@ -103,16 +103,18 @@
       s = await ctl("state");
       ok("после ошибок лишних подключений нет", s.open.length === 0, s);
       from = Date.now();
-      key("PageUp");
+      key("PageUp"); // HLS
       ok("после ошибок канал играет", await ready(from));
+      from = Date.now();
+      key("PageUp");
+      ok("и следующий тоже", await ready(from));
       from = Date.now();
       await back();
       ok("рядом со списком после полного экрана", await ready(from) && await till(seen, 3000));
       await sleep(800);
       for (let i = 0; i < 12; i++) { key("ArrowDown"); await sleep(60); }
-      from = Date.now();
-      ok("рядом со списком после прокрутки", await ready(from - 200) && await till(seen, 3000));
-      await sleep(800);
+      await sleep(2500); // в широком окне предпросмотр ушёл за курсором, в узком играет прежний канал
+      ok("рядом со списком после прокрутки", await till(seen, 5000) && await moves());
       await look("prokrutka", "картинка после прокрутки");
       s = await ctl("state");
       ok("в конце подключение одно", s.open.length === 1 && s.overlap <= 120, s);
@@ -161,6 +163,58 @@
       ok("подключение одно", s.open.length === 1 && s.overlap <= 120, s);
       ok("ошибок на экране нет", !errorText());
       await look("posle", "картинка после обрывов");
+    },
+
+    // Через мост, без экранов: перемотка, дорожки, конец, запись без конца в списке.
+    async zapis() {
+      const av = webapis.avplay;
+      const open = async (path, live) => {
+        const from = Date.now();
+        av.stop(); av.close(); av.open(BASE + path); av.setSource({ live }); av.setMuted(false);
+        let over = 0;
+        av.setListener({ onstreamcompleted: () => { over++; }, onerror: (e) => mark("bad", "onerror " + e) });
+        const good = await new Promise((yes) => av.prepareAsync(() => yes(true), (e) => { mark("bad", path + " " + e); yes(false); }));
+        av.play();
+        return { good, took: Date.now() - from, over: () => over };
+      };
+      const near = (sec, slack = 3) => till(() => { const at = av.getCurrentTime() / 1000; return at >= sec - 0.6 && at <= sec + slack; }, 4000);
+      const chosen = (type) => av.getCurrentStreamInfo().find((t) => t.type === type)?.index ?? null;
+      const film = await open("/film.mkv", false);
+      must("фильм открылся", film.good);
+      await till(() => av.getDuration() > 0, 2000);
+      ok("длина фильма", Math.abs(av.getDuration() - 40000) < 1500, String(av.getDuration()));
+      const all = av.getTotalTrackInfo();
+      ok("две дорожки звука и субтитры", all.filter((t) => t.type === "AUDIO").length === 2 && all.filter((t) => t.type === "TEXT").length === 1, all);
+      ok("субтитры сами не включаются", chosen("TEXT") === null);
+      av.setSelectTrack("AUDIO", 2);
+      ok("вторая дорожка звука", await till(() => chosen("AUDIO") === 2, 3000));
+      av.setSelectTrack("TEXT", 1);
+      ok("субтитры включились", await till(() => chosen("TEXT") === 1, 3000));
+      let from = Date.now();
+      av.seekTo(20000);
+      ok("перемотка на 20-ю секунду", await near(20), `${Date.now() - from} мс, ${av.getCurrentTime()}`);
+      await sleep(1200);
+      await ctl("shot", { name: "zapis-subtitry" });
+      ok("после перемотки идёт", await moves());
+      for (const to of [25000, 30000, 10000, 12000]) av.seekTo(to);
+      ok("четыре перемотки подряд", await near(12), String(av.getCurrentTime()));
+      av.setSelectTrack("TEXT", -1);
+      ok("субтитры выключились", await till(() => chosen("TEXT") === null, 3000));
+      av.pause(); await sleep(400);
+      const still = av.getCurrentTime(); await sleep(1200);
+      ok("пауза", av.getState() === "PAUSED" && Math.abs(av.getCurrentTime() - still) < 100);
+      av.play(); await sleep(200);
+      ok("после паузы идёт", await moves());
+      av.seekTo(38000);
+      ok("конец фильма назван один раз", await till(film.over, 6000) && (await sleep(500), film.over() === 1), String(film.over()));
+      av.seekTo(5000);
+      ok("с конца можно отмотать назад", await near(5) && await moves(), String(av.getCurrentTime()));
+
+      const kept = await open("/event/list.m3u8", false);
+      ok("запись, которая ещё идёт, с начала", kept.good && await near(0), `${av.getCurrentTime()} мс`);
+      const next = await open("/film.mkv", false);
+      ok("выбор дорожек прошлого потока не остался", next.good && await till(() => chosen("AUDIO") === 1, 2000) && chosen("TEXT") === null);
+      av.stop(); av.close();
     },
   };
   const PLATFORM_SHOT = /Windows/.test(navigator.userAgent);

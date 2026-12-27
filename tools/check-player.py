@@ -1,10 +1,10 @@
-"""Проверка плеера на сборке --features check: check-player.py <программа> <папка> <файл.ts> [efir obryv]
-Свой сервер раздаёт каналы со скоростью эфира, считает подключения, рвёт их и отвечает ошибками. Сценарий: check-player.js."""
+"""Проверка плеера на сборке --features check: check-player.py <программа> <папка> <файл.ts> [efir obryv zapis]
+Свой сервер раздаёт каналы со скоростью эфира, считает подключения, рвёт их и отвечает ошибками. Сценарий: check-player.js. Для zapis рядом с файлом.ts лежит film.mkv: две дорожки звука и субтитры."""
 import http.server, json, os, select, shutil, socket, subprocess, sys, threading, time, urllib.parse
 import psutil
 from PIL import Image
 sys.stdout.reconfigure(encoding="utf-8")
-exe, out, clip = (os.path.abspath(p) for p in sys.argv[1:4]); parts = sys.argv[4:] or ["efir", "obryv"]
+exe, out, clip = (os.path.abspath(p) for p in sys.argv[1:4]); parts = sys.argv[4:] or ["efir", "obryv", "zapis"]
 here = os.path.dirname(os.path.abspath(__file__)); os.makedirs(out, exist_ok=True)
 PORT = int(os.environ.get("SKMATE_CHECK_PORT", "18090")); B = f"http://127.0.0.1:{PORT}"
 TS = open(clip, "rb").read(); RATE = len(TS) / 40  # ролик длиной 40 секунд
@@ -23,6 +23,7 @@ def cut(seconds=2):
     marks = marks[::seconds] + [len(TS)]
     return [b"".join(head.values()) + TS[x:y] for x, y in zip(marks, marks[1:])]
 PIECES = cut()
+FILM = os.path.join(os.path.dirname(clip), "film.mkv"); FILM = open(FILM, "rb").read() if os.path.exists(FILM) else b""
 
 class Net:
     """Подключения к каналам: кто открыт, с какой минуты и до какой."""
@@ -58,6 +59,10 @@ class H(http.server.BaseHTTPRequestHandler):
         if path.startswith("/ctl/"): return self.answer(200, json.dumps(control(name, q), ensure_ascii=False).encode(), "application/json")
         if not Net.on: self.close_connection = True; self.connection.close(); return
         if path.startswith("/hls/"): return self.hls(name)
+        if path == "/film.mkv": return self.film()
+        if path.startswith("/event/"):  # запись передачи, которая ещё идёт: конца у списка нет
+            if name.endswith(".ts"): return self.answer(200, PIECES[int(name[:-3])], "video/mp2t")
+            return self.answer(200, ("#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:0\n" + "\n".join(f"#EXTINF:2.0,\n{n}.ts" for n in range(18))).encode(), "application/vnd.apple.mpegurl")
         if path.startswith("/live/"): return self.live(int(name.split(".")[0]))
         self.answer(404)
     def hls(self, name):
@@ -65,6 +70,13 @@ class H(http.server.BaseHTTPRequestHandler):
         last = int(time.time() / 2); first = last - 6; lines = ["#EXTM3U", "#EXT-X-VERSION:3", "#EXT-X-TARGETDURATION:2", f"#EXT-X-MEDIA-SEQUENCE:{first}", f"#EXT-X-DISCONTINUITY-SEQUENCE:{(first - 1) // len(PIECES)}"]
         for n in range(first, last): lines += (["#EXT-X-DISCONTINUITY"] if n % len(PIECES) == 0 else []) + ["#EXTINF:2.0,", f"{n}.ts"]
         self.answer(200, "\n".join(lines).encode(), "application/vnd.apple.mpegurl")
+    def film(self):
+        r = self.headers.get("Range"); a, _, b = (r or "bytes=0-").split("=")[1].partition("-"); a = int(a); b = int(b or len(FILM) - 1)
+        self.send_response(206 if r else 200); self.send_header("Content-Type", "video/x-matroska"); self.send_header("Accept-Ranges", "bytes"); self.send_header("Content-Length", str(b + 1 - a))
+        if r: self.send_header("Content-Range", f"bytes {a}-{b}/{len(FILM)}")
+        self.end_headers()
+        try: self.wfile.write(FILM[a:b + 1])
+        except OSError: pass
     def live(self, i):
         c = Net.begin(i); odd = ODD.get(i)
         try:
