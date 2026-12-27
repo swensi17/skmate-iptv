@@ -148,11 +148,16 @@ def c_apibad():
 def c_busy():
     # neither the API nor the pages answer: what the viewer reads after asking by hand
     asks(); mode(api=403,pages=429); from dec26 import goto,focused,SET; goto(SET); key(*[19]*15,wait=.3)
-    for want in ('^Обновления','^Проверить обновления'):
-        for i in range(60):
-            if re.search(want,focused()): break
+    def down(want):
+        for i in range(45):
+            f=focused()
+            if re.search(want,f): say('  row',f[:80]); return f
             key(20,wait=.3)
-        say('  row',focused()[:80]); key(23,wait=4); want=='^Обновления' and key(*[19]*6,wait=.2)
+        shot('busy-lost'); say('  no row',want); return ''
+    if down('^Общие настройки'):
+        key(23,wait=4); key(*[19]*6,wait=.2); f=down('^(Обновления|Проверить обновления)')
+        if f.startswith('Обновления'): key(23,wait=4); key(*[19]*6,wait=.2); f=down('^Проверить обновления')
+        key(23,wait=4)
     t=see('занят|не удалась|HTTP|Не удалось',30); shot('busy'); say('  shown',t); log=open('up/hub.log').read(); ok('busy: both were asked','refused 403' in log and 'pages refused' in log,log[-300:]); ok('busy: says it plainly, no number',t is not None and 'занят' in t and not re.search(r'\d{3}',t),t)
     works('refused'); mode(); r=press('^Попробовать ещё раз|^Повторить',15); ok('busy: offered once the server answers',r and see('^Обновить|^Установить|^Скачать',40) is not None); shot('busy-again')
 still(True); sh('settings put secure install_non_market_apps 1; settings put global hide_error_dialogs 1; pm disable-user --user 0 com.google.android.apps.photos'); adb('install',OLD); __import__('subprocess').run(['bash','.github/tv/tvpref.sh']); sh(f'cmd package compile -m speed-profile -f {P}'); start(); time.sleep(20)

@@ -262,12 +262,7 @@ internal fun LiveStageRow(
                     ) {
                         Box(Modifier.weight(1f, fill = false)) { rowName(type, textScale, name.name, focused) }
                         // TV-box look: the playlist after the name, in plain grey.
-                        Text(
-                            from.name, style = stageText((ROW_FROM_TEXT * textScale).toInt(), 500),
-                            color = if (focused) StageColors.FxLine else StageColors.Dim,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.widthIn(max = PLAYLIST_NAME_WIDTH.mpx),
-                        )
+                        rowPlaylistName(from.name, textScale, if (focused) StageColors.FxLine else StageColors.Dim)
                     }
                 }
                 val title = now?.title ?: nowTitle
@@ -1441,8 +1436,14 @@ private fun rowName(type: ChannelRowType, scale: Float, text: String, focused: B
     )
 }
 
-/** The playlist's name after a channel's own in the TV-box look. */
-private const val ROW_FROM_TEXT = 15
+/** The playlist a channel is from, after its name in the TV-box look. */
+@Composable
+internal fun rowPlaylistName(name: String, scale: Float, color: Color) = Text(
+    name, style = stageText((ROW_FROM_TEXT * scale).toInt(), 500), color = color,
+    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = PLAYLIST_NAME_WIDTH.mpx),
+)
+
+private const val ROW_FROM_TEXT = 18
 
 /** The search field's side room on the TV-box strip, where the strip itself has none. */
 private const val EDGE_SEARCH_SIDE = 28

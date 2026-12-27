@@ -639,16 +639,20 @@ def journal(tag):
 def ctrl(code):
     held() if not KEYS else None; d=KEYS[0]; sh(f'sendevent {d} 1 29 1; sendevent {d} 0 0 0; sendevent {d} 1 {code} 1; sendevent {d} 0 0 0; sendevent {d} 1 {code} 0; sendevent {d} 0 0 0; sendevent {d} 1 29 0; sendevent {d} 0 0 0'); time.sleep(1)
 def typed(pat,text,done=True):
-    # a field of the form: a tap opens it, now and then only with OK after it
-    for t in range(6):
-        r=still_dump(); n=find(r,pat)
-        if n is None: key(20,wait=1); continue
-        tap(n); t%2 and key(23,wait=1); sh(f"input text '{text}'"); time.sleep(2)
+    # a field of the form, found by the arrows as from a remote
+    for t in range(3):
+        key(*[19]*9,wait=.3); there=False
+        for i in range(12):
+            if re.search(pat.strip('^'),focused()): there=True; break
+            key(20,wait=.5)
+        if not there: say('no such field',pat,focused()); continue
+        key(23,wait=2); sh(f"input text '{text}'"); time.sleep(2)
         if not done: return True
         key(66,wait=1)
         if b'mInputShown=true' in adb('shell','dumpsys input_method',out=True): key(4)
         if text in texts(still_dump()): return True
-    say('not typed',pat,texts(still_dump())[:300]); return False
+        snap(f'typed-{t}')
+    say('not typed',pat); return False
 def adding():
     # Settings, Playlists, Add: the ways to add one
     goto(SET); key(*[19]*15,wait=.3); to('^Плейлисты и EPG','^Плейлисты'); key(23,wait=4)
@@ -658,20 +662,24 @@ def adding():
     snap('names-lost'); return False
 def imported(tag):
     snap(tag+'-form'); r=press('^Начать импорт',25); time.sleep(12); snap(tag+'-after'); c=pull(); n=[x[0] for x in c.execute('select name from sources order by id')]; c.close(); say(tag,'started',r,'playlists',n); return n
+def admin25():
+    # the system's own window for the sleep timer: nothing English of ours in it while the TV speaks German
+    fresh(U+'pl.m3u'); put('owntv_locale','<string name="ui_language">de</string>'); start(); r=sh(f"am start -a android.app.action.ADD_DEVICE_ADMIN --ecn android.app.extra.DEVICE_ADMIN '{P}/tv.own.owntv.player.ScreenOff\\$Admin'"); time.sleep(5); t=texts(snap('admin')); say(r); ok('the window names the app and says nothing in English of ours','SkMate' in t and 'leep timer' not in t and 'Used only' not in t,t[:500]); key(4,wait=2)
+    sh('am start -a android.settings.SECURITY_SETTINGS'); sh('am start -n com.android.settings/.Settings\\$DeviceAdminSettingsActivity'); time.sleep(5); t=texts(snap('admin-list')); say('list',t[:300]); key(3)
 def names25():
     # chat 5676: a name for every new playlist, and which playlist a channel is from
     e=lambda l,b,g: '\n'.join(['#EXTM3U']+[f'#EXTINF:-1 group-title="{g if i%2 else "Новости"}",{l}-канал {i}\n{U}live/{b+i}.ts' for i in range(8)])+'\n'
     for f,l,b,g in (('n1','А',0,'Первая'),('n2','Б',100,'Вторая'),('n3','В',200,'Третья'),('n4','Г',300,'Четвёртая')): open(f'w/{f}.m3u','w',encoding='utf8').write(e(l,b,g))
     fresh(U+'n1.m3u'); sh(f'pm grant {P} android.permission.READ_EXTERNAL_STORAGE; pm grant {P} android.permission.WRITE_EXTERNAL_STORAGE'); adb('push','w/n3.m3u','/sdcard/Download/Спорт.m3u'); held(); key(4,wait=2)
-    a=adding(); press('^Ввести здесь',10); press('^M3U / M3U8',10); t=typed('^URL-адрес',U+'n2.m3u'); time.sleep(4); r=still_dump(); f=find(r,'^Название'); ok('a new playlist: there is a field for its name',a and t and f is not None,texts(r)[:400]); ok('and it shows the free name','Мой плейлист 2' in texts(r)); n=imported('names-empty'); ok('left empty: a number is added',n==['Мой плейлист','Мой плейлист 2'],n)
-    adding(); press('^Ввести здесь',10); press('^M3U / M3U8',10); n=None
+    a=adding(); press('^Ввести здесь',10); t=typed('^URL-адрес',U+'n2.m3u'); time.sleep(4); r=still_dump(); f=find(r,'^Название'); ok('a new playlist: there is a field for its name',a and t and f is not None,texts(r)[:400]); ok('and it shows the free name','Мой плейлист 2' in texts(r)); n=imported('names-empty'); ok('left empty: a number is added',n==['Мой плейлист','Мой плейлист 2'],n)
+    adding(); press('^Ввести здесь',10); n=None
     for i in range(14):
         n=find(still_dump(),'^Спорт.m3u')
         if n is not None: break
         key(20,wait=.8)
     if n is not None: tap(n); see('^Начать импорт',4) or key(23,wait=3)
     n=imported('names-file'); ok('a file gives its own name',n[2:]==['Спорт'],n)
-    adding(); press('^Ввести здесь',10); press('^M3U / M3U8',10); typed('^URL-адрес',U+'n4.m3u',False); ctrl(30); ctrl(45); key(4,4,wait=2)
+    adding(); press('^Ввести здесь',10); typed('^URL-адрес',U+'n4.m3u',False); ctrl(30); ctrl(45); key(4,4,wait=2)
     for i in range(3):
         if see('^Из буфера',4): break
         key(4,wait=2)
@@ -682,27 +690,31 @@ def names25():
     for i in range(6): got+=texts(snap(f'names-all-{i}') if i<3 else still_dump()); key(*[20]*6,wait=.2)
     ok('all channels: each row says its playlist',all(x in got for x in ('Мой плейлист 2','Спорт','Dacha')),got[:500])
     if category('Четвёртая'): t=texts(snap('names-one')); ok('a group of one playlist says nothing more','Г-канал' in t and 'Dacha' not in t,t[:300])
-    store('live_keys','OK=CHANNEL_LIST'); start(); category('Новости'); key(20,wait=1); key(23,wait=5); key(23,wait=7); key(23,wait=4); t=texts(snap('names-player')); say('player',t[:300]); store('live_keys','')
+    store('live_keys','OK=CHANNEL_LIST'); start(); category('Новости'); key(20,wait=1); key(23,wait=5); key(23,wait=7); key(23,wait=4); t=texts(snap('names-player')); ok('the list over the picture says the playlist too','Мой плейлист' in t and 'Спорт' in t,t[:300]); store('live_keys','')
 def bring():
     F=f'{D}/no_backup/engine/vlc-3.7.7-1-x86_64'; sh(f'mkdir -p {F}'); [adb('push',f'vlc/{x}',f'{F}/{x}') for x in ('libvlc.so','libvlcjni.so')]; own(f'{D}/no_backup'); sh(f'chmod 700 {D}/no_backup {D}/no_backup/engine {F}; chmod 400 {F}/*')
 def trans25():
     # from the list to the full picture and back, again and again: how long the place of the picture stays black
-    say('memory',sh('grep MemTotal /proc/meminfo'),'cores',sh('nproc'),sh(f'dumpsys package {P} | grep -m1 versionName')); fresh(U+'pl.m3u'); bring()
+    say('memory',sh('grep MemTotal /proc/meminfo'),'cores',sh('nproc'),sh(f'dumpsys package {P} | grep -m1 versionName')); 
+    # fifteen minutes without the seam of the minute-long pieces: at the seam the stream itself breaks off
+    for i in range(4): subprocess.run(['ffmpeg','-loglevel','error','-y','-stream_loop','14','-i',f'c{i}.ts','-c','copy','-f','mpegts',f'x{i}.ts'],cwd='w'); os.replace(f'w/x{i}.ts',f'w/c{i}.ts')
+    subprocess.run(['pkill','-f','server.py']); time.sleep(2); subprocess.Popen('LEN=900 nohup python3 server.py >> srv.log 2>&1 &',shell=True,cwd='w'); time.sleep(3)
+    fresh(U+'pl.m3u'); bring()
     for choice in ('VLC','SYSTEM'):
-        player(choice); full(); key(4,wait=6); snap('trans-'+choice); q=sh('ps -A | grep '+P).split(); say(choice,'libvlc in the memory',sh(f'grep -c libvlc.so /proc/{q[1]}/maps') if len(q)>1 else '-')
+        player(choice); full(); time.sleep(6); l=tolist(); time.sleep(5); snap('trans-'+choice); ok(choice+': on the list',l); q=sh('ps -A | grep '+P).split(); say(choice,'libvlc in the memory',sh(f'grep -c libvlc.so /proc/{q[1]}/maps') if len(q)>1 else '-')
         o=grab(lambda: time.sleep(5),8); m=np.zeros(o[0][1].shape[:2],np.uint8)
         for (_,a),(_,b) in zip(o,o[1:]): m|=(cv2.absdiff(a,b).max(axis=2)>24).astype(np.uint8)
         y,x=np.where(cv2.erode(m,np.ones((3,3),np.uint8))); R=(x.min(),y.min(),x.max(),y.max()) if len(x) else (640,60,1280,420); say(choice,'the window',R,'frames',len(o))
         ok(choice+': the window beside the list moves',len(x)>2000,len(x)); at=[]
         def go25():
-            for i in range(6): at.append(time.time()); key(23,wait=3.5); at.append(time.time()); key(4,wait=3.5)
-        o=grab(go25,75); runs=[]; cur=None
+            for i in range(5): at.append(time.time()); key(23,wait=8); at.append(time.time()); key(4,wait=4)
+        o=grab(go25,90); runs=[]; cur=None
         for i,(t,im) in enumerate(o):
             g=im[R[1]:R[3],R[0]:R[2]].max(axis=2); d=(g<30).mean()>.9
             if d and cur is None: cur=t; cv2.imwrite(f'out/trans-{choice}-dark{len(runs)}.jpg',cv2.resize(im,(640,360)))
             if not d and cur is not None: runs.append(round(t-cur)); cur=None
         if cur is not None: runs.append(round(o[-1][0]-cur))
-        for k in range(12): i=min(range(len(o)),key=lambda j: abs(o[j][0]-(k*3700+1500))); cv2.imwrite(f'out/trans-{choice}-{k:02d}.jpg',cv2.resize(o[i][1],(480,270)))
+        for k in range(12): i=min(range(len(o)),key=lambda j: abs(o[j][0]-(2000+k*6200+2500))); cv2.imwrite(f'out/trans-{choice}-{k:02d}.jpg',cv2.resize(o[i][1],(480,270)))
         say(choice,'frames',len(o),'black, ms',runs,'altogether',sum(runs)); ok(choice+': never black for half a second',max(runs or [0])<500,runs)
         if 'old' in sys.argv: say('old build')
 def six():
