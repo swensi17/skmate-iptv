@@ -1,0 +1,63 @@
+name: Плеер
+on:
+  push:
+    branches: [ desktop-player ]
+concurrency: { group: 'desktop-pleer-${{ github.ref }}', cancel-in-progress: true }
+permissions: { contents: read, actions: read }
+jobs:
+  ekrany:
+    name: Типы и тесты экранов
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          git init -q ui/web; cd ui/web; git fetch -q --depth 1 https://github.com/swensi17/skmate-iptv.git "$(cat ../WEB)"; git checkout -q FETCH_HEAD
+          for p in ../patches/*.patch; do git apply --whitespace=nowarn "$p"; done
+          cd web; npm ci --no-audit --no-fund; npm run typecheck; npx vitest run packages/player apps/tv/src/state
+  pleer:
+    name: ${{ matrix.where }}, ${{ matrix.part }}
+    runs-on: ${{ matrix.where == 'windows' && 'windows-latest' || 'ubuntu-24.04' }}
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { where: [ windows, x11, wayland, xwayland ], part: [ efir, obryv ] } }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      APP: ${{ matrix.where == 'windows' && 'app-windows-latest' || 'app-ubuntu-24.04' }}
+    steps:
+      - uses: actions/checkout@v7
+      # Программу собирает «Windows и Linux» на том же коммите: проверяется ровно она.
+      - name: Дождаться сборки
+        shell: bash
+        run: |
+          for i in $(seq 100); do
+            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA" --jq '[.workflow_runs[] | select(.path | endswith("/desktop.yml"))][0] | "\(.id) \(.status)"')
+            names=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/${run% *}/artifacts" --jq '.artifacts[].name' || true)
+            if grep -qx "$APP" <<< "$names"; then gh run download "${run% *}" -R "$GITHUB_REPOSITORY" -n "$APP" -D out; gh run download "${run% *}" -R "$GITHUB_REPOSITORY" -n ui -D ready; ls -la out; exit 0; fi
+            [ "${run#* }" = completed ] && { echo "сборка кончилась без $APP"; exit 1; }
+            sleep 10
+          done; exit 1
+      - name: Библиотеки
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq libmpv2 libwebkit2gtk-4.1-0 xvfb xauth xdotool imagemagick sway xwayland grim openbox dbus-x11 gdb fonts-noto-core python3-psutil python3-pil
+          chmod +x out/skmate-iptv
+      - name: Проверка
+        shell: bash
+        run: |
+          part=${{ matrix.part }}; ask="tools/check-player.py out/skmate-iptv vyhod ready/hd.ts $part"
+          case ${{ matrix.where }} in
+            windows) pip install -q psutil pillow; python tools/check-player.py out/skmate-iptv.exe vyhod ready/hd.ts $part;;
+            x11) dbus-run-session -- xvfb-run -a -s "-screen 0 1600x900x24 +extension GLX" bash -c "openbox & sleep 1; GDK_BACKEND=x11 python3 $ask";;
+            *) export XDG_RUNTIME_DIR=$(mktemp -d) WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1
+               x=${{ matrix.where == 'wayland' && 'disable' || 'enable' }}
+               printf "output HEADLESS-1 resolution 1600x900\ndefault_border none\nxwayland $x\nfor_window [all] floating enable, move absolute position 0 0\n" > sway.conf
+               (sway -c sway.conf > sway.log 2>&1 &) ; sleep 4
+               export WAYLAND_DISPLAY=wayland-1 SWAYSOCK=$(ls $XDG_RUNTIME_DIR/sway-ipc.*); unset DISPLAY
+               [ $x = enable ] && export DISPLAY=:0
+               dbus-run-session -- python3 $ask;;
+          esac
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: 'pleer-${{ matrix.where }}-${{ matrix.part }}', path: vyhod, retention-days: 7 }

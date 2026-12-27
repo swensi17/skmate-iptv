@@ -2,6 +2,8 @@
 use skmate_player::{Player, surface};
 use skmate_types::{journal::note, player::{Ask, Event, News, Place}};
 use std::sync::{Arc, Mutex};
+#[cfg(windows)]
+use tauri::WindowEvent;
 use tauri::{Builder, WebviewWindow, Wry};
 
 pub const BRIDGE: &str = include_str!("../../ui/bridge/player.js");
@@ -9,7 +11,7 @@ pub const BRIDGE: &str = include_str!("../../ui/bridge/player.js");
 struct Live {
     player: Arc<Player>,
     #[cfg(windows)]
-    surface: surface::Surface,
+    surface: Arc<surface::Surface>,
 }
 /// Плеер заводится с первым каналом: без него запуск быстрее и памяти меньше.
 #[derive(Default)]
@@ -31,7 +33,7 @@ fn tell(window: &WebviewWindow, e: &Event) {
         crate::check::mark("player", &format!("{e:?}"));
     }
     if let News::Failed { why } = &e.news {
-        note("player", why);
+        note("player", &format!("failed {why}"));
     }
     if let Ok(json) = serde_json::to_string(e) {
         let _ = window.eval(format!("window.skmateMpv?.hear({json})"));
@@ -47,7 +49,13 @@ fn start(window: &WebviewWindow) -> Result<Live, String> {
     let top = window.hwnd().map_err(|e| e.to_string())?.0 as isize;
     let (tx, rx) = std::sync::mpsc::channel();
     window.run_on_main_thread(move || drop(tx.send(surface::Surface::new(top)))).map_err(|e| e.to_string())?;
-    let surface = rx.recv().map_err(|e| e.to_string())??;
+    let surface = Arc::new(rx.recv().map_err(|e| e.to_string())??);
+    let follow = surface.clone();
+    window.on_window_event(move |e| {
+        if matches!(e, WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. }) {
+            follow.follow();
+        }
+    });
     let w = window.clone();
     let player = Player::new(&refs(&surface.options()), move |e| tell(&w, &e))?;
     Ok(Live { player: Arc::new(player), surface })
@@ -67,12 +75,13 @@ fn start(window: &WebviewWindow) -> Result<Live, String> {
 #[cfg(windows)]
 fn put(live: &Live, _: &WebviewWindow, place: Place) -> Result<(), String> {
     live.surface.place(place);
-    Ok(())
+    live.player.ask(Ask::Place { place })
 }
 
 #[cfg(target_os = "linux")]
-fn put(_: &Live, window: &WebviewWindow, place: Place) -> Result<(), String> {
-    window.run_on_main_thread(move || surface::place(place)).map_err(|e| e.to_string())
+fn put(live: &Live, window: &WebviewWindow, place: Place) -> Result<(), String> {
+    window.run_on_main_thread(move || surface::place(place)).map_err(|e| e.to_string())?;
+    live.player.ask(Ask::Place { place })
 }
 
 #[tauri::command]
@@ -105,5 +114,12 @@ pub async fn player_ask(ask: Ask, window: WebviewWindow, slot: tauri::State<'_, 
     if let Ask::Place { place } = ask {
         return put(live, &window, place);
     }
-    live.player.ask(ask)
+    #[cfg(feature = "check")]
+    let report = matches!(ask, Ask::Volume { .. } | Ask::Mute { .. } | Ask::Pause { .. });
+    live.player.ask(ask)?;
+    #[cfg(feature = "check")]
+    if report {
+        crate::check::mark("report", &live.player.report());
+    }
+    Ok(())
 }

@@ -29,6 +29,8 @@ struct RawEnd {
     reason: c_int,
     error: c_int,
     entry: i64,
+    /// Чем заменён адрес, который оказался списком.
+    instead: i64,
 }
 #[repr(C)]
 struct Node {
@@ -86,6 +88,8 @@ pub enum MpvEvent {
     Start { entry: i64 },
     /// `failed`: почему не открылось; без него поток доиграл сам.
     End { entry: i64, stopped: bool, failed: Option<String> },
+    /// Адрес оказался списком: дальше играет запись `to`.
+    Moved { entry: i64, to: i64 },
     Loaded,
     /// Первый кадр после открытия или перемотки.
     Restart,
@@ -222,9 +226,12 @@ impl Mpv {
                 6 => MpvEvent::Start { entry: *(e.data as *const i64) },
                 7 => {
                     let end = &*(e.data as *const RawEnd);
-                    // 0 доиграл, 2 остановили, 3 выход, 4 ошибка, 5 перенаправление
+                    if end.reason == 5 {
+                        return MpvEvent::Moved { entry: end.entry, to: end.instead };
+                    }
+                    // 0 доиграл, 2 остановили, 3 выход, 4 ошибка
                     let failed = (end.reason == 4).then(|| self.why(end.error));
-                    MpvEvent::End { entry: end.entry, stopped: matches!(end.reason, 2 | 3 | 5), failed }
+                    MpvEvent::End { entry: end.entry, stopped: matches!(end.reason, 2 | 3), failed }
                 }
                 8 => MpvEvent::Loaded,
                 21 => MpvEvent::Restart,
