@@ -14,6 +14,9 @@ name: Release
 #                                   take 64-bit apps only. The name matters: installed versions update with the first
 #                                   APK, in the order of names, that says neither x86_64 nor arm64 (up to 2.4.2: not
 #                                   x86_64), so this one says arm64 and comes after SkMate-IPTV-v*.
+#   SkMate-IPTV-vX.Y.Z-tv-android6.apk  armeabi-v7a for Android 6 (minSdk 23, signatures v1 and v2). By name after
+#                                   -arm.apk, for the same reason: installed versions must go on taking that one.
+#   SkMate-TV-Android6.apk          copy of it under a fixed name
 #   SHA256SUMS.txt                  sha256 of every file above
 #   mapping-vX.Y.Z.txt              R8 mapping, to read crash stack traces
 on:
@@ -92,6 +95,22 @@ jobs:
           chmod +x ./gradlew
           ./gradlew :app:assembleStandardRelease :app:assembleArm64Release :app:assembleX86_64Release --stacktrace
 
+      # The same code once more with a lower floor. The first three files are put aside before: this one is built
+      # in the place of the arm one.
+      - name: Build the signed APK for Android 6
+        env:
+          VERSION_NAME: ${{ steps.ver.outputs.name }}
+          VERSION_CODE: ${{ steps.ver.outputs.code }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          SKMATE_TMDB_KEY: ${{ secrets.SKMATE_TMDB_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p built
+          cp -r app/build/outputs/apk app/build/outputs/mapping built/
+          ./gradlew :app:assembleStandardRelease -Pskmate.minSdk=23 --stacktrace
+
       - name: Verify signatures and package
         env:
           NAME: ${{ steps.ver.outputs.name }}
@@ -100,14 +119,21 @@ jobs:
           set -euo pipefail
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n1)
           mkdir -p dist
-          ARM=$(ls app/build/outputs/apk/standard/release/*.apk | head -n1)
-          X86=$(ls app/build/outputs/apk/x86_64/release/*.apk | head -n1)
-          ARM64=$(ls app/build/outputs/apk/arm64/release/*.apk | head -n1)
+          ARM=$(ls built/apk/standard/release/*.apk | head -n1)
+          X86=$(ls built/apk/x86_64/release/*.apk | head -n1)
+          ARM64=$(ls built/apk/arm64/release/*.apk | head -n1)
+          SIX=$(ls app/build/outputs/apk/standard/release/*.apk | head -n1)
           cp "$ARM" "dist/SkMate-IPTV-v$NAME-arm.apk"
           cp "$X86" "dist/SkMate-IPTV-v$NAME-x86_64.apk"
           cp "$ARM64" "dist/SkMate-IPTV-v$NAME-arm64.apk"
           cp "$ARM" "dist/SkMate-IPTV.apk"
           cp "$ARM64" "dist/SkMate-Phone-arm64.apk"
+          cp "$SIX" "dist/SkMate-IPTV-v$NAME-tv-android6.apk"
+          cp "$SIX" "dist/SkMate-TV-Android6.apk"
+          # Android 6 reads the v1 signature alone, and the floor must be the lowered one in this file only.
+          "$BT/apksigner" verify --min-sdk-version 23 --max-sdk-version 23 "$SIX"
+          floor() { "$BT/aapt2" dump badging "$1" | grep -oE "^(minS|s)dkVersion:'[0-9]+'" | grep -oE "[0-9]+"; }
+          [ "$(floor "$SIX")" = 23 ] && [ "$(floor "$ARM")" = 24 ] || { echo "::error::wrong minSdk"; exit 1; }
           for apk in dist/*.apk; do
             # "Signer #1 certificate SHA-256 digest:" or, in newer build-tools, "V2 Signer: certificate SHA-256 digest:"
             CERT=$("$BT/apksigner" verify --print-certs "$apk" | sed -n 's/^.*certificate SHA-256 digest: //p' | head -n1)
@@ -117,8 +143,9 @@ jobs:
             fi
           done
           (cd dist && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt)
-          MAP=app/build/outputs/mapping/standardRelease/mapping.txt
+          MAP=built/mapping/standardRelease/mapping.txt
           [ -f "$MAP" ] && cp "$MAP" "dist/mapping-v$NAME.txt" || true
+          cp app/build/outputs/mapping/standardRelease/mapping.txt "dist/mapping-v$NAME-android6.txt" || true
 
       - name: Release notes from CHANGELOG.md
         run: |
@@ -155,6 +182,7 @@ jobs:
           # Uploaded last on purpose: builds up to 2.4.2 update with the first non-x86 APK of the release,
           # and that has to be the arm one, which installs on every TV.
           gh release upload "$TAG" "dist/SkMate-IPTV-v$NAME-arm64.apk" dist/SkMate-Phone-arm64.apk --clobber
+          gh release upload "$TAG" "dist/SkMate-IPTV-v$NAME-tv-android6.apk" dist/SkMate-TV-Android6.apk --clobber
 
       # The README's badges live in the repository (docs/badges): GitHub shows outside badge pictures broken. The
       # version and the download count are drawn again here, after each release, and land on main by themselves.

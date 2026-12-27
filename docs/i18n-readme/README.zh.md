@@ -250,6 +250,7 @@ Android TV、Google TV、Fire TV、三星和 LG。频道、节目单和画面同
 | 设备 | 系统 | 文件 |
 |---|---|---|
 | Android TV、Google TV 电视和盒子 | Android 7.0 及以上 | [APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
+| Android 6 电视和盒子 | Android 6.0 | [Android 6 版 APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-TV-Android6.apk) |
 | 手机和平板 | Android 7.0 及以上，64 位 | [手机版 APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk) |
 | Amazon Fire TV | Fire OS 6 及以上 | [同一 APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
 | 三星智能电视 | Tizen 2.4 及以上（2016 年及以后的型号） | [.wgt](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt) |
