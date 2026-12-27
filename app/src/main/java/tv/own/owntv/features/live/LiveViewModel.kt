@@ -1034,6 +1034,10 @@ class LiveViewModel(
     /** Folder id → every same-named category of the active playlists it stands for (only groups of 2+). */
     private val mergedFolders = MutableStateFlow<Map<Long, List<Long>>>(emptyMap())
 
+    /** The open list may hold channels of several playlists: any but a group that only one of them has. */
+    val manyPlaylists: StateFlow<Boolean> = combine(selectedKey, mergedFolders) { key, merged -> key !is LiveKey.Folder || key.id in merged }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
     private fun folderIds(id: Long): List<Long> = mergedFolders.value[id] ?: listOf(id)
 
     val railItems: StateFlow<List<LiveRailItem>> = ctx

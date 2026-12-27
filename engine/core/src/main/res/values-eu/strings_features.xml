@@ -159,11 +159,10 @@
     <string name="update_now">Eguneratu orain</string>
     <string name="update_try_again">Saiatu berriro</string>
     <string name="update_failed_check">Ezin izan dira eguneraketak bilatu.</string>
-    <string name="update_failed_check_http">Eguneraketa-zerbitzariak HTTP <xliff:g id="code">%1$s</xliff:g> itzuli du bilatzean.</string>
+    <string name="update_server_busy">Eguneraketa-zerbitzaria lanpetuta dago, saiatu geroago</string>
     <string name="update_no_compatible_apk">Ez da gailu honetarako eguneraketa-paketerik aurkitu bertsioan.</string>
     <string name="update_invalid_release_response">Eguneraketa-zerbitzariak bertsio-azalpen baliogabea itzuli du.</string>
     <string name="update_failed_download">Ezin izan da eguneraketa deskargatu sareko eskaerak huts egin duelako.</string>
-    <string name="update_failed_download_http">Eguneraketaren deskargak HTTP <xliff:g id="code">%1$s</xliff:g> itzuli du.</string>
     <string name="update_empty_download">Eguneraketa-zerbitzariak APK huts bat itzuli du.</string>
     <string name="update_install_failed">Sistemaren instalatzaileak ezin izan du deskargatutako eguneraketa ireki.</string>
     <string name="update_not_enough_space">Ez dago biltegiratze libre nahikorik eguneraketarako. Askatu gutxi gorabehera <xliff:g id="size">%1$s</xliff:g> eta saiatu berriro.</string>

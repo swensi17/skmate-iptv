@@ -443,6 +443,16 @@ class CompanionController(
         _payloads.tryEmit(payload)
     }
 
+    /** A playlist copied on this TV, handed on like the page's own; false when its text could not be kept. */
+    fun deliver(found: ClipboardPlaylist): Boolean {
+        val address = when (found) {
+            is ClipboardPlaylist.Link -> found.url
+            is ClipboardPlaylist.Text -> savePlaylistText(found.content) ?: return false
+        }
+        deliver(CompanionPayload(type = tv.own.owntv.core.model.SourceType.M3U, server = address))
+        return true
+    }
+
     /** Clears [lastPayload] after the Manual Add Source form consumed it for pre-fill. */
     fun consumePayload() {
         _lastPayload.value = null

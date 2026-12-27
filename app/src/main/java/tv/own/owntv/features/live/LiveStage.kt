@@ -254,7 +254,21 @@ internal fun LiveStageRow(
                 val markRoom = if (playing || watched) corner.nameRoom else 0
                 val nameRoom = archiveTag?.let { archiveTagRoom(it, ROW_NAME_END - markRoom) } ?: 0.mpx
                 Box(Modifier.padding(end = nameRoom)) {
-                    rowName(type, textScale, name.name, focused)
+                    val from = mark?.takeIf { tvBox && trailing == null }
+                    if (from == null) rowName(type, textScale, name.name, focused)
+                    else Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.mpx),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.weight(1f, fill = false)) { rowName(type, textScale, name.name, focused) }
+                        // TV-box look: the playlist after the name, in plain grey.
+                        Text(
+                            from.name, style = stageText((ROW_FROM_TEXT * textScale).toInt(), 500),
+                            color = if (focused) StageColors.FxLine else StageColors.Dim,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.widthIn(max = PLAYLIST_NAME_WIDTH.mpx),
+                        )
+                    }
                 }
                 val title = now?.title ?: nowTitle
                 if (title != null && showProgramme) {
@@ -1426,6 +1440,9 @@ private fun rowName(type: ChannelRowType, scale: Float, text: String, focused: B
         maxLines = 1, overflow = marqueeOverflow(focused), modifier = Modifier.focusMarquee(focused),
     )
 }
+
+/** The playlist's name after a channel's own in the TV-box look. */
+private const val ROW_FROM_TEXT = 15
 
 /** The search field's side room on the TV-box strip, where the strip itself has none. */
 private const val EDGE_SEARCH_SIDE = 28

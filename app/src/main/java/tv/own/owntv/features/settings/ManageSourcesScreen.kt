@@ -1,7 +1,6 @@
 package tv.own.owntv.features.settings
 
 import tv.own.owntv.core.companion.CompanionController
-import tv.own.owntv.core.companion.ClipboardPlaylist
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.widthIn
 import tv.own.owntv.features.shell.overMiniPlayer
@@ -204,11 +203,7 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     null, AddMode.REMOTE -> {
                         AddSourceChooserScreen(
                             onClipboard = { found ->
-                                when (found) {
-                                    is ClipboardPlaylist.Link -> vm.addM3u(defaultPlaylistName, found.url)
-                                    is ClipboardPlaylist.Text ->
-                                        companion.savePlaylistText(found.content)?.let { vm.addM3u(defaultPlaylistName, it) }
-                                }
+                                if (companion.deliver(found)) addMode = AddMode.MANUAL
                             },
                             onRemote = { addMode = AddMode.REMOTE },
                             onManual = { addMode = AddMode.MANUAL },

@@ -129,11 +129,10 @@
     <string name="update_now">التحديث الآن</string>
     <string name="update_try_again">إعادة المحاولة</string>
     <string name="update_failed_check">تعذّر التحقق من وجود تحديثات.</string>
-    <string name="update_failed_check_http">استجاب خادم التحديث برمز HTTP <xliff:g id="code">%1$s</xliff:g> أثناء التحقق.</string>
+    <string name="update_server_busy">خادم التحديثات مشغول، حاول لاحقًا</string>
     <string name="update_no_compatible_apk">لم يُعثر في الإصدار على حزمة تحديث متوافقة مع هذا الجهاز.</string>
     <string name="update_invalid_release_response">أعاد خادم التحديث وصف إصدار غير صالح.</string>
     <string name="update_failed_download">تعذّر تنزيل التحديث بسبب فشل طلب الشبكة.</string>
-    <string name="update_failed_download_http">استجاب تنزيل التحديث برمز HTTP <xliff:g id="code">%1$s</xliff:g>.</string>
     <string name="update_empty_download">أعاد خادم التحديث ملف APK فارغًا.</string>
     <string name="update_install_failed">تعذّر على مثبّت النظام فتح التحديث الذي تم تنزيله.</string>
     <string name="update_not_enough_space">لا توجد مساحة تخزين كافية للتحديث. أفرِغ نحو <xliff:g id="size">%1$s</xliff:g> ثم أعد المحاولة.</string>
