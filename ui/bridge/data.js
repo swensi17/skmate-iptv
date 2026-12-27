@@ -66,3 +66,48 @@ window.fetch = async (input, init) => {
     return answer;
   } catch (e) { done(); throw e; }
 };
+
+// Вторая копия localStorage в файле программы: движок пишет свою на диск с опозданием до минуты (`crates/data/src/keep.rs`).
+{
+  const N = "desk.n", store = localStorage, proto = Storage.prototype;
+  const { setItem, removeItem, clear } = proto;
+  const dirty = new Set();
+  let n = Number(store.getItem(N)) || 0, timer = 0, busy = false;
+
+  const flush = async () => {
+    clearTimeout(timer); timer = 0;
+    if (busy || !dirty.size) return;
+    const keys = [...dirty], set = {};
+    dirty.clear(); busy = true;
+    // Строку с половиной символа JSON программы не примет, такую хранит только движок.
+    for (const k of keys) { const v = store.getItem(k); if (v === null || !/\p{Surrogate}/u.test(v)) set[k] = v; }
+    n++;
+    try { setItem.call(store, N, String(n)); } catch { /* места нет: номер останется в файле */ }
+    try { await window.skmateHost.ask("data_keep", { change: { n, set } }); } catch { keys.forEach((k) => dirty.add(k)); }
+    busy = false;
+    if (dirty.size) later(1000);
+  };
+  const later = (ms = 200) => { timer ||= setTimeout(flush, ms); };
+  const touch = (k) => { if (k !== N) { dirty.add(k); later(); } };
+
+  try {
+    const ask = new XMLHttpRequest();
+    ask.open("GET", `${base}kept?${n}`, false); ask.send();
+    const kept = JSON.parse(ask.responseText);
+    const keys = new Set([...Object.keys(kept.set), ...Object.keys(store)]); keys.delete(N);
+    const newer = kept.n > n;
+    // Сначала удалить, потом писать: иначе может не хватить места.
+    if (newer) for (const k of keys) if (!(k in kept.set)) removeItem.call(store, k);
+    for (const k of keys) {
+      const v = kept.set[k] ?? null;
+      if (v === store.getItem(k)) continue;
+      if (newer) { if (v !== null) setItem.call(store, k, v); } else touch(k);
+    }
+    if (newer) setItem.call(store, N, String(n = kept.n));
+  } catch (e) { console.warn("вторая копия хранилища", e); }
+
+  proto.setItem = function (k, v) { const old = this === store ? store.getItem(k) : null; setItem.call(this, k, v); if (this === store && old !== String(v)) touch(String(k)); };
+  proto.removeItem = function (k) { const had = this === store && store.getItem(k) !== null; removeItem.call(this, k); if (had) touch(String(k)); };
+  proto.clear = function () { const keys = this === store ? Object.keys(store) : []; clear.call(this); keys.forEach(touch); };
+  addEventListener("pagehide", flush);
+}

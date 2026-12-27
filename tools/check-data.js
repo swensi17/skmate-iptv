@@ -89,11 +89,12 @@
     await until("каналы из файла", () => row("Из файла 1")); mark("file", text().slice(0, 160));
   }
   const same = (was, now) => JSON.stringify(was) === JSON.stringify(now);
-  /** Запуск 1 после закрытия окна, 2 после вылета программы: на месте должно быть всё. */
+  /** После закрытия окна, вылета, отключения питания и потери localStorage на месте должно быть всё. */
   async function again(run, before) {
+    const after = ["", "закрытия", "вылета", "отключения питания", "потери localStorage"][run];
     await until("каналы после перезапуска", () => row("Из файла 1"), 60000);
-    const now = kept(); mark("kept", now); must(same(before, now), `после ${run === 1 ? "закрытия" : "вылета"} было ${JSON.stringify(before)}, стало ${JSON.stringify(now)}`);
-    await shot(run === 1 ? "after-close" : "after-crash");
+    const now = kept(); mark("kept", now); must(same(before, now), `после ${after} было ${JSON.stringify(before)}, стало ${JSON.stringify(now)}`);
+    await shot(`after-${run}`); if (run === 4) return;
     if (run === 1) {
       // Прежние плейлисты открываются без сервера: их копия лежит в программе.
       await sheet("sheet-sources", "row-tab_SOURCES", `pl-${lists()[0].id}`, "act-0"); await home();
@@ -103,18 +104,12 @@
     const was = store("skmate.settings.v1").showNumbers;
     await sheet("sheet-layout", "row-vp_channel_numbers"); await until("настройка", () => store("skmate.settings.v1").showNumbers === !was); await home();
   }
-  /** Питание пропало сразу после правки: старое обязано уцелеть, последняя правка может не успеть. */
-  async function power(run, before) {
-    await until("каналы после отключения питания", () => row("Из файла 1"), 60000);
-    const now = kept(); mark("kept", now); mark("last", run === 3 ? "правка дошла" : "правка последних секунд пропала");
-    must(same({ ...before, numbers: 0 }, { ...now, numbers: 0 }), `после отключения питания было ${JSON.stringify(before)}, стало ${JSON.stringify(now)}`); await shot("after-power");
-  }
   (async () => {
     while (!document.body) await sleep(15);
     setInterval(() => at("tgw-ok")?.click(), 200); // приглашение в Telegram всплывает само
     const [step, before] = (localStorage.getItem(STEP) ?? "0|").split(/\|(.*)/s); mark("step", step);
     const run = window.__run, was = before && JSON.parse(before);
-    if (run === 0) await first(); else if (run < 3) { must(+step === run, `запуск ${run}, а сохранён шаг ${step}`); await again(run, was); } else await power(+step, was);
+    if (run === 0) await first(); else { must(+step === run, `запуск ${run}, а сохранён шаг ${step}`); await again(run, was); }
     localStorage.setItem(STEP, `${+step + 1}|${JSON.stringify(kept())}`); mark("saved", kept());
     await sleep(1000); mark("done");
   })().catch((e) => mark("error", `${e?.message ?? e} ${e?.stack ?? ""}`));

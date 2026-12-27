@@ -1,16 +1,53 @@
 //! Страница ↔ `skmate-data`. Адреса провайдеров страница открывает через свою схему `net` (см. `ui/bridge/data.js`).
 use percent_encoding::percent_decode_str;
-use skmate_data::net::{self, Block, Head, Request};
-use skmate_types::{Fail, journal::note};
-use tauri::{Builder, Wry, http};
+use skmate_data::{
+    keep::{Change, Keep},
+    net::{self, Block, Head, Request},
+};
+use skmate_types::{Fail, journal::note, paths::Paths};
+use std::sync::OnceLock;
+use tauri::{Builder, Manager, State, Wry, http};
 
 pub const BRIDGE: &str = include_str!("../../ui/bridge/data.js");
 
 pub fn register(b: Builder<Wry>) -> Builder<Wry> {
-    b.register_asynchronous_uri_scheme_protocol("net", |_, ask, answer| {
+    b.register_asynchronous_uri_scheme_protocol("net", |app, ask, answer| {
         let what = ask.uri().path().trim_matches('/').to_owned();
+        // Страница ждёт этого ответа до своего первого кода: см. `ui/bridge/data.js`.
+        if what == "kept" {
+            return answer.respond(kept(&app.app_handle().state::<Paths>(), ask.uri().query()));
+        }
         let query = percent_decode_str(ask.uri().query().unwrap_or_default()).decode_utf8_lossy().into_owned();
         tauri::async_runtime::spawn(async move { answer.respond(reply(&what, &query).await) });
+    })
+}
+
+fn keep(paths: &Paths) -> &'static Keep {
+    static KEEP: OnceLock<Keep> = OnceLock::new();
+    KEEP.get_or_init(|| Keep::new(paths.data.join("keep.log")))
+}
+
+/// `kept?{номер правки у страницы}`: вторая копия хранилища.
+fn kept(paths: &Paths, page: Option<&str>) -> http::Response<Vec<u8>> {
+    let all = keep(paths).read();
+    let page = page.and_then(|q| q.parse().ok()).unwrap_or(0);
+    if all.n > page {
+        note("storage", &format!("page is at {page}, restored {}", all.n));
+    }
+    http::Response::builder()
+        .header("Content-Type", "application/json; charset=utf-8")
+        .header("Access-Control-Allow-Origin", "*")
+        .header("Cache-Control", "no-store")
+        .body(serde_json::to_vec(&all).unwrap_or_default())
+        .unwrap_or_default()
+}
+
+/// Правка хранилища страницы. Ответ приходит, когда она уже на диске.
+#[tauri::command]
+pub async fn data_keep(change: Change, paths: State<'_, Paths>) -> Result<(), String> {
+    keep(&paths).write(&change).map_err(|e| {
+        note("storage", &format!("keep: {e}"));
+        e.to_string()
     })
 }
 
