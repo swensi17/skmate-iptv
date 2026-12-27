@@ -11,9 +11,12 @@ pub mod surface;
 
 pub use player::Player;
 
+/// Слева, сверху, ширина, высота.
+type Dots = (i32, i32, i32, i32);
+
 /// Место картинки в точках окна шириной `width`: левый верхний угол и размер. Округляется наружу: страница закрывает
 /// лишнее, а щель между ними была бы видна.
-fn pixels(p: skmate_types::player::Place, width: i32) -> (i32, i32, i32, i32) {
+fn pixels(p: skmate_types::player::Place, width: i32) -> Dots {
     let at = |v: f64| v * f64::from(width);
     // Доли от страницы приходят с погрешностью, целое число точек не должно от неё вырасти.
     let (low, high) = (|v: f64| (at(v) + 0.02).floor() as i32, |v: f64| (at(v) - 0.02).ceil() as i32);

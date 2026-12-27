@@ -1,6 +1,6 @@
 //! Окно mpv внутри окна WebView2, ниже страницы: она прозрачна там, где стоит картинка. Рисует и выводит кадры сам mpv
 //! через D3D11, поэтому декодирует видеокарта и копий через память нет.
-use crate::pixels;
+use crate::{Dots, pixels};
 use skmate_types::player::Place;
 use std::sync::Mutex;
 use windows::Win32::{
@@ -17,7 +17,7 @@ pub struct Surface {
     top: isize,
     video: isize,
     /// Место и точки, в которых картинка уже стоит.
-    last: Mutex<(Option<Place>, (i32, i32, i32, i32))>,
+    last: Mutex<(Option<Place>, Dots)>,
 }
 
 unsafe extern "system" fn proc(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRESULT {
