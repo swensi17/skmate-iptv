@@ -1,7 +1,7 @@
 import { knowSegment, liveLagKnown, measureLiveLag } from "../state/liveLag";
 import { note } from "../state/journal";
 import { freshAddress } from "../state/followList";
-import { approachStep, behindAt, freshTick, openedAt, REACH_MARGIN_S, archiveSeekTarget, archiveStepSec, fracIn, heldZapDue, HOLD_GAP_MS, holdStepSec, liveRewindStepOf, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
+import { approachStep, behindAt, freshTick, openedAt, REACH_MARGIN_S, archiveSeekTarget, archiveStepSec, fracIn, heldZapDue, HOLD_GAP_MS, holdStepSec, liveRewindStepOf, leftProgramme, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
 import { keepArchivePlace, INSIDE_WAIT_MS, insidePiece, sameAddress, SCRUB_FROM } from "../state/archiveResume";
 import { leftArchive, programmeAt, recordedAt, scrubUrl } from "../state/leftArchive";
 import { SeekTimeline } from "./SeekTimeline";
@@ -1186,18 +1186,18 @@ export function PlayerView(p: Props) {
   const filmPos = film !== null ? (filmRun ? filmRun.to : drag !== null ? drag * film : Math.min(film, video.current?.currentTime ?? 0)) : 0;
   const filmTime = film !== null ? `${hms(filmPos * 1000)} / ${hms(film * 1000)}` : null;
   const progress = film !== null ? filmPos / film : cur ? Math.max(0, Math.min(1, (watching - cur.start) / Math.max(1, cur.stop - cur.start))) : 1;
-  // Seeking through an archive the bar spans a few hours, not one programme: a mark where each programme starts, and
+  // The bar is the programme being watched. A rewind past its edge shows a few hours: a mark where each programme starts, and
   // over the dot, while it moves, the programme it is on with its poster (the one already looked up for the info).
   const reachMs = Math.max(0, (channel.catchupDays ?? 0) * 86_400_000);
   const windowed = step === "seek" && canScrub && programmes.length > 0;
-  const span = windowed ? seekSpan(watching, tick, reachMs) : null;
+  const span = windowed && (!cur || (!!run && leftProgramme(programmes, run.base, watching))) ? seekSpan(watching, tick, reachMs) : null;
   const spanKey = span ? Math.round(span.from / 30_000) : 0;
   const marks = useMemo(() => (span ? programmeMarks(programmes, span.from, span.to) : []), [programmes, spanKey, !!span]);
   spanRef.current = span;
   const bar = { dot: span ? fracIn(watching, span.from, span.to) : progress, marks };
   const moving = !!run && Date.now() - runAt.current <= SEEK_RUN_SHOW_MS + 100;
   const counter = filmRun ? t("tbSeekCounter", { d: signed(Math.round(filmRun.to - filmRun.from)), t: hms(filmRun.to * 1000) }) : moving && run ? t("tbSeekCounter", { d: signed(Math.round(run.moved)), t: clockSec(watching) }) : null;
-  const peek = moving && counter && span && cur
+  const peek = moving && counter && windowed && cur
     ? { title: cur.title, range: t("tbRange", { a: clock(cur.start), b: clock(cur.stop) }), counter, posterUrl: settings.seekPosters ? art?.posterUrl ?? null : null }
     : null;
   const transportKey = (x: (typeof transport)[number]) => (

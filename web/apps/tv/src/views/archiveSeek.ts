@@ -107,6 +107,15 @@ export function seekWindow(watching: number, now: number, reachMs: number, span 
   return { from, to: from + w };
 }
 
+/**
+ * Whether the rewind that began at [from] has left the programme it began in: only then does the bar show the
+ * programmes beside it. Until then, and once the presses are over, it is the one programme, as in the info (#5544).
+ */
+export function leftProgramme(list: ReadonlyArray<{ start: number; stop: number }>, from: number, watching: number): boolean {
+  const home = list.find((x) => from >= x.start && from < x.stop);
+  return !home || watching < home.start || watching >= home.stop;
+}
+
 /** Where on [from, to] a value lies, 0..1. */
 export const fracIn = (t: number, from: number, to: number): number => Math.max(0, Math.min(1, (t - from) / Math.max(1, to - from)));
 
