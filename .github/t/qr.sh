@@ -1,6 +1,7 @@
 # qr.sh: окно «с телефона» при выключенном интернете. Телефон это Chrome на раннере, адрес он берёт из QR на снимке экрана
 set -u; P=uz.skmate.iptv; mkdir -p out; n=0; bad=0
-dump(){ adb shell rm -f /sdcard/u.xml; timeout 20 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out cat /sdcard/u.xml > u.xml 2>/dev/null; grep -q '<node' u.xml || python3 .github/t/ocr.py; grep -oE '(text|content-desc)="[^"]+"' u.xml | cut -d'"' -f2 | sort -u; }
+OCR=0
+dump(){ if [ $OCR = 1 ]; then python3 .github/t/ocr.py; grep -oE 'text="[^"]+"' u.xml | cut -d'"' -f2; return; fi; adb shell rm -f /sdcard/u.xml; timeout 20 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out cat /sdcard/u.xml > u.xml 2>/dev/null; grep -q '<node' u.xml || python3 .github/t/ocr.py; grep -oE '(text|content-desc)="[^"]+"' u.xml | cut -d'"' -f2 | sort -u; }
 shot(){ n=$((n+1)); adb exec-out screencap -p > out/$(printf %02d $n)-$1.png; }
 k(){ for x in "$@"; do adb shell input keyevent $x; sleep 0.6; done; }
 until_(){ local what=$1 re=$2 t=${3:-8}; for i in $(seq $t); do dump > u.txt; grep -qE "$re" u.txt && { echo "  ok   $what"; shot "$what"; return 0; }; sleep 1; done; bad=$((bad+1)); echo "  FAIL $what | $(head -c 500 u.txt | tr '\n' '|')"; shot "FAIL-$what"; return 1; }
@@ -55,22 +56,25 @@ sleep 1; shut "после отправки"; SECRETS="$OLD $KEY parol1"
 adb shell 'iptables -I OUTPUT -p tcp -d 10.0.2.2 --dport 8000 -j ACCEPT'
 mkdir -p www; printf '#EXTM3U\n#EXTINF:-1 group-title="Все",Канал 1\nhttp://10.0.2.2:8000/1.ts\n#EXTINF:-1 group-title="Все",Канал 2\nhttp://10.0.2.2:8000/2.ts\n' > www/pl.m3u; (cd www; nohup python3 -m http.server 8000 >/dev/null 2>&1 &)
 tap 'Начать импорт|Start import'; sleep 2; dump | grep -qE 'Начать импорт' && k 20 20 20 20 23; sleep 8; shot imported; tap '^Продолжить|^Continue'; sleep 4; popups; until_ skmate 'Канал 1' 20; adb exec-out "cat /data/data/$P/databases/*" | grep -aq 'Тест QR' && ok 'имя с телефона' || no 'имя с телефона'
-page(){ local re=$1; for t in 1 2 3; do gear; for i in 1 2 3 4 5 6; do dump > u.txt; grep -qE 'Отправить копию на другое' u.txt && { tap "$re"; return 0; }; grep -qE 'Резервн' u.txt && tap 'Резервн' || k 20 20 20; done; shot settings; adb shell am force-stop $P; start; sleep 8; done; no "нет страницы копии"; }
+# Страницы настроек лежат в окне поверх, uiautomator отдаёт то, что под ним: читаем снимок экрана
+page(){ local re=$1; for t in 1 2 3; do OCR=1; dump > u.txt; grep -qE "$re" u.txt || { OCR=0; gear; OCR=1; }
+  for i in $(seq 10); do dump > u.txt; grep -qE "$re" u.txt && { shot backup-page; tap "$re"; return 0; }; grep -qE 'Резервн' u.txt && tap 'Резервн' || k 20 20 20; done
+  shot settings; adb shell am force-stop $P; start; sleep 8; done; no "нет страницы копии"; }
 # Сохранить копию на телефон
-page 'Отправить копию на другое'; for i in $(seq 8); do dump > u.txt; grep -q 'тому же Wi-Fi' u.txt && break; grep -qE 'Подготовить без' u.txt && tap 'Подготовить без' || tap '^Продолжить'; sleep 1; done
+page 'Отправить копию на другое'; for i in $(seq 8); do dump > u.txt; grep -q 'тому же Wi-Fi' u.txt && break; grep -qE 'Подготовить без' u.txt && tap 'Подготовить без' || tap 'Продолжить'; shot save-step; sleep 1; done
 until_ save-window 'тому же Wi-Fi' 20; qr && ok "QR копии" || no "QR копии не читается"; way; SECRETS="$SECRETS $KEY"
 is "копия без ключа" "$(code -X POST http://$HP/take)" 403
 node .github/t/phone.mjs take "$URL" out/save copy.own && ok "копия скачана" || no "копия не скачана"
-tap '^Готово|^Done'; sleep 2; shut "после сохранения"
+tap 'Готово|Done'; sleep 2; shut "после сохранения"
 # Восстановить её же с телефона, сначала подбирая PIN
 page 'Восстановить с другого'; until_ restore-window 'тому же Wi-Fi' 20; qr && ok "QR восстановления" || no "QR восстановления не читается"; way; SECRETS="$SECRETS $KEY"
-PIN=$(grep -oE '^[0-9]{6}$' u.txt | head -1); echo "  PIN виден: ${#PIN}"; is "верный PIN" "$(code -X POST http://$HP/pin -d "{\"pin\":\"$PIN\"}")" 200
+PIN=$(grep -oE 'PIN.{0,3}[0-9]{6}' u.txt | grep -oE '[0-9]{6}$' | head -1); echo "  PIN виден: ${#PIN}"; is "верный PIN" "$(code -X POST http://$HP/pin -d "{\"pin\":\"$PIN\"}")" 200
 W=$([ "$PIN" = 000000 ] && echo 111111 || echo 000000); for i in 1 2 3 4; do is "неверный PIN $i" "$(code -X POST http://$HP/pin -d "{\"pin\":\"$W\"}")" 403; done
 is "пятая ошибка" "$(code -X POST http://$HP/pin -d "{\"pin\":\"$W\"}")" 429; is "верный PIN после блокировки" "$(code -X POST http://$HP/pin -d "{\"pin\":\"$PIN\"}")" 429
-sleep 1; dump > u.txt; grep -qE "^$PIN$" u.txt && no "PIN остался на экране" || ok "PIN убран с экрана"; shot pin-locked
+sleep 1; dump > u.txt; grep -qF "${PIN:-PIN}" u.txt && no "PIN остался на экране" || ok "PIN убран с экрана"; shot pin-locked
 node .github/t/phone.mjs restore "$URL" out/restore copy.own && ok "копия отправлена" || no "копия не отправлена"
 until_ what-restore 'Что восстановить' 15; shut "после восстановления"
-tap '^Восстановить'; sleep 10; shot restored; adb shell pidof $P >/dev/null || no "нет процесса"
+tap '(?-i:Восстановить)'; sleep 10; shot restored; adb shell pidof $P >/dev/null || no "нет процесса"
 adb logcat -d > log.txt; for x in $SECRETS; do grep -qF -- "$x" log.txt && no "секрет в журнале"; done; ok "журнал просмотрен"
 adb logcat -d -b crash > out/crash.txt; grep -iE 'LanServer|CompanionCtrl|AndroidRuntime|ANR in|FATAL' log.txt | tail -100 > out/log.txt
 grep -q "$P" out/crash.txt && { head -40 out/crash.txt; bad=$((bad+1)); }; grep "ANR in $P" out/log.txt && bad=$((bad+1)); echo "bad=$bad"; exit $bad
