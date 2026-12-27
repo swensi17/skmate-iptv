@@ -11,13 +11,12 @@
     <!-- Translators: Screen title for the remote-background dialog shown on the TV when sending a background image from another device. -->
     <string name="setup_send_from_phone">Send from another device</string>
     <!-- Translators: Description in the remote-background dialog explaining how to send an image from another device. -->
-    <string name="setup_phone_background_description">On any device with a browser on the same Wi-Fi — a phone, a computer or another TV — scan the QR (or open the URL), enter this PIN and send a photo. It becomes the background instantly.</string>
     <!-- Translators: Loading status shown while the companion HTTP server is starting. -->
     <string name="setup_opening_server">Opening server\u2026</string>
     <!-- Translators: Instruction above the PIN display on the TV screen, telling the user to enter it in the browser on the remote device. -->
-    <string name="setup_enter_pin_browser">Enter this PIN in the browser</string>
+    <string name="setup_enter_pin_browser">and enter the PIN</string>
     <!-- Translators: Label above the companion URL shown on the TV, as an alternative to scanning the QR code. -->
-    <string name="setup_open_url">Or open this URL</string>
+    <string name="setup_open_url">Or open the address</string>
     <!-- Translators: Button label to retry after the companion server fails to start. -->
     <string name="setup_try_again">Try again</string>
     <!-- Translators: Button label to restart the companion server with a fresh PIN after too many wrong attempts. -->
@@ -170,7 +169,6 @@
     <string name="setup_try_again_caps">Try Again</string>
 
     <!-- Translators: Loading label while the companion server is starting. -->
-    <string name="setup_opening">Opening\u2026</string>
 
     <!-- Translators: Heading on the AddSourceChooserScreen where the user picks between Remote (the remote companion) and Manual (on-device form). -->
     <string name="setup_add_source">Add a source</string>
@@ -319,11 +317,11 @@
 
     <!-- Companion web UI is rendered outside Compose but still resolves through Android resources. -->
     <!-- Translators: Page title in the companion browser tab for the PIN entry page. "SkMate IPTV" is a brand name. -->
-    <string name="companion_pin_page_title">SkMate IPTV \u2014 Enter PIN</string>
+    <string name="companion_pin_page_title">Enter PIN</string>
     <!-- Translators: Heading on the companion PIN entry page. -->
     <string name="companion_pin_heading">Enter the PIN</string>
     <!-- Translators: Description on the companion PIN entry page. -->
-    <string name="companion_pin_description">Type the 6-digit PIN shown on your TV to continue.</string>
+    <string name="companion_pin_description">6 digits from the TV screen</string>
     <!-- Translators: Placeholder dots shown in the PIN input field on the companion page. -->
     <string name="companion_pin_placeholder">\u2022\u2022\u2022\u2022\u2022\u2022</string>
     <!-- Translators: Accessibility label for the PIN input field on the companion page. -->
@@ -331,7 +329,7 @@
     <!-- Translators: Button label on the companion PIN entry page to submit the PIN. -->
     <string name="companion_continue">Continue</string>
     <!-- Translators: Error text on the companion PIN entry page when the entered PIN does not match. -->
-    <string name="companion_pin_mismatch">That PIN did not match \u2014 try again.</string>
+    <string name="companion_pin_mismatch">That PIN did not match</string>
     <!-- Translators: Page title in the companion browser tab for the add-source page. "SkMate IPTV" is a brand name. -->
     <string name="companion_service_config_empty">Enter an API key, a Worker URL, or both.</string>
     <string name="companion_service_config_invalid_key">That API key does not look valid.</string>
@@ -344,41 +342,39 @@
     <string name="companion_open_subtitles_description">Sign in to OpenSubtitles for your TV. Add your own API details below only if you have them.</string>
     <string name="companion_service_config_sent">The connection details are now waiting on your TV. Review and save them there.</string>
     <string name="companion_service_config_again">Send different connection details</string>
-    <string name="companion_add_page_title">SkMate IPTV \u2014 Add source</string>
+    <string name="companion_add_page_title">Add source</string>
     <!-- Translators: Heading on the companion add-source page. -->
     <string name="companion_add_heading">Add a source</string>
     <!-- Translators: Description on the companion add-source page. -->
-    <string name="companion_add_description">Fill in one source and press Send. It appears on the TV \u2014 pick up the remote and press Start Import there when you are ready.</string>
     <!-- Translators: Label for the default-playlist toggle on the companion add-source page. -->
     <string name="companion_default_playlist">Default playlist</string>
     <!-- Translators: Button label on the companion add-source page to send the source to the TV. -->
     <string name="companion_send_to_tv">Send to TV</string>
     <!-- Translators: Tooltip/hint text on the companion add-source page explaining the Xtream sync scope options. -->
-    <string name="companion_sync_xtream_hint">What to sync \u2014 Now imports first, Later syncs in the background, Off is never fetched.</string>
+    <string name="companion_sync_xtream_hint">Now loads at once, Later loads in the background</string>
     <!-- Translators: Tooltip/hint text on the companion add-source page explaining the Stalker sync scope defaults. -->
-    <string name="companion_sync_stalker_hint">What to sync \u2014 Live defaults to Now; Movies/Series default to Later (Stalker VOD is slow).</string>
+    <string name="companion_sync_stalker_hint">Movies and series load slowly on a portal, Later suits them</string>
     <!-- Translators: Page title in the companion browser tab after a source was sent successfully. "SkMate IPTV" is a brand name. -->
-    <string name="companion_saved_page_title">SkMate IPTV \u2014 Sent</string>
+    <string name="companion_saved_page_title">Sent</string>
     <!-- Translators: Heading on the companion success page after sending a source. The checkmark is a visual indicator. -->
-    <string name="companion_saved_heading">Sent to your TV \u2713</string>
+    <string name="companion_saved_heading">Sent</string>
     <!-- Translators: Body text on the companion success page when a source was sent. "name" is the source name entered by the user. -->
     <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> is now on the TV\'s Add source screen. Check the details there and press Start Import on the remote.</string>
     <!-- Translators: Button on the companion success page to send another source. -->
     <string name="companion_saved_send_another">Send another source</string>
     <!-- Translators: Body text on the companion success page when a backup was sent. -->
-    <string name="companion_saved_backup_body">Your backup is now on the TV. Pick up the remote and choose which parts to restore.</string>
+    <string name="companion_saved_backup_body">Choose on the TV what to restore</string>
     <!-- Translators: Link text on the companion success page to send a different backup file. -->
     <string name="companion_saved_backup_link">Send a different file</string>
     <!-- Translators: Body text on the companion success page when a background image was sent. -->
-    <string name="companion_saved_image_body">Your image is now the TV background.</string>
+    <string name="companion_saved_image_body">The TV background is updated</string>
     <!-- Translators: Link text on the companion success page to send a different image. -->
     <string name="companion_saved_image_link">Send a different image</string>
     <!-- Translators: Page title in the companion browser tab for the backup restore page. "SkMate IPTV" is a brand name. -->
-    <string name="companion_backup_page_title">SkMate IPTV \u2014 Restore backup</string>
+    <string name="companion_backup_page_title">Restore backup</string>
     <!-- Translators: Heading on the companion backup restore page. -->
     <string name="companion_backup_heading">Restore a backup</string>
     <!-- Translators: Description on the companion backup restore page. -->
-    <string name="companion_backup_description">Choose an SkMate IPTV backup file (.own, or an older .json) and press Send. It is transferred to the TV \u2014 pick up the remote and choose what to restore there.</string>
     <!-- Translators: Label for the backup file input on the companion backup restore page. -->
     <string name="companion_backup_file">Backup file</string>
     <!-- Translators: Error text on the companion backup restore page when no file has been selected. -->
@@ -396,11 +392,10 @@
     <!-- Translators: Error text on the companion page when the selected file cannot be read. -->
     <string name="companion_could_not_read">Could not read that file.</string>
     <!-- Translators: Page title in the companion browser tab for the background image upload page. "SkMate IPTV" is a brand name. -->
-    <string name="companion_image_page_title">SkMate IPTV \u2014 Background image</string>
+    <string name="companion_image_page_title">Background image</string>
     <!-- Translators: Heading on the companion background image upload page. -->
     <string name="companion_image_heading">Send a background image</string>
     <!-- Translators: Description on the companion background image upload page. -->
-    <string name="companion_image_description">Choose a photo (JPG, PNG or WebP) and press Send. It becomes the background picture behind the TV interface.</string>
     <!-- Translators: Label for the image file input on the companion image upload page. -->
     <string name="companion_image_file">Image file</string>
     <!-- Translators: Error text on the companion image upload page when no image has been selected. -->
@@ -408,11 +403,10 @@
     <!-- Translators: Error text on the companion image upload page when the selected image exceeds 25 MB. -->
     <string name="companion_image_too_large">That image is too large (max 25 MB).</string>
     <!-- Translators: Page title in the companion browser tab for the backup download page. "SkMate IPTV" is a brand name. -->
-    <string name="companion_download_page_title">SkMate IPTV \u2014 Download backup</string>
+    <string name="companion_download_page_title">Download backup</string>
     <!-- Translators: Heading on the companion backup download page. -->
     <string name="companion_download_heading">Download your backup</string>
     <!-- Translators: Description on the companion backup download page. -->
-    <string name="companion_download_description">Your TV has prepared an SkMate IPTV backup file. Tap the button to save it to this device (owntv-backup.own). Keep it somewhere safe \u2014 you can restore from it later.</string>
     <!-- Translators: Button label on the companion backup download page. -->
     <string name="companion_download_backup">Download backup</string>
     <!-- Translators: Generic HTTP 400 error text on the companion web page. -->
@@ -597,4 +591,16 @@
     <string name="setup_error_secure">The secure connection to the server failed. Check the date and time on this device</string>
     <string name="setup_m3u_content">What is in it</string>
     <string name="setup_m3u_content_desc">Auto sorts by file type and group: channels, movies, series</string>
+    <string name="remote_lan_scan">Scan the code with your phone. The phone must be on the same Wi-Fi</string>
+    <string name="remote_lan_expired">This code has expired, take a new one</string>
+    <string name="remote_other_network">Phone on another network</string>
+    <string name="remote_same_network">Phone on the same network</string>
+    <string name="remote_no_service">The SkMate service does not answer. Connect the phone to the same Wi-Fi</string>
+    <string name="remote_no_home_network">This device is not on a Wi-Fi or wired network that a phone could join</string>
+    <string name="companion_phone_unreachable">The TV does not answer. Connect the phone to the same Wi-Fi and turn the VPN off</string>
+    <string name="companion_window_over">The code has changed, scan the new one</string>
+    <string name="companion_pin_blocked">Too many attempts. Scan the code or take a new one</string>
+    <string name="companion_open_by_pin">Opened by PIN, send only on your home network</string>
+    <string name="companion_file_too_large">The file is too large.</string>
+    <string name="companion_saved_source_next">Press Start import with the remote</string>
 </resources>

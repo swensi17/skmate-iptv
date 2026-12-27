@@ -568,7 +568,14 @@
     <string name="settings_logo_source_guide">Do guia de TV</string>
     <string name="mobile_playlist_link">Link da playlist</string>
     <string name="mobile_import_rest">Filmes e séries ainda estão carregando em segundo plano. Você já pode assistir aos canais.</string>
-    <string name="mobile_alpha">alfa</string>
+    <string name="touch_question">Você usa o dedo?</string>
+    <string name="touch_question_line">O app está como em uma TV. Para toque há uma visualização com botões grandes e gestos de deslizar. Você pode mudar isso nas configurações.</string>
+    <string name="touch_question_finger">Para toque</string>
+    <string name="touch_question_remote">Manter para o controle remoto</string>
+    <string name="mobile_guide">Guia de TV</string>
+    <string name="mobile_guide_playlist">Guia da lista</string>
+    <string name="mobile_vlc_loading">O VLC está sendo baixado, <xliff:g id="percent">%1$d</xliff:g>%%. Até lá, o player do sistema é usado</string>
+    <string name="mobile_vlc_absent">Não foi possível baixar o VLC, o player do sistema é usado</string>
     <string name="mobile_gestures">Gestos</string>
     <string name="mobile_gesture_tap">Um toque</string>
     <string name="mobile_gesture_double">Toque duplo</string>

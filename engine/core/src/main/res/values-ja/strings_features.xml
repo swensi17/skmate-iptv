@@ -522,7 +522,14 @@
     <string name="settings_logo_source_guide">番組表</string>
     <string name="mobile_playlist_link">プレイリストのリンク</string>
     <string name="mobile_import_rest">映画とシリーズはバックグラウンドで読み込み中です。チャンネルはもう視聴できます。</string>
-    <string name="mobile_alpha">アルファ版</string>
+    <string name="touch_question">指で操作しますか？</string>
+    <string name="touch_question_line">現在はテレビ向けの表示です。タッチ向けには、大きなボタンとスワイプの表示があります。設定で変更できます。</string>
+    <string name="touch_question_finger">タッチ向け</string>
+    <string name="touch_question_remote">リモコン向けのまま</string>
+    <string name="mobile_guide">番組表</string>
+    <string name="mobile_guide_playlist">プレイリストの番組表</string>
+    <string name="mobile_vlc_loading">VLCをダウンロード中、<xliff:g id="percent">%1$d</xliff:g>%%。それまではシステムのプレーヤーで再生します</string>
+    <string name="mobile_vlc_absent">VLCをダウンロードできませんでした。システムのプレーヤーで再生します</string>
     <string name="mobile_gestures">ジェスチャー</string>
     <string name="mobile_gesture_tap">シングルタップ</string>
     <string name="mobile_gesture_double">ダブルタップ</string>

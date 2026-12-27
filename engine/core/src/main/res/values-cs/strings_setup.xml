@@ -5,7 +5,6 @@
     <string name="setup_from_device">Ze zařízení</string>
     <string name="setup_from_phone">Vzdáleně</string>
     <string name="setup_send_from_phone">Odeslat z jiného zařízení</string>
-    <string name="setup_phone_background_description">Na libovolném zařízení s prohlížečem ve stejné Wi-Fi — telefonu, počítači nebo jiné televizi — naskenujte QR (nebo otevřete adresu), zadejte tento PIN a pošlete fotku. Hned se z ní stane pozadí.</string>
     <string name="setup_opening_server">Spouštění serveru…</string>
     <string name="setup_enter_pin_browser">Zadejte tento PIN v prohlížeči</string>
     <string name="setup_open_url">Nebo otevřete tuto adresu URL</string>
@@ -93,7 +92,6 @@
     <string name="setup_continue">Pokračovat</string>
     <string name="setup_import_failed">Import se nezdařil</string>
     <string name="setup_try_again_caps">Zkusit znovu</string>
-    <string name="setup_opening">Spouštění…</string>
     <string name="setup_add_source">Přidat zdroj</string>
     <string name="setup_edit_source">Upravit zdroj</string>
     <string name="setup_edit_source_description">Aktualizujte údaje tohoto zdroje nebo změňte nastavení jeho automatické aktualizace.</string>
@@ -156,7 +154,7 @@
     <string name="setup_mag254">MAG254</string>
     <string name="setup_mag270">MAG270</string>
     <string name="setup_mag420">MAG420</string>
-    <string name="companion_pin_page_title">SkMate IPTV — Zadat PIN</string>
+    <string name="companion_pin_page_title">Zadat PIN</string>
     <string name="companion_pin_heading">Zadejte PIN</string>
     <string name="companion_pin_description">Chcete-li pokračovat, zadejte šestimístný PIN zobrazený na televizoru.</string>
     <string name="companion_pin_placeholder">••••••</string>
@@ -171,14 +169,13 @@
     <string name="companion_open_subtitles_description">Přihlaste se k OpenSubtitles pro svou TV. Vlastní údaje API níže vyplňte, jen pokud je máte.</string>
     <string name="companion_service_config_sent">Údaje připojení nyní čekají na vaší TV. Zkontrolujte je a uložte tam.</string>
     <string name="companion_service_config_again">Odeslat jiné údaje připojení</string>
-    <string name="companion_add_page_title">SkMate IPTV — Přidat zdroj</string>
+    <string name="companion_add_page_title">Přidat zdroj</string>
     <string name="companion_add_heading">Přidat zdroj</string>
-    <string name="companion_add_description">Vyplňte jeden zdroj a stiskněte Odeslat. Zobrazí se na televizoru — až budete připraveni, vezměte dálkový ovladač a stiskněte tam Spustit import.</string>
     <string name="companion_default_playlist">Výchozí playlist</string>
     <string name="companion_send_to_tv">Odeslat do TV</string>
     <string name="companion_sync_xtream_hint">Co synchronizovat — Nyní importuje přednostně, Později synchronizuje na pozadí a Vypnuto se nikdy nenačítá.</string>
     <string name="companion_sync_stalker_hint">Co synchronizovat — výchozí volbou pro živé vysílání je Nyní; pro filmy a seriály je výchozí volbou Později (VOD přes Stalker je pomalé).</string>
-    <string name="companion_saved_page_title">SkMate IPTV — Odesláno</string>
+    <string name="companion_saved_page_title">Odesláno</string>
     <string name="companion_saved_heading">Odesláno do televizoru ✓</string>
     <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> je nyní na obrazovce Přidat zdroj v televizoru. Zkontrolujte tam údaje a pomocí dálkového ovladače stiskněte Spustit import.</string>
     <string name="companion_saved_send_another">Odeslat další zdroj</string>
@@ -186,9 +183,8 @@
     <string name="companion_saved_backup_link">Odeslat jiný soubor</string>
     <string name="companion_saved_image_body">Váš obrázek je nyní obrázkem na pozadí televizoru.</string>
     <string name="companion_saved_image_link">Odeslat jiný obrázek</string>
-    <string name="companion_backup_page_title">SkMate IPTV — Obnovení ze zálohy</string>
+    <string name="companion_backup_page_title">Obnovení ze zálohy</string>
     <string name="companion_backup_heading">Obnovit zálohu</string>
-    <string name="companion_backup_description">Vyberte soubor zálohy SkMate IPTV (.own nebo starší .json) a stiskněte Odeslat. Přenese se do televizoru — vezměte dálkový ovladač a vyberte tam, co chcete obnovit.</string>
     <string name="companion_backup_file">Soubor zálohy</string>
     <string name="companion_choose_backup">Nejprve vyberte soubor zálohy.</string>
     <string name="companion_playlist_file">Nebo nahrajte soubor se seznamem</string>
@@ -197,15 +193,13 @@
     <string name="companion_upload_failed">Nahrávání se nezdařilo (HTTP <xliff:g id="status">%1$d</xliff:g>). Zkontrolujte PIN a zkuste to znovu.</string>
     <string name="companion_could_not_reach">K televizoru se nepodařilo připojit. Zůstaňte připojeni ke stejné Wi-Fi a zkuste to znovu.</string>
     <string name="companion_could_not_read">Tento soubor se nepodařilo přečíst.</string>
-    <string name="companion_image_page_title">SkMate IPTV — Obrázek na pozadí</string>
+    <string name="companion_image_page_title">Obrázek na pozadí</string>
     <string name="companion_image_heading">Odeslat obrázek na pozadí</string>
-    <string name="companion_image_description">Vyberte fotografii (JPG, PNG nebo WebP) a stiskněte Odeslat. Nastaví se jako obrázek na pozadí za televizním rozhraním.</string>
     <string name="companion_image_file">Soubor obrázku</string>
     <string name="companion_choose_image">Nejprve vyberte obrázek.</string>
     <string name="companion_image_too_large">Tento obrázek je příliš velký (max. 25 MB).</string>
-    <string name="companion_download_page_title">SkMate IPTV — Stáhnout zálohu</string>
+    <string name="companion_download_page_title">Stáhnout zálohu</string>
     <string name="companion_download_heading">Stáhnout zálohu</string>
-    <string name="companion_download_description">Televizor připravil soubor zálohy SkMate IPTV. Klepnutím na tlačítko jej uložte do tohoto zařízení (owntv-backup.own). Uchovávejte jej na bezpečném místě — později z něj můžete provést obnovení.</string>
     <string name="companion_download_backup">Stáhnout zálohu</string>
     <string name="companion_error_bad_request">Chybný požadavek</string>
     <string name="companion_error_body_too_large">Tělo požadavku je příliš velké.</string>
@@ -282,4 +276,16 @@
     <string name="storage_allow_files">Povolit přístup k souborům</string>
     <string name="sync_error_rate_limited">Na tento server jde příliš mnoho požadavků. Žádá o pokus později.</string>
     <string name="setup_error_secure">Zabezpečené spojení se serverem se nezdařilo. Zkontrolujte datum a čas na tomto zařízení</string>
+    <string name="remote_lan_scan">Připojte telefon ke stejné Wi-Fi jako toto zařízení a naskenujte kód. Internet není potřeba.</string>
+    <string name="remote_lan_expired">Platnost kódu vypršela. Vezměte si nový.</string>
+    <string name="remote_other_network">Telefon v jiné síti</string>
+    <string name="remote_same_network">Telefon ve stejné síti</string>
+    <string name="remote_no_service">Služba SkMate neodpovídá. Připojte telefon ke stejné Wi-Fi jako toto zařízení, nebo přidejte playlist ručně.</string>
+    <string name="remote_no_home_network">Toto zařízení není v síti Wi-Fi ani v kabelové síti, kam se telefon dostane</string>
+    <string name="companion_phone_unreachable">Televize není dostupná. Telefon musí být ve stejné Wi-Fi jako televize, ne v síti pro hosty. Pokud telefon používá VPN, vypněte ji.</string>
+    <string name="companion_window_over">Okno na televizi se zavřelo nebo se kód změnil. Naskenujte kód na televizi znovu.</string>
+    <string name="companion_pin_blocked">Příliš mnoho chybných PINů. Naskenujte QR kód nebo si na televizi vezměte nový.</string>
+    <string name="companion_open_by_pin">Stránka otevřená PINem je chráněná hůř než přes QR kód. Odesílejte údaje jen ve vlastní domácí síti.</string>
+    <string name="companion_file_too_large">Soubor je příliš velký.</string>
+    <string name="companion_saved_source_next">Zkontrolujte údaje na televizi a spusťte import ovladačem.</string>
 </resources>

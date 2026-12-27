@@ -8,15 +8,15 @@ import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.sync.SyncScopeChoice
 
 /**
- * Pure HTTP protocol helpers used by [CompanionHttpServer]. Keeping parsing, PIN comparison, and
+ * Pure HTTP protocol helpers used by [CompanionHttpServer] and [LanServer]. Keeping parsing, PIN comparison, and
  * bounded-body handling independent of Android Context makes the security-sensitive paths testable
  * in the ordinary JVM unit-test source set without constructing a listener.
  */
 internal object CompanionHttpProtocol {
-    /** Backup JSON / base64 image uploads. Generous, but finite. */
+    /** A backup from a paired device. Generous, but finite. */
     const val UPLOAD_BODY_LIMIT = 16 * 1024 * 1024
 
-    /** PIN posts and source forms — a few hundred bytes in practice. */
+    /** Pairing — a few hundred bytes in practice. */
     const val FORM_BODY_LIMIT = 64 * 1024
 
     private const val INITIAL_BODY_BUFFER = 64 * 1024
@@ -45,9 +45,7 @@ internal object CompanionHttpProtocol {
 
     /** Return the finite body cap for an endpoint. */
     fun maxBodyBytes(path: String): Int = when {
-        // `/m3u` joins the upload group: the M3U panel can carry a whole playlist file inline, and a
-        // real playlist is far past the 64 KB a form field needs.
-        path == "/backup" || path == "/background" || path == "/m3u" -> UPLOAD_BODY_LIMIT
+        path == "/backup" -> UPLOAD_BODY_LIMIT
         else -> FORM_BODY_LIMIT
     }
 
@@ -77,7 +75,7 @@ internal object CompanionHttpProtocol {
     }
 
     /** Parse a submitted form/JSON body, or null when its required fields are missing. */
-    fun parsePayload(contentType: String?, bodyText: String, fallbackType: SourceType): CompanionPayload? {
+    fun parsePayload(contentType: String?, bodyText: String, fallbackType: SourceType, withFile: Boolean = false): CompanionPayload? {
         val isJson = contentType?.contains("application/json", ignoreCase = true) == true ||
             bodyText.trimStart().startsWith("{")
         val fields = if (isJson) {
@@ -87,7 +85,7 @@ internal object CompanionHttpProtocol {
             parseQuery(bodyText)
         }
 
-        val rawType = pick(fields, "type", "sourceType", "source_type")
+        val rawType = pick(fields, "type", "kind", "sourceType", "source_type")
             .ifBlank { fallbackType.name }
             .trim()
             .lowercase()
@@ -101,7 +99,7 @@ internal object CompanionHttpProtocol {
         // An uploaded playlist: the file's text arrives inline and the TV saves it locally, so there
         // is no URL to give. Deliberately NOT trimmed — leading whitespace is the file's own content.
         val playlistContent = pick(fields, "playlistFile", "playlist_file")
-        val playlistFileName = pick(fields, "playlistFileName", "playlist_file_name").trim()
+        val playlistFileName = pick(fields, "playlistFileName", "playlist_file_name", "fileName").trim()
         val user = pick(fields, "user", "username").trim()
         val pass = pick(fields, "pass", "password").trim()
         val portalUrl = pick(fields, "portalUrl", "portal_url").trim()
@@ -110,7 +108,7 @@ internal object CompanionHttpProtocol {
         when (type) {
             SourceType.STALKER -> if (PlaylistInput.url(portalUrl) == null || mac.isBlank()) return null
             // One of the two is required, not both: a URL to fetch, or a file to save; an address that is given must be one.
-            SourceType.M3U -> if ((server.isBlank() && playlistContent.isBlank()) || (server.isNotBlank() && PlaylistInput.url(server) == null)) return null
+            SourceType.M3U -> if ((server.isBlank() && playlistContent.isBlank() && !withFile) || (server.isNotBlank() && PlaylistInput.url(server) == null)) return null
             SourceType.XTREAM, SourceType.LOCAL_BACKUP ->
                 if (PlaylistInput.url(server) == null || PlaylistInput.login(user) == null || PlaylistInput.login(pass) == null) return null
         }

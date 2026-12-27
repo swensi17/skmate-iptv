@@ -568,6 +568,27 @@ def answer():
     # the system's own question about notifications
     r=still_dump(); n=None if r is None else find(r,r"^(Разрешить|Allow)[|]")
     if n is not None: say('the system asks',texts(r)[:120]); tap(n); time.sleep(3)
+def swipe(): sh('input swipe 3 600 900 600 180'); time.sleep(1)
+def tolist():
+    for i in range(4):
+        if listed(): return True
+        key(4,wait=3)
+    return listed()
+def back16():
+    # Back in every way it comes: a press, two of them, a held one, a job of its own, a swipe from the edge
+    say('system',sh('getprop ro.build.version.sdk'),sh(f'dumpsys package {P} | grep -m1 versionName'),'gestures',sh('settings get secure navigation_mode'))
+    fresh(U+'pl.m3u')
+    full(); key(4,wait=4); ok('press: from the picture to the list',on() and listed()); n=len(srv()); key(4,wait=7); snap('b16-return'); ok('press: from the list to the channel that was on',on() and not listed(),opens(n))
+    ok('press: and to the list again',tolist() and on()); sh('input keyevent 4; sleep 0.6; input keyevent 4'); time.sleep(4); ok('two presses from the list close the app',not on()); snap('b16-two')
+    store('live_keys','BACK=CHANNEL_LIST'); full(); a=panel(); key(4,wait=4); b=panel(); l=listed(); snap('b16-job'); ok('a job on Back: the player\'s list opens over the picture',a<5<=b and not l,a,b,l)
+    key(4,wait=4); snap('b16-job-2'); ok('a job on Back: the second one leaves the picture',on() and listed()); store('live_keys','')
+    full(); sh('for e in /dev/input/event*; do sendevent $e 1 158 1; sendevent $e 0 0 0; done; sleep 2; for e in /dev/input/event*; do sendevent $e 1 158 0; sendevent $e 0 0 0; done'); time.sleep(3); ok('held: the app closes',not on())
+    start(); held(); a=not listed() or 'Переименовать' in texts(still_dump()); snap('b16-menu'); key(111,wait=3); t=texts(still_dump()); snap('b16-menu-exit'); ok('Exit closes the menu of a channel and only it',a and 'Переименовать' not in t and on(),a,t[:120])
+    held(); key(4,wait=3); t=texts(still_dump()); ok('Back closes the menu of a channel and only it','Переименовать' not in t and on(),t[:120])
+    full(); tolist(); swipe(); time.sleep(6); snap('b16-swipe-return'); ok('swipe: from the list to the channel',on() and not listed())
+    tolist(); swipe(); time.sleep(.2); swipe(); time.sleep(4); snap('b16-swipe-two'); say('two swipes: the app is on the screen',on())
+    # the Lite design: its page is told of Back
+    store('design','DRM'); start(); time.sleep(10); snap('b16-lite-0'); key(23,wait=8); snap('b16-lite-1'); key(23,wait=4); snap('b16-lite-2'); key(4,wait=4); snap('b16-lite-3'); say('lite: on the screen',on()); key(4,wait=4); snap('b16-lite-4'); say('lite: on the screen',on()); store('design','SKMATE')
 def a16():
     say('system',sh('getprop ro.build.version.release'),sh('getprop ro.build.version.sdk'),'page',sh('getconf PAGE_SIZE'),sh('getprop ro.product.cpu.abilist'),sh(f'dumpsys package {P} | grep -E "versionName|targetSdk" | head -2'))
     # a television
@@ -589,6 +610,7 @@ def a16():
     # the very first start
     sh(f'pm clear {P}'); front(); answer(); snap('a16-phone-first'); ok('phone: the first start',alive())
     l=sh(f"logcat -d | grep -aE 'ANR in {P}|FATAL EXCEPTION|VerifyError|has died' | tail -8"); say('journal',l); ok('the app always answers',f'ANR in {P}' not in l)
+back28=back16
 still(True); sh('wm size 1920x1080; wm density 285'); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(20)
 for f in sys.argv[1].split(','): say('=====',f); part(globals()[f])
 c=sh('logcat -d -b crash'); ok('no crash',P not in c,c[:1500] if P in c else ''); say('RESULT failed:',dec26.bad2 or 'none'); sys.exit(1 if dec26.bad2 else 0)

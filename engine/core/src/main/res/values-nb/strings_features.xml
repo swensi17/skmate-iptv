@@ -545,7 +545,14 @@
     <string name="settings_logo_source_guide">Fra TV-guiden</string>
     <string name="mobile_playlist_link">Lenke til spilleliste</string>
     <string name="mobile_import_rest">Filmer og serier lastes fortsatt i bakgrunnen. Du kan allerede se kanaler.</string>
-    <string name="mobile_alpha">alfa</string>
+    <string name="touch_question">Bruker du fingeren?</string>
+    <string name="touch_question_line">Appen ser nå ut som på en TV. For berøring finnes en visning med store knapper og sveip. Du kan endre dette i innstillingene.</string>
+    <string name="touch_question_finger">For berøring</string>
+    <string name="touch_question_remote">Behold for fjernkontroll</string>
+    <string name="mobile_guide">Programoversikt</string>
+    <string name="mobile_guide_playlist">Programoversikt fra spillelisten</string>
+    <string name="mobile_vlc_loading">VLC lastes ned, <xliff:g id="percent">%1$d</xliff:g>%%. Inntil da brukes systemspilleren</string>
+    <string name="mobile_vlc_absent">VLC kunne ikke lastes ned, systemspilleren brukes</string>
     <string name="mobile_gestures">Bevegelser</string>
     <string name="mobile_gesture_tap">Ett trykk</string>
     <string name="mobile_gesture_double">Dobbelttrykk</string>

@@ -1238,6 +1238,20 @@ fun OwnTVShell(
         runCatching { contentAreaFocus.requestFocus() }
         contentFocusPending = false
     }
+    val openPlayerMenu = {
+        playerMenuOpen = true
+        menuPending = true
+        scope.launch {
+            // The panels stay, so the menu can take focus at once; ask until it has it.
+            var tries = 0
+            while (focusedLayer != ShellLayer.SIDEBAR && tries++ < 12) {
+                focusRail()
+                kotlinx.coroutines.delay(90)
+            }
+            menuPending = false
+        }
+        Unit
+    }
     // The recordings are no menu item: Back leads to where they were opened from.
     var recordingsFrom by rememberSaveable { mutableStateOf(MainSection.SETTINGS) }
     LaunchedEffect(selectedSection) {
@@ -1314,6 +1328,36 @@ fun OwnTVShell(
             else -> focusRail()
         }
     }
+
+    // The finger's buttons and swipes do what the arrows do.
+    androidx.compose.runtime.SideEffect {
+        val inSettings = selectedSection == MainSection.MORE || selectedSection == MainSection.SETTINGS
+        val full = playerMode == PlayerMode.FULLSCREEN
+        tv.own.owntv.features.touch.TouchNav.actions = tv.own.owntv.features.touch.TouchActions(
+            menu = {
+                when {
+                    focusedLayer == ShellLayer.SIDEBAR && !full -> closeMenuToContent()
+                    full -> openPlayerMenu()
+                    else -> focusRail()
+                }
+            },
+            settings = {
+                if (full) leavePictureFor(MainSection.MORE)
+                // Pressed again, it closes them: nothing deeper in Settings can keep the finger there.
+                val closes = inSettings && !full
+                if (!closes || !returnToPicture()) {
+                    tv.own.owntv.features.shell.components.TvBoxPanels.closeBeside++
+                    contentFocusPending = true
+                    onSelectSection(if (closes) MainSection.LIVE_TV else MainSection.MORE)
+                }
+            },
+            closeSide = {
+                if (focusedLayer == ShellLayer.SIDEBAR) closeMenuToContent()
+                else tv.own.owntv.features.shell.components.TvBoxPanels.closeBeside++
+            },
+        ).takeUnless { drmHere }
+    }
+    DisposableEffect(Unit) { onDispose { tv.own.owntv.features.touch.TouchNav.actions = null } }
 
     // With Glass on, the shell's own base paints must be transparent so the background (rendered in
     // MainActivity behind this shell) shows through the gaps between and around panels. Solid otherwise.
@@ -2634,19 +2678,7 @@ fun OwnTVShell(
                             // The menu opens where the viewer is: over the picture, which stays playing.
                             // The same side menu as on the home screen: it slides in from the left and moves
                             // the channels, the categories and the picture aside; nothing closes under it.
-                            onOpenMenu = {
-                                playerMenuOpen = true
-                                menuPending = true
-                                scope.launch {
-                                    // The panels stay, so the menu can take focus at once; ask until it has it.
-                                    var tries = 0
-                                    while (focusedLayer != ShellLayer.SIDEBAR && tries++ < 12) {
-                                        focusRail()
-                                        kotlinx.coroutines.delay(90)
-                                    }
-                                    menuPending = false
-                                }
-                            },
+                            onOpenMenu = openPlayerMenu,
                         )
                       }
                       }

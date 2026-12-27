@@ -5,7 +5,6 @@
     <string name="setup_from_device">Lokal</string>
     <string name="setup_from_phone">Eksternt</string>
     <string name="setup_send_from_phone">Send fra en annen enhet</string>
-    <string name="setup_phone_background_description">På en hvilken som helst enhet med nettleser på samme Wi-Fi – telefon, datamaskin eller en annen TV – skann QR-koden (eller åpne URL-en), skriv inn denne PIN-koden og send et bilde. Det blir bakgrunn med en gang.</string>
     <string name="setup_opening_server">Åpner serveren…</string>
     <string name="setup_enter_pin_browser">Skriv inn denne PIN-koden i nettleseren</string>
     <string name="setup_open_url">Eller åpne denne URL-en</string>
@@ -87,7 +86,6 @@
     <string name="setup_continue">Fortsett</string>
     <string name="setup_import_failed">Importen mislyktes</string>
     <string name="setup_try_again_caps">Prøv igjen</string>
-    <string name="setup_opening">Åpner…</string>
     <string name="setup_add_source">Legg til en kilde</string>
     <string name="setup_edit_source">Rediger kilde</string>
     <string name="setup_edit_source_description">Oppdater opplysningene for denne kilden, eller endre innstillingen for automatisk oppdatering.</string>
@@ -150,7 +148,7 @@
     <string name="setup_mag254">MAG254</string>
     <string name="setup_mag270">MAG270</string>
     <string name="setup_mag420">MAG420</string>
-    <string name="companion_pin_page_title">SkMate IPTV – skriv inn PIN-kode</string>
+    <string name="companion_pin_page_title">Skriv inn PIN-kode</string>
     <string name="companion_pin_heading">Skriv inn PIN-koden</string>
     <string name="companion_pin_description">Skriv inn den sekssifrede PIN-koden som vises på TV-en, for å fortsette.</string>
     <string name="companion_pin_placeholder">••••••</string>
@@ -165,14 +163,13 @@
     <string name="companion_open_subtitles_description">Logg inn på OpenSubtitles for TV-en din. Legg bare inn egne API-opplysninger nedenfor hvis du har dem.</string>
     <string name="companion_service_config_sent">Tilkoblingsopplysningene venter nå på TV-en din. Se gjennom og lagre dem der.</string>
     <string name="companion_service_config_again">Send andre tilkoblingsopplysninger</string>
-    <string name="companion_add_page_title">SkMate IPTV – legg til kilde</string>
+    <string name="companion_add_page_title">Legg til kilde</string>
     <string name="companion_add_heading">Legg til en kilde</string>
-    <string name="companion_add_description">Fyll inn opplysningene for én kilde og trykk på Send. Den vises på TV-en — ta frem fjernkontrollen og trykk på Importer der når du er klar.</string>
     <string name="companion_default_playlist">Standardspilleliste</string>
     <string name="companion_send_to_tv">Send til TV</string>
     <string name="companion_sync_xtream_hint">Hva som skal synkroniseres – Nå importerer først, Senere synkroniserer i bakgrunnen, og Av blir aldri hentet.</string>
     <string name="companion_sync_stalker_hint">Hva som skal synkroniseres – Direkte-TV er som standard satt til Nå, mens filmer/serier er satt til Senere (Stalker VOD er tregt).</string>
-    <string name="companion_saved_page_title">SkMate IPTV – sendt</string>
+    <string name="companion_saved_page_title">Sendt</string>
     <string name="companion_saved_heading">Sendt til TV-en ✓</string>
     <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> er nå på skjermbildet «Legg til kilde» på TV-en. Kontroller opplysningene der, og trykk på Importer med fjernkontrollen.</string>
     <string name="companion_saved_send_another">Send en annen kilde</string>
@@ -180,9 +177,8 @@
     <string name="companion_saved_backup_link">Send en annen fil</string>
     <string name="companion_saved_image_body">Bildet er nå TV-ens bakgrunnsbilde.</string>
     <string name="companion_saved_image_link">Send et annet bilde</string>
-    <string name="companion_backup_page_title">SkMate IPTV – gjenopprett sikkerhetskopi</string>
+    <string name="companion_backup_page_title">Gjenopprett sikkerhetskopi</string>
     <string name="companion_backup_heading">Gjenopprett en sikkerhetskopi</string>
-    <string name="companion_backup_description">Velg en SkMate IPTV-sikkerhetskopifil (.own eller en eldre .json), og trykk på Send. Den overføres til TV-en – ta fjernkontrollen og velg hva som skal gjenopprettes der.</string>
     <string name="companion_backup_file">Sikkerhetskopifil</string>
     <string name="companion_choose_backup">Velg en sikkerhetskopifil først.</string>
     <string name="companion_playlist_file">Eller last opp en spillelistefil</string>
@@ -191,15 +187,13 @@
     <string name="companion_upload_failed">Opplastingen mislyktes (HTTP <xliff:g id="status">%1$d</xliff:g>). Kontroller PIN-koden og prøv igjen.</string>
     <string name="companion_could_not_reach">Kunne ikke nå TV-en. Hold deg på samme Wi-Fi og prøv igjen.</string>
     <string name="companion_could_not_read">Kunne ikke lese filen.</string>
-    <string name="companion_image_page_title">SkMate IPTV – bakgrunnsbilde</string>
+    <string name="companion_image_page_title">Bakgrunnsbilde</string>
     <string name="companion_image_heading">Send et bakgrunnsbilde</string>
-    <string name="companion_image_description">Velg et bilde (JPG, PNG eller WebP), og trykk på Send. Det blir bakgrunnsbildet bak TV-grensesnittet.</string>
     <string name="companion_image_file">Bildefil</string>
     <string name="companion_choose_image">Velg et bilde først.</string>
     <string name="companion_image_too_large">Bildet er for stort (maks. 25 MB).</string>
-    <string name="companion_download_page_title">SkMate IPTV – last ned sikkerhetskopi</string>
+    <string name="companion_download_page_title">Last ned sikkerhetskopi</string>
     <string name="companion_download_heading">Last ned sikkerhetskopien din</string>
-    <string name="companion_download_description">TV-en har klargjort en SkMate IPTV-sikkerhetskopifil. Trykk på knappen for å lagre den på denne enheten (owntv-backup.own). Oppbevar den på et trygt sted — du kan gjenopprette fra den senere.</string>
     <string name="companion_download_backup">Last ned sikkerhetskopi</string>
     <string name="companion_error_bad_request">Ugyldig forespørsel</string>
     <string name="companion_error_body_too_large">Forespørselsinnholdet er for stort.</string>
@@ -274,4 +268,16 @@
     <string name="storage_allow_files">Tillat tilgang til filer</string>
     <string name="sync_error_rate_limited">For mange forespørsler til serveren. Den ber om å prøve igjen senere.</string>
     <string name="setup_error_secure">Den sikre tilkoblingen til serveren mislyktes. Sjekk dato og klokkeslett på denne enheten</string>
+    <string name="remote_lan_scan">Koble telefonen til samme Wi-Fi som denne enheten og skann koden. Internett er ikke nødvendig.</string>
+    <string name="remote_lan_expired">Koden er utløpt. Hent en ny.</string>
+    <string name="remote_other_network">Telefon på et annet nettverk</string>
+    <string name="remote_same_network">Telefon på samme nettverk</string>
+    <string name="remote_no_service">SkMate-tjenesten svarer ikke. Koble telefonen til samme Wi-Fi som denne enheten, eller legg til spillelisten for hånd.</string>
+    <string name="remote_no_home_network">Enheten er ikke på et Wi-Fi eller kablet nettverk som en telefon kan nå</string>
+    <string name="companion_phone_unreachable">Får ikke kontakt med TV-en. Telefonen må være på samme Wi-Fi som TV-en, ikke på et gjestenettverk. Slå av VPN på telefonen.</string>
+    <string name="companion_window_over">Vinduet på TV-en er lukket, eller koden er endret. Skann koden på TV-en på nytt.</string>
+    <string name="companion_pin_blocked">For mange feil PIN-koder. Skann QR-koden, eller hent en ny kode på TV-en.</string>
+    <string name="companion_open_by_pin">En side åpnet med PIN-kode er dårligere beskyttet enn via QR-koden. Send bare på ditt eget hjemmenettverk.</string>
+    <string name="companion_file_too_large">Filen er for stor.</string>
+    <string name="companion_saved_source_next">Sjekk opplysningene på TV-en og start importen med fjernkontrollen.</string>
 </resources>

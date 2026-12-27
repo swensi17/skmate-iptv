@@ -567,7 +567,14 @@
     <string name="settings_logo_source_guide">Du guide TV</string>
     <string name="mobile_playlist_link">Lien de la playlist</string>
     <string name="mobile_import_rest">Les films et séries se chargent encore en arrière-plan. Vous pouvez déjà regarder les chaînes.</string>
-    <string name="mobile_alpha">alpha</string>
+    <string name="touch_question">Vous utilisez le doigt ?</string>
+    <string name="touch_question_line">L’application s’affiche comme sur un téléviseur. Pour le tactile, il existe une vue avec de grands boutons et des balayages. Vous pouvez la changer dans les paramètres.</string>
+    <string name="touch_question_finger">Pour le tactile</string>
+    <string name="touch_question_remote">Garder pour la télécommande</string>
+    <string name="mobile_guide">Guide TV</string>
+    <string name="mobile_guide_playlist">Guide TV de la liste de lecture</string>
+    <string name="mobile_vlc_loading">VLC se télécharge, <xliff:g id="percent">%1$d</xliff:g>%%. En attendant, le lecteur du système est utilisé</string>
+    <string name="mobile_vlc_absent">Impossible de télécharger VLC, le lecteur du système est utilisé</string>
     <string name="mobile_gestures">Gestes</string>
     <string name="mobile_gesture_tap">Un appui</string>
     <string name="mobile_gesture_double">Double appui</string>

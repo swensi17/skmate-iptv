@@ -5,7 +5,6 @@
     <string name="setup_from_device">Yerel</string>
     <string name="setup_from_phone">Uzaktan</string>
     <string name="setup_send_from_phone">Başka bir cihazdan gönderin</string>
-    <string name="setup_phone_background_description">Aynı Wi-Fi’daki tarayıcılı herhangi bir cihazda — telefon, bilgisayar veya başka bir TV — QR kodunu tarayın (veya URL’yi açın), bu PIN’i girin ve bir fotoğraf gönderin. Hemen arka plan olur.</string>
     <string name="setup_opening_server">Sunucu açılıyor…</string>
     <string name="setup_enter_pin_browser">Bu PIN\'i tarayıcıya girin</string>
     <string name="setup_open_url">Veya bu URL\'yi açın</string>
@@ -87,7 +86,6 @@
     <string name="setup_continue">Devam et</string>
     <string name="setup_import_failed">İçe aktarma başarısız oldu</string>
     <string name="setup_try_again_caps">Tekrar Dene</string>
-    <string name="setup_opening">Açılıyor…</string>
     <string name="setup_add_source">Kaynak ekle</string>
     <string name="setup_edit_source">Kaynağı düzenle</string>
     <string name="setup_edit_source_description">Bu kaynağın bilgilerini güncelleyin veya otomatik yenileme ayarını değiştirin.</string>
@@ -150,7 +148,7 @@
     <string name="setup_mag254">MAG254</string>
     <string name="setup_mag270">MAG270</string>
     <string name="setup_mag420">MAG420</string>
-    <string name="companion_pin_page_title">SkMate IPTV — PIN Girin</string>
+    <string name="companion_pin_page_title">PIN Girin</string>
     <string name="companion_pin_heading">PIN\'i girin</string>
     <string name="companion_pin_description">Devam etmek için TV\'nizde gösterilen 6 haneli PIN\'i girin.</string>
     <string name="companion_pin_placeholder">••••••</string>
@@ -165,14 +163,13 @@
     <string name="companion_open_subtitles_description">TV’niz için OpenSubtitles’a giriş yapın. Kendi API bilgilerinizi yalnızca varsa aşağıya ekleyin.</string>
     <string name="companion_service_config_sent">Bağlantı bilgileri şimdi TV’nizde bekliyor. Orada gözden geçirip kaydedin.</string>
     <string name="companion_service_config_again">Farklı bağlantı bilgileri gönder</string>
-    <string name="companion_add_page_title">SkMate IPTV — Kaynak ekle</string>
+    <string name="companion_add_page_title">Kaynak ekle</string>
     <string name="companion_add_heading">Kaynak ekle</string>
-    <string name="companion_add_description">Bir kaynağın bilgilerini doldurup Gönder düğmesine basın. Kaynak TV\'de görünür — hazır olduğunuzda uzaktan kumandayı alın ve TV\'deki İçe Aktarmayı Başlat düğmesine basın.</string>
     <string name="companion_default_playlist">Varsayılan oynatma listesi</string>
     <string name="companion_send_to_tv">TV\'ye Gönder</string>
     <string name="companion_sync_xtream_hint">Neler eşitlensin — Şimdi önce içe aktarır, Daha sonra arka planda eşitler, Kapalı hiçbir zaman alınmaz.</string>
     <string name="companion_sync_stalker_hint">Neler eşitlensin — Canlı için varsayılan Şimdi, Filmler/Diziler için Daha sonra seçeneğidir (Stalker VOD yavaştır).</string>
-    <string name="companion_saved_page_title">SkMate IPTV — Gönderildi</string>
+    <string name="companion_saved_page_title">Gönderildi</string>
     <string name="companion_saved_heading">TV\'nize gönderildi ✓</string>
     <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> artık TV\'deki Kaynak ekle ekranında. Bilgileri orada kontrol edin ve uzaktan kumandayla İçe Aktarmayı Başlat düğmesine basın.</string>
     <string name="companion_saved_send_another">Başka bir kaynak gönder</string>
@@ -180,9 +177,8 @@
     <string name="companion_saved_backup_link">Farklı bir dosya gönder</string>
     <string name="companion_saved_image_body">Görseliniz artık TV\'nin arka planı.</string>
     <string name="companion_saved_image_link">Farklı bir görsel gönder</string>
-    <string name="companion_backup_page_title">SkMate IPTV — Yedeklemeyi geri yükle</string>
+    <string name="companion_backup_page_title">Yedeklemeyi geri yükle</string>
     <string name="companion_backup_heading">Bir yedeklemeyi geri yükleyin</string>
-    <string name="companion_backup_description">Bir SkMate IPTV yedekleme dosyası (.own veya eski bir .json dosyası) seçip Gönder düğmesine basın. Dosya TV\'ye aktarılır — uzaktan kumandayı alın ve orada nelerin geri yükleneceğini seçin.</string>
     <string name="companion_backup_file">Yedekleme dosyası</string>
     <string name="companion_choose_backup">Lütfen önce bir yedekleme dosyası seçin.</string>
     <string name="companion_playlist_file">Ya da bir oynatma listesi dosyası yükleyin</string>
@@ -191,15 +187,13 @@
     <string name="companion_upload_failed">Yükleme başarısız oldu (HTTP <xliff:g id="status">%1$d</xliff:g>). PIN\'i kontrol edip tekrar deneyin.</string>
     <string name="companion_could_not_reach">TV\'ye ulaşılamadı. Aynı Wi-Fi ağında kalıp tekrar deneyin.</string>
     <string name="companion_could_not_read">Bu dosya okunamadı.</string>
-    <string name="companion_image_page_title">SkMate IPTV — Arka plan görseli</string>
+    <string name="companion_image_page_title">Arka plan görseli</string>
     <string name="companion_image_heading">Bir arka plan görseli gönderin</string>
-    <string name="companion_image_description">Bir fotoğraf (JPG, PNG veya WebP) seçip Gönder düğmesine basın. Fotoğraf, TV arayüzünün arkasındaki arka plan görseli olur.</string>
     <string name="companion_image_file">Görsel dosyası</string>
     <string name="companion_choose_image">Lütfen önce bir görsel seçin.</string>
     <string name="companion_image_too_large">Bu görsel çok büyük (en fazla 25 MB).</string>
-    <string name="companion_download_page_title">SkMate IPTV — Yedeklemeyi indir</string>
+    <string name="companion_download_page_title">Yedeklemeyi indir</string>
     <string name="companion_download_heading">Yedeklemenizi indirin</string>
-    <string name="companion_download_description">TV\'niz bir SkMate IPTV yedekleme dosyası hazırladı. Bu cihaza (owntv-backup.own) kaydetmek için düğmeye dokunun. Dosyayı güvenli bir yerde saklayın — daha sonra bu dosyadan geri yükleme yapabilirsiniz.</string>
     <string name="companion_download_backup">Yedeklemeyi indir</string>
     <string name="companion_error_bad_request">Hatalı istek</string>
     <string name="companion_error_body_too_large">İstek gövdesi çok büyük.</string>
@@ -314,4 +308,16 @@
     <string name="setup_error_secure">Sunucuyla güvenli bağlantı kurulamadı. Bu cihazın tarih ve saatini kontrol edin</string>
     <string name="setup_m3u_content">Listede ne var</string>
     <string name="setup_m3u_content_desc">Otomatik, dosya türüne ve gruba göre ayırır: kanallar, filmler, diziler</string>
+    <string name="remote_lan_scan">Telefonu bu cihazla aynı Wi-Fi ağına bağlayın ve kodu tarayın. İnternet gerekmez.</string>
+    <string name="remote_lan_expired">Kodun süresi doldu. Yenisini alın.</string>
+    <string name="remote_other_network">Telefon başka bir ağda</string>
+    <string name="remote_same_network">Telefon aynı ağda</string>
+    <string name="remote_no_service">SkMate hizmeti yanıt vermiyor. Telefonu bu cihazla aynı Wi-Fi ağına bağlayın veya listeyi elle ekleyin.</string>
+    <string name="remote_no_home_network">Bu cihaz, bir telefonun erişebileceği Wi-Fi veya kablolu ağda değil</string>
+    <string name="companion_phone_unreachable">TV\'ye ulaşılamıyor. Telefon, misafir ağında değil, TV ile aynı Wi-Fi ağında olmalı. Telefonda VPN varsa kapatın.</string>
+    <string name="companion_window_over">TV\'deki pencere kapandı veya kodu değişti. TV\'deki kodu yeniden tarayın.</string>
+    <string name="companion_pin_blocked">Çok fazla yanlış PIN girildi. QR kodunu tarayın veya TV\'de yeni bir kod alın.</string>
+    <string name="companion_open_by_pin">PIN ile açılan sayfa, QR koduyla açılandan daha az korunur. Yalnızca kendi ev ağınızda gönderin.</string>
+    <string name="companion_file_too_large">Dosya çok büyük.</string>
+    <string name="companion_saved_source_next">Bilgileri TV\'de kontrol edin ve içe aktarmayı kumandayla başlatın.</string>
 </resources>

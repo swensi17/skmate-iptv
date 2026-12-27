@@ -60,6 +60,15 @@ internal fun seekWindow(watching: Long, now: Long, reachMs: Long, span: Long = S
     return SeekSpan(from, from + w)
 }
 
+/**
+ * Whether the rewind that began at [from] has left the programme it began in: only then does the bar show the
+ * programmes beside it. Until then, and once the presses are over, it is the one programme, as in the info.
+ */
+internal fun leftProgramme(list: List<LiveProgramme>, from: Long, watching: Long): Boolean {
+    val home = list.firstOrNull { from >= it.startMs && from < it.stopMs } ?: return true
+    return watching < home.startMs || watching >= home.stopMs
+}
+
 /** Where on the span a moment lies, 0..1. */
 internal fun fracIn(t: Long, span: SeekSpan): Float =
     ((t - span.from).toFloat() / (span.to - span.from).coerceAtLeast(1)).coerceIn(0f, 1f)
@@ -68,24 +77,6 @@ internal fun fracIn(t: Long, span: SeekSpan): Float =
 internal fun programmeMarks(list: List<LiveProgramme>, span: SeekSpan): List<Float> =
     list.filter { it.startMs > span.from && it.startMs < span.to }.map { fracIn(it.startMs, span) }
 
-/**
- * Where |◀ goes from [watching]: a few seconds into a programme, back to its start; at its start, to the start of
- * the one before it, on the same day or not. The list may come in any order (the guide reads the archive newest
- * first). Null with nothing earlier.
- */
-internal fun previousStart(programmes: List<LiveProgramme>, watching: Long): Long? {
-    val on = programmes.filter { watching >= it.startMs && watching < it.stopMs }.maxOfOrNull { it.startMs }
-    if (on != null && watching - on > PROGRAMME_START_GRACE_MS) return on
-    val before = on ?: watching
-    return programmes.filter { it.startMs < before }.maxOfOrNull { it.startMs }
-}
-
-/** Where ▶| goes from [watching]: the start of the nearest later programme. Null with none. */
-internal fun nextStart(programmes: List<LiveProgramme>, watching: Long): Long? =
-    programmes.filter { it.startMs > watching }.minOfOrNull { it.startMs }
-
-/** Closer to a programme's start than this, |◀ goes to the one before. */
-private const val PROGRAMME_START_GRACE_MS = 10_000L
 private const val MS_IN_SEC = 1000.0
 
 /** Share of what is left to live that one press forward, or one second of a held key, may cover. */

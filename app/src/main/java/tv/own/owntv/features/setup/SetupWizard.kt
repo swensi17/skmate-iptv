@@ -127,6 +127,8 @@ fun Onboarding(firstRun: Boolean, onDone: (Long?) -> Unit, onCancel: () -> Unit,
                     )
             },
             label = "setupStep",
+            // The phone's window opens over the ways to add a playlist: the page behind it stays.
+            contentKey = { if (it == Step.ADD_SOURCE_REMOTE) Step.ADD_CONTENT else it },
         ) { shown ->
         androidx.compose.runtime.CompositionLocalProvider(LocalWizardHeader provides { s: WizardStep -> headerStep = s }) {
         when (shown) {
@@ -181,40 +183,41 @@ fun Onboarding(firstRun: Boolean, onDone: (Long?) -> Unit, onCancel: () -> Unit,
                 onCreate = { name, avatar, kids, pin, picture -> vm.createProfile(name.ifBlank { defaultProfileName }, avatar, kids, pin, picture) { step = Step.ADD_CONTENT } },
                 onBack = { if (firstRun) step = Step.SETUP_CHOICE else onCancel() },
             )
-            Step.ADD_CONTENT -> AddContentStep(
-                hasExisting = existing.isNotEmpty(),
-                actions = AddContentActions(
-                    onPhone = { step = Step.ADD_SOURCE_REMOTE },
-                    onType = { step = Step.ADD_SOURCE },
-                    onExisting = { step = Step.EXISTING },
-                    onImport = { backupOrigin = Step.ADD_CONTENT; step = Step.IMPORT_BACKUP_CHOOSER },
-                    onSkip = { vm.finish(onDone) },
-                    onClipboard = { clip ->
-                        val url = when (val found = ClipboardPlaylist.read(clip)) {
-                            is ClipboardPlaylist.Link -> found.url
-                            is ClipboardPlaylist.Text -> companion.savePlaylistText(found.content)
-                            null -> null
-                        }
-                        if (url != null) {
-                            importName = defaultPlaylistName
-                            vm.startM3u(defaultPlaylistName, url)
-                            importOrigin = Step.ADD_CONTENT
-                            step = Step.IMPORTING
-                        }
-                        url != null
-                    },
-                ),
-            )
-            Step.ADD_SOURCE_REMOTE -> RemoteSetupScreen(
-                state = vm.remoteState.collectAsStateWithLifecycle().value,
-                payloads = vm.remotePayloads,
-                onStartListener = { port -> vm.startRemoteListener(port) },
-                onStopListener = { vm.stopRemoteListener() },
-                // A remote submission hands off to the pre-filled form (the user presses Start Import).
-                onPayloadReceived = { step = Step.ADD_SOURCE },
-                onBack = { vm.stopRemoteListener(); step = Step.ADD_CONTENT },
-                windowed = true,
-            )
+            Step.ADD_CONTENT, Step.ADD_SOURCE_REMOTE -> {
+                AddContentStep(
+                    hasExisting = existing.isNotEmpty(),
+                    actions = AddContentActions(
+                        onPhone = { step = Step.ADD_SOURCE_REMOTE },
+                        onType = { step = Step.ADD_SOURCE },
+                        onExisting = { step = Step.EXISTING },
+                        onImport = { backupOrigin = Step.ADD_CONTENT; step = Step.IMPORT_BACKUP_CHOOSER },
+                        onSkip = { vm.finish(onDone) },
+                        onClipboard = { clip ->
+                            val url = when (val found = ClipboardPlaylist.read(clip)) {
+                                is ClipboardPlaylist.Link -> found.url
+                                is ClipboardPlaylist.Text -> companion.savePlaylistText(found.content)
+                                null -> null
+                            }
+                            if (url != null) {
+                                importName = defaultPlaylistName
+                                vm.startM3u(defaultPlaylistName, url)
+                                importOrigin = Step.ADD_CONTENT
+                                step = Step.IMPORTING
+                            }
+                            url != null
+                        },
+                    ),
+                )
+                if (shown == Step.ADD_SOURCE_REMOTE) RemoteSetupScreen(
+                    state = vm.remoteState.collectAsStateWithLifecycle().value,
+                    payloads = vm.remotePayloads,
+                    onStartListener = { port -> vm.startRemoteListener(port) },
+                    onStopListener = { vm.stopRemoteListener() },
+                    // A remote submission hands off to the pre-filled form (the user presses Start Import).
+                    onPayloadReceived = { step = Step.ADD_SOURCE },
+                    onBack = { vm.stopRemoteListener(); step = Step.ADD_CONTENT },
+                )
+            }
             Step.ADD_SOURCE -> AddSourceScreen(
                 onStartXtream = { name, server, user, pass, ua, ref, epg, refresh, live, movies, series, _, preferHls ->
                     importName = name.ifBlank { defaultIptvName }

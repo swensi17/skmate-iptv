@@ -554,11 +554,9 @@
     <string name="settings_guide_synced">Programmagids gesynchroniseerd</string>
     <string name="settings_guide_sync_failed">Synchroniseren van programmagids mislukt</string>
     <string name="settings_restore_remote_title">Herstellen vanaf een ander apparaat</string>
-    <string name="settings_restore_remote_description">Scan op een apparaat met een browser op hetzelfde wifi-netwerk — telefoon, computer of een andere tv — de QR-code (of open de URL), voer deze pincode in, kies je SkMate IPTV-back-upbestand en verstuur het. Daarna kies je hier wat je terugzet.</string>
     <string name="settings_try_again">Opnieuw proberen</string>
     <string name="settings_new_pin">Opnieuw beginnen met een nieuwe PIN</string>
     <string name="settings_download_remote_title">Downloaden op een ander apparaat</string>
-    <string name="settings_download_remote_description">Scan op een apparaat met een browser op hetzelfde wifi-netwerk — telefoon, computer of een andere tv — de QR-code (of open de URL), voer deze pincode in en download je back-upbestand om het veilig te bewaren.</string>
     <string name="settings_preparing_backup">Back-up voorbereiden…</string>
     <string name="settings_ui_zoom_range">Schaal de volledige interface (<xliff:g id="min">%1$d</xliff:g>%%–<xliff:g id="max">%2$d</xliff:g>%%).</string>
     <string name="settings_low_zoom_warning_title">⚠️ Waarschuwing voor lage zoom</string>

@@ -169,13 +169,6 @@ private fun factParts(facts: StreamFacts, locale: Locale): List<String> {
 }
 
 /**
- * A measured rate as TVs name it (49.6 is 50, 29.9 is 30), or null when it is near none of them: some decoders count
- * more pictures than are shown, and a wrong "113 fps" is worse than none.
- */
-internal fun standardFps(fps: Float): Int? =
-    STANDARD_FPS.firstOrNull { kotlin.math.abs(fps - it) / it < FPS_SNAP }
-
-/**
  * "FHD 1080p", "UHD 2160p": the picture's height as TVs name it (1088 is 1080), with its class in front. A height
  * near no standard one is shown as it is.
  */
@@ -199,10 +192,6 @@ private const val QHD_LINES = 1440
 private const val FHD_LINES = 1080
 private const val HD_LINES = 720
 
-/** The frame rates television uses (film, PAL, NTSC and their doubles). */
-@Suppress("MagicNumber")
-private val STANDARD_FPS = listOf(24, 25, 30, 50, 60)
-private const val FPS_SNAP = 0.06f
 private const val FACT_FRAME = 1
 private const val FACT_FRAME_ALPHA = 0.5f
 private const val FACT_CORNER = 5

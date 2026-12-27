@@ -7,8 +7,8 @@
 
 <h1 align="center">SkMate IPTV</h1>
 
-<p align="center"><b>免费、开源的 IPTV 播放器，适用于 Android TV、Google TV 和 Fire TV。</b>Samsung 和 LG 电视版：<a href="https://github.com/swensi17/skmate-tv">SkMate for Smart TV</a>。<br>
-支持 M3U 与 Xtream Codes、电视节目单 (EPG)、回看、多用户——专为遥控器设计，无广告，无需账号。</p>
+<p align="center"><b>免费、开源的 IPTV 播放器，适用于电视和手机。</b>支持 Android TV、Google TV、Fire TV、Android 手机和平板。Windows 和 Linux 版即将推出。<br>Samsung 和 LG 电视版：<a href="https://github.com/swensi17/skmate-tv">SkMate for Smart TV</a>。<br>
+支持 M3U 与 Xtream Codes、电视节目单 (EPG)、回看、多用户——支持遥控器和触摸操作，无广告，无需账号。</p>
 
 <p align="center">
   <a href="https://github.com/swensi17/skmate-iptv/releases/latest"><img alt="Latest release" src="../badges/release.svg"></a>
@@ -19,33 +19,32 @@
 
 <h3 align="center">下载</h3>
 <table align="center">
-  <tr><th>纯黑 (OLED)</th><th>深色</th><th>浅色</th></tr>
-  <tr>
-    <td width="33%"><a href="../screenshots/home-oled-guide.jpg"><img src="../screenshots/home-oled-guide.jpg" alt="带节目单的频道界面, 纯黑 (OLED)"></a></td>
-    <td width="33%"><a href="../screenshots/home-dark-guide.jpg"><img src="../screenshots/home-dark-guide.jpg" alt="带节目单的频道界面, 深色"></a></td>
-    <td width="33%"><a href="../screenshots/home-light-guide.jpg"><img src="../screenshots/home-light-guide.jpg" alt="带节目单的频道界面, 浅色"></a></td>
-  </tr>
-  <tr>
-    <td width="33%"><a href="../screenshots/home-oled-plain.jpg"><img src="../screenshots/home-oled-plain.jpg" alt="不带节目单的频道界面, 纯黑 (OLED)"></a></td>
-    <td width="33%"><a href="../screenshots/home-dark-plain.jpg"><img src="../screenshots/home-dark-plain.jpg" alt="不带节目单的频道界面, 深色"></a></td>
-    <td width="33%"><a href="../screenshots/home-light-plain.jpg"><img src="../screenshots/home-light-plain.jpg" alt="不带节目单的频道界面, 浅色"></a></td>
-  </tr>
-</table>
-<p align="center"><sub>上排带节目单，下排不带。截图来自三星和 LG 版本</sub></p>
-
-<table align="center">
   <tr>
     <td align="center" valign="top" width="33%">
-      <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk"><img alt="下载 Android TV 版 APK" src="../brand/telegram/button-android.svg" width="170"></a><br>
+      <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk"><img alt="下载 Android TV 版" src="../brand/telegram/button-android.svg" width="150"></a><br>
       <sub>Android TV、Google TV、Fire TV<br>APK</sub>
     </td>
     <td align="center" valign="top" width="33%">
-      <a href="https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt"><img alt="下载三星版" src="../brand/telegram/button-samsung.svg" width="170"></a><br>
-      <sub>三星 Samsung（Tizen），2016 年及以后<br>.wgt</sub>
+      <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk"><img alt="下载手机和平板版" src="../brand/telegram/button-phone.svg" width="150"></a><br>
+      <sub>手机和平板应用<br>APK</sub>
     </td>
     <td align="center" valign="top" width="33%">
-      <a href="https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk"><img alt="下载 LG 版" src="../brand/telegram/button-lg.svg" width="170"></a><br>
+      <a href="https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt"><img alt="下载三星版" src="../brand/telegram/button-samsung.svg" width="150"></a><br>
+      <sub>三星 Samsung（Tizen），2016 年及以后<br>.wgt</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk"><img alt="下载 LG 版" src="../brand/telegram/button-lg.svg" width="150"></a><br>
       <sub>LG（webOS）<br>.ipk</sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <img alt="Windows, 即将推出" src="../brand/telegram/button-windows.svg" width="150"><br>
+      <sub>Windows<br>测试版筹备中</sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <img alt="Linux, 即将推出" src="../brand/telegram/button-linux.svg" width="150"><br>
+      <sub>Linux<br>测试版筹备中</sub>
     </td>
   </tr>
 </table>
@@ -71,13 +70,92 @@
 
 <p align="center"><a href="../../README.md">Русский</a> · <a href="README.en.md">English</a> · <b>中文</b></p>
 
-<p align="center"><img src="../screenshots/live-dark.jpg" alt="SkMate IPTV 直播" width="900"></p>
+## 各种屏幕上的 SkMate
+
+### 电视
+
+Android TV、Google TV、Fire TV、三星和 LG。频道、节目单和画面同屏显示，全部用遥控器操作。
+
+<p align="center"><a href="../screenshots/live-dark.jpg"><img src="../screenshots/live-dark.jpg" alt="电视" width="900"></a></p>
+
+<table align="center">
+  <tr><th>纯黑 (OLED)</th><th>深色</th><th>浅色</th></tr>
+  <tr>
+    <td width="33%"><a href="../screenshots/home-oled-guide.jpg"><img src="../screenshots/home-oled-guide.jpg" alt="带节目单的频道界面, 纯黑 (OLED)"></a></td>
+    <td width="33%"><a href="../screenshots/home-dark-guide.jpg"><img src="../screenshots/home-dark-guide.jpg" alt="带节目单的频道界面, 深色"></a></td>
+    <td width="33%"><a href="../screenshots/home-light-guide.jpg"><img src="../screenshots/home-light-guide.jpg" alt="带节目单的频道界面, 浅色"></a></td>
+  </tr>
+  <tr>
+    <td width="33%"><a href="../screenshots/home-oled-plain.jpg"><img src="../screenshots/home-oled-plain.jpg" alt="不带节目单的频道界面, 纯黑 (OLED)"></a></td>
+    <td width="33%"><a href="../screenshots/home-dark-plain.jpg"><img src="../screenshots/home-dark-plain.jpg" alt="不带节目单的频道界面, 深色"></a></td>
+    <td width="33%"><a href="../screenshots/home-light-plain.jpg"><img src="../screenshots/home-light-plain.jpg" alt="不带节目单的频道界面, 浅色"></a></td>
+  </tr>
+</table>
+<p align="center"><sub>上排带节目单，下排不带。截图来自三星和 LG 版本</sub></p>
+
+### 手机和平板
+
+大按钮、滑动手势和小窗播放。大屏平板横屏时，列表与视频并排显示。
+
+<table align="center">
+<tr>
+<td align="center" valign="top" width="20%"><a href="../screenshots/phone-spisok.jpg"><img src="../screenshots/phone-spisok.jpg" alt="手机和平板: 频道"></a><br><sub>频道</sub></td>
+<td align="center" valign="top" width="20%"><a href="../screenshots/phone-kanal.jpg"><img src="../screenshots/phone-kanal.jpg" alt="手机和平板: 频道与节目"></a><br><sub>频道与节目</sub></td>
+<td align="center" valign="top" width="20%"><a href="../screenshots/phone-programma.jpg"><img src="../screenshots/phone-programma.jpg" alt="手机和平板: 节目单"></a><br><sub>节目单</sub></td>
+<td align="center" valign="top" width="20%"><a href="../screenshots/phone-poisk.jpg"><img src="../screenshots/phone-poisk.jpg" alt="手机和平板: 搜索"></a><br><sub>搜索</sub></td>
+<td align="center" valign="top" width="20%"><a href="../screenshots/phone-nastroiki.jpg"><img src="../screenshots/phone-nastroiki.jpg" alt="手机和平板: 设置"></a><br><sub>设置</sub></td>
+</tr>
+</table>
+
+<table align="center">
+<tr>
+<td align="center" valign="top" width="33%"><a href="../screenshots/phone-pleer.jpg"><img src="../screenshots/phone-pleer.jpg" alt="全屏播放"></a><br><sub>全屏播放</sub></td>
+</tr>
+</table>
+
+### Windows 和 Linux
+
+电脑版采用相同的界面：频道、节目单、回看和搜索。支持鼠标和键盘，窗口大小可调。<b>测试版筹备中，暂时无法下载。</b>发布时会在 <a href="https://t.me/skmates">@skmates</a> 通知。
+
+<p align="center"><b>Windows</b></p>
+
+<table align="center">
+<tr>
+<td align="center" valign="top" width="50%"><a href="../screenshots/windows-spisok.jpg"><img src="../screenshots/windows-spisok.jpg" alt="Windows: 频道"></a><br><sub>频道</sub></td>
+<td align="center" valign="top" width="50%"><a href="../screenshots/windows-telegid.jpg"><img src="../screenshots/windows-telegid.jpg" alt="Windows: 节目单"></a><br><sub>节目单</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><a href="../screenshots/windows-poisk.jpg"><img src="../screenshots/windows-poisk.jpg" alt="Windows: 搜索"></a><br><sub>搜索</sub></td>
+<td align="center" valign="top" width="50%"><a href="../screenshots/windows-nastroiki.jpg"><img src="../screenshots/windows-nastroiki.jpg" alt="Windows: 设置"></a><br><sub>设置</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><a href="../screenshots/windows-pleer.jpg"><img src="../screenshots/windows-pleer.jpg" alt="Windows: 全屏播放"></a><br><sub>全屏播放</sub></td>
+<td align="center" valign="top" width="50%"><a href="../screenshots/windows-svetlaya.jpg"><img src="../screenshots/windows-svetlaya.jpg" alt="Windows: 浅色主题"></a><br><sub>浅色主题</sub></td>
+</tr>
+</table>
+
+<p align="center"><b>Linux</b></p>
+
+<table align="center">
+<tr>
+<td align="center" valign="top" width="33%"><a href="../screenshots/linux-spisok.jpg"><img src="../screenshots/linux-spisok.jpg" alt="Linux: 频道"></a><br><sub>频道</sub></td>
+<td align="center" valign="top" width="33%"><a href="../screenshots/linux-telegid.jpg"><img src="../screenshots/linux-telegid.jpg" alt="Linux: 节目单"></a><br><sub>节目单</sub></td>
+<td align="center" valign="top" width="33%"><a href="../screenshots/linux-poisk.jpg"><img src="../screenshots/linux-poisk.jpg" alt="Linux: 搜索"></a><br><sub>搜索</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%"><a href="../screenshots/linux-nastroiki.jpg"><img src="../screenshots/linux-nastroiki.jpg" alt="Linux: 设置"></a><br><sub>设置</sub></td>
+<td align="center" valign="top" width="33%"><a href="../screenshots/linux-pleer.jpg"><img src="../screenshots/linux-pleer.jpg" alt="Linux: 全屏播放"></a><br><sub>全屏播放</sub></td>
+<td align="center" valign="top" width="33%"><a href="../screenshots/linux-svetlaya.jpg"><img src="../screenshots/linux-svetlaya.jpg" alt="Linux: 浅色主题"></a><br><sub>浅色主题</sub></td>
+</tr>
+</table>
+
+<p align="center"><sub>手机和电脑截图中的频道均为虚构，画面裁剪自影片 Sintel，© Blender Foundation，<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>。SkMate 不含任何频道。</sub></p>
 
 <br>
 
-<h2 align="center">Media Station X 中的 SkMate（测试版）</h2>
+<h2 align="center">Media Station X 中的 SkMate</h2>
 
-<p align="center"><a href="../msx/README.en.md"><img src="../msx/skmate-msx.gif" alt="SkMate IPTV 在 Media Station X 中" width="800"></a><br><sub>新功能：通过 Media Station X（测试版）在任何电视上使用 SkMate，无需安装文件。地址 <code>skmate.uz</code>，<a href="../msx/README.en.md">设置说明</a></sub></p>
+<p align="center"><a href="../msx/README.en.md"><img src="../msx/skmate-msx.gif" alt="SkMate IPTV 在 Media Station X 中" width="800"></a><br><sub>新功能：通过 Media Station X在任何电视上使用 SkMate，无需安装文件。地址 <code>skmate.uz</code>，<a href="../msx/README.en.md">设置说明</a></sub></p>
 
 <p align="center"><b>在 Media Station X 中设置</b></p>
 <table align="center"><tr><td align="center"><img src="../msx/step-1.jpg" width="400"><br><sub>1. Settings、Start Parameter、Setup</sub></td><td align="center"><img src="../msx/step-2.jpg" width="400"><br><sub>2. 输入 skmate.uz</sub></td></tr><tr><td align="center"><img src="../msx/step-3.jpg" width="400"><br><sub>3. MSX 找到 SkMate IPTV，按 Yes</sub></td><td align="center"><img src="../msx/step-4.jpg" width="400"><br><sub>4. 菜单中的 skmate 图块</sub></td></tr></table>
@@ -98,7 +176,7 @@
 - 在提供商支持时可回看和直播倒退。
 
 **播放器**
-- 单一 **libVLC** 引擎：HLS、MPEG-TS、H.264/HEVC、隔行 576i、MP2/AC-3 音频。
+- 可在设置中或按频道选择直播播放器（自动、VLC 或系统）：HLS、MPEG-TS、H.264/HEVC、隔行 576i、MP2/AC-3 音频。
 - 频道约 1 秒打开；流中断时静默重连，而不是重启播放器。
 - 使用 ▲▼ 和 CH± 换台，频道列表和分类覆盖在画面上，播放不中断。
 - 列表中的实时预览，平滑展开为全屏。
@@ -172,11 +250,13 @@
 | 设备 | 系统 | 文件 |
 |---|---|---|
 | Android TV、Google TV 电视和盒子 | Android 7.0 及以上 | [APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
-| 手机和平板（alpha 版） | Android 7.0 及以上，64 位 | [手机版 APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk) |
+| 手机和平板 | Android 7.0 及以上，64 位 | [手机版 APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk) |
 | Amazon Fire TV | Fire OS 6 及以上 | [同一 APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
 | 三星智能电视 | Tizen 2.4 及以上（2016 年及以后的型号） | [.wgt](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt) |
 | LG 智能电视 | webOS 1.0 及以上 | [.ipk](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk) |
-| 任何装有 Media Station X 的电视（测试版） | Tizen、webOS、Android TV、Apple TV、VIDAA 等 | 地址 `skmate.uz`，[设置说明](../msx/README.en.md) |
+| Windows 10 和 11 | 测试版筹备中 | 暂无 |
+| Linux | 测试版筹备中 | 暂无 |
+| 任何装有 Media Station X 的电视 | Tizen、webOS、Android TV、Apple TV、VIDAA 等 | 地址 `skmate.uz`，[设置说明](../msx/README.en.md) |
 
 三星和 LG 版本：[swensi17/skmate-tv](https://github.com/swensi17/skmate-tv)。动态：[频道 @skmates](https://t.me/skmates)，提问：[群组 @skmatetv](https://t.me/skmatetv)。
 
@@ -188,7 +268,7 @@
 3. 允许从该来源安装并安装 APK。
 4. 在应用内或用手机扫码添加播放列表。
 
-手机和平板（alpha 版）请使用单独的文件：**https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk**
+手机和平板请使用单独的文件：**https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk**
 
 **提示“应用未安装”？** 手机和平板请安装[手机版 APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk)：许多新机型只支持 64 位应用。如果已装有其他来源的 SkMate，请先卸载，之后需要重新添加播放列表。需要 Android 7.0 或更高版本。
 

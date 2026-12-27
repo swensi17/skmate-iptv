@@ -5,7 +5,6 @@
     <string name="setup_from_device">로컬</string>
     <string name="setup_from_phone">원격</string>
     <string name="setup_send_from_phone">다른 기기에서 보내기</string>
-    <string name="setup_phone_background_description">같은 Wi-Fi에 있는 브라우저가 있는 아무 기기(휴대폰, 컴퓨터 또는 다른 TV)에서 QR을 스캔(또는 URL 열기)하고 이 PIN을 입력한 뒤 사진을 보내세요. 바로 배경이 됩니다.</string>
     <string name="setup_opening_server">서버 여는 중…</string>
     <string name="setup_enter_pin_browser">브라우저에 이 PIN을 입력하세요</string>
     <string name="setup_open_url">또는 이 URL을 여세요</string>
@@ -84,7 +83,6 @@
     <string name="setup_continue">계속</string>
     <string name="setup_import_failed">가져오기 실패</string>
     <string name="setup_try_again_caps">다시 시도</string>
-    <string name="setup_opening">여는 중…</string>
     <string name="setup_add_source">소스 추가</string>
     <string name="setup_edit_source">소스 편집</string>
     <string name="setup_edit_source_description">이 소스의 세부 정보를 업데이트하거나 자동 새로 고침 설정을 변경하세요.</string>
@@ -147,7 +145,7 @@
     <string name="setup_mag254">MAG254</string>
     <string name="setup_mag270">MAG270</string>
     <string name="setup_mag420">MAG420</string>
-    <string name="companion_pin_page_title">SkMate IPTV — PIN 입력</string>
+    <string name="companion_pin_page_title">PIN 입력</string>
     <string name="companion_pin_heading">PIN 입력</string>
     <string name="companion_pin_description">계속하려면 TV에 표시된 6자리 PIN을 입력하세요.</string>
     <string name="companion_pin_placeholder">••••••</string>
@@ -162,14 +160,13 @@
     <string name="companion_open_subtitles_description">TV에서 사용할 OpenSubtitles에 로그인하세요. 직접 준비한 API 정보가 있을 때만 아래에 입력하세요.</string>
     <string name="companion_service_config_sent">연결 정보가 TV에서 대기 중입니다. TV에서 확인하고 저장하세요.</string>
     <string name="companion_service_config_again">다른 연결 정보 보내기</string>
-    <string name="companion_add_page_title">SkMate IPTV — 소스 추가</string>
+    <string name="companion_add_page_title">소스 추가</string>
     <string name="companion_add_heading">소스 추가</string>
-    <string name="companion_add_description">소스 하나의 정보를 입력하고 보내기를 누르세요. TV에 표시되면 준비가 되었을 때 리모컨을 들고 TV에서 가져오기 시작을 누르세요.</string>
     <string name="companion_default_playlist">기본 플레이리스트</string>
     <string name="companion_send_to_tv">TV로 보내기</string>
     <string name="companion_sync_xtream_hint">동기화할 항목 — 지금은 먼저 가져오고, 나중에는 백그라운드에서 동기화하며, 끔은 데이터를 가져오지 않습니다.</string>
     <string name="companion_sync_stalker_hint">동기화할 항목 — 실시간 TV의 기본값은 지금이며, 영화/시리즈의 기본값은 나중에입니다(Stalker VOD는 느림).</string>
-    <string name="companion_saved_page_title">SkMate IPTV — 전송 완료</string>
+    <string name="companion_saved_page_title">전송 완료</string>
     <string name="companion_saved_heading">TV로 전송했습니다 ✓</string>
     <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g>이(가) 이제 TV의 소스 추가 화면에 표시됩니다. 해당 화면에서 세부 정보를 확인하고 리모컨으로 가져오기 시작을 누르세요.</string>
     <string name="companion_saved_send_another">다른 소스 보내기</string>
@@ -177,9 +174,8 @@
     <string name="companion_saved_backup_link">다른 파일 보내기</string>
     <string name="companion_saved_image_body">이미지가 이제 TV 배경으로 설정되었습니다.</string>
     <string name="companion_saved_image_link">다른 이미지 보내기</string>
-    <string name="companion_backup_page_title">SkMate IPTV — 백업 복원</string>
+    <string name="companion_backup_page_title">백업 복원</string>
     <string name="companion_backup_heading">백업 복원</string>
-    <string name="companion_backup_description">SkMate IPTV 백업 파일(.own 또는 이전 형식의 .json)을 선택하고 보내기를 누르세요. 파일이 TV로 전송되면 리모컨을 들고 TV에서 복원할 항목을 선택하세요.</string>
     <string name="companion_backup_file">백업 파일</string>
     <string name="companion_choose_backup">먼저 백업 파일을 선택하세요.</string>
     <string name="companion_playlist_file">또는 재생목록 파일 업로드</string>
@@ -188,15 +184,13 @@
     <string name="companion_upload_failed">업로드에 실패했습니다(HTTP <xliff:g id="status">%1$d</xliff:g>). PIN을 확인하고 다시 시도하세요.</string>
     <string name="companion_could_not_reach">TV에 연결할 수 없습니다. 동일한 Wi-Fi에 연결된 상태에서 다시 시도하세요.</string>
     <string name="companion_could_not_read">해당 파일을 읽을 수 없습니다.</string>
-    <string name="companion_image_page_title">SkMate IPTV — 배경 이미지</string>
+    <string name="companion_image_page_title">배경 이미지</string>
     <string name="companion_image_heading">배경 이미지 보내기</string>
-    <string name="companion_image_description">사진(JPG, PNG 또는 WebP)을 선택하고 보내기를 누르세요. 사진이 TV 인터페이스 뒤의 배경 이미지로 설정됩니다.</string>
     <string name="companion_image_file">이미지 파일</string>
     <string name="companion_choose_image">먼저 이미지를 선택하세요.</string>
     <string name="companion_image_too_large">이미지가 너무 큽니다(최대 25 MB).</string>
-    <string name="companion_download_page_title">SkMate IPTV — 백업 다운로드</string>
+    <string name="companion_download_page_title">백업 다운로드</string>
     <string name="companion_download_heading">백업 다운로드</string>
-    <string name="companion_download_description">TV에서 SkMate IPTV 백업 파일을 준비했습니다. 버튼을 눌러 이 기기에 저장하세요(owntv-backup.own). 안전한 곳에 보관하세요. 나중에 이 파일로 복원할 수 있습니다.</string>
     <string name="companion_download_backup">백업 다운로드</string>
     <string name="companion_error_bad_request">잘못된 요청</string>
     <string name="companion_error_body_too_large">요청 본문이 너무 큽니다.</string>
@@ -270,4 +264,16 @@
     <string name="storage_allow_files">파일 접근 허용</string>
     <string name="sync_error_rate_limited">이 서버에 요청이 너무 많습니다. 나중에 다시 시도해 달라고 합니다.</string>
     <string name="setup_error_secure">서버와 보안 연결을 하지 못했습니다. 이 기기의 날짜와 시간을 확인하세요</string>
+    <string name="remote_lan_scan">휴대전화를 이 기기와 같은 Wi-Fi에 연결하고 코드를 스캔하세요. 인터넷은 필요 없습니다.</string>
+    <string name="remote_lan_expired">코드가 만료되었습니다. 새 코드를 받으세요.</string>
+    <string name="remote_other_network">휴대전화가 다른 네트워크에 있음</string>
+    <string name="remote_same_network">휴대전화가 같은 네트워크에 있음</string>
+    <string name="remote_no_service">SkMate 서비스가 응답하지 않습니다. 휴대전화를 이 기기와 같은 Wi-Fi에 연결하거나 재생목록을 직접 추가하세요.</string>
+    <string name="remote_no_home_network">이 기기는 휴대전화가 접근할 수 있는 Wi-Fi 또는 유선 네트워크에 연결되어 있지 않습니다</string>
+    <string name="companion_phone_unreachable">TV에 연결할 수 없습니다. 휴대전화는 게스트 네트워크가 아니라 TV와 같은 Wi-Fi에 있어야 합니다. 휴대전화에서 VPN을 쓰고 있다면 끄세요.</string>
+    <string name="companion_window_over">TV의 창이 닫혔거나 코드가 바뀌었습니다. TV의 코드를 다시 스캔하세요.</string>
+    <string name="companion_pin_blocked">PIN을 너무 많이 틀렸습니다. QR 코드를 스캔하거나 TV에서 새 코드를 받으세요.</string>
+    <string name="companion_open_by_pin">PIN으로 연 페이지는 QR 코드로 연 페이지보다 보호가 약합니다. 집 네트워크에서만 보내세요.</string>
+    <string name="companion_file_too_large">파일이 너무 큽니다.</string>
+    <string name="companion_saved_source_next">TV에서 내용을 확인하고 리모컨으로 가져오기를 시작하세요.</string>
 </resources>

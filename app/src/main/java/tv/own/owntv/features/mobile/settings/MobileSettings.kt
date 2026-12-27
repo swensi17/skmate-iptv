@@ -37,9 +37,10 @@ import tv.own.owntv.ui.components.OwnTVIcon
 @Composable
 internal fun MobileSettings(vm: SettingsViewModel, live: LiveViewModel, nav: MobileNav, onSwitchProfile: () -> Unit) {
     var updating by remember { mutableStateOf(false) }
-    MobileScroll(Modifier.fillMaxSize(), Modifier.fillMaxWidth().padding(bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    MobileScroll(Modifier.fillMaxSize(), Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         MobileCard {
             MobileRow(stringResource(R.string.settings_playlists), { nav.open(MobileRoute.Playlists) }, icon = OwnTVIcon.PLAYLIST) { MobileChevron() }
+            MobileRow(stringResource(R.string.mobile_guide), { nav.open(MobileRoute.Guides) }, icon = OwnTVIcon.EPG) { MobileChevron() }
             MobileRow(stringResource(R.string.recording_title), { nav.open(MobileRoute.Recordings) }, icon = OwnTVIcon.REC) { MobileChevron() }
             MobileRow(stringResource(R.string.more_profile_switch), onSwitchProfile, icon = OwnTVIcon.PERSON) { MobileChevron() }
             AdultRow(live)
@@ -55,7 +56,7 @@ internal fun MobileSettings(vm: SettingsViewModel, live: LiveViewModel, nav: Mob
             HistoryRow(vm)
             MobileRow(
                 stringResource(R.string.settings_about), null,
-                line = stringResource(R.string.settings_about_version, BuildConfig.VERSION_NAME) + " \u00b7 " + stringResource(R.string.mobile_alpha),
+                line = stringResource(R.string.settings_about_version, BuildConfig.VERSION_NAME),
                 icon = OwnTVIcon.INFO,
             )
         }

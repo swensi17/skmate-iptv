@@ -591,7 +591,14 @@
     <string name="settings_logo_source_guide">Z przewodnika TV</string>
     <string name="mobile_playlist_link">Link do playlisty</string>
     <string name="mobile_import_rest">Filmy i seriale wciąż wczytują się w tle. Kanały można już oglądać.</string>
-    <string name="mobile_alpha">alfa</string>
+    <string name="touch_question">Obsługujesz palcem?</string>
+    <string name="touch_question_line">Aplikacja wygląda teraz jak na telewizorze. Do dotyku jest widok z dużymi przyciskami i przesunięciami. Możesz to zmienić w ustawieniach.</string>
+    <string name="touch_question_finger">Do dotyku</string>
+    <string name="touch_question_remote">Zostaw dla pilota</string>
+    <string name="mobile_guide">Przewodnik TV</string>
+    <string name="mobile_guide_playlist">Program TV z playlisty</string>
+    <string name="mobile_vlc_loading">Trwa pobieranie VLC, <xliff:g id="percent">%1$d</xliff:g>%%. Do tego czasu działa odtwarzacz systemowy</string>
+    <string name="mobile_vlc_absent">Nie udało się pobrać VLC, działa odtwarzacz systemowy</string>
     <string name="mobile_gestures">Gesty</string>
     <string name="mobile_gesture_tap">Jedno dotknięcie</string>
     <string name="mobile_gesture_double">Podwójne dotknięcie</string>

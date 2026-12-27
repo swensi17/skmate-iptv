@@ -544,7 +544,14 @@
     <string name="settings_logo_source_guide">Aus der Programmübersicht</string>
     <string name="mobile_playlist_link">Link zur Playlist</string>
     <string name="mobile_import_rest">Filme und Serien werden noch im Hintergrund geladen. Sender können Sie schon ansehen.</string>
-    <string name="mobile_alpha">Alpha</string>
+    <string name="touch_question">Bedienen Sie mit dem Finger?</string>
+    <string name="touch_question_line">Die App sieht jetzt aus wie auf dem Fernseher. Für Touch gibt es eine Ansicht mit großen Tasten und Wischgesten. Ändern lässt sich das in den Einstellungen.</string>
+    <string name="touch_question_finger">Für Touch</string>
+    <string name="touch_question_remote">Für die Fernbedienung lassen</string>
+    <string name="mobile_guide">Programmübersicht</string>
+    <string name="mobile_guide_playlist">Programmübersicht aus der Wiedergabeliste</string>
+    <string name="mobile_vlc_loading">VLC wird geladen, <xliff:g id="percent">%1$d</xliff:g>%%. Bis dahin spielt der System-Player</string>
+    <string name="mobile_vlc_absent">VLC konnte nicht geladen werden, der System-Player spielt</string>
     <string name="mobile_gestures">Gesten</string>
     <string name="mobile_gesture_tap">Einmal tippen</string>
     <string name="mobile_gesture_double">Doppelt tippen</string>

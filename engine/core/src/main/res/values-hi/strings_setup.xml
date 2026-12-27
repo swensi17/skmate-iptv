@@ -5,7 +5,6 @@
     <string name="setup_from_device">स्थानीय</string>
     <string name="setup_from_phone">दूर से</string>
     <string name="setup_send_from_phone">दूसरे डिवाइस से भेजें</string>
-    <string name="setup_phone_background_description">उसी वाई-फ़ाई पर ब्राउज़र वाले किसी भी डिवाइस — फ़ोन, कंप्यूटर या दूसरा टीवी — पर QR स्कैन करें (या URL खोलें), यह PIN डालें और एक फ़ोटो भेजें। वह तुरंत बैकग्राउंड बन जाएगी।</string>
     <string name="setup_opening_server">सर्वर खोला जा रहा है…</string>
     <string name="setup_enter_pin_browser">ब्राउज़र में यह PIN दर्ज करें</string>
     <string name="setup_open_url">या यह URL खोलें</string>
@@ -87,7 +86,6 @@
     <string name="setup_continue">जारी रखें</string>
     <string name="setup_import_failed">इंपोर्ट नहीं हो सका</string>
     <string name="setup_try_again_caps">फिर से कोशिश करें</string>
-    <string name="setup_opening">खोला जा रहा है…</string>
     <string name="setup_add_source">स्रोत जोड़ें</string>
     <string name="setup_edit_source">स्रोत में बदलाव करें</string>
     <string name="setup_edit_source_description">इस स्रोत का विवरण अपडेट करें या इसकी ऑटो रीफ़्रेश सेटिंग बदलें।</string>
@@ -150,7 +148,7 @@
     <string name="setup_mag254">MAG254</string>
     <string name="setup_mag270">MAG270</string>
     <string name="setup_mag420">MAG420</string>
-    <string name="companion_pin_page_title">SkMate IPTV — PIN दर्ज करें</string>
+    <string name="companion_pin_page_title">PIN दर्ज करें</string>
     <string name="companion_pin_heading">PIN दर्ज करें</string>
     <string name="companion_pin_description">जारी रखने के लिए अपने टीवी पर दिखाया गया 6 अंकों का PIN लिखें।</string>
     <string name="companion_pin_placeholder">••••••</string>
@@ -165,14 +163,13 @@
     <string name="companion_open_subtitles_description">अपने टीवी के लिए OpenSubtitles में साइन इन करें। अपनी API जानकारी नीचे तभी जोड़ें जब आपके पास हो।</string>
     <string name="companion_service_config_sent">कनेक्शन जानकारी अब आपके टीवी पर इंतज़ार कर रही है। वहीं जाँचें और सेव करें।</string>
     <string name="companion_service_config_again">दूसरी कनेक्शन जानकारी भेजें</string>
-    <string name="companion_add_page_title">SkMate IPTV — स्रोत जोड़ें</string>
+    <string name="companion_add_page_title">स्रोत जोड़ें</string>
     <string name="companion_add_heading">स्रोत जोड़ें</string>
-    <string name="companion_add_description">एक स्रोत की जानकारी भरें और भेजें दबाएँ। वह टीवी पर दिखाई देगा — तैयार होने पर रिमोट कंट्रोल उठाएँ और वहाँ इंपोर्ट शुरू करें दबाएँ।</string>
     <string name="companion_default_playlist">डिफ़ॉल्ट प्लेलिस्ट</string>
     <string name="companion_send_to_tv">टीवी पर भेजें</string>
     <string name="companion_sync_xtream_hint">क्या सिंक करना है — अभी से पहले इंपोर्ट होता है, बाद में से बैकग्राउंड में सिंक होता है और बंद का डेटा कभी प्राप्त नहीं किया जाता।</string>
     <string name="companion_sync_stalker_hint">क्या सिंक करना है — लाइव टीवी के लिए डिफ़ॉल्ट रूप से अभी और फ़िल्मों/सीरीज़ के लिए बाद में चुना जाता है (Stalker VOD धीमा है)।</string>
-    <string name="companion_saved_page_title">SkMate IPTV — भेजा गया</string>
+    <string name="companion_saved_page_title">भेजा गया</string>
     <string name="companion_saved_heading">आपके टीवी पर भेज दिया गया ✓</string>
     <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> अब टीवी की स्रोत जोड़ें स्क्रीन पर है। वहाँ विवरण जाँचें और रिमोट कंट्रोल पर इंपोर्ट शुरू करें दबाएँ।</string>
     <string name="companion_saved_send_another">कोई दूसरा स्रोत भेजें</string>
@@ -180,9 +177,8 @@
     <string name="companion_saved_backup_link">कोई दूसरी फ़ाइल भेजें</string>
     <string name="companion_saved_image_body">आपका चित्र अब टीवी की पृष्ठभूमि है।</string>
     <string name="companion_saved_image_link">कोई दूसरा चित्र भेजें</string>
-    <string name="companion_backup_page_title">SkMate IPTV — बैकअप रीस्टोर करें</string>
+    <string name="companion_backup_page_title">बैकअप रीस्टोर करें</string>
     <string name="companion_backup_heading">बैकअप रीस्टोर करें</string>
-    <string name="companion_backup_description">कोई SkMate IPTV बैकअप फ़ाइल (.own या पुरानी .json) चुनें और भेजें दबाएँ। उसे टीवी पर भेज दिया जाएगा — रिमोट कंट्रोल उठाएँ और वहाँ चुनें कि क्या रीस्टोर करना है।</string>
     <string name="companion_backup_file">बैकअप फ़ाइल</string>
     <string name="companion_choose_backup">कृपया पहले कोई बैकअप फ़ाइल चुनें।</string>
     <string name="companion_playlist_file">या कोई प्लेलिस्ट फ़ाइल अपलोड करें</string>
@@ -191,15 +187,13 @@
     <string name="companion_upload_failed">अपलोड नहीं हो सका (HTTP <xliff:g id="status">%1$d</xliff:g>)। PIN जाँचें और फिर से कोशिश करें।</string>
     <string name="companion_could_not_reach">टीवी से संपर्क नहीं हो सका। उसी Wi-Fi से जुड़े रहें और फिर से कोशिश करें।</string>
     <string name="companion_could_not_read">वह फ़ाइल पढ़ी नहीं जा सकी।</string>
-    <string name="companion_image_page_title">SkMate IPTV — पृष्ठभूमि चित्र</string>
+    <string name="companion_image_page_title">पृष्ठभूमि चित्र</string>
     <string name="companion_image_heading">पृष्ठभूमि चित्र भेजें</string>
-    <string name="companion_image_description">कोई फ़ोटो (JPG, PNG या WebP) चुनें और भेजें दबाएँ। वह टीवी इंटरफ़ेस के पीछे पृष्ठभूमि चित्र बन जाएगा।</string>
     <string name="companion_image_file">चित्र फ़ाइल</string>
     <string name="companion_choose_image">कृपया पहले कोई चित्र चुनें।</string>
     <string name="companion_image_too_large">वह चित्र बहुत बड़ा है (अधिकतम 25 MB)।</string>
-    <string name="companion_download_page_title">SkMate IPTV — बैकअप डाउनलोड करें</string>
+    <string name="companion_download_page_title">बैकअप डाउनलोड करें</string>
     <string name="companion_download_heading">अपना बैकअप डाउनलोड करें</string>
-    <string name="companion_download_description">आपके टीवी ने SkMate IPTV बैकअप फ़ाइल तैयार की है। इसे इस डिवाइस पर सहेजने के लिए बटन पर टैप करें (owntv-बैकअप.own)। इसे किसी सुरक्षित जगह पर रखें — आप बाद में इससे रीस्टोर कर सकते हैं।</string>
     <string name="companion_download_backup">बैकअप डाउनलोड करें</string>
     <string name="companion_error_bad_request">अमान्य अनुरोध</string>
     <string name="companion_error_body_too_large">रिक्वेस्ट बॉडी बहुत बड़ी है।</string>
@@ -274,4 +268,16 @@
     <string name="storage_allow_files">फ़ाइलों तक पहुँच दें</string>
     <string name="sync_error_rate_limited">इस सर्वर पर बहुत अधिक अनुरोध हैं। वह बाद में कोशिश करने को कहता है।</string>
     <string name="setup_error_secure">सर्वर से सुरक्षित कनेक्शन नहीं बना। इस डिवाइस की तारीख और समय जाँचें</string>
+    <string name="remote_lan_scan">फ़ोन को उसी Wi-Fi से जोड़ें जिससे यह डिवाइस जुड़ा है और कोड स्कैन करें। इंटरनेट की ज़रूरत नहीं है।</string>
+    <string name="remote_lan_expired">कोड की समय सीमा समाप्त हो गई। नया कोड लें।</string>
+    <string name="remote_other_network">फ़ोन दूसरे नेटवर्क पर है</string>
+    <string name="remote_same_network">फ़ोन इसी नेटवर्क पर है</string>
+    <string name="remote_no_service">SkMate सेवा जवाब नहीं दे रही। फ़ोन को उसी Wi-Fi से जोड़ें जिससे यह डिवाइस जुड़ा है, या प्लेलिस्ट हाथ से जोड़ें।</string>
+    <string name="remote_no_home_network">यह डिवाइस ऐसे Wi-Fi या केबल नेटवर्क पर नहीं है जहाँ फ़ोन पहुँच सके</string>
+    <string name="companion_phone_unreachable">TV तक नहीं पहुँच सके। फ़ोन उसी Wi-Fi पर होना चाहिए जिस पर TV है, गेस्ट नेटवर्क पर नहीं। फ़ोन में VPN चालू हो तो बंद करें।</string>
+    <string name="companion_window_over">TV की विंडो बंद हो गई है या उसका कोड बदल गया है। TV पर कोड फिर से स्कैन करें।</string>
+    <string name="companion_pin_blocked">कई बार गलत PIN डाला गया। QR कोड स्कैन करें या TV पर नया कोड लें।</string>
+    <string name="companion_open_by_pin">PIN से खोला गया पेज QR कोड से खोले गए पेज से कम सुरक्षित है। केवल अपने घर के नेटवर्क पर भेजें।</string>
+    <string name="companion_file_too_large">फ़ाइल बहुत बड़ी है।</string>
+    <string name="companion_saved_source_next">TV पर जानकारी जाँचें और रिमोट से आयात शुरू करें।</string>
 </resources>
