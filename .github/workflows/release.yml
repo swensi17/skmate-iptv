@@ -169,8 +169,10 @@ jobs:
           git checkout -B badges FETCH_HEAD
           total=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate -q '.[].assets[].download_count' | awk '{s+=$1} END {print s+0}')
           if [ "$total" -ge 1000 ]; then shown=$(awk -v n="$total" 'BEGIN {printf "%.1fk", n/1000}'); else shown="$total"; fi
-          curl -fsSL "https://img.shields.io/badge/release-v${NAME}-1e88e5" -o docs/badges/release.svg
-          curl -fsSL "https://img.shields.io/badge/downloads-${shown}-43a047" -o docs/badges/downloads.svg
+          # Only the value changes: the badge is ours already, no other service is asked.
+          was() { sed -n 's/.*<title>[a-z]*: \([^<]*\)<.*/\1/p' "$1" | head -n1; }
+          sed -i "s/$(was docs/badges/release.svg)/v${NAME}/g" docs/badges/release.svg
+          sed -i "s/$(was docs/badges/downloads.svg)/${shown}/g" docs/badges/downloads.svg
           git config user.name swensi17
           git config user.email swensi17@users.noreply.github.com
           git add docs/badges/release.svg docs/badges/downloads.svg
