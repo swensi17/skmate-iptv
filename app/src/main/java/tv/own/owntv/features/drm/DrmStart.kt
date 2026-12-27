@@ -13,6 +13,9 @@ internal class DrmStart(context: Context) {
     /** The design was on this TV before this start: every start of it leaves this file behind. */
     val known: Boolean = File(context.filesDir.parentFile, "shared_prefs/drm_design.xml").exists()
 
+    /** The start before this one was cut off. */
+    val cut: Boolean = prefs.getInt(CUT, 0) > 0
+
     /** False when the design is not to be tried again. */
     fun begin(): Boolean {
         val cut = prefs.getInt(CUT, 0)

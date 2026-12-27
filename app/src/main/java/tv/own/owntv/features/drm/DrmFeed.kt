@@ -31,8 +31,14 @@ internal class DrmFeed(
     private val guide = DrmGuide(vm, lists::get)
     private val arrange = DrmArrange(vm, lists, scope)
 
+    private var started = false
+
+    /** A page is up. [bare]: it stands in the place of one the viewer has already had on the screen. */
+    fun meet(bare: Boolean, to: (String) -> Unit) = if (started) again(bare, to) else start(to)
+
     /** The page is up: it is told everything, then what changes. */
-    fun start(to: (String) -> Unit) {
+    private fun start(to: (String) -> Unit) {
+        started = true
         say = to
         scope.launch {
             hello(false)
@@ -44,11 +50,11 @@ internal class DrmFeed(
     }
 
     /** A new page in the place of one taken off the memory: first the picture, so that it opens no list over it. */
-    fun again(to: (String) -> Unit) {
+    private fun again(bare: Boolean, to: (String) -> Unit) {
         say = to
         scope.launch {
             picture.again(say)
-            hello(true)
+            hello(bare)
             lists.whole()
         }
     }
