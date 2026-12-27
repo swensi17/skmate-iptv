@@ -518,11 +518,12 @@
 1	technical	core/src/main/java/tv/own/owntv/core/companion/LanPage.kt	<form class="send" data-k="$kind" novalidate>${field(context.h(label),
 1	technical	core/src/main/java/tv/own/owntv/core/companion/LanPage.kt	<form class="send" data-k="config" novalidate> $account${field(context.h(keyLabel),
 1	technical	core/src/main/java/tv/own/owntv/core/companion/LanPage.kt	<form><button class="go" id="take" type="button">${context.h(R.string.companion_download_backup)}</button></form>
-1	technical	core/src/main/java/tv/own/owntv/core/companion/LanPage.kt	<h1>${context.h(heading)}</h1><p>${context.h(about)}</p> $form
+1	technical	core/src/main/java/tv/own/owntv/core/companion/LanPage.kt	<h1>${context.h(heading)}</h1>${about?.let { "<p>${context.h(it)}</p>" }.orEmpty()} $form
 1	technical	core/src/main/java/tv/own/owntv/core/companion/LanPage.kt	<label class="check"><input type="checkbox" name="isDefault" value="true"> ${context.h(R.string.companion_default_playlist)}</label>
 1	technical	core/src/main/java/tv/own/owntv/core/companion/LanPage.kt	<label>$label <input $input></label>
 1	technical	core/src/main/java/tv/own/owntv/core/companion/LanPage.kt	<label>$label <select name="$name">
 1	technical	core/src/main/java/tv/own/owntv/core/companion/LanPage.kt	<option value="$value"${if (value == chosen) " selected" else ""}>${text.h()}</option>
+1	technical	core/src/main/java/tv/own/owntv/core/companion/LanPage.kt	<p>${context.h(it)}</p>
 1	technical	core/src/main/java/tv/own/owntv/core/companion/LanPage.kt	<span class="cell"></span>
 1	technical	core/src/main/java/tv/own/owntv/core/companion/LanPage.kt	>
 1	technical	core/src/main/java/tv/own/owntv/core/companion/LanPage.kt	HOURS_12

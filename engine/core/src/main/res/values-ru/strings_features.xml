@@ -16,13 +16,13 @@
     <string name="profiles_optional_pin">PIN (необязательно)</string>
     <string name="profiles_pin_digits">4–6 цифр</string>
     <string name="profiles_pin_placeholder">····</string>
-    <string name="profiles_name_taken">Это имя уже занято — выберите, пожалуйста, другое имя.</string>
+    <string name="profiles_name_taken">Это имя уже занято, выберите, пожалуйста, другое имя.</string>
     <string name="profiles_create">Создать</string>
     <string name="profiles_save">Сохранить</string>
     <string name="profiles_gate_title">Кто смотрит?</string>
     <string name="profiles_gate_subtitle">У каждого профиля своё избранное и своя история</string>
     <string name="profiles_wrong_pin">Неверный PIN, попробуйте ещё раз</string>
-    <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — введите PIN</string>
+    <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g>, введите PIN</string>
     <string name="profiles_kids_badge">ДЕТСКИЙ</string>
     <string name="profiles_add">Добавить профиль</string>
     <string name="profiles_title">Профили</string>
@@ -65,7 +65,7 @@
     <string name="search_caption_series">Поиск по сериалам</string>
     <string name="search_caption_layout">В любой раскладке</string>
     <string name="search_card_title">Находите всё в своих плейлистах</string>
-    <string name="search_card_body">Каналы, фильмы и сериалы из всех показываемых плейлистов. Выберите результат, чтобы сразу перейти к нему, а там — смотреть или открыть его параметры. Передачи, которые идут сейчас или позже сегодня, тоже находятся по названию.</string>
+    <string name="search_card_body">Каналы, фильмы и сериалы из всех показываемых плейлистов. Выберите результат, чтобы сразу перейти к нему, а там смотреть или открыть его параметры. Передачи, которые идут сейчас или позже сегодня, тоже находятся по названию.</string>
     <string name="search_nothing_found">Ничего не найдено по запросу «<xliff:g id="query">%1$s</xliff:g>»</string>
     <string name="search_nothing_found_body">Поиск идёт по названиям каналов, фильмов и сериалов в показываемых плейлистах. Скрытые категории не просматриваются. Передачи ищутся по названию в загруженной телепрограмме.</string>
     <string name="search_query_quoted">«<xliff:g id="query">%1$s</xliff:g>»</string>
@@ -154,7 +154,7 @@
     <string name="update_background">Скачивается в фоне: смотрите дальше, мы скажем, когда будет готово.</string>
     <string name="update_conflict">Это обновление не подходит к установленному приложению (другая подпись или более старая сборка). Установите его со страницы выпуска.</string>
     <string name="recovery_title">SkMate IPTV не удалось открыть базу данных</string>
-    <string name="recovery_data_safe_full">Ваши профили, плейлисты, избранное и история НЕ удалены — произошёл сбой обновления базы данных, а данные всё ещё находятся на этом устройстве.\n\nПожалуйста, сообщите об этом, чтобы проблему можно было устранить, и приложите сообщение ниже.</string>
+    <string name="recovery_data_safe_full">Ваши профили, плейлисты, избранное и история НЕ удалены: произошёл сбой обновления базы данных, а данные всё ещё находятся на этом устройстве.\n\nПожалуйста, сообщите об этом, чтобы проблему можно было устранить, и приложите сообщение ниже.</string>
     <string name="recovery_retry">Попробовать ещё раз</string>
     <string name="recovery_backup_hint">Если у вас есть файл резервной копии, можно сбросить данные приложения, а затем восстановить их. При сбросе удаляется всё, что хранится на этом устройстве.</string>
     <string name="recovery_confirm_reset">Подтверждение: удалить все данные приложения</string>
@@ -280,7 +280,7 @@
     <string name="settings_record_watching">Записывать то, что смотрю</string>
     <string name="settings_record_watching_description">Добавляет в плеер кнопку записи, которая сохраняет канал, который вы смотрите. Канал загружается отдельно, поэтому во время записи занято одно из подключений провайдера, и запись продолжается после смены канала или выхода из плеера.</string>
     <string name="settings_record_watching_warning_title">Только одно подключение</string>
-    <string name="settings_record_watching_warning_description">Запись загружает канал второй раз, поэтому занимает ещё одно подключение провайдера. На аккаунте, где разрешено только одно, запись во время просмотра будет отклонена. После запуска она идёт сама — переключите канал, выйдите из плеера, и она продолжится до конца передачи или пока вы не остановите её в «Записях».</string>
+    <string name="settings_record_watching_warning_description">Запись загружает канал второй раз, поэтому занимает ещё одно подключение провайдера. На аккаунте, где разрешено только одно, запись во время просмотра будет отклонена. После запуска она идёт сама, переключите канал, выйдите из плеера, и она продолжится до конца передачи или пока вы не остановите её в «Записях».</string>
     <string name="settings_record_watching_keep_off">Оставить выключенным</string>
     <string name="settings_record_watching_turn_on">Включить</string>
     <string name="player_recording_conflict">Ваш провайдер разрешает только один поток одновременно, и его занимает запись.</string>
@@ -333,7 +333,7 @@
     <string name="sports_not_on_channels">Нет на ваших каналах</string>
     <string name="sports_on_channels_now">Спорт на ваших каналах сейчас</string>
     <string name="sports_on_channels_now_mobile">Спорт на ваших каналах</string>
-    <string name="sports_on_channels_now_hint">Из вашей телепрограммы — включая виды спорта, которых нет в ESPN</string>
+    <string name="sports_on_channels_now_hint">Из вашей телепрограммы, включая виды спорта, которых нет в ESPN</string>
     <string name="sports_starting_soon">Скоро начало</string>
     <string name="sports_hint_match_page">Страница матча</string>
     <string name="sports_hint_follow_remind">Следить · Напомнить</string>
@@ -343,7 +343,7 @@
     <string name="sports_overs"><xliff:g id="overs">%1$s</xliff:g> ов.</string>
     <string name="sports_empty_nothing">Сегодня нет матчей в том, за чем вы следите</string>
     <string name="sports_empty_unreachable">Счёт сейчас недоступен. Ваши каналы по-прежнему работают.</string>
-    <string name="sports_paused">Счёт приостановлен — повтор через несколько минут</string>
+    <string name="sports_paused">Счёт приостановлен, повтор через несколько минут</string>
     <string name="sports_sport_soccer">Футбол</string>
     <string name="sports_sport_basketball">Баскетбол</string>
     <string name="sports_sport_tennis">Теннис</string>
@@ -450,7 +450,7 @@
     <string name="sports_next">Далее: <xliff:g id="match">%1$s</xliff:g></string>
     <string name="sports_next_badge">Далее</string>
     <string name="sports_new_badge">Новое</string>
-    <string name="sports_no_table_series">Таблицы нет — серии меняются каждую неделю</string>
+    <string name="sports_no_table_series">Таблицы нет, серии меняются каждую неделю</string>
     <string name="sports_follow_league">Следить за лигой</string>
     <string name="sports_unfollow_league">Не следить за лигой</string>
     <string name="sports_no_matches_on"><xliff:g id="day">%1$s</xliff:g>: в ваших видах спорта матчей нет</string>
@@ -563,7 +563,7 @@
     <string name="sports_sport_buttons">Кнопки видов спорта</string>
     <string name="sports_sport_buttons_mine">Мои виды спорта</string>
     <string name="sports_sport_buttons_all">Все виды спорта</string>
-    <string name="sports_sport_buttons_description">Мои виды спорта: только выбранное. Все виды спорта: все лиги, известные SkMate IPTV, — загрузка дольше.</string>
+    <string name="sports_sport_buttons_description">Мои виды спорта: только выбранное. Все виды спорта: все лиги, известные SkMate IPTV, загрузка дольше.</string>
     <string name="sports_auto_rebuild">Автоперестроение</string>
     <string name="sports_auto_rebuild_description">Как часто счёт, подробности матчей и таблицы загружаются заново автоматически</string>
     <plurals name="sports_auto_rebuild_hours">
@@ -585,7 +585,7 @@
     <string name="sports_find_channels_description">Ищет этот матч в вашей телепрограмме и названиях каналов. В большом плейлисте это может занять некоторое время.</string>
     <string name="sports_finding_channels">Поиск по вашим каналам…</string>
     <string name="sports_strict_filter">Строгая фильтрация</string>
-    <string name="sports_strict_filter_description">Вкл.: показываются только каналы, прошедшие фильтры. Выкл.: показываются все каналы, подходящие — первыми.</string>
+    <string name="sports_strict_filter_description">Вкл.: показываются только каналы, прошедшие фильтры. Выкл.: показываются все каналы, подходящие первыми.</string>
     <string name="sports_rebuilding">Перестроение спорта…</string>
     <string name="sports_rebuild_failed">Не удалось обновить спортивные данные</string>
     <string name="sports_refresh_data_now">Обновить спортивные данные сейчас</string>

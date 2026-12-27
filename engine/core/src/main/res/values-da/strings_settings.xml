@@ -554,11 +554,9 @@
     <string name="settings_guide_synced">Tv-guiden er synkroniseret</string>
     <string name="settings_guide_sync_failed">Synkronisering af tv-guiden mislykkedes</string>
     <string name="settings_restore_remote_title">Gendan fra en anden enhed</string>
-    <string name="settings_restore_remote_description">På en vilkårlig enhed med browser på samme wi-fi – telefon, computer eller et andet tv – scan QR-koden (eller åbn URL’en, og indtast PIN-koden), vælg din SkMate IPTV-sikkerhedskopi, og send den. Du vælger derefter her, hvad der skal gendannes.</string>
     <string name="settings_try_again">Prøv igen</string>
     <string name="settings_new_pin">Start igen med en ny PIN</string>
     <string name="settings_download_remote_title">Download på en anden enhed</string>
-    <string name="settings_download_remote_description">På en vilkårlig enhed med browser på samme wi-fi – telefon, computer eller et andet tv – scan QR-koden (eller åbn URL’en, og indtast PIN-koden), og download din sikkerhedskopi for at gemme den.</string>
     <string name="settings_preparing_backup">Forbereder sikkerhedskopi…</string>
     <string name="settings_ui_zoom_range">Skaler hele brugerfladen (<xliff:g id="min">%1$d</xliff:g>%%–<xliff:g id="max">%2$d</xliff:g>%%).</string>
     <string name="settings_low_zoom_warning_title">⚠️ Advarsel om lav zoom</string>
