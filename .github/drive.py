@@ -716,7 +716,7 @@ def row(k):
     home(); [key(4) for _ in range(4) if not has('@common_nav_settings')]; tap('@common_nav_settings',3); [swipe(.5,.35,.5,.8,200) for _ in range(9)]
     for _ in range(12):
         N=[x[0] for x in nodes() if x[0]]; i=next((i for i,t in enumerate(N) if t==S[k]),None)
-        if i is not None and i+1<len(N) and find1(S[k])[2][3]<size()[1]*.8: return N[i+1]
+        if i is not None and i+1<len(N) and find(S[k])[2][3]<size()[1]*.8: return N[i+1]
         swipe(.5,.6,.5,.4,900); time.sleep(1)
 def chosen():
     """В 2.9.21 выбраны плееры; после обновления выбор тот же, канал играет сразу, а с приходом libVLC открывается в VLC."""
