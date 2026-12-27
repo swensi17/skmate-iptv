@@ -37,7 +37,6 @@ W0="engine: tune"; plays(){ adb logcat -d -s $TAG:I | grep -c "$W0"; }
 open_(){ local a=0 i; sleep 2; [ $(plays) -gt 0 ] && return 0; for i in 1 2 3; do k 23; sleep 3; [ $(plays) -gt $a ] && return 0; done; bad=$((bad+1)); echo "  FAIL канал не открылся"; }
 lg(){ adb logcat -d -v time -s $TAG:I | sed 's/^[0-9-]* //' ; }
 wp(){ echo "$2" > wp.xml; local f=/data/data/$P/shared_prefs/$1.xml; adb push wp.xml $f >/dev/null; adb shell "chown $U:$U $f; chmod 660 $f; restorecon $f"; }
-[[ $PART = eng-* ]] && { adb install -r f/p21.apk || exit 1; adb shell am force-stop $P; HU=$(printf 'http://10.0.2.2:8007/iptv/K7F3A9QX21/2/index.m3u8' | sha256sum | cut -c1-24)
 # The system player, one channel after another: what stays in the app after every twenty.
 adb shell am force-stop $P; wp live_player '<map><string name="choice">SYSTEM</string></map>'; adb logcat -G 8M; adb logcat -c; start; sleep 14; popups; until_ again "$W" 20
 tap '^Канал 1 '; open_; k 23; sleep 6; shot full
