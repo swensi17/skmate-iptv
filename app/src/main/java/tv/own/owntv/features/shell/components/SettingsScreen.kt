@@ -3321,8 +3321,8 @@ private fun stageRowExtras(
         ),
         "theme" to RowExtra(
             SettingValue.Segmented(themeNames, themes.indexOf(themeMode)),
+            // OK opens the list: there are too many themes to step through.
             onStep = { vm.setThemeMode(cycle(themes, themeMode, it)) },
-            onClick = { vm.setThemeMode(cycle(themes, themeMode, 1)) },
         ),
         "accent" to RowExtra(
             SettingValue.Custom {
