@@ -165,6 +165,10 @@ internal fun LiveGuideSide(
     }
     val reminderSet = stringResource(R.string.content_reminder_set)
     val list = rememberLazyListState()
+    // The line on air stands in the middle of the column, however few programmes follow it.
+    val screen = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val onAirPlace = with(density) { onAirPlace(screen.toDp() / 1.mpx).mpx.roundToPx() }
     val lineFocus = remember { FocusRequester() }
     val dayFocus = remember { FocusRequester() }
     val loaded = read?.takeIf { it.first == channel.id }?.second
@@ -210,9 +214,10 @@ internal fun LiveGuideSide(
     // Focus comes over from the list: asked again for a moment, since the list can still hold it while the panel
     // slides in. With no guide it rests on the channel's name, so ◀ and Back still answer.
     // Also when the lines come later than the column, with a guide still downloading.
-    LaunchedEffect(channel.id, loaded.isNullOrEmpty()) {
+    // And when the next programme begins: the line on air keeps its place.
+    LaunchedEffect(channel.id, loaded.isNullOrEmpty(), onAirIndex, onAirPlace) {
         if (loaded.isNullOrEmpty() || hasFocus) return@LaunchedEffect
-        runCatching { list.scrollToItem((onAirIndex - LINES_ABOVE).coerceAtLeast(0)) }
+        runCatching { list.scrollToItem(onAirIndex, -onAirPlace) }
     }
     // Once for a channel: when a programme ended and the guide was read again, it pulled the remote from the card.
     LaunchedEffect(channel.id, loaded != null, takeFocus) {
@@ -280,7 +285,7 @@ internal fun LiveGuideSide(
                     else -> e.sideKey == Key.DirectionRight && loaded?.isEmpty() == true
                 }
             }
-            .padding(top = 36.mpx),
+            .padding(top = HEAD_TOP.mpx),
     ) {
         Row(
             Modifier.padding(horizontal = SIDE_INSET.mpx).focusRequester(headFocus)
@@ -295,7 +300,7 @@ internal fun LiveGuideSide(
             horizontalArrangement = Arrangement.spacedBy(16.mpx),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            LivePlate(channel.displayLogoUrl, 76.mpx, 54.mpx)
+            LivePlate(channel.displayLogoUrl, 76.mpx, HEAD_H.mpx)
             Column {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.mpx)) {
                     channel.number?.let { Text(it.toString(), style = stageText(24, 700), color = c.faint, maxLines = 1, overflow = TextOverflow.Ellipsis) }
@@ -320,9 +325,13 @@ internal fun LiveGuideSide(
                 }
             }
             else -> ListColumn(
-                Modifier.fillMaxWidth().weight(1f).padding(top = 18.mpx),
+                Modifier.fillMaxWidth().weight(1f).padding(top = HEAD_GAP.mpx),
                 state = list,
-                contentPadding = PaddingValues(start = 12.mpx, end = 12.mpx, bottom = 40.mpx),
+                contentPadding = PaddingValues(
+                    start = 12.mpx, end = 12.mpx,
+                    // Room for the last programme to stand in the middle too.
+                    bottom = with(density) { onAirPlace.toDp() }.coerceAtLeast(40.mpx),
+                ),
             ) {
                 itemsIndexed(loaded, key = { _, it -> if (it is SideItem.Day) "d${it.startMs}" else "l${(it as SideItem.Line).line.startMs}" }) { i, item ->
                     when (item) {
@@ -723,7 +732,6 @@ private const val REMINDER_NOTICE_MS = 2_500L
 private const val DAY_MS = 86_400_000L
 private const val HALF_DAY_MS = DAY_MS / 2
 private const val AIRED_MAX = 3000
-private const val LINES_ABOVE = 3
 private const val SIDE_INSET = 28
 private const val DAY_TEXT = 20
 
@@ -731,6 +739,15 @@ private const val DAY_TEXT = 20
 private const val OPEN_MS = 350L
 
 private const val LINE_H = 56
+
+/** The channel over its programme: from the screen's top, its own height and the gap under it. */
+private const val HEAD_TOP = 36
+private const val HEAD_H = 54
+private const val HEAD_GAP = 18
+
+/** How far from the top of its programme the line on air stands on a [screen] this high, in design pixels. */
+internal fun onAirPlace(screen: Float): Int =
+    ((screen - HEAD_TOP - HEAD_H - HEAD_GAP - LINE_H) / 2).toInt().coerceAtLeast(0)
 private const val LINE_TEXT = 22
 private const val TIME_W = 96
 private const val LIVE_TEXT = 14
