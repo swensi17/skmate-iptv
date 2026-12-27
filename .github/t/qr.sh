@@ -66,19 +66,19 @@ page(){ local re=$1; for t in 1 2 3; do OCR=1; dump > u.txt; grep -qE "$re" u.tx
   shot settings; adb shell am force-stop $P; start; sleep 8; done; no "нет страницы копии"; }
 # Сохранить копию на телефон
 page 'Отправить копию'; for i in $(seq 8); do dump > u.txt; grep -qE 'Загрузка на|PIN в брау' u.txt && break; grep -qE 'Подготовить без' u.txt && tap 'Подготовить без' || low 'Продолжить'; shot save-step; sleep 1; done
-until_ save-window 'PIN в брау' 20; qr && ok "QR копии" || no "QR копии не читается"; way; SECRETS="$SECRETS $KEY"
+until_ save-window 'PIN в брау|Загрузка на' 20; qr && ok "QR копии" || no "QR копии не читается"; way; SECRETS="$SECRETS $KEY"
 is "копия без ключа" "$(code -X POST http://$HP/take)" 403
 node .github/t/phone.mjs take "$URL" out/save copy.own && ok "копия скачана" || no "копия не скачана"
 tap 'Готово|Done'; sleep 2; shut "после сохранения"
 # Восстановить её же с телефона, сначала подбирая PIN
-page 'Восстановить с'; until_ restore-window 'PIN в брау' 20; qr && ok "QR восстановления" || no "QR восстановления не читается"; way; SECRETS="$SECRETS $KEY"
+page 'Восстановить с'; until_ restore-window 'PIN в брау|Восстановление с' 20; qr && ok "QR восстановления" || no "QR восстановления не читается"; way; SECRETS="$SECRETS $KEY"
 PIN=$(tr -d ' ' < u.txt | grep -oE '^[0-9]{6}$' | head -1); echo "  PIN виден: ${#PIN}"; is "верный PIN" "$(code -X POST http://$HP/pin -d "{\"pin\":\"$PIN\"}")" 200
 W=$([ "$PIN" = 000000 ] && echo 111111 || echo 000000); for i in 1 2 3 4; do is "неверный PIN $i" "$(code -X POST http://$HP/pin -d "{\"pin\":\"$W\"}")" 403; done
 is "пятая ошибка" "$(code -X POST http://$HP/pin -d "{\"pin\":\"$W\"}")" 429; is "верный PIN после блокировки" "$(code -X POST http://$HP/pin -d "{\"pin\":\"$PIN\"}")" 429
 sleep 1; dump > u.txt; grep -qE 'PIN в брау' u.txt && no "PIN остался на экране" || ok "PIN убран с экрана"; shot pin-locked
 node .github/t/phone.mjs restore "$URL" out/restore copy.own && ok "копия отправлена" || no "копия не отправлена"
 until_ what-restore 'Что восстановить' 15; shut "после восстановления"
-low 'Восстановить'; sleep 10; shot restored; adb shell pidof $P >/dev/null || no "нет процесса"
+low 'Восстановить'; until_ restored 'Восстановлено' 20; adb shell pidof $P >/dev/null || no "нет процесса"
 adb logcat -d > log.txt; for x in $SECRETS; do grep -qF -- "$x" log.txt && no "секрет в журнале"; done; ok "журнал просмотрен"
 adb logcat -d -b crash > out/crash.txt; grep -iE 'LanServer|CompanionCtrl|AndroidRuntime|ANR in|FATAL' log.txt | tail -100 > out/log.txt
 grep -q "$P" out/crash.txt && { head -40 out/crash.txt; bad=$((bad+1)); }; grep "ANR in $P" out/log.txt && bad=$((bad+1)); echo "bad=$bad"; exit $bad
