@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 from PIL import Image
 kind,lang,theme,part=sys.argv[1:5]; FONT=float(sys.argv[5]) if len(sys.argv)>5 else 1.0; OLD=len(sys.argv)>6 and bool(sys.argv[6])
 SIZE={'small':('720x1280','320'),'normal':('1080x2340','420'),'tablet':('1600x2560','320'),'plain':('1080x1920','420'),'wide':('1080x2400','480'),'car600':('600x1024','160'),'car720':('720x1280','213'),'carlow':('720x1920','240'),'carbig':('1200x2000','240')}[kind]
-LAND=part in ('V','C')
+LAND=part in ('V','C') or (part=='W' and kind!='normal')
 if LAND: SIZE=(lambda q:('x'.join(q[0].split('x')[::-1]),q[1]))(SIZE)
 os.makedirs('out',exist_ok=True); n=0; P='uz.skmate.iptv'; notes=[]
 def sh(c,t=60):
@@ -136,7 +136,11 @@ def first():
         tap(want,4); S.clear(); S.update(BASE); S.update(strings({'en':'','ar':'-ar','de':'-de','ml':'-ml'}[lang]))
     see('welcome'); tap('@setup_add_playlist',4); see('ways')
     tap('@mobile_playlist_link'); edit(0,'http://10.0.2.2:8000/pl.m3u'); shot('typed'); keyboard()
-    tap('@setup_start_import',8); shot('imported',False); time.sleep(9); tap('@setup_continue',8,must=OLD); alive('import')
+    tap('@setup_start_import',8)
+    for _ in range(3):
+        if not has('@setup_start_import'): break
+        tap('@setup_start_import',8,must=False)
+    shot('imported',False); time.sleep(9); tap('@setup_continue',8,must=OLD); alive('import')
 def nudge(name):
     """Пролистать на неровное расстояние и отпустить: список должен встать на край строки."""
     swipe(.5,.72,.5,.57,700); time.sleep(1.5); shot(name+'-moved'); swipe(.5,.72,.5,.41,900); time.sleep(1.5); shot(name+'-moved2')
@@ -1086,7 +1090,11 @@ def car():
     shot('c-closed',False); note('«Настройки» ещё раз закрывает','Мой профиль' not in txt() and bool(on('Ваши каналы')),' | '.join(txt())[:160])
     r=[x for x in nodes() if x[0].startswith(('Первый','Россия')) and x[2][0]<w*.5]
     if r:
-        b=r[0][2]; X,Y_=(b[0]+b[2])/2,(b[1]+b[3])/2; sh(f'input swipe {int(X)} {int(Y_)} {int(X)} {int(Y_)} 900'); time.sleep(3); shot('c-long',False); m=txt(); note('долгое касание открывает меню канала',len(m)>3 and not strip_() or 'Добавить в избранное' in ' '.join(m) or 'збранн' in ' '.join(m),' | '.join(m)[:200]); key(4); time.sleep(2)
+        b=r[0][2]; X,Y_=(b[0]+b[2])/2,(b[1]+b[3])/2
+        for q in range(3):
+            pr=subprocess.Popen(['adb','shell',f'input swipe {int(X)} {int(Y_)} {int(X)} {int(Y_)} 2500']); time.sleep(1.6); shot(f'c-hold{q}',False); pr.wait(); time.sleep(2); shot(f'c-long{q}',False); t_=' '.join(txt()); print('долгое, попытка',q+1,'Добавить в избранное' in t_,flush=True)
+            if 'Добавить в избранное' in t_: break
+        shot('c-long',False); m=txt(); note('долгое касание открывает меню канала',len(m)>3 and not strip_() or 'Добавить в избранное' in ' '.join(m) or 'збранн' in ' '.join(m),' | '.join(m)[:200]); key(4); time.sleep(2)
         def pill(k,wait=4): at(w*.5,h*.45,1); at(w/2+(k-1)*76*d,84*d,wait)
         def wide(): return moving(1) and not [x for x in txt() if x=='Ваши каналы']
         at(X,Y_,8); at(X,Y_,8) if on('Ваши каналы') else None
@@ -1254,7 +1262,28 @@ def tvframe():
         d=max(max(abs(p-q) for p,q in zip(x[:4]+tuple(x[4]),y[:4]+tuple(y[4]))) for x,y in zip(a,b)); bad+=d>2; print('СВЕРКА','да ' if d<=2 else 'НЕТ',where,'разница',d,flush=True)
         if d>2: notes.append(f'шаг: {where}: VLC и системный расходятся на {d}')
     print('ИТОГ сверено, разошлось',bad,flush=True)
-X={'V':tvframe,'C':car,'F':fields1080,'Y':strip,'B':bottoms,'H':themes,'G':guides_,'P':livechoice,'K':keys,'D':dead,'T':tvtouch,'R':filmsspeed,'o':chosen,'w':nonet,'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
+def vitrina():
+    def png(name): open(f'out/{name}.png','wb').write(subprocess.run(['adb','exec-out','screencap','-p'],capture_output=True).stdout); print('снимок',name,flush=True)
+    def noon(): sh('date '+time.strftime('%m%d',time.gmtime())+'1200'+time.strftime('%y',time.gmtime())+'.05')
+    def demo(c): sh('am broadcast -a com.android.systemui.demo -e command '+c)
+    def bar(): demo('enter'); demo('clock -e hhmm 1200'); demo('battery -e level 100 -e plugged false'); demo('network -e wifi show -e level 4 -e fully true'); demo('network -e mobile hide'); demo('notifications -e visible false'); demo('status -e bluetooth hide -e alarm hide -e location hide -e zen hide -e volume hide -e speakerphone hide -e mute hide -e cast hide -e hotspot hide')
+    def words__(): return [x[0] or x[1] for x in nodes() if x[0] or x[1]]
+    def away():
+        for w_ in ('Больше не напоминать','Не сейчас','Позже','Понятно'):
+            if find1(w_): tap(w_,2,must=False)
+    w,h=size(); away(); print('начало',words__()[:40],flush=True); bar(); time.sleep(6); png('spisok'); shot('w-list',False)
+    if LAND:
+        name={'carbig':'planshet','car720':'magnitola'}[kind]
+        tap('Кинозал',14); png(name); shot('w-land',False); print(words__()[:40],flush=True); time.sleep(3); png(name+'-2')
+        noon(); at(w*.7,h*.3,.7); png(name+'-3'); time.sleep(6); png(name+'-4'); return
+    tap('Кинозал',14); away(); png('kanal'); shot('w-chan',False); print(words__()[:40],flush=True)
+    noon(); corner(28,24*D+w*9/16-26*D,6); W,H=size(); sh(f'input tap {W//2} {H//2}'); time.sleep(.8); png('pleer'); time.sleep(6); sh(f'input tap {W//2} {H//2}'); time.sleep(1.2); png('pleer-2'); shot('w-full',False); time.sleep(5); key(4); time.sleep(4)
+    print('после экрана',size(),words__()[:20],flush=True)
+    tap('@common_nav_guide_short',4,must=False); png('programma'); shot('w-guide',False); print(words__()[:40],flush=True)
+    key(4); time.sleep(2); home(); time.sleep(2)
+    tap('@common_nav_search',3,must=False); png('poisk-pusto'); edit(0,'HD'); time.sleep(3); png('poisk-klav'); keyboard(); time.sleep(2); png('poisk'); shot('w-search',False); print(words__()[:40],flush=True)
+    key(4); time.sleep(1); home(); time.sleep(2); tap('@common_nav_settings',4,must=False); png('nastroiki'); shot('w-set',False)
+X={'W':vitrina,'V':tvframe,'C':car,'F':fields1080,'Y':strip,'B':bottoms,'H':themes,'G':guides_,'P':livechoice,'K':keys,'D':dead,'T':tvtouch,'R':filmsspeed,'o':chosen,'w':nonet,'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
 for f in ((closed,first,engine,fresh) if part=='l' else (closed,first,livechoice) if part=='P' else (first,X[part]) if part in X else (first,pageswipes) if part=='q' else (first,cards) if part=='n' else (first,backs2) if part=='m' else (first,backs) if part=='k' else (first,gest) if part=='g' else (first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
 open('out/vibr.txt','w').write(sh('dumpsys vibrator_manager') or sh('dumpsys vibrator'))
 crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); open('out/crash.txt','w').write(crash)
