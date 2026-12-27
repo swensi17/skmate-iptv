@@ -438,8 +438,11 @@ def grab():
     except Exception: return None
 def moving(sec=2):
     """Картинка идёт: на проверочном видео всё время что-то движется."""
-    a=grab(); time.sleep(sec); b=grab()
-    if not a or not b or a.size!=b.size: return False
+    for k in range(3):
+        a=grab(); time.sleep(sec); b=grab()
+        if a and b and a.size==b.size: break
+        print('снимок экрана не получился',bool(a),bool(b),flush=True)
+    else: return False
     from PIL import ImageChops
     if sum(1 for p in b.getdata() if max(p)-min(p)>150)<b.size[0]*b.size[1]*.03: return False   # кружок не картинка
     d=ImageChops.difference(a,b).convert('L').crop((0,30,a.size[0],a.size[1])); return sum(1 for v in d.getdata() if v>40)>60
@@ -671,7 +674,7 @@ def github(on):
     """Закрыть или открыть выход к файлу libVLC; проверочный сервер на 10.0.2.2:8000 доступен всегда."""
     for t in ('iptables','ip6tables'): sh(f'{t} -{"D" if on else "I"} OUTPUT -p tcp --dport 443 -j REJECT')
 def vlcfile():
-    x=sh(f'find {ENG} -name "libvlc*.so" 2>/dev/null | xargs -r ls -l 2>/dev/null'); return x.strip().replace(chr(10),' ; ')
+    f=sh(f'find {ENG} -name "libvlc*.so" 2>/dev/null').split(); x=sh('ls -l '+' '.join(f)) if f else ''; return x.strip().replace(chr(10),' ; ')
 def arrive(limit): return until(lambda: bool(logs('libVLC has come')),limit)
 def closed():
     sh('logcat -G 16M'); github(False); print('правила',sh('iptables -L OUTPUT -n | grep 443').strip(),flush=True)
@@ -715,4 +718,4 @@ crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).std
 log=subprocess.run(['adb','logcat','-d'],capture_output=True).stdout.decode('utf8','replace'); open('out/log.txt','w').write('\n'.join([l for l in log.splitlines() if re.search('AndroidRuntime|ANR in|FATAL|OwnTV|skmate|SyncManager|ImportFinalizer|SQLite',l) and 'OwnTVHome' not in l][-9000:]))
 if P in crash: notes.append('падение: '+crash[:1500])
 if 'ANR in '+P in log: notes.append('ANR')
-open('out/notes.txt','w').write('\n'.join(notes)); print('\n'.join(notes)); sys.exit(1 if any('паден' in x or 'не работает' in x or x=='ANR' for x in notes) else 0)
+open('out/notes.txt','w').write('\n'.join(notes)); print('\n'.join(notes)); sys.exit(1 if any('паден' in x or 'не работает' in x or x=='ANR' or x.startswith('шаг:') or 'Error(' in x for x in notes) else 0)
