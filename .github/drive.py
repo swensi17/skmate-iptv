@@ -95,7 +95,7 @@ see=both if part=='c' else (lambda n: None)
 def edit(k,text):
     e=[x for x in nodes() if x[3].endswith('EditText')]
     if len(e)<=k: notes.append(f'нет поля {k}'); return
-    b=e[k][2]; sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(1); sh('input text '+text); time.sleep(1)
+    b=e[k][2]; sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(1); sh('input keyevent 123; for i in $(seq %d); do input keyevent 67; done'%len(e[k][0])) if e[k][0] and part=='G' else None; sh('input text '+text); time.sleep(1)
 def keyboard():
     if 'mInputShown=true' in sh('dumpsys input_method'): key(4)
 def rewind():
@@ -739,7 +739,8 @@ def fields(where):
     for k in range(n):
         for how,X in (('середина',.5),('правый край',.94),('левый край',.05)):
             e=[x for x in nodes() if x[3].endswith('EditText')]
-            if len(e)<=k: note(f'{where}, поле {k+1} из {n} на месте',False,words()); break
+            if len(e)<=k: swipe(.6,.45,.6,.85,500); e=[x for x in nodes() if x[3].endswith('EditText')]
+            if len(e)<=k: print('поле ушло под край при прокрутке',where,k+1,flush=True); break
             b=e[k][2]; at(b[0]+(b[2]-b[0])*X,(b[1]+b[3])/2,1.5); s=ime()
             if not s: time.sleep(1.5); s=ime()
             note(f'{where}, поле {k+1} из {n}, {how}: клавиатура',s,str(b))
@@ -823,7 +824,12 @@ def tvtouch():
         for _ in range(4):
             if any(x[0]==S['settings_playlists'] or x[0]==S['common_nav_settings'] for x in rowsof()): break
             back()
-        home(); press(S['common_nav_settings']); shot('tv-settings',False); top_=[x[0] for x in rowsof()]; print('ТВ настройки',top_,flush=True)
+        home()
+        for _ in range(3):
+            if any(x[1]=='SkMate IPTV' for x in nodes()): break
+            back()
+            home()
+        w,h=size(); at(w*.0257,h*.745,4); shot('tv-settings',False); top_=[x[0] for x in rowsof()]; print('ТВ настройки',top_,flush=True)
         done=set()
         for n in range(26 if not gest_ else 8):
             vis=[x for x in rowsof() if x[0] not in done and x[1][3]-x[1][1]>30 and x[1][0]>size()[0]*.05]
@@ -914,7 +920,7 @@ def themes():
     alive('themes')
 def bottoms():
     """Отступ от последнего пункта до края списка, прокрученного до конца, в dp."""
-    def gap(name,most=12):
+    def gap(name,most=20):
         if not name.endswith('лист'):
             for _ in range(12): swipe(.5,.7,.5,.3,150)
         else:
@@ -988,7 +994,7 @@ def strip():
     for who in ('SYSTEM','VLC'):
         sh('am force-stop '+P); pick_player(who); turn(0); launch(); time.sleep(12); [key(4) for _ in range(2) if not has('@search_channels')]; tap('@search_channels',3,must=False); chip('Рама')
         for ch,vw,vh,asp in (('Рама 1080',1920,1080,16/9),('Рама 1080i',1920,1080,16/9),('Рама 576',720,576,16/9),('Рама 720',1280,720,16/9)):
-            t='эфир '+who+' '+ch; tap(ch,9); print(t,logs('system player: opening|open timing|first frame after')[-1:],flush=True); turn(1); time.sleep(5); shot('y-'+who+ch[5:],False); frame(t+' поворот','fit_screen',vw,vh,asp)
+            t='эфир '+who+' '+ch; tap(ch,9); print(t,logs('system player: opening|open timing|first frame after|decoder: ')[-2:],flush=True); turn(1); time.sleep(5); shot('y-'+who+ch[5:],False); frame(t+' поворот','fit_screen',vw,vh,asp)
             if ch=='Рама 1080':
                 sh('cmd statusbar expand-notifications'); time.sleep(2); sh('cmd statusbar collapse'); time.sleep(5); frame(t+' после шторки','fit_screen')
                 key(26); key(26); sh('wm dismiss-keyguard'); time.sleep(5); frame(t+' после блокировки','fit_screen')

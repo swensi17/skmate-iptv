@@ -34,6 +34,12 @@ object ChannelViewPrefs {
         mode = p.getInt(KEY_MODE, LIST).coerceIn(LIST, TILES)
         programmeFirst = p.getBoolean(KEY_PROGRAMME, false)
         rows = p.getInt(KEY_ROWS, 0).takeIf { it in rowChoices } ?: 0
+        // The app went down right after its start more than once: the usual list, so the viewer gets in.
+        if (EarlyCrashes.takeRepeated(context)) {
+            mode = LIST
+            rows = 0
+            p.edit().remove(KEY_MODE).remove(KEY_ROWS).apply()
+        }
     }
 
     fun nextMode() {

@@ -69,4 +69,6 @@ private const val ROW_PLAIN = 400
 private const val ROW_SCALE_MIN = 0.45f
 private const val ROW_SCALE_MOST = 1.2f
 private const val COMPACT_ROWS = 10
-private const val MIN_ROW_HEIGHT = 30
+
+/** No row is lower, in design pixels: where that many do not fit, the list shows fewer. */
+internal const val MIN_ROW_HEIGHT = 30

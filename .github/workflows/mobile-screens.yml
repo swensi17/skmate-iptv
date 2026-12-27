@@ -71,3 +71,50 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "phone-${{ matrix.d.k }}-${{ matrix.d.l }}-${{ matrix.d.api }}-${{ matrix.p }}-${{ matrix.d.k }}${{ matrix.d.old && '-old' }}${{ matrix.d.rel && '-rel' }}", path: "out/*" }
+  phonenew:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { p: Y, d: { k: wide, l: ru, t: dark, api: 34, f: 1.0, g: g } }
+          - { p: Y, d: { k: wide, l: ru, t: dark, api: 28, f: 1.0 } }
+          - { p: H, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
+          - { p: G, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
+          - { p: T, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
+          - { p: K, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
+    env: { ANDROID_AVD_HOME: /home/runner/avd }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with: { name: apk, path: f, github-token: "${{ github.token }}", run-id: "${{ matrix.d.old || github.run_id }}" }
+      - name: Stream
+        run: |
+          sudo apt-get install -y -q ffmpeg > /dev/null; mkdir -p w/s
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=440 -t 300 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -g 50 -b:v 800k -c:a aac -movflags +faststart w/film.mp4
+          ffmpeg -loglevel error -f lavfi -i mandelbrot=size=400x600 -frames:v 1 w/p.jpg
+          nohup ffmpeg -loglevel error -re -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=440 -c:v libx264 -preset ultrafast -profile:v baseline -g 50 -b:v 1500k -c:a aac -f hls -hls_time 2 -hls_list_size 8 -hls_flags delete_segments w/s/live.m3u8 > ff.log 2>&1 &
+          BA='drawbox=y=0:h=ih/4:color=0xE61E1E:t=fill,drawbox=y=ih/4:h=ih/4:color=0x1EC81E:t=fill,drawbox=y=ih/2:h=ih/4:color=0x1E1EE6:t=fill,drawbox=y=ih*3/4:h=ih/4:color=0xE6E61E:t=fill,format=yuv420p'
+          rama(){ ffmpeg -loglevel error -f lavfi -i color=black:size=$2:rate=25 -f lavfi -i sine=440 -t 10 -vf "$BA,setsar=$3" -c:v libx264 -preset ultrafast -profile:v high -bf 0 -g 50 $4 -c:a aac w/$1.mp4; nohup ffmpeg -loglevel error -re -stream_loop -1 -i w/$1.mp4 -c copy -f hls -hls_time 2 -hls_list_size 8 -hls_flags delete_segments w/s/$1.m3u8 > $1.log 2>&1 & }
+          rama r1080 1920x1080 1; rama r1080i 1920x1080 1 '-flags +ildct+ilme -x264opts tff=1'; rama r576 720x576 64/45; rama r720 1280x720 1
+          ffmpeg -loglevel error -f lavfi -i color=black:size=1920x1080:rate=25 -f lavfi -i sine=440 -t 120 -vf "$BA" -c:v libx264 -preset ultrafast -g 50 -c:a aac -movflags +faststart w/rama.mp4
+          nohup python3 .github/serve.py > srv.log 2>&1 &
+      - name: Emulator
+        run: |
+          sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1)
+          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH; IMG='system-images;android-${{ matrix.d.api }};google_apis;x86_64'
+          yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null; mkdir -p $ANDROID_AVD_HOME
+          echo no | $SM/avdmanager create avd -n ph -k "$IMG" -d pixel --force
+          printf 'hw.keyboard=no\nhw.ramSize=3072\n' >> $ANDROID_AVD_HOME/ph.avd/config.ini
+          nohup $ANDROID_HOME/emulator/emulator -avd ph -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emu.log 2>&1 &
+      - name: Run
+        run: |
+          boot(){ timeout 400 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; }
+          boot; sleep 15; adb root; sleep 5; adb wait-for-device
+          R='${{ matrix.d.rel }}'; if [ -n "$R" ]; then mv f/*.apk new.apk; curl -sfL -o f/r.apk "https://github.com/${{ github.repository }}/releases/download/$R/SkMate-IPTV-$R-x86_64.apk"; fi
+          adb install f/*.apk; pip install -q pillow; python3 .github/drive.py ${{ matrix.d.k }} ${{ matrix.d.l }} ${{ matrix.d.t }} ${{ matrix.p }} ${{ matrix.d.f }} '${{ matrix.d.old }}' ${{ matrix.d.g }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "new-${{ matrix.d.k }}-${{ matrix.d.l }}-${{ matrix.d.api }}-${{ matrix.p }}${{ matrix.d.old && '-old' }}${{ matrix.d.rel && '-rel' }}", path: "out/*" }

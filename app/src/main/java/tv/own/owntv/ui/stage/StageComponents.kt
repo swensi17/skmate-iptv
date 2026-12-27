@@ -3,7 +3,6 @@ package tv.own.owntv.ui.stage
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.textColumn
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.graphics.luminance
 import tv.own.owntv.ui.theme.isGrey
 import androidx.compose.ui.input.pointer.pointerInput
 import tv.own.owntv.ui.components.focusMarquee
@@ -66,10 +65,13 @@ import androidx.tv.material3.Text
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.StageAccent
 import tv.own.owntv.ui.theme.StageColors
+import tv.own.owntv.ui.theme.LocalLiveAccent
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StagePalette
 import tv.own.owntv.ui.theme.StageRadii
+import tv.own.owntv.ui.theme.legibleOn
 import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.theme.onFocusBar
 import tv.own.owntv.ui.theme.ownTvTween
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageShadow
@@ -234,12 +236,15 @@ fun StageSurface(
         // The light bar takes the light theme's dark text: the light palette, and an accent whose "on" colour is ink.
         val onLightBar = sheetFocus || whiteFocus
         val light = tv.own.owntv.ui.theme.StagePalette.Light
-        // A pale accent (white in the dark theme) vanishes on the light bar; the brand blue reads on it.
-        val pale = accent.accent.luminance() > PALE_ACCENT_LUMINANCE
-        val onBar = if (pale) tv.own.owntv.ui.theme.liveAccent else accent.accent
+        // The accent as it reads on the light bar: amber or white on it was next to invisible.
+        val bar = if (palette.isLight) LightFocusFill else SheetFocusFill
+        val live = tv.own.owntv.ui.theme.liveAccent
+        val liveOnBar = if (onLightBar) remember(live, bar) { live.legibleOn(bar) } else live
+        val onBar = if (onLightBar) remember(accent.accent, bar) { accent.accent.onFocusBar(bar) } else accent.accent
         // One call of [content] for both looks: two of them built the row anew, pictures and all, as focus moved.
         androidx.compose.runtime.CompositionLocalProvider(
             LocalStagePalette provides if (onLightBar) light else palette,
+            LocalLiveAccent provides if (onLightBar) liveOnBar else LocalLiveAccent.current,
             tv.own.owntv.ui.theme.LocalStageAccentOverride provides if (onLightBar) {
                 tv.own.owntv.ui.theme.StageAccent(onBar, light.text, light.text)
             } else {
@@ -261,11 +266,11 @@ internal val FocusBarShape = androidx.compose.foundation.shape.RoundedCornerShap
 internal val WhiteFocusShadow = Color(0x33000000)
 
 /** The focused row of the settings sheet. */
-private val SheetFocusFill = Color(0xFFE0E2E4)
+internal val SheetFocusFill = Color(0xFFE0E2E4)
 private const val FOCUS_TINT = 0.4f
 
 /** Focus on a light page: a grey a step darker than the page, no ring. */
-private val LightFocusFill = Color(0xFFE7E8EA)
+internal val LightFocusFill = Color(0xFFE7E8EA)
 
 /** The PRIMARY (1.04) and POSTER (1.08, from 50% 40%) lift; FX and FILLED stay put. An episode lifts 1.06 from 50% 30%. */
 @Composable
@@ -1449,7 +1454,7 @@ val stageStillBack: Color
 @Composable
 fun Modifier.solidCard(radius: Dp): Modifier {
     val light = LocalStagePalette.current.isLight
-    val fill = if (light) Color.White else tv.own.owntv.ui.theme.OledTheme.fill(Color(0xFF232629))
+    val fill = if (light) Color.White else tv.own.owntv.ui.theme.DarkGround.fill(Color(0xFF232629))
     val shadow = Color.Black.copy(alpha = if (light) 0.16f else 0.5f)
     return this
         .drawBehind { drawBoxShadow(shadow, 40.mpx.toPx(), radius.toPx(), dy = 14.mpx.toPx()) }
@@ -1485,9 +1490,6 @@ private fun focusShape(radius: Dp) = object : androidx.compose.ui.graphics.Shape
 /** Segment corners: barely rounded on the TV, like every focus bar. */
 @androidx.compose.runtime.Composable
 private fun segShape(r: Int) = androidx.compose.foundation.shape.RoundedCornerShape(if (tv.own.owntv.features.shell.TvBoxNav) 4.mpx else r.mpx)
-
-/** Above this an accent is too pale for text on the light focus bar. */
-private const val PALE_ACCENT_LUMINANCE = 0.6f
 
 /** A menu row on a TV box is as tall, and its text as large, as a popup row. */
 private const val MENU_ROW_TV_BOX = 76

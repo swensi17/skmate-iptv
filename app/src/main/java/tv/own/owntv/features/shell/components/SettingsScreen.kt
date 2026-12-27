@@ -103,6 +103,7 @@ import tv.own.owntv.core.theme.AppFontFamily
 import tv.own.owntv.core.theme.FontCustomization
 import tv.own.owntv.core.theme.PopupSizeScale
 import tv.own.owntv.core.theme.ThemeMode
+import tv.own.owntv.core.theme.colours
 import tv.own.owntv.core.theme.UiZoom
 import kotlin.math.roundToInt
 import java.io.File
@@ -1835,12 +1836,12 @@ private fun androidx.compose.foundation.layout.ColumnScope.StartupChannelList(
 }
 
 @Composable
-private fun themeLabel(mode: ThemeMode): String = stringResource(
+private fun themeLabel(mode: ThemeMode): String = mode.colours?.title ?: stringResource(
     when (mode) {
         ThemeMode.DARK -> R.string.settings_theme_dark
         ThemeMode.LIGHT -> R.string.settings_theme_light
-        ThemeMode.SYSTEM -> R.string.settings_theme_system
         ThemeMode.OLED -> R.string.settings_theme_oled
+        else -> R.string.settings_theme_system
     },
 )
 
@@ -3320,8 +3321,8 @@ private fun stageRowExtras(
         ),
         "theme" to RowExtra(
             SettingValue.Segmented(themeNames, themes.indexOf(themeMode)),
+            // OK opens the list: there are too many themes to step through.
             onStep = { vm.setThemeMode(cycle(themes, themeMode, it)) },
-            onClick = { vm.setThemeMode(cycle(themes, themeMode, 1)) },
         ),
         "accent" to RowExtra(
             SettingValue.Custom {

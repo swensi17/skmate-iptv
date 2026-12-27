@@ -424,9 +424,12 @@ class LivePreviewEngine(
 
     /**
      * The picture's size and aspect are already laid out by the composable from the track: the listener is there so
-     * libVLC takes the direct output, and has nothing left to do.
+     * libVLC takes the direct output, and only notes the numbers.
      */
     private object VideoLayoutListener : org.videolan.libvlc.interfaces.IVLCVout.OnNewVideoLayoutListener {
+        /** What libVLC laid out last, for the problem report. */
+        @Volatile var last: String? = null
+
         override fun onNewVideoLayout(
             vlcVout: org.videolan.libvlc.interfaces.IVLCVout?,
             width: Int,
@@ -435,7 +438,9 @@ class LivePreviewEngine(
             visibleHeight: Int,
             sarNum: Int,
             sarDen: Int,
-        ) = Unit
+        ) {
+            last = "buffer ${FrameFacts.size(width, height)}, picture ${FrameFacts.size(visibleWidth, visibleHeight)}, sar $sarNum:$sarDen"
+        }
     }
 
     // ---- tuning -------------------------------------------------------------------------------------------
@@ -1428,7 +1433,9 @@ class LivePreviewEngine(
             "decoder: $how ${facts?.codec ?: "?"} $size, " +
                 "stream ${facts?.fps?.let { "%.1f".format(java.util.Locale.ROOT, it) } ?: "?"} fps, " +
                 "decoded ${"%.1f".format(java.util.Locale.ROOT, rate)}/s, lost ${snap.lost - base.lost} in ${seconds.toInt()}s, " +
-                "output ${if (onExo) "exoplayer" else VlcVideoOutput.module(context)}",
+                "output ${if (onExo) "exoplayer" else VlcVideoOutput.module(context)}, " +
+                "${(if (onExo) exoBackend?.frameFacts() else VideoLayoutListener.last) ?: "buffer ?"}, " +
+                "surface ${FrameFacts.size(surfaceW, surfaceH)}",
         )
         decoderBase = snap; decoderBaseAt = at
         decoderNoteAt = at + DECODER_NOTE_MS
