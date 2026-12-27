@@ -107,6 +107,8 @@ if WIN:
         for ch in s: send(0, ord(ch), 4); send(0, ord(ch), 6); time.sleep(.02)
     def clipboard(s): subprocess.run(["powershell", "-NoProfile", "-Command", "Set-Clipboard -Value $env:CLIP"], env=os.environ | {"CLIP": s}, timeout=30)
     def close(): u.PostMessageW(hwnd(), 0x10, 0, 0)
+    def minimize(): u.ShowWindow(hwnd(), 6)
+    def small(): return bool(u.IsIconic(hwnd()))
     def resize(W, H):
         h = hwnd(); a, b = w.RECT(), w.RECT(); u.GetWindowRect(h, ctypes.byref(a)); u.GetClientRect(h, ctypes.byref(b))
         u.SetWindowPos(h, 0, 0, 0, W + a.right - a.left - b.right, H + a.bottom - a.top - b.bottom, 0x16)
@@ -138,6 +140,8 @@ else:
     def typed(s): x("type", "--delay", 40, s)
     def clipboard(s): subprocess.run(["xclip", "-selection", "clipboard"], input=s.encode(), timeout=10, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     def close(): subprocess.run(["wmctrl", "-i", "-c", hex(int(hwnd()))], timeout=10)
+    def minimize(): x("windowminimize", hwnd())
+    def small(): return not hwnd()
     def resize(W, H): x("windowsize", hwnd(), W, H)
     def front(): x("windowactivate", hwnd())
     def grab(name): subprocess.run(["import", "-window", hwnd(), name], timeout=30)
@@ -246,7 +250,11 @@ try:
         kept = json.load(open(os.path.join(data, "window.json"))); say(kept["fullscreen"] and (kept["w"], kept["h"]) == (1100, 640), "окно записано", json.dumps(kept))
         start(); time.sleep(1.5); say(client()[2:] == wide[2:], "второй запуск на весь экран", str(client())); key("Escape"); time.sleep(1.5); say(client()[2:] == (1100, 640), "Escape возвращает окно", str(client()))
         say(bool(until("!!T.where('.lrow')", 15)), "каналы на месте"); say(js('localStorage["skmate.volume"]') == "80", "громкость сохранилась")
-        time.sleep(7); say(not js("!!T.where('[data-focus=\"tgw-ok\"]')"), "приглашение в Telegram второй раз не всплывает"); shot("vtoroi-zapusk"); stop()
+        time.sleep(7); say(not js("!!T.where('[data-focus=\"tgw-ok\"]')"), "приглашение в Telegram второй раз не всплывает"); shot("vtoroi-zapusk")
+        minimize(); time.sleep(1); say(small(), "окно свёрнуто"); two = psutil.Popen([exe], env=os.environ | {"SKMATE_CHECK_LOG": os.path.join(out, "log2.txt")})
+        try: two.wait(15); say(True, "вторая копия закрылась сама")
+        except psutil.TimeoutExpired: say(False, "вторая копия закрылась сама"); [q.kill() for q in two.children(recursive=True) + [two]]
+        time.sleep(1); say(app.is_running() and not small(), "вторая копия показала первое окно"); shot("povtornyi-zapusk"); stop()
         start(state={"x": 9000, "y": 5000, "w": 1100, "h": 640}); X = client(); say(X[0] < 1900 and X[1] < 1000, "окно с отключённого монитора вернулось", str(X)); stop()
     else:
         big = part.endswith("1080")

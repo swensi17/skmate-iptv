@@ -15,26 +15,37 @@ jobs:
       - run: node ui/build.mjs
       - run: npm run check
         working-directory: target/web/web
+  # Программу собирает desktop.yml на том же коммите: второй раз её не собираем. Ждёт одна машина, а не двенадцать.
+  build:
+    name: Сборка готова
+    runs-on: ubuntu-24.04
+    outputs: { run: '${{ steps.wait.outputs.run }}' }
+    steps:
+      - id: wait
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          for i in $(seq 200); do
+            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/desktop.yml/runs?head_sha=$GITHUB_SHA" --jq '.workflow_runs[0] | "\(.id) \(.status)"') || run='null '
+            id=${run% *}
+            if [ "$id" != null ]; then
+              have=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/artifacts" --jq '.artifacts[].name' | grep -cxE 'app-windows-latest|app-ubuntu-24.04|ui') || true
+              [ "$have" = 3 ] && { echo "run=$id" >> "$GITHUB_OUTPUT"; exit 0; }
+            fi
+            [ "${run#* }" = completed ] && { echo "сборка кончилась без программы"; exit 1; }
+            sleep 15
+          done; exit 1
   look:
+    needs: build
     name: ${{ matrix.os }} ${{ matrix.part }}
     runs-on: ${{ matrix.os }}
     strategy: { fail-fast: false, matrix: { os: [ windows-latest, ubuntu-24.04 ], part: [ spisok, pleer, okno, ekrany, ekrany1080, lite ] } }
     steps:
       - uses: actions/checkout@v7
-      # Программу собирает desktop.yml на том же коммите: второй раз её не собираем.
-      - name: Дождаться сборки
-        shell: bash
+      - shell: bash
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          for i in $(seq 90); do
-            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/desktop.yml/runs?head_sha=$GITHUB_SHA" --jq '.workflow_runs[0] | "\(.id) \(.status)"')
-            id=${run% *}
-            if [ "$id" != null ] && gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/artifacts" --jq '.artifacts[].name' | grep -qx "app-${{ matrix.os }}"; then
-              gh run download "$id" -n "app-${{ matrix.os }}" -D out; gh run download "$id" -n ui -D ready; chmod +x out/* || true; ls -la out; exit 0
-            fi
-            [ "${run#* }" = completed ] && { echo "сборка кончилась без программы"; exit 1; }
-            sleep 15
-          done; exit 1
+          gh run download ${{ needs.build.outputs.run }} -n "app-${{ matrix.os }}" -D out
+          gh run download ${{ needs.build.outputs.run }} -n ui -D ready; chmod +x out/* || true; ls -la out
       - if: runner.os == 'Linux'
         run: |
           sudo apt-get update -q

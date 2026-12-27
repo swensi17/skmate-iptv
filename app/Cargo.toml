@@ -16,6 +16,10 @@ serde.workspace = true
 serde_json.workspace = true
 tauri = "2.13"
 percent-encoding = "2"
+tauri-plugin-single-instance = "2"
+[target.'cfg(windows)'.dependencies]
+# Та же версия, что у wry: через неё окно просит WebView2 занимать меньше памяти.
+webview2-com = "0.39.1"
 [target.'cfg(target_os = "linux")'.dependencies]
 webkit2gtk = "3"
 

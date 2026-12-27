@@ -38,7 +38,10 @@ fn choose_display() {
 fn main() {
     #[cfg(target_os = "linux")]
     choose_display();
-    let app = tauri::Builder::default().setup(|app| {
+    let app = tauri::Builder::default()
+        // Первым: вторая копия программы только показывает окно первой.
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| window::raise(app)))
+        .setup(|app| {
         let exe = std::env::current_exe().ok();
         let paths = Paths::find(exe.as_deref().and_then(|p| p.parent()), app.path().app_local_data_dir()?);
         std::fs::create_dir_all(&paths.web)?;
@@ -56,6 +59,7 @@ fn main() {
             player::player_ask,
             window::fullscreen_set,
             window::fullscreen_get,
+            window::window_ask,
             #[cfg(feature = "check")]
             check::check_mark,
         ])
