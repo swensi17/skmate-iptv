@@ -589,6 +589,27 @@ def back16():
     tolist(); swipe(); time.sleep(.2); swipe(); time.sleep(4); snap('b16-swipe-two'); say('two swipes: the app is on the screen',on())
     # the Lite design: its page is told of Back
     store('design','DRM'); start(); time.sleep(10); snap('b16-lite-0'); key(23,wait=8); snap('b16-lite-1'); key(23,wait=4); snap('b16-lite-2'); key(4,wait=4); snap('b16-lite-3'); say('lite: on the screen',on()); key(4,wait=4); snap('b16-lite-4'); say('lite: on the screen',on()); store('design','SKMATE')
+def menu16():
+    for i in range(4):
+        held(); r=still_dump()
+        if 'Упорядочить' in texts(r): return True
+        say('no menu yet',i,texts(r)[:80]); start()
+    return False
+def exit16():
+    # Exit on an open menu, the page of Lite and the swipe, each tried only once it is really there
+    fresh(U+'pl.m3u'); start()
+    for name,k in (('Exit',111),('Back',4)):
+        a=menu16(); snap('x16-'+name); key(k,wait=3); t=texts(still_dump()); snap(f'x16-{name}-after'); ok(name+': the menu was open',a); ok(name+': closes the menu and only it',a and 'Упорядочить' not in t and on(),t[:100])
+    store('design','DRM')
+    for i in range(2):
+        start(); time.sleep(12); key(23,wait=6); snap(f'x16-lite{i}-list'); key(4,wait=1); shot(f'x16-lite{i}-back-1s'); time.sleep(5); snap(f'x16-lite{i}-back'); say('lite: on the screen',on(),'opened',opens(0)[-3:]); key(23,wait=5); key(23,wait=5); n=len(srv()); key(4,wait=6); snap(f'x16-lite{i}-again'); say('lite: opened anew',opens(n)); key(4,wait=6); snap(f'x16-lite{i}-end')
+    store('design','SKMATE')
+    # the control: the swipe leaves a page of the system's own settings
+    sh('am force-stop com.android.settings; am start -a android.settings.SETTINGS'); time.sleep(5); w=lambda: sh('dumpsys activity activities | grep -m1 ResumedActivity')
+    for tag,xs in (('left','3 600 1000 600'),('right','1917 600 900 600')):
+        sh('am start -a android.settings.SETTINGS'); time.sleep(4); a=w(); sh(f'input swipe {xs} 200'); time.sleep(3); say('control',tag,a[-80:],'->',w()[-80:])
+        full(); a=listed(); sh(f'input swipe {xs} 200'); time.sleep(5); snap('x16-swipe-'+tag); say('swipe',tag,'the picture was full',not a,'now the list',listed(),'app',on())
+
 def a16():
     say('system',sh('getprop ro.build.version.release'),sh('getprop ro.build.version.sdk'),'page',sh('getconf PAGE_SIZE'),sh('getprop ro.product.cpu.abilist'),sh(f'dumpsys package {P} | grep -E "versionName|targetSdk" | head -2'))
     # a television
@@ -610,7 +631,7 @@ def a16():
     # the very first start
     sh(f'pm clear {P}'); front(); answer(); snap('a16-phone-first'); ok('phone: the first start',alive())
     l=sh(f"logcat -d | grep -aE 'ANR in {P}|FATAL EXCEPTION|VerifyError|has died' | tail -8"); say('journal',l); ok('the app always answers',f'ANR in {P}' not in l)
-back28=back16
+back28=back16; exit28=exit16
 still(True); sh('wm size 1920x1080; wm density 285'); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(20)
 for f in sys.argv[1].split(','): say('=====',f); part(globals()[f])
 c=sh('logcat -d -b crash'); ok('no crash',P not in c,c[:1500] if P in c else ''); say('RESULT failed:',dec26.bad2 or 'none'); sys.exit(1 if dec26.bad2 else 0)
