@@ -354,7 +354,7 @@ open class MainActivity : ComponentActivity() {
         private fun wake() {
             if (!slept) return
             slept = false
-            if (visible) engines.onAppForegrounded()
+            if (visible) engines.onAppForegrounded(playbackSession.interrupted)
         }
     }
 
@@ -417,7 +417,7 @@ open class MainActivity : ComponentActivity() {
         // Paired with onStop: bring back what was freed while backgrounded (notably the TV screensaver, which
         // kicks in during a long pause) — a VOD restored paused at its position, and a live channel re-tuned
         // to the live edge — so Play resumes instead of sitting on a dead/empty stream. No-op on fresh launch.
-        engines.onAppForegrounded()
+        engines.onAppForegrounded(playbackSession.interrupted)
         // Staleness-based auto refresh on resume (interval modes only — STARTUP is cold-start only). The
         // ViewModel throttles this internally so a quick toggle doesn't re-run the check.
         // Not behind the recovery screen: every read of a database that did not open is a crash.

@@ -332,6 +332,9 @@ class PlaybackSession(
     /** Set while playback is paused *by this class* and is owed a resume — never while the user paused. */
     private var pausedByUs = false
 
+    /** A call holds the speaker and what played waits for its end: coming back to the app must not start it. */
+    val interrupted: Boolean get() = pausedByUs
+
     /** The transport key whose DOWN the session has seen and whose UP is still to come. */
     private var transportDown: Int? = null
 

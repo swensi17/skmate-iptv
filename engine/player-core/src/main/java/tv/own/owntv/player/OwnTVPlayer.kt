@@ -3620,6 +3620,8 @@ class OwnTVPlayer(
     }
 
     fun togglePlayPause() {
+        // Held back by a call when the app came to the front: now it may start.
+        if (liveHeld && currentUrl == null) { onAppForegrounded(); return }
         if (exoActive) { exoEngine?.togglePlayPause(); return }
         if (initialized) mpvAsync { command(arrayOf("cycle", "pause")) }
     }
@@ -4116,7 +4118,9 @@ class OwnTVPlayer(
 
     /** Paired with [onAppBackgrounded]: restore a VOD that was freed while the app was in the background
      *  (e.g. the TV screensaver), so pressing Play just works instead of doing nothing on a freed stream. */
-    fun onAppForegrounded() {
+    fun onAppForegrounded(interrupted: Boolean = false) {
+        liveHeld = interrupted && liveLetGo
+        if (liveHeld) return
         if (liveLetGo) {
             liveLetGo = false
             if (currentUrl == null) retuneLive?.invoke()
@@ -4159,10 +4163,13 @@ class OwnTVPlayer(
     }
 
     /** Drop any pending restore (e.g. on profile switch — don't bring back the previous user's item). */
-    fun discardBackgroundRestore() { backgroundRestore = null; liveLetGo = false }
+    fun discardBackgroundRestore() { backgroundRestore = null; liveLetGo = false; liveHeld = false }
 
     /** A live channel was stopped because the app left the screen. */
     private var liveLetGo = false
+
+    /** Back in front during a call: the channel waits for the next [togglePlayPause]. */
+    private var liveHeld = false
 
     /** Tunes the channel this player had when the app left the screen; its owner is the live tune controller. Without
      *  it a channel on mpv came back from Home as a black screen. */
