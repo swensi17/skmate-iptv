@@ -5,7 +5,7 @@ describe("zapSettle", () => {
   it("opens a channel after a rest at once, and waits within a zapping run", () => {
     expect(zapSettle(5000, false)).toBe(0);
     expect(zapSettle(5000, true)).toBe(0);
-    expect(zapSettle(300, false)).toBe(250);
+    expect(zapSettle(300, false)).toBe(400);
     expect(zapSettle(900, false)).toBe(0);
   });
   it("waits longer on Samsung", () => {

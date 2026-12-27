@@ -62,7 +62,8 @@ async function readText(url: string, fetchFn: typeof fetch, silentMs: number): P
     const timer = setTimeout(() => { no(new PlaylistError("timeout", `nothing for ${Math.round(ms / 1000)} s`)); try { ctl?.abort(); } catch { /* ended */ } }, ms);
     job.then((v) => { clearTimeout(timer); ok(v); }, (e) => { clearTimeout(timer); no(e); });
   });
-  const res = await alive(fetchFn(url, ctl ? { signal: ctl.signal } : undefined), silentMs);
+  // Past the engine's disk cache: our own packed copy is kept (bigPut), a second one only takes the TV's room.
+  const res = await alive(fetchFn(url, { cache: "no-store", ...(ctl ? { signal: ctl.signal } : {}) }), silentMs);
   if (!res.ok) throw new PlaylistError("http", String(res.status));
   let text = "";
   if (!res.body || typeof res.body.getReader !== "function" || typeof TextDecoder === "undefined") {

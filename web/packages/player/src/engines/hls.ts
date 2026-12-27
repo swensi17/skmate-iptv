@@ -102,6 +102,16 @@ export function looksLikeHls(url: string): boolean {
   return !/\.[a-z0-9]{1,5}$/i.test(last);
 }
 
+/**
+ * Whether what is asked for goes past the browser's disk cache: a piece of live picture is never asked for twice, yet
+ * each one was written to the disk. A recording, a film and winding back in a live channel do ask again for what was
+ * played: those are cached as before. Only where hls.js plays; the TV's own player keeps its own cache.
+ */
+export function pastDisk(context: object, windsBack: boolean, live: (level: number) => boolean | undefined): boolean {
+  const frag = (context as { frag?: { level?: number; type?: string } }).frag;
+  return !windsBack && !!frag && frag.type === "main" && typeof frag.level === "number" && live(frag.level) === true;
+}
+
 export class HlsJsEngine implements PlayerEngine {
   readonly id = "hlsjs";
   readonly plays = "hls" as const;
@@ -142,7 +152,7 @@ export class HlsJsEngine implements PlayerEngine {
     return new Promise<void>((resolve, refuse) => {
       let plays = false;
       const reject = (f: PlayFailure) => { if (plays) { if (!this.stopped) this.onBroken?.(f.message); } else refuse(f); };
-      const hls = new HlsLib({
+      const hls: Hls = new HlsLib({
         debug: debugOn(),
         ...(this.options.bufferSeconds ? { maxBufferLength: this.options.bufferSeconds, maxMaxBufferLength: this.options.bufferSeconds * 2 } : {}),
         ...(this.options.liveBehindSeconds ? { liveSyncDuration: this.options.liveBehindSeconds, backBufferLength: TIMESHIFT_BACK_BUFFER_S } : { backBufferLength: LIVE_BACK_BUFFER_S }),
@@ -174,7 +184,7 @@ export class HlsJsEngine implements PlayerEngine {
         // playlist's headers (User-Agent, Referer) were lost on every newer TV. They go on the fetch request too.
         fetchSetup: (context, init: RequestInit & { headers: Headers }) => {
           for (const [k, v] of Object.entries(source.headers ?? {})) init.headers.set(k, v);
-          return new Request(context.url, init);
+          return new Request(context.url, pastDisk(context, !!this.options.liveBehindSeconds, (level) => hls.levels[level]?.details?.live) ? { ...init, cache: "no-store" } : init);
         },
       });
       this.hls = hls;

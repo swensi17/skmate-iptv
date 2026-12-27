@@ -412,6 +412,27 @@ describe("what comes from the app", () => {
     tap("down"); g.host.open("c1", ALL);
     expect(title(r)).toBe("All · 100");
   });
+  it("comes back to the bare picture for the key that called it: Back opens the list, the app is told when nothing is over it (#5413)", () => {
+    const said: string[] = [];
+    const f = fake(100, { again: true, picture: (b, open) => { said.push(`${b ? "box" : "full"} ${open}`); } });
+    f.host.open("c7", ALL);
+    f.log.length = 0;
+    const r = start(f.host);
+    expect(title(r)).toBe(null);
+    expect(said).toEqual([]);
+    tap("back");
+    expect(title(r)).toBe("All · 100");
+    expect(picked(r)).toBe("Channel 8");
+    expect(said.pop()).toBe("full true");
+    tap("back");
+    expect(said.pop()).toBe("full false");
+    expect(f.log.filter((x) => x.startsWith("open"))).toEqual([]);
+    vi.advanceTimersByTime(20000);
+    tap("info");
+    expect(said.pop()).toBe("full true");
+    tap("info");
+    expect(said.pop()).toBe("full false");
+  });
   it("keeps the cursor on its channel when the list changes", () => {
     const f = fake();
     const r = start(f.host);

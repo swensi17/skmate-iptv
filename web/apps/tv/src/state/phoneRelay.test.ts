@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cachedCode, dropPhoneCode, patiently, phoneCode, untilCode, relayCode, relayWait, sanePayload } from "./phoneRelay";
 import { newKey, seal, typedKey } from "./pairCrypto";
+import { forgetWays, WAYS_URL } from "./ways";
 
 const store = new Map<string, string>();
 (globalThis as unknown as { localStorage: Pick<Storage, "getItem" | "setItem" | "removeItem"> }).localStorage = {
@@ -83,12 +84,12 @@ describe("a code with a key takes only what is sealed with it", () => {
 });
 
 describe("a network that swallows the request (#4419)", () => {
-  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); store.clear(); });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); store.clear(); forgetWays(); });
   const fresh = { status: 200, json: async () => ({ code: "654321", secret: "s", until: 0 }) };
   /** fetch that never answers the addresses [dead] says. */
   const net = (dead: (u: string) => boolean) => {
     const asked: string[] = [];
-    vi.stubGlobal("fetch", (u: string) => { asked.push(u); return dead(u) ? new Promise(() => undefined) : Promise.resolve(fresh); });
+    vi.stubGlobal("fetch", (u: string) => { if (u !== WAYS_URL) asked.push(u); return u === WAYS_URL || dead(u) ? new Promise(() => undefined) : Promise.resolve(fresh); });
     return asked;
   };
 

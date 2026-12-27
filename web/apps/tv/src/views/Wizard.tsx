@@ -419,6 +419,8 @@ export function Wizard(p: Props) {
 
   // ----- Playlist and import -----
   const target = importing ? pl.store.list.find((x) => x.url === importing.url) ?? null : null;
+  /** How many entries came: one of films gives its place back to the channels open before it. */
+  const got = useRef(0);
   const startImport = (url: string | null, nm: string | null, origin: Page) => {
     startChannels.current = pl.channels;
     setImporting({ url, name: nm, origin });
@@ -438,7 +440,7 @@ export function Wizard(p: Props) {
     if (pl.status.kind === "loading") return;
     if (pl.status.kind === "error") { setFailure(pl.status.message); go("failed"); return; }
     if (pl.channels === startChannels.current) return; // still the list from before
-    if (pl.channels.length > 0) go("ready");
+    if (pl.channels.length > 0) { got.current = pl.channels.length; go("ready"); }
     else { setFailure(t("wizNotPlaylist")); go("failed"); }
   }, [page, importing, target?.id, pl.active?.id, pl.status, pl.channels]);
   // Cancel, Back and Try again: the half-done playlist goes, and the step the import came from comes back.
@@ -592,7 +594,7 @@ export function Wizard(p: Props) {
     actions = [{ id: "sw-next", label: t("wizBack"), onClick: () => go(hasChoice ? "choice" : "playlist"), kind: "primary" }];
   } else if (page === "ready") {
     title = t("wizAllSet");
-    sub = t("wizSynced", { counts: t("channelsCount", { n: pl.channels.length.toLocaleString(document.documentElement.lang || undefined) }) });
+    sub = t("wizSynced", { counts: t("channelsCount", { n: got.current.toLocaleString(document.documentElement.lang || undefined) }) });
     const kindAt = PLAYLIST_KINDS.indexOf(kindOf(target?.kind));
     const setKind = (i: number) => { const k = PLAYLIST_KINDS[i]; if (target && k) pl.update(target.id, target.name, target.url, k); };
     body = (<>

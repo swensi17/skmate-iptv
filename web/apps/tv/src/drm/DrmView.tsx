@@ -41,6 +41,7 @@ export function DrmView(p: DrmViewProps) {
   const category = useRef("~all");
   const app = useRef<DrmApp | null>(null);
   const emit = useRef<ReturnType<typeof makeWebHost>["emit"]>(() => undefined);
+  const programmes = useRef<ReturnType<typeof makeWebHost>["programmes"]>(() => []);
   const [box, setBox] = useState<DrmBox | null>(null);
 
   useLayoutEffect(() => {
@@ -90,6 +91,7 @@ export function DrmView(p: DrmViewProps) {
     };
     const made = makeWebHost(() => now.current, () => picture.current, () => category.current, act);
     emit.current = made.emit;
+    programmes.current = made.programmes;
     app.current = mount(outer, made.host);
     app.current.suspend(now.current.suspended);
     const pic = s.playing && s.playing.archive && s.from !== null && on ? { id: on.id, at: s.from } : null;
@@ -124,7 +126,7 @@ export function DrmView(p: DrmViewProps) {
     const v = now.current;
     if (at >= Date.now() - 30_000) { v.act.live(); return true; }
     const c = v.channels.find((x) => x.id === id);
-    return !!c && openMoment(c, v.guide.of(id), at, v.act.archive);
+    return !!c && openMoment(c, programmes.current(id), at, v.act.archive);
   };
 
   useEffect(() => { emit.current("data"); }, [p.channels, p.favorites, p.recents, p.playlists, p.activeId, p.loading, p.error, p.settings, rev]);

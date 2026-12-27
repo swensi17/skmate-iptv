@@ -102,6 +102,30 @@ export function trimEdges(box: HTMLElement): number {
   return list.length;
 }
 
+/** The box trimmed last by [trimNow] and where it stood: its scroll and its focus have nothing more to ask for. */
+let fresh: { box: HTMLElement; top: number } | null = null;
+
+/** Trims a box of [EDGE_BOXES] at once, for whoever has just moved it. */
+export function trimNow(box: HTMLElement): void {
+  if (!box.matches(EDGE_BOXES)) return;
+  trimEdges(box);
+  fresh = { box, top: box.scrollTop };
+}
+const isFresh = (box: HTMLElement): boolean => fresh !== null && fresh.box === box && fresh.top === box.scrollTop;
+
+/** A wheel left the list between two rows: it goes on to the nearer one, so that nothing is missing at the top. */
+function settle(box: HTMLElement): void {
+  const b = box.getBoundingClientRect(), rows = box.querySelectorAll<HTMLElement>("[data-focus]");
+  for (let i = 0; i < rows.length; i++) {
+    const el = rows[i]!, r = el.getBoundingClientRect();
+    if (r.bottom <= b.top + SLACK) continue;
+    if (r.top >= b.top - SLACK || r.height >= b.height * 0.6) return;
+    const under = r.bottom - b.top, k = el.offsetHeight ? r.height / el.offsetHeight : 1; // the stage is scaled
+    box.scrollTop += Math.round((under < r.height / 2 ? under : under - r.height) / k);
+    return;
+  }
+}
+
 /** Keeps every box of [EDGE_BOXES] trimmed: after a scroll, a change of its contents, of the window or of the text size.
  * [restMs]: the oldest TVs show the answer to a key first and trim that much later: measuring in
  * the same frame held the list back.
@@ -134,15 +158,28 @@ export function installEdges(touch: () => boolean, restMs = 0): () => void {
   const askFor = (n: Node | null) => { for (let b = boxOf(n); b; b = boxOf(b.parentElement)) due.add(b); if (due.size > 0) ask(); };
   const askAll = () => { all = true; ask(); };
   let rest: ReturnType<typeof setTimeout> | undefined;
+  /** When the wheel last turned: it moves a list by any number of pixels, as a finger does. */
+  let wheeled = -1e9;
+  const onWheel = () => { wheeled = Date.now(); };
   const onScroll = (e: Event) => {
     const box = e.target as HTMLElement;
-    if (!box || box.nodeType !== 1 || !box.matches(EDGE_BOXES)) return;
-    if (!touch()) { if (!running()) askFor(box); return; }
+    if (!box || box.nodeType !== 1 || !box.matches(EDGE_BOXES) || isFresh(box)) return;
+    const wheel = !touch() && Date.now() - wheeled < TOUCH_REST_MS * 3;
+    if (!touch() && !wheel) {
+      // Not trimmed under a held arrow, but what was hidden for the place before this one is shown.
+      if (running()) clear(box); else askFor(box);
+      return;
+    }
     clear(box);
     clearTimeout(rest);
-    rest = setTimeout(() => askFor(box), TOUCH_REST_MS);
+    rest = setTimeout(() => { if (wheel) settle(box); askFor(box); }, TOUCH_REST_MS);
   };
-  const onAny = (e: Event) => { if (!running()) askFor(e.target as Node); };
+  const onAny = (e: Event) => {
+    if (running()) return;
+    const box = boxOf(e.target as Node);
+    if (box && isFresh(box) && e.type === "focusin") return;
+    askFor(e.target as Node);
+  };
   // A panel slid to its place: the boxes in it, and the one around it. A row's own fade moves no edge.
   const onMoved = (e: Event) => {
     if (running()) return;
@@ -167,6 +204,7 @@ export function installEdges(touch: () => boolean, restMs = 0): () => void {
   const root = new MutationObserver(askAll);
   root.observe(document.documentElement, { attributes: true });
   document.addEventListener("scroll", onScroll, true);
+  document.addEventListener("wheel", onWheel, { passive: true, capture: true } as AddEventListenerOptions);
   document.addEventListener("focusin", onAny);
   document.addEventListener("load", onAny, true);
   document.addEventListener("transitionend", onMoved, true);
@@ -180,6 +218,7 @@ export function installEdges(touch: () => boolean, restMs = 0): () => void {
     clearTimeout(calm);
     later?.();
     document.removeEventListener("scroll", onScroll, true);
+    document.removeEventListener("wheel", onWheel, true);
     document.removeEventListener("focusin", onAny);
     document.removeEventListener("load", onAny, true);
     document.removeEventListener("transitionend", onMoved, true);

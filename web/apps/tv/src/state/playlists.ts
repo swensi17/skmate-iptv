@@ -116,10 +116,17 @@ export function joinPlaylists<T extends { id: string }>(parts: ReadonlyArray<{ p
   return out;
 }
 
-/** After a removal the active playlist stays, or falls to the first one that is left. */
+/** The playlists of channels and those of films and series (state/films.ts). With no channels at all they are opened as any other. */
+export function splitLists(list: readonly PlaylistEntry[]): { live: PlaylistEntry[]; films: PlaylistEntry[] } {
+  const films = list.filter((p) => p.kind === "movies" && !isStalker(p.url) && !xtreamGuide(p.url));
+  return films.length === list.length ? { live: [...list], films: [] } : { live: list.filter((p) => films.indexOf(p) < 0), films };
+}
+
+/** After a removal the active playlist stays, or falls to the first one that is left; never to one of films. */
 export function nextActive(list: readonly PlaylistEntry[], activeId: string | null): string | null {
-  if (activeId === ALL_PLAYLISTS && list.length > 1) return activeId;
-  return list.some((p) => p.id === activeId) ? activeId : list[0]?.id ?? null;
+  const { live } = splitLists(list);
+  if (activeId === ALL_PLAYLISTS && live.length > 1) return activeId;
+  return live.some((p) => p.id === activeId) ? activeId : live[0]?.id ?? null;
 }
 
 export interface PlaylistStore { list: PlaylistEntry[]; activeId: string | null }

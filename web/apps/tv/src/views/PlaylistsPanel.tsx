@@ -6,7 +6,7 @@ import { focusFirst, Icon, Popup, Presence, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { desktop, type CompanionPayload } from "../state/desktop";
 import { isLocal } from "../state/localFiles";
-import { stalkerSource, xtreamUrl, type PlaylistStore } from "../state/playlists";
+import { splitLists, stalkerSource, xtreamUrl, type PlaylistStore } from "../state/playlists";
 import type { Status } from "../state/usePlaylists";
 import { EditPlaylist, kindWords } from "./EditPlaylist";
 import { LinkDialog } from "./LinkDialog";
@@ -166,8 +166,10 @@ export function PlaylistsPanel(p: Props) {
     back(id ? `pl-${id}` : "pl-add-open");
   }, [p.store.list.length]);
 
+  // A playlist of films is not one to show the channels of: its films are in their sections.
+  const { live, films } = splitLists(p.store.list);
   const lineOf = (id: string, url: string): { text: string; error?: boolean } => {
-    const where = sourceOf(url);
+    const where = films.some((x) => x.id === id) ? `${kindWords("movies")}  ·  ${sourceOf(url)}` : sourceOf(url);
     if (p.store.activeId !== id) return { text: where };
     if (p.status.kind === "loading") return { text: t("playlistLoading") };
     if (p.status.kind === "error") return { text: p.status.message, error: true };
@@ -178,7 +180,7 @@ export function PlaylistsPanel(p: Props) {
   return (
     <div class="pl-panel">
       {p.store.list.length === 0 ? <SNote title={t("sa_settings_sources_empty")} /> : null}
-      {p.store.list.length > 1 ? (
+      {live.length > 1 ? (
         <SRow id="pl-show" icon="LIST" title={t("sa_settings_show_playlist")} line={active?.name ?? ""} marked={choosing} onOk={() => setChoosing(true)} />
       ) : null}
       {p.store.list.map((pl) => {
@@ -194,13 +196,13 @@ export function PlaylistsPanel(p: Props) {
       <SRow id="pl-add-open" icon="ADD" title={t("sa_settings_sources_add")} onOk={() => setAdding("choose")} />
       {choosing ? (
         <EditorLayer title={t("sa_settings_show_playlist")}>
-          <ChoiceList value={p.store.activeId} options={p.store.list.map((x) => ({ value: x.id as string | null, label: x.name }))}
+          <ChoiceList value={p.store.activeId} options={live.map((x) => ({ value: x.id as string | null, label: x.name }))}
             onPick={(id) => { if (id) p.onSelect(id); setChoosing(false); back("pl-show"); }} onClose={() => { setChoosing(false); back("pl-show"); }} />
         </EditorLayer>
       ) : null}
       {acting ? (
         <ActionsPopup title={acting.name} onClose={() => setActions(null)} actions={[
-          ...(p.store.activeId !== acting.id ? [{ icon: "PLAYLIST", text: t("sa_settings_show_playlist"), run: () => p.onSelect(acting.id) }] : []),
+          ...(p.store.activeId !== acting.id && live.some((x) => x.id === acting.id) ? [{ icon: "PLAYLIST", text: t("sa_settings_show_playlist"), run: () => p.onSelect(acting.id) }] : []),
           { icon: "PENCIL", text: t("sa_settings_sources_edit"), run: () => setEditing(acting.id) },
           { icon: "TRASH", text: t("sa_settings_sources_delete"), danger: true, run: () => p.onAskDelete(acting.id) },
         ]} />

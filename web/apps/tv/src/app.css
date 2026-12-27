@@ -196,6 +196,9 @@ h2 { margin: 0 0 24px; font-size: 40px; font-weight: 700; }
 .link-scrim .drawer-head { margin-bottom: 0; }
 .link-scrim .dialog-actions { justify-content: center; }
 .link-scrim .dialog-actions .btn { min-width: 220px; }
+/* Three buttons in a TV's narrower window: as wide as their words, on one line, and a second row when they do not fit (large text, German). */
+:root:not([data-layout="compact"]) .dialog.code .dialog-actions { flex-wrap: wrap; }
+:root:not([data-layout="compact"]) .dialog.code .dialog-actions .btn { flex: 1 1 auto; min-width: 0; padding: 0 22px; white-space: nowrap; }
 /* A playlist from the phone, waiting for the viewer's yes. */
 .link-confirm { margin: 28px 0 36px; text-align: center; }
 .link-confirm-t { font-size: 32px; font-weight: 800; line-height: 1.25; }

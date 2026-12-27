@@ -26,7 +26,10 @@ export const REVIVE_MS = 20_000;
 export const REVIVES = 15;
 /** The first two come sooner, without the error screen: a line that blinked is back in a few seconds. */
 export const QUICK_REVIVES = 2;
-export const reviveWait = (back: number): number => (back === 0 ? 3_000 : back < QUICK_REVIVES ? 8_000 : REVIVE_MS);
+/** [limited]: the server refused a channel that had played, as one that counts viewings does. Asked rarely, it lets go. */
+export const reviveWait = (back: number, limited = false): number =>
+  limited ? (back === 0 ? 8_000 : LIMITED_MS) : back === 0 ? 3_000 : back < QUICK_REVIVES ? 8_000 : REVIVE_MS;
+const LIMITED_MS = 30_000;
 
 /** How often the picture's clock is looked at. */
 export const WATCH_MS = 2_500;

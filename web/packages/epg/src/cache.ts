@@ -532,6 +532,29 @@ export class GuideCache {
     return out;
   }
 
+  /**
+   * All the stored programmes of guide channel [epgId] (display time, sorted), straight from storage and never kept: a
+   * channel's programme for the whole archive held those days of every channel in memory (2.9.23).
+   */
+  async channel(epgId: string, now = Date.now()): Promise<Programme[]> {
+    const shift = this.shiftMin * 60_000;
+    const after = now - Math.max(MEMORY_PAST_MS, this.meta.past ?? 0), before = this.horizon(now);
+    const out: Programme[] = [];
+    for (const b of Array.from(this.blocks).sort((x, y) => x - y)) {
+      if (this.closed) break;
+      if ((b + 1) * BLOCK_MS + shift <= after || b * BLOCK_MS + shift >= before + BLOCK_MS) continue;
+      await this.kv.scan(`b|${safe(this.pid)}|${this.meta.gen}|${b}|`, (_k, v) => {
+        if (!isRec(v)) return;
+        const flat = v.rows[v.ids.indexOf(epgId)] ?? [];
+        for (let j = 0; j + 2 < flat.length; j += 3) {
+          const start = (flat[j] as number) + shift, stop = (flat[j + 1] as number) + shift;
+          if (stop > after && start < before) out.push({ start, stop, title: String(flat[j + 2]) });
+        }
+      });
+    }
+    return tidy(out);
+  }
+
   private async readBlock(block: number, now: number): Promise<Map<string, Programme[]>> {
     const shift = this.shiftMin * 60_000;
     // A block asked for is read whole as far back as the guide keeps: the archive's days come with it (2.6.3).
@@ -654,7 +677,7 @@ export class GuideCache {
    * asks for hours that are not in memory (the owner then calls [ensure] and takes a new snapshot).
    */
   snapshot(now: number, onNeed?: (from: number, to: number) => void): GuideData {
-    const backing: GuideBacking = { need: (from, to) => onNeed?.(from, to), describe: (epg, start) => this.describe(epg, start), find: (q, limit) => this.findTitles(q, limit) };
+    const backing: GuideBacking = { need: (from, to) => onNeed?.(from, to), describe: (epg, start) => this.describe(epg, start), find: (q, limit) => this.findTitles(q, limit), channel: (epg) => this.channel(epg) };
     const merged = new Map<string, Programme[]>();
     const owned = new Set<string>();
     const order = Array.from(this.pieces.keys()).sort((a, b) => a - b);

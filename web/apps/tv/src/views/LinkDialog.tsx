@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { focusFirst, Icon, Qr, useOwnBack, useReturnFocus } from "@skmate/ui";
 import { t } from "../i18n";
 import { desktop, type CompanionEvent, type CompanionPayload } from "../state/desktop";
-import { dropPhoneCode, patiently, PHONE_PAGE, phoneCode, relayWait, untilCode } from "../state/phoneRelay";
+import { dropPhoneCode, patiently, phoneCode, phoneLink, relayWait, untilCode } from "../state/phoneRelay";
+import { leaveWay, refreshWays } from "../state/ways";
 import { SheetHead } from "./SheetHead";
 import { CodeCard } from "./CodeCard";
 
@@ -31,6 +32,8 @@ const SAY_AFTER_MS = 6_000;
 export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: string[]; backup?: string; onEvent: (e: CompanionEvent) => void; onClose: () => void; /** To the form where the link is typed on the TV. */ onManual?: () => void; children?: preact.ComponentChildren }) {
   const [link, setLink] = useState<{ urls: string[]; pin: string; until?: number; typed?: string } | null>(null);
   const [failed, setFailed] = useState(false);
+  /** skmate.uz answers here: the internet is there, it is the code servers this network does not let through. */
+  const [online, setOnline] = useState(false);
   const [round, setRound] = useState(0);
   /**
    * A playlist the service brought (a TV): shown and added only once the viewer accepts, since anyone who knew the
@@ -54,27 +57,33 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
     setFailed(false);
     // A network that swallows the request answers nothing for 20 s: said after 6, while the asking goes on and its code still shows (#5324).
     let late: ReturnType<typeof setTimeout> | undefined;
-    const soon = () => { clearTimeout(late); late = setTimeout(() => { if (live) setFailed(true); }, SAY_AFTER_MS); };
+    const say = () => { clearTimeout(late); if (!live) return; setFailed(true); void refreshWays().then((ok) => { if (live) setOnline(ok); }); };
+    const soon = () => { clearTimeout(late); late = setTimeout(say, SAY_AFTER_MS); };
     void (async () => {
       try {
         for (;;) {
           soon();
           // Asked again by itself while the window is open (#5407); the text and Retry are there meanwhile.
-          const c = await untilCode(() => phoneCode(fresh, stop?.signal), () => live, () => { clearTimeout(late); setFailed(true); });
+          const c = await untilCode(() => phoneCode(fresh, stop?.signal), () => live, say);
           clearTimeout(late);
           fresh = false;
           if (!live || !c) return;
           setFailed(false);
-          // The key goes after the "#": a browser never sends that part to a server, so only the phone that scans this gets it.
-          setLink({ urls: [`${PHONE_PAGE}?c=${c.code}${c.key ? `#k=${c.key}` : ""}`], pin: c.code, until: c.until, typed: c.typed });
+          setLink({ urls: [phoneLink(c)], pin: c.code, until: c.until, typed: c.typed });
           for (;;) {
-            const got = await patiently(() => relayWait(c, stop?.signal), () => live);
+            let got: Awaited<ReturnType<typeof relayWait>>;
+            try { got = await patiently(() => relayWait(c, stop?.signal), () => live); } catch (e) {
+              // This server gave a code and fell silent: the next round starts with another, if there is one.
+              if (!live || !leaveWay(c.way, !!c.key)) throw e;
+              dropPhoneCode(); fresh = true;
+              break;
+            }
             if (!live) return;
             if (got === "gone") { dropPhoneCode(); fresh = true; break; }
             if (got) { dropPhoneCode(); setIncoming(got); return; } // used: the viewer decides; a new code if they cancel
           }
         }
-      } catch { clearTimeout(late); if (live) setFailed(true); }
+      } catch { say(); }
     })();
     return () => { live = false; clearTimeout(late); stop?.abort(); };
   }, [round]);
@@ -112,7 +121,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
             {incoming.name ? <div class="link-confirm-name">{incoming.name}</div> : null}
           </div>
         ) : failed ? (
-          <div class="dialog-body" style={{ textAlign: "center" }}>{desktop() ? t("cpUnauthorized") : t("phoneNoLink", { add: t("sa_settings_sources_add") })}</div>
+          <div class="dialog-body" style={{ textAlign: "center" }}>{desktop() ? t("cpUnauthorized") : t(online ? "phoneNoServer" : "phoneNoLink", { add: t("sa_settings_sources_add") })}</div>
         ) : relay && !url ? (
           <>
             <CodeCard big loading code="" hint={t("phoneGetting")} />

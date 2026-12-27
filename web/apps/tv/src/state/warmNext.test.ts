@@ -12,8 +12,10 @@ describe("a second stream beside the one on screen", () => {
   });
   it("takes no address the waking of slow servers takes: the next channel is asked for by one of the two", () => {
     const xtream = ["http://p.example:8080/live/user/pass/12.m3u8", "http://p.example/user/pass/12.m3u8", "https://p.example/live/user/pass/12.m3u8?x=1"];
-    const open = ["http://a.example/8522/video.m3u8?token=x", "https://a.example/iptv/KEY/301/index.m3u8", "https://cdn.example/news/index.m3u8"];
+    const keyed = ["http://a.example/8522/video.m3u8?token=x", "https://a.example/iptv/K7F3A9QX21/301/index.m3u8"];
+    const open = ["https://a.example/hls/301/index.m3u8", "https://cdn.example/news/index.m3u8"];
     for (const u of xtream) expect([u, !!loginIn(u), canWarm(u)]).toEqual([u, true, false]);
+    for (const u of keyed) expect([u, !!loginIn(u), canWarm(u)]).toEqual([u, false, false]);
     for (const u of open) expect([u, !!loginIn(u), canWarm(u)]).toEqual([u, false, true]);
   });
   it("asks for none where the provider allows one, or does not say", () => {

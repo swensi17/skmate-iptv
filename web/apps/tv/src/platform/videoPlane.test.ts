@@ -23,7 +23,7 @@ function page() {
   vi.stubGlobal("document", { hidden: false, getElementsByTagName: () => [video], addEventListener: (n: string, f: (e: unknown) => void) => { heard[n] = f; } });
   vi.stubGlobal("window", { innerWidth: 1920, innerHeight: 1080, getComputedStyle: () => css, addEventListener: () => undefined });
   installVideoPlane(root, false);
-  return { video, own, marks, css, on: () => classes.has("video-on"), say: (n: string) => heard[n]?.({}) };
+  return { root, has: (c: string) => classes.has(c), video, own, marks, css, on: () => classes.has("video-on"), say: (n: string) => heard[n]?.({}) };
 }
 
 describe("installVideoPlane", () => {
@@ -89,5 +89,21 @@ describe("installVideoPlane", () => {
     p.css.opacity = "1";
     vi.advanceTimersByTime(500);
     expect(p.on()).toBe(true);
+  });
+
+  it("stands strips around one picture on Samsung instead of cutting a hole (#5437)", () => {
+    const p = page();
+    const made: Array<{ style: Record<string, string>; setAttribute: () => void }> = [];
+    const body = { firstChild: null, insertBefore: () => undefined };
+    Object.assign(document, { body, createElement: () => { const d = { style: {} as Record<string, string>, setAttribute: () => undefined }; made.push(d); return d; } });
+    installVideoPlane(p.root, false, true);
+    p.video.videoWidth = 1920;
+    p.video.at = { left: 64, top: 49, right: 775, bottom: 449, width: 711, height: 400 };
+    p.say("playing");
+    expect(p.has("video-framed")).toBe(true);
+    const boxes = made.map((d) => [d.style.left, d.style.top, d.style.width, d.style.height].map((x) => parseInt(x as string, 10)));
+    // Nothing of the page over the picture, and the whole page around it.
+    for (const [x, y, w, h] of boxes as Array<[number, number, number, number]>) expect(x + w <= 64 || x >= 775 || y + h <= 49 || y >= 449).toBe(true);
+    expect(boxes.reduce((n, b) => n + (b[2] as number) * (b[3] as number), 0)).toBe(1920 * 1080 - 711 * 400);
   });
 });
