@@ -1,7 +1,7 @@
 import { packText, unpackText } from "@skmate/epg";
 import { fromB64u, newKey, openSealed, seal, toB64u } from "./pairCrypto";
-import { relayCode, relayLeave, type RelayCode } from "./phoneRelay";
-import { FIRST_WAY } from "./ways";
+import { patiently, relayCode, relayLeave, relayWaitRaw, type RelayCode, untilCode } from "./phoneRelay";
+import { FIRST_WAY, leaveWay } from "./ways";
 
 /*
  * A backup as a file on the viewer's phone and back (#5552, #5566, #5568): a copy inside the app goes with the app. The
@@ -51,3 +51,45 @@ export const copyLink = (c: RelayCode, way: "save" | "load"): string =>
 
 /** Leaves [text] for the phone. */
 export async function leaveCopy(c: RelayCode, text: string): Promise<void> { await relayLeave(c, await sealCopy(c, text)); }
+
+/** What the window shows of the way there: the QR with the end of its life (s), null while the next one is on its way. */
+export interface CopyLook { onQr: (qr: { link: string; until: number } | null) => void; onMissed: () => void; onWrong: () => void }
+
+/**
+ * The one door between the window and the phone: gives [text] to the phone ("save": runs until [live] says no, a new QR
+ * each time the old one ends) or waits for a copy from it ("load": resolves with its text; null when closed). Another
+ * way there (the home network) goes in here, the window and what is in the copy stay as they are.
+ * [takes] tells a copy from anything else. Throws TooBig, or when the way is gone for good.
+ */
+export async function exchangeCopy(o: { text?: string; takes: (text: string) => boolean; live: () => boolean; signal?: AbortSignal | undefined } & CopyLook): Promise<string | null> {
+  for (;;) {
+    const c = await untilCode(() => copyCode(o.signal), o.live, o.onMissed);
+    if (!o.live() || !c) return null;
+    if (o.text !== undefined) {
+      const text = o.text;
+      await patiently(() => leaveCopy(c, text), o.live, 2);
+      if (!o.live()) return null;
+      o.onQr({ link: copyLink(c, "save"), until: c.until });
+      // The code runs out: a new one with the same copy, so the QR on the screen always works.
+      await new Promise<void>((ok) => { setTimeout(ok, Math.max(30_000, c.until * 1000 - Date.now() - 20_000)); });
+      if (!o.live()) return null;
+      continue;
+    }
+    o.onQr({ link: copyLink(c, "load"), until: c.until });
+    for (;;) {
+      let got: Awaited<ReturnType<typeof relayWaitRaw>>;
+      try { got = await patiently(() => relayWaitRaw(c, o.signal), o.live); } catch (e) {
+        if (!o.live() || !leaveWay(c.way, true)) throw e;
+        break; // this server fell silent: a code of another
+      }
+      if (!o.live()) return null;
+      if (got === "gone") break;
+      if (!got) continue;
+      const text = await openCopy(c, got);
+      if (!o.live()) return null;
+      if (text !== null && o.takes(text)) return text;
+      o.onWrong();
+      break; // sealed with something else, or not a copy: a new code
+    }
+  }
+}
