@@ -30,6 +30,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -74,6 +76,8 @@ fun StagePopup(
     scroll: Boolean = true,
     dismissOnBackPress: Boolean = true,
     buttons: (@Composable RowScope.() -> Unit)? = null,
+    /** An arrow before the title, for a finger or a mouse; a remote's Back does the same. */
+    back: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     OwnTVPopup(onDismissRequest = onDismiss, dismissOnBackPress = dismissOnBackPress, stageLayout = true) {
@@ -106,8 +110,11 @@ fun StagePopup(
                     .padding(start = POPUP_SIDE_PADDING.mpx, end = POPUP_SIDE_PADDING.mpx, top = 30.mpx, bottom = (POPUP_SIDE_PADDING + POPUP_TEXT_STEP).mpx),
             ) {
                 // A column, not a box: the heading is several lines stacked one under another.
-                Column(Modifier.padding(horizontal = 18.mpx)) {
-                    StagePopupHeading(title, eyebrow, eyebrowAccent, eyebrowIcon, body)
+                Row(Modifier.padding(horizontal = 18.mpx), horizontalArrangement = Arrangement.spacedBy(18.mpx)) {
+                    back?.invoke()
+                    Column(Modifier.weight(1f).padding(top = if (back != null) BACK_TITLE_STEP.mpx else 0.mpx)) {
+                        StagePopupHeading(title, eyebrow, eyebrowAccent, eyebrowIcon, body)
+                    }
                 }
                 // Text given no style of its own reads as the popup's body text. Rows reach past the side padding
                 // to the card's edges, their text on the heading's line, as in the settings sheet.
@@ -134,6 +141,18 @@ fun StagePopup(
             }
         }
     }
+}
+
+/** The arrow of a popup's `back`: the same square, in the same corner of every window. */
+@Suppress("FunctionNaming")
+@Composable
+fun StagePopupBack(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val label = androidx.compose.ui.res.stringResource(tv.own.owntv.R.string.common_back)
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    StageButton(
+        null, onClick = onClick, icon = OwnTVIcon.BACK, round = true, height = BACK_SIZE.mpx, textSize = BACK_GLYPH,
+        modifier = modifier.semantics { contentDescription = label }.graphicsLayer { scaleX = if (rtl) -1f else 1f },
+    )
 }
 
 /**
@@ -241,6 +260,11 @@ val LocalEdgeToEdgeRows = androidx.compose.runtime.compositionLocalOf { false }
 
 /** Where a row's text starts from the sheet's edge once it reaches it: the settings rows' inset. */
 const val SHEET_TEXT_INSET = 30
+
+/** The arrow before a popup's title, and how far down the title goes to stand at its middle. */
+private const val BACK_SIZE = 56
+private const val BACK_GLYPH = 28
+private const val BACK_TITLE_STEP = 5
 
 /** A popup's side padding; its heading starts [SHEET_TEXT_INSET] in, on its rows' line. */
 private const val POPUP_SIDE_PADDING = 12
