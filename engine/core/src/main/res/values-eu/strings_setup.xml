@@ -5,7 +5,7 @@
     <string name="setup_from_device">Lokala</string>
     <string name="setup_from_phone">Urrutikoa</string>
     <string name="setup_send_from_phone">Bidali beste gailu batetik</string>
-    <string name="setup_phone_background_description">Wi-Fi sare berean dagoen beste gailu batean — telefonoa, tableta edo ordenagailua — eskaneatu QRa (edo ireki URLa), idatzi PIN hau eta bidali argazki bat. Berehala bihurtzen da atzealdea.</string>
+    <string name="setup_phone_background_description">Wi-Fi sare berean dagoen beste gailu batean — telefonoa, tableta edo ordenagailua — eskaneatu QRa (edo ireki URLa eta idatzi PINa) eta bidali argazki bat. Berehala bihurtzen da atzealdea.</string>
     <string name="setup_opening_server">Zerbitzaria irekitzen…</string>
     <string name="setup_enter_pin_browser">Idatzi PIN hau nabigatzailean</string>
     <string name="setup_open_url">Edo ireki URL hau</string>

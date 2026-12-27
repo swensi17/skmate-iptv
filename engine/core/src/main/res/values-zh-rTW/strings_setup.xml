@@ -5,7 +5,7 @@
     <string name="setup_from_device">本機</string>
     <string name="setup_from_phone">遠端</string>
     <string name="setup_send_from_phone">從其他裝置傳送</string>
-    <string name="setup_phone_background_description">在同一 Wi-Fi 下任何有瀏覽器的裝置（手機、電腦或另一台電視）上掃描 QR 碼（或開啟網址），輸入此 PIN 並傳送相片，它會立即成為背景。</string>
+    <string name="setup_phone_background_description">在同一 Wi-Fi 下任何有瀏覽器的裝置（手機、電腦或另一台電視）上掃描 QR 碼（或開啟網址並輸入 PIN），傳送相片，它會立即成為背景。</string>
     <string name="setup_opening_server">正在開啟伺服器…</string>
     <string name="setup_enter_pin_browser">在瀏覽器中輸入此 PIN</string>
     <string name="setup_open_url">或開啟此網址</string>

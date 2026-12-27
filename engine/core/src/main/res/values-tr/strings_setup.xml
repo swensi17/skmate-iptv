@@ -5,7 +5,7 @@
     <string name="setup_from_device">Yerel</string>
     <string name="setup_from_phone">Uzaktan</string>
     <string name="setup_send_from_phone">Başka bir cihazdan gönderin</string>
-    <string name="setup_phone_background_description">Aynı Wi-Fi’daki tarayıcılı herhangi bir cihazda — telefon, bilgisayar veya başka bir TV — QR kodunu tarayın (veya URL’yi açın), bu PIN’i girin ve bir fotoğraf gönderin. Hemen arka plan olur.</string>
+    <string name="setup_phone_background_description">Aynı Wi-Fi’daki tarayıcılı herhangi bir cihazda — telefon, bilgisayar veya başka bir TV — QR kodunu tarayın (veya URL’yi açıp PIN’i girin) ve bir fotoğraf gönderin. Hemen arka plan olur.</string>
     <string name="setup_opening_server">Sunucu açılıyor…</string>
     <string name="setup_enter_pin_browser">Bu PIN\'i tarayıcıya girin</string>
     <string name="setup_open_url">Veya bu URL\'yi açın</string>

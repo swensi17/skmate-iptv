@@ -5,7 +5,7 @@
     <string name="setup_from_device">محلي</string>
     <string name="setup_from_phone">عن بُعد</string>
     <string name="setup_send_from_phone">الإرسال من جهاز آخر</string>
-    <string name="setup_phone_background_description">على أي جهاز فيه متصفح على شبكة Wi-Fi نفسها — هاتف أو حاسوب أو تلفاز آخر — امسح رمز QR (أو افتح العنوان)، وأدخل رمز PIN هذا وأرسل صورة. ستصبح الخلفية فورًا.</string>
+    <string name="setup_phone_background_description">على أي جهاز فيه متصفح على شبكة Wi-Fi نفسها — هاتف أو حاسوب أو تلفاز آخر — امسح رمز QR (أو افتح العنوان وأدخل رمز PIN) وأرسل صورة. ستصبح الخلفية فورًا.</string>
     <string name="setup_opening_server">جارٍ فتح الخادم…</string>
     <string name="setup_enter_pin_browser">أدخل PIN هذا في المتصفح</string>
     <string name="setup_open_url">أو افتح عنوان URL هذا</string>

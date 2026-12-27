@@ -5,7 +5,7 @@
     <string name="setup_from_device">Lokaal</string>
     <string name="setup_from_phone">Op afstand</string>
     <string name="setup_send_from_phone">Verzenden vanaf een ander apparaat</string>
-    <string name="setup_phone_background_description">Scan op een apparaat met een browser op hetzelfde wifi-netwerk — telefoon, computer of een andere tv — de QR-code (of open de URL), voer deze pincode in en stuur een foto. Die wordt meteen de achtergrond.</string>
+    <string name="setup_phone_background_description">Scan op een apparaat met een browser op hetzelfde wifi-netwerk — telefoon, computer of een andere tv — de QR-code (of open de URL en voer de pincode in) en stuur een foto. Die wordt meteen de achtergrond.</string>
     <string name="setup_opening_server">Server openen…</string>
     <string name="setup_enter_pin_browser">Voer deze PIN in de browser in</string>
     <string name="setup_open_url">Of open deze URL</string>

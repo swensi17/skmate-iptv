@@ -5,7 +5,7 @@
     <string name="setup_from_device">স্থানীয়</string>
     <string name="setup_from_phone">দূরবর্তী</string>
     <string name="setup_send_from_phone">অন্য ডিভাইস থেকে পাঠান</string>
-    <string name="setup_phone_background_description">একই ওয়াই-ফাইয়ের ব্রাউজারযুক্ত যেকোনো ডিভাইসে — ফোন, কম্পিউটার বা অন্য টিভি — QR স্ক্যান করুন (বা URL খুলুন), এই PIN দিন এবং একটি ছবি পাঠান। সেটি সঙ্গে সঙ্গে ব্যাকগ্রাউন্ড হবে।</string>
+    <string name="setup_phone_background_description">একই ওয়াই-ফাইয়ের ব্রাউজারযুক্ত যেকোনো ডিভাইসে — ফোন, কম্পিউটার বা অন্য টিভি — QR স্ক্যান করুন (বা URL খুলে PIN দিন) এবং একটি ছবি পাঠান। সেটি সঙ্গে সঙ্গে ব্যাকগ্রাউন্ড হবে।</string>
     <string name="setup_opening_server">সার্ভার খোলা হচ্ছে…</string>
     <string name="setup_enter_pin_browser">ব্রাউজারে এই PIN লিখুন</string>
     <string name="setup_open_url">অথবা এই URL খুলুন</string>

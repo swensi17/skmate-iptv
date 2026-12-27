@@ -5,7 +5,7 @@
     <string name="setup_from_device">പ്രാദേശികം</string>
     <string name="setup_from_phone">വിദൂരമായി</string>
     <string name="setup_send_from_phone">മറ്റൊരു ഉപകരണത്തിൽ നിന്ന് അയയ്ക്കുക</string>
-    <string name="setup_phone_background_description">അതേ വൈ-ഫൈയിൽ ബ്രൗസറുള്ള ഏത് ഉപകരണത്തിലും — ഫോൺ, കമ്പ്യൂട്ടർ അല്ലെങ്കിൽ മറ്റൊരു ടിവി — QR സ്കാൻ ചെയ്യുക (അല്ലെങ്കിൽ URL തുറക്കുക), ഈ PIN നൽകി ഒരു ഫോട്ടോ അയയ്ക്കുക. അത് ഉടൻ പശ്ചാത്തലമാകും.</string>
+    <string name="setup_phone_background_description">അതേ വൈ-ഫൈയിൽ ബ്രൗസറുള്ള ഏത് ഉപകരണത്തിലും — ഫോൺ, കമ്പ്യൂട്ടർ അല്ലെങ്കിൽ മറ്റൊരു ടിവി — QR സ്കാൻ ചെയ്യുക (അല്ലെങ്കിൽ URL തുറന്ന് PIN നൽകുക), ഒരു ഫോട്ടോ അയയ്ക്കുക. അത് ഉടൻ പശ്ചാത്തലമാകും.</string>
     <string name="setup_opening_server">സെർവർ തുറക്കുന്നു…</string>
     <string name="setup_enter_pin_browser">ബ്രൗസറിൽ ഈ PIN നൽകുക</string>
     <string name="setup_open_url">അല്ലെങ്കിൽ ഈ URL തുറക്കുക</string>

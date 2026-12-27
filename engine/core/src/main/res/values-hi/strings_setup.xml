@@ -5,7 +5,7 @@
     <string name="setup_from_device">स्थानीय</string>
     <string name="setup_from_phone">दूर से</string>
     <string name="setup_send_from_phone">दूसरे डिवाइस से भेजें</string>
-    <string name="setup_phone_background_description">उसी वाई-फ़ाई पर ब्राउज़र वाले किसी भी डिवाइस — फ़ोन, कंप्यूटर या दूसरा टीवी — पर QR स्कैन करें (या URL खोलें), यह PIN डालें और एक फ़ोटो भेजें। वह तुरंत बैकग्राउंड बन जाएगी।</string>
+    <string name="setup_phone_background_description">उसी वाई-फ़ाई पर ब्राउज़र वाले किसी भी डिवाइस — फ़ोन, कंप्यूटर या दूसरा टीवी — पर QR स्कैन करें (या URL खोलकर PIN डालें) और एक फ़ोटो भेजें। वह तुरंत बैकग्राउंड बन जाएगी।</string>
     <string name="setup_opening_server">सर्वर खोला जा रहा है…</string>
     <string name="setup_enter_pin_browser">ब्राउज़र में यह PIN दर्ज करें</string>
     <string name="setup_open_url">या यह URL खोलें</string>

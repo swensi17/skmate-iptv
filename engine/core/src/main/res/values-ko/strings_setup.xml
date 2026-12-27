@@ -5,7 +5,7 @@
     <string name="setup_from_device">로컬</string>
     <string name="setup_from_phone">원격</string>
     <string name="setup_send_from_phone">다른 기기에서 보내기</string>
-    <string name="setup_phone_background_description">같은 Wi-Fi에 있는 브라우저가 있는 아무 기기(휴대폰, 컴퓨터 또는 다른 TV)에서 QR을 스캔(또는 URL 열기)하고 이 PIN을 입력한 뒤 사진을 보내세요. 바로 배경이 됩니다.</string>
+    <string name="setup_phone_background_description">같은 Wi-Fi에 있는 브라우저가 있는 아무 기기(휴대폰, 컴퓨터 또는 다른 TV)에서 QR을 스캔(또는 URL을 열고 PIN 입력)한 뒤 사진을 보내세요. 바로 배경이 됩니다.</string>
     <string name="setup_opening_server">서버 여는 중…</string>
     <string name="setup_enter_pin_browser">브라우저에 이 PIN을 입력하세요</string>
     <string name="setup_open_url">또는 이 URL을 여세요</string>
