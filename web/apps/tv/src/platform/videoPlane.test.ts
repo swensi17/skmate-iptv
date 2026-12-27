@@ -9,7 +9,7 @@ function page() {
   const classes = new Set<string>();
   const heard: Record<string, (e: unknown) => void> = {};
   const css = { display: "block", visibility: "visible", opacity: "1" };
-  const marks: Record<string, string> = {}, own: Record<string, string> = {};
+  const marks: Record<string, string> = {}, own: Record<string, string> = {}, vars: Record<string, string> = {};
   const frame = { parentElement: null, setAttribute: (n: string, v: string) => { marks[n] = v; }, removeAttribute: (n: string) => { delete marks[n]; } };
   const video = {
     paused: false, ended: false, readyState: 4, videoWidth: 0, parentElement: frame, getAttribute: (n: string) => own[n] ?? null,
@@ -18,12 +18,12 @@ function page() {
   };
   const root = {
     classList: { add: (c: string) => classes.add(c), remove: (c: string) => classes.delete(c), contains: (c: string) => classes.has(c) },
-    style: { setProperty: () => undefined, removeProperty: () => undefined },
+    style: { setProperty: (n: string, v: string) => { vars[n] = v; }, removeProperty: () => undefined },
   } as unknown as HTMLElement;
   vi.stubGlobal("document", { hidden: false, getElementsByTagName: () => [video], addEventListener: (n: string, f: (e: unknown) => void) => { heard[n] = f; } });
   vi.stubGlobal("window", { innerWidth: 1920, innerHeight: 1080, getComputedStyle: () => css, addEventListener: () => undefined });
   installVideoPlane(root, false);
-  return { root, has: (c: string) => classes.has(c), video, own, marks, css, on: () => classes.has("video-on"), say: (n: string) => heard[n]?.({}) };
+  return { root, has: (c: string) => classes.has(c), video, own, marks, vars, css, on: () => classes.has("video-on"), say: (n: string) => heard[n]?.({}) };
 }
 
 describe("installVideoPlane", () => {
@@ -54,6 +54,16 @@ describe("installVideoPlane", () => {
     expect(repaint).toHaveBeenCalledTimes(2);
     vi.advanceTimersByTime(5000);
     expect(repaint).toHaveBeenCalledTimes(2);
+  });
+
+  it("cuts a round hole of its own in the Windows and Linux app", () => {
+    const p = page();
+    vi.stubGlobal("window", { ...window, skmateMpv: {}, getComputedStyle: () => ({ ...p.css, borderTopLeftRadius: "28px" }) });
+    (p.video.parentElement as unknown as { offsetWidth: number }).offsetWidth = 912;
+    p.video.videoWidth = 1920;
+    p.video.at = { left: 490, top: 66, right: 946, bottom: 323, width: 456, height: 257 }; // half of the page's size: so are the corners
+    p.say("playing");
+    expect(p.vars["--video-hole"]).toBe('path(evenodd, "M0 0H32000V32000H0ZM504 66H932A14 14 0 0 1 946 80V309A14 14 0 0 1 932 323H504A14 14 0 0 1 490 309V80A14 14 0 0 1 504 66Z")');
   });
 
   it("opens over Samsung's own player too: marked on the empty, hidden video", () => {

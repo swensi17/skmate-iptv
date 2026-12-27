@@ -1,5 +1,5 @@
 import { OLD_TV } from "./oldTv";
-import { PLANE_ATTR } from "@skmate/player";
+import { PLANE_ATTR, inDesktop } from "@skmate/player";
 import { repaintVideo } from "./repaint";
 import { detectPlatform } from "./index";
 
@@ -54,6 +54,19 @@ function frameAround(strips: HTMLDivElement[], r: { x1: number; y1: number; x2: 
   return out;
 }
 
+/**
+ * The Windows and Linux app cuts each picture as a figure of its own, with the round corners of the window it stands in:
+ * one broken line around all of them left a dash at the corner it came from. [v] fills its parent.
+ */
+function roundHole(v: HTMLElement, x1: number, y1: number, x2: number, y2: number): string {
+  const box = v.parentElement;
+  const scale = box && box.offsetWidth ? (x2 - x1) / box.offsetWidth : 1; // the page is drawn for 1920 and scaled
+  const round = box ? parseFloat(window.getComputedStyle(box).borderTopLeftRadius) : 0;
+  const r = Math.min((round || 0) * scale, (x2 - x1) / 2, (y2 - y1) / 2);
+  const turn = (x: number, y: number) => `A${r} ${r} 0 0 1 ${x} ${y}`;
+  return `M${x1 + r} ${y1}H${x2 - r}${turn(x2, y1 + r)}V${y2 - r}${turn(x2 - r, y2)}H${x1 + r}${turn(x1, y2 - r)}V${y1 + r}${turn(x1 + r, y1)}Z`;
+}
+
 /** Ticks between full checks of what hides a picture (the rest reuse the last answer while it has not moved). */
 const DEEP_EVERY = 4;
 
@@ -86,7 +99,7 @@ export function installVideoPlane(root: HTMLElement = document.documentElement, 
       const isShown = !deep && known && known.shown && known.at === at ? true : shown(v, r);
       seen.set(v, { at, shown: isShown });
       if (!isShown) continue;
-      holes.push(`${x1}px ${y1}px, ${x1}px ${y2}px, ${x2}px ${y2}px, ${x2}px ${y1}px, ${x1}px ${y1}px`);
+      holes.push(inDesktop() ? roundHole(v, x1, y1, x2, y2) : `${x1}px ${y1}px, ${x1}px ${y2}px, ${x2}px ${y2}px, ${x2}px ${y1}px, ${x1}px ${y1}px`);
       open.push(v);
       if (!first) first = { x1, y1, x2, y2 };
     }
@@ -106,7 +119,7 @@ export function installVideoPlane(root: HTMLElement = document.documentElement, 
     if (light) strips = frameAround(strips, holes.length ? first : null, pageColor || "#232629");
     else if (samsung) { strips = frameAround(strips, framed ? first : null, "var(--page)"); root.classList[framed ? "add" : "remove"]("video-framed"); }
     if (!holes.length) { root.classList.remove("video-on"); root.style.removeProperty("--video-hole"); return; }
-    root.style.setProperty("--video-hole", `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${holes.join(", ")})`);
+    root.style.setProperty("--video-hole", inDesktop() ? `path(evenodd, "M0 0H32000V32000H0Z${holes.join("")}")` : `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${holes.join(", ")})`);
     root.classList.add("video-on");
     // A Samsung live stream may name its size only after "playing": the hole opens then, later than the redraws that
     // follow "playing", and the plane stayed blank under it until something else on the page was drawn (#4398).

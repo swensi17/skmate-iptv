@@ -1,5 +1,5 @@
 import type { Channel } from "@skmate/core";
-import { engineMemory, warmUp, warmer, type EnginePreference } from "@skmate/player";
+import { engineMemory, inDesktop, warmUp, warmer, type EnginePreference } from "@skmate/player";
 import { OLD_TV } from "../platform/oldTv";
 
 /** The picture plays this long before the next channel is looked at: the channel just opened has the line to itself first. */
@@ -50,7 +50,7 @@ function onHls(url: string, engine: EnginePreference): boolean {
 
 /** Makes [next] ready for CH+ / CH- after a while of [playing]; the answer calls it off. */
 export function warmNext(next: Channel, playing: Channel, engine: EnginePreference): () => void {
-  if (OLD_TV || next.url === playing.url || !/\.m3u8(\?|$)/i.test(next.url) || !onHls(next.url, engine)) return () => undefined;
+  if (OLD_TV || inDesktop() || next.url === playing.url || !/\.m3u8(\?|$)/i.test(next.url) || !onHls(next.url, engine)) return () => undefined;
   let off = false;
   const id = setTimeout(() => {
     void mayWarm(next.url).then((ok) => { if (ok && !off) void warmUp({ url: next.url, ...(next.headers ? { headers: next.headers } : {}) }); });
