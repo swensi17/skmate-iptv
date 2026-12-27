@@ -8,7 +8,7 @@ permissions:
   actions: read
 jobs:
   checks:
-    if: ${{ !contains(github.event.head_commit.message, 'только старое') && !contains(github.event.head_commit.message, 'apk=') }}
+    if: ${{ !contains(github.event.head_commit.message, 'только старое') && !contains(github.event.head_commit.message, 'apk=') && !contains(github.event.head_commit.message, 'сборка') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy: { fail-fast: false, matrix: { part: [ i18n, engine, app, lint ] } }
@@ -64,12 +64,43 @@ jobs:
           sudo apt-get install -y -q advancecomp > /dev/null; cp keep/arm.apk /tmp/z.zip; zip -q -d /tmp/z.zip 'lib/*vlc*' resources.arsc; ls -l /tmp/z.zip; time timeout 900 advzip -z -3 /tmp/z.zip | tail -1; ls -l /tmp/z.zip
       - uses: actions/upload-artifact@v7
         with: { name: "${{ matrix.a }}", path: keep }
+  early:
+    name: tv (${{ matrix.v }})
+    if: ${{ !contains(github.event.head_commit.message, 'без экрана') && !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    strategy: { fail-fast: false, max-parallel: 14, matrix: { v: [ pick, pick-2, r-d-0, r-d-old, r-e, r-f, net-9 ] } }
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ANDROID_AVD_HOME: /home/runner/avd
+    steps:
+      - uses: actions/checkout@v7
+      - env: { M: "apk=52024772936" }
+        run: R=$(echo "$M" | grep -oE 'apk=[0-9]+' | cut -d= -f2); case ${{ matrix.v }} in prof) gh run download ${R:-${{ github.run_id }}} -R ${{ github.repository }} -n rec -D f; exit;; speed*|langs*) gh run download ${R:-${{ github.run_id }}} -R ${{ github.repository }} -n apk -D g; mkdir a f; cp g/new.apk a/; cp a/new.apk f/next.apk; case ${{ matrix.v }} in speed*) gh run download 52018225648 -R ${{ github.repository }} -n apk -D b; cp b/new.apk a/base.apk;; esac; gh release download v2.9.21 -R ${{ github.repository }} -p '*x86_64.apk' -O a/old.apk; exit;; pick) mkdir p; gh run download ${R:-${{ github.run_id }}} -R ${{ github.repository }} -n next -D p; gh release download v2.9.21 -R ${{ github.repository }} -p '*x86_64.apk' -O p/old.apk; mkdir f; cp p/old.apk f/new.apk; exit;; r-*-old|h*-old) mkdir f; gh release download v2.9.21 -R ${{ github.repository }} -p '*x86_64.apk' -O f/new.apk; exit;; u*-21) gh run download ${R:-${{ github.run_id }}} -R ${{ github.repository }} -n next -D f; exit;; esac; gh run download ${R:-${{ github.run_id }}} -R ${{ github.repository }} -n apk -D f
+      - run: |
+          mkdir -p f; ls f; [ -f f/new.apk ] || [ -f f/next.apk ] || gh release download ${{ matrix.v }} -R ${{ github.repository }} -p '*x86_64.apk' -O f/new.apk; ls -l f
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg python3-numpy python3-opencv python3-cryptography > /dev/null; bash .github/tv/serve.sh; case ${{ matrix.v }} in speed*) cd w; python3 ../.github/tv/big.py; ls -l big.*;; esac
+      - name: Emulator
+        run: |
+          sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1)
+          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH; A=28; M=4096; C=4; case ${{ matrix.v }} in net-7|h7*|u7*) A=24; M=2048;; esac; case ${{ matrix.v }} in h*) M=1024;; speed*) M=1024; C=2;; langs-7) A=24; M=2048;; langs-14|u14*) A=34;; esac; IMG="system-images;android-$A;google_apis;x86_64"
+          yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null; mkdir -p $ANDROID_AVD_HOME
+          echo no | $SM/avdmanager create avd -n tv -k "$IMG" --force
+          printf 'hw.lcd.width=1920\nhw.lcd.height=1080\nhw.lcd.density=320\nhw.keyboard=yes\nhw.dPad=yes\nhw.ramSize=%s\nhw.cpu.ncore=%s\n' $M $C >> $ANDROID_AVD_HOME/tv.avd/config.ini
+          nohup $ANDROID_HOME/emulator/emulator -avd tv -memory $M -cores $C -no-window -no-audio -no-boot-anim -no-snapshot -writable-system -gpu swiftshader_indirect > emu.log 2>&1 &
+      - name: Run
+        run: export TV=${{ matrix.v }}; case ${{ matrix.v }} in pick*) for v in $([ ${{ matrix.v }} = pick-2 ] && echo next old next old || echo old next old next); do echo "=== $v"; adb uninstall uz.skmate.iptv; cp p/$v.apk f/new.apk; bash .github/tv/r23.sh pickms $([ $v = old ] && echo old) || true; done;; prof) bash .github/tv/ves.sh prof;; speed-1) bash .github/tv/ves.sh speed old,base,new;; speed-2) bash .github/tv/ves.sh speed new,base,old;; langs*) bash .github/tv/ves.sh langs;; start) mkdir a; mv f/new.apk a/; for v in v2.7.7 v2.9.19; do gh release download $v -R ${{ github.repository }} -p '*x86_64.apk' -O a/$v.apk; done; bash .github/tv/start.sh start;; up-*) x=${{ matrix.v }}; bash .github/tv/upd.sh ${x#up-};; upr-v*) x=${{ matrix.v }}; bash .github/tv/upd.sh ${x#upr-} open,late;; upr-*) bash .github/tv/upd.sh new open,cache,late;; cut-*) x=${{ matrix.v }}; bash .github/tv/cut.sh ${x#cut-};; net-*) bash .github/tv/net.sh;; dec-*) x=${{ matrix.v }}; bash .github/tv/dec26.sh ${x#dec-};; r-*) x=${{ matrix.v }}; x=${x#r-}; o=; case $x in *-old) o=old; x=${x%-old};; *-0) x=${x%-0};; esac; case $x in a) w=okwin,back;; b) w=same,films;; c) w=sets;; d) w=off;; e) w=match;; f) w=keys;; esac; bash .github/tv/r23.sh $w $o;; h*) bash .github/tv/r23.sh longhour;; u*-21) bash .github/tv/upd.sh v2.9.21 plain,killed;; u*-lim) bash .github/tv/upd.sh new api403,api429,apibad;; *) bash .github/tv/run.sh ${{ matrix.v }};; esac
+      - if: always()
+        run: mkdir -p out; tail -40 emu.log | tee out/emu.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "tv-${{ matrix.v }}", path: "out/*" }
   tv:
     needs: apk
     if: ${{ !contains(github.event.head_commit.message, 'без экрана') && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 110
-    strategy: { fail-fast: false, max-parallel: 14, matrix: { v: [ pick, r-e, r-d, r-d-old, net-9, net-7, r-f, r-a, hfull ] } }
+    strategy: { fail-fast: false, max-parallel: 14, matrix: { v: [ langs-ar, langs-zh, langs-pt, langs-lite, u7-21, u9-21, u14-21, r-d, langs-de, langs-7, langs-14, hfull ] } }
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       ANDROID_AVD_HOME: /home/runner/avd
@@ -83,20 +114,20 @@ jobs:
       - name: Emulator
         run: |
           sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1)
-          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH; A=28; M=4096; C=4; case ${{ matrix.v }} in net-7|h7*|u7*) A=24; M=2048;; esac; case ${{ matrix.v }} in h*) M=1024;; speed*) M=1024; C=2;; langs-7) A=24; M=2048;; langs-14) A=34;; esac; IMG="system-images;android-$A;google_apis;x86_64"
+          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH; A=28; M=4096; C=4; case ${{ matrix.v }} in net-7|h7*|u7*) A=24; M=2048;; esac; case ${{ matrix.v }} in h*) M=1024;; speed*) M=1024; C=2;; langs-7) A=24; M=2048;; langs-14|u14*) A=34;; esac; IMG="system-images;android-$A;google_apis;x86_64"
           yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null; mkdir -p $ANDROID_AVD_HOME
           echo no | $SM/avdmanager create avd -n tv -k "$IMG" --force
           printf 'hw.lcd.width=1920\nhw.lcd.height=1080\nhw.lcd.density=320\nhw.keyboard=yes\nhw.dPad=yes\nhw.ramSize=%s\nhw.cpu.ncore=%s\n' $M $C >> $ANDROID_AVD_HOME/tv.avd/config.ini
           nohup $ANDROID_HOME/emulator/emulator -avd tv -memory $M -cores $C -no-window -no-audio -no-boot-anim -no-snapshot -writable-system -gpu swiftshader_indirect > emu.log 2>&1 &
       - name: Run
-        run: export TV=${{ matrix.v }}; case ${{ matrix.v }} in pick) for v in old next old next; do echo "=== $v"; adb uninstall uz.skmate.iptv; cp p/$v.apk f/new.apk; bash .github/tv/r23.sh pickms $([ $v = old ] && echo old) || true; done;; prof) bash .github/tv/ves.sh prof;; speed-1) bash .github/tv/ves.sh speed old,base,new;; speed-2) bash .github/tv/ves.sh speed new,base,old;; langs*) bash .github/tv/ves.sh langs;; start) mkdir a; mv f/new.apk a/; for v in v2.7.7 v2.9.19; do gh release download $v -R ${{ github.repository }} -p '*x86_64.apk' -O a/$v.apk; done; bash .github/tv/start.sh start;; up-*) x=${{ matrix.v }}; bash .github/tv/upd.sh ${x#up-};; upr-v*) x=${{ matrix.v }}; bash .github/tv/upd.sh ${x#upr-} open,late;; upr-*) bash .github/tv/upd.sh new open,cache,late;; cut-*) x=${{ matrix.v }}; bash .github/tv/cut.sh ${x#cut-};; net-*) bash .github/tv/net.sh;; dec-*) x=${{ matrix.v }}; bash .github/tv/dec26.sh ${x#dec-};; r-*) x=${{ matrix.v }}; x=${x#r-}; o=; case $x in *-old) o=old; x=${x%-old};; esac; case $x in a) w=okwin,back;; b) w=same,films;; c) w=sets;; d) w=off;; e) w=match;; f) w=keys;; esac; bash .github/tv/r23.sh $w $o;; h*) bash .github/tv/r23.sh longhour;; u*-21) bash .github/tv/upd.sh v2.9.21 plain,killed;; u*-lim) bash .github/tv/upd.sh new api403,api429,apibad;; *) bash .github/tv/run.sh ${{ matrix.v }};; esac
+        run: export TV=${{ matrix.v }}; case ${{ matrix.v }} in pick*) for v in $([ ${{ matrix.v }} = pick-2 ] && echo next old next old || echo old next old next); do echo "=== $v"; adb uninstall uz.skmate.iptv; cp p/$v.apk f/new.apk; bash .github/tv/r23.sh pickms $([ $v = old ] && echo old) || true; done;; prof) bash .github/tv/ves.sh prof;; speed-1) bash .github/tv/ves.sh speed old,base,new;; speed-2) bash .github/tv/ves.sh speed new,base,old;; langs*) bash .github/tv/ves.sh langs;; start) mkdir a; mv f/new.apk a/; for v in v2.7.7 v2.9.19; do gh release download $v -R ${{ github.repository }} -p '*x86_64.apk' -O a/$v.apk; done; bash .github/tv/start.sh start;; up-*) x=${{ matrix.v }}; bash .github/tv/upd.sh ${x#up-};; upr-v*) x=${{ matrix.v }}; bash .github/tv/upd.sh ${x#upr-} open,late;; upr-*) bash .github/tv/upd.sh new open,cache,late;; cut-*) x=${{ matrix.v }}; bash .github/tv/cut.sh ${x#cut-};; net-*) bash .github/tv/net.sh;; dec-*) x=${{ matrix.v }}; bash .github/tv/dec26.sh ${x#dec-};; r-*) x=${{ matrix.v }}; x=${x#r-}; o=; case $x in *-old) o=old; x=${x%-old};; esac; case $x in a) w=okwin,back;; b) w=same,films;; c) w=sets;; d) w=off;; e) w=match;; f) w=keys;; esac; bash .github/tv/r23.sh $w $o;; h*) bash .github/tv/r23.sh longhour;; u*-21) bash .github/tv/upd.sh v2.9.21 plain,killed;; u*-lim) bash .github/tv/upd.sh new api403,api429,apibad;; *) bash .github/tv/run.sh ${{ matrix.v }};; esac
       - if: always()
         run: mkdir -p out; tail -40 emu.log | tee out/emu.txt
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "tv-${{ matrix.v }}", path: "out/*" }
   db:
-    if: ${{ !contains(github.event.head_commit.message, 'apk=') }}
+    if: ${{ !contains(github.event.head_commit.message, 'apk=') && !contains(github.event.head_commit.message, 'сборка') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

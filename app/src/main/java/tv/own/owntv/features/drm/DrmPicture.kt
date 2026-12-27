@@ -31,13 +31,16 @@ internal class DrmPicture(
     private val vm: LiveViewModel,
     private val shell: StateFlow<DrmShell>,
     private val words: DrmWords,
+    private val changed: (DrmPlay) -> Unit,
 ) {
     private data class Frame(val on: Boolean, val buffering: Boolean, val error: PlaybackFailure?, val size: String?) {
         /** Not moving although nothing keeps it. */
         val still get() = !on && !buffering && error == null
     }
 
-    private data class Told(val play: DrmPlay, val moment: Long, val at: Long)
+    private data class Told(val play: DrmPlay, val moment: Long, val at: Long) {
+        fun counted() = if (play.paused) moment else moment + System.currentTimeMillis() - at
+    }
 
     private val mpv = MpvPlaybackEngine(vm.player)
     private val engine: PlaybackEngine get() = if (vm.liveOnExo.value) vm.previewEngine else mpv
@@ -75,8 +78,6 @@ internal class DrmPicture(
         }
     }
 
-    private fun Told.counted() = if (play.paused) moment else moment + System.currentTimeMillis() - at
-
     private fun framesOf(e: PlaybackEngine): Flow<Frame> =
         combine(e.isPlaying, e.buffering, e.error, e.videoRes, ::Frame)
 
@@ -106,7 +107,11 @@ internal class DrmPicture(
         val moment = vm.watchingWallMs.value ?: now
         told = Told(p, moment, now)
         say(DrmSay.play(p, moment, now))
+        changed(p)
     }
+
+    /** What is on now, for a page that has just come. */
+    fun again(say: (String) -> Unit) { told?.let { tell(it.play, say) } }
 
     /** Does what the page asks of the picture; false when [ask] is about something else. */
     fun heard(ask: DrmAsk, say: (String) -> Unit): Boolean {

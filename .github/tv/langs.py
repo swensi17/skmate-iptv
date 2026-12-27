@@ -3,7 +3,8 @@ from dec26 import *
 import dec26
 T={'de':('de','en-US'),'ar':('ar','en-US'),'hi':('hi','ru-RU'),'pt-rPT':('pt-PT','en-US'),'es-rUS':('es-US','en-US'),'zh-rTW':('zh-TW','en-US'),'pl':('pl','ru-RU'),'device-fr':('','fr-FR'),'ru':('ru','en-US'),'en':('en-US','ru-RU')}
 import os
-q={'langs':'de ar pt-rPT zh-rTW device-fr','langs-b':'hi es-rUS pl ru en'}.get(os.environ.get('TV',''),'de ar zh-rTW device-fr').split(); T={k:T[k] for k in q}
+TV=os.environ.get('TV',''); T['zh-rCN']=('zh-CN','en-US'); T['pt']=('pt-BR','en-US'); LITE=TV=='langs-lite'
+q={'langs-ar':'ar','langs-zh':'zh-rCN zh-rTW','langs-pt':'pt-rPT pt','langs-de':'de device-fr','langs-lite':''}.get(TV,'ar zh-rCN').split(); T={k:T[k] for k in q}
 D=f'/data/data/{P}'
 def words():
     for i in range(4):
@@ -18,7 +19,7 @@ def screens(tag):
     for i in range(6): w+=words(); key(*[20]*7,wait=.15)
     out['settings']=w; shot('l-'+tag+'-settings'); key(4,wait=2); start(); full(); key(23,wait=2); out['player']=words(); shot('l-'+tag+'-player'); key(20,wait=1); key(20,23,wait=2); out['player menu']=words(); start(); away(2); out['section']=words(); shot('l-'+tag+'-section'); sh('input keyevent 3'); time.sleep(2); return out
 got={}
-for v in ('old','new'):
+for v in (('new',) if LITE else ('old','new')):
     adb('uninstall',P); say(v,adb('install',f'a/{v}.apk')); sh(f'cmd package compile -m speed-profile -f {P}'); fresh('http://10.0.2.2:8000/rich.m3u'); time.sleep(40)
     for q,(tag,dev) in T.items():
         sh(f'am force-stop {P}; setprop persist.sys.locale {dev}; stop; start'); time.sleep(35); adb('root'); time.sleep(3); still(True); put('owntv_locale',f'<string name="ui_language">{tag}</string>'); 
@@ -31,7 +32,7 @@ for q in T:
     for k in got['old',q]:
         a,b=set(got['old',q][k]),set(got['new',q][k]); lost,more=sorted(a-b),sorted(b-a); ok(f'{q}: {k} says the same',len(b)>=min(3,len(a)) and len(lost)+len(more)<=max(3,len(a)//6),len(a),len(b),'only old',lost[:12],'only new',more[:12])
 # the Lite design is a page in a WebView: in a language read from a file it opens and plays as in Russian
-for tag in ('ru','de','ar'):
-    store('design','DRM'); put('owntv_locale',f'<string name="ui_language">{tag}</string>'); sh('logcat -c'); start(); time.sleep(12); a=words(); shot('l-lite-'+tag); key(23,wait=8); shot('l-lite-play-'+tag); w=sh("logcat -d | grep -ciE 'chromium|cr_|WebViewFactory'"); say('Lite',tag,'web lines',w,a[:14]); ok(f'Lite in {tag}: the page is up',on() and w.isdigit() and int(w)>0,w)
+for tag in (('ru','de','ar','zh-CN','pt-PT','pt-BR') if LITE else ()):
+    store('design','DRM'); put('owntv_locale',f'<string name="ui_language">{tag}</string>'); sh('logcat -c'); start(); time.sleep(12); a=words(); shot('l-lite-'+tag); key(23,wait=8); shot('l-lite-play-'+tag); w=sh("logcat -d | grep -ciE 'chromium|cr_|WebViewFactory'"); say('Lite',tag,'web lines',w,a[:14]); ok(f'Lite in {tag}: the page is up',on() and w.isdigit() and int(w)>0,w); held(); time.sleep(2); shot('l-lite-menu-'+tag)
 store('design','SKMATE'); put('owntv_locale','<string name="ui_language">ru</string>'); start(); ok('back from Lite to the usual look in Russian','Ваши каналы' in words(),words()[:5])
 c=sh('logcat -d -b crash'); ok('no crash',P not in c,c[:1500] if P in c else ''); say('RESULT failed:',dec26.bad2 or 'none'); sys.exit(1 if dec26.bad2 else 0)

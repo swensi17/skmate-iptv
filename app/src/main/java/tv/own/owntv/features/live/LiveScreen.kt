@@ -2029,7 +2029,7 @@ private fun ChannelContextMenu(
     }
     val values = mapOf(
         "catchup" to catchupValue, "match_epg" to matchValue, "epg_offset" to offsetValue,
-        "player" to stringResource(channelPlayerLabel(ownPlayer)),
+        "player" to livePlayerText(ownPlayer),
     )
     val groupLabels = listOf(
         stringResource(R.string.content_menu_group_organise),

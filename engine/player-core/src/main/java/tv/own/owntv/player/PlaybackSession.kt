@@ -387,8 +387,11 @@ class PlaybackSession(
         runCatching { context.unregisterReceiver(noisyReceiver) }
     }
 
-    /** Android 8+ only; Android 7 asks for focus the old way (see [requestFocus]). */
-    private val focusRequest: AudioFocusRequest? by lazy {
+    /**
+     * Android 8+ only; Android 7 asks for focus the old way (see [requestFocus]). Kept as [Any]: reading it as an
+     * AudioFocusRequest makes Android 7 look for a class it does not have, and focus was never asked for at all.
+     */
+    private val focusRequest: Any? by lazy {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return@lazy null
         AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
             .setAudioAttributes(
@@ -412,7 +415,7 @@ class PlaybackSession(
         if (engine?.playsLocally == false) return
         val granted = runCatching {
             val request = focusRequest
-            if (request != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && request is AudioFocusRequest) {
                 audioManager.requestAudioFocus(request)
             } else {
                 @Suppress("DEPRECATION")
@@ -430,7 +433,7 @@ class PlaybackSession(
         hasFocus = false
         runCatching {
             val request = focusRequest
-            if (request != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && request is AudioFocusRequest) {
                 audioManager.abandonAudioFocusRequest(request)
             } else {
                 @Suppress("DEPRECATION")

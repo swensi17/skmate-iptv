@@ -30,6 +30,8 @@ internal class DrmPage(
     private val connected: (DrmPage) -> Unit,
     private val heard: (DrmAsk) -> Unit,
     private val broken: (String) -> Unit,
+    /** The process that draws the page is gone. */
+    private val lost: () -> Unit,
 ) : WebView(context) {
     private var port: WebMessagePort? = null
     private var gone = false
@@ -114,7 +116,7 @@ internal class DrmPage(
 
         @RequiresApi(Build.VERSION_CODES.O)
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
-            fail("renderer")
+            if (!gone) lost()
             return true
         }
     }

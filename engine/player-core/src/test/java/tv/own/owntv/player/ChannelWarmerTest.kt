@@ -16,7 +16,7 @@ import org.junit.Test
 class ChannelWarmerTest {
     private val asked = mutableListOf<String>()
 
-    private fun url(n: Int, host: String = "a.tv") = "https://$host/ch$n/video.m3u8?token=t"
+    private fun url(n: Int, host: String = "a.tv") = "https://$host/ch$n/video.m3u8"
     private fun target(url: String) = ChannelWarmer.Target(url, null, emptyMap())
     private fun TestScope.warmer(status: Int = 200, tookMs: Long = 2_000) =
         ChannelWarmer(backgroundScope, { currentTime }) { asked += it.url; delay(tookMs); status }.slow()
@@ -26,9 +26,16 @@ class ChannelWarmerTest {
 
     private fun TestScope.wake(w: ChannelWarmer, url: String) { w.soon(target(url), 0); advanceTimeBy(5_000) }
 
-    @Test fun `a playlist with a token is woken`() {
-        assertTrue(ChannelWarmer.canWarm("http://a.tv/8522/video.m3u8?token=x"))
-        assertTrue(ChannelWarmer.canWarm("https://a.tv/iptv/KEY/301/index.m3u8"))
+    @Test fun `a playlist whose address is the same for everybody is woken`() {
+        listOf("http://a.tv/8522/video.m3u8", "https://a.tv/hls/first-channel/index.m3u8", "http://a.tv/s/301/index.m3u8?quality=hd")
+            .forEach { assertTrue(it, ChannelWarmer.canWarm(it)) }
+    }
+
+    @Test fun `an address with the viewer's key is left alone`() {
+        listOf(
+            "http://a.tv/8522/video.m3u8?token=x", "https://a.tv/iptv/K7F3A9QX21/301/index.m3u8",
+            "https://a.tv/iptv/ABCDEFGH/301/index.m3u8", "http://a.tv/301/index.m3u8?a=9f8e7d6c5b4a",
+        ).forEach { assertFalse(it, ChannelWarmer.canWarm(it)) }
     }
 
     @Test fun `accounts that count connections and raw streams are left alone`() {
