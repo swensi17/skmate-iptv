@@ -3,8 +3,8 @@ package tv.own.owntv.ui.format
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
-import tv.own.owntv.core.i18n.mainLocale
 import java.text.NumberFormat
+import tv.own.owntv.core.i18n.mainLocale
 
 @Composable
 fun rememberLocalizedIntegerFormatter(grouping: Boolean = true): (Int) -> String {

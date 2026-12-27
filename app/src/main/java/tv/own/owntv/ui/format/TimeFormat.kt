@@ -6,11 +6,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import tv.own.owntv.core.i18n.mainLocale
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import tv.own.owntv.core.i18n.mainLocale
 
 internal data class DateFormatterKey(
     val locale: Locale,

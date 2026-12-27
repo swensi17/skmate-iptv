@@ -3838,7 +3838,7 @@
     <ID>MaxLineLength:LocalSyncScreen.kt$if (!tv.own.owntv.ui.theme.LocalInSettingsSheet.current) Text(stringResource(R.string.more_sync_description), style = stageText(20, 500), color = StageColors.Muted, modifier = Modifier.padding(top = 4.mpx))</ID>
     <ID>MaxLineLength:LocalSyncScreen.kt$line = listOfNotNull(device.address.takeIf { it.isNotBlank() }, lastSyncedText(device.lastSyncAt)).joinToString(sep)</ID>
     <ID>MaxLineLength:LocalSyncScreen.kt$modifier = Modifier.size(QR_SIZE.mpx).clip(RoundedCornerShape(18.mpx)).background(Color.White).padding(14.mpx)</ID>
-    <ID>MaxLineLength:LocalSyncScreen.kt$stringResource(R.string.local_sync_paired_devices).uppercase(androidx.compose.ui.platform.LocalConfiguration.current.locales[0])</ID>
+    <ID>MaxLineLength:LocalSyncScreen.kt$stringResource(R.string.local_sync_paired_devices).uppercase(androidx.compose.ui.platform.LocalConfiguration.current.mainLocale)</ID>
     <ID>MaxLineLength:LocalSyncScreen.kt$style = stageText(13, 800, 0.13.em)</ID>
     <ID>MaxLineLength:LocalSyncScreen.kt$subtitle = if (known != null) stringResource(R.string.local_sync_already_paired) else device.address</ID>
     <ID>MaxLineLength:LocalSyncScreen.kt$title = codes[device.id]?.let { stringResource(R.string.local_sync_device_with_code, device.name, it) } ?: device.name</ID>
@@ -3995,7 +3995,7 @@
     <ID>MaxLineLength:MorePages.kt$counted(R.string.common_nav_movies, counts.movies)</ID>
     <ID>MaxLineLength:MorePages.kt$e.durationMs &gt; 0 &amp;&amp; e.positionMs &gt; 0 -&gt; timeLeftText(((e.durationMs - e.positionMs).coerceAtLeast(0L) + 59_999L) / 60_000L)</ID>
     <ID>MaxLineLength:MorePages.kt$e.episode?.let { ep -&gt; stringResource(R.string.content_season_episode, ep.seasonNumber, ep.episodeNumber) + (ep.name.takeIf { it.isNotBlank() }?.let { " $it" } ?: "") }</ID>
-    <ID>MaxLineLength:MorePages.kt$e.positionMs &gt; 0 -&gt; (e.positionMs / 60_000L).let { m -&gt; stringResource(R.string.content_watched_duration, String.format(androidx.compose.ui.platform.LocalConfiguration.current.locales[0], "%d:%02d", m / 60, m % 60)) }</ID>
+    <ID>MaxLineLength:MorePages.kt$e.positionMs &gt; 0 -&gt; (e.positionMs / 60_000L).let { m -&gt; stringResource(R.string.content_watched_duration, String.format(androidx.compose.ui.platform.LocalConfiguration.current.mainLocale, "%d:%02d", m / 60, m % 60)) }</ID>
     <ID>MaxLineLength:MorePages.kt$else</ID>
     <ID>MaxLineLength:MorePages.kt$else -&gt; OwnTVIcon(if (e.type == MediaType.MOVIE) OwnTVIcon.MOVIES else OwnTVIcon.SERIES, StageColors.Dim, Modifier.size(36.mpx))</ID>
     <ID>MaxLineLength:MorePages.kt$iconContent = { androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(mark), null, Modifier.size(44.mpx)) }</ID>
@@ -4149,7 +4149,7 @@
     <ID>MaxLineLength:OpenSubtitlesAccountScreen.kt$tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_save), onClick = onSave, height = 56.mpx, textSize = 19, tinted = true)</ID>
     <ID>MaxLineLength:OpenSubtitlesAccountScreen.kt$tv.own.owntv.ui.stage.StageButton(stringResource(R.string.player_subtitles_sign_in), onClick = onSubmit, height = 56.mpx, textSize = 19, tinted = true)</ID>
     <ID>MaxLineLength:OpenSubtitlesAccountScreen.kt$tv.own.owntv.ui.stage.StageButton(stringResource(R.string.settings_remove_custom_access), onClick = onRemove, height = 56.mpx, textSize = 19)</ID>
-    <ID>MaxLineLength:OpenSubtitlesAccountScreen.kt$tv.own.owntv.ui.stage.StagePopupLabel(stringResource(R.string.settings_open_subtitles_advanced).uppercase(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]))</ID>
+    <ID>MaxLineLength:OpenSubtitlesAccountScreen.kt$tv.own.owntv.ui.stage.StagePopupLabel(stringResource(R.string.settings_open_subtitles_advanced).uppercase(androidx.compose.ui.platform.LocalConfiguration.current.mainLocale))</ID>
     <ID>MaxLineLength:OpenSubtitlesAccountScreen.kt$val</ID>
     <ID>MaxLineLength:OpenSubtitlesViewModel.kt$OpenSubtitlesViewModel$android.util.Log.w("OpenSubtitles", "manual refresh failed: ${it.javaClass.simpleName}: ${it.message}")</ID>
     <ID>MaxLineLength:OwnTVApp.kt$OwnTVApp$tv.own.owntv.core.uispec.UiSpecs.knownIcons = tv.own.owntv.ui.components.OwnTVIcon.entries.map { it.name }.toSet()</ID>
@@ -4505,7 +4505,7 @@
     <ID>MaxLineLength:SearchScreen.kt$size = androidx.compose.ui.geometry.Size((x + w).coerceIn(0f, size.width) - x.coerceIn(0f, size.width), size.height)</ID>
     <ID>MaxLineLength:SearchScreen.kt$stringResource(R.string.content_live_time_range_plain, formatTime(p.startMs), formatTime(p.stopMs))</ID>
     <ID>MaxLineLength:SearchScreen.kt$stringResource(R.string.search_nothing_found_body)</ID>
-    <ID>MaxLineLength:SearchScreen.kt$stringResource(if (series) R.string.search_series else R.string.search_movie).uppercase(androidx.compose.ui.platform.LocalConfiguration.current.locales[0])</ID>
+    <ID>MaxLineLength:SearchScreen.kt$stringResource(if (series) R.string.search_series else R.string.search_movie).uppercase(androidx.compose.ui.platform.LocalConfiguration.current.mainLocale)</ID>
     <ID>MaxLineLength:SearchScreen.kt$style = stageText(13, 800, 0.05.em)</ID>
     <ID>MaxLineLength:SearchScreen.kt$text</ID>
     <ID>MaxLineLength:SearchScreen.kt$textAlign = TextAlign.Center</ID>
@@ -5247,7 +5247,7 @@
     <ID>MaxLineLength:SportsMatchScreen.kt$if (filter.minQuality != tv.own.owntv.core.sports.MinQuality.ANY) SportsChip(qualityLabel(filter.minQuality), on = true, icon = OwnTVIcon.VIDEO, onClick = onOpen)</ID>
     <ID>MaxLineLength:SportsMatchScreen.kt$if (g.home) OwnTVIcon(OwnTVIcon.HOME, StageColors.Muted, Modifier.size(18.mpx)) else Spacer(Modifier.size(18.mpx))</ID>
     <ID>MaxLineLength:SportsMatchScreen.kt$if (m.broadcasts.isEmpty()) Text(stringResource(R.string.sports_broadcasts_none), style = stageText(18, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
-    <ID>MaxLineLength:SportsMatchScreen.kt$if (m.state == MatchState.PRE) dayOf(m.startMs, LocalConfiguration.current.locales[0]) ?: stringResource(R.string.content_epg_today) else m.statusText</ID>
+    <ID>MaxLineLength:SportsMatchScreen.kt$if (m.state == MatchState.PRE) dayOf(m.startMs, LocalConfiguration.current.mainLocale) ?: stringResource(R.string.content_epg_today) else m.statusText</ID>
     <ID>MaxLineLength:SportsMatchScreen.kt$if (sub.isNotEmpty()) Text(sub, style = stageText(18, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:SportsMatchScreen.kt$internal</ID>
     <ID>MaxLineLength:SportsMatchScreen.kt$m.sport == tv.own.owntv.core.sports.model.Sport.TENNIS &amp;&amp; !home?.score?.periods.isNullOrEmpty()</ID>
@@ -5426,7 +5426,7 @@
     <ID>MaxLineLength:StageRail.kt$modifier = if (section == focusSection) Modifier.focusRequester(selectedItemFocusRequester) else Modifier</ID>
     <ID>MaxLineLength:StageRail.kt$open -&gt; Modifier.background(tv.own.owntv.ui.theme.StageColors.Text.copy(alpha = 0.07f), tv.own.owntv.ui.stage.FocusBarShape)</ID>
     <ID>MaxLineLength:StageRail.kt$private</ID>
-    <ID>MaxLineLength:StageRail.kt$trailing = if (counts) count(section)?.let { NumberFormat.getIntegerInstance(LocalConfiguration.current.locales[0]).format(it) } else null</ID>
+    <ID>MaxLineLength:StageRail.kt$trailing = if (counts) count(section)?.let { NumberFormat.getIntegerInstance(LocalConfiguration.current.mainLocale).format(it) } else null</ID>
     <ID>MaxLineLength:StageRail.kt$trailing = if (nowPlaying.audioMode &amp;&amp; counts) stringResource(R.string.shell_now_playing_audio) else null</ID>
     <ID>MaxLineLength:StageRail.kt$tv.own.owntv.ui.components.OwnTVAvatar(avatarId = avatarId, imagePath = imagePath, modifier = Modifier.size(size.mpx).clip(CircleShape))</ID>
     <ID>MaxLineLength:StageRail.kt$val slideSpec: androidx.compose.animation.core.AnimationSpec&lt;Float&gt; = if (tv.own.owntv.ui.theme.MotionPrefs.smoothMenu) androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.ms(300), easing = androidx.compose.animation.core.FastOutSlowInEasing) else androidx.compose.animation.core.snap()</ID>
