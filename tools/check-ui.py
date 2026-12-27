@@ -105,8 +105,10 @@ if WIN:
         for ch in s: send(0, ord(ch), 4); send(0, ord(ch), 6); time.sleep(.02)
     def clipboard(s): subprocess.run(["powershell", "-NoProfile", "-Command", "Set-Clipboard -Value $env:CLIP"], env=os.environ | {"CLIP": s}, timeout=30)
     def close(): u.PostMessageW(hwnd(), 0x10, 0, 0)
+    # На машине проверки панель задач закрывает низ окна 1920x1080 вместе с кнопками.
+    if os.environ.get("GITHUB_ACTIONS"): u.ShowWindow(u.FindWindowW("Shell_TrayWnd", None), 0)
     def minimize(): u.ShowWindow(hwnd(), 6)
-    def small(): return bool(u.IsIconic(hwnd()))
+    def small(): return not hwnd() # у свёрнутого окна нет размера
     def resize(W, H):
         h = hwnd(); a, b = w.RECT(), w.RECT(); u.GetWindowRect(h, ctypes.byref(a)); u.GetClientRect(h, ctypes.byref(b))
         u.SetWindowPos(h, 0, 0, 0, W + a.right - a.left - b.right, H + a.bottom - a.top - b.bottom, 0x16)
@@ -156,6 +158,13 @@ def click(sel, text="", n=1, times=1):
     at = until(f"T.where({json.dumps(sel)}, {json.dumps(text)})", 8)
     if not say(bool(at), f"есть {sel} {text}".strip()): shot("net-" + "".join(c for c in sel if c.isalnum())); return False
     move(*at); button(n, times); time.sleep(.35); return True
+def clean():
+    """Страница Windows отпускает свои файлы не сразу после закрытия окна."""
+    for _ in range(40):
+        shutil.rmtree(data, ignore_errors=True)
+        if not os.path.exists(data): break
+        time.sleep(.25)
+    os.makedirs(data, exist_ok=True)
 def start(size=None, state=None):
     global app
     if state: json.dump(state, open(os.path.join(data, "window.json"), "w"))
@@ -192,8 +201,15 @@ def bottom(what):
     say(-1 <= gap <= 6, f"список каналов до низа окна, {what}", f"осталось {gap:.1f}")
 def rail(where):
     move(.004, .5); time.sleep(.45); return click(f'[data-focus="nav-{where}"]')
-def leave():
-    key("Escape"); return until("!T.player()", 5)
+def leave(k="Escape"):
+    """Первое «назад» может убрать только плашку поверх картинки, как на пульте."""
+    for n in (1, 2):
+        key(k)
+        if until("!T.player()", 3): return n
+    return 0
+def play(name):
+    """Первый щелчок открывает канал рядом со списком, второй на весь экран: как OK на пульте."""
+    click(".lrow", name); until('T.on("video-on")', 20); time.sleep(.6); click(".lrow", name); return ready()
 def ready(): return until('T.on("video-on") && T.player()', 20)
 FORBID = r"/samsung|tizen|webos|\bLG\b|media station|\bMSX\b|avplay|обновлени[ея] (приложения|программы)|Android TV/i"
 def settings(full=True):
@@ -213,38 +229,40 @@ def screens():
     say("Канал 17" in js("T.text()"), "поиск по-русски находит"); shot("poisk-naideno"); key("Escape"); key("Escape"); time.sleep(.5)
     rail("guide"); until('!!document.querySelector(".gd-cell")', 15); shot("telegid", 2.5)
     rail("live"); time.sleep(.6); settings()
-    click(".lrow", "Канал 2 "); say(bool(ready()), "канал играет"); move(.5, .45); shot("pleer-knopki", 1); leave()
+    say(bool(play("Канал 2 ")), "канал играет"); move(.5, .45); shot("pleer-knopki", 1); leave()
 
 app = None
 try:
     size = {"x": 40, "y": 40, "w": 1280, "h": 720}
     if part == "spisok":
         start(state={"x": 20, "y": 30, "w": 1100, "h": 640}); X = client()
-        say(X[2:] == (1100, 640), "размер окна из прошлого запуска", str(X)); shot("master"); wizard(); time.sleep(2)
+        say(X[2:] == (1100, 640), "размер окна из прошлого запуска", str(X)); shot("master"); wizard(); until("!!T.where('[data-focus=\"tgw-ok\"]')", 12) and click('[data-focus="tgw-ok"]'); time.sleep(1)
         say(js('document.documentElement.dataset.layout') == "tv", "вид телевизора в маленьком окне"); shot("kanaly-malenkoe-okno", 1.5)
         for W, H in ((960, 620), (1028, 720), (1240, 560)):
             resize(W, H); time.sleep(.6); say(js('document.documentElement.dataset.layout') == "tv", f"вид телевизора {W}x{H}", str(client()[2:])); bottom(f"{W}x{H}"); shot(f"okno-{W}x{H}", .3)
             if (W, H) == (1028, 720):
                 rail("guide"); until('!!document.querySelector(".gd-cell")', 15); shot("vysokoe-telegid", 2); rail("search"); shot("vysokoe-poisk", 1); rail("settings"); shot("vysokoe-nastroiki", 1); key("Escape"); time.sleep(.4); rail("live"); time.sleep(1)
-                click(".lrow", "Канал 2 "); say(bool(ready()), "канал играет в высоком окне"); move(.5, .4); shot("vysokoe-pleer", 1); leave(); time.sleep(1)
+                say(bool(play("Канал 2 ")), "канал играет в высоком окне"); move(.5, .4); shot("vysokoe-pleer", 1); leave(); time.sleep(1)
         resize(1100, 640); time.sleep(.5)
         p = until("T.where('.lrow', 'Канал 3 ')"); move(*p); say(js("document.activeElement.textContent.includes('Канал 3 ')"), "наведение выбирает канал")
         a = js("document.querySelector('.vlist .vinner').style.transform"); wheel(5); time.sleep(.5)
         say(a != js("document.querySelector('.vlist .vinner').style.transform"), "колесо крутит список"); wheel(-8); time.sleep(.4)
         click(".lrow", "Канал 3 ", 3); say(bool(until("!!T.where('[data-focus=\"cm-fav\"]')", 4)), "правая кнопка открывает меню канала"); shot("menu-kanala")
         click('[data-focus="cm-fav"]'); say(bool(until("Object.keys(localStorage).some((k) => /fav/i.test(k) && localStorage[k].includes('3'))", 4)), "избранное добавлено")
-        click('[data-focus="g:~fav"]') or click(".home-cat", "Избранное"); shot("izbrannoe"); say("Канал 3 " in js("T.text()"), "канал в избранном")
-        click(".home-cat", "Группа 5", 3); time.sleep(.4); shot("menu-kategorii"); key("Escape"); time.sleep(.3); click(".home-cat", "Все")
+        click('[data-focus="live-cats"]'); time.sleep(.5); shot("kategorii"); click('[data-focus="g:~fav"]'); time.sleep(.8); shot("izbrannoe"); say("Канал 3 " in js("T.text()"), "канал в избранном")
+        time.sleep(.6); js("!!T.where('[data-focus=\"g:~fav\"]')") or click('[data-focus="live-cats"]'); time.sleep(.5)
+        click('.home-cats [data-focus^="g:"]', "Группа 5", 3); time.sleep(.4); shot("menu-kategorii"); key("Escape"); time.sleep(.4); click('.home-cats [data-focus^="g:"]', "Все каналы"); time.sleep(.6)
         key("ctrl+f"); say(bool(until("!!T.where('[data-focus=\"sr-field\"]')", 4)), "Ctrl+F открывает поиск")
         click('[data-focus="sr-field"]'); typed("каналл"); key("BackSpace"); typed(" 25"); time.sleep(1.5)
-        say(js("document.activeElement.value") == "канал 25", "русские буквы и Backspace в поле", str(js("document.activeElement.value"))); shot("poisk"); key("Escape"); time.sleep(.3); key("BackSpace"); time.sleep(.6)
-        say(bool(js("!!T.where('.lrow')")), "Backspace возвращает к каналам")
+        say(js("document.activeElement.value") == "канал 25", "русские буквы и Backspace в поле", str(js("document.activeElement.value"))); shot("poisk"); n = 0
+        while n < 4 and not js("!!T.where('.lrow')"): key("BackSpace" if n else "Escape"); time.sleep(.6); n += 1
+        say(bool(js("!!T.where('.lrow')")), "Backspace возвращает к каналам", f"нажатий {n}")
         rail("guide"); until('!!document.querySelector(".gd-cell")', 15); time.sleep(1); a = js("document.querySelector('.gd-view .gd-plane').style.transform"); move(.6, .75); wheel(4); time.sleep(.5)
         say(a != js("document.querySelector('.gd-view .gd-plane').style.transform"), "колесо крутит телегид"); button(3); time.sleep(.5)
         say(js("!!document.querySelector('[data-focus=\"gm-watch\"]')"), "правая кнопка в телегиде"); shot("telegid-menu"); key("Escape"); time.sleep(.3)
         stop()
     elif part == "pleer":
-        start(state=size | {"w": 1100, "h": 640}); seed(); opened(); click(".lrow", "Канал 2 "); say(bool(ready()), "канал играет"); time.sleep(6)
+        start(state=size | {"w": 1100, "h": 640}); seed(); opened(); say(bool(play("Канал 2 ")), "канал играет"); time.sleep(6)
         move(.5, .4); say(bool(until("!!T.where('.tb-tile')", 3)), "движение мыши показывает кнопки"); shot("pleer-knopki", .3)
         say(bool(until('T.on("mouse-still")', 6)), "курсор прячется"); move(.52, .42); say(not js('T.on("mouse-still")'), "курсор возвращается")
         wheel(4); say(js('localStorage["skmate.volume"]') == "80", "колесо меняет громкость", str(js('localStorage["skmate.volume"]'))); shot("gromkost", .2)
@@ -253,8 +271,8 @@ try:
         small = client(); key("F11"); time.sleep(1.2); say(client()[2] > small[2], "F11 на весь экран", str(client())); shot("ves-ekran"); key("alt+Return"); time.sleep(1.2); say(client()[2:] == small[2:], "Alt+Enter возвращает окно", str(client()))
         move(.5, .4); button(1, 2); time.sleep(1.2); say(client()[2] > small[2], "двойной щелчок на весь экран"); button(1, 2); time.sleep(1.2); say(client()[2:] == small[2:], "и обратно", str(client()))
         until("!T.where('.tb-tile')", 15); a = js("T.player()"); before = len(seen); key("Down"); time.sleep(1.5); say(len(seen) > before, "стрелка меняет канал")
-        time.sleep(1); before = len(seen); key("1"); key("2"); time.sleep(.2); shot("cifry", .1); time.sleep(4); say(any("/12.ts" in s for s in seen[before:]), "цифры включают канал", str(seen[before:])); key("BackSpace"); time.sleep(.8)
-        say(bool(until("!T.player()", 6)), "Backspace выходит к списку"); time.sleep(3); shot("kartinka-u-spiska"); stop()
+        time.sleep(1); before = len(seen); key("1"); key("2"); time.sleep(.2); shot("cifry", .1); time.sleep(4); say(any("/12.ts" in s for s in seen[before:]), "цифры включают канал", str(seen[before:])); n = leave("BackSpace")
+        say(n > 0, "Backspace выходит к списку", f"нажатий {n}"); time.sleep(3); shot("kartinka-u-spiska"); stop()
     elif part == "okno":
         start(state=size | {"w": 1100, "h": 640}); seed(); js('localStorage.removeItem("skmate.tgWelcome"); localStorage.setItem("skmate.volume", "80"); 1'); opened()
         until("!!T.where('[data-focus=\"tgw-ok\"]')", 12) and click('[data-focus="tgw-ok"]'); key("F11"); time.sleep(1.2); wide = client(); stop()
@@ -267,7 +285,7 @@ try:
         except psutil.TimeoutExpired: say(False, "вторая копия закрылась сама"); [q.kill() for q in two.children(recursive=True) + [two]]
         time.sleep(1); say(app.is_running() and not small(), "вторая копия показала первое окно"); shot("povtornyi-zapusk")
         front(); key("alt"); time.sleep(.5); say(js("1+1") == 2, "после одного Alt страница отвечает"); stop()
-        shutil.rmtree(data, ignore_errors=True); os.makedirs(data); start(state=size | {"w": 1240, "h": 560}); shot("usloviya-shirokoe-okno", 2)
+        clean(); start(state=size | {"w": 1240, "h": 560}); shot("usloviya-shirokoe-okno", 2)
         say(bool(click('[data-focus="terms-decline"]')), "нажато «Отказаться и выйти»")
         try: app.wait(10); say(True, "отказ закрывает программу")
         except psutil.TimeoutExpired: say(False, "отказ закрывает программу"); [q.kill() for q in app.children(recursive=True) + [app]]

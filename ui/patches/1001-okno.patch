@@ -116,7 +116,7 @@ index 28af7c1..dc3066d 100644
    const w = window as unknown as { tizen?: TizenApp; webOS?: WebOsApi; PalmSystem?: PalmSystemApi; parent?: Window; top?: Window };
    // The page may sit in a frame of another app (Media Station X opens a site in one): the Tizen API is then on the frame above.
 diff --git a/web/apps/tv/src/state/desktop.ts b/web/apps/tv/src/state/desktop.ts
-index da7fcce..cb456c5 100644
+index da7fcce..09acf82 100644
 --- a/web/apps/tv/src/state/desktop.ts
 +++ b/web/apps/tv/src/state/desktop.ts
 @@ -11,6 +11,10 @@ export interface RecordingUpdate {
@@ -130,16 +130,18 @@ index da7fcce..cb456c5 100644
    toggleFullScreen(): void;
    isFullScreen(): Promise<boolean>;
    onFullScreen(listener: (on: boolean) => void): () => void;
-@@ -50,6 +54,9 @@ export type SyncResult = { text: string; error?: undefined } | { text?: undefine
- /** The Windows app's bridge; null on a TV and in a browser. */
- export const desktop = (): DesktopBridge | null => (window as unknown as { skmateDesktop?: DesktopBridge }).skmateDesktop ?? null;
+@@ -48,7 +52,10 @@ export type CompanionEvent = { kind: "payload"; payload: CompanionPayload } | {
+ export type SyncResult = { text: string; error?: undefined } | { text?: undefined; error: "unreachable" | "unauthorized" | "bad" };
  
+ /** The Windows app's bridge; null on a TV and in a browser. */
+-export const desktop = (): DesktopBridge | null => (window as unknown as { skmateDesktop?: DesktopBridge }).skmateDesktop ?? null;
++export const desktop = (): DesktopBridge | null => typeof window === "undefined" ? null : (window as unknown as { skmateDesktop?: DesktopBridge }).skmateDesktop ?? null;
++
 +/** The bridge while it has [part]; null where the app cannot do it yet, and the page goes the TV's way. */
 +export const desktopWith = (part: "record" | "stalker" | "companion"): DesktopBridge | null => { const app = desktop(); return app && (!app.can || app.can[part]) ? app : null; };
-+
+ 
  /** Full screen in the Windows app: whether it is on and the switch; null where there is no window to switch. */
  export function useFullScreen(): { on: boolean; toggle: () => void } | null {
-   const app = desktop();
 diff --git a/web/apps/tv/src/state/playerTiles.ts b/web/apps/tv/src/state/playerTiles.ts
 index cd7e858..33c957a 100644
 --- a/web/apps/tv/src/state/playerTiles.ts
@@ -454,10 +456,10 @@ index 53e95fb..2c1f1fa 100644
    );
  }
 diff --git a/web/apps/tv/src/views/LiveView.tsx b/web/apps/tv/src/views/LiveView.tsx
-index 796020c..3b8408e 100644
+index 796020c..b57a997 100644
 --- a/web/apps/tv/src/views/LiveView.tsx
 +++ b/web/apps/tv/src/views/LiveView.tsx
-@@ -12,7 +12,8 @@ import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } fro
+@@ -12,8 +12,10 @@ import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } fro
  import { groupsOf, type Channel } from "@skmate/core";
  import { streamWarmer, WARM_REST_MS } from "@skmate/player";
  import type { Programme } from "@skmate/epg";
@@ -465,9 +467,11 @@ index 796020c..3b8408e 100644
 +import { keepRowsWhole, focusFirst, Icon, isBack, createPager, isMenuKey, Menu, MenuItem, pagingDirection, Presence, runGate, useLayout, useStageHeight, VirtualList } from "@skmate/ui";
 +import { wholeRows } from "./posterGrid";
  import { comparer } from "../state/collate";
++import { desktop } from "../state/desktop";
  import { moveIn } from "../state/moveIn";
  import { arrangeCategories, hideCategory, loadCategories, restoreAll, saveCategories, withoutHidden, type CategoryState } from "../state/categories";
-@@ -57,7 +58,6 @@ const ROW_C = 64;
+ import { CategoryMenu, MoveOrder, RestoreConfirm } from "./CategoryMenu";
+@@ -57,7 +59,6 @@ const ROW_C = 64;
  const WIDE_MIN = 900;
  /** The list runs from 186 (toolbar 118 + 48 + 20) to the bottom of the stage. */
  const LIST_TOP = 186;
@@ -475,7 +479,7 @@ index 796020c..3b8408e 100644
  /** Focus resting this long on a row moves the preview to it (LiveScreen.kt PreviewDwellMs). */
  const DWELL_MS = 1000;
  const TYPING_PAUSE_MS = 180;
-@@ -356,7 +356,8 @@ export function LiveView(p: Props) {
+@@ -356,7 +357,8 @@ export function LiveView(p: Props) {
    const shape = cols || compact;
    const rowsBox = useRef<HTMLDivElement>(null);
    const chipsBox = useRef<HTMLDivElement>(null);
@@ -485,7 +489,7 @@ index 796020c..3b8408e 100644
    const groups = useMemo(() => groupsOf(p.channels), [p.channels]);
    // The viewer's own order inside a group or the favourites (channel menu › Move); each save draws the list anew.
    const [order, setOrder] = useState(loadChannelOrder);
-@@ -424,14 +425,15 @@ export function LiveView(p: Props) {
+@@ -424,14 +426,15 @@ export function LiveView(p: Props) {
    const textK = textScale(p.settings.fontSize);
    /** Compact: a row grows with the text past 120 %, so a name never touches the bar of the row above. */
    const rowC = ROW_C + Math.max(0, Math.round((p.settings.fontSize - 120) / 2));
@@ -503,7 +507,29 @@ index 796020c..3b8408e 100644
    const tileScale = Math.min(1.15, Math.max(0.5, (tilePitch - 12) / 184));
    const [lineProg, setLineProg] = useState<Programme | null>(null);
    // The list stays shrunk only while the focus is in the programme column (its days included).
-@@ -954,7 +956,7 @@ export function LiveView(p: Props) {
+@@ -806,7 +809,7 @@ export function LiveView(p: Props) {
+     // Compact: ▲ from the toolbar reaches the category chips (the TV has none: ▲ goes nowhere).
+     if (key(e, "ArrowUp", 38)) { stop(e); if (compact) focusFirst(document, `chip:${group}`); return; }
+     if (key(e, "ArrowDown", 40)) { stop(e); if (!focusCurrentRow()) focusFirst(document); return; }
+-    if (key(e, "ArrowLeft", 37) && id === "live-search") { stop(e); openCats(); return; }
++    if (key(e, "ArrowLeft", 37) && id === (desktop() ? "live-cats" : "live-search")) { stop(e); openCats(); return; }
+     if (key(e, "ArrowRight", 39) && id === "live-more") { stop(e); }
+   };
+   // A row: ◀ the categories, ▶ the schedule under the preview, ▼ past the last row nowhere (▲ past the first: the toolbar).
+@@ -921,6 +924,12 @@ export function LiveView(p: Props) {
+         <h1 class="home-title">{t("navLive")}</h1>
+         <div class="home-list">
+           <div class="home-tools" onKeyDown={onToolsKey as unknown as (e: Event) => void} onFocusIn={() => clearTimeout(timer.current)}>
++            {/* A remote opens the categories with ◀; a mouse has no such key. */}
++            {desktop() && !compact ? (
++              <button class="st-focusable st-tool boxed home-tool" data-focus="live-cats" aria-label={t("homeCategories")} onClick={openCats}>
++                <Icon name="list" size={22} />
++              </button>
++            ) : null}
+             <SearchEntry id="live-search" value={query} placeholder={t("homeSearchIn", { name: groupLabel })}
+               entryTitle={t("homeSearchIn", { name: groupLabel })} entryHint={t("searchChannelsHint")}
+               results=".home-rows .vlist"
+@@ -954,7 +963,7 @@ export function LiveView(p: Props) {
              ) : tiles ? (
                // A list of its own per category: the one before it must not leave its scroll behind (#3229).
                <VirtualList key={`${group}.${landed}`}
@@ -512,7 +538,7 @@ index 796020c..3b8408e 100644
                  idOf={(row) => `tr-${row[0]?.id ?? ""}`}
                  renderRow={(row, r) => (
                    <div class="ltiles">
-@@ -968,7 +970,7 @@ export function LiveView(p: Props) {
+@@ -968,7 +977,7 @@ export function LiveView(p: Props) {
                />
              ) : (
                <VirtualList key={`${group}.${compact ? rowsH : 0}.${orderRev}.${landed}`}
@@ -521,7 +547,7 @@ index 796020c..3b8408e 100644
                  toTop={compact ? t("homeToTop") : undefined}
                  idOf={(c) => `ch-${c.id}`}
                  renderRow={(c, i) => (
-@@ -1033,7 +1035,7 @@ export function LiveView(p: Props) {
+@@ -1033,7 +1042,7 @@ export function LiveView(p: Props) {
                  out.push(
                      <button key={`g:${g.key}`} class={`st-focusable home-cat${g.key === group ? " sel" : ""}`} data-focus={`g:${g.key}`}
                        {...(compact && hasCatMenu(g.key) ? holdProps(() => setCatLayer({ kind: "menu", name: g.key })) : {})}
