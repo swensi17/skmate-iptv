@@ -114,9 +114,32 @@ jobs:
         run: ls -la gotovo; cd gotovo; sha256sum *
       - uses: actions/upload-artifact@v7
         with: { name: 'gotovo-${{ runner.os }}', path: gotovo, retention-days: 14 }
+      - name: Что AppImage просит у системы
+        if: runner.os == 'Linux'
+        run: bash tools/check-data-sistema.sh gotovo/*.AppImage sistema/pakety.txt
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'Linux'
+        with: { name: sistema, path: sistema, retention-days: 14 }
+
+  # То, что отдаётся людям: ровно два файла без папок, у AppImage право на запуск.
+  arhiv:
+    needs: paket
+    name: Архив
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v7
+        with: { pattern: gotovo-* }
+      - run: |
+          v=$(basename gotovo-Linux/*.AppImage | sed -E 's/^SkMate-IPTV-(.*)-linux-x64\.AppImage$/\1/'); mkdir arhiv sdacha
+          cp gotovo-Windows/*-setup.exe sdacha/SkMate-IPTV-windows-$v.exe; cp gotovo-Linux/*.AppImage sdacha/SkMate-IPTV-linux-$v.AppImage
+          cd sdacha; chmod 644 *.exe; chmod 755 *.AppImage; zip -X ../arhiv/SkMate-IPTV-desktop-$v.zip *; cd ..
+          zipinfo arhiv/*.zip; test "$(zipinfo -1 arhiv/*.zip | wc -l)" = 2
+          { echo "Коммит $GITHUB_SHA"; echo '```'; (cd sdacha; sha256sum *); (cd arhiv; sha256sum *); echo '```'; } | tee "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with: { name: arhiv, path: arhiv, compression-level: 0, retention-days: 14 }
 
   windows:
-    needs: [ data, paket ]
+    needs: [ data, paket, arhiv ]
     if: ${{ !cancelled() && needs.paket.result != 'skipped' }}
     name: Проверка, ${{ matrix.file }}
     runs-on: windows-latest
@@ -149,7 +172,8 @@ jobs:
       - name: Установщик
         if: matrix.file == 'установщик'
         run: |
-          $s = (Get-Item gotovo-Windows/*-setup.exe).FullName; $own = "$env:LOCALAPPDATA/$env:DATA"; $dir = "$env:LOCALAPPDATA/SkMate IPTV"
+          7z x (Get-Item arhiv/*.zip) -osdacha | Out-Null; Get-ChildItem sdacha | Get-FileHash | select Hash, Path | Format-List
+          $s = (Get-Item sdacha/SkMate-IPTV-windows-*.exe).FullName; $own = "$env:LOCALAPPDATA/$env:DATA"; $dir = "$env:LOCALAPPDATA/SkMate IPTV"
           $p = Start-Process $s '/S' -Wait -PassThru; "код установки $($p.ExitCode)"; Get-ChildItem $dir | select Name, Length
           foreach ($r in 'HKLM:\SOFTWARE\WOW6432Node', 'HKCU:\Software') { "WebView2: $((Get-ItemProperty "$r\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" -ea 0).pv)" }
           Get-ChildItem "$env:APPDATA/Microsoft/Windows/Start Menu/Programs" -Recurse -Filter '*SkMate*' | select FullName
@@ -166,7 +190,7 @@ jobs:
         with: { name: 'paket-check-${{ matrix.file }}', path: vyhod, retention-days: 7 }
 
   linux:
-    needs: [ data, paket ]
+    needs: [ data, paket, arhiv ]
     if: ${{ !cancelled() && needs.paket.result != 'skipped' }}
     name: Проверка, ${{ matrix.file }}
     runs-on: ubuntu-24.04
@@ -175,22 +199,28 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
       - run: |
-          sudo apt-get update -q; sudo apt-get install -yq xvfb xauth imagemagick openbox dbus-x11 xdotool wmctrl python3-psutil python3-pil libfuse2t64
-          # Видеодрайвер есть на любом рабочем столе, внутрь AppImage его не кладут: он должен подходить к видеокарте.
+          sudo apt-get update -q; sudo apt-get install -yq xvfb xauth imagemagick openbox dbus-x11 xdotool wmctrl python3-psutil python3-pil
           sudo apt-get install -yq libegl1 libgl1 libgles2 libgbm1 libgl1-mesa-dri
           echo "свои библиотеки: $(ldconfig -p | grep -cE 'libmpv|libwebkit2gtk')"
-          own=~/.local/share/uz.skmate.desktop; mkdir -p $own; cp -r profile-Linux/. $own/; chmod +x gotovo-Linux/*.AppImage
+          own=~/.local/share/uz.skmate.desktop; mkdir -p $own; cp -r profile-Linux/. $own/
           cat > start.sh <<'S'
           name=$1; shift
-          dbus-run-session -- xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" bash -c 'openbox & sleep 1; python3 tools/check-paket.py vyhod "$0" ~/.local/share/uz.skmate.desktop ui/hd.ts "$@"' "$name" "$@"
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX -ac" bash -c 'openbox & sleep 1; python3 tools/check-paket.py vyhod "$0" ~/.local/share/uz.skmate.desktop ui/hd.ts "$@"' "$name" "$@"
           S
-      - name: AppImage
+      # Пустая Ubuntu и только те пакеты, которые нашла сборка: ни libmpv, ни WebKitGTK там нет.
+      - name: AppImage из архива на чистой Ubuntu
         if: matrix.file == 'AppImage'
         run: |
-          bash start.sh appimage gotovo-Linux/*.AppImage
-          # На обычном рабочем столе эти библиотеки есть, тогда берутся системные.
+          unzip arhiv/*.zip -d sdacha; ls -l sdacha; sha256sum sdacha/*; app=$(realpath sdacha/SkMate-IPTV-linux-*.AppImage); test -x "$app"
+          printf 'FROM ubuntu:24.04\nRUN apt-get update -q && apt-get install -yq --no-install-recommends %s && useradd -u %s -m chelovek && su chelovek -c "mkdir -p ~/.local/share/uz.skmate.desktop"\nENV HOME=/home/chelovek\n' "$(tr '\n' ' ' < sistema/pakety.txt)" "$(id -u)" | docker build -q -t chisto -
+          echo "в чистой системе libmpv и WebKitGTK: $(docker run --rm chisto sh -c 'ldconfig -p | grep -cE "libmpv|webkit2gtk"')"
+          bash start.sh chisto bash tools/check-data-chisto.sh "$app"
+      # На обычном рабочем столе есть и звуковые библиотеки, тогда берутся системные.
+      - name: AppImage из архива рядом с библиотеками системы
+        if: matrix.file == 'AppImage' && !cancelled()
+        run: |
           sudo apt-get install -yq libjack-jackd2-0 libpipewire-0.3-0t64 libasound2t64
-          bash start.sh appimage-stol gotovo-Linux/*.AppImage
+          bash start.sh stol "$(realpath sdacha/SkMate-IPTV-linux-*.AppImage)"
       - name: deb
         if: matrix.file == 'deb'
         run: |

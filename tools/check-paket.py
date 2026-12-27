@@ -1,5 +1,5 @@
 """Проверка собранного файла: check-paket.py <папка для снимков> <имя> <папка данных> <файл.ts> <команда...>
-В папке данных уже лежит плейлист «из файла» от прошлой сборки. Программа должна открыть его, включить канал по Enter и закрыться."""
+В папке данных уже лежит плейлист «из файла» от прошлой сборки. Программа должна открыть его, включить канал по Enter и закрыться, и так дважды."""
 import http.server, os, subprocess, sys, threading, time, psutil
 from PIL import Image
 sys.stdout.reconfigure(encoding="utf-8")
@@ -38,7 +38,9 @@ def shot(what):
     else: subprocess.run(["import", "-window", "root", f], timeout=60)
     im = Image.open(f).convert("RGB"); im.thumbnail((320, 320)); d = [im.getpixel((x, y)) for y in range(im.height) for x in range(im.width)]
     return round(sum(max(p) - min(p) > 150 for p in d) / len(d), 3), len(set(d))
-def ours(): return [q for q in psutil.process_iter(["name"]) if "skmate-iptv" in (q.info["name"] or "")]
+def ours():
+    """Живые процессы программы. Завершённый, у которого ещё не спросили код выхода, живым не считается."""
+    return [q for q in psutil.process_iter(["name", "status"]) if "skmate-iptv" in (q.info["name"] or "") and q.info["status"] != psutil.STATUS_ZOMBIE]
 def windows():
     if not win: return subprocess.run(["xdotool", "search", "--onlyvisible", "--name", "SkMate IPTV"], capture_output=True, text=True).stdout.split()
     import ctypes as c; from ctypes import wintypes as w
@@ -61,24 +63,34 @@ def until(look, sec):
     while time.time() < end:
         if x := look(): return x
         time.sleep(.2)
-bad = []; t = time.time(); err = open(os.path.join(out, name + "-err.txt"), "wb"); p = subprocess.Popen(cmd, stdout=err, stderr=err)
-if not until(windows, 60): bad.append("окна нет")
-else:
-    print(name, f"окно через {time.time() - t:.1f} с", flush=True); time.sleep(15); print("список:", shot("spisok"))
+bad = []; err = open(os.path.join(out, name + "-err.txt"), "wb")
+def turn(n):
+    """Открыть, увидеть список, включить канал, закрыть."""
+    sent.clear(); t = time.time(); p = subprocess.Popen(cmd, stdout=err, stderr=err)
+    if not until(windows, 60): bad.append(f"запуск {n}: окна нет"); return
+    print(name, f"запуск {n}: окно через {time.time() - t:.1f} с", flush=True); time.sleep(15); print("список:", shot(f"spisok{n}"))
     # Поверх списка может стоять приглашение в Telegram: первый Enter закрывает его, канал включает следующий.
     for _ in range(3):
         enter()
         if until(lambda: sent, 6): break
-    if not until(lambda: sent.get("/live/f1.ts", 0) > 3_000_000, 30): bad.append(f"канал из сохранённого плейлиста не открылся: {sent}")
-    time.sleep(6); b = shot("kanal"); print("канал:", b, sent)
-    if b[0] < .3: bad.append(f"картинки не видно: {b}")
-    if not win:
-        maps = "".join(open(f"/proc/{q.pid}/maps").read() for q in ours()); [print(f"{n}:", {l.split()[-1] for l in maps.splitlines() if n in l}) for n in ("libmpv", "libwebkit2gtk", "libjack", "libpipewire", "libasound")]
-    if not ours(): bad.append("программа упала")
+    if not until(lambda: sent.get("/live/f1.ts", 0) > 3_000_000, 30): bad.append(f"запуск {n}: канал из сохранённого плейлиста не открылся: {sent}")
+    time.sleep(6); b = shot(f"kanal{n}"); print("канал:", b, sent)
+    if b[0] < .3: bad.append(f"запуск {n}: картинки не видно: {b}")
+    if not win and n == 1:
+        try: maps = "".join(open(f"/proc/{q.pid}/maps").read() for q in ours()).splitlines()
+        except OSError as e: maps = []; print("библиотеки не видны:", e)
+        for lib in ("libmpv", "libwebkit2gtk", "libjack", "libpipewire", "libasound"): print(f"{lib}:", {l.split()[-1] for l in maps if lib in l})
+    if not ours(): bad.append(f"запуск {n}: программа упала")
     close()
-    if until(lambda: not ours(), 20) is None:
-        bad.append("не закрылась"); print("окна после закрытия:", windows(), flush=True)
-for q in ours(): q.kill()
+    if until(lambda: not ours(), 20) is None: bad.append(f"запуск {n}: не закрылась"); print("окна после закрытия:", windows(), [(q.pid, q.info) for q in ours()], flush=True)
+    else:
+        try: code = p.wait(20)
+        except subprocess.TimeoutExpired: code = "нет"
+        print("закрылась, код", code)
+        if code: bad.append(f"запуск {n}: закрылась с кодом {code}")
+    for q in ours(): q.kill()
+    time.sleep(2)
+for n in (1, 2): turn(n)
 j = os.path.join(data, "journal.log"); print("журнал:", open(j, encoding="utf-8", errors="replace").read()[-600:] if os.path.exists(j) else "нет")
 if not os.path.exists(j): bad.append("данные не там, где ждали")
 if bad: print("не прошло:", *bad, sep="\n  "); sys.exit(1)

@@ -52,6 +52,10 @@
 | `…-linux-x64.AppImage` | со своими WebKitGTK и libmpv, из системы нужен только видеодрайвер (`libEGL`, `libGL`) |
 | `…-linux-x64.deb` | берёт `libwebkit2gtk-4.1-0` и `libmpv2` из системы |
 
+Людям отдаётся артефакт `arhiv`: `SkMate-IPTV-desktop-<версия>.zip`, в нём без папок `SkMate-IPTV-windows-<версия>.exe` (установщик) и `SkMate-IPTV-linux-<версия>.AppImage` с правом на запуск. Установщик и AppImage проверяются вынутыми из этого архива, суммы sha-256 печатает задача «Архив».
+
+Пакеты, которые AppImage берёт у системы, находит `tools/check-data-sistema.sh`: он смотрит, чего не хватает в пустой Ubuntu 24.04, и сверяет список с Ubuntu Desktop. Сам список лежит в артефакте `sistema`.
+
 Файлы для Linux собраны на Ubuntu 24.04 и требуют glibc 2.39: Ubuntu 24.04 и новее, Debian 13, Fedora 40 и новее. Debian 12 и Ubuntu 22.04 не подойдут.
 
 `libmpv` в AppImage просит `libjack`, `libpipewire`, `libasound` и ещё три библиотеки, которые сборщик Tauri внутрь не кладёт. Они лежат в `usr/lib/zapas`: `packaging/zapas.sh` при запуске берёт системную, а если её нет, запасную. Вставляет его `packaging/appimage.sh`.
@@ -65,4 +69,4 @@
 - `cargo test -p skmate-data`: заголовки, перенаправления, сжатие, части, обрыв, отмена.
 - `tools/check-data.py` со сценарием `tools/check-data.js`: программа с ключом `check`, свой сервер на `127.0.0.1:18090`, пять запусков подряд, между ними закрытие окна, вылет, отключение питания и потеря `localStorage`.
 - `node tools/check-data-keep.mjs ui/bridge/data.js`: вторая копия хранилища без программы.
-- `tools/check-paket.py`: готовый файл с данными прошлой сборки. Открывается список, по Enter играет канал, окно закрывается.
+- `tools/check-paket.py`: готовый файл с данными прошлой сборки. Открывается список, по Enter играет канал, окно закрывается, и всё это дважды. AppImage проверяется в контейнере с пустой Ubuntu, без `libmpv` и WebKitGTK (`tools/check-data-chisto.sh`), и ещё раз рядом с библиотеками системы.
