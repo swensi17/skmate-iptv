@@ -21,6 +21,9 @@ internal data class PlaylistDraft(
     val movies: Boolean = true,
     val series: Boolean = true,
 ) {
+    /** Already on the device, from a file or copied text: there is no link to show. */
+    val saved: Boolean get() = address.startsWith("/")
+
     /** The MAC address was typed, but is not one. */
     val macWrong: Boolean get() = type == SourceType.STALKER && mac.isNotBlank() && StalkerClient.canonicalizeMac(mac) == null
 
@@ -32,6 +35,9 @@ internal data class PlaylistDraft(
         else -> true
     }
 }
+
+/** What a picked file calls the playlist: its name without the ending. */
+internal fun playlistNameOf(file: String?): String = file.orEmpty().substringAfterLast('/').substringBeforeLast('.').trim()
 
 internal fun SourceEntity.asDraft(refresh: PlaylistRefresh) = PlaylistDraft(
     type = type, name = name, address = url.orEmpty(), login = username.orEmpty(), mac = mac.orEmpty(),
