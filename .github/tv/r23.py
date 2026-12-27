@@ -642,8 +642,10 @@ def typed(pat,text,done=True):
     # a field of the form, found by the arrows as from a remote
     for t in range(3):
         key(*[19]*9,wait=.3); there=False
-        for i in range(12):
-            if re.search(pat.strip('^'),focused()): there=True; break
+        for i in range(14):
+            # the focused node may be the bare input: it is the field when it stands in the field's row
+            d=still_dump(); n=None if d is None else find(d,pat); f=[] if d is None else [box(x) for x in d.iter('node') if x.get('focused')=='true']
+            if n is not None and any(f1[1]<(box(n)[1]+box(n)[3])/2<f1[3] for f1 in f): there=True; break
             key(20,wait=.5)
         if not there: say('no such field',pat,focused()); continue
         key(23,wait=2); sh(f"input text '{text}'"); time.sleep(2)
@@ -655,10 +657,12 @@ def typed(pat,text,done=True):
     say('not typed',pat); return False
 def adding():
     # Settings, Playlists, Add: the ways to add one
-    goto(SET); key(*[19]*15,wait=.3); to('^Плейлисты и EPG','^Плейлисты'); key(23,wait=4)
-    for i in range(4):
+    for go in range(4):
+        goto(SET); key(*[19]*15,wait=.3); to('^Плейлисты и EPG'); key(23,wait=7); key(*[19]*12,wait=.3); to('^Плейлисты'); key(23,wait=5)
+        for i in range(2):
+            if see('^Ввести здесь',4): return True
+            press('^Добавить (источник|плейлист)',8); see('^Ввести здесь',4) or key(23,wait=3)
         if see('^Ввести здесь',4): return True
-        press('^Добавить (источник|плейлист)',8); see('^Ввести здесь',4) or key(23,wait=3)
     snap('names-lost'); return False
 def imported(tag):
     snap(tag+'-form'); r=press('^Начать импорт',25); time.sleep(12); snap(tag+'-after'); c=pull(); n=[x[0] for x in c.execute('select name from sources order by id')]; c.close(); say(tag,'started',r,'playlists',n); return n
@@ -700,12 +704,12 @@ def trans25():
     for i in range(4): subprocess.run(['ffmpeg','-loglevel','error','-y','-stream_loop','14','-i',f'c{i}.ts','-c','copy','-f','mpegts',f'x{i}.ts'],cwd='w'); os.replace(f'w/x{i}.ts',f'w/c{i}.ts')
     subprocess.run(['pkill','-f','server.py']); time.sleep(2); subprocess.Popen('LEN=900 nohup python3 server.py >> srv.log 2>&1 &',shell=True,cwd='w'); time.sleep(3)
     fresh(U+'pl.m3u'); bring()
-    for choice in ('VLC','SYSTEM'):
-        player(choice); full(); time.sleep(6); l=tolist(); time.sleep(5); snap('trans-'+choice); ok(choice+': on the list',l); q=sh('ps -A | grep '+P).split(); say(choice,'libvlc in the memory',sh(f'grep -c libvlc.so /proc/{q[1]}/maps') if len(q)>1 else '-')
+    for choice,win in (('VLC',1),('SYSTEM',1),('VLC',0),('SYSTEM',0)):
+        player(choice); flag('live_preview',win); choice+=('-window' if win else '-nowindow'); full(); time.sleep(6); l=tolist(); time.sleep(5); snap('trans-'+choice); ok(choice+': on the list',l); q=sh('ps -A | grep '+P).split(); say(choice,'libvlc in the memory',sh(f'grep -c libvlc.so /proc/{q[1]}/maps') if len(q)>1 else '-')
         o=grab(lambda: time.sleep(5),8); m=np.zeros(o[0][1].shape[:2],np.uint8)
         for (_,a),(_,b) in zip(o,o[1:]): m|=(cv2.absdiff(a,b).max(axis=2)>24).astype(np.uint8)
         y,x=np.where(cv2.erode(m,np.ones((3,3),np.uint8))); R=(x.min(),y.min(),x.max(),y.max()) if len(x) else (640,60,1280,420); say(choice,'the window',R,'frames',len(o))
-        ok(choice+': the window beside the list moves',len(x)>2000,len(x)); at=[]
+        (ok if win else say)(choice+': the window beside the list moves',len(x)>2000,len(x)); at=[]; m0=len(srv())
         def go25():
             for i in range(5): at.append(time.time()); key(23,wait=8); at.append(time.time()); key(4,wait=4)
         o=grab(go25,90); runs=[]; cur=None
@@ -715,7 +719,7 @@ def trans25():
             if not d and cur is not None: runs.append(round(t-cur)); cur=None
         if cur is not None: runs.append(round(o[-1][0]-cur))
         for k in range(12): i=min(range(len(o)),key=lambda j: abs(o[j][0]-(2000+k*6200+2500))); cv2.imwrite(f'out/trans-{choice}-{k:02d}.jpg',cv2.resize(o[i][1],(480,270)))
-        say(choice,'frames',len(o),'black, ms',runs,'altogether',sum(runs)); ok(choice+': never black for half a second',max(runs or [0])<500,runs)
+        say(choice,'frames',len(o),'black, ms',runs,'altogether',sum(runs)); say(choice,'connections anew',len(opens(m0))); (ok if win else say)(choice+': never black for half a second',max(runs or [0])<500,runs)
         if 'old' in sys.argv: say('old build')
 def six():
     # Android 6, a television from the first start on
