@@ -1,6 +1,7 @@
 package tv.own.owntv.features.sports
 
 import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.stage.roomFor
@@ -165,8 +166,8 @@ fun SportsMatchScreen(
                     }
                 }
             ListColumn(
-                Modifier.fillMaxWidth().weight(1f).padding(bottom = 84.mpx).focusGroup(),
-                contentPadding = PaddingValues(bottom = 24.mpx),
+                Modifier.fillMaxWidth().weight(1f).focusGroup(),
+                contentPadding = PaddingValues(bottom = ListFoot),
             ) {
                 item {
                     ScoreHeader(m, state.summary, hidden = state.config.spoilerFree && !revealed, onReveal = { revealed = true })
@@ -247,7 +248,7 @@ fun SportsMatchScreen(
                 }
                 FilterChips(state.filter, onOpenFilters)
                 // Ends above the key hints at the bottom of the screen, which would otherwise cover the last rows.
-                ListColumn(Modifier.weight(1f).padding(top = 6.mpx, bottom = 84.mpx).focusRestorer().focusGroup()) {
+                ListColumn(Modifier.weight(1f).padding(top = 6.mpx, bottom = ListFoot).focusRestorer().focusGroup()) {
                     items(shown, key = { it.channel.id }) { o ->
                         ChannelRow(
                             o, m,

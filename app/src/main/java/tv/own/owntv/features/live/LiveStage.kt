@@ -211,7 +211,7 @@ internal fun LiveStageRow(
             onLongClick = onLongClick,
             height = rowHeight
                 ?: drawn?.optJSONObject("style")?.optInt("height", 0)?.takeIf { it > 0 }?.mpx
-                ?: channelRowHeight(),
+                ?: tv.own.owntv.ui.stage.fittedRow(channelRowHeight()),
             modifier = Modifier.fillMaxWidth().onFocusChanged { rowFocused = it.hasFocus; if (it.hasFocus) onFocus() }
                 // TV-box look: a hairline under each channel.
                 .tableRule(tv.own.owntv.features.shell.TvBoxNav),

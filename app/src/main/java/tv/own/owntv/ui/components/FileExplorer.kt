@@ -49,6 +49,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.storage.StorageAccess
 import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.stage.StageButton
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StageSurface
@@ -141,7 +142,7 @@ private fun FileExplorerPage(
             )
             Column(
                 Modifier.weight(1f - tv.own.owntv.features.settings.FORM_SIDE_SHARE).fillMaxHeight()
-                    .padding(start = 56.mpx, end = 72.mpx, top = 56.mpx, bottom = 40.mpx),
+                    .padding(start = 56.mpx, end = 72.mpx, top = 56.mpx, bottom = ListFoot),
             ) {
                 Crumbs(crumbs, onOpen = open)
                 val noAccess = !hasAccess || listing?.readable == false
