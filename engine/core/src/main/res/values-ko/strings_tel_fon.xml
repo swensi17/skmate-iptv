@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="away_title">앱을 나갈 때</string>
+    <string name="away_stop">정지</string>
+</resources>

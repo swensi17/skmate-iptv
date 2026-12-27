@@ -459,6 +459,28 @@
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/MobileWindow.kt	MaxLineLength
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/StripSwipe.kt	MatchingDeclarationName
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/StripSwipe.kt	MaxLineLength
+1	compiler	app/src/main/java/tv/own/owntv/features/mobile/away/AwayCard.kt	MaxLineLength
+1	log	app/src/main/java/tv/own/owntv/features/mobile/away/AwaySound.kt	AwaySound
+1	compiler	app/src/main/java/tv/own/owntv/features/mobile/away/AwaySound.kt	MaxLineLength
+1	log	app/src/main/java/tv/own/owntv/features/mobile/away/AwaySound.kt	the sound cannot go on
+1	log	app/src/main/java/tv/own/owntv/features/mobile/away/CornerWindow.kt	CornerWindow
+1	compiler	app/src/main/java/tv/own/owntv/features/mobile/away/CornerWindow.kt	DEPRECATION
+1	compiler	app/src/main/java/tv/own/owntv/features/mobile/away/CornerWindow.kt	FunctionNaming
+1	compiler	app/src/main/java/tv/own/owntv/features/mobile/away/CornerWindow.kt	MaxLineLength
+1	uri	app/src/main/java/tv/own/owntv/features/mobile/away/CornerWindow.kt	android.settings.PICTURE_IN_PICTURE_SETTINGS
+1	log	app/src/main/java/tv/own/owntv/features/mobile/away/CornerWindow.kt	could not enter Picture-in-Picture
+1	log	app/src/main/java/tv/own/owntv/features/mobile/away/CornerWindow.kt	no page for the small window
+1	uri	app/src/main/java/tv/own/owntv/features/mobile/away/CornerWindow.kt	package:$packageName
+1	log	app/src/main/java/tv/own/owntv/features/mobile/away/CornerWindow.kt	the window's look was refused
+1	compiler	app/src/main/java/tv/own/owntv/features/mobile/away/PhoneAway.kt	MaxLineLength
+1	compiler	app/src/main/java/tv/own/owntv/features/mobile/away/SoundLocks.kt	DEPRECATION
+2	technical	app/src/main/java/tv/own/owntv/features/mobile/away/SoundLocks.kt	SkMate:sound
+1	compiler	app/src/main/java/tv/own/owntv/features/mobile/away/SoundNotice.kt	DEPRECATION
+1	compiler	app/src/main/java/tv/own/owntv/features/mobile/away/SoundNotice.kt	MaxLineLength
+1	technical	app/src/main/java/tv/own/owntv/features/mobile/away/SoundNotice.kt	skmate_sound
+1	compiler	app/src/main/java/tv/own/owntv/features/mobile/away/SoundService.kt	MaxLineLength
+1	log	app/src/main/java/tv/own/owntv/features/mobile/away/SoundService.kt	SoundService
+1	log	app/src/main/java/tv/own/owntv/features/mobile/away/SoundService.kt	no foreground for the sound
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/kit/MobileArt.kt	FunctionNaming
 1	technical	app/src/main/java/tv/own/owntv/features/mobile/kit/MobileArt.kt	GROUND
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/kit/MobileArt.kt	MaxLineLength
@@ -599,6 +621,8 @@
 1	technical	app/src/main/java/tv/own/owntv/features/mobile/settings/GuideSettings.kt	FunctionNaming
 1	technical	app/src/main/java/tv/own/owntv/features/mobile/settings/GuideSettings.kt	LongParameterList
 1	technical	app/src/main/java/tv/own/owntv/features/mobile/settings/GuideSettings.kt	MaxLineLength
+1	compiler	app/src/main/java/tv/own/owntv/features/mobile/settings/LeavingRow.kt	FunctionNaming
+1	compiler	app/src/main/java/tv/own/owntv/features/mobile/settings/LeavingRow.kt	MaxLineLength
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/settings/MobileSettings.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/settings/MobileSettings.kt	MaxLineLength
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/settings/MobileUpdateSheet.kt	FunctionNaming
@@ -2067,6 +2091,7 @@
 1	technical	app/src/main/java/tv/own/owntv/ui/theme/Glass.kt	glassPosition
 1	preference-key	app/src/main/java/tv/own/owntv/ui/theme/HomePrefs.kt	corner
 1	preference-key	app/src/main/java/tv/own/owntv/ui/theme/HomePrefs.kt	home_button
+1	preference-key	app/src/main/java/tv/own/owntv/ui/theme/HomePrefs.kt	sound
 1	technical	app/src/main/java/tv/own/owntv/ui/theme/MotionPrefs.kt	auto
 1	technical	app/src/main/java/tv/own/owntv/ui/theme/MotionPrefs.kt	learned_slow
 1	technical	app/src/main/java/tv/own/owntv/ui/theme/MotionPrefs.kt	motion

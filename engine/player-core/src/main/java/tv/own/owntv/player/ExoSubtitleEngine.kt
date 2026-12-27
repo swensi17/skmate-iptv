@@ -369,7 +369,7 @@ class ExoSubtitleEngine(
      *  [fallback] = engine-fallback playback after a terminal mpv failure: no subtitle is auto-selected
      *  (pass subLang = null, subTypeIndex = -1) and errors are worded as engine failures. */
     fun start(
-        url: String, positionMs: Long, surface: Surface, subLang: String?, subTypeIndex: Int,
+        url: String, positionMs: Long, surface: Surface?, subLang: String?, subTypeIndex: Int,
         fallback: Boolean = false,
         // External subtitle files to side-load from the first prepare (engine toggle carry-over);
         // [selectExternalLabel] names the one to select, or null to attach them all unselected.

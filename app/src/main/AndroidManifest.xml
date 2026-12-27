@@ -522,6 +522,14 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+        <!-- A phone plays on with the sound alone once the app is left. -->
+        <service
+            android:name=".features.mobile.away.SoundService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <receiver
+            android:name=".features.mobile.away.AwayButtons"
+            android:exported="false" />
         <!-- Lets a CPU profile be taken over adb on a real TV (shell only, nothing for other apps). -->
         <profileable android:shell="true" tools:targetApi="29" />
     </application>
