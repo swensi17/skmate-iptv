@@ -8,6 +8,7 @@ it("a playlist pasted as text gets a name no other has (#5676)", () => {
 });
 it("a file is named after itself", () => {
   expect(nameOfFile("Мой ТВ.m3u8")).toBe("Мой ТВ");
+  expect(nameOfFile("usb/lists/Дача.m3u.gz")).toBe("Дача");
   expect(nameOfFile(".m3u")).toBe(".m3u");
 });
 it("a file that is no playlist is refused before its name is asked", () => {

@@ -24,3 +24,10 @@ export function markOf(marks: ReadonlyMap<string, PlaylistMark>, channelId: stri
   const at = channelId.lastIndexOf("@");
   return at < 0 ? null : marks.get(channelId.slice(at + 1)) ?? null;
 }
+
+/** Whether a list holds channels of more than one playlist: one of a single playlist needs no marks. Stops at the first other one. */
+export function mixesPlaylists(channels: ReadonlyArray<{ id: string }>): boolean {
+  const of = (id: string) => id.slice(id.lastIndexOf("@") + 1);
+  const first = channels[0] ? of(channels[0].id) : "";
+  return channels.some((c) => of(c.id) !== first);
+}

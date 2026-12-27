@@ -16,7 +16,7 @@ export function localUrl(now: number = Date.now(), random: number = Math.random(
 }
 
 /** The playlist's name from the file's ("Мой ТВ.m3u8" → "Мой ТВ"). */
-export const nameOfFile = (fileName: string): string => fileName.replace(/\.(m3u8?|txt)$/i, "").trim() || fileName;
+export const nameOfFile = (fileName: string): string => fileName.replace(/^.*[\\/]/, "").replace(/\.gz$/i, "").replace(/\.(m3u8?|txt)$/i, "").trim() || fileName;
 
 /** Whether a text can hold a playlist at all, told without reading it through: a wrong file is refused before its name is asked. */
 export const maybePlaylist = (text: string): boolean => text.indexOf("#EXTINF") >= 0 || text.indexOf("://") >= 0;

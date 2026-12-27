@@ -33,6 +33,8 @@ function archiveShort(n: number): string {
  */
 export const ChannelRow = memoRow(function ChannelRow(props: {
   channel: Channel; index: number; favorite: boolean;
+  /** False: every channel of this list is of one playlist, so the row does not name it. */
+  showPlaylist?: boolean;
   onOpen: (c: Channel) => void; onFav: (c: Channel) => void; onFocus?: (c: Channel) => void;
   /** The channel on the screen now: marked with a play sign in the player's list. */
   playing?: boolean;
@@ -62,7 +64,7 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
   const { data, now } = useContext(GuideContext);
   const ui = useContext(UiContext);
   // With every playlist shown at once each list mixes them: the row says which one the channel is from (#3455, #5676).
-  const plMark = ui.marks ? markOf(ui.marks, channel.id) : null;
+  const plMark = ui.marks && props.showPlaylist !== false ? markOf(ui.marks, channel.id) : null;
   // Under a held ▲ ▼ the row is a skeleton: its number and name, a grey plate and a grey line (see runGate).
   const settled = useSettled();
   const { now: on, progress } = ui.program && settled ? data.nowNext(channel.id, now) : { now: null, progress: 0 };
