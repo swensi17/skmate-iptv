@@ -138,6 +138,9 @@ internal fun panelFallbackIndex(
     return index.coerceIn(0, maxOf(new.lastIndex, 0))
 }
 
+/** The playlists' names by their ids, said in the rows while the list holds channels of more than one. */
+internal val LocalRowPlaylists = androidx.compose.runtime.compositionLocalOf<Map<Long, String>> { emptyMap() }
+
 /** A remote's key with a job for the channel under the cursor; false where the panel has no such job. */
 internal val LocalChannelRowAction =
     androidx.compose.runtime.staticCompositionLocalOf { { _: RemoteShortcutAction, _: ChannelEntity -> false } }
@@ -1277,7 +1280,10 @@ private fun ChannelLine(
             val nameEnd = CHANNEL_LINE_INSET + if (playing && countdown <= 0) PLAYING_MARK_ROOM - corner.nameRoom else 0
             val tagRoom =
                 if (channel.catchup) tv.own.owntv.features.live.archiveTagRoom(channel.catchupDays, nameEnd) else 0.mpx
-            Row(Modifier.padding(end = tagRoom), horizontalArrangement = Arrangement.spacedBy(10.mpx)) {
+            Row(
+                Modifier.padding(end = tagRoom),
+                horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalAlignment = Alignment.CenterVertically,
+            ) {
                 channel.number?.let {
                     Text(
                         it.toString(), style = nameStyle, color = soft,
@@ -1290,6 +1296,9 @@ private fun ChannelLine(
                     maxLines = 1, overflow = marqueeOverflow(focused),
                     modifier = Modifier.weight(1f, fill = false).focusMarquee(focused),
                 )
+                LocalRowPlaylists.current[channel.sourceId]?.let {
+                    tv.own.owntv.features.live.rowPlaylistName(it, fit.text, soft)
+                }
             }
             if (!fit.programme) {
                 // A short row has room for the name alone.
