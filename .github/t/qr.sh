@@ -1,0 +1,50 @@
+# qr.sh: окно «с телефона» при выключенном интернете. Телефон это Chrome на раннере, адрес он берёт из QR на снимке экрана
+set -u; P=uz.skmate.iptv; mkdir -p out; n=0; bad=0
+dump(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out cat /sdcard/u.xml > u.xml 2>/dev/null; grep -oE '(text|content-desc)="[^"]+"' u.xml | cut -d'"' -f2 | sort -u; }
+shot(){ n=$((n+1)); adb exec-out screencap -p > out/$(printf %02d $n)-$1.png; }
+k(){ for x in "$@"; do adb shell input keyevent $x; sleep 0.6; done; }
+until_(){ local what=$1 re=$2 t=${3:-8}; for i in $(seq $t); do dump > u.txt; grep -qE "$re" u.txt && { echo "  ok   $what"; shot "$what"; return 0; }; sleep 1; done; bad=$((bad+1)); echo "  FAIL $what | $(head -c 500 u.txt | tr '\n' '|')"; shot "FAIL-$what"; return 1; }
+tap(){ dump >/dev/null; local xy=$(python3 - "$1" <<'Q'
+import re,sys
+for t in re.findall(r'<node [^>]*>',open('u.xml',encoding='utf8',errors='ignore').read()):
+    a=re.search(r' text="([^"]*)"',t)[1]+'|'+re.search(r'content-desc="([^"]*)"',t)[1]
+    if re.search(sys.argv[1],a,re.I):
+        b=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',t)[1]))); print((b[0]+b[2])//2,(b[1]+b[3])//2); break
+Q
+); echo "  tap $1 -> ${xy:-none}"; [ -n "$xy" ] && adb shell input tap $xy; sleep 1.5; }
+start(){ for i in 1 2 3 4 5 6 7 8; do adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -p $P >/dev/null 2>&1 || true; adb shell monkey -p $P -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1; sleep 4; adb shell dumpsys window windows | grep -E "mCurrentFocus|mFocusedApp" | grep -q $P && return 0; sleep 5; done; echo "  FAIL приложение не запустилось"; bad=$((bad+1)); }
+popups(){ for i in 1 2 3; do dump > u.txt; if grep -qE 'Больше не напоминать|not remind' u.txt; then tap 'Больше не напоминать|not remind'; elif grep -qE '^Позже$|^Later$' u.txt; then tap '^Позже|^Later'; else return 0; fi; sleep 1; done; }
+ok(){ echo "  ok   $1"; }; no(){ bad=$((bad+1)); echo "  FAIL $1"; }
+is(){ [ "$2" = "$3" ] && ok "$1" || no "$1: $2 вместо $3"; }
+listens(){ adb shell netstat -ltn 2>/dev/null | grep -E '[:.](8089|8090|8091) '; }
+qr(){ URL=; for i in $(seq 12); do adb exec-out screencap -p > q.png; URL=$(zbarimg -q --raw q.png 2>/dev/null | head -1); [ -n "$URL" ] && return 0; sleep 1; done; return 1; }
+# Адрес телевизора виден только в его сети: здесь он ведёт на раннер, а оттуда через adb forward в эмулятор
+way(){ HP=${URL#http://}; HP=${HP%%/*}; IP=${HP%:*}; PORT=${HP#*:}; KEY=${URL#*#}
+  adb shell "iptables -t nat -F OUTPUT; iptables -t nat -A OUTPUT -o lo -p tcp -d 127.0.0.1 --dport 18089 -j DNAT --to-destination $IP:$PORT"
+  adb forward tcp:18089 tcp:18089 >/dev/null; sudo ip addr add $IP/32 dev lo 2>/dev/null; sudo pkill socat; sudo socat TCP-LISTEN:$PORT,bind=$IP,fork,reuseaddr TCP:127.0.0.1:18089 & sleep 1; }
+code(){ curl -s -m 10 -o /dev/null -w '%{http_code}' "$@"; }
+timeout 300 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; ok=0; for i in $(seq 60); do if [ "$(adb shell getprop persist.sys.locale | tr -d '\r')" = ru-RU ] && adb shell pm path android 2>/dev/null | grep -q package && adb shell dumpsys window windows 2>/dev/null | grep -q mCurrentFocus; then ok=$((ok+1)); else ok=0; fi; [ $ok -ge 8 ] && break; sleep 3; done; echo "система спокойна: $ok"
+for i in 1 2 3 4 5 6; do adb install -r f/new.apk && break; sleep 10; done; adb shell pm path $P | grep -q package || { echo "нет приложения"; exit 1; }
+adb root >/dev/null; sleep 4; adb wait-for-device; U=$(adb shell stat -c %u /data/data/$P | tr -d '\r')
+adb shell "mkdir -p /data/data/$P/shared_prefs; echo '<map><string name=\"mode\">TV</string></map>' > /data/data/$P/shared_prefs/device_mode.xml; chown -R $U:$U /data/data/$P/shared_prefs; chmod 771 /data/data/$P/shared_prefs; chmod 660 /data/data/$P/shared_prefs/device_mode.xml; restorecon -R /data/data/$P/shared_prefs"
+# Интернета нет: наружу не уходит ничего, адрес в сети остаётся
+adb shell 'iptables -I OUTPUT ! -o lo -j REJECT; iptables -I OUTPUT -p tcp --sport 5555 -j ACCEPT; ip6tables -I OUTPUT ! -o lo -j REJECT; ip -4 addr | grep inet'
+adb shell ping -c 1 -W 2 8.8.8.8 >/dev/null 2>&1 && no "интернет не выключен" || ok "интернет выключен"
+adb logcat -c; start; sleep 8; for i in $(seq 8); do dump | grep -q 'Принять\|Accept' && break; sleep 2; done; tap '^Принять|^Accept'; sleep 2
+phone(){ tap 'Добавить плейлист|Add playlist'; dump > u.txt; grep -qE 'телефон|phone' u.txt || { sleep 3; tap 'Добавить плейлист|Add playlist'; }; tap 'телефон|phone'; }
+phone; until_ lan-window 'тому же Wi-Fi' 15; qr && ok "QR прочитан" || no "QR не читается"
+echo "$URL" | grep -qE '^http://(10|192\.168|172)\.[0-9.]+:[0-9]+/#[A-Za-z0-9_-]{43}$' && ok "в QR адрес в сети и ключ" || no "в QR не то"
+way; listens; listens | grep -qE '(0\.0\.0\.0|:::|127\.0\.0\.1)[:.]?8089' && no "слушает не только домашний адрес" || ok "слушает только домашний адрес"
+is "страница" "$(code http://$HP/)" 200; curl -s http://$HP/ | grep -qE '(src|href)="?http|@import|url\(http' && no "страница грузит чужое" || ok "страница сама по себе"
+is "чужой Host" "$(code -H 'Host: evil.example' http://$HP/)" 403; is "чужой Origin" "$(code -X POST -H 'Origin: https://evil.example' http://$HP/send -d '{}')" 403
+is "чужой ключ" "$(code -X POST -H 'X-Skmate-Key: AAAAAAAAAAAAAAAAAAAAAA' http://$HP/send -d '{}')" 403
+OLD=$KEY; adb shell input keyevent 3; sleep 4; [ -z "$(listens)" ] && ok "порт закрыт, когда приложение свёрнуто" || no "порт открыт в фоне"
+start; until_ lan-again 'тому же Wi-Fi' 10; qr; way; [ -n "$KEY" ] && [ "$KEY" != "$OLD" ] && ok "после возврата новый ключ" || no "ключ прежний"
+tap 'другой сети|another network'; until_ no-service 'не отвечает' 15; [ -z "$(listens)" ] && ok "порт закрыт при другом способе" || no "порт открыт при другом способе"
+tap 'той же сети|same network'; until_ lan-back 'тому же Wi-Fi' 10; qr; way
+node .github/t/phone.mjs "$URL" out/phone && ok "телефон отправил" || no "телефон не отправил"
+until_ form-filled '10\.0\.2\.2:8000' 10; grep -q 'Тест QR' u.txt && ok "имя в форме" || no "имени нет"
+sleep 1; [ -z "$(listens)" ] && ok "порт закрыт после отправки" || no "порт открыт после отправки"
+adb logcat -d > log.txt; for x in "$OLD" "$KEY" parol1; do grep -qF -- "$x" log.txt && no "секрет в журнале"; done; ok "журнал просмотрен"
+adb logcat -d -b crash > out/crash.txt; grep -iE 'LanServer|CompanionCtrl|AndroidRuntime|ANR in|FATAL' log.txt | tail -100 > out/log.txt
+grep -q "$P" out/crash.txt && { head -40 out/crash.txt; bad=$((bad+1)); }; grep "ANR in $P" out/log.txt && bad=$((bad+1)); echo "bad=$bad"; exit $bad
