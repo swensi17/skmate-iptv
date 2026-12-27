@@ -54,8 +54,7 @@ def enter():
     import ctypes; u = ctypes.windll.user32; u.SetForegroundWindow(windows()[0]); time.sleep(.5); u.keybd_event(13, 28, 0, 0); time.sleep(.08); u.keybd_event(13, 28, 2, 0)
 def close():
     if not win:
-        for w in windows(): subprocess.run(["xdotool", "windowquit", w])
-        return
+        subprocess.run(["wmctrl", "-c", "SkMate IPTV"]); return
     import ctypes; ctypes.windll.user32.PostMessageW(windows()[0], 0x10, 0, 0)
 def until(look, sec):
     end = time.time() + sec
@@ -71,12 +70,11 @@ else:
     time.sleep(6); b = shot("kanal"); print("канал:", b, sent)
     if b[0] < .3: bad.append(f"картинки не видно: {b}")
     if not win:
-        maps = "".join(open(f"/proc/{q.pid}/maps").read() for q in ours()); print("libmpv:", {l.split()[-1] for l in maps.splitlines() if "libmpv" in l}); print("webkit:", {l.split()[-1] for l in maps.splitlines() if "libwebkit2gtk" in l})
+        maps = "".join(open(f"/proc/{q.pid}/maps").read() for q in ours()); [print(f"{n}:", {l.split()[-1] for l in maps.splitlines() if n in l}) for n in ("libmpv", "libwebkit2gtk", "libjack", "libpipewire", "libasound")]
     if not ours(): bad.append("программа упала")
     close()
     if until(lambda: not ours(), 20) is None:
         bad.append("не закрылась"); print("окна после закрытия:", windows(), flush=True)
-        if not win: [subprocess.run(["sudo", "gdb", "-p", str(q.pid), "-batch", "-ex", "thread apply all bt 25"], timeout=90) for q in ours()]
 for q in ours(): q.kill()
 j = os.path.join(data, "journal.log"); print("журнал:", open(j, encoding="utf-8", errors="replace").read()[-600:] if os.path.exists(j) else "нет")
 if not os.path.exists(j): bad.append("данные не там, где ждали")

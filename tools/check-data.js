@@ -1,5 +1,5 @@
 // Сценарий проверки данных: Xtream, M3U по ссылке и из файла, телегид, избранное, настройка, перезапуск.
-// Шаг лежит в самой странице: каждый запуск программы продолжает с того, что сохранил прошлый. Читает check-data.py.
+// Номер запуска (__run) ставит check-data.py, прошлое состояние лежит в самой странице.
 (() => {
   const B = "http://127.0.0.1:18090", STEP = "check.step";
   const mark = (k, v = "") => window.__mark(k, typeof v === "string" ? v : JSON.stringify(v));
@@ -88,22 +88,33 @@
     await home();
     await until("каналы из файла", () => row("Из файла 1")); mark("file", text().slice(0, 160));
   }
-  async function again(before, hard) {
+  const same = (was, now) => JSON.stringify(was) === JSON.stringify(now);
+  /** Запуск 1 после закрытия окна, 2 после вылета программы: на месте должно быть всё. */
+  async function again(run, before) {
     await until("каналы после перезапуска", () => row("Из файла 1"), 60000);
-    const now = kept(); mark("kept", now); must(JSON.stringify(now) === before, `после ${hard ? "обрыва" : "перезапуска"} было ${before}, стало ${JSON.stringify(now)}`);
-    await shot(hard ? "after-kill" : "after-close");
-    if (hard) return;
-    // Прежние плейлисты открываются без сервера: их копия лежит в программе.
-    await sheet("sheet-sources", "row-tab_SOURCES", `pl-${lists()[0].id}`, "act-0"); await home();
-    await until("каналы Xtream из копии", () => row("Икс 1"), 60000); mark("copy");
-    await sheet("sheet-sources", "row-tab_SOURCES", `pl-${lists()[2].id}`, "act-0"); await home(); await until("файл снова", () => row("Из файла 1"));
-    await sheet("sheet-layout", "row-vp_channel_numbers"); await until("настройка", () => store("skmate.settings.v1").showNumbers === true); await home();
+    const now = kept(); mark("kept", now); must(same(before, now), `после ${run === 1 ? "закрытия" : "вылета"} было ${JSON.stringify(before)}, стало ${JSON.stringify(now)}`);
+    await shot(run === 1 ? "after-close" : "after-crash");
+    if (run === 1) {
+      // Прежние плейлисты открываются без сервера: их копия лежит в программе.
+      await sheet("sheet-sources", "row-tab_SOURCES", `pl-${lists()[0].id}`, "act-0"); await home();
+      await until("каналы Xtream из копии", () => row("Икс 1"), 60000); mark("copy");
+      await sheet("sheet-sources", "row-tab_SOURCES", `pl-${lists()[2].id}`, "act-0"); await home(); await until("файл снова", () => row("Из файла 1"));
+    }
+    const was = store("skmate.settings.v1").showNumbers;
+    await sheet("sheet-layout", "row-vp_channel_numbers"); await until("настройка", () => store("skmate.settings.v1").showNumbers === !was); await home();
+  }
+  /** Питание пропало сразу после правки: старое обязано уцелеть, последняя правка может не успеть. */
+  async function power(run, before) {
+    await until("каналы после отключения питания", () => row("Из файла 1"), 60000);
+    const now = kept(); mark("kept", now); mark("last", run === 3 ? "правка дошла" : "правка последних секунд пропала");
+    must(same({ ...before, numbers: 0 }, { ...now, numbers: 0 }), `после отключения питания было ${JSON.stringify(before)}, стало ${JSON.stringify(now)}`); await shot("after-power");
   }
   (async () => {
     while (!document.body) await sleep(15);
     setInterval(() => at("tgw-ok")?.click(), 200); // приглашение в Telegram всплывает само
     const [step, before] = (localStorage.getItem(STEP) ?? "0|").split(/\|(.*)/s); mark("step", step);
-    if (step === "0") await first(); else await again(before, step === "2");
+    const run = window.__run, was = before && JSON.parse(before);
+    if (run === 0) await first(); else if (run < 3) { must(+step === run, `запуск ${run}, а сохранён шаг ${step}`); await again(run, was); } else await power(+step, was);
     localStorage.setItem(STEP, `${+step + 1}|${JSON.stringify(kept())}`); mark("saved", kept());
     await sleep(1000); mark("done");
   })().catch((e) => mark("error", `${e?.message ?? e} ${e?.stack ?? ""}`));

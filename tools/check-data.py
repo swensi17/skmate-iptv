@@ -1,5 +1,6 @@
 """Проверка данных в сборке --features check: check-data.py <программа> <папка для снимков>.
-Три запуска с одной папкой data: добавить всё и закрыть окно, сверить и оборвать процесс, сверить ещё раз."""
+Четыре запуска с одной папкой data: добавить всё и закрыть окно; сверить и убить программу (вылет);
+сверить и убить разом программу и движок (пропало питание); сверить, что старое уцелело, и закрыть."""
 import gzip, http.server, json, os, shutil, subprocess, sys, threading, time, urllib.parse, zlib, psutil
 sys.stdout.reconfigure(encoding="utf-8")
 here = os.path.dirname(os.path.abspath(__file__)); exe, out = map(os.path.abspath, sys.argv[1:3]); os.makedirs(out, exist_ok=True)
@@ -80,7 +81,7 @@ def shot(pid, name):
     ctypes.windll.user32.SetProcessDPIAware(); ImageGrab.grab().save(f)
 def close(pid):
     """Закрыть как человек: крестиком."""
-    if os.name != "nt": subprocess.run("xdotool search --onlyvisible --pid %d windowquit %%@" % pid, shell=True); return
+    if os.name != "nt": subprocess.run(["wmctrl", "-c", "SkMate IPTV"]); return
     subprocess.run(["taskkill", "/PID", str(pid)], capture_output=True)
 mine = os.path.join(out, "moy-spisok.m3u8")
 open(mine, "w", encoding="utf-8").write(f'#EXTM3U\n#EXTINF:-1 group-title="Свои",Из файла 1\n{B}/live/f1.ts\n#EXTINF:-1,Из файла 2\n{B}/live/f2.ts\n')
@@ -98,9 +99,11 @@ def pick(pid):
     if h: path = ctypes.create_unicode_buffer(mine); u.SendMessageW(u.GetDlgItem(h, 0x47C), 0xC, None, ctypes.cast(path, ctypes.c_void_p)); time.sleep(.3); u.PostMessageW(h, 0x111, 1, None)
 data = os.path.join(os.path.dirname(exe), "data"); shutil.rmtree(data, ignore_errors=True); os.makedirs(data)
 bad = []; most = 0
-for run in range(3):
+code = open(os.path.join(here, "check-data.js"), encoding="utf-8").read()
+for run in range(4):
+    script = os.path.join(out, "scenario.js"); open(script, "w", encoding="utf-8").write(f"window.__run = {run};\n" + code)
     log = os.path.join(out, f"data{run}.txt"); open(log, "w").close(); end = time.time() + (480 if run == 0 else 150); n = 0; done = False
-    env = os.environ | {"SKMATE_CHECK_LOG": log, "SKMATE_CHECK_T0": str(int(time.time() * 1000)), "SKMATE_CHECK_JS": os.path.join(here, "check-data.js")}
+    env = os.environ | {"SKMATE_CHECK_LOG": log, "SKMATE_CHECK_T0": str(int(time.time() * 1000)), "SKMATE_CHECK_JS": script}
     p = psutil.Popen([exe], env=env, stderr=open(os.path.join(out, f"data-err{run}.txt"), "wb"))
     while time.time() < end and p.poll() is None and not done:
         lines = open(log, encoding="utf-8", errors="replace").read().splitlines()
@@ -117,15 +120,17 @@ for run in range(3):
     if not done: bad.append(f"запуск {run + 1}: не дошёл до конца, код {p.poll()}")
     if not done or bad: shot(p.pid, f"end{run}")
     kids = p.children(recursive=True) if p.is_running() else []
-    if run == 0:
+    if run in (0, 3):
         close(p.pid)
         try: say("закрылась сама, код", p.wait(15))
-        except psutil.TimeoutExpired: bad.append("окно не закрылось")
+        except psutil.TimeoutExpired: bad.append(f"запуск {run + 1}: окно не закрылось")
         if server: server.shutdown(); server.server_close(); server = None  # дальше без сети
+    if run == 1:
+        p.kill(); say("вылет: движок ушёл сам" if not psutil.wait_procs(kids, 10)[1] else "вылет: движок остался")
     for x in kids + [p]:
         try: x.kill()
         except psutil.Error: pass
-    time.sleep(3)
+    psutil.wait_procs(kids + [p], 10); time.sleep(1)
     if any("error" in b or "не дошёл" in b for b in bad): break
 for need in ("/get.php отказ", "/get.php вход", "/xmltv.php вход", "/player_api.php вход", "list целиком", "xmltv целиком", "endless оборвано"):
     if need not in seen: bad.append(f"сервер не видел: {need}")

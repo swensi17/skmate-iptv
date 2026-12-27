@@ -45,7 +45,7 @@ jobs:
       - if: runner.os == 'Linux'
         run: |
           sudo apt-get update -q
-          sudo apt-get install -yq libmpv2 libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libxdo-dev libssl-dev libayatana-appindicator3-dev xvfb xauth imagemagick openbox dbus-x11 xdotool fonts-noto-core
+          sudo apt-get install -yq libmpv2 libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libxdo-dev libssl-dev libayatana-appindicator3-dev xvfb xauth imagemagick openbox dbus-x11 xdotool wmctrl fonts-noto-core
       - if: runner.os == 'Windows'
         shell: bash
         run: bash tools/mpv-windows.sh out
@@ -106,7 +106,7 @@ jobs:
         run: |
           v=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1); n=SkMate-IPTV-$v-linux-x64
           (cd app && npx -y @tauri-apps/cli@2 build --ci --verbose --config ../packaging/linux.json)
-          cp target/release/bundle/deb/*.deb gotovo/$n.deb; cp target/release/bundle/appimage/*.AppImage gotovo/$n.AppImage; chmod +x gotovo/*.AppImage
+          cp target/release/bundle/deb/*.deb gotovo/$n.deb; bash packaging/appimage.sh target/release/bundle/appimage/*.AppImage gotovo/$n.AppImage
           dpkg-deb -I gotovo/$n.deb; dpkg-deb -c gotovo/$n.deb
           dpkg-deb -x gotovo/$n.deb deb; desktop-file-validate deb/usr/share/applications/*.desktop
       - shell: bash
@@ -174,7 +174,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
       - run: |
-          sudo apt-get update -q; sudo apt-get install -yq xvfb xauth imagemagick openbox dbus-x11 xdotool gdb python3-psutil python3-pil libfuse2t64
+          sudo apt-get update -q; sudo apt-get install -yq xvfb xauth imagemagick openbox dbus-x11 xdotool wmctrl python3-psutil python3-pil libfuse2t64
           # Видеодрайвер есть на любом рабочем столе, внутрь AppImage его не кладут: он должен подходить к видеокарте.
           sudo apt-get install -yq libegl1 libgl1 libgles2 libgbm1 libgl1-mesa-dri
           echo "свои библиотеки: $(ldconfig -p | grep -cE 'libmpv|libwebkit2gtk')"
@@ -185,7 +185,11 @@ jobs:
           S
       - name: AppImage
         if: matrix.file == 'AppImage'
-        run: bash start.sh appimage gotovo-Linux/*.AppImage
+        run: |
+          bash start.sh appimage gotovo-Linux/*.AppImage
+          # На обычном рабочем столе эти библиотеки есть, тогда берутся системные.
+          sudo apt-get install -yq libjack-jackd2-0 libpipewire-0.3-0t64 libasound2t64
+          bash start.sh appimage-stol gotovo-Linux/*.AppImage
       - name: deb
         if: matrix.file == 'deb'
         run: |
