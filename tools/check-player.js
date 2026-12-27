@@ -26,10 +26,24 @@
   const tune = async (n) => { for (const d of String(n)) { key(d); await sleep(60); } key("Enter"); };
   const errorText = () => document.querySelector(".pv-error-title")?.innerText ?? "";
 
+  /** Картинка рядом со списком. В узком окне она появляется только после первого выбранного канала. */
+  const beside = async () => {
+    const began = Date.now() - 3000;
+    if (await ready(began, 2500)) return true;
+    let from = Date.now();
+    key("Enter");
+    if (!await ready(from)) return false;
+    await sleep(500);
+    from = Date.now();
+    await back();
+    return ready(from);
+  };
+  const back = async () => { key("Escape"); await sleep(500); if (!document.activeElement?.classList.contains("lrow")) { key("Escape"); await sleep(300); } };
+
   const parts = {
     async efir() {
-      let from = Date.now();
-      must("предпросмотр без звука открылся", await ready(from - 3000));
+      let from;
+      must("предпросмотр без звука открылся", await beside());
       await sleep(1200);
       ok("предпросмотр видно", seen());
       await look("ryadom", "картинка рядом со списком на месте, звук выключен");
@@ -86,8 +100,7 @@
       await tune(7);
       ok("после ошибок канал играет", await ready(from));
       from = Date.now();
-      key("Escape"); await sleep(400);
-      if (!document.querySelector(".hp-video")) key("Escape");
+      await back();
       ok("рядом со списком после полного экрана", await ready(from) && await till(seen, 3000));
       await sleep(800);
       for (let i = 0; i < 12; i++) { key("ArrowDown"); await sleep(60); }
@@ -100,8 +113,8 @@
     },
 
     async obryv() {
-      let from = Date.now();
-      must("предпросмотр со звуком открылся", await ready(from - 3000));
+      let from;
+      must("предпросмотр со звуком открылся", await beside());
       await sleep(1000);
       window.skmateMpv.setVolume(90); await sleep(300);
       let r = await report();
