@@ -251,7 +251,11 @@ internal class LiveExoBackend(
             // The renderers every player here shares (the decode-path workarounds live there). Stereo PCM and no
             // passthrough, as libVLC plays live: a soundbar that takes Dolby on one channel and not the next would
             // otherwise fall silent on a zap. The viewer can ask for it all the same ([direct]).
-            .setRenderersFactory(ownTVRenderers(context, forceStereo = !direct, softwareFirst = softwareFirst, passthrough = direct))
+            .setRenderersFactory(
+                ownTVRenderers(
+                    context, forceStereo = !direct, softwareFirst = softwareFirst, passthrough = direct, noPlaceholder = true,
+                ),
+            )
             .setLoadControl(load)
             // Picture and sound go through the TV's hardware together; where a renderer cannot, it plays as usual.
             .setTrackSelector(DefaultTrackSelector(context).apply { setParameters(buildUponParameters().setTunnelingEnabled(tunneled)) })
