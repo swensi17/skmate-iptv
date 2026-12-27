@@ -2,6 +2,7 @@ package tv.own.owntv.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
@@ -95,7 +96,7 @@ fun RemoteBackgroundDialog(
         onDismiss = onDismiss,
         title = stringResource(R.string.setup_send_from_phone),
         body = stringResource(R.string.setup_phone_background_description),
-        width = 820.mpx,
+        width = 980.mpx,
         buttons = {
             NewQrButton(state)
             tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_cancel), onClick = onDismiss, height = 56.mpx, textSize = 19, modifier = Modifier.focusRequester(firstFocus))
@@ -121,28 +122,33 @@ internal fun StageCompanionStatus(state: tv.own.owntv.core.companion.CompanionSe
         tv.own.owntv.core.companion.CompanionServerState.Idle,
         tv.own.owntv.core.companion.CompanionServerState.Starting,
         -> Text(stringResource(R.string.setup_opening_server), style = body, color = muted)
-        is tv.own.owntv.core.companion.CompanionServerState.Listening -> Row(horizontalArrangement = Arrangement.spacedBy(28.mpx), verticalAlignment = Alignment.CenterVertically) {
-            state.qr?.let { qr ->
-                androidx.compose.foundation.Image(
-                    bitmap = qr.asImageBitmap(),
-                    contentDescription = stringResource(R.string.common_qr_code_companion_url),
-                    // White backing like the backup screens — a QR on a dark/glass panel may not scan.
-                    modifier = Modifier.size(200.mpx).clip(RoundedCornerShape(16.mpx)).background(Color.White).padding(12.mpx),
-                    contentScale = androidx.compose.ui.layout.ContentScale.Fit,
-                )
-            }
-            Column {
-                Text(stringResource(R.string.remote_lan_scan), style = body, color = text)
-                Text(stringResource(R.string.setup_open_url), style = body, color = muted, modifier = Modifier.padding(top = 12.mpx))
-                state.urls.forEach { url -> Text(url, style = tv.own.owntv.ui.theme.stageText(20, 700), color = text) }
-                // Empty once somebody guessed at it: the QR goes on working.
-                if (state.pin.isNotEmpty()) {
-                    val enter = stringResource(R.string.setup_enter_pin_browser)
-                    Text(enter, style = body, color = muted, modifier = Modifier.padding(top = 12.mpx))
-                    Text(
-                        state.pin, style = tv.own.owntv.ui.theme.stageText(52, 800, androidx.compose.ui.unit.TextUnit(0.18f, androidx.compose.ui.unit.TextUnitType.Em)),
-                        color = tv.own.owntv.ui.theme.stageAccent.accent,
+        is tv.own.owntv.core.companion.CompanionServerState.Listening -> BoxWithConstraints {
+            // Read from the sofa, so it is as big as the popup lets it be; a phone's narrow popup keeps it small.
+            val qrSize = (maxWidth * QR_SHARE).coerceIn(200.mpx, 340.mpx)
+            Row(horizontalArrangement = Arrangement.spacedBy(28.mpx), verticalAlignment = Alignment.CenterVertically) {
+                state.qr?.let { qr ->
+                    androidx.compose.foundation.Image(
+                        bitmap = qr.asImageBitmap(),
+                        contentDescription = stringResource(R.string.common_qr_code_companion_url),
+                        // White backing like the backup screens — a QR on a dark/glass panel may not scan.
+                        modifier = Modifier.size(qrSize).clip(RoundedCornerShape(16.mpx))
+                            .background(Color.White).padding(12.mpx),
+                        contentScale = androidx.compose.ui.layout.ContentScale.Fit,
                     )
+                }
+                Column {
+                    Text(stringResource(R.string.remote_lan_scan), style = body, color = text)
+                    Text(stringResource(R.string.setup_open_url), style = body, color = muted, modifier = Modifier.padding(top = 12.mpx))
+                    state.urls.forEach { url -> Text(url, style = tv.own.owntv.ui.theme.stageText(20, 700), color = text) }
+                    // Empty once somebody guessed at it: the QR goes on working.
+                    if (state.pin.isNotEmpty()) {
+                        val enter = stringResource(R.string.setup_enter_pin_browser)
+                        Text(enter, style = body, color = muted, modifier = Modifier.padding(top = 12.mpx))
+                        Text(
+                            state.pin, style = tv.own.owntv.ui.theme.stageText(52, 800, androidx.compose.ui.unit.TextUnit(0.18f, androidx.compose.ui.unit.TextUnitType.Em)),
+                            color = tv.own.owntv.ui.theme.stageAccent.accent,
+                        )
+                    }
                 }
             }
         }
@@ -152,6 +158,8 @@ internal fun StageCompanionStatus(state: tv.own.owntv.core.companion.CompanionSe
         tv.own.owntv.core.companion.CompanionServerState.Locked -> Text(companionLockedText(), style = body, color = danger)
     }
 }
+
+private const val QR_SHARE = 0.42f
 
 /**
  * Copy a user-picked image [source] File into app-private storage under
