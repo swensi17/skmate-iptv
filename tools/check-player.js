@@ -38,7 +38,9 @@
     await back();
     return ready(from);
   };
-  const back = async () => { key("Escape"); await sleep(500); if (!document.activeElement?.classList.contains("lrow")) { key("Escape"); await sleep(300); } };
+  const inList = () => document.activeElement?.classList.contains("lrow");
+  // В узком окне курсор после возврата нигде: ставим его на канал сами.
+  const back = async () => { key("Escape"); await sleep(500); if (!document.querySelector(".lrow")) { key("Escape"); await sleep(300); } if (!inList()) document.querySelector(".lrow")?.focus(); };
 
   const parts = {
     async efir() {
