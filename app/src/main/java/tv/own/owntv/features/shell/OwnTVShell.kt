@@ -2905,7 +2905,7 @@ fun OwnTVShell(
             if (hours <= 0) return@LaunchedEffect
             while (true) {
                 kotlinx.coroutines.delay(hours * 3_600_000L)
-                if (!showStartupToast) { showStartupToast = true; updateManager.check() }
+                if (!showStartupToast) { showStartupToast = true; updateManager.checkByItself() }
             }
         }
         LaunchedEffect(updateCheckOnStart) {
@@ -2914,7 +2914,7 @@ fun OwnTVShell(
                 kotlinx.coroutines.delay(5_000)
                 shellVm.startupUpdateCheckDone = true
                 showStartupToast = true
-                updateManager.check()
+                updateManager.checkByItself()
             }
         }
         if (showChangelog) {

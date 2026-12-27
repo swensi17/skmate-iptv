@@ -104,6 +104,20 @@ class DrmSiteTest {
         assertNull(store().choose())
     }
 
+    @Test fun `without room on the TV the page before stays`() {
+        publish(2)
+        assertEquals(2, look(store()))
+        // Nothing can be written where the next page goes, as on a full TV.
+        val taken = File(folder.root, "lite/3.js.part/x").apply { mkdirs() }
+        publish(3)
+        assertThrows(IOException::class.java) { look(store()) }
+        assertEquals(2, store().choose()?.page)
+        assertArrayEquals(script, store().script(store().choose()!!))
+        taken.parentFile!!.deleteRecursively()
+        assertEquals(3, look(store()))
+        assertEquals(3, store().choose()?.page)
+    }
+
     @Test fun `a file damaged on the TV is not given to the page`() {
         publish(2)
         val store = store()

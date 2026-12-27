@@ -16,6 +16,8 @@ if ! I18N_TESTS=$(cd engine && python3 tools/i18n/test_i18n_tools.py 2>&1); then
     echo "$I18N_TESTS" | grep -E "^(FAIL|ERROR)|Error|differ"
     exit 1
 fi
+echo "== файлы движка те же, что закреплены в коде"
+python3 tools/engine/pack.py --check >/dev/null
 echo "== ktlint"
 "$KTLINT" --baseline=config/lint/ktlint-baseline.xml "app/src/**/*.kt" "baselineprofile/src/**/*.kt"
 echo "== detekt"

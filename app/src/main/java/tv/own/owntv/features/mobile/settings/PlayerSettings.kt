@@ -12,6 +12,8 @@ import tv.own.owntv.core.settings.SeekSteps
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.settings.SettingsRepository.ExternalPlayerSection
 import tv.own.owntv.features.mobile.kit.MobileCard
+import tv.own.owntv.features.mobile.kit.MobileChevron
+import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.features.settings.engineLabel
 import tv.own.owntv.features.settings.videoQualityLabel
@@ -20,8 +22,9 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.HomePrefs
 
 @Composable
-internal fun PlayerSettings(vm: SettingsViewModel) {
+internal fun PlayerSettings(vm: SettingsViewModel, onGestures: () -> Unit) {
     MobileCard(stringResource(R.string.settings_playback_group)) {
+        MobileRow(stringResource(R.string.mobile_gestures), onGestures, icon = OwnTVIcon.MOVE) { MobileChevron() }
         SwitchRow(OwnTVIcon.PIP, stringResource(R.string.settings_pip), HomePrefs.corner) { HomePrefs.toggle() }
         ChoiceRow(
             OwnTVIcon.SEEK_FORWARD, stringResource(R.string.settings_seek_step), vm.seekStepSec, SeekSteps.SEEK_CHOICES,

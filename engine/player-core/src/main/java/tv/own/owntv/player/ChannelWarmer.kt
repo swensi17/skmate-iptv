@@ -15,6 +15,7 @@ import okhttp3.Request
 import okhttp3.Response
 import java.io.IOException
 import kotlin.coroutines.resume
+import tv.own.owntv.core.live.PersonalAddress
 
 /**
  * Wakes a channel before it is opened. Some providers start a channel's stream only when somebody asks for it: the
@@ -153,19 +154,13 @@ class ChannelWarmer(
         private const val MAX_WARMED = 60
         private val REFUSED = setOf(401, 403, 429, 458, 503)
 
-        private val ADDRESS = Regex("^https?://([^/?#]+)(/[^?#]*)(\\?[^#]*)?", RegexOption.IGNORE_CASE)
-        private val XTREAM_KIND = Regex("^/(live|movie|series|timeshift)/", RegexOption.IGNORE_CASE)
-        private val XTREAM_SHORT = Regex("^/[^/]+/[^/]+/\\d+\\.m3u8$", RegexOption.IGNORE_CASE)
-        private val LOGIN = Regex("[?&](username|password|mac)=", RegexOption.IGNORE_CASE)
+        private val HOST = Regex("^https?://([^/?#]+)", RegexOption.IGNORE_CASE)
 
-        private fun hostOf(url: String): String = ADDRESS.find(url)?.groupValues?.get(1)?.lowercase().orEmpty()
+        private fun hostOf(url: String): String = HOST.find(url)?.groupValues?.get(1)?.lowercase().orEmpty()
 
-        /** A playlist (`.m3u8`) with no login in its address. */
-        fun canWarm(url: String): Boolean {
-            val (host, path, query) = ADDRESS.find(url)?.destructured ?: return false
-            return '@' !in host && path.endsWith(".m3u8", ignoreCase = true) &&
-                !XTREAM_KIND.containsMatchIn(path) && !XTREAM_SHORT.matches(path) && !LOGIN.containsMatchIn(query)
-        }
+        /** A playlist (`.m3u8`) whose address is the same for everybody. */
+        fun canWarm(url: String): Boolean =
+            url.substringBefore('?').substringBefore('#').endsWith(".m3u8", ignoreCase = true) && !PersonalAddress.isPersonal(url)
     }
 }
 

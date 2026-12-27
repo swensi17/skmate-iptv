@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -48,6 +49,7 @@ import tv.own.owntv.core.model.HomeConfig
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.metadata.MetadataRepository
+import tv.own.owntv.core.repository.switchedOnSourceIds
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.player.HeroPreviewEngine
 
@@ -196,14 +198,18 @@ class HomeViewModel(
     val continueTarget: StateFlow<ContinueTarget?> = settings.activeProfileId
         .flatMapLatest { pid ->
             if (pid < 0) flowOf(null)
-            else historyDao.observeMostRecent(pid).map { h -> h?.let { resolveContinue(pid, it) } }
+            else switchedOnSourceIds(settings, sourceDao, pid)
+                .flatMapLatest { historyDao.observeMostRecent(pid, it) }
+                .distinctUntilChanged()
+                .map { h -> h?.let { resolveContinue(pid, it) } }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** What Continue plays when pressed: read again, since the chip only follows the history, not the position. */
     suspend fun continueNow(): ContinueTarget? {
         val pid = currentProfileId() ?: return null
-        return historyDao.observeMostRecent(pid).first()?.let { resolveContinue(pid, it) }
+        val on = switchedOnSourceIds(settings, sourceDao, pid).first()
+        return historyDao.observeMostRecent(pid, on).first()?.let { resolveContinue(pid, it) }
     }
 
     /** [episode] where it was left, or the one after it once it was watched to its end. */
