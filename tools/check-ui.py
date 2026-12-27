@@ -324,8 +324,8 @@ try:
             need(click('.home-cats [data-focus^="g:"]', "Группа 5", 3), "группа не нашлась"); time.sleep(.4); shot("menu-kategorii"); key("Escape"); time.sleep(.4); need(click('.home-cats [data-focus^="g:"]', "Все каналы"), "все каналы не нашлись"); time.sleep(.6)
         def find():
             key("ctrl+f"); say(bool(until("!!T.where('[data-focus=\"sr-field\"]')", 4)), "Ctrl+F открывает поиск")
-            need(click('[data-focus="sr-field"]'), "поля поиска нет"); typed("каналл"); key("BackSpace"); typed(" 25"); time.sleep(1.5)
-            say(js("document.activeElement.value") == "канал 25", "русские буквы и Backspace в поле", str(js("document.activeElement.value"))); shot("poisk"); n = 0
+            need(click('[data-focus="sr-field"]'), "поля поиска нет"); js("keys.length = 0; 1"); typed("каналл"); key("BackSpace"); typed(" 25"); time.sleep(1.5)
+            say(js("document.activeElement.value") == "канал 25", "русские буквы и Backspace в поле", str(js("document.activeElement.value"))) or print("журнал клавиш", json.dumps(js("keys"), ensure_ascii=False)); shot("poisk"); n = 0
             while n < 4 and not js("!!T.where('.lrow')"): key("BackSpace" if n else "Escape"); time.sleep(.6); n += 1
             say(bool(js("!!T.where('.lrow')")), "Backspace возвращает к каналам", f"нажатий {n}")
         def guide():
