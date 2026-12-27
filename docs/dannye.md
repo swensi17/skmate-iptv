@@ -45,7 +45,7 @@
 |---|---|
 | `…-windows-x64-setup.exe` | ставится без прав администратора, сам докачивает WebView2, если его нет |
 | `…-windows-x64.zip` | без установки, данные в папке `data` |
-| `…-linux-x64.AppImage` | со своими WebKitGTK и libmpv |
+| `…-linux-x64.AppImage` | со своими WebKitGTK и libmpv, из системы нужен только видеодрайвер (`libEGL`, `libGL`) |
 | `…-linux-x64.deb` | берёт `libwebkit2gtk-4.1-0` и `libmpv2` из системы |
 
 Файлы для Linux собраны на Ubuntu 24.04 и требуют glibc 2.39: Ubuntu 24.04 и новее, Debian 13, Fedora 40 и новее. Debian 12 и Ubuntu 22.04 не подойдут.

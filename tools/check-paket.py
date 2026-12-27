@@ -36,7 +36,7 @@ def shot(what):
         import ctypes; from PIL import ImageGrab  # весь экран: только на машине GitHub
         ctypes.windll.user32.SetProcessDPIAware(); ImageGrab.grab().save(f)
     else: subprocess.run(["import", "-window", "root", f], timeout=60)
-    im = Image.open(f).convert("RGB"); im.thumbnail((320, 320)); d = list(im.getdata())
+    im = Image.open(f).convert("RGB"); im.thumbnail((320, 320)); d = [im.getpixel((x, y)) for y in range(im.height) for x in range(im.width)]
     return round(sum(max(p) - min(p) > 150 for p in d) / len(d), 3), len(set(d))
 def ours(): return [q for q in psutil.process_iter(["name"]) if "skmate-iptv" in (q.info["name"] or "")]
 def windows():
@@ -53,7 +53,9 @@ def enter():
     if not win: subprocess.run(["xdotool", "windowactivate", "--sync", windows()[-1], "key", "Return"]); return
     import ctypes; u = ctypes.windll.user32; u.SetForegroundWindow(windows()[0]); time.sleep(.5); u.keybd_event(13, 28, 0, 0); time.sleep(.08); u.keybd_event(13, 28, 2, 0)
 def close():
-    if not win: subprocess.run(["xdotool", "windowquit", windows()[-1]]); return
+    if not win:
+        for w in windows(): subprocess.run(["xdotool", "windowquit", w])
+        return
     import ctypes; ctypes.windll.user32.PostMessageW(windows()[0], 0x10, 0, 0)
 def until(look, sec):
     end = time.time() + sec
@@ -72,7 +74,9 @@ else:
         maps = "".join(open(f"/proc/{q.pid}/maps").read() for q in ours()); print("libmpv:", {l.split()[-1] for l in maps.splitlines() if "libmpv" in l}); print("webkit:", {l.split()[-1] for l in maps.splitlines() if "libwebkit2gtk" in l})
     if not ours(): bad.append("программа упала")
     close()
-    if until(lambda: not ours(), 20) is None: bad.append("не закрылась")
+    if until(lambda: not ours(), 20) is None:
+        bad.append("не закрылась"); print("окна после закрытия:", windows(), flush=True)
+        if not win: [subprocess.run(["sudo", "gdb", "-p", str(q.pid), "-batch", "-ex", "thread apply all bt 25"], timeout=90) for q in ours()]
 for q in ours(): q.kill()
 j = os.path.join(data, "journal.log"); print("журнал:", open(j, encoding="utf-8", errors="replace").read()[-600:] if os.path.exists(j) else "нет")
 if not os.path.exists(j): bad.append("данные не там, где ждали")

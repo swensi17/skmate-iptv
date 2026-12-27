@@ -82,6 +82,20 @@ def close(pid):
     """Закрыть как человек: крестиком."""
     if os.name != "nt": subprocess.run("xdotool search --onlyvisible --pid %d windowquit %%@" % pid, shell=True); return
     subprocess.run(["taskkill", "/PID", str(pid)], capture_output=True)
+mine = os.path.join(out, "moy-spisok.m3u8")
+open(mine, "w", encoding="utf-8").write(f'#EXTM3U\n#EXTINF:-1 group-title="Свои",Из файла 1\n{B}/live/f1.ts\n#EXTINF:-1,Из файла 2\n{B}/live/f2.ts\n')
+def pick(pid):
+    """Нажимает Enter на строке «Выбрать файл» и вводит путь в окне системы."""
+    if os.name != "nt":
+        subprocess.run(["xdotool", "key", "Return"]); time.sleep(3); shot(pid, "dialog")
+        subprocess.run(["xdotool", "type", "--delay", "30", mine]); time.sleep(1); subprocess.run(["xdotool", "key", "Return"]); return
+    import ctypes; u = ctypes.windll.user32; u.FindWindowW.restype = u.GetDlgItem.restype = ctypes.c_void_p
+    u.GetDlgItem.argtypes = [ctypes.c_void_p, ctypes.c_int]; u.SendMessageW.argtypes = u.PostMessageW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_void_p, ctypes.c_void_p]; u.SetForegroundWindow.argtypes = [ctypes.c_void_p]
+    main = u.FindWindowW(None, "SkMate IPTV"); u.SetForegroundWindow(main); time.sleep(.5); u.keybd_event(13, 28, 0, 0); time.sleep(.08); u.keybd_event(13, 28, 2, 0)
+    end = time.time() + 15
+    while not (h := u.FindWindowW("#32770", None)) and time.time() < end: time.sleep(.2)
+    time.sleep(1.5); shot(pid, "dialog"); say("окно выбора:", bool(h))
+    if h: path = ctypes.create_unicode_buffer(mine); u.SendMessageW(u.GetDlgItem(h, 0x47C), 0xC, None, ctypes.cast(path, ctypes.c_void_p)); time.sleep(.3); u.PostMessageW(h, 0x111, 1, None)
 data = os.path.join(os.path.dirname(exe), "data"); shutil.rmtree(data, ignore_errors=True); os.makedirs(data)
 bad = []; most = 0
 for run in range(3):
@@ -94,6 +108,7 @@ for run in range(3):
             t, k, v = (l.split("\t") + ["", ""])[:3]; say(run, t, k, v[:700])
             if k in ("bad", "error", "jserror"): bad.append(f"запуск {run + 1}: {k} {v}")
             if k == "shot": shot(p.pid, v)
+            if k == "pick": pick(p.pid)
             done |= k in ("done", "error")
         n = len(lines)
         try: most = max(most, p.memory_info().rss)
