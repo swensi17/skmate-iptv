@@ -109,11 +109,10 @@
     <string name="update_now">ഇപ്പോൾ അപ്‌ഡേറ്റ് ചെയ്യുക</string>
     <string name="update_try_again">വീണ്ടും ശ്രമിക്കുക</string>
     <string name="update_failed_check">അപ്‌ഡേറ്റുകൾ പരിശോധിക്കാനായില്ല.</string>
-    <string name="update_failed_check_http">പരിശോധിക്കുന്നതിനിടെ അപ്‌ഡേറ്റ് സെർവർ HTTP <xliff:g id="code">%1$s</xliff:g> തിരികെ നൽകി.</string>
+    <string name="update_server_busy">അപ്‌ഡേറ്റ് സെർവർ തിരക്കിലാണ്, പിന്നീട് വീണ്ടും ശ്രമിക്കുക</string>
     <string name="update_no_compatible_apk">റിലീസിൽ ഈ ഉപകരണത്തിനുള്ള അപ്‌ഡേറ്റ് പാക്കേജ് കണ്ടെത്തിയില്ല.</string>
     <string name="update_invalid_release_response">അപ്‌ഡേറ്റ് സെർവർ അസാധുവായ റിലീസ് വിവരണം തിരികെ നൽകി.</string>
     <string name="update_failed_download">നെറ്റ്‌വർക്ക് അഭ്യർത്ഥന പരാജയപ്പെട്ടതിനാൽ അപ്‌ഡേറ്റ് ഡൗൺലോഡ് ചെയ്യാനായില്ല.</string>
-    <string name="update_failed_download_http">അപ്‌ഡേറ്റ് ഡൗൺലോഡ് HTTP <xliff:g id="code">%1$s</xliff:g> തിരികെ നൽകി.</string>
     <string name="update_empty_download">അപ്‌ഡേറ്റ് സെർവർ ശൂന്യമായ APK തിരികെ നൽകി.</string>
     <string name="update_install_failed">ഡൗൺലോഡ് ചെയ്ത അപ്‌ഡേറ്റ് സിസ്റ്റം ഇൻസ്റ്റാളറിന് തുറക്കാനായില്ല.</string>
     <string name="update_not_enough_space">അപ്ഡേറ്റിന് ആവശ്യമായ സ്റ്റോറേജ് ഇല്ല. ഏകദേശം <xliff:g id="size">%1$s</xliff:g> ഒഴിവാക്കി വീണ്ടും ശ്രമിക്കുക.</string>

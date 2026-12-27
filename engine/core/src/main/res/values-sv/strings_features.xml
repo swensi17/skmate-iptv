@@ -109,11 +109,10 @@
     <string name="update_now">Uppdatera nu</string>
     <string name="update_try_again">Försök igen</string>
     <string name="update_failed_check">Det gick inte att söka efter uppdateringar.</string>
-    <string name="update_failed_check_http">Uppdateringsservern returnerade HTTP <xliff:g id="code">%1$s</xliff:g> under sökningen.</string>
+    <string name="update_server_busy">Uppdateringsservern är upptagen, försök igen senare</string>
     <string name="update_no_compatible_apk">Inget uppdateringspaket för den här enheten hittades i utgåvan.</string>
     <string name="update_invalid_release_response">Uppdateringsservern returnerade en ogiltig versionsbeskrivning.</string>
     <string name="update_failed_download">Det gick inte att hämta uppdateringen eftersom nätverksbegäran misslyckades.</string>
-    <string name="update_failed_download_http">Nedladdningen av uppdateringen returnerade HTTP <xliff:g id="code">%1$s</xliff:g>.</string>
     <string name="update_empty_download">Uppdateringsservern returnerade en tom APK.</string>
     <string name="update_install_failed">Den hämtade uppdateringen kunde inte öppnas av systemets installationsprogram.</string>
     <string name="update_not_enough_space">Inte tillräckligt med ledigt utrymme för uppdateringen. Frigör cirka <xliff:g id="size">%1$s</xliff:g> och försök igen.</string>

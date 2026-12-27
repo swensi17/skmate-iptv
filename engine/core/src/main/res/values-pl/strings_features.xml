@@ -119,11 +119,10 @@
     <string name="update_now">Aktualizuj teraz</string>
     <string name="update_try_again">Spróbuj ponownie</string>
     <string name="update_failed_check">Nie udało się sprawdzić dostępności aktualizacji.</string>
-    <string name="update_failed_check_http">Podczas sprawdzania serwer aktualizacji zwrócił kod HTTP <xliff:g id="code">%1$s</xliff:g>.</string>
+    <string name="update_server_busy">Serwer aktualizacji jest zajęty, spróbuj później</string>
     <string name="update_no_compatible_apk">W wydaniu nie znaleziono pakietu aktualizacji dla tego urządzenia.</string>
     <string name="update_invalid_release_response">Serwer aktualizacji zwrócił nieprawidłowy opis wydania.</string>
     <string name="update_failed_download">Nie udało się pobrać aktualizacji, ponieważ żądanie sieciowe zakończyło się niepowodzeniem.</string>
-    <string name="update_failed_download_http">Podczas pobierania aktualizacji zwrócono kod HTTP <xliff:g id="code">%1$s</xliff:g>.</string>
     <string name="update_empty_download">Serwer aktualizacji zwrócił pusty plik APK.</string>
     <string name="update_install_failed">Instalator systemowy nie mógł otworzyć pobranej aktualizacji.</string>
     <string name="update_not_enough_space">Za mało wolnego miejsca na aktualizację. Zwolnij około <xliff:g id="size">%1$s</xliff:g> i spróbuj ponownie.</string>

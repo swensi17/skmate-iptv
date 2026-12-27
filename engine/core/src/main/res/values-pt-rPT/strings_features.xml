@@ -114,11 +114,10 @@
     <string name="update_now">Atualizar agora</string>
     <string name="update_try_again">Tentar novamente</string>
     <string name="update_failed_check">Não foi possível procurar atualizações.</string>
-    <string name="update_failed_check_http">Ao procurar atualizações, o servidor de atualizações devolveu HTTP <xliff:g id="code">%1$s</xliff:g>.</string>
+    <string name="update_server_busy">O servidor de atualizações está ocupado, tente mais tarde</string>
     <string name="update_no_compatible_apk">Não foi encontrado na versão disponibilizada nenhum pacote de atualização para este dispositivo.</string>
     <string name="update_invalid_release_response">O servidor de atualizações devolveu uma descrição inválida da versão disponibilizada.</string>
     <string name="update_failed_download">Não foi possível transferir a atualização porque o pedido de rede falhou.</string>
-    <string name="update_failed_download_http">A transferência da atualização devolveu HTTP <xliff:g id="code">%1$s</xliff:g>.</string>
     <string name="update_empty_download">O servidor de atualizações devolveu um APK vazio.</string>
     <string name="update_install_failed">A atualização transferida não pôde ser aberta pelo instalador do sistema.</string>
     <string name="update_not_enough_space">Espaço de armazenamento insuficiente para a atualização. Liberte cerca de <xliff:g id="size">%1$s</xliff:g> e tente novamente.</string>

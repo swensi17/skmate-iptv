@@ -101,6 +101,7 @@ fun ChannelListOverlay(
             else -> playingIndex.coerceAtLeast(0)
         }
     }
+    val manyPlaylists = remember(channels) { channels.any { it.sourceId != channels[0].sourceId } }
     val listState = rememberLazyListState()
     val focusTarget = remember { FocusRequester() }
     // The row that owns [focusTarget]: the current channel at first, then wherever paging jumped to.
@@ -222,7 +223,7 @@ fun ChannelListOverlay(
                         nowTitle = nowPlaying[ch.id],
                         isFavorite = ch.id in favoriteIds,
                         showNumber = showNumbers,
-                        mark = playlistMarks[ch.sourceId],
+                        mark = playlistMarks[ch.sourceId]?.takeIf { manyPlaylists },
                         onFocus = { focusedIndex = index },
                         onClick = { onSelect(ch) },
                         onLongClick = {},

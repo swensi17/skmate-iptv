@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -73,6 +74,7 @@ import tv.own.owntv.features.settings.SourceTestDialog
 import tv.own.owntv.features.settings.SourceTestUi
 import tv.own.owntv.core.repository.SourceTester
 import tv.own.owntv.core.setup.MAG_USER_AGENTS
+import tv.own.owntv.core.setup.PlaylistNames
 import tv.own.owntv.core.setup.displayText
 import tv.own.owntv.core.settings.PlaylistAutoRefresh
 import tv.own.owntv.core.settings.PlaylistRefresh
@@ -167,6 +169,7 @@ fun AddSourceScreen(
     var server by remember(initial) { mutableStateOf(initial.urlIf(SourceType.XTREAM) ?: draft?.server ?: "") }
     var username by remember(initial) { mutableStateOf(initial?.username ?: draft?.username ?: "") }
     var password by remember(initial) { mutableStateOf(initial?.password ?: draft?.password ?: "") }
+    var fileName by remember { mutableStateOf<String?>(null) }
     var m3uUrl by remember(initial) { mutableStateOf(initial.urlIf(SourceType.M3U) ?: draft?.m3uUrl ?: "") }
     var portalUrl by remember(initial) { mutableStateOf(initial.urlIf(SourceType.STALKER) ?: draft?.portalUrl ?: "") }
     var mac by remember(initial) { mutableStateOf(initial?.mac ?: draft?.mac ?: "") }
@@ -372,7 +375,7 @@ fun AddSourceScreen(
     LaunchedEffect(remotePayload) {
         remotePayload?.collect { payload ->
             if (payload == null || editing) return@collect
-            name = payload.name
+            name = payload.name.ifBlank { PlaylistNames.ofFile(payload.playlistFileName) }
             userAgent = payload.userAgent
             epgUrl = payload.epgUrl
             isDefault = payload.isDefault
@@ -513,6 +516,19 @@ fun AddSourceScreen(
         SourceKind.STALKER -> tv.own.owntv.core.stalker.StalkerClient.isValidPortalUrl(portalUrl) && macValid
     }
 
+    // Left empty, a new playlist is called as the field shows: its kind, with a number when there is one already.
+    val kindName = stringResource(
+        when (kind) {
+            SourceKind.M3U -> R.string.setup_name_default_playlist
+            SourceKind.XTREAM -> R.string.setup_default_iptv
+            SourceKind.STALKER -> R.string.setup_default_portal
+        },
+    )
+    val takenNames by produceState(emptyList<String>()) {
+        value = runCatching { sourceDao.getAllOnce().map { it.name } }.getOrDefault(emptyList())
+    }
+    val ownName = remember(kindName, takenNames) { PlaylistNames.free(kindName, takenNames) }
+
     // Every field is a row (label + value or placeholder, OK = keyboard); Start import sits in the
     // panel, reached with ▶ from any row.
     val submit = {
@@ -522,17 +538,18 @@ fun AddSourceScreen(
             AddSourceDraft.last =
                 AddSourceDraft(kind, name, server, username, password, m3uUrl, portalUrl, mac, m3uContent)
         }
+        val called = if (editing) name else name.ifBlank { ownName }
         when (kind) {
             SourceKind.XTREAM -> onStartXtream(
-                name, PlaylistInput.typed(server), username, password, userAgent, referer, epgUrl, autoRefresh,
+                called, PlaylistInput.typed(server), username, password, userAgent, referer, epgUrl, autoRefresh,
                 syncLive, syncMovies, syncSeries, isDefault, preferHls,
             )
             SourceKind.M3U ->
                 onStartM3u(
-                    name, PlaylistInput.typed(m3uUrl), userAgent, referer, epgUrl, autoRefresh, isDefault, m3uContent,
+                    called, PlaylistInput.typed(m3uUrl), userAgent, referer, epgUrl, autoRefresh, isDefault, m3uContent,
                 )
             SourceKind.STALKER -> onStartStalker?.invoke(
-                name, portalUrl, mac, stalkerSerialNumber, stalkerDeviceId, stalkerDeviceId2,
+                called, portalUrl, mac, stalkerSerialNumber, stalkerDeviceId, stalkerDeviceId2,
                 stalkerSignature, username, password, userAgent, referer, autoRefresh, isDefault,
                 syncLive, syncMovies, syncSeries,
             )
@@ -587,6 +604,12 @@ fun AddSourceScreen(
         submitHint = submitHint,
         modifier = modifier.then(toSubmit),
         trailing = trailing,
+    )
+
+    @Composable
+    fun nameField() = field(
+        stringResource(R.string.setup_source_name_optional), name, { name = it },
+        placeholder = if (full) kindName else ownName,
     )
 
     // A link copied on the TV (or sent to it) goes into the field with one press: a remote has no Ctrl+V.
@@ -684,7 +707,7 @@ fun AddSourceScreen(
                 if (editing) listOf(back to parent) else listOf("◀ ▶" to stringResource(R.string.settings_key_change), back to parent),
             ),
         )
-        if (full) field(stringResource(R.string.setup_source_name_optional), name, { name = it }, placeholder = stringResource(R.string.setup_default_iptv))
+        if (full) nameField()
 
         when (kind) {
             SourceKind.XTREAM -> {
@@ -714,6 +737,7 @@ fun AddSourceScreen(
                 }
                 field(stringResource(R.string.setup_username), username, { username = it })
                 field(stringResource(if (editing) R.string.setup_password_keep else R.string.setup_password), password, { password = it }, password = true)
+                if (!full) nameField()
             }
             SourceKind.M3U -> {
                 field(
@@ -722,6 +746,7 @@ fun AddSourceScreen(
                     about = stringResource(R.string.settings_help_playlist_url), trailing = checkMark,
                 )
                 pasteRow(m3uUrl) { m3uUrl = it }
+                if (!full) nameField()
                 M3uContentRow(m3uContent, { m3uContent = it }, toSubmit) { title, text ->
                     help(title, text, changeKeys)
                 }
@@ -731,7 +756,10 @@ fun AddSourceScreen(
                     selected = m3uUrl,
                     onPick = { file ->
                         m3uUrl = file.absolutePath
-                        if (name.isBlank()) name = file.nameWithoutExtension
+                        // The name follows the file until it is typed over.
+                        val called = PlaylistNames.ofFile(file.name)
+                        if (name.isBlank() || name == fileName) name = called
+                        fileName = called
                     },
                     modifier = toSubmit,
                 )
@@ -753,6 +781,7 @@ fun AddSourceScreen(
                     stringResource(R.string.setup_stalker_password_optional), password, { password = it },
                     password = true,
                 )
+                if (!full) nameField()
                 StageSettingsHeading(stringResource(R.string.setup_stalker_advanced_identity), 5)
                 field(stringResource(R.string.setup_stalker_serial_number_optional), stalkerSerialNumber, { stalkerSerialNumber = it })
                 field(stringResource(R.string.setup_stalker_device_id_optional), stalkerDeviceId, { stalkerDeviceId = it })

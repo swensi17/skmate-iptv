@@ -119,11 +119,10 @@
     <string name="update_now">Aktualizovat nyní</string>
     <string name="update_try_again">Zkusit znovu</string>
     <string name="update_failed_check">Nepodařilo se zkontrolovat aktualizace.</string>
-    <string name="update_failed_check_http">Aktualizační server vrátil při kontrole kód HTTP <xliff:g id="code">%1$s</xliff:g>.</string>
+    <string name="update_server_busy">Aktualizační server je zaneprázdněný, zkuste to později</string>
     <string name="update_no_compatible_apk">Ve vydání nebyl nalezen balíček aktualizace pro toto zařízení.</string>
     <string name="update_invalid_release_response">Aktualizační server vrátil neplatný popis vydání.</string>
     <string name="update_failed_download">Aktualizaci se nepodařilo stáhnout, protože síťový požadavek selhal.</string>
-    <string name="update_failed_download_http">Stahování aktualizace vrátilo kód HTTP <xliff:g id="code">%1$s</xliff:g>.</string>
     <string name="update_empty_download">Aktualizační server vrátil prázdný soubor APK.</string>
     <string name="update_install_failed">Systémovému instalačnímu programu se nepodařilo staženou aktualizaci otevřít.</string>
     <string name="update_not_enough_space">Pro aktualizaci není dost volného místa. Uvolněte přibližně <xliff:g id="size">%1$s</xliff:g> a zkuste to znovu.</string>
