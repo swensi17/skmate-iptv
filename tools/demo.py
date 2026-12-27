@@ -35,7 +35,7 @@ for i, (name, group, letters, color, shows) in enumerate(C, 1):
     m += (f'#EXTINF:-1 tvg-id="c{i}" tvg-logo="{B}/logo/{i}.png" catchup="default" catchup-days="7" '
           f'catchup-source="{B}/live/{i}.ts?utc=${{start}}" group-title="{group}",{name}\n{B}/live/{i}.ts\n')
     x += f'<channel id="c{i}"><display-name>{e(name)}</display-name><icon src="{B}/logo/{i}.png"/></channel>\n'
-    long = (60, 90, 45, 75); base = now // 1800 * 1800 - (i * 25 % 55) * 60; t, k = base, 0   # первая передача идёт прямо сейчас
+    long = (60, 90, 45, 75); base = now // 1800 * 1800 - (i * 25 % 55) * 60; base = now // 300 * 300 - 1200 if i == 2 else base; t, k = base, 0   # у «Кинозала» в эфире «Синтел»; первая передача идёт прямо сейчас
     def add(t, k):
         s = shows[k % 4]; q = long[(k + i) % 4] * 60
         return q, (f'<programme channel="c{i}" start="{stamp(t)}" stop="{stamp(t + q)}"><title>{e(s)}</title>'

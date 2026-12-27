@@ -3,7 +3,7 @@ on:
   push:
     branches: [ desktop-proby-vitrina ]
 permissions: { contents: read, actions: read }
-env: { SBORKA: '52119420160', NOVAYA: '52124975826' }
+env: { PYTHONUTF8: '1', SBORKA: '52119420160', NOVAYA: '52124975826' }
 jobs:
   roliki:
     runs-on: ubuntu-24.04
@@ -12,8 +12,8 @@ jobs:
           sudo apt-get update -q; sudo apt-get install -yq ffmpeg
           curl -sSfLo s.mp4 https://download.blender.org/durian/trailer/sintel_trailer-1080p.mp4; mkdir -p v
           cut() { # туда и обратно: ролик без скачков в любую секунду
-            ffmpeg -v error -y -ss $2 -t $3 -i s.mp4 -an -filter_complex "crop=1452:816,scale=1920:1080:flags=lanczos,split[a][b];[b]reverse[r];[a][r]concat=n=2" -c:v libx264 -crf 16 -preset slow -g 24 -pix_fmt yuv420p $1.mp4
-            ffmpeg -v error -y -stream_loop -1 -i $1.mp4 -f lavfi -i anullsrc=r=48000:cl=stereo -t 240 -c:v copy -c:a aac -f mpegts v/$1.ts; }
+            ffmpeg -v error -y -ss $2 -t $3 -i s.mp4 -an -filter_complex "crop=1452:816,scale=1920:1080:flags=lanczos,split[a][b];[b]reverse[r];[a][r]concat=n=2" -c:v libx264 -crf 19 -maxrate 12M -bufsize 12M -preset slow -g 24 -pix_fmt yuv420p $1.mp4
+            ffmpeg -v error -y -stream_loop -1 -i $1.mp4 -f lavfi -i anullsrc=r=48000:cl=stereo -t 150 -c:v copy -c:a aac -f mpegts v/$1.ts; }
           cut dyuny 36.8 2.4; cut drakon 29.05 0.8; cut ruiny 24.2 1.2; cp v/dyuny.ts v/1.ts; ls -la v
       - uses: actions/upload-artifact@v7
         with: { name: roliki, path: v, retention-days: 1 }
