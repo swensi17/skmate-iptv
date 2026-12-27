@@ -822,7 +822,7 @@ def telcat25():
     else: ok('the categories open',False)
     for name,nxt in (('Молдова','Россия'),):
         m=longtap('^'+name); snap('cat-menu'); m=m and go('^Скрыть',wait=3); r=snap('cat-hidden'); ok(f'phone: {name} is hidden',m and find(r,'^'+name) is None,texts(r)[:200])
-    if longtap('^Узбекистан'): go('^Переименовать','cat-rename'); go('^Узбекистан[|]'); key(123); sh('input text XX'); time.sleep(1); snap('cat-rename-typed'); go('^Сохранить',wait=3); r=snap('cat-renamed'); ok('phone: renamed',find(r,'XX') is not None,texts(r)[:200])
+    if longtap('^Узбекистан'): go('^Переименовать','cat-rename'); key(123); sh('input text XX'); time.sleep(1); raws('cat-rename-typed'); sh('input tap 540 2056'); time.sleep(4); r=snap('cat-renamed'); ok('phone: renamed',find(r,'XX') is not None,texts(r)[:200])
     if longtap('^Франция'): go('^Взрослая категория','cat-adult'); longtap('^Франция') and snap('cat-adult-menu'); key(4,wait=2)
     key(4,wait=3); snap('cat-after'); sh(f'am force-stop {P}'); time.sleep(2); front(); go(r'[|]Категории|^Категории',wait=3); r=snap('cat-restart'); ok('phone: it is kept after a restart',find(r,'^Молдова') is None and find(r,'XX') is not None,texts(r)[:200]); key(4,wait=3)
     tab('Поиск'); snap('cat-search'); sh('input text 5'); time.sleep(4); snap('cat-search-5'); key(4,wait=2); key(4,wait=2); ok('alive',alive()); journal('telcat')
@@ -849,7 +849,7 @@ def telpin25():
         for q in do: go(q,scroll=3); snap(tag+'-'+str(do.index(q)))
         sh('input swipe 540 1800 540 700 500'); time.sleep(2); snap(tag+'-low'); key(4,wait=2); ok(tag+': still alive',alive())
     top(); go('^Когда выхожу',scroll=8); snap('set-leave'); key(4,wait=2)
-    top(); see1('^Взрослые каналы по PIN',8); sh('input swipe 540 1700 540 1100 600'); time.sleep(2); snap('set-adult-0'); go('^Взрослые каналы по PIN',scroll=2); snap('set-adult'); sh('input text 1234'); time.sleep(2); snap('set-adult-1'); key(66,wait=2); sh('input text 1234'); time.sleep(2); key(66,wait=2); snap('set-adult-2'); key(4,wait=2); ok('alive',alive()); journal('telpin')
+    top(); see1('^Взрослые каналы по PIN',8); sh('input swipe 540 1700 540 1100 600'); time.sleep(2); snap('set-adult-0'); go('^Взрослые каналы по PIN',scroll=2); snap('set-adult'); sh('input text 1234'); time.sleep(2); raws('set-adult-1'); sh('input tap 540 2056'); time.sleep(3); raws('set-adult-1b'); sh('input text 1234'); time.sleep(2); sh('input tap 540 2056'); time.sleep(4); ok('the PIN is on',see1('Сменить PIN|Изменить PIN',1) is not None); snap('set-adult-2'); key(4,wait=2); ok('alive',alive()); journal('telpin')
 def telthm25():
     hidem(); phone(U+'h.m3u'); tab('Настройки')
     def top():
@@ -880,7 +880,7 @@ def telrec25():
     phone(U+'pl.m3u')
     if longtap(NAMES): m=go('^Записать',wait=8); snap('pl-rec'); ok('phone: the recording starts',m,'')
     time.sleep(15)
-    if longtap(NAMES): raws('pl-rec-on'); sh('input tap 400 2040'); time.sleep(6); raws('pl-rec-off')
+    if longtap(NAMES): raws('pl-rec-on'); sh('input tap 400 1945'); time.sleep(6); raws('pl-rec-off')
     if not tab('Записи'): tab('Настройки'); go('^Записи',scroll=8)
     snap('pl-recs'); 
     if longtap(NAMES): snap('pl-rec-menu'); go('^Сохранить в галерею',wait=2); snap('pl-gal'); answer(); time.sleep(8); snap('pl-gal-2'); say('gallery',sh('ls -lR /sdcard/Movies /sdcard/DCIM | tail -12'),sh('content query --uri content://media/external/video/media --projection _data:_size:duration')); 
