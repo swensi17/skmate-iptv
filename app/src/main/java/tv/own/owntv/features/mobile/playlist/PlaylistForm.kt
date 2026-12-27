@@ -31,7 +31,13 @@ import tv.own.owntv.features.setup.playlistAutoRefreshLabel
 
 /** The fields of one kind of playlist. The rarely needed ones stand under "More". */
 @Composable
-internal fun PlaylistForm(draft: PlaylistDraft, editing: Boolean, onChange: (PlaylistDraft) -> Unit, onSubmit: () -> Unit) {
+internal fun PlaylistForm(
+    draft: PlaylistDraft,
+    editing: Boolean,
+    onChange: (PlaylistDraft) -> Unit,
+    guide: @Composable () -> Unit = {},
+    onSubmit: () -> Unit,
+) {
     var more by remember { mutableStateOf(editing) }
     MobileScroll(Modifier.fillMaxSize(), Modifier.padding(bottom = 24.dp)) {
         Column(Modifier.widthIn(max = 560.dp).padding(horizontal = 16.dp)) {
@@ -47,6 +53,7 @@ internal fun PlaylistForm(draft: PlaylistDraft, editing: Boolean, onChange: (Pla
                 MobileField(stringResource(R.string.setup_user_agent_optional), draft.userAgent, { onChange(draft.copy(userAgent = it)) }, last = true)
             }
         }
+        guide()
         if (more) MoreRows(draft, onChange) else MobileRow(stringResource(R.string.common_nav_more), { more = true })
         MobileButton(
             stringResource(if (editing) R.string.common_save else R.string.setup_start_import), onSubmit,

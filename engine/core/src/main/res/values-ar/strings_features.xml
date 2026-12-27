@@ -638,6 +638,8 @@
     <string name="mobile_playlist_link">رابط قائمة التشغيل</string>
     <string name="mobile_import_rest">لا تزال الأفلام والمسلسلات تُحمَّل في الخلفية. يمكنك مشاهدة القنوات الآن.</string>
     <string name="mobile_alpha">ألفا</string>
+    <string name="mobile_guide">دليل البرامج</string>
+    <string name="mobile_guide_playlist">دليل البرامج من قائمة التشغيل</string>
     <string name="mobile_vlc_loading">يجري تنزيل VLC، <xliff:g id="percent">%1$d</xliff:g>%%. حتى ذلك الحين يعمل مشغّل النظام</string>
     <string name="mobile_vlc_absent">تعذّر تنزيل VLC، يعمل مشغّل النظام</string>
     <string name="mobile_gestures">الإيماءات</string>

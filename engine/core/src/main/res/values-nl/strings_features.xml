@@ -546,6 +546,8 @@
     <string name="mobile_playlist_link">Link naar afspeellijst</string>
     <string name="mobile_import_rest">Films en series worden nog op de achtergrond geladen. Je kunt al zenders kijken.</string>
     <string name="mobile_alpha">alfa</string>
+    <string name="mobile_guide">Tv-gids</string>
+    <string name="mobile_guide_playlist">Tv-gids uit de afspeellijst</string>
     <string name="mobile_vlc_loading">VLC wordt gedownload, <xliff:g id="percent">%1$d</xliff:g>%%. Tot dan speelt de systeemspeler</string>
     <string name="mobile_vlc_absent">VLC kon niet worden gedownload, de systeemspeler speelt</string>
     <string name="mobile_gestures">Gebaren</string>
