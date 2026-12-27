@@ -13,8 +13,16 @@ const ask = (what) => {
 let id = 0;
 let url = "";
 let headers = {};
+let live = true;
 let state = "NONE";
 let muted = false;
+// Громкость программы: одна на все каналы, помнится между запусками. «Без звука» человека отдельно от предпросмотра.
+const KEPT = "skmate.desktop.volume";
+let sound = { volume: 100, mute: false };
+try { sound = { ...sound, ...JSON.parse(localStorage.getItem(KEPT)) }; } catch { /* ещё не меняли */ }
+const heard = new Set();
+let hushed = false;
+let seeks = 0;
 let at = 0;
 let duration = 0;
 let from = null;
@@ -34,8 +42,28 @@ const kinds = { audio: "AUDIO", subtitle: "TEXT" };
 const asTrack = (t) => ({ index: t.id, type: kinds[t.kind], extra_info: JSON.stringify({ language: t.lang, name: t.label }) });
 const video = () => (facts?.width ? [{ index: 0, type: "VIDEO", extra_info: JSON.stringify({ Width: facts.width, Height: facts.height }) }] : []);
 
+function hush() {
+  const now = muted || sound.mute;
+  if (now === hushed) return;
+  hushed = now;
+  ask({ do: "mute", on: now });
+}
+function setSound(change) {
+  const was = sound;
+  sound = { ...sound, ...change };
+  if (sound.volume !== was.volume) ask({ do: "volume", value: sound.volume });
+  hush();
+  try { localStorage.setItem(KEPT, JSON.stringify(sound)); } catch { /* до следующего запуска */ }
+  heard.forEach((l) => l({ ...sound }));
+}
+
 window.skmateMpv = {
   facts: () => facts,
+  // Для кнопок и клавиш громкости: docs/pleer.md.
+  sound: () => ({ ...sound }),
+  setVolume(value) { const volume = Math.round(Math.min(100, Math.max(0, value))); setSound({ volume, mute: volume === 0 ? sound.mute : false }); },
+  setMute(on) { setSound({ mute: !!on }); },
+  onSound(l) { heard.add(l); return () => heard.delete(l); },
   hear(e) {
     if (e.id !== id) return; // о канале, с которого уже ушли
     switch (e.is) {
@@ -47,10 +75,10 @@ window.skmateMpv = {
         yes?.();
         break;
       }
-      case "time": at = e.at * 1000; duration = (e.duration ?? 0) * 1000; listener.oncurrentplaytime?.(at); break;
+      case "time": if (seeks) break; at = e.at * 1000; duration = (e.duration ?? 0) * 1000; listener.oncurrentplaytime?.(at); break;
       case "buffering": (e.on ? listener.onbufferingstart : listener.onbufferingcomplete)?.(); break;
       case "paused": if (state === "PLAYING" || state === "PAUSED") state = e.on ? "PAUSED" : "PLAYING"; break;
-      case "tracks": tracks = e.tracks; break;
+      case "tracks": tracks = e.tracks; listener.ontracks?.(); break;
       case "ended": listener.onstreamcompleted?.(); break;
       case "failed": failed(e.why); break;
     }
@@ -59,16 +87,18 @@ window.skmateMpv = {
 
 window.webapis = window.webapis || {};
 window.webapis.avplay = {
-  open(u) { url = u; headers = {}; state = "IDLE"; at = duration = 0; from = null; tracks = []; facts = null; },
+  open(u) { url = u; headers = {}; live = true; state = "IDLE"; at = duration = seeks = 0; from = null; tracks = []; facts = null; },
   close() { this.stop(); state = "NONE"; },
   stop() { if (state !== "NONE" && state !== "IDLE") ask({ do: "stop" }); if (state !== "NONE") state = "IDLE"; id++; opened = refused = null; },
   prepareAsync(yes, no) {
     opened = yes; refused = no; state = "PREPARING"; id++;
-    ask({ do: "open", id, stream: { url, headers, muted, start: from } });
+    hushed = muted || sound.mute;
+    ask({ do: "open", id, stream: { url, headers, live, muted: hushed, start: from } });
   },
   play() { if (state === "PAUSED") ask({ do: "pause", on: false }); state = "PLAYING"; },
   pause() { state = "PAUSED"; ask({ do: "pause", on: true }); },
-  seekTo(ms, yes) { at = ms; ask({ do: "seek", to: ms / 1000 }).then(() => yes?.()); },
+  // Пока просьба не дошла, приходит время со старого места.
+  seekTo(ms, yes) { at = ms; seeks++; const of = id; ask({ do: "seek", to: ms / 1000 }).then(() => { if (of === id) seeks--; yes?.(); }); },
   getState: () => state,
   getCurrentTime: () => at,
   getDuration: () => duration,
@@ -76,14 +106,17 @@ window.webapis.avplay = {
   setDisplayMethod(m) { fill = m === "PLAYER_DISPLAY_MODE_FULL_SCREEN"; place(); },
   // Страница считает в кадре шириной 1920.
   setDisplayRect(x, y, w, h) { box = [x, y, w, h].map((n) => n / 1920); place(); },
+  // Чего нет у Samsung: любые заголовки и запись, которая играет с начала, даже если ещё идёт.
+  setSource(s) { headers = { ...s.headers }; live = s.live ?? !s.fromStart; },
   setStreamingProperty(name, value) { if (name === "USER_AGENT") headers = { ...headers, "User-Agent": value }; },
   setBufferingParam() {},
-  setMuted(on) { if (muted === on) return; muted = on; ask({ do: "mute", on }); },
-  setVolume(value) { ask({ do: "volume", value }); },
+  setMuted(on) { muted = on; if (state !== "NONE" && state !== "IDLE") hush(); },
   getTotalTrackInfo: () => [...video(), ...tracks.map(asTrack)],
   getCurrentStreamInfo: () => [...video(), ...tracks.filter((t) => t.selected).map(asTrack)],
-  setSelectTrack(type, track) { ask({ do: "track", kind: type === "AUDIO" ? "audio" : "subtitle", id: track }); },
+  setSelectTrack(type, track) { ask({ do: "track", kind: type === "AUDIO" ? "audio" : "subtitle", id: track < 0 ? null : track }); },
 };
+
+if (sound.volume !== 100) ask({ do: "volume", value: sound.volume });
 
 let box = [0, 0, 1, 0.5625];
 let fill = false;
@@ -96,16 +129,13 @@ function place() {
 addEventListener("DOMContentLoaded", () => {
   const s = document.createElement("style");
   // Там, где под страницей стоит картинка (data-see), карточка с чёрным дном её не закрывает: на Samsung это делают
-  // правила data-platform="tizen". Углы скругляются цветом страницы, как на LG.
-  const card = (name, logo, radius) => `.${name}[data-see]{background:transparent!important;border-radius:0!important}
-.${name}[data-see] .${logo}{visibility:hidden}
-.${name}[data-see]::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border-radius:${radius};box-shadow:0 0 0 40px var(--page);pointer-events:none}`;
+  // правила data-platform="tizen". Углы скруглены в самом вырезе страницы (videoPlane.ts).
+  const card = (name, logo) => `.${name}[data-see]{background:transparent!important}
+.${name}[data-see] .${logo}{visibility:hidden}`;
   s.textContent = `object[type="application/avplayer"]{opacity:0}
-${card("hp-card", "hp-logo", "28px")}
-${card("gd-video", "gd-logo", "28px")}
-${card("sr-frame", "sr-frame-logo", "28px")}
-.home-3col .hp-card[data-see]::after{border-radius:22px}
-:root[data-layout="compact"] .hp-card[data-see]::after{border-radius:var(--r-card)}
+${card("hp-card", "hp-logo")}
+${card("gd-video", "gd-logo")}
+${card("sr-frame", "sr-frame-logo")}
 .hp-card[data-see] .hp-skeleton{opacity:0;transition:none}`;
   document.head.appendChild(s);
 });

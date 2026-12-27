@@ -1,6 +1,8 @@
 //! Окно mpv внутри окна WebView2, ниже страницы: она прозрачна там, где стоит картинка. Рисует и выводит кадры сам mpv
 //! через D3D11, поэтому декодирует видеокарта и копий через память нет.
+use crate::{Dots, pixels};
 use skmate_types::player::Place;
+use std::sync::Mutex;
 use windows::Win32::{
     Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM},
     Graphics::Gdi::{BLACK_BRUSH, GetStockObject, HBRUSH},
@@ -9,11 +11,13 @@ use windows::Win32::{
 };
 use windows::core::w;
 
-/// Работает только в главном потоке окна, кроме [`Surface::place`].
-#[derive(Debug, Clone, Copy)]
+/// Создаётся в главном потоке окна, остальное можно звать из любого.
+#[derive(Debug)]
 pub struct Surface {
-    host: isize,
+    top: isize,
     video: isize,
+    /// Место и точки, в которых картинка уже стоит.
+    last: Mutex<(Option<Place>, Dots)>,
 }
 
 unsafe extern "system" fn proc(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRESULT {
@@ -43,7 +47,7 @@ impl Surface {
             let video = CreateWindowExW(WS_EX_NOPARENTNOTIFY, w!("SkMateVideo"), None, style, 0, 0, 16, 9, Some(host), None, Some(instance.into()), None)
                 .map_err(|e| e.message())?;
             SetWindowPos(video, Some(HWND_BOTTOM), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE).map_err(|e| e.message())?;
-            Ok(Self { host: host.0 as isize, video: video.0 as isize })
+            Ok(Self { top, video: video.0 as isize, last: Mutex::default() })
         }
     }
 
@@ -52,11 +56,25 @@ impl Surface {
     }
 
     pub fn place(&self, p: Place) {
-        unsafe {
-            let mut r = RECT::default();
-            let _ = GetClientRect(window(self.host), &mut r);
-            let px = |v: f64| (v * f64::from(r.right)).round() as i32;
-            let _ = SetWindowPos(window(self.video), Some(HWND_BOTTOM), px(p.x), px(p.y), px(p.w).max(1), px(p.h).max(1), SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS);
+        self.last.lock().unwrap_or_else(|e| e.into_inner()).0 = Some(p);
+        self.follow();
+    }
+
+    /// Окно изменило размер: место задано долями, точки другие.
+    pub fn follow(&self) {
+        let mut last = self.last.lock().unwrap_or_else(|e| e.into_inner());
+        let mut r = RECT::default();
+        // Страница занимает всё окно; её собственное окно узнаёт о новом размере позже этого.
+        // Свёрнутое окно размера не имеет.
+        if unsafe { GetClientRect(window(self.top), &mut r) }.is_err() || r.right < 1 {
+            return;
         }
+        let Some(at) = last.0.map(|p| pixels(p, r.right)) else { return };
+        if at == last.1 {
+            return;
+        }
+        last.1 = at;
+        let (x, y, w, h) = at;
+        let _ = unsafe { SetWindowPos(window(self.video), None, x, y, w, h, SWP_NOACTIVATE | SWP_NOZORDER | SWP_ASYNCWINDOWPOS) };
     }
 }

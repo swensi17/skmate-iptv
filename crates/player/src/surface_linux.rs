@@ -3,13 +3,14 @@
 //!
 //! ```text
 //! GtkOverlay
-//! ├── GtkFixed → GtkGLArea   сюда рисует mpv
+//! ├── GtkLayout → GtkGLArea  сюда рисует mpv
 //! └── WebKitWebView          прозрачная страница
 //! ```
-use crate::mpv::{Mpv, Render};
+//! `GtkLayout`, а не `GtkFixed`: тот просит у окна места не меньше картинки, и окно нельзя было бы уменьшить.
+use crate::{mpv::{Mpv, Render}, pixels};
 use gtk::{gdk, glib, prelude::*};
 use skmate_types::{journal::note, player::Place};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::ffi::{CStr, c_char, c_int, c_void};
 use std::rc::Rc;
 use std::sync::{Arc, OnceLock, atomic::{AtomicBool, Ordering}};
@@ -21,7 +22,8 @@ unsafe extern "C" {
 type Find = unsafe extern "C" fn(*const c_char) -> *mut c_void;
 
 thread_local! {
-    static AREA: RefCell<Option<(gtk::GLArea, gtk::Fixed)>> = const { RefCell::new(None) };
+    static AREA: RefCell<Option<(gtk::GLArea, gtk::Layout)>> = const { RefCell::new(None) };
+    static LAST: Cell<Option<Place>> = const { Cell::new(None) };
 }
 
 /// OpenGL на Wayland ищется через EGL, на X11 GTK 3 рисует через GLX.
@@ -89,15 +91,22 @@ pub fn options() -> Vec<(&'static str, String)> {
 /// Только в главном потоке GTK. Второй раз за жизнь программы не зовётся.
 pub fn install(view: &webkit2gtk::WebView, mpv: Arc<Mpv>) -> Result<(), String> {
     let parent = view.parent().and_then(|p| p.downcast::<gtk::Box>().ok()).ok_or("страница не в GtkBox")?;
-    let (overlay, fixed, area) = (gtk::Overlay::new(), gtk::Fixed::new(), gtk::GLArea::new());
-    overlay.add(&fixed);
+    let (overlay, under, area) = (gtk::Overlay::new(), gtk::Layout::new(gtk::Adjustment::NONE, gtk::Adjustment::NONE), gtk::GLArea::new());
+    overlay.add(&under);
     parent.remove(view);
     overlay.add_overlay(view);
     parent.pack_start(&overlay, true, true, 0);
     area.set_auto_render(false);
     area.set_can_focus(false);
     area.set_size_request(16, 9);
-    fixed.put(&area, 0, 0);
+    under.put(&area, 0, 0);
+    let wide = Cell::new(0);
+    under.connect_size_allocate(move |_, a| {
+        // Посреди раскладки детей не двигают: сразу после неё.
+        if wide.replace(a.width()) != a.width() {
+            glib::idle_add_local_once(follow);
+        }
+    });
 
     let render: Rc<RefCell<Option<Render>>> = Rc::default();
     let (slot, made) = (render.clone(), render.clone());
@@ -141,7 +150,7 @@ pub fn install(view: &webkit2gtk::WebView, mpv: Arc<Mpv>) -> Result<(), String> 
         }
         glib::Propagation::Stop
     });
-    AREA.set(Some((area.clone(), fixed)));
+    AREA.set(Some((area.clone(), under)));
     overlay.show_all();
     area.realize();
     view.grab_focus();
@@ -150,11 +159,17 @@ pub fn install(view: &webkit2gtk::WebView, mpv: Arc<Mpv>) -> Result<(), String> 
 
 /// Только в главном потоке GTK.
 pub fn place(p: Place) {
+    LAST.set(Some(p));
+    follow();
+}
+
+/// Место задано долями: у окна другого размера точки другие.
+fn follow() {
     AREA.with_borrow(|a| {
-        if let Some((area, fixed)) = a {
-            let px = |v: f64| (v * f64::from(fixed.allocated_width())).round() as i32;
-            fixed.move_(area, px(p.x), px(p.y));
-            area.set_size_request(px(p.w).max(1), px(p.h).max(1));
+        if let (Some((area, under)), Some(p)) = (a, LAST.get()) {
+            let (x, y, w, h) = pixels(p, under.allocated_width());
+            under.move_(area, x, y);
+            area.set_size_request(w, h);
         }
     });
 }
