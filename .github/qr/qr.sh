@@ -69,7 +69,7 @@ page 'Отправить копию'; for i in $(seq 8); do dump > u.txt; grep -
 until_ save-window 'откройте адрес|введите PIN|Загрузка на' 20; qr && ok "QR копии" || no "QR копии не читается"; way; SECRETS="$SECRETS $KEY"
 is "копия без ключа" "$(code -X POST http://$HP/take)" 403
 node .github/qr/phone.mjs take "$URL" out/save copy.own && ok "копия скачана" || no "копия не скачана"
-tap 'Готово|Done'; sleep 2; shut "после сохранения"
+k 4; sleep 2; shut "после сохранения"
 # Восстановить её же с телефона, сначала подбирая PIN
 page 'Восстановить с'; until_ restore-window 'откройте адрес|введите PIN|Восстановление с' 20; qr && ok "QR восстановления" || no "QR восстановления не читается"; way; SECRETS="$SECRETS $KEY"
 SEEN=$(tr -d ' ' < u.txt | grep -oE '^[0-9]{6}$' | head -1); PIN=; for i in 1 2 3 4 5; do adb shell rm -f /sdcard/p.xml; adb shell uiautomator dump /sdcard/p.xml >/dev/null 2>&1; PIN=$(adb exec-out cat /sdcard/p.xml 2>/dev/null | grep -oE 'text="[0-9]{6}"' | grep -oE '[0-9]{6}' | head -1); [ -n "$PIN" ] && break; sleep 1; done
