@@ -491,7 +491,7 @@ internal fun CompanionKeyDialog(
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = onDismiss,
         title = stringResource(titleRes),
-        width = 820.mpx,
+        width = 980.mpx,
         buttons = {
             tv.own.owntv.ui.components.NewQrButton(state)
             tv.own.owntv.ui.stage.StageButton(

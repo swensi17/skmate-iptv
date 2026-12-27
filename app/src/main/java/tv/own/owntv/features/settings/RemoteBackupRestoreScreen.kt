@@ -49,7 +49,7 @@ fun RemoteBackupRestoreScreen(
         onDismiss = onBack,
         title = stringResource(R.string.settings_restore_remote_title),
         body = stringResource(R.string.settings_restore_remote_description),
-        width = 820.mpx,
+        width = 980.mpx,
         modifier = modifier,
         buttons = {
             tv.own.owntv.ui.components.NewQrButton(state)
@@ -82,7 +82,7 @@ fun RemoteBackupExportScreen(
         onDismiss = onBack,
         title = stringResource(R.string.settings_download_remote_title),
         body = stringResource(R.string.settings_download_remote_description),
-        width = 820.mpx,
+        width = 980.mpx,
         modifier = modifier,
         buttons = {
             if (!preparing) tv.own.owntv.ui.components.NewQrButton(state)
