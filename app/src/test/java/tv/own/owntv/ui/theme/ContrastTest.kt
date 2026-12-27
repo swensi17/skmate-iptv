@@ -48,6 +48,16 @@ class ContrastTest {
     }
 
     @Test
+    fun `a bar's ink is worked out once for a colour`() {
+        var asked = 0
+        val ink = BarInk { colour, bar -> asked++; colour.legibleOn(bar) }
+        repeat(100) { assertEquals(Color.White.legibleOn(Color.Gray), ink.of(Color.White, Color.Gray)) }
+        assertEquals(1, asked)
+        accents.forEach { ink.of(it, Color.Gray) }
+        assertEquals(Color.White.legibleOn(Color.Gray), ink.of(Color.White, Color.Gray))
+    }
+
+    @Test
     fun `a colour that reads is left as it is`() {
         val amber = Color(0xFFFFB95C)
         assertEquals(amber, amber.legibleOn(Color.Black))

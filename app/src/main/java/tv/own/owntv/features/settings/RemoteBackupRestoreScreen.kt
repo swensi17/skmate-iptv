@@ -48,13 +48,12 @@ fun RemoteBackupRestoreScreen(
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = onBack,
         title = stringResource(R.string.settings_restore_remote_title),
-        body = stringResource(R.string.settings_restore_remote_description),
         width = 980.mpx,
         modifier = modifier,
         buttons = {
             tv.own.owntv.ui.components.NewQrButton(state)
-            tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_back), onClick = onBack, height = 56.mpx, textSize = 19, modifier = Modifier.focusRequester(actionFocus))
         },
+        back = { tv.own.owntv.ui.stage.StagePopupBack(onBack, Modifier.focusRequester(actionFocus)) },
     ) {
         tv.own.owntv.ui.components.StageCompanionStatus(state)
     }
@@ -81,13 +80,12 @@ fun RemoteBackupExportScreen(
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = onBack,
         title = stringResource(R.string.settings_download_remote_title),
-        body = stringResource(R.string.settings_download_remote_description),
         width = 980.mpx,
         modifier = modifier,
         buttons = {
             if (!preparing) tv.own.owntv.ui.components.NewQrButton(state)
-            tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_done), onClick = onBack, height = 56.mpx, textSize = 19, modifier = Modifier.focusRequester(actionFocus))
         },
+        back = { tv.own.owntv.ui.stage.StagePopupBack(onBack, Modifier.focusRequester(actionFocus)) },
     ) {
         if (preparing) {
             Text(stringResource(R.string.settings_preparing_backup), style = stageText(18, 500), color = StageColors.Muted)

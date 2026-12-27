@@ -5,7 +5,6 @@
     <string name="setup_from_device">Lokalt</string>
     <string name="setup_from_phone">Eksternt</string>
     <string name="setup_send_from_phone">Send fra en anden enhed</string>
-    <string name="setup_phone_background_description">På en vilkårlig enhed med browser på samme wi-fi – telefon, computer eller et andet tv – scan QR-koden (eller åbn URL’en, og indtast PIN-koden), og send et foto. Det bliver straks baggrund.</string>
     <string name="setup_opening_server">Åbner server…</string>
     <string name="setup_enter_pin_browser">Indtast denne PIN i browseren</string>
     <string name="setup_open_url">Eller åbn denne URL</string>
@@ -87,7 +86,6 @@
     <string name="setup_continue">Fortsæt</string>
     <string name="setup_import_failed">Importen mislykkedes</string>
     <string name="setup_try_again_caps">Prøv igen</string>
-    <string name="setup_opening">Åbner…</string>
     <string name="setup_add_source">Tilføj en kilde</string>
     <string name="setup_edit_source">Rediger kilde</string>
     <string name="setup_edit_source_description">Opdater oplysningerne om denne kilde, eller skift indstillingen for automatisk opdatering.</string>
@@ -150,7 +148,7 @@
     <string name="setup_mag254">MAG254</string>
     <string name="setup_mag270">MAG270</string>
     <string name="setup_mag420">MAG420</string>
-    <string name="companion_pin_page_title">SkMate IPTV — Indtast PIN</string>
+    <string name="companion_pin_page_title">Indtast PIN</string>
     <string name="companion_pin_heading">Indtast PIN</string>
     <string name="companion_pin_description">Indtast den 6-cifrede PIN, der vises på dit tv, for at fortsætte.</string>
     <string name="companion_pin_placeholder">••••••</string>
@@ -165,14 +163,13 @@
     <string name="companion_open_subtitles_description">Log ind på OpenSubtitles til dit tv. Tilføj kun dine egne API-oplysninger nedenfor, hvis du har dem.</string>
     <string name="companion_service_config_sent">Forbindelsesoplysningerne venter nu på dit tv. Gennemse og gem dem der.</string>
     <string name="companion_service_config_again">Send andre forbindelsesoplysninger</string>
-    <string name="companion_add_page_title">SkMate IPTV — Tilføj kilde</string>
+    <string name="companion_add_page_title">Tilføj kilde</string>
     <string name="companion_add_heading">Tilføj en kilde</string>
-    <string name="companion_add_description">Udfyld én kilde, og tryk på Send. Den vises på tv\'et — tag fjernbetjeningen, og tryk på Start importering dér, når du er klar.</string>
     <string name="companion_default_playlist">Standardafspilningsliste</string>
     <string name="companion_send_to_tv">Send til tv</string>
     <string name="companion_sync_xtream_hint">Hvad skal synkroniseres — Nu importeres først, Senere synkroniseres i baggrunden, og Fra hentes aldrig.</string>
     <string name="companion_sync_stalker_hint">Hvad skal synkroniseres — Live-tv er som standard indstillet til Nu, mens Film/Serier er indstillet til Senere (Stalker VOD er langsom).</string>
-    <string name="companion_saved_page_title">SkMate IPTV — Sendt</string>
+    <string name="companion_saved_page_title">Sendt</string>
     <string name="companion_saved_heading">Sendt til dit tv ✓</string>
     <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> findes nu på skærmen Tilføj kilde på tv\'et. Kontrollér oplysningerne dér, og tryk på Start importering med fjernbetjeningen.</string>
     <string name="companion_saved_send_another">Send en anden kilde</string>
@@ -180,9 +177,8 @@
     <string name="companion_saved_backup_link">Send en anden fil</string>
     <string name="companion_saved_image_body">Dit billede er nu tv\'ets baggrundsbillede.</string>
     <string name="companion_saved_image_link">Send et andet billede</string>
-    <string name="companion_backup_page_title">SkMate IPTV — Gendan sikkerhedskopi</string>
+    <string name="companion_backup_page_title">Gendan sikkerhedskopi</string>
     <string name="companion_backup_heading">Gendan en sikkerhedskopi</string>
-    <string name="companion_backup_description">Vælg en SkMate IPTV-sikkerhedskopifil (.own eller en ældre .json-fil), og tryk på Send. Den overføres til tv\'et — tag fjernbetjeningen, og vælg dér, hvad der skal gendannes.</string>
     <string name="companion_backup_file">Sikkerhedskopifil</string>
     <string name="companion_choose_backup">Vælg først en sikkerhedskopifil.</string>
     <string name="companion_playlist_file">Eller upload en afspilningslistefil</string>
@@ -191,15 +187,13 @@
     <string name="companion_upload_failed">Upload mislykkedes (HTTP <xliff:g id="status">%1$d</xliff:g>). Kontrollér din PIN, og prøv igen.</string>
     <string name="companion_could_not_reach">Der kunne ikke oprettes forbindelse til tv\'et. Bliv på samme Wi-Fi, og prøv igen.</string>
     <string name="companion_could_not_read">Filen kunne ikke læses.</string>
-    <string name="companion_image_page_title">SkMate IPTV — Baggrundsbillede</string>
+    <string name="companion_image_page_title">Baggrundsbillede</string>
     <string name="companion_image_heading">Send et baggrundsbillede</string>
-    <string name="companion_image_description">Vælg et billede (JPG, PNG eller WebP), og tryk på Send. Det bliver baggrundsbilledet bag tv-brugerfladen.</string>
     <string name="companion_image_file">Billedfil</string>
     <string name="companion_choose_image">Vælg først et billede.</string>
     <string name="companion_image_too_large">Billedet er for stort (maks. 25 MB).</string>
-    <string name="companion_download_page_title">SkMate IPTV — Download sikkerhedskopi</string>
+    <string name="companion_download_page_title">Download sikkerhedskopi</string>
     <string name="companion_download_heading">Download din sikkerhedskopi</string>
-    <string name="companion_download_description">Dit tv har klargjort en sikkerhedskopifil til SkMate IPTV. Tryk på knappen for at gemme den på denne enhed (owntv-backup.own). Opbevar den et sikkert sted — du kan gendanne fra den senere.</string>
     <string name="companion_download_backup">Download sikkerhedskopi</string>
     <string name="companion_error_bad_request">Ugyldig anmodning</string>
     <string name="companion_error_body_too_large">Anmodningsindholdet er for stort.</string>
@@ -275,7 +269,6 @@
     <string name="sync_error_rate_limited">For mange forespørgsler til serveren. Den beder om at prøve igen senere.</string>
     <string name="setup_error_secure">Den sikre forbindelse til serveren mislykkedes. Tjek dato og klokkeslæt på denne enhed</string>
     <string name="remote_lan_scan">Forbind telefonen til samme Wi-Fi som denne enhed, og scan koden. Internet er ikke nødvendigt.</string>
-    <string name="remote_lan_by_hand">Intet kamera? Åbn <xliff:g id="address">%1$s</xliff:g>, og indtast pinkoden <xliff:g id="pin">%2$s</xliff:g></string>
     <string name="remote_lan_expired">Koden er udløbet. Hent en ny.</string>
     <string name="remote_other_network">Telefon på et andet netværk</string>
     <string name="remote_same_network">Telefon på samme netværk</string>

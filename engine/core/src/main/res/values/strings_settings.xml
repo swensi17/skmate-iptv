@@ -1144,7 +1144,6 @@
     <!-- Translators: Screen title for the remote restore companion screen. -->
     <string name="settings_restore_remote_title">Restore from another device</string>
     <!-- Translators: Description of the remote restore process. -->
-    <string name="settings_restore_remote_description">On any device with a browser on the same Wi-Fi — a phone, a computer or another TV — scan the QR, or open the address and enter the PIN; then choose your SkMate IPTV backup file and send it. You then pick what to restore here.</string>
     <!-- Translators: Button to retry after a failure. -->
     <string name="settings_try_again">Try again</string>
     <!-- Translators: Button to restart the companion server with a new PIN. -->
@@ -1152,7 +1151,6 @@
     <!-- Translators: Screen title for the remote download companion screen. -->
     <string name="settings_download_remote_title">Download on another device</string>
     <!-- Translators: Description of the remote backup download process. -->
-    <string name="settings_download_remote_description">On any device with a browser on the same Wi-Fi — a phone, a computer or another TV — scan the QR, or open the address and enter the PIN; then download your backup file to keep it safe.</string>
     <!-- Translators: Loading status shown while preparing a backup file. -->
     <string name="settings_preparing_backup">Preparing backup…</string>
     <!-- Translators: Description of the UI Zoom range. 'min' and 'max' are percentages. -->

@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import kotlinx.coroutines.Dispatchers
@@ -37,6 +38,7 @@ import tv.own.owntv.core.companion.CompanionController
 import tv.own.owntv.core.companion.PlaylistInput
 import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.features.mobile.kit.FeelOnce
+import tv.own.owntv.features.mobile.kit.FormWidth
 import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.kit.MobileArtwork
 import tv.own.owntv.features.mobile.kit.MobileButton
@@ -78,7 +80,7 @@ internal fun MobileAddPlaylist(import: PlaylistImport, onDone: () -> Unit, onBac
     val form = draft
     // A swipe must not stop a playlist that is loading, and between the steps the page itself stays.
     val idle = view == ImportView.Idle
-    MobileFullPage(stringResource(R.string.setup_add_playlist), back, swipes = idle, slides = idle && form == null) {
+    MobileFullPage(stringResource(R.string.setup_add_playlist), back, swipes = idle, slides = idle && form == null, widest = if (form == null) Dp.Unspecified else FormWidth) {
         when (view) {
             is ImportView.Running -> ImportRunning(view, onBackground, back)
             is ImportView.Done -> ImportDone(view, onDone)

@@ -7,7 +7,7 @@
 
 <h1 align="center">SkMate IPTV</h1>
 
-<p align="center"><b>A free, open-source IPTV player for TVs and phones.</b> Android TV, Google TV, Fire TV, Android phones and tablets. Windows and Linux are coming.<br> For Samsung and LG TVs: <a href="https://github.com/swensi17/skmate-tv">SkMate for Smart TV</a>.<br>
+<p align="center"><b>A free, open-source IPTV player for TVs and phones.</b> Android TV, Google TV, Fire TV, Android phones and tablets. Windows and Linux computers.<br> For Samsung and LG TVs: <a href="https://github.com/swensi17/skmate-tv">SkMate for Smart TV</a>.<br>
 M3U and Xtream Codes, TV guide (EPG), catch-up, profiles — works with a remote or by touch, no ads, no accounts.</p>
 
 <p align="center">
@@ -26,7 +26,7 @@ M3U and Xtream Codes, TV guide (EPG), catch-up, profiles — works with a remote
     </td>
     <td align="center" valign="top" width="33%">
       <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk"><img alt="Download for phones and tablets" src="../brand/telegram/button-phone.svg" width="150"></a><br>
-      <sub>Phones and tablets, Android 7.0+<br>APK, alpha</sub>
+      <sub>App for phones<br>and tablets, APK</sub>
     </td>
     <td align="center" valign="top" width="33%">
       <a href="https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt"><img alt="Download for Samsung" src="../brand/telegram/button-samsung.svg" width="150"></a><br>
@@ -39,12 +39,12 @@ M3U and Xtream Codes, TV guide (EPG), catch-up, profiles — works with a remote
       <sub>LG (webOS)<br>.ipk</sub>
     </td>
     <td align="center" valign="top" width="33%">
-      <img alt="Windows, coming soon" src="../brand/telegram/button-windows.svg" width="150"><br>
-      <sub>Windows<br>beta in the works</sub>
+      <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-windows.exe"><img alt="Download for Windows" src="../brand/telegram/button-windows.svg" width="150"></a><br>
+      <sub>Windows 10 and 11<br>.exe</sub>
     </td>
     <td align="center" valign="top" width="33%">
-      <img alt="Linux, coming soon" src="../brand/telegram/button-linux.svg" width="150"><br>
-      <sub>Linux<br>beta in the works</sub>
+      <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-linux.AppImage"><img alt="Download for Linux" src="../brand/telegram/button-linux.svg" width="150"></a><br>
+      <sub>Linux<br>.AppImage</sub>
     </td>
   </tr>
 </table>
@@ -93,9 +93,19 @@ Android TV, Google TV, Fire TV, Samsung and LG. Channels, programme and picture 
 </table>
 <p align="center"><sub>Top row with the programme column, bottom row without it. Taken from the Samsung and LG version</sub></p>
 
+<table align="center">
+  <tr><th colspan="3">SkMate Lite</th></tr>
+<tr>
+<td align="center" valign="top" width="33%"><a href="../screenshots/lite-spisok.jpg"><img src="../screenshots/lite-spisok.jpg" alt="SkMate Lite: Channel list"></a><br><sub>Channel list</sub></td>
+<td align="center" valign="top" width="33%"><a href="../screenshots/lite-papki.jpg"><img src="../screenshots/lite-papki.jpg" alt="SkMate Lite: Folders"></a><br><sub>Folders</sub></td>
+<td align="center" valign="top" width="33%"><a href="../screenshots/lite-pleer.jpg"><img src="../screenshots/lite-pleer.jpg" alt="SkMate Lite: Full-screen channel"></a><br><sub>Full-screen channel</sub></td>
+</tr>
+</table>
+<p align="center"><sub>A second look for the app: lists open over the video. <a href="#skmate-lite">More about SkMate Lite</a></sub></p>
+
 ### Phone and tablet
 
-Large buttons, swipes and a mini window. A tablet shows the list and the video side by side.
+Large buttons, swipes and a mini window. A tablet shows the list and the video on one screen.
 
 <table align="center">
 <tr>
@@ -115,7 +125,7 @@ Large buttons, swipes and a mini window. A tablet shows the list and the video s
 
 ### Windows and Linux
 
-A desktop version with the same screens: channels, guide, catch-up, search. It works with a mouse and keyboard in a window of any size. <b>The beta is in the works, there is nothing to download yet.</b> We will announce it in <a href="https://t.me/skmates">@skmates</a>.
+A desktop version with the same screens: channels, guide, catch-up, search. It works with a mouse and keyboard in a window of any size. Download: <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-windows.exe">Windows</a>, <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-linux.AppImage">Linux</a>.
 
 <p align="center"><b>Windows</b></p>
 
@@ -151,11 +161,30 @@ A desktop version with the same screens: channels, guide, catch-up, search. It w
 
 <p align="center"><sub>The phone and desktop pictures show made-up channels and cropped frames from Sintel, © Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. SkMate comes with no channels.</sub></p>
 
+### SkMate Lite
+
+A light look for the TV: the video fills the screen and lists open over it. OK opens the channels, left the folders, right the programme. It has the guide, catch-up, search, favourites and its own colours. Works on Android TV, Samsung and LG. Turn it on in the settings under Design.
+
+<table align="center">
+<tr>
+<td align="center" valign="top" width="50%"><a href="../screenshots/lite-spisok.jpg"><img src="../screenshots/lite-spisok.jpg" alt="SkMate Lite: Channel list"></a><br><sub>Channel list</sub></td>
+<td align="center" valign="top" width="50%"><a href="../screenshots/lite-papki.jpg"><img src="../screenshots/lite-papki.jpg" alt="SkMate Lite: Folders"></a><br><sub>Folders</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><a href="../screenshots/lite-programma.jpg"><img src="../screenshots/lite-programma.jpg" alt="SkMate Lite: Channel programme"></a><br><sub>Channel programme</sub></td>
+<td align="center" valign="top" width="50%"><a href="../screenshots/lite-telegid.jpg"><img src="../screenshots/lite-telegid.jpg" alt="SkMate Lite: Guide"></a><br><sub>Guide</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><a href="../screenshots/lite-nastroiki.jpg"><img src="../screenshots/lite-nastroiki.jpg" alt="SkMate Lite: Settings"></a><br><sub>Settings</sub></td>
+<td align="center" valign="top" width="50%"><a href="../screenshots/lite-pleer.jpg"><img src="../screenshots/lite-pleer.jpg" alt="SkMate Lite: Full-screen channel"></a><br><sub>Full-screen channel</sub></td>
+</tr>
+</table>
+
 <br>
 
-<h2 align="center">SkMate in Media Station X (beta)</h2>
+<h2 align="center">SkMate in Media Station X</h2>
 
-<p align="center"><a href="../msx/README.en.md"><img src="../msx/skmate-msx.gif" alt="SkMate IPTV in Media Station X" width="800"></a><br><sub>New: SkMate in Media Station X (beta) on any TV, no files to install. Address <code>skmate.uz</code>, <a href="../msx/README.en.md">setup</a></sub></p>
+<p align="center"><a href="../msx/README.en.md"><img src="../msx/skmate-msx.gif" alt="SkMate IPTV in Media Station X" width="800"></a><br><sub>New: SkMate in Media Station X on any TV, no files to install. Address <code>skmate.uz</code>, <a href="../msx/README.en.md">setup</a></sub></p>
 
 <p align="center"><b>Setup in Media Station X</b></p>
 <table align="center"><tr><td align="center"><img src="../msx/step-1.jpg" width="400"><br><sub>1. Settings, Start Parameter, Setup</sub></td><td align="center"><img src="../msx/step-2.jpg" width="400"><br><sub>2. Enter skmate.uz</sub></td></tr><tr><td align="center"><img src="../msx/step-3.jpg" width="400"><br><sub>3. MSX finds SkMate IPTV, press Yes</sub></td><td align="center"><img src="../msx/step-4.jpg" width="400"><br><sub>4. The skmate tile in the menu</sub></td></tr></table>
@@ -237,7 +266,7 @@ What is verified and how: [COMPARISON.md](../COMPARISON.md).
 
 **How is SkMate different from other IPTV players?** Free, no ads, open source. Runs on Android TV, Google TV and Fire TV.
 **Does it include channels?** No. It is only a player: you add your own M3U, Xtream Codes or Stalker source.
-**Can I use it without installing files?** Yes, through Media Station X (beta): in MSX open Settings, Start Parameter, Setup and enter `skmate.uz`. Details and video: [docs/msx](../msx/README.en.md).
+**Can I use it without installing files?** Yes, through Media Station X: in MSX open Settings, Start Parameter, Setup and enter `skmate.uz`. Details and video: [docs/msx](../msx/README.en.md).
 **How do I add a playlist without typing with the remote?** Scan the QR code on the TV with your phone; both must be on the same Wi-Fi.
 **It says "App not installed"?** On a phone or tablet use the [phone APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk): many newer models only take 64-bit apps. If SkMate from another source is already there, uninstall it first; playlists have to be added again. Android 7.0 or newer is required.
 
@@ -300,13 +329,13 @@ What is verified and how: [COMPARISON.md](../COMPARISON.md).
 | Device | System | File |
 |---|---|---|
 | Android TV and Google TV sets and boxes | Android 7.0+ | [APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
-| Phones and tablets (alpha) | Android 7.0+, 64-bit | [phone APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk) |
+| Phones and tablets | Android 7.0+, 64-bit | [phone APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk) |
 | Amazon Fire TV | Fire OS 6+ | [the same APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
 | Samsung Smart TV | Tizen 2.4+ (2016 models and newer) | [.wgt](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt) |
 | LG Smart TV | webOS 1.0+ | [.ipk](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk) |
-| Windows 10 and 11 | beta in the works | not yet |
-| Linux | beta in the works | not yet |
-| Any TV with Media Station X (beta) | Tizen, webOS, Android TV, Apple TV, VIDAA and more | address `skmate.uz`, [setup](../msx/README.en.md) |
+| Windows PC | Windows 10 and 11 | [.exe](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-windows.exe) |
+| Linux PC | Ubuntu 24.04, Debian 13, Fedora 40 or newer | [.AppImage](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-linux.AppImage) |
+| Any TV with Media Station X | Tizen, webOS, Android TV, Apple TV, VIDAA and more | address `skmate.uz`, [setup](../msx/README.en.md) |
 
 
 Samsung and LG builds: [swensi17/skmate-tv](https://github.com/swensi17/skmate-tv). News: [@skmates channel](https://t.me/skmates), questions: [@skmatetv chat](https://t.me/skmatetv).
@@ -319,7 +348,7 @@ Samsung and LG builds: [swensi17/skmate-tv](https://github.com/swensi17/skmate-t
 3. Allow installs from that source and install the APK.
 4. Add a playlist in the app or from your phone via QR code.
 
-Phones and tablets (alpha) have a file of their own: **https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk**
+Phones and tablets have a file of their own: **https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk**
 
 Runs on Android TV / Google TV 7.0+, Fire TV and Android set-top boxes (arm64-v8a, armeabi-v7a).
 

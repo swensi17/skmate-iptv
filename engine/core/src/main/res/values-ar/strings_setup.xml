@@ -5,7 +5,6 @@
     <string name="setup_from_device">محلي</string>
     <string name="setup_from_phone">عن بُعد</string>
     <string name="setup_send_from_phone">الإرسال من جهاز آخر</string>
-    <string name="setup_phone_background_description">على أي جهاز فيه متصفح على شبكة Wi-Fi نفسها — هاتف أو حاسوب أو تلفاز آخر — امسح رمز QR (أو افتح العنوان وأدخل رمز PIN) وأرسل صورة. ستصبح الخلفية فورًا.</string>
     <string name="setup_opening_server">جارٍ فتح الخادم…</string>
     <string name="setup_enter_pin_browser">أدخل PIN هذا في المتصفح</string>
     <string name="setup_open_url">أو افتح عنوان URL هذا</string>
@@ -99,7 +98,6 @@
     <string name="setup_continue">متابعة</string>
     <string name="setup_import_failed">فشل الاستيراد</string>
     <string name="setup_try_again_caps">إعادة المحاولة</string>
-    <string name="setup_opening">جارٍ الفتح…</string>
     <string name="setup_add_source">إضافة مصدر</string>
     <string name="setup_edit_source">تعديل المصدر</string>
     <string name="setup_edit_source_description">حدّث تفاصيل هذا المصدر، أو غيّر إعداد التحديث التلقائي الخاص به.</string>
@@ -162,7 +160,7 @@
     <string name="setup_mag254">MAG254</string>
     <string name="setup_mag270">MAG270</string>
     <string name="setup_mag420">MAG420</string>
-    <string name="companion_pin_page_title">SkMate IPTV — إدخال PIN</string>
+    <string name="companion_pin_page_title">إدخال PIN</string>
     <string name="companion_pin_heading">أدخل PIN</string>
     <string name="companion_pin_description">اكتب PIN المكوّن من 6 أرقام والظاهر على تلفازك للمتابعة.</string>
     <string name="companion_pin_placeholder">••••••</string>
@@ -177,14 +175,13 @@
     <string name="companion_open_subtitles_description">سجّل الدخول إلى OpenSubtitles من أجل تلفزيونك. أضف بيانات API الخاصة بك أدناه فقط إن كانت لديك.</string>
     <string name="companion_service_config_sent">بيانات الاتصال في انتظارك على التلفزيون الآن. راجعها واحفظها هناك.</string>
     <string name="companion_service_config_again">إرسال بيانات اتصال مختلفة</string>
-    <string name="companion_add_page_title">SkMate IPTV — إضافة مصدر</string>
+    <string name="companion_add_page_title">إضافة مصدر</string>
     <string name="companion_add_heading">إضافة مصدر</string>
-    <string name="companion_add_description">أدخل بيانات مصدر واحد واضغط على «إرسال». سيظهر على التلفاز — وعندما تصبح جاهزًا، أمسك جهاز التحكم عن بُعد واضغط هناك على «بدء الاستيراد».</string>
     <string name="companion_default_playlist">قائمة التشغيل الافتراضية</string>
     <string name="companion_send_to_tv">إرسال إلى التلفاز</string>
     <string name="companion_sync_xtream_hint">ما المطلوب مزامنته — «الآن» يستورد أولًا، و«لاحقًا» يزامن في الخلفية، أما «إيقاف» فلا يجلب المحتوى مطلقًا.</string>
     <string name="companion_sync_stalker_hint">ما المطلوب مزامنته — الإعداد الافتراضي للبث المباشر هو «الآن»، وللأفلام والمسلسلات «لاحقًا» (VOD في Stalker بطيء).</string>
-    <string name="companion_saved_page_title">SkMate IPTV — تم الإرسال</string>
+    <string name="companion_saved_page_title">تم الإرسال</string>
     <string name="companion_saved_heading">تم الإرسال إلى تلفازك ✓</string>
     <string name="companion_saved_source_body">أصبح <xliff:g id="name">%1$s</xliff:g> الآن على شاشة إضافة مصدر في التلفاز. تحقّق من التفاصيل هناك واضغط على «بدء الاستيراد» باستخدام جهاز التحكم عن بُعد.</string>
     <string name="companion_saved_send_another">إرسال مصدر آخر</string>
@@ -192,9 +189,8 @@
     <string name="companion_saved_backup_link">إرسال ملف مختلف</string>
     <string name="companion_saved_image_body">أصبحت صورتك الآن خلفية التلفاز.</string>
     <string name="companion_saved_image_link">إرسال صورة مختلفة</string>
-    <string name="companion_backup_page_title">SkMate IPTV — استعادة نسخة احتياطية</string>
+    <string name="companion_backup_page_title">استعادة نسخة احتياطية</string>
     <string name="companion_backup_heading">استعادة نسخة احتياطية</string>
-    <string name="companion_backup_description">اختر ملف نسخة احتياطية من SkMate IPTV (بامتداد .own أو ملف .json أقدم) واضغط على «إرسال». سيُنقل إلى التلفاز — أمسك جهاز التحكم عن بُعد واختر هناك ما تريد استعادته.</string>
     <string name="companion_backup_file">ملف النسخة الاحتياطية</string>
     <string name="companion_choose_backup">يُرجى اختيار ملف نسخة احتياطية أولًا.</string>
     <string name="companion_playlist_file">أو حمِّل ملف قائمة تشغيل</string>
@@ -203,15 +199,13 @@
     <string name="companion_upload_failed">فشل التحميل (HTTP <xliff:g id="status">%1$d</xliff:g>). تحقّق من PIN وحاول مجددًا.</string>
     <string name="companion_could_not_reach">تعذّر الوصول إلى التلفاز. ابقَ متصلًا بشبكة Wi-Fi نفسها وحاول مجددًا.</string>
     <string name="companion_could_not_read">تعذّرت قراءة هذا الملف.</string>
-    <string name="companion_image_page_title">SkMate IPTV — صورة الخلفية</string>
+    <string name="companion_image_page_title">صورة الخلفية</string>
     <string name="companion_image_heading">إرسال صورة خلفية</string>
-    <string name="companion_image_description">اختر صورة (JPG أو PNG أو WebP) واضغط على «إرسال». ستصبح صورة الخلفية خلف واجهة التلفاز.</string>
     <string name="companion_image_file">ملف الصورة</string>
     <string name="companion_choose_image">يُرجى اختيار صورة أولًا.</string>
     <string name="companion_image_too_large">هذه الصورة كبيرة جدًا (الحد الأقصى 25 MB).</string>
-    <string name="companion_download_page_title">SkMate IPTV — تنزيل نسخة احتياطية</string>
+    <string name="companion_download_page_title">تنزيل نسخة احتياطية</string>
     <string name="companion_download_heading">تنزيل نسختك الاحتياطية</string>
-    <string name="companion_download_description">أعدّ تلفزيونك ملف نسخة احتياطية من SkMate IPTV. اضغط على الزر لحفظه على هذا الجهاز (owntv-backup.own). احتفظ به في مكان آمن — يمكنك الاستعادة منه لاحقًا.</string>
     <string name="companion_download_backup">تنزيل النسخة الاحتياطية</string>
     <string name="companion_error_bad_request">طلب غير صالح</string>
     <string name="companion_error_body_too_large">محتوى الطلب كبير جدًا.</string>
@@ -291,7 +285,6 @@
     <string name="sync_error_rate_limited">طلبات كثيرة جدًا على هذا الخادم. يطلب المحاولة لاحقًا.</string>
     <string name="setup_error_secure">تعذّر الاتصال الآمن بالخادم. تحقق من التاريخ والوقت على هذا الجهاز</string>
     <string name="remote_lan_scan">صِل الهاتف بشبكة Wi-Fi نفسها التي يتصل بها هذا الجهاز وامسح الرمز. لا حاجة إلى الإنترنت.</string>
-    <string name="remote_lan_by_hand">لا توجد كاميرا؟ افتح <xliff:g id="address">%1$s</xliff:g> وأدخل رقم PIN ‏<xliff:g id="pin">%2$s</xliff:g></string>
     <string name="remote_lan_expired">انتهت صلاحية الرمز. احصل على رمز جديد.</string>
     <string name="remote_other_network">الهاتف على شبكة أخرى</string>
     <string name="remote_same_network">الهاتف على الشبكة نفسها</string>

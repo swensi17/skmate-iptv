@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -38,6 +39,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
@@ -121,11 +123,17 @@ internal fun MobileSwitch(on: Boolean) {
     }
 }
 
+/**
+ * The height the app is laid out in, from its own layout. What the system reports for the window may stay at the small
+ * one after picture in picture, and the strip under the list with it.
+ */
+internal val LocalLaidOutHeight = compositionLocalOf<Dp?> { null }
+
 /** A window too low for the usual sizes: a phone on its side. */
 internal val lowWindow: Boolean
     @Composable
     @ReadOnlyComposable
-    get() = LocalWindowInfo.current.containerDpSize.height < 480.dp
+    get() = (LocalLaidOutHeight.current ?: LocalWindowInfo.current.containerDpSize.height) < 480.dp
 
 /** Nothing here, or it failed: a drawing and a sentence in the middle and, when there is one, what to do about it. */
 @Composable

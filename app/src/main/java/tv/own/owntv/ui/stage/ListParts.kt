@@ -25,7 +25,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
-/** The app's vertical list: a LazyColumn that at rest shows only whole rows ([restWhole]). */
+/** The app's vertical list: a LazyColumn that starts with a whole row, the next one peeking in below ([restWhole]). */
 @Suppress("FunctionNaming", "LongParameterList")
 @Composable
 fun ListColumn(
@@ -58,7 +58,7 @@ fun ListColumn(
     }
 }
 
-/** The app's vertical grid, whole rows of tiles only, as [ListColumn]. */
+/** The app's vertical grid, its edges as those of [ListColumn]. */
 @Suppress("FunctionNaming", "LongParameterList")
 @Composable
 fun ListGrid(
@@ -94,8 +94,8 @@ fun ListGrid(
 }
 
 /**
- * verticalScroll for a column whose rows and texts ([wholePart]) are, at rest, shown whole. [end]: how the column ends,
- * the column's arrangement as well; it brings the free edge over and under the rows with it.
+ * verticalScroll for a column whose rows and texts ([wholePart]) the top edge does not cut at rest. [end]: how the
+ * column ends, the column's arrangement as well; it brings the free edge over and under the rows with it.
  */
 @Composable
 internal fun Modifier.listScroll(state: ScrollState, end: ListEnd? = null): Modifier {

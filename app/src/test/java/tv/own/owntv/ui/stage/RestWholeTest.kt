@@ -11,8 +11,10 @@ class RestWholeTest {
         List(count) { Strip(first + it * (height + gap), first + it * (height + gap) + height) }
 
     @Test
-    fun `a row cut by the bottom edge is not drawn`() {
-        assertEquals(Strip(0f, 300f), wholeWindow(350f, rows(0f, 100f, 4)))
+    fun `a row cut by the bottom edge shows that the list goes on`() {
+        assertEquals(Strip(0f, 350f), wholeWindow(350f, rows(0f, 100f, 4), sliver = 12f))
+        val thin = wholeWindow(310f, rows(0f, 100f, 4), sliver = 12f)
+        assertEquals("a thin strip of one says nothing", Strip(0f, 300f), thin)
     }
 
     @Test
@@ -23,7 +25,7 @@ class RestWholeTest {
 
     @Test
     fun `a row cut by the top edge is not drawn either`() {
-        assertEquals(Strip(60f, 360f), wholeWindow(400f, rows(-40f, 100f, 5)))
+        assertEquals(Strip(60f, 400f), wholeWindow(400f, rows(-40f, 100f, 5)))
     }
 
     @Test
@@ -38,34 +40,34 @@ class RestWholeTest {
     }
 
     @Test
-    fun `beside a cut card the shorter one goes with it`() {
+    fun `cards of different heights are drawn to the edge`() {
         val cards = listOf(Strip(0f, 100f), Strip(250f, 400f), Strip(200f, 300f))
-        assertEquals(Strip(0f, 200f), wholeWindow(350f, cards))
+        assertEquals(Strip(0f, 350f), wholeWindow(350f, cards))
     }
 
     @Test
-    fun `beside a picture a cut title waits even when no other line is whole`() {
-        val title = listOf(Strip(320f, 370f))
-        assertEquals(Strip(0f, 320f), wholeWindow(350f, title, alone = false))
+    fun `beside a picture a title cut by the top edge waits even when no other line is whole`() {
+        val title = listOf(Strip(-20f, 30f))
+        assertEquals(Strip(30f, 350f), wholeWindow(350f, title, alone = false))
         assertEquals("the only rows there are stay", Strip(0f, 350f), wholeWindow(350f, title))
     }
 
     @Test
     fun `a moving list keeps the edges it rested in`() {
         val rested = wholeWindow(790f, rows(-40f, 100f, 9))
-        assertEquals(Strip(60f, 760f), rested)
+        assertEquals(Strip(60f, 790f), rested)
         assertEquals("a held key brings no extra row in", rested, movingWindow(790f, rested))
     }
 
     @Test
     fun `a moving list of large cards is drawn whole`() {
-        val rested = wholeWindow(900f, rows(0f, 500f, 2))
-        assertEquals(Strip(0f, 500f), rested)
+        val rested = wholeWindow(900f, rows(-300f, 500f, 3))
+        assertEquals(Strip(200f, 900f), rested)
         assertEquals(Strip(0f, 900f), movingWindow(900f, rested))
         assertEquals("nothing known yet", Strip(0f, 900f), movingWindow(900f, null))
     }
 
-    /** Every vertical list goes through the parts that show whole rows, so a new screen cannot bring a cut row back. */
+    /** Every vertical list goes through the same parts, so that they all begin and end alike. */
     @Test
     fun `no screen has a plain vertical list`() {
         val root = File("src/main/java/tv/own/owntv")

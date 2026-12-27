@@ -1,4 +1,4 @@
-# SkMate IPTV in Media Station X (beta)
+# SkMate IPTV in Media Station X
 
 [Русский](README.md)
 
@@ -34,7 +34,6 @@ You enter the address once. After that MSX opens the SkMate menu on every start.
 
 ## Notes
 
-- MSX support is in beta. On some devices the interface may be slower than the standalone app; each release improves it.
 - If your TV can install files, the standalone app is faster: [Android TV, Google TV, Fire TV](https://github.com/swensi17/skmate-iptv/releases/latest), [Samsung and LG](https://github.com/swensi17/skmate-tv/releases/latest).
 
 ## Contact
