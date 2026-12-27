@@ -1,5 +1,5 @@
 import http.server, socketserver, time, os, re
-T0=time.time(); LEN=60.0
+T0=time.time(); LEN=float(os.environ.get('LEN','60'))
 DUD={}; NULL=bytes([0x47,0x1f,0xff,0x10])+bytes([255])*184
 class H(http.server.BaseHTTPRequestHandler):
     def log_message(self,*a): pass
