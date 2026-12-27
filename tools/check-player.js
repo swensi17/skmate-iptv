@@ -17,6 +17,8 @@
   const KEYS = { ArrowDown: 40, ArrowUp: 38, Enter: 13, Escape: 27, PageUp: 33, PageDown: 34 };
   const key = (k) => { for (const t of ["keydown", "keyup"]) { const e = new KeyboardEvent(t, { key: k, code: k, bubbles: true, cancelable: true }); Object.defineProperty(e, "keyCode", { get: () => KEYS[k] ?? k.charCodeAt(0) }); (document.activeElement || document.body).dispatchEvent(e); } };
   const ready = (from, ms = 8000) => till(() => events.find((e) => e.is === "ready" && e.t >= from), ms);
+  /** Из окна на весь экран и обратно канал идёт дальше, поток открывать заново незачем: хватает того, что картинка на месте. */
+  const goesOn = (from, ms = 8000) => till(() => events.find((e) => e.is === "ready" && e.t >= from) || (Date.now() - from > 700 && seen() && webapis.avplay.getState() === "PLAYING"), ms);
   /** Часы идут: картинка не стоит. */
   const moves = async () => { const a = webapis.avplay.getCurrentTime(); await sleep(1500); return webapis.avplay.getCurrentTime() > a; };
   const seen = () => document.documentElement.classList.contains("video-on");
@@ -37,7 +39,7 @@
     await sleep(500);
     from = Date.now();
     await back();
-    return ready(from);
+    return goesOn(from);
   };
   const inList = () => document.activeElement?.classList.contains("lrow");
   // В узком окне курсор после возврата нигде: ставим его на канал сами.
@@ -57,7 +59,7 @@
 
       from = Date.now();
       enter();
-      must("канал во весь экран", await ready(from));
+      must("канал во весь экран", await goesOn(from) && await till(() => !document.querySelector(".lrow") || document.querySelector(".player"), 3000));
       await sleep(1500);
       window.skmateMpv.setVolume(80);
       await sleep(300);
@@ -110,7 +112,7 @@
       ok("и следующий тоже", await ready(from));
       from = Date.now();
       await back();
-      ok("рядом со списком после полного экрана", await ready(from) && await till(seen, 3000));
+      ok("рядом со списком после полного экрана", await goesOn(from) && await till(seen, 3000));
       await sleep(800);
       for (let i = 0; i < 12; i++) { key("ArrowDown"); await sleep(60); }
       await sleep(2500); // в широком окне предпросмотр ушёл за курсором, в узком играет прежний канал
@@ -146,7 +148,7 @@
 
       from = Date.now();
       enter();
-      must("канал во весь экран", await ready(from));
+      must("канал во весь экран", await goesOn(from) && await till(() => !document.querySelector(".lrow") || document.querySelector(".player"), 3000));
       await sleep(1200);
       await ctl("reset");
       for (const [w, h] of [[1000, 700], [1500, 640], [1280, 720]]) {

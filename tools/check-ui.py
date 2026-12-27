@@ -224,11 +224,12 @@ def wizard():
 def opened():
     js("setTimeout(() => location.reload(), 50); 1"); time.sleep(2); wizard(); time.sleep(2)
 def bottom(what):
-    """Под последней строкой списка нет пустой полосы."""
+    """Под последней строкой списка нет пустой полосы: экраны сами оставляют там 8 точек."""
     gap = js("(() => { const v = document.querySelector('.home-rows .vlist'); return v ? innerHeight - v.getBoundingClientRect().bottom : 999; })()")
-    say(-1 <= gap <= 6, f"список каналов до низа окна, {what}", f"осталось {gap:.1f}")
+    say(-1 <= gap <= 12 * max(1, js("innerHeight") / 972), f"список каналов до низа окна, {what}", f"осталось {gap:.1f}")
 def rail(where):
-    move(.004, .5); time.sleep(.45); return click(f'[data-focus="nav-{where}"]')
+    move(.01, .5); time.sleep(.45) # у самого края Linux берёт мышь себе, менять размер окна
+    return click(f'[data-focus="nav-{where}"]')
 def leave(k="Escape"):
     """Первое «назад» может убрать только плашку поверх картинки, как на пульте."""
     for n in (1, 2):
@@ -354,7 +355,7 @@ try:
         until("!T.where('.tb-tile')", 15); a = js("T.player()"); before = len(seen); key("Down"); time.sleep(1.5); say(len(seen) > before, "стрелка меняет канал")
         time.sleep(1); before = len(seen); key("1"); key("2"); time.sleep(.2); shot("cifry", .1); time.sleep(4); say(any("/12.ts" in s for s in seen[before:]), "цифры включают канал", str(seen[before:])); n = leave("BackSpace")
         say(n > 0, "Backspace выходит к списку", f"нажатий {n}"); time.sleep(3); shot("kartinka-u-spiska")
-        play("Канал 3 "); time.sleep(3); move(.5, .4); until("!!T.where('.tb-tile')", 3); move(.52, .42)
+        play("Канал 10 "); time.sleep(3); move(.5, .4); until("!!T.where('.tb-tile')", 3); move(.52, .42)
         say(js("!!T.where('.tr-wrap') && !!T.where('.tb-tiles')"), "недавние каналы и кнопки видны вместе"); shot("pleer-nazad", .3)
         click('[data-focus="tb-back"]'); say(bool(until("!T.player()", 5)), "Назад в нижнем ряду выходит к списку"); stop()
     elif part == "okno":

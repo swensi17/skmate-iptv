@@ -80,10 +80,12 @@
     await click("pl-add-open"); await until("выбор файла", () => at("pl-ch-file"));
     // Настоящее окно выбора: Enter и путь вводит check-data.py, странице браузер открыть его без нажатия не даёт.
     at("pl-ch-file").focus(); mark("pick");
-    const got = await until("файл через окно выбора", () => lists().length === 3, 40000).catch((e) => { mark("bad", e.message); return false; });
+    const got = await until("файл через окно выбора", () => at("entry-field"), 40000).catch((e) => { mark("bad", e.message); return false; });
     const input = document.querySelector('input[type="file"]'), put = new DataTransfer();
     put.items.add(new File([`#EXTM3U\n#EXTINF:-1 group-title="Свои",Из файла 1\n${B}/live/f1.ts\n#EXTINF:-1,Из файла 2\n${B}/live/f2.ts\n`], "Мой список.m3u8"));
     if (!got) { input.files = put.files; input.dispatchEvent(new Event("change", { bubbles: true })); }
+    // Программа спрашивает название, в поле уже имя файла: хватает Готово.
+    const named = (await until("название плейлиста", () => at("entry-field"))).value; await click("entry-done"); mark("named", named);
     await until("файл в списке", () => lists().length === 3 && !at("pl-ch-file")); await shot("file");
     await home();
     await until("каналы из файла", () => row("Из файла 1")); mark("file", text().slice(0, 160));
