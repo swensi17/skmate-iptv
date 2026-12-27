@@ -556,6 +556,9 @@
     <string name="mobile_dock">Video ved siden af listen</string>
     <string name="mobile_dock_line">Kanalerne bliver synlige, mens du ser</string>
     <string name="mobile_dock_empty">Vælg en kanal, den afspilles her</string>
+    <string name="mobile_group_hide">Skjul gruppe</string>
+    <string name="mobile_groups_hide_all">Skjul alle</string>
+    <string name="mobile_groups_show_all">Vis alle</string>
     <string name="mobile_gestures">Bevægelser</string>
     <string name="mobile_gesture_tap">Ét tryk</string>
     <string name="mobile_gesture_double">Dobbelttryk</string>

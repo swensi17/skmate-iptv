@@ -1,49 +1,50 @@
 package tv.own.owntv.di
 
-import tv.own.owntv.features.sports.SportsPlayback
-import tv.own.owntv.features.sports.SportsSettingsViewModel
-import tv.own.owntv.features.sports.SportsViewModel
-import tv.own.owntv.features.update.VersionsViewModel
-import org.koin.core.module.dsl.viewModel
+import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.singleOf
-import tv.own.owntv.features.movies.CinemaCatalog
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
-import tv.own.owntv.features.more.MoreCountsViewModel
-import tv.own.owntv.features.shell.RailCountsViewModel
 import org.koin.dsl.module
-import tv.own.owntv.features.customize.CustomizeItemsViewModel
-import tv.own.owntv.features.customize.CustomizeViewModel
-import tv.own.owntv.features.recordings.EarlierDownloadsViewModel
-import tv.own.owntv.features.recordings.RecordingsViewModel
-import tv.own.owntv.features.epg.EpgViewModel
 import tv.own.owntv.core.content.SearchReader
 import tv.own.owntv.core.home.HomeFeedReader
 import tv.own.owntv.core.live.GuideReader
 import tv.own.owntv.core.live.LiveEpgReader
+import tv.own.owntv.features.customize.CustomizeItemsViewModel
+import tv.own.owntv.features.customize.CustomizeViewModel
+import tv.own.owntv.features.epg.EpgViewModel
 import tv.own.owntv.features.home.HomeViewModel
 import tv.own.owntv.features.live.LiveViewModel
+import tv.own.owntv.features.mobile.live.GroupsViewModel
+import tv.own.owntv.features.more.MoreCountsViewModel
+import tv.own.owntv.features.movies.CinemaCatalog
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.profiles.ProfileGateSessionViewModel
 import tv.own.owntv.features.profiles.ProfilesViewModel
+import tv.own.owntv.features.recordings.EarlierDownloadsViewModel
+import tv.own.owntv.features.recordings.RecordingsViewModel
+import tv.own.owntv.features.remote.OwnTelegramBot
+import tv.own.owntv.features.remote.RemoteCommands
+import tv.own.owntv.features.remote.TelegramRemote
 import tv.own.owntv.features.search.SearchViewModel
 import tv.own.owntv.features.series.SeriesViewModel
-import tv.own.owntv.features.settings.LocalSyncViewModel
 import tv.own.owntv.features.settings.BackupViewModel
 import tv.own.owntv.features.settings.ChannelNameCleanupViewModel
 import tv.own.owntv.features.settings.DeleteSubtitlesViewModel
 import tv.own.owntv.features.settings.EpgSourcesViewModel
 import tv.own.owntv.features.settings.HomeSettingsViewModel
 import tv.own.owntv.features.settings.LanguageSettingsViewModel
+import tv.own.owntv.features.settings.LocalSyncViewModel
 import tv.own.owntv.features.settings.OpenSubtitlesViewModel
 import tv.own.owntv.features.settings.SettingsViewModel
-import tv.own.owntv.features.remote.OwnTelegramBot
-import tv.own.owntv.features.remote.RemoteCommands
-import org.koin.android.ext.koin.androidContext
-import tv.own.owntv.features.remote.TelegramRemote
 import tv.own.owntv.features.setup.DisplaySizeViewModel
 import tv.own.owntv.features.setup.SetupViewModel
+import tv.own.owntv.features.shell.RailCountsViewModel
 import tv.own.owntv.features.shell.ShellViewModel
+import tv.own.owntv.features.sports.SportsPlayback
+import tv.own.owntv.features.sports.SportsSettingsViewModel
+import tv.own.owntv.features.sports.SportsViewModel
 import tv.own.owntv.features.subtitles.SubtitleSearchViewModel
+import tv.own.owntv.features.update.VersionsViewModel
 
 /**
  * Root Koin module. Each feature will contribute its own bindings as the app grows;
@@ -176,6 +177,7 @@ val appModule = module {
     viewModelOf(::RecordingsViewModel)
     viewModelOf(::EpgViewModel)
     viewModelOf(::CustomizeViewModel)
+    viewModelOf(::GroupsViewModel)
     viewModelOf(::CustomizeItemsViewModel)
     viewModelOf(::BackupViewModel)
     viewModelOf(::VersionsViewModel)

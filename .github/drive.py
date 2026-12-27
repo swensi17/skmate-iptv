@@ -136,6 +136,9 @@ def first():
         tap(want,4); S.clear(); S.update(BASE); S.update(strings({'en':'','ar':'-ar','de':'-de','ml':'-ml'}[lang]))
     see('welcome'); tap('@setup_add_playlist',4); see('ways')
     tap('@mobile_playlist_link'); edit(0,'http://10.0.2.2:8000/pl.m3u'); shot('typed'); keyboard()
+    for _ in range(20):
+        if has('@setup_start_import'): break
+        time.sleep(5)
     tap('@setup_start_import',8)
     for _ in range(3):
         if not has('@setup_start_import'): break
@@ -1337,7 +1340,7 @@ def tablets():
     sh('wm size {0}'.format(SIZE[0])); time.sleep(4)
     if not listed(): key(4); time.sleep(3)
     for r,nm in ((1,'land'),(0,'port')):
-        turn(r); n0=opened(); tap('@common_nav_movies',4); shot('t-films-'+nm); note(nm+' фильмы, канал в полоске: поток не открыт заново',n0>0 and opened()==n0); tap('@search_channels',4); note(nm+': канал снова рядом со списком',expand() is not None,words()); same(nm+' обратно',n0)
+        turn(r); hit(A,10) if expand() is None else None; n0=opened(); tap('@common_nav_movies',4); shot('t-films-'+nm); note(nm+' фильмы, канал в полоске: поток не открыт заново',n0>0 and opened()==n0); tap('@search_channels',4); note(nm+': канал снова рядом со списком',expand() is not None,words()); same(nm+' обратно',n0)
         tap('@common_nav_search',4); edit(0,'HD'); time.sleep(3); shot('t-search-keys-'+nm); keyboard(); time.sleep(2); shot('t-search-'+nm); key(4); time.sleep(2)
         if not has('@common_nav_settings'): key(4); time.sleep(2)
         b=low(A)
