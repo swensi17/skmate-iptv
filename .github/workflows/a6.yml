@@ -1,0 +1,65 @@
+name: Android 6
+on:
+  push:
+    branches: [ proverka-a6 ]
+concurrency: { group: android6, cancel-in-progress: true }
+permissions:
+  contents: read
+  actions: read
+jobs:
+  checks:
+    if: ${{ !contains(github.event.head_commit.message, 'apk=') && !contains(github.event.head_commit.message, 'сборка') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { part: [ engine, app, lint-app, lint-engine, lint-24, licences, style ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v6
+        if: matrix.part != 'style'
+      - run: |
+          chmod +x gradlew
+          case ${{ matrix.part }} in
+            engine) ./gradlew -p engine :core:testDebugUnitTest :player-core:testDebugUnitTest --continue;;
+            app) ./gradlew :app:testStandardDebugUnitTest --continue;;
+            lint-app) ./gradlew :app:lintStandardDebug -Pskmate.minSdk=23;;
+            lint-engine) ./gradlew -p engine :core:lintDebug :player-core:lintDebug -Pskmate.minSdk=23 --continue;;
+            lint-24) ./gradlew :app:lintStandardDebug && ./gradlew -p engine :core:lintDebug :player-core:lintDebug;;
+            licences) ./gradlew :app:licenseeAndroidStandardRelease && python3 tools/licenses/gen_third_party.py check;;
+            style) a=0; curl -fsSL -o ktlint https://github.com/pinterest/ktlint/releases/download/1.8.0/ktlint; curl -fsSL -o detekt.jar https://github.com/detekt/detekt/releases/download/v1.23.8/detekt-cli-1.23.8-all.jar; chmod +x ktlint; ./ktlint --baseline=config/lint/ktlint-baseline.xml "app/src/**/*.kt" "baselineprofile/src/**/*.kt" || a=1; java -jar detekt.jar --input app/src/main/java,app/src/test --baseline config/lint/detekt-baseline.xml --build-upon-default-config || a=1; python3 tools/i18n/check_hardcoded_strings.py verify --bootstrap || a=1; cd engine; python3 tools/i18n/check_hardcoded_strings.py verify --bootstrap || a=1; exit $a;;
+          esac
+      - if: always()
+        run: 'python3 .github/tv/lintout.py || true'
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with: { name: "reports-${{ matrix.part }}", path: "**/build/reports/**" }
+  apk:
+    if: ${{ !contains(github.event.head_commit.message, 'apk=') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { include: [ { n: new, t: X86_64Release, d: x86_64/release, s: 23, c: 20924, v: 2.9.24 }, { n: next, t: X86_64Release, d: x86_64/release, s: 23, c: 20925, v: 2.9.25 }, { n: arm6, t: StandardRelease, d: standard/release, s: 23, c: 20924, v: 2.9.24 }, { n: arm, t: StandardRelease, d: standard/release, s: 24, c: 20924, v: 2.9.24 } ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build
+        env:
+          VERSION_NAME: ${{ matrix.v }}
+          VERSION_CODE: ${{ matrix.c }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          SKMATE_TMDB_KEY: ${{ secrets.SKMATE_TMDB_KEY }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/r.ks"; export KEYSTORE_FILE="$RUNNER_TEMP/r.ks"
+          P=-Pskmate.minSdk=23; [ ${{ matrix.s }} = 24 ] && P=
+          chmod +x gradlew; ./gradlew -q :app:assemble${{ matrix.t }} $P
+          mkdir keep; cp app/build/outputs/apk/${{ matrix.d }}/*.apk keep/${{ matrix.n }}.apk; cp app/build/outputs/mapping/*/mapping.txt keep/ || true
+          rm -f "$RUNNER_TEMP/r.ks"; ls -l keep; BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n1)
+          $BT/aapt2 dump badging keep/${{ matrix.n }}.apk | grep -E "^package|dkVersion|native-code"
+          $BT/apksigner verify --verbose --min-sdk-version ${{ matrix.s }} --print-certs keep/${{ matrix.n }}.apk | grep -vi "warning" | grep -iE "verified|SHA-256 digest" ; $BT/apksigner verify --min-sdk-version 23 --max-sdk-version 23 keep/${{ matrix.n }}.apk && echo "ANDROID 6 TAKES THE SIGNATURE" || echo "android 6 refuses the signature"
+      - uses: actions/upload-artifact@v7
+        with: { name: "apk-${{ matrix.n }}", path: keep }
