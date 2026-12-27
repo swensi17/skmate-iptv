@@ -33,8 +33,6 @@ function archiveShort(n: number): string {
  */
 export const ChannelRow = memoRow(function ChannelRow(props: {
   channel: Channel; index: number; favorite: boolean;
-  /** In Favourites, which mixes the playlists: the row says which one the channel is from (#3455). */
-  showPlaylist?: boolean;
   onOpen: (c: Channel) => void; onFav: (c: Channel) => void; onFocus?: (c: Channel) => void;
   /** The channel on the screen now: marked with a play sign in the player's list. */
   playing?: boolean;
@@ -63,7 +61,8 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
   const { channel } = props;
   const { data, now } = useContext(GuideContext);
   const ui = useContext(UiContext);
-  const plMark = props.showPlaylist && ui.marks ? markOf(ui.marks, channel.id) : null;
+  // With every playlist shown at once each list mixes them: the row says which one the channel is from (#3455, #5676).
+  const plMark = ui.marks ? markOf(ui.marks, channel.id) : null;
   // Under a held ▲ ▼ the row is a skeleton: its number and name, a grey plate and a grey line (see runGate).
   const settled = useSettled();
   const { now: on, progress } = ui.program && settled ? data.nowNext(channel.id, now) : { now: null, progress: 0 };
@@ -140,6 +139,7 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
           <span class="ltile-logo"><ChannelLogo channel={channel} tile /></span>
           <Marquee class="ltile-name" text={channel.name} on={lit} />
           {on ? <Marquee class="ltile-prog" text={on.title} on={lit} /> : <span class="ltile-prog none">{" "}</span>}
+          {settled && plMark ? <span class="ltile-pl" style={{ color: plMark.color }}>{plMark.name}</span> : null}
           <span class="ltile-bar">{on ? <i style={{ width: `${(progress * 100).toFixed(1)}%` }} /> : null}</span>
           {props.previewing ? <span class="ltile-playing"><StageIcon name="pause_fill" size={22} /></span> : props.favorite ? <span class="ltile-fav"><StageIcon name="favorite_fill" size={18} /></span> : null}
         </button>
@@ -183,7 +183,7 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
             {props.favorite && !props.previewing ? <span class="lrow-fav"><StageIcon name="favorite_fill" size={22} /></span> : null}
           </span> : <span class="lrow-end" />}
           {settled && channel.catchupDays ? <DaysTag days={channel.catchupDays} /> : null}
-          {settled && plMark ? <PlaylistCorner mark={plMark} /> : null}
+          {settled && plMark ? <PlaylistCorner mark={plMark} on={lit} /> : null}
           <span class="mini-num">{props.number ?? props.index + 1}</span>
           {on ? <span class="mini-bar"><i style={{ width: `${(progress * 100).toFixed(1)}%` }} /></span> : null}
         </button>
@@ -207,7 +207,7 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
         {ui.numbers ? <span class="num">{props.index + 1}</span> : null}
         {ui.logos ? <ChannelLogo channel={channel} /> : null}
         <span class="grow two">
-          <span class="nm">{channel.name}</span>
+          <span class="nm">{channel.name}{plMark ? <span class="nm-pl" style={{ color: plMark.color }}>{plMark.name}</span> : null}</span>
           {on ? (
             <>
               <span class="prog"><Title text={on.title} /><span class="left"> · {leftLabel(on.stop, now)}</span></span>
@@ -243,12 +243,12 @@ const MARQUEE_DELAY_MS = 900;
 /**
  * Which playlist a row comes from (Android StagePlaylistCorner): the playlist's whole name in its colour and outline,
  * in the row's bottom-right corner, the same width on every row so the lines stop at one place; a longer name scrolls
- * on and on inside it.
+ * inside it on the focused row alone: a list full of them moving is too much for an old TV.
  */
-export function PlaylistCorner(p: { mark: { name: string; color: string } }) {
+export function PlaylistCorner(p: { mark: { name: string; color: string }; on: boolean }) {
   return (
     <span class="pl-corner" style={{ color: p.mark.color }}>
-      <Marquee class="pl-corner-t" text={p.mark.name} on />
+      <Marquee class="pl-corner-t" text={p.mark.name} on={p.on} />
     </span>
   );
 }

@@ -985,7 +985,7 @@ export function LiveView(p: Props) {
                 toTop={compact ? t("homeToTop") : undefined}
                 idOf={(c) => `ch-${c.id}`}
                 renderRow={(c, i) => (
-                  <ChannelRow variant="live" showPlaylist={group === FAV} onMove={startMove} canMove={canMove} moveOwn={moveOwn} channel={c} index={i} number={perGroup ? undefined : group === FAV ? favNumbers.get(c.id) : numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
+                  <ChannelRow variant="live" onMove={startMove} canMove={canMove} moveOwn={moveOwn} channel={c} index={i} number={perGroup ? undefined : group === FAV ? favNumbers.get(c.id) : numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
                     previewing={sidePane && playing === c.id} opened={shape && guideActive && (guideCh ?? preview)?.id === c.id} watched={watchedIds.has(c.id)}
                     onOpen={(ch) => okChannel(ch, !cols)} onFav={p.onFav} onFocus={onFocusChannel}
                     onSchedule={compact ? (ch) => { clearTimeout(timer.current); setGuideCh(ch); setGuideActive(true); } : undefined} />
