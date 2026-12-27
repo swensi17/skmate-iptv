@@ -10,7 +10,7 @@ def shot(n):
     i=cv2.imdecode(np.frombuffer(adb('exec-out','screencap -p',out=True),np.uint8),1)
     if i is not None: cv2.imwrite(f'{OUT}/{n}.jpg',cv2.resize(i,(960,540)),[1,80])
 def ver(): return sh(f'dumpsys package {P} | grep versionName').split('=')[-1].strip()
-def served(): return [l for l in open('up/hub.log').read().split('\n') if ' file ' in l]
+def served(): return [l for l in open('up/hub.log').read().split('\n') if ' file ' in l and 'SkMate' in l]
 def press(pat,secs=40):
     t=time.time()
     while time.time()-t<secs:
@@ -46,7 +46,7 @@ def same(a,b):
 def fresh():
     stop(); 
     if ver()!=FROM: adb('uninstall',P); adb('install',OLD); __import__('subprocess').run(['bash','.github/tv/tvpref.sh'])
-    u=sh(f'stat -c %u {D}'); sh(f'rm -rf {D}/*; tar -xf /data/local/tmp/base.tar -C /data/data; chown -R {u}:{u} {D}; restorecon -RF {D}; rm -f /data/local/tmp/fill')
+    u=sh(f'stat -c %u {D}'); sh(f'rm -rf {D}/*; tar -xf /data/local/tmp/base.tar -C /data/data; chown -R {u}:{u} {D}; restorecon -RF {D}; rm -f /data/local/tmp/fill {D}/files/update-answer.json')
     sh(f'appops set {P} REQUEST_INSTALL_PACKAGES allow'); sh('am force-stop com.google.android.packageinstaller; am force-stop com.android.packageinstaller')
 def accept():
     # the system's own window, then the new version
@@ -67,7 +67,7 @@ def card(): start(); r=press('^Обновить сейчас',60); return r
 def c_plain(): mode(); ok('plain: offered',card()); shot('plain-card'); ok('plain: downloaded',press('^Установить',90)); accept(); say('  asked for',served()[-1]); ok('plain: its own file',f'v{TO}-{OWN}.apk' in served()[-1]); after()
 def c_none():
     # a release without a file for Android 6
-    asks(); mode(no6=True); start(); r=see('^Обновить сейчас|^Не удалось',45); shot('none'); ok('none: nothing is offered and nothing is said',r is None and 'ask' in open('up/hub.log').read(),r); works('no file'); asks(); mode(no6=True,api=403); start(); r=see('^Обновить сейчас|^Не удалось',45); ok('none: nor by the pages',r is None,r)
+    asks(); mode(no6=True); start(); r=see('^Обновить сейчас|^Не удалось',45); shot('none'); ok('none: nothing is offered and nothing is said',r is None and 'ask' in open('up/hub.log').read(),r); works('no file'); stop(); asks(); mode(no6=True,api=403); start(); r=see('^Обновить сейчас|^Не удалось',45); ok('none: nor by the pages',r is None and 'refused 403' in open('up/hub.log').read(),r)
 def c_cut():
     mode(cut=.4); card(); t=see('Не удалось скачать|интернет',90); shot('cut-failed'); ok('cut: says so',t is not None,t); works('after the cut'); n=len(served())
     mode(); ok('cut: try again',press('^Попробовать ещё раз')); time.sleep(3); accept() or (press('^Установить',60) and accept()); s=served()[n:]; ok('cut: goes on, not anew',any(' from 0 ' not in x for x in s),s); after()

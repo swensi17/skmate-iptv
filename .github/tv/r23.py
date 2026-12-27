@@ -649,13 +649,16 @@ def six():
         time.sleep(10)
     say('engine after',i*10,'s',e); ok('VLC has come over https','libvlcjni.so' in e)
     for choice in ('VLC','SYSTEM'):
-        player(choice); adb('logcat','-c'); m=len(srv()); full(); time.sleep(4); o=opens(m); shot('six-'+choice); a=moving(); l=sh(f'logcat -d | grep -aoE "libVLC is not here|would not load[^\\n]*|-> (vlc|exo)[^\\n]*|ExoPlayerImpl: Init|core/libvlc|VLC-std|VLC media" | sort | uniq -c'); say(choice,'journal',l); ok(choice+': a channel plays full screen',bool(o) and a and not listed(),o[-1:])
+        player(choice); say(choice,'saved',sh(f'ls -l {D}/shared_prefs/live_player.xml; cat {D}/shared_prefs/live_player.xml').replace('\n',' ')); adb('logcat','-c'); m=len(srv()); full(); time.sleep(4); o=opens(m); shot('six-'+choice); a=moving(); l=sh(f'logcat -d | grep -aoE "libVLC is not here|would not load[^\\n]*|-> (vlc|exo)[^\\n]*|ExoPlayerImpl: Init|core/libvlc|VLC-std|VLC media" | sort | uniq -c'); say(choice,'journal',l,sh('logcat -d | grep -aE "tune .* -> |engine" | cut -c1-200 | tail -8'),sh(f'cat {D}/shared_prefs/live_player.xml').replace('\n',' ')); ok(choice+': it is this player',('-> vlc' in l)==(choice=='VLC'),l); ok(choice+': a channel plays full screen',bool(o) and a and not listed(),o[-1:])
         m=len(srv()); key(166,wait=8); ok(choice+': the next channel plays',bool(opens(m)) and moving(),opens(m)[-1:]); key(23,wait=2); snap(f'six-{choice}-panel'); key(4,4,wait=3); ok(choice+': Back leads to the list',on() and onlist())
         q=sh(f'cat /proc/$(pidof {P})/maps | grep -c libvlc.so'); say(choice,'libvlc in the memory',q); journal(choice)
     m=len(srv()); full(); key(3,wait=6); home(); snap('six-again'); ok('back from the home screen it is alive',alive())
     start(); goto(SET); snap('six-settings'); ok('the settings open',alive() and re.search(SET,texts(still_dump())) is not None); journal('settings')
     for page,word in ((-3,''),(1,''),(2,'')): start(); away(page); snap(f'six-page{page}'); ok(f'page {page} opens',alive())
 def sixrest():
+    fresh(U+'rich.m3u'); start(); ok('the playlist is in',onlist())
+    if not onlist(): snap('six-lost'); return
+    time.sleep(40)
     calm(60); start(); snap('six-guide-list'); key(20,20,wait=1); key(22,wait=6); r=still_dump(); t=times(r); snap('six-guide'); ok('the guide has its times',len(t)>4,len(t),[x[4] for x in t][:8])
     for tag,word in (('de','Ihre Sender'),('ar','قنواتك'),('zh-CN','您的频道'),('pl','Twoje kana'),('ru','Ваши каналы')):
         put('owntv_locale',f'<string name="ui_language">{tag}</string>'); start(); t=texts(still_dump()); shot('six-lang-'+tag); ok(f'the words in {tag}',word in t,t[:100])
