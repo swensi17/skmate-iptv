@@ -23,11 +23,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.core.settings.SettingsRepository
@@ -36,6 +41,9 @@ import tv.own.owntv.ui.theme.asAndroidTypeface
 
 private const val SURFACE_LAYOUT_NUDGES = 30
 private const val SURFACE_LAYOUT_NUDGE_MS = 100L
+
+/** A picture that has not moved for this long has come to rest. */
+private const val SURFACE_REST_MS = 120L
 
 private class MpvSurfaceView(context: Context, private val player: OwnTVPlayer) :
     SurfaceView(context), SurfaceHolder.Callback {
@@ -75,6 +83,29 @@ private class MpvSurfaceView(context: Context, private val player: OwnTVPlayer) 
             rest.lastOrNull { it.isValid }?.let(player::attachSurface)
         }
         if (rest.isEmpty()) liveSurfaces.remove(player)
+    }
+}
+
+/**
+ * The system moves a surface only with a frame of the window it belongs to. Compose may put the view in its new place
+ * while the last such frame is being drawn: back from picture in picture the view stood in the strip, the picture
+ * stayed at the size or the place it had in the small window. So a view that moved asks for one frame more, and for
+ * another once it has come to rest: the first may be drawn before the surface has its new size.
+ */
+@Composable
+private fun Modifier.surfaceFollows(): Modifier {
+    val view = LocalView.current
+    val last = remember { arrayOf(Rect.Zero) }
+    val rest = remember(view) { Runnable { view.rootView.invalidate() } }
+    DisposableEffect(view) { onDispose { view.removeCallbacks(rest) } }
+    return onGloballyPositioned {
+        val now = Rect(it.positionInWindow(), it.size.toSize())
+        if (now != last[0]) {
+            last[0] = now
+            view.rootView.postInvalidateOnAnimation()
+            view.removeCallbacks(rest)
+            view.postDelayed(rest, SURFACE_REST_MS)
+        }
     }
 }
 
@@ -147,7 +178,7 @@ fun MpvVideoSurface(
         }
         if (mpvSurfaceOwners[player]?.lastOrNull() === owner) androidx.compose.runtime.key(surfaceResetToken) {
             AndroidView(
-                modifier = viewModifier,
+                modifier = viewModifier.surfaceFollows(),
                 factory = { ctx -> MpvSurfaceView(ctx, player) },
                 // The surface-level hint is part of AFR too. Previously this stayed active when the
                 // setting was Off, so Android 11+ TVs could still perform the exact HDMI handshake the
@@ -254,7 +285,7 @@ fun ExoPreviewSurface(
             LiveVideoWindow(stage, viewModifier, keepAwake, fade)
         } else if (surfaceOwners[engine]?.lastOrNull() === owner) {
             val padding by engine.framePadding.collectAsStateWithLifecycle()
-            Box(viewModifier.clipToBounds()) {
+            Box(viewModifier.surfaceFollows().clipToBounds()) {
                 OwnVideoView(engine, Modifier.fillMaxSize().paddedFrame(padding), keepAwake, useTextureView)
             }
         }

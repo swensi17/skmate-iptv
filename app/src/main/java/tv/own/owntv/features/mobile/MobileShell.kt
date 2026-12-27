@@ -33,19 +33,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.sign
 import org.koin.androidx.compose.koinViewModel
+import tv.own.owntv.MainActivity
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.launcher.LauncherDeepLink
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.nav.MainSection
+import tv.own.owntv.features.mobile.kit.LocalLaidOutHeight
 import tv.own.owntv.features.mobile.kit.LocalPagePlace
 import tv.own.owntv.features.mobile.kit.LocalSwipeEdges
 import tv.own.owntv.features.mobile.kit.MobileFullPage
@@ -121,32 +125,60 @@ internal fun MobileShell(
     ShellBack(nav, tabs, tab, select, onExit)
     val hasChannels by playback.models.live.hasLiveSources.collectAsStateWithLifecycle()
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val dock = if (DockPrefs.on && hasChannels) dockFor(maxWidth.value, maxHeight.value) else Dock.NONE
-        val inSight = tab == MainSection.LIVE_TV && nav.top == null
-        SideEffect {
-            playback.docks = dock != Dock.NONE
-            playback.dockInSight = inSight
-        }
-        val stand = standOf(playback.mode, playback.live, playback.expanded, dock != Dock.NONE, inSight)
-        // What the player or a programme lies over is out of sight, so it is not read out either.
-        val covered = stand == Stand.OPEN || playback.guideOf != null
-        // The player opens over a page that may still be typed in: its keyboard goes away with it.
-        val focus = LocalFocusManager.current
-        LaunchedEffect(covered) { if (covered) focus.clearFocus() }
-        Box(if (covered) Modifier.clearAndSetSemantics {} else Modifier) {
-            Frame(playback, stand, nav, tabs, tab, select, { slot = it }) { wide ->
-                Section(tabs, tab, wide, dock, { dockSlot = it }, playback, settings, nav, select, onSwitchProfile)
+        val window = remember { SmallWindow() }
+        window.look(maxHeight, inPip = MainActivity.from(LocalContext.current)?.inPip == true)
+        CompositionLocalProvider(LocalLaidOutHeight provides window.usual) {
+            val dock = if (DockPrefs.on && hasChannels) dockFor(maxWidth.value, maxHeight.value) else Dock.NONE
+            val inSight = tab == MainSection.LIVE_TV && nav.top == null
+            SideEffect {
+                playback.docks = dock != Dock.NONE
+                playback.dockInSight = inSight
             }
-        }
-        MobilePlayerHost(playback, stand, if (stand == Stand.DOCK) dockSlot else slot)
-        playback.guideOf?.let { channel ->
-            CompositionLocalProvider(LocalPagePlace provides PagePlace(enters = true, top = true)) {
-                MobileFullPage(channel.name, playback::closeProgramme, widest = RowsWidth) { MobileProgramme(channel, playback, Modifier.fillMaxSize()) }
+            val stand = standOf(playback.mode, playback.live, playback.expanded, dock != Dock.NONE, inSight)
+            // What the player or a programme lies over is out of sight, so it is not read out either.
+            val covered = stand == Stand.OPEN || playback.guideOf != null
+            // The player opens over a page that may still be typed in: its keyboard goes away with it.
+            val focus = LocalFocusManager.current
+            LaunchedEffect(covered) { if (covered) focus.clearFocus() }
+            Box(if (covered) Modifier.clearAndSetSemantics {} else Modifier) {
+                Frame(playback, stand, nav, tabs, tab, select, { if (!window.small) slot = it }) { wide ->
+                    Section(tabs, tab, wide, dock, { if (!window.small) dockSlot = it }, playback, settings, nav, select, onSwitchProfile)
+                }
             }
+            MobilePlayerHost(playback, stand, window.small, if (stand == Stand.DOCK) dockSlot else slot)
+            playback.guideOf?.let { channel ->
+                CompositionLocalProvider(LocalPagePlace provides PagePlace(enters = true, top = true)) {
+                    MobileFullPage(channel.name, playback::closeProgramme, widest = RowsWidth) { MobileProgramme(channel, playback, Modifier.fillMaxSize()) }
+                }
+            }
+            MobileNotices(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing).padding(bottom = if (stand == Stand.STRIP) 152.dp else 80.dp))
+            MobileFailures(Modifier.align(Alignment.Center).windowInsetsPadding(WindowInsets.safeDrawing))
+            StartupUpdate(shell, quiet = stand != Stand.OPEN && nav.top == null)
         }
-        MobileNotices(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing).padding(bottom = if (stand == Stand.STRIP) 152.dp else 80.dp))
-        MobileFailures(Modifier.align(Alignment.Center).windowInsetsPadding(WindowInsets.safeDrawing))
-        StartupUpdate(shell, quiet = stand != Stand.OPEN && nav.top == null)
+    }
+}
+
+/**
+ * Whether the app is in the small window of picture in picture. The system's word and the window's size change a moment
+ * apart, and a picture sent to a place squeezed in between keeps that size on some systems. So the size decides, and
+ * the places under the list stay as they were in the [usual] window. Asked while laying out: what is placed in the
+ * same pass already goes by it.
+ */
+private class SmallWindow {
+    var usual = 0.dp
+        private set
+    var small = false
+        private set
+
+    fun look(height: Dp, inPip: Boolean) {
+        small = height < SMALLEST || inPip && height < usual * GROWN
+        if (!small || usual == 0.dp) usual = height
+    }
+
+    private companion object {
+        /** Lower than any window the app is used in. */
+        val SMALLEST = 240.dp
+        const val GROWN = 0.9f
     }
 }
 
