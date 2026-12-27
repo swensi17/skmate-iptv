@@ -1,6 +1,7 @@
 import { OLD_TV } from "./oldTv";
 import { PLANE_ATTR } from "@skmate/player";
 import { repaintVideo } from "./repaint";
+import { detectPlatform } from "./index";
 
 /**
  * A Samsung Tizen TV draws the picture on its own plane under the page: the page must be see-through where the video is,
@@ -32,6 +33,8 @@ function shown(v: HTMLElement, r: DOMRect): boolean {
  * The oldest TVs (the light build: no CSS variables, no clip-path) cannot cut the hole: there four plain strips in the
  * page's colour stand around the first playing picture instead, so the page stays its grey and only the video shows
  * through. [color] is the page's own background, read while it was still opaque.
+ * Every Samsung gets them too: a cut hole left the pieces the TV draws the page in (256 dots wide) as they were, and
+ * the guide's picture stood behind a plate from dot 256 to dot 768 (#5437). Nothing lies over the picture this way.
  */
 function frameAround(strips: HTMLDivElement[], r: { x1: number; y1: number; x2: number; y2: number } | null, color: string): HTMLDivElement[] {
   if (!r) { strips.forEach((d) => d.parentNode && d.parentNode.removeChild(d)); return []; }
@@ -54,7 +57,7 @@ function frameAround(strips: HTMLDivElement[], r: { x1: number; y1: number; x2: 
 /** Ticks between full checks of what hides a picture (the rest reuse the last answer while it has not moved). */
 const DEEP_EVERY = 4;
 
-export function installVideoPlane(root: HTMLElement = document.documentElement, light = OLD_TV): void {
+export function installVideoPlane(root: HTMLElement = document.documentElement, light = OLD_TV, samsung = detectPlatform() === "tizen"): void {
   let last = "";
   let strips: HTMLDivElement[] = [];
   let pageColor = "";
@@ -98,7 +101,10 @@ export function installVideoPlane(root: HTMLElement = document.documentElement, 
       const bg = window.getComputedStyle(document.body).backgroundColor;
       pageColor = bg && bg !== "transparent" && bg !== "rgba(0, 0, 0, 0)" ? bg : window.getComputedStyle(root).backgroundColor || "#232629";
     }
+    // Strips stand around one picture; several can only be cut.
+    const framed = samsung && !light && holes.length === 1;
     if (light) strips = frameAround(strips, holes.length ? first : null, pageColor || "#232629");
+    else if (samsung) { strips = frameAround(strips, framed ? first : null, "var(--page)"); root.classList[framed ? "add" : "remove"]("video-framed"); }
     if (!holes.length) { root.classList.remove("video-on"); root.style.removeProperty("--video-hole"); return; }
     root.style.setProperty("--video-hole", `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${holes.join(", ")})`);
     root.classList.add("video-on");
