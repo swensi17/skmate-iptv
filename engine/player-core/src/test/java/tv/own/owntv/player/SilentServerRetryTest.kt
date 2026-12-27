@@ -17,7 +17,7 @@ class SilentServerRetryTest {
     private val vlc = HttpClient.DEFAULT_USER_AGENT
     private val other = HttpClient.FALLBACK_USER_AGENT
 
-    private class Tuned(val asked: List<String>, val openedAfterMs: Long?)
+    private class Tuned(val asked: List<String>, val openedAfterMs: Long?, val failedAfterMs: Long? = null)
 
     /** What [LivePreviewEngine]'s watchdog does with a channel that has never played: one reconnect, then the error. */
     private fun tune(url: String, own: String? = null, answersAfterMs: (String) -> Long?): Tuned {
@@ -40,8 +40,9 @@ class SilentServerRetryTest {
                 if (retry.due(url, silent, own != null)) {
                     reopened = true
                 } else if (silent > retry.openTimeoutMs(USUAL_MS)) {
+                    val spent = retry.spent(url)
                     retry.lost()
-                    if (reconnects++ == 1) return Tuned(asked, null)
+                    if (spent || reconnects++ == 1) return Tuned(asked, null, total + silent)
                     reopened = true
                 }
             }
@@ -60,23 +61,37 @@ class SilentServerRetryTest {
     }
 
     @Test
-    fun `a server silent to every name is not remembered and fails as before`() {
+    fun `a server silent to every name is not remembered and fails without a third try`() {
         val url = "http://b.example/live/1/playlist.m3u8"
         val tuned = tune(url) { null }
         assertEquals(null, tuned.openedAfterMs)
-        assertEquals(listOf(vlc, other, vlc), tuned.asked)
+        assertEquals(listOf(vlc, other), tuned.asked)
+        assertTrue(tuned.failedAfterMs!! <= 14_000L)
         assertFalse(LiveStreamQuirks.blocksDefaultUserAgent(url))
     }
 
     @Test
     fun `a slow server still opens`() {
         assertTrue(tune("http://c.example/1.m3u8") { 6_500L }.openedAfterMs != null)
-        // Slow, and silent to any name but ours: it has the usual time again after the other name.
+    }
+
+    @Test
+    fun `a slow server that takes only the default name opens on the next press`() {
         val url = "http://d.example/1.m3u8"
-        val tuned = tune(url) { if (it == vlc) 7_000L else null }
-        assertEquals(listOf(vlc, other, vlc), tuned.asked)
-        assertTrue(tuned.openedAfterMs != null)
+        assertEquals(listOf(vlc, other), tune(url) { if (it == vlc) 7_000L else null }.asked)
+        val again = tune(url) { if (it == vlc) 7_000L else null }
+        assertEquals(listOf(vlc), again.asked)
+        assertEquals(7_000L, again.openedAfterMs)
         assertFalse(LiveStreamQuirks.blocksDefaultUserAgent(url))
+    }
+
+    /** It may have been down that one time: the other name is not given up for the rest of the session. */
+    @Test
+    fun `a server that was down is asked under the other name again later`() {
+        val url = "http://g.example/1.m3u8"
+        tune(url) { null }
+        tune(url) { null }
+        assertEquals(listOf(vlc, other), tune(url) { if (it == vlc) null else 250L }.asked)
     }
 
     @Test
