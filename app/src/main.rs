@@ -81,6 +81,7 @@ fn main() {
     let done = app
         .invoke_handler(tauri::generate_handler![
             player::player_ask,
+            data::data_keep,
             window::fullscreen_set,
             window::fullscreen_get,
             window::window_ask,

@@ -1,0 +1,26 @@
+{
+  "productName": "skmate-iptv",
+  "bundle": {
+    "targets": ["deb", "appimage"],
+    "publisher": "SkMate",
+    "homepage": "https://github.com/swensi17/skmate-iptv",
+    "shortDescription": "IPTV: каналы, телегид, архив",
+    "longDescription": "Плейлисты M3U и Xtream, телегид, избранное, фильмы и сериалы. Картинку показывает mpv.",
+    "copyright": "GPL-3.0",
+    "category": "Video",
+    "linux": {
+      "deb": { "section": "video", "depends": ["libmpv2"], "desktopTemplate": "../packaging/skmate-iptv.desktop" },
+      "appimage": {
+        "files": {
+          "/usr/lib/libmpv.so.2": "/usr/lib/x86_64-linux-gnu/libmpv.so.2",
+          "/usr/lib/zapas/libasound.so.2/libasound.so.2": "/usr/lib/x86_64-linux-gnu/libasound.so.2",
+          "/usr/lib/zapas/libgmp.so.10/libgmp.so.10": "/usr/lib/x86_64-linux-gnu/libgmp.so.10",
+          "/usr/lib/zapas/libjack.so.0/libjack.so.0": "/usr/lib/x86_64-linux-gnu/libjack.so.0",
+          "/usr/lib/zapas/libpipewire-0.3.so.0/libpipewire-0.3.so.0": "/usr/lib/x86_64-linux-gnu/libpipewire-0.3.so.0",
+          "/usr/lib/zapas/libusb-1.0.so.0/libusb-1.0.so.0": "/usr/lib/x86_64-linux-gnu/libusb-1.0.so.0",
+          "/usr/lib/zapas/libxcb-dri3.so.0/libxcb-dri3.so.0": "/usr/lib/x86_64-linux-gnu/libxcb-dri3.so.0"
+        }
+      }
+    }
+  }
+}
