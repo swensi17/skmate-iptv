@@ -1,0 +1,41 @@
+name: Web update path
+on: { push: { branches: [ proverka-dec26web ] } }
+concurrency: { group: dec26web, cancel-in-progress: true }
+permissions: { contents: read, actions: read }
+jobs:
+  zap:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { c: [ "zap28 vn/dist new 1 plain hlsjs", "zap28 vb/dist base 1 plain hlsjs", "fav28 vn/dist new 1 plain hlsjs", "fav28 vb/dist base 1 plain hlsjs" ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: veb-new, path: vn, run-id: "52025397971", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v7
+        with: { name: veb-base, path: vb, run-id: "52025397971", github-token: "${{ github.token }}" }
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg >/dev/null
+          ffmpeg -v error -f lavfi -i testsrc2=s=1280x720:r=25 -f lavfi -i sine=f=440 -t 4 -c:v libx264 -pix_fmt yuv420p -profile:v main -b:v 4M -minrate 4M -maxrate 4M -bufsize 4M -g 50 -c:a aac -f mpegts seg.ts; ffmpeg -v error -f lavfi -i testsrc2=s=200x120 -frames:v 1 logo.png
+          set -- ${{ matrix.c }}; s=$1; shift; COUNT=40 timeout 600 node .github/t/$s.mjs "$@"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "z-${{ strategy.job-index }}", path: out }
+  load:
+    
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { include: [ { only: "kept (new|2.9.21) in shell (new|2.9.21)$", n: 403380, line: full, k: 1 } ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: pk, path: ., run-id: "52025397971", github-token: "${{ github.token }}" }
+      - env: { ONLY: "${{ matrix.only }}", LINE: "${{ matrix.line }}" }
+        run: |
+          tar xf pk.tar; mkdir chr; cd chr; curl -sSLo c.zip https://commondatastorage.googleapis.com/chromium-browser-snapshots/Linux_x64/${{ matrix.n }}/chrome-linux.zip; unzip -q c.zip; cd ..
+          printf 'FROM ubuntu:16.04\nRUN apt-get update -qq && apt-get install -y -qq xvfb libgtk2.0-0 libnss3 libgconf-2-4 libxss1 libasound2 libxtst6 libcups2 libgcrypt20 libgnome-keyring0 libpango1.0-0 && ln -sf /lib/x86_64-linux-gnu/libudev.so.1 /lib/x86_64-linux-gnu/libudev.so.0\n' > Dockerfile; docker build -q -t tvimg - < Dockerfile
+          timeout 1300 node .github/t/load28.mjs pk 5
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "ld-${{ strategy.job-index }}", path: out }
