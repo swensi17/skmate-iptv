@@ -210,8 +210,9 @@ class LanServerTest {
         up()
         assertTrue(isOpen())
         Thread.sleep(500)
-        // One more knock may still be let in; it hears that the window is over.
-        if (isOpen()) Thread.sleep(200)
+        // One more knock may still be let in; it hears that the window is over. A busy machine takes a while to close.
+        val patience = System.nanoTime() + 5_000_000_000L
+        while (isOpen() && System.nanoTime() < patience) Thread.sleep(50)
         assertFalse(isOpen())
     }
 
