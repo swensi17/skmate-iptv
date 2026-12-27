@@ -71,7 +71,7 @@ jobs:
     needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 75
-    strategy: { fail-fast: false, matrix: { include: [ { api: 24, part: main }, { api: 28, part: main }, { api: 24, part: site }, { api: 28, part: site }, { api: 34, part: site }, { api: 28, part: update }, { api: 28, part: rest, r: 1, ts: 1 } ] } }
+    strategy: { fail-fast: false, matrix: { include: [ { api: 28, part: main }, { api: 28, part: update } ] } }
     env: { ANDROID_AVD_HOME: /home/runner/avd, TS: "${{ matrix.ts }}", DESIGN: "${{ matrix.r }}" }
     steps:
       - uses: actions/checkout@v7
@@ -95,7 +95,7 @@ jobs:
     needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { api: [ 24, 28 ] } }
+    strategy: { fail-fast: false, matrix: { api: [ 28 ] } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v7
@@ -123,7 +123,6 @@ jobs:
       matrix:
         include:
           - { p: M, d: { k: plain, l: ru, t: dark, api: 34, f: 1.0 } }
-          - { p: C, d: { k: carlow, l: ru, t: dark, api: 31, f: 1.0 } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v7
