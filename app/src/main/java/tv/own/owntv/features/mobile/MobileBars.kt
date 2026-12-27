@@ -73,7 +73,6 @@ import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.lowWindow
 import tv.own.owntv.features.mobile.kit.rememberTouch
-import tv.own.owntv.features.mobile.kit.wholeRow
 import tv.own.owntv.features.mobile.player.titles
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.LocalStagePalette
@@ -161,7 +160,7 @@ private fun Tab(section: MainSection, selected: Boolean, onClick: () -> Unit, mo
     val ink by animateColorAsState(if (selected || held) StageColors.Text else StageColors.Muted, tween(MotionPrefs.dur(LIT_MS)))
     val scale by animateFloatAsState(if (held) HELD_SCALE else 1f, tween(MotionPrefs.dur(LIT_MS)))
     Column(
-        modifier.wholeRow().heightIn(min = 60.dp).clickable(touches, indication = null, role = Role.Tab, onClick = felt(action = onClick)).semantics { this.selected = selected }
+        modifier.heightIn(min = 60.dp).clickable(touches, indication = null, role = Role.Tab, onClick = felt(action = onClick)).semantics { this.selected = selected }
             .graphicsLayer { scaleX = scale; scaleY = scale }.padding(horizontal = 2.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A colour in a palette. -->
+    <string name="tel_color_red">Red</string>
+    <!-- A colour in a palette. -->
+    <string name="tel_color_orange">Orange</string>
+    <!-- Settings page: the tags (chips with Favourites, History and the groups) over the lists. -->
+    <string name="tel_tags">Tags</string>
+    <!-- Setting: the shape of a tag. -->
+    <string name="tel_tag_shape">Shape</string>
+    <!-- Shape of a tag: fully round ends. -->
+    <string name="tel_tag_round">Round</string>
+    <!-- Shape of a tag: a rectangle with soft corners. -->
+    <string name="tel_tag_soft">Soft corners</string>
+    <!-- Setting: whether a tag is filled or outlined. -->
+    <string name="tel_tag_ground">Fill</string>
+    <!-- A tag filled with its colour. -->
+    <string name="tel_tag_fill">Filled</string>
+    <!-- A tag with only an edge. -->
+    <string name="tel_tag_outline">Outline</string>
+    <!-- Setting: the colour of the selected tag. -->
+    <string name="tel_tag_chosen">Selected tag color</string>
+    <!-- Switch: icons on the Favourites and History tags. -->
+    <string name="tel_tag_icons">Icons on Favorites and History</string>
+    <!-- Heading over the list of the built-in tags: their order and colours. -->
+    <string name="tel_tag_order">Order and colors</string>
+    <!-- Under a tag that is not shown. -->
+    <string name="tel_tag_hidden">Hidden</string>
+    <!-- Field: the name of a group of channels. -->
+    <string name="tel_group_name">Group name</string>
+    <!-- Switch in the menu of a group: it is for adults. -->
+    <string name="tel_group_adult">Adult group (18+)</string>
+    <!-- Under that switch, while the adult lock is off. -->
+    <string name="tel_group_adult_off">It will hide when adult mode is on</string>
+    <!-- Menu of a group: undo its new name, colour, place and mark. -->
+    <string name="tel_group_restore">Restore original</string>
+    <!-- Heading of the settings that hide adult channels. -->
+    <string name="tel_adult">Adult mode</string>
+    <!-- The programme has no description. -->
+    <string name="tel_no_description">This programme has no description</string>
+</resources>

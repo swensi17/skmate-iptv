@@ -40,7 +40,6 @@ import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.mobileAccent
-import tv.own.owntv.features.mobile.kit.wholeRow
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.StageColors
@@ -57,6 +56,7 @@ internal data class ChannelRowState(
     val playlist: String? = null,
 )
 
+internal val ChannelRowHeight = 68.dp
 private const val LARGE_TYPE = 1.15f
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -72,7 +72,7 @@ internal fun MobileChannelRow(
     // Large type leaves half a name on one line.
     val nameLines = if (LocalDensity.current.fontScale > LARGE_TYPE) 2 else 1
     Row(
-        modifier.wholeRow().fillMaxWidth().heightIn(min = 68.dp).clip(RoundedCornerShape(16.dp))
+        modifier.fillMaxWidth().heightIn(min = ChannelRowHeight).clip(RoundedCornerShape(16.dp))
             .then(if (state.playing) Modifier.background(accent.copy(alpha = 0.14f)) else Modifier)
             .combinedClickable(onLongClick = onMenu, onClick = felt(action = onOpen))
             .padding(start = 8.dp, top = 6.dp, bottom = 6.dp),

@@ -25,6 +25,7 @@ import tv.own.owntv.core.database.entity.RecordingEntity
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.subtitles.SubtitleController
 import tv.own.owntv.features.live.LiveViewModel
+import tv.own.owntv.features.mobile.live.TagPrefs
 import tv.own.owntv.features.mobile.player.DockPrefs
 import tv.own.owntv.features.mobile.player.GesturePrefs
 import tv.own.owntv.features.movies.MovieViewModel
@@ -208,6 +209,7 @@ internal fun rememberMobilePlayback(shell: ShellViewModel): MobilePlayback {
     val context = LocalContext.current
     GesturePrefs.init(context)
     DockPrefs.init(context)
+    TagPrefs.init(context)
     return remember(player) { MobilePlayback(models, player, subtitles, scope) }
 }
 

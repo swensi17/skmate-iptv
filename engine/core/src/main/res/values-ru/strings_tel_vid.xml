@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_color_red">Красный</string>
+    <string name="tel_color_orange">Оранжевый</string>
+    <string name="tel_tags">Теги</string>
+    <string name="tel_tag_shape">Форма</string>
+    <string name="tel_tag_round">Круглая</string>
+    <string name="tel_tag_soft">Мягкие углы</string>
+    <string name="tel_tag_ground">Фон</string>
+    <string name="tel_tag_fill">Заливка</string>
+    <string name="tel_tag_outline">Обводка</string>
+    <string name="tel_tag_chosen">Цвет выбранного тега</string>
+    <string name="tel_tag_icons">Значки у Избранного и Истории</string>
+    <string name="tel_tag_order">Порядок и цвет</string>
+    <string name="tel_tag_hidden">Скрыт</string>
+    <string name="tel_group_name">Название группы</string>
+    <string name="tel_group_adult">Взрослая категория (18+)</string>
+    <string name="tel_group_adult_off">Скроется, когда взрослый режим включён</string>
+    <string name="tel_group_restore">Вернуть как было</string>
+    <string name="tel_adult">Взрослый режим</string>
+    <string name="tel_no_description">У этой передачи нет описания</string>
+</resources>

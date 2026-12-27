@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_color_red">紅色</string>
+    <string name="tel_color_orange">橙色</string>
+    <string name="tel_tags">標籤</string>
+    <string name="tel_tag_shape">形狀</string>
+    <string name="tel_tag_round">圓形</string>
+    <string name="tel_tag_soft">柔和圓角</string>
+    <string name="tel_tag_ground">填滿</string>
+    <string name="tel_tag_fill">實心</string>
+    <string name="tel_tag_outline">外框</string>
+    <string name="tel_tag_chosen">所選標籤顏色</string>
+    <string name="tel_tag_icons">收藏與歷史顯示圖示</string>
+    <string name="tel_tag_order">順序與顏色</string>
+    <string name="tel_tag_hidden">已隱藏</string>
+    <string name="tel_group_name">群組名稱</string>
+    <string name="tel_group_adult">成人群組 (18+)</string>
+    <string name="tel_group_adult_off">開啟成人模式後隱藏</string>
+    <string name="tel_group_restore">恢復原樣</string>
+    <string name="tel_adult">成人模式</string>
+    <string name="tel_no_description">此節目沒有簡介</string>
+</resources>

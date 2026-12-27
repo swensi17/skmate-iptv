@@ -274,6 +274,12 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
         }
         appScope.launch {
             runCatching {
+                GlobalContext.get().get<tv.own.owntv.core.settings.SettingsRepository>().activeProfileId
+                    .collect { tv.own.owntv.core.content.AdultLock.activeProfile = it }
+            }
+        }
+        appScope.launch {
+            runCatching {
                 GlobalContext.get().get<tv.own.owntv.core.database.dao.ProfileDao>().observeAll().collect { profiles ->
                     val kids = profiles.filter { it.isKids }.map { it.id }.toSet()
                     tv.own.owntv.core.content.AdultLock.setKidsProfiles(kids)

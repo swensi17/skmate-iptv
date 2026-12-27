@@ -3,6 +3,7 @@ package tv.own.owntv.core.content
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import tv.own.owntv.core.model.MediaType
 
 /**
  * Adult categories (see [AdultCategoryClassifier]) closed on every profile, not only a kids one: their groups and
@@ -45,6 +46,20 @@ object AdultLock {
     fun setKidsProfiles(ids: Set<Long>) {
         _kidsProfiles.value = ids
     }
+
+    /** The viewer's own word on groups: true adult, false not; by profile and section, then by the group's key. */
+    private val groupMarks = java.util.concurrent.ConcurrentHashMap<Pair<Long, MediaType>, Map<String, Boolean>>()
+
+    /** Whose marks count where nobody says which profile asks. Kept current by the app. */
+    @Volatile var activeProfile: Long = -1L
+
+    /** Set by the store each time it reads them, before anyone who listens to it hears of the change. */
+    fun setGroupMarks(profileId: Long, type: MediaType, marks: Map<String, Boolean>) {
+        groupMarks[profileId to type] = marks
+    }
+
+    /** What the viewer said about group [key], or null when its name decides. */
+    fun groupMark(type: MediaType, key: String, profileId: Long = activeProfile): Boolean? = groupMarks[profileId to type]?.get(key)
 
     private fun publish() {
         _locked.value = enabled && !unlocked

@@ -35,7 +35,6 @@ import tv.own.owntv.features.mobile.kit.MobileText
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.lowWindow
 import tv.own.owntv.features.mobile.kit.mobileAccent
-import tv.own.owntv.features.mobile.kit.wholeRow
 import tv.own.owntv.features.shell.components.vodRating
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.formatTimestamp
@@ -101,7 +100,7 @@ internal fun VodPage(
 @Composable
 private fun Header(about: VodAbout) {
     val low = lowWindow
-    Box(Modifier.wholeRow().fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
         if (about.backdrop != null) {
             Box(Modifier.matchParentSize()) {
                 AsyncImage(about.backdrop, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)

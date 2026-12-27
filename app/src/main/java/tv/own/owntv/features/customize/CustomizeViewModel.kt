@@ -148,10 +148,10 @@ class CustomizeViewModel(
                     // hide/rename/reorder apply uniformly (their keys share the CustomizeKeys
                     // namespace). Custom rows carry categoryId = null and no provider name.
                     val visibleCustomCategories = if (AdultCategoryClassifier.hidesAdult(profile?.isKids == true)) {
-                        cust.customCategories.filterNot { AdultCategoryClassifier.isAdult(it.name) }
+                        cust.customCategories.filterNot { cust.isAdultGroup(it.id, it.name) }
                     } else cust.customCategories
                     val visibleProviderCategories = if (AdultCategoryClassifier.hidesAdult(profile?.isKids == true)) {
-                        cats.filterNot { AdultCategoryClassifier.isAdult(it.name) }
+                        cats.filterNot { cust.isAdultGroup(CustomizeKeys.category(it), it.name) }
                     } else cats
                     val entries = visibleCustomCategories.map { cc ->
                         CustomizeCatRow(

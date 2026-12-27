@@ -29,7 +29,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -177,8 +176,7 @@ internal fun MobileSheet(
                     .nestedScroll(motion).navigationBarsPadding(),
             ) {
                 SheetHandle(title)
-                // A sheet opened from a row is a window of its own, not a part of that row's list.
-                CompositionLocalProvider(LocalRowsArea provides null) { content { then -> motion.close(then) } }
+                content { then -> motion.close(then) }
             }
         }
     }

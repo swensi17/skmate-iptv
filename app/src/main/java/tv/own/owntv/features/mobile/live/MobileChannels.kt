@@ -5,11 +5,12 @@ package tv.own.owntv.features.mobile.live
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,6 +31,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
+import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.kit.MobileArt
@@ -50,8 +52,7 @@ internal fun MobileChannels(playback: MobilePlayback, wide: Boolean, docked: Boo
     val hasSources by vm.hasLiveSources.collectAsStateWithLifecycle()
     val query by vm.searchQuery.collectAsStateWithLifecycle()
     val channels = vm.channels.collectAsLazyPagingItems()
-    val categories = MobileCategories(rail, counts, selected, R.string.content_category_all_channels, GroupActions(vm::hideCategory, onManage))
-    LeaveHiddenGroup(rail, selected, vm::select)
+    val categories = shownCategories(MediaType.LIVE, rail, counts, selected, R.string.content_category_all_channels, onManage, vm::select)
     // Kept here, above both arrangements: a turned tablet stays at the same channel.
     val state = remember(selected, query) { LazyListState() }
     if (!hasSources) {
@@ -107,7 +108,12 @@ private fun ChannelList(
     }
     MobileList(modifier.fillMaxSize(), state = state, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)) {
         items(channels.itemCount, key = channels.itemKey { it.id }) { index ->
-            val channel = channels[index] ?: return@items
+            val channel = channels[index]
+            if (channel == null) {
+                // Not read yet, but it takes its place: with a channel hidden the list is read anew and must not move.
+                Spacer(Modifier.height(ChannelRowHeight))
+                return@items
+            }
             MobileChannelRow(
                 channel,
                 ChannelRowState(

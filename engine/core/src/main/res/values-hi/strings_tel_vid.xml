@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_color_red">लाल</string>
+    <string name="tel_color_orange">नारंगी</string>
+    <string name="tel_tags">टैग</string>
+    <string name="tel_tag_shape">आकार</string>
+    <string name="tel_tag_round">गोल</string>
+    <string name="tel_tag_soft">नरम कोने</string>
+    <string name="tel_tag_ground">भराव</string>
+    <string name="tel_tag_fill">भरा हुआ</string>
+    <string name="tel_tag_outline">रूपरेखा</string>
+    <string name="tel_tag_chosen">चुने गए टैग का रंग</string>
+    <string name="tel_tag_icons">पसंदीदा और इतिहास पर आइकन</string>
+    <string name="tel_tag_order">क्रम और रंग</string>
+    <string name="tel_tag_hidden">छिपा हुआ</string>
+    <string name="tel_group_name">समूह का नाम</string>
+    <string name="tel_group_adult">वयस्क समूह (18+)</string>
+    <string name="tel_group_adult_off">वयस्क मोड चालू होने पर छिपेगा</string>
+    <string name="tel_group_restore">पहले जैसा करें</string>
+    <string name="tel_adult">वयस्क मोड</string>
+    <string name="tel_no_description">इस कार्यक्रम का कोई विवरण नहीं है</string>
+</resources>

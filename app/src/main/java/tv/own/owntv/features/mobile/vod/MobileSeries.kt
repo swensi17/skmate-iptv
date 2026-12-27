@@ -34,6 +34,7 @@ import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.PlaybackProgressEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.metadata.MetadataImages
+import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.kit.MobileArt
@@ -44,11 +45,8 @@ import tv.own.owntv.features.mobile.kit.MobileLoading
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.mobileAccent
-import tv.own.owntv.features.mobile.kit.wholeRow
-import tv.own.owntv.features.mobile.live.GroupActions
-import tv.own.owntv.features.mobile.live.LeaveHiddenGroup
-import tv.own.owntv.features.mobile.live.MobileCategories
 import tv.own.owntv.features.mobile.live.MobileProgress
+import tv.own.owntv.features.mobile.live.shownCategories
 import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.StageColors
@@ -64,9 +62,9 @@ internal fun MobileSeries(playback: MobilePlayback, wide: Boolean, onManage: () 
     val progress by vm.seriesProgress.collectAsStateWithLifecycle()
     val cached by vm.cachedPosters.collectAsStateWithLifecycle()
     val series = vm.series.collectAsLazyPagingItems()
-    LeaveHiddenGroup(rail, selected, vm::select)
+    val categories = shownCategories(MediaType.SERIES, rail, counts, selected, R.string.content_category_all_series, onManage, vm::select)
     MobilePosterSection(
-        series, MobileCategories(rail, counts, selected, R.string.content_category_all_series, GroupActions(vm::hideCategory, onManage)), vm::select, wide,
+        series, categories, vm::select, wide,
         empty = if (query.isBlank()) stringResource(R.string.content_no_series_here) else stringResource(R.string.content_no_series_found, query),
         art = if (query.isBlank()) MobileArt.SHOWS else MobileArt.SEARCH, listKey = selected to query, id = { it.id },
         card = { show ->
@@ -171,7 +169,7 @@ private fun LazyListScope.episodeRows(state: EpisodeListState, vm: SeriesViewMod
 private fun EpisodeRow(episode: EpisodeEntity, progress: Float, done: Boolean, next: Boolean, onClick: () -> Unit) {
     val accent = mobileAccent
     Row(
-        Modifier.wholeRow().widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 8.dp).heightIn(min = 60.dp).clip(RoundedCornerShape(12.dp))
+        Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 8.dp).heightIn(min = 60.dp).clip(RoundedCornerShape(12.dp))
             .then(if (next) Modifier.background(accent.copy(alpha = 0.12f)) else Modifier)
             .clickable(onClick = felt(action = onClick)).padding(horizontal = 8.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

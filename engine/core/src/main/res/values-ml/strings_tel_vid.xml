@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_color_red">ചുവപ്പ്</string>
+    <string name="tel_color_orange">ഓറഞ്ച്</string>
+    <string name="tel_tags">ടാഗുകൾ</string>
+    <string name="tel_tag_shape">ആകൃതി</string>
+    <string name="tel_tag_round">വൃത്തം</string>
+    <string name="tel_tag_soft">മൃദു കോണുകൾ</string>
+    <string name="tel_tag_ground">നിറയ്ക്കൽ</string>
+    <string name="tel_tag_fill">നിറച്ചത്</string>
+    <string name="tel_tag_outline">രൂപരേഖ</string>
+    <string name="tel_tag_chosen">തിരഞ്ഞെടുത്ത ടാഗിന്റെ നിറം</string>
+    <string name="tel_tag_icons">പ്രിയപ്പെട്ടവയിലും ചരിത്രത്തിലും ഐക്കണുകൾ</string>
+    <string name="tel_tag_order">ക്രമവും നിറങ്ങളും</string>
+    <string name="tel_tag_hidden">മറച്ചത്</string>
+    <string name="tel_group_name">ഗ്രൂപ്പിന്റെ പേര്</string>
+    <string name="tel_group_adult">മുതിർന്നവരുടെ ഗ്രൂപ്പ് (18+)</string>
+    <string name="tel_group_adult_off">മുതിർന്നവരുടെ മോഡ് ഓണാക്കുമ്പോൾ മറയും</string>
+    <string name="tel_group_restore">പഴയപടിയാക്കുക</string>
+    <string name="tel_adult">മുതിർന്നവരുടെ മോഡ്</string>
+    <string name="tel_no_description">ഈ പരിപാടിക്ക് വിവരണമില്ല</string>
+</resources>

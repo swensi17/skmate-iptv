@@ -95,7 +95,7 @@ internal fun MobileButton(
     val accent = mobileAccent
     val ink = if (filled) onMobileAccent else accent
     Row(
-        modifier.wholeRow().heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp))
+        modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp))
             .then(if (filled) Modifier.background(accent) else Modifier.border(1.5.dp, accent, RoundedCornerShape(24.dp)))
             .graphicsLayer { alpha = if (enabled) 1f else DISABLED }
             .clickable(enabled = enabled, role = Role.Button, onClick = felt(MobileHaptics.PRESS, onClick))

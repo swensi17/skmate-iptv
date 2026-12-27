@@ -26,6 +26,8 @@ import tv.own.owntv.device.Device
 import tv.own.owntv.device.DeviceMode
 import tv.own.owntv.device.label
 import tv.own.owntv.features.mobile.kit.MobileCard
+import tv.own.owntv.features.mobile.kit.MobileChevron
+import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.mobile.player.Dock
 import tv.own.owntv.features.mobile.player.DockPrefs
 import tv.own.owntv.features.mobile.player.dockFor
@@ -38,7 +40,7 @@ import tv.own.owntv.ui.theme.isGrey
 import tv.own.owntv.ui.theme.primary
 
 @Composable
-internal fun AppearanceSettings(vm: SettingsViewModel) {
+internal fun AppearanceSettings(vm: SettingsViewModel, onTags: () -> Unit) {
     val theme by vm.themeMode.collectAsStateWithLifecycle()
     MobileCard(stringResource(R.string.settings_group_appearance)) {
         ChoiceRow(
@@ -49,6 +51,7 @@ internal fun AppearanceSettings(vm: SettingsViewModel) {
             vm.setCustomAccent("")
             vm.setAccent(it)
         }
+        MobileRow(stringResource(R.string.tel_tags), onTags, icon = OwnTVIcon.LAYERS) { MobileChevron() }
         LanguageRow()
         val window = LocalConfiguration.current
         if (dockFor(window.screenWidthDp.toFloat(), window.screenHeightDp.toFloat()) != Dock.NONE) {

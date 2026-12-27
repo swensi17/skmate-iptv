@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_color_red">Rot</string>
+    <string name="tel_color_orange">Orange</string>
+    <string name="tel_tags">Tags</string>
+    <string name="tel_tag_shape">Form</string>
+    <string name="tel_tag_round">Rund</string>
+    <string name="tel_tag_soft">Weiche Ecken</string>
+    <string name="tel_tag_ground">Füllung</string>
+    <string name="tel_tag_fill">Gefüllt</string>
+    <string name="tel_tag_outline">Umriss</string>
+    <string name="tel_tag_chosen">Farbe des gewählten Tags</string>
+    <string name="tel_tag_icons">Symbole bei Favoriten und Verlauf</string>
+    <string name="tel_tag_order">Reihenfolge und Farben</string>
+    <string name="tel_tag_hidden">Ausgeblendet</string>
+    <string name="tel_group_name">Gruppenname</string>
+    <string name="tel_group_adult">Gruppe für Erwachsene (18+)</string>
+    <string name="tel_group_adult_off">Wird im Erwachsenenmodus ausgeblendet</string>
+    <string name="tel_group_restore">Original wiederherstellen</string>
+    <string name="tel_adult">Erwachsenenmodus</string>
+    <string name="tel_no_description">Keine Beschreibung zu dieser Sendung</string>
+</resources>

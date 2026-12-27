@@ -21,9 +21,9 @@ fun List<CategoryEntity>.railCategories(
     kids: Boolean,
     alphaRest: Boolean = false,
 ): List<CustomizedCategory> {
-    val cats = if (kids) filterNot { AdultCategoryClassifier.isAdult(it.name) } else this
+    val cats = if (kids) filterNot { c.isAdultGroup(CustomizeKeys.category(it), it.name) } else this
     val customs =
-        if (kids) c.customCategories.filterNot { AdultCategoryClassifier.isAdult(it.name) }
+        if (kids) c.customCategories.filterNot { c.isAdultGroup(it.id, it.name) }
         else c.customCategories
     return cats.applyCustomizationsWithCustoms(c, customs, alphaRest)
 }

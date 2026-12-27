@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_color_red">Gorria</string>
+    <string name="tel_color_orange">Laranja</string>
+    <string name="tel_tags">Etiketak</string>
+    <string name="tel_tag_shape">Forma</string>
+    <string name="tel_tag_round">Biribila</string>
+    <string name="tel_tag_soft">Ertz leunak</string>
+    <string name="tel_tag_ground">Betegarria</string>
+    <string name="tel_tag_fill">Betea</string>
+    <string name="tel_tag_outline">Ingerada</string>
+    <string name="tel_tag_chosen">Hautatutako etiketaren kolorea</string>
+    <string name="tel_tag_icons">Ikonoak Gogokoetan eta Historian</string>
+    <string name="tel_tag_order">Ordena eta koloreak</string>
+    <string name="tel_tag_hidden">Ezkutatuta</string>
+    <string name="tel_group_name">Taldearen izena</string>
+    <string name="tel_group_adult">Helduentzako taldea (18+)</string>
+    <string name="tel_group_adult_off">Helduen modua piztean ezkutatuko da</string>
+    <string name="tel_group_restore">Leheneratu jatorrizkoa</string>
+    <string name="tel_adult">Helduen modua</string>
+    <string name="tel_no_description">Saio honek ez du deskribapenik</string>
+</resources>

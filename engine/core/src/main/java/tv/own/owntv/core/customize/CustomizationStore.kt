@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.Dispatchers
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
@@ -172,11 +174,19 @@ data class SectionCustomizations(
     val movedFromOrigin: Map<String, String> = emptyMap(),
     /** The viewer's own word on a channel: item key → "1" adult, "0" not, over what its name says. */
     val adultMarks: Map<String, String> = emptyMap(),
+    /** The viewer's own word on a group: group key → "1" adult, "0" not, over what its name says. */
+    val adultGroups: Map<String, String> = emptyMap(),
+    /** A colour of the viewer's own for a group: group key → "#RRGGBB". */
+    val categoryColors: Map<String, String> = emptyMap(),
     /** Adult channels are hidden right now (the 18+ lock, or a kids profile). Never stored. */
     val hideAdult: Boolean = false,
 ) {
     fun isAdultItem(key: String, name: String): Boolean =
         adultMarks[key]?.let { it == "1" } ?: tv.own.owntv.core.content.AdultCategoryClassifier.isAdultChannel(name)
+
+    /** Whether the group [key] called [name] is for adults, see [AdultCategoryClassifier.isAdult]. */
+    fun isAdultGroup(key: String, name: String, isKidsProfile: Boolean = false): Boolean =
+        tv.own.owntv.core.content.AdultCategoryClassifier.isAdult(name, adultGroups[key]?.let { it == "1" }, isKidsProfile)
 
     /** Whether this channel stays out of every list: hidden by the viewer, or adult while adults are hidden. */
     fun hidesChannel(channel: ChannelEntity): Boolean {
@@ -239,7 +249,8 @@ data class SectionCustomizations(
     val isEmpty: Boolean
         get() = hiddenCategories.isEmpty() && hiddenItems.isEmpty() && categoryNames.isEmpty() &&
             itemNames.isEmpty() && itemLogos.isEmpty() && categoryOrder.isEmpty() && epgMatches.isEmpty() &&
-            epgShifts.isEmpty() && customCategories.isEmpty() && movedFromOrigin.isEmpty() && adultMarks.isEmpty()
+            epgShifts.isEmpty() && customCategories.isEmpty() && movedFromOrigin.isEmpty() && adultMarks.isEmpty() &&
+            adultGroups.isEmpty() && categoryColors.isEmpty()
 }
 
 /**
@@ -258,10 +269,13 @@ class CustomizationStore(private val context: Context) {
             .map { prefs -> prefs[key(profileId, type)] }
             .distinctUntilChanged()
             .map(::parse)
+            .onEach { stored ->
+                tv.own.owntv.core.content.AdultLock.setGroupMarks(profileId, type, stored.adultGroups.mapValues { it.value == "1" })
+            }
             .combine(tv.own.owntv.core.content.AdultLock.locked) { stored, locked -> stored to locked }
             // Here, so that every list, search and playback check that reads this answers a kids profile alike.
             .combine(tv.own.owntv.core.content.AdultLock.kidsProfiles) { (stored, locked), kids ->
-                if (type == MediaType.LIVE && (locked || profileId in kids)) stored.copy(hideAdult = true) else stored
+                if (locked || profileId in kids) stored.withoutAdults(type) else stored
             }
             .distinctUntilChanged()
             // Thousands of matched or hidden channels are a large JSON, and most of who reads it stands on the main thread.
@@ -302,6 +316,24 @@ class CustomizationStore(private val context: Context) {
 
     suspend fun setAdultMark(profileId: Long, itemKey: String, adult: Boolean) =
         update(profileId, MediaType.LIVE) { it.copy(adultMarks = it.adultMarks + (itemKey to if (adult) "1" else "0")) }
+
+    /** Says of the groups [catKeys] that they are for adults or not; null leaves it to their names again. */
+    suspend fun setAdultGroups(profileId: Long, type: MediaType, catKeys: Collection<String>, adult: Boolean?) =
+        update(profileId, type) {
+            it.copy(
+                adultGroups = if (adult == null) it.adultGroups - catKeys.toSet()
+                else it.adultGroups + catKeys.associateWith { if (adult) "1" else "0" },
+            )
+        }
+
+    /** The colour of the groups [catKeys]; null takes it off. */
+    suspend fun setCategoryColors(profileId: Long, type: MediaType, catKeys: Collection<String>, color: String?) =
+        update(profileId, type) {
+            it.copy(
+                categoryColors = if (color == null) it.categoryColors - catKeys.toSet()
+                else it.categoryColors + catKeys.associateWith { color },
+            )
+        }
 
     suspend fun renameCategory(profileId: Long, type: MediaType, catKey: String, name: String?) =
         update(profileId, type) {
@@ -404,10 +436,38 @@ class CustomizationStore(private val context: Context) {
                 customCategories = it.customCategories.filterNot { c -> c.id == id },
                 hiddenCategories = it.hiddenCategories - id,
                 categoryNames = it.categoryNames - id,
+                adultGroups = it.adultGroups - id,
+                categoryColors = it.categoryColors - id,
                 categoryOrder = it.categoryOrder - id,
                 movedFromOrigin = it.movedFromOrigin - restoreOriginItemKeys,
             )
         }
+
+    // --- a playlist deleted and added again ---
+
+    /**
+     * The keys here begin with the playlist's row id, and a playlist added again gets a new one. So a deleted
+     * playlist leaves its old id under [identity] (a hash of its address and login), and what was set up for it waits.
+     */
+    suspend fun playlistDeleted(identity: String, sourceId: Long) {
+        context.customizeStore.edit { it[longPreferencesKey(GONE_PREFIX + identity)] = sourceId }
+    }
+
+    /** The playlist [identity] is back as [sourceId]: everything set up for it under its old id is its own again. */
+    suspend fun playlistAdded(identity: String, sourceId: Long) {
+        context.customizeStore.edit { prefs ->
+            val gone = longPreferencesKey(GONE_PREFIX + identity)
+            val old = prefs[gone] ?: return@edit
+            prefs.remove(gone)
+            if (old == sourceId) return@edit
+            prefs.asMap().keys.filter { it.name.startsWith("cust_") }.forEach { entry ->
+                val key = stringPreferencesKey(entry.name)
+                val before = parse(prefs[key])
+                val after = before.movedToSource(old, sourceId)
+                if (after != before) prefs[key] = serialize(after)
+            }
+        }
+    }
 
     // --- backup & restore (profile/source ids are preserved by BackupManager, so keys stay valid) ---
 
@@ -460,6 +520,8 @@ class CustomizationStore(private val context: Context) {
                 customCategories = o.optJSONArray("customCats").toCustomCategories(),
                 movedFromOrigin = o.optJSONObject("movedFrom").toStringMap(),
                 adultMarks = o.optJSONObject("adult").toStringMap(),
+                adultGroups = o.optJSONObject("adultCats").toStringMap(),
+                categoryColors = o.optJSONObject("catColors").toStringMap(),
             )
         }.getOrDefault(SectionCustomizations())
     }
@@ -468,6 +530,8 @@ class CustomizationStore(private val context: Context) {
         put("hiddenCats", JSONArray(c.hiddenCategories.toList()))
         put("hiddenItems", JSONObject(c.hiddenItems as Map<*, *>))
         put("adult", JSONObject(c.adultMarks as Map<*, *>))
+        put("adultCats", JSONObject(c.adultGroups as Map<*, *>))
+        put("catColors", JSONObject(c.categoryColors as Map<*, *>))
         put("catNames", JSONObject(c.categoryNames as Map<*, *>))
         put("itemNames", JSONObject(c.itemNames as Map<*, *>))
         put("itemLogos", JSONObject(c.itemLogos as Map<*, *>))
@@ -509,6 +573,42 @@ class CustomizationStore(private val context: Context) {
     }
 }
 
+private const val GONE_PREFIX = "gone_"
+
+/** As the lists see it while adults are hidden: the groups the viewer marked are hidden like any other. */
+internal fun SectionCustomizations.withoutAdults(type: MediaType): SectionCustomizations = copy(
+    hideAdult = type == MediaType.LIVE,
+    hiddenCategories = hiddenCategories + adultGroups.filterValues { it == "1" }.keys,
+)
+
+/**
+ * Everything kept for playlist [old] under the id [new]. What [new] has of its own wins; other playlists and the
+ * viewer's own groups stay as they are.
+ */
+internal fun SectionCustomizations.movedToSource(old: Long, new: Long): SectionCustomizations {
+    val from = "$old:"
+    fun moved(key: String) = if (key.startsWith(from)) "$new:" + key.removePrefix(from) else key
+    fun <V> Map<String, V>.moved(): Map<String, V> {
+        if (keys.none { it.startsWith(from) }) return this
+        val (theirs, rest) = entries.partition { it.key.startsWith(from) }
+        return theirs.associate { moved(it.key) to it.value } + rest.associate { it.key to it.value }
+    }
+    return copy(
+        hiddenCategories = hiddenCategories.mapTo(LinkedHashSet(), ::moved),
+        hiddenItems = hiddenItems.moved(),
+        categoryNames = categoryNames.moved(),
+        itemNames = itemNames.moved(),
+        itemLogos = itemLogos.moved(),
+        categoryOrder = categoryOrder.map(::moved).distinct(),
+        epgMatches = epgMatches.moved(),
+        epgShifts = epgShifts.moved(),
+        movedFromOrigin = movedFromOrigin.moved().mapValues { moved(it.value) },
+        adultMarks = adultMarks.moved(),
+        adultGroups = adultGroups.moved(),
+        categoryColors = categoryColors.moved(),
+    )
+}
+
 /**
  * What two devices set up for one section, put together: everything hidden, renamed or arranged on
  * either stays. Where both chose something for the same row [there] wins, the one that has just
@@ -528,6 +628,8 @@ internal fun combineCustomizations(here: SectionCustomizations, there: SectionCu
         customCategories = here.customCategories + there.customCategories.filter { it.id !in customIds },
         movedFromOrigin = here.movedFromOrigin + there.movedFromOrigin,
         adultMarks = here.adultMarks + there.adultMarks,
+        adultGroups = here.adultGroups + there.adultGroups,
+        categoryColors = here.categoryColors + there.categoryColors,
     )
 }
 

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_color_red">Červená</string>
+    <string name="tel_color_orange">Oranžová</string>
+    <string name="tel_tags">Štítky</string>
+    <string name="tel_tag_shape">Tvar</string>
+    <string name="tel_tag_round">Kulatý</string>
+    <string name="tel_tag_soft">Měkké rohy</string>
+    <string name="tel_tag_ground">Výplň</string>
+    <string name="tel_tag_fill">Vyplněný</string>
+    <string name="tel_tag_outline">Obrys</string>
+    <string name="tel_tag_chosen">Barva vybraného štítku</string>
+    <string name="tel_tag_icons">Ikony u Oblíbených a Historie</string>
+    <string name="tel_tag_order">Pořadí a barvy</string>
+    <string name="tel_tag_hidden">Skryto</string>
+    <string name="tel_group_name">Název skupiny</string>
+    <string name="tel_group_adult">Skupina pro dospělé (18+)</string>
+    <string name="tel_group_adult_off">Skryje se po zapnutí režimu pro dospělé</string>
+    <string name="tel_group_restore">Obnovit původní</string>
+    <string name="tel_adult">Režim pro dospělé</string>
+    <string name="tel_no_description">Tento pořad nemá popis</string>
+</resources>
