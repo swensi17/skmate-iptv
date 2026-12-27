@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { fitScale, stageOffset, viewSize } from "./stage";
+import { describe, expect, it, vi } from "vitest";
+import { fitScale, fitStage, stageOffset } from "./stage";
 
 // The design box is 1728×972 (Android mpx at its default 100% UI zoom), so a 1920×1080 TV draws it ×1.111.
 describe("fitScale", () => {
@@ -29,18 +29,24 @@ describe("stageOffset", () => {
   });
 });
 
-describe("viewSize", () => {
-  const webos = "Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 Chrome/38.0.2125.122 Safari/537.36 WebAppManager";
-  it("takes the screen on a webOS set that reports the old 1280×720 window", () => {
-    expect(viewSize({ innerWidth: 1280, innerHeight: 720, screen: { width: 1920, height: 1080 }, navigator: { userAgent: webos } })).toEqual({ w: 1920, h: 1080 });
-  });
-  it("takes the full picture on an HD Ready webOS set whose screen reports 1280×720 too", () => {
-    expect(viewSize({ innerWidth: 1280, innerHeight: 720, screen: { width: 1280, height: 720 }, navigator: { userAgent: webos } })).toEqual({ w: 1920, h: 1080 });
-    expect(viewSize({ innerWidth: 1366, innerHeight: 768, screen: { width: 1366, height: 768 }, navigator: { userAgent: webos } })).toEqual({ w: 1920, h: 1080 });
-  });
-  it("never goes beyond 1920×1080, and keeps the window elsewhere", () => {
-    expect(viewSize({ innerWidth: 1920, innerHeight: 1080, screen: { width: 3840, height: 2160 }, navigator: { userAgent: webos } })).toEqual({ w: 1920, h: 1080 });
-    expect(viewSize({ innerWidth: 1280, innerHeight: 720, screen: { width: 1920, height: 1080 }, navigator: { userAgent: "Mozilla/5.0 (X11; Linux) Chrome/120" } })).toEqual({ w: 1280, h: 720 });
-    expect(viewSize({ innerWidth: 1280, innerHeight: 1000, screen: { width: 1920, height: 1080 }, navigator: { userAgent: webos } })).toEqual({ w: 1280, h: 1000 });
+describe("fitStage", () => {
+  // An HD LG set (28TL510S, webOS 3.9): the window is 1280×720 and that is the whole screen. Drawn for 1920×1080 the
+  // stage was cut at two thirds.
+  it("fits the window of an HD LG set", () => {
+    const put: Record<string, string> = {};
+    const root = { getAttribute: () => null, style: { setProperty: (k: string, v: string) => { put[k] = v; } } } as unknown as HTMLElement;
+    const win = {
+      innerWidth: 1280, innerHeight: 720, screen: { width: 1280, height: 720 }, CSS: { supports: () => true },
+      navigator: { userAgent: "Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 Chrome/38.0.2125.122 Safari/537.36 WebAppManager" },
+      document: { activeElement: null, addEventListener: () => undefined, removeEventListener: () => undefined },
+      addEventListener: () => undefined, removeEventListener: () => undefined,
+    } as unknown as Window;
+    vi.stubGlobal("HTMLInputElement", class {});
+    vi.stubGlobal("HTMLTextAreaElement", class {});
+    const stop = fitStage(root, win);
+    stop();
+    vi.unstubAllGlobals();
+    expect(Number(put["--stage-scale"])).toBeCloseTo(1280 / 1728, 6);
+    expect([put["--stage-left"], put["--stage-top"]]).toEqual(["-224px", "-126px"]);
   });
 });
