@@ -415,6 +415,44 @@ def onair():
         if t: got[i]=t[-1][0]
         key(20,wait=1)
     ok('on air: one height on every channel',len(got)>4 and max(got.values())-min(got.values())<=12,got)
+def foot(tag,zoom,walk=60):
+    # a list walked to its end: what is free under the last row, and what is hidden of a cut one at the top
+    last=None; n=0
+    for i in range(walk):
+        f=focused(); 
+        if f==last: break
+        last=f; n+=1; key(*[20]*3,wait=.35)
+    time.sleep(1.5); r=still_dump(); shot(f'e-{zoom}-{tag}')
+    if r is None: say(tag,zoom,'could not be read'); return None
+    S=[x for x in r.iter('node') if x.get('scrollable')=='true' and box(x)[3]-box(x)[1]>300 and any(y.get('focused')=='true' for y in x.iter('node'))]
+    if not S: say(tag,zoom,'does not scroll, at',last[:60]); return None
+    b=box(S[-1]); R=sorted({(box(x)[1],box(x)[3]) for x in S[-1].iter('node') if (x.get('clickable')=='true' or x.get('focusable')=='true') and x is not S[-1] and box(x)[3]-box(x)[1]>6})
+    R=[x for x in R if not any(y!=x and y[0]<=x[0] and y[1]>=x[1] for y in R)]
+    if len(R)<4: say(tag,zoom,'has few rows',R); return None
+    h=float(np.median([y-x for x,y in R])); k=zoom/90; under=max(b[3],1080 if b[3]>1000 else b[3])-R[-1][1]; cut=R[0][1]-b[1] if R[0][0]<=b[1]+1 and R[0][1]-R[0][0]<.93*h else 0
+    good=under<=12*k*1.15+6 and cut<=30*k+6; say(f'{tag} {zoom}: list {b[1]}..{b[3]}, {len(R)} rows of {h:.0f}, free under the last {under}, hidden at the top {cut}', '' if good else ' BAD',last[:50]); return good
+def listends():
+    # no empty strip under the last item, no hole and no cut row at the top
+    fresh(U+'rich.m3u'); time.sleep(40); res={}
+    def see(tag,z): 
+        g=foot(tag,z)
+        if g is not None: res[f'{tag}-{z}']=g
+    for z in (90,120,70):
+        store('ui_zoom_percent',z); goto(SET); see('menu',z); key(*[19]*25,wait=.25); names=[]
+        for i in range(24):
+            t=title(focused())
+            if names and t==names[-1]: break
+            names.append(t); key(20,wait=.4)
+        say('menu',z,names)
+        for i,t in enumerate(names):
+            if re.search('Поиск|рофил|Выйти|Выход|Синхр|Телефон',t) or (z!=90 and i%3): continue
+            goto(SET); key(*[19]*25,wait=.2); key(*[20]*i,wait=.35)
+            if title(focused())!=t: say('not on',t,focused()[:60]); continue
+            key(23,wait=3); see(f'page{i:02d}',z)
+        start(); key(20,wait=1); see('channels',z); start(); key(20,wait=1); key(22,wait=5); see('guide',z); start(); key(20,wait=1); key(21,wait=3); see('groups',z)
+        start(); key(20,wait=1); key(82,wait=3); see('channelmenu',z)
+        if goto('Фильмы'): time.sleep(2); see('films',z)
+    say('ends',res); bad=[k for k,v in res.items() if not v]; ok('ends: no strip under the last row, no hole at the top',len(res)>12 and not bad,bad)
 def themes():
     fresh(U+'rich.m3u'); time.sleep(30)
     for th,ac in (('MIDNIGHT','INK'),('VIOLET','INK'),('FOREST','INK'),('COFFEE','INK'),('DARK','AMBER'),('LIGHT','AMBER'),('OLED','AMBER')):

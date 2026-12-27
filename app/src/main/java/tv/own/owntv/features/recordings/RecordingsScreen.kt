@@ -54,6 +54,7 @@ import tv.own.owntv.ui.components.BrowseMode
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.StorageBrowser
 import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.stage.StageTool
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
@@ -257,7 +258,7 @@ private fun RecordingsList(
         CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
             ListColumn(
                 state = focus.listState,
-                contentPadding = PaddingValues(start = glowRoom, end = glowRoom, bottom = 40.mpx),
+                contentPadding = PaddingValues(start = glowRoom, end = glowRoom, bottom = ListFoot),
                 modifier = Modifier.fillMaxSize().widerBy(glowRoom)
                     .onFocusChanged { focus.listFocusChanged(it.hasFocus) }.focusGroup(),
             ) {

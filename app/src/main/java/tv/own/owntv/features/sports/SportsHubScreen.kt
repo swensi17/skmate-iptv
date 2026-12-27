@@ -1,6 +1,7 @@
 package tv.own.owntv.features.sports
 
 import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.stage.textExtra
@@ -201,7 +202,7 @@ fun SportsHubScreen(
             )
         } else ListColumn(
             Modifier.fillMaxSize().focusGroup(),
-            contentPadding = PaddingValues(top = 39.mpx, bottom = 110.mpx),
+            contentPadding = PaddingValues(top = 39.mpx, bottom = ListFoot),
         ) {
             item(key = "head") {
                 Column(Modifier.padding(start = contentStart, end = 360.mpx)) {
