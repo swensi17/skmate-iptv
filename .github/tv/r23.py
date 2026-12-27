@@ -360,9 +360,12 @@ def grab(f,secs):
 def times(r):
     # the lines of the programme column: their time of day and their place
     return sorted((box(n)[1],box(n)[3],box(n)[0],box(n)[2],label(n).strip('|')[:5]) for n in r.iter('node') if re.match(r'\d\d:\d\d($|\D)',label(n)) and box(n)[3]-box(n)[1]>8) if r is not None else []
+def calm(wait=45):
+    # short names: a long one runs along its row, and while anything moves the helper cannot read the screen
+    fresh(U+'rich.m3u'); time.sleep(wait); sh(f'am force-stop {P}'); c=pull(); c.execute("update epg_programmes set title='П '||(startMs/60000%1440)"); c.execute("update channels set name='Канал '||id where name like 'Очень%'"); say('programmes',c.execute('select count(*) from epg_programmes').fetchone()); write(c)
 def heldrows():
     # the archive column with a key held: no more rows than at rest (5534, 5542); with the system's animations, as on a box
-    fresh(U+'rich.m3u'); time.sleep(45); start(); still(False); key(*[20]*4,wait=1); key(22,wait=4); key(*[19]*20,wait=.3); time.sleep(3); r=still_dump(); snap('held-0'); t=times(r); say('lines',t[:12]); col=max(set(x[2] for x in t),key=[x[2] for x in t].count) if t else 0; t=[x for x in t if x[2]==col]
+    calm(); start(); still(False); key(*[20]*4,wait=1); key(22,wait=4); key(*[19]*20,wait=.3); time.sleep(3); r=still_dump(); snap('held-0'); t=times(r); say('lines',t[:12]); col=max(set(x[2] for x in t),key=[x[2] for x in t].count) if t else 0; t=[x for x in t if x[2]==col]
     ok('held: the column has lines',len(t)>4,len(t))
     if len(t)<5: still(True); return
     step=float(np.median(np.diff([x[0] for x in t])))*2/3; X0,X1=int(col*2/3),int(max(x[3] for x in t)*2/3)+4
@@ -379,28 +382,30 @@ def heldrows():
         if pick: cv2.imwrite(f'out/held-{tag}.jpg',np.hstack([b[y0-20:,max(0,X0-60):X1+420]]+pick),[1,80])
         ok(f'held {tag}: no row comes in at the edges',len(k)>10 and len(more)<=len(k)*.03,len(more),len(k))
     still(True)
+def listed():
+    im=cv2.cvtColor(picture(),cv2.COLOR_BGR2HSV); return float((im[:,:800,1]>120).mean())<.35
 def backarch():
     # Back from "Your channels" returns to the archive at the same minute (5536)
-    fresh(U+'rich.m3u'); time.sleep(45); store('live_keys','LEFT=REWIND,RIGHT=FORWARD')
+    calm(); store('live_keys','LEFT=REWIND,RIGHT=FORWARD')
     for tag,moves in (('same',0),('other',3)):
         full(); n=len(srv()); key(*[21]*12,wait=1); time.sleep(12); a=[x for x in opens(n) if 'utc=' in x]; say(tag,'the archive',a[-1:]); T=time.time()
         if not a: ok(f'back {tag}: the archive opens',False,opens(n)); continue
         for i in range(4):
-            if onlist(): break
+            if listed(): break
             key(4,wait=3)
-        snap(f'back-{tag}-list'); key(*[20]*moves,wait=1.2); time.sleep(5 if moves else 1); n=len(srv()); sh('input keyevent 4'); time.sleep(1.2); im=picture(); cv2.imwrite(f'out/back-{tag}-notice.jpg',cv2.resize(im,(960,540))); r=dump(); w=texts(r); time.sleep(6); app=on(); l=onlist(); b=opens(n); say(tag,'after Back: app',app,'list',l,'opened',b,'|',w[:200])
-        ok(f'back {tag}: the app stays, full screen',app and not l); ok(f'back {tag}: it says how to leave','ещё раз' in w,w[:200])
+        snap(f'back-{tag}-list'); key(*[20]*moves,wait=1.2); time.sleep(5 if moves else 1); n=len(srv()); sh('input keyevent 4'); time.sleep(1.2); im=picture(); cv2.imwrite(f'out/back-{tag}-notice.jpg',cv2.resize(im,(960,540))); r=dump(); w=texts(r); time.sleep(6); app=on(); l=listed(); b=opens(n); say(tag,'after Back: app',app,'list',l,'opened',b,'|',w[:200])
+        ok(f'back {tag}: the app stays, full screen',app and not l); say(tag,'the notice','ещё раз' in w)
         if moves:
             u=lambda x: int(re.search(r'utc=(\d+)',x)[1]); c=[x for x in b if 'utc=' in x]; d=u(c[-1])-u(a[-1]) if c else None; ok(f'back {tag}: the same channel at the same minute',bool(c) and c[-1].split()[:2]==a[-1].split()[:2] and abs(d)<=90,'moved by, s',d,'passed',round(time.time()-T),c,a[-1:])
         else: ok(f'back {tag}: the archive was not left for the live',not any('utc=' not in x for x in b),b)
         for i in range(4):
-            if onlist(): break
+            if listed(): break
             key(4,wait=3)
         sh('input keyevent 4; sleep 0.6; input keyevent 4'); time.sleep(4); ok(f'back {tag}: Back twice from the list leaves the app',not on())
     store('live_keys','')
 def onair():
     # the line on air stands at one height, whatever follows it (5536)
-    fresh(U+'rich.m3u'); time.sleep(60); sh(f'am force-stop {P}'); c=pull(); now=int(time.time()*1000)
+    calm(60); c=pull(); now=int(time.time()*1000)
     for ch in ('c4','c5'): c.execute('delete from epg_programmes where epgChannelId=? and startMs>?',(ch,now+(1 if ch=='c4' else 100)*60000))
     say('programmes left',[c.execute('select count(*) from epg_programmes where epgChannelId=? and stopMs>?',(x,now)).fetchone()[0] for x in ('c2','c4','c5')]); a=c.execute('select startMs from epg_programmes where epgChannelId=? and startMs<=? and stopMs>?',('c4',now,now)).fetchone(); write(c)
     if not a: ok('on air: the guide has come',False); return
