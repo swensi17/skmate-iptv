@@ -28,6 +28,9 @@ const methods = {};
 class Service { activityManager = { create: (_, f) => f({}), complete: (_, f) => f({}) }; register(name, request, cancel) { methods[name] = { request, cancel }; } }
 const load = Module._load;
 Module._load = function (n, ...a) { return n === "webos-service" ? Service : load.call(this, n, ...a); };
+// All that reaches the TV over the air, as it came: the first line, the headers and the body of every request.
+const http = require("node:http"), air = [], create = http.createServer;
+http.createServer = (handle) => create((req, res) => { air.push(req.method, req.url, ...req.rawHeaders); req.on("data", (c) => air.push(c.toString("latin1"))); handle(req, res); });
 const server = require("./server.js");
 if (!process.argv.includes("--lan")) server.homeAddresses = () => ["127.0.0.1"];
 require("./main.js");
@@ -95,7 +98,7 @@ try {
   must((await tv.run(`document.activeElement?.dataset.focus`)) === "link-code", "пульт стоит на QR");
   await tv.shot("tv-qr");
 
-  const phone = await tab(async (on) => { await on("Emulation.setDeviceMetricsOverride", { width: 390, height: 780, deviceScaleFactor: 2, mobile: true }); await on("Emulation.setLocaleOverride", { locale: "ru-RU" }).catch(() => undefined); });
+  const phone = await tab(async (on) => { await on("Emulation.setDeviceMetricsOverride", { width: 390, height: 780, deviceScaleFactor: 2, mobile: true }); await on("Emulation.setUserAgentOverride", { userAgent: (await cdp("Browser.getVersion")).userAgent, acceptLanguage: "ru-RU,ru" }); });
   const asked = [];
   hears.push((m) => { if (m.sessionId === phone.sessionId && m.method === "Network.requestWillBeSent" && !m.params.request.url.startsWith("data:")) asked.push(m.params.request); });
   await phone.go(url);
@@ -109,9 +112,11 @@ try {
   const got = await tv.until(`document.querySelector('.link-confirm-url')?.innerText`, "вопрос на телевизоре");
   must(got === "http://example.com:8080 · proba", `на телевизоре: ${got}`);
   await tv.shot("tv-vopros");
-  const all = JSON.stringify(asked);
+  const heard = air.join("\n");
   must(asked.every((r) => r.url.startsWith(url.split("#")[0])), `телефон обращался только к телевизору (${asked.length} запроса)`);
-  must(!all.includes("slovo-proba") && !all.includes(url.split("#")[1]), "пароля и ключа в запросах нет");
+  must(heard.includes("POST\n/send") && /"data":"[A-Za-z0-9_-]{22,}"/.test(heard), "по сети пришёл закрытый ящик");
+  must(!heard.includes(url.split("#")[1]), "ключа из QR в сети нет");
+  must(!["slovo-proba", "proba", "example.com"].some((w) => heard.includes(w)), "адреса, логина и пароля открытым текстом в сети нет");
   must(await fetch(`${url.split("#")[0]}ping`).then(() => false, () => true), "порт закрыт после передачи");
 
   // Cancelled: a new page with a new key; the window closed: no page.
