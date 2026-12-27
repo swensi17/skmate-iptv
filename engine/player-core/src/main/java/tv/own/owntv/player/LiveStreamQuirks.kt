@@ -112,18 +112,21 @@ object LiveStreamQuirks {
         ),
     )
 
-    private val hlsRedirectHosts = ConcurrentHashMap.newKeySet<String>()
-    private val mixedHlsHosts = ConcurrentHashMap.newKeySet<String>()
-    private val segmentRefusingHosts = ConcurrentHashMap.newKeySet<String>()
-    private val singleSessionHosts = ConcurrentHashMap.newKeySet<String>()
+    // Not ConcurrentHashMap.newKeySet(): its set has no clear() of its own before Android 7.
+    private fun hostSet(): MutableSet<String> = java.util.Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
+
+    private val hlsRedirectHosts = hostSet()
+    private val mixedHlsHosts = hostSet()
+    private val segmentRefusingHosts = hostSet()
+    private val singleSessionHosts = hostSet()
     private val brokenTimestampStreams = urlLessonSet()
     private val noHlsVariantStreams = urlLessonSet()
     private val noHlsVariantMpvStreams = urlLessonSet()
     private val tolerantDemuxStreams = urlLessonSet()
-    private val softwareArchiveHosts = ConcurrentHashMap.newKeySet<String>()
-    private val uaBlockingHosts = ConcurrentHashMap.newKeySet<String>()
-    private val uaAnsweringHosts = ConcurrentHashMap.newKeySet<String>()
-    private val silentToEveryNameHosts = ConcurrentHashMap.newKeySet<String>()
+    private val softwareArchiveHosts = hostSet()
+    private val uaBlockingHosts = hostSet()
+    private val uaAnsweringHosts = hostSet()
+    private val silentToEveryNameHosts = hostSet()
     private val providerMessages = ConcurrentHashMap<String, Pair<Int, String>>()
 
     /** Record that [url]'s host serves HLS even when its advertised URL says `.ts`. */

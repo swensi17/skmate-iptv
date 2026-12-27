@@ -1,6 +1,7 @@
 package tv.own.owntv.features.recordings
 
 import android.content.Context
+import android.os.Build
 import android.os.storage.StorageManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -85,6 +86,7 @@ internal fun RecordingsCard(
  * app's own folder. Null when the system cannot say, and the crumb then shows the free space alone.
  */
 internal fun volumeName(context: Context, root: String?): String? = runCatching {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return null
     val sm = context.getSystemService(StorageManager::class.java)
     val volume = if (root != null && root.startsWith("content://")) {
         val id = android.net.Uri.decode(root.substringAfterLast('/')).substringBefore(':')

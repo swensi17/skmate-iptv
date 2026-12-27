@@ -2443,8 +2443,7 @@ class OwnTVPlayer(
     private fun captureFreezeThen(block: () -> Unit) {
         val surface = attachedSurface
         val w = surfaceW; val h = surfaceH
-        val copies = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N // PixelCopy
-        if (!copies || surface == null || w <= 0 || h <= 0) {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.N || surface == null || w <= 0 || h <= 0) {
             android.util.Log.w(TAG, "freeze-frame skipped: surface=${surface != null} size=${w}x$h sdk=${android.os.Build.VERSION.SDK_INT}")
             block(); return
         }

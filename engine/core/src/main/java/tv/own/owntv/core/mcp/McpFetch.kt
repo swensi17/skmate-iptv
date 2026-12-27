@@ -26,7 +26,7 @@ internal object McpFetch {
                 conn.readTimeout = READ_MS
                 conn.setRequestProperty("User-Agent", "SkMate-IPTV")
                 if (conn.responseCode != HttpURLConnection.HTTP_OK) return@runCatching null
-                if (conn.contentLengthLong > MAX_IMAGE_BYTES) return@runCatching null
+                if (conn.contentLength > MAX_IMAGE_BYTES) return@runCatching null
                 val bytes = conn.inputStream.use { readCapped(it) } ?: return@runCatching null
                 val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
