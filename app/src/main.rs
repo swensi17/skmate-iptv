@@ -35,10 +35,37 @@ fn choose_display() {
     }
 }
 
+/// Без WebView2 окно не открыть, а консоли у программы нет: говорим человеку сами.
+/// Установщик ставит WebView2, версия без установки этого не может.
+#[cfg(windows)]
+fn tell_no_webview() {
+    #[link(name = "user32")]
+    unsafe extern "system" {
+        fn MessageBoxW(owner: *const std::ffi::c_void, text: *const u16, title: *const u16, kind: u32) -> i32;
+    }
+    const ERROR_ICON: u32 = 0x10;
+    let wide = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
+    let text = wide(
+        "Для SkMate IPTV нужен Microsoft Edge WebView2 Runtime. Скачайте его на сайте Microsoft или поставьте SkMate установщиком.\n\n\
+         SkMate IPTV needs Microsoft Edge WebView2 Runtime. Download it from the Microsoft website or use the SkMate installer.",
+    );
+    let title = wide("SkMate IPTV");
+    // SAFETY: обе строки кончаются нулём и живут до закрытия сообщения.
+    unsafe { MessageBoxW(std::ptr::null(), text.as_ptr(), title.as_ptr(), ERROR_ICON) };
+}
+
 fn main() {
     #[cfg(target_os = "linux")]
     choose_display();
-    let app = tauri::Builder::default().setup(|app| {
+    #[cfg(windows)]
+    if tauri::webview_version().is_err() {
+        tell_no_webview();
+        std::process::exit(1);
+    }
+    let app = tauri::Builder::default()
+        // Первым: вторая копия программы только показывает окно первой.
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| window::raise(app)))
+        .setup(|app| {
         let exe = std::env::current_exe().ok();
         let paths = Paths::find(exe.as_deref().and_then(|p| p.parent()), app.path().app_local_data_dir()?);
         std::fs::create_dir_all(&paths.web)?;
@@ -56,6 +83,7 @@ fn main() {
             player::player_ask,
             window::fullscreen_set,
             window::fullscreen_get,
+            window::window_ask,
             #[cfg(feature = "check")]
             check::check_mark,
         ])
