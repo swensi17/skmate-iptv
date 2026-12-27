@@ -20,7 +20,11 @@ class GroupsTest {
     private val groups = listOf(group(1, "News"), group(2, "Sport"), group(3, "Kids"))
 
     @Test fun `a hidden group stays on the page in its own place`() {
-        val own = SectionCustomizations(hiddenCategories = setOf("1:Sport"), categoryOrder = listOf("1:Kids"), categoryNames = mapOf("1:News" to "My news"))
+        val own = SectionCustomizations(
+            hiddenCategories = setOf("1:Sport"),
+            categoryOrder = listOf("1:Kids"),
+            categoryNames = mapOf("1:News" to "My news"),
+        )
         val rows = groupRows(groups, own, withOwn = false, kids = false, names = emptyMap())
         assertEquals(listOf("Kids", "My news", "Sport"), rows.map { it.name })
         assertEquals(listOf(true, true, false), rows.map { it.shown })
@@ -28,7 +32,8 @@ class GroupsTest {
 
     @Test fun `what is hidden lasts through a refresh that numbers the groups anew`() {
         val own = SectionCustomizations(hiddenCategories = setOf(CustomizeKeys.category(groups[1])))
-        val rows = groupRows(groups.map { it.copy(id = it.id + 500) }, own, withOwn = false, kids = false, names = emptyMap())
+        val anew = groups.map { it.copy(id = it.id + 500) }
+        val rows = groupRows(anew, own, withOwn = false, kids = false, names = emptyMap())
         assertEquals(listOf("Sport"), rows.filterNot { it.shown }.map { it.name })
     }
 
@@ -40,7 +45,9 @@ class GroupsTest {
 
     @Test fun `two playlists with one name keep a switch each`() {
         val both = listOf(group(1, "News"), group(9, "News", source = 2))
-        val rows = groupRows(both, SectionCustomizations(), withOwn = false, kids = false, names = mapOf(1L to "A", 2L to "B"))
+        val rows = groupRows(
+            both, SectionCustomizations(), withOwn = false, kids = false, names = mapOf(1L to "A", 2L to "B"),
+        )
         assertEquals(listOf("A", "B"), rows.map { it.playlist })
         assertEquals(2, rows.map { it.key }.toSet().size)
     }
@@ -50,7 +57,8 @@ class GroupsTest {
         assertEquals(LiveKey.All, instead(rail, LiveKey.Folder(2)))
         assertNull(instead(rail, LiveKey.Folder(1)))
         assertNull("a list of the app's own", instead(rail, LiveKey.History))
-        assertEquals("all channels hidden too", LiveKey.Favorites, instead(rail.filter { it.key != LiveKey.All }, LiveKey.Folder(2)))
+        val withoutAll = rail.filter { it.key != LiveKey.All }
+        assertEquals("all channels hidden too", LiveKey.Favorites, instead(withoutAll, LiveKey.Folder(2)))
         assertNull("nothing read yet", instead(emptyList(), LiveKey.Folder(2)))
     }
 }

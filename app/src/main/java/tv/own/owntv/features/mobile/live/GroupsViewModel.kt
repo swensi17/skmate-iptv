@@ -30,6 +30,7 @@ import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.entity.CategoryEntity
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.core.repository.ActiveProfileSources
 import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.live.LiveRailItem
@@ -37,8 +38,17 @@ import tv.own.owntv.features.live.LiveRailItem
 /** One group with its switch. [key] is the one the TV hides it by, so it lasts through a refresh of the playlist. */
 internal data class GroupRow(val key: String, val name: String, val playlist: String?, val shown: Boolean)
 
-/** Every group in the viewer's own order, the hidden ones in their places. [names] are the playlists', where there are several. */
-internal fun groupRows(groups: List<CategoryEntity>, own: SectionCustomizations, withOwn: Boolean, kids: Boolean, names: Map<Long, String>): List<GroupRow> {
+/**
+ * Every group in the viewer's own order, the hidden ones in their places. [names] are the playlists', where there
+ * are several.
+ */
+internal fun groupRows(
+    groups: List<CategoryEntity>,
+    own: SectionCustomizations,
+    withOwn: Boolean,
+    kids: Boolean,
+    names: Map<Long, String>,
+): List<GroupRow> {
     val rows = own.customCategories.filter { withOwn }.map { GroupRow(it.id, it.name, null, true) } +
         groups.map { GroupRow(CustomizeKeys.category(it), it.name, names[it.sourceId], true) }
     val places = own.categoryOrder.withIndex().associate { (at, key) -> key to at }
@@ -58,7 +68,10 @@ internal fun instead(rail: List<LiveRailItem>, selected: LiveKey): LiveKey? = wh
 /** What the viewer hides can only be asked about once the lock of the same page on the TV is known. */
 internal data class GroupsLock(val loaded: Boolean = false, val pin: String? = null)
 
-/** The groups of one playlist, or of those on screen, to show and to hide. The TV keeps the same list of what is hidden. */
+/**
+ * The groups of one playlist, or of those on screen, to show and to hide. The TV keeps the same list of what is
+ * hidden.
+ */
 internal class GroupsViewModel(
     private val settings: SettingsRepository,
     private val sources: SourceDao,
@@ -84,17 +97,21 @@ internal class GroupsViewModel(
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(KEEP_MS), null)
 
-    private fun read(ask: Asked): Flow<List<GroupRow>?> = activeProfileSources(settings, sources).flatMapLatest { active ->
+    private fun read(ask: Asked): Flow<List<GroupRow>?> =
+        activeProfileSources(settings, sources).flatMapLatest { active -> rowsOf(ask, active) }
+
+    private fun rowsOf(ask: Asked, active: ActiveProfileSources): Flow<List<GroupRow>?> {
         val ids = ask.playlist?.let(::listOf) ?: active.sourceIdsFor(ask.type)
         val names = active.sources.associate { it.id to it.name }.takeIf { ids.size > 1 }.orEmpty()
-        if (active.profileId < 0) {
-            flowOf(null)
-        } else {
-            combine(
-                categories.observe(ids, ask.type), customize.observe(active.profileId, ask.type), profiles.observeById(active.profileId), AdultLock.locked,
-            ) { groups, own, profile, _ ->
-                groupRows(groups, own, withOwn = ask.playlist == null, AdultCategoryClassifier.hidesAdult(profile?.isKids == true), names)
-            }
+        if (active.profileId < 0) return flowOf(null)
+        return combine(
+            categories.observe(ids, ask.type),
+            customize.observe(active.profileId, ask.type),
+            profiles.observeById(active.profileId),
+            AdultLock.locked,
+        ) { groups, own, profile, _ ->
+            val kids = AdultCategoryClassifier.hidesAdult(profile?.isKids == true)
+            groupRows(groups, own, withOwn = ask.playlist == null, kids, names)
         }
     }
 
