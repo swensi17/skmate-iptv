@@ -1,8 +1,6 @@
 // Сценарий проверки плеера: управляет экранами клавишами, как человек. Сервером и окном заведует check-player.py.
 (() => {
   const S = (k, v) => localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v));
-  S("skmate.termsAccepted", "1");
-  S("skmate.playlists.v1", { list: [{ id: "1", name: "Проверка", url: BASE + "/pl.m3u" }], activeId: "1" });
   S("skmate.settings.v1", { language: "ru", theme: "dark", epgShared: false, weatherOn: false, updateOnStart: false, metadataOn: false, preview: true, previewAudio: PART === "obryv", previewAudioSet: true });
   // Нажатия здесь ненастоящие, а звук предпросмотра страница включает после первого настоящего.
   Object.defineProperty(navigator, "userActivation", { value: { hasBeenActive: true, isActive: true } });
@@ -11,6 +9,8 @@
   window.skmateMpv.hear = (e) => { events.push({ ...e, t: Date.now() }); hear(e); };
   const mark = window.__mark;
   const ok = (what, good, more = "") => mark(good ? "ok" : "bad", `${what} ${typeof more === "string" ? more : JSON.stringify(more)}`);
+  /** Без этого дальше проверять нечего. */
+  const must = (what, good) => { if (!good) throw new Error(what); ok(what, true); };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const till = async (test, ms, step = 50) => { const end = Date.now() + ms; for (;;) { const v = await test(); if (v) return v; if (Date.now() > end) return null; await sleep(step); } };
   const ctl = (what, q = {}) => fetch(`${BASE}/ctl/${what}?${new URLSearchParams(q)}`).then((r) => r.json());
@@ -29,7 +29,7 @@
   const parts = {
     async efir() {
       let from = Date.now();
-      ok("предпросмотр без звука открылся", await ready(from - 3000), "");
+      must("предпросмотр без звука открылся", await ready(from - 3000));
       await sleep(1200);
       ok("предпросмотр видно", seen());
       await look("ryadom", "картинка рядом со списком на месте, звук выключен");
@@ -40,7 +40,7 @@
 
       from = Date.now();
       key("Enter");
-      ok("канал во весь экран", await ready(from));
+      must("канал во весь экран", await ready(from));
       await sleep(1500);
       window.skmateMpv.setVolume(80);
       await sleep(300);
@@ -101,7 +101,7 @@
 
     async obryv() {
       let from = Date.now();
-      ok("предпросмотр со звуком открылся", await ready(from - 3000));
+      must("предпросмотр со звуком открылся", await ready(from - 3000));
       await sleep(1000);
       window.skmateMpv.setVolume(90); await sleep(300);
       let r = await report();
@@ -115,7 +115,7 @@
 
       from = Date.now();
       key("Enter");
-      ok("канал во весь экран", await ready(from));
+      must("канал во весь экран", await ready(from));
       await sleep(1200);
       await ctl("reset");
       for (const [w, h] of [[1000, 700], [1500, 640], [1280, 720]]) {
@@ -147,14 +147,31 @@
   const PLATFORM_SHOT = /Windows/.test(navigator.userAgent);
   (async () => {
     while (!document.body) await sleep(15);
-    setInterval(() => { document.querySelector('[data-focus="tgw-ok"]')?.click(); }, 200);
-    const list = await till(() => /Канал \d/.test(document.body.innerText), 20000);
+    // Мастер первого запуска: плейлист добавляется, как у человека.
+    const at = (id) => document.querySelector(`[data-focus="${id}"]`);
+    let typed = false;
+    const list = await till(() => {
+      if (document.querySelector(".sw-progress")) return false;
+      const field = at("sw-f-url");
+      if (field && !typed) {
+        if (field.tagName !== "INPUT") { field.click(); return false; }
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(field, BASE + "/pl.m3u");
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+        typed = true;
+        setTimeout(() => key("Enter"), 100);
+        return false;
+      }
+      const id = ["terms-accept", "sw-go", "sw-kind-m3u", "sw-card-type", "sw-card-profile", "sw-next", "tgw-ok"].find(at);
+      if (id) at(id).click();
+      return !id && /Канал \d/.test(document.body.innerText);
+    }, 40000, 300);
     mark("list", !!list);
-    if (!list) throw new Error("нет списка: " + document.body.innerText.replace(/\s+/g, " ").slice(0, 200));
+    if (!list) throw new Error("нет списка каналов");
+    setInterval(() => at("tgw-ok")?.click(), 200);
     // Курсор на первом канале: предпросмотр открывается сам.
     await till(() => document.activeElement?.classList.contains("lrow"), 5000);
     key("ArrowDown"); await sleep(300);
     await parts[PART]();
     mark("done");
-  })().catch((e) => { mark("error", e.stack || String(e)); mark("done"); });
+  })().catch(async (e) => { await ctl("shot", { name: PART + "-stop" }); mark("error", String(e) + " " + document.body.innerText.replace(/\s+/g, " ").slice(0, 160)); mark("done"); });
 })();
