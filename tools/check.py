@@ -74,6 +74,13 @@ def shot(name):
         elif os.environ.get("WAYLAND_DISPLAY"): subprocess.run(["grim", name], timeout=30)
         else: subprocess.run(["import", "-window", "root", name], timeout=30)
     except Exception as e: print("снимок", e)
+def close():
+    """Закрыть окно как человек. Движок пишет данные на диск с задержкой, и убитый разом теряет последние секунды: это сценарий check-data.py."""
+    if os.name == "nt": subprocess.run(["taskkill", "/PID", str(PID)], capture_output=True)
+    elif os.environ.get("WAYLAND_DISPLAY"):
+        import glob
+        for s in glob.glob(os.path.join(os.environ["XDG_RUNTIME_DIR"], "sway-ipc.*.sock")): subprocess.run(["swaymsg", "-s", s, f"[pid={PID}] kill"], capture_output=True)
+    else: subprocess.run(["wmctrl", "-c", "SkMate IPTV"])
 # Папка data рядом с программой: проверка не трогает настоящие плейлисты и настройки.
 import shutil
 own = os.path.join(os.path.dirname(exe), "data"); shutil.rmtree(own, ignore_errors=True); os.makedirs(own)
@@ -113,7 +120,13 @@ for n in range(runs):
         seen = len(lines); time.sleep(.1)
     shot(os.path.join(out, f"end{n}.png"))
     if p.poll() is not None: r["exit"] = p.poll()
-    for q in p.children(recursive=True) + [p] if p.is_running() else []:
+    kids = p.children(recursive=True) if p.is_running() else []
+    if "exit" not in r:
+        close()
+        try: p.wait(15)
+        except psutil.TimeoutExpired: r.setdefault("errors", []).append("окно не закрылось")
+        psutil.wait_procs(kids, 5)
+    for q in kids + [p]:
         try: q.kill()
         except psutil.Error: pass
     res.append(r); print(json.dumps(r, ensure_ascii=False)); time.sleep(3)
