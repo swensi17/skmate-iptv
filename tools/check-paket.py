@@ -65,7 +65,10 @@ bad = []; t = time.time(); err = open(os.path.join(out, name + "-err.txt"), "wb"
 if not until(windows, 60): bad.append("окна нет")
 else:
     print(name, f"окно через {time.time() - t:.1f} с", flush=True); time.sleep(15); print("список:", shot("spisok"))
-    enter()
+    # Поверх списка может стоять приглашение в Telegram: первый Enter закрывает его, канал включает следующий.
+    for _ in range(3):
+        enter()
+        if until(lambda: sent, 6): break
     if not until(lambda: sent.get("/live/f1.ts", 0) > 3_000_000, 30): bad.append(f"канал из сохранённого плейлиста не открылся: {sent}")
     time.sleep(6); b = shot("kanal"); print("канал:", b, sent)
     if b[0] < .3: bad.append(f"картинки не видно: {b}")
