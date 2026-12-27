@@ -80,6 +80,8 @@ try {
   });
   await tv.go(app);
   await tv.until(`!!document.querySelector('[data-focus^="sw-"]')`, "мастер первого запуска");
+  // The terms lie over the wizard and take Back for "leave the app": accepted first, as a person does.
+  await tv.until(`(() => { const b = [...document.querySelectorAll(".terms button")].pop(); if (b) b.click(); return !document.querySelector(".terms"); })()`, "условия приняты");
   for (let i = 0; i < 12 && !(await tv.run(`!!document.querySelector('[data-focus="sw-card-remote"]')`)); i++) {
     await tv.run(`(document.querySelector('[data-focus="sw-skip-profile"]') || document.querySelector('[data-focus="sw-next"]') || document.querySelector('[data-focus="sw-start"]') || document.querySelector('.setup-wizard .st-focusable'))?.click()`);
     await sleep(700);
@@ -131,7 +133,7 @@ try {
   await phone.run(`(() => { const e = document.getElementById("pin"); e.value = "${pin}"; e.dispatchEvent(new Event("input")); document.getElementById("go").click(); })()`);
   await phone.until(`!document.getElementById("form").hidden && !document.getElementById("warn").hidden`, "PIN принят, предупреждение видно");
   await phone.shot("telefon-po-pin");
-  await tv.on("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+  await tv.on("Input.dispatchKeyEvent", { type: "keyDown", key: "GoBack", windowsVirtualKeyCode: 461 });
   await tv.until(`!document.querySelector('.link-scrim')`, "окно закрыто кнопкой «Назад»");
   await sleep(300);
   must(await fetch(`${next.split("#")[0]}ping`).then(() => false, () => true), "порт закрыт вместе с окном");
