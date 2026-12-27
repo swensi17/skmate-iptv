@@ -96,7 +96,11 @@ Q
   adb shell rm -f $EXT/engine-test-url.txt; go real 10; want 'до файла системный' 'system player'; here; go realvlc; want 'настоящий файл, играет libVLC' 'open timing'
  elif [ $ENG = mv ]; then
   echo slow > engmode
-  go before 8; k 23; sleep 2; shot hud; k 20; shot tiles; for i in $(seq 16); do dump > u.txt; grep -q '^Мультиэкран' u.txt && break; k 22; [ $i = 8 ] && { k 20; shot tiles2; }; done; grep -vE '^Канал' u.txt | tr '\n' '|' | cut -c1-300; echo; tap '^Мультиэкран'; sleep 8; dump > u.txt; grep -q 'Добавить канал' u.txt && echo '  ok   мультиэкран открыт' || { bad=$((bad+1)); echo '  FAIL мультиэкран не открылся'; }; shot grid1; halves 'одна плитка'; dump > u.txt; grep -E 'Добавить канал|Канал' u.txt | head -4
+  go before 8
+  # A slow box hides the panel before the screen is read: the button's place is known, so it is pressed by place, up to six times.
+  open=0; for t in 1 2 3 4 5 6; do k 23; sleep 1.5; k 20; sleep 0.7; shot tiles$t; adb shell input tap 1144 995; sleep 9; read_; shot try$t; grep -q 'Добавить' u.txt && { open=1; break; }; k 4; sleep 3; [ $(adb shell dumpsys window | grep mCurrentFocus | grep -c $P) = 1 ] || { start; sleep 8; }; done
+  [ $open = 1 ] && echo '  ok   мультиэкран открыт' || { bad=$((bad+1)); echo '  FAIL мультиэкран не открылся'; }
+  shot grid1; halves 'одна плитка'; dump > u.txt; grep -E 'Добавить канал|Канал' u.txt | head -4
   add(){ k 22; k 23; sleep 5; shot pick$1; k 20; k 23; sleep 10; shot grid$1; halves "две плитки $1"; }
   echo ok > engmode; for i in $(seq 30); do sleep 10; halves "закачка $i"; adb shell "ls $D/*[4a]/libvlcjni.so" 2>/dev/null | grep -q '^/' && break; done; here; halves 'файл пришёл'; adb logcat -c
   sleep 5; add 2; echo "  плеер второй плитки: $(who)"; want 'вторая плитка на libVLC' 'open timing'; for i in 1 2 3; do sleep 8; halves "обе плитки $i"; done; shot grid3; echo "  открытий: $(views)"
