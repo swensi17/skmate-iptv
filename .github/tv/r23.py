@@ -350,6 +350,72 @@ def longhour():
         F=f'{D}/no_backup/engine/vlc-3.7.7-1-x86_64'; sh(f'mkdir -p {F}'); [adb('push',f'vlc/{x}',f'{F}/{x}') for x in ('libvlc.so','libvlcjni.so')]; own(f'{D}/no_backup'); sh(f'chmod 700 {D}/no_backup {D}/no_backup/engine {F}; chmod 400 {F}/*'); say(sh(f'ls -lZ {F}'))
     start(); time.sleep(40); hour(60 if tv=='hfull' else 40)
     l=sh(f'logcat -d | grep -aoE "libVLC is not here|has come|would not load|-> (vlc|exo)[^\\n]*|system player|ExoPlayerImpl: (Init|Release)" | sort | uniq -c'); say('players',l)
+def grab(f,secs):
+    # what the screen shows while f runs, frame by frame
+    q=subprocess.Popen(['adb','shell',f'screenrecord --size 1280x720 --bit-rate 12000000 --time-limit {secs} /sdcard/h.mp4']); time.sleep(2); f(); q.wait(); time.sleep(1); adb('pull','/sdcard/h.mp4','h.mp4'); v=cv2.VideoCapture('h.mp4'); o=[]
+    while True:
+        g,im=v.read()
+        if not g: return o
+        o.append((v.get(cv2.CAP_PROP_POS_MSEC),im))
+def times(r):
+    # the lines of the programme column: their time of day and their place
+    return sorted((box(n)[1],box(n)[3],box(n)[0],box(n)[2],label(n).strip('|')[:5]) for n in r.iter('node') if re.match(r'\d\d:\d\d($|\D)',label(n)) and box(n)[3]-box(n)[1]>8) if r is not None else []
+def heldrows():
+    # the archive column with a key held: no more rows than at rest (5534, 5542); with the system's animations, as on a box
+    fresh(U+'rich.m3u'); time.sleep(45); start(); still(False); key(*[20]*4,wait=1); key(22,wait=4); key(*[19]*20,wait=.3); time.sleep(3); r=still_dump(); snap('held-0'); t=times(r); say('lines',t[:12]); col=max(set(x[2] for x in t),key=[x[2] for x in t].count) if t else 0; t=[x for x in t if x[2]==col]
+    ok('held: the column has lines',len(t)>4,len(t))
+    if len(t)<5: still(True); return
+    step=float(np.median(np.diff([x[0] for x in t])))*2/3; X0,X1=int(col*2/3),int(max(x[3] for x in t)*2/3)+4
+    def ink(im):
+        # by the clock figures alone: they stand in one column with nothing else over or under them but the heading
+        y=bands(im,X0,X1,int(t[0][0]*2/3-2.2*step),719); return (int(y.min()),int(y.max())) if len(y) else None
+    def rest(): time.sleep(2.5); im=cv2.resize(picture(),(1280,720)); return im
+    for tag,code in (('down',108),('up',103)):
+        a=rest(); f=grab(lambda: hold(code,5),11); b=rest(); cv2.imwrite(f'out/held-{tag}-a.png',a); cv2.imwrite(f'out/held-{tag}-b.png',b); ra,rb=ink(a),ink(b); say(tag,'step',step,'at rest',ra,rb,'frames',len(f)); y0=int(t[0][0]*2/3-2.2*step)
+        # at rest after the hold and in the middle of it: rows drawn above and under those of the rest
+        top=min(ra[0],rb[0]); foot=max(ra[1],rb[1]); mid=f[len(f)//4:len(f)*3//4]; k=[ink(im) for _,im in mid]; k=[x for x in k if x]
+        up=[top-x[0] for x in k]; dn=[x[1]-foot for x in k]; more=[i for i,x in enumerate(k) if rb[0]-x[0]>.45*step or x[1]-rb[1]>.45*step]
+        say(tag,'over the rest, px: top',sorted(up)[-6:],'foot',sorted(dn)[-6:],'frames with an extra row',len(more),'of',len(k)); pick=[mid[i][1][y0-20:,max(0,X0-60):X1+420] for i in (more[:3] or range(0,len(mid),max(1,len(mid)//3)))][:4]
+        if pick: cv2.imwrite(f'out/held-{tag}.jpg',np.hstack([b[y0-20:,max(0,X0-60):X1+420]]+pick),[1,80])
+        ok(f'held {tag}: no row comes in at the edges',len(k)>10 and len(more)<=len(k)*.03,len(more),len(k))
+    still(True)
+def backarch():
+    # Back from "Your channels" returns to the archive at the same minute (5536)
+    fresh(U+'rich.m3u'); time.sleep(45); store('live_keys','LEFT=REWIND,RIGHT=FORWARD')
+    for tag,moves in (('same',0),('other',3)):
+        full(); n=len(srv()); key(*[21]*12,wait=1); time.sleep(12); a=[x for x in opens(n) if 'utc=' in x]; say(tag,'the archive',a[-1:]); T=time.time()
+        if not a: ok(f'back {tag}: the archive opens',False,opens(n)); continue
+        for i in range(4):
+            if onlist(): break
+            key(4,wait=3)
+        snap(f'back-{tag}-list'); key(*[20]*moves,wait=1.2); time.sleep(5 if moves else 1); n=len(srv()); sh('input keyevent 4'); time.sleep(1.2); im=picture(); cv2.imwrite(f'out/back-{tag}-notice.jpg',cv2.resize(im,(960,540))); r=dump(); w=texts(r); time.sleep(6); app=on(); l=onlist(); b=opens(n); say(tag,'after Back: app',app,'list',l,'opened',b,'|',w[:200])
+        ok(f'back {tag}: the app stays, full screen',app and not l); ok(f'back {tag}: it says how to leave','ещё раз' in w,w[:200])
+        if moves:
+            u=lambda x: int(re.search(r'utc=(\d+)',x)[1]); c=[x for x in b if 'utc=' in x]; d=u(c[-1])-u(a[-1]) if c else None; ok(f'back {tag}: the same channel at the same minute',bool(c) and c[-1].split()[:2]==a[-1].split()[:2] and abs(d)<=90,'moved by, s',d,'passed',round(time.time()-T),c,a[-1:])
+        else: ok(f'back {tag}: the archive was not left for the live',not any('utc=' not in x for x in b),b)
+        for i in range(4):
+            if onlist(): break
+            key(4,wait=3)
+        sh('input keyevent 4; sleep 0.6; input keyevent 4'); time.sleep(4); ok(f'back {tag}: Back twice from the list leaves the app',not on())
+    store('live_keys','')
+def onair():
+    # the line on air stands at one height, whatever follows it (5536)
+    fresh(U+'rich.m3u'); time.sleep(60); sh(f'am force-stop {P}'); c=pull(); now=int(time.time()*1000)
+    for ch in ('c4','c5'): c.execute('delete from epg_programmes where epgChannelId=? and startMs>?',(ch,now+(1 if ch=='c4' else 100)*60000))
+    say('programmes left',[c.execute('select count(*) from epg_programmes where epgChannelId=? and stopMs>?',(x,now)).fetchone()[0] for x in ('c2','c4','c5')]); a=c.execute('select startMs from epg_programmes where epgChannelId=? and startMs<=? and stopMs>?',('c4',now,now)).fetchone(); write(c)
+    if not a: ok('on air: the guide has come',False); return
+    want=sh(f'date -d @{a[0]//1000} +%H:%M'); start(); got={}
+    for i in range(7):
+        f=focused(); m=re.search(NAMES,f); time.sleep(3); r=still_dump(); t=[x for x in times(r) if x[4]==want]; say('row',i,f[:50],'on air',want,t); shot(f'air-{i}') if i in (2,4,5) else None
+        if t: got[i]=t[-1][0]
+        key(20,wait=1)
+    ok('on air: one height on every channel',len(got)>4 and max(got.values())-min(got.values())<=12,got)
+def themes():
+    fresh(U+'rich.m3u'); time.sleep(30)
+    for th,ac in (('MIDNIGHT','INK'),('VIOLET','INK'),('FOREST','INK'),('COFFEE','INK'),('DARK','AMBER'),('LIGHT','AMBER'),('OLED','AMBER')):
+        store('theme_mode',th); store('accent_color',ac); start(); key(*[20]*2,wait=1); time.sleep(3); shot(f'th-{th}-list'); key(22,wait=3); shot(f'th-{th}-guide'); goto(SET); shot(f'th-{th}-set'); x=to('^Вид экрана'); key(23,wait=3); shot(f'th-{th}-view')
+        store('live_keys','OK=CHANNEL_LIST'); full(); key(23,wait=4); shot(f'th-{th}-panel'); store('live_keys','')
+    goto(SET); to('^Вид экрана','^Тема'); key(23,wait=3); r=still_dump(); snap('th-choices'); t=texts(r); ok('themes: OK opens the list with the four colours',all(x in t for x in ('Midnight','Violet','Forest','Coffee')),t[:400]); store('theme_mode','DARK'); store('accent_color','INK')
 still(True); sh('wm size 1920x1080; wm density 285'); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(20)
 for f in sys.argv[1].split(','): say('=====',f); part(globals()[f])
 c=sh('logcat -d -b crash'); ok('no crash',P not in c,c[:1500] if P in c else ''); say('RESULT failed:',dec26.bad2 or 'none'); sys.exit(1 if dec26.bad2 else 0)

@@ -179,6 +179,8 @@ The measurement method was verified empirically against the built APK. **`resour
 
 Nothing meaningfully reduces locale resources once packaged: `shrinkResources` removes unreferenced resources but never strips locales; aapt2 sparse encoding requires minSdk >= 32 (we are 26, and every type chunk is confirmed `DENSE`); bundle language splits are N/A for sideloaded APKs. `androidResources.localeFilters` (a `MutableSet<String>` on the DSL) remains the explicit packaging control.
 
+**Since 2.9.24 only English and Russian are resources.** `localeFilters` holds `languagesInside` of `app/build.gradle.kts`; every other packaged qualifier is written by the `PackLanguages` task from the same `strings*.xml` (the app's, core's and the libraries') into `assets/lang/<qualifier>`, which the APK compresses. `LanguageFiles` picks the file for the locale list, `LanguageResources` answers `getText` and `getQuantityText` from it and hands everything else to the system's `Resources`; the activities take part through `ActivityLanguage`. A name with no translation falls back to the source English. A string is packed when its name occurs in the Kotlin code or the manifest. What the system itself reads from the manifest (the device administrator's name and description) is English in the packed languages. Translators and the `packaged` flags see no difference.
+
 The old 111-locale projection is obsolete. Phase 0 introduces `localeFilters` and records a filtered
 baseline; later measurements record only the explicitly packaged qualifiers rather than every catalogue
 entry.

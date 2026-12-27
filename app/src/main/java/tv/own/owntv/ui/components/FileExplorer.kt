@@ -129,7 +129,7 @@ private fun FileExplorerPage(
 
     CompositionLocalProvider(
         tv.own.owntv.ui.theme.LocalStageAccentOverride provides
-            tv.own.owntv.ui.theme.StageAccent(tv.own.owntv.ui.theme.liveAccent, androidx.compose.ui.graphics.Color.White, androidx.compose.ui.graphics.Color.White),
+            tv.own.owntv.ui.theme.sheetAccent,
     ) {
         Row(Modifier.fillMaxSize().overMiniPlayer().background(tv.own.owntv.ui.theme.LocalStagePalette.current.page)) {
             tv.own.owntv.features.settings.StageFormSide(

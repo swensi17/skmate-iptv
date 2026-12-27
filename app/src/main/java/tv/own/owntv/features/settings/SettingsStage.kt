@@ -546,10 +546,9 @@ fun SettingsSheet(
         )
         val slide = Modifier.slidOverEnd { panelIn.value }
         Box(Modifier.align(Alignment.CenterEnd).then(slide).sheetEdge()) {
-            // Always the dark grey sheet, whatever the app's theme, with SkMate blue for switches.
+            // The sheet in the app's own theme, with the live colour for its switches.
             CompositionLocalProvider(
-                tv.own.owntv.ui.theme.LocalStagePalette provides (if (tv.own.owntv.ui.theme.LocalStagePalette.current.isLight) tv.own.owntv.ui.theme.StagePalette.Light else tv.own.owntv.ui.theme.StagePalette.Dark),
-                tv.own.owntv.ui.theme.LocalStageAccentOverride provides tv.own.owntv.ui.theme.StageAccent(tv.own.owntv.ui.theme.liveAccent, Color.White, Color.White),
+                tv.own.owntv.ui.theme.LocalStageAccentOverride provides tv.own.owntv.ui.theme.sheetAccent,
                 tv.own.owntv.ui.theme.LocalInSettingsSheet provides true,
             ) {
             // Flush with the right edge, full height, only its outer (left) corners softly rounded.
@@ -658,8 +657,8 @@ private val SideHeader = 132.mpx
 private val SideInMs: Int get() = 0
 
 // TV-box greys: the sheet, its header band.
-private val SideFill get() = tv.own.owntv.ui.theme.OledTheme.fill(Color(0xFF232629))
-private val SideHeaderFill get() = tv.own.owntv.ui.theme.OledTheme.fill(Color(0xFF333639))
+private val SideFill get() = tv.own.owntv.ui.theme.DarkGround.fill(Color(0xFF232629))
+private val SideHeaderFill get() = tv.own.owntv.ui.theme.DarkGround.fill(Color(0xFF333639))
 
 /** `.helpc h5`: 13/800 caps, +0.13em, dim. */
 @Composable
@@ -1359,7 +1358,7 @@ fun StageFormPage(
     CompositionLocalProvider(
         LocalSettingsPanel provides null, LocalBringIntoViewSpec provides edgeScrollSpec,
         tv.own.owntv.ui.theme.LocalStageAccentOverride provides
-            tv.own.owntv.ui.theme.StageAccent(tv.own.owntv.ui.theme.liveAccent, Color.White, Color.White),
+            tv.own.owntv.ui.theme.sheetAccent,
     ) {
         Row(
             modifier.fillMaxSize().overMiniPlayer().background(palette.page)
@@ -1448,7 +1447,7 @@ private fun windowScrim(): Color = if (tv.own.owntv.ui.theme.LocalStagePalette.c
 fun CenterWindow(onDismiss: () -> Unit, modifier: Modifier = Modifier, width: androidx.compose.ui.unit.Dp = 820.mpx, content: @Composable ColumnScope.() -> Unit) {
     androidx.activity.compose.BackHandler { onDismiss() }
     CompositionLocalProvider(
-        tv.own.owntv.ui.theme.LocalStageAccentOverride provides tv.own.owntv.ui.theme.StageAccent(tv.own.owntv.ui.theme.liveAccent, Color.White, Color.White),
+        tv.own.owntv.ui.theme.LocalStageAccentOverride provides tv.own.owntv.ui.theme.sheetAccent,
     ) {
         BoxWithConstraints(modifier.fillMaxSize().background(windowScrim()).pointerInput(Unit) { detectTapGestures { onDismiss() } }) {
             Column(
