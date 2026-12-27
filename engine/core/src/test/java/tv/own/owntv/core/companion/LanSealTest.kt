@@ -55,7 +55,7 @@ class LanSealTest {
     fun `opens a file and what is said about it`() {
         val one = examples.getJSONObject("file")
         val key = one.getString("key")
-        val header = JSONObject(one.getString("header"))
+        val header = one.getJSONObject("header")
         val wanted = Base64.getUrlDecoder().decode(one.getString("file"))
         for ((info, name) in listOf(LanSeal.SEND to "body", LanSeal.TAKE to "taken")) {
             val sealed = Base64.getUrlDecoder().decode(one.getString(name))

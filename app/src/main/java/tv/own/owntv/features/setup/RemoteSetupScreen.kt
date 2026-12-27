@@ -57,11 +57,10 @@ import tv.own.owntv.ui.theme.stageText
 
 /**
  * Add a source › From your phone. The first QR leads to this device itself ([CompanionServerState.Listening]): the
- * phone needs the same Wi-Fi and nothing else, no internet and no service. "Phone on another network" shows a QR through
- * the SkMate service instead; that one comes by itself only where this device has no home network or cannot open
- * a port.
- * What the phone sends hands off to the Type it here form, pre-filled ([onPayloadReceived]), where the user presses
- * Start import. The port closes when this page leaves composition, and while the other QR is shown.
+ * phone needs the same Wi-Fi and nothing else, no internet and no service. "Phone on another network" shows a QR
+ * through the SkMate service instead; that one comes by itself only where this device has no home network or cannot
+ * open a port. What the phone sends hands off to the Type it here form, pre-filled ([onPayloadReceived]), where the
+ * user presses Start import. The port closes when this page leaves composition, and while the other QR is shown.
  */
 @Suppress("FunctionNaming", "LongParameterList", "CyclomaticComplexMethod")
 @Composable
@@ -162,7 +161,8 @@ private fun RemoteWindow(
             (state as? CompanionServerState.Failed)?.let {
                 Text(
                     it.failure.displayText(), style = stageText(PROBLEM_TEXT, PROBLEM_WEIGHT),
-                    color = StageColors.Muted, maxLines = 2, overflow = Ellipsis, modifier = Modifier.padding(top = 10.mpx),
+                    color = StageColors.Muted, maxLines = 2, overflow = Ellipsis,
+                    modifier = Modifier.padding(top = 10.mpx),
                 )
             }
         }
