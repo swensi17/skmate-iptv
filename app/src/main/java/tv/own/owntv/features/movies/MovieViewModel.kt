@@ -70,6 +70,7 @@ import tv.own.owntv.core.customize.CategoryRestorePlan
 import tv.own.owntv.core.customize.planCategoryRestore
 import tv.own.owntv.core.customize.restoreCategoryToDefault
 import tv.own.owntv.features.live.LiveRailItem
+import tv.own.owntv.features.live.beside
 import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.player.OwnTVPlayer
@@ -803,8 +804,9 @@ class MovieViewModel(
         }
     }
 
-    /** Hide a category by its rail key (undo via Settings → Customize). */
+    /** Hide a category by its rail key (undo via Settings → Customize). Open, it gives way to the one beside it. */
     fun hideCategory(key: LiveKey) {
+        railItems.value.beside(key)?.takeIf { _selected.value == key }?.let(::select)
         viewModelScope.launch {
             categoryEditor.hide(currentProfileId() ?: return@launch, MediaType.MOVIE, key)
         }

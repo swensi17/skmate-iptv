@@ -1198,8 +1198,9 @@ class LiveViewModel(
         }
     }
 
-    /** Hide a category by its rail key (undo via Settings → Customize). */
+    /** Hide a category by its rail key (undo via Settings → Customize). Open, it gives way to the one beside it. */
     fun hideCategory(key: LiveKey) {
+        railItems.value.beside(key)?.takeIf { _selected.value == key }?.let(::select)
         viewModelScope.launch {
             categoryEditor.hide(currentProfileId() ?: return@launch, MediaType.LIVE, key)
         }

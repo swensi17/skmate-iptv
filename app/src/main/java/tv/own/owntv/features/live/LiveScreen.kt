@@ -325,6 +325,7 @@ fun LiveScreen(
     // The rail row a category menu was opened from, kept after the menu closes so the cursor can go
     // back to that exact row. Held as a key, not an index: a Move changes the row's position.
     var contextCategoryKey by remember { mutableStateOf<LiveKey?>(null) }
+    var hidingCategory by remember { mutableStateOf<LiveKey?>(null) }
     var railFocusRow by remember { mutableStateOf<Int?>(null) }
     // The channel the "Move to category…" flow is moving, with the origin captured at
     // menu-open time (the rail can't change under the modal, but capturing is still safer).
@@ -541,6 +542,8 @@ fun LiveScreen(
             contextCategoryWasOpen = false
             if (!categoryMoveWasOpen) {
                 kotlinx.coroutines.delay(60)
+                awaitLeft(hidingCategory) { railItems }
+                hidingCategory = null
                 restoreToContextCategory()
             }
         }
@@ -1918,7 +1921,12 @@ fun LiveScreen(
             categoryName = item.displayLabel(),
             canHide = item.key is LiveKey.Folder || item.key is LiveKey.Custom,
             canMove = item.key is LiveKey.Folder || item.key is LiveKey.Custom,
-            onHide = { vm.hideCategory(item.key); contextCategory = null },
+            onHide = {
+                contextCategoryKey = railItems.beside(item.key)
+                hidingCategory = item.key
+                vm.hideCategory(item.key)
+                contextCategory = null
+            },
             // The menu stays up until the move list is loaded, then hands over to it.
             onMove = { vm.enterCategoryMoveMode(item.key) },
             // Always offered: the plan is read in the background and only fills in the confirmation.
