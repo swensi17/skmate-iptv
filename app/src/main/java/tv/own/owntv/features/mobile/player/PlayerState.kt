@@ -233,8 +233,11 @@ internal class PlayerState(
             }
             PlayerDrag.CHANNEL -> zap(PlayerGestures.channelStep(moved.y, height))
             PlayerDrag.SIDEWAYS -> PlayerGestures.swiped(moved.x, width)?.let { perform(told(it)) }
-            // The rest of the way goes on from where the finger left it.
-            PlayerDrag.MINIMISE -> if (PlayerGestures.minimises(moved.y, height)) putAway() else motion.release()
+            PlayerDrag.MINIMISE -> {
+                if (PlayerGestures.minimises(moved.y, height)) putAway()
+                // Put away it goes on from where the finger left it; held sideways it has nowhere to go and comes back.
+                motion.release()
+            }
             PlayerDrag.EXPAND -> if (PlayerGestures.expands(moved.y, height)) playback.expanded = true
             else -> Unit
         }
