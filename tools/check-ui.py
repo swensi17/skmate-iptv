@@ -258,6 +258,7 @@ def screens():
     rail("live"); time.sleep(.6); settings()
     say(bool(play("Канал 2 ")), "канал играет"); move(.5, .45); shot("pleer-knopki", 1); leave()
 
+def loud(): return js("String(skmateMpv.sound().mute ? 0 : skmateMpv.sound().volume)")
 def step(name, run):
     """Упавший шаг отмечается и повторяется один раз в заново открытой программе; следующие идут в любом случае."""
     for again in (False, True):
@@ -313,8 +314,8 @@ try:
         start(state=size | {"w": 1100, "h": 640}); seed(); opened(); say(bool(play("Канал 2 ")), "канал играет"); time.sleep(6)
         move(.5, .4); say(bool(until("!!T.where('.tb-tile')", 3)), "движение мыши показывает кнопки"); shot("pleer-knopki", .3)
         say(bool(until('T.on("mouse-still")', 6)), "курсор прячется"); move(.52, .42); say(not js('T.on("mouse-still")'), "курсор возвращается")
-        wheel(4); say(js('localStorage["skmate.volume"]') == "80", "колесо меняет громкость", str(js('localStorage["skmate.volume"]'))); shot("gromkost", .2)
-        key("minus"); key("m"); say(js('localStorage["skmate.volume"]') == "0", "M выключает звук"); key("m"); key("plus"); say(js('localStorage["skmate.volume"]') == "80", "M и + возвращают звук", str(js('localStorage["skmate.volume"]')))
+        wheel(4); say(loud() == "80", "колесо меняет громкость", str(loud())); shot("gromkost", .2)
+        key("minus"); key("m"); say(loud() == "0", "M выключает звук"); key("m"); key("plus"); say(loud() == "80", "M и + возвращают звук", str(loud()))
         key("space"); say(bool(until('window.webapis.avplay.getState() === "PAUSED"', 3)), "пробел ставит паузу"); key("space"); say(bool(until('window.webapis.avplay.getState() === "PLAYING"', 3)), "пробел продолжает")
         small = client(); key("F11"); time.sleep(1.2); say(client()[2] > small[2], "F11 на весь экран", str(client())); shot("ves-ekran"); key("alt+Return"); time.sleep(1.2); say(client()[2:] == small[2:], "Alt+Enter возвращает окно", str(client()))
         move(.5, .4); button(1, 2); time.sleep(1.2); say(client()[2] > small[2], "двойной щелчок на весь экран"); button(1, 2); time.sleep(1.2); say(client()[2:] == small[2:], "и обратно", str(client()))
@@ -322,11 +323,11 @@ try:
         time.sleep(1); before = len(seen); key("1"); key("2"); time.sleep(.2); shot("cifry", .1); time.sleep(4); say(any("/12.ts" in s for s in seen[before:]), "цифры включают канал", str(seen[before:])); n = leave("BackSpace")
         say(n > 0, "Backspace выходит к списку", f"нажатий {n}"); time.sleep(3); shot("kartinka-u-spiska"); stop()
     elif part == "okno":
-        start(state=size | {"w": 1100, "h": 640}); seed(); js('localStorage.removeItem("skmate.tgWelcome"); localStorage.setItem("skmate.volume", "80"); 1'); opened()
+        start(state=size | {"w": 1100, "h": 640}); seed(); js('localStorage.removeItem("skmate.tgWelcome"); localStorage.setItem("skmate.desktop.volume", \'{"volume":80,"mute":false}\'); 1'); opened()
         until("!!T.where('[data-focus=\"tgw-ok\"]')", 12) and click('[data-focus="tgw-ok"]'); key("F11"); time.sleep(1.2); wide = client(); stop()
         kept = json.load(open(os.path.join(data, "window.json"))); say(kept["fullscreen"] and (kept["w"], kept["h"]) == (1100, 640), "окно записано", json.dumps(kept))
         start(); time.sleep(1.5); say(client()[2:] == wide[2:], "второй запуск на весь экран", str(client())); key("Escape"); time.sleep(1.5); say(client()[2:] == (1100, 640), "Escape возвращает окно", str(client()))
-        say(bool(until("!!T.where('.lrow')", 15)), "каналы на месте"); say(js('localStorage["skmate.volume"]') == "80", "громкость сохранилась")
+        say(bool(until("!!T.where('.lrow')", 15)), "каналы на месте"); say(loud() == "80", "громкость сохранилась")
         time.sleep(7); say(not js("!!T.where('[data-focus=\"tgw-ok\"]')"), "приглашение в Telegram второй раз не всплывает"); shot("vtoroi-zapusk")
         minimize(); time.sleep(1); say(small(), "окно свёрнуто"); two = psutil.Popen([exe], env=os.environ | {"SKMATE_CHECK_LOG": os.path.join(out, "log2.txt")})
         try: two.wait(15); say(True, "вторая копия закрылась сама")

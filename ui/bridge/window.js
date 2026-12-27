@@ -71,21 +71,11 @@ addEventListener("keyup", (e) => { if (e.key === "Alt") drop(e); }, true);
 // Пробел, взятый на нажатии, не должен нажать кнопку под курсором, когда его отпустят.
 addEventListener("keyup", (e) => { if (e.key === " " && !typing() && player() && !over()) drop(e); }, true);
 
-// ---- Громкость программы: своя, системную не трогает ----
-const kept = Number(localStorage.getItem("skmate.volume") ?? 100);
-let volume = kept >= 0 && kept <= 100 ? kept : 100;
-let before = volume || 100;
-const apply = () => window.webapis.avplay.setVolume(volume);
-function setVolume(v) {
-  volume = Math.max(0, Math.min(100, v));
-  if (volume) before = volume;
-  localStorage.setItem("skmate.volume", String(volume));
-  apply();
-  dispatchEvent(new CustomEvent("skmate:volume", { detail: volume }));
-}
-const louder = (by) => setVolume(volume + by);
-const hush = () => setVolume(volume ? 0 : before);
-if (volume !== 100) apply();
+// ---- Громкость программы: её держит плеер, здесь клавиши, колесо и подпись ----
+const mpv = window.skmateMpv;
+const louder = (by) => mpv.setVolume(mpv.sound().volume + by);
+const hush = () => mpv.setMute(!mpv.sound().mute);
+mpv.onSound((s) => dispatchEvent(new CustomEvent("skmate:volume", { detail: s.mute ? 0 : s.volume })));
 
 // ---- Мышь ----
 const picture = (e) => { const p = player(); return !!p && p.contains(e.target) && !over() && !e.target.closest("button, a, input, .tb-tiles, .tb-time, .tb-side, .tr-row"); };
