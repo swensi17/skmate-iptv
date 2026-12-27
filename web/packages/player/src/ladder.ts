@@ -97,6 +97,9 @@ export class PlayerLadder {
     throw last ?? new PlayFailure("none", "unsupported");
   }
 
+  /** Goes on with an engine that plays already (its picture came over from another screen). */
+  adopt(engine: PlayerEngine): void { this.stop(); this.active = engine; }
+
   stop(): void {
     this.run++;
     this.active?.stop();

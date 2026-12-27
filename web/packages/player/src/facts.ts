@@ -50,33 +50,65 @@ const FPS_SNAP = 0.06;
  */
 export function standardFps(fps: number | null | undefined): number | null {
   if (fps == null || !(fps > 0)) return null;
-  return STANDARD_FPS.find((s) => Math.abs(fps - s) / s < FPS_SNAP) ?? null;
+  // The nearest, not the first one near: 25 lies within the tolerance of 24 as well.
+  const s = STANDARD_FPS.reduce((a, b) => (Math.abs(fps - b) < Math.abs(fps - a) ? b : a));
+  return Math.abs(fps - s) / s < FPS_SNAP ? s : null;
+}
+
+/** The count is taken over this long and more; from there on it begins anew. */
+const SPAN_MS = 4_000;
+const LONGEST_MS = 20_000;
+
+/**
+ * The frame rate of a stream that does not say its own, from the pictures counted at each look (Android ShownFps).
+ * 24 and 25 are one picture a second apart, and a look a second long is off by as much: a rate is told only when two
+ * looks in a row agree over four seconds and more. A burst or a stall starts it again.
+ */
+export class ShownFps {
+  private from: { at: number; frames: number } | null = null;
+  private last: { at: number; frames: number } | null = null;
+  private lastRate = 0;
+  private candidate: number | null = null;
+  known: number | null = null;
+
+  add(at: number, frames: number | null): number | null {
+    if (frames == null) return this.known;
+    const was = this.last;
+    const rate = was && at > was.at ? ((frames - was.frames) * 1000) / (at - was.at) : 0;
+    const steady = rate > 0 && this.lastRate > 0 && Math.abs(rate - this.lastRate) <= this.lastRate * 0.4;
+    this.last = { at, frames };
+    this.lastRate = rate;
+    if (!steady || !this.from) { this.from = this.last; this.candidate = null; return this.known; }
+    const span = at - this.from.at;
+    if (span < SPAN_MS) return this.known;
+    const mean = ((frames - this.from.frames) * 1000) / span;
+    const now = Math.abs(mean - 24.5) < 0.15 ? null : standardFps(mean); // between 24 and 25: not told
+    if (now != null && now === this.candidate) this.known = now;
+    this.candidate = now;
+    if (span >= LONGEST_MS) this.from = this.last;
+    return this.known;
+  }
 }
 
 /** The smoothing of the measured figures (BITRATE_WEIGHT) and the beat at which they reach the screen. */
 export const FACTS_WEIGHT = 0.3;
 export const FACTS_BEAT_MS = 2_000;
-const MAX_FPS = 120;
 
 /** The counters one look reads: decoded frames and bytes since the element began, and when. */
 export interface FactsSample { at: number; frames: number | null; bytes: number | null }
 
 /**
  * One look of the sampler (noteRates): the new facts from the last ones, two samples and what the engine says. The
- * bitrate is the bytes decoded between two looks, smoothed; the frame rate the engine's own, else the frames counted.
+ * bitrate is the bytes decoded between two looks, smoothed; the frame rate the engine's own, else the [counted] one.
  */
-export function nextFacts(prev: StreamFacts | null, last: FactsSample | null, cur: FactsSample, height: number, engine: EngineFacts | null): StreamFacts {
+export function nextFacts(prev: StreamFacts | null, last: FactsSample | null, cur: FactsSample, height: number, engine: EngineFacts | null, counted: number | null = null): StreamFacts {
   const elapsed = last ? cur.at - last.at : 0;
   let kbps = prev?.kbps ?? null;
-  let fps = engine?.fps && engine.fps > 0 ? engine.fps : prev?.fps ?? null;
+  const fps = engine?.fps && engine.fps > 0 ? engine.fps : counted ?? prev?.fps ?? null;
   if (last && elapsed > 0) {
     if (cur.bytes != null && last.bytes != null && cur.bytes > last.bytes && last.bytes > 0) {
       const now = ((cur.bytes - last.bytes) * 8) / elapsed; // bits per ms = kbit/s
       kbps = Math.round(kbps != null ? kbps * (1 - FACTS_WEIGHT) + now * FACTS_WEIGHT : now);
-    }
-    if (!(engine?.fps && engine.fps > 0) && cur.frames != null && last.frames != null && cur.frames > last.frames && last.frames > 0) {
-      const m = ((cur.frames - last.frames) * 1000) / elapsed;
-      if (m >= 1 && m <= MAX_FPS) fps = fps != null ? fps * (1 - FACTS_WEIGHT) + m * FACTS_WEIGHT : m;
     }
   }
   if (kbps == null && engine?.kbps && engine.kbps > 0) kbps = Math.round(engine.kbps);
