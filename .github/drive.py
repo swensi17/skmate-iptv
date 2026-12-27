@@ -1271,7 +1271,7 @@ def vitrina():
     def away():
         for w_ in ('Больше не напоминать','Не сейчас','Позже','Понятно'):
             if find1(w_): tap(w_,2,must=False)
-    w,h=size(); away(); print('начало',words__()[:40],flush=True); bar(); time.sleep(6); png('spisok'); shot('w-list',False)
+    w,h=size(); away(); print('начало',words__()[:40],flush=True); sh('pm disable-user --user 0 com.google.android.apps.nexuslauncher') if LAND else None; bar(); time.sleep(6); png('spisok'); (rewind(),time.sleep(2),png('spisok-2')) if not LAND else None; shot('w-list',False)
     if LAND:
         name={'carbig':'planshet','car720':'magnitola'}[kind]
         tap('Кинозал',14); png(name); shot('w-land',False); print(words__()[:40],flush=True); time.sleep(3); png(name+'-2')
