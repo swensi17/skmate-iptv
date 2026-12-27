@@ -49,7 +49,7 @@ jobs:
       - if: runner.os == 'Linux'
         run: |
           sudo apt-get update -q
-          sudo apt-get install -yq libmpv2 libwebkit2gtk-4.1-0 xvfb xauth imagemagick openbox dbus-x11 xdotool wmctrl x11-utils xclip fonts-noto-core python3-psutil python3-pil
+          sudo apt-get install -yq libmpv2 libwebkit2gtk-4.1-0 xvfb xauth imagemagick openbox dbus-x11 xdotool wmctrl x11-utils python3-gi gir1.2-gtk-3.0 fonts-noto-core python3-psutil python3-pil
       - if: runner.os == 'Linux'
         run: dbus-run-session -- xvfb-run -a -s "-screen 0 1920x1080x24 +extension GLX" bash -c "openbox & sleep 1; GDK_BACKEND=x11 python3 tools/check-ui.py out/skmate-iptv vyhod ${{ matrix.part }} ready/hd.ts"
       - if: runner.os == 'Windows'

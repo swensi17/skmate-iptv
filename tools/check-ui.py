@@ -143,7 +143,12 @@ else:
     def wheel(steps): x("click", "--repeat", abs(steps), "--delay", 60, 5 if steps > 0 else 4)
     def key(combo): x("key", "--clearmodifiers", "Alt_L" if combo == "alt" else combo); time.sleep(.08)
     def typed(s): x("type", "--delay", 40, s)
-    def clipboard(s): subprocess.run(["xclip", "-selection", "clipboard"], input=s.encode(), timeout=10, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    copied = []
+    def clipboard(s):
+        """Через GTK, как обычные программы: xclip не отдаёт text/plain, а без него страница видит пустой буфер."""
+        for q in copied: q.kill()
+        copied[:] = [subprocess.Popen(["/usr/bin/python3", "-c", "import sys, gi; gi.require_version('Gtk', '3.0'); from gi.repository import Gtk, Gdk; Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text(sys.argv[1], -1); print(1, flush=True); Gtk.main()", s], stdout=subprocess.PIPE)]
+        copied[0].stdout.readline(); time.sleep(.4)
     def close(): subprocess.run(["wmctrl", "-i", "-c", hex(int(hwnd()))], timeout=10)
     def minimize(): x("windowminimize", hwnd())
     def small(): return not hwnd()
@@ -358,6 +363,7 @@ except Exception as e:
     try: shot("oshibka")
     except Exception as e2: print(e2)
 finally:
+    for q in [] if WIN else copied: q.kill()
     if app and app.is_running():
         for q in app.children(recursive=True) + [app]:
             try: q.kill()

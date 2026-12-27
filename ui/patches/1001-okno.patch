@@ -1,5 +1,5 @@
 diff --git a/web/apps/tv/src/App.tsx b/web/apps/tv/src/App.tsx
-index 9418652..39d2ca6 100644
+index 9418652..98e112d 100644
 --- a/web/apps/tv/src/App.tsx
 +++ b/web/apps/tv/src/App.tsx
 @@ -131,7 +131,7 @@ export function App() {
@@ -20,20 +20,22 @@ index 9418652..39d2ca6 100644
    const [sheetPage, setSheetPage] = useState<Page | null>(() => (place?.sheet ? (place.sheet as Page) : null));
    useEffect(() => { savePlace({ section, guideAsLive, sheet: sheet ? sheetPage ?? "" : null }); }, [section, guideAsLive, sheet, sheetPage]);
    // Where an open settings section came from, so one step back returns there: the menu, the channel screen, or the
-@@ -261,8 +261,10 @@ export function App() {
+@@ -261,8 +261,12 @@ export function App() {
        if (e.movementX === 0 && e.movementY === 0) return;
        const nav = document.querySelector(".tb-rail");
        const inside = nav?.contains(document.activeElement);
 -      if (e.clientX < 24) setRailOpen(true);
 -      else if (e.clientX > 120 && !inside) setRailOpen(false);
 +      // In a window of another shape the stage, and the menu with it, stand away from the window's edge.
-+      const from = desktop() ? parseFloat(document.documentElement.style.getPropertyValue("--stage-left")) + 864 - 864 * parseFloat(document.documentElement.style.getPropertyValue("--stage-scale")) || 0 : 0;
-+      if (e.clientX < from + 24) setRailOpen(true);
++      const scale = desktop() ? parseFloat(document.documentElement.style.getPropertyValue("--stage-scale")) || 1 : 1;
++      const from = desktop() ? parseFloat(document.documentElement.style.getPropertyValue("--stage-left")) + 864 - 864 * scale || 0 : 0;
++      // The strip shrinks with the stage: in a small window 24 px reached the categories button, which slid away from the mouse.
++      if (e.clientX < from + 24 * Math.min(1, scale)) setRailOpen(true);
 +      else if (e.clientX > from + 120 && !inside) setRailOpen(false);
      };
      document.addEventListener("mousemove", onMove, { passive: true });
      return () => document.removeEventListener("mousemove", onMove);
-@@ -341,11 +343,13 @@ export function App() {
+@@ -341,11 +345,13 @@ export function App() {
      // The guide goes back to the menu it was opened from; any other place to the channels.
      if (section === "guide") { focusRail(); return true; }
      if (section !== "live") { setSection("live"); return true; }
@@ -48,7 +50,7 @@ index 9418652..39d2ca6 100644
  
    // The recording left for the channel list: it plays on in the preview there, and OK on its channel goes back into it
    // (it opened live, the place lost: #4620). Any other channel opened, or this one asked for live, forgets it.
-@@ -393,6 +397,13 @@ export function App() {
+@@ -393,6 +399,13 @@ export function App() {
      }
      wasLoading.current = loading;
    }, [pl.status.kind]);
