@@ -65,13 +65,12 @@ import androidx.tv.material3.Text
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.StageAccent
 import tv.own.owntv.ui.theme.StageColors
+import tv.own.owntv.ui.theme.BarInk
 import tv.own.owntv.ui.theme.LocalLiveAccent
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StagePalette
 import tv.own.owntv.ui.theme.StageRadii
-import tv.own.owntv.ui.theme.legibleOn
 import tv.own.owntv.ui.theme.mpx
-import tv.own.owntv.ui.theme.onFocusBar
 import tv.own.owntv.ui.theme.ownTvTween
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageShadow
@@ -239,8 +238,8 @@ fun StageSurface(
         // The accent as it reads on the light bar: amber or white on it was next to invisible.
         val bar = if (palette.isLight) LightFocusFill else SheetFocusFill
         val live = tv.own.owntv.ui.theme.liveAccent
-        val liveOnBar = if (onLightBar) remember(live, bar) { live.legibleOn(bar) } else live
-        val onBar = if (onLightBar) remember(accent.accent, bar) { accent.accent.onFocusBar(bar) } else accent.accent
+        val liveOnBar = if (onLightBar) BarInk.live.of(live, bar) else live
+        val onBar = if (onLightBar) BarInk.accent.of(accent.accent, bar) else accent.accent
         // One call of [content] for both looks: two of them built the row anew, pictures and all, as focus moved.
         androidx.compose.runtime.CompositionLocalProvider(
             LocalStagePalette provides if (onLightBar) light else palette,
