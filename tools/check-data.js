@@ -11,9 +11,12 @@
     const ids = [...document.querySelectorAll("[data-focus]")].map((e) => e.dataset.focus).filter((x) => !x.startsWith("ch-")).slice(0, 40);
     throw new Error(`не дождались: ${what}; на экране: ${text().slice(0, 300)}; кнопки: ${ids.join(" ")}`);
   };
-  const click = async (id, ms) => { (await until(id, () => at(id), ms)).click(); await sleep(350); };
+  // Строки настроек отличают щелчок мыши (detail 1) от click(), который движок шлёт вслед за Enter.
+  const press = (el) => el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
+  const click = async (id, ms) => { press(await until(id, () => at(id), ms)); await sleep(350); };
+  const shot = async (name) => { await sleep(300); mark("shot", name); await sleep(900); };
   const type = async (id, value) => {
-    if ((await until(id, () => at(id))).tagName !== "INPUT") at(id).click();
+    if ((await until(id, () => at(id))).tagName !== "INPUT") press(at(id));
     const f = await until(`поле ${id}`, () => at(id)?.tagName === "INPUT" && at(id));
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(f, value);
     f.dispatchEvent(new Event("input", { bubbles: true })); await sleep(80);
@@ -50,7 +53,7 @@
     await click("sw-next"); // «Попробовать ещё раз»
     if (at("sw-kind-xtream")) await click("sw-kind-xtream");
     await type("sw-f-server", B); await type("sw-f-user", "tester"); await type("sw-f-pass", "s e&c/ret"); await click("sw-go");
-    await until("плейлист принят", () => /Всё готово|3.000/.test(text()) && at("sw-next") && !document.querySelector(".sw-progress")); mark("xtream", text().slice(0, 160)); mark("shot", "xtream");
+    await until("плейлист принят", () => /Всё готово|3.000/.test(text()) && at("sw-next") && !document.querySelector(".sw-progress")); mark("xtream", text().slice(0, 160)); await shot("xtream");
     await click("sw-next");
     await until("каналы Xtream", () => row("Икс 1"));
   }
@@ -58,13 +61,13 @@
     localStorage.setItem("skmate.settings.v1", JSON.stringify({ language: "ru", theme: "dark", epgShared: false, weatherOn: false, updateOnStart: false, metadataOn: false, preview: false }));
     await net();
     await wizard();
-    await until("телегид Xtream", () => /Передача \d/.test(text()), 240000); mark("guide", text().slice(0, 200)); mark("shot", "guide");
+    await until("телегид Xtream", () => /Передача \d/.test(text()), 240000); mark("guide", text().slice(0, 200)); await shot("guide");
 
     row("Икс 2").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })); await sleep(300);
     await click("cm-fav"); await until("избранное", () => (localStorage.getItem("skmate.favorites.v1") ?? "").includes("Икс 2")); await esc();
     if (at("cm-fav")) await esc();
 
-    await click("nav-movies"); await until("фильмы Xtream", () => /Фильм \d|Боевики/.test(text())); mark("films", text().slice(0, 160)); mark("shot", "films");
+    await click("nav-movies"); await until("фильмы Xtream", () => /Фильм \d|Боевики/.test(text())); mark("films", text().slice(0, 160)); await shot("films");
     await click("nav-series"); await until("сериалы Xtream", () => /Сериал \d|Драмы/.test(text())); mark("series");
 
     await sheet("sheet-layout", "row-vp_channel_numbers"); await until("настройка", () => store("skmate.settings.v1").showNumbers === false); await home();
@@ -72,20 +75,20 @@
     // M3U: два перенаправления, сжатие, 30 000 каналов, которые сервер отдаёт дольше 20 секунд.
     await sheet("sheet-sources", "row-tab_SOURCES", "pl-add-open", "pl-ch-type", "pl-kind-m3u");
     await type("pl-f-url", B + "/go/list.m3u"); await click("pl-go"); mark("asked");
-    await until("M3U в списке", () => /30.000/.test(text()), 90000); mark("m3u", text().slice(0, 200)); mark("shot", "m3u");
+    await until("M3U в списке", () => /30.?000/.test(text()), 90000); mark("m3u", text().slice(0, 200)); await shot("m3u");
 
     await click("pl-add-open"); await until("выбор файла", () => at("pl-ch-file"));
     const input = document.querySelector('input[type="file"]'), put = new DataTransfer();
     put.items.add(new File([`#EXTM3U\n#EXTINF:-1 group-title="Свои",Из файла 1\n${B}/live/f1.ts\n#EXTINF:-1,Из файла 2\n${B}/live/f2.ts\n`], "Мой список.m3u8"));
     input.files = put.files; input.dispatchEvent(new Event("change", { bubbles: true }));
-    await until("файл в списке", () => lists().length === 3 && !at("pl-ch-file")); mark("shot", "file");
+    await until("файл в списке", () => lists().length === 3 && !at("pl-ch-file")); await shot("file");
     await home();
     await until("каналы из файла", () => row("Из файла 1")); mark("file", text().slice(0, 160));
   }
   async function again(before, hard) {
     await until("каналы после перезапуска", () => row("Из файла 1"), 60000);
     const now = kept(); mark("kept", now); must(JSON.stringify(now) === before, `после ${hard ? "обрыва" : "перезапуска"} было ${before}, стало ${JSON.stringify(now)}`);
-    mark("shot", hard ? "after-kill" : "after-close");
+    await shot(hard ? "after-kill" : "after-close");
     if (hard) return;
     // Прежние плейлисты открываются без сервера: их копия лежит в программе.
     await sheet("sheet-sources", "row-tab_SOURCES", `pl-${lists()[0].id}`, "act-0"); await home();
@@ -100,5 +103,5 @@
     if (step === "0") await first(); else await again(before, step === "2");
     localStorage.setItem(STEP, `${+step + 1}|${JSON.stringify(kept())}`); mark("saved", kept());
     await sleep(1000); mark("done");
-  })().catch((e) => mark("error", String(e.stack ?? e)));
+  })().catch((e) => mark("error", `${e?.message ?? e} ${e?.stack ?? ""}`));
 })();
