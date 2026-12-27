@@ -311,6 +311,7 @@ _PLURAL_RULES = {
     "sk": ["one", "few", "many", "other"], "sl": ["one", "two", "few", "other"],
     "th": ["other"], "uk": ["one", "few", "many", "other"], "vi": ["other"],
     "eu": ["one", "other"],
+    "uz": ["one", "other"], "tg": ["one", "other"], "kk": ["one", "other"], "ky": ["one", "other"],
 }
 
 
@@ -335,6 +336,7 @@ _EXPECTED_TIER1_TAGS = {
 _EXPECTED_CATALOGUE_ONLY_TAGS = {
     "bg", "hr", "et", "fa", "fi", "el", "he", "hu", "id", "lv", "lt", "ms", "ro", "sr",
     "sk", "sl", "th", "uk", "vi", "eu",
+    "uz", "tg", "kk", "ky",
 }
 
 # Valid Android resource qualifier forms for locales:
@@ -367,7 +369,7 @@ _CANONICAL_WEBLATE = {
     "ro": "ro", "sr": "sr", "sk": "sk", "sl": "sl", "th": "th", "uk": "uk", "vi": "vi", "eu": "eu",
     "cs": "cs", "da": "da", "nl": "nl", "fr": "fr", "de": "de", "it": "it",
     "ja": "ja", "ko": "ko", "pl": "pl", "ru": "ru", "sv": "sv", "tr": "tr", "ml": "ml",
-    "hi": "hi", "bn": "bn",
+    "hi": "hi", "bn": "bn", "uz": "uz", "tg": "tg", "kk": "kk", "ky": "ky",
 }
 
 

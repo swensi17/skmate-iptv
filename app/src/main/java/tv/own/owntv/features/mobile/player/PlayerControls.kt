@@ -184,7 +184,7 @@ internal fun PlayerError(playback: MobilePlayback, modifier: Modifier) {
             else -> null
         }
         Column(Modifier.align(Alignment.Center).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            if (art != null) Box(Modifier.padding(bottom = 8.dp)) { MobileArtwork(MobileArt.SIGNAL, art, overPicture = true) }
+            if (art != null) Box(Modifier.padding(bottom = 8.dp)) { MobileArtwork(MobileArt.SIGNAL, art) }
             Text(
                 if (withoutNetwork(atOnce = true)) stringResource(R.string.player_error_title_internet) else errorHeadline(failure, info?.reason, playback.live),
                 style = MobileType.Body, color = Color.White,

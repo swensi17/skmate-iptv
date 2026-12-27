@@ -26,6 +26,7 @@ KNOWN = {
 # Drawings that come with the app and are not a dependency: their licences ask for the author to be named.
 ASSETS = [
     "| Solar icon set by 480 Design, https://github.com/480-Design/Solar-Icon-Set | broken style, drawn in code | CC-BY-4.0 |",
+    "| Illustrations `art_*.webp` by Kevalll, IconScout (https://iconscout.com) | part of the app only, not covered by the GPL of this repository | IconScout Digital License |",
 ]
 
 
