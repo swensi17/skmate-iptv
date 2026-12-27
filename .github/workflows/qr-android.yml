@@ -71,7 +71,7 @@ jobs:
   phone:
     needs: apk
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     strategy: { fail-fast: false, matrix: { api: [ 24, 28 ] } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
@@ -82,7 +82,7 @@ jobs:
         with: { name: apk, path: f }
       - run: |
           sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
-          sudo apt-get update -qq; sudo apt-get install -y -qq zbar-tools socat >/dev/null
+          sudo apt-get update -qq; sudo apt-get install -y -qq zbar-tools socat tesseract-ocr tesseract-ocr-rus >/dev/null
           IMG='system-images;android-${{ matrix.api }};google_apis;x86_64'; yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null || true; mkdir -p $ANDROID_AVD_HOME
           echo no | $SM/avdmanager create avd -n tv -k "$IMG" --force
           printf 'hw.lcd.width=1920\nhw.lcd.height=1080\nhw.lcd.density=320\nhw.keyboard=yes\nhw.dPad=yes\nhw.ramSize=3072\n' >> $ANDROID_AVD_HOME/tv.avd/config.ini

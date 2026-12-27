@@ -1,6 +1,6 @@
 # qr.sh: окно «с телефона» при выключенном интернете. Телефон это Chrome на раннере, адрес он берёт из QR на снимке экрана
 set -u; P=uz.skmate.iptv; mkdir -p out; n=0; bad=0
-dump(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out cat /sdcard/u.xml > u.xml 2>/dev/null; grep -oE '(text|content-desc)="[^"]+"' u.xml | cut -d'"' -f2 | sort -u; }
+dump(){ adb shell rm -f /sdcard/u.xml; timeout 20 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out cat /sdcard/u.xml > u.xml 2>/dev/null; grep -q '<node' u.xml || python3 .github/t/ocr.py; grep -oE '(text|content-desc)="[^"]+"' u.xml | cut -d'"' -f2 | sort -u; }
 shot(){ n=$((n+1)); adb exec-out screencap -p > out/$(printf %02d $n)-$1.png; }
 k(){ for x in "$@"; do adb shell input keyevent $x; sleep 0.6; done; }
 until_(){ local what=$1 re=$2 t=${3:-8}; for i in $(seq $t); do dump > u.txt; grep -qE "$re" u.txt && { echo "  ok   $what"; shot "$what"; return 0; }; sleep 1; done; bad=$((bad+1)); echo "  FAIL $what | $(head -c 500 u.txt | tr '\n' '|')"; shot "FAIL-$what"; return 1; }
@@ -14,7 +14,7 @@ Q
 ); echo "  tap $1 -> ${xy:-none}"; [ -n "$xy" ] && adb shell input tap $xy; sleep 1.5; }
 start(){ for i in 1 2 3 4 5 6 7 8; do adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -p $P >/dev/null 2>&1 || true; adb shell monkey -p $P -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1; sleep 4; adb shell dumpsys window windows | grep -E "mCurrentFocus|mFocusedApp" | grep -q $P && return 0; sleep 5; done; echo "  FAIL приложение не запустилось"; bad=$((bad+1)); }
 popups(){ for i in 1 2 3; do dump > u.txt; if grep -qE 'Больше не напоминать|not remind' u.txt; then tap 'Больше не напоминать|not remind'; elif grep -qE '^Позже$|^Later$' u.txt; then tap '^Позже|^Later'; else return 0; fi; sleep 1; done; }
-gear(){ local y; popups; k 21 21; for y in 693 766; do adb shell input tap 45 $y; sleep 3; dump > u.txt; grep -qE 'Вид экрана|Screen layout' u.txt && return 0; k 4; sleep 2; k 21 21; done; }
+gear(){ popups; dump > u.txt; if grep -qE '^Настройки$' u.txt; then tap '^Настройки[|]|[|]Настройки$'; else for y in 693 766; do adb shell input tap 45 $y; sleep 3; dump | grep -qE 'Вид экрана' && return 0; done; fi; }
 ok(){ echo "  ok   $1"; }; no(){ bad=$((bad+1)); echo "  FAIL $1"; }
 is(){ [ "$2" = "$3" ] && ok "$1" || no "$1: $2 вместо $3"; }
 listens(){ adb shell netstat -ltn 2>/dev/null | grep -E '[:.](8089|8090|8091) '; }
@@ -31,9 +31,12 @@ adb shell "mkdir -p /data/data/$P/shared_prefs; echo '<map><string name=\"mode\"
 # Интернета нет: наружу не уходит ничего, адрес в сети остаётся
 adb shell 'iptables -I OUTPUT ! -o lo -j REJECT; iptables -I OUTPUT -p tcp --sport 5555 -j ACCEPT; ip6tables -I OUTPUT ! -o lo -j REJECT; ip -4 addr | grep inet'
 adb shell ping -c 1 -W 2 8.8.8.8 >/dev/null 2>&1 && no "интернет не выключен" || ok "интернет выключен"
-adb logcat -c; start; sleep 8; for i in $(seq 8); do dump | grep -q 'Принять\|Accept' && break; sleep 2; done; tap '^Принять|^Accept'; sleep 2
-phone(){ tap 'Добавить плейлист|Add playlist'; dump > u.txt; grep -qE 'телефон|phone' u.txt || { sleep 3; tap 'Добавить плейлист|Add playlist'; }; tap 'телефон|phone'; }
-phone; until_ lan-window 'тому же Wi-Fi' 15; qr && ok "QR прочитан" || no "QR не читается"
+for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $s 0; done
+adb logcat -G 16M; adb logcat -c; start; sleep 8
+# Первый запуск: условия, язык, масштаб, профиль, потом карточки способов
+first(){ for i in $(seq 16); do dump > u.txt; grep -qE 'Через телефон' u.txt && { tap 'Через телефон'; return 0; }
+  for b in '^Принять' '^Начать' '^Создать профиль' '^Новый профиль' '^Продолжить' '^Добавить плейлист'; do grep -qE "$b" u.txt && { tap "$b"; break; }; done; sleep 1; done; no "нет карточки телефона"; shot no-card; }
+first; until_ lan-window 'тому же Wi-Fi' 15 || { adb logcat -d | grep -iE "Lan|Companion|AndroidRuntime" | tail -40; exit 1; }; qr && ok "QR прочитан" || no "QR не читается"
 echo "$URL" | grep -qE '^http://(10|192\.168|172)\.[0-9.]+:[0-9]+/#[A-Za-z0-9_-]{43}$' && ok "в QR адрес в сети и ключ" || no "в QR не то"
 way; listens; listens | grep -qE '(0\.0\.0\.0|:::|127\.0\.0\.1)[:.]?8089' && no "слушает не только домашний адрес" || ok "слушает только домашний адрес"
 is "страница" "$(code http://$HP/)" 200; curl -s http://$HP/ | grep -qE '(src|href)="?http|@import|url\(http' && no "страница грузит чужое" || ok "страница сама по себе"
