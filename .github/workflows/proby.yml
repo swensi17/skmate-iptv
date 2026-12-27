@@ -1,8 +1,8 @@
 name: Пробы
 on:
   push:
-    branches: [ desktop-proby ]
-concurrency: { group: desktop-proby, cancel-in-progress: true }
+    branches: [ 'desktop-proby*' ]
+concurrency: { group: '${{ github.ref }}', cancel-in-progress: true }
 permissions: { contents: read }
 jobs:
   web:
@@ -29,7 +29,7 @@ jobs:
   win:
     needs: web
     runs-on: windows-latest
-    strategy: { fail-fast: false, matrix: { p: [ tauri, slint ] } }
+    strategy: { fail-fast: false, matrix: { p: "${{ fromJSON(endsWith(github.ref_name, 'slint') && '[\"slint\"]' || endsWith(github.ref_name, 'tauri') && '[\"tauri\"]' || '[\"tauri\",\"slint\"]') }}" } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
@@ -65,7 +65,7 @@ jobs:
   linux:
     needs: web
     runs-on: ubuntu-24.04
-    strategy: { fail-fast: false, matrix: { p: [ tauri, slint ] } }
+    strategy: { fail-fast: false, matrix: { p: "${{ fromJSON(endsWith(github.ref_name, 'slint') && '[\"slint\"]' || endsWith(github.ref_name, 'tauri') && '[\"tauri\"]' || '[\"tauri\",\"slint\"]') }}" } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
@@ -85,9 +85,9 @@ jobs:
         if: always()
         env: { PROBA_SOFT: "1" }
         run: |
-          export XDG_RUNTIME_DIR=$(mktemp -d) WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER_ALLOW_SOFTWARE=1
+          export XDG_RUNTIME_DIR=$(mktemp -d) WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER_ALLOW_SOFTWARE=1
           printf 'output HEADLESS-1 resolution 1920x1080\ndefault_border none\nxwayland disable\n' > sw.conf
-          (sway -c sw.conf > sway.log 2>&1 &) ; sleep 4; export WAYLAND_DISPLAY=$(ls $XDG_RUNTIME_DIR | grep -m1 '^wayland-[0-9]*$'); echo "$WAYLAND_DISPLAY"; tail -3 sway.log
+          (sway -c sw.conf > sway.log 2>&1 &) ; sleep 4; export WAYLAND_DISPLAY=wayland-1; echo "$WAYLAND_DISPLAY"; tail -3 sway.log
           env -u DISPLAY GDK_BACKEND=wayland PROBA_FULL=1 python3 tools/zamer.py target/release/proba-${{ matrix.p }} vyhod/wayland 1 hd.ts
       - uses: actions/upload-artifact@v7
         if: always()
