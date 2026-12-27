@@ -267,6 +267,8 @@ export const ru = {
   entUrlHint: "Её даёт ваш IPTV-провайдер. Например: http://provider.tv/playlist.m3u",
   entEmpty: "Не указано",
   entTypeHere: "Введите текст…",
+  plNameTitle: "Название плейлиста",
+  plMine: "Мой плейлист",
   plFileSub: "Файл с этого устройства",
   plPickHint: "OK: смотреть этот плейлист",
   epgLinkTitle: "Ссылка на телегид",

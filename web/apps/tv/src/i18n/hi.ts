@@ -269,6 +269,8 @@ export const hi: Record<keyof typeof en, string> = {
   entUrlHint: "यह आपका IPTV प्रदाता देता है। जैसे: http://provider.tv/playlist.m3u",
   entEmpty: "नहीं दिया गया",
   entTypeHere: "यहाँ लिखें…",
+  plNameTitle: "प्लेलिस्ट का नाम",
+  plMine: "मेरी प्लेलिस्ट",
   plFileSub: "इस डिवाइस की एक फ़ाइल",
   plPickHint: "OK: यह प्लेलिस्ट देखें",
   epgLinkTitle: "गाइड लिंक",

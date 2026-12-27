@@ -65,7 +65,7 @@ import { FILMS, isFilmId, joinSources, useFilms } from "./state/films";
 import { continueWatching, loadProgress, migrateStoredProgress, progressKey, saveProgress, type Progress } from "./state/progress";
 import { cacheGet } from "./state/fetchPlaylist";
 import { isStalker, loadStore } from "./state/playlists";
-import { playlistMarks } from "./state/playlistMark";
+import { markOf, playlistMarks } from "./state/playlistMark";
 import { parseM3U, warmMirrors, xtreamAccount } from "@skmate/core";
 import { forgetPlace, loadPlace, savePlace } from "./state/place";
 import { mayStartPlaying, startStood, START_SAFE_MS } from "./state/bootGuard";
@@ -1074,7 +1074,7 @@ export function App() {
         settingsOpen={sheet} onOpenSettings={() => openSheet(null, "menu")}
         // player functions (Android): the playlist's own "Stop retrying after"
         playlistId={playlistId}
-        playlistName={pl.lives.length > 1 ? pl.active?.name : undefined}
+        playlistName={pl.lives.length > 1 ? (markOf(marks, playing.list[playing.index]?.id ?? "")?.name ?? pl.active?.name) : undefined}
       />
       </Guard>
       {exitToast}

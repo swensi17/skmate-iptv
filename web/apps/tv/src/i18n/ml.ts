@@ -269,6 +269,8 @@ export const ml: Record<keyof typeof en, string> = {
   entUrlHint: "ഇത് നിങ്ങളുടെ IPTV ദാതാവ് നൽകുന്നു. ഉദാഹരണം: http://provider.tv/playlist.m3u",
   entEmpty: "നൽകിയിട്ടില്ല",
   entTypeHere: "ഇവിടെ ടൈപ്പ് ചെയ്യുക…",
+  plNameTitle: "പ്ലേലിസ്റ്റിന്റെ പേര്",
+  plMine: "എന്റെ പ്ലേലിസ്റ്റ്",
   plFileSub: "ഈ ഉപകരണത്തിലെ ഒരു ഫയൽ",
   plPickHint: "OK: ഈ പ്ലേലിസ്റ്റ് കാണുക",
   epgLinkTitle: "ഗൈഡ് ലിങ്ക്",

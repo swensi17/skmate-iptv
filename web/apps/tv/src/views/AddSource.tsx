@@ -6,6 +6,8 @@ import type { PlaylistKind } from "@skmate/core";
 import { t, type Key } from "../i18n";
 import { canPickFiles } from "../platform/files";
 import { useFilePicker } from "./useFilePicker";
+import { useNaming } from "./useNaming";
+import { maybePlaylist, nameOfFile } from "../state/localFiles";
 import { desktop } from "../state/desktop";
 import { canonicalMac, normalizeUrl, stalkerSource, xtreamUrl } from "../state/playlists";
 import { SIcon, OverSheet } from "./SettingsKit";
@@ -84,7 +86,7 @@ export function AddSourceForm(p: {
   /** Gets the link and the typed name ("" none), and says what was wrong, if anything. */
   onSubmit: (link: string, name?: string, has?: PlaylistKind) => string | null;
   /** A playlist from a file of this device (a browser has a file dialog; the TVs' own browsers have none). */
-  onFile?: (name: string, text: string, has?: PlaylistKind) => Promise<string | null>;
+  onFile?: (fileName: string, text: string, has?: PlaylistKind, name?: string) => Promise<string | null>;
   /** The kind chosen now (the page beside the form shows its mark). */
   onKind?: (kind: Kind) => void;
 }) {
@@ -101,7 +103,14 @@ export function AddSourceForm(p: {
   const [v, setV] = useState<Record<FieldId, string>>({ url: "", server: "", user: "", pass: "", portal: "", mac: "" });
   const [shown, setShown] = useState(false);
   const [sent, setSent] = useState<string | null>(null);
-  const filePick = useFilePicker("playlist", async (n, x) => (p.onFile ? p.onFile(n, x, has) : null), setSent);
+  const naming = useNaming(setSent, () => focusFirst(document, id("file")));
+  const filePick = useFilePicker("playlist", (n, x) => {
+    const add = p.onFile;
+    if (!add) return null;
+    if (name.trim() || !maybePlaylist(x)) return add(n, x, has, name.trim() || undefined);
+    naming.ask(nameOfFile(n), (as) => add(n, x, has, as));
+    return null;
+  }, setSent);
 
   useEffect(() => { const h = setTimeout(() => focusFirst(document, choosing ? id(`kind-${kind}`) : id(`f-${FIELDS_OF[kind][0]}`)), 30); return () => clearTimeout(h); }, [choosing]);
 
@@ -110,7 +119,7 @@ export function AddSourceForm(p: {
   useEffect(() => {
     if (!inForm) return;
     const onKey = (e: KeyboardEvent) => {
-      if (document.querySelector(".fx")) return; // the TV's files are open over the form: Back goes up a folder there
+      if (document.querySelector(".fx, .entry-page")) return; // the TV's files or the name are open over the form: Back is theirs
       if (!isBack(e) || ((document.activeElement instanceof HTMLInputElement && e.key === "Backspace") || typingOwnsBack())) return;
       e.preventDefault(); e.stopImmediatePropagation();
       setChoosing(true); setSent(null);
@@ -210,6 +219,7 @@ export function AddSourceForm(p: {
         <>
           <FormRow id={id("file")} icon="FOLDER" title={t("plFilePick")} line={t("plKindHintFile")} onClick={filePick.open} onKey={(e) => toGo(e)} />
           {filePick.node}
+          {naming.node}
         </>
       ) : null}
       <div class="src-foot">

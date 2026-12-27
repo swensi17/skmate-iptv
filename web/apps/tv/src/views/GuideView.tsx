@@ -8,6 +8,7 @@ import { Button, createPager, focusFirst, memo, focusWithoutScroll, Icon, isBack
 import { t } from "../i18n";
 import { channelKey } from "../state/favorites";
 import { channelNumbers } from "../state/channelNumbers";
+import { markOf } from "../state/playlistMark";
 import { GuideContext } from "../state/GuideContext";
 import type { GuideStatus } from "../state/useGuide";
 import type { Settings } from "../state/settings";
@@ -118,6 +119,7 @@ function GuideGrid(p: Props) {
   const { settings, channels, favorites, status } = p;
   const { data, now } = useContext(GuideContext);
   const ui = useContext(UiContext);
+  const marks = ui.marks;
   const onLogo = ui.numbers && ui.onLogo !== false;
   const syncing = status.kind === "syncing";
   const firstGuide = status.kind === "syncing" && status.first === true;
@@ -444,7 +446,7 @@ function GuideGrid(p: Props) {
           <div class="gd-labels" style={{ width: `${labelW}px` }}>
             <div class="gd-plane" style={{ transform: `translate3d(0,${-scrollY}px,0)` }}>
               {shownRows.map((i) => {
-                const c = rows[i] as Channel;
+                const c = rows[i] as Channel, from = marks ? markOf(marks, c.id) : null;
                 return (
                   <div class={`gd-label${gridFocused && i === row ? " sel" : ""}`} key={c.id} style={{ top: `${i * ROW_STEP}px`, width: `${labelW}px` }} onClick={() => watch(c)}>
                     {/* The number on the logo's corner, as in the channel list (Settings › channel number on the logo), or before it. */}
@@ -453,7 +455,10 @@ function GuideGrid(p: Props) {
                       <span class="gd-plate"><Logo channel={c} data={data} size={34} /></span>
                       {onLogo ? <span class="lrow-num">{numberOf.get(c.id) ?? ""}</span> : null}
                     </span>
-                    <Marquee class="gd-name" text={c.name} on={gridFocused && i === row} />
+                    <span class="gd-who">
+                      <Marquee class="gd-name" text={c.name} on={gridFocused && i === row} />
+                      {from ? <span class="gd-pl" style={{ color: from.color }}>{from.name}</span> : null}
+                    </span>
                   </div>
                 );
               })}

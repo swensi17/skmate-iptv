@@ -269,6 +269,8 @@ export const ja: Record<keyof typeof en, string> = {
   entUrlHint: "IPTVプロバイダーから提供されます。例: http://provider.tv/playlist.m3u",
   entEmpty: "未設定",
   entTypeHere: "ここに入力…",
+  plNameTitle: "プレイリスト名",
+  plMine: "マイプレイリスト",
   plFileSub: "このデバイス内のファイル",
   plPickHint: "OK: このプレイリストを見る",
   epgLinkTitle: "番組表のリンク",

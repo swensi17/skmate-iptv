@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { markColor, markOf, playlistMarks } from "./playlistMark";
+import { markColor, markOf, mixesPlaylists, playlistMarks } from "./playlistMark";
 
 const list = [{ id: "a", name: " Gold TV " }, { id: "b", name: "Junior" }];
 
@@ -21,4 +21,10 @@ describe("the playlist a row comes from", () => {
     expect(markColor(6)).toBe(markColor(0));
     expect(markColor(1)).not.toBe(markColor(0));
   });
+});
+
+it("a list of one playlist's channels alone needs no marks", () => {
+  expect(mixesPlaylists([])).toBe(false);
+  expect(mixesPlaylists([{ id: "1@a" }, { id: "x@y@a" }])).toBe(false);
+  expect(mixesPlaylists([{ id: "1@a" }, { id: "1@b" }])).toBe(true);
 });

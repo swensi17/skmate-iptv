@@ -269,6 +269,8 @@ export const tr: Record<keyof typeof en, string> = {
   entUrlHint: "IPTV sağlayıcınız verir. Örneğin: http://provider.tv/playlist.m3u",
   entEmpty: "Belirtilmedi",
   entTypeHere: "Buraya yazın…",
+  plNameTitle: "Oynatma listesinin adı",
+  plMine: "Oynatma listem",
   plFileSub: "Bu cihazdaki bir dosya",
   plPickHint: "OK: bu listeyi izle",
   epgLinkTitle: "Rehber bağlantısı",

@@ -269,6 +269,8 @@ export const nl: Record<keyof typeof en, string> = {
   entUrlHint: "Je krijgt deze van je IPTV-aanbieder. Bijvoorbeeld: http://provider.tv/playlist.m3u",
   entEmpty: "Niet ingesteld",
   entTypeHere: "Typ hier…",
+  plNameTitle: "Naam van de afspeellijst",
+  plMine: "Mijn afspeellijst",
   plFileSub: "Een bestand van dit apparaat",
   plPickHint: "OK: deze afspeellijst bekijken",
   epgLinkTitle: "Gidslink",

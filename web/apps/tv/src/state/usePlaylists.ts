@@ -331,13 +331,13 @@ export function usePlaylists(every = -1) {
   }, []);
 
   /** A playlist from a file of this device (Windows, a browser): an error text, or null when it was added. */
-  const addFile = useCallback(async (fileName: string, text: string, kind?: PlaylistKind): Promise<string | null> => {
+  const addFile = useCallback(async (fileName: string, text: string, kind?: PlaylistKind, given?: string): Promise<string | null> => {
     const { name, ok } = readPlaylistFile(fileName, text);
     if (!ok) { note("file", fileShape(fileName, text)); return t("srcFileBad"); }
     const url = localUrl();
     try { await filePut(url, text); } catch (e) { note("file", `could not keep ${text.length} chars: ${String((e as { message?: string } | null)?.message ?? e)}`); return t("srcFileBad"); }
     setStore((s) => {
-      const list = addPlaylist(s.list, url, name, kind);
+      const list = addPlaylist(s.list, url, given?.trim() || name, kind);
       return { list, activeId: list.find((p) => p.url === url)?.id ?? s.activeId };
     });
     return null;

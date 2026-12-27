@@ -269,6 +269,8 @@ export const en: Record<keyof typeof ru, string> = {
   entUrlHint: "Your IPTV provider gives it. For example: http://provider.tv/playlist.m3u",
   entEmpty: "Not set",
   entTypeHere: "Type here…",
+  plNameTitle: "Playlist name",
+  plMine: "My playlist",
   plFileSub: "A file from this device",
   plPickHint: "OK: watch this playlist",
   epgLinkTitle: "Guide link",

@@ -33,7 +33,7 @@ import { NoGuide } from "./PreviewPane";
 import { DaysTag } from "./DaysTag";
 import { useFocusInside } from "./focusInside";
 import { Marquee, PlaylistCorner, Title } from "./ChannelRow";
-import { markOf } from "../state/playlistMark";
+import { markOf, mixesPlaylists } from "../state/playlistMark";
 import { clock } from "../time";
 import { Ticks } from "./Spinner";
 import { focusSurvivor, rowsAround } from "../state/hideFocus";
@@ -273,6 +273,7 @@ export function PlayerPanel(p: {
   const closeGuide = () => { const c = guideCh; setGuideCh(null); setCardProg(null); setTimeout(() => focusFirst(document, `pc-${(c ?? focused)?.id}`), 0); };
   // Each channel's place, once per list: looked up on every step, a walk through thousands of channels was not.
   const places = useMemo(() => { const m = new Map<string, number>(); list.forEach((c, i) => m.set(c.id, i)); return m; }, [list]);
+  const mixed = useMemo(() => mixesPlaylists(list), [list]);
   const start = places.get(p.playing.id) ?? 0;
   const listActive = !catsOpen && !menuOpen;
   // Picked here: the channels screen under the player follows to this category, so Back lands there.
@@ -496,7 +497,7 @@ export function PlayerPanel(p: {
                     const lit = focused?.id === c.id;
                     const counting = c.id !== p.playing.id && dwell.n > 0 && lit;
                     return (
-                      <PanelRow showPlaylist={catKey === "~fav" && !history} channel={c} index={i} number={perGroup || (catKey === "~fav" && !history) ? i + 1 : numberOf.get(c.id) ?? i + 1} now={now} playing={c.id === p.playing.id} opened={head?.id === c.id}
+                      <PanelRow showPlaylist={mixed} channel={c} index={i} number={perGroup || (catKey === "~fav" && !history) ? i + 1 : numberOf.get(c.id) ?? i + 1} now={now} playing={c.id === p.playing.id} opened={head?.id === c.id}
                         lit={lit && !colActive && guideCh === null} count={counting ? dwell.n : 0} countFrom={counting ? dwell.startedAt : 0}
                         onFocus={() => setFocused(c)} onClick={() => choose(c)} />
                     );
@@ -585,12 +586,12 @@ const PanelRow = memoRow(function PanelRow(p: {
   count: number; countFrom: number;
   /** The number to show: the channel's place in the whole playlist (as on the channels screen), or its place in this list. */
   number: number;
-  /** In Favourites: the playlist the channel is from. */
-  showPlaylist?: boolean;
+  /** The list mixes playlists: the row names its own. */
+  showPlaylist: boolean;
   onFocus: () => void; onClick: () => void;
 }) {
   const ui = useContext(UiContext);
-  const plMark = p.showPlaylist && ui.marks ? markOf(ui.marks, p.channel.id) : null;
+  const plMark = ui.marks && p.showPlaylist ? markOf(ui.marks, p.channel.id) : null;
   const { data } = useContext(GuideContext);
   const c = p.channel, i = p.index;
   const settled = useSettled(); // a skeleton under a held ▲ ▼ (see runGate)
@@ -614,7 +615,7 @@ const PanelRow = memoRow(function PanelRow(p: {
       {p.count > 0 ? <span class="tp-row-end"><CountdownRing n={p.count} totalMs={3000} startedAt={p.countFrom} /></span>
         : p.playing ? <span class="tp-row-end" aria-label={t("tbLive")}><Icon name="pause" size={30} /></span> : null}
       {settled && (c.catchupDays ?? 0) > 0 ? <DaysTag days={c.catchupDays as number} extra=" tp-row-days" /> : null}
-      {plMark ? <PlaylistCorner mark={plMark} /> : null}
+      {plMark ? <PlaylistCorner mark={plMark} on={p.lit} /> : null}
       <span class="mini-num">{p.number}</span>
       {on.now ? <span class="mini-bar"><i style={{ width: `${Math.round(on.progress * 100)}%` }} /></span> : null}
     </button>

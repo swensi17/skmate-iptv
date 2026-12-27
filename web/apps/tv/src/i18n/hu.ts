@@ -269,6 +269,8 @@ export const hu: Record<keyof typeof en, string> = {
   entUrlHint: "Az IPTV-szolgáltatótól kapja meg. Például: http://provider.tv/playlist.m3u",
   entEmpty: "Nincs megadva",
   entTypeHere: "Írjon ide…",
+  plNameTitle: "A lejátszási lista neve",
+  plMine: "Saját lejátszási lista",
   plFileSub: "Fájl erről az eszközről",
   plPickHint: "OK: lista megnézése",
   epgLinkTitle: "Műsorújság link",
