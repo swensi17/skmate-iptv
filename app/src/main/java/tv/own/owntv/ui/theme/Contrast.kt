@@ -25,6 +25,22 @@ internal fun Color.legibleOn(ground: Color, least: Float = TEXT_CONTRAST): Color
 internal fun Color.onFocusBar(bar: Color): Color =
     takeIf { contrast(it, bar) >= TEXT_CONTRAST } ?: liveColour().legibleOn(bar)
 
+/** What [work] makes of a colour on a bar, worked out once: the focus asks for it again with every row it comes to. */
+internal class BarInk(private val work: (Color, Color) -> Color) {
+    private val known = HashMap<Pair<Color, Color>, Color>()
+
+    fun of(colour: Color, bar: Color): Color = known.getOrPut(colour to bar) {
+        if (known.size >= MOST_KNOWN) known.clear()
+        work(colour, bar)
+    }
+
+    companion object {
+        val live = BarInk { colour, bar -> colour.legibleOn(bar) }
+        val accent = BarInk { colour, bar -> colour.onFocusBar(bar) }
+        private const val MOST_KNOWN = 32
+    }
+}
+
 /** The ink for bold words on a plate of this colour: white while it reads, dark on the lighter accents. */
 internal fun Color.plateInk(): Color = if (contrast(Color.White, this) >= PLATE_CONTRAST) Color.White else PlateDarkInk
 

@@ -44,6 +44,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.tv.material3.Text
@@ -167,10 +168,12 @@ internal fun LiveGuideSide(
     val reminderSet = stringResource(R.string.content_reminder_set)
     val list = rememberLazyListState()
     // The line on air stands in the middle of the column, however few programmes follow it.
+    // Its own height, known before the guide is read: the page's heading takes a part of the screen from it.
     val screen = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height
+    var column by remember { mutableIntStateOf(0) }
     val density = androidx.compose.ui.platform.LocalDensity.current
     val onAirPlace = with(density) {
-        val room = screen - (HEAD_TOP + HEAD_H + HEAD_GAP).mpx.roundToPx()
+        val room = (if (column > 0) column else screen) - (HEAD_TOP + HEAD_H + HEAD_GAP).mpx.roundToPx()
         onAirPlace(room, fittedRow(room, LINE_H.mpx.roundToPx(), 0))
     }
     val lineFocus = remember { FocusRequester() }
@@ -265,6 +268,7 @@ internal fun LiveGuideSide(
     ) {
     Column(
         Modifier.weight(1f).fillMaxHeight()
+            .onSizeChanged { column = it.height }
             .guidePaging(
                 focused = { hasFocus },
                 lastIndex = { loaded?.lastIndex ?: -1 },
@@ -751,7 +755,7 @@ private const val HEAD_TOP = 36
 private const val HEAD_H = 54
 private const val HEAD_GAP = 18
 
-/** How far from the top of its programme the line on air stands on a [screen] this high, in design pixels. */
+/** How far from the top of its programme the line on air stands: in a [room] this high, with every [row] alike. */
 internal fun onAirPlace(room: Int, row: Int): Int = ((room / row - 1) / 2).coerceAtLeast(0) * row
 
 private const val LINE_TEXT = 22
