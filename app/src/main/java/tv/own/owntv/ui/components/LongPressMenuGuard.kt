@@ -11,6 +11,7 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.nativeKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import kotlinx.coroutines.delay
@@ -28,6 +29,9 @@ import kotlinx.coroutines.delay
  *
  * A held key repeats far faster than [QUIET_MS], so any gap that long means the key is genuinely up,
  * whether or not the release event was ever delivered here.
+ *
+ * On a slow box the repeats of that press can also come late, once the guard is armed. A repeat never starts a
+ * press here, and a release counts only after a press of its own.
  */
 private const val QUIET_MS = 300L
 private const val POLL_MS = 100L
@@ -36,6 +40,7 @@ fun Modifier.longPressMenuGuard(): Modifier = composed {
     var armed by remember { mutableStateOf(false) }
     // 0 = no OK repeat has reached this dialog, i.e. the opening press was already released.
     var lastOkDownAt by remember { mutableLongStateOf(0L) }
+    var pressedHere by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         while (!armed) {
             delay(POLL_MS)
@@ -48,11 +53,13 @@ fun Modifier.longPressMenuGuard(): Modifier = composed {
                 // Keep pushing the quiet window out while the key is still repeating.
                 KeyEventType.KeyDown -> {
                     if (!armed) lastOkDownAt = System.currentTimeMillis()
-                    !armed // consume OK while the opening press may still be held
+                    val fresh = armed && e.nativeKeyEvent.repeatCount == 0
+                    if (fresh) pressedHere = true
+                    !fresh // consume OK while the opening press may still be held
                 }
                 // A release that *does* arrive arms immediately, and is itself swallowed: it ends the press
                 // that opened the menu, so it must not choose the item under the cursor.
-                KeyEventType.KeyUp -> (!armed).also { armed = true }
+                KeyEventType.KeyUp -> (!armed || !pressedHere).also { armed = true; pressedHere = false }
                 else -> !armed
             }
         } else {

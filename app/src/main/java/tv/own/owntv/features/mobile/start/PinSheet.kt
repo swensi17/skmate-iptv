@@ -32,7 +32,7 @@ internal fun PinSheet(title: String, problem: String?, onSubmit: (String) -> Uni
         MobileScroll(Modifier.weight(1f, fill = false)) {
             MobileField(
                 stringResource(R.string.profiles_pin), pin, { pin = pinDigits(it) }, Modifier.padding(horizontal = 16.dp),
-                keyboard = KeyboardType.NumberPassword, password = true, last = true, problem = problem,
+                keyboard = KeyboardType.NumberPassword, password = true, last = true, problem = problem, first = true,
             )
         }
         MobileButton(stringResource(R.string.common_ok), { onSubmit(pin) }, Modifier.fillMaxWidth().padding(16.dp), enabled = pin.length >= PIN_MIN)
