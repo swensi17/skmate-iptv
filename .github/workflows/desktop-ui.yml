@@ -1,7 +1,7 @@
 name: Окно и экраны
 on:
   push:
-    branches: [ desktop-ui ]
+    branches: [ desktop, desktop-ui ]
 concurrency: { group: 'desktop-ui-check', cancel-in-progress: true }
 permissions: { contents: read, actions: read }
 jobs:
