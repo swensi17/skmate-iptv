@@ -21,7 +21,7 @@
   const moves = async () => { const a = webapis.avplay.getCurrentTime(); await sleep(1500); return webapis.avplay.getCurrentTime() > a; };
   const seen = () => document.documentElement.classList.contains("video-on");
   const box = () => { const v = document.querySelector("video[data-plane]"); if (!v) return "0,0,0,0"; const r = v.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((n) => n / innerWidth).join(","); };
-  const look = async (name, what, at = box()) => { const p = await ctl("shot", { name: `${PART}-${name}`, box: at }); ok(what, p.left >= 0.7 && p.right >= 0.7 && !(p.out_left > 0.3) && !(p.out_right > 0.3), p); return p; };
+  const look = async (name, what, at = box()) => { const p = await ctl("shot", { name: `${PART}-${name}`, box: at }); ok(what, p.left >= 0.7 && p.right >= 0.7 && p.fits && ![p.out_left, p.out_right, p.out_top, p.out_bottom].some((v) => v > 0.3), p); return p; };
   const report = async () => Object.fromEntries((await ctl("report")).split(" ").map((x) => x.split("=")));
   const tune = async (n) => { for (const d of String(n)) { key(d); await sleep(60); } key("Enter"); };
   const errorText = () => document.querySelector(".pv-error-title")?.innerText ?? "";
@@ -129,7 +129,7 @@
       ok("предпросмотр со звуком", r.mute === "no", r);
       await look("ryadom", "картинка рядом со списком на месте, звук включён");
       let s;
-      for (const [w, h] of [[1100, 640], [1500, 800], [1280, 720]]) {
+      for (const [w, h] of [[1100, 640], [1600, 540], [1500, 800], [1280, 720]]) /* 1600×540: ниже окно не бывает */ {
         await ctl("size", { w, h }); await sleep(1300);
         await look(`ryadom-${w}`, `рядом со списком при окне ${w}×${h}`);
       }

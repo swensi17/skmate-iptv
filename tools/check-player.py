@@ -145,11 +145,14 @@ def picture(name, box):
     """Стоит ли картинка ровно в `box` (доли ширины окна): слева у ролика красная полоса, справа голубая, вокруг поля."""
     im = Image.open(name).convert("RGB"); W, H = im.size; x, y, w, h = (v * W for v in box); k = min(w / 16, h / 9); x += (w - 16 * k) / 2; y += (h - 9 * k) / 2; w, h = 16 * k, 9 * k
     def share(px, want):
-        got = [im.getpixel((int(px), int(y + h * p / 100))) for p in range(20, 61, 2)] if 0 <= px < W else []
+        got = [im.getpixel((int(px), int(y + h * p / 100))) for p in range(20, 61, 2) if int(y + h * p / 100) < H] if 0 <= px < W else []
         return round(sum(want(*p) for p in got) / max(1, len(got)), 2)
     red = lambda r, g, b: r > 120 and g < 90 and b < 90; cyan = lambda r, g, b: r < 90 and g > 120 and b > 120
+    def above(py):  # по красной полосе: левая шестая часть ролика
+        got = [im.getpixel((int(x + w * p / 100), int(py))) for p in range(3, 15)] if 0 <= py < H else []
+        return round(sum(red(*p) for p in got) / max(1, len(got)), 2)
     edge = max(4, w * .012)
-    return {"window": [W, H], "left": share(x + edge, red), "right": share(x + w - edge, cyan), "out_left": share(x - 4, red), "out_right": share(x + w + 4, cyan)}
+    return {"window": [W, H], "left": share(x + edge, red), "right": share(x + w - edge, cyan), "out_left": share(x - 4, red), "out_right": share(x + w + 4, cyan), "out_top": above(y - 4), "out_bottom": above(y + h + 4), "fits": y + h <= H + 2}
 def control(name, q):
     if name == "state": return Net.state()
     if name == "reset":
