@@ -63,6 +63,7 @@ import tv.own.owntv.features.mobile.playlist.MobilePlaylists
 import tv.own.owntv.features.mobile.playlist.PendingGuideEffect
 import tv.own.owntv.features.mobile.playlist.SettingsImport
 import tv.own.owntv.features.mobile.settings.MobileGestures
+import tv.own.owntv.features.mobile.settings.MobileGuides
 import tv.own.owntv.features.mobile.settings.MobileSettings
 import tv.own.owntv.features.mobile.settings.StartupUpdate
 import tv.own.owntv.features.mobile.vod.MobileMoviePage
@@ -273,6 +274,7 @@ private fun Page(route: MobileRoute, playback: MobilePlayback, nav: MobileNav) {
             MobileAddPlaylist(import, onDone = done, onBackground = nav::back, onBack = nav::back)
         }
         MobileRoute.Gestures -> MobileGestures(nav::back)
+        MobileRoute.Guides -> MobileGuides(nav::back)
         MobileRoute.Recordings -> MobileRecordings(playback, nav::back)
         MobileRoute.Search -> MobileSearch(playback, nav)
     }

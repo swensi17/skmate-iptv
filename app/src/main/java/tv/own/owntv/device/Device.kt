@@ -29,6 +29,15 @@ object Device {
     var touch = false
         private set
 
+    private var television = false
+
+    /** "Do you use your finger?" is on the screen. */
+    var asking by mutableStateOf(false)
+        private set
+
+    /** Nobody has chosen the interface yet, and a finger on this device would be a surprise. */
+    val asksForTouch: Boolean get() = kind == DeviceKind.TV && mode == DeviceMode.AUTO && !television
+
     @Volatile private var ready = false
 
     fun init(context: Context) {
@@ -37,8 +46,19 @@ object Device {
         mode = DeviceMode.entries.firstOrNull { it.name == saved } ?: DeviceMode.AUTO
         val traits = context.traits()
         touch = traits.touchPanel
+        television = traits.television
         kind = deviceKind(traits, mode)
         ready = true
+    }
+
+    fun ask() {
+        asking = asksForTouch
+    }
+
+    /** The answer is the choice in Settings, so it is asked once and can be changed there. */
+    fun answer(context: Context, touch: Boolean) {
+        asking = false
+        choose(context, if (touch) DeviceMode.PHONE else DeviceMode.TV)
     }
 
     fun choose(context: Context, mode: DeviceMode) {
@@ -58,12 +78,14 @@ private fun Context.traits(): DeviceTraits {
     val config = app.resources.configuration
     val features = app.packageManager
     val tvMode = config.uiMode and Configuration.UI_MODE_TYPE_MASK == Configuration.UI_MODE_TYPE_TELEVISION
+    val carMode = config.uiMode and Configuration.UI_MODE_TYPE_MASK == Configuration.UI_MODE_TYPE_CAR
     val television = tvMode || features.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
     return DeviceTraits(
         television = television,
         touchPanel = !television && hasTouchPanel(),
         battery = !television && app.hasBattery(),
         accelerometer = !television && features.hasSystemFeature(PackageManager.FEATURE_SENSOR_ACCELEROMETER),
+        car = carMode || features.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE),
         smallestWidthDp = config.smallestScreenWidthDp,
     )
 }

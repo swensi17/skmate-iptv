@@ -1,6 +1,7 @@
 package tv.own.owntv.player
 
 import android.content.Context
+import android.media.MediaFormat
 import android.net.Uri
 import android.view.Surface
 import androidx.annotation.OptIn
@@ -30,6 +31,7 @@ import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.exoplayer.source.UnrecognizedInputFormatException
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
+import androidx.media3.exoplayer.video.VideoFrameMetadataListener
 import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory
 import java.util.concurrent.atomic.AtomicLong
@@ -93,6 +95,16 @@ internal class LiveExoBackend(
         private set
 
     val active: Boolean get() = player != null && url != null
+
+    /** The decoder's output format of the last picture drawn: its buffer and crop, for the problem report. */
+    @Volatile private var outputFormat: MediaFormat? = null
+
+    /** Null until a picture is drawn. */
+    fun frameFacts(): String? = outputFormat?.let { f ->
+        FrameFacts.ofDecoder { key -> if (f.containsKey(key)) runCatching { f.getInteger(key) }.getOrNull() else null }
+    }
+
+    private val frames = VideoFrameMetadataListener { _, _, _, format -> if (format !== outputFormat) outputFormat = format }
 
     private fun transferInto(count: AtomicLong) = object : TransferListener {
         override fun onTransferInitializing(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) = Unit
@@ -177,6 +189,7 @@ internal class LiveExoBackend(
         this.mime = mimeHint
         triedHls = mimeHint == MimeTypes.APPLICATION_M3U8
         decoderName = null
+        outputFormat = null
         bytes = AtomicLong(0L)
         warm(userAgent, headers, bufferMs, softwareFirst, lowSpec, tunneled)
         val p = player ?: return
@@ -251,7 +264,11 @@ internal class LiveExoBackend(
             // The renderers every player here shares (the decode-path workarounds live there). Stereo PCM and no
             // passthrough, as libVLC plays live: a soundbar that takes Dolby on one channel and not the next would
             // otherwise fall silent on a zap. The viewer can ask for it all the same ([direct]).
-            .setRenderersFactory(ownTVRenderers(context, forceStereo = !direct, softwareFirst = softwareFirst, passthrough = direct))
+            .setRenderersFactory(
+                ownTVRenderers(
+                    context, forceStereo = !direct, softwareFirst = softwareFirst, passthrough = direct, noPlaceholder = true,
+                ),
+            )
             .setLoadControl(load)
             // Picture and sound go through the TV's hardware together; where a renderer cannot, it plays as usual.
             .setTrackSelector(DefaultTrackSelector(context).apply { setParameters(buildUponParameters().setTunnelingEnabled(tunneled)) })
@@ -265,6 +282,7 @@ internal class LiveExoBackend(
                 setVideoChangeFrameRateStrategy(C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF)
                 addListener(events)
                 addAnalyticsListener(analytics)
+                setVideoFrameMetadataListener(frames)
             }
     }
 

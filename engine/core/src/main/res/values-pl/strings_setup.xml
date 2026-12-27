@@ -5,7 +5,7 @@
     <string name="setup_from_device">Lokalnie</string>
     <string name="setup_from_phone">Zdalnie</string>
     <string name="setup_send_from_phone">Wyślij z innego urządzenia</string>
-    <string name="setup_phone_background_description">Na dowolnym urządzeniu z przeglądarką w tej samej sieci Wi-Fi — telefonie, komputerze lub innym telewizorze — zeskanuj kod QR (lub otwórz adres), wpisz ten PIN i wyślij zdjęcie. Od razu stanie się tłem.</string>
+    <string name="setup_phone_background_description">Na dowolnym urządzeniu z przeglądarką w tej samej sieci Wi-Fi — telefonie, komputerze lub innym telewizorze — zeskanuj kod QR (lub otwórz adres i wpisz PIN) i wyślij zdjęcie. Od razu stanie się tłem.</string>
     <string name="setup_opening_server">Uruchamianie serwera…</string>
     <string name="setup_enter_pin_browser">Wpisz ten PIN w przeglądarce</string>
     <string name="setup_open_url">Lub otwórz ten adres URL</string>
@@ -282,4 +282,17 @@
     <string name="storage_allow_files">Zezwól na dostęp do plików</string>
     <string name="sync_error_rate_limited">Zbyt wiele żądań do tego serwera. Prosi o próbę później.</string>
     <string name="setup_error_secure">Bezpieczne połączenie z serwerem nie powiodło się. Sprawdź datę i godzinę na tym urządzeniu</string>
+    <string name="remote_lan_scan">Połącz telefon z tą samą siecią Wi-Fi co to urządzenie i zeskanuj kod. Internet nie jest potrzebny.</string>
+    <string name="remote_lan_by_hand">Brak aparatu? Otwórz <xliff:g id="address">%1$s</xliff:g> i wpisz PIN <xliff:g id="pin">%2$s</xliff:g></string>
+    <string name="remote_lan_expired">Kod wygasł. Weź nowy.</string>
+    <string name="remote_other_network">Telefon w innej sieci</string>
+    <string name="remote_same_network">Telefon w tej samej sieci</string>
+    <string name="remote_no_service">Usługa SkMate nie odpowiada. Połącz telefon z tą samą siecią Wi-Fi co to urządzenie albo dodaj listę ręcznie.</string>
+    <string name="remote_no_home_network">To urządzenie nie jest w sieci Wi-Fi ani przewodowej dostępnej dla telefonu</string>
+    <string name="companion_phone_unreachable">Brak połączenia z telewizorem. Telefon musi być w tej samej sieci Wi-Fi co telewizor, a nie w sieci dla gości. Jeśli telefon używa VPN, wyłącz go.</string>
+    <string name="companion_window_over">Okno na telewizorze zamknięto albo kod się zmienił. Zeskanuj kod z telewizora jeszcze raz.</string>
+    <string name="companion_pin_blocked">Zbyt wiele błędnych PIN-ów. Zeskanuj kod QR albo weź nowy kod na telewizorze.</string>
+    <string name="companion_open_by_pin">Strona otwarta kodem PIN jest słabiej chroniona niż otwarta kodem QR. Wysyłaj dane tylko we własnej sieci domowej.</string>
+    <string name="companion_file_too_large">Plik jest za duży.</string>
+    <string name="companion_saved_source_next">Sprawdź dane na telewizorze i rozpocznij import pilotem.</string>
 </resources>

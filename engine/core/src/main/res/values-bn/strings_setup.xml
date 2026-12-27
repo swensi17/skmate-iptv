@@ -5,7 +5,7 @@
     <string name="setup_from_device">স্থানীয়</string>
     <string name="setup_from_phone">দূরবর্তী</string>
     <string name="setup_send_from_phone">অন্য ডিভাইস থেকে পাঠান</string>
-    <string name="setup_phone_background_description">একই ওয়াই-ফাইয়ের ব্রাউজারযুক্ত যেকোনো ডিভাইসে — ফোন, কম্পিউটার বা অন্য টিভি — QR স্ক্যান করুন (বা URL খুলুন), এই PIN দিন এবং একটি ছবি পাঠান। সেটি সঙ্গে সঙ্গে ব্যাকগ্রাউন্ড হবে।</string>
+    <string name="setup_phone_background_description">একই ওয়াই-ফাইয়ের ব্রাউজারযুক্ত যেকোনো ডিভাইসে — ফোন, কম্পিউটার বা অন্য টিভি — QR স্ক্যান করুন (বা URL খুলে PIN দিন) এবং একটি ছবি পাঠান। সেটি সঙ্গে সঙ্গে ব্যাকগ্রাউন্ড হবে।</string>
     <string name="setup_opening_server">সার্ভার খোলা হচ্ছে…</string>
     <string name="setup_enter_pin_browser">ব্রাউজারে এই PIN লিখুন</string>
     <string name="setup_open_url">অথবা এই URL খুলুন</string>
@@ -274,4 +274,17 @@
     <string name="storage_allow_files">ফাইলে অ্যাক্সেস দিন</string>
     <string name="sync_error_rate_limited">এই সার্ভারে খুব বেশি অনুরোধ। পরে আবার চেষ্টা করতে বলছে।</string>
     <string name="setup_error_secure">সার্ভারের সঙ্গে নিরাপদ সংযোগ হয়নি। এই ডিভাইসের তারিখ ও সময় দেখুন</string>
+    <string name="remote_lan_scan">ফোনটি এই ডিভাইসের একই Wi-Fi-এ যুক্ত করুন এবং কোডটি স্ক্যান করুন। ইন্টারনেট লাগবে না।</string>
+    <string name="remote_lan_by_hand">ক্যামেরা নেই? <xliff:g id="address">%1$s</xliff:g> খুলুন এবং PIN <xliff:g id="pin">%2$s</xliff:g> লিখুন</string>
+    <string name="remote_lan_expired">কোডের মেয়াদ শেষ। নতুন কোড নিন।</string>
+    <string name="remote_other_network">ফোন অন্য নেটওয়ার্কে</string>
+    <string name="remote_same_network">ফোন একই নেটওয়ার্কে</string>
+    <string name="remote_no_service">SkMate পরিষেবা সাড়া দিচ্ছে না। ফোনটি এই ডিভাইসের একই Wi-Fi-এ যুক্ত করুন, অথবা প্লেলিস্ট হাতে যোগ করুন।</string>
+    <string name="remote_no_home_network">এই ডিভাইসটি এমন কোনো Wi-Fi বা তারযুক্ত নেটওয়ার্কে নেই যেখানে ফোন পৌঁছাতে পারে</string>
+    <string name="companion_phone_unreachable">TV-তে পৌঁছানো যায়নি। ফোনটি TV-এর একই Wi-Fi-এ থাকতে হবে, গেস্ট নেটওয়ার্কে নয়। ফোনে VPN চালু থাকলে বন্ধ করুন।</string>
+    <string name="companion_window_over">TV-এর উইন্ডোটি বন্ধ হয়েছে বা কোড বদলেছে। TV-এর কোডটি আবার স্ক্যান করুন।</string>
+    <string name="companion_pin_blocked">অনেকবার ভুল PIN দেওয়া হয়েছে। QR কোড স্ক্যান করুন বা TV-তে নতুন কোড নিন।</string>
+    <string name="companion_open_by_pin">PIN দিয়ে খোলা পাতা QR কোড দিয়ে খোলা পাতার চেয়ে কম সুরক্ষিত। শুধু নিজের বাড়ির নেটওয়ার্কে পাঠান।</string>
+    <string name="companion_file_too_large">ফাইলটি খুব বড়।</string>
+    <string name="companion_saved_source_next">TV-তে তথ্য দেখে নিন এবং রিমোট দিয়ে আমদানি শুরু করুন।</string>
 </resources>

@@ -30,6 +30,13 @@ class RelayWays(private val prefs: SharedPreferences) {
         return all.sortedByDescending { it.id == last }
     }
 
+    /**
+     * The MQTT brokers of the kept list (`{"id":"m1","mqtt":"host:port/path"}`). Versions before 2.9.24 and the phone's old
+     * page read only entries with a `base` and pass these by. None is built in: the phone's page learns to use a broker
+     * when the site names one.
+     */
+    fun brokers(): List<MailWay> = prefs.getString(KEY_LIST, null)?.let(::parseBrokers).orEmpty()
+
     /** The site's list has come. An answer that holds no address (a provider's page, an empty file) changes nothing. */
     fun came(text: String): List<RelayWay> {
         val ways = parse(text)
@@ -59,6 +66,14 @@ class RelayWays(private val prefs: SharedPreferences) {
                 .map { RelayWay(it.optString("id"), it.optString("base")) }
                 .filter { ID.matches(it.id) && BASE.matches(it.base) }
                 .distinctBy { it.id }.distinctBy { it.base }.take(MOST)
+        }
+
+        internal fun parseBrokers(text: String): List<MailWay> {
+            val all = runCatching { JSONArray(text) }.getOrNull() ?: return emptyList()
+            return (0 until all.length()).mapNotNull { all.optJSONObject(it) }
+                .map { MailWay(it.optString("id"), it.optString("mqtt")) }
+                .filter { ID.matches(it.id) && BASE.matches(it.at) }
+                .distinctBy { it.id }.take(MOST)
         }
     }
 }

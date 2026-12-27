@@ -5,7 +5,7 @@
     <string name="setup_from_device">स्थानीय</string>
     <string name="setup_from_phone">दूर से</string>
     <string name="setup_send_from_phone">दूसरे डिवाइस से भेजें</string>
-    <string name="setup_phone_background_description">उसी वाई-फ़ाई पर ब्राउज़र वाले किसी भी डिवाइस — फ़ोन, कंप्यूटर या दूसरा टीवी — पर QR स्कैन करें (या URL खोलें), यह PIN डालें और एक फ़ोटो भेजें। वह तुरंत बैकग्राउंड बन जाएगी।</string>
+    <string name="setup_phone_background_description">उसी वाई-फ़ाई पर ब्राउज़र वाले किसी भी डिवाइस — फ़ोन, कंप्यूटर या दूसरा टीवी — पर QR स्कैन करें (या URL खोलकर PIN डालें) और एक फ़ोटो भेजें। वह तुरंत बैकग्राउंड बन जाएगी।</string>
     <string name="setup_opening_server">सर्वर खोला जा रहा है…</string>
     <string name="setup_enter_pin_browser">ब्राउज़र में यह PIN दर्ज करें</string>
     <string name="setup_open_url">या यह URL खोलें</string>
@@ -274,4 +274,17 @@
     <string name="storage_allow_files">फ़ाइलों तक पहुँच दें</string>
     <string name="sync_error_rate_limited">इस सर्वर पर बहुत अधिक अनुरोध हैं। वह बाद में कोशिश करने को कहता है।</string>
     <string name="setup_error_secure">सर्वर से सुरक्षित कनेक्शन नहीं बना। इस डिवाइस की तारीख और समय जाँचें</string>
+    <string name="remote_lan_scan">फ़ोन को उसी Wi-Fi से जोड़ें जिससे यह डिवाइस जुड़ा है और कोड स्कैन करें। इंटरनेट की ज़रूरत नहीं है।</string>
+    <string name="remote_lan_by_hand">कैमरा नहीं है? <xliff:g id="address">%1$s</xliff:g> खोलें और PIN <xliff:g id="pin">%2$s</xliff:g> डालें</string>
+    <string name="remote_lan_expired">कोड की समय सीमा समाप्त हो गई। नया कोड लें।</string>
+    <string name="remote_other_network">फ़ोन दूसरे नेटवर्क पर है</string>
+    <string name="remote_same_network">फ़ोन इसी नेटवर्क पर है</string>
+    <string name="remote_no_service">SkMate सेवा जवाब नहीं दे रही। फ़ोन को उसी Wi-Fi से जोड़ें जिससे यह डिवाइस जुड़ा है, या प्लेलिस्ट हाथ से जोड़ें।</string>
+    <string name="remote_no_home_network">यह डिवाइस ऐसे Wi-Fi या केबल नेटवर्क पर नहीं है जहाँ फ़ोन पहुँच सके</string>
+    <string name="companion_phone_unreachable">TV तक नहीं पहुँच सके। फ़ोन उसी Wi-Fi पर होना चाहिए जिस पर TV है, गेस्ट नेटवर्क पर नहीं। फ़ोन में VPN चालू हो तो बंद करें।</string>
+    <string name="companion_window_over">TV की विंडो बंद हो गई है या उसका कोड बदल गया है। TV पर कोड फिर से स्कैन करें।</string>
+    <string name="companion_pin_blocked">कई बार गलत PIN डाला गया। QR कोड स्कैन करें या TV पर नया कोड लें।</string>
+    <string name="companion_open_by_pin">PIN से खोला गया पेज QR कोड से खोले गए पेज से कम सुरक्षित है। केवल अपने घर के नेटवर्क पर भेजें।</string>
+    <string name="companion_file_too_large">फ़ाइल बहुत बड़ी है।</string>
+    <string name="companion_saved_source_next">TV पर जानकारी जाँचें और रिमोट से आयात शुरू करें।</string>
 </resources>

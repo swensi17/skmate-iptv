@@ -547,6 +547,14 @@
     <string name="mobile_playlist_link">प्लेलिस्ट का लिंक</string>
     <string name="mobile_import_rest">फ़िल्में और सीरीज़ अभी बैकग्राउंड में लोड हो रही हैं। चैनल अभी देखे जा सकते हैं।</string>
     <string name="mobile_alpha">अल्फ़ा</string>
+    <string name="touch_question">क्या आप उंगली से चलाते हैं?</string>
+    <string name="touch_question_line">ऐप अभी टीवी जैसा दिख रहा है। टच के लिए बड़े बटन और स्वाइप वाला व्यू है। इसे सेटिंग में बदला जा सकता है।</string>
+    <string name="touch_question_finger">टच के लिए</string>
+    <string name="touch_question_remote">रिमोट के लिए रखें</string>
+    <string name="mobile_guide">कार्यक्रम गाइड</string>
+    <string name="mobile_guide_playlist">प्लेलिस्ट की प्रोग्राम गाइड</string>
+    <string name="mobile_vlc_loading">VLC डाउनलोड हो रहा है, <xliff:g id="percent">%1$d</xliff:g>%%। तब तक सिस्टम प्लेयर चलेगा</string>
+    <string name="mobile_vlc_absent">VLC डाउनलोड नहीं हो सका, सिस्टम प्लेयर चल रहा है</string>
     <string name="mobile_gestures">जेस्चर</string>
     <string name="mobile_gesture_tap">एक टैप</string>
     <string name="mobile_gesture_double">डबल टैप</string>

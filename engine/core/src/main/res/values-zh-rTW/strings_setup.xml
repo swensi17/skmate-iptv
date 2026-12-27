@@ -5,7 +5,7 @@
     <string name="setup_from_device">本機</string>
     <string name="setup_from_phone">遠端</string>
     <string name="setup_send_from_phone">從其他裝置傳送</string>
-    <string name="setup_phone_background_description">在同一 Wi-Fi 下任何有瀏覽器的裝置（手機、電腦或另一台電視）上掃描 QR 碼（或開啟網址），輸入此 PIN 並傳送相片，它會立即成為背景。</string>
+    <string name="setup_phone_background_description">在同一 Wi-Fi 下任何有瀏覽器的裝置（手機、電腦或另一台電視）上掃描 QR 碼（或開啟網址並輸入 PIN），傳送相片，它會立即成為背景。</string>
     <string name="setup_opening_server">正在開啟伺服器…</string>
     <string name="setup_enter_pin_browser">在瀏覽器中輸入此 PIN</string>
     <string name="setup_open_url">或開啟此網址</string>
@@ -270,4 +270,17 @@
     <string name="storage_allow_files">允許存取檔案</string>
     <string name="sync_error_rate_limited">對此伺服器的請求過多，請稍後再試。</string>
     <string name="setup_error_secure">無法與伺服器建立安全連線。請檢查本裝置的日期和時間</string>
+    <string name="remote_lan_scan">將手機連到與本裝置相同的 Wi-Fi，然後掃描 QR 碼。不需要網際網路。</string>
+    <string name="remote_lan_by_hand">沒有相機？開啟 <xliff:g id="address">%1$s</xliff:g> 並輸入 PIN 碼 <xliff:g id="pin">%2$s</xliff:g></string>
+    <string name="remote_lan_expired">QR 碼已過期，請取得新的。</string>
+    <string name="remote_other_network">手機在其他網路</string>
+    <string name="remote_same_network">手機在同一網路</string>
+    <string name="remote_no_service">SkMate 服務沒有回應。請將手機連到與本裝置相同的 Wi-Fi，或手動新增播放清單。</string>
+    <string name="remote_no_home_network">本裝置未連接手機可存取的 Wi-Fi 或有線網路</string>
+    <string name="companion_phone_unreachable">無法連線到電視。手機必須與電視在同一個 Wi-Fi，不能使用訪客網路。如果手機開啟了 VPN，請關閉。</string>
+    <string name="companion_window_over">電視上的視窗已關閉或 QR 碼已更換。請重新掃描電視上的 QR 碼。</string>
+    <string name="companion_pin_blocked">PIN 碼錯誤次數過多。請掃描 QR 碼，或在電視上取得新的 QR 碼。</string>
+    <string name="companion_open_by_pin">以 PIN 碼開啟的頁面不如以 QR 碼開啟的安全。請只在自己的家用網路中傳送。</string>
+    <string name="companion_file_too_large">檔案過大。</string>
+    <string name="companion_saved_source_next">請在電視上核對資訊，然後用遙控器開始匯入。</string>
 </resources>
