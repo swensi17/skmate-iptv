@@ -269,6 +269,8 @@ export const bn: Record<keyof typeof en, string> = {
   entUrlHint: "এটি আপনার IPTV প্রদানকারী দেয়। যেমন: http://provider.tv/playlist.m3u",
   entEmpty: "দেওয়া হয়নি",
   entTypeHere: "এখানে লিখুন…",
+  plNameTitle: "প্লেলিস্টের নাম",
+  plMine: "আমার প্লেলিস্ট",
   plFileSub: "এই ডিভাইসের একটি ফাইল",
   plPickHint: "OK: এই প্লেলিস্ট দেখুন",
   epgLinkTitle: "গাইড লিংক",

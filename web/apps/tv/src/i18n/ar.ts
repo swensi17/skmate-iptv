@@ -269,6 +269,8 @@ export const ar: Record<keyof typeof en, string> = {
   entUrlHint: "يقدّمه لك مزوّد IPTV. مثال: http://provider.tv/playlist.m3u",
   entEmpty: "غير محدد",
   entTypeHere: "اكتب هنا…",
+  plNameTitle: "اسم قائمة التشغيل",
+  plMine: "قائمتي",
   plFileSub: "ملف من هذا الجهاز",
   plPickHint: "OK: مشاهدة قائمة التشغيل هذه",
   epgLinkTitle: "رابط الدليل",

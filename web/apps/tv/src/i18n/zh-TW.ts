@@ -269,6 +269,8 @@ export const zhTW: Record<keyof typeof en, string> = {
   entUrlHint: "由您的 IPTV 業者提供。例如：http://provider.tv/playlist.m3u",
   entEmpty: "未設定",
   entTypeHere: "在此輸入…",
+  plNameTitle: "播放清單名稱",
+  plMine: "我的播放清單",
   plFileSub: "此裝置上的檔案",
   plPickHint: "OK：觀看此播放清單",
   epgLinkTitle: "節目表連結",

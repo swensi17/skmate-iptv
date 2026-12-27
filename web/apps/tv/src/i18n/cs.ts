@@ -269,6 +269,8 @@ export const cs: Record<keyof typeof en, string> = {
   entUrlHint: "Dostanete ho od svého poskytovatele IPTV. Například: http://provider.tv/playlist.m3u",
   entEmpty: "Nezadáno",
   entTypeHere: "Pište sem…",
+  plNameTitle: "Název playlistu",
+  plMine: "Můj playlist",
   plFileSub: "Soubor z tohoto zařízení",
   plPickHint: "OK: sledovat tento playlist",
   epgLinkTitle: "Odkaz na TV program",

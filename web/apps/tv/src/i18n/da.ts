@@ -269,6 +269,8 @@ export const da: Record<keyof typeof en, string> = {
   entUrlHint: "Du får det fra din IPTV-udbyder. For eksempel: http://provider.tv/playlist.m3u",
   entEmpty: "Ikke angivet",
   entTypeHere: "Skriv her…",
+  plNameTitle: "Playlistens navn",
+  plMine: "Min playliste",
   plFileSub: "En fil fra denne enhed",
   plPickHint: "OK: se denne playliste",
   epgLinkTitle: "Guidelink",

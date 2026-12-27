@@ -9,13 +9,14 @@ import { LANGUAGES, resolveLanguage } from "../i18n/languages";
 import logo from "../assets/skmate-logo.png";
 import { canPickFiles } from "../platform/files";
 import { useFilePicker } from "./useFilePicker";
+import { useNaming } from "./useNaming";
 import { parseBackup, restoreBackup } from "../state/backup";
 import { desktop, type CompanionPayload } from "../state/desktop";
 import { setAvatar, setKids, setPinHash, type ProfileBook } from "../state/scope";
 import { AVATAR_COUNT } from "../avatars";
 import { Avatar } from "./AvatarPicker";
 import { clampZoom, type Settings } from "../state/settings";
-import { stalkerSource, xtreamUrl } from "../state/playlists";
+import { freeName, nameFromUrl, stalkerSource, xtreamUrl } from "../state/playlists";
 import type { usePlaylists } from "../state/usePlaylists";
 import { LinkDialog } from "./LinkDialog";
 import { AddSourceForm } from "./AddSource";
@@ -455,7 +456,7 @@ export function Wizard(p: Props) {
     let err: string | null;
     if (x.type === "m3u" && x.playlistContent.trim()) {
       const before = new Set(pl.store.list.map((e) => e.url));
-      err = await pl.addFile(x.playlistFileName || x.name || "playlist.m3u", x.playlistContent);
+      err = await pl.addFile(x.playlistFileName || "playlist.m3u", x.playlistContent, undefined, x.name.trim() || (x.playlistFileName ? undefined : freeName(t("plMine"), pl.store.list)));
       if (!err) { setRemoteError(null); fileUrls.current = before; startImport(null, x.name || null, "playlist"); }
     } else if (x.type === "m3u") err = addLink(x.server, "playlist", x.name || null);
     else {
@@ -471,21 +472,22 @@ export function Wizard(p: Props) {
     const added = pl.store.list.find((e) => !fileUrls.current?.has(e.url));
     if (added) { fileUrls.current = null; setImporting({ ...importing, url: added.url, name: importing.name ?? added.name }); }
   }, [pl.store.list, importing]);
-  const addFile = async (fileName: string, text: string, has?: PlaylistKind): Promise<string | null> => {
+  const addFile = async (fileName: string, text: string, has?: PlaylistKind, nm?: string): Promise<string | null> => {
     const before = new Set(pl.store.list.map((e) => e.url));
-    const err = await pl.addFile(fileName, text, has);
+    const err = await pl.addFile(fileName, text, has, nm);
     if (err) return err;
     fileUrls.current = before;
-    startImport(null, null, "type");
+    startImport(null, nm ?? null, "type");
     return null;
   };
   const [pasteErr, setPasteErr] = useState<string | null>(null);
+  const naming = useNaming(setPasteErr, () => focusFirst(document, "sw-card-paste"));
   const pasteCopied = async () => {
     const got = await readCopiedPlaylist();
     if (!got) { setPasteErr(t("pasteNone")); return; }
     setPasteErr(null);
-    const err = got.kind === "link" ? addLink(got.link, "playlist") : await addFile("playlist.m3u", got.text);
-    if (err) setPasteErr(err);
+    if (got.kind === "link") naming.ask(nameFromUrl(got.link), (nm) => addLink(got.link, "playlist", nm));
+    else naming.ask(freeName(t("plMine"), pl.store.list), (nm) => addFile("playlist.m3u", got.text, undefined, nm));
   };
   // Restore a backup (a browser or the Windows app): what the file holds replaces this TV's, then a clean start.
   const pickBackup = async (_name: string, text: string): Promise<string | null> => {
@@ -664,6 +666,7 @@ export function Wizard(p: Props) {
       </div>
 
       {backupPick.node}
+      {naming.node}
       {syncOpen ? <SyncDialog onClose={() => setSyncOpen(false)} /> : null}
 
       {/* The language list (Android FirstRunLanguagePopup, a StageSidePanel): OK picks and closes. */}

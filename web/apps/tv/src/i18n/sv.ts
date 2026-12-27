@@ -269,6 +269,8 @@ export const sv: Record<keyof typeof en, string> = {
   entUrlHint: "Du får den av din IPTV-leverantör. Till exempel: http://provider.tv/playlist.m3u",
   entEmpty: "Inte angivet",
   entTypeHere: "Skriv här…",
+  plNameTitle: "Spellistans namn",
+  plMine: "Min spellista",
   plFileSub: "En fil från den här enheten",
   plPickHint: "OK: titta på den här spellistan",
   epgLinkTitle: "Guidelänk",

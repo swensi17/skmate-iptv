@@ -269,6 +269,8 @@ export const ko: Record<keyof typeof en, string> = {
   entUrlHint: "IPTV 제공업체에서 받을 수 있습니다. 예: http://provider.tv/playlist.m3u",
   entEmpty: "설정 안 됨",
   entTypeHere: "여기에 입력…",
+  plNameTitle: "재생목록 이름",
+  plMine: "내 재생목록",
   plFileSub: "이 기기의 파일",
   plPickHint: "OK: 이 플레이리스트 보기",
   epgLinkTitle: "편성표 링크",
