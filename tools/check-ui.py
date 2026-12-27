@@ -253,6 +253,21 @@ def screens():
     rail("live"); time.sleep(.6); settings()
     say(bool(play("Канал 2 ")), "канал играет"); move(.5, .45); shot("pleer-knopki", 1); leave()
 
+def step(name, run):
+    """Упавший шаг отмечается и повторяется один раз в заново открытой программе; следующие идут в любом случае."""
+    for again in (False, True):
+        try: return run()
+        except (Exception, SystemExit) as e: say(False, name + (" не прошло и после перезапуска" if again else " прервалось"), repr(e))
+        try: shot("oshibka")
+        except Exception as e: print(e)
+        for q in (app.children(recursive=True) + [app]) if app.is_running() else []:
+            try: q.kill()
+            except psutil.Error: pass
+        time.sleep(1.5); start(state={"x": 20, "y": 30, "w": 1100, "h": 640}); until("!!T.where('.lrow')", 20); time.sleep(1)
+def need(ok, what):
+    if not ok: raise RuntimeError(what)
+    return ok
+
 app = None
 try:
     size = {"x": 40, "y": 40, "w": 1280, "h": 720}
@@ -271,17 +286,23 @@ try:
         say(a != js("document.querySelector('.vlist .vinner').style.transform"), "колесо крутит список"); wheel(-8); time.sleep(.4)
         click(".lrow", "Канал 3 ", 3); say(bool(until("!!T.where('[data-focus=\"cm-fav\"]')", 4)), "правая кнопка открывает меню канала"); shot("menu-kanala")
         click('[data-focus="cm-fav"]'); say(bool(until("Object.keys(localStorage).some((k) => /fav/i.test(k) && localStorage[k].includes('3'))", 4)), "избранное добавлено")
-        time.sleep(.8); click('[data-focus="live-cats"]'); time.sleep(.6); shot("kategorii"); p = js("T.where('.home-cats')"); move(*p); wheel(-8); time.sleep(.4); shot("kategorii-verh", .1); click('[data-focus="g:~fav"]'); time.sleep(.8); shot("izbrannoe"); say(js("(() => { const r = [...document.querySelectorAll('.home-rows .lrow')]; return r.length === 1 && r[0].textContent.includes('Канал 3 '); })()"), "в избранном один канал")
-        time.sleep(.6); js("!!T.where('[data-focus=\"g:~fav\"]')") or click('[data-focus="live-cats"]'); time.sleep(.5)
-        click('.home-cats [data-focus^="g:"]', "Группа 5", 3); time.sleep(.4); shot("menu-kategorii"); key("Escape"); time.sleep(.4); click('.home-cats [data-focus^="g:"]', "Все каналы"); time.sleep(.6)
-        key("ctrl+f"); say(bool(until("!!T.where('[data-focus=\"sr-field\"]')", 4)), "Ctrl+F открывает поиск")
-        click('[data-focus="sr-field"]'); typed("каналл"); key("BackSpace"); typed(" 25"); time.sleep(1.5)
-        say(js("document.activeElement.value") == "канал 25", "русские буквы и Backspace в поле", str(js("document.activeElement.value"))); shot("poisk"); n = 0
-        while n < 4 and not js("!!T.where('.lrow')"): key("BackSpace" if n else "Escape"); time.sleep(.6); n += 1
-        say(bool(js("!!T.where('.lrow')")), "Backspace возвращает к каналам", f"нажатий {n}")
-        rail("guide"); until('!!document.querySelector(".gd-cell")', 15); time.sleep(1); a = js("document.querySelector('.gd-view .gd-plane').style.transform"); move(.6, .75); wheel(4); time.sleep(.5)
-        say(a != js("document.querySelector('.gd-view .gd-plane').style.transform"), "колесо крутит телегид"); button(3); time.sleep(.5)
-        say(js("!!document.querySelector('[data-focus=\"gm-watch\"]')"), "правая кнопка в телегиде"); shot("telegid-menu"); key("Escape"); time.sleep(.3)
+        def favourites():
+            time.sleep(.8); click('[data-focus="live-cats"]'); time.sleep(.6); shot("kategorii"); print("окно", client()); p = need(until("T.where('.home-cats')", 3), "категории не открылись"); move(*p); wheel(-8); time.sleep(.4); shot("kategorii-verh", .1)
+            need(click('[data-focus="g:~fav"]'), "в категориях нет избранного"); time.sleep(.8); shot("izbrannoe"); say(js("(() => { const r = [...document.querySelectorAll('.home-rows .lrow')]; return r.length === 1 && r[0].textContent.includes('Канал 3 '); })()"), "в избранном один канал")
+        def categories():
+            time.sleep(.6); js("!!T.where('[data-focus=\"g:~fav\"]')") or click('[data-focus="live-cats"]'); time.sleep(.5)
+            need(click('.home-cats [data-focus^="g:"]', "Группа 5", 3), "группа не нашлась"); time.sleep(.4); shot("menu-kategorii"); key("Escape"); time.sleep(.4); need(click('.home-cats [data-focus^="g:"]', "Все каналы"), "все каналы не нашлись"); time.sleep(.6)
+        def find():
+            key("ctrl+f"); say(bool(until("!!T.where('[data-focus=\"sr-field\"]')", 4)), "Ctrl+F открывает поиск")
+            need(click('[data-focus="sr-field"]'), "поля поиска нет"); typed("каналл"); key("BackSpace"); typed(" 25"); time.sleep(1.5)
+            say(js("document.activeElement.value") == "канал 25", "русские буквы и Backspace в поле", str(js("document.activeElement.value"))); shot("poisk"); n = 0
+            while n < 4 and not js("!!T.where('.lrow')"): key("BackSpace" if n else "Escape"); time.sleep(.6); n += 1
+            say(bool(js("!!T.where('.lrow')")), "Backspace возвращает к каналам", f"нажатий {n}")
+        def guide():
+            rail("guide"); need(until('!!document.querySelector(".gd-cell")', 15), "телегид не открылся"); time.sleep(1); a = js("document.querySelector('.gd-view .gd-plane').style.transform"); move(.6, .75); wheel(4); time.sleep(.5)
+            say(a != js("document.querySelector('.gd-view .gd-plane').style.transform"), "колесо крутит телегид"); button(3); time.sleep(.5)
+            say(js("!!document.querySelector('[data-focus=\"gm-watch\"]')"), "правая кнопка в телегиде"); shot("telegid-menu"); key("Escape"); time.sleep(.3)
+        for name, run in (("избранное", favourites), ("категории", categories), ("поиск", find), ("телегид", guide)): step(name, run)
         stop()
     elif part == "pleer":
         start(state=size | {"w": 1100, "h": 640}); seed(); opened(); say(bool(play("Канал 2 ")), "канал играет"); time.sleep(6)
