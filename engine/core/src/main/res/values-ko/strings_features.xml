@@ -530,6 +530,9 @@
     <string name="mobile_guide_playlist">재생목록의 편성표</string>
     <string name="mobile_vlc_loading">VLC 다운로드 중, <xliff:g id="percent">%1$d</xliff:g>%%. 그때까지 시스템 플레이어로 재생합니다</string>
     <string name="mobile_vlc_absent">VLC를 다운로드하지 못해 시스템 플레이어로 재생합니다</string>
+    <string name="mobile_dock">목록 옆에 동영상 표시</string>
+    <string name="mobile_dock_line">시청하는 동안에도 채널이 보입니다</string>
+    <string name="mobile_dock_empty">채널을 선택하면 여기에서 재생됩니다</string>
     <string name="mobile_gestures">제스처</string>
     <string name="mobile_gesture_tap">한 번 탭</string>
     <string name="mobile_gesture_double">두 번 탭</string>
