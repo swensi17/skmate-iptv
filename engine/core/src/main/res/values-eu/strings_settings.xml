@@ -652,11 +652,11 @@
     <string name="settings_guide_synced">Telebista-gida sinkronizatuta</string>
     <string name="settings_guide_sync_failed">Telebista-gidaren sinkronizazioak huts egin du</string>
     <string name="settings_restore_remote_title">Leheneratu beste gailu batetik</string>
-    <string name="settings_restore_remote_description">Wi-Fi sare berean dagoen telefono, tableta edo ordenagailu batean, eskaneatu QRa (edo ireki URLa), idatzi PIN hau, aukeratu zure SkMate IPTV babeskopia-fitxategia eta sakatu Bidali telebistara. Ondoren, hemen aukeratuko duzu zer leheneratu.</string>
+    <string name="settings_restore_remote_description">Wi-Fi sare berean dagoen telefono, tableta edo ordenagailu batean, eskaneatu QRa (edo ireki URLa eta idatzi PINa), aukeratu zure SkMate IPTV babeskopia-fitxategia eta sakatu Bidali telebistara. Ondoren, hemen aukeratuko duzu zer leheneratu.</string>
     <string name="settings_try_again">Saiatu berriro</string>
     <string name="settings_new_pin">Hasi berriro PIN berri batekin</string>
     <string name="settings_download_remote_title">Deskargatu beste gailu batean</string>
-    <string name="settings_download_remote_description">Wi-Fi sare berean dagoen telefono, tableta edo ordenagailu batean, eskaneatu QRa (edo ireki URLa), idatzi PIN hau eta deskargatu zure babeskopia-fitxategia seguru gordetzeko.</string>
+    <string name="settings_download_remote_description">Wi-Fi sare berean dagoen telefono, tableta edo ordenagailu batean, eskaneatu QRa (edo ireki URLa eta idatzi PINa) eta deskargatu zure babeskopia-fitxategia seguru gordetzeko.</string>
     <string name="settings_preparing_backup">Babeskopia prestatzen…</string>
     <string name="settings_ui_zoom_range">Eskalatu interfaze osoa (<xliff:g id="min">%1$d</xliff:g>%%–<xliff:g id="max">%2$d</xliff:g>%%).</string>
     <string name="settings_low_zoom_warning_title">⚠️ Zoom baxuaren abisua</string>

@@ -560,11 +560,11 @@
     <string name="settings_guide_synced">TV program synchronizován</string>
     <string name="settings_guide_sync_failed">Synchronizace TV programu se nezdařila</string>
     <string name="settings_restore_remote_title">Obnovit z jiného zařízení</string>
-    <string name="settings_restore_remote_description">Na libovolném zařízení s prohlížečem ve stejné Wi-Fi — telefonu, počítači nebo jiné televizi — naskenujte QR (nebo otevřete adresu), zadejte tento PIN, vyberte soubor zálohy SkMate IPTV a odešlete ho. Co obnovit, pak zvolíte zde.</string>
+    <string name="settings_restore_remote_description">Na libovolném zařízení s prohlížečem ve stejné Wi-Fi — telefonu, počítači nebo jiné televizi — naskenujte QR (nebo otevřete adresu a zadejte PIN), vyberte soubor zálohy SkMate IPTV a odešlete ho. Co obnovit, pak zvolíte zde.</string>
     <string name="settings_try_again">Zkusit znovu</string>
     <string name="settings_new_pin">Spustit znovu s novým PIN</string>
     <string name="settings_download_remote_title">Stáhnout na jiném zařízení</string>
-    <string name="settings_download_remote_description">Na libovolném zařízení s prohlížečem ve stejné Wi-Fi — telefonu, počítači nebo jiné televizi — naskenujte QR (nebo otevřete adresu), zadejte tento PIN a stáhněte si soubor zálohy, abyste ho měli v bezpečí.</string>
+    <string name="settings_download_remote_description">Na libovolném zařízení s prohlížečem ve stejné Wi-Fi — telefonu, počítači nebo jiné televizi — naskenujte QR (nebo otevřete adresu a zadejte PIN) a stáhněte si soubor zálohy, abyste ho měli v bezpečí.</string>
     <string name="settings_preparing_backup">Příprava zálohy…</string>
     <string name="settings_ui_zoom_range">Změnit měřítko celého rozhraní (<xliff:g id="min">%1$d</xliff:g>%%–<xliff:g id="max">%2$d</xliff:g>%%).</string>
     <string name="settings_low_zoom_warning_title">⚠️ Upozornění na malé přiblížení</string>

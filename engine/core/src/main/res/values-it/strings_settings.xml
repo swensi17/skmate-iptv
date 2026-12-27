@@ -557,11 +557,11 @@
     <string name="settings_guide_synced">Guida ai programmi sincronizzata</string>
     <string name="settings_guide_sync_failed">Sincronizzazione della guida ai programmi non riuscita</string>
     <string name="settings_restore_remote_title">Ripristina da un altro dispositivo</string>
-    <string name="settings_restore_remote_description">Su qualsiasi dispositivo con browser sulla stessa Wi-Fi — telefono, computer o un’altra TV — scansiona il QR (o apri l’URL), inserisci questo PIN, scegli il file di backup di SkMate IPTV e invialo. Poi scegli qui cosa ripristinare.</string>
+    <string name="settings_restore_remote_description">Su qualsiasi dispositivo con browser sulla stessa Wi-Fi — telefono, computer o un’altra TV — scansiona il QR (o apri l’URL e inserisci il PIN), scegli il file di backup di SkMate IPTV e invialo. Poi scegli qui cosa ripristinare.</string>
     <string name="settings_try_again">Riprova</string>
     <string name="settings_new_pin">Ricomincia con un nuovo PIN</string>
     <string name="settings_download_remote_title">Scarica su un altro dispositivo</string>
-    <string name="settings_download_remote_description">Su qualsiasi dispositivo con browser sulla stessa Wi-Fi — telefono, computer o un’altra TV — scansiona il QR (o apri l’URL), inserisci questo PIN e scarica il file di backup per conservarlo al sicuro.</string>
+    <string name="settings_download_remote_description">Su qualsiasi dispositivo con browser sulla stessa Wi-Fi — telefono, computer o un’altra TV — scansiona il QR (o apri l’URL e inserisci il PIN) e scarica il file di backup per conservarlo al sicuro.</string>
     <string name="settings_preparing_backup">Preparazione del backup…</string>
     <string name="settings_ui_zoom_range">Ridimensiona l\'intera interfaccia (<xliff:g id="min">%1$d</xliff:g>%%–<xliff:g id="max">%2$d</xliff:g>%%).</string>
     <string name="settings_low_zoom_warning_title">⚠️ Avviso per zoom ridotto</string>

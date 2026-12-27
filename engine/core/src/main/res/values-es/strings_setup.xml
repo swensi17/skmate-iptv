@@ -5,7 +5,7 @@
     <string name="setup_from_device">Local</string>
     <string name="setup_from_phone">A distancia</string>
     <string name="setup_send_from_phone">Enviar desde otro dispositivo</string>
-    <string name="setup_phone_background_description">En cualquier dispositivo con navegador en la misma Wi-Fi —un móvil, un ordenador u otra tele—, escanea el QR (o abre la URL), introduce este PIN y envía una foto. Se convierte en el fondo al instante.</string>
+    <string name="setup_phone_background_description">En cualquier dispositivo con navegador en la misma Wi-Fi —un móvil, un ordenador u otra tele—, escanea el QR (o abre la URL e introduce el PIN) y envía una foto. Se convierte en el fondo al instante.</string>
     <string name="setup_opening_server">Abriendo el servidor…</string>
     <string name="setup_enter_pin_browser">Introduce este PIN en el navegador</string>
     <string name="setup_open_url">O abre esta URL</string>
@@ -278,4 +278,17 @@
     <string name="storage_allow_files">Permitir acceso a los archivos</string>
     <string name="sync_error_rate_limited">Demasiadas solicitudes a este servidor. Pide volver a intentarlo más tarde.</string>
     <string name="setup_error_secure">No se pudo establecer la conexión segura con el servidor. Comprueba la fecha y la hora de este dispositivo</string>
+    <string name="remote_lan_scan">Conecta el teléfono a la misma red Wi-Fi que este dispositivo y escanea el código. No hace falta internet.</string>
+    <string name="remote_lan_by_hand">¿Sin cámara? Abre <xliff:g id="address">%1$s</xliff:g> e introduce el PIN <xliff:g id="pin">%2$s</xliff:g></string>
+    <string name="remote_lan_expired">El código ha caducado. Pide uno nuevo.</string>
+    <string name="remote_other_network">Teléfono en otra red</string>
+    <string name="remote_same_network">Teléfono en la misma red</string>
+    <string name="remote_no_service">El servicio SkMate no responde. Conecta el teléfono a la misma red Wi-Fi que este dispositivo o añade la lista a mano.</string>
+    <string name="remote_no_home_network">Este dispositivo no está en una red Wi-Fi o por cable a la que pueda llegar un teléfono</string>
+    <string name="companion_phone_unreachable">No se encuentra el televisor. El teléfono debe estar en la misma red Wi-Fi que el televisor, no en una red de invitados. Si el teléfono usa una VPN, desactívala.</string>
+    <string name="companion_window_over">La ventana del televisor se ha cerrado o su código ha cambiado. Vuelve a escanear el código del televisor.</string>
+    <string name="companion_pin_blocked">Demasiados PIN incorrectos. Escanea el código QR o pide un código nuevo en el televisor.</string>
+    <string name="companion_open_by_pin">Una página abierta con el PIN está menos protegida que con el código QR. Envía datos solo en tu propia red doméstica.</string>
+    <string name="companion_file_too_large">El archivo es demasiado grande.</string>
+    <string name="companion_saved_source_next">Revisa los datos en el televisor e inicia la importación con el mando.</string>
 </resources>
