@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
+import tv.own.owntv.core.i18n.mainLocale
 import tv.own.owntv.player.TrackLabelKind
 import tv.own.owntv.player.TrackOption
 import java.util.Locale
@@ -15,7 +16,7 @@ import java.util.Locale
 @Composable
 fun TrackOption.displayLabel(): String {
     val configuration = LocalResources.current.configuration
-    val locale = if (configuration.locales.isEmpty) Locale.ENGLISH else configuration.locales[0]
+    val locale = configuration.mainLocale
     // A track with no name goes by its bare number in the engine: here it is "Audio track 2".
     val raw = label.takeIf { it.isNotBlank() && it != displayNumber().toString() }
     val language = lang

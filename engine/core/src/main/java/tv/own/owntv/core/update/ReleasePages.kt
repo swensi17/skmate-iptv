@@ -40,6 +40,8 @@ internal class ReleasePages(client: OkHttpClient, repo: String) {
 
     /** The newest releases, ten to a page, up to [pages] of them; the sum and the size are asked when one is taken. */
     fun list(abi: ReleaseAbi, pages: Int): List<AppRelease> {
+        // The feed does not say which releases have a file for Android 6, and most have none.
+        if (abi == ReleaseAbi.ANDROID6) return emptyList()
         val found = mutableListOf<AppRelease>()
         var next = "$home.atom"
         repeat(pages) {
@@ -64,7 +66,7 @@ internal class ReleasePages(client: OkHttpClient, repo: String) {
     }
 
     private fun nameOf(version: String, abi: ReleaseAbi): String =
-        "${BrandName.NAME.replace(' ', '-')}-v$version-${abi.name.lowercase(java.util.Locale.ROOT)}.apk"
+        "${BrandName.NAME.replace(' ', '-')}-v$version-${abi.ending}.apk"
 
     /** The page's text; null where there is no such page. */
     private fun text(url: String): String? = follows.newCall(request(url).build()).execute().use { response ->

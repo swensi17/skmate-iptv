@@ -2,6 +2,7 @@ package tv.own.owntv.features.drm
 
 import android.content.Context
 import tv.own.owntv.R
+import tv.own.owntv.core.i18n.mainLocale
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.live.serialize
 import tv.own.owntv.player.PlaybackFailure
@@ -54,7 +55,7 @@ internal data class DrmShell(
 
 /** The app's words the page is given ready-made. */
 internal class DrmWords(private val context: Context) {
-    val language: String get() = context.resources.configuration.locales[0].toLanguageTag()
+    val language: String get() = context.resources.configuration.mainLocale.toLanguageTag()
 
     operator fun get(id: Int): String = context.getString(id)
 

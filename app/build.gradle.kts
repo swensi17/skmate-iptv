@@ -35,6 +35,10 @@ plugins {
     alias(libs.plugins.licensee)
 }
 
+// -Pskmate.minSdk=23 on the build command makes the file for Android 6 (the standard flavor, a release asset of its
+// own); everything else is built for Android 7 and newer.
+val oldestSdk = (providers.gradleProperty("skmate.minSdk").orNull ?: "24").toInt()
+
 android {
     namespace = "tv.own.owntv"
     compileSdk {
@@ -53,7 +57,7 @@ android {
         // SkMate IPTV's own id: installs beside other builds, never over them. The Kotlin namespace stays the
         // upstream one so the fork keeps merging cleanly.
         applicationId = "uz.skmate.iptv"
-        minSdk = 24
+        minSdk = oldestSdk
         targetSdk = 36
         // CI injects these from the git tag (see .github/workflows/android.yml) so releases never
         // need a manual edit here. The fallbacks are only used for local/debug builds — pinned HIGH
@@ -172,6 +176,11 @@ android {
                 storePassword = signingValue("KEYSTORE_PASSWORD", "owntv.keystorePassword")
                 keyAlias = signingValue("KEY_ALIAS", "owntv.keyAlias")
                 keyPassword = signingValue("KEY_PASSWORD", "owntv.keyPassword")
+                // Android 6 reads the v1 signature only; without it the TV says the package cannot be parsed.
+                if (oldestSdk < 24) {
+                    enableV1Signing = true
+                    enableV2Signing = true
+                }
             }
         }
     }
@@ -285,6 +294,8 @@ android {
 // the AGP 9.2.1 variant API (ApplicationAndroidComponentsExtension.onVariants +
 // ApplicationAndroidResources.localeFilters: SetProperty<String>); re-verify before deviating.
 androidComponents {
+    // For Android 6 there is the 32-bit file only (x86_64 stays for the emulator).
+    if (oldestSdk < 24) beforeVariants(selector().withFlavor("abi" to "arm64")) { it.enable = false }
     onVariants(selector().withBuildType("debug")) { variant ->
         variant.androidResources.localeFilters.addAll("en-rXA", "ar-rXB")
     }

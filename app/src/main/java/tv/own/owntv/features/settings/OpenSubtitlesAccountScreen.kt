@@ -21,6 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
+import tv.own.owntv.core.i18n.mainLocale
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
@@ -44,7 +45,7 @@ private val SUB_SEARCH_LANGUAGE_CODES = listOf(
 
 @Composable
 private fun subSearchLanguages(): List<Pair<String, String>> {
-    val displayLocale = LocalConfiguration.current.locales[0]
+    val displayLocale = LocalConfiguration.current.mainLocale
     return remember(displayLocale) {
         SUB_SEARCH_LANGUAGE_CODES.map { code ->
             code to java.util.Locale.forLanguageTag(code).getDisplayName(displayLocale)
@@ -584,7 +585,7 @@ private fun OpenSubtitlesSignInDialog(
         // Optional, and labelled as such: almost nobody has their own key, and a required-looking empty
         // field right above Sign in reads like something is missing.
         tv.own.owntv.ui.stage.StagePopupDivider()
-        tv.own.owntv.ui.stage.StagePopupLabel(stringResource(R.string.settings_open_subtitles_advanced).uppercase(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]))
+        tv.own.owntv.ui.stage.StagePopupLabel(stringResource(R.string.settings_open_subtitles_advanced).uppercase(androidx.compose.ui.platform.LocalConfiguration.current.mainLocale))
         Column(verticalArrangement = Arrangement.spacedBy(12.mpx)) {
             tv.own.owntv.features.settings.StageFieldRow(
                 icon = tv.own.owntv.ui.components.OwnTVIcon.PENCIL,

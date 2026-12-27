@@ -70,6 +70,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.em
+import tv.own.owntv.core.i18n.mainLocale
 import tv.own.owntv.ui.stage.StagePopupDivider
 import tv.own.owntv.ui.stage.StagePopupIcon
 import tv.own.owntv.ui.stage.StagePopupOption
@@ -157,7 +158,7 @@ fun LocalSyncScreen(
             Column(Modifier.fillMaxWidth()) {
                 if (paired.isNotEmpty()) {
                     Text(
-                        stringResource(R.string.local_sync_paired_devices).uppercase(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]),
+                        stringResource(R.string.local_sync_paired_devices).uppercase(androidx.compose.ui.platform.LocalConfiguration.current.mainLocale),
                         style = stageText(13, 800, 0.13.em), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(top = 30.mpx, bottom = 12.mpx),
                     )
@@ -387,7 +388,7 @@ private fun StepPopup(vm: LocalSyncViewModel, content: @Composable ColumnScope.(
     // on its own first control without each block naming one. Retried per frame: the popup's window
     // does not own focus for the first frame or two after it opens.
     LaunchedEffect(Unit) { restoreAfterDialogClose(panel) }
-    tv.own.owntv.ui.stage.StagePopup(onDismiss = vm::cancel, title = null, eyebrow = stringResource(R.string.local_sync_title).uppercase(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]), width = 880.mpx) {
+    tv.own.owntv.ui.stage.StagePopup(onDismiss = vm::cancel, title = null, eyebrow = stringResource(R.string.local_sync_title).uppercase(androidx.compose.ui.platform.LocalConfiguration.current.mainLocale), width = 880.mpx) {
         Column(Modifier.focusGroup().focusRequester(panel), verticalArrangement = Arrangement.spacedBy(2.mpx), content = content)
         if (vm.busy) BusyRow()
         vm.error?.let { FailureLine(it) }

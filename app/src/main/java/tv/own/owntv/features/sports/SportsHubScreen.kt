@@ -63,6 +63,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
+import tv.own.owntv.core.i18n.mainLocale
 import tv.own.owntv.core.sports.FollowedTeam
 import tv.own.owntv.core.sports.GuideSportItem
 import tv.own.owntv.core.sports.MatchNotifications
@@ -477,7 +478,7 @@ internal fun MatchCard(
     modifier: Modifier = Modifier,
 ) {
     val r = 20.mpx
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = LocalConfiguration.current.mainLocale
     StageSurface(
         onClick = onClick,
         onLongClick = onHold,
@@ -581,7 +582,7 @@ private fun CardFooter(venue: String?, reminded: Boolean, followed: Boolean) {
 @Composable
 private fun OnChannelsRow(item: GuideSportItem, now: Long, modifier: Modifier, onClick: () -> Unit) {
     val ch = item.channels.first()
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = LocalConfiguration.current.mainLocale
     StageRow(
         onClick = onClick, height = roomFor(96.mpx, 20.mpxSp, 18.mpxSp), modifier = modifier,
         horizontalPadding = 18.mpx,

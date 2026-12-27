@@ -116,6 +116,7 @@ import tv.own.owntv.ui.theme.stageText
 import tv.own.owntv.ui.format.formatBestDateTime
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import tv.own.owntv.core.i18n.mainLocale
 import tv.own.owntv.features.home.durationText
 import tv.own.owntv.features.shell.overMiniPlayer
 
@@ -575,7 +576,7 @@ internal fun HistoryPage(
                 val left = when {
                     e.durationMs > 0 && e.positionMs > 0 -> timeLeftText(((e.durationMs - e.positionMs).coerceAtLeast(0L) + 59_999L) / 60_000L)
                     // "0:14 watched": hours and minutes.
-                    e.positionMs > 0 -> (e.positionMs / 60_000L).let { m -> stringResource(R.string.content_watched_duration, String.format(androidx.compose.ui.platform.LocalConfiguration.current.locales[0], "%d:%02d", m / 60, m % 60)) }
+                    e.positionMs > 0 -> (e.positionMs / 60_000L).let { m -> stringResource(R.string.content_watched_duration, String.format(androidx.compose.ui.platform.LocalConfiguration.current.mainLocale, "%d:%02d", m / 60, m % 60)) }
                     else -> null
                 }
                 val line = when (e.type) {

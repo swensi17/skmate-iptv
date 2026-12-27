@@ -44,7 +44,8 @@ internal class LatestRelease(
         }
     }
 
-    private fun read(body: String): UpdateManager.UpdateInfo {
+    /** Null: nothing for this device, and nothing wrong with that (a release without a file for Android 6). */
+    private fun read(body: String): UpdateManager.UpdateInfo? {
         val o = runCatching { JSONObject(body) }.getOrNull()
         val version = o?.optString("tag_name")?.removePrefix("v")?.takeIf { it.isNotBlank() }
         val assets = o?.optJSONArray("assets")
@@ -53,7 +54,7 @@ internal class LatestRelease(
             .filter { it.optString("name").isNotBlank() }
             .associateBy { it.optString("browser_download_url") }.filterKeys { it.isNotBlank() }
         val url = pickReleaseApk(byUrl.map { (url, file) -> file.optString("name") to url }, abi())
-            ?: throw NoCompatibleApkException()
+            ?: if (abi() == ReleaseAbi.ANDROID6) return null else throw NoCompatibleApkException()
         val notes = o.optString("body").take(MOST_NOTES)
         return UpdateManager.UpdateInfo(version, notes, url, byUrl[url]?.let(ReleaseList::sumOf))
     }
@@ -64,8 +65,12 @@ internal class LatestRelease(
             if (ReleaseList.ageOf(version, installed) != ReleaseAge.NEWER) {
                 UpdateManager.UpdateInfo(version, notes = "", apkUrl = "")
             } else {
-                pages.file(version, abi())
-                    ?.let { UpdateManager.UpdateInfo(version, notes = "", apkUrl = it.apkUrl, sha256 = it.sha256) }
+                val file = pages.file(version, abi())
+                when {
+                    file != null -> UpdateManager.UpdateInfo(version, notes = "", apkUrl = file.apkUrl, sha256 = file.sha256)
+                    abi() == ReleaseAbi.ANDROID6 -> UpdateManager.UpdateInfo(installed, notes = "", apkUrl = "")
+                    else -> null
+                }
             }
         }
     } catch (_: IOException) {

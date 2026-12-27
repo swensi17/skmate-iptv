@@ -78,6 +78,7 @@ import tv.own.owntv.R
 import tv.own.owntv.autostart.sleepsLikeTv
 import tv.own.owntv.features.customize.CustomizeScreen
 import tv.own.owntv.core.i18n.SupportedLocales
+import tv.own.owntv.core.i18n.mainLocale
 import tv.own.owntv.core.player.SurroundMode
 import tv.own.owntv.features.recordings.recordingWhen
 import tv.own.owntv.features.settings.LocalSyncScreen
@@ -128,7 +129,7 @@ internal fun surroundModeLabel(mode: SurroundMode): String = stringResource(
 @Composable
 private fun epgShiftLabel(minutes: Int): String {
     if (minutes == 0) return stringResource(R.string.common_off)
-    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0] ?: java.util.Locale.US
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.mainLocale
     val number = java.text.NumberFormat.getIntegerInstance(locale)
     val sign = if (minutes < 0) "−" else "+"
     val absolute = kotlin.math.abs(minutes)

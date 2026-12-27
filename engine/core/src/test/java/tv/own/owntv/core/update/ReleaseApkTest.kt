@@ -48,6 +48,32 @@ class ReleaseApkTest {
         assertEquals("o/arm", pickReleaseApk(old, ReleaseAbi.ARM64))
     }
 
+    private val six = listOf(
+        "SkMate-IPTV-v2.5.0-tv-android6.apk" to "u/six",
+        "SkMate-TV-Android6.apk" to "u/six-copy",
+        "SkMate-Phone-arm64.apk" to "u/phone",
+    )
+
+    /** What installed versions do with a release that has the files for Android 6, in either order GitHub may list. */
+    @Test fun the_android6_file_changes_no_update() {
+        for (files in listOf((split + six).sortedBy { it.first }, split + six)) {
+            assertEquals("u/arm", pickReleaseApk(files, ReleaseAbi.ARM))
+            assertEquals("u/arm64", pickReleaseApk(files, ReleaseAbi.ARM64))
+            assertEquals("u/x86", pickReleaseApk(files, ReleaseAbi.X86_64))
+            // Up to 2.9.24, which has no word for these files; and up to 2.4.2.
+            val apks = files.filter { it.first.endsWith(".apk") }.sortedBy { it.first.contains("phone", ignoreCase = true) }
+            assertEquals("u/arm", apks.first { "x86_64" !in it.first && "arm64" !in it.first }.second)
+            assertEquals("u/arm", files.first { it.first.endsWith(".apk") && "x86_64" !in it.first }.second)
+        }
+    }
+
+    @Test fun android6_takes_its_own_file_or_none() {
+        assertEquals("u/six", pickReleaseApk((split + six).sortedBy { it.first }, ReleaseAbi.ANDROID6))
+        assertNull(pickReleaseApk(split, ReleaseAbi.ANDROID6))
+        // Even an x86 emulator: no other file installs there.
+        assertEquals(ReleaseAbi.ANDROID6, ReleaseAbi.current(sdk = 23))
+    }
+
     @Test fun no_apk_for_the_abi_is_null() {
         assertNull(pickReleaseApk(listOf("SkMate-IPTV-v1-arm.apk" to "a"), ReleaseAbi.X86_64))
         assertNull(pickReleaseApk(listOf("notes.txt" to "a"), ReleaseAbi.ARM))

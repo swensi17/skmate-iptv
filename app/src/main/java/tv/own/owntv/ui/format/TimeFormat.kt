@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import tv.own.owntv.core.i18n.mainLocale
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -43,7 +44,7 @@ fun rememberBestDateFormatter(
     skeleton: String,
 ): (Long) -> String {
     val configuration = LocalConfiguration.current
-    val locale = configuration.locales[0]
+    val locale = configuration.mainLocale
     val timeZone = TimeZone.getDefault()
     val key = DateFormatterKey(locale, skeleton, timeZone.id)
     val formatter = remember(key) {
@@ -60,7 +61,7 @@ fun rememberBestDateFormatter(
 @Composable
 fun rememberAirDateFormatter(): (Long) -> String {
     val configuration = LocalConfiguration.current
-    val locale = configuration.locales[0]
+    val locale = configuration.mainLocale
     val formatter = remember(locale) {
         bestDateFormatter(locale, AIR_DATE_SKELETON, tv.own.owntv.core.content.AirDate.UTC)
     }
@@ -75,7 +76,7 @@ fun formatBestDate(
     skeleton: String,
     ms: Long,
 ): String {
-    val locale = context.resources.configuration.locales[0]
+    val locale = context.resources.configuration.mainLocale
     return bestDateFormatter(locale, skeleton, TimeZone.getDefault()).format(Date(ms))
 }
 

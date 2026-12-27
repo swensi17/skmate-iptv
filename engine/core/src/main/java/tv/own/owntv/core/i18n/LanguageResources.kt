@@ -14,6 +14,7 @@ import android.graphics.Movie
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.icu.text.PluralRules
+import android.os.Build
 import android.os.Bundle
 import android.util.AttributeSet
 import android.util.DisplayMetrics
@@ -32,7 +33,15 @@ import java.util.concurrent.ConcurrentHashMap
 internal class LanguageResources(val base: Resources, private val texts: LanguageTexts) :
     Resources(base.assets, base.displayMetrics, base.configuration) {
     private val found = ConcurrentHashMap<Int, Any>()
-    private val plurals by lazy { PluralRules.forLocale(base.configuration.locales[0]) }
+    private val forms: (Int) -> String by lazy {
+        val locale = base.configuration.mainLocale
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            val rules = PluralRules.forLocale(locale)
+            fun(quantity: Int): String = rules.select(quantity.toDouble())
+        } else {
+            fun(quantity: Int): String = PluralForms.of(locale, quantity)
+        }
+    }
 
     private inline fun own(id: Int, key: Int, read: (String) -> String?): String? {
         if (id ushr PACKAGE_SHIFT != APP_PACKAGE) return null
@@ -46,7 +55,7 @@ internal class LanguageResources(val base: Resources, private val texts: Languag
     override fun getText(id: Int, def: CharSequence?): CharSequence? = text(id) ?: base.getText(id, def)
 
     override fun getQuantityText(id: Int, quantity: Int): CharSequence {
-        val form = plurals.select(quantity.toDouble())
+        val form = forms(quantity)
         // The app has one package, 0x7f, so a plural's forms can have the numbers below it.
         val key = id - ((FORMS.indexOf(form) + 1) shl PACKAGE_SHIFT)
         return own(id, key) { texts.plural(it, form) } ?: base.getQuantityText(id, quantity)

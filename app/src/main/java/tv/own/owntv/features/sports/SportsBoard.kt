@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.core.epg.displayLogoUrl
+import tv.own.owntv.core.i18n.mainLocale
 import tv.own.owntv.core.sports.BoardSort
 import tv.own.owntv.core.sports.GuideSport
 import tv.own.owntv.core.sports.GuideSportItem
@@ -94,7 +95,7 @@ internal fun SportsBoard(
     var sort by memory::sort
     var menu by remember { mutableStateOf<BoardMenu?>(null) }
     val requesters = remember { HashMap<String, FocusRequester>() }
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = LocalConfiguration.current.mainLocale
     val preferred = remember(locale) { SportsBoardFilter.preferredCountries(locale.language, locale.country.ifBlank { null }) }
     val shown = remember(items, query, sports, countries, sort, preferred) { SportsBoardFilter.apply(items, query, sports, countries, sort, preferred) }
     val order by rememberUpdatedState(shown.map(::cardKey))

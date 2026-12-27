@@ -3,11 +3,12 @@ package tv.own.owntv.ui.format
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
+import tv.own.owntv.core.i18n.mainLocale
 import java.text.NumberFormat
 
 @Composable
 fun rememberLocalizedIntegerFormatter(grouping: Boolean = true): (Int) -> String {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = LocalConfiguration.current.mainLocale
     val formatter = remember(locale, grouping) {
         NumberFormat.getIntegerInstance(locale).apply { isGroupingUsed = grouping }
     }
@@ -23,7 +24,7 @@ fun rememberLocalizedDecimalFormatter(
     minimumFractionDigits: Int = 0,
     maximumFractionDigits: Int = 2,
 ): (Double) -> String {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = LocalConfiguration.current.mainLocale
     val formatter = remember(locale, minimumFractionDigits, maximumFractionDigits) {
         NumberFormat.getNumberInstance(locale).apply {
             isGroupingUsed = false

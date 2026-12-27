@@ -52,6 +52,7 @@ import kotlinx.coroutines.withContext
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.BuildConfig
 import tv.own.owntv.R
+import tv.own.owntv.core.i18n.mainLocale
 import tv.own.owntv.features.settings.BackupScreen
 import tv.own.owntv.features.settings.DeveloperScreen
 import tv.own.owntv.features.settings.LocalSyncScreen
@@ -346,7 +347,7 @@ private fun ProfileRow(name: String, playlistLabel: String, playlists: Int, avat
 @Composable
 private fun GroupLabel(text: String) {
     Text(
-        text.uppercase(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]),
+        text.uppercase(androidx.compose.ui.platform.LocalConfiguration.current.mainLocale),
         style = stageText(12.5f, 800, 0.13.em), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis,
         modifier = Modifier.padding(start = 16.mpx, end = 16.mpx, top = 16.mpx, bottom = 6.mpx),
     )

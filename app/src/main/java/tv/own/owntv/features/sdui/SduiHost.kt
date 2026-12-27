@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import kotlinx.coroutines.delay
 import org.json.JSONObject
+import tv.own.owntv.core.i18n.mainLocale
 import tv.own.owntv.ui.theme.mpx
 
 /**
@@ -35,7 +36,7 @@ private fun clockValues(): Map<String, Any?> {
             delay(CLOCK_MS)
         }
     }
-    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.mainLocale
     val time = java.text.SimpleDateFormat("HH:mm", locale).format(java.util.Date(now))
     val date = java.text.SimpleDateFormat("EEE, d MMM", locale).format(java.util.Date(now))
     return mapOf("clock.time" to time, "clock.date" to date)

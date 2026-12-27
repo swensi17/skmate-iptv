@@ -98,6 +98,22 @@ class LatestReleaseTest {
     }
 
     @Test
+    fun `on Android 6 a release without its file is no update and no failure`() {
+        val url = "$home/download/v2.9.22/a-arm.apk"
+        val body = """{"tag_name":"v2.9.22","assets":[{"name":"a-arm.apk","browser_download_url":"$url"}]}"""
+        assertNull(find(mapOf(api to Answer(200, body)), ReleaseAbi.ANDROID6))
+        assertEquals("2.9.21", find(pages() + (api to Answer(403)), ReleaseAbi.ANDROID6)?.version)
+        assertTrue(ReleasePages(client(pages()), repo).list(ReleaseAbi.ANDROID6, pages = 5).isEmpty())
+    }
+
+    @Test
+    fun `on Android 6 the pages give its own file`() {
+        val name = "SkMate-IPTV-v2.9.22-tv-android6.apk"
+        val found = find(pages(sums = Answer(200, sumsOf("2.9.22") + "$sum  $name\n")) + (api to Answer(403)), ReleaseAbi.ANDROID6)
+        assertEquals("$home/download/v2.9.22/$name", found?.apkUrl)
+    }
+
+    @Test
     fun `a 64 bit install takes the 32 bit file of a release without its own`() {
         val pages = ReleasePages(client(pages()), repo)
         assertTrue(pages.file("2.9.22", ReleaseAbi.ARM64)!!.apkUrl.endsWith("-arm.apk"))

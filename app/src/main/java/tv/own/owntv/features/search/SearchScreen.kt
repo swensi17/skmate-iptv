@@ -81,6 +81,7 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.epg.displayLogoUrl
+import tv.own.owntv.core.i18n.mainLocale
 import tv.own.owntv.core.metadata.HeadlineTitle
 import tv.own.owntv.features.live.ArchiveCornerTag
 import tv.own.owntv.features.live.LivePlate
@@ -750,7 +751,7 @@ private fun PosterPanel(info: VodTitleInfo, series: Boolean, modifier: Modifier 
             Box(Modifier.fillMaxSize().gradientWash(true, 0f to Color.Transparent, 0.58f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.72f)))
             Box(Modifier.fillMaxSize().drawBehind { drawInnerRing(Color.White.copy(alpha = 0.08f), 1.mpx.toPx(), videoR.toPx()) })
             Text(
-                stringResource(if (series) R.string.search_series else R.string.search_movie).uppercase(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]),
+                stringResource(if (series) R.string.search_series else R.string.search_movie).uppercase(androidx.compose.ui.platform.LocalConfiguration.current.mainLocale),
                 style = stageText(13, 800, 0.05.em), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
                     .align(Alignment.TopStart)
@@ -849,7 +850,7 @@ private fun RecentSearches(
     modifier: Modifier = Modifier,
 ) {
     if (recent.isEmpty()) return
-    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.mainLocale
     Column(modifier.focusGroup()) {
         GroupHeading(stringResource(R.string.search_recent).uppercase(locale), Modifier.padding(top = 8.mpx, bottom = 6.mpx))
         Column(verticalArrangement = Arrangement.spacedBy(6.mpx)) {

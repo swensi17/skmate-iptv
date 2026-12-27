@@ -4,7 +4,9 @@
 
     <!-- The app runs from Android 7; libmpv was built for Android 8. Below 8 the player never
          loads it (see MpvSupport) and plays with ExoPlayer and libVLC instead. -->
-    <uses-sdk tools:overrideLibrary="dev.jdtech.mpv" />
+    <!-- The file for Android 6 (-Pskmate.minSdk=23): androidx.navigation asks for Android 7, and none of its code is
+         called, it is there for the versions of what it brings along. -->
+    <uses-sdk tools:overrideLibrary="dev.jdtech.mpv, androidx.navigation, androidx.navigation.common, androidx.navigation.compose" />
 
     <!-- INTERNET, ACCESS_NETWORK_STATE, FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC and
          POST_NOTIFICATIONS are declared by :core, together with WorkManager's foreground-service

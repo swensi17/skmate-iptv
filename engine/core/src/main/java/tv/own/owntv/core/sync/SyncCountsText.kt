@@ -3,6 +3,7 @@ package tv.own.owntv.core.sync
 import android.content.res.Resources
 import android.icu.text.CompactDecimalFormat
 import tv.own.owntv.core.R
+import tv.own.owntv.core.i18n.mainLocale
 
 /**
  * The words that go with an import's numbers: how much arrived, what went wrong on the way, and what
@@ -52,7 +53,7 @@ fun compactPluralQuantity(value: Int): Int = if (value >= COMPACT_FROM) COMPACT_
 private const val COMPACT_FROM = 1000
 
 fun compactCount(res: Resources, value: Int): String {
-    val locale = res.configuration.locales[0] ?: java.util.Locale.getDefault()
+    val locale = res.configuration.mainLocale
     return CompactDecimalFormat.getInstance(locale, CompactDecimalFormat.CompactStyle.SHORT)
         .format(value.toLong())
 }
