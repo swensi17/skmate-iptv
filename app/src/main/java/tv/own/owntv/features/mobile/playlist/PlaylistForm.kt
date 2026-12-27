@@ -39,7 +39,7 @@ internal fun PlaylistForm(
     onSubmit: () -> Unit,
 ) {
     var more by remember { mutableStateOf(editing) }
-    MobileScroll(Modifier.fillMaxSize(), Modifier.padding(bottom = 24.dp)) {
+    MobileScroll(Modifier.fillMaxSize()) {
         Column(Modifier.widthIn(max = 560.dp).padding(horizontal = 16.dp)) {
             AddressFields(draft, editing, onChange)
             MobileField(stringResource(R.string.setup_source_name_optional), draft.name, { onChange(draft.copy(name = it)) }, last = !more)

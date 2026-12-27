@@ -1616,7 +1616,7 @@ fun StageFieldRow(
                     androidx.compose.foundation.text.BasicTextField(
                         value = value,
                         onValueChange = onValueChange,
-                        // Closed, it takes no finger: a tap on its text goes to the row, which opens it. It took the tap and could not be focused.
+                        // Closed, it takes no finger: a tap on its text goes to the row, which opens it.
                         enabled = editing,
                         modifier = Modifier
                             .fillMaxWidth()

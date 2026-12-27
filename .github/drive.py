@@ -508,13 +508,13 @@ def files():
     for name,root,wait in (('spisok.m3u',False,60),('kino.m3u',True,60),('foto.jpg',False,25),('bloknot.m3u',False,60),('szhat.m3u.gz',False,60),('big.m3u8',False,150),('huge.m3u',False,400)):
         ways(); tap('@setup_local_file',5); z=time.time()
         if not pick(name,root): note('найти '+name,False); key(4); key(4); continue
-        time.sleep(1); shot('f-read',False)
+        time.sleep(1) if name!='foto.jpg' else None; shot('f-read',False) if name!='foto.jpg' else None
         end=lambda: 'плейлисты' if has('@settings_playlists') and not has('@setup_local_file') and has('@setup_add_playlist') else 'не плейлист' if has('@mobile_file_not_playlist') else 'ошибка' if has('@settings_sources_import_failed') else ''
         r=until(end,wait); e=end(); shot('f-'+name[:5],False); print('ФАЙЛ',name,'итог:',e,'через',round(time.time()-z),'с |',words(),flush=True); note('файл '+name,(e=='плейлисты') if name!='foto.jpg' else e=='не плейлист',e); alive(name)
         if e!='плейлисты':
             [key(4) for _ in range(3) if not has('@common_nav_settings')]
         elif name=='kino.m3u':
-            time.sleep(12); [key(4) for _ in range(3) if not has('@common_nav_settings')]; tap('@common_nav_movies',4); shot('f-movies',False); print('фильмы',words()); note('фильмы из файла видны',any('Осенний марафон 6' in x[0] for x in nodes()))
+            time.sleep(12); [key(4) for _ in range(3) if not has('@common_nav_settings')]; tap('@common_nav_movies',4); shot('f-movies',False); print('фильмы',words()); chip('Боевики'); time.sleep(3); shot('f-movies2',False); note('фильмы из файла видны',any('Кинолента' in x[0] for x in nodes()),words())
     home(); [key(4) for _ in range(3) if not has('@common_nav_settings')]; tap('@search_channels',4); shot('f-end',False); print('память',sh('dumpsys meminfo '+P+' | grep -E "TOTAL|Java Heap"'))
 def emu(c): subprocess.run(['adb','emu']+c.split(),capture_output=True)
 def opened(): return len(re.findall(r'OwnTV-LivePreviewEngine: play\(\)',subprocess.run(['adb','logcat','-d'],capture_output=True).stdout.decode('utf8','replace')))
@@ -897,7 +897,47 @@ def livechoice():
     K='settings_live_player_choice'; print('сначала',row(K),vlcfile(),flush=True); shot('p-first',False); github(True); t=arrive(480); note('VLC скачался',t is not None,str(t)); print('после прихода',row(K),flush=True); shot('p-ready',False)
     tap('@'+K,3); shot('p-sheet',False); print('варианты',[x[0] for x in rowsof()][-6:],flush=True); tap('VLC',3); v=row(K); note('выбран VLC',v is not None and v.startswith('VLC'),str(v)); sh('am force-stop '+P+'; logcat -c'); launch(); time.sleep(12); v=row(K); note('после перезапуска VLC',v is not None and v.startswith('VLC'),str(v))
     home(); tap('@search_channels',3,must=False); chip('Общие'); tap('Матч ТВ 3',10); t=until(moving,30); note('канал играет в VLC',t is not None and not logs('system player: opening'),str(logs('system player: opening|first frame after|would not load')[-3:])); shot('p-play',False); alive('livechoice')
-X={'G':guides_,'P':livechoice,'K':keys,'D':dead,'T':tvtouch,'R':filmsspeed,'o':chosen,'w':nonet,'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
+def themes():
+    """Каждая тема телефона: каналы, плеер, фильмы, настройки, лист выбора, правка плейлиста; строка темы и акцента названа."""
+    for name in ('Midnight','Violet','Forest','Coffee','@settings_theme_light','@settings_theme_oled','@settings_theme_dark'):
+        n=S[name[1:]] if name[0]=='@' else name; tosett(); scroll_to(S['settings_theme']); tap('@settings_theme',3)
+        for _ in range(3):
+            if [1 for x in nodes() if x[0]==n]: break
+            swipe(.5,.85,.5,.6,500)
+        shot('h-sheet',False) if name in ('Midnight','Forest') else None
+        x=[y for y in nodes() if y[0]==n]
+        if not x: note('тема есть: '+n,False,words()); key(4); continue
+        b=x[-1][2]; at((b[0]+b[2])/2,(b[1]+b[3])/2,4); note('тема выбрана: '+n,row('settings_theme')==n); shot('h-set-'+n[:5],False)
+        tap('@settings_accent',3); shot('h-accent-'+n[:5],False); key(4); tap('@settings_playlists',3) if has('@settings_playlists') else None; key(4)
+        home(); [key(4) for _ in range(3) if not has('@common_nav_settings')]; tap('@search_channels',3); chip('Общие'); shot('h-list-'+n[:5],False); tap('Матч ТВ 3',9); shot('h-play-'+n[:5],False); key(4); time.sleep(2); tap('@content_close',2,must=False)
+        tap('@common_nav_movies',3); shot('h-films-'+n[:5],False)
+    alive('themes')
+def bottoms():
+    """Отступ от последнего пункта до края списка, прокрученного до конца, в dp."""
+    def gap(name,most=12):
+        if not name.endswith('лист'):
+            for _ in range(12): swipe(.5,.7,.5,.3,150)
+        else:
+            for _ in range(6): swipe(.5,.85,.5,.6,150)
+        time.sleep(2); root=ET.fromstring(dump()); box=lambda e: list(map(int,re.findall(r'-?\d+',e.get('bounds')))); best=None
+        for e in root.iter('node'):
+            c=e.get('class') or ''
+            if e.get('package')!=P or e.get('scrollable')!='true' or 'Horizontal' in c: continue
+            b=box(e); k=[box(x)[3] for x in e.iter('node') if x is not e and (x.get('text') or x.get('clickable')=='true')]
+            if k and (best is None or b[3]-b[1]>best[0]): best=(b[3]-b[1],round((b[3]-max(k))/D,1),b)
+        shot('b-'+name[:14],False); print('ОТСТУП',name,best,'экран',size(),flush=True)
+        if best: note('отступ снизу: '+name,best[1]<=most,f'{best[1]} dp')
+    for r in (0,1):
+        turn(r); w=' на боку' if r else ''; tosett(); gap('настройки'+w)
+        tosett(); scroll_to(S['mobile_gestures']); tap('@mobile_gestures',3); gap('жесты'+w); back()
+        guidepage(); gap('телегид'+w); back()
+        tosett(); tap('@settings_playlists',3); gap('плейлисты'+w); tap('M3U / M3U8',3); gap('меню плейлиста, лист'+w); tap('@common_edit',3,must=False); gap('правка плейлиста'+w,20)
+        tosett(); tap('@settings_theme',3,must=False); gap('выбор темы, лист'+w); key(4)
+        home(); [key(4) for _ in range(3) if not has('@common_nav_settings')]; tap('@search_channels',3,must=False); tap('@common_nav_search',3); edit(0,'4'); time.sleep(4); keyboard(); time.sleep(2); gap('поиск'+w); back(); back()
+    turn(0); home(); tap('@search_channels',3,must=False); b=find('Россия 1 HD 2')
+    if b: y=(b[2][1]+b[2][3])//2; q=(b[2][0]+b[2][2])//2; sh(f'input swipe {q} {y} {q} {y} 900'); time.sleep(2); gap('меню канала, лист'); key(4)
+    alive('bottoms')
+X={'B':bottoms,'H':themes,'G':guides_,'P':livechoice,'K':keys,'D':dead,'T':tvtouch,'R':filmsspeed,'o':chosen,'w':nonet,'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
 for f in ((closed,first,engine,fresh) if part=='l' else (closed,first,livechoice) if part=='P' else (first,X[part]) if part in X else (first,pageswipes) if part=='q' else (first,cards) if part=='n' else (first,backs2) if part=='m' else (first,backs) if part=='k' else (first,gest) if part=='g' else (first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
 open('out/vibr.txt','w').write(sh('dumpsys vibrator_manager') or sh('dumpsys vibrator'))
 crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); open('out/crash.txt','w').write(crash)

@@ -41,6 +41,7 @@ jobs:
           - { p: T, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
           - { p: K, d: { k: normal, l: ru, t: dark, api: 24, f: 1.0 } }
           - { p: K, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
+          - { p: B, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v7

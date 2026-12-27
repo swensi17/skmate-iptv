@@ -175,12 +175,12 @@ class EpgSourcesViewModel(
         return Triple(channels, programmes, catchup)
     }
 
-    /** The guide a playlist brings itself, by its addresses. [listed]: those of them on the list, none when it is off. */
+    /** The guide a playlist brings itself, by its addresses. [listed]: those on the list, none when it is off. */
     data class PlaylistGuide(val playlist: SourceEntity, val urls: List<String>, val listed: List<EpgSource>) {
         val on: Boolean get() = listed.isNotEmpty()
     }
 
-    /** One entry for every playlist of the profile that names a guide, whether it is on the list or was taken off it. */
+    /** One entry for every playlist of the profile that names a guide, on the list or taken off it. */
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val playlistGuides: StateFlow<List<PlaylistGuide>> = settings.activeProfileId
         .flatMapLatest { pid -> if (pid < 0) flowOf(emptyList()) else sourceRepository.observeSources(pid) }
@@ -205,8 +205,10 @@ class EpgSourcesViewModel(
             if (on) {
                 val known = listed.mapTo(HashSet()) { GuideKey.of(it.url) }
                 // A portal's own guide is asked for by hand, as when the portal is added.
-                val refresh = if (playlist.type == SourceType.STALKER) EpgRefresh.OFF else EpgRefresh(EpgAutoRefresh.HOURS_24)
-                urls.filterNot { GuideKey.of(it) in known }.forEach { add(playlist.name, it, playlist.userAgent, refresh) }
+                val portal = playlist.type == SourceType.STALKER
+                val refresh = if (portal) EpgRefresh.OFF else EpgRefresh(EpgAutoRefresh.HOURS_24)
+                urls.filterNot { GuideKey.of(it) in known }
+                    .forEach { add(playlist.name, it, playlist.userAgent, refresh) }
             } else {
                 store.mergeDismissed(urls)
                 listed.forEach(::delete)
@@ -221,6 +223,5 @@ class EpgSourcesViewModel(
         return sourceRepository.observeSources(pid).first()
             // A comma-separated url-tvg names several feeds; offer each one on its own.
             .flatMap { src -> epgRepository.guideUrls(src).map { PlaylistEpg(src.name, it) } }
-
     }
 }
