@@ -161,9 +161,9 @@ Android TV, Google TV, Fire TV, Samsung и LG. Каналы, программа 
 
 <br>
 
-<h2 align="center">SkMate в Media Station X (бета)</h2>
+<h2 align="center">SkMate в Media Station X</h2>
 
-<p align="center"><a href="docs/msx/README.md"><img src="docs/msx/skmate-msx.gif" alt="SkMate IPTV в Media Station X" width="800"></a><br><sub>Новое: SkMate в Media Station X (бета) на любом телевизоре, без установки файлов. Адрес <code>skmate.uz</code>, <a href="docs/msx/README.md">как подключить</a></sub></p>
+<p align="center"><a href="docs/msx/README.md"><img src="docs/msx/skmate-msx.gif" alt="SkMate IPTV в Media Station X" width="800"></a><br><sub>Новое: SkMate в Media Station X на любом телевизоре, без установки файлов. Адрес <code>skmate.uz</code>, <a href="docs/msx/README.md">как подключить</a></sub></p>
 
 <p align="center"><b>Как подключить в Media Station X</b></p>
 <table align="center"><tr><td align="center"><img src="docs/msx/step-1.jpg" width="400"><br><sub>1. Settings, Start Parameter, Setup</sub></td><td align="center"><img src="docs/msx/step-2.jpg" width="400"><br><sub>2. Введите адрес skmate.uz</sub></td></tr><tr><td align="center"><img src="docs/msx/step-3.jpg" width="400"><br><sub>3. MSX нашёл SkMate IPTV, нажмите Yes</sub></td><td align="center"><img src="docs/msx/step-4.jpg" width="400"><br><sub>4. Плитка skmate в меню</sub></td></tr></table>
@@ -395,7 +395,7 @@ SkMate рядом с самыми известными IPTV-плеерами.
 **Когда выйдет версия для Windows и Linux?** Бета готовится, дату объявим в [@skmates](https://t.me/skmates).
 
 **А Samsung и LG?** Да, есть версия и для них: [swensi17/skmate-tv](https://github.com/swensi17/skmate-tv). Скачать: [Samsung (.wgt)](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt), [LG (.ipk)](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk). Инструкции: [Samsung](https://github.com/swensi17/skmate-tv/blob/main/docs/install-samsung.md), [LG](https://github.com/swensi17/skmate-tv/blob/main/docs/install-lg.md).
-**Можно без установки файлов?** Да, через Media Station X (бета): в MSX откройте Settings, Start Parameter, Setup и введите `skmate.uz`. Подробно и видео: [docs/msx](docs/msx/README.md).
+**Можно без установки файлов?** Да, через Media Station X: в MSX откройте Settings, Start Parameter, Setup и введите `skmate.uz`. Подробно и видео: [docs/msx](docs/msx/README.md).
 **Какой нужен Android?** Android TV / Google TV 7.0 и новее, Fire TV, приставки на arm64-v8a и armeabi-v7a, телефоны и планшеты с Android 7.0.
 **Пишет «Приложение не установлено»?** На телефон и планшет ставьте [APK для телефона](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk): многие новые модели принимают только 64-битные приложения. Если SkMate уже стоял из другого источника, сначала удалите его, плейлисты придётся добавить заново. Нужен Android 7.0 или новее.
 
@@ -410,7 +410,7 @@ SkMate рядом с самыми известными IPTV-плеерами.
 | LG Smart TV | webOS 1.0 и новее | [.ipk](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk) |
 | Windows 10 и 11 | бета готовится | пока нет |
 | Linux | бета готовится | пока нет |
-| Любой ТВ с Media Station X (бета) | Tizen, webOS, Android TV, Apple TV, VIDAA и др. | адрес `skmate.uz`, [как подключить](docs/msx/README.md) |
+| Любой ТВ с Media Station X | Tizen, webOS, Android TV, Apple TV, VIDAA и др. | адрес `skmate.uz`, [как подключить](docs/msx/README.md) |
 
 Версии для Samsung и LG: [swensi17/skmate-tv](https://github.com/swensi17/skmate-tv). Новости: [канал @skmates](https://t.me/skmates), вопросы: [чат @skmatetv](https://t.me/skmatetv).
 

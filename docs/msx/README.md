@@ -1,4 +1,4 @@
-# SkMate IPTV в Media Station X (бета)
+# SkMate IPTV в Media Station X
 
 [English](README.en.md)
 
@@ -34,7 +34,6 @@ SkMate IPTV работает в [Media Station X](https://msx.benzac.de/info/) (
 
 ## Что учесть
 
-- Поддержка MSX в бете. На некоторых устройствах интерфейс может работать медленнее, чем в отдельном приложении. Мы улучшаем это в каждом выпуске.
 - Если телевизор поддерживает установку файлов, отдельное приложение работает быстрее: [Android TV, Google TV, Fire TV](https://github.com/swensi17/skmate-iptv/releases/latest), [Samsung и LG](https://github.com/swensi17/skmate-tv/releases/latest).
 
 ## Вопросы

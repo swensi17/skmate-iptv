@@ -153,9 +153,9 @@ Android TV、Google TV、Fire TV、三星和 LG。频道、节目单和画面同
 
 <br>
 
-<h2 align="center">Media Station X 中的 SkMate（测试版）</h2>
+<h2 align="center">Media Station X 中的 SkMate</h2>
 
-<p align="center"><a href="../msx/README.en.md"><img src="../msx/skmate-msx.gif" alt="SkMate IPTV 在 Media Station X 中" width="800"></a><br><sub>新功能：通过 Media Station X（测试版）在任何电视上使用 SkMate，无需安装文件。地址 <code>skmate.uz</code>，<a href="../msx/README.en.md">设置说明</a></sub></p>
+<p align="center"><a href="../msx/README.en.md"><img src="../msx/skmate-msx.gif" alt="SkMate IPTV 在 Media Station X 中" width="800"></a><br><sub>新功能：通过 Media Station X在任何电视上使用 SkMate，无需安装文件。地址 <code>skmate.uz</code>，<a href="../msx/README.en.md">设置说明</a></sub></p>
 
 <p align="center"><b>在 Media Station X 中设置</b></p>
 <table align="center"><tr><td align="center"><img src="../msx/step-1.jpg" width="400"><br><sub>1. Settings、Start Parameter、Setup</sub></td><td align="center"><img src="../msx/step-2.jpg" width="400"><br><sub>2. 输入 skmate.uz</sub></td></tr><tr><td align="center"><img src="../msx/step-3.jpg" width="400"><br><sub>3. MSX 找到 SkMate IPTV，按 Yes</sub></td><td align="center"><img src="../msx/step-4.jpg" width="400"><br><sub>4. 菜单中的 skmate 图块</sub></td></tr></table>
@@ -256,7 +256,7 @@ Android TV、Google TV、Fire TV、三星和 LG。频道、节目单和画面同
 | LG 智能电视 | webOS 1.0 及以上 | [.ipk](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk) |
 | Windows 10 和 11 | 测试版筹备中 | 暂无 |
 | Linux | 测试版筹备中 | 暂无 |
-| 任何装有 Media Station X 的电视（测试版） | Tizen、webOS、Android TV、Apple TV、VIDAA 等 | 地址 `skmate.uz`，[设置说明](../msx/README.en.md) |
+| 任何装有 Media Station X 的电视 | Tizen、webOS、Android TV、Apple TV、VIDAA 等 | 地址 `skmate.uz`，[设置说明](../msx/README.en.md) |
 
 三星和 LG 版本：[swensi17/skmate-tv](https://github.com/swensi17/skmate-tv)。动态：[频道 @skmates](https://t.me/skmates)，提问：[群组 @skmatetv](https://t.me/skmatetv)。
 
