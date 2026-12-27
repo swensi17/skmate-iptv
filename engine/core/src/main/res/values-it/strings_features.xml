@@ -568,6 +568,8 @@
     <string name="mobile_playlist_link">Link della playlist</string>
     <string name="mobile_import_rest">Film e serie si stanno ancora caricando in background. Puoi già guardare i canali.</string>
     <string name="mobile_alpha">alfa</string>
+    <string name="mobile_vlc_loading">Download di VLC in corso, <xliff:g id="percent">%1$d</xliff:g>%%. Nel frattempo si usa il lettore di sistema</string>
+    <string name="mobile_vlc_absent">Impossibile scaricare VLC, si usa il lettore di sistema</string>
     <string name="mobile_gestures">Gesti</string>
     <string name="mobile_gesture_tap">Un tocco</string>
     <string name="mobile_gesture_double">Doppio tocco</string>

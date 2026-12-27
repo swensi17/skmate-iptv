@@ -546,6 +546,8 @@
     <string name="mobile_playlist_link">Zerrendaren esteka</string>
     <string name="mobile_import_rest">Filmak eta serieak atzeko planoan kargatzen ari dira oraindik. Kanalak ikus ditzakezu dagoeneko.</string>
     <string name="mobile_alpha">alfa</string>
+    <string name="mobile_vlc_loading">VLC deskargatzen ari da, <xliff:g id="percent">%1$d</xliff:g>%%. Bitartean sistemaren erreproduzigailua erabiltzen da</string>
+    <string name="mobile_vlc_absent">Ezin izan da VLC deskargatu, sistemaren erreproduzigailua erabiltzen da</string>
     <string name="mobile_gestures">Keinuak</string>
     <string name="mobile_gesture_tap">Ukitu bat</string>
     <string name="mobile_gesture_double">Ukitu bikoitza</string>

@@ -7,20 +7,46 @@ permissions:
   actions: read
 concurrency: { group: '${{ github.workflow }}-${{ github.sha }}', cancel-in-progress: false }
 jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/r.ks"; export KEYSTORE_FILE="$RUNNER_TEMP/r.ks"
+          chmod +x gradlew; ./gradlew -q :app:assembleX86_64Release; rm -f "$RUNNER_TEMP/r.ks"
+      - uses: actions/upload-artifact@v7
+        with: { name: apk, path: app/build/outputs/apk/x86_64/release/*.apk }
+      - uses: actions/upload-artifact@v7
+        with: { name: mapping, path: app/build/outputs/mapping/x86_64Release/mapping.txt }
   phone:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 100
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { p: q, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
-          - { p: q, d: { k: normal, l: ru, t: dark, api: 24, f: 1.0 } }
+          - { p: R, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
+          - { p: R, d: { k: normal, l: ru, t: dark, api: 24, f: 1.0 } }
+          - { p: K, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
+          - { p: K, d: { k: normal, l: ru, t: dark, api: 24, f: 1.0 } }
+          - { p: D, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
+          - { p: T, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
+          - { p: f, d: { k: plain, l: ru, t: dark, api: 24, f: 1.0 } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v7
-        with: { name: apk, path: f, github-token: "${{ github.token }}", run-id: "52031471031" }
+      - name: Releases
+        run: |
+          for v in 21 23; do curl -sfL -o f$v.apk "https://github.com/${{ github.repository }}/releases/download/v2.9.$v/SkMate-IPTV-v2.9.$v-x86_64.apk"; done; ls -l *.apk
       - name: Stream
         run: |
           sudo apt-get install -y -q ffmpeg > /dev/null; mkdir -p w/s
@@ -40,8 +66,7 @@ jobs:
         run: |
           boot(){ timeout 400 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; }
           boot; sleep 15; adb root; sleep 5; adb wait-for-device
-          R='${{ matrix.d.rel }}'; if [ -n "$R" ]; then mv f/*.apk new.apk; curl -sfL -o f/r.apk "https://github.com/${{ github.repository }}/releases/download/$R/SkMate-IPTV-$R-x86_64.apk"; fi
-          adb shell pm disable-user --user 0 com.google.android.apps.messaging || true; adb shell am force-stop com.google.android.apps.messaging; adb shell input keyevent 4; adb install f/*.apk; pip install -q pillow; python3 .github/drive.py ${{ matrix.d.k }} ${{ matrix.d.l }} ${{ matrix.d.t }} ${{ matrix.p }} ${{ matrix.d.f }} ${{ matrix.d.old }}
+          adb shell pm disable-user --user 0 com.google.android.apps.messaging || true; adb shell am force-stop com.google.android.apps.messaging; adb shell input keyevent 4; adb install f23.apk; pip install -q pillow; python3 .github/drive.py ${{ matrix.d.k }} ${{ matrix.d.l }} ${{ matrix.d.t }} ${{ matrix.p }} ${{ matrix.d.f }} ${{ matrix.d.old }}
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "phone-${{ matrix.d.k }}-${{ matrix.d.l }}-${{ matrix.d.api }}-${{ matrix.p }}${{ matrix.d.old && '-old' }}${{ matrix.d.rel && '-rel' }}", path: "out/*" }

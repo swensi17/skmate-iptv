@@ -3,7 +3,7 @@ import subprocess,re,sys,time,glob,os
 import xml.etree.ElementTree as ET
 from PIL import Image
 kind,lang,theme,part=sys.argv[1:5]; FONT=float(sys.argv[5]) if len(sys.argv)>5 else 1.0; OLD=len(sys.argv)>6
-SIZE={'small':('720x1280','320'),'normal':('1080x2340','420'),'tablet':('1600x2560','320')}[kind]
+SIZE={'small':('720x1280','320'),'normal':('1080x2340','420'),'tablet':('1600x2560','320'),'plain':('1080x1920','420')}[kind]
 os.makedirs('out',exist_ok=True); n=0; P='uz.skmate.iptv'; notes=[]
 def sh(c,t=60):
     try: return subprocess.run(['adb','shell',c],capture_output=True,timeout=t).stdout.decode('utf8','replace')
@@ -458,6 +458,9 @@ def pick(name,root=False):
     slow=int(sh('getprop ro.build.version.sdk'))<29
     def press(x):
         b=x[2]; X,Y=int((b[0]+b[2])/2),int((b[1]+b[3])/2)
+        if slow and kind=='plain':
+            was=dump(); [emu(f'event mouse {X} {Y} 0 {k}') or time.sleep(.09) for k in (1,0)]; time.sleep(2.5)
+            print('касание экраном',x[0] or x[1],'экран сменился',dump()!=was,flush=True); return
         # Android 7 считает такое касание мышью: файл открывает двойное
         if slow and x[0] in (name,'Download'):
             open('two.txt','w',newline='\n').write(f'type= raw events\ncount= 1\nspeed= 1.0\nstart data >>\nTap({X},{Y},40)\nUserWait(90)\nTap({X},{Y},40)\n'); subprocess.run(['adb','push','two.txt','/data/local/tmp/two.txt'],capture_output=True)
@@ -728,7 +731,115 @@ def chosen():
     t=until(lambda: bool(logs('libVLC has come')),420); note('libVLC пришла',t is not None,str(t)); note('канал всё ещё играет',moving()); key(4); time.sleep(3); tap('@content_close',2,must=False)
     b=(row(K),row(L)); print('после',b,flush=True); note('выбранный плеер на месте',a==b,str(b)); note('выбор VLC на месте','>VLC<' in sh(f'cat /data/data/{P}/shared_prefs/live_player.xml'))
     sh('am force-stop '+P+'; logcat -c'); launch(); time.sleep(12); tap('@search_channels',3,must=False); chip('Общие'); tap('Матч ТВ 3',10); t=until(moving,30); note('канал открылся в VLC',t is not None and not logs('system player: opening') and 'libvlc.so' in sh(f'grep -h libvlc.so /proc/$(pidof {P})/maps | tail -1'),str(logs('system player: opening|first frame after|would not load')[-3:])); shot('o-vlc',False)
-X={'o':chosen,'w':nonet,'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
+def ime(): return 'mInputShown=true' in sh('dumpsys input_method')
+def fields(where):
+    """Каждое поле: касание по середине и по правому краю открывает клавиатуру, и ещё раз после того, как её убрали."""
+    [keyboard() for _ in range(2)]; time.sleep(1); n=len([x for x in nodes() if x[3].endswith('EditText')])
+    if not n: note('поле есть: '+where,False,words()); return
+    for k in range(n):
+        for how,X in (('середина',.5),('правый край',.94),('левый край',.05)):
+            e=[x for x in nodes() if x[3].endswith('EditText')]
+            if len(e)<=k: note(f'{where}, поле {k+1} из {n} на месте',False,words()); break
+            b=e[k][2]; at(b[0]+(b[2]-b[0])*X,(b[1]+b[3])/2,1.5); s=ime()
+            if not s: time.sleep(1.5); s=ime()
+            note(f'{where}, поле {k+1} из {n}, {how}: клавиатура',s,str(b))
+            if not s: continue
+            if how=='середина': sh('input text 1'); time.sleep(.7); v=[x for x in nodes() if x[3].endswith('EditText')]; note(f'{where}, поле {k+1}: буквы доходят',any(x[0] and x[0]!=y for x,y in zip(v,[q[0] for q in e])),str([x[0] for x in v])[:80]); sh('input keyevent 67')
+            shot(f'k-{where[:9]}-{k}',False) if how=='середина' else None
+            keyboard(); time.sleep(1); note(f'{where}: «Назад» убрал только клавиатуру',front() and len([x for x in nodes() if x[3].endswith('EditText')])>0,words())
+def tosett():
+    home(); [key(4) for _ in range(5) if not has('@common_nav_settings')]; tap('@common_nav_settings',3); [swipe(.5,.35,.5,.8,200) for _ in range(7)]
+def keys():
+    """Все поля ввода телефонного вида."""
+    for r in (0,1):
+        w=' на боку' if r else ''
+        turn(r); tosett(); tap('@common_nav_search',3); fields('поиск'+w); [key(4) for _ in range(2) if not has('@common_nav_settings')]
+        for t in ('mobile_playlist_link','setup_xtream','setup_stalker_mac'):
+            tosett(); tap('@settings_playlists',3); tap('@setup_add_playlist',3)
+            if t not in S: print('нет строки',t); continue
+            scroll_to(S[t]); tap('@'+t,3); fields(S[t]+w)
+        tosett(); tap('@settings_playlists',3); l=[x for x in rowsof() if x[1][1]>90*D and x[0] not in (S['setup_add_playlist'],S['common_back'])]; print('плейлисты',l[:3])
+        if l: b=l[0][1]; at((b[0]+b[2])/2,(b[1]+b[3])/2,3); shot('k-menu',False); tap('@common_edit',3,must=False); fields('правка плейлиста'+w)
+        tosett(); tap('@more_profile_switch',4); tap('@profiles_add',4); fields('новый профиль'+w); keyboard(); back(); back()
+    turn(0)
+def pix():
+    g=grab(); return g
+def same(a,b):
+    from PIL import ImageChops
+    if not a or not b or a.size!=b.size: return False
+    d=ImageChops.difference(a,b).convert('L').crop((0,30,a.size[0],a.size[1])); return sum(1 for v in d.getdata() if v>16)<25
+def dead():
+    """Каждая строка и кнопка отвечает на касание: экран меняется, а «Назад» возвращает."""
+    gestural()
+    for r in (0,1):
+        turn(r); 
+        for part_ in ('настройки','каналы','фильмы','сериалы'):
+            k={'настройки':'@common_nav_settings','каналы':'@search_channels','фильмы':'@common_nav_movies','сериалы':'@common_nav_series'}[part_]
+            def open_(): home(); [key(4) for _ in range(5) if not has('@common_nav_settings')]; tap(k,3)
+            open_(); [swipe(.6,.35,.6,.8,200) for _ in range(8)] if part_=='настройки' else None
+            done=set(); same_=0; n=0; z=time.time()
+            while time.time()-z<(900 if part_=='настройки' else 300) and n<70:
+                w,h=size(); top=(60 if part_!='настройки' else 90)*D
+                vis=[x for x in rowsof() if x[1][1]>=(24*D) and x[1][3]<=h-4 and x[0] not in done and x[1][3]-x[1][1]>20 and x[1][2]-x[1][0]>20 and x[0] not in (S['common_nav_settings'],S['search_channels'],S['common_nav_movies'],S['common_nav_series'],S['more_profile_switch'])]
+                if not vis:
+                    if part_!='настройки': break
+                    a=grab(); swipe(.6,.62,.6,.38,900); time.sleep(.6); same_=same_+1 if same(a,grab()) else 0
+                    if same_: break
+                    continue
+                l,b=vis[0]; done.add(l); n+=1; a=grab(); at((b[0]+b[2])/2,(b[1]+b[3])/2,1.6); c=grab(); s=same(a,c)
+                if s: time.sleep(1.5); s=same(a,grab())
+                print('КАСАНИЕ','НЕТ' if s else 'да ',part_,'бок' if r else '',l[:40],b,flush=True)
+                if s: notes.append(f'касание без ответа: {part_} {"бок " if r else ""}{l[:40]}'); shot('dead-touch',False); continue
+                if has(k) and not any(x[3].endswith('EditText') for x in nodes()) and l in [x[0] for x in rowsof()]: continue
+                back(); time.sleep(.5)
+                if any(x[3].endswith('EditText') for x in nodes()) or not has(k): back()
+                if not (front() and has(k)): notes.append(f'назад не вернул: {part_} {l[:40]} | {words()}'); print('НАЗАД НЕТ',part_,l[:40],words(),flush=True); shot('back-dead',False); open_()
+    turn(0)
+def tvmode(m):
+    d='/data/data/'+P+'/shared_prefs'; open('dm.xml','w',newline='\n').write(f'<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n    <string name="mode">{m}</string>\n</map>\n')
+    sh('am force-stop '+P); subprocess.run(['adb','push','dm.xml','/data/local/tmp/dm.xml'],capture_output=True); sh(f'cp /data/local/tmp/dm.xml {d}/device_mode.xml; chown $(stat -c %u:%g {d}) {d}/device_mode.xml; chmod 660 {d}/device_mode.xml; restorecon {d}/device_mode.xml'); turn(1); launch(); time.sleep(14)
+def tvtouch():
+    """Вид для телевизора на сенсорном экране (его выбирают вручную или он достаётся устройству, которое не назвалось телефоном)."""
+    tvmode('TV'); shot('tv-home',False); print('ТВ',[(x[0],x[1]) for x in rowsof()][:60],flush=True)
+    seen_=set(); q=[x[0] for x in rowsof()]
+    for l in q[:26]:
+        if l in seen_: continue
+        seen_.add(l); f=[x for x in rowsof() if x[0]==l]
+        if not f: continue
+        b=f[0][1]; a=grab(); at((b[0]+b[2])/2,(b[1]+b[3])/2,3); s=same(a,grab()); shot('tv-'+re.sub(r'\W','',l)[:12],False); e=[x for x in nodes() if x[3].endswith('EditText')]
+        print('ТВ КАСАНИЕ',l[:30],'без ответа' if s else 'ответ','полей',len(e),words()[:120],flush=True)
+        for y in e[:2]:
+            b=y[2]; at((b[0]+b[2])/2,(b[1]+b[3])/2,2); i=ime(); print('ТВ ПОЛЕ',l[:20],b,'клавиатура',i,flush=True); note('вид тв, поле: '+l[:20],i); keyboard()
+        for _ in range(4):
+            if [x for x in rowsof() if x[0]==q[1]] and not ime(): break
+            key(4)
+            if not front(): print('ТВ вышли'); launch(); time.sleep(6); break
+def filmsspeed():
+    """Прокрутка фильмов: 2.9.21 и 2.9.23 по очереди, большой список с постерами и маленький, как в прошлый раз."""
+    importing('http://10.0.2.2:8000/films.m3u',240); time.sleep(20); w,h=size(); mid=w//2; R={}
+    fl=lambda a,b: sh(f'input swipe {mid} {int(h*a)} {mid} {int(h*b)} 90; sleep 0.45')
+    def hist():
+        o=sh('dumpsys gfxinfo '+P); m=re.search(r'HISTOGRAM: (.+)',o); v=[(int(a),int(b)) for a,b in re.findall(r'(\d+)ms=(\d+)',m[1])] if m else []; n=sum(b for a,b in v) or 1
+        def p(q):
+            c=0
+            for a,b in v:
+                c+=b
+                if c>=n*q: return a
+        return n,round(sum(a*b for a,b in v)/n,1),p(.5),p(.9)
+    A=('2.9.21','f21.apk'); B=('2.9.23','f23.apk'); C=('новая','new.apk') if os.path.exists('new.apk') else None
+    for turn_,(tag,apk) in enumerate((A,B,B,A,A,B,B,A) if not C else (B,C,C,B,B,C,C,B)):
+        z=subprocess.run(['adb','install','-r','-d',apk],capture_output=True); q=(z.stdout+z.stderr).decode('utf8','replace').strip()[-90:]
+        if 'Success' not in q: print('УСТАНОВКА',tag,q); notes.append('шаг: установка '+tag); continue
+        launch(); time.sleep(12); sh('am force-stop '+P); sh('cmd package compile -m speed-profile -f '+P,240); launch(); time.sleep(12); tap('@common_nav_movies',4)
+        for k in range(2): [fl(.75,.35) for _ in range(6)]+[fl(.35,.8) for _ in range(6)]   # разогрев: постеры в памяти
+        if turn_<2: shot('r-films',False)
+        for k in range(4):
+            sh('dumpsys gfxinfo '+P+' reset'); [fl(.75,.35) for _ in range(6)]+[fl(.35,.8) for _ in range(6)]; r=hist(); R.setdefault((tag,'фильмы'),[]).append(r); print('ФИЛЬМЫ',tag,turn_,k,'кадров, среднее, p50, p90:',r,flush=True)
+        tap('@common_nav_series',4); sh('dumpsys gfxinfo '+P+' reset'); [fl(.75,.35) for _ in range(6)]+[fl(.35,.8) for _ in range(6)]; print('сериалы',tag,hist(),flush=True)
+    for k,v in R.items():
+        for i,n in ((1,'среднее'),(2,'p50'),(3,'p90')): s=sorted(x[i] for x in v); print('ИТОГ',k,n,'середина',s[len(s)//2],'от',s[0],'до',s[-1],'замеров',len(s),flush=True)
+    alive('films')
+X={'K':keys,'D':dead,'T':tvtouch,'R':filmsspeed,'o':chosen,'w':nonet,'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
 for f in ((closed,first,engine,fresh) if part=='l' else (first,X[part]) if part in X else (first,pageswipes) if part=='q' else (first,cards) if part=='n' else (first,backs2) if part=='m' else (first,backs) if part=='k' else (first,gest) if part=='g' else (first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
 open('out/vibr.txt','w').write(sh('dumpsys vibrator_manager') or sh('dumpsys vibrator'))
 crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); open('out/crash.txt','w').write(crash)

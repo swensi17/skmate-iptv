@@ -15,6 +15,9 @@ k='#EXTM3U\n'
 for i in range(60): k+=f'#EXTINF:-1 group-title="{("Боевики","Комедии")[i%2]}",Кинолента {i+1} (20{10+i%15})\n{B}/movie/k{i}.mp4\n'
 for i in range(12): k+=f'#EXTINF:-1 group-title="Сериалы",Тайна S01E{i+1:02d}\n{B}/series/t{i}.mp4\n'
 open('vod.m3u','w').write(k)
+with open('films.m3u','w') as o:
+    o.write('#EXTM3U\n')
+    for i in range(3000): o.write(f'#EXTINF:-1 tvg-logo="{B}/p.jpg?{i}" group-title="Фильмы {i%2+1}",Кинолента с длинным названием {i+1} ({1970+i%50})\n{B}/movie/f{i}.mp4\n')
 import gzip
 gzip.open('gz.m3u.gz','wb').write(m.encode()); open('u16.m3u','wb').write(b'\xff\xfe'+m.encode('utf-16-le'))
 with open('big.m3u','w') as o:

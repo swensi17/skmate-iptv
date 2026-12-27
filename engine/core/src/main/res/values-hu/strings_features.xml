@@ -546,6 +546,8 @@
     <string name="mobile_playlist_link">Lejátszási lista linkje</string>
     <string name="mobile_import_rest">A filmek és sorozatok még töltődnek a háttérben. A csatornák már nézhetők.</string>
     <string name="mobile_alpha">alfa</string>
+    <string name="mobile_vlc_loading">A VLC letöltése folyamatban, <xliff:g id="percent">%1$d</xliff:g>%%. Addig a rendszer lejátszója működik</string>
+    <string name="mobile_vlc_absent">A VLC-t nem sikerült letölteni, a rendszer lejátszója működik</string>
     <string name="mobile_gestures">Kézmozdulatok</string>
     <string name="mobile_gesture_tap">Egy koppintás</string>
     <string name="mobile_gesture_double">Dupla koppintás</string>
