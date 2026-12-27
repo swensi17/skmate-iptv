@@ -34,7 +34,7 @@ require("./main.js");
 
 // ---- Chrome over its debugging protocol ----
 const proc = spawn(chrome, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${join(work, "profile")}`, "--no-first-run", "--no-default-browser-check", "--disable-gpu", "--disable-extensions", "--window-size=1920,1080",
-  "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost , EXCLUDE 127.0.0.1", ...(process.platform === "linux" ? ["--no-sandbox"] : []), "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+  `--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost , EXCLUDE 127.0.0.1${server.homeAddresses().map((a) => ` , EXCLUDE ${a}`).join("")}`, ...(process.platform === "linux" ? ["--no-sandbox"] : []), "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
 const end = async (code) => { proc.kill(); await sleep(500); try { rmSync(work, { recursive: true, force: true }); } catch { /* Windows lets go later */ } process.exit(code); };
 setTimeout(() => { console.error("не уложилось в 120 с"); void end(1); }, 120_000);
 const ws = new WebSocket(await new Promise((ok, no) => { let t = ""; proc.stderr.on("data", (d) => { t += d; const m = /ws:\/\/\S+/.exec(t); if (m) ok(m[0]); }); proc.on("exit", () => no(new Error("chrome ended"))); }));

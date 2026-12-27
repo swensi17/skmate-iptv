@@ -170,7 +170,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
   ) : null;
   const otherWay = canNear && !desktop() ? (
     <button class="st-focusable code-new" data-focus="link-way" onClick={() => { setFailed(false); setOver(false); setLink(null); setNear(!near); }}>
-      <Icon name={near ? "language" : "phone"} size={26} /><span>{t(near ? "phoneOtherNet" : "phoneSameNet")}</span>
+      <Icon name={near ? "language" : "home"} size={26} /><span>{t(near ? "phoneOtherNet" : "phoneSameNet")}</span>
     </button>
   ) : null;
   // Over the whole window, not inside the settings sheet it was opened from (the sheet is a frame of its own). Only
