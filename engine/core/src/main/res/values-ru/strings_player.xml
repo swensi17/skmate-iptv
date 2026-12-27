@@ -226,9 +226,9 @@
         <item quantity="other"><xliff:g id="remaining">%1$d</xliff:g> загрузок осталось на сегодня</item>
     </plurals>
     <string name="player_subtitles_session">Срок действия сеанса соединения ограничен. Отключите этот параметр, чтобы сохранять только временный сеанс.</string>
-    <string name="player_subtitles_free_description_full">OpenSubtitles — бесплатный открытый общественный сервис субтитров. Войдите с помощью собственной учётной записи opensubtitles.com; её можно создать бесплатно. Это относится только к текущему профилю.</string>
+    <string name="player_subtitles_free_description_full">OpenSubtitles: бесплатный открытый общественный сервис субтитров. Войдите с помощью собственной учётной записи opensubtitles.com; её можно создать бесплатно. Это относится только к текущему профилю.</string>
     <string name="player_subtitles_session_expired">Войдите в OpenSubtitles снова</string>
-    <string name="player_subtitles_account_needed">Требуется учётная запись OpenSubtitles\n\nЧтобы искать и загружать субтитры, войдите в разделе «Настройки → Видеоплеер → Субтитры → OpenSubtitles». OpenSubtitles — бесплатный открытый общественный сервис: любой пользователь может бесплатно создать учётную запись на opensubtitles.com.</string>
+    <string name="player_subtitles_account_needed">Требуется учётная запись OpenSubtitles\n\nЧтобы искать и загружать субтитры, войдите в разделе «Настройки → Видеоплеер → Субтитры → OpenSubtitles». OpenSubtitles: бесплатный открытый общественный сервис: любой пользователь может бесплатно создать учётную запись на opensubtitles.com.</string>
     <string name="player_subtitles_show_all_languages">Показать все языки</string>
     <string name="player_subtitles_all_languages">Все языки</string>
     <string name="player_subtitles_try_again">Повторить</string>
@@ -280,11 +280,11 @@
     <string name="player_error_hardware_format">Нет поддержки <xliff:g id="codec">%2$s</xliff:g> <xliff:g id="resolution">%1$s</xliff:g></string>
     <string name="player_report_saved">Отчёт о потоке сохранён в журнале воспроизведения</string>
     <string name="player_subtitles_filter_title">Фильтр по языку</string>
-    <string name="player_subtitles_filter_description">Выкл. — показывает все языки, на которых у OpenSubtitles есть субтитры для этого названия, чтобы вы могли выбрать из полного списка. Вкл. — показывает только выбранный вами язык.</string>
+    <string name="player_subtitles_filter_description">Выкл.: показывает все языки, на которых у OpenSubtitles есть субтитры для этого названия, чтобы вы могли выбрать из полного списка. Вкл.: показывает только выбранный вами язык.</string>
     <string name="player_subtitles_search_language_description">В результатах поиска будут только субтитры на этом языке. Вы по-прежнему можете нажать «Все языки» в результатах, чтобы увидеть всё для одного поиска.</string>
     <string name="player_subtitles_language_not_set">Не выбран</string>
     <string name="player_frame_rate_prompt_title">На этом канале возможны рывки изображения</string>
-    <string name="player_frame_rate_prompt_description">Канал воспроизводится со скоростью <xliff:g id="fps">%1$d</xliff:g> fps, а ваш телевизор работает с частотой <xliff:g id="current_hz">%2$d</xliff:g> Гц, поэтому не может показывать эти кадры равномерно — движение выглядит слегка прерывистым.\n\nАвтопереключение частоты кадров переводит телевизор на <xliff:g id="target_hz">%3$d</xliff:g> Гц, пока вы смотрите, а затем возвращает обратно. Некоторые телевизоры на мгновение гаснут при смене частоты; вы можете снова отключить эту функцию в разделе «Настройки» → «Изображение» → «Частота кадров».</string>
+    <string name="player_frame_rate_prompt_description">Канал воспроизводится со скоростью <xliff:g id="fps">%1$d</xliff:g> fps, а ваш телевизор работает с частотой <xliff:g id="current_hz">%2$d</xliff:g> Гц, поэтому не может показывать эти кадры равномерно, движение выглядит слегка прерывистым.\n\nАвтопереключение частоты кадров переводит телевизор на <xliff:g id="target_hz">%3$d</xliff:g> Гц, пока вы смотрите, а затем возвращает обратно. Некоторые телевизоры на мгновение гаснут при смене частоты; вы можете снова отключить эту функцию в разделе «Настройки» → «Изображение» → «Частота кадров».</string>
     <string name="player_frame_rate_turn_on">Включить</string>
     <string name="player_reason_live_fallback">Эфир на запасном плеере</string>
     <string name="player_reason_live_no_fallback">Эфир не запустился</string>
@@ -330,7 +330,7 @@
     <string name="multiview_added">Добавлено в мультиэкран, <xliff:g id="count">%1$d</xliff:g> из <xliff:g id="total">%2$d</xliff:g>, включите канал, чтобы открыть сетку</string>
     <string name="multiview_tile_sound_only">Только звук</string>
     <string name="multiview_tile_show_picture">Показать изображение</string>
-    <string name="multiview_sound_only_note">Только звук — всё равно занимает один поток провайдера</string>
+    <string name="multiview_sound_only_note">Только звук, всё равно занимает один поток провайдера</string>
     <string name="player_trailer_skip">Перемотка 10 с</string>
     <string name="player_trailer_blocked_title">Этот трейлер нельзя воспроизвести в SkMate IPTV</string>
     <string name="player_trailer_blocked_body">Владелец разрешает воспроизведение только на YouTube.</string>

@@ -26,7 +26,7 @@
     </td>
     <td align="center" valign="top" width="33%">
       <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk"><img alt="下载手机和平板版" src="../brand/telegram/button-phone.svg" width="150"></a><br>
-      <sub>手机和平板，Android 7.0+<br>APK，alpha 版</sub>
+      <sub>手机和平板应用<br>APK</sub>
     </td>
     <td align="center" valign="top" width="33%">
       <a href="https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt"><img alt="下载三星版" src="../brand/telegram/button-samsung.svg" width="150"></a><br>
@@ -95,7 +95,7 @@ Android TV、Google TV、Fire TV、三星和 LG。频道、节目单和画面同
 
 ### 手机和平板
 
-大按钮、滑动手势和小窗播放。平板上列表与视频并排显示。
+大按钮、滑动手势和小窗播放。平板上列表与视频同屏显示。
 
 <table align="center">
 <tr>
@@ -153,9 +153,9 @@ Android TV、Google TV、Fire TV、三星和 LG。频道、节目单和画面同
 
 <br>
 
-<h2 align="center">Media Station X 中的 SkMate（测试版）</h2>
+<h2 align="center">Media Station X 中的 SkMate</h2>
 
-<p align="center"><a href="../msx/README.en.md"><img src="../msx/skmate-msx.gif" alt="SkMate IPTV 在 Media Station X 中" width="800"></a><br><sub>新功能：通过 Media Station X（测试版）在任何电视上使用 SkMate，无需安装文件。地址 <code>skmate.uz</code>，<a href="../msx/README.en.md">设置说明</a></sub></p>
+<p align="center"><a href="../msx/README.en.md"><img src="../msx/skmate-msx.gif" alt="SkMate IPTV 在 Media Station X 中" width="800"></a><br><sub>新功能：通过 Media Station X在任何电视上使用 SkMate，无需安装文件。地址 <code>skmate.uz</code>，<a href="../msx/README.en.md">设置说明</a></sub></p>
 
 <p align="center"><b>在 Media Station X 中设置</b></p>
 <table align="center"><tr><td align="center"><img src="../msx/step-1.jpg" width="400"><br><sub>1. Settings、Start Parameter、Setup</sub></td><td align="center"><img src="../msx/step-2.jpg" width="400"><br><sub>2. 输入 skmate.uz</sub></td></tr><tr><td align="center"><img src="../msx/step-3.jpg" width="400"><br><sub>3. MSX 找到 SkMate IPTV，按 Yes</sub></td><td align="center"><img src="../msx/step-4.jpg" width="400"><br><sub>4. 菜单中的 skmate 图块</sub></td></tr></table>
@@ -250,13 +250,13 @@ Android TV、Google TV、Fire TV、三星和 LG。频道、节目单和画面同
 | 设备 | 系统 | 文件 |
 |---|---|---|
 | Android TV、Google TV 电视和盒子 | Android 7.0 及以上 | [APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
-| 手机和平板（alpha 版） | Android 7.0 及以上，64 位 | [手机版 APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk) |
+| 手机和平板 | Android 7.0 及以上，64 位 | [手机版 APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk) |
 | Amazon Fire TV | Fire OS 6 及以上 | [同一 APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
 | 三星智能电视 | Tizen 2.4 及以上（2016 年及以后的型号） | [.wgt](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt) |
 | LG 智能电视 | webOS 1.0 及以上 | [.ipk](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk) |
 | Windows 10 和 11 | 测试版筹备中 | 暂无 |
 | Linux | 测试版筹备中 | 暂无 |
-| 任何装有 Media Station X 的电视（测试版） | Tizen、webOS、Android TV、Apple TV、VIDAA 等 | 地址 `skmate.uz`，[设置说明](../msx/README.en.md) |
+| 任何装有 Media Station X 的电视 | Tizen、webOS、Android TV、Apple TV、VIDAA 等 | 地址 `skmate.uz`，[设置说明](../msx/README.en.md) |
 
 三星和 LG 版本：[swensi17/skmate-tv](https://github.com/swensi17/skmate-tv)。动态：[频道 @skmates](https://t.me/skmates)，提问：[群组 @skmatetv](https://t.me/skmatetv)。
 
@@ -268,7 +268,7 @@ Android TV、Google TV、Fire TV、三星和 LG。频道、节目单和画面同
 3. 允许从该来源安装并安装 APK。
 4. 在应用内或用手机扫码添加播放列表。
 
-手机和平板（alpha 版）请使用单独的文件：**https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk**
+手机和平板请使用单独的文件：**https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk**
 
 **提示“应用未安装”？** 手机和平板请安装[手机版 APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk)：许多新机型只支持 64 位应用。如果已装有其他来源的 SkMate，请先卸载，之后需要重新添加播放列表。需要 Android 7.0 或更高版本。
 

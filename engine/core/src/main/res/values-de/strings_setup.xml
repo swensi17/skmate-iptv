@@ -5,7 +5,6 @@
     <string name="setup_from_device">Lokal</string>
     <string name="setup_from_phone">Extern</string>
     <string name="setup_send_from_phone">Von einem anderen Gerät senden</string>
-    <string name="setup_phone_background_description">Scannen Sie auf einem beliebigen Gerät mit Browser im selben WLAN – Smartphone, Computer oder ein anderer Fernseher – den QR-Code (oder öffnen Sie die URL und geben Sie die PIN ein) und senden Sie ein Foto. Es wird sofort zum Hintergrund.</string>
     <string name="setup_opening_server">Server wird gestartet…</string>
     <string name="setup_enter_pin_browser">Diese PIN im Browser eingeben</string>
     <string name="setup_open_url">Oder diese URL öffnen</string>
@@ -87,7 +86,6 @@
     <string name="setup_continue">Weiter</string>
     <string name="setup_import_failed">Importieren fehlgeschlagen</string>
     <string name="setup_try_again_caps">Erneut versuchen</string>
-    <string name="setup_opening">Wird gestartet…</string>
     <string name="setup_add_source">Quelle hinzufügen</string>
     <string name="setup_edit_source">Quelle bearbeiten</string>
     <string name="setup_edit_source_description">Aktualisiere die Angaben dieser Quelle oder ändere die Einstellung für die automatische Aktualisierung.</string>
@@ -150,7 +148,7 @@
     <string name="setup_mag254">MAG254</string>
     <string name="setup_mag270">MAG270</string>
     <string name="setup_mag420">MAG420</string>
-    <string name="companion_pin_page_title">SkMate IPTV — PIN eingeben</string>
+    <string name="companion_pin_page_title">PIN eingeben</string>
     <string name="companion_pin_heading">PIN eingeben</string>
     <string name="companion_pin_description">Gib die auf deinem TV angezeigte 6-stellige PIN ein, um fortzufahren.</string>
     <string name="companion_pin_placeholder">••••••</string>
@@ -165,14 +163,13 @@
     <string name="companion_open_subtitles_description">Melde dich für deinen Fernseher bei OpenSubtitles an. Eigene API-Daten unten nur eintragen, wenn du welche hast.</string>
     <string name="companion_service_config_sent">Die Verbindungsdaten warten jetzt auf deinem Fernseher. Prüfe und speichere sie dort.</string>
     <string name="companion_service_config_again">Andere Verbindungsdaten senden</string>
-    <string name="companion_add_page_title">SkMate IPTV — Quelle hinzufügen</string>
+    <string name="companion_add_page_title">Quelle hinzufügen</string>
     <string name="companion_add_heading">Quelle hinzufügen</string>
-    <string name="companion_add_description">Füllen Sie die Angaben für eine Quelle aus und drücken Sie „Senden“. Sie wird auf dem Fernseher angezeigt — nehmen Sie die Fernbedienung und drücken Sie dort „Importieren starten“, wenn Sie bereit sind.</string>
     <string name="companion_default_playlist">Standard-Wiedergabeliste</string>
     <string name="companion_send_to_tv">An TV senden</string>
     <string name="companion_sync_xtream_hint">Was synchronisiert werden soll — Jetzt wird zuerst importiert, Später wird im Hintergrund synchronisiert und Aus wird nie abgerufen.</string>
     <string name="companion_sync_stalker_hint">Was synchronisiert werden soll — Live ist standardmäßig auf Jetzt eingestellt; Filme/Serien auf Später (Stalker-VOD ist langsam).</string>
-    <string name="companion_saved_page_title">SkMate IPTV — Gesendet</string>
+    <string name="companion_saved_page_title">Gesendet</string>
     <string name="companion_saved_heading">An deinen TV gesendet ✓</string>
     <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> befindet sich jetzt auf dem Bildschirm „Quelle hinzufügen“ Ihres Fernsehers. Prüfen Sie dort die Angaben und drücken Sie auf der Fernbedienung „Importieren starten“.</string>
     <string name="companion_saved_send_another">Weitere Quelle senden</string>
@@ -180,9 +177,8 @@
     <string name="companion_saved_backup_link">Andere Datei senden</string>
     <string name="companion_saved_image_body">Dein Bild ist jetzt das Hintergrundbild des TVs.</string>
     <string name="companion_saved_image_link">Anderes Bild senden</string>
-    <string name="companion_backup_page_title">SkMate IPTV — Sicherung wiederherstellen</string>
+    <string name="companion_backup_page_title">Sicherung wiederherstellen</string>
     <string name="companion_backup_heading">Eine Sicherung wiederherstellen</string>
-    <string name="companion_backup_description">Wähle eine SkMate IPTV-Sicherungsdatei (.own oder eine ältere .json-Datei) aus und drücke auf „Senden“. Sie wird auf den TV übertragen — nimm die Fernbedienung und wähle dort aus, was wiederhergestellt werden soll.</string>
     <string name="companion_backup_file">Sicherungsdatei</string>
     <string name="companion_choose_backup">Wähle zuerst eine Sicherungsdatei aus.</string>
     <string name="companion_playlist_file">Oder eine Playlist-Datei hochladen</string>
@@ -191,15 +187,13 @@
     <string name="companion_upload_failed">Upload fehlgeschlagen (HTTP <xliff:g id="status">%1$d</xliff:g>). Prüfe die PIN und versuche es erneut.</string>
     <string name="companion_could_not_reach">Der TV konnte nicht erreicht werden. Bleibe im selben Wi-Fi und versuche es erneut.</string>
     <string name="companion_could_not_read">Diese Datei konnte nicht gelesen werden.</string>
-    <string name="companion_image_page_title">SkMate IPTV — Hintergrundbild</string>
+    <string name="companion_image_page_title">Hintergrundbild</string>
     <string name="companion_image_heading">Hintergrundbild senden</string>
-    <string name="companion_image_description">Wähle ein Foto (JPG, PNG oder WebP) aus und drücke auf „Senden“. Es wird als Hintergrundbild hinter der TV-Benutzeroberfläche verwendet.</string>
     <string name="companion_image_file">Bilddatei</string>
     <string name="companion_choose_image">Wähle zuerst ein Bild aus.</string>
     <string name="companion_image_too_large">Dieses Bild ist zu groß (max. 25 MB).</string>
-    <string name="companion_download_page_title">SkMate IPTV — Sicherung herunterladen</string>
+    <string name="companion_download_page_title">Sicherung herunterladen</string>
     <string name="companion_download_heading">Deine Sicherung herunterladen</string>
-    <string name="companion_download_description">Ihr Fernseher hat eine SkMate IPTV-Sicherungsdatei vorbereitet. Tippen Sie auf die Schaltfläche, um sie auf diesem Gerät zu speichern (owntv-backup.own). Bewahren Sie sie an einem sicheren Ort auf — Sie können Ihre Daten später daraus wiederherstellen.</string>
     <string name="companion_download_backup">Sicherung herunterladen</string>
     <string name="companion_error_bad_request">Ungültige Anfrage</string>
     <string name="companion_error_body_too_large">Der Anfrageinhalt ist zu groß.</string>
@@ -275,7 +269,6 @@
     <string name="sync_error_rate_limited">Zu viele Anfragen an diesen Server. Er bittet um einen späteren Versuch.</string>
     <string name="setup_error_secure">Die sichere Verbindung zum Server ist fehlgeschlagen. Prüfen Sie Datum und Uhrzeit auf diesem Gerät</string>
     <string name="remote_lan_scan">Verbinde das Telefon mit demselben WLAN wie dieses Gerät und scanne den Code. Internet ist nicht nötig.</string>
-    <string name="remote_lan_by_hand">Keine Kamera? Öffne <xliff:g id="address">%1$s</xliff:g> und gib die PIN <xliff:g id="pin">%2$s</xliff:g> ein</string>
     <string name="remote_lan_expired">Der Code ist abgelaufen. Hol dir einen neuen.</string>
     <string name="remote_other_network">Telefon in anderem Netz</string>
     <string name="remote_same_network">Telefon im selben Netz</string>

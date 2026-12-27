@@ -1064,8 +1064,6 @@
     <string name="settings_logo_source_guide">From the TV guide</string>
     <string name="mobile_playlist_link">Playlist link</string>
     <string name="mobile_import_rest">Movies and series are still loading in the background. You can already watch channels.</string>
-    <!-- Translators: Stands after the version number: the phone interface is an early (alpha) release. -->
-    <string name="mobile_alpha">alpha</string>
     <!-- Translators: A page of the phone settings: which TV guides are used. -->
     <string name="touch_question">Do you use your finger?</string>
     <string name="touch_question_line">The app looks like it does on a TV. For touch there is a layout with large buttons and swipes. You can change this in Settings.</string>
@@ -1081,10 +1079,6 @@
     <string name="mobile_dock">Video beside the list</string>
     <string name="mobile_dock_line">The channels stay in sight while one plays</string>
     <string name="mobile_dock_empty">Pick a channel, it plays here</string>
-    <!-- Translators: Groups of a playlist on a phone: hide the one held, or all on the page at once. -->
-    <string name="mobile_group_hide">Hide group</string>
-    <string name="mobile_groups_hide_all">Hide all</string>
-    <string name="mobile_groups_show_all">Show all</string>
     <string name="mobile_gestures">Gestures</string>
     <string name="mobile_gesture_tap">Single tap</string>
     <string name="mobile_gesture_double">Double tap</string>

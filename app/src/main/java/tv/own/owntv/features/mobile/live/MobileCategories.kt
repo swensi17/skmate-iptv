@@ -3,9 +3,8 @@
 package tv.own.owntv.features.mobile.live
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -50,13 +49,12 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.format.localizedInteger
 import tv.own.owntv.ui.theme.StageColors
 
-/** The categories of a section: channels, films or series, and what a long touch on one may do. */
+/** The categories of a section: channels, films or series. */
 internal data class MobileCategories(
     val items: List<LiveRailItem>,
     val counts: Map<LiveKey, Int>,
     val selected: LiveKey,
     @param:StringRes val allLabel: Int,
-    val actions: GroupActions,
 )
 
 private const val WIDEST = 1.4f
@@ -85,57 +83,47 @@ internal fun CategoryPages(categories: MobileCategories, onSelect: (LiveKey) -> 
 @Composable
 internal fun MobileCategoryStrip(categories: MobileCategories, onSelect: (LiveKey) -> Unit, modifier: Modifier = Modifier) {
     var all by remember { mutableStateOf(false) }
-    var held by remember { mutableStateOf<LiveRailItem?>(null) }
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         MobileIconButton(OwnTVIcon.LIST, stringResource(R.string.content_category_browser_title), { all = true }, Modifier.padding(start = 4.dp))
         MobileChipStrip(
             categories.items, categories.items.indexOfFirst { it.key == categories.selected }, { it.displayLabel(categories.allLabel) }, { onSelect(it.key) },
-            Modifier.weight(1f), PaddingValues(start = 4.dp, end = 16.dp), onHold = { held = it },
+            Modifier.weight(1f), PaddingValues(start = 4.dp, end = 16.dp),
         ) { it.key.toString() }
     }
     if (all) {
         MobileSheet(stringResource(R.string.content_category_browser_title), { all = false }) { close ->
-            MobileCategoryList(categories, onSelect = { key -> close { onSelect(key) } }, Modifier.weight(1f, fill = false)) { close(categories.actions.manage) }
+            MobileCategoryList(categories, onSelect = { key -> close { onSelect(key) } }, Modifier.weight(1f, fill = false))
         }
     }
-    held?.let { GroupMenu(it.displayLabel(categories.allLabel), it.key, categories.actions) { held = null } }
 }
 
-/** Every category with its count, and a search over their names: a playlist can have hundreds. [onManage] opens the page that hides them. */
+/** Every category with its count, and a search over their names: a playlist can have hundreds. */
 @Composable
-internal fun MobileCategoryList(
-    categories: MobileCategories,
-    onSelect: (LiveKey) -> Unit,
-    modifier: Modifier = Modifier,
-    onManage: () -> Unit = categories.actions.manage,
-) {
-    var held by remember { mutableStateOf<LiveRailItem?>(null) }
+internal fun MobileCategoryList(categories: MobileCategories, onSelect: (LiveKey) -> Unit, modifier: Modifier = Modifier) {
     var query by remember { mutableStateOf("") }
     val labelled = categories.items.map { it to it.displayLabel(categories.allLabel) }
     val shown = if (query.isBlank()) labelled else labelled.filter { it.second.contains(query.trim(), ignoreCase = true) }
     val start = remember { categories.items.indexOfFirst { it.key == categories.selected }.coerceAtLeast(0) }
     Column(modifier.fillMaxWidth()) {
-        Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            MobileSearchField(query, { query = it }, Modifier.weight(1f), hint = stringResource(R.string.content_search_categories))
-            MobileIconButton(OwnTVIcon.EYE_OFF, stringResource(R.string.content_live_groups), onManage)
-        }
+        MobileSearchField(
+            query, { query = it }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            hint = stringResource(R.string.content_search_categories),
+        )
         MobileList(state = rememberLazyListState((start - 2).coerceAtLeast(0)), contentPadding = PaddingValues(8.dp)) {
             items(shown, key = { it.first.key.toString() }) { (item, label) ->
-                CategoryRow(label, item.providerName, categories.counts[item.key], item.key == categories.selected, onHold = { held = item }) { onSelect(item.key) }
+                CategoryRow(label, item.providerName, categories.counts[item.key], item.key == categories.selected) { onSelect(item.key) }
             }
         }
     }
-    held?.let { GroupMenu(it.displayLabel(categories.allLabel), it.key, GroupActions(categories.actions.hide, onManage)) { held = null } }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun CategoryRow(label: String, provider: String?, count: Int?, selected: Boolean, onHold: () -> Unit, onClick: () -> Unit) {
+private fun CategoryRow(label: String, provider: String?, count: Int?, selected: Boolean, onClick: () -> Unit) {
     val accent = mobileAccent
     Row(
         Modifier.wholeRow().fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
             .then(if (selected) Modifier.background(accent.copy(alpha = 0.14f)) else Modifier)
-            .combinedClickable(onLongClick = onHold, onClick = felt(action = onClick)).padding(horizontal = 12.dp, vertical = 8.dp),
+            .clickable(onClick = felt(action = onClick)).padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {

@@ -200,29 +200,31 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         } else if (showAdd) {
             when (val s = importState) {
                 SettingsViewModel.ImportState.Idle -> when (addMode) {
-                    null -> AddSourceChooserScreen(
-                        onClipboard = { found ->
-                            when (found) {
-                                is ClipboardPlaylist.Link -> vm.addM3u(defaultPlaylistName, found.url)
-                                is ClipboardPlaylist.Text ->
-                                    companion.savePlaylistText(found.content)?.let { vm.addM3u(defaultPlaylistName, it) }
-                            }
-                        },
-                        onRemote = { addMode = AddMode.REMOTE },
-                        onManual = { addMode = AddMode.MANUAL },
-                        onBack = { showAdd = false },
-                        modifier = Modifier,
-                    )
-                    AddMode.REMOTE -> RemoteSetupScreen(
-                        state = vm.remoteState.collectAsStateWithLifecycle().value,
-                        payloads = vm.remotePayloads,
-                        onStartListener = { port -> vm.startRemoteListener(port) },
-                        onStopListener = { vm.stopRemoteListener() },
-                        // A remote submission hands off to the pre-filled Manual form.
-                        onPayloadReceived = { addMode = AddMode.MANUAL },
-                        onBack = { vm.stopRemoteListener(); addMode = null },
-                        modifier = Modifier,
-                    )
+                    // The phone's window opens over the ways to add a playlist.
+                    null, AddMode.REMOTE -> {
+                        AddSourceChooserScreen(
+                            onClipboard = { found ->
+                                when (found) {
+                                    is ClipboardPlaylist.Link -> vm.addM3u(defaultPlaylistName, found.url)
+                                    is ClipboardPlaylist.Text ->
+                                        companion.savePlaylistText(found.content)?.let { vm.addM3u(defaultPlaylistName, it) }
+                                }
+                            },
+                            onRemote = { addMode = AddMode.REMOTE },
+                            onManual = { addMode = AddMode.MANUAL },
+                            onBack = { showAdd = false },
+                            modifier = Modifier,
+                        )
+                        if (addMode == AddMode.REMOTE) RemoteSetupScreen(
+                            state = vm.remoteState.collectAsStateWithLifecycle().value,
+                            payloads = vm.remotePayloads,
+                            onStartListener = { port -> vm.startRemoteListener(port) },
+                            onStopListener = { vm.stopRemoteListener() },
+                            // A remote submission hands off to the pre-filled Manual form.
+                            onPayloadReceived = { addMode = AddMode.MANUAL },
+                            onBack = { vm.stopRemoteListener(); addMode = null },
+                        )
+                    }
                     AddMode.MANUAL -> AddSourceScreen(
                         onStartXtream = { n, server, u, p, ua, ref, epg, autoRefresh, live, movies, series, isDefault, preferHls ->
                             vm.addXtream(n.ifBlank { defaultIptvName }, server, u, p, ua, epg, autoRefresh, live, movies, series, isDefault, preferHls, httpReferer = ref)

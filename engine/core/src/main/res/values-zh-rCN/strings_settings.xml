@@ -551,11 +551,9 @@
     <string name="settings_guide_synced">电视节目指南已同步</string>
     <string name="settings_guide_sync_failed">电视节目指南同步失败</string>
     <string name="settings_restore_remote_title">从其他设备恢复</string>
-    <string name="settings_restore_remote_description">在同一 Wi-Fi 下任何带浏览器的设备（手机、电脑或另一台电视）上扫描二维码（或打开网址并输入 PIN），选择你的 SkMate IPTV 备份文件并发送。然后在这里选择要恢复的内容。</string>
     <string name="settings_try_again">重试</string>
     <string name="settings_new_pin">使用新 PIN 重新开始</string>
     <string name="settings_download_remote_title">在其他设备上下载</string>
-    <string name="settings_download_remote_description">在同一 Wi-Fi 下任何带浏览器的设备（手机、电脑或另一台电视）上扫描二维码（或打开网址并输入 PIN），下载你的备份文件并妥善保存。</string>
     <string name="settings_preparing_backup">正在准备备份…</string>
     <string name="settings_ui_zoom_range">缩放整个界面（<xliff:g id="min">%1$d</xliff:g>%%–<xliff:g id="max">%2$d</xliff:g>%%）。</string>
     <string name="settings_low_zoom_warning_title">⚠️ 低缩放比例警告</string>

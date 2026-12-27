@@ -1278,6 +1278,32 @@ def tvframe():
         d=max(max(abs(p-q) for p,q in zip(x[:4]+tuple(x[4]),y[:4]+tuple(y[4]))) for x,y in zip(a,b)); bad+=d>2; print('СВЕРКА','да ' if d<=2 else 'НЕТ',where,'разница',d,flush=True)
         if d>2: notes.append(f'шаг: {where}: VLC и системный расходятся на {d}')
     print('ИТОГ сверено, разошлось',bad,flush=True)
+def groupsoff():
+    """Группы: долгое нажатие, страница с переключателями, поиск, перезапуск и обновление плейлиста."""
+    def hold(name):
+        b=[x[2] for x in nodes() if x[0]==name]
+        if not b: note('есть группа '+name,False,words()); return
+        b=b[0]; X=(b[0]+b[2])//2; Y=(b[1]+b[3])//2; sh(f'input swipe {X} {Y} {X} {Y} 900'); time.sleep(3)
+    HIDE=S['mobile_group_hide']; PAGE=S['content_live_groups']
+    hold('Спорт'); shot('q-menu'); note('долгое нажатие: есть «Скрыть группу»',find1(HIDE),words()); tap('@mobile_group_hide',4); shot('q-hidden'); note('группа ушла из полосы',not find1('Спорт'),words())
+    hold(S['content_category_all_channels']); note('служебная группа не скрывается',not find1(HIDE) and find1(PAGE),words()); shot('q-service'); key(4); time.sleep(2)
+    chip('Общие'); hold('Общие'); tap('@mobile_group_hide',5); shot('q-open-hidden'); note('скрыта открытая группа: показаны все каналы',not find1('Общие') and any('Каналы' in x[0] or 'каналы' in x[0] for x in nodes()),words())
+    tap('@content_category_browser_title',3); shot('q-sheet'); hold('Познавательные и детские каналы'); shot('q-sheet-menu'); key(4); time.sleep(2)
+    tap('@content_live_groups',4); shot('q-page'); note('на странице есть скрытые',find1('Спорт') and find1('Общие'),words()); tap('Спорт',3); shot('q-page-on')
+    sh('am force-stop '+P); launch(); time.sleep(14); shot('q-restart'); note('после перезапуска: одна возвращена, другая скрыта',find1('Спорт') and not find1('Общие'),words())
+    tap('@common_nav_settings',4); tap('@settings_playlists',4); shot('q-lists'); b=[x[2] for x in nodes() if 'M3U' in x[0]]; at((b[0][0]+b[0][2])/2,(b[0][1]+b[0][3])/2,3) if b else note('есть плейлист',False,words())
+    shot('q-playlist-menu'); tap('@settings_refresh_now',25); b=[x[2] for x in nodes() if 'M3U' in x[0]]; at((b[0][0]+b[0][2])/2,(b[0][1]+b[0][3])/2,3) if b else None
+    tap('@content_live_groups',4); shot('q-from-playlist'); tap('@common_nav_movies',4); shot('q-page-films'); tap('@search_channels',4); key(4); time.sleep(2); key(4); time.sleep(2); tap('@search_channels',4); note('после обновления плейлиста скрытое на месте',not find1('Общие') and find1('Спорт'),words()); shot('q-refreshed')
+    tap('@common_nav_movies',4); shot('q-films'); f=next((x[0] for x in nodes() if x[0].startswith('Фильмы ')),None); 
+    if f: hold(f); note('фильмы: есть «Скрыть группу»',find1(HIDE),words()); tap('@mobile_group_hide',4); note('фильмы: группа ушла',not find1(f),words()); shot('q-films-hidden')
+    tap('@common_nav_settings',4); tap('@settings_playlists',4); tap('@setup_add_playlist',3); tap('@mobile_playlist_link',3); edit(0,'http://10.0.2.2:8000/many.m3u'); keyboard(); tap('@setup_start_import',14); tap('@setup_continue',5,must=False)
+    for _ in range(4):
+        if has('@search_channels'): break
+        key(4); time.sleep(2)
+    tap('@search_channels',4); tap('@content_category_browser_title',4); shot('q-many-sheet'); tap('@content_live_groups',4); shot('q-many'); nudge('q-many')
+    [swipe(.5,.4,.5,.9,200) for _ in range(4)]; e=[x for x in nodes() if x[3].endswith('EditText')]
+    if e: edit(0,'299'); shot('q-find',False); keyboard(); time.sleep(2); shot('q-find2'); tap('@mobile_groups_hide_all',3); shot('q-find-off')
+    turn(1); shot('q-many-land'); turn(0); alive('groupsoff')
 def tablets():
     """Окошко рядом со списком: касания, поворот, размер окна, разделы. Поток не открывается заново."""
     A,B,C_='Матч ТВ 3','Россия 1 HD 2','ТНТ4 HD 4'
@@ -1351,7 +1377,7 @@ def vitrina():
     key(4); time.sleep(2); home(); time.sleep(2)
     tap('@common_nav_search',3,must=False); png('poisk-pusto'); edit(0,'HD'); time.sleep(3); png('poisk-klav'); keyboard(); time.sleep(2); png('poisk'); shot('w-search',False); print(words__()[:40],flush=True)
     key(4); time.sleep(1); home(); time.sleep(2); tap('@common_nav_settings',4,must=False); png('nastroiki'); shot('w-set',False)
-X={'N':tablets,'M':tvframe,'W':vitrina,'V':tvframe,'C':car,'F':fields1080,'Y':strip,'B':bottoms,'H':themes,'G':guides_,'P':livechoice,'K':keys,'D':dead,'T':tvtouch,'R':filmsspeed,'o':chosen,'w':nonet,'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
+X={'Q':groupsoff,'N':tablets,'M':tvframe,'W':vitrina,'V':tvframe,'C':car,'F':fields1080,'Y':strip,'B':bottoms,'H':themes,'G':guides_,'P':livechoice,'K':keys,'D':dead,'T':tvtouch,'R':filmsspeed,'o':chosen,'w':nonet,'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
 for f in ((closed,first,engine,fresh) if part=='l' else (closed,first,livechoice) if part=='P' else (first,X[part]) if part in X else (first,pageswipes) if part=='q' else (first,cards) if part=='n' else (first,backs2) if part=='m' else (first,backs) if part=='k' else (first,gest) if part=='g' else (first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
 open('out/vibr.txt','w').write(sh('dumpsys vibrator_manager') or sh('dumpsys vibrator'))
 crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); open('out/crash.txt','w').write(crash)

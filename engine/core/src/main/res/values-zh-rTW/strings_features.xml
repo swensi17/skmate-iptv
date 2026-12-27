@@ -522,7 +522,6 @@
     <string name="settings_logo_source_guide">來自節目表</string>
     <string name="mobile_playlist_link">播放清單連結</string>
     <string name="mobile_import_rest">電影和影集仍在背景載入，頻道現在就可以觀看。</string>
-    <string name="mobile_alpha">內測版</string>
     <string name="touch_question">您用手指操作嗎？</string>
     <string name="touch_question_line">應用程式目前是電視介面。觸控操作有大按鈕和滑動的介面。可以在設定中變更。</string>
     <string name="touch_question_finger">適合觸控</string>
@@ -534,9 +533,6 @@
     <string name="mobile_dock">影片顯示在清單旁</string>
     <string name="mobile_dock_line">觀看時頻道清單保持可見</string>
     <string name="mobile_dock_empty">選擇頻道，在此播放</string>
-    <string name="mobile_group_hide">隱藏群組</string>
-    <string name="mobile_groups_hide_all">全部隱藏</string>
-    <string name="mobile_groups_show_all">全部顯示</string>
     <string name="mobile_gestures">手勢</string>
     <string name="mobile_gesture_tap">點一下</string>
     <string name="mobile_gesture_double">點兩下</string>

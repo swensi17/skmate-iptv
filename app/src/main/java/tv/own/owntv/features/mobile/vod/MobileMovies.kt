@@ -16,12 +16,10 @@ import tv.own.owntv.core.database.entity.PlaybackProgressEntity
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.kit.MobileArt
-import tv.own.owntv.features.mobile.live.GroupActions
-import tv.own.owntv.features.mobile.live.LeaveHiddenGroup
 import tv.own.owntv.features.mobile.live.MobileCategories
 
 @Composable
-internal fun MobileMovies(playback: MobilePlayback, wide: Boolean, onManage: () -> Unit, onOpen: (MovieEntity) -> Unit) {
+internal fun MobileMovies(playback: MobilePlayback, wide: Boolean, onOpen: (MovieEntity) -> Unit) {
     val vm = playback.models.movies
     val rail by vm.railItems.collectAsStateWithLifecycle()
     val counts by vm.railCounts.collectAsStateWithLifecycle()
@@ -31,9 +29,8 @@ internal fun MobileMovies(playback: MobilePlayback, wide: Boolean, onManage: () 
     val progress by vm.movieProgress.collectAsStateWithLifecycle()
     val cached by vm.cachedPosters.collectAsStateWithLifecycle()
     val movies = vm.movies.collectAsLazyPagingItems()
-    LeaveHiddenGroup(rail, selected, vm::select)
     MobilePosterSection(
-        movies, MobileCategories(rail, counts, selected, R.string.content_category_all_movies, GroupActions(vm::hideCategory, onManage)), vm::select, wide,
+        movies, MobileCategories(rail, counts, selected, R.string.content_category_all_movies), vm::select, wide,
         empty = if (query.isBlank()) stringResource(R.string.content_no_movies_here) else stringResource(R.string.content_no_movies_found, query),
         art = if (query.isBlank()) MobileArt.FILMS else MobileArt.SEARCH, listKey = selected to query, id = { it.id },
         card = { movie ->

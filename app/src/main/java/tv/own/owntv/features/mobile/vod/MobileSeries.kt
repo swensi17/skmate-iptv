@@ -45,8 +45,6 @@ import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.kit.wholeRow
-import tv.own.owntv.features.mobile.live.GroupActions
-import tv.own.owntv.features.mobile.live.LeaveHiddenGroup
 import tv.own.owntv.features.mobile.live.MobileCategories
 import tv.own.owntv.features.mobile.live.MobileProgress
 import tv.own.owntv.features.series.SeriesViewModel
@@ -54,7 +52,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.StageColors
 
 @Composable
-internal fun MobileSeries(playback: MobilePlayback, wide: Boolean, onManage: () -> Unit, onOpen: (SeriesEntity) -> Unit) {
+internal fun MobileSeries(playback: MobilePlayback, wide: Boolean, onOpen: (SeriesEntity) -> Unit) {
     val vm = playback.models.series
     val rail by vm.railItems.collectAsStateWithLifecycle()
     val counts by vm.railCounts.collectAsStateWithLifecycle()
@@ -64,9 +62,8 @@ internal fun MobileSeries(playback: MobilePlayback, wide: Boolean, onManage: () 
     val progress by vm.seriesProgress.collectAsStateWithLifecycle()
     val cached by vm.cachedPosters.collectAsStateWithLifecycle()
     val series = vm.series.collectAsLazyPagingItems()
-    LeaveHiddenGroup(rail, selected, vm::select)
     MobilePosterSection(
-        series, MobileCategories(rail, counts, selected, R.string.content_category_all_series, GroupActions(vm::hideCategory, onManage)), vm::select, wide,
+        series, MobileCategories(rail, counts, selected, R.string.content_category_all_series), vm::select, wide,
         empty = if (query.isBlank()) stringResource(R.string.content_no_series_here) else stringResource(R.string.content_no_series_found, query),
         art = if (query.isBlank()) MobileArt.SHOWS else MobileArt.SEARCH, listKey = selected to query, id = { it.id },
         card = { show ->

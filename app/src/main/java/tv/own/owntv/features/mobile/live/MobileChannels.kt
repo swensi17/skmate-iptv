@@ -42,7 +42,7 @@ private const val AHEAD = 12
 
 /** The channels of the chosen category. On a wide window the categories stand beside them. */
 @Composable
-internal fun MobileChannels(playback: MobilePlayback, wide: Boolean, docked: Boolean, onManage: () -> Unit, onProgramme: (ChannelEntity) -> Unit, onAddPlaylist: () -> Unit) {
+internal fun MobileChannels(playback: MobilePlayback, wide: Boolean, docked: Boolean, onProgramme: (ChannelEntity) -> Unit, onAddPlaylist: () -> Unit) {
     val vm = playback.models.live
     val rail by vm.railItems.collectAsStateWithLifecycle()
     val counts by vm.railCounts.collectAsStateWithLifecycle()
@@ -50,8 +50,7 @@ internal fun MobileChannels(playback: MobilePlayback, wide: Boolean, docked: Boo
     val hasSources by vm.hasLiveSources.collectAsStateWithLifecycle()
     val query by vm.searchQuery.collectAsStateWithLifecycle()
     val channels = vm.channels.collectAsLazyPagingItems()
-    val categories = MobileCategories(rail, counts, selected, R.string.content_category_all_channels, GroupActions(vm::hideCategory, onManage))
-    LeaveHiddenGroup(rail, selected, vm::select)
+    val categories = MobileCategories(rail, counts, selected, R.string.content_category_all_channels)
     // Kept here, above both arrangements: a turned tablet stays at the same channel.
     val state = remember(selected, query) { LazyListState() }
     if (!hasSources) {

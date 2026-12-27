@@ -545,7 +545,6 @@
     <string name="settings_logo_source_guide">Uit de tv-gids</string>
     <string name="mobile_playlist_link">Link naar afspeellijst</string>
     <string name="mobile_import_rest">Films en series worden nog op de achtergrond geladen. Je kunt al zenders kijken.</string>
-    <string name="mobile_alpha">alfa</string>
     <string name="touch_question">Bedien je met je vinger?</string>
     <string name="touch_question_line">De app ziet er nu uit zoals op een tv. Voor aanraken is er een weergave met grote knoppen en vegen. Je kunt dit wijzigen in de instellingen.</string>
     <string name="touch_question_finger">Voor aanraken</string>
@@ -557,9 +556,6 @@
     <string name="mobile_dock">Video naast de lijst</string>
     <string name="mobile_dock_line">De zenders blijven in beeld tijdens het kijken</string>
     <string name="mobile_dock_empty">Kies een zender, die speelt hier</string>
-    <string name="mobile_group_hide">Groep verbergen</string>
-    <string name="mobile_groups_hide_all">Alles verbergen</string>
-    <string name="mobile_groups_show_all">Alles tonen</string>
     <string name="mobile_gestures">Gebaren</string>
     <string name="mobile_gesture_tap">Eén tik</string>
     <string name="mobile_gesture_double">Dubbeltik</string>

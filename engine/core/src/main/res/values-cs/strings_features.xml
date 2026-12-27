@@ -591,7 +591,6 @@
     <string name="settings_logo_source_guide">Z TV programu</string>
     <string name="mobile_playlist_link">Odkaz na playlist</string>
     <string name="mobile_import_rest">Filmy a seriály se ještě načítají na pozadí. Kanály už můžete sledovat.</string>
-    <string name="mobile_alpha">alfa</string>
     <string name="touch_question">Ovládáte prstem?</string>
     <string name="touch_question_line">Aplikace teď vypadá jako na televizi. Pro dotyk je tu vzhled s velkými tlačítky a gesty. Změnit ho můžete v nastavení.</string>
     <string name="touch_question_finger">Pro dotyk</string>
@@ -603,9 +602,6 @@
     <string name="mobile_dock">Video vedle seznamu</string>
     <string name="mobile_dock_line">Kanály zůstanou při sledování na očích</string>
     <string name="mobile_dock_empty">Vyberte kanál, přehraje se zde</string>
-    <string name="mobile_group_hide">Skrýt skupinu</string>
-    <string name="mobile_groups_hide_all">Skrýt vše</string>
-    <string name="mobile_groups_show_all">Zobrazit vše</string>
     <string name="mobile_gestures">Gesta</string>
     <string name="mobile_gesture_tap">Jedno klepnutí</string>
     <string name="mobile_gesture_double">Dvojité klepnutí</string>

@@ -5,9 +5,8 @@ package tv.own.owntv.features.mobile.kit
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
@@ -53,15 +52,13 @@ private const val CHIP_MS = 160
 private const val FADE_MS = 140
 private val FadeWidth = 28.dp
 
-/** [onHold]: what a long touch opens, if anything. */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun MobileChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, onHold: (() -> Unit)? = null) {
+internal fun MobileChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val fill by animateColorAsState(if (selected) mobileAccent else StageColors.Ink.copy(alpha = 0.07f), tween(MotionPrefs.dur(CHIP_MS)), label = "chip")
     val ink by animateColorAsState(if (selected) onMobileAccent else StageColors.ItemText, tween(MotionPrefs.dur(CHIP_MS)), label = "chip ink")
     Box(
         modifier.wholeRow().heightIn(min = 40.dp).widthIn(max = 200.dp).clip(RoundedCornerShape(20.dp)).background(fill)
-            .combinedClickable(role = Role.Tab, onLongClick = onHold, onClick = felt(action = onClick)).padding(horizontal = 14.dp, vertical = 8.dp),
+            .clickable(role = Role.Tab, onClick = felt(action = onClick)).padding(horizontal = 14.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(label, style = MobileType.Line, maxLines = 1, overflow = TextOverflow.Ellipsis, color = ink)
@@ -80,7 +77,6 @@ internal fun <T> MobileChipStrip(
     onPick: (T) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp),
-    onHold: ((T) -> Unit)? = null,
     key: (T) -> Any,
 ) {
     val row = rememberLazyListState((chosen - 1).coerceAtLeast(0))
@@ -89,7 +85,7 @@ internal fun <T> MobileChipStrip(
         snapshotFlow { row.layoutInfo.viewportSize.width }.distinctUntilChanged().filter { it > 0 && chosen >= 0 }.collectLatest { row.bringToMiddle(chosen) }
     }
     LazyRow(modifier.fadesAtEdges(row), row, contentPadding, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        itemsIndexed(items, key = { _, item -> key(item) }) { at, item -> MobileChip(label(item), at == chosen, { onPick(item) }, onHold = onHold?.let { { it(item) } }) }
+        itemsIndexed(items, key = { _, item -> key(item) }) { at, item -> MobileChip(label(item), at == chosen, { onPick(item) }) }
     }
 }
 

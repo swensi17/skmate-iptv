@@ -25,6 +25,10 @@ gzip.open('gz.m3u.gz','wb').write(m.encode()); open('u16.m3u','wb').write(b'\xff
 with open('big.m3u','w') as o:
     o.write('#EXTM3U\n')
     for i in range(30000): o.write(f'#EXTINF:-1 tvg-id="b{i}" tvg-logo="{B}/p.jpg" group-title="Группа {i//500}",Большой канал {i}\n{B}/s/live.m3u8?b={i}\n')
+with open('many.m3u','w') as o:
+    o.write('#EXTM3U\n')
+    for i in range(900): o.write(f'#EXTINF:-1 group-title="Группа номер {i//3+1}",Канал {i+1}\n{B}/s/live.m3u8?g={i}\n')
+    for i in range(60): o.write(f'#EXTINF:-1 group-title="Фильмы {i//6+1}",Кинолента {i+1} (2010)\n{B}/movie/g{i}.mp4\n')
 with open('huge.m3u','w') as o:
     o.write('#EXTM3U\n'); pad='описание'*120
     for i in range(80000): o.write(f'#EXTINF:-1 tvg-id="h{i}" tvg-info="{pad}" group-title="Огромная {i//1000}",Канал из огромного {i}\n{B}/s/live.m3u8?h={i}\n')

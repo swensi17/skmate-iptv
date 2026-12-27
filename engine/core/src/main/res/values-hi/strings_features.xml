@@ -546,7 +546,6 @@
     <string name="settings_logo_source_guide">टीवी गाइड से</string>
     <string name="mobile_playlist_link">प्लेलिस्ट का लिंक</string>
     <string name="mobile_import_rest">फ़िल्में और सीरीज़ अभी बैकग्राउंड में लोड हो रही हैं। चैनल अभी देखे जा सकते हैं।</string>
-    <string name="mobile_alpha">अल्फ़ा</string>
     <string name="touch_question">क्या आप उंगली से चलाते हैं?</string>
     <string name="touch_question_line">ऐप अभी टीवी जैसा दिख रहा है। टच के लिए बड़े बटन और स्वाइप वाला व्यू है। इसे सेटिंग में बदला जा सकता है।</string>
     <string name="touch_question_finger">टच के लिए</string>
@@ -558,9 +557,6 @@
     <string name="mobile_dock">सूची के बगल में वीडियो</string>
     <string name="mobile_dock_line">देखते समय चैनल सामने रहते हैं</string>
     <string name="mobile_dock_empty">कोई चैनल चुनें, वह यहाँ चलेगा</string>
-    <string name="mobile_group_hide">समूह छिपाएँ</string>
-    <string name="mobile_groups_hide_all">सभी छिपाएँ</string>
-    <string name="mobile_groups_show_all">सभी दिखाएँ</string>
     <string name="mobile_gestures">जेस्चर</string>
     <string name="mobile_gesture_tap">एक टैप</string>
     <string name="mobile_gesture_double">डबल टैप</string>

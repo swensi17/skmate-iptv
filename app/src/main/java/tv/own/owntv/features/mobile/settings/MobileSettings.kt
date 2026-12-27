@@ -56,7 +56,7 @@ internal fun MobileSettings(vm: SettingsViewModel, live: LiveViewModel, nav: Mob
             HistoryRow(vm)
             MobileRow(
                 stringResource(R.string.settings_about), null,
-                line = stringResource(R.string.settings_about_version, BuildConfig.VERSION_NAME) + " \u00b7 " + stringResource(R.string.mobile_alpha),
+                line = stringResource(R.string.settings_about_version, BuildConfig.VERSION_NAME),
                 icon = OwnTVIcon.INFO,
             )
         }

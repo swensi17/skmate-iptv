@@ -544,7 +544,6 @@
     <string name="settings_logo_source_guide">Aus der Programmübersicht</string>
     <string name="mobile_playlist_link">Link zur Playlist</string>
     <string name="mobile_import_rest">Filme und Serien werden noch im Hintergrund geladen. Sender können Sie schon ansehen.</string>
-    <string name="mobile_alpha">Alpha</string>
     <string name="touch_question">Bedienen Sie mit dem Finger?</string>
     <string name="touch_question_line">Die App sieht jetzt aus wie auf dem Fernseher. Für Touch gibt es eine Ansicht mit großen Tasten und Wischgesten. Ändern lässt sich das in den Einstellungen.</string>
     <string name="touch_question_finger">Für Touch</string>
@@ -556,9 +555,6 @@
     <string name="mobile_dock">Video neben der Liste</string>
     <string name="mobile_dock_line">Die Sender bleiben beim Ansehen sichtbar</string>
     <string name="mobile_dock_empty">Sender wählen, er läuft hier</string>
-    <string name="mobile_group_hide">Gruppe ausblenden</string>
-    <string name="mobile_groups_hide_all">Alle ausblenden</string>
-    <string name="mobile_groups_show_all">Alle anzeigen</string>
     <string name="mobile_gestures">Gesten</string>
     <string name="mobile_gesture_tap">Einmal tippen</string>
     <string name="mobile_gesture_double">Doppelt tippen</string>

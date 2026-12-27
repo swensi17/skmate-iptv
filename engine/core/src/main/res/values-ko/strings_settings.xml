@@ -551,11 +551,9 @@
     <string name="settings_guide_synced">TV 편성표가 동기화됨</string>
     <string name="settings_guide_sync_failed">TV 편성표 동기화 실패</string>
     <string name="settings_restore_remote_title">다른 기기에서 복원</string>
-    <string name="settings_restore_remote_description">같은 Wi-Fi에 있는 브라우저가 있는 아무 기기(휴대폰, 컴퓨터 또는 다른 TV)에서 QR을 스캔(또는 URL을 열고 PIN 입력)한 뒤 SkMate IPTV 백업 파일을 골라 보내세요. 복원할 항목은 여기서 선택합니다.</string>
     <string name="settings_try_again">다시 시도</string>
     <string name="settings_new_pin">새 PIN으로 다시 시작</string>
     <string name="settings_download_remote_title">다른 기기에서 다운로드</string>
-    <string name="settings_download_remote_description">같은 Wi-Fi에 있는 브라우저가 있는 아무 기기(휴대폰, 컴퓨터 또는 다른 TV)에서 QR을 스캔(또는 URL을 열고 PIN 입력)한 뒤 백업 파일을 다운로드해 안전하게 보관하세요.</string>
     <string name="settings_preparing_backup">백업 준비 중…</string>
     <string name="settings_ui_zoom_range">전체 인터페이스 크기를 조절합니다(<xliff:g id="min">%1$d</xliff:g>%%–<xliff:g id="max">%2$d</xliff:g>%%).</string>
     <string name="settings_low_zoom_warning_title">⚠️ 낮은 화면 확대 경고</string>

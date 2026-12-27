@@ -567,7 +567,6 @@
     <string name="settings_logo_source_guide">Du guide TV</string>
     <string name="mobile_playlist_link">Lien de la playlist</string>
     <string name="mobile_import_rest">Les films et séries se chargent encore en arrière-plan. Vous pouvez déjà regarder les chaînes.</string>
-    <string name="mobile_alpha">alpha</string>
     <string name="touch_question">Vous utilisez le doigt ?</string>
     <string name="touch_question_line">L’application s’affiche comme sur un téléviseur. Pour le tactile, il existe une vue avec de grands boutons et des balayages. Vous pouvez la changer dans les paramètres.</string>
     <string name="touch_question_finger">Pour le tactile</string>
@@ -579,9 +578,6 @@
     <string name="mobile_dock">Vidéo à côté de la liste</string>
     <string name="mobile_dock_line">Les chaînes restent visibles pendant la lecture</string>
     <string name="mobile_dock_empty">Choisissez une chaîne, elle s\'affiche ici</string>
-    <string name="mobile_group_hide">Masquer le groupe</string>
-    <string name="mobile_groups_hide_all">Tout masquer</string>
-    <string name="mobile_groups_show_all">Tout afficher</string>
     <string name="mobile_gestures">Gestes</string>
     <string name="mobile_gesture_tap">Un appui</string>
     <string name="mobile_gesture_double">Double appui</string>

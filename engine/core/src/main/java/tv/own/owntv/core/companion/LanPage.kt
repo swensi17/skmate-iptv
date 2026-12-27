@@ -16,20 +16,20 @@ internal object LanPage {
     private val DAYS = listOf(1, 2, 7, 14, 30)
 
     fun window(context: Context, mode: CompanionMode): String = when (mode) {
-        CompanionMode.ADD_SOURCE -> page(context, R.string.companion_add_page_title, card(context, R.string.companion_add_heading, R.string.companion_add_description, playlists(context)), sentSource(context))
+        CompanionMode.ADD_SOURCE -> page(context, R.string.companion_add_page_title, card(context, R.string.companion_add_heading, null, playlists(context)), sentSource(context))
         CompanionMode.BACKUP_RESTORE -> page(
             context, R.string.companion_backup_page_title,
-            card(context, R.string.companion_backup_heading, R.string.companion_backup_description, file(context, "backup", R.string.companion_backup_file, R.string.companion_choose_backup, ".own,.json,application/json,application/octet-stream")),
+            card(context, R.string.companion_backup_heading, null, file(context, "backup", R.string.companion_backup_file, R.string.companion_choose_backup, ".own,.json,application/json,application/octet-stream")),
             context.h(R.string.companion_saved_backup_body),
         )
         CompanionMode.IMAGE_UPLOAD -> page(
             context, R.string.companion_image_page_title,
-            card(context, R.string.companion_image_heading, R.string.companion_image_description, file(context, "image", R.string.companion_image_file, R.string.companion_choose_image, "image/*")),
+            card(context, R.string.companion_image_heading, null, file(context, "image", R.string.companion_image_file, R.string.companion_choose_image, "image/*")),
             context.h(R.string.companion_saved_image_body),
         )
         CompanionMode.BACKUP_DOWNLOAD -> page(
             context, R.string.companion_download_page_title,
-            card(context, R.string.companion_download_heading, R.string.companion_download_description, """<form><button class="go" id="take" type="button">${context.h(R.string.companion_download_backup)}</button></form>"""),
+            card(context, R.string.companion_download_heading, null, """<form><button class="go" id="take" type="button">${context.h(R.string.companion_download_backup)}</button></form>"""),
             "",
         )
         CompanionMode.TMDB_CONFIG -> service(context, R.string.settings_metadata_remote_advanced, R.string.settings_metadata_remote_advanced_description, R.string.settings_tmdb_api_key, account = "")
@@ -93,8 +93,8 @@ $main</div>
         )
     }
 
-    private fun card(context: Context, @StringRes heading: Int, @StringRes about: Int, form: String) =
-        "<h1>${context.h(heading)}</h1><p>${context.h(about)}</p>\n$form"
+    private fun card(context: Context, @StringRes heading: Int, @StringRes about: Int?, form: String) =
+        "<h1>${context.h(heading)}</h1>${about?.let { "<p>${context.h(it)}</p>" }.orEmpty()}\n$form"
 
     private fun sentSource(context: Context): String = context.h(R.string.companion_saved_source_next)
 

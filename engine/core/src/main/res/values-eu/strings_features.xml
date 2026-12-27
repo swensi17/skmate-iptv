@@ -545,7 +545,6 @@
     <string name="settings_logo_source_guide">TB gidatik</string>
     <string name="mobile_playlist_link">Zerrendaren esteka</string>
     <string name="mobile_import_rest">Filmak eta serieak atzeko planoan kargatzen ari dira oraindik. Kanalak ikus ditzakezu dagoeneko.</string>
-    <string name="mobile_alpha">alfa</string>
     <string name="touch_question">Hatzarekin erabiltzen duzu?</string>
     <string name="touch_question_line">Aplikazioak telebistan bezalako itxura du orain. Ukitzeko, botoi handiak eta irristatzeak dituen ikuspegia dago. Ezarpenetan alda dezakezu.</string>
     <string name="touch_question_finger">Ukitzeko</string>
@@ -557,9 +556,6 @@
     <string name="mobile_dock">Bideoa zerrendaren ondoan</string>
     <string name="mobile_dock_line">Kanalak bistan geratzen dira ikusten duzun bitartean</string>
     <string name="mobile_dock_empty">Aukeratu kanal bat, hemen ikusiko da</string>
-    <string name="mobile_group_hide">Ezkutatu taldea</string>
-    <string name="mobile_groups_hide_all">Ezkutatu guztiak</string>
-    <string name="mobile_groups_show_all">Erakutsi guztiak</string>
     <string name="mobile_gestures">Keinuak</string>
     <string name="mobile_gesture_tap">Ukitu bat</string>
     <string name="mobile_gesture_double">Ukitu bikoitza</string>

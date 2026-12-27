@@ -5,7 +5,6 @@
     <string name="setup_from_device">Locale</string>
     <string name="setup_from_phone">Da remoto</string>
     <string name="setup_send_from_phone">Invia da un altro dispositivo</string>
-    <string name="setup_phone_background_description">Su qualsiasi dispositivo con browser sulla stessa Wi-Fi — telefono, computer o un’altra TV — scansiona il QR (o apri l’URL e inserisci il PIN) e invia una foto. Diventa subito lo sfondo.</string>
     <string name="setup_opening_server">Apertura del server…</string>
     <string name="setup_enter_pin_browser">Inserisci questo PIN nel browser</string>
     <string name="setup_open_url">Oppure apri questo URL</string>
@@ -90,7 +89,6 @@
     <string name="setup_continue">Continua</string>
     <string name="setup_import_failed">Importazione non riuscita</string>
     <string name="setup_try_again_caps">Riprova</string>
-    <string name="setup_opening">Apertura…</string>
     <string name="setup_add_source">Aggiungi una fonte</string>
     <string name="setup_edit_source">Modifica fonte</string>
     <string name="setup_edit_source_description">Aggiorna i dettagli di questa fonte oppure modifica l\'impostazione di aggiornamento automatico.</string>
@@ -153,7 +151,7 @@
     <string name="setup_mag254">MAG254</string>
     <string name="setup_mag270">MAG270</string>
     <string name="setup_mag420">MAG420</string>
-    <string name="companion_pin_page_title">SkMate IPTV — Inserisci PIN</string>
+    <string name="companion_pin_page_title">Inserisci PIN</string>
     <string name="companion_pin_heading">Inserisci il PIN</string>
     <string name="companion_pin_description">Digita il PIN di 6 cifre mostrato sulla TV per continuare.</string>
     <string name="companion_pin_placeholder">••••••</string>
@@ -168,14 +166,13 @@
     <string name="companion_open_subtitles_description">Accedi a OpenSubtitles per il tuo TV. Aggiungi i tuoi dati API qui sotto solo se li hai.</string>
     <string name="companion_service_config_sent">I dati di connessione sono ora in attesa sul tuo TV. Controllali e salvali lì.</string>
     <string name="companion_service_config_again">Invia altri dati di connessione</string>
-    <string name="companion_add_page_title">SkMate IPTV — Aggiungi fonte</string>
+    <string name="companion_add_page_title">Aggiungi fonte</string>
     <string name="companion_add_heading">Aggiungi una fonte</string>
-    <string name="companion_add_description">Inserisci i dati di una fonte e premi Invia. Apparirà sulla TV: quando sei pronto, prendi il telecomando e premi Avvia importazione sulla TV.</string>
     <string name="companion_default_playlist">Playlist predefinita</string>
     <string name="companion_send_to_tv">Invia alla TV</string>
     <string name="companion_sync_xtream_hint">Elementi da sincronizzare: Ora esegue per prima l\'importazione, Più tardi sincronizza in background, Disattivato non recupera mai i contenuti.</string>
     <string name="companion_sync_stalker_hint">Elementi da sincronizzare: per la TV in diretta l\'impostazione predefinita è Ora; per Film/Serie è Più tardi (il VOD di Stalker è lento).</string>
-    <string name="companion_saved_page_title">SkMate IPTV — Inviato</string>
+    <string name="companion_saved_page_title">Inviato</string>
     <string name="companion_saved_heading">Inviato alla tua TV ✓</string>
     <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> è ora nella schermata Aggiungi fonte della TV. Controlla lì i dettagli e premi Avvia importazione con il telecomando.</string>
     <string name="companion_saved_send_another">Invia un\'altra fonte</string>
@@ -183,9 +180,8 @@
     <string name="companion_saved_backup_link">Invia un altro file</string>
     <string name="companion_saved_image_body">L\'immagine è ora lo sfondo della TV.</string>
     <string name="companion_saved_image_link">Invia un\'altra immagine</string>
-    <string name="companion_backup_page_title">SkMate IPTV — Ripristina backup</string>
+    <string name="companion_backup_page_title">Ripristina backup</string>
     <string name="companion_backup_heading">Ripristina un backup</string>
-    <string name="companion_backup_description">Scegli un file di backup di SkMate IPTV (.own oppure un precedente .json) e premi Invia. Verrà trasferito alla TV: prendi il telecomando e scegli lì cosa ripristinare.</string>
     <string name="companion_backup_file">File di backup</string>
     <string name="companion_choose_backup">Prima scegli un file di backup.</string>
     <string name="companion_playlist_file">Oppure carica un file di playlist</string>
@@ -194,15 +190,13 @@
     <string name="companion_upload_failed">Caricamento non riuscito (HTTP <xliff:g id="status">%1$d</xliff:g>). Controlla il PIN e riprova.</string>
     <string name="companion_could_not_reach">Impossibile raggiungere la TV. Rimani connesso alla stessa Wi-Fi e riprova.</string>
     <string name="companion_could_not_read">Impossibile leggere il file.</string>
-    <string name="companion_image_page_title">SkMate IPTV — Immagine di sfondo</string>
+    <string name="companion_image_page_title">Immagine di sfondo</string>
     <string name="companion_image_heading">Invia un\'immagine di sfondo</string>
-    <string name="companion_image_description">Scegli una foto (JPG, PNG o WebP) e premi Invia. Diventerà l\'immagine di sfondo dietro l\'interfaccia della TV.</string>
     <string name="companion_image_file">File immagine</string>
     <string name="companion_choose_image">Prima scegli un\'immagine.</string>
     <string name="companion_image_too_large">L\'immagine è troppo grande (massimo 25 MB).</string>
-    <string name="companion_download_page_title">SkMate IPTV — Scarica backup</string>
+    <string name="companion_download_page_title">Scarica backup</string>
     <string name="companion_download_heading">Scarica il tuo backup</string>
-    <string name="companion_download_description">La TV ha preparato un file di backup di SkMate IPTV. Tocca il pulsante per salvarlo su questo dispositivo (owntv-backup.own). Conservalo in un luogo sicuro: potrai ripristinarlo in seguito.</string>
     <string name="companion_download_backup">Scarica backup</string>
     <string name="companion_error_bad_request">Richiesta non valida</string>
     <string name="companion_error_body_too_large">Il corpo della richiesta è troppo grande.</string>
@@ -279,7 +273,6 @@
     <string name="sync_error_rate_limited">Troppe richieste a questo server. Chiede di riprovare più tardi.</string>
     <string name="setup_error_secure">Connessione sicura al server non riuscita. Controlla data e ora su questo dispositivo</string>
     <string name="remote_lan_scan">Collega il telefono allo stesso Wi-Fi di questo dispositivo e inquadra il codice. Internet non serve.</string>
-    <string name="remote_lan_by_hand">Niente fotocamera? Apri <xliff:g id="address">%1$s</xliff:g> e inserisci il PIN <xliff:g id="pin">%2$s</xliff:g></string>
     <string name="remote_lan_expired">Il codice è scaduto. Prendine uno nuovo.</string>
     <string name="remote_other_network">Telefono su un\'altra rete</string>
     <string name="remote_same_network">Telefono sulla stessa rete</string>

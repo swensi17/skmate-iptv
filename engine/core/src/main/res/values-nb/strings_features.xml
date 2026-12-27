@@ -545,7 +545,6 @@
     <string name="settings_logo_source_guide">Fra TV-guiden</string>
     <string name="mobile_playlist_link">Lenke til spilleliste</string>
     <string name="mobile_import_rest">Filmer og serier lastes fortsatt i bakgrunnen. Du kan allerede se kanaler.</string>
-    <string name="mobile_alpha">alfa</string>
     <string name="touch_question">Bruker du fingeren?</string>
     <string name="touch_question_line">Appen ser nå ut som på en TV. For berøring finnes en visning med store knapper og sveip. Du kan endre dette i innstillingene.</string>
     <string name="touch_question_finger">For berøring</string>
@@ -557,9 +556,6 @@
     <string name="mobile_dock">Video ved siden av listen</string>
     <string name="mobile_dock_line">Kanalene er synlige mens du ser</string>
     <string name="mobile_dock_empty">Velg en kanal, den spilles her</string>
-    <string name="mobile_group_hide">Skjul gruppe</string>
-    <string name="mobile_groups_hide_all">Skjul alle</string>
-    <string name="mobile_groups_show_all">Vis alle</string>
     <string name="mobile_gestures">Bevegelser</string>
     <string name="mobile_gesture_tap">Ett trykk</string>
     <string name="mobile_gesture_double">Dobbelttrykk</string>

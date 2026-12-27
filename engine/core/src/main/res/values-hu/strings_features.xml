@@ -545,7 +545,6 @@
     <string name="settings_logo_source_guide">A műsorújságból</string>
     <string name="mobile_playlist_link">Lejátszási lista linkje</string>
     <string name="mobile_import_rest">A filmek és sorozatok még töltődnek a háttérben. A csatornák már nézhetők.</string>
-    <string name="mobile_alpha">alfa</string>
     <string name="touch_question">Ujjal használja?</string>
     <string name="touch_question_line">Az alkalmazás most úgy néz ki, mint a tévén. Érintéshez van egy nézet nagy gombokkal és húzásokkal. A beállításokban módosíthatja.</string>
     <string name="touch_question_finger">Érintéshez</string>
@@ -557,9 +556,6 @@
     <string name="mobile_dock">Videó a lista mellett</string>
     <string name="mobile_dock_line">A csatornák nézés közben is látszanak</string>
     <string name="mobile_dock_empty">Válasszon csatornát, itt fog szólni</string>
-    <string name="mobile_group_hide">Csoport elrejtése</string>
-    <string name="mobile_groups_hide_all">Összes elrejtése</string>
-    <string name="mobile_groups_show_all">Összes megjelenítése</string>
     <string name="mobile_gestures">Kézmozdulatok</string>
     <string name="mobile_gesture_tap">Egy koppintás</string>
     <string name="mobile_gesture_double">Dupla koppintás</string>

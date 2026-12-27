@@ -557,11 +557,9 @@
     <string name="settings_guide_synced">Guide des programmes synchronisé</string>
     <string name="settings_guide_sync_failed">Échec de la synchronisation du guide des programmes</string>
     <string name="settings_restore_remote_title">Restaurer depuis un autre appareil</string>
-    <string name="settings_restore_remote_description">Sur n’importe quel appareil doté d’un navigateur sur le même Wi-Fi — téléphone, ordinateur ou autre téléviseur —, scannez le QR (ou ouvrez l’URL et saisissez le PIN), choisissez votre fichier de sauvegarde SkMate IPTV et envoyez-le. Vous choisissez ensuite ici ce qu’il faut restaurer.</string>
     <string name="settings_try_again">Réessayer</string>
     <string name="settings_new_pin">Recommencer avec un nouveau PIN</string>
     <string name="settings_download_remote_title">Télécharger sur un autre appareil</string>
-    <string name="settings_download_remote_description">Sur n’importe quel appareil doté d’un navigateur sur le même Wi-Fi — téléphone, ordinateur ou autre téléviseur —, scannez le QR (ou ouvrez l’URL et saisissez le PIN) et téléchargez votre fichier de sauvegarde pour le garder en sécurité.</string>
     <string name="settings_preparing_backup">Préparation de la sauvegarde…</string>
     <string name="settings_ui_zoom_range">Mettre toute l’interface à l’échelle (<xliff:g id="min">%1$d</xliff:g>%%–<xliff:g id="max">%2$d</xliff:g>%%).</string>
     <string name="settings_low_zoom_warning_title">⚠️ Avertissement de zoom faible</string>
