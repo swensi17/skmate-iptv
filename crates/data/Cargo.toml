@@ -1,0 +1,12 @@
+[package]
+name = "skmate-data"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+[dependencies]
+skmate-types.workspace = true
+serde.workspace = true
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "gzip"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt"] }

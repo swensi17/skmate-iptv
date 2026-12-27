@@ -1,0 +1,81 @@
+diff --git a/web/apps/tv/src/views/StreamCorner.tsx b/web/apps/tv/src/views/StreamCorner.tsx
+index 8475d7b..d0662b7 100644
+--- a/web/apps/tv/src/views/StreamCorner.tsx
++++ b/web/apps/tv/src/views/StreamCorner.tsx
+@@ -59,7 +59,7 @@ export function factParts(f: StreamFacts): string[] {
+ 
+ /** The player's name on its tag: what it plays, not the library's name. */
+ export function engineLabel(id: string): string {
+-  return id === "hlsjs" ? "HLS" : id === "mpegts" ? "MPEG-TS" : id === "avplay" ? "AVPlay" : id.toUpperCase();
++  return id === "hlsjs" ? "HLS" : id === "mpegts" ? "MPEG-TS" : id === "avplay" ? ("skmateMpv" in window ? "MPV" : "AVPlay") : id.toUpperCase();
+ }
+ 
+ /** Each figure of the stream in the same thin white frame (2.5.9), figures of even width so the tags keep their place. */
+diff --git a/web/packages/player/src/engines/avplay.ts b/web/packages/player/src/engines/avplay.ts
+index c0a3d2c..0a8ce25 100644
+--- a/web/packages/player/src/engines/avplay.ts
++++ b/web/packages/player/src/engines/avplay.ts
+@@ -26,6 +26,8 @@ interface AvPlay {
+   getCurrentStreamInfo?(): AvTrack[];
+   setSelectTrack(type: string, index: number): void;
+   getState?(): string;
++  /** The Windows and Linux app alone: Samsung's player cannot be muted. */
++  setMuted?(on: boolean): void;
+   setStreamingProperty?(name: string, value: string): void;
+   setBufferingParam?(option: string, unit: string, amount: number): void;
+ }
+@@ -42,7 +44,7 @@ export function agentOf(headers: Record<string, string> | undefined): string | n
+ }
+ 
+ function isTizen(): boolean {
+-  return typeof window !== "undefined" && (!!(window as unknown as { tizen?: unknown }).tizen || /Tizen/i.test(navigator.userAgent));
++  return typeof window !== "undefined" && ("skmateMpv" in window || !!(window as unknown as { tizen?: unknown }).tizen || /Tizen/i.test(navigator.userAgent));
+ }
+ 
+ /** Samsung's webapis.js, where the page did not load it (a shell from before 2.7.1 has no tag for it). */
+@@ -163,6 +165,7 @@ export class AvPlayEngine implements PlayerEngine {
+     const av = avplay();
+     if (!av) throw new PlayFailure(this.id, "unsupported", "no webapis.avplay");
+     this.video = video;
++    av.setMuted?.(video.muted);
+     const host = video.parentElement;
+     if (!host) throw new PlayFailure(this.id, "unsupported", "no box");
+     if (owner && owner !== this) owner.stop();
+@@ -241,13 +244,17 @@ export class AvPlayEngine implements PlayerEngine {
+       set: (t: number) => { this.over = false; try { av.seekTo?.(Math.max(0, t * 1000), () => undefined, () => undefined); } catch { /* refused */ } },
+     });
+     own("duration", { get: () => { try { const ms = av.getDuration?.() ?? 0; return ms > 0 ? ms / 1000 : Infinity; } catch { return Infinity; } } });
++    if (av.setMuted) { const say = () => { if (!this.stopped) av.setMuted?.(video.muted); }; video.addEventListener("volumechange", say); this.hush = () => video.removeEventListener("volumechange", say); }
+     own("paused", { get: () => state() === "PAUSED" });
+     own("pause", { value: () => { try { av.pause?.(); } catch { /* not playing */ } video.dispatchEvent(new Event("pause")); } });
+     own("play", { value: () => { try { av.play(); } catch { /* not ready */ } video.dispatchEvent(new Event("play")); return Promise.resolve(); } });
+     this.mirrored = video;
+   }
+ 
++  private hush: (() => void) | undefined;
+   private unmirror(): void {
++    this.hush?.();
++    this.hush = undefined;
+     const v = this.mirrored;
+     if (!v) return;
+     for (const k of ["currentTime", "duration", "paused", "pause", "play"]) { try { delete (v as unknown as Record<string, unknown>)[k]; } catch { /* kept */ } }
+diff --git a/web/packages/player/src/index.ts b/web/packages/player/src/index.ts
+index f899377..1859684 100644
+--- a/web/packages/player/src/index.ts
++++ b/web/packages/player/src/index.ts
+@@ -52,10 +52,14 @@ export interface EngineOptions {
+ /** The engines in the order they are tried. By default the TV's own decoder first, then hls.js for `.m3u8`, then mpegts.js for raw `.ts`. */
+ export function defaultEngines(options: EngineOptions = {}): PlayerEngine[] {
+   const all = enginesFor(options);
+-  return options.silent ? all.filter((e) => e.id !== "avplay") : all;
++  return options.silent && !inDesktop() ? all.filter((e) => e.id !== "avplay") : all;
+ }
+ 
++/** The Windows and Linux app: libmpv plays everything under the page (branch `desktop`, ui/bridge/player.js). */
++export const inDesktop = (): boolean => typeof window !== "undefined" && "skmateMpv" in window;
++
+ function enginesFor(options: EngineOptions): PlayerEngine[] {
++  if (inDesktop()) return [new AvPlayEngine()];
+   const native = new NativeEngine();
+   const hls = new HlsJsEngine({ bufferSeconds: options.bufferSeconds, liveBehindSeconds: options.liveBehindSeconds, maxHeight: options.maxHeight });
+   if (options.liveBehindSeconds) return [hls];

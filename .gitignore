@@ -1,0 +1,10 @@
+/target/
+/ui/web/
+/ui/dist/
+node_modules/
+*.dll
+*.7z
+*.log
+/vyhod/
+__pycache__/
+.env*

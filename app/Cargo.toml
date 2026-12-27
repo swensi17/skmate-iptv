@@ -1,0 +1,20 @@
+[package]
+name = "skmate-iptv"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+[features]
+# Проверочные сборки: сценарий из SKMATE_CHECK_JS выполняется в странице, отметки идут в SKMATE_CHECK_LOG.
+check = []
+[build-dependencies]
+tauri-build = "2"
+[dependencies]
+skmate-types.workspace = true
+skmate-player.workspace = true
+skmate-data.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tauri = "2.13"
+percent-encoding = "2"
+[target.'cfg(target_os = "linux")'.dependencies]
+webkit2gtk = "3"

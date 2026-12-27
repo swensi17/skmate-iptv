@@ -1,0 +1,100 @@
+// Плеер программы говорит со страницей как плеер Samsung (webapis.avplay): страница это уже умеет, картинка тоже стоит
+// под ней. Договор с Rust: `skmate_types::player`.
+// Просьбы идут строго по очереди: программа разбирает их параллельно, и «стоп» прошлого канала закрыл бы новый.
+let queue = Promise.resolve();
+const ask = (what) => {
+  const of = id;
+  queue = queue.then(() => window.skmateHost.ask("player_ask", { ask: what })).catch((e) => {
+    if (what.do === "open" && of === id) failed(String(e)); else console.warn("player", what.do, e);
+  });
+  return queue;
+};
+
+let id = 0;
+let url = "";
+let headers = {};
+let state = "NONE";
+let muted = false;
+let at = 0;
+let duration = 0;
+let from = null;
+let tracks = [];
+let facts = null;
+let listener = {};
+let opened = null;
+let refused = null;
+
+function failed(why) {
+  const no = refused;
+  opened = refused = null;
+  if (no) no(why); else listener.onerror?.(why);
+}
+
+const kinds = { audio: "AUDIO", subtitle: "TEXT" };
+const asTrack = (t) => ({ index: t.id, type: kinds[t.kind], extra_info: JSON.stringify({ language: t.lang, name: t.label }) });
+const video = () => (facts?.width ? [{ index: 0, type: "VIDEO", extra_info: JSON.stringify({ Width: facts.width, Height: facts.height }) }] : []);
+
+window.skmateMpv = {
+  facts: () => facts,
+  hear(e) {
+    if (e.id !== id) return; // о канале, с которого уже ушли
+    switch (e.is) {
+      case "ready": {
+        facts = e.facts;
+        state = "READY";
+        const yes = opened;
+        opened = refused = null;
+        yes?.();
+        break;
+      }
+      case "time": at = e.at * 1000; duration = (e.duration ?? 0) * 1000; listener.oncurrentplaytime?.(at); break;
+      case "buffering": (e.on ? listener.onbufferingstart : listener.onbufferingcomplete)?.(); break;
+      case "paused": if (state === "PLAYING" || state === "PAUSED") state = e.on ? "PAUSED" : "PLAYING"; break;
+      case "tracks": tracks = e.tracks; break;
+      case "ended": listener.onstreamcompleted?.(); break;
+      case "failed": failed(e.why); break;
+    }
+  },
+};
+
+window.webapis = window.webapis || {};
+window.webapis.avplay = {
+  open(u) { url = u; headers = {}; state = "IDLE"; at = duration = 0; from = null; tracks = []; facts = null; },
+  close() { this.stop(); state = "NONE"; },
+  stop() { if (state !== "NONE" && state !== "IDLE") ask({ do: "stop" }); if (state !== "NONE") state = "IDLE"; id++; opened = refused = null; },
+  prepareAsync(yes, no) {
+    opened = yes; refused = no; state = "PREPARING"; id++;
+    ask({ do: "open", id, stream: { url, headers, muted, start: from } });
+  },
+  play() { if (state === "PAUSED") ask({ do: "pause", on: false }); state = "PLAYING"; },
+  pause() { state = "PAUSED"; ask({ do: "pause", on: true }); },
+  seekTo(ms, yes) { at = ms; ask({ do: "seek", to: ms / 1000 }).then(() => yes?.()); },
+  getState: () => state,
+  getCurrentTime: () => at,
+  getDuration: () => duration,
+  setListener(l) { listener = l; },
+  setDisplayMethod(m) { fill = m === "PLAYER_DISPLAY_MODE_FULL_SCREEN"; place(); },
+  // Страница считает в кадре шириной 1920.
+  setDisplayRect(x, y, w, h) { box = [x, y, w, h].map((n) => n / 1920); place(); },
+  setStreamingProperty(name, value) { if (name === "USER_AGENT") headers = { ...headers, "User-Agent": value }; },
+  setBufferingParam() {},
+  setMuted(on) { if (muted === on) return; muted = on; ask({ do: "mute", on }); },
+  setVolume(value) { ask({ do: "volume", value }); },
+  getTotalTrackInfo: () => [...video(), ...tracks.map(asTrack)],
+  getCurrentStreamInfo: () => [...video(), ...tracks.filter((t) => t.selected).map(asTrack)],
+  setSelectTrack(type, track) { ask({ do: "track", kind: type === "AUDIO" ? "audio" : "subtitle", id: track }); },
+};
+
+let box = [0, 0, 1, 0.5625];
+let fill = false;
+function place() {
+  const [x, y, w, h] = box;
+  ask({ do: "place", place: { x, y, w, h, fill } });
+}
+
+// На месте <object> от Samsung страница Chromium рисует серую заглушку.
+addEventListener("DOMContentLoaded", () => {
+  const s = document.createElement("style");
+  s.textContent = 'object[type="application/avplayer"]{opacity:0}';
+  document.head.appendChild(s);
+});

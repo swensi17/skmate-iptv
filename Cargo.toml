@@ -1,0 +1,33 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+repository = "https://github.com/swensi17/skmate-iptv"
+
+[workspace.dependencies]
+skmate-types = { path = "crates/types" }
+skmate-player = { path = "crates/player" }
+skmate-data = { path = "crates/data" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[workspace.lints.clippy]
+undocumented_unsafe_blocks = "allow"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Для проверок на каждый пуш: собирается в разы быстрее, чем выпуск.
+[profile.ci]
+inherits = "release"
+lto = false
+codegen-units = 16
+opt-level = 1

@@ -1,0 +1,25 @@
+// Экраны берутся из ветки `lg-tizen` на коммите из файла WEB, поверх ложатся правки из `patches`: node ui/build.mjs
+import { execSync } from "node:child_process";
+import { cpSync, existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const [web, dist] = [join(here, "web"), join(here, "dist")];
+const run = (cmd, cwd) => execSync(cmd, { cwd, stdio: "inherit" });
+const commit = readFileSync(join(here, "WEB"), "utf8").trim();
+
+if (!existsSync(join(web, ".git"))) {
+  run(`git init -q "${web}"`, here);
+  run("git config core.autocrlf false", web);
+}
+run(`git fetch -q --depth 1 https://github.com/swensi17/skmate-iptv.git ${commit}`, web);
+run("git checkout -q -f FETCH_HEAD", web);
+run("git clean -qfd", web);
+for (const p of readdirSync(join(here, "patches")).filter((f) => f.endsWith(".patch")).sort()) run(`git apply --whitespace=nowarn "${join(here, "patches", p)}"`, web);
+
+run("npm ci --no-audit --no-fund", join(web, "web"));
+run("npm run build", join(web, "web"));
+rmSync(dist, { recursive: true, force: true });
+// Сборка для старых телевизоров на компьютере не нужна.
+cpSync(join(web, "web/apps/tv/dist"), dist, { recursive: true, filter: (f) => !/\.map$|-legacy-[\w-]+\.(js|chunk)$/.test(f) });

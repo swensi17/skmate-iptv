@@ -1,0 +1,27 @@
+//! Окно программы.
+use skmate_types::paths::Paths;
+use tauri::{AppHandle, WebviewUrl, WebviewWindow, WebviewWindowBuilder, window::Color};
+
+pub const BRIDGE: &str = include_str!("../../ui/bridge/window.js");
+
+pub fn open(app: &AppHandle, paths: &Paths, bridge: &str) -> tauri::Result<WebviewWindow> {
+    WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+        .title("SkMate IPTV")
+        .inner_size(1280.0, 720.0)
+        .min_inner_size(960.0, 540.0)
+        .data_directory(paths.web.clone())
+        // Страница прозрачна там, где под ней картинка.
+        .background_color(Color(0, 0, 0, 0))
+        .initialization_script(bridge)
+        .build()
+}
+
+#[tauri::command]
+pub fn fullscreen_set(on: bool, window: WebviewWindow) -> Result<(), String> {
+    window.set_fullscreen(on).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn fullscreen_get(window: WebviewWindow) -> bool {
+    window.is_fullscreen().unwrap_or(false)
+}

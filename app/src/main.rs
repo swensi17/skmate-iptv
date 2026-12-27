@@ -1,0 +1,67 @@
+#![cfg_attr(windows, windows_subsystem = "windows")]
+//! SkMate IPTV для Windows и Linux: готовые экраны телевизора в своём окне, всё остальное на Rust.
+//!
+//! Каждая часть живёт в своём файле и сама регистрирует свои команды и свой кусок моста страницы:
+//! `window` (окно и экраны), `player` (картинка и звук), `data` (сеть, списки, телегид, база).
+#[cfg(feature = "check")]
+mod check;
+mod data;
+mod player;
+mod window;
+
+use skmate_types::{journal, paths::Paths};
+use tauri::Manager;
+
+/// Скрипт, который страница получает до своего кода.
+fn bridge() -> String {
+    #[allow(unused_mut)]
+    let mut parts = vec![include_str!("../../ui/bridge/base.js"), player::BRIDGE, data::BRIDGE, window::BRIDGE];
+    #[cfg(feature = "check")]
+    parts.push(include_str!("../../ui/bridge/check.js"));
+    let mut all: String = parts.iter().map(|p| format!("(() => {{\n{p}\n}})();\n")).collect();
+    #[cfg(feature = "check")]
+    all.push_str(&check::script());
+    all.push('\n');
+    all
+}
+
+/// Wayland без видеокарты: видео там падало, а через XWayland играет. Нет XWayland: остаёмся на Wayland.
+#[cfg(target_os = "linux")]
+fn choose_display() {
+    let set = |k: &str| std::env::var_os(k).is_some_and(|v| !v.is_empty());
+    if set("WAYLAND_DISPLAY") && set("DISPLAY") && !set("GDK_BACKEND") && !skmate_player::surface::has_gpu() {
+        // SAFETY: первая строка программы, других потоков ещё нет.
+        unsafe { std::env::set_var("GDK_BACKEND", "x11") };
+    }
+}
+
+fn main() {
+    #[cfg(target_os = "linux")]
+    choose_display();
+    let app = tauri::Builder::default().setup(|app| {
+        let exe = std::env::current_exe().ok();
+        let paths = Paths::find(exe.as_deref().and_then(|p| p.parent()), app.path().app_local_data_dir()?);
+        std::fs::create_dir_all(&paths.web)?;
+        journal::open(paths.data.join("journal.log"));
+        journal::note("app", &format!("start {} {}", env!("CARGO_PKG_VERSION"), std::env::consts::OS));
+        app.manage(paths.clone());
+        window::open(app.handle(), &paths, &bridge())?;
+        Ok(())
+    });
+    let app = data::register(player::register(app));
+    #[cfg(feature = "check")]
+    let app = check::register(app);
+    let done = app
+        .invoke_handler(tauri::generate_handler![
+            player::player_ask,
+            window::fullscreen_set,
+            window::fullscreen_get,
+            #[cfg(feature = "check")]
+            check::check_mark,
+        ])
+        .run(tauri::generate_context!());
+    if let Err(e) = done {
+        journal::note("app", &format!("stopped: {e}"));
+        std::process::exit(1);
+    }
+}

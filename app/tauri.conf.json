@@ -1,0 +1,8 @@
+{
+  "productName": "SkMate IPTV",
+  "mainBinaryName": "skmate-iptv",
+  "identifier": "uz.skmate.desktop",
+  "build": { "frontendDist": "../ui/dist" },
+  "app": { "withGlobalTauri": true, "windows": [], "security": { "csp": null } },
+  "bundle": { "active": true, "icon": ["icons/icon.ico", "icons/icon.png"] }
+}
