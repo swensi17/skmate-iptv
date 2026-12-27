@@ -39,11 +39,11 @@ M3U and Xtream Codes, TV guide (EPG), catch-up, profiles — works with a remote
       <sub>LG (webOS)<br>.ipk</sub>
     </td>
     <td align="center" valign="top" width="33%">
-      <a href="https://github.com/swensi17/skmate-iptv/releases/download/desktop-0.1.0/SkMate-IPTV-windows-0.1.0.exe"><img alt="Download for Windows" src="../brand/telegram/button-windows.svg" width="150"></a><br>
+      <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-windows.exe"><img alt="Download for Windows" src="../brand/telegram/button-windows.svg" width="150"></a><br>
       <sub>Windows 10 and 11<br>.exe</sub>
     </td>
     <td align="center" valign="top" width="33%">
-      <a href="https://github.com/swensi17/skmate-iptv/releases/download/desktop-0.1.0/SkMate-IPTV-linux-0.1.0.AppImage"><img alt="Download for Linux" src="../brand/telegram/button-linux.svg" width="150"></a><br>
+      <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-linux.AppImage"><img alt="Download for Linux" src="../brand/telegram/button-linux.svg" width="150"></a><br>
       <sub>Linux<br>.AppImage</sub>
     </td>
   </tr>
@@ -115,7 +115,7 @@ Large buttons, swipes and a mini window. A tablet shows the list and the video o
 
 ### Windows and Linux
 
-A desktop version with the same screens: channels, guide, catch-up, search. It works with a mouse and keyboard in a window of any size. Download: <a href="https://github.com/swensi17/skmate-iptv/releases/download/desktop-0.1.0/SkMate-IPTV-windows-0.1.0.exe">Windows</a>, <a href="https://github.com/swensi17/skmate-iptv/releases/download/desktop-0.1.0/SkMate-IPTV-linux-0.1.0.AppImage">Linux</a>.
+A desktop version with the same screens: channels, guide, catch-up, search. It works with a mouse and keyboard in a window of any size. Download: <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-windows.exe">Windows</a>, <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-linux.AppImage">Linux</a>.
 
 <p align="center"><b>Windows</b></p>
 
@@ -304,8 +304,8 @@ What is verified and how: [COMPARISON.md](../COMPARISON.md).
 | Amazon Fire TV | Fire OS 6+ | [the same APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
 | Samsung Smart TV | Tizen 2.4+ (2016 models and newer) | [.wgt](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt) |
 | LG Smart TV | webOS 1.0+ | [.ipk](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk) |
-| Windows PC | Windows 10 and 11 | [.exe](https://github.com/swensi17/skmate-iptv/releases/download/desktop-0.1.0/SkMate-IPTV-windows-0.1.0.exe) |
-| Linux PC | Ubuntu 24.04, Debian 13, Fedora 40 or newer | [.AppImage](https://github.com/swensi17/skmate-iptv/releases/download/desktop-0.1.0/SkMate-IPTV-linux-0.1.0.AppImage) |
+| Windows PC | Windows 10 and 11 | [.exe](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-windows.exe) |
+| Linux PC | Ubuntu 24.04, Debian 13, Fedora 40 or newer | [.AppImage](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-linux.AppImage) |
 | Any TV with Media Station X | Tizen, webOS, Android TV, Apple TV, VIDAA and more | address `skmate.uz`, [setup](../msx/README.en.md) |
 
 

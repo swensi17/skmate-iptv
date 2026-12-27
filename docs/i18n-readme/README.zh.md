@@ -39,11 +39,11 @@
       <sub>LG（webOS）<br>.ipk</sub>
     </td>
     <td align="center" valign="top" width="33%">
-      <a href="https://github.com/swensi17/skmate-iptv/releases/download/desktop-0.1.0/SkMate-IPTV-windows-0.1.0.exe"><img alt="下载：Windows" src="../brand/telegram/button-windows.svg" width="150"></a><br>
+      <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-windows.exe"><img alt="下载：Windows" src="../brand/telegram/button-windows.svg" width="150"></a><br>
       <sub>Windows 10 和 11<br>.exe</sub>
     </td>
     <td align="center" valign="top" width="33%">
-      <a href="https://github.com/swensi17/skmate-iptv/releases/download/desktop-0.1.0/SkMate-IPTV-linux-0.1.0.AppImage"><img alt="下载：Linux" src="../brand/telegram/button-linux.svg" width="150"></a><br>
+      <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-linux.AppImage"><img alt="下载：Linux" src="../brand/telegram/button-linux.svg" width="150"></a><br>
       <sub>Linux<br>.AppImage</sub>
     </td>
   </tr>
@@ -115,7 +115,7 @@ Android TV、Google TV、Fire TV、三星和 LG。频道、节目单和画面同
 
 ### Windows 和 Linux
 
-电脑版采用相同的界面：频道、节目单、回看和搜索。支持鼠标和键盘，窗口大小可调。下载：<a href="https://github.com/swensi17/skmate-iptv/releases/download/desktop-0.1.0/SkMate-IPTV-windows-0.1.0.exe">Windows</a>、<a href="https://github.com/swensi17/skmate-iptv/releases/download/desktop-0.1.0/SkMate-IPTV-linux-0.1.0.AppImage">Linux</a>。
+电脑版采用相同的界面：频道、节目单、回看和搜索。支持鼠标和键盘，窗口大小可调。下载：<a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-windows.exe">Windows</a>、<a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-linux.AppImage">Linux</a>。
 
 <p align="center"><b>Windows</b></p>
 
@@ -254,8 +254,8 @@ Android TV、Google TV、Fire TV、三星和 LG。频道、节目单和画面同
 | Amazon Fire TV | Fire OS 6 及以上 | [同一 APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
 | 三星智能电视 | Tizen 2.4 及以上（2016 年及以后的型号） | [.wgt](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt) |
 | LG 智能电视 | webOS 1.0 及以上 | [.ipk](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk) |
-| Windows 电脑 | Windows 10 和 11 | [.exe](https://github.com/swensi17/skmate-iptv/releases/download/desktop-0.1.0/SkMate-IPTV-windows-0.1.0.exe) |
-| Linux 电脑 | Ubuntu 24.04、Debian 13、Fedora 40 及以上 | [.AppImage](https://github.com/swensi17/skmate-iptv/releases/download/desktop-0.1.0/SkMate-IPTV-linux-0.1.0.AppImage) |
+| Windows 电脑 | Windows 10 和 11 | [.exe](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-windows.exe) |
+| Linux 电脑 | Ubuntu 24.04、Debian 13、Fedora 40 及以上 | [.AppImage](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-linux.AppImage) |
 | 任何装有 Media Station X 的电视 | Tizen、webOS、Android TV、Apple TV、VIDAA 等 | 地址 `skmate.uz`，[设置说明](../msx/README.en.md) |
 
 三星和 LG 版本：[swensi17/skmate-tv](https://github.com/swensi17/skmate-tv)。动态：[频道 @skmates](https://t.me/skmates)，提问：[群组 @skmatetv](https://t.me/skmatetv)。
