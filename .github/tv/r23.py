@@ -411,14 +411,16 @@ def onair():
     for ch in ('c4','c5'): c.execute('delete from epg_programmes where epgChannelId=? and startMs>?',(ch,now+(1 if ch=='c4' else 100)*60000))
     say('programmes left',[c.execute('select count(*) from epg_programmes where epgChannelId=? and stopMs>?',(x,now)).fetchone()[0] for x in ('c2','c4','c5')]); a=c.execute('select startMs from epg_programmes where epgChannelId=? and startMs<=? and stopMs>?',('c4',now,now)).fetchone(); write(c)
     if not a: ok('on air: the guide has come',False); return
-    want=sh(f'date -d @{a[0]//1000} +%H:%M').lstrip('0'); got={}
+    want=sh(f'date -d @{a[0]//1000} +%H:%M').lstrip('0'); got={}; sides=[]
     for i in range(1,7):
         # each channel's own programme, opened with the right arrow as the viewer does
         start(); key(*[20]*i,wait=1.2); f=focused(); key(22,wait=6); r=still_dump(); t=[x for x in times(r) if x[4].strip()==want and x[2]<300]; say('row',i,f[:40],'on air',want,t,'below',len([x for x in times(r) if t and x[0]>t[0][0] and x[2]==t[0][2]])); shot(f'air-{i}')
+        if t and not re.search(r'\b[56]\b',f[:4]): sides.append((len([x for x in times(r) if x[0]<t[0][0] and x[2]==t[0][2]]),len([x for x in times(r) if x[0]>t[0][0] and x[2]==t[0][2]])))
         if t: got[i]=(t[0][0],re.search(r'(\d+)',f)[1] if re.search(r'(\d+)',f) else '')
-    # channels 4 and 5 have one and four programmes left: their last one stands at the foot, with no empty strip under it
-    usual=[y for y,n in got.values() if n not in ('4','5')]
-    ok('on air: one height on every channel with programmes to come',len(usual)>3 and max(usual)-min(usual)<=12,got); few=[y for y,n in got.values() if n in ('4','5')]; say('few programmes left',few,'usual',usual)
+    # channels 5 and 6 have one and four programmes left: their last one stands at the foot, with no empty strip under it
+    usual=[y for y,n in got.values() if n not in ('5','6')]
+    ok('on air: one height on every channel with programmes to come',len(usual)>3 and max(usual)-min(usual)<=12,got); few=[y for y,n in got.values() if n in ('5','6')]; say('few programmes left',few,'usual',usual)
+    ok('on air: as many rows over it as under it',len(sides)>2 and all(abs(o-u)<=1 for o,u in sides),sides)
 def foot(tag,zoom,walk=60):
     # a list walked to its end: what is free under the last row, and what is hidden of a cut one at the top
     last=None; n=0
