@@ -2042,6 +2042,7 @@
 1	technical	app/src/main/java/tv/own/owntv/ui/stage/StageComponents.kt	switchKnob
 1	technical	app/src/main/java/tv/own/owntv/ui/stage/StageComponents.kt	−
 1	technical	app/src/main/java/tv/own/owntv/ui/stage/StagePopup.kt	$value ›
+1	compiler	app/src/main/java/tv/own/owntv/ui/stage/StagePopup.kt	FunctionNaming
 1	technical	app/src/main/java/tv/own/owntv/ui/stage/StageSidePanel.kt	panelScrim
 1	preference-key	app/src/main/java/tv/own/owntv/ui/theme/ArchiveTagPrefs.kt	archive_tag
 1	preference-key	app/src/main/java/tv/own/owntv/ui/theme/ArchiveTagPrefs.kt	color

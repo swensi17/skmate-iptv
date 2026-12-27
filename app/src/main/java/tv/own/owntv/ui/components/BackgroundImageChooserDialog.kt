@@ -101,8 +101,8 @@ fun RemoteBackgroundDialog(
         width = 980.mpx,
         buttons = {
             NewQrButton(state)
-            tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_cancel), onClick = onDismiss, height = 56.mpx, textSize = 19, modifier = Modifier.focusRequester(firstFocus))
         },
+        back = { tv.own.owntv.ui.stage.StagePopupBack(onDismiss, Modifier.focusRequester(firstFocus)) },
     ) {
         StageCompanionStatus(state)
     }

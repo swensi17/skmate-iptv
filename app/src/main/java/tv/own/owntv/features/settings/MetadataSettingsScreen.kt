@@ -494,10 +494,7 @@ internal fun CompanionKeyDialog(
         width = 980.mpx,
         buttons = {
             tv.own.owntv.ui.components.NewQrButton(state)
-            tv.own.owntv.ui.stage.StageButton(
-                stringResource(R.string.common_cancel), onClick = onDismiss, height = 56.mpx, textSize = 19,
-                modifier = Modifier.focusRequester(closeFocus),
-            )
         },
+        back = { tv.own.owntv.ui.stage.StagePopupBack(onDismiss, Modifier.focusRequester(closeFocus)) },
     ) { tv.own.owntv.ui.components.StageCompanionStatus(state) }
 }
