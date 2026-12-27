@@ -3,6 +3,13 @@
 import http.server, os, subprocess, sys, threading, time, psutil
 from PIL import Image
 sys.stdout.reconfigure(encoding="utf-8")
+if sys.argv[1] == "--no-webview":
+    import ctypes; from PIL import ImageGrab
+    os.makedirs(sys.argv[2], exist_ok=True); p = subprocess.Popen([sys.argv[3]]); u = ctypes.windll.user32; u.FindWindowW.restype = ctypes.c_void_p; end = time.time() + 20
+    while not (h := u.FindWindowW("#32770", "SkMate IPTV")) and time.time() < end and p.poll() is None: time.sleep(.2)
+    time.sleep(1); ImageGrab.grab().save(os.path.join(sys.argv[2], "bez-webview2.png")); code = p.poll()
+    if code is None: p.kill()
+    print("сообщение есть" if h else f"сообщения нет, код {code}"); sys.exit(0 if h else 1)
 out, name, data, clip = [os.path.abspath(sys.argv[1]), sys.argv[2], sys.argv[3], os.path.abspath(sys.argv[4])]; cmd = sys.argv[5:]; os.makedirs(out, exist_ok=True)
 sent = {}; win = os.name == "nt"
 class H(http.server.BaseHTTPRequestHandler):

@@ -133,6 +133,11 @@ jobs:
           $d = "$PWD/zip/SkMate IPTV"; Copy-Item profile-Windows/* "$d/data" -Recurse -Force
           python tools/check-paket.py vyhod zip "$d/data" ui/hd.ts "$d/skmate-iptv.exe"; if ($LASTEXITCODE) { exit 1 }
           if (Test-Path "$env:LOCALAPPDATA/$env:DATA") { Get-ChildItem "$env:LOCALAPPDATA/$env:DATA" -Recurse; throw "версия без установки пишет в профиль" }
+      - name: Zip без WebView2 говорит, чего не хватает
+        if: matrix.file == 'zip' && !cancelled()
+        run: |
+          $env:WEBVIEW2_BROWSER_EXECUTABLE_FOLDER = (New-Item -ItemType Directory pusto).FullName
+          python tools/check-paket.py --no-webview vyhod "$PWD/zip/SkMate IPTV/skmate-iptv.exe"
       - name: Windows без WebView2
         if: matrix.file == 'установщик'
         run: |
