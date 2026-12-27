@@ -32,6 +32,11 @@ for i in range(40): x+=f'<channel id="c{i}"><display-name>{N[i%5]} {i+1}</displa
 for i in range(40):
     for k in range(144): x+=f'<programme start="{f(t0+k*1800)}" stop="{f(t0+k*1800+1800)}" channel="c{i}"><title>{P[(k+i)%4]}</title><desc>Описание передачи, несколько строк текста, чтобы увидеть, как он ложится на узкий экран и не обрезается ли.</desc></programme>'
 open('epg.xml','w').write(x+'</tv>')
+x='<?xml version="1.0" encoding="UTF-8"?><tv>'+''.join(f'<channel id="d{i}"><display-name>Второй {i+1}</display-name></channel>' for i in range(8))
+for i in range(8):
+    for k in range(144): x+=f'<programme start="{f(t0+k*1800)}" stop="{f(t0+k*1800+1800)}" channel="d{i}"><title>Вторая программа</title></programme>'
+open('epg2.xml','w').write(x+'</tv>')
+open('pl2.m3u','w').write(f'#EXTM3U url-tvg="{B}/epg2.xml"\n'+''.join(f'#EXTINF:-1 tvg-id="d{i}" group-title="Вторые",Второй {i+1}\n{B}/s/live.m3u8?d={i}\n' for i in range(8)))
 import json,urllib.parse
 def xt(q):
     a=q.get('action',[''])[0]; cat=lambda p:[{'category_id':str(i),'category_name':f'{p} {i}'} for i in (1,2)]

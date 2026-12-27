@@ -28,25 +28,24 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: mapping, path: app/build/outputs/mapping/x86_64Release/mapping.txt }
   phone:
+    needs: apk
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { p: R, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
-          - { p: R, d: { k: normal, l: ru, t: dark, api: 24, f: 1.0 } }
-          - { p: K, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
-          - { p: K, d: { k: normal, l: ru, t: dark, api: 24, f: 1.0 } }
-          - { p: D, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
+          - { p: G, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
+          - { p: G, d: { k: normal, l: ru, t: dark, api: 24, f: 1.0 } }
+          - { p: P, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
           - { p: T, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
-          - { p: f, d: { k: plain, l: ru, t: dark, api: 24, f: 1.0 } }
+          - { p: K, d: { k: normal, l: ru, t: dark, api: 24, f: 1.0 } }
+          - { p: K, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v7
-      - name: Releases
-        run: |
-          for v in 21 23; do curl -sfL -o f$v.apk "https://github.com/${{ github.repository }}/releases/download/v2.9.$v/SkMate-IPTV-v2.9.$v-x86_64.apk"; done; ls -l *.apk
+      - uses: actions/download-artifact@v7
+        with: { name: apk, path: f, github-token: "${{ github.token }}", run-id: "${{ matrix.d.old || github.run_id }}" }
       - name: Stream
         run: |
           sudo apt-get install -y -q ffmpeg > /dev/null; mkdir -p w/s
@@ -66,7 +65,8 @@ jobs:
         run: |
           boot(){ timeout 400 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; }
           boot; sleep 15; adb root; sleep 5; adb wait-for-device
-          adb shell pm disable-user --user 0 com.google.android.apps.messaging || true; adb shell am force-stop com.google.android.apps.messaging; adb shell input keyevent 4; adb install f23.apk; pip install -q pillow; python3 .github/drive.py ${{ matrix.d.k }} ${{ matrix.d.l }} ${{ matrix.d.t }} ${{ matrix.p }} ${{ matrix.d.f }} ${{ matrix.d.old }}
+          R='${{ matrix.d.rel }}'; if [ -n "$R" ]; then mv f/*.apk new.apk; curl -sfL -o f/r.apk "https://github.com/${{ github.repository }}/releases/download/$R/SkMate-IPTV-$R-x86_64.apk"; fi
+          adb install f/*.apk; pip install -q pillow; python3 .github/drive.py ${{ matrix.d.k }} ${{ matrix.d.l }} ${{ matrix.d.t }} ${{ matrix.p }} ${{ matrix.d.f }} ${{ matrix.d.old }}
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "phone-${{ matrix.d.k }}-${{ matrix.d.l }}-${{ matrix.d.api }}-${{ matrix.p }}${{ matrix.d.old && '-old' }}${{ matrix.d.rel && '-rel' }}", path: "out/*" }

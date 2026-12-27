@@ -8,13 +8,19 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.epg.EpgSource
 import tv.own.owntv.core.epg.EpgSourceStore
+import tv.own.owntv.core.epg.GuideKey
 import tv.own.owntv.core.live.LiveEpgReader
+import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.repository.EpgRepository
 import tv.own.owntv.core.repository.SourceRepository
 import tv.own.owntv.core.sync.work.EpgSyncScheduler
@@ -167,6 +173,45 @@ class EpgSourcesViewModel(
         val playlistIds = if (pid < 0) emptyList() else sourceRepository.observeSources(pid).first().map { it.id }
         val catchup = if (playlistIds.isEmpty()) 0 else channelDao.countCatchup(playlistIds)
         return Triple(channels, programmes, catchup)
+    }
+
+    /** The guide a playlist brings itself, by its addresses. [listed]: those of them on the list, none when it is off. */
+    data class PlaylistGuide(val playlist: SourceEntity, val urls: List<String>, val listed: List<EpgSource>) {
+        val on: Boolean get() = listed.isNotEmpty()
+    }
+
+    /** One entry for every playlist of the profile that names a guide, whether it is on the list or was taken off it. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val playlistGuides: StateFlow<List<PlaylistGuide>> = settings.activeProfileId
+        .flatMapLatest { pid -> if (pid < 0) flowOf(emptyList()) else sourceRepository.observeSources(pid) }
+        .combine(store.sources) { playlists, guides ->
+            playlists.map { playlist ->
+                val urls = epgRepository.guideUrls(playlist)
+                val keys = urls.mapTo(HashSet()) { GuideKey.of(it) }
+                PlaylistGuide(playlist, urls, guides.filter { GuideKey.of(it.url) in keys })
+            }.filter { it.urls.isNotEmpty() }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /**
+     * The guide of [playlist] on or off: off, it leaves the list like any guide removed there and is not attached
+     * again by a refresh; on, it is back on the list and downloaded. The other guides are not touched.
+     */
+    fun setPlaylistGuide(playlist: SourceEntity, on: Boolean) {
+        viewModelScope.launch {
+            val urls = epgRepository.guideUrls(playlist)
+            val keys = urls.mapTo(HashSet()) { GuideKey.of(it) }
+            val listed = store.getAll().filter { GuideKey.of(it.url) in keys }
+            if (on) {
+                val known = listed.mapTo(HashSet()) { GuideKey.of(it.url) }
+                // A portal's own guide is asked for by hand, as when the portal is added.
+                val refresh = if (playlist.type == SourceType.STALKER) EpgRefresh.OFF else EpgRefresh(EpgAutoRefresh.HOURS_24)
+                urls.filterNot { GuideKey.of(it) in known }.forEach { add(playlist.name, it, playlist.userAgent, refresh) }
+            } else {
+                store.mergeDismissed(urls)
+                listed.forEach(::delete)
+            }
+        }
     }
 
     /** Playlists whose own EPG can pre-fill the add form (Xtream xmltv.php / M3U url-tvg). */

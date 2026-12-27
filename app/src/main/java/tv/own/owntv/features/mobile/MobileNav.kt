@@ -15,6 +15,7 @@ internal sealed interface MobileRoute {
     data object AddPlaylist : MobileRoute
     data class EditPlaylist(val source: SourceEntity) : MobileRoute
     data object Gestures : MobileRoute
+    data object Guides : MobileRoute
     data object Recordings : MobileRoute
     data object Search : MobileRoute
 }

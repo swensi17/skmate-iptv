@@ -1,5 +1,5 @@
 """Проход по приложению на телефоне: шаги, касания по тексту (строки берутся из ресурсов), снимки."""
-import subprocess,re,sys,time,glob,os
+import subprocess,re,sys,time,glob,os,json
 import xml.etree.ElementTree as ET
 from PIL import Image
 kind,lang,theme,part=sys.argv[1:5]; FONT=float(sys.argv[5]) if len(sys.argv)>5 else 1.0; OLD=len(sys.argv)>6
@@ -758,8 +758,8 @@ def keys():
             tosett(); tap('@settings_playlists',3); tap('@setup_add_playlist',3)
             if t not in S: print('нет строки',t); continue
             scroll_to(S[t]); tap('@'+t,3); fields(S[t]+w)
-        tosett(); tap('@settings_playlists',3); l=[x for x in rowsof() if x[1][1]>90*D and x[0] not in (S['setup_add_playlist'],S['common_back'])]; print('плейлисты',l[:3])
-        if l: b=l[0][1]; at((b[0]+b[2])/2,(b[1]+b[3])/2,3); shot('k-menu',False); tap('@common_edit',3,must=False); fields('правка плейлиста'+w)
+        tosett(); tap('@settings_playlists',3); l=find('M3U / M3U8')
+        if l: b=l[2]; at((b[0]+b[2])/2,(b[1]+b[3])/2,3); shot('k-menu',False); tap('@common_edit',3,must=False); fields('правка плейлиста'+w)
         tosett(); tap('@more_profile_switch',4); tap('@profiles_add',4); fields('новый профиль'+w); keyboard(); back(); back()
     turn(0)
 def pix():
@@ -799,21 +799,43 @@ def tvmode(m):
     d='/data/data/'+P+'/shared_prefs'; open('dm.xml','w',newline='\n').write(f'<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n    <string name="mode">{m}</string>\n</map>\n')
     sh('am force-stop '+P); subprocess.run(['adb','push','dm.xml','/data/local/tmp/dm.xml'],capture_output=True); sh(f'cp /data/local/tmp/dm.xml {d}/device_mode.xml; chown $(stat -c %u:%g {d}) {d}/device_mode.xml; chmod 660 {d}/device_mode.xml; restorecon {d}/device_mode.xml'); turn(1); launch(); time.sleep(14)
 def tvtouch():
-    """Вид для телевизора на сенсорном экране (его выбирают вручную или он достаётся устройству, которое не назвалось телефоном)."""
-    tvmode('TV'); shot('tv-home',False); print('ТВ',[(x[0],x[1]) for x in rowsof()][:60],flush=True)
-    seen_=set(); q=[x[0] for x in rowsof()]
-    for l in q[:26]:
-        if l in seen_: continue
-        seen_.add(l); f=[x for x in rowsof() if x[0]==l]
-        if not f: continue
-        b=f[0][1]; a=grab(); at((b[0]+b[2])/2,(b[1]+b[3])/2,3); s=same(a,grab()); shot('tv-'+re.sub(r'\W','',l)[:12],False); e=[x for x in nodes() if x[3].endswith('EditText')]
-        print('ТВ КАСАНИЕ',l[:30],'без ответа' if s else 'ответ','полей',len(e),words()[:120],flush=True)
-        for y in e[:2]:
-            b=y[2]; at((b[0]+b[2])/2,(b[1]+b[3])/2,2); i=ime(); print('ТВ ПОЛЕ',l[:20],b,'клавиатура',i,flush=True); note('вид тв, поле: '+l[:20],i); keyboard()
+    """Вид для телевизора на сенсорном экране: поля открываются пальцем, из каждой страницы настроек есть «Назад»."""
+    tvmode('TV'); turn(1); time.sleep(3); t=[x for x in rowsof() if x[0]=='Больше не напоминать']
+    if t: b=t[0][1]; at((b[0]+b[2])/2,(b[1]+b[3])/2,3)
+    shot('tv-home',False); print('ТВ',size(),[(x[0],x[1][:2]) for x in rowsof()][:40],flush=True); desc=[(x[1],x[2]) for x in nodes() if x[1]]; print('подписи',desc[:30],flush=True)
+    def press(name,wait=3):
+        f=[x for x in rowsof() if x[0]==name] or [(x[0] or x[1],x[2]) for x in nodes() if name in (x[0],x[1])]
+        if not f: print('ТВ нет',name,flush=True); return False
+        b=f[0][1]; at((b[0]+b[2])/2,(b[1]+b[3])/2,wait); return True
+    def field(where):
+        E=[x for x in nodes() if x[3].endswith('EditText') and x[2][2]-x[2][0]>60 and x[2][0]>=0]
+        for k,y in enumerate(E[:4]):
+            for how,X in (('слева',.1),('справа',.8)):
+                e=[x for x in nodes() if x[3].endswith('EditText') and x[2][2]-x[2][0]>60]
+                if len(e)<=k: break
+                b=e[k][2]; at(b[0]+(b[2]-b[0])*X,(b[1]+b[3])/2,2.5); i=ime(); note(f'вид тв, {where}, поле {k+1}, {how}: клавиатура',i,str(b)); shot('tv-ime',False) if k==0 else None
+                if i: sh('input text ab'); time.sleep(1); v=[x[0] for x in nodes() if x[3].endswith('EditText')]; note(f'вид тв, {where}, поле {k+1}: буквы доходят',any('ab' in t for t in v),str(v)[:80]); [sh('input keyevent 67') for _ in range(2)]
+                keyboard(); time.sleep(1)
+        return len(E)
+    press(S['common_nav_search']); shot('tv-search',False); print('поиск',words()); note('вид тв: поле поиска есть',field('поиск')>0)
+    for gest_ in (False,True):
+        if gest_: gestural(); turn(1)
         for _ in range(4):
-            if [x for x in rowsof() if x[0]==q[1]] and not ime(): break
-            key(4)
-            if not front(): print('ТВ вышли'); launch(); time.sleep(6); break
+            if any(x[0]==S['settings_playlists'] or x[0]==S['common_nav_settings'] for x in rowsof()): break
+            back()
+        home(); press(S['common_nav_settings']); shot('tv-settings',False); top_=[x[0] for x in rowsof()]; print('ТВ настройки',top_,flush=True)
+        done=set()
+        for n in range(26 if not gest_ else 8):
+            vis=[x for x in rowsof() if x[0] not in done and x[1][3]-x[1][1]>30 and x[1][0]>size()[0]*.05]
+            if not vis: break
+            l,b=vis[0]; done.add(l); was=[x[0] for x in rowsof()]; g=grab(); at((b[0]+b[2])/2,(b[1]+b[3])/2,2.5); now=[x[0] for x in rowsof()]; s_=same(g,grab()); print('ТВ КАСАНИЕ',l[:34],'без ответа' if s_ else ('открыло' if now!=was else 'переключило'),'полей',len([x for x in nodes() if x[3].endswith('EditText')]),flush=True); shot('tv-'+re.sub(r'\W','',l)[:12],False)
+            if s_ : notes.append('вид тв, касание без ответа: '+l[:34])
+            if now==was: continue
+            field(l[:20]); back(); after=[x[0] for x in rowsof()]
+            if not front(): note('вид тв, «Назад» из: '+l[:30],False,'закрыло приложение'); launch(); time.sleep(6); press(S['common_nav_settings']); continue
+            if not set(was)&set(after): back(); after=[x[0] for x in rowsof()]
+            note('вид тв, «Назад» из: '+l[:30],len(set(was)&set(after))>=min(3,len(set(was))),str(after)[:120])
+        back(); time.sleep(1); note('вид тв, «Назад» закрыл настройки',front() and not all(t in [x[0] for x in rowsof()] for t in top_[2:5]),words()[:80]); shot('tv-left',False)
 def filmsspeed():
     """Прокрутка фильмов: 2.9.21 и 2.9.23 по очереди, большой список с постерами и маленький, как в прошлый раз."""
     importing('http://10.0.2.2:8000/films.m3u',240); time.sleep(20); w,h=size(); mid=w//2; R={}
@@ -839,8 +861,44 @@ def filmsspeed():
     for k,v in R.items():
         for i,n in ((1,'среднее'),(2,'p50'),(3,'p90')): s=sorted(x[i] for x in v); print('ИТОГ',k,n,'середина',s[len(s)//2],'от',s[0],'до',s[-1],'замеров',len(s),flush=True)
     alive('films')
-X={'K':keys,'D':dead,'T':tvtouch,'R':filmsspeed,'o':chosen,'w':nonet,'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
-for f in ((closed,first,engine,fresh) if part=='l' else (first,X[part]) if part in X else (first,pageswipes) if part=='q' else (first,cards) if part=='n' else (first,backs2) if part=='m' else (first,backs) if part=='k' else (first,gest) if part=='g' else (first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
+def epgstore():
+    """Список телегидов и убранные из него: то, что хранит приложение."""
+    raw=subprocess.run(['adb','shell','cat /data/data/'+P+'/files/datastore/owntv_epg_sources.preferences_pb'],capture_output=True).stdout.decode('utf8','replace')
+    i=raw.find('dismissed'); l=re.search(r'\[\{.*?\}\]',raw,re.S); l=l[0].replace('\\/','/') if l else ''
+    try: L=[x['url'] for x in json.loads(l)]
+    except Exception: L=re.findall(r'https?://[^"]+',l)
+    return L,raw.replace('\\/','/')
+def listed(u): return any(u in x for x in epgstore()[0])
+def guidepage(): tosett(); tap('@mobile_guide',4)
+def switch(name,n=0):
+    """Нажать на строку с выключателем телегида."""
+    x=[y for y in nodes() if y[0]==name]
+    if not x: note('строка телегида есть: '+name,False,words()); return
+    b=x[min(n,len(x)-1)][2]; at((b[0]+b[2])/2,(b[1]+b[3])/2,3)
+def onair():
+    """Программы в списке каналов обоих плейлистов."""
+    home(); [key(4) for _ in range(5) if not has('@common_nav_settings')]; tap('@search_channels',3,must=False); chip('Общие'); time.sleep(4); a=[x[0] for x in nodes()]; p=['Новости','Очень длинное название передачи','Матч дня','Осенний марафон']
+    one=any(any(q in t for q in p) for t in a); shot('g-one',False); chip('Вторые'); time.sleep(4); two=any('Вторая программа' in x[0] for x in nodes()); shot('g-two',False); print('программы на экране: первый',one,'второй',two,flush=True); return one,two
+def guides_():
+    """Телегид из плейлиста: выключение и включение, второй плейлист и готовый телегид не затронуты, перезапуск и обновление."""
+    N1='Perviy'; N2='Vtoroy'
+    tosett(); tap('@settings_playlists',3); b=find('M3U / M3U8')[2]; at((b[0]+b[2])/2,(b[1]+b[3])/2,3); tap('@common_edit',3); edit(1,N1); keyboard(); shot('g-edit',False); note('в правке плейлиста есть «Телегид из плейлиста»',(scroll_to(S['mobile_guide_playlist']),has('@mobile_guide_playlist'))[1],words()); shot('g-edit-row',False); scroll_to(S['common_save']); tap('@common_save',4)
+    tosett(); tap('@settings_playlists',3); tap('@setup_add_playlist',3); tap('@mobile_playlist_link',3); edit(0,'http://10.0.2.2:8000/pl2.m3u'); keyboard(); edit(1,N2); keyboard(); scroll_to(S['setup_start_import']); tap('@setup_start_import',25); tap('@setup_continue',4,must=False); time.sleep(15)
+    print('список',epgstore()[0],flush=True); r=onair(); note('до выключения программы у обоих',r==(True,True),str(r))
+    guidepage(); shot('g-page'); print('страница',[x[0] for x in seen()],flush=True); note('оба плейлиста на странице',find1(N1) and find1(N2)); scroll_to('TV Team'); switch('TV Team'); time.sleep(3); note('готовый телегид добавлен',listed('tvteam'),str(epgstore()[0])); shot('g-page2',False)
+    guidepage(); switch(N1); t=until(lambda: not listed('/epg.xml'),60); note('выключен: телегид первого ушёл из списка',t is not None,str(epgstore()[0])); note('телегид второго и добавленный остались',listed('epg2.xml') and listed('tvteam')); shot('g-off',False)
+    r=onair(); note('выключен: у первого программы нет, у второго есть',r==(False,True),str(r))
+    sh('am force-stop '+P); launch(); time.sleep(25); note('после перезапуска выбор держится',not listed('/epg.xml') and listed('epg2.xml'),str(epgstore()[0])); r=onair(); note('после перезапуска программы те же',r==(False,True),str(r))
+    tosett(); tap('@settings_playlists',3); tap(N1,3); tap('@settings_refresh_now',30); note('после обновления плейлиста выбор держится',not listed('/epg.xml') and listed('epg2.xml'),str(epgstore()[0])); r=onair(); note('после обновления программы те же',r==(False,True),str(r))
+    tosett(); tap('@settings_playlists',3); tap(N1,3); tap('@common_edit',3); scroll_to(S['mobile_guide_playlist']); shot('g-edit-off',False); switch(S['mobile_guide_playlist']); t=until(lambda: listed('/epg.xml'),40); note('включён из правки плейлиста',t is not None,str(epgstore()[0])); time.sleep(15); [key(4) for _ in range(3) if not has('@common_nav_settings')]
+    r=onair(); note('включён: программы вернулись',r==(True,True),str(r)); guidepage(); switch(N2); until(lambda: not listed('epg2.xml'),60); r=onair(); note('выключен второй: первый не затронут',r==(True,False),str(r)); turn(1); guidepage(); shot('g-land'); turn(0); alive('guides')
+def livechoice():
+    """Пункт «Плеер эфира»: состояние VLC, выбор держится после перезапуска, канал идёт в выбранном."""
+    K='settings_live_player_choice'; print('сначала',row(K),vlcfile(),flush=True); shot('p-first',False); github(True); t=arrive(480); note('VLC скачался',t is not None,str(t)); print('после прихода',row(K),flush=True); shot('p-ready',False)
+    tap('@'+K,3); shot('p-sheet',False); print('варианты',[x[0] for x in rowsof()][-6:],flush=True); tap('VLC',3); v=row(K); note('выбран VLC',v is not None and v.startswith('VLC'),str(v)); sh('am force-stop '+P+'; logcat -c'); launch(); time.sleep(12); v=row(K); note('после перезапуска VLC',v is not None and v.startswith('VLC'),str(v))
+    home(); tap('@search_channels',3,must=False); chip('Общие'); tap('Матч ТВ 3',10); t=until(moving,30); note('канал играет в VLC',t is not None and not logs('system player: opening'),str(logs('system player: opening|first frame after|would not load')[-3:])); shot('p-play',False); alive('livechoice')
+X={'G':guides_,'P':livechoice,'K':keys,'D':dead,'T':tvtouch,'R':filmsspeed,'o':chosen,'w':nonet,'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
+for f in ((closed,first,engine,fresh) if part=='l' else (closed,first,livechoice) if part=='P' else (first,X[part]) if part in X else (first,pageswipes) if part=='q' else (first,cards) if part=='n' else (first,backs2) if part=='m' else (first,backs) if part=='k' else (first,gest) if part=='g' else (first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
 open('out/vibr.txt','w').write(sh('dumpsys vibrator_manager') or sh('dumpsys vibrator'))
 crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); open('out/crash.txt','w').write(crash)
 log=subprocess.run(['adb','logcat','-d'],capture_output=True).stdout.decode('utf8','replace'); open('out/log.txt','w').write('\n'.join([l for l in log.splitlines() if re.search('AndroidRuntime|ANR in|FATAL|OwnTV|skmate|SyncManager|ImportFinalizer|SQLite',l) and 'OwnTVHome' not in l][-9000:]))

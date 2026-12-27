@@ -89,7 +89,7 @@ private fun LivePlayerRow() {
     var open by remember { mutableStateOf(false) }
     val state = vlcState()
     val title = stringResource(R.string.settings_live_player_choice)
-    val name = @Composable { it: LivePlayerChoice, with: String? -> listOfNotNull(stringResource(channelPlayerLabel(it)), with).joinToString("\n") }
+    val name = @Composable { of: LivePlayerChoice, more: String? -> listOfNotNull(stringResource(channelPlayerLabel(of)), more).joinToString("\n") }
     MobileRow(title, { open = true }, line = name(choice, state.takeIf { choice != LivePlayerChoice.SYSTEM }), icon = OwnTVIcon.LIVE_TV) { MobileChevron() }
     if (open) {
         val options = LivePlayerChoice.entries.map { it to name(it, state.takeIf { _ -> it == LivePlayerChoice.VLC }) }
