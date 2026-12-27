@@ -152,6 +152,24 @@ else:
     def state(): return ""
     def grab(name): subprocess.run(["import", "-window", hwnd(), name], timeout=30)
 
+def whole(name):
+    """Весь экран машины проверки: видны и окна поверх программы. На обычном компьютере не снимаем."""
+    if not os.environ.get("GITHUB_ACTIONS"): return
+    f = os.path.join(out, f"{len(shots):02}-{name}.png"); shots.append(name)
+    if WIN:
+        from PIL import ImageGrab
+        ImageGrab.grab().save(f)
+    else: subprocess.run(["import", "-window", "root", f], timeout=30)
+def asks():
+    """Вопросы WebView2 поверх окна: маленькие видимые окна его процессов."""
+    if not WIN: return []
+    kids, found = {q.pid for q in app.children(recursive=True)}, []
+    @ctypes.WINFUNCTYPE(w.BOOL, w.HWND, w.LPARAM)
+    def each(h, _):
+        q = w.DWORD(); u.GetWindowThreadProcessId(h, ctypes.byref(q)); r = w.RECT(); u.GetWindowRect(h, ctypes.byref(r))
+        if q.value in kids and u.IsWindowVisible(h) and 40 < r.right - r.left < 600: found.append((r.left, r.top, r.right, r.bottom))
+        return True
+    u.EnumWindows(each, 0); return found
 def shot(name, wait=.7):
     time.sleep(wait); grab(os.path.join(out, f"{len(shots):02}-{name}.png")); shots.append(name)
 def click(sel, text="", n=1, times=1):
@@ -293,6 +311,18 @@ try:
         say(bool(click('[data-focus="terms-decline"]')), "нажато «Отказаться и выйти»")
         try: app.wait(10); say(True, "отказ закрывает программу")
         except psutil.TimeoutExpired: say(False, "отказ закрывает программу"); [q.kill() for q in app.children(recursive=True) + [app]]
+        clean(); clipboard("пароль"); start(state=size); end = time.time() + 40
+        while time.time() < end and not js("!!T.where('[data-focus=\"sw-paste\"]')"):
+            for i in ("terms-accept", "sw-go", "sw-kind-m3u", "sw-card-type", "sw-card-profile", "sw-next"):
+                p = js(f"T.where('[data-focus=\"{i}\"]')")
+                if p: move(*p); button(); time.sleep(.6); break
+        time.sleep(1.5); whole("master-ves-ekran"); say(not asks(), "мастер открыт без вопроса о буфере")
+        click('[data-focus="sw-paste"]'); say(bool(until(f"document.body.innerText.includes({json.dumps('В буфере обмена нет ссылки')})", 6)), "без ссылки в буфере подпись"); whole("bufer-bez-ssylki")
+        clipboard(B + "/pl.m3u"); click('[data-focus="sw-paste"]'); say(bool(until(f"[...document.querySelectorAll('input')].some((e) => e.value === {json.dumps(B + '/pl.m3u')}) || document.body.innerText.includes({json.dumps(B + '/pl.m3u')})", 6)), "нажатие вставляет ссылку из буфера"); whole("bufer-ssylka"); say(not asks(), "после нажатия вопроса нет")
+        time.sleep(8); js("window.clipGot = 'ждёт ответа'; navigator.clipboard.readText().then(() => { clipGot = 'прочитано'; }, () => { clipGot = 'отказ'; }); 1"); time.sleep(2.5); got = js("window.clipGot")
+        if WIN: say(got != "прочитано", "без нажатия буфер молча не читается", f"{got}, вопросов {len(asks())}"); whole("bufer-bez-nazhatiya")
+        else: print("буфер без нажатия:", got)
+        stop()
         start(state={"x": 9000, "y": 5000, "w": 1100, "h": 640}); X = client(); say(X[0] < 1900 and X[1] < 1000, "окно с отключённого монитора вернулось", str(X)); stop()
     else:
         big = part.endswith("1080")

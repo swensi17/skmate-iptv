@@ -132,6 +132,8 @@ pub fn open(app: &AppHandle, paths: &Paths, bridge: &str) -> tauri::Result<Webvi
         .build()?;
     let file: PathBuf = paths.data.join("window.json");
     let old = read(&file);
+    #[cfg(windows)]
+    allow_paste(&window);
     place(&window, old);
     window.show()?;
     let _ = window.set_focus();
@@ -142,6 +144,53 @@ pub fn open(app: &AppHandle, paths: &Paths, bridge: &str) -> tauri::Result<Webvi
         _ => {}
     });
     Ok(window)
+}
+
+/// Читать буфер обмена можно без вопроса, если просит страница самой программы и только что нажал человек.
+#[cfg(any(windows, test))]
+fn paste_allowed(from: &str, clipboard: bool, by_person: bool) -> bool {
+    const OWN: &str = "http://tauri.localhost";
+    let own = from.strip_prefix(OWN).is_some_and(|rest| rest.is_empty() || rest.starts_with('/'));
+    own && clipboard && by_person
+}
+
+/// На остальные просьбы WebView2 отвечает как обычно. Не вышло подписаться: останется вопрос системы.
+#[cfg(windows)]
+fn allow_paste(window: &WebviewWindow) {
+    use webview2_com::{
+        CoTaskMemPWSTR,
+        Microsoft::Web::WebView2::Win32::{
+            COREWEBVIEW2_PERMISSION_KIND, COREWEBVIEW2_PERMISSION_KIND_CLIPBOARD_READ, COREWEBVIEW2_PERMISSION_STATE_ALLOW,
+            ICoreWebView2PermissionRequestedEventArgs3,
+        },
+        PermissionRequestedEventHandler, take_pwstr,
+    };
+    use windows_core::{BOOL, Interface};
+    let _ = window.with_webview(|w| {
+        let answer = PermissionRequestedEventHandler::create(Box::new(|_, args| {
+            let Some(args) = args else { return Ok(()) };
+            let mut from = CoTaskMemPWSTR::default().take();
+            let (mut kind, mut by_person) = (COREWEBVIEW2_PERMISSION_KIND::default(), BOOL::default());
+            unsafe {
+                args.Uri(&mut from)?;
+                args.PermissionKind(&mut kind)?;
+                args.IsUserInitiated(&mut by_person)?;
+            }
+            let clipboard = kind == COREWEBVIEW2_PERMISSION_KIND_CLIPBOARD_READ;
+            if paste_allowed(&take_pwstr(from), clipboard, by_person.as_bool()) {
+                // Ответ на один раз: сохранённый разрешил бы читать буфер и без нажатия. Старый WebView2 так не умеет,
+                // там вопрос задаст он сам.
+                let Ok(once) = args.cast::<ICoreWebView2PermissionRequestedEventArgs3>() else { return Ok(()) };
+                unsafe {
+                    once.SetSavesInProfile(false)?;
+                    args.SetState(COREWEBVIEW2_PERMISSION_STATE_ALLOW)?;
+                }
+            }
+            Ok(())
+        }));
+        let mut token = 0;
+        let _ = unsafe { w.controller().CoreWebView2().and_then(|v| v.add_PermissionRequested(&answer, &mut token)) };
+    });
 }
 
 #[tauri::command]
@@ -186,6 +235,16 @@ mod tests {
         assert!(k.reachable(&[SCREEN, Area { x: 1920, y: 0, w: 1920, h: 1040 }]));
         assert!(!Kept { y: -400, x: 0, ..k }.reachable(&[SCREEN]));
         assert!(Kept { x: -8, y: 0, ..k }.reachable(&[SCREEN]));
+    }
+
+    #[test]
+    fn only_the_app_reads_the_clipboard_and_only_after_a_press() {
+        assert!(paste_allowed("http://tauri.localhost", true, true));
+        assert!(paste_allowed("http://tauri.localhost/", true, true));
+        assert!(!paste_allowed("http://tauri.localhost/", true, false));
+        assert!(!paste_allowed("http://tauri.localhost/", false, true));
+        assert!(!paste_allowed("http://tauri.localhost.example.com/", true, true));
+        assert!(!paste_allowed("https://example.com/", true, true));
     }
 
     #[test]
