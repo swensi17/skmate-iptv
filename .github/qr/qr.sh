@@ -43,18 +43,18 @@ adb logcat -G 16M; adb logcat -c; start; sleep 8
 # Первый запуск: условия, язык, масштаб, профиль, потом карточки способов
 first(){ for i in $(seq 16); do dump > u.txt; grep -qE 'Через телефон' u.txt && { tap 'Через телефон'; return 0; }
   for b in '^Принять' '^Начать' '^Создать профиль' '^Новый профиль' '^Продолжить' '^Добавить плейлист'; do grep -qE "$b" u.txt && { tap "$b"; break; }; done; sleep 1; done; no "нет карточки телефона"; shot no-card; }
-first; until_ lan-window 'тому же Wi-Fi' 15 || { adb logcat -d | grep -iE "Lan|Companion|AndroidRuntime" | tail -40; exit 1; }; qr && ok "QR прочитан" || no "QR не читается"
+first; OCR=1; sleep 2; until_ lan-window 'откройте адрес' 15 || { adb logcat -d | grep -iE "Lan|Companion|AndroidRuntime" | tail -40; exit 1; }; qr && ok "QR прочитан" || no "QR не читается"
 echo "$URL" | grep -qE '^http://(10|192\.168|172)\.[0-9.]+:[0-9]+/#[A-Za-z0-9_-]{43}$' && ok "в QR адрес в сети и ключ" || no "в QR не то"
 way; listens; listens | grep -qE '(0\.0\.0\.0|:::|127\.0\.0\.1)[:.]?8089' && no "слушает не только домашний адрес" || ok "слушает только домашний адрес"
 is "страница" "$(code http://$HP/)" 200; curl -s http://$HP/ | grep -qE '(src|href)="?http|@import|url\(http' && no "страница грузит чужое" || ok "страница сама по себе"
 is "чужой Host" "$(code -H 'Host: evil.example' http://$HP/)" 403; is "чужой Origin" "$(code -X POST -H 'Origin: https://evil.example' http://$HP/send -d '{}')" 403
 is "чужой ключ" "$(code -X POST -H 'X-Skmate-Key: AAAAAAAAAAAAAAAAAAAAAA' http://$HP/send -d '{}')" 403
 OLD=$KEY; adb shell input keyevent 3; sleep 4; shut "когда приложение свёрнуто"
-start; until_ lan-again 'тому же Wi-Fi' 10; qr; way; [ -n "$KEY" ] && [ "$KEY" != "$OLD" ] && ok "после возврата новый ключ" || no "ключ прежний"
-tap 'другой сети|another network'; until_ no-service 'не отвечает' 15; shut "при другом способе"
-tap 'той же сети|same network'; until_ lan-back 'тому же Wi-Fi' 10; qr; way
+start; until_ lan-again 'откройте адрес' 10; qr; way; [ -n "$KEY" ] && [ "$KEY" != "$OLD" ] && ok "после возврата новый ключ" || no "ключ прежний"
+shot lan-full; tap 'другой сети'; until_ no-service 'не отвечает' 15; shut "при другом способе"
+tap 'той же сети'; until_ lan-back 'откройте адрес' 10; qr; way
 node .github/qr/phone.mjs m3u "$URL" out/add && ok "телефон отправил" || no "телефон не отправил"
-until_ form-filled '10\.0\.2\.2:8000' 10
+OCR=0; until_ form-filled '10\.0\.2\.2:8000' 10
 sleep 1; shut "после отправки"; SECRETS="$OLD $KEY parol1"
 # Дальше нужен плейлист: открыт только он, на раннере
 adb shell 'iptables -I OUTPUT -p tcp -d 10.0.2.2 --dport 8000 -j ACCEPT'
@@ -65,19 +65,19 @@ page(){ local re=$1; for t in 1 2 3; do OCR=1; dump > u.txt; grep -qE "$re" u.tx
   for i in $(seq 10); do dump > u.txt; grep -qE "$re" u.txt && { shot backup-page; tap "$re"; return 0; }; if grep -qE 'на этом ТВ|копии ещ' u.txt; then sleep 2; elif grep -qE 'Резервн' u.txt; then tap 'Резервн'; else k 20 20 20; fi; done
   shot settings; adb shell am force-stop $P; start; sleep 8; done; no "нет страницы копии"; }
 # Сохранить копию на телефон
-page 'Отправить копию'; for i in $(seq 8); do dump > u.txt; grep -qE 'Загрузка на|PIN в брау' u.txt && break; grep -qE 'Подготовить без' u.txt && tap 'Подготовить без' || low 'Продолжить'; shot save-step; sleep 1; done
-until_ save-window 'PIN в брау|Загрузка на' 20; qr && ok "QR копии" || no "QR копии не читается"; way; SECRETS="$SECRETS $KEY"
+page 'Отправить копию'; for i in $(seq 8); do dump > u.txt; grep -qE 'Загрузка на|введите PIN' u.txt && break; grep -qE 'Подготовить без' u.txt && tap 'Подготовить без' || low 'Продолжить'; shot save-step; sleep 1; done
+until_ save-window 'введите PIN|Загрузка на' 20; qr && ok "QR копии" || no "QR копии не читается"; way; SECRETS="$SECRETS $KEY"
 is "копия без ключа" "$(code -X POST http://$HP/take)" 403
 node .github/qr/phone.mjs take "$URL" out/save copy.own && ok "копия скачана" || no "копия не скачана"
 tap 'Готово|Done'; sleep 2; shut "после сохранения"
 # Восстановить её же с телефона, сначала подбирая PIN
-page 'Восстановить с'; until_ restore-window 'PIN в брау|Восстановление с' 20; qr && ok "QR восстановления" || no "QR восстановления не читается"; way; SECRETS="$SECRETS $KEY"
+page 'Восстановить с'; until_ restore-window 'введите PIN|Восстановление с' 20; qr && ok "QR восстановления" || no "QR восстановления не читается"; way; SECRETS="$SECRETS $KEY"
 SEEN=$(tr -d ' ' < u.txt | grep -oE '^[0-9]{6}$' | head -1); PIN=; for i in 1 2 3 4 5; do adb shell rm -f /sdcard/p.xml; adb shell uiautomator dump /sdcard/p.xml >/dev/null 2>&1; PIN=$(adb exec-out cat /sdcard/p.xml 2>/dev/null | grep -oE 'text="[0-9]{6}"' | grep -oE '[0-9]{6}' | head -1); [ -n "$PIN" ] && break; sleep 1; done
 [ -n "$PIN" ] && echo "  PIN из дерева окна, на снимке $([ "$PIN" = "$SEEN" ] && echo тот же || echo прочитан иначе)" || { echo "  PIN только со снимка"; PIN=$SEEN; }
 echo "  PIN виден: ${#PIN}"; is "верный PIN" "$(code -X POST http://$HP/pin -d "{\"pin\":\"$PIN\"}")" 200
 W=$([ "$PIN" = 000000 ] && echo 111111 || echo 000000); for i in 1 2 3 4; do is "неверный PIN $i" "$(code -X POST http://$HP/pin -d "{\"pin\":\"$W\"}")" 403; done
 is "пятая ошибка" "$(code -X POST http://$HP/pin -d "{\"pin\":\"$W\"}")" 429; is "верный PIN после блокировки" "$(code -X POST http://$HP/pin -d "{\"pin\":\"$PIN\"}")" 429
-sleep 1; dump > u.txt; grep -qE 'PIN в брау' u.txt && no "PIN остался на экране" || ok "PIN убран с экрана"; shot pin-locked
+sleep 1; dump > u.txt; grep -qE 'введите PIN' u.txt && no "PIN остался на экране" || ok "PIN убран с экрана"; shot pin-locked
 node .github/qr/phone.mjs restore "$URL" out/restore copy.own && ok "копия отправлена" || no "копия не отправлена"
 until_ what-restore 'Что восстановить' 15; shut "после восстановления"
 low 'Восстановить'; until_ restored 'Восстановлено' 20; adb shell pidof $P >/dev/null || no "нет процесса"
