@@ -175,7 +175,7 @@ def off():
         got={}; m=len(srv()); start(); time.sleep(8); o=[int(l.split(' ')[1]) for l in opens(m)]; got['start']={'Б' if x>=100 else 'А' for x in o[:1]}
         key(23,wait=4); t=texts(snap(f'off-{tag}-player')); got['player']=letters(t); key(4,wait=2); key(4,wait=3)
         store(f'startup_mode_{me}','HOME'); start(); key(*[21]*4,wait=1.2); got['menu']=letters(texts(snap(f'off-{tag}-menu')))
-        start(); got['history']=letters(' '.join(seen(12))) if category('История') else {'?'}; snap(f'off-{tag}-history')
+        start(); got['history']=letters(' '.join(seen(12))) if category('Недавно просмотренные') else {'?'}; snap(f'off-{tag}-history')
         for p in range(5): start(); away(p); t=texts(snap(f'off-{tag}-place{p}')); got[f'place{p}']=letters(t) if not re.search('Все каналы',t) else set()
         store(f'startup_mode_{me}','LAST_CHANNEL'); say('SEEN',tag,{k:''.join(sorted(v)) for k,v in got.items()}); return got
     def row(): goto(SET); key(*[19]*15,wait=.3); to('^Плейлисты и EPG','^Плейлисты','^Плейлист Б'); key(23,wait=3); return texts(snap('off-row'))
