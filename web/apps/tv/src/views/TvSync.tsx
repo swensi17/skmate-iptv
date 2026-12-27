@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { Button, focusFirst, Popup, Toggle, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { buildBackup, parseBackup, restoreBackup, type Backup } from "../state/backup";
-import { patiently, relayCode, relaySend, relayWaitRaw, type RelayCode } from "../state/phoneRelay";
+import { patiently, relayCode, relaySend, relayWaitRaw, type RelayCode, untilCode } from "../state/phoneRelay";
+import { leaveWay } from "../state/ways";
 import { FormRow } from "./AddSource";
 import { CodeCard } from "./CodeCard";
 import { InlineField } from "./InlineField";
@@ -75,11 +76,16 @@ function Host({ onClose }: { onClose: () => void }) {
     void (async () => {
       try {
         for (;;) {
-          const c = await relayCode();
-          if (!live) return;
+          const c = await untilCode(() => relayCode(), () => live, () => setFailed(true));
+          if (!live || !c) return;
+          setFailed(false);
           setCode(c);
           for (;;) {
-            const got = await patiently(() => relayWaitRaw(c), () => live);
+            let got: Awaited<ReturnType<typeof relayWaitRaw>>;
+            try { got = await patiently(() => relayWaitRaw(c), () => live); } catch (e) {
+              if (!live || !leaveWay(c.way, false)) throw e;
+              break; // this server fell silent: a code of another
+            }
             if (!live) return;
             if (got === "gone") break;
             if (!got) continue;

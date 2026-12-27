@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addPlaylist, canonicalMac, isStalker, nameFromUrl, nextActive, normalizeUrl, playlistFromSearch, removePlaylist, stalkerSource, updatePlaylist, ALL_PLAYLISTS, joinPlaylists } from "./playlists";
+import { addPlaylist, canonicalMac, isStalker, nameFromUrl, nextActive, normalizeUrl, playlistFromSearch, removePlaylist, stalkerSource, updatePlaylist, ALL_PLAYLISTS, joinPlaylists, splitLists } from "./playlists";
 import { channelKey, toggle } from "./favorites";
 import { fetchPlaylist, looksLikeM3U, PlaylistError } from "./fetchPlaylist";
 
@@ -131,5 +131,20 @@ describe("All playlists", () => {
   it("joins the channels in order, with no two ids alike", () => {
     const all = joinPlaylists([{ playlist: "1", channels: [{ id: "x" }] }, { playlist: "2", channels: [{ id: "x" }, { id: "y" }] }]);
     expect(all.map((c) => c.id)).toEqual(["x@1", "x@2", "y@2"]);
+  });
+});
+
+describe("playlists of films", () => {
+  const live = { id: "1", name: "A", url: "http://a.example/1" }, film = { id: "2", name: "B", url: "http://a.example/2", kind: "movies" as const };
+  it("are never the one whose channels are open, unless there is nothing else", () => {
+    expect(nextActive([live, film], "2")).toBe("1");
+    expect(nextActive([live, film], ALL_PLAYLISTS)).toBe("1");
+    expect(nextActive([film], "2")).toBe("2");
+    expect(splitLists([live, film])).toEqual({ live: [live], films: [film] });
+    expect(splitLists([film])).toEqual({ live: [film], films: [] });
+  });
+  it("an account has its own films: it stays a playlist of channels", () => {
+    const xt = { id: "3", name: "X", url: "http://h.example/get.php?username=u&password=p", kind: "movies" as const };
+    expect(splitLists([live, xt]).films).toEqual([]);
   });
 });

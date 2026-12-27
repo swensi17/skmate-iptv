@@ -9,7 +9,10 @@ describe("a frozen picture", () => {
 
 describe("a channel that gave up", () => {
   it("is tried soon twice, then every 20 s", () => {
-    expect([0, 1, 2, 14].map(reviveWait)).toEqual([3_000, 8_000, 20_000, 20_000]);
+    expect([0, 1, 2, 14].map((n) => reviveWait(n))).toEqual([3_000, 8_000, 20_000, 20_000]);
+  });
+  it("is asked for more rarely where the server refused it", () => {
+    expect([0, 1, 2, 14].map((n) => reviveWait(n, true))).toEqual([8_000, 30_000, 30_000, 30_000]);
   });
 });
 

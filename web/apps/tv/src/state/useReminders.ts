@@ -42,6 +42,8 @@ export function useReminders() {
     due: dueNow,
     add: (r: Reminder) => update(addReminder(list, r, Date.now())),
     remove: (p: Pick<Reminder, "channel" | "start">) => update(removeReminder(list, p)),
+    /** A playlist was deleted: its reminders go with it. */
+    forget: (playlist: string) => { if (list.some((r) => r.of === playlist)) update(list.filter((r) => r.of !== playlist)); },
     has: (channel: string, start: number) => list.some((r) => r.channel === channel && r.start === start),
   };
 }

@@ -95,7 +95,8 @@ export function guardedOpener(open: (url: string, init?: RequestInit) => Promise
       }, lookMs);
       job.then((v) => { clearInterval(timer); ok(v); }, (e) => { clearInterval(timer); no(e); });
     });
-    const res = await within(open(url, { signal: ctl.signal }), stallMs);
+    // Past the engine's disk cache: the guide is kept in our own database, and the file of 40 MB lay on the disk once more.
+    const res = await within(open(url, { signal: ctl.signal, cache: "no-store" }), stallMs);
     const body = res.body;
     // Only what the guide's reader asks of a response (stream.ts, offthread.ts).
     return {

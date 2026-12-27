@@ -51,6 +51,18 @@ function tokenDice(a: string, b: string): number {
   return (2 * inter) / (ta.size + tb.size);
 }
 
+/**
+ * How alike two normalised names are, for a list the viewer picks from. The likeness by letters alone reads from the
+ * first one: "телеканал звезда" had "телекафе" on top and "звезда" beyond the end of the list. A name whose words are
+ * all in the other one is alike too, the more so the fewer words are over.
+ */
+export function likeness(a: string, b: string): number {
+  if (a === "" || b === "") return 0;
+  const by = jaroWinkler(a, b);
+  const short = a.length <= b.length ? a : b, long = short === a ? b : a;
+  return ` ${long} `.indexOf(` ${short} `) >= 0 ? Math.max(by, 0.8 + 0.2 * tokenDice(a, b)) : by;
+}
+
 /** Sorted digit runs without leading zeros: "MTV 02" and "mtv2" both give ["2"]. */
 export function digitRuns(s: string): string[] {
   return (s.match(/[0-9]+/g) ?? []).map((d) => d.replace(/^0+/, "") || "0").sort();
