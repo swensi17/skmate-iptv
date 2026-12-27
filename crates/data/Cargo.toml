@@ -6,10 +6,11 @@ license.workspace = true
 [dependencies]
 skmate-types.workspace = true
 serde.workspace = true
-reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "gzip"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "gzip", "deflate"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+tokio = { version = "1", features = ["macros", "rt", "sync", "time"] }
 [dev-dependencies]
-tokio = { version = "1", features = ["macros", "rt"] }
+flate2 = "1"
 
 [lints]
 workspace = true

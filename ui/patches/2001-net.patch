@@ -1,0 +1,28 @@
+diff --git a/web/apps/tv/src/state/fetchPlaylist.ts b/web/apps/tv/src/state/fetchPlaylist.ts
+index 71f7e6b..dc1b7ef 100644
+--- a/web/apps/tv/src/state/fetchPlaylist.ts
++++ b/web/apps/tv/src/state/fetchPlaylist.ts
+@@ -107,6 +107,9 @@ async function fetchPlaylistInner(url: string, fetchFn: typeof fetch = fetch, ti
+     const plain = failed ? plainOwn(url) : null;
+     if (plain) { try { return await readText(plain, fetchFn, timeoutMs); } catch { /* the first failure stands */ } }
+     if (e instanceof PlaylistError) throw e;
++    // The Windows and Linux app says itself what happened (branch `desktop`, ui/bridge/data.js): nothing is blocked there.
++    const net = (e as { net?: string } | null)?.net;
++    if (net) throw new PlaylistError(net === "timeout" ? "timeout" : "network", String(e));
+     // A blocked cross-origin request and a dead server look the same to a page. A "no-cors" request tells them apart:
+     // it cannot be read, but it succeeds when the server is there, so then the server only refuses the browser.
+     if (await reachable(url, fetchFn)) {
+diff --git a/web/apps/tv/src/state/guideTransport.ts b/web/apps/tv/src/state/guideTransport.ts
+index 50adb89..16ca670 100644
+--- a/web/apps/tv/src/state/guideTransport.ts
++++ b/web/apps/tv/src/state/guideTransport.ts
+@@ -50,7 +50,8 @@ export function guideOpener(proxy: string, follow = true): (url: string, init?:
+     } catch (e) {
+       if (init?.signal?.aborted) throw e;
+       // An address that is only a signpost (a redirect without CORS headers): ask our server where it ends, read it there.
+-      if (follow && !known) {
++      // The Windows and Linux app follows redirects itself: its failure (`net`) is the address's own.
++      if (follow && !known && !(e as { net?: string } | null)?.net) {
+         const end = await resolveEnd(url);
+         if (end && !init?.signal?.aborted) {
+           try { return await fetch(end, init); } catch { /* the proxy, if there is one, then the first failure */ }
