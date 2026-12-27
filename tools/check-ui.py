@@ -220,6 +220,8 @@ def settings(full=True):
         js(f"document.querySelector('[data-focus=\"{g[0]}\"]').click()"); time.sleep(.5)
         hit = js(f"((document.querySelector('.st-sheet-body')||document.body).innerText.match({FORBID})||[])[0]")
         if hit: found[g[1]] = hit
+        if g[0] in ("sheet-backup", "sheet-sync"):
+            tv = js("((document.querySelector('.st-sheet-body')||document.body).innerText.match(/ТВ|телевизор[а-я]*/i)||[])[0]"); say(not tv, f"{g[0][6:]} говорит о компьютере", str(tv or ""))
         if full: shot("nastroiki-" + g[0][6:], .4)
         key("Escape"); time.sleep(.45)
     say(not found, "в настройках нет телевизорного", json.dumps(found, ensure_ascii=False)); key("Escape"); time.sleep(.4)

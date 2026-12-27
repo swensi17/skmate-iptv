@@ -62,6 +62,83 @@ index 9418652..39d2ca6 100644
    const recEnd = useRecordingEnd();
    useEffect(() => {
      const e = recEnd.end;
+diff --git a/web/apps/tv/src/i18n/desktop.ts b/web/apps/tv/src/i18n/desktop.ts
+new file mode 100644
+index 0000000..1e6cfe0
+--- /dev/null
++++ b/web/apps/tv/src/i18n/desktop.ts
+@@ -0,0 +1,51 @@
++import type { Key } from "./index";
++
++/**
++ * Backups and sync say "this TV" everywhere; on a computer these words stand in their place. Russian and English only:
++ * the other languages keep the TV's words until they are translated.
++ */
++export const ON_COMPUTER: { ru: Partial<Record<Key, string>>; en: Partial<Record<Key, string>> } = {
++  ru: {
++    pasteFromLine: "Ссылка или плейлист, скопированные на этом компьютере",
++    sa_settings_short_sync: "Синхронизация",
++    sa_more_sync_mode_description: "Другие устройства смогут найти этот компьютер",
++    syHostTitle: "Код этого компьютера",
++    syHostHint: "На другом устройстве откройте синхронизацию, нажмите «Подключиться» и введите этот код. Код действует 10 минут.",
++    syCodeLabel: "Код другого устройства",
++    syConnectHint: "Включите режим синхронизации на другом устройстве: оно покажет код из шести цифр",
++    sySend: "Отправить данные этого компьютера",
++    syTake: "Забрать данные с того устройства",
++    syWaiting: "Подтвердите на другом устройстве",
++    syConfirmThere: "Данные отправлены. Подтвердите их на другом устройстве",
++    syPullTitle: "Другое устройство просит данные этого",
++    syApplyBody: "Плейлисты, избранное и настройки с другого устройства заменят здешние, приложение перезапустится.",
++    syMatch: "Код запроса должен совпадать на обоих устройствах",
++    sa_more_backup_never_body: "{1}, {2}, {3} и все настройки хранятся только на этом компьютере.",
++    sa_more_backup_restore_here: "Восстановить из файла на этом компьютере",
++    sa_more_backup_save_here: "Сохранить копию на этом компьютере",
++    bkLastBody: "Копии хранятся на этом компьютере, пока установлено приложение",
++    bkSavedHere: "Копия сохранена на этом компьютере",
++    bkNoRoom: "Копия не сохранилась: на компьютере мало свободного места",
++  },
++  en: {
++    pasteFromLine: "A link or playlist copied on this computer",
++    sa_settings_short_sync: "Sync",
++    syHostTitle: "This computer's code",
++    syHostHint: "On the other device open sync, choose Connect and enter this code. The code works for 10 minutes.",
++    syCodeLabel: "The other device's code",
++    syConnectHint: "Turn on sync mode on the other device: it shows a six-digit code",
++    sySend: "Send this computer's data",
++    syTake: "Take that device's data",
++    syWaiting: "Confirm on the other device",
++    syConfirmThere: "Data sent. Confirm it on the other device",
++    syPullTitle: "Another device asks for this computer's data",
++    syApplyBody: "Playlists, favourites and settings from the other device replace the ones here, and the app restarts.",
++    syMatch: "The request code must match on both devices",
++    sa_more_backup_never_body: "{1}, {2}, {3} and every customization live only on this computer.",
++    sa_more_backup_restore_here: "Restore from a file on this computer",
++    sa_more_backup_save_here: "Save a copy on this computer",
++    bkLastBody: "Backups stay on this computer while the app is installed",
++    bkSavedHere: "Backup saved on this computer",
++    bkNoRoom: "The backup was not saved: the computer is low on storage",
++  },
++};
+diff --git a/web/apps/tv/src/i18n/index.ts b/web/apps/tv/src/i18n/index.ts
+index 4b33242..66aff34 100644
+--- a/web/apps/tv/src/i18n/index.ts
++++ b/web/apps/tv/src/i18n/index.ts
+@@ -1,3 +1,5 @@
++import { desktop } from "../state/desktop";
++import { ON_COMPUTER } from "./desktop";
+ import { en } from "./en";
+ import { isRtl, resolveLanguage, type LanguageCode } from "./languages";
+ import { ru } from "./ru";
+@@ -68,7 +70,8 @@ export function applyLanguage(choice: string): void {
+ }
+ 
+ export function t(key: Key, vars?: Record<string, string | number>): string {
+-  const raw = table[key];
++  const own = !desktop() ? undefined : table === ru ? ON_COMPUTER.ru[key] : table === en ? ON_COMPUTER.en[key] : undefined;
++  const raw = own ?? table[key];
+   if (!vars) return raw;
+   return raw.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ""));
+ }
 diff --git a/web/apps/tv/src/main.tsx b/web/apps/tv/src/main.tsx
 index 16f8b44..d9103a1 100644
 --- a/web/apps/tv/src/main.tsx
