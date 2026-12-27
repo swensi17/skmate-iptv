@@ -12,17 +12,41 @@ const CARRY = "#sk=";
 const MOST = 200_000;
 type Page = Pick<Window, "location" | "localStorage" | "history"> & { top: unknown; self: unknown };
 
-/** The http address to go to, or null where the page stays. */
-export function plainAddress(w: Page): string | null {
+/** The http address of this MSX page with the viewer's data, or null where it has none to go to. */
+function httpAddress(w: Page): string | null {
   const l = w.location;
   if (l.protocol !== "https:" || !/^(www\.)?skmate\.uz$/.test(l.hostname) || !/[?&]msx(=|&|$)/.test(l.search)) return null;
-  if (w.top !== w.self) return null; // a page in a frame of a secure one: the browser would leave it empty
   if (/[?&]plain=1/.test(l.search)) return null; // it was there and was sent back: no circle
   let carried = "";
   try {
     if (w.localStorage.getItem(PLAYLISTS)) carried = CARRY + encodeURIComponent(JSON.stringify(buildBackup(w.localStorage)));
   } catch { /* storage off */ }
   return `http://skmate.uz${l.pathname}?msx=1&plain=1${carried.length > MOST ? "" : carried}`;
+}
+
+/** MSX on LG and Samsung keeps the page in a frame. A frame of a secure page may not show an http one: it would stay empty. */
+function underSecure(w: Page): boolean {
+  if (w.top === w.self) return false;
+  const above = w.location.ancestorOrigins as DOMStringList | undefined;
+  if (!above) return true; // not known: stay
+  for (let i = 0; i < above.length; i++) if (/^https:/i.test(above[i] as string)) return true;
+  return false;
+}
+
+/** At start: the http address to go to, or null where the page stays. */
+export function plainAddress(w: Page): string | null {
+  return underSecure(w) ? null : httpAddress(w);
+}
+
+/**
+ * A channel the secure page refused, in a frame of a secure MSX: the whole window goes to the http address (the viewer
+ * has pressed a key by now, so the browser lets it). False where it does not; the error screen says why then.
+ */
+export function leaveSecure(w: Page): boolean {
+  if (!underSecure(w)) return false;
+  const to = httpAddress(w);
+  if (!to) return false;
+  try { (w.top as Window).location.href = to; return true; } catch { return false; }
 }
 
 /** On the http side: what came along is taken where nothing is set up yet, so a link can never replace a viewer's own. */
