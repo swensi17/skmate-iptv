@@ -22,13 +22,17 @@
     on: (c) => document.documentElement.classList.contains(c),
   };
   while (!document.body) await sleep(20);
+  let done = 0, last = null;
+  const answer = () => fetch(`${at}/ans`, { method: "POST", body: JSON.stringify(last) });
   for (;;) {
     try {
       const { n, js } = await (await fetch(`${at}/cmd?${Math.random()}`)).json();
       if (!js) { await sleep(40); continue; }
+      if (n === done) { await answer(); await sleep(40); continue; } // ответ потерялся по дороге
       let v;
       try { v = await eval(js); } catch (e) { v = { bad: String(e) }; }
-      await fetch(`${at}/ans`, { method: "POST", body: JSON.stringify({ n, v: v ?? null }) });
+      done = n; last = { n, v: v ?? null };
+      await answer();
     } catch { await sleep(150); }
   }
 })();

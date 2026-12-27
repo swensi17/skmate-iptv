@@ -1,6 +1,6 @@
 """Окно и экраны собранной программы (--features check): настоящая мышь и клавиатура, снимки каждого экрана.
 check-ui.py <программа> <папка> <часть> <hd.ts>; части: spisok, pleer, okno, ekrany, ekrany1080, lite"""
-import ctypes, http.server, json, os, queue, shutil, subprocess, sys, threading, time, psutil
+import ctypes, http.server, json, os, queue, re, shutil, subprocess, sys, threading, time, psutil
 sys.stdout.reconfigure(encoding="utf-8")
 exe, out, part, clip = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]), sys.argv[3], os.path.abspath(sys.argv[4])
 os.makedirs(out, exist_ok=True); WIN = os.name == "nt"; B = "http://127.0.0.1:18090"; N = 3000
@@ -13,20 +13,19 @@ def epg():
     for i in range(1, 301):
         for h in range(-12, 24): yield f'<programme channel="c{i}" start="{f(t + h * 3600)}" stop="{f(t + h * 3600 + 3600)}"><title>Передача {i}-{h}</title><desc>Рассказ о том, что произойдёт в этой передаче.</desc></programme>'
     yield "</tv>"
-guide = "".join(epg()).encode(); cmds, answers = queue.Queue(), queue.Queue(); seen = []
+guide = "".join(epg()).encode(); now, answers = {}, queue.Queue(); seen = []; polls = [0]
 class H(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     def log_message(self, *a): pass
     def send(self, body, code=200):
         self.send_response(code); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
     def do_POST(self):
-        answers.put(json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)))); self.send(b"{}")
+        a = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0))); self.send(b"{}")
+        if a["n"] == now.get("n"): now.clear(); answers.put(a)
     def do_GET(self):
         p = self.path
         if p.startswith("/cmd"):
-            try: c = cmds.get(timeout=.5)
-            except queue.Empty: c = {}
-            return self.send(json.dumps(c).encode())
+            polls[0] += 1; return self.send(json.dumps(dict(now)).encode()) # просьба висит, пока на неё не ответят
         if p.startswith("/live"):
             seen.append(p); size = os.path.getsize(clip); r = self.headers.get("Range"); a = int(r.split("=")[1].split("-")[0]) if r else 0
             self.send_response(206 if r else 200); self.send_header("Content-Length", str(size - a)); self.send_header("Accept-Ranges", "bytes"); self.send_header("Content-Type", "video/mp2t")
@@ -52,15 +51,14 @@ def say(ok, what, more=""):
     return ok
 def js(code, wait=15):
     global num; num += 1
-    while not cmds.empty(): cmds.get()
-    cmds.put({"n": num, "js": code}); end = time.time() + wait
+    now.update(n=num, js=code); end = time.time() + wait; before = polls[0]
     while time.time() < end:
         try: a = answers.get(timeout=.2)
         except queue.Empty:
             if app.poll() is not None: raise SystemExit(f"программа закрылась: {app.poll()}")
             continue
         if a["n"] == num: return a["v"]
-    raise TimeoutError("страница не ответила: " + code[:80])
+    raise TimeoutError(f"страница не ответила: {code[:80]} · спрашивала {polls[0] - before} раз · {state()}")
 def until(code, wait=10):
     end = time.time() + wait; v = None
     while time.time() < end:
@@ -112,8 +110,12 @@ if WIN:
     def resize(W, H):
         h = hwnd(); a, b = w.RECT(), w.RECT(); u.GetWindowRect(h, ctypes.byref(a)); u.GetClientRect(h, ctypes.byref(b))
         u.SetWindowPos(h, 0, 0, 0, W + a.right - a.left - b.right, H + a.bottom - a.top - b.bottom, 0x16)
-    def front():
-        h = hwnd(); send(18, 0, 0); send(18, 0, 2); u.SetForegroundWindow(h)
+    def front(): # клавиша, которой нет: после неё система разрешает поднять окно
+        send(0xE8, 0, 0); send(0xE8, 0, 2); u.SetForegroundWindow(hwnd())
+    def state():
+        class GUI(ctypes.Structure): _fields_ = [("size", w.DWORD), ("flags", w.DWORD), *[(n, w.HWND) for n in ("active", "focus", "capture", "menu", "move", "caret")], ("rc", w.RECT)]
+        h = hwnd(); i = GUI(ctypes.sizeof(GUI)); u.GetGUIThreadInfo(u.GetWindowThreadProcessId(h, None), ctypes.byref(i))
+        return f"не отвечает={u.IsHungAppWindow(h)} режим={i.flags} впереди={u.GetForegroundWindow() == h}"
     def grab(name):
         """Только своё окно: чужие окна в снимок не попадают."""
         from PIL import Image
@@ -128,15 +130,16 @@ if WIN:
 else:
     def x(*a): return subprocess.run(["xdotool", *map(str, a)], capture_output=True, text=True, timeout=20).stdout
     def hwnd(): return (x("search", "--onlyvisible", "--name", "^SkMate IPTV$").split() or [None])[-1]
-    def client():
-        v = dict(l.split("=") for l in x("getwindowgeometry", "--shell", hwnd()).split() if "=" in l); return int(v["X"]), int(v["Y"]), int(v["WIDTH"]), int(v["HEIGHT"])
+    def client(): # xdotool считает заголовок окна дважды, xwininfo нет
+        s = subprocess.run(["xwininfo", "-id", hwnd()], capture_output=True, text=True, env=os.environ | {"LC_ALL": "C"}, timeout=10).stdout
+        return tuple(int(re.search(k + r":\s+(-?\d+)", s)[1]) for k in ("Absolute upper-left X", "Absolute upper-left Y", "Width", "Height"))
     def move(a, b):
         X, Y, W, H = client(); p, q = int(X + a * W), int(Y + b * H)
         for d in (12, 7, 3, 0): x("mousemove", p - d, q - d); time.sleep(.03)
         time.sleep(.1)
     def button(n=1, times=1): x("click", "--repeat", times, "--delay", 60, n)
     def wheel(steps): x("click", "--repeat", abs(steps), "--delay", 60, 5 if steps > 0 else 4)
-    def key(combo): x("key", "--clearmodifiers", combo); time.sleep(.08)
+    def key(combo): x("key", "--clearmodifiers", "Alt_L" if combo == "alt" else combo); time.sleep(.08)
     def typed(s): x("type", "--delay", 40, s)
     def clipboard(s): subprocess.run(["xclip", "-selection", "clipboard"], input=s.encode(), timeout=10, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     def close(): subprocess.run(["wmctrl", "-i", "-c", hex(int(hwnd()))], timeout=10)
@@ -144,6 +147,7 @@ else:
     def small(): return not hwnd()
     def resize(W, H): x("windowsize", hwnd(), W, H)
     def front(): x("windowactivate", hwnd())
+    def state(): return ""
     def grab(name): subprocess.run(["import", "-window", hwnd(), name], timeout=30)
 
 def shot(name, wait=.7):
@@ -170,7 +174,7 @@ def seed(**more):
 def wizard():
     url, typed_url = B + "/pl.m3u", False; end = time.time() + 60
     while time.time() < end:
-        if js("/Канал \\d/.test(document.body.innerText)"): return True
+        if js("!document.querySelector('.setup-wizard, .terms') && /Канал \\d/.test(document.body.innerText)"): return True
         if js('!!document.querySelector(".sw-progress")'): time.sleep(.2); continue
         if not typed_url and js("!!T.where('[data-focus=\"sw-f-url\"]')"):
             click('[data-focus="sw-f-url"]'); clipboard(url); key("ctrl+v"); time.sleep(.3)
@@ -261,7 +265,12 @@ try:
         minimize(); time.sleep(1); say(small(), "окно свёрнуто"); two = psutil.Popen([exe], env=os.environ | {"SKMATE_CHECK_LOG": os.path.join(out, "log2.txt")})
         try: two.wait(15); say(True, "вторая копия закрылась сама")
         except psutil.TimeoutExpired: say(False, "вторая копия закрылась сама"); [q.kill() for q in two.children(recursive=True) + [two]]
-        time.sleep(1); say(app.is_running() and not small(), "вторая копия показала первое окно"); shot("povtornyi-zapusk"); stop()
+        time.sleep(1); say(app.is_running() and not small(), "вторая копия показала первое окно"); shot("povtornyi-zapusk")
+        front(); key("alt"); time.sleep(.5); say(js("1+1") == 2, "после одного Alt страница отвечает"); stop()
+        shutil.rmtree(data, ignore_errors=True); os.makedirs(data); start(state=size | {"w": 1240, "h": 560}); shot("usloviya-shirokoe-okno", 2)
+        say(bool(click('[data-focus="terms-decline"]')), "нажато «Отказаться и выйти»")
+        try: app.wait(10); say(True, "отказ закрывает программу")
+        except psutil.TimeoutExpired: say(False, "отказ закрывает программу"); [q.kill() for q in app.children(recursive=True) + [app]]
         start(state={"x": 9000, "y": 5000, "w": 1100, "h": 640}); X = client(); say(X[0] < 1900 and X[1] < 1000, "окно с отключённого монитора вернулось", str(X)); stop()
     else:
         big = part.endswith("1080")

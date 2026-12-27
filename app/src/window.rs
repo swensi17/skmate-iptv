@@ -165,8 +165,12 @@ pub fn raise(app: &AppHandle) {
 /// Просьбы страницы к окну: мышь, размер, место, вид поверх остальных.
 #[tauri::command]
 pub async fn window_ask(ask: serde_json::Value, window: WebviewWindow) -> Result<serde_json::Value, String> {
-    let _ = window;
-    Err(format!("окно не знает такой просьбы: {ask}"))
+    match ask["what"].as_str() {
+        // Через обычное закрытие: размер и место успевают записаться.
+        Some("close") => window.close().map_err(|e| e.to_string())?,
+        _ => return Err(format!("окно не знает такой просьбы: {ask}")),
+    }
+    Ok(serde_json::Value::Null)
 }
 
 #[cfg(test)]

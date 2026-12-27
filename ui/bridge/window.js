@@ -15,6 +15,7 @@ addEventListener("resize", () => { read(); });
 window.skmateDesktop = {
   // Чего программа ещё не умеет, того страница не предлагает.
   can: { record: false, stalker: false, companion: false },
+  leave: () => ask("window_ask", { ask: { what: "close" } }),
   toggleFullScreen: toggle,
   isFullScreen: async () => { await read(); return full; },
   onFullScreen: (l) => { listeners.add(l); return () => listeners.delete(l); },
@@ -52,6 +53,8 @@ const browser = (e) => /^F(3|5|7)$/.test(e.key) || ((e.ctrlKey || e.metaKey) && 
 addEventListener("keydown", (e) => {
   if (ours.has(e)) return;
   if (e.key === "F11" || (e.altKey && e.key === "Enter")) { drop(e); if (!e.repeat) toggle(); return; }
+  // Один Alt увёл бы ввод в меню окна, которого у программы нет.
+  if (e.key === "Alt") { drop(e); return; }
   if (browser(e)) {
     drop(e);
     if (e.code === "KeyF" && !e.repeat && !player() && !over()) document.querySelector('[data-focus="nav-search"]')?.click();
@@ -64,6 +67,7 @@ addEventListener("keydown", (e) => {
   if (e.key === "-") { drop(e); louder(-5); return; }
   if (e.code === "KeyM") { drop(e); if (!e.repeat) hush(); }
 }, true);
+addEventListener("keyup", (e) => { if (e.key === "Alt") drop(e); }, true);
 // Пробел, взятый на нажатии, не должен нажать кнопку под курсором, когда его отпустят.
 addEventListener("keyup", (e) => { if (e.key === " " && !typing() && player() && !over()) drop(e); }, true);
 

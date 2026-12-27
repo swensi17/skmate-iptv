@@ -1,5 +1,5 @@
 diff --git a/web/apps/tv/src/App.tsx b/web/apps/tv/src/App.tsx
-index 9418652..3f73c8f 100644
+index 9418652..39d2ca6 100644
 --- a/web/apps/tv/src/App.tsx
 +++ b/web/apps/tv/src/App.tsx
 @@ -131,7 +131,7 @@ export function App() {
@@ -44,7 +44,7 @@ index 9418652..3f73c8f 100644
      setBackAt(Date.now());
      return true;
 -  }, () => { exitApp(); /* Back held about a second closes the app (MainActivity.kt:66-75) */ }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, pickingAvatar, details, multiview, sheet, sheetPage, sheetFrom, playing, section, guideAsLive]);
-+  }, () => { exitApp(); /* Back held about a second closes the app (MainActivity.kt:66-75) */ }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, pickingAvatar, details, multiview, sheet, sheetPage, sheetFrom, playing, section, guideAsLive, full?.on]);
++  }, () => { if (!desktop()) exitApp(); /* a window has its own button; on a TV Back held about a second closes the app (MainActivity.kt:66-75) */ }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, pickingAvatar, details, multiview, sheet, sheetPage, sheetFrom, playing, section, guideAsLive, full?.on]);
  
    // The recording left for the channel list: it plays on in the preview there, and OK on its channel goes back into it
    // (it opened live, the place lost: #4620). Any other channel opened, or this one asked for live, forgets it.
@@ -91,20 +91,46 @@ index 16f8b44..d9103a1 100644
  fitStage();
  installEdges(isCompact, OLD_TV ? 150 : 0); // no list or text is cut in half at its edge
  installAndroidBack();
+diff --git a/web/apps/tv/src/platform/index.ts b/web/apps/tv/src/platform/index.ts
+index 28af7c1..dc3066d 100644
+--- a/web/apps/tv/src/platform/index.ts
++++ b/web/apps/tv/src/platform/index.ts
+@@ -1,3 +1,4 @@
++import { desktop } from "../state/desktop";
+ import { startStood } from "../state/bootGuard";
+ import { capacitorApp } from "./android";
+ 
+@@ -106,10 +107,12 @@ interface PalmSystemApi { platformBack?(): void }
+  */
+ export function exitApp(platform: PlatformId = detectPlatform()): boolean {
+   startStood(); // leaving by choice is not a start that was cut off
++  const app = desktop();
++  if (app?.leave) { app.leave(); return true; }
+   // The Android shell (Capacitor): its App plugin closes the app. `platform` is "browser" there (no TV user agent).
+   if (platform === "browser") {
+-    const app = capacitorApp();
+-    if (app) { try { app.exitApp(); return true; } catch { /* fall through */ } }
++    const shell = capacitorApp();
++    if (shell) { try { shell.exitApp(); return true; } catch { /* fall through */ } }
+   }
+   const w = window as unknown as { tizen?: TizenApp; webOS?: WebOsApi; PalmSystem?: PalmSystemApi; parent?: Window; top?: Window };
+   // The page may sit in a frame of another app (Media Station X opens a site in one): the Tizen API is then on the frame above.
 diff --git a/web/apps/tv/src/state/desktop.ts b/web/apps/tv/src/state/desktop.ts
-index da7fcce..2e97d80 100644
+index da7fcce..cb456c5 100644
 --- a/web/apps/tv/src/state/desktop.ts
 +++ b/web/apps/tv/src/state/desktop.ts
-@@ -11,6 +11,8 @@ export interface RecordingUpdate {
+@@ -11,6 +11,10 @@ export interface RecordingUpdate {
  
  /** What the Windows app (desktop/preload.cjs) lends the page; absent on a TV and in a browser. */
  interface DesktopBridge {
 +  /** What this build of the app has already; a missing part is not offered (branch `desktop`, ui/bridge/window.js). */
 +  can?: { record?: boolean; stalker?: boolean; companion?: boolean };
++  /** Closes the window ("Decline and leave", Back on the lock screen). */
++  leave?(): void;
    toggleFullScreen(): void;
    isFullScreen(): Promise<boolean>;
    onFullScreen(listener: (on: boolean) => void): () => void;
-@@ -50,6 +52,9 @@ export type SyncResult = { text: string; error?: undefined } | { text?: undefine
+@@ -50,6 +54,9 @@ export type SyncResult = { text: string; error?: undefined } | { text?: undefine
  /** The Windows app's bridge; null on a TV and in a browser. */
  export const desktop = (): DesktopBridge | null => (window as unknown as { skmateDesktop?: DesktopBridge }).skmateDesktop ?? null;
  
@@ -866,6 +892,19 @@ index f2a2369..f0e3f5a 100644
  .sr-loading .empty-title { max-width: 560px; font-size: 24px; line-height: 1.333; font-weight: 700; color: var(--st-muted); }
  .sr-loading .state-spin { transform: scale(0.8); }
  
+diff --git a/web/apps/tv/src/views/wizard.css b/web/apps/tv/src/views/wizard.css
+index fe330b1..53e2066 100644
+--- a/web/apps/tv/src/views/wizard.css
++++ b/web/apps/tv/src/views/wizard.css
+@@ -169,6 +169,8 @@ html.sw-open .loading { display: none; }
+   --st-text: #f1f2f3; --st-muted: #a9adb2; --st-ink-rgb: 255, 255, 255; --st-control: rgba(255, 255, 255, 0.06);
+   color: var(--st-text);
+ }
++/* A window wider than 16:9: the bands beside the terms are the same dark grey, whatever the theme. */
++html:has(.terms) { background: #232629; }
+ .terms-col { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 1100px; height: 100%; padding: 56px 0 40px; }
+ .terms-title { flex: none; font-size: 40px; font-weight: 800; color: var(--st-text); }
+ .terms-text { flex: 1 1 0%; min-height: 0; width: 100%; margin-top: 28px; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; text-align: left; }
 diff --git a/web/packages/ui/src/VirtualList.tsx b/web/packages/ui/src/VirtualList.tsx
 index 2a158bf..25ba213 100644
 --- a/web/packages/ui/src/VirtualList.tsx
