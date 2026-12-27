@@ -38,8 +38,9 @@ open_(){ local a=0 i; sleep 2; [ $(plays) -gt 0 ] && return 0; for i in 1 2 3; d
 lg(){ adb logcat -d -v time -s $TAG:I | sed 's/^[0-9-]* //' ; }
 wp(){ echo "$2" > wp.xml; local f=/data/data/$P/shared_prefs/$1.xml; adb push wp.xml $f >/dev/null; adb shell "chown $U:$U $f; chmod 660 $f; restorecon $f"; }
 # The system player, one channel after another: what stays in the app after every twenty.
-adb shell am force-stop $P; wp live_player '<map><string name="choice">SYSTEM</string></map>'; adb logcat -G 8M; adb logcat -c; start; sleep 14; popups; until_ again "$W" 20
+adb install -r f/new.apk || exit 1; adb shell am force-stop $P; wp live_player '<map><string name="choice">SYSTEM</string></map>'; adb logcat -G 8M; adb logcat -c; start; sleep 14; popups; until_ again "$W" 20
 tap '^Канал 1 '; open_; k 23; sleep 6; shot full
+adb logcat -d | grep -q 'system player: opening' || { echo 'FAIL no player'; adb logcat -d > out/log.txt; exit 1; }
 pid(){ adb shell pidof $P | tr -d '\r'; }
 what(){ local p=$(pid); adb shell "cat /proc/$p/smaps" | tr -d '\r' > smaps.txt; adb shell "ls -l /proc/$p/fd" | tr -d '\r' > fd.txt; cp smaps.txt "out/smaps-$1.txt"; cp fd.txt "out/fd-$1.txt"
 python3 - "$1" "$(adb logcat -d | grep -c 'setting surface generation')" "$(adb shell dumpsys meminfo $P | grep -E 'TOTAL|Ashmem|Native Heap|Unknown|Other dev' | tr -s ' ' | cut -c1-40 | tr '\n' ';' | tr -d '\r')" <<'Q'

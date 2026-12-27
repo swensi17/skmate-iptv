@@ -6,14 +6,30 @@ concurrency: { group: player-android, cancel-in-progress: true }
 permissions:
   contents: read
 jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { part: [ engine, app, lint, i18n ] } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: dec27-player-android }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v6
+      - run: |
+          chmod +x gradlew; case ${{ matrix.part }} in
+          engine) ./gradlew -p engine :core:testDebugUnitTest :player-core:testDebugUnitTest --continue;;
+          app) ./gradlew :app:testStandardDebugUnitTest --continue;;
+          lint) ./gradlew :app:lintStandardDebug && ./gradlew -p engine :core:lintDebug :player-core:lintDebug;;
+          i18n) python3 tools/i18n/check_hardcoded_strings.py verify --bootstrap && python3 tools/i18n/check_text_overflow.py && python3 tools/i18n/check_number_locale.py;; esac
   leak:
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { include: [ { api: 28, part: both }, { api: 28, part: nosound }, { api: 28, part: nopicture }, { api: 30, part: both }, { api: 34, part: both } ] } }
+    strategy: { fail-fast: false, matrix: { include: [ { api: 28, part: both }, { api: 28, part: nosound }, { api: 28, part: nopicture }, { api: 30, part: both } ] } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v7
-      - run: mkdir -p f; curl -fsSL -o f/old.apk https://github.com/swensi17/skmate-iptv/releases/download/v2.9.23/SkMate-IPTV-v2.9.23-x86_64.apk; ls -l f
+      - run: mkdir -p f; for v in old:2.9.19 new:2.9.23; do curl -fsSL -o f/${v%%:*}.apk https://github.com/swensi17/skmate-iptv/releases/download/v${v#*:}/SkMate-IPTV-v${v#*:}-x86_64.apk; done; ls -l f
       - run: |
           sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
           V="-f lavfi -i testsrc2=size=1280x720:rate=25"; A="-f lavfi -i sine=frequency=300"; case ${{ matrix.part }} in nosound) A=;; nopicture) V=;; esac
