@@ -90,7 +90,7 @@ internal fun DesignStep(onNext: () -> Unit, onBack: () -> Unit) {
     }
 }
 
-@Suppress("FunctionNaming")
+@Suppress("FunctionNaming", "MagicNumber")
 @Composable
 private fun DesignTile(card: DesignCard, modifier: Modifier, onClick: () -> Unit) {
     StageSurface(

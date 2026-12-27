@@ -2293,7 +2293,6 @@ fun OwnTVShell(
                     engine = liveVm.previewEngine, modifier = pictureAt, revealKey = docked,
                     // The picture keeps showing while it grows to full screen and shrinks back: covering it black
                     // on every step read as the channel dropping out at each open and close.
-                    // The DRM design's lists too.
                     coverOnResize = !(growingFull || collapsingFull || drmHere),
                     keepAwake = true, autoFrameRate = isFull && autoFrameRate,
                 )
