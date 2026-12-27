@@ -48,7 +48,11 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
   // Whole rows only: a row cut by the bottom edge (or a sliver of one at the top) never shows, whatever room the screen gives.
   const viewH = p.peek ? Math.max(p.rowHeight, p.height) : Math.max(p.rowHeight, Math.floor(p.height / p.rowHeight + 1e-6) * p.rowHeight);
   const [rawTop, setTop] = useState(() => centerTop(p.initialIndex ?? 0, p.rowHeight, viewH, p.items.length));
-  const top = keepInside(rawTop, p.rowHeight, viewH, p.items.length);
+  // The rows took another height (the window was resized): the same row stays at the top.
+  const pitch = useRef(p.rowHeight);
+  let at = rawTop;
+  if (pitch.current !== p.rowHeight) { at = Math.round(rawTop / pitch.current) * p.rowHeight; pitch.current = p.rowHeight; setTop(at); }
+  const top = keepInside(at, p.rowHeight, viewH, p.items.length);
   useEffect(() => { if (rawTop !== top && p.items.length > 0) setTop(top); }, [rawTop, top]);
   const [wanted, setWanted] = useState<number | null>(p.autofocus ? p.initialIndex ?? 0 : null);
   const box = useRef<HTMLDivElement>(null);

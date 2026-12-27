@@ -3,13 +3,14 @@ import { load as loadSettings } from "../state/settings";
 import { rowNeed, textScale } from "./rowFit";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { createPortal } from "@skmate/ui";
+import { wholeRows } from "./posterGrid";
 import { groupsOf, type Channel } from "@skmate/core";
 import { streamWarmer, WARM_REST_MS } from "@skmate/player";
 import { loadCategories, withoutHidden } from "../state/categories";
 import { channelNumbers } from "../state/channelNumbers";
 import { followList } from "../state/followList";
 import type { Programme } from "@skmate/epg";
-import { focusFirst, Icon, isBack, memoRow, runGate, useSettled, VirtualList, type IconName } from "@skmate/ui";
+import { focusFirst, Icon, isBack, memoRow, runGate, useSettled, useStageHeight, VirtualList, type IconName } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { channelKey } from "../state/favorites";
 import { GuideContext } from "../state/GuideContext";
@@ -52,13 +53,12 @@ const MENU_W = 84;
 /** A channel row is 92 high with 4 between; the list fills the column under its title (36 + 31 + 14 above, 24 below). */
 const ROW = 92;
 /** The room the list has; it holds whole rows, taller ones for a large text size. */
-const LIST_ROOM = 972 - 36 - 31 - 14 - 24;
+const LIST_EDGES = 36 + 31 + 14 + 24;
 /** A phone (layout "compact"): lower rows as on the channels screen, the list as tall as the screen allows. */
 const ROW_PHONE = 68;
 const phone = (): boolean => typeof document !== "undefined" && document.documentElement.dataset.layout === "compact";
 const phoneListH = (): number => Math.max(ROW_PHONE * 3, Math.floor((window.innerHeight - 72) / ROW_PHONE) * ROW_PHONE);
 const CAT_ROW = 56;
-const CATS_H = Math.floor((972 - 30 - 50) / CAT_ROW) * CAT_ROW;
 /** DwellTiming: a channel rests 1.5 s before 3-2-1. */
 const CHANNEL_QUIET_MS = 1500;
 const CATEGORY_FOLLOW_MS = 450;
@@ -159,7 +159,10 @@ export function PlayerPanel(p: {
   /** Settings › player › "Programme beside the channel list" (2.7.1): three columns. */
   columns?: boolean;
 }) {
-  const row = Math.max(ROW, rowNeed(textScale(loadSettings().fontSize)));
+  const stageH = useStageHeight();
+  const listRoom = stageH - LIST_EDGES;
+  const row = wholeRows(Math.max(ROW, rowNeed(textScale(loadSettings().fontSize))), listRoom);
+  const catsH = Math.floor((stageH - 30 - 50) / CAT_ROW) * CAT_ROW;
   const ui = useContext(UiContext);
   const { data } = useContext(GuideContext);
   const now = useTick(30_000);
@@ -488,7 +491,7 @@ export function PlayerPanel(p: {
             <div class="tp-rows">
               {list.length === 0 ? <div class="tp-none">{t("recentEmpty")}</div> : (
                 <VirtualList
-                  key={`${p.kind}|${catKey}|${listActive}|${orderRev}`} items={list} rowHeight={phone() ? ROW_PHONE : row} height={phone() ? phoneListH() : Math.floor(LIST_ROOM / row) * row} wrap={p.wrap} room={1} autofocus={listActive}
+                  key={`${p.kind}|${catKey}|${listActive}|${orderRev}`} items={list} rowHeight={phone() ? ROW_PHONE : row} height={phone() ? phoneListH() : Math.floor(listRoom / row) * row} wrap={p.wrap} room={1} autofocus={listActive}
                   initialIndex={focused ? places.get(focused.id) ?? 0 : start}
                   idOf={(c) => `pc-${c.id}`}
                   renderRow={(c, i) => {
@@ -497,7 +500,7 @@ export function PlayerPanel(p: {
                     return (
                       <PanelRow showPlaylist={catKey === "~fav" && !history} channel={c} index={i} number={perGroup || (catKey === "~fav" && !history) ? i + 1 : numberOf.get(c.id) ?? i + 1} now={now} playing={c.id === p.playing.id} opened={head?.id === c.id}
                         lit={lit && !colActive && guideCh === null} count={counting ? dwell.n : 0} countFrom={counting ? dwell.startedAt : 0}
-                        onFocus={() => setFocused(c)} onClick={() => choose(c)} />
+                        onFocus={() => setFocused(c)} onClick={() => choose(c)} onMenu={() => { setFocused(c); setMenuCh(c); }} />
                     );
                   }}
                 />
@@ -520,7 +523,7 @@ export function PlayerPanel(p: {
           <div class="tp-cats">
             <div class="tp-cats-title">{t("tbCategories")}</div>
             <VirtualList
-              key="cats" items={cats} rowHeight={CAT_ROW} height={CATS_H} autofocus={!menuOpen} wrap
+              key="cats" items={cats} rowHeight={CAT_ROW} height={catsH} autofocus={!menuOpen} wrap
               initialIndex={Math.max(0, cats.findIndex((c) => c.key === catKey))}
               idOf={(c) => `pg:${c.key}`} skip={(c) => !!c.head}
               renderRow={(c) => c.head ? <div class="tp-cats-head">{c.label}</div> : (
@@ -587,6 +590,8 @@ const PanelRow = memoRow(function PanelRow(p: {
   /** In Favourites: the playlist the channel is from. */
   showPlaylist?: boolean;
   onFocus: () => void; onClick: () => void;
+  /** The right button: the menu a held OK opens. */
+  onMenu: () => void;
 }) {
   const ui = useContext(UiContext);
   const plMark = p.showPlaylist && ui.marks ? markOf(ui.marks, p.channel.id) : null;
@@ -595,7 +600,8 @@ const PanelRow = memoRow(function PanelRow(p: {
   const settled = useSettled(); // a skeleton under a held ▲ ▼ (see runGate)
   const on = ui.program && settled ? data.nowNext(c.id, p.now) : { now: null, next: null, progress: 0 };
   return (
-    <button class={`st-row tp-row${ui.program && (on.now || on.next || !settled) ? " has-prog" : ""}${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`pc-${c.id}`} onFocus={p.onFocus} onClick={p.onClick}>
+    <button class={`st-row tp-row${ui.program && (on.now || on.next || !settled) ? " has-prog" : ""}${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`pc-${c.id}`} onFocus={p.onFocus} onClick={p.onClick}
+      onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); p.onMenu(); }}>
       {/* The number on the logo's top right corner, as on the channels screen (one look for both lists). */}
       {ui.logos ? <span class="tp-row-logo">{settled ? <ChannelLogo channel={c} /> : <span class="logo-tile wait" />}{ui.numbers && ui.onLogo !== false ? <span class="lrow-num">{p.number}</span> : null}</span> : null}
       <span class="tp-row-text">

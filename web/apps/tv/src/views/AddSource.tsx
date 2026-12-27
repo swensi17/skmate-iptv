@@ -6,7 +6,7 @@ import type { PlaylistKind } from "@skmate/core";
 import { t, type Key } from "../i18n";
 import { canPickFiles } from "../platform/files";
 import { useFilePicker } from "./useFilePicker";
-import { desktop } from "../state/desktop";
+import { desktop, desktopWith } from "../state/desktop";
 import { canonicalMac, normalizeUrl, stalkerSource, xtreamUrl } from "../state/playlists";
 import { SIcon, OverSheet } from "./SettingsKit";
 import { InlineField } from "./InlineField";
@@ -91,7 +91,7 @@ export function AddSourceForm(p: {
   const id = (s: string) => `${p.idPrefix}-${s}`;
   const canPickFile = !!p.onFile && canPickFiles();
   // A portal wants a MAG box's headers, which only the Windows app can send (desktop/stalker.cjs).
-  const kinds: Kind[] = ["m3u", "xtream", ...(desktop() ? ["stalker" as const] : [])];
+  const kinds: Kind[] = ["m3u", "xtream", ...(desktopWith("stalker") ? ["stalker" as const] : [])];
   const [kind, setKind] = useState<Kind>("m3u");
   useEffect(() => { p.onKind?.(kind); }, [kind]);
   /** The first step: which kind of source. */
@@ -151,7 +151,8 @@ export function AddSourceForm(p: {
   const [copied, setCopied] = useState<string | null>(null);
   const linkField: FieldId = kind === "m3u" ? "url" : kind === "xtream" ? "server" : "portal";
   useEffect(() => {
-    if (choosing) return;
+    // A computer's clipboard may hold a password: the app looks there only when asked to.
+    if (choosing || desktop()) return;
     let live = true;
     void readCopiedLink().then((x) => { if (live) setCopied(x); });
     return () => { live = false; };
@@ -159,7 +160,7 @@ export function AddSourceForm(p: {
   // The row is always there; OK reads the clipboard at that moment (a TV may let the page read it only on a press).
   const [pasteNote, setPasteNote] = useState(false);
   const paste = async (f: FieldId) => {
-    const link = (await readCopiedLink()) ?? copied;
+    const link = (await readCopiedLink()) ?? (desktop() ? null : copied);
     if (!link) { setPasteNote(true); return; }
     setPasteNote(false);
     setCopied(link);

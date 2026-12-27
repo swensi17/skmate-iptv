@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { focusFirst, useOwnBack } from "@skmate/ui";
 import { t, type Key } from "../i18n";
+import { desktop } from "../state/desktop";
 import { highlight, parseAnswer, type AnswerLine } from "./helpAnswer";
 import { OverSheet, SRow, useSheet } from "./SettingsKit";
 
@@ -33,6 +34,9 @@ const TOPICS: Topic[] = [
   { label: "sa_help_section_trouble", items: [{ icon: "DOWNLOADS", n: 7 }, { icon: "PLAY", n: 8 }, { icon: "WARNING", n: 9 }, { icon: "BACKUP", n: 14 }] },
 ];
 
+/** Question 14 is about files Android hides from the app; a computer has nothing of the kind. */
+const asked = (it: Item): boolean => !(desktop() && it.n === 14);
+
 const q = (n: number) => t(`sa_help_q${n}` as Key);
 const a = (n: number) => t(`sa_help_a${n}` as Key);
 const d = (n: number) => t(`sa_help_d${n}` as Key);
@@ -43,7 +47,7 @@ export function HelpPage() {
   const sheet = useSheet();
   const [open, setOpen] = useState<{ topic: Topic; item: Item } | null>(null);
   const topics = useMemo(() => TOPICS.map((tp) => ({
-    tp, items: tp.items.map((it) => ({ it, title: q(it.n) })).sort((x, y) => x.title.localeCompare(y.title, lang())),
+    tp, items: tp.items.filter(asked).map((it) => ({ it, title: q(it.n) })).sort((x, y) => x.title.localeCompare(y.title, lang())),
   })), [lang()]);
   return (
     <div class="hlp-page">

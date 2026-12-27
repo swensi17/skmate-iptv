@@ -1,3 +1,5 @@
+import { desktop } from "../state/desktop";
+import { onComputer } from "./desktop";
 import { en } from "./en";
 import { isRtl, resolveLanguage, type LanguageCode } from "./languages";
 import { ru } from "./ru";
@@ -67,8 +69,11 @@ export function applyLanguage(choice: string): void {
   }
 }
 
+/** The language the shown table is in: English stands in for one still being fetched. */
+const tableCode = (): string => (Object.keys(loaded) as LanguageCode[]).find((code) => loaded[code] === table) ?? "en";
+
 export function t(key: Key, vars?: Record<string, string | number>): string {
-  const raw = table[key];
+  const raw = desktop() ? onComputer(key, table[key], tableCode()) : table[key];
   if (!vars) return raw;
   return raw.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ""));
 }

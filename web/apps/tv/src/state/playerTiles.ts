@@ -1,7 +1,7 @@
 import type { IconName } from "@skmate/ui";
 import type { Key } from "../i18n";
 import { canExit } from "../platform";
-import { desktop } from "./desktop";
+import { desktop, desktopWith } from "./desktop";
 
 /** The buttons under the picture in the player, in their default order. The person may hide them and move them (Settings › Player). */
 export const PLAYER_TILES: ReadonlyArray<{ id: string; label: Key; icon: IconName }> = [
@@ -24,14 +24,14 @@ export const PLAYER_TILES: ReadonlyArray<{ id: string; label: Key; icon: IconNam
 ];
 
 /** Picture in picture: a browser and a tablet have it, a TV does not. */
-export const canPip = (): boolean => typeof document !== "undefined" && (document as unknown as { pictureInPictureEnabled?: boolean }).pictureInPictureEnabled === true;
+export const canPip = (): boolean => desktop() === null && typeof document !== "undefined" && (document as unknown as { pictureInPictureEnabled?: boolean }).pictureInPictureEnabled === true;
 
 /**
  * The buttons this device can have at all. Record and full screen are the Windows app's; offered on a TV, they were
  * chosen and never came (webOS 25, #4861).
  */
 export function tilesHere(app = desktop() !== null, pip = canPip(), exit = canExit()): string[] {
-  return KNOWN.filter((id) => (id === "tb-rec" || id === "tb-full" ? app : id === "tb-mini" ? pip : id === "tb-exit" ? exit : true));
+  return KNOWN.filter((id) => (id === "tb-rec" ? app && (desktop() === null || desktopWith("record") !== null) : id === "tb-full" ? app : id === "tb-mv" ? desktop() === null : id === "tb-mini" ? pip : id === "tb-exit" ? exit : true));
 }
 
 const KNOWN = PLAYER_TILES.map((x) => x.id);

@@ -3,7 +3,7 @@ import { keepRowsWhole, Drawer, focusFirst, Icon, isBack, useLayout, useOwnBack,
 import type { GuideData, SourceOutcome } from "@skmate/epg";
 import type { Channel, PlaylistKind } from "@skmate/core";
 import { t, type Key } from "../i18n";
-import { desktop, usePlayers } from "../state/desktop";
+import { desktopWith, usePlayers } from "../state/desktop";
 import type { PlaylistEntry, PlaylistStore } from "../state/playlists";
 import type { ProfileBook } from "../state/scope";
 import type { Settings } from "../state/settings";
@@ -329,7 +329,7 @@ export function SettingsSheet(p: Props) {
           onToggleAdultLock={p.onToggleAdultLock} onChangeAdultPin={p.onChangeAdultPin} onCancelAdultReset={p.onCancelAdultReset} />
       );
       case "backup": return <BackupPanel playlists={p.store.list.length} />;
-      case "sync": return <SyncPage onDesktop={desktop() ? () => setSyncing(true) : null} />;
+      case "sync": return <SyncPage onDesktop={desktopWith("companion") ? () => setSyncing(true) : null} />;
       case "help": return <HelpPage />;
       case "about": return <AboutPanel onQr={p.onQr} />;
       case "playlists": return playlists();

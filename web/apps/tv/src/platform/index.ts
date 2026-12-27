@@ -1,3 +1,4 @@
+import { desktop } from "../state/desktop";
 import { startStood } from "../state/bootGuard";
 import { capacitorApp } from "./android";
 
@@ -106,10 +107,12 @@ interface PalmSystemApi { platformBack?(): void }
  */
 export function exitApp(platform: PlatformId = detectPlatform()): boolean {
   startStood(); // leaving by choice is not a start that was cut off
+  const app = desktop();
+  if (app?.leave) { app.leave(); return true; }
   // The Android shell (Capacitor): its App plugin closes the app. `platform` is "browser" there (no TV user agent).
   if (platform === "browser") {
-    const app = capacitorApp();
-    if (app) { try { app.exitApp(); return true; } catch { /* fall through */ } }
+    const shell = capacitorApp();
+    if (shell) { try { shell.exitApp(); return true; } catch { /* fall through */ } }
   }
   const w = window as unknown as { tizen?: TizenApp; webOS?: WebOsApi; PalmSystem?: PalmSystemApi; parent?: Window; top?: Window };
   // The page may sit in a frame of another app (Media Station X opens a site in one): the Tizen API is then on the frame above.

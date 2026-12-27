@@ -26,7 +26,7 @@ const onTizen = typeof navigator !== "undefined" && detectPlatform() === "tizen"
 /** A TV whose own player opens recordings: Samsung or LG. */
 const onTv = onTizen || (typeof navigator !== "undefined" && detectPlatform() === "webos");
 import { channelKey } from "../state/favorites";
-import { desktop, startRecording, stopRecording, useFullScreen, useRecording } from "../state/desktop";
+import { desktop, desktopWith, startRecording, stopRecording, useFullScreen, useRecording } from "../state/desktop";
 import { GuideContext } from "../state/GuideContext";
 import { logoOf } from "./logoPick";
 import type { Settings } from "../state/settings";
@@ -766,7 +766,7 @@ export function PlayerView(p: Props) {
   // ---- Recording (the Windows app only), the mini window and full screen where they exist ----
   const recId = channelKey(channel);
   const recording = useRecording(recId);
-  const canRecord = !archive && desktop() !== null;
+  const canRecord = !archive && desktopWith("record") !== null;
   const toggleRecord = () => {
     const now = at.now;
     if (recording) stopRecording(recId);
@@ -984,6 +984,8 @@ export function PlayerView(p: Props) {
         if (!e.repeat) show("tiles");
         return;
       }
+      // The space bar pauses at once, whatever is on screen (a TV shows the info first).
+      if (k === "playPause" && desktop()) { swallow(e); if (!e.repeat) playPause(); return; }
       const passiveArrow = shown && step === "info" && hud.current.passive && (k === "up" || k === "down" || k === "left" || k === "right");
       if (passiveArrow) hide();
       const hidden = !shown || passiveArrow;
@@ -1121,7 +1123,7 @@ export function PlayerView(p: Props) {
       const tile = tiles.find((x) => x.id === id) ?? rowCards.find((x) => x.id === id);
       if (el?.dataset.focus === id && tile) { e.preventDefault(); if (id.startsWith("tr-")) tile.run(); else runTile(tile as TileDef); }
     };
-    const onMove = (e: MouseEvent) => { if (!inert && (e.movementX !== 0 || e.movementY !== 0) && state !== "failed") { if (!shown) show(); else wake(); } };
+    const onMove = (e: MouseEvent) => { if (!inert && (e.movementX !== 0 || e.movementY !== 0) && state !== "failed") { if (!shown || desktop() && hud.current.passive) { if (desktop()) show("tiles"); else show(); } else wake(); } };
     document.addEventListener("keydown", onKey, true);
     document.addEventListener("keyup", onKeyUp, true);
     document.addEventListener("mousemove", onMove, true);
@@ -1289,7 +1291,8 @@ export function PlayerView(p: Props) {
     // A phone has no remote to step down to the tiles: a touch brings the info and the tiles together.
     // On a phone the info that came up by itself (a new channel) turns into the controls instead of going away.
     if (compactLayout()) { if (hud.current.shown && hud.current.step === "tiles") hide(); else show("tiles"); return; }
-    if (hud.current.shown) hide(); else show("info");
+    // A mouse has no ▼ to step down with: the buttons come at once.
+    if (hud.current.shown) hide(); else show(desktop() ? "tiles" : "info");
   };
 
   return (

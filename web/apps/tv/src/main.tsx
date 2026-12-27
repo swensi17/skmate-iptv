@@ -8,7 +8,7 @@ import "@skmate/ui/src/ui.css";
 import "./app.css";
 import { App } from "./App";
 import { installIconMarks } from "./views/iconMarks";
-import { installEdges, isCompact, fitStage, installHaptics, installLayout, installLegacySupport, installPointer, setHaptics } from "@skmate/ui";
+import { installEdges, isCompact, fitStage, stretchStage, installHaptics, installLayout, installLegacySupport, installPointer, setHaptics } from "@skmate/ui";
 import { detectPlatform, registerRemoteKeys } from "./platform";
 import { installAndroidBack } from "./platform/android";
 import { installWebBack } from "./platform/webBack";
@@ -21,6 +21,7 @@ import { installPictureFallback } from "./state/tmdbVia";
 import { installOtaCare } from "./state/otaCare";
 import { installKeep, restoreKept } from "./state/keep";
 import { installJournal, note } from "./state/journal";
+import { desktop } from "./state/desktop";
 import { applyAll, load } from "./state/settings";
 import { preloadHls } from "@skmate/player";
 
@@ -42,6 +43,7 @@ installLegacySupport();
 registerRemoteKeys(detectPlatform());
 installIconMarks(); // every icon in the Solar set, as on Android
 installLayout(window, document, OLD_TV); // data-layout / data-input on <html>; before fitStage, which stands down in the compact layout
+if (desktop()) stretchStage();
 fitStage();
 installEdges(isCompact, OLD_TV ? 150 : 0); // no list or text is cut in half at its edge
 installAndroidBack();

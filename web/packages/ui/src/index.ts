@@ -1,5 +1,6 @@
 export * from "./spatial";
 export * from "./stage";
+export * from "./stageHeight";
 export * from "./layout";
 export * from "./edges";
 export * from "./wholeRows";

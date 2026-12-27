@@ -2,7 +2,7 @@ import { createPortal } from "@skmate/ui";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { focusFirst, Icon, Qr, useOwnBack, useReturnFocus } from "@skmate/ui";
 import { t } from "../i18n";
-import { desktop, type CompanionEvent, type CompanionPayload } from "../state/desktop";
+import { desktopWith, type CompanionEvent, type CompanionPayload } from "../state/desktop";
 import { dropPhoneCode, patiently, phoneCode, phoneLink, relayWait, untilCode } from "../state/phoneRelay";
 import { leaveWay, refreshWays } from "../state/ways";
 import { SheetHead } from "./SheetHead";
@@ -47,7 +47,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
   onEvent.current = p.onEvent;
   // A TV (no port of its own): the code and the wait go through the SkMate service, a new code each ten minutes.
   useEffect(() => {
-    if (desktop() || p.mode !== "add") return;
+    if (desktopWith("companion") || p.mode !== "add") return;
     let live = true;
     // The held wait is cut when the window closes: a playlist sent later must reach the next wait, not a dead one.
     const stop = typeof AbortController === "function" ? new AbortController() : null;
@@ -88,7 +88,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
     return () => { live = false; clearTimeout(late); stop?.abort(); };
   }, [round]);
   useEffect(() => {
-    const app = desktop();
+    const app = desktopWith("companion");
     if (!app) return;
     let live = true;
     setLink(null);
@@ -102,9 +102,9 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
   }, [round]);
   const root = useReturnFocus();
   useOwnBack(root, p.onClose);
-  useEffect(() => { focusFirst(document, incoming ? "link-accept" : failed ? (p.onManual ? "link-manual" : "link-retry") : !desktop() && p.mode === "add" ? "link-code" : "link-done"); }, [failed, link === null, incoming === null]);
+  useEffect(() => { focusFirst(document, incoming ? "link-accept" : failed ? (p.onManual ? "link-manual" : "link-retry") : !desktopWith("companion") && p.mode === "add" ? "link-code" : "link-done"); }, [failed, link === null, incoming === null]);
   const url = link?.urls[0];
-  const relay = !desktop() && p.mode === "add" && !incoming && !failed; // a TV showing its code: the QR, the digits and one line
+  const relay = !desktopWith("companion") && p.mode === "add" && !incoming && !failed; // a TV showing its code: the QR, the digits and one line
   const typeHere = p.onManual ? (
     <button class="st-focusable code-new" data-focus="link-manual" onClick={p.onManual}><Icon name="edit" size={26} /><span>{t("wizTypeHere")}</span></button>
   ) : null;
@@ -112,8 +112,8 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
   // the Windows app shows this, and there the page is sized by Electron's zoom, not by scaling #app.
   return createPortal(
     <div class="scrim link-scrim" data-modal ref={root} onClick={p.onClose}>
-      <div class={`dialog qr link${desktop() ? "" : " code"}${relay ? " bare" : ""}`} role="dialog" aria-label={p.title} onClick={(e) => e.stopPropagation()}>
-        {relay ? null : <SheetHead title={desktop() || p.mode !== "add" ? p.title : t("phoneSendTitle")} />}
+      <div class={`dialog qr link${desktopWith("companion") ? "" : " code"}${relay ? " bare" : ""}`} role="dialog" aria-label={p.title} onClick={(e) => e.stopPropagation()}>
+        {relay ? null : <SheetHead title={desktopWith("companion") || p.mode !== "add" ? p.title : t("phoneSendTitle")} />}
         {incoming ? (
           <div class="link-confirm">
             <div class="link-confirm-t">{t("phoneConfirmTitle")}</div>
@@ -121,7 +121,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
             {incoming.name ? <div class="link-confirm-name">{incoming.name}</div> : null}
           </div>
         ) : failed ? (
-          <div class="dialog-body" style={{ textAlign: "center" }}>{desktop() ? t("cpUnauthorized") : t(online ? "phoneNoServer" : "phoneNoLink", { add: t("sa_settings_sources_add") })}</div>
+          <div class="dialog-body" style={{ textAlign: "center" }}>{desktopWith("companion") ? t("cpUnauthorized") : t(online ? "phoneNoServer" : "phoneNoLink", { add: t("sa_settings_sources_add") })}</div>
         ) : relay && !url ? (
           <>
             <CodeCard big loading code="" hint={t("phoneGetting")} />
@@ -130,7 +130,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
             </button>
             {typeHere}
           </>
-        ) : url && !desktop() ? (
+        ) : url && !desktopWith("companion") ? (
           <>
             <CodeCard big qr={url} code={link.pin} until={link.until} hint={t("phoneScanHint")} />
             {link.typed ? <div class="code-pc">{t("phoneFromPc")} <b>{link.typed.slice(0, 4)} {link.typed.slice(4)}</b></div> : null}
@@ -144,8 +144,8 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
             <div class="qr-code"><Qr text={url} size={300} /></div>
             <div class="link-text">
               <div class="link-url">{link.urls.map((u) => <div key={u}>{u.replace(/\/$/, "")}</div>)}</div>
-              <div class="link-pin">{desktop() ? t("pinIs", { pin: link.pin }) : t("phoneCodeIs", { code: link.pin })}</div>
-              {(desktop() ? p.hints : [t("phoneRelayHint")]).map((h) => <div class="link-hint" key={h}>{h}</div>)}
+              <div class="link-pin">{desktopWith("companion") ? t("pinIs", { pin: link.pin }) : t("phoneCodeIs", { code: link.pin })}</div>
+              {(desktopWith("companion") ? p.hints : [t("phoneRelayHint")]).map((h) => <div class="link-hint" key={h}>{h}</div>)}
             </div>
           </div>
         ) : (
@@ -170,6 +170,6 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
       </div>
     </div>,
     // A TV draws its whole interface in the scaled stage (#app): the dialog goes there to be sized with it.
-    (desktop() ? document.body : document.getElementById("app") ?? document.body),
+    (desktopWith("companion") ? document.body : document.getElementById("app") ?? document.body),
   );
 }
