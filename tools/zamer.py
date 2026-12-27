@@ -1,5 +1,6 @@
 """Замер пробы: запуск, память по дереву процессов, снимки. zamer.py <программа> <папка> [повторов] [файл.ts]"""
 import http.server, json, os, platform, subprocess, sys, threading, time, psutil
+sys.stdout.reconfigure(encoding="utf-8")
 exe, out = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]); runs = int(sys.argv[3]) if len(sys.argv) > 3 else 1
 clip = os.path.abspath(sys.argv[4]) if len(sys.argv) > 4 else None
 os.makedirs(out, exist_ok=True); N = int(os.environ.get("PROBA_N", "30000")); B = "http://127.0.0.1:18080"
@@ -32,7 +33,9 @@ class H(http.server.BaseHTTPRequestHandler):
         body = pl if p.startswith("/pl") else guide if p.startswith("/epg") else None
         self.send_response(200 if body else 404); self.send_header("Access-Control-Allow-Origin", "*"); self.send_header("Content-Length", str(len(body or b""))); self.end_headers(); self.wfile.write(body or b"")
     do_HEAD = do_GET
-threading.Thread(target=http.server.ThreadingHTTPServer(("127.0.0.1", 18080), H).serve_forever, daemon=True).start()
+class Server(http.server.ThreadingHTTPServer):
+    def handle_error(self, *a): pass
+threading.Thread(target=Server(("127.0.0.1", 18080), H).serve_forever, daemon=True).start()
 def mem(p):
     a = {"procs": 0, "uss": 0, "rss": 0, "private": 0, "pss": 0}; names = []
     for q in [p] + p.children(recursive=True):
@@ -42,10 +45,32 @@ def mem(p):
     return {k: v if k == "procs" else round(v / 1048576, 1) for k, v in a.items()} | {"by": names}
 def cpu(p, sec=3):
     ps = [p] + p.children(recursive=True); f = lambda: sum(sum(q.cpu_times()[:2]) for q in ps if q.is_running()); a = f(); time.sleep(sec); return round((f() - a) / sec * 100, 1)
+PID = 0
+def window_shot(name):
+    """Только своё окно (PrintWindow с флагом 2): чужие окна на экране в снимок не попадают."""
+    import ctypes as c, struct, zlib
+    from ctypes import wintypes as w
+    u, g = c.WinDLL("user32"), c.WinDLL("gdi32"); found = []
+    for f in (u.GetDC, u.GetWindowDC, g.CreateCompatibleDC, g.CreateCompatibleBitmap, g.SelectObject): f.restype = c.c_void_p
+    g.CreateCompatibleDC.argtypes = [c.c_void_p]; g.CreateCompatibleBitmap.argtypes = [c.c_void_p, c.c_int, c.c_int]; g.SelectObject.argtypes = [c.c_void_p, c.c_void_p]
+    u.PrintWindow.argtypes = [w.HWND, c.c_void_p, c.c_uint]; g.GetDIBits.argtypes = [c.c_void_p, c.c_void_p, c.c_uint, c.c_uint, c.c_void_p, c.c_void_p, c.c_uint]
+    u.SetProcessDPIAware()
+    @c.WINFUNCTYPE(w.BOOL, w.HWND, w.LPARAM)
+    def each(h, _):
+        q = w.DWORD(); u.GetWindowThreadProcessId(h, c.byref(q)); r = w.RECT(); u.GetClientRect(h, c.byref(r))
+        if q.value == PID and u.IsWindowVisible(h) and r.right > 300: found.append((h, r.right, r.bottom))
+        return True
+    u.EnumWindows(each, 0)
+    if not found: return
+    h, W, H = found[0]; dc = g.CreateCompatibleDC(None); bmp = g.CreateCompatibleBitmap(u.GetDC(None), W, H); g.SelectObject(dc, bmp); u.PrintWindow(h, dc, 3)
+    head = struct.pack("<IiiHHIIiiII", 40, W, -H, 1, 32, 0, 0, 0, 0, 0, 0); buf = c.create_string_buffer(W * H * 4); g.GetDIBits(dc, bmp, 0, H, buf, c.create_string_buffer(head, 64), 0)
+    d = buf.raw; rows = b"".join(b"\0" + bytes(x for px in range(y * W * 4, (y + 1) * W * 4, 4) for x in (d[px + 2], d[px + 1], d[px])) for y in range(H))
+    part = lambda t, b: struct.pack(">I", len(b)) + t + b + struct.pack(">I", zlib.crc32(t + b))
+    open(name, "wb").write(b"\x89PNG\r\n\x1a\n" + part(b"IHDR", struct.pack(">IIBBBBB", W, H, 8, 2, 0, 0, 0)) + part(b"IDAT", zlib.compress(rows)) + part(b"IEND", b""))
 def shot(name):
     try:
         if os.name == "nt":
-            subprocess.run(["powershell", "-NoProfile", "-c", "Add-Type -A System.Windows.Forms,System.Drawing;$b=[Windows.Forms.Screen]::PrimaryScreen.Bounds;$i=New-Object Drawing.Bitmap $b.Width,$b.Height;[Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size);$i.Save('%s')" % name.replace("'", "''")], timeout=30)
+            window_shot(name)
         elif os.environ.get("WAYLAND_DISPLAY"): subprocess.run(["grim", name], timeout=30)
         else: subprocess.run(["import", "-window", "root", name], timeout=30)
     except Exception as e: print("снимок", e)
@@ -53,7 +78,7 @@ res = []
 for n in range(runs):
     log = os.path.join(out, f"log{n}.txt"); open(log, "w").close()
     env = os.environ | {"PROBA_LOG": log, "PROBA_T0": str(int(time.time() * 1000)), "PROBA_JS": os.path.join(os.path.dirname(os.path.abspath(__file__)), "seed.js"), "PROBA_PL": B + "/pl.m3u", "PROBA_EPG": B + "/epg.xml", "PROBA_LIVE": B + "/live/1.ts"}
-    p = psutil.Popen([exe], env=env, stderr=open(os.path.join(out, f"err{n}.txt"), "wb")); seen, r, end = 0, {}, time.time() + 150
+    p = psutil.Popen([exe], env=env, stderr=open(os.path.join(out, f"err{n}.txt"), "wb")); PID = p.pid; seen, r, end = 0, {}, time.time() + 150
     while time.time() < end and p.is_running() and p.poll() is None:
         lines = open(log, encoding="utf-8", errors="replace").read().splitlines()
         for l in lines[seen:]:

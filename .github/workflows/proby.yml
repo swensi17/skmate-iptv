@@ -75,12 +75,12 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with: { key: "${{ matrix.p }}" }
       - run: |
-          sudo apt-get update -q; sudo apt-get install -yq libmpv2 libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libxdo-dev libssl-dev libayatana-appindicator3-dev libfontconfig-dev libxkbcommon-dev xvfb xauth imagemagick sway grim fonts-noto-core fonts-noto-cjk openbox python3-psutil
+          sudo apt-get update -q; sudo apt-get install -yq libmpv2 libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libxdo-dev libssl-dev libayatana-appindicator3-dev libfontconfig-dev libxkbcommon-dev xvfb xauth imagemagick sway grim fonts-noto-core fonts-noto-cjk openbox python3-psutil libxkbcommon-x11-0 gdb dbus-x11
           cargo build --release -p proba-${{ matrix.p }}; ls -la target/release/proba-*
       - name: X11
         env: { PROBA_SOFT: "1" }
         run: |
-          xvfb-run -a -s "-screen 0 1920x1080x24 +extension GLX" bash -c "openbox & sleep 1; GDK_BACKEND=x11 PROBA_FULL=1 python3 tools/zamer.py target/release/proba-${{ matrix.p }} vyhod/x11 2 hd.ts"
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1920x1080x24 +extension GLX" bash -c "openbox & sleep 1; GDK_BACKEND=x11 PROBA_FULL=1 python3 tools/zamer.py target/release/proba-${{ matrix.p }} vyhod/x11 2 hd.ts"
       - name: Wayland
         if: always()
         env: { PROBA_SOFT: "1" }
@@ -89,6 +89,14 @@ jobs:
           printf 'output HEADLESS-1 resolution 1920x1080\ndefault_border none\nxwayland disable\n' > sw.conf
           (sway -c sw.conf > sway.log 2>&1 &) ; sleep 4; export WAYLAND_DISPLAY=wayland-1; echo "$WAYLAND_DISPLAY"; tail -3 sway.log
           env -u DISPLAY GDK_BACKEND=wayland PROBA_FULL=1 python3 tools/zamer.py target/release/proba-${{ matrix.p }} vyhod/wayland 1 hd.ts
+      - name: Где упало
+        if: always()
+        env: { PROBA_SOFT: "1", PROBA_FULL: "1", GDK_BACKEND: wayland, WAYLAND_DISPLAY: wayland-1 }
+        run: |
+          grep -q '"exit"' vyhod/wayland/itog.json || exit 0
+          export XDG_RUNTIME_DIR=$(ls -dt /tmp/tmp.* | head -1); python3 -c "import http.server,os; os.chdir('.'); http.server.test(http.server.SimpleHTTPRequestHandler,port=18081)" & sleep 1
+          printf '#EXTM3U\n#EXTINF:-1 group-title="A",Канал 1\nhttp://127.0.0.1:18081/hd.ts\n' > pl.m3u; sed 's#18080#18081#' tools/seed.js > s2.js
+          PROBA_JS=s2.js PROBA_PL=http://127.0.0.1:18081/pl.m3u PROBA_LIVE=http://127.0.0.1:18081/hd.ts timeout 60 gdb -batch -ex run -ex bt -ex "info sharedlibrary" target/release/proba-${{ matrix.p }} 2>&1 | grep -v '^\[New\|^\[Thread' | tail -60 | cut -c1-200 || true
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "zamer-linux-${{ matrix.p }}", path: vyhod }

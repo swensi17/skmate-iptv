@@ -16,14 +16,14 @@
     while (!document.body || !/Канал \d/.test(document.body.innerText)) await sleep(15);
     await raf(); await raf();
     __mark("list", document.body.innerText.slice(0, 80).replace(/\s+/g, " "));
-    await sleep(12000);
+    await sleep(8000);
     __mark("idle", "focus=" + (document.activeElement && document.activeElement.className));
     await sleep(3000);
-    __mark("scroll33", await hold(6000, 33));
-    __mark("scroll0", await hold(6000, 0));
+    __mark("scroll33", await hold(5000, 33));
+    __mark("scroll0", await hold(5000, 0));
     __mark("focus", document.activeElement && document.activeElement.innerText.replace(/\s+/g, " ").slice(0, 90));
     await sleep(500); key("Enter"); await sleep(3000); if (!document.querySelector("[data-plane]")) key("Enter");
-    await sleep(15000); __mark("full", document.documentElement.className); await sleep(4000);
+    await sleep(10000); __mark("full", document.documentElement.className); await sleep(4000);
     key("Escape"); await sleep(6000); __mark("mini", document.documentElement.className + " " + document.documentElement.style.getPropertyValue("--video-hole")); await sleep(4000);
     __mark("scrollvideo", await hold(5000, 33));
     __mark("done"); 
