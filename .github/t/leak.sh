@@ -59,7 +59,14 @@ print('   fd',sum(f.values()),dict(f.most_common(9)))
 Q
 }
 gc(){ adb shell "kill -10 $(pid)"; sleep 4; adb shell "kill -10 $(pid)"; sleep 4; }
+back(){ adb shell dumpsys window | grep -q mShowingLockscreen=true && k 82; sleep 6; adb shell dumpsys window | grep mCurrentFocus; }
 gc; what start
-for r in 1 2 3 4 5; do for i in $(seq 20); do adb shell input keyevent 166; sleep 3.2; done; what "$((r*20))"; [ $r = 3 ] && { gc; what 60gc; }; [ $r = 5 ] && { gc; what 100gc; }; shot z$r; done
-adb logcat -d > out/log.txt; adb shell input keyevent 3; sleep 20; gc; what home
+for r in $(seq 12); do
+case $PART in
+ *sleep) k 223; sleep 9; k 224; back;;
+ *home) k 3; sleep 9; adb shell monkey -p $P -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1; back;;
+ *mini) k 4; sleep 7; k 23; sleep 7;;
+esac
+[ $((r%4)) = 0 ] && { what $r; shot r$r; }; done
+gc; what gc; adb logcat -d > out/log.txt; adb logcat -d | grep -cE 'connecting to surface.*reason connectToSurface$'; adb logcat -d | grep -E 'let go|picture ready' | tail -4
 echo done; exit 0

@@ -25,7 +25,7 @@ jobs:
   leak:
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { include: [ { api: 28, part: both }, { api: 28, part: nosound }, { api: 28, part: nopicture }, { api: 30, part: both } ] } }
+    strategy: { fail-fast: false, matrix: { include: [ { api: 28, part: sleep }, { api: 28, part: home }, { api: 28, part: mini }, { api: 30, part: sleep }, { api: 33, part: sleep } ] } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v7
