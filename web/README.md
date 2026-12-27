@@ -61,7 +61,7 @@ npm run build                                # без переменной: из
 
 ## Установка на телевизор
 
-Каждый выпуск на [странице релизов](https://github.com/swensi17/skmate-iptv/releases/latest) несёт три файла веб-версии (собираются `npm run build && npm run package` и `ares-package`):
+Каждый выпуск на [странице релизов](https://github.com/swensi17/skmate-iptv/releases/latest) несёт три файла веб-версии (собираются `npm run build && npm run package`, пакет LG: `ares-package --no-minify release/webos release/webos-service`):
 
 | Файл | Куда | Как поставить |
 |---|---|---|

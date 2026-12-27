@@ -3,6 +3,7 @@
  * while skmate.uz opened there. The list lies on skmate.uz, the last one that came is kept on the TV and one is built in,
  * so an address changes without a release. The format is shared with the Android app and the page /add:
  * [{ "id": "1", "base": "host/path" }], no scheme; an id belongs to one server for good and goes into the QR as &s=.
+ * An entry { "id": "m1", "mqtt": "host:port/path" } is a broker of ours (mqttDrop.ts); versions up to 2.9.23 pass it over.
  */
 export interface Way { id: string; base: string }
 
@@ -13,6 +14,8 @@ export const WAYS_URL = "https://skmate.uz/ways.json";
 
 const LIST_KEY = "skmate.pair.ways";
 const LAST_KEY = "skmate.pair.way";
+const BROKERS_KEY = "skmate.pair.brokers";
+const MAX_BROKERS = 4;
 const MAX_WAYS = 8;
 const ID = /^[A-Za-z0-9]{1,8}$/;
 const BASE = /^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d{1,5})?(\/[A-Za-z0-9_~-][A-Za-z0-9._~-]*)*$/i;
@@ -26,6 +29,16 @@ export function parseWays(v: unknown): Way[] | null {
     if (out.length < MAX_WAYS && !out.some((w) => w.id === x.id || w.base === x.base)) out.push({ id: x.id, base: x.base });
   }
   return out.length > 0 ? out : null;
+}
+
+/** The brokers in a list as it came: host:port/path, always over wss. */
+export function parseBrokers(v: unknown): string[] {
+  if (!Array.isArray(v)) return [];
+  return (v as Array<{ mqtt?: unknown } | null>).map((x) => x?.mqtt).filter((x): x is string => typeof x === "string" && x.length <= 200 && BASE.test(x)).slice(0, MAX_BROKERS);
+}
+/** Those of the last list that came over HTTPS; none is built in. */
+export function brokersNow(): string[] {
+  try { return parseBrokers((JSON.parse(localStorage.getItem(BROKERS_KEY) ?? "[]") as unknown[]).map((mqtt) => ({ mqtt }))); } catch { return []; }
 }
 
 /** A list that came over plain HTTP: anyone on the line could have written it, so it is not kept and only for what is sealed. */
@@ -69,9 +82,10 @@ export function refreshWays(): Promise<boolean> {
   const ask = async (): Promise<boolean> => {
     const r = await fetch(WAYS_URL, { cache: "no-store" });
     const safe = /^https:\/\/skmate\.uz\//i.test(r.url);
-    const list = r.ok ? parseWays(await r.json().catch(() => null)) : null;
+    const all: unknown = r.ok ? await r.json().catch(() => null) : null;
+    const list = parseWays(all);
     if (!list) return safe; // skmate.uz without the file, or a provider's page in its place
-    if (safe) { loose = null; try { localStorage.setItem(LIST_KEY, JSON.stringify(list)); } catch { loose = list; } } else loose = list;
+    if (safe) { try { localStorage.setItem(BROKERS_KEY, JSON.stringify(parseBrokers(all))); } catch { /* asked again next time */ } loose = null; try { localStorage.setItem(LIST_KEY, JSON.stringify(list)); } catch { loose = list; } } else loose = list;
     cameAt = Date.now();
     return true;
   };
