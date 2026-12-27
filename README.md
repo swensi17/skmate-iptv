@@ -72,9 +72,7 @@ M3U и Xtream Codes, телегид (EPG), архив, профили — упр
   <img alt="No ads" src="docs/badges/no-ads.svg">
 </p>
 
-<p align="center"><a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk"><b>⬇ Скачать APK для Android TV</b></a> · <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk"><b>⬇ Скачать APK для телефона и планшета</b></a></p>
-
-<p align="center"><sub>Телефон или планшет пишет «Приложение не установлено»? Скачан файл для телевизора, нужен APK для телефона и планшета.</sub></p>
+<p align="center"><a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk"><b>⬇ Скачать APK для Android TV</b></a> — последняя подписанная версия</p>
 
 <p align="center"><b>Русский</b> · <a href="docs/i18n-readme/README.en.md">English</a> · <a href="docs/i18n-readme/README.zh.md">中文</a></p>
 
@@ -103,7 +101,7 @@ Android TV, Google TV, Fire TV, Samsung и LG. Каналы, программа 
 
 ### Телефон и планшет
 
-Крупные кнопки, свайпы и мини-окно. На большом планшете, повёрнутом набок, список и видео стоят рядом.
+Крупные кнопки, свайпы и мини-окно. Планшет показывает список и видео рядом.
 
 <table align="center">
 <tr>

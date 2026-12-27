@@ -147,12 +147,15 @@ class PlaybackEngines(
         heroPreview?.stop()
     }
 
-    /** Television: back in front. Paired with the three above; a no-op on a fresh launch. */
-    fun onAppForegrounded() {
+    /**
+     * Back in front. Paired with the three above; a no-op on a fresh launch. [interrupted]: a call is on, so a live
+     * channel let go meanwhile waits for its end, or for the viewer's own Play ([PlaybackSession.interrupted]).
+     */
+    fun onAppForegrounded(interrupted: Boolean = false) {
         if (place.value == Place.FRONT) return
         place.value = Place.FRONT
-        player.onAppForegrounded()
-        livePreview.onAppForegrounded()
+        player.onAppForegrounded(interrupted)
+        livePreview.onAppForegrounded(interrupted)
         pool.onAppForegrounded()
     }
 

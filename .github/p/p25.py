@@ -22,8 +22,21 @@ def picture(what,asp=16/9):
     if not v or not c: print('КАДР нет полос',what,flush=True); return None
     W=c[1]-c[0]; H=v[-1][2]-v[0][1]; q=[x[2]-x[1] for x in v]; r=round(W/max(H,1),3)
     print('КАДР',what,f'экран {w}x{h} картинка {W}x{H} отношение {r} полосы {q}',flush=True); return r,q
+def small():
+    """Маленькая картинка идёт: сравниваем снимки целиком в полном размере."""
+    from PIL import ImageChops
+    f=lambda: (subprocess.run('adb exec-out screencap -p > g.png',shell=True),Image.open('g.png').convert('RGB'))[1]
+    a=f(); time.sleep(1.5); b=f()
+    if a.size!=b.size: return False
+    d=ImageChops.difference(a,b).convert('L').crop((0,90,a.size[0],a.size[1])); return sum(d.histogram()[40:])>60
+def stripe(what,m):
+    """Мини-полоса: картинка занимает всё место, отведённое под неё (56dp по высоте)."""
+    i=Image.open('g.png').convert('RGB'); w,h=i.size; W=round(56*16/9*D); best=0
+    for y in range(int(h*.75),h,3):
+        r=[x for x in range(int(w*.4)) if (lambda p:p[0]>190 and p[1]<80 and p[2]<80)(i.getpixel((x,y)))]; best=max(best,r[-1]-r[0]+1 if r else 0)
+    note(what+': картинка во всё своё место',abs(best-W)<=4,f'{best} из {W}'); return m
 def check(what,m,opens=0,bands_=True,t=20,quietok=False):
-    z=until(moving,t); o,r=since(m); s=sounds(); note(f'{what}: картинка идёт',z is not None,f'{z} с')
+    z=until(small if 'мини' in what and 'обратно' not in what else moving,t); o,r=since(m); s=sounds(); note(f'{what}: картинка идёт',z is not None,f'{z} с')
     note(f'{what}: подключений {opens}, отказов 0',o==opens and r==0,f'открыто {o}, отказов {r}'); note(f'{what}: звук один',s==1,f'дорожек {s}, {media()}')
     if bands_:
         p=picture(what); note(f'{what}: пропорции верные',bool(p) and abs(p[0]-16/9)<.06 and len(p[1])==4 and max(p[1])-min(p[1])<=max(4,.06*max(p[1])),str(p))
@@ -58,8 +71,7 @@ def moves(who):
     if button('multiview_tile_fullscreen'): m=check(who+' полный экран',m)
     key(4); time.sleep(3); m=check(who+' назад на страницу',m); shot('state',False)
     if not has('@content_close'): key(4); time.sleep(3)
-    m=check(who+' мини',m); x=[y for y in nodes() if y[0].startswith('Одно 1')]
-    b=pic(); at((b[0]+b[2])/2,(b[1]+b[3])/2,4); m=check(who+' из мини обратно',m)
+    m=check(who+' мини',m,bands_=False); m=stripe(who+' мини',m); key(3); time.sleep(5); launch(); time.sleep(5); m=check(who+' мини после угла',m,bands_=False); m=stripe(who+' мини после угла',m); b=[y for y in nodes() if y[0]=='Одно 1'][-1][2]; at((b[0]+b[2])/2,(b[1]+b[3])/2,4); m=check(who+' из мини обратно',m)
     key(3); time.sleep(5); print('в углу',sh('dumpsys activity activities | grep -m1 -i "mode=pinned\\|windowingMode=pinned\\|pictureInPicture=true"').strip()[:120],flush=True); m=check(who+' картинка в картинке',m,bands_=False)
     launch(); time.sleep(5); m=check(who+' из угла обратно',m)
     for r in (1,0,3,0): sh(f'settings put system accelerometer_rotation 0; settings put system user_rotation {r}'); time.sleep(1)
@@ -82,7 +94,8 @@ def halves(who,m):
     return mark()
 def call(who,m):
     emu('gsm call 5551234'); time.sleep(7); shot('ring',False); print('звонит',media(),'дорожек',sounds(),flush=True); note(who+' звонит: канал молчит',sounds()==0 or 'PLAYING' not in media(),f'{media()} {sounds()}')
-    emu('gsm accept 5551234'); time.sleep(6); shot('call',False); note(who+' разговор: канал молчит','PLAYING' not in media() and '(3' not in media(),media()); emu('gsm cancel 5551234'); time.sleep(6)
+    emu('gsm accept 5551234'); time.sleep(6); shot('call',False); note(who+' разговор: канал молчит','PLAYING' not in media() and '(3' not in media(),media()); sh('input keyevent 223'); time.sleep(6); sh('input keyevent 224'); sh('wm dismiss-keyguard'); time.sleep(8); note(who+' экран погас и включился в разговоре: канал молчит',sounds()==0,f'дорожек {sounds()}, {media()}, '+sh('dumpsys audio | grep -m1 -iE "mode \\(|mMode"').strip()[:80]); shot('call-woke',False)
+    sh('am start -n com.android.settings/.Settings'); time.sleep(3); emu('gsm cancel 5551234'); time.sleep(3); launch(); time.sleep(4)
     if not front(): launch(); time.sleep(5)
     z=until(moving,25); o=since(m); note(who+' после звонка играет',z is not None,f'{z} с, подключений {o}'); note(who+' после звонка: отказов нет',o[1]==0,str(o)); note(who+' после звонка: звук один',sounds()==1,str(sounds())); return mark()
 def trans():
@@ -102,13 +115,13 @@ def vlc16():
     github(False); sh('logcat -c'); launch(); time.sleep(12); m=openone(2); check('VLC испорчен, канал всё равно играет',m,1); note('играет системный',bool(LOGS('system player: opening')),str(LOGS('would not load')[-1:])); closeplayer(); github(True)
     films('16К')
 def enginepick(k,n):
-    row(k); tap('@'+k,3); o=[x[0] for x in nodes() if x[0] and ('mpv' in x[0] or 'ExoPlayer' in x[0])]; print('варианты',k,o,flush=True)
+    row(k); tap('@'+k,3) if k!='settings_live_tv_player' else (scroll_to(S[k]+' ·'),tap(S[k]+' · mpv',3)); o=[x[0] for x in nodes() if x[0] and ('mpv' in x[0] or 'ExoPlayer' in x[0])]; print('варианты',k,o,flush=True)
     a=[x for x in o if x.startswith(S['settings_engine_only'].split(' ')[0]) and n in x]
     if a: tap(a[-1],3)
     else: note('вариант только '+n,False,str(o)); key(4)
 def films(who=''):
     for e in ('mpv','ExoPlayer'):
-        enginepick('settings_movies_series_player',e); home(); tap('@common_nav_movies',4); chip('Дорожки'); tap('Две дорожки',4); tap('@content_play',10,must=False); w=f'{who} фильм {e}'
+        enginepick('settings_movies_series_player',e); home(); tap('@common_nav_movies',4); chip('Дорожки'); tap('Две дорожки',4); (tap('Смотреть с начала',10,must=False) if find1('Смотреть с начала') else tap('@content_play',10,must=False)); w=f'{who} фильм {e}'
         note(w+' играет',until(moving,25) is not None,str(engine_of())); picture(w); note(w+': звук один',sounds()==1,str(sounds())); shot('film',False)
         for a,b in (('player_tool_audio','eng'),('player_tool_subtitles','rus')):
             if button('common_nav_more',2):
@@ -128,11 +141,11 @@ def vod():
     m=mark(); key(3); time.sleep(5); launch(); time.sleep(5); check('эфир mpv из угла',m)
 def memory(): return {k:int(v) for k,v in re.findall(r'(TOTAL PSS|Native Heap|Java Heap|Graphics|Private Other):\s+(\d+)',sh('dumpsys meminfo '+P))}
 def mem():
-    print('память планшета',sh('grep -E "MemTotal|MemAvail" /proc/meminfo').replace(chr(10),' '),'low',sh('getprop ro.config.low_ram').strip(),flush=True)
+    sh('mkdir -p /data/local/tmp/b; mount -t tmpfs -o size=2100m tmpfs /data/local/tmp/b; dd if=/dev/urandom of=/data/local/tmp/b/z bs=1048576 count=1950',400); print('память планшета',sh('grep -E "MemTotal|MemAvail" /proc/meminfo').replace(chr(10),' '),'low',sh('getprop ro.config.low_ram').strip(),flush=True)
     c=os.environ.get('PLAYER','SYSTEM')
     if c=='VLC': arrive(400)
     sh('am force-stop '+P); pick_player(c); launch(); time.sleep(12); openone(1,60); pid=sh('pidof '+P).strip(); print('ПАМЯТЬ начало',memory(),flush=True); z=time.time(); bad=0; k=0
-    while time.time()-z<3600:
+    while time.time()-z<float(os.environ.get('SECS','3600')):
         time.sleep(300); k+=1; mv=moving(); bad+=not mv; print('ПАМЯТЬ',round((time.time()-z)/60),'мин',memory(),'играет',mv,'дорожек',sounds(),'fd',sh(f'ls /proc/{pid}/fd | wc -l').strip(),flush=True)
     note('час эфира без остановок',bad==0,str(bad)); note('процесс тот же',sh('pidof '+P).strip()==pid)
     m=mark(); a=memory()

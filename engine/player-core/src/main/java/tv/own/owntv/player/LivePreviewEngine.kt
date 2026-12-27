@@ -493,7 +493,7 @@ class LivePreviewEngine(
             forgetFinished()
         }
         gaveUp = false
-        backgrounded = false; lostWhileAway = false; main.removeCallbacks(letGoRun)
+        backgrounded = false; lostWhileAway = false; heldByCall = false; main.removeCallbacks(letGoRun)
         zapPressAt = ZapTiming.shared.claim(SystemClock.elapsedRealtime())
         softwareTried = softwareTried || url in SOFTWARE_URLS || url in softwareMemory
         // Its link arrived after the app had left the screen: the channel is only remembered, and opens on return.
@@ -1590,7 +1590,7 @@ class LivePreviewEngine(
     fun stop() {
         LiveDiagnosticsLog.event("stop() — intentional")
         main.removeCallbacks(watchdog); main.removeCallbacks(reconnectRun); main.removeCallbacks(fieldsRun); main.removeCallbacks(markShown)
-        currentUrl = null; reconnects = 0
+        currentUrl = null; reconnects = 0; heldByCall = false
         fieldProbe.cancel()
         warmer.cancel()
         readyChannel.close()
@@ -1739,10 +1739,15 @@ class LivePreviewEngine(
     /** The app is not on screen: nothing may start playing, whatever ran out of patience meanwhile. */
     val offScreen: StateFlow<Boolean> = _offScreen.asStateFlow()
 
-    fun onAppForegrounded() {
+    /** Back in front during a call: the channel starts with the next Play, the call's end or the viewer's. */
+    private var heldByCall = false
+
+    fun onAppForegrounded(interrupted: Boolean = false) {
         backgrounded = false
         _offScreen.value = false
         main.removeCallbacks(letGoRun)
+        heldByCall = interrupted && currentUrl != null
+        if (heldByCall) return
         val url = currentUrl ?: return
         // A channel given up on, one still loading, or one let go or dropped while away opens anew: nothing watched
         // it meanwhile. One given up on used to play its sound under the error.
@@ -1782,6 +1787,7 @@ class LivePreviewEngine(
     override fun togglePlayPause() {
         // The remote's Play for whatever is in front now: a stream behind it must not start sounding.
         if (backgrounded) return
+        if (heldByCall) { onAppForegrounded(); return }
         progressAt = SystemClock.elapsedRealtime()
         if (onExo) { exoBackend?.togglePause(); return }
         val p = player ?: return

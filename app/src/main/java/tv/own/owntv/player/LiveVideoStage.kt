@@ -47,6 +47,9 @@ internal class LiveVideoStageState {
     /** Where the stage itself is: the windows are placed relative to it. */
     var here: LayoutCoordinates? = null
 
+    /** The surface's own ear for a window laid out anew: it may be too late in the frame for it to see by itself. */
+    var onMoved: () -> Unit = {}
+
     /** Puts the top window's place into [into]; false when there is none, or it is not laid out yet. */
     fun placeOfTop(into: Rect): Boolean {
         val window = top?.at?.takeIf { it.isAttached }
@@ -88,7 +91,7 @@ fun LiveVideoStage(engine: LivePreviewEngine) {
     val awake = stage.top?.keepAwake == true
     val padding by engine.framePadding.collectAsStateWithLifecycle()
     AndroidView(
-        modifier = Modifier.fillMaxSize().onGloballyPositioned { stage.here = it },
+        modifier = Modifier.fillMaxSize().onGloballyPositioned { stage.here = it; stage.onMoved() },
         factory = { StageSurface(it, engine, stage) },
         update = { it.keepScreenOn = awake; it.padding = padding },
     )
@@ -109,7 +112,7 @@ internal fun LiveVideoWindow(stage: LiveVideoStageState, modifier: Modifier, kee
     }
     Box(
         modifier
-            .onGloballyPositioned { window.at = it }
+            .onGloballyPositioned { window.at = it; stage.onMoved() }
             .drawBehind {
                 if (stage.top === window) drawRect(Color.Black, alpha = fade(), blendMode = BlendMode.DstOut)
             },
@@ -118,7 +121,9 @@ internal fun LiveVideoWindow(stage: LiveVideoStageState, modifier: Modifier, kee
 
 /**
  * Lays the surface under the top window. The window is looked up before every frame drawn, as SurfaceView does for
- * itself: a menu pushing the screen aside or a sheet shrinking the picture moves it with no new layout.
+ * itself: a menu pushing the screen aside or a sheet shrinking the picture moves it with no new layout. Compose may lay
+ * the window out while that very frame is being drawn, after the look: with nothing else to draw the picture stayed in
+ * its old place and size, so a window that moved asks for one frame more.
  */
 private class StageSurface(
     context: Context,
@@ -146,11 +151,17 @@ private class StageSurface(
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         viewTreeObserver.addOnPreDrawListener(this)
+        stage.onMoved = ::askFrame
     }
 
     override fun onDetachedFromWindow() {
         viewTreeObserver.removeOnPreDrawListener(this)
+        stage.onMoved = {}
         super.onDetachedFromWindow()
+    }
+
+    private fun askFrame() {
+        if (stage.placeOfTop(now) && now != place) postInvalidateOnAnimation()
     }
 
     override fun onPreDraw(): Boolean {

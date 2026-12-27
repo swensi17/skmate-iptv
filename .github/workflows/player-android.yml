@@ -7,20 +7,52 @@ permissions:
   contents: read
   actions: read
 jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { part: [ engine, app, lint, i18n ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v6
+      - run: |
+          chmod +x gradlew; case ${{ matrix.part }} in
+          engine) ./gradlew -p engine :core:testDebugUnitTest :player-core:testDebugUnitTest --continue;;
+          app) ./gradlew :app:testStandardDebugUnitTest --continue;;
+          lint) ./gradlew :app:lintStandardDebug && ./gradlew -p engine :core:lintDebug :player-core:lintDebug;;
+          i18n) python3 tools/i18n/check_hardcoded_strings.py verify --bootstrap && python3 tools/i18n/check_text_overflow.py && python3 tools/i18n/check_number_locale.py;; esac
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v6
+      - env: { VERSION_NAME: 2.9.25, VERSION_CODE: 20925 }
+        run: |
+          chmod +x gradlew; ./gradlew -q :app:assembleX86_64Release; ls -l app/build/outputs/apk/x86_64/release; mkdir keep; BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          keytool -genkeypair -keystore t.ks -storepass test123 -keypass test123 -alias t -dname CN=test -keyalg RSA -validity 30; $BT/zipalign -f 4 $(ls app/build/outputs/apk/x86_64/release/*.apk | head -1) z.apk; $BT/apksigner sign --ks t.ks --ks-pass pass:test123 --out keep/mine.apk z.apk; ls -l keep
+      - uses: actions/upload-artifact@v7
+        with: { name: apk, path: keep/mine.apk }
   p25:
     runs-on: ubuntu-latest
     timeout-minutes: 110
+    needs: apk
     strategy: { fail-fast: false, matrix: { include: [
-      { api: 35, img: google_apis_ps16k, kind: normal, part: K, ram: 3072 },
-      { api: 36, img: google_apis, kind: tablet, part: T, ram: 3072 },
-      { api: 35, img: google_apis, kind: normal, part: T, ram: 3072 },
-      { api: 36, img: google_apis, kind: normal, part: F, ram: 3072 },
-      { api: 35, img: google_apis, kind: tablet, part: R, ram: 2048 } ] } }
+      { api: 35, img: google_apis, kind: normal, part: T, ram: 3072, v: old },
+      { api: 35, img: google_apis, kind: normal, part: T, ram: 3072, v: new },
+      { api: 36, img: google_apis, kind: tablet, part: T, ram: 3072, v: new },
+      { api: 36, img: google_apis, kind: normal, part: F, ram: 3072, v: new },
+      { api: 35, img: google_apis, kind: tablet, part: R, ram: 4096, v: new } ] } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
-        with: { name: apk, path: f, run-id: 52130861994, github-token: '${{ github.token }}' }
+        with: { name: apk, path: f/new }
+      - uses: actions/download-artifact@v8
+        with: { name: apk, path: f/old, run-id: 52130861994, github-token: '${{ github.token }}' }
       - name: Stream
         run: |
           ls -lR f; sudo apt-get install -y -q ffmpeg > /dev/null; mkdir -p w/s; pip install -q pillow numpy
@@ -43,7 +75,7 @@ jobs:
       - name: Run
         run: |
           timeout 400 adb wait-for-device; for i in $(seq 200); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 20; adb root; sleep 5; adb wait-for-device; adb shell getconf PAGE_SIZE
-          adb install $(find f -name '*.apk' | head -1); python3 -u .github/p/p25.py ${{ matrix.kind }} ru dark ${{ matrix.part }} 1.0
+          adb install $(find f/${{ matrix.v }} -name '*.apk' | head -1); PLAYER=VLC python3 -u .github/p/p25.py ${{ matrix.kind }} ru dark ${{ matrix.part }} 1.0
       - uses: actions/upload-artifact@v7
         if: always()
-        with: { name: "p25-${{ matrix.api }}-${{ matrix.kind }}-${{ matrix.part }}", path: out }
+        with: { name: "p25-${{ matrix.api }}-${{ matrix.kind }}-${{ matrix.part }}-${{ matrix.v }}", path: out }
