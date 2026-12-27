@@ -107,6 +107,9 @@ async function fetchPlaylistInner(url: string, fetchFn: typeof fetch = fetch, ti
     const plain = failed ? plainOwn(url) : null;
     if (plain) { try { return await readText(plain, fetchFn, timeoutMs); } catch { /* the first failure stands */ } }
     if (e instanceof PlaylistError) throw e;
+    // The Windows and Linux app says itself what happened (branch `desktop`, ui/bridge/data.js): nothing is blocked there.
+    const net = (e as { net?: string } | null)?.net;
+    if (net) throw new PlaylistError(net === "timeout" ? "timeout" : "network", String(e));
     // A blocked cross-origin request and a dead server look the same to a page. A "no-cors" request tells them apart:
     // it cannot be read, but it succeeds when the server is there, so then the server only refuses the browser.
     if (await reachable(url, fetchFn)) {

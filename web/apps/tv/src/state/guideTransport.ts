@@ -50,7 +50,8 @@ export function guideOpener(proxy: string, follow = true): (url: string, init?: 
     } catch (e) {
       if (init?.signal?.aborted) throw e;
       // An address that is only a signpost (a redirect without CORS headers): ask our server where it ends, read it there.
-      if (follow && !known) {
+      // The Windows and Linux app follows redirects itself: its failure (`net`) is the address's own.
+      if (follow && !known && !(e as { net?: string } | null)?.net) {
         const end = await resolveEnd(url);
         if (end && !init?.signal?.aborted) {
           try { return await fetch(end, init); } catch { /* the proxy, if there is one, then the first failure */ }
