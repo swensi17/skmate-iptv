@@ -285,7 +285,7 @@ def typing(times):
                 key("Escape"); time.sleep(.5)
             key("ctrl+f"); need(until("!!T.where('[data-focus=\"sr-field\"]')", 5), "поиск не открылся"); click('[data-focus="sr-field"]')
             need(until("document.activeElement.tagName === 'INPUT' && document.activeElement.value === ''", 5), "поле не пустое"); js("keys.length = 0; 1")
-            put("канал 25"); time.sleep(.7); log = js("keys"); got = js("document.activeElement.value"); done[name] += 1
+            put("каналл"); key("BackSpace"); put(" 25"); time.sleep(.7); log = js("keys"); got = js("document.activeElement.value"); done[name] += 1
             if got != "канал 25":
                 lost[name] += 1; downs, puts = ("".join(str(e[2]) if len(str(e[2])) == 1 else f"[{e[2]}]" for e in log if e[1] == t) for t in ("keydown", "beforeinput"))
                 print(f"замер {name} {n}: в поле «{got}», нажатия «{downs}», вставки «{puts}»", json.dumps(log, ensure_ascii=False), flush=True)
