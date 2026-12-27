@@ -77,17 +77,7 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
         tv.own.owntv.core.i18n.AppLocale.applyGlobally(tag)
     }
 
-    override fun onCreate() {
-        Perf.begin() // zero-point for the OwnTVPerf startup timeline (adb logcat -s OwnTVPerf)
-        super.onCreate()
-        // The icon names an AI-set screen layout may use (core does not know the icon set).
-        tv.own.owntv.core.uispec.UiSpecs.knownIcons = tv.own.owntv.ui.components.OwnTVIcon.entries.map { it.name }.toSet()
-        tv.own.owntv.ui.theme.DevicePerf.init(this)
-        // "Restart now" after an icon change runs a few milliseconds in a process of its own; nothing
-        // below may start there (core's AppRestartActivity).
-        if (tv.own.owntv.core.brand.AppIconSwitcher.isRestartProcess(this)) return
-        // Start after sleep: the wake listener lives as long as the process does.
-        tv.own.owntv.autostart.AutoStart.watchWake(this)
+    private fun tellCoreAboutThisBuild() {
         // Core has its own BuildConfig, which carries none of this: a library gets no version at all,
         // and the edge key and the maintainer switch are the app's build inputs. Hand them over before
         // the first reader — CrashRecorder, two lines down (see CoreBuildInfo).
@@ -103,6 +93,22 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
         // repository instead of relying on core to guess it, the same as the phone app does. A
         // default that happens to be right for one app is a trap for every other one.
         tv.own.owntv.core.CoreBuildInfo.releaseRepo = "swensi17/skmate-iptv"
+    }
+
+    override fun onCreate() {
+        Perf.begin() // zero-point for the OwnTVPerf startup timeline (adb logcat -s OwnTVPerf)
+        super.onCreate()
+        // The icon names an AI-set screen layout may use (core does not know the icon set).
+        tv.own.owntv.core.uispec.UiSpecs.knownIcons = tv.own.owntv.ui.components.OwnTVIcon.entries.map { it.name }.toSet()
+        tv.own.owntv.ui.theme.DevicePerf.init(this)
+        // "Restart now" after an icon change runs a few milliseconds in a process of its own; nothing
+        // below may start there (core's AppRestartActivity).
+        if (tv.own.owntv.core.brand.AppIconSwitcher.isRestartProcess(this)) return
+        // An update that killed the app in the middle of saving must not cost the settings.
+        tv.own.owntv.core.settings.SettingsFiles.recover(this)
+        // Start after sleep: the wake listener lives as long as the process does.
+        tv.own.owntv.autostart.AutoStart.watchWake(this)
+        tellCoreAboutThisBuild()
         // The sk mark in the middle of every QR the app shows (the code is drawn with H correction for it).
         tv.own.owntv.core.companion.CompanionLink.mark = runCatching {
             android.graphics.BitmapFactory.decodeResource(resources, tv.own.owntv.R.drawable.skmate_sk_mark)
@@ -110,7 +116,7 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
         // Fixed for this process before any player exists: the setting applies only after a restart.
         tv.own.owntv.core.player.FfmpegAudioSetting.load(this)
         // The live player's engine loads in the background now, so the first channel opens on a ready one.
-        tv.own.owntv.player.SharedLibVlc.warmUp(this)
+        tv.own.owntv.player.SharedLibVlc.start(this)
         // First thing after the context exists: a crash from here on leaves a trace on disk that the
         // user can export from Settings, instead of being lost with the process.
         tv.own.owntv.core.util.CrashRecorder.diagnostics = { tv.own.owntv.player.LiveDiagnosticsLog.snapshot() }

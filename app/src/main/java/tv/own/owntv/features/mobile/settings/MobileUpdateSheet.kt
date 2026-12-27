@@ -100,7 +100,7 @@ internal fun StartupUpdate(shell: ShellViewModel, quiet: Boolean) {
         delay(CHECK_AFTER_MS)
         shell.startupUpdateCheckDone = true
         asked = true
-        manager.check()
+        manager.checkByItself()
     }
     val offered = state is UpdateManager.State.Available || state is UpdateManager.State.Ready
     if (asked && quiet && offered) {

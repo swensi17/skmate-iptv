@@ -37,8 +37,17 @@ class UpdateManager(
     private val client: OkHttpClient,
     private val settings: tv.own.owntv.core.settings.SettingsRepository,
 ) {
-    /** [sha256]: the published sum of the file at [apkUrl], null where the release gives none. */
-    data class UpdateInfo(val version: String, val notes: String, val apkUrl: String, val sha256: String? = null)
+    /**
+     * [sha256]: the published sum of the file at [apkUrl], null where the release gives none.
+     * [fromPage]: see [AppRelease.fromPage]; the file and its sum are asked before the download.
+     */
+    data class UpdateInfo(
+        val version: String,
+        val notes: String,
+        val apkUrl: String,
+        val sha256: String? = null,
+        val fromPage: Boolean = false,
+    )
 
     sealed interface Failure {
         data class CheckHttp(val code: Int) : Failure
@@ -87,10 +96,7 @@ class UpdateManager(
     private val _state = MutableStateFlow<State>(State.Idle)
     val state: StateFlow<State> = _state.asStateFlow()
 
-    private class CheckHttpException(val code: Int) : IOException()
     private class DownloadHttpException(val code: Int) : IOException()
-    private class NoCompatibleApkException : IOException()
-    private class InvalidReleaseResponseException : IOException()
     private class EmptyDownloadException : IOException()
     private class NotEnoughSpaceException(val requiredBytes: Long) : IOException()
     private class DamagedDownloadException(reason: String) : IOException(reason)
@@ -110,69 +116,62 @@ class UpdateManager(
 
     val currentVersion: String = CoreBuildInfo.versionName
 
-    /** Queries GitHub's latest release; moves to Available / UpToDate / a semantic failure. */
-    fun check() {
+    private val answer = UpdateAnswer(File(context.filesDir, ANSWER_FILE))
+
+    /** Asks GitHub for the newest release; moves to Available / UpToDate / a semantic failure. For the viewer's own press. */
+    fun check() = look(byItself = false)
+
+    /** The look the app makes on its own, at a start and every few hours: answered from the last one while that is fresh. */
+    fun checkByItself() = look(byItself = true)
+
+    private fun look(byItself: Boolean) {
         // A download in progress or one waiting to be installed is not thrown away by a new look.
         val now = _state.value
         if (now is State.Checking || now is State.Downloading || now is State.Ready || now is State.Installing) return
         _state.value = State.Checking
         scope.launch {
+            val kept = if (byItself) answer.fresh() else null
+            if (kept != null) {
+                kept.info?.let { found(it) } ?: run { _state.value = State.Idle }
+                return@launch
+            }
             runCatching {
-                val request = Request.Builder()
-                    .url(testReleaseUrl() ?: "https://api.github.com/repos/${CoreBuildInfo.releaseRepo}/releases/latest")
-                    .header("Accept", "application/vnd.github+json")
-                    .header("User-Agent", tv.own.owntv.core.brand.BrandName.SHORT)
-                    .build()
-                client.newCall(request).execute().use { resp ->
-                    // 404 on /releases/latest: nothing has been published yet, so there is nothing newer.
-                    if (resp.code == 404) {
-                        settings.recordUpdateCheck(System.currentTimeMillis())
-                        _state.value = State.UpToDate
-                        return@use
-                    }
-                    if (!resp.isSuccessful) throw CheckHttpException(resp.code)
-                    val body = resp.body.string()
-                    if (body.isBlank()) throw InvalidReleaseResponseException()
-                    val o = runCatching { JSONObject(body) }.getOrElse { throw InvalidReleaseResponseException() }
-                    val version = o.optString("tag_name").removePrefix("v").takeIf { it.isNotBlank() }
-                        ?: throw InvalidReleaseResponseException()
-                    val notes = o.optString("body").take(16_000)
-                    val assets = o.optJSONArray("assets") ?: throw InvalidReleaseResponseException()
-                    val names = (0 until assets.length())
-                        .mapNotNull { assets.optJSONObject(it) }
-                        .mapNotNull { a -> a.optString("name").takeIf { it.isNotBlank() }?.let { it to a.optString("browser_download_url") } }
-                        .filter { it.second.isNotBlank() }
-                    val apkUrl = pickReleaseApk(names, ReleaseAbi.current())
-                        ?: throw NoCompatibleApkException()
-                    val sum = (0 until assets.length()).mapNotNull { assets.optJSONObject(it) }
-                        .firstOrNull { it.optString("browser_download_url") == apkUrl }?.let(ReleaseList::sumOf)
-                    val info = UpdateInfo(version, notes, apkUrl, sum)
-                    settings.recordUpdateCheck(System.currentTimeMillis())
-                    if (isNewer(version, currentVersion)) {
-                        // Already downloaded on an earlier run (the viewer pressed Later): no second download.
-                        val kept = apkFor(version)
-                        _state.value = if (kept.isFile && runCatching { verifyApk(kept, sum) }.isSuccess) State.Ready(info) else State.Available(info)
-                        dropOtherDownloads(keepStem = stemFor(version))
-                        // The viewer pressed Update before the TV was switched off or the app was closed: carry on
-                        // from the bytes already on disk instead of asking again.
-                        if (_state.value is State.Available && acceptedFor(version).isFile && partFor(version).isFile) download()
-                    } else {
-                        dropOtherDownloads(keepStem = null) // the update went in: its file is not needed any more
-                        _state.value = State.UpToDate
-                    }
-                }
+                val releases = LatestRelease(client, CoreBuildInfo.releaseRepo)
+                val info = testReleaseUrl()?.let(releases::at) ?: releases.find(currentVersion)
+                settings.recordUpdateCheck(System.currentTimeMillis())
+                info?.let(answer::keep)
+                // Nothing has been published yet, so there is nothing newer.
+                if (info == null) _state.value = State.UpToDate else found(info)
             }.onFailure { error ->
                 Log.w(TAG, "update check failed: ${error.message}", error)
+                // A refusal is an answer too; without a network the next start asks again.
+                if (error is CheckHttpException) answer.keep(null)
                 _state.value = State.Failed(failureFor(error, checking = true))
             }
         }
+    }
+
+    private fun found(info: UpdateInfo) {
+        if (!isNewer(info.version, currentVersion)) {
+            dropOtherDownloads(keepStem = null) // the update went in: its file is not needed any more
+            _state.value = State.UpToDate
+            return
+        }
+        // Already downloaded on an earlier run (the viewer pressed Later): no second download.
+        val kept = apkFor(info.version)
+        val whole = kept.isFile && runCatching { verifyApk(kept, info.sha256) }.isSuccess
+        _state.value = if (whole) State.Ready(info) else State.Available(info)
+        dropOtherDownloads(keepStem = stemFor(info.version))
+        // The viewer pressed Update before the TV was switched off or the app was closed: carry on
+        // from the bytes already on disk instead of asking again.
+        if (!whole && acceptedFor(info.version).isFile && partFor(info.version).isFile) download()
     }
 
     /** A newer version picked by hand from the list of releases: offered like one a check has found. */
     fun offer(release: AppRelease) {
         val now = _state.value
         if (now is State.Checking || now is State.Downloading || now is State.Installing) return
-        val info = UpdateInfo(release.version, notes = "", apkUrl = release.apkUrl, sha256 = release.sha256)
+        val info = UpdateInfo(release.version, notes = "", apkUrl = release.apkUrl, sha256 = release.sha256, fromPage = release.fromPage)
         if ((now as? State.Ready)?.info?.version != info.version) _state.value = State.Available(info)
     }
 
@@ -186,10 +185,11 @@ class UpdateManager(
      * coming back does not download it again.
      */
     fun download(installWhenDone: Boolean = false) {
-        val info = (_state.value as? State.Available)?.info ?: return
-        _state.value = State.Downloading(savedPercent(info.version), info)
+        val offered = (_state.value as? State.Available)?.info ?: return
+        _state.value = State.Downloading(savedPercent(offered.version), offered)
         scope.launch {
             runCatching {
+                val info = withFile(offered)
                 val dir = updatesDir()
                 val out = apkFor(info.version)
                 val part = partFor(info.version)
@@ -265,9 +265,17 @@ class UpdateManager(
                 if (installWhenDone) installReady()
             }.onFailure { error ->
                 Log.w(TAG, "update download failed: ${error.message}", error)
-                _state.value = State.Failed(failureFor(error, checking = false), retryInfo = info)
+                _state.value = State.Failed(failureFor(error, checking = false), retryInfo = offered)
             }
         }
+    }
+
+    /** A version read off GitHub's pages gets its file and sum here: without a published sum it is not downloaded. */
+    private fun withFile(info: UpdateInfo): UpdateInfo {
+        if (!info.fromPage) return info
+        val file = ReleasePages(client, CoreBuildInfo.releaseRepo).file(info.version, ReleaseAbi.current())
+            ?: throw IOException("no published sum for ${info.version}")
+        return info.copy(apkUrl = file.apkUrl, sha256 = file.sha256, fromPage = false)
     }
 
     /** The version whose installer already came up by itself in this run of the app. */
@@ -602,6 +610,7 @@ class UpdateManager(
     private class InstallException(cause: Throwable) : IOException(cause)
 
     companion object {
+        private const val ANSWER_FILE = "update-answer.json"
         private const val RELAUNCH_FILE = "relaunch-after-update"
 
         private fun relaunchMark(context: Context) = File(context.filesDir, RELAUNCH_FILE)

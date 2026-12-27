@@ -8,7 +8,8 @@ import tv.own.owntv.core.network.HttpClient
  * and gave the same playlist to a browser's name in 0.25 s). There is no status to go by, only silence, so a
  * channel that stays silent for [SILENT_MS] is asked for once more under [HttpClient.FALLBACK_USER_AGENT]. An
  * answer to that name is kept for the whole server ([LiveStreamQuirks.rememberBlocksDefaultUserAgent]); silence
- * to it too proves nothing about names, and the channel goes on under the default one as before.
+ * to it too proves nothing about names: the channel has failed, and the next try there has the usual time under the
+ * default name alone, for a server that is slow and takes no other name.
  *
  * A server that has answered the default name is only slow when it is silent, and is never asked this way. Nor is
  * one whose name for the player came from the playlist or the settings. Call it from one thread.
@@ -34,8 +35,15 @@ internal class SilentServerRetry {
     fun due(url: String, silentMs: Long, ownAgent: Boolean): Boolean {
         if (tried || ownAgent || silentMs < SILENT_MS || !LiveStreamQuirks.defaultUserAgentUnproven(url)) return false
         tried = true
+        if (LiveStreamQuirks.takeSilentToEveryName(url)) return false
         trying = true
         return true
+    }
+
+    /** This open came to nothing in its time. True when both names have now been tried, and there is no more to ask. */
+    fun spent(url: String): Boolean {
+        if (trying) LiveStreamQuirks.rememberSilentToEveryName(url)
+        return trying
     }
 
     /** Something came from the server of [url]. */

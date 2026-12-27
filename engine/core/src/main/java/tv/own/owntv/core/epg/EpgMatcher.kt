@@ -25,12 +25,8 @@ object EpgMatcher {
     /** Score at/above which a match is worth showing for human review (below = ignored). */
     const val REVIEW_THRESHOLD = 0.74
 
-    /** Loose score at/above which a picker entry counts as "related" and floats to the top —
-     *  it only affects ordering (never applies a match), so it can be far below [REVIEW_THRESHOLD]. */
-    const val PICKER_SUGGEST_THRESHOLD = 0.55
-
     // Cosmetic tokens that say nothing about *which* channel this is.
-    private val NOISE = setOf(
+    internal val NOISE = setOf(
         "hd", "fhd", "uhd", "sd", "4k", "8k", "hq", "lq",
         "hevc", "h265", "h264", "fps", "raw", "vip", "backup", "feed", "alt",
         "1080p", "1080", "720p", "720", "480p", "540p", "2160p", "fullhd",
@@ -243,7 +239,7 @@ object EpgMatcher {
      */
     internal fun tokens(s: String): Set<String> = s.split(' ').toSet()
 
-    private fun digitRuns(s: String): List<String> =
+    internal fun digitRuns(s: String): List<String> =
         DIGIT_RUN.findAll(s).map { run ->
             val digits = run.value
             // Fast path: almost every run is already ASCII, and this sits in the scoring loop —
@@ -376,8 +372,7 @@ object EpgMatcher {
      * empty behind its "channel ids don't match" banner the whole time.
      *
      * The rows are independent, so splitting them changes nothing but wall clock — the same
-     * candidate wins for each name, and results come back in the caller's order. This mirrors
-     * [rankForPickerParallel], which already exists for the same reason on the picker path.
+     * candidate wins for each name, and results come back in the caller's order.
      *
      * Returns one entry per name, `null` where nothing cleared [minScore]. Below
      * [PARALLEL_MIN_ITEMS] names the coroutine overhead outweighs the win, so it stays sequential.
@@ -460,73 +455,6 @@ object EpgMatcher {
             if (candidate.replace(" ", "").contains(tight)) return true
         }
         return false
-    }
-
-    /**
-     * Order picker entries for the manual "Match EPG" dialog: everything scoring at least
-     * [PICKER_SUGGEST_THRESHOLD] against [channelName] floats to the top (best first), the rest keep
-     * their incoming (alphabetical) order. Ranking only — nothing here applies a match.
-     */
-    fun <T> rankForPicker(
-        channelName: String,
-        items: List<T>,
-        displayName: (T) -> String?,
-        epgChannelId: (T) -> String,
-    ): List<T> {
-        val target = normalizeForEpg(channelName)
-        if (target.isEmpty() || items.isEmpty()) return items
-        return order(items, items.map { scoreOne(target, it, displayName, epgChannelId) })
-    }
-
-    /**
-     * [rankForPicker], scored across all cores.
-     *
-     * Measured on a real TV: 3,958 candidates took 1.9 s to rank on one thread, which is
-     * two seconds of nothing happening after a keystroke. The work is pure CPU over independent rows, so
-     * splitting it is free of behaviour change — the scores, the threshold partition and the final order
-     * are identical, only the wall clock differs.
-     *
-     * Below [PARALLEL_MIN_ITEMS] the coroutine overhead outweighs the win, so it stays sequential.
-     */
-    suspend fun <T> rankForPickerParallel(
-        channelName: String,
-        items: List<T>,
-        displayName: (T) -> String?,
-        epgChannelId: (T) -> String,
-    ): List<T> {
-        val target = normalizeForEpg(channelName)
-        if (target.isEmpty() || items.isEmpty()) return items
-        if (items.size < PARALLEL_MIN_ITEMS) return rankForPicker(channelName, items, displayName, epgChannelId)
-        val workers = kotlin.math.max(2, Runtime.getRuntime().availableProcessors())
-        val chunkSize = (items.size + workers - 1) / workers
-        val scores = coroutineScope {
-            val parts = ArrayList<Deferred<List<Double>>>()
-            for (chunk in items.chunked(chunkSize)) {
-                parts += async(Dispatchers.Default) {
-                    chunk.map { item -> scoreOne(target, item, displayName, epgChannelId) }
-                }
-            }
-            parts.flatMap { it.await() }
-        }
-        return order(items, scores)
-    }
-
-    private fun <T> scoreOne(
-        target: String,
-        item: T,
-        displayName: (T) -> String?,
-        epgChannelId: (T) -> String,
-    ): Double {
-        val byName = displayName(item)?.let { scoreNormalized(target, normalizeForEpg(it)) } ?: 0.0
-        val byId = scoreNormalized(target, normalizeForEpg(epgChannelId(item)))
-        return maxOf(byName, byId)
-    }
-
-    /** Suggested entries (best first), then everything else in its incoming order. */
-    private fun <T> order(items: List<T>, scores: List<Double>): List<T> {
-        val scored = items.zip(scores)
-        val (suggested, rest) = scored.partition { it.second >= PICKER_SUGGEST_THRESHOLD }
-        return suggested.sortedByDescending { it.second }.map { it.first } + rest.map { it.first }
     }
 
     private const val PARALLEL_MIN_ITEMS = 400

@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
@@ -107,9 +108,12 @@ internal fun videoRowPath(key: String): String {
     val section = VIDEO_QUICK_ROWS.firstOrNull { it.key == key }?.section ?: SECTION_PICTURE
     val group = videoGroupOf(section)
     val part = group.parts.first { section in it.second }.first
-    val title = stringResource(group.titleRes)
+    // The group by the name on its card, or the path leads to a word that is nowhere on the screen.
+    val card = tv.own.owntv.features.shell.components.SettingsGroup.of(group)
+    val title = stringResource(card.shortRes)
     val heading = stringResource(part)
-    return if (heading == title) title else stringResource(R.string.settings_breadcrumb, title, heading)
+    val own = heading == title || part == group.titleRes
+    return if (own) title else stringResource(R.string.settings_breadcrumb, title, heading)
 }
 
 /** How many rows each section shows right now — rows that appear only with a switch on count only then. */
@@ -347,7 +351,7 @@ internal fun videoQuickBinding(key: String, vm: SettingsViewModel): VideoQuickBi
         "vp_vout" -> link(onOff(tv.own.owntv.player.VlcVideoOutput.openGl(LocalContext.current)))
         "vp_live_player" -> {
             val choice = tv.own.owntv.player.LivePlayerChoice.of(LocalContext.current)
-            link(stringResource(livePlayerLabel(choice)))
+            link(tv.own.owntv.features.live.livePlayerText(choice))
         }
         "vp_sw_above_1080p" -> {
             val on by vm.softwareDecodeAbove1080p.collectAsStateWithLifecycle()
@@ -1077,13 +1081,13 @@ internal fun VideoPlayerGroupRows(
         )
         KeyedSettingRow(
             quickKey = "vp_live_player",
-            choices = tv.own.owntv.player.LivePlayerChoice.entries.map { stringResource(livePlayerLabel(it)) },
+            choices = tv.own.owntv.features.live.livePlayerTexts(),
             chosen = livePlayer.ordinal,
             recommended = tv.own.owntv.player.LivePlayerChoice.AUTO.ordinal,
             icon = OwnTVIcon.PLAY,
             title = stringResource(R.string.settings_live_player_choice),
             desc = stringResource(R.string.settings_live_player_choice_description),
-            value = SettingValue.Choice(stringResource(livePlayerLabel(livePlayer))),
+            value = SettingValue.Choice(tv.own.owntv.features.live.livePlayerText(livePlayer)),
             modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.LIVE_PLAYER)),
             onClick = { savedScroll = scrollState.value; dialog = Dialog.LIVE_PLAYER },
         )
@@ -1876,7 +1880,7 @@ internal fun VideoPlayerGroupRows(
             PickerDialog(
                 title = stringResource(R.string.settings_live_player_choice),
                 options = tv.own.owntv.player.LivePlayerChoice.entries.map {
-                    it.name to stringResource(livePlayerLabel(it))
+                    it.name to tv.own.owntv.features.live.livePlayerText(it)
                 },
                 selected = livePlayer.name,
                 onSelect = {
@@ -2612,6 +2616,14 @@ internal fun KeyedSettingRow(
 }
 
 /**
+ * Where a list opens for its row [chosen]: the rows before it are in sight. With the chosen one at the very top
+ * nothing showed there was more above, and ▲ found the search field instead of a row not yet laid out.
+ */
+internal fun rowAbove(chosen: Int): Int = (chosen - ROWS_ABOVE).coerceAtLeast(0)
+
+private const val ROWS_ABOVE = 2
+
+/**
  * A single-select list dialog (value → label), as a Stage popup: the page's eyebrow, the title, an
  * optional line, then one row per choice with a radio (the current one focused first). OK picks;
  * Back closes. [searchable] adds a search field that filters the labels live.
@@ -2644,7 +2656,7 @@ internal fun PickerDialog(
         options
     }
     val selIndex = shown.indexOfFirst { it.first == selected }.coerceAtLeast(0)
-    val list = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = selIndex)
+    val list = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = rowAbove(selIndex))
     LaunchedEffect(shown, selected, searchable) {
         // Nested pickers attach in the same frame their opener loses focus. Wait until this popup's
         // focus window exists, otherwise focus remains on the Add/Remove or Prefix/Suffix button.
@@ -2663,7 +2675,10 @@ internal fun PickerDialog(
                 query = query,
                 onQueryChange = { query = it },
                 placeholder = stringResource(R.string.common_search_hint),
-                modifier = Modifier.fillMaxWidth().focusRequester(searchFr),
+                modifier = Modifier.fillMaxWidth().focusRequester(searchFr).focusProperties {
+                    // On a list just opened down goes to the choice in use, not to the rows shown above it.
+                    if (query.isBlank() && list.firstVisibleItemIndex == rowAbove(selIndex)) down = fr
+                },
                 height = 56.mpx,
                 radius = 18.mpx,
             )
@@ -3138,13 +3153,6 @@ private val CLOCK_COLORS = listOf(
     R.string.settings_clock_color_yellow,
     R.string.settings_clock_color_blue,
 )
-
-/** How the live player choice reads in its row and its picker. */
-private fun livePlayerLabel(choice: tv.own.owntv.player.LivePlayerChoice): Int = when (choice) {
-    tv.own.owntv.player.LivePlayerChoice.AUTO -> R.string.settings_auto
-    tv.own.owntv.player.LivePlayerChoice.VLC -> R.string.settings_live_player_vlc
-    tv.own.owntv.player.LivePlayerChoice.SYSTEM -> R.string.settings_live_player_system
-}
 
 /** Which installed player takes a stream sent outside the app; OK moves to the next, the first asks every time. */
 @Composable

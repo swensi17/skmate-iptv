@@ -11,6 +11,7 @@ import android.view.Surface
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import org.videolan.libvlc.LibVLC
 import org.videolan.libvlc.Media
 import org.videolan.libvlc.MediaPlayer
@@ -18,6 +19,7 @@ import org.videolan.libvlc.interfaces.IMedia
 import tv.own.owntv.core.network.HttpClient
 import tv.own.owntv.core.player.PlaybackPrefsStore
 import tv.own.owntv.core.settings.LiveBuffer
+import tv.own.owntv.player.engine.VlcEngine
 
 /**
  * The live TV engine: one libVLC player for the preview pane and for full screen.
@@ -227,10 +229,6 @@ class LivePreviewEngine(
 
     /** When [lastRead] was taken: the bitrate is the bytes read between two of the watchdog's looks. */
     private var lastReadAt = 0L
-    /** Media's cached track list (kept by the app's ProGuard rules for org.videolan). */
-    private val tracksField: java.lang.reflect.Field? by lazy {
-        runCatching { Media::class.java.getDeclaredField("mNativeTracks").apply { isAccessible = true } }.getOrNull()
-    }
     private val _videoFps = MutableStateFlow<Float?>(null)
     val videoFps: StateFlow<Float?> = _videoFps.asStateFlow()
     val cues: StateFlow<List<androidx.media3.common.text.Cue>> = MutableStateFlow(emptyList())
@@ -281,6 +279,11 @@ class LivePreviewEngine(
 
     init {
         LiveDiagnosticsLog.init(context)
+        // A channel given up because only libVLC can show it opens by itself when libVLC comes.
+        settingsScope.launch {
+            VlcEngine.here.first { it }
+            main.post { if (gaveUp && !backgrounded && currentUrl?.let { it in SYSTEM_REFUSED } == true) retry() }
+        }
         // The global "Live latency" choice: a playlist's own choice still wins (liveBufferOverride).
         settingsScope.launch {
             kotlinx.coroutines.flow.combine(settings.liveLatencyMode, settings.liveLatencyCustomSecs) { mode, custom ->
@@ -598,6 +601,7 @@ class LivePreviewEngine(
      */
     private fun checkFields(url: String) {
         if (fromStart || LivePlayerChoice.effective(context, url) != LivePlayerChoice.AUTO) return
+        if (LiveStreamQuirks.isSingleSession(url)) return
         if (url in fieldsChecked || url in fieldsUnknown || !looksHls(url) || !probing.add(url)) return
         val parsed = tv.own.owntv.core.network.StreamHeaders.decode(headers)
         val agent = streamAgent()
@@ -663,10 +667,13 @@ class LivePreviewEngine(
     /** This stream is an archive: it plays from its first second, not from a live edge. */
     private var fromStart = false
 
-    private fun wantsSystemPlayer(url: String): Boolean = url !in SYSTEM_REFUSED && when (LivePlayerChoice.effective(context, url)) {
-        LivePlayerChoice.VLC -> false
-        LivePlayerChoice.SYSTEM -> true
-        LivePlayerChoice.AUTO -> AutoPlayer.system(tunnelOn, url in systemMemory, SharedLibVlc.fontsReady)
+    private fun wantsSystemPlayer(url: String): Boolean {
+        val refused = url in SYSTEM_REFUSED
+        val choice = LivePlayerChoice.effective(context, url)
+        if (!refused && choice == LivePlayerChoice.SYSTEM) return true
+        // Its libraries may still be on their way, or never come: the channel does not wait for them.
+        if (!SharedLibVlc.usable(context)) return true
+        return !refused && choice == LivePlayerChoice.AUTO && AutoPlayer.system(tunnelOn, url in systemMemory, SharedLibVlc.fontsReady)
     }
 
     // Tunneled playback, the viewer's choice and off by default. libVLC cannot tunnel, so while it is on the
@@ -773,7 +780,10 @@ class LivePreviewEngine(
         LiveDiagnosticsLog.event("system player cannot show this channel ($why) — back to libVLC")
         SYSTEM_REFUSED += url
         systemMemory.forget(url)
-        open(url)
+        if (SharedLibVlc.usable(context)) { open(url); return }
+        // Nothing else can show it yet: the usual tries and their error, and libVLC opens it once it has come.
+        VlcEngine.want()
+        lost(why)
     }
 
     private val exoEvents = object : LiveExoBackend.Listener {
@@ -1091,7 +1101,9 @@ class LivePreviewEngine(
         readTracks()
         // Not while the channel opens: the probe is a second connection, and many providers allow one.
         main.removeCallbacks(fieldsRun)
-        if (!onExo) main.postDelayed(fieldsRun, FIELDS_AFTER_MS)
+        // The look at the stream is one more viewing to a provider that counts them: only for a channel that is watched.
+        val personal = currentUrl?.let(tv.own.owntv.core.live.PersonalAddress::isPersonal) == true
+        if (!onExo) main.postDelayed(fieldsRun, if (personal) FIELDS_AFTER_PERSONAL_MS else FIELDS_AFTER_MS)
         if (!_pictureShown.value) { main.removeCallbacks(markShown); main.postDelayed(markShown, FIRST_FRAME_DRAW_MS) }
     }
 
@@ -1105,7 +1117,7 @@ class LivePreviewEngine(
     /** The stream's sounds as libVLC describes them. getMedia() retains the native Media, so it is released here. */
     private fun vlcSounds(p: MediaPlayer): List<IMedia.AudioTrack> = p.media?.let { m ->
         try {
-            (0 until m.trackCount).mapNotNull { m.getTrack(it) as? IMedia.AudioTrack }
+            VlcTracks.sounds(m)
         } finally {
             m.release()
         }
@@ -1114,12 +1126,9 @@ class LivePreviewEngine(
     private fun vlcAudioTracks(p: MediaPlayer, sounds: List<IMedia.AudioTrack>): List<TrackOption> {
         val listed = p.audioTracks?.filter { it.id >= 0 }.orEmpty()
         val names = SoundTrackText.distinct(listed.map { it.name })
+        val details = VlcTracks.details(sounds, listed.size)
         return listed.mapIndexed { i, t ->
-            val sound = sounds.firstOrNull { it.id == t.id }
-            TrackOption(
-                names[i], t.id, t.id == p.audioTrack, typeIndex = i,
-                detail = sound?.let { SoundTrackText.detail(it.codec, it.channels) },
-            )
+            TrackOption(names[i], t.id, t.id == p.audioTrack, typeIndex = i, detail = details[i])
         }
     }
 
@@ -1222,7 +1231,9 @@ class LivePreviewEngine(
                 return
             }
             if (!shownThisOpen && openingFor() > silentServer.openTimeoutMs(OPEN_TIMEOUT_MS) && !sawLife) {
-                lost(OPEN_TIMEOUT_WHY, fatalAfter = if (hasPlayed) MAX_RECONNECTS else 1)
+                // Silent to both names: a third try only kept the viewer under the spinner for as long again.
+                val tries = if (hasPlayed) MAX_RECONNECTS else if (silentServer.spent(url)) 0 else 1
+                lost(OPEN_TIMEOUT_WHY, fatalAfter = tries)
                 return
             }
             // A server that sends a little and falls silent without closing raises no event either: the spinner
@@ -1252,7 +1263,7 @@ class LivePreviewEngine(
                             try {
                                 // Size still unknown: libVLC keeps the track list it read first, when many streams
                                 // had no size yet, so it is read afresh until the picture's size is there.
-                                if (p.currentVideoTrack?.height == 0) forgetTracks(m)
+                                if (p.currentVideoTrack?.height == 0) VlcTracks.forget(m)
                                 m.stats
                             } finally {
                                 m.release()
@@ -1304,8 +1315,11 @@ class LivePreviewEngine(
         noteRates(read, shown)
         noteDecoder(snap)
         lastShown = shown; lastRead = read
-        val loading = !onExo && pictured && drawn && _buffering.value
-        if (bufferingWatch.isStuck(SystemClock.elapsedRealtime(), loading, bufferedPercent, shown)) {
+        val loading = pictured && drawn && _buffering.value
+        // The system player went on asking for the playlist, and that alone counted as data: a stream it could not
+        // take any further stood under the spinner for good.
+        val buffered = if (onExo) (exoBackend?.bufferedMs ?: 0L).toFloat() else bufferedPercent
+        if (bufferingWatch.isStuck(SystemClock.elapsedRealtime(), loading, buffered, shown)) {
             // The next look belongs to the reopened channel, which arms the watchdog itself.
             main.removeCallbacks(watchdog)
             lost("the buffer stands still")
@@ -1340,15 +1354,6 @@ class LivePreviewEngine(
      * zero for good, so the frames a second are measured from decoded pictures (see [noteRates]) and the size is
      * shown only once it is known; the codec and the sound come from the tracks.
      */
-    /**
-     * Drops the track list libVLC's Media keeps after its first read (only a re-parse renews it): a stream whose
-     * size the demuxer learns later, as many TS and HLS streams do, otherwise reports height 0 for good.
-     */
-    private fun forgetTracks(m: org.videolan.libvlc.interfaces.IMedia) {
-        val field = tracksField ?: return
-        synchronized(m) { runCatching { field.set(m, null) } }
-    }
-
     private fun noteFacts(p: MediaPlayer, video: org.videolan.libvlc.interfaces.IMedia.VideoTrack) {
         // getMedia() retains the native Media: it is released here, or every channel's stayed in memory.
         val channels = p.media?.let { m ->
@@ -1785,7 +1790,11 @@ class LivePreviewEngine(
         if (onExo) {
             val pick = audioTracks.firstOrNull { it.mpvId == id }
             // A track the box cannot decode: libVLC plays it, so the channel moves there on that track.
-            if (pick != null && !pick.playable) { audioOnVlc = audioTracks.indexOf(pick); refuseSystem("sound track ${pick.label}"); return }
+            if (pick != null && !pick.playable) {
+                // libVLC is not here yet: the sound that plays goes on.
+                if (!SharedLibVlc.usable(context)) { VlcEngine.want(); return }
+                audioOnVlc = audioTracks.indexOf(pick); refuseSystem("sound track ${pick.label}"); return
+            }
             exoBackend?.selectAudio(id); return
         }
         player?.let { p -> ctlPost { p.audioTrack = id; readTracksNow(p) } }
@@ -2008,6 +2017,7 @@ class LivePreviewEngine(
         /** How long a paused archive keeps its connection with the app off screen: a look at another app, not an evening. */
         private const val ARCHIVE_KEEP_MS = 60_000L
         private const val FIELDS_AFTER_MS = 4_000L
+        private const val FIELDS_AFTER_PERSONAL_MS = 20_000L
         /** Channels that needed the software decoder this session: they open on it straight away. */
         private val SOFTWARE_URLS = java.util.Collections.synchronizedSet(HashSet<String>())
 

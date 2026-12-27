@@ -355,10 +355,10 @@ def android(res, font_path):
         for dens, k in DENSITIES.items():
             d = os.path.join(res, f'mipmap-{dens}')
             os.makedirs(d, exist_ok=True)
-            mark(p, round(108 * k)).save(os.path.join(d, f'owntv_icon_{key}_foreground.png'))
+            mark(p, round(108 * k)).save(os.path.join(d, f'owntv_icon_{key}_foreground.webp'), lossless=True, quality=100, method=6)
             d = os.path.join(res, f'drawable-{dens}')
             os.makedirs(d, exist_ok=True)
-            splash_name(p, round(200 * k), round(80 * k), font_path).save(os.path.join(d, f'owntv_splash_name_{key}.png'))
+            splash_name(p, round(200 * k), round(80 * k), font_path).save(os.path.join(d, f'owntv_splash_name_{key}.webp'), lossless=True, quality=100, method=6)
         write(os.path.join(res, 'mipmap-anydpi-v26', f'owntv_icon_{key}.xml'),
               '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
               f'    <background android:drawable="@color/owntv_icon_bg_{key}"/>\n'
@@ -370,7 +370,7 @@ def android(res, font_path):
         write(os.path.join(res, 'drawable', f'owntv_splash_{key}.xml'), vector_splash_anim(p))
         d = os.path.join(res, 'drawable-xhdpi')
         os.makedirs(d, exist_ok=True)
-        banner(p, 320, 180, font_path).convert('RGB').save(os.path.join(d, f'owntv_banner_{key}.png'))
+        banner(p, 320, 180, font_path).convert('RGB').save(os.path.join(d, f'owntv_banner_{key}.webp'), lossless=True, quality=100, method=6)
     logo_android(res)
     colours = {k: icon_bg(p) for k, p in PAL.items()}
     colours[LOGO_KEY] = LOGO_FIELD
@@ -411,16 +411,16 @@ def logo_android(res):
     for dens, k in DENSITIES.items():
         px = round(108 * k)
         # 0.56 of the canvas keeps the wordmark inside the adaptive icon's 66-unit safe circle.
-        logo_on(px, px, 0.56).save(os.path.join(res, f'mipmap-{dens}', f'owntv_icon_{LOGO_KEY}_foreground.png'))
+        logo_on(px, px, 0.56).save(os.path.join(res, f'mipmap-{dens}', f'owntv_icon_{LOGO_KEY}_foreground.webp'), lossless=True, quality=100, method=6)
     banner = Image.new('RGBA', (320, 180), rgb(LOGO_FIELD))
     banner.alpha_composite(logo_on(320, 180, 0.72))
-    banner.convert('RGB').save(os.path.join(res, 'drawable-xhdpi', f'owntv_banner_{LOGO_KEY}.png'))
+    banner.convert('RGB').save(os.path.join(res, 'drawable-xhdpi', f'owntv_banner_{LOGO_KEY}.webp'), lossless=True, quality=100, method=6)
     logo = Image.open(LOGO).convert('RGBA')
     d = os.path.join(res, 'drawable-nodpi')
     os.makedirs(d, exist_ok=True)
     sk = logo.crop((0, 0, LOGO_SK_RIGHT, logo.height))
-    sk.crop(sk.getbbox()).save(os.path.join(d, 'skmate_logo_sk.png'))
-    logo.save(os.path.join(d, 'skmate_logo.png'))
+    sk.crop(sk.getbbox()).save(os.path.join(d, 'skmate_logo_sk.webp'), lossless=True, quality=100, method=6)
+    logo.save(os.path.join(d, 'skmate_logo.webp'), lossless=True, quality=100, method=6)
 
 
 def extras(root, font_path):
