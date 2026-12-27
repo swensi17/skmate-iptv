@@ -49,6 +49,21 @@ export function pagesOf(count: number, room: number, units: Units, head: (i: num
 
 /** The page a place is on begins here. */
 export const pageOf = (at: number, lines: number): number => Math.floor(Math.max(0, at) / lines) * lines;
+/**
+ * The page to show for a place, [was] being the one on the screen: that one while the place is on it. The last page is
+ * full like all the others: it ends with the last row, no empty room is left under it.
+ */
+export function topOf(at: number, was: number, lines: number, count: number): number {
+  const last = Math.max(0, count - lines);
+  if (at >= was && at < was + lines && (was === last || (was >= 0 && was < last && was % lines === 0))) return was;
+  return Math.min(pageOf(at, lines), last);
+}
+/** The same for rows that differ in height: from this row on they fill the room to the last one. */
+export function lastOf(count: number, room: number, units: Units): number {
+  let from = count;
+  for (let used = 0; from > 0 && used + units(from - 1) <= room; from--) used += units(from - 1);
+  return Math.min(from, Math.max(0, count - 1));
+}
 
 /**
  * The list that turns by pages: as many rows on the page as fit and never more, whatever the length of the list. A
@@ -85,6 +100,13 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
   /** Rows of two lines under headings: which are headings, and the pages they make. */
   let heads: ((i: number) => boolean) | null = null;
   let starts: number[] = [0];
+  /** Where the last of them begins so that it is full, and how high a plain row is there. */
+  let last = 0;
+  const paged = (): void => {
+    const n = lines.length || 1;
+    starts = pagesOf(count, n, units, heads as (i: number) => boolean);
+    last = starts.length > 1 ? lastOf(count, n, units) : 0;
+  };
   let timer: ReturnType<typeof setTimeout> | null = null;
   /** The page being written in pieces; another one takes its place. */
   let writing = 0;
@@ -123,22 +145,31 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
   };
   const units = (i: number): number => (heads && !heads(i) ? 2 : 1);
   const begin = (i: number): number => {
-    if (!heads) return pageOf(i, lines.length || 1);
+    if (!heads) return topOf(i, top, lines.length || 1, count);
+    if ((top === last || starts.indexOf(top) >= 0) && i >= top && i < top + onPage()) return top;
     let from = 0;
     starts.forEach((s) => { if (s <= i) from = s; });
-    return from;
+    return from === starts[starts.length - 1] ? last : from;
   };
   /** Rows on the page. */
-  const onPage = (): number => { if (!heads) return lines.length || 1; const k = starts.indexOf(top), end = starts[k + 1]; return (end === undefined ? count : end) - top; };
+  const onPage = (): number => { if (!heads) return lines.length || 1; if (top === last) return count - top; const k = starts.indexOf(top), end = starts[k + 1]; return (end === undefined ? count : end) - top; };
   /** A row's place: [y] and its height, in plain rows. */
-  const shape = (l: Line, y: number, u: number): void => {
-    const s = l.box.style;
-    s.top = `${y * high}px`; s.height = `${u * high}px`; s.lineHeight = `${high}px`; s.fontSize = `${em}px`;
+  const shape = (l: Line, y: number, u: number, one = high): void => {
+    const s = l.box.style, from = Math.round(y * one);
+    s.top = `${from}px`; s.height = `${Math.round((y + u) * one) - from}px`; s.lineHeight = `${Math.floor(one)}px`; s.fontSize = `${em}px`;
     flag(l.box, "two", u === 2);
   };
+  /** A row of two lines can leave the room of one under the last page: its rows share it. */
+  const step = (): number => {
+    if (!heads || top !== last || last === 0) return high;
+    let used = 0;
+    for (let i = top; i < count; i++) used += units(i);
+    return (high * lines.length) / used;
+  };
   const stand = (): void => {
+    const one = step();
     let y = 0;
-    lines.forEach((l, k) => { const u = heads && top + k < count ? units(top + k) : 1; shape(l, y, u); y += u; });
+    lines.forEach((l, k) => { const u = heads && top + k < count ? units(top + k) : 1; shape(l, y, u, one); y += u; });
   };
   const write = (l: Line, i: number): void => {
     const inside = i < count && (!heads || i < top + onPage());
@@ -215,7 +246,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
       while (lines.length < n) lines.push(line());
       while (lines.length > n) { const l = lines.pop() as Line; root.removeChild(l.box); }
       high = h;
-      if (heads) starts = pagesOf(count, n, units, heads);
+      if (heads) paged();
       lines.forEach((l, k) => { shape(l, k, 1); place(l); });
       picked = null;
       lines.forEach((l) => flag(l.box, "pick", false));
@@ -225,7 +256,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
       count = n;
       const other = !!heads !== !!headings;
       heads = headings;
-      if (heads) starts = pagesOf(n, lines.length || 1, units, heads);
+      if (heads) paged();
       if (other) { top = 0; stand(); lines.forEach(place); }
       at = Math.max(0, Math.min(n - 1, cursor));
       // A list without logos has times or dates there: "08:00", "25.12".
@@ -252,7 +283,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     range(): [number, number] { return [top, Math.min(count, top + onPage()) - 1]; },
     /** The row under [y] pixels from the list's top (a pointer). */
     rowAt(y: number): number { const h = high; let i = top + Math.floor(y / h);
-      if (heads) { let left = y / high; i = top; while (i < top + onPage() && left >= units(i)) left -= units(i++); if (i >= top + onPage() || heads(i)) return -1; }
+      if (heads) { let left = y / step(); i = top; while (i < top + onPage() && left >= units(i)) left -= units(i++); if (i >= top + onPage() || heads(i)) return -1; }
       return i < count ? i : -1; },
     stop(): void { writing++; if (timer !== null) clearTimeout(timer); },
   };

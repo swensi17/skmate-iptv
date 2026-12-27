@@ -81,6 +81,25 @@ describe("the remote", () => {
     tap("chUp", "up"); expect(picked(r)).toBe("Channel 100");
     tap("down"); expect(picked(r)).toBe("Channel 1");
   });
+  it("leaves no empty room under the last row of any list, and fills no page twice on the way (#2.9.24)", () => {
+    vi.stubGlobal("requestAnimationFrame", (cb: () => void) => setTimeout(cb, 0));
+    const f = fake(100, { loadPrefs: () => JSON.stringify({ lines: 18 }) }), r = start(f.host);
+    const box = (x: FakeElement): [number, number] => [parseFloat(x.style.top as string), parseFloat(x.style.height as string)];
+    const shown = (): FakeElement[] => r.all("d-row").filter((x) => x.style.display !== "none");
+    const ends = (what: string): void => {
+      const high = parseFloat((r.all("d-list")[0] as FakeElement).style.height as string), rows = shown();
+      const [t, h] = box(rows[rows.length - 1] as FakeElement);
+      expect(Math.abs(t + h - high), what).toBeLessThanOrEqual(1); expect(box(rows[0] as FakeElement)[0], what).toBe(0);
+      expect(rows[rows.length - 1]!.className, what).toContain("pick");
+      for (let i = 1; i < rows.length; i++) { const [a, b] = box(rows[i - 1] as FakeElement); expect(a + b, what).toBe(box(rows[i] as FakeElement)[0]); }
+    };
+    tap("up"); ends("channels"); const last = names(r); expect(last[last.length - 1]).toBe("Channel 100");
+    // Up through the same page: its rows do not move until the cursor leaves it.
+    for (let i = 1; i < last.length; i++) { tap("up"); expect(names(r)).toEqual(last); }
+    tap("up"); expect(names(r)).not.toEqual(last); expect(picked(r)).toBe(`Channel ${100 - last.length}`);
+    f.host.open("c4", ALL); hold("back"); expect(title(r)).toBe("Settings");
+    tap("up"); vi.advanceTimersByTime(200); ends("settings");
+  });
   it("stops at the end while the key is held", () => {
     const r = start(fake(5).host);
     app!.key("down", true, false);

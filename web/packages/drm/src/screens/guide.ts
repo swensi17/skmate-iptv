@@ -1,5 +1,6 @@
 import type { DrmChannel, DrmProgramme } from "../contract";
 import { clock, day, el, flag, show, text } from "../dom";
+import { topOf } from "../list";
 import type { Ctx, Page, Room } from "../page";
 import { makeReader, type Reader } from "../reader";
 import { makeTicker, type Ticker } from "../ticker";
@@ -123,7 +124,7 @@ export function guidePage(ctx: Ctx, key: string): Page {
   const draw = (): void => {
     const n = Math.max(1, lines.length), size1 = sizeOf(ctx, cat());
     at = Math.max(0, Math.min(size1 - 1, at));
-    top = Math.floor(at / n) * n;
+    top = topOf(at, top, n, size1);
     if (picked) picked.box.classList.remove("pick");
     picked = null;
     hours.forEach((h, k) => { text(h, clock(left + k * HALF)); show(h, k * HALF < span); h.style.left = `${((k * HALF) / span) * 100}%`; });
@@ -143,7 +144,7 @@ export function guidePage(ctx: Ctx, key: string): Page {
     if (to < 0) to = held || page ? 0 : n - 1; else if (to >= n) to = held || page ? n - 1 : 0;
     const was = top;
     at = to;
-    if (Math.floor(at / lines.length) * lines.length !== was) draw(); else mark();
+    if (topOf(at, was, lines.length, n) !== was) draw(); else mark();
   };
   const horizontal = (d: number): void => {
     const now = Date.now(), c = channel(at);
