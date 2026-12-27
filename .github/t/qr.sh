@@ -15,7 +15,11 @@ Q
 ); echo "  tap $1 -> ${xy:-none}"; [ -n "$xy" ] && adb shell input tap $xy; sleep 1.5; }
 start(){ for i in 1 2 3 4 5 6 7 8; do adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -p $P >/dev/null 2>&1 || true; adb shell monkey -p $P -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1; sleep 4; adb shell dumpsys window windows | grep -E "mCurrentFocus|mFocusedApp" | grep -q $P && return 0; sleep 5; done; echo "  FAIL приложение не запустилось"; bad=$((bad+1)); }
 popups(){ for i in 1 2 3; do dump > u.txt; if grep -qE 'Больше не напоминать|not remind' u.txt; then tap 'Больше не напоминать|not remind'; elif grep -qE '^Позже$|^Later$' u.txt; then tap '^Позже|^Later'; else return 0; fi; sleep 1; done; }
-gear(){ popups; dump > u.txt; if grep -qE '^Настройки$' u.txt; then tap '^Настройки[|]|[|]Настройки$'; else for y in 660 693 766; do adb shell input tap 47 $y; sleep 3; dump | grep -qE 'Вид экрана' && return 0; done; fi; }
+# Полоса слева прячется, пока выделен канал: влево возвращает её
+open_(){ dump > u.txt; grep -qE 'Вид экрана|Резервн' u.txt; }
+gear(){ OCR=0; popups; OCR=1; for i in 1 2 3 4; do adb shell input tap 47 660; sleep 3; open_ && return 0; k 21; sleep 1; shot rail; dump > u.txt; grep -qE '^.{0,4}Настройки$' u.txt && { tap 'Настройки'; sleep 2; open_ && return 0; }; done; }
+# Кнопка окна бывает ниже края: прокрутить и нажать
+low(){ for i in 1 2 3; do dump > u.txt; grep -qE "$1" u.txt && { tap "(?-i:$1)"; return 0; }; adb shell input swipe 960 850 960 250 400; sleep 1.5; done; echo "  нет кнопки $1"; shot no-button; }
 ok(){ echo "  ok   $1"; }; no(){ bad=$((bad+1)); echo "  FAIL $1"; }
 is(){ [ "$2" = "$3" ] && ok "$1" || no "$1: $2 вместо $3"; }
 listens(){ adb shell netstat -ltn 2>/dev/null | grep -E '[:.](8089|8090|8091) .*LISTEN'; }
@@ -57,24 +61,24 @@ adb shell 'iptables -I OUTPUT -p tcp -d 10.0.2.2 --dport 8000 -j ACCEPT'
 mkdir -p www; printf '#EXTM3U\n#EXTINF:-1 group-title="Все",Канал 1\nhttp://10.0.2.2:8000/1.ts\n#EXTINF:-1 group-title="Все",Канал 2\nhttp://10.0.2.2:8000/2.ts\n' > www/pl.m3u; (cd www; nohup python3 -m http.server 8000 >/dev/null 2>&1 &)
 tap 'Начать импорт|Start import'; sleep 2; dump | grep -qE 'Начать импорт' && k 20 20 20 20 23; sleep 8; shot imported; tap '^Продолжить|^Continue'; sleep 4; popups; until_ skmate 'Канал 1' 20; adb exec-out "cat /data/data/$P/databases/*" | grep -aq 'Тест QR' && ok 'имя с телефона' || no 'имя с телефона'
 # Страницы настроек лежат в окне поверх, uiautomator отдаёт то, что под ним: читаем снимок экрана
-page(){ local re=$1; for t in 1 2 3; do OCR=1; dump > u.txt; grep -qE "$re" u.txt || { OCR=0; gear; OCR=1; }
-  for i in $(seq 10); do dump > u.txt; grep -qE "$re" u.txt && { shot backup-page; tap "$re"; return 0; }; grep -qE 'Резервн' u.txt && tap 'Резервн' || k 20 20 20; done
+page(){ local re=$1; for t in 1 2 3; do OCR=1; dump > u.txt; grep -qE "$re" u.txt || gear
+  for i in $(seq 10); do dump > u.txt; grep -qE "$re" u.txt && { shot backup-page; tap "$re"; return 0; }; if grep -qE 'на этом ТВ|копии ещ' u.txt; then sleep 2; elif grep -qE 'Резервн' u.txt; then tap 'Резервн'; else k 20 20 20; fi; done
   shot settings; adb shell am force-stop $P; start; sleep 8; done; no "нет страницы копии"; }
 # Сохранить копию на телефон
-page 'Отправить копию на другое'; for i in $(seq 8); do dump > u.txt; grep -q 'тому же Wi-Fi' u.txt && break; grep -qE 'Подготовить без' u.txt && tap 'Подготовить без' || tap 'Продолжить'; shot save-step; sleep 1; done
+page 'Отправить копию'; for i in $(seq 8); do dump > u.txt; grep -q 'тому же Wi-Fi' u.txt && break; grep -qE 'Подготовить без' u.txt && tap 'Подготовить без' || low 'Продолжить'; shot save-step; sleep 1; done
 until_ save-window 'тому же Wi-Fi' 20; qr && ok "QR копии" || no "QR копии не читается"; way; SECRETS="$SECRETS $KEY"
 is "копия без ключа" "$(code -X POST http://$HP/take)" 403
 node .github/t/phone.mjs take "$URL" out/save copy.own && ok "копия скачана" || no "копия не скачана"
 tap 'Готово|Done'; sleep 2; shut "после сохранения"
 # Восстановить её же с телефона, сначала подбирая PIN
-page 'Восстановить с другого'; until_ restore-window 'тому же Wi-Fi' 20; qr && ok "QR восстановления" || no "QR восстановления не читается"; way; SECRETS="$SECRETS $KEY"
+page 'Восстановить с'; until_ restore-window 'тому же Wi-Fi' 20; qr && ok "QR восстановления" || no "QR восстановления не читается"; way; SECRETS="$SECRETS $KEY"
 PIN=$(grep -oE 'PIN.{0,3}[0-9]{6}' u.txt | grep -oE '[0-9]{6}$' | head -1); echo "  PIN виден: ${#PIN}"; is "верный PIN" "$(code -X POST http://$HP/pin -d "{\"pin\":\"$PIN\"}")" 200
 W=$([ "$PIN" = 000000 ] && echo 111111 || echo 000000); for i in 1 2 3 4; do is "неверный PIN $i" "$(code -X POST http://$HP/pin -d "{\"pin\":\"$W\"}")" 403; done
 is "пятая ошибка" "$(code -X POST http://$HP/pin -d "{\"pin\":\"$W\"}")" 429; is "верный PIN после блокировки" "$(code -X POST http://$HP/pin -d "{\"pin\":\"$PIN\"}")" 429
 sleep 1; dump > u.txt; grep -qF "${PIN:-PIN}" u.txt && no "PIN остался на экране" || ok "PIN убран с экрана"; shot pin-locked
 node .github/t/phone.mjs restore "$URL" out/restore copy.own && ok "копия отправлена" || no "копия не отправлена"
 until_ what-restore 'Что восстановить' 15; shut "после восстановления"
-tap '(?-i:Восстановить)'; sleep 10; shot restored; adb shell pidof $P >/dev/null || no "нет процесса"
+low 'Восстановить'; sleep 10; shot restored; adb shell pidof $P >/dev/null || no "нет процесса"
 adb logcat -d > log.txt; for x in $SECRETS; do grep -qF -- "$x" log.txt && no "секрет в журнале"; done; ok "журнал просмотрен"
 adb logcat -d -b crash > out/crash.txt; grep -iE 'LanServer|CompanionCtrl|AndroidRuntime|ANR in|FATAL' log.txt | tail -100 > out/log.txt
 grep -q "$P" out/crash.txt && { head -40 out/crash.txt; bad=$((bad+1)); }; grep "ANR in $P" out/log.txt && bad=$((bad+1)); echo "bad=$bad"; exit $bad
