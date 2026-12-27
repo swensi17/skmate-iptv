@@ -271,7 +271,7 @@ try:
         say(a != js("document.querySelector('.vlist .vinner').style.transform"), "колесо крутит список"); wheel(-8); time.sleep(.4)
         click(".lrow", "Канал 3 ", 3); say(bool(until("!!T.where('[data-focus=\"cm-fav\"]')", 4)), "правая кнопка открывает меню канала"); shot("menu-kanala")
         click('[data-focus="cm-fav"]'); say(bool(until("Object.keys(localStorage).some((k) => /fav/i.test(k) && localStorage[k].includes('3'))", 4)), "избранное добавлено")
-        time.sleep(.8); click('[data-focus="live-cats"]'); time.sleep(.6); shot("kategorii"); p = js("T.where('.home-cats')"); move(*p); wheel(-8); time.sleep(.4); shot("kategorii-verh", .1); click('[data-focus="g:~fav"]'); time.sleep(.8); shot("izbrannoe"); say(js("[...document.querySelectorAll('.home-rows .lrow')].map((e) => e.textContent).join().match(/Канал \\d+/g)?.join()") == "Канал 3", "в избранном один канал")
+        time.sleep(.8); click('[data-focus="live-cats"]'); time.sleep(.6); shot("kategorii"); p = js("T.where('.home-cats')"); move(*p); wheel(-8); time.sleep(.4); shot("kategorii-verh", .1); click('[data-focus="g:~fav"]'); time.sleep(.8); shot("izbrannoe"); say(js("(() => { const r = [...document.querySelectorAll('.home-rows .lrow')]; return r.length === 1 && r[0].textContent.includes('Канал 3 '); })()"), "в избранном один канал")
         time.sleep(.6); js("!!T.where('[data-focus=\"g:~fav\"]')") or click('[data-focus="live-cats"]'); time.sleep(.5)
         click('.home-cats [data-focus^="g:"]', "Группа 5", 3); time.sleep(.4); shot("menu-kategorii"); key("Escape"); time.sleep(.4); click('.home-cats [data-focus^="g:"]', "Все каналы"); time.sleep(.6)
         key("ctrl+f"); say(bool(until("!!T.where('[data-focus=\"sr-field\"]')", 4)), "Ctrl+F открывает поиск")
@@ -320,8 +320,7 @@ try:
         click('[data-focus="sw-paste"]'); say(bool(until(f"document.body.innerText.includes({json.dumps('В буфере обмена нет ссылки')})", 6)), "без ссылки в буфере подпись"); whole("bufer-bez-ssylki")
         clipboard(B + "/pl.m3u"); click('[data-focus="sw-paste"]'); say(bool(until(f"[...document.querySelectorAll('input')].some((e) => e.value === {json.dumps(B + '/pl.m3u')}) || document.body.innerText.includes({json.dumps(B + '/pl.m3u')})", 6)), "нажатие вставляет ссылку из буфера"); whole("bufer-ssylka"); say(not asks(), "после нажатия вопроса нет")
         time.sleep(8); js("window.clipGot = 'ждёт ответа'; navigator.clipboard.readText().then(() => { clipGot = 'прочитано'; }, () => { clipGot = 'отказ'; }); 1"); time.sleep(2.5); got = js("window.clipGot")
-        if WIN: say(got != "прочитано", "без нажатия буфер молча не читается", f"{got}, вопросов {len(asks())}"); whole("bufer-bez-nazhatiya")
-        else: print("буфер без нажатия:", got)
+        say(got != "прочитано", "без нажатия буфер молча не читается", f"{got}, вопросов {len(asks())}"); whole("bufer-bez-nazhatiya")
         stop()
         start(state={"x": 9000, "y": 5000, "w": 1100, "h": 640}); X = client(); say(X[0] < 1900 and X[1] < 1000, "окно с отключённого монитора вернулось", str(X)); stop()
     else:

@@ -132,7 +132,6 @@ pub fn open(app: &AppHandle, paths: &Paths, bridge: &str) -> tauri::Result<Webvi
         .build()?;
     let file: PathBuf = paths.data.join("window.json");
     let old = read(&file);
-    #[cfg(windows)]
     allow_paste(&window);
     place(&window, old);
     window.show()?;
@@ -146,10 +145,11 @@ pub fn open(app: &AppHandle, paths: &Paths, bridge: &str) -> tauri::Result<Webvi
     Ok(window)
 }
 
+/// Адрес страниц самой программы.
+const OWN: &str = if cfg!(windows) { "http://tauri.localhost" } else { "tauri://localhost" };
+
 /// Читать буфер обмена можно без вопроса, если просит страница самой программы и только что нажал человек.
-#[cfg(any(windows, test))]
 fn paste_allowed(from: &str, clipboard: bool, by_person: bool) -> bool {
-    const OWN: &str = "http://tauri.localhost";
     let own = from.strip_prefix(OWN).is_some_and(|rest| rest.is_empty() || rest.starts_with('/'));
     own && clipboard && by_person
 }
@@ -190,6 +190,23 @@ fn allow_paste(window: &WebviewWindow) {
         }));
         let mut token = 0;
         let _ = unsafe { w.controller().CoreWebView2().and_then(|v| v.add_PermissionRequested(&answer, &mut token)) };
+    });
+}
+
+/// WebKitGTK вопроса не показывает: без ответа программы он отказывает и после нажатия. О чтении буфера без нажатия
+/// он не спрашивает вовсе, отказывает сам. Своего типа у этой просьбы в `webkit2gtk` нет, поэтому узнаём её по имени.
+#[cfg(target_os = "linux")]
+fn allow_paste(window: &WebviewWindow) {
+    use webkit2gtk::{PermissionRequestExt, WebViewExt, glib::prelude::ObjectExt};
+    let _ = window.with_webview(|w| {
+        w.inner().connect_permission_request(|view, request| {
+            let clipboard = request.type_().name() == "WebKitClipboardPermissionRequest";
+            let yes = paste_allowed(view.uri().as_deref().unwrap_or_default(), clipboard, true);
+            if yes {
+                request.allow();
+            }
+            yes
+        });
     });
 }
 
@@ -239,11 +256,12 @@ mod tests {
 
     #[test]
     fn only_the_app_reads_the_clipboard_and_only_after_a_press() {
-        assert!(paste_allowed("http://tauri.localhost", true, true));
-        assert!(paste_allowed("http://tauri.localhost/", true, true));
-        assert!(!paste_allowed("http://tauri.localhost/", true, false));
-        assert!(!paste_allowed("http://tauri.localhost/", false, true));
-        assert!(!paste_allowed("http://tauri.localhost.example.com/", true, true));
+        let page = format!("{OWN}/index.html?layout=tv");
+        assert!(paste_allowed(OWN, true, true));
+        assert!(paste_allowed(&page, true, true));
+        assert!(!paste_allowed(&page, true, false));
+        assert!(!paste_allowed(&page, false, true));
+        assert!(!paste_allowed(&format!("{OWN}.example.com/"), true, true));
         assert!(!paste_allowed("https://example.com/", true, true));
     }
 
