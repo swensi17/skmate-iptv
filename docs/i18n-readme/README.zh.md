@@ -93,6 +93,16 @@ Android TV、Google TV、Fire TV、三星和 LG。频道、节目单和画面同
 </table>
 <p align="center"><sub>上排带节目单，下排不带。截图来自三星和 LG 版本</sub></p>
 
+<table align="center">
+  <tr><th colspan="3">SkMate Lite</th></tr>
+<tr>
+<td align="center" valign="top" width="33%"><a href="../screenshots/lite-spisok.jpg"><img src="../screenshots/lite-spisok.jpg" alt="SkMate Lite: 频道列表"></a><br><sub>频道列表</sub></td>
+<td align="center" valign="top" width="33%"><a href="../screenshots/lite-papki.jpg"><img src="../screenshots/lite-papki.jpg" alt="SkMate Lite: 分类"></a><br><sub>分类</sub></td>
+<td align="center" valign="top" width="33%"><a href="../screenshots/lite-pleer.jpg"><img src="../screenshots/lite-pleer.jpg" alt="SkMate Lite: 全屏频道"></a><br><sub>全屏频道</sub></td>
+</tr>
+</table>
+<p align="center"><sub>应用的另一种界面：列表显示在视频上方。<a href="#skmate-lite">了解 SkMate Lite</a></sub></p>
+
 ### 手机和平板
 
 大按钮、滑动手势和小窗播放。平板上列表与视频同屏显示。
@@ -150,6 +160,25 @@ Android TV、Google TV、Fire TV、三星和 LG。频道、节目单和画面同
 </table>
 
 <p align="center"><sub>手机和电脑截图中的频道均为虚构，画面裁剪自影片 Sintel，© Blender Foundation，<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>。SkMate 不含任何频道。</sub></p>
+
+### SkMate Lite
+
+电视用的轻量界面：视频全屏播放，列表在视频上方打开。按 OK 打开频道，向左打开分类，向右打开节目单。支持电视指南、回看、搜索、收藏和自定义颜色。适用于 Android TV、三星和 LG。在设置的“设计”中开启。
+
+<table align="center">
+<tr>
+<td align="center" valign="top" width="50%"><a href="../screenshots/lite-spisok.jpg"><img src="../screenshots/lite-spisok.jpg" alt="SkMate Lite: 频道列表"></a><br><sub>频道列表</sub></td>
+<td align="center" valign="top" width="50%"><a href="../screenshots/lite-papki.jpg"><img src="../screenshots/lite-papki.jpg" alt="SkMate Lite: 分类"></a><br><sub>分类</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><a href="../screenshots/lite-programma.jpg"><img src="../screenshots/lite-programma.jpg" alt="SkMate Lite: 频道节目单"></a><br><sub>频道节目单</sub></td>
+<td align="center" valign="top" width="50%"><a href="../screenshots/lite-telegid.jpg"><img src="../screenshots/lite-telegid.jpg" alt="SkMate Lite: 电视指南"></a><br><sub>电视指南</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><a href="../screenshots/lite-nastroiki.jpg"><img src="../screenshots/lite-nastroiki.jpg" alt="SkMate Lite: 设置"></a><br><sub>设置</sub></td>
+<td align="center" valign="top" width="50%"><a href="../screenshots/lite-pleer.jpg"><img src="../screenshots/lite-pleer.jpg" alt="SkMate Lite: 全屏频道"></a><br><sub>全屏频道</sub></td>
+</tr>
+</table>
 
 <br>
 

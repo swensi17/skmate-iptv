@@ -101,6 +101,16 @@ Android TV, Google TV, Fire TV, Samsung и LG. Каналы, программа 
 </table>
 <p align="center"><sub>Сверху с телепрограммой посередине, снизу без неё. Снимки версии для Samsung и LG</sub></p>
 
+<table align="center">
+  <tr><th colspan="3">SkMate Lite</th></tr>
+<tr>
+<td align="center" valign="top" width="33%"><a href="docs/screenshots/lite-spisok.jpg"><img src="docs/screenshots/lite-spisok.jpg" alt="SkMate Lite: Список каналов"></a><br><sub>Список каналов</sub></td>
+<td align="center" valign="top" width="33%"><a href="docs/screenshots/lite-papki.jpg"><img src="docs/screenshots/lite-papki.jpg" alt="SkMate Lite: Папки"></a><br><sub>Папки</sub></td>
+<td align="center" valign="top" width="33%"><a href="docs/screenshots/lite-pleer.jpg"><img src="docs/screenshots/lite-pleer.jpg" alt="SkMate Lite: Канал на весь экран"></a><br><sub>Канал на весь экран</sub></td>
+</tr>
+</table>
+<p align="center"><sub>Второй вид приложения: списки открываются поверх видео. <a href="#skmate-lite">Подробнее о SkMate Lite</a></sub></p>
+
 ### Телефон и планшет
 
 Крупные кнопки, свайпы и мини-окно. На планшете список и видео на одном экране.
@@ -158,6 +168,25 @@ Android TV, Google TV, Fire TV, Samsung и LG. Каналы, программа 
 </table>
 
 <p align="center"><sub>На снимках телефона и компьютера выдуманные каналы и обрезанные кадры из фильма Sintel, © Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. SkMate каналов не содержит.</sub></p>
+
+### SkMate Lite
+
+Лёгкий вид для телевизора: видео идёт на весь экран, списки открываются поверх него. OK открывает каналы, влево папки, вправо программу. Есть телегид, архив, поиск, избранное и свои цвета. Работает на Android TV, Samsung и LG. Включается в настройках, пункт Дизайн.
+
+<table align="center">
+<tr>
+<td align="center" valign="top" width="50%"><a href="docs/screenshots/lite-spisok.jpg"><img src="docs/screenshots/lite-spisok.jpg" alt="SkMate Lite: Список каналов"></a><br><sub>Список каналов</sub></td>
+<td align="center" valign="top" width="50%"><a href="docs/screenshots/lite-papki.jpg"><img src="docs/screenshots/lite-papki.jpg" alt="SkMate Lite: Папки"></a><br><sub>Папки</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><a href="docs/screenshots/lite-programma.jpg"><img src="docs/screenshots/lite-programma.jpg" alt="SkMate Lite: Программа канала"></a><br><sub>Программа канала</sub></td>
+<td align="center" valign="top" width="50%"><a href="docs/screenshots/lite-telegid.jpg"><img src="docs/screenshots/lite-telegid.jpg" alt="SkMate Lite: Телегид"></a><br><sub>Телегид</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><a href="docs/screenshots/lite-nastroiki.jpg"><img src="docs/screenshots/lite-nastroiki.jpg" alt="SkMate Lite: Настройки"></a><br><sub>Настройки</sub></td>
+<td align="center" valign="top" width="50%"><a href="docs/screenshots/lite-pleer.jpg"><img src="docs/screenshots/lite-pleer.jpg" alt="SkMate Lite: Канал на весь экран"></a><br><sub>Канал на весь экран</sub></td>
+</tr>
+</table>
 
 <br>
 

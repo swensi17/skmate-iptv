@@ -93,6 +93,16 @@ Android TV, Google TV, Fire TV, Samsung and LG. Channels, programme and picture 
 </table>
 <p align="center"><sub>Top row with the programme column, bottom row without it. Taken from the Samsung and LG version</sub></p>
 
+<table align="center">
+  <tr><th colspan="3">SkMate Lite</th></tr>
+<tr>
+<td align="center" valign="top" width="33%"><a href="../screenshots/lite-spisok.jpg"><img src="../screenshots/lite-spisok.jpg" alt="SkMate Lite: Channel list"></a><br><sub>Channel list</sub></td>
+<td align="center" valign="top" width="33%"><a href="../screenshots/lite-papki.jpg"><img src="../screenshots/lite-papki.jpg" alt="SkMate Lite: Folders"></a><br><sub>Folders</sub></td>
+<td align="center" valign="top" width="33%"><a href="../screenshots/lite-pleer.jpg"><img src="../screenshots/lite-pleer.jpg" alt="SkMate Lite: Full-screen channel"></a><br><sub>Full-screen channel</sub></td>
+</tr>
+</table>
+<p align="center"><sub>A second look for the app: lists open over the video. <a href="#skmate-lite">More about SkMate Lite</a></sub></p>
+
 ### Phone and tablet
 
 Large buttons, swipes and a mini window. A tablet shows the list and the video on one screen.
@@ -150,6 +160,25 @@ A desktop version with the same screens: channels, guide, catch-up, search. It w
 </table>
 
 <p align="center"><sub>The phone and desktop pictures show made-up channels and cropped frames from Sintel, © Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. SkMate comes with no channels.</sub></p>
+
+### SkMate Lite
+
+A light look for the TV: the video fills the screen and lists open over it. OK opens the channels, left the folders, right the programme. It has the guide, catch-up, search, favourites and its own colours. Works on Android TV, Samsung and LG. Turn it on in the settings under Design.
+
+<table align="center">
+<tr>
+<td align="center" valign="top" width="50%"><a href="../screenshots/lite-spisok.jpg"><img src="../screenshots/lite-spisok.jpg" alt="SkMate Lite: Channel list"></a><br><sub>Channel list</sub></td>
+<td align="center" valign="top" width="50%"><a href="../screenshots/lite-papki.jpg"><img src="../screenshots/lite-papki.jpg" alt="SkMate Lite: Folders"></a><br><sub>Folders</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><a href="../screenshots/lite-programma.jpg"><img src="../screenshots/lite-programma.jpg" alt="SkMate Lite: Channel programme"></a><br><sub>Channel programme</sub></td>
+<td align="center" valign="top" width="50%"><a href="../screenshots/lite-telegid.jpg"><img src="../screenshots/lite-telegid.jpg" alt="SkMate Lite: Guide"></a><br><sub>Guide</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><a href="../screenshots/lite-nastroiki.jpg"><img src="../screenshots/lite-nastroiki.jpg" alt="SkMate Lite: Settings"></a><br><sub>Settings</sub></td>
+<td align="center" valign="top" width="50%"><a href="../screenshots/lite-pleer.jpg"><img src="../screenshots/lite-pleer.jpg" alt="SkMate Lite: Full-screen channel"></a><br><sub>Full-screen channel</sub></td>
+</tr>
+</table>
 
 <br>
 
