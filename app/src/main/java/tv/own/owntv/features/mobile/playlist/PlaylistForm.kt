@@ -40,7 +40,7 @@ internal fun PlaylistForm(
     var more by remember { mutableStateOf(editing) }
     MobileScroll(Modifier.fillMaxSize()) {
         Column(Modifier.padding(horizontal = 16.dp)) {
-            AddressFields(draft, editing, onChange)
+            if (editing || !draft.saved) AddressFields(draft, editing, onChange)
             MobileField(stringResource(R.string.setup_source_name_optional), draft.name, { onChange(draft.copy(name = it)) }, last = !more)
             if (more) {
                 if (draft.type != SourceType.STALKER) {

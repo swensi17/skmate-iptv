@@ -94,6 +94,7 @@ private fun ChannelList(
     val favourites by vm.favoriteIds.collectAsStateWithLifecycle()
     val recording by vm.recordingChannelIds.collectAsStateWithLifecycle()
     val numbers by vm.showChannelNumbers.collectAsStateWithLifecycle()
+    val playlists by vm.providerNames.collectAsStateWithLifecycle()
     val nowMs = rememberMinute()
     var menuFor by remember { mutableStateOf<ChannelEntity?>(null) }
     val archive by vm.catchupActive.collectAsStateWithLifecycle()
@@ -112,6 +113,7 @@ private fun ChannelList(
                 ChannelRowState(
                     now = now[channel.id], nowMs = nowMs, playing = playback.shown && playback.live && playing?.id == channel.id,
                     favourite = channel.id in favourites, recording = channel.id in recording, number = numbers,
+                    playlist = playlists[channel.sourceId],
                 ),
                 onOpen = {
                     val here = docked && playback.shown && playback.live && !archive && playing?.id == channel.id

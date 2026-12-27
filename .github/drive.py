@@ -1378,7 +1378,30 @@ def vitrina():
     key(4); time.sleep(2); home(); time.sleep(2)
     tap('@common_nav_search',3,must=False); png('poisk-pusto'); edit(0,'HD'); time.sleep(3); png('poisk-klav'); keyboard(); time.sleep(2); png('poisk'); shot('w-search',False); print(words__()[:40],flush=True)
     key(4); time.sleep(1); home(); time.sleep(2); tap('@common_nav_settings',4,must=False); png('nastroiki'); shot('w-set',False)
-X={'Q':groupsoff,'N':tablets,'M':tvframe,'W':vitrina,'V':tvframe,'C':car,'F':fields1080,'Y':strip,'B':bottoms,'H':themes,'G':guides_,'P':livechoice,'K':keys,'D':dead,'T':tvtouch,'R':filmsspeed,'o':chosen,'w':nonet,'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
+def named():
+    """#5676: название плейлиста из файла и из буфера, подпись плейлиста у канала."""
+    NAME=S['setup_source_name_optional']; many=S['setup_name_default_playlist']
+    def add(): tap('@common_nav_settings',3); tap('@settings_playlists',4); shot('r-lists'); tap('@setup_add_playlist',3)
+    def home_():
+        for _ in range(5):
+            if has('@search_channels') and not has('@setup_xtream') and not has('@setup_start_import'): break
+            key(4); time.sleep(2)
+        tap('@search_channels',5)
+    subprocess.run(['adb','push','w/pl2.m3u','/sdcard/Download/Dacha.m3u']); sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/Dacha.m3u')
+    shot('r-one'); note('один плейлист: подписи нет',not find1(many),words())
+    add(); tap('@setup_local_file',5); shot('r-picker',False)
+    if not find('Dacha'): sh('input tap 60 120'); time.sleep(2); tap('Downloads',3,must=False) or tap('Загрузки',3,must=False); shot('r-picker2',False)
+    f=[x for x in nodes() if x[0].startswith('Dacha')]; note('файл виден',bool(f),words())
+    if f: b=f[0][2]; at((b[0]+b[2])/2,(b[1]+b[3])/2,6)
+    e=[x for x in nodes() if x[3].endswith('EditText')]; note('файл: спрошено название, одно поле с именем файла',find1(NAME) and len(e)==1 and e[0][0]=='Dacha',str([x[0] for x in e])); shot('r-file')
+    turn(1); shot('r-file-land'); turn(0); tap('@setup_start_import',14); home_(); shot('r-two')
+    note('у каналов подпись плейлиста',find1(many),words()); chip('Вторые'); time.sleep(4); shot('r-second'); note('второй плейлист подписан',find1('Dacha'),words())
+    turn(1); shot('r-second-land'); turn(0)
+    tap('Второй 1',9); shot('r-play'); key(4); time.sleep(3); tap('@content_close',2,must=False)
+    tap('@common_nav_search',3); edit(0,'HD'); time.sleep(3); keyboard(); time.sleep(2); shot('r-search'); note('поиск: подпись плейлиста',find1(many),words()); home_()
+    add(); tap('@mobile_playlist_link',3); edit(0,'http://10.0.2.2:8000/many.m3u'); sh('input keycombination 113 29'); time.sleep(1); sh('input keyevent 278'); time.sleep(1); keyboard(); key(4); time.sleep(3)
+    tap('@setup_from_clipboard',4); shot('r-clip'); e=[x for x in nodes() if x[3].endswith('EditText')]; note('буфер: ссылка и название спрошены',find1(NAME) and any('many.m3u' in x[0] for x in e),str([x[0] for x in e])); alive('named')
+X={'r':named,'Q':groupsoff,'N':tablets,'M':tvframe,'W':vitrina,'V':tvframe,'C':car,'F':fields1080,'Y':strip,'B':bottoms,'H':themes,'G':guides_,'P':livechoice,'K':keys,'D':dead,'T':tvtouch,'R':filmsspeed,'o':chosen,'w':nonet,'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
 for f in ((closed,first,engine,fresh) if part=='l' else (closed,first,livechoice) if part=='P' else (first,X[part]) if part in X else (first,pageswipes) if part=='q' else (first,cards) if part=='n' else (first,backs2) if part=='m' else (first,backs) if part=='k' else (first,gest) if part=='g' else (first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
 open('out/vibr.txt','w').write(sh('dumpsys vibrator_manager') or sh('dumpsys vibrator'))
 crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); open('out/crash.txt','w').write(crash)

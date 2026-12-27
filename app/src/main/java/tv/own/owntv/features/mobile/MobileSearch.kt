@@ -86,6 +86,7 @@ private fun Results(
     val live = playback.models.live
     val now by live.nowProgrammes.collectAsStateWithLifecycle()
     val favourites by live.favoriteIds.collectAsStateWithLifecycle()
+    val playlists by live.providerNames.collectAsStateWithLifecycle()
     val minute = rememberMinute()
     val channels = results.channels.map { it.channel }
     LaunchedEffect(channels) { if (channels.isNotEmpty()) live.ensureNowPlaying(channels) }
@@ -93,7 +94,11 @@ private fun Results(
         if (channels.isNotEmpty()) item { MobileGroup(stringResource(R.string.search_channels)) }
         items(channels, key = { "c${it.id}" }) { channel ->
             MobileChannelRow(
-                channel, ChannelRowState(now[channel.id], minute, playing = false, channel.id in favourites, recording = false, number = false),
+                channel,
+                ChannelRowState(
+                    now[channel.id], minute, playing = false, channel.id in favourites, recording = false, number = false,
+                    playlist = playlists[channel.sourceId],
+                ),
                 onOpen = { onPlayed(); playback.channel(channel, channels) }, onMenu = { onMenu(channel) }, Modifier.padding(horizontal = 8.dp),
             )
         }

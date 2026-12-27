@@ -2,6 +2,9 @@
 
 package tv.own.owntv.features.mobile.playlist
 
+import android.content.Context
+import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -86,7 +89,7 @@ internal fun MobileAddPlaylist(import: PlaylistImport, onDone: () -> Unit, onBac
             is ImportView.Done -> ImportDone(view, onDone)
             is ImportView.Failed -> ImportFailed(view) { import.reset() }
             ImportView.Idle -> if (form == null) {
-                PlaylistWays(onType = { draft = PlaylistDraft(type = it) }, onReady = { start(PlaylistDraft(address = it)) })
+                PlaylistWays(onType = { draft = PlaylistDraft(type = it) }, onReady = { draft = it })
             } else {
                 PlaylistForm(form, editing = false, onChange = { draft = it }, onSubmit = { start(form) })
             }
@@ -103,9 +106,9 @@ private fun defaultNames(): Map<SourceType, String> {
     )
 }
 
-/** Where the playlist comes from. [onReady] gets an address that can be loaded at once. */
+/** Where the playlist comes from. [onReady] gets one whose address is known: only its name is left to ask. */
 @Composable
-private fun PlaylistWays(onType: (SourceType) -> Unit, onReady: (String) -> Unit) {
+private fun PlaylistWays(onType: (SourceType) -> Unit, onReady: (PlaylistDraft) -> Unit) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val companion = koinInject<CompanionController>()
@@ -119,9 +122,10 @@ private fun PlaylistWays(onType: (SourceType) -> Unit, onReady: (String) -> Unit
         scope.launch {
             reading = true
             val address = withContext(Dispatchers.IO) { companion.savePlaylistFile { context.contentResolver.openInputStream(uri) } }
+            val name = withContext(Dispatchers.IO) { playlistNameOf(fileName(context, uri)) }
             reading = false
             problem = if (address == null) badFile else null
-            address?.let(onReady)
+            address?.let { onReady(PlaylistDraft(address = it, name = name)) }
         }
     }
     // A long playlist is read for a while: something must turn meanwhile.
@@ -145,7 +149,7 @@ private fun PlaylistWays(onType: (SourceType) -> Unit, onReady: (String) -> Unit
                             null -> null
                         }
                         problem = if (address == null) noLink else null
-                        address?.let(onReady)
+                        address?.let { onReady(PlaylistDraft(address = it)) }
                     }
                 },
                 icon = OwnTVIcon.LIST,
@@ -165,6 +169,10 @@ private fun PlaylistWays(onType: (SourceType) -> Unit, onReady: (String) -> Unit
     }
     problem?.let { text -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { MobileProblem(text, MobileArt.LINK) { problem = null } } }
 }
+
+private fun fileName(context: Context, uri: Uri): String? = runCatching {
+    context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
+}.getOrNull()
 
 @Composable
 private fun ImportPage(title: String, lines: List<String?>, spinner: Boolean = false, art: MobileArt? = null, buttons: @Composable () -> Unit) {
