@@ -143,11 +143,16 @@ internal class DrmStore(private val dir: File) {
     private fun write(to: File, bytes: ByteArray) {
         dir.mkdirs()
         val part = File(dir, "${to.name}.part")
-        FileOutputStream(part).use {
-            it.write(bytes)
-            it.fd.sync()
+        try {
+            FileOutputStream(part).use {
+                it.write(bytes)
+                it.fd.sync()
+            }
+            check(part.renameTo(to))
+        } finally {
+            // On a full TV half a file must not take the last of the room.
+            part.delete()
         }
-        check(part.renameTo(to))
     }
 }
 
