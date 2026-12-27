@@ -215,9 +215,9 @@ h2 { margin: 0 0 24px; font-size: 40px; font-weight: 700; }
 @keyframes to-left { to { transform: translateX(-100%); } }
 @keyframes fade-out { to { opacity: 0; } }
 
-/* Player: a smooth entrance and exit, the spinner fades in after a beat so a quick open does not flash it. */
+/* Player: a smooth entrance (none for a picture that comes over from the window), the spinner fades in after a beat so a quick open does not flash it. */
 .player { animation: fade-in 260ms linear both; }
-.player.closing { animation: fade-out 200ms linear both; }
+.player.over { animation: none; }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 .spinner { opacity: 0; transition: opacity 220ms linear 180ms; pointer-events: none; }
 .spinner.on, .spinner.small { opacity: 1; }

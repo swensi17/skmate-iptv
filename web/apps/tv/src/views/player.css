@@ -166,9 +166,11 @@
 /* ---------- The panels over the picture (TvBoxChannelPanel.kt, TvBoxPlayerPanels.kt) ---------- */
 
 .tp { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 10; overflow: hidden; color: #fff; }
-.tp-in { position: absolute; left: 0; top: 0; right: 0; bottom: 0; animation: tp-enter 260ms cubic-bezier(.4, 0, .2, 1) both; }
-.tp-in.from-right { animation-name: tp-enter-right; }
-.tp.out .tp-in { animation: st-fade-out 160ms linear both; }
+/* On a TV the list stands at once: sliding in, it left the picture, small already, alone on black (#5696). */
+.tp-in { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+:root[data-layout="compact"] .tp-in { animation: tp-enter 260ms cubic-bezier(.4, 0, .2, 1) both; }
+:root[data-layout="compact"] .tp-in.from-right { animation-name: tp-enter-right; }
+.tp.out .tp-in, :root[data-layout="compact"] .tp.out .tp-in { animation: st-fade-out 160ms linear both; }
 /* PanelEnter(±48 dp = 86) + slideInFromLeft (a quarter of the panel's width), as one motion. */
 @keyframes tp-enter { from { opacity: 0; transform: translateX(-160px); } to { opacity: 1; transform: none; } }
 @keyframes tp-enter-right { from { opacity: 0; transform: translateX(86px); } to { opacity: 1; transform: none; } }

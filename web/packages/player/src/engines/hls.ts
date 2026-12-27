@@ -263,6 +263,13 @@ export class HlsJsEngine implements PlayerEngine {
   }
 
   /** The tallest picture from now on, while it plays (a multiview tile that got or lost the sound); undefined: no limit. */
+  keepAhead(seconds: number): void {
+    const c = this.hls?.config;
+    if (!c || !seconds) return;
+    c.maxBufferLength = seconds;
+    c.maxMaxBufferLength = seconds * 2;
+  }
+
   limitHeight(lines: number | undefined): void {
     this.options.maxHeight = lines;
     const hls = this.hls;

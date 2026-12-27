@@ -1,9 +1,9 @@
-import type { PlayerEngine } from "@skmate/player";
+import { pictureMoved, type PlayerEngine } from "@skmate/player";
 import { note } from "./journal";
 
 /**
- * The picture that plays goes over from the full screen into the preview's window: its element and its player move, the
- * stream is not opened again (#5543). It was closed and asked for anew: black for seconds, one more viewing to the provider.
+ * The picture that plays goes over from the full screen into the preview's window, and from there to the full screen
+ * (#5696): its element and its player move, the stream is not opened again (#5543). It was closed and asked for anew: black for seconds, one more viewing to the provider.
  * The player gives it only when the very screen that takes its place wants this address; otherwise it is closed at once.
  */
 export interface HandedOver { url: string; el: HTMLVideoElement; engine: PlayerEngine; close: () => void }
@@ -16,9 +16,9 @@ let kept: (HandedOver & { timer: ReturnType<typeof setTimeout>; holder: HTMLElem
 /** A TV that lets the picture go when its element moves: from then on each screen opens its own. */
 let off = false;
 
-/** The address that plays full screen and may be handed over; null when it stopped. */
+/** The address that plays on a screen and may be handed over; null when it stopped. */
 export function runs(url: string | null): void { running = url; }
-/** True when [url] can be taken over: it plays full screen now, or lies between the screens. */
+/** True when [url] can be taken over: it plays now, or lies between the screens. */
 export const canTake = (url: string): boolean => !off && (running === url || kept?.url === url);
 /** Said while the next screen is drawn: it takes [url] if it plays. */
 export function want(url: string): void {
@@ -36,7 +36,7 @@ function drop(): void {
   k.holder.parentNode?.removeChild(k.holder);
 }
 
-/** The player's screen goes: [h] is kept if the one coming wants it, else closed. */
+/** The screen it played on goes: [h] is kept if the one coming wants it, else closed. */
 export function give(h: HandedOver): void {
   running = null;
   drop();
@@ -62,15 +62,17 @@ export function take(url: string, own: HTMLVideoElement, fits: (engineId: string
   put(k, () => own.parentNode?.insertBefore(k.el, own));
   own.style.display = "none"; // stays where it is: the page's own tree is counted by it
   k.holder.parentNode?.removeChild(k.holder);
+  pictureMoved(); // the page opens over the new place with the very draw that brings the screen
   return k;
 }
 
-/** [el] looks as [own] does; what Samsung's player set on it (hidden) stays. */
+/** [el] looks and sounds as [own] does; what Samsung's player set on it (hidden) stays. */
 export function dress(el: HTMLVideoElement, own: HTMLVideoElement): void {
   if (el.className !== own.className) el.className = own.className;
   const s = el.style;
   s.objectFit = own.style.objectFit;
-  s.transform = s.left = s.top = s.width = s.height = "";
+  for (const k of ["transform", "left", "top", "width", "height"] as const) { const v = own.style[k] || ""; if (s[k] !== v) s[k] = v; }
+  if (el.muted !== own.muted) el.muted = own.muted;
 }
 
 /** The browser pauses an element that is moved: it plays on at once. */
