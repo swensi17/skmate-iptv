@@ -6,6 +6,7 @@ const mark = `;(function(){var d=document.createElement("div");d.textContent="PA
 const inline = `;(function(){var i=new Image();var s=document.createElement("script");s.textContent="document.title='INLINE'";document.body.appendChild(s);fetch&&fetch("https://skmate.uz/").then(function(){console.log("SKMATE net open")},function(){console.log("SKMATE net shut")});setTimeout(function(){console.log("SKMATE inline "+(document.title==="INLINE"?"ran":"shut"))},500)})();`;
 let js = own + mark + inline;
 if (kind === "throws") js = `throw new Error("broken page");` + own;
+if (kind === "plain") js = own;
 if (kind === "silent") js = "var nothing=1;";
 if (kind === "late") js = own + mark + `;setTimeout(function(){throw new Error("broken later")},15000);`;
 const key = kind === "stranger" ? generateKeyPairSync("ec", { namedCurve: "prime256v1" }).privateKey : createPrivateKey(fs.readFileSync(pem));
