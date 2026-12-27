@@ -1,10 +1,10 @@
-name: DRM android
+name: Sbor 2.9.24
 on:
   push:
     branches: [ proverka-r21a ]
-    paths: [ ".github/t/**", "app/**", "engine/**", "config/**", "tools/**", "gradle/**", "*.md", ".github/workflows/drm-android.yml" ]
 permissions:
   contents: read
+  actions: read
 jobs:
   text:
     runs-on: ubuntu-latest
@@ -53,14 +53,15 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v6
       - env:
-          VERSION_NAME: 2.9.21
-          VERSION_CODE: 20921
+          VERSION_NAME: 2.9.24
+          VERSION_CODE: 20924
           SKMATE_TMDB_KEY: ${{ secrets.SKMATE_TMDB_KEY }}
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          mkdir -p f; openssl ecparam -name prime256v1 -genkey -noout -out f/test.pem; export LITE_KEY=$(openssl ec -in f/test.pem -pubout -outform DER 2>/dev/null | base64 -w0) LITE_SITE=http://10.0.2.2:8001/
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/r.ks"; export KEYSTORE_FILE="$RUNNER_TEMP/r.ks"
           chmod +x gradlew; ./gradlew -q :app:assembleX86_64Release; rm -f "$RUNNER_TEMP/r.ks"
           mkdir -p f; cp app/build/outputs/apk/x86_64/release/*.apk f/new.apk; ls -l f
@@ -69,17 +70,17 @@ jobs:
   smoke:
     needs: apk
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy: { fail-fast: false, matrix: { include: [ { api: 24, part: main }, { api: 28, part: main }, { api: 28, part: noview }, { api: 28, part: update } ] } }
-    env: { ANDROID_AVD_HOME: /home/runner/avd }
+    timeout-minutes: 75
+    strategy: { fail-fast: false, matrix: { include: [ { api: 24, part: main }, { api: 28, part: main }, { api: 24, part: site }, { api: 28, part: site }, { api: 34, part: site }, { api: 28, part: update }, { api: 28, part: rest, r: 1, ts: 1 } ] } }
+    env: { ANDROID_AVD_HOME: /home/runner/avd, TS: "${{ matrix.ts }}", DESIGN: "${{ matrix.r }}" }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
         with: { name: apk, path: f }
-      - run: curl -fsSL -o f/old.apk https://github.com/swensi17/skmate-iptv/releases/download/v2.9.19/SkMate-IPTV-v2.9.19-x86_64.apk && curl -fsSL -o f/prev.apk https://github.com/swensi17/skmate-iptv/releases/download/v2.9.20/SkMate-IPTV-v2.9.20-x86_64.apk
+      - run: curl -fsSL -o f/old.apk https://github.com/swensi17/skmate-iptv/releases/download/v2.9.19/SkMate-IPTV-v2.9.19-x86_64.apk && curl -fsSL -o f/prev.apk https://github.com/swensi17/skmate-iptv/releases/download/v2.9.23/SkMate-IPTV-v2.9.23-x86_64.apk
       - run: |
           sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
-          (sudo apt-get install -y -qq ffmpeg tesseract-ocr tesseract-ocr-rus >/dev/null; mkdir -p seg; ffmpeg -loglevel error -f lavfi -i testsrc2=size=640x360:rate=25 -f lavfi -i sine=frequency=300 -t 60 -c:v libx264 -preset veryfast -profile:v baseline -pix_fmt yuv420p -g 50 -keyint_min 50 -sc_threshold 0 -b:v 300k -c:a aac -f hls -hls_time 2 -hls_list_size 0 -hls_segment_filename 'seg/%d.ts' seg/v.m3u8) & ff=$!
+          (sudo apt-get install -y -qq ffmpeg tesseract-ocr tesseract-ocr-rus >/dev/null; mkdir -p seg; ffmpeg -loglevel error -f lavfi -i testsrc2=size=640x360:rate=25 -f lavfi -i sine=frequency=300 -t ${{ matrix.ts && 1200 || 60 }} -c:v libx264 -preset veryfast -profile:v baseline -pix_fmt yuv420p -g 50 -keyint_min 50 -sc_threshold 0 -b:v 300k -c:a aac -f hls -hls_time 2 -hls_list_size 0 -hls_segment_filename 'seg/%d.ts' seg/v.m3u8) & ff=$!
           IMG='system-images;android-${{ matrix.api }};google_apis;x86_64'; yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null || true; mkdir -p $ANDROID_AVD_HOME
           echo no | $SM/avdmanager create avd -n tv -k "$IMG" --force
           printf 'hw.lcd.width=1920\nhw.lcd.height=1080\nhw.lcd.density=320\nhw.keyboard=yes\nhw.dPad=yes\nhw.ramSize=3072\n' >> $ANDROID_AVD_HOME/tv.avd/config.ini
@@ -89,30 +90,105 @@ jobs:
       - run: bash .github/t/smoke.sh ${{ matrix.part }}
       - uses: actions/upload-artifact@v7
         if: always()
-        with: { name: "smoke-${{ matrix.api }}-${{ matrix.part }}", path: out }
-
-# bbfe0802
-
-# 8a0a7377
-
-# f02bf02c
-
-# 0184e8d6
-
-# b2b7c759
-
-# f64af90b
-
-# b8a3b030
-
-# 40e10c64
-
-# c7355e27
-
-# 5786b01d
-
-# 496fbb2c
-
-# 27064a4c
-
-# b5d73fbe
+        with: { name: "smoke-${{ matrix.api }}-${{ matrix.part }}-${{ matrix.r }}", path: out }
+  qr:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { api: [ 24, 28 ] } }
+    env: { ANDROID_AVD_HOME: /home/runner/avd }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with: { node-version: '22' }
+      - uses: actions/download-artifact@v7
+        with: { name: apk, path: f }
+      - run: |
+          sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
+          sudo apt-get update -qq; sudo apt-get install -y -qq zbar-tools socat tesseract-ocr tesseract-ocr-rus >/dev/null
+          IMG='system-images;android-${{ matrix.api }};google_apis;x86_64'; yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null || true; mkdir -p $ANDROID_AVD_HOME
+          echo no | $SM/avdmanager create avd -n tv -k "$IMG" --force
+          printf 'hw.lcd.width=1920\nhw.lcd.height=1080\nhw.lcd.density=320\nhw.keyboard=yes\nhw.dPad=yes\nhw.ramSize=3072\n' >> $ANDROID_AVD_HOME/tv.avd/config.ini
+          nohup $ANDROID_HOME/emulator/emulator -avd tv -no-window -no-audio -no-boot-anim -no-snapshot -change-locale ru-RU -gpu swiftshader_indirect > emu.log 2>&1 &
+      - run: bash .github/qr/qr.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "qr-${{ matrix.api }}", path: out }
+  phonenew:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { p: M, d: { k: plain, l: ru, t: dark, api: 34, f: 1.0 } }
+          - { p: C, d: { k: carlow, l: ru, t: dark, api: 31, f: 1.0 } }
+    env: { ANDROID_AVD_HOME: /home/runner/avd }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with: { name: apk, path: f, github-token: "${{ github.token }}", run-id: "${{ matrix.d.old || github.run_id }}" }
+      - name: Stream
+        run: |
+          sudo apt-get install -y -q ffmpeg > /dev/null; mkdir -p w/s
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=440 -t 300 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -g 50 -b:v 800k -c:a aac -movflags +faststart w/film.mp4
+          ffmpeg -loglevel error -f lavfi -i mandelbrot=size=400x600 -frames:v 1 w/p.jpg
+          nohup ffmpeg -loglevel error -re -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=440 -c:v libx264 -preset ultrafast -profile:v baseline -g 50 -b:v 1500k -c:a aac -f hls -hls_time 2 -hls_list_size 8 -hls_flags delete_segments w/s/live.m3u8 > ff.log 2>&1 &
+          BA='drawbox=y=0:h=ih/4:color=0xE61E1E:t=fill,drawbox=y=ih/4:h=ih/4:color=0x1EC81E:t=fill,drawbox=y=ih/2:h=ih/4:color=0x1E1EE6:t=fill,drawbox=y=ih*3/4:h=ih/4:color=0xE6E61E:t=fill,format=yuv420p'
+          rama(){ ffmpeg -loglevel error -f lavfi -i color=black:size=$2:rate=25 -f lavfi -i sine=440 -t 10 -vf "$BA,setsar=$3" -c:v libx264 -preset ultrafast -profile:v high -bf 0 -g 50 $4 -c:a aac w/$1.mp4; nohup ffmpeg -loglevel error -re -stream_loop -1 -i w/$1.mp4 -c copy -f hls -hls_time 2 -hls_list_size 8 -hls_flags delete_segments w/s/$1.m3u8 > $1.log 2>&1 & }
+          rama r1080 1920x1080 1; rama r1080i 1920x1080 1 '-flags +ildct+ilme -x264opts tff=1'; rama r576 720x576 64/45; rama r720 1280x720 1
+          ffmpeg -loglevel error -f lavfi -i color=black:size=1920x1080:rate=25 -f lavfi -i sine=440 -t 120 -vf "$BA" -c:v libx264 -preset ultrafast -g 50 -c:a aac -movflags +faststart w/rama.mp4
+          nohup python3 .github/serve.py > srv.log 2>&1 &
+      - name: Emulator
+        run: |
+          sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1)
+          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH; IMG='system-images;android-${{ matrix.d.api }};google_apis;x86_64'
+          yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null; mkdir -p $ANDROID_AVD_HOME
+          echo no | $SM/avdmanager create avd -n ph -k "$IMG" -d pixel --force
+          case '${{ matrix.p }}-${{ matrix.d.k }}' in
+            V-*|M-*) L='1920 1080 320';; C-car600) L='1024 600 160';; C-car720) L='1280 720 213';; C-carlow) L='1920 720 240';; C-carbig) L='2000 1200 240';; *) L='';;
+          esac
+          if [ -n "$L" ]; then set -- $L; sed -i '/^hw.lcd\|^skin\|^hw.initialOrientation/d' $ANDROID_AVD_HOME/ph.avd/config.ini; printf "hw.lcd.width=$1\nhw.lcd.height=$2\nhw.lcd.density=$3\nskin.name=$1x$2\nskin.path=_no_skin\nhw.initialOrientation=landscape\n" >> $ANDROID_AVD_HOME/ph.avd/config.ini; fi
+          printf 'hw.keyboard=no\nhw.ramSize=3072\n' >> $ANDROID_AVD_HOME/ph.avd/config.ini
+          nohup $ANDROID_HOME/emulator/emulator -avd ph -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emu.log 2>&1 &
+      - name: Run
+        run: |
+          boot(){ timeout 400 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; }
+          boot; sleep 15; adb root; sleep 5; adb wait-for-device
+          R='${{ matrix.d.rel }}'; if [ -n "$R" ]; then mv f/*.apk new.apk; curl -sfL -o f/r.apk "https://github.com/${{ github.repository }}/releases/download/$R/SkMate-IPTV-$R-x86_64.apk"; fi
+          adb install f/*.apk; pip install -q pillow numpy; python3 .github/drive.py ${{ matrix.d.k }} ${{ matrix.d.l }} ${{ matrix.d.t }} ${{ matrix.p }} ${{ matrix.d.f }} '${{ matrix.d.old }}' ${{ matrix.d.g }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "new-${{ matrix.d.k }}-${{ matrix.d.l }}-${{ matrix.d.api }}-${{ matrix.p }}${{ matrix.d.old && '-old' }}${{ matrix.d.rel && '-rel' }}", path: "out/*" }
+  tv:
+    needs: apk
+    if: ${{ !contains(github.event.head_commit.message, 'без экрана') && !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    strategy: { fail-fast: false, max-parallel: 14, matrix: { v: [ m-onair, m-backarch ] } }
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ANDROID_AVD_HOME: /home/runner/avd
+    steps:
+      - uses: actions/checkout@v7
+      - env: { M: "${{ github.event.head_commit.message }}" }
+        run: R=$(echo "$M" | grep -oE 'apk=[0-9]+' | cut -d= -f2); case ${{ matrix.v }} in prof) gh run download ${R:-${{ github.run_id }}} -R ${{ github.repository }} -n rec -D f; exit;; speed*|langs*) gh run download ${R:-${{ github.run_id }}} -R ${{ github.repository }} -n apk -D g; mkdir a f; cp g/new.apk a/; cp a/new.apk f/next.apk; case ${{ matrix.v }} in speed*) gh run download 52018225648 -R ${{ github.repository }} -n apk -D b; cp b/new.apk a/base.apk;; esac; gh release download v2.9.23 -R ${{ github.repository }} -p '*x86_64.apk' -O a/old.apk; exit;; pick*) mkdir p; gh run download ${R:-${{ github.run_id }}} -R ${{ github.repository }} -n next -D p; gh release download v2.9.21 -R ${{ github.repository }} -p '*x86_64.apk' -O p/old.apk; mkdir f; cp p/old.apk f/new.apk; exit;; z*-old|m-*-old) mkdir f; gh release download v2.9.23 -R ${{ github.repository }} -p '*x86_64.apk' -O f/new.apk; exit;; r-*-old|h*-old) mkdir f; gh release download v2.9.21 -R ${{ github.repository }} -p '*x86_64.apk' -O f/new.apk; exit;; u*-21*) gh run download ${R:-${{ github.run_id }}} -R ${{ github.repository }} -n next -D f; exit;; esac; gh run download ${R:-${{ github.run_id }}} -R ${{ github.repository }} -n apk -D f
+      - run: |
+          mkdir -p f; ls f; [ -f f/new.apk ] || [ -f f/next.apk ] || gh release download ${{ matrix.v }} -R ${{ github.repository }} -p '*x86_64.apk' -O f/new.apk; ls -l f
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg python3-numpy python3-opencv python3-cryptography > /dev/null; bash .github/tv/serve.sh; case ${{ matrix.v }} in speed*) cd w; python3 ../.github/tv/big.py; ls -l big.*;; esac
+      - name: Emulator
+        run: |
+          sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1)
+          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH; A=28; M=4096; C=4; case ${{ matrix.v }} in net-7|h7*|u7*) A=24; M=2048;; esac; case ${{ matrix.v }} in h*) M=1024;; speed*) M=1024; C=2;; langs-7*) A=24; M=2048;; langs-14*|u14*) A=34;; esac; IMG="system-images;android-$A;google_apis;x86_64"
+          yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null; mkdir -p $ANDROID_AVD_HOME
+          echo no | $SM/avdmanager create avd -n tv -k "$IMG" --force
+          printf 'hw.lcd.width=1920\nhw.lcd.height=1080\nhw.lcd.density=320\nhw.keyboard=yes\nhw.dPad=yes\nhw.ramSize=%s\nhw.cpu.ncore=%s\n' $M $C >> $ANDROID_AVD_HOME/tv.avd/config.ini
+          nohup $ANDROID_HOME/emulator/emulator -avd tv -memory $M -cores $C -no-window -no-audio -no-boot-anim -no-snapshot -writable-system -gpu swiftshader_indirect > emu.log 2>&1 &
+      - name: Run
+        run: export TV=${{ matrix.v }}; case ${{ matrix.v }} in pick*) for v in $([ ${{ matrix.v }} = pick-2 ] && echo next old || echo old next); do echo "=== $v"; timeout 900 adb wait-for-device || true; for i in $(seq 200); do [ "$(timeout 20 adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; adb uninstall uz.skmate.iptv || true; cp p/$v.apk f/new.apk; bash .github/tv/r23.sh pickms $([ $v = old ] && echo old) || true; done;; prof) bash .github/tv/ves.sh prof;; speed-1) bash .github/tv/ves.sh speed old,new;; speed-2) bash .github/tv/ves.sh speed new,old,new,old;; langs*) bash .github/tv/ves.sh langs;; start) mkdir a; mv f/new.apk a/; for v in v2.7.7 v2.9.19; do gh release download $v -R ${{ github.repository }} -p '*x86_64.apk' -O a/$v.apk; done; bash .github/tv/start.sh start;; up-*) x=${{ matrix.v }}; bash .github/tv/upd.sh ${x#up-};; upr-v*) x=${{ matrix.v }}; bash .github/tv/upd.sh ${x#upr-} open,late;; upr-*) bash .github/tv/upd.sh new open,cache,late;; cut-*) x=${{ matrix.v }}; bash .github/tv/cut.sh ${x#cut-};; net-*) bash .github/tv/net.sh;; dec-*) x=${{ matrix.v }}; bash .github/tv/dec26.sh ${x#dec-};; r-*) x=${{ matrix.v }}; x=${x#r-}; o=; case $x in *-old) o=old; x=${x%-old};; esac; case $x in a) w=okwin,back;; b) w=same,films;; c) w=sets;; d) w=off;; e) w=match;; f) w=keys;; esac; bash .github/tv/r23.sh $w $o;; z*) bash .github/tv/r23.sh zoomrows;; m-*) x=${{ matrix.v }}; o=; case $x in *-old) o=old; x=${x%-old};; esac; bash .github/tv/r23.sh ${x#m-} $o;; h*) bash .github/tv/r23.sh longhour;; u*-21*) bash .github/tv/upd.sh v2.9.21 plain,killed;; u*-lim) bash .github/tv/upd.sh new api403,api429,apibad;; *) bash .github/tv/run.sh ${{ matrix.v }};; esac
+      - if: always()
+        run: mkdir -p out; tail -40 emu.log | tee out/emu.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "tv-${{ matrix.v }}", path: "out/*" }
