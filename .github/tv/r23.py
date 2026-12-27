@@ -595,13 +595,11 @@ def menu16():
         if 'Упорядочить' in texts(r): return True
         say('no menu yet',i,texts(r)[:80]); start()
     return False
-TV_ONLY=True
 def exit16():
     # Exit on an open menu, the page of Lite and the swipe, each tried only once it is really there
     fresh(U+'pl.m3u'); start()
-    for name,k in (('Exit',111),('Back',4),('Exit',111),('Back',4)):
-        start(); key(20,wait=3); key(82,wait=3); a='Упорядочить' in texts(still_dump()); snap('x16-'+name); key(k,wait=3); t=texts(still_dump()); snap(f'x16-{name}-after'); ok(name+': the menu was open',a); ok(name+': closes the menu and only it',a and 'Упорядочить' not in t and on(),t[:100])
-    if TV_ONLY: return
+    for name,k in (('Exit',111),('Back',4)):
+        a=menu16(); snap('x16-'+name); key(k,wait=3); t=texts(still_dump()); snap(f'x16-{name}-after'); ok(name+': the menu was open',a); ok(name+': closes the menu and only it',a and 'Упорядочить' not in t and on(),t[:100])
     store('design','DRM')
     for i in range(2):
         start(); time.sleep(12); key(23,wait=6); snap(f'x16-lite{i}-list'); key(4,wait=1); shot(f'x16-lite{i}-back-1s'); time.sleep(5); snap(f'x16-lite{i}-back'); say('lite: on the screen',on(),'opened',opens(0)[-3:]); key(23,wait=5); key(23,wait=5); n=len(srv()); key(4,wait=6); snap(f'x16-lite{i}-again'); say('lite: opened anew',opens(n)); key(4,wait=6); snap(f'x16-lite{i}-end')
@@ -633,6 +631,113 @@ def a16():
     # the very first start
     sh(f'pm clear {P}'); front(); answer(); snap('a16-phone-first'); ok('phone: the first start',alive())
     l=sh(f"logcat -d | grep -aE 'ANR in {P}|FATAL EXCEPTION|VerifyError|has died' | tail -8"); say('journal',l); ok('the app always answers',f'ANR in {P}' not in l)
+def player(choice):
+    sh(f'am force-stop {P}'); open('lp.xml','w').write(f"<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n    <string name=\"choice\">{choice}</string>\n</map>\n"); adb('push','lp.xml',f'{D}/shared_prefs/live_player.xml'); own(f'{D}/shared_prefs/live_player.xml'); sh(f'chmod 660 {D}/shared_prefs/live_player.xml')
+def home(): sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(12)
+def journal(tag):
+    l=sh(f"logcat -d | grep -aE 'ANR in {P}|FATAL EXCEPTION|VerifyError|has died|NoSuchMethodError|NoClassDefFoundError|UnsatisfiedLink|Rejecting re-init' | cut -c1-260 | sort | uniq -c | sort -rn | head -25"); say('journal',tag,l); return l
+def ctrl(code):
+    held() if not KEYS else None; d=KEYS[0]; sh(f'sendevent {d} 1 29 1; sendevent {d} 0 0 0; sendevent {d} 1 {code} 1; sendevent {d} 0 0 0; sendevent {d} 1 {code} 0; sendevent {d} 0 0 0; sendevent {d} 1 29 0; sendevent {d} 0 0 0'); time.sleep(1)
+def typed(pat,text,done=True):
+    # a field of the form: a tap opens it, now and then only with OK after it
+    for t in range(6):
+        r=still_dump(); n=find(r,pat)
+        if n is None: key(20,wait=1); continue
+        tap(n); t%2 and key(23,wait=1); sh(f"input text '{text}'"); time.sleep(2)
+        if not done: return True
+        key(66,wait=1)
+        if b'mInputShown=true' in adb('shell','dumpsys input_method',out=True): key(4)
+        if text in texts(still_dump()): return True
+    say('not typed',pat,texts(still_dump())[:300]); return False
+def adding():
+    # Settings, Playlists, Add: the ways to add one
+    goto(SET); key(*[19]*15,wait=.3); to('^Плейлисты и EPG','^Плейлисты'); key(23,wait=4)
+    for i in range(4):
+        if see('^Ввести здесь',4): return True
+        press('^Добавить (источник|плейлист)',8); see('^Ввести здесь',4) or key(23,wait=3)
+    snap('names-lost'); return False
+def imported(tag):
+    snap(tag+'-form'); r=press('^Начать импорт',25); time.sleep(12); snap(tag+'-after'); c=pull(); n=[x[0] for x in c.execute('select name from sources order by id')]; c.close(); say(tag,'started',r,'playlists',n); return n
+def names25():
+    # chat 5676: a name for every new playlist, and which playlist a channel is from
+    e=lambda l,b,g: '\n'.join(['#EXTM3U']+[f'#EXTINF:-1 group-title="{g if i%2 else "Новости"}",{l}-канал {i}\n{U}live/{b+i}.ts' for i in range(8)])+'\n'
+    for f,l,b,g in (('n1','А',0,'Первая'),('n2','Б',100,'Вторая'),('n3','В',200,'Третья'),('n4','Г',300,'Четвёртая')): open(f'w/{f}.m3u','w',encoding='utf8').write(e(l,b,g))
+    fresh(U+'n1.m3u'); sh(f'pm grant {P} android.permission.READ_EXTERNAL_STORAGE; pm grant {P} android.permission.WRITE_EXTERNAL_STORAGE'); adb('push','w/n3.m3u','/sdcard/Download/Спорт.m3u'); held(); key(4,wait=2)
+    a=adding(); press('^Ввести здесь',10); press('^M3U / M3U8',10); t=typed('^URL-адрес',U+'n2.m3u'); time.sleep(4); r=still_dump(); f=find(r,'^Название'); ok('a new playlist: there is a field for its name',a and t and f is not None,texts(r)[:400]); ok('and it shows the free name','Мой плейлист 2' in texts(r)); n=imported('names-empty'); ok('left empty: a number is added',n==['Мой плейлист','Мой плейлист 2'],n)
+    adding(); press('^Ввести здесь',10); press('^M3U / M3U8',10); n=None
+    for i in range(14):
+        n=find(still_dump(),'^Спорт.m3u')
+        if n is not None: break
+        key(20,wait=.8)
+    if n is not None: tap(n); see('^Начать импорт',4) or key(23,wait=3)
+    n=imported('names-file'); ok('a file gives its own name',n[2:]==['Спорт'],n)
+    adding(); press('^Ввести здесь',10); press('^M3U / M3U8',10); typed('^URL-адрес',U+'n4.m3u',False); ctrl(30); ctrl(45); key(4,4,wait=2)
+    for i in range(3):
+        if see('^Из буфера',4): break
+        key(4,wait=2)
+    press('^Из буфера',8); time.sleep(4); r=snap('names-clip'); t=texts(r); ok('the clipboard opens the form with the address in it','n4.m3u' in t and 'Название' in t,t[:400])
+    if 'Название' in t: typed('^Название','Dacha')
+    n=imported('names-clip'); ok('the clipboard: named by hand',n[3:]==['Dacha'],n)
+    long('default_source_id',-1); start(); got=''
+    for i in range(6): got+=texts(snap(f'names-all-{i}') if i<3 else still_dump()); key(*[20]*6,wait=.2)
+    ok('all channels: each row says its playlist',all(x in got for x in ('Мой плейлист 2','Спорт','Dacha')),got[:500])
+    if category('Четвёртая'): t=texts(snap('names-one')); ok('a group of one playlist says nothing more','Г-канал' in t and 'Dacha' not in t,t[:300])
+    store('live_keys','OK=CHANNEL_LIST'); start(); category('Новости'); key(20,wait=1); key(23,wait=5); key(23,wait=7); key(23,wait=4); t=texts(snap('names-player')); say('player',t[:300]); store('live_keys','')
+def bring():
+    F=f'{D}/no_backup/engine/vlc-3.7.7-1-x86_64'; sh(f'mkdir -p {F}'); [adb('push',f'vlc/{x}',f'{F}/{x}') for x in ('libvlc.so','libvlcjni.so')]; own(f'{D}/no_backup'); sh(f'chmod 700 {D}/no_backup {D}/no_backup/engine {F}; chmod 400 {F}/*')
+def trans25():
+    # from the list to the full picture and back, again and again: how long the place of the picture stays black
+    say('memory',sh('grep MemTotal /proc/meminfo'),'cores',sh('nproc'),sh(f'dumpsys package {P} | grep -m1 versionName')); fresh(U+'pl.m3u'); bring()
+    for choice in ('VLC','SYSTEM'):
+        player(choice); full(); key(4,wait=6); snap('trans-'+choice); q=sh('ps -A | grep '+P).split(); say(choice,'libvlc in the memory',sh(f'grep -c libvlc.so /proc/{q[1]}/maps') if len(q)>1 else '-')
+        o=grab(lambda: time.sleep(5),8); m=np.zeros(o[0][1].shape[:2],np.uint8)
+        for (_,a),(_,b) in zip(o,o[1:]): m|=(cv2.absdiff(a,b).max(axis=2)>24).astype(np.uint8)
+        y,x=np.where(cv2.erode(m,np.ones((3,3),np.uint8))); R=(x.min(),y.min(),x.max(),y.max()) if len(x) else (640,60,1280,420); say(choice,'the window',R,'frames',len(o))
+        ok(choice+': the window beside the list moves',len(x)>2000,len(x)); at=[]
+        def go25():
+            for i in range(6): at.append(time.time()); key(23,wait=3.5); at.append(time.time()); key(4,wait=3.5)
+        o=grab(go25,75); runs=[]; cur=None
+        for i,(t,im) in enumerate(o):
+            g=im[R[1]:R[3],R[0]:R[2]].max(axis=2); d=(g<30).mean()>.9
+            if d and cur is None: cur=t; cv2.imwrite(f'out/trans-{choice}-dark{len(runs)}.jpg',cv2.resize(im,(640,360)))
+            if not d and cur is not None: runs.append(round(t-cur)); cur=None
+        if cur is not None: runs.append(round(o[-1][0]-cur))
+        for k in range(12): i=min(range(len(o)),key=lambda j: abs(o[j][0]-(k*3700+1500))); cv2.imwrite(f'out/trans-{choice}-{k:02d}.jpg',cv2.resize(o[i][1],(480,270)))
+        say(choice,'frames',len(o),'black, ms',runs,'altogether',sum(runs)); ok(choice+': never black for half a second',max(runs or [0])<500,runs)
+        if 'old' in sys.argv: say('old build')
+def six():
+    # Android 6, a television from the first start on
+    say('system',sh('getprop ro.build.version.release'),sh('getprop ro.build.version.sdk'),sh('getprop ro.product.cpu.abilist'),sh(f'dumpsys package {P} | grep -E "versionName|targetSdk" | head -2'),'web view',sh('dumpsys package com.google.android.webview com.android.webview | grep versionName'))
+    sh(f'pm clear {P}'); subprocess.run(['bash','.github/tv/tvpref.sh'],capture_output=True); home(); snap('six-first'); ok('the first start',alive())
+    fresh(U+'pl.m3u'); start(); snap('six-list'); ok('the playlist is in, the channels are there',onlist())
+    # libVLC comes from GitHub by itself, over https
+    e=''
+    for i in range(24):
+        e=sh(f'ls -l {D}/no_backup/engine/* 2>&1'); 
+        if 'libvlcjni.so' in e: break
+        time.sleep(10)
+    say('engine after',i*10,'s',e); ok('VLC has come over https','libvlcjni.so' in e)
+    for choice in ('VLC','SYSTEM'):
+        player(choice); say(choice,'saved',sh(f'ls -l {D}/shared_prefs/live_player.xml; cat {D}/shared_prefs/live_player.xml').replace('\n',' ')); adb('logcat','-c'); m=len(srv()); full(); time.sleep(4); o=opens(m); shot('six-'+choice); a=moving(); l=sh(f'logcat -d | grep -aoE "libVLC is not here|would not load[^\\n]*|-> (vlc|exo)[^\\n]*|ExoPlayerImpl: Init|core/libvlc|VLC-std|VLC media" | sort | uniq -c'); say(choice,'journal',l,sh('logcat -d | grep -aE "tune .* -> |engine" | cut -c1-200 | tail -8'),sh(f'cat {D}/shared_prefs/live_player.xml').replace('\n',' ')); ok(choice+': it is this player',('-> vlc' in l)==(choice=='VLC'),l); ok(choice+': a channel plays full screen',bool(o) and a and not listed(),o[-1:])
+        m=len(srv()); key(166,wait=8); ok(choice+': the next channel plays',bool(opens(m)) and moving(),opens(m)[-1:]); key(23,wait=2); snap(f'six-{choice}-panel'); key(4,4,wait=3); ok(choice+': Back leads to the list',on() and onlist())
+        q=sh(f'cat /proc/$(pidof {P})/maps | grep -c libvlc.so'); say(choice,'libvlc in the memory',q); journal(choice)
+    m=len(srv()); full(); key(3,wait=6); home(); snap('six-again'); ok('back from the home screen it is alive',alive())
+    start(); goto(SET); snap('six-settings'); ok('the settings open',alive() and re.search(SET,texts(still_dump())) is not None); journal('settings')
+    for page,word in ((-3,''),(1,''),(2,'')): start(); away(page); snap(f'six-page{page}'); ok(f'page {page} opens',alive())
+def sixrest():
+    fresh(U+'rich.m3u'); start(); ok('the playlist is in',onlist())
+    if not onlist(): snap('six-lost'); return
+    time.sleep(40)
+    calm(60); start(); snap('six-guide-list'); key(20,20,wait=1); key(22,wait=6); r=still_dump(); t=times(r); snap('six-guide'); ok('the guide has its times',len(t)>4,len(t),[x[4] for x in t][:8])
+    for tag,word in (('de','Ihre Sender'),('ar','قنواتك'),('zh-CN','您的频道'),('pl','Twoje kana'),('ru','Ваши каналы')):
+        put('owntv_locale',f'<string name="ui_language">{tag}</string>'); start(); t=texts(still_dump()); shot('six-lang-'+tag); ok(f'the words in {tag}',word in t,t[:100])
+    # an address with a Let's Encrypt certificate: the answer is no playlist, but the connection is made
+    r=subprocess.run(['python3','.github/tv/drive.py','https://valid-isrgrootx1.letsencrypt.org/'],capture_output=True,text=True); sh(f'pm clear {P}'); subprocess.run(['bash','.github/tv/tvpref.sh'],capture_output=True); adb('logcat','-c'); home(); subprocess.run(['python3','.github/tv/drive.py','https://valid-isrgrootx1.letsencrypt.org/','stop'],capture_output=True,text=True); r=still_dump(); n=find(r,'^Начать импорт') if r is not None else None
+    if n is not None: tap(n); time.sleep(12)
+    t=texts(still_dump()); snap('six-https'); l=sh("logcat -d | grep -aiE 'CertPath|SSLHandshake|Trust anchor|certificate' | head -5"); say('https',t[:300],'|',l); ok('https: the certificate is taken',n is not None and not l and not re.search('ертификат',t))
+    fresh(U+'pl.m3u'); adb('logcat','-c'); store('design','DRM'); start(); time.sleep(14); snap('six-lite'); key(23,wait=8); snap('six-lite-ok'); key(23,wait=8); snap('six-lite-play'); say('lite',sh("logcat -d | grep -aE 'chromium|Drm|WebView' | cut -c1-220 | tail -25")); ok('lite: the app is there',alive() and on()); journal('lite'); store('design','SKMATE'); start(); ok('after Lite the usual look is back',onlist()); snap('six-after-lite')
+    for i in range(3): start(); ok(f'start {i+1}: the channels are there',onlist())
+    say('memory',sh(f'dumpsys meminfo {P} | grep -E "TOTAL|Native Heap|Dalvik Heap" | head -4')); journal('end')
 back28=back16; exit28=exit16
 still(True); sh('wm size 1920x1080; wm density 285'); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(20)
 for f in sys.argv[1].split(','): say('=====',f); part(globals()[f])

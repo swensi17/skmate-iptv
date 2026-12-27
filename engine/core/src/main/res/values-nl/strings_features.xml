@@ -109,11 +109,10 @@
     <string name="update_now">Nu updaten</string>
     <string name="update_try_again">Opnieuw proberen</string>
     <string name="update_failed_check">Kan niet controleren op updates.</string>
-    <string name="update_failed_check_http">De updateserver retourneerde HTTP <xliff:g id="code">%1$s</xliff:g> tijdens de controle.</string>
+    <string name="update_server_busy">De updateserver is bezet, probeer het later opnieuw</string>
     <string name="update_no_compatible_apk">Er is in de release geen updatepakket voor dit apparaat gevonden.</string>
     <string name="update_invalid_release_response">De updateserver retourneerde een ongeldige releasebeschrijving.</string>
     <string name="update_failed_download">De update kon niet worden gedownload omdat het netwerkverzoek is mislukt.</string>
-    <string name="update_failed_download_http">De updatedownload retourneerde HTTP <xliff:g id="code">%1$s</xliff:g>.</string>
     <string name="update_empty_download">De updateserver retourneerde een lege APK.</string>
     <string name="update_install_failed">De gedownloade update kon niet door het systeeminstallatieprogramma worden geopend.</string>
     <string name="update_not_enough_space">Onvoldoende vrije opslag voor de update. Maak ongeveer <xliff:g id="size">%1$s</xliff:g> vrij en probeer het opnieuw.</string>
@@ -553,6 +552,9 @@
     <string name="mobile_guide_playlist">Tv-gids uit de afspeellijst</string>
     <string name="mobile_vlc_loading">VLC wordt gedownload, <xliff:g id="percent">%1$d</xliff:g>%%. Tot dan speelt de systeemspeler</string>
     <string name="mobile_vlc_absent">VLC kon niet worden gedownload, de systeemspeler speelt</string>
+    <string name="mobile_dock">Video naast de lijst</string>
+    <string name="mobile_dock_line">De zenders blijven in beeld tijdens het kijken</string>
+    <string name="mobile_dock_empty">Kies een zender, die speelt hier</string>
     <string name="mobile_gestures">Gebaren</string>
     <string name="mobile_gesture_tap">Eén tik</string>
     <string name="mobile_gesture_double">Dubbeltik</string>

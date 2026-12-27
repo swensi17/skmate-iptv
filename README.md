@@ -7,7 +7,7 @@
 
 <h1 align="center">SkMate IPTV</h1>
 
-<p align="center"><b>Бесплатный IPTV-плеер с открытым кодом для телевизора и телефона.</b> Android TV, Google TV, Fire TV, телефоны и планшеты на Android. Скоро Windows и Linux.<br> Для телевизоров Samsung и LG: <a href="https://github.com/swensi17/skmate-tv">SkMate для Smart TV</a>.<br>
+<p align="center"><b>Бесплатный IPTV-плеер с открытым кодом для телевизора и телефона.</b> Android TV, Google TV, Fire TV, телефоны и планшеты на Android. Компьютеры с Windows и Linux.<br> Для телевизоров Samsung и LG: <a href="https://github.com/swensi17/skmate-tv">SkMate для Smart TV</a>.<br>
 M3U и Xtream Codes, телегид (EPG), архив, профили — управление пультом или пальцем, без рекламы и аккаунтов.</p>
 
 <p align="center">
@@ -36,12 +36,12 @@ M3U и Xtream Codes, телегид (EPG), архив, профили — упр
       <sub>LG (webOS)<br>.ipk</sub>
     </td>
     <td align="center" valign="top" width="33%">
-      <img alt="Windows, скоро" src="docs/brand/telegram/button-windows.svg" width="150"><br>
-      <sub>Windows<br>бета готовится</sub>
+      <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-windows.exe"><img alt="Скачать для Windows" src="docs/brand/telegram/button-windows.svg" width="150"></a><br>
+      <sub>Windows 10 и 11<br>.exe</sub>
     </td>
     <td align="center" valign="top" width="33%">
-      <img alt="Linux, скоро" src="docs/brand/telegram/button-linux.svg" width="150"><br>
-      <sub>Linux<br>бета готовится</sub>
+      <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-linux.AppImage"><img alt="Скачать для Linux" src="docs/brand/telegram/button-linux.svg" width="150"></a><br>
+      <sub>Linux<br>.AppImage</sub>
     </td>
   </tr>
 </table>
@@ -103,7 +103,7 @@ Android TV, Google TV, Fire TV, Samsung и LG. Каналы, программа 
 
 ### Телефон и планшет
 
-Крупные кнопки, свайпы и мини-окно. На большом планшете, повёрнутом набок, список и видео стоят рядом.
+Крупные кнопки, свайпы и мини-окно. На планшете список и видео на одном экране.
 
 <table align="center">
 <tr>
@@ -123,7 +123,7 @@ Android TV, Google TV, Fire TV, Samsung и LG. Каналы, программа 
 
 ### Windows и Linux
 
-Версия для компьютера с теми же экранами: каналы, телегид, архив, поиск. Работает с мышью и клавиатурой, окно любого размера. <b>Бета готовится, скачать пока нельзя.</b> Когда выйдет, напишем в <a href="https://t.me/skmates">@skmates</a>.
+Версия для компьютера с теми же экранами: каналы, телегид, архив, поиск. Работает с мышью и клавиатурой, окно любого размера. Скачать: <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-windows.exe">Windows</a>, <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-linux.AppImage">Linux</a>.
 
 <p align="center"><b>Windows</b></p>
 
@@ -392,7 +392,7 @@ SkMate рядом с самыми известными IPTV-плеерами.
 **Чем SkMate отличается от других IPTV-плееров?** Бесплатно, без рекламы, с открытым кодом. Работает на Android TV, Google TV, Fire TV, телефонах, Samsung и LG.
 **Есть ли в приложении каналы?** Нет. Это только плеер: вы добавляете свой M3U, Xtream Codes или Stalker.
 **Как добавить плейлист без набора адреса пультом?** Отсканируйте QR-код на телевизоре телефоном; телефон и ТВ должны быть в одной сети Wi-Fi.
-**Когда выйдет версия для Windows и Linux?** Бета готовится, дату объявим в [@skmates](https://t.me/skmates).
+**Есть ли версия для Windows и Linux?** Да, первая версия 0.1.0: [Windows](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-windows.exe), [Linux](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-linux.AppImage). Windows спросит про неизвестного издателя: нажмите Подробнее, затем Выполнить в любом случае.
 
 **А Samsung и LG?** Да, есть версия и для них: [swensi17/skmate-tv](https://github.com/swensi17/skmate-tv). Скачать: [Samsung (.wgt)](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt), [LG (.ipk)](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk). Инструкции: [Samsung](https://github.com/swensi17/skmate-tv/blob/main/docs/install-samsung.md), [LG](https://github.com/swensi17/skmate-tv/blob/main/docs/install-lg.md).
 **Можно без установки файлов?** Да, через Media Station X: в MSX откройте Settings, Start Parameter, Setup и введите `skmate.uz`. Подробно и видео: [docs/msx](docs/msx/README.md).
@@ -408,8 +408,8 @@ SkMate рядом с самыми известными IPTV-плеерами.
 | Amazon Fire TV | Fire OS 6 и новее | [тот же APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
 | Samsung Smart TV | Tizen 2.4 и новее (модели с 2016 года) | [.wgt](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt) |
 | LG Smart TV | webOS 1.0 и новее | [.ipk](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk) |
-| Windows 10 и 11 | бета готовится | пока нет |
-| Linux | бета готовится | пока нет |
+| Компьютер с Windows | Windows 10 и 11 | [.exe](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-windows.exe) |
+| Компьютер с Linux | Ubuntu 24.04, Debian 13, Fedora 40 и новее | [.AppImage](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV-linux.AppImage) |
 | Любой ТВ с Media Station X | Tizen, webOS, Android TV, Apple TV, VIDAA и др. | адрес `skmate.uz`, [как подключить](docs/msx/README.md) |
 
 Версии для Samsung и LG: [swensi17/skmate-tv](https://github.com/swensi17/skmate-tv). Новости: [канал @skmates](https://t.me/skmates), вопросы: [чат @skmatetv](https://t.me/skmatetv).

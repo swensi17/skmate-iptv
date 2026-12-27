@@ -138,11 +138,10 @@
     <string name="update_now">Обновить сейчас</string>
     <string name="update_try_again">Попробовать ещё раз</string>
     <string name="update_failed_check">Не удалось проверить обновления</string>
-    <string name="update_failed_check_http">Проверка обновления не удалась (<xliff:g id="code">%1$s</xliff:g>)</string>
+    <string name="update_server_busy">Сервер обновлений занят, попробуйте позже</string>
     <string name="update_no_compatible_apk">В выпуске не найден пакет обновления для этого устройства.</string>
     <string name="update_invalid_release_response">Сервер обновлений прислал неверные данные</string>
     <string name="update_failed_download">Не удалось скачать обновление, проверьте интернет</string>
-    <string name="update_failed_download_http">Загрузка не удалась (<xliff:g id="code">%1$s</xliff:g>)</string>
     <string name="update_empty_download">Сервер обновлений вернул пустой файл APK.</string>
     <string name="update_install_failed">Установщик не открыл файл</string>
     <string name="update_not_enough_space">Недостаточно свободного места для обновления. Освободите около <xliff:g id="size">%1$s</xliff:g> и повторите попытку.</string>
@@ -667,6 +666,9 @@
     <string name="mobile_guide_playlist">Телегид из плейлиста</string>
     <string name="mobile_vlc_loading">VLC скачивается, <xliff:g id="percent">%1$d</xliff:g>%%. Пока играет системный плеер</string>
     <string name="mobile_vlc_absent">VLC не скачался, играет системный плеер</string>
+    <string name="mobile_dock">Видео рядом со списком</string>
+    <string name="mobile_dock_line">Каналы остаются на экране, пока идёт эфир</string>
+    <string name="mobile_dock_empty">Выберите канал, он откроется здесь</string>
     <string name="mobile_gestures">Жесты</string>
     <string name="mobile_gesture_tap">Одно касание</string>
     <string name="mobile_gesture_double">Двойное касание</string>

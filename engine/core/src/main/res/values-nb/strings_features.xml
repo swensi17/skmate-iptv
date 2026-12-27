@@ -109,11 +109,10 @@
     <string name="update_now">Oppdater nå</string>
     <string name="update_try_again">Prøv igjen</string>
     <string name="update_failed_check">Kunne ikke se etter oppdateringer.</string>
-    <string name="update_failed_check_http">Oppdateringsserveren returnerte HTTP <xliff:g id="code">%1$s</xliff:g> under kontrollen.</string>
+    <string name="update_server_busy">Oppdateringsserveren er opptatt, prøv igjen senere</string>
     <string name="update_no_compatible_apk">Det ble ikke funnet noen oppdateringspakke for denne enheten i utgivelsen.</string>
     <string name="update_invalid_release_response">Oppdateringsserveren returnerte en ugyldig utgivelsesbeskrivelse.</string>
     <string name="update_failed_download">Kunne ikke laste ned oppdateringen fordi nettverksforespørselen mislyktes.</string>
-    <string name="update_failed_download_http">Nedlastingen av oppdateringen returnerte HTTP <xliff:g id="code">%1$s</xliff:g>.</string>
     <string name="update_empty_download">Oppdateringsserveren returnerte en tom APK.</string>
     <string name="update_install_failed">Den nedlastede oppdateringen kunne ikke åpnes av systemets installasjonsprogram.</string>
     <string name="update_not_enough_space">Ikke nok ledig lagring til oppdateringen. Frigjør omtrent <xliff:g id="size">%1$s</xliff:g>, og prøv igjen.</string>
@@ -553,6 +552,9 @@
     <string name="mobile_guide_playlist">Programoversikt fra spillelisten</string>
     <string name="mobile_vlc_loading">VLC lastes ned, <xliff:g id="percent">%1$d</xliff:g>%%. Inntil da brukes systemspilleren</string>
     <string name="mobile_vlc_absent">VLC kunne ikke lastes ned, systemspilleren brukes</string>
+    <string name="mobile_dock">Video ved siden av listen</string>
+    <string name="mobile_dock_line">Kanalene er synlige mens du ser</string>
+    <string name="mobile_dock_empty">Velg en kanal, den spilles her</string>
     <string name="mobile_gestures">Bevegelser</string>
     <string name="mobile_gesture_tap">Ett trykk</string>
     <string name="mobile_gesture_double">Dobbelttrykk</string>

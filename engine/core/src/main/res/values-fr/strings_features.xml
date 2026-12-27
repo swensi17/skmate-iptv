@@ -114,11 +114,10 @@
     <string name="update_now">Mettre à jour maintenant</string>
     <string name="update_try_again">Réessayer</string>
     <string name="update_failed_check">Impossible de rechercher les mises à jour.</string>
-    <string name="update_failed_check_http">Le serveur de mise à jour a renvoyé le code HTTP <xliff:g id="code">%1$s</xliff:g> lors de la vérification.</string>
+    <string name="update_server_busy">Le serveur de mise à jour est occupé, réessayez plus tard</string>
     <string name="update_no_compatible_apk">Aucun package de mise à jour pour cet appareil n’a été trouvé dans la version publiée.</string>
     <string name="update_invalid_release_response">Le serveur de mise à jour a renvoyé une description de version publiée non valide.</string>
     <string name="update_failed_download">Impossible de télécharger la mise à jour, car la requête réseau a échoué.</string>
-    <string name="update_failed_download_http">Le téléchargement de la mise à jour a renvoyé le code HTTP <xliff:g id="code">%1$s</xliff:g>.</string>
     <string name="update_empty_download">Le serveur de mise à jour a renvoyé un APK vide.</string>
     <string name="update_install_failed">Le programme d’installation du système n’a pas pu ouvrir la mise à jour téléchargée.</string>
     <string name="update_not_enough_space">Espace de stockage insuffisant pour la mise à jour. Libérez environ <xliff:g id="size">%1$s</xliff:g>, puis réessayez.</string>
@@ -575,6 +574,9 @@
     <string name="mobile_guide_playlist">Guide TV de la liste de lecture</string>
     <string name="mobile_vlc_loading">VLC se télécharge, <xliff:g id="percent">%1$d</xliff:g>%%. En attendant, le lecteur du système est utilisé</string>
     <string name="mobile_vlc_absent">Impossible de télécharger VLC, le lecteur du système est utilisé</string>
+    <string name="mobile_dock">Vidéo à côté de la liste</string>
+    <string name="mobile_dock_line">Les chaînes restent visibles pendant la lecture</string>
+    <string name="mobile_dock_empty">Choisissez une chaîne, elle s\'affiche ici</string>
     <string name="mobile_gestures">Gestes</string>
     <string name="mobile_gesture_tap">Un appui</string>
     <string name="mobile_gesture_double">Double appui</string>

@@ -35,6 +35,7 @@ import tv.own.owntv.ui.components.QrBeside
 import tv.own.owntv.ui.components.StageCompanionStatus
 import tv.own.owntv.ui.stage.StageButton
 import tv.own.owntv.ui.stage.StagePopup
+import tv.own.owntv.ui.stage.StagePopupBack
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
@@ -115,8 +116,8 @@ private fun RemoteWindow(
             }
             // A fresh code when the one on screen was seen by someone it should not have been.
             WindowButton(if (far && relay == null) R.string.settings_try_again else R.string.remote_new_code, onNewCode)
-            WindowButton(R.string.common_back, onBack, Modifier.focusRequester(backFocus))
         },
+        back = { StagePopupBack(onBack, Modifier.focusRequester(backFocus)) },
     ) {
         if (far) RelayStatus(relay) else StageCompanionStatus(state)
     }
@@ -124,9 +125,9 @@ private fun RemoteWindow(
 
 @Suppress("FunctionNaming")
 @Composable
-private fun WindowButton(label: Int, onClick: () -> Unit, modifier: Modifier = Modifier) =
+private fun WindowButton(label: Int, onClick: () -> Unit) =
     StageButton(
-        stringResource(label), onClick = onClick, height = BUTTON_H.mpx, textSize = BUTTON_TEXT, modifier = modifier,
+        stringResource(label), onClick = onClick, height = BUTTON_H.mpx, textSize = BUTTON_TEXT,
     )
 
 /** The QR of the way through the internet, beside it the digits and the time they still live, or why there is none. */

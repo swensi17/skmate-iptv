@@ -104,11 +104,10 @@
     <string name="update_now">지금 업데이트</string>
     <string name="update_try_again">다시 시도</string>
     <string name="update_failed_check">업데이트를 확인하지 못했습니다.</string>
-    <string name="update_failed_check_http">확인 중 업데이트 서버에서 HTTP <xliff:g id="code">%1$s</xliff:g>을 반환했습니다.</string>
+    <string name="update_server_busy">업데이트 서버가 사용 중입니다. 나중에 다시 시도하세요</string>
     <string name="update_no_compatible_apk">릴리스에서 이 기기용 업데이트 패키지를 찾지 못했습니다.</string>
     <string name="update_invalid_release_response">업데이트 서버에서 잘못된 릴리스 설명을 반환했습니다.</string>
     <string name="update_failed_download">네트워크 요청이 실패하여 업데이트를 다운로드하지 못했습니다.</string>
-    <string name="update_failed_download_http">업데이트 다운로드에서 HTTP <xliff:g id="code">%1$s</xliff:g>을 반환했습니다.</string>
     <string name="update_empty_download">업데이트 서버에서 빈 APK 파일을 반환했습니다.</string>
     <string name="update_install_failed">시스템 설치 프로그램에서 다운로드한 업데이트를 열 수 없습니다.</string>
     <string name="update_not_enough_space">업데이트를 저장할 공간이 부족합니다. 약 <xliff:g id="size">%1$s</xliff:g>를 확보한 후 다시 시도하세요.</string>
@@ -530,6 +529,9 @@
     <string name="mobile_guide_playlist">재생목록의 편성표</string>
     <string name="mobile_vlc_loading">VLC 다운로드 중, <xliff:g id="percent">%1$d</xliff:g>%%. 그때까지 시스템 플레이어로 재생합니다</string>
     <string name="mobile_vlc_absent">VLC를 다운로드하지 못해 시스템 플레이어로 재생합니다</string>
+    <string name="mobile_dock">목록 옆에 동영상 표시</string>
+    <string name="mobile_dock_line">시청하는 동안에도 채널이 보입니다</string>
+    <string name="mobile_dock_empty">채널을 선택하면 여기에서 재생됩니다</string>
     <string name="mobile_gestures">제스처</string>
     <string name="mobile_gesture_tap">한 번 탭</string>
     <string name="mobile_gesture_double">두 번 탭</string>

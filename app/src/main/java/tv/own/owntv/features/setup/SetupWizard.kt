@@ -193,18 +193,9 @@ fun Onboarding(firstRun: Boolean, onDone: (Long?) -> Unit, onCancel: () -> Unit,
                         onImport = { backupOrigin = Step.ADD_CONTENT; step = Step.IMPORT_BACKUP_CHOOSER },
                         onSkip = { vm.finish(onDone) },
                         onClipboard = { clip ->
-                            val url = when (val found = ClipboardPlaylist.read(clip)) {
-                                is ClipboardPlaylist.Link -> found.url
-                                is ClipboardPlaylist.Text -> companion.savePlaylistText(found.content)
-                                null -> null
-                            }
-                            if (url != null) {
-                                importName = defaultPlaylistName
-                                vm.startM3u(defaultPlaylistName, url)
-                                importOrigin = Step.ADD_CONTENT
-                                step = Step.IMPORTING
-                            }
-                            url != null
+                            val taken = ClipboardPlaylist.read(clip)?.let(companion::deliver) == true
+                            if (taken) step = Step.ADD_SOURCE
+                            taken
                         },
                     ),
                 )

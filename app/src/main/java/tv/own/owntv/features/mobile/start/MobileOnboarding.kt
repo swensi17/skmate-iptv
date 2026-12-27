@@ -4,9 +4,9 @@ package tv.own.owntv.features.mobile.start
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.features.mobile.kit.FormWidth
 import tv.own.owntv.features.mobile.kit.MobileButton
 import tv.own.owntv.features.mobile.kit.MobileField
 import tv.own.owntv.features.mobile.kit.MobileFullPage
@@ -69,8 +70,8 @@ private fun NewProfile(vm: SetupViewModel, onBack: () -> Unit, onCreate: (String
     var kids by rememberSaveable { mutableStateOf(false) }
     val taken = existing.any { it.name.trim().equals(name.trim(), ignoreCase = true) }
     BackHandler(onBack = onBack)
-    MobileFullPage(stringResource(R.string.profiles_new), onBack) {
-        MobileScroll(Modifier.widthIn(max = 560.dp)) {
+    MobileFullPage(stringResource(R.string.profiles_new), onBack, widest = FormWidth) {
+        MobileScroll(Modifier.fillMaxSize()) {
             MobileField(
                 stringResource(R.string.profiles_name), name, { name = it }, Modifier.padding(horizontal = 16.dp),
                 problem = if (taken) stringResource(R.string.profiles_name_taken) else null,

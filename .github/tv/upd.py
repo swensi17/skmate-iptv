@@ -2,6 +2,7 @@
 import json,os,sqlite3,subprocess,sys,time,glob,cv2,numpy as np
 from drive import *
 OLD,FROM,TO=sys.argv[1:4]; OUT='out'; LOG=open(OUT+'/upd.txt','w',encoding='utf8'); D=f'/data/data/{P}'; bad=[]
+OWN='tv-android6' if subprocess.run(['adb','shell','getprop ro.build.version.sdk'],capture_output=True,text=True).stdout.strip()=='23' else 'x86_64'
 def say(*a): print(*a,flush=True); print(*a,file=LOG,flush=True)
 def ok(name,cond,*more): say('PASS' if cond else 'FAIL',name,*more); cond or bad.append(name)
 def mode(**k): k.setdefault('version',TO); json.dump(k,open('up/mode.json.t','w')); os.replace('up/mode.json.t','up/mode.json')
@@ -9,7 +10,7 @@ def shot(n):
     i=cv2.imdecode(np.frombuffer(adb('exec-out','screencap -p',out=True),np.uint8),1)
     if i is not None: cv2.imwrite(f'{OUT}/{n}.jpg',cv2.resize(i,(960,540)),[1,80])
 def ver(): return sh(f'dumpsys package {P} | grep versionName').split('=')[-1].strip()
-def served(): return [l for l in open('up/hub.log').read().split('\n') if ' file ' in l]
+def served(): return [l for l in open('up/hub.log').read().split('\n') if ' file ' in l and 'SkMate' in l]
 def press(pat,secs=40):
     t=time.time()
     while time.time()-t<secs:
@@ -45,7 +46,7 @@ def same(a,b):
 def fresh():
     stop(); 
     if ver()!=FROM: adb('uninstall',P); adb('install',OLD); __import__('subprocess').run(['bash','.github/tv/tvpref.sh'])
-    u=sh(f'stat -c %u {D}'); sh(f'rm -rf {D}/*; tar -xf /data/local/tmp/base.tar -C /data/data; chown -R {u}:{u} {D}; restorecon -RF {D}; rm -f /data/local/tmp/fill')
+    u=sh(f'stat -c %u {D}'); sh(f'rm -rf {D}/*; tar -xf /data/local/tmp/base.tar -C /data/data; chown -R {u}:{u} {D}; restorecon -RF {D}; rm -f /data/local/tmp/fill {D}/files/update-answer.json')
     sh(f'appops set {P} REQUEST_INSTALL_PACKAGES allow'); sh('am force-stop com.google.android.packageinstaller; am force-stop com.android.packageinstaller')
 def accept():
     # the system's own window, then the new version
@@ -63,7 +64,10 @@ def after():
     ok(case+': no crash',P not in sh('logcat -d -b crash'))
 def works(name): ok(f'{case}: {name}, the old version is still here',ver()==FROM,ver())
 def card(): start(); r=press('^Обновить сейчас',60); return r
-def c_plain(): mode(); ok('plain: offered',card()); shot('plain-card'); ok('plain: downloaded',press('^Установить',90)); accept(); say('  asked for',served()[-1]); ok('plain: the x86_64 file',f'v{TO}-x86_64.apk' in served()[-1]); after()
+def c_plain(): mode(); ok('plain: offered',card()); shot('plain-card'); ok('plain: downloaded',press('^Установить',90)); accept(); say('  asked for',served()[-1]); ok('plain: its own file',f'v{TO}-{OWN}.apk' in served()[-1]); after()
+def c_none():
+    # a release without a file for Android 6
+    asks(); mode(no6=True); start(); r=see('^Обновить сейчас|^Не удалось',45); shot('none'); ok('none: nothing is offered and nothing is said',r is None and 'ask' in open('up/hub.log').read(),r); works('no file'); stop(); asks(); mode(no6=True,api=403); start(); r=see('^Обновить сейчас|^Не удалось',45); ok('none: nor by the pages',r is None and 'refused 403' in open('up/hub.log').read(),r)
 def c_cut():
     mode(cut=.4); card(); t=see('Не удалось скачать|интернет',90); shot('cut-failed'); ok('cut: says so',t is not None,t); works('after the cut'); n=len(served())
     mode(); ok('cut: try again',press('^Попробовать ещё раз')); time.sleep(3); accept() or (press('^Установить',60) and accept()); s=served()[n:]; ok('cut: goes on, not anew',any(' from 0 ' not in x for x in s),s); after()
@@ -136,11 +140,21 @@ def asks():
 def refused(code,bad=False):
     # GitHub's API refuses this address: the version, the file and its sum come from the ordinary pages
     asks(); mode(api=code); n=len(open('up/hub.log').read()); ok(f'{case}: offered though the API says {code}',card()); shot(case+'-card'); log=open('up/hub.log').read()[n:]; ok(f'{case}: the API was asked and refused, the pages answered',f'refused {code}' in log and 'page latest' in log and 'page sums' in log,log[-300:])
-    ok(case+': downloaded',press('^Установить',90)); accept(); ok(case+': the x86_64 file',f'v{TO}-x86_64.apk' in served()[-1]); after()
+    ok(case+': downloaded',press('^Установить',90)); accept(); ok(case+': its own file',f'v{TO}-{OWN}.apk' in served()[-1]); after()
 def c_api403(): refused(403)
 def c_api429(): refused(429)
 def c_apibad():
     asks(); mode(api=403,bad=True); card(); r=press('^Установить',45); shot('apibad'); ok('a file that does not match its published sum is not offered',not r); works('a spoilt file by the pages')
+def c_busy():
+    # neither the API nor the pages answer: what the viewer reads after asking by hand
+    asks(); mode(api=403,pages=429); from dec26 import goto,focused,SET; goto(SET); key(*[19]*15,wait=.3)
+    for want in ('^Обновления','^Проверить обновления'):
+        for i in range(60):
+            if re.search(want,focused()): break
+            key(20,wait=.3)
+        say('  row',focused()[:80]); key(23,wait=4); want=='^Обновления' and key(*[19]*6,wait=.2)
+    t=see('занят|не удалась|HTTP|Не удалось',30); shot('busy'); say('  shown',t); log=open('up/hub.log').read(); ok('busy: both were asked','refused 403' in log and 'pages refused' in log,log[-300:]); ok('busy: says it plainly, no number',t is not None and 'занят' in t and not re.search(r'\d{3}',t),t)
+    works('refused'); mode(); r=press('^Попробовать ещё раз|^Повторить',15); ok('busy: offered once the server answers',r and see('^Обновить|^Установить|^Скачать',40) is not None); shot('busy-again')
 still(True); sh('settings put secure install_non_market_apps 1; settings put global hide_error_dialogs 1; pm disable-user --user 0 com.google.android.apps.photos'); adb('install',OLD); __import__('subprocess').run(['bash','.github/tv/tvpref.sh']); sh(f'cmd package compile -m speed-profile -f {P}'); start(); time.sleep(20)
 w=subprocess.run(['python3','.github/tv/drive.py','http://10.0.2.2:8000/rich.m3u'],capture_output=True,text=True); say('walk',w.returncode,w.stdout[-200:]); still(True); time.sleep(40)
 from feat import store

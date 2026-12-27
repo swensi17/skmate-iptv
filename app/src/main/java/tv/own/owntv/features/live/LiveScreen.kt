@@ -623,6 +623,7 @@ fun LiveScreen(
     val liveLayout by vm.liveLayout.collectAsStateWithLifecycle()
     val nowProgrammes by vm.nowProgrammes.collectAsStateWithLifecycle()
     val playlistMarks by vm.playlistMarks.collectAsStateWithLifecycle()
+    val manyPlaylists by vm.manyPlaylists.collectAsStateWithLifecycle()
     // Separate panels keeps the categories on screen; the Stage layout opens them as a sheet on Left.
     val separate = liveLayout == tv.own.owntv.core.settings.SettingsRepository.LiveLayout.SEPARATE && lockedKey == null
     var categoriesOpen by remember { mutableStateOf(false) }
@@ -1298,7 +1299,7 @@ fun LiveScreen(
                                     nowTitle = nowPlaying[channel.id],
                                     isFavorite = favoriteIds.contains(channel.id),
                                     showNumber = showChannelNumbers,
-                                    mark = playlistMarks[channel.sourceId],
+                                    mark = playlistMarks[channel.sourceId]?.takeIf { manyPlaylists },
                                     playing = isPreviewed && effectivePreview,
                                     watched = channel.id in watchedIds,
                                     logosOnly = threeColumnsNow && inGuide,

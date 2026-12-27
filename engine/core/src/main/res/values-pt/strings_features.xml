@@ -114,11 +114,10 @@
     <string name="update_now">Atualizar agora</string>
     <string name="update_try_again">Tentar novamente</string>
     <string name="update_failed_check">Não foi possível verificar se há atualizações.</string>
-    <string name="update_failed_check_http">O servidor de atualização retornou HTTP <xliff:g id="code">%1$s</xliff:g> durante a verificação.</string>
+    <string name="update_server_busy">O servidor de atualização está ocupado, tente mais tarde</string>
     <string name="update_no_compatible_apk">Nenhum pacote de atualização para este dispositivo foi encontrado na versão lançada.</string>
     <string name="update_invalid_release_response">O servidor de atualização retornou uma descrição de versão inválida.</string>
     <string name="update_failed_download">Não foi possível baixar a atualização porque a solicitação de rede falhou.</string>
-    <string name="update_failed_download_http">O download da atualização retornou HTTP <xliff:g id="code">%1$s</xliff:g>.</string>
     <string name="update_empty_download">O servidor de atualização retornou um APK vazio.</string>
     <string name="update_install_failed">A atualização baixada não pôde ser aberta pelo instalador do sistema.</string>
     <string name="update_not_enough_space">Espaço de armazenamento insuficiente para a atualização. Libere cerca de <xliff:g id="size">%1$s</xliff:g> e tente novamente.</string>
@@ -576,6 +575,9 @@
     <string name="mobile_guide_playlist">Guia da lista</string>
     <string name="mobile_vlc_loading">O VLC está sendo baixado, <xliff:g id="percent">%1$d</xliff:g>%%. Até lá, o player do sistema é usado</string>
     <string name="mobile_vlc_absent">Não foi possível baixar o VLC, o player do sistema é usado</string>
+    <string name="mobile_dock">Vídeo ao lado da lista</string>
+    <string name="mobile_dock_line">Os canais ficam à vista enquanto você assiste</string>
+    <string name="mobile_dock_empty">Escolha um canal, ele abre aqui</string>
     <string name="mobile_gestures">Gestos</string>
     <string name="mobile_gesture_tap">Um toque</string>
     <string name="mobile_gesture_double">Toque duplo</string>

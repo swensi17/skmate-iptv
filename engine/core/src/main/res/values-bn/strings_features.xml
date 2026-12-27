@@ -109,11 +109,10 @@
     <string name="update_now">এখনই আপডেট করুন</string>
     <string name="update_try_again">আবার চেষ্টা করুন</string>
     <string name="update_failed_check">আপডেট পরীক্ষা করা যায়নি।</string>
-    <string name="update_failed_check_http">পরীক্ষা করার সময় আপডেট সার্ভার HTTP <xliff:g id="code">%1$s</xliff:g> ফেরত দিয়েছে।</string>
+    <string name="update_server_busy">আপডেট সার্ভার ব্যস্ত, পরে আবার চেষ্টা করুন</string>
     <string name="update_no_compatible_apk">রিলিজে এই ডিভাইসের জন্য কোনো আপডেট প্যাকেজ পাওয়া যায়নি।</string>
     <string name="update_invalid_release_response">আপডেট সার্ভার রিলিজের একটি অবৈধ বিবরণ ফেরত দিয়েছে।</string>
     <string name="update_failed_download">নেটওয়ার্ক অনুরোধ ব্যর্থ হওয়ায় আপডেটটি ডাউনলোড করা যায়নি।</string>
-    <string name="update_failed_download_http">আপডেট ডাউনলোড HTTP <xliff:g id="code">%1$s</xliff:g> ফেরত দিয়েছে।</string>
     <string name="update_empty_download">আপডেট সার্ভার একটি খালি APK ফেরত দিয়েছে।</string>
     <string name="update_install_failed">সিস্টেম ইনস্টলার দিয়ে ডাউনলোড করা আপডেটটি খোলা যায়নি।</string>
     <string name="update_not_enough_space">আপডেটের জন্য যথেষ্ট স্টোরেজ নেই। প্রায় <xliff:g id="size">%1$s</xliff:g> খালি করে আবার চেষ্টা করুন।</string>
@@ -554,6 +553,9 @@
     <string name="mobile_guide_playlist">প্লেলিস্টের প্রোগ্রাম গাইড</string>
     <string name="mobile_vlc_loading">VLC ডাউনলোড হচ্ছে, <xliff:g id="percent">%1$d</xliff:g>%%। ততক্ষণ সিস্টেম প্লেয়ার চলবে</string>
     <string name="mobile_vlc_absent">VLC ডাউনলোড করা যায়নি, সিস্টেম প্লেয়ার চলছে</string>
+    <string name="mobile_dock">তালিকার পাশে ভিডিও</string>
+    <string name="mobile_dock_line">দেখার সময় চ্যানেলগুলো চোখের সামনে থাকে</string>
+    <string name="mobile_dock_empty">একটি চ্যানেল বাছুন, এখানে চলবে</string>
     <string name="mobile_gestures">জেসচার</string>
     <string name="mobile_gesture_tap">একবার ট্যাপ</string>
     <string name="mobile_gesture_double">দুইবার ট্যাপ</string>
