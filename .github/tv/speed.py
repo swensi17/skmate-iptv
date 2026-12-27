@@ -1,7 +1,8 @@
 # The same steps on several apks in turn, on a weak box: two cores, 1 GB. Prints one line a measure.
-import json,statistics
+import json,os,statistics
 from dec26 import *
 import dec26
+LIGHT=os.environ.get('TV')=='speed-2'
 OUTF=open('out/speed.txt','a',encoding='utf8')
 def rec(v,k,x): print('NUM',v,k,x,flush=True); print(v,k,json.dumps(x,ensure_ascii=False),file=OUTF,flush=True)
 def frames(secs,act):
@@ -36,6 +37,11 @@ def measure(v,n,first):
         time.sleep(5)
     time.sleep(20); l=logs(); open(f'out/log-{v}-{n}.txt','w',encoding='utf8').write(l)
     for k,p in (('m3u parse, ms',r'parse end entries=\d+ totalMs=(\d+)'),('m3u whole, ms',r'M3U phase end .*?ms=(\d+)'),('indexes, ms',r'ensureContentIndexes end ms=(\d+)')): m=re.findall(p,l); rec(v,k,list(map(int,m)))
+    if LIGHT:
+        # only what the remote feels, many times over: the arrow held down the list and up again
+        rec(v,'cold start, ms',[cold()[0] for i in range(6)]); start(); key(20,20,wait=.5); r=[frames(1,lambda:hold(108 if i%2==0 else 103,5)) for i in range(10)]
+        for k in ('p50','p90','frames'): rec(v,'arrow held ten times, '+k,[x[k] for x in r])
+        rec(v,'arrow held, middle p50',statistics.median([x['p50'] for x in r])); return
     c=[cold() for i in range(6)]; rec(v,'cold start, ms',[x[0] for x in c]); rec(v,'cold start steps',c[-1][1]); rec(v,'cold start skipped frames',[x[2] for x in c])
     put('owntv_locale','<string name="ui_language">de</string>'); c=[cold() for i in range(6)]; rec(v,'cold start in German, ms',[x[0] for x in c]); rec(v,'words on it',words(4)); snap(f'sp-{v}-german'); put('owntv_locale','<string name="ui_language"></string>'); start()
     snap(f'sp-{v}-list'); m=sh(f'dumpsys meminfo {P} | grep -m1 -E "TOTAL"').split(); rec(v,'memory on the list, MB',int(m[1])//1024 if len(m)>1 and m[1].isdigit() else -1)
