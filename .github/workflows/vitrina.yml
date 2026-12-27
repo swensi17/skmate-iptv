@@ -1,0 +1,52 @@
+name: Снимки витрины
+on:
+  push:
+    branches: [ desktop-proby-vitrina ]
+permissions: { contents: read, actions: read }
+env: { SBORKA: '52119420160', NOVAYA: '52124975826' }
+jobs:
+  roliki:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          sudo apt-get update -q; sudo apt-get install -yq ffmpeg
+          curl -sSfLo s.mp4 https://download.blender.org/durian/trailer/sintel_trailer-1080p.mp4; mkdir -p v
+          cut() { # туда и обратно: ролик без скачков в любую секунду
+            ffmpeg -v error -y -ss $2 -t $3 -i s.mp4 -an -filter_complex "crop=1452:816,scale=1920:1080:flags=lanczos,split[a][b];[b]reverse[r];[a][r]concat=n=2" -c:v libx264 -crf 16 -preset slow -g 24 -pix_fmt yuv420p $1.mp4
+            ffmpeg -v error -y -stream_loop -1 -i $1.mp4 -f lavfi -i anullsrc=r=48000:cl=stereo -t 240 -c:v copy -c:a aac -f mpegts v/$1.ts; }
+          cut dyuny 36.8 2.4; cut drakon 29.05 0.8; cut ruiny 24.2 1.2; cp v/dyuny.ts v/1.ts; ls -la v
+      - uses: actions/upload-artifact@v7
+        with: { name: roliki, path: v, retention-days: 1 }
+  snimki:
+    needs: roliki
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { os: [ windows-latest, ubuntu-24.04 ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with: { name: roliki, path: v }
+      - shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh run download $SBORKA -n "app-${{ matrix.os }}" -D out
+          gh run download $NOVAYA -n "app-${{ matrix.os }}" -D novaya || true; chmod +x out/* novaya/* || true; ls -la out novaya
+      - if: runner.os == 'Linux'
+        run: |
+          sudo timedatectl set-timezone Europe/Moscow; sudo apt-get update -q
+          sudo apt-get install -yq libmpv2 libwebkit2gtk-4.1-0 xvfb xauth imagemagick xfwm4 xfconf greybird-gtk-theme x11-xserver-utils dbus-x11 xdotool wmctrl x11-utils xclip fonts-noto-core fonts-dejavu-core python3-psutil python3-pil
+          cat > go.sh <<'X'
+          xfconf-query -c xfwm4 -p /general/theme -n -t string -s Greybird-dark; xfconf-query -c xfwm4 -p /general/button_layout -n -t string -s '|HMC'
+          xfconf-query -c xfwm4 -p /general/use_compositing -n -t bool -s false; xfwm4 --compositor=off & sleep 3
+          python3 tools/vitrina.py out/skmate-iptv vyhod vse v; [ -f novaya/skmate-iptv ] && python3 tools/vitrina.py novaya/skmate-iptv vyhod knopka v
+          X
+          GDK_BACKEND=x11 dbus-run-session -- xvfb-run -a -s "-screen 0 1920x1080x24 +extension GLX" bash go.sh
+      - if: runner.os == 'Windows'
+        run: |
+          tzutil /s "Russian Standard Time"
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { Write-Host "экран: $_" }
+          pip install -q psutil pillow; python tools/vitrina.py out/skmate-iptv.exe vyhod vse v
+          if (Test-Path novaya/skmate-iptv.exe) { python tools/vitrina.py novaya/skmate-iptv.exe vyhod knopka v }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: 'vitrina-${{ matrix.os }}', path: vyhod, retention-days: 3 }
