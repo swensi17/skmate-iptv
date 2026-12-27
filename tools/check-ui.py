@@ -208,8 +208,10 @@ def leave(k="Escape"):
         if until("!T.player()", 3): return n
     return 0
 def play(name):
-    """Первый щелчок открывает канал рядом со списком, второй на весь экран: как OK на пульте."""
-    click(".lrow", name); until('T.on("video-on")', 20); time.sleep(.6); click(".lrow", name); return ready()
+    """С предпросмотром первый щелчок открывает канал рядом со списком, второй на весь экран; без него хватает одного."""
+    click(".lrow", name); until('T.on("video-on")', 20); time.sleep(1)
+    if not js("T.player()"): click(".lrow", name)
+    return ready()
 def ready(): return until('T.on("video-on") && T.player()', 20)
 FORBID = r"/samsung|tizen|webos|\bLG\b|media station|\bMSX\b|avplay|обновлени[ея] (приложения|программы)|Android TV/i"
 def settings(full=True):
@@ -221,7 +223,7 @@ def settings(full=True):
         hit = js(f"((document.querySelector('.st-sheet-body')||document.body).innerText.match({FORBID})||[])[0]")
         if hit: found[g[1]] = hit
         if g[0] in ("sheet-backup", "sheet-sync"):
-            tv = js("((document.querySelector('.st-sheet-body')||document.body).innerText.match(/ТВ|телевизор[а-я]*/i)||[])[0]"); say(not tv, f"{g[0][6:]} говорит о компьютере", str(tv or ""))
+            tv = js("((document.querySelector('.st-sheet-body')||document.body).innerText.match(/(^|[^А-Яа-яё])(ТВ(?![А-Яа-яё])|[Тт]елевизор[а-я]*)/)||[])[0]"); say(not tv, f"{g[0][6:]} говорит о компьютере", str(tv or ""))
         if full: shot("nastroiki-" + g[0][6:], .4)
         key("Escape"); time.sleep(.45)
     say(not found, "в настройках нет телевизорного", json.dumps(found, ensure_ascii=False)); key("Escape"); time.sleep(.4)
@@ -251,7 +253,7 @@ try:
         say(a != js("document.querySelector('.vlist .vinner').style.transform"), "колесо крутит список"); wheel(-8); time.sleep(.4)
         click(".lrow", "Канал 3 ", 3); say(bool(until("!!T.where('[data-focus=\"cm-fav\"]')", 4)), "правая кнопка открывает меню канала"); shot("menu-kanala")
         click('[data-focus="cm-fav"]'); say(bool(until("Object.keys(localStorage).some((k) => /fav/i.test(k) && localStorage[k].includes('3'))", 4)), "избранное добавлено")
-        click('[data-focus="live-cats"]'); time.sleep(.5); shot("kategorii"); click('[data-focus="g:~fav"]'); time.sleep(.8); shot("izbrannoe"); say("Канал 3 " in js("T.text()"), "канал в избранном")
+        time.sleep(.8); click('[data-focus="live-cats"]'); time.sleep(.6); shot("kategorii"); p = js("T.where('.home-cats')"); move(*p); wheel(-8); time.sleep(.4); shot("kategorii-verh", .1); click('[data-focus="g:~fav"]'); time.sleep(.8); shot("izbrannoe"); say(js("[...document.querySelectorAll('.home-rows .lrow')].map((e) => e.textContent).join().match(/Канал \\d+/g)?.join()") == "Канал 3", "в избранном один канал")
         time.sleep(.6); js("!!T.where('[data-focus=\"g:~fav\"]')") or click('[data-focus="live-cats"]'); time.sleep(.5)
         click('.home-cats [data-focus^="g:"]', "Группа 5", 3); time.sleep(.4); shot("menu-kategorii"); key("Escape"); time.sleep(.4); click('.home-cats [data-focus^="g:"]', "Все каналы"); time.sleep(.6)
         key("ctrl+f"); say(bool(until("!!T.where('[data-focus=\"sr-field\"]')", 4)), "Ctrl+F открывает поиск")
