@@ -109,9 +109,9 @@ class GuideCandidateDaoTest {
             ),
         )
 
-        assertEquals(listOf("bbc.one.uk"), candidates.forPicker("BBC One", "bbc one").map { it.epgChannelId })
-        assertEquals(listOf("itv.one.uk"), candidates.forPicker("ITV", "itv.one").map { it.epgChannelId })
-        assertTrue(candidates.forPicker("BBC One", "nothing-matches-this").isEmpty())
+        assertEquals(listOf("bbc.one.uk"), candidates.forPicker(listOf("BBC One"), "bbc one").similar.map { it.epgChannelId })
+        assertEquals(listOf("itv.one.uk"), candidates.forPicker(listOf("ITV"), "itv.one").similar.map { it.epgChannelId })
+        assertTrue(candidates.forPicker(listOf("BBC One"), "nothing-matches-this").isEmpty)
     }
 
     private fun programme(

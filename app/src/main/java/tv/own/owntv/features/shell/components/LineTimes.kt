@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
+import tv.own.owntv.player.SeekSpan
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 
@@ -32,6 +33,22 @@ internal fun lineTimes(positionMs: Long, lengthMs: Long): LineTimes? {
     if (lengthMs <= 0) return null
     val at = positionMs.coerceIn(0, lengthMs) / SECOND_MS
     return LineTimes(clockOf(at * SECOND_MS), "\u2212" + clockOf((lengthMs / SECOND_MS - at) * SECOND_MS))
+}
+
+/**
+ * Whether the programme's times belong at the ends of the line. Going through an archive the line shows a few hours
+ * ([span]): the programme is a piece of it, and its times at the ends would argue with the dot.
+ */
+internal fun timesAtEnds(span: SeekSpan?, startMs: Long?, stopMs: Long?): Boolean =
+    span == null || (span.from == startMs && span.to == stopMs)
+
+/** The programme's two times side by side, under a line that is longer than the programme. */
+@Composable
+internal fun timesUnderLine(positionMs: Long, lengthMs: Long, runs: Boolean) {
+    Row(horizontalArrangement = Arrangement.spacedBy(LINE_GAP.mpx), verticalAlignment = Alignment.CenterVertically) {
+        lineEnd(positionMs, lengthMs, runs, atStart = true)
+        lineEnd(positionMs, lengthMs, runs, atStart = false)
+    }
 }
 
 /**

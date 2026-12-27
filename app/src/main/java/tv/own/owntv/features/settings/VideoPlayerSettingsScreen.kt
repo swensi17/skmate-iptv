@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
@@ -107,9 +108,12 @@ internal fun videoRowPath(key: String): String {
     val section = VIDEO_QUICK_ROWS.firstOrNull { it.key == key }?.section ?: SECTION_PICTURE
     val group = videoGroupOf(section)
     val part = group.parts.first { section in it.second }.first
-    val title = stringResource(group.titleRes)
+    // The group by the name on its card, or the path leads to a word that is nowhere on the screen.
+    val card = tv.own.owntv.features.shell.components.SettingsGroup.of(group)
+    val title = stringResource(card.shortRes)
     val heading = stringResource(part)
-    return if (heading == title) title else stringResource(R.string.settings_breadcrumb, title, heading)
+    val own = heading == title || part == group.titleRes
+    return if (own) title else stringResource(R.string.settings_breadcrumb, title, heading)
 }
 
 /** How many rows each section shows right now — rows that appear only with a switch on count only then. */
@@ -2612,6 +2616,14 @@ internal fun KeyedSettingRow(
 }
 
 /**
+ * Where a list opens for its row [chosen]: the rows before it are in sight. With the chosen one at the very top
+ * nothing showed there was more above, and ▲ found the search field instead of a row not yet laid out.
+ */
+internal fun rowAbove(chosen: Int): Int = (chosen - ROWS_ABOVE).coerceAtLeast(0)
+
+private const val ROWS_ABOVE = 2
+
+/**
  * A single-select list dialog (value → label), as a Stage popup: the page's eyebrow, the title, an
  * optional line, then one row per choice with a radio (the current one focused first). OK picks;
  * Back closes. [searchable] adds a search field that filters the labels live.
@@ -2644,7 +2656,7 @@ internal fun PickerDialog(
         options
     }
     val selIndex = shown.indexOfFirst { it.first == selected }.coerceAtLeast(0)
-    val list = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = selIndex)
+    val list = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = rowAbove(selIndex))
     LaunchedEffect(shown, selected, searchable) {
         // Nested pickers attach in the same frame their opener loses focus. Wait until this popup's
         // focus window exists, otherwise focus remains on the Add/Remove or Prefix/Suffix button.
@@ -2663,7 +2675,10 @@ internal fun PickerDialog(
                 query = query,
                 onQueryChange = { query = it },
                 placeholder = stringResource(R.string.common_search_hint),
-                modifier = Modifier.fillMaxWidth().focusRequester(searchFr),
+                modifier = Modifier.fillMaxWidth().focusRequester(searchFr).focusProperties {
+                    // On a list just opened down goes to the choice in use, not to the rows shown above it.
+                    if (query.isBlank() && list.firstVisibleItemIndex == rowAbove(selIndex)) down = fr
+                },
                 height = 56.mpx,
                 radius = 18.mpx,
             )

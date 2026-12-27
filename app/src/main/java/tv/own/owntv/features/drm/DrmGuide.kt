@@ -18,6 +18,8 @@ private const val HOURS_KEPT = 40
 private const val LOAD = 0.75f
 private const val NEXT_SHOWN = 10
 
+private fun XtEpgEntry.wire(archive: Boolean) = DrmProgramme(startMs, stopMs, title, archive)
+
 /** The programme guide for the page: now and next of the rows it shows, one channel's days, a programme's text. */
 internal class DrmGuide(private val vm: LiveViewModel, private val channel: (Long) -> ChannelEntity?) {
     private val wanted = MutableStateFlow<List<Long>>(emptyList())
@@ -42,6 +44,14 @@ internal class DrmGuide(private val vm: LiveViewModel, private val channel: (Lon
 
     private var hoursOf = 0
 
+    /** The page went off the memory: what was read for its lists goes too, and a new one asks for its rows anew. */
+    fun rest() {
+        listOf(dayJob, gridJob).forEach { it?.cancel() }
+        wanted.value = emptyList()
+        day = null
+        hours.clear()
+    }
+
     private suspend fun nowOf(list: List<ChannelEntity>): Map<Long, Pair<DrmProgramme?, DrmProgramme?>> {
         val found = vm.nowAndNext(list)
         val playing = vm.previewChannel.value?.id
@@ -52,8 +62,6 @@ internal class DrmGuide(private val vm: LiveViewModel, private val channel: (Lon
             ch.id to ((on?.wire(ch) ?: short?.now?.wire(ch.catchup)) to (next?.wire(ch) ?: short?.next?.wire(false)))
         }
     }
-
-    private fun XtEpgEntry.wire(archive: Boolean) = DrmProgramme(startMs, stopMs, title, archive)
 
     private fun EpgProgrammeEntity.wire(ch: ChannelEntity): DrmProgramme {
         val now = System.currentTimeMillis()

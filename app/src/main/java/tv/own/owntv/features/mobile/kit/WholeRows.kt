@@ -2,7 +2,9 @@
 
 package tv.own.owntv.features.mobile.kit
 
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.ScrollableState
@@ -31,12 +33,14 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -65,6 +69,14 @@ internal class RowsArea(val vertical: Boolean, val rtl: Boolean, val parent: Row
     var window by mutableFloatStateOf(0f)
         private set
     val moving: Boolean get() = state.isScrollInProgress
+
+    /** Not scrolled yet: what does not fit is left out at once, a page that opens must not show it going. */
+    var fresh by mutableStateOf(true)
+        private set
+
+    fun scrolled() { fresh = false }
+
+    fun <T> hiding(): FiniteAnimationSpec<T> = if (fresh) snap() else tween(HIDE_MS)
 
     fun placed(coordinates: LayoutCoordinates) {
         at = coordinates
@@ -116,8 +128,9 @@ internal fun Modifier.wholeRow(): Modifier {
     val area = LocalRowsArea.current ?: return this
     val place = rememberRowPlace(area)
     val cut by remember(place) { derivedStateOf { place.cut } }
-    val shown by animateFloatAsState(if (cut) 0f else 1f, tween(HIDE_MS))
-    return onGloballyPositioned(place::placed).graphicsLayer { alpha = shown }.then(if (cut) Modifier.pointerInput(Unit) { ignoreTaps() } else Modifier)
+    val shown by animateFloatAsState(if (cut) 0f else 1f, area.hiding())
+    // The first picture of a page is drawn before [shown] hears of its rows, so there the place itself decides.
+    return onGloballyPositioned(place::placed).graphicsLayer { alpha = shown }.drawWithContent { if (!(area.fresh && cut)) drawContent() }.then(if (cut) Modifier.pointerInput(Unit) { ignoreTaps() } else Modifier)
 }
 
 @Composable
@@ -145,7 +158,7 @@ internal fun WholeRows(state: ScrollableState, modifier: Modifier = Modifier, ve
     LaunchedEffect(area, typing) {
         if (typing) return@LaunchedEffect
         // Also when the window itself changes: a turned phone leaves the list wherever it stood.
-        snapshotFlow { area.moving to area.window }.collect { (moving, _) -> if (!moving) launch { area.settle() } }
+        snapshotFlow { area.moving to area.window }.collect { (moving, _) -> if (moving) area.scrolled() else launch { area.settle() } }
     }
     Box(modifier.onPlaced(area::placed), propagateMinConstraints = true) {
         CompositionLocalProvider(LocalRowsArea provides area, content = content)

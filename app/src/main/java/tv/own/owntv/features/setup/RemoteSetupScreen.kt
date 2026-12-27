@@ -10,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import tv.own.owntv.core.companion.PhoneRelay
+import tv.own.owntv.core.companion.RelayWays
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
@@ -272,6 +273,7 @@ private fun rememberPhoneRelay(round: Int, onPayload: (CompanionPayload) -> Unit
     val prefs = remember { context.getSharedPreferences(RELAY_PREFS, android.content.Context.MODE_PRIVATE) }
     val shared: okhttp3.OkHttpClient = org.koin.compose.koinInject()
     val client = remember(shared) { PhoneRelay.client(shared) }
+    val ways = remember { RelayWays(context.getSharedPreferences(WAYS_PREFS, android.content.Context.MODE_PRIVATE)) }
     var asked by remember { mutableIntStateOf(0) }
     LaunchedEffect(round) {
         // The code on screen stays while it lives (a reopened window shows the same QR); the button asks for a new one.
@@ -283,7 +285,8 @@ private fun rememberPhoneRelay(round: Int, onPayload: (CompanionPayload) -> Unit
         while (true) {
             val code = PhoneRelay.restore(prefs, RELAY_MIN_LEFT_MS)
                 // The TV's own server is offered while the service is asked once more.
-                ?: PhoneRelay.codeOnceReachable(client, onMiss = { shown = null }).also { PhoneRelay.save(prefs, it) }
+                ?: PhoneRelay.codeOnceReachable(client, ways, onMiss = { shown = null })
+                    .also { PhoneRelay.save(prefs, it) }
             val qr = withContext(Dispatchers.Default) { CompanionLink.renderQr(code.pageUrl) }
             shown = RelayShown(code, qr)
             while (System.currentTimeMillis() < code.untilMs) {
@@ -356,6 +359,7 @@ private const val LOADING_DIGITS = "––––––"
 private val TimerGrey = Color(TIMER_GREY)
 private const val REMOTE_SCRIM = 0.72f
 private const val RELAY_PREFS = "phone_relay"
+private const val WAYS_PREFS = "phone_relay_ways"
 private const val RELAY_MIN_LEFT_MS = 45_000L
 private const val NEW_CODE_H = 60
 private const val NEW_CODE_W = 260

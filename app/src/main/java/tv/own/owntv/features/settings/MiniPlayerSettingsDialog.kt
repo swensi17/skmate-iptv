@@ -115,13 +115,20 @@ private fun MiniPlayerSwitch(on: Boolean, onSet: (Boolean) -> Unit, focus: Focus
         onSelect = { onSet(it == 0) },
         focusRequester = focus,
     )
-    Text(
-        stringResource(miniPlayerHint(on) ?: return),
-        style = tv.own.owntv.ui.theme.stageText(HINT_SIZE, HINT_WEIGHT),
-        color = tv.own.owntv.ui.theme.StageColors.Muted,
-        modifier = Modifier.padding(start = 8.mpx, end = 8.mpx, bottom = 14.mpx),
-    )
+    miniPlayerHint(on)?.let { MiniPlayerNote(stringResource(it)) }
+    // The other small window, which is looked for here: the channel beside the list.
+    val preview = stringResource(R.string.settings_quick_live_preview)
+    MiniPlayerNote(stringResource(R.string.settings_mini_player_list_hint, videoRowPath("vp_live_preview"), preview))
 }
+
+@Suppress("FunctionNaming")
+@Composable
+private fun MiniPlayerNote(text: String) = Text(
+    text,
+    style = tv.own.owntv.ui.theme.stageText(HINT_SIZE, HINT_WEIGHT),
+    color = tv.own.owntv.ui.theme.StageColors.Muted,
+    modifier = Modifier.padding(start = 8.mpx, end = 8.mpx, bottom = 14.mpx),
+)
 
 /**
  * The line under the choice says "Off: …", so it stands there only while the mini-player is off: under one that was on

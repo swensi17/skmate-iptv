@@ -20,6 +20,11 @@ val packagedLocaleQualifiers: Set<String> = run {
     }.toSet()
 }
 
+// The languages whose strings stay resources. Android keeps resource tables uncompressed in the APK (and installs no
+// other kind from Android 11 on), so 24 of them weighed 5.8 MB; the rest are packed by PackLanguages into compressed
+// files the app reads itself (LanguageFiles in core, which has the same list as INSIDE).
+val languagesInside = setOf("en", "en-rGB", "ru")
+
 plugins {
     alias(libs.plugins.android.application)
     // Kotlin is provided by AGP 9's built-in Kotlin support. KSP 2.3.6+ is compatible with it.
@@ -210,7 +215,7 @@ android {
         // debug-only pseudolocale qualifiers (`en-rXA`, `ar-rXB`) are added back for debug variants via
         // the androidComponents variant API below; release deliberately ships neither.
         // Equivalent to `localeFilters += ...` but avoids confusion with the SetProperty variant form.
-        localeFilters.addAll(packagedLocaleQualifiers)
+        localeFilters.addAll(packagedLocaleQualifiers intersect languagesInside)
     }
 
     lint {
@@ -273,6 +278,119 @@ android {
 androidComponents {
     onVariants(selector().withBuildType("debug")) { variant ->
         variant.androidResources.localeFilters.addAll("en-rXA", "ar-rXB")
+    }
+}
+
+// --- languages as compressed files ---------------------------------------------------------
+//
+// Every packaged language but languagesInside, out of the same strings*.xml: the app's, core's and the libraries'.
+@CacheableTask
+abstract class PackLanguages : DefaultTask() {
+    /** The libraries' resource folders. The app's own and core's come after them: a later one wins, as in the merge. */
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val libraryResources: ConfigurableFileCollection
+
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val appResources: ConfigurableFileCollection
+
+    /** The app's and core's code: a string nobody names there is left out, as the shrinker leaves out a resource. */
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val code: ConfigurableFileCollection
+
+    @get:Input
+    abstract val languages: SetProperty<String>
+
+    @get:OutputDirectory
+    abstract val output: DirectoryProperty
+
+    @TaskAction
+    fun pack() {
+        val folders = (libraryResources.files.reversed() + appResources.files).filter { it.isDirectory }
+        val source = texts(folders, "values")
+        // What a region does not say its language does, as es-rUS falls back to es.
+        val packed = languages.get().associateWith { q ->
+            (if ("-r" in q && !q.startsWith("zh")) texts(folders, "values-" + q.substringBefore("-r")) else emptyMap()) +
+                texts(folders, "values-$q")
+        }
+        val ours = texts(appResources.files, "values").keys
+        val word = Regex("[A-Za-z_][A-Za-z_0-9]*")
+        val named = code.files.flatMapTo(HashSet()) { file -> word.findAll(file.readText()).map { it.value } }
+        val names = packed.values.flatMap { it.keys }.toSortedSet().filter { it !in ours || it.substringBefore('#') in named }
+        val dir = output.get().asFile.resolve("lang").apply { deleteRecursively(); mkdirs() }
+        dir.resolve("names").writeText(names.joinToString("\n"))
+        packed.forEach { (q, texts) ->
+            // A plural's missing form is not the source's: the language has no such form, and Android then takes "other".
+            fun same(name: String) = texts[name] == null || ('#' !in name && texts[name] == source[name])
+            dir.resolve(q).writeText(names.joinToString("\u0000") { if (same(it)) "\u0001" else texts.getValue(it) })
+        }
+    }
+
+    private fun texts(folders: Collection<File>, name: String): Map<String, String> = buildMap {
+        folders.flatMap { it.resolve(name).listFiles().orEmpty().sorted() }.filter { it.extension == "xml" }.forEach { file ->
+            val root = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file).documentElement
+            root.elements().forEach { e ->
+                val key = e.getAttribute("name")
+                when (e.tagName) {
+                    "string" -> put(key, plain(e.textContent))
+                    "plurals" -> {
+                        keys.removeAll { it.startsWith("$key#") }
+                        e.elements().forEach { put("$key#${it.getAttribute("quantity")}", plain(it.textContent)) }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun org.w3c.dom.Element.elements() =
+        (0 until childNodes.length).map(childNodes::item).filterIsInstance<org.w3c.dom.Element>()
+
+    /** A string as aapt2 writes it: runs of white space are one space outside quotes, quotes go, escapes are read. */
+    private fun plain(raw: String): String = buildString {
+        var quoted = false
+        var space = false
+        var i = 0
+        while (i < raw.length) {
+            val c = raw[i++]
+            if (!quoted && c.isWhitespace() && c != '\u00a0') { space = true; continue }
+            if (space && isNotEmpty()) append(' ')
+            space = false
+            when {
+                c == '"' -> quoted = !quoted
+                c != '\\' || i == raw.length -> append(c)
+                else -> when (val e = raw[i++]) {
+                    'n' -> append('\n')
+                    't' -> append('\t')
+                    'u' -> { append(raw.substring(i, i + 4).toInt(16).toChar()); i += 4 }
+                    else -> append(e)
+                }
+            }
+        }
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val name = variant.name.replaceFirstChar(Char::uppercase)
+        val libraries = variant.runtimeConfiguration.incoming.artifactView {
+            attributes { attribute(Attribute.of("artifactType", String::class.java), "android-res") }
+        }.files
+        val pack = tasks.register<PackLanguages>("pack${name}Languages") {
+            description = "Packs the translations that are not resources into assets/lang."
+            libraryResources.from(libraries)
+            appResources.from(
+                rootProject.file("engine/player-core/src/main/res"),
+                rootProject.file("engine/core/src/main/res"),
+                layout.projectDirectory.dir("src/main/res"),
+            )
+            code.from(listOf("app", "engine/core", "engine/player-core").map { module ->
+                fileTree(rootProject.file("$module/src/main")) { include("**/*.kt", "AndroidManifest.xml") }
+            })
+            languages.set(packagedLocaleQualifiers - languagesInside)
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(pack, PackLanguages::output)
     }
 }
 

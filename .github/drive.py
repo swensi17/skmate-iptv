@@ -671,7 +671,7 @@ def github(on):
     """Закрыть или открыть выход к файлу libVLC; проверочный сервер на 10.0.2.2:8000 доступен всегда."""
     for t in ('iptables','ip6tables'): sh(f'{t} -{"D" if on else "I"} OUTPUT -p tcp --dport 443 -j REJECT')
 def vlcfile():
-    x=sh(f'find {ENG} -name "libvlc*.so" 2>/dev/null | xargs ls -l 2>/dev/null'); return x.strip().replace(chr(10),' ; ')
+    x=sh(f'find {ENG} -name "libvlc*.so" 2>/dev/null | xargs -r ls -l 2>/dev/null'); return x.strip().replace(chr(10),' ; ')
 def arrive(limit): return until(lambda: bool(logs('libVLC has come')),limit)
 def closed():
     sh('logcat -G 16M'); github(False); print('правила',sh('iptables -L OUTPUT -n | grep 443').strip(),flush=True)

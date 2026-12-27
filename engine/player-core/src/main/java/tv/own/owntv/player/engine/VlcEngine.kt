@@ -141,7 +141,7 @@ object VlcEngine {
         val abi = ABI_OF_FOLDER[File(app.applicationInfo.nativeLibraryDir).name] ?: return null
         val pack = EnginePacks.vlc(abi) ?: return null
         // Not in the backup of the app's data: another device may need another build.
-        return EngineStore(File(app.noBackupFilesDir, "engine"), pack, ::client).also { store = it }
+        return EngineStore(folder(app), pack, ::client).also { store = it }
     }
 
     /**
@@ -152,6 +152,9 @@ object VlcEngine {
         val shared = org.koin.core.context.GlobalContext.getOrNull()?.getOrNull<OkHttpClient>() ?: throw java.io.IOException("the app is not up")
         return shared.newBuilder().readTimeout(TIMEOUT_S, TimeUnit.SECONDS).retryOnConnectionFailure(true).build()
     }
+
+    /** Where it is kept. A box with no room left to start the app gives it up: channels play on the system player. */
+    fun folder(context: Context): File = File(context.noBackupFilesDir, "engine")
 
     /** A build that carries it inside, as every one did before. */
     private fun bundled(app: Context) = NAMES.all { File(app.applicationInfo.nativeLibraryDir, it).exists() }
