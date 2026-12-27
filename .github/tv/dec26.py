@@ -4,7 +4,7 @@ from feat import *
 bad2=[]
 def ok(name,cond,*more): say('PASS' if cond else 'FAIL',name,*more); cond or bad2.append(name)
 def srv(): return open('w/srv.log').read().split('\n')
-def opens(n): return [l.split(' ',1)[1] for l in srv()[n:] if ' open ' in l]
+def opens(n): return [l.split(' ',1)[1] for l in srv()[max(0,n-1):] if ' open ' in l]
 def focused():
     r=dump()
     if r is None: return '?'
