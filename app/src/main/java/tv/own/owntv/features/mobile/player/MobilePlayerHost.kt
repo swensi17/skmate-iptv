@@ -5,7 +5,6 @@ package tv.own.owntv.features.mobile.player
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
@@ -28,7 +27,6 @@ import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -40,14 +38,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.roundToInt
 import tv.own.owntv.MainActivity
-import tv.own.owntv.device.Device
-import tv.own.owntv.device.DeviceKind
 import tv.own.owntv.features.live.LiveRevivalEffect
 import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.Stand
 import tv.own.owntv.features.mobile.engine
 import tv.own.owntv.features.mobile.kit.rememberTouch
-import tv.own.owntv.features.mobile.kit.swallowTouches
 import tv.own.owntv.ui.components.TimeshiftResumeDialog
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.MotionPrefs
@@ -109,25 +104,6 @@ internal fun MobilePlayerHost(playback: MobilePlayback, stand: Stand, miniSlot: 
         ChannelsOver(playback, state, layout)
         PlayerSheets(playback, state)
         TimeshiftOffer(playback)
-    }
-}
-
-/** The whole screen lies sideways on a phone; a tablet stays as it is held. */
-private fun MobilePlayback.turnsPhone(): Boolean = expanded && !docks && Device.kind == DeviceKind.PHONE
-
-/** What the picture stands on: the app under it is neither seen nor touched. */
-@Composable
-private fun Backdrop(layout: PlayerLayout, modifier: Modifier) {
-    val fill = if (layout == PlayerLayout.FULL) Color.Black else LocalStagePalette.current.page
-    Box(Modifier.fillMaxSize().then(modifier).background(fill).swallowTouches())
-}
-
-/** The channels over the whole screen. */
-@Composable
-private fun ChannelsOver(playback: MobilePlayback, state: PlayerState, layout: PlayerLayout) {
-    if (layout != PlayerLayout.FULL || !state.channels || !playback.live) return
-    CompositionLocalProvider(LocalStagePalette provides StagePalette.Dark) {
-        PlayerChannelPanel(playback, playback::programmeOf) { state.channels = false }
     }
 }
 
