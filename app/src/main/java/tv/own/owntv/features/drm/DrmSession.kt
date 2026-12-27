@@ -21,6 +21,13 @@ private const val TAG = "DrmDesign"
 /** A design that has not come up by now will not: the slowest box needs about four seconds. */
 private const val READY_WITHIN_MS = 15_000L
 
+/** A page from the site has less time: the app's own one still has to come up after it. */
+private const val KEPT_WITHIN_MS = 8_000L
+
+/** The site is asked well after the design has come up, and looked at again while it stays. */
+private const val LOOK_AFTER_MS = 60_000L
+private const val LOOK_AGAIN_MS = 60 * 60_000L
+
 /** Back on a box that has just run out of memory: twice the time. */
 private const val BACK_WITHIN_MS = 30_000L
 private const val LOOK_MS = 10_000L
@@ -72,6 +79,13 @@ internal class DrmSession(
     val page: DrmPage? get() = place.page
     val ready: Boolean get() = place.ready
     private val start = DrmStart(context.applicationContext)
+    private val site = DrmLine(context.applicationContext)
+
+    /** The page from the site this time of the design runs on; null for the app's own. */
+    private var kept: DrmKept? = null
+
+    /** The design has been on the screen. */
+    private var seen = false
     private val rest = DrmRest(SystemClock::elapsedRealtime)
     private val memory = DrmMemory(context) { rest.asked() }
     private lateinit var feed: DrmFeed
@@ -85,6 +99,7 @@ internal class DrmSession(
     private var wanted = false
     private var lostAt = 0L
     private var wokeAt = 0L
+    private var openedAt = 0L
 
     private val watch = object : DrmWatch {
         override fun plays(p: DrmPlay) {
@@ -105,7 +120,7 @@ internal class DrmSession(
     fun open(vm: LiveViewModel) {
         val hands = DrmHands(
             actions = { actions!! },
-            ready = { start.done(); place.up() },
+            ready = ::up,
             failed = ::fail,
             leave = ::leave,
             watch = watch,
@@ -113,7 +128,9 @@ internal class DrmSession(
         )
         feed = DrmFeed(vm, settings, shell, DrmWords(context), scope, hands)
         if (!start.begin()) return fail("not to be tried again")
-        place.make(READY_WITHIN_MS, ::fail) { DrmPage(context, { feed.start(it::say) }, feed::heard, ::fail, ::lost) }
+        openedAt = SystemClock.elapsedRealtime()
+        kept = site.choose(start.cut)
+        make(READY_WITHIN_MS)
         // Older Android draws the page in the app's own process and gives nothing back for it (measured on Android 7).
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         memory.watch()
@@ -121,6 +138,30 @@ internal class DrmSession(
             while (!closed) {
                 delay(LOOK_MS)
                 if (ready && rest.mayGo(memory.low)) unload("the system is short of memory")
+            }
+        }
+    }
+
+    private fun make(within: Long) {
+        val from = kept
+        // A page that has already worked here is given the time of the app's own.
+        val time = if (from == null || seen) within else KEPT_WITHIN_MS
+        place.make(time, ::fail) {
+            DrmPage(context, from, { p -> feed.meet(seen, p::say) }, feed::heard, ::fail, ::lost)
+        }
+    }
+
+    private fun up() {
+        start.done()
+        place.up()
+        if (seen) return
+        seen = true
+        Log.i(TAG, "up after ${SystemClock.elapsedRealtime() - openedAt} ms")
+        scope.launch {
+            delay(LOOK_AFTER_MS)
+            while (!closed) {
+                site.look()
+                delay(LOOK_AGAIN_MS)
             }
         }
     }
@@ -164,7 +205,7 @@ internal class DrmSession(
         if (page != null || closed || !visible) return
         waking = true
         wokeAt = SystemClock.elapsedRealtime()
-        place.make(BACK_WITHIN_MS, ::fail) { DrmPage(context, { feed.again(it::say) }, feed::heard, ::fail, ::lost) }
+        make(BACK_WITHIN_MS)
     }
 
     /** The system took the page's process, for memory as a rule: the design stays, the page is made anew. */
@@ -195,6 +236,16 @@ internal class DrmSession(
 
     private fun fail(why: String) {
         if (closed) return
+        val from = kept
+        if (from != null) {
+            // The page from the site did not work: the app's own takes its place at once.
+            Log.w(TAG, "page ${from.release.page} of the site is given up: $why")
+            from.store.reject(from.release)
+            kept = null
+            lostAt = 0L
+            unload("another takes its place")
+            return wake()
+        }
         Log.w(TAG, "back to the app's own design: $why")
         close()
         sorry()
