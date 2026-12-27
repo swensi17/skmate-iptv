@@ -51,14 +51,14 @@ interface Line { p: Programme; archive: boolean; /** An hour of the archive the 
 const GuideLine = memoRow(function GuideLine(p: {
   i: number; x: Programme; archive: boolean; newDay: boolean; live: boolean; gone: boolean; on: boolean;
   /** The time, on the programme on air only: the others do not change with it. */
-  now: number; onFocus: () => void; onPlay: () => void;
+  now: number; /** Its height; 0 for its own. */ h: number; onFocus: () => void; onPlay: () => void;
 }) {
   const { x, live, now } = p;
   const done = live ? Math.max(0, Math.min(1, (now - x.start) / Math.max(1, x.stop - x.start))) : 0;
   return (
     <button tabIndex={-1} data-focus={`gs-${p.i}`}
       class={`st-row gs-line${p.newDay ? " gs-newday" : ""}${live ? " gs-onair" : ""}${p.gone ? " gs-gone" : ""}${p.i === 0 ? " st-row-first" : ""}`}
-      onFocus={p.onFocus} onClick={(ev) => { if ((ev as MouseEvent).detail > 0) p.onPlay(); }}>
+      style={p.h ? { height: `${p.h}px` } : undefined} onFocus={p.onFocus} onClick={(ev) => { if ((ev as MouseEvent).detail > 0) p.onPlay(); }}>
       <span class="gs-at">{clock(x.start)}</span>
       <span class="gs-main">
         <Marquee class="gs-t" text={x.title} on={p.on} />
@@ -79,35 +79,47 @@ const GuideLine = memoRow(function GuideLine(p: {
  * what is on watches the channel, on one to come asks about a reminder; held OK on one with a poster shows the
  * poster. ◀ on a programme or Back go back to the list.
  */
-/** The row to the middle of its own list only: scrollIntoView also moved every box around it (the whole panel jumped up). */
+/**
+ * The row to the middle of its own list only: scrollIntoView also moved every box around it (the whole panel jumped up).
+ * By whole rows, and no further than the ends: the last programme stands at the bottom, with nothing empty under it.
+ */
 function centerInList(row: HTMLElement): void {
   const list = row.closest<HTMLElement>(".gs-lines");
   if (!list || !list.clientHeight) return;
   const a = row.getBoundingClientRect();
   const b = list.getBoundingClientRect();
   const scale = b.height / list.clientHeight || 1; // the stage is scaled to the screen
-  list.scrollTop += (a.top + a.height / 2 - (b.top + b.height / 2)) / scale;
+  const to = list.scrollTop + (a.top + a.height / 2 - (b.top + b.height / 2)) / scale;
+  const h = list.hasAttribute("data-fit") ? row.offsetHeight : 0;
+  list.scrollTop = h > 0 ? Math.floor(to / h + 0.1) * h : to;
 }
 
 /**
- * How the column's rows lie: an odd number of whole rows, the focused one in the middle, and as much empty room before
- * the first and after the last as keeps it there at the ends of the guide too. With half rows at the edges a held arrow
- * showed one row more on either side than single presses did (they are hidden only once the list rests, edges.ts).
+ * How the column's rows lie: a whole number of them, each a little taller so that they fill the column. With half rows
+ * at the edges a held arrow showed one row more on either side than single presses did (they are hidden only once the
+ * list rests, edges.ts).
  */
-export function wholeList(room: number, row: number): { height: number; pad: number } | null {
+export function wholeList(room: number, row: number): { height: number; row: number } | null {
   if (!(row > 0) || room < row * 3) return null;
-  const n = Math.floor((room + 1) / row), odd = n % 2 ? n : n - 1;
-  return { height: odd * row, pad: ((odd - 1) / 2) * row };
+  const n = Math.floor((room + 1) / row), h = Math.max(row, Math.floor(room / n));
+  return { height: n * h, row: h };
 }
 
-function sizeList(list: HTMLElement): void {
+/** Sizes the list and its rows; the height of a row, 0 for its own. Measured again when the room or the text's size changes. */
+function sizeList(list: HTMLElement): number {
   const body = list.parentElement, row = list.firstElementChild as HTMLElement | null;
-  const w = body && row && !isCompact() ? wholeList(body.clientHeight, row.offsetHeight) : null;
-  const h = w ? `${w.height}px` : "", pad = w ? `${w.pad}px` : "";
-  if (list.style.height === h && list.style.paddingTop === pad) return;
-  list.style.height = h;
-  list.style.marginTop = list.style.marginBottom = w ? "auto" : "";
-  list.style.paddingTop = list.style.paddingBottom = pad;
+  if (!body || !row || isCompact()) { list.style.height = list.style.padding = ""; list.removeAttribute("data-fit"); return 0; }
+  const key = `${body.clientHeight}|${(row.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0}`;
+  const had = row.style.height;
+  if (list.getAttribute("data-fit") === key) return parseFloat(had) || 0;
+  row.style.height = "";
+  const w = wholeList(body.clientHeight, row.offsetHeight);
+  row.style.height = had;
+  if (!w) { list.style.height = list.style.padding = ""; list.removeAttribute("data-fit"); return 0; }
+  list.style.height = `${w.height}px`;
+  list.style.paddingTop = list.style.paddingBottom = "0";
+  list.setAttribute("data-fit", key);
+  return w.row;
 }
 
 export function GuideSide(p: {
@@ -211,12 +223,19 @@ export function GuideSide(p: {
   const line = lines[Math.min(at, Math.max(0, lines.length - 1))];
   const art = useProgrammeArt(line?.p.title ?? null, p.art);
   const box = useRef<HTMLDivElement>(null);
+  const [rowH, setRowH] = useState(0);
   const head = onHead || lines.length === 0;
   useEffect(() => { p.onLine?.(p.active && line ? line.p : null); }, [line?.p.start, p.active, ch.id]);
   useEffect(() => {
     if (big) return;
     const line = box.current?.querySelector<HTMLElement>(`[data-focus="gs-${at}"]`);
-    if (line) { sizeList(line.parentElement as HTMLElement); centerInList(line); }
+    if (line) {
+      const list = line.parentElement as HTMLElement, h = sizeList(list);
+      // At once, not a frame later; the state gives it to the rows that come with another day.
+      for (let i = 0; i < list.children.length; i++) (list.children[i] as HTMLElement).style.height = h ? `${h}px` : "";
+      setRowH(h);
+      centerInList(line);
+    }
     if (!p.active) return;
     const el = head ? box.current?.querySelector<HTMLElement>(`[data-focus="gs-day-${day}"]`) : line;
     el?.focus({ preventScroll: true }); // it is in its place already: the browser must not move the page after it
@@ -308,7 +327,7 @@ export function GuideSide(p: {
             const live = l.p.start <= now && now < l.p.stop;
             return (
               <GuideLine key={l.p.start} i={i} x={l.p} archive={l.archive} newDay={l.newDay} live={live} gone={l.p.stop <= now && !l.archive}
-                on={p.active && !onHead && i === at} now={live ? now : 0}
+                on={p.active && !onHead && i === at} now={live ? now : 0} h={rowH}
                 onFocus={() => { if (at !== i) { moveTo(i); setOnHead(false); } }} onPlay={() => play(l)} />
             );
           })}
