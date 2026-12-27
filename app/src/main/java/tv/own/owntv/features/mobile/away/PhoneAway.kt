@@ -65,7 +65,7 @@ internal class PhoneAway(private val playback: MobilePlayback, private val group
             AwayCard(channel.name, line, channel.displayLogoUrl, steps = true)
         }
 
-    private fun filmCards(section: MainSection): Flow<AwayCard> = meta.map { meta ->
+    private fun filmCards(section: MainSection?): Flow<AwayCard> = meta.map { meta ->
         val group = when (section) {
             MainSection.MOVIES -> playback.models.movies.playingMovie.value?.categoryId
             MainSection.SERIES -> playback.models.series.playingSeries.value?.categoryId
