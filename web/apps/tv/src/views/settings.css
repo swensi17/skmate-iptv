@@ -65,12 +65,12 @@
   white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 .st-sheet .set-row .st-setting-title { line-height: 1.25; }
 .st-sheet .set-row .st-setting-value { margin-top: 4px; line-height: 1.3; }
-.st-sheet-body.flush { padding: 8px 0 24px; }
+.st-sheet-body.flush { padding: 8px 0; }
 .set-slot { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; }
 .set-slot:empty { display: none; }
 .set-slot > * { pointer-events: auto; }
 .set-editor { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 2; overflow-x: hidden; overflow-y: auto; scrollbar-width: none;
-  padding: 12px 24px 40px; background: var(--st-sheet-fill); }
+  padding: 12px 24px; background: var(--st-sheet-fill); }
 .set-editor::-webkit-scrollbar { display: none; }
 .set-editor-title { padding: 4px 6px 0; margin-bottom: 12px; font-size: 22px; font-weight: 700; line-height: 1.3; color: var(--st-muted);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -170,7 +170,7 @@
 
 /* How to use (Android 2.5.4 HelpPage.kt): topics (StageGroupLabel, sheet: 13/800 +0.12em dim, 16 in) over the questions as
    settings rows; OK opens the answer window (OwnTVPopup over the sheet, so the sheet's SkMate blue is its accent). */
-.hlp-page { padding-bottom: 40px; }
+.hlp-page { padding-bottom: 0; }
 /* 2.5.7: the topics' names white and larger. */
 .hlp-topic { padding: 22px 16px 8px; font-size: 22px; font-weight: 800; color: var(--st-text);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -277,7 +277,7 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .src-go > svg { flex: none; margin-right: 12px; }
 .src-go > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .src-go.off { background: rgba(var(--st-ink-rgb), 0.08); color: var(--st-dim); cursor: default; }
-.src-go:focus { background: var(--st-blue); color: #ffffff; }
+.src-go:focus { background: var(--st-blue); color: var(--st-on-blue); }
 /* One colour window for the accent and the focus highlight (ColorWindow.tsx, Android ColorPickerPopup): solid. */
 .cw-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
   background: var(--st-scrim); animation: st-fade-in var(--st-popup-ms) linear both; }
@@ -388,3 +388,5 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .set-trow.grab > .set-tarrow { color: #121212; }
 .set-trow > .set-choice { cursor: grab; }
 .set-trow { -webkit-user-select: none; user-select: none; }
+/* The accent's name is written in the accent itself; on the focused row in the row's ink. */
+.st-focusable:focus .set-hex, .srow:focus .set-hex { color: inherit !important; }

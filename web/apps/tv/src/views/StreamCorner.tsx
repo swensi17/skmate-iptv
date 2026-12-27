@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { InfoClockPlace } from "./PlayerChrome";
-import { FACTS_BEAT_MS, nextFacts, readCounters, standardFps, type EngineFacts, type FactsSample, type StreamFacts } from "@skmate/player";
+import { FACTS_BEAT_MS, nextFacts, readCounters, ShownFps, standardFps, type EngineFacts, type FactsSample, type StreamFacts } from "@skmate/player";
 import { t } from "../i18n";
 import { clock, dayText } from "../time";
 
@@ -46,7 +46,7 @@ export function resolutionLabel(height: number): string {
 
 /** The resolution, frames, codec, sound and speed, leaving out what is not known yet (2.5.9 factParts). */
 export function factParts(f: StreamFacts): string[] {
-  const sound = f.channels == null ? null : f.channels === 1 ? t("plMono") : f.channels === 2 ? t("plStereo") : `${f.channels}.0`;
+  const sound = f.channels == null ? null : f.channels === 1 ? t("plMono") : f.channels === 2 ? t("plStereo") : f.channels >= 6 ? `${f.channels - 1}.1` : `${f.channels}.0`;
   const fps = standardFps(f.fps);
   return [
     f.height ? resolutionLabel(f.height) : null,
@@ -93,15 +93,15 @@ export function LiveFacts({ feed, more = [] }: { feed: FactsFeed; more?: readonl
 export function useStreamFacts(video: { current: HTMLVideoElement | null }, engine: () => EngineFacts | null, on: boolean, key: string): { feed: FactsFeed; known: boolean } {
   const [known, setKnown] = useState(false);
   const feed = useRef<FactsFeed>({ facts: null, draw: null }).current;
-  const st = useRef<{ facts: StreamFacts | null; last: FactsSample | null; shownAt: number }>({ facts: null, last: null, shownAt: 0 });
-  useEffect(() => { st.current = { facts: null, last: null, shownAt: 0 }; feed.facts = null; feed.draw?.(null); setKnown(false); }, [key]);
+  const st = useRef<{ facts: StreamFacts | null; last: FactsSample | null; shownAt: number; fps: ShownFps }>({ facts: null, last: null, shownAt: 0, fps: new ShownFps() });
+  useEffect(() => { st.current = { facts: null, last: null, shownAt: 0, fps: new ShownFps() }; feed.facts = null; feed.draw?.(null); setKnown(false); }, [key]);
   useEffect(() => {
     const look = () => {
       const el = video.current;
       if (!el || el.readyState < 2) return;
       const cur = readCounters(el);
       const s = st.current;
-      const next = nextFacts(s.facts, s.last, cur, el.videoHeight, engine());
+      const next = nextFacts(s.facts, s.last, cur, el.videoHeight, engine(), s.fps.add(cur.at, el.paused ? null : cur.frames));
       s.last = cur;
       s.facts = next;
       // Live, but at a steady beat: the figures go on screen every two seconds, the first ones at once.

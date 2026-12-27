@@ -134,7 +134,7 @@ jobs:
           npm ci
           npm run build
           npm run package
-          npx --yes -p @webos-tools/cli@3 ares-package -o release release/webos
+          npx --yes -p @webos-tools/cli@3 ares-package --no-minify -o release release/webos release/webos-service
           cp release/*.zip release/*.wgt release/*.ipk ../dist/
           (cd ../dist && sha256sum *.apk *.zip *.wgt *.ipk > SHA256SUMS.txt && cat SHA256SUMS.txt)
 

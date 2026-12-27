@@ -77,6 +77,13 @@
   --st-row-logo-w: 100px;
   --st-row-logo-h: 66px;
   --st-blue-rgb: 0, 134, 252;
+  /* Bold words on a plate of that colour, the colour itself and its ink on the focused row, and the quiet words there:
+     each read at 4.5 to 1 and more. Written by state/settings.ts for the colours chosen. */
+  --st-on-blue: #ffffff;
+  --st-plate-blue: #0068c4;
+  --st-on-plate-blue: #ffffff;
+  --st-plate-muted: #474645;
+  --st-plate-dim: #5c5c5b;
 
   /* Focus: the TV-box plate. Inside it the light palette applies (dark text), see `.st-focusable:focus` in ui.css. */
   --st-focus-fill: var(--st-focus-plate, #e0e2e4);  /* SheetFocusFill: rows, buttons, fields on the dark page */
@@ -230,3 +237,31 @@ html.old-tv[data-black] .tp-hole { box-shadow: 0 0 0 3000px #000000 !important; 
 :root[data-black] .vod-next, :root[data-black] .pv-about-card { background: rgba(10, 11, 12, 0.96); }
 :root[data-black] .hp-card.empty, :root[data-black] .hp-skeleton { background: #0b0c0d; }
 :root[data-black] .tr-card { background: #151719; }
+
+/* Colour themes (#5554), the ones of the Lite version and of Android: the dark theme on a coloured ground. A panel keeps
+   the step from the page its grey has in the dark theme. The accent of each is in state/settings.ts (TONES). */
+:root[data-theme="dark"][data-tone="midnight"] {
+  --st-page: #0c1426; --st-sheet-fill: #0c1426; --st-card-fill: #0c1426; --st-side-panel-fill: #071025; --st-control-solid: #192133;
+  --st-wash-rgb: 12, 20, 38; --st-still-back: #000315; --st-text: #eef2fa; --st-item: #d4dbe8; --st-menu-item: #d4dbe8; --st-tag-text: #d4dbe8;
+  --st-body: #d4dbe8; --st-nav-text: #d4dbe8; --st-muted: #a3afc6; --st-dim: #768096;
+}
+:root[data-theme="dark"][data-tone="violet"] {
+  --st-page: #1a1428; --st-sheet-fill: #1a1428; --st-card-fill: #1a1428; --st-side-panel-fill: #151027; --st-control-solid: #272135;
+  --st-wash-rgb: 26, 20, 40; --st-still-back: #060317; --st-text: #f3effb; --st-item: #dcd6e8; --st-menu-item: #dcd6e8; --st-tag-text: #dcd6e8;
+  --st-body: #dcd6e8; --st-nav-text: #dcd6e8; --st-muted: #b1a7c6; --st-dim: #847b97;
+}
+:root[data-theme="dark"][data-tone="forest"] {
+  --st-page: #0f1d17; --st-sheet-fill: #0f1d17; --st-card-fill: #0f1d17; --st-side-panel-fill: #0a1916; --st-control-solid: #1c2a24;
+  --st-wash-rgb: 15, 29, 23; --st-still-back: #000c06; --st-text: #eef5f0; --st-item: #d3ded6; --st-menu-item: #d3ded6; --st-tag-text: #d3ded6;
+  --st-body: #d3ded6; --st-nav-text: #d3ded6; --st-muted: #a0b3a7; --st-dim: #74867c;
+}
+:root[data-theme="dark"][data-tone="coffee"] {
+  --st-page: #201813; --st-sheet-fill: #201813; --st-card-fill: #201813; --st-side-panel-fill: #1b1412; --st-control-solid: #2d2520;
+  --st-wash-rgb: 32, 24, 19; --st-still-back: #0c0702; --st-text: #f7f1ea; --st-item: #e3dad0; --st-menu-item: #e3dad0; --st-tag-text: #e3dad0;
+  --st-body: #e3dad0; --st-nav-text: #e3dad0; --st-muted: #bdaea0; --st-dim: #8e8176;
+}
+:root[data-tone] .tp-cats, :root[data-tone] .tp-rail, :root[data-tone] .terms, :root[data-tone] .terms-buttons, :root[data-tone] nav.rail { background-color: var(--st-page); }
+:root[data-tone] .tp-hole { box-shadow: 0 0 0 3000px var(--st-page); }
+html.old-tv[data-tone] .tp-hole { box-shadow: 0 0 0 3000px var(--st-page) !important; }
+:root[data-tone] .tp-guide, :root[data-tone] .tp-home .tp-guide { background: var(--st-page); }
+:root[data-tone] .vod-next, :root[data-tone] .pv-about-card, :root[data-tone] .hp-card.empty, :root[data-tone] .hp-skeleton, :root[data-tone] .tr-card { background: var(--st-side-panel-fill); }

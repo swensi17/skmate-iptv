@@ -22,7 +22,7 @@ import { itemPrefs } from "@skmate/player";
 import { historyKey } from "../state/history";
 import { FOCUS_PRESETS } from "../state/look";
 import type { PlaylistEntry } from "../state/playlists";
-import { ACCENTS, accentColor, bufferFor, CHANNEL_ROWS, clampZoom, type ChannelRows, type ChannelView, type Settings } from "../state/settings";
+import { ACCENTS, accentColor, bufferFor, CHANNEL_ROWS, clampZoom, type ChannelRows, type ChannelView, type Settings, TONES } from "../state/settings";
 import { BigStepper, ChoiceList, onOffText, SIcon, pl, SwitchList, tf, useSheet, useSheetBack, type Choice } from "./SettingsKit";
 import { Presence } from "@skmate/ui";
 import { TextEntry } from "./TextEntry";
@@ -244,8 +244,8 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   });
 
   // ---- Внешний вид
-  const themeAt = (d: number) => set({ theme: cyc(THEMES.map((x) => x.v), s.theme, d) });
-  add({ key: "theme", icon: "THEME", title: t("sa_settings_theme"), line: t(THEMES.find((x) => x.v === s.theme)?.k ?? "sa_settings_theme_system"), ok: () => themeAt(1), step: themeAt });
+  const themeAt = (d: number) => set({ theme: cyc([...THEMES.map((x) => x.v), ...TONES.map((x) => x.id)], s.theme, d) });
+  add({ key: "theme", icon: "THEME", title: t("sa_settings_theme"), line: TONES.find((x) => x.id === s.theme)?.name ?? t(THEMES.find((x) => x.v === s.theme)?.k ?? "sa_settings_theme_system"), ok: () => themeAt(1), step: themeAt });
   const dark = document.documentElement.getAttribute("data-theme") !== "light";
   const accentNow = accentColor(s, dark) ?? ACCENTS.ink[dark ? "dark" : "light"];
   add({
@@ -920,10 +920,11 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
   sources: [{ h: "sa_settings_sources_title", first: true }, "tab_SOURCES", "tab_EPG"],
   guide: [{ h: "sa_settings_part_guide_catchup", first: true }, "epg_offset", "reminders", "reminder_lead", "guide_days", "catchup", "catchup_sources",
     "tab_GUIDE_WIDTH", { h: "sa_settings_part_programme" }, "vp_programme_posters", "vp_seek_posters"],
+  design: ["design"],
   appearance: [{ h: "sa_settings_part_theme", first: true }, "theme", "accent", "focus_highlight", "focus_width", "festive", "tab_GLASS_EFFECT",
     { h: "sa_settings_part_text" }, "fonts", "font_size", "logo_source", "logo_size", "popup_size", "ui_zoom",
     { h: "sa_settings_part_animation" }, "animations", "motion_speed", "motion_auto"],
-  layout: [{ h: "sa_settings_part_navigation", first: true }, "design", "navigation", "nav_empty", "live_layout", "live_opens_in", "tab_CH_NAV",
+  layout: [{ h: "sa_settings_part_navigation", first: true }, "navigation", "nav_empty", "live_layout", "live_opens_in", "tab_CH_NAV",
     { h: "sa_settings_part_lists" }, "tab_PANEL_WIDTH", "browsing_lists", "tab_CONTENT_MENUS", "tab_WEATHER",
     { h: "sa_settings_part_categories" }, "cat_all", "cat_archive",
     { h: "sa_settings_part_channels_list" }, "vp_channel_numbers", "vp_number_on_logo", "vp_big_program", "vp_days_look", "vp_days_color", "vp_number_per_group", "vp_live_preview", "vp_open_now", "vp_panel_dwell", "vp_preview_audio", "vp_preview_size", "vp_columns", "vp_channel_view", "vp_channel_rows", "vp_list_wrap",

@@ -1,5 +1,5 @@
 import { OLD_TV } from "./oldTv";
-import { PLANE_ATTR, inDesktop } from "@skmate/player";
+import { inDesktop, onPictureMoved, PLANE_ATTR } from "@skmate/player";
 import { repaintVideo } from "./repaint";
 import { detectPlatform } from "./index";
 
@@ -11,6 +11,8 @@ import { detectPlatform } from "./index";
  * and paints the page colour on a layer behind it, with a hole cut exactly where each playing <video> is: `--video-hole`).
  * While nothing plays (opening, a switch, an error) the page keeps its own opaque background, so no lilac or black flashes.
  * Short stalls ("waiting") do not end it, they would make the picture flicker.
+ * A TV says it has data for a second or two before it draws anything, and the window stood see-through meanwhile (#5543):
+ * the page opens once the picture has begun ("playing", or its clock moved), and stays open until the element is emptied.
  * Samsung's own player (AVPlay) draws on the same plane while the page's <video> stays empty and hidden, marked with
  * PLANE_ATTR. Unseen here, the page stayed opaque over it: sound and a black screen.
  * The window a picture stands in (the preview, the guide, the search) has a black ground and the channel's logo of its
@@ -80,12 +82,27 @@ export function installVideoPlane(root: HTMLElement = document.documentElement, 
   // Only a picture that is seen: one still fading in was taken for hidden for those 2 s, its sound playing already.
   const seen = new WeakMap<HTMLElement, { at: string; shown: boolean }>();
   let tick = 0;
+  /** The pictures that have begun; before that, the clock as it was first seen. */
+  const begun = new WeakMap<HTMLElement, number | true>();
+  const begins = (v: HTMLVideoElement): boolean => {
+    const from = begun.get(v);
+    if (from === true) return true;
+    if (v.readyState < 3) return false;
+    if (from === undefined || from === v.currentTime) { begun.set(v, v.currentTime); return false; }
+    begun.set(v, true);
+    return true;
+  };
+  const heard = (e: Event) => {
+    const v = e.target as HTMLElement | null;
+    if (v && e.type === "playing") begun.set(v, true); else if (v && e.type === "emptied") begun.delete(v);
+    sync();
+  };
   const sync = (fresh: unknown = true) => {
     if (document.hidden) return;
     const deep = fresh !== false || ++tick % DEEP_EVERY === 0;
     const vs: HTMLElement[] = [];
     const videos = document.getElementsByTagName("video");
-    for (let i = 0; i < videos.length; i++) { const v = videos[i]; if (v && (v.getAttribute(PLANE_ATTR) || !v.paused && !v.ended && v.readyState >= 3 && v.videoWidth)) vs.push(v); }
+    for (let i = 0; i < videos.length; i++) { const v = videos[i]; if (v && (v.getAttribute(PLANE_ATTR) || !v.paused && !v.ended && begins(v) && v.videoWidth)) vs.push(v); }
     const holes: string[] = [];
     const open: HTMLElement[] = [];
     let first: { x1: number; y1: number; x2: number; y2: number } | null = null;
@@ -126,7 +143,8 @@ export function installVideoPlane(root: HTMLElement = document.documentElement, 
     // So does a picture that moved: into the channel list's window and back (#5273).
     open.forEach((v) => repaintVideo(v));
   };
-  for (const ev of ["playing", "pause", "ended", "emptied", "error", "abort", "loadeddata", "resize"]) document.addEventListener(ev, sync, true);
-  window.addEventListener("resize", sync);
+  for (const ev of ["playing", "pause", "ended", "emptied", "error", "abort", "loadeddata", "resize"]) document.addEventListener(ev, heard, true);
+  window.addEventListener("resize", () => sync());
+  onPictureMoved(() => sync());
   setInterval(() => sync(false), 500); // a moved or removed element raises no event
 }

@@ -63,6 +63,8 @@ function start(language: string, text: number, prefs: object, poster: boolean, r
 const stand = {
   start,
   tap: (...keys: KeyName[]): void => keys.forEach((k) => { if (app) { app.key(k, true, false); app.key(k, false, false); } }),
+  /** One more repeat of a key that is not let go. */
+  again: (k: KeyName): void => { if (app) app.key(k, true, true); },
   hold: (k: KeyName): Promise<void> => new Promise((done) => { if (app) app.key(k, true, false); setTimeout(() => { if (app) app.key(k, false, false); done(); }, 700); }),
   change: (d: Partial<DrmData>): void => change(d),
   state: (p: Partial<DrmPlay>): void => state(p),

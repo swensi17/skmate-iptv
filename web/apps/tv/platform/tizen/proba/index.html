@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>SkMate: проба QR</title>
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #232629; color: #fff; font-family: sans-serif; }
+  .left { position: absolute; left: 110px; top: 110px; width: 980px; }
+  h1 { margin: 0 0 44px; font-size: 52px; }
+  .row { margin: 0 0 30px; font-size: 34px; line-height: 1.35; }
+  .row b { display: block; color: #aeb4bb; font-size: 26px; font-weight: 400; }
+  .good { color: #7fd99a; }
+  .bad { color: #ff9b8f; }
+  .right { position: absolute; right: 130px; top: 150px; width: 600px; text-align: center; font-size: 30px; line-height: 1.4; }
+  #qr { width: 520px; height: 520px; margin: 0 auto 30px; padding: 30px; box-sizing: border-box; border-radius: 24px; background: #fff; }
+  #qr svg { display: block; width: 100%; height: 100%; }
+  .foot { position: absolute; left: 110px; bottom: 60px; color: #aeb4bb; font-size: 26px; }
+</style>
+</head>
+<body>
+<div class="left">
+  <h1>Проба: телефон напрямую к телевизору</h1>
+  <div class="row"><b>1. Служба внутри приложения</b><span id="service">Запускаем…</span></div>
+  <div class="row"><b>2. Порт</b><span id="port">Ждём службу</span></div>
+  <div class="row"><b>3. Телефон открыл страницу</b><span id="seen">Пока нет</span></div>
+  <div class="row"><b>4. Плейлист дошёл</b><span id="box">Пока нет</span></div>
+  <div class="row"><b>Телевизор</b><span id="tv"></span></div>
+</div>
+<div class="right">
+  <div id="qr"></div>
+  <div id="say">Подключите телефон к той же сети Wi-Fi и отсканируйте QR. Отправляйте выдуманный плейлист, не настоящий.</div>
+</div>
+<div class="foot">OK: начать заново. «Назад»: выйти.</div>
+<script src="proba.js"></script>
+</body>
+</html>

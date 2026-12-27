@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets"
+        id="https://skmate.uz/iptv-proba" version="0.0.1" viewmodes="maximized">
+  <access origin="*" subdomains="true"/>
+  <tizen:application id="SkMateLAN1.Proba" package="SkMateLAN1" required_version="3.0"/>
+  <content src="index.html"/>
+  <feature name="http://tizen.org/feature/screen.size.all"/>
+  <feature name="http://tizen.org/feature/web.service"/>
+  <icon src="icon.png"/>
+  <name>SkMate QR proba</name>
+  <tizen:privilege name="http://tizen.org/privilege/internet"/>
+  <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+  <tizen:privilege name="http://tizen.org/privilege/application.launch"/>
+  <tizen:profile name="tv-samsung"/>
+  <tizen:service id="SkMateLAN1.Service">
+    <tizen:content src="service/service.js"/>
+    <tizen:name>SkMateProbaService</tizen:name>
+    <tizen:description>SkMate QR trial: the page for a phone</tizen:description>
+  </tizen:service>
+  <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable" encryption="disable" install-location="auto" hwkey-event="enable"/>
+</widget>

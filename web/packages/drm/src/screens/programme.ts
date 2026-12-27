@@ -29,7 +29,8 @@ export function programmePage(ctx: Ctx, c: DrmChannel, onlyRecords: boolean): Pa
   const nowAt = (): number => {
     const t = ctx.host.play().id === c.id ? ctx.host.moment() : Date.now();
     for (let i = 0; i < items.length; i++) { const p = programme(i); if (p && p.start <= t && t < p.stop) return i; }
-    return 0;
+    // Nothing is on at that moment: the first programme, never the day over it.
+    return items.length > 1 && isDay(items[0]) ? 1 : 0;
   };
   const watch = (i: number, fromStart: boolean): void => {
     const p = programme(i);
@@ -43,6 +44,7 @@ export function programmePage(ctx: Ctx, c: DrmChannel, onlyRecords: boolean): Pa
   const page: Page = {
     title: () => `${onlyRecords ? ctx.words.records : ctx.words.programme}. ${c.name}`,
     count: () => items.length,
+    divider: (i) => isDay(items[i]),
     start: () => (onlyRecords ? 0 : nowAt()),
     empty: () => (known ? (onlyRecords ? ctx.words.noArchive : ctx.words.noGuide) : ctx.words.loading),
     fill(i, row) {

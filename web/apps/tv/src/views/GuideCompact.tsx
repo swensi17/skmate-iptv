@@ -3,6 +3,8 @@ import { hasArchive, type Channel } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
 import { Button, Icon, Progress, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
+import { markOf } from "../state/playlistMark";
+import { UiContext } from "../state/UiContext";
 import { GuideContext } from "../state/GuideContext";
 import type { GuideStatus } from "../state/useGuide";
 import { guideWindow, programmeAt } from "../state/guideGrid";
@@ -46,6 +48,7 @@ function dayName(ms: number): string {
 
 export function GuideCompact(p: Props) {
   const { data, now } = useContext(GuideContext);
+  const { marks } = useContext(UiContext);
   const [query, setQuery] = useState(saved.query);
   const [openId, setOpenId] = useState<string | null>(saved.channel);
   const [limit, setLimit] = useState(saved.limit); // as many rows as there were: else the place far down the list is not there yet
@@ -100,12 +103,12 @@ export function GuideCompact(p: Props) {
         {shown.slice(0, Math.max(limit, PAGE)).map((c) => {
           const all = data.of(c.id);
           const on = programmeAt(all, now);
-          const next = all.find((x) => x.start > now);
+          const next = all.find((x) => x.start > now), from = marks ? markOf(marks, c.id) : null;
           return (
             <button key={c.id} class="st-focusable gc-ch" data-focus={`gc-${c.id}`} onClick={() => setOpenId(c.id)}>
               <span class="gc-logo"><ChannelLogo channel={c} tile /></span>
               <span class="gc-body">
-                <span class="gc-name">{c.name}</span>
+                <span class="gc-name">{c.name}{from ? <span class="nm-pl" style={{ color: from.color }}>{from.name}</span> : null}</span>
                 <span class="gc-now">{on ? on.title : t("gssNoProgramme")}</span>
                 {on ? <Progress flat value={(now - on.start) / Math.max(1, on.stop - on.start)} /> : null}
                 {next ? <span class="gc-next">{clock(next.start)} {next.title}</span> : null}

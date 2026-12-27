@@ -31,6 +31,8 @@ export interface PlayerEngine {
   onBroken?: ((why: string) => void) | undefined;
   /** Answers once whether what plays has its picture: false = the sound alone, though the stream has one. Absent: not known. */
   watchPicture?(done: (seen: boolean) => void): void;
+  /** The element it plays in was moved to another place on the page, playing on. */
+  moved?(): void;
   /** Releases everything; safe to call twice. */
   stop(): void;
   /** The audio and subtitle tracks of what plays, once [start] resolved; absent where the engine has no say. */
@@ -39,6 +41,8 @@ export interface PlayerEngine {
   facts?(): EngineFacts | null;
   /** The tallest picture from now on, without opening the stream again; absent where the engine has no say. */
   limitHeight?(lines: number | undefined): void;
+  /** Seconds kept ahead of the picture from now on (0: its own amount); absent where the engine has no say. */
+  keepAhead?(seconds: number): void;
 }
 
 export class PlayFailure extends Error {

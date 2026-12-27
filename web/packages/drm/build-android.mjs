@@ -9,4 +9,5 @@ const small = await minify(es5, { ecma: 5, format: { ascii_only: false, comments
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(path.join(out, "drm.js"), small.code + "\n");
 fs.copyFileSync(path.join(here, "src/android/index.html"), path.join(out, "index.html"));
+fs.copyFileSync(path.join(here, "src/android/page.json"), path.join(out, "page.json"));
 console.log(`${out}: drm.js ${small.code.length} байт`);

@@ -565,7 +565,7 @@ const ResultRow = memo(function ResultRow(p: { entry: Entry; first: boolean; now
       <span class="sr-row-b"><Marquee class="sr-row-t" text={title} on={p.on} /><Marquee class="sr-row-l" text={line} on={p.on} /></span>
       {days > 0 ? <DaysTag days={days} /> : null}
       {archive ? <span class="st-archive corner">{archive}</span> : null}
-      {mark ? <PlaylistCorner mark={mark} /> : null}
+      {mark ? <PlaylistCorner mark={mark} on={p.on} /> : null}
     </button>
   );
 });

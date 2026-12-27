@@ -1,4 +1,5 @@
 import { isFavorite } from "../state/favorites";
+import { wholeRows } from "./posterGrid";
 import { Spinner } from "./Spinner";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import {
@@ -137,7 +138,7 @@ function Picker(p: { channels: readonly Channel[]; favorites: ReadonlySet<string
           </div>
         ) : (
           <VirtualList
-            key={group} items={list} rowHeight={ROW} height={760} autofocus
+            key={group} items={list} rowHeight={wholeRows(ROW, 760)} height={760} autofocus
             idOf={(c) => `ch-${c.id}`}
             renderRow={(c, i) => <ChannelRow channel={c} index={i} favorite={isFavorite(p.favorites, c)} onOpen={p.onPick} onFav={() => undefined} />}
           />

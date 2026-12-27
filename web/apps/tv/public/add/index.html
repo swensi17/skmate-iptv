@@ -165,19 +165,23 @@
   // Scanned from the TV: the code is in the link, goes with the playlist, and is not shown. The field appears only
   // when the page was opened without a code, or the service says this one no longer works.
   var q = new URLSearchParams(location.search).get("c") || "";
-  if (/^\d{6}$/.test(q)) code.value = q; else code.hidden = false;
+  // A QR with no code at all (&s=0 and a key): the TV reached no code server and waits at the open brokers alone.
+  var bare = !q && /[?&]s=0(&|$)/.test(location.search) && /(?:^|[#&])k=[A-Za-z0-9_-]{43}(?:&|$)/.test(location.hash);
+  if (/^\d{6}$/.test(q)) code.value = q; else code.hidden = bare;
   // The code servers (../ways.json, the same list as in the TV's app; one is built in for when the file does not come).
   // The QR names its server by number only (&s=): an address in the link itself is never used, or anyone could send this
   // page to a server of their own. A link without a number is from an older app on the TV: the first server.
   var WAYS = [{ id: "1", base: "nutrokstore.xyz/skmate/tv/pair" }];
   var sm = /[?&]s=([^&]*)/.exec(location.search), way = sm ? sm[1] : code.hidden ? "1" : "";
-  if (!code.hidden) way = "";
+  if (!code.hidden || bare) way = "";
+  var BROKERS = [];
   var listed = fetch("../ways.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (l) {
     var out = [];
     (Array.isArray(l) ? l : []).forEach(function (w) {
       if (w && out.length < 8 && /^[A-Za-z0-9]{1,8}$/.test(w.id) && /^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d{1,5})?(\/[A-Za-z0-9_~-][A-Za-z0-9._~-]*)*$/i.test(w.base)) out.push({ id: String(w.id), base: String(w.base) });
     });
     if (out.length) WAYS = out;
+    BROKERS = (Array.isArray(l) ? l : []).map(function (w) { return w && w.mqtt; }).filter(function (m) { return typeof m === "string" && /^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d{1,5})?(\/[A-Za-z0-9_~-][A-Za-z0-9._~-]*)*$/i.test(m); }).slice(0, 4);
   }).catch(function () { /* the built-in one */ });
   var soon = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
   // The TV's own key for this code comes after the "#" of the scanned link: a browser never sends that part to any
@@ -206,6 +210,66 @@
     }).then(function (k) {
       return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv, additionalData: enc.encode("skmate-pair-v1:" + c), tagLength: 128 }, k, enc.encode(JSON.stringify(payload)));
     }).then(function (box) { return { kind: "enc", n: b64u(iv), b: b64u(new Uint8Array(box)) }; });
+  }
+
+  // The spare way for a scanned QR (mqttDrop.ts is the TV's half): the sealed box goes through a broker of ours, an
+  // { "id", "mqtt" } entry of ways.json, when the code's server does not answer this phone. There is none yet, and then
+  // nothing here runs. Only what the QR's key has sealed is sent, never by typed digits; the mailbox and the TV's "taken"
+  // are made from the key.
+  var relayed = !!(key && canSeal && window.WebSocket);
+  function markOf(label) {
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(label + key)).then(function (h) { return b64u(new Uint8Array(h).subarray(0, 16)); });
+  }
+  function ascii(s) { return s.split("").map(function (c) { return c.charCodeAt(0); }); }
+  function str(s) { return [s.length >> 8, s.length & 255].concat(ascii(s)); }
+  function packet(head, body) {
+    var size = [], n = body.length;
+    do { size.push((n & 127) | (n > 127 ? 128 : 0)); n >>= 7; } while (n > 0);
+    return new Uint8Array([head].concat(size, body));
+  }
+  /** Leaves [text] in [topic] at one broker and waits for the TV's [answer]; again every 4 s, for a TV that is just coming back. */
+  function leave(at, topic, text, answer, ok, no) {
+    var ws, rest = [], again = 0, over = false;
+    var end = function (f) { if (over) return; over = true; clearInterval(again); clearTimeout(late); try { ws.close(); } catch (e) { /* never opened */ } f(); };
+    var late = setTimeout(function () { end(no); }, 13000);
+    try { ws = new WebSocket("wss://" + at, "mqtt"); } catch (e) { end(no); return function () { /* none */ }; }
+    ws.binaryType = "arraybuffer";
+    var put = function () { try { ws.send(packet(0x30, str(topic).concat(ascii(text)))); } catch (e) { end(no); } };
+    ws.onopen = function () { ws.send(packet(0x10, str("MQTT").concat([4, 2, 0, 60], str("sk" + b64u(crypto.getRandomValues(new Uint8Array(12))).replace(/[^A-Za-z0-9]/g, ""))))); };
+    ws.onmessage = function (e) {
+      rest = rest.concat(Array.prototype.slice.call(new Uint8Array(e.data)));
+      for (;;) {
+        var size = 0, i = 1, shift = 0, b = 128;
+        while (b & 128 && i < rest.length && shift < 28) { b = rest[i++]; size += (b & 127) << shift; shift += 7; }
+        if (size > 32768 || (b & 128 && shift >= 28)) { end(no); return; }
+        if (b & 128 || i + size > rest.length) return;
+        var kind = rest[0] >> 4, body = rest.slice(i, i + size);
+        rest = rest.slice(i + size);
+        if (kind === 2) { if (body[1] !== 0) { end(no); return; } ws.send(packet(0x82, [0, 1].concat(str(topic + "/r"), [0]))); }
+        else if (kind === 9) { if (body[2] > 2) { end(no); return; } put(); again = setInterval(put, 4000); }
+        else if (kind === 3 && String.fromCharCode.apply(null, body.slice(2 + ((body[0] << 8) | body[1]))) === answer) { end(ok); return; }
+      }
+    };
+    ws.onclose = ws.onerror = function () { end(no); };
+    return function () { end(function () { /* another way was quicker */ }); };
+  }
+  /** Seals [payload] and leaves it at the brokers, the next beside a slow one: 200 once the TV has said it took it. */
+  function drop(payload) {
+    return Promise.all([markOf("skmate-drop-v1:"), markOf("skmate-drop-ok-v1:"), Promise.race([listed, soon(3000)])]).then(function (m) {
+      var topic = "skmate/" + m[0];
+      return seal(payload, topic).then(function (box) {
+        return new Promise(function (ok, no) {
+          var left = BROKERS.length, stops = [], done = false;
+          if (!left) { no(new Error("no brokers")); return; }
+          BROKERS.forEach(function (at, i) {
+            setTimeout(function () {
+              if (done) return;
+              stops.push(leave(at, topic, JSON.stringify({ v: 1, n: box.n, b: box.b }), m[1], function () { done = true; stops.forEach(function (f) { f(); }); ok(200); }, function () { if (--left === 0) no(new Error("no answer")); }));
+            }, i * 2500);
+          });
+        });
+      });
+    });
   }
 
   // Hidden, but never secret: the TV's code stays in the corner, small, so anyone who got this link from someone else
@@ -239,7 +303,7 @@
 
   // The button is live only when the code and what the chosen tab needs are filled in properly.
   function ready() {
-    var c = code.value.replace(/\D/g, "").length === 6;
+    var c = bare || code.value.replace(/\D/g, "").length === 6;
     var f = kind === "xtream" ? validUrl($("server").value) && okText($("user").value.trim(), 128) && okText($("pass").value, 128) : validUrl($("url").value);
     return c && !!f && (typed().length === 8 || !typed());
   }
@@ -332,7 +396,18 @@
     };
     // A key the browser cannot read (a link cut short on the way) is said as such, not as a network fault.
     (key || short ? seal(payload, sendCode).catch(function (e) { why = "seal"; throw e; }) : Promise.resolve(payload))
-      .then(function (body) { return Promise.race([listed, soon(4000)]).then(function () { return send(body); }); })
+      .then(function (body) {
+        if (bare) return drop(payload);
+        var main = Promise.race([listed, soon(4000)]).then(function () { return send(body); });
+        if (!relayed) return main;
+        // No answer from the code's server for 5 s, or none at all: the brokers beside it. What the server does say stands.
+        return new Promise(function (ok, no) {
+          var left = 2, asked = false, lost = function (e) { if (--left === 0) no(e); };
+          var spare = function () { if (asked) return; asked = true; clearTimeout(late); (BROKERS.length ? drop(payload) : Promise.reject(new Error("no brokers"))).then(ok, lost); };
+          var late = setTimeout(spare, 5000);
+          main.then(function (s) { asked = true; clearTimeout(late); ok(s); }, function (e) { if (why === "seal") { asked = true; clearTimeout(late); no(e); return; } spare(); lost(e); });
+        });
+      })
       .then(function (status) {
         go.textContent = say("send"); go.disabled = !ready();
         if (status === 200) { haptic("ok"); document.body.classList.add("sent"); if (key) $("again").hidden = true; else timer = setTimeout(reset, 30000); return; }   // a sealed link is for one playlist: the next one needs the TV's new QR

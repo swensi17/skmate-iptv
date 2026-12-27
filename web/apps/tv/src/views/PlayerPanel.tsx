@@ -1,7 +1,7 @@
 import { isFavorite } from "../state/favorites";
 import { load as loadSettings } from "../state/settings";
 import { rowNeed, textScale } from "./rowFit";
-import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { createPortal } from "@skmate/ui";
 import { wholeRows } from "./posterGrid";
 import { groupsOf, type Channel } from "@skmate/core";
@@ -33,7 +33,7 @@ import { NoGuide } from "./PreviewPane";
 import { DaysTag } from "./DaysTag";
 import { useFocusInside } from "./focusInside";
 import { Marquee, PlaylistCorner, Title } from "./ChannelRow";
-import { markOf } from "../state/playlistMark";
+import { markOf, mixesPlaylists } from "../state/playlistMark";
 import { clock } from "../time";
 import { Ticks } from "./Spinner";
 import { focusSurvivor, rowsAround } from "../state/hideFocus";
@@ -50,15 +50,15 @@ const DOCK_LEFT = 680;
 const DOCK_TOP = 36;
 const CATS_W = 440;
 const MENU_W = 84;
-/** A channel row is 92 high with 4 between; the list fills the column under its title (36 + 31 + 14 above, 24 below). */
+/** A channel row is 92 high with 4 between; the list fills the column under its title (36 + 31 + 14 above, 10 below). */
 const ROW = 92;
 /** The room the list has; it holds whole rows, taller ones for a large text size. */
-const LIST_EDGES = 36 + 31 + 14 + 24;
+const LIST_EDGES = 36 + 31 + 14 + 10;
 /** A phone (layout "compact"): lower rows as on the channels screen, the list as tall as the screen allows. */
 const ROW_PHONE = 68;
 const phone = (): boolean => typeof document !== "undefined" && document.documentElement.dataset.layout === "compact";
 const phoneListH = (): number => Math.max(ROW_PHONE * 3, Math.floor((window.innerHeight - 72) / ROW_PHONE) * ROW_PHONE);
-const CAT_ROW = 56;
+const CATS_EDGES = 30 + 50 + 10;
 /** DwellTiming: a channel rests 1.5 s before 3-2-1. */
 const CHANNEL_QUIET_MS = 1500;
 const CATEGORY_FOLLOW_MS = 450;
@@ -162,7 +162,8 @@ export function PlayerPanel(p: {
   const stageH = useStageHeight();
   const listRoom = stageH - LIST_EDGES;
   const row = wholeRows(Math.max(ROW, rowNeed(textScale(loadSettings().fontSize))), listRoom);
-  const catsH = Math.floor((stageH - 30 - 50) / CAT_ROW) * CAT_ROW;
+  const catRow = wholeRows(56, stageH - CATS_EDGES);
+  const catsH = Math.floor((stageH - CATS_EDGES) / catRow) * catRow;
   const ui = useContext(UiContext);
   const { data } = useContext(GuideContext);
   const now = useTick(30_000);
@@ -227,8 +228,9 @@ export function PlayerPanel(p: {
   const full = dockRect(0, 0, cols);
   // The side menu pushes the screen right: the picture and what is under it give up its width, nothing leaves the edge.
   const dock = narrowed(full, menu); // the group is pushed by the menu as a whole (tp-group), the picture with it
-  useEffect(() => { p.onDock(narrowed(dockRect(0, menu, cols), menu)); }, [menu, cols]);
-  useEffect(() => () => p.onDock(null), []);
+  // Before the first draw: the panel was seen with the picture still full screen behind its hole.
+  useLayoutEffect(() => { p.onDock(narrowed(dockRect(0, menu, cols), menu)); }, [menu, cols]);
+  useLayoutEffect(() => () => p.onDock(null), []);
 
   // Focus is kept by channel: on opening, and back from the categories, the playing one.
   const [focused, setFocused] = useState<Channel | null>(p.playing);
@@ -275,6 +277,7 @@ export function PlayerPanel(p: {
   const closeGuide = () => { const c = guideCh; setGuideCh(null); setCardProg(null); setTimeout(() => focusFirst(document, `pc-${(c ?? focused)?.id}`), 0); };
   // Each channel's place, once per list: looked up on every step, a walk through thousands of channels was not.
   const places = useMemo(() => { const m = new Map<string, number>(); list.forEach((c, i) => m.set(c.id, i)); return m; }, [list]);
+  const mixed = useMemo(() => mixesPlaylists(list), [list]);
   const start = places.get(p.playing.id) ?? 0;
   const listActive = !catsOpen && !menuOpen;
   // Picked here: the channels screen under the player follows to this category, so Back lands there.
@@ -498,7 +501,7 @@ export function PlayerPanel(p: {
                     const lit = focused?.id === c.id;
                     const counting = c.id !== p.playing.id && dwell.n > 0 && lit;
                     return (
-                      <PanelRow showPlaylist={catKey === "~fav" && !history} channel={c} index={i} number={perGroup || (catKey === "~fav" && !history) ? i + 1 : numberOf.get(c.id) ?? i + 1} now={now} playing={c.id === p.playing.id} opened={head?.id === c.id}
+                      <PanelRow showPlaylist={mixed} channel={c} index={i} number={perGroup || (catKey === "~fav" && !history) ? i + 1 : numberOf.get(c.id) ?? i + 1} now={now} playing={c.id === p.playing.id} opened={head?.id === c.id}
                         lit={lit && !colActive && guideCh === null} count={counting ? dwell.n : 0} countFrom={counting ? dwell.startedAt : 0}
                         onFocus={() => setFocused(c)} onClick={() => choose(c)} onMenu={() => { setFocused(c); setMenuCh(c); }} />
                     );
@@ -523,7 +526,7 @@ export function PlayerPanel(p: {
           <div class="tp-cats">
             <div class="tp-cats-title">{t("tbCategories")}</div>
             <VirtualList
-              key="cats" items={cats} rowHeight={CAT_ROW} height={catsH} autofocus={!menuOpen} wrap
+              key="cats" items={cats} rowHeight={catRow} height={catsH} autofocus={!menuOpen} wrap
               initialIndex={Math.max(0, cats.findIndex((c) => c.key === catKey))}
               idOf={(c) => `pg:${c.key}`} skip={(c) => !!c.head}
               renderRow={(c) => c.head ? <div class="tp-cats-head">{c.label}</div> : (
@@ -587,14 +590,14 @@ const PanelRow = memoRow(function PanelRow(p: {
   count: number; countFrom: number;
   /** The number to show: the channel's place in the whole playlist (as on the channels screen), or its place in this list. */
   number: number;
-  /** In Favourites: the playlist the channel is from. */
-  showPlaylist?: boolean;
+  /** The list mixes playlists: the row names its own. */
+  showPlaylist: boolean;
   onFocus: () => void; onClick: () => void;
   /** The right button: the menu a held OK opens. */
   onMenu: () => void;
 }) {
   const ui = useContext(UiContext);
-  const plMark = p.showPlaylist && ui.marks ? markOf(ui.marks, p.channel.id) : null;
+  const plMark = ui.marks && p.showPlaylist ? markOf(ui.marks, p.channel.id) : null;
   const { data } = useContext(GuideContext);
   const c = p.channel, i = p.index;
   const settled = useSettled(); // a skeleton under a held ▲ ▼ (see runGate)
@@ -619,7 +622,7 @@ const PanelRow = memoRow(function PanelRow(p: {
       {p.count > 0 ? <span class="tp-row-end"><CountdownRing n={p.count} totalMs={3000} startedAt={p.countFrom} /></span>
         : p.playing ? <span class="tp-row-end" aria-label={t("tbLive")}><Icon name="pause" size={30} /></span> : null}
       {settled && (c.catchupDays ?? 0) > 0 ? <DaysTag days={c.catchupDays as number} extra=" tp-row-days" /> : null}
-      {plMark ? <PlaylistCorner mark={plMark} /> : null}
+      {plMark ? <PlaylistCorner mark={plMark} on={p.lit} /> : null}
       <span class="mini-num">{p.number}</span>
       {on.now ? <span class="mini-bar"><i style={{ width: `${Math.round(on.progress * 100)}%` }} /></span> : null}
     </button>

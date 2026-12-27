@@ -37,9 +37,9 @@ import { DuoMark } from "./DuoMark";
 import { DUO } from "./duoIcons";
 import { canExit, exitApp } from "../platform";
 
-/** The sheet's pages: the twelve groups, the lower block of the list, and "playlists" (opened straight from a screen). */
+/** The sheet's pages: the groups, the lower block of the list, and "playlists" (opened straight from a screen). */
 export type Page =
-  | "quick" | "profile" | "sources" | "guide" | "appearance" | "layout" | "content" | "player" | "picture" | "live" | "watching" | "app"
+  | "quick" | "profile" | "sources" | "guide" | "design" | "appearance" | "layout" | "content" | "player" | "picture" | "live" | "watching" | "app"
   | "search" | "backup" | "sync" | "help" | "about" | "playlists";
 
 /** The list (MorePages.kt SettingsCards + MoreScreen.kt extras): icon and the short name, which is also the page title. */
@@ -48,6 +48,7 @@ const GROUPS: Array<{ id: Page; icon: string; title: Key }> = [
   { id: "profile", icon: "PERSON", title: "sa_settings_short_profile" },
   { id: "sources", icon: "LIST", title: "sa_settings_short_sources" },
   { id: "guide", icon: "EPG", title: "sa_settings_short_guide" },
+  { id: "design", icon: "PALETTE", title: "designTitle" },
   { id: "appearance", icon: "PALETTE", title: "sa_settings_short_appearance" },
   { id: "layout", icon: "GRID", title: "sa_settings_short_layout" },
   { id: "content", icon: "MOVIES", title: "sa_settings_short_content" },
@@ -228,7 +229,8 @@ export function SettingsSheet(p: Props) {
       if (body.current) body.current.scrollTop = 0;
       if (!page) { focusFirst(root.current ?? document, `sheet-${left.current ?? "quick"}`); return; }
       if (page === "profile") { focusFirst(root.current ?? document, `pf-${p.book.activeId}`); return; }
-      const first = body.current?.querySelector<HTMLElement>("[data-focus]:not([aria-disabled])") ?? body.current?.querySelector<HTMLElement>("[data-focus]");
+      const first = (page === "design" ? body.current?.querySelector<HTMLElement>(".set-choice.on") : null)
+        ?? body.current?.querySelector<HTMLElement>("[data-focus]:not([aria-disabled])") ?? body.current?.querySelector<HTMLElement>("[data-focus]");
       first?.focus();
     }, 0);
   }, [page, p.show]);
@@ -323,6 +325,8 @@ export function SettingsSheet(p: Props) {
     if (sub) return subPage(sub);
     switch (pg) {
       case "quick": return quickRows();
+      // The two versions at once: nothing else is on this page.
+      case "design": return rows.design!.editor!();
       case "search": return searchRows();
       case "profile": return (
         <ProfilesPanel book={p.book} onSwitch={p.onSwitchProfile} onAdd={p.onAddProfile} onRename={p.onRenameProfile} onAskDelete={p.onAskDeleteProfile}

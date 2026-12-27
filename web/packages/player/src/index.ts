@@ -1,6 +1,7 @@
 export * from "./engine";
 export * from "./ladder";
 export * from "./tracks";
+export * from "./place";
 export { LG_SUBTITLE_BASE } from "./lgTracks";
 export * from "./zoom";
 export * from "./memory";

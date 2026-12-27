@@ -1,4 +1,5 @@
 import type { Backup } from "./backup";
+import { isFull, withRoom } from "./room";
 
 /*
  * Backups kept on this device. A TV has no folder a web page could save a file to: the "download" said "Saved" and left
@@ -41,14 +42,15 @@ export function savedCopies(store: CopyStore = device): Promise<SavedCopy[]> {
   return store.all().then((list) => list.filter((c) => c && typeof c.at === "number" && typeof c.text === "string").sort((a, b) => b.at - a.at), () => []);
 }
 
-/** Keeps [b] and lets the ones beyond the newest five go; with no room, the oldest go first, one by one. Rejects when it still does not fit. */
-export async function saveCopy(b: Backup, store: CopyStore = device): Promise<void> {
+/** Keeps [b] and lets the ones beyond the newest five go; with no room, what is downloaded again goes first ([free], room.ts), then the oldest copies, one by one. Rejects when it still does not fit. */
+export async function saveCopy(b: Backup, store: CopyStore = device, free?: (step: number) => Promise<void>): Promise<void> {
   const copy: SavedCopy = { at: b.at, text: JSON.stringify(b) };
   const old = await savedCopies(store);
+  const room = { steps: 0 };
   for (;;) {
-    try { await store.put(copy); break; } catch (e) {
+    try { await withRoom(() => store.put(copy), free, room); break; } catch (e) {
       // The last good copy is never given up for one that may not fit either.
-      if (old.length <= 1) throw e;
+      if (old.length <= 1 || !isFull(e)) throw e;
       await store.drop((old.pop() as SavedCopy).at);
     }
   }
