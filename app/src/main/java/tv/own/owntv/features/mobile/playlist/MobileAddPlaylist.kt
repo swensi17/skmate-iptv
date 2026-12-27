@@ -121,11 +121,10 @@ private fun PlaylistWays(onType: (SourceType) -> Unit, onReady: (PlaylistDraft) 
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             reading = true
-            val address = withContext(Dispatchers.IO) { companion.savePlaylistFile { context.contentResolver.openInputStream(uri) } }
-            val name = withContext(Dispatchers.IO) { playlistNameOf(fileName(context, uri)) }
+            val picked = pickedPlaylist(context, companion, uri)
             reading = false
-            problem = if (address == null) badFile else null
-            address?.let { onReady(PlaylistDraft(address = it, name = name)) }
+            problem = if (picked == null) badFile else null
+            picked?.let(onReady)
         }
     }
     // A long playlist is read for a while: something must turn meanwhile.
@@ -168,6 +167,11 @@ private fun PlaylistWays(onType: (SourceType) -> Unit, onReady: (PlaylistDraft) 
         }
     }
     problem?.let { text -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { MobileProblem(text, MobileArt.LINK) { problem = null } } }
+}
+
+/** The file as a playlist named after it, or null when it is none. */
+private suspend fun pickedPlaylist(context: Context, companion: CompanionController, uri: Uri): PlaylistDraft? = withContext(Dispatchers.IO) {
+    companion.savePlaylistFile { context.contentResolver.openInputStream(uri) }?.let { PlaylistDraft(address = it, name = playlistNameOf(fileName(context, uri))) }
 }
 
 private fun fileName(context: Context, uri: Uri): String? = runCatching {

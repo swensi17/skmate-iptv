@@ -135,11 +135,9 @@ def first():
             swipe(.5,.5,.5,.9,200) if _<5 else swipe(.5,.85,.5,.55,300)
         tap(want,4); S.clear(); S.update(BASE); S.update(strings({'en':'','ar':'-ar','de':'-de','ml':'-ml'}[lang]))
     see('welcome'); tap('@setup_add_playlist',4); see('ways')
-    tap('@mobile_playlist_link'); edit(0,'http://10.0.2.2:8000/pl.m3u'); shot('typed'); keyboard()
-    for _ in range(20):
-        if has('@setup_start_import'): break
-        time.sleep(5)
-    tap('@setup_start_import',8)
+    tap('@mobile_playlist_link'); go=next((x[2] for x in nodes() if x[0]==S['setup_start_import']),None); edit(0,'http://10.0.2.2:8000/pl.m3u'); shot('typed'); keyboard(); time.sleep(2)
+    if go and not dump(): print('дерева нет, нажатие по месту',go,flush=True); at((go[0]+go[2])/2,(go[1]+go[3])/2,8)
+    else: tap('@setup_start_import',8)
     for _ in range(3):
         if not has('@setup_start_import'): break
         tap('@setup_start_import',8,must=False)
