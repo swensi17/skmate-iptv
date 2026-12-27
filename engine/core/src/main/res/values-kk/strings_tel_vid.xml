@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_color_red">Қызыл</string>
+    <string name="tel_color_orange">Қызғылт сары</string>
+    <string name="tel_tags">Тегтер</string>
+    <string name="tel_tag_shape">Пішіні</string>
+    <string name="tel_tag_round">Дөңгелек</string>
+    <string name="tel_tag_soft">Жұмсақ бұрыштар</string>
+    <string name="tel_tag_ground">Фон</string>
+    <string name="tel_tag_fill">Толтырылған</string>
+    <string name="tel_tag_outline">Жиек</string>
+    <string name="tel_tag_chosen">Таңдалған тег түсі</string>
+    <string name="tel_tag_icons">Таңдаулы мен Тарих белгілері</string>
+    <string name="tel_tag_order">Реті мен түсі</string>
+    <string name="tel_tag_hidden">Жасырылған</string>
+    <string name="tel_group_name">Топ атауы</string>
+    <string name="tel_group_adult">Ересектер санаты (18+)</string>
+    <string name="tel_group_adult_off">Ересектер режимі қосулы кезде жасырылады</string>
+    <string name="tel_group_restore">Бастапқы күйіне қайтару</string>
+    <string name="tel_adult">Ересектер режимі</string>
+    <string name="tel_no_description">Бұл бағдарламаның сипаттамасы жоқ</string>
+</resources>

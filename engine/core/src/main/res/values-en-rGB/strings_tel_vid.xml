@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_color_red">Red</string>
+    <string name="tel_color_orange">Orange</string>
+    <string name="tel_tags">Tags</string>
+    <string name="tel_tag_shape">Shape</string>
+    <string name="tel_tag_round">Round</string>
+    <string name="tel_tag_soft">Soft corners</string>
+    <string name="tel_tag_ground">Fill</string>
+    <string name="tel_tag_fill">Filled</string>
+    <string name="tel_tag_outline">Outline</string>
+    <string name="tel_tag_chosen">Selected tag colour</string>
+    <string name="tel_tag_icons">Icons on Favourites and History</string>
+    <string name="tel_tag_order">Order and colours</string>
+    <string name="tel_tag_hidden">Hidden</string>
+    <string name="tel_group_name">Group name</string>
+    <string name="tel_group_adult">Adult group (18+)</string>
+    <string name="tel_group_adult_off">It will hide when adult mode is on</string>
+    <string name="tel_group_restore">Restore original</string>
+    <string name="tel_adult">Adult mode</string>
+    <string name="tel_no_description">This programme has no description</string>
+</resources>

@@ -79,7 +79,6 @@ import tv.own.owntv.R
 import tv.own.owntv.core.i18n.SupportedLocales
 import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.mobileAccent
-import tv.own.owntv.features.mobile.kit.wholeRow
 import tv.own.owntv.features.settings.LanguageSettingsViewModel
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.LocalMainFontFamily
@@ -268,7 +267,7 @@ private const val FLING_PX = 1500f
 private fun LanguageRow(name: String, line: String, selected: Boolean, onClick: () -> Unit) {
     val accent = mobileAccent
     Row(
-        Modifier.wholeRow().fillMaxWidth().heightIn(min = 60.dp).clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {

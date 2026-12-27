@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_color_red">Кызыл</string>
+    <string name="tel_color_orange">Кызгылт сары</string>
+    <string name="tel_tags">Тегдер</string>
+    <string name="tel_tag_shape">Формасы</string>
+    <string name="tel_tag_round">Тегерек</string>
+    <string name="tel_tag_soft">Жумшак бурчтар</string>
+    <string name="tel_tag_ground">Фон</string>
+    <string name="tel_tag_fill">Толтурулган</string>
+    <string name="tel_tag_outline">Жээк</string>
+    <string name="tel_tag_chosen">Тандалган тегдин түсү</string>
+    <string name="tel_tag_icons">Тандалмалар жана Тарых белгилери</string>
+    <string name="tel_tag_order">Тартиби жана түсү</string>
+    <string name="tel_tag_hidden">Жашырылган</string>
+    <string name="tel_group_name">Топтун аталышы</string>
+    <string name="tel_group_adult">Чоңдор категориясы (18+)</string>
+    <string name="tel_group_adult_off">Чоңдор режими күйгүзүлгөндө жашырылат</string>
+    <string name="tel_group_restore">Мурунку абалына кайтаруу</string>
+    <string name="tel_adult">Чоңдор режими</string>
+    <string name="tel_no_description">Бул берүүнүн сүрөттөмөсү жок</string>
+</resources>

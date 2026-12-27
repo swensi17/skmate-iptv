@@ -48,7 +48,7 @@ internal fun MobileField(
     last: Boolean = false,
     problem: String? = null,
 ) {
-    Column(modifier.wholeRow().fillMaxWidth().padding(vertical = 6.dp)) {
+    Column(modifier.fillMaxWidth().padding(vertical = 6.dp)) {
         Text(label, style = MobileType.Line, color = StageColors.Muted, modifier = Modifier.padding(bottom = 6.dp))
         SelectionColors {
             BasicTextField(

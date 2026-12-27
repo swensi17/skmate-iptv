@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_color_red">Rood</string>
+    <string name="tel_color_orange">Oranje</string>
+    <string name="tel_tags">Labels</string>
+    <string name="tel_tag_shape">Vorm</string>
+    <string name="tel_tag_round">Rond</string>
+    <string name="tel_tag_soft">Zachte hoeken</string>
+    <string name="tel_tag_ground">Vulling</string>
+    <string name="tel_tag_fill">Gevuld</string>
+    <string name="tel_tag_outline">Omlijnd</string>
+    <string name="tel_tag_chosen">Kleur van gekozen label</string>
+    <string name="tel_tag_icons">Pictogrammen bij Favorieten en Geschiedenis</string>
+    <string name="tel_tag_order">Volgorde en kleuren</string>
+    <string name="tel_tag_hidden">Verborgen</string>
+    <string name="tel_group_name">Groepsnaam</string>
+    <string name="tel_group_adult">Groep voor volwassenen (18+)</string>
+    <string name="tel_group_adult_off">Verborgen als de volwassenenmodus aan is</string>
+    <string name="tel_group_restore">Origineel herstellen</string>
+    <string name="tel_adult">Volwassenenmodus</string>
+    <string name="tel_no_description">Dit programma heeft geen beschrijving</string>
+</resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Recordings on a phone: the space they take and their copies in the gallery. "Gallery" is the app with photos and videos. -->
+    <string name="tel_rec_taken">Recordings: <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_lasts">Room for about <xliff:g id="time">%1$s</xliff:g></string>
+    <string name="tel_rec_full">No space to record</string>
+    <string name="tel_rec_done">Recording saved</string>
+    <string name="tel_rec_in_app">It is in Recordings</string>
+    <string name="tel_rec_to_gallery">Save to gallery</string>
+    <string name="tel_rec_silent">Save without sound</string>
+    <!-- Added to a file name in brackets. -->
+    <string name="tel_rec_silent_mark">no sound</string>
+    <string name="tel_rec_saving">Saving to gallery, <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="tel_rec_copying">Saving to gallery</string>
+    <string name="tel_rec_saved">Saved to gallery</string>
+    <string name="tel_rec_already">Already in the gallery</string>
+    <string name="tel_rec_not_listed">The gallery may not show it. File: <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_no_room">Not enough space, <xliff:g id="size">%1$s</xliff:g> needed</string>
+    <string name="tel_rec_no_access">Allow access to files to save it</string>
+    <string name="tel_rec_failed">Could not save to gallery</string>
+    <string name="tel_rec_sound_stays">The sound cannot be removed from this recording</string>
+    <string name="tel_rec_auto">New recordings to gallery</string>
+    <string name="tel_rec_auto_line">A copy goes to <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_share_failed">Could not share the recording</string>
+    <string name="tel_rec_name">Name</string>
+</resources>

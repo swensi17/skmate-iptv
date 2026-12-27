@@ -29,13 +29,11 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -94,13 +92,13 @@ private class SheetMotion(private val scope: CoroutineScope, private val feel: (
         return available
     }
 
-    suspend fun open() = shown.animateTo(1f, tween(MotionPrefs.dur(IN_MS), easing = LinearOutSlowInEasing))
+    suspend fun open() = shown.animateTo(1f, tween(MotionPrefs.partMs(MotionPrefs.Part.PAGES, IN_MS), easing = LinearOutSlowInEasing))
 
     fun close(then: () -> Unit = {}) {
         if (closing) return
         closing = true
         scope.launch {
-            shown.animateTo(0f, tween(MotionPrefs.dur(OUT_MS), easing = FastOutLinearInEasing))
+            shown.animateTo(0f, tween(MotionPrefs.partMs(MotionPrefs.Part.PAGES, OUT_MS), easing = FastOutLinearInEasing))
             onGone()
             then()
         }
@@ -108,7 +106,7 @@ private class SheetMotion(private val scope: CoroutineScope, private val feel: (
 
     suspend fun letGo(velocity: Float) {
         if (far || (pulled > 0f && velocity > FLING_PX)) close()
-        else animate(pulled, 0f, animationSpec = tween(MotionPrefs.dur(OUT_MS))) { v, _ -> pulled = v }
+        else animate(pulled, 0f, animationSpec = tween(MotionPrefs.partMs(MotionPrefs.Part.PAGES, OUT_MS))) { v, _ -> pulled = v }
     }
 
     private companion object {
@@ -177,8 +175,7 @@ internal fun MobileSheet(
                     .nestedScroll(motion).navigationBarsPadding(),
             ) {
                 SheetHandle(title)
-                // A sheet opened from a row is a window of its own, not a part of that row's list.
-                CompositionLocalProvider(LocalRowsArea provides null) { content { then -> motion.close(then) } }
+                FeltTouches { content { then -> motion.close(then) } }
             }
         }
     }

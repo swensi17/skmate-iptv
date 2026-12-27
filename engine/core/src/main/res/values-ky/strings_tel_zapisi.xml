@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="tel_rec_taken">Жазуулар: <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_lasts">Орун болжол менен <xliff:g id="time">%1$s</xliff:g> убакытка жетет</string>
+    <string name="tel_rec_full">Жазууга орун жок</string>
+    <string name="tel_rec_done">Жазуу даяр</string>
+    <string name="tel_rec_in_app">Ал Жазуулар бөлүмүндө</string>
+    <string name="tel_rec_to_gallery">Галереяга сактоо</string>
+    <string name="tel_rec_silent">Үнсүз сактоо</string>
+    <string name="tel_rec_silent_mark">үнсүз</string>
+    <string name="tel_rec_saving">Галереяга сакталууда, <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="tel_rec_copying">Галереяга сакталууда</string>
+    <string name="tel_rec_saved">Галереяга сакталды</string>
+    <string name="tel_rec_already">Галереяда мурунтан бар</string>
+    <string name="tel_rec_not_listed">Галерея аны көрсөтпөшү мүмкүн. Файл: <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_no_room">Орун аз, <xliff:g id="size">%1$s</xliff:g> керек</string>
+    <string name="tel_rec_no_access">Сактоо үчүн файлдарга уруксат бериңиз</string>
+    <string name="tel_rec_failed">Галереяга сакталган жок</string>
+    <string name="tel_rec_sound_stays">Бул жазуудан үндү алып салууга болбойт</string>
+    <string name="tel_rec_auto">Жаңы жазуулар галереяга</string>
+    <string name="tel_rec_auto_line">Көчүрмөсү <xliff:g id="folder">%1$s</xliff:g> папкасына түшөт</string>
+    <string name="tel_rec_share_failed">Жазууну бөлүшүү мүмкүн болгон жок</string>
+    <string name="tel_rec_name">Аталышы</string>
+</resources>

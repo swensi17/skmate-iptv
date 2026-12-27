@@ -2,7 +2,8 @@
 
 package tv.own.owntv.features.mobile.kit
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -35,6 +36,7 @@ import tv.own.owntv.ui.theme.StageColors
 private val LongWords = TextStyle(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph)
 
 /** One line of a list or a menu: an icon, a title with a line under it, and what stands at its end. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun MobileRow(
     title: String,
@@ -45,11 +47,13 @@ internal fun MobileRow(
     lead: (@Composable () -> Unit)? = null,
     titleColor: Color = StageColors.Text,
     touch: MobileHaptics = MobileHaptics.TICK,
+    onHold: (() -> Unit)? = null,
+    inset: Boolean = icon != null,
     end: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
-        modifier.wholeRow().fillMaxWidth().heightIn(min = 56.dp).lineAbove(if (icon != null) RowInset * 2 + IconSize else RowInset)
-            .then(if (onClick != null) Modifier.clickable(onClick = felt(touch, onClick)) else Modifier)
+        modifier.fillMaxWidth().heightIn(min = 56.dp).lineAbove(if (inset) RowInset * 2 + IconSize else RowInset)
+            .then(if (onClick != null) Modifier.combinedClickable(onLongClick = onHold, onClick = felt(touch, onClick)) else Modifier)
             .padding(horizontal = RowInset, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -96,7 +100,7 @@ internal fun MobileChevron() {
 internal fun MobileGroup(title: String) {
     Text(
         title, style = MobileType.Button, color = StageColors.Muted,
-        modifier = Modifier.wholeRow().fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 6.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 6.dp),
     )
 }
 

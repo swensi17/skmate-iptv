@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_motion">Animatsiya va tebranish</string>
+    <string name="mobile_motion_player">Pleer</string>
+    <string name="mobile_motion_pages">Sahifa va oynalar</string>
+    <string name="mobile_motion_press">Tugma va roʻyxatlar</string>
+    <string name="mobile_vibration">Teginish tebranishi</string>
+    <string name="mobile_vibration_off">Oʻchiq</string>
+    <string name="mobile_vibration_light">Yengil</string>
+    <string name="mobile_vibration_medium">Oʻrtacha</string>
+    <string name="mobile_vibration_strong">Kuchli</string>
+    <string name="mobile_bar">Pastki panel</string>
+    <string name="mobile_bar_count">3 tadan 5 tagacha tugma</string>
+    <string name="mobile_bar_labels">Belgilar ostida yozuv</string>
+</resources>

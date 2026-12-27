@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="tel_rec_taken">Nahrávky: <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_lasts">Místo asi na <xliff:g id="time">%1$s</xliff:g></string>
+    <string name="tel_rec_full">Není místo pro nahrávání</string>
+    <string name="tel_rec_done">Nahrávka uložena</string>
+    <string name="tel_rec_in_app">Najdete ji v Nahrávkách</string>
+    <string name="tel_rec_to_gallery">Uložit do galerie</string>
+    <string name="tel_rec_silent">Uložit bez zvuku</string>
+    <string name="tel_rec_silent_mark">bez zvuku</string>
+    <string name="tel_rec_saving">Ukládá se do galerie, <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="tel_rec_copying">Ukládá se do galerie</string>
+    <string name="tel_rec_saved">Uloženo do galerie</string>
+    <string name="tel_rec_already">V galerii už je</string>
+    <string name="tel_rec_not_listed">Galerie ji nemusí zobrazit. Soubor: <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_no_room">Málo místa, je potřeba <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_no_access">Pro uložení povolte přístup k souborům</string>
+    <string name="tel_rec_failed">Do galerie se nepodařilo uložit</string>
+    <string name="tel_rec_sound_stays">Z této nahrávky nelze odstranit zvuk</string>
+    <string name="tel_rec_auto">Nové nahrávky do galerie</string>
+    <string name="tel_rec_auto_line">Kopie se uloží do <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_share_failed">Nahrávku se nepodařilo sdílet</string>
+    <string name="tel_rec_name">Název</string>
+</resources>

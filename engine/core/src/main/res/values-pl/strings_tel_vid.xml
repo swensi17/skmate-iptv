@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_color_red">Czerwony</string>
+    <string name="tel_color_orange">Pomarańczowy</string>
+    <string name="tel_tags">Etykiety</string>
+    <string name="tel_tag_shape">Kształt</string>
+    <string name="tel_tag_round">Okrągły</string>
+    <string name="tel_tag_soft">Miękkie rogi</string>
+    <string name="tel_tag_ground">Wypełnienie</string>
+    <string name="tel_tag_fill">Wypełniona</string>
+    <string name="tel_tag_outline">Kontur</string>
+    <string name="tel_tag_chosen">Kolor wybranej etykiety</string>
+    <string name="tel_tag_icons">Ikony przy Ulubionych i Historii</string>
+    <string name="tel_tag_order">Kolejność i kolory</string>
+    <string name="tel_tag_hidden">Ukryta</string>
+    <string name="tel_group_name">Nazwa grupy</string>
+    <string name="tel_group_adult">Grupa dla dorosłych (18+)</string>
+    <string name="tel_group_adult_off">Ukryje się po włączeniu trybu dla dorosłych</string>
+    <string name="tel_group_restore">Przywróć oryginał</string>
+    <string name="tel_adult">Tryb dla dorosłych</string>
+    <string name="tel_no_description">Ten program nie ma opisu</string>
+</resources>

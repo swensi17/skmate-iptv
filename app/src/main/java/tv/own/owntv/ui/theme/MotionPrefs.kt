@@ -10,8 +10,12 @@ import androidx.compose.runtime.setValue
  * default; each can be made instant in Settings › Appearance. Kept here, on the device, because it is about this
  * television's taste and speed, not about the playlist.
  */
+@Suppress("TooManyFunctions")
 object MotionPrefs {
     enum class Speed(val factor: Float) { FAST(0.6f), NORMAL(1f), SLOW(1.5f) }
+
+    /** What moves on a phone, each with a switch of its own. The names are stored: add, never rename. */
+    enum class Part { PLAYER, PAGES, PRESS, FAVOURITE }
 
     /** The Settings › Animations switch: when Off nothing moves. Set from the app root, never stored here. */
     var animationsOn by mutableStateOf(true)
@@ -39,10 +43,14 @@ object MotionPrefs {
     var speed by mutableStateOf(Speed.NORMAL)
         private set
 
+    /** The phone's parts that stand still; none by default. */
+    private var still by mutableStateOf(emptySet<Part>())
+
     private var prefs: android.content.SharedPreferences? = null
 
     fun init(context: Context) {
         val p = context.getSharedPreferences(FILE, Context.MODE_PRIVATE).also { prefs = it }
+        still = Part.entries.filterTo(mutableSetOf()) { !p.getBoolean(KEY_PART + it.name, true) }
         speed = Speed.entries.getOrElse(p.getInt(KEY_SPEED, Speed.NORMAL.ordinal)) { Speed.NORMAL }
         auto = p.getBoolean(KEY_AUTO, true)
         // A weak box starts without animations; so does one that struggled last time. Both are tried again later.
@@ -104,7 +112,24 @@ object MotionPrefs {
         return am.isLowRamDevice || mem.totalMem < WEAK_RAM_BYTES || Runtime.getRuntime().availableProcessors() <= 2
     }
 
-    fun nextSpeed() { speed = Speed.entries[(speed.ordinal + 1) % Speed.entries.size]; prefs?.edit()?.putInt(KEY_SPEED, speed.ordinal)?.apply() }
+    fun nextSpeed() = pickSpeed(Speed.entries[(speed.ordinal + 1) % Speed.entries.size])
+
+    fun pickSpeed(value: Speed) {
+        speed = value
+        prefs?.edit()?.putInt(KEY_SPEED, value.ordinal)?.apply()
+    }
+
+    fun isOn(part: Part): Boolean = part !in still
+
+    fun turn(part: Part, on: Boolean) {
+        still = if (on) still - part else still + part
+        prefs?.edit()?.putBoolean(KEY_PART + part.name, on)?.apply()
+    }
+
+    /** Time of a phone's motion: it only moves or fades layers, see [layerMs]. 0 where the viewer wants none. */
+    fun partMs(part: Part, baseMs: Int): Int = if (isOn(part)) layerMs(baseMs) else 0
+
+    fun moves(part: Part): Boolean = partMs(part, baseMs = 1000) > 0
 
     /** [baseMs] at the chosen speed. */
     fun ms(baseMs: Int): Int = (baseMs * speed.factor).toInt()
@@ -133,6 +158,7 @@ object MotionPrefs {
     private const val FILE = "motion"
     private const val KEY_SPEED = "speed"
     private const val KEY_AUTO = "auto"
+    private const val KEY_PART = "phone_"
     private const val KEY_LEARNED_SLOW = "learned_slow"
     private const val STARTUP_GRACE_MS = 6_000L
 

@@ -4,7 +4,6 @@ package tv.own.owntv.features.mobile.player
 
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +32,7 @@ internal class PlayerState(
     private val playback: MobilePlayback,
     private val screen: ScreenControl,
     private val feel: (MobileHaptics) -> Unit,
+    private val motion: PlayerMotion,
 ) : PlayerTouchTarget {
     var controls by mutableStateOf(true)
         private set
@@ -58,10 +58,8 @@ internal class PlayerState(
 
     override var onAir by mutableStateOf(false)
 
-    /** How far down a finger holds the player on the way to putting it away, in pixels. */
-    var pull by mutableFloatStateOf(0f)
-    var pulling by mutableStateOf(false)
-        private set
+    /** How far down the player already was when a finger took it, in pixels. */
+    private var startPull = 0f
 
     private var startLevel = 0f
     private var startMs by mutableLongStateOf(0L)
@@ -118,7 +116,7 @@ internal class PlayerState(
             PlayerAction.CHANNELS -> if (canZap && full) channels = true else showControls(!controls)
             PlayerAction.PREVIOUS -> toNeighbour(-1)
             PlayerAction.NEXT -> toNeighbour(1)
-            PlayerAction.PAUSE -> engine.togglePlayPause()
+            PlayerAction.PAUSE -> playback.togglePause(engine)
             PlayerAction.BACK -> step(-1)
             PlayerAction.FORWARD -> step(1)
             PlayerAction.GUIDE -> playback.models.live.previewChannel.value?.takeIf { canZap }?.let(playback::programmeOf)
@@ -160,7 +158,10 @@ internal class PlayerState(
         when (drag) {
             PlayerDrag.BRIGHTNESS -> startLevel = screen.brightness
             PlayerDrag.VOLUME -> startLevel = screen.volume
-            PlayerDrag.MINIMISE -> pulling = true
+            PlayerDrag.MINIMISE -> {
+                motion.grab()
+                startPull = motion.pull
+            }
             else -> startMs = engine.position.value
         }
     }
@@ -189,7 +190,7 @@ internal class PlayerState(
             PlayerDrag.CHANNEL -> toChannel(PlayerGestures.channelStep(moved.y, height))
             PlayerDrag.SIDEWAYS -> aside(PlayerGestures.swiped(moved.x, width))
             PlayerDrag.MINIMISE -> {
-                pull = moved.y.coerceAtLeast(0f)
+                motion.pull = (startPull + moved.y).coerceAtLeast(0f)
                 notch(if (PlayerGestures.minimises(moved.y, height)) 1 else 0, MobileHaptics.PRESS)
             }
             PlayerDrag.EXPAND -> notch(if (PlayerGestures.expands(moved.y, height)) 1 else 0, MobileHaptics.PRESS)
@@ -232,13 +233,8 @@ internal class PlayerState(
             }
             PlayerDrag.CHANNEL -> zap(PlayerGestures.channelStep(moved.y, height))
             PlayerDrag.SIDEWAYS -> PlayerGestures.swiped(moved.x, width)?.let { perform(told(it)) }
-            PlayerDrag.MINIMISE -> {
-                pulling = false
-                if (PlayerGestures.minimises(moved.y, height)) {
-                    pull = 0f
-                    putAway()
-                }
-            }
+            // The rest of the way goes on from where the finger left it.
+            PlayerDrag.MINIMISE -> if (PlayerGestures.minimises(moved.y, height)) putAway() else motion.release()
             PlayerDrag.EXPAND -> if (PlayerGestures.expands(moved.y, height)) playback.expanded = true
             else -> Unit
         }
@@ -248,12 +244,6 @@ internal class PlayerState(
     /** From the whole screen back to where it was opened, or out of the way. */
     fun putAway() {
         if (playback.expanded) playback.expanded = false else playback.minimise()
-    }
-
-    /** The picture was moved elsewhere: whatever held it does not any more. */
-    fun dropped() {
-        pulling = false
-        pull = 0f
     }
 
     override fun pinch(fills: Boolean) {

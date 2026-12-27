@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_motion">Аниматсия ва ларзиш</string>
+    <string name="mobile_motion_player">Плеер</string>
+    <string name="mobile_motion_pages">Саҳифаҳо ва равзанаҳо</string>
+    <string name="mobile_motion_press">Тугмаҳо ва рӯйхатҳо</string>
+    <string name="mobile_vibration">Ларзиши ламс</string>
+    <string name="mobile_vibration_off">Хомӯш</string>
+    <string name="mobile_vibration_light">Сабук</string>
+    <string name="mobile_vibration_medium">Миёна</string>
+    <string name="mobile_vibration_strong">Сахт</string>
+    <string name="mobile_bar">Панели поён</string>
+    <string name="mobile_bar_count">Аз 3 то 5 тугма</string>
+    <string name="mobile_bar_labels">Навиштаҷот зери нишонаҳо</string>
+</resources>

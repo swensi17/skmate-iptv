@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_motion">الحركات والاهتزاز</string>
+    <string name="mobile_motion_player">المشغّل</string>
+    <string name="mobile_motion_pages">الصفحات والنوافذ</string>
+    <string name="mobile_motion_press">الأزرار والقوائم</string>
+    <string name="mobile_vibration">الاهتزاز عند اللمس</string>
+    <string name="mobile_vibration_off">متوقف</string>
+    <string name="mobile_vibration_light">خفيف</string>
+    <string name="mobile_vibration_medium">متوسط</string>
+    <string name="mobile_vibration_strong">قوي</string>
+    <string name="mobile_bar">الشريط السفلي</string>
+    <string name="mobile_bar_count">من 3 إلى 5 أزرار</string>
+    <string name="mobile_bar_labels">أسماء تحت الأيقونات</string>
+</resources>

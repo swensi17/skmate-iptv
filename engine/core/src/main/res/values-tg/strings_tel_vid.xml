@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_color_red">Сурх</string>
+    <string name="tel_color_orange">Норанҷӣ</string>
+    <string name="tel_tags">Тегҳо</string>
+    <string name="tel_tag_shape">Шакл</string>
+    <string name="tel_tag_round">Мудаввар</string>
+    <string name="tel_tag_soft">Кунҷҳои нарм</string>
+    <string name="tel_tag_ground">Замина</string>
+    <string name="tel_tag_fill">Пуркардашуда</string>
+    <string name="tel_tag_outline">Ҳошия</string>
+    <string name="tel_tag_chosen">Ранги теги интихобшуда</string>
+    <string name="tel_tag_icons">Нишонаҳои Дӯстдоштаҳо ва Таърих</string>
+    <string name="tel_tag_order">Тартиб ва ранг</string>
+    <string name="tel_tag_hidden">Пинҳон</string>
+    <string name="tel_group_name">Номи гурӯҳ</string>
+    <string name="tel_group_adult">Гурӯҳи калонсолон (18+)</string>
+    <string name="tel_group_adult_off">Вақте реҷаи калонсолон фаъол аст, пинҳон мешавад</string>
+    <string name="tel_group_restore">Ба ҳолати аввала баргардондан</string>
+    <string name="tel_adult">Реҷаи калонсолон</string>
+    <string name="tel_no_description">Ин барнома тавсиф надорад</string>
+</resources>

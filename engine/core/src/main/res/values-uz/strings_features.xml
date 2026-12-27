@@ -1,0 +1,656 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="profiles_pin">PIN</string>
+    <string name="profiles_new">Yangi profil</string>
+    <string name="profiles_edit">Profilni oʻzgartirish</string>
+    <string name="profiles_name">Ism</string>
+    <string name="profiles_name_hint">Masalan, Aleks</string>
+    <string name="profiles_avatar">AVATAR</string>
+    <string name="profiles_avatar_own_picture">Oʻz rasmingiz</string>
+    <string name="profiles_avatar_own_picture_sub">Avatar oʻrniga foto: shu televizordan yoki telefondan.</string>
+    <string name="profiles_kids">Bolalar profili</string>
+    <string name="profiles_kids_description">Sodda va xavfsiz koʻrish</string>
+    <string name="profiles_remove_pin">PIN qulfini olib tashlash</string>
+    <string name="profiles_no_pin">Bu profil PIN soʻramay ochiladi</string>
+    <string name="profiles_change_pin">PIN ni oʻzgartirish (boʻsh = joriysi qoladi)</string>
+    <string name="profiles_optional_pin">PIN (ixtiyoriy)</string>
+    <string name="profiles_pin_digits">4-6 raqam</string>
+    <string name="profiles_pin_placeholder">····</string>
+    <string name="profiles_name_taken">Bu nom band, boshqa nom tanlang.</string>
+    <string name="profiles_create">Yaratish</string>
+    <string name="profiles_save">Saqlash</string>
+    <string name="profiles_gate_title">Kim koʻryapti?</string>
+    <string name="profiles_gate_subtitle">Har bir profilning oʻz sevimlilari va tarixi bor</string>
+    <string name="profiles_wrong_pin">PIN notoʻgʻri, qayta urinib koʻring</string>
+    <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g>, PIN kiriting</string>
+    <string name="profiles_kids_badge">BOLALAR</string>
+    <string name="profiles_add">Profil qoʻshish</string>
+    <string name="profiles_title">Profillar</string>
+    <string name="profiles_delete_title">“<xliff:g id="name">%1$s</xliff:g>” oʻchirilsinmi?</string>
+    <string name="profiles_delete_message">Bu profil, uning sevimlilari va tarixi oʻchiriladi. Manbalar saqlanadi.</string>
+    <string name="profiles_kids_tag">Bolalar uchun</string>
+    <string name="profiles_locked_tag">PIN bilan qulflangan</string>
+    <string name="search_title">Qidiruv</string>
+    <string name="search_continue">Koʻrishni davom ettirish</string>
+    <string name="search_unwatched">Koʻrilmagan</string>
+    <string name="search_recent">Yaqindagi qidiruvlar</string>
+    <string name="search_nothing_in_list"><xliff:g id="list">%1$s</xliff:g> da hozircha hech narsa yoʻq.</string>
+    <string name="search_clear">Tozalash</string>
+    <string name="search_jump_to">Oʻtish</string>
+    <string name="search_open_series">Serialni ochish</string>
+    <string name="search_movie">Film</string>
+    <string name="search_series">Serial</string>
+    <string name="search_channels">Kanallar</string>
+    <string name="search_on_tv">Koʻrsatuvlar</string>
+    <string name="search_go_to_channel">Kanalga</string>
+    <string name="search_go_to_movie">Filmga</string>
+    <string name="search_clear_recent">Yaqindagi qidiruvlarni tozalash</string>
+    <string name="search_field_hint">Kanal, koʻrsatuv yoki film</string>
+    <string name="search_in_progress">Kanal, koʻrsatuv, film va seriallar qidirilmoqda…</string>
+    <string name="sports_board_search">Koʻrsatuv va kanallar boʻyicha qidiruv</string>
+    <string name="sports_board_all_countries">Barcha davlatlar</string>
+    <string name="sports_board_sort_time">Boshlanish vaqti boʻyicha</string>
+    <string name="sports_board_sort_title">Nomi boʻyicha A-Z</string>
+    <string name="sports_board_sort_channel">Kanal boʻyicha A-Z</string>
+    <string name="sports_board_looking">Kanallaringizda sport qidirilmoqda…</string>
+    <string name="sports_board_nothing_filtered">Bu filtrlar boʻyicha hech narsa yoʻq.</string>
+    <string name="sports_board_sort_relevance">Moslik boʻyicha</string>
+    <string name="sports_board_more">Yana</string>
+    <string name="sports_board_country_title">Davlat</string>
+    <string name="sports_board_sort_title_menu">Saralash</string>
+    <string name="search_caption_channels">Kanallar boʻyicha qidiruv</string>
+    <string name="search_caption_programs">Qidiruv</string>
+    <string name="search_caption_guide">Teledastur boʻyicha qidiruv</string>
+    <string name="search_caption_movies">Filmlar boʻyicha qidiruv</string>
+    <string name="search_caption_series">Seriallar boʻyicha qidiruv</string>
+    <string name="search_caption_layout">Istalgan tartibda</string>
+    <string name="search_card_title">Pleylistlaringizdan hammasini toping</string>
+    <string name="search_card_body">Koʻrsatilayotgan barcha pleylistlardagi kanal, film va seriallar. Natijani tanlasangiz, darhol unga oʻtasiz, u yerda koʻrish yoki parametrlarini ochish mumkin. Hozir yoki bugun keyinroq boʻladigan koʻrsatuvlar ham nomi boʻyicha topiladi.</string>
+    <string name="search_nothing_found">“<xliff:g id="query">%1$s</xliff:g>” boʻyicha hech narsa topilmadi</string>
+    <string name="search_nothing_found_body">Qidiruv koʻrsatilayotgan pleylistlardagi kanal, film va serial nomlari boʻyicha ishlaydi. Yashirin toifalar qaralmaydi. Koʻrsatuvlar yuklangan teledasturdan nomi boʻyicha qidiriladi.</string>
+    <string name="search_query_quoted">“<xliff:g id="query">%1$s</xliff:g>”</string>
+    <plurals name="search_result_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ta natija</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ta natija</item>
+    </plurals>
+    <plurals name="search_all_channels">
+        <item quantity="one">Barcha <xliff:g id="count">%1$d</xliff:g> ta kanal</item>
+        <item quantity="other">Barcha <xliff:g id="count">%1$d</xliff:g> ta kanal</item>
+    </plurals>
+    <string name="profiles_default_name">Profil</string>
+    <string name="launcher_recent_live_title">Yaqindagi efirlar</string>
+    <string name="launcher_recent_live_description">Yaqinda jonli efirda koʻrilgan kanallar</string>
+    <string name="launcher_movie_type">Film</string>
+    <string name="launcher_episode_number"><xliff:g id="episode">%1$d</xliff:g>-qism</string>
+    <string name="home_no_preview">Hozircha boʻsh.</string>
+    <string name="home_no_rows">Bosh sahifadagi barcha qatorlar yashirilgan.</string>
+    <string name="home_enable_rows">Qatorlarni “Sozlamalar” → “Bosh sahifa” boʻlimida yoqing.</string>
+    <string name="home_start_watching">Koʻrishni boshlang, faolligingiz shu yerda chiqadi.</string>
+    <string name="home_continue_empty">Koʻrish tarixi paydo boʻlgach, davom ettirish uchun kontent shu yerda chiqadi.</string>
+    <string name="home_last_watched_now">Oxirgi koʻrish: hozirgina</string>
+    <plurals name="home_last_watched_minutes">
+        <item quantity="one">Oxirgi koʻrish: <xliff:g id="count">%1$d</xliff:g> daqiqa oldin</item>
+        <item quantity="other">Oxirgi koʻrish: <xliff:g id="count">%1$d</xliff:g> daqiqa oldin</item>
+    </plurals>
+    <plurals name="home_last_watched_hours">
+        <item quantity="one">Oxirgi koʻrish: <xliff:g id="count">%1$d</xliff:g> soat oldin</item>
+        <item quantity="other">Oxirgi koʻrish: <xliff:g id="count">%1$d</xliff:g> soat oldin</item>
+    </plurals>
+    <plurals name="home_last_watched_days">
+        <item quantity="one">Oxirgi koʻrish: <xliff:g id="count">%1$d</xliff:g> kun oldin</item>
+        <item quantity="other">Oxirgi koʻrish: <xliff:g id="count">%1$d</xliff:g> kun oldin</item>
+    </plurals>
+    <string name="home_row_cards">Kartalar</string>
+    <string name="home_row_keep_watching">Koʻrishni davom ettirish</string>
+    <string name="home_row_continue_movies">Filmlarni davom ettirish</string>
+    <string name="home_row_continue_series">Seriallarni davom ettirish</string>
+    <string name="home_row_recent_channels">Yaqindagi kanallar</string>
+    <string name="home_row_favorite_channels">Sevimli kanallar</string>
+    <string name="home_row_favorite_movies">Sevimli filmlar</string>
+    <string name="home_row_favorite_series">Sevimli seriallar</string>
+    <string name="home_row_on_now">Hozir efirda</string>
+    <string name="home_row_hero_description">Ekran tepasidagi katta oldindan koʻrish qatori</string>
+    <string name="home_row_continue_movies_description">Toʻxtagan joyi saqlangan filmlar</string>
+    <string name="home_row_continue_series_description">Davom ettirish mumkin boʻlgan yoki keyingi qismlar</string>
+    <string name="home_row_recent_description">Yaqinda koʻrgan jonli efir kanallaringiz</string>
+    <string name="home_row_favorite_description">Sevimli jonli efir kanallaringiz</string>
+    <string name="home_row_favorite_movies_description">Sevimli filmlaringiz</string>
+    <string name="home_row_favorite_series_description">Sevimli seriallaringiz</string>
+    <string name="update_title">Ilovani yangilash</string>
+    <string name="update_checking">Yangilanish tekshirilmoqda…</string>
+    <string name="update_whats_new">Nima yangilik</string>
+    <string name="update_downloading">Yangilanish yuklanmoqda… <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="update_available">Yangilanish bor</string>
+    <string name="update_latest">Sizda eng soʻnggi versiya (v<xliff:g id="version">%1$s</xliff:g>).</string>
+    <string name="update_available_version"><xliff:g id="available">%1$s</xliff:g> versiyasi chiqdi, sizda <xliff:g id="current">%2$s</xliff:g>.</string>
+    <string name="update_installer">Yuklab boʻlingach, tizim oʻrnatuvchisi ochiladi.</string>
+    <string name="update_later">Keyinroq</string>
+    <string name="update_now">Hozir yangilash</string>
+    <string name="update_try_again">Yana urinib koʻrish</string>
+    <string name="update_failed_check">Yangilanishni tekshirib boʻlmadi</string>
+    <string name="update_server_busy">Yangilash serveri band, keyinroq urinib koʻring</string>
+    <string name="update_no_compatible_apk">Relizda bu qurilma uchun yangilash paketi topilmadi.</string>
+    <string name="update_invalid_release_response">Yangilash serveri notoʻgʻri maʼlumot yubordi</string>
+    <string name="update_failed_download">Yangilanish yuklanmadi, internetni tekshiring</string>
+    <string name="update_empty_download">Yangilash serveri boʻsh APK fayl qaytardi.</string>
+    <string name="update_install_failed">Oʻrnatuvchi faylni ochmadi</string>
+    <string name="update_not_enough_space">Yangilash uchun joy yetarli emas. Taxminan <xliff:g id="size">%1$s</xliff:g> joy boʻshating va qayta urining.</string>
+    <string name="update_damaged_download">Yangilanish toʻliq yuklanmadi. Ulanishni tekshirib, qayta urining.</string>
+    <string name="update_install_rejected">Tizim oʻrnatuvchisi yangilanishni rad etdi: <xliff:g id="reason">%1$s</xliff:g></string>
+    <string name="update_ready"><xliff:g id="available">%1$s</xliff:g> versiyasi oʻrnatishga tayyor, sizda <xliff:g id="current">%2$s</xliff:g>.</string>
+    <string name="update_install">Oʻrnatish</string>
+    <string name="update_downloaded">Yangilanish yuklab olindi</string>
+    <string name="update_background">Fonda yuklanmoqda: koʻrishda davom eting, tayyor boʻlgach aytamiz.</string>
+    <string name="update_conflict">Bu yangilanish oʻrnatilgan ilovaga mos emas (imzo boshqa yoki yigʻma eskiroq). Uni reliz sahifasidan oʻrnating.</string>
+    <string name="recovery_title">SkMate IPTV maʼlumotlar bazasini ocha olmadi</string>
+    <string name="recovery_data_safe_full">Profillar, pleylistlar, sevimlilar va tarix OʻCHIRILMAGAN: maʼlumotlar bazasini yangilashda xatolik boʻldi, maʼlumotlar hali ham shu qurilmada.\n\nMuammoni bartaraf etishimiz uchun bu haqda xabar bering va quyidagi matnni ilova qiling.</string>
+    <string name="recovery_retry">Yana urinib koʻrish</string>
+    <string name="recovery_backup_hint">Zaxira nusxa faylingiz boʻlsa, ilova maʼlumotlarini tozalab, keyin tiklash mumkin. Tozalashda bu qurilmada saqlangan hamma narsa oʻchadi.</string>
+    <string name="recovery_confirm_reset">Tasdiqlash: ilovaning barcha maʼlumotlarini oʻchirish</string>
+    <string name="recovery_reset">Ilova maʼlumotlarini tozalash (oxirgi chora)</string>
+    <string name="home_row_now_trending">Hozir trendda</string>
+    <string name="home_row_trending_description">TMDB trendlari provayder katalogidagi film yoki seriallarga mos kelsagina 4-10 ta nom koʻrsatadi.</string>
+    <string name="home_trending_style">Trendlar koʻrinishi</string>
+    <string name="home_trending_style_hero">Batafsil karta</string>
+    <string name="home_trending_style_posters">Faqat posterlar</string>
+    <string name="home_trending_rank">Trendda №<xliff:g id="rank">%1$d</xliff:g> · <xliff:g id="section">%2$s</xliff:g></string>
+    <string name="home_trending_in_playlist">PLEYLISTINGIZDA</string>
+    <string name="home_trending_style_full_bleed">Toʻliq ekran</string>
+    <string name="home_duration_hours_minutes"><xliff:g id="hours">%1$d</xliff:g> soat <xliff:g id="minutes">%2$02d</xliff:g> daq</string>
+    <string name="home_time_left"><xliff:g id="duration">%1$s</xliff:g> qoldi</string>
+    <string name="settings_trending_status_off">“Hozir trendda” boʻlimi oʻchirilgan.</string>
+    <string name="settings_trending_status_building">“Hozir trendda” boʻlimi provayder bilan sinxronlashdan keyin tuziladi.</string>
+    <string name="settings_trending_status_metadata_disabled">“Hozir trendda” uchun TMDB metamaʼlumotlari kerak. “Faqat TMDB” yoki “Provayder + TMDB” ni tanlang.</string>
+    <string name="settings_trending_status_no_vod">“Hozir trendda” yashirin, chunki bu provayderda film yoki seriallar yoqilmagan.</string>
+    <string name="settings_trending_status_no_matches">“Hozir trendda” yashirin, chunki provayder nomlari trendlarga mos kelmadi.</string>
+    <string name="settings_trending_status_failed">Trendlar yangilanmadi</string>
+    <string name="settings_trending_status_waiting">“Hozir trendda” boʻlimini tuzish uchun provayder bilan sinxronlashni yakunlang.</string>
+    <plurals name="settings_trending_status_below_threshold">
+        <item quantity="one">“Hozir trendda” yashirin, chunki provayderning faqat <xliff:g id="count">%1$d</xliff:g> ta nomi mos keldi. Kamida 4 ta kerak.</item>
+        <item quantity="other">“Hozir trendda” yashirin, chunki provayderning faqat <xliff:g id="count">%1$d</xliff:g> ta nomi mos keldi. Kamida 4 ta kerak.</item>
+    </plurals>
+    <plurals name="settings_trending_status_showing">
+        <item quantity="one">“Hozir trendda” boʻlimida <xliff:g id="count">%1$d</xliff:g> ta mos nom koʻrsatilgan.</item>
+        <item quantity="other">“Hozir trendda” boʻlimida <xliff:g id="count">%1$d</xliff:g> ta mos nom koʻrsatilgan.</item>
+    </plurals>
+    <plurals name="settings_trending_status_showing_refresh_failed">
+        <item quantity="one">“Hozir trendda” boʻlimida oxirgi muvaffaqiyatli yangilanishdan <xliff:g id="count">%1$d</xliff:g> ta nom koʻrsatilgan.</item>
+        <item quantity="other">“Hozir trendda” boʻlimida oxirgi muvaffaqiyatli yangilanishdan <xliff:g id="count">%1$d</xliff:g> ta nom koʻrsatilgan.</item>
+    </plurals>
+    <string name="home_trending_movie">Film</string>
+    <string name="home_trending_series">Serial</string>
+    <string name="home_trending_provider_match">Provayderda moslik</string>
+    <string name="home_trending_why_label">NEGA BU KOʻRSATILMOQDA</string>
+    <string name="home_trending_reason_title">TMDB reytingidagi oʻrni: №<xliff:g id="rank">%1$d</xliff:g> <xliff:g id="media_type">%2$s</xliff:g> + provayderda moslik</string>
+    <string name="home_trending_reason_preferred">Provayderning tanlangan <xliff:g id="language">%1$s</xliff:g> tilidagi versiyasi boshqa tillardagidan ustun.</string>
+    <string name="home_trending_reason_english">Provayderda <xliff:g id="language">%1$s</xliff:g> tilidagi mos versiya topilmadi, shuning uchun inglizchasi tanlandi.</string>
+    <string name="home_trending_reason_untagged"><xliff:g id="language">%1$s</xliff:g> yoki ingliz tili belgisi topilmadi, shuning uchun provayderning til belgisi yoʻq versiyasi tanlandi.</string>
+    <string name="home_trending_reason_other">Afzal tildagi va inglizcha versiyalar yoʻqligi uchun koʻrish mumkin boʻlgan eng mos versiya tanlandi.</string>
+    <plurals name="home_trending_seasons">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ta fasl</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ta fasl</item>
+    </plurals>
+    <string name="home_trending_play">Koʻrish</string>
+    <string name="home_trending_open_episodes">Qismlarni ochish</string>
+    <string name="home_trending_trailer">Treyler</string>
+    <string name="home_trending_more_details">Batafsil</string>
+    <string name="home_trending_all_versions">Barcha versiyalar</string>
+    <string name="home_trending_why_menu">Nega bu film yoki serial shu yerda</string>
+    <string name="home_trending_pause">Pauza</string>
+    <string name="home_trending_unavailable">Bu versiya endi mavjud emas</string>
+    <string name="recording_notification_title">Yozilmoqda</string>
+    <string name="recording_failed_no_space">Yozuv toʻxtatildi, boʻsh joy yoʻq</string>
+    <string name="recording_failed_no_connection">Provayderda boʻsh ulanish yoʻq</string>
+    <string name="recording_failed_clash">Ulanishni boshqa yozuv band qilgan edi</string>
+    <string name="recording_failed_network">Aloqa uzildi</string>
+    <string name="recording_failed_unavailable">Kanalni ijro etib boʻlmadi</string>
+    <string name="recording_failed_channel_gone">Bu kanal endi pleylistingizda yoʻq</string>
+    <string name="recording_failed_unknown">Yozib olinmadi</string>
+    <string name="recording_title">Yozuvlar</string>
+    <string name="recording_empty">Hozircha yozuv yoʻq. Teledasturdagi koʻrsatuvda “Yozib olish” ni bosing yoki kanalni bosib turib, yozib oling yoxud vaqtini rejalang.</string>
+    <string name="recording_group_now">Hozir yozilmoqda</string>
+    <string name="recording_group_scheduled">Rejalangan</string>
+    <string name="recording_group_completed">Yozib olingan</string>
+    <string name="recording_group_failed">Bajarilmadi</string>
+    <string name="recording_group_missed">Oʻtkazilgan</string>
+    <string name="recording_group_earlier">Avval yuklab olingan</string>
+    <string name="recording_earlier_unfinished">Toʻliq yuklanmagan</string>
+    <string name="recording_record">Yozib olish</string>
+    <string name="recording_stop">Yozuvni toʻxtatish</string>
+    <string name="recording_record_series">Har bir namoyishni yozish</string>
+    <string name="recording_stop_series">Har bir namoyishni yozmaslik</string>
+    <string name="recording_from_archive">Arxivdan yozib olish</string>
+    <string name="recording_schedule">Yozuvni rejalash…</string>
+    <string name="recording_schedule_hint">Kun, boshlanish va tugash vaqtini tanlang. Kanalda teledastur boʻlmasa ham yoziladi.</string>
+    <string name="recording_schedule_start">Boshlanishi</string>
+    <string name="recording_schedule_end">Tugashi</string>
+    <string name="recording_schedule_next_day">keyingi kun</string>
+    <string name="recording_schedule_past">Bu vaqt oʻtib ketgan</string>
+    <string name="recording_scheduled_for"><xliff:g id="time">%1$s</xliff:g> yoziladi</string>
+    <string name="recording_badge">REC</string>
+    <string name="recording_pill_line">Yozilmoqda: <xliff:g id="title">%1$s</xliff:g></string>
+    <string name="recording_clash_with"><xliff:g id="programme">%1$s</xliff:g> bilan ustma-ust tushadi</string>
+    <string name="recording_settings_group">Yozuv</string>
+    <string name="settings_recording_reserve">Koʻrish uchun bitta ulanishni boʻsh qoldirish</string>
+    <string name="settings_recordings_description">Nima yozilgan, yozilmoqda va rejalangan</string>
+    <string name="settings_recording_reserve_description">Yozuvlar provayderning bitta ulanishini boʻsh qoldiradi, shunda doim koʻrish mumkin. Hammasida yozish uchun oʻchiring.</string>
+    <string name="settings_recording_pre_roll">Ertaroq boshlash</string>
+    <string name="settings_recording_pre_roll_description">Teledastur oldinda boʻlsa, koʻrsatuv boshi yoʻqolmasligi uchun belgilangan vaqtdan shuncha oldin boshlash.</string>
+    <string name="settings_recording_post_roll">Tugagach davom etish</string>
+    <string name="settings_recording_post_roll_description">Choʻzilgan koʻrsatuv uzilib qolmasligi uchun belgilangan tugash vaqtidan keyin shuncha davom etish.</string>
+    <string name="settings_recording_timers_inexact">Bu qurilma SkMate IPTV ga aniq budilnik qoʻyishga ruxsat bermaydi, yozuv bir necha daqiqa kech boshlanishi mumkin. Buni qoplash uchun yozuvlar ertaroq boshlanadi.</string>
+    <plurals name="recording_minutes">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> daqiqa</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> daqiqa</item>
+    </plurals>
+    <string name="recording_failed_encrypted">Bu kanal shifrlangan, yozib boʻlmaydi</string>
+    <string name="recording_failed_drm">Kanal himoyalangan, yozib boʻlmaydi</string>
+    <string name="recording_failed_metered">Mobil internet orqali yozilmadi</string>
+    <string name="recording_card_empty_title">Hozircha yozuv yoʻq</string>
+    <string name="recording_card_body">Teledasturdan koʻrsatuvni tanlab, “Yozib olish” ni bosing yoki kanalni bosib turib, vaqtini rejalang. Boshqa narsa koʻrayotgan boʻlsangiz ham, yozuv shu yerda paydo boʻladi.</string>
+    <string name="recording_open_guide">Teledasturni ochish</string>
+    <plurals name="recording_card_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ta yozuv</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ta yozuv</item>
+    </plurals>
+    <string name="settings_recording_mobile_data">Mobil internet orqali yozish</string>
+    <string name="settings_record_watching">Koʻrayotganimni yozish</string>
+    <string name="settings_record_watching_description">Pleyerga koʻrayotgan kanalingizni saqlaydigan yozish tugmasini qoʻshadi. Kanal alohida yuklanadi, shuning uchun yozuv paytida provayderning bitta ulanishi band boʻladi va kanal almashsa yoki pleyerdan chiqilsa ham yozuv davom etadi.</string>
+    <string name="settings_record_watching_warning_title">Faqat bitta ulanish</string>
+    <string name="settings_record_watching_warning_description">Yozuv kanalni ikkinchi marta yuklaydi, shuning uchun provayderning yana bitta ulanishini egallaydi. Faqat bittasiga ruxsat berilgan akkauntda koʻrish paytida yozish rad etiladi. Boshlangach oʻzi davom etadi: kanalni almashtiring, pleyerdan chiqing, u koʻrsatuv tugaguncha yoki “Yozuvlar” da toʻxtatguningizcha yozadi.</string>
+    <string name="settings_record_watching_keep_off">Oʻchiq qoldirish</string>
+    <string name="settings_record_watching_turn_on">Yoqish</string>
+    <string name="player_recording_conflict">Provayderingiz bir vaqtda faqat bitta oqimga ruxsat beradi, uni yozuv band qilgan.</string>
+    <string name="player_keep_watching_stop_recording">Koʻrishni davom ettirish (yozuv toʻxtaydi)</string>
+    <string name="sports_channel_goal_alerts">Gol haqida xabarlar</string>
+    <string name="sports_channel_live_match">Jonli oʻyin</string>
+    <string name="sports_channel_match_reminders">Oʻyin eslatmalari</string>
+    <string name="sports_score_line"><xliff:g id="home">%1$s</xliff:g> <xliff:g id="home_score">%2$s</xliff:g>–<xliff:g id="away_score">%3$s</xliff:g> <xliff:g id="away">%4$s</xliff:g></string>
+    <string name="sports_pair"><xliff:g id="home">%1$s</xliff:g> – <xliff:g id="away">%2$s</xliff:g></string>
+    <string name="sports_alert_goal">⚽ Gol! <xliff:g id="score">%1$s</xliff:g></string>
+    <string name="sports_alert_wicket">Uiket! <xliff:g id="score">%1$s</xliff:g></string>
+    <string name="sports_alert_red_card">Qizil kartochka · <xliff:g id="score">%1$s</xliff:g></string>
+    <string name="sports_alert_half_time">Tanaffus · <xliff:g id="score">%1$s</xliff:g></string>
+    <string name="sports_alert_full_time">Oʻyin tugadi · <xliff:g id="score">%1$s</xliff:g></string>
+    <string name="sports_alert_kickoff">Oʻyin boshlandi · <xliff:g id="match">%1$s</xliff:g></string>
+    <string name="sports_alert_postponed">Koʻchirildi · <xliff:g id="match">%1$s</xliff:g></string>
+    <string name="sports_alert_cancelled">Bekor qilindi · <xliff:g id="match">%1$s</xliff:g></string>
+    <string name="sports_alert_corrected">Hisob tuzatildi · <xliff:g id="score">%1$s</xliff:g></string>
+    <string name="sports_alert_detail"><xliff:g id="what">%1$s</xliff:g> · <xliff:g id="competition">%2$s</xliff:g></string>
+    <plurals name="sports_reminder_title">
+        <item quantity="one"><xliff:g id="minutes">%1$d</xliff:g> daqiqadan keyin: <xliff:g id="match">%2$s</xliff:g></item>
+        <item quantity="other"><xliff:g id="minutes">%1$d</xliff:g> daqiqadan keyin: <xliff:g id="match">%2$s</xliff:g></item>
+    </plurals>
+    <string name="sports_reminder_on"><xliff:g id="channel">%1$s</xliff:g> da</string>
+    <plurals name="sports_reminder_on_more">
+        <item quantity="one"><xliff:g id="channel">%1$s</xliff:g> va yana <xliff:g id="count">%2$d</xliff:g> tasida</item>
+        <item quantity="other"><xliff:g id="channel">%1$s</xliff:g> va yana <xliff:g id="count">%2$d</xliff:g> tasida</item>
+    </plurals>
+    <string name="sports_action_stop_updates">Yangilanishni toʻxtatish</string>
+    <string name="sports_title">Sport</string>
+    <plurals name="sports_hub_live">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ta efirda</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ta efirda</item>
+    </plurals>
+    <plurals name="sports_hub_matches">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ta oʻyin</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ta oʻyin</item>
+    </plurals>
+    <string name="sports_scores_espn">Hisob: ESPN</string>
+    <string name="sports_my_teams">Jamoalarim</string>
+    <string name="sports_live_now">Hozir efirda</string>
+    <string name="sports_not_on_channels">Kanallaringizda yoʻq</string>
+    <string name="sports_on_channels_now">Hozir kanallaringizdagi sport</string>
+    <string name="sports_on_channels_now_mobile">Kanallaringizdagi sport</string>
+    <string name="sports_on_channels_now_hint">Teledasturingizdan, ESPN da yoʻq sport turlari ham</string>
+    <string name="sports_starting_soon">Tez orada</string>
+    <string name="sports_hint_match_page">Oʻyin sahifasi</string>
+    <string name="sports_hint_follow_remind">Kuzatish · Eslatish</string>
+    <string name="sports_reminder_set">Eslatma</string>
+    <string name="sports_until"><xliff:g id="time">%1$s</xliff:g> gacha</string>
+    <string name="sports_set"><xliff:g id="set">%1$d</xliff:g>-set</string>
+    <string name="sports_overs"><xliff:g id="overs">%1$s</xliff:g> ov.</string>
+    <string name="sports_empty_nothing">Bugun siz kuzatayotganlar orasida oʻyin yoʻq</string>
+    <string name="sports_empty_unreachable">Hisob hozir mavjud emas. Kanallaringiz ishlayveradi.</string>
+    <string name="sports_paused">Hisob toʻxtatildi, bir necha daqiqadan keyin qayta uriniladi</string>
+    <string name="sports_sport_soccer">Futbol</string>
+    <string name="sports_sport_basketball">Basketbol</string>
+    <string name="sports_sport_tennis">Tennis</string>
+    <string name="sports_sport_cricket">Kriket</string>
+    <string name="sports_sport_hockey">Xokkey</string>
+    <string name="sports_sport_football">NFL</string>
+    <string name="sports_sport_mma">MMA</string>
+    <string name="sports_sport_baseball">Beysbol</string>
+    <string name="sports_sport_golf">Golf</string>
+    <string name="sports_sport_rugby">Regbi</string>
+    <string name="sports_sport_rugby_league">Regbi-liga</string>
+    <string name="sports_sport_aussie_rules">Avstraliya futboli</string>
+    <string name="sports_sport_volleyball">Voleybol</string>
+    <string name="sports_sport_lacrosse">Lakross</string>
+    <string name="sports_sport_handball">Gandbol</string>
+    <string name="sports_sport_motorsport">Avtosport</string>
+    <string name="sports_sport_darts">Darts</string>
+    <string name="sports_sport_snooker">Snuker</string>
+    <string name="sports_sport_cycling">Velosport</string>
+    <string name="sports_sport_combat">Yakkakurash</string>
+    <string name="sports_sport_american_football">Amerika futboli</string>
+    <string name="sports_sport_athletics">Yengil atletika</string>
+    <string name="sports_sport_winter">Qishki sport turlari</string>
+    <string name="sports_sport_other">Sport</string>
+    <string name="sports_tab_timeline">Xronika</string>
+    <string name="sports_tab_stats">Statistika</string>
+    <string name="sports_tab_lineups">Tarkiblar</string>
+    <string name="sports_tab_table">Jadval</string>
+    <string name="sports_following">Kuzatasiz</string>
+    <string name="sports_follow">Kuzatish</string>
+    <string name="sports_event_goal">Gol · <xliff:g id="player">%1$s</xliff:g></string>
+    <string name="sports_event_own_goal">Avtogol · <xliff:g id="player">%1$s</xliff:g></string>
+    <string name="sports_event_penalty">Penalti · <xliff:g id="player">%1$s</xliff:g></string>
+    <string name="sports_event_yellow">Sariq kartochka · <xliff:g id="player">%1$s</xliff:g></string>
+    <string name="sports_event_red">Qizil kartochka · <xliff:g id="player">%1$s</xliff:g></string>
+    <string name="sports_event_sub">Almashtirish · <xliff:g id="player_on">%1$s</xliff:g> ↔ <xliff:g id="player_off">%2$s</xliff:g></string>
+    <string name="sports_event_assist">uzatma <xliff:g id="player">%1$s</xliff:g></string>
+    <string name="sports_event_wicket">Uiket · <xliff:g id="player">%1$s</xliff:g></string>
+    <string name="sports_event_kickoff">Oʻyin boshlanishi</string>
+    <string name="sports_event_half_time">Tanaffus</string>
+    <string name="sports_event_full_time">Oʻyin tugashi</string>
+    <string name="sports_stat_red_cards">Qizil kartochkalar</string>
+    <string name="sports_watch_live">Efirda koʻrish</string>
+    <plurals name="sports_watch_live_count">
+        <item quantity="one">Efirda koʻrish · <xliff:g id="count">%1$d</xliff:g> ta kanal</item>
+        <item quantity="other">Efirda koʻrish · <xliff:g id="count">%1$d</xliff:g> ta kanal</item>
+    </plurals>
+    <string name="sports_language_first">Avval <xliff:g id="language">%1$s</xliff:g> · sozlamalardan</string>
+    <string name="sports_any_country">Istalgan davlat</string>
+    <string name="sports_reason_guide">Dastur: <xliff:g id="programme">%1$s</xliff:g></string>
+    <string name="sports_reason_event">Oʻyin kanali · nomida ikkala jamoa bor</string>
+    <string name="sports_reason_pick"><xliff:g id="competition">%1$s</xliff:g> uchun tanlovingiz</string>
+    <string name="sports_reason_likely">Odatda <xliff:g id="competition">%1$s</xliff:g> ni koʻrsatadi</string>
+    <string name="sports_confirmed">Dastur tasdiqlagan</string>
+    <plurals name="sports_hidden">
+        <item quantity="one">+ <xliff:g id="count">%1$d</xliff:g> tasini filtrlar yashirgan</item>
+        <item quantity="other">+ <xliff:g id="count">%1$d</xliff:g> tasini filtrlar yashirgan</item>
+    </plurals>
+    <string name="sports_watch_full_screen">Toʻliq ekranda koʻrish</string>
+    <string name="sports_preview_another">Boshqa kanalni koʻrish</string>
+    <string name="sports_always_use"><xliff:g id="competition">%1$s</xliff:g> uchun doim</string>
+    <string name="sports_filter_title">Kanallar filtri</string>
+    <string name="sports_showing_of">Koʻrsatilgan: <xliff:g id="shown">%1$d</xliff:g> / <xliff:g id="total">%2$d</xliff:g></string>
+    <string name="sports_filter_country">Davlat</string>
+    <string name="sports_filter_match">Oʻyin</string>
+    <string name="sports_unknown">Nomaʼlum</string>
+    <string name="sports_any">Istalgan</string>
+    <string name="sports_all_playlists">Barcha pleylistlar</string>
+    <string name="sports_quality_hd">HD va yuqori</string>
+    <string name="sports_quality_fhd">FHD va yuqori</string>
+    <string name="sports_quality_uhd">Faqat 4K</string>
+    <string name="sports_only_confirmed">Faqat dastur tasdiqlagan kanallar</string>
+    <string name="sports_only_confirmed_description">“Ehtimoliy” va eslab qolingan kanallarni yashirish</string>
+    <string name="sports_only_confirmed_mobile">Faqat tasdiqlanganlar</string>
+    <string name="sports_remember_filters">Filtrlarni barcha oʻyinlar uchun eslab qolish</string>
+    <string name="sports_remember_filters_description">Shu profil uchun Sozlamalar → Sport da saqlanadi</string>
+    <string name="sports_remember_filters_mobile">Barcha oʻyinlar uchun eslab qolish</string>
+    <plurals name="sports_show_channels">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ta kanalni koʻrsatish</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ta kanalni koʻrsatish</item>
+    </plurals>
+    <string name="sports_filter_only_this">Faqat shu</string>
+    <string name="sports_filter_toggle">Almashtirish</string>
+    <string name="sports_goal_toast">Siz kuzatayotgan jamoa goli</string>
+    <string name="sports_switch">Almashtirish</string>
+    <string name="sports_other_channels">Boshqa kanallar</string>
+    <string name="sports_other_channels_count">Boshqa kanallar · <xliff:g id="count">%1$d</xliff:g></string>
+    <string name="sports_other_channels_title">Shu oʻyin bor boshqa kanallar</string>
+    <string name="sports_playing_now">Hozir ijroda</string>
+    <string name="sports_switch_channel">Kanalni almashtirish</string>
+    <string name="sports_tab_fixtures">Taqvim</string>
+    <string name="sports_tab_results">Natijalar</string>
+    <string name="sports_tab_scores">Hisob</string>
+    <string name="sports_tab_calendar">Jadval</string>
+    <string name="sports_tab_leagues">Ligalar</string>
+    <string name="sports_previous_month">Oldingi oy</string>
+    <string name="sports_next_month">Keyingi oy</string>
+    <string name="sports_next">Keyingi: <xliff:g id="match">%1$s</xliff:g></string>
+    <string name="sports_next_badge">Keyingi</string>
+    <string name="sports_new_badge">Yangi</string>
+    <string name="sports_no_table_series">Jadval yoʻq, seriyalar har hafta almashadi</string>
+    <string name="sports_follow_league">Ligani kuzatish</string>
+    <string name="sports_unfollow_league">Ligani kuzatmaslik</string>
+    <string name="sports_no_matches_on"><xliff:g id="day">%1$s</xliff:g>: sport turlaringizda oʻyin yoʻq</string>
+    <string name="sports_nothing_on_day">Bu kuni hech narsa yoʻq</string>
+    <string name="sports_nothing_in_sport"><xliff:g id="sport">%1$s</xliff:g>: bu kuni hech narsa yoʻq</string>
+    <string name="sports_change_leagues_hint">Ligalarni Sozlamalar → Sport da qoʻshish yoki olib tashlash mumkin</string>
+    <string name="sports_loading_month">Yuklanmoqda: <xliff:g id="month">%1$s</xliff:g>…</string>
+    <string name="sports_offline_saved">Saqlangan <xliff:g id="time">%1$s</xliff:g> koʻrsatilgan, ESPN mavjud emas</string>
+    <string name="sports_team_page">Jamoa sahifasi</string>
+    <string name="sports_next_match">Keyingi oʻyin</string>
+    <string name="sports_last_five">Oxirgi beshta</string>
+    <string name="sports_league_position">Jadvaldagi oʻrni</string>
+    <string name="sports_in_my_teams">“Jamoalarim” da</string>
+    <string name="sports_open_match_page">Oʻyin sahifasini ochish</string>
+    <string name="sports_open_team_page">Jamoa sahifasini ochish</string>
+    <string name="sports_my_teams_leagues">Jamoalaringiz oʻynaydigan ligalar</string>
+    <string name="sports_tab_drivers">Pilotlar</string>
+    <string name="sports_tab_constructors">Konstruktorlar</string>
+    <string name="sports_tab_races">Poygalar</string>
+    <string name="sports_tab_rankings">Reyting</string>
+    <string name="sports_tab_matches">Oʻyinlar</string>
+    <string name="sports_next_race_weekend">Keyingi poyga haftasi</string>
+    <string name="sports_last_weekend">Oʻtgan hafta oxiri</string>
+    <string name="sports_session_practice_1">1-amaliyot</string>
+    <string name="sports_session_practice_2">2-amaliyot</string>
+    <string name="sports_session_practice_3">3-amaliyot</string>
+    <string name="sports_session_sprint_qualifying">Sprint saralashi</string>
+    <string name="sports_session_qualifying">Saralash</string>
+    <string name="sports_session_sprint">Sprint</string>
+    <string name="sports_session_race">Poyga</string>
+    <string name="sports_table_team">Jamoa</string>
+    <string name="sports_table_played">Oʻ</string>
+    <string name="sports_table_won">Gʻ</string>
+    <string name="sports_table_drawn">D</string>
+    <string name="sports_table_lost">M</string>
+    <string name="sports_table_difference">TF</string>
+    <string name="sports_table_points">O</string>
+    <string name="sports_table_form">Forma</string>
+    <string name="sports_this_matchday">Shu tur</string>
+    <string name="sports_settings_what">Nima koʻrsatilsin</string>
+    <string name="sports_show_in_menu">Menyuda “Sport” ni koʻrsatish</string>
+    <string name="sports_show_in_menu_description">Pleylist boʻlsa ham, boʻlmasa ham odatda yoqiq</string>
+    <string name="sports_leagues">Sport turlari va ligalar</string>
+    <plurals name="sports_league_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ta liga</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ta liga</item>
+    </plurals>
+    <string name="sports_spoiler_free">Spoylersiz</string>
+    <string name="sports_spoiler_free_description">OK bosilmaguncha hisobni yashirish</string>
+    <string name="sports_spoiler_free_description_mobile">Hisobni koʻrish uchun ustiga bosing</string>
+    <string name="sports_settings_watching">Koʻrish</string>
+    <string name="sports_languages">Afzal sharh tillari</string>
+    <string name="sports_languages_mobile">Sharh tillari</string>
+    <string name="sports_languages_description">“Efirda koʻrish” da birinchi turadi</string>
+    <string name="sports_countries">Afzal davlatlar</string>
+    <string name="sports_countries_description">Kanal prefikslari boʻyicha, masalan “DE|”</string>
+    <string name="sports_picture_description">Bundan past kanallarni yashirish</string>
+    <string name="sports_settings_while_watching">Koʻrish paytida</string>
+    <string name="sports_score_info_bar">Maʼlumot panelida hisob</string>
+    <string name="sports_score_info_bar_description">Gol oldindan bilinmasligi uchun faqat panel ochiqligida koʻrinadi</string>
+    <string name="sports_score_info_bar_description_mobile">Faqat panel ochiqligida</string>
+    <string name="sports_goal_alerts_description">Boshqa narsa koʻrayotganimda jamoalarim uchun</string>
+    <string name="sports_match_reminders_description">Boshlanishidan oldin, eng yaxshi kanalda</string>
+    <string name="sports_remembered_channels">Eslab qolingan kanallar</string>
+    <string name="sports_remembered_one"><xliff:g id="competition">%1$s</xliff:g> → <xliff:g id="channel">%2$s</xliff:g></string>
+    <plurals name="sports_remembered_summary">
+        <item quantity="one"><xliff:g id="competition">%1$s</xliff:g> → <xliff:g id="channel">%2$s</xliff:g> · yana <xliff:g id="count">%3$d</xliff:g></item>
+        <item quantity="other"><xliff:g id="competition">%1$s</xliff:g> → <xliff:g id="channel">%2$s</xliff:g> · yana <xliff:g id="count">%3$d</xliff:g></item>
+    </plurals>
+    <string name="sports_show_likely">“Ehtimoliy” kanallarni koʻrsatish</string>
+    <string name="sports_show_likely_description">Dasturda tasdigʻi yoʻq sport kanallari</string>
+    <string name="sports_settings_data">Maʼlumotlar</string>
+    <string name="sports_live_refresh">Efir paytida yangilash</string>
+    <string name="sports_live_refresh_description">Faqat sport ekrani yoki hisob koʻrinib turganda</string>
+    <string name="sports_about">Sport maʼlumotlari haqida</string>
+    <string name="sports_about_summary">Hisob: ESPN · kanallar: pleylistingiz va dastur</string>
+    <string name="sports_alerts_when_closed">SkMate IPTV yopiq paytdagi xabarlar</string>
+    <string name="sports_alerts_when_closed_description">Bildirishnomalar uchun bir marta ruxsat soʻraydi</string>
+    <string name="sports_alert_me_about">Xabar mavzusi</string>
+    <string name="sports_kind_goals">Gol va uiketlar</string>
+    <string name="sports_kind_kickoff_full_time">Boshlanishi va tugashi</string>
+    <string name="sports_alerts_for">Kim uchun</string>
+    <string name="sports_followed_leagues">Kuzatilayotgan ligalar</string>
+    <string name="sports_followed_leagues_description">Har bir oʻyin, ular koʻp boʻlishi mumkin</string>
+    <string name="sports_live_card">Jonli hisob kartasi</string>
+    <string name="sports_live_card_offer">Hisob kartasini taklif qilish</string>
+    <string name="sports_live_card_description">Oʻyin tugaguncha har 30 soniyada yangilanadi; oʻyin sahifasidan ishga tushadi</string>
+    <string name="sports_alerts_footnote">SkMate IPTV yopiq boʻlsa, xabarlar odatda bir daqiqa ichida keladi. Telefon ekrani oʻchiq holda uzoq qimirlamay yotsa, Android ularni taxminan 15 daqiqagacha kechiktirishi mumkin. Hisob kartasini kechiktirmaydi.</string>
+    <string name="sports_search_teams">Jamoa, oʻyinchi, liga qidirish</string>
+    <string name="sports_suggested">Koʻrganlaringiz asosida takliflar</string>
+    <plurals name="sports_watched_matches">
+        <item quantity="one">Ularning <xliff:g id="count">%1$d</xliff:g> oʻyinini koʻrgansiz</item>
+        <item quantity="other">Ularning <xliff:g id="count">%1$d</xliff:g> oʻyinini koʻrgansiz</item>
+    </plurals>
+    <string name="sports_league_label">Liga</string>
+    <string name="sports_no_playlist_title">Oʻyinlarni koʻrish uchun pleylist qoʻshing</string>
+    <string name="sports_no_playlist_body">Hisob, jadvallar va xabarlar usiz ham ishlaydi. Pleylist boʻlsa, SkMate IPTV shu oʻyinni koʻrsatadigan barcha kanallarni topadi.</string>
+    <string name="sports_add_playlist">Pleylist qoʻshish</string>
+    <string name="sports_home_row">Jonli sport</string>
+    <string name="sports_home_row_description">Kuzatilayotgan oʻyinlar, biri ketayotganda yoki boshlanay deganda</string>
+    <string name="sports_empty_nothing_followed">Sport turlari va ligalar hali tanlanmagan</string>
+    <string name="sports_empty_choose_in">Ularni Sozlamalar → Ilova → Sport → Sport turlari va ligalar boʻlimida tanlang.</string>
+    <string name="sports_load_time_warning">Sport turi va liga qancha koʻp tanlansa, yuklash va tuzish shuncha uzoq davom etadi.</string>
+    <string name="sports_sport_buttons">Sport turlari tugmalari</string>
+    <string name="sports_sport_buttons_mine">Sport turlarim</string>
+    <string name="sports_sport_buttons_all">Barcha sport turlari</string>
+    <string name="sports_sport_buttons_description">Sport turlarim: faqat tanlanganlar. Barcha sport turlari: SkMate IPTV biladigan barcha ligalar, uzoqroq yuklanadi.</string>
+    <string name="sports_auto_rebuild">Avtomatik qayta tuzish</string>
+    <string name="sports_auto_rebuild_description">Hisob, oʻyin tafsilotlari va jadvallar qanchalik tez-tez avtomatik qayta yuklanadi</string>
+    <plurals name="sports_auto_rebuild_hours">
+        <item quantity="one">Har <xliff:g id="count">%1$d</xliff:g> soatda</item>
+        <item quantity="other">Har <xliff:g id="count">%1$d</xliff:g> soatda</item>
+    </plurals>
+    <string name="sports_auto_rebuild_app_start">Ilova har safar ochilganda</string>
+    <string name="sports_calendar_refresh">Jadvalni yangilash</string>
+    <string name="sports_calendar_refresh_description">Saqlangan oylar qanchalik tez-tez qayta yuklanadi</string>
+    <plurals name="sports_calendar_refresh_days">
+        <item quantity="one">Har <xliff:g id="count">%1$d</xliff:g> kunda</item>
+        <item quantity="other">Har <xliff:g id="count">%1$d</xliff:g> kunda</item>
+    </plurals>
+    <string name="sports_find_channels">Kanallarni topish</string>
+    <string name="sports_find_channels_description">Bu oʻyinni teledastur va kanal nomlaridan qidiradi. Katta pleylistda biroz vaqt olishi mumkin.</string>
+    <string name="sports_finding_channels">Kanallaringizdan qidirilmoqda…</string>
+    <string name="sports_strict_filter">Qatʼiy filtrlash</string>
+    <string name="sports_strict_filter_description">Yoniq: faqat filtrdan oʻtgan kanallar koʻrinadi. Oʻchiq: barcha kanallar koʻrinadi, moslari birinchi.</string>
+    <string name="sports_rebuilding">Sport qayta tuzilmoqda…</string>
+    <string name="sports_rebuild_failed">Sport maʼlumotlari yangilanmadi</string>
+    <string name="sports_refresh_data_now">Sport maʼlumotlarini hozir yangilash</string>
+    <string name="sports_last_updated">Oxirgi yangilanish: <xliff:g id="time">%1$s</xliff:g></string>
+    <string name="sports_find_channels_from">Kanallarni <xliff:g id="time">%1$s</xliff:g> dan, oʻyindan 30 daqiqa oldin topish mumkin.</string>
+    <string name="sports_find_channels_ended">Oʻyin tugadi, kanal qidirish shart emas.</string>
+    <string name="sports_tab_broadcasts">Translyatsiyalar</string>
+    <string name="sports_broadcasts_guide">Teledasturingizda</string>
+    <string name="sports_broadcasts_espn">ESPN maʼlumoti (faqat AQSH)</string>
+    <string name="sports_broadcasts_find_first">Teledasturda shu oʻyin bor kanallarni koʻrish uchun “Kanallarni topish” ni bosing.</string>
+    <string name="sports_broadcasts_none">Maʼlumot yoʻq</string>
+    <string name="sports_move_instructions">▲/▼ tanlash · OK olish yoki qoʻyish · Oxirida “Saqlash”</string>
+    <string name="live_screen_title">Kanallaringiz</string>
+    <string name="live_sort_title">Kanallarni saralash</string>
+    <string name="live_sort_alpha_desc">Z-A</string>
+    <string name="live_sort_alpha_desc_hint">Z dan A gacha</string>
+    <string name="live_sort_alpha_hint">A dan Z gacha</string>
+    <string name="live_sort_number">Raqami boʻyicha</string>
+    <string name="live_sort_number_hint">Pult tugmalaridagidek: 1, 2, 3…</string>
+    <string name="live_sort_recent">Yaqindagilar</string>
+    <string name="live_sort_recent_hint">Avval oxirgi koʻrilganlar</string>
+    <string name="live_more_title">Yana</string>
+    <string name="live_fix_guide">Teledasturni tuzatish</string>
+    <string name="live_fix_guide_hint">Dasturi yoʻq kanallarga dastur topish</string>
+    <string name="live_fix_guide_running">Dastur tanlanmoqda…</string>
+    <string name="live_fix_guide_none">Yangi moslik yoʻq, teledastur allaqachon moslangan yoki hali yuklanmagan</string>
+    <plurals name="live_fix_guide_done">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ta kanalga dastur topildi</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ta kanalga dastur topildi</item>
+    </plurals>
+    <string name="live_pick_now">Hozir efirda: <xliff:g id="what">%1$s</xliff:g></string>
+    <string name="live_pick_sport">sport</string>
+    <string name="live_pick_movies">kino</string>
+    <string name="live_pick_news">yangiliklar</string>
+    <string name="live_pick_kids">bolalarga</string>
+    <string name="live_pick_hint">Ayni hozir shu ketayotgan kanallar</string>
+    <string name="live_pick_loading">Teledasturdan qidirilmoqda…</string>
+    <string name="live_pick_empty">Hozircha boʻsh. “Teledasturni tuzatish” ni sinab koʻring</string>
+    <string name="live_mirror_switched">Kanal <xliff:g id="name">%1$s</xliff:g> nusxasiga oʻtkazildi</string>
+    <string name="live_weak_network">Tarmoq sust, bufer zaxirasi <xliff:g id="secs">%1$d</xliff:g> s ga oshirildi</string>
+    <string name="live_cleanup">Takrorlarni yashirish</string>
+    <string name="live_cleanup_hint">Roʻyxatda bitta havola ikki marta</string>
+    <string name="live_cleanup_title">Takrorlarni yashirish: <xliff:g id="count">%1$d</xliff:g></string>
+    <string name="live_cleanup_body">Bu kanallar roʻyxatdagi boshqalari bilan bir xil havolada ochiladi. Birinchisi qoladi, qolganlari yashirinadi. Ularni kanallar roʻyxati sozlamalarida qaytarish mumkin.</string>
+    <string name="live_cleanup_confirm">Yashirish</string>
+    <string name="live_cleanup_none">Roʻyxatda takror yoʻq</string>
+    <string name="live_cleanup_done">Takrorlar yashirildi, jami <xliff:g id="count">%1$d</xliff:g></string>
+    <string name="live_no_playlist">Bu profilga pleylist ulanmagan. Uni sozlamalarda qoʻshing</string>
+    <string name="welcome_telegram_title">Telegramdagi chatimiz</string>
+    <string name="welcome_telegram_body">Ilova yangiliklari, yordam va boshqa tomoshabinlar bilan suhbat. Savol bering, xato haqida yozing yoki gʻoya taklif qiling. Bizni Telegramda toping:</string>
+    <string name="welcome_telegram_ok">Tushundim, rahmat</string>
+    <string name="welcome_telegram_never">Boshqa eslatilmasin</string>
+    <string name="live_adult_open">Kattalar kanallarini koʻrsatish</string>
+    <string name="live_adult_open_hint">PIN kerak</string>
+    <string name="live_adult_close">Kattalar kanallarini yashirish</string>
+    <string name="live_adult_pin_title">Kattalar kanallari uchun PIN</string>
+    <string name="live_adult_pin_wrong">PIN notoʻgʻri</string>
+    <string name="live_recent_limit">Nechta koʻrsatilsin</string>
+    <string name="live_recent_clear">Roʻyxatni tozalash</string>
+    <string name="live_recent_clear_title">“Yaqinda koʻrilgan” tozalansinmi?</string>
+    <string name="live_recent_clear_body">Kanallar shu profil roʻyxatidan ketadi. Sevimlilar va pleylistlar qoladi</string>
+    <string name="live_recent_hint">Nechta koʻrsatish, tozalash</string>
+    <string name="live_return_hint">OK: “<xliff:g id="channel">%1$s</xliff:g>” ga qaytish</string>
+    <string name="settings_close_on_sleep">Pristavka uxlaganda yopish</string>
+    <string name="settings_close_on_sleep_description">Pristavka uxlaganda SkMate butunlay yopiladi. Yozuvlar davom etadi</string>
+    <string name="settings_logo_source">Kanal logotiplari manbasi</string>
+    <string name="settings_logo_source_description">Birinchi navbatda qaysi logotiplar koʻrsatiladi. U yerda logotip boʻlmasa, boshqa manbadan olinadi. Oʻz logotiplaringiz doim qoladi</string>
+    <string name="settings_logo_source_playlist">Pleylistdan</string>
+    <string name="settings_logo_source_guide">Teledasturdan</string>
+    <string name="mobile_playlist_link">Pleylist havolasi</string>
+    <string name="mobile_import_rest">Film va seriallar hali fonda yuklanmoqda. Kanallarni koʻrish mumkin.</string>
+    <string name="touch_question">Barmoq bilan boshqarasizmi?</string>
+    <string name="touch_question_line">Hozir ilova televizordagidek koʻrinadi. Barmoq uchun yirik tugmali va svaypli koʻrinish bor. Uni sozlamalarda almashtirish mumkin.</string>
+    <string name="touch_question_finger">Barmoqqa qulay</string>
+    <string name="touch_question_remote">Pult uchun qoldirish</string>
+    <string name="mobile_guide">Teledastur</string>
+    <string name="mobile_guide_playlist">Pleylistdagi teledastur</string>
+    <string name="mobile_vlc_loading">VLC yuklanmoqda, <xliff:g id="percent">%1$d</xliff:g>%%. Hozircha tizim pleyeri ishlaydi</string>
+    <string name="mobile_vlc_absent">VLC yuklanmadi, tizim pleyeri ishlayapti</string>
+    <string name="mobile_dock">Roʻyxat yonida video</string>
+    <string name="mobile_dock_line">Efir ketayotganda kanallar ekranda qoladi</string>
+    <string name="mobile_dock_empty">Kanalni tanlang, u shu yerda ochiladi</string>
+    <string name="mobile_group_hide">Guruhni yashirish</string>
+    <string name="mobile_groups_hide_all">Barini yashirish</string>
+    <string name="mobile_groups_show_all">Hammasini koʻrsatish</string>
+    <string name="mobile_gestures">Ishoralar</string>
+    <string name="mobile_gesture_tap">Bir marta tegish</string>
+    <string name="mobile_gesture_double">Ikki marta tegish</string>
+    <string name="mobile_gesture_swipe">Yonga surish</string>
+    <string name="mobile_gesture_updown">Yuqoriga va pastga surish</string>
+    <string name="mobile_zone_left">Chapda</string>
+    <string name="mobile_zone_center">Markazda</string>
+    <string name="mobile_zone_right">Oʻngda</string>
+    <string name="mobile_swipe_left">Chapga</string>
+    <string name="mobile_swipe_right">Oʻngga</string>
+    <string name="mobile_gesture_controls">Pleyer paneli</string>
+    <string name="mobile_gesture_wind">Oʻtkazish</string>
+    <string name="mobile_gesture_switch">Kanal almashtirish</string>
+    <string name="mobile_gesture_nothing">Hech narsa</string>
+    <string name="mobile_gestures_reset">Avvalgidek qilish</string>
+    <string name="mobile_gestures_air">Kanallar uchun</string>
+    <string name="mobile_gestures_full">Toʻliq ekran</string>
+    <string name="mobile_file_not_playlist">Bu fayl pleylist emas</string>
+    <string name="mobile_xtream_line">Server, foydalanuvchi nomi va parol</string>
+    <string name="mobile_stalker_line">Portal manzili va MAC manzil</string>
+    <string name="mobile_startup_last_section">Oxirgi boʻlim</string>
+    <string name="settings_device_mode">Qurilma turi</string>
+    <string name="settings_device_mode_description">Qaysi interfeys koʻrsatilsin: pult uchun yoki barmoq uchun</string>
+    <string name="settings_device_tv">Televizor</string>
+    <string name="settings_device_phone">Telefon yoki planshet</string>
+    <string name="storage_full_title">Qurilmada joy tugadi</string>
+    <string name="storage_full_text">SkMate IPTV ochilishi uchun bir necha megabayt kerak. Keraksiz ilova yoki fayllarni oʻchiring. Pleylistlar, sevimlilar va sozlamalar joyida.</string>
+    <string name="storage_full_manage">Qurilma xotirasini ochish</string>
+    <string name="storage_full_still">Joy hali ham yetmayapti</string>
+</resources>

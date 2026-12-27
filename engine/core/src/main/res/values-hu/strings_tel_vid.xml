@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_color_red">Piros</string>
+    <string name="tel_color_orange">Narancs</string>
+    <string name="tel_tags">Címkék</string>
+    <string name="tel_tag_shape">Alak</string>
+    <string name="tel_tag_round">Kerek</string>
+    <string name="tel_tag_soft">Lágy sarkok</string>
+    <string name="tel_tag_ground">Kitöltés</string>
+    <string name="tel_tag_fill">Kitöltött</string>
+    <string name="tel_tag_outline">Körvonal</string>
+    <string name="tel_tag_chosen">A kiválasztott címke színe</string>
+    <string name="tel_tag_icons">Ikonok a Kedvenceken és az Előzményeken</string>
+    <string name="tel_tag_order">Sorrend és színek</string>
+    <string name="tel_tag_hidden">Rejtett</string>
+    <string name="tel_group_name">Csoport neve</string>
+    <string name="tel_group_adult">Felnőtt csoport (18+)</string>
+    <string name="tel_group_adult_off">Bekapcsolt felnőtt módnál elrejtve</string>
+    <string name="tel_group_restore">Eredeti visszaállítása</string>
+    <string name="tel_adult">Felnőtt mód</string>
+    <string name="tel_no_description">Ehhez a műsorhoz nincs leírás</string>
+</resources>

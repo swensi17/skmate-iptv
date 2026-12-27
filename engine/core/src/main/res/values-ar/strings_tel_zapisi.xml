@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="tel_rec_taken">التسجيلات: <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_lasts">المساحة تكفي نحو <xliff:g id="time">%1$s</xliff:g></string>
+    <string name="tel_rec_full">لا توجد مساحة للتسجيل</string>
+    <string name="tel_rec_done">تم حفظ التسجيل</string>
+    <string name="tel_rec_in_app">تجده في التسجيلات</string>
+    <string name="tel_rec_to_gallery">حفظ في المعرض</string>
+    <string name="tel_rec_silent">حفظ بدون صوت</string>
+    <string name="tel_rec_silent_mark">بدون صوت</string>
+    <string name="tel_rec_saving">جارٍ الحفظ في المعرض، <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="tel_rec_copying">جارٍ الحفظ في المعرض</string>
+    <string name="tel_rec_saved">تم الحفظ في المعرض</string>
+    <string name="tel_rec_already">موجود في المعرض بالفعل</string>
+    <string name="tel_rec_not_listed">قد لا يظهر في المعرض. الملف: <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_no_room">المساحة لا تكفي، يلزم <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_no_access">اسمح بالوصول إلى الملفات للحفظ</string>
+    <string name="tel_rec_failed">تعذّر الحفظ في المعرض</string>
+    <string name="tel_rec_sound_stays">لا يمكن إزالة الصوت من هذا التسجيل</string>
+    <string name="tel_rec_auto">التسجيلات الجديدة إلى المعرض</string>
+    <string name="tel_rec_auto_line">تُحفظ نسخة في <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_share_failed">تعذّرت مشاركة التسجيل</string>
+    <string name="tel_rec_name">الاسم</string>
+</resources>

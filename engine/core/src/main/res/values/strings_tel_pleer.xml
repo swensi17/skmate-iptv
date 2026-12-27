@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Translators: Title of a settings page of the phone interface. -->
+    <string name="mobile_motion">Animations and vibration</string>
+    <!-- Translators: On this page: the parts of the interface whose animations can be switched off one by one. -->
+    <string name="mobile_motion_player">Player</string>
+    <string name="mobile_motion_pages">Pages and windows</string>
+    <string name="mobile_motion_press">Buttons and lists</string>
+    <!-- Translators: How strong the phone vibrates under a finger; the next four are the choices. -->
+    <string name="mobile_vibration">Touch vibration</string>
+    <string name="mobile_vibration_off">Off</string>
+    <string name="mobile_vibration_light">Light</string>
+    <string name="mobile_vibration_medium">Medium</string>
+    <string name="mobile_vibration_strong">Strong</string>
+    <!-- Translators: The bar with the sections at the bottom of the phone interface. -->
+    <string name="mobile_bar">Bottom bar</string>
+    <string name="mobile_bar_count">From 3 to 5 buttons</string>
+    <string name="mobile_bar_labels">Labels under icons</string>
+</resources>

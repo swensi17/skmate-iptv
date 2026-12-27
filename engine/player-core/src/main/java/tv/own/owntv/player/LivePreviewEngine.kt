@@ -132,7 +132,22 @@ class LivePreviewEngine(
 
     /** The system player, built the first time a channel needs it. */
     private var exoBackend: LiveExoBackend? = null
-    private fun exo(): LiveExoBackend = (exoBackend ?: LiveExoBackend(context, streamingHttp, exoEvents).also { exoBackend = it })
+    private var soundAlone = false
+    private var pictureBackAt = 0L
+
+    /** A phone plays on off screen with its sound alone. libVLC lets go of the picture with its surface by itself. */
+    fun setSoundAlone(on: Boolean) {
+        if (soundAlone == on) return
+        soundAlone = on
+        if (!on) pictureBackAt = SystemClock.elapsedRealtime()
+        exoBackend?.soundAlone = on
+    }
+
+    /** The picture was just switched on again: filling its buffer is no stall of the provider's. */
+    private val pictureComesBack: Boolean
+        get() = pictureBackAt > 0L && SystemClock.elapsedRealtime() - pictureBackAt < PICTURE_BACK_MS
+
+    private fun exo(): LiveExoBackend = (exoBackend ?: LiveExoBackend(context, streamingHttp, exoEvents).also { it.soundAlone = soundAlone; exoBackend = it })
         .also { it.direct = directWanted }
 
     /** The channel playing now is on the system player; libVLC has let go of the surface. */
@@ -805,7 +820,7 @@ class LivePreviewEngine(
             if (!onExo) return
             if (buffering) {
                 // Filling the buffer after a move to this player is the start, not the provider's stall.
-                if (hasPlayed && bufferedOnce && _stalledSinceMs.value == null) {
+                if (hasPlayed && bufferedOnce && _stalledSinceMs.value == null && !pictureComesBack) {
                     _stalledSinceMs.value = SystemClock.elapsedRealtime()
                     noteStall()
                 }
@@ -1945,6 +1960,7 @@ class LivePreviewEngine(
         /** Kept for the tune controller's watchers: playback this long earns back the reconnect budget. */
         internal const val HEALTHY_MS = 60_000L
         internal const val DEATH_VERDICT_MS = 30_000L
+        private const val PICTURE_BACK_MS = 5_000L
         /** The give-up probe's connect and read limits, and where a status starts meaning "the server failed". */
         private const val PROBE_TIMEOUT_MS = 4_000
         /** From the video output opening to the decoder's first frame drawn on the direct output. */

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="tel_rec_taken">Felvételek: <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_lasts">Kb. <xliff:g id="time">%1$s</xliff:g> fér még el</string>
+    <string name="tel_rec_full">Nincs hely a felvételhez</string>
+    <string name="tel_rec_done">A felvétel kész</string>
+    <string name="tel_rec_in_app">A Felvételek között van</string>
+    <string name="tel_rec_to_gallery">Mentés a galériába</string>
+    <string name="tel_rec_silent">Mentés hang nélkül</string>
+    <string name="tel_rec_silent_mark">hang nélkül</string>
+    <string name="tel_rec_saving">Mentés a galériába, <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="tel_rec_copying">Mentés a galériába</string>
+    <string name="tel_rec_saved">Mentve a galériába</string>
+    <string name="tel_rec_already">Már a galériában van</string>
+    <string name="tel_rec_not_listed">A galéria talán nem mutatja. Fájl: <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_no_room">Kevés a hely, <xliff:g id="size">%1$s</xliff:g> kell</string>
+    <string name="tel_rec_no_access">A mentéshez engedélyezd a fájlok elérését</string>
+    <string name="tel_rec_failed">Nem sikerült a galériába menteni</string>
+    <string name="tel_rec_sound_stays">Ebből a felvételből nem vehető ki a hang</string>
+    <string name="tel_rec_auto">Új felvételek a galériába</string>
+    <string name="tel_rec_auto_line">Egy másolat ide kerül: <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_share_failed">A felvételt nem sikerült megosztani</string>
+    <string name="tel_rec_name">Név</string>
+</resources>

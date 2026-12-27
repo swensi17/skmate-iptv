@@ -142,6 +142,8 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
             modules(coreModule, appModule, databaseModule, dataModule, playerModule)
         }
         Perf.stamp("koin-started")
+        // A finished recording is copied to the phone's gallery, also with no page of the app open.
+        tv.own.owntv.features.mobile.RecordingPrefs.start(this, GlobalContext.get().get())
         // A chosen icon colour ("Later", the first-run pick, a restore) reaches the launcher when the app
         // is next in the background, never while it is on screen.
         tv.own.owntv.core.brand.AppIconSwitcher.start(this, GlobalContext.get().get())
@@ -270,6 +272,12 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
                 val info = packageManager.getPackageInfo(packageName, 0)
                 settings.keepAdultLockOnUpdate(info.lastUpdateTime > info.firstInstallTime)
                 settings.adultLockEnabled.collect { tv.own.owntv.core.content.AdultLock.setEnabled(it) }
+            }
+        }
+        appScope.launch {
+            runCatching {
+                GlobalContext.get().get<tv.own.owntv.core.settings.SettingsRepository>().activeProfileId
+                    .collect { tv.own.owntv.core.content.AdultLock.activeProfile = it }
             }
         }
         appScope.launch {

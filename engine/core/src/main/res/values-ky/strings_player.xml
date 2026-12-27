@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="player_trailer_exit">Чыгуу</string>
+    <string name="player_trailer_progress"><xliff:g id="current">%1$s</xliff:g> / <xliff:g id="duration">%2$s</xliff:g></string>
+    <string name="player_zoom_fit_screen">Экранга батыруу</string>
+    <string name="player_zoom_fill_crop">Толтуруу / кесүү</string>
+    <string name="player_zoom_stretch">Чоюу</string>
+    <string name="player_zoom_original">Баштапкы өлчөм (1:1)</string>
+    <string name="player_zoom_force_16_9">Мажбурлап 16:9</string>
+    <string name="player_zoom_force_4_3">Мажбурлап 4:3</string>
+    <string name="player_zoom_force_239">Мажбурлап 2.39:1</string>
+    <string name="player_mini_top_left">Жогорку сол</string>
+    <string name="player_mini_top_center">Жогорку орто</string>
+    <string name="player_mini_top_right">Жогорку оң</string>
+    <string name="player_mini_bottom_left">Төмөнкү сол</string>
+    <string name="player_mini_bottom_center">Төмөнкү орто</string>
+    <string name="player_mini_bottom_right">Төмөнкү оң</string>
+    <string name="player_channel_label">КАНАЛ</string>
+    <string name="player_at_live_edge">● Эфирдин учурдагы орду</string>
+    <string name="player_behind_live">● Түз эфирге чейин <xliff:g id="offset">%1$s</xliff:g></string>
+    <string name="player_live_offset">−<xliff:g id="offset">%1$s</xliff:g></string>
+    <string name="player_go_live">Эфирге</string>
+    <string name="player_from_start">Башынан</string>
+    <string name="player_timeshift_resume_title">Ошол эле жерден улантасызбы?</string>
+    <string name="player_timeshift_resume_message">Сиз жокто канал сакталып турду.</string>
+    <string name="player_previous_channel">Мурунку канал</string>
+    <string name="player_next_channel_in_list">Кийинки канал</string>
+    <string name="player_previous_channel_in_list">Тизмедеги мурунку канал</string>
+    <string name="player_live_scrub_at"><xliff:g id="time">%1$s</xliff:g> · <xliff:g id="programme">%2$s</xliff:g></string>
+    <string name="player_tool_volume">Үн деңгээли</string>
+    <string name="player_tool_brightness">Жарыктык</string>
+    <string name="player_skip_back">Артка</string>
+    <string name="player_skip_forward">Алдыга</string>
+    <string name="player_tool_audio">Үн</string>
+    <string name="player_tool_subtitles">Субтитрлер</string>
+    <string name="player_tool_favorite">Тандалмалар</string>
+    <string name="player_tool_catchup">Архив</string>
+    <string name="player_tool_speed">Ылдамдык</string>
+    <string name="player_tool_aspect">Формат</string>
+    <string name="player_tool_quality">Сапат</string>
+    <string name="player_tool_mini">Мини</string>
+    <string name="player_tool_audio_only">Үн гана</string>
+    <string name="player_tool_engine">Плеер</string>
+    <string name="player_tool_info">Маалымат</string>
+    <string name="player_tool_report">Отчет</string>
+    <string name="player_channel_not_found">Канал табылган жок</string>
+    <string name="player_channel_number_entry">Канал номери</string>
+    <string name="player_multiple_channels">Бир нече канал табылды</string>
+    <string name="player_tune_failed">Которуу мүмкүн болгон жок</string>
+    <string name="player_playback_error">Ойнотуу катасы</string>
+    <string name="player_raw_error">Ката, <xliff:g id="error">%1$s</xliff:g></string>
+    <string name="player_audio_track">Үн жолчосу</string>
+    <string name="player_subtitles">Субтитрлер</string>
+    <string name="player_subtitle_timing">Субтитр кечигүүсү</string>
+    <string name="player_add_subtitles">СУБТИТР КОШУУ</string>
+    <string name="player_adjust">ТУУРАЛОО</string>
+    <string name="player_search_subtitles">OpenSubtitles’тен издөө</string>
+    <string name="player_select_local_subtitle">Субтитрдин жергиликтүү файлын тандоо</string>
+    <string name="player_no_tracks">Жеткиликтүү жолчо жок.</string>
+    <string name="player_image_track"><xliff:g id="label">%1$s</xliff:g> · графикалык</string>
+    <string name="player_av_sync">Үн менен видеону синхрондоо</string>
+    <string name="player_av_sync_remember">Бул кечигүүнү эстеп калуу</string>
+    <string name="player_no_offset">Кечигүүсүз</string>
+    <string name="player_subtitles_later">Субтитрлер кечирээк чыгат</string>
+    <string name="player_subtitles_earlier">Субтитрлер эртерээк чыгат</string>
+    <string name="player_delay_zero">0 мс</string>
+    <string name="player_delay_positive">+<xliff:g id="ms">%1$d</xliff:g> мс</string>
+    <string name="player_delay_negative"><xliff:g id="ms">%1$d</xliff:g> мс</string>
+    <string name="player_speed_normal">1.0x (кадимки)</string>
+    <string name="player_speed_normal_short">1.0x</string>
+    <string name="player_speed"><xliff:g id="speed">%1$s</xliff:g>x</string>
+    <string name="player_next_episode">Кийинки серия <xliff:g id="seconds">%1$d</xliff:g> сек кийин</string>
+    <string name="player_play_now">Азыр көрүү</string>
+    <string name="player_volume">Үн деңгээли</string>
+    <string name="player_unmute">Үндү күйгүзүү</string>
+    <string name="player_mute">Үндү өчүрүү</string>
+    <string name="player_percent"><xliff:g id="value">%1$d</xliff:g>%%</string>
+    <string name="player_duration_minutes"><xliff:g id="minutes">%1$d</xliff:g> мүн</string>
+    <string name="player_season_number"><xliff:g id="season">%1$d</xliff:g>-сезон</string>
+    <string name="player_episode_number"><xliff:g id="episode">%1$d</xliff:g>-серия</string>
+    <string name="player_episode_context_title"><xliff:g id="title">%1$s</xliff:g> · S<xliff:g id="season">%2$d</xliff:g>E<xliff:g id="episode">%3$d</xliff:g></string>
+    <string name="player_channel_number">#<xliff:g id="number">%1$s</xliff:g></string>
+    <string name="player_live">ЭФИР</string>
+    <string name="player_subtitle_delay_zero">0.0 сек</string>
+    <string name="player_subtitle_delay_positive">+<xliff:g id="seconds">%1$.1f</xliff:g> сек</string>
+    <string name="player_subtitle_delay_negative">−<xliff:g id="seconds">%1$.1f</xliff:g> сек</string>
+    <string name="player_time_progress"><xliff:g id="position">%1$s</xliff:g> / <xliff:g id="duration">%2$s</xliff:g></string>
+    <string name="player_time_remaining">−<xliff:g id="time">%1$s</xliff:g></string>
+    <string name="player_switch_exo">ExoPlayer’ге которулду</string>
+    <string name="player_switch_mpv">mpv’ге которулду</string>
+    <string name="player_smoothness_hint">Бул канал кадрларды жоготуп жатат. Плеерди mpv’ге которсоңуз, жатыгыраак ойношу мүмкүн.</string>
+    <string name="player_error_image_subtitle_audio">Бул субтитрлер колдоого алынбайт</string>
+    <string name="player_error_both_engines_exo_first">Бул телевизор форматты колдобойт</string>
+    <string name="player_error_both_engines_mpv_first">Формат колдоого алынбайт (<xliff:g id="error">%1$s</xliff:g>)</string>
+    <string name="player_error_stream_link">Портал агымга шилтеме берген жок</string>
+    <string name="player_error_not_streaming">Видео онлайн көрүүгө даярдалган эмес</string>
+    <string name="player_error_lost_connection">Канал менен байланыш үзүлдү</string>
+    <string name="player_error_channel">Канал ачылган жок</string>
+    <string name="player_error_exo_decode">Формат колдоого алынбайт (<xliff:g id="error">%1$s</xliff:g>)</string>
+    <string name="player_error_exo_play">Агым ойнобой жатат (<xliff:g id="error">%1$s</xliff:g>)</string>
+    <string name="player_error_image_format">Бул субтитрлер колдоого алынбайт</string>
+    <string name="player_error_image_show">Субтитрлер көрүнбөй жатат</string>
+    <string name="player_external_could_not_open">Бул агымды ачуу мүмкүн болгон жок.</string>
+    <string name="player_external_not_found">Тышкы плеер табылган жок, VLC же MX Player орнотуңуз</string>
+    <string name="player_error_audio_no_video">Үн бар, бирок сүрөт жок</string>
+    <string name="player_error_file_corrupt">Файл бузулган</string>
+    <string name="player_error_multiple_videos">Видеолор жеткиликсиз</string>
+    <string name="player_error_decoder_busy">Декодер бош эмес, бир аздан кийин аракет кылыңыз</string>
+    <string name="player_error_no_internet">Интернет жок</string>
+    <string name="player_error_stream_unavailable">Агым жеткиликсиз, <xliff:g id="hint">%1$s</xliff:g></string>
+    <string name="player_error_account_in_use">Аккаунтту башка түзмөк ээлеп турат</string>
+    <string name="player_error_mpv_open_decode">Файл ачылбай жатат</string>
+    <string name="player_error_mpv_stream_never_started">Агым башталган жок</string>
+    <string name="player_error_surround">Үн стереого которулду</string>
+    <string name="player_error_hardware_fallback"><xliff:g id="resolution">%1$s</xliff:g> агымына телевизордун күчү жетпейт</string>
+    <string name="player_error_hardware_disabled"><xliff:g id="resolution">%1$s</xliff:g> аппараттык декоддоо керек</string>
+    <string name="player_error_custom_user_agent">плейлисттин User-Agent’ин көрсөтүңүз</string>
+    <string name="player_reason_decoder_busy">Декодер бош эмес</string>
+    <string name="player_reason_decoder_transient">Декодер катасы, кайталаңыз</string>
+    <string name="player_reason_unsupported_video">Видео форматы колдоого алынбайт</string>
+    <string name="player_reason_decoder_memory">Эстутум жетишпейт</string>
+    <string name="player_reason_drm">Корголгон агым (DRM)</string>
+    <string name="player_reason_http_509">Бир учурда өтө көп агым (509)</string>
+    <string name="player_reason_http_403">Кирүү жабык (403)</string>
+    <string name="player_reason_http_401">Логин туура эмес (401)</string>
+    <string name="player_reason_http_404">Агым табылган жок (404)</string>
+    <string name="player_reason_http_400">Шилтеме эскирген (400)</string>
+    <string name="player_reason_ssl">Сертификат катасы</string>
+    <string name="player_reason_format">Агым бузулган</string>
+    <string name="player_reason_network">Провайдер менен байланыш жок</string>
+    <string name="player_reason_audio">Үн колдоого алынбайт</string>
+    <string name="player_audio_track_number"><xliff:g id="number">%1$d</xliff:g>-үн жолчосу</string>
+    <string name="player_subtitle_track_number"><xliff:g id="number">%1$d</xliff:g>-субтитр</string>
+    <string name="player_metadata_separator">" · "</string>
+    <string name="player_stream_info">Агым жөнүндө маалымат</string>
+    <string name="player_stream_engine">Кыймылдаткыч</string>
+    <string name="player_stream_format">Формат</string>
+    <string name="player_stream_source">Булак</string>
+    <string name="player_stream_video">Видео</string>
+    <string name="player_stream_hdr">HDR</string>
+    <string name="player_stream_hdr10_pq">HDR10 (PQ)</string>
+    <string name="player_stream_hlg">HLG</string>
+    <string name="player_stream_sdr">SDR</string>
+    <string name="player_stream_interlacing">Сап аралатма</string>
+    <string name="player_stream_progressive">Жок (прогрессивдүү)</string>
+    <string name="player_stream_deinterlaced_by_player">Сап аралатма · плеер оңдоду</string>
+    <string name="player_stream_deinterlaced_by_device">Сап аралатма · түзмөк оңдоду</string>
+    <string name="player_stream_not_deinterlaced">Сап аралатма · оңдолгон жок</string>
+    <string name="player_stream_bitrate">Битрейт</string>
+    <string name="player_stream_decoder">Декодер</string>
+    <string name="player_stream_audio">Аудио</string>
+    <string name="player_stream_buffer">Буфер</string>
+    <string name="player_stream_engine_exo_preferred">ExoPlayer (артык көрүлгөн)</string>
+    <string name="player_stream_engine_exo_fallback">ExoPlayer (mpv катасынан кийинки камдык)</string>
+    <string name="player_stream_engine_exo_image_subtitle">ExoPlayer (графикалык субтитр көрсөтүү үчүн которулду)</string>
+    <string name="player_stream_fps"><xliff:g id="fps">%1$.2f</xliff:g> кадр/с</string>
+    <string name="player_stream_bit_depth"><xliff:g id="bits">%1$d</xliff:g> бит</string>
+    <string name="player_stream_mbps"><xliff:g id="value">%1$s</xliff:g> Мбит/с</string>
+    <string name="player_stream_khz"><xliff:g id="value">%1$s</xliff:g> кГц</string>
+    <string name="player_stream_kbps"><xliff:g id="value">%1$s</xliff:g> кбит/с</string>
+    <string name="player_stream_seconds">буферде <xliff:g id="value">%1$s</xliff:g> сек</string>
+    <string name="player_audio_only_title">Үн гана</string>
+    <string name="player_audio_only_body">Сүрөтсүз канал</string>
+    <string name="player_audio_mono">моно</string>
+    <string name="player_audio_stereo">стерео</string>
+    <plurals name="player_audio_channels">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> канал</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> канал</item>
+    </plurals>
+    <plurals name="player_stream_dropped_frames">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> кадр өтүп кетти</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> кадр өтүп кетти</item>
+    </plurals>
+    <string name="player_decoder_hardware">аппараттык декодер</string>
+    <string name="player_decoder_software">программалык декодер</string>
+    <string name="player_decoder_direct">түз</string>
+    <string name="player_decoder_gpu">GPU</string>
+    <string name="player_subtitles_search_title">OpenSubtitles’тен издөө</string>
+    <string name="player_subtitles_working">Иштелүүдө…</string>
+    <string name="player_subtitles_edit_search">Суроону өзгөртүү</string>
+    <string name="player_subtitles_title_label">Аталышы</string>
+    <string name="player_subtitles_delete_title">OpenSub субтитрлерин өчүрүү</string>
+    <string name="player_subtitles_sign_in">Кирүү</string>
+    <string name="player_subtitles_sign_out">Чыгуу</string>
+    <string name="player_subtitles_account">Аккаунт</string>
+    <string name="player_subtitles_username">Колдонуучу аты</string>
+    <string name="player_subtitles_password">Сырсөз</string>
+    <string name="player_subtitles_stay_signed_in">Тутумда калуу</string>
+    <string name="player_subtitles_sign_in_title">OpenSubtitles’ке кирүү</string>
+    <string name="player_subtitles_connect_description">Бул профиль үчүн OpenSubtitles аккаунтун туташтырыңыз.</string>
+    <string name="player_subtitles_contacting">OpenSubtitles’ке туташууда…</string>
+    <string name="player_subtitles_api_notice">Бул өнүм OpenSubtitles API’син колдонот, бирок OpenSubtitles тарабынан жактырылган да, сертификатталган да эмес.</string>
+    <string name="player_subtitles_delete_description">Фильмдер жана сериалдар үчүн жүктөлгөн субтитрлерди өчүрүү.</string>
+    <string name="player_subtitles_delete_login_message">Бул профилдин OpenSubtitles’ке кирүү маалыматын ушул түзмөктөн өчүрөт. Жүктөлүп алынган субтитрлер интернетсиз да жеткиликтүү болот.</string>
+    <string name="player_subtitles_delete_action">Субтитрлерди өчүрүү</string>
+    <string name="player_subtitles_downloads">Жүктөөлөр</string>
+    <string name="player_subtitles_vip">VIP</string>
+    <string name="player_subtitles_refresh">Жаңыртуу</string>
+    <string name="player_subtitles_sign_in_to_use">Өзүңүздүн opensubtitles.com аккаунтуңузду колдонуңуз. Аны бекер түзсө болот.</string>
+    <plurals name="player_subtitles_remaining">
+        <item quantity="one">Бүгүнкү <xliff:g id="total">%2$d</xliff:g> жүктөөдөн <xliff:g id="remaining">%1$d</xliff:g> калды</item>
+        <item quantity="other">Бүгүнкү <xliff:g id="total">%2$d</xliff:g> жүктөөдөн <xliff:g id="remaining">%1$d</xliff:g> калды</item>
+    </plurals>
+    <plurals name="player_subtitles_remaining_short">
+        <item quantity="one">Бүгүнгө <xliff:g id="remaining">%1$d</xliff:g> жүктөө калды</item>
+        <item quantity="other">Бүгүнгө <xliff:g id="remaining">%1$d</xliff:g> жүктөө калды</item>
+    </plurals>
+    <plurals name="player_subtitles_remaining_reset">
+        <item quantity="one">Бүгүнгө <xliff:g id="remaining">%1$d</xliff:g> жүктөө калды · <xliff:g id="reset">%2$s</xliff:g> кийин жаңырат</item>
+        <item quantity="other">Бүгүнгө <xliff:g id="remaining">%1$d</xliff:g> жүктөө калды · <xliff:g id="reset">%2$s</xliff:g> кийин жаңырат</item>
+    </plurals>
+    <plurals name="player_subtitles_remaining_count">
+        <item quantity="one">Бүгүнгө <xliff:g id="remaining">%1$d</xliff:g> жүктөө калды</item>
+        <item quantity="other">Бүгүнгө <xliff:g id="remaining">%1$d</xliff:g> жүктөө калды</item>
+    </plurals>
+    <string name="player_subtitles_session">Туташуу сеансынын мөөнөтү чектелүү. Убактылуу сеансты гана сактоо үчүн муну өчүрүңүз.</string>
+    <string name="player_subtitles_free_description_full">OpenSubtitles: субтитрлердин бекер ачык коомдук кызматы. Өз opensubtitles.com аккаунтуңуз менен кириңиз; аны бекер түзсө болот. Бул учурдагы профилге гана тиешелүү.</string>
+    <string name="player_subtitles_session_expired">OpenSubtitles’ке кайра кириңиз</string>
+    <string name="player_subtitles_account_needed">OpenSubtitles аккаунту керек\n\nСубтитр издөө жана жүктөө үчүн Жөндөөлөр → Видеоплеер → Субтитрлер → OpenSubtitles бөлүмүнөн кириңиз. OpenSubtitles: бекер ачык коомдук кызмат, opensubtitles.com сайтында ар ким бекер аккаунт түзө алат.</string>
+    <string name="player_subtitles_show_all_languages">Бардык тилдер көрүнсүн</string>
+    <string name="player_subtitles_all_languages">Бардык тилдер</string>
+    <string name="player_subtitles_try_again">Кайталоо</string>
+    <string name="player_subtitles_limit_reached">Субтитр издөөнүн күндүк чеги бүттү. Эртең кайра аракет кылыңыз.</string>
+    <string name="player_subtitles_network_error">OpenSubtitles менен байланыш жок</string>
+    <string name="player_subtitles_subtitle">Субтитрлер</string>
+    <string name="player_subtitles_trusted">Ишенимдүү</string>
+    <string name="player_subtitles_sdh">SDH</string>
+    <string name="player_subtitles_ai">AI</string>
+    <plurals name="player_subtitles_download_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> жүктөө</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> жүктөө</item>
+    </plurals>
+    <string name="player_subtitles_tags_separator">" · "</string>
+    <string name="player_subtitles_search">Издөө</string>
+    <string name="player_subtitles_connected_as">Кирген аккаунт</string>
+    <string name="player_subtitles_connected_user">Кирген аккаунт: <xliff:g id="username">%1$s</xliff:g></string>
+    <string name="player_subtitles_resets">Жаңыруу</string>
+    <string name="player_subtitles_free_account">Бекер</string>
+    <string name="player_subtitles_enter_credentials">OpenSubtitles колдонуучу атын жана сырсөзүн киргизиңиз.</string>
+    <string name="player_subtitles_invalid_credentials">OpenSubtitles логини туура эмес</string>
+    <string name="player_subtitles_sign_in_network_error">OpenSubtitles менен байланыш жок</string>
+    <string name="player_subtitles_sign_in_server_error">OpenSubtitles жеткиликсиз (<xliff:g id="code">%1$d</xliff:g>)</string>
+    <string name="player_subtitles_refresh_network_error">OpenSubtitles менен байланыш жок</string>
+    <string name="player_subtitles_no_matches_all_languages">Ылайыктуу субтитр табылган жок. Издөө аталышын өзгөртүп көрүңүз.</string>
+    <string name="player_subtitles_no_matches_chosen_language">Тандалган тилде ылайыктуу субтитр табылган жок.</string>
+    <string name="player_subtitles_search_language">Издөө тили</string>
+    <string name="player_reason_software_fallback">Программалык декоддоо</string>
+    <string name="player_reason_copy_mode_fallback">Көчүрүү режими</string>
+    <string name="player_reason_archive_software_fallback">Архив программалык режимде</string>
+    <string name="player_reason_stereo_fallback">Стерео үн</string>
+    <string name="player_reason_one_session_provider">Провайдер бир агым берет</string>
+    <string name="player_reason_mpv_handoff">Канал mpv’де ачылды</string>
+    <string name="player_reason_stream_report">Агым отчету</string>
+    <string name="player_stream_audio_output">Аудио чыгуу</string>
+    <string name="player_stream_live_buffer">Түз эфир буфери</string>
+    <string name="player_stream_audio_passthrough">түз өткөрүү (телевизор/ресивер декоддойт)</string>
+    <string name="player_stream_audio_decoded_in_app">колдонмодо декоддолот</string>
+    <string name="player_stream_audio_pcm"><xliff:g id="channels">%1$s</xliff:g> PCM</string>
+    <string name="player_stream_multichannel_allowed">көп каналдуу режимге уруксат бар</string>
+    <string name="player_stream_fell_back">камдык вариантка өтүү: <xliff:g id="reason">%1$s</xliff:g></string>
+    <string name="player_stream_preroll_video"><xliff:g id="seconds">%1$s</xliff:g> сек видеону алдын ала буферлөө</string>
+    <string name="player_stream_preroll_off">алдын ала буферлөө өчүк</string>
+    <string name="player_stream_depth">тереңдиги <xliff:g id="seconds">%1$s</xliff:g> сек</string>
+    <string name="player_stream_readahead">алдын ала окуу <xliff:g id="seconds">%1$s</xliff:g> сек</string>
+    <string name="player_stream_playlist_override">плейлист менен өзгөртүлгөн</string>
+    <string name="player_error_hardware_format"><xliff:g id="codec">%2$s</xliff:g> <xliff:g id="resolution">%1$s</xliff:g> колдоого алынбайт</string>
+    <string name="player_report_saved">Агым отчету ойнотуу журналына сакталды</string>
+    <string name="player_subtitles_filter_title">Тил боюнча чыпка</string>
+    <string name="player_subtitles_filter_description">Өчүк: OpenSubtitles бул аталышка субтитри бар бардык тилдерди көрсөтөт, толук тизмеден тандай аласыз. Күйүк: сиз тандаган тилди гана көрсөтөт.</string>
+    <string name="player_subtitles_search_language_description">Издөөдө ушул тилдеги субтитрлер гана чыгат. Бир издөөдө баарын көрүү үчүн жыйынтыктардан “Бардык тилдер” басса болот.</string>
+    <string name="player_subtitles_language_not_set">Тандалган эмес</string>
+    <string name="player_frame_rate_prompt_title">Бул каналда сүрөт үзүлүп-үзүлүп жылышы мүмкүн</string>
+    <string name="player_frame_rate_prompt_description">Канал <xliff:g id="fps">%1$d</xliff:g> fps ылдамдыкта ойнойт, телевизоруңуз <xliff:g id="current_hz">%2$d</xliff:g> Гц жыштыкта иштейт, ошондуктан кадрларды бирдей көрсөтө албайт, кыймыл бир аз үзүлүп көрүнөт.\n\nКадр жыштыгын автоматтык которуу көрүп жатканда телевизорду <xliff:g id="target_hz">%3$d</xliff:g> Гц’ке өткөрүп, кийин кайтарат. Айрым телевизорлор жыштык алмашканда бир азга өчөт; муну Жөндөөлөр → Сүрөт → Кадр жыштыгы бөлүмүнөн кайра өчүрсөңүз болот.</string>
+    <string name="player_frame_rate_turn_on">Күйгүзүү</string>
+    <string name="player_reason_live_fallback">Эфир камдык плеерде</string>
+    <string name="player_reason_live_no_fallback">Эфир башталган жок</string>
+    <string name="player_provider_retry_after">Провайдер <xliff:g id="code">%1$d</xliff:g> <xliff:g id="reason">%2$s</xliff:g> деп жооп берди, <xliff:g id="seconds">%3$d</xliff:g> сек кийин кайталанат</string>
+    <string name="player_provider_busy">Провайдер бош эмес.</string>
+    <string name="player_reconnecting">Трансляция үзүлдү. Кайра туташууда…</string>
+    <string name="player_error_data_saver">Трафик үнөмдөө күйүк</string>
+    <string name="player_sleep_timer">Уйку таймери</string>
+    <string name="player_sleep_timer_end_of_programme">Берүүнүн аягы</string>
+    <string name="player_sleep_timer_end_of_movie">Фильмдин аягы</string>
+    <string name="player_sleep_timer_end_of_episode">Сериянын аягы</string>
+    <string name="player_sleep_timer_remaining"><xliff:g id="time">%1$s</xliff:g> кийин токтойт</string>
+    <string name="player_sleep_timer_screen_off">Экранды да өчүрүү</string>
+    <string name="player_sleep_timer_screen_off_explanation">Таймер бүткөндө экранды өчүрүү үчүн гана колдонулат, башка эч нерсеге эмес.</string>
+    <string name="player_sleep_timer_screen_off_unavailable">Бул телевизор колдонмолорго экранды өчүрүүгө уруксат бербейт</string>
+    <string name="player_pip_expand">Чоңойтуу</string>
+    <string name="player_error_cast_unsupported">Түзмөк бул агымды колдобойт</string>
+    <string name="player_cast_playing_on"><xliff:g id="device">%1$s</xliff:g> түзмөгүндө ойноп жатат</string>
+    <string name="multiview_button">Көп экран</string>
+    <string name="multiview_add_channel">Канал кошуу</string>
+    <string name="multiview_refused_single">Провайдер бир учурда бир гана агымга уруксат берет.</string>
+    <string name="multiview_refused_single_recording">Провайдер бир учурда бир гана агымга уруксат берет, аны жазуу ээлеп турат.</string>
+    <plurals name="multiview_refused_all_in_use">
+        <item quantity="one">Провайдер бир учурда <xliff:g id="count">%1$d</xliff:g> агымга уруксат берет, ал бош эмес.</item>
+        <item quantity="other">Провайдер бир учурда <xliff:g id="count">%1$d</xliff:g> агымга уруксат берет, баары бош эмес.</item>
+    </plurals>
+    <plurals name="multiview_refused_all_in_use_recording">
+        <item quantity="one">Провайдер бир учурда <xliff:g id="count">%1$d</xliff:g> агымга уруксат берет. Анын <xliff:g id="recording">%2$d</xliff:g> жазып жатат.</item>
+        <item quantity="other">Провайдер бир учурда <xliff:g id="count">%1$d</xliff:g> агымга уруксат берет. Анын <xliff:g id="recording">%2$d</xliff:g> жазып жатат.</item>
+    </plurals>
+    <string name="multiview_refused_reserved">Көрүүнү улантышыңыз үчүн бир туташуу бош калат. Бардык туташууда жазуу үчүн муну жөндөөлөрдөн өзгөртүңүз.</string>
+    <string name="multiview_decoder_exhausted">Телевизор дагы бир каналды тартпайт</string>
+    <string name="multiview_decoder_exhausted_mobile">Түзмөк дагы бир каналды тартпайт</string>
+    <string name="multiview_tile_change_channel">Каналды алмаштыруу</string>
+    <string name="multiview_tile_fullscreen">Толук экранда</string>
+    <string name="multiview_tile_remove">Плитканы алып салуу</string>
+    <string name="multiview_audio_tile">Үн ушул плиткадан чыгат</string>
+    <string name="multiview_add_to">Көп экранга кошуу</string>
+    <string name="multiview_added">Көп экранга кошулду, <xliff:g id="total">%2$d</xliff:g> ичинен <xliff:g id="count">%1$d</xliff:g>, торду ачуу үчүн канал күйгүзүңүз</string>
+    <string name="multiview_tile_sound_only">Үн гана</string>
+    <string name="multiview_tile_show_picture">Сүрөттү көрсөтүү</string>
+    <string name="multiview_sound_only_note">Үн гана, баары бир провайдердин бир агымын ээлейт</string>
+    <string name="player_trailer_skip">10 сек түрүү</string>
+    <string name="player_trailer_blocked_title">Бул трейлерди SkMate IPTV’де ойнотууга болбойт</string>
+    <string name="player_trailer_blocked_body">Ээси YouTube’да гана ойнотууга уруксат берет.</string>
+    <string name="player_trailer_open_youtube">YouTube’да ачуу</string>
+    <string name="player_error_title_signal">Канал жооп бербей жатат</string>
+    <string name="player_error_title_internet">Интернет жок</string>
+    <string name="player_error_title_device">Видео көрсөтүлбөй жатат</string>
+    <string name="player_stream_fps_whole"><xliff:g id="fps">%1$d</xliff:g> кадр/с</string>
+    <string name="player_av_sync_unavailable">Азыр ойнотуп жаткан плеер үндү сүрөткө карата жылдыра албайт.</string>
+</resources>

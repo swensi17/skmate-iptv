@@ -146,6 +146,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	owntv-backup.own
 13	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	p
 4	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	password
+2	technical	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	phonePrefs
 4	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	pinHash
 1	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	pinLocked
 2	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	playbackPrefs
@@ -206,6 +207,17 @@
 1	technical	core/src/main/java/tv/own/owntv/core/backup/DeviceIdentity.kt	SHA-256
 2	json	core/src/main/java/tv/own/owntv/core/backup/DeviceIdentity.kt	id
 2	json	core/src/main/java/tv/own/owntv/core/backup/DeviceIdentity.kt	name
+2	technical	core/src/main/java/tv/own/owntv/core/backup/PhonePrefs.kt	a
+2	technical	core/src/main/java/tv/own/owntv/core/backup/PhonePrefs.kt	b
+2	technical	core/src/main/java/tv/own/owntv/core/backup/PhonePrefs.kt	f
+2	technical	core/src/main/java/tv/own/owntv/core/backup/PhonePrefs.kt	i
+2	technical	core/src/main/java/tv/own/owntv/core/backup/PhonePrefs.kt	l
+1	technical	core/src/main/java/tv/own/owntv/core/backup/PhonePrefs.kt	phone_gestures
+1	technical	core/src/main/java/tv/own/owntv/core/backup/PhonePrefs.kt	phone_tags
+2	technical	core/src/main/java/tv/own/owntv/core/backup/PhonePrefs.kt	s
+2	technical	core/src/main/java/tv/own/owntv/core/backup/PhonePrefs.kt	t
+1	technical	core/src/main/java/tv/own/owntv/core/backup/PhonePrefs.kt	tablet_view
+3	technical	core/src/main/java/tv/own/owntv/core/backup/PhonePrefs.kt	v
 1	technical	core/src/main/java/tv/own/owntv/core/backup/SavedCopies.kt	own
 10	json	core/src/main/java/tv/own/owntv/core/backup/UserDataResolver.kt	at
 12	json	core/src/main/java/tv/own/owntv/core/backup/UserDataResolver.kt	ctx
@@ -877,19 +889,24 @@
 1	regex	core/src/main/java/tv/own/owntv/core/customize/ChannelNameCleanup.kt	^$SEPARATORS(?:$words)(?![\\p{L}\\p{N}])$SEPARATORS
 1	regex	core/src/main/java/tv/own/owntv/core/customize/ChannelNameCleanup.kt	|
 1	empty	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	$new:
+1	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	$old:
 1	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	${c.sourceId}:${c.remoteId ?: c.name}
 1	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	${ch.sourceId}:${ch.remoteId ?: ch.name}
 1	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	${m.sourceId}:${m.remoteId ?: m.name}
 1	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	${s.sourceId}:${s.remoteId ?: s.name}
-1	regex	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	0
-2	regex	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	1
+2	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	0
+6	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	1
 2	regex	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	adult
+2	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	adultCats
+2	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	catColors
 2	json	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	catNames
 2	json	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	catOrder
-2	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	cust_
+3	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	cust_
 1	preference-key	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	cust_${profileId}_${type.name}
 2	json	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	epgMatch
 2	preference-key	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	epgShift
+1	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	gone_
 2	json	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	hiddenCats
 2	json	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	hiddenItems
 1	protocol	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	http
@@ -1790,6 +1807,7 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RecordingDao.kt	SELECT * FROM recordings WHERE status = 'SCHEDULED' ORDER BY startMs ASC
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RecordingDao.kt	SELECT * FROM recordings WHERE status IN ('SCHEDULED', 'RECORDING')
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RecordingDao.kt	UPDATE recordings SET status = :status, failure = :failure, bytes = :bytes,
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RecordingDao.kt	UPDATE recordings SET title = :title, updatedAt = :timestamp WHERE id = :id
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RecordingDao.kt	filePath = :filePath, startedAt = :startedAt, endedAt = :endedAt, updatedAt = :timestamp WHERE id = :id
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ReminderDao.kt	DELETE FROM programme_reminders WHERE channelId IN (SELECT id FROM channels WHERE sourceId = :sourceId)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ReminderDao.kt	DELETE FROM programme_reminders WHERE id = :id
@@ -4065,6 +4083,40 @@
 1	technical	core/src/main/java/tv/own/owntv/core/recording/DashRemux.kt	audio/
 1	log	core/src/main/java/tv/own/owntv/core/recording/DashRemux.kt	mux failed into ${output.name}: ${e.message}
 1	technical	core/src/main/java/tv/own/owntv/core/recording/DashRemux.kt	video/
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	${Environment.DIRECTORY_MOVIES}/${BrandName.SHORT}
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	${GalleryFile.FOLDER}/
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	.$name.part
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	.mp4
+2	compiler	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	DEPRECATION
+2	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	cannot open $uri
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	could not name $name
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	could not publish $uri
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	no Movies folder
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	no entry in Movies
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	rw
+1	mime	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	video/
+1	mime	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	video/mp2ts
+1	mime	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	video/mp4
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryFile.kt	w
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryPlan.kt	$marked.${way.extension}
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryPlan.kt	$stem (${StorageAccess.sanitize(mark)})
+1	mime	core/src/main/java/tv/own/owntv/core/recording/GalleryPlan.kt	audio/3gpp
+1	mime	core/src/main/java/tv/own/owntv/core/recording/GalleryPlan.kt	audio/amr-wb
+1	mime	core/src/main/java/tv/own/owntv/core/recording/GalleryPlan.kt	audio/mp4a-latm
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryPlan.kt	ftyp
+2	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryPlan.kt	mp4
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryPlan.kt	ts
+1	mime	core/src/main/java/tv/own/owntv/core/recording/GalleryPlan.kt	video/3gpp
+1	mime	core/src/main/java/tv/own/owntv/core/recording/GalleryPlan.kt	video/avc
+1	mime	core/src/main/java/tv/own/owntv/core/recording/GalleryPlan.kt	video/hevc
+1	mime	core/src/main/java/tv/own/owntv/core/recording/GalleryPlan.kt	video/mp4v-es
+1	log	core/src/main/java/tv/own/owntv/core/recording/GalleryRemux.kt	GalleryRemux
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryRemux.kt	aac without its config
+1	mime	core/src/main/java/tv/own/owntv/core/recording/GalleryRemux.kt	audio/
+1	mime	core/src/main/java/tv/own/owntv/core/recording/GalleryRemux.kt	audio/mp4a-latm
+1	technical	core/src/main/java/tv/own/owntv/core/recording/GalleryRemux.kt	csd-0
+1	log	core/src/main/java/tv/own/owntv/core/recording/GalleryRemux.kt	repack failed: ${e.message}
+1	mime	core/src/main/java/tv/own/owntv/core/recording/GalleryRemux.kt	video/
 1	technical	core/src/main/java/tv/own/owntv/core/recording/HlsAes.kt	0X
 1	technical	core/src/main/java/tv/own/owntv/core/recording/HlsAes.kt	0x
 1	technical	core/src/main/java/tv/own/owntv/core/recording/HlsAes.kt	AES
@@ -4118,6 +4170,18 @@
 1	log	core/src/main/java/tv/own/owntv/core/recording/RecordingEngine.kt	segment failed id=${row.id} rep=${track.id}: ${error.message}
 1	log	core/src/main/java/tv/own/owntv/core/recording/RecordingEngine.kt	segment refused id=${row.id} rep=${track.id} n=${segment.number}
 1	log	core/src/main/java/tv/own/owntv/core/recording/RecordingEngine.kt	segment refused id=${row.id} seq=${segment.sequence}
+1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingGallery.kt	$id$SEPARATOR$silent
+1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingGallery.kt	${made.first}$SEPARATOR$bytes
+1	log	core/src/main/java/tv/own/owntv/core/recording/RecordingGallery.kt	RecordingGallery
+2	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingGallery.kt	copy cancelled
+1	log	core/src/main/java/tv/own/owntv/core/recording/RecordingGallery.kt	copy failed id=$id: ${e.message}
+1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingGallery.kt	copy_$id
+1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingGallery.kt	copy_${id}_silent
+1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingGallery.kt	half
+1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingGallery.kt	recording_gallery
+1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingGallery.kt	short copy: $done of $expected
+1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingGallery.kt	wanted
+1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingGallery.kt	|
 1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingNotifications.kt	$effectiveLocale:$name
 1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingNotifications.kt	owntv_recordings
 1	protocol	core/src/main/java/tv/own/owntv/core/recording/RecordingReceivers.kt	android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED
@@ -4128,7 +4192,8 @@
 1	regex	core/src/main/java/tv/own/owntv/core/recording/RecordingRuleMatcher.kt	[^\\p{L}\\p{N}]+
 1	regex	core/src/main/java/tv/own/owntv/core/recording/RecordingRuleMatcher.kt	\\s*[-–—:]\\s*(?:episode|ep\\.?|part|pt\\.?)\\s*\\d+\\s*$
 1	regex	core/src/main/java/tv/own/owntv/core/recording/RecordingRuleMatcher.kt	\\s+
-1	file-path	core/src/main/java/tv/own/owntv/core/recording/RecordingRules.kt	$stem - $stamp.ts
+1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingRules.kt	${fitting(stem)} - $stamp.ts
+1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingRules.kt	${name.substringBeforeLast('.')} ($part).${name.substringAfterLast('.')}
 1	file-path	core/src/main/java/tv/own/owntv/core/recording/RecordingRules.kt	${name.substringBeforeLast('.', name)}$MUXED_EXTENSION
 1	file-path	core/src/main/java/tv/own/owntv/core/recording/RecordingRules.kt	-
 1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingRules.kt	.mp4
@@ -4238,8 +4303,11 @@
 1	log	core/src/main/java/tv/own/owntv/core/repository/SeriesRepository.kt	episodes seriesId=$seriesId fetched=${fetched.size} new=${plan.inserts.size}
 1	log	core/src/main/java/tv/own/owntv/core/repository/SeriesRepository.kt	stalker episodes seriesId=${series.id} remoteId=$remoteId seasons=${seasons.size} episodes=${episodes.size}
 1	log	core/src/main/java/tv/own/owntv/core/repository/SeriesRepository.kt	updated=${plan.updates.size} removed=${plan.deleteIds.size}
+2	technical	core/src/main/java/tv/own/owntv/core/repository/SourceRepository.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/repository/SourceRepository.kt	%02x
 1	technical	core/src/main/java/tv/own/owntv/core/repository/SourceRepository.kt	Cancelled
 1	technical	core/src/main/java/tv/own/owntv/core/repository/SourceRepository.kt	Failed
+1	technical	core/src/main/java/tv/own/owntv/core/repository/SourceRepository.kt	SHA-256
 1	log	core/src/main/java/tv/own/owntv/core/repository/SourceRepository.kt	SourceRepository
 1	technical	core/src/main/java/tv/own/owntv/core/repository/SourceRepository.kt	Success
 1	log	core/src/main/java/tv/own/owntv/core/repository/SourceRepository.kt	core sync sourceId=${source.id} result=${result.name()} ms=${SystemClock.elapsedRealtime() - coreStartedAt}

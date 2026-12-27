@@ -56,6 +56,7 @@ class RecordingManager(
     private val epgDao: EpgDao,
     private val customize: CustomizationStore,
     private val epgSources: EpgSourceStore,
+    private val gallery: RecordingGallery,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -155,8 +156,14 @@ class RecordingManager(
         } else {
             recording
         }
-        val target = recordingsRoot()
-            .child(MediaFolders.TV, RecordingRules.fileName(wanted.channelName, wanted.title, wanted.startMs))
+        val root = recordingsRoot()
+        val name = RecordingRules.fileName(wanted.channelName, wanted.title, wanted.startMs)
+        var target = root.child(MediaFolders.TV, name)
+        // Stopped and started again within a minute: the name is taken, and the first part must not be written into.
+        var part = 1
+        while (again == RecordingSchedule.Again.NEW_ROW && (target?.length() ?: 0L) > 0L) {
+            target = root.child(MediaFolders.TV, RecordingRules.numbered(name, ++part))
+        }
         val row = wanted.copy(
             id = sameRow?.id ?: 0,
             filePath = target?.stored,
@@ -433,6 +440,12 @@ class RecordingManager(
         }
     }
 
+    /** Another name in the list. The file keeps its own: whoever holds its path goes on finding it. */
+    fun rename(recording: RecordingEntity, title: String) {
+        val name = title.trim().ifBlank { return }
+        scope.launch { recordingDao.rename(recording.id, name, System.currentTimeMillis()) }
+    }
+
     /** Drop a scheduled recording without touching anything on disk. */
     fun cancel(recording: RecordingEntity) {
         scope.launch {
@@ -455,6 +468,7 @@ class RecordingManager(
         scope.launch {
             scheduler.cancel(recording.id)
             engine.stop(recording.id)
+            gallery.cancel(recording.id)
             try {
                 // Stopping it may have moved it: a DASH recording is an .mp4 once its halves are put together.
                 val now = recordingDao.getById(recording.id)?.filePath

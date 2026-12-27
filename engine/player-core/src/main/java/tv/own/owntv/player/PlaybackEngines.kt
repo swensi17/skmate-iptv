@@ -122,6 +122,12 @@ class PlaybackEngines(
         letGo()
     }
 
+    /** Phone: off screen the sound alone goes on, with no picture decoded; back in front the picture joins it. */
+    fun onSoundAlone(on: Boolean) {
+        player.setSoundAlone(on)
+        livePreview.setSoundAlone(on)
+    }
+
     /** Stops every engine the way the current [place] asks for; nothing to do while the app is in front. */
     private fun letGo() {
         when (place.value) {

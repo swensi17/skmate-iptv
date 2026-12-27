@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="tel_rec_taken">Сабтҳо: <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_lasts">Ҷой тахминан барои <xliff:g id="time">%1$s</xliff:g></string>
+    <string name="tel_rec_full">Барои сабт ҷой нест</string>
+    <string name="tel_rec_done">Сабт тайёр аст</string>
+    <string name="tel_rec_in_app">Он дар бахши Сабтҳо</string>
+    <string name="tel_rec_to_gallery">Дар галерея захира кардан</string>
+    <string name="tel_rec_silent">Бе садо захира кардан</string>
+    <string name="tel_rec_silent_mark">бе садо</string>
+    <string name="tel_rec_saving">Дар галерея захира мешавад, <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="tel_rec_copying">Дар галерея захира мешавад</string>
+    <string name="tel_rec_saved">Дар галерея захира шуд</string>
+    <string name="tel_rec_already">Аллакай дар галерея ҳаст</string>
+    <string name="tel_rec_not_listed">Галерея метавонад онро нишон надиҳад. Файл: <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_no_room">Ҷой кам аст, <xliff:g id="size">%1$s</xliff:g> лозим</string>
+    <string name="tel_rec_no_access">Барои захира ба файлҳо иҷозат диҳед</string>
+    <string name="tel_rec_failed">Дар галерея захира нашуд</string>
+    <string name="tel_rec_sound_stays">Аз ин сабт садоро гирифтан мумкин нест</string>
+    <string name="tel_rec_auto">Сабтҳои нав ба галерея</string>
+    <string name="tel_rec_auto_line">Нусха ба <xliff:g id="folder">%1$s</xliff:g> меравад</string>
+    <string name="tel_rec_share_failed">Сабтро фиристодан нашуд</string>
+    <string name="tel_rec_name">Ном</string>
+</resources>

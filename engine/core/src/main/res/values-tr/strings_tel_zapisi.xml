@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="tel_rec_taken">Kayıtlar: <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_lasts">Yaklaşık <xliff:g id="time">%1$s</xliff:g> yer var</string>
+    <string name="tel_rec_full">Kayıt için yer yok</string>
+    <string name="tel_rec_done">Kayıt hazır</string>
+    <string name="tel_rec_in_app">Kayıtlar bölümünde</string>
+    <string name="tel_rec_to_gallery">Galeriye kaydet</string>
+    <string name="tel_rec_silent">Sessiz kaydet</string>
+    <string name="tel_rec_silent_mark">sessiz</string>
+    <string name="tel_rec_saving">Galeriye kaydediliyor, <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="tel_rec_copying">Galeriye kaydediliyor</string>
+    <string name="tel_rec_saved">Galeriye kaydedildi</string>
+    <string name="tel_rec_already">Zaten galeride</string>
+    <string name="tel_rec_not_listed">Galeri göstermeyebilir. Dosya: <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_no_room">Yer az, <xliff:g id="size">%1$s</xliff:g> gerekli</string>
+    <string name="tel_rec_no_access">Kaydetmek için dosya erişimine izin verin</string>
+    <string name="tel_rec_failed">Galeriye kaydedilemedi</string>
+    <string name="tel_rec_sound_stays">Bu kaydın sesi kaldırılamaz</string>
+    <string name="tel_rec_auto">Yeni kayıtlar galeriye</string>
+    <string name="tel_rec_auto_line">Bir kopya <xliff:g id="folder">%1$s</xliff:g> klasörüne gider</string>
+    <string name="tel_rec_share_failed">Kayıt paylaşılamadı</string>
+    <string name="tel_rec_name">Ad</string>
+</resources>

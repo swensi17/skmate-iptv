@@ -120,7 +120,19 @@ object RecordingRules {
         val stem = StorageAccess.sanitize(
             listOf(channelName, title).filter { it.isNotBlank() }.joinToString(" - ").ifBlank { "recording" },
         )
-        return "$stem - $stamp.ts"
+        return "${fitting(stem)} - $stamp.ts"
+    }
+
+    /** The same name for another part of it: `… 21-00 (2).ts`. */
+    fun numbered(name: String, part: Int): String =
+        "${name.substringBeforeLast('.')} ($part).${name.substringAfterLast('.')}"
+
+    /** A file name may take 255 bytes, and a Cyrillic letter is two of them: a long title made one no disk accepts. */
+    private fun fitting(stem: String): String {
+        var end = stem.length
+        while (stem.substring(0, end).toByteArray().size > STEM_BYTES) end--
+        if (end in 1 until stem.length && stem[end - 1].isHighSurrogate()) end--
+        return stem.substring(0, end).trim()
     }
 
     /**
@@ -154,6 +166,9 @@ object RecordingRules {
 
     /** What a muxed recording is, as opposed to the `.ts` a live recording normally gets. */
     private const val MUXED_EXTENSION = ".mp4"
+
+    /** Leaves room for the date, a mark and the ending. */
+    private const val STEM_BYTES = 160
 
     private const val RETRY_BASE_MS = 3_000L
     private const val RETRY_MAX_MS = 30_000L

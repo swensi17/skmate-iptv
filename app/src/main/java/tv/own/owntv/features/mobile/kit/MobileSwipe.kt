@@ -115,7 +115,7 @@ private class PagesMotion(private val scope: CoroutineScope, private val feel: (
         private set
 
     /** How much of the way in is still left, from the side [side]. */
-    private var entering by mutableFloatStateOf(if (enter != 0 && MotionPrefs.active) 1f else 0f)
+    private var entering by mutableFloatStateOf(if (enter != 0 && MotionPrefs.moves(MotionPrefs.Part.PAGES)) 1f else 0f)
     private var side = enter
     var turning by mutableStateOf(false)
         private set
@@ -156,12 +156,12 @@ private class PagesMotion(private val scope: CoroutineScope, private val feel: (
         job = scope.launch { if (way == 0 || next == null) back() else turn(way, next) }
     }
 
-    private suspend fun back() = animate(moved, 0f, animationSpec = tween(MotionPrefs.dur(IN_MS), easing = LinearOutSlowInEasing)) { v, _ -> moved = v }
+    private suspend fun back() = animate(moved, 0f, animationSpec = tween(MotionPrefs.partMs(MotionPrefs.Part.PAGES, IN_MS), easing = LinearOutSlowInEasing)) { v, _ -> moved = v }
 
     private suspend fun turn(way: Int, next: Neighbour) {
         turning = true
         try {
-            animate(moved, way * width, animationSpec = tween(MotionPrefs.dur(OUT_MS), easing = FastOutLinearInEasing)) { v, _ -> moved = v }
+            animate(moved, way * width, animationSpec = tween(MotionPrefs.partMs(MotionPrefs.Part.PAGES, OUT_MS), easing = FastOutLinearInEasing)) { v, _ -> moved = v }
             next.go()
             side = -way
             entering = 1f
@@ -173,7 +173,7 @@ private class PagesMotion(private val scope: CoroutineScope, private val feel: (
     }
 
     suspend fun enter() {
-        if (entering > 0f) animate(entering, 0f, animationSpec = tween(MotionPrefs.dur(IN_MS), easing = LinearOutSlowInEasing)) { v, _ -> entering = v }
+        if (entering > 0f) animate(entering, 0f, animationSpec = tween(MotionPrefs.partMs(MotionPrefs.Part.PAGES, IN_MS), easing = LinearOutSlowInEasing)) { v, _ -> entering = v }
     }
 }
 
@@ -257,14 +257,14 @@ internal class SlideMotion(private val scope: CoroutineScope, private val feel: 
         if (SwipeRules.turn(share * width, velocity, width * AWAY_REACH, flick) > 0) leave() else job = scope.launch { come() }
     }
 
-    suspend fun come() = animate(share, 0f, animationSpec = tween(MotionPrefs.dur(IN_MS), easing = LinearOutSlowInEasing)) { v, _ -> share = v }
+    suspend fun come() = animate(share, 0f, animationSpec = tween(MotionPrefs.partMs(MotionPrefs.Part.PAGES, IN_MS), easing = LinearOutSlowInEasing)) { v, _ -> share = v }
 
     fun leave() {
         if (leaving) return
         leaving = true
         job?.cancel()
         scope.launch {
-            animate(share, 1f, animationSpec = tween(MotionPrefs.dur(AWAY_MS), easing = FastOutLinearInEasing)) { v, _ -> share = v }
+            animate(share, 1f, animationSpec = tween(MotionPrefs.partMs(MotionPrefs.Part.PAGES, AWAY_MS), easing = FastOutLinearInEasing)) { v, _ -> share = v }
             onGone()
             // A page with steps stays, on another one of them.
             share = 0f
@@ -280,7 +280,7 @@ internal fun rememberSlideMotion(enters: Boolean, onGone: () -> Unit): SlideMoti
     val feel = rememberTouch()
     val gone by rememberUpdatedState(onGone)
     val flick = with(LocalDensity.current) { Flick.toPx() }
-    val motion = remember(feel, flick) { SlideMotion(scope, feel, flick, if (enters && MotionPrefs.active) 1f else 0f) { gone() } }
+    val motion = remember(feel, flick) { SlideMotion(scope, feel, flick, if (enters && MotionPrefs.moves(MotionPrefs.Part.PAGES)) 1f else 0f) { gone() } }
     LaunchedEffect(motion) { if (motion.share > 0f) motion.come() }
     return motion
 }
@@ -307,8 +307,11 @@ internal fun Modifier.slidWith(motion: SlideMotion): Modifier {
     return onSizeChanged { motion.measured(it.width) }.graphicsLayer { translationX = dir * motion.share * size.width }
 }
 
-/** How a page stands among the ones opened: [enters] when it was opened just now, [top] when nothing lies over it. */
-internal class PagePlace(val enters: Boolean, val top: Boolean)
+/**
+ * How a page stands among the ones opened: [enters] when it was opened just now, [top] when nothing lies over it.
+ * As a [tab] it is a section itself: there is nothing under it to go back to.
+ */
+internal class PagePlace(val enters: Boolean, val top: Boolean, val tab: Boolean = false)
 
 internal val LocalPagePlace = compositionLocalOf { PagePlace(enters = false, top = true) }
 
@@ -318,6 +321,10 @@ private const val DIM = 0.35f
 @Composable
 internal fun SwipeBack(swipes: Boolean, slides: Boolean, onBack: () -> Unit, content: @Composable (back: () -> Unit) -> Unit) {
     val place = LocalPagePlace.current
+    if (place.tab) {
+        Box(Modifier.fillMaxSize()) { content(onBack) }
+        return
+    }
     val motion = rememberSlideMotion(place.enters, onBack)
     val back = if (slides) motion::leave else onBack
     BackHandler(enabled = slides && place.top, onBack = back)

@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="common_cancel">Жокко чыгаруу</string>
+    <string name="common_back">Артка</string>
+    <string name="common_save">Сактоо</string>
+    <string name="common_edit">Өзгөртүү</string>
+    <string name="common_delete">Өчүрүү</string>
+    <string name="common_clear">Тазалоо</string>
+    <string name="common_retry">Кайталоо</string>
+    <string name="common_create">Түзүү</string>
+    <string name="common_reset">Баштапкыга</string>
+    <string name="common_done">Даяр</string>
+    <string name="common_ok">OK</string>
+    <string name="common_on">Күйүк</string>
+    <string name="common_off">Өчүк</string>
+    <string name="common_share">Бөлүшүү</string>
+    <string name="common_never">Эч качан</string>
+    <string name="common_exit">Чыгуу</string>
+    <string name="common_resume">Улантуу</string>
+    <string name="common_start_over">Башынан көрүү</string>
+    <string name="common_name">Аты</string>
+    <string name="common_own_tv_user">SkMate IPTV колдонуучусу</string>
+    <string name="common_proxy">Прокси</string>
+    <string name="common_title">Аталышы</string>
+    <string name="common_search_hint">Издөө…</string>
+    <string name="common_search">Издөө</string>
+    <string name="common_nav_search">Издөө</string>
+    <string name="common_nav_home">Башкы бет</string>
+    <string name="common_nav_live_tv">Түз эфир</string>
+    <string name="common_nav_movies">Фильмдер</string>
+    <string name="common_nav_series">Сериалдар</string>
+    <string name="common_nav_guide">Телепрограмма</string>
+    <string name="common_nav_guide_short">Программа</string>
+    <string name="common_nav_library">Китепкана</string>
+    <string name="common_nav_more">Дагы</string>
+    <string name="common_cast">Экранга чыгаруу</string>
+    <string name="common_nav_settings">Жөндөөлөр</string>
+    <string name="shell_no_source">Булак жок</string>
+    <string name="shell_now_playing">Азыр ойноп жатат</string>
+    <string name="common_number_grouped"><xliff:g id="count">%1$,d</xliff:g></string>
+    <string name="common_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="common_timestamp_minutes"><xliff:g id="minutes">%1$d</xliff:g>:<xliff:g id="seconds">%2$02d</xliff:g></string>
+    <string name="common_timestamp_hours"><xliff:g id="hours">%1$d</xliff:g>:<xliff:g id="minutes">%2$02d</xliff:g>:<xliff:g id="seconds">%3$02d</xliff:g></string>
+    <string name="common_resume_position"><xliff:g id="position">%1$s</xliff:g> жеринде токтогонсуз.</string>
+    <string name="common_resume_prompt">Ойнотууну улантасызбы?</string>
+    <string name="sync_error_offline">Интернет жок</string>
+    <string name="sync_error_generic">Бир ката кетти</string>
+    <string name="sync_error_timeout">Сервер көпкө жооп бербей жатат</string>
+    <string name="sync_error_unreachable">Сервер жооп бербей жатат</string>
+    <string name="sync_error_connection">Сервер жеткиликсиз</string>
+    <string name="sync_error_interrupted">Жүктөө үзүлдү</string>
+    <string name="sync_error_mac">MAC кабыл алынган жок же жазылуу бүттү</string>
+    <string name="sync_error_invalid_mac">MAC AA:BB:CC:DD:EE:FF форматында</string>
+    <string name="sync_counts_separator">"  ·  "</string>
+    <string name="sync_counts_success">Синхрондоо ийгиликтүү бүттү</string>
+    <string name="sync_counts_synced"><xliff:g id="counts">%1$s</xliff:g> синхрондолду</string>
+    <string name="sync_import_warnings">Импорт эскертүүлөр менен бүттү: <xliff:g id="phases">%1$s</xliff:g></string>
+    <string name="sync_warning_phase_error"><xliff:g id="phase">%1$s</xliff:g>: <xliff:g id="message">%2$s</xliff:g></string>
+    <plurals name="sync_warning_catalog_shrink">
+        <item quantity="one"><xliff:g id="stored">%1$d</xliff:g> мурунку элемент сакталды, бирок импортто <xliff:g id="percent">%2$d</xliff:g>%% аз элемент келди. Кайра синхрондоңуз же провайдер аны чын эле өчүрсө, мажбурлап таза синхрондоону колдонуңуз.</item>
+        <item quantity="other"><xliff:g id="stored">%1$d</xliff:g> мурунку элемент сакталды, бирок импортто <xliff:g id="percent">%2$d</xliff:g>%% аз элемент келди. Кайра синхрондоңуз же провайдер аларды чын эле өчүрсө, мажбурлап таза синхрондоону колдонуңуз.</item>
+    </plurals>
+    <string name="sync_warning_bulk_truncated">Провайдердин тизмеси ортосунан үзүлдү, ошондуктан калганы категориялар боюнча алынды. Баары ордунда, бирок синхрондоо адаттагыдан узак болду.</string>
+    <string name="sync_warning_bulk_truncated_partial">Провайдердин тизмеси ортосунан үзүлүп, баарын калыбына келтирүү мүмкүн болгон жок. Кийинки синхрондоого чейин айрым аталыштар жетишпеши мүмкүн.</string>
+    <plurals name="sync_warning_page_failures">
+        <item quantity="one">Булактын <xliff:g id="count">%1$d</xliff:g> барагы жүктөлгөн жок; кийинки синхрондоого чейин контенттин бир бөлүгү жок болушу мүмкүн.</item>
+        <item quantity="other">Булактын <xliff:g id="count">%1$d</xliff:g> барагы жүктөлгөн жок; кийинки синхрондоого чейин контенттин бир бөлүгү жок болушу мүмкүн.</item>
+    </plurals>
+    <string name="sync_remainder_note">Каталогдун калганы фондо синхрондолуп жатат, көрө берсеңиз болот. Жүрүшү экрандын ылдый жагындагы кичинекей белгиде көрүнөт.</string>
+    <string name="sync_progress_preparing">Каталог даярдалууда</string>
+    <string name="sync_progress_connecting">Булакка туташууда…</string>
+    <string name="sync_progress_syncing">Каталог синхрондолууда</string>
+    <string name="sync_progress_percent">Синхрондоо: <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="sync_status_catalog"><xliff:g id="source">%1$s</xliff:g> синхрондолууда</string>
+    <string name="sync_status_catalog_with_counts"><xliff:g id="source">%1$s</xliff:g> синхрондолууда · <xliff:g id="counts">%2$s</xliff:g></string>
+    <string name="sync_status_epg">Телепрограмма жаңыртылууда · <xliff:g id="source">%1$s</xliff:g></string>
+    <string name="sync_status_epg_with_counts">Телепрограмма жаңыртылууда · <xliff:g id="source">%1$s</xliff:g> · <xliff:g id="counts">%2$s</xliff:g></string>
+    <string name="sync_status_complete">Синхрондоо бүттү · <xliff:g id="source">%1$s</xliff:g></string>
+    <string name="sync_status_complete_with_changes">Синхрондоо бүттү · <xliff:g id="source">%1$s</xliff:g> · <xliff:g id="changes">%2$s</xliff:g></string>
+    <string name="sync_status_failed">Синхрондоо катасы · <xliff:g id="source">%1$s</xliff:g>: <xliff:g id="reason">%2$s</xliff:g></string>
+    <string name="sync_status_cancelled">Синхрондоо токтотулду · <xliff:g id="source">%1$s</xliff:g></string>
+    <string name="sync_phase_live">Түз эфир</string>
+    <string name="sync_phase_movies">Фильмдер</string>
+    <string name="sync_phase_series">Сериалдар</string>
+    <plurals name="sync_count_channels">
+        <item quantity="one"><xliff:g id="count">%1$s</xliff:g> канал</item>
+        <item quantity="other"><xliff:g id="count">%1$s</xliff:g> канал</item>
+    </plurals>
+    <plurals name="sync_count_movies">
+        <item quantity="one"><xliff:g id="count">%1$s</xliff:g> фильм</item>
+        <item quantity="other"><xliff:g id="count">%1$s</xliff:g> фильм</item>
+    </plurals>
+    <plurals name="sync_count_series">
+        <item quantity="one"><xliff:g id="count">%1$s</xliff:g> сериал</item>
+        <item quantity="other"><xliff:g id="count">%1$s</xliff:g> сериал</item>
+    </plurals>
+    <plurals name="sync_count_epg">
+        <item quantity="one"><xliff:g id="count">%1$s</xliff:g> EPG жазуусу</item>
+        <item quantity="other"><xliff:g id="count">%1$s</xliff:g> EPG жазуусу</item>
+    </plurals>
+    <plurals name="sync_status_more">
+        <item quantity="one">+<xliff:g id="count">%1$d</xliff:g> синхрондоо</item>
+        <item quantity="other">+<xliff:g id="count">%1$d</xliff:g> синхрондоо</item>
+    </plurals>
+    <plurals name="sync_categories_added">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> категория кошулду</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> категория кошулду</item>
+    </plurals>
+    <plurals name="sync_categories_removed">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> категория өчүрүлдү</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> категория өчүрүлдү</item>
+    </plurals>
+    <string name="sync_error_portal">Портал жооп бербей жатат</string>
+    <string name="sync_error_session">Порталдын сеансы бүттү</string>
+    <string name="sync_error_auth">Логин же сырсөз туура эмес</string>
+    <string name="sync_error_not_found">Шилтемеде эч нерсе жок (404)</string>
+    <string name="sync_error_server">Сервердеги ката</string>
+    <string name="sync_error_secure">Сервер сертификатынын катасы</string>
+    <string name="sync_error_malformed_guide">Телегиддин форматы ката</string>
+    <string name="sync_error_guide_empty">Телегид азырынча бош</string>
+    <string name="sync_error_not_a_playlist">Шилтемеде плейлист жок</string>
+    <string name="sync_error_guide_no_matching_channels">Каналдар дал келбеди</string>
+    <string name="common_minutes">Мүнөт</string>
+    <string name="common_size_mb"><xliff:g id="size">%1$s</xliff:g> МБ</string>
+    <string name="common_size_gb"><xliff:g id="size">%1$s</xliff:g> ГБ</string>
+    <string name="common_plus">+</string>
+    <string name="common_minus">–</string>
+    <string name="common_hide">Жашыруу</string>
+    <string name="common_show">Көрсөтүү</string>
+    <string name="common_qr_code_companion_url">Кошумча барактын URL дареги үчүн QR-код</string>
+    <string name="sync_status_trending_starting">Синхрондоо бүттү · <xliff:g id="source">%1$s</xliff:g> · “Азыр трендде” бөлүмү түзүлүүдө</string>
+    <string name="sync_status_trending_detail_waiting">TMDB талапкерлер тизмеси күтүлүүдө</string>
+    <string name="sync_status_trending_detail_received">TMDB талапкерлери · Фильмдер: <xliff:g id="movies">%1$d</xliff:g> · Сериалдар: <xliff:g id="series">%2$d</xliff:g></string>
+    <string name="sync_status_trending_detail_preparing">Провайдер аталыштарынын индекси · <xliff:g id="processed">%1$d</xliff:g> / <xliff:g id="total">%2$d</xliff:g></string>
+    <string name="sync_status_trending_detail_movies">Фильмдер текшерилүүдө: <xliff:g id="checked">%1$d</xliff:g>/<xliff:g id="candidates">%2$d</xliff:g> · дал келди: <xliff:g id="matched">%3$d</xliff:g>/<xliff:g id="target">%4$d</xliff:g></string>
+    <string name="sync_status_trending_detail_series">Сериалдар текшерилүүдө: <xliff:g id="checked">%1$d</xliff:g>/<xliff:g id="candidates">%2$d</xliff:g> · дал келди: <xliff:g id="matched">%3$d</xliff:g>/<xliff:g id="target">%4$d</xliff:g></string>
+    <string name="sync_status_trending_detail_selected">Тандалды · Фильмдер: <xliff:g id="movies">%1$d</xliff:g> · Сериалдар: <xliff:g id="series">%2$d</xliff:g> · Башкы бет: <xliff:g id="home">%3$d</xliff:g></string>
+    <string name="sync_status_trending_detail_completed">Дал келди · Фильмдер: <xliff:g id="movie_matches">%1$d</xliff:g>/<xliff:g id="movie_candidates">%2$d</xliff:g> · Сериалдар: <xliff:g id="series_matches">%3$d</xliff:g>/<xliff:g id="series_candidates">%4$d</xliff:g></string>
+    <string name="sync_status_trending_preparing">Тез дал келтирүү үчүн провайдердин аталыштары даярдалууда</string>
+    <string name="sync_status_trending_matching_movies">Тренддеги фильмдер провайдериңиздин каталогу менен салыштырылууда</string>
+    <string name="sync_status_trending_matching_series">Тренддеги сериалдар провайдериңиздин каталогу менен салыштырылууда</string>
+    <string name="sync_status_trending_loading_seasons">Провайдерден сезондор жүктөлүүдө</string>
+    <string name="sync_status_trending_detail_loading_seasons">Текшерилген сериалдар: <xliff:g id="processed">%1$d</xliff:g>/<xliff:g id="total">%2$d</xliff:g></string>
+    <string name="sync_status_trending_preserved">Тренддер жаңырган жок · мурунку жыйынтыктар сакталды</string>
+    <plurals name="sync_status_trending_received">
+        <item quantity="one">Тренддеги <xliff:g id="count">%1$d</xliff:g> учурдагы аталыш алынды</item>
+        <item quantity="other">Тренддеги <xliff:g id="count">%1$d</xliff:g> учурдагы аталыш алынды</item>
+    </plurals>
+    <plurals name="sync_status_trending_building">
+        <item quantity="one">“Азыр трендде” бөлүмү түзүлүүдө · <xliff:g id="count">%1$d</xliff:g> дал келүү</item>
+        <item quantity="other">“Азыр трендде” бөлүмү түзүлүүдө · <xliff:g id="count">%1$d</xliff:g> дал келүү</item>
+    </plurals>
+    <plurals name="sync_status_trending_publishing">
+        <item quantity="one">“Азыр трендде” бөлүмү чыгарылууда · <xliff:g id="count">%1$d</xliff:g> аталыш</item>
+        <item quantity="other">“Азыр трендде” бөлүмү чыгарылууда · <xliff:g id="count">%1$d</xliff:g> аталыш</item>
+    </plurals>
+    <plurals name="sync_status_trending_ready">
+        <item quantity="one">“Азыр трендде” бөлүмү даяр · <xliff:g id="count">%1$d</xliff:g> дал келүү</item>
+        <item quantity="other">“Азыр трендде” бөлүмү даяр · <xliff:g id="count">%1$d</xliff:g> дал келүү</item>
+    </plurals>
+    <plurals name="sync_status_trending_below_minimum">
+        <item quantity="one">“Азыр трендде” бөлүмү жашырылды · болгону <xliff:g id="count">%1$d</xliff:g> дал келүү</item>
+        <item quantity="other">“Азыр трендде” бөлүмү жашырылды · болгону <xliff:g id="count">%1$d</xliff:g> дал келүү</item>
+    </plurals>
+    <string name="shell_rail_profile_line"><xliff:g id="playlist">%1$s</xliff:g> · алмаштыруу</string>
+    <string name="shell_rail_detail_last">Акыркысы: <xliff:g id="title">%1$s</xliff:g></string>
+    <string name="shell_rail_detail_resume">Улантуу: <xliff:g id="title">%1$s</xliff:g></string>
+    <string name="shell_rail_detail_next">Кийинки: <xliff:g id="title">%1$s</xliff:g></string>
+    <string name="shell_rail_detail_episode"><xliff:g id="series">%1$s</xliff:g> <xliff:g id="episode">%2$s</xliff:g></string>
+    <string name="shell_rail_detail_more">Жөндөөлөр, тандалмалар, камдык көчүрмө</string>
+    <string name="shell_now_playing_audio">Үн</string>
+    <string name="common_weather_degrees_city"><xliff:g id="temperature">%1$d</xliff:g>° <xliff:g id="city">%2$s</xliff:g></string>
+    <string name="common_dismiss">Жабуу</string>
+    <string name="shell_press_back_again">Чыгуу үчүн Артка баскычын дагы басыңыз</string>
+    <string name="update_preparing">Орнотууга даярдалууда… <xliff:g id="percent">%1$d</xliff:g>%%</string>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_color_red">Röd</string>
+    <string name="tel_color_orange">Orange</string>
+    <string name="tel_tags">Taggar</string>
+    <string name="tel_tag_shape">Form</string>
+    <string name="tel_tag_round">Rund</string>
+    <string name="tel_tag_soft">Mjuka hörn</string>
+    <string name="tel_tag_ground">Fyllning</string>
+    <string name="tel_tag_fill">Fylld</string>
+    <string name="tel_tag_outline">Kontur</string>
+    <string name="tel_tag_chosen">Färg på vald tagg</string>
+    <string name="tel_tag_icons">Ikoner på Favoriter och Historik</string>
+    <string name="tel_tag_order">Ordning och färger</string>
+    <string name="tel_tag_hidden">Dold</string>
+    <string name="tel_group_name">Gruppnamn</string>
+    <string name="tel_group_adult">Vuxengrupp (18+)</string>
+    <string name="tel_group_adult_off">Döljs när vuxenläget är på</string>
+    <string name="tel_group_restore">Återställ original</string>
+    <string name="tel_adult">Vuxenläge</string>
+    <string name="tel_no_description">Programmet saknar beskrivning</string>
+</resources>

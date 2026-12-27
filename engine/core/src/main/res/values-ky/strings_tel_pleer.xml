@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_motion">Анимация жана дирилдөө</string>
+    <string name="mobile_motion_player">Плеер</string>
+    <string name="mobile_motion_pages">Барактар жана терезелер</string>
+    <string name="mobile_motion_press">Баскычтар жана тизмелер</string>
+    <string name="mobile_vibration">Тийүү дирилдөөсү</string>
+    <string name="mobile_vibration_off">Өчүк</string>
+    <string name="mobile_vibration_light">Жеңил</string>
+    <string name="mobile_vibration_medium">Орточо</string>
+    <string name="mobile_vibration_strong">Күчтүү</string>
+    <string name="mobile_bar">Төмөнкү панель</string>
+    <string name="mobile_bar_count">3төн 5ке чейин баскыч</string>
+    <string name="mobile_bar_labels">Белги астындагы жазуу</string>
+</resources>

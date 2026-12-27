@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="player_trailer_exit">Chiqish</string>
+    <string name="player_trailer_progress"><xliff:g id="current">%1$s</xliff:g> / <xliff:g id="duration">%2$s</xliff:g></string>
+    <string name="player_zoom_fit_screen">Ekranga sigʻdirish</string>
+    <string name="player_zoom_fill_crop">Toʻldirish / kesish</string>
+    <string name="player_zoom_stretch">Choʻzish</string>
+    <string name="player_zoom_original">Asl oʻlcham (1:1)</string>
+    <string name="player_zoom_force_16_9">Majburiy 16:9</string>
+    <string name="player_zoom_force_4_3">Majburiy 4:3</string>
+    <string name="player_zoom_force_239">Majburiy 2.39:1</string>
+    <string name="player_mini_top_left">Yuqori chapda</string>
+    <string name="player_mini_top_center">Yuqori markazda</string>
+    <string name="player_mini_top_right">Yuqori oʻngda</string>
+    <string name="player_mini_bottom_left">Pastki chapda</string>
+    <string name="player_mini_bottom_center">Pastki markazda</string>
+    <string name="player_mini_bottom_right">Pastki oʻngda</string>
+    <string name="player_channel_label">KANAL</string>
+    <string name="player_at_live_edge">● Efirning joriy nuqtasi</string>
+    <string name="player_behind_live">● Jonli efirgacha <xliff:g id="offset">%1$s</xliff:g></string>
+    <string name="player_live_offset">−<xliff:g id="offset">%1$s</xliff:g></string>
+    <string name="player_go_live">Efirga</string>
+    <string name="player_from_start">Boshidan</string>
+    <string name="player_timeshift_resume_title">Oʻsha joydan davom etilsinmi?</string>
+    <string name="player_timeshift_resume_message">Siz yoʻq paytda kanal saqlab turildi.</string>
+    <string name="player_previous_channel">Oldingi kanal</string>
+    <string name="player_next_channel_in_list">Keyingi kanal</string>
+    <string name="player_previous_channel_in_list">Roʻyxatdagi oldingi kanal</string>
+    <string name="player_live_scrub_at"><xliff:g id="time">%1$s</xliff:g> · <xliff:g id="programme">%2$s</xliff:g></string>
+    <string name="player_tool_volume">Ovoz balandligi</string>
+    <string name="player_tool_brightness">Yorqinlik</string>
+    <string name="player_skip_back">Orqaga</string>
+    <string name="player_skip_forward">Oldinga</string>
+    <string name="player_tool_audio">Ovoz</string>
+    <string name="player_tool_subtitles">Subtitrlar</string>
+    <string name="player_tool_favorite">Sevimlilar</string>
+    <string name="player_tool_catchup">Arxiv</string>
+    <string name="player_tool_speed">Tezlik</string>
+    <string name="player_tool_aspect">Format</string>
+    <string name="player_tool_quality">Sifat</string>
+    <string name="player_tool_mini">Mini</string>
+    <string name="player_tool_audio_only">Faqat ovoz</string>
+    <string name="player_tool_engine">Pleyer</string>
+    <string name="player_tool_info">Maʼlumot</string>
+    <string name="player_tool_report">Hisobot</string>
+    <string name="player_channel_not_found">Kanal topilmadi</string>
+    <string name="player_channel_number_entry">Kanal raqami</string>
+    <string name="player_multiple_channels">Bir nechta kanal topildi</string>
+    <string name="player_tune_failed">Oʻtib boʻlmadi</string>
+    <string name="player_playback_error">Ijro xatosi</string>
+    <string name="player_raw_error">Xato, <xliff:g id="error">%1$s</xliff:g></string>
+    <string name="player_audio_track">Audio yoʻlakcha</string>
+    <string name="player_subtitles">Subtitrlar</string>
+    <string name="player_subtitle_timing">Subtitrlar kechikishi</string>
+    <string name="player_add_subtitles">SUBTITR QOʻSHISH</string>
+    <string name="player_adjust">SOZLASH</string>
+    <string name="player_search_subtitles">OpenSubtitles da qidirish</string>
+    <string name="player_select_local_subtitle">Qurilmadagi subtitr faylini tanlash</string>
+    <string name="player_no_tracks">Yoʻlakchalar mavjud emas.</string>
+    <string name="player_image_track"><xliff:g id="label">%1$s</xliff:g> · grafik</string>
+    <string name="player_av_sync">Audio va videoni sinxronlash</string>
+    <string name="player_av_sync_remember">Bu kechikishni eslab qolish</string>
+    <string name="player_no_offset">Kechikishsiz</string>
+    <string name="player_subtitles_later">Subtitrlar kechroq chiqadi</string>
+    <string name="player_subtitles_earlier">Subtitrlar ertaroq chiqadi</string>
+    <string name="player_delay_zero">0 ms</string>
+    <string name="player_delay_positive">+<xliff:g id="ms">%1$d</xliff:g> ms</string>
+    <string name="player_delay_negative"><xliff:g id="ms">%1$d</xliff:g> ms</string>
+    <string name="player_speed_normal">1.0x (oddiy)</string>
+    <string name="player_speed_normal_short">1.0x</string>
+    <string name="player_speed"><xliff:g id="speed">%1$s</xliff:g>x</string>
+    <string name="player_next_episode">Keyingi qism <xliff:g id="seconds">%1$d</xliff:g> s dan keyin</string>
+    <string name="player_play_now">Hozir koʻrish</string>
+    <string name="player_volume">Ovoz balandligi</string>
+    <string name="player_unmute">Ovozni yoqish</string>
+    <string name="player_mute">Ovozni oʻchirish</string>
+    <string name="player_percent"><xliff:g id="value">%1$d</xliff:g>%%</string>
+    <string name="player_duration_minutes"><xliff:g id="minutes">%1$d</xliff:g> daq</string>
+    <string name="player_season_number"><xliff:g id="season">%1$d</xliff:g>-fasl</string>
+    <string name="player_episode_number"><xliff:g id="episode">%1$d</xliff:g>-qism</string>
+    <string name="player_episode_context_title"><xliff:g id="title">%1$s</xliff:g> · S<xliff:g id="season">%2$d</xliff:g>E<xliff:g id="episode">%3$d</xliff:g></string>
+    <string name="player_channel_number">#<xliff:g id="number">%1$s</xliff:g></string>
+    <string name="player_live">EFIR</string>
+    <string name="player_subtitle_delay_zero">0.0 s</string>
+    <string name="player_subtitle_delay_positive">+<xliff:g id="seconds">%1$.1f</xliff:g> s</string>
+    <string name="player_subtitle_delay_negative">−<xliff:g id="seconds">%1$.1f</xliff:g> s</string>
+    <string name="player_time_progress"><xliff:g id="position">%1$s</xliff:g> / <xliff:g id="duration">%2$s</xliff:g></string>
+    <string name="player_time_remaining">−<xliff:g id="time">%1$s</xliff:g></string>
+    <string name="player_switch_exo">ExoPlayer ga oʻtkazildi</string>
+    <string name="player_switch_mpv">mpv ga oʻtkazildi</string>
+    <string name="player_smoothness_hint">Bu kanalda kadrlar yoʻqolyapti. Pleyerni mpv ga almashtirsangiz, ijro silliqroq boʻlishi mumkin.</string>
+    <string name="player_error_image_subtitle_audio">Bu subtitrlar qoʻllanmaydi</string>
+    <string name="player_error_both_engines_exo_first">Bu televizor formatni qoʻllamaydi</string>
+    <string name="player_error_both_engines_mpv_first">Format qoʻllanmaydi (<xliff:g id="error">%1$s</xliff:g>)</string>
+    <string name="player_error_stream_link">Portal oqim havolasini bermadi</string>
+    <string name="player_error_not_streaming">Video onlayn koʻrishga tayyorlanmagan</string>
+    <string name="player_error_lost_connection">Kanal bilan aloqa uzildi</string>
+    <string name="player_error_channel">Kanal ochilmadi</string>
+    <string name="player_error_exo_decode">Format qoʻllanmaydi (<xliff:g id="error">%1$s</xliff:g>)</string>
+    <string name="player_error_exo_play">Oqim ijro etilmayapti (<xliff:g id="error">%1$s</xliff:g>)</string>
+    <string name="player_error_image_format">Bu subtitrlar qoʻllanmaydi</string>
+    <string name="player_error_image_show">Subtitrlar chiqmayapti</string>
+    <string name="player_external_could_not_open">Bu oqimni ochib boʻlmadi.</string>
+    <string name="player_external_not_found">Tashqi pleyer topilmadi, VLC yoki MX Player oʻrnating</string>
+    <string name="player_error_audio_no_video">Ovoz bor, tasvir yoʻq</string>
+    <string name="player_error_file_corrupt">Fayl buzilgan</string>
+    <string name="player_error_multiple_videos">Videolar mavjud emas</string>
+    <string name="player_error_decoder_busy">Dekoder band, bir daqiqadan keyin urinib koʻring</string>
+    <string name="player_error_no_internet">Internet yoʻq</string>
+    <string name="player_error_stream_unavailable">Oqim mavjud emas, <xliff:g id="hint">%1$s</xliff:g></string>
+    <string name="player_error_account_in_use">Akkaunt boshqa qurilmada band</string>
+    <string name="player_error_mpv_open_decode">Fayl ochilmayapti</string>
+    <string name="player_error_mpv_stream_never_started">Oqim ishga tushmadi</string>
+    <string name="player_error_surround">Ovoz stereoga oʻtkazildi</string>
+    <string name="player_error_hardware_fallback"><xliff:g id="resolution">%1$s</xliff:g> oqimi televizorga ogʻirlik qiladi</string>
+    <string name="player_error_hardware_disabled"><xliff:g id="resolution">%1$s</xliff:g> uchun apparat dekodlash kerak</string>
+    <string name="player_error_custom_user_agent">pleylist User-Agent qiymatini kiriting</string>
+    <string name="player_reason_decoder_busy">Dekoder band</string>
+    <string name="player_reason_decoder_transient">Dekoder xatosi, qaytaring</string>
+    <string name="player_reason_unsupported_video">Video formati qoʻllanmaydi</string>
+    <string name="player_reason_decoder_memory">Xotira yetmayapti</string>
+    <string name="player_reason_drm">Himoyalangan oqim (DRM)</string>
+    <string name="player_reason_http_509">Bir vaqtda oqimlar juda koʻp (509)</string>
+    <string name="player_reason_http_403">Kirish yopiq (403)</string>
+    <string name="player_reason_http_401">Login notoʻgʻri (401)</string>
+    <string name="player_reason_http_404">Oqim topilmadi (404)</string>
+    <string name="player_reason_http_400">Havola eskirgan (400)</string>
+    <string name="player_reason_ssl">Sertifikat xatosi</string>
+    <string name="player_reason_format">Oqim buzilgan</string>
+    <string name="player_reason_network">Provayder bilan aloqa yoʻq</string>
+    <string name="player_reason_audio">Ovoz qoʻllanmaydi</string>
+    <string name="player_audio_track_number"><xliff:g id="number">%1$d</xliff:g>-audio yoʻlakcha</string>
+    <string name="player_subtitle_track_number"><xliff:g id="number">%1$d</xliff:g>-subtitr</string>
+    <string name="player_metadata_separator">" · "</string>
+    <string name="player_stream_info">Oqim haqida maʼlumot</string>
+    <string name="player_stream_engine">Yadro</string>
+    <string name="player_stream_format">Format</string>
+    <string name="player_stream_source">Manba</string>
+    <string name="player_stream_video">Video</string>
+    <string name="player_stream_hdr">HDR</string>
+    <string name="player_stream_hdr10_pq">HDR10 (PQ)</string>
+    <string name="player_stream_hlg">HLG</string>
+    <string name="player_stream_sdr">SDR</string>
+    <string name="player_stream_interlacing">Satrlararo yoyish</string>
+    <string name="player_stream_progressive">Yoʻq (progressiv)</string>
+    <string name="player_stream_deinterlaced_by_player">Satrlararo · pleyer bartaraf etgan</string>
+    <string name="player_stream_deinterlaced_by_device">Satrlararo · qurilma bartaraf etgan</string>
+    <string name="player_stream_not_deinterlaced">Satrlararo · bartaraf etilmagan</string>
+    <string name="player_stream_bitrate">Bitreyt</string>
+    <string name="player_stream_decoder">Dekoder</string>
+    <string name="player_stream_audio">Audio</string>
+    <string name="player_stream_buffer">Bufer</string>
+    <string name="player_stream_engine_exo_preferred">ExoPlayer (afzal)</string>
+    <string name="player_stream_engine_exo_fallback">ExoPlayer (mpv xatosidan keyingi zaxira)</string>
+    <string name="player_stream_engine_exo_image_subtitle">ExoPlayer (grafik subtitrlarni koʻrsatish uchun)</string>
+    <string name="player_stream_fps"><xliff:g id="fps">%1$.2f</xliff:g> kadr/s</string>
+    <string name="player_stream_bit_depth"><xliff:g id="bits">%1$d</xliff:g> bit</string>
+    <string name="player_stream_mbps"><xliff:g id="value">%1$s</xliff:g> Mbit/s</string>
+    <string name="player_stream_khz"><xliff:g id="value">%1$s</xliff:g> kHz</string>
+    <string name="player_stream_kbps"><xliff:g id="value">%1$s</xliff:g> kbit/s</string>
+    <string name="player_stream_seconds">buferda <xliff:g id="value">%1$s</xliff:g> s</string>
+    <string name="player_audio_only_title">Faqat ovoz</string>
+    <string name="player_audio_only_body">Tasvirsiz kanal</string>
+    <string name="player_audio_mono">mono</string>
+    <string name="player_audio_stereo">stereo</string>
+    <plurals name="player_audio_channels">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ta kanal</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ta kanal</item>
+    </plurals>
+    <plurals name="player_stream_dropped_frames">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ta kadr tushib qoldi</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ta kadr tushib qoldi</item>
+    </plurals>
+    <string name="player_decoder_hardware">apparat dekoder</string>
+    <string name="player_decoder_software">dasturiy dekoder</string>
+    <string name="player_decoder_direct">bevosita</string>
+    <string name="player_decoder_gpu">GPU</string>
+    <string name="player_subtitles_search_title">OpenSubtitles da qidirish</string>
+    <string name="player_subtitles_working">Bajarilmoqda…</string>
+    <string name="player_subtitles_edit_search">Soʻrovni oʻzgartirish</string>
+    <string name="player_subtitles_title_label">Nomi</string>
+    <string name="player_subtitles_delete_title">OpenSub subtitrlarini oʻchirish</string>
+    <string name="player_subtitles_sign_in">Kirish</string>
+    <string name="player_subtitles_sign_out">Chiqish</string>
+    <string name="player_subtitles_account">Hisob</string>
+    <string name="player_subtitles_username">Foydalanuvchi nomi</string>
+    <string name="player_subtitles_password">Parol</string>
+    <string name="player_subtitles_stay_signed_in">Tizimda qolish</string>
+    <string name="player_subtitles_sign_in_title">OpenSubtitles ga kirish</string>
+    <string name="player_subtitles_connect_description">Shu profil uchun OpenSubtitles hisobini ulang.</string>
+    <string name="player_subtitles_contacting">OpenSubtitles ga ulanmoqda…</string>
+    <string name="player_subtitles_api_notice">Bu mahsulot OpenSubtitles API sidan foydalanadi, lekin OpenSubtitles tomonidan maʼqullanmagan va sertifikatlanmagan.</string>
+    <string name="player_subtitles_delete_description">Film va seriallar uchun yuklangan subtitrlarni oʻchirish.</string>
+    <string name="player_subtitles_delete_login_message">Shu profilning OpenSubtitles ga kirish maʼlumotlarini bu qurilmadan oʻchiradi. Yuklangan subtitrlar oflayn ham qoladi.</string>
+    <string name="player_subtitles_delete_action">Subtitrlarni oʻchirish</string>
+    <string name="player_subtitles_downloads">Yuklanmalar</string>
+    <string name="player_subtitles_vip">VIP</string>
+    <string name="player_subtitles_refresh">Yangilash</string>
+    <string name="player_subtitles_sign_in_to_use">opensubtitles.com hisobingizdan foydalaning. Uni bepul ochish mumkin.</string>
+    <plurals name="player_subtitles_remaining">
+        <item quantity="one">Bugunga <xliff:g id="total">%2$d</xliff:g> tadan <xliff:g id="remaining">%1$d</xliff:g> ta yuklash qoldi</item>
+        <item quantity="other">Bugunga <xliff:g id="total">%2$d</xliff:g> tadan <xliff:g id="remaining">%1$d</xliff:g> ta yuklash qoldi</item>
+    </plurals>
+    <plurals name="player_subtitles_remaining_short">
+        <item quantity="one">Bugunga <xliff:g id="remaining">%1$d</xliff:g> ta yuklash qoldi</item>
+        <item quantity="other">Bugunga <xliff:g id="remaining">%1$d</xliff:g> ta yuklash qoldi</item>
+    </plurals>
+    <plurals name="player_subtitles_remaining_reset">
+        <item quantity="one">Bugunga <xliff:g id="remaining">%1$d</xliff:g> ta yuklash qoldi · yangilanishigacha <xliff:g id="reset">%2$s</xliff:g></item>
+        <item quantity="other">Bugunga <xliff:g id="remaining">%1$d</xliff:g> ta yuklash qoldi · yangilanishigacha <xliff:g id="reset">%2$s</xliff:g></item>
+    </plurals>
+    <plurals name="player_subtitles_remaining_count">
+        <item quantity="one">Bugunga <xliff:g id="remaining">%1$d</xliff:g> ta yuklash qoldi</item>
+        <item quantity="other">Bugunga <xliff:g id="remaining">%1$d</xliff:g> ta yuklash qoldi</item>
+    </plurals>
+    <string name="player_subtitles_session">Ulanish seansi muddati cheklangan. Faqat vaqtinchalik seansni saqlash uchun buni oʻchiring.</string>
+    <string name="player_subtitles_free_description_full">OpenSubtitles: bepul ochiq subtitrlar xizmati. Oʻz opensubtitles.com hisobingiz bilan kiring; uni bepul ochish mumkin. Bu faqat joriy profilga tegishli.</string>
+    <string name="player_subtitles_session_expired">OpenSubtitles ga qayta kiring</string>
+    <string name="player_subtitles_account_needed">OpenSubtitles hisobi kerak\n\nSubtitr qidirish va yuklash uchun “Sozlamalar → Video pleyer → Subtitrlar → OpenSubtitles” boʻlimida kiring. OpenSubtitles: bepul ochiq xizmat: istalgan kishi opensubtitles.com da bepul hisob ochishi mumkin.</string>
+    <string name="player_subtitles_show_all_languages">Barcha tillarni koʻrsatish</string>
+    <string name="player_subtitles_all_languages">Barcha tillar</string>
+    <string name="player_subtitles_try_again">Qayta urinish</string>
+    <string name="player_subtitles_limit_reached">Subtitr qidirishning kunlik chegarasi tugadi. Ertaga urinib koʻring.</string>
+    <string name="player_subtitles_network_error">OpenSubtitles bilan aloqa yoʻq</string>
+    <string name="player_subtitles_subtitle">Subtitrlar</string>
+    <string name="player_subtitles_trusted">Ishonchli</string>
+    <string name="player_subtitles_sdh">SDH</string>
+    <string name="player_subtitles_ai">AI</string>
+    <plurals name="player_subtitles_download_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ta yuklash</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ta yuklash</item>
+    </plurals>
+    <string name="player_subtitles_tags_separator">" · "</string>
+    <string name="player_subtitles_search">Qidirish</string>
+    <string name="player_subtitles_connected_as">Kirilgan hisob</string>
+    <string name="player_subtitles_connected_user">Kirilgan hisob: <xliff:g id="username">%1$s</xliff:g></string>
+    <string name="player_subtitles_resets">Yangilanishi</string>
+    <string name="player_subtitles_free_account">Bepul</string>
+    <string name="player_subtitles_enter_credentials">OpenSubtitles foydalanuvchi nomi va parolini kiriting.</string>
+    <string name="player_subtitles_invalid_credentials">OpenSubtitles logini notoʻgʻri</string>
+    <string name="player_subtitles_sign_in_network_error">OpenSubtitles bilan aloqa yoʻq</string>
+    <string name="player_subtitles_sign_in_server_error">OpenSubtitles mavjud emas (<xliff:g id="code">%1$d</xliff:g>)</string>
+    <string name="player_subtitles_refresh_network_error">OpenSubtitles bilan aloqa yoʻq</string>
+    <string name="player_subtitles_no_matches_all_languages">Mos subtitr topilmadi. Qidiruv nomini oʻzgartirib koʻring.</string>
+    <string name="player_subtitles_no_matches_chosen_language">Tanlangan tilda mos subtitr topilmadi.</string>
+    <string name="player_subtitles_search_language">Qidiruv tili</string>
+    <string name="player_reason_software_fallback">Dasturiy dekodlash</string>
+    <string name="player_reason_copy_mode_fallback">Nusxalash rejimi</string>
+    <string name="player_reason_archive_software_fallback">Arxiv dasturiy rejimda</string>
+    <string name="player_reason_stereo_fallback">Stereo ovoz</string>
+    <string name="player_reason_one_session_provider">Provayder bitta oqim beradi</string>
+    <string name="player_reason_mpv_handoff">Kanal mpv da ochildi</string>
+    <string name="player_reason_stream_report">Oqim hisoboti</string>
+    <string name="player_stream_audio_output">Audio chiqish</string>
+    <string name="player_stream_live_buffer">Jonli efir buferi</string>
+    <string name="player_stream_audio_passthrough">toʻgʻridan-toʻgʻri uzatish (televizor/resiver dekodlaydi)</string>
+    <string name="player_stream_audio_decoded_in_app">ilovada dekodlanadi</string>
+    <string name="player_stream_audio_pcm"><xliff:g id="channels">%1$s</xliff:g> PCM</string>
+    <string name="player_stream_multichannel_allowed">koʻp kanalli rejimga ruxsat berilgan</string>
+    <string name="player_stream_fell_back">zaxira variantga oʻtish: <xliff:g id="reason">%1$s</xliff:g></string>
+    <string name="player_stream_preroll_video"><xliff:g id="seconds">%1$s</xliff:g> soniya video oldindan buferlanadi</string>
+    <string name="player_stream_preroll_off">oldindan buferlash oʻchiq</string>
+    <string name="player_stream_depth">chuqurligi <xliff:g id="seconds">%1$s</xliff:g> soniya</string>
+    <string name="player_stream_readahead">oldindan oʻqish <xliff:g id="seconds">%1$s</xliff:g> soniya</string>
+    <string name="player_stream_playlist_override">pleylist belgilagan qiymat</string>
+    <string name="player_error_hardware_format"><xliff:g id="codec">%2$s</xliff:g> <xliff:g id="resolution">%1$s</xliff:g> qoʻllanmaydi</string>
+    <string name="player_report_saved">Oqim hisoboti ijro jurnaliga saqlandi</string>
+    <string name="player_subtitles_filter_title">Til boʻyicha filtr</string>
+    <string name="player_subtitles_filter_description">Oʻchiq: OpenSubtitles da shu nom uchun subtitri bor barcha tillarni koʻrsatadi, toʻliq roʻyxatdan tanlay olasiz. Yoniq: faqat siz tanlagan tilni koʻrsatadi.</string>
+    <string name="player_subtitles_search_language_description">Qidiruv natijalarida faqat shu tildagi subtitrlar boʻladi. Bitta qidiruv uchun hammasini koʻrishga natijalarda “Barcha tillar” ni bosing.</string>
+    <string name="player_subtitles_language_not_set">Tanlanmagan</string>
+    <string name="player_frame_rate_prompt_title">Bu kanalda tasvir uzilib-uzilib ketishi mumkin</string>
+    <string name="player_frame_rate_prompt_description">Kanal <xliff:g id="fps">%1$d</xliff:g> fps tezlikda ijro etiladi, televizoringiz esa <xliff:g id="current_hz">%2$d</xliff:g> Hz da ishlaydi, shuning uchun kadrlarni bir tekis koʻrsata olmaydi, harakat biroz uzuq koʻrinadi.\n\nKadr chastotasini avtoalmashtirish koʻrish paytida televizorni <xliff:g id="target_hz">%3$d</xliff:g> Hz ga oʻtkazadi, keyin qaytaradi. Baʼzi televizorlar chastota almashganda bir lahza oʻchadi; bu funksiyani “Sozlamalar” → “Tasvir” → “Kadr chastotasi” boʻlimida oʻchirish mumkin.</string>
+    <string name="player_frame_rate_turn_on">Yoqish</string>
+    <string name="player_reason_live_fallback">Efir zaxira pleyerda</string>
+    <string name="player_reason_live_no_fallback">Efir ishga tushmadi</string>
+    <string name="player_provider_retry_after">Provayder javobi: <xliff:g id="code">%1$d</xliff:g> <xliff:g id="reason">%2$s</xliff:g>, <xliff:g id="seconds">%3$d</xliff:g> s dan keyin qayta uriniladi</string>
+    <string name="player_provider_busy">Provayder band.</string>
+    <string name="player_reconnecting">Translyatsiya uzildi. Qayta ulanmoqda…</string>
+    <string name="player_error_data_saver">Trafik tejash yoqilgan</string>
+    <string name="player_sleep_timer">Uyqu taymeri</string>
+    <string name="player_sleep_timer_end_of_programme">Koʻrsatuv tugashi</string>
+    <string name="player_sleep_timer_end_of_movie">Film tugashi</string>
+    <string name="player_sleep_timer_end_of_episode">Qism tugashi</string>
+    <string name="player_sleep_timer_remaining"><xliff:g id="time">%1$s</xliff:g> dan keyin toʻxtaydi</string>
+    <string name="player_sleep_timer_screen_off">Ekranni ham oʻchirish</string>
+    <string name="player_sleep_timer_screen_off_explanation">Faqat taymer tugaganda ekranni oʻchirish uchun ishlatiladi.</string>
+    <string name="player_sleep_timer_screen_off_unavailable">Bu televizor ilovalarga ekranni oʻchirishga ruxsat bermaydi</string>
+    <string name="player_pip_expand">Yoyish</string>
+    <string name="player_error_cast_unsupported">Qurilma bu oqimni qoʻllamaydi</string>
+    <string name="player_cast_playing_on"><xliff:g id="device">%1$s</xliff:g> da ijro etilmoqda</string>
+    <string name="multiview_button">Multiekran</string>
+    <string name="multiview_add_channel">Kanal qoʻshish</string>
+    <string name="multiview_refused_single">Provayder bir vaqtda faqat bitta oqimga ruxsat beradi.</string>
+    <string name="multiview_refused_single_recording">Provayder bir vaqtda faqat bitta oqimga ruxsat beradi, uni yozuv band qilgan.</string>
+    <plurals name="multiview_refused_all_in_use">
+        <item quantity="one">Provayder bir vaqtda <xliff:g id="count">%1$d</xliff:g> ta oqimga ruxsat beradi, u band.</item>
+        <item quantity="other">Provayder bir vaqtda <xliff:g id="count">%1$d</xliff:g> ta oqimga ruxsat beradi, hammasi band.</item>
+    </plurals>
+    <plurals name="multiview_refused_all_in_use_recording">
+        <item quantity="one">Provayder bir vaqtda <xliff:g id="count">%1$d</xliff:g> ta oqimga ruxsat beradi. Shundan <xliff:g id="recording">%2$d</xliff:g> tasi yozmoqda.</item>
+        <item quantity="other">Provayder bir vaqtda <xliff:g id="count">%1$d</xliff:g> ta oqimga ruxsat beradi. Shundan <xliff:g id="recording">%2$d</xliff:g> tasi yozmoqda.</item>
+    </plurals>
+    <string name="multiview_refused_reserved">Koʻrishda davom etishingiz uchun bitta ulanish boʻsh qoladi. Barcha ulanishlarda yozish uchun buni sozlamalarda oʻzgartiring.</string>
+    <string name="multiview_decoder_exhausted">Televizor yana kanalga kuchi yetmaydi</string>
+    <string name="multiview_decoder_exhausted_mobile">Qurilma yana kanalga kuchi yetmaydi</string>
+    <string name="multiview_tile_change_channel">Kanalni almashtirish</string>
+    <string name="multiview_tile_fullscreen">Toʻliq ekran</string>
+    <string name="multiview_tile_remove">Plitkani olish</string>
+    <string name="multiview_audio_tile">Ovoz shu plitkadan</string>
+    <string name="multiview_add_to">Multiekranga qoʻshish</string>
+    <string name="multiview_added">Multiekranga qoʻshildi, <xliff:g id="total">%2$d</xliff:g> tadan <xliff:g id="count">%1$d</xliff:g>, setkani ochish uchun kanalni yoqing</string>
+    <string name="multiview_tile_sound_only">Faqat ovoz</string>
+    <string name="multiview_tile_show_picture">Tasvirni koʻrsatish</string>
+    <string name="multiview_sound_only_note">Faqat ovoz, baribir provayderning bitta oqimini egallaydi</string>
+    <string name="player_trailer_skip">10 s ga oʻtkazish</string>
+    <string name="player_trailer_blocked_title">Bu treylerni SkMate IPTV da koʻrib boʻlmaydi</string>
+    <string name="player_trailer_blocked_body">Egasi faqat YouTube da koʻrishga ruxsat bergan.</string>
+    <string name="player_trailer_open_youtube">YouTube da ochish</string>
+    <string name="player_error_title_signal">Kanal javob bermayapti</string>
+    <string name="player_error_title_internet">Internet yoʻq</string>
+    <string name="player_error_title_device">Videoni koʻrsatib boʻlmadi</string>
+    <string name="player_stream_fps_whole"><xliff:g id="fps">%1$d</xliff:g> kadr/s</string>
+    <string name="player_av_sync_unavailable">Ijro etayotgan pleyer ovozni tasvirga nisbatan sura olmaydi.</string>
+</resources>

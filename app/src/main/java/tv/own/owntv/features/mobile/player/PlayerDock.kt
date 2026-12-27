@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
@@ -27,11 +28,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.features.mobile.MobilePlayback
+import tv.own.owntv.features.mobile.kit.FavouriteStar
 import tv.own.owntv.features.mobile.kit.LocalSwipeEdges
 import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.SwipeEdges
-import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.live.MobileProgramme
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.StageColors
@@ -68,10 +69,7 @@ internal fun DockTitle(playback: MobilePlayback) {
         }
         channel?.let { playing ->
             val set = playing.id in favourites
-            MobileIconButton(
-                OwnTVIcon.STAR, stringResource(if (set) R.string.content_remove_favourite else R.string.content_add_favourite),
-                { playback.models.live.toggleFavorite(playing) }, tint = if (set) mobileAccent else StageColors.Muted, filled = set,
-            )
+            key(playing.id) { FavouriteStar(set, { playback.models.live.toggleFavorite(playing) }) }
         }
         MobileIconButton(OwnTVIcon.EXPAND, stringResource(R.string.multiview_tile_fullscreen), playback::whole)
         MobileIconButton(OwnTVIcon.CLOSE, stringResource(R.string.content_close), playback::close)

@@ -195,6 +195,7 @@ internal class LiveExoBackend(
         val p = player ?: return
         this.surface = surface
         if (surface != null) p.setVideoSurface(surface) else p.clearVideoSurface()
+        decodePicture(!soundAlone)
         setVolume(volume)
         prepare(p, mimeHint)
     }
@@ -291,6 +292,20 @@ internal class LiveExoBackend(
         val p = player ?: return
         // ExoPlayer waits here until the decoder has let go of the old surface: after it returns the surface is free.
         if (s != null) p.setVideoSurface(s) else p.clearVideoSurface()
+        if (s != null && !soundAlone) decodePicture(true)
+    }
+
+    /** The app is off screen and only its sound goes on: no picture is decoded until there is a surface for it again. */
+    var soundAlone = false
+        set(on) {
+            field = on
+            if (on || surface != null) decodePicture(!on)
+        }
+
+    private fun decodePicture(on: Boolean) {
+        val p = player ?: return
+        if (on != (C.TRACK_TYPE_VIDEO in p.trackSelectionParameters.disabledTrackTypes)) return
+        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, !on).build()
     }
 
     /** Lets go of [s] if it is the one being drawn on; ExoPlayer has released it when this returns. */

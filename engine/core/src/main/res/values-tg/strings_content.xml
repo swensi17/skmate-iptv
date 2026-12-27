@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals name="content_queued_items">
+        <item quantity="one">Дар навбат <xliff:g id="count">%1$d</xliff:g> унсур</item>
+        <item quantity="other">Дар навбат <xliff:g id="count">%1$d</xliff:g> унсур</item>
+    </plurals>
+    <plurals name="content_paused_items">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> унсур боздошта шуд</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> унсур боздошта шуд</item>
+    </plurals>
+    <string name="content_genre_action">Ҷангӣ</string>
+    <string name="content_genre_adult">Барои калонсолон</string>
+    <string name="content_genre_anime">Аниме</string>
+    <string name="content_genre_comedy">Мазҳака</string>
+    <string name="content_genre_documentary">Филмҳои ҳуҷҷатӣ</string>
+    <string name="content_genre_drama">Драма</string>
+    <string name="content_genre_entertainment">Фароғат</string>
+    <string name="content_genre_horror">Даҳшат</string>
+    <string name="content_genre_kids">Кӯдакона</string>
+    <string name="content_genre_movies">Филмҳо</string>
+    <string name="content_genre_music">Мусиқӣ</string>
+    <string name="content_genre_news">Хабарҳо</string>
+    <string name="content_genre_other">Дигар</string>
+    <string name="content_genre_religious">Дин</string>
+    <string name="content_genre_romance">Мелодрама</string>
+    <string name="content_genre_scifi">Фантастика</string>
+    <string name="content_genre_series">Сериалҳо</string>
+    <string name="content_genre_sport">Варзиш</string>
+    <string name="content_exit_owntv">Аз SkMate IPTV мебароед?</string>
+    <string name="content_exit_confirmation">Барномаро мепӯшед?</string>
+    <string name="content_restore_incomplete_title">Барқарорсозӣ нотамом монд</string>
+    <string name="content_restore_incomplete_message">Барнома ҳангоми барқарорсозии <xliff:g id="description">%1$s</xliff:g> пӯшида шуд, шояд қисми маълумот барнагашта бошад. Чизе нест нашудааст: ҳамон барқарорсозиро дар Танзимот → Нусхаи эҳтиётӣ ва барқарорсозӣ аз нав сар кунед, то боқимонда баргардад.</string>
+    <string name="content_playlist_picker_title">Нишон додани плейлист</string>
+    <string name="content_avatar_picker_title">Аватарро интихоб кунед</string>
+    <string name="content_category_browser_title">Гурӯҳҳо</string>
+    <string name="content_channel_overlay_title">Каналҳо</string>
+    <string name="content_live_now">Ҳоло дар эфир</string>
+    <string name="content_live_next">Баъд дар эфир</string>
+    <string name="content_archive_playing">Пахш мешавад</string>
+    <string name="content_archive_then">Сипас</string>
+    <string name="content_clock_programme">Вақти барнома</string>
+    <string name="content_clock_current">Вақти ҳозира</string>
+    <string name="content_media_overview">Тавсиф</string>
+    <string name="content_media_cast">Дар нақшҳо</string>
+    <string name="content_media_press_back">Барои пӯшидан Бозгаштро пахш кунед</string>
+    <string name="content_add_favourite">Ба дӯстдоштаҳо илова кардан</string>
+    <string name="content_remove_favourite">Аз дӯстдоштаҳо нест кардан</string>
+    <string name="content_mark_watched">Дидашуда қайд кардан</string>
+    <string name="content_mark_unwatched">Надидашуда қайд кардан</string>
+    <string name="content_move">Ҷойивазкунӣ</string>
+    <string name="content_category_restore_playlist">Ба пешфарз баргардондан</string>
+    <string name="content_category_restore_custom">Ба пешфарз баргардондан</string>
+    <string name="content_category_restore_question">Чӣ мешавад:</string>
+    <plurals name="content_category_restore_hidden">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> унсури пинҳон боз намоён мешавад</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> унсури пинҳон боз намоён мешавад</item>
+    </plurals>
+    <plurals name="content_category_restore_moved">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> унсури ҷойивазшуда бармегардад</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> унсури ҷойивазшуда бармегардад</item>
+    </plurals>
+    <string name="content_category_restore_order">Тартиби шумо бекор мешавад</string>
+    <string name="content_category_restore_nothing">Гурӯҳ аллакай дар ҳолати аввалаи плейлист аст</string>
+    <string name="content_move_to_category">Бурдан ба гурӯҳ…</string>
+    <string name="content_remove_from_category">Аз ин гурӯҳ нест кардан</string>
+    <string name="content_play">Пахш кардан</string>
+    <string name="content_favorited">Дар дӯстдоштаҳо</string>
+    <string name="content_favorite">Ба дӯстдоштаҳо</string>
+    <string name="content_seasons">Мавсимҳо</string>
+    <string name="content_episodes">Қисмҳо</string>
+    <string name="content_oldest_first">Аввал кӯҳнаҳо</string>
+    <string name="content_newest_first">Аввал навҳо</string>
+    <string name="content_play_external">Дар плеери беруна пахш кардан</string>
+    <string name="content_delete_subtitles">Зернависи OpenSub-ро нест кардан</string>
+    <string name="content_tmdb_details">Маълумоти TMDB</string>
+    <string name="content_play_trailer">Пахши трейлер</string>
+    <string name="content_refetch_tmdb">Маълумоти TMDB-ро аз нав гирифтан</string>
+    <string name="content_set_tmdb_name">Номи TMDB-ро муқаррар кардан</string>
+    <string name="content_close">Пӯшидан</string>
+    <string name="content_rename_hint">Танҳо барои ҳамин профил. Барои баргардондани номи аслӣ майдонро холӣ гузоред.</string>
+    <string name="content_no_movies_here">Ҳоло филм нест</string>
+    <string name="content_no_series_here">Ҳоло сериал нест</string>
+    <string name="content_vod_no_library_hint">Дар Танзимот › Плейлистҳо ва EPG плейлисти филмдор илова кунед</string>
+    <string name="content_no_episodes">Қисмҳои дастрас нестанд.</string>
+    <string name="content_episodes_load_failed">Қисмҳо бор нашуданд (<xliff:g id="reason">%1$s</xliff:g>)</string>
+    <string name="content_no_movies_found">Аз рӯи дархости <xliff:g id="query">%1$s</xliff:g> филм ёфт нашуд</string>
+    <plurals name="content_count_movies">
+        <item quantity="one"><xliff:g id="category">%1$s</xliff:g> (<xliff:g id="count">%2$d</xliff:g> филм)</item>
+        <item quantity="other"><xliff:g id="category">%1$s</xliff:g> (<xliff:g id="count">%2$d</xliff:g> филм)</item>
+    </plurals>
+    <string name="content_provider">Провайдер</string>
+    <string name="content_provider_name">Провайдер: %1$s</string>
+    <string name="content_no_series_found">Аз рӯи дархости <xliff:g id="query">%1$s</xliff:g> сериал ёфт нашуд</string>
+    <string name="content_reorder_movie">Тағйири тартиби филм</string>
+    <string name="content_reorder_series">Тағйири тартиби сериал</string>
+    <string name="content_refetching_tmdb">Маълумоти TMDB аз нав гирифта мешавад…</string>
+    <string name="content_researching_tmdb">Ҷустуҷӯи такрорӣ дар TMDB…</string>
+    <string name="content_duration_hours"><xliff:g id="hours">%1$d</xliff:g> с <xliff:g id="minutes">%2$d</xliff:g> дақ</string>
+    <string name="content_duration_minutes"><xliff:g id="minutes">%1$d</xliff:g> дақ</string>
+    <string name="content_rating">★ <xliff:g id="rating">%1$.1f</xliff:g></string>
+    <string name="content_metadata_separator">"  •  "</string>
+    <string name="content_season_episode">Мавсими <xliff:g id="season">%1$d</xliff:g> · Қисми <xliff:g id="episode">%2$d</xliff:g></string>
+    <string name="content_season_episode_title">Мавсими <xliff:g id="season">%1$d</xliff:g> · Қисми <xliff:g id="episode">%2$d</xliff:g> <xliff:g id="title">%3$s</xliff:g></string>
+    <string name="content_season">Мавсими <xliff:g id="season">%1$d</xliff:g></string>
+    <string name="content_no_epg">Маълумоти EPG нест</string>
+    <string name="content_live_day_time_range"><xliff:g id="day">%1$s</xliff:g> <xliff:g id="start">%2$s</xliff:g> – <xliff:g id="stop">%3$s</xliff:g></string>
+    <string name="content_catchup">Бойгонӣ</string>
+    <string name="content_play_external_short">Дар плеери беруна пахш кардан</string>
+    <string name="content_rename">Номивазкунӣ</string>
+    <string name="content_rename_channel">Номи каналро иваз кардан</string>
+    <string name="content_reorder_channel">Тартиби каналро иваз кардан</string>
+    <string name="content_hide_channel">Каналро пинҳон кардан</string>
+    <string name="content_remove_history">Аз таърих нест кардан</string>
+    <string name="content_no_channels_here">Дар ин ҷо канал нест.</string>
+    <string name="content_no_channels_found">Аз рӯи дархости <xliff:g id="query">%1$s</xliff:g> канал ёфт нашуд</string>
+    <string name="content_match_epg">Мувофиқ кардани EPG</string>
+    <string name="content_catchup_title">Бойгонӣ · <xliff:g id="channel">%1$s</xliff:g></string>
+    <string name="content_rewind_at">Гардондан · <xliff:g id="time">%1$s</xliff:g></string>
+    <string name="content_catchup_prompt">Барномаи нав гузаштаро интихоб кунед, то аз аввал бинед.</string>
+    <string name="content_catchup_empty">Барои ин канал ҳоло маълумоти нави барномаи ТВ нест. Санҷед, ки EPG мувофиқ шудааст (каналро пахш карда нигоҳ доред ё Мувофиқ кардани EPG-ро интихоб кунед).</string>
+    <string name="content_catchup_jump">Баргаштан ба…</string>
+    <string name="content_catchup_jump_prompt">Вақти оғози тамошоро интихоб кунед. Барномаи ТВ лозим нест.</string>
+    <string name="content_catchup_jump_exact">Интихоби вақти дақиқ…</string>
+    <string name="content_catchup_jump_hint">OK-ро дар рӯз, соат ё дақиқа пахш кунед, қиматро бо тирчаҳои болову поён иваз кунед ва боз OK-ро пахш кунед.</string>
+    <string name="content_epg_match_prompt">Барои <xliff:g id="channel">%1$s</xliff:g> канали барномаи ТВ-ро интихоб кунед.</string>
+    <string name="content_epg_match_prompt_current">Барои <xliff:g id="channel">%1$s</xliff:g> канали барномаи ТВ-ро интихоб кунед. Мувофиқати ҳозира: <xliff:g id="match">%2$s</xliff:g></string>
+    <string name="content_search_guide_channels">Ҷустуҷӯи каналҳои барномаи ТВ…</string>
+    <string name="content_no_epg_data">Ҳоло маълумоти EPG нест, дар танзимот манбаи EPG илова кунед.</string>
+    <string name="content_no_guide_channels">Аз рӯи дархости <xliff:g id="query">%1$s</xliff:g> канали барномаи ТВ нест.</string>
+    <string name="content_clear_match">Мувофиқатро нест кардан</string>
+    <string name="content_live_time_range_plain"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="stop">%2$s</xliff:g></string>
+    <string name="content_category_favorites">Дӯстдоштаҳо</string>
+    <string name="content_category_history">Таърих</string>
+    <string name="content_category_all_channels">Ҳамаи каналҳо</string>
+    <string name="content_category_all_movies">Ҳамаи филмҳо</string>
+    <string name="content_category_all_series">Ҳамаи сериалҳо</string>
+    <string name="content_add_source">Иловаи манбаъ</string>
+    <string name="content_preview_select_channel">Каналро интихоб кунед, то дар ин ҷо бинед.</string>
+    <string name="content_offline_banner">Интернет нест</string>
+    <string name="content_subtitle_select_file">Файли зернависро аз дастгоҳ интихоб кунед</string>
+    <string name="content_subtitle_load_failed">Файли зернавис бор нашуд</string>
+    <string name="content_all_playlists">Ҳамаи плейлистҳо</string>
+    <string name="content_search_categories">Ҷустуҷӯи гурӯҳҳо…</string>
+    <string name="content_action_resume">Давом додан</string>
+    <string name="content_action_play">Пахш кардан</string>
+    <string name="content_action_last_channel">Канали охирин</string>
+    <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
+    <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · <xliff:g id="minutes">%2$d</xliff:g> дақ мондааст</string>
+    <string name="content_downloads_storage_free"><xliff:g id="free">%1$s</xliff:g> ГБ аз <xliff:g id="total">%2$s</xliff:g> ГБ холӣ</string>
+    <string name="content_storage_internal">Хотираи дохилӣ</string>
+    <string name="content_storage_removable">Хотираи ҷудошаванда</string>
+    <string name="content_storage_app">Хотираи барнома (иҷозат лозим нест)</string>
+    <string name="content_storage_choose_folder">Интихоби ҷузвдони дигар…</string>
+    <string name="content_storage_chosen_folder">Ҷузвдони интихобшуда</string>
+    <string name="content_storage_folder_lost">Ҷузвдон дастрас нест</string>
+    <string name="content_storage_folder_fallback">Ҷузвдони сабтҳо ҳоло дастрас нест, то баргаштанаш сабтҳо дар ҷузвдони худи SkMate IPTV захира мешаванд.</string>
+    <string name="content_downloads_external">Плеери беруна</string>
+    <string name="content_downloads_group_on_tv">Дар ин телевизор</string>
+    <string name="content_downloads_ready">Дидан мумкин</string>
+    <string name="content_downloads_file_missing">Файл дигар дар хотира нест</string>
+    <string name="content_epg_create_profile">Барои дидани барномаи ТВ профил созед.</string>
+    <string name="content_epg_filter_hides_all">Филтри ҳозира ҳамаи каналҳоро пинҳон мекунад. Барои дидани барномаи ТВ тартибро иваз кунед.</string>
+    <string name="content_epg_add_playlist">Барои дидани барномаи ТВ плейлист илова кунед.</string>
+    <string name="content_epg_no_channels_query">Аз рӯи дархости <xliff:g id="query">%1$s</xliff:g> канали барномаи ТВ ёфт нашуд.</string>
+    <string name="content_epg_mismatched_ids">Маълумоти барномаи ТВ захира шуд, аммо ID-и каналҳои он бо ID-и EPG-и каналҳои шумо мувофиқ нест. Шояд ин манбаи EPG барои маҷмӯи дигари каналҳо бошад.</string>
+    <string name="content_epg_catchup_unavailable">Ин канал бойгонӣ надорад</string>
+    <string name="content_epg_matched_no_programmes">Мувофиқ карда шуд, аммо манбаи EPG барои ин канал ҳоло барномаҳои ҷорӣ надорад.</string>
+    <string name="content_epg_add_playlist_first">Аввал плейлист илова кунед.</string>
+    <string name="content_epg_no_match_data">Ҳоло барои мувофиқкунӣ маълумоти EPG нест.</string>
+    <string name="content_epg_all_matched">Ҳамаи каналҳо аллакай мувофиқанд.</string>
+    <string name="content_epg_no_match">Барои <xliff:g id="channel">%1$s</xliff:g> EPG-и мувофиқ ёфт нашуд, онро дастӣ интихоб кунед.</string>
+    <plurals name="content_epg_auto_matched_applied">
+        <item quantity="one"><xliff:g id="applied">%1$d</xliff:g> канал худкор мувофиқ шуд.</item>
+        <item quantity="other"><xliff:g id="applied">%1$d</xliff:g> канал худкор мувофиқ шуд.</item>
+    </plurals>
+    <plurals name="content_epg_auto_matched_review">
+        <item quantity="one"><xliff:g id="review">%1$d</xliff:g> каналро санҷидан лозим.</item>
+        <item quantity="other"><xliff:g id="review">%1$d</xliff:g> каналро санҷидан лозим.</item>
+    </plurals>
+    <string name="content_epg_auto_matched"><xliff:g id="applied">%1$s</xliff:g> <xliff:g id="review">%2$s</xliff:g></string>
+    <plurals name="content_epg_auto_matched_no_review">
+        <item quantity="one"><xliff:g id="applied">%1$d</xliff:g> канал худкор мувофиқ шуд.</item>
+        <item quantity="other"><xliff:g id="applied">%1$d</xliff:g> канал худкор мувофиқ шуд.</item>
+    </plurals>
+    <string name="content_epg_title">Барномаи ТВ</string>
+    <string name="content_epg_matching">Мувофиқкунӣ…</string>
+    <string name="content_epg_empty">EPG илова нашудааст.</string>
+    <string name="content_epg_no_guide">Барномаи ТВ нест.</string>
+    <string name="content_epg_no_programme">Дар ин вақт барнома нест.</string>
+    <string name="content_epg_add_description">Барои пур кардани барномаи ТВ манбаи EPG (XMLTV) илова кунед.</string>
+    <string name="content_epg_guide_category">Гурӯҳи барномаи ТВ</string>
+    <string name="content_epg_search_hint">Ҷустуҷӯи каналҳои барномаи ТВ…</string>
+    <string name="content_epg_add">Иловаи EPG</string>
+    <string name="content_epg_add_favourite">Ба дӯстдоштаҳо илова кардан</string>
+    <string name="content_epg_remove_favourite">Аз дӯстдоштаҳо нест кардан</string>
+    <string name="content_epg_jump_now">Ба вақти ҳозира</string>
+    <string name="content_epg_include_logos">Логотипҳоро аз барномаи ТВ гирифтан</string>
+    <string name="content_epg_review_description">Ин каналҳо аз рӯи ном мувофиқ шуданд, аммо на он қадар дақиқ. Дурусташро қабул кунед, боқимондаро гузаронед.</string>
+    <string name="content_epg_accept">Қабул кардан</string>
+    <string name="content_epg_accept_all">Ҳамаро қабул кардан</string>
+    <string name="content_epg_skip">Гузарондан</string>
+    <string name="content_epg_skip_all">Ҳамаро гузарондан</string>
+    <string name="content_epg_pick_manually">Канали EPG-ро дастӣ интихоб кардан</string>
+    <string name="content_epg_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
+    <string name="content_epg_all">Ҳама</string>
+    <string name="content_epg_sort_alpha">А–Я</string>
+    <string name="content_epg_sort_provider">Провайдер</string>
+    <string name="content_epg_sort_catchup">Бойгонӣ</string>
+    <string name="content_epg_sort_favorites">Дӯстдоштаҳо</string>
+    <string name="content_epg_sort_button">Тартиб: <xliff:g id="label">%1$s</xliff:g></string>
+    <string name="content_epg_match_button">Мувофиқкунии худкори EPG</string>
+    <string name="content_epg_channel_score">→ <xliff:g id="name">%1$s</xliff:g> · <xliff:g id="percent">%2$d</xliff:g>%%</string>
+    <string name="content_epg_bits_separator">" · "</string>
+    <string name="content_epg_watch_start">Аз аввал дидан</string>
+    <string name="content_epg_watch_channel">Дидани канал</string>
+    <string name="content_epg_favourite">Ба дӯстдоштаҳо</string>
+    <string name="content_epg_unfavourite">Аз дӯстдоштаҳо нест кардан</string>
+    <string name="content_epg_player_choice_description">Варианти доимиро дар Танзимот › Бойгонӣ интихоб кунед.</string>
+    <string name="content_epg_own_player">Плеери SkMate IPTV</string>
+    <string name="content_epg_external_player">Плеери беруна</string>
+    <string name="content_epg_time_offset">Ҷойивазкунии вақти EPG</string>
+    <string name="content_epg_shift_minutes"><xliff:g id="sign">%1$s</xliff:g><xliff:g id="minutes">%2$s</xliff:g>дақ</string>
+    <string name="content_epg_shift_hours"><xliff:g id="sign">%1$s</xliff:g><xliff:g id="hours">%2$s</xliff:g>с</string>
+    <string name="content_epg_shift_hours_minutes"><xliff:g id="sign">%1$s</xliff:g><xliff:g id="hours">%2$s</xliff:g>с <xliff:g id="minutes">%3$s</xliff:g>дақ</string>
+    <string name="content_epg_offset_channel_description">Барномаи ТВ-ро барои <xliff:g id="channel">%1$s</xliff:g> ҷойиваз кунед. Ин вақте лозим аст, ки версияҳои шарқӣ ва ғарбии канал як барнома доранд; қимати манфӣ барномаро ба вақти пештар мебарад.</string>
+    <string name="content_epg_offset_following_global">Аз рӯи ҷойивазкунии умумӣ (<xliff:g id="offset">%1$s</xliff:g>)</string>
+    <string name="content_epg_offset_channel_only">Танҳо ин канал · умумӣ: <xliff:g id="offset">%1$s</xliff:g></string>
+    <string name="content_epg_offset_use_global">Ҷойивазкунии умумиро истифода бурдан</string>
+    <string name="content_preview_single_stream">Пешнамоиш хомӯш аст, провайдери шумо дар як вақт танҳо як ҷараёнро иҷозат медиҳад.</string>
+    <string name="content_playlist_picker_subtitle">Дар ҳама ҷо амал мекунад ва дар хотир мемонад</string>
+    <string name="content_playlist_marks_note">Дар Ҳамаи плейлистҳо ҳар сатр нишон медиҳад, ки аз кадом плейлист аст.</string>
+    <string name="content_action_next_episode">Қисми навбатӣ</string>
+    <string name="content_search_in">Ҷустуҷӯ: <xliff:g id="name">%1$s</xliff:g></string>
+    <string name="content_live_guide_view">Намуди барномаи ТВ</string>
+    <string name="content_key_watch">Дидан</string>
+    <string name="content_key_schedule">Ҷадвал</string>
+    <string name="content_key_options">Параметрҳо</string>
+    <string name="content_live_groups">Гурӯҳҳо</string>
+    <string name="content_menu_group_watch">Дидан</string>
+    <string name="content_menu_group_channel">Канал</string>
+    <string name="content_menu_group_guide_data">Маълумоти барномаи ТВ</string>
+    <string name="content_menu_group_organise">Ба тартиб овардан</string>
+    <string name="content_epg_offset_global_short">Умумӣ</string>
+    <string name="content_live_groups_country">Гурӯҳҳо · <xliff:g id="country">%1$s</xliff:g></string>
+    <plurals name="content_live_channel_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> канал</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> канал</item>
+    </plurals>
+    <string name="content_category_recently_watched">Ба наздикӣ дидашуда</string>
+    <string name="content_remind_me">Ёдрас кардан</string>
+    <string name="content_remind_before"><xliff:g id="duration">%1$s</xliff:g> пеш</string>
+    <string name="content_key_hold_ok">OK-ро нигоҳ доштан</string>
+    <string name="content_epg_starts_in">Пас аз <xliff:g id="duration">%1$s</xliff:g> сар мешавад</string>
+    <string name="content_epg_today">Имрӯз</string>
+    <string name="content_epg_tomorrow">Фардо</string>
+    <string name="content_epg_yesterday">Дирӯз</string>
+    <string name="content_epg_now_short">Ҳоло</string>
+    <string name="content_epg_sort_catchup_first">Аввал бо бойгонӣ</string>
+    <string name="content_epg_sort_favorites_first">Аввал дӯстдоштаҳо</string>
+    <string name="content_epg_order_title">Тартиби каналҳо</string>
+    <string name="content_epg_order_hint">Бори дигар ҳамин хел кушода мешавад</string>
+    <string name="content_epg_category_hint">Ҳамон рӯйхати Эфири зинда</string>
+    <string name="content_menu_group_new">Нав</string>
+    <string name="content_menu_group_record">Сабт</string>
+    <string name="content_epg_after_time"><xliff:g id="time">%1$s</xliff:g> баъд</string>
+    <string name="content_reminder_set">Ёдрасӣ гузошта шуд</string>
+    <string name="content_live_list_view">Намуди рӯйхат</string>
+    <plurals name="content_epg_channels_matched">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> канал мувофиқ шуд</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> канал мувофиқ шуд</item>
+    </plurals>
+    <plurals name="content_epg_review_count">
+        <item quantity="one">Санҷидани <xliff:g id="count">%1$d</xliff:g> мувофиқат</item>
+        <item quantity="other">Санҷидани <xliff:g id="count">%1$d</xliff:g> мувофиқат</item>
+    </plurals>
+    <string name="content_key_browse">Шарҳ</string>
+    <string name="content_key_channels">Каналҳо</string>
+    <string name="content_key_programmes">Барномаҳо</string>
+    <string name="content_key_menu">Меню</string>
+    <string name="content_key_enter">Кушодан</string>
+    <string name="content_key_select">Интихоб</string>
+    <string name="content_key_unselect">Интихобро гирифтан</string>
+    <string name="content_key_page">Саҳифа</string>
+    <string name="content_history_overlay_hint">Каналҳои ба наздикӣ дидашуда, аввал навҳо</string>
+    <string name="content_watched_duration"><xliff:g id="value">%1$s</xliff:g> дида шуд</string>
+    <string name="content_menu_group_show">Нишон додан</string>
+    <string name="content_epg_show_empty">Каналҳои бе барномаи ТВ</string>
+    <string name="content_epg_show_preview">Пешнамоиши видео</string>
+    <string name="content_epg_view_timeline">Хронология</string>
+    <string name="content_menu_group_view">Намуд</string>
+    <string name="content_vod_providers">Провайдерҳо</string>
+    <string name="content_sort_movies_title">Тартиби филмҳо</string>
+    <string name="content_sort_series_title">Тартиби сериалҳо</string>
+    <string name="content_sort_applies_hint">Барои ҳамаи гурӯҳҳои бахш амал мекунад</string>
+    <string name="content_sort_provider_order">Тартиби провайдер</string>
+    <string name="content_sort_year">Аввал навҳо (аз рӯи сол)</string>
+    <string name="content_sort_provider_order_hint">Тартиби плейлисти шумо</string>
+    <string name="content_sort_rating_hint">Аввал баландтарин</string>
+    <string name="content_sort_date_added_hint">Аввал навҳо</string>
+    <string name="content_menu_group_library">Китобхона</string>
+    <string name="content_menu_group_details">Тафсилот</string>
+    <string name="content_movie_details">Дар бораи филм</string>
+    <string name="content_series_details">Дар бораи сериал</string>
+    <plurals name="content_vod_title_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> филм</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> филм</item>
+    </plurals>
+    <plurals name="content_vod_series_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> сериал</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> сериал</item>
+    </plurals>
+    <string name="content_resume_episode">Давом додани <xliff:g id="episode">%1$s</xliff:g></string>
+    <string name="content_play_episode">Дидани <xliff:g id="episode">%1$s</xliff:g></string>
+    <string name="content_episode_order">Тартиби қисмҳо</string>
+    <string name="content_episode_order_hint">Барои ин сериал дар хотир мемонад</string>
+    <string name="content_hide_watched_episodes">Қисмҳои дидашударо пинҳон кардан</string>
+    <string name="content_episode_watched">Дида шуд</string>
+    <string name="content_play_from_start">Аз аввал дидан</string>
+    <string name="content_episode_details">Маълумоти қисм</string>
+    <string name="content_season_specials">Барориши махсус</string>
+    <string name="content_poster_size">Андозаи постерҳо</string>
+    <string name="content_vod_more_in">Боз дар гурӯҳи <xliff:g id="category">%1$s</xliff:g></string>
+    <string name="content_no_guide">Барои ин канал барномаи ТВ нест</string>
+    <string name="content_no_guide_short">Барномаи ТВ нест</string>
+    <string name="content_guide_loading">Барномаи ТВ бор мешавад…</string>
+    <string name="content_preview_pick_channel">Каналро интихоб кунед, то дар ин ҷо бинед</string>
+    <string name="content_channel_logo">Логотипи худ</string>
+    <string name="content_channel_logo_hint">Пайванди PNG ё JPG-ро гузоред. Холӣ: баргардондани аслӣ</string>
+    <string name="content_channel_logo_link">Пайванди тасвир</string>
+    <string name="content_epg_match_linked">Пайваст</string>
+    <string name="content_guide_days">Рӯзҳо</string>
+    <string name="content_hint_archive_days">▶ Барнома ва бойгонӣ аз рӯи рӯзҳо</string>
+    <string name="content_ratings_label">Баҳоҳо:</string>
+    <string name="content_cinema_films">Филмҳо</string>
+    <string name="content_cinema_series">Сериалҳо</string>
+    <string name="content_cinema_cartoons">Мултфилмҳо</string>
+    <string name="content_cinema_cartoon_series">Мултсериалҳо</string>
+    <string name="content_cinema_soviet">Филмҳои шӯравӣ</string>
+    <string name="content_cinema_horror">Даҳшат ва мистика</string>
+    <string name="content_cinema_action">Филмҳои ҷангӣ</string>
+    <string name="content_cinema_comedy">Мазҳакаҳо</string>
+    <string name="content_cinema_scifi">Фантастика</string>
+    <string name="content_cinema_crime">Детектив ва ҷиноят</string>
+    <string name="content_cinema_war">Дар бораи ҷанг</string>
+    <string name="content_cinema_romance">Мелодрамаҳо</string>
+    <string name="content_cinema_adventure">Саргузашт</string>
+    <string name="content_cinema_drama">Драмаҳо</string>
+    <string name="content_cinema_documentary">Ҳуҷҷатӣ</string>
+    <string name="content_cinema_indian">Филмҳои ҳиндӣ</string>
+    <string name="content_cinema_retro">Ретро</string>
+    <string name="content_cinema_channels">Каналҳои кино</string>
+    <string name="content_cinema_halls">Кинозалҳо</string>
+</resources>

@@ -50,6 +50,8 @@ class BackupManager(
     private val subtitlesDir: File,
     /** Writes a restored profile picture into `filesDir/avatars`; the one thing that puts files there. */
     private val avatarStore: tv.own.owntv.core.profile.ProfileAvatarStore,
+    /** How the phone interface is set up; null where there is none to carry. */
+    private val phonePrefs: PhonePrefs? = null,
 ) {
     /** What a backup can contain; the user multi-selects these for export and restore. Profiles are
      *  NOT a section: every backup is inherently profile-based — the export flow's first step picks
@@ -179,6 +181,7 @@ class BackupManager(
                     val openSubtitlesKey = settings.currentOpenSubtitlesApiKey()
                     if (seal != null && openSubtitlesKey.isNotEmpty()) s.put("opensub_api_key_enc", seal(openSubtitlesKey))
                     put("settings", s)
+                    phonePrefs?.export()?.takeIf { it.length() > 0 }?.let { put("phonePrefs", it) }
                     // Which device wrote this, so a restore can hold back the hardware settings when
                     // it lands somewhere else (see DeviceIdentity).
                     put("device", settings.deviceIdentity().toJson())
@@ -1156,6 +1159,7 @@ class BackupManager(
                 // per-channel engine pins — only come along when the user ticked them.
                 val fromHere = DeviceIdentity.sameDevice(DeviceIdentity.fromJson(root.optJSONObject("device")), settings.deviceIdentity())
                 val keepDeviceSettings = !fromHere && !deviceSettings
+                root.optJSONObject("phonePrefs")?.let { stored -> phonePrefs?.import(stored) }
                 root.optJSONObject("settings")?.let { s ->
                     // non-secret keys (incl. proxy host/port/user/enabled)
                     val importedSettings = settings.importSettings(s, keepDeviceSettings)

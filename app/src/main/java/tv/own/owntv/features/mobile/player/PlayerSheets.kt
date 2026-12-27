@@ -13,10 +13,12 @@ import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.engine
+import tv.own.owntv.features.mobile.kit.FavouriteRow
 import tv.own.owntv.features.mobile.kit.MobileCheckRow
 import tv.own.owntv.features.mobile.kit.MobileChoiceSheet
 import tv.own.owntv.features.mobile.kit.MobileListSheet
 import tv.own.owntv.features.mobile.kit.MobileRow
+import tv.own.owntv.features.mobile.recordLine
 import tv.own.owntv.player.PlaybackEngine
 import tv.own.owntv.player.SleepTimer
 import tv.own.owntv.player.TrackOption
@@ -88,14 +90,12 @@ private fun LazyListScope.channelRows(playback: MobilePlayback, close: (() -> Un
     val recording by live.recordingChannelIds.collectAsStateWithLifecycle()
     val playing = channel ?: return@item
     androidx.compose.foundation.layout.Column {
-        MobileRow(
-            stringResource(if (playing.id in favourites) R.string.content_remove_favourite else R.string.content_add_favourite),
-            { close { live.toggleFavorite(playing) } }, icon = OwnTVIcon.STAR,
-        )
+        FavouriteRow(playing.id in favourites, { live.toggleFavorite(playing) }, close)
         val isRecording = playing.id in recording
         MobileRow(
             stringResource(if (isRecording) R.string.recording_stop else R.string.recording_record),
-            { close { if (isRecording) live.stopRecordingOn(playing) else live.recordNow(playing) } }, icon = OwnTVIcon.REC,
+            { close { if (isRecording) live.stopRecordingOn(playing) else live.recordNow(playing) } },
+            line = recordLine(playback, playing), icon = OwnTVIcon.REC,
         )
     }
 }

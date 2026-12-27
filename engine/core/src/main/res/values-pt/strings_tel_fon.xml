@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="away_title">Ao sair do app</string>
+    <string name="away_stop">Parar</string>
+</resources>

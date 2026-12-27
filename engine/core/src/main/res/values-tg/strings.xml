@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="common_cancel">Бекор кардан</string>
+    <string name="common_back">Бозгашт</string>
+    <string name="common_save">Захира кардан</string>
+    <string name="common_edit">Тағйир додан</string>
+    <string name="common_delete">Нест кардан</string>
+    <string name="common_clear">Тоза кардан</string>
+    <string name="common_retry">Такрор</string>
+    <string name="common_create">Сохтан</string>
+    <string name="common_reset">Аз нав танзим</string>
+    <string name="common_done">Тайёр</string>
+    <string name="common_ok">OK</string>
+    <string name="common_on">Фаъол</string>
+    <string name="common_off">Хомӯш</string>
+    <string name="common_share">Мубодила</string>
+    <string name="common_never">Ҳеҷ гоҳ</string>
+    <string name="common_exit">Баромадан</string>
+    <string name="common_resume">Давом додан</string>
+    <string name="common_start_over">Аз аввал дидан</string>
+    <string name="common_name">Ном</string>
+    <string name="common_own_tv_user">Корбари SkMate IPTV</string>
+    <string name="common_proxy">Прокси</string>
+    <string name="common_title">Ном</string>
+    <string name="common_search_hint">Ҷустуҷӯ…</string>
+    <string name="common_search">Ҷустуҷӯ</string>
+    <string name="common_nav_search">Ҷустуҷӯ</string>
+    <string name="common_nav_home">Асосӣ</string>
+    <string name="common_nav_live_tv">Эфири зинда</string>
+    <string name="common_nav_movies">Филмҳо</string>
+    <string name="common_nav_series">Сериалҳо</string>
+    <string name="common_nav_guide">Барномаи ТВ</string>
+    <string name="common_nav_guide_short">Барнома</string>
+    <string name="common_nav_library">Китобхона</string>
+    <string name="common_nav_more">Боз</string>
+    <string name="common_cast">Пахш ба экран</string>
+    <string name="common_nav_settings">Танзимот</string>
+    <string name="shell_no_source">Манбаъ нест</string>
+    <string name="shell_now_playing">Ҳоло мегузарад</string>
+    <string name="common_number_grouped"><xliff:g id="count">%1$,d</xliff:g></string>
+    <string name="common_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="common_timestamp_minutes"><xliff:g id="minutes">%1$d</xliff:g>:<xliff:g id="seconds">%2$02d</xliff:g></string>
+    <string name="common_timestamp_hours"><xliff:g id="hours">%1$d</xliff:g>:<xliff:g id="minutes">%2$02d</xliff:g>:<xliff:g id="seconds">%3$02d</xliff:g></string>
+    <string name="common_resume_position">Шумо дар <xliff:g id="position">%1$s</xliff:g> истодед.</string>
+    <string name="common_resume_prompt">Пахшро давом медиҳед?</string>
+    <string name="sync_error_offline">Интернет нест</string>
+    <string name="sync_error_generic">Хатое рӯй дод</string>
+    <string name="sync_error_timeout">Сервер дер ҷавоб медиҳад</string>
+    <string name="sync_error_unreachable">Сервер ҷавоб намедиҳад</string>
+    <string name="sync_error_connection">Сервер дастрас нест</string>
+    <string name="sync_error_interrupted">Боргирӣ канда шуд</string>
+    <string name="sync_error_mac">MAC қабул нашуд ё обуна тамом шуд</string>
+    <string name="sync_error_invalid_mac">MAC дар шакли AA:BB:CC:DD:EE:FF</string>
+    <string name="sync_counts_separator">"  ·  "</string>
+    <string name="sync_counts_success">Ҳамоҳангсозӣ бомуваффақият анҷом ёфт</string>
+    <string name="sync_counts_synced"><xliff:g id="counts">%1$s</xliff:g> ҳамоҳанг шуд</string>
+    <string name="sync_import_warnings">Воридот бо огоҳиҳо анҷом ёфт: <xliff:g id="phases">%1$s</xliff:g></string>
+    <string name="sync_warning_phase_error"><xliff:g id="phase">%1$s</xliff:g>: <xliff:g id="message">%2$s</xliff:g></string>
+    <plurals name="sync_warning_catalog_shrink">
+        <item quantity="one"><xliff:g id="stored">%1$d</xliff:g> унсури мавҷуда нигоҳ дошта шуд, ин воридот <xliff:g id="percent">%2$d</xliff:g>%% камтар унсур овард. Бори дигар ҳамоҳанг кунед ё, агар провайдер онҳоро дар ҳақиқат нест карда бошад, ҳамоҳангсозии тозаи маҷбуриро истифода баред.</item>
+        <item quantity="other"><xliff:g id="stored">%1$d</xliff:g> унсури мавҷуда нигоҳ дошта шуд, ин воридот <xliff:g id="percent">%2$d</xliff:g>%% камтар унсур овард. Бори дигар ҳамоҳанг кунед ё, агар провайдер онҳоро дар ҳақиқат нест карда бошад, ҳамоҳангсозии тозаи маҷбуриро истифода баред.</item>
+    </plurals>
+    <string name="sync_warning_bulk_truncated">Рӯйхати провайдер дар нимароҳ канда шуд, бинобар ин боқимонда аз рӯи гурӯҳҳо гирифта шуд. Ҳамааш ҷойаш ҳаст, аммо ин дафъа вақти бештар рафт.</string>
+    <string name="sync_warning_bulk_truncated_partial">Рӯйхати провайдер дар нимароҳ канда шуд ва на ҳамааш барқарор шуд. То ҳамоҳангсозии навбатӣ баъзе номҳо намерасанд.</string>
+    <plurals name="sync_warning_page_failures">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> саҳифаи манбаъ бор нашуд; то ҳамоҳангсозии навбатӣ қисми контент намерасад.</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> саҳифаи манбаъ бор нашуд; то ҳамоҳангсозии навбатӣ қисми контент намерасад.</item>
+    </plurals>
+    <string name="sync_remainder_note">Қисми боқимондаи каталог дар замина ҳамоҳанг мешавад, тамошоро сар кардан мумкин. Рафти кор дар поёни экран намоён аст.</string>
+    <string name="sync_progress_preparing">Омодасозии каталог</string>
+    <string name="sync_progress_connecting">Пайвастшавӣ ба манбаъ…</string>
+    <string name="sync_progress_syncing">Ҳамоҳангсозии каталог</string>
+    <string name="sync_progress_percent">Ҳамоҳангсозӣ: <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="sync_status_catalog">Ҳамоҳангсозии <xliff:g id="source">%1$s</xliff:g></string>
+    <string name="sync_status_catalog_with_counts">Ҳамоҳангсозии <xliff:g id="source">%1$s</xliff:g> · <xliff:g id="counts">%2$s</xliff:g></string>
+    <string name="sync_status_epg">Навсозии барномаи ТВ · <xliff:g id="source">%1$s</xliff:g></string>
+    <string name="sync_status_epg_with_counts">Навсозии барномаи ТВ · <xliff:g id="source">%1$s</xliff:g> · <xliff:g id="counts">%2$s</xliff:g></string>
+    <string name="sync_status_complete">Ҳамоҳангсозӣ тамом шуд · <xliff:g id="source">%1$s</xliff:g></string>
+    <string name="sync_status_complete_with_changes">Ҳамоҳангсозӣ тамом шуд · <xliff:g id="source">%1$s</xliff:g> · <xliff:g id="changes">%2$s</xliff:g></string>
+    <string name="sync_status_failed">Хатои ҳамоҳангсозӣ · <xliff:g id="source">%1$s</xliff:g>: <xliff:g id="reason">%2$s</xliff:g></string>
+    <string name="sync_status_cancelled">Ҳамоҳангсозӣ бекор шуд · <xliff:g id="source">%1$s</xliff:g></string>
+    <string name="sync_phase_live">Эфири зинда</string>
+    <string name="sync_phase_movies">Филмҳо</string>
+    <string name="sync_phase_series">Сериалҳо</string>
+    <plurals name="sync_count_channels">
+        <item quantity="one"><xliff:g id="count">%1$s</xliff:g> канал</item>
+        <item quantity="other"><xliff:g id="count">%1$s</xliff:g> канал</item>
+    </plurals>
+    <plurals name="sync_count_movies">
+        <item quantity="one"><xliff:g id="count">%1$s</xliff:g> филм</item>
+        <item quantity="other"><xliff:g id="count">%1$s</xliff:g> филм</item>
+    </plurals>
+    <plurals name="sync_count_series">
+        <item quantity="one"><xliff:g id="count">%1$s</xliff:g> сериал</item>
+        <item quantity="other"><xliff:g id="count">%1$s</xliff:g> сериал</item>
+    </plurals>
+    <plurals name="sync_count_epg">
+        <item quantity="one"><xliff:g id="count">%1$s</xliff:g> сабти EPG</item>
+        <item quantity="other"><xliff:g id="count">%1$s</xliff:g> сабти EPG</item>
+    </plurals>
+    <plurals name="sync_status_more">
+        <item quantity="one">+<xliff:g id="count">%1$d</xliff:g> ҳамоҳангсозӣ</item>
+        <item quantity="other">+<xliff:g id="count">%1$d</xliff:g> ҳамоҳангсозӣ</item>
+    </plurals>
+    <plurals name="sync_categories_added">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> гурӯҳ илова шуд</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> гурӯҳ илова шуд</item>
+    </plurals>
+    <plurals name="sync_categories_removed">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> гурӯҳ нест шуд</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> гурӯҳ нест шуд</item>
+    </plurals>
+    <string name="sync_error_portal">Портал ҷавоб намедиҳад</string>
+    <string name="sync_error_session">Сеанси портал тамом шуд</string>
+    <string name="sync_error_auth">Логин ё парол нодуруст</string>
+    <string name="sync_error_not_found">Дар ин пайванд чизе нест (404)</string>
+    <string name="sync_error_server">Хато дар сервер</string>
+    <string name="sync_error_secure">Хатои сертификати сервер</string>
+    <string name="sync_error_malformed_guide">Формати барномаи ТВ хато дорад</string>
+    <string name="sync_error_guide_empty">Барномаи ТВ ҳоло холӣ</string>
+    <string name="sync_error_not_a_playlist">Дар ин пайванд плейлист нест</string>
+    <string name="sync_error_guide_no_matching_channels">Каналҳо мувофиқ наомаданд</string>
+    <string name="common_minutes">Дақиқаҳо</string>
+    <string name="common_size_mb"><xliff:g id="size">%1$s</xliff:g> МБ</string>
+    <string name="common_size_gb"><xliff:g id="size">%1$s</xliff:g> ГБ</string>
+    <string name="common_plus">+</string>
+    <string name="common_minus">–</string>
+    <string name="common_hide">Пинҳон кардан</string>
+    <string name="common_show">Нишон додан</string>
+    <string name="common_qr_code_companion_url">QR-код барои URL-и саҳифаи ҳамроҳ</string>
+    <string name="sync_status_trending_starting">Ҳамоҳангсозӣ тамом шуд · <xliff:g id="source">%1$s</xliff:g> · Сохтани бахши Ҳоло дар тренд</string>
+    <string name="sync_status_trending_detail_waiting">Интизори рӯйхати номзадҳо аз TMDB</string>
+    <string name="sync_status_trending_detail_received">Номзадҳо аз TMDB · Филмҳо: <xliff:g id="movies">%1$d</xliff:g> · Сериалҳо: <xliff:g id="series">%2$d</xliff:g></string>
+    <string name="sync_status_trending_detail_preparing">Индекси номҳои провайдер · <xliff:g id="processed">%1$d</xliff:g> / <xliff:g id="total">%2$d</xliff:g></string>
+    <string name="sync_status_trending_detail_movies">Санҷиши филмҳо: <xliff:g id="checked">%1$d</xliff:g>/<xliff:g id="candidates">%2$d</xliff:g> · мувофиқ: <xliff:g id="matched">%3$d</xliff:g>/<xliff:g id="target">%4$d</xliff:g></string>
+    <string name="sync_status_trending_detail_series">Санҷиши сериалҳо: <xliff:g id="checked">%1$d</xliff:g>/<xliff:g id="candidates">%2$d</xliff:g> · мувофиқ: <xliff:g id="matched">%3$d</xliff:g>/<xliff:g id="target">%4$d</xliff:g></string>
+    <string name="sync_status_trending_detail_selected">Интихоб шуд · Филмҳо: <xliff:g id="movies">%1$d</xliff:g> · Сериалҳо: <xliff:g id="series">%2$d</xliff:g> · Экрани асосӣ: <xliff:g id="home">%3$d</xliff:g></string>
+    <string name="sync_status_trending_detail_completed">Мувофиқ омад · Филмҳо: <xliff:g id="movie_matches">%1$d</xliff:g>/<xliff:g id="movie_candidates">%2$d</xliff:g> · Сериалҳо: <xliff:g id="series_matches">%3$d</xliff:g>/<xliff:g id="series_candidates">%4$d</xliff:g></string>
+    <string name="sync_status_trending_preparing">Омодасозии номҳои провайдер барои муқоисаи тез</string>
+    <string name="sync_status_trending_matching_movies">Муқоисаи филмҳои бахши Дар тренд бо каталоги провайдери шумо</string>
+    <string name="sync_status_trending_matching_series">Муқоисаи сериалҳои бахши Дар тренд бо каталоги провайдери шумо</string>
+    <string name="sync_status_trending_loading_seasons">Боргирии мавсимҳо аз провайдер</string>
+    <string name="sync_status_trending_detail_loading_seasons">Сериалҳои санҷидашуда: <xliff:g id="processed">%1$d</xliff:g>/<xliff:g id="total">%2$d</xliff:g></string>
+    <string name="sync_status_trending_preserved">Бахши Дар тренд нав нашуд · натиҷаҳои пешина нигоҳ дошта шуданд</string>
+    <plurals name="sync_status_trending_received">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> мавқеи нав аз бахши Дар тренд гирифта шуд</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> мавқеи нав аз бахши Дар тренд гирифта шуд</item>
+    </plurals>
+    <plurals name="sync_status_trending_building">
+        <item quantity="one">Сохтани бахши Ҳоло дар тренд · <xliff:g id="count">%1$d</xliff:g> мувофиқат</item>
+        <item quantity="other">Сохтани бахши Ҳоло дар тренд · <xliff:g id="count">%1$d</xliff:g> мувофиқат</item>
+    </plurals>
+    <plurals name="sync_status_trending_publishing">
+        <item quantity="one">Нашри бахши Ҳоло дар тренд · <xliff:g id="count">%1$d</xliff:g> мавқеъ</item>
+        <item quantity="other">Нашри бахши Ҳоло дар тренд · <xliff:g id="count">%1$d</xliff:g> мавқеъ</item>
+    </plurals>
+    <plurals name="sync_status_trending_ready">
+        <item quantity="one">Бахши Ҳоло дар тренд тайёр · <xliff:g id="count">%1$d</xliff:g> мувофиқат</item>
+        <item quantity="other">Бахши Ҳоло дар тренд тайёр · <xliff:g id="count">%1$d</xliff:g> мувофиқат</item>
+    </plurals>
+    <plurals name="sync_status_trending_below_minimum">
+        <item quantity="one">Бахши Ҳоло дар тренд пинҳон · танҳо <xliff:g id="count">%1$d</xliff:g> мувофиқат</item>
+        <item quantity="other">Бахши Ҳоло дар тренд пинҳон · танҳо <xliff:g id="count">%1$d</xliff:g> мувофиқат</item>
+    </plurals>
+    <string name="shell_rail_profile_line"><xliff:g id="playlist">%1$s</xliff:g> · иваз кардан</string>
+    <string name="shell_rail_detail_last">Охирин: <xliff:g id="title">%1$s</xliff:g></string>
+    <string name="shell_rail_detail_resume">Давом додан: <xliff:g id="title">%1$s</xliff:g></string>
+    <string name="shell_rail_detail_next">Баъд: <xliff:g id="title">%1$s</xliff:g></string>
+    <string name="shell_rail_detail_episode"><xliff:g id="series">%1$s</xliff:g> <xliff:g id="episode">%2$s</xliff:g></string>
+    <string name="shell_rail_detail_more">Танзимот, дӯстдоштаҳо, нусхаи эҳтиётӣ</string>
+    <string name="shell_now_playing_audio">Садо</string>
+    <string name="common_weather_degrees_city"><xliff:g id="temperature">%1$d</xliff:g>° <xliff:g id="city">%2$s</xliff:g></string>
+    <string name="common_dismiss">Пӯшидан</string>
+    <string name="shell_press_back_again">Барои баромадан Бозгаштро боз пахш кунед</string>
+    <string name="update_preparing">Насбро омода мекунем… <xliff:g id="percent">%1$d</xliff:g>%%</string>
+</resources>

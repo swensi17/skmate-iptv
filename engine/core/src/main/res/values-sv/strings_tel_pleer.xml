@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_motion">Animationer och vibration</string>
+    <string name="mobile_motion_player">Spelare</string>
+    <string name="mobile_motion_pages">Sidor och fönster</string>
+    <string name="mobile_motion_press">Knappar och listor</string>
+    <string name="mobile_vibration">Vibration vid tryck</string>
+    <string name="mobile_vibration_off">Av</string>
+    <string name="mobile_vibration_light">Lätt</string>
+    <string name="mobile_vibration_medium">Medel</string>
+    <string name="mobile_vibration_strong">Stark</string>
+    <string name="mobile_bar">Nedre fältet</string>
+    <string name="mobile_bar_count">3 till 5 knappar</string>
+    <string name="mobile_bar_labels">Namn under ikonerna</string>
+</resources>

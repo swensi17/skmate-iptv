@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_motion">動畫與震動</string>
+    <string name="mobile_motion_player">播放器</string>
+    <string name="mobile_motion_pages">頁面與視窗</string>
+    <string name="mobile_motion_press">按鈕與清單</string>
+    <string name="mobile_vibration">觸控震動</string>
+    <string name="mobile_vibration_off">關閉</string>
+    <string name="mobile_vibration_light">輕</string>
+    <string name="mobile_vibration_medium">中</string>
+    <string name="mobile_vibration_strong">強</string>
+    <string name="mobile_bar">底部列</string>
+    <string name="mobile_bar_count">3 到 5 個按鈕</string>
+    <string name="mobile_bar_labels">圖示下方顯示名稱</string>
+</resources>
