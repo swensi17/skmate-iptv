@@ -638,23 +638,23 @@ def journal(tag):
     l=sh(f"logcat -d | grep -aE 'ANR in {P}|FATAL EXCEPTION|VerifyError|has died|NoSuchMethodError|NoClassDefFoundError|UnsatisfiedLink|Rejecting re-init' | cut -c1-260 | sort | uniq -c | sort -rn | head -25"); say('journal',tag,l); return l
 def ctrl(code):
     held() if not KEYS else None; d=KEYS[0]; sh(f'sendevent {d} 1 29 1; sendevent {d} 0 0 0; sendevent {d} 1 {code} 1; sendevent {d} 0 0 0; sendevent {d} 1 {code} 0; sendevent {d} 0 0 0; sendevent {d} 1 29 0; sendevent {d} 0 0 0'); time.sleep(1)
-def typed(pat,text,done=True):
-    # a field of the form, found by the arrows as from a remote
+def inputs(r): return [] if r is None else sorted((n for n in r.iter('node') if 'EditText' in (n.get('class') or '')),key=lambda n: box(n)[1])
+def typed(at,text,done=True):
+    # the form's field by its place among the fields (their captions are not told to the helper), walked to by the arrows
     for t in range(3):
         key(*[19]*9,wait=.3); there=False
         for i in range(14):
-            # the focused node may be the bare input: it is the field when it stands in the field's row
-            d=still_dump(); n=None if d is None else find(d,pat); f=[] if d is None else [box(x) for x in d.iter('node') if x.get('focused')=='true']
-            if n is not None and any(f1[1]<(box(n)[1]+box(n)[3])/2<f1[3] for f1 in f): there=True; break
+            d=still_dump(); e=inputs(d); f=[box(x) for x in d.iter('node') if x.get('focused')=='true']
+            if len(e)>at and any(f1[1]<=(box(e[at])[1]+box(e[at])[3])/2<=f1[3] for f1 in f): there=True; break
             key(20,wait=.5)
-        if not there: say('no such field',pat,focused()); continue
+        if not there: say('no such field',at,[label(x) for x in e],focused()); continue
         key(23,wait=2); sh(f"input text '{text}'"); time.sleep(2)
         if not done: return True
         key(66,wait=1)
         if b'mInputShown=true' in adb('shell','dumpsys input_method',out=True): key(4)
         if text in texts(still_dump()): return True
         snap(f'typed-{t}')
-    say('not typed',pat); return False
+    say('not typed',at,text); return False
 def adding():
     # Settings, Playlists, Add: the ways to add one
     for go in range(4):
@@ -675,7 +675,7 @@ def names25():
     e=lambda l,b,g: '\n'.join(['#EXTM3U']+[f'#EXTINF:-1 group-title="{g if i%2 else "Новости"}",{l}-канал {i}\n{U}live/{b+i}.ts' for i in range(8)])+'\n'
     for f,l,b,g in (('n1','А',0,'Первая'),('n2','Б',100,'Вторая'),('n3','В',200,'Третья'),('n4','Г',300,'Четвёртая')): open(f'w/{f}.m3u','w',encoding='utf8').write(e(l,b,g))
     fresh(U+'n1.m3u'); sh(f'pm grant {P} android.permission.READ_EXTERNAL_STORAGE; pm grant {P} android.permission.WRITE_EXTERNAL_STORAGE'); adb('push','w/n3.m3u','/sdcard/Download/Спорт.m3u'); held(); key(4,wait=2)
-    a=adding(); press('^Ввести здесь',10); t=typed('^URL-адрес',U+'n2.m3u'); time.sleep(4); r=still_dump(); f=find(r,'^Название'); ok('a new playlist: there is a field for its name',a and t and f is not None,texts(r)[:400]); ok('and it shows the free name','Мой плейлист 2' in texts(r)); n=imported('names-empty'); ok('left empty: a number is added',n==['Мой плейлист','Мой плейлист 2'],n)
+    a=adding(); press('^Ввести здесь',10); t=typed(0,U+'n2.m3u'); time.sleep(4); r=still_dump(); ok('a new playlist: there is a field for its name',a and t and len(inputs(r))>1,[label(x) for x in inputs(r)]); n=imported('names-empty'); ok('left empty: a number is added',n==['Мой плейлист','Мой плейлист 2'],n)
     adding(); press('^Ввести здесь',10); n=None
     for i in range(14):
         n=find(still_dump(),'^Спорт.m3u')
@@ -683,12 +683,12 @@ def names25():
         key(20,wait=.8)
     if n is not None: tap(n); see('^Начать импорт',4) or key(23,wait=3)
     n=imported('names-file'); ok('a file gives its own name',n[2:]==['Спорт'],n)
-    adding(); press('^Ввести здесь',10); typed('^URL-адрес',U+'n4.m3u',False); ctrl(30); ctrl(45); key(4,4,wait=2)
+    adding(); press('^Ввести здесь',10); typed(0,U+'n4.m3u',False); ctrl(30); ctrl(45); key(4,4,wait=2)
     for i in range(3):
         if see('^Из буфера',4): break
         key(4,wait=2)
-    press('^Из буфера',8); time.sleep(4); r=snap('names-clip'); t=texts(r); ok('the clipboard opens the form with the address in it','n4.m3u' in t and 'Название' in t,t[:400])
-    if 'Название' in t: typed('^Название','Dacha')
+    press('^Из буфера',8); time.sleep(4); r=snap('names-clip'); t=texts(r); ok('the clipboard opens the form with the address in it','n4.m3u' in t and len(inputs(r))>1,t[-400:])
+    if len(inputs(r))>1: typed(1,'Dacha')
     n=imported('names-clip'); ok('the clipboard: named by hand',n[3:]==['Dacha'],n)
     long('default_source_id',-1); start(); got=''
     for i in range(6): got+=texts(snap(f'names-all-{i}') if i<3 else still_dump()); key(*[20]*6,wait=.2)
