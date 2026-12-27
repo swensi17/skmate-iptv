@@ -30,6 +30,10 @@ internal object TouchNav {
     var finger by mutableStateOf(false)
         private set
 
+    /** The buttons stand beside the screen. They come once the first touch is over, not to move the screen under it. */
+    var buttons by mutableStateOf(false)
+        private set
+
     /** Counts touches, so the buttons over a film can go away a while after the last one. */
     var touches by mutableIntStateOf(0)
         private set
@@ -50,12 +54,17 @@ internal object TouchNav {
             finger = true
             touches++
         }
-        if (asking && event.actionMasked == MotionEvent.ACTION_UP) Device.ask()
+        if (event.actionMasked == MotionEvent.ACTION_UP) {
+            buttons = true
+            if (asking) Device.ask()
+        }
         return asking
     }
 
     fun onKey(event: KeyEvent) {
-        if (finger && isRemote(event.keyCode, event.flags)) finger = false
+        if (!finger || !isRemote(event.keyCode, event.flags)) return
+        finger = false
+        buttons = false
     }
 
     /** Back as the remote sends it: some screens take the key itself, not the system's Back. */

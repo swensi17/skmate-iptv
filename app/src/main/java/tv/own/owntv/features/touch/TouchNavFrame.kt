@@ -71,7 +71,7 @@ private const val OVER_PICTURE_MS = 4_000L
 /** [content] with the finger's buttons beside it, or over it while the picture is [full] screen. */
 @Composable
 internal fun TouchNavFrame(full: Boolean, content: @Composable () -> Unit) {
-    val on = TouchNav.finger && TouchNav.actions != null
+    val on = TouchNav.buttons && TouchNav.actions != null
     // The buttons are for a finger, whatever size the viewer gave the interface itself.
     val real = Density(LocalConfiguration.current.densityDpi / DISPLAY_BASE_DPI)
     val beside = with(LocalDensity.current) { with(real) { StripWidth.toPx() }.toDp() }
@@ -150,7 +150,7 @@ private fun Modifier.sideSwipe(full: Boolean): Modifier {
         val far = SwipeLength.toPx()
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
-            if (full || down.type != PointerType.Touch) return@awaitEachGesture
+            if (full || down.type == PointerType.Mouse) return@awaitEachGesture
             val across = awaitSideways(down.id, far)
             if (across != 0f) swiped(away = across * towardsEnd > 0)
         }
