@@ -28,6 +28,7 @@ import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileListSheet
 import tv.own.owntv.features.mobile.kit.MobileRow
+import tv.own.owntv.features.mobile.kit.RowsWidth
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.settings.GuideRow
 import tv.own.owntv.features.settings.EpgSourcesViewModel
@@ -50,6 +51,7 @@ internal fun MobilePlaylists(vm: SettingsViewModel, nav: MobileNav) {
     MobileFullPage(
         stringResource(R.string.settings_playlists), nav::back,
         actions = { MobileIconButton(OwnTVIcon.ADD, stringResource(R.string.setup_add_playlist), add) },
+        widest = RowsWidth,
     ) {
         val list = sources ?: return@MobileFullPage
         if (list.isEmpty()) {
