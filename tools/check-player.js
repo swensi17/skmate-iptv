@@ -133,6 +133,16 @@
         await ctl("size", { w, h }); await sleep(1300);
         await look(`ryadom-${w}`, `рядом со списком при окне ${w}×${h}`);
       }
+      // Другой раздел не раздвигает окно: слой картинки места не просит.
+      await ctl("size", { w: 1200, h: 700 }); await sleep(1000);
+      for (const to of ["guide", "live"]) {
+        document.querySelector(`[data-focus="nav-${to}"]`)?.click(); await sleep(2500);
+        const real = (await ctl("window")).size;
+        ok(`размер окна в разделе ${to}`, innerWidth === 1200 && innerHeight === 700 && Math.abs(real[0] - 1200) < 3 && Math.abs(real[1] - 700) < 3, `страница ${innerWidth}×${innerHeight}, окно ${real.join("×")}`);
+        await ctl("shot", { name: `obryv-razdel-${to}` });
+      }
+      await ctl("size", { w: 1280, h: 720 }); await sleep(1000);
+      if (!seen()) must("картинка вернулась после телегида", await beside());
 
       from = Date.now();
       enter();
