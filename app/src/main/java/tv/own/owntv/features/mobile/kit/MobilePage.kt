@@ -31,6 +31,9 @@ import tv.own.owntv.ui.theme.StageColors
 /** Longer rows part the name from what stands at the other end of it. */
 internal val RowsWidth = 840.dp
 
+/** Fields to type in: a wider one is only emptier. */
+internal val FormWidth = 560.dp
+
 /** The bar at the top of a page: the way back, its name and what can be done on it. */
 @Composable
 internal fun MobileTopBar(title: String, modifier: Modifier = Modifier, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {

@@ -540,6 +540,7 @@
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/player/PlayerActions.kt	MatchingDeclarationName
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/player/PlayerActions.kt	MaxLineLength
 1	technical	app/src/main/java/tv/own/owntv/features/mobile/player/PlayerActions.kt	phone_gestures
+1	compiler	app/src/main/java/tv/own/owntv/features/mobile/player/PlayerBackdrop.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/player/PlayerChannels.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/player/PlayerChannels.kt	MaxLineLength
 1	technical	app/src/main/java/tv/own/owntv/features/mobile/player/PlayerControls.kt	${formatTimestamp(it)} $by
