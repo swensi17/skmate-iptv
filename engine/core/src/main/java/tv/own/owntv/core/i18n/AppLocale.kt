@@ -58,9 +58,36 @@ object AppLocale {
     fun wrap(base: Context, tag: String): Context {
         val locales = effectiveLocaleList(tag)
         if (locales.isEmpty) return base
+        val texts = LanguageFiles.forLocales(base, locales)
+        val plain = configured(base, locales, texts != null)
+        return if (texts == null) plain else LanguageContext(plain, texts)
+    }
+
+    /**
+     * [wrap] for an Activity's `attachBaseContext`. An Activity makes its theme of its own resources, and that theme
+     * has to be the system's, so the texts are put on by [ActivityLanguage] in its `getResources` instead.
+     */
+    fun wrapActivity(base: Context, tag: String, language: ActivityLanguage): Context {
+        val locales = effectiveLocaleList(tag)
+        if (locales.isEmpty) return base
+        val texts = LanguageFiles.forLocales(base, locales)
+        language.use(texts)
+        return configured(base, locales, texts != null)
+    }
+
+    /**
+     * With the texts from a file ([fromFile]) what they lack is the source English, as a `values-` folder would have
+     * it: the device's own Russian, next in the list, would otherwise come first.
+     */
+    private fun configured(base: Context, locales: LocaleList, fromFile: Boolean): Context {
         val config = Configuration(base.resources.configuration)
-        config.setLocales(locales)
+        config.setLocales(if (fromFile) withEnglishNext(locales) else locales)
         return base.createConfigurationContext(config)
+    }
+
+    private fun withEnglishNext(locales: LocaleList): LocaleList {
+        val all = (0 until locales.size()).map(locales::get)
+        return LocaleList(*(listOf(all.first(), Locale.ENGLISH) + all.drop(1)).distinct().toTypedArray())
     }
 
     /**
@@ -110,4 +137,29 @@ private class ActivityResourceContext(
     override fun getResources(): Resources = localized.resources
     override fun getAssets() = localized.assets
     override fun getTheme() = baseContext.theme
+}
+
+/** The language of one Activity, for its `attachBaseContext`, `getResources`, `getTheme` and `setTheme`. */
+class ActivityLanguage {
+    private var skin: LanguageSkin? = null
+
+    /** The thread the Activity's theme is being made on: it gets the system's own resources. */
+    @Volatile private var theming: Thread? = null
+
+    internal fun use(texts: LanguageTexts?) {
+        skin = texts?.let(::LanguageSkin)
+    }
+
+    fun resources(own: Resources): Resources =
+        if (theming === Thread.currentThread()) own else skin?.of(own) ?: own
+
+    fun <T> theme(make: () -> T): T {
+        val before = theming
+        theming = Thread.currentThread()
+        try {
+            return make()
+        } finally {
+            theming = before
+        }
+    }
 }

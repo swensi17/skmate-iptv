@@ -898,7 +898,7 @@ fun EpgScreen(
         tv.own.owntv.features.live.EpgMatchDialog(
             channelName = channel.name,
             currentMatch = vm.currentEpgMatch(channel),
-            loadChannels = { vm.availableEpgChannels(channel.name, it) },
+            loadChannels = { vm.availableEpgChannels(channel, it) },
             onPick = { vm.setEpgMatch(channel, it); matchingChannel = null },
             onClear = { vm.setEpgMatch(channel, null); matchingChannel = null },
             onDismiss = { matchingChannel = null },

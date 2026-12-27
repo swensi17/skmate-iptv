@@ -113,7 +113,7 @@ private fun FirstRunLanguagePopup(
         else (viewModel.pickerRows.indexOfFirst { it.languageTag == currentTag } + 1).coerceAtLeast(0)
     }
     val selectedFocus = remember { FocusRequester() }
-    val listState = rememberLazyListState(initialFirstVisibleItemIndex = selectedIndex)
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = rowAbove(selectedIndex))
 
     LaunchedEffect(Unit) {
         kotlinx.coroutines.delay(80)

@@ -90,14 +90,16 @@ class SourceRepository(
     }
 
     /**
-     * Deletes the playlist and everything remembered for its items: engine pins,
-     * sound-only marks, audio delays, and every profile's zoom, volume and track choices. Those rows
+     * Deletes the playlist and everything remembered for its items: watch history and resume
+     * positions, engine pins, sound-only marks, audio delays, and every profile's zoom, volume and track choices. Those rows
      * are keyed by content, not by a foreign key, so without this they outlived the playlist forever.
      */
     suspend fun deleteSource(source: SourceEntity) {
         runCatching { reminderDao.deleteForSource(source.id) }
         runCatching { recordingDao.deleteScheduledForSource(source.id) }
         runCatching { recordingDao.deleteRulesForSource(source.id) }
+        // Before the content goes: a row is known to be this playlist's by its channel, film or episode.
+        runCatching { sourceDao.forgetWatched(source.id) }
         sourceDao.delete(source)
         runCatching { playbackQuirkDao.deleteBySource(source.id) }
         runCatching { playbackPrefsDao.deleteBySource(source.id) }

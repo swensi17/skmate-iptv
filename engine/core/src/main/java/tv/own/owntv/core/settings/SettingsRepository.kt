@@ -1773,13 +1773,22 @@ class SettingsRepository(private val context: Context, private val localeStore: 
 
     suspend fun setLiveKey(key: LiveKey, action: LiveKeyAction) {
         context.dataStore.edit { prefs ->
-            val next = LiveKeyMap.decode(prefs[Keys.LIVE_KEYS]).with(key, action).encode()
+            var keys = LiveKeyMap.decode(prefs[Keys.LIVE_KEYS])
+            // The older switch for ◀ ▶ becomes a job of each, or it would go on deciding for them.
+            if (key == LiveKey.LEFT || key == LiveKey.RIGHT) {
+                keys = keys.withRewinds(prefs[Keys.LIVE_LEFT_RIGHT_REWINDS] ?: false)
+                prefs.remove(Keys.LIVE_LEFT_RIGHT_REWINDS)
+            }
+            val next = keys.with(key, action).encode()
             if (next.isEmpty()) prefs.remove(Keys.LIVE_KEYS) else prefs[Keys.LIVE_KEYS] = next
         }
     }
 
     suspend fun resetLiveKeys() {
-        context.dataStore.edit { it.remove(Keys.LIVE_KEYS) }
+        context.dataStore.edit {
+            it.remove(Keys.LIVE_KEYS)
+            it.remove(Keys.LIVE_LEFT_RIGHT_REWINDS)
+        }
     }
 
     /** The order of the tiles under a channel playing full screen, and the ones taken away. */

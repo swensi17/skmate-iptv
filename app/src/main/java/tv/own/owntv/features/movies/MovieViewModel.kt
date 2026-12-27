@@ -75,6 +75,7 @@ import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.live.afterSwitch
 import tv.own.owntv.features.search.positionOf
 import tv.own.owntv.core.live.parseLiveKey
 import tv.own.owntv.core.live.serialize
@@ -1094,6 +1095,14 @@ class MovieViewModel(
         viewModelScope.launch {
             _selected.drop(1).debounce(800).distinctUntilChanged()
                 .collect { if (lockedKey == null) settings.setLastMoviesCategory(it.serialize()) }
+        }
+        // Another playlist, or all of them: the folder on screen is that choice's own, never the former one's.
+        viewModelScope.launch {
+            ctx.map { it.sourceIds }.distinctUntilChanged().drop(1).collectLatest { ids ->
+                val key = _selected.value
+                val own = categoryDao.afterSwitch(key, ids, MediaType.MOVIE)
+                if (own != key && _selected.value == key && lockedKey == null) _selected.value = own
+            }
         }
         // Restore once at startup, and only while still on the default (never yank a user who already
         // navigated). A saved folder is honoured only once it exists in this profile's rail.
