@@ -1,6 +1,6 @@
 //! Окно программы.
 use skmate_types::paths::Paths;
-use tauri::{AppHandle, WebviewUrl, WebviewWindow, WebviewWindowBuilder, window::Color};
+use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, window::Color};
 
 pub const BRIDGE: &str = include_str!("../../ui/bridge/window.js");
 
@@ -24,4 +24,19 @@ pub fn fullscreen_set(on: bool, window: WebviewWindow) -> Result<(), String> {
 #[tauri::command]
 pub fn fullscreen_get(window: WebviewWindow) -> bool {
     window.is_fullscreen().unwrap_or(false)
+}
+
+/// Программу запустили ещё раз: показать окно, которое уже открыто.
+pub fn raise(app: &AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.unminimize();
+        let _ = w.set_focus();
+    }
+}
+
+/// Просьбы страницы к окну: мышь, размер, место, вид поверх остальных.
+#[tauri::command]
+pub async fn window_ask(ask: serde_json::Value, window: WebviewWindow) -> Result<serde_json::Value, String> {
+    let _ = window;
+    Err(format!("окно не знает такой просьбы: {ask}"))
 }
