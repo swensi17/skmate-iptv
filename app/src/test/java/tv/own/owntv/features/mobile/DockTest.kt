@@ -49,6 +49,13 @@ class DockTest {
         }
     }
 
+    @Test fun `a low window leaves the guide room under the picture`() {
+        listOf(872f to 430f, 760f to 470f, 600f to 480f).forEach { (w, h) ->
+            val high = dockPlan(Dock.BESIDE, w, h, 1f).picture * 9f / 16f
+            assertTrue("$w x $h: $high", h - high >= 209f && high >= h * 0.35f)
+        }
+    }
+
     @Test fun `the same playback stands where there is room for it`() {
         fun stand(
             mode: PlayerMode,

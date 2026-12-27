@@ -73,106 +73,107 @@ class DrmSiteTest {
     }
 
     @Test fun `a newer page is kept and opened from then on`() {
-        publish(2)
+        publish(DRM_PAGE + 1)
         val store = store()
         assertNull(store.choose())
-        assertEquals(2, look(store))
+        assertEquals(DRM_PAGE + 1, look(store))
         val later = store()
         val r = later.choose()!!
-        assertEquals(2, r.page)
+        assertEquals(DRM_PAGE + 1, r.page)
         assertArrayEquals(script, later.script(r))
     }
 
     @Test fun `a signature that is not ours or a text changed after it is refused before any file`() {
-        publish(2, signed(2, by = pair()))
+        publish(DRM_PAGE + 1, signed(DRM_PAGE + 1, by = pair()))
         assertNull(look(store()))
-        publish(2, signed(2).replace("\\\"page\\\":2", "\\\"page\\\":3"))
+        val raised = "\\\"page\\\":${DRM_PAGE + 2}"
+        publish(DRM_PAGE + 1, signed(DRM_PAGE + 1).replace("\\\"page\\\":${DRM_PAGE + 1}", raised))
         assertNull(look(store()))
-        publish(2, signed(2, what = "tv"))
+        publish(DRM_PAGE + 1, signed(DRM_PAGE + 1, what = "tv"))
         assertNull(look(store()))
-        publish(2, "<html>not found</html>")
+        publish(DRM_PAGE + 1, "<html>not found</html>")
         assertNull(look(store()))
         assertEquals(setOf("page.json"), asked.toSet())
         assertNull(store().choose())
     }
 
     @Test fun `a damaged or cut file is not kept`() {
-        publish(2, js = "the pagE".toByteArray())
+        publish(DRM_PAGE + 1, js = "the pagE".toByteArray())
         assertNull(look(store()))
-        publish(2, js = "the".toByteArray())
+        publish(DRM_PAGE + 1, js = "the".toByteArray())
         assertNull(look(store()))
         assertNull(store().choose())
     }
 
     @Test fun `without room on the TV the page before stays`() {
-        publish(2)
-        assertEquals(2, look(store()))
+        publish(DRM_PAGE + 1)
+        assertEquals(DRM_PAGE + 1, look(store()))
         // Nothing can be written where the next page goes, as on a full TV.
-        val taken = File(folder.root, "lite/3.js.part/x").apply { mkdirs() }
-        publish(3)
+        val taken = File(folder.root, "lite/${DRM_PAGE + 2}.js.part/x").apply { mkdirs() }
+        publish(DRM_PAGE + 2)
         assertThrows(IOException::class.java) { look(store()) }
-        assertEquals(2, store().choose()?.page)
+        assertEquals(DRM_PAGE + 1, store().choose()?.page)
         assertArrayEquals(script, store().script(store().choose()!!))
         taken.parentFile!!.deleteRecursively()
-        assertEquals(3, look(store()))
-        assertEquals(3, store().choose()?.page)
+        assertEquals(DRM_PAGE + 2, look(store()))
+        assertEquals(DRM_PAGE + 2, store().choose()?.page)
     }
 
     @Test fun `a file damaged on the TV is not given to the page`() {
-        publish(2)
+        publish(DRM_PAGE + 1)
         val store = store()
         look(store)
-        File(folder.root, "lite/2.js").writeBytes("the pagE".toByteArray())
+        File(folder.root, "lite/${DRM_PAGE + 1}.js").writeBytes("the pagE".toByteArray())
         assertNull(store.script(store.choose()!!))
-        File(folder.root, "lite/2.js").delete()
+        File(folder.root, "lite/${DRM_PAGE + 1}.js").delete()
         assertNull(store().choose())
     }
 
     @Test fun `a number is never lowered, a given up page never comes back`() {
         val store = store()
-        publish(1)
+        publish(DRM_PAGE)
         assertNull(look(store))
-        publish(5)
-        assertEquals(5, look(store))
-        publish(4)
+        publish(DRM_PAGE + 4)
+        assertEquals(DRM_PAGE + 4, look(store))
+        publish(DRM_PAGE + 3)
         assertNull(look(store))
         store.reject(store.choose()!!)
         assertNull(store().choose())
-        publish(5)
+        publish(DRM_PAGE + 4)
         assertNull(look(store()))
-        publish(4)
+        publish(DRM_PAGE + 3)
         assertNull(look(store()))
-        publish(6)
-        assertEquals(6, look(store()))
-        assertEquals(listOf("6.js", "state.json"), folder.root.resolve("lite").list()!!.sorted())
+        publish(DRM_PAGE + 5)
+        assertEquals(DRM_PAGE + 5, look(store()))
+        assertEquals(listOf("${DRM_PAGE + 5}.js", "state.json"), folder.root.resolve("lite").list()!!.sorted())
     }
 
     @Test fun `a page of another bridge is not taken`() {
         val store = store()
-        publish(2, signed(2, min = DRM_BRIDGE + 1, max = DRM_BRIDGE + 1))
+        publish(DRM_PAGE + 1, signed(DRM_PAGE + 1, min = DRM_BRIDGE + 1, max = DRM_BRIDGE + 1))
         assertNull(look(store))
-        publish(3, signed(3, min = DRM_BRIDGE - 1, max = DRM_BRIDGE - 1))
+        publish(DRM_PAGE + 2, signed(DRM_PAGE + 2, min = DRM_BRIDGE - 1, max = DRM_BRIDGE - 1))
         assertNull(look(store))
-        publish(4, signed(4, min = DRM_BRIDGE, max = DRM_BRIDGE + 3))
-        assertEquals(4, look(store))
+        publish(DRM_PAGE + 3, signed(DRM_PAGE + 3, min = DRM_BRIDGE, max = DRM_BRIDGE + 3))
+        assertEquals(DRM_PAGE + 3, look(store))
     }
 
     @Test fun `without a net nothing changes and the site is asked again soon`() {
-        publish(2)
+        publish(DRM_PAGE + 1)
         val store = store()
         look(store)
         val none = DrmUpdate(store, key) { _, _ -> throw IOException("no net") }
         now += DAY
         assertThrows(IOException::class.java) { none.look(now) }
-        assertEquals(2, store.choose()!!.page)
-        publish(3)
+        assertEquals(DRM_PAGE + 1, store.choose()!!.page)
+        publish(DRM_PAGE + 2)
         val back = DrmUpdate(store, key) { name, _ -> site[name] }
-        assertEquals(3, back.look(now + 1))
+        assertEquals(DRM_PAGE + 2, back.look(now + 1))
         assertNull(back.look(now + 2))
     }
 
     @Test fun `asked once a day, and not at all without a key`() {
-        publish(2)
+        publish(DRM_PAGE + 1)
         val store = store()
         look(store)
         asked.clear()
@@ -189,8 +190,8 @@ class DrmSiteTest {
         File(folder.root, "lite").mkdirs()
         File(folder.root, "lite/state.json").writeText("{\"top\":")
         assertNull(store().choose())
-        publish(2)
-        assertEquals(2, look(store()))
+        publish(DRM_PAGE + 1)
+        assertEquals(DRM_PAGE + 1, look(store()))
     }
 
     @Test fun `what the signing script writes is read`() {

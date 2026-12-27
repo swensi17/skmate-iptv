@@ -109,11 +109,10 @@
     <string name="update_now">Jetzt aktualisieren</string>
     <string name="update_try_again">Erneut versuchen</string>
     <string name="update_failed_check">Die Suche nach Updates ist fehlgeschlagen.</string>
-    <string name="update_failed_check_http">Der Update-Server hat bei der Suche HTTP <xliff:g id="code">%1$s</xliff:g> zurückgegeben.</string>
+    <string name="update_server_busy">Der Update-Server ist ausgelastet, bitte später erneut versuchen</string>
     <string name="update_no_compatible_apk">In diesem Release wurde kein Update-Paket für dieses Gerät gefunden.</string>
     <string name="update_invalid_release_response">Der Update-Server hat eine ungültige Release-Beschreibung zurückgegeben.</string>
     <string name="update_failed_download">Das Update konnte nicht heruntergeladen werden, da die Netzwerkanfrage fehlgeschlagen ist.</string>
-    <string name="update_failed_download_http">Beim Update-Download wurde HTTP <xliff:g id="code">%1$s</xliff:g> zurückgegeben.</string>
     <string name="update_empty_download">Der Update-Server hat eine leere APK-Datei zurückgegeben.</string>
     <string name="update_install_failed">Das heruntergeladene Update konnte vom Installationsprogramm des Systems nicht geöffnet werden.</string>
     <string name="update_not_enough_space">Nicht genügend freier Speicher für das Update. Gib etwa <xliff:g id="size">%1$s</xliff:g> frei und versuche es erneut.</string>
@@ -555,6 +554,9 @@
     <string name="mobile_dock">Video neben der Liste</string>
     <string name="mobile_dock_line">Die Sender bleiben beim Ansehen sichtbar</string>
     <string name="mobile_dock_empty">Sender wählen, er läuft hier</string>
+    <string name="mobile_group_hide">Gruppe ausblenden</string>
+    <string name="mobile_groups_hide_all">Alle ausblenden</string>
+    <string name="mobile_groups_show_all">Alle anzeigen</string>
     <string name="mobile_gestures">Gesten</string>
     <string name="mobile_gesture_tap">Einmal tippen</string>
     <string name="mobile_gesture_double">Doppelt tippen</string>

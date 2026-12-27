@@ -47,6 +47,7 @@ import tv.own.owntv.MainActivity
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.launcher.LauncherDeepLink
+import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.mobile.kit.LocalLaidOutHeight
 import tv.own.owntv.features.mobile.kit.LocalPagePlace
@@ -62,6 +63,7 @@ import tv.own.owntv.features.mobile.kit.SwipeEdges
 import tv.own.owntv.features.mobile.kit.SwipePages
 import tv.own.owntv.features.mobile.kit.rememberTouch
 import tv.own.owntv.features.mobile.live.MobileChannels
+import tv.own.owntv.features.mobile.live.MobileGroups
 import tv.own.owntv.features.mobile.live.MobileProgramme
 import tv.own.owntv.features.mobile.player.Dock
 import tv.own.owntv.features.mobile.player.DockGuide
@@ -309,10 +311,10 @@ private fun Section(
                 SectionPages(tabs, tab, onSelect) {
                     kept.SaveableStateProvider(tab.name) {
                         when (tab) {
-                            MainSection.MOVIES -> MobileMovies(playback, columns) { nav.open(MobileRoute.Movie(it)) }
-                            MainSection.SERIES -> MobileSeries(playback, columns) { nav.open(MobileRoute.Series(it)) }
+                            MainSection.MOVIES -> MobileMovies(playback, columns, { nav.open(MobileRoute.Groups(MediaType.MOVIE)) }) { nav.open(MobileRoute.Movie(it)) }
+                            MainSection.SERIES -> MobileSeries(playback, columns, { nav.open(MobileRoute.Groups(MediaType.SERIES)) }) { nav.open(MobileRoute.Series(it)) }
                             MainSection.SETTINGS -> MobileSettings(settings, playback.models.live, nav, onSwitchProfile)
-                            else -> MobileChannels(playback, columns, docked != Dock.NONE, playback::programmeOf) { nav.open(MobileRoute.AddPlaylist) }
+                            else -> MobileChannels(playback, columns, docked != Dock.NONE, { nav.open(MobileRoute.Groups(MediaType.LIVE)) }, playback::programmeOf) { nav.open(MobileRoute.AddPlaylist) }
                         }
                     }
                 }
@@ -335,6 +337,7 @@ private fun Page(route: MobileRoute, playback: MobilePlayback, nav: MobileNav) {
             // The import runs in the view model: leaving the page does not stop it.
             MobileAddPlaylist(import, onDone = done, onBackground = nav::back, onBack = nav::back)
         }
+        is MobileRoute.Groups -> MobileGroups(route.playlist, route.name, route.section, nav::back)
         MobileRoute.Gestures -> MobileGestures(nav::back)
         MobileRoute.Guides -> MobileGuides(nav::back)
         MobileRoute.Recordings -> MobileRecordings(playback, nav::back)

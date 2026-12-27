@@ -1369,6 +1369,7 @@
     </plurals>
     <string name="settings_design">Wygląd</string>
     <string name="settings_design_description">Wygląd kanałów i odtwarzacza. Można go zmienić w każdej chwili.</string>
+    <string name="settings_design_question">Jaki wygląd wybierasz?</string>
     <string name="settings_design_skmate">Wersja zwykła</string>
     <string name="settings_design_drm">Wersja Lite</string>
     <string name="settings_design_skmate_description">Wszystkie działy, miniodtwarzacz i karty kanałów</string>

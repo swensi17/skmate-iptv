@@ -105,11 +105,14 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Back comes as a key, as on every Android before 16: a second Back, a job of the viewer's on it, a held one and
+         the Lite page all read the key, which the system no longer hands on where it shows where Back leads. -->
     <application
         android:name=".OwnTVApp"
         android:allowBackup="false"
         android:banner="@drawable/owntv_banner_eggshell"
         android:dataExtractionRules="@xml/data_extraction_rules"
+        android:enableOnBackInvokedCallback="false"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/owntv_icon_eggshell"
         android:label="@string/app_name"
@@ -118,7 +121,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.OwnTV"
         android:usesCleartextTraffic="true"
-        tools:targetApi="26">
+        tools:targetApi="33">
 
         <!-- Opens SkMate when the box is switched on, if the viewer turned that on. Exported because these
              are system broadcasts. -->

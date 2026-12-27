@@ -104,11 +104,10 @@
     <string name="update_now">今すぐ更新</string>
     <string name="update_try_again">再試行</string>
     <string name="update_failed_check">更新を確認できませんでした。</string>
-    <string name="update_failed_check_http">確認中に更新サーバーからHTTP <xliff:g id="code">%1$s</xliff:g>が返されました。</string>
+    <string name="update_server_busy">更新サーバーが混み合っています。しばらくしてからお試しください</string>
     <string name="update_no_compatible_apk">このリリースには、このデバイスに対応する更新パッケージがありません。</string>
     <string name="update_invalid_release_response">更新サーバーから無効なリリース情報が返されました。</string>
     <string name="update_failed_download">ネットワークリクエストに失敗したため、更新をダウンロードできませんでした。</string>
-    <string name="update_failed_download_http">更新のダウンロードでHTTP <xliff:g id="code">%1$s</xliff:g>が返されました。</string>
     <string name="update_empty_download">更新サーバーから空のAPKが返されました。</string>
     <string name="update_install_failed">ダウンロードした更新をシステムインストーラーで開けませんでした。</string>
     <string name="update_not_enough_space">更新用の空き容量が足りません。約 <xliff:g id="size">%1$s</xliff:g> を空けてからもう一度お試しください。</string>
@@ -533,6 +532,9 @@
     <string name="mobile_dock">リストの横に動画を表示</string>
     <string name="mobile_dock_line">視聴中もチャンネルが見えます</string>
     <string name="mobile_dock_empty">チャンネルを選ぶとここで再生します</string>
+    <string name="mobile_group_hide">グループを隠す</string>
+    <string name="mobile_groups_hide_all">すべて隠す</string>
+    <string name="mobile_groups_show_all">すべて表示</string>
     <string name="mobile_gestures">ジェスチャー</string>
     <string name="mobile_gesture_tap">シングルタップ</string>
     <string name="mobile_gesture_double">ダブルタップ</string>

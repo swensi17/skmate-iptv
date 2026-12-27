@@ -26,7 +26,7 @@ fun AddSourceChooserScreen(
     onManual: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    /** A playlist copied on this TV: added at once, without the form. */
+    /** A playlist copied on this TV: the form opens with it filled in. */
     onClipboard: (tv.own.owntv.core.companion.ClipboardPlaylist) -> Unit = {},
 ) {
     val rowsFocus = remember { FocusRequester() }

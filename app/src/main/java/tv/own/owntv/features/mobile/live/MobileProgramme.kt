@@ -4,6 +4,7 @@ package tv.own.owntv.features.mobile.live
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -125,9 +126,17 @@ private fun DayStrip(days: List<ProgrammeDay>, chosen: LocalDate, today: LocalDa
 ) { it.date.toEpochDay() }
 
 @Composable
-private fun ProgrammeRows(channel: ChannelEntity, day: ProgrammeDay, now: Long, epg: EpgViewModel, onOpen: (EpgProgrammeEntity) -> Unit) {
+private fun ProgrammeRows(
+    channel: ChannelEntity,
+    day: ProgrammeDay,
+    now: Long,
+    epg: EpgViewModel,
+    onOpen: (EpgProgrammeEntity) -> Unit,
+) = BoxWithConstraints(Modifier.fillMaxSize()) {
+    // Where few rows fit, the one on the air goes first.
+    val before = if (maxHeight < LOW_GUIDE) 0 else 1
     val start = remember(day.date, day.programmes.size) { mutableIntStateOf(day.programmes.openingRow(System.currentTimeMillis())) }
-    val state = remember(day.date, day.programmes.size) { androidx.compose.foundation.lazy.LazyListState((start.intValue - 1).coerceAtLeast(0)) }
+    val state = remember(day.date, day.programmes.size) { androidx.compose.foundation.lazy.LazyListState((start.intValue - before).coerceAtLeast(0)) }
     val time = rememberSystemTimeFormatter()
     // Read so that a reminder or a recording set in the sheet shows on its row at once.
     val reminders by epg.reminderRows.collectAsStateWithLifecycle()
@@ -141,6 +150,8 @@ private fun ProgrammeRows(channel: ChannelEntity, day: ProgrammeDay, now: Long, 
         }
     }
 }
+
+private val LOW_GUIDE = 220.dp
 
 @Composable
 private fun ProgrammeRow(

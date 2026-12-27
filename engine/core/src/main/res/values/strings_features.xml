@@ -288,16 +288,14 @@
     <string name="update_try_again">Try again</string>
     <!-- Translators: Error when the update check fails due to a network issue. -->
     <string name="update_failed_check">Couldn\'t check for updates.</string>
-    <!-- Translators: Error when the update server returns an HTTP error. "code" is the HTTP status code such as 404. Keep this as a full sentence. -->
-    <string name="update_failed_check_http">Update check failed (<xliff:g id="code">%1$s</xliff:g>)</string>
+    <!-- Translators: Error when the update server refuses to answer for now. One short line. -->
+    <string name="update_server_busy">The update server is busy, try again later</string>
     <!-- Translators: Error when no compatible APK is found in the release for this device. -->
     <string name="update_no_compatible_apk">No update package for this device was found in the release.</string>
     <!-- Translators: Error when the update server returns an invalid release description. -->
     <string name="update_invalid_release_response">The update server returned an invalid release description.</string>
     <!-- Translators: Error when the update download fails due to a network error. -->
     <string name="update_failed_download">Couldn\'t download the update because the network request failed.</string>
-    <!-- Translators: Error when the update download returns an HTTP error. "code" is the HTTP status code such as 503. Keep the punctuation. -->
-    <string name="update_failed_download_http">Download failed (<xliff:g id="code">%1$s</xliff:g>)</string>
     <!-- Translators: Error when the update server returns an empty APK file. -->
     <string name="update_empty_download">The update server returned an empty APK.</string>
     <!-- Translators: Error when the system installer cannot open the downloaded update. -->
@@ -1079,6 +1077,10 @@
     <string name="mobile_dock">Video beside the list</string>
     <string name="mobile_dock_line">The channels stay in sight while one plays</string>
     <string name="mobile_dock_empty">Pick a channel, it plays here</string>
+    <!-- Translators: Groups of a playlist on a phone: hide the one held, or all on the page at once. -->
+    <string name="mobile_group_hide">Hide group</string>
+    <string name="mobile_groups_hide_all">Hide all</string>
+    <string name="mobile_groups_show_all">Show all</string>
     <string name="mobile_gestures">Gestures</string>
     <string name="mobile_gesture_tap">Single tap</string>
     <string name="mobile_gesture_double">Double tap</string>

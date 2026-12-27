@@ -1315,6 +1315,7 @@
     </plurals>
     <string name="settings_design">Oberfläche</string>
     <string name="settings_design_description">Aussehen der Sender und des Players. Lässt sich jederzeit ändern.</string>
+    <string name="settings_design_question">Welches Design möchtest du?</string>
     <string name="settings_design_skmate">Standardversion</string>
     <string name="settings_design_drm">Lite-Version</string>
     <string name="settings_design_skmate_description">Alle Bereiche, Mini-Player und Senderkarten</string>

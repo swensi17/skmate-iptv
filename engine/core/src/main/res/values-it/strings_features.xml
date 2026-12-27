@@ -114,11 +114,10 @@
     <string name="update_now">Aggiorna ora</string>
     <string name="update_try_again">Riprova</string>
     <string name="update_failed_check">Impossibile verificare la disponibilità di aggiornamenti.</string>
-    <string name="update_failed_check_http">Durante il controllo, il server degli aggiornamenti ha restituito HTTP <xliff:g id="code">%1$s</xliff:g>.</string>
+    <string name="update_server_busy">Il server degli aggiornamenti è occupato, riprova più tardi</string>
     <string name="update_no_compatible_apk">Nella versione non è stato trovato alcun pacchetto di aggiornamento per questo dispositivo.</string>
     <string name="update_invalid_release_response">Il server degli aggiornamenti ha restituito una descrizione della versione non valida.</string>
     <string name="update_failed_download">Impossibile scaricare l\'aggiornamento perché la richiesta di rete non è riuscita.</string>
-    <string name="update_failed_download_http">Il download dell\'aggiornamento ha restituito HTTP <xliff:g id="code">%1$s</xliff:g>.</string>
     <string name="update_empty_download">Il server degli aggiornamenti ha restituito un APK vuoto.</string>
     <string name="update_install_failed">Il programma di installazione del sistema non ha potuto aprire l\'aggiornamento scaricato.</string>
     <string name="update_not_enough_space">Spazio di archiviazione insufficiente per l’aggiornamento. Libera circa <xliff:g id="size">%1$s</xliff:g> e riprova.</string>
@@ -578,6 +577,9 @@
     <string name="mobile_dock">Video accanto all\'elenco</string>
     <string name="mobile_dock_line">I canali restano visibili durante la visione</string>
     <string name="mobile_dock_empty">Scegli un canale, si vedrà qui</string>
+    <string name="mobile_group_hide">Nascondi gruppo</string>
+    <string name="mobile_groups_hide_all">Nascondi tutto</string>
+    <string name="mobile_groups_show_all">Mostra tutto</string>
     <string name="mobile_gestures">Gesti</string>
     <string name="mobile_gesture_tap">Un tocco</string>
     <string name="mobile_gesture_double">Doppio tocco</string>

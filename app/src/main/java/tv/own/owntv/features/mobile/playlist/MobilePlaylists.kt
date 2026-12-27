@@ -15,6 +15,7 @@ import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.companion.PlaylistInput
 import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.settings.PlaylistRefresh
 import tv.own.owntv.features.mobile.MobileNav
@@ -109,6 +110,10 @@ private fun PlaylistMenu(
 ) = MobileListSheet(source.name, onDismiss) { close ->
     item { MobileRow(stringResource(R.string.settings_refresh_now), { close { vm.resync(source) } }, icon = OwnTVIcon.REFRESH) }
     item { MobileRow(stringResource(R.string.common_edit), { close { nav.open(MobileRoute.EditPlaylist(source)) } }, icon = OwnTVIcon.PENCIL) }
+    item {
+        val groups = MobileRoute.Groups(MediaType.LIVE, source.id, source.name)
+        MobileRow(stringResource(R.string.content_live_groups), { close { nav.open(groups) } }, icon = OwnTVIcon.LIST)
+    }
     item {
         MobileRow(
             stringResource(if (hidden) R.string.common_show else R.string.common_hide), { close { vm.setSourceHidden(source.id, !hidden) } },

@@ -1315,6 +1315,7 @@
     </plurals>
     <string name="settings_design">Megjelenés</string>
     <string name="settings_design_description">A csatornák és a lejátszó megjelenése. Bármikor módosítható.</string>
+    <string name="settings_design_question">Melyik megjelenést szeretnéd?</string>
     <string name="settings_design_skmate">Normál változat</string>
     <string name="settings_design_drm">Lite változat</string>
     <string name="settings_design_skmate_description">Minden rész, a minilejátszó és a csatornakártyák</string>

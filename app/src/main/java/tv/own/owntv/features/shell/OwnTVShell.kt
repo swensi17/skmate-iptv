@@ -2284,7 +2284,7 @@ fun OwnTVShell(
             val videoDock = rememberVideoDock(
                 docked, docked && showCategoryBrowser, playerDock, panelInset,
             ) { menuPush }
-            val pictureAt = drmBox?.takeIf { drmHere }?.let { tv.own.owntv.features.drm.drmPictureAt(it) } ?: videoDock
+            val pictureAt = if (drmHere) tv.own.owntv.features.drm.rememberDrmPicture { drmBox } else videoDock
             // "Promote Preview": a Live channel playing on ExoPlayer renders the ExoPlayer surface — in BOTH
             // full-screen AND the docked mini-player (same call site = the surface persists across dock/
             // expand, so playback never blips). Everything else (mpv) renders mpv's surface.
@@ -2293,7 +2293,7 @@ fun OwnTVShell(
                     engine = liveVm.previewEngine, modifier = pictureAt, revealKey = docked,
                     // The picture keeps showing while it grows to full screen and shrinks back: covering it black
                     // on every step read as the channel dropping out at each open and close.
-                    coverOnResize = !(growingFull || collapsingFull),
+                    coverOnResize = !(growingFull || collapsingFull || drmHere),
                     keepAwake = true, autoFrameRate = isFull && autoFrameRate,
                 )
             } else {

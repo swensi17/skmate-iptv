@@ -66,6 +66,7 @@ internal fun PlayerChannelList(playback: MobilePlayback, onProgramme: (ChannelEn
     val favourites by live.favoriteIds.collectAsStateWithLifecycle()
     val recording by live.recordingChannelIds.collectAsStateWithLifecycle()
     val numbers by live.showChannelNumbers.collectAsStateWithLifecycle()
+    val playlists by live.providerNames.collectAsStateWithLifecycle()
     val nowMs = rememberMinute()
     var menuFor by remember { mutableStateOf<ChannelEntity?>(null) }
     val state = rememberLazyListState()
@@ -85,6 +86,7 @@ internal fun PlayerChannelList(playback: MobilePlayback, onProgramme: (ChannelEn
                 ChannelRowState(
                     now = now[channel.id], nowMs = nowMs, playing = channel.id == playing?.id,
                     favourite = channel.id in favourites, recording = channel.id in recording, number = numbers,
+                    playlist = playlists[channel.sourceId],
                 ),
                 onOpen = { playback.channel(channel, channels) },
                 onMenu = { menuFor = channel },

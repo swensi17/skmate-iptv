@@ -62,7 +62,8 @@ private data class Place(val x: Dp, val y: Dp, val width: Dp, val height: Dp)
 
 /**
  * The player over the app. One picture moves between the strip, the page and the whole screen; what stands
- * around it changes with the layout. In the small window ([pip]) the picture is all there is. [miniSlot] is where the strip or the dock keeps the place for it, in window pixels.
+ * around it changes with the layout. In the small window ([pip]) the picture is all there is. [miniSlot] is where
+ * the strip or the dock keeps the place for it, in window pixels.
  */
 @Composable
 internal fun MobilePlayerHost(playback: MobilePlayback, stand: Stand, pip: Boolean, miniSlot: Rect?) {

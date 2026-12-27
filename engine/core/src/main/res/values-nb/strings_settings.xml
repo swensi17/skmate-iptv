@@ -1315,6 +1315,7 @@
     </plurals>
     <string name="settings_design">Utseende</string>
     <string name="settings_design_description">Utseendet på kanaler og spiller. Kan endres når som helst.</string>
+    <string name="settings_design_question">Hvilket design vil du ha?</string>
     <string name="settings_design_skmate">Standardversjon</string>
     <string name="settings_design_drm">Lite-versjon</string>
     <string name="settings_design_skmate_description">Alle deler, minispilleren og kanalkort</string>

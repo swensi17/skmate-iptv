@@ -7,12 +7,12 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 
     <application>
-        <!-- ScreenOff: lets the sleep timer turn the screen off, once the user has granted it. -->
+        <!-- ScreenOff: lets the sleep timer turn the screen off, once the user has granted it.
+             No label of its own: the system would read it from the resources, which hold English and Russian only.
+             The app's name stands there, and ScreenOff gives the explanation in the app's language. -->
         <receiver
             android:name="tv.own.owntv.player.ScreenOff$Admin"
-            android:description="@string/player_sleep_timer_screen_off_explanation"
             android:exported="true"
-            android:label="@string/player_sleep_timer"
             android:permission="android.permission.BIND_DEVICE_ADMIN">
             <meta-data
                 android:name="android.app.device_admin"

@@ -1314,6 +1314,7 @@
     </plurals>
     <string name="settings_design">Tasarım</string>
     <string name="settings_design_description">Kanalların ve oynatıcının görünümü. İstediğiniz zaman değiştirebilirsiniz.</string>
+    <string name="settings_design_question">Hangi tasarımı istersin?</string>
     <string name="settings_design_skmate">Standart sürüm</string>
     <string name="settings_design_drm">Lite sürüm</string>
     <string name="settings_design_skmate_description">Tüm bölümler, mini oynatıcı ve kanal kartları</string>

@@ -2474,6 +2474,8 @@
     <string name="settings_design">Design</string>
     <!-- Translators: Description of the Design setting. -->
     <string name="settings_design_description">How the channels and the player look. You can change it at any time.</string>
+    <!-- First run: the question over the two designs, each with its picture. -->
+    <string name="settings_design_question">Which design do you want?</string>
     <!-- Translators: Name of the usual look of the app, one of the two choices of Design. -->
     <string name="settings_design_skmate">Standard version</string>
     <!-- Translators: Name of the light look of the app, one of the two choices of Design. Lite is a name. -->

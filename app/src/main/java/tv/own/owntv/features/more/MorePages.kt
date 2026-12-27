@@ -226,6 +226,7 @@ private val SettingsCards = listOf(
     SettingsGroupCard(OwnTVIcon.PERSON, R.string.settings_group_profile, R.string.settings_card_profile, null, R.string.settings_short_profile),
     SettingsGroupCard(OwnTVIcon.LIST, R.string.settings_group_sources, R.string.settings_card_sources, null, R.string.settings_short_sources),
     SettingsGroupCard(OwnTVIcon.EPG, R.string.settings_group_guide, R.string.settings_card_guide, null, R.string.settings_group_guide),
+    SettingsGroupCard(OwnTVIcon.LAYERS, R.string.settings_design, R.string.settings_design_description, null),
     SettingsGroupCard(OwnTVIcon.PALETTE, R.string.settings_group_appearance, R.string.settings_card_appearance, null, R.string.settings_short_appearance),
     SettingsGroupCard(OwnTVIcon.GRID, R.string.settings_group_layout, R.string.settings_card_layout, null, R.string.settings_short_layout),
     SettingsGroupCard(OwnTVIcon.MOVIES, R.string.settings_group_content_metadata, R.string.settings_card_content, null, R.string.settings_short_content),
@@ -239,9 +240,9 @@ private val SettingsCards = listOf(
     SettingsGroupCard(OwnTVIcon.GEAR, R.string.settings_group_app, R.string.settings_card_app, null, R.string.settings_short_app),
 )
 
-/** The marks of the groups, in the order of [SettingsCards]; sound has none of its own. */
+/** The marks of the groups, in the order of [SettingsCards]; sound and design have none of their own. */
 private val GroupMarks = listOf(
-    "quick", "profile", "sources", "guide", "appearance", "layout", "content", "player", "picture", null, "live", "watching", "app",
+    "quick", "profile", "sources", "guide", null, "appearance", "layout", "content", "player", "picture", null, "live", "watching", "app",
 )
 
 /** Where the group list was scrolled when a group opened over it. */

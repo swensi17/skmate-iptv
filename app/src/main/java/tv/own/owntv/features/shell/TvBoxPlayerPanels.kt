@@ -28,6 +28,7 @@ import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.live.displayLabel
 import tv.own.owntv.features.shell.components.CategoryContextMenu
 import tv.own.owntv.features.shell.components.LocalChannelRowAction
+import tv.own.owntv.features.shell.components.LocalRowPlaylists
 import tv.own.owntv.features.shell.components.TvBoxCategoryColumn
 import tv.own.owntv.features.shell.components.TvBoxChannelPanel
 
@@ -73,6 +74,7 @@ internal fun TvBoxHistoryPanel(
     }
     WatchedArchiveScope(watched, onLive = { liveVm.playPicked(it); onClose() }) {
         PanelEnter(fromX = HISTORY_FROM_X) {
+            CompositionLocalProvider(LocalRowPlaylists provides rowPlaylists(liveVm, rows)) {
             TvBoxChannelPanel(
                 channels = rows,
                 currentId = currentId,
@@ -87,6 +89,7 @@ internal fun TvBoxHistoryPanel(
                 active = channelMenu == null,
                 modifier = Modifier.fillMaxSize(),
             )
+            }
         }
     }
     channelMenu?.let { ch ->
@@ -138,7 +141,10 @@ internal fun TvBoxPlayerPanels(
         val dwellOn by org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
             .playerPanelDwell.collectAsStateWithLifecycle(false)
         WatchedArchiveScope(watched, onLive = { liveVm.ensurePlaying(it); startChannel = null; onClose() }) {
-        CompositionLocalProvider(LocalChannelRowAction provides remember(liveVm) { starKey(liveVm) }) {
+        CompositionLocalProvider(
+            LocalChannelRowAction provides remember(liveVm) { starKey(liveVm) },
+            LocalRowPlaylists provides rowPlaylists(liveVm, zapChannels),
+        ) {
         TvBoxChannelPanel(
             channels = remember(zapChannels, categoryKey) {
                 tv.own.owntv.ui.theme.NumberingPrefs.placed(zapChannels, categoryKey)
@@ -225,6 +231,15 @@ internal fun TvBoxPlayerPanels(
                 onDismiss = { categoryMenu = null },
             )
         }
+    }
+}
+
+/** The names of the playlists [channels] are from; empty while they are all from one. */
+@Composable
+private fun rowPlaylists(vm: LiveViewModel, channels: List<ChannelEntity>): Map<Long, String> {
+    val marks by vm.playlistMarks.collectAsStateWithLifecycle()
+    return remember(marks, channels) {
+        if (channels.all { it.sourceId == channels[0].sourceId }) emptyMap() else marks.mapValues { it.value.name }
     }
 }
 

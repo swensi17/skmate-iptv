@@ -42,7 +42,7 @@ private const val AHEAD = 12
 
 /** The channels of the chosen category. On a wide window the categories stand beside them. */
 @Composable
-internal fun MobileChannels(playback: MobilePlayback, wide: Boolean, docked: Boolean, onProgramme: (ChannelEntity) -> Unit, onAddPlaylist: () -> Unit) {
+internal fun MobileChannels(playback: MobilePlayback, wide: Boolean, docked: Boolean, onManage: () -> Unit, onProgramme: (ChannelEntity) -> Unit, onAddPlaylist: () -> Unit) {
     val vm = playback.models.live
     val rail by vm.railItems.collectAsStateWithLifecycle()
     val counts by vm.railCounts.collectAsStateWithLifecycle()
@@ -50,7 +50,8 @@ internal fun MobileChannels(playback: MobilePlayback, wide: Boolean, docked: Boo
     val hasSources by vm.hasLiveSources.collectAsStateWithLifecycle()
     val query by vm.searchQuery.collectAsStateWithLifecycle()
     val channels = vm.channels.collectAsLazyPagingItems()
-    val categories = MobileCategories(rail, counts, selected, R.string.content_category_all_channels)
+    val categories = MobileCategories(rail, counts, selected, R.string.content_category_all_channels, GroupActions(vm::hideCategory, onManage))
+    LeaveHiddenGroup(rail, selected, vm::select)
     // Kept here, above both arrangements: a turned tablet stays at the same channel.
     val state = remember(selected, query) { LazyListState() }
     if (!hasSources) {
@@ -93,6 +94,7 @@ private fun ChannelList(
     val favourites by vm.favoriteIds.collectAsStateWithLifecycle()
     val recording by vm.recordingChannelIds.collectAsStateWithLifecycle()
     val numbers by vm.showChannelNumbers.collectAsStateWithLifecycle()
+    val playlists by vm.providerNames.collectAsStateWithLifecycle()
     val nowMs = rememberMinute()
     var menuFor by remember { mutableStateOf<ChannelEntity?>(null) }
     val archive by vm.catchupActive.collectAsStateWithLifecycle()
@@ -111,6 +113,7 @@ private fun ChannelList(
                 ChannelRowState(
                     now = now[channel.id], nowMs = nowMs, playing = playback.shown && playback.live && playing?.id == channel.id,
                     favourite = channel.id in favourites, recording = channel.id in recording, number = numbers,
+                    playlist = playlists[channel.sourceId],
                 ),
                 onOpen = {
                     val here = docked && playback.shown && playback.live && !archive && playing?.id == channel.id

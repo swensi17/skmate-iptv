@@ -204,6 +204,8 @@ class LanServerTest {
         up()
         assertTrue(isOpen())
         server.close()
+        // Java lets the port go once the thread waiting on it has woken up, a moment after close().
+        if (isOpen()) Thread.sleep(200)
         assertFalse(isOpen())
 
         server = LanServer(lifeMs = 300)

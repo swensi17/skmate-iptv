@@ -1342,6 +1342,7 @@
     </plurals>
     <string name="settings_design">Visual</string>
     <string name="settings_design_description">O visual dos canais e do player. Pode ser alterado a qualquer momento.</string>
+    <string name="settings_design_question">Qual design você quer?</string>
     <string name="settings_design_skmate">Versão normal</string>
     <string name="settings_design_drm">Versão Lite</string>
     <string name="settings_design_skmate_description">Todas as seções, o mini player e os cartões dos canais</string>

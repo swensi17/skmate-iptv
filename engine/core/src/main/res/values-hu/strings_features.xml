@@ -109,11 +109,10 @@
     <string name="update_now">Frissítés most</string>
     <string name="update_try_again">Újra</string>
     <string name="update_failed_check">A frissítések keresése nem sikerült.</string>
-    <string name="update_failed_check_http">A frissítési kiszolgáló HTTP <xliff:g id="code">%1$s</xliff:g> hibát adott vissza a keresés során.</string>
+    <string name="update_server_busy">A frissítési kiszolgáló foglalt, próbáld újra később</string>
     <string name="update_no_compatible_apk">Ebben a kiadásban nem található ehhez az eszközhöz való frissítési csomag.</string>
     <string name="update_invalid_release_response">A frissítési kiszolgáló érvénytelen kiadásleírást adott vissza.</string>
     <string name="update_failed_download">A frissítést nem sikerült letölteni, mert a hálózati kérés meghiúsult.</string>
-    <string name="update_failed_download_http">A frissítés letöltése HTTP <xliff:g id="code">%1$s</xliff:g> hibát adott vissza.</string>
     <string name="update_empty_download">A frissítési kiszolgáló üres APK-fájlt adott vissza.</string>
     <string name="update_install_failed">A rendszer telepítője nem tudta megnyitni a letöltött frissítést.</string>
     <string name="update_not_enough_space">Nincs elég szabad hely a frissítéshez. Szabadíts fel körülbelül <xliff:g id="size">%1$s</xliff:g> helyet, és próbáld újra.</string>
@@ -556,6 +555,9 @@
     <string name="mobile_dock">Videó a lista mellett</string>
     <string name="mobile_dock_line">A csatornák nézés közben is látszanak</string>
     <string name="mobile_dock_empty">Válasszon csatornát, itt fog szólni</string>
+    <string name="mobile_group_hide">Csoport elrejtése</string>
+    <string name="mobile_groups_hide_all">Összes elrejtése</string>
+    <string name="mobile_groups_show_all">Összes megjelenítése</string>
     <string name="mobile_gestures">Kézmozdulatok</string>
     <string name="mobile_gesture_tap">Egy koppintás</string>
     <string name="mobile_gesture_double">Dupla koppintás</string>
