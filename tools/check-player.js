@@ -26,6 +26,7 @@
   const tune = async (n) => { for (const d of String(n)) { key(d); await sleep(60); } key("Enter"); };
   const errorText = () => document.querySelector(".pv-error-title")?.innerText ?? "";
 
+  const enter = () => { if (!inList()) document.querySelector(".lrow")?.focus(); key("Enter"); };
   /** Картинка рядом со списком. В узком окне она появляется только после первого выбранного канала. */
   const beside = async () => {
     const began = Date.now() - 3000;
@@ -55,7 +56,7 @@
       ok("предпросмотр молчит, громкость 70", r.mute === "yes" && Number(r.volume) === 70, r);
 
       from = Date.now();
-      key("Enter");
+      enter();
       must("канал во весь экран", await ready(from));
       await sleep(1500);
       window.skmateMpv.setVolume(80);
@@ -89,17 +90,20 @@
       ok("HLS идёт", await moves());
       await look("hls", "картинка HLS");
 
-      for (const [n, want] of [[41, "404"], [42, "403"], [44, "Нет связи"], [45, "повреждён"], [43, "Нет связи"]]) {
+      // С экрана ошибки номер не набрать, а кнопка следующего канала работает.
+      for (const [n, want] of [[41, "404"], [42, "403"], [43, "Нет связи"], [44, "Нет связи"], [45, "повреждён"]]) {
         from = Date.now();
-        await tune(n);
-        const text = await till(errorText, 16000);
-        ok(`ошибка канала ${n}`, text?.includes(want), `«${text}» через ${Date.now() - from} мс`);
+        if (n === 41) await tune(n); else key("PageUp");
+        await sleep(100);
+        const right = await till(() => errorText().includes(want), 14000);
+        ok(`ошибка канала ${n}`, right, `«${errorText()}» через ${Date.now() - from} мс`);
         if (n === 42) await ctl("shot", { name: "efir-oshibka" });
+        await sleep(800);
       }
       s = await ctl("state");
       ok("после ошибок лишних подключений нет", s.open.length === 0, s);
       from = Date.now();
-      await tune(7);
+      key("PageUp");
       ok("после ошибок канал играет", await ready(from));
       from = Date.now();
       await back();
@@ -129,7 +133,7 @@
       }
 
       from = Date.now();
-      key("Enter");
+      enter();
       must("канал во весь экран", await ready(from));
       await sleep(1200);
       await ctl("reset");
