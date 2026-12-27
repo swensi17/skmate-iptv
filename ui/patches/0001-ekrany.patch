@@ -84,10 +84,10 @@ index 4c46a7cd..25103110 100644
        <Presence show={picking}>
 diff --git a/web/apps/tv/src/i18n/desktop.ts b/web/apps/tv/src/i18n/desktop.ts
 new file mode 100644
-index 00000000..7b08e6aa
+index 00000000..76a6d19c
 --- /dev/null
 +++ b/web/apps/tv/src/i18n/desktop.ts
-@@ -0,0 +1,102 @@
+@@ -0,0 +1,106 @@
 +import type { Key } from "./index";
 +
 +/** Whole lines for a computer, Russian and English: here the other side of sync is just "a device". */
@@ -170,6 +170,10 @@ index 00000000..7b08e6aa
 +  hu: [[/TV-szinkron(izálás|izáció)?/gi, "Szinkronizálás"], [/(TV-|tévé)boxokon/gi, "számítógépeken"], [/TV-ken/g, "számítógépeken"], [/TV-dre/g, "számítógépedre"], [/TV-(re|be|ben|ről|hez)/g, "számítógép$1"], [/TV-(n|t)(?![a-z])/g, "számítógépe$1"], [/tévé(n|re|t|nek|k|ken|knek|ről|hez|vel|ket|ről)?(?![a-záéíóöőúüű])/g, "számítógép~$1"], [/Tévé(n|re|t|nek)?(?![a-záéíóöőúüű])/g, "Számítógép~$1"], [/(tévén|tévé)(lévő)/g, "számítógépen $2"], [/TV/g, "számítógép"], [/~(n|t|k(en|et|nek)?)(?![a-záéíóöőúüű])/g, "e$1"], [/~vel/g, "pel"], [/~/g, ""]],
 +  tr: [[/TV (senkronizasyonu|eşitleme(si)?|eşitlemesi)/gi, "Eşitleme"], [/TV kutularında/gi, "bilgisayarlarda"], [/TV['’]nizde/g, "bilgisayarınızda"], [/TV['’]nize/g, "bilgisayarınıza"], [/televizyon da |televizyon de /g, "bilgisayar da "], [/TV de /g, "bilgisayar da "], [/TV['’]lerde/g, "bilgisayarlarda"], [/(TV['’]n|[Tt]elevizyonun)(in)?/g, "bilgisayarın"], [/(TV['’]y|[Tt]elevizyon)(e|a)(?![a-zçğıöşü])/g, "bilgisayara"], [/TV['’]yi|[Tt]elevizyonu(?![a-zçğıöşü])/g, "bilgisayarı"], [/TV['’]de(n|ki)?/g, "bilgisayarda$1"], [/[Tt]elevizyonda(n|ki)?/g, "bilgisayarda$1"], [/(^|[.!?] |• |✓ )(TV|Televizyon)/g, "$1Bilgisayar"], [/TV|televizyon/g, "bilgisayar"], [/(^|[.!?] |• |✓ )bilgisayar/g, "$1Bilgisayar"]],
 +  eu: [[/(Telebista|TB) sinkroniza(zioa|tzea)/g, "Sinkronizazioa"], [/telebista (?=zure|Telegram|kontrolatzen)/g, "ordenagailua "], [/telebista-kutxetan/g, "ordenagailuetan"], [/telebistet/g, "ordenagailuet"], [/Telebistet/g, "Ordenagailuet"], [/telebisten/g, "ordenagailuen"], [/telebistara(?!k)/g, "ordenagailura"], [/telebista(k|n|ren|ri|rekin|rena|rentzat)(?![a-z])/g, "ordenagailua$1"], [/Telebista(k|n|ren|ri)(?![a-z])/g, "Ordenagailua$1"], [/telebista/g, "ordenagailu"], [/Telebista/g, "Ordenagailu"]],
++  uz: [[/TV sinxronlash/g, "Sinxronlash"], [/TV-pristavka/g, "kompyuter"], [/TV (?=da)/g, "kompyuter"], [/televizor/g, "kompyuter"], [/Televizor/g, "Kompyuter"], [/\bTV\b/g, "kompyuter"]],
++  tg: [[/Ҳамоҳангсозии ТВ/g, "Ҳамоҳангсозӣ"], [/ТВ-приставкаҳои/g, "компютерҳои"], [/телевизор/g, "компютер"], [/Телевизор/g, "Компютер"], [/ин ТВ/g, "ин компютер"]],
++  kk: [[/ТВ синхрондау/g, "Синхрондау"], [/ТВ-приставкада/g, "компьютерде"], [/ТВ-дағы/g, "компьютердегі"], [/ТВ-ға/g, "компьютерге"], [/([Тт])еледидар(лар)?(дағы|да|дың|дан|ды|ға)?(?![а-яәғқңөұүһі])/g, "$1~$2$3"], [/~лар/g, "~лер"], [/(~(?:лер)?)дағы/g, "$1дегі"], [/(~(?:лер)?)дан/g, "$1ден"], [/(~(?:лер)?)дың/g, "$1дің"], [/(~(?:лер)?)ды/g, "$1ді"], [/(~(?:лер)?)да(?![а-яәғқңөұүһі])/g, "$1де"], [/(~(?:лер)?)ға/g, "$1ге"], [/Т~/g, "Компьютер"], [/т~/g, "компьютер"]],
++  ky: [[/ТВ синхрондоо/g, "Синхрондоо"], [/ТВ-приставкаларда/g, "компьютерлерде"], [/ТВдеги/g, "компьютердеги"], [/ТВге/g, "компьютерге"], [/([Тт])елевизор/g, "$1~"], [/~лордо/g, "~лерде"], [/~дукундай/g, "~дикиндей"], [/~догу/g, "~деги"], [/~дон/g, "~ден"], [/~дун/g, "~дин"], [/~ду/g, "~ди"], [/~до/g, "~де"], [/~го/g, "~ге"], [/Т~/g, "Компьютер"], [/т~/g, "компьютер"]],
 +  ja: [[/テレビボックス|TVボックス/g, "パソコン"], [/テレビ(の)?同期/g, "同期"], [/テレビ/g, "パソコン"], [/TV/g, "パソコン"]],
 +  ko: [[/TV 동기화/g, "동기화"], [/TV 박스/g, "컴퓨터"], [/TV|텔레비전/g, "컴퓨터"]],
 +  "zh-CN": [[/电视同步/g, "同步"], [/电视盒子?/g, "电脑"], [/电视/g, "电脑"], [/\bTV\b/g, "电脑"]],
@@ -191,7 +195,7 @@ index 00000000..7b08e6aa
 +}
 +export const linesOfTheTv = (): string[] => [...OF_THE_TV];
 diff --git a/web/apps/tv/src/i18n/index.ts b/web/apps/tv/src/i18n/index.ts
-index 4b33242a..b7dbb823 100644
+index e1571d6f..5e3aa30e 100644
 --- a/web/apps/tv/src/i18n/index.ts
 +++ b/web/apps/tv/src/i18n/index.ts
 @@ -1,3 +1,5 @@
@@ -200,7 +204,7 @@ index 4b33242a..b7dbb823 100644
  import { en } from "./en";
  import { isRtl, resolveLanguage, type LanguageCode } from "./languages";
  import { ru } from "./ru";
-@@ -67,8 +69,11 @@ export function applyLanguage(choice: string): void {
+@@ -69,8 +71,11 @@ export function applyLanguage(choice: string): void {
    }
  }
  
@@ -1017,7 +1021,7 @@ index 5312409b..051c7d18 100644
    );
  }
 diff --git a/web/apps/tv/src/views/LiveView.tsx b/web/apps/tv/src/views/LiveView.tsx
-index a1c8ef6a..ce20733b 100644
+index 30f29f06..ab3e8bd4 100644
 --- a/web/apps/tv/src/views/LiveView.tsx
 +++ b/web/apps/tv/src/views/LiveView.tsx
 @@ -13,8 +13,9 @@ import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } fro
@@ -1029,7 +1033,7 @@ index a1c8ef6a..ce20733b 100644
  import { comparer } from "../state/collate";
 +import { desktop } from "../state/desktop";
  import { moveIn } from "../state/moveIn";
- import { arrangeCategories, hideCategory, loadCategories, restoreAll, saveCategories, withoutHidden, type CategoryState } from "../state/categories";
+ import { arrangeCategories, besideCategory, hideCategory, loadCategories, restoreAll, saveCategories, withoutHidden, type CategoryState } from "../state/categories";
  import { CategoryMenu, MoveOrder, RestoreConfirm } from "./CategoryMenu";
 @@ -60,7 +61,6 @@ const ROW_C = 64;
  const WIDE_MIN = 900;
