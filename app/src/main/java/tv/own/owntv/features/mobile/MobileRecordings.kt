@@ -27,6 +27,7 @@ import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileLoading
 import tv.own.owntv.features.mobile.kit.MobileRow
+import tv.own.owntv.features.mobile.kit.RowsWidth
 import tv.own.owntv.features.recordings.recordingGroups
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.format.rememberBestDateFormatter
@@ -41,7 +42,7 @@ internal fun MobileRecordings(playback: MobilePlayback, onBack: () -> Unit) {
     val missing by vm.missingFiles.collectAsStateWithLifecycle()
     var removing by remember { mutableStateOf<RecordingEntity?>(null) }
     val groups = recordingGroups(rows)
-    MobileFullPage(stringResource(R.string.recording_title), onBack) {
+    MobileFullPage(stringResource(R.string.recording_title), onBack, widest = RowsWidth) {
         when {
             groups.isNotEmpty() -> MobileList {
                 groups.forEach { (title, list) ->

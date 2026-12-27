@@ -53,6 +53,7 @@ import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileTopBar
 import tv.own.owntv.features.mobile.kit.Neighbour
 import tv.own.owntv.features.mobile.kit.PagePlace
+import tv.own.owntv.features.mobile.kit.RowsWidth
 import tv.own.owntv.features.mobile.kit.SwipeEdges
 import tv.own.owntv.features.mobile.kit.SwipePages
 import tv.own.owntv.features.mobile.kit.rememberTouch
@@ -138,7 +139,7 @@ internal fun MobileShell(
         MobilePlayerHost(playback, stand, if (stand == Stand.DOCK) dockSlot else slot)
         playback.guideOf?.let { channel ->
             CompositionLocalProvider(LocalPagePlace provides PagePlace(enters = true, top = true)) {
-                MobileFullPage(channel.name, playback::closeProgramme) { MobileProgramme(channel, playback, Modifier.fillMaxSize()) }
+                MobileFullPage(channel.name, playback::closeProgramme, widest = RowsWidth) { MobileProgramme(channel, playback, Modifier.fillMaxSize()) }
             }
         }
         MobileNotices(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing).padding(bottom = if (stand == Stand.STRIP) 152.dp else 80.dp))

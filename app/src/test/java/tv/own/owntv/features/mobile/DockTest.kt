@@ -39,7 +39,8 @@ class DockTest {
     @Test fun `the picture leaves room under it and the list beside it`() {
         listOf(872f to 500f, 1192f to 700f, 600f to 480f, 1700f to 700f).forEach { (w, h) ->
             val plan = dockPlan(Dock.BESIDE, w, h, 1f)
-            assertTrue("$w x $h", plan.picture * 9f / 16f <= h * 0.61f && plan.picture + plan.list <= w + 1f && plan.list >= 300f)
+            assertTrue("$w x $h", plan.picture * 9f / 16f <= h * 0.61f)
+            assertTrue("$w x $h", plan.picture + plan.list <= w + 1f && plan.list >= 300f)
         }
         listOf(600f to 850f, 800f to 1170f, 640f to 690f).forEach { (w, h) ->
             val plan = dockPlan(Dock.ABOVE, w, h, 1f)
@@ -49,8 +50,13 @@ class DockTest {
     }
 
     @Test fun `the same playback stands where there is room for it`() {
-        fun stand(mode: PlayerMode, live: Boolean = true, expanded: Boolean = false, docks: Boolean = true, inSight: Boolean = true) =
-            standOf(mode, live, expanded, docks, inSight)
+        fun stand(
+            mode: PlayerMode,
+            live: Boolean = true,
+            expanded: Boolean = false,
+            docks: Boolean = true,
+            inSight: Boolean = true,
+        ) = standOf(mode, live, expanded, docks, inSight)
         assertEquals(Stand.NONE, stand(PlayerMode.NONE))
         assertEquals(Stand.DOCK, stand(PlayerMode.FULLSCREEN))
         assertEquals("folded", Stand.OPEN, stand(PlayerMode.FULLSCREEN, docks = false))

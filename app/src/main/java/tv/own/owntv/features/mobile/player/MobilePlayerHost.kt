@@ -78,8 +78,8 @@ internal fun MobilePlayerHost(playback: MobilePlayback, stand: Stand, miniSlot: 
     val state = remember(playback, feel) { PlayerState(playback, screen, feel) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val mini = stand != Stand.OPEN
-        val layout = if (stand == Stand.DOCK && !pip) PlayerLayout.DOCK else playerLayout(maxWidth.value, maxHeight.value, mini, playback.expanded, pip)
-        val small = layout == PlayerLayout.MINI || layout == PlayerLayout.DOCK
+        val docked = stand == Stand.DOCK && !pip
+        val layout = if (docked) PlayerLayout.DOCK else playerLayout(maxWidth.value, maxHeight.value, mini, playback.expanded, pip)
         val insets = WindowInsets.safeDrawing.asPaddingValues()
         val place = placeOf(layout, maxWidth, maxHeight, insets, miniSlot)
         FeedState(playback, state, layout == PlayerLayout.FULL)
@@ -88,20 +88,15 @@ internal fun MobilePlayerHost(playback: MobilePlayback, stand: Stand, miniSlot: 
         HeldSidewaysEffect(watch = turn) { playback.expanded = false }
         PullEffect(state, layout)
         val pulled = Modifier.fadesWithPull(state, layout)
-        if (!small) {
+        if (!layout.small) {
             Box(Modifier.fillMaxSize().then(pulled).background(if (layout == PlayerLayout.FULL) Color.Black else LocalStagePalette.current.page).swallowTouches())
         }
         // Placed by hand and never mirrored: the slot's place is already the one on the glass.
         Box(Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset(place.x, place.y).absoluteOffset { IntOffset(0, state.pull.roundToInt()) }.size(place.width, place.height)) {
             PlayerPicture(playback, compact = layout == PlayerLayout.MINI, large = layout == PlayerLayout.FULL && !pip, Modifier.fillMaxSize())
         }
-        if (layout == PlayerLayout.DOCK) {
-            Box(Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset(place.x, place.y).size(place.width, place.height)) {
-                CompositionLocalProvider(LocalStagePalette provides StagePalette.Dark) { PlayerError(playback, Modifier.align(Alignment.Center)) }
-            }
-            TimeshiftOffer(playback)
-        }
-        if (pip || small) return@BoxWithConstraints
+        if (docked) OverDock(playback, Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset(place.x, place.y).size(place.width, place.height))
+        if (pip || layout.small) return@BoxWithConstraints
         val back = { leave(state) }
         BackHandler(onBack = back)
         Box(Modifier.fillMaxSize().then(pulled).graphicsLayer { translationY = state.pull }) { Around(playback, layout, place, insets) }
@@ -121,6 +116,15 @@ internal fun MobilePlayerHost(playback: MobilePlayback, stand: Stand, miniSlot: 
         PlayerSheets(playback, state)
         TimeshiftOffer(playback)
     }
+}
+
+/** Beside the list the picture has no buttons of its own, only what went wrong with it. */
+@Composable
+private fun OverDock(playback: MobilePlayback, modifier: Modifier) {
+    Box(modifier) {
+        CompositionLocalProvider(LocalStagePalette provides StagePalette.Dark) { PlayerError(playback, Modifier.align(Alignment.Center)) }
+    }
+    TimeshiftOffer(playback)
 }
 
 /** Back closes what is open over the picture first, then the whole screen, then puts the player away. */
