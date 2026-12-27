@@ -603,6 +603,9 @@
     <string name="mobile_dock">Video vedle seznamu</string>
     <string name="mobile_dock_line">Kanály zůstanou při sledování na očích</string>
     <string name="mobile_dock_empty">Vyberte kanál, přehraje se zde</string>
+    <string name="mobile_group_hide">Skrýt skupinu</string>
+    <string name="mobile_groups_hide_all">Skrýt vše</string>
+    <string name="mobile_groups_show_all">Zobrazit vše</string>
     <string name="mobile_gestures">Gesta</string>
     <string name="mobile_gesture_tap">Jedno klepnutí</string>
     <string name="mobile_gesture_double">Dvojité klepnutí</string>

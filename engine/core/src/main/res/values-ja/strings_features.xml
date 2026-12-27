@@ -534,6 +534,9 @@
     <string name="mobile_dock">リストの横に動画を表示</string>
     <string name="mobile_dock_line">視聴中もチャンネルが見えます</string>
     <string name="mobile_dock_empty">チャンネルを選ぶとここで再生します</string>
+    <string name="mobile_group_hide">グループを隠す</string>
+    <string name="mobile_groups_hide_all">すべて隠す</string>
+    <string name="mobile_groups_show_all">すべて表示</string>
     <string name="mobile_gestures">ジェスチャー</string>
     <string name="mobile_gesture_tap">シングルタップ</string>
     <string name="mobile_gesture_double">ダブルタップ</string>

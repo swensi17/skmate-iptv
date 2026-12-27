@@ -671,6 +671,9 @@
     <string name="mobile_dock">Видео рядом со списком</string>
     <string name="mobile_dock_line">Каналы остаются на экране, пока идёт эфир</string>
     <string name="mobile_dock_empty">Выберите канал, он откроется здесь</string>
+    <string name="mobile_group_hide">Скрыть группу</string>
+    <string name="mobile_groups_hide_all">Скрыть все</string>
+    <string name="mobile_groups_show_all">Показать все</string>
     <string name="mobile_gestures">Жесты</string>
     <string name="mobile_gesture_tap">Одно касание</string>
     <string name="mobile_gesture_double">Двойное касание</string>

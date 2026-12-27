@@ -35,6 +35,7 @@ import tv.own.owntv.features.mobile.kit.MobileLoading
 import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.mobile.kit.MobileSearchField
 import tv.own.owntv.features.mobile.kit.MobileStrip
+import tv.own.owntv.features.mobile.kit.RowsWidth
 import tv.own.owntv.features.mobile.kit.lowWindow
 import tv.own.owntv.features.mobile.live.ChannelRowState
 import tv.own.owntv.features.mobile.live.MobileChannelMenu
@@ -57,7 +58,7 @@ internal fun MobileSearch(playback: MobilePlayback, nav: MobileNav) {
     var menuFor by remember { mutableStateOf<ChannelEntity?>(null) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { if (query.isBlank()) runCatching { focus.requestFocus() } }
-    MobileFullPage(stringResource(R.string.common_nav_search), nav::back) {
+    MobileFullPage(stringResource(R.string.common_nav_search), nav::back, widest = RowsWidth) {
         Column(Modifier.fillMaxSize()) {
             MobileSearchField(query, vm::setQuery, Modifier.padding(horizontal = 16.dp, vertical = 4.dp).focusRequester(focus))
             when {

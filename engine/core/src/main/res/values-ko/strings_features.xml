@@ -534,6 +534,9 @@
     <string name="mobile_dock">목록 옆에 동영상 표시</string>
     <string name="mobile_dock_line">시청하는 동안에도 채널이 보입니다</string>
     <string name="mobile_dock_empty">채널을 선택하면 여기에서 재생됩니다</string>
+    <string name="mobile_group_hide">그룹 숨기기</string>
+    <string name="mobile_groups_hide_all">모두 숨기기</string>
+    <string name="mobile_groups_show_all">모두 표시</string>
     <string name="mobile_gestures">제스처</string>
     <string name="mobile_gesture_tap">한 번 탭</string>
     <string name="mobile_gesture_double">두 번 탭</string>
