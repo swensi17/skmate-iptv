@@ -2,7 +2,6 @@ package tv.own.owntv.features.recovery
 
 import android.content.Context
 import android.content.Intent
-import android.content.res.Resources
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
@@ -32,7 +31,6 @@ import tv.own.owntv.R
 import tv.own.owntv.core.brand.AppIconSwitcher
 import tv.own.owntv.core.i18n.AppLocale
 import tv.own.owntv.core.i18n.LocaleStore
-import tv.own.owntv.core.i18n.OwnerLanguage
 
 /**
  * Shown in place of the app when the box has no room left (see [LowStorage]). An activity of its own: the main one
@@ -41,13 +39,8 @@ import tv.own.owntv.core.i18n.OwnerLanguage
 class NoSpaceActivity : ComponentActivity() {
 
     override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(AppLocale.wrapOwner(newBase, LocaleStore.from(newBase).readBlocking(), language))
+        super.attachBaseContext(AppLocale.wrap(newBase, LocaleStore.from(newBase).readBlocking()))
     }
-
-    private val language = OwnerLanguage()
-    override fun getResources(): Resources = language.resources(super.getResources())
-    override fun getTheme(): Resources.Theme = language.theme { super.getTheme() }
-    override fun setTheme(resid: Int) = language.theme { super.setTheme(resid) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

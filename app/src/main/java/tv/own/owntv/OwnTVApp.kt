@@ -63,11 +63,8 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
     override fun attachBaseContext(base: Context) {
         val tag = tv.own.owntv.core.i18n.LocaleStore.from(base).readBlocking()
         tv.own.owntv.core.i18n.AppLocale.applyGlobally(tag)
-        super.attachBaseContext(tv.own.owntv.core.i18n.AppLocale.wrapOwner(base, tag, language))
+        super.attachBaseContext(tv.own.owntv.core.i18n.AppLocale.wrap(base, tag))
     }
-
-    private val language = tv.own.owntv.core.i18n.OwnerLanguage()
-    override fun getResources(): android.content.res.Resources = language.resources(super.getResources())
 
     /**
      * Re-apply the selected locale after the framework's process-level reset. "System default" (`""`)
