@@ -35,11 +35,12 @@ import tv.own.owntv.ui.theme.primary
 
 @Composable
 internal fun AppearanceSettings(vm: SettingsViewModel) {
+    val theme by vm.themeMode.collectAsStateWithLifecycle()
     MobileCard(stringResource(R.string.settings_group_appearance)) {
         ChoiceRow(
             OwnTVIcon.THEME, stringResource(R.string.settings_theme), vm.themeMode, ThemeMode.entries, { it.colours?.title ?: stringResource(it.label()) }, onPick = vm::setThemeMode,
         )
-        ChoiceRow(OwnTVIcon.PALETTE, stringResource(R.string.settings_accent), vm.accent, AccentColor.entries, { it.title(vm.themeMode) }, { AccentMark(it, vm.themeMode) }) {
+        ChoiceRow(OwnTVIcon.PALETTE, stringResource(R.string.settings_accent), vm.accent, AccentColor.entries, { it.title(theme) }, { AccentMark(it, theme) }) {
             // A colour of the viewer's own stands over the presets until it is cleared.
             vm.setCustomAccent("")
             vm.setAccent(it)

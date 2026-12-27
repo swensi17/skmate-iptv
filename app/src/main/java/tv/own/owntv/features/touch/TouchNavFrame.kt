@@ -61,7 +61,7 @@ import tv.own.owntv.ui.theme.StageColors
 private val StripWidth = 84.dp
 private val ButtonSize = 68.dp
 private val SwipeLength = 64.dp
-private val OverPictureFill = Color(0xCC16181A)
+private val OverPictureFill = Color(color = 0xCC16181A)
 private const val DISPLAY_BASE_DPI = 160f
 
 /** How long the buttons stay over a full-screen picture after the last touch. */
