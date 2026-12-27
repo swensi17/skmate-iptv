@@ -1,5 +1,5 @@
 # smoke.sh <часть>: main | noview. Приложение ставится чистым, дальше только пульт.
-set -u; LIST=http://10.0.2.2:8000/pl3.m3u; ENG=$1; APK=new; case $1 in eng-*) ENG=$(echo $1 | cut -d- -f2); APK=new; LIST=http://10.0.2.2:8000/pl5.m3u;; pair-*) ENG=$(echo $1 | cut -d- -f2); APK=p21; LIST=http://10.0.2.2:8000/pl5.m3u;; zap-*) ENG=$(echo $1 | cut -d- -f2); APK=$(echo $1 | cut -d- -f3); LIST=http://10.0.2.2:8000/pl5.m3u;; long-*) ENG=$(echo $1 | cut -d- -f2); APK=$(echo $1 | cut -d- -f3); LIST=http://10.0.2.2:8000/pl4.m3u;; slow-*) ENG=$(echo $1 | cut -d- -f2); APK=$(echo $1 | cut -d- -f3); LIST=http://10.0.2.2:8000/pl3.m3u;; esac; [ $1 = arch ] && LIST=http://10.0.2.2:8000/pl2.m3u; [ $1 = zab ] && LIST=https://raw.githubusercontent.com/CrocoUser/zabava-project/refs/heads/main/zabava-full.m3u; P=uz.skmate.iptv; PART=$1; mkdir -p out; n=0; bad=0
+set -u; LIST=http://10.0.2.2:8000/pl3.m3u; ENG=$1; APK=new; case $1 in eng-*) ENG=$(echo $1 | cut -d- -f2); APK=new; LIST=http://10.0.2.2:8000/pl5.m3u;; pair-*) ENG=$(echo $1 | cut -d- -f2); APK=p21; LIST=http://10.0.2.2:8000/pl5.m3u;; zap-*) ENG=$(echo $1 | cut -d- -f2); APK=$(echo $1 | cut -d- -f3); LIST=http://10.0.2.2:8000/pl5.m3u;; long-*) ENG=$(echo $1 | cut -d- -f2); APK=$(echo $1 | cut -d- -f3); LIST=http://10.0.2.2:8000/pl4.m3u;; slow-*) ENG=$(echo $1 | cut -d- -f2); APK=$(echo $1 | cut -d- -f3); LIST=http://10.0.2.2:8000/pl3.m3u;; esac; [[ $1 = *look ]] && LIST=http://10.0.2.2:8000/pl2.m3u; [ $1 = zab ] && LIST=https://raw.githubusercontent.com/CrocoUser/zabava-project/refs/heads/main/zabava-full.m3u; P=uz.skmate.iptv; PART=$1; mkdir -p out; n=0; bad=0
 dump(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out cat /sdcard/u.xml > u.xml 2>/dev/null; grep -oE '(text|content-desc)="[^"]+"' u.xml | cut -d'"' -f2 | sort -u; }
 read_(){ adb exec-out screencap -p > r.png; tesseract r.png - -l rus+eng --psm 11 2>/dev/null | grep -v '^ *$' > u.txt; }
 # SkMate Lite на экране: в обычном SkMate есть заголовок «Ваши каналы» и «Поиск: Все каналы»
@@ -38,7 +38,10 @@ open_(){ local a=0 i; sleep 2; [ $(plays) -gt 0 ] && return 0; for i in 1 2 3; d
 lg(){ adb logcat -d -v time -s $TAG:I | sed 's/^[0-9-]* //' ; }
 wp(){ echo "$2" > wp.xml; local f=/data/data/$P/shared_prefs/$1.xml; adb push wp.xml $f >/dev/null; adb shell "chown $U:$U $f; chmod 660 $f; restorecon $f"; }
 # The system player, one channel after another: what stays in the app after every twenty.
-adb install -r f/new.apk || exit 1; adb shell am force-stop $P; wp live_player '<map><string name="choice">SYSTEM</string></map>'; adb logcat -G 8M; adb logcat -c; start; sleep 14; popups; until_ again "$W" 20
+adb shell am force-stop $P
+# My build has its own signature: the app is put in anew and its data given back.
+case $PART in old*) adb install -r f/new.apk || exit 1;; *) adb shell "tar -C /data/data/$P -cf /data/local/tmp/d.tar --exclude=./lib --exclude=./cache --exclude=./code_cache ."; adb uninstall $P; adb install f/mine.apk || exit 1; U=$(adb shell stat -c %u /data/data/$P | tr -d '\r'); adb shell "tar -C /data/data/$P -xf /data/local/tmp/d.tar; chown -R $U:$U /data/data/$P; restorecon -R /data/data/$P";; esac
+adb shell dumpsys package $P | grep versionName;  wp live_player '<map><string name="choice">SYSTEM</string></map>'; adb logcat -G 8M; adb logcat -c; start; sleep 14; popups; until_ again "$W" 20
 tap '^Канал 1 '; open_; k 23; sleep 6; shot full
 adb logcat -d | grep -q 'system player: opening' || { echo 'FAIL no player'; adb logcat -d > out/log.txt; exit 1; }
 pid(){ adb shell pidof $P | tr -d '\r'; }
@@ -60,7 +63,11 @@ Q
 }
 gc(){ adb shell "kill -10 $(pid)"; sleep 4; adb shell "kill -10 $(pid)"; sleep 4; }
 back(){ adb shell dumpsys window | grep -q mShowingLockscreen=true && k 82; sleep 6; adb shell dumpsys window | grep mCurrentFocus; }
+[[ $PART = *look ]] && { chips(){ dump | grep -E 'FPS|кадр|Передача' | tr '\n' '|'; echo; }
+sleep 12; k 4; sleep 12; echo "мини: $(chips)"; shot mini; k 23; sleep 12; k 23; sleep 1; shot ok; echo "ok: $(chips)"; k 19; sleep 1; shot up; echo "вверх: $(chips)"; sleep 8
+k 23; k 19 19; adb shell input keyevent 21 21 21 21; shot left4; adb shell input keyevent 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21; shot leftmany; sleep 14; shot rest; k 23; sleep 1; shot okafter; k 19; sleep 1; shot upafter; adb logcat -d > out/log.txt; exit 0; }
 gc; what start
+[ $PART = zap ] && { for r in 1 2 3; do for i in $(seq 20); do adb shell input keyevent 166; sleep 3.2; done; what "$((r*20))"; done; adb logcat -d > out/log.txt; adb logcat -d -s OwnTV-LivePreviewEngine:I | grep -oE 'first frame after [0-9]+' | awk '{print $4}' | sort -n | awk '{a[NR]=$1} END{print "первый кадр, половина:",a[int(NR/2)],"мс, всего",NR}'; exit 0; }
 for r in $(seq 12); do
 case $PART in
  *sleep) k 223; sleep 9; k 224; back;;
