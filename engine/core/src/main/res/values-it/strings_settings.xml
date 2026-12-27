@@ -1342,6 +1342,7 @@
     </plurals>
     <string name="settings_design">Aspetto</string>
     <string name="settings_design_description">L’aspetto dei canali e del player. Si può cambiare in qualsiasi momento.</string>
+    <string name="settings_design_question">Quale design vuoi?</string>
     <string name="settings_design_skmate">Versione standard</string>
     <string name="settings_design_drm">Versione Lite</string>
     <string name="settings_design_skmate_description">Tutte le sezioni, il mini player e le schede dei canali</string>

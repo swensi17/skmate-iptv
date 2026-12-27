@@ -824,8 +824,8 @@ fun androidx.compose.foundation.layout.ColumnScope.PanelChoices(picker: PanelPic
     )
 }
 
-/** One of several to choose from: its name, a line of what it is, and the check at the end when it is the one in use. */
-@Suppress("FunctionNaming")
+/** One of several to choose from: its name, a line of what it is, and the check when it is the one in use. */
+@Suppress("FunctionNaming", "LongParameterList")
 @Composable
 internal fun PanelChoiceRow(
     label: String,
@@ -841,7 +841,8 @@ internal fun PanelChoiceRow(
         onClick = onClick,
         radius = 14.mpx,
         focusStyle = StageFocus.FX,
-        modifier = Modifier.sheetBleed().fillMaxWidth().heightIn(min = fittedRow(choiceRowHeight(sheet))).then(modifier),
+        modifier = Modifier.sheetBleed().fillMaxWidth()
+            .heightIn(min = fittedRow(choiceRowHeight(sheet))).then(modifier),
     ) { focused ->
         Row(
             Modifier.fillMaxWidth().padding(horizontal = choiceInset(sheet), vertical = 8.mpx),

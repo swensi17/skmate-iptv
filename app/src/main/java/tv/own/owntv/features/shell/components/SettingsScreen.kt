@@ -619,7 +619,10 @@ fun SettingsScreen(
             focus = rowFocus.getValue(SettingsTab.GUIDE_WIDTH),
             onClick = { open(SettingsTab.GUIDE_WIDTH) },
         ),
-        RootGroup("group_design", stringResource(R.string.settings_design), OwnTVIcon.PALETTE, stringResource(R.string.settings_design_description)),
+        RootGroup(
+            "group_design", stringResource(R.string.settings_design), OwnTVIcon.LAYERS,
+            stringResource(R.string.settings_design_description),
+        ),
         designRootRow(settingsVm, stageSettings) { saveScroll(); dialogReturn = it },
         RootGroup("group_appearance", stringResource(R.string.settings_appearance_group), OwnTVIcon.PALETTE, stringResource(R.string.settings_group_summary_appearance)),
         RootRow(
@@ -1965,7 +1968,7 @@ private fun DesignDialog(settingsVm: SettingsViewModel, onLite: () -> Unit, onCl
     )
 }
 
-/** The Design page: the standard version and the Lite one, each with a line of what it is; the cursor starts on the one in use. */
+/** The Design page: the standard version and the Lite one; the cursor starts on the one in use. */
 @Suppress("FunctionNaming")
 @Composable
 private fun DesignRows(settingsVm: SettingsViewModel, onLite: () -> Unit) {
@@ -1977,7 +1980,8 @@ private fun DesignRows(settingsVm: SettingsViewModel, onLite: () -> Unit) {
     }
     tv.own.owntv.core.settings.SettingsRepository.Design.entries.forEach {
         tv.own.owntv.features.settings.PanelChoiceRow(
-            label = stringResource(designLabelRes(it)), description = stringResource(designDescriptionRes(it)), on = it == design,
+            label = stringResource(designLabelRes(it)), description = stringResource(designDescriptionRes(it)),
+            on = it == design,
             modifier = if (it == design) Modifier.focusRequester(chosen) else Modifier,
         ) { pickDesign(settingsVm, design, it, onLite) }
     }
@@ -3586,7 +3590,10 @@ private fun partDefs(group: SettingsGroup): List<PartDef> = when (group) {
         PartDef(R.string.settings_part_animation, OwnTVIcon.MOTION, emptySet()),
     )
     SettingsGroup.LAYOUT -> listOf(
-        PartDef(R.string.settings_part_navigation, OwnTVIcon.MENU, setOf("navigation", "live_layout", "live_opens_in", "tab_CH_NAV")),
+        PartDef(
+            R.string.settings_part_navigation, OwnTVIcon.MENU,
+            setOf("navigation", "live_layout", "live_opens_in", "tab_CH_NAV"),
+        ),
         PartDef(R.string.settings_part_lists, OwnTVIcon.LIST_GRID, emptySet()),
         PartDef(R.string.settings_part_categories, OwnTVIcon.LIST, FixedCategoryRowKeys.values.toSet()),
     )

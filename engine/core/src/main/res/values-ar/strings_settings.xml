@@ -1423,6 +1423,7 @@
     </plurals>
     <string name="settings_design">التصميم</string>
     <string name="settings_design_description">مظهر القنوات والمشغّل. يمكن تغييره في أي وقت.</string>
+    <string name="settings_design_question">أي تصميم تريد؟</string>
     <string name="settings_design_skmate">النسخة العادية</string>
     <string name="settings_design_drm">نسخة Lite</string>
     <string name="settings_design_skmate_description">كل الأقسام والمشغّل المصغّر وبطاقات القنوات</string>

@@ -50,6 +50,11 @@ class DisplaySizeViewModel(private val settings: SettingsRepository) : ViewModel
 
     fun setThemeMode(mode: ThemeMode) = viewModelScope.launch { settings.setThemeMode(mode) }
 
+    val design: StateFlow<SettingsRepository.Design> = settings.design
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsRepository.Design.SKMATE)
+
+    fun setDesign(design: SettingsRepository.Design) = viewModelScope.launch { settings.setDesign(design) }
+
     /** The icon colour picked here reaches the launcher once the app is in the background. */
     val appIcon: StateFlow<AppIcon> = settings.appIcon
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AppIcon.DEFAULT)

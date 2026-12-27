@@ -1315,6 +1315,7 @@
     </plurals>
     <string name="settings_design">डिज़ाइन</string>
     <string name="settings_design_description">चैनलों और प्लेयर का रूप। इसे कभी भी बदला जा सकता है।</string>
+    <string name="settings_design_question">आपको कौन सा डिज़ाइन चाहिए?</string>
     <string name="settings_design_skmate">सामान्य संस्करण</string>
     <string name="settings_design_drm">Lite संस्करण</string>
     <string name="settings_design_skmate_description">सभी अनुभाग, मिनी प्लेयर और चैनल कार्ड</string>

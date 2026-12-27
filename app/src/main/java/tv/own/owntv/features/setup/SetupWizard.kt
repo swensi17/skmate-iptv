@@ -70,7 +70,7 @@ import tv.own.owntv.ui.theme.stageText
 
 private const val StepSlideMs = 300
 
-private enum class Step { WELCOME, DISPLAY_SIZE, DISCLAIMER, SETUP_CHOICE, SYNC_DEVICE, CREATE_PROFILE, ADD_CONTENT, ADD_SOURCE_REMOTE, ADD_SOURCE, IMPORTING, EXISTING, IMPORT_BACKUP_CHOOSER, IMPORT_BACKUP_REMOTE, IMPORT_BACKUP }
+private enum class Step { WELCOME, DISPLAY_SIZE, DESIGN, DISCLAIMER, SETUP_CHOICE, SYNC_DEVICE, CREATE_PROFILE, ADD_CONTENT, ADD_SOURCE_REMOTE, ADD_SOURCE, IMPORTING, EXISTING, IMPORT_BACKUP_CHOOSER, IMPORT_BACKUP_REMOTE, IMPORT_BACKUP }
 
 /**
  * Onboarding for one profile. [firstRun] shows language/welcome/disclaimer; otherwise it
@@ -137,8 +137,12 @@ fun Onboarding(firstRun: Boolean, onDone: (Long?) -> Unit, onCancel: () -> Unit,
             // if the interface is too small to read, that is the screen it first hurts on.
             // The disclaimer step is now part of the terms of use, accepted before the wizard opens.
             Step.DISPLAY_SIZE -> DisplaySizeStep(
-                onNext = { step = Step.SETUP_CHOICE },
+                onNext = { step = Step.DESIGN },
                 onBack = { step = Step.WELCOME },
+            )
+            Step.DESIGN -> DesignStep(
+                onNext = { step = Step.SETUP_CHOICE },
+                onBack = { step = Step.DISPLAY_SIZE },
             )
             Step.DISCLAIMER -> WizardFrame(
                 step = WizardStep.DISPLAY,
@@ -155,7 +159,7 @@ fun Onboarding(firstRun: Boolean, onDone: (Long?) -> Unit, onCancel: () -> Unit,
                     step = WizardStep.PROFILE,
                     title = stringResource(R.string.setup_set_up_owntv),
                     sub = stringResource(R.string.setup_setup_choice_description),
-                    back = WizardAction(stringResource(R.string.common_back), { step = Step.DISPLAY_SIZE }),
+                    back = WizardAction(stringResource(R.string.common_back), { step = Step.DESIGN }),
                     next = null,
                 ) {
                     WizardCards(

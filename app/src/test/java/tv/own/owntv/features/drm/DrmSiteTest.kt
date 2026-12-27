@@ -86,7 +86,8 @@ class DrmSiteTest {
     @Test fun `a signature that is not ours or a text changed after it is refused before any file`() {
         publish(DRM_PAGE + 1, signed(DRM_PAGE + 1, by = pair()))
         assertNull(look(store()))
-        publish(DRM_PAGE + 1, signed(DRM_PAGE + 1).replace("\\\"page\\\":${DRM_PAGE + 1}", "\\\"page\\\":${DRM_PAGE + 2}"))
+        val raised = "\\\"page\\\":${DRM_PAGE + 2}"
+        publish(DRM_PAGE + 1, signed(DRM_PAGE + 1).replace("\\\"page\\\":${DRM_PAGE + 1}", raised))
         assertNull(look(store()))
         publish(DRM_PAGE + 1, signed(DRM_PAGE + 1, what = "tv"))
         assertNull(look(store()))

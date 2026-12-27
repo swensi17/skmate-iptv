@@ -1288,6 +1288,7 @@
     </plurals>
     <string name="settings_design">界面设计</string>
     <string name="settings_design_description">频道和播放器的外观，可随时更改。</string>
+    <string name="settings_design_question">您想要哪种设计？</string>
     <string name="settings_design_skmate">标准版</string>
     <string name="settings_design_drm">Lite 版</string>
     <string name="settings_design_skmate_description">全部栏目、迷你播放器和频道卡片</string>

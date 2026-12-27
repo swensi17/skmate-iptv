@@ -1288,6 +1288,7 @@
     </plurals>
     <string name="settings_design">디자인</string>
     <string name="settings_design_description">채널과 플레이어의 모양입니다. 언제든지 바꿀 수 있습니다.</string>
+    <string name="settings_design_question">어떤 디자인을 원하시나요?</string>
     <string name="settings_design_skmate">일반 버전</string>
     <string name="settings_design_drm">Lite 버전</string>
     <string name="settings_design_skmate_description">모든 섹션, 미니 플레이어, 채널 카드</string>

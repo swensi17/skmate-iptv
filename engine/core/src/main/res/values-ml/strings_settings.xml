@@ -1315,6 +1315,7 @@
     </plurals>
     <string name="settings_design">ഡിസൈൻ</string>
     <string name="settings_design_description">ചാനലുകളുടെയും പ്ലെയറിന്റെയും രൂപം. എപ്പോൾ വേണമെങ്കിലും മാറ്റാം.</string>
+    <string name="settings_design_question">ഏത് ഡിസൈൻ വേണം?</string>
     <string name="settings_design_skmate">സാധാരണ പതിപ്പ്</string>
     <string name="settings_design_drm">Lite പതിപ്പ്</string>
     <string name="settings_design_skmate_description">എല്ലാ വിഭാഗങ്ങളും മിനി പ്ലെയറും ചാനൽ കാർഡുകളും</string>
