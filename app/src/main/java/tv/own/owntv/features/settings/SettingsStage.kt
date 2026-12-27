@@ -546,9 +546,8 @@ fun SettingsSheet(
         )
         val slide = Modifier.slidOverEnd { panelIn.value }
         Box(Modifier.align(Alignment.CenterEnd).then(slide).sheetEdge()) {
-            // Always the dark grey sheet, whatever the app's theme, with SkMate blue for switches.
+            // The sheet in the app's own theme, with the live colour for its switches.
             CompositionLocalProvider(
-                tv.own.owntv.ui.theme.LocalStagePalette provides tv.own.owntv.ui.theme.LocalStagePalette.current,
                 tv.own.owntv.ui.theme.LocalStageAccentOverride provides tv.own.owntv.ui.theme.sheetAccent,
                 tv.own.owntv.ui.theme.LocalInSettingsSheet provides true,
             ) {
