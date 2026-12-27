@@ -125,7 +125,9 @@ private fun RemoteWindow(
 @Suppress("FunctionNaming")
 @Composable
 private fun WindowButton(label: Int, onClick: () -> Unit, modifier: Modifier = Modifier) =
-    StageButton(stringResource(label), onClick = onClick, height = BUTTON_H.mpx, textSize = BUTTON_TEXT, modifier = modifier)
+    StageButton(
+        stringResource(label), onClick = onClick, height = BUTTON_H.mpx, textSize = BUTTON_TEXT, modifier = modifier,
+    )
 
 /** The QR of the way through the internet, beside it the digits and the time they still live, or why there is none. */
 @Suppress("FunctionNaming")
@@ -162,7 +164,8 @@ private fun RelayCode(code: PhoneRelay.Code?) {
     Text(
         code?.code ?: LOADING_DIGITS, style = stageText(REMOTE_PIN_TEXT, PIN_WEIGHT, 0.18.em),
         color = if (code == null) StageColors.Muted else stageAccent.accent,
-        maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 12.mpx),
+        maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        modifier = Modifier.padding(top = 12.mpx),
     )
     if (untilMs != null) {
         Text(
