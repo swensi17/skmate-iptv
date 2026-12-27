@@ -5,7 +5,7 @@
     <string name="setup_from_device">Ze zařízení</string>
     <string name="setup_from_phone">Vzdáleně</string>
     <string name="setup_send_from_phone">Odeslat z jiného zařízení</string>
-    <string name="setup_phone_background_description">Na libovolném zařízení s prohlížečem ve stejné Wi-Fi — telefonu, počítači nebo jiné televizi — naskenujte QR (nebo otevřete adresu), zadejte tento PIN a pošlete fotku. Hned se z ní stane pozadí.</string>
+    <string name="setup_phone_background_description">Na libovolném zařízení s prohlížečem ve stejné Wi-Fi — telefonu, počítači nebo jiné televizi — naskenujte QR (nebo otevřete adresu a zadejte PIN) a pošlete fotku. Hned se z ní stane pozadí.</string>
     <string name="setup_opening_server">Spouštění serveru…</string>
     <string name="setup_enter_pin_browser">Zadejte tento PIN v prohlížeči</string>
     <string name="setup_open_url">Nebo otevřete tuto adresu URL</string>
@@ -282,4 +282,17 @@
     <string name="storage_allow_files">Povolit přístup k souborům</string>
     <string name="sync_error_rate_limited">Na tento server jde příliš mnoho požadavků. Žádá o pokus později.</string>
     <string name="setup_error_secure">Zabezpečené spojení se serverem se nezdařilo. Zkontrolujte datum a čas na tomto zařízení</string>
+    <string name="remote_lan_scan">Připojte telefon ke stejné Wi-Fi jako toto zařízení a naskenujte kód. Internet není potřeba.</string>
+    <string name="remote_lan_by_hand">Nemáte fotoaparát? Otevřete <xliff:g id="address">%1$s</xliff:g> a zadejte PIN <xliff:g id="pin">%2$s</xliff:g></string>
+    <string name="remote_lan_expired">Platnost kódu vypršela. Vezměte si nový.</string>
+    <string name="remote_other_network">Telefon v jiné síti</string>
+    <string name="remote_same_network">Telefon ve stejné síti</string>
+    <string name="remote_no_service">Služba SkMate neodpovídá. Připojte telefon ke stejné Wi-Fi jako toto zařízení, nebo přidejte playlist ručně.</string>
+    <string name="remote_no_home_network">Toto zařízení není v síti Wi-Fi ani v kabelové síti, kam se telefon dostane</string>
+    <string name="companion_phone_unreachable">Televize není dostupná. Telefon musí být ve stejné Wi-Fi jako televize, ne v síti pro hosty. Pokud telefon používá VPN, vypněte ji.</string>
+    <string name="companion_window_over">Okno na televizi se zavřelo nebo se kód změnil. Naskenujte kód na televizi znovu.</string>
+    <string name="companion_pin_blocked">Příliš mnoho chybných PINů. Naskenujte QR kód nebo si na televizi vezměte nový.</string>
+    <string name="companion_open_by_pin">Stránka otevřená PINem je chráněná hůř než přes QR kód. Odesílejte údaje jen ve vlastní domácí síti.</string>
+    <string name="companion_file_too_large">Soubor je příliš velký.</string>
+    <string name="companion_saved_source_next">Zkontrolujte údaje na televizi a spusťte import ovladačem.</string>
 </resources>

@@ -11,7 +11,7 @@
     <!-- Translators: Screen title for the remote-background dialog shown on the TV when sending a background image from another device. -->
     <string name="setup_send_from_phone">Send from another device</string>
     <!-- Translators: Description in the remote-background dialog explaining how to send an image from another device. -->
-    <string name="setup_phone_background_description">On any device with a browser on the same Wi-Fi — a phone, a computer or another TV — scan the QR (or open the URL), enter this PIN and send a photo. It becomes the background instantly.</string>
+    <string name="setup_phone_background_description">On any device with a browser on the same Wi-Fi — a phone, a computer or another TV — scan the QR, or open the address and enter the PIN; then send a photo. It becomes the background instantly.</string>
     <!-- Translators: Loading status shown while the companion HTTP server is starting. -->
     <string name="setup_opening_server">Opening server\u2026</string>
     <!-- Translators: Instruction above the PIN display on the TV screen, telling the user to enter it in the browser on the remote device. -->
@@ -597,4 +597,17 @@
     <string name="setup_error_secure">The secure connection to the server failed. Check the date and time on this device</string>
     <string name="setup_m3u_content">What is in it</string>
     <string name="setup_m3u_content_desc">Auto sorts by file type and group: channels, movies, series</string>
+    <string name="remote_lan_scan">Connect the phone to the same Wi-Fi as this device and scan the code. No internet needed.</string>
+    <string name="remote_lan_by_hand">No camera? Open <xliff:g id="address">%1$s</xliff:g> and enter PIN <xliff:g id="pin">%2$s</xliff:g></string>
+    <string name="remote_lan_expired">This code has expired. Take a new one.</string>
+    <string name="remote_other_network">Phone on another network</string>
+    <string name="remote_same_network">Phone on the same network</string>
+    <string name="remote_no_service">The SkMate service does not answer. Connect the phone to the same Wi-Fi as this device, or add the playlist by hand.</string>
+    <string name="remote_no_home_network">This device is not on a Wi-Fi or wired network that a phone could join</string>
+    <string name="companion_phone_unreachable">Could not reach the TV. The phone must be on the same Wi-Fi as the TV, not on a guest network. If the phone uses a VPN, turn it off.</string>
+    <string name="companion_window_over">The window on the TV was closed or its code has changed. Scan the code on the TV again.</string>
+    <string name="companion_pin_blocked">Too many wrong PINs. Scan the QR code, or take a new code on the TV.</string>
+    <string name="companion_open_by_pin">A page opened by PIN is less protected than one opened by the QR code. Send only while on your own home network.</string>
+    <string name="companion_file_too_large">The file is too large.</string>
+    <string name="companion_saved_source_next">Check the details on the TV and press Start import with the remote.</string>
 </resources>
