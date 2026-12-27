@@ -1202,6 +1202,7 @@ fun OwnTVShell(
     }
 
     var lastBackAt by remember { mutableLongStateOf(0L) }
+    val returnedByBack = remember { ReturnedByBack(ExitBackWindowMs) }
     val context = androidx.compose.ui.platform.LocalContext.current
     val pressBackAgain = androidx.compose.ui.res.stringResource(R.string.shell_press_back_again)
         fun closeMenuToContent() {
@@ -1295,7 +1296,12 @@ fun OwnTVShell(
             TvBoxNav -> {
                 val now = android.os.SystemClock.uptimeMillis()
                 if (now - lastBackAt < ExitBackWindowMs) context.findActivity()?.finish()
-                else {
+                // Back to what was on: the channel, or its archive at the same minute. Another Back right after it
+                // closes the app, as from the list.
+                else if (liveVm.returnChannel()?.let(liveVm::opensHere) == true && backToWatching()) {
+                    returnedByBack.returned(now)
+                    tv.own.owntv.ui.components.TvNotices.show(pressBackAgain, null, ExitBackWindowMs)
+                } else {
                     lastBackAt = now
                     // The cursor goes to the channel that was on, wherever it had wandered: OK opens it again.
                     val back = liveVm.returnChannel().takeIf { playerMode == PlayerMode.NONE }
@@ -1355,6 +1361,11 @@ fun OwnTVShell(
                     // A key pressed on the rail is the user using it, however focus got there.
                     if (railHasFocus) railFocused = true
                 }
+                val down = e.type == KeyEventType.KeyDown
+                val closes = returnedByBack.takes(e.key == Key.Back, down, android.os.SystemClock.uptimeMillis()) {
+                    context.findActivity()?.finish()
+                }
+                if (closes) return@onPreviewKeyEvent true
                 val leaves = tv.own.owntv.player.secondBackLeaves(e, playerMode == PlayerMode.FULLSCREEN) {
                     if (showChannelList || showHistoryList || showGuideOverlay) exitPlayerNow() else exitPlayer()
                 }
