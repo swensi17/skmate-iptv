@@ -277,7 +277,7 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .src-go > svg { flex: none; margin-right: 12px; }
 .src-go > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .src-go.off { background: rgba(var(--st-ink-rgb), 0.08); color: var(--st-dim); cursor: default; }
-.src-go:focus { background: var(--st-blue); color: #ffffff; }
+.src-go:focus { background: var(--st-blue); color: var(--st-on-blue); }
 /* One colour window for the accent and the focus highlight (ColorWindow.tsx, Android ColorPickerPopup): solid. */
 .cw-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
   background: var(--st-scrim); animation: st-fade-in var(--st-popup-ms) linear both; }
@@ -388,3 +388,5 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .set-trow.grab > .set-tarrow { color: #121212; }
 .set-trow > .set-choice { cursor: grab; }
 .set-trow { -webkit-user-select: none; user-select: none; }
+/* The accent's name is written in the accent itself; on the focused row in the row's ink. */
+.st-focusable:focus .set-hex, .srow:focus .set-hex { color: inherit !important; }

@@ -42,7 +42,7 @@
 .gd-ruler { position: absolute; left: 421.2px; top: 434px; width: 1249.2px; height: 40px; }
 .gd-mark { position: absolute; left: 0; top: 4px; font-size: 18px; font-weight: 700; line-height: 22px; color: var(--st-muted);
   font-variant-numeric: tabular-nums; white-space: nowrap; }
-.gd-chip { position: absolute; left: 0; top: 0; padding: 3px 9px; border-radius: 8px; background: var(--st-blue); color: #ffffff;
+.gd-chip { position: absolute; left: 0; top: 0; padding: 3px 9px; border-radius: 8px; background: var(--st-blue); color: var(--st-on-blue);
   font-size: 18px; font-weight: 800; line-height: 22px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .gd-nowline { position: absolute; left: 0; top: 472px; bottom: 0; width: 3px; border-radius: 1.5px; background: var(--st-blue);
   box-shadow: 0 0 14px var(--st-blue); pointer-events: none; z-index: 2; }
@@ -54,7 +54,7 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gd-logo { position: relative; flex: none; margin-right: 14px; }
 .gd-label .lrow-num { top: -6px; right: -12px; min-width: 34px; height: 28px; padding: 0 8px; border-radius: 14px; font-size: 18px; line-height: 28px; }
-.gd-label.sel .lrow-num { background: var(--st-blue); box-shadow: none; }
+.gd-label.sel .lrow-num { background: var(--st-blue); color: var(--st-on-blue); box-shadow: none; }
 .gd-plate { flex: none; width: 64px; height: 44px; margin-right: 0; border-radius: 10px; overflow: hidden; background: var(--st-control);
   display: flex; align-items: center; justify-content: center; color: var(--st-dim); }
 .gd-plate img { width: 100%; height: 100%; object-fit: contain; }

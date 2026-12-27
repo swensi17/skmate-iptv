@@ -1,9 +1,16 @@
 import { applyMotion, setChNavConfig, setStageZoom, type MotionSetting } from "@skmate/ui";
 import { OLD_TV } from "../platform/oldTv";
+import { contrast, inkOn, legible } from "./contrast";
 import { applyLook, fontStack, setVar } from "./look";
 
 /** "black": the dark look on a full black ground (OLED screens). */
-export type ThemeSetting = "system" | "dark" | "light" | "black";
+export type ThemeSetting = "system" | "dark" | "light" | "black" | Tone;
+/** The colour themes (#5554): the dark look on a coloured ground, its own accent until the viewer picks one. The same on Android and in Lite. */
+export type Tone = "midnight" | "violet" | "forest" | "coffee";
+export const TONES: ReadonlyArray<{ id: Tone; name: string; accent: string }> = [
+  { id: "midnight", name: "Midnight", accent: "#6FB0FF" }, { id: "violet", name: "Violet", accent: "#CBBEFF" },
+  { id: "forest", name: "Forest", accent: "#6FDB94" }, { id: "coffee", name: "Coffee", accent: "#FFB95C" },
+];
 export type EngineSetting = "auto" | "native" | "hls" | "mpegts" | "avplay";
 export type AspectSetting = "fit" | "fill" | "cover";
 /** Seconds of video the web player keeps buffered: the live delay presets (10 / 30 / 60) or a custom 1–60. */
@@ -341,9 +348,9 @@ export const ACCENTS: Record<Settings["accent"], { dark: string; light: string }
 };
 
 /** The accent drawn now: a custom hex, a preset for the theme, or null for INK (the theme's own). */
-export function accentColor(s: Pick<Settings, "accent" | "accentHex">, dark: boolean): string | null {
+export function accentColor(s: Pick<Settings, "accent" | "accentHex"> & { theme?: ThemeSetting }, dark: boolean): string | null {
   if (/^#[0-9a-fA-F]{6}$/.test(s.accentHex)) return s.accentHex.toUpperCase();
-  if (s.accent === "ink") return null;
+  if (s.accent === "ink") return TONES.find((x) => x.id === s.theme)?.accent ?? null;
   return ACCENTS[s.accent][dark ? "dark" : "light"];
 }
 
@@ -460,7 +467,7 @@ export function save(s: Settings): void {
 
 /** The theme that is actually drawn: "system" follows the TV. */
 export function resolveTheme(theme: ThemeSetting, systemDark: boolean): "dark" | "light" {
-  return theme === "system" ? (systemDark ? "dark" : "light") : theme === "black" ? "dark" : theme;
+  return theme === "system" ? (systemDark ? "dark" : "light") : theme === "light" ? "light" : "dark";
 }
 
 /**
@@ -483,6 +490,8 @@ export function applyTheme(theme: ThemeSetting, root: HTMLElement = document.doc
   if (root.getAttribute("data-theme") !== next) root.setAttribute("data-theme", next);
   // The black theme is the dark one (every dark rule holds) with its grounds turned black (tokens.css [data-black]).
   if ((theme === "black") !== root.hasAttribute("data-black")) { if (theme === "black") root.setAttribute("data-black", ""); else root.removeAttribute("data-black"); }
+  const tone = TONES.some((x) => x.id === theme) ? theme : null;
+  if (root.getAttribute("data-tone") !== tone) { if (tone) root.setAttribute("data-tone", tone); else root.removeAttribute("data-tone"); }
 }
 
 export function applyAll(s: Settings, throttled: boolean): void {
@@ -519,23 +528,21 @@ export function applyAll(s: Settings, throttled: boolean): void {
   // On a dark chosen colour the text on the plate turns white (ui.css [data-plate="dark"]): whichever reads better.
   if (!OLD_TV && /^#[0-9a-fA-F]{6}$/.test(s.focusColor) && plateWantsLightText(s.focusColor)) root.setAttribute("data-plate", "dark");
   else root.removeAttribute("data-plate");
+  // What is drawn in the marks' colour, and the quiet words, on the focused row and on plates of that colour.
+  const plate = /^#[0-9a-fA-F]{6}$/.test(s.focusColor) ? s.focusColor : PLATE, onPlate = legible(hue ?? BLUE, plate);
+  setVar(root, "--st-on-blue", hue ? inkOn(hue) : null);
+  setVar(root, "--st-plate-blue", onPlate);
+  setVar(root, "--st-on-plate-blue", inkOn(onPlate));
+  setVar(root, "--st-plate-muted", legible("#474645", plate));
+  setVar(root, "--st-plate-dim", legible("#5C5C5B", plate));
 }
 
-/** WCAG relative luminance of a #rrggbb colour. */
-function luminance(hex: string): number {
-  const ch = (i: number) => {
-    const v = parseInt(hex.slice(i, i + 2), 16) / 255;
-    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-  };
-  return 0.2126 * ch(1) + 0.7152 * ch(3) + 0.0722 * ch(5);
-}
+/** SkMate's blue, and the darkest of the focus plates drawn while no colour is chosen (white in the lists, a light grey elsewhere). */
+const BLUE = "#0086FC", PLATE = "#E0E2E4";
 
 /** Whether white text reads better than the near-black one (#121212) on a plate of [hex]. */
 export function plateWantsLightText(hex: string): boolean {
-  const l = luminance(hex);
-  const onWhite = 1.05 / (l + 0.05);
-  const onDark = (l + 0.05) / (luminance("#121212") + 0.05);
-  return onWhite > onDark;
+  return contrast("#FFFFFF", hex) > contrast("#121212", hex);
 }
 
 /**

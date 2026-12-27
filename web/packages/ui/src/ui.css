@@ -83,23 +83,25 @@
   outline: none;
   /* The light palette on the plate (StageSurface: LocalStagePalette provides Light). */
   --st-text: #121212;
-  --st-muted: #474645;
-  --st-dim: #7e7e7d;
+  --st-muted: var(--st-plate-muted);
+  --st-dim: var(--st-plate-dim);
   --st-item: #343433;
   --st-menu-item: #343433;
-  --st-tag-text: #474645;
-  --st-body: #474645;
-  --st-fx-line: #343433;
+  --st-tag-text: var(--st-plate-muted);
+  --st-body: var(--st-plate-muted);
+  --st-fx-line: var(--st-plate-muted);
   --st-ink-rgb: 18, 18, 18;
   --st-control: rgba(18, 18, 18, 0.06);
   --st-segment-on: #ffffff;
   --st-knob-off: #ffffff;
   --st-danger: #ff2b3a;
   /* A pale accent (the dark theme's cream) vanishes on the plate: the brand blue reads on it. */
-  --st-accent: var(--st-accent-on-plate, var(--st-blue));
+  --st-accent: var(--st-accent-on-plate, var(--st-plate-blue));
   --st-on-accent: #121212;
   color: var(--st-text);
 }
+/* The marks' colour as it reads on the plate, for all that is drawn in it inside a focused row. */
+.st-focusable:focus > *, .st-focusable.st-lit > *, .st-row:focus > *, [data-focus]:focus > * { --st-blue: var(--st-plate-blue); --st-on-blue: var(--st-on-plate-blue); }
 :root[data-theme="light"] { --st-accent-on-plate: #121212; }
 
 /* Every Stage control is a plain button underneath: reset what the browser adds. */
@@ -391,14 +393,14 @@ label.st-field { cursor: text; }
 .st-search:focus, .st-search:focus-within, .st-search.st-lit { background: #e0e2e4; }
 .st-search:focus > svg, .st-search:focus-within > svg, .st-search.st-lit > svg { color: #121212; }
 .st-search:focus-within .st-search-input, .st-search.st-lit .st-search-input { color: #121212; caret-color: #121212; }
-.st-search:focus-within .st-search-input::placeholder, .st-search.st-lit .st-search-input::placeholder { color: rgba(18, 18, 18, 0.6); }
+.st-search:focus-within .st-search-input::placeholder, .st-search.st-lit .st-search-input::placeholder { color: var(--st-plate-muted); }
 
 /* ===== Badges and bars ===== */
 .st-tag { display: inline-block; padding: 3px 7px; border-radius: var(--st-r-tag); background: rgba(var(--st-ink-rgb), 0.08);
   font-size: 16px; font-weight: 800; letter-spacing: 0.05em; line-height: normal; color: var(--st-tag-text); white-space: nowrap; }
 .st-tag.tint { background: none; color: var(--tag-color, var(--st-tag-text)); box-shadow: inset 0 0 0 1.5px var(--tag-color, var(--st-tag-text)); }
 /* The archive (LiveStage.kt ArchiveCornerTag): blue, white text, its top and right edges on the row's own. */
-.st-archive { display: inline-block; padding: 4px 12px; border-radius: 0 4px 0 10px; background: var(--st-blue); color: #ffffff;
+.st-archive { display: inline-block; padding: 4px 12px; border-radius: 0 4px 0 10px; background: var(--st-blue); color: var(--st-on-blue);
   font-size: 16px; font-weight: 600; line-height: normal; white-space: nowrap; }
 .st-archive.corner { position: absolute; top: 0; right: 0; }
 .st-progress { position: relative; display: block; height: 6px; border-radius: 3px; overflow: hidden; background: rgba(var(--st-ink-rgb), 0.12); }
@@ -519,7 +521,7 @@ html { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
 .mini-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: #fff; }
 .home-3col.guide-on .lrow:focus .mini-bar, .tp-guide-on .tp-row:focus .mini-bar { background: rgba(18, 18, 18, .16); }
 .home-3col.guide-on .lrow:focus .mini-bar i, .tp-guide-on .tp-row:focus .mini-bar i { background: #121212; }
-.home-3col.guide-on .lrow:focus .mini-num, .tp-guide-on .tp-row:focus .mini-num { color: rgba(18, 18, 18, .62); }
+.home-3col.guide-on .lrow:focus .mini-num, .tp-guide-on .tp-row:focus .mini-num { color: var(--st-plate-muted); }
 /* A coloured accent: the grey or white focus plate gets a 3px ring in it, so the choice shows everywhere. */
 :root[data-hue] .st-row:focus, :root[data-hue] .st-tool:focus, :root[data-hue] .st-setting:focus, :root[data-hue] .st-sheet-item:focus, :root[data-hue] .st-menu-item:focus, :root[data-hue] .row:focus, :root[data-hue] .btn:focus, :root[data-hue] .gd-cell:focus, :root[data-hue] .gs-row:focus { outline: 3px solid var(--st-blue); outline-offset: -3px; }
 /* AroundPoster: the description flows round the poster, then under it (all places with a poster). */
@@ -561,7 +563,7 @@ button.card-stop:focus { background: rgba(255, 255, 255, .10); box-shadow: inset
 .st-menu-list > .st-menu-item:last-child::after, .st-menu > .st-menu-item:last-child::after { display: none; }
 
 /* The LIVE tag of what is on now, one look everywhere (Android LiveTag). No outline in the row's colour. */
-.live-tag { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; background: #E5484D; color: #fff;
+.live-tag { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; background: #D13438; color: #fff;
   font-size: 18px; font-weight: 800; letter-spacing: 0.08em; line-height: 1.2; white-space: nowrap; box-shadow: none; }
 .live-tag > i { width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #fff; flex: none; }
 .live-tag.sm { font-size: 16px; }
@@ -581,5 +583,5 @@ button.card-stop:focus { background: rgba(255, 255, 255, .10); box-shadow: inset
   --st-text: #fff; --st-muted: rgba(255, 255, 255, .82); --st-dim: rgba(255, 255, 255, .66); --st-item: #fff; --st-menu-item: #fff;
   --st-tag-text: rgba(255, 255, 255, .82); --st-body: rgba(255, 255, 255, .82); --st-fx-line: rgba(255, 255, 255, .82);
 }
-:root[data-plate="dark"] .st-focusable:focus *:not([class*="tag"]):not([class*="archive"]):not([class*="live"]),
-:root[data-plate="dark"] [data-focus]:focus *:not([class*="tag"]):not([class*="archive"]):not([class*="live"]) { color: inherit; }
+:root[data-plate="dark"] .st-focusable:focus *:not([class*="tag"]):not([class*="archive"]):not([class*="live"]):not([class="lrow-num"]),
+:root[data-plate="dark"] [data-focus]:focus *:not([class*="tag"]):not([class*="archive"]):not([class*="live"]):not([class="lrow-num"]) { color: inherit; }

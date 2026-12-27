@@ -57,7 +57,7 @@
 .ss-field > span { flex: 1 1 0%; min-width: 0; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ss-ph { font-weight: 400; color: var(--st-dim); }
 .ss-q { font-weight: 500; color: var(--st-text); }
-.ss-field:focus .ss-ph, .ss-field.st-lit .ss-ph { color: rgba(18, 18, 18, 0.6); }
+.ss-field:focus .ss-ph, .ss-field.st-lit .ss-ph { color: var(--st-plate-muted); }
 .ss-field:focus .ss-q, .ss-field.st-lit .ss-q { color: #121212; }
 
 /* ===== Films and series ===== */
