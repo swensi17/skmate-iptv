@@ -1067,6 +1067,10 @@
     <!-- Translators: Stands after the version number: the phone interface is an early (alpha) release. -->
     <string name="mobile_alpha">alpha</string>
     <!-- Translators: A page of the phone settings: which TV guides are used. -->
+    <string name="touch_question">Do you use your finger?</string>
+    <string name="touch_question_line">The app looks like it does on a TV. For touch there is a layout with large buttons and swipes. You can change this in Settings.</string>
+    <string name="touch_question_finger">For touch</string>
+    <string name="touch_question_remote">Keep it for the remote</string>
     <string name="mobile_guide">TV Guide</string>
     <!-- Translators: A switch: the TV guide that came with the playlist. -->
     <string name="mobile_guide_playlist">Guide from the playlist</string>

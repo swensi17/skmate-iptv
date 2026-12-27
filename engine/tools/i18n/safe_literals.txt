@@ -7419,7 +7419,7 @@
 1	preference-key	player-core/src/main/java/tv/own/owntv/player/LivePlayerChoice.kt	live_player_channel
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	\0
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	$channels.0
-1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${(if (onExo) exoBackend?.frameFacts() else VideoLayoutListener.last) ?: "buffer ?"},
+1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${(if (onExo) exoBackend?.frameFacts() else layoutListener.last) ?: "buffer ?"},
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${channels - 1}.1
 2	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${h}p
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${it.toInt()} FPS

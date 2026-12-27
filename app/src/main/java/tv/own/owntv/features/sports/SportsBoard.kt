@@ -1,6 +1,7 @@
 package tv.own.owntv.features.sports
 
 import tv.own.owntv.ui.stage.ListGrid
+import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.stage.roomFor
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateIntAsState
@@ -176,7 +177,7 @@ internal fun SportsBoard(
                 columns = GridCells.Fixed(2),
                 state = memory.grid,
                 modifier = Modifier.weight(1f).fillMaxWidth().focusGroup(),
-                contentPadding = PaddingValues(start = side, end = side, top = 14.mpx, bottom = 110.mpx),
+                contentPadding = PaddingValues(start = side, end = side, top = 14.mpx, bottom = ListFoot),
                 horizontalArrangement = Arrangement.spacedBy(20.mpx),
                 verticalArrangement = Arrangement.spacedBy(10.mpx),
             ) {

@@ -3,7 +3,7 @@ import subprocess,re,sys,time,glob,os,json
 import xml.etree.ElementTree as ET
 from PIL import Image
 kind,lang,theme,part=sys.argv[1:5]; FONT=float(sys.argv[5]) if len(sys.argv)>5 else 1.0; OLD=len(sys.argv)>6 and bool(sys.argv[6])
-SIZE={'small':('720x1280','320'),'normal':('1080x2340','420'),'tablet':('1600x2560','320'),'plain':('1080x1920','420'),'wide':('1080x2400','480')}[kind]
+SIZE={'small':('720x1280','320'),'normal':('1080x2340','420'),'tablet':('1600x2560','320'),'plain':('1080x1920','420'),'wide':('1080x2400','480'),'car600':('600x1024','160'),'car720':('720x1280','213'),'carlow':('720x1920','240'),'carbig':('1200x2000','240')}[kind]
 os.makedirs('out',exist_ok=True); n=0; P='uz.skmate.iptv'; notes=[]
 def sh(c,t=60):
     try: return subprocess.run(['adb','shell',c],capture_output=True,timeout=t).stdout.decode('utf8','replace')
@@ -1007,11 +1007,89 @@ def strip():
                 else: print('кнопка не нажалась',flush=True)
                 key(4); time.sleep(3); shot('y-mini',False); turn(1); time.sleep(4); print('мини на боку',size(),flush=True); turn(0)
             [key(4) for _ in range(1) if not has('@search_channels')]; tap('@content_close',2,must=False)
+    ramafilm()
+def ramafilm():
+    [key(4) for _ in range(4) if not has('@common_nav_movies')]
     tap('@common_nav_movies',4); chip('Рама'); tap('Рама фильм',4); tap('@content_play',10); turn(1); time.sleep(4); frame('фильм поворот','fit_screen')
     for m in ZOOMS[1:]+ZOOMS[:1]:
         if zoom(m): frame('фильм',m)
     shot('y-film',False); turn(0); print('ИТОГ кадров',Y[0],'не сошлось',Y[1],flush=True); alive('strip')
-X={'Y':strip,'B':bottoms,'H':themes,'G':guides_,'P':livechoice,'K':keys,'D':dead,'T':tvtouch,'R':filmsspeed,'o':chosen,'w':nonet,'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
+def fields1080():
+    """1080i на системном плеере: картинка не пропадает; затем фильм во всех режимах."""
+    if len(sys.argv)>7: gestural()
+    sh('am force-stop '+P); pick_player('SYSTEM'); launch(); time.sleep(12); chip('Рама')
+    for ch in ('Рама 1080i','Рама 1080')*3:
+        tap(ch,9); turn(1); time.sleep(3); q=''
+        for _ in range(20): q+='+' if bands()[2] else '-'
+        print('ПОДРЯД',ch,q,flush=True); note('картинка не пропадает: '+ch,'-' not in q,q); turn(0); time.sleep(2); [key(4) for _ in range(1) if not has('@search_channels')]; tap('@content_close',2,must=False)
+    ramafilm()
+def car():
+    """Магнитола: батареи нет, экран лёжа, касания есть. Вопрос при первом касании, кнопки для пальца, обратно к пульту."""
+    turn(1); w,h=size(); d=D
+    def fresh_(mode=None):
+        sh('am force-stop '+P); sh('rm -f /data/data/'+P+'/shared_prefs/device_mode.xml'); sh('dumpsys battery set present 0'); turn(1); launch(); time.sleep(16)
+        t=[x for x in rowsof() if x[0]=='Больше не напоминать']
+        if t and mode: b=t[0][1]; at((b[0]+b[2])/2,(b[1]+b[3])/2,3)
+    def txt(): return [x[0] for x in nodes() if x[0]]
+    def on(name): return [x[2] for x in nodes() if name in (x[0],x[1])]
+    def hit(name,wait=3,k=0):
+        b=on(name)
+        if not b: note('есть на экране: '+name,False,' | '.join(txt())[:160]); return False
+        b=b[k]; at((b[0]+b[2])/2,(b[1]+b[3])/2,wait); return True
+    Q='Управляете пальцем?'; R3=('Меню','Назад','Настройки')
+    def strip_(): return all(on(x) for x in R3)
+    def rail(): return bool(on('SkMate IPTV'))
+    fresh_(); print('экран',size(),'батарея',[l.strip() for l in sh('dumpsys battery').splitlines() if 'present' in l]); shot('c-start',False)
+    note('магнитола: вид для пульта',bool(on('Ваши каналы')),' | '.join(txt())[:120]); note('без касания вопроса нет',not on(Q)); note('без касания кнопок нет',not strip_())
+    key(20,20,21); time.sleep(1); shot('c-remote',False); note('с пульта вопроса и кнопок нет',not on(Q) and not strip_()); key(4); time.sleep(2)
+    at(w*.3,h*.55,3); shot('c-question',False); note('первое касание спрашивает',bool(on(Q)),' | '.join(txt())[:160]); note('касание не открыло канал',bool(on(Q)))
+    for x in ('Удобно пальцем','Оставить для пульта'): b=(on(x) or [[0,0,0,0]])[0]; print('кнопка',x,b,flush=True)
+    hit('Оставить для пульта',4); note('вопрос закрыт',not on(Q)); shot('c-strip',False); note('после касания есть кнопки',strip_(),' | '.join(txt())[:160])
+    for x in R3:
+        b=(on(x) or [[0,0,0,0]])[0]; print('подпись',x,b,flush=True)
+    note('кнопки не у края',min(((on(x) or [[0]])[0][0] for x in R3))>=6*d)
+    hit('Меню'); shot('c-menu',False); note('«Меню» открывает меню',rail()); hit('Меню'); note('«Меню» ещё раз закрывает',not rail()); 
+    swipe(.3,.5,.6,.5,300); time.sleep(2); shot('c-groups',False); g=txt(); note('свайп вправо открывает группы','Спорт' in ' '.join(g),' | '.join(g)[:200])
+    hit('Назад'); g=txt(); shot('c-groups-back',False); note('«Назад» закрывает группы','Спорт' not in ' '.join(g),' | '.join(g)[:160])
+    swipe(.3,.5,.6,.5,300); time.sleep(2); swipe(.6,.5,.3,.5,300); time.sleep(2); note('свайп влево закрывает группы','Спорт' not in ' '.join(txt()))
+    swipe(.3,.5,.6,.5,300); time.sleep(2); sp=[x for x in nodes() if 'Спорт' in x[0]]
+    if sp: b=sp[0][2]; at((b[0]+b[2])/2,(b[1]+b[3])/2,4); shot('c-sport',False); print('группа',txt()[:20],flush=True)
+    hit('Назад'); hit('Настройки',4); shot('c-settings',False); T0=txt(); note('«Настройки» открывает настройки','Плейлисты' in T0,' | '.join(T0)[:200])
+    done=set()
+    for q in range(30):
+        vis=[x for x in rowsof() if x[0] not in done and x[0] not in R3 and x[1][0]>w*.45 and x[1][3]-x[1][1]>8*d]
+        if not vis:
+            swipe(.85,.8,.85,.45,900); vis=[x for x in rowsof() if x[0] not in done and x[0] not in R3 and x[1][0]>w*.45 and x[1][3]-x[1][1]>8*d]
+            if not vis: break
+        l,b=vis[0]; done.add(l); was=txt(); at((b[0]+b[2])/2,(b[1]+b[3])/2,2.5); now=txt()
+        if not front(): notes.append('ушло из приложения: '+l); launch(); time.sleep(6); hit('Настройки'); continue
+        ch=len(set(now)^set(was)); ok=strip_(); print('СТРАНИЦА',l[:30],'изменилось',ch,'кнопки' if ok else 'без кнопок',flush=True)
+        if ch<3: continue
+        shot('c-p',False) if q<6 else None
+        if ok: hit('Назад',2)
+        else: key(4); time.sleep(1.5); print('   закрыто системной кнопкой',flush=True)
+        back_=txt(); note('назад из: '+l[:28],len(set(back_)&set(was))>=min(4,len(set(was))-1),' | '.join(back_)[:140])
+        if 'Плейлисты' not in back_ and not strip_(): key(4); time.sleep(1)
+        if not [x for x in back_ if x in T0[4:]]: hit('Настройки',3); (hit('Настройки',3) if 'Плейлисты' not in txt() else None)
+    if set(T0[4:])&set(txt()): hit('Настройки',3)
+    shot('c-closed',False); note('«Настройки» ещё раз закрывает',bool(on('Ваши каналы')),' | '.join(txt())[:160])
+    r=[x for x in nodes() if x[0].startswith(('Первый','Россия')) and x[2][0]<w*.5]
+    if r:
+        b=r[0][2]; X,Y_=(b[0]+b[2])/2,(b[1]+b[3])/2; sh(f'input swipe {int(X)} {int(Y_)} {int(X)} {int(Y_)} 900'); time.sleep(3); shot('c-long',False); m=txt(); note('долгое касание открывает меню канала',len(m)>3 and not strip_() or 'Добавить в избранное' in ' '.join(m) or 'збранн' in ' '.join(m),' | '.join(m)[:200]); key(4); time.sleep(2)
+        at(X,Y_,5); at(X,Y_,8); at(w*.5,h*.5,1.2); shot('c-full',False); f=strip_(); print('во весь экран',txt()[:20],flush=True); note('во весь экран после касания есть кнопки',f)
+        at(w*.5,h*.5,.5); hit('Назад',4); note('«Назад» возвращает к списку',bool(on('Ваши каналы'))); shot('c-list',False)
+        at(X,Y_,8); at(w*.5,h*.5,.8); hit('Настройки',4); shot('c-full-settings',False); note('настройки поверх канала','Плейлисты' in txt()); hit('Настройки',4); shot('c-full-settings-out',False); print('после',txt()[:12],flush=True)
+        [hit('Назад',3) for _ in range(1) if not on('Ваши каналы')]
+    key(20); time.sleep(1); shot('c-remote-again',False); note('после пульта кнопок нет',not strip_()); alive('car')
+    fresh_(1); sh('logcat -c'); note('после перезапуска вопрос снова (выбор стёрт)',bool(on(Q)) or not strip_())
+    if not on(Q): at(w*.3,h*.55,3)
+    hit('Удобно пальцем',6); shot('c-touch',False); note('выбран вид для пальца',has('@search_channels'),' | '.join(txt())[:160]); alive('touch view')
+    tap('@content_close',2,must=False); r=[x for x in nodes() if x[0].startswith(('Первый','Россия'))]
+    if r: b=r[0][2]; at((b[0]+b[2])/2,(b[1]+b[3])/2,9); shot('c-touch-play',False); print('плеер',size(),txt()[:14],flush=True)
+    corner(28,h-26*D if h/D<480 else h*.6,4); shot('c-touch-full',False); key(4); time.sleep(3); shot('c-touch-back',False); note('остались в приложении',front())
+    [key(4) for _ in range(2) if not has('@common_nav_settings')]; tap('@common_nav_settings',4); shot('c-touch-settings',False); swipe(.5,.8,.5,.3); shot('c-touch-settings2',False)
+    sh('am force-stop '+P); launch(); time.sleep(12); shot('c-touch-again',False); note('выбор запомнен',has('@common_nav_settings')); alive('car2')
+X={'C':car,'F':fields1080,'Y':strip,'B':bottoms,'H':themes,'G':guides_,'P':livechoice,'K':keys,'D':dead,'T':tvtouch,'R':filmsspeed,'o':chosen,'w':nonet,'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
 for f in ((closed,first,engine,fresh) if part=='l' else (closed,first,livechoice) if part=='P' else (first,X[part]) if part in X else (first,pageswipes) if part=='q' else (first,cards) if part=='n' else (first,backs2) if part=='m' else (first,backs) if part=='k' else (first,gest) if part=='g' else (first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
 open('out/vibr.txt','w').write(sh('dumpsys vibrator_manager') or sh('dumpsys vibrator'))
 crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); open('out/crash.txt','w').write(crash)

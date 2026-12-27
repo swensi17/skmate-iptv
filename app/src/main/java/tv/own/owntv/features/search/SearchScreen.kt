@@ -1,6 +1,8 @@
 package tv.own.owntv.features.search
 
 import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.ListFoot
+import tv.own.owntv.ui.stage.fittedRow
 import tv.own.owntv.ui.theme.headlineText
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.theme.stageTone
@@ -418,7 +420,7 @@ fun SearchScreen(
             ListColumn(
                 state = listState,
                 modifier = Modifier
-                    .padding(start = listX, top = if (searching) ResultsTop else 192.mpx, bottom = 80.mpx)
+                    .padding(start = listX, top = if (searching) ResultsTop else 192.mpx, bottom = ListFoot)
                     .width(listW)
                     .fillMaxHeight()
                     .onFocusChanged { listHasFocus = it.hasFocus }
@@ -865,7 +867,7 @@ private fun RecentSearches(
 /** A 56-high flat row: the logo of what the term found (or the history glyph) and the term. */
 @Composable
 private fun RecentRow(term: String, logoUrl: String?, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    StageSurface(onClick = onClick, radius = tv.own.owntv.ui.theme.StageRadii.Row, modifier = modifier.fillMaxWidth().height(56.mpx)) { focused ->
+    StageSurface(onClick = onClick, radius = tv.own.owntv.ui.theme.StageRadii.Row, modifier = modifier.fillMaxWidth().height(fittedRow(56.mpx))) { focused ->
         Row(
             Modifier.padding(horizontal = 12.mpx),
             horizontalArrangement = Arrangement.spacedBy(14.mpx),

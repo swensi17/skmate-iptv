@@ -50,6 +50,7 @@ import tv.own.owntv.ui.components.rowAt
 import tv.own.owntv.ui.components.rowKey
 import tv.own.owntv.ui.components.rowType
 import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.stage.ListGrid
 import tv.own.owntv.ui.stage.StagePoster
 import tv.own.owntv.ui.stage.StageSearchField
@@ -693,7 +694,6 @@ fun MoviesScreen(
                     } else {
                         // The 196 × 294 posters, 26 apart, as many across as fit; the grid grows downwards
                         // (a grid, not a single row). Glow room on every side.
-                        val glowRoom = 24.mpx
                         val rowW = screenW - fx(84) - fx(64)
                         val columns = ((rowW + 26.mpx) / (posterW + 26.mpx)).toInt().coerceAtLeast(1)
                         // A fixed gap under the toolbar that scrolling posters never enter; the grid's own
@@ -705,7 +705,7 @@ fun MoviesScreen(
                                 columns = GridCells.Fixed(columns),
                                 horizontalArrangement = Arrangement.spacedBy(26.mpx),
                                 verticalArrangement = Arrangement.spacedBy(30.mpx),
-                                contentPadding = PaddingValues(fx(84), VodFit.RING.mpx, fx(64), glowRoom),
+                                contentPadding = PaddingValues(fx(84), VodFit.RING.mpx, fx(64), ListFoot),
                                 modifier = Modifier.fillMaxWidth().weight(1f),
                             ) {
                                 items(count = movies.itemCount, key = movies.rowKey { it.id }, contentType = movies.rowType("movie")) { index ->
@@ -823,7 +823,7 @@ fun MoviesScreen(
                         ListColumn(
                             state = effectiveListState,
                             verticalArrangement = Arrangement.spacedBy(6.mpx),
-                            contentPadding = PaddingValues(start = glowRoom, end = glowRoom, bottom = 16.mpx),
+                            contentPadding = PaddingValues(start = glowRoom, end = glowRoom, bottom = ListFoot),
                             modifier = Modifier.fillMaxWidth().weight(1f).then(glowWide),
                         ) {
                             items(count = movies.itemCount, key = movies.rowKey { it.id }, contentType = movies.rowType("movie")) { index ->
@@ -876,7 +876,7 @@ fun MoviesScreen(
                             columns = GridCells.Fixed(columns),
                             horizontalArrangement = Arrangement.spacedBy(20.mpx),
                             verticalArrangement = Arrangement.spacedBy(30.mpx),
-                            contentPadding = PaddingValues(start = glowRoom, end = glowRoom, top = 12.mpx, bottom = 24.mpx),
+                            contentPadding = PaddingValues(horizontal = glowRoom, vertical = ListFoot),
                             modifier = Modifier.fillMaxWidth().weight(1f).then(glowWide),
                         ) {
                             items(count = movies.itemCount, key = movies.rowKey { it.id }, contentType = movies.rowType("movie")) { index ->
