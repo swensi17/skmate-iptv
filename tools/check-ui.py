@@ -275,16 +275,22 @@ def step(name, run):
             try: q.kill()
             except psutil.Error: pass
         time.sleep(1.5); start(state={"x": 20, "y": 30, "w": 1100, "h": 640}); until("!!T.where('.lrow')", 20); time.sleep(1)
-def typing():
-    """Кто теряет буквы: одни и те же слова клавишами русской раскладки и через `xdotool type`, рядом журнал событий поля."""
-    for name, put in (("клавиши", typed), ("xdotool type", raw)):
-        lost = 0
-        for n in range(20):
-            key("ctrl+a"); key("BackSpace"); time.sleep(.4); js("keys.length = 0; 1"); put("канал 25"); time.sleep(.6); log = js("keys"); got = js("document.activeElement.value")
-            downs = "".join(e[2] for e in log if e[1] == "keydown" and len(e[2]) == 1); puts = "".join(e[2] for e in log if e[1] == "beforeinput" and len(e[2]) == 1)
-            if got != "канал 25": lost += 1; print(f"замер {name} {n}: в поле «{got}», нажатия «{downs}», вставки «{puts}»", json.dumps(log, ensure_ascii=False))
-        print(f"замер {name}: потерь {lost} из 20", flush=True)
-        if put is typed: say(lost == 0, "русская раскладка не теряет букв", f"потерь {lost} из 20")
+def typing(times):
+    """Кто теряет буквы: одни и те же слова клавишами русской раскладки и через `xdotool type`. Поиск каждый раз открывается заново, с пустым полем."""
+    ways = {"клавиши": typed, "xdotool type": raw}; lost = dict.fromkeys(ways, 0); done = dict.fromkeys(ways, 0)
+    for n in range(times):
+        for name, put in ways.items():
+            for _ in range(5):
+                if js("!T.where('[data-focus=\"sr-field\"]') && !!T.where('.lrow')"): break
+                key("Escape"); time.sleep(.5)
+            key("ctrl+f"); need(until("!!T.where('[data-focus=\"sr-field\"]')", 5), "поиск не открылся"); click('[data-focus="sr-field"]')
+            need(until("document.activeElement.tagName === 'INPUT' && document.activeElement.value === ''", 5), "поле не пустое"); js("keys.length = 0; 1")
+            put("канал 25"); time.sleep(.7); log = js("keys"); got = js("document.activeElement.value"); done[name] += 1
+            if got != "канал 25":
+                lost[name] += 1; downs, puts = ("".join(str(e[2]) if len(str(e[2])) == 1 else f"[{e[2]}]" for e in log if e[1] == t) for t in ("keydown", "beforeinput"))
+                print(f"замер {name} {n}: в поле «{got}», нажатия «{downs}», вставки «{puts}»", json.dumps(log, ensure_ascii=False), flush=True)
+    for name in ways: print(f"замер {name}: потерь {lost[name]} из {done[name]}", flush=True)
+    say(lost["клавиши"] == 0, "русская раскладка не теряет букв", f"потерь {lost['клавиши']} из {done['клавиши']}")
 def need(ok, what):
     if not ok: raise RuntimeError(what)
     return ok
@@ -319,15 +325,15 @@ try:
             say(js("document.activeElement.value") == "канал 25", "русские буквы и Backspace в поле", str(js("document.activeElement.value"))); shot("poisk"); n = 0
             while n < 4 and not js("!!T.where('.lrow')"): key("BackSpace" if n else "Escape"); time.sleep(.6); n += 1
             say(bool(js("!!T.where('.lrow')")), "Backspace возвращает к каналам", f"нажатий {n}")
-        def measure():
-            key("ctrl+f"); need(click('[data-focus="sr-field"]'), "поля поиска нет"); typing(); n = 0
-            while n < 4 and not js("!!T.where('.lrow')"): key("BackSpace" if n else "Escape"); time.sleep(.6); n += 1
         def guide():
             rail("guide"); need(until('!!document.querySelector(".gd-cell")', 15), "телегид не открылся"); time.sleep(1); a = js("document.querySelector('.gd-view .gd-plane').style.transform"); move(.6, .75); wheel(4); time.sleep(.5)
             say(a != js("document.querySelector('.gd-view .gd-plane').style.transform"), "колесо крутит телегид"); button(3); time.sleep(.5)
             say(js("!!document.querySelector('[data-focus=\"gm-watch\"]')"), "правая кнопка в телегиде"); shot("telegid-menu"); key("Escape"); time.sleep(.3)
-        for name, run in (("избранное", favourites), ("категории", categories), ("поиск", find), *([] if WIN else [("ввод", measure)]), ("телегид", guide)): step(name, run)
+        for name, run in (("избранное", favourites), ("категории", categories), ("поиск", find), ("телегид", guide)): step(name, run)
         stop()
+    elif part == "vvod": # отдельный замер, в общую проверку не входит
+        start(state={"x": 20, "y": 30, "w": 1100, "h": 640}); wizard(); until("!!T.where('[data-focus=\"tgw-ok\"]')", 12) and click('[data-focus="tgw-ok"]'); time.sleep(1)
+        typing(int(os.environ.get("TIMES", 60))); shot("vvod"); stop()
     elif part == "pleer":
         start(state=size | {"w": 1100, "h": 640}); seed(); opened(); say(bool(play("Канал 2 ")), "канал играет"); time.sleep(6)
         move(.5, .4); say(bool(until("!!T.where('.tb-tile')", 3)), "движение мыши показывает кнопки"); shot("pleer-knopki", .3)
