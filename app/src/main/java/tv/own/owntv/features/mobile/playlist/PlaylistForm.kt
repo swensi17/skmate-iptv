@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,7 +39,7 @@ internal fun PlaylistForm(
 ) {
     var more by remember { mutableStateOf(editing) }
     MobileScroll(Modifier.fillMaxSize()) {
-        Column(Modifier.widthIn(max = 560.dp).padding(horizontal = 16.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp)) {
             AddressFields(draft, editing, onChange)
             MobileField(stringResource(R.string.setup_source_name_optional), draft.name, { onChange(draft.copy(name = it)) }, last = !more)
             if (more) {
@@ -57,7 +56,7 @@ internal fun PlaylistForm(
         if (more) MoreRows(draft, onChange) else MobileRow(stringResource(R.string.common_nav_more), { more = true })
         MobileButton(
             stringResource(if (editing) R.string.common_save else R.string.setup_start_import), onSubmit,
-            Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp), enabled = draft.complete(editing),
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp), enabled = draft.complete(editing),
         )
     }
 }
