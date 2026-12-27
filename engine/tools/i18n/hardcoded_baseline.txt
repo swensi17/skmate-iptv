@@ -351,7 +351,6 @@
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	libVLC keeps losing pictures on this box — the channel moves to the system player
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	libVLC lost $lost of $decoded pictures in ${secs}s
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	mpd
-1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	output ${if (onExo) "exoplayer" else VlcVideoOutput.module(context)}
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	picture ready after ${SystemClock.elapsedRealtime() - openedAt}ms
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	picture stuck while data arrives
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	reconnect $reconnects, ${(now - droppedAt) / MS_PER_SEC}s after the drop: $why
