@@ -546,6 +546,8 @@
     <string name="mobile_playlist_link">Link til playliste</string>
     <string name="mobile_import_rest">Film og serier indlæses stadig i baggrunden. Du kan allerede se kanaler.</string>
     <string name="mobile_alpha">alfa</string>
+    <string name="mobile_vlc_loading">VLC hentes, <xliff:g id="percent">%1$d</xliff:g>%%. Indtil da bruges systemafspilleren</string>
+    <string name="mobile_vlc_absent">VLC kunne ikke hentes, systemafspilleren bruges</string>
     <string name="mobile_gestures">Bevægelser</string>
     <string name="mobile_gesture_tap">Ét tryk</string>
     <string name="mobile_gesture_double">Dobbelttryk</string>
