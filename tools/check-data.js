@@ -103,6 +103,11 @@
     }
     const was = store("skmate.settings.v1").showNumbers;
     await sheet("sheet-layout", "row-vp_channel_numbers"); await until("настройка", () => store("skmate.settings.v1").showNumbers === !was); await home();
+    if (run === 2) {
+      // Сразу после удаления пропадёт питание: плейлист вернуться не должен.
+      await sheet("sheet-sources", "row-tab_SOURCES", `pl-${lists()[1].id}`); press(await until("удалить", () => document.querySelector(".st-option.danger"))); await sleep(350);
+      await click("confirm-ok"); await until("плейлист удалён", () => lists().length === 2); await home();
+    }
   }
   (async () => {
     while (!document.body) await sleep(15);

@@ -71,6 +71,8 @@ window.fetch = async (input, init) => {
 {
   const N = "desk.n", store = localStorage, proto = Storage.prototype;
   const { setItem, removeItem, clear } = proto;
+  // Копия списка каналов большая и скачивается заново, а тексты плейлистов из файлов движок держит в IndexedDB.
+  const skip = (k) => k === N || k.startsWith("skmate.cache.");
   const dirty = new Set();
   let n = Number(store.getItem(N)) || 0, timer = 0, busy = false;
 
@@ -88,13 +90,13 @@ window.fetch = async (input, init) => {
     if (dirty.size) later(1000);
   };
   const later = (ms = 200) => { timer ||= setTimeout(flush, ms); };
-  const touch = (k) => { if (k !== N) { dirty.add(k); later(); } };
+  const touch = (k) => { if (!skip(k)) { dirty.add(k); later(); } };
 
   try {
     const ask = new XMLHttpRequest();
     ask.open("GET", `${base}kept?${n}`, false); ask.send();
     const kept = JSON.parse(ask.responseText);
-    const keys = new Set([...Object.keys(kept.set), ...Object.keys(store)]); keys.delete(N);
+    const keys = [...new Set([...Object.keys(kept.set), ...Object.keys(store)])].filter((k) => !skip(k));
     const newer = kept.n > n;
     // Сначала удалить, потом писать: иначе может не хватить места.
     if (newer) for (const k of keys) if (!(k in kept.set)) removeItem.call(store, k);

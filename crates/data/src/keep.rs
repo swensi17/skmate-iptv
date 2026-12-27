@@ -126,6 +126,21 @@ mod tests {
         fs::remove_file(f).unwrap();
     }
 
+    #[cfg(unix)]
+    #[test]
+    fn only_the_owner_reads_it() {
+        use std::os::unix::fs::PermissionsExt;
+        let f = place("mode");
+        let k = Keep::new(f.clone());
+        for n in 1..3 {
+            k.write(&change(n, &[("a", Some("1"))])).unwrap();
+            assert_eq!(fs::metadata(&f).unwrap().permissions().mode() & 0o777, 0o600);
+        }
+        k.read();
+        assert_eq!(fs::metadata(&f).unwrap().permissions().mode() & 0o777, 0o600);
+        fs::remove_file(f).unwrap();
+    }
+
     #[test]
     fn a_torn_line_costs_only_itself() {
         let f = place("torn");

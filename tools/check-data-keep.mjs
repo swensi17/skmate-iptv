@@ -28,4 +28,8 @@ const w = writes; await sleep(300); ok("восстановление не пиш
 s = page({ ...s, a: "новее" }); await sleep(300); ok("незаписанная правка дописана", file.set.a === "новее");
 broken = true; s.setItem("d", "4"); await sleep(300); broken = false; await sleep(1200); ok("после ошибки диска повтор", file.set.d === "4");
 s.setItem("e", "\ud800"); s.setItem("f", "6"); await sleep(300); ok("половина символа не мешает остальным", file.set.f === "6" && !("e" in file.set));
+s.setItem("skmate.cache.1", "список"); s.setItem("skmate.cache.1.at", "5"); await sleep(300); const before = { ...s };
+ok("копия списка в файл не идёт", !Object.keys(file.set).some((k) => k.startsWith("skmate.cache.")));
+s.removeItem("a"); await sleep(300); s = page(before); ok("удалённое не вернулось", s.getItem("a") === null && s.getItem("skmate.cache.1") === "список");
+s = page({ ...s, a: "новое", "desk.n": String(file.n + 1) }); ok("старая запись не затёрла новую", s.getItem("a") === "новое"); await sleep(300);
 s.clear(); await sleep(300); ok("очистка", file_() === "[]");

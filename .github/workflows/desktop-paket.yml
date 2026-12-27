@@ -65,7 +65,7 @@ jobs:
       # С этими данными дальше запускаются готовые файлы: так проверяется и обновление поверх прошлой версии.
       - uses: actions/upload-artifact@v7
         if: always()
-        with: { name: 'profile-${{ runner.os }}', path: out/data, include-hidden-files: true, retention-days: 3 }
+        with: { name: 'profile-${{ runner.os }}', path: "out/data\n!out/data/keep.log", include-hidden-files: true, retention-days: 3 }
 
   paket:
     needs: ui
