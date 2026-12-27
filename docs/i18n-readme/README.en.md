@@ -26,7 +26,7 @@ M3U and Xtream Codes, TV guide (EPG), catch-up, profiles — works with a remote
     </td>
     <td align="center" valign="top" width="33%">
       <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk"><img alt="Download for phones and tablets" src="../brand/telegram/button-phone.svg" width="150"></a><br>
-      <sub>Phones and tablets, Android 7.0+<br>APK</sub>
+      <sub>App for phones<br>and tablets, APK</sub>
     </td>
     <td align="center" valign="top" width="33%">
       <a href="https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt"><img alt="Download for Samsung" src="../brand/telegram/button-samsung.svg" width="150"></a><br>
@@ -95,7 +95,7 @@ Android TV, Google TV, Fire TV, Samsung and LG. Channels, programme and picture 
 
 ### Phone and tablet
 
-Large buttons, swipes and a mini window. A large tablet held sideways shows the list and the video side by side.
+Large buttons, swipes and a mini window. A tablet shows the list and the video on one screen.
 
 <table align="center">
 <tr>
@@ -153,9 +153,9 @@ A desktop version with the same screens: channels, guide, catch-up, search. It w
 
 <br>
 
-<h2 align="center">SkMate in Media Station X (beta)</h2>
+<h2 align="center">SkMate in Media Station X</h2>
 
-<p align="center"><a href="../msx/README.en.md"><img src="../msx/skmate-msx.gif" alt="SkMate IPTV in Media Station X" width="800"></a><br><sub>New: SkMate in Media Station X (beta) on any TV, no files to install. Address <code>skmate.uz</code>, <a href="../msx/README.en.md">setup</a></sub></p>
+<p align="center"><a href="../msx/README.en.md"><img src="../msx/skmate-msx.gif" alt="SkMate IPTV in Media Station X" width="800"></a><br><sub>New: SkMate in Media Station X on any TV, no files to install. Address <code>skmate.uz</code>, <a href="../msx/README.en.md">setup</a></sub></p>
 
 <p align="center"><b>Setup in Media Station X</b></p>
 <table align="center"><tr><td align="center"><img src="../msx/step-1.jpg" width="400"><br><sub>1. Settings, Start Parameter, Setup</sub></td><td align="center"><img src="../msx/step-2.jpg" width="400"><br><sub>2. Enter skmate.uz</sub></td></tr><tr><td align="center"><img src="../msx/step-3.jpg" width="400"><br><sub>3. MSX finds SkMate IPTV, press Yes</sub></td><td align="center"><img src="../msx/step-4.jpg" width="400"><br><sub>4. The skmate tile in the menu</sub></td></tr></table>
@@ -237,7 +237,7 @@ What is verified and how: [COMPARISON.md](../COMPARISON.md).
 
 **How is SkMate different from other IPTV players?** Free, no ads, open source. Runs on Android TV, Google TV and Fire TV.
 **Does it include channels?** No. It is only a player: you add your own M3U, Xtream Codes or Stalker source.
-**Can I use it without installing files?** Yes, through Media Station X (beta): in MSX open Settings, Start Parameter, Setup and enter `skmate.uz`. Details and video: [docs/msx](../msx/README.en.md).
+**Can I use it without installing files?** Yes, through Media Station X: in MSX open Settings, Start Parameter, Setup and enter `skmate.uz`. Details and video: [docs/msx](../msx/README.en.md).
 **How do I add a playlist without typing with the remote?** Scan the QR code on the TV with your phone; both must be on the same Wi-Fi.
 **It says "App not installed"?** On a phone or tablet use the [phone APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk): many newer models only take 64-bit apps. If SkMate from another source is already there, uninstall it first; playlists have to be added again. Android 7.0 or newer is required.
 
@@ -306,7 +306,7 @@ What is verified and how: [COMPARISON.md](../COMPARISON.md).
 | LG Smart TV | webOS 1.0+ | [.ipk](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk) |
 | Windows 10 and 11 | beta in the works | not yet |
 | Linux | beta in the works | not yet |
-| Any TV with Media Station X (beta) | Tizen, webOS, Android TV, Apple TV, VIDAA and more | address `skmate.uz`, [setup](../msx/README.en.md) |
+| Any TV with Media Station X | Tizen, webOS, Android TV, Apple TV, VIDAA and more | address `skmate.uz`, [setup](../msx/README.en.md) |
 
 
 Samsung and LG builds: [swensi17/skmate-tv](https://github.com/swensi17/skmate-tv). News: [@skmates channel](https://t.me/skmates), questions: [@skmatetv chat](https://t.me/skmatetv).

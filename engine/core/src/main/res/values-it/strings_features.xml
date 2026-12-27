@@ -575,6 +575,9 @@
     <string name="mobile_guide_playlist">Guida TV della playlist</string>
     <string name="mobile_vlc_loading">Download di VLC in corso, <xliff:g id="percent">%1$d</xliff:g>%%. Nel frattempo si usa il lettore di sistema</string>
     <string name="mobile_vlc_absent">Impossibile scaricare VLC, si usa il lettore di sistema</string>
+    <string name="mobile_dock">Video accanto all\'elenco</string>
+    <string name="mobile_dock_line">I canali restano visibili durante la visione</string>
+    <string name="mobile_dock_empty">Scegli un canale, si vedrà qui</string>
     <string name="mobile_gestures">Gesti</string>
     <string name="mobile_gesture_tap">Un tocco</string>
     <string name="mobile_gesture_double">Doppio tocco</string>

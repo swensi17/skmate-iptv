@@ -615,6 +615,9 @@
     <string name="mobile_guide_playlist">Oynatma listesindeki TV rehberi</string>
     <string name="mobile_vlc_loading">VLC indiriliyor, <xliff:g id="percent">%1$d</xliff:g>%%. O zamana kadar sistem oynatıcısı kullanılır</string>
     <string name="mobile_vlc_absent">VLC indirilemedi, sistem oynatıcısı kullanılıyor</string>
+    <string name="mobile_dock">Listenin yanında video</string>
+    <string name="mobile_dock_line">İzlerken kanallar görünür kalır</string>
+    <string name="mobile_dock_empty">Bir kanal seçin, burada oynar</string>
     <string name="mobile_gestures">Hareketler</string>
     <string name="mobile_gesture_tap">Tek dokunma</string>
     <string name="mobile_gesture_double">Çift dokunma</string>

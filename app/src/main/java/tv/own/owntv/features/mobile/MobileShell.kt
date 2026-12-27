@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
@@ -37,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.sign
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
@@ -51,12 +53,20 @@ import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileTopBar
 import tv.own.owntv.features.mobile.kit.Neighbour
 import tv.own.owntv.features.mobile.kit.PagePlace
+import tv.own.owntv.features.mobile.kit.RowsWidth
 import tv.own.owntv.features.mobile.kit.SwipeEdges
 import tv.own.owntv.features.mobile.kit.SwipePages
 import tv.own.owntv.features.mobile.kit.rememberTouch
 import tv.own.owntv.features.mobile.live.MobileChannels
 import tv.own.owntv.features.mobile.live.MobileProgramme
+import tv.own.owntv.features.mobile.player.Dock
+import tv.own.owntv.features.mobile.player.DockGuide
+import tv.own.owntv.features.mobile.player.DockLayout
+import tv.own.owntv.features.mobile.player.DockPicture
+import tv.own.owntv.features.mobile.player.DockPrefs
+import tv.own.owntv.features.mobile.player.DockTitle
 import tv.own.owntv.features.mobile.player.MobilePlayerHost
+import tv.own.owntv.features.mobile.player.dockFor
 import tv.own.owntv.features.mobile.playlist.MobileAddPlaylist
 import tv.own.owntv.features.mobile.playlist.MobileEditPlaylist
 import tv.own.owntv.features.mobile.playlist.MobilePlaylists
@@ -71,7 +81,6 @@ import tv.own.owntv.features.mobile.vod.MobileMovies
 import tv.own.owntv.features.mobile.vod.MobileSeries
 import tv.own.owntv.features.mobile.vod.MobileSeriesPage
 import tv.own.owntv.features.settings.SettingsViewModel
-import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.features.shell.ShellViewModel
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.TvNotices
@@ -99,9 +108,7 @@ internal fun MobileShell(
     val tabs = mobileTabs(visible)
     val tab = tabs.tabFor(selected)
     var slot by remember { mutableStateOf<Rect?>(null) }
-    // The player opens over a page that may still be typed in: its keyboard goes away with it.
-    val focus = LocalFocusManager.current
-    LaunchedEffect(playback.mode, playback.guideOf) { if (playback.mode == PlayerMode.FULLSCREEN || playback.guideOf != null) focus.clearFocus() }
+    var dockSlot by remember { mutableStateOf<Rect?>(null) }
     val select = { section: MainSection -> nav.clear(); shell.selectSection(section) }
     BackgroundWork(playback, playlists)
     StartupAction(playback, select)
@@ -110,24 +117,35 @@ internal fun MobileShell(
     PendingGuideEffect(settings)
     CloseOnLeave(playback)
     ShellBack(nav, tabs, tab, select, onExit)
-    Box(Modifier.fillMaxSize()) {
+    val hasChannels by playback.models.live.hasLiveSources.collectAsStateWithLifecycle()
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val dock = if (DockPrefs.on && hasChannels) dockFor(maxWidth.value, maxHeight.value) else Dock.NONE
+        val inSight = tab == MainSection.LIVE_TV && nav.top == null
+        SideEffect {
+            playback.docks = dock != Dock.NONE
+            playback.dockInSight = inSight
+        }
+        val stand = standOf(playback.mode, playback.live, playback.expanded, dock != Dock.NONE, inSight)
         // What the player or a programme lies over is out of sight, so it is not read out either.
-        val covered = playback.mode == PlayerMode.FULLSCREEN || playback.guideOf != null
+        val covered = stand == Stand.OPEN || playback.guideOf != null
+        // The player opens over a page that may still be typed in: its keyboard goes away with it.
+        val focus = LocalFocusManager.current
+        LaunchedEffect(covered) { if (covered) focus.clearFocus() }
         Box(if (covered) Modifier.clearAndSetSemantics {} else Modifier) {
-            Frame(playback, nav, tabs, tab, select, { slot = it }) { wide ->
-                Section(tabs, tab, wide, playback, settings, nav, select, onSwitchProfile)
+            Frame(playback, stand, nav, tabs, tab, select, { slot = it }) { wide ->
+                Section(tabs, tab, wide, dock, { dockSlot = it }, playback, settings, nav, select, onSwitchProfile)
             }
         }
-        MobilePlayerHost(playback, slot)
+        MobilePlayerHost(playback, stand, if (stand == Stand.DOCK) dockSlot else slot)
         playback.guideOf?.let { channel ->
             CompositionLocalProvider(LocalPagePlace provides PagePlace(enters = true, top = true)) {
-                MobileFullPage(channel.name, playback::closeProgramme) { MobileProgramme(channel, playback, Modifier.fillMaxSize()) }
+                MobileFullPage(channel.name, playback::closeProgramme, widest = RowsWidth) { MobileProgramme(channel, playback, Modifier.fillMaxSize()) }
             }
         }
-        MobileNotices(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing).padding(bottom = if (playback.mode == PlayerMode.MINI) 152.dp else 80.dp))
+        MobileNotices(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing).padding(bottom = if (stand == Stand.STRIP) 152.dp else 80.dp))
         MobileFailures(Modifier.align(Alignment.Center).windowInsetsPadding(WindowInsets.safeDrawing))
+        StartupUpdate(shell, quiet = stand != Stand.OPEN && nav.top == null)
     }
-    StartupUpdate(shell, quiet = playback.mode != PlayerMode.FULLSCREEN && nav.top == null)
 }
 
 @Composable
@@ -157,6 +175,7 @@ private fun ShellBack(nav: MobileNav, tabs: List<MainSection>, tab: MainSection,
 @Composable
 private fun Frame(
     playback: MobilePlayback,
+    stand: Stand,
     nav: MobileNav,
     tabs: List<MainSection>,
     tab: MainSection,
@@ -171,7 +190,7 @@ private fun Frame(
     val wide = maxWidth - taken - (if (side) sideTabsWidth else 0.dp) >= TwoColumnsFrom * LocalDensity.current.fontScale.coerceIn(1f, WIDEST_TYPE)
     // Typing leaves the window to the list: the tabs and the strip come back with the keyboard gone.
     val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
-    val strip = playback.mode == PlayerMode.MINI && !typing
+    val strip = stand == Stand.STRIP && !typing
     val bottom = strip || (!side && !typing)
     Row(Modifier.fillMaxSize()) {
         if (side) {
@@ -230,6 +249,8 @@ private fun Section(
     tabs: List<MainSection>,
     tab: MainSection,
     wide: Boolean,
+    dock: Dock,
+    onDockSlot: (Rect?) -> Unit,
     playback: MobilePlayback,
     settings: SettingsViewModel,
     nav: MobileNav,
@@ -245,13 +266,22 @@ private fun Section(
             MobileIconButton(OwnTVIcon.SEARCH, stringResource(R.string.common_nav_search), { nav.open(MobileRoute.Search) })
         }
         Box(Modifier.weight(1f)) {
-            SectionPages(tabs, tab, onSelect) {
-                kept.SaveableStateProvider(tab.name) {
-                    when (tab) {
-                        MainSection.MOVIES -> MobileMovies(playback, wide) { nav.open(MobileRoute.Movie(it)) }
-                        MainSection.SERIES -> MobileSeries(playback, wide) { nav.open(MobileRoute.Series(it)) }
-                        MainSection.SETTINGS -> MobileSettings(settings, playback.models.live, nav, onSwitchProfile)
-                        else -> MobileChannels(playback, wide, playback::programmeOf) { nav.open(MobileRoute.AddPlaylist) }
+            val docked = if (tab == MainSection.LIVE_TV) dock else Dock.NONE
+            val plays = playback.shown && playback.live
+            DockLayout(
+                docked, wide,
+                picture = { DockPicture(playback, plays, onDockSlot) },
+                title = { if (plays) DockTitle(playback) },
+                guide = { if (plays) DockGuide(playback) },
+            ) { columns ->
+                SectionPages(tabs, tab, onSelect) {
+                    kept.SaveableStateProvider(tab.name) {
+                        when (tab) {
+                            MainSection.MOVIES -> MobileMovies(playback, columns) { nav.open(MobileRoute.Movie(it)) }
+                            MainSection.SERIES -> MobileSeries(playback, columns) { nav.open(MobileRoute.Series(it)) }
+                            MainSection.SETTINGS -> MobileSettings(settings, playback.models.live, nav, onSwitchProfile)
+                            else -> MobileChannels(playback, columns, docked != Dock.NONE, playback::programmeOf) { nav.open(MobileRoute.AddPlaylist) }
+                        }
                     }
                 }
             }
