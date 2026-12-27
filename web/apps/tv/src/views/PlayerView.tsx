@@ -46,7 +46,6 @@ import { aboutText, ProgrammePoster } from "./ProgrammeArt";
 import { engineLabel, LiveFacts, StreamCorner, useStreamFacts } from "./StreamCorner";
 import { useProgrammeArt, type ArtSettings } from "../state/tmdb";
 import { arrangeTiles, canPip as canPipHere } from "../state/playerTiles";
-import { OLD_TV } from "../platform/oldTv";
 import { canTake, dress } from "../state/handOver";
 import { isVolumeKey } from "../platform/volumeKeys";
 import "./player.css";

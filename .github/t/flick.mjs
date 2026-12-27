@@ -4,7 +4,7 @@ const [D, tag, ua, cpu, engine] = process.argv.slice(2); const av = engine === "
 const OUT = `out/${tag}-${ua}-${engine}`; fs.mkdirSync(OUT, { recursive: true });
 const stub = av ? `(()=>{let st="NONE",t0=0,L={};const A={log:[],rect:null};window.__av=A;const say=(s)=>A.log.push([Math.round(performance.now()),s]);
 window.webapis={avplay:{open(u){say("open "+u.slice(-8));st="IDLE"},close(){if(st!=="NONE")say("close");st="NONE";A.rect=null},stop(){},play(){st="PLAYING";t0=performance.now()},pause(){st="PAUSED"},getCurrentTime(){return st==="PLAYING"?performance.now()-t0:0},getDuration(){return 0},prepareAsync(ok){setTimeout(()=>{st="READY";ok()},700)},setListener(l){L=l},setDisplayRect(x,y,w,h){A.rect=[x,y,w,h];say("rect "+[x,y,w,h])},setDisplayMethod(){},getTotalTrackInfo(){return[{type:"VIDEO",index:0,extra_info:"{}"},{type:"AUDIO",index:1,extra_info:"{}"}]},getCurrentStreamInfo(){return[{type:"VIDEO",index:0,extra_info:'{"Width":"1920","Height":"1080"}'},{type:"AUDIO",index:1,extra_info:"{}"}]},setSelectTrack(){},getState(){return st},setStreamingProperty(){},setBufferingParam(){}}}})();` : "";
-const watch = `(()=>{const T=[];window.__T=T;const op=(e)=>{let o=1;for(;e&&e.nodeType===1;e=e.parentElement){const s=getComputedStyle(e);if(s.display==="none"||s.visibility==="hidden")return 0;o*=+s.opacity}return o};
+const watch = `(()=>{const T=[];window.__T=T;window.__L=0;document.addEventListener("loadstart",()=>{window.__L++},true);const op=(e)=>{let o=1;for(;e&&e.nodeType===1;e=e.parentElement){const s=getComputedStyle(e);if(s.display==="none"||s.visibility==="hidden")return 0;o*=+s.opacity}return o};
 const near=(a,b)=>a&&b&&a.every((x,i)=>Math.abs(x-b[i])<=3);
 const hole=()=>{const S=[...document.body.children].filter(d=>d.getAttribute("aria-hidden")==="true"&&/z-index: -1/.test(d.getAttribute("style")||"")&&d.tagName==="DIV");if(S.length!==4)return null;S.reverse();const r=S.map(d=>d.getBoundingClientRect());return[Math.round(r[2].right),Math.round(r[0].bottom),Math.round(r[3].left-r[2].right),Math.round(r[1].top-r[0].bottom)]};
 let lastT=-1;const look=()=>{requestAnimationFrame(look);if(!document.body)return;const h=document.documentElement,tz=h.dataset.platform==="tizen",on=h.classList.contains("video-on");
@@ -21,9 +21,9 @@ const snap = async (n) => a.shot(`${OUT}/${n}.jpg`);
 // The bar over the picture goes first: Back would only hide it.
 const bare = async () => { for (let i = 0; i < 4 && await a.ev(`!!document.querySelector(".player .tb-hud:not(.out)")`); i++) { await a.key("Escape"); await sleep(900); } };
 const step = async (name, act, wait, ok) => {
-  await a.ev("__T.length=0"); const at = Date.now(), live = a.n.live.length; const t0 = await a.ev("performance.now()"); await act(); await sleep(wait);
+  await a.ev("__T.length=0;__L=0"); const at = Date.now(), live = a.n.live.length; const t0 = await a.ev("performance.now()"); await act(); await sleep(wait);
   const T = await a.ev("JSON.stringify(__T.map(x=>[x.s,Math.round(x.at),Math.round(x.to),x.n]))").then(JSON.parse);
-  const opened = av ? await a.ev(`JSON.stringify(__av.log.filter(x=>x[0]>${t0}&&/open|close/.test(x[1])).map(x=>x[1]))`) : a.n.live.slice(live).filter((x) => !/404/.test(x[1])).length;
+  const opened = av ? await a.ev(`JSON.stringify(__av.log.filter(x=>x[0]>${t0}&&/open|close/.test(x[1])).map(x=>x[1]))`) : await a.ev("__L");
   const time = {}; T.forEach(([s, f, , ], i) => { time[s] = (time[s] ?? 0) + ((T[i + 1]?.[1] ?? f) - f); });
   const black = T.reduce((s, x, i) => s + (/ЧЕРНО|МАЛЕН|пусто|закрыто/.test(x[0]) ? (T[i + 1]?.[1] ?? x[2]) - x[1] : 0), 0);
   const again = av ? opened !== "[]" : opened > 0; const good = !ok || (black <= 40 && !again); if (!good) bad++;
