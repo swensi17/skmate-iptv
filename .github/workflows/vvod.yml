@@ -8,7 +8,7 @@ jobs:
   vvod:
     name: Ввод русских букв
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v7
       - env: { GH_TOKEN: '${{ github.token }}' }
@@ -18,8 +18,8 @@ jobs:
       - run: |
           sudo apt-get update -q
           sudo apt-get install -yq libmpv2 libwebkit2gtk-4.1-0 xvfb xauth x11-xkb-utils imagemagick openbox dbus-x11 xdotool wmctrl x11-utils python3-gi gir1.2-gtk-3.0 fonts-noto-core python3-psutil python3-pil
-      - env: { TIMES: '60' }
-        run: dbus-run-session -- xvfb-run -a -s "-screen 0 1920x1080x24 +extension GLX" bash -c "openbox & sleep 1; GDK_BACKEND=x11 python3 tools/check-ui.py out/skmate-iptv vyhod vvod ready/hd.ts"
+      - env: { TIMES: '120' }
+        run: dbus-run-session -- xvfb-run -a -s "-screen 0 1920x1080x24 +extension GLX" bash -c "openbox & for i in 1 2 3 4 5 6; do yes > /dev/null & done; sleep 1; GDK_BACKEND=x11 python3 tools/check-ui.py out/skmate-iptv vyhod vvod ready/hd.ts; e=\$?; pkill yes; exit \$e"
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: vvod, path: vyhod, retention-days: 7 }
