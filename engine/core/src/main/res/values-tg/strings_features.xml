@@ -1,0 +1,656 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="profiles_pin">PIN</string>
+    <string name="profiles_new">Профили нав</string>
+    <string name="profiles_edit">Тағйири профил</string>
+    <string name="profiles_name">Ном</string>
+    <string name="profiles_name_hint">Масалан, Алекс</string>
+    <string name="profiles_avatar">АВАТАР</string>
+    <string name="profiles_avatar_own_picture">Тасвири худ</string>
+    <string name="profiles_avatar_own_picture_sub">Акс ба ҷойи аватар: аз ин телевизор ё аз телефон.</string>
+    <string name="profiles_kids">Профили кӯдакона</string>
+    <string name="profiles_kids_description">Тамошои сода ва бехатар</string>
+    <string name="profiles_remove_pin">Қулфи PIN-ро бардоштан</string>
+    <string name="profiles_no_pin">Ин профил бе PIN кушода мешавад</string>
+    <string name="profiles_change_pin">Тағйири PIN (холӣ = ҳозираро нигоҳ доштан)</string>
+    <string name="profiles_optional_pin">PIN (ихтиёрӣ)</string>
+    <string name="profiles_pin_digits">4–6 рақам</string>
+    <string name="profiles_pin_placeholder">····</string>
+    <string name="profiles_name_taken">Ин ном банд аст, лутфан номи дигар интихоб кунед.</string>
+    <string name="profiles_create">Сохтан</string>
+    <string name="profiles_save">Захира кардан</string>
+    <string name="profiles_gate_title">Кӣ мебинад?</string>
+    <string name="profiles_gate_subtitle">Ҳар профил дӯстдошта ва таърихи худро дорад</string>
+    <string name="profiles_wrong_pin">PIN нодуруст, боз кӯшиш кунед</string>
+    <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g>, PIN-ро ворид кунед</string>
+    <string name="profiles_kids_badge">КӮДАКОНА</string>
+    <string name="profiles_add">Иловаи профил</string>
+    <string name="profiles_title">Профилҳо</string>
+    <string name="profiles_delete_title"><xliff:g id="name">%1$s</xliff:g> нест карда шавад?</string>
+    <string name="profiles_delete_message">Ин профил, дӯстдоштаҳо ва таърихаш нест мешаванд. Манбаъҳо мемонанд.</string>
+    <string name="profiles_kids_tag">Кӯдакона</string>
+    <string name="profiles_locked_tag">Бо PIN қулф шудааст</string>
+    <string name="search_title">Ҷустуҷӯ</string>
+    <string name="search_continue">Давоми тамошо</string>
+    <string name="search_unwatched">Дида нашудааст</string>
+    <string name="search_recent">Ҷустуҷӯҳои охирин</string>
+    <string name="search_nothing_in_list">Дар <xliff:g id="list">%1$s</xliff:g> ҳоло чизе нест.</string>
+    <string name="search_clear">Тоза кардан</string>
+    <string name="search_jump_to">Гузаштан</string>
+    <string name="search_open_series">Кушодани сериал</string>
+    <string name="search_movie">Филм</string>
+    <string name="search_series">Сериал</string>
+    <string name="search_channels">Каналҳо</string>
+    <string name="search_on_tv">Барномаҳои ТВ</string>
+    <string name="search_go_to_channel">Ба канал</string>
+    <string name="search_go_to_movie">Ба филм</string>
+    <string name="search_clear_recent">Ҷустуҷӯҳои охиринро тоза кардан</string>
+    <string name="search_field_hint">Канал, барнома ё филм</string>
+    <string name="search_in_progress">Каналҳо, барномаҳо, филмҳо ва сериалҳоро меҷӯем…</string>
+    <string name="sports_board_search">Ҷустуҷӯ дар барномаҳо ва каналҳо</string>
+    <string name="sports_board_all_countries">Ҳамаи кишварҳо</string>
+    <string name="sports_board_sort_time">Аз рӯи вақти оғоз</string>
+    <string name="sports_board_sort_title">Аз рӯи ном А–Я</string>
+    <string name="sports_board_sort_channel">Аз рӯи канал А–Я</string>
+    <string name="sports_board_looking">Дар каналҳои шумо варзиш меҷӯем…</string>
+    <string name="sports_board_nothing_filtered">Бо ин филтрҳо чизе нест.</string>
+    <string name="sports_board_sort_relevance">Аз рӯи мувофиқат</string>
+    <string name="sports_board_more">Боз</string>
+    <string name="sports_board_country_title">Кишвар</string>
+    <string name="sports_board_sort_title_menu">Тартиб</string>
+    <string name="search_caption_channels">Ҷустуҷӯ дар каналҳо</string>
+    <string name="search_caption_programs">Ҷустуҷӯ</string>
+    <string name="search_caption_guide">Ҷустуҷӯ дар барномаи ТВ</string>
+    <string name="search_caption_movies">Ҷустуҷӯ дар филмҳо</string>
+    <string name="search_caption_series">Ҷустуҷӯ дар сериалҳо</string>
+    <string name="search_caption_layout">Бо ҳар тарҳбандии клавиатура</string>
+    <string name="search_card_title">Ҳама чизро дар плейлистҳои худ ёбед</string>
+    <string name="search_card_body">Каналҳо, филмҳо ва сериалҳо аз ҳамаи плейлистҳои намоён. Натиҷаро интихоб кунед, то якбора ба он гузаред, он ҷо бинед ё параметрҳояшро кушоед. Барномаҳое, ки ҳоло ё имрӯз дертар мегузаранд, низ аз рӯи ном ёфт мешаванд.</string>
+    <string name="search_nothing_found">Аз рӯи дархости <xliff:g id="query">%1$s</xliff:g> чизе ёфт нашуд</string>
+    <string name="search_nothing_found_body">Ҷустуҷӯ аз рӯи номи каналҳо, филмҳо ва сериалҳои плейлистҳои намоён аст. Гурӯҳҳои пинҳон ҷустуҷӯ намешаванд. Барномаҳо аз рӯи ном дар барномаи ТВ-и боршуда ҷустуҷӯ мешаванд.</string>
+    <string name="search_query_quoted"><xliff:g id="query">%1$s</xliff:g></string>
+    <plurals name="search_result_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> натиҷа</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> натиҷа</item>
+    </plurals>
+    <plurals name="search_all_channels">
+        <item quantity="one">Ҳамаи <xliff:g id="count">%1$d</xliff:g> канал</item>
+        <item quantity="other">Ҳамаи <xliff:g id="count">%1$d</xliff:g> канал</item>
+    </plurals>
+    <string name="profiles_default_name">Профил</string>
+    <string name="launcher_recent_live_title">Эфирҳои охирин</string>
+    <string name="launcher_recent_live_description">Каналҳое, ки ба наздикӣ дар эфири зинда дидаед</string>
+    <string name="launcher_movie_type">Филм</string>
+    <string name="launcher_episode_number">Қисми <xliff:g id="episode">%1$d</xliff:g></string>
+    <string name="home_no_preview">Ҳоло чизе барои намоиш нест.</string>
+    <string name="home_no_rows">Ҳамаи қаторҳои экрани асосӣ пинҳонанд.</string>
+    <string name="home_enable_rows">Қаторҳоро дар Танзимот → Экрани асосӣ фаъол кунед.</string>
+    <string name="home_start_watching">Тамошоро сар кунед, фаъолияти шумо дар ин ҷо пайдо мешавад.</string>
+    <string name="home_continue_empty">Вақте таърихи тамошо пайдо шавад, давоми тамошо дар ин ҷо мебарояд.</string>
+    <string name="home_last_watched_now">Тамошои охирин: ҳозир</string>
+    <plurals name="home_last_watched_minutes">
+        <item quantity="one">Тамошои охирин: <xliff:g id="count">%1$d</xliff:g> дақиқа пеш</item>
+        <item quantity="other">Тамошои охирин: <xliff:g id="count">%1$d</xliff:g> дақиқа пеш</item>
+    </plurals>
+    <plurals name="home_last_watched_hours">
+        <item quantity="one">Тамошои охирин: <xliff:g id="count">%1$d</xliff:g> соат пеш</item>
+        <item quantity="other">Тамошои охирин: <xliff:g id="count">%1$d</xliff:g> соат пеш</item>
+    </plurals>
+    <plurals name="home_last_watched_days">
+        <item quantity="one">Тамошои охирин: <xliff:g id="count">%1$d</xliff:g> рӯз пеш</item>
+        <item quantity="other">Тамошои охирин: <xliff:g id="count">%1$d</xliff:g> рӯз пеш</item>
+    </plurals>
+    <string name="home_row_cards">Кортҳо</string>
+    <string name="home_row_keep_watching">Давоми тамошо</string>
+    <string name="home_row_continue_movies">Давоми тамошои филмҳо</string>
+    <string name="home_row_continue_series">Давоми тамошои сериалҳо</string>
+    <string name="home_row_recent_channels">Каналҳои охирин</string>
+    <string name="home_row_favorite_channels">Каналҳои дӯстдошта</string>
+    <string name="home_row_favorite_movies">Филмҳои дӯстдошта</string>
+    <string name="home_row_favorite_series">Сериалҳои дӯстдошта</string>
+    <string name="home_row_on_now">Ҳоло дар эфир</string>
+    <string name="home_row_hero_description">Қатори калони пешнамоиш дар болои экран</string>
+    <string name="home_row_continue_movies_description">Филмҳои дорои ҷойи захирашуда</string>
+    <string name="home_row_continue_series_description">Қисмҳое, ки давом додан мумкин, ё қисмҳои навбатӣ</string>
+    <string name="home_row_recent_description">Каналҳои эфири зинда, ки ба наздикӣ дидаед</string>
+    <string name="home_row_favorite_description">Каналҳои дӯстдоштаи эфири зинда</string>
+    <string name="home_row_favorite_movies_description">Филмҳои дӯстдоштаи шумо</string>
+    <string name="home_row_favorite_series_description">Сериалҳои дӯстдоштаи шумо</string>
+    <string name="update_title">Навсозии барнома</string>
+    <string name="update_checking">Санҷиши навсозиҳо…</string>
+    <string name="update_whats_new">Чӣ нав шуд</string>
+    <string name="update_downloading">Боргирии навсозӣ… <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="update_available">Навсозӣ ҳаст</string>
+    <string name="update_latest">Версияи шумо охирин аст (v<xliff:g id="version">%1$s</xliff:g>).</string>
+    <string name="update_available_version">Версияи <xliff:g id="available">%1$s</xliff:g> ҳаст, шумо <xliff:g id="current">%2$s</xliff:g> доред.</string>
+    <string name="update_installer">Пас аз боргирӣ насбкунандаи система кушода мешавад.</string>
+    <string name="update_later">Баъдтар</string>
+    <string name="update_now">Ҳозир навсозӣ кардан</string>
+    <string name="update_try_again">Боз кӯшиш кардан</string>
+    <string name="update_failed_check">Навсозиҳоро санҷидан нашуд</string>
+    <string name="update_server_busy">Сервери навсозӣ банд аст, баъдтар кӯшиш кунед</string>
+    <string name="update_no_compatible_apk">Дар ин баровариш бастаи навсозӣ барои ин дастгоҳ нест.</string>
+    <string name="update_invalid_release_response">Сервери навсозӣ маълумоти нодуруст фиристод</string>
+    <string name="update_failed_download">Навсозӣ боргирӣ нашуд, интернетро санҷед</string>
+    <string name="update_empty_download">Сервери навсозӣ файли холии APK фиристод.</string>
+    <string name="update_install_failed">Насбкунанда файлро накушод</string>
+    <string name="update_not_enough_space">Барои навсозӣ ҷой намерасад. Тақрибан <xliff:g id="size">%1$s</xliff:g> холӣ кунед ва боз кӯшиш кунед.</string>
+    <string name="update_damaged_download">Навсозӣ пурра боргирӣ нашуд. Пайвастро санҷед ва боз кӯшиш кунед.</string>
+    <string name="update_install_rejected">Насбкунандаи система навсозиро рад кард: <xliff:g id="reason">%1$s</xliff:g></string>
+    <string name="update_ready">Версияи <xliff:g id="available">%1$s</xliff:g> барои насб тайёр, шумо <xliff:g id="current">%2$s</xliff:g> доред.</string>
+    <string name="update_install">Насб кардан</string>
+    <string name="update_downloaded">Навсозӣ боргирӣ шуд</string>
+    <string name="update_background">Дар замина боргирӣ мешавад: тамошоро давом диҳед, тайёр шавад, хабар медиҳем.</string>
+    <string name="update_conflict">Ин навсозӣ ба барномаи насбшуда мувофиқ нест (имзои дигар ё версияи кӯҳнатар). Онро аз саҳифаи баровариш насб кунед.</string>
+    <string name="recovery_title">SkMate IPTV пойгоҳи маълумотро кушода натавонист</string>
+    <string name="recovery_data_safe_full">Профилҳо, плейлистҳо, дӯстдоштаҳо ва таърихи шумо НЕСТ НАШУДААНД: навсозии пойгоҳи маълумот ноком шуд, аммо маълумот ҳоло дар ин дастгоҳ аст.\n\nЛутфан дар ин бора хабар диҳед, то мушкил ҳал шавад, ва паёми зеринро замима кунед.</string>
+    <string name="recovery_retry">Боз кӯшиш кардан</string>
+    <string name="recovery_backup_hint">Агар файли нусхаи эҳтиётӣ дошта бошед, маълумоти барномаро тоза карда, баъд онро барқарор кардан мумкин. Ҳангоми тозакунӣ ҳама чизи дар ин дастгоҳ буда нест мешавад.</string>
+    <string name="recovery_confirm_reset">Тасдиқ: ҳамаи маълумоти барнома нест карда шавад</string>
+    <string name="recovery_reset">Маълумоти барномаро тоза кардан (чораи охирин)</string>
+    <string name="home_row_now_trending">Ҳоло дар тренд</string>
+    <string name="home_row_trending_description">4–10 мавқеъро танҳо вақте нишон медиҳад, ки трендҳои TMDB бо филмҳо ё сериалҳои каталоги провайдери шумо мувофиқ оянд.</string>
+    <string name="home_trending_style">Намуди трендҳо</string>
+    <string name="home_trending_style_hero">Корти муфассал</string>
+    <string name="home_trending_style_posters">Танҳо постерҳо</string>
+    <string name="home_trending_rank">№<xliff:g id="rank">%1$d</xliff:g> дар трендҳо · <xliff:g id="section">%2$s</xliff:g></string>
+    <string name="home_trending_in_playlist">ДАР ПЛЕЙЛИСТИ ШУМО</string>
+    <string name="home_trending_style_full_bleed">Тамоми экран</string>
+    <string name="home_duration_hours_minutes"><xliff:g id="hours">%1$d</xliff:g> с <xliff:g id="minutes">%2$02d</xliff:g> дақ</string>
+    <string name="home_time_left"><xliff:g id="duration">%1$s</xliff:g> мондааст</string>
+    <string name="settings_trending_status_off">Бахши Ҳоло дар тренд хомӯш аст.</string>
+    <string name="settings_trending_status_building">Бахши Ҳоло дар тренд пас аз ҳамоҳангсозӣ бо провайдер сохта мешавад.</string>
+    <string name="settings_trending_status_metadata_disabled">Барои бахши Ҳоло дар тренд маълумоти TMDB лозим аст. Танҳо TMDB ё Провайдер + TMDB-ро интихоб кунед.</string>
+    <string name="settings_trending_status_no_vod">Бахши Ҳоло дар тренд пинҳон аст, зеро барои ин провайдер филм ё сериал фаъол нест.</string>
+    <string name="settings_trending_status_no_matches">Бахши Ҳоло дар тренд пинҳон аст, зеро номҳои провайдер бо трендҳо мувофиқ наомаданд.</string>
+    <string name="settings_trending_status_failed">Трендҳо нав нашуданд</string>
+    <string name="settings_trending_status_waiting">Барои сохтани бахши Ҳоло дар тренд ҳамоҳангсозиро бо провайдер ба охир расонед.</string>
+    <plurals name="settings_trending_status_below_threshold">
+        <item quantity="one">Бахши Ҳоло дар тренд пинҳон аст, зеро танҳо <xliff:g id="count">%1$d</xliff:g> номи провайдер мувофиқ омад. На камтар аз 4 лозим.</item>
+        <item quantity="other">Бахши Ҳоло дар тренд пинҳон аст, зеро танҳо <xliff:g id="count">%1$d</xliff:g> номи провайдер мувофиқ омад. На камтар аз 4 лозим.</item>
+    </plurals>
+    <plurals name="settings_trending_status_showing">
+        <item quantity="one">Дар бахши Ҳоло дар тренд <xliff:g id="count">%1$d</xliff:g> номи мувофиқ нишон дода шуд.</item>
+        <item quantity="other">Дар бахши Ҳоло дар тренд <xliff:g id="count">%1$d</xliff:g> номи мувофиқ нишон дода шуд.</item>
+    </plurals>
+    <plurals name="settings_trending_status_showing_refresh_failed">
+        <item quantity="one">Дар бахши Ҳоло дар тренд <xliff:g id="count">%1$d</xliff:g> ном аз навсозии муваффақи охирин нишон дода шуд.</item>
+        <item quantity="other">Дар бахши Ҳоло дар тренд <xliff:g id="count">%1$d</xliff:g> ном аз навсозии муваффақи охирин нишон дода шуд.</item>
+    </plurals>
+    <string name="home_trending_movie">Филм</string>
+    <string name="home_trending_series">Сериал</string>
+    <string name="home_trending_provider_match">Мувофиқат дар провайдер</string>
+    <string name="home_trending_why_label">ЧАРО ИН НИШОН ДОДА ШУД</string>
+    <string name="home_trending_reason_title">Ҷой дар рейтинги TMDB: №<xliff:g id="rank">%1$d</xliff:g> <xliff:g id="media_type">%2$s</xliff:g> + мувофиқат дар провайдер</string>
+    <string name="home_trending_reason_preferred">Версияи интихобшудаи провайдер бо забони <xliff:g id="language">%1$s</xliff:g> аз версияҳои забонҳои дигар афзалият дорад.</string>
+    <string name="home_trending_reason_english">Версияи мувофиқи провайдер бо забони <xliff:g id="language">%1$s</xliff:g> ёфт нашуд, бинобар ин версияи англисӣ интихоб шуд.</string>
+    <string name="home_trending_reason_untagged">Нишонаи мувофиқи забони <xliff:g id="language">%1$s</xliff:g> ё англисӣ ёфт нашуд, бинобар ин версияи провайдер бе нишонаи забон интихоб шуд.</string>
+    <string name="home_trending_reason_other">Мувофиқтарин версияи дастраси провайдер интихоб шуд, зеро версияҳо бо забони дилхоҳ ва англисӣ нестанд.</string>
+    <plurals name="home_trending_seasons">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> мавсим</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> мавсим</item>
+    </plurals>
+    <string name="home_trending_play">Дидан</string>
+    <string name="home_trending_open_episodes">Кушодани қисмҳо</string>
+    <string name="home_trending_trailer">Трейлер</string>
+    <string name="home_trending_more_details">Муфассал</string>
+    <string name="home_trending_all_versions">Ҳамаи версияҳо</string>
+    <string name="home_trending_why_menu">Чаро ин филм ё сериал дар ин ҷост</string>
+    <string name="home_trending_pause">Таваққуф</string>
+    <string name="home_trending_unavailable">Ин версия дигар дастрас нест</string>
+    <string name="recording_notification_title">Сабт мешавад</string>
+    <string name="recording_failed_no_space">Сабт қатъ шуд, ҷойи холӣ нест</string>
+    <string name="recording_failed_no_connection">Провайдер пайвасти холӣ надорад</string>
+    <string name="recording_failed_clash">Пайвастро сабти дигар банд карда буд</string>
+    <string name="recording_failed_network">Пайваст канда шуд</string>
+    <string name="recording_failed_unavailable">Каналро пахш кардан нашуд</string>
+    <string name="recording_failed_channel_gone">Ин канал дигар дар плейлисти шумо нест</string>
+    <string name="recording_failed_unknown">Сабт иҷро нашуд</string>
+    <string name="recording_title">Сабтҳо</string>
+    <string name="recording_empty">Ҳоло сабт нест. Дар барномаи ТВ назди барнома Сабт карданро пахш кунед ё каналро нигоҳ доред, то сабт кунед ё вақт таъин кунед.</string>
+    <string name="recording_group_now">Ҳоло сабт мешавад</string>
+    <string name="recording_group_scheduled">Ба нақша гирифташуда</string>
+    <string name="recording_group_completed">Сабт шуд</string>
+    <string name="recording_group_failed">Нашуд</string>
+    <string name="recording_group_missed">Гузаронда шуд</string>
+    <string name="recording_group_earlier">Пештар боргирифташуда</string>
+    <string name="recording_earlier_unfinished">Пурра боргирӣ нашуд</string>
+    <string name="recording_record">Сабт кардан</string>
+    <string name="recording_stop">Сабтро қатъ кардан</string>
+    <string name="recording_record_series">Ҳар намоишро сабт кардан</string>
+    <string name="recording_stop_series">Дигар ҳар намоишро сабт накардан</string>
+    <string name="recording_from_archive">Аз бойгонӣ сабт кардан</string>
+    <string name="recording_schedule">Ба нақша гирифтани сабт…</string>
+    <string name="recording_schedule_hint">Рӯз, оғоз ва анҷомро интихоб кунед. Агар канал барномаи ТВ надошта бошад ҳам, сабт мешавад.</string>
+    <string name="recording_schedule_start">Оғоз</string>
+    <string name="recording_schedule_end">Анҷом</string>
+    <string name="recording_schedule_next_day">рӯзи дигар</string>
+    <string name="recording_schedule_past">Ин вақт аллакай гузашт</string>
+    <string name="recording_scheduled_for"><xliff:g id="time">%1$s</xliff:g> сабт мешавад</string>
+    <string name="recording_badge">REC</string>
+    <string name="recording_pill_line">Сабт мешавад: <xliff:g id="title">%1$s</xliff:g></string>
+    <string name="recording_clash_with">Бо <xliff:g id="programme">%1$s</xliff:g> бархӯрд дорад</string>
+    <string name="recording_settings_group">Сабт</string>
+    <string name="settings_recording_reserve">Як пайвастро барои тамошо гузоштан</string>
+    <string name="settings_recordings_description">Чӣ сабт шуд, ҳоло сабт мешавад ва дар нақша аст</string>
+    <string name="settings_recording_reserve_description">Сабтҳо як пайвасти провайдерро холӣ мегузоранд, то ҳамеша дидан мумкин бошад. Хомӯш кунед, то дар ҳама пайвастҳо сабт шавад.</string>
+    <string name="settings_recording_pre_roll">Пештар сар кардан</string>
+    <string name="settings_recording_pre_roll_description">Чӣ қадар пеш аз вақти нишондода сар кардан, то агар барномаи ТВ шитоб кунад, оғози барнома гум нашавад.</string>
+    <string name="settings_recording_post_roll">Пас аз анҷом давом додан</string>
+    <string name="settings_recording_post_roll_description">Чӣ қадар пас аз вақти анҷоми нишондода давом додан, то барномаи тӯлкашида канда нашавад.</string>
+    <string name="settings_recording_timers_inexact">Ин дастгоҳ ба SkMate IPTV гузоштани зангдори дақиқро иҷозат намедиҳад, сабт шояд чанд дақиқа дертар сар шавад. Барои ҷуброн сабтҳо пештар оғоз мешаванд.</string>
+    <plurals name="recording_minutes">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> дақиқа</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> дақиқа</item>
+    </plurals>
+    <string name="recording_failed_encrypted">Ин канал рамзгузорӣ шудааст, сабт имкон надорад</string>
+    <string name="recording_failed_drm">Канал ҳифз шудааст, сабт дастрас нест</string>
+    <string name="recording_failed_metered">Бо интернети мобилӣ сабт нашуд</string>
+    <string name="recording_card_empty_title">Ҳоло сабт нест</string>
+    <string name="recording_card_body">Дар барномаи ТВ барномаро интихоб карда, Сабт карданро пахш кунед ё каналро нигоҳ дошта, вақт таъин кунед. Сабт дар ин ҷо пайдо мешавад, ҳатто агар чизи дигарро бинед.</string>
+    <string name="recording_open_guide">Кушодани барномаи ТВ</string>
+    <plurals name="recording_card_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> сабт</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> сабт</item>
+    </plurals>
+    <string name="settings_recording_mobile_data">Бо интернети мобилӣ сабт кардан</string>
+    <string name="settings_record_watching">Чизи дидаистодаро сабт кардан</string>
+    <string name="settings_record_watching_description">Ба плеер тугмаи сабт илова мекунад, ки канали дидаистодаи шуморо захира мекунад. Канал алоҳида бор мешавад, бинобар ин ҳангоми сабт як пайвасти провайдер банд аст ва сабт пас аз ивази канал ё баромадан аз плеер давом мекунад.</string>
+    <string name="settings_record_watching_warning_title">Танҳо як пайваст</string>
+    <string name="settings_record_watching_warning_description">Сабт каналро бори дуюм бор мекунад ва боз як пайвасти провайдерро банд мекунад. Дар аккаунте, ки танҳо як пайваст иҷозат аст, сабт ҳангоми тамошо рад мешавад. Пас аз оғоз он худаш меравад: каналро иваз кунед ё аз плеер бароед, сабт то анҷоми барнома ё то дар Сабтҳо қатъ карданатон давом мекунад.</string>
+    <string name="settings_record_watching_keep_off">Хомӯш мондан</string>
+    <string name="settings_record_watching_turn_on">Фаъол кардан</string>
+    <string name="player_recording_conflict">Провайдери шумо дар як вақт танҳо як ҷараёнро иҷозат медиҳад ва онро сабт банд кардааст.</string>
+    <string name="player_keep_watching_stop_recording">Давоми тамошо (сабтро қатъ мекунад)</string>
+    <string name="sports_channel_goal_alerts">Огоҳӣ дар бораи голҳо</string>
+    <string name="sports_channel_live_match">Матч дар эфир</string>
+    <string name="sports_channel_match_reminders">Ёдрасии матчҳо</string>
+    <string name="sports_score_line"><xliff:g id="home">%1$s</xliff:g> <xliff:g id="home_score">%2$s</xliff:g>–<xliff:g id="away_score">%3$s</xliff:g> <xliff:g id="away">%4$s</xliff:g></string>
+    <string name="sports_pair"><xliff:g id="home">%1$s</xliff:g> – <xliff:g id="away">%2$s</xliff:g></string>
+    <string name="sports_alert_goal">⚽ Гол! <xliff:g id="score">%1$s</xliff:g></string>
+    <string name="sports_alert_wicket">Уикет! <xliff:g id="score">%1$s</xliff:g></string>
+    <string name="sports_alert_red_card">Корти сурх · <xliff:g id="score">%1$s</xliff:g></string>
+    <string name="sports_alert_half_time">Танаффус · <xliff:g id="score">%1$s</xliff:g></string>
+    <string name="sports_alert_full_time">Анҷоми матч · <xliff:g id="score">%1$s</xliff:g></string>
+    <string name="sports_alert_kickoff">Оғози матч · <xliff:g id="match">%1$s</xliff:g></string>
+    <string name="sports_alert_postponed">Мавқуф гузошта шуд · <xliff:g id="match">%1$s</xliff:g></string>
+    <string name="sports_alert_cancelled">Бекор шуд · <xliff:g id="match">%1$s</xliff:g></string>
+    <string name="sports_alert_corrected">Ҳисоб ислоҳ шуд · <xliff:g id="score">%1$s</xliff:g></string>
+    <string name="sports_alert_detail"><xliff:g id="what">%1$s</xliff:g> · <xliff:g id="competition">%2$s</xliff:g></string>
+    <plurals name="sports_reminder_title">
+        <item quantity="one">Пас аз <xliff:g id="minutes">%1$d</xliff:g> дақ сар мешавад: <xliff:g id="match">%2$s</xliff:g></item>
+        <item quantity="other">Пас аз <xliff:g id="minutes">%1$d</xliff:g> дақ сар мешавад: <xliff:g id="match">%2$s</xliff:g></item>
+    </plurals>
+    <string name="sports_reminder_on">Дар <xliff:g id="channel">%1$s</xliff:g></string>
+    <plurals name="sports_reminder_on_more">
+        <item quantity="one">Дар <xliff:g id="channel">%1$s</xliff:g> ва боз <xliff:g id="count">%2$d</xliff:g></item>
+        <item quantity="other">Дар <xliff:g id="channel">%1$s</xliff:g> ва боз <xliff:g id="count">%2$d</xliff:g></item>
+    </plurals>
+    <string name="sports_action_stop_updates">Навсозиҳоро қатъ кардан</string>
+    <string name="sports_title">Варзиш</string>
+    <plurals name="sports_hub_live">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> дар эфир</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> дар эфир</item>
+    </plurals>
+    <plurals name="sports_hub_matches">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> матч</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> матч</item>
+    </plurals>
+    <string name="sports_scores_espn">Ҳисоб: ESPN</string>
+    <string name="sports_my_teams">Дастаҳои ман</string>
+    <string name="sports_live_now">Ҳоло дар эфир</string>
+    <string name="sports_not_on_channels">Дар каналҳои шумо нест</string>
+    <string name="sports_on_channels_now">Варзиш ҳоло дар каналҳои шумо</string>
+    <string name="sports_on_channels_now_mobile">Варзиш дар каналҳои шумо</string>
+    <string name="sports_on_channels_now_hint">Аз барномаи ТВ-и шумо, бо намудҳое, ки дар ESPN нестанд</string>
+    <string name="sports_starting_soon">Ба зудӣ сар мешавад</string>
+    <string name="sports_hint_match_page">Саҳифаи матч</string>
+    <string name="sports_hint_follow_remind">Пайгирӣ · Ёдрас кардан</string>
+    <string name="sports_reminder_set">Ёдрасӣ</string>
+    <string name="sports_until">то <xliff:g id="time">%1$s</xliff:g></string>
+    <string name="sports_set">Сети <xliff:g id="set">%1$d</xliff:g></string>
+    <string name="sports_overs"><xliff:g id="overs">%1$s</xliff:g> ов.</string>
+    <string name="sports_empty_nothing">Имрӯз дар рӯйхати пайгирии шумо матч нест</string>
+    <string name="sports_empty_unreachable">Ҳисоб ҳоло дастрас нест. Каналҳои шумо кор мекунанд.</string>
+    <string name="sports_paused">Ҳисоб боздошта шуд, пас аз чанд дақиқа такрор мешавад</string>
+    <string name="sports_sport_soccer">Футбол</string>
+    <string name="sports_sport_basketball">Баскетбол</string>
+    <string name="sports_sport_tennis">Теннис</string>
+    <string name="sports_sport_cricket">Крикет</string>
+    <string name="sports_sport_hockey">Хоккей</string>
+    <string name="sports_sport_football">НФЛ</string>
+    <string name="sports_sport_mma">ММА</string>
+    <string name="sports_sport_baseball">Бейсбол</string>
+    <string name="sports_sport_golf">Голф</string>
+    <string name="sports_sport_rugby">Регби</string>
+    <string name="sports_sport_rugby_league">Регбилиг</string>
+    <string name="sports_sport_aussie_rules">Футболи австралиягӣ</string>
+    <string name="sports_sport_volleyball">Волейбол</string>
+    <string name="sports_sport_lacrosse">Лакросс</string>
+    <string name="sports_sport_handball">Гандбол</string>
+    <string name="sports_sport_motorsport">Автоварзиш</string>
+    <string name="sports_sport_darts">Дартс</string>
+    <string name="sports_sport_snooker">Снукер</string>
+    <string name="sports_sport_cycling">Велоронӣ</string>
+    <string name="sports_sport_combat">Яккамуҳорибаҳо</string>
+    <string name="sports_sport_american_football">Футболи амрикоӣ</string>
+    <string name="sports_sport_athletics">Варзиши сабук</string>
+    <string name="sports_sport_winter">Варзиши зимистона</string>
+    <string name="sports_sport_other">Варзиш</string>
+    <string name="sports_tab_timeline">Рафти бозӣ</string>
+    <string name="sports_tab_stats">Омор</string>
+    <string name="sports_tab_lineups">Ҳайатҳо</string>
+    <string name="sports_tab_table">Ҷадвал</string>
+    <string name="sports_following">Пайгирӣ мекунед</string>
+    <string name="sports_follow">Пайгирӣ</string>
+    <string name="sports_event_goal">Гол · <xliff:g id="player">%1$s</xliff:g></string>
+    <string name="sports_event_own_goal">Автогол · <xliff:g id="player">%1$s</xliff:g></string>
+    <string name="sports_event_penalty">Пенальтӣ · <xliff:g id="player">%1$s</xliff:g></string>
+    <string name="sports_event_yellow">Корти зард · <xliff:g id="player">%1$s</xliff:g></string>
+    <string name="sports_event_red">Корти сурх · <xliff:g id="player">%1$s</xliff:g></string>
+    <string name="sports_event_sub">Иваз · <xliff:g id="player_on">%1$s</xliff:g> ↔ <xliff:g id="player_off">%2$s</xliff:g></string>
+    <string name="sports_event_assist">пос <xliff:g id="player">%1$s</xliff:g></string>
+    <string name="sports_event_wicket">Уикет · <xliff:g id="player">%1$s</xliff:g></string>
+    <string name="sports_event_kickoff">Оғози матч</string>
+    <string name="sports_event_half_time">Танаффус</string>
+    <string name="sports_event_full_time">Анҷоми матч</string>
+    <string name="sports_stat_red_cards">Кортҳои сурх</string>
+    <string name="sports_watch_live">Дар эфир дидан</string>
+    <plurals name="sports_watch_live_count">
+        <item quantity="one">Дар эфир дидан · <xliff:g id="count">%1$d</xliff:g> канал</item>
+        <item quantity="other">Дар эфир дидан · <xliff:g id="count">%1$d</xliff:g> канал</item>
+    </plurals>
+    <string name="sports_language_first">Аввал <xliff:g id="language">%1$s</xliff:g> · аз танзимот</string>
+    <string name="sports_any_country">Ҳар кишвар</string>
+    <string name="sports_reason_guide">Барнома: <xliff:g id="programme">%1$s</xliff:g></string>
+    <string name="sports_reason_event">Канали рӯйдод · дар ном ҳарду даста</string>
+    <string name="sports_reason_pick">Интихоби шумо барои <xliff:g id="competition">%1$s</xliff:g></string>
+    <string name="sports_reason_likely">Одатан <xliff:g id="competition">%1$s</xliff:g>-ро нишон медиҳад</string>
+    <string name="sports_confirmed">Бо барнома тасдиқ шуд</string>
+    <plurals name="sports_hidden">
+        <item quantity="one">+ <xliff:g id="count">%1$d</xliff:g> бо филтрҳо пинҳон</item>
+        <item quantity="other">+ <xliff:g id="count">%1$d</xliff:g> бо филтрҳо пинҳон</item>
+    </plurals>
+    <string name="sports_watch_full_screen">Дар тамоми экран дидан</string>
+    <string name="sports_preview_another">Тамошои канали дигар</string>
+    <string name="sports_always_use">Ҳамеша барои <xliff:g id="competition">%1$s</xliff:g></string>
+    <string name="sports_filter_title">Филтри каналҳо</string>
+    <string name="sports_showing_of"><xliff:g id="shown">%1$d</xliff:g> аз <xliff:g id="total">%2$d</xliff:g> нишон дода шуд</string>
+    <string name="sports_filter_country">Кишвар</string>
+    <string name="sports_filter_match">Матч</string>
+    <string name="sports_unknown">Номаълум</string>
+    <string name="sports_any">Ҳар гуна</string>
+    <string name="sports_all_playlists">Ҳамаи плейлистҳо</string>
+    <string name="sports_quality_hd">HD ва беҳтар</string>
+    <string name="sports_quality_fhd">FHD ва беҳтар</string>
+    <string name="sports_quality_uhd">Танҳо 4K</string>
+    <string name="sports_only_confirmed">Танҳо каналҳои бо барнома тасдиқшуда</string>
+    <string name="sports_only_confirmed_description">Каналҳои эҳтимолӣ ва дархотирмондаро пинҳон кардан</string>
+    <string name="sports_only_confirmed_mobile">Танҳо тасдиқшуда</string>
+    <string name="sports_remember_filters">Филтрҳоро барои ҳамаи матчҳо дар хотир доштан</string>
+    <string name="sports_remember_filters_description">Барои ин профил дар Танзимот → Варзиш захира мешавад</string>
+    <string name="sports_remember_filters_mobile">Барои ҳамаи матчҳо дар хотир доштан</string>
+    <plurals name="sports_show_channels">
+        <item quantity="one">Нишон додани <xliff:g id="count">%1$d</xliff:g> канал</item>
+        <item quantity="other">Нишон додани <xliff:g id="count">%1$d</xliff:g> канал</item>
+    </plurals>
+    <string name="sports_filter_only_this">Танҳо ҳамин</string>
+    <string name="sports_filter_toggle">Гузариш</string>
+    <string name="sports_goal_toast">Голи дастае, ки пайгирӣ мекунед</string>
+    <string name="sports_switch">Гузариш</string>
+    <string name="sports_other_channels">Каналҳои дигар</string>
+    <string name="sports_other_channels_count">Каналҳои дигар · <xliff:g id="count">%1$d</xliff:g></string>
+    <string name="sports_other_channels_title">Каналҳои дигар бо ин матч</string>
+    <string name="sports_playing_now">Ҳоло мегузарад</string>
+    <string name="sports_switch_channel">Иваз кардани канал</string>
+    <string name="sports_tab_fixtures">Тақвим</string>
+    <string name="sports_tab_results">Натиҷаҳо</string>
+    <string name="sports_tab_scores">Ҳисоб</string>
+    <string name="sports_tab_calendar">Ҷадвал</string>
+    <string name="sports_tab_leagues">Лигаҳо</string>
+    <string name="sports_previous_month">Моҳи гузашта</string>
+    <string name="sports_next_month">Моҳи оянда</string>
+    <string name="sports_next">Баъд: <xliff:g id="match">%1$s</xliff:g></string>
+    <string name="sports_next_badge">Баъдӣ</string>
+    <string name="sports_new_badge">Нав</string>
+    <string name="sports_no_table_series">Ҷадвал нест, серияҳо ҳар ҳафта иваз мешаванд</string>
+    <string name="sports_follow_league">Пайгирии лига</string>
+    <string name="sports_unfollow_league">Лигаро пайгирӣ накардан</string>
+    <string name="sports_no_matches_on"><xliff:g id="day">%1$s</xliff:g>: дар намудҳои варзиши шумо матч нест</string>
+    <string name="sports_nothing_on_day">Дар ин рӯз чизе нест</string>
+    <string name="sports_nothing_in_sport"><xliff:g id="sport">%1$s</xliff:g>: дар ин рӯз чизе нест</string>
+    <string name="sports_change_leagues_hint">Лигаҳоро дар Танзимот → Варзиш илова ё нест кардан мумкин</string>
+    <string name="sports_loading_month">Боргирӣ: <xliff:g id="month">%1$s</xliff:g>…</string>
+    <string name="sports_offline_saved">Маълумоти захирашудаи <xliff:g id="time">%1$s</xliff:g> нишон дода шуд, ESPN дастрас нест</string>
+    <string name="sports_team_page">Саҳифаи даста</string>
+    <string name="sports_next_match">Матчи навбатӣ</string>
+    <string name="sports_last_five">Панҷ матчи охирин</string>
+    <string name="sports_league_position">Ҷой дар ҷадвал</string>
+    <string name="sports_in_my_teams">Дар Дастаҳои ман</string>
+    <string name="sports_open_match_page">Кушодани саҳифаи матч</string>
+    <string name="sports_open_team_page">Кушодани саҳифаи даста</string>
+    <string name="sports_my_teams_leagues">Лигаҳое, ки дастаҳои шумо бозӣ мекунанд</string>
+    <string name="sports_tab_drivers">Ронандагон</string>
+    <string name="sports_tab_constructors">Конструкторҳо</string>
+    <string name="sports_tab_races">Пойгаҳо</string>
+    <string name="sports_tab_rankings">Рейтинг</string>
+    <string name="sports_tab_matches">Матчҳо</string>
+    <string name="sports_next_race_weekend">Рӯзҳои пойгаи навбатӣ</string>
+    <string name="sports_last_weekend">Охири ҳафтаи гузашта</string>
+    <string name="sports_session_practice_1">Тамрини 1</string>
+    <string name="sports_session_practice_2">Тамрини 2</string>
+    <string name="sports_session_practice_3">Тамрини 3</string>
+    <string name="sports_session_sprint_qualifying">Интихоби спринт</string>
+    <string name="sports_session_qualifying">Интихобӣ</string>
+    <string name="sports_session_sprint">Спринт</string>
+    <string name="sports_session_race">Пойга</string>
+    <string name="sports_table_team">Даста</string>
+    <string name="sports_table_played">Б</string>
+    <string name="sports_table_won">Ғ</string>
+    <string name="sports_table_drawn">М</string>
+    <string name="sports_table_lost">Бх</string>
+    <string name="sports_table_difference">ФГ</string>
+    <string name="sports_table_points">Х</string>
+    <string name="sports_table_form">Форма</string>
+    <string name="sports_this_matchday">Ин даври бозӣ</string>
+    <string name="sports_settings_what">Чиро нишон додан</string>
+    <string name="sports_show_in_menu">Нишон додани Варзиш дар меню</string>
+    <string name="sports_show_in_menu_description">Аз аввал фаъол аст, бо плейлист ва бе он</string>
+    <string name="sports_leagues">Намудҳои варзиш ва лигаҳо</string>
+    <plurals name="sports_league_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> лига</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> лига</item>
+    </plurals>
+    <string name="sports_spoiler_free">Бе спойлер</string>
+    <string name="sports_spoiler_free_description">Ҳисоб пинҳон аст, то дар он OK-ро пахш кунед</string>
+    <string name="sports_spoiler_free_description_mobile">Барои дидани ҳисоб онро пахш кунед</string>
+    <string name="sports_settings_watching">Тамошо</string>
+    <string name="sports_languages">Забонҳои дилхоҳи шарҳ</string>
+    <string name="sports_languages_mobile">Забонҳои шарҳ</string>
+    <string name="sports_languages_description">Аввал дар Дар эфир дидан</string>
+    <string name="sports_countries">Кишварҳои дилхоҳ</string>
+    <string name="sports_countries_description">Аз рӯи пешванди каналҳо, масалан DE|</string>
+    <string name="sports_picture_description">Каналҳои аз ин пастро пинҳон кардан</string>
+    <string name="sports_settings_while_watching">Ҳангоми тамошо</string>
+    <string name="sports_score_info_bar">Ҳисоб дар панели маълумот</string>
+    <string name="sports_score_info_bar_description">Танҳо ҳангоми панели кушода намоён аст, то гол пешакӣ маълум нашавад</string>
+    <string name="sports_score_info_bar_description_mobile">Танҳо ҳангоми панели кушода</string>
+    <string name="sports_goal_alerts_description">Барои дастаҳои ман, ҳангоми тамошои чизи дигар</string>
+    <string name="sports_match_reminders_description">То оғоз, бо канали беҳтарин</string>
+    <string name="sports_remembered_channels">Каналҳои дархотирмонда</string>
+    <string name="sports_remembered_one"><xliff:g id="competition">%1$s</xliff:g> → <xliff:g id="channel">%2$s</xliff:g></string>
+    <plurals name="sports_remembered_summary">
+        <item quantity="one"><xliff:g id="competition">%1$s</xliff:g> → <xliff:g id="channel">%2$s</xliff:g> · боз <xliff:g id="count">%3$d</xliff:g></item>
+        <item quantity="other"><xliff:g id="competition">%1$s</xliff:g> → <xliff:g id="channel">%2$s</xliff:g> · боз <xliff:g id="count">%3$d</xliff:g></item>
+    </plurals>
+    <string name="sports_show_likely">Каналҳои эҳтимолиро нишон додан</string>
+    <string name="sports_show_likely_description">Каналҳои варзишӣ бе тасдиқ дар барнома</string>
+    <string name="sports_settings_data">Маълумот</string>
+    <string name="sports_live_refresh">Навсозӣ дар эфир</string>
+    <string name="sports_live_refresh_description">Танҳо вақте экрани варзиш ё ҳисоб намоён аст</string>
+    <string name="sports_about">Дар бораи маълумоти варзишӣ</string>
+    <string name="sports_about_summary">Ҳисоб: ESPN · каналҳо: плейлист ва барномаи шумо</string>
+    <string name="sports_alerts_when_closed">Огоҳӣ ҳангоми пӯшида будани SkMate IPTV</string>
+    <string name="sports_alerts_when_closed_description">Як бор иҷозати огоҳиномаҳоро мепурсад</string>
+    <string name="sports_alert_me_about">Огоҳӣ дар бораи</string>
+    <string name="sports_kind_goals">Голҳо ва уикетҳо</string>
+    <string name="sports_kind_kickoff_full_time">Оғоз ва анҷом</string>
+    <string name="sports_alerts_for">Барои</string>
+    <string name="sports_followed_leagues">Лигаҳои пайгиришаванда</string>
+    <string name="sports_followed_leagues_description">Ҳар матч, онҳо шояд бисёр бошанд</string>
+    <string name="sports_live_card">Корти ҳисоб дар эфир</string>
+    <string name="sports_live_card_offer">Пешниҳоди корти ҳисоб</string>
+    <string name="sports_live_card_description">То анҷоми матч ҳар 30 с нав мешавад; аз саҳифаи матч оғоз мегардад</string>
+    <string name="sports_alerts_footnote">Вақте SkMate IPTV пӯшида аст, огоҳиҳо одатан дар давоми як дақиқа меоянд. Агар телефон дер бо экрани хомӯш беҳаракат хобад, Android онҳоро то 15 дақиқа дер карда метавонад. Корти ҳисобро дер намекунад.</string>
+    <string name="sports_search_teams">Ҷустуҷӯи дастаҳо, бозингарон, лигаҳо</string>
+    <string name="sports_suggested">Пешниҳодҳо аз рӯи тамошои шумо</string>
+    <plurals name="sports_watched_matches">
+        <item quantity="one">Шумо <xliff:g id="count">%1$d</xliff:g> матчи онҳоро дидаед</item>
+        <item quantity="other">Шумо <xliff:g id="count">%1$d</xliff:g> матчи онҳоро дидаед</item>
+    </plurals>
+    <string name="sports_league_label">Лига</string>
+    <string name="sports_no_playlist_title">Барои дидани матчҳо плейлист илова кунед</string>
+    <string name="sports_no_playlist_body">Ҳисоб, ҷадвалҳо ва огоҳиҳо бе он ҳам кор мекунанд. Бо плейлист SkMate IPTV ҳамаи каналҳоеро, ки ин матчро нишон медиҳанд, меёбад.</string>
+    <string name="sports_add_playlist">Иловаи плейлист</string>
+    <string name="sports_home_row">Варзиш дар эфир</string>
+    <string name="sports_home_row_description">Матчҳои пайгиришаванда, вақте яке меравад ё ба зудӣ сар мешавад</string>
+    <string name="sports_empty_nothing_followed">Намудҳои варзиш ва лигаҳо ҳоло интихоб нашудаанд</string>
+    <string name="sports_empty_choose_in">Онҳоро дар Танзимот → Барнома → Варзиш → Намудҳои варзиш ва лигаҳо интихоб кунед.</string>
+    <string name="sports_load_time_warning">Ҳар қадар зиёдтар намуди варзиш ва лига интихоб кунед, боргирӣ ҳамон қадар дер мешавад.</string>
+    <string name="sports_sport_buttons">Тугмаҳои намудҳои варзиш</string>
+    <string name="sports_sport_buttons_mine">Варзишҳои ман</string>
+    <string name="sports_sport_buttons_all">Ҳамаи варзишҳо</string>
+    <string name="sports_sport_buttons_description">Варзишҳои ман: танҳо интихобшуда. Ҳамаи варзишҳо: ҳамаи лигаҳое, ки SkMate IPTV медонад, боргирӣ дертар.</string>
+    <string name="sports_auto_rebuild">Навсозии худкор</string>
+    <string name="sports_auto_rebuild_description">Ҳисоб, тафсилоти матчҳо ва ҷадвалҳо чанд вақт пас худкор аз нав бор мешаванд</string>
+    <plurals name="sports_auto_rebuild_hours">
+        <item quantity="one">Ҳар <xliff:g id="count">%1$d</xliff:g> соат</item>
+        <item quantity="other">Ҳар <xliff:g id="count">%1$d</xliff:g> соат</item>
+    </plurals>
+    <string name="sports_auto_rebuild_app_start">Ҳар бор ҳангоми оғози барнома</string>
+    <string name="sports_calendar_refresh">Навсозии ҷадвал</string>
+    <string name="sports_calendar_refresh_description">Моҳҳои захирашуда чанд вақт пас аз нав бор мешаванд</string>
+    <plurals name="sports_calendar_refresh_days">
+        <item quantity="one">Ҳар <xliff:g id="count">%1$d</xliff:g> рӯз</item>
+        <item quantity="other">Ҳар <xliff:g id="count">%1$d</xliff:g> рӯз</item>
+    </plurals>
+    <string name="sports_find_channels">Ёфтани каналҳо</string>
+    <string name="sports_find_channels_description">Ин матчро дар барномаи ТВ ва номи каналҳои шумо меҷӯяд. Дар плейлисти калон ин каме вақт мегирад.</string>
+    <string name="sports_finding_channels">Ҷустуҷӯ дар каналҳои шумо…</string>
+    <string name="sports_strict_filter">Филтри қатъӣ</string>
+    <string name="sports_strict_filter_description">Фаъол: танҳо каналҳои аз филтр гузашта намоён мешаванд. Хомӯш: ҳамаи каналҳо намоёнанд, аввал мувофиқҳо.</string>
+    <string name="sports_rebuilding">Варзиш аз нав сохта мешавад…</string>
+    <string name="sports_rebuild_failed">Маълумоти варзишӣ нав нашуд</string>
+    <string name="sports_refresh_data_now">Маълумоти варзишӣ ҳозир нав карда шавад</string>
+    <string name="sports_last_updated">Навсозии охирин: <xliff:g id="time">%1$s</xliff:g></string>
+    <string name="sports_find_channels_from">Каналҳоро аз <xliff:g id="time">%1$s</xliff:g>, 30 дақиқа пеш аз оғози матч ёфтан мумкин.</string>
+    <string name="sports_find_channels_ended">Матч тамом шуд, ҷустуҷӯи канал лозим нест.</string>
+    <string name="sports_tab_broadcasts">Намоишҳо</string>
+    <string name="sports_broadcasts_guide">Дар барномаи ТВ-и шумо</string>
+    <string name="sports_broadcasts_espn">Аз рӯи маълумоти ESPN (танҳо ИМА)</string>
+    <string name="sports_broadcasts_find_first">Ёфтани каналҳоро пахш кунед, то каналҳои барномаи ТВ-ро бо ин матч бинед.</string>
+    <string name="sports_broadcasts_none">Маълумот нест</string>
+    <string name="sports_move_instructions">▲/▼ интихоб · OK гирифтан ё мондан · Дар охир Захира кардан</string>
+    <string name="live_screen_title">Каналҳои шумо</string>
+    <string name="live_sort_title">Тартиби каналҳо</string>
+    <string name="live_sort_alpha_desc">Я–А</string>
+    <string name="live_sort_alpha_desc_hint">Аз Я то А</string>
+    <string name="live_sort_alpha_hint">Аз А то Я</string>
+    <string name="live_sort_number">Аз рӯи рақам</string>
+    <string name="live_sort_number_hint">Мисли тугмаҳои пулт: 1, 2, 3…</string>
+    <string name="live_sort_recent">Охиринҳо</string>
+    <string name="live_sort_recent_hint">Аввал онҳое, ки охир дидаед</string>
+    <string name="live_more_title">Боз</string>
+    <string name="live_fix_guide">Ислоҳи барномаи ТВ</string>
+    <string name="live_fix_guide_hint">Барои каналҳои бебарнома барнома ёфтан</string>
+    <string name="live_fix_guide_running">Барнома меҷӯем…</string>
+    <string name="live_fix_guide_none">Мувофиқати нав нест, барномаи ТВ аллакай ёфт шудааст ё ҳоло бор нашудааст</string>
+    <plurals name="live_fix_guide_done">
+        <item quantity="one">Барои <xliff:g id="count">%1$d</xliff:g> канал барнома ёфтем</item>
+        <item quantity="other">Барои <xliff:g id="count">%1$d</xliff:g> канал барнома ёфтем</item>
+    </plurals>
+    <string name="live_pick_now">Ҳоло меравад: <xliff:g id="what">%1$s</xliff:g></string>
+    <string name="live_pick_sport">варзиш</string>
+    <string name="live_pick_movies">кино</string>
+    <string name="live_pick_news">хабарҳо</string>
+    <string name="live_pick_kids">ба кӯдакон</string>
+    <string name="live_pick_hint">Каналҳое, ки ҳоло инро нишон медиҳанд</string>
+    <string name="live_pick_loading">Дар барномаи ТВ меҷӯем…</string>
+    <string name="live_pick_empty">Ҳоло холӣ. Ислоҳи барномаи ТВ-ро санҷида бинед</string>
+    <string name="live_mirror_switched">Канал ба нусхаи <xliff:g id="name">%1$s</xliff:g> гузашт</string>
+    <string name="live_weak_network">Шабака суст аст, захираи буфер <xliff:g id="secs">%1$d</xliff:g> с зиёд шуд</string>
+    <string name="live_cleanup">Такрорҳоро пинҳон кардан</string>
+    <string name="live_cleanup_hint">Як пайванд дар рӯйхат ду бор омадааст</string>
+    <string name="live_cleanup_title">Такрорҳои пинҳоншаванда: <xliff:g id="count">%1$d</xliff:g></string>
+    <string name="live_cleanup_body">Ин каналҳо бо ҳамон пайванди каналҳои дигари рӯйхат кушода мешаванд. Аввалинаш мемонад, боқимонда пинҳон мешаванд. Онҳоро дар танзимоти рӯйхати каналҳо баргардондан мумкин.</string>
+    <string name="live_cleanup_confirm">Пинҳон кардан</string>
+    <string name="live_cleanup_none">Дар рӯйхат такрор нест</string>
+    <string name="live_cleanup_done">Такрорҳо пинҳон шуданд, ҳамагӣ <xliff:g id="count">%1$d</xliff:g></string>
+    <string name="live_no_playlist">Ба ин профил плейлист пайваст нест. Онро дар танзимот илова кунед</string>
+    <string name="welcome_telegram_title">Чати мо дар Telegram</string>
+    <string name="welcome_telegram_body">Навигариҳои барнома, кӯмак ва суҳбат бо тамошобинони дигар. Савол диҳед, дар бораи хато нависед ё ғоя пешниҳод кунед. Моро дар Telegram ёбед:</string>
+    <string name="welcome_telegram_ok">Фаҳмидам, раҳмат</string>
+    <string name="welcome_telegram_never">Дигар ёдрас накардан</string>
+    <string name="live_adult_open">Каналҳои калонсолонро нишон додан</string>
+    <string name="live_adult_open_hint">PIN лозим</string>
+    <string name="live_adult_close">Каналҳои калонсолонро пинҳон кардан</string>
+    <string name="live_adult_pin_title">PIN барои каналҳои калонсолон</string>
+    <string name="live_adult_pin_wrong">PIN нодуруст</string>
+    <string name="live_recent_limit">Чандто нишон додан</string>
+    <string name="live_recent_clear">Рӯйхатро тоза кардан</string>
+    <string name="live_recent_clear_title">Рӯйхати Ба наздикӣ дидашуда тоза карда шавад?</string>
+    <string name="live_recent_clear_body">Каналҳо аз рӯйхати ин профил мераванд. Дӯстдоштаҳо ва плейлистҳо мемонанд</string>
+    <string name="live_recent_hint">Чандто нишон додан, тоза кардан</string>
+    <string name="live_return_hint">OK: бозгашт ба <xliff:g id="channel">%1$s</xliff:g></string>
+    <string name="settings_close_on_sleep">Ҳангоми хоби приставка пӯшидан</string>
+    <string name="settings_close_on_sleep_description">Вақте приставка ба хоб меравад, SkMate пурра пӯшида мешавад. Сабтҳо давом мекунанд</string>
+    <string name="settings_logo_source">Манбаи логотипи каналҳо</string>
+    <string name="settings_logo_source_description">Аввал кадом логотипҳоро нишон додан. Агар он ҷо логотип набошад, аз манбаи дигар гирифта мешавад. Логотипҳои худӣ ҳамеша мемонанд</string>
+    <string name="settings_logo_source_playlist">Аз плейлист</string>
+    <string name="settings_logo_source_guide">Аз барномаи ТВ</string>
+    <string name="mobile_playlist_link">Пайванди плейлист</string>
+    <string name="mobile_import_rest">Филмҳо ва сериалҳо ҳоло дар замина бор мешаванд. Каналҳоро дидан мумкин.</string>
+    <string name="touch_question">Бо ангушт идора мекунед?</string>
+    <string name="touch_question_line">Ҳоло барнома мисли телевизор менамояд. Барои ангушт намуде бо тугмаҳои калон ва свайп ҳаст. Онро дар танзимот иваз кардан мумкин.</string>
+    <string name="touch_question_finger">Барои ангушт қулай</string>
+    <string name="touch_question_remote">Барои пулт мондан</string>
+    <string name="mobile_guide">Барномаи ТВ</string>
+    <string name="mobile_guide_playlist">Барномаи ТВ аз плейлист</string>
+    <string name="mobile_vlc_loading">VLC боргирӣ мешавад, <xliff:g id="percent">%1$d</xliff:g>%%. Ҳоло плеери система пахш мекунад</string>
+    <string name="mobile_vlc_absent">VLC боргирӣ нашуд, плеери система пахш мекунад</string>
+    <string name="mobile_dock">Видео дар паҳлуи рӯйхат</string>
+    <string name="mobile_dock_line">Ҳангоми эфир каналҳо дар экран мемонанд</string>
+    <string name="mobile_dock_empty">Каналро интихоб кунед, он дар ин ҷо кушода мешавад</string>
+    <string name="mobile_group_hide">Гурӯҳро пинҳон кардан</string>
+    <string name="mobile_groups_hide_all">Ҳамаро пинҳон кардан</string>
+    <string name="mobile_groups_show_all">Ҳамаро нишон додан</string>
+    <string name="mobile_gestures">Ишораҳо</string>
+    <string name="mobile_gesture_tap">Як ламс</string>
+    <string name="mobile_gesture_double">Ду ламс</string>
+    <string name="mobile_gesture_swipe">Свайп ба паҳлу</string>
+    <string name="mobile_gesture_updown">Свайп ба боло ва поён</string>
+    <string name="mobile_zone_left">Аз чап</string>
+    <string name="mobile_zone_center">Дар миёна</string>
+    <string name="mobile_zone_right">Аз рост</string>
+    <string name="mobile_swipe_left">Ба чап</string>
+    <string name="mobile_swipe_right">Ба рост</string>
+    <string name="mobile_gesture_controls">Панели плеер</string>
+    <string name="mobile_gesture_wind">Гардондан</string>
+    <string name="mobile_gesture_switch">Ивази каналҳо</string>
+    <string name="mobile_gesture_nothing">Ҳеҷ чиз</string>
+    <string name="mobile_gestures_reset">Мисли пештара</string>
+    <string name="mobile_gestures_air">Барои каналҳо</string>
+    <string name="mobile_gestures_full">Дар тамоми экран</string>
+    <string name="mobile_file_not_playlist">Ин файл плейлист нест</string>
+    <string name="mobile_xtream_line">Сервер, номи корбар ва парол</string>
+    <string name="mobile_stalker_line">Суроғаи портал ва MAC-суроға</string>
+    <string name="mobile_startup_last_section">Бахши охирин</string>
+    <string name="settings_device_mode">Навъи дастгоҳ</string>
+    <string name="settings_device_mode_description">Кадом намудро нишон додан: барои пулт ё барои ламс</string>
+    <string name="settings_device_tv">Телевизор</string>
+    <string name="settings_device_phone">Телефон ё планшет</string>
+    <string name="storage_full_title">Дар дастгоҳ ҷой намондааст</string>
+    <string name="storage_full_text">Барои кушодан ба SkMate IPTV чанд мегабайт лозим. Барномаҳо ё файлҳои нодаркорро нест кунед. Плейлистҳо, дӯстдоштаҳо ва танзимот ҷойашон ҳастанд.</string>
+    <string name="storage_full_manage">Кушодани хотираи дастгоҳ</string>
+    <string name="storage_full_still">Ҷой ҳоло ҳам намерасад</string>
+</resources>

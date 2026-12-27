@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="player_trailer_exit">Баромадан</string>
+    <string name="player_trailer_progress"><xliff:g id="current">%1$s</xliff:g> / <xliff:g id="duration">%2$s</xliff:g></string>
+    <string name="player_zoom_fit_screen">Ба экран ҷой кардан</string>
+    <string name="player_zoom_fill_crop">Пур кардан / буридан</string>
+    <string name="player_zoom_stretch">Кашидан</string>
+    <string name="player_zoom_original">Андозаи аслӣ (1:1)</string>
+    <string name="player_zoom_force_16_9">Маҷбурӣ 16:9</string>
+    <string name="player_zoom_force_4_3">Маҷбурӣ 4:3</string>
+    <string name="player_zoom_force_239">Маҷбурӣ 2.39:1</string>
+    <string name="player_mini_top_left">Боло аз чап</string>
+    <string name="player_mini_top_center">Боло дар миёна</string>
+    <string name="player_mini_top_right">Боло аз рост</string>
+    <string name="player_mini_bottom_left">Поён аз чап</string>
+    <string name="player_mini_bottom_center">Поён дар миёна</string>
+    <string name="player_mini_bottom_right">Поён аз рост</string>
+    <string name="player_channel_label">КАНАЛ</string>
+    <string name="player_at_live_edge">● Ҷойи ҳозираи эфир</string>
+    <string name="player_behind_live">● <xliff:g id="offset">%1$s</xliff:g> то эфири зинда</string>
+    <string name="player_live_offset">−<xliff:g id="offset">%1$s</xliff:g></string>
+    <string name="player_go_live">Ба эфир</string>
+    <string name="player_from_start">Аз аввал</string>
+    <string name="player_timeshift_resume_title">Аз ҳамон ҷо давом медиҳед?</string>
+    <string name="player_timeshift_resume_message">Дар набудани шумо канал захира мешуд.</string>
+    <string name="player_previous_channel">Канали пешина</string>
+    <string name="player_next_channel_in_list">Канали навбатӣ</string>
+    <string name="player_previous_channel_in_list">Канали пешинаи рӯйхат</string>
+    <string name="player_live_scrub_at"><xliff:g id="time">%1$s</xliff:g> · <xliff:g id="programme">%2$s</xliff:g></string>
+    <string name="player_tool_volume">Баландии садо</string>
+    <string name="player_tool_brightness">Равшанӣ</string>
+    <string name="player_skip_back">Бозгашт</string>
+    <string name="player_skip_forward">Ба пеш</string>
+    <string name="player_tool_audio">Садо</string>
+    <string name="player_tool_subtitles">Зернавис</string>
+    <string name="player_tool_favorite">Дӯстдоштаҳо</string>
+    <string name="player_tool_catchup">Бойгонӣ</string>
+    <string name="player_tool_speed">Суръат</string>
+    <string name="player_tool_aspect">Формат</string>
+    <string name="player_tool_quality">Сифат</string>
+    <string name="player_tool_mini">Мини</string>
+    <string name="player_tool_audio_only">Танҳо садо</string>
+    <string name="player_tool_engine">Плеер</string>
+    <string name="player_tool_info">Маълумот</string>
+    <string name="player_tool_report">Ҳисобот</string>
+    <string name="player_channel_not_found">Канал ёфт нашуд</string>
+    <string name="player_channel_number_entry">Рақами канал</string>
+    <string name="player_multiple_channels">Якчанд канал ёфт шуд</string>
+    <string name="player_tune_failed">Гузаштан нашуд</string>
+    <string name="player_playback_error">Хатои пахш</string>
+    <string name="player_raw_error">Хато, <xliff:g id="error">%1$s</xliff:g></string>
+    <string name="player_audio_track">Роҳчаи садо</string>
+    <string name="player_subtitles">Зернавис</string>
+    <string name="player_subtitle_timing">Таъхири зернавис</string>
+    <string name="player_add_subtitles">ИЛОВАИ ЗЕРНАВИС</string>
+    <string name="player_adjust">ТАНЗИМ</string>
+    <string name="player_search_subtitles">Ҷустуҷӯ дар OpenSubtitles</string>
+    <string name="player_select_local_subtitle">Интихоби файли зернавис аз дастгоҳ</string>
+    <string name="player_no_tracks">Роҳчаи дастрас нест.</string>
+    <string name="player_image_track"><xliff:g id="label">%1$s</xliff:g> · графикӣ</string>
+    <string name="player_av_sync">Ҳамоҳангсозии садо ва видео</string>
+    <string name="player_av_sync_remember">Ин таъхирро дар хотир доштан</string>
+    <string name="player_no_offset">Бе таъхир</string>
+    <string name="player_subtitles_later">Зернавис дертар намоён мешавад</string>
+    <string name="player_subtitles_earlier">Зернавис пештар намоён мешавад</string>
+    <string name="player_delay_zero">0 мс</string>
+    <string name="player_delay_positive">+<xliff:g id="ms">%1$d</xliff:g> мс</string>
+    <string name="player_delay_negative"><xliff:g id="ms">%1$d</xliff:g> мс</string>
+    <string name="player_speed_normal">1.0x (муқаррарӣ)</string>
+    <string name="player_speed_normal_short">1.0x</string>
+    <string name="player_speed"><xliff:g id="speed">%1$s</xliff:g>x</string>
+    <string name="player_next_episode">Қисми навбатӣ пас аз <xliff:g id="seconds">%1$d</xliff:g> с</string>
+    <string name="player_play_now">Ҳозир дидан</string>
+    <string name="player_volume">Баландии садо</string>
+    <string name="player_unmute">Садоро фаъол кардан</string>
+    <string name="player_mute">Садоро хомӯш кардан</string>
+    <string name="player_percent"><xliff:g id="value">%1$d</xliff:g>%%</string>
+    <string name="player_duration_minutes"><xliff:g id="minutes">%1$d</xliff:g> дақ</string>
+    <string name="player_season_number">Мавсими <xliff:g id="season">%1$d</xliff:g></string>
+    <string name="player_episode_number">Қисми <xliff:g id="episode">%1$d</xliff:g></string>
+    <string name="player_episode_context_title"><xliff:g id="title">%1$s</xliff:g> · S<xliff:g id="season">%2$d</xliff:g>E<xliff:g id="episode">%3$d</xliff:g></string>
+    <string name="player_channel_number">#<xliff:g id="number">%1$s</xliff:g></string>
+    <string name="player_live">ЭФИР</string>
+    <string name="player_subtitle_delay_zero">0.0 с</string>
+    <string name="player_subtitle_delay_positive">+<xliff:g id="seconds">%1$.1f</xliff:g> с</string>
+    <string name="player_subtitle_delay_negative">−<xliff:g id="seconds">%1$.1f</xliff:g> с</string>
+    <string name="player_time_progress"><xliff:g id="position">%1$s</xliff:g> / <xliff:g id="duration">%2$s</xliff:g></string>
+    <string name="player_time_remaining">−<xliff:g id="time">%1$s</xliff:g></string>
+    <string name="player_switch_exo">Ба ExoPlayer гузашт</string>
+    <string name="player_switch_mpv">Ба mpv гузашт</string>
+    <string name="player_smoothness_hint">Ин канал кадрҳоро гум мекунад. Агар плеерро ба mpv гузаронед, пахш шояд мулоимтар шавад.</string>
+    <string name="player_error_image_subtitle_audio">Ин зернавис дастгирӣ намешавад</string>
+    <string name="player_error_both_engines_exo_first">Ин телевизор форматро дастгирӣ намекунад</string>
+    <string name="player_error_both_engines_mpv_first">Формат дастгирӣ намешавад (<xliff:g id="error">%1$s</xliff:g>)</string>
+    <string name="player_error_stream_link">Портал пайванди ҷараёнро надод</string>
+    <string name="player_error_not_streaming">Видео барои тамошои онлайн омода нашудааст</string>
+    <string name="player_error_lost_connection">Алоқа бо канал канда шуд</string>
+    <string name="player_error_channel">Канал кушода нашуд</string>
+    <string name="player_error_exo_decode">Формат дастгирӣ намешавад (<xliff:g id="error">%1$s</xliff:g>)</string>
+    <string name="player_error_exo_play">Ҷараён пахш намешавад (<xliff:g id="error">%1$s</xliff:g>)</string>
+    <string name="player_error_image_format">Ин зернавис дастгирӣ намешавад</string>
+    <string name="player_error_image_show">Зернавис намоён намешавад</string>
+    <string name="player_external_could_not_open">Ин ҷараёнро кушодан нашуд.</string>
+    <string name="player_external_not_found">Плеери беруна ёфт нашуд, VLC ё MX Player насб кунед</string>
+    <string name="player_error_audio_no_video">Садо ҳаст, аммо тасвир нест</string>
+    <string name="player_error_file_corrupt">Файл вайрон аст</string>
+    <string name="player_error_multiple_videos">Видеоҳо дастрас нестанд</string>
+    <string name="player_error_decoder_busy">Декодер банд аст, пас аз як дақиқа кӯшиш кунед</string>
+    <string name="player_error_no_internet">Интернет нест</string>
+    <string name="player_error_stream_unavailable">Ҷараён дастрас нест, <xliff:g id="hint">%1$s</xliff:g></string>
+    <string name="player_error_account_in_use">Аккаунтро дастгоҳи дигар банд кардааст</string>
+    <string name="player_error_mpv_open_decode">Файл кушода намешавад</string>
+    <string name="player_error_mpv_stream_never_started">Ҷараён сар нашуд</string>
+    <string name="player_error_surround">Садо ба стерео гузашт</string>
+    <string name="player_error_hardware_fallback">Телевизор ҷараёни <xliff:g id="resolution">%1$s</xliff:g>-ро намекашад</string>
+    <string name="player_error_hardware_disabled">Декодкунии сахтафзории <xliff:g id="resolution">%1$s</xliff:g> лозим</string>
+    <string name="player_error_custom_user_agent">User-Agent-и плейлистро нишон диҳед</string>
+    <string name="player_reason_decoder_busy">Декодер банд аст</string>
+    <string name="player_reason_decoder_transient">Хатои декодер, такрор кунед</string>
+    <string name="player_reason_unsupported_video">Формати видео дастгирӣ намешавад</string>
+    <string name="player_reason_decoder_memory">Хотира намерасад</string>
+    <string name="player_reason_drm">Ҷараёни ҳифзшуда (DRM)</string>
+    <string name="player_reason_http_509">Якбора ҷараёнҳо аз ҳад зиёд (509)</string>
+    <string name="player_reason_http_403">Дастрасӣ баста аст (403)</string>
+    <string name="player_reason_http_401">Логин нодуруст (401)</string>
+    <string name="player_reason_http_404">Ҷараён ёфт нашуд (404)</string>
+    <string name="player_reason_http_400">Пайванд кӯҳна шудааст (400)</string>
+    <string name="player_reason_ssl">Хатои сертификат</string>
+    <string name="player_reason_format">Ҷараён вайрон аст</string>
+    <string name="player_reason_network">Бо провайдер алоқа нест</string>
+    <string name="player_reason_audio">Садо дастгирӣ намешавад</string>
+    <string name="player_audio_track_number">Роҳчаи садои <xliff:g id="number">%1$d</xliff:g></string>
+    <string name="player_subtitle_track_number">Зернависи <xliff:g id="number">%1$d</xliff:g></string>
+    <string name="player_metadata_separator">" · "</string>
+    <string name="player_stream_info">Маълумоти ҷараён</string>
+    <string name="player_stream_engine">Муҳаррик</string>
+    <string name="player_stream_format">Формат</string>
+    <string name="player_stream_source">Манбаъ</string>
+    <string name="player_stream_video">Видео</string>
+    <string name="player_stream_hdr">HDR</string>
+    <string name="player_stream_hdr10_pq">HDR10 (PQ)</string>
+    <string name="player_stream_hlg">HLG</string>
+    <string name="player_stream_sdr">SDR</string>
+    <string name="player_stream_interlacing">Сатрбайнӣ</string>
+    <string name="player_stream_progressive">Не (прогрессивӣ)</string>
+    <string name="player_stream_deinterlaced_by_player">Сатрбайнӣ · плеер ислоҳ кард</string>
+    <string name="player_stream_deinterlaced_by_device">Сатрбайнӣ · дастгоҳ ислоҳ кард</string>
+    <string name="player_stream_not_deinterlaced">Сатрбайнӣ · ислоҳ нашуд</string>
+    <string name="player_stream_bitrate">Битрейт</string>
+    <string name="player_stream_decoder">Декодер</string>
+    <string name="player_stream_audio">Аудио</string>
+    <string name="player_stream_buffer">Буфер</string>
+    <string name="player_stream_engine_exo_preferred">ExoPlayer (афзалиятнок)</string>
+    <string name="player_stream_engine_exo_fallback">ExoPlayer (эҳтиётӣ пас аз хатои mpv)</string>
+    <string name="player_stream_engine_exo_image_subtitle">ExoPlayer (барои намоиши зернависи графикӣ)</string>
+    <string name="player_stream_fps"><xliff:g id="fps">%1$.2f</xliff:g> кадр/с</string>
+    <string name="player_stream_bit_depth"><xliff:g id="bits">%1$d</xliff:g> бит</string>
+    <string name="player_stream_mbps"><xliff:g id="value">%1$s</xliff:g> Мбит/с</string>
+    <string name="player_stream_khz"><xliff:g id="value">%1$s</xliff:g> кГц</string>
+    <string name="player_stream_kbps"><xliff:g id="value">%1$s</xliff:g> кбит/с</string>
+    <string name="player_stream_seconds"><xliff:g id="value">%1$s</xliff:g> с дар буфер</string>
+    <string name="player_audio_only_title">Танҳо садо</string>
+    <string name="player_audio_only_body">Канал бе тасвир</string>
+    <string name="player_audio_mono">моно</string>
+    <string name="player_audio_stereo">стерео</string>
+    <plurals name="player_audio_channels">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> канал</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> канал</item>
+    </plurals>
+    <plurals name="player_stream_dropped_frames">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> кадр гум шуд</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> кадр гум шуд</item>
+    </plurals>
+    <string name="player_decoder_hardware">декодери сахтафзорӣ</string>
+    <string name="player_decoder_software">декодери барномавӣ</string>
+    <string name="player_decoder_direct">мустақим</string>
+    <string name="player_decoder_gpu">GPU</string>
+    <string name="player_subtitles_search_title">Ҷустуҷӯ дар OpenSubtitles</string>
+    <string name="player_subtitles_working">Коркард…</string>
+    <string name="player_subtitles_edit_search">Тағйири дархост</string>
+    <string name="player_subtitles_title_label">Ном</string>
+    <string name="player_subtitles_delete_title">Зернависи OpenSub-ро нест кардан</string>
+    <string name="player_subtitles_sign_in">Ворид шудан</string>
+    <string name="player_subtitles_sign_out">Баромадан</string>
+    <string name="player_subtitles_account">Аккаунт</string>
+    <string name="player_subtitles_username">Номи корбар</string>
+    <string name="player_subtitles_password">Парол</string>
+    <string name="player_subtitles_stay_signed_in">Дар система мондан</string>
+    <string name="player_subtitles_sign_in_title">Вуруд ба OpenSubtitles</string>
+    <string name="player_subtitles_connect_description">Барои ин профил аккаунти OpenSubtitles-ро пайваст кунед.</string>
+    <string name="player_subtitles_contacting">Пайвастшавӣ ба OpenSubtitles…</string>
+    <string name="player_subtitles_api_notice">Ин маҳсулот API-и OpenSubtitles-ро истифода мебарад, аммо OpenSubtitles онро тасдиқ ё сертификатсия накардааст.</string>
+    <string name="player_subtitles_delete_description">Зернависҳои барои филм ва сериалҳо боргирифташударо нест кардан.</string>
+    <string name="player_subtitles_delete_login_message">Маълумоти вуруди OpenSubtitles-ро барои ин профил аз ин дастгоҳ нест мекунад. Зернависҳои боргирифташуда бе интернет дастрас мемонанд.</string>
+    <string name="player_subtitles_delete_action">Зернависро нест кардан</string>
+    <string name="player_subtitles_downloads">Боргириҳо</string>
+    <string name="player_subtitles_vip">VIP</string>
+    <string name="player_subtitles_refresh">Навсозӣ</string>
+    <string name="player_subtitles_sign_in_to_use">Аккаунти opensubtitles.com-и худро истифода баред. Онро ройгон сохтан мумкин.</string>
+    <plurals name="player_subtitles_remaining">
+        <item quantity="one">Барои имрӯз <xliff:g id="remaining">%1$d</xliff:g> боргирӣ аз <xliff:g id="total">%2$d</xliff:g> мондааст</item>
+        <item quantity="other">Барои имрӯз <xliff:g id="remaining">%1$d</xliff:g> боргирӣ аз <xliff:g id="total">%2$d</xliff:g> мондааст</item>
+    </plurals>
+    <plurals name="player_subtitles_remaining_short">
+        <item quantity="one">Барои имрӯз <xliff:g id="remaining">%1$d</xliff:g> боргирӣ мондааст</item>
+        <item quantity="other">Барои имрӯз <xliff:g id="remaining">%1$d</xliff:g> боргирӣ мондааст</item>
+    </plurals>
+    <plurals name="player_subtitles_remaining_reset">
+        <item quantity="one">Барои имрӯз <xliff:g id="remaining">%1$d</xliff:g> боргирӣ мондааст · аз нав пас аз <xliff:g id="reset">%2$s</xliff:g></item>
+        <item quantity="other">Барои имрӯз <xliff:g id="remaining">%1$d</xliff:g> боргирӣ мондааст · аз нав пас аз <xliff:g id="reset">%2$s</xliff:g></item>
+    </plurals>
+    <plurals name="player_subtitles_remaining_count">
+        <item quantity="one">Барои имрӯз <xliff:g id="remaining">%1$d</xliff:g> боргирӣ мондааст</item>
+        <item quantity="other">Барои имрӯз <xliff:g id="remaining">%1$d</xliff:g> боргирӣ мондааст</item>
+    </plurals>
+    <string name="player_subtitles_session">Мӯҳлати сеанс маҳдуд аст. Инро хомӯш кунед, то танҳо сеанси муваққатӣ нигоҳ дошта шавад.</string>
+    <string name="player_subtitles_free_description_full">OpenSubtitles: хидмати ройгон ва кушодаи зернавис. Бо аккаунти opensubtitles.com-и худ ворид шавед; онро ройгон сохтан мумкин. Ин танҳо ба профили ҳозира дахл дорад.</string>
+    <string name="player_subtitles_session_expired">Ба OpenSubtitles боз ворид шавед</string>
+    <string name="player_subtitles_account_needed">Аккаунти OpenSubtitles лозим\n\nБарои ҷустуҷӯ ва боргирии зернавис дар Танзимот → Видеоплеер → Зернавис → OpenSubtitles ворид шавед. OpenSubtitles: хидмати ройгони кушода: ҳар кас метавонад дар opensubtitles.com ройгон аккаунт созад.</string>
+    <string name="player_subtitles_show_all_languages">Ҳамаи забонҳоро нишон додан</string>
+    <string name="player_subtitles_all_languages">Ҳамаи забонҳо</string>
+    <string name="player_subtitles_try_again">Такрор</string>
+    <string name="player_subtitles_limit_reached">Маҳдудияти рӯзонаи ҷустуҷӯи зернавис тамом шуд. Фардо такрор кунед.</string>
+    <string name="player_subtitles_network_error">Бо OpenSubtitles алоқа нест</string>
+    <string name="player_subtitles_subtitle">Зернавис</string>
+    <string name="player_subtitles_trusted">Боэътимод</string>
+    <string name="player_subtitles_sdh">SDH</string>
+    <string name="player_subtitles_ai">AI</string>
+    <plurals name="player_subtitles_download_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> боргирӣ</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> боргирӣ</item>
+    </plurals>
+    <string name="player_subtitles_tags_separator">" · "</string>
+    <string name="player_subtitles_search">Ҷустан</string>
+    <string name="player_subtitles_connected_as">Ворид шудед ҳамчун</string>
+    <string name="player_subtitles_connected_user">Ворид шудед ҳамчун <xliff:g id="username">%1$s</xliff:g></string>
+    <string name="player_subtitles_resets">Аз нав</string>
+    <string name="player_subtitles_free_account">Ройгон</string>
+    <string name="player_subtitles_enter_credentials">Номи корбар ва пароли OpenSubtitles-ро ворид кунед.</string>
+    <string name="player_subtitles_invalid_credentials">Логини OpenSubtitles нодуруст</string>
+    <string name="player_subtitles_sign_in_network_error">Бо OpenSubtitles алоқа нест</string>
+    <string name="player_subtitles_sign_in_server_error">OpenSubtitles дастрас нест (<xliff:g id="code">%1$d</xliff:g>)</string>
+    <string name="player_subtitles_refresh_network_error">Бо OpenSubtitles алоқа нест</string>
+    <string name="player_subtitles_no_matches_all_languages">Зернависи мувофиқ ёфт нашуд. Номи ҷустуҷӯро иваз карда бинед.</string>
+    <string name="player_subtitles_no_matches_chosen_language">Бо забони интихобшуда зернависи мувофиқ ёфт нашуд.</string>
+    <string name="player_subtitles_search_language">Забони ҷустуҷӯ</string>
+    <string name="player_reason_software_fallback">Декодкунии барномавӣ</string>
+    <string name="player_reason_copy_mode_fallback">Ҳолати нусхабардорӣ</string>
+    <string name="player_reason_archive_software_fallback">Бойгонӣ дар ҳолати барномавӣ</string>
+    <string name="player_reason_stereo_fallback">Садо дар стерео</string>
+    <string name="player_reason_one_session_provider">Провайдер як ҷараён медиҳад</string>
+    <string name="player_reason_mpv_handoff">Канал дар mpv кушода шуд</string>
+    <string name="player_reason_stream_report">Ҳисоботи ҷараён</string>
+    <string name="player_stream_audio_output">Баромади садо</string>
+    <string name="player_stream_live_buffer">Буфери эфири зинда</string>
+    <string name="player_stream_audio_passthrough">интиқоли мустақим (телевизор/ресивер декод мекунад)</string>
+    <string name="player_stream_audio_decoded_in_app">дар барнома декод мешавад</string>
+    <string name="player_stream_audio_pcm"><xliff:g id="channels">%1$s</xliff:g> PCM</string>
+    <string name="player_stream_multichannel_allowed">ҳолати бисёрканала иҷозат аст</string>
+    <string name="player_stream_fell_back">гузариш ба варианти эҳтиётӣ: <xliff:g id="reason">%1$s</xliff:g></string>
+    <string name="player_stream_preroll_video">пешбуферкунии <xliff:g id="seconds">%1$s</xliff:g> сония видео</string>
+    <string name="player_stream_preroll_off">пешбуферкунӣ хомӯш аст</string>
+    <string name="player_stream_depth">чуқурӣ <xliff:g id="seconds">%1$s</xliff:g> сон.</string>
+    <string name="player_stream_readahead">пешхонӣ <xliff:g id="seconds">%1$s</xliff:g> сон.</string>
+    <string name="player_stream_playlist_override">плейлист иваз кардааст</string>
+    <string name="player_error_hardware_format"><xliff:g id="codec">%2$s</xliff:g> <xliff:g id="resolution">%1$s</xliff:g> дастгирӣ намешавад</string>
+    <string name="player_report_saved">Ҳисоботи ҷараён дар журнали пахш захира шуд</string>
+    <string name="player_subtitles_filter_title">Филтр аз рӯи забон</string>
+    <string name="player_subtitles_filter_description">Хомӯш: ҳамаи забонҳоеро нишон медиҳад, ки OpenSubtitles барои ин ном зернавис дорад, то аз рӯйхати пурра интихоб кунед. Фаъол: танҳо забони интихобкардаи шуморо нишон медиҳад.</string>
+    <string name="player_subtitles_search_language_description">Дар натиҷаҳо танҳо зернависи ин забон мешавад. Барои як ҷустуҷӯ дар натиҷаҳо Ҳамаи забонҳоро пахш карда, ҳамаашро дидан мумкин.</string>
+    <string name="player_subtitles_language_not_set">Интихоб нашудааст</string>
+    <string name="player_frame_rate_prompt_title">Дар ин канал тасвир шояд канда-канда шавад</string>
+    <string name="player_frame_rate_prompt_description">Канал бо суръати <xliff:g id="fps">%1$d</xliff:g> fps мегузарад, телевизори шумо бо басомади <xliff:g id="current_hz">%2$d</xliff:g> Гц кор мекунад, бинобар ин кадрҳоро баробар нишон дода наметавонад ва ҳаракат каме канда менамояд.\n\nИвази худкори басомади кадрҳо телевизорро ҳангоми тамошо ба <xliff:g id="target_hz">%3$d</xliff:g> Гц мегузаронад, баъд бармегардонад. Баъзе телевизорҳо ҳангоми ивази басомад як лаҳза хомӯш мешаванд; инро дар Танзимот → Тасвир → Басомади кадрҳо боз хомӯш кардан мумкин.</string>
+    <string name="player_frame_rate_turn_on">Фаъол кардан</string>
+    <string name="player_reason_live_fallback">Эфир дар плеери эҳтиётӣ</string>
+    <string name="player_reason_live_no_fallback">Эфир сар нашуд</string>
+    <string name="player_provider_retry_after">Провайдер ҷавоб дод: <xliff:g id="code">%1$d</xliff:g> <xliff:g id="reason">%2$s</xliff:g>, такрор пас аз <xliff:g id="seconds">%3$d</xliff:g> с</string>
+    <string name="player_provider_busy">Провайдер банд аст.</string>
+    <string name="player_reconnecting">Намоиш канда шуд. Пайвасти нав…</string>
+    <string name="player_error_data_saver">Сарфаи трафик фаъол аст</string>
+    <string name="player_sleep_timer">Таймери хоб</string>
+    <string name="player_sleep_timer_end_of_programme">Анҷоми барнома</string>
+    <string name="player_sleep_timer_end_of_movie">Анҷоми филм</string>
+    <string name="player_sleep_timer_end_of_episode">Анҷоми қисм</string>
+    <string name="player_sleep_timer_remaining">Пас аз <xliff:g id="time">%1$s</xliff:g> меистад</string>
+    <string name="player_sleep_timer_screen_off">Экранро ҳам хомӯш кардан</string>
+    <string name="player_sleep_timer_screen_off_explanation">Танҳо барои хомӯш кардани экран баъди тамом шудани таймер истифода мешавад, на барои чизи дигар.</string>
+    <string name="player_sleep_timer_screen_off_unavailable">Ин телевизор ба барномаҳо хомӯш кардани экранро намемонад</string>
+    <string name="player_pip_expand">Калон кардан</string>
+    <string name="player_error_cast_unsupported">Дастгоҳ ин ҷараёнро дастгирӣ намекунад</string>
+    <string name="player_cast_playing_on">Дар <xliff:g id="device">%1$s</xliff:g> пахш мешавад</string>
+    <string name="multiview_button">Мултиэкран</string>
+    <string name="multiview_add_channel">Иловаи канал</string>
+    <string name="multiview_refused_single">Провайдер дар як вақт танҳо як ҷараёнро иҷозат медиҳад.</string>
+    <string name="multiview_refused_single_recording">Провайдер дар як вақт танҳо як ҷараёнро иҷозат медиҳад ва онро сабт банд кардааст.</string>
+    <plurals name="multiview_refused_all_in_use">
+        <item quantity="one">Провайдер дар як вақт <xliff:g id="count">%1$d</xliff:g> ҷараёнро иҷозат медиҳад ва он банд аст.</item>
+        <item quantity="other">Провайдер дар як вақт <xliff:g id="count">%1$d</xliff:g> ҷараёнро иҷозат медиҳад ва ҳамааш банд аст.</item>
+    </plurals>
+    <plurals name="multiview_refused_all_in_use_recording">
+        <item quantity="one">Провайдер дар як вақт <xliff:g id="count">%1$d</xliff:g> ҷараёнро иҷозат медиҳад. Аз онҳо <xliff:g id="recording">%2$d</xliff:g> сабт мекунад.</item>
+        <item quantity="other">Провайдер дар як вақт <xliff:g id="count">%1$d</xliff:g> ҷараёнро иҷозат медиҳад. Аз онҳо <xliff:g id="recording">%2$d</xliff:g> сабт мекунад.</item>
+    </plurals>
+    <string name="multiview_refused_reserved">Як пайваст холӣ мемонад, то тамошоро давом диҳед. Барои сабт дар ҳамаи пайвастҳо инро дар танзимот иваз кунед.</string>
+    <string name="multiview_decoder_exhausted">Телевизор канали дигарро намекашад</string>
+    <string name="multiview_decoder_exhausted_mobile">Дастгоҳ канали дигарро намекашад</string>
+    <string name="multiview_tile_change_channel">Ивази канал</string>
+    <string name="multiview_tile_fullscreen">Дар тамоми экран</string>
+    <string name="multiview_tile_remove">Плиткаро бардоштан</string>
+    <string name="multiview_audio_tile">Садо аз ин плитка меояд</string>
+    <string name="multiview_add_to">Ба мултиэкран илова кардан</string>
+    <string name="multiview_added">Ба мултиэкран илова шуд, <xliff:g id="count">%1$d</xliff:g> аз <xliff:g id="total">%2$d</xliff:g>, барои кушодани тӯр каналро пахш кунед</string>
+    <string name="multiview_tile_sound_only">Танҳо садо</string>
+    <string name="multiview_tile_show_picture">Тасвирро нишон додан</string>
+    <string name="multiview_sound_only_note">Танҳо садо, ба ҳар ҳол як ҷараёни провайдерро банд мекунад</string>
+    <string name="player_trailer_skip">Гузариш 10 с</string>
+    <string name="player_trailer_blocked_title">Ин трейлерро дар SkMate IPTV пахш кардан мумкин нест</string>
+    <string name="player_trailer_blocked_body">Соҳибаш пахшро танҳо дар YouTube иҷозат медиҳад.</string>
+    <string name="player_trailer_open_youtube">Дар YouTube кушодан</string>
+    <string name="player_error_title_signal">Канал ҷавоб намедиҳад</string>
+    <string name="player_error_title_internet">Интернет нест</string>
+    <string name="player_error_title_device">Видеоро нишон додан намешавад</string>
+    <string name="player_stream_fps_whole"><xliff:g id="fps">%1$d</xliff:g> кадр/с</string>
+    <string name="player_av_sync_unavailable">Плеере, ки ҳоло кор мекунад, садоро нисбати тасвир ҷойиваз карда наметавонад.</string>
+</resources>

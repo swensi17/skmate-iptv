@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals name="content_queued_items">
+        <item quantity="one">Navbatda <xliff:g id="count">%1$d</xliff:g> ta element</item>
+        <item quantity="other">Navbatda <xliff:g id="count">%1$d</xliff:g> ta element</item>
+    </plurals>
+    <plurals name="content_paused_items">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ta element pauzada</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ta element pauzada</item>
+    </plurals>
+    <string name="content_genre_action">Jangari</string>
+    <string name="content_genre_adult">Kattalar uchun</string>
+    <string name="content_genre_anime">Anime</string>
+    <string name="content_genre_comedy">Komediya</string>
+    <string name="content_genre_documentary">Hujjatli kino</string>
+    <string name="content_genre_drama">Drama</string>
+    <string name="content_genre_entertainment">Koʻngilochar</string>
+    <string name="content_genre_horror">Dahshat</string>
+    <string name="content_genre_kids">Bolalar uchun</string>
+    <string name="content_genre_movies">Filmlar</string>
+    <string name="content_genre_music">Musiqa</string>
+    <string name="content_genre_news">Yangiliklar</string>
+    <string name="content_genre_other">Boshqa</string>
+    <string name="content_genre_religious">Din</string>
+    <string name="content_genre_romance">Melodrama</string>
+    <string name="content_genre_scifi">Fantastika</string>
+    <string name="content_genre_series">Seriallar</string>
+    <string name="content_genre_sport">Sport</string>
+    <string name="content_exit_owntv">SkMate IPTV dan chiqasizmi?</string>
+    <string name="content_exit_confirmation">Ilova yopilsinmi?</string>
+    <string name="content_restore_incomplete_title">Tiklash tugallanmadi</string>
+    <string name="content_restore_incomplete_message"><xliff:g id="description">%1$s</xliff:g> tiklanayotganda ilova yopilib qoldi, shu sabab maʼlumotlarning bir qismi tiklanmagan boʻlishi mumkin. Hech narsa oʻchirilmadi, qolganini tiklash uchun “Sozlamalar → Zaxira nusxa va tiklash” boʻlimida shu tiklashni qayta boshlang.</string>
+    <string name="content_playlist_picker_title">Pleylistni koʻrsatish</string>
+    <string name="content_avatar_picker_title">Avatarni tanlang</string>
+    <string name="content_category_browser_title">Toifalar</string>
+    <string name="content_channel_overlay_title">Kanallar</string>
+    <string name="content_live_now">Hozir efirda</string>
+    <string name="content_live_next">Keyin efirda</string>
+    <string name="content_archive_playing">Ijro etilmoqda</string>
+    <string name="content_archive_then">Keyin</string>
+    <string name="content_clock_programme">Koʻrsatuv vaqti</string>
+    <string name="content_clock_current">Joriy vaqt</string>
+    <string name="content_media_overview">Tavsif</string>
+    <string name="content_media_cast">Rollarda</string>
+    <string name="content_media_press_back">Yopish uchun Orqaga tugmasini bosing</string>
+    <string name="content_add_favourite">Sevimlilarga qoʻshish</string>
+    <string name="content_remove_favourite">Sevimlilardan oʻchirish</string>
+    <string name="content_mark_watched">Koʻrilgan deb belgilash</string>
+    <string name="content_mark_unwatched">Koʻrilmagan deb belgilash</string>
+    <string name="content_move">Koʻchirish</string>
+    <string name="content_category_restore_playlist">Asl holiga qaytarish</string>
+    <string name="content_category_restore_custom">Asl holiga qaytarish</string>
+    <string name="content_category_restore_question">Nima boʻladi:</string>
+    <plurals name="content_category_restore_hidden">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ta yashirin element yana koʻrinadi</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ta yashirin element yana koʻrinadi</item>
+    </plurals>
+    <plurals name="content_category_restore_moved">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ta koʻchirilgan element qaytadi</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ta koʻchirilgan element qaytadi</item>
+    </plurals>
+    <string name="content_category_restore_order">Tartibingiz asliga qaytadi</string>
+    <string name="content_category_restore_nothing">Toifa allaqachon pleylistdagi asl holida</string>
+    <string name="content_move_to_category">Toifaga koʻchirish…</string>
+    <string name="content_remove_from_category">Bu toifadan oʻchirish</string>
+    <string name="content_play">Ijro etish</string>
+    <string name="content_favorited">Sevimlilarda</string>
+    <string name="content_favorite">Sevimlilarga</string>
+    <string name="content_seasons">Fasllar</string>
+    <string name="content_episodes">Qismlar</string>
+    <string name="content_oldest_first">Avval eskilari</string>
+    <string name="content_newest_first">Avval yangilari</string>
+    <string name="content_play_external">Tashqi pleyerda ijro etish</string>
+    <string name="content_delete_subtitles">OpenSub subtitrlarini oʻchirish</string>
+    <string name="content_tmdb_details">TMDB maʼlumotlari</string>
+    <string name="content_play_trailer">Treylerni koʻrish</string>
+    <string name="content_refetch_tmdb">TMDB maʼlumotlarini qayta yuklash</string>
+    <string name="content_set_tmdb_name">TMDB uchun nom berish</string>
+    <string name="content_close">Yopish</string>
+    <string name="content_rename_hint">Faqat shu profil uchun. Asl nomni qaytarish uchun maydonni boʻsh qoldiring.</string>
+    <string name="content_no_movies_here">Hozircha film yoʻq</string>
+    <string name="content_no_series_here">Hozircha serial yoʻq</string>
+    <string name="content_vod_no_library_hint">Sozlamalar › Pleylistlar va EPG boʻlimida filmli pleylist qoʻshing</string>
+    <string name="content_no_episodes">Qismlar mavjud emas.</string>
+    <string name="content_episodes_load_failed">Qismlar yuklanmadi (<xliff:g id="reason">%1$s</xliff:g>)</string>
+    <string name="content_no_movies_found">“<xliff:g id="query">%1$s</xliff:g>” boʻyicha film topilmadi</string>
+    <plurals name="content_count_movies">
+        <item quantity="one"><xliff:g id="category">%1$s</xliff:g> (<xliff:g id="count">%2$d</xliff:g> ta film)</item>
+        <item quantity="other"><xliff:g id="category">%1$s</xliff:g> (<xliff:g id="count">%2$d</xliff:g> ta film)</item>
+    </plurals>
+    <string name="content_provider">Provayder</string>
+    <string name="content_provider_name">Provayder: %1$s</string>
+    <string name="content_no_series_found">“<xliff:g id="query">%1$s</xliff:g>” boʻyicha serial topilmadi</string>
+    <string name="content_reorder_movie">Film tartibini oʻzgartirish</string>
+    <string name="content_reorder_series">Serial tartibini oʻzgartirish</string>
+    <string name="content_refetching_tmdb">TMDB maʼlumotlari qayta yuklanmoqda…</string>
+    <string name="content_researching_tmdb">TMDB da qayta qidirilmoqda…</string>
+    <string name="content_duration_hours"><xliff:g id="hours">%1$d</xliff:g> soat <xliff:g id="minutes">%2$d</xliff:g> daq</string>
+    <string name="content_duration_minutes"><xliff:g id="minutes">%1$d</xliff:g> daq</string>
+    <string name="content_rating">★ <xliff:g id="rating">%1$.1f</xliff:g></string>
+    <string name="content_metadata_separator">"  •  "</string>
+    <string name="content_season_episode"><xliff:g id="season">%1$d</xliff:g>-fasl · <xliff:g id="episode">%2$d</xliff:g>-qism</string>
+    <string name="content_season_episode_title"><xliff:g id="season">%1$d</xliff:g>-fasl · <xliff:g id="episode">%2$d</xliff:g>-qism <xliff:g id="title">%3$s</xliff:g></string>
+    <string name="content_season"><xliff:g id="season">%1$d</xliff:g>-fasl</string>
+    <string name="content_no_epg">EPG maʼlumoti yoʻq</string>
+    <string name="content_live_day_time_range"><xliff:g id="day">%1$s</xliff:g> <xliff:g id="start">%2$s</xliff:g> – <xliff:g id="stop">%3$s</xliff:g></string>
+    <string name="content_catchup">Arxiv</string>
+    <string name="content_play_external_short">Tashqi pleyerda ijro etish</string>
+    <string name="content_rename">Nomini oʻzgartirish</string>
+    <string name="content_rename_channel">Kanal nomini oʻzgartirish</string>
+    <string name="content_reorder_channel">Kanal tartibini oʻzgartirish</string>
+    <string name="content_hide_channel">Kanalni yashirish</string>
+    <string name="content_remove_history">Tarixdan oʻchirish</string>
+    <string name="content_no_channels_here">Bu yerda kanal yoʻq.</string>
+    <string name="content_no_channels_found">“<xliff:g id="query">%1$s</xliff:g>” boʻyicha kanal topilmadi</string>
+    <string name="content_match_epg">EPG ni moslash</string>
+    <string name="content_catchup_title">Arxiv · <xliff:g id="channel">%1$s</xliff:g></string>
+    <string name="content_rewind_at">Orqaga oʻtkazish · <xliff:g id="time">%1$s</xliff:g></string>
+    <string name="content_catchup_prompt">Boshidan koʻrish uchun yaqinda oʻtgan koʻrsatuvni tanlang.</string>
+    <string name="content_catchup_empty">Bu kanal uchun yaqindagi teledastur maʼlumoti hali yoʻq, EPG moslanganini tekshiring (kanalni bosib turing yoki “EPG ni moslash” ni tanlang).</string>
+    <string name="content_catchup_jump">Qaytish vaqti…</string>
+    <string name="content_catchup_jump_prompt">Koʻrish boshlanadigan vaqtni tanlang. Teledastur kerak emas.</string>
+    <string name="content_catchup_jump_exact">Aniq vaqtni tanlash…</string>
+    <string name="content_catchup_jump_hint">Kun, soat yoki daqiqada OK ni bosing, yuqori va past tugmalari bilan oʻzgartiring, soʻng yana OK ni bosing.</string>
+    <string name="content_epg_match_prompt">“<xliff:g id="channel">%1$s</xliff:g>” uchun teledastur kanalini tanlang.</string>
+    <string name="content_epg_match_prompt_current">“<xliff:g id="channel">%1$s</xliff:g>” uchun teledastur kanalini tanlang. Joriy moslik: <xliff:g id="match">%2$s</xliff:g></string>
+    <string name="content_search_guide_channels">Teledastur kanallarini qidirish…</string>
+    <string name="content_no_epg_data">EPG maʼlumoti hali yoʻq, sozlamalarda EPG manbasini qoʻshing.</string>
+    <string name="content_no_guide_channels">“<xliff:g id="query">%1$s</xliff:g>” soʻroviga mos teledastur kanali yoʻq.</string>
+    <string name="content_clear_match">Moslikni oʻchirish</string>
+    <string name="content_live_time_range_plain"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="stop">%2$s</xliff:g></string>
+    <string name="content_category_favorites">Sevimlilar</string>
+    <string name="content_category_history">Tarix</string>
+    <string name="content_category_all_channels">Barcha kanallar</string>
+    <string name="content_category_all_movies">Barcha filmlar</string>
+    <string name="content_category_all_series">Barcha seriallar</string>
+    <string name="content_add_source">Manba qoʻshish</string>
+    <string name="content_preview_select_channel">Shu yerda koʻrish uchun kanalni tanlang.</string>
+    <string name="content_offline_banner">Internet yoʻq</string>
+    <string name="content_subtitle_select_file">Qurilmadagi subtitr faylini tanlang</string>
+    <string name="content_subtitle_load_failed">Subtitr fayli yuklanmadi</string>
+    <string name="content_all_playlists">Barcha pleylistlar</string>
+    <string name="content_search_categories">Toifa qidirish…</string>
+    <string name="content_action_resume">Davom etish</string>
+    <string name="content_action_play">Ijro etish</string>
+    <string name="content_action_last_channel">Oxirgi kanal</string>
+    <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
+    <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · <xliff:g id="minutes">%2$d</xliff:g> daq qoldi</string>
+    <string name="content_downloads_storage_free"><xliff:g id="total">%2$s</xliff:g> GB dan <xliff:g id="free">%1$s</xliff:g> GB boʻsh</string>
+    <string name="content_storage_internal">Ichki xotira</string>
+    <string name="content_storage_removable">Olinadigan xotira</string>
+    <string name="content_storage_app">Ilova xotirasi (ruxsat kerak emas)</string>
+    <string name="content_storage_choose_folder">Boshqa papkani tanlash…</string>
+    <string name="content_storage_chosen_folder">Tanlangan papka</string>
+    <string name="content_storage_folder_lost">Papka mavjud emas</string>
+    <string name="content_storage_folder_fallback">Yozuvlar papkasi hozir mavjud emas, u qaytguncha yozuvlar SkMate IPTV ning oʻz papkasiga saqlanadi.</string>
+    <string name="content_downloads_external">Tashqi pleyer</string>
+    <string name="content_downloads_group_on_tv">Shu televizorda</string>
+    <string name="content_downloads_ready">Koʻrish mumkin</string>
+    <string name="content_downloads_file_missing">Fayl endi xotirada yoʻq</string>
+    <string name="content_epg_create_profile">Teledasturni koʻrish uchun profil yarating.</string>
+    <string name="content_epg_filter_hides_all">Joriy filtr barcha kanallarni yashiryapti. Teledasturni koʻrish uchun saralashni oʻzgartiring.</string>
+    <string name="content_epg_add_playlist">Teledasturni koʻrish uchun pleylist qoʻshing.</string>
+    <string name="content_epg_no_channels_query">“<xliff:g id="query">%1$s</xliff:g>” boʻyicha teledastur kanali topilmadi.</string>
+    <string name="content_epg_mismatched_ids">Teledastur maʼlumotlari saqlangan, lekin undagi kanal identifikatorlari kanallaringizning EPG identifikatorlariga mos emas, ehtimol, bu EPG manbasi provayderning boshqa kanallar toʻplami uchun.</string>
+    <string name="content_epg_catchup_unavailable">Bu kanalda arxiv yoʻq</string>
+    <string name="content_epg_matched_no_programmes">Moslash bajarildi, lekin EPG manbasida bu kanal uchun hozircha joriy koʻrsatuvlar yoʻq.</string>
+    <string name="content_epg_add_playlist_first">Avval pleylist qoʻshing.</string>
+    <string name="content_epg_no_match_data">Moslash uchun EPG maʼlumoti hali yoʻq.</string>
+    <string name="content_epg_all_matched">Barcha kanallar allaqachon moslangan.</string>
+    <string name="content_epg_no_match">“<xliff:g id="channel">%1$s</xliff:g>” uchun mos EPG topilmadi, qoʻlda tanlab koʻring.</string>
+    <plurals name="content_epg_auto_matched_applied">
+        <item quantity="one"><xliff:g id="applied">%1$d</xliff:g> ta kanal avtomatik moslandi.</item>
+        <item quantity="other"><xliff:g id="applied">%1$d</xliff:g> ta kanal avtomatik moslandi.</item>
+    </plurals>
+    <plurals name="content_epg_auto_matched_review">
+        <item quantity="one"><xliff:g id="review">%1$d</xliff:g> ta kanalni tekshirish kerak.</item>
+        <item quantity="other"><xliff:g id="review">%1$d</xliff:g> ta kanalni tekshirish kerak.</item>
+    </plurals>
+    <string name="content_epg_auto_matched"><xliff:g id="applied">%1$s</xliff:g> <xliff:g id="review">%2$s</xliff:g></string>
+    <plurals name="content_epg_auto_matched_no_review">
+        <item quantity="one"><xliff:g id="applied">%1$d</xliff:g> ta kanal avtomatik moslandi.</item>
+        <item quantity="other"><xliff:g id="applied">%1$d</xliff:g> ta kanal avtomatik moslandi.</item>
+    </plurals>
+    <string name="content_epg_title">Teledastur</string>
+    <string name="content_epg_matching">Moslanmoqda…</string>
+    <string name="content_epg_empty">EPG qoʻshilmagan.</string>
+    <string name="content_epg_no_guide">Teledastur yoʻq.</string>
+    <string name="content_epg_no_programme">Bu vaqtda koʻrsatuv yoʻq.</string>
+    <string name="content_epg_add_description">Teledasturni toʻldirish uchun EPG manbasini (XMLTV) qoʻshing.</string>
+    <string name="content_epg_guide_category">Teledastur toifasi</string>
+    <string name="content_epg_search_hint">Teledastur kanallarini qidirish…</string>
+    <string name="content_epg_add">EPG qoʻshish</string>
+    <string name="content_epg_add_favourite">Sevimlilarga qoʻshish</string>
+    <string name="content_epg_remove_favourite">Sevimlilardan oʻchirish</string>
+    <string name="content_epg_jump_now">Joriy vaqtga</string>
+    <string name="content_epg_include_logos">Teledasturdagi logotiplardan foydalanish</string>
+    <string name="content_epg_review_description">Bu kanallar nomi boʻyicha moslangan, lekin moslik yetarlicha aniq emas. Toʻgʻrilarini qabul qiling, qolganini oʻtkazib yuboring.</string>
+    <string name="content_epg_accept">Qabul qilish</string>
+    <string name="content_epg_accept_all">Barini qabul qilish</string>
+    <string name="content_epg_skip">Oʻtkazib yuborish</string>
+    <string name="content_epg_skip_all">Hammasini oʻtkazish</string>
+    <string name="content_epg_pick_manually">EPG kanalini qoʻlda tanlash</string>
+    <string name="content_epg_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
+    <string name="content_epg_all">Hammasi</string>
+    <string name="content_epg_sort_alpha">A-Z</string>
+    <string name="content_epg_sort_provider">Provayder</string>
+    <string name="content_epg_sort_catchup">Arxiv</string>
+    <string name="content_epg_sort_favorites">Sevimlilar</string>
+    <string name="content_epg_sort_button">Saralash: <xliff:g id="label">%1$s</xliff:g></string>
+    <string name="content_epg_match_button">EPG ni avtomoslash</string>
+    <string name="content_epg_channel_score">→ <xliff:g id="name">%1$s</xliff:g> · <xliff:g id="percent">%2$d</xliff:g>%%</string>
+    <string name="content_epg_bits_separator">" · "</string>
+    <string name="content_epg_watch_start">Boshidan koʻrish</string>
+    <string name="content_epg_watch_channel">Kanalni koʻrish</string>
+    <string name="content_epg_favourite">Sevimlilarga</string>
+    <string name="content_epg_unfavourite">Sevimlilardan oʻchirish</string>
+    <string name="content_epg_player_choice_description">Doimiy variantni “Sozlamalar › Arxiv” boʻlimida tanlang.</string>
+    <string name="content_epg_own_player">SkMate IPTV pleyeri</string>
+    <string name="content_epg_external_player">Tashqi pleyer</string>
+    <string name="content_epg_time_offset">EPG vaqtini surish</string>
+    <string name="content_epg_shift_minutes"><xliff:g id="sign">%1$s</xliff:g><xliff:g id="minutes">%2$s</xliff:g>daq</string>
+    <string name="content_epg_shift_hours"><xliff:g id="sign">%1$s</xliff:g><xliff:g id="hours">%2$s</xliff:g> soat</string>
+    <string name="content_epg_shift_hours_minutes"><xliff:g id="sign">%1$s</xliff:g><xliff:g id="hours">%2$s</xliff:g> soat <xliff:g id="minutes">%3$s</xliff:g>daq</string>
+    <string name="content_epg_offset_channel_description">“<xliff:g id="channel">%1$s</xliff:g>” uchun teledasturni suring. Kanalning sharqiy va gʻarbiy versiyalari umumiy dasturdan foydalansa kerak boʻladi, manfiy qiymat dasturni ertaroqqa suradi.</string>
+    <string name="content_epg_offset_following_global">Umumiy surishga ergashadi (<xliff:g id="offset">%1$s</xliff:g>)</string>
+    <string name="content_epg_offset_channel_only">Faqat shu kanal · umumiy: <xliff:g id="offset">%1$s</xliff:g></string>
+    <string name="content_epg_offset_use_global">Umumiy surishdan foydalanish</string>
+    <string name="content_preview_single_stream">Oldindan koʻrish oʻchiq, provayderingiz bir vaqtda faqat bitta oqimga ruxsat beradi.</string>
+    <string name="content_playlist_picker_subtitle">Hamma joyda amal qiladi va eslab qolinadi</string>
+    <string name="content_playlist_marks_note">“Barcha pleylistlar” da har qatorda u olingan pleylist belgisi turadi.</string>
+    <string name="content_action_next_episode">Keyingi qism</string>
+    <string name="content_search_in">Qidiruv: <xliff:g id="name">%1$s</xliff:g></string>
+    <string name="content_live_guide_view">Teledastur koʻrinishi</string>
+    <string name="content_key_watch">Koʻrish</string>
+    <string name="content_key_schedule">Jadval</string>
+    <string name="content_key_options">Parametrlar</string>
+    <string name="content_live_groups">Guruhlar</string>
+    <string name="content_menu_group_watch">Koʻrish</string>
+    <string name="content_menu_group_channel">Kanal</string>
+    <string name="content_menu_group_guide_data">Teledastur maʼlumotlari</string>
+    <string name="content_menu_group_organise">Tartiblash</string>
+    <string name="content_epg_offset_global_short">Umumiy</string>
+    <string name="content_live_groups_country">Guruhlar · <xliff:g id="country">%1$s</xliff:g></string>
+    <plurals name="content_live_channel_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ta kanal</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ta kanal</item>
+    </plurals>
+    <string name="content_category_recently_watched">Yaqinda koʻrilgan</string>
+    <string name="content_remind_me">Eslatish</string>
+    <string name="content_remind_before"><xliff:g id="duration">%1$s</xliff:g> oldin</string>
+    <string name="content_key_hold_ok">OK ni bosib turish</string>
+    <string name="content_epg_starts_in"><xliff:g id="duration">%1$s</xliff:g> dan keyin boshlanadi</string>
+    <string name="content_epg_today">Bugun</string>
+    <string name="content_epg_tomorrow">Ertaga</string>
+    <string name="content_epg_yesterday">Kecha</string>
+    <string name="content_epg_now_short">Hozir</string>
+    <string name="content_epg_sort_catchup_first">Avval arxivlilar</string>
+    <string name="content_epg_sort_favorites_first">Avval sevimlilar</string>
+    <string name="content_epg_order_title">Kanallar tartibi</string>
+    <string name="content_epg_order_hint">Keyingi safar ham shunday ochiladi</string>
+    <string name="content_epg_category_hint">Jonli efirdagi roʻyxatning oʻzi</string>
+    <string name="content_menu_group_new">Yangi</string>
+    <string name="content_menu_group_record">Yozuv</string>
+    <string name="content_epg_after_time"><xliff:g id="time">%1$s</xliff:g> dan keyin</string>
+    <string name="content_reminder_set">Eslatma oʻrnatildi</string>
+    <string name="content_live_list_view">Roʻyxat koʻrinishi</string>
+    <plurals name="content_epg_channels_matched">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ta kanal moslandi</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ta kanal moslandi</item>
+    </plurals>
+    <plurals name="content_epg_review_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ta moslikni tekshirish</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ta moslikni tekshirish</item>
+    </plurals>
+    <string name="content_key_browse">Koʻrib chiqish</string>
+    <string name="content_key_channels">Kanallar</string>
+    <string name="content_key_programmes">Koʻrsatuvlar</string>
+    <string name="content_key_menu">Menyu</string>
+    <string name="content_key_enter">Ochish</string>
+    <string name="content_key_select">Tanlash</string>
+    <string name="content_key_unselect">Tanlovni olish</string>
+    <string name="content_key_page">Sahifa</string>
+    <string name="content_history_overlay_hint">Yaqinda koʻrilgan kanallar, avval yangilari</string>
+    <string name="content_watched_duration"><xliff:g id="value">%1$s</xliff:g> koʻrilgan</string>
+    <string name="content_menu_group_show">Koʻrsatish</string>
+    <string name="content_epg_show_empty">Teledastursiz kanallar</string>
+    <string name="content_epg_show_preview">Videoni oldindan koʻrish</string>
+    <string name="content_epg_view_timeline">Vaqt chizigʻi</string>
+    <string name="content_menu_group_view">Koʻrinish</string>
+    <string name="content_vod_providers">Provayderlar</string>
+    <string name="content_sort_movies_title">Filmlarni saralash</string>
+    <string name="content_sort_series_title">Seriallarni saralash</string>
+    <string name="content_sort_applies_hint">Boʻlimning barcha toifalariga qoʻllanadi</string>
+    <string name="content_sort_provider_order">Provayder tartibi</string>
+    <string name="content_sort_year">Avval yangilari (yili boʻyicha)</string>
+    <string name="content_sort_provider_order_hint">Pleylistingiz tartibi</string>
+    <string name="content_sort_rating_hint">Avval yuqorisi</string>
+    <string name="content_sort_date_added_hint">Avval yangilari</string>
+    <string name="content_menu_group_library">Kutubxona</string>
+    <string name="content_menu_group_details">Batafsil</string>
+    <string name="content_movie_details">Film haqida</string>
+    <string name="content_series_details">Serial haqida</string>
+    <plurals name="content_vod_title_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ta film</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ta film</item>
+    </plurals>
+    <plurals name="content_vod_series_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ta serial</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ta serial</item>
+    </plurals>
+    <string name="content_resume_episode"><xliff:g id="episode">%1$s</xliff:g> ni davom ettirish</string>
+    <string name="content_play_episode"><xliff:g id="episode">%1$s</xliff:g> ni koʻrish</string>
+    <string name="content_episode_order">Qismlar tartibi</string>
+    <string name="content_episode_order_hint">Shu serial uchun eslab qolinadi</string>
+    <string name="content_hide_watched_episodes">Koʻrilgan qismlarni yashirish</string>
+    <string name="content_episode_watched">Koʻrilgan</string>
+    <string name="content_play_from_start">Boshidan koʻrish</string>
+    <string name="content_episode_details">Qism haqida</string>
+    <string name="content_season_specials">Maxsus sonlar</string>
+    <string name="content_poster_size">Posterlar oʻlchami</string>
+    <string name="content_vod_more_in">“<xliff:g id="category">%1$s</xliff:g>” toifasida yana</string>
+    <string name="content_no_guide">Bu kanal uchun teledastur yoʻq</string>
+    <string name="content_no_guide_short">Teledastur yoʻq</string>
+    <string name="content_guide_loading">Teledastur yuklanmoqda…</string>
+    <string name="content_preview_pick_channel">Shu yerda koʻrish uchun kanalni tanlang</string>
+    <string name="content_channel_logo">Oʻz logotipi</string>
+    <string name="content_channel_logo_hint">PNG yoki JPG havolasini kiriting. Boʻsh qolsa, asli qaytadi</string>
+    <string name="content_channel_logo_link">Rasm havolasi</string>
+    <string name="content_epg_match_linked">Bogʻlangan</string>
+    <string name="content_guide_days">Kunlar</string>
+    <string name="content_hint_archive_days">▶ Kunlar boʻyicha dastur va arxiv</string>
+    <string name="content_ratings_label">Baholar:</string>
+    <string name="content_cinema_films">Filmlar</string>
+    <string name="content_cinema_series">Seriallar</string>
+    <string name="content_cinema_cartoons">Multfilmlar</string>
+    <string name="content_cinema_cartoon_series">Multseriallar</string>
+    <string name="content_cinema_soviet">Sovet kinosi</string>
+    <string name="content_cinema_horror">Dahshat va mistika</string>
+    <string name="content_cinema_action">Jangarilar</string>
+    <string name="content_cinema_comedy">Komediyalar</string>
+    <string name="content_cinema_scifi">Fantastika</string>
+    <string name="content_cinema_crime">Detektiv va kriminal</string>
+    <string name="content_cinema_war">Harbiy</string>
+    <string name="content_cinema_romance">Melodramalar</string>
+    <string name="content_cinema_adventure">Sarguzasht</string>
+    <string name="content_cinema_drama">Dramalar</string>
+    <string name="content_cinema_documentary">Hujjatli</string>
+    <string name="content_cinema_indian">Hind kinosi</string>
+    <string name="content_cinema_retro">Retro</string>
+    <string name="content_cinema_channels">Kinokanallar</string>
+    <string name="content_cinema_halls">Kinozallar</string>
+</resources>

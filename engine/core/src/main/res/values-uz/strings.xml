@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="common_cancel">Bekor qilish</string>
+    <string name="common_back">Orqaga</string>
+    <string name="common_save">Saqlash</string>
+    <string name="common_edit">Oʻzgartirish</string>
+    <string name="common_delete">Oʻchirish</string>
+    <string name="common_clear">Tozalash</string>
+    <string name="common_retry">Qayta urinish</string>
+    <string name="common_create">Yaratish</string>
+    <string name="common_reset">Tiklash</string>
+    <string name="common_done">Tayyor</string>
+    <string name="common_ok">OK</string>
+    <string name="common_on">Yoniq</string>
+    <string name="common_off">Oʻchiq</string>
+    <string name="common_share">Ulashish</string>
+    <string name="common_never">Hech qachon</string>
+    <string name="common_exit">Chiqish</string>
+    <string name="common_resume">Davom etish</string>
+    <string name="common_start_over">Boshidan koʻrish</string>
+    <string name="common_name">Ism</string>
+    <string name="common_own_tv_user">SkMate IPTV foydalanuvchisi</string>
+    <string name="common_proxy">Proksi</string>
+    <string name="common_title">Nomi</string>
+    <string name="common_search_hint">Qidiruv…</string>
+    <string name="common_search">Qidiruv</string>
+    <string name="common_nav_search">Qidiruv</string>
+    <string name="common_nav_home">Bosh sahifa</string>
+    <string name="common_nav_live_tv">Jonli efir</string>
+    <string name="common_nav_movies">Filmlar</string>
+    <string name="common_nav_series">Seriallar</string>
+    <string name="common_nav_guide">Teledastur</string>
+    <string name="common_nav_guide_short">Teledastur</string>
+    <string name="common_nav_library">Kutubxona</string>
+    <string name="common_nav_more">Yana</string>
+    <string name="common_cast">Uzatish</string>
+    <string name="common_nav_settings">Sozlamalar</string>
+    <string name="shell_no_source">Manba yoʻq</string>
+    <string name="shell_now_playing">Hozir ijroda</string>
+    <string name="common_number_grouped"><xliff:g id="count">%1$,d</xliff:g></string>
+    <string name="common_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="common_timestamp_minutes"><xliff:g id="minutes">%1$d</xliff:g>:<xliff:g id="seconds">%2$02d</xliff:g></string>
+    <string name="common_timestamp_hours"><xliff:g id="hours">%1$d</xliff:g>:<xliff:g id="minutes">%2$02d</xliff:g>:<xliff:g id="seconds">%3$02d</xliff:g></string>
+    <string name="common_resume_position"><xliff:g id="position">%1$s</xliff:g> da toʻxtagansiz.</string>
+    <string name="common_resume_prompt">Ijro davom etsinmi?</string>
+    <string name="sync_error_offline">Internet yoʻq</string>
+    <string name="sync_error_generic">Nimadir xato ketdi</string>
+    <string name="sync_error_timeout">Server uzoq javob bermayapti</string>
+    <string name="sync_error_unreachable">Server javob bermayapti</string>
+    <string name="sync_error_connection">Serverga ulanib boʻlmadi</string>
+    <string name="sync_error_interrupted">Yuklash uzilib qoldi</string>
+    <string name="sync_error_mac">MAC qabul qilinmadi yoki obuna tugagan</string>
+    <string name="sync_error_invalid_mac">MAC formati: AA:BB:CC:DD:EE:FF</string>
+    <string name="sync_counts_separator">"  ·  "</string>
+    <string name="sync_counts_success">Sinxronlash muvaffaqiyatli tugadi</string>
+    <string name="sync_counts_synced"><xliff:g id="counts">%1$s</xliff:g> sinxronlandi</string>
+    <string name="sync_import_warnings">Import ogohlantirishlar bilan bajarildi: <xliff:g id="phases">%1$s</xliff:g></string>
+    <string name="sync_warning_phase_error"><xliff:g id="phase">%1$s</xliff:g>: <xliff:g id="message">%2$s</xliff:g></string>
+    <plurals name="sync_warning_catalog_shrink">
+        <item quantity="one"><xliff:g id="stored">%1$d</xliff:g> ta mavjud element saqlab qolindi, bu importda <xliff:g id="percent">%2$d</xliff:g>%% kam element keldi. Yana sinxronlang yoki provayder uni haqiqatan oʻchirgan boʻlsa, majburiy toza sinxronlashni ishlating.</item>
+        <item quantity="other"><xliff:g id="stored">%1$d</xliff:g> ta mavjud element saqlab qolindi, bu importda <xliff:g id="percent">%2$d</xliff:g>%% kam element keldi. Yana sinxronlang yoki provayder ularni haqiqatan oʻchirgan boʻlsa, majburiy toza sinxronlashni ishlating.</item>
+    </plurals>
+    <string name="sync_warning_bulk_truncated">Provayder roʻyxati yarmida uzildi, qolgani toifalar boʻyicha olindi. Hammasi joyida, lekin bu safar sinxronlash odatdagidan uzoqroq davom etdi.</string>
+    <string name="sync_warning_bulk_truncated_partial">Provayder roʻyxati yarmida uzildi va hammasini tiklab boʻlmadi. Keyingi sinxronlashgacha ayrim nomlar yetishmasligi mumkin.</string>
+    <plurals name="sync_warning_page_failures">
+        <item quantity="one">Manbaning <xliff:g id="count">%1$d</xliff:g> ta sahifasi yuklanmadi; keyingi sinxronlashgacha kontentning bir qismi yetishmasligi mumkin.</item>
+        <item quantity="other">Manbaning <xliff:g id="count">%1$d</xliff:g> ta sahifasi yuklanmadi; keyingi sinxronlashgacha kontentning bir qismi yetishmasligi mumkin.</item>
+    </plurals>
+    <string name="sync_remainder_note">Katalogning qolgan qismi fonda sinxronlanmoqda, koʻrishni boshlashingiz mumkin. Jarayon ekran pastidagi kichik belgida koʻrinadi.</string>
+    <string name="sync_progress_preparing">Katalog tayyorlanmoqda</string>
+    <string name="sync_progress_connecting">Manbaga ulanmoqda…</string>
+    <string name="sync_progress_syncing">Katalog sinxronlanmoqda</string>
+    <string name="sync_progress_percent">Sinxronlash: <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="sync_status_catalog"><xliff:g id="source">%1$s</xliff:g> sinxronlanmoqda</string>
+    <string name="sync_status_catalog_with_counts"><xliff:g id="source">%1$s</xliff:g> sinxronlanmoqda · <xliff:g id="counts">%2$s</xliff:g></string>
+    <string name="sync_status_epg">Teledastur yangilanmoqda · <xliff:g id="source">%1$s</xliff:g></string>
+    <string name="sync_status_epg_with_counts">Teledastur yangilanmoqda · <xliff:g id="source">%1$s</xliff:g> · <xliff:g id="counts">%2$s</xliff:g></string>
+    <string name="sync_status_complete">Sinxronlash tugadi · <xliff:g id="source">%1$s</xliff:g></string>
+    <string name="sync_status_complete_with_changes">Sinxronlash tugadi · <xliff:g id="source">%1$s</xliff:g> · <xliff:g id="changes">%2$s</xliff:g></string>
+    <string name="sync_status_failed">Sinxronlash xatosi · <xliff:g id="source">%1$s</xliff:g>: <xliff:g id="reason">%2$s</xliff:g></string>
+    <string name="sync_status_cancelled">Sinxronlash bekor qilindi · <xliff:g id="source">%1$s</xliff:g></string>
+    <string name="sync_phase_live">Jonli efir</string>
+    <string name="sync_phase_movies">Filmlar</string>
+    <string name="sync_phase_series">Seriallar</string>
+    <plurals name="sync_count_channels">
+        <item quantity="one"><xliff:g id="count">%1$s</xliff:g> ta kanal</item>
+        <item quantity="other"><xliff:g id="count">%1$s</xliff:g> ta kanal</item>
+    </plurals>
+    <plurals name="sync_count_movies">
+        <item quantity="one"><xliff:g id="count">%1$s</xliff:g> ta film</item>
+        <item quantity="other"><xliff:g id="count">%1$s</xliff:g> ta film</item>
+    </plurals>
+    <plurals name="sync_count_series">
+        <item quantity="one"><xliff:g id="count">%1$s</xliff:g> ta serial</item>
+        <item quantity="other"><xliff:g id="count">%1$s</xliff:g> ta serial</item>
+    </plurals>
+    <plurals name="sync_count_epg">
+        <item quantity="one"><xliff:g id="count">%1$s</xliff:g> ta EPG yozuvi</item>
+        <item quantity="other"><xliff:g id="count">%1$s</xliff:g> ta EPG yozuvi</item>
+    </plurals>
+    <plurals name="sync_status_more">
+        <item quantity="one">+<xliff:g id="count">%1$d</xliff:g> ta sinxronlash</item>
+        <item quantity="other">+<xliff:g id="count">%1$d</xliff:g> ta sinxronlash</item>
+    </plurals>
+    <plurals name="sync_categories_added">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ta toifa qoʻshildi</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ta toifa qoʻshildi</item>
+    </plurals>
+    <plurals name="sync_categories_removed">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ta toifa oʻchirildi</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ta toifa oʻchirildi</item>
+    </plurals>
+    <string name="sync_error_portal">Portal javob bermayapti</string>
+    <string name="sync_error_session">Portal seansi tugagan</string>
+    <string name="sync_error_auth">Login yoki parol notoʻgʻri</string>
+    <string name="sync_error_not_found">Havolada hech narsa yoʻq (404)</string>
+    <string name="sync_error_server">Serverda xatolik</string>
+    <string name="sync_error_secure">Server sertifikati xatosi</string>
+    <string name="sync_error_malformed_guide">Teledastur formati xato</string>
+    <string name="sync_error_guide_empty">Teledastur hozircha boʻsh</string>
+    <string name="sync_error_not_a_playlist">Havolada pleylist yoʻq</string>
+    <string name="sync_error_guide_no_matching_channels">Kanallar mos kelmadi</string>
+    <string name="common_minutes">Daqiqalar</string>
+    <string name="common_size_mb"><xliff:g id="size">%1$s</xliff:g> MB</string>
+    <string name="common_size_gb"><xliff:g id="size">%1$s</xliff:g> GB</string>
+    <string name="common_plus">+</string>
+    <string name="common_minus">–</string>
+    <string name="common_hide">Yashirish</string>
+    <string name="common_show">Koʻrsatish</string>
+    <string name="common_qr_code_companion_url">Hamroh sahifa havolasining QR-kodi</string>
+    <string name="sync_status_trending_starting">Sinxronlash tugadi · <xliff:g id="source">%1$s</xliff:g> · “Hozir trendda” boʻlimi tuzilmoqda</string>
+    <string name="sync_status_trending_detail_waiting">TMDB nomzodlar roʻyxati kutilmoqda</string>
+    <string name="sync_status_trending_detail_received">TMDB nomzodlari · Filmlar: <xliff:g id="movies">%1$d</xliff:g> · Seriallar: <xliff:g id="series">%2$d</xliff:g></string>
+    <string name="sync_status_trending_detail_preparing">Provayder nomlari indeksi · <xliff:g id="processed">%1$d</xliff:g> / <xliff:g id="total">%2$d</xliff:g></string>
+    <string name="sync_status_trending_detail_movies">Filmlar tekshiruvi: <xliff:g id="checked">%1$d</xliff:g>/<xliff:g id="candidates">%2$d</xliff:g> · mos: <xliff:g id="matched">%3$d</xliff:g>/<xliff:g id="target">%4$d</xliff:g></string>
+    <string name="sync_status_trending_detail_series">Seriallar tekshiruvi: <xliff:g id="checked">%1$d</xliff:g>/<xliff:g id="candidates">%2$d</xliff:g> · mos: <xliff:g id="matched">%3$d</xliff:g>/<xliff:g id="target">%4$d</xliff:g></string>
+    <string name="sync_status_trending_detail_selected">Tanlandi · Filmlar: <xliff:g id="movies">%1$d</xliff:g> · Seriallar: <xliff:g id="series">%2$d</xliff:g> · Bosh sahifa: <xliff:g id="home">%3$d</xliff:g></string>
+    <string name="sync_status_trending_detail_completed">Moslandi · Filmlar: <xliff:g id="movie_matches">%1$d</xliff:g>/<xliff:g id="movie_candidates">%2$d</xliff:g> · Seriallar: <xliff:g id="series_matches">%3$d</xliff:g>/<xliff:g id="series_candidates">%4$d</xliff:g></string>
+    <string name="sync_status_trending_preparing">Tez moslash uchun provayder nomlari tayyorlanmoqda</string>
+    <string name="sync_status_trending_matching_movies">Trenddagi filmlar provayder katalogi bilan moslanmoqda</string>
+    <string name="sync_status_trending_matching_series">Trenddagi seriallar provayder katalogi bilan moslanmoqda</string>
+    <string name="sync_status_trending_loading_seasons">Provayderdan fasllar yuklanmoqda</string>
+    <string name="sync_status_trending_detail_loading_seasons">Tekshirilgan seriallar: <xliff:g id="processed">%1$d</xliff:g>/<xliff:g id="total">%2$d</xliff:g></string>
+    <string name="sync_status_trending_preserved">“Trendda” boʻlimi yangilanmadi · avvalgi natijalar saqlandi</string>
+    <plurals name="sync_status_trending_received">
+        <item quantity="one">“Trendda” boʻlimidan <xliff:g id="count">%1$d</xliff:g> ta dolzarb nom olindi</item>
+        <item quantity="other">“Trendda” boʻlimidan <xliff:g id="count">%1$d</xliff:g> ta dolzarb nom olindi</item>
+    </plurals>
+    <plurals name="sync_status_trending_building">
+        <item quantity="one">“Hozir trendda” tuzilmoqda · <xliff:g id="count">%1$d</xliff:g> ta moslik</item>
+        <item quantity="other">“Hozir trendda” tuzilmoqda · <xliff:g id="count">%1$d</xliff:g> ta moslik</item>
+    </plurals>
+    <plurals name="sync_status_trending_publishing">
+        <item quantity="one">“Hozir trendda” chiqarilmoqda · <xliff:g id="count">%1$d</xliff:g> ta nom</item>
+        <item quantity="other">“Hozir trendda” chiqarilmoqda · <xliff:g id="count">%1$d</xliff:g> ta nom</item>
+    </plurals>
+    <plurals name="sync_status_trending_ready">
+        <item quantity="one">“Hozir trendda” tayyor · <xliff:g id="count">%1$d</xliff:g> ta moslik</item>
+        <item quantity="other">“Hozir trendda” tayyor · <xliff:g id="count">%1$d</xliff:g> ta moslik</item>
+    </plurals>
+    <plurals name="sync_status_trending_below_minimum">
+        <item quantity="one">“Hozir trendda” yashirin · faqat <xliff:g id="count">%1$d</xliff:g> ta moslik</item>
+        <item quantity="other">“Hozir trendda” yashirin · faqat <xliff:g id="count">%1$d</xliff:g> ta moslik</item>
+    </plurals>
+    <string name="shell_rail_profile_line"><xliff:g id="playlist">%1$s</xliff:g> · almashtirish</string>
+    <string name="shell_rail_detail_last">Oxirgisi: <xliff:g id="title">%1$s</xliff:g></string>
+    <string name="shell_rail_detail_resume">Davom etish: <xliff:g id="title">%1$s</xliff:g></string>
+    <string name="shell_rail_detail_next">Keyingi: <xliff:g id="title">%1$s</xliff:g></string>
+    <string name="shell_rail_detail_episode"><xliff:g id="series">%1$s</xliff:g> <xliff:g id="episode">%2$s</xliff:g></string>
+    <string name="shell_rail_detail_more">Sozlamalar, sevimlilar, zaxira nusxa</string>
+    <string name="shell_now_playing_audio">Ovoz</string>
+    <string name="common_weather_degrees_city"><xliff:g id="temperature">%1$d</xliff:g>° <xliff:g id="city">%2$s</xliff:g></string>
+    <string name="common_dismiss">Yopish</string>
+    <string name="shell_press_back_again">Chiqish uchun Orqaga tugmasini yana bosing</string>
+    <string name="update_preparing">Oʻrnatishga tayyorlanmoqda… <xliff:g id="percent">%1$d</xliff:g>%%</string>
+</resources>
