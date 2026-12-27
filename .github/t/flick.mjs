@@ -19,7 +19,7 @@ let bad = 0, shots = 0; const seen = [];
 
 const snap = async (n) => a.shot(`${OUT}/${n}.jpg`);
 // The bar over the picture goes first: Back would only hide it.
-const bare = async () => { for (let i = 0; i < 4 && await a.ev(`!!document.querySelector(".player .tb-hud:not(.out)")`); i++) { await a.key("Backspace"); await sleep(900); } };
+const bare = async () => { for (let i = 0; i < 4 && await a.ev(`!!document.querySelector(".player .tb-hud:not(.out)")`); i++) { await a.key("Escape"); await sleep(900); } };
 const step = async (name, act, wait, ok) => {
   await a.ev("__T.length=0"); const at = Date.now(), live = a.n.live.length; const t0 = await a.ev("performance.now()"); await act(); await sleep(wait);
   const T = await a.ev("JSON.stringify(__T.map(x=>[x.s,Math.round(x.at),Math.round(x.to),x.n]))").then(JSON.parse);
@@ -34,11 +34,11 @@ const step = async (name, act, wait, ok) => {
 await sleep(3000); await a.press("ArrowDown"); await a.press("ArrowDown");
 await step("ok: канал в окно", () => a.key("Enter"), 5000, false);
 await step("ok: из окна на весь экран", () => a.key("Enter"), 4000, true);
-await bare(); await step("назад: в список", () => a.key("Backspace"), 4000, true);
+await bare(); await step("назад: в список", () => a.key("Escape"), 4000, true);
 await step("ok: снова на весь экран", () => a.key("Enter"), 4000, true);
 await bare(); await step("панель каналов", () => a.key("ArrowLeft"), 3000, true); console.log("CHECK focus", await a.focus());
-await step("панель закрыта", () => a.key("Backspace"), 3000, true);
-await bare(); await step("назад: в список ещё раз", () => a.key("Backspace"), 4000, true); console.log("CHECK focus", await a.focus());
+await step("панель закрыта", () => a.key("Escape"), 3000, true);
+await bare(); await step("назад: в список ещё раз", () => a.key("Escape"), 4000, true); console.log("CHECK focus", await a.focus());
 await step("другой канал в окно", async () => { await a.press("ArrowDown"); await a.key("Enter"); }, 5000, false);
 console.log("CHECK звук", await a.ev(`JSON.stringify([...document.querySelectorAll("video")].map(v=>[v.muted,v.paused,Math.round(v.currentTime)]))`), "ошибки", a.errors.slice(0, 3));
 await a.close(); console.log("CHECK ИТОГ", tag, ua, engine, "плохо", bad); process.exit(bad ? 1 : 0);
