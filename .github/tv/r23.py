@@ -1,5 +1,5 @@
 # The complaints about 2.9.21, each on the minified apk; "old" runs the same on the published one.
-import json,sqlite3
+import json,sqlite3,cv2,numpy as np
 from dec26 import *
 import dec26
 D=f'/data/data/{P}'; OLD=len(sys.argv)>2; U='http://10.0.2.2:8000/'; NAMES=r'(Первый канал|Россия 1 HD|Матч ТВ|ТНТ4 HD) \d+'
@@ -558,6 +558,37 @@ def lastcat(big=False,two=False):
     a=[int(x.split()[1]) for x in opens(m)]; m=len(srv()); key(166,wait=9); b=[int(x.split()[1]) for x in opens(m)]; ok('cat two profiles: the category stays',a[:1]==[B] and bool(b) and b[-1] in FAV+[105],a,b)
 def lastbig(): lastcat(True)
 def lasttwo(): lastcat(two=True)
+def moving():
+    # the picture on the screen goes on: two of them a second apart are not alike
+    a,b=[cv2.imdecode(np.frombuffer(adb('exec-out','screencap -p',out=True),np.uint8),1) for i in range(2) if not time.sleep(1.2)]
+    return a is not None and b is not None and a.shape==b.shape and float((cv2.absdiff(a,b).max(axis=2)>24).mean())>.003
+def alive(): return bool(sh(f'pidof {P}').strip())
+def front(): sh('am start -n '+sh(f'cmd package resolve-activity --brief -c android.intent.category.LAUNCHER {P} | tail -1').strip()); time.sleep(12)
+def answer():
+    # the system's own question about notifications
+    r=still_dump(); n=None if r is None else find(r,r"^(Разрешить|Allow)[|]")
+    if n is not None: say('the system asks',texts(r)[:120]); tap(n); time.sleep(3)
+def a16():
+    say('system',sh('getprop ro.build.version.release'),sh('getprop ro.build.version.sdk'),'page',sh('getconf PAGE_SIZE'),sh('getprop ro.product.cpu.abilist'),sh(f'dumpsys package {P} | grep -E "versionName|targetSdk" | head -2'))
+    # a television
+    fresh(U+'pl.m3u'); start(); answer(); snap('a16-tv-list'); ok('tv: the list is there',onlist())
+    m=len(srv()); full(); o=opens(m); snap('a16-tv-play'); ok('tv: a channel plays full screen',bool(o) and moving() and not onlist(),o[-1:])
+    m=len(srv()); key(166,wait=8); ok('tv: the next channel plays',bool(opens(m)) and moving(),opens(m)[-1:]); key(3,wait=6); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(9); ok('tv: back from the home screen it is alive',alive()); snap('a16-tv-again')
+    start(); goto(SET); snap('a16-tv-settings'); ok('tv: the settings open',alive())
+    for tag,word in (('de','Ihre Sender'),('ar','قنواتك'),('zh-CN','您的频道'),('pt-BR','Seus canais')):
+        put('owntv_locale',f'<string name="ui_language">{tag}</string>'); start(); t=texts(still_dump()); shot('a16-tv-'+tag); ok(f'tv: the words in {tag}',word in t,t[:80])
+    put('owntv_locale','<string name="ui_language">ru</string>')
+    # a phone, on the same data
+    sh(f'am force-stop {P}; rm -f {D}/shared_prefs/device_mode.xml; wm size 1080x2400; wm density 420'); time.sleep(4); front(); answer(); snap('a16-phone-list'); ok('phone: it opens',alive())
+    r=still_dump(); n=None if r is None else find(r,NAMES); m=len(srv())
+    if n is None: ok('phone: channels are in sight',False,texts(r)[:200])
+    else:
+        tap(n); time.sleep(10); snap('a16-phone-play'); ok('phone: a channel plays',bool(opens(m)) and moving(),opens(m)[-1:])
+        sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); time.sleep(6); snap('a16-phone-side'); ok('phone: turned on its side it goes on',alive() and moving()); sh('settings put system user_rotation 0'); time.sleep(5)
+        key(3,wait=6); front(); snap('a16-phone-again'); ok('phone: back from the home screen it is alive',alive())
+    # the very first start
+    sh(f'pm clear {P}'); front(); answer(); snap('a16-phone-first'); ok('phone: the first start',alive())
+    l=sh(f"logcat -d | grep -aE 'ANR in {P}|FATAL EXCEPTION|VerifyError|has died' | tail -8"); say('journal',l); ok('the app always answers',f'ANR in {P}' not in l)
 still(True); sh('wm size 1920x1080; wm density 285'); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(20)
 for f in sys.argv[1].split(','): say('=====',f); part(globals()[f])
 c=sh('logcat -d -b crash'); ok('no crash',P not in c,c[:1500] if P in c else ''); say('RESULT failed:',dec26.bad2 or 'none'); sys.exit(1 if dec26.bad2 else 0)

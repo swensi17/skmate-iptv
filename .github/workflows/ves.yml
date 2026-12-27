@@ -1,8 +1,8 @@
 name: Ves
 on:
   push:
-    branches: [ proverka-ves ]
-concurrency: { group: ves, cancel-in-progress: true }
+    branches: [ proverka-a16 ]
+concurrency: { group: ves-a16, cancel-in-progress: true }
 permissions:
   contents: read
   actions: read
@@ -69,7 +69,7 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, 'без экрана') && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 110
-    strategy: { fail-fast: false, max-parallel: 14, matrix: { v: [ m-onair-old ] } }
+    strategy: { fail-fast: false, max-parallel: 14, matrix: { v: [ m-a16-old ] } }
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       ANDROID_AVD_HOME: /home/runner/avd
@@ -83,7 +83,7 @@ jobs:
       - name: Emulator
         run: |
           sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1)
-          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH; A=28; M=4096; C=4; case ${{ matrix.v }} in net-7|h7*|u7*) A=24; M=2048;; esac; case ${{ matrix.v }} in h*) M=1024;; speed*) M=1024; C=2;; langs-7*) A=24; M=2048;; langs-14*|u14*) A=34;; esac; IMG="system-images;android-$A;google_apis;x86_64"
+          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH; A=28; M=4096; C=4; case ${{ matrix.v }} in net-7|h7*|u7*) A=24; M=2048;; esac; case ${{ matrix.v }} in h*) M=1024;; speed*) M=1024; C=2;; langs-7*) A=24; M=2048;; langs-14*|u14*) A=34;; m-a16*) A=36;; esac; IMG="system-images;android-$A;google_apis;x86_64"
           yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null; mkdir -p $ANDROID_AVD_HOME
           echo no | $SM/avdmanager create avd -n tv -k "$IMG" --force
           printf 'hw.lcd.width=1920\nhw.lcd.height=1080\nhw.lcd.density=320\nhw.keyboard=yes\nhw.dPad=yes\nhw.ramSize=%s\nhw.cpu.ncore=%s\n' $M $C >> $ANDROID_AVD_HOME/tv.avd/config.ini
@@ -100,7 +100,7 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, 'без экрана') && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 110
-    strategy: { fail-fast: false, max-parallel: 14, matrix: { v: [ m-onair, m-heldrows, m-backarch, m-listedges, speed-2 ] } }
+    strategy: { fail-fast: false, max-parallel: 14, matrix: { v: [ m-a16, langs-9 ] } }
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       ANDROID_AVD_HOME: /home/runner/avd
@@ -114,7 +114,7 @@ jobs:
       - name: Emulator
         run: |
           sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1)
-          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH; A=28; M=4096; C=4; case ${{ matrix.v }} in net-7|h7*|u7*) A=24; M=2048;; esac; case ${{ matrix.v }} in h*) M=1024;; speed*) M=1024; C=2;; langs-7*) A=24; M=2048;; langs-14*|u14*) A=34;; esac; IMG="system-images;android-$A;google_apis;x86_64"
+          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH; A=28; M=4096; C=4; case ${{ matrix.v }} in net-7|h7*|u7*) A=24; M=2048;; esac; case ${{ matrix.v }} in h*) M=1024;; speed*) M=1024; C=2;; langs-7*) A=24; M=2048;; langs-14*|u14*) A=34;; m-a16*) A=36;; esac; IMG="system-images;android-$A;google_apis;x86_64"
           yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null; mkdir -p $ANDROID_AVD_HOME
           echo no | $SM/avdmanager create avd -n tv -k "$IMG" --force
           printf 'hw.lcd.width=1920\nhw.lcd.height=1080\nhw.lcd.density=320\nhw.keyboard=yes\nhw.dPad=yes\nhw.ramSize=%s\nhw.cpu.ncore=%s\n' $M $C >> $ANDROID_AVD_HOME/tv.avd/config.ini
