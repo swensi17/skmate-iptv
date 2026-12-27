@@ -240,7 +240,7 @@ def match(short=False):
     def listed():
         r=still_dump(); return [label(n).split('|')[0] for n in r.iter('node') if re.search(r'g\d+$',label(n)) is None and label(n).split('|')[0] in set(big+want)]
     if short:
-        for i in (2,4,2,4): open_(i,f'ms-{i}',film=True); say('SHOWN',listed()[:3]); key(4,wait=2); key(4,wait=2)
+        for i in (2,4,2): open_(i,f'ms-{i}',film=True); say('SHOWN',listed()[:3]); key(4,wait=2); key(4,wait=2)
         return
     for i,tag,first in ((1,'cyr-lat','(Rossiya|Россия) 1( |$)'),(2,'shift',r'(REN TV|Р[ЕеEe][НнH] ?ТВ).*\+ ?2'),(3,'words','.*Звезда'),(4,'lat-cyr','(Россия|Rossiya) 24')):
         open_(i,tag,film=True); f=focused(); l=listed(); ok(f'picker: {names[i]} is offered {first} first and in focus',bool(re.match(first,f)),f[:80],'|',l[:4]); key(4,wait=2); key(4,wait=2)
