@@ -1,6 +1,7 @@
 package tv.own.owntv.features.live
 
 import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.features.shell.pushedFromStart
 import tv.own.owntv.ui.theme.mpxSp
@@ -1455,7 +1456,7 @@ fun LiveScreen(
                 onShowPoster = { guidePoster = it },
                 modifier = if (threeColumns) {
                     Modifier
-                        .padding(start = listX + listWidth + gapStage - covered, top = 112.mpx, bottom = 24.mpx)
+                        .padding(start = listX + listWidth + gapStage - covered, top = 112.mpx, bottom = ListFoot)
                         .fillMaxHeight()
                         .width(guideW + listSqueeze + covered)
                         .sduiZone("programme")
@@ -1463,7 +1464,7 @@ fun LiveScreen(
                     // In the channels' place, the picture beside it stays as it is.
                     Modifier
                         .zIndex(1f)
-                        .padding(start = listX, top = 112.mpx, bottom = 24.mpx)
+                        .padding(start = listX, top = 112.mpx, bottom = ListFoot)
                         .fillMaxHeight()
                         .width(listWidth)
                         .sduiZone("programme")
