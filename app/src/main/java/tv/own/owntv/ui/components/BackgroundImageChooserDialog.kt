@@ -137,7 +137,8 @@ internal fun StageCompanionStatus(state: tv.own.owntv.core.companion.CompanionSe
                 state.urls.forEach { url -> Text(url, style = tv.own.owntv.ui.theme.stageText(20, 700), color = text) }
                 // Empty once somebody guessed at it: the QR goes on working.
                 if (state.pin.isNotEmpty()) {
-                    Text(stringResource(R.string.setup_enter_pin_browser), style = body, color = muted, modifier = Modifier.padding(top = 12.mpx))
+                    val enter = stringResource(R.string.setup_enter_pin_browser)
+                    Text(enter, style = body, color = muted, modifier = Modifier.padding(top = 12.mpx))
                     Text(
                         state.pin, style = tv.own.owntv.ui.theme.stageText(52, 800, androidx.compose.ui.unit.TextUnit(0.18f, androidx.compose.ui.unit.TextUnitType.Em)),
                         color = tv.own.owntv.ui.theme.stageAccent.accent,
@@ -145,7 +146,8 @@ internal fun StageCompanionStatus(state: tv.own.owntv.core.companion.CompanionSe
                 }
             }
         }
-        tv.own.owntv.core.companion.CompanionServerState.Expired -> Text(stringResource(R.string.remote_lan_expired), style = body, color = muted)
+        tv.own.owntv.core.companion.CompanionServerState.Expired ->
+            Text(stringResource(R.string.remote_lan_expired), style = body, color = muted)
         is tv.own.owntv.core.companion.CompanionServerState.Failed -> Text(state.failure.displayText(), style = body, color = danger)
         tv.own.owntv.core.companion.CompanionServerState.Locked -> Text(companionLockedText(), style = body, color = danger)
     }
