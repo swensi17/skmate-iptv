@@ -17,6 +17,7 @@ import tv.own.owntv.features.mobile.kit.MobileCheckRow
 import tv.own.owntv.features.mobile.kit.MobileChoiceSheet
 import tv.own.owntv.features.mobile.kit.MobileListSheet
 import tv.own.owntv.features.mobile.kit.MobileRow
+import tv.own.owntv.features.mobile.recordLine
 import tv.own.owntv.player.PlaybackEngine
 import tv.own.owntv.player.SleepTimer
 import tv.own.owntv.player.TrackOption
@@ -95,7 +96,8 @@ private fun LazyListScope.channelRows(playback: MobilePlayback, close: (() -> Un
         val isRecording = playing.id in recording
         MobileRow(
             stringResource(if (isRecording) R.string.recording_stop else R.string.recording_record),
-            { close { if (isRecording) live.stopRecordingOn(playing) else live.recordNow(playing) } }, icon = OwnTVIcon.REC,
+            { close { if (isRecording) live.stopRecordingOn(playing) else live.recordNow(playing) } },
+            line = recordLine(playback, playing), icon = OwnTVIcon.REC,
         )
     }
 }

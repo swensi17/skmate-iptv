@@ -57,6 +57,7 @@ internal fun BackgroundWork(playback: MobilePlayback, playlists: List<SourceEnti
     LaunchedEffect(live) { live.internalFallback.collect { playback.started(MainSection.LIVE_TV) } }
     LaunchedEffect(live) { RemoteShellRequests.play.collect { playback.fromOutside(it) } }
     StopWithPlaylist(playback, playlists)
+    RecordingNews(playback)
 }
 
 @Composable

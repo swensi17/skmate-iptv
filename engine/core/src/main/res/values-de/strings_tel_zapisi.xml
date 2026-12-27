@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="tel_rec_taken">Aufnahmen: <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_lasts">Platz für etwa <xliff:g id="time">%1$s</xliff:g></string>
+    <string name="tel_rec_full">Kein Platz zum Aufnehmen</string>
+    <string name="tel_rec_done">Aufnahme gespeichert</string>
+    <string name="tel_rec_in_app">Sie liegt unter Aufnahmen</string>
+    <string name="tel_rec_to_gallery">In Galerie speichern</string>
+    <string name="tel_rec_silent">Ohne Ton speichern</string>
+    <string name="tel_rec_silent_mark">ohne Ton</string>
+    <string name="tel_rec_saving">Wird in Galerie gespeichert, <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="tel_rec_copying">Wird in Galerie gespeichert</string>
+    <string name="tel_rec_saved">In Galerie gespeichert</string>
+    <string name="tel_rec_already">Schon in der Galerie</string>
+    <string name="tel_rec_not_listed">Die Galerie zeigt sie evtl. nicht. Datei: <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_no_room">Zu wenig Platz, <xliff:g id="size">%1$s</xliff:g> nötig</string>
+    <string name="tel_rec_no_access">Zum Speichern Dateizugriff erlauben</string>
+    <string name="tel_rec_failed">Speichern in Galerie fehlgeschlagen</string>
+    <string name="tel_rec_sound_stays">Der Ton lässt sich hier nicht entfernen</string>
+    <string name="tel_rec_auto">Neue Aufnahmen in die Galerie</string>
+    <string name="tel_rec_auto_line">Eine Kopie kommt nach <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_share_failed">Aufnahme konnte nicht geteilt werden</string>
+    <string name="tel_rec_name">Name</string>
+</resources>

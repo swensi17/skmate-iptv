@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="tel_rec_taken">녹화: <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_lasts">약 <xliff:g id="time">%1$s</xliff:g> 녹화 가능</string>
+    <string name="tel_rec_full">녹화할 공간이 없습니다</string>
+    <string name="tel_rec_done">녹화를 저장했습니다</string>
+    <string name="tel_rec_in_app">녹화 목록에 있습니다</string>
+    <string name="tel_rec_to_gallery">갤러리에 저장</string>
+    <string name="tel_rec_silent">소리 없이 저장</string>
+    <string name="tel_rec_silent_mark">소리 없음</string>
+    <string name="tel_rec_saving">갤러리에 저장 중, <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="tel_rec_copying">갤러리에 저장 중</string>
+    <string name="tel_rec_saved">갤러리에 저장했습니다</string>
+    <string name="tel_rec_already">이미 갤러리에 있습니다</string>
+    <string name="tel_rec_not_listed">갤러리에 안 보일 수 있습니다. 파일: <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_no_room">공간이 부족합니다. <xliff:g id="size">%1$s</xliff:g> 필요</string>
+    <string name="tel_rec_no_access">저장하려면 파일 접근을 허용하세요</string>
+    <string name="tel_rec_failed">갤러리에 저장하지 못했습니다</string>
+    <string name="tel_rec_sound_stays">이 녹화는 소리를 뺄 수 없습니다</string>
+    <string name="tel_rec_auto">새 녹화를 갤러리에</string>
+    <string name="tel_rec_auto_line"><xliff:g id="folder">%1$s</xliff:g>에 복사됩니다</string>
+    <string name="tel_rec_share_failed">녹화를 공유하지 못했습니다</string>
+    <string name="tel_rec_name">이름</string>
+</resources>

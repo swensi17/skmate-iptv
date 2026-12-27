@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="tel_rec_taken">রেকর্ডিং: <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_lasts">প্রায় <xliff:g id="time">%1$s</xliff:g> রেকর্ডের জায়গা আছে</string>
+    <string name="tel_rec_full">রেকর্ড করার জায়গা নেই</string>
+    <string name="tel_rec_done">রেকর্ডিং সেভ হয়েছে</string>
+    <string name="tel_rec_in_app">এটি রেকর্ডিং বিভাগে আছে</string>
+    <string name="tel_rec_to_gallery">গ্যালারিতে সেভ করুন</string>
+    <string name="tel_rec_silent">শব্দ ছাড়া সেভ করুন</string>
+    <string name="tel_rec_silent_mark">শব্দ ছাড়া</string>
+    <string name="tel_rec_saving">গ্যালারিতে সেভ হচ্ছে, <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="tel_rec_copying">গ্যালারিতে সেভ হচ্ছে</string>
+    <string name="tel_rec_saved">গ্যালারিতে সেভ হয়েছে</string>
+    <string name="tel_rec_already">গ্যালারিতে আগেই আছে</string>
+    <string name="tel_rec_not_listed">গ্যালারিতে নাও দেখাতে পারে। ফাইল: <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_no_room">জায়গা কম, <xliff:g id="size">%1$s</xliff:g> দরকার</string>
+    <string name="tel_rec_no_access">সেভ করতে ফাইলে অ্যাক্সেস দিন</string>
+    <string name="tel_rec_failed">গ্যালারিতে সেভ করা যায়নি</string>
+    <string name="tel_rec_sound_stays">এই রেকর্ডিং থেকে শব্দ সরানো যায় না</string>
+    <string name="tel_rec_auto">নতুন রেকর্ডিং গ্যালারিতে</string>
+    <string name="tel_rec_auto_line">একটি কপি <xliff:g id="folder">%1$s</xliff:g>-এ যাবে</string>
+    <string name="tel_rec_share_failed">রেকর্ডিং শেয়ার করা যায়নি</string>
+    <string name="tel_rec_name">নাম</string>
+</resources>

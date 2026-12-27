@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="tel_rec_taken">Записи: <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_lasts">Места примерно на <xliff:g id="time">%1$s</xliff:g></string>
+    <string name="tel_rec_full">Нет места для записи</string>
+    <string name="tel_rec_done">Запись готова</string>
+    <string name="tel_rec_in_app">Она в разделе Записи</string>
+    <string name="tel_rec_to_gallery">Сохранить в галерею</string>
+    <string name="tel_rec_silent">Сохранить без звука</string>
+    <string name="tel_rec_silent_mark">без звука</string>
+    <string name="tel_rec_saving">Сохраняется в галерею, <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="tel_rec_copying">Сохраняется в галерею</string>
+    <string name="tel_rec_saved">Сохранено в галерею</string>
+    <string name="tel_rec_already">Уже есть в галерее</string>
+    <string name="tel_rec_not_listed">Галерея может её не показать. Файл: <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_no_room">Мало места, нужно <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_no_access">Разрешите доступ к файлам, чтобы сохранить</string>
+    <string name="tel_rec_failed">Не удалось сохранить в галерею</string>
+    <string name="tel_rec_sound_stays">Из этой записи звук убрать нельзя</string>
+    <string name="tel_rec_auto">Новые записи в галерею</string>
+    <string name="tel_rec_auto_line">Копия попадёт в <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_share_failed">Не удалось поделиться записью</string>
+    <string name="tel_rec_name">Название</string>
+</resources>

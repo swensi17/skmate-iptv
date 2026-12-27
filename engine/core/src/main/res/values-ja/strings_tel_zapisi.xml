@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="tel_rec_taken">録画: <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_lasts">あと約<xliff:g id="time">%1$s</xliff:g>録画できます</string>
+    <string name="tel_rec_full">録画する空きがありません</string>
+    <string name="tel_rec_done">録画を保存しました</string>
+    <string name="tel_rec_in_app">録画の一覧にあります</string>
+    <string name="tel_rec_to_gallery">ギャラリーに保存</string>
+    <string name="tel_rec_silent">音声なしで保存</string>
+    <string name="tel_rec_silent_mark">音声なし</string>
+    <string name="tel_rec_saving">ギャラリーに保存中 <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="tel_rec_copying">ギャラリーに保存中</string>
+    <string name="tel_rec_saved">ギャラリーに保存しました</string>
+    <string name="tel_rec_already">すでにギャラリーにあります</string>
+    <string name="tel_rec_not_listed">ギャラリーに出ない場合があります。ファイル: <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_no_room">空きが足りません。<xliff:g id="size">%1$s</xliff:g>必要です</string>
+    <string name="tel_rec_no_access">保存するにはファイルへのアクセスを許可してください</string>
+    <string name="tel_rec_failed">ギャラリーに保存できませんでした</string>
+    <string name="tel_rec_sound_stays">この録画の音声は消せません</string>
+    <string name="tel_rec_auto">新しい録画をギャラリーへ</string>
+    <string name="tel_rec_auto_line"><xliff:g id="folder">%1$s</xliff:g> にコピーします</string>
+    <string name="tel_rec_share_failed">録画を共有できませんでした</string>
+    <string name="tel_rec_name">名前</string>
+</resources>

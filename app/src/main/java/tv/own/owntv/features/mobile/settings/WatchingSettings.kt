@@ -9,6 +9,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.R
 import tv.own.owntv.core.settings.SettingsRepository.ReminderMode
 import tv.own.owntv.core.settings.StartupMode
+import tv.own.owntv.features.mobile.GallerySwitch
 import tv.own.owntv.features.mobile.kit.MobileCard
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -40,6 +41,7 @@ internal fun WatchingSettings(vm: SettingsViewModel) {
         SwitchRow(
             OwnTVIcon.NETWORK, stringResource(R.string.settings_recording_reserve), vm.recordingReserveConnection, onChange = vm::setRecordingReserveConnection,
         )
+        GallerySwitch()
     }
 }
 

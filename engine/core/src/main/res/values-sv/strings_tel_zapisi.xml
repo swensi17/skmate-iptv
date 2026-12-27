@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="tel_rec_taken">Inspelningar: <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_lasts">Plats för cirka <xliff:g id="time">%1$s</xliff:g></string>
+    <string name="tel_rec_full">Ingen plats att spela in</string>
+    <string name="tel_rec_done">Inspelningen är sparad</string>
+    <string name="tel_rec_in_app">Den finns i Inspelningar</string>
+    <string name="tel_rec_to_gallery">Spara i galleriet</string>
+    <string name="tel_rec_silent">Spara utan ljud</string>
+    <string name="tel_rec_silent_mark">utan ljud</string>
+    <string name="tel_rec_saving">Sparar i galleriet, <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="tel_rec_copying">Sparar i galleriet</string>
+    <string name="tel_rec_saved">Sparad i galleriet</string>
+    <string name="tel_rec_already">Finns redan i galleriet</string>
+    <string name="tel_rec_not_listed">Galleriet kanske inte visar den. Fil: <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_no_room">För lite plats, <xliff:g id="size">%1$s</xliff:g> behövs</string>
+    <string name="tel_rec_no_access">Ge åtkomst till filer för att spara</string>
+    <string name="tel_rec_failed">Det gick inte att spara i galleriet</string>
+    <string name="tel_rec_sound_stays">Ljudet kan inte tas bort från inspelningen</string>
+    <string name="tel_rec_auto">Nya inspelningar till galleriet</string>
+    <string name="tel_rec_auto_line">En kopia hamnar i <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_share_failed">Det gick inte att dela inspelningen</string>
+    <string name="tel_rec_name">Namn</string>
+</resources>

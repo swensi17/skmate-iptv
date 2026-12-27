@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="tel_rec_taken">Enregistrements : <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_lasts">De la place pour environ <xliff:g id="time">%1$s</xliff:g></string>
+    <string name="tel_rec_full">Pas de place pour enregistrer</string>
+    <string name="tel_rec_done">Enregistrement terminé</string>
+    <string name="tel_rec_in_app">Il est dans Enregistrements</string>
+    <string name="tel_rec_to_gallery">Enregistrer dans la galerie</string>
+    <string name="tel_rec_silent">Enregistrer sans le son</string>
+    <string name="tel_rec_silent_mark">sans le son</string>
+    <string name="tel_rec_saving">Copie dans la galerie, <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="tel_rec_copying">Copie dans la galerie</string>
+    <string name="tel_rec_saved">Enregistré dans la galerie</string>
+    <string name="tel_rec_already">Déjà dans la galerie</string>
+    <string name="tel_rec_not_listed">La galerie peut ne pas l\'afficher. Fichier : <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_no_room">Pas assez de place, il faut <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_no_access">Autorisez l\'accès aux fichiers pour enregistrer</string>
+    <string name="tel_rec_failed">Échec de la copie dans la galerie</string>
+    <string name="tel_rec_sound_stays">Impossible de retirer le son ici</string>
+    <string name="tel_rec_auto">Nouveaux enregistrements dans la galerie</string>
+    <string name="tel_rec_auto_line">Une copie va dans <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_share_failed">Impossible de partager l\'enregistrement</string>
+    <string name="tel_rec_name">Nom</string>
+</resources>

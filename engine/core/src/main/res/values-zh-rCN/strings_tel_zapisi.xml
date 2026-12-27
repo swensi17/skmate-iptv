@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="tel_rec_taken">录制：<xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_lasts">大约还能录 <xliff:g id="time">%1$s</xliff:g></string>
+    <string name="tel_rec_full">没有空间可录制</string>
+    <string name="tel_rec_done">录制已保存</string>
+    <string name="tel_rec_in_app">在录制列表中</string>
+    <string name="tel_rec_to_gallery">保存到相册</string>
+    <string name="tel_rec_silent">无声保存</string>
+    <string name="tel_rec_silent_mark">无声</string>
+    <string name="tel_rec_saving">正在保存到相册，<xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="tel_rec_copying">正在保存到相册</string>
+    <string name="tel_rec_saved">已保存到相册</string>
+    <string name="tel_rec_already">相册中已有</string>
+    <string name="tel_rec_not_listed">相册可能不显示。文件：<xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_no_room">空间不足，需要 <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_no_access">请允许访问文件以保存</string>
+    <string name="tel_rec_failed">无法保存到相册</string>
+    <string name="tel_rec_sound_stays">无法去除此录制的声音</string>
+    <string name="tel_rec_auto">新录制存入相册</string>
+    <string name="tel_rec_auto_line">副本保存到 <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_share_failed">无法分享录制</string>
+    <string name="tel_rec_name">名称</string>
+</resources>

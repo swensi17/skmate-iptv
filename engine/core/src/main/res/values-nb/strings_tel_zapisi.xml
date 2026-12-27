@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="tel_rec_taken">Opptak: <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_lasts">Plass til omtrent <xliff:g id="time">%1$s</xliff:g></string>
+    <string name="tel_rec_full">Ikke plass til opptak</string>
+    <string name="tel_rec_done">Opptaket er lagret</string>
+    <string name="tel_rec_in_app">Det ligger i Opptak</string>
+    <string name="tel_rec_to_gallery">Lagre i galleriet</string>
+    <string name="tel_rec_silent">Lagre uten lyd</string>
+    <string name="tel_rec_silent_mark">uten lyd</string>
+    <string name="tel_rec_saving">Lagrer i galleriet, <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="tel_rec_copying">Lagrer i galleriet</string>
+    <string name="tel_rec_saved">Lagret i galleriet</string>
+    <string name="tel_rec_already">Finnes allerede i galleriet</string>
+    <string name="tel_rec_not_listed">Galleriet viser det kanskje ikke. Fil: <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_no_room">For lite plass, trenger <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_no_access">Gi tilgang til filer for å lagre</string>
+    <string name="tel_rec_failed">Kunne ikke lagre i galleriet</string>
+    <string name="tel_rec_sound_stays">Lyden kan ikke fjernes fra dette opptaket</string>
+    <string name="tel_rec_auto">Nye opptak i galleriet</string>
+    <string name="tel_rec_auto_line">En kopi lagres i <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_share_failed">Kunne ikke dele opptaket</string>
+    <string name="tel_rec_name">Navn</string>
+</resources>

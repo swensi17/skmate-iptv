@@ -11,6 +11,7 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.kit.MobileListSheet
 import tv.own.owntv.features.mobile.kit.MobileRow
+import tv.own.owntv.features.mobile.recordLine
 import tv.own.owntv.ui.components.OwnTVIcon
 
 /** What can be done with a channel: opened by holding its row or by its three dots. */
@@ -46,7 +47,8 @@ internal fun MobileChannelMenu(
         item {
             MobileRow(
                 stringResource(if (isRecording) R.string.recording_stop else R.string.recording_record),
-                { close { if (isRecording) vm.stopRecordingOn(channel) else vm.recordNow(channel) } }, icon = OwnTVIcon.REC,
+                { close { if (isRecording) vm.stopRecordingOn(channel) else vm.recordNow(channel) } },
+                line = recordLine(playback, channel), icon = OwnTVIcon.REC,
             )
         }
         item {

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="tel_rec_taken">錄影：<xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_lasts">大約還能錄 <xliff:g id="time">%1$s</xliff:g></string>
+    <string name="tel_rec_full">沒有空間可錄影</string>
+    <string name="tel_rec_done">錄影已儲存</string>
+    <string name="tel_rec_in_app">在錄影清單中</string>
+    <string name="tel_rec_to_gallery">儲存到相簿</string>
+    <string name="tel_rec_silent">無聲儲存</string>
+    <string name="tel_rec_silent_mark">無聲</string>
+    <string name="tel_rec_saving">正在儲存到相簿，<xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="tel_rec_copying">正在儲存到相簿</string>
+    <string name="tel_rec_saved">已儲存到相簿</string>
+    <string name="tel_rec_already">相簿中已有</string>
+    <string name="tel_rec_not_listed">相簿可能不顯示。檔案：<xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_no_room">空間不足，需要 <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_no_access">請允許存取檔案以儲存</string>
+    <string name="tel_rec_failed">無法儲存到相簿</string>
+    <string name="tel_rec_sound_stays">無法移除此錄影的聲音</string>
+    <string name="tel_rec_auto">新錄影存入相簿</string>
+    <string name="tel_rec_auto_line">副本儲存到 <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_share_failed">無法分享錄影</string>
+    <string name="tel_rec_name">名稱</string>
+</resources>

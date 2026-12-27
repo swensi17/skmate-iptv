@@ -78,6 +78,7 @@ class KoinWorkerFactory : WorkerFactory() {
                 workerParameters,
                 koin.get(),
                 koin.get(),
+                koin.get(),
             )
             tv.own.owntv.core.sports.MatchAlertWorker::class.java.name -> tv.own.owntv.core.sports.MatchAlertWorker(
                 appContext,

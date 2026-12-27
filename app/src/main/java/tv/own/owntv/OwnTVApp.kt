@@ -142,6 +142,8 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
             modules(coreModule, appModule, databaseModule, dataModule, playerModule)
         }
         Perf.stamp("koin-started")
+        // A finished recording is copied to the phone's gallery, also with no page of the app open.
+        tv.own.owntv.features.mobile.RecordingPrefs.start(this, GlobalContext.get().get())
         // A chosen icon colour ("Later", the first-run pick, a restore) reaches the launcher when the app
         // is next in the background, never while it is on screen.
         tv.own.owntv.core.brand.AppIconSwitcher.start(this, GlobalContext.get().get())

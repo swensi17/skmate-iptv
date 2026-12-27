@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="tel_rec_taken">Nagrania: <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_lasts">Miejsca na około <xliff:g id="time">%1$s</xliff:g></string>
+    <string name="tel_rec_full">Brak miejsca na nagranie</string>
+    <string name="tel_rec_done">Nagranie zapisane</string>
+    <string name="tel_rec_in_app">Jest w Nagraniach</string>
+    <string name="tel_rec_to_gallery">Zapisz w galerii</string>
+    <string name="tel_rec_silent">Zapisz bez dźwięku</string>
+    <string name="tel_rec_silent_mark">bez dźwięku</string>
+    <string name="tel_rec_saving">Zapisywanie w galerii, <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="tel_rec_copying">Zapisywanie w galerii</string>
+    <string name="tel_rec_saved">Zapisano w galerii</string>
+    <string name="tel_rec_already">Jest już w galerii</string>
+    <string name="tel_rec_not_listed">Galeria może go nie pokazać. Plik: <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_no_room">Za mało miejsca, potrzeba <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_no_access">Zezwól na dostęp do plików, aby zapisać</string>
+    <string name="tel_rec_failed">Nie udało się zapisać w galerii</string>
+    <string name="tel_rec_sound_stays">Z tego nagrania nie da się usunąć dźwięku</string>
+    <string name="tel_rec_auto">Nowe nagrania do galerii</string>
+    <string name="tel_rec_auto_line">Kopia trafi do <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_share_failed">Nie udało się udostępnić nagrania</string>
+    <string name="tel_rec_name">Nazwa</string>
+</resources>

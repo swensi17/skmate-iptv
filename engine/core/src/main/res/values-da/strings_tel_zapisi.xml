@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="tel_rec_taken">Optagelser: <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_lasts">Plads til ca. <xliff:g id="time">%1$s</xliff:g></string>
+    <string name="tel_rec_full">Ingen plads til at optage</string>
+    <string name="tel_rec_done">Optagelsen er gemt</string>
+    <string name="tel_rec_in_app">Den ligger i Optagelser</string>
+    <string name="tel_rec_to_gallery">Gem i galleriet</string>
+    <string name="tel_rec_silent">Gem uden lyd</string>
+    <string name="tel_rec_silent_mark">uden lyd</string>
+    <string name="tel_rec_saving">Gemmer i galleriet, <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="tel_rec_copying">Gemmer i galleriet</string>
+    <string name="tel_rec_saved">Gemt i galleriet</string>
+    <string name="tel_rec_already">Findes allerede i galleriet</string>
+    <string name="tel_rec_not_listed">Galleriet viser den måske ikke. Fil: <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_no_room">For lidt plads, der kræves <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="tel_rec_no_access">Giv adgang til filer for at gemme</string>
+    <string name="tel_rec_failed">Kunne ikke gemme i galleriet</string>
+    <string name="tel_rec_sound_stays">Lyden kan ikke fjernes fra denne optagelse</string>
+    <string name="tel_rec_auto">Nye optagelser i galleriet</string>
+    <string name="tel_rec_auto_line">En kopi gemmes i <xliff:g id="folder">%1$s</xliff:g></string>
+    <string name="tel_rec_share_failed">Optagelsen kunne ikke deles</string>
+    <string name="tel_rec_name">Navn</string>
+</resources>
