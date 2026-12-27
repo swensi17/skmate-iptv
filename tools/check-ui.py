@@ -182,6 +182,10 @@ def wizard():
     return say(False, "мастер дошёл до каналов", js("T.text()")[:200])
 def opened():
     js("setTimeout(() => location.reload(), 50); 1"); time.sleep(2); wizard(); time.sleep(2)
+def bottom(what):
+    """Под последней строкой списка нет пустой полосы."""
+    gap = js("(() => { const v = document.querySelector('.home-rows .vlist'); return v ? innerHeight - v.getBoundingClientRect().bottom : 999; })()")
+    say(-1 <= gap <= 6, f"список каналов до низа окна, {what}", f"осталось {gap:.1f}")
 def rail(where):
     move(.004, .5); time.sleep(.45); return click(f'[data-focus="nav-{where}"]')
 def leave():
@@ -200,7 +204,7 @@ def settings(full=True):
         key("Escape"); time.sleep(.45)
     say(not found, "в настройках нет телевизорного", json.dumps(found, ensure_ascii=False)); key("Escape"); time.sleep(.4)
 def screens():
-    js("1"); shot("kanaly", 3); say(js('document.documentElement.dataset.layout') == "tv", "вид телевизора")
+    js("1"); shot("kanaly", 3); say(js('document.documentElement.dataset.layout') == "tv", "вид телевизора"); bottom("обычное окно")
     rail("search"); shot("poisk"); click('[data-focus="sr-field"]'); typed("канал 17"); time.sleep(1.5)
     say("Канал 17" in js("T.text()"), "поиск по-русски находит"); shot("poisk-naideno"); key("Escape"); key("Escape"); time.sleep(.5)
     rail("guide"); until('!!document.querySelector(".gd-cell")', 15); shot("telegid", 2.5)
@@ -214,8 +218,11 @@ try:
         start(state={"x": 20, "y": 30, "w": 1100, "h": 640}); X = client()
         say(X[2:] == (1100, 640), "размер окна из прошлого запуска", str(X)); shot("master"); wizard(); time.sleep(2)
         say(js('document.documentElement.dataset.layout') == "tv", "вид телевизора в маленьком окне"); shot("kanaly-malenkoe-okno", 1.5)
-        for W, H in ((960, 620), (1000, 700), (1240, 560)):
-            resize(W, H); time.sleep(.6); say(js('document.documentElement.dataset.layout') == "tv", f"вид телевизора {W}x{H}", str(client()[2:])); shot(f"okno-{W}x{H}", .3)
+        for W, H in ((960, 620), (1028, 720), (1240, 560)):
+            resize(W, H); time.sleep(.6); say(js('document.documentElement.dataset.layout') == "tv", f"вид телевизора {W}x{H}", str(client()[2:])); bottom(f"{W}x{H}"); shot(f"okno-{W}x{H}", .3)
+            if (W, H) == (1028, 720):
+                rail("guide"); until('!!document.querySelector(".gd-cell")', 15); shot("vysokoe-telegid", 2); rail("search"); shot("vysokoe-poisk", 1); rail("settings"); shot("vysokoe-nastroiki", 1); key("Escape"); time.sleep(.4); rail("live"); time.sleep(1)
+                click(".lrow", "Канал 2 "); say(bool(ready()), "канал играет в высоком окне"); move(.5, .4); shot("vysokoe-pleer", 1); leave(); time.sleep(1)
         resize(1100, 640); time.sleep(.5)
         p = until("T.where('.lrow', 'Канал 3 ')"); move(*p); say(js("document.activeElement.textContent.includes('Канал 3 ')"), "наведение выбирает канал")
         a = js("document.querySelector('.vlist .vinner').style.transform"); wheel(5); time.sleep(.5)

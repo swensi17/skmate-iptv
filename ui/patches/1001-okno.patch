@@ -62,6 +62,35 @@ index 9418652..3f73c8f 100644
    const recEnd = useRecordingEnd();
    useEffect(() => {
      const e = recEnd.end;
+diff --git a/web/apps/tv/src/main.tsx b/web/apps/tv/src/main.tsx
+index 16f8b44..d9103a1 100644
+--- a/web/apps/tv/src/main.tsx
++++ b/web/apps/tv/src/main.tsx
+@@ -8,7 +8,7 @@ import "@skmate/ui/src/ui.css";
+ import "./app.css";
+ import { App } from "./App";
+ import { installIconMarks } from "./views/iconMarks";
+-import { installEdges, isCompact, fitStage, installHaptics, installLayout, installLegacySupport, installPointer, setHaptics } from "@skmate/ui";
++import { installEdges, isCompact, fitStage, stretchStage, installHaptics, installLayout, installLegacySupport, installPointer, setHaptics } from "@skmate/ui";
+ import { detectPlatform, registerRemoteKeys } from "./platform";
+ import { installAndroidBack } from "./platform/android";
+ import { installWebBack } from "./platform/webBack";
+@@ -21,6 +21,7 @@ import { installPictureFallback } from "./state/tmdbVia";
+ import { installOtaCare } from "./state/otaCare";
+ import { installKeep, restoreKept } from "./state/keep";
+ import { installJournal, note } from "./state/journal";
++import { desktop } from "./state/desktop";
+ import { applyAll, load } from "./state/settings";
+ import { preloadHls } from "@skmate/player";
+ 
+@@ -42,6 +43,7 @@ installLegacySupport();
+ registerRemoteKeys(detectPlatform());
+ installIconMarks(); // every icon in the Solar set, as on Android
+ installLayout(window, document, OLD_TV); // data-layout / data-input on <html>; before fitStage, which stands down in the compact layout
++if (desktop()) stretchStage();
+ fitStage();
+ installEdges(isCompact, OLD_TV ? 150 : 0); // no list or text is cut in half at its edge
+ installAndroidBack();
 diff --git a/web/apps/tv/src/state/desktop.ts b/web/apps/tv/src/state/desktop.ts
 index da7fcce..2e97d80 100644
 --- a/web/apps/tv/src/state/desktop.ts
@@ -138,10 +167,68 @@ index d0a8268..f52221c 100644
    useEffect(() => { p.onKind?.(kind); }, [kind]);
    /** The first step: which kind of source. */
 diff --git a/web/apps/tv/src/views/GuideView.tsx b/web/apps/tv/src/views/GuideView.tsx
-index 1243b30..bbca7ed 100644
+index 1243b30..6f3777c 100644
 --- a/web/apps/tv/src/views/GuideView.tsx
 +++ b/web/apps/tv/src/views/GuideView.tsx
-@@ -351,10 +351,11 @@ function GuideGrid(p: Props) {
+@@ -4,7 +4,7 @@ import { UiContext } from "../state/UiContext";
+ import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
+ import { hasArchive, type Channel } from "@skmate/core";
+ import type { GuideData, Programme } from "@skmate/epg";
+-import { Button, createPager, focusFirst, memo, focusWithoutScroll, Icon, isBack, isMenuKey, logoGate, Menu, MenuItem, useLayout, useOwnBack } from "@skmate/ui";
++import { Button, createPager, focusFirst, memo, focusWithoutScroll, Icon, isBack, isMenuKey, logoGate, Menu, MenuItem, useLayout, useOwnBack, useStageHeight } from "@skmate/ui";
+ import { t } from "../i18n";
+ import { channelKey } from "../state/favorites";
+ import { channelNumbers } from "../state/channelNumbers";
+@@ -65,8 +65,8 @@ function labelWidth(names: readonly string[], numLeft: number): number {
+ const LEFT = fx(48);
+ const GRID_TOP = 44 + 360 + 30;
+ const ROWS_TOP = GRID_TOP + 48;
+-/** Whole rows only: seven, the air under them left to the page (the eighth showed a strip of its top). */
+-const VIEW_H = Math.floor((972 - ROWS_TOP + ROW_GAP) / ROW_STEP) * ROW_STEP - ROW_GAP;
++/** Whole rows only: seven on a TV, the air under them left to the page (the eighth showed a strip of its top). */
++const viewHOf = (stage: number): number => Math.floor((stage - ROWS_TOP + ROW_GAP) / ROW_STEP) * ROW_STEP - ROW_GAP;
+ /** Android clips the strip 40 past its right edge, so the last cell runs a little under the screen's margin. */
+ const CLIP_EXTRA = 40;
+ /** Cells are kept this far beyond the view, so a step of the cursor rarely has to build new ones. */
+@@ -144,7 +144,8 @@ function GuideGrid(p: Props) {
+     return guideWindow(now, Math.max(last, data.horizon));
+   }, [rows, data, halfHour]);
+   const maxX = Math.max(0, Math.round(pxAt(win.end, win.start) - TIMELINE_W));
+-  const maxY = Math.max(0, rows.length * ROW_STEP - ROW_GAP - VIEW_H);
++  const viewH = viewHOf(useStageHeight());
++  const maxY = Math.max(0, rows.length * ROW_STEP - ROW_GAP - viewH);
+ 
+   // --- Focus, cursor and the two scrolls (refs mirror them, so a held key counts from where the last press went) ---
+   const startRow = Math.max(0, lastTuned ? rows.findIndex((c) => c.id === lastTuned) : 0);
+@@ -153,7 +154,8 @@ function GuideGrid(p: Props) {
+   const [gridFocused, setGridFocused] = useState(false);
+   const [cursor, setCursor] = useState(0);
+   const [scrollX, setScrollX] = useState(0);
+-  const [scrollY, setScrollY] = useState(() => stepScroll(startRow, 0, VIEW_H, maxY));
++  const [scrollY, setScrollY] = useState(() => stepScroll(startRow, 0, viewH, maxY));
++  useEffect(() => { if (st.current.scrollY > maxY) { st.current.scrollY = maxY; setScrollY(maxY); } }, [maxY]);
+   const [menu, setMenu] = useState<MenuFor>(null);
+   const [tick, setTick] = useState(0);
+   const st = useRef({ row, cursor, scrollX, scrollY, cellMode });
+@@ -186,7 +188,7 @@ function GuideGrid(p: Props) {
+     const was = prev[st.current.row];
+     const at = was ? rows.indexOf(was) : -1;
+     if (at >= 0 && at !== st.current.row) {
+-      const y = Math.min(Math.max(0, rows.length * ROW_STEP - ROW_GAP - VIEW_H), Math.max(0, st.current.scrollY + (at - st.current.row) * ROW_STEP));
++      const y = Math.min(Math.max(0, rows.length * ROW_STEP - ROW_GAP - viewH), Math.max(0, st.current.scrollY + (at - st.current.row) * ROW_STEP));
+       st.current.row = at;
+       st.current.scrollY = y;
+       setRow(at);
+@@ -245,7 +247,7 @@ function GuideGrid(p: Props) {
+     logoGate.busy();
+     st.current.row = to;
+     setRow(to);
+-    const y = stepScroll(to, st.current.scrollY, VIEW_H, maxY);
++    const y = stepScroll(to, st.current.scrollY, viewH, maxY);
+     st.current.scrollY = y;
+     setScrollY(y);
+   };
+@@ -351,10 +353,11 @@ function GuideGrid(p: Props) {
    }, []);
  
    // The rows get callbacks that never change, so `memo` skips every row whose own props did not move.
@@ -154,7 +241,7 @@ index 1243b30..bbca7ed 100644
    }), []);
  
    // A pointer: a cell takes the cursor (and a second click on it is OK); a channel's label watches it.
-@@ -368,7 +369,27 @@ function GuideGrid(p: Props) {
+@@ -368,7 +371,27 @@ function GuideGrid(p: Props) {
      setCellMode(true);
      showCursor(t0);
    };
@@ -183,7 +270,22 @@ index 1243b30..bbca7ed 100644
  
    // --- What the top shows: the programme under the cursor on the focused row (Android: `selected`) ---
    const topChannel = rows[Math.min(row, rows.length - 1)] ?? null;
-@@ -446,7 +467,8 @@ function GuideGrid(p: Props) {
+@@ -396,7 +419,7 @@ function GuideGrid(p: Props) {
+ 
+   // --- Rows and cells in view ---
+   const first = Math.max(0, Math.floor(scrollY / ROW_STEP) - 1);
+-  const last = Math.min(rows.length - 1, Math.floor((scrollY + VIEW_H) / ROW_STEP) + 1);
++  const last = Math.min(rows.length - 1, Math.floor((scrollY + viewH) / ROW_STEP) + 1);
+   const shownRows: number[] = [];
+   for (let i = first; i <= last; i++) shownRows.push(i);
+   const nowX = pxAt(now, win.start) - scrollX;
+@@ -441,12 +464,13 @@ function GuideGrid(p: Props) {
+           <div class="gd-day" style={{ width: `${labelW - 24}px` }}>{dayLabel(dayAt)}</div>
+           {syncing ? <div class="gd-sync" role="status"><span class="gd-sync-spin"><Ticks /></span>{status.text}</div> : null}
+           <Ruler start={win.start} end={win.end} now={now} scrollX={scrollX} tw={TIMELINE_W} />
+-          <div class="gd-labels" style={{ width: `${labelW}px` }}>
++          <div class="gd-labels" style={{ width: `${labelW}px`, height: `${viewH}px` }}>
+             <div class="gd-plane" style={{ transform: `translate3d(0,${-scrollY}px,0)` }}>
                {shownRows.map((i) => {
                  const c = rows[i] as Channel;
                  return (
@@ -193,16 +295,18 @@ index 1243b30..bbca7ed 100644
                      {/* The number on the logo's corner, as in the channel list (Settings › channel number on the logo), or before it. */}
                      {onLogo ? null : <span class="gd-num" style={{ width: `${numW}px` }}>{numberOf.get(c.id) ?? ""}</span>}
                      <span class="gd-logo">
-@@ -463,7 +485,7 @@ function GuideGrid(p: Props) {
+@@ -462,8 +486,8 @@ function GuideGrid(p: Props) {
+           {/* A soft edge where the strips go under the channel column: one still gradient over them, never repainted with a scroll. */}
            <div class="gd-fade" aria-hidden="true" style={{ left: `${GX}px` }} />
            <div
-             class="gd-view" style={{ left: `${GX}px`, width: `${TIMELINE_W + CLIP_EXTRA}px` }} ref={view} tabIndex={-1} data-focus="guide-grid" aria-label={t("navGuide")}
+-            class="gd-view" style={{ left: `${GX}px`, width: `${TIMELINE_W + CLIP_EXTRA}px` }} ref={view} tabIndex={-1} data-focus="guide-grid" aria-label={t("navGuide")}
 -            onKeyDown={onKeyDown} onKeyUp={onKeyUp}
++            class="gd-view" style={{ left: `${GX}px`, width: `${TIMELINE_W + CLIP_EXTRA}px`, height: `${viewH}px` }} ref={view} tabIndex={-1} data-focus="guide-grid" aria-label={t("navGuide")}
 +            onKeyDown={onKeyDown} onKeyUp={onKeyUp} onWheel={onWheel}
              onFocus={() => {
                setGridFocused(true);
                if (st.current.cursor < win.start || st.current.cursor >= win.end) { stepped.current = false; setCursor(0); }
-@@ -479,7 +501,7 @@ function GuideGrid(p: Props) {
+@@ -479,7 +503,7 @@ function GuideGrid(p: Props) {
                      key={c.id} index={i} channel={c} list={data.of(c.id)} ws={win.start} we={win.end} now={now} scrollX={scrollX} tw={TIMELINE_W}
                      reading={!data.stored(c.id)}
                      lit={sel && lit} cursor={sel && gridFocused ? (cellMode || cursor > 0 ? cursor : now) : -1} tick={tick}
@@ -211,7 +315,7 @@ index 1243b30..bbca7ed 100644
                    />
                  );
                })}
-@@ -576,10 +598,11 @@ interface StripProps {
+@@ -576,10 +600,11 @@ interface StripProps {
    tick: number;
    reminded: (c: Channel, p: Programme) => boolean;
    onCell: (i: number, p: Programme | null, at: number) => void;
@@ -224,7 +328,7 @@ index 1243b30..bbca7ed 100644
    const cells = cellsIn(list, ws, we, scrollX - OVERSCAN_X, scrollX + TIMELINE_W + OVERSCAN_X);
    const top = index * ROW_STEP;
    const focusOn = cursor >= 0 ? programmeAt(list, cursor) : null;
-@@ -621,6 +644,7 @@ const Strip = memo(function Strip({ index, channel, list, ws, we, now, scrollX,
+@@ -621,6 +646,7 @@ const Strip = memo(function Strip({ index, channel, list, ws, we, now, scrollX,
            <div
              key={p.start} class={`gd-cell${focused ? " cur" : isNow ? " now" : ""}${past ? " past" : ""}`}
              style={{ left: `${x}px`, width: `${w}px` }} onClick={() => onCell(index, p, p.start)}
@@ -324,10 +428,74 @@ index 53e95fb..2c1f1fa 100644
    );
  }
 diff --git a/web/apps/tv/src/views/LiveView.tsx b/web/apps/tv/src/views/LiveView.tsx
-index 796020c..c3b8500 100644
+index 796020c..3b8408e 100644
 --- a/web/apps/tv/src/views/LiveView.tsx
 +++ b/web/apps/tv/src/views/LiveView.tsx
-@@ -1033,7 +1033,7 @@ export function LiveView(p: Props) {
+@@ -12,7 +12,8 @@ import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } fro
+ import { groupsOf, type Channel } from "@skmate/core";
+ import { streamWarmer, WARM_REST_MS } from "@skmate/player";
+ import type { Programme } from "@skmate/epg";
+-import { keepRowsWhole, focusFirst, Icon, isBack, createPager, isMenuKey, Menu, MenuItem, pagingDirection, Presence, runGate, useLayout, VirtualList } from "@skmate/ui";
++import { keepRowsWhole, focusFirst, Icon, isBack, createPager, isMenuKey, Menu, MenuItem, pagingDirection, Presence, runGate, useLayout, useStageHeight, VirtualList } from "@skmate/ui";
++import { wholeRows } from "./posterGrid";
+ import { comparer } from "../state/collate";
+ import { moveIn } from "../state/moveIn";
+ import { arrangeCategories, hideCategory, loadCategories, restoreAll, saveCategories, withoutHidden, type CategoryState } from "../state/categories";
+@@ -57,7 +58,6 @@ const ROW_C = 64;
+ const WIDE_MIN = 900;
+ /** The list runs from 186 (toolbar 118 + 48 + 20) to the bottom of the stage. */
+ const LIST_TOP = 186;
+-const LIST_HEIGHT = 972 - LIST_TOP;
+ /** Focus resting this long on a row moves the preview to it (LiveScreen.kt PreviewDwellMs). */
+ const DWELL_MS = 1000;
+ const TYPING_PAUSE_MS = 180;
+@@ -356,7 +356,8 @@ export function LiveView(p: Props) {
+   const shape = cols || compact;
+   const rowsBox = useRef<HTMLDivElement>(null);
+   const chipsBox = useRef<HTMLDivElement>(null);
+-  const [rowsH, setRowsH] = useState(LIST_HEIGHT);
++  const listH = useStageHeight() - LIST_TOP;
++  const [rowsH, setRowsH] = useState(listH);
+   const groups = useMemo(() => groupsOf(p.channels), [p.channels]);
+   // The viewer's own order inside a group or the favourites (channel menu › Move); each save draws the list anew.
+   const [order, setOrder] = useState(loadChannelOrder);
+@@ -424,14 +425,15 @@ export function LiveView(p: Props) {
+   const textK = textScale(p.settings.fontSize);
+   /** Compact: a row grows with the text past 120 %, so a name never touches the bar of the row above. */
+   const rowC = ROW_C + Math.max(0, Math.round((p.settings.fontSize - 120) / 2));
+-  const rowPitch = !tiles && listRows > 0 ? Math.max(38, Math.floor(LIST_HEIGHT / listRows)) : Math.max(ROW_PITCH, rowNeed(textK));
++  // The usual rows share the list's height out between them: no empty strip under the last one.
++  const rowPitch = !tiles && listRows > 0 ? Math.max(38, Math.floor(listH / listRows)) : OLD_TV ? Math.max(ROW_PITCH, rowNeed(textK)) : wholeRows(Math.max(ROW_PITCH, rowNeed(textK)), listH);
+   const counted = !tiles && listRows > 0;
+   const rowScale = counted ? Math.min(1.2, Math.max(0.45, rowPitch / ROW_PITCH)) : 1;
+   // A counted row may not grow: its text stops growing instead, so the lines never run into the next row.
+   const lineScale = counted ? Math.min(rowScale, Math.max(0.45, textFit(rowPitch, textK))) : 1;
+   const tileShown = wantRows > 0 ? wantRows : TILES_AUTO;
+   const TILES_PER_ROW = tileColumns(tileShown);
+-  const tilePitch = Math.floor(LIST_HEIGHT / Math.ceil(tileShown / TILES_PER_ROW));
++  const tilePitch = Math.floor(listH / Math.ceil(tileShown / TILES_PER_ROW));
+   const tileScale = Math.min(1.15, Math.max(0.5, (tilePitch - 12) / 184));
+   const [lineProg, setLineProg] = useState<Programme | null>(null);
+   // The list stays shrunk only while the focus is in the programme column (its days included).
+@@ -954,7 +956,7 @@ export function LiveView(p: Props) {
+             ) : tiles ? (
+               // A list of its own per category: the one before it must not leave its scroll behind (#3229).
+               <VirtualList key={`${group}.${landed}`}
+-                items={tileRows} rowHeight={tilePitch} height={LIST_HEIGHT} pageSize={3} room={1} columns wrap={p.settings.listWrap} initialIndex={Math.max(0, Math.floor(Math.max(0, back) / TILES_PER_ROW))}
++                items={tileRows} rowHeight={tilePitch} height={listH} pageSize={3} room={1} columns wrap={p.settings.listWrap} initialIndex={Math.max(0, Math.floor(Math.max(0, back) / TILES_PER_ROW))}
+                 idOf={(row) => `tr-${row[0]?.id ?? ""}`}
+                 renderRow={(row, r) => (
+                   <div class="ltiles">
+@@ -968,7 +970,7 @@ export function LiveView(p: Props) {
+               />
+             ) : (
+               <VirtualList key={`${group}.${compact ? rowsH : 0}.${orderRev}.${landed}`}
+-                items={shown} rowHeight={compact ? rowC : rowPitch} height={compact ? rowsH : LIST_HEIGHT} pageSize={10} room={1} endJump={group !== ALL} wrap={p.settings.listWrap} initialIndex={Math.max(0, back)}
++                items={shown} rowHeight={compact ? wholeRows(rowC, rowsH) : rowPitch} height={compact ? rowsH : listH} pageSize={10} room={1} endJump={group !== ALL} wrap={p.settings.listWrap} initialIndex={Math.max(0, back)}
+                 toTop={compact ? t("homeToTop") : undefined}
+                 idOf={(c) => `ch-${c.id}`}
+                 renderRow={(c, i) => (
+@@ -1033,7 +1035,7 @@ export function LiveView(p: Props) {
                  out.push(
                      <button key={`g:${g.key}`} class={`st-focusable home-cat${g.key === group ? " sel" : ""}`} data-focus={`g:${g.key}`}
                        {...(compact && hasCatMenu(g.key) ? holdProps(() => setCatLayer({ kind: "menu", name: g.key })) : {})}
@@ -337,10 +505,62 @@ index 796020c..c3b8500 100644
                        <GroupIcon id={g.key} size={28} />
                        <span class="home-cat-name">{g.label}</span>
 diff --git a/web/apps/tv/src/views/PlayerPanel.tsx b/web/apps/tv/src/views/PlayerPanel.tsx
-index fb51fd2..3add064 100644
+index fb51fd2..ca19b55 100644
 --- a/web/apps/tv/src/views/PlayerPanel.tsx
 +++ b/web/apps/tv/src/views/PlayerPanel.tsx
-@@ -497,7 +497,7 @@ export function PlayerPanel(p: {
+@@ -3,13 +3,14 @@ import { load as loadSettings } from "../state/settings";
+ import { rowNeed, textScale } from "./rowFit";
+ import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
+ import { createPortal } from "@skmate/ui";
++import { wholeRows } from "./posterGrid";
+ import { groupsOf, type Channel } from "@skmate/core";
+ import { streamWarmer, WARM_REST_MS } from "@skmate/player";
+ import { loadCategories, withoutHidden } from "../state/categories";
+ import { channelNumbers } from "../state/channelNumbers";
+ import { followList } from "../state/followList";
+ import type { Programme } from "@skmate/epg";
+-import { focusFirst, Icon, isBack, memoRow, runGate, useSettled, VirtualList, type IconName } from "@skmate/ui";
++import { focusFirst, Icon, isBack, memoRow, runGate, useSettled, useStageHeight, VirtualList, type IconName } from "@skmate/ui";
+ import { t, type Key } from "../i18n";
+ import { channelKey } from "../state/favorites";
+ import { GuideContext } from "../state/GuideContext";
+@@ -52,13 +53,12 @@ const MENU_W = 84;
+ /** A channel row is 92 high with 4 between; the list fills the column under its title (36 + 31 + 14 above, 24 below). */
+ const ROW = 92;
+ /** The room the list has; it holds whole rows, taller ones for a large text size. */
+-const LIST_ROOM = 972 - 36 - 31 - 14 - 24;
++const LIST_EDGES = 36 + 31 + 14 + 24;
+ /** A phone (layout "compact"): lower rows as on the channels screen, the list as tall as the screen allows. */
+ const ROW_PHONE = 68;
+ const phone = (): boolean => typeof document !== "undefined" && document.documentElement.dataset.layout === "compact";
+ const phoneListH = (): number => Math.max(ROW_PHONE * 3, Math.floor((window.innerHeight - 72) / ROW_PHONE) * ROW_PHONE);
+ const CAT_ROW = 56;
+-const CATS_H = Math.floor((972 - 30 - 50) / CAT_ROW) * CAT_ROW;
+ /** DwellTiming: a channel rests 1.5 s before 3-2-1. */
+ const CHANNEL_QUIET_MS = 1500;
+ const CATEGORY_FOLLOW_MS = 450;
+@@ -159,7 +159,10 @@ export function PlayerPanel(p: {
+   /** Settings › player › "Programme beside the channel list" (2.7.1): three columns. */
+   columns?: boolean;
+ }) {
+-  const row = Math.max(ROW, rowNeed(textScale(loadSettings().fontSize)));
++  const stageH = useStageHeight();
++  const listRoom = stageH - LIST_EDGES;
++  const row = wholeRows(Math.max(ROW, rowNeed(textScale(loadSettings().fontSize))), listRoom);
++  const catsH = Math.floor((stageH - 30 - 50) / CAT_ROW) * CAT_ROW;
+   const ui = useContext(UiContext);
+   const { data } = useContext(GuideContext);
+   const now = useTick(30_000);
+@@ -488,7 +491,7 @@ export function PlayerPanel(p: {
+             <div class="tp-rows">
+               {list.length === 0 ? <div class="tp-none">{t("recentEmpty")}</div> : (
+                 <VirtualList
+-                  key={`${p.kind}|${catKey}|${listActive}|${orderRev}`} items={list} rowHeight={phone() ? ROW_PHONE : row} height={phone() ? phoneListH() : Math.floor(LIST_ROOM / row) * row} wrap={p.wrap} room={1} autofocus={listActive}
++                  key={`${p.kind}|${catKey}|${listActive}|${orderRev}`} items={list} rowHeight={phone() ? ROW_PHONE : row} height={phone() ? phoneListH() : Math.floor(listRoom / row) * row} wrap={p.wrap} room={1} autofocus={listActive}
+                   initialIndex={focused ? places.get(focused.id) ?? 0 : start}
+                   idOf={(c) => `pc-${c.id}`}
+                   renderRow={(c, i) => {
+@@ -497,7 +500,7 @@ export function PlayerPanel(p: {
                      return (
                        <PanelRow showPlaylist={catKey === "~fav" && !history} channel={c} index={i} number={perGroup || (catKey === "~fav" && !history) ? i + 1 : numberOf.get(c.id) ?? i + 1} now={now} playing={c.id === p.playing.id} opened={head?.id === c.id}
                          lit={lit && !colActive && guideCh === null} count={counting ? dwell.n : 0} countFrom={counting ? dwell.startedAt : 0}
@@ -349,7 +569,16 @@ index fb51fd2..3add064 100644
                      );
                    }}
                  />
-@@ -587,6 +587,8 @@ const PanelRow = memoRow(function PanelRow(p: {
+@@ -520,7 +523,7 @@ export function PlayerPanel(p: {
+           <div class="tp-cats">
+             <div class="tp-cats-title">{t("tbCategories")}</div>
+             <VirtualList
+-              key="cats" items={cats} rowHeight={CAT_ROW} height={CATS_H} autofocus={!menuOpen} wrap
++              key="cats" items={cats} rowHeight={CAT_ROW} height={catsH} autofocus={!menuOpen} wrap
+               initialIndex={Math.max(0, cats.findIndex((c) => c.key === catKey))}
+               idOf={(c) => `pg:${c.key}`} skip={(c) => !!c.head}
+               renderRow={(c) => c.head ? <div class="tp-cats-head">{c.label}</div> : (
+@@ -587,6 +590,8 @@ const PanelRow = memoRow(function PanelRow(p: {
    /** In Favourites: the playlist the channel is from. */
    showPlaylist?: boolean;
    onFocus: () => void; onClick: () => void;
@@ -358,7 +587,7 @@ index fb51fd2..3add064 100644
  }) {
    const ui = useContext(UiContext);
    const plMark = p.showPlaylist && ui.marks ? markOf(ui.marks, p.channel.id) : null;
-@@ -595,7 +597,8 @@ const PanelRow = memoRow(function PanelRow(p: {
+@@ -595,7 +600,8 @@ const PanelRow = memoRow(function PanelRow(p: {
    const settled = useSettled(); // a skeleton under a held ▲ ▼ (see runGate)
    const on = ui.program && settled ? data.nowNext(c.id, p.now) : { now: null, next: null, progress: 0 };
    return (
@@ -466,9 +695,18 @@ index cd58961..98b5302 100644
  }
  
 diff --git a/web/apps/tv/src/views/SettingsSheet.tsx b/web/apps/tv/src/views/SettingsSheet.tsx
-index c32a5f9..44216d6 100644
+index c32a5f9..8083ea0 100644
 --- a/web/apps/tv/src/views/SettingsSheet.tsx
 +++ b/web/apps/tv/src/views/SettingsSheet.tsx
+@@ -3,7 +3,7 @@ import { keepRowsWhole, Drawer, focusFirst, Icon, isBack, useLayout, useOwnBack,
+ import type { GuideData, SourceOutcome } from "@skmate/epg";
+ import type { Channel, PlaylistKind } from "@skmate/core";
+ import { t, type Key } from "../i18n";
+-import { desktop, usePlayers } from "../state/desktop";
++import { desktopWith, usePlayers } from "../state/desktop";
+ import type { PlaylistEntry, PlaylistStore } from "../state/playlists";
+ import type { ProfileBook } from "../state/scope";
+ import type { Settings } from "../state/settings";
 @@ -329,7 +329,7 @@ export function SettingsSheet(p: Props) {
            onToggleAdultLock={p.onToggleAdultLock} onChangeAdultPin={p.onChangeAdultPin} onCancelAdultReset={p.onCancelAdultReset} />
        );
@@ -509,3 +747,275 @@ index 02c9df9..04bfc3d 100644
      if (!app || busy) return;
      if (!address.trim() || !/^\d{6}$/.test(pin.trim())) { setNote({ text: t("syncUnauthorized"), error: true }); return; }
      setBusy(true);
+diff --git a/web/apps/tv/src/views/VodView.tsx b/web/apps/tv/src/views/VodView.tsx
+index 9c984bb..f16bff2 100644
+--- a/web/apps/tv/src/views/VodView.tsx
++++ b/web/apps/tv/src/views/VodView.tsx
+@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/ho
+ import { comparer } from "../state/collate";
+ import type { Movie, Show, VodCategory } from "@skmate/core";
+ import { StageIcon } from "./GroupIcon";
+-import { focusFirst, Icon, isBack, Menu, MenuItem, typingOwnsBack, useLayout, useOwnBack, VirtualList } from "@skmate/ui";
++import { focusFirst, Icon, isBack, Menu, MenuItem, typingOwnsBack, useLayout, useOwnBack, useStageHeight, VirtualList } from "@skmate/ui";
+ import { t } from "../i18n";
+ import type { VodKind, VodSource } from "../state/library";
+ import { foldersOf, type Folder } from "../state/folders";
+@@ -23,7 +23,7 @@ import "./screens.css";
+ const PER_ROW = 8;
+ const ROW_H = 384;
+ /** The space under the toolbar (screens.css .vod-columns). */
+-const LIST_H = 768;
++const LIST_TOP = 972 - 768;
+ const TYPING_PAUSE_MS = 180;
+ 
+ export type Sort = "provider" | "az" | "added" | "rating" | "year";
+@@ -148,6 +148,7 @@ export function VodView(p: {
+   }, [items, settled, sort]);
+   // A phone or tablet: as many posters to a row as fit, the list as tall as the room it has (rotation changes both).
+   const { compact, orient } = useLayout();
++  const listH = useStageHeight() - LIST_TOP;
+   const room = useRef<HTMLDivElement>(null);
+   const [size, setSize] = useState({ w: 0, h: 0, fs: 1 });
+   useLayoutEffect(() => {
+@@ -266,7 +267,7 @@ export function VodView(p: {
+             <VirtualList
+               key={`${p.kind}|folders|${grid ? `${perRow}.${size.h}` : ""}`} items={folderRows}
+               initialIndex={Math.max(0, folderRows.findIndex((r) => r.some((f) => `vod-folder-${f.id ?? ""}` === left.current)))}
+-              rowHeight={rowH} height={resume.length > 0 ? rowH : grid ? size.h : LIST_H} toTop={compact ? t("homeToTop") : undefined}
++              rowHeight={rowH} height={resume.length > 0 ? rowH : grid ? size.h : listH} toTop={compact ? t("homeToTop") : undefined}
+               idOf={(r) => `vod-folders-${r[0]?.id ?? ""}`}
+               renderRow={(r) => (
+                 <div class="poster-row">
+@@ -291,7 +292,7 @@ export function VodView(p: {
+             </div>
+           ) : (
+             <VirtualList
+-              key={`${p.kind}|${cat}|${settled}|${sort}|${grid ? `${perRow}.${size.h}` : ""}`} items={rows} initialIndex={Math.max(0, backRow)} rowHeight={rowH} height={resume.length > 0 ? rowH : grid ? size.h : LIST_H} toTop={compact ? t("homeToTop") : undefined} columns pageSize={1}
++              key={`${p.kind}|${cat}|${settled}|${sort}|${grid ? `${perRow}.${size.h}` : ""}`} items={rows} initialIndex={Math.max(0, backRow)} rowHeight={rowH} height={resume.length > 0 ? rowH : grid ? size.h : listH} toTop={compact ? t("homeToTop") : undefined} columns pageSize={1}
+               idOf={(r) => `vod-row-${r[0]?.id ?? ""}`}
+               renderRow={(r) => (
+                 <div class="poster-row">
+diff --git a/web/apps/tv/src/views/guide.css b/web/apps/tv/src/views/guide.css
+index 05e16a9..9643dbe 100644
+--- a/web/apps/tv/src/views/guide.css
++++ b/web/apps/tv/src/views/guide.css
+@@ -5,7 +5,7 @@
+  */
+ 
+ /* The whole stage, whatever padding the content area has. Enter: PanelEnter(fromY = 24 dp, startAlpha = 0.7), 260 ms. */
+-.screen.gd { position: absolute; left: 0; top: 0; width: 1728px; height: 972px; padding: 0; overflow: hidden;
++.screen.gd { position: absolute; left: 0; top: 0; width: 1728px; height: 972px; height: var(--stage-h, 972px); padding: 0; overflow: hidden;
+   font-family: var(--st-font); color: var(--st-text); animation: gd-enter 260ms var(--st-ease) both; }
+ @keyframes gd-enter { from { opacity: 0.7; transform: translateY(43px); } to { opacity: 1; transform: none; } }
+ 
+diff --git a/web/apps/tv/src/views/screens.css b/web/apps/tv/src/views/screens.css
+index f2a2369..f0e3f5a 100644
+--- a/web/apps/tv/src/views/screens.css
++++ b/web/apps/tv/src/views/screens.css
+@@ -13,7 +13,7 @@
+ 
+ /* ===== Sport (Android TV-box Sports board, features/sports/SportsBoard.kt). Stage 1728×972: the board is 1560/1920 of
+    the width, so 162 on each side; mpx = px. Margins, not flex gap (Chromium 63). ===== */
+-.screen.sp { position: absolute; left: 0; top: 0; width: 1728px; height: 972px; padding: 0; display: flex; flex-direction: column;
++.screen.sp { position: absolute; left: 0; top: 0; width: 1728px; height: 972px; height: var(--stage-h, 972px); padding: 0; display: flex; flex-direction: column;
+   font-family: var(--st-font); color: var(--st-text); }
+ .sp-head { flex: none; padding: 36px 162px 0; }
+ .sp-title { text-align: left; font-size: calc(46px * var(--fs-h, 1)); font-weight: 800; letter-spacing: -1px; line-height: 1.261; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@@ -64,7 +64,7 @@
+ /* The title on the clock's line (its centre at 60, as on the channels screen), then one row of tools, then the columns. */
+ .screen.vod h2 { text-align: left; margin-top: -24px; margin-bottom: 20px; }
+ /* The space under the toolbar to the bottom of the 1728×972 stage. */
+-.screen.vod .vod-columns { height: 768px; }
++.screen.vod .vod-columns { height: 768px; height: calc(var(--stage-h, 972px) - 204px); }
+ .screen.vod .vod-cats { scrollbar-width: none; padding-bottom: 24px; }
+ .screen.vod .vod-cats::-webkit-scrollbar { display: none; }
+ .screen.vod .vod-cat { flex: none; }
+@@ -154,7 +154,7 @@
+ 
+ /* ===== Search (Android TV-box Search, features/search/SearchScreen.kt). Stage 1728×972: list x fx(64) = 57.6, list
+    width fx(846) = 761.4, centred x 483.3, panel x fx(944) = 849.6, panel width fx(912) = 820.8; mpx = px. ===== */
+-.screen.sr { position: absolute; left: 0; top: 0; width: 1728px; height: 972px; padding: 0; font-family: var(--st-font); color: var(--st-text); }
++.screen.sr { position: absolute; left: 0; top: 0; width: 1728px; height: 972px; height: var(--stage-h, 972px); padding: 0; font-family: var(--st-font); color: var(--st-text); }
+ /* Before anything is typed: the rolling caption over the field, both in the middle of the screen. */
+ .sr-caption { position: absolute; left: 483.3px; top: 322px; width: 761.4px; height: 64px; overflow: hidden; }
+ .sr-cap { position: absolute; left: 0; right: 0; top: 0; height: 64px; line-height: calc(64px * 1); text-align: center; font-size: calc(40px * var(--fs-h, 1)); font-weight: 800;
+@@ -193,7 +193,7 @@
+ /* Four words side by side: with large text they grow as far as the row holds them, instead of ending in "…". */
+ :root[data-big-text]:not([data-layout="compact"]) .sr-kinds .sp-tab { padding: 13px 6px; }
+ :root[data-big-text]:not([data-layout="compact"]) .sr-kinds .sp-tab-l, :root[data-big-text]:not([data-layout="compact"]) .sr-kinds .sp-tab-n { font-size: calc(25px * 1); }
+-.sr-list { position: absolute; left: 57.6px; top: 268px; width: 761.4px; height: 624px; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
++.sr-list { position: absolute; left: 57.6px; top: 268px; width: 761.4px; height: 624px; height: calc(var(--stage-h, 972px) - 348px); overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+ .sr-list::-webkit-scrollbar { display: none; }
+ .sr-list .sr-group { padding: 18px 0 8px 20px; font-size: 15px; color: var(--st-text); }
+ .sr-row { position: relative; }
+@@ -212,7 +212,7 @@
+ .sr-row-l { display: block; margin-top: 4px; font-size: 18px; line-height: 1.278; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+ .sr-all { margin: 2px 0 8px; }
+ /* Nothing found and the spinner stand in the middle of the space the results would fill (under the kinds, above the bottom). */
+-.sr-none { position: absolute; left: 57.6px; top: 268px; width: 761.4px; height: 624px; box-sizing: border-box; padding: 0 40px 60px;
++.sr-none { position: absolute; left: 57.6px; top: 268px; width: 761.4px; height: 624px; height: calc(var(--stage-h, 972px) - 348px); box-sizing: border-box; padding: 0 40px 60px;
+   display: flex; flex-direction: column; justify-content: center; text-align: center; }
+ .sr-none-t { font-size: 30px; font-weight: 800; line-height: 1.267; max-height: 2.533em; overflow: hidden; overflow-wrap: break-word; }
+ .sr-none-b { margin-top: 10px; font-size: 19px; line-height: 1.55; color: var(--st-muted); }
+@@ -265,7 +265,7 @@
+ .sr-sched::-webkit-scrollbar { display: none; }
+ 
+ /* The search results are on their way: the round spinner and one line, in the free space under the tabs (was a sweeping line). */
+-.sr-loading.empty-idle { position: absolute; left: 57.6px; top: 268px; width: 761.4px; height: 624px; box-sizing: border-box; padding-bottom: 60px; }
++.sr-loading.empty-idle { position: absolute; left: 57.6px; top: 268px; width: 761.4px; height: 624px; height: calc(var(--stage-h, 972px) - 348px); box-sizing: border-box; padding-bottom: 60px; }
+ .sr-loading .empty-title { max-width: 560px; font-size: 24px; line-height: 1.333; font-weight: 700; color: var(--st-muted); }
+ .sr-loading .state-spin { transform: scale(0.8); }
+ 
+diff --git a/web/packages/ui/src/VirtualList.tsx b/web/packages/ui/src/VirtualList.tsx
+index 2a158bf..25ba213 100644
+--- a/web/packages/ui/src/VirtualList.tsx
++++ b/web/packages/ui/src/VirtualList.tsx
+@@ -48,7 +48,11 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
+   // Whole rows only: a row cut by the bottom edge (or a sliver of one at the top) never shows, whatever room the screen gives.
+   const viewH = p.peek ? Math.max(p.rowHeight, p.height) : Math.max(p.rowHeight, Math.floor(p.height / p.rowHeight + 1e-6) * p.rowHeight);
+   const [rawTop, setTop] = useState(() => centerTop(p.initialIndex ?? 0, p.rowHeight, viewH, p.items.length));
+-  const top = keepInside(rawTop, p.rowHeight, viewH, p.items.length);
++  // The rows took another height (the window was resized): the same row stays at the top.
++  const pitch = useRef(p.rowHeight);
++  let at = rawTop;
++  if (pitch.current !== p.rowHeight) { at = Math.round(rawTop / pitch.current) * p.rowHeight; pitch.current = p.rowHeight; setTop(at); }
++  const top = keepInside(at, p.rowHeight, viewH, p.items.length);
+   useEffect(() => { if (rawTop !== top && p.items.length > 0) setTop(top); }, [rawTop, top]);
+   const [wanted, setWanted] = useState<number | null>(p.autofocus ? p.initialIndex ?? 0 : null);
+   const box = useRef<HTMLDivElement>(null);
+diff --git a/web/packages/ui/src/index.ts b/web/packages/ui/src/index.ts
+index b3efaae..63a9abd 100644
+--- a/web/packages/ui/src/index.ts
++++ b/web/packages/ui/src/index.ts
+@@ -1,5 +1,6 @@
+ export * from "./spatial";
+ export * from "./stage";
++export * from "./stageHeight";
+ export * from "./layout";
+ export * from "./edges";
+ export * from "./wholeRows";
+diff --git a/web/packages/ui/src/stage.test.ts b/web/packages/ui/src/stage.test.ts
+index c023a3b..3b240f8 100644
+--- a/web/packages/ui/src/stage.test.ts
++++ b/web/packages/ui/src/stage.test.ts
+@@ -1,5 +1,5 @@
+ import { describe, expect, it } from "vitest";
+-import { fitScale, stageOffset, viewSize } from "./stage";
++import { heightFor, fitScale, stageOffset, viewSize } from "./stage";
+ 
+ // The design box is 1728×972 (Android mpx at its default 100% UI zoom), so a 1920×1080 TV draws it ×1.111.
+ describe("fitScale", () => {
+@@ -21,6 +21,18 @@ describe("fitScale", () => {
+   });
+ });
+ 
++describe("heightFor", () => {
++  it("follows a window taller than 16:9 and leaves no band", () => {
++    expect(heightFor(1280, 720)).toBe(972);
++    expect(heightFor(1920, 1040)).toBe(972);
++    const tall = heightFor(1028, 720);
++    expect(tall).toBe(1210);
++    expect(tall * fitScale(1028, 720, tall)).toBeCloseTo(720, 0);
++    expect(heightFor(600, 1200)).toBe(1458);
++    expect(heightFor(0, 0)).toBe(972);
++  });
++});
++
+ describe("stageOffset", () => {
+   it("centres the box on whole pixels, so an odd window does not blur it", () => {
+     expect(stageOffset(1728, 972)).toEqual({ left: 0, top: 0 });
+diff --git a/web/packages/ui/src/stage.ts b/web/packages/ui/src/stage.ts
+index 3256337..dfaba42 100644
+--- a/web/packages/ui/src/stage.ts
++++ b/web/packages/ui/src/stage.ts
+@@ -1,10 +1,30 @@
+ export const STAGE_W = 1728;
+ export const STAGE_H = 972;
+ 
++/**
++ * A window of a computer is seldom 16:9. Taller than that, the stage grows down with it (up to half as tall again) in
++ * place of empty bands above and below: the lists show more rows. Wider, it stays 972 with bands at the sides.
++ */
++export function heightFor(width: number, height: number): number {
++  if (width <= 0 || height <= 0) return STAGE_H;
++  return Math.max(STAGE_H, Math.min(STAGE_H * 1.5, Math.round((STAGE_W * height) / width)));
++}
++let stretches = false;
++let tall = STAGE_H;
++const watchers = new Set<(h: number) => void>();
++/** Call before `fitStage`: the stage follows the height of the window. A TV's stage never does. */
++export function stretchStage(): void { stretches = true; }
++/** The height of the stage now, in its own pixels. */
++export const stageHeight = (): number => tall;
++export function watchStageHeight(f: (h: number) => void): () => void {
++  watchers.add(f);
++  return () => { watchers.delete(f); };
++}
++
+ /** The largest scale at which the whole design (1728×972 = Android mpx at its default 100% UI zoom: 1920 px / 1.111) fits the window, never beyond what the screen can show crisply. */
+-export function fitScale(width: number, height: number): number {
++export function fitScale(width: number, height: number, tall = STAGE_H): number {
+   if (width <= 0 || height <= 0) return 1;
+-  const scale = Math.min(width / STAGE_W, height / STAGE_H);
++  const scale = Math.min(width / STAGE_W, height / tall);
+   // A window a pixel or two off 1920×1080 (the Windows app's zoom rounds to whole pixels) is drawn unscaled: a
+   // scale of 0.999 already blurs every letter, a lost pixel at the edge does not show.
+   return Math.abs(scale - 1) < 0.005 ? 1 : scale;
+@@ -14,8 +34,8 @@ export function fitScale(width: number, height: number): number {
+  * Where the 1920×1080 box sits so that it is centred, in whole pixels: a centre at half a pixel (an odd window size)
+  * smears every letter even when the box is not scaled at all.
+  */
+-export function stageOffset(width: number, height: number): { left: number; top: number } {
+-  return { left: Math.round((width - STAGE_W) / 2), top: Math.round((height - STAGE_H) / 2) };
++export function stageOffset(width: number, height: number, tall = STAGE_H): { left: number; top: number } {
++  return { left: Math.round((width - STAGE_W) / 2), top: Math.round((height - tall) / 2) };
+ }
+ 
+ /**
+@@ -77,8 +97,13 @@ export function fitStage(root: HTMLElement = document.documentElement, win: Wind
+       if (wider) { box.style.width = `${w}px`; box.style.height = `${h}px`; }
+       else if (box.style.width) { box.style.width = ""; box.style.height = ""; }
+     }
+-    const { left, top } = stageOffset(w, h);
+-    root.style.setProperty("--stage-scale", String(fitScale(w, h)));
++    if (stretches) {
++      const next = heightFor(w, h);
++      root.style.setProperty("--stage-h", `${next}px`);
++      if (next !== tall) { tall = next; watchers.forEach((f) => f(next)); }
++    }
++    const { left, top } = stageOffset(w, h, tall);
++    root.style.setProperty("--stage-scale", String(fitScale(w, h, tall)));
+     root.style.setProperty("--stage-left", `${left}px`);
+     root.style.setProperty("--stage-top", `${top}px`);
+     // A browser without CSS variables (Tizen 2.4): the stage is placed by its own style.
+diff --git a/web/packages/ui/src/stageHeight.ts b/web/packages/ui/src/stageHeight.ts
+new file mode 100644
+index 0000000..f28e666
+--- /dev/null
++++ b/web/packages/ui/src/stageHeight.ts
+@@ -0,0 +1,12 @@
++import { useEffect, useState } from "preact/hooks";
++import { stageHeight, watchStageHeight } from "./stage";
++
++/** Preact hook: the height of the stage; the component is drawn again when the window changes it. */
++export function useStageHeight(): number {
++  const [h, setH] = useState(stageHeight);
++  useEffect(() => {
++    setH(stageHeight()); // it may have changed between the first draw and this effect
++    return watchStageHeight(setH);
++  }, []);
++  return h;
++}
+diff --git a/web/packages/ui/src/tokens.css b/web/packages/ui/src/tokens.css
+index 9b206e1..5cf02cb 100644
+--- a/web/packages/ui/src/tokens.css
++++ b/web/packages/ui/src/tokens.css
+@@ -187,7 +187,7 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; color: var(
+ html { background: var(--page); }
+ body { background: transparent; }
+ /* The design box is 1728×972 in Android mpx (Android draws at 90% and runs at 100% UI zoom, so 1 mpx = 1.111 px on a 1920 TV); `fitStage` scales this box to whatever window or TV it runs in. */
+-#app { position: absolute; left: var(--stage-left, 0px); top: var(--stage-top, 0px); width: 1728px; height: 972px; transform: scale(calc(var(--stage-scale, 1) * var(--ui-zoom, 1))); transform-origin: center center; overflow: hidden; }
++#app { position: absolute; left: var(--stage-left, 0px); top: var(--stage-top, 0px); width: 1728px; height: 972px; height: var(--stage-h, 972px); transform: scale(calc(var(--stage-scale, 1) * var(--ui-zoom, 1))); transform-origin: center center; overflow: hidden; }
+ * { box-sizing: border-box; }
+ 
+ /* ===== Compact layout (tablets, phones): see docs/responsive.md =====
