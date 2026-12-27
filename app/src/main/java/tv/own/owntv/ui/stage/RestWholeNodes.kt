@@ -60,8 +60,8 @@ private class WholePartNode(var lines: TextLines?) : Modifier.Node(), Traversabl
 
 /**
  * Draws the list's resting window with whole rows only ([wholeWindow]). [rows]: the list's own rows where it knows
- * them (a lazy one), null where they are its marked parts. While it [moves] everything is drawn, and so it is on a
- * phone, where a list is held by its rows.
+ * them (a lazy one), null where they are its marked parts. While it [moves] it keeps the window it had at rest
+ * ([movingWindow]). On a phone, where a list is held by its rows, everything is drawn.
  */
 internal fun Modifier.restWhole(moves: () -> Boolean, rows: (() -> List<Strip>)?): Modifier =
     this then RestWholeElement(moves, rows)
@@ -90,16 +90,25 @@ private class RestWholeElement(
 private class RestWholeNode(var moves: () -> Boolean, var rows: (() -> List<Strip>)?) :
     Modifier.Node(),
     DrawModifierNode {
+    private var rested: Strip? = null
+    private var restedHeight = 0f
 
     override fun ContentDrawScope.draw() {
-        if (moves() || Device.kind == DeviceKind.PHONE) {
-            drawContent()
-            return
+        when {
+            Device.kind == DeviceKind.PHONE -> drawContent()
+            moves() -> draw(movingWindow(size.height, rested.takeIf { restedHeight == size.height }))
+            else -> draw(restingWindow(size.height).also { rested = it; restedHeight = size.height })
         }
+    }
+
+    private fun restingWindow(height: Float): Strip {
         val parts = parts()
         val kept = parts.filter { it.focused }.flatMap { it.strips(requireLayoutCoordinates()) }
         val all = rows?.invoke() ?: parts.flatMap { it.strips(requireLayoutCoordinates()) }
-        val window = wholeWindow(size.height, all, kept, alone = rows != null)
+        return wholeWindow(height, all, kept, alone = rows != null)
+    }
+
+    private fun ContentDrawScope.draw(window: Strip) {
         if (window.top <= 0f && window.bottom >= size.height) {
             drawContent()
         } else {

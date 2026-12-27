@@ -40,6 +40,7 @@ import tv.own.owntv.features.epg.localMidnight
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StageSurface
+import tv.own.owntv.ui.stage.fittedRow
 import tv.own.owntv.ui.stage.stageFocusLook
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.StageColors
@@ -105,7 +106,7 @@ internal fun StageFileRow(
         Modifier
             .padding(bottom = 14.mpx)
             .fillMaxWidth()
-            .heightIn(min = 124.mpx)
+            .heightIn(min = fittedRow(138.mpx) - 14.mpx)
             .onFocusChanged { hasFocus = it.hasFocus; if (it.hasFocus) onFocused() }
             .then(if (hasFocus) Modifier.stageFocusLook(StageFocus.FX, 24.mpx) else Modifier)
             .focusGroup()

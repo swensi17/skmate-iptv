@@ -38,6 +38,7 @@ import tv.own.owntv.features.settings.StageSettingsNote
 import tv.own.owntv.features.settings.settingHelp
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.rememberListEnd
 import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.theme.mpx
 
@@ -266,6 +267,8 @@ private fun LeaguePicker(vm: SportsSettingsViewModel, c: SportsConfig, rowsFocus
     var moving by remember { mutableStateOf<MoveList?>(null) }
     val warning = stringResource(R.string.sports_load_time_warning)
     val holdOk = stringResource(R.string.content_key_hold_ok)
+    val end = rememberListEnd(6.mpx)
+    val endLeagues = rememberListEnd(6.mpx)
     val move = stringResource(R.string.content_move)
     val back = stringResource(R.string.common_back) to stringResource(R.string.common_nav_settings)
     val sportNames = sports.map { sportLabel(it) }
@@ -275,8 +278,8 @@ private fun LeaguePicker(vm: SportsSettingsViewModel, c: SportsConfig, rowsFocus
     androidx.compose.foundation.layout.Row(modifier, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(18.mpx)) {
         androidx.compose.foundation.layout.Column(
             Modifier.width(380.mpx).fillMaxHeight().focusRequester(rowsFocus).focusGroup()
-                .listScroll(androidx.compose.foundation.rememberScrollState()).padding(bottom = 40.mpx),
-            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.mpx),
+                .listScroll(androidx.compose.foundation.rememberScrollState(), end),
+            verticalArrangement = end,
         ) {
             sports.forEachIndexed { i, s ->
                 androidx.compose.runtime.key(s) {
@@ -309,8 +312,8 @@ private fun LeaguePicker(vm: SportsSettingsViewModel, c: SportsConfig, rowsFocus
                     left
                 }
                 .focusGroup()
-                .listScroll(androidx.compose.foundation.rememberScrollState()).padding(bottom = 40.mpx),
-            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.mpx),
+                .listScroll(androidx.compose.foundation.rememberScrollState(), endLeagues),
+            verticalArrangement = endLeagues,
         ) {
             // The chosen leagues first, in the user's order, then the rest in catalogue order.
             val all = SportsCatalog.leaguesOf(selected)

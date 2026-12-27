@@ -38,6 +38,7 @@ import tv.own.owntv.features.settings.StageSettingRow
 import tv.own.owntv.features.settings.StageSettingsNote
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.theme.mpx
 
 private const val PLAN_STEPS = 5
@@ -127,7 +128,7 @@ private fun VersionRows(
         (if (place.last == null) modifier.focusRequester(place.focus) else modifier).focusGroup(),
         state = place.state,
         verticalArrangement = Arrangement.spacedBy(6.mpx),
-        contentPadding = PaddingValues(bottom = 40.mpx),
+        contentPadding = PaddingValues(bottom = ListFoot),
     ) {
         items(releases, key = { it.version }) { release ->
             val current = ReleaseList.ageOf(release.version, installed) == ReleaseAge.INSTALLED

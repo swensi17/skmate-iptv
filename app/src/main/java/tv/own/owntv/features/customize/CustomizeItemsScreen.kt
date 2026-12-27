@@ -35,6 +35,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.rowAt
 import tv.own.owntv.ui.components.rowKey
 import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.features.settings.StageFullPage
 import tv.own.owntv.features.settings.StageSettingRow
@@ -225,7 +226,7 @@ fun CustomizeItemsScreen(
                 ListColumn(
                     state = listState,
                     verticalArrangement = Arrangement.spacedBy(6.mpx),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 40.mpx),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = ListFoot),
                     modifier = Modifier
                         .fillMaxSize()
                         .trapVerticalFocusExit()

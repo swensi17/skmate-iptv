@@ -6406,6 +6406,10 @@
 1	protocol	core/src/main/java/tv/own/owntv/core/sync/work/TrendingRefreshWorker.kt	trending-refresh-source-$sourceId
 1	empty	core/src/main/java/tv/own/owntv/core/theme/Background.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/theme/Palette.kt	#
+1	technical	core/src/main/java/tv/own/owntv/core/theme/ThemeColours.kt	Coffee
+1	technical	core/src/main/java/tv/own/owntv/core/theme/ThemeColours.kt	Forest
+1	technical	core/src/main/java/tv/own/owntv/core/theme/ThemeColours.kt	Midnight
+1	technical	core/src/main/java/tv/own/owntv/core/theme/ThemeColours.kt	Violet
 1	empty	core/src/main/java/tv/own/owntv/core/timeshift/HlsMaster.kt	\0
 1	protocol	core/src/main/java/tv/own/owntv/core/timeshift/HlsMaster.kt	#
 1	protocol	core/src/main/java/tv/own/owntv/core/timeshift/HlsMaster.kt	#EXT-X-MAP:
@@ -7511,6 +7515,18 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/FinishedVideo.kt	<MPD
 2	technical	player-core/src/main/java/tv/own/owntv/player/FinishedVideo.kt	User-Agent
 1	technical	player-core/src/main/java/tv/own/owntv/player/FinishedVideo.kt	type\\s*=\\s*["']dynamic
+1	log	player-core/src/main/java/tv/own/owntv/player/FrameFacts.kt	${width ?: "?"}x${height ?: "?"}
+1	log	player-core/src/main/java/tv/own/owntv/player/FrameFacts.kt	,
+3	log	player-core/src/main/java/tv/own/owntv/player/FrameFacts.kt	?
+1	log	player-core/src/main/java/tv/own/owntv/player/FrameFacts.kt	buffer ${size(read("width"), read("height"))}, rows ${read("slice-height") ?: "?"}, crop $crop
+1	log	player-core/src/main/java/tv/own/owntv/player/FrameFacts.kt	crop-bottom
+1	log	player-core/src/main/java/tv/own/owntv/player/FrameFacts.kt	crop-left
+1	log	player-core/src/main/java/tv/own/owntv/player/FrameFacts.kt	crop-right
+1	log	player-core/src/main/java/tv/own/owntv/player/FrameFacts.kt	crop-top
+1	log	player-core/src/main/java/tv/own/owntv/player/FrameFacts.kt	height
+1	log	player-core/src/main/java/tv/own/owntv/player/FrameFacts.kt	none
+1	log	player-core/src/main/java/tv/own/owntv/player/FrameFacts.kt	slice-height
+1	log	player-core/src/main/java/tv/own/owntv/player/FrameFacts.kt	width
 1	log	player-core/src/main/java/tv/own/owntv/player/HeroPreviewEngine.kt	Hero preview error: ${error.errorCodeName}
 1	log	player-core/src/main/java/tv/own/owntv/player/HeroPreviewEngine.kt	Hero preview play failed for ${HttpClient.redactUrl(url)}
 1	log	player-core/src/main/java/tv/own/owntv/player/HeroPreviewEngine.kt	Hero preview produced no frame in ${NO_FRAME_TIMEOUT_MS}ms — falling back to the poster
@@ -7545,6 +7561,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	\0
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	$channels.0
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	$it FPS
+1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${(if (onExo) exoBackend?.frameFacts() else layoutListener.last) ?: "buffer ?"},
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${channels - 1}.1
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${height}p
 2	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${h}p
@@ -7579,6 +7596,8 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	abandon: $reason
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	av01
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	avc1
+1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	buffer ${FrameFacts.size(width, height)}, picture ${FrameFacts.size(visibleWidth, visibleHeight)}, sar $sarNum:$sarDen
+1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	buffer ?
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	channel_warmer
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	channel_warmer_slow
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	coded as fields — the channel moves to the system player
@@ -7608,6 +7627,7 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	off screen: the stream is let go
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	open timeout
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	open timing: queue ${startedAt - queuedAt}ms, stop+set ${mediaSetAt - startedAt}ms,
+1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	output ${if (onExo) "exoplayer" else VlcVideoOutput.module(context)},
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	picture froze while data arrives — reopening the channel
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	picture ready after ${bufferedAt - openedAt}ms
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	picture stuck while data arrives — reopening on the software decoder
@@ -7620,6 +7640,7 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stalled
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stop() — intentional
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stream coding: ${if (scan == FieldCoding.Scan.FIELDS) "fields (1080i)" else "frames"}
+1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	surface ${FrameFacts.size(surfaceW, surfaceH)}
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	the buffer stands still
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	the channel was held ready
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	the sound came ${lateMs}ms before the picture, start step $openedStep

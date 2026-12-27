@@ -50,6 +50,21 @@ class RestWholeTest {
         assertEquals("the only rows there are stay", Strip(0f, 350f), wholeWindow(350f, title))
     }
 
+    @Test
+    fun `a moving list keeps the edges it rested in`() {
+        val rested = wholeWindow(790f, rows(-40f, 100f, 9))
+        assertEquals(Strip(60f, 760f), rested)
+        assertEquals("a held key brings no extra row in", rested, movingWindow(790f, rested))
+    }
+
+    @Test
+    fun `a moving list of large cards is drawn whole`() {
+        val rested = wholeWindow(900f, rows(0f, 500f, 2))
+        assertEquals(Strip(0f, 500f), rested)
+        assertEquals(Strip(0f, 900f), movingWindow(900f, rested))
+        assertEquals("nothing known yet", Strip(0f, 900f), movingWindow(900f, null))
+    }
+
     /** Every vertical list goes through the parts that show whole rows, so a new screen cannot bring a cut row back. */
     @Test
     fun `no screen has a plain vertical list`() {

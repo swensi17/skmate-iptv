@@ -155,8 +155,9 @@ fun parseAccentHex(hex: String): Long? {
  */
 fun accentRolesFromSeed(seed: Long, isDark: Boolean): AccentRoleValues {
     val argb = seed.toInt()
-    // Choose a readable foreground for text/icons drawn on top of the exact seed colour.
-    val onPrimary = if (androidx.core.graphics.ColorUtils.calculateLuminance(argb) > 0.5) {
+    // Choose a readable foreground for text/icons drawn on top of the exact seed colour: white down to a contrast
+    // of 3 with it, black over anything lighter.
+    val onPrimary = if (androidx.core.graphics.ColorUtils.calculateLuminance(argb) > 0.3) {
         0xFF000000L
     } else {
         0xFFFFFFFFL

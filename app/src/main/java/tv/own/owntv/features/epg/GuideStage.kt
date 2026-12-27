@@ -1,6 +1,7 @@
 package tv.own.owntv.features.epg
 
 import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.theme.plateInk
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.theme.stageShadow
 import tv.own.owntv.ui.theme.LocalStagePalette
@@ -242,7 +243,7 @@ internal fun GuideRuler(
     val formatTime = rememberSystemTimeFormatter()
     val a = stageAccent
     val chipFill = if (tv.own.owntv.features.shell.TvBoxNav) tv.own.owntv.ui.theme.liveAccent else a.accent
-    val chipText = if (tv.own.owntv.features.shell.TvBoxNav) Color.White else a.onAccent
+    val chipText = if (tv.own.owntv.features.shell.TvBoxNav) remember(chipFill) { chipFill.plateInk() } else a.onAccent
     val slotMs = GuideGridDefaults.SlotMin * 60_000L
     val first = windowStart + (slotMs - windowStart % slotMs) % slotMs
     // Only the hours on screen are laid out: the guide holds up to two weeks of them, and every step of the

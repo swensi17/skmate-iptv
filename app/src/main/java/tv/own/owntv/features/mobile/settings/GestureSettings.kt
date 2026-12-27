@@ -30,7 +30,7 @@ import tv.own.owntv.ui.theme.StageColors
 @Composable
 internal fun MobileGestures(onBack: () -> Unit) {
     MobileFullPage(stringResource(R.string.mobile_gestures), onBack) {
-        MobileScroll(Modifier.fillMaxSize(), Modifier.fillMaxWidth().padding(bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        MobileScroll(Modifier.fillMaxSize(), Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             GestureCard(R.string.mobile_gesture_tap, PlayerGesture.TAP_LEFT, PlayerGesture.TAP_CENTER, PlayerGesture.TAP_RIGHT)
             GestureCard(R.string.mobile_gesture_double, PlayerGesture.DOUBLE_LEFT, PlayerGesture.DOUBLE_CENTER, PlayerGesture.DOUBLE_RIGHT)
             GestureCard(R.string.mobile_gesture_swipe, PlayerGesture.SWIPE_LEFT, PlayerGesture.SWIPE_RIGHT)

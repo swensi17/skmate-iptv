@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
@@ -74,6 +75,9 @@ internal class RowsArea(val vertical: Boolean, val rtl: Boolean, val parent: Row
     var fresh by mutableStateOf(true)
         private set
 
+    /** The keyboard is up: what little is left of the window shows the field, whole or not. */
+    var typing by mutableStateOf(false)
+
     fun scrolled() { fresh = false }
 
     fun <T> hiding(): FiniteAnimationSpec<T> = if (fresh) snap() else tween(HIDE_MS)
@@ -117,7 +121,7 @@ internal class RowPlace(area: RowsArea) {
         if (span != null && spans[area] != span) spans[area] = span
     }
 
-    val cut: Boolean get() = areas.any { area -> !area.moving && spans[area]?.isCut(area.window) == true }
+    val cut: Boolean get() = areas.any { area -> !area.moving && !area.typing && spans[area]?.isCut(area.window) == true }
 }
 
 internal val LocalRowsArea = compositionLocalOf<RowsArea?> { null }
@@ -155,6 +159,7 @@ internal fun WholeRows(state: ScrollableState, modifier: Modifier = Modifier, ve
     val area = remember(state, parent, rtl) { RowsArea(vertical, rtl, parent, state) }
     // While something is typed the field decides where the page stands.
     val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    SideEffect { area.typing = typing }
     LaunchedEffect(area, typing) {
         if (typing) return@LaunchedEffect
         // Also when the window itself changes: a turned phone leaves the list wherever it stood.
