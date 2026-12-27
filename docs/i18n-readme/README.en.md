@@ -26,7 +26,7 @@ M3U and Xtream Codes, TV guide (EPG), catch-up, profiles — works with a remote
     </td>
     <td align="center" valign="top" width="33%">
       <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk"><img alt="Download for phones and tablets" src="../brand/telegram/button-phone.svg" width="150"></a><br>
-      <sub>Phones and tablets, Android 7.0+<br>APK</sub>
+      <sub>App for phones<br>and tablets, APK</sub>
     </td>
     <td align="center" valign="top" width="33%">
       <a href="https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt"><img alt="Download for Samsung" src="../brand/telegram/button-samsung.svg" width="150"></a><br>

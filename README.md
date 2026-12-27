@@ -23,7 +23,7 @@ M3U и Xtream Codes, телегид (EPG), архив, профили — упр
     </td>
     <td align="center" valign="top" width="33%">
       <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk"><img alt="Скачать для телефона и планшета" src="docs/brand/telegram/button-phone.svg" width="150"></a><br>
-      <sub>Телефон и планшет, Android 7.0+<br>APK</sub>
+      <sub>Приложение для телефона<br>и планшета, APK</sub>
     </td>
     <td align="center" valign="top" width="33%">
       <a href="https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt"><img alt="Скачать для Samsung" src="docs/brand/telegram/button-samsung.svg" width="150"></a><br>

@@ -26,7 +26,7 @@
     </td>
     <td align="center" valign="top" width="33%">
       <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk"><img alt="下载手机和平板版" src="../brand/telegram/button-phone.svg" width="150"></a><br>
-      <sub>手机和平板，Android 7.0+<br>APK</sub>
+      <sub>手机和平板应用<br>APK</sub>
     </td>
     <td align="center" valign="top" width="33%">
       <a href="https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt"><img alt="下载三星版" src="../brand/telegram/button-samsung.svg" width="150"></a><br>
