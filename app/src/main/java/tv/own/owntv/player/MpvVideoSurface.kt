@@ -25,6 +25,8 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -251,7 +253,10 @@ fun ExoPreviewSurface(
         if (stage != null) {
             LiveVideoWindow(stage, viewModifier, keepAwake, fade)
         } else if (surfaceOwners[engine]?.lastOrNull() === owner) {
-            OwnVideoView(engine, viewModifier, keepAwake, useTextureView)
+            val padding by engine.framePadding.collectAsStateWithLifecycle()
+            Box(viewModifier.clipToBounds()) {
+                OwnVideoView(engine, Modifier.fillMaxSize().paddedFrame(padding), keepAwake, useTextureView)
+            }
         }
         // Subtitle overlay — mounted ONLY while subs are on, so 4K live keeps its direct hardware-overlay path.
         // Sized like the video, not like the screen: at any zoom other than Fit the two differ, and
@@ -458,10 +463,15 @@ private fun anchor(cue: androidx.media3.common.text.Cue, position: SubtitleStyle
         .build()
 }
 
-/**
- * The full-screen live picture: a plain SurfaceView. libVLC draws on it directly, and the decoder's crop (1088 coded
- * lines shown as 1080) is applied by the display, so nothing has to be hidden here.
- */
+/** Larger than its place by the decoder's [padding], which hangs out at the end and the bottom. */
+private fun Modifier.paddedFrame(padding: FramePadding): Modifier = layout { measurable, constraints ->
+    val view = measurable.measure(
+        Constraints.fixed(padding.widthOf(constraints.maxWidth), padding.heightOf(constraints.maxHeight)),
+    )
+    layout(constraints.maxWidth, constraints.maxHeight) { view.place(0, 0) }
+}
+
+/** The full-screen live picture: a plain SurfaceView. libVLC draws on it directly; see [paddedFrame] for its size. */
 @Suppress("FunctionNaming")
 @Composable
 private fun PaddedSurfaceView(engine: LivePreviewEngine, modifier: Modifier, keepAwake: Boolean) {
