@@ -117,7 +117,7 @@ jobs:
 
   windows:
     needs: [ data, paket ]
-    if: ${{ !cancelled() && needs.paket.result == 'success' }}
+    if: ${{ !cancelled() && needs.paket.result != 'skipped' }}
     name: Проверка, ${{ matrix.file }}
     runs-on: windows-latest
     strategy: { fail-fast: false, matrix: { file: [ zip, установщик ] } }
@@ -167,7 +167,7 @@ jobs:
 
   linux:
     needs: [ data, paket ]
-    if: ${{ !cancelled() && needs.paket.result == 'success' }}
+    if: ${{ !cancelled() && needs.paket.result != 'skipped' }}
     name: Проверка, ${{ matrix.file }}
     runs-on: ubuntu-24.04
     strategy: { fail-fast: false, matrix: { file: [ AppImage, deb ] } }

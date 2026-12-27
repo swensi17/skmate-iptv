@@ -93,10 +93,28 @@ def pick(pid):
     import ctypes; u = ctypes.windll.user32; u.FindWindowW.restype = u.GetDlgItem.restype = ctypes.c_void_p
     u.GetDlgItem.argtypes = [ctypes.c_void_p, ctypes.c_int]; u.SendMessageW.argtypes = u.PostMessageW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_void_p, ctypes.c_void_p]; u.SetForegroundWindow.argtypes = [ctypes.c_void_p]
     main = u.FindWindowW(None, "SkMate IPTV"); u.SetForegroundWindow(main); time.sleep(.5); u.keybd_event(13, 28, 0, 0); time.sleep(.08); u.keybd_event(13, 28, 2, 0)
-    end = time.time() + 15
-    while not (h := u.FindWindowW("#32770", None)) and time.time() < end: time.sleep(.2)
-    time.sleep(1.5); shot(pid, "dialog"); say("окно выбора:", bool(h))
-    if h: path = ctypes.create_unicode_buffer(mine); u.SendMessageW(u.GetDlgItem(h, 0x47C), 0xC, None, ctypes.cast(path, ctypes.c_void_p)); time.sleep(.3); u.PostMessageW(h, 0x111, 1, None)
+    u.IsWindowVisible.argtypes = [ctypes.c_void_p]; text = ctypes.create_unicode_buffer(mine); field = 0x47C
+    def dialogs():
+        """Видимые окна выбора: у них есть поле имени файла. Скрытые чужие окна того же класса не считаются."""
+        found = []; each = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p)
+        def look(h, _):
+            name = ctypes.create_unicode_buffer(20); u.GetClassNameW(ctypes.c_void_p(h), name, 20)
+            if name.value == "#32770" and u.IsWindowVisible(h) and u.GetDlgItem(h, field): found.append(h)
+            return 1
+        u.EnumWindows(each(look), None); return found
+    end = time.time() + 30; seen_it = False
+    while time.time() < end:
+        now = dialogs()
+        if not now and seen_it: say("окно выбора закрылось"); return
+        if now:
+            if not seen_it: time.sleep(1.5); shot(pid, "dialog"); seen_it = True
+            h = now[0]; box = u.GetDlgItem(h, field); u.SendMessageW(box, 0xC, None, ctypes.cast(text, ctypes.c_void_p)); time.sleep(.3)
+            back = ctypes.create_unicode_buffer(500); u.SendMessageW(box, 0xD, 500, ctypes.cast(back, ctypes.c_void_p))
+            if back.value == mine: u.PostMessageW(h, 0x111, 1, None)
+            else: say("путь не вписался:", repr(back.value))
+        time.sleep(1)
+    for h in dialogs(): u.PostMessageW(h, 0x111, 2, None)  # отмена: пока окно открыто, программа не слышит страницу
+    say("окно выбора", "не закрылось" if seen_it else "не появилось")
 data = os.path.join(os.path.dirname(exe), "data"); shutil.rmtree(data, ignore_errors=True); os.makedirs(data)
 bad = []; most = 0
 code = open(os.path.join(here, "check-data.js"), encoding="utf-8").read()
