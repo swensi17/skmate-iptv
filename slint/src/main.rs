@@ -34,7 +34,7 @@ fn main() {
     } });
     let frames: Rc<RefCell<Frames>> = Default::default();
     let (f, weak, mp) = (frames.clone(), ui.as_weak(), mpv.clone());
-    let mut render: Option<Render> = None;
+    let mut render: Option<Render> = None; let mut placed: Option<[f32; 4]> = None;
     ui.window().set_rendering_notifier(move |state, api| match state {
         slint::RenderingState::RenderingSetup => if let slint::GraphicsAPI::NativeOpenGL { get_proc_address } = api {
             // указатель живёт только здесь, поэтому рендер mpv создаётся тут же и целиком
@@ -47,8 +47,8 @@ fn main() {
         },
         slint::RenderingState::BeforeRendering => if let (Some(r), Some(u)) = (&render, weak.upgrade()) {
             r.update();
-            if !u.get_full() { mp.set("video-margin-ratio-left", &u.get_hx().to_string()); mp.set("video-margin-ratio-top", &u.get_hy().to_string()); mp.set("video-margin-ratio-right", &(1.0 - u.get_hx() - u.get_hw()).max(0.0).to_string()); mp.set("video-margin-ratio-bottom", &(1.0 - u.get_hy() - u.get_hh()).max(0.0).to_string()); }
-            else { for k in ["left", "top", "right", "bottom"] { mp.set(&format!("video-margin-ratio-{k}"), "0"); } }
+            let place = if u.get_full() { [0.0; 4] } else { [u.get_hx(), u.get_hy(), (1.0 - u.get_hx() - u.get_hw()).max(0.0), (1.0 - u.get_hy() - u.get_hh()).max(0.0)] };
+            if placed != Some(place) { placed = Some(place); for (k, v) in ["left", "top", "right", "bottom"].iter().zip(place) { mp.set(&format!("video-margin-ratio-{k}"), &v.to_string()); } }
             let s = u.window().size(); r.draw(0, s.width as i32, s.height as i32, true);
         },
         slint::RenderingState::AfterRendering => {
@@ -80,17 +80,18 @@ fn main() {
         let t = start.borrow().unwrap().elapsed().as_secs_f64();
         let clear = || { let mut f = frames.borrow_mut(); f.list.clear(); f.last = None; };
         let every = |ms: u64, last: &mut Instant| if last.elapsed() >= Duration::from_millis(ms) { *last = Instant::now(); step(&u); };
+        if matches!(stage, 2 | 3 | 9) { u.window().request_redraw(); }
         match stage {
-            0 if t > 12.0 => { mark("idle", ""); stage = 1; }
-            1 if t > 15.0 => { clear(); stage = 2; }
-            2 => { every(33, &mut last); if t > 21.0 { mark("scroll33", &stat(&mut frames.borrow_mut().list)); clear(); stage = 3; } }
-            3 => { every(12, &mut last); if t > 27.0 { mark("scroll0", &stat(&mut frames.borrow_mut().list)); stage = 4; } }
+            0 if t > 8.0 => { mark("idle", ""); stage = 1; }
+            1 if t > 11.0 => { clear(); stage = 2; }
+            2 => { every(33, &mut last); if t > 16.0 { mark("scroll33", &stat(&mut frames.borrow_mut().list)); clear(); stage = 3; } }
+            3 => { every(12, &mut last); if t > 21.0 { mark("scroll0", &stat(&mut frames.borrow_mut().list)); stage = 4; } }
             4 => { mark("open", ""); mp2.command(&["loadfile", &std::env::var("PROBA_LIVE").unwrap_or_default()]); u.set_full(true); stage = 5; }
-            5 if t > 45.0 => { mark("full", ""); stage = 6; }
-            6 if t > 49.0 => { u.set_full(false); stage = 7; }
-            7 if t > 55.0 => { mark("mini", ""); stage = 8; }
-            8 if t > 59.0 => { clear(); stage = 9; }
-            9 => { every(33, &mut last); if t > 64.0 { mark("scrollvideo", &stat(&mut frames.borrow_mut().list)); mark("done", ""); stage = 10; } }
+            5 if t > 34.0 => { mark("full", ""); stage = 6; }
+            6 if t > 38.0 => { u.set_full(false); stage = 7; }
+            7 if t > 43.0 => { mark("mini", ""); stage = 8; }
+            8 if t > 47.0 => { clear(); stage = 9; }
+            9 => { every(33, &mut last); if t > 52.0 { mark("scrollvideo", &stat(&mut frames.borrow_mut().list)); mark("done", ""); stage = 10; } }
             _ => {}
         }
     });

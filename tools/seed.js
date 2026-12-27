@@ -3,9 +3,10 @@
   const S = (k, v) => localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v));
   localStorage.clear();
   S("skmate.playlists.v1", { list: [{ id: "1", name: "Проба", url: "http://127.0.0.1:18080/pl.m3u" }], activeId: "1" });
-  S("skmate.settings.v1", { language: "ru", theme: "dark", epgShared: false, weatherOn: false, updateOnStart: false, metadataOn: false, engine: "avplay" });
+  S("skmate.settings.v1", { language: "ru", theme: "dark", epgShared: false, weatherOn: false, updateOnStart: false, metadataOn: false, engine: "avplay", preview: true });
   S("skmate.termsAccepted", "99"); S("skmate.tgWelcome", String(Date.now()));
   S("skmate.profiles.v1", { profiles: [{ id: "main", name: "A" }], activeId: "main" });
+  addEventListener("DOMContentLoaded", () => { const s = document.createElement("style"); s.textContent = "object[type=\"application/avplayer\"]{opacity:0}"; document.head.appendChild(s); });
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const raf = () => new Promise((r) => requestAnimationFrame(r));
   const KEYS = { ArrowDown: 40, ArrowUp: 38, ArrowLeft: 37, ArrowRight: 39, Enter: 13, Escape: 27 };
@@ -22,9 +23,9 @@
     __mark("scroll33", await hold(5000, 33));
     __mark("scroll0", await hold(5000, 0));
     __mark("focus", document.activeElement && document.activeElement.innerText.replace(/\s+/g, " ").slice(0, 90));
-    await sleep(500); key("Enter"); await sleep(3000); if (!document.querySelector("[data-plane]")) key("Enter");
+    await sleep(500); key("Enter"); await sleep(3000); 
     await sleep(10000); __mark("full", document.documentElement.className); await sleep(4000);
-    key("Escape"); await sleep(6000); __mark("mini", document.documentElement.className + " " + document.documentElement.style.getPropertyValue("--video-hole")); await sleep(4000);
+    key("Escape"); await sleep(700); if (!document.querySelector(".hp-pane")) key("Escape"); await sleep(5300); __mark("mini", document.documentElement.className + " " + document.documentElement.style.getPropertyValue("--video-hole")); await sleep(4000);
     __mark("scrollvideo", await hold(5000, 33));
     __mark("done"); 
   })().catch((e) => __mark("error", e.stack));
