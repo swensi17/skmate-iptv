@@ -1,7 +1,7 @@
 import { leaveSecure } from "../platform/msxPlain";
 import { note } from "./journal";
 import { canTake, give, lostOnTheWay, runs, take, want } from "./handOver";
-import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { OLD_TV, offlineNow } from "../platform/oldTv";
 import { detectPlatform, LEAVING } from "../platform";
 import { BROKE_TRIES, brokeWait, PictureWatch, QUICK_REVIVES, REVIVES, reviveWait, stallWait, STEADY_MS, WATCH_MS } from "./stall";
@@ -194,7 +194,8 @@ export function usePlayback(
   const came = useRef<HTMLVideoElement | null>(null);
   useEffect(() => { gone.current = false; return () => { gone.current = true; }; }, []);
 
-  useEffect(() => {
+  // Before the page is drawn, not after: the screens change, and between two draws the picture lay nowhere (#5696).
+  useLayoutEffect(() => {
     about.current = channel.url;
     const own = video.current;
     if (!own || away) return;
@@ -488,6 +489,7 @@ export function usePlayback(
     }, settle);
     if (over) {
       ladder.adopt(over.engine);
+      over.engine.keepAhead?.(o.bufferSeconds); // the window keeps less than the full screen
       plays(over.engine);
       // A TV may let the picture go when its element moves: then the channel is opened as ever.
       const from = el.currentTime;
@@ -525,7 +527,7 @@ export function usePlayback(
       el.removeEventListener("ended", onEnded);
       el.removeEventListener("error", onError);
       const end = () => { ladder.stop(); releaseVideo(el); };
-      if (mayGo && e) { e.onBroken = undefined; give({ url: channel.url, el, engine: e, close: end }); return; }
+      if (mayGo && e) { e.onBroken = undefined; came.current = null; give({ url: channel.url, el, engine: e, close: end }); return; }
       end();
     };
     closeNow.current = close;

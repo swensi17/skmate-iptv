@@ -362,10 +362,23 @@ a.sr-tg:focus .sr-row-t, a.sr-tg:focus .sr-row-l { color: #121212; }
    name in the playlist's colour and outline in the bottom-right corner, 140 wide on every row, a long name scrolls. */
 .pl-corner { position: absolute; right: 10px; bottom: 10px; width: 140px; height: 22px; height: calc(22px * var(--tl, 1)); padding: 0 7px; box-sizing: border-box;
   border: 1.5px solid currentColor; border-radius: 7px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-/* A channel row with the corner keeps its text clear of it. */
-.pl-marked .lrow-text, .pl-marked .tp-row-text { padding-right: 150px; }
+/* The corner stands beside the programme's line, so only that line gives way; the name does where it is alone in the row. */
+.lrow.pl-marked .lrow-prog, .lrow.pl-marked .lrow-bar, .lrow.pl-marked:not(.has-prog) .lrow-name, .lrow-short .lrow.pl-marked .lrow-name { margin-right: 84px; }
+.tp-row.pl-marked .tp-row-prog, .tp-row.pl-marked .tp-row-bar, .tp-row.pl-marked:not(.has-prog) .tp-row-name { margin-right: 150px; }
+/* A narrow list (three columns, or the categories open beside it): a narrow corner. */
+.home-3col .pl-corner, .pushed .pl-corner { width: 104px; }
+.home-3col .lrow.pl-marked .lrow-prog, .home-3col .lrow.pl-marked .lrow-bar, .home-3col .lrow.pl-marked:not(.has-prog) .lrow-name, .home-3col .lrow-short .lrow.pl-marked .lrow-name, .pushed .lrow.pl-marked .lrow-prog, .pushed .lrow.pl-marked .lrow-bar, .pushed .lrow.pl-marked:not(.has-prog) .lrow-name, .pushed .lrow-short .lrow.pl-marked .lrow-name { margin-right: 48px; }
+/* On the light plate of the focused row the bright colours need to be darker to be read. */
+.lrow:focus .pl-corner, .tp-row:focus .pl-corner, .sr-row:focus .pl-corner { filter: brightness(0.6); }
+:root[data-layout="compact"] .pl-marked .lrow-text, :root[data-layout="compact"] .pl-marked .tp-row-text { padding-right: 116px; }
+:root[data-layout="compact"] .pl-marked .lrow-prog, :root[data-layout="compact"] .pl-marked .lrow-bar, :root[data-layout="compact"] .pl-marked .lrow-name,
+:root[data-layout="compact"] .pl-marked .tp-row-prog, :root[data-layout="compact"] .pl-marked .tp-row-bar, :root[data-layout="compact"] .pl-marked .tp-row-name { margin-right: 0 !important; }
 .pl-corner-t { display: block; max-width: 100%; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; line-height: 19px; white-space: nowrap; overflow: hidden; }
-:root[data-theme="light"] .pl-corner { filter: brightness(0.72); }
+:root[data-theme="light"] .pl-corner, :root[data-theme="light"] .ltile-pl, :root[data-theme="light"] .nm-pl { filter: brightness(0.72); }
+/* On a tile it is a line of its own under the programme; in a plain row it follows the name. */
+.ltile-pl { display: block; margin: 3px 26px 0 0; font-size: calc(14px * var(--ts, 1)); font-weight: 800; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ltile:focus .ltile-pl { filter: brightness(0.6); }
+.nm-pl { margin-left: 10px; font-size: 14px; font-weight: 800; }
 .sr-row.marked .sr-row-b { padding-right: 150px; }
 :root[data-layout="compact"] .pl-corner { right: 6px; bottom: 4px; width: 110px; height: 18px; }
 :root[data-layout="compact"] .pl-corner-t { font-size: 10px; line-height: 15px; }

@@ -39,6 +39,8 @@ export interface PlayerEngine {
   facts?(): EngineFacts | null;
   /** The tallest picture from now on, without opening the stream again; absent where the engine has no say. */
   limitHeight?(lines: number | undefined): void;
+  /** Seconds kept ahead of the picture from now on (0: its own amount); absent where the engine has no say. */
+  keepAhead?(seconds: number): void;
 }
 
 export class PlayFailure extends Error {

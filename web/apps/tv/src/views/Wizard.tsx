@@ -7,15 +7,18 @@ import { Button, Drawer, focusFirst, Icon, isBack, Option, Popup, Presence, Segm
 import { applyLanguage, t, type Key } from "../i18n";
 import { LANGUAGES, resolveLanguage } from "../i18n/languages";
 import logo from "../assets/skmate-logo.png";
+import designFull from "../assets/design-full.jpg";
+import designLite from "../assets/design-lite.jpg";
 import { canPickFiles } from "../platform/files";
 import { useFilePicker } from "./useFilePicker";
+import { useNaming } from "./useNaming";
 import { parseBackup, restoreBackup } from "../state/backup";
 import { desktop, type CompanionPayload } from "../state/desktop";
 import { setAvatar, setKids, setPinHash, type ProfileBook } from "../state/scope";
 import { AVATAR_COUNT } from "../avatars";
 import { Avatar } from "./AvatarPicker";
 import { clampZoom, type Settings } from "../state/settings";
-import { stalkerSource, xtreamUrl } from "../state/playlists";
+import { freeName, nameFromUrl, stalkerSource, xtreamUrl } from "../state/playlists";
 import type { usePlaylists } from "../state/usePlaylists";
 import { LinkDialog } from "./LinkDialog";
 import { AddSourceForm } from "./AddSource";
@@ -62,9 +65,9 @@ type Playlists = Pick<ReturnType<typeof usePlaylists>, "store" | "active" | "cha
 /** Android `WizardStep`: what the numbers at the top right show. */
 const STEPS: Key[] = ["wizStepLanguage", "wizStepDisplay", "wizStepProfile", "wizStepPlaylist", "wizStepReady"];
 /** The pages, in Android's `Step` order (forward = slides in from the right). */
-const PAGES = ["welcome", "display", "choice", "profile", "playlist", "remote", "type", "importing", "failed", "ready", "restoreFailed"] as const;
+const PAGES = ["welcome", "display", "design", "choice", "profile", "playlist", "remote", "type", "importing", "failed", "ready", "restoreFailed"] as const;
 type Page = (typeof PAGES)[number];
-const STEP_OF: Record<Page, number> = { welcome: 0, display: 1, choice: 2, profile: 2, playlist: 3, remote: 3, type: 3, importing: 3, failed: 3, ready: 4, restoreFailed: 2 };
+const STEP_OF: Record<Page, number> = { welcome: 0, display: 1, design: 1, choice: 2, profile: 2, playlist: 3, remote: 3, type: 3, importing: 3, failed: 3, ready: 4, restoreFailed: 2 };
 
 /** Below this Android asks once before zooming out (UiZoom.LOW_RAM_WARN). */
 const LOW_RAM_WARN = 85;
@@ -245,6 +248,25 @@ function Cards({ cards }: { cards: Card[] }) {
   );
 }
 
+/** The two designs side by side, each with its picture: OK takes one and goes on. */
+const DESIGNS: Array<{ id: Settings["design"]; picture: string; title: Key; line: Key }> = [
+  { id: "skmate", picture: designFull, title: "designFull", line: "designFullDesc" },
+  { id: "drm", picture: designLite, title: "designLite", line: "designLiteDesc" },
+];
+function Designs({ onPick }: { onPick: (d: Settings["design"]) => void }) {
+  return (
+    <div class="sw-cards sw-designs">
+      {DESIGNS.map((d) => (
+        <button key={d.id} class="st-focusable sw-card sw-design" data-focus={`sw-design-${d.id}`} onClick={() => onPick(d.id)}>
+          <img class="sw-design-shot" src={d.picture} alt="" />
+          <span class="sw-card-title">{t(d.title)}</span>
+          <span class="sw-card-line">{t(d.line)}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /** The numbered steps at the top right: done and current in SkMate blue, the current one named, later ones grey rings. */
 function StepNumbers({ current }: { current: number }) {
   return (
@@ -284,6 +306,8 @@ export function Wizard(p: Props) {
   const [avatar, setAvatarId] = useState(() => Math.floor(Math.random() * AVATAR_COUNT));
   const [pin, setPin] = useState("");
   const [sample, setSample] = useState(true);
+  // Kept here until the end: the app under the wizard stays as it is.
+  const [design, setDesign] = useState<Settings["design"]>(p.settings.design);
   const [lowZoomOk, setLowZoomOk] = useState(p.settings.uiScale < LOW_RAM_WARN);
   const [askLowZoom, setAskLowZoom] = useState<Settings["uiScale"] | null>(null);
   const [langOpen, setLangOpen] = useState(false);
@@ -314,7 +338,7 @@ export function Wizard(p: Props) {
 
   // The first control of each step takes the focus once it is on screen (Android rememberFirstFocus, 60 ms).
   const FIRST: Record<Page, string | undefined> = {
-    welcome: "sw-next", display: "sw-zoom", choice: "sw-card-profile", profile: "sw-name", playlist: undefined, remote: undefined,
+    welcome: "sw-next", display: "sw-zoom", design: `sw-design-${design}`, choice: "sw-card-profile", profile: "sw-name", playlist: undefined, remote: undefined,
     type: "sw-type", importing: "sw-next", failed: "sw-next", ready: "sw-next", restoreFailed: "sw-next",
   };
   useEffect(() => {
@@ -357,7 +381,7 @@ export function Wizard(p: Props) {
       kids: !p.hasProfile && kids,
       ...(p.hasProfile ? {} : { avatar }),
       pin: !p.hasProfile && pin.length >= 4 ? pin : null,
-      settings: { language: s.language, theme: s.theme, uiScale: s.uiScale },
+      settings: { language: s.language, theme: s.theme, uiScale: s.uiScale, design },
       playlist: { kind: "none" },
     });
   };
@@ -366,8 +390,9 @@ export function Wizard(p: Props) {
   const backOf: Record<Page, (() => void) | null> = {
     welcome: p.onCancel ?? null,
     display: () => go("welcome"),
-    choice: () => go("display"),
-    profile: () => go(hasChoice ? "choice" : "display"),
+    design: () => go("display"),
+    choice: () => go("design"),
+    profile: () => go(hasChoice ? "choice" : "design"),
     playlist: null, // Back does not skip: skipping is a choice made with OK
     remote: () => go("playlist"),
     type: () => go("playlist"),
@@ -455,7 +480,7 @@ export function Wizard(p: Props) {
     let err: string | null;
     if (x.type === "m3u" && x.playlistContent.trim()) {
       const before = new Set(pl.store.list.map((e) => e.url));
-      err = await pl.addFile(x.playlistFileName || x.name || "playlist.m3u", x.playlistContent);
+      err = await pl.addFile(x.playlistFileName || "playlist.m3u", x.playlistContent, undefined, x.name.trim() || (x.playlistFileName ? undefined : freeName(t("plMine"), pl.store.list)));
       if (!err) { setRemoteError(null); fileUrls.current = before; startImport(null, x.name || null, "playlist"); }
     } else if (x.type === "m3u") err = addLink(x.server, "playlist", x.name || null);
     else {
@@ -471,21 +496,22 @@ export function Wizard(p: Props) {
     const added = pl.store.list.find((e) => !fileUrls.current?.has(e.url));
     if (added) { fileUrls.current = null; setImporting({ ...importing, url: added.url, name: importing.name ?? added.name }); }
   }, [pl.store.list, importing]);
-  const addFile = async (fileName: string, text: string, has?: PlaylistKind): Promise<string | null> => {
+  const addFile = async (fileName: string, text: string, has?: PlaylistKind, nm?: string): Promise<string | null> => {
     const before = new Set(pl.store.list.map((e) => e.url));
-    const err = await pl.addFile(fileName, text, has);
+    const err = await pl.addFile(fileName, text, has, nm);
     if (err) return err;
     fileUrls.current = before;
-    startImport(null, null, "type");
+    startImport(null, nm ?? null, "type");
     return null;
   };
   const [pasteErr, setPasteErr] = useState<string | null>(null);
+  const naming = useNaming(setPasteErr, () => focusFirst(document, "sw-card-paste"));
   const pasteCopied = async () => {
     const got = await readCopiedPlaylist();
     if (!got) { setPasteErr(t("pasteNone")); return; }
     setPasteErr(null);
-    const err = got.kind === "link" ? addLink(got.link, "playlist") : await addFile("playlist.m3u", got.text);
-    if (err) setPasteErr(err);
+    if (got.kind === "link") naming.ask(nameFromUrl(got.link), (nm) => addLink(got.link, "playlist", nm));
+    else naming.ask(freeName(t("plMine"), pl.store.list), (nm) => addFile("playlist.m3u", got.text, undefined, nm));
   };
   // Restore a backup (a browser or the Windows app): what the file holds replaces this TV's, then a clean start.
   const pickBackup = async (_name: string, text: string): Promise<string | null> => {
@@ -524,8 +550,12 @@ export function Wizard(p: Props) {
     actions = [
       back(() => go("welcome")),
       { id: "sw-reset", label: t("wizReset"), onClick: () => change({ ...s, uiScale: 100, theme: "system" }), kind: "extra" },
-      { id: "sw-next", label: t("wizContinue"), onClick: () => go(p.hasProfile ? "playlist" : hasChoice ? "choice" : "profile"), kind: "primary" },
+      { id: "sw-next", label: t("wizContinue"), onClick: () => go("design"), kind: "primary" },
     ];
+  } else if (page === "design") {
+    title = t("wizDesignTitle");
+    body = <Designs onPick={(d) => { setDesign(d); go(p.hasProfile ? "playlist" : hasChoice ? "choice" : "profile"); }} />;
+    actions = [back(() => go("display"))];
   } else if (page === "choice") {
     title = t("wizChoiceTitle");
     sub = t("wizChoiceSub");
@@ -536,7 +566,7 @@ export function Wizard(p: Props) {
         ...(app ? [{ id: "sw-card-sync", icon: "phone" as const, title: t("wizSyncDevice"), line: t("wizSyncDeviceLine"), onClick: () => setSyncOpen(true) }] : []),
       ]} />
     );
-    actions = [back(() => go("display"))];
+    actions = [back(() => go("design"))];
   } else if (page === "profile") {
     title = t("wizProfileTitle");
     sub = t("wizProfileSub");
@@ -664,6 +694,7 @@ export function Wizard(p: Props) {
       </div>
 
       {backupPick.node}
+      {naming.node}
       {syncOpen ? <SyncDialog onClose={() => setSyncOpen(false)} /> : null}
 
       {/* The language list (Android FirstRunLanguagePopup, a StageSidePanel): OK picks and closes. */}

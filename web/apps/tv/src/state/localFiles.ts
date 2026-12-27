@@ -15,10 +15,15 @@ export function localUrl(now: number = Date.now(), random: number = Math.random(
   return `${LOCAL_PREFIX}${now.toString(36)}${Math.floor(random * 1e6).toString(36)}`;
 }
 
+/** The playlist's name from the file's ("Мой ТВ.m3u8" → "Мой ТВ"). */
+export const nameOfFile = (fileName: string): string => fileName.replace(/^.*[\\/]/, "").replace(/\.gz$/i, "").replace(/\.(m3u8?|txt)$/i, "").trim() || fileName;
+
+/** Whether a text can hold a playlist at all, told without reading it through: a wrong file is refused before its name is asked. */
+export const maybePlaylist = (text: string): boolean => text.indexOf("#EXTINF") >= 0 || text.indexOf("://") >= 0;
+
 /** The playlist's name from the file's ("Мой ТВ.m3u8" → "Мой ТВ"), and whether the text holds any channel. */
 export function readPlaylistFile(fileName: string, text: string): { name: string; ok: boolean } {
-  const name = fileName.replace(/\.(m3u8?|txt)$/i, "").trim() || fileName;
-  return { name, ok: parseM3U(text).length > 0 };
+  return { name: nameOfFile(fileName), ok: parseM3U(text).length > 0 };
 }
 
 /** The guide's short copy of a playlist (useGuide.ts), by the playlist's id. */

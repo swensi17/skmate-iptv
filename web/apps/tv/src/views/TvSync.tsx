@@ -7,6 +7,7 @@ import { patiently, relayCode, relaySend, relayWaitRaw, type RelayCode, untilCod
 import { leaveWay } from "../state/ways";
 import { FormRow } from "./AddSource";
 import { CodeCard } from "./CodeCard";
+import { Ticks } from "./Spinner";
 import { InlineField } from "./InlineField";
 import { OverSheet, SRow } from "./SettingsKit";
 import "./wizard.css";
@@ -63,6 +64,14 @@ export function Note({ text, error }: { text: string; error?: boolean }) {
   return <div class={`ts-note${error ? " error" : ""}`} role="status">{text}</div>;
 }
 
+/** No code for this long: the window says so and offers another try, while the asking goes on. */
+export const SAY_AFTER_MS = 6_000;
+
+/** Something is on its way: the spinner and a line on what. */
+function Waiting({ text }: { text: string }) {
+  return <div class="ts-wait" role="status"><span class="ts-spin"><Ticks /></span><span>{text}</span></div>;
+}
+
 /** Sync mode: this TV shows its code and waits; another TV sends its data here or asks for this one's. */
 function Host({ onClose }: { onClose: () => void }) {
   const [code, setCode] = useState<RelayCode | null>(null);
@@ -73,10 +82,14 @@ function Host({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     let live = true;
     setFailed(false);
+    let late: ReturnType<typeof setTimeout> | undefined;
     void (async () => {
       try {
         for (;;) {
+          clearTimeout(late);
+          late = setTimeout(() => { if (live) setFailed(true); }, SAY_AFTER_MS);
           const c = await untilCode(() => relayCode(), () => live, () => setFailed(true));
+          clearTimeout(late);
           if (!live || !c) return;
           setFailed(false);
           setCode(c);
@@ -101,7 +114,7 @@ function Host({ onClose }: { onClose: () => void }) {
         }
       } catch { if (live) setFailed(true); }
     })();
-    return () => { live = false; };
+    return () => { live = false; clearTimeout(late); };
   }, [round]);
   useEffect(() => { setTimeout(() => focusFirst(document, asked ? "ts-yes" : failed ? "ts-retry" : "ts-done"), 0); }, [asked === null, failed]);
   const again = () => { setAsked(null); setCode(null); setRound((n) => n + 1); };
@@ -134,7 +147,7 @@ function Host({ onClose }: { onClose: () => void }) {
       buttons={<>{failed ? <Button small id="ts-retry" text={t("playerRetry")} onClick={() => setRound((n) => n + 1)} /> : null}<Button small id="ts-done" text={t("done")} onClick={onClose} /></>}>
       {failed ? <Note text={t("sa_settings_tg_remote_failed")} error />
         : code ? <CodeCard code={code.code} until={code.until} hint={t("syHostHint")} />
-          : <div class="ts-wait" />}
+          : <Waiting text={t("phoneGetting")} />}
       {note ? <Note {...note} /> : null}
     </StepWindow>
   );
@@ -207,7 +220,7 @@ export function TvSyncConnect({ onClose }: { onClose: () => void }) {
           <FormRow id="ts-take" icon="DOWNLOADS" title={t("syTake")} line={t("syncReceiveHint")} onClick={() => void take()} />
         </div>
       ) : (
-        step === "waiting" && own ? <CodeCard code={own} hint={`${t("syWaiting")}. ${t("syMatch")}`} /> : <div class="ts-wait" />
+        step === "waiting" && own ? <CodeCard code={own} hint={`${t("syWaiting")}. ${t("syMatch")}`} /> : null
       )}
       {step === "busy" ? <Note text={t("playlistLoading")} /> : null}
       {note ? <Note {...note} /> : null}

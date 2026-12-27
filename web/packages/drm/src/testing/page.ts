@@ -36,7 +36,7 @@ export class FakeElement {
   set innerHTML(_: string) { this.children = []; this.own = ""; }
   /** Every seen element with the class [c]. */
   all(c: string): FakeElement[] {
-    if (this.style.display === "none") return [];
+    if (this.style.display === "none" || this.style.visibility === "hidden") return [];
     const mine = this.className.split(" ").includes(c) ? [this as FakeElement] : [];
     return mine.concat(...this.children.map((x) => x.all(c)));
   }

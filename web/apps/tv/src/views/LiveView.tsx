@@ -28,10 +28,12 @@ import { COMPACT_ROWS, TILES_AUTO, tileColumns, type Settings } from "../state/s
 import type { Status } from "../state/usePlaylists";
 import { ChannelSearch } from "../state/channelSearch";
 import { interestRank } from "../state/interests";
+import { mixesPlaylists } from "../state/playlistMark";
 import { GuideContext } from "../state/GuideContext";
 import { GroupIcon, StageIcon } from "./GroupIcon";
 import { ChannelRow } from "./ChannelRow";
 import { PreviewPane } from "./PreviewPane";
+import { canTake } from "../state/handOver";
 import type { LeftArchive } from "../state/leftArchive";
 import { SearchEntry } from "./EntryRow";
 import { SIcon } from "./SettingsKit";
@@ -522,6 +524,7 @@ export function LiveView(p: Props) {
     const copy = [...found].sort((a, b) => byName(a.name, b.name));
     return sort === "az" ? copy : copy.reverse();
   }, [found, sort, settled, p.recents]);
+  const mixed = useMemo(() => mixesPlaylists(shown), [shown]);
   if (settled.trim() !== "" && !searching) filtered = shown;
   const tileRows = useMemo(() => { const out: Channel[][] = []; for (let i = 0; i < shown.length; i += TILES_PER_ROW) out.push(shown.slice(i, i + TILES_PER_ROW)); return out; }, [shown]);
 
@@ -926,10 +929,12 @@ export function LiveView(p: Props) {
   const chooseChip = (key: string) => { if (key !== group) { memory.channel = preview?.id ?? null; setGroup(key); } };
   const playing = (p.settings.preview || manual) && !p.paused ? preview?.id ?? null : null;
   const empty = shown.length === 0;
+  // Back from the player with the picture going on: the list stands at once beside it.
+  const [over] = useState(() => !!preview && canTake(preview.url));
   const emptyText = settled.trim() !== "" ? t("homeNoChannelsFound", { q: settled.trim() }) : p.channels.length === 0 ? t("homeNoPlaylist") : t("homeNoChannelsHere");
 
   return (
-    <div class="screen home">
+    <div class={`screen home${over ? " over" : ""}`}>
       <div class={`home-side${compact && sidePane ? " with-pane" : ""}${shape ? " home-3col" : ""}${!shape && guideCh ? " home-guide" : ""}${catsOpen ? " pushed" : ""}${shape && guideActive ? " guide-on" : ""}${!shape && !guideCh && !catsOpen && !tiles && p.settings.previewSize ? ` pv-${p.settings.previewSize}` : ""}`} onFocusIn={() => { if (catsRef.current) setCatsOpen(false); }}>
         <h1 class="home-title">{t("navLive")}</h1>
         <div class="home-list">
@@ -972,7 +977,7 @@ export function LiveView(p: Props) {
                 renderRow={(row, r) => (
                   <div class="ltiles">
                     {row.map((c, k) => (
-                      <ChannelRow key={c.id} variant="tile" onMove={startMove} canMove={canMove} moveOwn={moveOwn} channel={c} index={r * TILES_PER_ROW + k} number={perGroup ? undefined : group === FAV ? favNumbers.get(c.id) : numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
+                      <ChannelRow key={c.id} variant="tile" showPlaylist={mixed} onMove={startMove} canMove={canMove} moveOwn={moveOwn} channel={c} index={r * TILES_PER_ROW + k} number={perGroup ? undefined : group === FAV ? favNumbers.get(c.id) : numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
                         previewing={playing === c.id} watched={watchedIds.has(c.id)}
                         onOpen={(ch) => okChannel(ch, false)} onFav={p.onFav} onFocus={onFocusChannel} />
                     ))}
@@ -985,7 +990,7 @@ export function LiveView(p: Props) {
                 toTop={compact ? t("homeToTop") : undefined}
                 idOf={(c) => `ch-${c.id}`}
                 renderRow={(c, i) => (
-                  <ChannelRow variant="live" showPlaylist={group === FAV} onMove={startMove} canMove={canMove} moveOwn={moveOwn} channel={c} index={i} number={perGroup ? undefined : group === FAV ? favNumbers.get(c.id) : numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
+                  <ChannelRow variant="live" showPlaylist={mixed} onMove={startMove} canMove={canMove} moveOwn={moveOwn} channel={c} index={i} number={perGroup ? undefined : group === FAV ? favNumbers.get(c.id) : numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
                     previewing={sidePane && playing === c.id} opened={shape && guideActive && (guideCh ?? preview)?.id === c.id} watched={watchedIds.has(c.id)}
                     onOpen={(ch) => okChannel(ch, !cols)} onFav={p.onFav} onFocus={onFocusChannel}
                     onSchedule={compact ? (ch) => { clearTimeout(timer.current); setGuideCh(ch); setGuideActive(true); } : undefined} />

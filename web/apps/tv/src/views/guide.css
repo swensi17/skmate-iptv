@@ -58,7 +58,10 @@
 .gd-plate { flex: none; width: 64px; height: 44px; margin-right: 0; border-radius: 10px; overflow: hidden; background: var(--st-control);
   display: flex; align-items: center; justify-content: center; color: var(--st-dim); }
 .gd-plate img { width: 100%; height: 100%; object-fit: contain; }
-.gd-name { flex: 1 1 0%; min-width: 0; font-size: 21px; font-weight: 700; color: var(--st-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gd-who { flex: 1 1 0%; min-width: 0; }
+.gd-pl { display: block; margin-top: 1px; font-size: 14px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-theme="light"] .gd-pl { filter: brightness(0.72); }
+.gd-name { display: block; min-width: 0; font-size: 21px; font-weight: 700; color: var(--st-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gd-label.sel .gd-num, .gd-label.sel .gd-name { color: var(--st-blue); }
 
 /* The strips: 40 wider than the timeline, as Android clips them. The element itself holds the focus of the grid. */

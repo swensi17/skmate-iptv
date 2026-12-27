@@ -23,7 +23,7 @@ function Countdown({ until }: { until: number }) {
  * time and the hint. The plate takes the focus, so the remote's Back reaches the window. A new code comes by itself.
  * No digits where nothing takes them: the backup of a phone is only for the QR.
  */
-export function CodeCard(p: { qr?: string; code: string; address?: string; hint?: string; until?: number; big?: boolean; loading?: boolean }) {
+export function CodeCard(p: { qr?: string; code: string; address?: string; hint?: string; until?: number; big?: boolean; loading?: boolean; /** While loading: no place for digits, as none will come. */ bare?: boolean }) {
   // A new code on its way: the same size, so nothing jumps when it comes, but a dark plate with a spinner and words. On a
   // white one with a pale square it read as a QR that had not been drawn (#5407).
   if (p.loading) {
@@ -35,7 +35,7 @@ export function CodeCard(p: { qr?: string; code: string; address?: string; hint?
             <div class="code-qr-spin"><Ticks /></div>
             {p.hint ? <div class="code-qr-say">{p.hint}</div> : null}
           </div>
-          <div class="code-digits">––––––</div>
+          {p.bare ? null : <div class="code-digits">––––––</div>}
           <div class="code-life">&nbsp;</div>
         </div>
         <div class="code-hint">&nbsp;</div>

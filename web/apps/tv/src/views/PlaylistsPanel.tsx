@@ -5,14 +5,15 @@ import { PL_EVERY, RefreshRows } from "./refreshRows";
 import { focusFirst, Icon, Popup, Presence, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { desktop, type CompanionPayload } from "../state/desktop";
-import { isLocal } from "../state/localFiles";
-import { splitLists, stalkerSource, xtreamUrl, type PlaylistStore } from "../state/playlists";
+import { isLocal, maybePlaylist, nameOfFile } from "../state/localFiles";
+import { freeName, nameFromUrl, splitLists, stalkerSource, xtreamUrl, type PlaylistStore } from "../state/playlists";
 import type { Status } from "../state/usePlaylists";
 import { EditPlaylist, kindWords } from "./EditPlaylist";
 import { LinkDialog } from "./LinkDialog";
 import { readCopiedPlaylist } from "../platform/clipboard";
 import { ChoiceList, EditorLayer, SIcon, SNote, SRow, useSheet, useSheetBack, OverSheet } from "./SettingsKit";
 import { useFilePicker } from "./useFilePicker";
+import { useNaming } from "./useNaming";
 import { canPickFiles } from "../platform/files";
 import { AddSourceForm, FormRow, KIND_MARK, SourceWindow, type Kind } from "./AddSource";
 
@@ -22,7 +23,7 @@ interface Props {
   /** How many channels the playlist in use has now (0 while it loads). */
   channelCount: number;
   onAdd: (input: string, name?: string, kind?: PlaylistKind) => string | null;
-  onAddFile: (name: string, text: string, kind?: PlaylistKind) => Promise<string | null>;
+  onAddFile: (fileName: string, text: string, kind?: PlaylistKind, name?: string) => Promise<string | null>;
   onSelect: (id: string) => void;
   onEdit: (id: string, name: string, url: string, kind?: PlaylistKind) => string | null;
   onAskDelete: (id: string) => void;
@@ -46,7 +47,7 @@ function sourceOf(url: string): string {
  */
 function AddSource(p: {
   closing: boolean; busy: boolean; chooser: boolean; onPhone: () => void; onChooser: () => void; onClose: () => void; onDone: () => void;
-  onAdd: (link: string, name?: string, kind?: PlaylistKind) => string | null; onAddFile: (name: string, text: string, kind?: PlaylistKind) => Promise<string | null>;
+  onAdd: (link: string, name?: string, kind?: PlaylistKind) => string | null; onAddFile: Props["onAddFile"]; names: PlaylistStore["list"];
 }) {
   const [kind, setKind] = useState<Kind>("m3u");
   return (
@@ -55,37 +56,50 @@ function AddSource(p: {
       icon={p.chooser ? "playlist" : KIND_MARK[kind]} description={t("sa_setup_byo_source_description")}>
       {p.chooser ? (
         <ChooserRows onPhone={p.onPhone} onType={p.onChooser}
-        onFile={async (name, text) => { const err = await p.onAddFile(name, text); if (!err) p.onDone(); return err; }} onPaste={async () => {
-          // What was copied on this TV goes in at once: a link as a playlist address, an M3U text as a playlist file.
-          const got = await readCopiedPlaylist();
-          if (!got) return t("pasteNone");
-          const err = got.kind === "link" ? p.onAdd(got.link) : await p.onAddFile("playlist.m3u", got.text);
-          if (!err) p.onDone();
-          return err;
-        }} />
+          onFile={async (fileName, text, name) => { const err = await p.onAddFile(fileName, text, undefined, name); if (!err) p.onDone(); return err; }}
+          onLink={(link, name) => { const err = p.onAdd(link, name); if (!err) p.onDone(); return err; }} names={p.names} />
       ) : (
         <AddSourceForm idPrefix="pl" busy={p.busy} onKind={setKind}
           onSubmit={(link, name, has) => { const err = p.onAdd(link, name, has); if (!err) p.onDone(); return err; }}
-          onFile={async (name, text, has) => { const err = await p.onAddFile(name, text, has); if (!err) p.onDone(); return err; }} />
+          onFile={async (fileName, text, has, name) => { const err = await p.onAddFile(fileName, text, has, name); if (!err) p.onDone(); return err; }} />
       )}
     </SourceWindow>
   );
 }
 
 /** "From your phone", "From the clipboard", "From a file" and "Type it here", each with its short line (AddSourceChooserScreen.kt). */
-function ChooserRows(p: { onPhone: () => void; onType: () => void; onFile: (name: string, text: string) => Promise<string | null>; onPaste: () => Promise<string | null> }) {
+function ChooserRows(p: { onPhone: () => void; onType: () => void; onFile: (fileName: string, text: string, name?: string) => Promise<string | null>; onLink: (link: string, name: string) => string | null; names: PlaylistStore["list"] }) {
   useEffect(() => { const h = setTimeout(() => focusFirst(document, "pl-ch-phone"), 30); return () => clearTimeout(h); }, []);
   const [pasteErr, setPasteErr] = useState<string | null>(null);
   const [pasting, setPasting] = useState(false);
-  const file = useFilePicker("playlist", p.onFile, setPasteErr);
+  const from = useRef("pl-ch-file");
+  const naming = useNaming(setPasteErr, () => focusFirst(document, from.current));
+  const file = useFilePicker("playlist", (fileName, text) => {
+    if (!maybePlaylist(text)) return p.onFile(fileName, text);
+    from.current = "pl-ch-file";
+    naming.ask(nameOfFile(fileName), (name) => p.onFile(fileName, text, name));
+    return null;
+  }, setPasteErr);
+  // What was copied on this TV: a link as a playlist address, an M3U text as a playlist file.
+  const paste = async () => {
+    if (pasting) return;
+    setPasting(true); setPasteErr(null);
+    const got = await readCopiedPlaylist();
+    setPasting(false);
+    if (!got) { setPasteErr(t("pasteNone")); return; }
+    from.current = "pl-ch-paste";
+    if (got.kind === "link") naming.ask(nameFromUrl(got.link), (name) => p.onLink(got.link, name));
+    else naming.ask(freeName(t("plMine"), p.names), (name) => p.onFile("playlist.m3u", got.text, name));
+  };
   const end = <span class="sw-chevron"><Icon name="chevron" size={20} /></span>;
   return (
     <div class="src-form">
       <FormRow id="pl-ch-phone" icon="PHONE" title={t("sa_setup_from_phone")} line={t("sa_settings_line_add_from_phone")} end={end} onClick={p.onPhone} />
       <FormRow id="pl-ch-paste" icon="DOWNLOADS" title={t("pasteFrom")} line={pasting ? t("playlistLoading") : t("pasteFromLine")}
-        onClick={() => { if (pasting) return; setPasting(true); setPasteErr(null); void p.onPaste().then((e) => { setPasting(false); setPasteErr(e); }); }} />
+        onClick={() => void paste()} />
       {canPickFiles() ? <FormRow id="pl-ch-file" icon="FOLDER" title={t("plFilePick")} line={t("plKindHintFile")} onClick={file.open} /> : null}
       {file.node}
+      {naming.node}
       {pasteErr ? <div class="src-field-error"><span>{pasteErr}</span></div> : null}
       <FormRow id="pl-ch-type" icon="PENCIL" title={t("sa_settings_add_type_here")} line={t("sa_settings_line_add_type_here")} end={end} onClick={p.onType} />
     </div>
@@ -132,7 +146,7 @@ export function PlaylistsPanel(p: Props) {
   useSheetBack(choosing, () => { setChoosing(false); back("pl-show"); });
   const take = async (x: CompanionPayload) => {
     let err: string | null;
-    if (x.type === "m3u" && x.playlistContent.trim()) err = await p.onAddFile(x.playlistFileName || x.name || "playlist.m3u", x.playlistContent);
+    if (x.type === "m3u" && x.playlistContent.trim()) err = await p.onAddFile(x.playlistFileName || "playlist.m3u", x.playlistContent, undefined, x.name.trim() || (x.playlistFileName ? undefined : freeName(t("plMine"), p.store.list)));
     else if (x.type === "m3u") err = p.onAdd(x.server, x.name.trim() || undefined);
     else {
       const link = x.type === "xtream" ? xtreamUrl(x.server, x.user, x.pass) : stalkerSource(x.portalUrl, x.mac);
@@ -222,7 +236,7 @@ export function PlaylistsPanel(p: Props) {
             onPhone={() => { setAdding(null); setRemoteError(null); setRemote(true); }} onChooser={() => setAdding("type")}
             onClose={() => { if (adding === "type") { setAdding("choose"); return; } setAdding(null); setTimeout(() => back("pl-add-open"), 0); }}
             onDone={() => setAdding(null)}
-            onAdd={p.onAdd} onAddFile={p.onAddFile} />
+            onAdd={p.onAdd} onAddFile={p.onAddFile} names={p.store.list} />
         )}
       </Presence>
       {remote ? (

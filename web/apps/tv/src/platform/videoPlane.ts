@@ -1,5 +1,5 @@
 import { OLD_TV } from "./oldTv";
-import { PLANE_ATTR } from "@skmate/player";
+import { onPictureMoved, PLANE_ATTR } from "@skmate/player";
 import { repaintVideo } from "./repaint";
 import { detectPlatform } from "./index";
 
@@ -132,5 +132,6 @@ export function installVideoPlane(root: HTMLElement = document.documentElement, 
   };
   for (const ev of ["playing", "pause", "ended", "emptied", "error", "abort", "loadeddata", "resize"]) document.addEventListener(ev, heard, true);
   window.addEventListener("resize", () => sync());
+  onPictureMoved(() => sync());
   setInterval(() => sync(false), 500); // a moved or removed element raises no event
 }

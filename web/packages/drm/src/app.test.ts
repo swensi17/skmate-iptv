@@ -58,6 +58,7 @@ const title = (r: FakeElement) => (r.all("d-title")[0] ? r.all("d-title")[0]!.te
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date(2026, 5, 10, 12, 30) });
   page = fakePage();
+  vi.stubGlobal("requestAnimationFrame", (cb: () => void) => setTimeout(cb, 16));
   vi.stubGlobal("document", page.doc); vi.stubGlobal("window", page.win); vi.stubGlobal("Node", FakeElement);
 });
 afterEach(() => { app?.stop(); app = null; vi.unstubAllGlobals(); vi.useRealTimers(); });
@@ -518,47 +519,57 @@ describe("the marks of a row", () => {
     const r = new FakeElement("div");
     const list = makeList(r as unknown as HTMLElement, (i, row) => { row.name = `n${i}`; if (i >= 4) { row.on = true; row.part = 0.5; row.days = 7; row.sub = "now"; } });
     list.size(4, 50, { x: 0, y: 0, w: 900, h: 200 }, true); list.set(12, 0, "", false);
-    const box = r.all("d-row")[1]!;
-    let own = box.className, writes = 0;
-    Object.defineProperty(box, "className", { get: () => own, set: (v: string) => { own = v; writes++; } });
+    // Two pages lie on each other: the row is watched on the one it is seen on.
+    const seen = (k: number) => r.all("d-row")[k]!.className.split(" ").sort();
+    const boxes = r.children[0]!.children.filter((x) => x.className === "d-page").map((x) => x.children[1]!), writes = [0, 0];
+    boxes.forEach((box, k) => { let own = box.className; Object.defineProperty(box, "className", { get: () => own, set: (v: string) => { own = v; writes[k]!++; } }); });
     list.move(5);
-    expect(own.split(" ").sort()).toEqual(["d-row", "on", "pick", "tagged", "wide"]);
-    expect(writes).toBeLessThanOrEqual(2);
-    writes = 0; list.move(8);
-    expect(own.split(" ").sort()).toEqual(["d-row", "on", "tagged", "wide"]);
-    expect(writes).toBe(1);
+    expect(seen(1)).toEqual(["d-row", "on", "pick", "tagged", "wide"]);
+    list.move(8);
+    expect(seen(1)).toEqual(["d-row", "on", "tagged", "wide"]);
+    expect(Math.max(...writes)).toBeLessThanOrEqual(3);
   });
 });
-describe("a page turned by a held key", () => {
+describe("a page that turns", () => {
   const setup = () => {
     const frames: Array<() => void> = [];
     vi.stubGlobal("requestAnimationFrame", (cb: () => void) => frames.push(cb));
     const r = new FakeElement("div");
-    const list = makeList(r as unknown as HTMLElement, (i, row) => { row.name = `n${i}`; row.logo = `l${i}`; });
+    const wrote: number[] = [];
+    const list = makeList(r as unknown as HTMLElement, (i, row) => { wrote.push(i); row.name = `n${i}`; row.logo = `l${i}`; });
     list.size(18, 900 / 18, { x: 0, y: 0, w: 900, h: 900 }, true); list.set(100, 17, "", false);
-    return { list, names: () => r.all("d-name").map((e) => e.textContent), logos: () => r.all("d-logo")[0]!.style.backgroundImage, draw: () => { while (frames.length) frames.shift()!(); } };
+    return { list, wrote, names: () => r.all("d-name").map((e) => e.textContent), logos: () => r.all("d-logo")[0]!.style.backgroundImage, draw: () => { while (frames.length) frames.shift()!(); } };
   };
-  it("is written over a few frames, the cursor's end first", () => {
+  const page = (from: number): string[] => Array.from({ length: 18 }, (_, i) => `n${from + i}`);
+  it("is never seen half written, ready or not", () => {
     const { list, names, draw } = setup();
-    list.move(18, true);
-    expect([names()[0], names()[17]]).toEqual(["n18", "n17"]);
-    draw();
-    expect(names()).toEqual(Array.from({ length: 18 }, (_, i) => `n${18 + i}`));
-    list.move(17, true);
-    expect([names()[0], names()[17]]).toEqual(["n18", "n17"]);
+    list.move(18, true); expect(names()).toEqual(page(18));
+    draw(); expect(names()).toEqual(page(18));
+    list.move(17, true); expect(names()).toEqual(page(0));
   });
-  it("asks for no logo until the key is let go", () => {
-    const { list, logos } = setup();
-    vi.advanceTimersByTime(200); expect(logos()).toBe('url("l0")');
-    for (let i = 18; i < 60; i++) { list.move(i, true); vi.advanceTimersByTime(40); expect(logos()).toBe("none"); }
+  it("is written before the cursor comes to it, the way the cursor goes", () => {
+    const { list, wrote, draw } = setup();
+    list.move(15); list.move(16); draw(); wrote.length = 0;
+    list.move(17); draw(); list.move(18); expect(wrote).toEqual([]);
+    draw(); expect(wrote).toEqual(Array.from({ length: 18 }, (_, i) => 36 + i));
+    wrote.length = 0; list.move(19); list.move(18); draw(); expect(wrote[0]).toBe(0); expect(wrote).toHaveLength(18);
+  });
+  it("is written again after the programmes came in", () => {
+    const { list, wrote, draw } = setup();
+    list.move(15); list.move(16); draw(); list.refresh(); wrote.length = 0;
+    list.move(18); expect(wrote).toEqual(Array.from({ length: 18 }, (_, i) => 18 + i));
+  });
+  it("turns with its logos after a rest, and asks for no more until the key is let go", () => {
+    const { list, logos, draw } = setup();
+    vi.advanceTimersByTime(200); expect(logos()).toBe('url("l0")'); draw();
+    list.move(18, true); expect(logos()).toBe('url("l18")');
+    for (let i = 36; i < 60; i++) { list.move(i, true); draw(); vi.advanceTimersByTime(40); expect(logos()).toBe("none"); }
     vi.advanceTimersByTime(200); expect(logos()).toBe('url("l54")');
   });
-  it("gives way to the next page, and a single press writes it whole", () => {
+  it("gives way to a jump", () => {
     const { list, names, draw } = setup();
-    list.move(18, true); list.move(40);
-    expect(names()[17]).toBe("n53");
-    draw();
-    expect([names()[0], names()[17]]).toEqual(["n36", "n53"]);
+    list.move(18, true); list.move(40); expect(names()).toEqual(page(36));
+    draw(); expect(names()).toEqual(page(36));
   });
 });
 

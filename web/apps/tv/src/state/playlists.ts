@@ -20,6 +20,14 @@ export function nameFromUrl(url: string): string {
   }
 }
 
+/** [base], or "[base] 2", "3"… while a playlist already has that name. */
+export function freeName(base: string, list: ReadonlyArray<{ name: string }>): string {
+  const taken = (n: string) => list.some((p) => p.name.trim().toLowerCase() === n.toLowerCase());
+  let name = base;
+  for (let i = 2; taken(name); i++) name = `${base} ${i}`;
+  return name;
+}
+
 /** Accepts only http(s) links; everything else is not a playlist the TV can fetch. */
 export function normalizeUrl(input: string): string | null {
   const s = input.trim();

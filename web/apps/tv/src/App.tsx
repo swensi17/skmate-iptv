@@ -65,7 +65,7 @@ import { FILMS, isFilmId, joinSources, useFilms } from "./state/films";
 import { continueWatching, loadProgress, migrateStoredProgress, progressKey, saveProgress, type Progress } from "./state/progress";
 import { cacheGet } from "./state/fetchPlaylist";
 import { isStalker, loadStore } from "./state/playlists";
-import { playlistMarks } from "./state/playlistMark";
+import { markOf, playlistMarks } from "./state/playlistMark";
 import { parseM3U, warmMirrors, xtreamAccount } from "@skmate/core";
 import { forgetPlace, loadPlace, savePlace } from "./state/place";
 import { mayStartPlaying, startStood, START_SAFE_MS } from "./state/bootGuard";
@@ -169,7 +169,6 @@ export function App() {
   const [upcoming, setUpcoming] = useState<{ channel: Channel; programme: Programme; list: readonly Channel[] } | null>(null);
   const [note, setNote] = useState<Reminder | null>(null);
   const [qr, setQr] = useState<{ name: string; address: string } | null>(null);
-  const [leaving, setLeaving] = useState(false);
   const [railOpen, setRail] = useState(false);
   // Left and Right in quick turns must not make the menu and the screen beside it sway: the menu opens at once and
   // closes only when nothing has asked for it for a moment, so a run of presses moves the screen once, not every time.
@@ -441,8 +440,9 @@ export function App() {
     const at = playing?.archive ? moment.current?.() ?? null : null;
     setLeft(on && at !== null ? leftArchive(on, editedGuide.of(on.id), at) : null);
     if (on && playing) watched.current = { channel: on, list: playing.list, at };
-    setLeaving(true);
-    setTimeout(() => { setPlaying(null); setLeaving(false); }, 200); // the player fades out before it is gone
+    // At once: the picture stands full screen until the list is drawn, and goes on in its window. Faded out first, it
+    // left the TV's empty plane on the screen, black, for as long as the list took to be made (#5696).
+    setPlaying(null);
   };
   backToWatched.current = () => {
     const w = watched.current;
@@ -1060,7 +1060,7 @@ export function App() {
       <GuideContext.Provider value={guideValue}><EditsContext.Provider value={editsApi}><RecentContext.Provider value={recentApi}>
       <Guard area="player" onFail={(m) => { setPlaying(null); setFlash({ icon: "warning", text: m }); }}>
       <PlayerView
-        channels={playing.list} catalog={channels} index={playing.index} favorites={favorites} recents={recents} closing={leaving}
+        channels={playing.list} catalog={channels} index={playing.index} favorites={favorites} recents={recents}
         onPick={(c, list) => setPlaying({ list, index: Math.max(0, list.findIndex((x) => x.id === c.id)) })}
         onStep={(d) => setPlaying((cur) => (cur ? { list: cur.list, index: (cur.index + d + cur.list.length) % cur.list.length } : cur))}
         onFav={toggleFavorite} onExit={exitPlayer} onRefused={pl.recheck}
@@ -1074,7 +1074,7 @@ export function App() {
         settingsOpen={sheet} onOpenSettings={() => openSheet(null, "menu")}
         // player functions (Android): the playlist's own "Stop retrying after"
         playlistId={playlistId}
-        playlistName={pl.lives.length > 1 ? pl.active?.name : undefined}
+        playlistName={pl.lives.length > 1 ? (markOf(marks, playing.list[playing.index]?.id ?? "")?.name ?? pl.active?.name) : undefined}
       />
       </Guard>
       {exitToast}
