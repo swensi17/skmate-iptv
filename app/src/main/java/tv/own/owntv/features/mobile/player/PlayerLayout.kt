@@ -4,7 +4,12 @@ package tv.own.owntv.features.mobile.player
 
 /** How the player shares the window with everything else. */
 internal enum class PlayerLayout {
-    MINI, DOCK, PAGE, SIDE, FULL;
+    MINI,
+    DOCK,
+    PAGE,
+    SIDE,
+    FULL,
+    ;
 
     /** The app around the picture stays in use. */
     val small: Boolean get() = this == MINI || this == DOCK
