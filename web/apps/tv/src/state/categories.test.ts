@@ -1,11 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
-import { arrangeCategories, hideCategory, moveItem, restorePlan } from "./categories";
+import { arrangeCategories, besideCategory, hideCategory, moveItem, restorePlan } from "./categories";
 
 const g = (...n: string[]) => n.map((name) => ({ name }));
 describe("home categories (hide / move / restore)", () => {
   it("hidden ones leave the list, the saved order comes first", () => {
     const s = hideCategory({ hidden: [], order: ["c", "a"] }, "b");
     expect(arrangeCategories(g("a", "b", "c", "d"), s).map((x) => x.name)).toEqual(["c", "a", "d"]);
+  });
+  it("a hidden category gives way to the next one, the last to the one before", () => {
+    expect(besideCategory(["~all", "Moldova", "Russia"], "Moldova")).toBe("Russia");
+    expect(besideCategory(["~all", "Moldova", "Russia"], "Russia")).toBe("Moldova");
+    expect(besideCategory(["~all"], "Moldova")).toBeNull();
   });
   it("moving a carried row", () => {
     expect(moveItem(["a", "b", "c"], 0, 2)).toEqual(["b", "c", "a"]);
