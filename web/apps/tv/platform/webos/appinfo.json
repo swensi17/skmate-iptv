@@ -1,6 +1,6 @@
 {
   "id": "uz.skmate.iptv",
-  "version": "2.9.24",
+  "version": "2.9.25",
   "supportGIP": true,
   "vendor": "SkMate",
   "type": "web",
@@ -10,7 +10,6 @@
   "largeIcon": "icon-large.png",
   "splashBackground": "splash.png",
   "bgColor": "#232629",
-  "resolution": "1920x1080",
   "disableBackHistoryAPI": true,
   "requiredACG": [],
   "iconColor": "#ffffff"

@@ -1,6 +1,7 @@
 import { useState } from "preact/hooks";
 import { Icon } from "@skmate/ui";
 import { t } from "../i18n";
+import { desktop } from "../state/desktop";
 import { compactLayout, hms, type InfoClockPlace, TrackGlyph } from "./PlayerChrome";
 import { SeekTimeline } from "./SeekTimeline";
 import { StreamCorner } from "./StreamCorner";
@@ -82,6 +83,13 @@ export function FilmHud(p: {
           <span class="tpk-side end" />
         </div>
         <div class="tb-tiles film" role="toolbar">
+          {/* A mouse has no Back key: on a computer the way out of the film stands first in the row. */}
+          {desktop() ? (
+            <button class="tb-tile" data-focus="vod-out" onClick={p.onBack}>
+              <span class="tb-disc"><Icon name="back" size={32} /></span>
+              <span class="tb-tile-label">{t("wzBack")}</span>
+            </button>
+          ) : null}
           {p.tiles.map((x) => (
             <button key={x.id} class={`tb-tile${x.active ? " active" : ""}`} data-focus={x.id} aria-pressed={x.active} onClick={x.run}>
               <span class="tb-disc">{x.icon === "audio" || x.icon === "subtitle" ? <TrackGlyph kind={x.icon} size={32} /> : <Icon name={x.icon} size={32} />}</span>

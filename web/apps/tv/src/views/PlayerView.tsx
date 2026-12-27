@@ -857,7 +857,10 @@ export function PlayerView(p: Props) {
     ...(canExit() ? [{ id: "tb-exit", icon: "power" as IconName, label: t("sa_common_exit"), run: () => { hide(); p.onExit(); exitApp(); } }] : []),
   ];
   // Every button switched off: no row at all, the whole set came back instead (#5513).
-  const tiles = arrangeTiles(allTiles, settings.playerTiles ?? [], settings.playerTilesOff ?? []);
+  // A mouse has no Back key: on a computer the way out of the channel stands first in the row, always.
+  const wayOut: TileDef[] = desktop() ? [{ id: "tb-back", icon: "back", label: t("wzBack"), run: () => { hide(); p.onExit(); } }] : [];
+  const tiles = [...wayOut, ...arrangeTiles(allTiles, settings.playerTiles ?? [], settings.playerTilesOff ?? [])];
+  const firstTile = (tiles[wayOut.length] ?? tiles[0])?.id;
   // 2.6.0 TvBoxRecentRow: the guide, the history, then up to 10 channels watched before this one.
   const recentRow = p.recents.filter((c) => c.id !== channel.id).slice(0, RECENT_MAX);
   const rowCards: RowCard[] = recentRow.length === 0 || !settings.playerRecents ? [] : [
@@ -896,7 +899,7 @@ export function PlayerView(p: Props) {
   useEffect(() => {
     if (!shown || step !== "tiles" || inert) return;
     const onRow = rowCards.length > 0 && !toolsOpen && !lastTile.current;
-    const id = onRow ? rowCards[0]?.id : lastTile.current && tiles.some((x) => x.id === lastTile.current) ? lastTile.current : tiles[0]?.id;
+    const id = onRow ? rowCards[0]?.id : lastTile.current && tiles.some((x) => x.id === lastTile.current) ? lastTile.current : firstTile;
     lastTile.current = null;
     if (id) setTimeout(() => focusFirst(document, id), 16);
   }, [shown, step, inert, toolsOpen]);
@@ -1062,7 +1065,7 @@ export function PlayerView(p: Props) {
           if (k !== "ok") wake(true); else if (!e.repeat) { if (paused) playPause(); else hide(); }
           return;
         }
-        if (onRow && k === "down") { swallow(e); setToolsOpen(true); setTimeout(() => focusFirst(document, tiles[0]?.id), 16); wake(true); return; }
+        if (onRow && k === "down") { swallow(e); setToolsOpen(true); setTimeout(() => focusFirst(document, firstTile), 16); wake(true); return; }
         if (onRow && k === "up") { swallow(e); if (canWind) { keptKey = { id: "tp-pause", at: Date.now(), of: channel.id }; show("seek"); } else wake(true); return; }
         if (!onRow && k === "up" && rowCards.length > 0) { swallow(e); setToolsOpen(false); setTimeout(() => focusFirst(document, rowCards[0]?.id), 16); wake(true); return; }
         if (k === "left" || k === "right") {
@@ -1369,7 +1372,7 @@ export function PlayerView(p: Props) {
             <div class="tb-col" data-text={String(Math.min(3, Math.max(0, settings.infoText | 0)))}>
               {info}
               {step === "tiles" && rowCards.length > 0 ? <RecentRow cards={rowCards} now={tick} /> : null}
-              {step === "tiles" && tiles.length > 0 && (toolsOpen || rowCards.length === 0 || compactLayout()) ? (
+              {step === "tiles" && tiles.length > 0 && (toolsOpen || rowCards.length === 0 || compactLayout() || desktop() !== null) ? (
                 <div class="tb-tiles" role="toolbar">
                   {tiles.map((x) => (
                     <button key={x.id} class={`tb-tile${x.active ? " active" : ""}`} data-focus={x.id} aria-pressed={x.active} onClick={(ev) => { if ((ev as MouseEvent).detail > 0) runTile(x); }}>

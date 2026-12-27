@@ -40,20 +40,6 @@ export function stageOffset(width: number, height: number, tall = STAGE_H): { le
   return { left: Math.round((width - STAGE_W) / 2), top: Math.round((height - tall) / 2) };
 }
 
-/**
- * The size the stage is fitted to. An LG app is always full screen and appinfo.json asks for a 1920×1080 picture, yet
- * some webOS 3 sets (HD Ready ones, LJ480U) report the old 1280×720 window, and a screen of the same size, while the
- * picture is 1920×1080: the stage then filled two thirds of the screen. A 16:9 window smaller than that, on webOS, is
- * the full picture: 1920×1080.
- */
-export function viewSize(win: Pick<Window, "innerWidth" | "innerHeight"> & { screen?: { width?: number; height?: number }; navigator?: { userAgent?: string } }): { w: number; h: number } {
-  const w = win.innerWidth;
-  const h = win.innerHeight;
-  const ua = (win.navigator && win.navigator.userAgent) || "";
-  if (/web0s|webos/i.test(ua) && w > 0 && h > 0 && w < 1920 && h < 1080 && Math.abs(w / h - 16 / 9) < 0.05) return { w: 1920, h: 1080 };
-  return { w, h };
-}
-
 /** Keeps `--stage-scale` and the box position on the root in step with the window; returns the function that stops it. */
 /**
  * Settings › interface scale on a browser without CSS variables (Tizen 2.4): there `--ui-zoom` is never read, the
@@ -84,22 +70,15 @@ export function fitStage(root: HTMLElement = document.documentElement, win: Wind
       root.style.removeProperty("--stage-top");
       return;
     }
-    const { w, h: whole } = viewSize(win);
-    const above = barAbove(), h = whole - above;
+    // The window is what the TV shows, also where it is 1280×720 (HD LG sets, webOS 3): a stage drawn for 1920×1080
+    // there is cut at two thirds. The package itself asks for no size (appinfo.json), or such a TV leaves it in a corner.
+    const above = barAbove(), w = win.innerWidth, h = win.innerHeight - above;
     // A TV's on-screen keyboard makes the window shorter while a field is being typed in. Refitting then would shrink
     // the whole interface away from the viewer; the keyboard only covers the bottom, so the stage stays as it was
     // (the entry panel keeps its field near the top for this reason) and is fitted again once the keyboard is gone.
     if (typing() && w === lastW && h < lastH) return;
     lastW = w;
     lastH = h;
-    // The window said to be smaller than the picture (above): the page, which clips to its window, is given the
-    // picture's size too, or everything past 1280×720 is cut off, the first screen's buttons with it (webOS 3.9, #3589).
-    const wider = w > win.innerWidth;
-    for (const box of [root, win.document.body]) {
-      if (!box || !box.style) continue;
-      if (wider) { box.style.width = `${w}px`; box.style.height = `${h}px`; }
-      else if (box.style.width) { box.style.width = ""; box.style.height = ""; }
-    }
     if (stretches) {
       const next = heightFor(w, h);
       root.style.setProperty("--stage-h", `${next}px`);
