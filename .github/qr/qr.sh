@@ -53,7 +53,7 @@ is "чужой ключ" "$(code -X POST -H 'X-Skmate-Key: AAAAAAAAAAAAAAAAAAAAA
 OLD=$KEY; adb shell input keyevent 3; sleep 4; shut "когда приложение свёрнуто"
 start; until_ lan-again 'откройте адрес' 10; qr; way; [ -n "$KEY" ] && [ "$KEY" != "$OLD" ] && ok "после возврата новый ключ" || no "ключ прежний"
 shot lan-full; tap 'другой сети'; until_ no-service 'не отвечает' 15; shut "при другом способе"
-tap 'той же сети'; until_ lan-back 'откройте адрес' 10; qr; way
+tap 'же сети'; until_ lan-back 'откройте адрес' 10; qr; way
 node .github/qr/phone.mjs m3u "$URL" out/add && ok "телефон отправил" || no "телефон не отправил"
 OCR=0; until_ form-filled '10\.0\.2\.2:8000' 10
 sleep 1; shut "после отправки"; SECRETS="$OLD $KEY parol1"
