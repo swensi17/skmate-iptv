@@ -274,4 +274,17 @@
     <string name="storage_allow_files">ഫയലുകളിലേക്കുള്ള ആക്സസ് അനുവദിക്കുക</string>
     <string name="sync_error_rate_limited">ഈ സെർവറിലേക്ക് അഭ്യർത്ഥനകൾ വളരെ കൂടുതലാണ്. പിന്നീട് ശ്രമിക്കാൻ അത് ആവശ്യപ്പെടുന്നു.</string>
     <string name="setup_error_secure">സെർവറുമായി സുരക്ഷിത കണക്ഷൻ സാധിച്ചില്ല. ഈ ഉപകരണത്തിലെ തീയതിയും സമയവും പരിശോധിക്കുക</string>
+    <string name="remote_lan_scan">ഈ ഉപകരണമുള്ള അതേ Wi-Fi-യിലേക്ക് ഫോൺ ബന്ധിപ്പിച്ച് കോഡ് സ്കാൻ ചെയ്യുക. ഇന്റർനെറ്റ് വേണ്ട.</string>
+    <string name="remote_lan_by_hand">ക്യാമറ ഇല്ലേ? <xliff:g id="address">%1$s</xliff:g> തുറന്ന് PIN <xliff:g id="pin">%2$s</xliff:g> നൽകുക</string>
+    <string name="remote_lan_expired">കോഡിന്റെ കാലാവധി കഴിഞ്ഞു. പുതിയത് എടുക്കുക.</string>
+    <string name="remote_other_network">ഫോൺ മറ്റൊരു നെറ്റ്‌വർക്കിൽ</string>
+    <string name="remote_same_network">ഫോൺ ഇതേ നെറ്റ്‌വർക്കിൽ</string>
+    <string name="remote_no_service">SkMate സേവനം പ്രതികരിക്കുന്നില്ല. ഈ ഉപകരണമുള്ള അതേ Wi-Fi-യിലേക്ക് ഫോൺ ബന്ധിപ്പിക്കുക, അല്ലെങ്കിൽ പ്ലേലിസ്റ്റ് നേരിട്ട് ചേർക്കുക.</string>
+    <string name="remote_no_home_network">ഫോണിന് എത്താവുന്ന Wi-Fi-യിലോ കേബിൾ നെറ്റ്‌വർക്കിലോ ഈ ഉപകരണം ഇല്ല</string>
+    <string name="companion_phone_unreachable">TV-യിലേക്ക് എത്താനായില്ല. ഫോൺ TV-യുള്ള അതേ Wi-Fi-യിൽ ആയിരിക്കണം, ഗസ്റ്റ് നെറ്റ്‌വർക്കിൽ അല്ല. ഫോണിൽ VPN ഉണ്ടെങ്കിൽ ഓഫാക്കുക.</string>
+    <string name="companion_window_over">TV-യിലെ വിൻഡോ അടച്ചു അല്ലെങ്കിൽ കോഡ് മാറി. TV-യിലെ കോഡ് വീണ്ടും സ്കാൻ ചെയ്യുക.</string>
+    <string name="companion_pin_blocked">പലതവണ തെറ്റായ PIN നൽകി. QR കോഡ് സ്കാൻ ചെയ്യുക, അല്ലെങ്കിൽ TV-യിൽ പുതിയ കോഡ് എടുക്കുക.</string>
+    <string name="companion_open_by_pin">PIN ഉപയോഗിച്ച് തുറന്ന പേജിന് QR കോഡിലൂടെ തുറന്നതിനേക്കാൾ സംരക്ഷണം കുറവാണ്. സ്വന്തം വീട്ടിലെ നെറ്റ്‌വർക്കിൽ മാത്രം അയയ്ക്കുക.</string>
+    <string name="companion_file_too_large">ഫയൽ വളരെ വലുതാണ്.</string>
+    <string name="companion_saved_source_next">TV-യിൽ വിവരങ്ങൾ പരിശോധിച്ച് റിമോട്ട് ഉപയോഗിച്ച് ഇറക്കുമതി തുടങ്ങുക.</string>
 </resources>

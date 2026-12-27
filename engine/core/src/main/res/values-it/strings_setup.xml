@@ -278,4 +278,17 @@
     <string name="storage_allow_files">Consenti l’accesso ai file</string>
     <string name="sync_error_rate_limited">Troppe richieste a questo server. Chiede di riprovare più tardi.</string>
     <string name="setup_error_secure">Connessione sicura al server non riuscita. Controlla data e ora su questo dispositivo</string>
+    <string name="remote_lan_scan">Collega il telefono allo stesso Wi-Fi di questo dispositivo e inquadra il codice. Internet non serve.</string>
+    <string name="remote_lan_by_hand">Niente fotocamera? Apri <xliff:g id="address">%1$s</xliff:g> e inserisci il PIN <xliff:g id="pin">%2$s</xliff:g></string>
+    <string name="remote_lan_expired">Il codice è scaduto. Prendine uno nuovo.</string>
+    <string name="remote_other_network">Telefono su un\'altra rete</string>
+    <string name="remote_same_network">Telefono sulla stessa rete</string>
+    <string name="remote_no_service">Il servizio SkMate non risponde. Collega il telefono allo stesso Wi-Fi di questo dispositivo o aggiungi la playlist a mano.</string>
+    <string name="remote_no_home_network">Questo dispositivo non è su una rete Wi-Fi o cablata raggiungibile da un telefono</string>
+    <string name="companion_phone_unreachable">TV non raggiungibile. Il telefono deve essere sullo stesso Wi-Fi della TV, non su una rete ospiti. Se il telefono usa una VPN, disattivala.</string>
+    <string name="companion_window_over">La finestra sulla TV è stata chiusa o il codice è cambiato. Inquadra di nuovo il codice sulla TV.</string>
+    <string name="companion_pin_blocked">Troppi PIN errati. Inquadra il codice QR o prendi un nuovo codice sulla TV.</string>
+    <string name="companion_open_by_pin">Una pagina aperta con il PIN è meno protetta di quella aperta con il codice QR. Invia dati solo sulla tua rete di casa.</string>
+    <string name="companion_file_too_large">Il file è troppo grande.</string>
+    <string name="companion_saved_source_next">Controlla i dati sulla TV e avvia l\'importazione con il telecomando.</string>
 </resources>

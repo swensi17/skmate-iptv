@@ -290,4 +290,17 @@
     <string name="storage_allow_files">السماح بالوصول إلى الملفات</string>
     <string name="sync_error_rate_limited">طلبات كثيرة جدًا على هذا الخادم. يطلب المحاولة لاحقًا.</string>
     <string name="setup_error_secure">تعذّر الاتصال الآمن بالخادم. تحقق من التاريخ والوقت على هذا الجهاز</string>
+    <string name="remote_lan_scan">صِل الهاتف بشبكة Wi-Fi نفسها التي يتصل بها هذا الجهاز وامسح الرمز. لا حاجة إلى الإنترنت.</string>
+    <string name="remote_lan_by_hand">لا توجد كاميرا؟ افتح <xliff:g id="address">%1$s</xliff:g> وأدخل رقم PIN ‏<xliff:g id="pin">%2$s</xliff:g></string>
+    <string name="remote_lan_expired">انتهت صلاحية الرمز. احصل على رمز جديد.</string>
+    <string name="remote_other_network">الهاتف على شبكة أخرى</string>
+    <string name="remote_same_network">الهاتف على الشبكة نفسها</string>
+    <string name="remote_no_service">خدمة SkMate لا تستجيب. صِل الهاتف بشبكة Wi-Fi نفسها التي يتصل بها هذا الجهاز، أو أضف القائمة يدويًا.</string>
+    <string name="remote_no_home_network">هذا الجهاز ليس على شبكة Wi-Fi أو شبكة سلكية يمكن للهاتف الوصول إليها</string>
+    <string name="companion_phone_unreachable">تعذر الوصول إلى التلفاز. يجب أن يكون الهاتف على شبكة Wi-Fi نفسها مع التلفاز، لا على شبكة الضيوف. إذا كان الهاتف يستخدم VPN فأوقفه.</string>
+    <string name="companion_window_over">أُغلقت النافذة على التلفاز أو تغيّر رمزها. امسح الرمز على التلفاز مرة أخرى.</string>
+    <string name="companion_pin_blocked">محاولات PIN خاطئة كثيرة. امسح رمز QR أو احصل على رمز جديد على التلفاز.</string>
+    <string name="companion_open_by_pin">الصفحة المفتوحة برقم PIN أقل حماية من المفتوحة برمز QR. لا ترسل البيانات إلا على شبكتك المنزلية.</string>
+    <string name="companion_file_too_large">الملف كبير جدًا.</string>
+    <string name="companion_saved_source_next">تحقق من البيانات على التلفاز وابدأ الاستيراد بجهاز التحكم.</string>
 </resources>

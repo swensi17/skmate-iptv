@@ -91,21 +91,13 @@ fun RemoteBackgroundDialog(
     LaunchedEffect(Unit) { onStart(tv.own.owntv.core.companion.CompanionLink.DEFAULT_PORT) }
     LaunchedEffect(images) { images.collect(onImageReceived) }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { onStop() } }
-    val restart = { onStart(tv.own.owntv.core.companion.CompanionLink.DEFAULT_PORT) }
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = onDismiss,
         title = stringResource(R.string.setup_send_from_phone),
         body = stringResource(R.string.setup_phone_background_description),
         width = 820.mpx,
         buttons = {
-            when (state) {
-                is tv.own.owntv.core.companion.CompanionServerState.Failed ->
-                    tv.own.owntv.ui.stage.StageButton(stringResource(R.string.setup_try_again), onClick = restart, height = 56.mpx, textSize = 19)
-                // Restarting mints a fresh PIN, so this is the recovery path — not a retry of a failure.
-                tv.own.owntv.core.companion.CompanionServerState.Locked ->
-                    tv.own.owntv.ui.stage.StageButton(stringResource(R.string.setup_start_again_new_pin), onClick = restart, height = 56.mpx, textSize = 19)
-                else -> Unit
-            }
+            NewQrButton(state)
             tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_cancel), onClick = onDismiss, height = 56.mpx, textSize = 19, modifier = Modifier.focusRequester(firstFocus))
         },
     ) {
@@ -115,7 +107,7 @@ fun RemoteBackgroundDialog(
 
 /**
  * The companion server's state as a Stage popup shows it: opening…, then the QR (on white, so it
- * scans) beside the PIN in large accent digits and the address to open; or what went wrong. Shared by
+ * scans) beside the address and the PIN for a device without a camera; or what went wrong. Shared by
  * every "send it from another device" popup, so they all read the same.
  */
 @Composable
@@ -124,6 +116,7 @@ internal fun StageCompanionStatus(state: tv.own.owntv.core.companion.CompanionSe
     val muted = tv.own.owntv.ui.theme.StageColors.Muted
     val danger = tv.own.owntv.ui.theme.StageColors.Danger
     val body = tv.own.owntv.ui.theme.stageText(18, 500)
+    FollowHomeNetwork()
     when (state) {
         tv.own.owntv.core.companion.CompanionServerState.Idle,
         tv.own.owntv.core.companion.CompanionServerState.Starting,
@@ -139,15 +132,20 @@ internal fun StageCompanionStatus(state: tv.own.owntv.core.companion.CompanionSe
                 )
             }
             Column {
-                Text(stringResource(R.string.setup_enter_pin_browser), style = body, color = muted)
-                Text(
-                    state.pin, style = tv.own.owntv.ui.theme.stageText(52, 800, androidx.compose.ui.unit.TextUnit(0.18f, androidx.compose.ui.unit.TextUnitType.Em)),
-                    color = tv.own.owntv.ui.theme.stageAccent.accent,
-                )
+                Text(stringResource(R.string.remote_lan_scan), style = body, color = text)
                 Text(stringResource(R.string.setup_open_url), style = body, color = muted, modifier = Modifier.padding(top = 12.mpx))
                 state.urls.forEach { url -> Text(url, style = tv.own.owntv.ui.theme.stageText(20, 700), color = text) }
+                // Empty once somebody guessed at it: the QR goes on working.
+                if (state.pin.isNotEmpty()) {
+                    Text(stringResource(R.string.setup_enter_pin_browser), style = body, color = muted, modifier = Modifier.padding(top = 12.mpx))
+                    Text(
+                        state.pin, style = tv.own.owntv.ui.theme.stageText(52, 800, androidx.compose.ui.unit.TextUnit(0.18f, androidx.compose.ui.unit.TextUnitType.Em)),
+                        color = tv.own.owntv.ui.theme.stageAccent.accent,
+                    )
+                }
             }
         }
+        tv.own.owntv.core.companion.CompanionServerState.Expired -> Text(stringResource(R.string.remote_lan_expired), style = body, color = muted)
         is tv.own.owntv.core.companion.CompanionServerState.Failed -> Text(state.failure.displayText(), style = body, color = danger)
         tv.own.owntv.core.companion.CompanionServerState.Locked -> Text(companionLockedText(), style = body, color = danger)
     }

@@ -1,0 +1,124 @@
+{
+  "about": "The key is 32 bytes, in the QR after # as base64url. The header is made of that text, HKDF-SHA-256 of the bytes, empty salt. AES-256-GCM, 12-byte iv, no additional data, the 16-byte tag at the end. base64url without =.",
+  "info": {
+    "send": "skmate-lan-v1",
+    "take": "skmate-lan-v1 tv",
+    "mail": "skmate-mail-v1",
+    "mailTopic": "skmate-mail-v1 topic",
+    "mailAnswer": "skmate-mail-v1 tv"
+  },
+  "send": [
+    {
+      "name": "m3u",
+      "key": "AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5wMfO1dw",
+      "keyHeader": "r33TnzAusELuWe48Atu6CA",
+      "cipherKeyHex": "bfaf59714afafb2b267cfc3de7ec7ec62885aa72dd4f693bcc9c474328955392",
+      "plain": "{\"kind\":\"m3u\",\"url\":\"http://tv.example/list.m3u?a=1&b=2\",\"name\":\"Дом\"}",
+      "body": {
+        "v": 1,
+        "iv": "AwgNEhccISYrMDU6",
+        "data": "z0XpHJl4we1cFpDCMpY7qMj3nC1jz5vMXgQKg6BgRK81Wbz38JROGEISSkX5XXCdjM_Z-IA27Lzb7FqT1g85_zvPnggsrfFiz1LT4U3c0C94l7p39lPfW1A"
+      }
+    },
+    {
+      "name": "xtream",
+      "key": "AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5wMfO1dw",
+      "keyHeader": "r33TnzAusELuWe48Atu6CA",
+      "cipherKeyHex": "bfaf59714afafb2b267cfc3de7ec7ec62885aa72dd4f693bcc9c474328955392",
+      "plain": "{\"kind\":\"xtream\",\"server\":\"http://tv.example:8080\",\"user\":\"ivan\",\"password\":\"п@роль \\\"1\\\"\",\"name\":\"\"}",
+      "body": {
+        "v": 1,
+        "iv": "AwwVHicwOUJLVF1m",
+        "data": "UOh-rpsUEZbkrT9FMxniM5YvCp0uXvIOyvWqprgvKWiUjL_xVGQRm03ncsnSod2fdku3KrHQiy8nnDDtme0uCfMb4Qam0TlUfgUtgOCVgXe6NGh4vlJ-wiH-j6PDHBp5rV7nNK22a0qT9l2VI1hJlp6Rqt2Gyn_Jf5w"
+      }
+    },
+    {
+      "name": "long name",
+      "key": "Aw4ZJC86RVBbZnF8h5KdqLO-ydTf6vUACxYhLDdCTVg",
+      "keyHeader": "a-3ATMkp_mUkhXTaWPHZ9A",
+      "cipherKeyHex": "57bb640e001d1e8a6442251f97a93dd7d8ae8c82022f6d8debcffd7c93353c9f",
+      "plain": "{\"kind\":\"m3u\",\"url\":\"http://tv.example/list.m3u?a=1&b=2\",\"name\":\"ЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖ\"}",
+      "body": {
+        "v": 1,
+        "iv": "AxAdKjdEUV5reIWS",
+        "data": "G-wdlWDcLfTC57KY3YGASqsf5Ef7VNm5nnWwUjQPxBBTdmrY6PjBOf0_IbCq05gZsVVQxadOSnzXbGS0WnaATE4jnjxCwqs1vlgMiuL4wVqSC5mEg50HuLqH4szPjIbI6Rd_clWpb3MBqDIiYcIp8d_Hzx8GvdX8G6hb4QLUwDusfLtCHw7sW3dWBGFaUaZMrlmAhsYLQgS_Xo7my4cI8LqFvQokN-10aluCVAdXf4L0B18zkmuMbrO22bc112unSrSk9UpPjD79jDc"
+      }
+    }
+  ],
+  "refuse": [
+    {
+      "name": "sealed with another key",
+      "key": "Aw4ZJC86RVBbZnF8h5KdqLO-ydTf6vUACxYhLDdCTVg",
+      "body": {
+        "v": 1,
+        "iv": "AwgNEhccISYrMDU6",
+        "data": "z0XpHJl4we1cFpDCMpY7qMj3nC1jz5vMXgQKg6BgRK81Wbz38JROGEISSkX5XXCdjM_Z-IA27Lzb7FqT1g85_zvPnggsrfFiz1LT4U3c0C94l7p39lPfW1A"
+      }
+    },
+    {
+      "name": "one bit changed",
+      "key": "AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5wMfO1dw",
+      "body": {
+        "v": 1,
+        "iv": "AwgNEhccISYrMDU6",
+        "data": "z0XpHZl4we1cFpDCMpY7qMj3nC1jz5vMXgQKg6BgRK81Wbz38JROGEISSkX5XXCdjM_Z-IA27Lzb7FqT1g85_zvPnggsrfFiz1LT4U3c0C94l7p39lPfW1A"
+      }
+    },
+    {
+      "name": "cut short",
+      "key": "AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5wMfO1dw",
+      "body": {
+        "v": 1,
+        "iv": "AwgNEhccISYrMDU6",
+        "data": "z0XpHJl4we1cFpDCMpY7qMj3nC1jz5"
+      }
+    },
+    {
+      "name": "iv of another length",
+      "key": "AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5wMfO1dw",
+      "body": {
+        "v": 1,
+        "iv": "AwgNEhccISYrMDU",
+        "data": "z0XpHJl4we1cFpDCMpY7qMj3nC1jz5vMXgQKg6BgRK81Wbz38JROGEISSkX5XXCdjM_Z-IA27Lzb7FqT1g85_zvPnggsrfFiz1LT4U3c0C94l7p39lPfW1A"
+      }
+    },
+    {
+      "name": "another version",
+      "key": "AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5wMfO1dw",
+      "body": {
+        "v": 2,
+        "iv": "AwgNEhccISYrMDU6",
+        "data": "z0XpHJl4we1cFpDCMpY7qMj3nC1jz5vMXgQKg6BgRK81Wbz38JROGEISSkX5XXCdjM_Z-IA27Lzb7FqT1g85_zvPnggsrfFiz1LT4U3c0C94l7p39lPfW1A"
+      }
+    }
+  ],
+  "file": {
+    "about": "application/octet-stream: iv, then the sealed [4 bytes of the header's length, big-endian][header JSON][file]",
+    "key": "AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5wMfO1dw",
+    "header": {
+      "kind": "m3u",
+      "name": "Файл",
+      "fileName": "list.m3u"
+    },
+    "file": "I0VYVE0zVQojRVhUSU5GOi0xLNCa0LDQvdCw0LsgMQpodHRwOi8vdHYuZXhhbXBsZS8xLnRzCg",
+    "body": "AwgNEhccISYrMDU6tGeCQ4w-iL4QH4GNMtcqqJi3nHkgyoqaFBz1CASmunOdg_OrvpcIGE4vXwbxTD-AgZubqsxm7evVsxe34z5W9kwVKZ3KKQQO9COG7L-EcAocJtGbsBPfNuLiI7UeLN9IWfcGRtDcY-uGQ3Opq5oM3TbrUc4uiRRFY65xdhTCFsWn",
+    "taken": "AwgNEhccISYrMDU62iEhgJ_QnoQgCTnPG-k6UCdSEBqPWvzKNO3o52z2u4lgnjHTaDysSEisho0YkSPsheojnW-4MHu2H6J0GZI9a1bi5fuCtUmU153Q4Ycv9QtTNxmu24FzLcpGNplaEbACXa8LYBGPX0D9WA"
+  },
+  "mail": {
+    "about": "Through an MQTT broker: the phone publishes to <topic>/tv, the TV answers in <topic>/phone. QR: https://skmate.uz/add/?s=<id>#m=<key>",
+    "key": "AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5wMfO1dw",
+    "topic": "skmate/Nx3jZBcHr02tkMDSjmZOfw",
+    "plain": "{\"kind\":\"m3u\",\"url\":\"http://tv.example/list.m3u?a=1&b=2\",\"name\":\"Дом\"}",
+    "message": {
+      "v": 1,
+      "iv": "AwgNEhccISYrMDU6",
+      "data": "baCgpU7NWaDV1O01Vpph50KQIRaiBBxeZUmRjYrOFjTiGJGrXeJuhvR81G20m15A-43axaS4_qbhcMELTB2bgyzXmgUicwlifKQgx6hwmduvEUUnc7KiZT4"
+    },
+    "answerPlain": "{\"ok\":true}",
+    "answer": {
+      "v": 1,
+      "iv": "AwgNEhccISYrMDU6",
+      "data": "rbH0TQXioTHWof7MVn9sPKg0qMG6csPcmEFf"
+    }
+  }
+}

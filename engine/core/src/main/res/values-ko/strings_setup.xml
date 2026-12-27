@@ -270,4 +270,17 @@
     <string name="storage_allow_files">파일 접근 허용</string>
     <string name="sync_error_rate_limited">이 서버에 요청이 너무 많습니다. 나중에 다시 시도해 달라고 합니다.</string>
     <string name="setup_error_secure">서버와 보안 연결을 하지 못했습니다. 이 기기의 날짜와 시간을 확인하세요</string>
+    <string name="remote_lan_scan">휴대전화를 이 기기와 같은 Wi-Fi에 연결하고 코드를 스캔하세요. 인터넷은 필요 없습니다.</string>
+    <string name="remote_lan_by_hand">카메라가 없나요? <xliff:g id="address">%1$s</xliff:g> 주소를 열고 PIN <xliff:g id="pin">%2$s</xliff:g> 번호를 입력하세요</string>
+    <string name="remote_lan_expired">코드가 만료되었습니다. 새 코드를 받으세요.</string>
+    <string name="remote_other_network">휴대전화가 다른 네트워크에 있음</string>
+    <string name="remote_same_network">휴대전화가 같은 네트워크에 있음</string>
+    <string name="remote_no_service">SkMate 서비스가 응답하지 않습니다. 휴대전화를 이 기기와 같은 Wi-Fi에 연결하거나 재생목록을 직접 추가하세요.</string>
+    <string name="remote_no_home_network">이 기기는 휴대전화가 접근할 수 있는 Wi-Fi 또는 유선 네트워크에 연결되어 있지 않습니다</string>
+    <string name="companion_phone_unreachable">TV에 연결할 수 없습니다. 휴대전화는 게스트 네트워크가 아니라 TV와 같은 Wi-Fi에 있어야 합니다. 휴대전화에서 VPN을 쓰고 있다면 끄세요.</string>
+    <string name="companion_window_over">TV의 창이 닫혔거나 코드가 바뀌었습니다. TV의 코드를 다시 스캔하세요.</string>
+    <string name="companion_pin_blocked">PIN을 너무 많이 틀렸습니다. QR 코드를 스캔하거나 TV에서 새 코드를 받으세요.</string>
+    <string name="companion_open_by_pin">PIN으로 연 페이지는 QR 코드로 연 페이지보다 보호가 약합니다. 집 네트워크에서만 보내세요.</string>
+    <string name="companion_file_too_large">파일이 너무 큽니다.</string>
+    <string name="companion_saved_source_next">TV에서 내용을 확인하고 리모컨으로 가져오기를 시작하세요.</string>
 </resources>

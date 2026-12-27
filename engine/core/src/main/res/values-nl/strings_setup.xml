@@ -274,4 +274,17 @@
     <string name="storage_allow_files">Toegang tot bestanden toestaan</string>
     <string name="sync_error_rate_limited">Te veel verzoeken aan deze server. Hij vraagt om het later opnieuw te proberen.</string>
     <string name="setup_error_secure">De beveiligde verbinding met de server is mislukt. Controleer de datum en tijd op dit apparaat</string>
+    <string name="remote_lan_scan">Verbind de telefoon met dezelfde wifi als dit apparaat en scan de code. Internet is niet nodig.</string>
+    <string name="remote_lan_by_hand">Geen camera? Open <xliff:g id="address">%1$s</xliff:g> en voer pincode <xliff:g id="pin">%2$s</xliff:g> in</string>
+    <string name="remote_lan_expired">Deze code is verlopen. Vraag een nieuwe aan.</string>
+    <string name="remote_other_network">Telefoon op ander netwerk</string>
+    <string name="remote_same_network">Telefoon op zelfde netwerk</string>
+    <string name="remote_no_service">De SkMate-dienst antwoordt niet. Verbind de telefoon met dezelfde wifi als dit apparaat, of voeg de playlist met de hand toe.</string>
+    <string name="remote_no_home_network">Dit apparaat zit niet op een wifi- of kabelnetwerk dat een telefoon kan bereiken</string>
+    <string name="companion_phone_unreachable">De tv is niet bereikbaar. De telefoon moet op dezelfde wifi zitten als de tv, niet op een gastnetwerk. Zet een VPN op de telefoon uit.</string>
+    <string name="companion_window_over">Het venster op de tv is gesloten of de code is gewijzigd. Scan de code op de tv opnieuw.</string>
+    <string name="companion_pin_blocked">Te veel foute pincodes. Scan de QR-code of vraag op de tv een nieuwe code aan.</string>
+    <string name="companion_open_by_pin">Een pagina die met de pincode is geopend, is minder goed beveiligd dan via de QR-code. Verstuur alleen op je eigen thuisnetwerk.</string>
+    <string name="companion_file_too_large">Het bestand is te groot.</string>
+    <string name="companion_saved_source_next">Controleer de gegevens op de tv en start de import met de afstandsbediening.</string>
 </resources>

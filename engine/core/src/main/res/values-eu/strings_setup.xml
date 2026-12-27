@@ -274,4 +274,17 @@
     <string name="storage_allow_files">Baimendu fitxategietara sartzea</string>
     <string name="sync_error_rate_limited">Eskaera gehiegi zerbitzari honi. Geroago saiatzeko eskatzen du.</string>
     <string name="setup_error_secure">Ezin izan da konexio segurua ezarri zerbitzariarekin. Egiaztatu gailu honen data eta ordua</string>
+    <string name="remote_lan_scan">Konektatu telefonoa gailu honen Wi-Fi berera eta eskaneatu kodea. Ez da internetik behar.</string>
+    <string name="remote_lan_by_hand">Kamerarik ez? Ireki <xliff:g id="address">%1$s</xliff:g> eta idatzi <xliff:g id="pin">%2$s</xliff:g> PINa</string>
+    <string name="remote_lan_expired">Kodea iraungi da. Hartu berri bat.</string>
+    <string name="remote_other_network">Telefonoa beste sare batean</string>
+    <string name="remote_same_network">Telefonoa sare berean</string>
+    <string name="remote_no_service">SkMate zerbitzuak ez du erantzuten. Konektatu telefonoa gailu honen Wi-Fi berera, edo gehitu zerrenda eskuz.</string>
+    <string name="remote_no_home_network">Gailu hau ez dago telefono batek ikus dezakeen Wi-Fi edo kable bidezko sare batean</string>
+    <string name="companion_phone_unreachable">Ezin da telebista atzitu. Telefonoak telebistaren Wi-Fi berean egon behar du, ez gonbidatuen sarean. Telefonoak VPNa badu, itzali.</string>
+    <string name="companion_window_over">Telebistako leihoa itxi da edo kodea aldatu da. Eskaneatu berriro telebistako kodea.</string>
+    <string name="companion_pin_blocked">PIN oker gehiegi. Eskaneatu QR kodea, edo hartu kode berri bat telebistan.</string>
+    <string name="companion_open_by_pin">PINarekin irekitako orriak QR kodearekin irekitakoak baino babes gutxiago du. Bidali datuak zure etxeko sarean bakarrik.</string>
+    <string name="companion_file_too_large">Fitxategia handiegia da.</string>
+    <string name="companion_saved_source_next">Egiaztatu datuak telebistan eta hasi inportazioa urruneko agintearekin.</string>
 </resources>

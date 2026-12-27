@@ -274,4 +274,17 @@
     <string name="storage_allow_files">Tillad adgang til filer</string>
     <string name="sync_error_rate_limited">For mange forespørgsler til serveren. Den beder om at prøve igen senere.</string>
     <string name="setup_error_secure">Den sikre forbindelse til serveren mislykkedes. Tjek dato og klokkeslæt på denne enhed</string>
+    <string name="remote_lan_scan">Forbind telefonen til samme Wi-Fi som denne enhed, og scan koden. Internet er ikke nødvendigt.</string>
+    <string name="remote_lan_by_hand">Intet kamera? Åbn <xliff:g id="address">%1$s</xliff:g>, og indtast pinkoden <xliff:g id="pin">%2$s</xliff:g></string>
+    <string name="remote_lan_expired">Koden er udløbet. Hent en ny.</string>
+    <string name="remote_other_network">Telefon på et andet netværk</string>
+    <string name="remote_same_network">Telefon på samme netværk</string>
+    <string name="remote_no_service">SkMate-tjenesten svarer ikke. Forbind telefonen til samme Wi-Fi som denne enhed, eller tilføj playlisten manuelt.</string>
+    <string name="remote_no_home_network">Enheden er ikke på et Wi-Fi eller kablet netværk, som en telefon kan nå</string>
+    <string name="companion_phone_unreachable">Tv\'et kan ikke nås. Telefonen skal være på samme Wi-Fi som tv\'et, ikke på et gæstenetværk. Slå VPN fra på telefonen.</string>
+    <string name="companion_window_over">Vinduet på tv\'et er lukket, eller koden er ændret. Scan koden på tv\'et igen.</string>
+    <string name="companion_pin_blocked">For mange forkerte pinkoder. Scan QR-koden, eller hent en ny kode på tv\'et.</string>
+    <string name="companion_open_by_pin">En side åbnet med pinkode er dårligere beskyttet end via QR-koden. Send kun på dit eget hjemmenetværk.</string>
+    <string name="companion_file_too_large">Filen er for stor.</string>
+    <string name="companion_saved_source_next">Tjek oplysningerne på tv\'et, og start importen med fjernbetjeningen.</string>
 </resources>

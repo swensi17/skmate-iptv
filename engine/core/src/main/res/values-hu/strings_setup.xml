@@ -274,4 +274,17 @@
     <string name="storage_allow_files">Hozzáférés engedélyezése a fájlokhoz</string>
     <string name="sync_error_rate_limited">Túl sok kérés érkezik ehhez a kiszolgálóhoz. Későbbi próbálkozást kér.</string>
     <string name="setup_error_secure">A biztonságos kapcsolat a kiszolgálóval nem jött létre. Ellenőrizd a dátumot és az időt ezen az eszközön</string>
+    <string name="remote_lan_scan">Csatlakoztasd a telefont ugyanahhoz a Wi-Fi-hez, mint ezt az eszközt, és olvasd be a kódot. Internet nem kell.</string>
+    <string name="remote_lan_by_hand">Nincs kamera? Nyisd meg: <xliff:g id="address">%1$s</xliff:g>, és írd be a PIN-kódot: <xliff:g id="pin">%2$s</xliff:g></string>
+    <string name="remote_lan_expired">A kód lejárt. Kérj újat.</string>
+    <string name="remote_other_network">A telefon másik hálózaton van</string>
+    <string name="remote_same_network">A telefon ugyanezen a hálózaton van</string>
+    <string name="remote_no_service">A SkMate szolgáltatás nem válaszol. Csatlakoztasd a telefont ugyanahhoz a Wi-Fi-hez, mint ezt az eszközt, vagy add meg a listát kézzel.</string>
+    <string name="remote_no_home_network">Ez az eszköz nincs olyan Wi-Fi- vagy vezetékes hálózaton, amelyet egy telefon elér</string>
+    <string name="companion_phone_unreachable">A tévé nem érhető el. A telefonnak ugyanazon a Wi-Fi-n kell lennie, mint a tévének, nem vendéghálózaton. Ha a telefon VPN-t használ, kapcsold ki.</string>
+    <string name="companion_window_over">A tévén bezárták az ablakot, vagy megváltozott a kód. Olvasd be újra a tévén látható kódot.</string>
+    <string name="companion_pin_blocked">Túl sok hibás PIN-kód. Olvasd be a QR-kódot, vagy kérj új kódot a tévén.</string>
+    <string name="companion_open_by_pin">A PIN-kóddal megnyitott oldal kevésbé védett, mint a QR-kóddal megnyitott. Csak a saját otthoni hálózatodon küldj adatokat.</string>
+    <string name="companion_file_too_large">A fájl túl nagy.</string>
+    <string name="companion_saved_source_next">Ellenőrizd az adatokat a tévén, és indítsd el az importálást a távirányítóval.</string>
 </resources>

@@ -314,4 +314,17 @@
     <string name="setup_error_secure">Sunucuyla güvenli bağlantı kurulamadı. Bu cihazın tarih ve saatini kontrol edin</string>
     <string name="setup_m3u_content">Listede ne var</string>
     <string name="setup_m3u_content_desc">Otomatik, dosya türüne ve gruba göre ayırır: kanallar, filmler, diziler</string>
+    <string name="remote_lan_scan">Telefonu bu cihazla aynı Wi-Fi ağına bağlayın ve kodu tarayın. İnternet gerekmez.</string>
+    <string name="remote_lan_by_hand">Kamera yok mu? <xliff:g id="address">%1$s</xliff:g> adresini açın ve <xliff:g id="pin">%2$s</xliff:g> PIN kodunu girin</string>
+    <string name="remote_lan_expired">Kodun süresi doldu. Yenisini alın.</string>
+    <string name="remote_other_network">Telefon başka bir ağda</string>
+    <string name="remote_same_network">Telefon aynı ağda</string>
+    <string name="remote_no_service">SkMate hizmeti yanıt vermiyor. Telefonu bu cihazla aynı Wi-Fi ağına bağlayın veya listeyi elle ekleyin.</string>
+    <string name="remote_no_home_network">Bu cihaz, bir telefonun erişebileceği Wi-Fi veya kablolu ağda değil</string>
+    <string name="companion_phone_unreachable">TV\'ye ulaşılamıyor. Telefon, misafir ağında değil, TV ile aynı Wi-Fi ağında olmalı. Telefonda VPN varsa kapatın.</string>
+    <string name="companion_window_over">TV\'deki pencere kapandı veya kodu değişti. TV\'deki kodu yeniden tarayın.</string>
+    <string name="companion_pin_blocked">Çok fazla yanlış PIN girildi. QR kodunu tarayın veya TV\'de yeni bir kod alın.</string>
+    <string name="companion_open_by_pin">PIN ile açılan sayfa, QR koduyla açılandan daha az korunur. Yalnızca kendi ev ağınızda gönderin.</string>
+    <string name="companion_file_too_large">Dosya çok büyük.</string>
+    <string name="companion_saved_source_next">Bilgileri TV\'de kontrol edin ve içe aktarmayı kumandayla başlatın.</string>
 </resources>

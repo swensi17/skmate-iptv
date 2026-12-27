@@ -470,9 +470,8 @@ private fun AdvancedMetadataPopup(
  * and keeping it here avoids threading a new route through the settings navigation for something the
  * user sees once.
  *
- * The QR encodes the LAN URL only — never the PIN, which is shown on the TV and typed on the remote device.
- * A photographed QR on its own therefore cannot push a key. The listener starts when the dialog opens
- * and is stopped on dispose, so it never outlives the panel.
+ * The QR carries the page's address and its one-time key; the PIN is for an address typed by hand. The listener starts
+ * when the dialog opens and is stopped on dispose, so it never outlives the panel.
  */
 @Composable
 internal fun CompanionKeyDialog(
@@ -493,6 +492,9 @@ internal fun CompanionKeyDialog(
         onDismiss = onDismiss,
         title = stringResource(titleRes),
         width = 820.mpx,
-        buttons = { tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_cancel), onClick = onDismiss, height = 56.mpx, textSize = 19, modifier = Modifier.focusRequester(closeFocus)) },
+        buttons = {
+            tv.own.owntv.ui.components.NewQrButton(state)
+            tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_cancel), onClick = onDismiss, height = 56.mpx, textSize = 19, modifier = Modifier.focusRequester(closeFocus))
+        },
     ) { tv.own.owntv.ui.components.StageCompanionStatus(state) }
 }

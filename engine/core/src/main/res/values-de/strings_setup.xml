@@ -274,4 +274,17 @@
     <string name="storage_allow_files">Zugriff auf Dateien erlauben</string>
     <string name="sync_error_rate_limited">Zu viele Anfragen an diesen Server. Er bittet um einen späteren Versuch.</string>
     <string name="setup_error_secure">Die sichere Verbindung zum Server ist fehlgeschlagen. Prüfen Sie Datum und Uhrzeit auf diesem Gerät</string>
+    <string name="remote_lan_scan">Verbinde das Telefon mit demselben WLAN wie dieses Gerät und scanne den Code. Internet ist nicht nötig.</string>
+    <string name="remote_lan_by_hand">Keine Kamera? Öffne <xliff:g id="address">%1$s</xliff:g> und gib die PIN <xliff:g id="pin">%2$s</xliff:g> ein</string>
+    <string name="remote_lan_expired">Der Code ist abgelaufen. Hol dir einen neuen.</string>
+    <string name="remote_other_network">Telefon in anderem Netz</string>
+    <string name="remote_same_network">Telefon im selben Netz</string>
+    <string name="remote_no_service">Der SkMate-Dienst antwortet nicht. Verbinde das Telefon mit demselben WLAN wie dieses Gerät oder gib die Playlist von Hand ein.</string>
+    <string name="remote_no_home_network">Dieses Gerät ist mit keinem WLAN oder Kabelnetz verbunden, das ein Telefon erreichen könnte</string>
+    <string name="companion_phone_unreachable">Der Fernseher ist nicht erreichbar. Das Telefon muss im selben WLAN sein wie der Fernseher, nicht im Gastnetz. Schalte ein VPN auf dem Telefon aus.</string>
+    <string name="companion_window_over">Das Fenster am Fernseher wurde geschlossen oder der Code hat sich geändert. Scanne den Code am Fernseher erneut.</string>
+    <string name="companion_pin_blocked">Zu viele falsche PINs. Scanne den QR-Code oder hol dir am Fernseher einen neuen Code.</string>
+    <string name="companion_open_by_pin">Eine per PIN geöffnete Seite ist schwächer geschützt als über den QR-Code. Sende nur in deinem eigenen Heimnetz.</string>
+    <string name="companion_file_too_large">Die Datei ist zu groß.</string>
+    <string name="companion_saved_source_next">Prüfe die Angaben am Fernseher und starte dort den Import mit der Fernbedienung.</string>
 </resources>
