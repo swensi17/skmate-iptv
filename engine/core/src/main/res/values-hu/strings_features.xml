@@ -546,6 +546,10 @@
     <string name="mobile_playlist_link">Lejátszási lista linkje</string>
     <string name="mobile_import_rest">A filmek és sorozatok még töltődnek a háttérben. A csatornák már nézhetők.</string>
     <string name="mobile_alpha">alfa</string>
+    <string name="touch_question">Ujjal használja?</string>
+    <string name="touch_question_line">Az alkalmazás most úgy néz ki, mint a tévén. Érintéshez van egy nézet nagy gombokkal és húzásokkal. A beállításokban módosíthatja.</string>
+    <string name="touch_question_finger">Érintéshez</string>
+    <string name="touch_question_remote">Maradjon a távirányítóhoz</string>
     <string name="mobile_guide">Műsorújság</string>
     <string name="mobile_guide_playlist">Műsorújság a lejátszási listából</string>
     <string name="mobile_vlc_loading">A VLC letöltése folyamatban, <xliff:g id="percent">%1$d</xliff:g>%%. Addig a rendszer lejátszója működik</string>

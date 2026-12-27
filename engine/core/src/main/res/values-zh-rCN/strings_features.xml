@@ -523,6 +523,10 @@
     <string name="mobile_playlist_link">播放列表链接</string>
     <string name="mobile_import_rest">电影和剧集仍在后台加载，频道现在就可以观看。</string>
     <string name="mobile_alpha">内测版</string>
+    <string name="touch_question">您用手指操作吗？</string>
+    <string name="touch_question_line">应用目前是电视界面。触摸操作有大按钮和滑动的界面。可以在设置中更改。</string>
+    <string name="touch_question_finger">适合触摸</string>
+    <string name="touch_question_remote">保留遥控器界面</string>
     <string name="mobile_guide">节目指南</string>
     <string name="mobile_guide_playlist">播放列表自带的节目指南</string>
     <string name="mobile_vlc_loading">正在下载 VLC，<xliff:g id="percent">%1$d</xliff:g>%%。在此之前使用系统播放器</string>

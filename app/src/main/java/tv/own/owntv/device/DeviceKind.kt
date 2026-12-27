@@ -20,6 +20,8 @@ data class DeviceTraits(
     val battery: Boolean,
     /** Hand-held devices all have one; a box on a shelf has nothing to measure. */
     val accelerometer: Boolean,
+    /** The system says it runs a car. Most head units do not: they answer as a box does. */
+    val car: Boolean,
     val smallestWidthDp: Int,
 )
 
@@ -28,12 +30,13 @@ const val TABLET_WIDTH_DP = 600
 
 /**
  * The one place that tells a phone, a tablet and a TV apart. In doubt it is a TV: the TV interface works
- * with a remote and with a finger, the touch one is useless without a touch panel.
+ * with a remote and with a finger, the touch one is useless without a touch panel. The first touch then asks.
  */
 fun deviceKind(traits: DeviceTraits, mode: DeviceMode): DeviceKind {
     val handHeld = !traits.television && traits.touchPanel && traits.battery && traits.accelerometer
+    val inCar = !traits.television && traits.touchPanel && traits.car
     val touchUi = when (mode) {
-        DeviceMode.AUTO -> handHeld
+        DeviceMode.AUTO -> handHeld || inCar
         DeviceMode.TV -> false
         DeviceMode.PHONE -> true
     }
