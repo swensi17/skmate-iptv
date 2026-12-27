@@ -1,0 +1,47 @@
+name: Углы картинки
+on:
+  push:
+    branches: [ desktop-proby-pleer ]
+concurrency: { group: 'desktop-proby-pleer', cancel-in-progress: true }
+permissions: { contents: read, actions: read }
+jobs:
+  # Программа готовая, из зелёного прогона 2a1566b0: собирать ничего не нужно.
+  ugly:
+    name: Wayland
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env: { GH_TOKEN: '${{ github.token }}', RUN: '52133891877' }
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          gh run download $RUN -R "$GITHUB_REPOSITORY" -n app-ubuntu-24.04 -D out; gh run download $RUN -R "$GITHUB_REPOSITORY" -n ui -D ready; ls -la out ready
+          sudo apt-get update -q
+          sudo apt-get install -yq libmpv2 libwebkit2gtk-4.1-0 sway xwayland grim dbus-x11 fonts-noto-core python3-psutil python3-pil "linux-modules-extra-$(uname -r)" || sudo apt-get install -yq libmpv2 libwebkit2gtk-4.1-0 sway xwayland grim dbus-x11 fonts-noto-core python3-psutil python3-pil
+          chmod +x out/skmate-iptv; ls -la /dev/dri 2>/dev/null || echo "видеокарты нет"
+      - name: Углы
+        run: |
+          printf 'echo "== $1"; exec python3 tools/check-player.py out/skmate-iptv "vyhod/$1" ready/hd.ts ugly\n' > ask.sh
+          export WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1; bad=""
+          while IFS="|" read -r name x set; do (
+            [ -z "$set" ] || export "$set"
+            # Видеокарта для вида: программа видит renderD* и остаётся на Wayland, рисует по-прежнему процессор.
+            if [ "$name" = kak-s-kartoi ]; then sudo modprobe vgem && ls /dev/dri || echo "vgem нет: выбор экрана с видеокартой не проверен"; fi
+            export XDG_RUNTIME_DIR=$(mktemp -d); mkdir -p "vyhod/$name"
+            printf "output HEADLESS-1 resolution 1600x900\ndefault_border none\nxwayland $x\nfor_window [all] floating enable, move absolute position 0 0\n" > sway.conf
+            sway -c sway.conf > "vyhod/$name/sway.log" 2>&1 & sway=$!; sleep 3
+            export WAYLAND_DISPLAY=wayland-1 SWAYSOCK=$(ls $XDG_RUNTIME_DIR/sway-ipc.*); unset DISPLAY
+            [ $x = enable ] && export DISPLAY=:0
+            code=0; dbus-run-session -- bash ask.sh "$name" < /dev/null || code=1
+            swaymsg -t get_tree -r > "vyhod/$name/okna.json" 2>/dev/null || true
+            kill $sway; wait $sway 2>/dev/null || true; exit $code
+          ) || bad="$bad $name"; done <<'SCREENS'
+          po-umolchaniyu|enable|
+          bez-xwayland|disable|
+          bez-dmabuf|disable|WEBKIT_DISABLE_DMABUF_RENDERER=1
+          bez-sloev|disable|WEBKIT_DISABLE_COMPOSITING_MODE=1
+          kak-s-kartoi|enable|
+          SCREENS
+          [ -z "$bad" ] || { echo "углы прямые или сценарий не дошёл:$bad"; exit 1; }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: ugly, path: vyhod, retention-days: 7 }
