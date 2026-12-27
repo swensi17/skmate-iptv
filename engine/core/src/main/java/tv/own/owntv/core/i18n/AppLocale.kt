@@ -58,6 +58,28 @@ object AppLocale {
     fun wrap(base: Context, tag: String): Context {
         val locales = effectiveLocaleList(tag)
         if (locales.isEmpty) return base
+        val own = LanguageFiles.forLocales(base, locales) ?: return configured(base, locales)
+        return LanguageContext(configured(base, LocaleList(own.locale)), own.texts)
+    }
+
+    /**
+     * [wrap] for `attachBaseContext` of an Activity or the Application, whose base has to stay the system's own
+     * context: a receiver is started through it (Android 7 casts it), and an Activity makes its theme of it. The
+     * texts are put on by [OwnerLanguage] in the owner's `getResources` instead.
+     */
+    fun wrapOwner(base: Context, tag: String, language: OwnerLanguage): Context {
+        val locales = effectiveLocaleList(tag)
+        if (locales.isEmpty) return base
+        val own = LanguageFiles.forLocales(base, locales)
+        language.use(own?.texts)
+        return configured(base, own?.let { LocaleList(it.locale) } ?: locales)
+    }
+
+    /**
+     * With the texts from a file [locales] is that one language. Of several Android puts first the one the app has
+     * resources for, and English would then rule the dates, the plural forms and the side the text begins on.
+     */
+    private fun configured(base: Context, locales: LocaleList): Context {
         val config = Configuration(base.resources.configuration)
         config.setLocales(locales)
         return base.createConfigurationContext(config)
@@ -110,4 +132,29 @@ private class ActivityResourceContext(
     override fun getResources(): Resources = localized.resources
     override fun getAssets() = localized.assets
     override fun getTheme() = baseContext.theme
+}
+
+/** The language of the Application or of one Activity, for its `attachBaseContext`, `getResources` and theme. */
+class OwnerLanguage {
+    private var skin: LanguageSkin? = null
+
+    /** The thread the Activity's theme is being made on: it gets the system's own resources. */
+    @Volatile private var theming: Thread? = null
+
+    internal fun use(texts: LanguageTexts?) {
+        skin = texts?.let(::LanguageSkin)
+    }
+
+    fun resources(own: Resources): Resources =
+        if (theming === Thread.currentThread()) own else skin?.of(own) ?: own
+
+    fun <T> theme(make: () -> T): T {
+        val before = theming
+        theming = Thread.currentThread()
+        try {
+            return make()
+        } finally {
+            theming = before
+        }
+    }
 }
