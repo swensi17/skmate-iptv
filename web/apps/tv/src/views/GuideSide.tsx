@@ -89,6 +89,27 @@ function centerInList(row: HTMLElement): void {
   list.scrollTop += (a.top + a.height / 2 - (b.top + b.height / 2)) / scale;
 }
 
+/**
+ * How the column's rows lie: an odd number of whole rows, the focused one in the middle, and as much empty room before
+ * the first and after the last as keeps it there at the ends of the guide too. With half rows at the edges a held arrow
+ * showed one row more on either side than single presses did (they are hidden only once the list rests, edges.ts).
+ */
+export function wholeList(room: number, row: number): { height: number; pad: number } | null {
+  if (!(row > 0) || room < row * 3) return null;
+  const n = Math.floor((room + 1) / row), odd = n % 2 ? n : n - 1;
+  return { height: odd * row, pad: ((odd - 1) / 2) * row };
+}
+
+function sizeList(list: HTMLElement): void {
+  const body = list.parentElement, row = list.firstElementChild as HTMLElement | null;
+  const w = body && row && !isCompact() ? wholeList(body.clientHeight, row.offsetHeight) : null;
+  const h = w ? `${w.height}px` : "", pad = w ? `${w.pad}px` : "";
+  if (list.style.height === h && list.style.paddingTop === pad) return;
+  list.style.height = h;
+  list.style.marginTop = list.style.marginBottom = w ? "auto" : "";
+  list.style.paddingTop = list.style.paddingBottom = pad;
+}
+
 export function GuideSide(p: {
   channel: Channel;
   /** The channel's recording plays at this moment: the column opens on it, not on what is on now. */
@@ -195,10 +216,10 @@ export function GuideSide(p: {
   useEffect(() => {
     if (big) return;
     const line = box.current?.querySelector<HTMLElement>(`[data-focus="gs-${at}"]`);
-    if (line) centerInList(line);
+    if (line) { sizeList(line.parentElement as HTMLElement); centerInList(line); }
     if (!p.active) return;
     const el = head ? box.current?.querySelector<HTMLElement>(`[data-focus="gs-day-${day}"]`) : line;
-    el?.focus();
+    el?.focus({ preventScroll: true }); // it is in its place already: the browser must not move the page after it
   }, [at, head, big, day, p.active, lines.length]);
   // Compact: the days are a strip swept sideways; the one shown stays in view.
   useEffect(() => {
