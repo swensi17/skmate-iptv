@@ -1,7 +1,6 @@
 import { mount, type DrmApp, type DrmBox } from "@skmate/drm";
 import type { Channel } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
-import { viewSize } from "@skmate/ui";
 import { render } from "preact";
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { detectPlatform } from "../platform";
@@ -53,7 +52,7 @@ export function DrmView(p: DrmViewProps) {
     const film = document.createElement("div");
     outer.appendChild(film);
     document.body.appendChild(outer);
-    const fit = (): void => { const s = viewSize(window); outer.style.width = `${s.w}px`; outer.style.height = `${s.h}px`; };
+    const fit = (): void => { outer.style.width = `${window.innerWidth}px`; outer.style.height = `${window.innerHeight}px`; };
     fit();
     window.addEventListener("resize", fit, true);
     stage.current = film as HTMLDivElement;
