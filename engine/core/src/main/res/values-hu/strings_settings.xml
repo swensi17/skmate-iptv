@@ -593,11 +593,9 @@
     <string name="settings_guide_synced">A műsorújság szinkronizálva</string>
     <string name="settings_guide_sync_failed">A műsorújság szinkronizálása nem sikerült</string>
     <string name="settings_restore_remote_title">Visszaállítás másik eszközről</string>
-    <string name="settings_restore_remote_description">Bármelyik böngészős eszközön ugyanazon a Wi-Fin – telefonon, számítógépen vagy egy másik tévén – olvasd be a QR-kódot (vagy nyisd meg az URL-t, és add meg a PIN-t), válaszd ki az SkMate IPTV mentésfájlodat, és küldd el. Azt, hogy mit állíts vissza, itt választod ki.</string>
     <string name="settings_try_again">Próbáld újra</string>
     <string name="settings_new_pin">Kezdés elölről új PIN-kóddal</string>
     <string name="settings_download_remote_title">Letöltés másik eszközre</string>
-    <string name="settings_download_remote_description">Bármelyik böngészős eszközön ugyanazon a Wi-Fin – telefonon, számítógépen vagy egy másik tévén – olvasd be a QR-kódot (vagy nyisd meg az URL-t, és add meg a PIN-t), és töltsd le a mentésfájlt, hogy biztonságban legyen.</string>
     <string name="settings_preparing_backup">Mentés előkészítése…</string>
     <string name="settings_ui_zoom_range">A teljes felület méretezése (<xliff:g id="min">%1$d</xliff:g>%%–<xliff:g id="max">%2$d</xliff:g>%%).</string>
     <string name="settings_low_zoom_warning_title">⚠️ Figyelmeztetés alacsony nagyításnál</string>

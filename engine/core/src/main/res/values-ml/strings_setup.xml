@@ -5,7 +5,6 @@
     <string name="setup_from_device">പ്രാദേശികം</string>
     <string name="setup_from_phone">വിദൂരമായി</string>
     <string name="setup_send_from_phone">മറ്റൊരു ഉപകരണത്തിൽ നിന്ന് അയയ്ക്കുക</string>
-    <string name="setup_phone_background_description">അതേ വൈ-ഫൈയിൽ ബ്രൗസറുള്ള ഏത് ഉപകരണത്തിലും — ഫോൺ, കമ്പ്യൂട്ടർ അല്ലെങ്കിൽ മറ്റൊരു ടിവി — QR സ്കാൻ ചെയ്യുക (അല്ലെങ്കിൽ URL തുറന്ന് PIN നൽകുക), ഒരു ഫോട്ടോ അയയ്ക്കുക. അത് ഉടൻ പശ്ചാത്തലമാകും.</string>
     <string name="setup_opening_server">സെർവർ തുറക്കുന്നു…</string>
     <string name="setup_enter_pin_browser">ബ്രൗസറിൽ ഈ PIN നൽകുക</string>
     <string name="setup_open_url">അല്ലെങ്കിൽ ഈ URL തുറക്കുക</string>
@@ -87,7 +86,6 @@
     <string name="setup_continue">തുടരുക</string>
     <string name="setup_import_failed">ഇമ്പോർട്ട് പരാജയപ്പെട്ടു</string>
     <string name="setup_try_again_caps">വീണ്ടും ശ്രമിക്കുക</string>
-    <string name="setup_opening">തുറക്കുന്നു…</string>
     <string name="setup_add_source">ഒരു ഉറവിടം ചേർക്കുക</string>
     <string name="setup_edit_source">ഉറവിടം എഡിറ്റ് ചെയ്യുക</string>
     <string name="setup_edit_source_description">ഈ ഉറവിടത്തിന്റെ വിവരങ്ങൾ അപ്‌ഡേറ്റ് ചെയ്യുക, അല്ലെങ്കിൽ അതിന്റെ യാന്ത്രിക പുതുക്കൽ ക്രമീകരണം മാറ്റുക.</string>
@@ -150,7 +148,7 @@
     <string name="setup_mag254">MAG254</string>
     <string name="setup_mag270">MAG270</string>
     <string name="setup_mag420">MAG420</string>
-    <string name="companion_pin_page_title">SkMate IPTV — PIN നൽകുക</string>
+    <string name="companion_pin_page_title">PIN നൽകുക</string>
     <string name="companion_pin_heading">PIN നൽകുക</string>
     <string name="companion_pin_description">തുടരാൻ നിങ്ങളുടെ ടിവിയിൽ കാണിച്ചിരിക്കുന്ന 6 അക്ക PIN ടൈപ്പ് ചെയ്യുക.</string>
     <string name="companion_pin_placeholder">••••••</string>
@@ -165,14 +163,13 @@
     <string name="companion_open_subtitles_description">നിങ്ങളുടെ ടിവിക്കായി OpenSubtitles-ൽ സൈൻ ഇൻ ചെയ്യുക. സ്വന്തം API വിവരങ്ങൾ ഉണ്ടെങ്കിൽ മാത്രം താഴെ ചേർക്കുക.</string>
     <string name="companion_service_config_sent">കണക്ഷൻ വിവരങ്ങൾ ഇപ്പോൾ നിങ്ങളുടെ ടിവിയിൽ കാത്തിരിക്കുന്നു. അവിടെ പരിശോധിച്ച് സംരക്ഷിക്കുക.</string>
     <string name="companion_service_config_again">മറ്റ് കണക്ഷൻ വിവരങ്ങൾ അയയ്ക്കുക</string>
-    <string name="companion_add_page_title">SkMate IPTV — ഉറവിടം ചേർക്കുക</string>
+    <string name="companion_add_page_title">ഉറവിടം ചേർക്കുക</string>
     <string name="companion_add_heading">ഒരു ഉറവിടം ചേർക്കുക</string>
-    <string name="companion_add_description">ഒരു ഉറവിടത്തിന്റെ വിവരങ്ങൾ പൂരിപ്പിച്ച് അയയ്ക്കുക അമർത്തുക. അത് ടിവിയിൽ ദൃശ്യമാകും — തയ്യാറാകുമ്പോൾ റിമോട്ട് കൺട്രോൾ എടുത്ത് അവിടെ ഇമ്പോർട്ട് ആരംഭിക്കുക അമർത്തുക.</string>
     <string name="companion_default_playlist">ഡിഫോൾട്ട് പ്ലേലിസ്റ്റ്</string>
     <string name="companion_send_to_tv">ടിവിയിലേക്ക് അയയ്ക്കുക</string>
     <string name="companion_sync_xtream_hint">എന്തെല്ലാം സമന്വയിപ്പിക്കണം — ഇപ്പോൾ എന്നത് ആദ്യം ഇമ്പോർട്ട് ചെയ്യും, പിന്നീട് എന്നത് പശ്ചാത്തലത്തിൽ സമന്വയിപ്പിക്കും, ഓഫ് ചെയ്തവ ഒരിക്കലും ലഭ്യമാക്കില്ല.</string>
     <string name="companion_sync_stalker_hint">എന്തെല്ലാം സമന്വയിപ്പിക്കണം — തത്സമയ ടിവിയുടെ ഡിഫോൾട്ട് ഇപ്പോൾ ആണ്; സിനിമകൾ/സീരീസ് എന്നിവയുടെ ഡിഫോൾട്ട് പിന്നീട് ആണ് (Stalker VOD മന്ദഗതിയിലാണ്).</string>
-    <string name="companion_saved_page_title">SkMate IPTV — അയച്ചു</string>
+    <string name="companion_saved_page_title">അയച്ചു</string>
     <string name="companion_saved_heading">നിങ്ങളുടെ ടിവിയിലേക്ക് അയച്ചു ✓</string>
     <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> ഇപ്പോൾ ടിവിയിലെ ഉറവിടം ചേർക്കുക സ്ക്രീനിലുണ്ട്. അവിടെ വിവരങ്ങൾ പരിശോധിച്ച് റിമോട്ട് കൺട്രോളിൽ ഇമ്പോർട്ട് ആരംഭിക്കുക അമർത്തുക.</string>
     <string name="companion_saved_send_another">മറ്റൊരു ഉറവിടം അയയ്ക്കുക</string>
@@ -180,9 +177,8 @@
     <string name="companion_saved_backup_link">മറ്റൊരു ഫയൽ അയയ്ക്കുക</string>
     <string name="companion_saved_image_body">നിങ്ങളുടെ ചിത്രം ഇപ്പോൾ ടിവിയുടെ പശ്ചാത്തലമാണ്.</string>
     <string name="companion_saved_image_link">മറ്റൊരു ചിത്രം അയയ്ക്കുക</string>
-    <string name="companion_backup_page_title">SkMate IPTV — ബാക്കപ്പ് പുനഃസ്ഥാപിക്കുക</string>
+    <string name="companion_backup_page_title">ബാക്കപ്പ് പുനഃസ്ഥാപിക്കുക</string>
     <string name="companion_backup_heading">ഒരു ബാക്കപ്പ് പുനഃസ്ഥാപിക്കുക</string>
-    <string name="companion_backup_description">ഒരു SkMate IPTV ബാക്കപ്പ് ഫയൽ (.own, അല്ലെങ്കിൽ പഴയ .json) തിരഞ്ഞെടുത്ത് അയയ്ക്കുക അമർത്തുക. അത് ടിവിയിലേക്ക് കൈമാറും — റിമോട്ട് കൺട്രോൾ എടുത്ത് അവിടെ എന്തെല്ലാം പുനഃസ്ഥാപിക്കണമെന്ന് തിരഞ്ഞെടുക്കുക.</string>
     <string name="companion_backup_file">ബാക്കപ്പ് ഫയൽ</string>
     <string name="companion_choose_backup">ആദ്യം ഒരു ബാക്കപ്പ് ഫയൽ തിരഞ്ഞെടുക്കുക.</string>
     <string name="companion_playlist_file">അല്ലെങ്കിൽ ഒരു പ്ലേലിസ്റ്റ് ഫയൽ അപ്‌ലോഡ് ചെയ്യുക</string>
@@ -191,15 +187,13 @@
     <string name="companion_upload_failed">അപ്‌ലോഡ് പരാജയപ്പെട്ടു (HTTP <xliff:g id="status">%1$d</xliff:g>). PIN പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="companion_could_not_reach">ടിവിയുമായി ബന്ധപ്പെടാനായില്ല. അതേ Wi-Fi-യിൽ തുടരുകയും വീണ്ടും ശ്രമിക്കുകയും ചെയ്യുക.</string>
     <string name="companion_could_not_read">ആ ഫയൽ വായിക്കാനായില്ല.</string>
-    <string name="companion_image_page_title">SkMate IPTV — പശ്ചാത്തല ചിത്രം</string>
+    <string name="companion_image_page_title">പശ്ചാത്തല ചിത്രം</string>
     <string name="companion_image_heading">ഒരു പശ്ചാത്തല ചിത്രം അയയ്ക്കുക</string>
-    <string name="companion_image_description">ഒരു ചിത്രം (JPG, PNG അല്ലെങ്കിൽ WebP) തിരഞ്ഞെടുത്ത് അയയ്ക്കുക അമർത്തുക. അത് ടിവി ഇന്റർഫേസിന് പിന്നിലുള്ള പശ്ചാത്തല ചിത്രമാകും.</string>
     <string name="companion_image_file">ചിത്ര ഫയൽ</string>
     <string name="companion_choose_image">ആദ്യം ഒരു ചിത്രം തിരഞ്ഞെടുക്കുക.</string>
     <string name="companion_image_too_large">ആ ചിത്രം വളരെ വലുതാണ് (പരമാവധി 25 MB).</string>
-    <string name="companion_download_page_title">SkMate IPTV — ബാക്കപ്പ് ഡൗൺലോഡ് ചെയ്യുക</string>
+    <string name="companion_download_page_title">ബാക്കപ്പ് ഡൗൺലോഡ് ചെയ്യുക</string>
     <string name="companion_download_heading">നിങ്ങളുടെ ബാക്കപ്പ് ഡൗൺലോഡ് ചെയ്യുക</string>
-    <string name="companion_download_description">നിങ്ങളുടെ ടിവി ഒരു SkMate IPTV ബാക്കപ്പ് ഫയൽ തയ്യാറാക്കിയിട്ടുണ്ട്. അത് ഈ ഉപകരണത്തിൽ സംരക്ഷിക്കാൻ ബട്ടൺ അമർത്തുക (owntv-ബാക്കപ്പ്.own). അത് സുരക്ഷിതമായ ഒരിടത്ത് സൂക്ഷിക്കുക — പിന്നീട് അതിൽ നിന്ന് പുനഃസ്ഥാപിക്കാം.</string>
     <string name="companion_download_backup">ബാക്കപ്പ് ഡൗൺലോഡ് ചെയ്യുക</string>
     <string name="companion_error_bad_request">അസാധുവായ അഭ്യർത്ഥന</string>
     <string name="companion_error_body_too_large">അഭ്യർത്ഥനയുടെ ഉള്ളടക്കം വളരെ വലുതാണ്.</string>
@@ -275,7 +269,6 @@
     <string name="sync_error_rate_limited">ഈ സെർവറിലേക്ക് അഭ്യർത്ഥനകൾ വളരെ കൂടുതലാണ്. പിന്നീട് ശ്രമിക്കാൻ അത് ആവശ്യപ്പെടുന്നു.</string>
     <string name="setup_error_secure">സെർവറുമായി സുരക്ഷിത കണക്ഷൻ സാധിച്ചില്ല. ഈ ഉപകരണത്തിലെ തീയതിയും സമയവും പരിശോധിക്കുക</string>
     <string name="remote_lan_scan">ഈ ഉപകരണമുള്ള അതേ Wi-Fi-യിലേക്ക് ഫോൺ ബന്ധിപ്പിച്ച് കോഡ് സ്കാൻ ചെയ്യുക. ഇന്റർനെറ്റ് വേണ്ട.</string>
-    <string name="remote_lan_by_hand">ക്യാമറ ഇല്ലേ? <xliff:g id="address">%1$s</xliff:g> തുറന്ന് PIN <xliff:g id="pin">%2$s</xliff:g> നൽകുക</string>
     <string name="remote_lan_expired">കോഡിന്റെ കാലാവധി കഴിഞ്ഞു. പുതിയത് എടുക്കുക.</string>
     <string name="remote_other_network">ഫോൺ മറ്റൊരു നെറ്റ്‌വർക്കിൽ</string>
     <string name="remote_same_network">ഫോൺ ഇതേ നെറ്റ്‌വർക്കിൽ</string>

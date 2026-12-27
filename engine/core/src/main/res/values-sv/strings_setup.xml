@@ -5,7 +5,6 @@
     <string name="setup_from_device">Lokalt</string>
     <string name="setup_from_phone">Fjärrenhet</string>
     <string name="setup_send_from_phone">Skicka från en annan enhet</string>
-    <string name="setup_phone_background_description">På valfri enhet med webbläsare i samma wifi – telefon, dator eller en annan tv – skanna QR-koden (eller öppna URL:en och ange PIN-koden) och skicka ett foto. Det blir bakgrund direkt.</string>
     <string name="setup_opening_server">Öppnar servern…</string>
     <string name="setup_enter_pin_browser">Ange denna PIN i webbläsaren</string>
     <string name="setup_open_url">Eller öppna denna webbadress</string>
@@ -87,7 +86,6 @@
     <string name="setup_continue">Fortsätt</string>
     <string name="setup_import_failed">Importen misslyckades</string>
     <string name="setup_try_again_caps">Försök igen</string>
-    <string name="setup_opening">Öppnar…</string>
     <string name="setup_add_source">Lägg till en källa</string>
     <string name="setup_edit_source">Redigera källa</string>
     <string name="setup_edit_source_description">Uppdatera uppgifterna för den här källan eller ändra inställningen för automatisk uppdatering.</string>
@@ -150,7 +148,7 @@
     <string name="setup_mag254">MAG254</string>
     <string name="setup_mag270">MAG270</string>
     <string name="setup_mag420">MAG420</string>
-    <string name="companion_pin_page_title">SkMate IPTV – Ange PIN</string>
+    <string name="companion_pin_page_title">Ange PIN</string>
     <string name="companion_pin_heading">Ange PIN-koden</string>
     <string name="companion_pin_description">Ange den sexsiffriga PIN-koden som visas på tv:n för att fortsätta.</string>
     <string name="companion_pin_placeholder">••••••</string>
@@ -165,14 +163,13 @@
     <string name="companion_open_subtitles_description">Logga in på OpenSubtitles för din tv. Lägg bara till dina egna API-uppgifter nedan om du har några.</string>
     <string name="companion_service_config_sent">Anslutningsuppgifterna väntar nu på din tv. Granska och spara dem där.</string>
     <string name="companion_service_config_again">Skicka andra anslutningsuppgifter</string>
-    <string name="companion_add_page_title">SkMate IPTV – Lägg till källa</string>
+    <string name="companion_add_page_title">Lägg till källa</string>
     <string name="companion_add_heading">Lägg till en källa</string>
-    <string name="companion_add_description">Fyll i en källa och tryck på Skicka. Den visas på tv:n – ta fjärrkontrollen och tryck på Starta import där när du är redo.</string>
     <string name="companion_default_playlist">Standardspellista</string>
     <string name="companion_send_to_tv">Skicka till tv:n</string>
     <string name="companion_sync_xtream_hint">Vad som ska synkroniseras – Nu importeras först, Senare synkroniseras i bakgrunden och Av hämtas aldrig.</string>
     <string name="companion_sync_stalker_hint">Vad som ska synkroniseras – Live är inställt på Nu som standard. Filmer/Serier är inställda på Senare som standard (Stalker VOD är långsamt).</string>
-    <string name="companion_saved_page_title">SkMate IPTV – Skickat</string>
+    <string name="companion_saved_page_title">Skickat</string>
     <string name="companion_saved_heading">Skickat till din tv ✓</string>
     <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> finns nu på skärmen Lägg till källa på tv:n. Kontrollera uppgifterna där och tryck på Starta import med fjärrkontrollen.</string>
     <string name="companion_saved_send_another">Skicka en annan källa</string>
@@ -180,9 +177,8 @@
     <string name="companion_saved_backup_link">Skicka en annan fil</string>
     <string name="companion_saved_image_body">Din bild är nu tv:ns bakgrundsbild.</string>
     <string name="companion_saved_image_link">Skicka en annan bild</string>
-    <string name="companion_backup_page_title">SkMate IPTV – Återställ säkerhetskopia</string>
+    <string name="companion_backup_page_title">Återställ säkerhetskopia</string>
     <string name="companion_backup_heading">Återställ en säkerhetskopia</string>
-    <string name="companion_backup_description">Välj en säkerhetskopia från SkMate IPTV (.own eller en äldre .json-fil) och tryck på Skicka. Den överförs till tv:n – ta fjärrkontrollen och välj vad som ska återställas där.</string>
     <string name="companion_backup_file">Säkerhetskopia</string>
     <string name="companion_choose_backup">Välj först en säkerhetskopia.</string>
     <string name="companion_playlist_file">Eller ladda upp en spellistefil</string>
@@ -191,15 +187,13 @@
     <string name="companion_upload_failed">Uppladdningen misslyckades (HTTP <xliff:g id="status">%1$d</xliff:g>). Kontrollera PIN-koden och försök igen.</string>
     <string name="companion_could_not_reach">Det gick inte att nå tv:n. Se till att enheterna är anslutna till samma Wi-Fi och försök igen.</string>
     <string name="companion_could_not_read">Det gick inte att läsa filen.</string>
-    <string name="companion_image_page_title">SkMate IPTV – Bakgrundsbild</string>
+    <string name="companion_image_page_title">Bakgrundsbild</string>
     <string name="companion_image_heading">Skicka en bakgrundsbild</string>
-    <string name="companion_image_description">Välj ett foto (JPG, PNG eller WebP) och tryck på Skicka. Det blir bakgrundsbilden bakom tv-gränssnittet.</string>
     <string name="companion_image_file">Bildfil</string>
     <string name="companion_choose_image">Välj först en bild.</string>
     <string name="companion_image_too_large">Bilden är för stor (högst 25 MB).</string>
-    <string name="companion_download_page_title">SkMate IPTV – Ladda ned säkerhetskopia</string>
+    <string name="companion_download_page_title">Ladda ned säkerhetskopia</string>
     <string name="companion_download_heading">Ladda ned din säkerhetskopia</string>
-    <string name="companion_download_description">Din tv har förberett en säkerhetskopia från SkMate IPTV. Tryck på knappen för att spara den på den här enheten (owntv-backup.own). Förvara den på ett säkert ställe – du kan återställa från den senare.</string>
     <string name="companion_download_backup">Ladda ned säkerhetskopia</string>
     <string name="companion_error_bad_request">Felaktig begäran</string>
     <string name="companion_error_body_too_large">Begärans innehåll är för stort.</string>
@@ -275,7 +269,6 @@
     <string name="sync_error_rate_limited">För många förfrågningar till servern. Den ber om ett nytt försök senare.</string>
     <string name="setup_error_secure">Den säkra anslutningen till servern misslyckades. Kontrollera datum och tid på den här enheten</string>
     <string name="remote_lan_scan">Anslut telefonen till samma Wi-Fi som den här enheten och skanna koden. Internet behövs inte.</string>
-    <string name="remote_lan_by_hand">Ingen kamera? Öppna <xliff:g id="address">%1$s</xliff:g> och ange PIN-koden <xliff:g id="pin">%2$s</xliff:g></string>
     <string name="remote_lan_expired">Koden har gått ut. Hämta en ny.</string>
     <string name="remote_other_network">Telefon på ett annat nätverk</string>
     <string name="remote_same_network">Telefon på samma nätverk</string>

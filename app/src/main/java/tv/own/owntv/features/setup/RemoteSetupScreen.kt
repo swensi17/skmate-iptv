@@ -1,10 +1,6 @@
 package tv.own.owntv.features.setup
 
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.focusable
-import androidx.compose.foundation.rememberScrollState
 import android.graphics.Bitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelChildren
@@ -17,30 +13,16 @@ import tv.own.owntv.core.companion.RelayWays
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.stage.PartText as Text
-import tv.own.owntv.ui.stage.listScroll
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.em
 import kotlinx.coroutines.flow.Flow
@@ -49,9 +31,11 @@ import tv.own.owntv.core.companion.CompanionLink
 import tv.own.owntv.core.companion.CompanionPayload
 import tv.own.owntv.core.companion.CompanionServerState
 import tv.own.owntv.ui.components.FollowHomeNetwork
-import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.components.displayText
-import tv.own.owntv.ui.theme.LocalStagePalette
+import tv.own.owntv.ui.components.QrBeside
+import tv.own.owntv.ui.components.StageCompanionStatus
+import tv.own.owntv.ui.stage.StageButton
+import tv.own.owntv.ui.stage.StagePopup
+import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
@@ -78,7 +62,7 @@ fun RemoteSetupScreen(
     LaunchedEffect(Unit) { onStartListener(CompanionLink.DEFAULT_PORT) }
     LaunchedEffect(payloads) { payloads.collect(onPayloadReceived) }
     DisposableEffect(Unit) { onDispose { onStopListener() } }
-    FollowHomeNetwork()
+    if (state is CompanionServerState.Failed) FollowHomeNetwork()
 
     var chosen by remember { mutableStateOf(false) }
     var round by remember { mutableIntStateOf(0) }
@@ -102,17 +86,8 @@ fun RemoteSetupScreen(
     )
 }
 
-/** What to do with the card, or why there is none. */
-private fun remoteLine(state: CompanionServerState, far: Boolean, relay: RelayShown?): Int = when {
-    far && relay == null -> R.string.remote_no_service
-    far -> R.string.remote_setup_point_camera
-    state is CompanionServerState.Listening -> R.string.remote_lan_scan
-    state == CompanionServerState.Expired -> R.string.remote_lan_expired
-    else -> R.string.setup_opening
-}
-
-/** One white card with the QR, under it one line and two buttons. Back closes it. */
-@Suppress("FunctionNaming", "LongParameterList", "LongMethod", "CyclomaticComplexMethod")
+/** The same window as the other ones with a QR: a title, the code, the address beside it. Back closes it. */
+@Suppress("FunctionNaming", "LongParameterList")
 @Composable
 private fun RemoteWindow(
     state: CompanionServerState,
@@ -123,76 +98,79 @@ private fun RemoteWindow(
     onOther: () -> Unit,
     modifier: Modifier,
 ) {
-    val cardFocus = remember { FocusRequester() }
-    val buttonFocus = remember { FocusRequester() }
-    // Nothing to scan: no card, so that nobody waits in front of an empty one.
-    val card = if (far) relay != null else state != CompanionServerState.Expired
-    LaunchedEffect(card) {
+    val backFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
         delay(FOCUS_WAIT_MS)
-        runCatching { (if (card) cardFocus else buttonFocus).requestFocus() }
+        runCatching { backFocus.requestFocus() }
     }
-    androidx.activity.compose.BackHandler { onBack() }
-    val listening = state as? CompanionServerState.Listening
-    Column(
-        // Scrolls when a large font or a phone on its side leaves too little height.
-        modifier.fillMaxSize().overMiniPlayer().background(LocalStagePalette.current.page)
-            .listScroll(rememberScrollState()).padding(24.mpx),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        if (card) {
-            PhoneCodeCard(
-                qr = if (far) relay?.qr else listening?.qr,
-                // Digits belong to the service's code; the address on the home network has its PIN in the line below.
-                digits = if (far && relay?.byKeyOnly == false) relay.code?.code.orEmpty() else null,
-                untilMs = if (far) relay?.code?.untilMs else null,
-                modifier = Modifier.focusRequester(cardFocus).focusable(),
-            )
-        }
-        RemoteText(stringResource(remoteLine(state, far, relay)), top = 24, lines = 4)
-        if (!far && listening != null && listening.pin.isNotEmpty()) {
-            val byHand = stringResource(R.string.remote_lan_by_hand, listening.urls.first(), listening.pin)
-            RemoteText(byHand, top = 10, lines = 2)
-        }
-        if (far) {
-            relay?.code?.typed?.let { key ->
-                val typed = key.chunked(TYPED_GROUP).joinToString(" ")
-                RemoteText(stringResource(R.string.remote_setup_from_computer, typed), top = 10, lines = 2)
-            }
-            (state as? CompanionServerState.Failed)?.let {
-                Text(
-                    it.failure.displayText(), style = stageText(PROBLEM_TEXT, PROBLEM_WEIGHT),
-                    color = StageColors.Muted, maxLines = 2, overflow = Ellipsis,
-                    modifier = Modifier.padding(top = 10.mpx),
-                )
-            }
-        }
-        Row(Modifier.padding(top = 22.mpx), horizontalArrangement = Arrangement.spacedBy(16.mpx)) {
-            // A fresh code when the one on screen was seen by someone it should not have been.
-            tv.own.owntv.ui.stage.StageButton(
-                stringResource(if (far && relay == null) R.string.settings_try_again else R.string.remote_new_code),
-                onClick = onNewCode, icon = OwnTVIcon.REFRESH, height = NEW_CODE_H.mpx, textSize = LINE_TEXT,
-                modifier = Modifier.widthIn(min = NEW_CODE_W.mpx).focusRequester(buttonFocus),
-            )
+    StagePopup(
+        onDismiss = onBack,
+        title = stringResource(R.string.setup_add_source),
+        width = WINDOW_W.mpx,
+        modifier = modifier,
+        buttons = {
             // Without a home network there is no other QR to go to.
             if (state !is CompanionServerState.Failed) {
-                tv.own.owntv.ui.stage.StageButton(
-                    stringResource(if (far) R.string.remote_same_network else R.string.remote_other_network),
-                    onClick = onOther, icon = OwnTVIcon.PHONE, height = NEW_CODE_H.mpx, textSize = LINE_TEXT,
-                    modifier = Modifier.widthIn(min = NEW_CODE_W.mpx),
-                )
+                WindowButton(if (far) R.string.remote_same_network else R.string.remote_other_network, onOther)
             }
-        }
+            // A fresh code when the one on screen was seen by someone it should not have been.
+            WindowButton(if (far && relay == null) R.string.settings_try_again else R.string.remote_new_code, onNewCode)
+            WindowButton(R.string.common_back, onBack, Modifier.focusRequester(backFocus))
+        },
+    ) {
+        if (far) RelayStatus(relay) else StageCompanionStatus(state)
     }
 }
 
 @Suppress("FunctionNaming")
 @Composable
-private fun RemoteText(text: String, top: Int, lines: Int) = Text(
-    text, style = stageText(LINE_TEXT, LINE_WEIGHT), color = StageColors.Text, maxLines = lines, overflow = Ellipsis,
-    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-    modifier = Modifier.widthIn(max = LINE_MAX_W.mpx).padding(top = top.mpx),
-)
+private fun WindowButton(label: Int, onClick: () -> Unit, modifier: Modifier = Modifier) =
+    StageButton(stringResource(label), onClick = onClick, height = BUTTON_H.mpx, textSize = BUTTON_TEXT, modifier = modifier)
+
+/** The QR of the way through the internet, beside it the digits and the time they still live, or why there is none. */
+@Suppress("FunctionNaming")
+@Composable
+private fun RelayStatus(relay: RelayShown?) {
+    val body = stageText(LINE_TEXT, LINE_WEIGHT)
+    if (relay == null) {
+        Text(stringResource(R.string.remote_no_service), style = body, color = StageColors.Text)
+        return
+    }
+    QrBeside(relay.qr) {
+        Text(stringResource(R.string.remote_setup_point_camera), style = body, color = StageColors.Text)
+        if (!relay.byKeyOnly) RelayCode(relay.code)
+        relay.code?.typed?.let { key ->
+            Text(
+                stringResource(R.string.remote_setup_from_computer, key.chunked(TYPED_GROUP).joinToString(" ")),
+                style = body, color = StageColors.Muted, modifier = Modifier.padding(top = 12.mpx),
+            )
+        }
+    }
+}
+
+/** The six digits and the minutes and seconds they still live, running down each second. */
+@Suppress("FunctionNaming")
+@Composable
+private fun RelayCode(code: PhoneRelay.Code?) {
+    val untilMs = code?.untilMs
+    val left by androidx.compose.runtime.produceState(0L, untilMs) {
+        while (untilMs != null) {
+            value = ((untilMs - System.currentTimeMillis()) / MS_PER_SEC).coerceAtLeast(0L)
+            delay(MS_PER_SEC)
+        }
+    }
+    Text(
+        code?.code ?: LOADING_DIGITS, style = stageText(REMOTE_PIN_TEXT, PIN_WEIGHT, 0.18.em),
+        color = if (code == null) StageColors.Muted else stageAccent.accent,
+        maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 12.mpx),
+    )
+    if (untilMs != null) {
+        Text(
+            String.format(java.util.Locale.ROOT, "%d:%02d", left / SEC_PER_MIN, left % SEC_PER_MIN),
+            style = stageText(LINE_TEXT, LINE_WEIGHT).copy(fontFeatureSettings = "tnum"), color = StageColors.Muted,
+        )
+    }
+}
 
 /**
  * The way through the internet: the service's [code] and its QR, or with [byKeyOnly] the QR of a broker, which has no
@@ -306,74 +284,19 @@ private suspend fun waitAtBrokers(
     }
 }
 
-/**
- * The card on the TV: the QR on white; for a code of the SkMate service, under it on the same white the six digits and
- * the minutes and seconds it still lives, running down each second. [digits] null: a QR that has none.
- */
-@Suppress("FunctionNaming")
-@Composable
-private fun PhoneCodeCard(qr: Bitmap?, digits: String?, untilMs: Long?, modifier: Modifier = Modifier) {
-    val left by androidx.compose.runtime.produceState(0L, untilMs) {
-        while (untilMs != null) {
-            value = ((untilMs - System.currentTimeMillis()) / MS_PER_SEC).coerceAtLeast(0L)
-            delay(MS_PER_SEC)
-        }
-    }
-    Column(
-        modifier.clip(RoundedCornerShape(24.mpx)).background(Color.White).padding(22.mpx),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        val placeholder = if (qr == null) Modifier.background(LoadingGrey, RoundedCornerShape(16.mpx)) else Modifier
-        Box(Modifier.size(REMOTE_QR.mpx).then(placeholder)) {
-            qr?.let {
-                Image(
-                    bitmap = it.asImageBitmap(),
-                    contentDescription = stringResource(R.string.common_qr_code_companion_url),
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-        }
-        if (digits != null) {
-            Text(
-                digits.ifEmpty { LOADING_DIGITS }, style = stageText(REMOTE_PIN_TEXT, 700, 0.3.em),
-                color = if (digits.isEmpty()) LoadingDash else CodeBlue,
-                maxLines = 1, overflow = Ellipsis, modifier = Modifier.padding(top = 10.mpx),
-            )
-        }
-        if (untilMs != null) {
-            Text(
-                String.format(java.util.Locale.ROOT, "%d:%02d", left / SEC_PER_MIN, left % SEC_PER_MIN),
-                style = stageText(LINE_TEXT, LINE_WEIGHT).copy(fontFeatureSettings = "tnum"), color = TimerGrey,
-                modifier = Modifier.padding(top = 2.mpx),
-            )
-        }
-    }
-}
-
-private const val CODE_BLUE = 0xFF0A5BD8
-private const val TIMER_GREY = 0xFF5F6670
-private val CodeBlue = Color(CODE_BLUE)
-private val LoadingGrey = Color(0xFFEEF0F3)
-private val LoadingDash = Color(0xFFC4C9D1)
 private const val LOADING_DIGITS = "––––––"
-private val TimerGrey = Color(TIMER_GREY)
 private const val RELAY_PREFS = "phone_relay"
 private const val WAYS_PREFS = "phone_relay_ways"
 private const val RELAY_MIN_LEFT_MS = 45_000L
-private const val NEW_CODE_H = 60
-private const val NEW_CODE_W = 260
 private const val FOCUS_WAIT_MS = 120L
-private const val LINE_TEXT = 22
-private const val LINE_WEIGHT = 600
-private const val LINE_MAX_W = 900
 private const val TYPED_GROUP = 4
-private const val PROBLEM_TEXT = 18
-private const val PROBLEM_WEIGHT = 500
 private const val RELAY_RETRY_SHORT_MS = 5_000L
 private const val MS_PER_SEC = 1000L
 private const val SEC_PER_MIN = 60L
-
-private const val REMOTE_QR = 340
-private const val REMOTE_PIN_TEXT = 54
-private val Ellipsis = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+private const val WINDOW_W = 980
+private const val BUTTON_H = 56
+private const val BUTTON_TEXT = 19
+private const val LINE_TEXT = 18
+private const val LINE_WEIGHT = 500
+private const val REMOTE_PIN_TEXT = 52
+private const val PIN_WEIGHT = 800
