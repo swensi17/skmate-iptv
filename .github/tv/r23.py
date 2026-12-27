@@ -455,6 +455,23 @@ def listends():
         start(); key(20,wait=1); key(82,wait=3); see('channelmenu',z)
         if goto('Фильмы'): time.sleep(2); see('films',z)
     say('ends',res); bad=[k for k,v in res.items() if not v]; ok('ends: no strip under the last row, no hole at the top',len(res)>12 and not bad,bad)
+def listedges():
+    # the lists beside the picture at three zooms: by the picture itself, how far the bar of the last row is from the screen's foot
+    fresh(U+'rich.m3u'); time.sleep(40); res={}
+    def see(tag,z,x,walk=30):
+        last=None
+        for i in range(walk):
+            key(*[20]*9,wait=.12); f=focused()
+            if f==last: break
+            last=f
+        time.sleep(2); im=picture(); cv2.imwrite(f'out/g-{z}-{tag}.jpg',cv2.resize(im,(1280,720)),[1,85]); col=im[:,x:x+6].astype(int).mean(1); y=1079
+        while y>300 and abs(col[y]-col[1079]).max()<=6: y-=1
+        res[f'{tag}-{z}']=1079-y; say(tag,z,'free under the last row, px',1079-y,'allowed',round(12*z/90*.9),last)
+    for z in (90,120,150):
+        store('ui_zoom_percent',z)
+        start(); key(20,wait=1); key(21,wait=3); see('groups',z,3); start(); key(20,wait=1); key(22,wait=5); see('guide',z,int(60*z/90)); start(); key(20,wait=1); see('channels',z,int(30*z/90),60)
+    bad=[k for k,v in res.items() if v>12*int(k.split('-')[1])/90+8]; say('edges',res); ok('edges: no strip under the last row',len(res)==9 and not bad,bad)
+    for z in (90,120): store('ui_zoom_percent',z); goto('Фильмы'); time.sleep(3); key(*[20]*15,wait=.3); time.sleep(2); shot(f'g-{z}-films')
 def themes():
     fresh(U+'rich.m3u'); time.sleep(30)
     for th,ac in (('MIDNIGHT','INK'),('VIOLET','INK'),('FOREST','INK'),('COFFEE','INK'),('DARK','AMBER'),('LIGHT','AMBER'),('OLED','AMBER')):
