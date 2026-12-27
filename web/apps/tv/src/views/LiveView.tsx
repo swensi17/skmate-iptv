@@ -17,7 +17,7 @@ import { keepRowsWhole, focusFirst, Icon, isBack, createPager, isMenuKey, Menu, 
 import { comparer } from "../state/collate";
 import { desktop } from "../state/desktop";
 import { moveIn } from "../state/moveIn";
-import { arrangeCategories, hideCategory, loadCategories, restoreAll, saveCategories, withoutHidden, type CategoryState } from "../state/categories";
+import { arrangeCategories, besideCategory, hideCategory, loadCategories, restoreAll, saveCategories, withoutHidden, type CategoryState } from "../state/categories";
 import { CategoryMenu, MoveOrder, RestoreConfirm } from "./CategoryMenu";
 import { editKey } from "../state/channelEdits";
 import { loadChannelOrder, mergeOrder, orderChannels, saveChannelOrder } from "../state/channelOrder";
@@ -1080,9 +1080,10 @@ export function LiveView(p: Props) {
             onHide={() => {
               const n = catLayer?.name ?? "";
               setCatLayer(null);
-              if (group === n) { memory.channel = null; setGroup(ALL); }
+              const next = besideCategory(groupItems.map((g) => g.key), n) ?? ALL;
+              if (group === n) { memory.channel = null; setGroup(next); }
               setCats(hideCategory(cats, n));
-              setTimeout(() => focusFirst(document, `g:${group === n ? ALL : group}`), 0);
+              setTimeout(() => focusFirst(document, `g:${next}`), 0);
             }}
             onRestore={() => setCatLayer({ kind: "restore", name: catLayer?.name ?? "" })} />
         )}

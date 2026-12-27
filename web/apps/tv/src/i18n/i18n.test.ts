@@ -30,7 +30,8 @@ describe("languages", () => {
     expect(resolveLanguage("zh-Hant-TW")).toBe("zh-TW");
     expect(resolveLanguage("zh_HK")).toBe("zh-TW");
     expect(resolveLanguage("nn-NO")).toBe("nb");
-    expect(resolveLanguage("uz-UZ")).toBe("en");
+    expect(resolveLanguage("uz-UZ")).toBe("uz");
+    expect(resolveLanguage("ka-GE")).toBe("en");
     expect(resolveLanguage("")).toBe("en");
   });
   it("names every language and has a table for each", async () => {
