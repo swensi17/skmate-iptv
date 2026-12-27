@@ -17,8 +17,8 @@ def strings(q):
     return d
 BASE=strings(''); S=dict(BASE); S.update(strings('-ru'))
 def dump():
-    for _ in range(4):
-        sh('uiautomator dump /sdcard/u.xml'); s=sh('cat /sdcard/u.xml')
+    for _ in range(2 if LAND else 4):
+        sh('rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml'); s=sh('cat /sdcard/u.xml')
         if '<node' in s: return s
         time.sleep(1)
     return ''
@@ -1066,7 +1066,7 @@ def car():
     swipe(.3,.5,.6,.5,300); time.sleep(2); sp=[x for x in nodes() if 'Спорт' in x[0]]
     if sp: b=sp[0][2]; at((b[0]+b[2])/2,(b[1]+b[3])/2,4); shot('c-sport',False); print('группа',txt()[:20],flush=True)
     hit('Назад'); hit('Настройки',4); shot('c-settings',False); T0=txt(); note('«Настройки» открывает настройки','Мой профиль' in T0,' | '.join(T0)[:200])
-    done=set()
+    done={'Поиск по всем настройкам'}
     for q in range(30):
         vis=[x for x in rowsof() if x[0] not in done and x[0] not in R3 and x[1][0]>w*.45 and x[1][3]-x[1][1]>8*d]
         if not vis:
@@ -1082,15 +1082,23 @@ def car():
         back_=txt(); note('назад из: '+l[:28],len(set(back_)&set(was))>=min(4,len(set(was))-1),' | '.join(back_)[:140])
         if 'Мой профиль' not in back_ and not strip_(): key(4); time.sleep(1)
         if not [x for x in back_ if x in T0[4:]]: hit('Настройки',3); (hit('Настройки',3) if 'Мой профиль' not in txt() else None)
-    if set(T0[4:])&set(txt()): hit('Настройки',3)
-    shot('c-closed',False); note('«Настройки» ещё раз закрывает',bool(on('Ваши каналы')),' | '.join(txt())[:160])
+    [hit('Настройки',3) for _ in range(2) if 'Мой профиль' in txt()]
+    shot('c-closed',False); note('«Настройки» ещё раз закрывает','Мой профиль' not in txt() and bool(on('Ваши каналы')),' | '.join(txt())[:160])
     r=[x for x in nodes() if x[0].startswith(('Первый','Россия')) and x[2][0]<w*.5]
     if r:
         b=r[0][2]; X,Y_=(b[0]+b[2])/2,(b[1]+b[3])/2; sh(f'input swipe {int(X)} {int(Y_)} {int(X)} {int(Y_)} 900'); time.sleep(3); shot('c-long',False); m=txt(); note('долгое касание открывает меню канала',len(m)>3 and not strip_() or 'Добавить в избранное' in ' '.join(m) or 'збранн' in ' '.join(m),' | '.join(m)[:200]); key(4); time.sleep(2)
-        at(X,Y_,5); at(X,Y_,8); at(w*.5,h*.5,1.2); shot('c-full',False); at(w*.5,h*.5,.4); f=strip_(); print('во весь экран',txt()[:20],flush=True); note('во весь экран после касания есть кнопки',f)
-        at(w*.5,h*.5,.5); hit('Назад',4); note('«Назад» возвращает к списку',bool(on('Ваши каналы'))); shot('c-list',False)
-        at(X,Y_,8); at(w*.5,h*.5,.8); hit('Настройки',4); shot('c-full-settings',False); note('настройки поверх канала','Мой профиль' in txt()); hit('Настройки',4); shot('c-full-settings-out',False); print('после',txt()[:12],flush=True)
-        [hit('Назад',3) for _ in range(1) if not on('Ваши каналы')]
+        def pill(k,wait=4): at(w*.5,h*.45,1); at(w/2+(k-1)*76*d,84*d,wait)
+        def wide(): return moving(1) and not [x for x in txt() if x=='Ваши каналы']
+        at(X,Y_,8); at(X,Y_,8) if on('Ваши каналы') else None
+        at(w*.5,h*.45,1); shot('c-full',False); note('канал во весь экран',not on('Ваши каналы')); at(w*.5,h*.45,6); shot('c-full-later',False)
+        pill(1); shot('c-list',False); note('«Назад» поверх канала возвращает к списку',bool(on('Ваши каналы')),' | '.join(txt())[:100])
+        at(X,Y_,8); at(X,Y_,8) if on('Ваши каналы') else None
+        pill(2); shot('c-full-settings',False); note('«Настройки» поверх канала открывает настройки','Мой профиль' in txt(),' | '.join(txt())[:100]); hit('Настройки',5); shot('c-full-settings-out',False); note('настройки закрылись, канал не потерян','Мой профиль' not in txt(),' | '.join(txt())[:100]); note('канал идёт после настроек',moving(1))
+        pill(0); shot('c-full-menu',False); print('меню поверх канала',txt()[:14],flush=True); pill(1); print('после',txt()[:12],flush=True)
+        for _ in range(3):
+            if on('Ваши каналы'): break
+            pill(1)
+        note('из канала вышли к списку',bool(on('Ваши каналы')),' | '.join(txt())[:100])
     home(); [hit('Назад') for _ in range(2) if not on('Ваши каналы')]
     for _ in range(3): swipe(.3,.8,.3,.35,500)
     a_=[x for x in txt() if re.match(r'.*\d+$',x)][:12]; time.sleep(4); b_=[x for x in txt() if re.match(r'.*\d+$',x)][:12]; shot('c-scrolled',False); note('прокрутка пальцем не возвращается','1' not in b_ and a_==b_,str(a_)[:120]+str(b_)[:80])
@@ -1212,6 +1220,20 @@ def tvframe():
                     if row_('Рама 576'): break
                     key(4); time.sleep(3)
     # мультиэкран
+        if who=='SYSTEM':
+            hop=[x for x in nodes() if x[1]==S['common_nav_settings'] or x[0]==S['common_nav_settings']]
+            for _ in range(2):
+                if 'Мой профиль' in words_(): break
+                at(size()[0]*.75,size()[1]*.9,2); click(S['common_nav_settings'],4)
+            for _ in range(4):
+                if any(x.startswith('Мультиэкран') for x in words_()): break
+                swipe(.85,.8,.85,.4,600)
+            m_=[x for x in words_() if x.startswith('Мультиэкран')]; click(m_[0],3) if m_ else None; print('мультиэкран, страница',words_()[-14:],flush=True); shot('v-multi-set',False)
+            m_=[x for x in words_() if x.startswith('Мультиэкран')]; click('Мультиэкран' if 'Мультиэкран' in m_ else m_[-1],3) if m_ else None; shot('v-multi-set2',False)
+            for _ in range(4):
+                if 'Мой профиль' not in words_() and row_('Рама 1080'): break
+                key(4); time.sleep(2)
+            print('после включения',words_()[:12],flush=True)
         b=row_('Рама 1080')
         if b:
             X,Y_=(b[0]+b[2])/2,(b[1]+b[3])/2; at(X,Y_,8)

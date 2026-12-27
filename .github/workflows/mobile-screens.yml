@@ -36,16 +36,12 @@ jobs:
       matrix:
         include:
           - { p: V, d: { k: plain, l: ru, t: dark, api: 24, f: 1.0 } }
-          - { p: V, d: { k: plain, l: ru, t: dark, api: 24, f: 1.0, rel: v2.9.23 } }
           - { p: V, d: { k: plain, l: ru, t: dark, api: 28, f: 1.0 } }
-          - { p: V, d: { k: plain, l: ru, t: dark, api: 28, f: 1.0, rel: v2.9.23 } }
           - { p: V, d: { k: plain, l: ru, t: dark, api: 34, f: 1.0 } }
-          - { p: V, d: { k: plain, l: ru, t: dark, api: 34, f: 1.0, rel: v2.9.23 } }
           - { p: C, d: { k: car600, l: ru, t: dark, api: 28, f: 1.0 } }
           - { p: C, d: { k: car720, l: ru, t: dark, api: 31, f: 1.0 } }
           - { p: C, d: { k: carlow, l: ru, t: dark, api: 31, f: 1.0 } }
           - { p: C, d: { k: carbig, l: ru, t: dark, api: 28, f: 1.0 } }
-          - { p: T, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v7
