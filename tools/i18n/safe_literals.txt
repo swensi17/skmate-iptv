@@ -88,7 +88,6 @@
 1	compiler	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	ViewConstructor
 1	url	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	https://$HOST
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	page
-1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	renderer
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	skmate-drm
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	text/plain
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	utf-8
@@ -98,6 +97,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmPicture.kt	loading
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmPicture.kt	playing
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	active
+1	json	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	again
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	archive
 2	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	at
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	audio
@@ -154,7 +154,7 @@
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	now
 4	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	ok
 3	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	on
-1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	open
+2	json	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	open
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	openAt
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	page
 2	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	pause
@@ -195,11 +195,21 @@
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	y
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	yellow
 2	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	zoom
+1	compiler	app/src/main/java/tv/own/owntv/features/drm/DrmRest.kt	DEPRECATION
+1	compiler	app/src/main/java/tv/own/owntv/features/drm/DrmRest.kt	Part of the older interface
+1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmRest.kt	failed
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	DrmDesign
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	back to the app's own design: $why
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	could not be made
+1	log	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	its lists are there after ${SystemClock.elapsedRealtime() - wokeAt} ms
+1	log	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	its process is gone
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	no WebView
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	not ready in time
+1	log	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	not to be tried again
+1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	ok
+1	log	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	renderer
+1	log	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	the page is put away: $why
+1	log	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	the system is short of memory
 1	preference-key	app/src/main/java/tv/own/owntv/features/drm/DrmStart.kt	cut_starts
 1	preference-key	app/src/main/java/tv/own/owntv/features/drm/DrmStart.kt	drm_design
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmStart.kt	shared_prefs/drm_design.xml
