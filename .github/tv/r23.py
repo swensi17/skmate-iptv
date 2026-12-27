@@ -194,7 +194,8 @@ def off():
     if q: tap(q[-1])
     time.sleep(12); snap('off-deleted'); c=pull(); s=c.execute('select count(*) from sources').fetchone()[0]; h=c.execute('select count(*) from watch_history').fetchone()[0]; g=c.execute('select count(*) from playback_progress').fetchone()[0]
     lost=c.execute("select count(*) from watch_history where mediaType='LIVE' and itemId not in (select id from channels)").fetchone()[0]; c.close(); ok('removed: its history went with it, the other stayed',s==1 and lost==0 and n[a]<=h<=n[a]+2 and g==6,'playlists',s,'history',h,'of',n[a],'progress',g,'rows of nothing',lost)
-def match():
+def pickms(): match(True)
+def match(short=False):
     # thousands of guide channels, the wanted ones under a far letter or in the other alphabet
     names=['Первый HD','RU: Россия 1 FHD','Рен ТВ +2','Звезда HD','Rossiya 24','Рыбалка Плюс']; open('w/m.m3u','w',encoding='utf8').write('#EXTM3U\n'+''.join(f'#EXTINF:-1 group-title="Г",{x}\n{U}live/{i}.ts\n' for i,x in enumerate(names)))
     fresh(U+'m.m3u'); time.sleep(5); c=pull(); src=c.execute('select id from sources').fetchone()[0]; c.execute('delete from epg_channels'); c.execute('delete from epg_programmes'); now=int(time.time()*1000)
@@ -205,14 +206,25 @@ def match():
     # no window: neither its ring nor a playing picture lets the helper read the screen
     flag('live_preview',False)
     def open_(i,tag,film=False):
-        start(); key(20,wait=1); key(*[19]*12,wait=.2); key(*[20]*i,wait=.5); f=focused()
-        for k in range(8):
-            if names[i] in f: break
-            key(20,wait=.5); f=focused()
-        say('channel',f[:80]); held()
-        for k in range(30):
-            if re.search('^Сопоставить EPG',title(focused())): break
-            key(20,wait=.3)
+        want=names[i].replace('RU: ','')
+        for go in range(4):
+            start(); time.sleep(3)
+            for k in range(3):
+                if onlist(): break
+                key(4,wait=3)
+            for k in range(14):
+                f=focused()
+                if want in f: break
+                key(20 if k<7 else 19,wait=.6)
+            say('channel',f[:80])
+            if want not in f: continue
+            held(); time.sleep(1); there=False
+            for k in range(30):
+                there=bool(re.search('^Сопоставить EPG',title(focused())))
+                if there: break
+                key(20,wait=.3)
+            if there: break
+            say('  the menu has no such row in focus',focused()[:80])
         if film: p=subprocess.Popen(['adb','shell','screenrecord --size 1280x720 --time-limit 12 /sdcard/m.mp4']); time.sleep(3)
         key(23,wait=0)
         if film:
@@ -227,6 +239,9 @@ def match():
         time.sleep(7); snap('match-'+tag)
     def listed():
         r=still_dump(); return [label(n).split('|')[0] for n in r.iter('node') if re.search(r'g\d+$',label(n)) is None and label(n).split('|')[0] in set(big+want)]
+    if short:
+        for i in (2,4,2,4): open_(i,f'ms-{i}',film=True); say('SHOWN',listed()[:3]); key(4,wait=2); key(4,wait=2)
+        return
     for i,tag,first in ((1,'cyr-lat','(Rossiya|Россия) 1( |$)'),(2,'shift',r'(REN TV|Р[ЕеEe][НнH] ?ТВ).*\+ ?2'),(3,'words','.*Звезда'),(4,'lat-cyr','(Россия|Rossiya) 24')):
         open_(i,tag,film=True); f=focused(); l=listed(); ok(f'picker: {names[i]} is offered {first} first and in focus',bool(re.match(first,f)),f[:80],'|',l[:4]); key(4,wait=2); key(4,wait=2)
     # to the letter Р and to the last name
