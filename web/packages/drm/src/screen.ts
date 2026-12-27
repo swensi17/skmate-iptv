@@ -27,7 +27,7 @@ const SIGN: Record<string, string> = { left: "‹", right: "›" };
 export interface ScreenCalls {
   ok(i: number): void;
   hint(k: KeyName): void;
-  /** The rows on the page changed. */
+  /** The rows on the page changed: they and the page after them. */
   shown(from: number, to: number): void;
   picture(box: DrmBox | null, open: boolean): void;
   /** Nothing glides beside the list (DrmHost.weak). */
@@ -37,6 +37,8 @@ export interface ScreenCalls {
 /** The one frame every list is shown in: a heading with the clock, the list, the words beside it, the keys at the foot. */
 export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) {
   const panel = el("d-panel see", root);
+  // The ground around the picture's window: four plain sheets. One shadow round it was the whole screen painted anew.
+  const walls = [0, 1, 2, 3].map(() => el("d-wall", panel));
   const hole = el("d-hole", panel);
   const column = el("d-back", panel), card = el("d-back d-shade", panel);
   const head = el("d-head", panel);
@@ -79,7 +81,9 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   let words2 = false;
   /** What the cursor stands on, by name: asked while the list is still the one drawn. */
   let on = "";
-  show(panel, false);
+  // Put away, not taken down: laying the whole frame out again at every opening was what a weak box was slow at.
+  const up = (on: boolean): void => { panel.style.visibility = on ? "" : "hidden"; };
+  up(false);
 
   const tell = (now: boolean): void => {
     on = page && page.nameOf && list.count > 0 ? page.nameOf(list.at) : "";
@@ -164,17 +168,25 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
     show(column, !!col); cover();
     [head, foot].forEach((x) => { x.style.left = `${a.x}px`; x.style.width = `${a.w}px`; });
     show(hole, !!fit.box);
-    if (fit.box) at(hole, fit.box);
+    const b = fit.box;
+    walls.forEach((x) => show(x, !!b));
+    if (b) {
+      const l = -corner.x, t = -corner.y, w = wants.w + 2 * corner.x + 200, foot1 = b.y + b.h, below = wants.h - foot1 + corner.y + 200;
+      at(hole, b);
+      ([[l, t, w, b.y - t], [l, foot1, w, below], [l, b.y, b.x - l, b.h], [b.x + b.w, b.y, w - b.x - b.w, b.h]] as const)
+        .forEach((p, k) => at(walls[k] as HTMLElement, { x: p[0], y: p[1], w: p[2], h: p[3] }));
+    }
     trim();
     if (page && page.own) page.own.fit(panel, fit.list, fit.em);
     box = fit.box ? { x: fit.box.x + corner.x, y: fit.box.y + corner.y, w: fit.box.w, h: fit.box.h } : null;
   };
   const seen = (): void => {
-    const [a, b] = list.range();
-    const key = `${a}-${b}-${list.count}`;
+    const [a, b] = list.range(), next = list.ahead();
+    const from = next ? Math.min(a, next[0]) : a, to = next ? Math.max(b, next[1]) : b;
+    const key = `${from}-${to}-${list.count}`;
     if (key === range) return;
     range = key;
-    if (b >= a) calls.shown(a, b);
+    if (b >= a) calls.shown(from, to);
   };
   const drawHints = (hints: Hint[]): void => {
     foot.innerHTML = "";
@@ -249,7 +261,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
       if (was && was !== next && was.own) was.own.close();
       page = next;
       input.value = ""; show(input, !!next.typed);
-      if (!was) show(panel, true);
+      if (!was) up(true);
       drawHints(next.hints());
       arrange(again || !!next.own || widened);
       trim();
@@ -268,7 +280,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
       turn++;
       quiet();
       if (rest !== null) clearTimeout(rest);
-      show(panel, false);
+      up(false);
       calls.picture(null, false);
     },
     move(d: number, held: boolean): void {

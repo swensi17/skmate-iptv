@@ -85,13 +85,14 @@ const FIXED = `
 .drm .d-room{position:absolute;left:0;top:0;right:0;bottom:0}
 .drm .d-panel{position:absolute;left:0;top:0;width:100%;height:100%}
 .drm .d-back{position:absolute}
-.drm .d-hole{position:absolute}
+.drm .d-hole,.drm .d-wall{position:absolute}
 .drm .d-head{position:absolute;left:.8em;top:.35em;height:1.75em;border-bottom:.06em solid;font-size:1em;white-space:nowrap}
 .drm .d-title{position:absolute;left:0;right:7em;top:0;line-height:1.65em;overflow:hidden;text-overflow:ellipsis}
 .drm .d-clock{position:absolute;right:0;top:0;line-height:1.65em}
 .drm .d-clock b{font-weight:500}
 .drm .d-clock span{font-size:.75em}
 .drm .d-list,.drm .d-side{position:absolute;overflow:hidden}
+.drm .d-page{position:absolute;left:0;top:0;width:100%;height:100%}
 .drm .d-row{position:absolute;left:0;right:.9em;white-space:nowrap;overflow:hidden;contain:strict}
 .drm .d-row.wide .d-name{float:left;max-width:67%;padding-right:.7em;overflow:hidden;text-overflow:ellipsis}
 .drm .d-row.wide .d-sub{display:block;overflow:hidden;text-overflow:ellipsis}
@@ -224,7 +225,7 @@ export function look(p: Pick<Prefs, "palette" | "accent" | "cursor" | "sub" | "d
 .drm{color:${c.ink}}
 .drm .d-panel.see,.drm .d-bar{background:${under}}
 .drm .d-back{background:${t.solid ? c.ground : under}}
-.drm .d-hole{box-shadow:0 0 0 200em ${c.ground}}
+.drm .d-wall{background:${c.ground}}
 .drm .inset .d-panel.see{box-shadow:0 0 0 200em ${under}}.drm .inset .d-bar{box-shadow:0 4em 0 0 ${under}}
 .drm .d-shade{background:linear-gradient(${on(c.ground, 0)},${under} 3.4em)}
 .drm .d-digits,.drm .d-note{background:${on(c.ground, 0.9)}}.drm .d-digits.over,.drm .d-note.over{background:${c.ground}}
