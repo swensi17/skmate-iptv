@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("./journal", () => ({ note: () => undefined }));
+import { onPictureMoved } from "@skmate/player";
 import { canTake, give, lostOnTheWay, resetHandOver, runs, take, want } from "./handOver";
 
 /** Just enough of a page: elements that know their parent. */
@@ -47,6 +48,25 @@ describe("the picture going from the full screen into the window (#5543)", () =>
       vi.advanceTimersByTime(10_000);
       expect(p.close).not.toHaveBeenCalled();
     }
+  });
+
+  it("list, full screen, list: one stream all the way, each screen told once the picture stands in it (#5696)", async () => {
+    const order: string[] = [];
+    const p = playing("a"), full = card(), back = card();
+    full.own.className = "video pv-video"; full.own.style.objectFit = "contain";
+    const stop = onPictureMoved(() => order.push(p.v.parentNode === full.c ? "placed full" : p.v.parentNode === back.c ? "placed in the list" : "placed nowhere"));
+    p.it.close.mockImplementation(() => { order.push("closed"); });
+    for (const to of [full, back]) {
+      runs("a");
+      want("a"); order.push("drawn"); // the coming screen is drawn first, then the old one goes
+      give(p.it); order.push("given");
+      expect(take("a", el(to.own), () => true)?.el).toBe(p.it.el); // in the same go: nothing was painted between
+      expect([p.v.className, p.v.style.objectFit]).toEqual([to.own.className, to.own.style.objectFit]);
+    }
+    await Promise.resolve(); await Promise.resolve();
+    vi.advanceTimersByTime(10_000);
+    expect(order).toEqual(["drawn", "given", "placed full", "drawn", "given", "placed in the list"]);
+    stop();
   });
 
   it("is let go at once when no window wants it, or wants another channel", async () => {

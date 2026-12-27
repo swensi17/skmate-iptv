@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const repaint = vi.hoisted(() => vi.fn());
 vi.mock("./repaint", () => ({ repaintVideo: repaint }));
+import { pictureMoved } from "@skmate/player";
 import { installVideoPlane } from "./videoPlane";
 
 /** One playing picture on a page small enough to be made by hand. */
@@ -77,6 +78,17 @@ describe("installVideoPlane", () => {
     expect(repaint).toHaveBeenCalledTimes(2);
     vi.advanceTimersByTime(5000);
     expect(repaint).toHaveBeenCalledTimes(2);
+  });
+
+  it("follows the picture the moment it is told, not half a second later (#5696)", () => {
+    vi.useFakeTimers();
+    const p = page();
+    p.video.videoWidth = 1920;
+    p.say("playing");
+    p.video.at = { left: 980, top: 133, right: 1892, bottom: 646, width: 912, height: 513 };
+    pictureMoved();
+    expect(repaint).toHaveBeenCalledTimes(2); // cut anew at once
+    expect(p.on()).toBe(true);
   });
 
   it("opens over Samsung's own player too: marked on the empty, hidden video", () => {
