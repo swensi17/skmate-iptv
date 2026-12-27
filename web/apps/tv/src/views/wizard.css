@@ -28,7 +28,7 @@ html.sw-open .loading { display: none; }
 :root[data-theme="light"] .sw-step-line { background: #d9d3cb; }
 :root[data-theme="light"] .sw-step-num { border-color: #d9d3cb; }
 .sw-step.on .sw-step-line { background: var(--st-blue); }
-.sw-step.on .sw-step-num { background: var(--st-blue); border-color: var(--st-blue); color: #ffffff; }
+.sw-step.on .sw-step-num { background: var(--st-blue); border-color: var(--st-blue); color: var(--st-on-blue); }
 /* The current step's name beside its circle; it fades in as the step changes (Android also opens its width, 320 ms). */
 .sw-step-name { margin-left: 10px; font-size: 18px; font-weight: 700; color: var(--st-text); white-space: nowrap;
   animation: sw-fade 320ms cubic-bezier(0.4, 0, 0.2, 1) both; }
@@ -252,7 +252,7 @@ html.sw-open .loading { display: none; }
 :root[data-layout="compact"] .sw-btn > svg + .sw-btn-label, :root[data-layout="compact"] .sw-btn-label + svg { margin-left: 8px; }
 /* The main button is SkMate blue and stays so when tapped; the others are slabs. A key's focus is a ring. */
 :root[data-layout="compact"] .sw-btn, :root[data-layout="compact"] .sw-btn:focus { background: rgba(var(--st-ink-rgb), 0.10); color: var(--st-text); }
-:root[data-layout="compact"] .sw-btn.primary, :root[data-layout="compact"] .sw-btn.primary:focus { background: var(--st-blue); color: #ffffff; }
+:root[data-layout="compact"] .sw-btn.primary, :root[data-layout="compact"] .sw-btn.primary:focus { background: var(--st-blue); color: var(--st-on-blue); }
 :root[data-layout="compact"] .sw-btn.primary.off, :root[data-layout="compact"] .sw-btn.primary.off:focus { background: rgba(var(--st-ink-rgb), 0.06); color: var(--st-text); }
 :root[data-layout="compact"][data-input="key"] .sw-btn:focus { box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px var(--st-blue); }
 :root[data-layout="compact"] .sw-globe { width: 52px; height: 52px; margin-left: 8px; align-self: center; border-radius: 4px; }
@@ -308,7 +308,7 @@ html.sw-open .loading { display: none; }
 :root[data-layout="compact"] .src-error { font-size: 15px; margin-bottom: 10px; }
 :root[data-layout="compact"] .src-go { width: 100%; max-width: 440px; height: auto; min-height: 52px; padding: 8px 16px; font-size: 16px; }
 :root[data-layout="compact"] .src-go > span { white-space: normal; overflow: visible; text-align: center; }
-:root[data-layout="compact"] .src-go, :root[data-layout="compact"] .src-go:focus { background: var(--st-blue); color: #ffffff; }
+:root[data-layout="compact"] .src-go, :root[data-layout="compact"] .src-go:focus { background: var(--st-blue); color: var(--st-on-blue); }
 :root[data-layout="compact"] .src-go.off, :root[data-layout="compact"] .src-go.off:focus { background: rgba(var(--st-ink-rgb), 0.08); color: var(--st-dim); }
 /* Settings' window: a card at most 560 wide, the whole window on a phone. */
 :root[data-layout="compact"] .st-popup.src-window { display: block; width: 100%; height: auto; max-width: 560px; max-height: 100%; padding: 16px 12px 0; border-radius: var(--r-card); background: var(--st-sheet-fill); }

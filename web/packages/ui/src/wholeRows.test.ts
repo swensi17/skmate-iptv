@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { startOf, type Span } from "./wholeRows";
+import { shares, startOf, type Span } from "./wholeRows";
 
 /** Rows of the heights the settings have: one line, two and three lines, a heading between. */
 const heights = [92, 92, 120, 92, 40, 146, 92, 120, 174, 92, 40, 92, 92, 146, 92, 92];
@@ -30,4 +30,19 @@ describe("a list of rows of different heights (#5012, #5028)", () => {
     expect(startOf(rows, 2, 0, 640)).toBe(0);
     expect(startOf(rows, 3, (rows[1] as Span).top, 640)).toBe((rows[1] as Span).top);
   });
+});
+
+describe("the end of a list", () => {
+  const of = (h: number[], fixed: number[] = []) => h.map((x, i) => ({ h: x, grows: !fixed.includes(i) }));
+  /** The rows in sight at the very end, and what is empty over the first of them. */
+  const gap = (h: number[], add: number[], room: number) => { let sum = 0; for (let i = h.length - 1; i >= 0 && sum + h[i]! + add[i]! <= room; i--) sum += h[i]! + add[i]!; return room - sum; };
+  it("has no empty stripe, whatever the rows and the room", () => {
+    for (const room of [620, 733, 902, 966]) for (const h of [Array(20).fill(80), Array(14).fill(92), heights]) {
+      const add = shares(of(h, h === heights ? [4, 10] : []), room);
+      expect(gap(h, add, room)).toBe(0);
+      if (h === heights) { expect(add[4]).toBe(0); expect(add[10]).toBe(0); }
+      expect(Math.max(...add) - Math.min(...add.filter((n) => n > 0))).toBeLessThanOrEqual(1); // none looks different
+    }
+  });
+  it("leaves a list that is all in sight as it is", () => { expect(shares(of([80, 80, 80]), 500)).toEqual([0, 0, 0]); });
 });

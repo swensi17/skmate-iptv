@@ -32,11 +32,11 @@ describe("backups kept on the TV (#4468)", () => {
   });
   it("with no room the oldest goes, but never the last good one", async () => {
     const two = disk(2);
-    for (const i of [1, 2, 3]) await saveCopy(backup(i), two.store);
+    for (const i of [1, 2, 3]) await saveCopy(backup(i), two.store, async () => undefined);
     expect((await savedCopies(two.store)).map((c) => c.at)).toEqual([3, 2]);
     const one = disk(1);
     await saveCopy(backup(1), one.store);
-    await expect(saveCopy(backup(2), one.store)).rejects.toThrow("Quota");
+    await expect(saveCopy(backup(2), one.store, async () => undefined)).rejects.toThrow("Quota");
     expect((await savedCopies(one.store)).map((c) => c.at)).toEqual([1]);
   });
   it("storage that cannot be read shows no copies", async () => {
@@ -44,5 +44,26 @@ describe("backups kept on the TV (#4468)", () => {
   });
   it("writes the date the same on every engine", () => {
     expect(copyTime(new Date(2026, 11, 2, 9, 5).getTime())).toBe("02.12.2026, 09:05");
+  });
+});
+
+describe("a copy on a TV with no room (#5560)", () => {
+  it("what is downloaded again gives way first, the older copies stay", async () => {
+    const { store } = disk();
+    await saveCopy(backup(1), store);
+    let taken = 5;
+    const full: CopyStore = { ...store, put: async (c) => { if (taken > 0) throw new Error("QuotaExceededError"); await store.put(c); } };
+    const steps: number[] = [];
+    await saveCopy(backup(2), full, async (n) => { steps.push(n); taken--; });
+    expect(steps).toEqual([0, 1, 2, 3, 4]);
+    expect((await savedCopies(store)).map((c) => c.at)).toEqual([2, 1]);
+  });
+  it("another fault frees nothing and loses no copy", async () => {
+    const { store } = disk();
+    for (const i of [1, 2]) await saveCopy(backup(i), store);
+    const steps: number[] = [];
+    await expect(saveCopy(backup(3), { ...store, put: async () => { throw new Error("UnknownError"); } }, async (n) => { steps.push(n); })).rejects.toThrow("Unknown");
+    expect(steps).toEqual([]);
+    expect((await savedCopies(store)).map((c) => c.at)).toEqual([2, 1]);
   });
 });

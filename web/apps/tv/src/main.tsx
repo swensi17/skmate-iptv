@@ -20,6 +20,7 @@ import { keepSpare } from "./state/fetchPlaylist";
 import { installPictureFallback } from "./state/tmdbVia";
 import { installOtaCare } from "./state/otaCare";
 import { installKeep, restoreKept } from "./state/keep";
+import { watchShellStore } from "./state/room";
 import { installJournal, note } from "./state/journal";
 import { applyAll, load } from "./state/settings";
 import { preloadHls } from "@skmate/player";
@@ -71,6 +72,7 @@ const stylesheetReady = () => Promise.all(Array.from(document.querySelectorAll<H
 void restoreKept().then((back) => {
   if (back) { location.reload(); return; }
   installKeep();
+  watchShellStore();
   try { keepSpare(); } catch { /* storage off */ }
   void finishClearing().then(language, language).then(stylesheetReady, stylesheetReady).then(start, start);
 });

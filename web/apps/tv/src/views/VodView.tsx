@@ -21,9 +21,9 @@ import "./screens.css";
  */
 /** Eight to a row, so that two rows stand whole (six took a row and a half, the second cut in two). */
 const PER_ROW = 8;
-const ROW_H = 384;
+const ROW_H = 396;
 /** The space under the toolbar (screens.css .vod-columns). */
-const LIST_H = 768;
+const LIST_H = 792;
 const TYPING_PAUSE_MS = 180;
 
 export type Sort = "provider" | "az" | "added" | "rating" | "year";

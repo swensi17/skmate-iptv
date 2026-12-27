@@ -1,5 +1,6 @@
 import { isFavorite } from "../state/favorites";
 import { load as loadSettings } from "../state/settings";
+import { wholeRows } from "./posterGrid";
 import { rowNeed, textScale } from "./rowFit";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { createPortal } from "@skmate/ui";
@@ -49,16 +50,16 @@ const DOCK_LEFT = 680;
 const DOCK_TOP = 36;
 const CATS_W = 440;
 const MENU_W = 84;
-/** A channel row is 92 high with 4 between; the list fills the column under its title (36 + 31 + 14 above, 24 below). */
+/** A channel row is 92 high with 4 between; the list fills the column under its title (36 + 31 + 14 above, 10 below). */
 const ROW = 92;
 /** The room the list has; it holds whole rows, taller ones for a large text size. */
-const LIST_ROOM = 972 - 36 - 31 - 14 - 24;
+const LIST_ROOM = 972 - 36 - 31 - 14 - 10;
 /** A phone (layout "compact"): lower rows as on the channels screen, the list as tall as the screen allows. */
 const ROW_PHONE = 68;
 const phone = (): boolean => typeof document !== "undefined" && document.documentElement.dataset.layout === "compact";
 const phoneListH = (): number => Math.max(ROW_PHONE * 3, Math.floor((window.innerHeight - 72) / ROW_PHONE) * ROW_PHONE);
-const CAT_ROW = 56;
-const CATS_H = Math.floor((972 - 30 - 50) / CAT_ROW) * CAT_ROW;
+const CATS_ROOM = 972 - 30 - 50 - 10, CAT_ROW = wholeRows(56, CATS_ROOM);
+const CATS_H = Math.floor(CATS_ROOM / CAT_ROW) * CAT_ROW;
 /** DwellTiming: a channel rests 1.5 s before 3-2-1. */
 const CHANNEL_QUIET_MS = 1500;
 const CATEGORY_FOLLOW_MS = 450;
@@ -159,7 +160,7 @@ export function PlayerPanel(p: {
   /** Settings › player › "Programme beside the channel list" (2.7.1): three columns. */
   columns?: boolean;
 }) {
-  const row = Math.max(ROW, rowNeed(textScale(loadSettings().fontSize)));
+  const row = wholeRows(Math.max(ROW, rowNeed(textScale(loadSettings().fontSize))), LIST_ROOM);
   const ui = useContext(UiContext);
   const { data } = useContext(GuideContext);
   const now = useTick(30_000);
