@@ -119,7 +119,7 @@ def resize(w, h):
     global size
     if os.name == "nt":
         c, wt, u, g, win, W, H = windows_api(); r = wt.RECT(); u.GetWindowRect(win, c.byref(r)); u.SetWindowPos(win, None, 0, 0, r.right - r.left - W + w, r.bottom - r.top - H + h, 0x16)
-    elif os.environ.get("WAYLAND_DISPLAY"): run("swaymsg", f"[title="SkMate.*"] floating enable, resize set {w} {h}, move absolute position 0 0")
+    elif os.environ.get("WAYLAND_DISPLAY"): run("swaymsg", f"[title=SkMate.*] floating enable, resize set {w} {h}, move absolute position 0 0")
     else: run("xdotool", "windowsize", "--sync", x11_window(), str(w), str(h))
     size = (w, h)
 def picture(name, box):
