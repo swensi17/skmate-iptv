@@ -147,7 +147,7 @@ internal fun StageCompanionStatus(state: tv.own.owntv.core.companion.CompanionSe
     }
 }
 
-/** A QR on white (on a dark or glass panel it may not scan) and [lines] beside it, or under it where the popup is narrow. */
+/** A QR on white (on a dark or glass panel it may not scan), [lines] beside it, in a narrow popup under it. */
 @Suppress("FunctionNaming")
 @Composable
 internal fun QrBeside(qr: android.graphics.Bitmap?, lines: @Composable () -> Unit) = BoxWithConstraints {
