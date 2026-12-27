@@ -252,6 +252,7 @@
 1	json	app/src/main/java/tv/own/owntv/features/drm/DrmSite.kt	what
 1	preference-key	app/src/main/java/tv/own/owntv/features/drm/DrmStart.kt	cut_starts
 1	preference-key	app/src/main/java/tv/own/owntv/features/drm/DrmStart.kt	drm_design
+1	file-path	app/src/main/java/tv/own/owntv/features/drm/DrmStart.kt	lite.start
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmStart.kt	shared_prefs/drm_design.xml
 1	technical	app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt	$p
