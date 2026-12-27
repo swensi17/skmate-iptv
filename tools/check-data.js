@@ -47,7 +47,7 @@
     mark("net");
   }
   async function wizard() {
-    for (const id of ["terms-accept", "sw-next", "sw-next", "sw-card-profile", "sw-next", "sw-card-type", "sw-kind-xtream"]) await click(id);
+    for (const id of ["terms-accept", "sw-next", "sw-next", "sw-design-skmate", "sw-card-profile", "sw-next", "sw-card-type", "sw-kind-xtream"]) await click(id);
     await type("sw-f-server", B); await type("sw-f-user", "tester"); await type("sw-f-pass", "wrong"); await click("sw-go");
     await until("отказ", () => /Сервер не отдал плейлист/.test(text())); mark("refused", text().slice(0, 160));
     await click("sw-next"); // «Попробовать ещё раз»

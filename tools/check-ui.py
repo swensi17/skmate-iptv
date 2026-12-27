@@ -216,7 +216,7 @@ def wizard():
         if not typed_url and js("!!T.where('[data-focus=\"sw-f-url\"]')"):
             click('[data-focus="sw-f-url"]'); clipboard(url); key("ctrl+v"); time.sleep(.3)
             say(js("document.activeElement.value") == url, "адрес вставлен из буфера", str(js("document.activeElement.value"))); shot("master-adres"); key("Return"); typed_url = True; time.sleep(.5); continue
-        for i in ("terms-accept", "sw-go", "sw-kind-m3u", "sw-card-type", "sw-card-profile", "sw-next"):
+        for i in ("terms-accept", "sw-go", "sw-kind-m3u", "sw-card-type", "sw-card-profile", "sw-design-skmate", "sw-next"):
             p = js(f"T.where('[data-focus=\"{i}\"]')")
             if p: move(*p); button(); time.sleep(.5); break
         else: time.sleep(.2)
@@ -353,7 +353,10 @@ try:
         move(.5, .4); button(1, 2); time.sleep(1.2); say(client()[2] > small[2], "двойной щелчок на весь экран"); button(1, 2); time.sleep(1.2); say(client()[2:] == small[2:], "и обратно", str(client()))
         until("!T.where('.tb-tile')", 15); a = js("T.player()"); before = len(seen); key("Down"); time.sleep(1.5); say(len(seen) > before, "стрелка меняет канал")
         time.sleep(1); before = len(seen); key("1"); key("2"); time.sleep(.2); shot("cifry", .1); time.sleep(4); say(any("/12.ts" in s for s in seen[before:]), "цифры включают канал", str(seen[before:])); n = leave("BackSpace")
-        say(n > 0, "Backspace выходит к списку", f"нажатий {n}"); time.sleep(3); shot("kartinka-u-spiska"); stop()
+        say(n > 0, "Backspace выходит к списку", f"нажатий {n}"); time.sleep(3); shot("kartinka-u-spiska")
+        play("Канал 3 "); time.sleep(3); move(.5, .4); until("!!T.where('.tb-tile')", 3); move(.52, .42)
+        say(js("!!T.where('.tr-wrap') && !!T.where('.tb-tiles')"), "недавние каналы и кнопки видны вместе"); shot("pleer-nazad", .3)
+        click('[data-focus="tb-back"]'); say(bool(until("!T.player()", 5)), "Назад в нижнем ряду выходит к списку"); stop()
     elif part == "okno":
         start(state=size | {"w": 1100, "h": 640}); seed(); js('localStorage.removeItem("skmate.tgWelcome"); localStorage.setItem("skmate.desktop.volume", \'{"volume":80,"mute":false}\'); 1'); opened()
         until("!!T.where('[data-focus=\"tgw-ok\"]')", 12) and click('[data-focus="tgw-ok"]'); key("F11"); time.sleep(1.2); wide = client(); stop()
@@ -372,7 +375,7 @@ try:
         except psutil.TimeoutExpired: say(False, "отказ закрывает программу"); [q.kill() for q in app.children(recursive=True) + [app]]
         clean(); clipboard("пароль"); start(state=size); end = time.time() + 40
         while time.time() < end and not js("!!T.where('[data-focus=\"sw-paste\"]')"):
-            for i in ("terms-accept", "sw-go", "sw-kind-m3u", "sw-card-type", "sw-card-profile", "sw-next"):
+            for i in ("terms-accept", "sw-go", "sw-kind-m3u", "sw-card-type", "sw-card-profile", "sw-design-skmate", "sw-next"):
                 p = js(f"T.where('[data-focus=\"{i}\"]')")
                 if p: move(*p); button(); time.sleep(.6); break
         time.sleep(1.5); whole("master-ves-ekran"); say(not asks(), "мастер открыт без вопроса о буфере")

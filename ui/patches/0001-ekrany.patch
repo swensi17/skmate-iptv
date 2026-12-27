@@ -648,6 +648,32 @@ index 312827aa..3ec0f936 100644
      if (!link) { setPasteNote(true); return; }
      setPasteNote(false);
      setCopied(link);
+diff --git a/web/apps/tv/src/views/FilmHud.tsx b/web/apps/tv/src/views/FilmHud.tsx
+index 9cc7ab5f..07c2a48a 100644
+--- a/web/apps/tv/src/views/FilmHud.tsx
++++ b/web/apps/tv/src/views/FilmHud.tsx
+@@ -1,6 +1,7 @@
+ import { useState } from "preact/hooks";
+ import { Icon } from "@skmate/ui";
+ import { t } from "../i18n";
++import { desktop } from "../state/desktop";
+ import { compactLayout, hms, type InfoClockPlace, TrackGlyph } from "./PlayerChrome";
+ import { SeekTimeline } from "./SeekTimeline";
+ import { StreamCorner } from "./StreamCorner";
+@@ -82,6 +83,13 @@ export function FilmHud(p: {
+           <span class="tpk-side end" />
+         </div>
+         <div class="tb-tiles film" role="toolbar">
++          {/* A mouse has no Back key: on a computer the way out of the film stands first in the row. */}
++          {desktop() ? (
++            <button class="tb-tile" data-focus="vod-out" onClick={p.onBack}>
++              <span class="tb-disc"><Icon name="back" size={32} /></span>
++              <span class="tb-tile-label">{t("wzBack")}</span>
++            </button>
++          ) : null}
+           {p.tiles.map((x) => (
+             <button key={x.id} class={`tb-tile${x.active ? " active" : ""}`} data-focus={x.id} aria-pressed={x.active} onClick={x.run}>
+               <span class="tb-disc">{x.icon === "audio" || x.icon === "subtitle" ? <TrackGlyph kind={x.icon} size={32} /> : <Icon name={x.icon} size={32} />}</span>
 diff --git a/web/apps/tv/src/views/GuideView.tsx b/web/apps/tv/src/views/GuideView.tsx
 index 732aca1f..c54dbf98 100644
 --- a/web/apps/tv/src/views/GuideView.tsx
@@ -1189,7 +1215,7 @@ index e7ad676d..5b312896 100644
        {ui.logos ? <span class="tp-row-logo">{settled ? <ChannelLogo channel={c} /> : <span class="logo-tile wait" />}{ui.numbers && ui.onLogo !== false ? <span class="lrow-num">{p.number}</span> : null}</span> : null}
        <span class="tp-row-text">
 diff --git a/web/apps/tv/src/views/PlayerView.tsx b/web/apps/tv/src/views/PlayerView.tsx
-index a94a9546..5534ec66 100644
+index a94a9546..bbebaf09 100644
 --- a/web/apps/tv/src/views/PlayerView.tsx
 +++ b/web/apps/tv/src/views/PlayerView.tsx
 @@ -26,7 +26,8 @@ const onTizen = typeof navigator !== "undefined" && detectPlatform() === "tizen"
@@ -1223,7 +1249,28 @@ index a94a9546..5534ec66 100644
    const toggleRecord = () => {
      const now = at.now;
      if (recording) stopRecording(recId);
-@@ -993,6 +999,8 @@ export function PlayerView(p: Props) {
+@@ -851,7 +857,10 @@ export function PlayerView(p: Props) {
+     ...(canExit() ? [{ id: "tb-exit", icon: "power" as IconName, label: t("sa_common_exit"), run: () => { hide(); p.onExit(); exitApp(); } }] : []),
+   ];
+   // Every button switched off: no row at all, the whole set came back instead (#5513).
+-  const tiles = arrangeTiles(allTiles, settings.playerTiles ?? [], settings.playerTilesOff ?? []);
++  // A mouse has no Back key: on a computer the way out of the channel stands first in the row, always.
++  const wayOut: TileDef[] = desktop() ? [{ id: "tb-back", icon: "back", label: t("wzBack"), run: () => { hide(); p.onExit(); } }] : [];
++  const tiles = [...wayOut, ...arrangeTiles(allTiles, settings.playerTiles ?? [], settings.playerTilesOff ?? [])];
++  const firstTile = (tiles[wayOut.length] ?? tiles[0])?.id;
+   // 2.6.0 TvBoxRecentRow: the guide, the history, then up to 10 channels watched before this one.
+   const recentRow = p.recents.filter((c) => c.id !== channel.id).slice(0, RECENT_MAX);
+   const rowCards: RowCard[] = recentRow.length === 0 || !settings.playerRecents ? [] : [
+@@ -890,7 +899,7 @@ export function PlayerView(p: Props) {
+   useEffect(() => {
+     if (!shown || step !== "tiles" || inert) return;
+     const onRow = rowCards.length > 0 && !toolsOpen && !lastTile.current;
+-    const id = onRow ? rowCards[0]?.id : lastTile.current && tiles.some((x) => x.id === lastTile.current) ? lastTile.current : tiles[0]?.id;
++    const id = onRow ? rowCards[0]?.id : lastTile.current && tiles.some((x) => x.id === lastTile.current) ? lastTile.current : firstTile;
+     lastTile.current = null;
+     if (id) setTimeout(() => focusFirst(document, id), 16);
+   }, [shown, step, inert, toolsOpen]);
+@@ -993,6 +1002,8 @@ export function PlayerView(p: Props) {
          if (!e.repeat) show("tiles");
          return;
        }
@@ -1232,7 +1279,16 @@ index a94a9546..5534ec66 100644
        const passiveArrow = shown && step === "info" && hud.current.passive && (k === "up" || k === "down" || k === "left" || k === "right");
        if (passiveArrow) hide();
        const hidden = !shown || passiveArrow;
-@@ -1130,7 +1138,9 @@ export function PlayerView(p: Props) {
+@@ -1054,7 +1065,7 @@ export function PlayerView(p: Props) {
+           if (k !== "ok") wake(true); else if (!e.repeat) { if (paused) playPause(); else hide(); }
+           return;
+         }
+-        if (onRow && k === "down") { swallow(e); setToolsOpen(true); setTimeout(() => focusFirst(document, tiles[0]?.id), 16); wake(true); return; }
++        if (onRow && k === "down") { swallow(e); setToolsOpen(true); setTimeout(() => focusFirst(document, firstTile), 16); wake(true); return; }
+         if (onRow && k === "up") { swallow(e); if (canWind) { keptKey = { id: "tp-pause", at: Date.now(), of: channel.id }; show("seek"); } else wake(true); return; }
+         if (!onRow && k === "up" && rowCards.length > 0) { swallow(e); setToolsOpen(false); setTimeout(() => focusFirst(document, rowCards[0]?.id), 16); wake(true); return; }
+         if (k === "left" || k === "right") {
+@@ -1130,7 +1141,9 @@ export function PlayerView(p: Props) {
        const tile = tiles.find((x) => x.id === id) ?? rowCards.find((x) => x.id === id);
        if (el?.dataset.focus === id && tile) { e.preventDefault(); if (id.startsWith("tr-")) tile.run(); else runTile(tile as TileDef); }
      };
@@ -1243,7 +1299,7 @@ index a94a9546..5534ec66 100644
      document.addEventListener("keydown", onKey, true);
      document.addEventListener("keyup", onKeyUp, true);
      document.addEventListener("mousemove", onMove, true);
-@@ -1301,7 +1311,9 @@ export function PlayerView(p: Props) {
+@@ -1301,7 +1314,9 @@ export function PlayerView(p: Props) {
      // A phone has no remote to step down to the tiles: a touch brings the info and the tiles together.
      // On a phone the info that came up by itself (a new channel) turns into the controls instead of going away.
      if (compactLayout()) { if (hud.current.shown && hud.current.step === "tiles") hide(); else show("tiles"); return; }
@@ -1254,6 +1310,15 @@ index a94a9546..5534ec66 100644
    };
  
    return (
+@@ -1357,7 +1372,7 @@ export function PlayerView(p: Props) {
+             <div class="tb-col" data-text={String(Math.min(3, Math.max(0, settings.infoText | 0)))}>
+               {info}
+               {step === "tiles" && rowCards.length > 0 ? <RecentRow cards={rowCards} now={tick} /> : null}
+-              {step === "tiles" && tiles.length > 0 && (toolsOpen || rowCards.length === 0 || compactLayout()) ? (
++              {step === "tiles" && tiles.length > 0 && (toolsOpen || rowCards.length === 0 || compactLayout() || desktop() !== null) ? (
+                 <div class="tb-tiles" role="toolbar">
+                   {tiles.map((x) => (
+                     <button key={x.id} class={`tb-tile${x.active ? " active" : ""}`} data-focus={x.id} aria-pressed={x.active} onClick={(ev) => { if ((ev as MouseEvent).detail > 0) runTile(x); }}>
 diff --git a/web/apps/tv/src/views/SettingsKit.tsx b/web/apps/tv/src/views/SettingsKit.tsx
 index 0df9bbcb..0fc29d67 100644
 --- a/web/apps/tv/src/views/SettingsKit.tsx
@@ -1954,13 +2019,13 @@ index b3efaaec..63a9abdb 100644
  export * from "./edges";
  export * from "./wholeRows";
 diff --git a/web/packages/ui/src/stage.test.ts b/web/packages/ui/src/stage.test.ts
-index c023a3bd..3b240f85 100644
+index f5b46ffd..da0588d3 100644
 --- a/web/packages/ui/src/stage.test.ts
 +++ b/web/packages/ui/src/stage.test.ts
 @@ -1,5 +1,5 @@
- import { describe, expect, it } from "vitest";
--import { fitScale, stageOffset, viewSize } from "./stage";
-+import { heightFor, fitScale, stageOffset, viewSize } from "./stage";
+ import { describe, expect, it, vi } from "vitest";
+-import { fitScale, fitStage, stageOffset } from "./stage";
++import { heightFor, fitScale, fitStage, stageOffset } from "./stage";
  
  // The design box is 1728×972 (Android mpx at its default 100% UI zoom), so a 1920×1080 TV draws it ×1.111.
  describe("fitScale", () => {
@@ -1984,7 +2049,7 @@ index c023a3bd..3b240f85 100644
    it("centres the box on whole pixels, so an odd window does not blur it", () => {
      expect(stageOffset(1728, 972)).toEqual({ left: 0, top: 0 });
 diff --git a/web/packages/ui/src/stage.ts b/web/packages/ui/src/stage.ts
-index 32563376..086cb19f 100644
+index 147bc3f2..3dba368e 100644
 --- a/web/packages/ui/src/stage.ts
 +++ b/web/packages/ui/src/stage.ts
 @@ -1,10 +1,32 @@
@@ -2032,21 +2097,19 @@ index 32563376..086cb19f 100644
 +  return { left: Math.round((width - STAGE_W) / 2), top: Math.round((height - tall) / 2) };
  }
  
- /**
-@@ -62,7 +84,8 @@ export function fitStage(root: HTMLElement = document.documentElement, win: Wind
-       root.style.removeProperty("--stage-top");
-       return;
+ /** Keeps `--stage-scale` and the box position on the root in step with the window; returns the function that stops it. */
+@@ -50,17 +72,22 @@ export function fitStage(root: HTMLElement = document.documentElement, win: Wind
      }
--    const { w, h } = viewSize(win);
-+    const { w, h: whole } = viewSize(win);
-+    const above = barAbove(), h = whole - above;
+     // The window is what the TV shows, also where it is 1280×720 (HD LG sets, webOS 3): a stage drawn for 1920×1080
+     // there is cut at two thirds. The package itself asks for no size (appinfo.json), or such a TV leaves it in a corner.
+-    const w = win.innerWidth, h = win.innerHeight;
++    const above = barAbove(), w = win.innerWidth, h = win.innerHeight - above;
      // A TV's on-screen keyboard makes the window shorter while a field is being typed in. Refitting then would shrink
      // the whole interface away from the viewer; the keyboard only covers the bottom, so the stage stays as it was
      // (the entry panel keeps its field near the top for this reason) and is fitted again once the keyboard is gone.
-@@ -77,10 +100,15 @@ export function fitStage(root: HTMLElement = document.documentElement, win: Wind
-       if (wider) { box.style.width = `${w}px`; box.style.height = `${h}px`; }
-       else if (box.style.width) { box.style.width = ""; box.style.height = ""; }
-     }
+     if (typing() && w === lastW && h < lastH) return;
+     lastW = w;
+     lastH = h;
 -    const { left, top } = stageOffset(w, h);
 -    root.style.setProperty("--stage-scale", String(fitScale(w, h)));
 +    if (stretches) {

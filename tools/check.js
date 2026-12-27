@@ -23,7 +23,7 @@
         Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(field, url);
         field.dispatchEvent(new Event("input", { bubbles: true })); await sleep(100); key("Enter"); typed = true; continue;
       }
-      const id = ["terms-accept", "sw-go", "sw-kind-m3u", "sw-card-type", "sw-card-profile", "sw-next", "tgw-ok"].find(at);
+      const id = ["terms-accept", "sw-go", "sw-kind-m3u", "sw-card-type", "sw-card-profile", "sw-design-skmate", "sw-next", "tgw-ok"].find(at);
       if (!id) { if (/Канал \d/.test(document.body.innerText)) return window.__mark("added", localStorage.getItem("skmate.playlists.v1")); continue; }
       if (id !== last) window.__mark("step", id + " " + document.body.innerText.replace(/\s+/g, " ").slice(0, 60));
       last = id; at(id).click();

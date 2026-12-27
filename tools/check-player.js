@@ -267,7 +267,7 @@
         setTimeout(() => key("Enter"), 100);
         return false;
       }
-      const id = ["terms-accept", "sw-go", "sw-kind-m3u", "sw-card-type", "sw-card-profile", "sw-next", "tgw-ok"].find(at);
+      const id = ["terms-accept", "sw-go", "sw-kind-m3u", "sw-card-type", "sw-card-profile", "sw-design-skmate", "sw-next", "tgw-ok"].find(at);
       if (id) at(id).click();
       return !id && /Канал \d/.test(document.body.innerText);
     }, 40000, 300);
