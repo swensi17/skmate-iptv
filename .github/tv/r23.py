@@ -295,6 +295,8 @@ def hour(minutes=60):
         if os.environ.get('TV')=='h7': pass  # the Android 7 emulator itself hangs for good in the fifth sleep, with 2.9.21 as well
         else: key(223,wait=1); time.sleep(20); key(224,wait=1); key(82,wait=1) if 'mShowingLockscreen=true' in sh('dumpsys window') else None; time.sleep(7)
         p=sh(f'pidof {P}'); say('  after waking on the list') if onlist() else None; m=sh(f'dumpsys meminfo {P} | grep -m1 -E "TOTAL"').split(); a=sh('grep MemAvailable /proc/meminfo').split(); mem.append(int(m[1]) if len(m)>1 and m[1].isdigit() else 0)
+        if n%4==1:
+            say('  parts',' '.join(sh(f"dumpsys meminfo {P} | grep -E 'Native Heap|Dalvik Heap|Dalvik Other|Stack|Ashmem|Gfx dev|Other dev|so mmap|EGL|GL mtrack|Unknown|Views:|Activities:|Assets:|Threads' | tr -s ' ' | cut -d' ' -f1-6").split())); say('  threads',sh(f'ls /proc/{p}/task | wc -l'),'fds',sh(f'ls /proc/{p}/fd | wc -l'),sh(f'cat /proc/{p}/task/*/comm | sed "s/[0-9]*$//" | sort | uniq -c | sort -rn | head -8').replace(chr(10),';'))
         top=on(); say(f'{(time.time()-t0)/60:.0f} min, round {n}: pid',p,'PSS MB',mem[-1]//1024,'free MB',int(a[1])//1024 if len(a)>1 else '?','on top',top); shot(f'h-{n:02d}') if n%4==1 else None
         if p!=pids[-1]:
             pids.append(p); lost+=1; say('  the app was started anew',sh("logcat -d | grep -aE 'lowmemorykiller|am_kill|Killing|am_proc_died' | grep "+P+" | tail -3")[:500])
@@ -305,7 +307,19 @@ def hour(minutes=60):
             key(23,wait=6)
         else: say('  still on the list',focused()[:100])
     ok('hour: rounds done',n>5,n); ok('hour: one run of the app from start to end',lost==0,pids); anr=sh(f"logcat -d -b events | grep -a am_anr | grep {P} | head -3"); ok('hour: it never stopped answering',not anr,anr); half=mem[len(mem)//3:]; ok('hour: memory does not keep growing',len(half)>3 and half[-1]<half[0]*1.25+20000,[x//1024 for x in mem]); store('live_keys','')
-def longhour(): fresh(U+'rich.m3u'); time.sleep(40); hour(60 if os.environ.get('TV')=='hfull' else 25)
+def own(path,text=None):
+    # a file of the app's, given to the app
+    u=sh(f'stat -c %U:%G {D}'); sh(f'chown -R {u} {path}; restorecon -R {path}')
+def longhour():
+    tv=os.environ.get('TV',''); fresh(U+'rich.m3u'); sh(f'am force-stop {P}')
+    if tv.startswith('hsys'):
+        # the system player for every channel, the same in both builds
+        open('lp.xml','w').write("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n    <string name=\"choice\">SYSTEM</string>\n</map>\n"); adb('push','lp.xml',f'{D}/shared_prefs/live_player.xml'); own(f'{D}/shared_prefs/live_player.xml'); sh(f'chmod 660 {D}/shared_prefs/live_player.xml')
+    if tv=='hvlc':
+        # libVLC as the app would have fetched it: GitHub is not reachable from here
+        F=f'{D}/no_backup/engine/vlc-3.7.7-1-x86_64'; sh(f'mkdir -p {F}'); [adb('push',f'vlc/{x}',f'{F}/{x}') for x in ('libvlc.so','libvlcjni.so')]; own(f'{D}/no_backup'); sh(f'chmod 700 {D}/no_backup {D}/no_backup/engine {F}; chmod 400 {F}/*'); say(sh(f'ls -lZ {F}'))
+    start(); time.sleep(40); hour(60 if tv=='hfull' else 40)
+    l=sh(f'logcat -d | grep -aoE "libVLC is not here|has come|would not load|-> (vlc|exo)[^\\n]*|system player|ExoPlayerImpl: (Init|Release)" | sort | uniq -c'); say('players',l)
 still(True); sh('wm size 1920x1080; wm density 285'); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(20)
 for f in sys.argv[1].split(','): say('=====',f); part(globals()[f])
 c=sh('logcat -d -b crash'); ok('no crash',P not in c,c[:1500] if P in c else ''); say('RESULT failed:',dec26.bad2 or 'none'); sys.exit(1 if dec26.bad2 else 0)
