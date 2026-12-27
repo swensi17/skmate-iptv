@@ -802,7 +802,8 @@ open class MainActivity : ComponentActivity() {
                                 modifier = Modifier.fillMaxSize(),
                             )
                             shellReady -> tv.own.owntv.features.sdui.SduiHostBox("shell", mapOf("profile.name" to profileName), null, Modifier.fillMaxSize()) {
-                            tv.own.owntv.features.touch.TouchNavFrame(viewModel.playerMode.value == tv.own.owntv.features.shell.PlayerMode.FULLSCREEN) {
+                            val full = viewModel.playerMode.value == tv.own.owntv.features.shell.PlayerMode.FULLSCREEN
+                            tv.own.owntv.features.touch.TouchNavFrame(full) {
                             OwnTVShell(
                                 selectedSection = selectedSection,
                                 visibleSections = visibleSections,

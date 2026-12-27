@@ -44,20 +44,20 @@ internal object TouchNav {
     /** Sees every touch before the screen does; true when the screen is not to get it. */
     fun takes(event: MotionEvent, activity: Activity): Boolean {
         if (Device.mobile || !isFinger(event.source, event.getToolType(0))) return false
+        val up = event.actionMasked == MotionEvent.ACTION_UP
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             asking = Device.asksForTouch
             finger = true
             touches++
         }
-        val up = event.actionMasked == MotionEvent.ACTION_UP
-        if (asking) {
-            if (up) Device.ask()
-            return true
-        }
         // The TV screens move the focus themselves, and in touch mode every such move is refused: the menu asked for
         // did not open, or stayed open. So the touch mode ends with the touch.
-        if (up) (activity.currentFocus ?: activity.content())?.requestFocusFromTouch()
-        return false
+        when {
+            !up -> Unit
+            asking -> Device.ask()
+            else -> (activity.currentFocus ?: activity.content())?.requestFocusFromTouch()
+        }
+        return asking
     }
 
     fun onKey(event: KeyEvent) {

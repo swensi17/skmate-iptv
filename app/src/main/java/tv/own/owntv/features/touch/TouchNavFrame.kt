@@ -30,6 +30,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
@@ -58,6 +60,8 @@ import tv.own.owntv.ui.theme.StageColors
 
 private val StripWidth = 84.dp
 private val ButtonSize = 68.dp
+private val SwipeLength = 64.dp
+private val OverPictureFill = Color(0xCC16181A)
 private const val DISPLAY_BASE_DPI = 160f
 
 /** How long the buttons stay over a full-screen picture after the last touch. */
@@ -77,7 +81,8 @@ internal fun TouchNavFrame(full: Boolean, content: @Composable () -> Unit) {
                 !on -> Unit
                 full -> OverPicture(Modifier.align(Alignment.TopCenter))
                 else -> Column(
-                    Modifier.align(Alignment.CenterStart).fillMaxHeight().width(StripWidth).background(StageColors.Ink.copy(alpha = 0.04f)),
+                    Modifier.align(Alignment.CenterStart).fillMaxHeight().width(StripWidth)
+                        .background(StageColors.Ink.copy(alpha = 0.04f)),
                     verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) { Buttons(LocalStagePalette.current.text) }
@@ -96,7 +101,7 @@ private fun OverPicture(modifier: Modifier) {
     }
     if (!shown) return
     Row(
-        modifier.padding(top = 20.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xCC16181A)).padding(6.dp),
+        modifier.padding(top = 20.dp).clip(RoundedCornerShape(20.dp)).background(OverPictureFill).padding(6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) { Buttons(Color.White) }
 }
@@ -106,7 +111,9 @@ private fun Buttons(ink: Color) {
     val activity = MainActivity.from(LocalContext.current)
     TouchButton(OwnTVIcon.MENU, stringResource(R.string.content_key_menu), ink) { TouchNav.actions?.menu?.invoke() }
     TouchButton(OwnTVIcon.BACK, stringResource(R.string.common_back), ink) { activity?.let(TouchNav::back) }
-    TouchButton(OwnTVIcon.GEAR, stringResource(R.string.common_nav_settings), ink) { TouchNav.actions?.settings?.invoke() }
+    TouchButton(OwnTVIcon.GEAR, stringResource(R.string.common_nav_settings), ink) {
+        TouchNav.actions?.settings?.invoke()
+    }
 }
 
 /** Never takes the focus: the screen beside it keeps its place for Back and for the remote. */
@@ -135,22 +142,35 @@ private fun TouchButton(icon: OwnTVIcon, label: String, ink: Color, onClick: () 
 private fun Modifier.sideSwipe(full: Boolean): Modifier {
     val towardsEnd = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
     return pointerInput(full, towardsEnd) {
-        val far = 64.dp.toPx()
+        val far = SwipeLength.toPx()
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
             if (full || down.type != PointerType.Touch) return@awaitEachGesture
-            var moved = Offset.Zero
-            while (true) {
-                val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
-                // A list being scrolled, or a line being dragged, has the finger.
-                if (!change.pressed || (change.isConsumed && moved != Offset.Zero)) break
-                moved += change.positionChange()
-                if (abs(moved.x) < far || abs(moved.x) < 2 * abs(moved.y)) continue
+            val across = awaitSideways(down.id, far)
+            if (across != 0f) swiped(away = across * towardsEnd > 0)
+        }
+    }
+}
+
+private fun swiped(away: Boolean) {
+    if (away) (TouchNav.openGroups ?: TouchNav.actions?.menu)?.invoke() else TouchNav.actions?.closeSide?.invoke()
+}
+
+/** How far the finger went sideways once it is clearly a swipe; 0 when it was a tap or a list took the finger. */
+private suspend fun AwaitPointerEventScope.awaitSideways(id: PointerId, far: Float): Float {
+    var moved = Offset.Zero
+    var going = true
+    while (going) {
+        val change = awaitPointerEvent().changes.firstOrNull { it.id == id }
+        // A list being scrolled, or a line being dragged, has the finger.
+        going = change != null && change.pressed && (moved == Offset.Zero || !change.isConsumed)
+        if (change != null && going) {
+            moved += change.positionChange()
+            if (abs(moved.x) >= far && abs(moved.x) >= 2 * abs(moved.y)) {
                 change.consume()
-                if (moved.x * towardsEnd > 0) (TouchNav.openGroups ?: TouchNav.actions?.menu)?.invoke()
-                else TouchNav.actions?.closeSide?.invoke()
-                break
+                return moved.x
             }
         }
     }
+    return 0f
 }

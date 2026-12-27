@@ -1089,7 +1089,134 @@ def car():
     corner(28,h-26*D if h/D<480 else h*.6,4); shot('c-touch-full',False); key(4); time.sleep(3); shot('c-touch-back',False); note('остались в приложении',front())
     [key(4) for _ in range(2) if not has('@common_nav_settings')]; tap('@common_nav_settings',4); shot('c-touch-settings',False); swipe(.5,.8,.5,.3); shot('c-touch-settings2',False)
     sh('am force-stop '+P); launch(); time.sleep(12); shot('c-touch-again',False); note('выбор запомнен',has('@common_nav_settings')); alive('car2')
-X={'C':car,'F':fields1080,'Y':strip,'B':bottoms,'H':themes,'G':guides_,'P':livechoice,'K':keys,'D':dead,'T':tvtouch,'R':filmsspeed,'o':chosen,'w':nonet,'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
+def blocks(im=None):
+    """Проверочный кадр в любом окне: у каждой области столбцы и четыре цвета сверху вниз, в точках."""
+    import numpy as np
+    if im is None:
+        open('v.png','wb').write(subprocess.run(['adb','exec-out','screencap','-p'],capture_output=True).stdout); im=Image.open('v.png').convert('RGB')
+    a=np.asarray(im).astype(int); m=np.stack([((a-np.array(c))**2).sum(2)<9000 for c in BANDS]); r=[]
+    hot=m[3].copy(); H,W=hot.shape
+    for _ in range(12):
+        ys,xs=np.where(hot[::3,::3])
+        if not len(ys): break
+        y,x=int(ys[0])*3,int(xs[0])*3; x0=x1=x; yb=y
+        while x0>0 and m[3][y,x0-1]: x0-=1
+        while x1<W and m[3][y,x1]: x1+=1
+        c=(x0+x1)//2; y0=y
+        while y0>0 and m[3][y0-1,c]: y0-=1
+        while yb<H and m[3][yb,c]: yb+=1
+        hot[max(0,y0-2):yb+3,max(0,x0-2):x1+3]=False
+        if x1-x0<100 or yb-y0<12: continue
+        at_=x0+(x1-x0)*3//4; y0=yb-1
+        while y0>0 and m[3][y0-1,at_]: y0-=1
+        hs=[yb-y0]; y=y0
+        for k in (2,1,0):
+            n0=y
+            while y>0 and not m[k][y-1,at_] and n0-y<4: y-=1
+            t=y
+            while t>0 and m[k][t-1,at_]: t-=1
+            hs.insert(0,n0-t); y=t
+        if min(hs)>8: r.append((x0,x1,y,yb,hs))
+    return sorted(r)
+def tvframe():
+    """Кадр VLC в виде для телевизора: рядом с системным плеером на том же канале, во всех местах и форматах."""
+    arrive(300); print('libVLC',vlcfile()[-60:],flush=True); G={}
+    def words_(): return [x[0] for x in nodes() if x[0]]
+    def click(name,wait=3):
+        b=[x[2] for x in nodes() if x[0]==name or x[1]==name]
+        if not b: print('НЕТ НА ЭКРАНЕ',name,words_()[:14],flush=True); return False
+        b=b[-1]; at((b[0]+b[2])/2,(b[1]+b[3])/2,wait); return True
+    def quiet(): sh('input keyevent 142'); time.sleep(6)
+    def rec(who,where):
+        time.sleep(1); b=blocks(); G[(who,where)]=b; print('МЕСТО',who,'|',where,'|',b,flush=True); open('out/v-'+re.sub(r'[^0-9A-Za-zА-Яа-я]+','_',who+'-'+where)+'.png','wb').write(open('v.png','rb').read())
+        return b
+    def full():
+        b=blocks(); return bool(b) and max(x[1]-x[0] for x in b)>size()[0]*.7
+    def group():
+        for _ in range(3):
+            if any(x.startswith('Рама 1080') for x in words_()): return True
+            key(21); time.sleep(2)
+            for _ in range(5):
+                if any(x=='Рама' for x in words_()): break
+                swipe(.12,.75,.12,.35,500)
+            click('Рама',5)
+        return any(x.startswith('Рама 1080') for x in words_())
+    def row_(ch): return next((x[2] for x in nodes() if x[0]==ch and x[2][0]<size()[0]*.55),None)
+    def zoomtv(m):
+        key(23); time.sleep(1.5)
+        for _ in range(3):
+            if click(S['player_tool_aspect'],2): break
+            key(20); time.sleep(1.5)
+        else: return False
+        ok_=click(S['player_zoom_'+m],2)
+        if not ok_:
+            swipe(.5,.7,.5,.45,500); ok_=click(S['player_zoom_'+m],2)
+        for _ in range(2):
+            if S['player_tool_aspect'] in words_(): key(4)
+        quiet(); return ok_
+    for who in ('SYSTEM','VLC'):
+        sh('am force-stop '+P); pick_player(who); tvmode('TV'); sh('logcat -c')
+        if 'Больше не напоминать' in words_(): click('Больше не напоминать')
+        shot('v-home',False); g=group(); note('группа с проверочными каналами '+who,g,' | '.join(words_()[:20]))
+        if not g: continue
+        for ch in ('Рама 1080','Рама 1080i','Рама 576','Рама 720'):
+            b=row_(ch)
+            if not b: note('строка '+ch,False,' | '.join(words_()[:16])); continue
+            X,Y_=(b[0]+b[2])/2,(b[1]+b[3])/2; at(X,Y_,10)
+            if not full(): rec(who,ch+' превью'); at(X,Y_,9)
+            note(who+' '+ch+': во весь экран',full()); quiet(); rec(who,ch+' весь экран'); print('декодер',logs('decoder: |system player: opening')[-2:],flush=True)
+            if ch in ('Рама 1080','Рама 576'):
+                for m in ZOOMS[1:]+ZOOMS[:1]:
+                    if zoomtv(m): rec(who,ch+' '+m)
+                    else: note(who+' '+ch+' формат '+m,False,' | '.join(words_()[:12]))
+            if ch=='Рама 720':
+                key(23); time.sleep(1.5); z=click(S['player_tool_mini'],5) or (key(20) or click(S['player_tool_mini'],5))
+                if z: quiet(); rec(who,'мини-окно')
+                shot('v-mini-'+who,False); launch(); time.sleep(2)
+                if z:
+                    key(85); key(126); time.sleep(1)
+            for _ in range(3):
+                if row_('Рама 1080'): break
+                key(4); time.sleep(3)
+            quiet(); rec(who,ch+' назад в списке')
+        # один канал: с одного плеера на другой и обратно
+        b=row_('Рама 576')
+        if b:
+            X,Y_=(b[0]+b[2])/2,(b[1]+b[3])/2; at(X,Y_,8)
+            if full(): key(4); time.sleep(4)
+            for want,label in ((('VLC','VLC') if who=='SYSTEM' else ('SYSTEM',S['settings_live_player_system'])),((('SYSTEM',S['settings_live_player_system'])) if who=='SYSTEM' else ('VLC','VLC'))):
+                sh('logcat -c'); sh(f'input swipe {int(X)} {int(Y_)} {int(X)} {int(Y_)} 1000'); time.sleep(3)
+                for _ in range(4):
+                    if S['settings_live_player_choice'] in words_(): break
+                    swipe(.5,.7,.5,.45,600)
+                shot('v-menu',False) if want=='VLC' else None
+                click(S['settings_live_player_choice'],3); hit_=[x for x in words_() if x.startswith(label)]; click(hit_[-1] if hit_ else label,10); quiet()
+                rec(want,'смена на канале в списке'); at(X,Y_,8); quiet(); rec(want,'смена на канале весь экран'); print('смена',want,logs('system player: opening|decoder: ')[-2:],flush=True)
+                for _ in range(3):
+                    if row_('Рама 576'): break
+                    key(4); time.sleep(3)
+    # мультиэкран
+        b=row_('Рама 1080')
+        if b:
+            X,Y_=(b[0]+b[2])/2,(b[1]+b[3])/2; at(X,Y_,8)
+            if not full(): at(X,Y_,8)
+            key(23); time.sleep(1.5)
+            if click(S['multiview_button'],6) or (key(20) or click(S['multiview_button'],6)):
+                rec(who,'мультиэкран один'); click(S['multiview_add_channel'],4); shot('v-multi-add',False)
+                if not click('Рама 720',9): click('Рама',4); click('Рама 720',9)
+                quiet(); rec(who,'мультиэкран два'); shot('v-multi',False)
+                for _ in range(3): key(4); time.sleep(2)
+            else: note(who+': мультиэкран есть',False,' | '.join(words_()[:16]))
+        alive('tv '+who)
+    bad=0
+    for (who,where),b in G.items():
+        if who!='VLC': continue
+        a=G.get(('SYSTEM',where)); 
+        if not a or not b or len(a)!=len(b): print('СВЕРКА нет пары',where,a,b,flush=True); continue
+        d=max(max(abs(p-q) for p,q in zip(x[:4]+tuple(x[4]),y[:4]+tuple(y[4]))) for x,y in zip(a,b)); bad+=d>2; print('СВЕРКА','да ' if d<=2 else 'НЕТ',where,'разница',d,flush=True)
+        if d>2: notes.append(f'шаг: {where}: VLC и системный расходятся на {d}')
+    print('ИТОГ сверено, разошлось',bad,flush=True)
+X={'V':tvframe,'C':car,'F':fields1080,'Y':strip,'B':bottoms,'H':themes,'G':guides_,'P':livechoice,'K':keys,'D':dead,'T':tvtouch,'R':filmsspeed,'o':chosen,'w':nonet,'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
 for f in ((closed,first,engine,fresh) if part=='l' else (closed,first,livechoice) if part=='P' else (first,X[part]) if part in X else (first,pageswipes) if part=='q' else (first,cards) if part=='n' else (first,backs2) if part=='m' else (first,backs) if part=='k' else (first,gest) if part=='g' else (first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
 open('out/vibr.txt','w').write(sh('dumpsys vibrator_manager') or sh('dumpsys vibrator'))
 crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); open('out/crash.txt','w').write(crash)

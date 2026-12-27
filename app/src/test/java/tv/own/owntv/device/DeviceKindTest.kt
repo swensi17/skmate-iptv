@@ -22,7 +22,8 @@ class DeviceKindTest {
 
     @Test fun `box without tv marks stays a tv`() {
         val box = DeviceTraits(
-            television = false, touchPanel = false, battery = false, accelerometer = false, car = false, smallestWidthDp = 540,
+            television = false, touchPanel = false, battery = false, accelerometer = false, car = false,
+            smallestWidthDp = 540,
         )
         assertEquals(DeviceKind.TV, auto(box))
         assertEquals("claims a touch panel", DeviceKind.TV, auto(box.copy(touchPanel = true)))
@@ -32,7 +33,8 @@ class DeviceKindTest {
 
     @Test fun `a head unit that says it is a car is for the finger`() {
         val unit = DeviceTraits(
-            television = false, touchPanel = true, battery = false, accelerometer = false, car = true, smallestWidthDp = 600,
+            television = false, touchPanel = true, battery = false, accelerometer = false, car = true,
+            smallestWidthDp = 600,
         )
         assertEquals(DeviceKind.TABLET, auto(unit))
         assertEquals("nothing to touch", DeviceKind.TV, auto(unit.copy(touchPanel = false)))

@@ -444,7 +444,8 @@ class LivePreviewEngine(
             sarNum: Int,
             sarDen: Int,
         ) {
-            _framePadding.value = FramePadding.of(width, height, visibleWidth, visibleHeight)
+            // An answer of the output already left behind: the system player has the surface now.
+            if (!onExo) _framePadding.value = FramePadding.of(width, height, visibleWidth, visibleHeight)
             last = "buffer ${FrameFacts.size(width, height)}, picture ${FrameFacts.size(visibleWidth, visibleHeight)}, sar $sarNum:$sarDen"
         }
     }
