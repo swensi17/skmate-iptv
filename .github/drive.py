@@ -81,7 +81,7 @@ def swipe(x0,y0,x1,y1,ms=400):
     w,h=size(); sh(f'input swipe {int(x0*w)} {int(y0*h)} {int(x1*w)} {int(y1*h)} {ms}'); time.sleep(1)
 def alive(w):
     p=sh(f'pidof {P}').strip()
-    if not p: notes.append('приложение не работает: '+w); print('DEAD',w,flush=True)
+    if not p and w!='closed': notes.append('приложение не работает: '+w); print('DEAD',w,flush=True)
 def both(name): shot(name); turn(1); shot(name+'-land'); turn(0)
 def launch(): sh(f'monkey -p {P} -c android.intent.category.LAUNCHER 1')
 def step(f):
@@ -711,7 +711,24 @@ def fresh():
         tap('@common_retry',10,must=False) or tap('@setup_start_import',10,must=False)
     time.sleep(6); tap('@setup_continue',8,must=False); note('с сетью плейлист добавился',has('@common_nav_settings'),words()); chip('Общие'); tap('Матч ТВ 3',10); t=until(moving,40); note('с сетью канал играет',t is not None,str(t))
     t=arrive(480); note('с сетью файл libVLC пришёл сам',t is not None,f'{t} с, {vlcfile()}'); note('канал всё ещё играет',until(moving,10) is not None); shot('y-end',False); alive('fresh')
-X={'w':nonet,'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
+def row(k):
+    """Что стоит в пункте настроек: надпись сразу после названия."""
+    home(); [key(4) for _ in range(4) if not has('@common_nav_settings')]; tap('@common_nav_settings',3); [swipe(.5,.35,.5,.8,200) for _ in range(9)]
+    for _ in range(12):
+        N=[x[0] for x in nodes() if x[0]]; i=next((i for i,t in enumerate(N) if t==S[k]),None)
+        if i is not None and i+1<len(N) and find1(S[k])[2][3]<size()[1]*.8: return N[i+1]
+        swipe(.5,.6,.5,.4,900); time.sleep(1)
+def chosen():
+    """В 2.9.21 выбраны плееры; после обновления выбор тот же, канал играет сразу, а с приходом libVLC открывается в VLC."""
+    K='settings_movies_series_player'; L='settings_live_tv_player'; old=row(K); tap('@'+K,3); shot('o-list',False)
+    o=[x[0] for x in rowsof() if x[0].startswith(S['settings_engine_only'].split(' ')[0])]; print('варианты',o,'было',old,flush=True); tap(o[-1],3); a=(row(K),row(L)); shot('o-before',False); print('до',a,flush=True); note('в 2.9.21 плеер выбран',bool(a[0]) and a[0]!=old,str(a))
+    sh('am force-stop '+P); pick_player('VLC'); launch(); time.sleep(12); [key(4) for _ in range(2) if not has('@search_channels')]; tap('@search_channels',3); chip('Общие'); tap('Матч ТВ 3',10); note('2.9.21 с VLC играет',until(moving,30) is not None)
+    q=subprocess.run(['adb','install','-r','new.apk'],capture_output=True); print(q.stdout[-60:],flush=True); sh('logcat -G 16M; logcat -c'); print('версия',re.findall(r'versionName=(.+)',sh('dumpsys package '+P))[:1],flush=True)
+    launch(); time.sleep(8); tap('@search_channels',3,must=False); chip('Общие'); tap('Матч ТВ 3',10); t=until(moving,30); note('сразу после обновления канал играет',t is not None,str(logs('system player: opening|first frame after|not here|has come')[-4:])); shot('o-after',False)
+    t=until(lambda: bool(logs('libVLC has come')),420); note('libVLC пришла',t is not None,str(t)); note('канал всё ещё играет',moving()); key(4); time.sleep(3); tap('@content_close',2,must=False)
+    b=(row(K),row(L)); print('после',b,flush=True); note('выбранный плеер на месте',a==b,str(b)); note('выбор VLC на месте','>VLC<' in sh(f'cat /data/data/{P}/shared_prefs/live_player.xml'))
+    sh('am force-stop '+P+'; logcat -c'); launch(); time.sleep(12); tap('@search_channels',3,must=False); chip('Общие'); tap('Матч ТВ 3',10); t=until(moving,30); note('канал открылся в VLC',t is not None and not logs('system player: opening') and 'libvlc.so' in sh(f'grep -h libvlc.so /proc/$(pidof {P})/maps | tail -1'),str(logs('system player: opening|first frame after|would not load')[-3:])); shot('o-vlc',False)
+X={'o':chosen,'w':nonet,'v':speed,'z':whole,'f':files,'e':events,'u':update,'j':pins}
 for f in ((closed,first,engine,fresh) if part=='l' else (first,X[part]) if part in X else (first,pageswipes) if part=='q' else (first,cards) if part=='n' else (first,backs2) if part=='m' else (first,backs) if part=='k' else (first,gest) if part=='g' else (first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
 open('out/vibr.txt','w').write(sh('dumpsys vibrator_manager') or sh('dumpsys vibrator'))
 crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); open('out/crash.txt','w').write(crash)
