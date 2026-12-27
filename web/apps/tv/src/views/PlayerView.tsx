@@ -9,14 +9,14 @@ import { FiniteWatch } from "../state/finite";
 import { Marquee } from "./ChannelRow";
 import { TransportIcon } from "./TransportIcon";
 import { isFavorite } from "../state/favorites";
-import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import {
   behindLive, earlierArchiveUrls, flussonicRecordingUrl, lagBehind, LIVE_EDGE_S, pickMirrors, timeshiftPhpAlternate,
   type Channel, type LiveAnchor, type SeekWindow,
 } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
 import { useLogoTint } from "./logoTint";
-import { fetchRenditions, LG_SUBTITLE_BASE, defaultZoom, itemPrefs, showAudioTile, type TrackOption, showSubtitleTile, streamWarmer, WARM_NEXT_MS, type ZoomMode } from "@skmate/player";
+import { fetchRenditions, LG_SUBTITLE_BASE, defaultZoom, itemPrefs, pictureMoved, showAudioTile, type TrackOption, showSubtitleTile, streamWarmer, WARM_NEXT_MS, type ZoomMode } from "@skmate/player";
 import { focusFirst, haptic, Icon, isBack, Presence, type IconName } from "@skmate/ui";
 import { t } from "../i18n";
 import { canExit, detectPlatform, exitApp, remoteKey, type RemoteKey } from "../platform";
@@ -47,6 +47,7 @@ import { engineLabel, LiveFacts, StreamCorner, useStreamFacts } from "./StreamCo
 import { useProgrammeArt, type ArtSettings } from "../state/tmdb";
 import { arrangeTiles, canPip as canPipHere } from "../state/playerTiles";
 import { OLD_TV } from "../platform/oldTv";
+import { canTake, dress } from "../state/handOver";
 import { isVolumeKey } from "../platform/volumeKeys";
 import "./player.css";
 
@@ -66,8 +67,6 @@ interface Props {
   recents: readonly Channel[];
   /** A channel picked in a side list: it plays, and [list] is what the channel keys step through. */
   onPick: (c: Channel, list: readonly Channel[]) => void;
-  /** The player is leaving: it fades out. */
-  closing: boolean;
   /** A step through the list, +1 or -1: applied to the latest position, so a held key never works from a stale one. */
   onStep: (delta: number) => void;
   onFav: (c: Channel) => void;
@@ -218,7 +217,14 @@ export function PlayerView(p: Props) {
   useEffect(() => { setEngineOverride(avRemembered() ? "avplay" : hlsSubsRemembered() ? "hls" : null); setPendingAudio(null); setRenditions([]); setPendingSub(null); setSubRenditions([]); setAvAsk(false); }, [channel.id, archive?.url]);
   const [panel, setPanel] = useState<PanelTab | null>(null);
   /** Where the picture stands beside the channel list; null: over the whole screen. */
-  const [dock, setDock] = useState<DockRect | null>(null);
+  const [docked, setDock] = useState<DockRect | null>(null);
+  // The panel fades away over the picture already full: left in its corner till then, it stood small on black (#5696).
+  const dock = panel !== null ? docked : null;
+  const own = useRef<HTMLVideoElement | null>(null);
+  useLayoutEffect(() => { own.current = video.current; }, []); // before usePlayback puts the one that came over in its place
+  /** The channel already plays in the list's window: its picture goes on here. */
+  const passes = !archive && liveBehind === 0;
+  const [came] = useState(() => passes && canTake(target.url));
   /** A recording opened again that cannot be wound to where it was: the archive from that moment. */
   const lostRef = useRef<(s: number) => void>(() => undefined);
   const { state, engine, paused, retry, togglePause, tracks, selectAudio, selectSubtitle, reason, opening, facts: engineFacts } = usePlayback(video, target, {
@@ -232,7 +238,9 @@ export function PlayerView(p: Props) {
     explain: true,
     live: !archive,
     // Left for the channel list, the picture goes on in the window there.
-    gives: !archive && liveBehind === 0 && !OLD_TV,
+    gives: passes,
+    // Opened from there, it comes from the window.
+    takes: passes,
     // A recording that cannot be wound (a raw stream): its address from that moment.
     onLostPlace: (s) => lostRef.current(s),
   }, mirrors);
@@ -1138,8 +1146,8 @@ export function PlayerView(p: Props) {
   useEffect(() => { if (state === "failed" && !inert) { const id = setTimeout(() => focusFirst(document, "pl-retry"), 150); return () => clearTimeout(id); } return undefined; }, [state, inert]);
 
   // The first picture fades in from black (250 ms after it plays, over 320 ms), only when the player opens.
-  const [revealed, setRevealed] = useState(false);
-  const [coverGone, setCoverGone] = useState(false);
+  const [revealed, setRevealed] = useState(came);
+  const [coverGone, setCoverGone] = useState(came);
   useEffect(() => { if (state === "playing") setRevealed(true); }, [state]);
   useEffect(() => { if (!revealed) return; const id = setTimeout(() => setCoverGone(true), 650); return () => clearTimeout(id); }, [revealed]);
   // Opening: "reconnecting" under the spinner after 10 s of a stall of a stream that had played.
@@ -1159,6 +1167,9 @@ export function PlayerView(p: Props) {
   const videoStyle = dock
     ? { ...look, left: `${dock.x}px`, top: `${dock.y}px`, width: `${dock.w}px`, height: `${dock.h}px` }
     : look;
+  // A picture that came over is not the page's own element: it is given the same look, and who follows its place is told.
+  useLayoutEffect(() => { const el = video.current, mine = own.current; if (el && mine && el !== mine) dress(el, mine); });
+  useLayoutEffect(() => { pictureMoved(); }, [dock?.x, dock?.y, dock?.w, dock?.h]);
   const chips = [resolutionChip(video.current?.videoHeight ?? 0), engine && settings.showEngine ? engineLabel(engine) : null].filter((x): x is string => !!x);
   const place = useMemo(() => (ownNumbers ? index : catalog.findIndex((c) => c.id === channel.id)), [ownNumbers, index, catalog, channel.id]);
   const number = ui.numbers ? String((place >= 0 ? place : index) + 1) : null;
@@ -1295,7 +1306,7 @@ export function PlayerView(p: Props) {
   };
 
   return (
-    <div class={`player pv${p.closing ? " closing" : ""}`} onClick={onPointer}>
+    <div class={`player pv${came ? " over" : ""}`} onClick={onPointer}>
       <video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" ref={video} class="video pv-video" style={videoStyle} autoplay playsInline />
       {coverGone ? null : <div class={`pv-cover${revealed ? " off" : ""}`} />}
 
