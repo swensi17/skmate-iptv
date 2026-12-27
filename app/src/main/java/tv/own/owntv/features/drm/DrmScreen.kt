@@ -58,10 +58,14 @@ internal fun rememberDrmShell(playlists: List<SourceEntity>, active: Long, playi
     }
 }
 
-/** The picture in the window the design keeps for it, by its shares of the screen. */
-internal fun drmPictureAt(box: DrmBox): Modifier = Modifier.layout { measurable, constraints ->
+/**
+ * The picture in the window the design keeps for it, by its shares of the screen; on all of it without one. [at] is read
+ * as the picture is laid out: a list that opens moves the picture alone, the shell around it is not composed anew.
+ */
+internal fun drmPictureAt(at: () -> DrmBox?): Modifier = Modifier.layout { measurable, constraints ->
     val w = constraints.maxWidth
     val h = constraints.maxHeight
+    val box = at() ?: DrmBox(0f, 0f, 1f, 1f)
     val wide = (box.width * w).roundToInt().coerceAtLeast(1)
     val high = (box.height * h).roundToInt().coerceAtLeast(1)
     val placed = measurable.measure(Constraints.fixed(wide, high))

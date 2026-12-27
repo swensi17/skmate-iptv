@@ -12,6 +12,7 @@ internal enum class SettingsGroup(val titleRes: Int, val video: VideoGroup? = nu
     PROFILE(R.string.settings_group_profile, shortRes = R.string.settings_short_profile),
     SOURCES(R.string.settings_group_sources, shortRes = R.string.settings_short_sources),
     GUIDE(R.string.settings_group_guide, shortRes = R.string.settings_group_guide),
+    DESIGN(R.string.settings_design),
     APPEARANCE(R.string.settings_group_appearance, shortRes = R.string.settings_short_appearance),
     LAYOUT(R.string.settings_group_layout, shortRes = R.string.settings_short_layout),
     CONTENT(R.string.settings_group_content_metadata, shortRes = R.string.settings_short_content),

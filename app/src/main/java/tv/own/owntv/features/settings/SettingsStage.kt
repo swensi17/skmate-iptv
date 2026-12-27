@@ -806,29 +806,11 @@ fun androidx.compose.foundation.layout.ColumnScope.PanelChoices(picker: PanelPic
         ) {
             items(shown.size, key = { shown[it].first }) { i ->
                 val (value, label) = shown[i]
-                val on = value == picker.selected
-                StageSurface(
-                    onClick = { picker.onSelect(value) },
-                    radius = 14.mpx,
-                    focusStyle = StageFocus.FX,
-                    modifier = Modifier.sheetBleed().fillMaxWidth().heightIn(min = fittedRow(choiceRowHeight(sheet)))
-                        .then(if (i == selIndex) Modifier.focusRequester(first) else Modifier),
-                ) { focused ->
-                    Row(
-                        Modifier.fillMaxWidth().padding(horizontal = choiceInset(sheet), vertical = 8.mpx),
-                        horizontalArrangement = Arrangement.spacedBy(12.mpx),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            choiceLabel(label, sheet, on || focused, focused)
-                            picker.descriptions[value]?.let { choiceDescription(it, sheet) }
-                            picker.preview?.let { Box(Modifier.padding(top = 8.mpx)) { it(value) } }
-                        }
-                        if (label == recommended) StageTag(stringResource(R.string.settings_panel_recommended).uppercase())
-                        // The check at the row's end, the same mark as every other single-choice list.
-                        tv.own.owntv.ui.stage.StagePopupRadio(on = on, focused = focused)
-                    }
-                }
+                PanelChoiceRow(
+                    label = label, description = picker.descriptions[value], on = value == picker.selected,
+                    recommended = label == recommended, preview = picker.preview?.let { { it(value) } },
+                    modifier = if (i == selIndex) Modifier.focusRequester(first) else Modifier,
+                ) { picker.onSelect(value) }
             }
         }
     }
@@ -840,6 +822,42 @@ fun androidx.compose.foundation.layout.ColumnScope.PanelChoices(picker: PanelPic
         ),
         Modifier.padding(top = 18.mpx), textSize = 15,
     )
+}
+
+/** One of several to choose from: its name, a line of what it is, and the check at the end when it is the one in use. */
+@Suppress("FunctionNaming")
+@Composable
+internal fun PanelChoiceRow(
+    label: String,
+    description: String?,
+    on: Boolean,
+    modifier: Modifier = Modifier,
+    recommended: Boolean = false,
+    preview: (@Composable () -> Unit)? = null,
+    onClick: () -> Unit,
+) {
+    val sheet = tv.own.owntv.ui.theme.LocalInSettingsSheet.current
+    StageSurface(
+        onClick = onClick,
+        radius = 14.mpx,
+        focusStyle = StageFocus.FX,
+        modifier = Modifier.sheetBleed().fillMaxWidth().heightIn(min = fittedRow(choiceRowHeight(sheet))).then(modifier),
+    ) { focused ->
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = choiceInset(sheet), vertical = 8.mpx),
+            horizontalArrangement = Arrangement.spacedBy(12.mpx),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                choiceLabel(label, sheet, on || focused, focused)
+                description?.let { choiceDescription(it, sheet) }
+                preview?.let { Box(Modifier.padding(top = 8.mpx)) { it() } }
+            }
+            if (recommended) StageTag(stringResource(R.string.settings_panel_recommended).uppercase())
+            // The check at the row's end, the same mark as every other single-choice list.
+            tv.own.owntv.ui.stage.StagePopupRadio(on = on, focused = focused)
+        }
+    }
 }
 
 /**

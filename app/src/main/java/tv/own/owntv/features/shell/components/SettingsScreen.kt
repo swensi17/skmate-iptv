@@ -619,6 +619,8 @@ fun SettingsScreen(
             focus = rowFocus.getValue(SettingsTab.GUIDE_WIDTH),
             onClick = { open(SettingsTab.GUIDE_WIDTH) },
         ),
+        RootGroup("group_design", stringResource(R.string.settings_design), OwnTVIcon.PALETTE, stringResource(R.string.settings_design_description)),
+        designRootRow(settingsVm, stageSettings) { saveScroll(); dialogReturn = it },
         RootGroup("group_appearance", stringResource(R.string.settings_appearance_group), OwnTVIcon.PALETTE, stringResource(R.string.settings_group_summary_appearance)),
         RootRow(
             "theme", TileTone.PRIMARY, OwnTVIcon.THEME,
@@ -751,7 +753,6 @@ fun SettingsScreen(
             onClick = { tv.own.owntv.ui.theme.MotionPrefs.toggleAuto() },
         ),
         RootGroup("group_layout", stringResource(R.string.settings_group_layout), OwnTVIcon.LIST_GRID, stringResource(R.string.settings_group_summary_layout)),
-        designRootRow(settingsVm, stageSettings) { saveScroll(); dialogReturn = it },
         navigationRootRow(settingsVm, navigationRowFocus) { saveScroll(); dialogReturn = navigationRowFocus; showNavigation = true },
         liveLayoutRootRow(settingsVm, liveLayoutRowFocus) { saveScroll(); dialogReturn = liveLayoutRowFocus; showLiveLayout = true },
         *stageLayoutRows(settingsVm, stageSettings) { saveScroll(); dialogReturn = it }.toTypedArray(),
@@ -1557,6 +1558,7 @@ fun SettingsScreen(
                     }
                 }
                 group == SettingsGroup.PROFILE -> tv.own.owntv.features.settings.ProfileSettingsRows()
+                group == SettingsGroup.DESIGN -> DesignRows(settingsVm, onLite)
                 // Only Quick can be empty, and only because the user emptied it.
                 selectedRows.isEmpty() -> StageSettingsNote(stringResource(R.string.settings_quick_empty_title), stringResource(R.string.settings_quick_empty_hint))
                 else -> {
@@ -1920,7 +1922,7 @@ private fun VodLayoutDialog(
     )
 }
 
-/** The Layout group's first row: the standard version or the Lite one, each with a line of what it is. */
+/** The design as one row, for Quick; its own page lists the versions at once ([DesignRows]). */
 @Composable
 private fun designRootRow(settingsVm: SettingsViewModel, state: StageSettingsState, onOpen: (FocusRequester) -> Unit): RootRow {
     val design by settingsVm.design.collectAsStateWithLifecycle()
@@ -1938,7 +1940,7 @@ private fun designRootRow(settingsVm: SettingsViewModel, state: StageSettingsSta
 private fun designSearchEntry(settingsVm: SettingsViewModel, onClick: () -> Unit): SettingsSearchEntry {
     val design by settingsVm.design.collectAsStateWithLifecycle()
     return SettingsSearchEntry(
-        stringResource(R.string.settings_group_layout), stringResource(R.string.settings_design),
+        stringResource(R.string.settings_design), stringResource(R.string.settings_design),
         stringResource(R.string.settings_search_keywords_live_layout), OwnTVIcon.PALETTE, TileTone.PRIMARY,
         chip = stringResource(designLabelRes(design)), chipTone = TileTone.PRIMARY, onClick = onClick,
     )
@@ -1956,15 +1958,43 @@ private fun DesignDialog(settingsVm: SettingsViewModel, onLite: () -> Unit, onCl
         descriptions = all.associate { it.name to stringResource(designDescriptionRes(it)) },
         selected = design.name,
         onSelect = {
-            val picked = tv.own.owntv.core.settings.SettingsRepository.Design.valueOf(it)
             onClose()
-            if (picked != design) {
-                settingsVm.setDesign(picked)
-                if (picked == tv.own.owntv.core.settings.SettingsRepository.Design.DRM) onLite()
-            }
+            pickDesign(settingsVm, design, tv.own.owntv.core.settings.SettingsRepository.Design.valueOf(it), onLite)
         },
         onDismiss = onClose,
     )
+}
+
+/** The Design page: the standard version and the Lite one, each with a line of what it is; the cursor starts on the one in use. */
+@Suppress("FunctionNaming")
+@Composable
+private fun DesignRows(settingsVm: SettingsViewModel, onLite: () -> Unit) {
+    val design by settingsVm.design.collectAsStateWithLifecycle()
+    val chosen = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(DESIGN_FOCUS_MS)
+        runCatching { chosen.requestFocus() }
+    }
+    tv.own.owntv.core.settings.SettingsRepository.Design.entries.forEach {
+        tv.own.owntv.features.settings.PanelChoiceRow(
+            label = stringResource(designLabelRes(it)), description = stringResource(designDescriptionRes(it)), on = it == design,
+            modifier = if (it == design) Modifier.focusRequester(chosen) else Modifier,
+        ) { pickDesign(settingsVm, design, it, onLite) }
+    }
+}
+
+/** The page is in place by then. */
+private const val DESIGN_FOCUS_MS = 80L
+
+private fun pickDesign(
+    settingsVm: SettingsViewModel,
+    was: tv.own.owntv.core.settings.SettingsRepository.Design,
+    picked: tv.own.owntv.core.settings.SettingsRepository.Design,
+    onLite: () -> Unit,
+) {
+    if (picked == was) return
+    settingsVm.setDesign(picked)
+    if (picked == tv.own.owntv.core.settings.SettingsRepository.Design.DRM) onLite()
 }
 
 private fun designDescriptionRes(design: tv.own.owntv.core.settings.SettingsRepository.Design): Int = when (design) {
@@ -3556,7 +3586,7 @@ private fun partDefs(group: SettingsGroup): List<PartDef> = when (group) {
         PartDef(R.string.settings_part_animation, OwnTVIcon.MOTION, emptySet()),
     )
     SettingsGroup.LAYOUT -> listOf(
-        PartDef(R.string.settings_part_navigation, OwnTVIcon.MENU, setOf("design", "navigation", "live_layout", "live_opens_in", "tab_CH_NAV")),
+        PartDef(R.string.settings_part_navigation, OwnTVIcon.MENU, setOf("navigation", "live_layout", "live_opens_in", "tab_CH_NAV")),
         PartDef(R.string.settings_part_lists, OwnTVIcon.LIST_GRID, emptySet()),
         PartDef(R.string.settings_part_categories, OwnTVIcon.LIST, FixedCategoryRowKeys.values.toSet()),
     )
