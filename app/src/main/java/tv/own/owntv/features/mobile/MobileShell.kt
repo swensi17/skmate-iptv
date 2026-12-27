@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -41,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.sign
 import org.koin.androidx.compose.koinViewModel
+import tv.own.owntv.MainActivity
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.launcher.LauncherDeepLink
@@ -120,7 +122,11 @@ internal fun MobileShell(
     ShellBack(nav, tabs, tab, select, onExit)
     val hasChannels by playback.models.live.hasLiveSources.collectAsStateWithLifecycle()
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        CompositionLocalProvider(LocalLaidOutHeight provides maxHeight) {
+        // The small window of picture in picture is no reason to lay the strip out anew: it is out of sight there.
+        val small = MainActivity.from(LocalContext.current)?.inPip == true || maxHeight < SMALL_WINDOW
+        val usual = remember { mutableStateOf(maxHeight) }
+        if (!small) SideEffect { usual.value = maxHeight }
+        CompositionLocalProvider(LocalLaidOutHeight provides if (small) usual.value else maxHeight) {
             val dock = if (DockPrefs.on && hasChannels) dockFor(maxWidth.value, maxHeight.value) else Dock.NONE
             val inSight = tab == MainSection.LIVE_TV && nav.top == null
             SideEffect {
@@ -150,6 +156,9 @@ internal fun MobileShell(
         }
     }
 }
+
+/** Lower than any window the app is used in; picture in picture says it is over a moment before it has grown. */
+private val SMALL_WINDOW = 240.dp
 
 @Composable
 private fun ShellBack(nav: MobileNav, tabs: List<MainSection>, tab: MainSection, onSelect: (MainSection) -> Unit, onExit: () -> Unit) {

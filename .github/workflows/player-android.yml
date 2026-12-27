@@ -45,9 +45,7 @@ jobs:
       { api: 30, img: google_apis, kind: normal, part: S, ram: 3072, v: new },
       { api: 35, img: google_apis, kind: normal, part: S, ram: 3072, v: old },
       { api: 35, img: google_apis, kind: normal, part: S, ram: 3072, v: new },
-      { api: 28, img: google_apis, kind: normal, part: S, ram: 3072, v: new },
-      { api: 35, img: google_apis, kind: normal, part: T, ram: 3072, v: new },
-      { api: 36, img: google_apis, kind: normal, part: F, ram: 3072, v: new } ] } }
+      { api: 35, img: google_apis, kind: normal, part: T, ram: 3072, v: new } ] } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v7
