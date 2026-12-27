@@ -57,7 +57,7 @@ jobs:
     name: ${{ matrix.where }}, ${{ matrix.part }}
     runs-on: ${{ matrix.where == 'windows' && 'windows-latest' || 'ubuntu-24.04' }}
     timeout-minutes: 15
-    strategy: { fail-fast: false, matrix: { where: [ windows, x11, wayland, xwayland ], part: [ efir, obryv, zapis ] } }
+    strategy: { fail-fast: false, matrix: { where: [ windows, x11, wayland, xwayland ], part: [ efir, obryv, zapis ], include: [ { where: wayland150, part: obryv } ] } }
     env:
       GH_TOKEN: ${{ github.token }}
       APP: ${{ matrix.where == 'windows' && 'app-windows-latest' || 'app-ubuntu-24.04' }}
@@ -79,8 +79,8 @@ jobs:
             windows) pip install -q psutil pillow; python tools/check-player.py out/skmate-iptv.exe vyhod ready/hd.ts $part;;
             x11) dbus-run-session -- xvfb-run -a -s "-screen 0 1600x900x24 +extension GLX" bash -c "openbox & sleep 1; GDK_BACKEND=x11 python3 $ask";;
             *) export XDG_RUNTIME_DIR=$(mktemp -d) WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1
-               x=${{ matrix.where == 'wayland' && 'disable' || 'enable' }}
-               printf "output HEADLESS-1 resolution 1600x900\ndefault_border none\nxwayland $x\nfor_window [all] floating enable, move absolute position 0 0\n" > sway.conf
+               x=${{ startsWith(matrix.where, 'wayland') && 'disable' || 'enable' }}; screen=${{ matrix.where == 'wayland150' && '2400x1350 scale 1.5' || '1600x900' }}
+               printf "output HEADLESS-1 resolution $screen\ndefault_border none\nxwayland $x\nfor_window [all] floating enable, move absolute position 0 0\n" > sway.conf
                (sway -c sway.conf > sway.log 2>&1 &) ; sleep 4
                export WAYLAND_DISPLAY=wayland-1 SWAYSOCK=$(ls $XDG_RUNTIME_DIR/sway-ipc.*); unset DISPLAY
                [ $x = enable ] && export DISPLAY=:0
