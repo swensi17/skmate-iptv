@@ -40,7 +40,7 @@ internal fun MobileGuides(onBack: () -> Unit) {
         playlists.none { source in it.listed } && EpgCatalog.guides.none { EpgCatalog.same(it, source) }
     }
     MobileFullPage(stringResource(R.string.mobile_guide), onBack) {
-        MobileScroll(Modifier.fillMaxSize(), Modifier.fillMaxWidth().padding(bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        MobileScroll(Modifier.fillMaxSize(), Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (playlists.isNotEmpty()) {
                 MobileCard(stringResource(R.string.mobile_guide_playlist)) {
                     playlists.forEach { guide ->
