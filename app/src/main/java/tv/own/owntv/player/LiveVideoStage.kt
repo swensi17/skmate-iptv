@@ -86,7 +86,8 @@ fun LiveVideoStage(engine: LivePreviewEngine) {
     }
     if (!wanted && !(kept && state != LivePreviewEngine.State.IDLE)) return
     val awake = stage.top?.keepAwake == true
-    val padding by engine.framePadding.collectAsStateWithLifecycle()
+    val measured by engine.framePadding.collectAsStateWithLifecycle()
+    val padding = if (tv.own.owntv.device.Device.mobile) measured else FramePadding.NONE
     AndroidView(
         modifier = Modifier.fillMaxSize().onGloballyPositioned { stage.here = it },
         factory = { StageSurface(it, engine, stage) },

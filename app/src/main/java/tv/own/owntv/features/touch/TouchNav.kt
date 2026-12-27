@@ -48,7 +48,7 @@ internal object TouchNav {
 
     /** Sees every touch before the screen does; true when the screen is not to get it. */
     fun takes(event: MotionEvent): Boolean {
-        if (Device.mobile || !isFinger(event.source, event.getToolType(0))) return false
+        if (!READY || Device.mobile || !isFinger(event.source, event.getToolType(0))) return false
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             asking = Device.asksForTouch
             finger = true
@@ -95,6 +95,9 @@ internal fun isRemote(keyCode: Int, flags: Int): Boolean {
     if (flags and (KeyEvent.FLAG_VIRTUAL_HARD_KEY or KeyEvent.FLAG_SOFT_KEYBOARD) != 0) return false
     return keyCode in REMOTE_KEYS
 }
+
+/** The buttons, the swipe and the question wait for the next version. */
+private const val READY = false
 
 private val REMOTE_KEYS = setOf(
     KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT,
