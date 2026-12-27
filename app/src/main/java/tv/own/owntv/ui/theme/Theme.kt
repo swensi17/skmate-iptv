@@ -140,7 +140,7 @@ fun OwnTVTheme(
     SystemBarsFollowTheme(palette.page, light = !useDark)
 
     CompositionLocalProvider(
-        LocalOwnTVColors provides ground?.let { colors.copy(background = it) } ?: colors,
+        LocalOwnTVColors provides (ground?.let { colors.copy(background = it) } ?: colors),
         LocalStagePalette provides palette,
         LocalThemeMode provides themeMode,
         LocalFocusBorderWidth provides focusBorderWidthDp.dp,
