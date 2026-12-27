@@ -6,11 +6,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.ui.components.trapAllFocusExit
@@ -22,6 +24,18 @@ internal fun channelPlayerLabel(choice: tv.own.owntv.player.LivePlayerChoice): I
     tv.own.owntv.player.LivePlayerChoice.VLC -> R.string.settings_live_player_vlc
     tv.own.owntv.player.LivePlayerChoice.SYSTEM -> R.string.settings_live_player_system
 }
+
+/** The same, and how much of VLC has come while the app still fetches it: the system player stands in. */
+@Composable
+internal fun livePlayerText(choice: tv.own.owntv.player.LivePlayerChoice): String {
+    val name = stringResource(channelPlayerLabel(choice))
+    val percent by tv.own.owntv.player.engine.VlcEngine.percent.collectAsStateWithLifecycle()
+    return if (choice == tv.own.owntv.player.LivePlayerChoice.VLC && percent != null) "$name · $percent%" else name
+}
+
+/** Every choice in its order, for a list to pick from. */
+@Composable
+internal fun livePlayerTexts(): List<String> = tv.own.owntv.player.LivePlayerChoice.entries.map { livePlayerText(it) }
 
 /** Auto, VLC or the system player for one channel, in the menu's place. */
 @Suppress("FunctionNaming")
@@ -46,7 +60,7 @@ internal fun ChannelPlayerPicker(
                 )
                 tv.own.owntv.player.LivePlayerChoice.entries.forEach { choice ->
                     tv.own.owntv.ui.stage.StageMenuItem(
-                        text = stringResource(channelPlayerLabel(choice)),
+                        text = livePlayerText(choice),
                         checked = choice == current,
                         onClick = { onPick(choice) },
                         modifier = if (choice == current) Modifier.focusRequester(focus) else Modifier,

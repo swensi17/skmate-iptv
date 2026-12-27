@@ -102,6 +102,13 @@ data class LiveKeyMap(private val chosen: Map<LiveKey, LiveKeyAction> = emptyMap
     fun with(key: LiveKey, action: LiveKeyAction): LiveKeyMap =
         LiveKeyMap(if (action == defaultFor(key)) chosen - key else chosen + (key to action))
 
+    /**
+     * The older "left and right rewind" switch, written as the jobs it stands for. Left beside the map it won over
+     * the usual job of those two keys, so giving ◀ its usual list back was taken and changed nothing.
+     */
+    fun withRewinds(on: Boolean): LiveKeyMap =
+        if (on) LiveKeyMap(mapOf(LiveKey.LEFT to LiveKeyAction.REWIND, LiveKey.RIGHT to LiveKeyAction.FORWARD) + chosen) else this
+
     fun encode(): String = chosen.entries.sortedBy { it.key.ordinal }.joinToString(",") { "${it.key.name}=${it.value.name}" }
 
     companion object {

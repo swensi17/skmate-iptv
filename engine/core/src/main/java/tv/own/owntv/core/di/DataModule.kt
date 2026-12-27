@@ -309,12 +309,12 @@ val dataModule = module {
     }
     // seriesDao, sourceDao, xtreamClient, userDataResolver, stalkerClient, stalkerAuthManager
     single { SeriesRepository(get(), get(), get(), get(), get(), get()) }
-    // sourceDao, movieDao, seriesDao, progressDao
-    single { LauncherRecommendationPlanner(get(), get(), get(), get(), get(), get()) }
-    // sourceDao, channelDao, movieDao, seriesDao, progressDao
+    // sourceDao, movieDao, seriesDao, progressDao, categoryDao, profileDao, settings
+    single { LauncherRecommendationPlanner(get(), get(), get(), get(), get(), get(), get()) }
+    // planner, channelDao, movieDao, seriesDao, progressDao
     single { LauncherLaunchResolver(get(), get(), get(), get(), get(), get(), get()) }
-    // context, sourceDao, channelDao, movieDao, seriesDao, progressDao, tvProviderProgramDao, customize, settings, localeStore
-    single { TvHomeRepository(androidContext(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), LiveLogoPosterArt(androidContext(), get())) }
+    // context, channelDao, movieDao, seriesDao, progressDao, tvProviderProgramDao, customize, settings, localeStore
+    single { TvHomeRepository(androidContext(), get(), get(), get(), get(), get(), get(), get(), get(), get(), LiveLogoPosterArt(androidContext(), get())) }
     // planner, resolver, tvHomeRepository
     single { LauncherIntegrationRepository(get(), get(), get()) }
     // Who currently holds a stream on which playlist. Multiview tiles and recordings spend the same

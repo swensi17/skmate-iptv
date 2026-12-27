@@ -251,17 +251,19 @@ private fun backupLine(plan: GoBackPlan): String = when (val step = plan.backup)
 }
 
 @Composable
-private fun apkLine(step: SaveStep, release: AppRelease): String {
+private fun apkLine(step: SaveStep, release: AppRelease): String? {
     val context = LocalContext.current
     fun size(bytes: Long) = Formatter.formatShortFileSize(context, bytes)
     return when (step) {
-        SaveStep.Idle -> stringResource(R.string.versions_apk_desc, size(release.bytes))
+        // The size is not known yet for a version read off GitHub's pages.
+        SaveStep.Idle ->
+            if (release.bytes > 0) stringResource(R.string.versions_apk_desc, size(release.bytes)) else null
         is SaveStep.Working -> stringResource(R.string.update_downloading, step.percent ?: 0)
         is SaveStep.Done -> stringResource(
             R.string.settings_backup_saved_to, "${VersionsViewModel.DOWNLOAD_FOLDER}/${step.file}",
         )
         is SaveStep.Failed -> when (step.problem) {
-            ReleaseArchive.Problem.SPACE -> stringResource(R.string.update_not_enough_space, size(release.bytes * 2))
+            ReleaseArchive.Problem.SPACE -> stringResource(R.string.update_not_enough_space, size(step.needed))
             ReleaseArchive.Problem.NETWORK -> stringResource(R.string.update_failed_download)
             ReleaseArchive.Problem.DAMAGED -> stringResource(R.string.update_damaged_download)
             ReleaseArchive.Problem.STORAGE -> stringResource(R.string.versions_storage_failed)

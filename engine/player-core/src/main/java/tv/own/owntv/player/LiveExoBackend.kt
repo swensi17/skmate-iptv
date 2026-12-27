@@ -64,6 +64,7 @@ internal class LiveExoBackend(
     /** What the watchdog reads each second, as libVLC's counters are read on the other path. */
     class Counters(val rendered: Int, val dropped: Int, val bytes: Long, val videoTracks: Int, val audioTracks: Int)
 
+    private val calls = OpenCalls(streamingHttp.client)
     private var player: ExoPlayer? = null
     private var builtFor: List<Any>? = null
     private var surface: Surface? = null
@@ -83,6 +84,9 @@ internal class LiveExoBackend(
     /** What this open has received. A new one for every open: the last bytes of the channel being left still arrive. */
     @Volatile private var bytes = AtomicLong(0L)
     val receivedBytes: Long get() = bytes.get()
+
+    /** How much is ready to play ahead of the picture. Unlike [receivedBytes], a playlist asked for again adds nothing. */
+    val bufferedMs: Long get() = player?.totalBufferedDuration ?: 0L
 
     /** The video decoder ExoPlayer picked, for the problem report ("c2.amlogic.avc.decoder"). */
     var decoderName: String? = null
@@ -217,7 +221,7 @@ internal class LiveExoBackend(
 
     private fun mediaSource(url: String, mimeHint: String?): MediaSource {
         val item = MediaItem.Builder().setUri(url).apply { mimeHint?.let { setMimeType(it) } }.build()
-        val data = OkHttpDataSource.Factory(streamingHttp.client)
+        val data = OkHttpDataSource.Factory(calls.client)
             .setUserAgent(userAgent)
             .setDefaultRequestProperties(headers)
             .setTransferListener(transferInto(bytes))
@@ -315,12 +319,14 @@ internal class LiveExoBackend(
     fun stop() {
         url = null
         player?.run { stop(); clearMediaItems() }
+        calls.cancel()
     }
 
-    /** Gives up the player and its decoders; the surface is free when this returns. */
+    /** Gives up the player, its decoders and its connections; the surface is free when this returns. */
     fun release() {
         url = null
         player?.run { removeListener(events); removeAnalyticsListener(analytics); release() }
+        calls.cancel()
         player = null
         builtFor = null
         surface = null

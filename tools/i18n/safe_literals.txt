@@ -88,7 +88,6 @@
 1	compiler	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	ViewConstructor
 1	url	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	https://$HOST
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	page
-1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	renderer
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	skmate-drm
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	text/plain
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	utf-8
@@ -98,6 +97,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmPicture.kt	loading
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmPicture.kt	playing
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	active
+1	json	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	again
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	archive
 2	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	at
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	audio
@@ -154,7 +154,7 @@
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	now
 4	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	ok
 3	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	on
-1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	open
+2	json	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	open
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	openAt
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	page
 2	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	pause
@@ -195,11 +195,21 @@
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	y
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	yellow
 2	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	zoom
+1	compiler	app/src/main/java/tv/own/owntv/features/drm/DrmRest.kt	DEPRECATION
+1	compiler	app/src/main/java/tv/own/owntv/features/drm/DrmRest.kt	Part of the older interface
+1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmRest.kt	failed
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	DrmDesign
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	back to the app's own design: $why
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	could not be made
+1	log	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	its lists are there after ${SystemClock.elapsedRealtime() - wokeAt} ms
+1	log	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	its process is gone
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	no WebView
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	not ready in time
+1	log	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	not to be tried again
+1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	ok
+1	log	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	renderer
+1	log	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	the page is put away: $why
+1	log	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	the system is short of memory
 1	preference-key	app/src/main/java/tv/own/owntv/features/drm/DrmStart.kt	cut_starts
 1	preference-key	app/src/main/java/tv/own/owntv/features/drm/DrmStart.kt	drm_design
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmStart.kt	shared_prefs/drm_design.xml
@@ -256,8 +266,13 @@
 1	technical	app/src/main/java/tv/own/owntv/features/live/CatchupManualTimeDialog.kt	EEEMMMd
 1	compiler	app/src/main/java/tv/own/owntv/features/live/CatchupManualTimeDialog.kt	FunctionNaming
 1	technical	app/src/main/java/tv/own/owntv/features/live/ChannelOrder.kt	FunctionNaming
+1	empty	app/src/main/java/tv/own/owntv/features/live/EpgMatchDialog.kt	\0
+7	technical	app/src/main/java/tv/own/owntv/features/live/EpgMatchDialog.kt	FunctionNaming
+1	technical	app/src/main/java/tv/own/owntv/features/live/EpgMatchDialog.kt	LongParameterList
+2	technical	app/src/main/java/tv/own/owntv/features/live/EpgMatchDialog.kt	~
 1	technical	app/src/main/java/tv/own/owntv/features/live/HistoryMenu.kt	$limit
 2	compiler	app/src/main/java/tv/own/owntv/features/live/HistoryMenu.kt	FunctionNaming
+1	technical	app/src/main/java/tv/own/owntv/features/live/LiveChannelPlayer.kt	$name · $percent%
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveChannelPlayer.kt	FunctionNaming
 1	empty	app/src/main/java/tv/own/owntv/features/live/LiveGuideSide.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveGuideSide.kt	.
@@ -268,7 +283,7 @@
 1	regex	app/src/main/java/tv/own/owntv/features/live/LiveGuideSide.kt	l${(it as SideItem.Line).line.startMs}
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveGuideSide.kt	tnum
 1	compiler	app/src/main/java/tv/own/owntv/features/live/LiveRevivalEffect.kt	FunctionNaming
-4	regex	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	\0
+3	regex	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	+
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	EEE
 2	regex	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	EEEMMMd
@@ -470,6 +485,9 @@
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/player/MobilePlayerHost.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/player/MobilePlayerHost.kt	LongParameterList
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/player/MobilePlayerHost.kt	MaxLineLength
+1	compiler	app/src/main/java/tv/own/owntv/features/mobile/player/PlayerActions.kt	MatchingDeclarationName
+1	compiler	app/src/main/java/tv/own/owntv/features/mobile/player/PlayerActions.kt	MaxLineLength
+1	technical	app/src/main/java/tv/own/owntv/features/mobile/player/PlayerActions.kt	phone_gestures
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/player/PlayerChannels.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/player/PlayerChannels.kt	MaxLineLength
 1	technical	app/src/main/java/tv/own/owntv/features/mobile/player/PlayerControls.kt	${formatTimestamp(it)} $by
@@ -502,7 +520,6 @@
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/player/ScreenControl.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/player/ScreenControl.kt	MaxLineLength
 1	technical	app/src/main/java/tv/own/owntv/features/mobile/playlist/MobileAddPlaylist.kt	\0
-1	technical	app/src/main/java/tv/own/owntv/features/mobile/playlist/MobileAddPlaylist.kt	#EXT
 1	technical	app/src/main/java/tv/own/owntv/features/mobile/playlist/MobileAddPlaylist.kt	*/*
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/playlist/MobileAddPlaylist.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/playlist/MobileAddPlaylist.kt	LongParameterList
@@ -521,6 +538,8 @@
 1	empty	app/src/main/java/tv/own/owntv/features/mobile/settings/AppearanceSettings.kt	\0
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/settings/AppearanceSettings.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/settings/AppearanceSettings.kt	MaxLineLength
+1	compiler	app/src/main/java/tv/own/owntv/features/mobile/settings/GestureSettings.kt	FunctionNaming
+1	compiler	app/src/main/java/tv/own/owntv/features/mobile/settings/GestureSettings.kt	MaxLineLength
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/settings/MobileSettings.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/settings/MobileSettings.kt	MaxLineLength
 1	technical	app/src/main/java/tv/own/owntv/features/mobile/settings/MobileSettings.kt	·
@@ -1112,7 +1131,8 @@
 2	locale	app/src/main/java/tv/own/owntv/features/settings/MetadataSettingsScreen.kt	vi
 2	locale	app/src/main/java/tv/own/owntv/features/settings/MetadataSettingsScreen.kt	zh
 2	technical	app/src/main/java/tv/own/owntv/features/settings/MetadataSettingsScreen.kt	•
-1	compiler	app/src/main/java/tv/own/owntv/features/settings/MiniPlayerSettingsDialog.kt	FunctionNaming
+2	technical	app/src/main/java/tv/own/owntv/features/settings/MiniPlayerSettingsDialog.kt	FunctionNaming
+1	technical	app/src/main/java/tv/own/owntv/features/settings/MiniPlayerSettingsDialog.kt	vp_live_preview
 5	empty	app/src/main/java/tv/own/owntv/features/settings/NetworkSettingsScreen.kt	\0
 2	empty	app/src/main/java/tv/own/owntv/features/settings/OpenSubtitlesAccountScreen.kt	\0
 1	locale	app/src/main/java/tv/own/owntv/features/settings/OpenSubtitlesAccountScreen.kt	${locale.language}-${locale.country}
@@ -1441,6 +1461,7 @@
 1	regex	app/src/main/java/tv/own/owntv/features/setup/RemoteSetupScreen.kt	%d:%02d
 2	regex	app/src/main/java/tv/own/owntv/features/setup/RemoteSetupScreen.kt	FunctionNaming
 1	regex	app/src/main/java/tv/own/owntv/features/setup/RemoteSetupScreen.kt	phone_relay
+1	technical	app/src/main/java/tv/own/owntv/features/setup/RemoteSetupScreen.kt	phone_relay_ways
 1	regex	app/src/main/java/tv/own/owntv/features/setup/RemoteSetupScreen.kt	tnum
 1	regex	app/src/main/java/tv/own/owntv/features/setup/RemoteSetupScreen.kt	––––––
 1	technical	app/src/main/java/tv/own/owntv/features/setup/RemoteSetupScreen.kt	…
@@ -1525,7 +1546,7 @@
 1	empty	app/src/main/java/tv/own/owntv/features/shell/components/MediaDetailsScreen.kt	\0
 2	technical	app/src/main/java/tv/own/owntv/features/shell/components/RollingLetters.kt	FunctionNaming
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/RollingLetters.kt	clockDigit
-23	empty	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	\0
+24	empty	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	\0
 2	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	#%06X
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	#F5B400
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	#FFFFFF
@@ -1636,7 +1657,7 @@
 3	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	vp_logging
 3	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	vp_mini
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	vp_multiview_tiles
-1	regex	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	vp_panel_dwell
+2	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	vp_panel_dwell
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	vp_passthrough
 3	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	vp_preview_audio
 4	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	vp_sub_style
