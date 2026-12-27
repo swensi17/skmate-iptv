@@ -2021,7 +2021,7 @@ class OwnTVPlayer(
         }
     }
 
-    private fun startExo(url: String, pos: Long, surface: Surface, sub: TrackOption?) {
+    private fun startExo(url: String, pos: Long, surface: Surface?, sub: TrackOption?) {
         exoActive = true
         _engineChip.value = "EXO"
         _exoActiveState.value = true // mount the SubtitleView overlay now (only while Exo owns playback)
@@ -2095,6 +2095,7 @@ class OwnTVPlayer(
         }
         val extSelect = item.pendingExoExternalSelect
         item.pendingExoExternalSelect = null
+        if (soundAlone) engine.setVideoTrackDisabled(true)
         engine.start(
             url, pos, surface, sub?.lang, sub?.typeIndex ?: -1, fallback = item.exoVodFallback,
             // Re-seed this session's external subs so they stay listed across the engine switch;
@@ -3153,7 +3154,7 @@ class OwnTVPlayer(
             android.util.Log.i(TAG, "VOD starting on ExoPlayer (preferred engine setting)")
             _buffering.value = true
             val surface = attachedSurface
-            if (surface == null) {
+            if (surface == null && !soundAlone) {
                 // First open: the player screen's SurfaceView isn't composed yet — attachSurface flushes.
                 pendingUrl = url
                 load.pendingExoStart = true
@@ -3183,7 +3184,8 @@ class OwnTVPlayer(
                             _surfaceResetToken.value++
                             return@launch
                         }
-                        val s = attachedSurface ?: return@launch
+                        val s = attachedSurface
+                        if (s == null && !soundAlone) return@launch
                         startExo(url, startPositionMs, s, sub = null)
                         if (startPaused) exoEngine?.pause()
                     }
@@ -3216,7 +3218,7 @@ class OwnTVPlayer(
             LiveDiagnosticsLog.event("mpv load waits for a fresh surface (previous item ${lastVideoHeightPx}p)")
             pendingUrl = url
             _surfaceResetToken.value++
-        } else if (surfaceAttached) {
+        } else if (surfaceAttached || soundAlone) {
             startLoad(url)
         } else {
             pendingUrl = url
@@ -4375,6 +4377,14 @@ class OwnTVPlayer(
             if (released) "mpv surface detached in ${android.os.SystemClock.elapsedRealtime() - t0}ms"
             else "mpv surface detach still queued after ${SURFACE_DETACH_WAIT_MS}ms — mpv core busy"
         )
+    }
+
+    /** A phone plays on off screen: the next episode starts without waiting for a surface to draw on. */
+    private var soundAlone = false
+
+    fun setSoundAlone(on: Boolean) {
+        soundAlone = on
+        if (on) enterAudioOnly() else exitAudioOnly()
     }
 
     // --- Audio Mode ---

@@ -1,9 +1,11 @@
 package tv.own.owntv.player
 
+import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.Bitmap
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
@@ -11,6 +13,7 @@ import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.Build
+import android.os.Bundle
 import android.view.KeyEvent
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
@@ -94,6 +97,37 @@ class PlaybackSession(
      * button did nothing. Assigned once by the app's live screen; null keeps the old no-op.
      */
     var livePrevious: (() -> Unit)? = null
+
+    /** "Next" (1) and "previous" (-1) while a phone plays on off screen; null leaves both to the engine and [livePrevious]. */
+    var steps: ((Int) -> Unit)? = null
+
+    /** What "close" and "stop" do while a phone plays on off screen; null keeps the pause described in the callback. */
+    var closeAsked: (() -> Unit)? = null
+
+    /** What the host says plays, for its media notification; the engine's own title is used without it. */
+    class Card(
+        val title: String,
+        val line: String?,
+        val art: Bitmap?,
+        val steps: Boolean,
+        val opens: PendingIntent?,
+        val close: PlaybackState.CustomAction?,
+    )
+
+    private var card: Card? = null
+    private var lastState: State? = null
+
+    fun describe(card: Card?) {
+        this.card = card
+        lastMetaKey = null
+        lastStateKey = null
+        runCatching { session?.setSessionActivity(card?.opens) }
+        lastState?.let(::publish)
+    }
+
+    /** Play or pause as the viewer asks from outside of the app: no resume is owed after it. */
+    fun playPause() = withEngine { pausedByUs = false; it.togglePlayPause() }
+
     private var collectJob: Job? = null
     private var session: MediaSession? = null
 
@@ -119,6 +153,7 @@ class PlaybackSession(
         // next publish must send the metadata even if the title happens to match.
         lastMetaKey = null
         lastStateKey = null
+        lastState = null
         this.engine = engine
         _active.value = engine != null
         if (engine == null) {
@@ -134,6 +169,7 @@ class PlaybackSession(
         // in this class is already guarded; these were the last three that were not.
         val s = runCatching { session ?: createSession().also { session = it } }.getOrNull()
         runCatching { s?.isActive = true }
+        card?.let { runCatching { s?.setSessionActivity(it.opens) } }
         registerNoisy()
         if (wasDucked) duck() // the prompt is still speaking
         collectJob = combine(
@@ -141,7 +177,10 @@ class PlaybackSession(
             engine.currentMeta,
             engine.position,
             engine.duration,
-        ) { playing, meta, position, duration -> State(playing, meta, position, duration, live = !engine.seekable) }
+            engine.buffering,
+        ) { playing, meta, position, duration, buffering ->
+            State(playing, meta, position, duration, live = !engine.seekable, buffering = buffering)
+        }
             .onEach(::publish)
             .launchIn(scope)
     }
@@ -162,7 +201,7 @@ class PlaybackSession(
     private var lastMetaKey: MetaKey? = null
 
     /** What a controller cannot work out by itself; the position between two of these it extrapolates. */
-    private data class StateKey(val playing: Boolean, val live: Boolean)
+    private data class StateKey(val playing: Boolean, val live: Boolean, val waits: Boolean)
 
     private var lastStateKey: StateKey? = null
     private var lastStatePos = 0L
@@ -174,16 +213,21 @@ class PlaybackSession(
         val positionMs: Long,
         val durationMs: Long,
         val live: Boolean,
+        val buffering: Boolean,
     )
 
     private fun publish(state: State) {
+        lastState = state
+        val told = card
+        // Told apart only for the phone's notification: a channel loading there is not a paused one.
+        val waits = told != null && state.buffering && !state.playing
         // Focus is held only while we are actually making sound. Keeping it through a pause left every
         // other app on the TV ducked (or locked out) for as long as the user left the player paused.
         //
         // The one exception is a pause THIS class performed for a call or a navigation prompt: the
         // resume is driven by the AUDIOFOCUS_GAIN callback, and abandoning the request is what stops
         // that callback ever arriving. Dropping focus here would leave the film paused for good.
-        if (state.playing) requestFocus() else if (!pausedByUs) abandonFocus()
+        if (state.playing) requestFocus() else if (!pausedByUs && !waits) abandonFocus()
         val s = session ?: return
         runCatching {
             // Metadata only when it actually changed. This is driven by a combine() that also
@@ -192,8 +236,8 @@ class PlaybackSession(
             // of times a second was pure waste, and every controller on the TV had to process each one.
             // The playback state below still updates every tick: a controller needs the moving position.
             val metaKey = MetaKey(
-                title = state.meta.title.orEmpty(),
-                subtitle = state.meta.subtitle.orEmpty(),
+                title = told?.title ?: state.meta.title.orEmpty(),
+                subtitle = if (told != null) told.line.orEmpty() else state.meta.subtitle.orEmpty(),
                 // Live has no meaningful duration; -1 tells a controller "not seekable/unknown".
                 durationMs = if (state.live) -1L else state.durationMs,
             )
@@ -204,12 +248,15 @@ class PlaybackSession(
                         .putString(MediaMetadata.METADATA_KEY_TITLE, metaKey.title)
                         .putString(MediaMetadata.METADATA_KEY_ARTIST, metaKey.subtitle)
                         .putLong(MediaMetadata.METADATA_KEY_DURATION, metaKey.durationMs)
+                        .apply { told?.art?.let { putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, it) } }
                         .build(),
                 )
             }
             var actions = PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or
-                PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_STOP or
-                PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS
+                PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_STOP
+            if (told?.steps != false) {
+                actions = actions or PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS
+            }
             if (!state.live) {
                 actions = actions or PlaybackState.ACTION_SEEK_TO or
                     PlaybackState.ACTION_FAST_FORWARD or PlaybackState.ACTION_REWIND
@@ -217,7 +264,7 @@ class PlaybackSession(
             // The state only when it changed, or when the position left where the last one said it would be
             // (a seek, a stall). Every position tick re-published it: the TV's "now playing" card and every
             // other controller redrew several times a second, and a channel switch sent six in 30 ms.
-            val stateKey = StateKey(state.playing, state.live)
+            val stateKey = StateKey(state.playing, state.live, waits)
             val now = android.os.SystemClock.elapsedRealtime()
             val expected = lastStatePos + if (lastStateKey?.playing == true) now - lastStateAt else 0L
             val drifted = !state.live && kotlin.math.abs(state.positionMs - expected) > POSITION_DRIFT_MS
@@ -229,10 +276,15 @@ class PlaybackSession(
                 PlaybackState.Builder()
                     .setActions(actions)
                     .setState(
-                        if (state.playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
+                        when {
+                            state.playing -> PlaybackState.STATE_PLAYING
+                            waits -> PlaybackState.STATE_BUFFERING
+                            else -> PlaybackState.STATE_PAUSED
+                        },
                         state.positionMs,
                         if (state.playing) 1f else 0f,
                     )
+                    .apply { told?.close?.let(::addCustomAction) }
                     .build(),
             )
         }
@@ -272,7 +324,14 @@ class PlaybackSession(
             override fun onPause() = withEngine { pausedByUs = false; if (it.isPlaying.value) it.togglePlayPause() }
             // Nothing here may tear the player down — this session doesn't own the UI. "Stop" from a
             // system control therefore means "silence it", which is a pause the user can undo.
-            override fun onStop() = withEngine { if (it.isPlaying.value) it.togglePlayPause() }
+            // The one exception is a phone playing on off screen ([closeAsked]): there is no player in sight to keep.
+            override fun onStop() {
+                val close = closeAsked
+                if (close != null) scope.launch { close() } else withEngine { if (it.isPlaying.value) it.togglePlayPause() }
+            }
+            override fun onCustomAction(action: String, extras: Bundle?) {
+                scope.launch { closeAsked?.invoke() }
+            }
             override fun onSeekTo(pos: Long) = withEngine {
                 if (it.seekable) it.seekBy(pos - it.position.value)
             }
@@ -284,8 +343,14 @@ class PlaybackSession(
             override fun onRewind() = withEngine {
                 if (it.seekable) it.seekBy(-it.seekStepMs.value)
             }
-            override fun onSkipToNext() = withEngine { it.next() }
-            override fun onSkipToPrevious() = withEngine { if (it.isLiveContent) livePrevious?.invoke() else it.previous() }
+            override fun onSkipToNext() = withEngine {
+                val step = steps
+                if (step != null) step(1) else it.next()
+            }
+            override fun onSkipToPrevious() = withEngine {
+                val step = steps
+                if (step != null) step(-1) else if (it.isLiveContent) livePrevious?.invoke() else it.previous()
+            }
         })
     }
 

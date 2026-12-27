@@ -33,6 +33,7 @@ import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.settings.StartupMode
 import tv.own.owntv.features.epg.EpgViewModel
+import tv.own.owntv.features.mobile.away.AwayEffects
 import tv.own.owntv.features.movies.CinemaCatalog
 import tv.own.owntv.features.remote.RemoteShellRequests
 
@@ -58,6 +59,7 @@ internal fun BackgroundWork(playback: MobilePlayback, playlists: List<SourceEnti
     LaunchedEffect(live) { RemoteShellRequests.play.collect { playback.fromOutside(it) } }
     StopWithPlaylist(playback, playlists)
     RecordingNews(playback)
+    AwayEffects(playback)
 }
 
 @Composable

@@ -42,6 +42,8 @@ val playerModule = module {
         val focus = if (mobile) FocusPolicy.PAUSE else FocusPolicy.DUCK
         tv.own.owntv.player.PlaybackSession(androidContext(), focus, pauseWhenOutputDisconnects = mobile)
     }
+    // A phone plays on with the sound alone once the app is left (Settings › Playback).
+    single { tv.own.owntv.features.mobile.away.AwaySound(androidContext(), get(), get()) }
     // Ends itself when the session detaches; what "stop" means is assigned by the shell.
     single { tv.own.owntv.player.ScreenOff(androidContext()) }
     single { tv.own.owntv.player.SleepTimer(active = get<tv.own.owntv.player.PlaybackSession>().active, screenOff = get(), itemEnd = get<OwnTVPlayer>()) }

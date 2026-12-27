@@ -27,13 +27,12 @@ import tv.own.owntv.player.LivePlayerChoice
 import tv.own.owntv.player.ZoomMode
 import tv.own.owntv.player.engine.VlcEngine
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.theme.HomePrefs
 
 @Composable
 internal fun PlayerSettings(vm: SettingsViewModel, onGestures: () -> Unit) {
     MobileCard(stringResource(R.string.settings_playback_group)) {
         MobileRow(stringResource(R.string.mobile_gestures), onGestures, icon = OwnTVIcon.MOVE) { MobileChevron() }
-        SwitchRow(OwnTVIcon.PIP, stringResource(R.string.settings_pip), HomePrefs.corner) { HomePrefs.toggle() }
+        LeavingRow()
         ChoiceRow(
             OwnTVIcon.SEEK_FORWARD, stringResource(R.string.settings_seek_step), vm.seekStepSec, SeekSteps.SEEK_CHOICES,
             { stringResource(R.string.settings_live_buffer_seconds, it) }, onPick = vm::setSeekStepSec,

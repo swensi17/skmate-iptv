@@ -259,6 +259,7 @@ open class MainActivity : ComponentActivity() {
     private val heroPreviewEngine: tv.own.owntv.player.HeroPreviewEngine by inject()
     private val engines: tv.own.owntv.player.PlaybackEngines by inject()
     private val playbackSession: tv.own.owntv.player.PlaybackSession by inject()
+    private val away: tv.own.owntv.features.mobile.away.AwaySound by inject()
     private val settings: tv.own.owntv.core.settings.SettingsRepository by inject()
     private val syncs: tv.own.owntv.core.sync.SyncActivityTracker by inject()
 
@@ -305,9 +306,26 @@ open class MainActivity : ComponentActivity() {
      */
     @Volatile var pipEligible = false
 
+    /** A phone's own way into the small window, true once it is there. From Android 12 the system opens it itself. */
+    var shrink: (() -> Boolean)? = null
+
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) shrinkToCorner()
+        val own = shrink
+        when {
+            android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O -> Unit
+            own == null -> shrinkToCorner()
+            android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S -> own()
+        }
+    }
+
+    /** Back pressed twice on a phone leaves the app the way Home does: what plays goes on if the viewer chose so. */
+    private fun leavePhone() {
+        when {
+            away.wanted() -> moveTaskToBack(true)
+            shrink?.invoke() == true -> Unit
+            else -> finish()
+        }
     }
 
     @androidx.annotation.RequiresApi(android.os.Build.VERSION_CODES.O)
@@ -337,12 +355,16 @@ open class MainActivity : ComponentActivity() {
         override fun onReceive(context: android.content.Context, intent: android.content.Intent) {
             when (intent.action) {
                 android.content.Intent.ACTION_SCREEN_OFF -> {
+                    if (away.leave()) return
                     slept = visible
                     // Also when the app is already off screen: an archive or a saved copy waits there for the viewer.
                     engines.onAppAsleep()
                     closeIfAsked()
                 }
-                android.content.Intent.ACTION_SCREEN_ON -> wake()
+                android.content.Intent.ACTION_SCREEN_ON -> {
+                    if (visible) away.back()
+                    wake()
+                }
             }
         }
 
@@ -405,7 +427,7 @@ open class MainActivity : ComponentActivity() {
         // Every engine: mpv, the Live engine (its audio must stop too), each Multiview tile and the hero.
         // Another window of the app already in front (a new one opened over this) keeps what it plays.
         if (!isChangingConfigurations && resumed == null) {
-            if (isFinishing) closePlayback() else engines.onAppBackgrounded()
+            if (isFinishing) closePlayback() else if (!away.leave()) engines.onAppBackgrounded()
         }
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
@@ -417,6 +439,7 @@ open class MainActivity : ComponentActivity() {
         // Paired with onStop: bring back what was freed while backgrounded (notably the TV screensaver, which
         // kicks in during a long pause) — a VOD restored paused at its position, and a live channel re-tuned
         // to the live edge — so Play resumes instead of sitting on a dead/empty stream. No-op on fresh launch.
+        away.back()
         engines.onAppForegrounded(playbackSession.interrupted)
         // Staleness-based auto refresh on resume (interval modes only — STARTUP is cold-start only). The
         // ViewModel throttles this internally so a quick toggle doesn't re-run the check.
@@ -774,7 +797,7 @@ open class MainActivity : ComponentActivity() {
                                     shell = viewModel, selected = selectedSection, visible = visibleSections,
                                     playlists = playlists, profile = activeProfileId,
                                     link = pendingDeepLink, onLinkConsumed = { pendingDeepLink = null },
-                                    onSwitchProfile = { gateSession.requestSwitchProfile() }, onExit = { finish() },
+                                    onSwitchProfile = { gateSession.requestSwitchProfile() }, onExit = ::leavePhone,
                                 )
                             }
                             // Adding a profile from the gate → onboard the new profile.
