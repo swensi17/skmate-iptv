@@ -1497,7 +1497,7 @@ export const en: Record<keyof typeof ru, string> = {
   bigProgDesc: "The programme in large type, the channel in small. In both channel lists",
   backUsual: "To the channel list",
   backHint: "Press twice in a row to leave the player",
-  plReasonMixed: "The browser blocks this channel: its address is not secure (http). It plays in the SkMate IPTV app",
+  plReasonMixed: "This channel works over http only. Open http://skmate.uz",
   surroundTitle: "5.1 sound to a receiver",
   surroundDesc: "Set in the TV's own sound settings",
 };

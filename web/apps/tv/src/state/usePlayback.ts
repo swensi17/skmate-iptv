@@ -1,3 +1,4 @@
+import { leaveSecure } from "../platform/msxPlain";
 import { note } from "./journal";
 import { canTake, give, lostOnTheWay, runs, take, want } from "./handOver";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
@@ -236,7 +237,7 @@ export function usePlayback(
     const said: string[] = [];
     // The player gave up: the reason from what the engines said, else one short request to the address.
     const explain = () => {
-      if (twin) { setReason("mixed"); return; }
+      if (twin) { if (o.explain) leaveSecure(window); setReason("mixed"); return; }
       const known = said.map(classifyFailure).filter((r): r is FailureReason => r !== null).pop() ?? null;
       if (known) { setReason(known); return; }
       if (!o.explain) return;
