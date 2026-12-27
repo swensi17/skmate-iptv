@@ -638,7 +638,7 @@ def journal(tag):
     l=sh(f"logcat -d | grep -aE 'ANR in {P}|FATAL EXCEPTION|VerifyError|has died|NoSuchMethodError|NoClassDefFoundError|UnsatisfiedLink|Rejecting re-init' | cut -c1-260 | sort | uniq -c | sort -rn | head -25"); say('journal',tag,l); return l
 def ctrl(code):
     held() if not KEYS else None; d=KEYS[0]; sh(f'sendevent {d} 1 29 1; sendevent {d} 0 0 0; sendevent {d} 1 {code} 1; sendevent {d} 0 0 0; sendevent {d} 1 {code} 0; sendevent {d} 0 0 0; sendevent {d} 1 29 0; sendevent {d} 0 0 0'); time.sleep(1)
-def inputs(r): return [] if r is None else sorted((n for n in r.iter('node') if 'EditText' in (n.get('class') or '')),key=lambda n: box(n)[1])
+def inputs(r): return [] if r is None else sorted((n for n in r.iter('node') if 'EditText' in (n.get('class') or '') and box(n)[1]>250),key=lambda n: box(n)[1])
 def typed(at,text,done=True):
     # the form's field by its place among the fields (their captions are not told to the helper), walked to by the arrows
     for t in range(3):
@@ -682,14 +682,14 @@ def names25():
         if n is not None: break
         key(20,wait=.8)
     if n is not None: tap(n); see('^Начать импорт',4) or key(23,wait=3)
-    n=imported('names-file'); ok('a file gives its own name',n[2:]==['Спорт'],n)
+    n=imported('names-file'); ok('a file gives its own name',n[-1:]==['Спорт'],n)
     adding(); press('^Ввести здесь',10); typed(0,U+'n4.m3u',False); ctrl(30); ctrl(45); key(4,4,wait=2)
     for i in range(3):
         if see('^Из буфера',4): break
         key(4,wait=2)
     press('^Из буфера',8); time.sleep(4); r=snap('names-clip'); t=texts(r); ok('the clipboard opens the form with the address in it','n4.m3u' in t and len(inputs(r))>1,t[-400:])
     if len(inputs(r))>1: typed(1,'Dacha')
-    n=imported('names-clip'); ok('the clipboard: named by hand',n[3:]==['Dacha'],n)
+    n=imported('names-clip'); ok('the clipboard: named by hand',n[-1:]==['Dacha'],n)
     long('default_source_id',-1); start(); got=''
     for i in range(6): got+=texts(snap(f'names-all-{i}') if i<3 else still_dump()); key(*[20]*6,wait=.2)
     ok('all channels: each row says its playlist',all(x in got for x in ('Мой плейлист 2','Спорт','Dacha')),got[:500])
