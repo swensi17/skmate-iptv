@@ -119,6 +119,8 @@ export interface LiveEntry {
   enter: () => boolean;
   /** The categories beside the menu close and the channel row gets the focus; false when they were not open. */
   closeBeside: () => boolean;
+  /** Full screen again with what goes on in the picture; false when it follows the cursor and says nothing of what was watched. */
+  back: () => boolean;
 }
 
 /**
@@ -682,6 +684,12 @@ export function LiveView(p: Props) {
     p.entry.current = {
       enter: () => (catsRef.current ? focusSelectedCategory() : focusCurrentRow()),
       closeBeside: () => { if (!catsRef.current) return false; closeCats(); return true; },
+      back: () => {
+        if (p.left && p.onOpenLeft) { p.onOpenLeft(shown, leftAt.current ?? p.left.at); return true; }
+        if (!manual || !preview) return false;
+        p.onOpen(preview, shown);
+        return true;
+      },
     };
   }
   useEffect(() => () => { if (p.entry) p.entry.current = null; }, []);
