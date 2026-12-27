@@ -109,7 +109,7 @@ fn listen(mpv: &Mpv, now: &Mutex<Now>, tell: impl Fn(Event)) {
         let event = mpv.wait(-1.0);
         let mut n = now.lock().unwrap_or_else(|e| e.into_inner());
         let id = n.asked;
-        let mut say = |news| if id != 0 { tell(Event { id, news }) };
+        let say = |news| if id != 0 { tell(Event { id, news }) };
         match event {
             MpvEvent::Shutdown => return,
             MpvEvent::Log { level, text } => note("mpv", &format!("{level} {text}")),

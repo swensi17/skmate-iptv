@@ -27,6 +27,8 @@ fn client() -> Result<&'static reqwest::Client, Fail> {
     static CLIENT: OnceLock<Option<reqwest::Client>> = OnceLock::new();
     CLIENT
         .get_or_init(|| {
+            // ring собирается без CMake и NASM; постквантовый обмен ключами серверам провайдеров не нужен.
+            #[allow(deprecated)]
             let _ = rustls::crypto::ring::default_provider().install_default();
             reqwest::Client::builder()
                 .user_agent("Mozilla/5.0 (SmartHub; SMART-TV; Linux) SkMate")

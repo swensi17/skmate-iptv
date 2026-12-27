@@ -18,3 +18,6 @@ tauri = "2.13"
 percent-encoding = "2"
 [target.'cfg(target_os = "linux")'.dependencies]
 webkit2gtk = "3"
+
+[lints]
+workspace = true

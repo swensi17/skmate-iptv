@@ -50,7 +50,7 @@ jobs:
         run: bash tools/mpv-windows.sh out
       - uses: Swatinem/rust-cache@v2
         with: { shared-key: ci }
-      - run: cargo clippy --workspace --all-targets --features skmate-iptv/check -- -D warnings
+      - run: cargo clippy --keep-going --workspace --all-targets --features skmate-iptv/check -- -D warnings
       - run: cargo test --workspace
       - run: cargo build --profile ci -p skmate-iptv --features check
       - if: always()
