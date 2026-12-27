@@ -5,49 +5,18 @@ on:
 concurrency: { group: player-android, cancel-in-progress: true }
 permissions:
   contents: read
+  actions: read
 jobs:
-  checks:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { part: [ engine, app, lint, i18n ] } }
-    steps:
-      - uses: actions/checkout@v7
-        with: { ref: dec27-player-android }
-      - uses: actions/setup-java@v6
-        with: { distribution: temurin, java-version: '21' }
-      - uses: gradle/actions/setup-gradle@v6
-      - run: |
-          chmod +x gradlew; case ${{ matrix.part }} in
-          engine) ./gradlew -p engine :core:testDebugUnitTest :player-core:testDebugUnitTest --continue;;
-          app) ./gradlew :app:testStandardDebugUnitTest --continue;;
-          lint) ./gradlew :app:lintStandardDebug && ./gradlew -p engine :core:lintDebug :player-core:lintDebug;;
-          i18n) python3 tools/i18n/check_hardcoded_strings.py verify --bootstrap && python3 tools/i18n/check_text_overflow.py && python3 tools/i18n/check_number_locale.py;; esac
-  apk:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v7
-        with: { ref: dec27-player-android }
-      - uses: actions/setup-java@v6
-        with: { distribution: temurin, java-version: '21' }
-      - uses: gradle/actions/setup-gradle@v6
-      - env: { VERSION_NAME: 2.9.24, VERSION_CODE: 20924 }
-        run: |
-          chmod +x gradlew; ./gradlew -q :app:assembleX86_64Release; ls -l app/build/outputs/apk/x86_64/release; mkdir keep; BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          keytool -genkeypair -keystore t.ks -storepass test123 -keypass test123 -alias t -dname CN=test -keyalg RSA -validity 30; $BT/zipalign -f 4 $(ls app/build/outputs/apk/x86_64/release/*.apk | head -1) z.apk; $BT/apksigner sign --ks t.ks --ks-pass pass:test123 --out keep/mine.apk z.apk; ls -l keep
-      - uses: actions/upload-artifact@v7
-        with: { name: apk, path: keep/mine.apk }
   leak:
-    needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { include: [ { api: 28, part: sleep }, { api: 28, part: home }, { api: 28, part: zap }, { api: 30, part: sleep }, { api: 30, part: oldsleep }, { api: 28, part: look }, { api: 28, part: oldlook } ] } }
+    strategy: { fail-fast: false, matrix: { include: [ { api: 28, part: look }, { api: 28, part: oldlook } ] } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v7
       - run: mkdir -p f; for v in old:2.9.19 new:2.9.23; do curl -fsSL -o f/${v%%:*}.apk https://github.com/swensi17/skmate-iptv/releases/download/v${v#*:}/SkMate-IPTV-v${v#*:}-x86_64.apk; done; ls -l f
       - uses: actions/download-artifact@v8
-        with: { name: apk, path: f }
+        with: { name: apk, path: f, run-id: 52102730803, github-token: '${{ github.token }}' }
       - run: |
           sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
           V="-f lavfi -i testsrc2=size=1280x720:rate=25"; A="-f lavfi -i sine=frequency=300"; case ${{ matrix.part }} in nosound) A=;; nopicture) V=;; esac

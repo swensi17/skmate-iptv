@@ -64,8 +64,10 @@ Q
 gc(){ adb shell "kill -10 $(pid)"; sleep 4; adb shell "kill -10 $(pid)"; sleep 4; }
 back(){ adb shell dumpsys window | grep -q mShowingLockscreen=true && k 82; sleep 6; adb shell dumpsys window | grep mCurrentFocus; }
 [[ $PART = *look ]] && { chips(){ dump | grep -E 'FPS|кадр|Передача' | tr '\n' '|'; echo; }
-sleep 12; k 4; sleep 12; echo "мини: $(chips)"; shot mini; k 23; sleep 12; k 23; sleep 1; shot ok; echo "ok: $(chips)"; k 19; sleep 1; shot up; echo "вверх: $(chips)"; sleep 8
-k 23; k 19 19; adb shell input keyevent 21 21 21 21; shot left4; adb shell input keyevent 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21; shot leftmany; sleep 14; shot rest; k 23; sleep 1; shot okafter; k 19; sleep 1; shot upafter; adb logcat -d > out/log.txt; exit 0; }
+sleep 8; k 23; sleep 1; k 19; sleep 1; shot up; adb shell input keyevent 21 21 21; shot left3
+adb shell input keyevent $(printf '21 %.0s' $(seq 50)); shot left50; sleep 14; shot rest; k 23; sleep 1; shot okafter; k 19; sleep 1; shot upafter; sleep 8; shot before
+k 3; sleep 9; adb shell monkey -p $P -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1; sleep 1; for i in 1 2 3 4 5 6; do shot back$i; done
+adb logcat -d > out/log.txt; adb logcat -d | grep -E 'utc=|offset=|let go|picture ready' | cut -c1-200 | tail -8; exit 0; }
 gc; what start
 [ $PART = zap ] && { for r in 1 2 3; do for i in $(seq 20); do adb shell input keyevent 166; sleep 3.2; done; what "$((r*20))"; done; adb logcat -d > out/log.txt; adb logcat -d -s OwnTV-LivePreviewEngine:I | grep -oE 'first frame after [0-9]+' | awk '{print $4}' | sort -n | awk '{a[NR]=$1} END{print "первый кадр, половина:",a[int(NR/2)],"мс, всего",NR}'; exit 0; }
 for r in $(seq 12); do
