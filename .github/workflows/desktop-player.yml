@@ -16,27 +16,36 @@ jobs:
           git init -q ui/web; cd ui/web; git fetch -q --depth 1 https://github.com/swensi17/skmate-iptv.git "$(cat ../WEB)"; git checkout -q FETCH_HEAD
           for p in ../patches/*.patch; do git apply --whitespace=nowarn "$p"; done
           cd web; npm ci --no-audit --no-fund; npm run typecheck; npx vitest run packages/player apps/tv/src/state
+  # Программу собирает «Windows и Linux» на том же коммите: проверяется ровно она. Ждёт одно задание, остальные машины свободны для сборки.
+  sborka:
+    name: Дождаться сборки
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env: { GH_TOKEN: '${{ github.token }}' }
+    outputs: { run: '${{ steps.wait.outputs.run }}' }
+    steps:
+      - id: wait
+        run: |
+          for i in $(seq 200); do
+            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA" --jq '[.workflow_runs[] | select(.path | endswith("/desktop.yml"))][0] | "\(.id) \(.status)"')
+            names=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/${run% *}/artifacts" --jq '.artifacts[].name' || true)
+            if grep -qx app-windows-latest <<< "$names" && grep -qx app-ubuntu-24.04 <<< "$names"; then echo "run=${run% *}" >> "$GITHUB_OUTPUT"; exit 0; fi
+            [ "${run#* }" = completed ] && { echo "сборка кончилась без программы"; exit 1; }
+            sleep 15
+          done; exit 1
   pleer:
+    needs: sborka
     name: ${{ matrix.where }}, ${{ matrix.part }}
     runs-on: ${{ matrix.where == 'windows' && 'windows-latest' || 'ubuntu-24.04' }}
-    timeout-minutes: 40
+    timeout-minutes: 15
     strategy: { fail-fast: false, matrix: { where: [ windows, x11, wayland, xwayland ], part: [ efir, obryv ] } }
     env:
       GH_TOKEN: ${{ github.token }}
       APP: ${{ matrix.where == 'windows' && 'app-windows-latest' || 'app-ubuntu-24.04' }}
     steps:
       - uses: actions/checkout@v7
-      # Программу собирает «Windows и Linux» на том же коммите: проверяется ровно она.
-      - name: Дождаться сборки
-        shell: bash
-        run: |
-          for i in $(seq 100); do
-            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA" --jq '[.workflow_runs[] | select(.path | endswith("/desktop.yml"))][0] | "\(.id) \(.status)"')
-            names=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/${run% *}/artifacts" --jq '.artifacts[].name' || true)
-            if grep -qx "$APP" <<< "$names"; then gh run download "${run% *}" -R "$GITHUB_REPOSITORY" -n "$APP" -D out; gh run download "${run% *}" -R "$GITHUB_REPOSITORY" -n ui -D ready; ls -la out; exit 0; fi
-            [ "${run#* }" = completed ] && { echo "сборка кончилась без $APP"; exit 1; }
-            sleep 10
-          done; exit 1
+      - shell: bash
+        run: for n in "$APP:out" ui:ready; do gh run download ${{ needs.sborka.outputs.run }} -R "$GITHUB_REPOSITORY" -n "${n%:*}" -D "${n#*:}"; done; ls -la out
       - name: Библиотеки
         if: runner.os == 'Linux'
         run: |
