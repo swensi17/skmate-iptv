@@ -13,7 +13,6 @@ use std::cell::RefCell;
 use std::ffi::{CStr, c_char, c_int, c_void};
 use std::rc::Rc;
 use std::sync::{Arc, OnceLock, atomic::{AtomicBool, Ordering}};
-use webkit2gtk::WebViewExt;
 
 unsafe extern "C" {
     fn dlopen(name: *const c_char, flags: c_int) -> *mut c_void;
@@ -142,7 +141,7 @@ pub fn install(view: &webkit2gtk::WebView, mpv: Arc<Mpv>) -> Result<(), String> 
         }
         glib::Propagation::Stop
     });
-    AREA.set(Some((area, fixed)));
+    AREA.set(Some((area.clone(), fixed)));
     overlay.show_all();
     area.realize();
     view.grab_focus();

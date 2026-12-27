@@ -13,7 +13,7 @@ struct Live {
 }
 /// Плеер заводится с первым каналом: без него запуск быстрее и памяти меньше.
 #[derive(Default)]
-struct Slot(Mutex<Option<Live>>, Mutex<Early>);
+pub struct Slot(Mutex<Option<Live>>, Mutex<Early>);
 /// Сказанное до первого канала: страница ставит место картинки раньше, чем открывает поток.
 #[derive(Default)]
 struct Early {
