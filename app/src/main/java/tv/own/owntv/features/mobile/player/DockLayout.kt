@@ -9,9 +9,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.MultiContentMeasurePolicy
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import kotlin.math.roundToInt
@@ -81,28 +86,37 @@ internal fun DockLayout(
             { if (docks && plan.guide) guide() },
         ),
         modifier = Modifier.fillMaxSize(),
-    ) { (lists, pictures, titles, guides), room ->
-        val w = room.maxWidth
-        val h = room.maxHeight
-        val listWidth = if (docks) (plan.list * density).roundToInt().coerceIn(0, w) else w
+        measurePolicy = remember(dock, plan) { DockMeasure(dock, plan) },
+    )
+}
+
+/** Puts down the list, the picture, its title and the guide, in this order; what is not there takes no room. */
+private class DockMeasure(private val dock: Dock, private val plan: DockPlan) : MultiContentMeasurePolicy {
+    override fun MeasureScope.measure(measurables: List<List<Measurable>>, constraints: Constraints): MeasureResult {
+        val w = constraints.maxWidth
+        val h = constraints.maxHeight
         val beside = dock == Dock.BESIDE
+        val listWidth = if (dock == Dock.NONE) w else (plan.list * density).roundToInt().coerceIn(0, w)
         val side = if (beside) w - listWidth else w
         val pictureWidth = (plan.picture * density).roundToInt().coerceIn(0, side)
         val pictureHeight = (pictureWidth / RATIO).roundToInt().coerceAtMost(h)
-        val seen = pictures.map { it.measure(Constraints.fixed(pictureWidth, pictureHeight)) }
-        val named = titles.map { it.measure(Constraints(minWidth = side, maxWidth = side, maxHeight = h - pictureHeight)) }
-        val under = pictureHeight + (named.maxOfOrNull { it.height } ?: 0)
-        val rest = (h - under).coerceAtLeast(0)
-        val listTop = if (docks && !beside) under else 0
-        val listed = lists.map { it.measure(Constraints.fixed(listWidth, h - listTop)) }
-        val told = guides.map { it.measure(Constraints.fixed(w - listWidth, rest)) }
-        layout(w, h) {
+        val picture = measurables[1].map { it.measure(Constraints.fixed(pictureWidth, pictureHeight)) }
+        val title = measurables[2].map { it.measure(Constraints(minWidth = side, maxWidth = side, maxHeight = h - pictureHeight)) }
+        val under = pictureHeight + title.sumOf { it.height }
+        val listTop = if (beside) 0 else under
+        val list = measurables[0].map { it.measure(Constraints.fixed(listWidth, h - listTop)) }
+        val guide = measurables[GUIDE].map { it.measure(Constraints.fixed(w - listWidth, h - under)) }
+        return layout(w, h) {
             val from = if (beside) listWidth else 0
-            listed.forEach { it.placeRelative(0, listTop) }
-            seen.forEach { it.placeRelative(from + (side - pictureWidth) / 2, 0) }
-            named.forEach { it.placeRelative(from, pictureHeight) }
-            told.forEach { it.placeRelative(listWidth, under) }
+            list.forEach { it.placeRelative(0, listTop) }
+            picture.forEach { it.placeRelative(from + (side - pictureWidth) / 2, 0) }
+            title.forEach { it.placeRelative(from, pictureHeight) }
+            guide.forEach { it.placeRelative(listWidth, under) }
         }
+    }
+
+    private companion object {
+        const val GUIDE = 3
     }
 }
 
