@@ -14,10 +14,12 @@ Q
 ); echo "  tap $1 -> ${xy:-none}"; [ -n "$xy" ] && adb shell input tap $xy; sleep 1.5; }
 start(){ for i in 1 2 3 4 5 6 7 8; do adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -p $P >/dev/null 2>&1 || true; adb shell monkey -p $P -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1; sleep 4; adb shell dumpsys window windows | grep -E "mCurrentFocus|mFocusedApp" | grep -q $P && return 0; sleep 5; done; echo "  FAIL приложение не запустилось"; bad=$((bad+1)); }
 popups(){ for i in 1 2 3; do dump > u.txt; if grep -qE 'Больше не напоминать|not remind' u.txt; then tap 'Больше не напоминать|not remind'; elif grep -qE '^Позже$|^Later$' u.txt; then tap '^Позже|^Later'; else return 0; fi; sleep 1; done; }
-gear(){ popups; dump > u.txt; if grep -qE '^Настройки$' u.txt; then tap '^Настройки[|]|[|]Настройки$'; else for y in 693 766; do adb shell input tap 45 $y; sleep 3; dump | grep -qE 'Вид экрана' && return 0; done; fi; }
+gear(){ popups; dump > u.txt; if grep -qE '^Настройки$' u.txt; then tap '^Настройки[|]|[|]Настройки$'; else for y in 660 693 766; do adb shell input tap 47 $y; sleep 3; dump | grep -qE 'Вид экрана' && return 0; done; fi; }
 ok(){ echo "  ok   $1"; }; no(){ bad=$((bad+1)); echo "  FAIL $1"; }
 is(){ [ "$2" = "$3" ] && ok "$1" || no "$1: $2 вместо $3"; }
-listens(){ adb shell netstat -ltn 2>/dev/null | grep -E '[:.](8089|8090|8091) '; }
+listens(){ adb shell netstat -ltn 2>/dev/null | grep -E '[:.](8089|8090|8091) .*LISTEN'; }
+# Закрыт на деле: и система не держит порт, и подключиться нельзя
+shut(){ local c; c=$(code http://$HP/); [ -z "$(listens)" ] && [ "$c" = 000 ] && ok "порт закрыт $1" || { no "порт открыт $1: $c"; adb shell netstat -tan | grep 80[89]; }; }
 qr(){ URL=; for i in $(seq 12); do adb exec-out screencap -p > q.png; URL=$(zbarimg -q --raw q.png 2>/dev/null | head -1); [ -n "$URL" ] && return 0; sleep 1; done; return 1; }
 # Адрес телевизора виден только в его сети: здесь он ведёт на раннер, а оттуда через adb forward в эмулятор
 way(){ HP=${URL#http://}; HP=${HP%%/*}; IP=${HP%:*}; PORT=${HP#*:}; KEY=${URL#*#}
@@ -42,24 +44,24 @@ way; listens; listens | grep -qE '(0\.0\.0\.0|:::|127\.0\.0\.1)[:.]?8089' && no 
 is "страница" "$(code http://$HP/)" 200; curl -s http://$HP/ | grep -qE '(src|href)="?http|@import|url\(http' && no "страница грузит чужое" || ok "страница сама по себе"
 is "чужой Host" "$(code -H 'Host: evil.example' http://$HP/)" 403; is "чужой Origin" "$(code -X POST -H 'Origin: https://evil.example' http://$HP/send -d '{}')" 403
 is "чужой ключ" "$(code -X POST -H 'X-Skmate-Key: AAAAAAAAAAAAAAAAAAAAAA' http://$HP/send -d '{}')" 403
-OLD=$KEY; adb shell input keyevent 3; sleep 4; [ -z "$(listens)" ] && ok "порт закрыт, когда приложение свёрнуто" || no "порт открыт в фоне"
+OLD=$KEY; adb shell input keyevent 3; sleep 4; shut "когда приложение свёрнуто"
 start; until_ lan-again 'тому же Wi-Fi' 10; qr; way; [ -n "$KEY" ] && [ "$KEY" != "$OLD" ] && ok "после возврата новый ключ" || no "ключ прежний"
-tap 'другой сети|another network'; until_ no-service 'не отвечает' 15; [ -z "$(listens)" ] && ok "порт закрыт при другом способе" || no "порт открыт при другом способе"
+tap 'другой сети|another network'; until_ no-service 'не отвечает' 15; shut "при другом способе"
 tap 'той же сети|same network'; until_ lan-back 'тому же Wi-Fi' 10; qr; way
 node .github/t/phone.mjs m3u "$URL" out/add && ok "телефон отправил" || no "телефон не отправил"
-until_ form-filled '10\.0\.2\.2:8000' 10; grep -q 'Тест QR' u.txt && ok "имя в форме" || no "имени нет"
-sleep 1; [ -z "$(listens)" ] && ok "порт закрыт после отправки" || no "порт открыт после отправки"; SECRETS="$OLD $KEY parol1"
+until_ form-filled '10\.0\.2\.2:8000' 10
+sleep 1; shut "после отправки"; SECRETS="$OLD $KEY parol1"
 # Дальше нужен плейлист: открыт только он, на раннере
 adb shell 'iptables -I OUTPUT -p tcp -d 10.0.2.2 --dport 8000 -j ACCEPT'
 mkdir -p www; printf '#EXTM3U\n#EXTINF:-1 group-title="Все",Канал 1\nhttp://10.0.2.2:8000/1.ts\n#EXTINF:-1 group-title="Все",Канал 2\nhttp://10.0.2.2:8000/2.ts\n' > www/pl.m3u; (cd www; nohup python3 -m http.server 8000 >/dev/null 2>&1 &)
-tap 'Начать импорт|Start import'; sleep 2; dump | grep -qE 'Начать импорт' && k 20 20 20 20 23; sleep 8; shot imported; tap '^Продолжить|^Continue'; sleep 4; popups; until_ skmate 'Канал 1' 20
-page(){ local re=$1; for t in 1 2 3; do gear; for i in 1 2 3 4 5 6; do dump > u.txt; grep -qE 'Отправить копию на другое' u.txt && { tap "$re"; return 0; }; grep -qE 'Резервн' u.txt && tap 'Резервн' || k 20 20 20; done; k 4 4; done; no "нет страницы копии"; }
+tap 'Начать импорт|Start import'; sleep 2; dump | grep -qE 'Начать импорт' && k 20 20 20 20 23; sleep 8; shot imported; tap '^Продолжить|^Continue'; sleep 4; popups; until_ skmate 'Канал 1' 20; adb exec-out "cat /data/data/$P/databases/*" | grep -aq 'Тест QR' && ok 'имя с телефона' || no 'имя с телефона'
+page(){ local re=$1; for t in 1 2 3; do gear; for i in 1 2 3 4 5 6; do dump > u.txt; grep -qE 'Отправить копию на другое' u.txt && { tap "$re"; return 0; }; grep -qE 'Резервн' u.txt && tap 'Резервн' || k 20 20 20; done; shot settings; adb shell am force-stop $P; start; sleep 8; done; no "нет страницы копии"; }
 # Сохранить копию на телефон
 page 'Отправить копию на другое'; for i in $(seq 8); do dump > u.txt; grep -q 'тому же Wi-Fi' u.txt && break; grep -qE 'Подготовить без' u.txt && tap 'Подготовить без' || tap '^Продолжить'; sleep 1; done
 until_ save-window 'тому же Wi-Fi' 20; qr && ok "QR копии" || no "QR копии не читается"; way; SECRETS="$SECRETS $KEY"
 is "копия без ключа" "$(code -X POST http://$HP/take)" 403
 node .github/t/phone.mjs take "$URL" out/save copy.own && ok "копия скачана" || no "копия не скачана"
-tap '^Готово|^Done'; sleep 2; [ -z "$(listens)" ] && ok "порт закрыт после сохранения" || no "порт открыт после сохранения"
+tap '^Готово|^Done'; sleep 2; shut "после сохранения"
 # Восстановить её же с телефона, сначала подбирая PIN
 page 'Восстановить с другого'; until_ restore-window 'тому же Wi-Fi' 20; qr && ok "QR восстановления" || no "QR восстановления не читается"; way; SECRETS="$SECRETS $KEY"
 PIN=$(grep -oE '^[0-9]{6}$' u.txt | head -1); echo "  PIN виден: ${#PIN}"; is "верный PIN" "$(code -X POST http://$HP/pin -d "{\"pin\":\"$PIN\"}")" 200
@@ -67,7 +69,7 @@ W=$([ "$PIN" = 000000 ] && echo 111111 || echo 000000); for i in 1 2 3 4; do is 
 is "пятая ошибка" "$(code -X POST http://$HP/pin -d "{\"pin\":\"$W\"}")" 429; is "верный PIN после блокировки" "$(code -X POST http://$HP/pin -d "{\"pin\":\"$PIN\"}")" 429
 sleep 1; dump > u.txt; grep -qE "^$PIN$" u.txt && no "PIN остался на экране" || ok "PIN убран с экрана"; shot pin-locked
 node .github/t/phone.mjs restore "$URL" out/restore copy.own && ok "копия отправлена" || no "копия не отправлена"
-until_ what-restore 'Что восстановить' 15; [ -z "$(listens)" ] && ok "порт закрыт после восстановления" || no "порт открыт после восстановления"
+until_ what-restore 'Что восстановить' 15; shut "после восстановления"
 tap '^Восстановить'; sleep 10; shot restored; adb shell pidof $P >/dev/null || no "нет процесса"
 adb logcat -d > log.txt; for x in $SECRETS; do grep -qF -- "$x" log.txt && no "секрет в журнале"; done; ok "журнал просмотрен"
 adb logcat -d -b crash > out/crash.txt; grep -iE 'LanServer|CompanionCtrl|AndroidRuntime|ANR in|FATAL' log.txt | tail -100 > out/log.txt
