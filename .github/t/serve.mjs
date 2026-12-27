@@ -8,7 +8,7 @@ const list = "#EXTM3U\n" + [
   ch(4, "Медленный", `${H}:8003/live/4.m3u8`), ch(5, "ТолькоVLC", `${H}:8004/live/5.m3u8`), ch(6, "СвоёИмя", `${H}:8005/live/6.m3u8`, "#EXTVLCOPT:http-user-agent=VLC/9.9\n"),
   ch(7, "Jednotka", "http://212.102.38.45/live/test_jednotka_25p/playlist.m3u8"), ch(8, "Dvojka", "http://212.102.38.45/live/test_dvojka_25p/playlist.m3u8"), ch(9, "Markiza", "http://212.102.38.45/live/test_markiza_25p/playlist.m3u8"),
   ch(10, "Немой", `${H}:8002/live/10.m3u8`)].join("\n") + "\n";
-const list3 = "#EXTM3U\n" + [1, 2, 3].map((n) => ch(n, "Обычный", `${H}:8000/live/${n}.m3u8`)).concat([4, 5, 6].map((n) => ch(n, "Медленный", `${H}:8003/live/${n}.m3u8`))).join("\n") + "\n";
+const list3 = "#EXTM3U\n" + Array.from({ length: 8 }, (_, i) => ch(i + 1, "Обычный", `${H}:8000/live/${i + 1}.m3u8`)).join("\n") + "\n";
 const list4 = "#EXTM3U\n" + ch(1, "Петля", `${H}:8000/live/1.m3u8`) + "\n" + ch(2, "Dvojka", "http://212.102.38.45/live/test_dvojka_25p/playlist.m3u8", "#EXTVLCOPT:http-user-agent=Mozilla/5.0\n") + "\n" + ch(3, "Петля2", `${H}:8000/live/9.m3u8`) + "\n";
 const list5 = "#EXTM3U\n" + Array.from({ length: 14 }, (_, i) => ch(i + 1, i < 9 ? "Обычный" : "Небыстрый", `${H}:${i < 9 ? 8007 : 8009}/iptv/K7F3A9QX21/${i + 1}/index.m3u8`)).join("\n") + "\n";
 // Counts viewings: a playlist opened by its own address is a new one, its variant and pieces carry the number.
