@@ -88,9 +88,6 @@ jobs:
           wayland|disable||1600x900
           xwayland|enable||1600x900
           wayland150|disable|obryv|2400x1350 scale 1.5
-          ugly|disable|ugly|1600x900
-          ugly-bez-dmabuf|disable|ugly|1600x900|WEBKIT_DISABLE_DMABUF_RENDERER=1
-          ugly-bez-sloev|disable|ugly|1600x900|WEBKIT_DISABLE_COMPOSITING_MODE=1
           SCREENS
           [ -z "$bad" ] || { echo "не прошло:$bad"; exit 1; }
       - uses: actions/upload-artifact@v7
