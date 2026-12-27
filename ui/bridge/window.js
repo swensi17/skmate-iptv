@@ -10,12 +10,24 @@ async function read() {
   listeners.forEach((l) => l(full));
 }
 const toggle = () => ask("fullscreen_set", { on: !full }).then(read);
-addEventListener("resize", () => { read(); });
+const watchers = new Set();
+const win = (what) => ask("window_ask", { ask: { what } });
+const tellWindow = () => win("state").then((is) => watchers.forEach((l) => l(is)));
+addEventListener("resize", () => { read(); tellWindow(); });
 
 window.skmateDesktop = {
   // Чего программа ещё не умеет, того страница не предлагает.
   can: { record: false, stalker: false, companion: false },
-  leave: () => ask("window_ask", { ask: { what: "close" } }),
+  leave: () => win("close"),
+  // Полоса окна нарисована страницей (`views/WindowBar.tsx`): своей у окна нет.
+  window: {
+    drag: () => win("drag"),
+    minimize: () => win("minimize"),
+    maximize: () => win("maximize").then(tellWindow),
+    close: () => win("close"),
+    pin: () => win("pin").then(tellWindow),
+    watch: (l) => { watchers.add(l); tellWindow(); return () => watchers.delete(l); },
+  },
   toggleFullScreen: toggle,
   isFullScreen: async () => { await read(); return full; },
   onFullScreen: (l) => { listeners.add(l); return () => listeners.delete(l); },

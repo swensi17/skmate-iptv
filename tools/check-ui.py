@@ -142,7 +142,12 @@ else:
     def button(n=1, times=1): x("click", "--repeat", times, "--delay", 60, n)
     def wheel(steps): x("click", "--repeat", abs(steps), "--delay", 60, 5 if steps > 0 else 4)
     def key(combo): x("key", "--clearmodifiers", "Alt_L" if combo == "alt" else combo); time.sleep(.08)
-    def typed(s): x("type", "--delay", 40, s)
+    CODES = dict(zip("йцукенгшщзхъ", range(24, 36))) | dict(zip("фывапролджэ", range(38, 49))) | dict(zip("ячсмитьбю", range(52, 61))) | dict(zip("1234567890", range(10, 20))) | {" ": 65}
+    def raw(s): x("type", "--delay", 40, s)
+    def typed(s):
+        """Русская раскладка и сами клавиши, как у человека. `xdotool type` на каждую русскую букву переназначает клавишу."""
+        subprocess.run(["setxkbmap", "ru"], check=True, timeout=10); time.sleep(.5)
+        x("key", "--delay", 40, *(CODES[c] for c in s)); time.sleep(.3); subprocess.run(["setxkbmap", "us"], check=True, timeout=10); time.sleep(.3)
     copied = []
     def clipboard(s):
         """Через GTK, как обычные программы: xclip не отдаёт text/plain, а без него страница видит пустой буфер."""
@@ -270,6 +275,25 @@ def step(name, run):
             try: q.kill()
             except psutil.Error: pass
         time.sleep(1.5); start(state={"x": 20, "y": 30, "w": 1100, "h": 640}); until("!!T.where('.lrow')", 20); time.sleep(1)
+def typing(times):
+    """Кто теряет буквы: одни и те же слова клавишами русской раскладки и через `xdotool type`. Поиск каждый раз открывается заново, с пустым полем."""
+    ways = {"клавиши": typed, "xdotool type": raw}; lost = dict.fromkeys(ways, 0); done = dict.fromkeys(ways, 0)
+    for n in range(times):
+        for name, put in ways.items():
+            for _ in range(5):
+                if js("!T.where('[data-focus=\"sr-field\"]') && !!T.where('.lrow')"): break
+                key("Escape"); time.sleep(.5)
+            for _ in range(4): # под нагрузкой окно приглашения или прошлый экран ещё закрываются
+                key("ctrl+f")
+                if until("!!T.where('[data-focus=\"sr-field\"]')", 5): break
+            click('[data-focus="sr-field"]')
+            need(until("document.activeElement.tagName === 'INPUT' && document.activeElement.value === ''", 5), "поле не пустое"); js("keys.length = 0; 1")
+            put("каналл"); key("BackSpace"); put(" 25"); time.sleep(.7); log = js("keys"); got = js("document.activeElement.value"); done[name] += 1
+            if got != "канал 25":
+                lost[name] += 1; downs, puts = ("".join(str(e[2]) if len(str(e[2])) == 1 else f"[{e[2]}]" for e in log if e[1] == t) for t in ("keydown", "beforeinput"))
+                print(f"замер {name} {n}: в поле «{got}», нажатия «{downs}», вставки «{puts}»", json.dumps(log, ensure_ascii=False), flush=True)
+    for name in ways: print(f"замер {name}: потерь {lost[name]} из {done[name]}", flush=True)
+    say(lost["клавиши"] == 0, "русская раскладка не теряет букв", f"потерь {lost['клавиши']} из {done['клавиши']}")
 def need(ok, what):
     if not ok: raise RuntimeError(what)
     return ok
@@ -300,8 +324,8 @@ try:
             need(click('.home-cats [data-focus^="g:"]', "Группа 5", 3), "группа не нашлась"); time.sleep(.4); shot("menu-kategorii"); key("Escape"); time.sleep(.4); need(click('.home-cats [data-focus^="g:"]', "Все каналы"), "все каналы не нашлись"); time.sleep(.6)
         def find():
             key("ctrl+f"); say(bool(until("!!T.where('[data-focus=\"sr-field\"]')", 4)), "Ctrl+F открывает поиск")
-            need(click('[data-focus="sr-field"]'), "поля поиска нет"); typed("каналл"); key("BackSpace"); typed(" 25"); time.sleep(1.5)
-            say(js("document.activeElement.value") == "канал 25", "русские буквы и Backspace в поле", str(js("document.activeElement.value"))); shot("poisk"); n = 0
+            need(click('[data-focus="sr-field"]'), "поля поиска нет"); js("keys.length = 0; 1"); typed("каналл"); key("BackSpace"); typed(" 25"); time.sleep(1.5)
+            say(js("document.activeElement.value") == "канал 25", "русские буквы и Backspace в поле", str(js("document.activeElement.value"))) or print("журнал клавиш", json.dumps(js("keys"), ensure_ascii=False)); shot("poisk"); n = 0
             while n < 4 and not js("!!T.where('.lrow')"): key("BackSpace" if n else "Escape"); time.sleep(.6); n += 1
             say(bool(js("!!T.where('.lrow')")), "Backspace возвращает к каналам", f"нажатий {n}")
         def guide():
@@ -310,6 +334,9 @@ try:
             say(js("!!document.querySelector('[data-focus=\"gm-watch\"]')"), "правая кнопка в телегиде"); shot("telegid-menu"); key("Escape"); time.sleep(.3)
         for name, run in (("избранное", favourites), ("категории", categories), ("поиск", find), ("телегид", guide)): step(name, run)
         stop()
+    elif part == "vvod": # отдельный замер, в общую проверку не входит
+        start(state={"x": 20, "y": 30, "w": 1100, "h": 640}); wizard(); until("!!T.where('[data-focus=\"tgw-ok\"]')", 12) and click('[data-focus="tgw-ok"]'); time.sleep(1)
+        typing(int(os.environ.get("TIMES", 60))); shot("vvod"); stop()
     elif part == "pleer":
         start(state=size | {"w": 1100, "h": 640}); seed(); opened(); say(bool(play("Канал 2 ")), "канал играет"); time.sleep(6)
         move(.5, .4); say(bool(until("!!T.where('.tb-tile')", 3)), "движение мыши показывает кнопки"); shot("pleer-knopki", .3)
@@ -317,6 +344,11 @@ try:
         wheel(4); say(loud() == "80", "колесо меняет громкость", str(loud())); shot("gromkost", .2)
         key("minus"); key("m"); say(loud() == "0", "M выключает звук"); key("m"); key("plus"); say(loud() == "80", "M и + возвращают звук", str(loud()))
         key("space"); say(bool(until('window.webapis.avplay.getState() === "PAUSED"', 3)), "пробел ставит паузу"); key("space"); say(bool(until('window.webapis.avplay.getState() === "PLAYING"', 3)), "пробел продолжает")
+        need(click(".wb-key.pin"), "нет кнопки поверх окон"); time.sleep(.6); say(js("!!document.querySelector('.wb-key.pin.on')"), "кнопка держит окно поверх остальных"); shot("polosa-poverh")
+        if WIN: say(bool(u.GetWindowLongW(hwnd(), -20) & 8), "Windows держит окно поверх остальных")
+        click(".wb-key.pin"); time.sleep(.6); say(not js("!!document.querySelector('.wb-key.pin.on')"), "и отпускает"); small = client()
+        click(".wb-key.full"); time.sleep(1.2); say(client()[2] > small[2], "кнопка полного экрана в полосе", str(client())); shot("polosa-ves"); click(".wb-key.full"); time.sleep(1.2); say(client()[2:] == small[2:], "и обратно", str(client()))
+        click(".wb-key.max"); time.sleep(1); say(client()[2] > small[2], "кнопка развернуть", str(client())); shot("polosa-razvernuto"); click(".wb-key.max"); time.sleep(1); say(client()[2:] == small[2:], "и вернуть размер", str(client()))
         small = client(); key("F11"); time.sleep(1.2); say(client()[2] > small[2], "F11 на весь экран", str(client())); shot("ves-ekran"); key("alt+Return"); time.sleep(1.2); say(client()[2:] == small[2:], "Alt+Enter возвращает окно", str(client()))
         move(.5, .4); button(1, 2); time.sleep(1.2); say(client()[2] > small[2], "двойной щелчок на весь экран"); button(1, 2); time.sleep(1.2); say(client()[2:] == small[2:], "и обратно", str(client()))
         until("!T.where('.tb-tile')", 15); a = js("T.player()"); before = len(seen); key("Down"); time.sleep(1.5); say(len(seen) > before, "стрелка меняет канал")

@@ -21,6 +21,11 @@
     player: () => !!document.querySelector(".player:not(.closing)"),
     on: (c) => document.documentElement.classList.contains(c),
   };
+  // Журнал ввода: что пришло с клавиатуры и что после этого стояло в поле.
+  window.keys = [];
+  for (const type of ["keydown", "beforeinput", "input"]) addEventListener(type, (e) => {
+    if (e.target instanceof HTMLInputElement) window.keys.push([Math.round(performance.now()), type, e.key ?? e.data ?? e.inputType, e.keyCode ?? "", e.target.value]);
+  }, true);
   while (!document.body) await sleep(20);
   let done = 0, last = null;
   const answer = () => fetch(`${at}/ans`, { method: "POST", body: JSON.stringify(last) });

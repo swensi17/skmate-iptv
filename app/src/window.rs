@@ -1,7 +1,13 @@
 //! Окно программы: открыть там, где его оставили, и помнить размер, место и весь экран.
 use serde::{Deserialize, Serialize};
 use skmate_types::paths::Paths;
-use std::{path::{Path, PathBuf}, sync::Mutex};
+use std::{
+    path::{Path, PathBuf},
+    sync::{
+        Mutex,
+        atomic::{AtomicBool, Ordering},
+    },
+};
 use tauri::{
     AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
     WindowEvent, window::Color,
@@ -10,7 +16,8 @@ use tauri::{
 pub const BRIDGE: &str = include_str!("../../ui/bridge/window.js");
 
 const WIDTH: f64 = 1280.0;
-const HEIGHT: f64 = 720.0;
+/// Картинка 16:9 и полоса окна над ней (`BAR_H` в `views/WindowBar.tsx`).
+const HEIGHT: f64 = 756.0;
 
 /// Обычное окно в точках экрана: `x`, `y` вместе с рамкой, `w`, `h` без неё. Развёрнутое и полноэкранное сюда не
 /// попадают, иначе из них некуда было бы вернуться.
@@ -23,6 +30,16 @@ struct Kept {
     h: u32,
     maximized: bool,
     fullscreen: bool,
+    pinned: bool,
+}
+
+/// Держать ли окно поверх остальных. Помним сами: Linux об этом не отвечает.
+static PINNED: AtomicBool = AtomicBool::new(false);
+
+fn pin(window: &WebviewWindow, on: bool) -> tauri::Result<()> {
+    window.set_always_on_top(on)?;
+    PINNED.store(on, Ordering::Relaxed);
+    Ok(())
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -81,6 +98,9 @@ fn place(window: &WebviewWindow, kept: Option<Kept>) {
         let _ = window.center();
     }
     if let Some(k) = kept {
+        if k.pinned {
+            let _ = pin(window, true);
+        }
         if k.maximized {
             let _ = window.maximize();
         }
@@ -112,6 +132,7 @@ fn save(window: &WebviewWindow, kept: &Mutex<Kept>, file: &Path) {
         return;
     }
     k.fullscreen = window.is_fullscreen().unwrap_or(false);
+    k.pinned = PINNED.load(Ordering::Relaxed);
     k.maximized = window.is_maximized().unwrap_or(false) && !k.fullscreen;
     if let Ok(json) = serde_json::to_string(&k) {
         let _ = std::fs::write(file, json);
@@ -124,6 +145,8 @@ pub fn open(app: &AppHandle, paths: &Paths, bridge: &str) -> tauri::Result<Webvi
         .title("SkMate IPTV")
         .inner_size(WIDTH, HEIGHT)
         .min_inner_size(960.0, 540.0)
+        // Полосу с кнопками рисует страница: у системной нет места для «поверх окон» и полного экрана.
+        .decorations(false)
         .visible(false)
         .data_directory(paths.web.clone())
         // Страница прозрачна там, где под ней картинка.
@@ -234,6 +257,17 @@ pub async fn window_ask(ask: serde_json::Value, window: WebviewWindow) -> Result
     match ask["what"].as_str() {
         // Через обычное закрытие: размер и место успевают записаться.
         Some("close") => window.close().map_err(|e| e.to_string())?,
+        Some("drag") => window.start_dragging().map_err(|e| e.to_string())?,
+        Some("minimize") => window.minimize().map_err(|e| e.to_string())?,
+        Some("maximize") => {
+            let big = window.is_maximized().unwrap_or(false);
+            if big { window.unmaximize() } else { window.maximize() }.map_err(|e| e.to_string())?;
+        }
+        Some("pin") => pin(&window, !PINNED.load(Ordering::Relaxed)).map_err(|e| e.to_string())?,
+        Some("state") => {
+            let maximized = window.is_maximized().unwrap_or(false);
+            return Ok(serde_json::json!({ "pinned": PINNED.load(Ordering::Relaxed), "maximized": maximized }));
+        }
         _ => return Err(format!("окно не знает такой просьбы: {ask}")),
     }
     Ok(serde_json::Value::Null)
@@ -267,8 +301,8 @@ mod tests {
 
     #[test]
     fn the_first_window_fits_the_screen() {
-        assert_eq!(first_size(SCREEN, 1.0), (1280, 720));
-        assert_eq!(first_size(Area { w: 3840, h: 2080, ..SCREEN }, 2.0), (2560, 1440));
+        assert_eq!(first_size(SCREEN, 1.0), (1280, 756));
+        assert_eq!(first_size(Area { w: 3840, h: 2080, ..SCREEN }, 2.0), (2560, 1512));
         let (w, h) = first_size(Area { w: 1366, h: 728, ..SCREEN }, 1.0);
         assert!(w <= 1230 && h <= 656 && w > 1100);
     }
