@@ -66,7 +66,7 @@ def held():
     d=KEYS[0]
     for _ in range(2 if WARM else 1):
         push(d); r=dump() or dump()
-        if r is not None and re.search('Упорядочить|избранно',texts(r)): break
+        if r is not None and re.search('Упорядочить|избранно|Скрыть',texts(r)): break
     WARM=False
 WARM=False
 def push(d): sh(f'sendevent {d} 1 28 1; sendevent {d} 0 0 0; sleep 1.5; sendevent {d} 1 28 0; sendevent {d} 0 0 0'); time.sleep(3)
