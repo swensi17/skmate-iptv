@@ -139,7 +139,9 @@ internal fun StageCompanionStatus(state: tv.own.owntv.core.companion.CompanionSe
                 Column {
                     Text(stringResource(R.string.remote_lan_scan), style = body, color = text)
                     Text(stringResource(R.string.setup_open_url), style = body, color = muted, modifier = Modifier.padding(top = 12.mpx))
-                    state.urls.forEach { url -> Text(url, style = tv.own.owntv.ui.theme.stageText(20, 700), color = text) }
+                    state.urls.forEach { url ->
+                        Text(url, style = tv.own.owntv.ui.theme.stageText(20, 700), color = text)
+                    }
                     // Empty once somebody guessed at it: the QR goes on working.
                     if (state.pin.isNotEmpty()) {
                         val enter = stringResource(R.string.setup_enter_pin_browser)
