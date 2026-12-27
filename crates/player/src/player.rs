@@ -30,8 +30,8 @@ const COMMON: &[(&str, &str)] = &[
 ];
 /// Перемотка дольше этого показывает ожидание.
 const SLOW_SEEK: Duration = Duration::from_millis(400);
-/// Сервер принял подключение и молчит: `network-timeout` следит за этим не в каждой сборке mpv.
-const SILENCE: Duration = Duration::from_secs(10);
+/// Сервер принял подключение и молчит. Чуть раньше `network-timeout`: тот причины не называет, а curl его не слушает.
+const SILENCE: Duration = Duration::from_secs(9);
 /// Журнал mpv приходит после события об ошибке, а причина в нём.
 const LAST_WORDS: Duration = Duration::from_millis(60);
 /// Столько строк журнала mpv хранится и пишется на одно открытие.
