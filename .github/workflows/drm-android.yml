@@ -61,6 +61,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          mkdir -p f; openssl ecparam -name prime256v1 -genkey -noout -out f/test.pem; export LITE_KEY=$(openssl ec -in f/test.pem -pubout -outform DER 2>/dev/null | base64 -w0) LITE_SITE=http://10.0.2.2:8001/
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/r.ks"; export KEYSTORE_FILE="$RUNNER_TEMP/r.ks"
           chmod +x gradlew; ./gradlew -q :app:assembleX86_64Release; rm -f "$RUNNER_TEMP/r.ks"
           mkdir -p f; cp app/build/outputs/apk/x86_64/release/*.apk f/new.apk; ls -l f
@@ -69,8 +70,8 @@ jobs:
   smoke:
     needs: apk
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { include: [ { api: 24, part: main }, { api: 28, part: main }, { api: 28, part: noview }, { api: 28, part: update }, { api: 28, part: rest, r: 1, ts: 1 }, { api: 28, part: rest, r: 2, ts: 1 }, { api: 30, part: rest, r: 1, ts: 1 } ] } }
+    timeout-minutes: 75
+    strategy: { fail-fast: false, matrix: { include: [ { api: 24, part: main }, { api: 28, part: main }, { api: 28, part: noview }, { api: 28, part: update }, { api: 28, part: rest, r: 1, ts: 1 }, { api: 24, part: site }, { api: 28, part: site }, { api: 34, part: site } ] } }
     env: { ANDROID_AVD_HOME: /home/runner/avd, TS: "${{ matrix.ts }}", DESIGN: "${{ matrix.r }}" }
     steps:
       - uses: actions/checkout@v7

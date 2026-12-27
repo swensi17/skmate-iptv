@@ -127,6 +127,30 @@ elif [ $PART = leak ]; then
   echo "  выгрузок: $(adb logcat -d -s DrmDesign | grep -c 'put away')"; k 19; sleep 20; G "другой канал"
   for r in 1 2 3; do k 185; sleep 4; k 19 19 23; sleep 8; for i in 1 2 3; do popups; k 4; sleep 1; k 21 21; gear; sleep 3; dump | grep -qE 'Вид экрана' && break; k 4; sleep 2; done; for i in 1 2 3 4; do tap '^Вид экрана'; dump > u.txt; grep -qE '^Дизайн' u.txt && break; done; tap '^Дизайн'; sleep 1; tap '^Lite версия'; sleep 10; read_; grep -qE 'Список каналов|Меню канала|Все каналы.{1,4}120' u.txt && { k 23; sleep 6; }; G "смена $r"; shot "design-$r"; done
   adb logcat -d -v epoch | gzip > out/full.gz
+elif [ $PART = site ]; then
+  # Страница Lite с сайта: берётся, проверяется, ставится со следующего открытия, при сбое сразу встроенная
+  no(){ bad=$((bad+1)); echo "  FAIL $1"; }; yes(){ echo "  ok   $1"; }; D=/data/data/$P/no_backup/lite; LIST='Список каналов|Меню канала|Все каналы.{1,4}120'
+  L(){ adb logcat -d -s DrmDesign; }; has(){ for i in $(seq ${3:-1}); do L | grep -qE "$2" && { yes "$1"; return 0; }; sleep 1; done; no "$1 | $(L | tail -3 | cut -c1-200 | tr '\n' '|')"; return 1; }
+  go(){ adb shell am force-stop $P; sleep 1; [ -n "${1:-}" ] && adb shell "[ -f $D/state.json ] && sed 's/\"asked\":[0-9]*/\"asked\":0/' $D/state.json > /data/local/tmp/s && cat /data/local/tmp/s > $D/state.json"; adb logcat -c; : > site.txt; start; for i in $(seq 40); do L | grep -q 'up after\|own design' && break; sleep 1; done; L | grep -oE 'up after [0-9]+ ms' | tail -1; }
+  asked(){ for i in $(seq 110); do grep -q page.json site.txt && break; sleep 1; done; grep -q page.json site.txt && yes "сайт спрошен" || no "сайт не спрошен"; sleep 5; }
+  pub(){ node .github/t/page.mjs site f/test.pem "$@"; }; kept(){ adb shell cat $D/state.json 2>/dev/null; echo; adb shell ls -l $D; }
+  list_(){ popups; read_; grep -qE "$LIST" u.txt || k 23; seen_ "$1" "$LIST"; }
+  mkdir -p site; go; has "без сайта Lite открыт" 'up after' 5; echo "  ждём запрос без сети"; has "нет ответа: тихо" 'no answer from the site' 110; list_ offline
+  nohup node .github/t/site.mjs > /dev/null 2>&1 & sleep 1
+  pub 2 good; go ask; L | grep -q 'page 2 of the site$' && no "открыта рано"; [ -s site.txt ] && no "запрос во время открытия" || yes "при открытии сайт не спрашивается"; asked; has "страница 2 сохранена" 'page 2 of the site is kept' 10; cat site.txt; kept
+  go; has "страница 2 открыта" 'page 2 of the site$' 5; has "страница 2 готова" 'up after' 5; list_ page2; k 4; sleep 1; k 19; sleep 4; frames "страница 2"; adb logcat -d | grep -oE 'SKMATE (inline|net) [a-z]+' | sort | uniq -c
+  adb logcat -d | grep -q 'SKMATE inline shut' && yes "запреты страницы на месте: вставки" || no "вставка сработала"; adb logcat -d | grep -q 'SKMATE net shut' && yes "запреты страницы на месте: сеть" || no "сеть открыта"
+  echo "### скорость"; for r in 1 2 3 4 5 6; do echo "  с сайта $(go)"; done; adb shell mv $D $D.off; for r in 1 2 3 4 5 6; do echo "  встроенная $(go)"; done; adb shell am force-stop $P; adb shell rm -rf $D; adb shell mv $D.off $D
+  for v in "3 stranger" "4 bridge" "5 damaged" "1 good"; do set -- $v; pub $v; go ask; asked; L | grep -q 'is kept' && no "$v принята" || yes "$v не принята"; adb shell ls $D | tr -d '\r' | tr '\n' ' '; echo; done; set --
+  pub 6 good; : > cut; go ask; asked; has "обрыв: ошибка сети" 'no answer from the site' 10; adb shell cat $D/state.json | grep -q '"asked":0' && yes "после обрыва спросит снова" || no "обрыв засчитан за день"; rm -f cut
+  go; has "после обрыва прежняя страница 2" 'page 2 of the site$' 5
+  pub 7 throws; go ask; asked; has "7 сохранена" 'page 7 of the site is kept' 10; go; has "7 с ошибкой: отказ" 'page 7 of the site is given up' 15; has "7: встроенная готова" 'up after' 20; L; list_ after7; go; L | grep -q 'page 7' && no "7 вернулась" || yes "7 больше не берётся"
+  pub 7 good; go ask; asked; L | grep -q 'is kept' && no "7 взята снова" || yes "7 не взята снова"; pub 6 good; go ask; asked; L | grep -q 'is kept' && no "6 взята" || yes "номер не понижается"
+  pub 8 silent; go ask; asked; go; has "8 молчит: отказ" 'page 8 of the site is given up: not ready' 15; has "8: встроенная" 'up after' 20; L; list_ after8
+  pub 9 late; go ask; asked; go; has "9 открыта" 'up after' 5; k 23; has "9 упала позже: отказ" 'page 9 of the site is given up' 30; L; sleep 6; popups; k 23; seen_ after9 "$LIST"; L | grep -q "own design" && no "вышли из Lite" || yes "Lite на месте"
+  pub 10 good; go ask; asked; adb shell am force-stop $P; adb shell "echo zz >> $D/10.js"; go; has "10 испорчена на диске: отказ" 'page 10 of the site is given up: kept page is damaged' 10; has "10: встроенная" 'up after' 20
+  pub 11 good; go ask; asked; adb shell am force-stop $P; adb logcat -c; adb shell am start -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -p $P >/dev/null 2>&1; for i in $(seq 200); do L | grep -q 'page 11 of the site$' && break; done; L | grep -q 'up after' && echo "  11 успела открыться"; adb shell am force-stop $P; go; has "11 оборвана при открытии: отказ" 'page 11 of the site is given up: cut off' 5; has "11: встроенная" 'up after' 20; list_ after11
+  pub 12 good; go ask; asked; go; has "12 открыта после всех отказов" 'page 12 of the site$' 5; list_ page12; kept; cp site.txt out/; adb logcat -d -v epoch | gzip > out/full.gz
 elif [ $PART = noview ]; then
   read_; grep -qE 'Меню канала|Все каналы ·' u.txt && { bad=$((bad+1)); echo "  FAIL дизайн открылся без WebView"; }; seen_ back-to-skmate 'Ваши каналы|Настройки'; adb shell pidof $P >/dev/null || { bad=$((bad+1)); echo "  FAIL нет процесса"; }
   adb logcat -d | grep -q "back to the app's own design" && echo "  ok   запись о возврате" || { bad=$((bad+1)); echo "  FAIL нет записи о возврате"; }
