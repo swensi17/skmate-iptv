@@ -38,6 +38,7 @@ import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -74,8 +75,12 @@ internal fun TouchNavFrame(full: Boolean, content: @Composable () -> Unit) {
     // The buttons are for a finger, whatever size the viewer gave the interface itself.
     val real = Density(LocalConfiguration.current.densityDpi / DISPLAY_BASE_DPI)
     val beside = with(LocalDensity.current) { with(real) { StripWidth.toPx() }.toDp() }
+    val system = LocalInputModeManager.current
+    val mode = remember(system) { FocusUnderFinger(system) }
     Box(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxSize().padding(start = if (on && !full) beside else 0.dp).sideSwipe(full)) { content() }
+        Box(Modifier.fillMaxSize().padding(start = if (on && !full) beside else 0.dp).sideSwipe(full)) {
+            CompositionLocalProvider(LocalInputModeManager provides mode) { content() }
+        }
         CompositionLocalProvider(LocalDensity provides real) {
             when {
                 !on -> Unit

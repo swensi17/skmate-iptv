@@ -4,11 +4,12 @@ import android.app.Activity
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
-import android.view.ViewGroup
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
 import tv.own.owntv.device.Device
 
 /** What the shell does for the finger: the same things a remote reaches with its arrows. */
@@ -42,21 +43,14 @@ internal object TouchNav {
     private var asking = false
 
     /** Sees every touch before the screen does; true when the screen is not to get it. */
-    fun takes(event: MotionEvent, activity: Activity): Boolean {
+    fun takes(event: MotionEvent): Boolean {
         if (Device.mobile || !isFinger(event.source, event.getToolType(0))) return false
-        val up = event.actionMasked == MotionEvent.ACTION_UP
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             asking = Device.asksForTouch
             finger = true
             touches++
         }
-        // The TV screens move the focus themselves, and in touch mode every such move is refused: the menu asked for
-        // did not open, or stayed open. So the touch mode ends with the touch.
-        when {
-            !up -> Unit
-            asking -> Device.ask()
-            else -> (activity.currentFocus ?: activity.content())?.requestFocusFromTouch()
-        }
+        if (asking && event.actionMasked == MotionEvent.ACTION_UP) Device.ask()
         return asking
     }
 
@@ -73,8 +67,14 @@ internal object TouchNav {
             )
         }
     }
+}
 
-    private fun Activity.content() = findViewById<ViewGroup>(android.R.id.content)?.getChildAt(0)
+/**
+ * The TV screens open and close by moving the focus, and in touch mode every such move is refused: the menu asked for
+ * did not open, or stayed open. So under a finger they are told of arrows, and their focus stays where they put it.
+ */
+internal class FocusUnderFinger(private val real: InputModeManager) : InputModeManager by real {
+    override val inputMode: InputMode get() = if (TouchNav.finger) InputMode.Keyboard else real.inputMode
 }
 
 /** A finger on a touch panel; a mouse, and an air remote that plays one, is not. */

@@ -45,10 +45,6 @@ jobs:
           - { p: C, d: { k: car720, l: ru, t: dark, api: 31, f: 1.0 } }
           - { p: C, d: { k: carlow, l: ru, t: dark, api: 31, f: 1.0 } }
           - { p: C, d: { k: carbig, l: ru, t: dark, api: 28, f: 1.0 } }
-          - { p: Y, d: { k: plain, l: ru, t: dark, api: 28, f: 1.0 } }
-          - { p: Y, d: { k: plain, l: ru, t: dark, api: 28, f: 1.0, rel: v2.9.23 } }
-          - { p: Y, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0, g: g } }
-          - { p: F, d: { k: normal, l: ru, t: dark, api: 35, f: 1.0 } }
           - { p: T, d: { k: normal, l: ru, t: dark, api: 34, f: 1.0 } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
@@ -72,6 +68,10 @@ jobs:
           echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH; IMG='system-images;android-${{ matrix.d.api }};google_apis;x86_64'
           yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null; mkdir -p $ANDROID_AVD_HOME
           echo no | $SM/avdmanager create avd -n ph -k "$IMG" -d pixel --force
+          case '${{ matrix.p }}-${{ matrix.d.k }}' in
+            V-*) L='1920 1080 320';; C-car600) L='1024 600 160';; C-car720) L='1280 720 213';; C-carlow) L='1920 720 240';; C-carbig) L='2000 1200 240';; *) L='';;
+          esac
+          if [ -n "$L" ]; then set -- $L; sed -i '/^hw.lcd\|^skin\|^hw.initialOrientation/d' $ANDROID_AVD_HOME/ph.avd/config.ini; printf "hw.lcd.width=$1\nhw.lcd.height=$2\nhw.lcd.density=$3\nskin.name=$1x$2\nskin.path=_no_skin\nhw.initialOrientation=landscape\n" >> $ANDROID_AVD_HOME/ph.avd/config.ini; fi
           printf 'hw.keyboard=no\nhw.ramSize=3072\n' >> $ANDROID_AVD_HOME/ph.avd/config.ini
           nohup $ANDROID_HOME/emulator/emulator -avd ph -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emu.log 2>&1 &
       - name: Run

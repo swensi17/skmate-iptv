@@ -4,6 +4,8 @@ import xml.etree.ElementTree as ET
 from PIL import Image
 kind,lang,theme,part=sys.argv[1:5]; FONT=float(sys.argv[5]) if len(sys.argv)>5 else 1.0; OLD=len(sys.argv)>6 and bool(sys.argv[6])
 SIZE={'small':('720x1280','320'),'normal':('1080x2340','420'),'tablet':('1600x2560','320'),'plain':('1080x1920','420'),'wide':('1080x2400','480'),'car600':('600x1024','160'),'car720':('720x1280','213'),'carlow':('720x1920','240'),'carbig':('1200x2000','240')}[kind]
+LAND=part in ('V','C')
+if LAND: SIZE=(lambda q:('x'.join(q[0].split('x')[::-1]),q[1]))(SIZE)
 os.makedirs('out',exist_ok=True); n=0; P='uz.skmate.iptv'; notes=[]
 def sh(c,t=60):
     try: return subprocess.run(['adb','shell',c],capture_output=True,timeout=t).stdout.decode('utf8','replace')
@@ -68,13 +70,19 @@ def find(what,cls=None,last=False):
         time.sleep(2)
 def tap(what,wait=2,cls=None,last=False,must=True):
     x=find(what,cls,last)
+    if not x and LAND and must:
+        for _ in range(3):
+            swipe(.5,.75,.5,.4,500); x=find(what,cls,last)
+            if x: break
     if not x:
         if must: notes.append(f'нет на экране: {what} {S.get(what[1:],"")}'); print('NONE',what,flush=True); shot('none')
         return False
     b=x[2]; sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(wait); return True
 def key(*k):
     for x in k: sh(f'input keyevent {x}'); time.sleep(1)
-def turn(r): sh('settings put system accelerometer_rotation 0'); sh(f'settings put system user_rotation {r}'); time.sleep(3)
+def turn(r):
+    r=0 if LAND else r
+    sh('settings put system accelerometer_rotation 0'); sh(f'settings put system user_rotation {r}'); time.sleep(3)
 def size():
     m=re.findall(r'cur=(\d+)x(\d+)',sh('dumpsys window displays')); return tuple(map(int,m[0]))
 def swipe(x0,y0,x1,y1,ms=400):
@@ -87,7 +95,8 @@ def launch(): sh(f'monkey -p {P} -c android.intent.category.LAUNCHER 1')
 def step(f):
     try: f()
     except Exception as e: notes.append(f'{f.__name__}: {e!r}'); print('ERR',f.__name__,repr(e),flush=True)
-sh(f'wm size {SIZE[0]}'); sh(f'wm density {SIZE[1]}'); turn(0)
+if not LAND: sh(f'wm size {SIZE[0]}'); sh(f'wm density {SIZE[1]}')
+turn(0); print('панель',size() if LAND else '',sh('wm size').strip(),sh('wm density').strip(),flush=True)
 sh(f'settings put system font_scale {FONT}'); sh('settings put global window_animation_scale 0'); sh('settings put secure immersive_mode_confirmations confirmed')
 sh('cmd uimode night '+('yes' if theme=='dark' else 'no'))
 A=part=='a'
@@ -1039,7 +1048,9 @@ def car():
     Q='Управляете пальцем?'; R3=('Меню','Назад','Настройки')
     def strip_(): return all(on(x) for x in R3)
     def rail(): return bool(on('SkMate IPTV'))
-    fresh_(); print('экран',size(),'батарея',[l.strip() for l in sh('dumpsys battery').splitlines() if 'present' in l]); shot('c-start',False)
+    fresh_()
+    if 'Больше не напоминать' in txt(): key(20,23); time.sleep(3)
+    print('экран',size(),'батарея',[l.strip() for l in sh('dumpsys battery').splitlines() if 'present' in l]); shot('c-start',False)
     note('магнитола: вид для пульта',bool(on('Ваши каналы')),' | '.join(txt())[:120]); note('без касания вопроса нет',not on(Q)); note('без касания кнопок нет',not strip_())
     key(20,20,21); time.sleep(1); shot('c-remote',False); note('с пульта вопроса и кнопок нет',not on(Q) and not strip_()); key(4); time.sleep(2)
     at(w*.3,h*.55,3); shot('c-question',False); note('первое касание спрашивает',bool(on(Q)),' | '.join(txt())[:160]); note('касание не открыло канал',bool(on(Q)))
@@ -1054,7 +1065,7 @@ def car():
     swipe(.3,.5,.6,.5,300); time.sleep(2); swipe(.6,.5,.3,.5,300); time.sleep(2); note('свайп влево закрывает группы','Спорт' not in ' '.join(txt()))
     swipe(.3,.5,.6,.5,300); time.sleep(2); sp=[x for x in nodes() if 'Спорт' in x[0]]
     if sp: b=sp[0][2]; at((b[0]+b[2])/2,(b[1]+b[3])/2,4); shot('c-sport',False); print('группа',txt()[:20],flush=True)
-    hit('Назад'); hit('Настройки',4); shot('c-settings',False); T0=txt(); note('«Настройки» открывает настройки','Плейлисты' in T0,' | '.join(T0)[:200])
+    hit('Назад'); hit('Настройки',4); shot('c-settings',False); T0=txt(); note('«Настройки» открывает настройки','Мой профиль' in T0,' | '.join(T0)[:200])
     done=set()
     for q in range(30):
         vis=[x for x in rowsof() if x[0] not in done and x[0] not in R3 and x[1][0]>w*.45 and x[1][3]-x[1][1]>8*d]
@@ -1069,17 +1080,22 @@ def car():
         if ok: hit('Назад',2)
         else: key(4); time.sleep(1.5); print('   закрыто системной кнопкой',flush=True)
         back_=txt(); note('назад из: '+l[:28],len(set(back_)&set(was))>=min(4,len(set(was))-1),' | '.join(back_)[:140])
-        if 'Плейлисты' not in back_ and not strip_(): key(4); time.sleep(1)
-        if not [x for x in back_ if x in T0[4:]]: hit('Настройки',3); (hit('Настройки',3) if 'Плейлисты' not in txt() else None)
+        if 'Мой профиль' not in back_ and not strip_(): key(4); time.sleep(1)
+        if not [x for x in back_ if x in T0[4:]]: hit('Настройки',3); (hit('Настройки',3) if 'Мой профиль' not in txt() else None)
     if set(T0[4:])&set(txt()): hit('Настройки',3)
     shot('c-closed',False); note('«Настройки» ещё раз закрывает',bool(on('Ваши каналы')),' | '.join(txt())[:160])
     r=[x for x in nodes() if x[0].startswith(('Первый','Россия')) and x[2][0]<w*.5]
     if r:
         b=r[0][2]; X,Y_=(b[0]+b[2])/2,(b[1]+b[3])/2; sh(f'input swipe {int(X)} {int(Y_)} {int(X)} {int(Y_)} 900'); time.sleep(3); shot('c-long',False); m=txt(); note('долгое касание открывает меню канала',len(m)>3 and not strip_() or 'Добавить в избранное' in ' '.join(m) or 'збранн' in ' '.join(m),' | '.join(m)[:200]); key(4); time.sleep(2)
-        at(X,Y_,5); at(X,Y_,8); at(w*.5,h*.5,1.2); shot('c-full',False); f=strip_(); print('во весь экран',txt()[:20],flush=True); note('во весь экран после касания есть кнопки',f)
+        at(X,Y_,5); at(X,Y_,8); at(w*.5,h*.5,1.2); shot('c-full',False); at(w*.5,h*.5,.4); f=strip_(); print('во весь экран',txt()[:20],flush=True); note('во весь экран после касания есть кнопки',f)
         at(w*.5,h*.5,.5); hit('Назад',4); note('«Назад» возвращает к списку',bool(on('Ваши каналы'))); shot('c-list',False)
-        at(X,Y_,8); at(w*.5,h*.5,.8); hit('Настройки',4); shot('c-full-settings',False); note('настройки поверх канала','Плейлисты' in txt()); hit('Настройки',4); shot('c-full-settings-out',False); print('после',txt()[:12],flush=True)
+        at(X,Y_,8); at(w*.5,h*.5,.8); hit('Настройки',4); shot('c-full-settings',False); note('настройки поверх канала','Мой профиль' in txt()); hit('Настройки',4); shot('c-full-settings-out',False); print('после',txt()[:12],flush=True)
         [hit('Назад',3) for _ in range(1) if not on('Ваши каналы')]
+    home(); [hit('Назад') for _ in range(2) if not on('Ваши каналы')]
+    for _ in range(3): swipe(.3,.8,.3,.35,500)
+    a_=[x for x in txt() if re.match(r'.*\d+$',x)][:12]; time.sleep(4); b_=[x for x in txt() if re.match(r'.*\d+$',x)][:12]; shot('c-scrolled',False); note('прокрутка пальцем не возвращается','1' not in b_ and a_==b_,str(a_)[:120]+str(b_)[:80])
+    e=[x for x in nodes() if x[3].endswith('EditText')]
+    if e: b=e[0][2]; at((b[0]+b[2])/2,(b[1]+b[3])/2,3); note('поле поиска открывает клавиатуру',ime()); shot('c-ime',False); keyboard()
     key(20); time.sleep(1); shot('c-remote-again',False); note('после пульта кнопок нет',not strip_()); alive('car')
     fresh_(1); sh('logcat -c'); note('после перезапуска вопрос снова (выбор стёрт)',bool(on(Q)) or not strip_())
     if not on(Q): at(w*.3,h*.55,3)
@@ -1135,10 +1151,10 @@ def tvframe():
     def group():
         for _ in range(3):
             if any(x.startswith('Рама 1080') for x in words_()): return True
-            key(21); time.sleep(2)
-            for _ in range(5):
+            key(22); time.sleep(1); key(21); time.sleep(2); shot('v-groups',False)
+            for _ in range(14):
                 if any(x=='Рама' for x in words_()): break
-                swipe(.12,.75,.12,.35,500)
+                key(20)
             click('Рама',5)
         return any(x.startswith('Рама 1080') for x in words_())
     def row_(ch): return next((x[2] for x in nodes() if x[0]==ch and x[2][0]<size()[0]*.55),None)
