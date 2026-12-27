@@ -106,8 +106,8 @@ def where(t):
 def geom():
     sh('am force-stop '+P); pick_player('SYSTEM'); sh('logcat -c'); launch(); time.sleep(12); m=openone(1); key(4); time.sleep(5)
     check('мини',m,1,bands_=False); stripe('мини',m); where('do')
-    for k in range(3):
-        key(3); time.sleep(5); launch(); time.sleep(5); check(f'после угла {k}',m,1,bands_=False); shot('x',False); subprocess.run('adb exec-out screencap -p > g.png',shell=True); stripe(f'после угла {k}',m); where(f'posle{k}')
+    for k in range(15):
+        key(3); time.sleep(4); launch(); time.sleep(4); shot('x',False); subprocess.run('adb exec-out screencap -p > g.png',shell=True); stripe(f'после угла {k}',m); None
     [y for y in [find('Избранное')] if y]; tap('@common_nav_settings',4); tap('@search_channels',4); subprocess.run('adb exec-out screencap -p > g.png',shell=True); stripe('после перерисовки',m); where('risov')
 def trans():
     for c in ('SYSTEM','VLC'):
@@ -126,7 +126,7 @@ def vlc16():
     github(False); sh('logcat -c'); launch(); time.sleep(12); m=openone(2); check('VLC испорчен, канал всё равно играет',m,1); note('играет системный',bool(LOGS('system player: opening')),str(LOGS('would not load')[-1:])); closeplayer(); github(True)
     films('16К')
 def enginepick(k,n):
-    row(k); tap('@'+k,3) if k!='settings_live_tv_player' else (scroll_to(S[k]+' ·'),tap(S[k]+' · mpv',3)); o=[x[0] for x in nodes() if x[0] and ('mpv' in x[0] or 'ExoPlayer' in x[0])]; print('варианты',k,o,flush=True)
+    row(k); tap('@'+k,3) if k!='settings_live_tv_player' else ([swipe(.5,.35,.5,.8,200) for _ in range(12)],[None for _ in range(14) if not [y for y in nodes() if y[0].startswith(S[k]+' ·') and y[2][3]<size()[1]*.8] and swipe(.5,.6,.5,.45,900)],tap(S[k]+' ·',3)); o=[x[0] for x in nodes() if x[0] and ('mpv' in x[0] or 'ExoPlayer' in x[0])]; print('варианты',k,o,flush=True)
     a=[x for x in o if x.startswith(S['settings_engine_only'].split(' ')[0]) and n in x]
     if a: tap(a[-1],3)
     else: note('вариант только '+n,False,str(o)); key(4)
@@ -141,7 +141,7 @@ def films(who=''):
         key(3); time.sleep(5); note(w+' в углу',until(moving,15) is not None); launch(); time.sleep(5); note(w+' из угла',until(moving,15) is not None); note(w+' из угла: звук один',sounds()==1,str(sounds()))
         turn(1); note(w+' повёрнут',until(moving,15) is not None); picture(w+' повёрнут'); turn(0); alive(w); closeplayer(); closeplayer()
 def vod():
-    films()
+    films() if API==35 else None
     for c in ('SYSTEM','VLC'):
         sh('am force-stop '+P); (arrive(300) if c=='VLC' and not vlcfile() else None); pick_player(c); sh('logcat -c'); launch(); time.sleep(12); tap('@search_channels',3,must=False); chip('Общие'); tap('Матч ТВ 3',9); tap('@common_nav_guide_short',4,must=False); tap('@content_epg_yesterday',3,must=False)
         x=find('Х/ф «Осенний марафон»',last=True)

@@ -7,6 +7,9 @@ class H(http.server.BaseHTTPRequestHandler):
     def log_message(s,*a): pass
     def do_HEAD(s): log('HEAD',s.path); s.send_response(200); s.send_header('Content-Type','video/mp2t'); s.end_headers()
     def do_GET(s):
+        # Закрытое соединение старый поток замечает на сотые доли секунды позже: это не второе подключение.
+        z=time.time()
+        while live and time.time()-z<.15: time.sleep(.01)
         with L:
             num[0]+=1; n=num[0]; busy=dict(live)
             if not busy: live[n]=s.path

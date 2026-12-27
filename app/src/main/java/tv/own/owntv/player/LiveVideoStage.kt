@@ -123,7 +123,8 @@ internal fun LiveVideoWindow(stage: LiveVideoStageState, modifier: Modifier, kee
  * Lays the surface under the top window. The window is looked up before every frame drawn, as SurfaceView does for
  * itself: a menu pushing the screen aside or a sheet shrinking the picture moves it with no new layout. Compose may lay
  * the window out while that very frame is being drawn, after the look: with nothing else to draw the picture stayed in
- * its old place and size, so a window that moved asks for one frame more.
+ * its old place and size, so a window that moved asks for one frame more. Asked of the whole window: Compose drops what
+ * a view inside it asks for, and without a frame drawn the system keeps the surface scaled as it was.
  */
 private class StageSurface(
     context: Context,
@@ -161,13 +162,14 @@ private class StageSurface(
     }
 
     private fun askFrame() {
-        if (stage.placeOfTop(now) && now != place) postInvalidateOnAnimation()
+        if (stage.placeOfTop(now) && now != place) rootView.postInvalidateOnAnimation()
     }
 
     override fun onPreDraw(): Boolean {
         if (stage.placeOfTop(now) && now != place) {
             place.set(now)
             putVideo()
+            rootView.invalidate()
         }
         return true
     }
