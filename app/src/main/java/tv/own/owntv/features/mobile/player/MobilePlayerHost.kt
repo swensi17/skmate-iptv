@@ -83,14 +83,12 @@ internal fun MobilePlayerHost(playback: MobilePlayback, stand: Stand, miniSlot: 
         val insets = WindowInsets.safeDrawing.asPaddingValues()
         val place = placeOf(layout, maxWidth, maxHeight, insets, miniSlot)
         FeedState(playback, state, layout == PlayerLayout.FULL)
-        val turn = playback.expanded && !mini && !playback.docks && Device.kind == DeviceKind.PHONE
+        val turn = !mini && playback.turnsPhone()
         FullScreenEffect(full = layout == PlayerLayout.FULL && !pip, turn = turn, screen)
         HeldSidewaysEffect(watch = turn) { playback.expanded = false }
         PullEffect(state, layout)
         val pulled = Modifier.fadesWithPull(state, layout)
-        if (!layout.small) {
-            Box(Modifier.fillMaxSize().then(pulled).background(if (layout == PlayerLayout.FULL) Color.Black else LocalStagePalette.current.page).swallowTouches())
-        }
+        if (!layout.small) Backdrop(layout, pulled)
         // Placed by hand and never mirrored: the slot's place is already the one on the glass.
         Box(Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset(place.x, place.y).absoluteOffset { IntOffset(0, state.pull.roundToInt()) }.size(place.width, place.height)) {
             PlayerPicture(playback, compact = layout == PlayerLayout.MINI, large = layout == PlayerLayout.FULL && !pip, Modifier.fillMaxSize())
@@ -108,13 +106,28 @@ internal fun MobilePlayerHost(playback: MobilePlayback, stand: Stand, miniSlot: 
                 Box(Modifier.graphicsLayer { translationY = state.pull }) { PlayerControls(playback, state, back) { toggleFull(playback, layout) } }
             }
         }
-        CompositionLocalProvider(LocalStagePalette provides StagePalette.Dark) {
-            if (layout == PlayerLayout.FULL && state.channels && playback.live) {
-                PlayerChannelPanel(playback, playback::programmeOf) { state.channels = false }
-            }
-        }
+        ChannelsOver(playback, state, layout)
         PlayerSheets(playback, state)
         TimeshiftOffer(playback)
+    }
+}
+
+/** The whole screen lies sideways on a phone; a tablet stays as it is held. */
+private fun MobilePlayback.turnsPhone(): Boolean = expanded && !docks && Device.kind == DeviceKind.PHONE
+
+/** What the picture stands on: the app under it is neither seen nor touched. */
+@Composable
+private fun Backdrop(layout: PlayerLayout, modifier: Modifier) {
+    val fill = if (layout == PlayerLayout.FULL) Color.Black else LocalStagePalette.current.page
+    Box(Modifier.fillMaxSize().then(modifier).background(fill).swallowTouches())
+}
+
+/** The channels over the whole screen. */
+@Composable
+private fun ChannelsOver(playback: MobilePlayback, state: PlayerState, layout: PlayerLayout) {
+    if (layout != PlayerLayout.FULL || !state.channels || !playback.live) return
+    CompositionLocalProvider(LocalStagePalette provides StagePalette.Dark) {
+        PlayerChannelPanel(playback, playback::programmeOf) { state.channels = false }
     }
 }
 
