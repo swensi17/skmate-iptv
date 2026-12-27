@@ -98,6 +98,17 @@ def call(who,m):
     sh('am start -n com.android.settings/.Settings'); time.sleep(3); emu('gsm cancel 5551234'); time.sleep(3); launch(); time.sleep(4)
     if not front(): launch(); time.sleep(5)
     z=until(moving,25); o=since(m); note(who+' после звонка играет',z is not None,f'{z} с, подключений {o}'); note(who+' после звонка: отказов нет',o[1]==0,str(o)); note(who+' после звонка: звук один',sounds()==1,str(sounds())); return mark()
+def where(t):
+    v=sh('dumpsys activity top'); L=[l.strip()[:170] for l in v.splitlines() if re.search(r'StageSurface|SurfaceView|AndroidComposeView|DecorView',l)]; print('ВИД',t,*L,sep='\n   ',flush=True)
+    q=sh('dumpsys SurfaceFlinger'); open(f'out/sf-{t}.txt','w').write(q); open(f'out/top-{t}.txt','w').write(v)
+    for l in q.splitlines():
+        if 'SurfaceView' in l or 'RequestedLayerState' in l and P in l: print('   СЛОЙ',l.strip()[:260],flush=True)
+def geom():
+    sh('am force-stop '+P); pick_player('SYSTEM'); sh('logcat -c'); launch(); time.sleep(12); m=openone(1); key(4); time.sleep(5)
+    check('мини',m,1,bands_=False); stripe('мини',m); where('do')
+    for k in range(3):
+        key(3); time.sleep(5); launch(); time.sleep(5); check(f'после угла {k}',m,1,bands_=False); shot('x',False); subprocess.run('adb exec-out screencap -p > g.png',shell=True); stripe(f'после угла {k}',m); where(f'posle{k}')
+    [y for y in [find('Избранное')] if y]; tap('@common_nav_settings',4); tap('@search_channels',4); subprocess.run('adb exec-out screencap -p > g.png',shell=True); stripe('после перерисовки',m); where('risov')
 def trans():
     for c in ('SYSTEM','VLC'):
         sh('am force-stop '+P); time.sleep(2)
@@ -154,7 +165,7 @@ def mem():
         if i%10==9: print('ПАМЯТЬ после',i+1,'переключений',memory(),'играет',until(moving,15),'подключений',since(m),flush=True)
     b=memory(); time.sleep(60); d=memory(); print('ИТОГ память',a,b,d,flush=True); note('после 50 переключений память не выросла',d.get('TOTAL PSS',0)-a.get('TOTAL PSS',0)<40000,str((a,d))); note('процесс тот же после переключений',sh('pidof '+P).strip()==pid); note('отказов при переключении нет',since(m)[1]==0,str(since(m)))
 sh('logcat -G 16M'); step(first)
-for f in {'T':(trans,),'K':(vlc16,),'F':(vod,),'R':(mem,)}[part]: step(f); alive(f.__name__)
+for f in {'T':(trans,),'K':(vlc16,),'F':(vod,),'R':(mem,),'S':(geom,)}[part]: step(f); alive(f.__name__)
 crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); open('out/crash.txt','w').write(crash)
 log=subprocess.run(['adb','logcat','-d'],capture_output=True).stdout.decode('utf8','replace'); open('out/log.txt','w').write('\n'.join([l for l in log.splitlines() if re.search('AndroidRuntime|ANR in|FATAL|OwnTV|skmate|libvlc|VLC|page size|16 ?KB|AudioTrack',l)][-9000:]))
 if P in crash: notes.append('падение: '+crash[:1500])
