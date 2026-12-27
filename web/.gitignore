@@ -8,3 +8,4 @@ dist-types/
 release/
 # Vite's temporary copies of its config while it starts
 *.timestamp-*.mjs
+release-proba/

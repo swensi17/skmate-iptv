@@ -1,0 +1,7 @@
+{
+  "id": "uz.skmate.iptv.service",
+  "description": "SkMate IPTV: the page a phone opens over the home Wi-Fi",
+  "services": [
+    { "name": "uz.skmate.iptv.service", "description": "Open only while the QR code is on the screen" }
+  ]
+}

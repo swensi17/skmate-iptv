@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { keepsPackage, packageMark } from "./packageMark.mjs";
@@ -28,6 +28,15 @@ describe("what the Homebrew Channel offers", () => {
       put(name, text);
       expect(packageMark(dir), name).not.toBe(was);
     }
+  });
+  it("a service, and a change in it, change it: only an install brings the service", () => {
+    const service = join(dir, "service"), was = packageMark(dir, service);
+    mkdirSync(service);
+    put("service/server.js", "one");
+    const one = packageMark(dir, service);
+    put("service/server.js", "two");
+    expect(new Set([was, one, packageMark(dir, service)]).size).toBe(3);
+    expect(was).toBe(packageMark(dir));
   });
   it("the package offered stays only when it is the same and really there", () => {
     const last = { version: "2.9.17", mark: "m" };

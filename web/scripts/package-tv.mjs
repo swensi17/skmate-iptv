@@ -2,7 +2,8 @@
 //   SkMate-IPTV-web-vX.Y.Z.zip      the app for any web server (GitHub Pages, a NAS, a hosted TV app)
 //   SkMate-IPTV-tizen-vX.Y.Z.wgt    Samsung Tizen widget, unsigned: sign it with your own Samsung
 //                                   certificate (Tizen Studio) before it installs on a TV
-//   webos/                          the webOS app folder; `ares-package --no-minify web/release/webos` turns it into an .ipk
+//   webos/ and webos-service/       the webOS app and its service (the page a phone opens over the home Wi-Fi); both go into the
+//                                   .ipk: `ares-package --no-minify web/release/webos web/release/webos-service`
 //                                   (--no-minify: the packer would otherwise rewrite the built code)
 // The version comes from apps/tv/package.json and is written into config.xml and appinfo.json here,
 // so the three never disagree. Source maps, tests and dev files never get in: only dist and the icons.
@@ -12,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import { zipSync } from "fflate";
 import { createHash, createPrivateKey, sign } from "node:crypto";
 import { homedir } from "node:os";
+import { lanPage } from "../apps/tv/platform/lan/page.mjs";
 
 const web = fileURLToPath(new URL("..", import.meta.url));
 const app = join(web, "apps/tv");
@@ -164,4 +166,10 @@ cpSync(join(platform, "icon.png"), join(webos, "icon.png"));
 cpSync(join(platform, "icon-large.png"), join(webos, "icon-large.png"));
 cpSync(join(platform, "splash.png"), join(webos, "splash.png"));
 
-console.log(`packed v${version} into ${relative(process.cwd(), out) || out}`);
+// The service beside the app. Without it in the .ipk the app still works: its QR then goes through the internet.
+const service = join(out, "webos-service");
+mkdirSync(service, { recursive: true });
+for (const name of ["main.js", "server.js", "package.json", "services.json"]) cpSync(join(platform, "webos/service", name), join(service, name));
+writeFileSync(join(service, "page.html"), lanPage());
+
+console.log(`packed v${version} into ${relative(process.cwd(), out) || out}\nLG: ares-package --no-minify release/webos release/webos-service -o release`);
