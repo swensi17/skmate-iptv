@@ -156,6 +156,8 @@ fun StageSearchField(
                 BasicTextField(
                     value = query,
                     onValueChange = onQueryChange,
+                    // Closed, it takes no finger: a tap on its text goes to the row, which opens it.
+                    enabled = editing,
                     modifier = Modifier
                         .fillMaxWidth()
                         .bringIntoViewRequester(bringIntoView)

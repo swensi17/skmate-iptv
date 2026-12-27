@@ -77,10 +77,14 @@ open class MainActivity : ComponentActivity() {
     /** The DRM design reads the remote itself while it is on the screen: a key is its own, whatever holds the focus. */
     internal var keyDoor: ((android.view.KeyEvent) -> Boolean)? = null
 
+    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean =
+        tv.own.owntv.features.touch.TouchNav.takes(event) || super.dispatchTouchEvent(event)
+
     /** Esc on a keyboard and Exit on a remote are Back (see [exitAsBack]). */
     @Suppress("RestrictedApi") // androidx.core marks the override restricted; the app is not in that library group
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
         if (event.action == android.view.KeyEvent.ACTION_DOWN) sleepReceiver.onKey()
+        tv.own.owntv.features.touch.TouchNav.onKey(event)
         // Back held down (about a second of key repeats) closes the app outright, in every layout; onStop then
         // stops every engine, so nothing plays on behind the launcher. The Lite version opens its settings then,
         // and is closed by a much longer hold.
@@ -273,8 +277,13 @@ open class MainActivity : ComponentActivity() {
      */
     override fun attachBaseContext(newBase: android.content.Context) {
         val tag = tv.own.owntv.core.i18n.LocaleStore.from(newBase).readBlocking()
-        super.attachBaseContext(tv.own.owntv.core.i18n.AppLocale.wrap(newBase, tag))
+        super.attachBaseContext(tv.own.owntv.core.i18n.AppLocale.wrapOwner(newBase, tag, language))
     }
+
+    private val language = tv.own.owntv.core.i18n.OwnerLanguage()
+    override fun getResources(): android.content.res.Resources = language.resources(super.getResources())
+    override fun getTheme(): android.content.res.Resources.Theme = language.theme { super.getTheme() }
+    override fun setTheme(resid: Int) = language.theme { super.setTheme(resid) }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -688,6 +697,7 @@ open class MainActivity : ComponentActivity() {
                     tv.own.owntv.core.i18n.LocalizedContent(localeStore) {
                     // The terms of use come first, once: nothing else is composed (nothing plays behind them)
                     // until they are accepted; declining closes the app. Blank for the moment the answer is read.
+                    tv.own.owntv.features.touch.TouchQuestion()
                     val termsAccepted by viewModel.termsAccepted.collectAsStateWithLifecycle()
                     if (termsAccepted != true) {
                         if (termsAccepted == false && mobile) {
@@ -797,6 +807,8 @@ open class MainActivity : ComponentActivity() {
                                 modifier = Modifier.fillMaxSize(),
                             )
                             shellReady -> tv.own.owntv.features.sdui.SduiHostBox("shell", mapOf("profile.name" to profileName), null, Modifier.fillMaxSize()) {
+                            val full = viewModel.playerMode.value == tv.own.owntv.features.shell.PlayerMode.FULLSCREEN
+                            tv.own.owntv.features.touch.TouchNavFrame(full) {
                             OwnTVShell(
                                 selectedSection = selectedSection,
                                 visibleSections = visibleSections,
@@ -833,6 +845,7 @@ open class MainActivity : ComponentActivity() {
                                 },
                                 modifier = Modifier.fillMaxSize(),
                             )
+                            }
                             }
                             // No unexpected combination of asynchronous state may fall through to
                             // the shell. The known loading/onboarding/gate cases are above; a blank

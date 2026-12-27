@@ -375,10 +375,10 @@ fun PlayerHud(
     val reportContext = androidx.compose.ui.platform.LocalContext.current
     var wakeTick by remember { mutableIntStateOf(0) }
     val forceShow = error != null || dialog != HudDialog.NONE
-    // First Back hides the controls (instead of leaving the channel); with the controls already hidden
-    // this handler is disabled, so Back falls through to the shell, which exits the player. Also disabled
-    // while an error/dialog is up (a dialog handles its own Back; an error should exit).
-    BackHandler(enabled = controlsVisible && !forceShow) { controlsVisible = false }
+    // First Back hides the controls, the next one leaves the channel. Not while an error/dialog is up, and not
+    // under a finger: every tap brings the info up, so Back would only ever hide it.
+    val backHides = controlsVisible && !forceShow && !tv.own.owntv.features.touch.TouchNav.finger
+    BackHandler(enabled = backHides) { controlsVisible = false }
     // Back from the tiles steps back to the info, the way ▲ does.
     // Back from the row under the info puts everything away at once, not one step at a time.
     BackHandler(enabled = tvActions && !forceShow) { tvActions = false; controlsVisible = false }

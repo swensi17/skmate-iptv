@@ -110,7 +110,7 @@ fun StageSidePanel(
                         .fillMaxHeight()
                         .background(if (tv.own.owntv.ui.theme.LocalStagePalette.current.isLight) Color.White else PanelFill)
                         .pointerInput(Unit) { detectTapGestures { } }
-                        .padding(vertical = 48.mpx),
+                        .padding(top = 48.mpx, bottom = ListFoot),
                 ) {
                     // As the settings sheet: rows from edge to edge with its focus bar, text and title on one line.
                     sidePanelHeader(title, subtitle)
@@ -145,7 +145,7 @@ private const val PanelMs = 240
 
 /** Where text starts in a side panel, title and rows alike: the settings sheet's inset. */
 const val SIDE_PANEL_INSET = 30
-private val PanelFill get() = tv.own.owntv.ui.theme.OledTheme.fill(Color(0xFF1E2228))
+private val PanelFill get() = tv.own.owntv.ui.theme.DarkGround.fill(Color(0xFF1E2228))
 private val PanelScrim = Color(0x8C000000)
 
 /**

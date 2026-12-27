@@ -1,7 +1,7 @@
 package tv.own.owntv.core.companion
 
 /**
- * What the companion HTTP server is currently serving:
+ * What this device is currently serving to another one:
  *  - [ADD_SOURCE] — the mobile add-source form (Xtream / M3U / Stalker), the original Remote flow;
  *  - [BACKUP_RESTORE] — an upload page the remote device uses to send an OwnTV backup JSON to the TV;
  *  - [BACKUP_DOWNLOAD] — a download page the remote device uses to fetch a backup the TV just exported;
@@ -14,9 +14,8 @@ package tv.own.owntv.core.companion
  *    two devices can identify each other and remember the pairing.
  *
  * "Remote device" is any browser on the same Wi-Fi — a phone, a tablet or a desktop with the URL
- * typed in — which is why nothing here is named after a phone.
- *
- * One server, one PIN gate; the mode only changes which page is served and which endpoint is accepted.
+ * typed in — which is why nothing here is named after a phone. [LOCAL_SYNC] is served by
+ * [CompanionHttpServer], the rest by [LanServer].
  */
 enum class CompanionMode { ADD_SOURCE, BACKUP_RESTORE, BACKUP_DOWNLOAD, IMAGE_UPLOAD, TMDB_CONFIG, OPEN_SUBTITLES_CONFIG, LOCAL_SYNC }
 

@@ -554,11 +554,11 @@
     <string name="settings_guide_synced">টিভি নির্দেশিকা সিঙ্ক হয়েছে</string>
     <string name="settings_guide_sync_failed">টিভি নির্দেশিকা সিঙ্ক করা যায়নি</string>
     <string name="settings_restore_remote_title">অন্য ডিভাইস থেকে পুনরুদ্ধার করুন</string>
-    <string name="settings_restore_remote_description">একই ওয়াই-ফাইয়ের ব্রাউজারযুক্ত যেকোনো ডিভাইসে — ফোন, কম্পিউটার বা অন্য টিভি — QR স্ক্যান করুন (বা URL খুলুন), এই PIN দিন, আপনার SkMate IPTV ব্যাকআপ ফাইল বেছে পাঠান। তারপর কী ফেরাবেন তা এখানে বাছুন।</string>
+    <string name="settings_restore_remote_description">একই ওয়াই-ফাইয়ের ব্রাউজারযুক্ত যেকোনো ডিভাইসে — ফোন, কম্পিউটার বা অন্য টিভি — QR স্ক্যান করুন (বা URL খুলে PIN দিন), আপনার SkMate IPTV ব্যাকআপ ফাইল বেছে পাঠান। তারপর কী ফেরাবেন তা এখানে বাছুন।</string>
     <string name="settings_try_again">আবার চেষ্টা করুন</string>
     <string name="settings_new_pin">নতুন PIN দিয়ে আবার শুরু করুন</string>
     <string name="settings_download_remote_title">অন্য ডিভাইসে ডাউনলোড করুন</string>
-    <string name="settings_download_remote_description">একই ওয়াই-ফাইয়ের ব্রাউজারযুক্ত যেকোনো ডিভাইসে — ফোন, কম্পিউটার বা অন্য টিভি — QR স্ক্যান করুন (বা URL খুলুন), এই PIN দিন এবং ব্যাকআপ ফাইলটি নিরাপদে রাখতে ডাউনলোড করুন।</string>
+    <string name="settings_download_remote_description">একই ওয়াই-ফাইয়ের ব্রাউজারযুক্ত যেকোনো ডিভাইসে — ফোন, কম্পিউটার বা অন্য টিভি — QR স্ক্যান করুন (বা URL খুলে PIN দিন) এবং ব্যাকআপ ফাইলটি নিরাপদে রাখতে ডাউনলোড করুন।</string>
     <string name="settings_preparing_backup">ব্যাকআপ প্রস্তুত করা হচ্ছে…</string>
     <string name="settings_ui_zoom_range">পুরো ইন্টারফেসের আকার পরিবর্তন করুন (<xliff:g id="min">%1$d</xliff:g>%%–<xliff:g id="max">%2$d</xliff:g>%%)।</string>
     <string name="settings_low_zoom_warning_title">⚠️ কম জুমের সতর্কতা</string>

@@ -5,7 +5,7 @@
     <string name="setup_from_device">Local</string>
     <string name="setup_from_phone">Remoto</string>
     <string name="setup_send_from_phone">Enviar a partir de outro dispositivo</string>
-    <string name="setup_phone_background_description">Em qualquer dispositivo com navegador na mesma rede Wi-Fi — telemóvel, computador ou outra TV —, leia o QR (ou abra o URL), introduza este PIN e envie uma fotografia. Passa logo a ser o fundo.</string>
+    <string name="setup_phone_background_description">Em qualquer dispositivo com navegador na mesma rede Wi-Fi — telemóvel, computador ou outra TV —, leia o QR (ou abra o URL e introduza o PIN) e envie uma fotografia. Passa logo a ser o fundo.</string>
     <string name="setup_opening_server">A abrir o servidor…</string>
     <string name="setup_enter_pin_browser">Introduza este PIN no navegador</string>
     <string name="setup_open_url">Ou abra este URL</string>
@@ -277,4 +277,17 @@
     <string name="setup_add_guide_line">Uma instalação nova ainda não tem guia</string>
     <string name="sync_error_rate_limited">Demasiados pedidos a este servidor. Ele pede para tentar mais tarde.</string>
     <string name="setup_error_secure">A ligação segura ao servidor falhou. Verifique a data e a hora deste aparelho</string>
+    <string name="remote_lan_scan">Ligue o telemóvel ao mesmo Wi-Fi deste dispositivo e leia o código. Não é preciso internet.</string>
+    <string name="remote_lan_by_hand">Sem câmara? Abra <xliff:g id="address">%1$s</xliff:g> e introduza o PIN <xliff:g id="pin">%2$s</xliff:g></string>
+    <string name="remote_lan_expired">O código expirou. Peça um novo.</string>
+    <string name="remote_other_network">Telemóvel noutra rede</string>
+    <string name="remote_same_network">Telemóvel na mesma rede</string>
+    <string name="remote_no_service">O serviço SkMate não responde. Ligue o telemóvel ao mesmo Wi-Fi deste dispositivo ou adicione a lista à mão.</string>
+    <string name="remote_no_home_network">Este dispositivo não está numa rede Wi-Fi ou por cabo acessível a um telemóvel</string>
+    <string name="companion_phone_unreachable">Não foi possível chegar à TV. O telemóvel tem de estar no mesmo Wi-Fi da TV, não numa rede de convidados. Se o telemóvel usa uma VPN, desligue-a.</string>
+    <string name="companion_window_over">A janela na TV foi fechada ou o código mudou. Leia de novo o código na TV.</string>
+    <string name="companion_pin_blocked">Demasiados PIN errados. Leia o código QR ou peça um novo código na TV.</string>
+    <string name="companion_open_by_pin">Uma página aberta com o PIN está menos protegida do que com o código QR. Envie dados apenas na sua rede doméstica.</string>
+    <string name="companion_file_too_large">O ficheiro é demasiado grande.</string>
+    <string name="companion_saved_source_next">Verifique os dados na TV e inicie a importação com o comando.</string>
 </resources>

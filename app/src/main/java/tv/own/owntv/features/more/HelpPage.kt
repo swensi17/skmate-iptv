@@ -58,6 +58,7 @@ import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.stage.PartText as Text
 import tv.own.owntv.ui.stage.listScroll
+import tv.own.owntv.ui.stage.rememberListEnd
 import tv.own.owntv.ui.stage.solidCard
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
@@ -152,7 +153,8 @@ private val HelpTopics = listOf(
 internal fun helpPage(entry: FocusRequester) {
     var open by remember { mutableStateOf<HelpItem?>(null) }
     val requesters = remember { HelpTopics.flatMap { it.items }.associateWith { FocusRequester() } }
-    Column(Modifier.fillMaxSize().focusGroup().listScroll(rememberScrollState()).padding(bottom = BOTTOM.mpx)) {
+    val end = rememberListEnd()
+    Column(Modifier.fillMaxSize().focusGroup().listScroll(rememberScrollState(), end), verticalArrangement = end) {
         val collator = remember { java.text.Collator.getInstance() }
         HelpTopics.forEachIndexed { t, topic ->
             topicTitle(stringResource(topic.label), first = t == 0)
@@ -452,7 +454,6 @@ private class HelpAnswer(val lines: List<Line>, val path: List<String>, val keys
     }
 }
 
-private const val BOTTOM = 40
 private const val SEMI = 600
 private const val POINT_INSET = 6
 private const val ANSWER_TEXT = 26

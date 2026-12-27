@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="272" height="170" viewBox="-16 0 272 170" role="img" aria-label="Windows, скоро">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3A74B8"/>
+      <stop offset="1" stop-color="#24508A"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="170" rx="36" fill="url(#bg)"/>
+  <g fill="#FFFFFF"><path d="M78 22h40v40H78zM122 22h40v40h-40zM78 66h40v40H78zM122 66h40v40h-40z"/></g>
+  <text x="120" y="134" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="32" font-weight="700" fill="#FFFFFF">Windows</text>
+  <text x="120" y="158" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="19" font-weight="600" fill="#FFFFFF" fill-opacity=".85">beta soon</text>
+</svg>

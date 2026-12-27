@@ -5,13 +5,14 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import tv.own.owntv.core.theme.ThemeColours
 
 /**
  * Design tokens of the Stage design.
@@ -118,6 +119,23 @@ data class StagePalette(
         val Oled by lazy {
             Dark.copy(page = Color.Black, glassTint = Color.Black, glassOff = Color.Black, wash = Color.Black)
         }
+
+        /** The dark theme on a coloured theme's ground, in its own two text colours. */
+        fun coloured(theme: ThemeColours): StagePalette {
+            val ground = Color(theme.ground)
+            val ink = Color(theme.ink)
+            val sub = Color(theme.sub)
+            val panel = DarkGround.shifted(Dark.glassOff, ground)
+            return Dark.copy(
+                text = ink, itemText = lerp(ink, sub, SOFTER), menuItemText = lerp(ink, sub, SOFTER),
+                tagText = lerp(ink, sub, SOFTER), body = lerp(ink, sub, SOFTER), navText = lerp(ink, sub, SOFTER),
+                muted = sub, dim = lerp(ground, sub, DIMMER), fxText = ink, fxLine = lerp(ink, sub, SOFTER),
+                page = ground, glassTint = panel, glassOff = panel, wash = ground,
+            )
+        }
+
+        private const val SOFTER = 0.35f
+        private const val DIMMER = 0.7f
 
         /** SkMate's light theme: the Family palette, cream paper and warm ink, flat, almost no shadow. */
         val Light = StagePalette(
@@ -295,7 +313,16 @@ internal val SkMateBlue = Color(0xFF0086FC)
 val liveAccent: Color
     @Composable
     @ReadOnlyComposable
-    get() = OwnTVTheme.colors.primary.let { if (it.isGrey()) SkMateBlue else it }
+    get() = LocalLiveAccent.current ?: OwnTVTheme.colors.primary.liveColour()
+
+/** An accent as the live colour: a grey has none of its own, so the brand blue stands in for it. */
+internal fun Color.liveColour(): Color = if (isGrey()) SkMateBlue else this
+
+/** The settings sheet's and the player lists' accent: the live colour, with the ink that reads on it. */
+internal val sheetAccent: StageAccent
+    @Composable
+    @ReadOnlyComposable
+    get() = liveAccent.let { StageAccent(it, it.plateInk(), Color.White) }
 
 /** The default ink accent is black or white by theme: a grey, no colour of its own. */
 fun Color.isGrey(): Boolean = maxOf(red, green, blue) - minOf(red, green, blue) < GREY_CHROMA

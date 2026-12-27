@@ -131,11 +131,12 @@ class CompanionHttpServerTest {
         assertNull(protocol.parsePayload("application/json", """{"type":"m3u","playlistFile":"  "}""", SourceType.M3U))
     }
 
-    /** A playlist is far larger than a form field, so `/m3u` must get the upload-sized body limit. */
+    /** The page of [LanServer] sends the file beside the fields, not in them. */
     @Test
-    fun `the m3u endpoint accepts an upload-sized body`() {
-        assertEquals(CompanionHttpProtocol.UPLOAD_BODY_LIMIT, protocol.maxBodyBytes("/m3u"))
-        assertEquals(CompanionHttpProtocol.FORM_BODY_LIMIT, protocol.maxBodyBytes("/xtream"))
+    fun `a file beside the fields is enough for m3u`() {
+        val body = """{"kind":"m3u","name":"P","fileName":"a.m3u"}"""
+        assertNull(protocol.parsePayload("application/json", body, SourceType.M3U))
+        assertEquals("a.m3u", protocol.parsePayload("application/json", body, SourceType.M3U, withFile = true)!!.playlistFileName)
     }
 
     // ---- Stalker ----
@@ -184,7 +185,6 @@ class CompanionHttpServerTest {
     @Test
     fun `uploads get the large cap and forms the small one`() {
         assertEquals(CompanionHttpProtocol.UPLOAD_BODY_LIMIT, protocol.maxBodyBytes("/backup"))
-        assertEquals(CompanionHttpProtocol.UPLOAD_BODY_LIMIT, protocol.maxBodyBytes("/background"))
         assertEquals(CompanionHttpProtocol.FORM_BODY_LIMIT, protocol.maxBodyBytes("/"))
         assertEquals(CompanionHttpProtocol.FORM_BODY_LIMIT, protocol.maxBodyBytes("/xtream"))
     }

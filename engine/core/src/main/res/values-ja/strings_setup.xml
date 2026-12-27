@@ -5,7 +5,7 @@
     <string name="setup_from_device">ローカル</string>
     <string name="setup_from_phone">リモート</string>
     <string name="setup_send_from_phone">別の端末から送信</string>
-    <string name="setup_phone_background_description">同じ Wi-Fi にあるブラウザー付きの任意の機器（スマホ、パソコン、別のテレビ）で QR を読み取る（または URL を開く）、この PIN を入力して写真を送ると、すぐに背景になります。</string>
+    <string name="setup_phone_background_description">同じ Wi-Fi にあるブラウザー付きの任意の機器（スマホ、パソコン、別のテレビ）で QR を読み取り（または URL を開いて PIN を入力し）、写真を送ると、すぐに背景になります。</string>
     <string name="setup_opening_server">サーバーを起動中…</string>
     <string name="setup_enter_pin_browser">ブラウザにこのPINを入力してください</string>
     <string name="setup_open_url">または、このURLを開いてください</string>
@@ -270,4 +270,17 @@
     <string name="storage_allow_files">ファイルへのアクセスを許可</string>
     <string name="sync_error_rate_limited">このサーバーへのリクエストが多すぎます。後でもう一度お試しください。</string>
     <string name="setup_error_secure">サーバーへの安全な接続ができませんでした。この機器の日付と時刻を確認してください</string>
+    <string name="remote_lan_scan">スマートフォンをこの端末と同じWi-Fiに接続し、コードを読み取ってください。インターネットは不要です。</string>
+    <string name="remote_lan_by_hand">カメラがない場合は <xliff:g id="address">%1$s</xliff:g> を開き、PIN <xliff:g id="pin">%2$s</xliff:g> を入力してください</string>
+    <string name="remote_lan_expired">コードの有効期限が切れました。新しいコードを取得してください。</string>
+    <string name="remote_other_network">スマートフォンは別のネットワーク</string>
+    <string name="remote_same_network">スマートフォンは同じネットワーク</string>
+    <string name="remote_no_service">SkMateのサービスが応答しません。スマートフォンをこの端末と同じWi-Fiに接続するか、プレイリストを手動で追加してください。</string>
+    <string name="remote_no_home_network">この端末は、スマートフォンから届くWi-Fiまたは有線ネットワークに接続されていません</string>
+    <string name="companion_phone_unreachable">テレビに接続できません。スマートフォンはゲスト用ではなく、テレビと同じWi-Fiに接続してください。VPNを使用中ならオフにしてください。</string>
+    <string name="companion_window_over">テレビの画面が閉じたか、コードが変わりました。テレビのコードをもう一度読み取ってください。</string>
+    <string name="companion_pin_blocked">PINの間違いが多すぎます。QRコードを読み取るか、テレビで新しいコードを取得してください。</string>
+    <string name="companion_open_by_pin">PINで開いたページは、QRコードで開いた場合より保護が弱くなります。自宅のネットワークでのみ送信してください。</string>
+    <string name="companion_file_too_large">ファイルが大きすぎます。</string>
+    <string name="companion_saved_source_next">テレビで内容を確認し、リモコンでインポートを開始してください。</string>
 </resources>

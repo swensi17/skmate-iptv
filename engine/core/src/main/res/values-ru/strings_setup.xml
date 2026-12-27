@@ -5,7 +5,7 @@
     <string name="setup_from_device">На устройстве</string>
     <string name="setup_from_phone">Удалённо</string>
     <string name="setup_send_from_phone">Отправка с другого устройства</string>
-    <string name="setup_phone_background_description">На любом устройстве с браузером в той же сети Wi-Fi — телефоне, компьютере или другом телевизоре — отсканируйте QR-код (или откройте адрес), введите этот PIN и отправьте фото. Оно сразу станет фоном.</string>
+    <string name="setup_phone_background_description">На любом устройстве с браузером в той же сети Wi-Fi — телефоне, компьютере или другом телевизоре — отсканируйте QR-код или откройте адрес и введите PIN, затем отправьте фото. Оно сразу станет фоном.</string>
     <string name="setup_opening_server">Запуск сервера…</string>
     <string name="setup_enter_pin_browser">Введите этот PIN в браузере</string>
     <string name="setup_open_url">Или откройте этот URL-адрес</string>
@@ -345,4 +345,17 @@
     <string name="setup_error_secure">Защищённое соединение с сервером не установлено. Проверьте дату и время на этом устройстве</string>
     <string name="setup_m3u_content">Что в плейлисте</string>
     <string name="setup_m3u_content_desc">«Авто» само разложит по типу файла и группе: каналы, фильмы, сериалы</string>
+    <string name="remote_lan_scan">Подключите телефон к тому же Wi-Fi, что и это устройство, и наведите камеру на код. Интернет не нужен.</string>
+    <string name="remote_lan_by_hand">Нет камеры? Откройте <xliff:g id="address">%1$s</xliff:g> и введите PIN <xliff:g id="pin">%2$s</xliff:g></string>
+    <string name="remote_lan_expired">Срок кода вышел. Возьмите новый.</string>
+    <string name="remote_other_network">Телефон в другой сети</string>
+    <string name="remote_same_network">Телефон в той же сети</string>
+    <string name="remote_no_service">Сервис SkMate не отвечает. Подключите телефон к тому же Wi-Fi, что и это устройство, или добавьте плейлист вручную.</string>
+    <string name="remote_no_home_network">Устройство не подключено к Wi-Fi или кабелю, через которые его увидит телефон</string>
+    <string name="companion_phone_unreachable">Нет связи с телевизором. Телефон должен быть в том же Wi-Fi, что и телевизор, и не в гостевой сети. Если на телефоне включён VPN, выключите его.</string>
+    <string name="companion_window_over">Окно на телевизоре закрыто, или код в нём сменился. Наведите камеру на код ещё раз.</string>
+    <string name="companion_pin_blocked">PIN неверно введён слишком много раз. Наведите камеру на QR-код или возьмите новый код на телевизоре.</string>
+    <string name="companion_open_by_pin">Страница, открытая по PIN, защищена слабее, чем по QR-коду. Отправляйте данные только в своей домашней сети.</string>
+    <string name="companion_file_too_large">Файл слишком большой.</string>
+    <string name="companion_saved_source_next">Проверьте данные на телевизоре и нажмите «Начать импорт» на пульте.</string>
 </resources>

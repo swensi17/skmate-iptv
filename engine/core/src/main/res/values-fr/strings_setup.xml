@@ -5,7 +5,7 @@
     <string name="setup_from_device">Local</string>
     <string name="setup_from_phone">À distance</string>
     <string name="setup_send_from_phone">Envoyer depuis un autre appareil</string>
-    <string name="setup_phone_background_description">Sur n’importe quel appareil doté d’un navigateur sur le même Wi-Fi — téléphone, ordinateur ou autre téléviseur —, scannez le QR (ou ouvrez l’URL), saisissez ce PIN et envoyez une photo. Elle devient aussitôt l’arrière-plan.</string>
+    <string name="setup_phone_background_description">Sur n’importe quel appareil doté d’un navigateur sur le même Wi-Fi — téléphone, ordinateur ou autre téléviseur —, scannez le QR (ou ouvrez l’URL et saisissez le PIN) et envoyez une photo. Elle devient aussitôt l’arrière-plan.</string>
     <string name="setup_opening_server">Ouverture du serveur…</string>
     <string name="setup_enter_pin_browser">Saisissez ce PIN dans le navigateur</string>
     <string name="setup_open_url">Ou ouvrez cette URL</string>
@@ -278,4 +278,17 @@
     <string name="storage_allow_files">Autoriser l’accès aux fichiers</string>
     <string name="sync_error_rate_limited">Trop de requêtes vers ce serveur. Il demande de réessayer plus tard.</string>
     <string name="setup_error_secure">La connexion sécurisée au serveur a échoué. Vérifiez la date et l\'heure de cet appareil</string>
+    <string name="remote_lan_scan">Connectez le téléphone au même Wi-Fi que cet appareil et scannez le code. Internet n\'est pas nécessaire.</string>
+    <string name="remote_lan_by_hand">Pas de caméra ? Ouvrez <xliff:g id="address">%1$s</xliff:g> et saisissez le code PIN <xliff:g id="pin">%2$s</xliff:g></string>
+    <string name="remote_lan_expired">Ce code a expiré. Prenez-en un nouveau.</string>
+    <string name="remote_other_network">Téléphone sur un autre réseau</string>
+    <string name="remote_same_network">Téléphone sur le même réseau</string>
+    <string name="remote_no_service">Le service SkMate ne répond pas. Connectez le téléphone au même Wi-Fi que cet appareil ou ajoutez la playlist à la main.</string>
+    <string name="remote_no_home_network">Cet appareil n\'est connecté à aucun réseau Wi-Fi ou filaire accessible à un téléphone</string>
+    <string name="companion_phone_unreachable">Téléviseur injoignable. Le téléphone doit être sur le même Wi-Fi que le téléviseur, pas sur un réseau invité. Si le téléphone utilise un VPN, désactivez-le.</string>
+    <string name="companion_window_over">La fenêtre du téléviseur est fermée ou son code a changé. Scannez à nouveau le code affiché.</string>
+    <string name="companion_pin_blocked">Trop de codes PIN erronés. Scannez le code QR ou prenez un nouveau code sur le téléviseur.</string>
+    <string name="companion_open_by_pin">Une page ouverte avec le PIN est moins protégée qu\'avec le code QR. N\'envoyez rien hors de votre réseau domestique.</string>
+    <string name="companion_file_too_large">Le fichier est trop volumineux.</string>
+    <string name="companion_saved_source_next">Vérifiez les informations sur le téléviseur et lancez l\'importation avec la télécommande.</string>
 </resources>

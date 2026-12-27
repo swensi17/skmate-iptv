@@ -88,7 +88,7 @@ private fun Results(
     val minute = rememberMinute()
     val channels = results.channels.map { it.channel }
     LaunchedEffect(channels) { if (channels.isNotEmpty()) live.ensureNowPlaying(channels) }
-    MobileList(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
+    MobileList(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 8.dp)) {
         if (channels.isNotEmpty()) item { MobileGroup(stringResource(R.string.search_channels)) }
         items(channels, key = { "c${it.id}" }) { channel ->
             MobileChannelRow(

@@ -53,6 +53,7 @@ import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.live.displayText
+import tv.own.owntv.features.touch.fingerTaps
 import tv.own.owntv.player.ExoPreviewSurface
 import tv.own.owntv.player.PlaybackFailure
 import tv.own.owntv.player.describe
@@ -177,6 +178,10 @@ private fun Tile(
             .focusRequester(focusRequester)
             .onFocusChanged { if (it.isFocused) state.focus(index) }
             .focusable()
+            .fingerTaps(onLong = onMenu) {
+                state.focus(index)
+                if (tile.channel == null) onPickChannel() else state.giveSoundTo(index)
+            }
             .onKeyEvent { event ->
                 when {
                     event.key == Key.Menu && event.type == KeyEventType.KeyDown -> { onMenu(); true }

@@ -63,8 +63,11 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
     override fun attachBaseContext(base: Context) {
         val tag = tv.own.owntv.core.i18n.LocaleStore.from(base).readBlocking()
         tv.own.owntv.core.i18n.AppLocale.applyGlobally(tag)
-        super.attachBaseContext(tv.own.owntv.core.i18n.AppLocale.wrap(base, tag))
+        super.attachBaseContext(tv.own.owntv.core.i18n.AppLocale.wrapOwner(base, tag, language))
     }
+
+    private val language = tv.own.owntv.core.i18n.OwnerLanguage()
+    override fun getResources(): android.content.res.Resources = language.resources(super.getResources())
 
     /**
      * Re-apply the selected locale after the framework's process-level reset. "System default" (`""`)
@@ -121,6 +124,7 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
         // user can export from Settings, instead of being lost with the process.
         tv.own.owntv.core.util.CrashRecorder.diagnostics = { tv.own.owntv.player.LiveDiagnosticsLog.snapshot() }
         tv.own.owntv.core.util.CrashRecorder.install(this)
+        tv.own.owntv.ui.theme.EarlyCrashes.watch(this)
         // Core learns a panel's session limit while syncing; the engine is what acts on it. Registered
         // before Koin so the very first source flow already reaches the player (see LiveSessionLimit).
         tv.own.owntv.core.player.LiveSessionLimit.report = tv.own.owntv.player.LiveStreamQuirks::rememberSessionLimit

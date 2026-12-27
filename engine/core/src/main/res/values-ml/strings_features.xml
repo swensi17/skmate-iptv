@@ -547,6 +547,14 @@
     <string name="mobile_playlist_link">പ്ലേലിസ്റ്റിന്റെ ലിങ്ക്</string>
     <string name="mobile_import_rest">സിനിമകളും സീരീസും പശ്ചാത്തലത്തിൽ ലോഡ് ചെയ്യുന്നു. ചാനലുകൾ ഇപ്പോൾ തന്നെ കാണാം.</string>
     <string name="mobile_alpha">ആൽഫ</string>
+    <string name="touch_question">വിരൽ കൊണ്ടാണോ ഉപയോഗിക്കുന്നത്?</string>
+    <string name="touch_question_line">ആപ്പ് ഇപ്പോൾ ടിവിയിലേതുപോലെയാണ്. ടച്ചിനായി വലിയ ബട്ടണുകളും സ്വൈപ്പുകളുമുള്ള കാഴ്ചയുണ്ട്. ക്രമീകരണങ്ങളിൽ ഇത് മാറ്റാം.</string>
+    <string name="touch_question_finger">ടച്ചിനായി</string>
+    <string name="touch_question_remote">റിമോട്ടിനായി നിലനിർത്തുക</string>
+    <string name="mobile_guide">പരിപാടികളുടെ ഗൈഡ്</string>
+    <string name="mobile_guide_playlist">പ്ലേലിസ്റ്റിലെ പ്രോഗ്രാം ഗൈഡ്</string>
+    <string name="mobile_vlc_loading">VLC ഡൗൺലോഡ് ചെയ്യുന്നു, <xliff:g id="percent">%1$d</xliff:g>%%. അതുവരെ സിസ്റ്റം പ്ലെയർ പ്രവർത്തിക്കും</string>
+    <string name="mobile_vlc_absent">VLC ഡൗൺലോഡ് ചെയ്യാനായില്ല, സിസ്റ്റം പ്ലെയർ പ്രവർത്തിക്കുന്നു</string>
     <string name="mobile_gestures">ആംഗ്യങ്ങൾ</string>
     <string name="mobile_gesture_tap">ഒറ്റ ടാപ്പ്</string>
     <string name="mobile_gesture_double">ഇരട്ട ടാപ്പ്</string>

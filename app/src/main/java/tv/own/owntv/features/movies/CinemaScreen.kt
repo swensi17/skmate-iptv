@@ -59,6 +59,7 @@ import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.trapAllFocusExit
+import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.stage.ListGrid
 import tv.own.owntv.ui.stage.StageMenu
 import tv.own.owntv.ui.stage.StageMenuHeader
@@ -210,7 +211,7 @@ internal fun CinemaScreen(
                     columns = GridCells.Fixed(PER_ROW),
                     horizontalArrangement = Arrangement.spacedBy(gap),
                     verticalArrangement = Arrangement.spacedBy(30.mpx),
-                    contentPadding = PaddingValues(start = fx(EDGE_L), end = fx(EDGE_R), top = 14.mpx, bottom = 24.mpx),
+                    contentPadding = PaddingValues(fx(EDGE_L), 14.mpx, fx(EDGE_R), ListFoot),
                     modifier = Modifier.fillMaxWidth().weight(1f),
                 ) {
                     itemsIndexed(shown, key = { _, c -> c.id }, contentType = { _, _ -> "cinema" }) { index, card ->
