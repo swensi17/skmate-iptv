@@ -7,7 +7,9 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.webkit.ConsoleMessage
 import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebChromeClient
 import android.webkit.WebMessage
 import android.webkit.WebMessagePort
 import android.webkit.WebResourceRequest
@@ -68,6 +70,7 @@ internal class DrmPage(
         val files = WebViewAssetLoader.Builder().addPathHandler("/assets/", assets)
         if (kept != null) files.addPathHandler("/lite/${kept.release.page}/") { serve(kept, assets, it) }
         webViewClient = Client(files.build())
+        if (kept != null) webChromeClient = Errors()
         loadUrl(address)
     }
 
@@ -87,13 +90,10 @@ internal class DrmPage(
 
     /** Only the script is the kept one. It is read and checked here, off the main thread. */
     private fun serve(from: DrmKept, assets: WebViewAssetLoader.PathHandler, path: String): WebResourceResponse? {
-        if (path != "drm.js") return if (path == "index.html") assets.handle("drm/$path") else null
-        val bytes = from.store.script(from.release)
-        if (bytes == null) {
-            main.post { fail("kept page is damaged") }
-            return null
-        }
-        return WebResourceResponse("application/javascript", "utf-8", ByteArrayInputStream(bytes))
+        if (path == "index.html") return assets.handle("drm/$path")
+        val bytes = if (path == "drm.js") from.store.script(from.release) else null
+        if (bytes == null && path == "drm.js") main.post { fail("kept page is damaged") }
+        return bytes?.let { WebResourceResponse("application/javascript", "utf-8", ByteArrayInputStream(it)) }
     }
 
     private fun fail(why: String) {
@@ -114,6 +114,14 @@ internal class DrmPage(
         )
         postWebMessage(WebMessage(HANDSHAKE, arrayOf(theirs)), ORIGIN.toUri())
         connected(this)
+    }
+
+    /** A kept script that fell before it could say so itself is not waited for. */
+    private inner class Errors : WebChromeClient() {
+        override fun onConsoleMessage(message: ConsoleMessage): Boolean {
+            if (message.message().startsWith("Uncaught")) main.post { fail(message.message()) }
+            return false
+        }
     }
 
     private inner class Client(private val files: WebViewAssetLoader) : WebViewClient() {

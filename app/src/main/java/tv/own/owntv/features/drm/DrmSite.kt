@@ -84,12 +84,9 @@ internal class DrmStore(private val dir: File) {
     @Synchronized
     fun choose(): DrmRelease? {
         val r = kept ?: return null
-        if (r.page <= DRM_PAGE || !r.fits() || !file(r).exists()) {
-            reject(r)
-            return null
-        }
-        dir.listFiles()?.forEach { if (it != state && it != file(r)) it.delete() }
-        return r
+        val good = r.page > DRM_PAGE && r.fits() && file(r).exists()
+        if (good) dir.listFiles()?.forEach { if (it != state && it != file(r)) it.delete() } else reject(r)
+        return r.takeIf { good }
     }
 
     @Synchronized
@@ -168,9 +165,8 @@ internal class DrmUpdate(
         val bytes = r?.let { get("${it.page}/$JS", it.size) }?.takeIf(r::whole)
         // Only now: a connection that broke is tried again soon, an answer of any kind is enough for the day.
         store.askedAt(now)
-        if (r == null || bytes == null) return null
-        store.keep(r, bytes)
-        return r.page
+        if (r != null && bytes != null) store.keep(r, bytes)
+        return r?.page?.takeIf { bytes != null }
     }
 
     private companion object {

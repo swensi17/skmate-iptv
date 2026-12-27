@@ -24,10 +24,6 @@ private const val READY_WITHIN_MS = 15_000L
 /** A page from the site has less time: the app's own one still has to come up after it. */
 private const val KEPT_WITHIN_MS = 8_000L
 
-/** The site is asked well after the design has come up, and looked at again while it stays. */
-private const val LOOK_AFTER_MS = 60_000L
-private const val LOOK_AGAIN_MS = 60 * 60_000L
-
 /** Back on a box that has just run out of memory: twice the time. */
 private const val BACK_WITHIN_MS = 30_000L
 private const val LOOK_MS = 10_000L
@@ -120,7 +116,15 @@ internal class DrmSession(
     fun open(vm: LiveViewModel) {
         val hands = DrmHands(
             actions = { actions!! },
-            ready = ::up,
+            ready = {
+                start.done()
+                place.up()
+                if (!seen) {
+                    seen = true
+                    Log.i(TAG, "up after ${SystemClock.elapsedRealtime() - openedAt} ms")
+                    scope.launch { site.follow() }
+                }
+            },
             failed = ::fail,
             leave = ::leave,
             watch = watch,
@@ -148,21 +152,6 @@ internal class DrmSession(
         val time = if (from == null || seen) within else KEPT_WITHIN_MS
         place.make(time, ::fail) {
             DrmPage(context, from, { p -> feed.meet(seen, p::say) }, feed::heard, ::fail, ::lost)
-        }
-    }
-
-    private fun up() {
-        start.done()
-        place.up()
-        if (seen) return
-        seen = true
-        Log.i(TAG, "up after ${SystemClock.elapsedRealtime() - openedAt} ms")
-        scope.launch {
-            delay(LOOK_AFTER_MS)
-            while (!closed) {
-                site.look()
-                delay(LOOK_AGAIN_MS)
-            }
         }
     }
 

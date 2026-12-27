@@ -7,6 +7,7 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -14,6 +15,10 @@ import org.koin.core.context.GlobalContext
 import tv.own.owntv.BuildConfig
 
 private const val WAIT_S = 60L
+
+/** The site is asked well after the design has come up. */
+private const val LOOK_AFTER_MS = 60_000L
+private const val LOOK_AGAIN_MS = 60 * 60_000L
 
 /** The design's page renewed from the site, without a new app. */
 internal class DrmLine(context: Context) {
@@ -27,8 +32,17 @@ internal class DrmLine(context: Context) {
         return if (cut) null else DrmKept(r, store)
     }
 
+    /** Keeps an eye on the site for as long as the design is open. */
+    suspend fun follow() {
+        delay(LOOK_AFTER_MS)
+        while (true) {
+            look()
+            delay(LOOK_AGAIN_MS)
+        }
+    }
+
     /** Asks the site when a day has passed; without an answer everything stays as it is. */
-    suspend fun look() = withContext(Dispatchers.IO) {
+    private suspend fun look() = withContext(Dispatchers.IO) {
         try {
             val site = DrmSiteFiles(GlobalContext.get().get(), BuildConfig.LITE_SITE)
             val page = DrmUpdate(store, BuildConfig.LITE_KEY, site::get).look(System.currentTimeMillis())
