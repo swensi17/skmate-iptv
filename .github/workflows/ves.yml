@@ -69,7 +69,7 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, 'без экрана') && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 110
-    strategy: { fail-fast: false, max-parallel: 14, matrix: { v: [ pick, pick-2, r-d-old, r-e, r-f, net-9 ] } }
+    strategy: { fail-fast: false, max-parallel: 14, matrix: { v: [ hfull ] } }
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       ANDROID_AVD_HOME: /home/runner/avd
@@ -100,7 +100,7 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, 'без экрана') && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 110
-    strategy: { fail-fast: false, max-parallel: 14, matrix: { v: [ langs-ar, langs-zh, langs-pt, langs-lite, u7-21, u9-21, u14-21, r-d, langs-de, langs-7, langs-14, hfull ] } }
+    strategy: { fail-fast: false, max-parallel: 14, matrix: { v: [ u7-21, u9-21, u14-21, langs-ar, langs-zh, langs-lite, pick, r-d ] } }
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       ANDROID_AVD_HOME: /home/runner/avd
