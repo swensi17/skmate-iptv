@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -122,11 +123,9 @@ internal fun MobileShell(
     ShellBack(nav, tabs, tab, select, onExit)
     val hasChannels by playback.models.live.hasLiveSources.collectAsStateWithLifecycle()
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        // The small window of picture in picture is no reason to lay the strip out anew: it is out of sight there.
-        val small = MainActivity.from(LocalContext.current)?.inPip == true || maxHeight < SMALL_WINDOW
-        val usual = remember { mutableStateOf(maxHeight) }
-        if (!small) SideEffect { usual.value = maxHeight }
-        CompositionLocalProvider(LocalLaidOutHeight provides if (small) usual.value else maxHeight) {
+        val window = remember { SmallWindow() }
+        window.look(maxHeight, inPip = MainActivity.from(LocalContext.current)?.inPip == true)
+        CompositionLocalProvider(LocalLaidOutHeight provides window.usual) {
             val dock = if (DockPrefs.on && hasChannels) dockFor(maxWidth.value, maxHeight.value) else Dock.NONE
             val inSight = tab == MainSection.LIVE_TV && nav.top == null
             SideEffect {
@@ -140,11 +139,11 @@ internal fun MobileShell(
             val focus = LocalFocusManager.current
             LaunchedEffect(covered) { if (covered) focus.clearFocus() }
             Box(if (covered) Modifier.clearAndSetSemantics {} else Modifier) {
-                Frame(playback, stand, nav, tabs, tab, select, { slot = it }) { wide ->
-                    Section(tabs, tab, wide, dock, { dockSlot = it }, playback, settings, nav, select, onSwitchProfile)
+                Frame(playback, stand, nav, tabs, tab, select, { if (!window.small) slot = it }) { wide ->
+                    Section(tabs, tab, wide, dock, { if (!window.small) dockSlot = it }, playback, settings, nav, select, onSwitchProfile)
                 }
             }
-            MobilePlayerHost(playback, stand, if (stand == Stand.DOCK) dockSlot else slot)
+            MobilePlayerHost(playback, stand, window.small, if (stand == Stand.DOCK) dockSlot else slot)
             playback.guideOf?.let { channel ->
                 CompositionLocalProvider(LocalPagePlace provides PagePlace(enters = true, top = true)) {
                     MobileFullPage(channel.name, playback::closeProgramme, widest = RowsWidth) { MobileProgramme(channel, playback, Modifier.fillMaxSize()) }
@@ -157,8 +156,29 @@ internal fun MobileShell(
     }
 }
 
-/** Lower than any window the app is used in; picture in picture says it is over a moment before it has grown. */
-private val SMALL_WINDOW = 240.dp
+/**
+ * Whether the app is in the small window of picture in picture. The system's word and the window's size change a moment
+ * apart, and a picture sent to a place squeezed in between keeps that size on some systems. So the size decides, and
+ * the places under the list stay as they were in the [usual] window. Asked while laying out: what is placed in the
+ * same pass already goes by it.
+ */
+private class SmallWindow {
+    var usual = 0.dp
+        private set
+    var small = false
+        private set
+
+    fun look(height: Dp, inPip: Boolean) {
+        small = height < SMALLEST || inPip && height < usual * GROWN
+        if (!small || usual == 0.dp) usual = height
+    }
+
+    private companion object {
+        /** Lower than any window the app is used in. */
+        val SMALLEST = 240.dp
+        const val GROWN = 0.9f
+    }
+}
 
 @Composable
 private fun ShellBack(nav: MobileNav, tabs: List<MainSection>, tab: MainSection, onSelect: (MainSection) -> Unit, onExit: () -> Unit) {

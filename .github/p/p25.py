@@ -34,7 +34,7 @@ def stripe(what,m):
     i=Image.open('g.png').convert('RGB'); w,h=i.size; W=round(56*16/9*D); best=0
     for y in range(int(h*.75),h,3):
         r=[x for x in range(int(w*.4)) if (lambda p:p[0]>190 and p[1]<80 and p[2]<80)(i.getpixel((x,y)))]; best=max(best,r[-1]-r[0]+1 if r else 0)
-    note(what+': картинка во всё своё место',abs(best-W)<=4,f'{best} из {W}'); return m
+    note(what+': картинка во всё своё место',abs(best-W)<=4,f'{best} из {W}'); abs(best-W)<=4 or where(re.sub(r'\W+','-',what)); return m
 def check(what,m,opens=0,bands_=True,t=20,quietok=False):
     z=until(small if 'мини' in what and 'обратно' not in what else moving,t); o,r=since(m); s=sounds(); note(f'{what}: картинка идёт',z is not None,f'{z} с')
     note(f'{what}: подключений {opens}, отказов 0',o==opens and r==0,f'открыто {o}, отказов {r}'); note(f'{what}: звук один',s==1,f'дорожек {s}, {media()}')

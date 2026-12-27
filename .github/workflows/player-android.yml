@@ -41,9 +41,9 @@ jobs:
     timeout-minutes: 110
     needs: apk
     strategy: { fail-fast: false, matrix: { include: [
-      { api: 30, img: google_apis, kind: normal, part: S, ram: 3072, v: old },
+      { api: 30, img: google_apis, kind: normal, part: S, ram: 3072, v: new, n: 2 },
       { api: 30, img: google_apis, kind: normal, part: S, ram: 3072, v: new },
-      { api: 35, img: google_apis, kind: normal, part: S, ram: 3072, v: old },
+      { api: 35, img: google_apis, kind: normal, part: S, ram: 3072, v: new, n: 2 },
       { api: 35, img: google_apis, kind: normal, part: S, ram: 3072, v: new },
       { api: 35, img: google_apis, kind: normal, part: T, ram: 3072, v: new } ] } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
@@ -78,4 +78,4 @@ jobs:
           adb install $(find f/${{ matrix.v }} -name '*.apk' | head -1); PLAYER=VLC python3 -u .github/p/p25.py ${{ matrix.kind }} ru dark ${{ matrix.part }} 1.0
       - uses: actions/upload-artifact@v7
         if: always()
-        with: { name: "p25-${{ matrix.api }}-${{ matrix.kind }}-${{ matrix.part }}-${{ matrix.v }}", path: out }
+        with: { name: "p25-${{ matrix.api }}-${{ matrix.kind }}-${{ matrix.part }}-${{ matrix.v }}${{ matrix.n }}", path: out }
