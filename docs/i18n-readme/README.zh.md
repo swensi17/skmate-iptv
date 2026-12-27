@@ -117,6 +117,23 @@ Android TV、Google TV、Fire TV、三星和 LG。频道、节目单和画面同
 
 电脑版采用相同的界面：频道、节目单、回看和搜索。支持鼠标和键盘，窗口大小可调。<b>测试版筹备中，暂时无法下载。</b>发布时会在 <a href="https://t.me/skmates">@skmates</a> 通知。
 
+<p align="center"><b>Windows</b></p>
+
+<table align="center">
+<tr>
+<td align="center" valign="top" width="50%"><a href="../screenshots/windows-spisok.jpg"><img src="../screenshots/windows-spisok.jpg" alt="Windows: 频道"></a><br><sub>频道</sub></td>
+<td align="center" valign="top" width="50%"><a href="../screenshots/windows-telegid.jpg"><img src="../screenshots/windows-telegid.jpg" alt="Windows: 节目单"></a><br><sub>节目单</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><a href="../screenshots/windows-poisk.jpg"><img src="../screenshots/windows-poisk.jpg" alt="Windows: 搜索"></a><br><sub>搜索</sub></td>
+<td align="center" valign="top" width="50%"><a href="../screenshots/windows-nastroiki.jpg"><img src="../screenshots/windows-nastroiki.jpg" alt="Windows: 设置"></a><br><sub>设置</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><a href="../screenshots/windows-pleer.jpg"><img src="../screenshots/windows-pleer.jpg" alt="Windows: 全屏播放"></a><br><sub>全屏播放</sub></td>
+<td align="center" valign="top" width="50%"><a href="../screenshots/windows-svetlaya.jpg"><img src="../screenshots/windows-svetlaya.jpg" alt="Windows: 浅色主题"></a><br><sub>浅色主题</sub></td>
+</tr>
+</table>
+
 <p align="center"><b>Linux</b></p>
 
 <table align="center">
@@ -126,12 +143,13 @@ Android TV、Google TV、Fire TV、三星和 LG。频道、节目单和画面同
 <td align="center" valign="top" width="33%"><a href="../screenshots/linux-poisk.jpg"><img src="../screenshots/linux-poisk.jpg" alt="Linux: 搜索"></a><br><sub>搜索</sub></td>
 </tr>
 <tr>
+<td align="center" valign="top" width="33%"><a href="../screenshots/linux-nastroiki.jpg"><img src="../screenshots/linux-nastroiki.jpg" alt="Linux: 设置"></a><br><sub>设置</sub></td>
 <td align="center" valign="top" width="33%"><a href="../screenshots/linux-pleer.jpg"><img src="../screenshots/linux-pleer.jpg" alt="Linux: 全屏播放"></a><br><sub>全屏播放</sub></td>
 <td align="center" valign="top" width="33%"><a href="../screenshots/linux-svetlaya.jpg"><img src="../screenshots/linux-svetlaya.jpg" alt="Linux: 浅色主题"></a><br><sub>浅色主题</sub></td>
 </tr>
 </table>
 
-<p align="center"><sub>手机和电脑截图中的频道均为虚构，画面取自影片 Sintel，© Blender Foundation，<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>。SkMate 不含任何频道。</sub></p>
+<p align="center"><sub>手机和电脑截图中的频道均为虚构，画面裁剪自影片 Sintel，© Blender Foundation，<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>。SkMate 不含任何频道。</sub></p>
 
 <br>
 

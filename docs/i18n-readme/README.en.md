@@ -117,6 +117,23 @@ Large buttons, swipes and a mini window. A tablet shows the list and the video s
 
 A desktop version with the same screens: channels, guide, catch-up, search. It works with a mouse and keyboard in a window of any size. <b>The beta is in the works, there is nothing to download yet.</b> We will announce it in <a href="https://t.me/skmates">@skmates</a>.
 
+<p align="center"><b>Windows</b></p>
+
+<table align="center">
+<tr>
+<td align="center" valign="top" width="50%"><a href="../screenshots/windows-spisok.jpg"><img src="../screenshots/windows-spisok.jpg" alt="Windows: Channels"></a><br><sub>Channels</sub></td>
+<td align="center" valign="top" width="50%"><a href="../screenshots/windows-telegid.jpg"><img src="../screenshots/windows-telegid.jpg" alt="Windows: TV guide"></a><br><sub>TV guide</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><a href="../screenshots/windows-poisk.jpg"><img src="../screenshots/windows-poisk.jpg" alt="Windows: Search"></a><br><sub>Search</sub></td>
+<td align="center" valign="top" width="50%"><a href="../screenshots/windows-nastroiki.jpg"><img src="../screenshots/windows-nastroiki.jpg" alt="Windows: Settings"></a><br><sub>Settings</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><a href="../screenshots/windows-pleer.jpg"><img src="../screenshots/windows-pleer.jpg" alt="Windows: Full screen"></a><br><sub>Full screen</sub></td>
+<td align="center" valign="top" width="50%"><a href="../screenshots/windows-svetlaya.jpg"><img src="../screenshots/windows-svetlaya.jpg" alt="Windows: Light theme"></a><br><sub>Light theme</sub></td>
+</tr>
+</table>
+
 <p align="center"><b>Linux</b></p>
 
 <table align="center">
@@ -126,12 +143,13 @@ A desktop version with the same screens: channels, guide, catch-up, search. It w
 <td align="center" valign="top" width="33%"><a href="../screenshots/linux-poisk.jpg"><img src="../screenshots/linux-poisk.jpg" alt="Linux: Search"></a><br><sub>Search</sub></td>
 </tr>
 <tr>
+<td align="center" valign="top" width="33%"><a href="../screenshots/linux-nastroiki.jpg"><img src="../screenshots/linux-nastroiki.jpg" alt="Linux: Settings"></a><br><sub>Settings</sub></td>
 <td align="center" valign="top" width="33%"><a href="../screenshots/linux-pleer.jpg"><img src="../screenshots/linux-pleer.jpg" alt="Linux: Full screen"></a><br><sub>Full screen</sub></td>
 <td align="center" valign="top" width="33%"><a href="../screenshots/linux-svetlaya.jpg"><img src="../screenshots/linux-svetlaya.jpg" alt="Linux: Light theme"></a><br><sub>Light theme</sub></td>
 </tr>
 </table>
 
-<p align="center"><sub>The phone and desktop pictures show made-up channels and frames from Sintel, © Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. SkMate comes with no channels.</sub></p>
+<p align="center"><sub>The phone and desktop pictures show made-up channels and cropped frames from Sintel, © Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. SkMate comes with no channels.</sub></p>
 
 <br>
 

@@ -123,6 +123,23 @@ Android TV, Google TV, Fire TV, Samsung и LG. Каналы, программа 
 
 Версия для компьютера с теми же экранами: каналы, телегид, архив, поиск. Работает с мышью и клавиатурой, окно любого размера. <b>Бета готовится, скачать пока нельзя.</b> Когда выйдет, напишем в <a href="https://t.me/skmates">@skmates</a>.
 
+<p align="center"><b>Windows</b></p>
+
+<table align="center">
+<tr>
+<td align="center" valign="top" width="50%"><a href="docs/screenshots/windows-spisok.jpg"><img src="docs/screenshots/windows-spisok.jpg" alt="Windows: Каналы"></a><br><sub>Каналы</sub></td>
+<td align="center" valign="top" width="50%"><a href="docs/screenshots/windows-telegid.jpg"><img src="docs/screenshots/windows-telegid.jpg" alt="Windows: Телегид"></a><br><sub>Телегид</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><a href="docs/screenshots/windows-poisk.jpg"><img src="docs/screenshots/windows-poisk.jpg" alt="Windows: Поиск"></a><br><sub>Поиск</sub></td>
+<td align="center" valign="top" width="50%"><a href="docs/screenshots/windows-nastroiki.jpg"><img src="docs/screenshots/windows-nastroiki.jpg" alt="Windows: Настройки"></a><br><sub>Настройки</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><a href="docs/screenshots/windows-pleer.jpg"><img src="docs/screenshots/windows-pleer.jpg" alt="Windows: Канал на весь экран"></a><br><sub>Канал на весь экран</sub></td>
+<td align="center" valign="top" width="50%"><a href="docs/screenshots/windows-svetlaya.jpg"><img src="docs/screenshots/windows-svetlaya.jpg" alt="Windows: Светлая тема"></a><br><sub>Светлая тема</sub></td>
+</tr>
+</table>
+
 <p align="center"><b>Linux</b></p>
 
 <table align="center">
@@ -132,12 +149,13 @@ Android TV, Google TV, Fire TV, Samsung и LG. Каналы, программа 
 <td align="center" valign="top" width="33%"><a href="docs/screenshots/linux-poisk.jpg"><img src="docs/screenshots/linux-poisk.jpg" alt="Linux: Поиск"></a><br><sub>Поиск</sub></td>
 </tr>
 <tr>
+<td align="center" valign="top" width="33%"><a href="docs/screenshots/linux-nastroiki.jpg"><img src="docs/screenshots/linux-nastroiki.jpg" alt="Linux: Настройки"></a><br><sub>Настройки</sub></td>
 <td align="center" valign="top" width="33%"><a href="docs/screenshots/linux-pleer.jpg"><img src="docs/screenshots/linux-pleer.jpg" alt="Linux: Канал на весь экран"></a><br><sub>Канал на весь экран</sub></td>
 <td align="center" valign="top" width="33%"><a href="docs/screenshots/linux-svetlaya.jpg"><img src="docs/screenshots/linux-svetlaya.jpg" alt="Linux: Светлая тема"></a><br><sub>Светлая тема</sub></td>
 </tr>
 </table>
 
-<p align="center"><sub>На снимках телефона и компьютера выдуманные каналы и кадры из фильма Sintel, © Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. SkMate каналов не содержит.</sub></p>
+<p align="center"><sub>На снимках телефона и компьютера выдуманные каналы и обрезанные кадры из фильма Sintel, © Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. SkMate каналов не содержит.</sub></p>
 
 <br>
 
