@@ -5,6 +5,10 @@
 export const LANGUAGES = [
   { code: "ru", name: "Русский" },
   { code: "en", name: "English" },
+  { code: "uz", name: "Oʻzbekcha" },
+  { code: "tg", name: "Тоҷикӣ" },
+  { code: "kk", name: "Қазақша" },
+  { code: "ky", name: "Кыргызча" },
   { code: "de", name: "Deutsch" },
   { code: "fr", name: "Français" },
   { code: "es", name: "Español" },

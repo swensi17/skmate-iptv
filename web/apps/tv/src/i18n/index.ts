@@ -7,7 +7,7 @@ export type Key = keyof typeof ru;
 type Table = Record<Key, string>;
 
 // Every language of the Android app (see languages.ts); a test keeps each table complete. Russian and English are in
-// the app itself; any other is a file of its own, fetched when chosen, so a TV parses one language, not twenty-four.
+// the app itself; any other is a file of its own, fetched when chosen, so a TV parses one language, not twenty-eight.
 const loaded: Partial<Record<LanguageCode, Table>> = { ru, en };
 const loaders: Record<Exclude<LanguageCode, "ru" | "en">, () => Promise<Table>> = {
   de: () => import("./de").then((m) => m.de), fr: () => import("./fr").then((m) => m.fr), es: () => import("./es").then((m) => m.es),
@@ -17,6 +17,8 @@ const loaders: Record<Exclude<LanguageCode, "ru" | "en">, () => Promise<Table>> 
   tr: () => import("./tr").then((m) => m.tr), eu: () => import("./eu").then((m) => m.eu), ar: () => import("./ar").then((m) => m.ar),
   hi: () => import("./hi").then((m) => m.hi), bn: () => import("./bn").then((m) => m.bn), ml: () => import("./ml").then((m) => m.ml),
   ja: () => import("./ja").then((m) => m.ja), ko: () => import("./ko").then((m) => m.ko),
+  uz: () => import("./uz").then((m) => m.uz), tg: () => import("./tg").then((m) => m.tg), kk: () => import("./kk").then((m) => m.kk),
+  ky: () => import("./ky").then((m) => m.ky),
   "zh-CN": () => import("./zh-CN").then((m) => m.zhCN), "zh-TW": () => import("./zh-TW").then((m) => m.zhTW),
 };
 

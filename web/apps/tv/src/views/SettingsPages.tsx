@@ -274,7 +274,7 @@ export function NotHerePage() {
 const ENGLISH: Record<string, string> = {
   ru: "Russian", en: "English", de: "German", fr: "French", es: "Spanish", it: "Italian", pt: "Portuguese", nl: "Dutch", sv: "Swedish", da: "Danish",
   nb: "Norwegian Bokmål", pl: "Polish", cs: "Czech", hu: "Hungarian", tr: "Turkish", eu: "Basque", ar: "Arabic", hi: "Hindi", bn: "Bengali",
-  ml: "Malayalam", ja: "Japanese", ko: "Korean", "zh-CN": "Chinese (Simplified)", "zh-TW": "Chinese (Traditional)",
+  uz: "Uzbek", tg: "Tajik", kk: "Kazakh", ky: "Kyrgyz", ml: "Malayalam", ja: "Japanese", ko: "Korean", "zh-CN": "Chinese (Simplified)", "zh-TW": "Chinese (Traditional)",
 };
 
 /** Язык (LanguageSettingsScreen.kt): the TV's language first, then each one named in itself; the one in use ticked. */

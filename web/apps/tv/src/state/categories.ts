@@ -36,6 +36,12 @@ export function saveCategories(s: CategoryState, playlist: string | null = curre
   try { localStorage.setItem(keyOf(playlist), JSON.stringify(s)); } catch { /* kept for this session only */ }
 }
 
+/** The one that takes the place of [key] once it is hidden: the next in the list, or the one before the last. */
+export function besideCategory(keys: readonly string[], key: string): string | null {
+  const at = keys.indexOf(key);
+  return at < 0 ? null : keys[at + 1] ?? keys[at - 1] ?? null;
+}
+
 export function hideCategory(s: CategoryState, name: string): CategoryState {
   return s.hidden.includes(name) ? s : { ...s, hidden: [...s.hidden, name] };
 }
