@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 
 /** The app's vertical list: a LazyColumn that at rest shows only whole rows ([restWhole]). */
 @Suppress("FunctionNaming", "LongParameterList")
@@ -45,9 +46,9 @@ fun ListColumn(
         }
     }
     val moves = remember(state) { { state.isScrollInProgress } }
-    WithRowRoom(verticalArrangement) {
+    WithRowRoom(verticalArrangement, contentPadding) { measured ->
         LazyColumn(
-            modifier = modifier.restWhole(moves, rows),
+            modifier = modifier.then(measured).restWhole(moves, rows),
             state = state,
             contentPadding = contentPadding,
             verticalArrangement = verticalArrangement,
@@ -79,10 +80,10 @@ fun ListGrid(
         }
     }
     val moves = remember(state) { { state.isScrollInProgress } }
-    WithRowRoom(verticalArrangement) {
+    WithRowRoom(verticalArrangement, contentPadding) { measured ->
         LazyVerticalGrid(
             columns = columns,
-            modifier = modifier.restWhole(moves, rows),
+            modifier = modifier.then(measured).restWhole(moves, rows),
             state = state,
             contentPadding = contentPadding,
             verticalArrangement = verticalArrangement,
@@ -92,29 +93,42 @@ fun ListGrid(
     }
 }
 
-/** verticalScroll for a column whose rows and texts ([wholePart]) are, at rest, shown whole. */
+/**
+ * verticalScroll for a column whose rows and texts ([wholePart]) are, at rest, shown whole. [end]: how the column ends,
+ * the column's arrangement as well; it brings the free edge over and under the rows with it.
+ */
 @Composable
-internal fun Modifier.listScroll(state: ScrollState): Modifier {
+internal fun Modifier.listScroll(state: ScrollState, end: ListEnd? = null): Modifier {
     val moves = remember(state) {
         {
             // Both are read, so that a step of the list and a change of its rows draw it anew.
             state.value > state.maxValue || state.isScrollInProgress
         }
     }
-    return restWhole(moves, null).verticalScroll(state)
+    return then(end?.outside ?: Modifier).restWhole(moves, null).verticalScroll(state).then(end?.inside ?: Modifier)
 }
 
-/** The list's own gap is part of the room its edge scrolling keeps, or the next row stood cut by just that gap. */
+/**
+ * The list's own gap is part of the room its edge scrolling keeps, or the next row stood cut by just that gap. [list]
+ * takes the modifier that tells its rows how high it is ([fittedRow]).
+ */
 @Suppress("FunctionNaming")
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun WithRowRoom(arrangement: Arrangement.Vertical, list: @Composable () -> Unit) {
+private fun WithRowRoom(arrangement: Arrangement.Vertical, edges: PaddingValues, list: @Composable (Modifier) -> Unit) {
     val spec = LocalBringIntoViewSpec.current
+    val density = LocalDensity.current
+    val gap = with(density) { arrangement.spacing.toPx() }
+    val free = with(density) { (edges.calculateTopPadding() + edges.calculateBottomPadding()).roundToPx() }
+    val room = remember(gap) { ListRoom(gap = gap.roundToInt()) }
+    val measured = remember(room, free) { Modifier.measuresRoom(room, free) }
     if (spec !is EdgeScroll) {
-        list()
+        CompositionLocalProvider(LocalListRoom provides room) { list(measured) }
     } else {
-        val gap = with(LocalDensity.current) { arrangement.spacing.toPx() }
-        CompositionLocalProvider(LocalBringIntoViewSpec provides remember(gap, spec) { spec.over(gap) }, list)
+        CompositionLocalProvider(
+            LocalBringIntoViewSpec provides remember(gap, spec) { spec.over(gap) },
+            LocalListRoom provides room,
+        ) { list(measured) }
     }
 }
 

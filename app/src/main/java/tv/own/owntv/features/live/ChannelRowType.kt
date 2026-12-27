@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
+import tv.own.owntv.ui.stage.fittedRow
 import tv.own.owntv.ui.stage.rowHeightFor
 import tv.own.owntv.ui.theme.ChannelViewPrefs
 import tv.own.owntv.ui.theme.mpx
@@ -34,6 +35,15 @@ internal fun chosenRowHeight(room: Dp, gap: Dp): Dp? {
     if (rows == 0) return null
     val height = with(LocalDensity.current) { rowHeightFor(rows, room.toPx().toInt(), gap.roundToPx()).toDp() }
     return height.coerceAtLeast(MIN_ROW_HEIGHT.mpx)
+}
+
+/** The usual row in a list of [room]: slightly more than its own height, so that whole rows fill the list. */
+@Composable
+internal fun usualRowHeight(room: Dp, gap: Dp): Dp {
+    val usual = channelRowHeight()
+    return with(LocalDensity.current) {
+        fittedRow(room.toPx().toInt(), usual.roundToPx(), gap.roundToPx()).toDp()
+    }
 }
 
 /** How many rows a list shows at once; 0 for as many as fit. Tiles count tiles, not rows. */

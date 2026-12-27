@@ -62,6 +62,7 @@ import tv.own.owntv.ui.components.pageTo
 import tv.own.owntv.ui.components.pageView
 import tv.own.owntv.ui.components.withPoster
 import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.fittedRow
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
@@ -168,7 +169,10 @@ internal fun LiveGuideSide(
     // The line on air stands in the middle of the column, however few programmes follow it.
     val screen = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val onAirPlace = with(density) { onAirPlace(screen.toDp() / 1.mpx).mpx.roundToPx() }
+    val onAirPlace = with(density) {
+        val room = screen - (HEAD_TOP + HEAD_H + HEAD_GAP).mpx.roundToPx()
+        onAirPlace(room, fittedRow(room, LINE_H.mpx.roundToPx(), 0))
+    }
     val lineFocus = remember { FocusRequester() }
     val dayFocus = remember { FocusRequester() }
     val loaded = read?.takeIf { it.first == channel.id }?.second
@@ -327,19 +331,21 @@ internal fun LiveGuideSide(
             else -> ListColumn(
                 Modifier.fillMaxWidth().weight(1f).padding(top = HEAD_GAP.mpx),
                 state = list,
-                contentPadding = PaddingValues(
-                    start = 12.mpx, end = 12.mpx,
-                    // Room for the last programme to stand in the middle too.
-                    bottom = with(density) { onAirPlace.toDp() }.coerceAtLeast(40.mpx),
-                ),
+                contentPadding = PaddingValues(horizontal = 12.mpx),
             ) {
                 itemsIndexed(loaded, key = { _, it -> if (it is SideItem.Day) "d${it.startMs}" else "l${(it as SideItem.Line).line.startMs}" }) { i, item ->
                     when (item) {
-                        is SideItem.Day -> Text(
-                            dayName(item.startMs, now, formatDay), style = stageText(DAY_TEXT, 700), color = tv.own.owntv.ui.theme.liveAccent,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(start = 16.mpx, top = 18.mpx, bottom = 6.mpx),
-                        )
+                        // As high as a programme: with every row alike the column begins and ends on a whole one.
+                        is SideItem.Day -> androidx.compose.foundation.layout.Box(
+                            Modifier.heightIn(min = fittedRow(LINE_H.mpx)),
+                            contentAlignment = Alignment.BottomStart,
+                        ) {
+                            Text(
+                                dayName(item.startMs, now, formatDay), style = stageText(DAY_TEXT, 700), color = tv.own.owntv.ui.theme.liveAccent,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(start = 16.mpx, bottom = 6.mpx),
+                            )
+                        }
                         is SideItem.Line -> sideLine(
                             firstLine = i == firstLineIndex,
                             lastLine = i == loaded.lastIndex,
@@ -539,7 +545,7 @@ private fun dayCell(
         else -> c.soft
     }
     Column(
-        modifier.fillMaxWidth().heightIn(min = DAY_CELL_H.mpx)
+        modifier.fillMaxWidth().heightIn(min = fittedRow(DAY_CELL_H.mpx))
             .background(
                 when {
                     focused -> c.focus
@@ -645,7 +651,7 @@ private fun sideLine(
             .then(if (tv.own.owntv.ui.theme.MotionPrefs.smooth) Modifier.animateContentSize() else Modifier),
     ) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = LINE_H.mpx),
+            Modifier.fillMaxWidth().heightIn(min = fittedRow(LINE_H.mpx)),
             horizontalArrangement = Arrangement.spacedBy(18.mpx),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -746,8 +752,8 @@ private const val HEAD_H = 54
 private const val HEAD_GAP = 18
 
 /** How far from the top of its programme the line on air stands on a [screen] this high, in design pixels. */
-internal fun onAirPlace(screen: Float): Int =
-    ((screen - HEAD_TOP - HEAD_H - HEAD_GAP - LINE_H) / 2).toInt().coerceAtLeast(0)
+internal fun onAirPlace(room: Int, row: Int): Int = ((room / row - 1) / 2).coerceAtLeast(0) * row
+
 private const val LINE_TEXT = 22
 private const val TIME_W = 96
 private const val LIVE_TEXT = 14

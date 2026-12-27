@@ -473,7 +473,7 @@ fun TvBoxChannelPanel(
                 ) {
                 // The number of channels on screen is one setting for this list and the channels screen.
                 val chosen = chosenRowHeight(maxHeight, CHANNEL_ROW_GAP.mpx).takeUnless { threeColumns && inSide }
-                val lineHeight = chosen ?: channelRowHeight()
+                val lineHeight = chosen ?: tv.own.owntv.features.live.usualRowHeight(maxHeight, CHANNEL_ROW_GAP.mpx)
                 val follow = tv.own.owntv.features.live.edgeScrollSpec
                 androidx.compose.runtime.CompositionLocalProvider(
                     androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides follow,
@@ -1244,7 +1244,7 @@ private fun ChannelLine(
     Row(
         Modifier
             .fillMaxWidth()
-            .height(rowHeight ?: channelRowHeight())
+            .height(rowHeight ?: tv.own.owntv.ui.stage.fittedRow(channelRowHeight()))
             .background(if (focused) c.focus else Color.Transparent, tv.own.owntv.ui.stage.FocusBarShape)
             .onFocusChanged { if (it.isFocused) onFocus() }
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick, onLongClick = onLongClick)

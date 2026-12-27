@@ -1,9 +1,15 @@
 package tv.own.owntv.features.more
 
 import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.fittedRow
+import tv.own.owntv.ui.stage.rememberListEnd
+import tv.own.owntv.ui.stage.rememberListRoom
+import tv.own.owntv.ui.stage.LocalListRoom
+import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.stage.PartText as Text
 import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.textIcon
+import tv.own.owntv.features.live.edgeScrollSpec
 import tv.own.owntv.features.live.tableRule
 import tv.own.owntv.ui.theme.stageTone
 import androidx.activity.compose.BackHandler
@@ -11,8 +17,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -33,6 +41,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -314,24 +323,32 @@ private fun SettingsGroupList(entry: FocusRequester, onOpenGroup: (Int) -> Unit,
     val scroll = androidx.compose.foundation.rememberScrollState(if (returning) groupListScroll else 0)
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { groupListScroll = scroll.value } }
     tv.own.owntv.features.settings.SettingsSheet(title = stringResource(R.string.common_nav_settings), scrim = true, fromStart = back != null, slideIn = !returning) {
-        Column(
-            Modifier.fillMaxWidth().weight(1f).focusGroup().listScroll(scroll)
-                .padding(start = 0.mpx, end = 0.mpx, top = 12.mpx, bottom = 40.mpx),
-            verticalArrangement = Arrangement.spacedBy(0.mpx),
-        ) {
-            // The remote still starts on the first group; search is one press above it.
-            GroupLine(OwnTVIcon.SEARCH, stringResource(R.string.more_settings_search), Modifier.then(if (lastOpenedExtra == SEARCH_LINE) Modifier.focusRequester(entry) else Modifier)) {
-                lastOpenedCard = null; lastOpenedExtra = SEARCH_LINE; onSearch()
-            }
-            SettingsCards.forEachIndexed { index, card ->
-                // One word each, as Android TV names its own settings; the page itself carries the full name.
-                GroupLine(card.icon, stringResource(card.shortRes), Modifier.then(if (index == back || (back == null && lastOpenedExtra == null && index == 0)) Modifier.focusRequester(entry) else Modifier), mark = GroupMarks.getOrNull(index)) {
-                    lastOpenedCard = index; lastOpenedExtra = null; onOpenGroup(index)
+        @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+            val end = rememberListEnd()
+            CompositionLocalProvider(
+                LocalBringIntoViewSpec provides edgeScrollSpec,
+                LocalListRoom provides rememberListRoom(maxHeight),
+            ) {
+                Column(
+                    Modifier.fillMaxSize().focusGroup().listScroll(scroll, end),
+                    verticalArrangement = end,
+                ) {
+                    // The remote still starts on the first group; search is one press above it.
+                    GroupLine(OwnTVIcon.SEARCH, stringResource(R.string.more_settings_search), Modifier.then(if (lastOpenedExtra == SEARCH_LINE) Modifier.focusRequester(entry) else Modifier)) {
+                        lastOpenedCard = null; lastOpenedExtra = SEARCH_LINE; onSearch()
+                    }
+                    SettingsCards.forEachIndexed { index, card ->
+                        // One word each, as Android TV names its own settings; the page itself carries the full name.
+                        GroupLine(card.icon, stringResource(card.shortRes), Modifier.then(if (index == back || (back == null && lastOpenedExtra == null && index == 0)) Modifier.focusRequester(entry) else Modifier), mark = GroupMarks.getOrNull(index)) {
+                            lastOpenedCard = index; lastOpenedExtra = null; onOpenGroup(index)
+                        }
+                    }
+                    // What used to be More's own list: backup, sync, the error log, About, switching profile.
+                    extras.forEachIndexed { i, e ->
+                        GroupLine(e.icon, e.title, Modifier.then(if (lastOpenedExtra == i) Modifier.focusRequester(entry) else Modifier), mark = e.mark, onClick = { lastOpenedCard = null; lastOpenedExtra = i; e.onClick() })
+                    }
                 }
-            }
-            // What used to be More's own list: backup, sync, the error log, About, switching profile.
-            extras.forEachIndexed { i, e ->
-                GroupLine(e.icon, e.title, Modifier.then(if (lastOpenedExtra == i) Modifier.focusRequester(entry) else Modifier), mark = e.mark, onClick = { lastOpenedCard = null; lastOpenedExtra = i; e.onClick() })
             }
         }
     }
@@ -341,7 +358,7 @@ private fun SettingsGroupList(entry: FocusRequester, onOpenGroup: (Int) -> Unit,
 internal fun GroupLine(icon: OwnTVIcon, title: String, modifier: Modifier = Modifier, mark: String? = null, onClick: () -> Unit) {
     // As Android TV's own settings list: a tall row, a large icon and one bold word.
     // The same hairline as between channels and programmes: the menu reads as a table.
-    StageSurface(onClick = onClick, radius = 0.mpx, focusStyle = StageFocus.FX, modifier = modifier.fillMaxWidth().height(80.mpx).tableRule()) { focused ->
+    StageSurface(onClick = onClick, radius = 0.mpx, focusStyle = StageFocus.FX, modifier = modifier.fillMaxWidth().height(fittedRow(80.mpx)).tableRule()) { focused ->
         Row(Modifier.padding(horizontal = 30.mpx), horizontalArrangement = Arrangement.spacedBy(22.mpx), verticalAlignment = Alignment.CenterVertically) {
             val ink = StageColors.Text.copy(alpha = if (focused) 1f else 0.85f)
             tv.own.owntv.ui.components.SettingsGroupMark(mark, icon, ink, Modifier.size(textIcon(32.mpx)))
@@ -553,7 +570,7 @@ internal fun HistoryPage(
             EmptyNote(stringResource(R.string.more_history_empty))
             return@Column
         }
-        ListColumn(Modifier.padding(top = 26.mpx).fillMaxSize(), contentPadding = PaddingValues(bottom = 40.mpx)) {
+        ListColumn(Modifier.padding(top = 26.mpx).fillMaxSize(), contentPadding = PaddingValues(bottom = ListFoot)) {
             items(rows, key = { it.type.name + it.id }) { e ->
                 val left = when {
                     e.durationMs > 0 && e.positionMs > 0 -> timeLeftText(((e.durationMs - e.positionMs).coerceAtLeast(0L) + 59_999L) / 60_000L)
@@ -570,7 +587,7 @@ internal fun HistoryPage(
                     )
                 }.joinToString(sep)
                 StageActionRow(
-                    height = 118.mpx,
+                    height = fittedRow(128.mpx) - 10.mpx,
                     focus = focusOf(e.id),
                     onClick = { play(e) },
                     leading = {
@@ -625,7 +642,7 @@ internal fun AboutPage(vm: MoreCountsViewModel, entry: FocusRequester) {
     val line: @Composable () -> Unit = {
         Box(Modifier.fillMaxWidth().padding(horizontal = AboutInset).height(1.mpx).background(StageColors.Text.copy(alpha = 0.12f)))
     }
-    Column(Modifier.fillMaxSize().focusGroup().listScroll(androidx.compose.foundation.rememberScrollState()).padding(bottom = 40.mpx)) {
+    Column(Modifier.fillMaxSize().focusGroup().listScroll(androidx.compose.foundation.rememberScrollState()).padding(bottom = ListFoot)) {
         // The thanks with an outlined heart after it (the version sits beside the page title, see MoreScreen).
         Row(Modifier.padding(start = AboutInset, end = AboutInset), horizontalArrangement = Arrangement.spacedBy(12.mpx), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.about_thanks_title), style = stageText(30, 800), color = StageColors.Text, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))

@@ -3,6 +3,8 @@
 package tv.own.owntv.features.series
 
 import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.ListFoot
+import tv.own.owntv.ui.stage.fittedRow
 import tv.own.owntv.ui.stage.ListGrid
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.features.shell.components.VOD_SEARCH_W
@@ -737,7 +739,6 @@ private fun SeriesGrid(
                     } else {
                         // The 196 × 294 posters, 26 apart, as many across as fit; the grid grows downwards
                         // (a grid, not a single row). Glow room on every side.
-                        val glowRoom = 24.mpx
                         val rowW = screenW - fx(84) - fx(64)
                         val columns = ((rowW + 26.mpx) / (posterW + 26.mpx)).toInt().coerceAtLeast(1)
                         // A fixed gap under the toolbar that scrolling posters never enter; the grid's own
@@ -749,7 +750,7 @@ private fun SeriesGrid(
                                 columns = GridCells.Fixed(columns),
                                 horizontalArrangement = Arrangement.spacedBy(26.mpx),
                                 verticalArrangement = Arrangement.spacedBy(30.mpx),
-                                contentPadding = PaddingValues(fx(84), VodFit.RING.mpx, fx(64), glowRoom),
+                                contentPadding = PaddingValues(fx(84), VodFit.RING.mpx, fx(64), ListFoot),
                                 modifier = Modifier.fillMaxWidth().weight(1f),
                             ) {
                                 items(count = series.itemCount, key = series.rowKey { it.id }, contentType = series.rowType("series")) { index ->
@@ -864,7 +865,7 @@ private fun SeriesGrid(
                         ListColumn(
                             state = effectiveListState,
                             verticalArrangement = Arrangement.spacedBy(6.mpx),
-                            contentPadding = PaddingValues(start = glowRoom, end = glowRoom, bottom = 16.mpx),
+                            contentPadding = PaddingValues(start = glowRoom, end = glowRoom, bottom = ListFoot),
                             modifier = Modifier.fillMaxWidth().weight(1f).then(glowWide),
                         ) {
                             items(count = series.itemCount, key = series.rowKey { it.id }, contentType = series.rowType("series")) { index ->
@@ -915,7 +916,7 @@ private fun SeriesGrid(
                             columns = GridCells.Fixed(columns),
                             horizontalArrangement = Arrangement.spacedBy(20.mpx),
                             verticalArrangement = Arrangement.spacedBy(30.mpx),
-                            contentPadding = PaddingValues(start = glowRoom, end = glowRoom, top = 12.mpx, bottom = 24.mpx),
+                            contentPadding = PaddingValues(horizontal = glowRoom, vertical = ListFoot),
                             modifier = Modifier.fillMaxWidth().weight(1f).then(glowWide),
                         ) {
                             items(count = series.itemCount, key = series.rowKey { it.id }, contentType = series.rowType("series")) { index ->
@@ -1675,7 +1676,7 @@ private fun EpisodeView(
                         columns = GridCells.Fixed(columns),
                         horizontalArrangement = Arrangement.spacedBy(26.mpx),
                         verticalArrangement = Arrangement.spacedBy(33.mpx),
-                        contentPadding = PaddingValues(start = fx(84), end = fx(52), top = 24.mpx, bottom = 40.mpx),
+                        contentPadding = PaddingValues(start = fx(84), end = fx(52), top = 24.mpx, bottom = ListFoot),
                         modifier = epArea,
                     ) {
                         gridItemsIndexed(visibleEpisodes, key = { _, ep -> ep.id }) { index, ep ->
@@ -1704,7 +1705,7 @@ private fun EpisodeView(
                     ListColumn(
                         state = epListState,
                         verticalArrangement = Arrangement.spacedBy(12.mpx),
-                        contentPadding = PaddingValues(start = fx(68), end = fx(62), top = 20.mpx, bottom = 40.mpx),
+                        contentPadding = PaddingValues(start = fx(68), end = fx(62), top = 20.mpx, bottom = ListFoot),
                         modifier = epArea,
                     ) {
                         itemsIndexed(visibleEpisodes, key = { _, ep -> ep.id }) { index, ep ->
@@ -1716,7 +1717,7 @@ private fun EpisodeView(
                             StageRow(
                                 onClick = { startEpisode(ep) },
                                 onLongClick = { openMenu(ep) },
-                                height = roomFor(138.mpx, 24.mpxSp, 17.mpxSp, 16.mpxSp),
+                                height = fittedRow(roomFor(138.mpx, 24.mpxSp, 17.mpxSp, 16.mpxSp)),
                                 horizontalPadding = 22.mpx, gap = 24.mpx, radius = 24.mpx,
                                 modifier = epModifierFor(index, ep).fillMaxWidth(),
                             ) { focused ->

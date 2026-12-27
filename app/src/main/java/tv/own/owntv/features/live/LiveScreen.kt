@@ -1169,8 +1169,8 @@ fun LiveScreen(
                     // default pins focus a third of the way down, so each ▼ moved the highlight a row
                     // and then slid the whole list back under it — a double step.
                     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-                    val baseRow = channelRowHeight()
                     val rowGap = 8.mpx
+                    val baseRow = usualRowHeight(maxHeight, rowGap)
                     val viewMode = tv.own.owntv.ui.theme.ChannelViewPrefs.mode
                     // A set number of channels on screen sets the row's height; "auto" keeps the usual row.
                     val listRowH = chosenRowHeight(maxHeight, rowGap)

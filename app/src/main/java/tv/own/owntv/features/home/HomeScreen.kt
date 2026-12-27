@@ -1,6 +1,7 @@
 package tv.own.owntv.features.home
 
 import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.ui.stage.backdropLeftWash
@@ -402,7 +403,9 @@ fun HomeScreen(
                     // of the list remembers its focused child.
                     .focusGroup(),
                 state = listState,
-                contentPadding = PaddingValues(top = if (fullBleed || posterItem != null) 0.dp else NoHeroTop, bottom = 48.mpx),
+                contentPadding = PaddingValues(
+                    top = if (fullBleed || posterItem != null) 0.dp else NoHeroTop, bottom = ListFoot,
+                ),
                 verticalArrangement = Arrangement.spacedBy(RowGap),
             ) {
                 itemsIndexed(renderRows, key = { _, row -> row.name }) { _, row ->

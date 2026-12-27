@@ -753,7 +753,12 @@ fun StageRow(
 @Composable
 fun StageMenu(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     MenuCard(modifier) {
-        Column(Modifier.weight(1f, fill = false).listScroll(rememberScrollState()), content = content)
+        val end = rememberListEnd(bare = true)
+        Column(
+            Modifier.weight(1f, fill = false).listScroll(rememberScrollState(), end),
+            verticalArrangement = end,
+            content = content,
+        )
     }
 }
 
@@ -953,7 +958,7 @@ fun StageSheetItem(
         radius = StageRadii.SheetItem,
         // Category rows: softly rounded corners, not a pill.
         pill = false,
-        modifier = modifier.sheetBleed().fillMaxWidth().then(if (maxLines > 1) Modifier.heightIn(min = 56.mpx) else Modifier.height(roomFor(56.mpx, 20.mpxSp)))
+        modifier = modifier.sheetBleed().fillMaxWidth().then(if (maxLines > 1) Modifier.heightIn(min = fittedRow(56.mpx)) else Modifier.height(fittedRow(roomFor(56.mpx, 20.mpxSp))))
             // TV-box look: a hairline under each row.
             .then(if (tv.own.owntv.features.shell.TvBoxNav) Modifier.drawBehind {
                 val h = 1.mpx.toPx()
