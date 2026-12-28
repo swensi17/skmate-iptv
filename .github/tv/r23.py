@@ -1341,7 +1341,7 @@ def where(r=None):
     return ('КНОПКИ ' if 140<(b[1]+b[3])//2<225 and b[2]<1000 else '')+(w[:60] or 'поле')+f' {b[0]},{b[1]}'
 def order27():
     # the viewer's order of the row after OK: the channels watched before first, the history away, then the usual one
-    fresh(U+'pl.m3u'); full()
+    fresh(U+'pl.m3u'); store('info_hide_secs',30); full()
     for i in range(4): key(166,wait=5)
     def row(tag,steps=(0,1,12)):
         # the row hides by itself: opened anew for each look
