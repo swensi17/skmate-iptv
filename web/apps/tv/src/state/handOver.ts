@@ -15,6 +15,10 @@ let wanted: string | null = null;
 let kept: (HandedOver & { timer: ReturnType<typeof setTimeout>; holder: HTMLElement }) | null = null;
 /** A TV that lets the picture go when its element moves: from then on each screen opens its own. */
 let off = false;
+/** Pictures lost on the way, one after another. */
+let lost = 0;
+/** One stream that ran dry as it moved is not the TV's way: after a single one every screen opened anew for the evening. */
+const LOST_MOST = 2;
 
 /** The address that plays on a screen and may be handed over; null when it stopped. */
 export function runs(url: string | null): void { running = url; }
@@ -82,10 +86,12 @@ function put(h: HandedOver, move: () => void): void {
   if (h.engine.id !== "avplay") void h.el.play()?.catch?.(() => undefined);
 }
 
-/** The picture did not go on after it moved: this TV opens each screen's own stream from now on. */
+/** The picture did not go on after it moved: a TV that does so twice in a row opens each screen's own stream from then on. */
 export function lostOnTheWay(url: string, engine: string): void {
-  off = true;
-  note("player", `${url} stood still after it moved into the window on ${engine}: opened again, no more moves`);
+  off = ++lost >= LOST_MOST;
+  note("player", `${url} stood still after it moved into the window on ${engine}: opened again${off ? ", no more moves" : ""}`);
 }
+/** The picture went on after it moved. */
+export function cameThrough(): void { lost = 0; }
 /** Tests only. */
-export function resetHandOver(): void { drop(); off = false; running = wanted = null; }
+export function resetHandOver(): void { drop(); off = false; lost = 0; running = wanted = null; }

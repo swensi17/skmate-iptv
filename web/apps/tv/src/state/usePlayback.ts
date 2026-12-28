@@ -1,6 +1,6 @@
 import { leaveSecure } from "../platform/msxPlain";
 import { note } from "./journal";
-import { canTake, give, lostOnTheWay, runs, take, want } from "./handOver";
+import { cameThrough, canTake, give, lostOnTheWay, runs, take, want } from "./handOver";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { OLD_TV, offlineNow } from "../platform/oldTv";
 import { detectPlatform, LEAVING } from "../platform";
@@ -45,6 +45,7 @@ export function openTimes(asked: number, tries: ReadonlyArray<{ id: string; at: 
 const OPENED_PAUSED_MS = 1500;
 /** A picture that came over from another screen has gone on by then, or it is opened anew. */
 const ARRIVED_MS = 2500;
+const ARRIVED_LATE_MS = 500;
 /** [at] seconds lies in one of the ranges the element can seek to. */
 export function reaches(ranges: Pick<TimeRanges, "length" | "start" | "end">, at: number): boolean {
   for (let i = 0; i < ranges.length; i++) if (at >= ranges.start(i) && at <= ranges.end(i)) return true;
@@ -520,11 +521,18 @@ export function usePlayback(
       plays(over.engine);
       // A TV may let the picture go when its element moves: then the channel is opened as ever.
       const from = el.currentTime;
-      arrival = setTimeout(() => {
-        if (!alive || held.current || el.currentTime !== from) return;
-        lostOnTheWay(source0.url, over.engine.id);
-        setAttempt((n) => n + 1);
-      }, ARRIVED_MS);
+      // Drawing a long list may hold a slow TV for longer than that: a look that comes late says nothing yet.
+      const look = () => {
+        const due = Date.now() + ARRIVED_MS;
+        arrival = setTimeout(() => {
+          if (!alive || held.current) return;
+          if (el.currentTime !== from) { cameThrough(); return; }
+          if (Date.now() - due > ARRIVED_LATE_MS) { look(); return; }
+          lostOnTheWay(source0.url, over.engine.id);
+          setAttempt((n) => n + 1);
+        }, ARRIVED_MS);
+      };
+      look();
     }
 
     let closed = false;

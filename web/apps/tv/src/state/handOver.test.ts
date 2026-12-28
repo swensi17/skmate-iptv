@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("./journal", () => ({ note: () => undefined }));
 import { onPictureMoved } from "@skmate/player";
-import { canTake, give, lostOnTheWay, resetHandOver, runs, take, want } from "./handOver";
+import { cameThrough, canTake, give, lostOnTheWay, resetHandOver, runs, take, want } from "./handOver";
 
 /** Just enough of a page: elements that know their parent. */
 class Node {
@@ -93,8 +93,19 @@ describe("the picture going from the full screen into the window (#5543)", () =>
     expect(q.close).toHaveBeenCalledTimes(1);
   });
 
-  it("is not tried again on a TV that lost the picture on the way", () => {
+  it("one picture that ran dry on the way does not end it, two in a row do", () => {
     lostOnTheWay("a", "native");
+    runs("a");
+    expect(canTake("a")).toBe(true);
+    cameThrough();
+    lostOnTheWay("a", "native");
+    expect(canTake("a")).toBe(true);
+    lostOnTheWay("a", "native");
+    expect(canTake("a")).toBe(false);
+  });
+
+  it("is not tried again on a TV that lost the picture on the way", () => {
+    lostOnTheWay("a", "native"); lostOnTheWay("a", "native");
     const p = playing("a");
     runs("a");
     expect(canTake("a")).toBe(false);
