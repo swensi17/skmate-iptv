@@ -222,7 +222,8 @@ export function PlayerView(p: Props) {
   const own = useRef<HTMLVideoElement | null>(null);
   useLayoutEffect(() => { own.current = video.current; }, []); // before usePlayback puts the one that came over in its place
   /** The channel already plays in the list's window: its picture goes on here. */
-  const passes = !archive && liveBehind === 0 && !pageInWindow({ small: true, engine: engineOverride ?? settings.engine, userAgent: settings.userAgent }, target.headers);
+  const passes = !archive && liveBehind === 0
+    && !(engineOverride === "avplay" && pageInWindow({ small: true, engine: engineOverride, userAgent: settings.userAgent }, target.headers));
   const [came] = useState(() => passes && canTake(target.url));
   /** A recording opened again that cannot be wound to where it was: the archive from that moment. */
   const lostRef = useRef<(s: number) => void>(() => undefined);
