@@ -53,6 +53,7 @@ import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.TrailerPlayerScreen
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.LocalInkFocus
 import tv.own.owntv.ui.theme.DevicePerf
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.MotionPrefs
@@ -120,7 +121,9 @@ internal fun TitleDetailsPage(ui: TitleUi, onExit: () -> Unit) = TitleWindow(onE
 private fun TitleWindow(onExit: () -> Unit, content: @Composable BoxScope.() -> Unit) =
     OwnTVPopup(onDismissRequest = onExit, stageLayout = true, stageScaled = false) {
         val back = remember(onExit) { BackKey(onExit) }
-        Box(Modifier.fillMaxSize().background(titlePageColor).onPreviewKeyEvent(back::take).trapAllFocusExit(), content = content)
+        CompositionLocalProvider(LocalInkFocus provides true) {
+            Box(Modifier.fillMaxSize().background(titlePageColor).onPreviewKeyEvent(back::take).trapAllFocusExit(), content = content)
+        }
     }
 
 /** Back taken whole, down and up: the end of a press begun in the player that has just closed is not one. */
