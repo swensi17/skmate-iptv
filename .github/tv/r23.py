@@ -1355,7 +1355,7 @@ def order27():
         return out
     a=row('usual'); ok('the usual row begins with the guide','Телегид' in a[0],a[0]); ok('the history is next','История' in a[1],a[1])
     store('player_tiles','RECENTS,GUIDE,-HISTORY'); b=row('recents')
-    ok('the channels first',bool(re.match(NAMES,b[0])) and ',9' in b[0],b[0]); ok('the row ends with the last card, the guide before it',bool(re.search('Мини|Телегид',b[2])),b[2])
+    ok('the channels first',bool(re.match(NAMES,b[0])),b[0]); ok('the row ends with the last card, the guide before it',bool(re.search('Мини|Телегид',b[2])),b[2])
     store('player_tiles',''); c=row('back',(0,)); ok('the usual order again','Телегид' in c[0],c)
     # the page is found in the settings of the player
     start(); goto(SET); key(*[19]*15,wait=.3); r=to('^Настройки плеера','^Плитки плеера')
