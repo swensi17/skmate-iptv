@@ -442,13 +442,13 @@ try:
         stop()
         if WIN:
             r = w.RECT(); area = lambda: (u.SystemParametersInfoW(48, 0, ctypes.byref(r), 0), (r.right, r.bottom))[1]
-            for percent in (125, 150, 200):
+            for percent in (125, 150, 175):
                 got = scale(percent); print("масштаб", percent, "получился", got, "экран", area())
                 if got != percent: continue
                 try: os.remove(os.path.join(data, "window.json"))
                 except OSError: pass
                 start(); time.sleep(3); X = client(); W, H = area(); say(X[0] >= 0 and X[1] >= 0 and X[0] + X[2] <= W + 2 and X[1] + X[3] <= H + 2, f"{percent}%: окно целиком на экране", str(X)); say(js("devicePixelRatio") == percent / 100, f"{percent}%: страница знает масштаб", str(js("devicePixelRatio")))
-                a, b = X[0] + X[2] - 4, X[1] + X[3] - 4; u.SetCursorPos(a, b); time.sleep(.4); u.mouse_event(2, 0, 0, 0, 0)
+                a, b = X[0] + X[2] + 3, X[1] + X[3] + 3; u.SetCursorPos(a, b); time.sleep(.4); u.mouse_event(2, 0, 0, 0, 0)
                 for i in range(1, 21): u.SetCursorPos(a - int((X[2] - 200) * i / 20), b - int((X[3] - 200) * i / 20)); u.mouse_event(1, 0, 0, 0, 0); time.sleep(.03)
                 u.mouse_event(4, 0, 0, 0, 0); time.sleep(.8); m = client(); say(400 < m[2] < X[2] and m[3] > 300, f"{percent}%: мышью окно уменьшается до своего предела", str(m)); shot(f"masshtab-{percent}-malenkoe"); time.sleep(.6)
                 say(bool(play("Из файла")), f"{percent}%: щелчок попадает в канал"); time.sleep(3); move(.5, .4); shot(f"masshtab-{percent}", 1); whole(f"masshtab-{percent}-ekran"); key("Escape"); time.sleep(1); X = client(); stop()
