@@ -1394,6 +1394,15 @@ fun OwnTVShell(
     CompositionLocalProvider(
         LocalRemoteShortcuts provides remoteShortcutEnvironment,
         LocalRecordingsDoor provides recordingsDoor,
+        LocalMiniPlayerDoor provides rememberMiniPlayerDoor(settingsRepo, miniOff) { channel ->
+            val full = playerMode == PlayerMode.FULLSCREEN
+            liveVm.returnTo(channel)
+            if (liveVm.opensHere(channel)) {
+                openFullscreen(MainSection.LIVE_TV)
+                // From the channels the focus stays on its row.
+                if (full) dockPlayer() else playerMode = PlayerMode.MINI
+            }
+        },
         tv.own.owntv.features.shell.components.LocalClockWeather provides (weatherInfo to weatherFahrenheit),
         tv.own.owntv.ui.components.LocalChannelSpinner provides channelSpinner,
     ) {

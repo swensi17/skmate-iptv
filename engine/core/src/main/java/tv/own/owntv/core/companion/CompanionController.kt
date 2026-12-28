@@ -236,7 +236,9 @@ class CompanionController(
         }
         val file = mail.file?.takeIf { type == SourceType.M3U && it.size > 0 }
         val payload = type?.let { CompanionHttpProtocol.parsePayload("application/json", mail.fields.toString(), it, withFile = file != null) }
-            ?: return localized().getString(R.string.companion_error_missing_fields)
+            ?: return localized().getString(
+                if (PlaylistInput.isForeign(mail.fields.optString("url"))) R.string.setup_error_foreign_link else R.string.companion_error_missing_fields,
+            )
         val saved = if (file == null) payload else saveUpload(payload.copy(server = "")) { file.writeTo(it) }
         if (file != null && saved.server.isEmpty()) return localized().getString(R.string.companion_could_not_read)
         Log.d(TAG, "Received a ${saved.type} playlist from a phone")

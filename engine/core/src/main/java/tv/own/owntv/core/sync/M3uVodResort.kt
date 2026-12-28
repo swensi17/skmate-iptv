@@ -31,6 +31,7 @@ class M3uVodResort(
     private val importFinalizer: ImportFinalizer,
 ) {
     suspend fun runOnce() {
+        splitFilmsAndSeries()
         if (settings.m3uVodResortChecked.first()) return
         runCatching {
             val modes = settings.playlistAutoRefresh.first()
@@ -50,6 +51,28 @@ class M3uVodResort(
         }.onFailure { Log.w(TAG, "m3uVodResort check failed", it) }
         // Marked regardless, like the guide refill: a failed check must not rerun on every launch.
         settings.markM3uVodResortChecked()
+    }
+
+    /**
+     * A list said to hold films used to put every episode among them. The choice is kept the new way, with the series'
+     * section on, which also ends this check for the list, and one ordinary sync moves its episodes where they belong.
+     */
+    private suspend fun splitFilmsAndSeries() {
+        runCatching {
+            sourceDao.observeAll().first().filter(M3uContent::filmsOnly).forEach { source ->
+                val sorted = source.copy(syncSeries = true)
+                sourceDao.update(sorted)
+                val counts = importFinalizer.contentCounts(source.id)
+                Log.i(TAG, "m3uVodResort sourceId=${source.id} — episodes among the films, re-syncing")
+                catalogSyncScheduler.enqueueSync(
+                    source.id,
+                    reason = AutoRefresh.REASON,
+                    contentTypes = SyncContentTypes.enabledOf(sorted),
+                    baseItemCount = counts.channels + counts.movies + counts.series,
+                    policy = ExistingWorkPolicy.KEEP,
+                )
+            }
+        }.onFailure { Log.w(TAG, "films and series were not split", it) }
     }
 
     /** A few live URLs per video extension; one small indexed scan each, run once per install. */

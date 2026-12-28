@@ -1060,6 +1060,14 @@ fun PlayerHud(
                             lead = listOfNotNull(
                                 onOpenGuide?.let { TvBoxAction(stringResource(R.string.settings_seg_guide), OwnTVIcon.EPG, { controlsVisible = false; it() }) },
                                 onOpenHistoryList?.let { TvBoxAction(stringResource(R.string.content_category_history), OwnTVIcon.HISTORY, { controlsVisible = false; it() }) },
+                                // Here too, one OK and two ▶ away: its tile is in a row people never open.
+                                onPip?.takeIf { tv.own.owntv.core.settings.PlayerTile.MINI_PLAYER in playerTiles.shown }
+                                    ?.let {
+                                        TvBoxAction(
+                                            stringResource(R.string.player_tool_mini), OwnTVIcon.PIP,
+                                            { controlsVisible = false; it() },
+                                        )
+                                    },
                             ),
                             onFocusIn = { recentFocused = it; wakeTick++ },
                         ) { r ->

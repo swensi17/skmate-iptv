@@ -585,11 +585,11 @@ internal class M3uSyncer(
 
         /** "1 сезон 5 серия" and "Сезон 1, серия 5". */
         private val M3U_EPISODE_RU = Regex(
-            """(\d{1,3})\s*[-–]?\s*(?:й\s*)?сезон[\s.,:\-–]*(\d{1,4})\s*[-–]?\s*(?:я\s*)?серия""",
+            """(\d{1,3})\s*[-–]?\s*(?:й\s*)?сезон[\s.,:\-–]*(\d{1,4})\s*[-–]?\s*(?:я\s*)?сери[яи]""",
             RegexOption.IGNORE_CASE,
         )
         private val M3U_EPISODE_RU_WORDS =
-            Regex("""сезон\s*(\d{1,3})[\s.,:\-–]*серия\s*(\d{1,4})""", RegexOption.IGNORE_CASE)
+            Regex("""сезон\s*(\d{1,3})[\s.,:\-–]*сери[яи]\s*(\d{1,4})""", RegexOption.IGNORE_CASE)
 
         /** "1x05" alternative marker. */
         private val M3U_EPISODE_NXN = Regex("""(?i)\b(\d{1,2})x(\d{1,3})\b""")
@@ -616,9 +616,13 @@ internal class M3uSyncer(
             return ParsedM3uEpisode(show = name, season = 1, episode = 0, title = null) // episode 0 → sequential
         }
 
-        /** Whether a name carries an episode in full. "2x2" is a channel as often, so [M3U_EPISODE_NXN] is not asked. */
+        /** "1x05" standing by itself: "2x2" is a channel as often, so the episode has two digits here. */
+        private val M3U_EPISODE_NXN_ALONE = Regex("""(?:^|\s)\d{1,2}x\d{2,3}(?:\s|$)""", RegexOption.IGNORE_CASE)
+
+        /** Whether a name carries an episode in full. */
         internal fun namesEpisode(name: String): Boolean =
-            M3U_EPISODES.any { it !== M3U_EPISODE_NXN && it.containsMatchIn(name) }
+            M3U_EPISODE_NXN_ALONE.containsMatchIn(name) ||
+                M3U_EPISODES.any { it !== M3U_EPISODE_NXN && it.containsMatchIn(name) }
 
         /** Bound on the in-memory series accumulator — episode rows buffered before an early
          *  flush. Matched to the bulk-insert chunk so a flush is one normal-sized DB batch. */

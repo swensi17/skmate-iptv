@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_error_foreign_link">This link is not supported, an m3u address is needed</string>
+</resources>

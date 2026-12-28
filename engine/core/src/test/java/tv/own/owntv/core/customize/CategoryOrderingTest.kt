@@ -83,4 +83,20 @@ class CategoryOrderingTest {
         assertEquals(listOf("News", "Adult", "Movies", "Sports"), bottom.items)
         assertEquals(3, bottom.activeIndex)
     }
+
+    @Test
+    fun `groups of one name in two playlists are one row and move together`() {
+        val two = cats + listOf(cat(5, "news"), cat(6, "Kids"), cat(7, "Sports")).map { it.copy(sourceId = 2) }
+        fun key(id: Long) = CustomizeKeys.category(two.first { it.id == id })
+        val rows = two.railCategories(SectionCustomizations(), kids = false)
+        val move = CategoryMove.beginMerged(rows, key(2))!!
+        assertEquals(listOf("Sports", "News", "Adult", "Movies", "Kids"), move.items)
+        assertEquals(1, move.activeIndex)
+
+        val kept = SectionCustomizations(categoryOrder = move.moved(MoveKind.BOTTOM)!!.keys)
+        assertEquals(listOf(key(1), key(7), key(3), key(4), key(6), key(2), key(5)), kept.categoryOrder)
+        val again = CategoryMove.beginMerged(two.railCategories(kept, kids = false), key(5))!!
+        assertEquals(listOf("Sports", "Adult", "Movies", "Kids", "News"), again.items)
+        assertEquals("a group behind a row is found by it", 4, again.activeIndex)
+    }
 }
