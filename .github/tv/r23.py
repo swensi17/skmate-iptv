@@ -975,6 +975,21 @@ def telopt26():
     go('^Скрывать кнопки через',scroll=3); raws('op-hide'); go('^10',wait=2); snap('op-hide-set'); page('^Жесты','op-touch',('^Скорость жестов',)); page('^Буфер и задержка','op-delay'); page('^DNS','op-dns',('^Cloudflare',)); top(); see1('^DNS',9); snap('op-net')
     tab('Каналы'); snap('op-list'); go('^Армения 5',wait=8); sh('settings put system user_rotation 1'); time.sleep(5); w=sh('dumpsys window windows | grep -a "sbrt="'); say('window brightness',w[:300]); ok('full screen has its own brightness','sbrt=' in w,w[:200]); sh('settings put system user_rotation 0'); time.sleep(3); w=sh('dumpsys window windows | grep -a "sbrt="'); say('after',w[:200]); ok('and gives it back','sbrt=' not in w or 'sbrt=-1' in w,w[:200])
     light(); time.sleep(3); snap('op-light'); go('^Поиск|[|]Поиск',wait=3); snap('op-light-find'); ok('alive',alive()); journal('telopt')
+def whole_(tag):
+    # how much of the screen's height and width the picture takes, once the buttons are gone
+    im=picture(); g=im.max(axis=2)>40; H,W=g.shape; rows=np.where(g.mean(axis=1)>.2)[0]; cols=np.where(g.mean(axis=0)>.2)[0]
+    a=((rows[-1]-rows[0]+1)/H if len(rows) else 0,(cols[-1]-cols[0]+1)/W if len(cols) else 0); return a
+def corner26():
+    # 5852: back on the air the picture stayed in the top left corner at the small player's size
+    seamless(); phone(U+'pl.m3u'); sh('settings put system user_rotation 1'); time.sleep(6); snap('co-side'); bad=[]; n=0
+    for k,d in enumerate([.05,.15,.25,.35,.45,.55,.65,.8,1.0,1.3]*3):
+        r=still_dump(); c=[] if r is None else [x for x in r.iter('node') if re.search(NAMES,label(x)) and box(x)[1]>150]
+        if len(c)<3: key(4,wait=2); snap(f'co-lost-{k}'); continue
+        b=box(c[1+k%2]); x,y=b[0]+(b[2]-b[0])//2,(b[1]+b[3])//2; sh(f'input tap {x} {y}; sleep {d}; input tap {x} {y}'); time.sleep(8); a=whole_(k); n+=1; say(k,d,'height %.2f width %.2f'%a)
+        if a[0]<.9: bad.append((k,d,a)); raws(f'co-bad-{k}')
+        elif k<2: raws(f'co-good-{k}')
+        key(4,wait=2.5)
+    ok('the picture fills the screen every time',not bad and n>9,n,bad); ok('alive',alive()); journal('corner')
 back28=back16; exit28=exit16
 still(True); sh('wm size 1920x1080; wm density 285'); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(20)
 for f in sys.argv[1].split(','): say('=====',f); part(globals()[f])
