@@ -947,7 +947,7 @@ export function LiveView(p: Props) {
     // ▲ over the first one: the search, the order and the guide's button above; held, round to the last. ▼ on the last: the first.
     const to = pastEnd(at, dir, all.length, { held: e.repeat, wrap: true, above: !compact });
     if (typeof to === "number") all[to]?.focus();
-    else if (to === "leave" && dir < 0 && !compact) focusFirst(document, "live-search");
+    else if (to === "leave" && dir < 0 && !compact) { setCatsOpen(false); focusFirst(document, "live-search"); }
   };
   // Edge scrolling in the categories: the focused row and one more stay in view (LiveStage.kt edgeScrollSpec).
   const catList = useRef<HTMLDivElement>(null);

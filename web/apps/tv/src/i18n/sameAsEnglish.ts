@@ -28,6 +28,7 @@ export const SAME_IN: Readonly<Record<string, string>> = {
   "Cast": "it",
   "{h} h": "cs es eu fr it pt",
   "Tags": "da pt",
+  "Logos: {n}": "de es",
   "Genre": "da de fr nl sv",
   "Budget": "da de fr it nl sv",
   "+3 h": "cs es eu fr it pt sv",

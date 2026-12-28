@@ -5,6 +5,7 @@ import { render } from "preact";
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { detectPlatform } from "../platform";
 import { EditsContext } from "../state/EditsContext";
+import { usePictures } from "../state/logoPictures";
 import type { WebState } from "./data";
 import { DrmPicture } from "./DrmPicture";
 import { drmPlace, loadDrmPrefs, saveDrmPrefs } from "./store";
@@ -30,7 +31,8 @@ const PAGE_CSS = `#app{background:transparent!important;z-index:2;pointer-events
 
 /** The DRM design over the app's own state: nothing here is kept apart from what the ordinary design uses. */
 export function DrmView(p: DrmViewProps) {
-  const [rev, setRev] = useState(0);
+  const [arranged, setRev] = useState(0);
+  const rev = arranged + usePictures(); // logos that came are drawn too
   const now = useRef({ ...p, rev });
   now.current = { ...p, rev };
   const edits = useContext(EditsContext);

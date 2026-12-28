@@ -14,6 +14,8 @@ export interface Channel {
   logo?: string;
   /** [logo] is the one the viewer gave the channel, not the playlist's. */
   ownLogo?: boolean;
+  /** The logo the viewer chose is not an address: "guide", or a kept picture "pic:<id>" (the app's state/logoPictures.ts). */
+  logoPick?: string;
   tvgId?: string;
   tvgName?: string;
   /** Days of archive the provider keeps for this channel (`tvg-rec`, `catchup-days`); absent when none. */

@@ -25,6 +25,8 @@ import { ACCENTS, accentColor, bufferFor, CHANNEL_ROWS, clampZoom, type ChannelR
 import { BigStepper, ChoiceList, onOffText, SIcon, pl, SwitchList, tf, useSheet, useSheetBack, type Choice } from "./SettingsKit";
 import { Presence } from "@skmate/ui";
 import { TextEntry } from "./TextEntry";
+import { canPickFolder } from "../platform/files";
+import { folderLine, LogoFolderEditor } from "./LogoFolder";
 
 /*
  * Every row of the Android settings groups, by its Android key (SettingsScreen.kt root rows, VideoPlayerSettingsScreen.kt
@@ -389,6 +391,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   const logoFrom: Array<Choice<Settings["logoSource"]>> = [{ value: "auto", label: t("sa_settings_auto"), recommended: true }, { value: "playlist", label: t("setLogoSourcePlaylist") }, { value: "guide", label: t("setLogoSourceGuide") }];
   add({ key: "logo_source", icon: "IMAGE", title: t("setLogoSource"), line: logoFrom.find((o) => o.value === s.logoSource)?.label ?? t("sa_settings_auto"),
     editor: () => <><div class="set-editor-sub">{t("setLogoSourceDesc")}</div>{choice(logoFrom, s.logoSource, (v) => set({ logoSource: v }))()}</> });
+  add({ key: "logo_folder", icon: "FOLDER", title: t("setLogoFolder"), find: t("setLogoFolderHint"), line: folderLine(), hidden: !canPickFolder(), editor: () => <LogoFolderEditor close={close} /> });
   const limits: Array<Choice<number>> = [10, 20, 30].map((n) => ({ value: n, label: String(n) }));
   limits.push({ value: 0, label: t("gssAll"), recommended: true });
   add({ key: "recent_limit", icon: "HISTORY", title: t("recentLimit"), line: s.recentLimit > 0 ? String(s.recentLimit) : t("gssAll"), editor: choice(limits, s.recentLimit, (v) => set({ recentLimit: v })) });
@@ -911,7 +914,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
     "tab_GUIDE_WIDTH", { h: "sa_settings_part_programme" }, "vp_programme_posters", "vp_seek_posters"],
   design: ["design"],
   appearance: [{ h: "sa_settings_part_theme", first: true }, "theme", "accent", "focus_highlight", "focus_width", "festive", "tab_GLASS_EFFECT",
-    { h: "sa_settings_part_text" }, "fonts", "font_size", "logo_source", "logo_size", "popup_size", "ui_zoom",
+    { h: "sa_settings_part_text" }, "fonts", "font_size", "logo_source", "logo_folder", "logo_size", "popup_size", "ui_zoom",
     { h: "sa_settings_part_animation" }, "animations", "motion_speed", "motion_auto"],
   layout: [{ h: "sa_settings_part_navigation", first: true }, "navigation", "nav_empty", "live_layout", "live_opens_in", "tab_CH_NAV",
     { h: "sa_settings_part_lists" }, "tab_PANEL_WIDTH", "browsing_lists", "tab_CONTENT_MENUS", "tab_WEATHER",

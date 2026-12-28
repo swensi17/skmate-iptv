@@ -1,5 +1,6 @@
 import { isAdultCategory, isAdultChannel, type Channel } from "@skmate/core";
 import { GuideData, type Programme } from "@skmate/epg";
+import { isLogoRef } from "./logoPictures";
 import { scoped } from "./scope";
 
 /*
@@ -11,6 +12,7 @@ const KEY = "skmate.channelEdits.v1";
 
 export interface ChannelEdit {
   name?: string;
+  /** An address, "guide" (the logo of the guide's channel) or a kept picture "pic:<id>" (logoPictures.ts). */
   logo?: string;
   hidden?: boolean;
   /** The stream address of the channel whose guide this one shows. */
@@ -38,7 +40,7 @@ export function loadEdits(store: Pick<Storage, "getItem"> = localStorage): Chann
       const e = v as Record<string, unknown>;
       const clean: ChannelEdit = {};
       if (typeof e.name === "string" && e.name.trim()) clean.name = e.name.trim().slice(0, 120);
-      if (typeof e.logo === "string" && /^https?:\/\//i.test(e.logo)) clean.logo = e.logo;
+      if (typeof e.logo === "string" && (/^https?:\/\//i.test(e.logo) || isLogoRef(e.logo))) clean.logo = e.logo;
       if (e.hidden === true) clean.hidden = true;
       if (typeof e.was === "string" && e.was) clean.was = e.was.slice(0, 200);
       if (typeof e.epgFrom === "string" && e.epgFrom) clean.epgFrom = e.epgFrom;
@@ -117,7 +119,7 @@ export function applyEdits(channels: readonly Channel[], edits: ChannelEdits): {
   for (const c of channels) {
     const e = edits[editKey(c)];
     if (!e) { shown.push(c); continue; }
-    const out = e.name || e.logo ? { ...c, ...(e.name && e.name !== c.name ? { name: e.name, ownName: c.name } : {}), ...(e.logo ? { logo: e.logo, ownLogo: true } : {}) } : c;
+    const out = e.name || e.logo ? { ...c, ...(e.name && e.name !== c.name ? { name: e.name, ownName: c.name } : {}), ...(!e.logo ? {} : isLogoRef(e.logo) ? { logoPick: e.logo } : { logo: e.logo, ownLogo: true }) } : c;
     (e.hidden ? hidden : shown).push(out);
   }
   return { shown, hidden };

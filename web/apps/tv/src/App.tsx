@@ -19,6 +19,7 @@ import { EditsContext, type EditsApi } from "./state/EditsContext";
 import { RecentContext, type RecentApi } from "./state/RecentContext";
 import { applyEdits, laterShift, editGuide, editKey, isAdultFor, loadEdits, patchEdit, followEdits, saveEdits, type ChannelEdits } from "./state/channelEdits";
 import { followList } from "./state/followList";
+import { usePictures } from "./state/logoPictures";
 import { historyKey, historyResolver } from "./state/history";
 import { findSeen, playlistOf } from "./state/seen";
 import { useHistory } from "./state/useHistory";
@@ -537,7 +538,8 @@ export function App() {
   }), [edits, edited.hidden, allChannels]);
   // The edited guide is made when the guide or the channels change, not with the minute: each minute only the time moves.
   const editedGuide = useMemo(() => editGuide(guide.data, allChannels, edits), [guide.data, allChannels, edits]);
-  const guideValue = useMemo(() => ({ data: editedGuide, now: guide.now, logos: settings.logoSource }), [editedGuide, guide.now, settings.logoSource]);
+  const pictures = usePictures();
+  const guideValue = useMemo(() => ({ data: editedGuide, now: guide.now, logos: settings.logoSource, pictures }), [editedGuide, guide.now, settings.logoSource, pictures]);
   // A provider's catalogue does not come from the channels: the list read again must not download it anew ("Update now" does).
   const vodEntries = pl.active && fromEntries(pl.active.url) ? pl.channels : NO_CHANNELS;
   const vodOwn = useMemo(() => (pl.active ? vodSourceOf(pl.active.url, vodEntries, hideAdult) : null), [pl.active?.url, vodEntries, hideAdult, pl.renewed]);

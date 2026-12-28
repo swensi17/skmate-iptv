@@ -13,7 +13,7 @@ export function followList(list: readonly Channel[], catalog: readonly Channel[]
     const at = now.get(c.id);
     const mine = playing !== null && c.id === playing.id;
     if (at && !mine) others++;
-    const next = mine ? (at && (at.name !== c.name || at.logo !== c.logo) ? { ...at, url: c.url } : c) : at;
+    const next = mine ? (at && (at.name !== c.name || at.logo !== c.logo || at.logoPick !== c.logoPick) ? { ...at, url: c.url } : c) : at;
     if (next !== c) same = false;
     if (next) out.push(next);
   }

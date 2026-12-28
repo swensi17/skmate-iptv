@@ -9,8 +9,8 @@ const CACHES = ["skmate.cache.", "skmate.epg."];
 
 /** Of this installation or this run (the update shell's builds, the journal, a pairing): never moved to another TV, never put back. */
 const PASSING = ["skmate.ota.", "skmate.update.", "skmate.journal", "skmate.pair.", "skmate.shell.", "skmate.clearGuide", "skmate.boot", "skmate.diag", "skmate.weather", "skmate.hlsdebug"];
-/** Set by how the app was opened here. */
-const HERE = ["skmate.msx", "skmate.startplay"];
+/** Set by how the app was opened here, and the folder of logos, whose pictures stay on this device. */
+const HERE = ["skmate.msx", "skmate.startplay", "skmate.logoFolder"];
 
 const wanted = (key: string) => key.startsWith(PREFIX) && !CACHES.some((c) => key.startsWith(c)) && !PASSING.some((p) => key.startsWith(p)) && HERE.indexOf(key) < 0;
 

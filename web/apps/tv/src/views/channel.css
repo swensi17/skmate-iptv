@@ -78,3 +78,5 @@ button.row.ch .redge .tag > svg { flex: none; margin-right: 6px; }
 .ch-menu-panel { display: flex; flex-direction: column; max-height: 900px; }
 .ch-menu-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .ch-menu-list .st-menu-lead { width: 56px; height: 36px; margin-right: 14px; }
+.ch-menu-logo > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ch-menu-list > .ch-menu-note { white-space: normal; color: var(--st-text); }

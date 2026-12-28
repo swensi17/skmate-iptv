@@ -29,3 +29,29 @@ describe("the source of the logos (#4639)", () => {
     expect(logoOf(ch("1", { logo: "mine", ownLogo: true }), data, "guide")).toBe("mine");
   });
 });
+
+describe("the order of the sources (4PDA 30, 32)", () => {
+  const guide = { logoOf: () => "guide" as string | undefined };
+  const none = { logoOf: () => undefined };
+  const ch = (more: Partial<Channel> = {}) => ({ id: "1", name: "1", url: "", group: "", logo: "list", ...more }) as Channel;
+  const from = (mine: string | null | undefined, folder: string | null | undefined) => ({ mine: () => mine, folder: () => folder });
+  it("puts what was chosen by hand before the folder, the playlist and the guide", () => {
+    for (const source of ["auto", "playlist", "guide"] as const) {
+      expect(logoOf(ch({ logo: "link", ownLogo: true }), guide, source, from(null, "folder"))).toBe("link");
+      expect(logoOf(ch({ logoPick: "pic:a" }), guide, source, from("mine", "folder"))).toBe("mine");
+      expect(logoOf(ch({ logoPick: "guide" }), guide, source, from(null, "folder"))).toBe("guide");
+      expect(logoOf(ch(), guide, source, from(null, "folder"))).toBe("folder");
+    }
+  });
+  it("falls back to the usual logo, as the settings have it", () => {
+    expect(logosOf(ch({ logoPick: "pic:a" }), guide, "auto", from("mine", null))).toEqual(["mine", "list"]);
+    expect(logosOf(ch(), guide, "guide", from(null, "folder"))).toEqual(["folder", "guide"]);
+    // A picture left on another device, a guide with no logo for the channel.
+    expect(logosOf(ch({ logoPick: "pic:a" }), guide, "auto", from(null, null))).toEqual(["list", "guide"]);
+    expect(logoOf(ch({ logoPick: "guide" }), none, "auto", from(null, null))).toBe("list");
+  });
+  it("loads nothing else while the picture is being read", () => {
+    expect(logosOf(ch({ logoPick: "pic:a" }), guide, "auto", from(undefined, "folder"))).toEqual([undefined, undefined]);
+    expect(logosOf(ch(), guide, "auto", from(null, undefined))).toEqual([undefined, undefined]);
+  });
+});
