@@ -996,23 +996,17 @@ def whole_(tag):
     a=((rows[-1]-rows[0]+1)/H if len(rows) else 0,(cols[-1]-cols[0]+1)/W if len(cols) else 0); return a
 def vitr26():
     # the pictures for the post: made up channels, an open film (Sintel, Blender Foundation, CC BY 3.0)
-    sh_=lambda c: subprocess.run(c,shell=True,cwd='w'); sh_('sudo apt-get install -y -q fonts-dejavu-core >/dev/null; pip install -q --break-system-packages pillow; curl -sfL --retry 3 -o sintel.mp4 https://download.blender.org/durian/trailer/sintel_trailer-1080p.mp4')
+    sh_=lambda c: subprocess.run(c,shell=True,cwd='w'); sh_('sudo apt-get install -y -q fonts-dejavu-core >/dev/null; pip install -q --break-system-packages pillow; for u in https://download.blender.org/durian/trailer/sintel_trailer-1080p.mp4 https://media.w3.org/2010/05/sintel/trailer_hd.mp4 https://test-videos.co.uk/vids/sintel/mp4/h264/1080/Sintel_1080_10s_10MB.mp4; do curl -4 -SfL --retry 2 -m 120 -A Mozilla/5.0 -o sintel.mp4 $u && break; done; ls -l sintel.mp4')
     for k,a in enumerate((13,21,30,37)): sh_(f'ffmpeg -loglevel error -y -ss {a} -t 6 -i sintel.mp4 -vf scale=1280:-2,fps=25 -c:v libx264 -preset veryfast -b:v 3M -minrate 3M -maxrate 3M -bufsize 3M -g 25 -c:a aac v{k}.mp4 && ffmpeg -loglevel error -y -stream_loop 9 -i v{k}.mp4 -c copy -f mpegts c{k}.ts')
     sh_(f'python3 ../.github/tv/demo.py {U.rstrip("/")} vit; sed -i "s#{U}epg.xml#{U}vit/epg.xml#g; s#{U}logo/#{U}vit/logo/#g" vit/pl.m3u; head -4 vit/pl.m3u; head -c 600 vit/epg.xml'); seamless()
     def png(name): open(f'out/{name}.png','wb').write(subprocess.run(['adb','exec-out','screencap','-p'],capture_output=True).stdout)
     def demo(c): sh('am broadcast -a com.android.systemui.demo -e command '+c)
     sh('settings put global sysui_demo_allowed 1; cmd uimode night yes; settings put secure ui_night_mode 2')
     for c in ('enter','clock -e hhmm 1200','battery -e level 100 -e plugged false','network -e wifi show -e level 4 -e fully true','network -e mobile hide','notifications -e visible false'): demo(c)
-    phone(U+'vit/pl.m3u'); time.sleep(45); demo('notifications -e visible false'); png('v-list'); snap('v-list')
-    n=see1('Кинозал'); b=box(n); x,y=b[0]+(b[2]-b[0])//3,(b[1]+b[3])//2; sh(f'(input tap {x} {y} &); (sleep 0.12; input tap {x} {y}); sleep 0.35'); png('v-star'); time.sleep(4); png('v-star-after'); key(4,wait=2) if find(still_dump() or ET.Element('x'),'Программа$') is not None else None
-    front(); longtap('Арена Спорт'); n=see1('^Скрыть',0); png('v-menu'); b=box(n); sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}; sleep 1.4'); png('v-hide'); sh('input tap 976 150'); time.sleep(5)
-    sh('input tap 1006 137'); time.sleep(4); png('v-find'); sh('input text HD'); time.sleep(5); png('v-found'); key(4,wait=2); key(4,wait=2); front()
+    phone(U+'vit/pl.m3u'); time.sleep(25); demo('notifications -e visible false'); png('v-list'); snap('v-list')
     n=see1('Премьера'); tap(n); time.sleep(10); png('v-play'); key(4,wait=4); png('v-mini')
-    tab('Настройки'); go('^Своя яркость',scroll=9,wait=2); png('v-bright'); go('^Скрывать кнопки',scroll=2); key(4,wait=2)
-    for i in range(5): sh('input swipe 540 700 540 2000 200'); time.sleep(1)
-    go('^Вид списка',scroll=8,wait=3); png('v-look'); key(4,wait=2); tab('Каналы'); go(r'[|]Категории|^Категории',wait=3); png('v-cat'); ok('alive',alive())
     # the same channels on a television
-    demo('exit'); sh('wm size reset; wm density reset; settings put system user_rotation 0'); fresh(U+'vit/pl.m3u'); start(); time.sleep(50); key(20,20,wait=.6); time.sleep(9); png('t-list'); snap('t-list')
+    demo('exit'); sh('settings put global policy_control immersive.full=*'); sh('wm size reset; wm density reset; settings put system user_rotation 0'); fresh(U+'vit/pl.m3u'); start(); time.sleep(30); key(20,20,wait=.6); time.sleep(9); png('t-list'); snap('t-list')
     sh('input keyevent --longpress 23'); time.sleep(3); png('t-menu'); snap('t-menu'); key(4,wait=2); key(23,wait=9); key(23,wait=1); png('t-play'); time.sleep(6); key(21,wait=3); png('t-over'); key(4,wait=2); key(4,wait=3); png('t-back'); journal('vitr')
 def film_(tag,job,w=1080,crop='',secs=4):
     sh(f'rm -f /sdcard/c.mp4; screenrecord --size 540x1200 --time-limit {secs} --bit-rate 8000000 /sdcard/c.mp4 & sleep 1.2; {job}; wait'); time.sleep(1); subprocess.run(['adb','pull','/sdcard/c.mp4','out/c.mp4'])
