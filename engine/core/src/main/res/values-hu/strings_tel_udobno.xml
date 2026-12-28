@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_undo">Visszavonás</string>
+    <string name="tel_fav_removed">Törölve a kedvencekből</string>
+    <string name="tel_own_brightness">Saját fényerő a lejátszóban</string>
+    <string name="tel_own_brightness_line">Teljes képernyőn, megjegyzi</string>
+    <string name="tel_hide_buttons">Gombok elrejtése ennyi után</string>
+    <string name="tel_drag_speed">Mozdulatok sebessége</string>
+    <string name="tel_rows">A csatornalista kinézete</string>
+    <string name="tel_row_programme">Aktuális műsor</string>
+    <string name="tel_search_start">Írjon be csatornát, műsort vagy filmet</string>
+    <string name="tel_search_busy">Keresés…</string>
+</resources>

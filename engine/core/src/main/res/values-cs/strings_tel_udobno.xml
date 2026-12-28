@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_undo">Vrátit</string>
+    <string name="tel_fav_removed">Odebráno z oblíbených</string>
+    <string name="tel_own_brightness">Vlastní jas přehrávače</string>
+    <string name="tel_own_brightness_line">Na celé obrazovce, pamatuje se</string>
+    <string name="tel_hide_buttons">Skrýt tlačítka po</string>
+    <string name="tel_drag_speed">Rychlost gest</string>
+    <string name="tel_rows">Vzhled seznamu kanálů</string>
+    <string name="tel_row_programme">Aktuální pořad</string>
+    <string name="tel_search_start">Zadejte kanál, pořad nebo film</string>
+    <string name="tel_search_busy">Hledám…</string>
+</resources>

@@ -157,7 +157,7 @@ fun cinematicQualityBadges(qualityRank: Int, advertisedCapabilities: String?): L
     advertisedCapabilities?.split("•")?.forEach { it.trim().takeIf(String::isNotEmpty)?.let(::add) }
 }
 
-/** "Movies" 46/800, then the crumb "‹ **Disney+ Kids Movies** · 136 titles" (no ‹ when the column is on screen). */
+/** "Movies" 46/800, then the crumb "‹ **Disney+ Kids Movies**, 136 titles" (no ‹ when the column is on screen). */
 @Composable
 internal fun VodHeader(section: String, category: String, count: String, showChevron: Boolean, modifier: Modifier = Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(22.mpx), verticalAlignment = Alignment.Bottom) {
@@ -169,10 +169,13 @@ internal fun VodHeader(section: String, category: String, count: String, showChe
         ) {
             if (showChevron) OwnTVIcon(OwnTVIcon.CHEVRON_LEFT, StageColors.Muted, Modifier.size(20.mpx))
             Text(
-                category, style = stageText(20, 700), color = stageAccent.accent,
+                "$category,", style = stageText(20, 700), color = stageAccent.accent,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
             )
-            Text("· $count", style = stageText(20, 500), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                count, style = stageText(20, 500), color = StageColors.Muted,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -279,7 +282,7 @@ internal fun VodHeroTitle(title: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** `metaHtml`: "2026 • Animation, Family • 1 h 42 min • ★ 8.4 [4K] [HDR]", 600 weight, dots at 40%. */
+/** `metaHtml`: "2026, Animation, Family, 1 h 42 min, ★ 8.4 [4K] [HDR]", 600 weight. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun VodMeta(parts: List<String>, rating: Double?, tags: List<String>, size: Int, modifier: Modifier = Modifier) {
@@ -287,12 +290,11 @@ internal fun VodMeta(parts: List<String>, rating: Double?, tags: List<String>, s
     val items = parts + listOfNotNull(rating?.let { "★" })
     FlowRow(
         modifier,
-        horizontalArrangement = Arrangement.spacedBy(14.mpx),
+        horizontalArrangement = Arrangement.spacedBy(8.mpx),
         verticalArrangement = Arrangement.spacedBy(6.mpx),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         items.forEachIndexed { i, part ->
-            if (i > 0) Text("•", style = stageText(size, 600), color = text.copy(alpha = 0.4f))
             if (part == "★" && i == items.lastIndex && rating != null) {
                 Text(
                     buildAnnotatedString {
@@ -302,7 +304,8 @@ internal fun VodMeta(parts: List<String>, rating: Double?, tags: List<String>, s
                     style = stageText(size, 600), color = text, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             } else {
-                Text(part, style = stageText(size, 600), color = text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val shown = if (i < items.lastIndex) "$part," else part
+                Text(shown, style = stageText(size, 600), color = text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         tags.forEach { StageTag(it) }
@@ -389,7 +392,7 @@ internal fun VodDetailsCard(info: VodTitleInfo?, hints: List<Pair<String, String
                     VodMeta(listOfNotNull(info.year?.toString(), info.runtimeSecs?.let { vodRuntime(it) }), info.rating, info.tags, 17)
                     if (info.genres.isNotEmpty()) {
                         Text(
-                            info.genres.joinToString(" · "), style = stageText(16, 700), color = stageAccent.accent,
+                            info.genres.joinToString(", "), style = stageText(16, 700), color = stageAccent.accent,
                             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.mpx),
                         )
                     }
@@ -409,7 +412,7 @@ internal fun VodDetailsCard(info: VodTitleInfo?, hints: List<Pair<String, String
     }
 }
 
-/** "2026 · ★ 8.4 · 1 h 30 min" under a list row's title: only the parts the title has. */
+/** "2026, ★ 8.4, 1 h 30 min" under a list row's title: only the parts the title has. */
 @Composable
 internal fun vodLine(year: Int?, rating: Double?, runtimeSecs: Int?): AnnotatedString {
     val runtime = runtimeSecs?.takeIf { it > 0 }?.let { vodRuntime(it) }
@@ -418,7 +421,10 @@ internal fun vodLine(year: Int?, rating: Double?, runtimeSecs: Int?): AnnotatedS
         year?.let { y -> parts += { append(y.toString()) } }
         rating?.takeIf { it > 0 }?.let { r -> parts += { withStyle(SpanStyle(color = StageColors.RatingStar)) { append("★") }; append(" " + vodRating(r)) } }
         runtime?.let { t -> parts += { append(t) } }
-        parts.forEachIndexed { i, part -> if (i > 0) append(" · "); part() }
+        parts.forEachIndexed { i, part ->
+            if (i > 0) append(", ")
+            part()
+        }
     }
 }
 

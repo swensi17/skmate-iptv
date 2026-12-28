@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_undo">वापस लाएं</string>
+    <string name="tel_fav_removed">पसंदीदा से हटाया गया</string>
+    <string name="tel_own_brightness">प्लेयर की अपनी चमक</string>
+    <string name="tel_own_brightness_line">पूरी स्क्रीन पर, याद रहती है</string>
+    <string name="tel_hide_buttons">बटन छिपाएं</string>
+    <string name="tel_drag_speed">जेस्चर की गति</string>
+    <string name="tel_rows">चैनल सूची का रूप</string>
+    <string name="tel_row_programme">अभी का कार्यक्रम</string>
+    <string name="tel_search_start">चैनल, कार्यक्रम या फ़िल्म लिखें</string>
+    <string name="tel_search_busy">खोज रहे हैं…</string>
+</resources>

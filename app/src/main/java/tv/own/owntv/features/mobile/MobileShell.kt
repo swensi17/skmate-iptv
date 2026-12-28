@@ -81,7 +81,9 @@ import tv.own.owntv.features.mobile.settings.MobileBarSettings
 import tv.own.owntv.features.mobile.settings.MobileGestures
 import tv.own.owntv.features.mobile.settings.MobileGuides
 import tv.own.owntv.features.mobile.settings.MobileMotionSettings
+import tv.own.owntv.features.mobile.settings.MobileRowsSettings
 import tv.own.owntv.features.mobile.settings.MobileSettings
+import tv.own.owntv.features.mobile.settings.MobileSubtitleSettings
 import tv.own.owntv.features.mobile.settings.MobileTags
 import tv.own.owntv.features.mobile.settings.StartupUpdate
 import tv.own.owntv.features.mobile.vod.MobileMoviePage
@@ -158,7 +160,7 @@ internal fun MobileShell(
                 MobileFullPage(channel.name, playback::closeProgramme, widest = RowsWidth) { MobileProgramme(channel, playback, Modifier.fillMaxSize()) }
             }
         }
-        MobileNotices(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing).padding(bottom = if (stand == Stand.STRIP) 152.dp else 80.dp))
+        MobileNotices(Modifier.align(Alignment.TopCenter))
         MobileFailures(Modifier.align(Alignment.Center).windowInsetsPadding(WindowInsets.safeDrawing))
         StartupUpdate(shell, quiet = stand != Stand.OPEN && nav.top == null)
     }
@@ -277,13 +279,13 @@ private fun SectionPages(tabs: List<MobileTab>, tab: MobileTab, onSelect: (Mobil
     }
 }
 
-/** The section's name; what stands on the bar below needs no second button here. */
+/** The section's name, and the search at its end: over a list it is always there, whatever stands on the bar below. */
 @Composable
 private fun SectionBar(tabs: List<MobileTab>, tab: MobileTab, nav: MobileNav) = MobileTopBar(stringResource(tab.label)) {
     if (tab.section == MainSection.LIVE_TV && MobileTab.RECORDINGS !in tabs) {
         MobileIconButton(OwnTVIcon.REC, stringResource(R.string.recording_title), { nav.open(MobileRoute.Recordings) })
     }
-    if (MobileTab.SEARCH !in tabs) MobileIconButton(OwnTVIcon.SEARCH, stringResource(R.string.common_nav_search), { nav.open(MobileRoute.Search) })
+    if (tab.section != MainSection.SETTINGS || MobileTab.SEARCH !in tabs) MobileIconButton(OwnTVIcon.SEARCH, stringResource(R.string.common_nav_search), { nav.open(MobileRoute.Search) })
 }
 
 @Composable
@@ -333,6 +335,7 @@ private fun Section(
 private fun TabPage(content: @Composable () -> Unit) =
     CompositionLocalProvider(LocalPagePlace provides PagePlace(enters = false, top = true, tab = true), content = content)
 
+@Suppress("CyclomaticComplexMethod")
 @Composable
 private fun Page(route: MobileRoute, playback: MobilePlayback, nav: MobileNav, visible: Set<MainSection>) {
     val settings: SettingsViewModel = koinViewModel()
@@ -355,5 +358,7 @@ private fun Page(route: MobileRoute, playback: MobilePlayback, nav: MobileNav, v
         MobileRoute.Search -> MobileSearch(playback, nav)
         MobileRoute.Motion -> MobileMotionSettings(settings, nav::back)
         MobileRoute.Bar -> MobileBarSettings(visible, nav::back)
+        MobileRoute.Rows -> MobileRowsSettings(settings, nav::back)
+        MobileRoute.Subtitles -> MobileSubtitleSettings(settings, nav::back)
     }
 }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_details">상세 정보</string>
+    <string name="title_release_date">개봉일</string>
+    <string name="title_budget">제작비</string>
+    <string name="title_countries">국가</string>
+    <string name="title_genre">장르</string>
+    <string name="title_production">제작</string>
+    <string name="title_tags">태그</string>
+    <string name="title_released">개봉</string>
+    <string name="title_soon">공개 예정</string>
+    <string name="title_on_air">방영 중</string>
+    <string name="title_ended">종영</string>
+    <string name="title_canceled">취소됨</string>
+    <string name="title_all_episodes">시즌 전체 회차: %1$d</string>
+</resources>

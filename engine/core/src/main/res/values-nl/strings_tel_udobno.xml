@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_undo">Terugzetten</string>
+    <string name="tel_fav_removed">Uit favorieten verwijderd</string>
+    <string name="tel_own_brightness">Eigen helderheid in de speler</string>
+    <string name="tel_own_brightness_line">Op volledig scherm, wordt onthouden</string>
+    <string name="tel_hide_buttons">Knoppen verbergen na</string>
+    <string name="tel_drag_speed">Snelheid van gebaren</string>
+    <string name="tel_rows">Uiterlijk van de zenderlijst</string>
+    <string name="tel_row_programme">Huidig programma</string>
+    <string name="tel_search_start">Typ een zender, programma of film</string>
+    <string name="tel_search_busy">Zoeken…</string>
+</resources>

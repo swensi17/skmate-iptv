@@ -54,6 +54,7 @@ internal fun AppearanceSettings(vm: SettingsViewModel, nav: MobileNav) {
             vm.setAccent(it)
         }
         MobileRow(stringResource(R.string.tel_tags), { nav.open(MobileRoute.Tags) }, icon = OwnTVIcon.LAYERS) { MobileChevron() }
+        MobileRow(stringResource(R.string.tel_rows), { nav.open(MobileRoute.Rows) }, icon = OwnTVIcon.LIST) { MobileChevron() }
         LanguageRow()
         MobileRow(stringResource(R.string.mobile_bar), { nav.open(MobileRoute.Bar) }, icon = OwnTVIcon.TILES) { MobileChevron() }
         MobileRow(stringResource(R.string.mobile_motion), { nav.open(MobileRoute.Motion) }, icon = OwnTVIcon.MOTION) { MobileChevron() }

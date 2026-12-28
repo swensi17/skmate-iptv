@@ -18,6 +18,15 @@
 1	app/src/main/java/tv/own/owntv/features/customize/MoveToCategoryDialog.kt	new
 1	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	liveListSqueeze
 1	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	Mbps
+1	app/src/main/java/tv/own/owntv/features/mobile/player/ScreenPrefs.kt	phone_player
+3	app/src/main/java/tv/own/owntv/features/mobile/settings/NetworkSettings.kt	\0
+1	app/src/main/java/tv/own/owntv/features/mobile/settings/NetworkSettings.kt	FunctionNaming
+1	app/src/main/java/tv/own/owntv/features/mobile/settings/NetworkSettings.kt	MaxLineLength
+1	app/src/main/java/tv/own/owntv/features/mobile/settings/RowsSettings.kt	FunctionNaming
+1	app/src/main/java/tv/own/owntv/features/mobile/settings/RowsSettings.kt	MaxLineLength
+1	app/src/main/java/tv/own/owntv/features/mobile/settings/SubtitleSettings.kt	FunctionNaming
+1	app/src/main/java/tv/own/owntv/features/mobile/settings/SubtitleSettings.kt	MagicNumber
+1	app/src/main/java/tv/own/owntv/features/mobile/settings/SubtitleSettings.kt	MaxLineLength
 1	app/src/main/java/tv/own/owntv/features/more/MoreScreen.kt	\0
 1	app/src/main/java/tv/own/owntv/features/remote/OwnTelegramBot.kt	code_at
 1	app/src/main/java/tv/own/owntv/features/remote/OwnTelegramBot.kt	data
@@ -153,6 +162,7 @@
 1	app/src/main/java/tv/own/owntv/features/remote/TelegramRemote.kt	type
 1	app/src/main/java/tv/own/owntv/features/remote/TelegramRemote.kt	unlink
 1	app/src/main/java/tv/own/owntv/features/remote/TelegramRemote.kt	until
+1	app/src/main/java/tv/own/owntv/features/search/SearchViewModel.kt	\0
 1	app/src/main/java/tv/own/owntv/features/settings/AppStorage.kt	image_cache
 1	app/src/main/java/tv/own/owntv/features/settings/AppStorage.kt	probe
 1	app/src/main/java/tv/own/owntv/features/settings/AppStorage.kt	tv-live-logo-art
@@ -177,6 +187,7 @@
 1	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	#BDBDBD
 1	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	#FFEB3B
 2	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	#FFFFFF
+1	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	MagicNumber
 4	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	vp_vout
 2	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	ktlint:standard:property-naming
 1	app/src/main/java/tv/own/owntv/features/shell/components/MediaDetailsScreen.kt	\0
@@ -197,3 +208,4 @@
 1	app/src/main/java/tv/own/owntv/ui/components/TvImeMetrics.kt	owntv_ime_calibration
 1	app/src/main/java/tv/own/owntv/ui/components/TvImeMetrics.kt	poll
 1	app/src/main/java/tv/own/owntv/ui/components/TvImeMetrics.kt	requested
+1	app/src/main/java/tv/own/owntv/ui/components/TvNotices.kt	LongParameterList

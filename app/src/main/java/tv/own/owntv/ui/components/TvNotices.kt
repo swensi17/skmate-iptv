@@ -53,6 +53,8 @@ object TvNotices {
         val millis: Long,
         val kind: String? = null,
         val action: Action? = null,
+        /** Something the viewer asked for is done: the phone marks it with a tick. */
+        val done: Boolean = false,
     )
 
     /** What a finger can do about a notice. Only the phone draws it: a remote never reaches a notice. */
@@ -61,11 +63,19 @@ object TvNotices {
     val items = mutableStateListOf<Notice>()
     private var next = 0L
 
-    fun show(title: String, text: String? = null, millis: Long = 5_000L, kind: String? = null, action: Action? = null) {
+    @Suppress("LongParameterList")
+    fun show(
+        title: String,
+        text: String? = null,
+        millis: Long = 5_000L,
+        kind: String? = null,
+        action: Action? = null,
+        done: Boolean = false,
+    ) {
         // The same message twice in a row is one message: it stays and restarts its time, it does not stack.
         // A newer message of the same [kind] (the buffer grown again) takes the older one's place.
         items.removeAll { (it.title == title && it.text == text) || (kind != null && it.kind == kind) }
-        items.add(0, Notice(next++, title, text, millis, kind, action))
+        items.add(0, Notice(next++, title, text, millis, kind, action, done))
         while (items.size > MAX) items.removeAt(items.lastIndex)
     }
 

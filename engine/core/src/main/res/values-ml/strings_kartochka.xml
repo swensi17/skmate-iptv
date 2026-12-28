@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_details">വിശദാംശങ്ങൾ</string>
+    <string name="title_release_date">റിലീസ് തീയതി</string>
+    <string name="title_budget">ബജറ്റ്</string>
+    <string name="title_countries">രാജ്യങ്ങൾ</string>
+    <string name="title_genre">വിഭാഗം</string>
+    <string name="title_production">നിർമ്മാണം</string>
+    <string name="title_tags">ടാഗുകൾ</string>
+    <string name="title_released">റിലീസായി</string>
+    <string name="title_soon">ഉടൻ വരുന്നു</string>
+    <string name="title_on_air">തുടരുന്നു</string>
+    <string name="title_ended">അവസാനിച്ചു</string>
+    <string name="title_canceled">റദ്ദാക്കി</string>
+    <string name="title_all_episodes">സീസണിലെ എല്ലാ എപ്പിസോഡുകളും: %1$d</string>
+</resources>

@@ -41,9 +41,10 @@ internal fun MobileSettings(vm: SettingsViewModel, live: LiveViewModel, nav: Mob
             MobileRow(stringResource(R.string.more_profile_switch), onSwitchProfile, icon = OwnTVIcon.PERSON) { MobileChevron() }
         }
         AppearanceSettings(vm, nav)
-        PlayerSettings(vm) { nav.open(MobileRoute.Gestures) }
+        PlayerSettings(vm, { nav.open(MobileRoute.Gestures) }) { nav.open(MobileRoute.Subtitles) }
         AdultSettings(live)
         WatchingSettings(vm)
+        NetworkSettings(vm)
         MobileCard(stringResource(R.string.settings_group_app)) {
             MobileRow(stringResource(R.string.settings_check_updates), { updating = true }, icon = OwnTVIcon.REFRESH) { MobileChevron() }
             SwitchRow(

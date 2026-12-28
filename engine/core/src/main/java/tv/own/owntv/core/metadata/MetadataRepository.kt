@@ -57,6 +57,12 @@ class MetadataRepository(
         return profileAllowsAdultMetadata(profileDao.getById(profileId)?.isKids)
     }
 
+    /** A show's page and its episodes both ask for the show within a second: the later one finds what the first has brought. */
+    private val titleLocks = Array(TITLE_LOCKS) { kotlinx.coroutines.sync.Mutex() }
+
+    private suspend fun <T> oneAtATime(localKey: String, block: suspend () -> T): T =
+        titleLocks[Math.floorMod(localKey.hashCode(), TITLE_LOCKS)].withLock { block() }
+
     /**
      * A cached row is only usable if its cast is in the current format. Rows written before cast photos
      * existed hold names only and can never render a photo, so they are treated as stale and re-fetched
@@ -68,7 +74,10 @@ class MetadataRepository(
      * Resolve TMDB metadata for a movie. Returns the cached row (fresh or freshly fetched), or null when
      * enrichment is off, no confident match exists, or the network failed. Cheap on repeat calls.
      */
-    suspend fun resolveMovie(movie: MovieEntity): MetadataCacheEntity? {
+    suspend fun resolveMovie(movie: MovieEntity): MetadataCacheEntity? =
+        oneAtATime(movieLocalKey(movie)) { resolveMovieNow(movie) }
+
+    private suspend fun resolveMovieNow(movie: MovieEntity): MetadataCacheEntity? {
         if (!settings.metadataConfig().enabled) return null
         healNegativeMatchesOnce()
 
@@ -116,7 +125,10 @@ class MetadataRepository(
      * Resolve TMDB metadata for a series (show-level). Same lazy resolve + cache + negative-cache as
      * [resolveMovie], but against TMDB's TV endpoints. Cache/match keyed with the "tv" type.
      */
-    suspend fun resolveSeries(series: tv.own.owntv.core.database.entity.SeriesEntity): MetadataCacheEntity? {
+    suspend fun resolveSeries(series: tv.own.owntv.core.database.entity.SeriesEntity): MetadataCacheEntity? =
+        oneAtATime(seriesLocalKey(series)) { resolveSeriesNow(series) }
+
+    private suspend fun resolveSeriesNow(series: tv.own.owntv.core.database.entity.SeriesEntity): MetadataCacheEntity? {
         if (!settings.metadataConfig().enabled) return null
         healNegativeMatchesOnce()
 
@@ -211,6 +223,7 @@ class MetadataRepository(
                 trailerKey = details.trailerKey,
                 logoPath = details.logoPath,
                 originalLanguage = details.originalLanguage,
+                extraJson = details.extras.toJson(),
                 updatedAt = now,
             )
             fallback != null -> MetadataCacheEntity(
@@ -276,6 +289,22 @@ class MetadataRepository(
         return row.originalLanguage
             ?: fetchAndCacheTv(row.tmdbId, currentLang(), fallback = null, force = true)?.originalLanguage
     }
+
+    /** [resolveMovie] for the film's own page: a row cached before v55 is completed there, once. */
+    suspend fun movieForPage(movie: MovieEntity): MetadataCacheEntity? {
+        val row = resolveMovie(movie) ?: return null
+        return if (lacksExtras(row)) fetchAndCache(row.tmdbId, currentLang(), force = true) ?: row else row
+    }
+
+    /** Series counterpart to [movieForPage]. */
+    suspend fun seriesForPage(series: tv.own.owntv.core.database.entity.SeriesEntity): MetadataCacheEntity? {
+        val row = resolveSeries(series) ?: return null
+        return if (lacksExtras(row)) fetchAndCacheTv(row.tmdbId, currentLang(), fallback = null, force = true) ?: row else row
+    }
+
+    /** A row of the search hit alone has just been refused its details: it waits its hour. */
+    private fun lacksExtras(row: MetadataCacheEntity): Boolean =
+        row.extraJson == null && System.currentTimeMillis() - row.updatedAt < STUB_AGE_MS
 
     /**
      * Resolve per-episode TMDB metadata (still, plot, air date, rating). First resolves the show
@@ -635,6 +664,7 @@ class MetadataRepository(
                 trailerKey = details.trailerKey,
                 logoPath = details.logoPath,
                 originalLanguage = details.originalLanguage,
+                extraJson = details.extras.toJson(),
                 updatedAt = now,
             )
             fallback != null -> MetadataCacheEntity(
@@ -656,6 +686,7 @@ class MetadataRepository(
             .map { Scored(it, score(query, year, it)) }
             .filter { it.score >= ACCEPT_THRESHOLD }
             .maxByOrNull { it.score }
+            ?: TitleMatchScorer.byYear(query, year, hits)?.let { Scored(it, ACCEPT_THRESHOLD) }
     }
 
     private data class Scored(val result: MetadataSearchResult, val score: Double)
@@ -674,6 +705,7 @@ class MetadataRepository(
 
     companion object {
         private const val TAG = "MetadataRepository"
+        private const val TITLE_LOCKS = 16
         private const val TYPE_MOVIE = "movie"
         private const val TYPE_TV = "tv"
         private const val TYPE_EPISODE = "episode"
@@ -687,9 +719,10 @@ class MetadataRepository(
 
         /**
          * Bump when a matcher change makes previously cached misses wrong — existing installs then drop
-         * their negative rows once ([healNegativeMatchesOnce]). 1 = scoring against `original_title`, 2 = words without signs and ё.
+         * their negative rows once ([healNegativeMatchesOnce]). 1 = scoring against `original_title`, 2 = words without signs and ё,
+         * 3 = a name in other letters by its year.
          */
-        private const val MATCH_HEURISTICS_VERSION = 2
+        private const val MATCH_HEURISTICS_VERSION = 3
 
         /**
          * Focus debounce for on-demand metadata resolves, shared by the movie / series / episode panes.
@@ -699,6 +732,11 @@ class MetadataRepository(
          * traffic. At 700 ms a scroll costs nothing and only settling on a title resolves it.
          */
         const val FOCUS_DEBOUNCE_MS = 700L
+
+        /** The rest before the details of an opened page are asked for: one closed at once costs nothing. */
+        const val PAGE_REST_MS = 300L
+
+        fun restMs(page: Boolean): Long = if (page) PAGE_REST_MS else FOCUS_DEBOUNCE_MS
 
         // 180 days, not 60: TMDB details for a released title barely change, and a shorter TTL just buys
         // a re-download of identical JSON. Negative stays at 7 days — a miss is worth retrying sooner.

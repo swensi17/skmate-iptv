@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The section with the plot, dates, money and cast of a film or a show. -->
+    <string name="title_details">Details</string>
+    <string name="title_release_date">Release date</string>
+    <string name="title_budget">Budget</string>
+    <string name="title_countries">Countries</string>
+    <!-- A button with a number beside it: how many genres; opens their list. -->
+    <string name="title_genre">Genres</string>
+    <!-- A button with a number beside it: the companies that made it. -->
+    <string name="title_production">Production</string>
+    <!-- A button with a number beside it: what it is about, in words. -->
+    <string name="title_tags">Tags</string>
+    <!-- The state of a film, on a small label. -->
+    <string name="title_released">Released</string>
+    <string name="title_soon">Coming soon</string>
+    <!-- The state of a show: new seasons still come. -->
+    <string name="title_on_air">Ongoing</string>
+    <!-- The state of a show: no more seasons. -->
+    <string name="title_ended">Ended</string>
+    <string name="title_canceled">Canceled</string>
+    <string name="title_all_episodes">All episodes of the season: %1$d</string>
+</resources>

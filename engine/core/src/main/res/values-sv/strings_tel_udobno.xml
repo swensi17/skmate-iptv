@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_undo">Ångra</string>
+    <string name="tel_fav_removed">Borttagen från favoriter</string>
+    <string name="tel_own_brightness">Egen ljusstyrka i spelaren</string>
+    <string name="tel_own_brightness_line">I helskärm, sparas</string>
+    <string name="tel_hide_buttons">Dölj knappar efter</string>
+    <string name="tel_drag_speed">Gesternas hastighet</string>
+    <string name="tel_rows">Kanallistans utseende</string>
+    <string name="tel_row_programme">Pågående program</string>
+    <string name="tel_search_start">Skriv kanal, program eller film</string>
+    <string name="tel_search_busy">Söker…</string>
+</resources>

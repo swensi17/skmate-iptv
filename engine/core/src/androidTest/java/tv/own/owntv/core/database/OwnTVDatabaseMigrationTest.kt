@@ -631,6 +631,37 @@ class OwnTVDatabaseMigrationTest {
     }
 
     @Test
+    fun migrateVersion54To55_addsExtraJson_keepingCachedRows() {
+        context.deleteDatabase(DB_NAME)
+        val db54 = context.openOrCreateDatabase(DB_NAME, Context.MODE_PRIVATE, null)
+        try {
+            executeSchemaQueries(db54, "tv.own.owntv.core.database.OwnTVDatabase/54.json")
+            db54.execSQL(
+                "INSERT INTO metadata_cache (`key`, tmdbId, type, title, year, updatedAt, originalLanguage) " +
+                    "VALUES ('movie:496243', 496243, 'movie', 'Parasite', 2019, 7, 'ko')",
+            )
+            db54.version = 54
+        } finally {
+            db54.close()
+        }
+
+        val db = openWithAllMigrations()
+        try {
+            val sqlite = openForAssertions(db)
+            assertColumnExists(sqlite, "metadata_cache", "extraJson")
+            // The cached row came through; its page's own lines are asked for when the page is opened.
+            sqlite.prepare("SELECT title, originalLanguage, extraJson FROM metadata_cache").use {
+                assertTrue(it.step())
+                assertEquals("Parasite", it.getText(0))
+                assertEquals("ko", it.getText(1))
+                assertTrue(it.isNull(2))
+            }
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
     fun migrateVersion45To46_dropsSoftwareDecode_keepingQuirkRows() {
         context.deleteDatabase(DB_NAME)
         val db45 = context.openOrCreateDatabase(DB_NAME, Context.MODE_PRIVATE, null)

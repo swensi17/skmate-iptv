@@ -3,7 +3,6 @@
 package tv.own.owntv.features.mobile.vod
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.res.stringResource
@@ -13,11 +12,13 @@ import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.PlaybackProgressEntity
-import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.live.shownCategories
+import tv.own.owntv.features.movies.movieMetaForPage
+import tv.own.owntv.features.movies.rememberMovieActions
+import tv.own.owntv.features.movies.rememberMovieUi
 
 @Composable
 internal fun MobileMovies(playback: MobilePlayback, wide: Boolean, onManage: () -> Unit, onOpen: (MovieEntity) -> Unit) {
@@ -53,29 +54,17 @@ internal fun PlaybackProgressEntity?.share(): Float =
 @Composable
 internal fun MobileMoviePage(movie: MovieEntity, playback: MobilePlayback, onBack: () -> Unit) {
     val vm = playback.models.movies
-    LaunchedEffect(movie.id) { vm.onMovieFocused(movie) }
-    val found by vm.selectedMovieMeta.collectAsStateWithLifecycle()
-    val meta = found?.takeIf { it.movieId == movie.id }?.cache
-    val favourites by vm.favoriteIds.collectAsStateWithLifecycle()
-    val progress by vm.movieProgress.collectAsStateWithLifecycle()
-    val saved = progress[movie.id]
-    val watched = saved != null && vm.isMovieCompleted(saved)
+    val meta = movieMetaForPage(movie, vm)
+    val mode by vm.metadataMode.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
-    val resume = if (watched) null else saved?.positionMs?.takeIf { it >= RESUME_FROM_MS }
+    val ui = rememberMovieUi(movie, meta, vm, BACKDROP)
+    val actions = rememberMovieActions(movie, vm) { at -> scope.launch { playback.movie(movie, at) } }
     VodPage(
-        VodAbout(
-            title = movie.name, poster = movie.posterUrl?.takeIf { it.isNotBlank() } ?: MetadataImages.poster(meta?.posterPath),
-            backdrop = movie.backdropUrl?.takeIf { it.isNotBlank() } ?: MetadataImages.backdrop(meta?.backdropPath),
-            year = movie.year ?: meta?.year, rating = movie.rating?.takeIf { it > 0 } ?: meta?.rating,
-            minutes = movie.durationSecs?.let { it / SECONDS_IN_MINUTE }?.takeIf { it > 0 },
-            plot = meta?.overview?.takeIf { it.isNotBlank() } ?: movie.plot,
-        ),
-        favourite = movie.id in favourites, onFavourite = { vm.toggleFavorite(movie) }, onBack = onBack,
-        watched = watched, onWatched = { if (watched) vm.markMovieUnwatched(movie) else vm.markMovieWatched(movie) },
-        actions = { PlayButtons(resume, onPlay = { at -> scope.launch { playback.movie(movie, at) } }) },
+        ui.copy(plot = meta?.overview?.takeIf { it.isNotBlank() } ?: ui.plot),
+        picture = ui.backdrop != null || mode.enrich, actions = actions,
+        favourite = actions.favourite, onFavourite = actions.onFavourite, onBack = onBack,
     )
 }
 
-/** Less than this is not worth coming back to. */
-internal const val RESUME_FROM_MS = 10_000L
-private const val SECONDS_IN_MINUTE = 60
+/** As many pixels as a phone shows. */
+internal const val BACKDROP = "w780"

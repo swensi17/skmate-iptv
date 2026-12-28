@@ -283,6 +283,9 @@ class SeriesViewModel(
     private val _selectedSeries = MutableStateFlow<SeriesEntity?>(null)
     val selectedSeries: StateFlow<SeriesEntity?> = _selectedSeries.asStateFlow()
 
+    private val _openedSeries = MutableStateFlow<SeriesEntity?>(null)
+    val openedSeries: StateFlow<SeriesEntity?> = _openedSeries.asStateFlow()
+
     /** On-demand TMDB enrichment for the focused series (show-level), tagged with the series id to avoid
      *  stale meta during the debounce. Null when off or no confident match. */
     /** Bumped by [refetchSeriesMeta] to force the focused series' TMDB resolve to re-run after clearing its cache. */
@@ -292,16 +295,22 @@ class SeriesViewModel(
     /** TMDB details already resolved this session, by title id: shown without the focus debounce. */
     private val resolvedMeta = java.util.concurrent.ConcurrentHashMap<Long, tv.own.owntv.core.database.entity.MetadataCacheEntity>()
 
-    val selectedSeriesMeta: StateFlow<SeriesMeta?> = combine(_selectedSeries, _seriesMetaTick) { s, tick -> s to tick }
-        .distinctUntilChanged { a, b -> a.first?.id == b.first?.id && a.second == b.second }
+    val selectedSeriesMeta: StateFlow<SeriesMeta?> = combine(_selectedSeries, _seriesMetaTick, _openedSeries) { s, tick, open ->
+        Triple(s, tick, s != null && s.id == open?.id)
+    }
+        .distinctUntilChanged { a, b -> a.first?.id == b.first?.id && a.second == b.second && a.third == b.third }
         // See MetadataRepository.FOCUS_DEBOUNCE_MS — 700 ms so scrolling past cards costs nothing.
         // A title resolved once this session shows at once; only an unseen one waits the focus debounce
         // (FOCUS_DEBOUNCE_MS: scrolling past cards must cost nothing), then reads the DB cache or TMDB.
-        .transformLatest { (s, _) ->
+        // The show's own page waits less, and wants the lines a row cached by an older version lacks.
+        .transformLatest { (s, _, page) ->
             if (s == null) { emit(null); return@transformLatest }
-            resolvedMeta[s.id]?.let { emit(SeriesMeta(s.id, it)); return@transformLatest }
-            delay(tv.own.owntv.core.metadata.MetadataRepository.FOCUS_DEBOUNCE_MS)
-            val cache = runCatching { metadata.resolveSeries(s) }.getOrNull()
+            resolvedMeta[s.id]?.let {
+                emit(SeriesMeta(s.id, it))
+                if (!page || it.extraJson != null) return@transformLatest
+            }
+            delay(tv.own.owntv.core.metadata.MetadataRepository.restMs(page))
+            val cache = runCatching { if (page) metadata.seriesForPage(s) else metadata.resolveSeries(s) }.getOrNull()
             if (cache != null) {
                 if (resolvedMeta.size > 500) resolvedMeta.clear()
                 resolvedMeta[s.id] = cache
@@ -325,9 +334,6 @@ class SeriesViewModel(
     /** Source mode — the pane/details use it to flip provider/TMDB precedence. */
     val metadataMode: StateFlow<tv.own.owntv.core.metadata.MetadataMode> = settings.metadataMode
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.metadata.MetadataMode.PROVIDER_PLUS_TMDB)
-
-    private val _openedSeries = MutableStateFlow<SeriesEntity?>(null)
-    val openedSeries: StateFlow<SeriesEntity?> = _openedSeries.asStateFlow()
 
     // The series whose episode queue is currently playing — drives the player HUD's favorite toggle
     // (distinct from _openedSeries, which tracks the browse/detail selection).

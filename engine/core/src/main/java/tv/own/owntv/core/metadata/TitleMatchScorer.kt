@@ -26,6 +26,17 @@ object TitleMatchScorer {
         return score.coerceIn(0.0, 1.0)
     }
 
+    /**
+     * A Russian name in an app of another language: TMDB finds the film by it but answers with names of other
+     * letters, so there is nothing to compare. The year alone decides then, and the best known film of it.
+     */
+    fun byYear(query: String, year: Int?, hits: List<MetadataSearchResult>): MetadataSearchResult? {
+        if (year == null || !isCyrillic(query)) return null
+        return hits.filter { it.year == year && !isCyrillic(it.title) && !isCyrillic(it.originalTitle.orEmpty()) }.maxByOrNull { it.popularity }
+    }
+
+    private fun isCyrillic(text: String): Boolean = CYRILLIC.containsMatchIn(text)
+
     private fun titleSimilarity(query: String, candidate: String): Double {
         val title = fold(candidate)
         if (query.isBlank() || title.isBlank()) return 0.0
@@ -53,6 +64,7 @@ object TitleMatchScorer {
         return intersection / (left.size + right.size - intersection)
     }
 
+    private val CYRILLIC = Regex("""\p{IsCyrillic}""")
     private val WORD_SPLIT = Regex("""\s+""")
     private val NOT_A_WORD = Regex("""[^\p{L}\p{M}\p{N}]+""")
 }

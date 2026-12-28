@@ -1,142 +1,282 @@
-@file:Suppress("FunctionNaming", "LongParameterList", "MatchingDeclarationName", "MaxLineLength")
+@file:Suppress("FunctionNaming", "LongParameterList", "MagicNumber", "MaxLineLength", "TooManyFunctions")
 
 package tv.own.owntv.features.mobile.vod
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
+import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
-import coil3.compose.AsyncImage
 import tv.own.owntv.R
+import tv.own.owntv.core.metadata.CastMember
+import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.features.mobile.kit.MobileButton
+import tv.own.owntv.features.mobile.kit.MobileChip
 import tv.own.owntv.features.mobile.kit.MobileFullPage
 import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileList
+import tv.own.owntv.features.mobile.kit.MobileStrip
 import tv.own.owntv.features.mobile.kit.MobileText
 import tv.own.owntv.features.mobile.kit.MobileType
-import tv.own.owntv.features.mobile.kit.lowWindow
 import tv.own.owntv.features.mobile.kit.mobileAccent
-import tv.own.owntv.features.shell.components.vodRating
+import tv.own.owntv.features.shell.components.vodRuntime
+import tv.own.owntv.features.title.BackdropBehind
+import tv.own.owntv.features.title.PersonPhoto
+import tv.own.owntv.features.title.Shade
+import tv.own.owntv.features.title.TitleActions
+import tv.own.owntv.features.title.TitleUi
+import tv.own.owntv.features.title.favouriteLabel
+import tv.own.owntv.features.title.marks
+import tv.own.owntv.features.title.watchedLabel
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.formatTimestamp
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StageColors
 
-/** What is known about a film or a show. */
-internal data class VodAbout(
-    val title: String,
-    val poster: String?,
-    val backdrop: String?,
-    val year: Int?,
-    val rating: Double?,
-    val minutes: Int?,
-    val plot: String?,
-)
+/** How the page stands in a window of this size: a poster beside the words, or all in one column under the picture. */
+@Immutable
+private class PageShape(val wide: Boolean, val poster: Dp, val top: Dp, val picture: Dp, val least: Dp)
 
-private const val POSTER_RATIO = 2f / 3f
+private fun shapeFor(width: Dp, height: Dp, picture: Boolean): PageShape {
+    if (width < WideFrom) {
+        // The picture may come later: its room is kept all the same, so that nothing moves when it does.
+        return PageShape(wide = false, (width * 0.29f).coerceIn(92.dp, 132.dp), if (picture) (width * 0.26f).coerceIn(84.dp, 150.dp) else 8.dp, width, 0.dp)
+    }
+    val across = min(width * 0.73f, height * 0.95f * PICTURE_RATIO)
+    return PageShape(
+        wide = true, poster = min(260.dp, min(width * 0.21f, height * 0.62f * POSTER_RATIO)),
+        top = height * 0.06f, across, least = if (picture) across / PICTURE_RATIO * 0.86f else 0.dp,
+    )
+}
 
-/** The page of a film or a show: its picture, what it is about, and under it whatever [more] adds. */
+/**
+ * The page of a film or a show: its picture, what it is and what can be done with it, then whatever [more] adds, then
+ * the rest of what is known. [picture]: whether a picture is there or may still come. [seasons] goes before the genres.
+ */
 @Composable
 internal fun VodPage(
-    about: VodAbout,
+    ui: TitleUi,
+    picture: Boolean,
+    actions: TitleActions?,
     favourite: Boolean,
     onFavourite: () -> Unit,
     onBack: () -> Unit,
-    watched: Boolean? = null,
-    onWatched: () -> Unit = {},
-    actions: @Composable () -> Unit = {},
+    seasons: String? = null,
     more: LazyListScope.() -> Unit = {},
 ) {
     MobileFullPage(
         "", onBack,
         actions = {
-            if (watched != null) {
-                MobileIconButton(
-                    OwnTVIcon.CHECK, stringResource(if (watched) R.string.content_mark_unwatched else R.string.content_mark_watched), onWatched,
-                    tint = if (watched) mobileAccent else StageColors.Muted,
-                )
+            actions?.watched?.let {
+                MobileIconButton(OwnTVIcon.CHECK, watchedLabel(it), actions.onWatched, tint = if (it) mobileAccent else StageColors.Muted)
             }
             MobileIconButton(
-                OwnTVIcon.FAVORITE, stringResource(if (favourite) R.string.content_remove_favourite else R.string.content_add_favourite), onFavourite,
+                OwnTVIcon.FAVORITE, favouriteLabel(favourite), onFavourite,
                 tint = if (favourite) mobileAccent else StageColors.Muted, filled = favourite,
             )
         },
     ) {
-        MobileList(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-            item { Header(about) }
-            item { Box(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) { actions() } }
-            if (!about.plot.isNullOrBlank()) {
-                item {
-                    MobileText(
-                        about.plot, MobileType.Body, StageColors.Body,
-                        Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val shape = shapeFor(maxWidth, maxHeight, picture)
+            val list = rememberLazyListState()
+            BackdropBehind(ui.backdrop, LocalStagePalette.current.page, list, shape.picture, if (shape.wide) Shade.Wide else Shade.Tall)
+            MobileList(Modifier.fillMaxSize(), list, PaddingValues(bottom = 24.dp)) {
+                item(key = "head") { if (shape.wide) WideHead(ui, actions, seasons, shape) else TallHead(ui, actions, seasons, shape) }
+                more()
+                details(ui)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TallHead(ui: TitleUi, actions: TitleActions?, seasons: String?, shape: PageShape) {
+    Column(Modifier.fillMaxWidth().padding(start = Edge, end = Edge, top = shape.top)) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            PosterArt(ui.poster, Modifier.width(shape.poster).aspectRatio(POSTER_RATIO))
+            Column(Modifier.weight(1f).padding(start = 16.dp)) {
+                Origin(ui)
+                Name(ui.title, TALL_NAME)
+            }
+        }
+        actions?.let { PlayButtons(it, Modifier.fillMaxWidth().padding(top = 16.dp), whole = true) }
+        Words(ui, seasons, Modifier.padding(top = 16.dp))
+    }
+}
+
+@Composable
+private fun WideHead(ui: TitleUi, actions: TitleActions?, seasons: String?, shape: PageShape) {
+    Row(Modifier.fillMaxWidth().heightIn(min = shape.least).padding(start = Edge, end = Edge, top = shape.top, bottom = 8.dp)) {
+        PosterArt(ui.poster, Modifier.width(shape.poster).aspectRatio(POSTER_RATIO))
+        Column(
+            Modifier.weight(1f).padding(start = 24.dp).heightIn(min = shape.poster / POSTER_RATIO).widthIn(max = 720.dp),
+            verticalArrangement = Arrangement.Bottom,
+        ) {
+            Origin(ui)
+            Name(ui.title, if (shape.poster < 180.dp) TALL_NAME else WIDE_NAME)
+            Words(ui, seasons, Modifier.padding(top = 10.dp))
+            actions?.let { PlayButtons(it, Modifier.padding(top = 18.dp), whole = false) }
+        }
+    }
+}
+
+@Composable
+private fun Origin(ui: TitleUi) {
+    if (ui.origin.isNotEmpty()) Text(ui.origin, Modifier.padding(bottom = 4.dp), style = MobileType.Line, color = StageColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+}
+
+/** A long name is smaller before it takes a third line. */
+@Composable
+private fun Name(name: String, most: Int) {
+    val size = if (name.length > LONG_NAME) most * SMALLER else most.toFloat()
+    Text(
+        name, style = MobileType.Title.copy(fontSize = size.sp, lineHeight = (size * 1.15f).sp, fontWeight = FontWeight.Bold),
+        color = StageColors.Text, maxLines = 4, overflow = TextOverflow.Ellipsis,
+    )
+}
+
+/** The tagline, the rating, the age and the rest that is said in a word. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Words(ui: TitleUi, seasons: String?, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        ui.tagline?.let { Text(it, style = MobileType.Body, color = StageColors.Body, maxLines = 3, overflow = TextOverflow.Ellipsis) }
+        val marks = ui.marks()
+        if (marks.isNotEmpty()) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                marks.forEach {
+                    Text(
+                        it, style = MobileType.Line.copy(fontWeight = FontWeight.SemiBold), color = StageColors.Body, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.heightIn(min = 26.dp).border(1.dp, StageColors.Dim, RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 4.dp),
                     )
                 }
             }
-            more()
+        }
+        val last = listOfNotNull(ui.runtimeSecs?.let { vodRuntime(it) }, seasons, ui.genres.joinToString(", ").ifEmpty { null })
+        if (last.isNotEmpty()) Text(last.joinToString(", "), style = MobileType.Line.copy(fontWeight = FontWeight.SemiBold), color = StageColors.Muted)
+    }
+}
+
+/** Play, or go on from where it was left and start again; as wide as the page when [whole]. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PlayButtons(actions: TitleActions, modifier: Modifier, whole: Boolean) {
+    val each = if (whole) Modifier.fillMaxWidth() else Modifier
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val resume = actions.resumeMs
+        if (resume != null) {
+            MobileButton(stringResource(R.string.content_resume_episode, formatTimestamp(resume)), { actions.onPlay(resume) }, each, icon = OwnTVIcon.PLAY)
+            MobileButton(stringResource(R.string.common_start_over), { actions.onPlay(0L) }, each, filled = false)
+        } else {
+            MobileButton(stringResource(R.string.home_trending_play), { actions.onPlay(0L) }, each, icon = OwnTVIcon.PLAY)
+        }
+    }
+}
+
+private fun LazyListScope.details(ui: TitleUi) {
+    if (!ui.hasDetails) return
+    item(key = "about") {
+        Column(Modifier.fillMaxWidth().padding(start = Edge, end = Edge, top = 20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(R.string.title_details), style = MobileType.Title, color = StageColors.Text)
+            ui.plot?.takeIf { it.isNotBlank() }?.let { MobileText(it, MobileType.Body, StageColors.Body, Modifier.widthIn(max = 580.dp)) }
+            Facts(ui.facts)
+            Lists(ui.lists)
+        }
+    }
+    // A row of its own: the photos are asked for when it comes on screen.
+    if (ui.cast.isNotEmpty()) item(key = "cast") { Cast(ui.cast) }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Facts(facts: List<Pair<Int, String>>) {
+    if (facts.isEmpty()) return
+    FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        facts.forEach { (name, value) ->
+            Column(Modifier.widthIn(max = 360.dp)) {
+                Text(stringResource(name), style = MobileType.Line, color = StageColors.Muted)
+                Text(value, style = MobileType.Body.copy(fontWeight = FontWeight.SemiBold), color = StageColors.Text)
+            }
+        }
+    }
+}
+
+/** A touch unfolds a list under the row, another folds it. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Lists(lists: List<Pair<Int, List<String>>>) {
+    if (lists.isEmpty()) return
+    var open by rememberSaveable { mutableStateOf<Int?>(null) }
+    FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        lists.forEach { (name, all) ->
+            MobileChip(stringResource(name) + "  " + all.size, selected = open == name, { open = if (open == name) null else name })
+        }
+    }
+    lists.firstOrNull { it.first == open }?.let { (_, all) ->
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            all.forEach {
+                Text(
+                    it, style = MobileType.Line, color = StageColors.Body, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.background(StageColors.Ink.copy(alpha = 0.08f), RoundedCornerShape(6.dp)).padding(horizontal = 10.dp, vertical = 5.dp),
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun Header(about: VodAbout) {
-    val low = lowWindow
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
-        if (about.backdrop != null) {
-            Box(Modifier.matchParentSize()) {
-                AsyncImage(about.backdrop, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                val page = LocalStagePalette.current.page
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(page.copy(alpha = 0.55f), page))))
-            }
-        }
-        Row(
-            Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
-        ) {
-            PosterArt(about.poster, Modifier.width(if (low) 72.dp else 116.dp).aspectRatio(POSTER_RATIO))
-            Column(Modifier.weight(1f).padding(start = 16.dp)) {
-                Text(if (about.year == null) about.title else nameWithoutYear(about.title), style = MobileType.Title, color = StageColors.Text, maxLines = 5, overflow = TextOverflow.Ellipsis)
-                val facts = listOfNotNull(
-                    about.year?.toString(),
-                    about.minutes?.let { stringResource(R.string.player_duration_minutes, it) },
-                    about.rating?.let { "\u2605 " + vodRating(it) },
-                ).joinToString("  \u00b7  ")
-                if (facts.isNotEmpty()) {
-                    Text(facts, style = MobileType.Line, color = StageColors.Muted, modifier = Modifier.padding(top = 8.dp))
+private fun Cast(cast: List<CastMember>) {
+    Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(R.string.content_media_cast), Modifier.padding(horizontal = Edge), style = MobileType.Heading, color = StageColors.Text)
+        MobileStrip(contentPadding = PaddingValues(horizontal = Edge), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            itemsIndexed(cast, key = { i, _ -> i }) { _, member ->
+                Column(Modifier.width(84.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PersonPhoto(member.name, MetadataImages.profile(member.profilePath), 72.dp, MobileType.Heading)
+                    Text(member.name, style = MobileType.Line, color = StageColors.Body, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
     }
 }
 
-/** Play, or go on from where it was left and start again. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun PlayButtons(resumeMs: Long?, onPlay: (Long) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (resumeMs != null) {
-            MobileButton(stringResource(R.string.content_resume_episode, formatTimestamp(resumeMs)), { onPlay(resumeMs) }, icon = OwnTVIcon.PLAY)
-            MobileButton(stringResource(R.string.common_start_over), { onPlay(0L) }, filled = false)
-        } else {
-            MobileButton(stringResource(R.string.content_play), { onPlay(0L) }, icon = OwnTVIcon.PLAY)
-        }
-    }
-}
+private val Edge = 16.dp
+private val WideFrom = 600.dp
+private const val POSTER_RATIO = 2f / 3f
+private const val PICTURE_RATIO = 16f / 9f
+private const val TALL_NAME = 24
+private const val WIDE_NAME = 40
+private const val LONG_NAME = 40
+private const val SMALLER = 0.75f

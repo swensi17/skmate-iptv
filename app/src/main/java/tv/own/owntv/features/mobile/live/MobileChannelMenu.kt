@@ -53,6 +53,8 @@ internal fun MobileChannelMenu(
         MobileAboutSheet(channel, vm, onDismiss)
         return
     }
+    val hidden = stringResource(R.string.settings_customize_hidden)
+    val back = stringResource(R.string.tel_undo)
     MobileListSheet(channel.name, { if (going) about = true else onDismiss() }) { close ->
         item {
             MobileRow(stringResource(R.string.content_key_watch), { close { playback.switchTo(channel) } }, icon = OwnTVIcon.PLAY)
@@ -78,7 +80,7 @@ internal fun MobileChannelMenu(
             )
         }
         item {
-            MobileRow(stringResource(R.string.content_hide_channel), { close { vm.hideChannel(channel) } }, icon = OwnTVIcon.EYE_OFF)
+            MobileRow(stringResource(R.string.content_hide_channel), { close { vm.hideChannel(channel); saidHidden(hidden, channel.name, back) { vm.unhideChannel(channel) } } }, icon = OwnTVIcon.EYE_OFF)
         }
     }
 }

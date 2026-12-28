@@ -3,8 +3,10 @@
 package tv.own.owntv.features.mobile.kit
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,6 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,6 +37,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.MotionPrefs
 import tv.own.owntv.ui.theme.StageColors
 
@@ -146,4 +150,53 @@ internal fun FavouriteRow(on: Boolean, onToggle: () -> Unit, close: (() -> Unit)
         },
         lead = { FavouriteGlyph(on, Modifier.padding(end = 16.dp).size(24.dp), outline = StageColors.Text) }, touch = touch(on), inset = true,
     )
+}
+
+private const val BURST_MS = 650
+private const val BURST_IN = 0.28f
+private const val BURST_REST = 0.45f
+private const val BURST_OUT = 0.7f
+private const val BURST_FROM = 0.3f
+private const val BURST_HIGH = 1.2f
+private const val BURST_GROUND = 0.82f
+
+/** The star over a channel's picture after two taps: it jumps in, stands a moment and melts. [times] counts the taps. */
+@Composable
+internal fun FavouriteBurst(times: Int, on: Boolean, modifier: Modifier = Modifier) {
+    val way = remember { Animatable(1f) }
+    LaunchedEffect(times) {
+        val ms = MotionPrefs.partMs(MotionPrefs.Part.FAVOURITE, BURST_MS)
+        if (times == 0 || ms == 0) return@LaunchedEffect
+        way.snapTo(0f)
+        way.animateTo(1f, tween(ms, easing = LinearEasing))
+    }
+    val seen by remember { derivedStateOf { way.value < 1f } }
+    if (!seen) return
+    val ground = LocalStagePalette.current.page
+    Box(
+        modifier.graphicsLayer { alpha = burstAlpha(way.value) }.background(ground.copy(alpha = BURST_GROUND)), contentAlignment = Alignment.Center,
+    ) {
+        OwnTVIcon(
+            OwnTVIcon.STAR, if (on) mobileAccent else StageColors.Muted, filled = on,
+            modifier = Modifier.size(30.dp).graphicsLayer {
+                val size = burstSize(way.value, on)
+                scaleX = size
+                scaleY = size
+            },
+        )
+    }
+}
+
+private fun burstAlpha(way: Float): Float = when {
+    way < BURST_IN / 2 -> way / (BURST_IN / 2)
+    way < BURST_OUT -> 1f
+    else -> (1f - way) / (1f - BURST_OUT)
+}
+
+/** In with a jump when it is lit, and only smaller when it goes out. */
+private fun burstSize(way: Float, on: Boolean): Float = when {
+    !on -> 1f - BURST_FROM * way
+    way < BURST_IN -> BURST_FROM + (BURST_HIGH - BURST_FROM) * (way / BURST_IN)
+    way < BURST_REST -> BURST_HIGH + (1f - BURST_HIGH) * ((way - BURST_IN) / (BURST_REST - BURST_IN))
+    else -> 1f
 }

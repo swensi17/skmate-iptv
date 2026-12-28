@@ -185,6 +185,8 @@ data class MovieDetails(
     val logoPath: String?,
     /** TMDB `original_language` (ISO 639-1, e.g. "ko"): what "Original language" audio plays. */
     val originalLanguage: String? = null,
+    /** Tagline, age, dates, money, countries, companies, tags: the title page's own lines. */
+    val extras: MetadataExtras = MetadataExtras(),
 )
 
 /** Per-episode TMDB details (`/tv/{id}/season/{n}/episode/{m}`). Its own still, plot, air date, rating. */

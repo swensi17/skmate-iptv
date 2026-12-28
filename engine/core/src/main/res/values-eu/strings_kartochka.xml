@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_details">Xehetasunak</string>
+    <string name="title_release_date">Estreinaldia</string>
+    <string name="title_budget">Aurrekontua</string>
+    <string name="title_countries">Herrialdeak</string>
+    <string name="title_genre">Generoa</string>
+    <string name="title_production">Ekoizpena</string>
+    <string name="title_tags">Etiketak</string>
+    <string name="title_released">Estreinatuta</string>
+    <string name="title_soon">Laster</string>
+    <string name="title_on_air">Martxan</string>
+    <string name="title_ended">Amaituta</string>
+    <string name="title_canceled">Bertan behera</string>
+    <string name="title_all_episodes">Denboraldiko atal guztiak: %1$d</string>
+</resources>

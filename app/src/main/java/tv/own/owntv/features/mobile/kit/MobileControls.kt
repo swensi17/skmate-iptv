@@ -3,9 +3,14 @@
 package tv.own.owntv.features.mobile.kit
 
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,13 +27,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -44,6 +52,7 @@ import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.LocalStagePalette
+import tv.own.owntv.ui.theme.MotionPrefs
 import tv.own.owntv.ui.theme.OwnTVTheme
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.isGrey
@@ -62,7 +71,10 @@ private const val GREEN_SHARE = 0.587f
 private const val BLUE_SHARE = 0.114f
 private const val LIGHT_FROM = 0.62f
 
-/** An icon with a finger-sized area around it. [mirrored] follows right-to-left writing (back, chevrons). */
+/**
+ * An icon with a finger-sized area around it. [mirrored] follows right-to-left writing (back, chevrons). Under a
+ * finger it takes the colour [held], if it has one, and keeps it while [lit].
+ */
 @Composable
 internal fun MobileIconButton(
     icon: OwnTVIcon,
@@ -72,16 +84,25 @@ internal fun MobileIconButton(
     tint: Color = StageColors.Text,
     filled: Boolean = false,
     mirrored: Boolean = false,
+    held: Color? = null,
+    lit: Boolean = false,
 ) {
+    val touches = remember { MutableInteractionSource() }
+    val pressed by touches.collectIsPressedAsState()
+    val on by animateFloatAsState(if (held != null && (pressed || lit)) 1f else 0f, tween(MotionPrefs.partMs(MotionPrefs.Part.PRESS, HELD_MS)), label = "held")
     val flip = mirrored && LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
-        modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = felt(MobileHaptics.PRESS, onClick))
+        modifier.size(48.dp).clip(CircleShape).then(if (held == null) Modifier else Modifier.drawBehind { drawCircle(held, alpha = HELD_GROUND * on) })
+            .clickable(touches, if (held == null) LocalIndication.current else null, role = Role.Button, onClick = felt(MobileHaptics.PRESS, onClick))
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        OwnTVIcon(icon, tint, Modifier.size(24.dp).graphicsLayer { if (flip) scaleX = -1f }, filled)
+        OwnTVIcon(icon, if (held == null) tint else lerp(tint, held, on), Modifier.size(24.dp).graphicsLayer { if (flip) scaleX = -1f }, filled)
     }
 }
+
+private const val HELD_MS = 90
+private const val HELD_GROUND = 0.18f
 
 @Composable
 internal fun MobileButton(

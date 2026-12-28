@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Button on a notice: takes back what was just done. -->
+    <string name="tel_undo">Undo</string>
+    <!-- Notice: a channel is no longer a favourite. -->
+    <string name="tel_fav_removed">Removed from favourites</string>
+    <!-- Phone setting: the player has a brightness of its own. -->
+    <string name="tel_own_brightness">Player brightness</string>
+    <!-- Under the setting above. -->
+    <string name="tel_own_brightness_line">In full screen, remembered</string>
+    <!-- Phone setting: the time until the player buttons hide, then a number of seconds. -->
+    <string name="tel_hide_buttons">Hide buttons after</string>
+    <!-- Phone setting: how far a swipe changes brightness and volume. -->
+    <string name="tel_drag_speed">Swipe speed</string>
+    <!-- Settings page: size of the rows and what they show. -->
+    <string name="tel_rows">Channel list look</string>
+    <!-- Switch: the programme on now, in every row of the channel list. -->
+    <string name="tel_row_programme">Current programme</string>
+    <!-- Search page before anything is typed. -->
+    <string name="tel_search_start">Type a channel, programme or film</string>
+    <!-- Search page while the results are looked for. -->
+    <string name="tel_search_busy">Searching…</string>
+</resources>

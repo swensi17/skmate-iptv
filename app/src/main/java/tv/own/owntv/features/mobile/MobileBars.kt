@@ -184,20 +184,24 @@ internal fun MiniStrip(playback: MobilePlayback, onSlot: (Rect?) -> Unit) {
     DisposableEffect(Unit) { onDispose { onSlot(null) } }
     val motion = rememberStripMotion(playback)
     Row(
-        Modifier.fillMaxWidth().stripTouch(motion).absoluteOffset { IntOffset(motion.aside.roundToInt(), 0) }.graphicsLayer { alpha = motion.alpha }
-            .clickable(onClick = felt(action = playback::restore)).padding(end = 4.dp),
+        Modifier.sinksWith(motion).fillMaxWidth().stripTouch(motion).absoluteOffset { IntOffset(motion.aside.roundToInt(), 0) }.graphicsLayer { alpha = motion.alpha }
+            .clickable(enabled = !motion.leaving, onClick = felt(action = playback::restore)).padding(end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             // Its whole place, also where it hangs over the edge: cut there, the picture would be squeezed.
             Modifier.padding(horizontal = 12.dp, vertical = if (low) 4.dp else 8.dp).height(if (low) 44.dp else 56.dp).aspectRatio(PICTURE_RATIO)
-                .clip(RoundedCornerShape(8.dp)).onGloballyPositioned { onSlot(Rect(it.positionInRoot(), it.size.toSize())) },
+                .clip(RoundedCornerShape(8.dp)).onGloballyPositioned {
+                    // Going down the picture grows smaller with its place: a video is not clipped, it would lie over the sections.
+                    val size = it.size.toSize()
+                    onSlot(Rect(it.positionInRoot(), size.copy(height = size.height * (1f - motion.sunk))))
+                },
         )
         Column(Modifier.weight(1f).padding(horizontal = 4.dp, vertical = 4.dp)) {
             Text(titles.title, style = MobileType.Row, color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             titles.line?.let { Text(it, style = MobileType.Line, color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
         PlayButton(playback, StageColors.Text)
-        MobileIconButton(OwnTVIcon.CLOSE, stringResource(R.string.content_close), playback::close)
+        MobileIconButton(OwnTVIcon.CLOSE, stringResource(R.string.content_close), motion::close, held = StageColors.Danger, lit = motion.leaving)
     }
 }

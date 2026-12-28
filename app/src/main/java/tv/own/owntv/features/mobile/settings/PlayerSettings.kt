@@ -3,13 +3,19 @@
 package tv.own.owntv.features.mobile.settings
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.core.player.EnginePreference
 import tv.own.owntv.core.settings.SeekSteps
@@ -20,18 +26,28 @@ import tv.own.owntv.features.mobile.kit.MobileCard
 import tv.own.owntv.features.mobile.kit.MobileChevron
 import tv.own.owntv.features.mobile.kit.MobileChoiceSheet
 import tv.own.owntv.features.mobile.kit.MobileRow
+import tv.own.owntv.features.mobile.kit.MobileSlider
+import tv.own.owntv.features.mobile.player.ScreenPrefs
+import tv.own.owntv.features.mobile.player.rememberScreenControl
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.features.settings.engineLabel
 import tv.own.owntv.features.settings.videoQualityLabel
 import tv.own.owntv.player.LivePlayerChoice
 import tv.own.owntv.player.ZoomMode
 import tv.own.owntv.player.engine.VlcEngine
+import tv.own.owntv.player.label
 import tv.own.owntv.ui.components.OwnTVIcon
 
 @Composable
-internal fun PlayerSettings(vm: SettingsViewModel, onGestures: () -> Unit) {
+internal fun PlayerSettings(vm: SettingsViewModel, onGestures: () -> Unit, onSubtitles: () -> Unit) {
     MobileCard(stringResource(R.string.settings_playback_group)) {
         MobileRow(stringResource(R.string.mobile_gestures), onGestures, icon = OwnTVIcon.MOVE) { MobileChevron() }
+        MobileRow(stringResource(R.string.settings_group_sound_subtitles), onSubtitles, icon = OwnTVIcon.SUBTITLE) { MobileChevron() }
+        BrightnessRows()
+        PickRow(
+            OwnTVIcon.CLOCK, stringResource(R.string.tel_hide_buttons), ScreenPrefs.hideSecs, ScreenPrefs.HideChoices,
+            { stringResource(R.string.settings_live_buffer_seconds, it) }, onPick = ScreenPrefs::hideAfter,
+        )
         LeavingRow()
         ChoiceRow(
             OwnTVIcon.SEEK_FORWARD, stringResource(R.string.settings_seek_step), vm.seekStepSec, SeekSteps.SEEK_CHOICES,
@@ -56,8 +72,41 @@ internal fun PlayerSettings(vm: SettingsViewModel, onGestures: () -> Unit) {
     }
 }
 
+/** The full screen's own brightness. While its line is under a finger the phone shows what it would be. */
 @Composable
-private fun zoomLabel(name: String): String = stringResource((ZoomMode.entries.firstOrNull { it.name == name } ?: ZoomMode.FIT).labelRes)
+private fun BrightnessRows() {
+    val screen = rememberScreenControl()
+    val scope = rememberCoroutineScope()
+    var back by remember { mutableStateOf<Job?>(null) }
+    DisposableEffect(screen) { onDispose { screen.releaseBrightness() } }
+    SwitchRow(OwnTVIcon.SUN, stringResource(R.string.tel_own_brightness), ScreenPrefs.ownBrightness, stringResource(R.string.tel_own_brightness_line)) {
+        ScreenPrefs.useOwnBrightness(it)
+        if (!it) screen.releaseBrightness()
+    }
+    if (!ScreenPrefs.ownBrightness) return
+    var level by remember { mutableFloatStateOf(ScreenPrefs.brightness) }
+    MobileSlider(
+        OwnTVIcon.SUN, stringResource(R.string.player_tool_brightness), level,
+        onMove = {
+            back?.cancel()
+            level = it
+            screen.brightness = it
+        },
+        onDone = {
+            ScreenPrefs.keepBrightness(level)
+            back = scope.launch {
+                delay(SEEN_MS)
+                screen.releaseBrightness()
+            }
+        },
+    )
+}
+
+/** The brightness tried stays this long after the finger is gone. */
+private const val SEEN_MS = 1_200L
+
+@Composable
+private fun zoomLabel(name: String): String = (ZoomMode.entries.firstOrNull { it.name == name } ?: ZoomMode.FIT).label()
 
 private fun SettingsRepository.ResumeMode.label(): Int = when (this) {
     SettingsRepository.ResumeMode.AUTO -> R.string.settings_resume_always

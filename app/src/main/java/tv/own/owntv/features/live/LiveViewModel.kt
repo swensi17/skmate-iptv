@@ -1132,15 +1132,22 @@ class LiveViewModel(
     fun hideChannel(channel: ChannelEntity) {
         if (_previewChannel.value?.id == channel.id) stopPreview()
         zapList.remove(channel.id)
+        setChannelHidden(channel, true)
+    }
+
+    /** Back into the lists, right after it was hidden. */
+    fun unhideChannel(channel: ChannelEntity) = setChannelHidden(channel, false)
+
+    private fun setChannelHidden(channel: ChannelEntity, hidden: Boolean) {
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
             // A playlist that lists one channel in several groups stores it once per group: hide them all at once.
             val name = channelDao.getById(channel.id)?.name ?: channel.name
             val found = channelDao.byRemoteIdsOrNames(listOf(channel.sourceId), listOf(name))
             val copies = found.filter { it.name == name }
-            copies.forEach { zapList.remove(it.id) }
+            if (hidden) copies.forEach { zapList.remove(it.id) }
             val keys = (copies + channel).associate { CustomizeKeys.channel(it) to channel.name }
-            customize.setItemsHidden(pid, MediaType.LIVE, keys, true)
+            customize.setItemsHidden(pid, MediaType.LIVE, keys, hidden)
         }
     }
 
