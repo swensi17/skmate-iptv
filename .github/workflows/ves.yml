@@ -38,7 +38,7 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, 'только старое') && !contains(github.event.head_commit.message, 'apk=') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { include: [ { n: 2.9.26, c: 20926, a: apk, f: new, t: X86_64Release, d: x86_64/release } ] } }
+    strategy: { fail-fast: false, matrix: { include: [ { n: 2.9.27, c: 20927, a: apk, f: new, t: X86_64Release, d: x86_64/release } ] } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -69,14 +69,14 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, 'без экрана') && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 110
-    strategy: { fail-fast: false, max-parallel: 14, matrix: { v: [ m-zoom135 ] } }
+    strategy: { fail-fast: false, max-parallel: 14, matrix: { v: [ m-cols27, m-cols27-old ] } }
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       ANDROID_AVD_HOME: /home/runner/avd
     steps:
       - uses: actions/checkout@v7
       - env: { M: "${{ github.event.head_commit.message }}" }
-        run: R=$(echo "$M" | grep -oE 'apk=[0-9]+' | cut -d= -f2); case ${{ matrix.v }} in prof) gh run download ${R:-${{ github.run_id }}} -R ${{ github.repository }} -n rec -D f; exit;; speed*|langs*) gh run download ${R:-${{ github.run_id }}} -R ${{ github.repository }} -n apk -D g; mkdir a f; cp g/new.apk a/; cp a/new.apk f/next.apk; case ${{ matrix.v }} in speed*) gh run download 52018225648 -R ${{ github.repository }} -n apk -D b; cp b/new.apk a/base.apk;; esac; gh release download v2.9.23 -R ${{ github.repository }} -p '*x86_64.apk' -O a/old.apk; exit;; pick*) mkdir p; gh run download ${R:-${{ github.run_id }}} -R ${{ github.repository }} -n next -D p; gh release download v2.9.21 -R ${{ github.repository }} -p '*x86_64.apk' -O p/old.apk; mkdir f; cp p/old.apk f/new.apk; exit;; z*-old|m-*-old) mkdir f; v=v2.9.25; [ ${{ matrix.v }} = m-trans25-old ] && v=v2.9.19; gh release download $v -R ${{ github.repository }} -p '*x86_64.apk' -O f/new.apk; exit;; r-*-old|h*-old) mkdir f; gh release download v2.9.21 -R ${{ github.repository }} -p '*x86_64.apk' -O f/new.apk; exit;; u*-21*) gh run download ${R:-${{ github.run_id }}} -R ${{ github.repository }} -n next -D f; exit;; esac; gh run download ${R:-${{ github.run_id }}} -R ${{ github.repository }} -n apk -D f
+        run: R=$(echo "$M" | grep -oE 'apk=[0-9]+' | cut -d= -f2); case ${{ matrix.v }} in prof) gh run download ${R:-${{ github.run_id }}} -R ${{ github.repository }} -n rec -D f; exit;; speed*|langs*) gh run download ${R:-${{ github.run_id }}} -R ${{ github.repository }} -n apk -D g; mkdir a f; cp g/new.apk a/; cp a/new.apk f/next.apk; case ${{ matrix.v }} in speed*) gh run download 52018225648 -R ${{ github.repository }} -n apk -D b; cp b/new.apk a/base.apk;; esac; gh release download v2.9.23 -R ${{ github.repository }} -p '*x86_64.apk' -O a/old.apk; exit;; pick*) mkdir p; gh run download ${R:-${{ github.run_id }}} -R ${{ github.repository }} -n next -D p; gh release download v2.9.21 -R ${{ github.repository }} -p '*x86_64.apk' -O p/old.apk; mkdir f; cp p/old.apk f/new.apk; exit;; z*-old|m-*-old) mkdir f; v=v2.9.26; [ ${{ matrix.v }} = m-trans25-old ] && v=v2.9.19; gh release download $v -R ${{ github.repository }} -p '*x86_64.apk' -O f/new.apk; exit;; r-*-old|h*-old) mkdir f; gh release download v2.9.21 -R ${{ github.repository }} -p '*x86_64.apk' -O f/new.apk; exit;; u*-21*) gh run download ${R:-${{ github.run_id }}} -R ${{ github.repository }} -n next -D f; exit;; esac; gh run download ${R:-${{ github.run_id }}} -R ${{ github.repository }} -n apk -D f
       - run: |
           mkdir -p f; ls f; [ -f f/new.apk ] || [ -f f/next.apk ] || gh release download ${{ matrix.v }} -R ${{ github.repository }} -p '*x86_64.apk' -O f/new.apk; ls -l f
           sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg python3-numpy python3-opencv python3-cryptography > /dev/null; bash .github/tv/serve.sh; case ${{ matrix.v }} in speed*) cd w; python3 ../.github/tv/big.py; ls -l big.*;; esac

@@ -1014,6 +1014,15 @@ def vitr26():
     # the same channels on a television
     demo('exit'); sh('wm size reset; wm density reset; settings put system user_rotation 0'); fresh(U+'vit/pl.m3u'); start(); time.sleep(50); key(20,20,wait=.6); time.sleep(9); png('t-list'); snap('t-list')
     sh('input keyevent --longpress 23'); time.sleep(3); png('t-menu'); snap('t-menu'); key(4,wait=2); key(23,wait=9); key(23,wait=1); png('t-play'); time.sleep(6); key(21,wait=3); png('t-over'); key(4,wait=2); key(4,wait=3); png('t-back'); journal('vitr')
+def cols27():
+    # the programme column keeps to its own place while the remote goes from column to column, frame by frame
+    fresh(U+'rich.m3u'); time.sleep(40); moves_on(); start(); key(20,20,wait=2); snap('cols-list')
+    for n,(name,keys) in enumerate((('to-cats',[21]),('to-list',[22]),('to-guide',[22]),('from-guide',[21]))):
+        o=grab(lambda: key(*keys,wait=1),7); ds=[0]+[float((cv2.absdiff(a[1],b[1]).max(axis=2)>24).mean()) for a,b in zip(o,o[1:])]; hit=[i for i,d in enumerate(ds) if d>.01]; say(name,'frames',len(o),'moving',len(hit),[round(o[i][0]) for i in hit][:20])
+        f=max(0,(hit[0] if hit else 0)-1); pick=o[f:f+12]; rows=[np.hstack([cv2.resize(x[1],(640,360)) for x in (pick[k:k+3]+[pick[-1]]*3)[:3]]) for k in range(0,12,3) if k<len(pick)]
+        if rows: cv2.imwrite(f'out/cols-{name}.jpg',np.vstack(rows))
+        snap('cols-after-'+name)
+    ok('alive',alive()); journal('cols27')
 def zoom135():
     # the name of the new zoom has one percent sign wherever it is shown
     hidem(); phone(U+'h.m3u'); tab('Настройки')
