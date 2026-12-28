@@ -34,7 +34,10 @@ jobs:
       - name: Trial package with a throwaway key, then its screens
         run: |
           openssl genpkey -algorithm ed25519 -out $RUNNER_TEMP/k.pem; (cd web; SKMATE_OTA_KEY=$RUNNER_TEMP/k.pem node scripts/package-tv.mjs)
-          mkdir -p pk/wgt; (cd pk/wgt; unzip -q ../../web/release/*.wgt); node .github/t/screens.mjs
+          mkdir -p pk/wgt; (cd pk/wgt; unzip -q ../../web/release/SkMate-IPTV-tizen-v*.wgt); node .github/t/screens.mjs
+          mkdir -p pk/wifi; (cd pk/wifi; unzip -q ../../web/release/SkMate-IPTV-tizen-wifi-v*.wgt); node --check pk/wifi/service/service.js; test ! -e pk/wgt/service; diff -rq pk/wgt pk/wifi || true; diff pk/wgt/config.xml pk/wifi/config.xml || true; ls -l web/release
+      - uses: actions/upload-artifact@v7
+        with: { name: pakety, path: web/release }
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: screens, path: out }

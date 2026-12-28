@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arrange, canPickFiles, EXTENSIONS, sizeText, wanted, type FsEntry } from "./files";
+import { arrange, canPickFiles, canPickFolder, EXTENSIONS, readPicture, sizeText, wanted, type FsEntry } from "./files";
 
 const f = (name: string, dir = false): FsEntry => ({ name, path: name, dir });
 
@@ -19,6 +19,20 @@ describe("files", () => {
     expect(sizeText(14 * 1024)).toBe("14 KB");
     expect(sizeText(2.4 * 1024 * 1024)).toBe("2.4 MB");
     expect(sizeText(undefined)).toBe("");
+  });
+  it("offers a folder only where one can be chosen: a computer", () => {
+    const field = { webkitdirectory: false };
+    const pc = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Electron/33.2.1 Safari/537.36";
+    expect(canPickFolder(pc, field)).toBe(true);
+    expect(canPickFolder(pc, {})).toBe(false);
+    for (const ua of ["Mozilla/5.0 (Web0S; Linux/SmartTV) Chrome/120", "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0)", "Mozilla/5.0 (Linux; Android 14; Pixel) Mobile", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)"]) expect(canPickFolder(ua, field), ua).toBe(false);
+  });
+  it("reads a picture of a Samsung's drive as a data address, and no larger than the limit", async () => {
+    const file = (name: string, fileSize: number, stream: object) => ({ name, fullPath: name, isDirectory: false, fileSize, listFiles() {}, readAsText() {}, openStream: (_: string, ok: (s: never) => void) => ok({ close() {}, ...stream } as never) });
+    expect(await readPicture(file("a.PNG", 3, { readBase64: (n: number) => (n === 3 ? "AQ\nID" : "") }) as never)).toBe("data:image/png;base64,AQID");
+    expect(await readPicture(file("a.jpg", 3, { readBytes: () => [1, 2, 3] }) as never)).toBe("data:image/jpeg;base64,AQID");
+    await expect(readPicture(file("a.png", 9e6, {}) as never)).rejects.toThrow("big");
+    await expect(readPicture(file("a.png", 3, {}) as never)).rejects.toThrow();
   });
   it("offers a file row in a browser", () => {
     expect(canPickFiles()).toBe(true);

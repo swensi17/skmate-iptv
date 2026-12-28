@@ -45,7 +45,7 @@ import { PlayerPanel, type DockRect, type Go, type PanelTab } from "./PlayerPane
 import { aboutText, ProgrammePoster } from "./ProgrammeArt";
 import { engineLabel, LiveFacts, StreamCorner, useStreamFacts } from "./StreamCorner";
 import { useProgrammeArt, type ArtSettings } from "../state/tmdb";
-import { arrangeTiles, canPip as canPipHere } from "../state/playerTiles";
+import { arrangeTiles, leadTiles, canPip as canPipHere } from "../state/playerTiles";
 import { canTake, dress } from "../state/handOver";
 import { isVolumeKey } from "../platform/volumeKeys";
 import "./player.css";
@@ -857,8 +857,10 @@ export function PlayerView(p: Props) {
   // 2.6.0 TvBoxRecentRow: the guide, the history, then up to 10 channels watched before this one.
   const recentRow = p.recents.filter((c) => c.id !== channel.id).slice(0, RECENT_MAX);
   const rowCards: RowCard[] = recentRow.length === 0 || !settings.playerRecents ? [] : [
-    { id: "tr-guide", icon: "epg", label: t("tbGuide"), run: () => { hide(); p.onGo("guide"); } },
-    { id: "tr-history", icon: "history", label: t("tbHistory"), run: () => openPanel("history") },
+    ...leadTiles(settings.playerTiles ?? [], settings.playerTilesOff ?? []).map((id): RowCard => (
+      id === "tb-guide" ? { id: "tr-guide", icon: "epg", label: t("tbGuide"), run: () => { hide(); p.onGo("guide"); } }
+        : id === "tb-list" ? { id: "tr-list", icon: "list", label: t("tbChannels"), run: () => openPanel("channels") }
+          : { id: "tr-history", icon: "history", label: t("tbHistory"), run: () => openPanel("history") })),
     ...recentRow.map((c, i): RowCard => ({ id: `tr-${i}`, channel: c, label: c.name, run: () => { hide(); p.onPick(c, channels.some((x) => x.id === c.id) ? channels : catalog); } })),
   ];
   // The keys under the timeline (Android TvBoxTransport): |◀ ◀◀ ⏸ ▶▶ ▶| in the middle, "С начала" and ЭФИР on the

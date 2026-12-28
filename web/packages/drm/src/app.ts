@@ -331,6 +331,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     if (page.carry && k !== "ok") return;
     if (page.own && page.own.key(k, held)) return;
     if (page.typed && k === "up" && i <= 0 && !held) { screen.type(true); return; }
+    if (page.top && k === "up" && i <= 0 && !held) { page.top(); return; }
     if (k === "up" || k === "down") { screen.move(k === "up" ? -1 : 1, held); return; }
     if (k === "ok") { if (typed) tune(); else page.ok(i); return; }
     if (k === "chUp" || k === "rewind" || k === "prev") { screen.leaf(-1); return; }

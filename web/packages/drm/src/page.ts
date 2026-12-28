@@ -37,6 +37,8 @@ export interface Page {
   hold?(i: number): void;
   left?(i: number): void;
   right?(i: number): void;
+  /** One ▲ from its first row, where a round to the last row would hide the way to the search and the guide. */
+  top?(): void;
   /** A key's job done the page's own way; false leaves it to the design. */
   act?(a: Action, i: number): boolean;
   /** Channels whose programmes the rows show. */

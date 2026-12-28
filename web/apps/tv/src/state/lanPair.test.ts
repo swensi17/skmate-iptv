@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createCipheriv, createHash, hkdfSync } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { lanMark, lanOpen, sha256 } from "./lanCrypto";
-import { canLan, forgetLan, type LanEvents, openLan } from "./lanPair";
+import { canLan, forgetLan, lanPackage, type LanEvents, openLan } from "./lanPair";
 
 interface Example { key: string; mark: string; json: string; body: { iv: string; data: string } }
 const EX = (JSON.parse(readFileSync("apps/tv/platform/lan/examples.json", "utf8")) as { examples: Example[] }).examples;
@@ -19,7 +19,7 @@ class Bridge {
 const asked = () => Bridge.all.map((b) => b.method);
 function listen() {
   const said: unknown[][] = [];
-  const on: LanEvents = { opened: (p) => said.push(["opened", p]), failed: (w) => said.push(["failed", w]), came: (p) => said.push(["came", p]), closed: (w) => said.push(["closed", w]) };
+  const on: LanEvents = { opened: (p) => said.push(["opened", p]), failed: (w) => said.push(["failed", w]), came: (p) => said.push(["came", p]), closed: (w) => said.push(["closed", w]), slow: () => said.push(["slow"]), seen: () => said.push(["seen"]) };
   const stop = openLan(on, Bridge as never);
   return { said, stop, bus: Bridge.all[0] as Bridge };
 }
@@ -66,6 +66,7 @@ describe("the page on an LG TV", () => {
     const key = (a.said[0]![1] as { url: string }).url.split("#")[1]!;
     a.bus.say({ state: "seen" });
     a.bus.say({ state: "box", by: "qr", ...box(key, { kind: "m3u", url: "http://a.b/c.m3u", name: "n" }) });
+    expect(a.said.splice(1, 1)).toEqual([["seen"]]);
     expect(a.said[1]).toMatchObject(["came", { type: "m3u", server: "http://a.b/c.m3u" }]);
     expect(a.bus.cancelled).toBe(true);
     a.bus.say({ state: "closed", why: "used" });
@@ -92,10 +93,51 @@ describe("the page on an LG TV", () => {
     expect(said).toEqual([["failed", "absent"]]);
     expect(canLan()).toBe(false);
   });
-  it("a bus that says nothing is the same after six seconds", () => {
-    const { said } = listen();
-    vi.advanceTimersByTime(6_100);
-    expect(said).toEqual([["failed", "absent"]]);
+  it("names the package to install only once the TV has said that this one has no service", () => {
+    expect(lanPackage()).toBeNull();
+    listen().bus.say({ returnValue: false, errorCode: -1, errorText: "Service does not exist: uz.skmate.iptv.service." });
+    expect(lanPackage()).toBe("SkMate-IPTV-webos");
+  });
+  it("a silent service is only slow: the other QR is asked for, and an answer that comes later still opens the page", () => {
+    const { said, bus, stop } = listen();
+    vi.advanceTimersByTime(3_900);
+    expect(said).toEqual([]);
+    vi.advanceTimersByTime(8_000);
+    expect(said).toEqual([["slow"]]);
+    bus.say(OPEN);
+    expect(said[1]![0]).toBe("opened");
+    vi.advanceTimersByTime(30_000);
+    expect(said).toHaveLength(2);
+    stop();
+  });
+  it("one that never answers is let go after a while and tried again by the next window", () => {
+    const { said, bus } = listen();
+    vi.advanceTimersByTime(20_100);
+    expect(said).toEqual([["slow"], ["failed", "later"]]);
+    expect(bus.cancelled).toBe(true);
+    expect(canLan()).toBe(true);
+    expect(lanPackage()).toBeNull();
+    Bridge.all = [];
+    const next = listen();
+    next.bus.say(OPEN);
+    expect(next.said[0]![0]).toBe("opened");
+    next.stop();
+  });
+  it("a quick service is never called slow", () => {
+    const { said, bus, stop } = listen();
+    bus.say(OPEN);
+    vi.advanceTimersByTime(10_000);
+    expect(said.map((x) => x[0])).toEqual(["opened"]);
+    stop();
+  });
+  it("any other refusal is of this time alone", () => {
+    for (const errorText of ["Message status unknown.", "no_page", undefined]) {
+      Bridge.all = [];
+      const { said, bus } = listen();
+      bus.say({ returnValue: false, errorCode: -1, errorText });
+      expect(said).toEqual([["failed", "later"]]);
+      expect(canLan()).toBe(true);
+    }
   });
   it("no home address: the internet's way now, the home one may be tried again", () => {
     const { said, bus } = listen();
@@ -115,7 +157,7 @@ describe("the page on an LG TV", () => {
     expect(asked()).toHaveLength(4);
     expect(said).toHaveLength(1);
   });
-  it("is not there in a browser or on Samsung", () => {
+  it("is not there in a browser", () => {
     vi.unstubAllGlobals();
     expect(canLan()).toBe(false);
   });

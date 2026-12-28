@@ -10,6 +10,10 @@ import { RecentContext } from "../state/RecentContext";
 import { focusSurvivor, rowsAround } from "../state/hideFocus";
 import { GuideContext } from "../state/GuideContext";
 import { editKey } from "../state/channelEdits";
+import { canPickFolder, canPickPicture } from "../platform/files";
+import { folderNames, folderPicture, GUIDE_LOGO, keepPicture, PIC, troubleOf } from "../state/logoPictures";
+import { useFilePicker } from "./useFilePicker";
+import { LogoFolderInput } from "./LogoFolder";
 import { TextEntry } from "./TextEntry";
 import { SIcon } from "./SettingsKit";
 import { Schedule } from "./Schedule";
@@ -73,7 +77,7 @@ export const hoursLabel = (min: number) => `${min > 0 ? "+" : min < 0 ? "−" : 
 /**
  * The menu of one channel, opened by a long OK on its row (Android live/LiveScreen.kt ChannelContextMenu): a menu card
  * (StageMenu, 640 wide) over the wash, the logo and the name on top. Watch: favourite, watch, its programme. Channel:
- * rename, own logo, hide. Guide data: the guide of another channel, the guide moved by hours. Recording and an external
+ * rename, own logo (from a file, the guide, the folder of logos, an address), hide. Guide data: the guide of another channel, the guide moved by hours. Recording and an external
  * player are left out: a TV's browser can do neither.
  */
 export function ChannelMenu(p: {
@@ -89,17 +93,40 @@ export function ChannelMenu(p: {
   const root = useRef<HTMLDivElement>(null);
   const { edits, edit, all } = useContext(EditsContext);
   const { data } = useContext(GuideContext);
-  const [step, setStep] = useState<"menu" | "rename" | "logo" | "epg" | "shift" | "clear">("menu");
+  const [step, setStep] = useState<"menu" | "rename" | "logo" | "link" | "folder" | "find" | "epg" | "shift" | "clear">("menu");
+  const [query, setQuery] = useState("");
+  const [trouble, setTrouble] = useState<string | null>(null);
+  /** The menu is on the screen: a picture that took its time must not close another one. */
+  const here = useRef(true);
+  useEffect(() => () => { here.current = false; }, []);
   const recent = useContext(RecentContext);
   const own = edits[editKey(p.channel)] ?? {};
-  const back = () => { if (step === "menu") p.onClose(); else setStep("menu"); };
+  const back = () => { if (step === "menu") p.onClose(); else setStep(step === "folder" ? "logo" : "menu"); };
   useLayerKeys(root, back);
   useEffect(() => {
     if (step === "menu") focusFirst(root.current ?? document, "cm-watch");
     else if (step === "clear") focusFirst(root.current ?? document, "cmr-no");
-    else if (step === "epg" || step === "shift") setTimeout(() => (root.current?.querySelector<HTMLElement>(".on[data-focus]") ?? root.current?.querySelector<HTMLElement>("[data-focus]"))?.focus(), 0);
+    else if (step === "epg" || step === "shift" || step === "logo" || step === "folder") setTimeout(() => (root.current?.querySelector<HTMLElement>(".on[data-focus]") ?? root.current?.querySelector<HTMLElement>("[data-focus]"))?.focus(), 0);
   }, [step]);
   const done = (patch: Parameters<typeof edit>[1]) => { edit(p.channel, patch); p.onClose(); };
+  const givePicture = async (picture: string): Promise<string | null> => {
+    try {
+      const logo = await keepPicture(picture);
+      if (here.current) done({ logo }); else edit(p.channel, { logo });
+      return null;
+    } catch (e) { return t(troubleOf(e) === "bad" ? "logoBad" : "logoFull"); }
+  };
+  const file = useFilePicker("picture", (_, picture) => givePicture(picture), setTrouble);
+  // Back from the explorer: it took the menu's place, so the menu is drawn anew and has the focus nowhere.
+  const explored = useRef(false);
+  useEffect(() => {
+    if (file.exploring) { explored.current = true; return; }
+    if (!explored.current) return;
+    explored.current = false;
+    if (p.closing) return; // a picture was chosen: the list has the focus already
+    const id = setTimeout(() => focusFirst(root.current ?? document, "cml-file"), 0);
+    return () => clearTimeout(id);
+  }, [file.exploring]);
   /** Off the recently watched: inside that list the row goes, and the cursor with it, so the next row takes it. */
   const forget = (work: () => void) => {
     const ids = ["ch-", "pc-"].reduce<string[]>((l, x) => l.concat(rowsAround(x, p.channel.id)), []);
@@ -114,6 +141,11 @@ export function ChannelMenu(p: {
   const toggleAdult = () => done({ adult: adult ? (autoAdult ? "no" : undefined) : (autoAdult ? undefined : "yes") });
   const epgFromName = own.epgFrom ? all.find((c) => editKey(c) === own.epgFrom)?.name : undefined;
 
+  const link = /^https?:/i.test(own.logo ?? "");
+  const guideLogo = data.logoOf(p.channel.id);
+  const folder = step === "folder" ? folderNames() : null;
+  const alike = useMemo(() => (folder ? folder.like(original?.name ?? p.channel.name, query) : []), [folder, query]);
+
   // Channels with a guide, the ones named most like this channel first (a +2 copy finds its own channel at the top).
   const candidates = useMemo(() => {
     if (step !== "epg") return [];
@@ -126,21 +158,34 @@ export function ChannelMenu(p: {
       .map((x) => x.c);
   }, [step]);
 
-  if (step === "rename" || step === "logo") {
-    const logo = step === "logo";
+  if (file.exploring) return createPortal(file.node, stage());
+  if (step === "find") {
+    return createPortal(
+      <TextEntry title={t("cmLogoFind")} hint={p.channel.name} value={query} icon="search" onCancel={() => setStep("folder")} onDone={(v) => { setQuery(v.trim()); setStep("folder"); }} />,
+      stage(),
+    );
+  }
+  if (step === "rename" || step === "link") {
+    const logo = step === "link";
     return createPortal(
       <TextEntry title={t(logo ? "cmLogo" : "cmRename")} hint={t(logo ? "cmLogoHint" : "cmRenameHint")}
-        value={logo ? own.logo ?? "" : own.name ?? p.channel.name} inputMode={logo ? "url" : "text"}
-        onCancel={() => setStep("menu")}
+        value={logo ? (link ? own.logo ?? "" : "") : own.name ?? p.channel.name} inputMode={logo ? "url" : "text"}
+        onCancel={() => setStep(logo ? "logo" : "menu")}
         onDone={(v) => {
           const text = v.trim();
-          if (logo) done({ logo: /^https?:\/\//i.test(text) ? text : undefined });
+          // Back ends the typing like OK: nothing typed must not take away a picture that was chosen.
+          if (logo) {
+            if (text === (link ? own.logo : "")) setStep("logo");
+            else if (text === "" || /^https?:\/\//i.test(text)) done({ logo: text || undefined });
+            else setStep("logo");
+          }
           else done({ name: text && text !== original?.name ? text : undefined });
         }} />,
       stage(),
     );
   }
 
+  const logoValue = !own.logo ? t("cmAuto") : own.logo === GUIDE_LOGO ? t("setLogoSourceGuide") : link ? t("cmLogoLink") : t("cmLogoFile");
   const item = (id: string, icon: string, text: string, onClick: () => void, value?: string, on?: boolean) => (
     <button key={id} class={`st-focusable st-menu-item${on ? " on" : ""}`} data-focus={id} onClick={onClick}>
       <SIcon name={icon} size={28} /><span class="st-menu-item-text">{text}</span>
@@ -154,9 +199,30 @@ export function ChannelMenu(p: {
       <div class="st-menu ch-menu-panel" role="dialog" aria-label={p.channel.name} onClick={(e) => e.stopPropagation()}>
         <div class="st-menu-head ch-menu-head">
           <span class="st-menu-lead"><ChannelLogo channel={p.channel} /></span>
-          <span class="st-menu-title ch-menu-name">{step === "epg" ? t("cmMatchEpg") : step === "shift" ? t("cmEpgShift") : step === "clear" ? t("groupRecent") : p.channel.name}</span>
+          <span class="st-menu-title ch-menu-name">{step === "logo" ? t("cmLogo") : step === "folder" ? t("setLogoFolder") : step === "epg" ? t("cmMatchEpg") : step === "shift" ? t("cmEpgShift") : step === "clear" ? t("groupRecent") : p.channel.name}</span>
         </div>
-        {step === "epg" ? (
+        {step === "logo" ? (
+          <div class="st-menu-list ch-menu-list">
+            {trouble ? <div class="st-menu-group ch-menu-note" role="alert">{trouble}</div> : null}
+            {item("cml-auto", "REFRESH", t("cmAuto"), () => done({ logo: undefined }), undefined, !own.logo)}
+            {guideLogo || own.logo === GUIDE_LOGO ? item("cml-guide", "EPG", t("setLogoSourceGuide"), () => done({ logo: GUIDE_LOGO }), undefined, own.logo === GUIDE_LOGO) : null}
+            {canPickPicture() ? item("cml-file", "IMAGE", t("cmLogoFile"), () => { setTrouble(null); file.open(); }, undefined, (own.logo ?? "").indexOf(PIC) === 0) : null}
+            {canPickFolder() ? <LogoFolderInput onTrouble={setTrouble} onTaken={() => setStep("folder")}>{(pick, line) => item("cml-folder", "FOLDER", t("cmLogoFolder"), () => { setTrouble(null); setQuery(""); if (folderNames() === null) pick(); else setStep("folder"); }, line)}</LogoFolderInput> : null}
+            {item("cml-link", "NETWORK", t("cmLogoLink"), () => setStep("link"), undefined, link)}
+            {file.node}
+          </div>
+        ) : step === "folder" ? (
+          <div class="st-menu-list ch-menu-list">
+            {trouble ? <div class="st-menu-group ch-menu-note" role="alert">{trouble}</div> : null}
+            {item("cmf-find", "SEARCH", query || t("navSearch"), () => setStep("find"))}
+            {folder && alike.length === 0 ? <div class="st-menu-group">{t("cmLogoNone")}</div> : null}
+            {alike.map((x) => (
+              <button key={x.key} class="st-focusable st-menu-item" data-focus={`cmf-${x.key}`} onClick={() => { const v = folderPicture(x.key); if (v) void givePicture(v).then(setTrouble); }}>
+                <span class="st-menu-lead ch-menu-logo">{folderPicture(x.key) ? <img src={folderPicture(x.key) as string} alt="" /> : null}</span><span class="st-menu-item-text">{x.name}</span>
+              </button>
+            ))}
+          </div>
+        ) : step === "epg" ? (
           <div class="st-menu-list ch-menu-list">
             <div class="st-menu-group">{t("cmMatchEpgHint")}</div>
             {item("cme-auto", "EPG", t("cmAuto"), () => done({ epgFrom: undefined, epgWas: undefined }), undefined, !own.epgFrom)}
@@ -189,7 +255,7 @@ export function ChannelMenu(p: {
             </button>
             <div class="st-menu-group">{t("gssGroupChannel")}</div>
             {item("cm-rename", "PENCIL", t("cmRename"), () => setStep("rename"))}
-            {item("cm-logo", "IMAGE", t("cmLogo"), () => setStep("logo"))}
+            {item("cm-logo", "IMAGE", t("cmLogo"), () => { setTrouble(null); setStep("logo"); }, logoValue)}
             {item("cm-hide", "EYE_OFF", t("cmHide"), () => (p.onHide ? p.onHide(() => edit(p.channel, { hidden: true })) : done({ hidden: true })))}
             {item("cm-adult", "LOCK", t("cmAdult"), toggleAdult, undefined, adult)}
             <div class="st-menu-group">{t("cmGuideData")}</div>

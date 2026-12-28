@@ -3,6 +3,7 @@ import { ALL, ARCHIVE, FAV, RECENT, type DrmCategory, type DrmChannel, type DrmP
 import { clock, share } from "../dom";
 import type { Ctx, Hint, Page, Side } from "../page";
 import { categoryMenu, channelMenu, favour } from "./channel";
+import { menuPage } from "./menu";
 import { programmePage } from "./programme";
 
 /** A name in a message: what is said about it must fit on the same line. */
@@ -105,6 +106,7 @@ export function channelsPage(ctx: Ctx, key: string, from?: string | null, found?
       watch(ctx, c, key);
     },
     left: toCategories,
+    top: () => ctx.open(menuPage(ctx, "search")),
     right: programme,
     act(a, i) {
       const c = at(i);
@@ -134,6 +136,7 @@ export function searchPage(ctx: Ctx): Page {
   const page = channelsPage(ctx, ALL, null, found);
   page.title = () => ctx.words.search;
   page.start = () => 0;
+  page.top = undefined;
   page.empty = () => (words.length ? ctx.words.none : "");
   page.typed = (text) => { words = text.toLowerCase().split(/\s+/).filter((x) => !!x); of = null; ctx.redraw(page, ""); };
   return page;
@@ -170,6 +173,7 @@ export function categoriesPage(ctx: Ctx, key: string): Page {
     ok: enter,
     right: enter,
     left: () => ctx.run("menu"),
+    top: () => ctx.open(menuPage(ctx, "search")),
     act(a, i) {
       const c = list()[i];
       if (a === "chMenu") { const m = c ? categoryMenu(ctx, c.key) : null; if (m) ctx.open(m); } else if (a === "list") enter(i); else return false;

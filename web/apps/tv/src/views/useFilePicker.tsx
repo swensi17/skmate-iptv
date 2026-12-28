@@ -1,15 +1,15 @@
 import { useMemo, useRef, useState } from "preact/hooks";
 import type { ComponentChildren } from "preact";
 import { t } from "../i18n";
-import { ACCEPT, fsProvider, MAX_FILE_BYTES, type FileKind } from "../platform/files";
+import { ACCEPT, fsProvider, maxBytes, type FileKind } from "../platform/files";
 import { FileExplorer } from "./FileExplorer";
 
 /**
  * "Choose a file" in one place: where the app can list folders (Tizen) its own explorer opens; elsewhere the system's file
- * dialog does. [onFile] gets the name and text and answers with what is wrong, or null; the system dialog shows that
+ * dialog does. [onFile] gets the name and text (of a picture, its data address) and answers with what is wrong, or null; the system dialog shows that
  * through [onError], the explorer in its own window. Render [node] once next to the row that calls [open].
  */
-export function useFilePicker(kind: FileKind, onFile: (name: string, text: string) => Promise<string | null> | string | null, onError?: (message: string | null) => void): { open: () => void; node: ComponentChildren } {
+export function useFilePicker(kind: FileKind, onFile: (name: string, text: string) => Promise<string | null> | string | null, onError?: (message: string | null) => void): { open: () => void; exploring: boolean; node: ComponentChildren } {
   const provider = useMemo(() => fsProvider(), []);
   const [exploring, setExploring] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -20,14 +20,15 @@ export function useFilePicker(kind: FileKind, onFile: (name: string, text: strin
     const file = el.files?.[0];
     el.value = ""; // the same file chosen again is read again
     if (!file) return;
-    if (file.size > MAX_FILE_BYTES) { onError?.(t("fxTooBig")); return; }
+    if (file.size > maxBytes(kind)) { onError?.(t("fxTooBig")); return; }
     const reader = new FileReader();
     reader.onload = () => { void Promise.resolve(handler.current(file.name, String(reader.result ?? ""))).then((e) => onError?.(e)); };
     reader.onerror = () => onError?.(t("fxReadFail"));
-    reader.readAsText(file);
+    if (kind === "picture") reader.readAsDataURL(file); else reader.readAsText(file);
   };
 
   return {
+    exploring,
     open: () => { if (provider) setExploring(true); else input.current?.click(); },
     node: (
       <>

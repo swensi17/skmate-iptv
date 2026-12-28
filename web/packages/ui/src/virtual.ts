@@ -49,6 +49,19 @@ export function clampIndex(index: number, delta: number, count: number): number 
   return Math.max(0, Math.min(count - 1, index + delta));
 }
 
+/**
+ * What an arrow does past an end of a list of [count] rows, stood on [at]: the row to go to, "stay", or "leave" (the key
+ * goes on to what is around the list). [wrap]: the list goes round, on a press only: a held key stops at the end.
+ * [above]: there are buttons over the list, and ▲ on the first row goes to them; going round is left to the held ▲ (4PDA,
+ * 28.12: a press threw people to the end of the list, and the buttons were not found).
+ */
+export function pastEnd(at: number, step: -1 | 1, count: number, how: { held: boolean; wrap: boolean; above: boolean }): number | "stay" | "leave" {
+  if (!how.wrap) return "leave";
+  if (how.above && step < 0) return how.held && count > 1 && at <= 0 ? count - 1 : "leave";
+  if (how.held) return "stay";
+  return count > 1 ? (step > 0 ? 0 : count - 1) : "leave";
+}
+
 /** Two steps closer than this are a key hammered as fast as a held one. */
 export const SNAP_MS = 170;
 /**
