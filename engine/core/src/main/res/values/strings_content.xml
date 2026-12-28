@@ -183,9 +183,9 @@
     <!-- Translators: Visible bullet separator between metadata segments in media detail screens. -->
     <string name="content_metadata_separator">"  •  "</string>
     <!-- Translators: Season/episode display format. "season" and "episode" are integers. S and E are conventional abbreviations. -->
-    <string name="content_season_episode">S<xliff:g id="season">%1$d</xliff:g> \u00b7 E<xliff:g id="episode">%2$d</xliff:g></string>
+    <string name="content_season_episode">S<xliff:g id="season">%1$d</xliff:g>, E<xliff:g id="episode">%2$d</xliff:g></string>
     <!-- Translators: Season/episode display with title. "title" is the episode name. -->
-    <string name="content_season_episode_title">S<xliff:g id="season">%1$d</xliff:g> \u00b7 E<xliff:g id="episode">%2$d</xliff:g> <xliff:g id="title">%3$s</xliff:g></string>
+    <string name="content_season_episode_title">S<xliff:g id="season">%1$d</xliff:g>, E<xliff:g id="episode">%2$d</xliff:g> <xliff:g id="title">%3$s</xliff:g></string>
     <!-- Translators: Season number label. "season" is the season number. -->
     <string name="content_season">Season <xliff:g id="season">%1$d</xliff:g></string>
     <!-- Translators: Status chip when no EPG data is available for a channel. "EPG" is Electronic Program Guide. -->

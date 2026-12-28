@@ -109,8 +109,8 @@
     <string name="content_duration_minutes"><xliff:g id="minutes">%1$d</xliff:g> мин</string>
     <string name="content_rating">★ <xliff:g id="rating">%1$.1f</xliff:g></string>
     <string name="content_metadata_separator">"  •  "</string>
-    <string name="content_season_episode">Сезон <xliff:g id="season">%1$d</xliff:g> · Серия <xliff:g id="episode">%2$d</xliff:g></string>
-    <string name="content_season_episode_title">Сезон <xliff:g id="season">%1$d</xliff:g> · Серия <xliff:g id="episode">%2$d</xliff:g> <xliff:g id="title">%3$s</xliff:g></string>
+    <string name="content_season_episode">Сезон <xliff:g id="season">%1$d</xliff:g>, серия <xliff:g id="episode">%2$d</xliff:g></string>
+    <string name="content_season_episode_title">Сезон <xliff:g id="season">%1$d</xliff:g>, серия <xliff:g id="episode">%2$d</xliff:g> <xliff:g id="title">%3$s</xliff:g></string>
     <string name="content_season">Сезон <xliff:g id="season">%1$d</xliff:g></string>
     <string name="content_no_epg">Нет данных EPG</string>
     <string name="content_live_day_time_range"><xliff:g id="day">%1$s</xliff:g> <xliff:g id="start">%2$s</xliff:g> – <xliff:g id="stop">%3$s</xliff:g></string>
