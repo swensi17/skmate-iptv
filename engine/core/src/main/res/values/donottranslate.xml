@@ -38,5 +38,5 @@
     <!-- The archive seek counter over the timeline: how far the presses moved ("−1:20") and the moment they land on. -->
     <string name="player_seek_counter" translatable="false">%1$s · %2$s</string>
     <!-- The player's zoom by a fixed share: a number and a sign, the same in every language. -->
-    <string name="player_zoom_135" translatable="false">135%</string>
+    <string name="player_zoom_135" translatable="false">135%%</string>
 </resources>

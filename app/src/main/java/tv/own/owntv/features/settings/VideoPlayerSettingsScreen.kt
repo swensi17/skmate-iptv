@@ -47,6 +47,7 @@ import tv.own.owntv.features.shell.components.LivePreviewPanelHiddenDialog
 import tv.own.owntv.features.shell.components.surroundModeLabel
 import tv.own.owntv.core.player.SurroundMode
 import tv.own.owntv.core.player.TrackLanguages
+import tv.own.owntv.player.label
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.theme.mpx
@@ -468,7 +469,7 @@ internal fun videoQuickBinding(key: String, vm: SettingsViewModel): VideoQuickBi
         }
         "vp_zoom" -> {
             val zoom by vm.defaultZoom.collectAsStateWithLifecycle()
-            link(stringResource(runCatching { ZoomMode.valueOf(zoom) }.getOrDefault(ZoomMode.FIT).labelRes))
+            link(runCatching { ZoomMode.valueOf(zoom) }.getOrDefault(ZoomMode.FIT).label())
         }
         "vp_reset_zoom" -> {
             val count by vm.savedZoomCount.collectAsStateWithLifecycle()
@@ -1181,13 +1182,13 @@ internal fun VideoPlayerGroupRows(
         }
         KeyedSettingRow(
             quickKey = "vp_zoom",
-            choices = ZoomMode.entries.map { stringResource(it.labelRes) },
+            choices = ZoomMode.entries.map { it.label() },
             chosen = zoomMode.ordinal,
             recommended = ZoomMode.FIT.ordinal,
             icon = OwnTVIcon.ASPECT,
             title = stringResource(R.string.settings_default_zoom),
             desc = stringResource(R.string.settings_default_zoom_description),
-            value = SettingValue.Choice(stringResource(zoomMode.labelRes)),
+            value = SettingValue.Choice(zoomMode.label()),
             modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.ZOOM)),
             onClick = { savedScroll = scrollState.value; dialog = Dialog.ZOOM },
         )
@@ -1901,7 +1902,7 @@ internal fun VideoPlayerGroupRows(
         }
         Dialog.ZOOM -> PickerDialog(
             title = stringResource(R.string.settings_default_zoom),
-            options = ZoomMode.entries.map { it.name to stringResource(it.labelRes) },
+            options = ZoomMode.entries.map { it.name to it.label() },
             selected = zoomMode.name,
             onSelect = { vm.setDefaultZoom(it); dialog = Dialog.NONE },
             onDismiss = { dialog = Dialog.NONE },

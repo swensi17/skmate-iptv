@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -30,6 +31,10 @@ private const val ZOOM_CROP_FACTOR = 1.2f
 
 /** 135%: cuts the bars some channels send inside their picture, as on the TV web apps and the computer. */
 private const val ZOOM_135_FACTOR = 1.35f
+
+/** The name of the mode. Given an argument it does not use, so that "135%%" is formatted into one percent sign. */
+@Composable
+internal fun ZoomMode.label(): String = stringResource(labelRes, name)
 
 @Composable
 fun Modifier.videoZoom(

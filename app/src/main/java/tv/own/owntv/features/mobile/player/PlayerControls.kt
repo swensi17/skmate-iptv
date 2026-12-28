@@ -54,6 +54,7 @@ import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.kit.onMobileAccent
 import tv.own.owntv.player.errorHeadline
+import tv.own.owntv.player.label
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.formatTimestamp
 
@@ -210,7 +211,7 @@ private fun PlayerHintView(hint: PlayerHint, modifier: Modifier) {
                     modifier = Modifier.padding(start = 12.dp).widthIn(max = 220.dp),
                 )
             }
-            is PlayerHint.Zoom -> Text(stringResource(hint.mode.labelRes), style = MobileType.Row, color = Color.White)
+            is PlayerHint.Zoom -> Text(hint.mode.label(), style = MobileType.Row, color = Color.White)
         }
     }
 }

@@ -5,6 +5,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.live.serialize
 import tv.own.owntv.player.PlaybackFailure
+import tv.own.owntv.player.ZoomMode
 import tv.own.owntv.player.describe
 
 /** What the shell does for the design. */
@@ -57,6 +58,9 @@ internal class DrmWords(private val context: Context) {
     val language: String get() = context.resources.configuration.locales[0].toLanguageTag()
 
     operator fun get(id: Int): String = context.getString(id)
+
+    /** As [tv.own.owntv.player.label]: "135%%" is formatted into one percent sign. */
+    fun zoom(mode: ZoomMode): String = context.getString(mode.labelRes, mode.name)
 
     fun failure(f: PlaybackFailure): String = f.describe { id, args -> context.getString(id, *args.toTypedArray()) }
 
