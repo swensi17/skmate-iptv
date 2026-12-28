@@ -124,6 +124,14 @@ class DrmProtocolTest {
         assertTrue(said, said.contains("\"text\":1.5") && said.contains("\"on\":false"))
     }
 
+    @Test fun `a moved category stands in its new place at once`() {
+        fun row(key: String) = DrmCategory(key, key, null)
+        val rail = listOf("all", "fav", "a", "b", "hidden", "c").map(::row)
+        assertEquals(listOf("all", "fav", "c", "a", "hidden", "b"), rail.inOrder(listOf("c", "a", "b")).map { it.key })
+        assertEquals("a group the page has not seen changes nothing", rail, rail.inOrder(listOf("new", "a", "b", "c")))
+        assertEquals(rail, rail.inOrder(emptyList()))
+    }
+
     @Test fun `a recording without a guide stands in its hour`() {
         val p = drmHourOf(3_600_000L * 5 + 1_234)
         assertEquals(3_600_000L * 5, p.start)
