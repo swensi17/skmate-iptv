@@ -116,18 +116,6 @@
 .poster-bar span, .vd-ep-bar span { background: var(--text); opacity: .8; }
 .poster:focus .poster-bar span, .row:focus .vd-ep-bar span { background: var(--focus-text); opacity: 1; }
 
-/* ===== The film card ===== */
-.dialog.vod-details { max-height: 1000px; }
-/* Nothing above the episodes is squeezed: only the episode list gives way, and it scrolls. */
-.vod-details .vd-body > * { flex-shrink: 0; }
-/* Down to 12 px from the card's edge, over its padding: the last episode stood in the air. */
-.vod-details .vd-body > .vd-episodes { flex: 1 1 auto; min-height: 0; scrollbar-width: none; margin-bottom: -36px; }
-.vod-details .vd-episodes::-webkit-scrollbar { display: none; }
-.vod-details .vd-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-.vod-details .vd-plot { -webkit-line-clamp: 5; }
-.vod-details .vd-actions .btn { display: inline-flex; align-items: center; justify-content: center; }
-.vod-details .vd-episode .grow { min-width: 0; }
-.vod-details .vd-episode .sub { flex: none; }
 .vd-loading { display: flex; align-items: center; gap: 16px; height: 56px; font-size: 24px; font-weight: 600; color: var(--muted); }
 .vd-loading-spin { width: 36px; height: 36px; flex: none; }
 .vd-note { font-size: 24px; color: var(--muted); margin: 0; }

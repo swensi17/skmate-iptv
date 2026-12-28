@@ -31,6 +31,8 @@ const SORTS: Array<[Sort, "vodSortProvider" | "vodSortAz" | "vodSortAdded" | "vo
   ["provider", "vodSortProvider"], ["year", "vodSortYear"], ["added", "vodSortAdded"], ["rating", "vodSortRating"], ["az", "vodSortAz"],
 ];
 type Item = Movie | Show;
+/** The category of what the viewer marked on the pages of films and shows. No provider's id begins so. */
+const FAVORITES = "*favorites";
 
 /** A poster, else a coloured card with the title's letters (as a channel without a logo). */
 /** [logo]: a cinema channel's logo stands in for the poster (state/cinema.ts): shown whole on a plate, not cropped. */
@@ -90,6 +92,9 @@ export function VodView(p: {
   playlist: string;
   source: VodSource | null;
   continueRow: Progress[];
+  /** Those of a list marked as favourites, and whether there are any marks at all. */
+  marked: (items: Item[]) => Item[];
+  anyMarked: boolean;
   onOpen: (item: Item) => void;
   onContinue: (p: Progress) => void;
 }) {
@@ -119,7 +124,7 @@ export function VodView(p: {
       setCats(list);
       // Another playlist: the category chosen in the one before is not here, and its list was empty under "All films".
       const chosen = place[p.kind].cat;
-      if (chosen !== null && list.length > 0 && !list.some((c) => c.id === chosen)) { place[p.kind].focus = null; setCat(null); setInside(false); }
+      if (chosen !== null && chosen !== FAVORITES && list.length > 0 && !list.some((c) => c.id === chosen)) { place[p.kind].focus = null; setCat(null); setInside(false); }
     }, () => { if (live) setCats([]); });
     return () => { live = false; };
   }, [p.source, p.kind]);
@@ -130,7 +135,8 @@ export function VodView(p: {
     if (shownOf.current !== now) setItems(null);
     shownOf.current = now;
     setError(null);
-    (p.kind === "movie" ? p.source.movies(cat) : p.source.shows(cat)).then(
+    const from = cat === FAVORITES ? null : cat;
+    (p.kind === "movie" ? p.source.movies(from) : p.source.shows(from)).then(
       (list) => { if (live) setItems(list); },
       (e: unknown) => { if (live) { setItems([]); setError(String(e instanceof Error ? e.message : e)); } },
     );
@@ -139,13 +145,14 @@ export function VodView(p: {
   useEffect(() => { setSortNow(place[p.kind].sort); }, [p.kind]); // from Films straight to Series: its own order
   useEffect(() => { back.current = place[p.kind].focus; if (!back.current) focusFirst(document, "vod-search"); }, [p.kind]);
   const allLabel = t(p.kind === "movie" ? "vodAllMovies" : "vodAllSeries");
-  const catName = cat === null ? allLabel : cats.find((c) => c.id === cat)?.name ?? allLabel;
+  const catName = cat === null ? allLabel : cat === FAVORITES ? t("favorites") : cats.find((c) => c.id === cat)?.name ?? allLabel;
 
   const shown = useMemo(() => {
     const q = plainTitle(settled.trim());
-    const list = q ? (items ?? []).filter((i) => plainTitle(i.name).includes(q)) : items ?? [];
+    const all = cat === FAVORITES ? p.marked(items ?? []) : items ?? [];
+    const list = q ? all.filter((i) => plainTitle(i.name).includes(q)) : all;
     return sorted(list, sort);
-  }, [items, settled, sort]);
+  }, [items, settled, sort, cat, cat === FAVORITES ? p.marked : null]);
   // A phone or tablet: as many posters to a row as fit, the list as tall as the room it has (rotation changes both).
   const { compact, orient } = useLayout();
   const room = useRef<HTMLDivElement>(null);
@@ -315,7 +322,7 @@ export function VodView(p: {
         </div>
       </div>
       {picking ? (
-        <CatMenu all={allLabel} cats={cats} cat={cat}
+        <CatMenu all={allLabel} cats={cats} cat={cat} favorites={p.anyMarked || cat === FAVORITES}
           onPick={(id) => { setCat(id); setInside(true); setPicking(false); setTimeout(() => focusFirst(document, "vod-cat-pick"), 0); }}
           onClose={() => { setPicking(false); setTimeout(() => focusFirst(document, "vod-cat-pick"), 0); }} />
       ) : null}
@@ -326,7 +333,7 @@ export function VodView(p: {
 }
 
 /** The provider's categories, from the right corner (Back closes it); the chosen one is ticked. */
-function CatMenu(p: { all: string; cats: VodCategory[]; cat: string | null; onPick: (id: string | null) => void; onClose: () => void }) {
+function CatMenu(p: { all: string; favorites: boolean; cats: VodCategory[]; cat: string | null; onPick: (id: string | null) => void; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   useOwnBack(box, p.onClose);
   useEffect(() => { setTimeout(() => focusFirst(document, p.cat === null ? "vod-pick-all" : `vod-pick-${p.cat}`), 0); }, []);
@@ -334,6 +341,7 @@ function CatMenu(p: { all: string; cats: VodCategory[]; cat: string | null; onPi
     <div ref={box}>
       <Menu title={t("homeCategories")} width={520} place="top-end" onClose={p.onClose}>
         <MenuItem id="vod-pick-all" text={p.all} checked={p.cat === null} onClick={() => p.onPick(null)} />
+        {p.favorites ? <MenuItem id={`vod-pick-${FAVORITES}`} text={t("favorites")} checked={p.cat === FAVORITES} onClick={() => p.onPick(FAVORITES)} /> : null}
         {p.cats.map((c) => <MenuItem key={c.id} id={`vod-pick-${c.id}`} text={c.name} checked={p.cat === c.id} onClick={() => p.onPick(c.id)} />)}
       </Menu>
     </div>

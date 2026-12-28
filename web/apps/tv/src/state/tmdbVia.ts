@@ -10,7 +10,7 @@ import { note } from "./journal";
  */
 
 const PICTURES = "https://image.tmdb.org/t/p/";
-const SEARCH = "https://api.themoviedb.org/3/search/";
+const API = "https://api.themoviedb.org/3/";
 const SERVER = "nutrokstore.xyz/skmate/tmdb/";
 /** The sizes the server keeps; another one ("original", "w600_and_h900_bestv2" of a provider's list) is asked as w500. */
 const SIZES = ["w92", "w154", "w185", "w300", "w342", "w500", "w780", "w1280"];
@@ -134,8 +134,11 @@ export function usePostersClosed(check?: () => void): boolean {
 }
 
 /** TMDB's search, [tail] = "movie?query=…": straight or through the server. Null when neither answers. */
-export async function searchTmdb(tail: string, now: number = Date.now()): Promise<Response | null> {
-  const own = SEARCH + tail, other = `${server()}3/search/${tail}`;
+export const searchTmdb = (tail: string, now: number = Date.now()): Promise<Response | null> => askTmdb(`search/${tail}`, now);
+
+/** Anything else of TMDB's API, [path] = "movie/550?…": the same two ways, and what one call learned holds for the next. */
+export async function askTmdb(path: string, now: number = Date.now()): Promise<Response | null> {
+  const own = API + path, other = `${server()}3/${path}`;
   const res = await firstOf(viaServer("search", now) ? [other, own] : [own, other], (way) => ({
     // 403 and 451 are how a closed country is answered; any other status is TMDB's own word (a wrong key, the limit).
     // A page is no answer: the shop's own from a server without this one, or a provider's "closed" with a 200 (a TV app

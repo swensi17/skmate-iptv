@@ -301,16 +301,6 @@ html[data-rtl] #app * { unicode-bidi: plaintext; }
 .vod-continue .setting-title { margin-bottom: 8px; }
 .vod-strip { display: flex; gap: 20px; overflow: hidden; }
 .vod-strip .poster-img { height: 220px; }
-.dialog.vod-details { width: 1500px; max-height: 960px; display: flex; gap: 48px; align-items: flex-start; }
-.vd-poster .poster-img { width: 340px; height: 500px; }
-.vd-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px; max-height: 880px; }
-.vd-title { font-size: 44px; font-weight: 800; line-height: 1.15; }
-.vd-meta { font-size: 24px; color: var(--muted); }
-.vd-plot { font-size: 24px; line-height: 1.45; color: var(--text); opacity: .9; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
-.vd-actions { display: flex; gap: 16px; flex-wrap: wrap; }
-.vd-seasons { margin: 4px 0 0; }
-.vd-episodes { overflow-y: auto; display: flex; flex-direction: column; gap: 2px; min-height: 0; }
-.vd-episode { height: 72px; font-size: 24px; }
 .vd-ep-bar { width: 140px; flex: none; }
 .vod-player .vod-bar { position: absolute; left: 64px; right: 64px; bottom: 64px; opacity: 0; transition: opacity 200ms linear; }
 .vod-player.info .vod-bar { opacity: 1; }

@@ -121,7 +121,7 @@ export function titleScore(query: string, localized: string, original: string | 
 const EXACT_SCORE = 0.99;
 const HINTED_SCORE = 0.74;
 
-interface Result { type: ArtKind; title: string; original: string | null; year: number | null; overview: string | null; poster: string | null; popularity: number; animation: boolean }
+export interface Result { id: number; type: ArtKind; title: string; original: string | null; year: number | null; overview: string | null; poster: string | null; popularity: number; animation: boolean }
 
 /** TmdbProvider.parseResults: a search answer as candidates (adult ones are never taken). */
 export function parseResults(type: ArtKind, body: unknown): Result[] {
@@ -135,7 +135,7 @@ export function parseResults(type: ArtKind, body: unknown): Result[] {
     const date = str(type === "tv" ? "first_air_date" : "release_date");
     const year = date ? parseInt(date.slice(0, 4), 10) : NaN;
     out.push({
-      type, title: str(type === "tv" ? "name" : "title") ?? "?", original: str(type === "tv" ? "original_name" : "original_title"),
+      id: Number(o.id), type, title: str(type === "tv" ? "name" : "title") ?? "?", original: str(type === "tv" ? "original_name" : "original_title"),
       year: Number.isFinite(year) ? year : null, overview: str("overview"), poster: str("poster_path"),
       popularity: typeof o.popularity === "number" ? o.popularity : 0,
       // TMDB's genre 16 is Animation: a cartoon or an animated series.
@@ -222,7 +222,7 @@ const pending = new Map<string, Promise<ProgrammeArt | null | undefined>>();
 
 const keyOf = (lang: string, q: ProgrammeTitle) => `${lang}|${q.kind ?? ""}|${q.title.toLowerCase()}`;
 const uiLanguage = () => (typeof document !== "undefined" && document.documentElement.lang) || "en";
-const langFor = (s: ArtSettings) => s.tmdbLanguage.trim() || uiLanguage();
+export const langFor = (s: Pick<ArtSettings, "tmdbLanguage">) => s.tmdbLanguage.trim() || uiLanguage();
 
 /** The art for [title] if it was already found in this run, without asking anyone (2.5.4 peek). */
 export function peekArt(title: string | null | undefined, s: ArtSettings): ProgrammeArt | null {
