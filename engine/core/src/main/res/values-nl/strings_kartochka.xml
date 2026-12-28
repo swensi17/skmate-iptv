@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_details">Details</string>
+    <string name="title_release_date">Releasedatum</string>
+    <string name="title_budget">Budget</string>
+    <string name="title_countries">Landen</string>
+    <string name="title_genre">Genre</string>
+    <string name="title_production">Productie</string>
+    <string name="title_tags">Trefwoorden</string>
+    <string name="title_released">Uitgebracht</string>
+    <string name="title_soon">Binnenkort</string>
+    <string name="title_on_air">Loopt nog</string>
+    <string name="title_ended">Afgelopen</string>
+    <string name="title_canceled">Geannuleerd</string>
+    <string name="title_all_episodes">Alle afleveringen van het seizoen: %1$d</string>
+</resources>

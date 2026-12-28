@@ -50,6 +50,11 @@ data class MetadataCacheEntity(
      * player's lookup re-fetches those details once, when that title is played.
      */
     val originalLanguage: String? = null,
+    /**
+     * The title page's own lines as [tv.own.owntv.core.metadata.MetadataExtras] JSON (v55). Null on episode and
+     * search-hit rows and on rows cached before v55, which are completed once when their page is opened.
+     */
+    val extraJson: String? = null,
 )
 
 /**

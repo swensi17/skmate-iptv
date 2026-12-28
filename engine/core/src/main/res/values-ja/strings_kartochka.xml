@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_details">詳細</string>
+    <string name="title_release_date">公開日</string>
+    <string name="title_budget">製作費</string>
+    <string name="title_countries">国</string>
+    <string name="title_genre">ジャンル</string>
+    <string name="title_production">制作</string>
+    <string name="title_tags">タグ</string>
+    <string name="title_released">公開済み</string>
+    <string name="title_soon">近日公開</string>
+    <string name="title_on_air">継続中</string>
+    <string name="title_ended">完結</string>
+    <string name="title_canceled">中止</string>
+    <string name="title_all_episodes">シーズンの全エピソード: %1$d</string>
+</resources>

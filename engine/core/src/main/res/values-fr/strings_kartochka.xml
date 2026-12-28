@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_details">Détails</string>
+    <string name="title_release_date">Date de sortie</string>
+    <string name="title_budget">Budget</string>
+    <string name="title_countries">Pays</string>
+    <string name="title_genre">Genre</string>
+    <string name="title_production">Production</string>
+    <string name="title_tags">Mots-clés</string>
+    <string name="title_released">Sorti</string>
+    <string name="title_soon">Bientôt</string>
+    <string name="title_on_air">En cours</string>
+    <string name="title_ended">Terminé</string>
+    <string name="title_canceled">Annulé</string>
+    <string name="title_all_episodes">Tous les épisodes de la saison : %1$d</string>
+</resources>

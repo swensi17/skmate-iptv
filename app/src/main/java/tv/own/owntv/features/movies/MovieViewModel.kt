@@ -277,6 +277,7 @@ class MovieViewModel(
 
     private val _selectedMovie = MutableStateFlow<MovieEntity?>(null)
     val selectedMovie: StateFlow<MovieEntity?> = _selectedMovie.asStateFlow()
+    private val openPage = MutableStateFlow<Long?>(null)
 
     /**
      * On-demand TMDB enrichment for the focused movie (detail screens resolve lazily). Debounced
@@ -290,18 +291,22 @@ class MovieViewModel(
     /** TMDB details already resolved this session, by title id: shown without the focus debounce. */
     private val resolvedMeta = java.util.concurrent.ConcurrentHashMap<Long, tv.own.owntv.core.database.entity.MetadataCacheEntity>()
 
-    val selectedMovieMeta: StateFlow<MovieMeta?> = combine(_selectedMovie, _metaRefreshTick) { m, tick -> m to tick }
-        .distinctUntilChanged { a, b -> a.first?.id == b.first?.id && a.second == b.second }
+    val selectedMovieMeta: StateFlow<MovieMeta?> = combine(_selectedMovie, _metaRefreshTick, openPage) { m, tick, page -> Triple(m, tick, m != null && m.id == page) }
+        .distinctUntilChanged { a, b -> a.first?.id == b.first?.id && a.second == b.second && a.third == b.third }
         // 700 ms, not 350: sustained D-pad scrolling was firing a lookup per card it passed over, which
         // made browsing the single biggest source of metadata traffic. At 700 ms a scroll produces one
         // lookup when the user actually settles on something.
         // A title resolved once this session shows at once; only an unseen one waits the focus debounce
         // (FOCUS_DEBOUNCE_MS: scrolling past cards must cost nothing), then reads the DB cache or TMDB.
-        .transformLatest { (m, _) ->
+        // The film's own page waits less, and wants the lines a row cached by an older version lacks.
+        .transformLatest { (m, _, page) ->
             if (m == null) { emit(null); return@transformLatest }
-            resolvedMeta[m.id]?.let { emit(MovieMeta(m.id, it)); return@transformLatest }
-            delay(tv.own.owntv.core.metadata.MetadataRepository.FOCUS_DEBOUNCE_MS)
-            val cache = runCatching { metadata.resolveMovie(m) }.getOrNull()
+            resolvedMeta[m.id]?.let {
+                emit(MovieMeta(m.id, it))
+                if (!page || it.extraJson != null) return@transformLatest
+            }
+            delay(tv.own.owntv.core.metadata.MetadataRepository.restMs(page))
+            val cache = runCatching { if (page) metadata.movieForPage(m) else metadata.resolveMovie(m) }.getOrNull()
             if (cache != null) {
                 if (resolvedMeta.size > 500) resolvedMeta.clear()
                 resolvedMeta[m.id] = cache
@@ -567,6 +572,17 @@ class MovieViewModel(
     fun setSearchQuery(query: String) { _search.value = query }
     fun onMovieFocused(movie: MovieEntity) { _selectedMovie.value = movie }
 
+    /** The film's own page is on screen: its details are asked for first. [pageClosed] drops a request on its way. */
+    fun pageOpened(movie: MovieEntity) {
+        _selectedMovie.value = movie
+        openPage.value = movie.id
+    }
+
+    fun pageClosed() { openPage.value = null }
+
+    /** The film played from its page: the player gives its place back to that page. */
+    var playedFromPage: MovieEntity? = null
+
     /** Search's "Go to movie": the titles scroll to [reveal] and focus it, then call [revealDone]. */
     private val _reveal = MutableStateFlow<tv.own.owntv.features.search.Reveal?>(null)
     val reveal: StateFlow<tv.own.owntv.features.search.Reveal?> = _reveal.asStateFlow()
@@ -686,6 +702,7 @@ class MovieViewModel(
     }
 
     fun play(movie: MovieEntity, startPositionMs: Long = 0) {
+        playedFromPage = null
         viewModelScope.launch {
             val pid = currentProfileId()
             if (pid != null && !tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, movie.categoryId, profileDao, categoryDao)) return@launch

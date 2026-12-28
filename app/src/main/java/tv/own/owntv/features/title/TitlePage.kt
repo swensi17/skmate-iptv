@@ -1,0 +1,216 @@
+@file:Suppress("FunctionNaming", "MagicNumber", "MaxLineLength")
+
+package tv.own.owntv.features.title
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.min
+import kotlinx.coroutines.launch
+import tv.own.owntv.features.live.edgeScrollSpec
+import tv.own.owntv.features.shell.TvBoxNav
+import tv.own.owntv.features.shell.components.TvBoxMenuFill
+import tv.own.owntv.ui.components.OwnTVPopup
+import tv.own.owntv.ui.components.TrailerPlayerScreen
+import tv.own.owntv.ui.components.trapAllFocusExit
+import tv.own.owntv.ui.theme.DevicePerf
+import tv.own.owntv.ui.theme.LocalStagePalette
+import tv.own.owntv.ui.theme.MotionPrefs
+import tv.own.owntv.ui.theme.mpx
+
+/** The width of the picture behind a title: no more pixels than the screen shows of it. */
+internal val titleBackdropSize: String get() = if (DevicePerf.lite) "w780" else "w1280"
+
+/** What lies under every section, for a page over all of them. */
+internal val titlePageColor: Color
+    @Composable get() = LocalStagePalette.current.let { if (TvBoxNav && !it.isLight) TvBoxMenuFill else it.page }
+
+/**
+ * The page of a film on the TV, over the posters it was opened from: they stay as they are, and Back shows them with the
+ * cursor where it was. The picture and the poster, what the film is and what can be done with it fill the first screen,
+ * the rest is under it.
+ */
+@Composable
+internal fun TitlePage(ui: TitleUi, actions: TitleActions, trailerKey: String?, onExit: () -> Unit) {
+    // Null until it has been watched once: only then the cursor has a button to come back to.
+    var trailer by remember { mutableStateOf<Boolean?>(null) }
+    val play = remember { FocusRequester() }
+    val trailerButton = remember { FocusRequester() }
+    TitleWindow(onExit) {
+        val page = titlePageColor
+        val list = rememberLazyListState()
+        val moves = rememberScreenMoves(list)
+        LaunchedEffect(Unit) { landOn(play) }
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val across = maxWidth
+            val tall = maxHeight
+            BackdropBehind(ui.backdrop, page, list, across * PICTURE_WIDTH)
+            TitleList(list) {
+                item(key = "head") {
+                    Head(ui, actions.watched == true, across, tall) {
+                        val shown = TitleActions(
+                            actions.resumeMs, actions.onPlay, actions.favourite, actions.onFavourite, actions.watched, actions.onWatched,
+                            onTrailer = if (trailerKey == null) null else ({ trailer = true }),
+                        )
+                        TitleButtons(shown, play, trailerButton, Modifier.onFocusChanged { if (it.hasFocus) moves.top() })
+                    }
+                }
+                titleDetails(ui, across * EDGE, moves::below)
+            }
+        }
+        if (trailer == true && trailerKey != null) {
+            TrailerPlayerScreen(videoKey = trailerKey, title = ui.title, onExit = { trailer = false })
+        }
+        LaunchedEffect(trailer) { if (trailer == false) landOn(trailerButton) }
+    }
+}
+
+/** What is known of a show, on a page of its own over its episodes. */
+@Composable
+internal fun TitleDetailsPage(ui: TitleUi, onExit: () -> Unit) = TitleWindow(onExit) {
+    val first = remember { FocusRequester() }
+    LaunchedEffect(Unit) { landOn(first) }
+    BoxWithConstraints(Modifier.fillMaxSize().focusRequester(first).focusGroup()) {
+        val edge = maxWidth * EDGE
+        TitleList(rememberLazyListState()) { titleDetails(ui, edge) {} }
+    }
+}
+
+@Composable
+private fun TitleWindow(onExit: () -> Unit, content: @Composable BoxScope.() -> Unit) =
+    OwnTVPopup(onDismissRequest = onExit, stageLayout = true, stageScaled = false) {
+        val back = remember(onExit) { BackKey(onExit) }
+        Box(Modifier.fillMaxSize().background(titlePageColor).onPreviewKeyEvent(back::take).trapAllFocusExit(), content = content)
+    }
+
+/** Back taken whole, down and up: the end of a press begun in the player that has just closed is not one. */
+private class BackKey(private val onBack: () -> Unit) {
+    private var down = false
+
+    fun take(event: KeyEvent): Boolean {
+        if (event.key != Key.Back) return false
+        when (event.type) {
+            KeyEventType.KeyDown -> down = true
+            KeyEventType.KeyUp -> if (down) onBack()
+        }
+        return true
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun TitleList(state: LazyListState, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) =
+    CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
+        LazyColumn(Modifier.fillMaxSize(), state, content = content)
+    }
+
+/** At the top end of the page, [across] wide, and up with it as it scrolls. */
+@Composable
+internal fun BoxScope.BackdropBehind(url: String?, page: Color, list: LazyListState, across: Dp, shade: Shade = Shade.Wide) = TitleBackdrop(
+    url, page, shade,
+    Modifier.align(Alignment.TopEnd).width(across).aspectRatio(PICTURE_RATIO).graphicsLayer {
+        translationY = if (list.firstVisibleItemIndex == 0) -list.firstVisibleItemScrollOffset.toFloat() else -size.height
+    },
+)
+
+/** The poster and beside it the buttons at its foot with the words right over them: what comes later grows upwards. */
+@Composable
+private fun Head(ui: TitleUi, watched: Boolean, across: Dp, tall: Dp, buttons: @Composable () -> Unit) {
+    val poster = min(POSTER.mpx, min(across * POSTER_ACROSS, tall * POSTER_HIGH / POSTER_TALL))
+    Row(
+        Modifier.fillMaxWidth().padding(start = across * EDGE, end = across * EDGE, top = tall * HEAD_TOP),
+        horizontalArrangement = Arrangement.spacedBy(across * GAP),
+    ) {
+        TitlePoster(ui.poster, series = false, poster)
+        Column(Modifier.weight(1f).widthIn(max = 1160.mpx).heightIn(min = poster * POSTER_TALL), Arrangement.Bottom) {
+            TitleOrigin(ui, Modifier.padding(bottom = 8.mpx))
+            TitleName(ui.title, NAME)
+            TitleLines(ui, Modifier.padding(top = 14.mpx, bottom = BUTTONS_UNDER.mpx), watched = watched)
+            buttons()
+        }
+    }
+}
+
+/** The page goes by screens: the first with the buttons, the second from the plot on. */
+private class ScreenMoves(private val scope: kotlinx.coroutines.CoroutineScope, private val list: LazyListState) {
+    fun top() = to(0)
+
+    /** The first screen leaves whole: no strip of the poster over what is being read. */
+    fun below() {
+        if (list.firstVisibleItemIndex == 0) to(1)
+    }
+
+    private fun to(item: Int) {
+        scope.launch {
+            // After the scroll of the focus itself: this one is the last word.
+            withFrameNanos { }
+            if (MotionPrefs.active) list.animateScrollToItem(item) else list.scrollToItem(item)
+        }
+    }
+}
+
+@Composable
+private fun rememberScreenMoves(list: LazyListState): ScreenMoves {
+    val scope = rememberCoroutineScope()
+    return remember(list, scope) { ScreenMoves(scope, list) }
+}
+
+/** The window has the keys a frame or two after it is on screen. */
+private suspend fun landOn(target: FocusRequester) {
+    repeat(LAND_TRIES) {
+        withFrameNanos { }
+        if (runCatching { target.requestFocus() }.getOrDefault(false)) return
+    }
+}
+
+private const val EDGE = 84f / 1920
+internal const val BUTTONS_UNDER = 36
+private const val GAP = 68f / 1920
+private const val NAME = 84
+private const val POSTER = 388
+private const val POSTER_ACROSS = 0.21f
+private const val POSTER_HIGH = 0.54f
+private const val HEAD_TOP = 170f / 1080
+internal const val PICTURE_WIDTH = 1400f / 1920
+internal const val PICTURE_RATIO = 16f / 9
+private const val LAND_TRIES = 12

@@ -177,14 +177,14 @@ class TmdbProvider(
         val ep = resolveEndpoint()
         val url = buildString {
             append(ep.baseUrl).append("/3/movie/").append(tmdbId)
-            append("?append_to_response=credits,external_ids,videos,images")
+            append("?append_to_response=credits,external_ids,videos,images,release_dates,keywords")
             append(ep.imageLangParam())
             append(ep.videoLangParam())
             append(ep.langParam())
             ep.apiKey?.takeIf { it.isNotBlank() }?.let { append("&api_key=").append(enc(it)) }
         }
         val json = fetch(ep, url, "movie details id=$tmdbId") ?: return null
-        return runCatching { parseMovieDetails(json, ep.language.substringBefore('-')) }.getOrNull()
+        return runCatching { parseMovieDetails(json, ep.language) }.getOrNull()
     }
 
     override suspend fun tvDetails(tmdbId: Int): MovieDetails? {
@@ -192,14 +192,14 @@ class TmdbProvider(
         val ep = resolveEndpoint()
         val url = buildString {
             append(ep.baseUrl).append("/3/tv/").append(tmdbId)
-            append("?append_to_response=credits,external_ids,videos,images")
+            append("?append_to_response=credits,external_ids,videos,images,content_ratings,keywords")
             append(ep.imageLangParam())
             append(ep.videoLangParam())
             append(ep.langParam())
             ep.apiKey?.takeIf { it.isNotBlank() }?.let { append("&api_key=").append(enc(it)) }
         }
         val json = fetch(ep, url, "tv details id=$tmdbId") ?: return null
-        return runCatching { parseTvDetails(json, ep.language.substringBefore('-')) }.getOrNull()
+        return runCatching { parseTvDetails(json, ep.language) }.getOrNull()
     }
 
     override suspend fun tvSeasonBundle(tvId: Int, seasons: List<Int>): List<SeasonEpisode>? {
@@ -245,7 +245,12 @@ class TmdbProvider(
             rating = o.optDouble("vote_average", 0.0).takeIf { it > 0.0 },
         )
 
-    private fun parseTvDetails(body: String, preferredLang: String): MovieDetails? {
+    /** "ru-RU" and "ru" are both Russia: whose age mark is shown. */
+    private fun regionOf(language: String): String =
+        language.substringAfter('-', "").ifBlank { language.substringBefore('-') }.uppercase(java.util.Locale.ROOT)
+
+    private fun parseTvDetails(body: String, language: String): MovieDetails? {
+        val preferredLang = language.substringBefore('-')
         val o = JSONObject(body)
         val id = o.optInt("id", 0)
         if (id == 0) return null
@@ -267,11 +272,12 @@ class TmdbProvider(
             cast = cast,
             trailerKey = parseTrailerKey(o, preferredLang),
             logoPath = parseLogoPath(o, preferredLang),
-            originalLanguage = o.optString("original_language").takeIf { it.isNotBlank() && it != "null" },
+            originalLanguage = o.optString("original_language").takeIf { it.isNotBlank() && it != "null" },            extras = MetadataExtras.of(o, regionOf(language)),
         )
     }
 
-    private fun parseMovieDetails(body: String, preferredLang: String): MovieDetails? {
+    private fun parseMovieDetails(body: String, language: String): MovieDetails? {
+        val preferredLang = language.substringBefore('-')
         val o = JSONObject(body)
         val id = o.optInt("id", 0)
         if (id == 0) return null
@@ -294,7 +300,7 @@ class TmdbProvider(
             cast = cast,
             trailerKey = parseTrailerKey(o, preferredLang),
             logoPath = parseLogoPath(o, preferredLang),
-            originalLanguage = o.optString("original_language").takeIf { it.isNotBlank() && it != "null" },
+            originalLanguage = o.optString("original_language").takeIf { it.isNotBlank() && it != "null" },            extras = MetadataExtras.of(o, regionOf(language)),
         )
     }
 

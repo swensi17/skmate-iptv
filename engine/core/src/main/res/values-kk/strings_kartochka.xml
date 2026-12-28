@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_details">Толығырақ</string>
+    <string name="title_release_date">Шыққан күні</string>
+    <string name="title_budget">Бюджет</string>
+    <string name="title_countries">Елдер</string>
+    <string name="title_genre">Жанр</string>
+    <string name="title_production">Өндіріс</string>
+    <string name="title_tags">Тегтер</string>
+    <string name="title_released">Шықты</string>
+    <string name="title_soon">Жақында</string>
+    <string name="title_on_air">Жалғасуда</string>
+    <string name="title_ended">Аяқталды</string>
+    <string name="title_canceled">Тоқтатылды</string>
+    <string name="title_all_episodes">Маусымның барлық сериясы: %1$d</string>
+</resources>

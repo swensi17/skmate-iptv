@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_details">Detaljer</string>
+    <string name="title_release_date">Premiärdatum</string>
+    <string name="title_budget">Budget</string>
+    <string name="title_countries">Länder</string>
+    <string name="title_genre">Genre</string>
+    <string name="title_production">Produktion</string>
+    <string name="title_tags">Taggar</string>
+    <string name="title_released">Släppt</string>
+    <string name="title_soon">Kommer snart</string>
+    <string name="title_on_air">Pågår</string>
+    <string name="title_ended">Avslutad</string>
+    <string name="title_canceled">Inställd</string>
+    <string name="title_all_episodes">Säsongens alla avsnitt: %1$d</string>
+</resources>
