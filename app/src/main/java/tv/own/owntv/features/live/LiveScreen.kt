@@ -1670,14 +1670,7 @@ fun LiveScreen(
     }
 
     changingLogo?.let { ch ->
-        TextInputDialog(
-            title = stringResource(R.string.content_channel_logo),
-            initial = vm.ownChannelLogo(ch),
-            hint = stringResource(R.string.content_channel_logo_hint),
-            label = stringResource(R.string.content_channel_logo_link),
-            onConfirm = { vm.setChannelLogo(ch, it); changingLogo = null },
-            onDismiss = { changingLogo = null },
-        )
+        ChannelLogoDialog(vm, ch, onDismiss = { changingLogo = null })
     }
 
     matchingEpg?.let { ch ->
@@ -2424,14 +2417,7 @@ internal fun PlayerChannelMenu(
             onConfirm = { then { vm.renameChannel(channel, it.takeIf { t -> t.isNotBlank() }) } },
             onDismiss = onDone,
         )
-        PlayerMenuStep.LOGO -> TextInputDialog(
-            title = stringResource(R.string.content_channel_logo),
-            initial = vm.ownChannelLogo(channel),
-            hint = stringResource(R.string.content_channel_logo_hint),
-            label = stringResource(R.string.content_channel_logo_link),
-            onConfirm = { then { vm.setChannelLogo(channel, it) } },
-            onDismiss = onDone,
-        )
+        PlayerMenuStep.LOGO -> ChannelLogoDialog(vm, channel, onDismiss = onDone)
         PlayerMenuStep.MATCH -> EpgMatchDialog(
             channelName = channel.name,
             currentMatch = vm.currentEpgMatch(channel),

@@ -1,6 +1,7 @@
 package tv.own.owntv.core.tv
 
 import android.content.ComponentName
+import android.content.ContentResolver
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -71,14 +72,8 @@ class LiveLogoPosterArt(
     }
 
     private fun write(source: Uri, aspectRatio: Int): Boolean {
-        val bytes = runCatching {
-            client.newCall(Request.Builder().url(source.toString()).build()).execute().use { response ->
-                if (!response.isSuccessful) return@use null
-                val length = response.body.contentLength()
-                if (length > MAX_DOWNLOAD_BYTES) return@use null
-                response.body.bytes().takeIf { it.size <= MAX_DOWNLOAD_BYTES }
-            }
-        }.getOrNull() ?: return false
+        val local = source.scheme == ContentResolver.SCHEME_FILE || source.scheme == ContentResolver.SCHEME_CONTENT
+        val bytes = (if (local) read(source) else download(source)) ?: return false
         val bitmap = decodeCapped(bytes) ?: return false
         val fitted = runCatching { fitInside(bitmap, aspectRatio) }.getOrNull()
         bitmap.recycle()
@@ -99,6 +94,20 @@ class LiveLogoPosterArt(
         enableProvider()
         return true
     }
+
+    private fun download(source: Uri): ByteArray? = runCatching {
+        client.newCall(Request.Builder().url(source.toString()).build()).execute().use { response ->
+            if (!response.isSuccessful) return@use null
+            val length = response.body.contentLength()
+            if (length > MAX_DOWNLOAD_BYTES) return@use null
+            response.body.bytes().takeIf { it.size <= MAX_DOWNLOAD_BYTES }
+        }
+    }.getOrNull()
+
+    /** A logo from this device: the launcher cannot open the file itself. */
+    private fun read(source: Uri): ByteArray? = runCatching {
+        context.contentResolver.openInputStream(source)?.use { it.readBytes() }?.takeIf { it.size <= MAX_DOWNLOAD_BYTES }
+    }.getOrNull()
 
     /** Decode no larger than the canvas needs: a 4000-pixel logo is sampled down before it is read. */
     private fun decodeCapped(bytes: ByteArray): Bitmap? = runCatching {

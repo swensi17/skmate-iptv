@@ -360,6 +360,17 @@ class SettingsViewModel(
         }
     }
 
+    val logoFolder: StateFlow<String> = settings.logoFolder
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "")
+
+    /** [place] is a path or a tree of the system picker; blank = no folder. The same one again is read anew. */
+    fun setLogoFolder(place: String) {
+        viewModelScope.launch {
+            settings.setLogoFolder(place)
+            tv.own.owntv.core.epg.EpgLogoStore.readFolderAgain()
+        }
+    }
+
     val playerRecents: StateFlow<Boolean> = settings.playerRecents
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 

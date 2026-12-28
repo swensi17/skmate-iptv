@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logo_from_file">Fra en fil</string>
+    <string name="logo_from_folder">Fra mappen</string>
+    <string name="logo_from_link">Via lenke</string>
+    <string name="logo_usual">Tilbake til vanlig logo</string>
+    <string name="logo_guide_none">Guiden har ingen logo</string>
+    <string name="logo_bad_file">Bildet kunne ikke åpnes</string>
+    <string name="logo_folder">Logomappe</string>
+    <string name="logo_folder_line">Logoer passer til kanaler etter filnavn</string>
+    <string name="logo_folder_pick">Velg mappe</string>
+    <string name="logo_folder_clear">Ikke bruk mappe</string>
+    <string name="logo_folder_empty">Ingen logoer i mappen</string>
+    <string name="logo_folder_none">Ikke valgt</string>
+    <string name="logo_search">Søk etter logo</string>
+    <string name="logo_all">Alle logoer</string>
+</resources>

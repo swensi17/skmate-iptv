@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logo_from_file">Fitxategitik</string>
+    <string name="logo_from_folder">Karpetatik</string>
+    <string name="logo_from_link">Esteka bidez</string>
+    <string name="logo_usual">Itzuli ohiko logora</string>
+    <string name="logo_guide_none">Gidak ez du logorik</string>
+    <string name="logo_bad_file">Ezin izan da irudia ireki</string>
+    <string name="logo_folder">Logoen karpeta</string>
+    <string name="logo_folder_line">Logoak fitxategi-izenaren arabera esleitzen dira</string>
+    <string name="logo_folder_pick">Aukeratu karpeta</string>
+    <string name="logo_folder_clear">Ez erabili karpetarik</string>
+    <string name="logo_folder_empty">Karpetan ez dago logorik</string>
+    <string name="logo_folder_none">Zehaztu gabe</string>
+    <string name="logo_search">Bilatu logoa</string>
+    <string name="logo_all">Logo guztiak</string>
+</resources>

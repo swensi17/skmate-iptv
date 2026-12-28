@@ -22,7 +22,10 @@ class EpgLogoStoreMatchTest {
         EpgLogoStore.source = LogoSource.AUTO
         EpgLogoStore.guideFirst = GuideLogos.EMPTY
         EpgLogoStore.custom = emptyMap()
+        EpgLogoStore.folder = LogoFolder.NONE
+        EpgLogoStore.unreadable = emptySet()
         EpgLogoStore.icons = emptyMap()
+        EpgLogoStore.guideIcons = emptyMap()
         EpgLogoStore.matches = EpgMatchResolver(emptyMap())
     }
 
@@ -71,6 +74,66 @@ class EpgLogoStoreMatchTest {
             EpgLogoStore.source = it
             assertEquals("http://mine/logo.png", channel.displayLogoUrl)
         }
+    }
+
+    private fun useFolder(vararg files: String) {
+        EpgLogoStore.folder = LogoFolder("/logos", files.map { FolderLogo(it, "file:///logos/$it.png") })
+    }
+
+    @Test
+    fun `the folder's logo stands over every source, the one picked by hand over the folder`() {
+        useFolder("bbc one")
+        EpgLogoStore.icons = mapOf("bbc1.wrong" to "http://guide/bbc1.png")
+        LogoSource.entries.forEach {
+            EpgLogoStore.source = it
+            assertEquals("file:///logos/bbc one.png", channel.displayLogoUrl)
+        }
+        EpgLogoStore.custom = mapOf(CustomizeKeys.channel(channel) to "http://mine/logo.png")
+        LogoSource.entries.forEach {
+            EpgLogoStore.source = it
+            assertEquals("http://mine/logo.png", channel.displayLogoUrl)
+        }
+    }
+
+    @Test
+    fun `a channel with no file in the folder keeps its usual logo`() {
+        useFolder("cnn")
+        assertEquals("http://provider/bbc.png", channel.displayLogoUrl)
+    }
+
+    @Test
+    fun `a file that did not open gives way to the usual logo`() {
+        useFolder("bbc one")
+        EpgLogoStore.onLogoFailed("file:///logos/bbc one.png")
+        assertEquals("http://provider/bbc.png", channel.displayLogoUrl)
+    }
+
+    @Test
+    fun `another site's broken logo is not held against the folder`() {
+        useFolder("bbc one")
+        EpgLogoStore.onLogoFailed("http://provider/bbc.png")
+        assertEquals(emptySet<String>(), EpgLogoStore.unreadable)
+    }
+
+    @Test
+    fun `the guide's logo picked by hand follows the match and stands over the folder`() {
+        useFolder("bbc one")
+        EpgLogoStore.custom = mapOf(CustomizeKeys.channel(channel) to OwnLogo.GUIDE)
+        EpgLogoStore.guideIcons = mapOf("bbc1.uk" to "http://guide/bbc1.png", "bbc1.wrong" to "http://guide/wrong.png")
+        assertEquals("http://guide/wrong.png", channel.displayLogoUrl)
+        EpgLogoStore.matches = EpgMatchResolver(mapOf(CustomizeKeys.channel(channel) to "bbc1.uk"))
+        assertEquals("http://guide/bbc1.png", channel.displayLogoUrl)
+        EpgLogoStore.guideIcons = emptyMap()
+        assertEquals("file:///logos/bbc one.png", channel.displayLogoUrl)
+    }
+
+    @Test
+    fun `another app is given a link, never a file of this device`() {
+        useFolder("bbc one")
+        assertEquals("http://provider/bbc.png", channel.linkedLogoUrl)
+        assertEquals(null, channel.copy(logoUrl = null).linkedLogoUrl)
+        EpgLogoStore.custom = mapOf(CustomizeKeys.channel(channel) to "http://mine/logo.png")
+        assertEquals("http://mine/logo.png", channel.linkedLogoUrl)
     }
 
     @Test

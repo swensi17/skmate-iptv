@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logo_from_file">Uit een bestand</string>
+    <string name="logo_from_folder">Uit de map</string>
+    <string name="logo_from_link">Via link</string>
+    <string name="logo_usual">Gewone logo terugzetten</string>
+    <string name="logo_guide_none">De gids heeft geen logo</string>
+    <string name="logo_bad_file">Kan de afbeelding niet openen</string>
+    <string name="logo_folder">Logomap</string>
+    <string name="logo_folder_line">Logo\'s passen bij zenders op bestandsnaam</string>
+    <string name="logo_folder_pick">Map kiezen</string>
+    <string name="logo_folder_clear">Geen map gebruiken</string>
+    <string name="logo_folder_empty">Geen logo\'s in de map</string>
+    <string name="logo_folder_none">Niet ingesteld</string>
+    <string name="logo_search">Logo zoeken</string>
+    <string name="logo_all">Alle logo\'s</string>
+</resources>

@@ -2,6 +2,7 @@ package tv.own.owntv.core.customize
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import tv.own.owntv.core.epg.OwnLogo
 
 /** Local sync puts two devices' customizations together: nothing set up on either is lost. */
 class CombineCustomizationsTest {
@@ -36,5 +37,17 @@ class CombineCustomizationsTest {
         assertEquals("There", received.categoryNames["b"])
         assertEquals(received.categoryNames, returned.categoryNames)
         assertEquals(received.hiddenCategories, returned.hiddenCategories)
+    }
+
+    /** A picture from the other device's storage is not here: it must not hide the logo this device shows. */
+    @Test
+    fun aPictureKeptElsewhereDoesNotReplaceALogo() {
+        val picture = OwnLogo.saved("0123456789abcdef.png")
+        val mine = SectionCustomizations(itemLogos = mapOf("a" to "http://mine/a.png", "b" to "http://mine/b.png"))
+        val theirs = SectionCustomizations(itemLogos = mapOf("a" to picture, "b" to "http://their/b.png", "c" to picture))
+        assertEquals(
+            mapOf("a" to "http://mine/a.png", "b" to "http://their/b.png", "c" to picture),
+            combineCustomizations(mine, theirs).itemLogos,
+        )
     }
 }

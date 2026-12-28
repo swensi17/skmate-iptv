@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logo_from_file">Från en fil</string>
+    <string name="logo_from_folder">Från mappen</string>
+    <string name="logo_from_link">Via länk</string>
+    <string name="logo_usual">Återställ vanlig logotyp</string>
+    <string name="logo_guide_none">Guiden har ingen logotyp</string>
+    <string name="logo_bad_file">Bilden kunde inte öppnas</string>
+    <string name="logo_folder">Logotypmapp</string>
+    <string name="logo_folder_line">Logotyper matchas med kanaler efter filnamn</string>
+    <string name="logo_folder_pick">Välj mapp</string>
+    <string name="logo_folder_clear">Använd ingen mapp</string>
+    <string name="logo_folder_empty">Inga logotyper i mappen</string>
+    <string name="logo_folder_none">Inte angiven</string>
+    <string name="logo_search">Sök logotyp</string>
+    <string name="logo_all">Alla logotyper</string>
+</resources>

@@ -20,6 +20,7 @@ import org.json.JSONObject
 import java.util.UUID
 import tv.own.owntv.core.database.entity.CategoryEntity
 import tv.own.owntv.core.epg.EpgMatcher
+import tv.own.owntv.core.epg.OwnLogo
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.matchName
@@ -155,7 +156,7 @@ data class SectionCustomizations(
     val hiddenItems: Map<String, String> = emptyMap(),
     val categoryNames: Map<String, String> = emptyMap(),
     val itemNames: Map<String, String> = emptyMap(),
-    /** The user's own logo for an item: item key → image URL. Shown before the guide's and the playlist's. */
+    /** The user's own logo for an item: item key → a link or another [OwnLogo]. Shown before the guide's and the playlist's. */
     val itemLogos: Map<String, String> = emptyMap(),
     /** Explicit category order (keys, first = top). Categories not listed follow in natural order. */
     val categoryOrder: List<String> = emptyList(),
@@ -340,10 +341,10 @@ class CustomizationStore(private val context: Context) {
             it.copy(categoryNames = if (name.isNullOrBlank()) it.categoryNames - catKey else it.categoryNames + (catKey to name.trim()))
         }
 
-    /** Set the item's own logo, or with a blank [url] go back to the guide's / playlist's. */
+    /** Set the item's own logo (an [OwnLogo]), or with a blank [url] go back to the guide's / playlist's. */
     suspend fun setItemLogo(profileId: Long, type: MediaType, itemKey: String, url: String?) =
         update(profileId, type) {
-            val clean = url?.trim()?.takeIf { it.startsWith("http", ignoreCase = true) }
+            val clean = url?.trim()?.takeIf(OwnLogo::isKnown)
             it.copy(itemLogos = if (clean == null) it.itemLogos - itemKey else it.itemLogos + (itemKey to clean))
         }
 
@@ -621,7 +622,8 @@ internal fun combineCustomizations(here: SectionCustomizations, there: SectionCu
         hiddenItems = here.hiddenItems + there.hiddenItems,
         categoryNames = here.categoryNames + there.categoryNames,
         itemNames = here.itemNames + there.itemNames,
-        itemLogos = here.itemLogos + there.itemLogos,
+        // A picture kept on the other device is not on this one: it never takes the place of a logo set here.
+        itemLogos = here.itemLogos + there.itemLogos.filter { (key, logo) -> key !in here.itemLogos || OwnLogo.fileOf(logo) == null },
         categoryOrder = mergeCategoryOrder(here.categoryOrder, there.categoryOrder),
         epgMatches = here.epgMatches + there.epgMatches,
         epgShifts = here.epgShifts + there.epgShifts,

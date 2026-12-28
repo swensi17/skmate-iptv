@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logo_from_file">Aus Datei</string>
+    <string name="logo_from_folder">Aus dem Ordner</string>
+    <string name="logo_from_link">Per Link</string>
+    <string name="logo_usual">Übliches Logo wiederherstellen</string>
+    <string name="logo_guide_none">Kein Logo im Programmführer</string>
+    <string name="logo_bad_file">Bild konnte nicht geöffnet werden</string>
+    <string name="logo_folder">Logo-Ordner</string>
+    <string name="logo_folder_line">Logos werden Sendern nach Dateiname zugeordnet</string>
+    <string name="logo_folder_pick">Ordner wählen</string>
+    <string name="logo_folder_clear">Keinen Ordner verwenden</string>
+    <string name="logo_folder_empty">Keine Logos im Ordner</string>
+    <string name="logo_folder_none">Nicht festgelegt</string>
+    <string name="logo_search">Logo suchen</string>
+    <string name="logo_all">Alle Logos</string>
+</resources>

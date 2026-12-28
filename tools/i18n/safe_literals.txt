@@ -306,10 +306,13 @@
 1	technical	app/src/main/java/tv/own/owntv/features/live/CatchupManualTimeDialog.kt	:
 1	technical	app/src/main/java/tv/own/owntv/features/live/CatchupManualTimeDialog.kt	EEEMMMd
 1	compiler	app/src/main/java/tv/own/owntv/features/live/CatchupManualTimeDialog.kt	FunctionNaming
+1	empty	app/src/main/java/tv/own/owntv/features/live/ChannelLogoDialog.kt	\0
+3	compiler	app/src/main/java/tv/own/owntv/features/live/ChannelLogoDialog.kt	FunctionNaming
+1	compiler	app/src/main/java/tv/own/owntv/features/live/ChannelLogoDialog.kt	LongParameterList
 1	technical	app/src/main/java/tv/own/owntv/features/live/ChannelOrder.kt	FunctionNaming
 1	empty	app/src/main/java/tv/own/owntv/features/live/EpgMatchDialog.kt	\0
-7	technical	app/src/main/java/tv/own/owntv/features/live/EpgMatchDialog.kt	FunctionNaming
-1	technical	app/src/main/java/tv/own/owntv/features/live/EpgMatchDialog.kt	LongParameterList
+8	compiler	app/src/main/java/tv/own/owntv/features/live/EpgMatchDialog.kt	FunctionNaming
+5	compiler	app/src/main/java/tv/own/owntv/features/live/EpgMatchDialog.kt	LongParameterList
 2	technical	app/src/main/java/tv/own/owntv/features/live/EpgMatchDialog.kt	~
 1	technical	app/src/main/java/tv/own/owntv/features/live/HistoryMenu.kt	$limit
 2	compiler	app/src/main/java/tv/own/owntv/features/live/HistoryMenu.kt	FunctionNaming
@@ -596,6 +599,11 @@
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/live/MobileGroups.kt	LongParameterList
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/live/MobileGroups.kt	MaxLineLength
 1	technical	app/src/main/java/tv/own/owntv/features/mobile/live/MobileGroups.kt	all
+3	empty	app/src/main/java/tv/own/owntv/features/mobile/live/MobileLogoSheet.kt	\0
+1	compiler	app/src/main/java/tv/own/owntv/features/mobile/live/MobileLogoSheet.kt	FunctionNaming
+1	compiler	app/src/main/java/tv/own/owntv/features/mobile/live/MobileLogoSheet.kt	LongParameterList
+1	compiler	app/src/main/java/tv/own/owntv/features/mobile/live/MobileLogoSheet.kt	MaxLineLength
+1	technical	app/src/main/java/tv/own/owntv/features/mobile/live/MobileLogoSheet.kt	~
 1	technical	app/src/main/java/tv/own/owntv/features/mobile/live/MobileProgramme.kt	EEEd
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/live/MobileProgramme.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/live/MobileProgramme.kt	LongParameterList
@@ -726,6 +734,7 @@
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/settings/PlayerSettings.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/settings/PlayerSettings.kt	MaxLineLength
 1	technical	app/src/main/java/tv/own/owntv/features/mobile/settings/PlayerSettings.kt	· mpv
+1	empty	app/src/main/java/tv/own/owntv/features/mobile/settings/RowsSettings.kt	\0
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/settings/SettingRows.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/settings/SettingRows.kt	LongParameterList
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/settings/SettingRows.kt	MaxLineLength
@@ -1269,6 +1278,9 @@
 1	technical	app/src/main/java/tv/own/owntv/features/settings/LocalSyncScreen.kt	localSyncBusyAngle
 1	regex	app/src/main/java/tv/own/owntv/features/settings/LocalSyncScreen.kt	· $name
 1	technical	app/src/main/java/tv/own/owntv/features/settings/LocalSyncScreen.kt	…
+1	empty	app/src/main/java/tv/own/owntv/features/settings/LogoFolderDialog.kt	\0
+1	technical	app/src/main/java/tv/own/owntv/features/settings/LogoFolderDialog.kt	$name (${folder.logos.size})
+1	compiler	app/src/main/java/tv/own/owntv/features/settings/LogoFolderDialog.kt	FunctionNaming
 5	empty	app/src/main/java/tv/own/owntv/features/settings/ManageSourcesScreen.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/settings/ManageSourcesScreen.kt	-1
 1	technical	app/src/main/java/tv/own/owntv/features/settings/ManageSourcesScreen.kt	▶
@@ -1523,7 +1535,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt	▲ ▼
 2	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt	▶
 3	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt	◀ ▶
-33	empty	app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt	\0
+34	empty	app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt	FIT
 1	log	app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt	Metadata cache wipe after language change failed: ${it.message}
 1	protocol	app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt	Network is unreachable
@@ -1801,6 +1813,7 @@
 3	preference-key	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	live_layout
 3	preference-key	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	live_opens_in
 1	preference-key	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	live_recent
+1	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	logo_folder
 2	regex	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	logo_size
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	logo_source
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	motion_auto
@@ -2181,6 +2194,7 @@
 1	performance	app/src/main/java/tv/own/owntv/ui/components/GuideLoading.kt	guide-loading-alpha
 1	empty	app/src/main/java/tv/own/owntv/ui/components/NumberInputDialog.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVAvatar.kt	\0
+1	mime	app/src/main/java/tv/own/owntv/ui/components/PicturePicker.kt	image/*
 1	compiler	app/src/main/java/tv/own/owntv/ui/components/PlayingMark.kt	FunctionNaming
 1	url	app/src/main/java/tv/own/owntv/ui/components/ProgrammeArtView.kt	/$LARGE_SIZE/
 1	url	app/src/main/java/tv/own/owntv/ui/components/ProgrammeArtView.kt	/$SMALL_SIZE/

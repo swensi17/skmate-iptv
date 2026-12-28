@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logo_from_file">Аз файл</string>
+    <string name="logo_from_folder">Аз папка</string>
+    <string name="logo_from_link">Бо пайванд</string>
+    <string name="logo_usual">Баргардондани логотипи оддӣ</string>
+    <string name="logo_guide_none">Дар барномаи ТВ логотип нест</string>
+    <string name="logo_bad_file">Расм кушода нашуд</string>
+    <string name="logo_folder">Папкаи логотипҳо</string>
+    <string name="logo_folder_line">Логотипҳо ба каналҳо аз рӯи номи файл мувофиқанд</string>
+    <string name="logo_folder_pick">Интихоби папка</string>
+    <string name="logo_folder_clear">Папкаро истифода набурдан</string>
+    <string name="logo_folder_empty">Дар папка логотип нест</string>
+    <string name="logo_folder_none">Нишон дода нашудааст</string>
+    <string name="logo_search">Ҷустуҷӯи логотип</string>
+    <string name="logo_all">Ҳамаи логотипҳо</string>
+</resources>

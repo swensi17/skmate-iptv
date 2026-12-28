@@ -463,6 +463,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val FESTIVE = booleanPreferencesKey("festive_decor_281")
         val LIST_LOGO_SCALE = intPreferencesKey("list_logo_scale")
         val LOGO_SOURCE = stringPreferencesKey("channel_logo_source")
+        val LOGO_FOLDER = stringPreferencesKey("channel_logo_folder")
         val GUIDE_AUTOLINK_KEY = stringPreferencesKey("guide_autolink_key")
         val PLAYER_CLOCK_SIZE = intPreferencesKey("player_clock_size")
         val PLAYER_CLOCK_WEIGHT = intPreferencesKey("player_clock_weight")
@@ -2877,6 +2878,13 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         context.dataStore.edit { it[Keys.LOGO_SOURCE] = source.name }
     }
 
+    /** The viewer's folder of channel logos, a path or a tree of the system picker; blank = none. */
+    val logoFolder: Flow<String> = prefsFlow { it[Keys.LOGO_FOLDER] ?: "" }
+
+    suspend fun setLogoFolder(place: String) {
+        context.dataStore.edit { it[Keys.LOGO_FOLDER] = place }
+    }
+
     /** The row of recently watched channels (with the guide and history cards) under the live player. */
     val playerRecents: Flow<Boolean> = prefsFlow { it[Keys.PLAYER_RECENTS] ?: true }
 
@@ -3492,6 +3500,8 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             // OK and the arrows in the full-screen channel player; the reader drops what it does not know.
             Keys.LIVE_KEYS,
             Keys.LOGO_SOURCE,
+            // Only where the folder is, never the pictures; where there is no such folder the usual logos stay.
+            Keys.LOGO_FOLDER,
             // The player's tiles: their order and the ones taken away.
             Keys.PLAYER_TILES,
             Keys.MAIN_FONT_FAMILY, Keys.POPUP_FONT_FAMILY,
@@ -3676,6 +3686,8 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         Keys.AFR_PAUSE_SECS, Keys.AFR_MATCH_RESOLUTION,
         Keys.PREFER_SDR, Keys.SURROUND_MODE, Keys.SURROUND_SOUND, Keys.AUDIO_PASSTHROUGH, Keys.AUDIO_DIRECT,
         Keys.TUNNELED_PLAYBACK,
+        // A folder of this device's own storage.
+        Keys.LOGO_FOLDER,
     ).map { it.name }.toSet()
 
     /** Whether a backup's settings block holds any of the [deviceSpecificSettings]. */
