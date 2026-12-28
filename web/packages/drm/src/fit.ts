@@ -11,6 +11,8 @@ export interface FitWants {
   lines: number;
   window: boolean;
   side: "left" | "right";
+  /** How large the window beside a list is: 0 the usual one, 1 and 2 larger (the app's own setting). */
+  big?: number;
   /** One page over the whole room, nothing beside it. */
   wide?: boolean;
 }
@@ -84,7 +86,8 @@ export function fitAll(o: FitWants, foot: number): Fit {
       column: { x: x - edge, y: 0, w: wide + 2 * edge, h: o.h }, across: { x, w: wide },
     };
   }
-  const lw = Math.round(o.w * 0.58), sw = Math.min(Math.round(o.w * 0.4), inner - lw - px(0.8));
+  const big = o.big === 1 || o.big === 2 ? o.big : 0;
+  const lw = Math.round(o.w * (0.58 - 0.09 * big)), sw = Math.min(Math.round(o.w * (0.4 + 0.09 * big)), inner - lw - px(0.8));
   const sx = left ? o.w - edge - sw : edge;
   // The window gives way to the words under it where the screen is low.
   const h = Math.min(Math.round((sw * 9) / 16), Math.round(high * 0.6)), w = Math.min(sw, Math.round((h * 16) / 9));

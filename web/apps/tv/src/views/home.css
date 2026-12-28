@@ -86,6 +86,14 @@ main.content.menu-pushed .home-side.home-3col.pushed .hp-card { height: 256.5px;
 .home-side.pv-2 .hp-pane { left: 493px; width: 1209.8px; }
 .home-side.pv-2 .hp-card { height: 680.5px; }
 .home-side.pv-2 .home-tool > span:not(.st-icon):not(svg) { display: none; }
+/* The programme in the list's place: as wide as the list is. */
+.home-side.pv-1.home-guide > .gs { width: 611px; }
+.home-side.pv-2.home-guide > .gs { width: 437px; }
+/* The side menu pushes everything 84 right: the window gives up that width, as beside the categories. */
+main.content.menu-pushed .home-side.pv-1 .hp-pane { width: 952px; }
+main.content.menu-pushed .home-side.pv-1 .hp-card { height: 535.5px; }
+main.content.menu-pushed .home-side.pv-2 .hp-pane { width: 1125.8px; }
+main.content.menu-pushed .home-side.pv-2 .hp-card { height: 633.25px; }
 
 /* "Ваши каналы" 46/800, level with the clock (LiveStage.kt LiveHeader, LiveScreen.kt: x fx(48), top 28). */
 .home-title { position: absolute; left: 43.2px; top: 28px; width: 808.2px; margin: 0; font-size: 46px; font-weight: 800; letter-spacing: -1px;
@@ -385,6 +393,28 @@ button.home-cat:focus, button.home-cat:focus > .st-icon, button.home-cat:focus .
 .home-3col .home-tools { transition: opacity 200ms var(--st-ease, ease), visibility 0s; }
 .home-3col.guide-on .home-tools { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 200ms var(--st-ease, ease), visibility 0s 200ms; }
 .home-3col.guide-on .lrow-text, .home-3col.guide-on .lrow-end, .home-3col.guide-on .lrow-num { display: none; }
+/* Three columns with a larger window: the list and the programme give the picture its room, 24 between them as before. */
+.home-side.home-3col.pv-1 .home-title { width: 412px; }
+.home-side.home-3col.pv-1 .home-list { width: 430px; }
+.home-side.home-3col.pv-1 > .gs { left: 479px; width: 559px; }
+.home-side.home-3col.pv-1 .hp-pane { left: 1062px; width: 640px; }
+.home-side.home-3col.pv-1 .hp-card { height: 360px; }
+.home-side.home-3col.pv-2 .home-title { width: 412px; }
+.home-side.home-3col.pv-2 .home-list { width: 430px; }
+.home-side.home-3col.pv-2 > .gs { left: 479px; width: 459px; }
+.home-side.home-3col.pv-2 .gs-days { flex-basis: 118px; }
+.home-3col.pv-1 .gs-left, .home-3col.pv-2 .gs-left { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-side.home-3col.pv-2 .hp-pane { left: 962px; width: 740px; }
+.home-side.home-3col.pv-2 .hp-card { height: 416.25px; }
+.home-side.home-3col.guide-on.pv-1 .home-list, .home-side.home-3col.guide-on.pv-2 .home-list { width: 150px; }
+.home-side.home-3col.guide-on.pv-1 > .gs { left: 199px; width: 839px; }
+.home-side.home-3col.guide-on.pv-2 > .gs { left: 199px; width: 739px; }
+.home-side.home-3col.pushed.pv-1 .home-list { width: 608px; }
+.home-side.home-3col.pushed.pv-2 .home-list { width: 508px; }
+main.content.menu-pushed .home-side.home-3col.pv-1 .hp-pane { width: 556px; }
+main.content.menu-pushed .home-side.home-3col.pv-1 .hp-card { height: 312.75px; }
+main.content.menu-pushed .home-side.home-3col.pv-2 .hp-pane { width: 656px; }
+main.content.menu-pushed .home-side.home-3col.pv-2 .hp-card { height: 369px; }
 /* Shrunk: the channel's logo, bigger and in the middle, and the blue archive tag. */
 :root[data-motion="off"] .home-3col .home-list, :root[data-motion="off"] .home-3col > .gs { transition: none; }
 .gs-t { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

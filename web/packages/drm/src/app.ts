@@ -177,7 +177,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     s.left = `${l}px`; s.top = `${t}px`; s.right = `${r}px`; s.bottom = `${b}px`;
     root.style.fontSize = `${em}px`;
     flag(room, "tall", h > w); flag(room, "inset", l + t + r + b > 0);
-    screen.fit(prefs.get(), w, h, scale, l, t);
+    screen.fit(prefs.get(), w, h, scale, l, t, host.window ? host.window() : 0);
     // Read from the sofa: a quarter larger than the lists' letters where the screen is wide enough.
     const plain = emOf(w, h, scale * Math.max(0.6, Math.min(1.5, host.popup ? host.popup() : 1)));
     bar.fit(w > h ? Math.max(plain, Math.min(plain * 1.25, w / 34, h / 20)) : plain);

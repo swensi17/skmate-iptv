@@ -21,6 +21,7 @@ import { logosOf, pickLogo } from "./logoPick";
 import { PreviewVideo } from "./PreviewPane";
 import { Ticks } from "./Spinner";
 import "./guide.css";
+import { GUIDE_WINDOW_H, previewClass, type PreviewSize, previewSizeOf } from "./previewSize";
 
 /*
  * The TV Guide, ported 1:1 from the Android app's TV-box look (features/epg/EpgScreen.kt, GuideStage.kt, GuideCore.kt):
@@ -64,10 +65,8 @@ function labelWidth(names: readonly string[], numLeft: number): number {
   return Math.round(Math.max(LABEL_MIN, Math.min(LABEL_MAX, 8 + numLeft + 78 + widest + 14)));
 }
 const LEFT = fx(48);
-const GRID_TOP = 44 + 360 + 30;
-const ROWS_TOP = GRID_TOP + 48;
-/** Whole rows only: seven, the air under them left to the page (the eighth showed a strip of its top). */
-const VIEW_H = Math.floor((972 - ROWS_TOP + ROW_GAP) / ROW_STEP) * ROW_STEP - ROW_GAP;
+/** Whole rows only: seven, the air under them left to the page (the eighth showed a strip of its top); fewer under a larger picture. */
+const viewHeight = (size: PreviewSize): number => Math.floor((972 - (44 + GUIDE_WINDOW_H[size] + 30 + 48) + ROW_GAP) / ROW_STEP) * ROW_STEP - ROW_GAP;
 /** Android clips the strip 40 past its right edge, so the last cell runs a little under the screen's margin. */
 const CLIP_EXTRA = 40;
 /** Cells are kept this far beyond the view, so a step of the cursor rarely has to build new ones. */
@@ -118,6 +117,8 @@ export function GuideView(p: Props) {
 function GuideGrid(p: Props) {
   const { settings, channels, favorites, status } = p;
   const { data, now } = useContext(GuideContext);
+  const pvSize = previewSizeOf(settings);
+  const VIEW_H = viewHeight(pvSize);
   const ui = useContext(UiContext);
   const marks = ui.marks;
   const onLogo = ui.numbers && ui.onLogo !== false;
@@ -405,7 +406,7 @@ function GuideGrid(p: Props) {
   const lit = gridFocused && !cellMode;
 
   return (
-    <div class="screen gd">
+    <div class={`screen gd${previewClass(pvSize)}`}>
       <div class="gd-video">
         {videoChannel ? <span class="gd-logo"><Logo channel={videoChannel} data={data} size={48} /></span> : null}
         {playing && effPreview ? <PreviewVideo key={playing.url} channel={playing} settings={settings} /> : null}

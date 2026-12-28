@@ -33,6 +33,7 @@ import { GuideContext } from "../state/GuideContext";
 import { GroupIcon, StageIcon } from "./GroupIcon";
 import { ChannelRow } from "./ChannelRow";
 import { PreviewPane } from "./PreviewPane";
+import { previewClass, previewSizeOf, tilesAcross } from "./previewSize";
 import { canTake } from "../state/handOver";
 import type { LeftArchive } from "../state/leftArchive";
 import { SearchEntry } from "./EntryRow";
@@ -173,6 +174,30 @@ if (typeof window !== "undefined") {
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
   document.addEventListener("webOSRelaunch", flush);
 }
+
+/**
+ * The row a list opens on when the cursor has none of its own there: the channel in the preview, else the one watched
+ * last that the list holds. Without it every category chosen, and a start whose channel was not found, stood on the
+ * first row (#5805). Null: the first row after all.
+ */
+export function landing(list: readonly Channel[], preview: string | null, recents: readonly Channel[]): string | null {
+  if (list.length === 0 || (preview === null && recents.length === 0)) return null;
+  if (preview !== null && list.some((c) => c.id === preview)) return preview;
+  // The one watched last wins; by name too, since what was watched may be the channel's copy in another group. The list
+  // may hold tens of thousands: it is gone through once, the few watched are looked up.
+  const ids = new Map<string, number>(), names = new Map<string, number>();
+  recents.forEach((c, i) => { if (!ids.has(c.id)) ids.set(c.id, i); const k = rowKey(c); if (!names.has(k)) names.set(k, i); });
+  let best: string | null = null, rank = Infinity;
+  for (const c of list) {
+    const own = ids.get(c.id), at = own !== undefined ? own - 0.5 : names.get(rowKey(c));
+    if (at !== undefined && at < rank) { best = c.id; rank = at; }
+  }
+  return best;
+}
+
+/** The channel kept by [key]: the list on screen first, since a playlist may name the same channel in several groups and the first of them was taken. */
+export const keptChannel = (key: string, shown: readonly Channel[], channels: readonly Channel[]): Channel | undefined =>
+  shown.find((c) => rowKey(c) === key) ?? channels.find((c) => rowKey(c) === key);
 
 /** Before the channels screen first opens: where it starts. Off = "All channels", at the top (Android LiveKey.All). */
 /**
@@ -363,6 +388,7 @@ export function LiveView(p: Props) {
   // Compact (tablet, phone) opens it on a tap and keeps its own layout either way.
   const cols = !compact && p.settings.threeColumns === true;
   const shape = cols || compact;
+  const pvSize = compact ? 0 : previewSizeOf(p.settings);
   const rowsBox = useRef<HTMLDivElement>(null);
   const chipsBox = useRef<HTMLDivElement>(null);
   const [rowsH, setRowsH] = useState(LIST_HEIGHT);
@@ -439,8 +465,9 @@ export function LiveView(p: Props) {
   // A counted row may not grow: its text stops growing instead, so the lines never run into the next row.
   const lineScale = counted ? Math.min(rowScale, Math.max(0.45, textFit(rowPitch, textK))) : 1;
   const tileShown = wantRows > 0 ? wantRows : TILES_AUTO;
-  const TILES_PER_ROW = tileColumns(tileShown);
-  const tilePitch = Math.floor(LIST_HEIGHT / Math.ceil(tileShown / TILES_PER_ROW));
+  // A larger window takes room from the list: fewer tiles across, each as big as before.
+  const TILES_PER_ROW = tilesAcross(tileColumns(tileShown), pvSize);
+  const tilePitch = Math.floor(LIST_HEIGHT / Math.ceil(tileShown / tileColumns(tileShown)));
   const tileScale = Math.min(1.15, Math.max(0.5, (tilePitch - 12) / 184));
   const [lineProg, setLineProg] = useState<Programme | null>(null);
   // The list stays shrunk only while the focus is in the programme column (its days included).
@@ -562,6 +589,7 @@ export function LiveView(p: Props) {
     return q === "" ? groupItems : groupItems.filter((g) => g.label.toLowerCase().indexOf(q) >= 0);
   }, [groupItems, catQuery]);
 
+  const previewNow = useRef<string | null>(null);
   /** The remembered row came with a later part of the playlist: the list and the cursor move to it, if the viewer has not moved. */
   const awaited = useRef(false);
   const late = useRef(false);
@@ -579,17 +607,25 @@ export function LiveView(p: Props) {
   // The row the cursor was on before a channel was opened, while it is still in the list; else the first.
   if (pendingKey !== null && p.channels.length > 0) {
     const key = pendingKey;
-    const hit = p.channels.find((c) => rowKey(c) === key);
-    if (hit || !partial) { pendingKey = null; memory.channel = hit?.id ?? null; if (hit && awaited.current) late.current = true; }
+    const hit = keptChannel(key, shown, p.channels);
+    // Its copy from another group came first, the list on screen is still being read: the right one may follow.
+    if ((hit && (!partial || shown.includes(hit))) || !partial) { pendingKey = null; memory.channel = hit?.id ?? null; if (hit && awaited.current) late.current = true; }
     awaited.current = true;
   }
   if (partial && p.channels.length > 0 && shown.length === 0) late.current = true; // the remembered category is still to come
+  // The list on screen does not hold the channel the cursor was on (another category, a start whose channel is gone).
+  const landedOn = useRef<readonly Channel[] | null>(null);
+  if (!partial && pendingKey === null && query.trim() === "" && settled.trim() === "" && shown.length > 0 && landedOn.current !== shown) {
+    landedOn.current = shown;
+    if (memory.channel === null || !shown.some((c) => c.id === memory.channel)) memory.channel = landing(shown, previewNow.current, p.recents) ?? memory.channel;
+  }
   const back = memory.channel !== null ? shown.findIndex((c) => c.id === memory.channel) : -1;
   // Preview off (the default, as on Android's weak devices), or on without Auto-switch in the list (Android 2.8.7: listing
   // must not tune every row it passes): the mini window keeps its channel while the cursor walks; OK on another channel
   // puts that one in the window, OK on the one in the window opens it full screen. With Auto-switch it follows the cursor.
   const manual = !p.settings.preview || p.settings.panelDwell !== true;
   const [preview, setPreview] = useState<Channel | null>(() => (manual ? shown.find((c) => c.id === pinnedId) ?? null : back >= 0 ? shown[back] : shown[0]) ?? null);
+  previewNow.current = preview?.id ?? null;
   useEffect(() => { if (dwelled && !manual) setPreview(dwelled); }, [dwelled]);
   useEffect(() => { setAway(!manual && !!preview && !!focusedRef.current && focusedRef.current.id !== preview.id); }, [preview?.id]);
   // The preview turned on in the settings (the sheet over this screen): it starts at once on the channel the cursor was
@@ -933,9 +969,12 @@ export function LiveView(p: Props) {
   const [over] = useState(() => !!preview && canTake(preview.url));
   const emptyText = settled.trim() !== "" ? t("homeNoChannelsFound", { q: settled.trim() }) : p.channels.length === 0 ? t("homeNoPlaylist") : t("homeNoChannelsHere");
 
+  // Beside the open categories the list has no room to give: the usual window there (three columns have it: the programme steps aside).
+  const pvClass = previewClass(catsOpen && !cols ? 0 : pvSize);
+
   return (
     <div class={`screen home${over ? " over" : ""}`}>
-      <div class={`home-side${compact && sidePane ? " with-pane" : ""}${shape ? " home-3col" : ""}${!shape && guideCh ? " home-guide" : ""}${catsOpen ? " pushed" : ""}${shape && guideActive ? " guide-on" : ""}${!shape && !guideCh && !catsOpen && !tiles && p.settings.previewSize ? ` pv-${p.settings.previewSize}` : ""}`} onFocusIn={() => { if (catsRef.current) setCatsOpen(false); }}>
+      <div class={`home-side${compact && sidePane ? " with-pane" : ""}${shape ? " home-3col" : ""}${!shape && guideCh ? " home-guide" : ""}${catsOpen ? " pushed" : ""}${shape && guideActive ? " guide-on" : ""}${pvClass}`} onFocusIn={() => { if (catsRef.current) setCatsOpen(false); }}>
         <h1 class="home-title">{t("navLive")}</h1>
         <div class="home-list">
           <div class="home-tools" onKeyDown={onToolsKey as unknown as (e: Event) => void} onFocusIn={() => clearTimeout(timer.current)}>

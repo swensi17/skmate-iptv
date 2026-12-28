@@ -114,3 +114,17 @@
 
 /* 2.5.2: a row whose programmes are still read: a bar 6 in from its top and foot, the text colour at 5 %, rounded 10. */
 .gd-skel { position: absolute; top: 6px; height: 44px; border-radius: 10px; background: rgba(var(--st-ink-rgb), 0.05); pointer-events: none; }
+
+/* A larger preview window (Settings, previewSize.ts): the grid starts lower and holds a row or two less. */
+.gd.pv-1 .gd-video { width: 768px; height: 432px; }
+.gd.pv-1 .gd-video .gd-logo { left: 284px; top: 116px; }
+.gd.pv-1 .gd-block { left: 871.6px; width: 798.8px; }
+.gd.pv-1 .gd-day, .gd.pv-1 .gd-ruler { top: 506px; }
+.gd.pv-1 .gd-nowline { top: 544px; }
+.gd.pv-1 .gd-labels, .gd.pv-1 .gd-view, .gd.pv-1 .gd-fade { top: 554px; height: 400px; }
+.gd.pv-2 .gd-video { width: 896px; height: 504px; }
+.gd.pv-2 .gd-video .gd-logo { left: 348px; top: 152px; }
+.gd.pv-2 .gd-block { left: 999.6px; width: 670.8px; }
+.gd.pv-2 .gd-day, .gd.pv-2 .gd-ruler { top: 578px; }
+.gd.pv-2 .gd-nowline { top: 616px; }
+.gd.pv-2 .gd-labels, .gd.pv-2 .gd-view, .gd.pv-2 .gd-fade { top: 626px; height: 332px; }
