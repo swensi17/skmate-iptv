@@ -52,7 +52,12 @@ async function walk(name, dist, ua, extra = "") {
     // Место в архиве не теряется при переходе в SkMate и обратно
     const at = Number(/utc=(\d+)/.exec(TV.seen[TV.seen.length - 1])?.[1]);
     const pick = async (re) => { for (let i = 0; i < 30 && !re.test(await text(".pick")); i++) await press("ArrowDown"); };
-    await press("yellow"); await until("меню", title(/Меню/)); await shot("11-menu"); await pick(/^\s*Настройки\s*$/); 
+    await press("yellow"); await until("меню", title(/Меню/)); await shot("11-menu");
+    const row = () => text(".pick"), mini = /^\s*Мини-экран/; await pick(mini); const was = await row(); await shot("11a-mini");
+    await press("Enter"); await until("мини-экран из меню", async () => /Мини-экран/.test(await text(".d-note"))); await shot("11b-mini-on");
+    await press("yellow"); await pick(mini); if ((await row()) === was) { bad++; console.log("  FAIL мини-экран не переключился", was); }
+    await press("Enter"); await sleep(700); await press("yellow"); await pick(mini); if ((await row()) !== was) { bad++; console.log("  FAIL мини-экран не вернулся", await row()); }
+    await press("Escape"); await sleep(300); await press("yellow"); await until("меню снова", title(/Меню/)); await pick(/^\s*Настройки\s*$/); 
     await press("Enter"); await until("настройки drm", title(/Настройки/)); await shot("12-settings");
     if (/•/.test(await a.ev(`document.querySelector(".drm").textContent`))) { bad++; console.log("  FAIL точка вместо значка"); }
     await pick(/^\s*Цвета/); await press("ArrowRight"); await until("тема AMOLED", async () => /AMOLED/.test(await text(".pick")) && await a.ev(`getComputedStyle(document.querySelector(".d-back")).backgroundColor==="rgb(0, 0, 0)"`)); await press("ArrowDown", "ArrowRight", "ArrowRight"); await shot("12a-amoled");
