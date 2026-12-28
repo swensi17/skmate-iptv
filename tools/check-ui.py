@@ -421,7 +421,7 @@ try:
         if WIN:
             ask = lambda: subprocess.run(["powercfg", "/requests"], capture_output=True).stdout.decode("oem", "replace")
             a = ask(); print(a); say("skmate" in a.split("SYSTEM")[0].lower(), "пока идёт канал, экран не гаснет"); key("space"); time.sleep(3); say("skmate" not in ask().split("SYSTEM")[0].lower(), "на паузе экран может погаснуть"); key("space")
-        else: print("просьба не гасить экран:", js("(async () => { try { const l = await navigator.wakeLock.request('screen'); await l.release(); return 'есть'; } catch (e) { return String(e); } })()"))
+        else: key("m"); key("m"); time.sleep(1); say(js("skmateMpv.awake()"), "пока идёт канал, экран не гаснет"); key("space"); time.sleep(6); say(not js("skmateMpv.awake()"), "на паузе экран может погаснуть"); key("space")
         leave("BackSpace"); time.sleep(1); key("f"); time.sleep(1.2); say(wide(), "F работает и в списке"); play("Канал 3 "); time.sleep(3)
         for _ in range(2):
             if js("T.player()"): key("Escape"); time.sleep(1.5)
@@ -448,7 +448,9 @@ try:
                 try: os.remove(os.path.join(data, "window.json"))
                 except OSError: pass
                 start(); time.sleep(3); X = client(); W, H = area(); say(X[0] >= 0 and X[1] >= 0 and X[0] + X[2] <= W + 2 and X[1] + X[3] <= H + 2, f"{percent}%: окно целиком на экране", str(X)); say(js("devicePixelRatio") == percent / 100, f"{percent}%: страница знает масштаб", str(js("devicePixelRatio")))
-                resize(300, 200); time.sleep(.6); print("самое маленькое", client()); shot(f"masshtab-{percent}-malenkoe"); resize(X[2], X[3]); time.sleep(.6)
+                a, b = X[0] + X[2] - 4, X[1] + X[3] - 4; u.SetCursorPos(a, b); time.sleep(.4); u.mouse_event(2, 0, 0, 0, 0)
+                for i in range(1, 21): u.SetCursorPos(a - int((X[2] - 200) * i / 20), b - int((X[3] - 200) * i / 20)); u.mouse_event(1, 0, 0, 0, 0); time.sleep(.03)
+                u.mouse_event(4, 0, 0, 0, 0); time.sleep(.8); m = client(); say(400 < m[2] < X[2] and m[3] > 300, f"{percent}%: мышью окно уменьшается до своего предела", str(m)); shot(f"masshtab-{percent}-malenkoe"); time.sleep(.6)
                 say(bool(play("Из файла")), f"{percent}%: щелчок попадает в канал"); time.sleep(3); move(.5, .4); shot(f"masshtab-{percent}", 1); whole(f"masshtab-{percent}-ekran"); key("Escape"); time.sleep(1); X = client(); stop()
                 start(); time.sleep(1); Y = client(); say(max(abs(a - b) for a, b in zip(X, Y)) <= 2, f"{percent}%: место и размер те же после перезапуска", f"{X} {Y}"); stop()
             scale(100)

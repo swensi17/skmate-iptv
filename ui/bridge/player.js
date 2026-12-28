@@ -59,6 +59,7 @@ function setSound(change) {
 
 window.skmateMpv = {
   facts: () => facts,
+  awake: () => !!lock && !lock.released,
   // Для кнопок и клавиш громкости: docs/pleer.md.
   sound: () => ({ ...sound }),
   setVolume(value) { const volume = Math.round(Math.min(100, Math.max(0, value))); setSound({ volume, mute: volume === 0 ? sound.mute : false }); },
@@ -95,7 +96,7 @@ window.webapis.avplay = {
     hushed = muted || sound.mute;
     ask({ do: "open", id, stream: { url, headers, live, muted: hushed, start: from } });
   },
-  play() { if (state === "PAUSED") ask({ do: "pause", on: false }); state = "PLAYING"; },
+  play() { if (state === "PAUSED") ask({ do: "pause", on: false }); state = "PLAYING"; awake(); },
   pause() { state = "PAUSED"; ask({ do: "pause", on: true }); },
   // Пока просьба не дошла, приходит время со старого места.
   seekTo(ms, yes) { at = ms; seeks++; const of = id; ask({ do: "seek", to: ms / 1000 }).then(() => { if (of === id) seeks--; yes?.(); }); },
@@ -119,14 +120,16 @@ window.webapis.avplay = {
 if (sound.volume !== 100) ask({ do: "volume", value: sound.volume });
 
 // Экран не гаснет, пока идёт канал. На Windows об этом просит систему сам mpv, на Linux он рисует в чужое окно и не может.
-if (navigator.userAgent.includes("Linux") && navigator.wakeLock) {
-  let lock = null;
-  setInterval(async () => {
-    const on = state === "PLAYING" && !document.hidden;
-    if (on && (!lock || lock.released)) lock = await navigator.wakeLock.request("screen").catch(() => null);
-    else if (!on && lock) { const was = lock; lock = null; was.release(); }
-  }, 5000);
+// Страница получает такое право только сразу после нажатия, поэтому просит, когда канал заиграл, и при каждом нажатии.
+let lock = null;
+async function awake() {
+  if (!navigator.userAgent.includes("Linux") || !navigator.wakeLock) return;
+  const on = state === "PLAYING" && !document.hidden;
+  if (on && (!lock || lock.released)) lock = await navigator.wakeLock.request("screen").catch(() => null);
+  else if (!on && lock) { const was = lock; lock = null; was.release(); }
 }
+setInterval(awake, 5000);
+for (const type of ["keydown", "mousedown"]) addEventListener(type, () => setTimeout(awake, 100), true);
 
 let box = [0, 0, 1, 0.5625];
 let fill = false;
