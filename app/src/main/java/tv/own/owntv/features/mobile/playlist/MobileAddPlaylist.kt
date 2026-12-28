@@ -36,7 +36,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 import tv.own.owntv.R
-import tv.own.owntv.core.companion.ClipboardPlaylist
 import tv.own.owntv.core.companion.CompanionController
 import tv.own.owntv.core.companion.PlaylistInput
 import tv.own.owntv.core.model.SourceType
@@ -114,6 +113,7 @@ private fun PlaylistWays(onType: (SourceType) -> Unit, onReady: (PlaylistDraft) 
     val companion = koinInject<CompanionController>()
     val clipboard = LocalClipboard.current
     val noLink = stringResource(R.string.setup_clipboard_no_link)
+    val foreign = stringResource(R.string.setup_error_foreign_link)
     val badFile = stringResource(R.string.mobile_file_not_playlist)
     var problem by remember { mutableStateOf<String?>(null) }
     var reading by remember { mutableStateOf(false) }
@@ -142,12 +142,8 @@ private fun PlaylistWays(onType: (SourceType) -> Unit, onReady: (PlaylistDraft) 
                 {
                     scope.launch {
                         val text = clipboard.getClipEntry()?.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
-                        val address = when (val found = ClipboardPlaylist.read(text)) {
-                            is ClipboardPlaylist.Link -> found.url
-                            is ClipboardPlaylist.Text -> withContext(Dispatchers.IO) { companion.savePlaylistText(found.content) }
-                            null -> null
-                        }
-                        problem = if (address == null) noLink else null
+                        val address = copiedPlaylist(companion, text)
+                        problem = if (address != null) null else if (isForeignLink(text)) foreign else noLink
                         address?.let { onReady(PlaylistDraft(address = it)) }
                     }
                 },

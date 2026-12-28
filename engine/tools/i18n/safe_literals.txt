@@ -695,7 +695,7 @@
 1	log	core/src/main/java/tv/own/owntv/core/companion/PickedPlaylist.kt	The picked playlist was not kept
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PlaylistInput.kt	\0
 3	url	core/src/main/java/tv/own/owntv/core/companion/PlaylistInput.kt	://
-1	regex	core/src/main/java/tv/own/owntv/core/companion/PlaylistInput.kt	^(?:[a-z][a-z0-9_-]*::|\\[|(?!https?://)[a-z][a-z0-9+.-]*://)
+1	regex	core/src/main/java/tv/own/owntv/core/companion/PlaylistInput.kt	^(?:[a-z][a-z0-9_-]*::|\\[|key:(?!\\d{1,5}(?:/|$))|(?!https?://)[a-z][a-z0-9+.-]*://)
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PlaylistInput.kt	^[A-Za-z0-9.-]+:\\d{1,5}(/.*)?$
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PlaylistInput.kt	http
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PlaylistInput.kt	http://$s
