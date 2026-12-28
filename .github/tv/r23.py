@@ -1321,6 +1321,54 @@ def tel27():
         if tag=='tab': sh('settings put system user_rotation 1'); time.sleep(6); snap('te-tab-side'); sh('input swipe 1200 1300 1200 500 500'); time.sleep(2); snap('te-tab-low'); sh('settings put system user_rotation 0'); time.sleep(4)
         key(4,wait=3)
     ok('alive',alive())
+def names_(r,top): 
+    # the cards of the row under the picture, left to right
+    out=[] 
+    for n in ([] if r is None else r.iter('node')):
+        if label(n)=='|': continue
+        b=box(n)
+        if b[1]>=top and re.search(NAMES+'|^(Телегид|История|Мини)',label(n).strip('|')): out.append((b[1]//60,b[0],label(n).strip('|')[:24]))
+    return out
+def order27():
+    # the viewer's order of the row after OK: the channels watched before first, the history away, then the usual one
+    fresh(U+'pl.m3u'); full()
+    for i in range(4): key(166,wait=5)
+    def row(tag):
+        start(); key(20,wait=3); key(23,wait=6); key(23,wait=6); key(4,wait=2); 
+        if onlist(): key(23,wait=6)
+        key(23,wait=2); r=snap('order-'+tag); f=[]; f.append(title(focused()))
+        for i in range(14): key(22,wait=.35); f.append(title(focused()))
+        say(tag,'cursor',f); say(tag,'cards',names_(r,500)); return f
+    a=row('usual'); ok('the usual row begins with the guide','Телегид' in a[0],a[0])
+    store('player_tiles','GUIDE'); store('player_tiles','RECENTS,GUIDE,-HISTORY'); b=row('recents')
+    ok('the channels first',bool(re.search(NAMES,b[0])),b[0]); ok('the guide after them',any('Телегид' in x for x in b[1:]),b); ok('no history',not any(x.startswith('История') for x in b),b)
+    ok('the cursor stays in the row',b[-1]==b[-2] and b[-1]!='',b[-3:])
+    store('player_tiles',''); c=row('back'); ok('the usual order again',c[0]==a[0],c[0])
+    # the page is found in the settings of the player
+    start(); goto(SET); key(*[19]*15,wait=.3); r=to('^Плеер','Плитки плеера|Кнопки плеера'); 
+    if r: key(23,wait=4); snap('order-page')
+    ok('the page is in the settings of the player',r); ok('alive',alive()); journal('order27')
+def up27():
+    # up from the first channel and the first category: to the search, never the end of the list
+    fresh(U+'rich.m3u'); time.sleep(30)
+    def walk(tag,on):
+        flag('cyclic_scroll',on); start(); key(20,wait=2); a=title(focused()); 
+        for i in range(12):
+            if re.search('Поиск',title(focused())): break
+            key(19,wait=.6)
+        t=title(focused()); snap(f'up-{tag}-tools'); ok(tag+': up from the first channel leads to the search','Поиск' in t,t)
+        key(19,wait=2); u=title(focused()); snap(f'up-{tag}-over'); say(tag,'one more up',u)
+        ok(tag+(': one more up is the last channel' if on else ': one more up leaves the cursor there'),bool(re.search(r'\d',u)) and 'Поиск' not in u if on else 'Поиск' in u,u)
+        if on: key(20,wait=2); d=title(focused()); ok(tag+': down from the last is the first',d==a,d,a)
+        start(); key(20,20,20,20,wait=1); b=title(focused()); hold(103,5); time.sleep(2); h=title(focused()); snap(f'up-{tag}-held'); ok(tag+': a held key stops at the top','Поиск' in h or h==a,b,h)
+        start(); key(20,wait=1.5); key(21,wait=2.5); snap(f'up-{tag}-cats'); seen_=[]
+        for i in range(40):
+            f=title(focused()); seen_.append(f[:30])
+            if 'Поиск' in f: break
+            key(19,wait=.5)
+        key(19,wait=1.5) if 'категор' in seen_[-1].lower() else None; f=title(focused()); snap(f'up-{tag}-cats-tools'); say(tag,'from the categories',seen_[-6:]); ok(tag+': up from the first category leads to the search','Поиск' in f,f)
+        key(20,wait=1.5); key(21,wait=2); key(22,wait=2); f=title(focused()); ok(tag+': right from the categories is a channel','Поиск' not in f and f!='?',f)
+    walk('plain',False); walk('loop',True); ok('alive',alive()); journal('up27')
 def pauza27():
     # a recording paused for long goes on from its place, though the server dropped it and sends only from the start (5886)
     fresh(U+'pl.m3u'); bring(); seamless(); calm(); store('live_keys','LEFT=REWIND,RIGHT=FORWARD'); u=lambda x: int(re.search(r'utc=(\d+)',x)[1])
