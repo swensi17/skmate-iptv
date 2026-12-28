@@ -93,8 +93,8 @@
     <string name="content_duration_minutes"><xliff:g id="minutes">%1$d</xliff:g> 分鐘</string>
     <string name="content_rating">★ <xliff:g id="rating">%1$.1f</xliff:g></string>
     <string name="content_metadata_separator">"  •  "</string>
-    <string name="content_season_episode">第<xliff:g id="season">%1$d</xliff:g>季 · 第<xliff:g id="episode">%2$d</xliff:g>集</string>
-    <string name="content_season_episode_title">第<xliff:g id="season">%1$d</xliff:g>季 · 第<xliff:g id="episode">%2$d</xliff:g>集 <xliff:g id="title">%3$s</xliff:g></string>
+    <string name="content_season_episode">第<xliff:g id="season">%1$d</xliff:g>季第<xliff:g id="episode">%2$d</xliff:g>集</string>
+    <string name="content_season_episode_title">第<xliff:g id="season">%1$d</xliff:g>季第<xliff:g id="episode">%2$d</xliff:g>集 <xliff:g id="title">%3$s</xliff:g></string>
     <string name="content_season">第 <xliff:g id="season">%1$d</xliff:g> 季</string>
     <string name="content_no_epg">無電子節目表</string>
     <string name="content_live_day_time_range"><xliff:g id="day">%1$s</xliff:g> <xliff:g id="start">%2$s</xliff:g> – <xliff:g id="stop">%3$s</xliff:g></string>
