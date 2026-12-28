@@ -1014,6 +1014,21 @@ def vitr26():
     # the same channels on a television
     demo('exit'); sh('wm size reset; wm density reset; settings put system user_rotation 0'); fresh(U+'vit/pl.m3u'); start(); time.sleep(50); key(20,20,wait=.6); time.sleep(9); png('t-list'); snap('t-list')
     sh('input keyevent --longpress 23'); time.sleep(3); png('t-menu'); snap('t-menu'); key(4,wait=2); key(23,wait=9); key(23,wait=1); png('t-play'); time.sleep(6); key(21,wait=3); png('t-over'); key(4,wait=2); key(4,wait=3); png('t-back'); journal('vitr')
+def telcat26():
+    # nothing plays, so that the screen can always be read
+    def tree():
+        for i in range(6):
+            r=still_dump()
+            if r is not None: return r
+            time.sleep(2)
+        return ET.Element('x')
+    def shot(tag): raws(tag)
+    hidem(); phone(U+'h.m3u'); go(r'[|]Категории|^Категории',wait=3); ok('the page of categories',find(tree(),'^Молдова') is not None)
+    longtap('^Молдова'); n=see1('^Скрыть',0); b=box(n); sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}; sleep 1.3'); shot('ca-hidden'); sh('input tap 976 150'); time.sleep(4); shot('ca-back')
+    r=tree(); ok('still the page of categories',find(r,'^Поиск категорий|^Узбекистан') is not None,texts(r)[:200]); ok('a hidden category comes back',find(r,'^Молдова') is not None,texts(r)[:300])
+    longtap('^Молдова'); n=see1('^Скрыть',0); b=box(n); sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(12); shot('ca-gone'); r=tree(); ok('left alone it stays hidden',find(r,'^Молдова') is None and find(r,'^Узбекистан') is not None,texts(r)[:300])
+    key(4,wait=3); r=longtap('Армения 7([|]|$)'); n=see1('^Скрыть',0); b=box(n); sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}; sleep 1.3'); shot('ca-chan'); sh('input tap 976 150'); time.sleep(4); ok('a hidden channel comes back after the page is closed',find(tree(),'Армения 7([|]|$)') is not None)
+    ok('alive',alive()); journal('telcat')
 def film_(tag,job,w=1080,crop='',secs=4):
     sh(f'rm -f /sdcard/c.mp4; screenrecord --size 540x1200 --time-limit {secs} --bit-rate 8000000 /sdcard/c.mp4 & sleep 1.2; {job}; wait'); time.sleep(1); subprocess.run(['adb','pull','/sdcard/c.mp4','out/c.mp4'])
     subprocess.run(f'ffmpeg -loglevel error -y -i out/c.mp4 -vf "fps=14,{crop}tile=8x6" -frames:v 1 out/f-{tag}.jpg; rm -f out/c.mp4',shell=True)
