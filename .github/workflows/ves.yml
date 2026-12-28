@@ -2,7 +2,7 @@ name: Ves
 on:
   push:
     branches: [ proverka-27-vse ]
-concurrency: { group: "ves-${{ github.ref_name }}", cancel-in-progress: true }
+concurrency: { group: "ves-${{ github.sha }}", cancel-in-progress: false }
 permissions:
   contents: read
   actions: read

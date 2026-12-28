@@ -1242,7 +1242,7 @@ def white27():
     fresh(U+'rich.m3u'); time.sleep(40)
     for th in ('DARK','OLED','LIGHT'):
         store('theme_mode',th); store('live_keys','OK=CHANNEL_LIST'); full(); key(23,wait=4); shot(f'white-{th}-on-air'); key(20,wait=2); shot(f'white-{th}-next'); key(22,wait=3); shot(f'white-{th}-guide'); store('live_keys','')
-    store('theme_mode','DARK'); ok('alive',alive()); journal('white27')
+    store('theme_mode','DARK'); start(); ok('alive',alive()); journal('white27')
 def card27():
     # numbers on 1 GB and two cores: opening, scrolling, memory, requests
     cards(); fresh(U+'cards.m3u',2,'card'); say(count()); say('memory of the device',sh('grep MemTotal /proc/meminfo')); quick(29); L=[]
@@ -1284,9 +1284,9 @@ def show27():
     def at(n): goto('Сериалы'); time.sleep(3); key(22,wait=1); onfilm(n); key(23,wait=9)
     at('Игра'); r=snap('sh-1'); f=focused(); t=texts(r); ok('the cursor on Watch',f.startswith('Смотреть') or 'S1' in f or 'Воспроизвести' in f,f); ok('details and trailer are there','Подробно' in t,t[:500]); key(20,wait=1.2); f=focused(); shot('sh-seasons'); ok('down: the season on screen',f.startswith('Сезон 1'),f); key(20,wait=1.2); f=focused(); shot('sh-ep'); say('episode',f)
     m=len(srv()); key(23,wait=25); ok('an episode plays',any('/movie/' in l for l in srv()[m-1:])); key(4,wait=5); snap('sh-returned'); say('after the player',focused()); key(*[19]*4,wait=.8); f=focused(); shot('sh-resume'); say('main button',f)
-    for i in range(8):
+    for k in (21,21,21,21,21,22,22,22,22,22,22):
         if focused().startswith('Подробно'): break
-        key(22,wait=.6)
+        key(k,wait=.6)
     key(23,wait=3); snap('sh-details'); key(20,wait=1); key(23,wait=1.5); snap('sh-details-open'); key(4,wait=2); f=focused(); ok('Back from the details: their button',f.startswith('Подробно'),f); key(4,wait=2); ok('Back: the same show',focused().startswith('Игра'),focused())
     for n,tag in (('Чернобыль','sh-one'),('Клан','sh-long')): at(n); t=texts(snap(tag)); say(tag,t[:400]); key(20,wait=1); say(tag,'down',focused()[:80]); key(4,wait=2)
 def sizes27():
@@ -1297,7 +1297,12 @@ def sizes27():
     store('theme_mode','LIGHT'); folder(); onfilm('Интерстеллар'); key(23,wait=7); snap('sz-light'); key(22,wait=1); shot('sz-light-fav'); key(20,20,wait=1); shot('sz-light-lists'); goto('Сериалы'); time.sleep(3); key(22,wait=1); onfilm('Шерлок'); key(23,wait=8); snap('sz-light-show'); store('theme_mode','DARK')
     ok('alive',alive())
 def arab27():
-    cards(); fresh(U+'cards.m3u',2,'ar'); folder(); lang('ar'); dec26.RAIL[0]=22; start(); time.sleep(3); shot('ar-0'); key(22,22,22,22,wait=1); shot('ar-rail'); key(*[19]*14,wait=.3); key(20,20,wait=.6); key(23,wait=6); shot('ar-films'); key(21,wait=1); key(23,wait=4); key(20,19,wait=1); shot('ar-grid'); key(23,wait=8); shot('ar-film'); key(20,wait=2); shot('ar-low'); ok('alive',alive())
+    # from right to left: the menu is to the right, five steps from the last button of the empty channels
+    cards(); fresh(U+'cards.m3u',2,'ar'); folder(); lang('ar'); start(); time.sleep(3); key(*[22]*7,wait=.8); shot('ar-rail'); key(*[19]*14,wait=.3); key(20,20,wait=.6); key(23,wait=6); shot('ar-films'); key(21,wait=1); key(23,wait=4)
+    for i in range(12):
+        if 'Начало' in focused(): break
+        key(21,wait=.6)
+    shot('ar-grid'); say('film',focused()[:80]); key(23,wait=9); r=snap('ar-film'); ok('the page in Arabic is there','2010' in texts(r),texts(r)[:300]); key(20,wait=2); shot('ar-low'); key(20,wait=2); shot('ar-lists'); key(20,wait=2); key(20,wait=3); shot('ar-cast'); ok('alive',alive())
 def tel27():
     cards(); phone(U+'cards.m3u'); tab('Фильмы'); time.sleep(4); snap('te-films'); go('^Кино',wait=4); go('Начало','te-film',scroll=3,wait=8); t=texts(still_dump()); ok('phone: the page',re.search('Смотреть',t) is not None and '2010' in t,t[:400])
     up=lambda: (sh('input swipe 540 1800 540 700 500'),time.sleep(3)); up(); snap('te-low'); go('^Теги','te-tags'); up(); snap('te-cast'); up(); snap('te-end'); key(4,wait=3); snap('te-back')
