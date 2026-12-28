@@ -3,6 +3,7 @@ import type { Channel } from "@skmate/core";
 import { likeness, normalizeForEpg } from "@skmate/epg";
 import { detectPlatform } from "../platform";
 import { PICTURE_FILE_BYTES } from "../platform/files";
+import { allKeys } from "./idbKeys";
 
 /*
  * Logos given as pictures, not as addresses (4PDA 30 and 32): the ones the viewer chose for a channel, and the folder of
@@ -55,7 +56,7 @@ function tx<T>(shelf: Shelf, mode: IDBTransactionMode, work: (s: IDBObjectStore,
     work(t.objectStore(shelf), (v) => { out = v; });
   }));
 }
-const keysOf = (shelf: Shelf): Promise<string[]> => tx<string[]>(shelf, "readonly", (s, give) => { const r = s.getAllKeys(); r.onsuccess = () => give(r.result.map(String)); }).then((k) => k ?? []);
+const keysOf = (shelf: Shelf): Promise<string[]> => tx<string[]>(shelf, "readonly", allKeys).then((k) => k ?? []);
 const dropKeys = (shelf: Shelf, keys: readonly string[]): Promise<unknown> => (keys.length ? tx(shelf, "readwrite", (s) => { keys.forEach((k) => { s.delete(k); }); }) : Promise.resolve());
 
 // ----- What is read already: a row asks at once, the pictures come together a moment later -----
