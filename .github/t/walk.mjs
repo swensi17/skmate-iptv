@@ -7,7 +7,7 @@ const CODE = { red: 403, green: 404, yellow: 405, blue: 406, info: 457, guide: 4
 async function walk(name, dist, ua, extra = "") {
   const a = await open({ dist, seed: seed(TV.url, {}, extra), args: dead, ua });
   const col = async (k) => { for (const type of ["rawKeyDown", "keyUp"]) await a.send("Input.dispatchKeyEvent", { type, key: "Unidentified", windowsVirtualKeyCode: CODE[k] }); };
-  const text = (c) => a.ev(`[].slice.call(document.querySelectorAll(${JSON.stringify(c)})).filter(e=>e.offsetParent!==null).map(e=>e.textContent).join("|")`);
+  const text = (c) => a.ev(`[].slice.call(document.querySelectorAll(${JSON.stringify(c)})).filter(e=>e.offsetParent!==null&&getComputedStyle(e).visibility!=="hidden").map(e=>e.textContent).join("|")`);
   const until = async (what, f, ms = 15000) => { const t = Date.now(); let v; while (Date.now() - t < ms) { v = await f(); if (v) { console.log("  ok  ", what); return true; } await sleep(150); } bad++; console.log("  FAIL", what, "| title", await text(".d-title"), "| rows", (await text(".d-name")).slice(0, 200), "| body", (await a.ev("document.body.innerText")).slice(0, 200)); await a.shot(`out/${name}-FAIL${bad}.jpg`); return false; };
   const press = async (...k) => { for (const x of k) { if (CODE[x]) await col(x); else await a.key(x); await sleep(180); } };
   // Снимок и заодно: оболочка телевизора не накрыла экран своим «не запустился» (ждёт 20 секунд)
@@ -75,7 +75,7 @@ async function walk(name, dist, ua, extra = "") {
     await press("ArrowLeft"); await pick(/^\s*Настройки\s*$/); await press("Enter"); await until("все настройки первой строкой", async () => /Все настройки/.test(await text(".pick"))); await press("Enter"); await until("все настройки поверх", () => a.ev(`!!document.querySelector(".st-sheet-body")`)); await sleep(600); await shot("16-all-settings");
     await press("ArrowDown"); await press("Escape"); await sleep(700); if (/Настройки/.test(await text(".d-title"))) console.log("  ok   возврат из настроек"); else { bad++; console.log("  FAIL возврат из настроек", await text(".d-title")); }
     await press("Escape", "Escape"); await sleep(6500); await press("Escape"); await until("назад открыл список поверх видео", title(/ · \d+$/)); if (!(await plays())) { bad++; console.log("  FAIL видео встало"); } await sleep(500); await shot("17-back-list");
-    await press("Escape"); await until("назад закрыл список и спросил", async () => !!(await text(".d-note")) && !(await a.ev(`document.querySelector(".d-panel").getClientRects().length>0`))); await shot("18-back-ask");
+    await press("Escape"); await until("назад закрыл список и спросил", async () => !!(await text(".d-note")) && !(await a.ev(`(function(){var p=document.querySelector(".d-panel");return p.getClientRects().length>0&&getComputedStyle(p).visibility!=="hidden"})()`))); await shot("18-back-ask");
     await sleep(3000); await press("guide"); await until("телегид сеткой", title(/Телегид/)); await until("передачи в сетке", async () => (await text(".d-cell")).length > 60); await sleep(400); await shot("19-guide");
     await press("ArrowRight", "ArrowDown", "ArrowDown"); await sleep(500); await shot("20-guide-moved"); await press("Escape");
     await a.key("Escape", 1300); await until("удержание Назад открыло настройки", title(/Настройки/)); await press("Escape"); await sleep(400);
