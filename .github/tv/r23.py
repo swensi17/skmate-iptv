@@ -1014,6 +1014,15 @@ def vitr26():
     # the same channels on a television
     demo('exit'); sh('wm size reset; wm density reset; settings put system user_rotation 0'); fresh(U+'vit/pl.m3u'); start(); time.sleep(50); key(20,20,wait=.6); time.sleep(9); png('t-list'); snap('t-list')
     sh('input keyevent --longpress 23'); time.sleep(3); png('t-menu'); snap('t-menu'); key(4,wait=2); key(23,wait=9); key(23,wait=1); png('t-play'); time.sleep(6); key(21,wait=3); png('t-over'); key(4,wait=2); key(4,wait=3); png('t-back'); journal('vitr')
+def zoom135():
+    # the name of the new zoom has one percent sign wherever it is shown
+    hidem(); phone(U+'h.m3u'); tab('Настройки')
+    if find(still_dump() or ET.Element('x'),'^Масштаб по умолчанию') is None and see1('^Масштаб по умолчанию',1) is None:
+        go('^(Плеер|Воспроизведение|Просмотр)',scroll=5,wait=3); snap('z-page')
+    def shown(tag):
+        r=snap(tag); t=texts(r) if r is not None else ''; ok(tag+': 135% and one sign','135%' in t and '135%%' not in t,re.findall('135%+',t) or t[:400])
+    ok('the row of the zoom',go('Масштаб по умолчанию',scroll=8,wait=3)); shown('z-choices'); go('135%',scroll=2,wait=3); shown('z-chosen')
+    ok('alive',alive()); journal('zoom135')
 def telcat26():
     # nothing plays, so that the screen can always be read
     def tree():
