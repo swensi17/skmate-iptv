@@ -1102,7 +1102,7 @@ class LivePreviewEngine(
     private fun forgetFinished() {
         videoClock.reset()
         askedFinished = null
-        main.removeCallbacks(seekRun)
+        main.removeCallbacks(seekRun); main.removeCallbacks(askRun)
         _finishedVideo.value = false; _position.value = 0L; _duration.value = 0L
     }
 
@@ -1116,6 +1116,14 @@ class LivePreviewEngine(
         if (videoClock.known) { noteFinished(vlcLengthMs); return }
         if (askedFinished == url) return
         askedFinished = url
+        // The question is one more viewing to a provider that counts them, as the look at the fields is.
+        val personal = tv.own.owntv.core.live.PersonalAddress.isPersonal(url)
+        if (personal) main.postDelayed(askRun, FIELDS_AFTER_PERSONAL_MS) else askFinished(url)
+    }
+
+    private val askRun = Runnable { if (backgrounded) askedFinished = null else currentUrl?.let(::askFinished) }
+
+    private fun askFinished(url: String) {
         val agent = streamAgent()
         val parsed = tv.own.owntv.core.network.StreamHeaders.decode(headers)
         Thread({
