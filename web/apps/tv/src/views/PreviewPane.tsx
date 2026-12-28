@@ -10,6 +10,7 @@ import { t } from "../i18n";
 import { Spinner } from "./Spinner";
 import type { Settings } from "../state/settings";
 import { canTake, dress } from "../state/handOver";
+import { SCRUB_FROM } from "../state/archiveResume";
 import { usePlayback } from "../state/usePlayback";
 import { useLongLoading } from "../state/useLongLoading";
 import { GuideContext } from "../state/GuideContext";
@@ -295,7 +296,7 @@ export function PreviewVideo({ channel, settings, stage, recording, onAt, onLost
   useEffect(() => { if (recording && state === "failed") onLost?.(); }, [state]);
   useEffect(() => {
     if (!recording) return;
-    const id = setInterval(() => { const el = video.current; if (el && !el.paused && el.currentTime > 0) onAt?.(recording.at + el.currentTime * 1000); }, 2000);
+    const id = setInterval(() => { const el = video.current; if (el && !el.paused && el.currentTime > 0) onAt?.((SCRUB_FROM.get(recording.url) ?? recording.at) + el.currentTime * 1000); }, 2000);
     return () => clearInterval(id);
   }, [recording?.url]);
   // Settings › Preview sound (Android livePreviewAudio): the preview is heard; turning it off mutes the one playing now.
