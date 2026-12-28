@@ -23,6 +23,8 @@ export interface EngineFacts {
   kbps?: number | null;
   /** The length of the live playlist's segments, seconds, where the player has read it. */
   segmentSec?: number | null;
+  /** The picture's lines, where the page's own element stays empty (Samsung's player). */
+  height?: number | null;
 }
 
 const CODEC_NAMES: Record<string, string> = {
@@ -113,7 +115,7 @@ export function nextFacts(prev: StreamFacts | null, last: FactsSample | null, cu
   }
   if (kbps == null && engine?.kbps && engine.kbps > 0) kbps = Math.round(engine.kbps);
   return {
-    height: height > 0 ? height : prev?.height ?? null,
+    height: height > 0 ? height : engine?.height || (prev?.height ?? null),
     fps,
     codec: codecName(engine?.codec) ?? prev?.codec ?? null,
     channels: engine?.channels && engine.channels > 0 ? engine.channels : prev?.channels ?? null,

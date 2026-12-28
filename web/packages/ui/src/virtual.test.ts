@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { centerTop, clampIndex, keepInside, revealTop, visibleWindow, wheelTop } from "./virtual";
+import { centerTop, clampIndex, follows, keepInside, revealTop, visibleWindow, wheelTop } from "./virtual";
 
 describe("visibleWindow", () => {
   it("draws the viewport plus a buffer, never the whole list", () => {
@@ -81,4 +81,10 @@ describe("wheelTop", () => {
   it("a list cut at the bottom edge still ends on its last row", () => {
     expect(wheelTop(92 * 50, 500, 92, 850, 60).top).toBe(92 * 60 - 850);
   });
+});
+
+it("a held key moves the list without a slide, however slow the TV; a single press slides", () => {
+  expect(follows(true, 900)).toBe(true);
+  expect(follows(false, 100)).toBe(true);
+  expect(follows(false, 400)).toBe(false);
 });

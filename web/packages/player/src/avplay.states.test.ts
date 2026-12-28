@@ -315,3 +315,20 @@ describe("sound with no picture", () => {
     expect(said).toEqual([]);
   });
 });
+
+describe("a pause the TV did not keep (#5886)", () => {
+  it("says at once that the stream is gone, so it is opened again at its place", async () => {
+    const v = screen(), e = new AvPlayEngine(), why: string[] = [];
+    await e.start(v, { url: "http://a/rec", fromStart: true });
+    e.onBroken = (w) => why.push(w);
+    v.pause();
+    await v.play();
+    expect(why).toEqual([]);
+    v.pause();
+    t.av.close(); // the app lay behind another one
+    expect(v.paused).toBe(true); // OK plays on, it does not pause once more
+    await v.play();
+    expect(why).toEqual(["avplay: closed while paused"]);
+    e.stop();
+  });
+});

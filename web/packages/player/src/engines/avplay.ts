@@ -1,5 +1,6 @@
 import { PlayFailure, type PlayerEngine, type Source } from "../engine";
 import { afterPaint, onPictureMoved } from "../place";
+import type { EngineFacts } from "../facts";
 import type { TrackOption, TrackSource } from "../tracks";
 
 /*
@@ -108,6 +109,15 @@ function streamSize(av: AvPlay): { w: number; h: number } | null {
     const w = read("width"), h = read("height");
     return w > 0 && h > 0 ? { w, h } : null;
   } catch { return null; }
+}
+
+/** What the TV tells of the stream it plays: the page's element is empty meanwhile, and the info named the player alone (#5843). */
+export function avFacts(current: readonly AvTrack[] | null | undefined): EngineFacts | null {
+  const of = (type: string, name: string): string =>
+    new RegExp(`"?\\b${name}"?\\s*[:=]\\s*"?([\\w.-]+)`, "i").exec(current?.find((t) => t.type === type)?.extra_info || "")?.[1] ?? "";
+  const n = (s: string) => (Number(s) > 0 ? Number(s) : null);
+  const codec = of("VIDEO", "fourCC"), height = n(of("VIDEO", "height")), channels = n(of("AUDIO", "channels")), bits = n(of("VIDEO", "bit_rate"));
+  return codec || height || channels ? { codec: codec || null, height, channels, kbps: bits ? Math.round(bits / 1000) : null } : null;
 }
 
 type Box = [number, number, number, number];
@@ -232,15 +242,26 @@ export class AvPlayEngine implements PlayerEngine {
    */
   private mirror(video: HTMLVideoElement, av: AvPlay): void {
     const state = (): string => { try { return av.getState?.() ?? ""; } catch { return ""; } };
+    // Paused for long, or behind another app: the TV may have closed its player. It is a pause still, at its place, or the
+    // viewer's play would be taken for one more pause.
+    const gone = (): boolean => /^(NONE|IDLE)$/.test(state());
+    let held = false;
     const own = (name: string, d: PropertyDescriptor) => { try { Object.defineProperty(video, name, { configurable: true, ...d }); } catch { /* a locked element */ } };
     own("currentTime", {
-      get: () => { if (this.over) return this.at; try { return (av.getCurrentTime?.() ?? 0) / 1000; } catch { return 0; } },
+      get: () => { if (this.over || held && gone()) return this.at; try { return (av.getCurrentTime?.() ?? 0) / 1000; } catch { return 0; } },
       set: (t: number) => { this.over = false; try { av.seekTo?.(Math.max(0, t * 1000), () => undefined, () => undefined); } catch { /* refused */ } },
     });
     own("duration", { get: () => { try { const ms = av.getDuration?.() ?? 0; return ms > 0 ? ms / 1000 : Infinity; } catch { return Infinity; } } });
-    own("paused", { get: () => state() === "PAUSED" });
-    own("pause", { value: () => { try { av.pause?.(); } catch { /* not playing */ } video.dispatchEvent(new Event("pause")); } });
-    own("play", { value: () => { try { av.play(); } catch { /* not ready */ } video.dispatchEvent(new Event("play")); return Promise.resolve(); } });
+    own("paused", { get: () => state() === "PAUSED" || held && gone() });
+    own("pause", { value: () => { this.at = video.currentTime || this.at; held = true; try { av.pause?.(); } catch { /* not playing */ } video.dispatchEvent(new Event("pause")); } });
+    own("play", { value: () => {
+      const closed = gone(); // then play() goes nowhere
+      held = false;
+      try { av.play(); } catch { /* not ready */ }
+      video.dispatchEvent(new Event("play"));
+      if (closed) this.fail("closed while paused");
+      return Promise.resolve();
+    } });
     this.mirrored = video;
   }
 
@@ -392,6 +413,10 @@ export class AvPlayEngine implements PlayerEngine {
       this.rect = "";
       this.place();
     }, LOOK_MS);
+  }
+
+  facts(): EngineFacts | null {
+    try { return avFacts(avplay()?.getCurrentStreamInfo?.()); } catch { return null; }
   }
 
   tracks(): TrackSource | null {

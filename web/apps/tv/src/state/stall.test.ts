@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PictureWatch, reviveWait, stallWait } from "./stall";
+import { PausePlace, PictureWatch, reviveWait, stallWait } from "./stall";
 
 describe("a frozen picture", () => {
   it("is opened again every time, each time after a longer wait, up to a minute", () => {
@@ -32,5 +32,27 @@ describe("PictureWatch", () => {
   it("sees a picture that goes on without a word, not the last movement before the freeze", () => {
     expect(run([[1], [3], [5], [7], [8, true], [8, true], [8, true]]).slice(4)).toEqual([null, null, null]);
     expect(run([[1], [3], [5], [6, true], [6, true], [8, true], [10, true], [12, true]]).slice(3)).toEqual([null, null, null, null, "moving"]);
+  });
+});
+
+describe("a recording played on after a pause (#5886)", () => {
+  const T = 1_000_000;
+  it("goes back to its place when the TV began it again", () => {
+    const p = new PausePlace();
+    p.pause(1800);
+    p.play(T);
+    expect(p.look(2, T + 3_000)).toBe(1800);
+    expect(p.look(2, T + 4_000)).toBeNull(); // told once
+  });
+  it("is left alone when it goes on, when the viewer winds it, and later on", () => {
+    const p = new PausePlace();
+    p.pause(1800); p.play(T);
+    expect(p.look(1801, T + 1_000)).toBeNull();
+    p.forget();
+    expect(p.look(5, T + 2_000)).toBeNull();
+    p.pause(1800); p.play(T);
+    expect(p.look(5, T + 20_000)).toBeNull();
+    p.pause(1800);
+    expect(p.look(5, T)).toBeNull(); // still paused
   });
 });

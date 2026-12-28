@@ -5,10 +5,12 @@ import type { LeftArchive } from "../state/leftArchive";
 import { OLD_TV } from "../platform/oldTv";
 import type { Programme } from "@skmate/epg";
 import { Icon, Mark } from "@skmate/ui";
+import { pictureMoved } from "@skmate/player";
 import { t } from "../i18n";
 import { Spinner } from "./Spinner";
 import type { Settings } from "../state/settings";
 import { canTake, dress } from "../state/handOver";
+import { SCRUB_FROM } from "../state/archiveResume";
 import { usePlayback } from "../state/usePlayback";
 import { useLongLoading } from "../state/useLongLoading";
 import { GuideContext } from "../state/GuideContext";
@@ -126,7 +128,8 @@ export function PreviewPane(p: {
     cameOver.current = null;
     setRested(null);
     if (!channel) return;
-    if (TV_REST_MS === 0) { setRested(channel.url); return; }
+    // The viewer put this channel here with OK: nothing to wait out. A run of presses is held back where it is opened (zapSettle).
+    if (TV_REST_MS === 0 || p.pinned) { setRested(channel.url); return; }
     const id = setTimeout(() => setRested(channel.url), TV_REST_MS);
     return () => clearTimeout(id);
   }, [channel?.url, away]);
@@ -281,17 +284,19 @@ export function PreviewVideo({ channel, settings, stage, recording, onAt, onLost
   const own = useRef<HTMLVideoElement | null>(null);
   // Before usePlayback puts the one that came over in its place.
   useLayoutEffect(() => { own.current = video.current; }, []);
-  const passes = stage === true && !recording;
+  const passes = !recording;
   const { state, reason } = usePlayback(video, target, {
     userAgent: settings.userAgent, engine: settings.engine, bufferSeconds: 10, openTimeoutMs: settings.openTimeout * 1000, autoRestart: false, live: !recording, silent: !settings.previewAudio, small: true, takes: passes, gives: passes,
   }, spare);
+  // The picture stands in a window that has just let it show: the page opens over it now, not at its next look, half a second on.
+  useLayoutEffect(() => { if (state === "playing") pictureMoved(); }, [state]);
   const waits = useLongLoading(state === "loading", target.url, settings.zapSpinner);
   // The element drawn below; [video] may be one that came over, and it is to look the same.
   useLayoutEffect(() => { const el = video.current, mine = own.current; if (el && mine && el !== mine) dress(el, mine); });
   useEffect(() => { if (recording && state === "failed") onLost?.(); }, [state]);
   useEffect(() => {
     if (!recording) return;
-    const id = setInterval(() => { const el = video.current; if (el && !el.paused && el.currentTime > 0) onAt?.(recording.at + el.currentTime * 1000); }, 2000);
+    const id = setInterval(() => { const el = video.current; if (el && !el.paused && el.currentTime > 0) onAt?.((SCRUB_FROM.get(recording.url) ?? recording.at) + el.currentTime * 1000); }, 2000);
     return () => clearInterval(id);
   }, [recording?.url]);
   // Settings › Preview sound (Android livePreviewAudio): the preview is heard; turning it off mutes the one playing now.

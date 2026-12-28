@@ -48,3 +48,12 @@ export function centerTop(index: number, rowHeight: number, viewport: number, co
 export function clampIndex(index: number, delta: number, count: number): number {
   return Math.max(0, Math.min(count - 1, index + delta));
 }
+
+/** Two steps closer than this are a key hammered as fast as a held one. */
+export const SNAP_MS = 170;
+/**
+ * Whether the list follows a step at once, without its slide, which shows a part of one row more at the top and at the
+ * bottom. A held key always: a TV that fell behind gave its steps further apart than [SNAP_MS], and those rows came and
+ * went all the way (#5516, #5534).
+ */
+export const follows = (held: boolean, sinceMs: number): boolean => held || sinceMs < SNAP_MS;

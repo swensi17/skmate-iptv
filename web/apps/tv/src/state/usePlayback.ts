@@ -1,10 +1,10 @@
 import { leaveSecure } from "../platform/msxPlain";
 import { note } from "./journal";
-import { canTake, give, lostOnTheWay, runs, take, want } from "./handOver";
+import { cameThrough, canTake, give, lostOnTheWay, runs, take, want } from "./handOver";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { OLD_TV, offlineNow } from "../platform/oldTv";
 import { detectPlatform, LEAVING } from "../platform";
-import { BROKE_TRIES, brokeWait, PictureWatch, QUICK_REVIVES, REVIVES, reviveWait, stallWait, STEADY_MS, WATCH_MS } from "./stall";
+import { BROKE_TRIES, brokeWait, PausePlace, PictureWatch, QUICK_REVIVES, REVIVES, reviveWait, stallWait, STEADY_MS, WATCH_MS } from "./stall";
 import { watchAway, watchWake } from "./wake";
 import { repaintOpening } from "../platform/repaint";
 import type { Channel } from "@skmate/core";
@@ -45,6 +45,7 @@ export function openTimes(asked: number, tries: ReadonlyArray<{ id: string; at: 
 const OPENED_PAUSED_MS = 1500;
 /** A picture that came over from another screen has gone on by then, or it is opened anew. */
 const ARRIVED_MS = 2500;
+const ARRIVED_LATE_MS = 500;
 /** [at] seconds lies in one of the ranges the element can seek to. */
 export function reaches(ranges: Pick<TimeRanges, "length" | "start" | "end">, at: number): boolean {
   for (let i = 0; i < ranges.length; i++) if (at >= ranges.start(i) && at <= ranges.end(i)) return true;
@@ -97,6 +98,8 @@ export interface PlaybackOptions {
   gives?: boolean;
   /** and this one takes such a picture instead of opening the channel again. */
   takes?: boolean;
+  /** This screen turns small and whole again by itself (the channel list over the picture): what plays then goes on. */
+  keeps?: boolean;
   /** Settings › User-Agent: sent where the playlist names none (only Samsung's own player can send it). */
   userAgent?: string;
 }
@@ -181,11 +184,13 @@ export function usePlayback(
   if (!paused) inWindow.current = pageInWindow(o, source0.headers);
   /** Samsung's own is chosen, yet a window is the page's: then only a picture of the TV's page player is handed over. */
   const split = pageInWindow({ ...o, small: true }, source0.headers);
+  /** The engine that plays now: what it knows of the stream goes to the info (Android StreamFacts). */
+  const playingEngine = useRef<PlayerEngine | null>(null);
   /** The channel that came from the window, or was shown in one: it stays with the player it plays on. */
   const stays = useRef<string | null>(null);
-  if (split && o.takes && canTake(channel.url)) stays.current = channel.url;
+  if (split && (o.takes && canTake(channel.url) || o.keeps && about.current === channel.url && playingEngine.current?.id === "native")) stays.current = channel.url;
   else if (stays.current !== channel.url) stays.current = null; // another channel: the chosen player's turn again
-  const byPage = inWindow.current || split && o.takes === true && stays.current === channel.url;
+  const byPage = inWindow.current || split && (o.takes || o.keeps) === true && stays.current === channel.url;
   if (o.takes) want(channel.url);
   const restarts = useRef(0);
   /** The players that only said they play this address (falseStart, sound with no picture): the others open it first. */
@@ -198,11 +203,12 @@ export function usePlayback(
   const tune = useRef<{ url: string; deadline: number | null } | null>(null);
   /** How far a recording has played: opened again (a freeze, Retry, another player), it goes on from there. */
   const place = useRef<{ url: string; at: number } | null>(null);
+  /** Played on after a pause: the stream that went meanwhile is opened again at once. */
+  const playOn = useRef<(() => void) | null>(null);
+  const pausedPlace = useRef(new PausePlace()).current;
   const lostPlace = useRef(o.onLostPlace);
   lostPlace.current = o.onLostPlace;
   const trackSource = useRef<TrackSource | null>(null);
-  /** The engine that plays now: what it knows of the stream goes to the info (Android StreamFacts). */
-  const playingEngine = useRef<PlayerEngine | null>(null);
   /** Why the channel did not open, once known (Android ErrorInfo.reason, 2.5.2): the engines' words, else a probe. */
   const [reason, setReason] = useState<FailureReason | null>(null);
   const heightRef = useRef(o.maxHeight);
@@ -343,7 +349,7 @@ export function usePlayback(
     let dead: string | null = null;
     const onWaiting = () => {
       clearTimeout(steady);
-      if (!alive) return;
+      if (!alive || held.current && dead) return; // it went while the picture was paused: opened again when it is played on
       if (!frozeAt && playingEngine.current) { frozeAt = Date.now(); streamWarmer.blame(source0.url); }
       setState("loading");
       if (dead) broke(dead); else armStall();
@@ -373,13 +379,17 @@ export function usePlayback(
     const onEnded = () => { finished = true; if (o.live === true) broke("ended"); };
     const onError = () => {
       if (!el.error || !playingEngine.current) return;
+      if (held.current) { dead = `failed (error ${el.error.code})`; return; } // opened again now, it would play on with nobody there
       // hls.js and mpegts.js put a decoder's failure right themselves; if they do not, the freeze is noticed.
       if (playingEngine.current.id !== "native") { onWaiting(); return; }
       const never = !refused().includes("native") && falseStart(Date.now() - openedAt, el.error.code, o.live === false);
       if (never) refuse("native");
       broke(`failed (error ${el.error.code})`, never ? 0 : undefined);
     };
+    playOn.current = () => { if (alive && dead) broke(dead, 0); };
     let stopRepaint: () => void = () => undefined;
+    /** The picture has been on the screen: here, or on the one it came from. */
+    let stood = over !== null;
     const onPlaying = () => {
       broken = false;
       finished = false;
@@ -394,12 +404,26 @@ export function usePlayback(
       steady = setTimeout(() => { restarts.current = 0; if (played.current) played.current.back = 0; }, STEADY_MS);
       // Samsung: the picture's plane is drawn again once it plays and for a while after (sound with no picture, #1730).
       stopRepaint();
-      stopRepaint = repaintOpening(el);
+      stopRepaint = repaintOpening(el, detectPlatform(), stood);
+      stood = true;
     };
     // The place in a recording. Not while it is being opened again: the time counts from its start until it is wound.
-    const resumeAt = o.live === false && place.current?.url === channel.url && place.current.at >= RESUME_FROM_S ? place.current.at : 0;
+    let resumeAt = o.live === false && place.current?.url === channel.url && place.current.at >= RESUME_FROM_S ? place.current.at : 0;
     let wound = resumeAt === 0;
-    const onTime = () => { if (alive && wound && playingEngine.current && el.currentTime > 0) place.current = { url: channel.url, at: el.currentTime }; };
+    const onTime = () => {
+      if (!alive || !wound || !playingEngine.current || !(el.currentTime > 0)) return;
+      const back = held.current ? null : pausedPlace.look(el.currentTime, Date.now());
+      if (back !== null) {
+        note("player", `${source0.url} began again after a pause on ${playingEngine.current.id}: back to ${Math.round(back)}s`);
+        resumeAt = back;
+        wound = false;
+        wind();
+        return;
+      }
+      place.current = { url: channel.url, at: el.currentTime };
+    };
+    const onSeeking = () => pausedPlace.forget();
+    pausedPlace.forget();
     const wind = () => {
       if (wound) return;
       const lost = () => { if (!alive) return; wound = true; lostPlace.current?.(resumeAt); };
@@ -412,7 +436,7 @@ export function usePlayback(
         if (Math.abs(el.currentTime - resumeAt) > 30) lost(); else wound = true;
       }, 3000);
     };
-    if (o.live === false) el.addEventListener("timeupdate", onTime);
+    if (o.live === false) { el.addEventListener("timeupdate", onTime); el.addEventListener("seeking", onSeeking); }
     const picture = new PictureWatch();
     const watching = setInterval(() => {
       if (!alive || !playingEngine.current || broken || finished || el.ended || document.hidden) return;
@@ -453,7 +477,7 @@ export function usePlayback(
 
     const source = { url: twin ?? source0.url, ...(headers ? { headers } : {}), ...(o.live === false ? { fromStart: true } : {}) };
     const sinceLast = Date.now() - lastTuneAt;
-    lastTuneAt = Date.now();
+    if (!over) lastTuneAt = Date.now(); // nothing is opened: the next channel need not wait for it
     const settle = zapSettle(sinceLast, detectPlatform() === "tizen");
     /** [e] plays: just opened, or come over from the screen before. */
     const plays = (e: PlayerEngine) => {
@@ -482,7 +506,7 @@ export function usePlayback(
       setEngine(e.id); setState("playing"); clearTimeout(stall); standDown();
       playingEngine.current = e;
       if (o.gives && (!split || e.id === "native")) runs(channel.url);
-      e.onBroken = (why) => { if (!alive) return; dead = why; if (frozeAt) broke(why); };
+      e.onBroken = (why) => { if (!alive) return; dead = why; if (frozeAt && !held.current) broke(why); };
       wind();
       if (heightRef.current !== o.maxHeight) e.limitHeight?.(heightRef.current); // changed while it was opening
       if (played.current?.url !== channel.url) played.current = { url: channel.url, back: 0, on: e.id }; else played.current.on = e.id;
@@ -517,11 +541,18 @@ export function usePlayback(
       plays(over.engine);
       // A TV may let the picture go when its element moves: then the channel is opened as ever.
       const from = el.currentTime;
-      arrival = setTimeout(() => {
-        if (!alive || held.current || el.currentTime !== from) return;
-        lostOnTheWay(source0.url, over.engine.id);
-        setAttempt((n) => n + 1);
-      }, ARRIVED_MS);
+      // Drawing a long list may hold a slow TV for longer than that: a look that comes late says nothing yet.
+      const look = () => {
+        const due = Date.now() + ARRIVED_MS;
+        arrival = setTimeout(() => {
+          if (!alive || held.current) return;
+          if (el.currentTime !== from) { cameThrough(); return; }
+          if (Date.now() - due > ARRIVED_LATE_MS) { look(); return; }
+          lostOnTheWay(source0.url, over.engine.id);
+          setAttempt((n) => n + 1);
+        }, ARRIVED_MS);
+      };
+      look();
     }
 
     let closed = false;
@@ -546,6 +577,7 @@ export function usePlayback(
       playingEngine.current = null;
       gaveUpOn = null;
       el.removeEventListener("timeupdate", onTime);
+      el.removeEventListener("seeking", onSeeking);
       el.removeEventListener("waiting", onWaiting);
       el.removeEventListener("playing", onPlaying);
       el.removeEventListener("ended", onEnded);
@@ -588,7 +620,8 @@ export function usePlayback(
     const el = video.current;
     if (!el) return;
     held.current = !el.paused;
-    if (el.paused) { void el.play().catch(() => undefined); setPaused(false); } else { el.pause(); setPaused(true); }
+    if (el.paused) pausedPlace.play(Date.now()); else pausedPlace.pause(el.currentTime);
+    if (el.paused) { void el.play().catch(() => undefined); setPaused(false); playOn.current?.(); } else { el.pause(); setPaused(true); }
   }, []);
 
   // A pick in the dialog: applied now, and remembered for this item by its language (Android rememberAudioLang).

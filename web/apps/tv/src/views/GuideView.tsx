@@ -7,7 +7,7 @@ import type { GuideData, Programme } from "@skmate/epg";
 import { Button, createPager, focusFirst, memo, focusWithoutScroll, Icon, isBack, isMenuKey, logoGate, Menu, MenuItem, useLayout, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { channelKey } from "../state/favorites";
-import { channelNumbers } from "../state/channelNumbers";
+import { channelNumbers, placesInGroups } from "../state/channelNumbers";
 import { markOf } from "../state/playlistMark";
 import { GuideContext } from "../state/GuideContext";
 import type { GuideStatus } from "../state/useGuide";
@@ -134,7 +134,7 @@ function GuideGrid(p: Props) {
     const prev = prevRows.current;
     return next.length === prev.length && next.every((c, i) => c === prev[i]) ? prev : next;
   }, [channels, data, firstGuide]);
-  const numberOf = channelNumbers(channels);
+  const numberOf = useMemo(() => (settings.numberPerGroup === true ? placesInGroups(channels) : channelNumbers(channels)), [channels, settings.numberPerGroup]);
   const numW = Math.max(38, String(channels.length).length * 11);
   const labelW = useMemo(() => labelWidth(rows.map((c) => c.name), onLogo ? 0 : numW + 12), [rows, onLogo, numW]);
   const GX = LEFT + labelW;
