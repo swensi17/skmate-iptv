@@ -60,6 +60,13 @@ export function hint(ctx: Ctx, action: Parameters<typeof keyFor>[1], text: strin
   return { keys: (keys as Hint["keys"]).concat(k ? [k] : []), text };
 }
 
+/** The channel over the whole screen: opened, unless it is on already. */
+export function watch(ctx: Ctx, c: DrmChannel, key: string): void {
+  const p = ctx.host.play();
+  if (p.id !== c.id || p.archive || p.phase === "failed" || p.phase === "idle") ctx.host.open(c.id, key);
+  ctx.toPicture();
+}
+
 /** [found]: only these of all the channels, a search's answer. */
 export function channelsPage(ctx: Ctx, key: string, from?: string | null, found?: () => readonly number[]): Page {
   const cat = (): DrmCategory | undefined => (found ? { key, label: "", items: found() } : categoryOf(ctx, key));
@@ -95,9 +102,7 @@ export function channelsPage(ctx: Ctx, key: string, from?: string | null, found?
     ok(i) {
       const c = at(i);
       if (!c) { ctx.host.settings("playlists"); return; }
-      const p = ctx.host.play();
-      if (p.id !== c.id || p.archive || p.phase === "failed" || p.phase === "idle") ctx.host.open(c.id, key);
-      ctx.toPicture();
+      watch(ctx, c, key);
     },
     left: toCategories,
     right: programme,
