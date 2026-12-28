@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agentOf, AvPlayEngine, avTrackOption, defaultEngines } from "./index";
+import { agentOf, avFacts, AvPlayEngine, avTrackOption, defaultEngines } from "./index";
 
 describe("AVPlay tracks (#822)", () => {
   it("reads the language from extra_info", () => {
@@ -117,5 +117,19 @@ describe("a channel left while Samsung's player was still opening it", () => {
     } finally {
       [g.window, g.document] = before as [unknown, unknown];
     }
+  });
+});
+
+describe("what Samsung's player tells of the stream (#5843)", () => {
+  it("the codec, the lines, the sound's channels and the rate", () => {
+    expect(avFacts([
+      { index: 0, type: "VIDEO", extra_info: '{"fourCC":"HEVC","Width":"3840","Height":"2160","Bit_rate":"16000000"}' },
+      { index: 1, type: "AUDIO", extra_info: '{"fourCC":"AC3","language":"rus","channels":"6","bit_rate":"384000"}' },
+    ])).toEqual({ codec: "HEVC", height: 2160, channels: 6, kbps: 16000 });
+  });
+  it("nothing is made up where the TV says nothing", () => {
+    expect(avFacts([{ index: 0, type: "VIDEO", extra_info: '{"Width":"0","Height":"0"}' }])).toBeNull();
+    expect(avFacts(undefined)).toBeNull();
+    expect(avFacts([{ index: 0, type: "VIDEO", extra_info: "{fourCC: H264, Height: 576, Bit_rate: 0}" }])).toEqual({ codec: "H264", height: 576, channels: null, kbps: null });
   });
 });

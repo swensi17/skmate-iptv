@@ -1,5 +1,6 @@
 import { PlayFailure, type PlayerEngine, type Source } from "../engine";
 import { afterPaint, onPictureMoved } from "../place";
+import type { EngineFacts } from "../facts";
 import type { TrackOption, TrackSource } from "../tracks";
 
 /*
@@ -108,6 +109,15 @@ function streamSize(av: AvPlay): { w: number; h: number } | null {
     const w = read("width"), h = read("height");
     return w > 0 && h > 0 ? { w, h } : null;
   } catch { return null; }
+}
+
+/** What the TV tells of the stream it plays: the page's element is empty meanwhile, and the info named the player alone (#5843). */
+export function avFacts(current: readonly AvTrack[] | null | undefined): EngineFacts | null {
+  const of = (type: string, name: string): string =>
+    new RegExp(`"?\\b${name}"?\\s*[:=]\\s*"?([\\w.-]+)`, "i").exec(current?.find((t) => t.type === type)?.extra_info || "")?.[1] ?? "";
+  const n = (s: string) => (Number(s) > 0 ? Number(s) : null);
+  const codec = of("VIDEO", "fourCC"), height = n(of("VIDEO", "height")), channels = n(of("AUDIO", "channels")), bits = n(of("VIDEO", "bit_rate"));
+  return codec || height || channels ? { codec: codec || null, height, channels, kbps: bits ? Math.round(bits / 1000) : null } : null;
 }
 
 type Box = [number, number, number, number];
@@ -403,6 +413,10 @@ export class AvPlayEngine implements PlayerEngine {
       this.rect = "";
       this.place();
     }, LOOK_MS);
+  }
+
+  facts(): EngineFacts | null {
+    try { return avFacts(avplay()?.getCurrentStreamInfo?.()); } catch { return null; }
   }
 
   tracks(): TrackSource | null {
