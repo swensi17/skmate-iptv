@@ -999,13 +999,13 @@ def film_(tag,job,w=1080,crop='',secs=4):
     subprocess.run(f'ffmpeg -loglevel error -y -i out/c.mp4 -vf "fps=14,{crop}tile=8x6" -frames:v 1 out/f-{tag}.jpg; rm -f out/c.mp4',shell=True)
 def telundo26():
     moves_on(); hidem(); phone(U+'h.m3u'); undo='input tap 976 150'
-    film_('un-star','(input tap 400 1000 &); (sleep 0.12; input tap 400 1000)',crop='crop=540:300:0:400,scale=270:-1,'); time.sleep(2); snap('un-star-after'); key(4,wait=1) if find(still_dump(),'Закрыть') is None and not onlist_() else None
+    film_('un-star','(input tap 400 1000 &); (sleep 0.12; input tap 400 1000)',crop='scale=200:-1,'); time.sleep(2); snap('un-star-after'); key(4,wait=1) if find(still_dump(),'Закрыть') is None and not onlist_() else None
     front(); time.sleep(2)
     def hide(pat,tag):
         longtap(pat); n=see1('^Скрыть',0); b=box(n); x,y=(b[0]+b[2])//2,(b[1]+b[3])//2; sh(f'input tap {x} {y}; sleep 1.3; screencap -p /sdcard/h.png; {undo}'); subprocess.run(['adb','pull','/sdcard/h.png','out/h.png']); i=cv2.imread('out/h.png'); os.remove('out/h.png'); cv2.imwrite(f'out/f-{tag}.jpg',cv2.resize(i,None,fx=.5,fy=.5)); time.sleep(4); return snap(tag+'-back')
     r=hide('Армения 7([|]|$)','un-hide'); ok('a hidden channel comes back',find(r,'Армения 7([|]|$)') is not None)
     n=see1('Армения 5([|]|$)'); tap(n); time.sleep(8); key(4,wait=3); r=still_dump(); b=box(find(r,'Закрыть')); x,y=(b[0]+b[2])//2,(b[1]+b[3])//2
-    film_('un-close',f'input swipe {x} {y} {x} {y} 400',crop='crop=540:400:0:800,scale=270:-1,'); snap('un-closed'); ok('closed',find(still_dump(),'Закрыть') is None)
+    film_('un-close',f'input swipe {x} {y} {x} {y} 400',crop='scale=200:-1,'); snap('un-closed'); ok('closed',find(still_dump(),'Закрыть') is None)
     go(r'[|]Категории|^Категории',wait=3); r=hide('^Молдова','un-cat'); ok('a hidden category comes back',find(r,'^Молдова') is not None); key(4,wait=2)
     tab('Настройки'); ok('own brightness',go('^Своя яркость',scroll=9,wait=2)); tab('Каналы'); tap(see1('Армения [0-9]([|]|$)')); time.sleep(8); sh('settings put system user_rotation 1'); time.sleep(5); w=sh('dumpsys window windows | grep -a "sbrt="'); ok('full screen has its own brightness','sbrt=0.6' in w,w[:300]); sh('settings put system user_rotation 0'); time.sleep(4); w=sh('dumpsys window windows | grep -a "sbrt="'); ok('and gives it back','sbrt=0.6' not in w,w[:200])
     ok('alive',alive()); journal('telundo')
