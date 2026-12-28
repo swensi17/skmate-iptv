@@ -12,6 +12,7 @@ import {
   agentOf, audioToSelect, classifyFailure, defaultEngines, engineMemory, itemPrefs, PlayerLadder, probeFailure, secureTwin, TWIN_TIMEOUT_MS, subtitleAction, SUBTITLES_OFF,
   type EngineFacts, type EnginePreference, type FailureReason, type PlayerEngine, type TrackOption, type TrackSource,
   probeStream, streamWarmer, BUSY_RX, LIMIT_RX, falseStart, heldFor, putLast,
+  pictureMoved,
 } from "@skmate/player";
 
 export type PlayState = "loading" | "playing" | "failed";
@@ -145,7 +146,8 @@ export function withAgent(headers: Record<string, string> | undefined, agent: st
  * True when a small window is left to the page's players though Samsung's own is chosen. On some TVs that one draws over
  * the whole screen only: its sound goes on, the window stays black, and it says the picture is there (#5312, and again
  * on Tizen 6 once 2.9.24 let it into the window, #5817). A stream that asks for a User-Agent stays with it: no other
- * player can send one. Such a picture is not handed over between the window and the whole screen either.
+ * player can send one. What the TV's own page player shows there goes on over the whole screen and back, for as long as
+ * the channel stays: with a player for each, every way there and back opened the stream again (#5880).
  */
 export function pageInWindow(o: Pick<PlaybackOptions, "engine" | "small" | "userAgent">, headers: Record<string, string> | undefined, platform = detectPlatform()): boolean {
   return o.small === true && o.engine === "avplay" && platform === "tizen" && agentOf(withAgent(headers, o.userAgent)) === null;
@@ -177,7 +179,13 @@ export function usePlayback(
   // A pause outlives the move into the window and back: opened on the other player, the picture would play on.
   const inWindow = useRef(false);
   if (!paused) inWindow.current = pageInWindow(o, source0.headers);
-  const byPage = inWindow.current;
+  /** Samsung's own is chosen, yet a window is the page's: then only a picture of the TV's page player is handed over. */
+  const split = pageInWindow({ ...o, small: true }, source0.headers);
+  /** The channel that came from the window, or was shown in one: it stays with the player it plays on. */
+  const stays = useRef<string | null>(null);
+  if (split && o.takes && canTake(channel.url)) stays.current = channel.url;
+  else if (stays.current !== channel.url) stays.current = null; // another channel: the chosen player's turn again
+  const byPage = inWindow.current || split && o.takes === true && stays.current === channel.url;
   if (o.takes) want(channel.url);
   const restarts = useRef(0);
   /** The players that only said they play this address (falseStart, sound with no picture): the others open it first. */
@@ -473,7 +481,7 @@ export function usePlayback(
       else remember();
       setEngine(e.id); setState("playing"); clearTimeout(stall); standDown();
       playingEngine.current = e;
-      if (o.gives) runs(channel.url);
+      if (o.gives && (!split || e.id === "native")) runs(channel.url);
       e.onBroken = (why) => { if (!alive) return; dead = why; if (frozeAt) broke(why); };
       wind();
       if (heightRef.current !== o.maxHeight) e.limitHeight?.(heightRef.current); // changed while it was opening
@@ -522,7 +530,7 @@ export function usePlayback(
       closed = true;
       alive = false;
       const e = playingEngine.current;
-      const mayGo = gone.current && gives.current && e !== null && !broken && !dead && !held.current && !frozeAt;
+      const mayGo = gone.current && gives.current && e !== null && !broken && !dead && !held.current && !frozeAt && (!split || e.id === "native");
       if (o.gives) runs(null);
       clearTimeout(start);
       clearTimeout(arrival);
@@ -542,7 +550,9 @@ export function usePlayback(
       el.removeEventListener("playing", onPlaying);
       el.removeEventListener("ended", onEnded);
       el.removeEventListener("error", onError);
-      const end = () => { ladder.stop(); releaseVideo(el); };
+      // An element taken off the page says nothing: a Samsung's page stood open over the empty plane for up to half a
+      // second, a flash in the small window at every channel (#5881). Looked at once the screen has changed, before it is drawn.
+      const end = () => { ladder.stop(); releaseVideo(el); void Promise.resolve().then(pictureMoved); };
       if (mayGo && e) { e.onBroken = undefined; came.current = null; give({ url: channel.url, el, engine: e, close: end }); return; }
       end();
     };
