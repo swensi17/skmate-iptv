@@ -90,6 +90,8 @@ export interface PlaybackOptions {
   onLostPlace?: (seconds: number) => void;
   /** The picture must stay silent: a player that cannot be muted is not used. */
   silent?: boolean;
+  /** The picture stands in a small window (the preview, the player's channel list), not over the whole screen. */
+  small?: boolean;
   /** This screen's live picture may go over into the next one's window (state/handOver.ts), */
   gives?: boolean;
   /** and this one takes such a picture instead of opening the channel again. */
@@ -139,6 +141,16 @@ export function withAgent(headers: Record<string, string> | undefined, agent: st
   return { ...(headers ?? {}), "User-Agent": a };
 }
 
+/**
+ * True when a small window is left to the page's players though Samsung's own is chosen. On some TVs that one draws over
+ * the whole screen only: its sound goes on, the window stays black, and it says the picture is there (#5312, and again
+ * on Tizen 6 once 2.9.24 let it into the window, #5817). A stream that asks for a User-Agent stays with it: no other
+ * player can send one. Such a picture is not handed over between the window and the whole screen either.
+ */
+export function pageInWindow(o: Pick<PlaybackOptions, "engine" | "small" | "userAgent">, headers: Record<string, string> | undefined, platform = detectPlatform()): boolean {
+  return o.small === true && o.engine === "avplay" && platform === "tizen" && agentOf(withAgent(headers, o.userAgent)) === null;
+}
+
 export function usePlayback(
   video: { current: HTMLVideoElement | null },
   channel: Channel,
@@ -162,6 +174,10 @@ export function usePlayback(
   const [hopped, setHopped] = useState({ url: channel.url, n: 0 });
   const hop = hopped.url === channel.url ? hopped.n : 0;
   const source0 = hop > 0 ? mirrors[hop - 1] ?? channel : channel;
+  // A pause outlives the move into the window and back: opened on the other player, the picture would play on.
+  const inWindow = useRef(false);
+  if (!paused) inWindow.current = pageInWindow(o, source0.headers);
+  const byPage = inWindow.current;
   if (o.takes) want(channel.url);
   const restarts = useRef(0);
   /** The players that only said they play this address (falseStart, sound with no picture): the others open it first. */
@@ -208,7 +224,7 @@ export function usePlayback(
     // Why an engine gave up goes to the console: the one line that tells a codec problem from a dead stream.
     // Only Samsung's own player sends it: elsewhere a set agent would only push the stream off the TV's decoder.
     const headers = withAgent(source0.headers, detectPlatform() === "tizen" ? o.userAgent : undefined);
-    const engines = defaultEngines({ preference: o.engine, agentFirst: agentOf(headers) !== null, hlsFirst: hlsFirstHere(), bufferSeconds: o.bufferSeconds, liveBehindSeconds: o.liveBehindSeconds, ...(o.maxHeight ? { maxHeight: o.maxHeight } : {}), ...(o.silent ? { silent: true } : {}), ...(OLD_TV && o.live ? { avStartSeconds: OLD_START_SECONDS } : {}) });
+    const engines = defaultEngines({ preference: byPage ? "auto" : o.engine, agentFirst: agentOf(headers) !== null, hlsFirst: hlsFirstHere(), bufferSeconds: o.bufferSeconds, liveBehindSeconds: o.liveBehindSeconds, ...(o.maxHeight ? { maxHeight: o.maxHeight } : {}), ...(o.silent ? { silent: true } : {}), ...(OLD_TV && o.live ? { avStartSeconds: OLD_START_SECONDS } : {}) });
     // On "Auto" the player that opened this stream last time goes first (no wait for the others to give up).
     const auto = (o.engine ?? "auto") === "auto" && !o.liveBehindSeconds && !o.maxHeight;
     const asked = Date.now();
@@ -532,7 +548,7 @@ export function usePlayback(
     };
     closeNow.current = close;
     return close;
-  }, [source0.url, attempt, o.engine, o.bufferSeconds, o.openTimeoutMs, o.autoRestart, o.liveBehindSeconds, o.tuneBudgetMs, o.userAgent, o.silent, away]);
+  }, [source0.url, attempt, byPage ? "page" : o.engine, o.bufferSeconds, o.openTimeoutMs, o.autoRestart, o.liveBehindSeconds, o.tuneBudgetMs, o.userAgent, o.silent, away]);
 
   useEffect(() => () => { const el = came.current; came.current = null; el?.parentNode?.removeChild(el); }, []);
 
