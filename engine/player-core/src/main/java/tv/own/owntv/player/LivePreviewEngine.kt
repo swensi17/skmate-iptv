@@ -395,13 +395,19 @@ class LivePreviewEngine(
     }
 
     /** On the control thread: libVLC's calls on a surface can wait on a lock a stuck connection holds. */
-    private fun applyWindow(p: MediaPlayer) {
+    private fun applyWindow(p: MediaPlayer, anew: Boolean = false) {
         if (surfaceW <= 0 || surfaceH <= 0) return
         // The size is read when the call runs, not when it is queued: the latest size always wins.
-        ctlPost { if (surfaceW > 0 && surfaceH > 0) applyWindowNow(p, surfaceW, surfaceH) }
+        ctlPost { if (surfaceW > 0 && surfaceH > 0) applyWindowNow(p, surfaceW, surfaceH, anew) }
     }
 
-    private fun applyWindowNow(p: MediaPlayer, w: Int, h: Int) {
+    /**
+     * [anew]: libVLC may have missed the size, so it is told again. A window that grew while the video output was
+     * being built is told to nobody, and the same size a second time is dropped by libVLC as nothing new: the picture
+     * stayed in the top left corner at the size of the small player. One line less first makes it a change.
+     */
+    private fun applyWindowNow(p: MediaPlayer, w: Int, h: Int, anew: Boolean = false) {
+        if (anew && h > 1) p.vlcVout.setWindowSize(w, h - 1)
         p.vlcVout.setWindowSize(w, h)
         p.aspectRatio = null
         p.scale = 0f
@@ -1042,7 +1048,7 @@ class LivePreviewEngine(
             MediaPlayer.Event.LengthChanged -> { vlcLengthMs = e.lengthChanged; checkFinished() }
             MediaPlayer.Event.SeekableChanged -> { vlcSeekable = e.seekable; checkFinished() }
             // The tracks are read again with the first picture: when they were added the size was still 0×0.
-            MediaPlayer.Event.Vout -> if (e.voutCount > 0) { player?.let { applyWindow(it) }; onFirstPicture(); readTracks() }
+            MediaPlayer.Event.Vout -> if (e.voutCount > 0) { player?.let { applyWindow(it, anew = true) }; onFirstPicture(); readTracks() }
             MediaPlayer.Event.ESAdded, MediaPlayer.Event.ESSelected -> readTracks()
             MediaPlayer.Event.EncounteredError -> lost("error")
             MediaPlayer.Event.EndReached -> ended()
@@ -1192,7 +1198,7 @@ class LivePreviewEngine(
             val sar = if (video.sarDen > 0 && video.sarNum > 0) video.sarNum.toFloat() / video.sarDen else 1f
             // A channel changing resolution mid-stream (an SD programme after an HD advert) builds its picture at the
             // new size: the window size is handed over again, or the picture stays in a corner at its own size.
-            if (_videoSize.value != (w to h) && surfaceW > 0 && surfaceH > 0) applyWindowNow(p, surfaceW, surfaceH)
+            if (_videoSize.value != (w to h) && surfaceW > 0 && surfaceH > 0) applyWindowNow(p, surfaceW, surfaceH, anew = true)
             _videoSize.value = w to h
             noteHeavy(h)
             _videoAspect.value = w * sar / h
