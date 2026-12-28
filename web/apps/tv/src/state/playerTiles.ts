@@ -66,6 +66,15 @@ export function arrangeTiles<T extends { id: string }>(tiles: readonly T[], orde
   return tiles.map((x, i) => ({ x, i })).filter(({ x }) => !tileOff(off, x.id)).sort((a, b) => at(a.x.id) - at(b.x.id) || a.i - b.i).map(({ x }) => x);
 }
 
+/**
+ * The cards before the watched channels, in the person's order: the guide and the history, and the channel list once it
+ * was put before the guide. That row is the first one OK opens, so a list moved to the front is under the cursor there too.
+ */
+export function leadTiles(order: readonly string[], off: readonly string[]): string[] {
+  const rank = fullOrder(order), list = rank.indexOf("tb-list") < rank.indexOf("tb-guide") && !tileOff(off, "tb-list");
+  return rank.filter((id) => id === "tb-guide" || id === "tb-history" || (id === "tb-list" && list));
+}
+
 /** The order after [id] moves one place up (-1) or down (1) among the buttons of [here]; the others are stepped over. */
 export function moveTile(order: readonly string[], id: string, d: -1 | 1, here: readonly string[] = KNOWN): string[] {
   const list = fullOrder(order), i = list.indexOf(id);

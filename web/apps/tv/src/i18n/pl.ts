@@ -582,7 +582,7 @@ export const pl: Record<keyof typeof en, string> = {
   openNowDesc: "Przy pierwszym OK, bez małego okna",
   postersClosed: "TMDB jest niedostępne w Twojej sieci",
   ptTitle: "Przyciski odtwarzacza",
-  ptDesc: "Które przyciski pokazać pod obrazem i w jakiej kolejności",
+  ptDesc: "Kolejność przycisków: które przyciski pokazać pod obrazem i który z nich jest pierwszy",
   ptReset: "Przywróć domyślne",
   ptWhenChoice: "Pojawia się, gdy kanał daje wybór",
   recentLimit: "Ile pokazywać",

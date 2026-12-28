@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arrangeTiles, fullOrder, moveTile, tilesHere, toggleTile } from "./playerTiles";
+import { arrangeTiles, fullOrder, leadTiles, moveTile, tilesHere, toggleTile } from "./playerTiles";
 
 const mk = (...ids: string[]) => ids.map((id) => ({ id }));
 
@@ -28,6 +28,14 @@ describe("player buttons", () => {
   it("moves one place and stops at the ends", () => {
     expect(moveTile([], "tb-list", -1).slice(0, 2)).toEqual(["tb-list", "tb-guide"]);
     expect(moveTile([], "tb-guide", -1)[0]).toBe("tb-guide");
+  });
+  it("the channel list can be the first button, in the row of the watched channels too (4PDA 31)", () => {
+    const first = moveTile([], "tb-list", -1);
+    expect(arrangeTiles(mk("tb-guide", "tb-list", "tb-settings"), first, []).map((x) => x.id)[0]).toBe("tb-list");
+    expect(leadTiles([], [])).toEqual(["tb-guide", "tb-history"]);
+    expect(leadTiles(first, [])).toEqual(["tb-list", "tb-guide", "tb-history"]);
+    expect(leadTiles(first, ["tb-list"])).toEqual(["tb-guide", "tb-history"]);
+    expect(leadTiles(["tb-history"], [])).toEqual(["tb-history", "tb-guide"]);
   });
   it("offers on a TV only what the player there can show (#4861)", () => {
     const tv = tilesHere(false, false, true);
