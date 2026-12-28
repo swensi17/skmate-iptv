@@ -31,7 +31,8 @@
 .film-rate b + span { margin-left: 8px; }
 .film-meta { margin-top: 24px; font-size: 26px; font-weight: 600; line-height: 1.35; }
 .film-brief { margin-top: 24px; max-width: 1000px; font-size: 26px; line-height: 1.45; color: var(--st-body); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; }
-.film-actions { display: flex; flex-wrap: wrap; margin-top: 36px; }
+.film-actions { display: flex; flex-wrap: wrap; margin: 36px 0 -16px; }
+.film-actions > .film-btn { margin-bottom: 16px; } /* two rows of them, in a language of long words */
 
 .film-btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 84px; margin: 0 20px 0 0; padding: 0 34px; border: 0; border-radius: 18px; outline: none;
   background: var(--st-control-solid); color: var(--st-text); font: 700 28px var(--st-font); white-space: nowrap; cursor: pointer; }
@@ -40,8 +41,10 @@
 .film-mark { width: 100px; padding: 0; }
 .film-mark.on { color: var(--st-blue); }
 .film-btn:focus { background: var(--st-focus-fill); color: #121212; }
-.film-mark.on:focus { color: var(--st-blue); }
+.film-mark.on:focus { color: var(--st-plate-blue); }
 :root[data-theme="light"] .film-btn:focus { background: var(--st-accent); color: var(--st-on-accent); }
+/* On the plate of the accent its own colour says nothing: a chosen mark has a line around it. */
+:root[data-theme="light"] .film-mark.on:focus { box-shadow: inset 0 0 0 4px var(--st-on-accent); }
 :root[data-theme="light"] .film-ep:focus .film-ep-n, :root[data-theme="light"] .film-ep:focus .film-ep-done { color: var(--st-on-accent); }
 :root[data-theme="light"] .film-ep:focus .vd-ep-bar, :root[data-theme="light"] .film-list:focus .film-count { background: rgba(255, 255, 255, .25); color: var(--st-on-accent); }
 :root[data-theme="light"] .film-ep:focus .vd-ep-bar span { background: var(--st-on-accent); }
