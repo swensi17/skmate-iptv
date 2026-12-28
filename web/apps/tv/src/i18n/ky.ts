@@ -58,6 +58,8 @@ export const ky: Record<keyof typeof en, string> = {
   phoneGetting: "Код алынууда…",
   phoneNoLink: "Сервер менен байланыш жок. Интернетти текшериңиз же шилтемени бул жерден киргизиңиз: {add}",
   phoneNoServer: "Сервер жооп бербей жатат. Шилтемени бул жерден киргизсе болот: {add}",
+  phoneNoPage: "Барак ачылган жокпу? «{button}» баскычын басыңыз",
+  phoneNeedPackage: "Үй тармагындагы QR үчүн бул пакетти бир жолу орнотуңуз: {file}",
   phoneFromPc: "Компьютерден: skmate.uz/add, код жана ачкыч",
   pasteLink: "Көчүрүлгөн шилтемени коюу",
   pasteNone: "Алмашуу буферинде шилтеме жок",

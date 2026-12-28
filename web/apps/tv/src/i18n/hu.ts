@@ -58,6 +58,8 @@ export const hu: Record<keyof typeof en, string> = {
   phoneGetting: "Kód lekérése…",
   phoneNoLink: "A tévé nem érte el a kódszervert. Ellenőrizze az internetet, és próbálja újra. A linket itt is beírhatja: „{add}”. Telefonról kényelmesebb, az LG ThinQ vagy a SmartThings alkalmazással.",
   phoneNoServer: "A kódszerver nem érhető el az Ön hálózatából. A tévé tovább próbálkozik. A linket itt is beírhatja: „{add}”. Telefonról kényelmesebb, az LG ThinQ vagy a SmartThings alkalmazással.",
+  phoneNoPage: "Nem nyílik meg az oldal? Nyomja meg: „{button}”",
+  phoneNeedPackage: "Az otthoni hálózaton működő QR-kódhoz telepítse egyszer ezt a csomagot: {file}",
   phoneFromPc: "Számítógépről: skmate.uz/add, a kód és a kulcs",
   pasteLink: "Másolt link beillesztése",
   pasteNone: "A vágólapon nincs link",

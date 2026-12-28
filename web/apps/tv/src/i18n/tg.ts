@@ -58,6 +58,8 @@ export const tg: Record<keyof typeof en, string> = {
   phoneGetting: "Код мегирем…",
   phoneNoLink: "Бо сервер алоқа нест. Интернетро санҷед ё пайвандро дар ин ҷо нависед: {add}",
   phoneNoServer: "Сервер ҷавоб намедиҳад. Пайвандро дар ин ҷо навиштан мумкин: {add}",
+  phoneNoPage: "Саҳифа кушода нашуд? «{button}»-ро пахш кунед",
+  phoneNeedPackage: "Барои QR тавассути шабакаи хонагӣ ин бастаро як бор насб кунед: {file}",
   phoneFromPc: "Аз компютер: skmate.uz/add, код ва калид",
   pasteLink: "Гузоштани пайванди нусхашуда",
   pasteNone: "Дар буфери мубодила пайванд нест",

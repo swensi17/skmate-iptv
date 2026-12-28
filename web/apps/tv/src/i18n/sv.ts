@@ -58,6 +58,8 @@ export const sv: Record<keyof typeof en, string> = {
   phoneGetting: "Hämtar koden…",
   phoneNoLink: "TV:n kunde inte nå kodservern. Kontrollera internet och försök igen. Du kan också skriva länken här: ”{add}”. Det är lättare att skriva från telefonen, i LG ThinQ eller SmartThings.",
   phoneNoServer: "Kodservern går inte att nå från ditt nätverk. TV:n fortsätter försöka. Du kan också skriva länken här: ”{add}”. Det är lättare att skriva från telefonen, i LG ThinQ eller SmartThings.",
+  phoneNoPage: "Öppnas inte sidan? Tryck på ”{button}”",
+  phoneNeedPackage: "Installera det här paketet en gång för QR via hemnätverket: {file}",
   phoneFromPc: "Från en dator: skmate.uz/add, koden och nyckeln",
   pasteLink: "Klistra in den kopierade länken",
   pasteNone: "Det finns ingen länk i urklipp",
