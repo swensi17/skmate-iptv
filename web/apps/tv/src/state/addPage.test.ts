@@ -22,7 +22,7 @@ function page(search: string, hash: string, answer: (url: string) => number | "s
     return r === "silent" ? new Promise(() => undefined) : r === "refused" ? Promise.reject(new TypeError("net")) : Promise.resolve({ status: r });
   };
   let done = false;
-  const document = { getElementById: el, querySelectorAll: () => [], documentElement: {}, body: { classList: { add: () => { done = true; }, remove: () => undefined } } };
+  const document = { getElementById: el, querySelector: () => ({ addEventListener: () => undefined }), querySelectorAll: () => [], documentElement: {}, body: { classList: { add: () => { done = true; }, remove: () => undefined } } };
   const window = { crypto: globalThis.crypto, TextEncoder };
   new Function("window", "document", "navigator", "location", "fetch", "matchMedia", script)(window, document, { language: "ru", onLine: true }, { search, hash }, fetch, () => ({ matches: true }));
   el("server").value = "http://srv.tv:8080"; el("user").value = "u"; el("pass").value = "p";

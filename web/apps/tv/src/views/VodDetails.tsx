@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { canResume, isWatched, seasonsOf, type Episode, type Movie, type Show } from "@skmate/core";
-import { focusFirst, useReturnFocus } from "@skmate/ui";
+import { focusFirst, Icon, useLayout, useReturnFocus } from "@skmate/ui";
 import { t } from "../i18n";
 import type { VodSource } from "../state/library";
 import type { Progress } from "../state/progress";
@@ -44,6 +44,7 @@ export function VodDetails(p: {
     );
     return () => { live = false; };
   }, [p.item.id, round]);
+  const { compact } = useLayout();
   const root = useReturnFocus();
   useEffect(() => { focusFirst(document, "vd-play"); }, [p.item.id, episodes === null, failed]);
 
@@ -64,6 +65,7 @@ export function VodDetails(p: {
   return (
     <div class="scrim" data-modal ref={root} onClick={p.onClose}>
       <div class="dialog vod-details" role="dialog" aria-label={p.item.name} onClick={(e) => e.stopPropagation()}>
+        {compact ? <button type="button" class="vd-x" aria-label={t("sa_settings_close")} onClick={p.onClose}><Icon name="close" size={22} /></button> : null}
         <div class="vd-poster"><Poster src={p.item.poster} name={p.item.name} /></div>
         <div class="vd-body">
           <div class="vd-title">{p.item.name}</div>

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { decideLayout, initialInput, installLayout, orientOf, sizeOf, type LayoutEnv } from "./layout";
+import { decideLayout, initialInput, installLayout, keyboardRoom, orientOf, sizeOf, type LayoutEnv } from "./layout";
 import { fitStage } from "./stage";
 
 const env = (o: Partial<LayoutEnv> = {}): LayoutEnv => ({ ua: "Mozilla/5.0 (Windows NT 10.0) Chrome/120", search: "", width: 1920, height: 1080, coarse: false, fine: true, capacitor: false, ...o });
@@ -21,7 +21,7 @@ describe("decideLayout", () => {
     expect(decideLayout(env({ width: 412, height: 915, coarse: true, fine: false }))).toBe("compact");
   });
   it("Media Station X is a television, however small its WebView is", () => {
-    expect(decideLayout(env({ search: "?msx=1", width: 960, height: 540, coarse: true, fine: false }))).toBe("tv");
+    expect(decideLayout(env({ msx: true, width: 960, height: 540, coarse: true, fine: false }))).toBe("tv");
     expect(decideLayout(env({ msx: true, width: 960, height: 540, fine: false }))).toBe("tv");
   });
   it("a window with no pointer information and a big side is the TV layout", () => {
@@ -86,5 +86,17 @@ describe("installLayout", () => {
     expect(attrs["data-size"]).toBe("phone");
     stop();
     vi.useRealTimers();
+  });
+});
+
+describe("keyboardRoom", () => {
+  it("sees a keyboard only while a field is typed into", () => {
+    expect(keyboardRoom(false, 800, 450, 450)).toBeNull();
+    expect(keyboardRoom(true, 800, 800, 800)).toBeNull();
+    expect(keyboardRoom(true, 800, 744, 744)).toBeNull(); // the address bar came back
+  });
+  it("tells a page that became shorter (Android) from one the keyboard lies over (iPhone)", () => {
+    expect(keyboardRoom(true, 800, 450, 450)).toEqual({ over: false });
+    expect(keyboardRoom(true, 664, 664, 330)).toEqual({ over: true });
   });
 });

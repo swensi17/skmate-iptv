@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "preact/hooks";
-import { focusFirst, Popup, PopupButton } from "@skmate/ui";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { focusFirst, isCompact, Popup, PopupButton } from "@skmate/ui";
 import { t } from "../i18n";
 import { keepVisible } from "./keepVisible";
 import "./pin.css";
@@ -48,6 +48,7 @@ export function PinDialog(props: {
   const input = useRef<HTMLInputElement>(null);
   useState(() => { const on = document.activeElement as HTMLElement | null; if (on && on !== document.body && !inPin(on)) before = on; return 0; });
   useEffect(() => () => { setTimeout(giveBack, 50); }, []);
+  useLayoutEffect(() => { if (isCompact()) input.current?.focus(); }, []); // inside the tap: an iPhone brings its keyboard up only then
   useEffect(() => { input.current?.focus(); }, []);
 
   const submit = () => {

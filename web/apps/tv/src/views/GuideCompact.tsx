@@ -144,16 +144,17 @@ function Day(p: Props & { channel: Channel; rows: readonly Channel[]; onBack: ()
   useEffect(() => { data.need(day, end); }, [day, data]);
   const items = useMemo(() => archiveLines(c, all, day, end, now, (a, b) => data.loaded(a, b), recorded), [c.id, all, day, end, now, data, recorded]);
   const list = useRef<HTMLDivElement>(null);
-  // Today opens on what is on now; another day at its start.
+  // Today opens on what is on now; another day at its start. The day comes in parts: placed again until a finger moves it.
+  const placed = useRef<number | null>(null);
   useEffect(() => {
     const el = list.current;
-    if (!el) return;
+    if (!el || placed.current === day) return;
     const onAir = el.querySelector<HTMLElement>(".gc-item.on");
     el.scrollTop = onAir ? Math.max(0, onAir.offsetTop - el.offsetTop - 56) : 0;
     const box = days.current;
     const chip = box?.querySelector<HTMLElement>(".gc-day.on");
     if (box && chip) box.scrollLeft = Math.max(0, chip.offsetLeft - (box.clientWidth - chip.offsetWidth) / 2);
-  }, [day, items.length > 0]);
+  }, [day, items.length]);
 
   const play = (x: Programme) => {
     if (x.start > Date.now()) p.onUpcoming(c, x, p.rows);
@@ -173,7 +174,7 @@ function Day(p: Props & { channel: Channel; rows: readonly Channel[]; onBack: ()
           <button key={d} class={`st-focusable gc-day${d === day ? " on" : ""}`} data-focus={`gc-day-${d}`} aria-pressed={d === day} onClick={() => setDay(d)}>{dayName(d)}</button>
         ))}
       </div>
-      <div class="gc-list" ref={list}>
+      <div class="gc-list" ref={list} onTouchStart={() => { placed.current = day; }} onWheel={() => { placed.current = day; }}>
         {items.length === 0 ? <div class="gc-none">{t("gssNoProgramme")}</div> : null}
         {items.map((x) => {
           const on = x.start <= now && now < x.stop;

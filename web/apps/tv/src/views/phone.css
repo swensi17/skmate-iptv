@@ -1,0 +1,114 @@
+/* Phone and tablet in the site's own browser: typing with the device's keyboard, fingers, small screens.
+   Loaded after the screens' own files; every rule stands under data-layout="compact", so a television never sees it. */
+
+/* --- A field that is always a text box (InlineField, TouchField) --- */
+html:root[data-layout="compact"] .in-field.touch { display: flex; align-items: center; cursor: text; background: rgba(var(--st-ink-rgb), 0.05); color: var(--st-text); }
+html:root[data-layout="compact"] .in-field.touch > .sw-row-body { flex: 1 1 0%; min-width: 0; }
+html:root[data-layout="compact"] .in-field.touch .sw-row-title { font-size: 14px; font-weight: 600; color: var(--st-muted); }
+html:root[data-layout="compact"] .in-field.touch .in-field-input { height: 32px; margin: 0; font-size: 17px; color: var(--st-text); -webkit-text-fill-color: currentColor; border-radius: 0; }
+html:root[data-layout="compact"] .in-field.touch .in-field-input::placeholder { color: var(--st-muted); opacity: 0.8; -webkit-text-fill-color: currentColor; }
+html:root[data-layout="compact"] .in-field.touch:focus-within { background: rgba(var(--st-ink-rgb), 0.09); box-shadow: inset 0 0 0 2px var(--st-blue); }
+html:root[data-layout="compact"] .in-eye { flex: none; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin: 0 -8px 0 4px; padding: 0; border: 0; background: none; color: var(--st-muted); cursor: pointer; }
+html:root[data-layout="compact"] .in-clear { width: 44px; height: 44px; }
+
+/* --- The keyboard is up --- */
+/* Little is left of the screen: what is pinned to its foot scrolls with the page, the tab bar steps aside. */
+@media (max-height: 520px) {
+  html:root[data-layout="compact"][data-kb] .sw-buttons, html:root[data-layout="compact"][data-kb] .src-foot, html:root[data-layout="compact"][data-kb] .pe-actions { position: static; }
+}
+html:root[data-layout="compact"][data-kb="over"] .sw-buttons, html:root[data-layout="compact"][data-kb="over"] .src-foot, html:root[data-layout="compact"][data-kb="over"] .pe-actions { position: static; }
+html:root[data-layout="compact"][data-orient="portrait"][data-kb] nav.tb-rail { display: none; }
+html:root[data-layout="compact"][data-orient="portrait"][data-kb] main.content { bottom: 0; }
+
+/* --- Fingers: a small chip keeps its look, the place it is pressed at is 44 px high --- */
+html:root[data-layout="compact"] :is(.home-chip, .sr-tag, .sp-tab, .gc-day, .vd-seasons .filter) { position: relative; }
+html:root[data-layout="compact"] :is(.home-chip, .sr-tag, .sp-tab, .gc-day, .vd-seasons .filter)::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; margin-top: -22px; background: none; box-shadow: none; }
+html:root[data-layout="compact"] .set-nav { width: 44px; height: 44px; border-radius: 22px; }
+html:root[data-layout="compact"] .st-sheet .st-sheet-head > .st-sheet-tools:has(.set-nav.back) { margin: 0 8px 0 -20px; }
+html:root[data-layout="compact"] .screen.vod .vod-tools .vod-sort { height: 44px; }
+
+/* --- The bottom bar: seven places on a narrow phone, every name whole --- */
+html:root[data-layout="compact"][data-size="phone"][data-orient="portrait"] button.tb-rail-item { min-width: 0; padding: 6px 0 4px; }
+html:root[data-layout="compact"][data-size="phone"][data-orient="portrait"] .tb-rail-label { font-size: 11px; letter-spacing: -0.03em; }
+/* 320 px: only the open place is named, the rest are their icons. */
+@media (max-width: 359px) {
+  html:root[data-layout="compact"][data-size="phone"][data-orient="portrait"] button.tb-rail-item:not(.active) .tb-rail-label { display: none; }
+  html:root[data-layout="compact"][data-size="phone"][data-orient="portrait"] button.tb-rail-item { justify-content: center; }
+  html:root[data-layout="compact"][data-size="phone"][data-orient="portrait"] button.tb-rail-item.active { flex-grow: 1.5; }
+}
+
+/* --- A channel's menu: its rows end where the panel does --- */
+html:root[data-layout="compact"] .ch-menu .st-menu-list { margin: 0 -12px; }
+
+/* --- The next episode: a card between the screen's sides --- */
+html:root[data-layout="compact"] .ch-next { left: calc(12px + var(--safe-left)); right: calc(12px + var(--safe-right)); width: auto; max-width: 440px; margin-left: auto; padding: 16px; border-radius: var(--r-card); }
+html:root[data-layout="compact"] .ch-next-title { font-size: 18px; }
+html:root[data-layout="compact"] .ch-next-sub { font-size: 15px; }
+html:root[data-layout="compact"] .ch-next-actions { flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+html:root[data-layout="compact"] .ch-next-actions > *, html:root[data-layout="compact"] .ch-next-actions > * + * { flex: 1 1 auto; margin: 0; }
+
+/* --- A film's or a series' card: a cross to close it, the seasons in one swept row --- */
+html:root[data-layout="compact"] .vod-details { position: relative; }
+html:root[data-layout="compact"] .vd-x { position: sticky; top: 0; float: right; z-index: 2; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: var(--st-control-solid); color: var(--st-text); cursor: pointer; }
+html:root[data-layout="compact"] .vd-seasons { flex-wrap: nowrap; overflow-x: auto; padding: 4px 0; touch-action: pan-x; scrollbar-width: none; }
+html:root[data-layout="compact"] .vd-seasons::-webkit-scrollbar { display: none; }
+html:root[data-layout="compact"] .vd-seasons .filter { flex: none; height: 36px; padding: 0 14px; border-radius: 18px; font-size: 15px; }
+html:root[data-layout="compact"] .vod-details .vd-actions .btn[data-focus="vd-play"] { background: var(--st-focus-fill); color: #121212; }
+
+/* --- Settings: the design's two choices and the version in the size of the other rows --- */
+html:root[data-layout="compact"] .st-sheet .set-choice { min-height: 56px; padding: 8px 20px; }
+html:root[data-layout="compact"] .st-sheet .set-choice-label { font-size: 16px; }
+html:root[data-layout="compact"] .st-sheet .set-choice-desc { font-size: 14px; }
+html:root[data-layout="compact"] .st-sheet .set-version-foot { padding: 16px 0 24px; font-size: 14px; font-weight: 600; text-align: center; }
+html:root[data-layout="compact"] .st-sheet .set-tags .st-tag { font-size: 11px; letter-spacing: 0; white-space: nowrap; }
+
+/* --- The note about the chat: the phone opens it itself --- */
+html:root[data-layout="compact"] .tgw { padding: 0 16px; }
+html:root[data-layout="compact"] .tgw-logo > .social-mark { display: block; width: 56px; height: 56px; margin: 0; }
+html:root[data-layout="compact"] .tgw-title { margin-top: 12px; font-size: 20px; }
+html:root[data-layout="compact"] .tgw-body { font-size: 15px; }
+html:root[data-layout="compact"] .tgw-link { display: flex; align-items: center; justify-content: center; align-self: stretch; min-height: 48px; margin: 16px 0 10px; border-radius: var(--st-r-focus); background: var(--st-blue); color: var(--st-on-blue); font-size: 17px; font-weight: 700; text-decoration: none; }
+html:root[data-layout="compact"] .tgw > .st-pbutton { width: 100%; }
+
+/* A tapped row has no light plate under it, so its tick keeps the colour for the ordinary ground. */
+html:root[data-layout="compact"][data-input="touch"] [data-focus]:focus:not(.st-lit) > * { --st-blue: inherit; --st-on-blue: inherit; }
+
+/* --- About and the copy: the cards in the size of the other rows --- */
+html:root[data-layout="compact"] .st-sheet .set-card { padding: 12px 20px; }
+html:root[data-layout="compact"] .st-sheet .set-card-title { font-size: 17px; }
+html:root[data-layout="compact"] .st-sheet .set-card-label, html:root[data-layout="compact"] .st-sheet .set-card-body { margin-top: 2px; font-size: 14px; white-space: normal; }
+html:root[data-layout="compact"] .st-sheet .set-thanks-title { font-size: 20px; }
+html:root[data-layout="compact"] .st-sheet .set-thanks-body, html:root[data-layout="compact"] .st-sheet .set-disclaimer { font-size: 15px; }
+html:root[data-layout="compact"] .st-sheet .st-step-value { font-size: 14px; }
+html:root[data-layout="compact"] .in-field.touch .in-clear { margin-right: -12px; }
+
+/* --- Settings' own windows --- */
+/* The arrows that move a line stand beside its words, not over them. */
+html:root[data-layout="compact"] .set-editor .set-trow > .set-choice { padding-right: 116px; }
+html:root[data-layout="compact"] .set-tarrow { margin-top: -22px; width: 44px; height: 44px; }
+html:root[data-layout="compact"] .set-tarrow.d { right: 16px; }
+html:root[data-layout="compact"] .set-tarrow.u { right: 64px; }
+html:root[data-layout="compact"][data-input="touch"] .set-trow:not(.grab) .set-choice:focus ~ .set-tarrow { color: var(--st-muted); }
+html:root[data-layout="compact"] .set-choice .set-rec { margin-left: 10px; padding: 4px 8px; font-size: 11px; }
+/* The names of the colours are single long words. */
+html:root[data-layout="compact"] .cw-cell { padding: 8px 1px; }
+html:root[data-layout="compact"] .cw-label { font-size: 11px; letter-spacing: -0.03em; overflow-wrap: normal; word-break: normal; hyphens: none; }
+@media (max-width: 359px) { html:root[data-layout="compact"] .cw-cell, html:root[data-layout="compact"] .cw-cell:nth-child(5n) { width: 32%; } }
+/* The same in the menus: the first line has the focus without its light plate. */
+html:root[data-layout="compact"][data-input="touch"] .st-menu-item:focus > .st-check { color: var(--st-blue); }
+html:root[data-layout="compact"][data-input="touch"] .home-menu .st-menu-item:focus > .st-icon, html:root[data-layout="compact"][data-input="touch"] .home-menu .st-menu-item:focus > svg:not(.st-check) { color: var(--st-muted); }
+html:root[data-layout="compact"] .gc-list-view { min-height: 44px; }
+/* The note about leaving: one line where it fits. */
+html:root[data-layout="compact"] .toast.home-exit-toast { width: max-content; max-width: calc(100% - 32px); text-align: center; }
+/* Posters: the last, shorter row keeps the width of the others. */
+html:root[data-layout="compact"] .screen.vod .poster-row .poster { max-width: calc(var(--poster-h) / 1.5 + 1px); }
+/* A window's list of actions: as wide as the window and in the size of its other words. */
+html:root[data-layout="compact"] .st-popup .st-option { width: calc(100% + 8px); min-height: 56px; margin: 0 -4px; padding: 8px 20px; }
+html:root[data-layout="compact"] .st-popup .st-option-title { font-size: 17px; white-space: normal; }
+html:root[data-layout="compact"] .st-popup .st-option-sub, html:root[data-layout="compact"] .st-popup .st-option-value { font-size: 14px; white-space: normal; }
+html:root[data-layout="compact"] .st-popup .st-option-lead { margin-right: 14px; }
+html:root[data-layout="compact"] .st-popup .st-option-lead > svg { width: 26px; height: 26px; }
+/* What a playlist holds, in the window that edits it: a row like the fields above it. */
+html:root[data-layout="compact"] .pe-dialog button.entry-row { display: flex; align-items: center; width: 100%; min-height: 64px; margin-top: 8px; padding: 8px 16px; border: 0; background: rgba(var(--st-ink-rgb), 0.05); color: var(--st-text); text-align: left; }
+html:root[data-layout="compact"] .pe-dialog button.entry-row .st-setting-title { font-size: 16px; }
+html:root[data-layout="compact"] .pe-dialog button.entry-row .st-setting-line { font-size: 14px; }

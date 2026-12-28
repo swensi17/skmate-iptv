@@ -1,7 +1,7 @@
 import { createPortal } from "@skmate/ui";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { isAdultCategory, isAdultChannel, type Channel } from "@skmate/core";
-import { Drawer, focusFirst, Icon, isBack } from "@skmate/ui";
+import { Drawer, focusFirst, Icon, isBack, isLongPress } from "@skmate/ui";
 import { t } from "../i18n";
 import { ChannelLogo } from "./ChannelLogo";
 import { likeness, normalizeForEpg } from "@skmate/epg";
@@ -51,7 +51,7 @@ function useLayerKeys(root: { current: HTMLElement | null }, onBack: () => void)
       all[at < 0 ? 0 : Math.max(0, Math.min(all.length - 1, at + dir))]?.focus();
     };
     const onUp = (e: KeyboardEvent) => { const box = root.current; if (!box || box.classList.contains("out")) return; if (isEnter(e)) armed = true; e.stopPropagation(); };
-    const onContext = (e: MouseEvent) => { const box = root.current; if (!box || box.classList.contains("out")) return; e.preventDefault(); e.stopPropagation(); back.current(); };
+    const onContext = (e: MouseEvent) => { const box = root.current; if (!box || box.classList.contains("out")) return; e.stopPropagation(); if (isLongPress(e)) return; e.preventDefault(); back.current(); };
     window.addEventListener("keydown", onDown, true);
     window.addEventListener("keyup", onUp, true);
     window.addEventListener("contextmenu", onContext, true);

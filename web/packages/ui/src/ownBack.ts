@@ -1,5 +1,6 @@
 import { useEffect, useRef, type MutableRef } from "preact/hooks";
 import { isBack, typingOwnsBack } from "./dpad";
+import { isLongPress } from "./touch";
 
 /**
  * Back (and a right click) close this dialog only, one step: a dialog opened from inside a sheet must not let the
@@ -25,7 +26,7 @@ export function useOwnBack(root: MutableRef<HTMLElement | null>, onBack: () => v
       handler.current();
     };
     const onContext = (e: MouseEvent) => {
-      if (!top()) return;
+      if (!top() || isLongPress(e)) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       handler.current();

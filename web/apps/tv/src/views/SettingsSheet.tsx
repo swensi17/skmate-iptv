@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useContext } from "preact/hooks";
-import { keepRowsWhole, Drawer, focusFirst, Icon, isBack, useLayout, useOwnBack, typingOwnsBack } from "@skmate/ui";
+import { keepRowsWhole, Drawer, focusFirst, Icon, isBack, isLongPress, useLayout, useOwnBack, typingOwnsBack } from "@skmate/ui";
 import type { GuideData, SourceOutcome } from "@skmate/epg";
 import type { Channel, PlaylistKind } from "@skmate/core";
 import { t, type Key } from "../i18n";
@@ -205,7 +205,7 @@ export function SettingsSheet(p: Props) {
       step.current();
     };
     const onContext = (e: MouseEvent) => {
-      if (!mineOnTop()) return;
+      if (!mineOnTop() || isLongPress(e)) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       step.current();
@@ -347,10 +347,10 @@ export function SettingsSheet(p: Props) {
   const editorRow = editor ? rows[editor] : undefined;
   // A phone has no Back key of its own on the screen: the head carries it (a close cross on the first page).
   const { compact } = useLayout();
-  // The first page keeps its close cross; the pages inside have no arrow beside the title (Back does the work).
-  const navButton = compact && !page ? (
+  // An iPhone has no Back at all: the pages inside carry an arrow before the title.
+  const navButton = compact ? (
     <button class={`set-nav${page ? " back" : ""}`} data-focus="set-nav" aria-label={page ? t("wizBack") : t("sa_settings_close")}
-      onClick={() => (page ? p.onBack() : p.onClose())}>
+      onClick={() => step.current()}>
       <Icon name={page ? "chevron" : "close"} size={22} />
     </button>
   ) : null;
@@ -373,11 +373,12 @@ export function SettingsSheet(p: Props) {
           // 2.5.8: How to use has no title of its own: the questions start at once.
           title={page === "help" && !sub && !over && !compact ? undefined : title}
           className={page && !sub ? `set-page-${page}` : undefined}
-          tools={compact && !page ? navButton : page === "about" && !sub && !over ? <span class="set-version">{__APP_VERSION__.split("-")[0]}</span> : undefined}
+          tools={compact ? navButton : page === "about" && !sub && !over ? <span class="set-version">{__APP_VERSION__.split("-")[0]}</span> : undefined}
         >
           <div class="set-body-wrap">
             <div class={`st-sheet-body${page === "about" ? " flush" : ""}`} ref={body} onFocusIn={onFocusIn as never}>
               {page ? pageBody(page) : list}
+              {compact && page === "about" && !sub ? <div class="set-version set-version-foot">{__APP_VERSION__.split("-")[0]}</div> : null}
             </div>
             <div class="set-slot" ref={setSlot as never} />
             {editorRow?.editor ? <EditorLayer title={editorRow.title}>{editorRow.editor()}</EditorLayer> : null}
