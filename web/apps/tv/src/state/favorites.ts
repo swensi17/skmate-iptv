@@ -21,11 +21,12 @@ export const isFavorite = (favs: ReadonlySet<string>, c: Channel): boolean => fa
  * - a key whose stream moved (the provider gave the channel another stream id) goes to the one channel of that name;
  * - older keys (2.6.1 by the tvg-id alone, 2.6.2 by the tvg-id and the name) go to the first channel they stood for;
  * - a key that leads to no channel (another playlist's) is kept as it is; never one key to several channels.
- * Null when nothing changed.
+ * Null when nothing changed. [moved] takes the old address of each channel that moved and its new one: the viewer's
+ * order of the favourites is kept by address and follows them (#5957).
  */
 const hostOf = (url: string): string => { try { return new URL(url).host; } catch { return ""; } };
 
-export function migrateFavorites(favs: ReadonlySet<string>, channels: readonly Channel[]): Set<string> | null {
+export function migrateFavorites(favs: ReadonlySet<string>, channels: readonly Channel[], moved?: Map<string, string>): Set<string> | null {
   if (channels.length === 0 || favs.size === 0) return null;
   const keys = new Set(channels.map(favKey));
   // Every favourite found as it is (the usual start): nothing to move, no lookups to build.
@@ -48,8 +49,10 @@ export function migrateFavorites(favs: ReadonlySet<string>, channels: readonly C
   for (const k of favs) {
     if (keys.has(k)) { next.add(k); continue; }
     let to: Channel | undefined;
+    let was = "";
     if (k.startsWith("f3|")) {
       const cut = k.indexOf("|", 3) >= 0 ? k.lastIndexOf("|http") : -1;
+      was = k.slice((cut > 3 ? cut : k.lastIndexOf("|")) + 1);
       const name = cut > 3 ? k.slice(3, cut) : k.slice(3, k.lastIndexOf("|"));
       const host = hostOf(k.slice((cut > 3 ? cut : k.lastIndexOf("|")) + 1));
       // Only within the same provider: another playlist's favourite stays where it is.
@@ -69,7 +72,7 @@ export function migrateFavorites(favs: ReadonlySet<string>, channels: readonly C
         if (c) to = c;
       }
     }
-    if (to) { next.add(favKey(to)); changed = true; } else next.add(k);
+    if (to) { next.add(favKey(to)); changed = true; if (was && to.url && was !== to.url) moved?.set(was, to.url); } else next.add(k);
   }
   return changed ? next : null;
 }

@@ -12,6 +12,7 @@ import type { Programme } from "@skmate/epg";
 import { isCompact, Icon, installDpad, isBack, pagingDirection, Presence, setHaptics, useLayout, watchFrames, type IconName } from "@skmate/ui";
 import { applyLanguage, loadLanguage, t, type Key } from "./i18n";
 import skLogo from "./assets/skmate-sk.png";
+import { FAV_ORDER, followOrder, loadChannelOrder, saveChannelOrder } from "./state/channelOrder";
 import { channelKey, favKey, loadFavorites, migrateFavorites, saveFavorites, toggle } from "./state/favorites";
 import { applyAll, DEFAULTS, liveSettingsFor, load, save, type Settings } from "./state/settings";
 import { GuideContext } from "./state/GuideContext";
@@ -271,7 +272,16 @@ export function App() {
   useEffect(() => { saveFavorites(favorites); }, [favorites]);
   // Favourites saved by the tvg-id alone move to the channel they stood for (2.6.2), once the playlist is in.
   // Once the whole list is in (not again for each part of it shown while a stored copy is read).
-  useEffect(() => { if (!pl.loaded) return; const next = migrateFavorites(favorites, pl.channels); if (next) setFavorites(next); }, [pl.channels, pl.loaded]);
+  useEffect(() => { 
+    if (!pl.loaded) return;
+    const moved = new Map<string, string>();
+    const next = migrateFavorites(favorites, pl.channels, moved);
+    if (!next) return;
+    // Their order goes with them, before the screens read it again.
+    const order = loadChannelOrder(), favs = followOrder(order[FAV_ORDER], moved);
+    if (favs && favs !== order[FAV_ORDER]) saveChannelOrder({ ...order, [FAV_ORDER]: [...favs] });
+    setFavorites(next);
+  }, [pl.channels, pl.loaded]);
   // ◀ with nothing further left on the screen opens the side menu, however the screen was entered (OwnTVShell.kt: the
   // content box's onKeyEvent calls focusRail when moveFocus(Left) fails). Seen after every other handler had its turn:
   // one that took the key stops it, and the D-pad that found a place moved the focus.
