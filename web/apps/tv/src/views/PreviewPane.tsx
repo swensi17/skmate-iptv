@@ -127,7 +127,8 @@ export function PreviewPane(p: {
     cameOver.current = null;
     setRested(null);
     if (!channel) return;
-    if (TV_REST_MS === 0) { setRested(channel.url); return; }
+    // The viewer put this channel here with OK: nothing to wait out. A run of presses is held back where it is opened (zapSettle).
+    if (TV_REST_MS === 0 || p.pinned) { setRested(channel.url); return; }
     const id = setTimeout(() => setRested(channel.url), TV_REST_MS);
     return () => clearTimeout(id);
   }, [channel?.url, away]);

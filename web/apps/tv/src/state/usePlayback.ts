@@ -457,7 +457,7 @@ export function usePlayback(
 
     const source = { url: twin ?? source0.url, ...(headers ? { headers } : {}), ...(o.live === false ? { fromStart: true } : {}) };
     const sinceLast = Date.now() - lastTuneAt;
-    lastTuneAt = Date.now();
+    if (!over) lastTuneAt = Date.now(); // nothing is opened: the next channel need not wait for it
     const settle = zapSettle(sinceLast, detectPlatform() === "tizen");
     /** [e] plays: just opened, or come over from the screen before. */
     const plays = (e: PlayerEngine) => {
