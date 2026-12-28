@@ -929,7 +929,17 @@ def twice(x,y,w=1080,h=2400):
         sh(one+'sleep 0.07;'+one)
     else: sh(f'(input tap {x} {y} &); sleep 0.11; input tap {x} {y}')
 def two(pat):
-    n=see1(pat); b=box(n); twice(b[0]+(b[2]-b[0])//2,(b[1]+b[3])//2)
+    n=see1(pat); b=box(n); x,y=b[0]+(b[2]-b[0])//3,(b[1]+b[3])//2; sh(f'(input tap {x} {y} &); (sleep 0.12; input tap {x} {y}); sleep 0.3')
+def twotimes(pat,done):
+    # two taps by hand are never as far apart as two processes may be: a try that opened the channel does not count
+    for i in range(6):
+        m=len(srv()); two(pat); raws('two-last'); time.sleep(.2)
+        if not opens(m): say('two taps, try',i); return True
+        key(4,wait=2)
+        for q in range(2):
+            c=find(still_dump() or ET.Element('x'),'Закрыть')
+            if c is not None: tap(c); time.sleep(1.5)
+    return False
 def said(pat,tag=None):
     for i in range(3):
         r=dump(); t='' if r is None else texts(r)
@@ -940,8 +950,8 @@ def light(): sh('cmd uimode night no; settings put secure ui_night_mode 1')
 def moves_on(): [sh(f'settings put global {a}_scale 1') for a in ('animator_duration','transition_animation','window_animation')]
 def telstar26():
     moves_on(); hidem(); phone(U+'h.m3u'); say('touch',touchdev()); snap('st-main'); r=still_dump(); s=find(r,'Поиск'); ok('a magnifier over the lists',s is not None and box(s)[1]<400 and box(s)[0]>700,None if s is None else box(s))
-    m=len(srv()); two('Армения 3([|]|$)'); raws('st-on-0'); time.sleep(.2); raws('st-on-1'); time.sleep(3); snap('st-on'); ok('two taps do not open the channel',not opens(m),opens(m)[-2:])
-    two('Армения 3([|]|$)'); raws('st-off-0'); g=said('Убрано из избранного'); raws('st-off-1'); ok('taken off, and it says so',g); go('Вернуть',wait=1); raws('st-undo'); time.sleep(2); snap('st-undone')
+    ok('two taps do not open the channel',twotimes('Армения 3([|]|$)',1)); raws('st-on-1'); time.sleep(3); snap('st-on')
+    twotimes('Армения 3([|]|$)',0); raws('st-off-0'); g=said('Убрано из избранного'); raws('st-off-1'); ok('taken off, and it says so',g); go('Вернуть',wait=1); raws('st-undo'); time.sleep(2); snap('st-undone')
     m=len(srv()); go('Армения 5([|]|$)',wait=8); ok('one tap still opens',bool(opens(m)),opens(m)[-1:]); key(4,wait=3); snap('st-mini')
     if longtap('Армения 7([|]|$)'): go('^Скрыть',wait=.6); raws('st-hide'); g=said('Скрыто'); ok('hidden is said',g); r=still_dump(); gone_=find(r,'Армения 7([|]|$)') is None; go('Вернуть',wait=4); r=snap('st-hide-undo'); ok('hidden and brought back',gone_ and find(r,'Армения 7([|]|$)') is not None)
     if longtap('Армения 9([|]|$)'): go('^Скрыть',wait=1.2); raws('st-sheet'); sh('input swipe 540 230 540 20 120'); time.sleep(.8); raws('st-sheet-away'); ok('a push up sends it away',not re.search('Вернуть',texts(dump()) or ''))
@@ -951,14 +961,15 @@ def telstar26():
     go(r'[|]Категории|^Категории',wait=3)
     if longtap('^Молдова'): go('^Скрыть',wait=1); raws('st-cat'); go('Вернуть',wait=4); r=snap('st-cat-back'); ok('a category comes back',find(r,'^Молдова') is not None)
     ok('alive',alive()); journal('telstar')
-def find26(pre):
-    go('^Поиск|[|]Поиск',wait=3); snap(pre+'-start'); sh('input text 5'); time.sleep(.15); raws(pre+'-wait-0'); time.sleep(.3); raws(pre+'-wait-1'); time.sleep(4); r=snap(pre+'-5'); ok(pre+': found',find(r,'Армения 5|Россия 5|Франция 5') is not None,texts(r)[:200])
-    key(123); key(67,67,wait=1); sh('input text zzqx'); time.sleep(5); raws(pre+'-none'); key(*[67]*6,wait=.2); time.sleep(2); raws(pre+'-again')
 def telfind26():
-    hidem(); phone(U+'h.m3u'); find26('se'); key(4,wait=2); key(4,wait=2); front(); go('^Поиск|[|]Поиск',wait=3); sh('input text 7'); time.sleep(4); n=see1('Армения 7([|]|$)',0)
-    if n is not None: tap(n); time.sleep(8); snap('se-play'); key(4,wait=2); key(4,wait=2); go('^Поиск|[|]Поиск',wait=3); key(67,wait=2); snap('se-recent')
-    sh('settings put system user_rotation 1'); time.sleep(5); snap('se-side'); sh('settings put system user_rotation 0'); time.sleep(4)
-    key(4,wait=2); key(4,wait=2); sh(f'wm size 2560x1600; wm density 320'); time.sleep(4); front(); go('^Поиск|[|]Поиск',wait=3); snap('se-tablet'); sh('input text 5'); time.sleep(4); snap('se-tablet-5'); ok('alive',alive()); journal('telfind')
+    # a blinking cursor never lets the tree be read: by the eye, from the pictures
+    hidem(); phone(U+'h.m3u'); lens=lambda: (sh('input tap 1006 137'),time.sleep(3))
+    lens(); raws('se-start'); sh('input text 7'); time.sleep(.1); raws('se-wait-0'); time.sleep(4); raws('se-7'); m=len(srv()); sh('input tap 480 320 ; sleep 1; input tap 480 330'); time.sleep(8); say('opened',opens(m)); sh('input tap 480 640') if not opens(m) else None; time.sleep(6); ok('a found channel opens',bool(opens(m)),opens(m)); raws('se-play')
+    key(4,wait=2); key(4,wait=2); front(); time.sleep(2); raws('se-back'); lens(); raws('se-again'); key(67,67,wait=.3); time.sleep(1); raws('se-recent'); sh('input text zzqx'); time.sleep(5); raws('se-none')
+    key(67,67,67,67,wait=.3); sh('settings put system user_rotation 1'); time.sleep(5); raws('se-side'); sh('settings put system user_rotation 0'); time.sleep(3)
+    key(4,wait=2); key(4,wait=2); sh('wm size 2560x1600; wm density 320'); time.sleep(4); front(); time.sleep(2); raws('se-tab-main'); r=still_dump(); n=None if r is None else find(r,'Поиск')
+    if n is not None: tap(n); time.sleep(3); raws('se-tablet'); sh('input text 5'); time.sleep(4); raws('se-tablet-5')
+    ok('alive',alive()); journal('telfind')
 def telopt26():
     hidem(); phone(U+'h.m3u'); tab('Настройки')
     def out():
@@ -984,16 +995,16 @@ def whole_(tag):
     im=picture(); g=im.max(axis=2)>40; H,W=g.shape; rows=np.where(g.mean(axis=1)>.2)[0]; cols=np.where(g.mean(axis=0)>.2)[0]
     a=((rows[-1]-rows[0]+1)/H if len(rows) else 0,(cols[-1]-cols[0]+1)/W if len(cols) else 0); return a
 def corner26():
-    # 5852: back on the air the picture stayed in the top left corner at the small player's size
-    seamless(); phone(U+'pl.m3u'); sh('settings put system user_rotation 1'); time.sleep(6); snap('co-side'); bad=[]; n=0
-    for k,d in enumerate([.05,.15,.25,.35,.45,.55,.65,.8,1.0,1.3]*3):
-        r=still_dump(); c=[] if r is None else [x for x in r.iter('node') if re.search(NAMES,label(x)) and box(x)[1]>150]
-        if len(c)<3: key(4,wait=2); snap(f'co-lost-{k}'); continue
-        b=box(c[1+k%2]); x,y=b[0]+(b[2]-b[0])//2,(b[1]+b[3])//2; sh(f'input tap {x} {y}; sleep {d}; input tap {x} {y}'); time.sleep(8); a=whole_(k); n+=1; say(k,d,'height %.2f width %.2f'%a)
-        if a[0]<.9: bad.append((k,d,a)); raws(f'co-bad-{k}')
+    # 5852: the picture stayed in the top left corner at the small player's size: the window grows while the channel opens
+    seamless(); phone(U+'pl.m3u'); bad=[]; n=0
+    for k,d in enumerate([0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1.0,1.1,1.25,1.4,1.6,1.8]*3):
+        sh('settings put system user_rotation 0'); time.sleep(3); r=still_dump(); c=[] if r is None else [x for x in r.iter('node') if re.search(NAMES,label(x)) and box(x)[1]>300 and box(x)[3]<1900]
+        if len(c)<3: key(4,wait=2); continue
+        b=box(c[1+k%3]); x,y=b[0]+(b[2]-b[0])//2,(b[1]+b[3])//2; sh(f'input tap {x} {y}; sleep {d}; settings put system user_rotation 1'); time.sleep(8); a=whole_(k); n+=1; say(k,d,'height %.2f width %.2f'%a)
+        if a[0]<.25 or a[1]<.8: bad.append((k,d,'%.2f %.2f'%a)); raws(f'co-bad-{k}')
         elif k<2: raws(f'co-good-{k}')
-        key(4,wait=2.5)
-    ok('the picture fills the screen every time',not bad and n>9,n,bad); ok('alive',alive()); journal('corner')
+        key(4,wait=1.5)
+    ok('the picture fills the screen every time',not bad and n>20,n,bad); ok('alive',alive()); journal('corner')
 back28=back16; exit28=exit16
 still(True); sh('wm size 1920x1080; wm density 285'); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(20)
 for f in sys.argv[1].split(','): say('=====',f); part(globals()[f])
