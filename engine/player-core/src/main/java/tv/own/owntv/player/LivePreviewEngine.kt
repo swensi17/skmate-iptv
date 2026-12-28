@@ -867,6 +867,10 @@ class LivePreviewEngine(
         override fun onExoTracks() { if (onExo) readTracks() }
         override fun onExoEnded() { if (onExo) ended() }
 
+        override fun onExoMoved(fromMs: Long, toMs: Long) {
+            if (onExo && fromStart && heldPositionMs == null && PausedArchiveClock.toStart(fromMs, toMs)) backTo(fromMs)
+        }
+
         override fun onExoError(why: String, network: Boolean) {
             if (!onExo) return
             LiveDiagnosticsLog.event("system player error: $why")
@@ -1065,10 +1069,14 @@ class LivePreviewEngine(
     /** The archive began anew after a pause (see [PausedArchiveClock]): it is opened again where it was paused. */
     private fun startedOver(to: Long): Boolean {
         if (!fromStart || !pausedArchive.startedOver(from = vlcPositionMs, to = to)) return false
-        val left = vlcPositionMs
+        return backTo(vlcPositionMs)
+    }
+
+    /** The recording itself is whole there, so the moment is asked for as it is, not taken for a hole to step over. */
+    private fun backTo(left: Long): Boolean {
         heldPositionMs = left
-        if (resumeAtMoment?.invoke(true) != true) { heldPositionMs = null; return false }
-        LiveDiagnosticsLog.event("the archive started over after a pause, back to ${left / MS_PER_SEC}s")
+        if (resumeAtMoment?.invoke(false) != true) { heldPositionMs = null; return false }
+        LiveDiagnosticsLog.event("the archive started over, back to ${left / MS_PER_SEC}s")
         return true
     }
 

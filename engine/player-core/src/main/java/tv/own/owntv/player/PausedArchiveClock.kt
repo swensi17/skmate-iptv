@@ -26,7 +26,7 @@ internal class PausedArchiveClock(private val now: () -> Long) {
 
     /** The stream's clock moved [from] one place [to] another. */
     fun startedOver(from: Long, to: Long): Boolean {
-        val fell = now() < until && from - to > FALL_MS
+        val fell = now() < until && toStart(from, to)
         if (fell) until = 0L
         return fell
     }
@@ -34,5 +34,10 @@ internal class PausedArchiveClock(private val now: () -> Long) {
     companion object {
         const val WATCHED_MS = 180_000L
         const val FALL_MS = 5_000L
+
+        /** A clock that merely steps back somewhere else in the recording is the stream's own affair. */
+        const val START_MS = 15_000L
+
+        fun toStart(from: Long, to: Long): Boolean = to < START_MS && from - to > FALL_MS
     }
 }

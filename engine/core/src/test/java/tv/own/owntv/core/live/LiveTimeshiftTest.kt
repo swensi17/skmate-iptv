@@ -401,6 +401,35 @@ class LiveTimeshiftTest {
         } finally { h.stop() }
     }
 
+    @Test
+    fun `a stop while the archive is on its way moves nothing`() {
+        val h = Harness(coalesceMs = 60)
+        try {
+            h.timeshift.beginAt(channel, 7_200)
+            h.await("the first load") { h.loads.size == 1 && h.timeshift.watchingWallMs.value != null }
+            val start = h.loads[0].first
+            h.playback.positionMs = 1_800_000
+            h.now += 1_800_000
+            assertTrue(h.timeshift.resume(channel, played = true))
+            assertTrue(h.timeshift.resume(channel, played = true)) // the old stream breaks off meanwhile: no hole
+            h.await("the second load") { h.loads.size == 2 }
+            assertEquals(start + 1_800_000, h.loads[1].first)
+        } finally { h.stop() }
+    }
+
+    @Test
+    fun `a stop does not undo the step the viewer has just made`() {
+        val h = Harness(coalesceMs = 60)
+        try {
+            h.timeshift.beginAt(channel, 7_200)
+            h.await("the first load") { h.loads.size == 1 && h.timeshift.watchingWallMs.value != null }
+            h.timeshift.scrub(channel, 600)
+            assertTrue(h.timeshift.resume(channel, played = true))
+            h.await("the second load") { h.loads.size == 2 }
+            assertEquals(h.loads[0].first - 600_000, h.loads[1].first)
+        } finally { h.stop() }
+    }
+
     /** Ten seconds forward inside the same minute opened that minute's start again: forward went back. */
     @Test
     fun `a step forward in an archive that starts on the minute never goes back`() {
