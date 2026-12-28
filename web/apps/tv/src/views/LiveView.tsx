@@ -279,6 +279,10 @@ export function resumePlace(c: Channel): void {
   memory.channel = c.id;
 }
 
+/** How long after the channels come the closed panel of the categories is built, once per start; ◀ builds it at once. */
+const CATS_AFTER_MS = 1500;
+let catsOnce = false;
+
 /** The channels screen came back to "All channels" at this start. */
 export const startsOnAll = (): boolean => memory.group === ALL;
 
@@ -429,6 +433,15 @@ export function LiveView(p: Props) {
   const setSort = (v: Sort) => { try { localStorage.setItem(SORT_KEY, v); } catch { /* this session only */ } setSortState(v); };
   const setQuery = (q: string) => { memory.query = q; memory.channel = null; setQueryState(q); };
   const [catsOpen, setCatsOpen] = useState(false);
+  // The panel's hundreds of rows, unseen until ◀, were built in the frames the first list waited for (#5512).
+  const [catsBuilt, setCatsBuilt] = useState(catsOnce);
+  useEffect(() => {
+    if (catsBuilt || p.channels.length === 0) return;
+    const build = () => { catsOnce = true; setCatsBuilt(true); };
+    if (catsOpen) { build(); return; }
+    const timer = setTimeout(build, CATS_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [catsBuilt, catsOpen, p.channels.length === 0]);
   const [catQuery, setCatQuery] = useState("");
   const [menu, setMenu] = useState<null | "sort" | "more" | Pick>(null);
   // The row under the cursor, kept out of state: a key press must not redraw the whole screen (a weak TV feels each one).
@@ -1083,7 +1096,7 @@ export function LiveView(p: Props) {
               {plSections ? plSections.slice(0, plAt + 1).map(plHead) : null}
               {/* One flat list, no wrapper around a category: Preact puts moved wrappers in the wrong place, and another
                   playlist's line ended up among the open one's groups (#5450). */}
-              {(plSections && plFolded ? [] : catShown).reduce<JSX.Element[]>((out, g) => {
+              {((plSections && plFolded) || !(catsBuilt || catsOpen) ? [] : catShown).reduce<JSX.Element[]>((out, g) => {
                 const meta = catMeta.get(g.key);
                 const i = meta ? meta.at : -1;
                 if (i === firstGroup && catQuery.trim() === "") out.push(<div class="home-cats-head" key="__groups__">{t("homeGroups")}</div>);
