@@ -21,8 +21,8 @@ html:root[data-layout="compact"][data-orient="portrait"][data-kb] nav.tb-rail { 
 html:root[data-layout="compact"][data-orient="portrait"][data-kb] main.content { bottom: 0; }
 
 /* --- Fingers: a small chip keeps its look, the place it is pressed at is 44 px high --- */
-html:root[data-layout="compact"] :is(.home-chip, .sr-tag, .sp-tab, .gc-day, .vd-seasons .filter) { position: relative; }
-html:root[data-layout="compact"] :is(.home-chip, .sr-tag, .sp-tab, .gc-day, .vd-seasons .filter)::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; margin-top: -22px; background: none; box-shadow: none; }
+html:root[data-layout="compact"] :is(.home-chip, .sr-tag, .sp-tab, .gc-day) { position: relative; }
+html:root[data-layout="compact"] :is(.home-chip, .sr-tag, .sp-tab, .gc-day)::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; margin-top: -22px; background: none; box-shadow: none; }
 html:root[data-layout="compact"] .set-nav { width: 44px; height: 44px; border-radius: 22px; }
 html:root[data-layout="compact"] .st-sheet .st-sheet-head > .st-sheet-tools:has(.set-nav.back) { margin: 0 8px 0 -20px; }
 html:root[data-layout="compact"] .screen.vod .vod-tools .vod-sort { height: 44px; }
@@ -48,12 +48,6 @@ html:root[data-layout="compact"] .ch-next-actions { flex-wrap: wrap; gap: 8px; m
 html:root[data-layout="compact"] .ch-next-actions > *, html:root[data-layout="compact"] .ch-next-actions > * + * { flex: 1 1 auto; margin: 0; }
 
 /* --- A film's or a series' card: a cross to close it, the seasons in one swept row --- */
-html:root[data-layout="compact"] .vod-details { position: relative; }
-html:root[data-layout="compact"] .vd-x { position: sticky; top: 0; float: right; z-index: 2; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: var(--st-control-solid); color: var(--st-text); cursor: pointer; }
-html:root[data-layout="compact"] .vd-seasons { flex-wrap: nowrap; overflow-x: auto; padding: 4px 0; touch-action: pan-x; scrollbar-width: none; }
-html:root[data-layout="compact"] .vd-seasons::-webkit-scrollbar { display: none; }
-html:root[data-layout="compact"] .vd-seasons .filter { flex: none; height: 36px; padding: 0 14px; border-radius: 18px; font-size: 15px; }
-html:root[data-layout="compact"] .vod-details .vd-actions .btn[data-focus="vd-play"] { background: var(--st-focus-fill); color: #121212; }
 
 /* --- Settings: the design's two choices and the version in the size of the other rows --- */
 html:root[data-layout="compact"] .st-sheet .set-choice { min-height: 56px; padding: 8px 20px; }

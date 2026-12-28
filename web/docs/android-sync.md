@@ -3,6 +3,10 @@
 последний сверенный коммит android: `fe7b57d2`.
 следующая сверка: `git log fe7b57d2..origin/main` и `CHANGELOG.md` в ветке `main`.
 
+## веб после 2.9.26
+
+- страница фильма и сериала (`VodDetails.tsx`, `film.css`), данные `state/filmFacts.ts`, избранное `state/filmMarks.ts`; на android та же страница делается в ветке `dec28-kartochka`
+
 ## веб после 2.9.25
 
 своё, по чату:

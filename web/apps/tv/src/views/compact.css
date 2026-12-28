@@ -239,18 +239,3 @@ button.gc-item > svg { flex: none; margin-left: 8px; color: var(--st-muted); }
 :root[data-layout="compact"] .vod-state .empty-hint { margin-top: 6px; font-size: var(--fs-body); }
 :root[data-layout="compact"] .vod-empty-mark svg { width: 72px; height: 72px; }
 
-/* The card of a film or a series: one column that scrolls, the poster small over the text. */
-:root[data-layout="compact"] .dialog.vod-details { display: block; width: calc(100% - 24px); max-width: 640px; max-height: calc(100% - 24px); padding: 16px; box-sizing: border-box; border-radius: var(--r-card);
-  overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
-:root[data-layout="compact"] .vod-details .vd-poster .poster-img { width: 110px; height: 165px; margin-bottom: 12px; }
-:root[data-layout="compact"] .vod-details .vd-poster .poster-img.badge { font-size: 32px; }
-:root[data-layout="compact"] .vod-details .vd-body { display: block; max-height: none; }
-:root[data-layout="compact"] .vod-details .vd-body > * + * { margin-top: 12px; }
-:root[data-layout="compact"] .vod-details .vd-title { font-size: var(--fs-head); }
-:root[data-layout="compact"] .vod-details .vd-meta, :root[data-layout="compact"] .vod-details .vd-plot { font-size: var(--fs-body); }
-:root[data-layout="compact"] .vod-details .vd-plot { -webkit-line-clamp: 8; }
-:root[data-layout="compact"] .vod-details .vd-actions .btn { flex: 1 1 auto; min-height: var(--touch-min); height: auto; padding: 8px 14px; font-size: var(--fs-body); }
-:root[data-layout="compact"] .vod-details .vd-body > .vd-episodes { overflow: visible; margin-bottom: 0; }
-:root[data-layout="compact"] .vod-details .vd-episode { height: auto; min-height: var(--touch-min); padding: 6px 10px; font-size: var(--fs-body); }
-:root[data-layout="compact"] .vod-details .vd-episode .grow { overflow-wrap: break-word; }
-:root[data-layout="compact"] .vod-details .vd-ep-bar { width: 64px; }

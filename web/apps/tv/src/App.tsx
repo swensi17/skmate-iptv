@@ -62,7 +62,8 @@ const VodView = lazyView(loadVodView);
 import { vodKindsOf, fromEntries, vodSourceOf } from "./state/library";
 import { useCinema } from "./state/useCinema";
 import { FILMS, isFilmId, joinSources, useFilms } from "./state/films";
-import { continueWatching, loadProgress, migrateStoredProgress, progressKey, saveProgress, type Progress } from "./state/progress";
+import { continueWatching, loadProgress, migrateStoredProgress, progressKey, saveProgress, setWatched, type Progress } from "./state/progress";
+import { isMarked, loadFilmMarks, markedOf, toggleFilmMark } from "./state/filmMarks";
 import { cacheGet } from "./state/fetchPlaylist";
 import { isStalker, loadStore } from "./state/playlists";
 import { markOf, playlistMarks } from "./state/playlistMark";
@@ -590,6 +591,13 @@ export function App() {
     const ids = safeCats && safeCats.of === vodSafe ? safeCats.ids : null;
     return ids ? all.filter((r) => !r.item.category || ids.has(`${r.kind}|${r.item.category}`)) : [];
   }, [playlistId, progressTick, hideAdult, safeCats, vodSafe, pl.films]);
+  /** The films and shows marked on their page. */
+  const [filmMarks, setFilmMarks] = useState<string[]>([]);
+  useEffect(() => { setFilmMarks(loadFilmMarks()); }, [book?.activeId]);
+  const markWatched = (m: Movie, on: boolean, minutes: number | null) => {
+    setWatched(progressKey(placeOf(m.id), "movie", m.id), on, { at: Date.now(), kind: "movie", itemId: m.id, name: m.name, poster: m.poster, item: m }, minutes);
+    setProgressTick((n) => n + 1);
+  };
   const playMovie = (m: Movie, startMs: number) => {
     setDetails(null);
     setVodPlay({
@@ -1110,11 +1118,15 @@ export function App() {
         {section === "movies" || section === "series" ? (
           <VodView kind={section === "movies" ? "movie" : "series"} playlist={pl.active?.id ?? ""} source={vod}
             continueRow={continueRow.filter((r) => r.kind === (section === "movies" ? "movie" : "series"))}
+            marked={(items) => markedOf(items, filmMarks, placeOf, section === "movies" ? "movie" : "series")} anyMarked={filmMarks.length > 0}
             onOpen={(item) => openVod(item, section === "movies" ? "movie" : "series")}
             onContinue={(r) => setDetails({ item: r.item, kind: r.kind })} />
         ) : null}
         {details && vod ? (
-          <VodDetails item={details.item} kind={details.kind} source={vod} progressOf={progressOf(details.kind)}
+          <VodDetails item={details.item} kind={details.kind} source={vod} settings={settings} progressOf={progressOf(details.kind)}
+            favorite={isMarked(filmMarks, placeOf(details.item.id), details.kind, details.item.id)}
+            onFavorite={() => setFilmMarks(toggleFilmMark(placeOf(details.item.id), details.kind, details.item.id))}
+            onWatched={(on, minutes) => markWatched(details.item as Movie, on, minutes)}
             onPlayMovie={playMovie} onPlayEpisode={playEpisode} onClose={() => setDetails(null)} />
         ) : null}
         {/* guide-sport-search: films and series are searched too (Android SearchScreen); OK on one opens its card. */}

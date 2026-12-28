@@ -39,6 +39,18 @@ export function saveProgress(key: string, p: Progress): void {
   try { localStorage.setItem(scoped(KEY), JSON.stringify(book)); } catch { /* storage full: the place is just not kept */ }
 }
 
+/** Marks a film watched to the end, or takes the mark (and the place it was left at) away. [minutes]: its length if known. */
+export function setWatched(key: string, on: boolean, meta: Omit<Progress, "positionMs" | "durationMs">, minutes: number | null): void {
+  const book = loadProgress();
+  if (on) {
+    const length = book[key]?.durationMs || (minutes ?? 90) * 60_000;
+    saveProgress(key, { ...meta, positionMs: length, durationMs: length });
+    return;
+  }
+  delete book[key];
+  try { localStorage.setItem(scoped(KEY), JSON.stringify(book)); } catch { /* storage full */ }
+}
+
 /**
  * "Continue watching" of one playlist, the latest first: films between 10 s and 95 %, and for a show its latest
  * episode while unfinished (Android's planner, without "next up").
