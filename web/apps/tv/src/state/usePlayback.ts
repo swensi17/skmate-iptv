@@ -98,6 +98,8 @@ export interface PlaybackOptions {
   gives?: boolean;
   /** and this one takes such a picture instead of opening the channel again. */
   takes?: boolean;
+  /** This screen turns small and whole again by itself (the channel list over the picture): what plays then goes on. */
+  keeps?: boolean;
   /** Settings › User-Agent: sent where the playlist names none (only Samsung's own player can send it). */
   userAgent?: string;
 }
@@ -182,11 +184,13 @@ export function usePlayback(
   if (!paused) inWindow.current = pageInWindow(o, source0.headers);
   /** Samsung's own is chosen, yet a window is the page's: then only a picture of the TV's page player is handed over. */
   const split = pageInWindow({ ...o, small: true }, source0.headers);
+  /** The engine that plays now: what it knows of the stream goes to the info (Android StreamFacts). */
+  const playingEngine = useRef<PlayerEngine | null>(null);
   /** The channel that came from the window, or was shown in one: it stays with the player it plays on. */
   const stays = useRef<string | null>(null);
-  if (split && o.takes && canTake(channel.url)) stays.current = channel.url;
+  if (split && (o.takes && canTake(channel.url) || o.keeps && about.current === channel.url && playingEngine.current?.id === "native")) stays.current = channel.url;
   else if (stays.current !== channel.url) stays.current = null; // another channel: the chosen player's turn again
-  const byPage = inWindow.current || split && o.takes === true && stays.current === channel.url;
+  const byPage = inWindow.current || split && (o.takes || o.keeps) === true && stays.current === channel.url;
   if (o.takes) want(channel.url);
   const restarts = useRef(0);
   /** The players that only said they play this address (falseStart, sound with no picture): the others open it first. */
@@ -205,8 +209,6 @@ export function usePlayback(
   const lostPlace = useRef(o.onLostPlace);
   lostPlace.current = o.onLostPlace;
   const trackSource = useRef<TrackSource | null>(null);
-  /** The engine that plays now: what it knows of the stream goes to the info (Android StreamFacts). */
-  const playingEngine = useRef<PlayerEngine | null>(null);
   /** Why the channel did not open, once known (Android ErrorInfo.reason, 2.5.2): the engines' words, else a probe. */
   const [reason, setReason] = useState<FailureReason | null>(null);
   const heightRef = useRef(o.maxHeight);
