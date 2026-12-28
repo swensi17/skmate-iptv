@@ -1441,6 +1441,8 @@ export const fr: Record<keyof typeof en, string> = {
   recentPicturesDesc: "Une image du film ou de la série à la place du logo dans la rangée sous le direct",
   recentPreview: "Chaînes récentes dans la fenêtre",
   recentPreviewDesc: "Arrêtez-vous sur une chaîne, elle démarre dans la petite fenêtre",
+  homeRow: "Récents sur l'écran d'accueil du téléviseur",
+  homeRowDesc: "Placez-vous sur SkMate dans l'écran d'accueil pour voir les chaînes",
   sa_settings_skip_counts: "Nombre d’éléments à sauter",
   sa_settings_ch_nav_up: "Saut CH+ / Retour rapide (vers le premier élément)",
   sa_settings_ch_nav_up_description: "Nombre d’éléments remontés à chaque pression sur CH+/RW. Un appui prolongé mène toujours au premier élément.",

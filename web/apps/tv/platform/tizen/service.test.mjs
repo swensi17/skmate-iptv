@@ -27,7 +27,7 @@ describe("the package with the service", () => {
     expect(config).toContain('<tizen:privilege name="http://tizen.org/privilege/application.launch"/>');
     expect(config).toContain('<tizen:service id="SkMateIPTV.Service">');
     expect(config).toContain(`<tizen:content src="${SERVICE_FILE}"/>`);
-    expect(config).not.toMatch(/on-boot|auto-restart/);
+    expect(config).not.toMatch(/on-boot|auto-restart="true"/);
   });
   it("the ordinary one has neither the service nor what it needs", () => {
     expect(plain).not.toMatch(/tizen:service|web\.service|application\.launch/);

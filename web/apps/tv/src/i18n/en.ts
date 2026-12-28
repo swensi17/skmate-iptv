@@ -1441,6 +1441,8 @@ export const en: Record<keyof typeof ru, string> = {
   recentPicturesDesc: "A still of the film or series instead of the logo in the row under live TV",
   recentPreview: "Recent channels in the window",
   recentPreviewDesc: "Stop on a channel and it plays in the small window",
+  homeRow: "Recents on the TV home screen",
+  homeRowDesc: "Highlight SkMate on the home screen to see the channels",
   sa_settings_skip_counts: "Skip counts",
   sa_settings_ch_nav_up: "CH+ / Rewind skip (toward first)",
   sa_settings_ch_nav_up_description: "How many items one CH+/RW press jumps up. Long-press always goes to the first item.",

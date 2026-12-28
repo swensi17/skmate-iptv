@@ -1441,6 +1441,8 @@ export const eu: Record<keyof typeof en, string> = {
   recentPicturesDesc: "Filmaren edo telesailaren irudia logotipoaren ordez, zuzenekoaren azpiko errenkadan",
   recentPreview: "Azken kanalak leihoan",
   recentPreviewDesc: "Gelditu kanal batean eta leiho txikian ikusiko da",
+  homeRow: "Azkenak telebistako hasierako pantailan",
+  homeRowDesc: "Nabarmendu SkMate hasierako pantailan kanalak ikusteko",
   sa_settings_skip_counts: "Salto-kopuruak",
   sa_settings_ch_nav_up: "CH+ / Atzeratze-saltoa (lehenengoranzko)",
   sa_settings_ch_nav_up_description: "CH+/RW sakatze batek zenbat elementu salto egiten duen gora. Luze sakatzeak beti lehen elementura eramaten du.",

@@ -20,6 +20,7 @@ import { SearchIndex, type Channel } from "@skmate/core";
 import { itemPrefs } from "@skmate/player";
 import { historyKey } from "../state/history";
 import { FOCUS_PRESETS } from "../state/look";
+import { hasHomeRow } from "../state/homeRow";
 import type { PlaylistEntry } from "../state/playlists";
 import { ACCENTS, accentColor, bufferFor, CHANNEL_ROWS, clampZoom, type ChannelRows, type ChannelView, type Settings, TONES } from "../state/settings";
 import { BigStepper, ChoiceList, onOffText, SIcon, pl, SwitchList, tf, useSheet, useSheetBack, type Choice } from "./SettingsKit";
@@ -418,6 +419,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   add({ key: "vp_recents", icon: "HISTORY", title: t("setPlayerRecents"), find: t("setPlayerRecentsDesc"), end: sw(s.playerRecents), ok: () => set({ playerRecents: !s.playerRecents }) });
   add({ key: "recent_pictures", icon: "IMAGE", title: t("recentPictures"), find: t("recentPicturesDesc"), end: sw(s.recentPictures), ok: () => set({ recentPictures: !s.recentPictures }), hidden: !s.playerRecents || !s.metadataOn });
   add({ key: "recent_preview", icon: "LIVE_TV", title: t("recentPreview"), find: t("recentPreviewDesc"), end: sw(s.recentPreview), ok: () => set({ recentPreview: !s.recentPreview }) });
+  add({ key: "home_row", icon: "HOME", title: t("homeRow"), find: t("homeRowDesc"), end: sw(s.homeRow), ok: () => set({ homeRow: !s.homeRow }), hidden: !hasHomeRow() });
   look("clock_corner", "MOVE", "setClockCorner", ["setClockCornerRight", "setClockCornerLeft", "setClockCornerBottomRight", "setClockCornerBottomLeft"].map((k) => t(k as Key)), "clockCorner");
   look("clock_size", "ZOOM", "sa_settings_clock_size", ["sa_settings_clock_size_s", "sa_settings_clock_size_m", "sa_settings_clock_size_l"], "clockSize");
   look("clock_weight", "THEME", "sa_settings_clock_weight", ["sa_settings_clock_weight_regular", "sa_settings_clock_weight_bold"], "clockWeight");
@@ -921,7 +923,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
     { h: "sa_settings_part_lists" }, "tab_PANEL_WIDTH", "browsing_lists", "tab_CONTENT_MENUS", "tab_WEATHER",
     { h: "sa_settings_part_categories" }, "cat_all", "cat_archive",
     { h: "sa_settings_part_channels_list" }, "vp_channel_numbers", "vp_number_on_logo", "vp_big_program", "vp_days_look", "vp_days_color", "vp_number_per_group", "vp_live_preview", "vp_open_now", "vp_panel_dwell", "vp_preview_audio", "vp_preview_size", "vp_columns", "vp_channel_view", "vp_channel_rows", "vp_list_wrap",
-    { h: "groupRecent" }, "cat_recent", "vp_recents", "recent_pictures", "recent_preview", "recent_limit", "recent_clear"],
+    { h: "groupRecent" }, "cat_recent", "vp_recents", "recent_pictures", "recent_preview", "home_row", "recent_limit", "recent_clear"],
   content: ["tab_CUSTOMIZE", "tab_SPORTS"],
   player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_engine", "vp_surround", "vp_external", "vp_mini", "vp_vod_buffer",
     { h: "sa_settings_vp_cat_controls" }, "vp_tiles_edit", "vp_clock", "clock_corner", "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha", "vp_info_clock", "vp_info_clock_place", "vp_info_first", "vp_info_stream", "vp_info_story", "vp_info_text", "vp_info_hide"],

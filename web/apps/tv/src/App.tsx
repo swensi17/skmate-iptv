@@ -23,6 +23,7 @@ import { followList } from "./state/followList";
 import { usePictures } from "./state/logoPictures";
 import { historyKey, historyResolver } from "./state/history";
 import { findSeen, playlistOf } from "./state/seen";
+import { markOf as tileMark, useHomeRow } from "./state/homeRow";
 import { useHistory } from "./state/useHistory";
 import { UiContext } from "./state/UiContext";
 import { useGuide } from "./state/useGuide";
@@ -661,11 +662,32 @@ export function App() {
     document.addEventListener("visibilitychange", left);
     return () => { window.removeEventListener("pagehide", gone); document.removeEventListener("visibilitychange", left); };
   }, []);
+  // Samsung's home screen: the recently watched channels as tiles, and the channel of the tile that was chosen there. A
+  // profile with a PIN shows nothing outside of itself, and adult channels never stand there.
+  const homeRow = useMemo(() => (!pl.loaded || !book ? null : !settings.homeRow || me?.pinHash ? [] : recents.filter((c) => !isAdultFor(c, edits))),
+    [recents, pl.loaded, !book, settings.homeRow, me?.pinHash, edits]);
+  const tileNow = useRef<string | null>(null);
+  const [tile, setTile] = useState<string | null>(null);
+  useHomeRow(homeRow, !!(playing || vodPlay || multiview), t("groupRecent"), (mark) => { tileNow.current = mark; setTile(mark); });
+  useEffect(() => {
+    if (!tile || !unlocked || book === null || redo || channels.length === 0) return;
+    const c = recents.find((x) => tileMark(x) === tile) ?? (pl.loaded ? channels.find((x) => tileMark(x) === tile) : undefined);
+    if (!c && !pl.loaded) return; // the playlist still comes in part by part
+    tileNow.current = null;
+    setTile(null);
+    if (!c) { setFlash({ icon: "warning", text: t("sa_settings_startup_channel_unavailable") }); return; }
+    startupDone.current = true;
+    setVodPlay(null);
+    setMultiview(null);
+    const list = allListFor(c, channels);
+    if (startsOnAll()) startAll.current = list;
+    setPlaying({ list, index: list.indexOf(c) });
+  }, [tile, unlocked, book, redo, channels, recents, pl.loaded]);
   // settings functions (Android): Запуск приложения, once, when the app first shows unlocked (OwnTVShell.kt): the last
   // channel or the chosen one full screen; a chosen channel that is gone says so and the channels stay.
   const startupDone = useRef(false);
   useEffect(() => {
-    if (startupDone.current || !unlocked || book === null || redo) return;
+    if (startupDone.current || tileNow.current || !unlocked || book === null || redo) return;
     const mode = settings.startup;
     if (mode !== "last" && mode !== "channel") { startupDone.current = true; return; }
     if (channels.length === 0) {
@@ -695,7 +717,7 @@ export function App() {
       return;
     }
     if (mode === "channel") setFlash({ icon: "warning", text: t("sa_settings_startup_channel_unavailable") });
-  }, [unlocked, book, redo, channels, pl.status.kind, pl.loaded]);
+  }, [unlocked, book, redo, channels, pl.status.kind, pl.loaded, tile]);
   // The start plays the last channel as soon as it is in, often while a kept copy of the playlist still comes in part by
   // part: the list it plays from is then a part of the playlist. Once the whole one is there it becomes the list, so
   // the player's channels say "All channels" and CH+/CH- walk every channel (2.8.9).
@@ -733,7 +755,7 @@ export function App() {
   useEffect(() => {
     const resume = () => {
       const s = relaunchState.current;
-      if (document.hidden || !s.unlocked || s.book === null || s.redo) return;
+      if (document.hidden || tileNow.current || !s.unlocked || s.book === null || s.redo) return;
       if (s.playing || s.vodPlay || s.multiview || s.channels.length === 0) return;
       const mode = s.settings.startup;
       const c = mode === "last" ? s.recents[0] : mode === "channel" ? historyResolver(s.channels)(s.settings.startupChannel) : undefined;

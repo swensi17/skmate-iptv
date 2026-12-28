@@ -1441,6 +1441,8 @@ export const hi: Record<keyof typeof en, string> = {
   recentPicturesDesc: "लाइव के नीचे की पंक्ति में लोगो की जगह फ़िल्म या सीरीज़ का दृश्य",
   recentPreview: "हाल के चैनल विंडो में",
   recentPreviewDesc: "चैनल पर रुकें, वह छोटी विंडो में चलेगा",
+  homeRow: "टीवी की होम स्क्रीन पर हाल के चैनल",
+  homeRowDesc: "होम स्क्रीन पर SkMate चुनें, चैनल दिखेंगे",
   sa_settings_skip_counts: "छलाँग की संख्या",
   sa_settings_ch_nav_up: "CH+ / रिवाइंड छलाँग (पहले आइटम की ओर)",
   sa_settings_ch_nav_up_description: "CH+/RW को एक बार दबाने पर कितने आइटम ऊपर जाएँ। देर तक दबाने पर हमेशा पहले आइटम पर जाया जाता है।",

@@ -1441,6 +1441,8 @@ export const sv: Record<keyof typeof en, string> = {
   recentPicturesDesc: "En bild ur filmen eller serien i stället för logotypen i raden under livesändningen",
   recentPreview: "Senaste kanaler i fönstret",
   recentPreviewDesc: "Stanna på en kanal så spelas den i det lilla fönstret",
+  homeRow: "Senaste på TV:ns startskärm",
+  homeRowDesc: "Markera SkMate på startskärmen för att se kanalerna",
   sa_settings_skip_counts: "Antal objekt per hopp",
   sa_settings_ch_nav_up: "CH+ / Spola bakåt (mot den första)",
   sa_settings_ch_nav_up_description: "Hur många objekt ett tryck på CH+/RW hoppar uppåt. Ett långtryck går alltid till det första objektet.",

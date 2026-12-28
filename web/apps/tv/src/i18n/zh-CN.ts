@@ -1441,6 +1441,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   recentPicturesDesc: "直播画面下方一行用影片或剧集剧照代替台标",
   recentPreview: "最近频道在小窗播放",
   recentPreviewDesc: "停在某个频道上，它会在小窗中播放",
+  homeRow: "电视主屏幕上的最近频道",
+  homeRowDesc: "在主屏幕上选中 SkMate 即可看到频道",
   sa_settings_skip_counts: "跳过数量",
   sa_settings_ch_nav_up: "CH+ / 快退跳过数量（朝向第一项）",
   sa_settings_ch_nav_up_description: "每按一次 CH+/RW 向上跳过的项目数。长按始终跳到第一项。",

@@ -1441,6 +1441,8 @@ export const nl: Record<keyof typeof en, string> = {
   recentPicturesDesc: "Een beeld uit de film of serie in plaats van het logo in de rij onder live tv",
   recentPreview: "Recente zenders in het venster",
   recentPreviewDesc: "Blijf op een zender staan en hij speelt in het kleine venster",
+  homeRow: "Recente zenders op het startscherm van de tv",
+  homeRowDesc: "Selecteer SkMate op het startscherm om de zenders te zien",
   sa_settings_skip_counts: "Aantallen om over te slaan",
   sa_settings_ch_nav_up: "Aantal overslaan met CH+ / Terugspoelen (richting eerste)",
   sa_settings_ch_nav_up_description: "Hoeveel items je met één druk op CH+/RW omhoog springt. Lang indrukken gaat altijd naar het eerste item.",

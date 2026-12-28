@@ -1431,6 +1431,8 @@ export const ky: Record<keyof typeof en, string> = {
   recentPicturesDesc: "Эфирдин астындагы катарда логотиптин ордуна тасма же сериал кадры",
   recentPreview: "Акыркы каналдар дароо терезеде",
   recentPreviewDesc: "Каналга токтоңуз, ал кичине терезеде күйөт",
+  homeRow: "ТВ башкы экранындагы акыркы каналдар",
+  homeRowDesc: "Башкы экранда SkMate үстүнө келиңиз, каналдар чыгат",
   sa_settings_skip_counts: "Өткөрүлүүчү элементтердин саны",
   sa_settings_ch_nav_up: "CH+ / Артка түрүү менен өтүү (башына)",
   sa_settings_ch_nav_up_description: "CH+/RW бир басканда канча элемент өйдө жылат. Узак басуу дайыма биринчи элементке өткөрөт.",

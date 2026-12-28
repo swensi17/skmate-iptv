@@ -1441,6 +1441,8 @@ export const da: Record<keyof typeof en, string> = {
   recentPicturesDesc: "Et billede fra filmen eller serien i stedet for logoet i rækken under live-tv",
   recentPreview: "Seneste kanaler i vinduet",
   recentPreviewDesc: "Stop på en kanal, så afspilles den i det lille vindue",
+  homeRow: "Seneste på tv'ets startskærm",
+  homeRowDesc: "Markér SkMate på startskærmen for at se kanalerne",
   sa_settings_skip_counts: "Antal elementer pr. spring",
   sa_settings_ch_nav_up: "CH+ / Tilbage-spoling (mod første)",
   sa_settings_ch_nav_up_description: "Hvor mange elementer ét tryk på CH+/RW springer op. Et langt tryk går altid til det første element.",
