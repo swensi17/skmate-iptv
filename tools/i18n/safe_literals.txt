@@ -1208,10 +1208,8 @@
 2	technical	app/src/main/java/tv/own/owntv/features/settings/BackupScreen.kt	dMMMyyyy
 1	technical	app/src/main/java/tv/own/owntv/features/settings/BesideOrUnder.kt	FunctionNaming
 1	empty	app/src/main/java/tv/own/owntv/features/settings/ChNavSettingsScreen.kt	\0
-1	regex	app/src/main/java/tv/own/owntv/features/settings/ChNavSettingsScreen.kt	${i + 1} · ${if (on) shownText else hiddenText}
 5	technical	app/src/main/java/tv/own/owntv/features/settings/ChNavSettingsScreen.kt	false
 3	technical	app/src/main/java/tv/own/owntv/features/settings/ChNavSettingsScreen.kt	true
-1	regex	app/src/main/java/tv/own/owntv/features/settings/ChNavSettingsScreen.kt	◀ ▶
 1	protocol	app/src/main/java/tv/own/owntv/features/settings/ContentMenuSettingsScreen.kt	add_to_multiview
 1	protocol	app/src/main/java/tv/own/owntv/features/settings/ContentMenuSettingsScreen.kt	catchup
 1	protocol	app/src/main/java/tv/own/owntv/features/settings/ContentMenuSettingsScreen.kt	epg_offset
@@ -1365,6 +1363,10 @@
 1	locale	app/src/main/java/tv/own/owntv/features/settings/OpenSubtitlesAccountScreen.kt	zh-tw
 2	log	app/src/main/java/tv/own/owntv/features/settings/OpenSubtitlesViewModel.kt	OpenSubtitles
 1	log	app/src/main/java/tv/own/owntv/features/settings/OpenSubtitlesViewModel.kt	user-info refresh failed: ${it.message}
+1	empty	app/src/main/java/tv/own/owntv/features/settings/PlayerTilesPage.kt	\0
+1	technical	app/src/main/java/tv/own/owntv/features/settings/PlayerTilesPage.kt	${i + 1} · ${if (on) shown else hidden}
+3	technical	app/src/main/java/tv/own/owntv/features/settings/PlayerTilesPage.kt	FunctionNaming
+1	technical	app/src/main/java/tv/own/owntv/features/settings/PlayerTilesPage.kt	◀ ▶
 1	regex	app/src/main/java/tv/own/owntv/features/settings/ProblemReport.kt	$scheme://$host
 1	regex	app/src/main/java/tv/own/owntv/features/settings/ProblemReport.kt	${it.groupValues[1]}${it.groupValues[2]}***
 1	regex	app/src/main/java/tv/own/owntv/features/settings/ProblemReport.kt	(?i)\\b(username|password|passwd|user|pass|token|api[_-]?key|key|secret|mac|auth|authorization|signature)
@@ -1499,6 +1501,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsHelpTable.kt	vp_sub_style
 1	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsHelpTable.kt	vp_surround
 2	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsHelpTable.kt	vp_sw_above_1080p
+2	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsHelpTable.kt	vp_tiles
 1	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsHelpTable.kt	vp_timeshift
 2	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsHelpTable.kt	vp_timeshift_window
 1	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsHelpTable.kt	vp_tune_timeout
@@ -1612,6 +1615,7 @@
 4	technical	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	vp_sub_style
 3	technical	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	vp_surround
 4	technical	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	vp_sw_above_1080p
+3	technical	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	vp_tiles
 4	technical	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	vp_timeshift
 4	technical	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	vp_timeshift_resume
 4	technical	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	vp_timeshift_window
@@ -1855,6 +1859,7 @@
 3	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	vp_preview_audio
 4	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	vp_sub_style
 2	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	vp_surround
+2	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	vp_tiles
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	vp_timeshift_resume
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	vp_timeshift_window
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	vp_tunneled
@@ -2149,6 +2154,7 @@
 1	technical	app/src/main/java/tv/own/owntv/player/TvBoxLiveHud.kt	lead$it
 1	technical	app/src/main/java/tv/own/owntv/player/TvBoxLiveHud.kt	leadGrow
 1	technical	app/src/main/java/tv/own/owntv/player/TvBoxLiveHud.kt	recentGrow
+1	technical	app/src/main/java/tv/own/owntv/player/TvBoxLiveHud.kt	tail$it
 1	technical	app/src/main/java/tv/own/owntv/player/TvBoxStreamCorner.kt	$channels.0
 1	technical	app/src/main/java/tv/own/owntv/player/TvBoxStreamCorner.kt	$grade ${line}p
 1	technical	app/src/main/java/tv/own/owntv/player/TvBoxStreamCorner.kt	${channels - 1}.1

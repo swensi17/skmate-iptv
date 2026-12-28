@@ -108,6 +108,7 @@ private val TILE_LOOK: Map<Tile, Pair<Int, OwnTVIcon>> = mapOf(
     Tile.ASPECT to (R.string.player_tool_aspect to OwnTVIcon.ASPECT),
     Tile.SETTINGS to (R.string.settings_title to OwnTVIcon.GEAR),
     Tile.MINI_PLAYER to (R.string.player_tool_mini to OwnTVIcon.PIP),
+    Tile.RECENTS to (R.string.content_category_recently_watched to OwnTVIcon.CLOCK),
     Tile.MULTIVIEW to (R.string.multiview_button to OwnTVIcon.LIST_GRID),
     Tile.AUDIO_ONLY to (R.string.player_tool_audio_only to OwnTVIcon.HEADPHONES),
     Tile.SLEEP_TIMER to (R.string.player_sleep_timer to OwnTVIcon.BEDTIME),

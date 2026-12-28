@@ -1055,20 +1055,33 @@ fun PlayerHud(
                 }
                 if (tvActions) {
                     if (recentsNow.isNotEmpty()) {
+                        // In the viewer's order as well, the channels themselves among them.
+                        val beside = playerTiles.aroundRecents(
+                            mapOf(
+                                tv.own.owntv.core.settings.PlayerTile.GUIDE to onOpenGuide?.let {
+                                    TvBoxAction(
+                                        stringResource(R.string.settings_seg_guide), OwnTVIcon.EPG,
+                                        { controlsVisible = false; it() },
+                                    )
+                                },
+                                tv.own.owntv.core.settings.PlayerTile.HISTORY to onOpenHistoryList?.let {
+                                    TvBoxAction(
+                                        stringResource(R.string.content_category_history), OwnTVIcon.HISTORY,
+                                        { controlsVisible = false; it() },
+                                    )
+                                },
+                                // Here too, one OK and two ▶ away: its tile is in a row people never open.
+                                tv.own.owntv.core.settings.PlayerTile.MINI_PLAYER to onPip?.let {
+                                    TvBoxAction(
+                                        stringResource(R.string.player_tool_mini), OwnTVIcon.PIP,
+                                        { controlsVisible = false; it() },
+                                    )
+                                },
+                            ),
+                        )
                         TvBoxRecentRow(
                             recentsNow, recentFocus,
-                            lead = listOfNotNull(
-                                onOpenGuide?.let { TvBoxAction(stringResource(R.string.settings_seg_guide), OwnTVIcon.EPG, { controlsVisible = false; it() }) },
-                                onOpenHistoryList?.let { TvBoxAction(stringResource(R.string.content_category_history), OwnTVIcon.HISTORY, { controlsVisible = false; it() }) },
-                                // Here too, one OK and two ▶ away: its tile is in a row people never open.
-                                onPip?.takeIf { tv.own.owntv.core.settings.PlayerTile.MINI_PLAYER in playerTiles.shown }
-                                    ?.let {
-                                        TvBoxAction(
-                                            stringResource(R.string.player_tool_mini), OwnTVIcon.PIP,
-                                            { controlsVisible = false; it() },
-                                        )
-                                    },
-                            ),
+                            beside = beside,
                             onFocusIn = { recentFocused = it; wakeTick++ },
                         ) { r ->
                             controlsVisible = false

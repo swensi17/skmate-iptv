@@ -30,6 +30,9 @@ internal val KeyEvent.towardsMenu: Boolean get() = type == KeyEventType.KeyDown 
 /** The side key that leads away from the menu was pressed. */
 internal val KeyEvent.awayFromMenu: Boolean get() = type == KeyEventType.KeyDown && sideKey == Key.DirectionRight
 
+/** ▲ went down, the first time or held. */
+internal val KeyEvent.isUpPress: Boolean get() = type == KeyEventType.KeyDown && key == Key.DirectionUp
+
 internal fun sideKey(key: Key, fromRight: Boolean): Key = when {
     !fromRight -> key
     key == Key.DirectionLeft -> Key.DirectionRight
