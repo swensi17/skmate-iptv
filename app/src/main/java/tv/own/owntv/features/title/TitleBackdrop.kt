@@ -11,9 +11,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -29,9 +32,9 @@ import tv.own.owntv.ui.theme.DevicePerf
 import tv.own.owntv.ui.theme.MotionPrefs
 
 /** How dense the page colour lies over a picture: [across] from the reading start to the end, [down] from top to bottom. */
-internal class Shade(val across: List<Pair<Float, Float>>, val down: List<Pair<Float, Float>>) {
-    /** At [x] and [y] of the picture, both 0..1: the two veils one over the other. */
-    fun at(x: Float, y: Float): Float = 1f - (1f - along(across, x)) * (1f - along(down, y))
+internal class Shade(val across: List<Pair<Float, Float>>, val down: List<Pair<Float, Float>>, private val corner: Float = 0f) {
+    /** At [x] and [y] of the picture, both 0..1: the two veils one over the other, and the one under the clock. */
+    fun at(x: Float, y: Float): Float = 1f - (1f - along(across, x)) * (1f - along(down, y)) * (1f - corner * along(ClockX, x) * along(ClockY, y))
 
     private fun along(stops: List<Pair<Float, Float>>, place: Float): Float {
         val after = stops.indexOfFirst { it.first >= place }
@@ -48,30 +51,40 @@ internal class Shade(val across: List<Pair<Float, Float>>, val down: List<Pair<F
             down = listOf(0f to 0f, 0.5f to 0.05f, 0.8f to 0.6f, 1f to 1f),
         )
 
+        /** The same under the shell's clock in the light theme: its dark digits were lost on a dark picture. */
+        val WideLight = Shade(Wide.across, Wide.down, corner = 0.85f)
+
         /** Nothing but the foot of it is under words. */
         val Tall = Shade(across = listOf(0f to 0f, 1f to 0f), down = listOf(0f to 0.1f, 0.45f to 0.1f, 1f to 1f))
+
+        /** Where the clock stands: full from here, gone a good way before. */
+        private val ClockX = listOf(0f to 0f, 0.4f to 0f, 0.5f to 0.15f, 0.64f to 0.85f, 0.74f to 1f, 1f to 1f)
+        private val ClockY = listOf(0f to 1f, 0.14f to 1f, 0.22f to 0.85f, 0.34f to 0.15f, 0.44f to 0f, 1f to 0f)
     }
 }
 
 /**
  * The picture behind a title, going into the [page] at its edges. The veil is one small image made once and stretched:
  * no layer of its own, no blur, one quad a frame. The picture comes in once, and at once on a weak device.
+ * Without a [page] the picture itself goes thin there: the shell's light ground is no plain colour, and a plain veil
+ * ended on it with a line. That takes a layer, drawn once for a picture that stands still.
  */
 @Suppress("FunctionNaming")
 @Composable
-internal fun TitleBackdrop(url: String?, page: Color, shade: Shade, modifier: Modifier = Modifier) {
+internal fun TitleBackdrop(url: String?, page: Color?, shade: Shade, modifier: Modifier = Modifier) {
     if (url.isNullOrBlank()) return
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val veil = remember(page, shade, rtl) { veil(page, shade, rtl) }
+    val veil = remember(page, shade, rtl) { veil(page ?: Color.Black, shade, rtl) }
     val context = LocalContext.current
     val request = remember(url) {
         val fade = if (DevicePerf.lite || !MotionPrefs.active) 0 else FADE_MS
         ImageRequest.Builder(context).data(url).crossfade(fade).build()
     }
     Box(
-        modifier.drawWithContent {
+        modifier.then(if (page == null) Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen } else Modifier).drawWithContent {
             drawContent()
-            drawImage(veil, dstSize = IntSize(ceil(size.width).toInt(), ceil(size.height).toInt()))
+            val whole = IntSize(ceil(size.width).toInt(), ceil(size.height).toInt())
+            drawImage(veil, dstSize = whole, blendMode = if (page == null) BlendMode.DstOut else BlendMode.SrcOver)
         },
         contentAlignment = Alignment.Center,
     ) {

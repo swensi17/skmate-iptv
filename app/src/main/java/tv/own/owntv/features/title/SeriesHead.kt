@@ -29,6 +29,7 @@ import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.stage.LocalInkFocus
 import tv.own.owntv.ui.stage.StageButton
+import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.mpx
 
 /** The top of a show's page, over its seasons: smaller than a film's, so that the first episodes are on the same screen. */
@@ -63,7 +64,8 @@ internal fun SeriesHead(ui: TitleUi, seasons: Int, screenW: Dp, onHeight: (Int) 
 /** The picture behind it; it does not move, only the episodes do. */
 @Composable
 internal fun BoxScope.SeriesBackdrop(url: String?, screenW: Dp) = TitleBackdrop(
-    url, titlePageColor, Shade.Wide, Modifier.align(Alignment.TopEnd).width(screenW * PICTURE_WIDTH).aspectRatio(PICTURE_RATIO),
+    url, page = null, if (LocalStagePalette.current.isLight) Shade.WideLight else Shade.Wide,
+    Modifier.align(Alignment.TopEnd).width(screenW * PICTURE_WIDTH).aspectRatio(PICTURE_RATIO),
 )
 
 /** The buttons that come with TMDB, and so stand last: the ones before them keep their places. */

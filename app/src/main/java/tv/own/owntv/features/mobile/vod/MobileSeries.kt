@@ -7,7 +7,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -186,6 +188,8 @@ private fun LazyListScope.episodeRows(
                 Modifier.widthIn(max = 720.dp).fillMaxWidth(), PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             ) { it }
         }
+    } else {
+        item { Spacer(Modifier.height(12.dp)) }
     }
     val all = state.episodes.filter { it.seasonNumber == season }.sortedBy { it.episodeNumber }
     val shown = if (whole) all else around(all, all.indexOfFirst { it.id == state.nextUp })
