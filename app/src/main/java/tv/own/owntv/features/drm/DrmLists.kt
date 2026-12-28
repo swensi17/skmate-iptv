@@ -35,6 +35,10 @@ internal class DrmLists(
     private var rails: Map<String, Rail> = emptyMap()
     private var sent: List<Row>? = null
 
+    /** What the page shows in its categories, and the way to it. */
+    private var shown: List<DrmCategory> = emptyList()
+    private var page: (String) -> Unit = {}
+
     /** An order inside a category changed: nothing the app watches tells of it. */
     private val again = MutableStateFlow(0)
 
@@ -58,6 +62,7 @@ internal class DrmLists(
 
     @OptIn(FlowPreview::class)
     suspend fun run(say: (String) -> Unit) {
+        page = say
         val outside = shell.map { it.playlists to it.loading }.distinctUntilChanged()
         val recent = vm.recentlyWatched.map { list -> list.map { it.id } }
         combine(vm.listsChanged, vm.favoriteIds, recent, outside, again) { all, favourites, last, state, n ->
@@ -72,9 +77,21 @@ internal class DrmLists(
         byId = built.byId
         rails = read.associate { (item, list) -> item.key.drmCode() to Rail(item.key, list) }
         built.parts.forEach(say)
-        val state = shell.value
-        say(DrmSay.lists(built.categories, state.playlists, loading = state.loading && byId.isEmpty()))
+        shown = built.categories
+        sayLists(say)
         told()
+    }
+
+    /** The categories stand in a new order: the page has it at once, all the lists are read again only after it. */
+    fun ordered(keys: List<LiveKey>) {
+        if (fresh || shown.isEmpty()) return
+        shown = shown.inOrder(keys.map { it.drmCode() })
+        sayLists(page)
+    }
+
+    private fun sayLists(say: (String) -> Unit) {
+        val state = shell.value
+        say(DrmSay.lists(shown, state.playlists, loading = state.loading && byId.isEmpty()))
     }
 
     private fun build(read: List<Pair<LiveRailItem, List<ChannelEntity>>>): Built {
@@ -94,4 +111,12 @@ internal class DrmLists(
         sent = rows
         return Built(channels.associateBy { it.id }, parts, categories)
     }
+}
+
+/** The places the categories of [codes] take are filled in that order; the others stay where they are. */
+internal fun List<DrmCategory>.inOrder(codes: List<String>): List<DrmCategory> {
+    val moved = associateBy { it.key }.let { own -> codes.distinct().mapNotNull(own::get) }
+    val known = moved.mapTo(HashSet()) { it.key }
+    val next = moved.iterator()
+    return map { if (it.key in known) next.next() else it }
 }

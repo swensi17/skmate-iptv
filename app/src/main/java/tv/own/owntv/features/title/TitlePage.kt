@@ -148,7 +148,7 @@ private class BackKey(private val onBack: () -> Unit) {
 @Composable
 private fun TitleList(state: LazyListState, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) =
     CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
-        ListColumn(Modifier.fillMaxSize(), state, content = content)
+        ListColumn(Modifier.fillMaxSize(), state, large = true, content = content)
     }
 
 /** At the top end of the page, [across] wide, and up with it as it scrolls. */

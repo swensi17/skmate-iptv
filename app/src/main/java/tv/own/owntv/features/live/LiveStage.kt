@@ -1163,7 +1163,11 @@ internal fun LiveCategories(
                         val target = rowFocusers.getOrNull(pos) ?: heads.openFocus ?: searchFocus
                         if (!runCatching { target.requestFocus() }.getOrDefault(false)) {
                             scope.launch {
-                                runCatching { listState.scrollToItem(if (pos >= 0) pos + firstRow else 0) }
+                                // Folded, the open playlist's line is the last over the groups: with many of them, far
+                                // under the first screen.
+                                val head = if (heads.openFocus != null) firstRow - 1 else 0
+                                val row = if (pos >= 0) pos + firstRow else head
+                                runCatching { listState.scrollToItem(row) }
                                 withFrameNanos { }
                                 runCatching { target.requestFocus() }
                             }

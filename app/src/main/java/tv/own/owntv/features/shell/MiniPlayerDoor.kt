@@ -42,13 +42,17 @@ internal fun rememberMiniPlayerDoor(
     SideEffect {
         door.onOpen = { channel ->
             scope.launch {
-                if (isOff.value) {
-                    settings.setMiniPlayerStyle(SettingsRepository.MiniPlayerStyle.FLOATING)
-                    snapshotFlow { isOff.value }.first { !it }
-                }
+                settings.turnMiniPlayerOn { isOff.value }
                 docks.value(channel)
             }
         }
     }
     return door
+}
+
+/** Back once the shell knows of it: docked before that, the picture would be closed at once. */
+internal suspend fun SettingsRepository.turnMiniPlayerOn(isOff: () -> Boolean) {
+    if (!isOff()) return
+    setMiniPlayerStyle(SettingsRepository.MiniPlayerStyle.FLOATING)
+    snapshotFlow(isOff).first { !it }
 }

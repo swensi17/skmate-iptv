@@ -374,19 +374,9 @@ fun MoviesScreen(
     //     list no longer contains it, so focus the NEAREST surviving neighbour by position (the item
     //     that slid into the removed slot, else the new last item, else first item). Only if the whole
     //     category is now empty do we let focus leave (there's nothing here to land on).
-    LaunchedEffect(contextMovie, moveItem, creatingCategory, moveState) {
-        if (contextMovie != null) return@LaunchedEffect
-        // The Set TMDB name dialog closes the menu; don't yank focus back to the grid — it needs it (and
-        // traps it). The grid is refocused when it closes (see below).
-        if (setTmdbNameMovie != null) return@LaunchedEffect
-        if (trailerVideoKey != null) return@LaunchedEffect
-        // The context menu closes before MoveToCategoryDialog (and its nested name prompt) opens, and
-        // the reorder overlay owns focus while it is up. Do not focus the grid behind any of them;
-        // this effect re-runs when the whole flow closes and restores the row below.
-        if (moveItem != null || creatingCategory || moveState != null) return@LaunchedEffect
-
+    suspend fun backToContextTitle() {
         val targetId = contextMovieId
-        if (targetId == null) { contextMovieIndex = -1; return@LaunchedEffect }
+        if (targetId == null) { contextMovieIndex = -1; return }
         val idx = movies.itemSnapshotList.indexOfFirst { it?.id == targetId }
         if (idx >= 0) {
             // Item survived — re-focus it directly.
@@ -411,6 +401,37 @@ fun MoviesScreen(
             }
         }
         contextMovieIndex = -1
+    }
+    LaunchedEffect(contextMovie, moveItem, creatingCategory, moveState) {
+        if (contextMovie != null) return@LaunchedEffect
+        // The Set TMDB name dialog closes the menu; don't yank focus back to the grid — it needs it (and
+        // traps it). The grid is refocused when it closes (see below).
+        if (setTmdbNameMovie != null) return@LaunchedEffect
+        if (trailerVideoKey != null) return@LaunchedEffect
+        // The context menu closes before MoveToCategoryDialog (and its nested name prompt) opens, and
+        // the reorder overlay owns focus while it is up. Do not focus the grid behind any of them;
+        // this effect re-runs when the whole flow closes and restores the row below.
+        if (moveItem != null || creatingCategory || moveState != null) return@LaunchedEffect
+
+        backToContextTitle()
+    }
+    // Back from a film's page the cursor is where it was. Taken out of the favourites there, the film is no
+    // longer under the page, and the cursor went with it: it goes to the title beside, as after the menu.
+    var pageMovie by remember { mutableStateOf<Pair<Long, Int>?>(null) }
+    LaunchedEffect(page, movies.itemCount) {
+        val open = page ?: return@LaunchedEffect
+        val at = movies.itemSnapshotList.indexOfFirst { it?.id == open.id }
+        if (at >= 0 || pageMovie?.first != open.id) pageMovie = open.id to at
+    }
+    LaunchedEffect(page) {
+        if (page != null) return@LaunchedEffect
+        val (id, at) = pageMovie ?: return@LaunchedEffect
+        pageMovie = null
+        withFrameNanos { }
+        if (gridPaneFocused || contextMovie != null) return@LaunchedEffect
+        contextMovieId = id
+        contextMovieIndex = at
+        backToContextTitle()
     }
 
     // The title the cursor was on: after a long-press it carries contextFocus instead of selFocus

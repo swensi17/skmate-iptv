@@ -50,8 +50,10 @@ internal class DrmArrange(
             vm.cancelCategoryMove()
             return
         }
-        vm.moveCategory(now.activeIndex, placeFor(rows, now.activeIndex, before))
+        val to = placeFor(rows, now.activeIndex, before)
+        vm.moveCategory(now.activeIndex, to)
         vm.commitCategoryMove()
+        lists.ordered(rows.toMutableList().apply { add(to, removeAt(now.activeIndex)) }.filterNotNull())
     }
 }
 

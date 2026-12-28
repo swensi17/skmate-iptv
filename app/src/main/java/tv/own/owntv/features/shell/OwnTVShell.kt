@@ -1077,7 +1077,13 @@ fun OwnTVShell(
             RemoteShortcutAction.EXPAND_NOW_PLAYING ->
                 if (playerMode == PlayerMode.MINI || playerMode == PlayerMode.AUDIO) expandPlayer()
                 else backToWatching()
-            RemoteShortcutAction.ENTER_MINI_PLAYER -> if (playerMode == PlayerMode.FULLSCREEN && !miniOff) dockPlayer()
+            // Asked for by name, as from a channel's menu: with the mini player switched off the key did nothing.
+            RemoteShortcutAction.ENTER_MINI_PLAYER -> if (playerMode == PlayerMode.FULLSCREEN) {
+                scope.launch {
+                    settingsRepo.turnMiniPlayerOn { miniStyle == MiniPlayerStyle.OFF }
+                    if (playerMode == PlayerMode.FULLSCREEN) dockPlayer()
+                }
+            }
             RemoteShortcutAction.ENTER_AUDIO_MODE -> if (playerMode == PlayerMode.FULLSCREEN || playerMode == PlayerMode.MINI) toAudioMode()
             RemoteShortcutAction.PLAY_PAUSE -> if (playerMode != PlayerMode.NONE) dockedEngine.togglePlayPause()
             RemoteShortcutAction.RETURN_TO_LIVE -> if (playerMode != PlayerMode.NONE && zapSource == MainSection.LIVE_TV && timeshifted) liveVm.goToLive()
