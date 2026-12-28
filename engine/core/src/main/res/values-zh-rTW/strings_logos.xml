@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logo_from_file">從檔案</string>
+    <string name="logo_from_folder">從資料夾</string>
+    <string name="logo_from_link">透過連結</string>
+    <string name="logo_usual">恢復預設台標</string>
+    <string name="logo_guide_none">節目表中沒有台標</string>
+    <string name="logo_bad_file">無法開啟圖片</string>
+    <string name="logo_folder">台標資料夾</string>
+    <string name="logo_folder_line">依檔名為頻道配對台標</string>
+    <string name="logo_folder_pick">選擇資料夾</string>
+    <string name="logo_folder_clear">不使用資料夾</string>
+    <string name="logo_folder_empty">資料夾中沒有台標</string>
+    <string name="logo_folder_none">未設定</string>
+    <string name="logo_search">搜尋台標</string>
+    <string name="logo_all">所有台標</string>
+</resources>

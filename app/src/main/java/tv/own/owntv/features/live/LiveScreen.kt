@@ -397,6 +397,11 @@ fun LiveScreen(
                 androidx.compose.runtime.snapshotFlow(read).first { it }
             }
             withFrameNanos { }
+            // Rows read meanwhile may have moved the one asked for off the screen.
+            if (effectiveListState.layoutInfo.visibleItemsInfo.none { it.index == i }) {
+                runCatching { effectiveListState.scrollToItem(i) }
+                withFrameNanos { }
+            }
             runCatching { rowFocus(i).requestFocus() }
             stepTarget = null
         }
@@ -1416,6 +1421,9 @@ fun LiveScreen(
                                     },
                                     onLongClick = { contextChannel = channel; contextChannelId = channel.id },
                                 )
+                            } else {
+                                // Not read yet: it takes a row's room, or a jump to the end slid back to the rows read.
+                                Spacer(Modifier.fillMaxWidth().height(shownRowH ?: baseRow))
                             }
                         }
                     }
@@ -1700,14 +1708,7 @@ fun LiveScreen(
     }
 
     changingLogo?.let { ch ->
-        TextInputDialog(
-            title = stringResource(R.string.content_channel_logo),
-            initial = vm.ownChannelLogo(ch),
-            hint = stringResource(R.string.content_channel_logo_hint),
-            label = stringResource(R.string.content_channel_logo_link),
-            onConfirm = { vm.setChannelLogo(ch, it); changingLogo = null },
-            onDismiss = { changingLogo = null },
-        )
+        ChannelLogoDialog(vm, ch, onDismiss = { changingLogo = null })
     }
 
     matchingEpg?.let { ch ->
@@ -2454,14 +2455,7 @@ internal fun PlayerChannelMenu(
             onConfirm = { then { vm.renameChannel(channel, it.takeIf { t -> t.isNotBlank() }) } },
             onDismiss = onDone,
         )
-        PlayerMenuStep.LOGO -> TextInputDialog(
-            title = stringResource(R.string.content_channel_logo),
-            initial = vm.ownChannelLogo(channel),
-            hint = stringResource(R.string.content_channel_logo_hint),
-            label = stringResource(R.string.content_channel_logo_link),
-            onConfirm = { then { vm.setChannelLogo(channel, it) } },
-            onDismiss = onDone,
-        )
+        PlayerMenuStep.LOGO -> ChannelLogoDialog(vm, channel, onDismiss = onDone)
         PlayerMenuStep.MATCH -> EpgMatchDialog(
             channelName = channel.name,
             currentMatch = vm.currentEpgMatch(channel),

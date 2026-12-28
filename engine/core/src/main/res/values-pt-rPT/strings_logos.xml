@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logo_from_file">De um ficheiro</string>
+    <string name="logo_from_folder">Da pasta</string>
+    <string name="logo_from_link">Por ligação</string>
+    <string name="logo_usual">Voltar ao logótipo normal</string>
+    <string name="logo_guide_none">O guia não tem logótipo</string>
+    <string name="logo_bad_file">Não foi possível abrir a imagem</string>
+    <string name="logo_folder">Pasta de logótipos</string>
+    <string name="logo_folder_line">Os logótipos são atribuídos pelo nome do ficheiro</string>
+    <string name="logo_folder_pick">Escolher pasta</string>
+    <string name="logo_folder_clear">Não usar pasta</string>
+    <string name="logo_folder_empty">Não há logótipos na pasta</string>
+    <string name="logo_folder_none">Não definida</string>
+    <string name="logo_search">Procurar logótipo</string>
+    <string name="logo_all">Todos os logótipos</string>
+</resources>

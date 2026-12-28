@@ -26,6 +26,7 @@ import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import tv.own.owntv.core.epg.EpgLogoStore
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.max
 
@@ -135,7 +136,11 @@ fun ChannelLogoTile(
                                 pending = (state.result.image as? BitmapImage)?.bitmap
                             }
                         }
-                        is AsyncImagePainter.State.Error -> loaded = false
+                        is AsyncImagePainter.State.Error -> {
+                            loaded = false
+                            // A file gone from the folder of logos gives way to the channel's usual logo.
+                            logoUrl?.let(EpgLogoStore::onLogoFailed)
+                        }
                         else -> Unit
                     }
                 },

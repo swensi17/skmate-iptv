@@ -91,6 +91,7 @@ val dataModule = module {
     single { HttpClient(get()) }
     single { ConnectivityObserver(androidContext()) }
     single { CustomizationStore(androidContext()) }
+    single { tv.own.owntv.core.epg.LogoFiles(androidContext(), get()) }
     // settings, sourceDao, customize, channelDao, epgDao, epgRepository, profileDao
     single { tv.own.owntv.core.epg.GuideAutoLink(get(), get(), get(), get(), get(), get(), get(), get()) }
     single { tv.own.owntv.core.epg.EpgSourceStore(androidContext()) }

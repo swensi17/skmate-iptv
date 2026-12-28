@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logo_from_file">Из файла</string>
+    <string name="logo_from_folder">Из папки</string>
+    <string name="logo_from_link">По ссылке</string>
+    <string name="logo_usual">Вернуть обычный</string>
+    <string name="logo_guide_none">В телегиде нет логотипа</string>
+    <string name="logo_bad_file">Картинку открыть не удалось</string>
+    <string name="logo_folder">Папка логотипов</string>
+    <string name="logo_folder_line">Логотипы подходят каналам по имени файла</string>
+    <string name="logo_folder_pick">Выбрать папку</string>
+    <string name="logo_folder_clear">Не использовать папку</string>
+    <string name="logo_folder_empty">В папке нет логотипов</string>
+    <string name="logo_folder_none">Не указана</string>
+    <string name="logo_search">Поиск логотипа</string>
+    <string name="logo_all">Все логотипы</string>
+</resources>

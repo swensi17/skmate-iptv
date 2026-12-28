@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logo_from_file">ফাইল থেকে</string>
+    <string name="logo_from_folder">ফোল্ডার থেকে</string>
+    <string name="logo_from_link">লিংক দিয়ে</string>
+    <string name="logo_usual">সাধারণ লোগো ফেরান</string>
+    <string name="logo_guide_none">গাইডে লোগো নেই</string>
+    <string name="logo_bad_file">ছবি খোলা যায়নি</string>
+    <string name="logo_folder">লোগোর ফোল্ডার</string>
+    <string name="logo_folder_line">ফাইলের নাম অনুযায়ী চ্যানেলে লোগো বসে</string>
+    <string name="logo_folder_pick">ফোল্ডার বাছুন</string>
+    <string name="logo_folder_clear">ফোল্ডার ব্যবহার নয়</string>
+    <string name="logo_folder_empty">ফোল্ডারে লোগো নেই</string>
+    <string name="logo_folder_none">ঠিক করা নেই</string>
+    <string name="logo_search">লোগো খুঁজুন</string>
+    <string name="logo_all">সব লোগো</string>
+</resources>

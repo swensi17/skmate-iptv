@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logo_from_file">Fayldan</string>
+    <string name="logo_from_folder">Papkadan</string>
+    <string name="logo_from_link">Havola orqali</string>
+    <string name="logo_usual">Odatdagi logotipni qaytarish</string>
+    <string name="logo_guide_none">Teledasturda logotip yoʻq</string>
+    <string name="logo_bad_file">Rasmni ochib boʻlmadi</string>
+    <string name="logo_folder">Logotiplar papkasi</string>
+    <string name="logo_folder_line">Logotiplar kanallarga fayl nomi boʻyicha mos keladi</string>
+    <string name="logo_folder_pick">Papkani tanlash</string>
+    <string name="logo_folder_clear">Papkadan foydalanmaslik</string>
+    <string name="logo_folder_empty">Papkada logotip yoʻq</string>
+    <string name="logo_folder_none">Koʻrsatilmagan</string>
+    <string name="logo_search">Logotip qidirish</string>
+    <string name="logo_all">Barcha logotiplar</string>
+</resources>

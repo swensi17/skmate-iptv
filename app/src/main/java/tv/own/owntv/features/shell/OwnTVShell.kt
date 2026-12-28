@@ -311,11 +311,12 @@ fun OwnTVShell(
     val epgDaoForLogos = koinInject<tv.own.owntv.core.database.dao.EpgDao>()
     val customizeForLogos = koinInject<tv.own.owntv.core.customize.CustomizationStore>()
     val guidesForLogos = koinInject<tv.own.owntv.core.epg.EpgSourceStore>()
+    val filesForLogos = koinInject<tv.own.owntv.core.epg.LogoFiles>()
     val assetsForLogos = LocalContext.current.applicationContext.assets
     val logoScope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
         tv.own.owntv.core.epg.EpgLogoStore.start(
-            logoScope, settingsRepo, epgDaoForLogos, customizeForLogos, guidesForLogos,
+            logoScope, settingsRepo, epgDaoForLogos, customizeForLogos, guidesForLogos, filesForLogos,
         ) {
             tv.own.owntv.core.epg.GuideDefaults.read(assetsForLogos).sharedKeys
         }

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logo_from_file">من ملف</string>
+    <string name="logo_from_folder">من المجلد</string>
+    <string name="logo_from_link">عبر رابط</string>
+    <string name="logo_usual">استعادة الشعار المعتاد</string>
+    <string name="logo_guide_none">لا يوجد شعار في الدليل</string>
+    <string name="logo_bad_file">تعذر فتح الصورة</string>
+    <string name="logo_folder">مجلد الشعارات</string>
+    <string name="logo_folder_line">تُطابق الشعارات القنوات حسب اسم الملف</string>
+    <string name="logo_folder_pick">اختيار مجلد</string>
+    <string name="logo_folder_clear">عدم استخدام مجلد</string>
+    <string name="logo_folder_empty">لا توجد شعارات في المجلد</string>
+    <string name="logo_folder_none">غير محدد</string>
+    <string name="logo_search">البحث عن شعار</string>
+    <string name="logo_all">كل الشعارات</string>
+</resources>

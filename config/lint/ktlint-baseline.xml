@@ -445,11 +445,11 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="2524" column="35" source="standard:wrapping" />
-        <error line="3073" column="19" source="standard:property-naming" />
-        <error line="3085" column="1" source="standard:kdoc" />
-        <error line="3091" column="19" source="standard:property-naming" />
+        <error line="2525" column="35" source="standard:wrapping" />
+        <error line="3074" column="19" source="standard:property-naming" />
+        <error line="3086" column="1" source="standard:kdoc" />
         <error line="3092" column="19" source="standard:property-naming" />
+        <error line="3093" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -652,7 +652,7 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/components/ChannelLogoTile.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="150" column="19" source="standard:property-naming" />
+        <error line="155" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/components/DwellCountdown.kt">
         <error line="53" column="11" source="standard:property-naming" />

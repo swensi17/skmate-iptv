@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logo_from_file">Fájlból</string>
+    <string name="logo_from_folder">Mappából</string>
+    <string name="logo_from_link">Hivatkozással</string>
+    <string name="logo_usual">Vissza a szokásos logóhoz</string>
+    <string name="logo_guide_none">A műsorújságban nincs logó</string>
+    <string name="logo_bad_file">A képet nem sikerült megnyitni</string>
+    <string name="logo_folder">Logómappa</string>
+    <string name="logo_folder_line">A logók a fájlnév alapján kerülnek a csatornákhoz</string>
+    <string name="logo_folder_pick">Mappa kiválasztása</string>
+    <string name="logo_folder_clear">Ne használjon mappát</string>
+    <string name="logo_folder_empty">Nincs logó a mappában</string>
+    <string name="logo_folder_none">Nincs megadva</string>
+    <string name="logo_search">Logó keresése</string>
+    <string name="logo_all">Összes logó</string>
+</resources>

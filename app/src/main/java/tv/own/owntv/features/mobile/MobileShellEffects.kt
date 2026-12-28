@@ -24,6 +24,7 @@ import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.epg.EpgLogoStore
 import tv.own.owntv.core.epg.EpgSourceStore
 import tv.own.owntv.core.epg.GuideDefaults
+import tv.own.owntv.core.epg.LogoFiles
 import tv.own.owntv.core.launcher.LauncherDeepLink
 import tv.own.owntv.core.launcher.LauncherIntegrationRepository
 import tv.own.owntv.core.launcher.LauncherLaunch
@@ -68,9 +69,10 @@ private fun LogoWork() {
     val guides = koinInject<EpgDao>()
     val customize = koinInject<CustomizationStore>()
     val sources = koinInject<EpgSourceStore>()
+    val files = koinInject<LogoFiles>()
     val assets = LocalContext.current.applicationContext.assets
     val scope = rememberCoroutineScope()
-    LaunchedEffect(Unit) { EpgLogoStore.start(scope, settings, guides, customize, sources) { GuideDefaults.read(assets).sharedKeys } }
+    LaunchedEffect(Unit) { EpgLogoStore.start(scope, settings, guides, customize, sources, files) { GuideDefaults.read(assets).sharedKeys } }
 }
 
 /** The playlist being watched: a refresh of it waits, and with it removed the picture goes too. */
