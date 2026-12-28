@@ -58,6 +58,8 @@ export const bn: Record<keyof typeof en, string> = {
   phoneGetting: "কোড আনা হচ্ছে…",
   phoneNoLink: "টিভি কোড সার্ভারে পৌঁছাতে পারেনি। ইন্টারনেট দেখে আবার চেষ্টা করুন। লিংক এখানেও লিখতে পারেন: “{add}”। LG ThinQ বা SmartThings অ্যাপ দিয়ে ফোন থেকে লেখা সহজ।",
   phoneNoServer: "আপনার নেটওয়ার্কে কোড সার্ভার পাওয়া যাচ্ছে না। টিভি চেষ্টা চালিয়ে যাচ্ছে। লিংক এখানেও লিখতে পারেন: “{add}”। LG ThinQ বা SmartThings অ্যাপ দিয়ে ফোন থেকে লেখা সহজ।",
+  phoneNoPage: "পাতা খুলছে না? “{button}” চাপুন",
+  phoneNeedPackage: "বাড়ির ওয়াই-ফাইয়ে QR-এর জন্য এই প্যাকেজটি একবার ইনস্টল করুন: {file}",
   phoneFromPc: "কম্পিউটার থেকে: skmate.uz/add, কোড ও কী",
   pasteLink: "কপি করা লিঙ্ক বসান",
   pasteNone: "ক্লিপবোর্ডে কোনো লিঙ্ক নেই",

@@ -58,6 +58,8 @@ export const ar: Record<keyof typeof en, string> = {
   phoneGetting: "جارٍ الحصول على الرمز…",
   phoneNoLink: "لم يتمكن التلفاز من الوصول إلى خادم الرموز. تحقق من الإنترنت وحاول مرة أخرى. يمكنك أيضًا كتابة الرابط هنا: «{add}». الكتابة أسهل من الهاتف عبر تطبيق LG ThinQ أو SmartThings.",
   phoneNoServer: "خادم الرموز غير متاح في شبكتك. يواصل التلفاز المحاولة. يمكنك أيضًا كتابة الرابط هنا: «{add}». الكتابة أسهل من الهاتف عبر تطبيق LG ThinQ أو SmartThings.",
+  phoneNoPage: "لم تُفتح الصفحة؟ اضغط «{button}»",
+  phoneNeedPackage: "لاستخدام رمز QR عبر شبكة المنزل، ثبّت هذه الحزمة مرة واحدة: {file}",
   phoneFromPc: "من الكمبيوتر: skmate.uz/add والرمز والمفتاح",
   pasteLink: "لصق الرابط المنسوخ",
   pasteNone: "لا يوجد رابط في الحافظة",

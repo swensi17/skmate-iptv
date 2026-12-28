@@ -56,6 +56,8 @@ export const ru = {
   phoneGetting: "Получаем код…",
   phoneNoLink: "Нет связи с сервером. Проверьте интернет или введите ссылку здесь: {add}",
   phoneNoServer: "Сервер не отвечает. Ссылку можно ввести здесь: {add}",
+  phoneNoPage: "Страница не открылась? Нажмите {button}",
+  phoneNeedPackage: "Для QR по домашней сети один раз поставьте пакет {file}",
   phoneFromPc: "С компьютера: skmate.uz/add, код и ключ",
   pasteLink: "Вставить скопированную ссылку",
   pasteNone: "В буфере обмена нет ссылки",

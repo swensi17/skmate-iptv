@@ -58,6 +58,8 @@ export const tr: Record<keyof typeof en, string> = {
   phoneGetting: "Kod alınıyor…",
   phoneNoLink: "TV kod sunucusuna ulaşamadı. İnterneti kontrol edip yeniden deneyin. Bağlantıyı burada da yazabilirsiniz: “{add}”. LG ThinQ veya SmartThings uygulamasıyla telefondan yazmak daha kolaydır.",
   phoneNoServer: "Kod sunucusuna ağınızdan ulaşılamıyor. TV denemeyi sürdürüyor. Bağlantıyı burada da yazabilirsiniz: “{add}”. LG ThinQ veya SmartThings uygulamasıyla telefondan yazmak daha kolaydır.",
+  phoneNoPage: "Sayfa açılmıyor mu? “{button}” düğmesine basın",
+  phoneNeedPackage: "Ev ağı üzerinden QR için bu paketi bir kez yükleyin: {file}",
   phoneFromPc: "Bilgisayardan: skmate.uz/add, kod ve anahtar",
   pasteLink: "Kopyalanan bağlantıyı yapıştır",
   pasteNone: "Panoda bağlantı yok",

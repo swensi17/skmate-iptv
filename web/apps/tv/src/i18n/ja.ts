@@ -58,6 +58,8 @@ export const ja: Record<keyof typeof en, string> = {
   phoneGetting: "コードを取得しています…",
   phoneNoLink: "テレビがコードサーバーに接続できませんでした。インターネットを確認して、もう一度お試しください。リンクは「{add}」からここでも入力できます。LG ThinQ や SmartThings アプリを使うとスマホから楽に入力できます。",
   phoneNoServer: "お使いのネットワークからコードサーバーに接続できません。テレビは接続を試み続けます。リンクは「{add}」からここでも入力できます。LG ThinQ や SmartThings アプリを使うとスマホから楽に入力できます。",
+  phoneNoPage: "ページが開かないときは「{button}」を押してください",
+  phoneNeedPackage: "家庭内ネットワークのQRを使うには、このパッケージを一度インストールしてください：{file}",
   phoneFromPc: "パソコンから：skmate.uz/add、コードとキー",
   pasteLink: "コピーしたリンクを貼り付け",
   pasteNone: "クリップボードにリンクがありません",

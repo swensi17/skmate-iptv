@@ -58,6 +58,8 @@ export const uz: Record<keyof typeof en, string> = {
   phoneGetting: "Kod olinmoqda…",
   phoneNoLink: "Server bilan aloqa yoʻq. Internetni tekshiring yoki havolani shu yerda kiriting: {add}",
   phoneNoServer: "Server javob bermayapti. Havolani shu yerda kiritish mumkin: {add}",
+  phoneNoPage: "Sahifa ochilmadimi? “{button}” tugmasini bosing",
+  phoneNeedPackage: "Uy tarmog‘i orqali QR uchun ushbu paketni bir marta o‘rnating: {file}",
   phoneFromPc: "Kompyuterdan: skmate.uz/add, kod va kalit",
   pasteLink: "Nusxalangan havolani qoʻyish",
   pasteNone: "Almashish buferida havola yoʻq",

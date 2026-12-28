@@ -58,6 +58,8 @@ export const de: Record<keyof typeof en, string> = {
   phoneGetting: "Code wird geholt…",
   phoneNoLink: "Der Fernseher konnte den Code-Server nicht erreichen. Prüfe das Internet und versuche es erneut. Du kannst den Link auch hier eingeben: „{add}“. Mit dem Handy tippt es sich leichter, in der App LG ThinQ oder SmartThings.",
   phoneNoServer: "Der Code-Server ist in deinem Netz nicht erreichbar. Der Fernseher versucht es weiter. Du kannst den Link auch hier eingeben: „{add}“. Mit dem Handy tippt es sich leichter, in der App LG ThinQ oder SmartThings.",
+  phoneNoPage: "Seite öffnet sich nicht? Drücke „{button}“",
+  phoneNeedPackage: "Für den QR-Code über das Heimnetz einmal dieses Paket installieren: {file}",
   phoneFromPc: "Vom Computer: skmate.uz/add, Code und Schlüssel",
   pasteLink: "Kopierten Link einfügen",
   pasteNone: "In der Zwischenablage ist kein Link",

@@ -58,6 +58,8 @@ export const eu: Record<keyof typeof en, string> = {
   phoneGetting: "Kodea eskuratzen…",
   phoneNoLink: "Telebistak ezin izan du kode-zerbitzaria atzitu. Egiaztatu Internet eta saiatu berriro. Esteka hemen ere idatz dezakezu: «{add}». Errazagoa da telefonotik, LG ThinQ edo SmartThings aplikazioan.",
   phoneNoServer: "Kode-zerbitzaria ez dago eskuragarri zure sarean. Telebistak saiatzen jarraitzen du. Esteka hemen ere idatz dezakezu: «{add}». Errazagoa da telefonotik, LG ThinQ edo SmartThings aplikazioan.",
+  phoneNoPage: "Orria ez da ireki? Sakatu «{button}»",
+  phoneNeedPackage: "Etxeko sareko QR koderako, instalatu behin pakete hau: {file}",
   phoneFromPc: "Ordenagailutik: skmate.uz/add, kodea eta gakoa",
   pasteLink: "Itsatsi kopiatutako esteka",
   pasteNone: "Arbelean ez dago estekarik",

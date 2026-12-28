@@ -58,6 +58,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   phoneGetting: "正在获取代码…",
   phoneNoLink: "电视无法连接代码服务器。请检查网络后重试。也可以在此输入链接：“{add}”。用手机上的 LG ThinQ 或 SmartThings 应用输入更方便。",
   phoneNoServer: "您的网络无法访问代码服务器。电视会继续尝试。也可以在此输入链接：“{add}”。用手机上的 LG ThinQ 或 SmartThings 应用输入更方便。",
+  phoneNoPage: "页面打不开？请按“{button}”",
+  phoneNeedPackage: "要使用家庭网络二维码，请安装一次此软件包：{file}",
   phoneFromPc: "从电脑：skmate.uz/add，代码和密钥",
   pasteLink: "粘贴复制的链接",
   pasteNone: "剪贴板中没有链接",

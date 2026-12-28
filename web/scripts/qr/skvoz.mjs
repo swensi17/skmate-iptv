@@ -2,6 +2,8 @@
 // Luna bus, and the phone's page in a second tab that types a playlist and sends it. Chrome is started with every outside
 // name unresolvable, so nothing but the two local addresses can answer.
 //   node scripts/qr/skvoz.mjs <chrome> <address of the running app> [folder for pictures] [--lan]
+// SAMSUNG=1: a Samsung TV, with the very service file of the -wifi package; the browser asks it over 127.0.0.1 itself.
+// NO_SERVICE=1: the older package. SILENT=1: a service that does not answer, then answers when the window asks again.
 // --lan: the machine's real home address instead of 127.0.0.1. Needs release/webos-service (npm run package) or makes it.
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
@@ -10,6 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { lanPage } from "../../apps/tv/platform/lan/page.mjs";
+import { qrService } from "../../apps/tv/platform/tizen/qr.mjs";
 
 const [chrome, app, shots] = process.argv.slice(2).filter((a) => a !== "--lan");
 const web = fileURLToPath(new URL("../..", import.meta.url));
@@ -34,6 +37,16 @@ http.createServer = (handle) => create((req, res) => { air.push(req.method, req.
 const server = require("./server.js");
 if (!process.argv.includes("--lan")) server.homeAddresses = () => ["127.0.0.1"];
 require("./main.js");
+// The Samsung service in this Node, with a stand-in for the TV's `tizen`; 127.0.0.1 is a home address only here.
+const samsung = !!process.env.SAMSUNG;
+let request = null, silent = !!process.env.SILENT;
+const tizenService = { exports: {} };
+if (samsung) {
+  const os = require("node:os"), lan = process.argv.includes("--lan");
+  const tizen = { application: { getCurrentApplication: () => ({ appInfo: { packageId: "SkMateIPTV" }, exit: () => undefined, getRequestedAppControl: () => request }) } };
+  new Function("module", "exports", "require", "tizen", lan ? qrService() : qrService().replace("return x === 10 ||", "return x === 127 || x === 10 ||"))(tizenService, tizenService.exports,
+    (n) => (n === "os" && !lan ? { ...os, networkInterfaces: () => ({ wlan0: [{ family: "IPv4", internal: false, address: "127.0.0.1" }] }) } : require(n)), tizen);
+}
 
 // ---- Chrome over its debugging protocol ----
 const proc = spawn(chrome, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${join(work, "profile")}`, "--no-first-run", "--no-default-browser-check", "--disable-gpu", "--disable-extensions", "--window-size=1920,1080",
@@ -63,11 +76,28 @@ try {
   let token = 0;
   const live = new Map();
   const tv = await tab(async (on, sessionId) => {
+    if (samsung) {
+      await on("Emulation.setUserAgentOverride", { userAgent: `${(await cdp("Browser.getVersion")).userAgent} Tizen 6.0`, acceptLanguage: "ru-RU,ru" });
+      await on("Runtime.addBinding", { name: "__launch" });
+      await on("Page.addScriptToEvaluateOnNewDocument", { source: `(() => { let n = 0; const no = {}; window.__refused = (i, name) => no[i]({ name });
+        window.tizen = { ApplicationControlData: function (key, value) { this.key = key; this.value = value; }, ApplicationControl: function (o, u, m, c, data) { this.data = data; },
+          application: { getCurrentApplication: () => ({ appInfo: { packageId: "SkMateIPTV" }, exit() {} }), launchAppControl(c, id, ok, bad) { no[++n] = bad; __launch(JSON.stringify({ i: n, id, data: c.data })); } } }; })()` });
+      hears.push((m) => {
+        if (m.method !== "Runtime.bindingCalled" || m.sessionId !== sessionId || m.params.name !== "__launch") return;
+        const { i, id, data } = JSON.parse(m.params.payload);
+        if (process.env.NO_SERVICE || id !== "SkMateIPTV.Service") { void on("Runtime.evaluate", { expression: `__refused(${i}, "NotFoundError")` }); return; }
+        if (silent) return;
+        request = { callerAppId: "SkMateIPTV.SkMate", appControl: { data } };
+        tizenService.exports.onRequest();
+      });
+      return;
+    }
     await on("Runtime.addBinding", { name: "__luna" });
     await on("Page.addScriptToEvaluateOnNewDocument", { source: `(() => { let n = 0; const all = {}; window.__lunaSays = (i, t) => all[i] && all[i].onservicecallback && all[i].onservicecallback(t);
       window.PalmServiceBridge = function () { this.i = ++n; all[this.i] = this; }; PalmServiceBridge.prototype.call = function (u, p) { __luna(JSON.stringify({ i: this.i, u, p })); }; PalmServiceBridge.prototype.cancel = function () { __luna(JSON.stringify({ i: this.i, cancel: 1 })); delete all[this.i]; }; })()` });
     hears.push((m) => {
       if (m.method !== "Runtime.bindingCalled" || m.sessionId !== sessionId) return;
+      if (silent) return;
       const { i, u, p, cancel } = JSON.parse(m.params.payload);
       const say = (o) => { void on("Runtime.evaluate", { expression: `__lunaSays(${i}, ${JSON.stringify(JSON.stringify({ returnValue: true, ...o }))})` }).catch(() => undefined); };
       if (cancel) { const s = live.get(i); live.delete(i); if (s) methods.open.cancel(s); return; }
@@ -89,9 +119,24 @@ try {
   await tv.run(`document.querySelector('[data-focus="sw-card-remote"]').click()`);
   if (process.env.NO_SERVICE) {
     await tv.until(`document.querySelector('.link-scrim') && !document.querySelector('[data-focus="link-way"]')`, "окно без домашней сети");
-    must(!(await tv.run(`/192\\.168|127\\.0/.test(document.querySelector('.link-scrim').innerText)`)), "старый пакет: окно идёт через интернет, без слов об этом");
+    must(!(await tv.run(`/192\\.168|127\\.0/.test(document.querySelector('.link-scrim').innerText)`)), "старый пакет: окно идёт через интернет");
+    if (samsung) must(!(await tv.run(`!!document.querySelector('.link-scrim .code-pack')`)), "samsung: пробный пакет не советуется");
+    else {
+      const line = await tv.until(`document.querySelector('.link-scrim .code-pack')?.innerText`, "строка про пакет");
+      must(line.includes("SkMate-IPTV-webos"), line);
+    }
+    await sleep(500);
     await tv.shot("staryj-paket");
     await end(0);
+  }
+  if (silent) {
+    must(await tv.run(`!!document.querySelector('.link-scrim .code-qr-wait')`), "служба молчит: сначала кружок с подписью");
+    // There is no internet here either: the window says so in its words, and offers the home network again.
+    await tv.until(`document.querySelector('.link-scrim .dialog-body')?.innerText`, "слова вместо пустого окна");
+    must(!(await tv.run(`document.querySelector('.link-scrim').innerText.includes("SkMate-IPTV-")`)), "молчащей службе новый пакет не советуют");
+    await tv.shot("sluzhba-molchit");
+    silent = false;
+    await tv.run(`document.querySelector('[data-focus="link-way"]').click()`);
   }
   const url = await tv.until(`document.querySelector('.link-scrim svg[role=img][aria-label^="http://"]')?.getAttribute('aria-label')`, "QR домашней сети");
   must(/^http:\/\/[\d.]+:\d+\/#[A-Za-z0-9_-]{43}$/.test(url), `QR ведёт на сам телевизор: ${url.split("#")[0]}`);
