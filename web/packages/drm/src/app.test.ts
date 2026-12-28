@@ -173,18 +173,27 @@ describe("the remote", () => {
     tap("yellow", "ok", "ok");
     expect(f.log[f.log.length - 1]).toBe("settings all");
   });
-  it("opens a channel's menu by a held OK: favourite, move, hide (#5036)", () => {
+  it("opens a channel's menu by a held OK: watch, favourite, move, hide (#5036, #5823)", () => {
     const f = fake();
     const r = start(f.host);
     f.host.open("c4", "G");
     tap("ok"); hold("ok"); expect(title(r)).toBe("Channel 5");
-    expect(names(r)).toEqual(["Add or remove favourite", "Programme", expect.any(String), "Move", "Hide", expect.any(String), expect.any(String)]);
-    tap("ok"); expect(f.log).toContain("fav c4"); expect(title(r)).toBe("Group · 3");
-    hold("ok"); tap("down", "down", "down", "ok"); expect(title(r)).toBe("Move: Group"); expect(names(r)).toEqual(["Channel 5", "Channel 6", "Channel 7"]);
+    expect(names(r)).toEqual(["Watch", "Add or remove favourite", "Programme", expect.any(String), "Move", "Hide", "Mini screen", expect.any(String), expect.any(String)]);
+    expect(picked(r)).toBe("Watch"); tap("down", "ok"); expect(f.log).toContain("fav c4"); expect(title(r)).toBe("Group · 3");
+    hold("ok"); tap("down", "down", "down", "down", "ok"); expect(title(r)).toBe("Move: Group"); expect(names(r)).toEqual(["Channel 5", "Channel 6", "Channel 7"]);
     tap("down"); expect(names(r)).toEqual(["Channel 6", "Channel 5", "Channel 7"]); expect(picked(r)).toBe("Channel 5");
     tap("ok"); expect(f.log).toContain("move G c4 c6"); expect(title(r)).toBe("Group · 3");
-    hold("ok"); tap("down", "down", "down", "ok", "down", "back"); expect(f.log.filter((x) => x.startsWith("move "))).toHaveLength(1);
-    hold("ok"); tap("down", "down", "down", "down", "ok"); expect(f.log.some((x) => x.startsWith("hide c"))).toBe(true);
+    hold("ok"); tap("down", "down", "down", "down", "ok", "down", "back"); expect(f.log.filter((x) => x.startsWith("move "))).toHaveLength(1);
+    hold("ok"); tap("down", "down", "down", "down", "down", "ok"); expect(f.log.some((x) => x.startsWith("hide c"))).toBe(true);
+  });
+  it("turns the mini screen on and off from the menus, not from the settings alone (#5764)", () => {
+    const f = fake(100, { loadPrefs: () => JSON.stringify({ picture: "full" }) }), r = start(f.host);
+    let kept = ""; f.host.savePrefs = (x) => { kept = x; };
+    f.host.open("c4", "G");
+    tap("ok"); hold("ok"); tap("down", "down", "down", "down", "down", "down"); expect(picked(r)).toBe("Mini screen");
+    tap("ok"); expect(JSON.parse(kept).picture).toBe("window"); expect(title(r)).toBe("Group · 3");
+    tap("ok", "yellow"); while (picked(r) !== "Mini screen") tap("down");
+    tap("ok"); expect(JSON.parse(kept).picture).toBe("full"); expect(title(r)).toBe("Group · 3");
   });
   it("does not offer to move a channel where the order is the playlist's", () => {
     const r = start(fake().host);
