@@ -5,10 +5,7 @@ import { runGate } from "./runGate";
 import { supportsPreventScroll } from "./legacy";
 import { createPager, getChNavConfig, pagingDirection } from "./chNav";
 import { flingStep } from "./touch";
-import { centerTop, clampIndex, keepInside, revealTop, visibleWindow, wheelTop } from "./virtual";
-
-/** Two steps closer than this are a held key: the list does not slide between them, it follows at once. */
-const SNAP_MS = 170;
+import { centerTop, clampIndex, follows, keepInside, revealTop, visibleWindow, wheelTop } from "./virtual";
 
 export interface VirtualListProps<T> {
   items: readonly T[];
@@ -65,7 +62,7 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
   /** Steps that come faster than the slide takes (a held key) snap: a slide restarted every 45 ms makes the rows wobble. */
   const lastStep = useRef(0);
   const snap = useRef(false);
-  const stepped = () => { const t = Date.now(); snap.current = t - lastStep.current < SNAP_MS; lastStep.current = t; };
+  const stepped = (held = false) => { const t = Date.now(); snap.current = follows(held, t - lastStep.current); lastStep.current = t; };
   const win = visibleWindow(top, viewH, p.rowHeight, p.items.length);
   const pager = useRef(createPager());
 
@@ -134,7 +131,7 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
     }
     heading.current = to;
     logoGate.busy();
-    stepped();
+    stepped(e.repeat);
     // Hammered as fast as a held key (a held one is seen in dpad.ts): the rows coming into view are skeletons too.
     if (snap.current) runGate.step();
     // The next row is nearly always drawn already (rows of room around the screen): it gets the focus in this very
