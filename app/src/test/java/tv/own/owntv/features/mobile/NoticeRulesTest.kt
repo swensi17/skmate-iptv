@@ -33,7 +33,8 @@ class NoticeRulesTest {
         assertEquals(listOf(plain), NoticeRules.outdated(listOf(new, plain, button)))
     }
 
-    private fun notice(id: Long, action: TvNotices.Action? = null) = TvNotices.Notice(id, "n$id", null, 1_000L, action = action)
+    private fun notice(id: Long, action: TvNotices.Action? = null) =
+        TvNotices.Notice(id, "n$id", null, 1_000L, action = action)
 
     @Test
     fun `the drawing of the search page needs room`() {
