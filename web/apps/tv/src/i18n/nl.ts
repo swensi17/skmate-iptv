@@ -180,7 +180,7 @@ export const nl: Record<keyof typeof en, string> = {
   vodStartOver: "Opnieuw beginnen",
   vodSeason: "Seizoen {n}",
   vodSpecials: "Specials",
-  vodSE: "S{s} · E{e}",
+  vodSE: "S{s}, E{e}",
   vodWatched: "Bekeken",
   vodNoEpisodes: "Geen afleveringen beschikbaar.",
   vodEpisodesFailed: "De afleveringen konden niet van de provider worden geladen ({error}).",

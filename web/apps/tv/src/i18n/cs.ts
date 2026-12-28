@@ -180,7 +180,7 @@ export const cs: Record<keyof typeof en, string> = {
   vodStartOver: "Přehrát od začátku",
   vodSeason: "Řada {n}",
   vodSpecials: "Speciály",
-  vodSE: "S{s} · E{e}",
+  vodSE: "S{s}, E{e}",
   vodWatched: "Zhlédnuto",
   vodNoEpisodes: "Nejsou k dispozici žádné epizody.",
   vodEpisodesFailed: "Epizody se od poskytovatele nepodařilo načíst ({error}).",

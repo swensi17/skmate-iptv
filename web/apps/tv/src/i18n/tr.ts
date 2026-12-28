@@ -180,7 +180,7 @@ export const tr: Record<keyof typeof en, string> = {
   vodStartOver: "Baştan izle",
   vodSeason: "{n}. Sezon",
   vodSpecials: "Özel bölümler",
-  vodSE: "S{s} · B{e}",
+  vodSE: "S{s}, B{e}",
   vodWatched: "İzlendi",
   vodNoEpisodes: "Kullanılabilir bölüm yok.",
   vodEpisodesFailed: "Bölümler sağlayıcıdan yüklenemedi ({error}).",

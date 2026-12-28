@@ -180,7 +180,7 @@ export const hi: Record<keyof typeof en, string> = {
   vodStartOver: "शुरुआत से चलाएँ",
   vodSeason: "सीज़न {n}",
   vodSpecials: "विशेष एपिसोड",
-  vodSE: "S{s} · E{e}",
+  vodSE: "S{s}, E{e}",
   vodWatched: "देखा गया",
   vodNoEpisodes: "कोई episodes उपलब्ध नहीं हैं।",
   vodEpisodesFailed: "प्रदाता से एपिसोड लोड नहीं हो सके ({error})।",

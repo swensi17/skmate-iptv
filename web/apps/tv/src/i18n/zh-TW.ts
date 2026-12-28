@@ -180,7 +180,7 @@ export const zhTW: Record<keyof typeof en, string> = {
   vodStartOver: "從頭播放",
   vodSeason: "第 {n} 季",
   vodSpecials: "特別篇",
-  vodSE: "第{s}季 · 第{e}集",
+  vodSE: "第{s}季第{e}集",
   vodWatched: "已看",
   vodNoEpisodes: "沒有可用的集數。",
   vodEpisodesFailed: "無法從供應商載入集數（{error}）。",

@@ -180,7 +180,7 @@ export const ko: Record<keyof typeof en, string> = {
   vodStartOver: "처음부터 보기",
   vodSeason: "시즌 {n}",
   vodSpecials: "스페셜",
-  vodSE: "시즌 {s} · 에피소드 {e}",
+  vodSE: "시즌 {s}, 에피소드 {e}",
   vodWatched: "시청함",
   vodNoEpisodes: "이용 가능한 에피소드가 없습니다.",
   vodEpisodesFailed: "공급자에서 에피소드를 불러오지 못했습니다({error}).",

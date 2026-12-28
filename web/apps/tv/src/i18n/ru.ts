@@ -178,7 +178,7 @@ export const ru = {
   vodStartOver: "Смотреть с начала",
   vodSeason: "Сезон {n}",
   vodSpecials: "Спецвыпуски",
-  vodSE: "Сезон {s} · Серия {e}",
+  vodSE: "Сезон {s}, серия {e}",
   vodWatched: "Просмотрено",
   vodNoEpisodes: "Серий пока нет",
   vodEpisodesFailed: "Серии не загрузились ({error})",

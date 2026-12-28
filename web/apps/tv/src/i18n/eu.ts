@@ -180,7 +180,7 @@ export const eu: Record<keyof typeof en, string> = {
   vodStartOver: "Hasieratik hasi",
   vodSeason: "{n}. denboraldia",
   vodSpecials: "Bereziak",
-  vodSE: "{s}D · {e} A",
+  vodSE: "{s}D, {e} A",
   vodWatched: "Ikusita",
   vodNoEpisodes: "Ez dago atalik eskuragarri.",
   vodEpisodesFailed: "Ezin izan dira atalak hornitzailetik kargatu ({error}).",

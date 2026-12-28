@@ -126,7 +126,7 @@ export const SAME_IN: Readonly<Record<string, string>> = {
   "Stage": "kk ky ru tg uz",
   "stereo": "cs da de it nb nl pl sv tr uz",
   "System": "da de nb pl sv",
-  "S{s} · E{e}": "bn cs de fr hi it ja ml nb nl",
+  "S{s}, E{e}": "bn cs de fr hi it ja ml nb nl",
   "Tennis": "da de fr it nb nl sv uz",
   "Thai": "da hu nb",
   "Type": "da fr nb nl",

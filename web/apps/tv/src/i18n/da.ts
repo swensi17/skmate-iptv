@@ -180,7 +180,7 @@ export const da: Record<keyof typeof en, string> = {
   vodStartOver: "Start forfra",
   vodSeason: "Sæson {n}",
   vodSpecials: "Specialafsnit",
-  vodSE: "S{s} · A{e}",
+  vodSE: "S{s}, A{e}",
   vodWatched: "Set",
   vodNoEpisodes: "Ingen tilgængelige afsnit.",
   vodEpisodesFailed: "Afsnittene kunne ikke hentes fra udbyderen ({error}).",

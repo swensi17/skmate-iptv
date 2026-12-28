@@ -189,7 +189,7 @@ export function VodDetails(p: {
     else if (bottom > box.offsetHeight - under) by = bottom - (box.offsetHeight - under);
     // The first screen leaves whole: no strip of the poster over what is being read.
     const next = box.querySelector<HTMLElement>(".film-top")?.nextElementSibling;
-    box.scrollTop += next ? Math.max(by, (next.getBoundingClientRect().top - b.top) / k - 70) : by;
+    box.scrollTop += next ? Math.max(by, (next.getBoundingClientRect().top - b.top) / k - 36) : by;
   };
   /** ▼ from the buttons of a show goes to its seasons: by the shape of the screen alone it went past them. */
   const onKeyDown = (e: KeyboardEvent) => {
@@ -203,7 +203,8 @@ export function VodDetails(p: {
   const year = p.item.year ?? askedTitles(p.item.name).year ?? facts?.year ?? null;
   const name = nameOnly(p.item.name, year);
   const country = facts?.countries[0] ? countryName(facts.countries[0], lang) : null;
-  const words = [facts?.minutes ? lengthOf(facts.minutes) : null, facts && facts.genres.length > 0 ? facts.genres.slice(0, 3).join(", ") : null].filter(Boolean).join("  ·  ");
+  // TMDB writes the genres of films in small letters and those of shows in capitals: one way for both.
+  const words = [facts?.minutes ? lengthOf(facts.minutes) : null, facts && facts.genres.length > 0 ? facts.genres.slice(0, 3).join(", ").replace(/[А-ЯЁ](?=[а-яё])/g, (c) => c.toLowerCase()) : null].filter(Boolean).join(", ");
   const chips: ComponentChildren[] = [];
   if (facts?.rating) chips.push(<span class="film-chip film-rate" key="r"><b>{facts.rating.toFixed(1)}</b><span>TMDB</span></span>);
   else if (p.item.rating) chips.push(<span class="film-chip film-rate" key="r"><b>{t("vodRating", { r: p.item.rating.toFixed(1) })}</b></span>);
@@ -232,7 +233,7 @@ export function VodDetails(p: {
                 <>
                   <button type="button" class="film-btn film-play" data-focus="vd-play" onClick={() => play(resumable ? resumable.positionMs : 0)}>
                     <Icon name="play" size={30} />
-                    <span>{resumable ? `${movie ? t("vodResume") : t("vodResumeEpisode", { name: episodeLabel(nextUp as Episode) })} · ${clockOf(resumable.positionMs)}`
+                    <span>{resumable ? `${movie ? t("vodResume") : t("vodResumeEpisode", { name: episodeLabel(nextUp as Episode) })} ${clockOf(resumable.positionMs)}`
                       : movie ? t("homeMenuWatch") : t("vodPlayEpisode", { name: episodeLabel(nextUp as Episode) })}</span>
                   </button>
                   {resumable ? <button type="button" class="film-btn" data-focus="vd-start" onClick={() => play(0)}>{t("vodStartOver")}</button> : null}
