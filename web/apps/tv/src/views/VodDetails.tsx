@@ -164,7 +164,14 @@ export function VodDetails(p: {
   const { compact } = useLayout();
   const root = useReturnFocus();
   const scroller = useRef<HTMLDivElement>(null);
-  useEffect(() => { focusFirst(document, "vd-play"); }, [p.item.id, episodes === null, failed]);
+  const opened = useRef("");
+  useEffect(() => {
+    // The episodes came while the viewer was at the heart or reading below: the cursor stays where it was put.
+    const on = document.activeElement as HTMLElement | null, moved = !!on && on !== root.current && !!root.current?.contains(on);
+    if (opened.current === p.item.id && moved && !/^vd-(play|close)$/.test(on?.dataset.focus ?? "")) return;
+    opened.current = p.item.id;
+    focusFirst(document, "vd-play");
+  }, [p.item.id, episodes === null, failed]);
 
   const { facts, still } = useFilmFacts(p.item, p.kind === "movie" ? "movie" : "tv", p.settings, compact);
   const seasons = useMemo(() => (episodes ? seasonsOf(episodes) : []), [episodes]);

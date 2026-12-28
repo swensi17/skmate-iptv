@@ -4,9 +4,10 @@ import { t } from "../i18n";
 import { desktop } from "../state/desktop";
 import { canSeal } from "../state/pairCrypto";
 import { buildBackup, parseBackup, restoreBackup } from "../state/backup";
-import { copyTime, saveCopy, savedCopies, type SavedCopy } from "../state/savedCopies";
+import { copyFault, copyTime, saveCopy, savedCopies, type SavedCopy } from "../state/savedCopies";
 import { loadFavorites } from "../state/favorites";
 import { loadHistory } from "../state/history";
+import { note } from "../state/journal";
 import { detectPlatform } from "../platform";
 import { canPickFiles } from "../platform/files";
 import { Confirm } from "./Confirm";
@@ -51,11 +52,12 @@ export function BackupPanel({ playlists }: { playlists: number }) {
   const save = async () => {
     const backup = buildBackup(localStorage);
     setStatus({ text: t("sa_settings_backup_working") }); // making room on a full TV takes seconds
-    const kept = await saveCopy(backup).then(() => true, () => false);
+    let why: unknown = null;
+    const kept = await saveCopy(backup).then(() => true, (e: unknown) => { why = e; note("backup", `not kept: ${String((e as Error | null)?.name ?? "")} ${String((e as Error | null)?.message ?? e)}`.slice(0, 120)); return false; });
     setCopies(await savedCopies());
     // A TV's browser takes no file, whatever it says: the copy above is the backup there.
     if (detectPlatform() !== "browser") {
-      setStatus(kept ? { text: t("bkSavedHere"), ok: true } : { text: t("bkNoRoom"), error: true });
+      setStatus(kept ? { text: t("bkSavedHere"), ok: true } : { text: t(copyFault(why)), error: true });
       return;
     }
     try {
@@ -85,6 +87,8 @@ export function BackupPanel({ playlists }: { playlists: number }) {
   const picker = useFilePicker("backup", load, (m) => { if (m) setStatus({ text: m, error: true }); });
   const other = () => setSync(true);
   const last = copies[0];
+  /** An old engine cannot seal a copy, and its rows are not there: the card must not send the viewer to them. */
+  const toPhone = canSeal() && !desktop();
 
   return (
     <>
@@ -92,11 +96,11 @@ export function BackupPanel({ playlists }: { playlists: number }) {
         <span class="set-card-icon muted"><svg viewBox="0 0 256 256" width={40} height={40} fill="currentColor" aria-hidden="true"><path d="M247.93,124.52C246.11,77.54,207.07,40,160.06,40A88.1,88.1,0,0,0,81.29,88.67h0A87.48,87.48,0,0,0,72,127.73,8.18,8.18,0,0,1,64.57,136,8,8,0,0,1,56,128a103.66,103.66,0,0,1,5.34-32.92,4,4,0,0,0-4.75-5.18A64.09,64.09,0,0,0,8,152c0,35.19,29.75,64,65,64H160a88.09,88.09,0,0,0,87.93-91.48Zm-38.31,13.14a8,8,0,0,1-11.31,0L168,107.31V176a8,8,0,0,1-16,0V107.31l-30.31,30.35a8,8,0,0,1-11.31-11.32l44-44a8,8,0,0,1,11.31,0l44,44A8,8,0,0,1,209.62,137.66Z" /></svg></span>
         <span class="set-card-text">
           <span class="set-status-title">{last ? t("bkLast", { when: copyTime(last.at) }) : t("sa_more_backup_never_title")}</span>
-          <span class="set-status-body">{last ? t("bkLastBody") : tf("sa_more_backup_never_body", pl("sa_more_playlist_count", playlists), pl("sa_more_count_favorites", favs), pl("sa_more_count_history", history))}</span>
+          <span class="set-status-body">{last ? t(toPhone ? "bkLastBody" : "bkSavedHere") : tf("sa_more_backup_never_body", pl("sa_more_playlist_count", playlists), pl("sa_more_count_favorites", favs), pl("sa_more_count_history", history))}</span>
         </span>
       </div>
       {/* Rows like every other page, no cards. */}
-      {canSeal() && !desktop() ? <>
+      {toPhone ? <>
         <SRow id="bk-phone" icon="PHONE" title={t("bkPhoneSave")} line={t("bkPhoneSaveLine")} onOk={() => setPhone("save")} />
         <SRow id="bk-phone-load" icon="REFRESH" title={t("bkPhoneLoad")} onOk={() => setPhone("load")} />
       </> : null}

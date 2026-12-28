@@ -14,9 +14,15 @@ export interface SavedCopy { at: number; text: string }
 /** Where the copies lie: the database, or a stand-in for the tests. */
 export interface CopyStore { all(): Promise<SavedCopy[]>; put(c: SavedCopy): Promise<void>; drop(at: number): Promise<void> }
 
+/** A store that is full or broken may say nothing at all, neither success nor error: "Working" stood there for good. */
+export const SILENT_MS = 20_000;
+
 function run<T>(mode: IDBTransactionMode, work: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  return new Promise((ok, no) => {
-    if (typeof indexedDB === "undefined") { no(new Error("no IndexedDB")); return; }
+  return new Promise((yes, fail) => {
+    if (typeof indexedDB === "undefined") { fail(new Error("no IndexedDB")); return; }
+    const timer = setTimeout(() => fail(new Error("the store did not answer")), SILENT_MS);
+    const ok = (v: T) => { clearTimeout(timer); yes(v); };
+    const no = (e: unknown) => { clearTimeout(timer); fail(e); };
     const open = indexedDB.open(DB, 1);
     open.onupgradeneeded = () => { open.result.createObjectStore(STORE); };
     open.onerror = () => no(open.error);
@@ -56,6 +62,9 @@ export async function saveCopy(b: Backup, store: CopyStore = device, free?: (ste
   }
   for (const c of old.slice(KEEP_COPIES - 1)) await store.drop(c.at).catch(() => undefined);
 }
+
+/** What to say of a copy that was not kept: only a full store is short of room, one that does not answer said so too (#5560). */
+export const copyFault = (e: unknown): "bkNoRoom" | "sa_settings_backup_export_error" => (isFull(e) ? "bkNoRoom" : "sa_settings_backup_export_error");
 
 /** "22.12.2026, 21:19", in the viewer's own time zone. */
 export function copyTime(at: number): string {
