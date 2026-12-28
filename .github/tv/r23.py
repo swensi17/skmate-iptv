@@ -990,13 +990,24 @@ def lite26():
     m=len(srv()); held(); shot('lt-menu'); key(23,wait=9); o=opens(m); shot('lt-watch'); ok('Lite: the first line of the menu opens the channel',bool(o),o); ok('and it is no favourite',pull().execute('select count(*) from favorites').fetchone()==(0,)); start(); time.sleep(12)
     key(23,wait=9); key(23,wait=4); shot('lt-list'); held(); key(*[20]*4,wait=.6); shot('lt-mini-line'); key(23,wait=3); shot('lt-mini-on'); key(4,wait=3); shot('lt-mini-list'); start(); time.sleep(12); key(23,wait=9); key(23,wait=5); shot('lt-mini-restart')
     # a category carried down, both playlists have it
-    key(21,wait=3); shot('lt-cats'); key(20,wait=1); held(); shot('lt-cat-menu'); key(23,wait=3); shot('lt-cat-move'); key(20,wait=1); shot('lt-cat-down'); key(23,wait=3); shot('lt-cat-done'); time.sleep(5); shot('lt-cat-later'); start(); time.sleep(12); key(23,wait=9); key(23,wait=4); key(21,wait=3); shot('lt-cat-restart')
+    start(); time.sleep(12); key(21,wait=3); shot('lt-cats'); key(20,wait=1); held(); shot('lt-cat-menu'); key(23,wait=3); shot('lt-cat-move'); key(20,wait=1); shot('lt-cat-down'); key(23,wait=3); shot('lt-cat-done'); time.sleep(5); shot('lt-cat-later'); start(); time.sleep(12); key(21,wait=3); shot('lt-cat-restart')
     say('order',adb('exec-out',f'cat {D}/files/datastore/owntv_customizations.preferences_pb',out=True)[:600])
+def fill(place,text):
+    # the fields of the form have no words of their own for the walker: counted down from the kind of the playlist
+    for t in range(3):
+        for i in range(12):
+            if focused().startswith('Тип'): break
+            key(19,wait=.5)
+        key(*[20]*place,wait=.7); key(23,wait=2); sh(f"input text '{text}'"); time.sleep(2); key(66,wait=1)
+        if b'mInputShown=true' in adb('shell','dumpsys input_method',out=True): key(4)
+        if text in texts(still_dump()): return True
+        snap(f'fill-{t}')
+    return False
 def form26():
-    fresh(U+'pl.m3u'); adding(); snap('fr-kinds'); press('^Ввести здесь',10); time.sleep(3); snap('fr-form'); press('^M3U|^Ссылка',4); snap('fr-m3u')
-    typed('^URL-адрес','portal::[key:1234]http://host.tv/list'); time.sleep(3); t=texts(snap('fr-portal')); ok('a link of another kind: said at once','Такая ссылка не поддерживается' in t,t[:600]); r=still_dump(); f=[label(n) for n in r.iter('node') if 'User-Agent' in label(n)]; say('agent row',f)
+    fresh(U+'pl.m3u'); adding(); snap('fr-kinds'); press('^Ввести здесь',10); time.sleep(3); snap('fr-form'); 
+    fill(1,'portal::[key:1234]http://host.tv/list'); time.sleep(3); t=texts(snap('fr-portal')); ok('a link of another kind: said at once','Такая ссылка не поддерживается' in t,t[:600]); r=still_dump(); f=[label(n) for n in r.iter('node') if 'User-Agent' in label(n)]; say('agent row',f)
 def agent26():
-    fresh(U+'pl.m3u'); adding(); press('^Ввести здесь',10); time.sleep(3); typed('^URL-адрес',U+'own/pl.m3u'); time.sleep(12); t=texts(snap('ag-refused')); ok('refused, and told to check the User-Agent','User-Agent' in t,t[-500:]); x=typed('^User-Agent','MyBox/1.0'); time.sleep(10); t=texts(snap('ag-typed')); ok('the User-Agent is typed on the same form',x,t[-400:])
+    fresh(U+'pl.m3u'); adding(); press('^Ввести здесь',10); time.sleep(3); fill(1,U+'own/pl.m3u'); time.sleep(12); t=texts(snap('ag-refused')); ok('refused, and told to check the User-Agent','User-Agent' in t,t[-500:]); x=fill(3,'MyBox/1.0'); time.sleep(10); t=texts(snap('ag-typed')); ok('the User-Agent is typed on the same form',x,t[-400:])
     n=imported('ag'); L=[l for l in srv() if ' agent ' in l and 'own' in l]; say(L[-6:]); ok('the playlist came with it',len(n)==2 and 'MyBox' in L[-1],n,L[-1:]); c=pull(); ids=[x[0] for x in c.execute('select id from sources order by id')]; ua=c.execute('select userAgent from sources order by id').fetchall(); c.close(); say(ua); long('default_source_id',ids[-1]); m=len(srv()); full(); time.sleep(5); q=[l for l in srv()[m-1:] if ' agent /live/' in l]; ok('and the channel is asked for with it too',bool(q) and all('MyBox' in l for l in q),q[:3])
 back28=back16; exit28=exit16
 still(True); sh('wm size 1920x1080; wm density 285'); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(20)
