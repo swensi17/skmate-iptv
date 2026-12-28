@@ -38,13 +38,13 @@
   background: var(--st-control-solid); color: var(--st-text); font: 700 28px var(--st-font); white-space: nowrap; cursor: pointer; }
 .film-btn > svg { flex: none; }
 .film-btn > svg + span { margin-left: 18px; }
-.film-mark { width: 100px; padding: 0; }
+.film-mark { position: relative; width: 100px; padding: 0; }
 .film-mark.on { color: var(--st-blue); }
 .film-btn:focus { background: var(--st-focus-fill); color: #121212; }
 .film-mark.on:focus { color: var(--st-plate-blue); }
 :root[data-theme="light"] .film-btn:focus { background: var(--st-accent); color: var(--st-on-accent); }
 /* On the plate of the accent its own colour says nothing: a chosen mark has a line around it. */
-:root[data-theme="light"] .film-mark.on:focus { box-shadow: inset 0 0 0 5px var(--st-accent), inset 0 0 0 9px var(--st-on-accent); }
+:root[data-theme="light"]:not([data-layout="compact"]) .film-mark.on:focus::after { content: ""; position: absolute; left: 5px; top: 5px; right: 5px; bottom: 5px; border: 4px solid var(--st-on-accent); border-radius: 13px; }
 :root[data-theme="light"] .film-ep:focus .film-ep-n, :root[data-theme="light"] .film-ep:focus .film-ep-done { color: var(--st-on-accent); }
 :root[data-theme="light"] .film-ep:focus .vd-ep-bar, :root[data-theme="light"] .film-list:focus .film-count { background: rgba(255, 255, 255, .25); color: var(--st-on-accent); }
 :root[data-theme="light"] .film-ep:focus .vd-ep-bar span { background: var(--st-on-accent); }
