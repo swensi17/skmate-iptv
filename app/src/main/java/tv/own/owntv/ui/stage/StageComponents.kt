@@ -207,12 +207,14 @@ fun StageSurface(
     // On a grey side panel (the menu, the categories) focus is a white card with softly rounded corners.
     val whiteFocus = focused && tvBox && palette.isLight && LocalWhiteFocus.current &&
         (focusStyle == StageFocus.FX || focusStyle == StageFocus.FILLED || focusStyle == StageFocus.PRIMARY)
+    val inkFocus = focused && tvBox && palette.isLight && LocalInkFocus.current
     val whiteShape = if (pill) focusShape(radius) else androidx.compose.foundation.shape.RoundedCornerShape(WhiteFocusRadius)
     Box(
         modifier = Modifier.wholePart().then(modifier)
             .stageLift(focused, focusStyle)
             .then(
                 when {
+                    inkFocus -> Modifier.background(palette.text, FocusBarShape)
                     // One focus everywhere: a plain grey bar, square, across the whole line. No card, no outline, no shadow.
                     whiteFocus || sheetFocus ->
                         Modifier.background(if (palette.isLight) LightFocusFill else SheetFocusFill, FocusBarShape)
@@ -233,10 +235,10 @@ fun StageSurface(
         contentAlignment = contentAlignment,
     ) {
         // The light bar takes the light theme's dark text: the light palette, and an accent whose "on" colour is ink.
-        val onLightBar = sheetFocus || whiteFocus
-        val light = tv.own.owntv.ui.theme.StagePalette.Light
+        val onLightBar = sheetFocus || whiteFocus || inkFocus
+        val light = if (inkFocus) tv.own.owntv.ui.theme.StagePalette.Dark else tv.own.owntv.ui.theme.StagePalette.Light
         // The accent as it reads on the light bar: amber or white on it was next to invisible.
-        val bar = if (palette.isLight) LightFocusFill else SheetFocusFill
+        val bar = if (inkFocus) palette.text else if (palette.isLight) LightFocusFill else SheetFocusFill
         val live = tv.own.owntv.ui.theme.liveAccent
         val liveOnBar = if (onLightBar) BarInk.live.of(live, bar) else live
         val onBar = if (onLightBar) BarInk.accent.of(accent.accent, bar) else accent.accent
@@ -255,6 +257,9 @@ fun StageSurface(
 
 /** True inside a grey side panel (the menu, the categories): focus there is a white card, see [StageSurface]. */
 val LocalWhiteFocus = androidx.compose.runtime.compositionLocalOf { false }
+
+/** True among buttons that are grey themselves: on a light page the grey bar would not show, so focus there is dark. */
+val LocalInkFocus = androidx.compose.runtime.compositionLocalOf { false }
 
 /** The white card's corners: softly rounded, not a pill. */
 internal val WhiteFocusRadius = 16.mpx
