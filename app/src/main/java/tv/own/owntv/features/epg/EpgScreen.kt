@@ -788,6 +788,7 @@ fun EpgScreen(
             val railCounts by liveVm.railCounts.collectAsStateWithLifecycle()
             val (sheetEntries, _) = liveCategoryEntries(railItems, railCounts)
             LiveCategories(
+                onPlaylist = { if (liveMode) liveVm.select(LiveKey.All) else vm.setCategoryFilter(LiveKey.All) },
                 searchQuery = vm.categoryQuery.collectAsStateWithLifecycle().value,
                 onSearchQueryChange = vm::setCategoryQuery,
                 entries = sheetEntries,

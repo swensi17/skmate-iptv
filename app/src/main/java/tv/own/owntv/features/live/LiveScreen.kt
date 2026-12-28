@@ -934,6 +934,7 @@ fun LiveScreen(
 
         if (separate) {
             LiveCategories(
+                onPlaylist = { vm.select(LiveKey.All) },
                 entries = categoryEntries,
                 selectedIndex = selectedIndex,
                 groupsHeading = groupsHeading,
@@ -1541,6 +1542,7 @@ fun LiveScreen(
             ) { -it },
         ) {
             LiveCategories(
+                onPlaylist = { vm.select(LiveKey.All) },
                 entries = categoryEntries,
                 selectedIndex = selectedIndex,
                 groupsHeading = groupsHeading,
