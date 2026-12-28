@@ -596,7 +596,13 @@ internal fun LiveStagePane(
     }
     // Back from full screen on the same stream: its picture goes on in the pane, with nothing to wait for.
     val shown by previewEngine.pictureShown.collectAsStateWithLifecycle()
-    val goesOn = shown && sawLoadingFor != channel?.id && previewEngine.currentUrl == channel?.streamUrl &&
+    // Told by the channel as well as by its address: HLS, a portal's link and the archive play from another one, and a
+    // picture that was going on went behind the skeleton for a moment there.
+    val live = tv.own.owntv.core.model.MediaType.LIVE.name
+    val key = channel?.let { tv.own.owntv.core.player.enginePinKey(it.sourceId, live, it.remoteId) }
+    val sameStream = previewEngine.currentUrl == channel?.streamUrl ||
+        (key != null && previewEngine.currentMeta.value.contentKey == key)
+    val goesOn = shown && sawLoadingFor != channel?.id && sameStream &&
         previewState == tv.own.owntv.player.LivePreviewEngine.State.PLAYING
     val skeleton = showVideo && channel != null && readyFor != channel.id && mpvPlayer == null && !goesOn &&
         previewState != tv.own.owntv.player.LivePreviewEngine.State.ERROR
