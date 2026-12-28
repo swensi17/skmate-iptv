@@ -231,7 +231,7 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/search/SearchViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
-        <error line="185" column="17" source="standard:backing-property-naming" />
+        <error line="196" column="17" source="standard:backing-property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/series/SeriesScreen.kt">
         <error line="5" column="1" source="standard:import-ordering" />
