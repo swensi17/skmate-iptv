@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -83,7 +84,7 @@ internal fun LazyListScope.titleDetails(ui: TitleUi, edge: Dp, onEnter: () -> Un
 
 private fun Modifier.onEnter(action: () -> Unit): Modifier = onFocusChanged { if (it.hasFocus) action() }
 
-/** A line is no longer than is easy to read. A plot longer than the room it has unfolds with OK. */
+/** As wide as the page. A plot longer than the room it has unfolds with OK. */
 @Composable
 private fun Plot(text: String) {
     var open by remember(text) { mutableStateOf(false) }
@@ -92,7 +93,7 @@ private fun Plot(text: String) {
     val focused by touch.collectIsFocusedAsState()
     Text(
         text,
-        Modifier.offset(x = -PLOT_EDGE.mpx).widthIn(max = PLOT_WIDTH.mpx)
+        Modifier.offset(x = -PLOT_EDGE.mpx).fillMaxWidth()
             .background(if (focused) StageColors.Ink.copy(alpha = HELD) else StageColors.Ink.copy(alpha = 0f), RoundedCornerShape(12.mpx))
             .clickable(touch, indication = null) { if (cut) open = !open }
             .padding(horizontal = PLOT_EDGE.mpx, vertical = 12.mpx),
@@ -207,7 +208,6 @@ internal fun PersonPhoto(name: String, url: String?, size: Dp, letters: TextStyl
 internal fun initials(name: String): String = name.split(' ').mapNotNull { it.firstOrNull() }.take(2).joinToString("").uppercase()
 
 /** About 75 letters. */
-private const val PLOT_WIDTH = 990
 
 /** The highlight reaches this far past the words, which stand under the heading. */
 private const val PLOT_EDGE = 16

@@ -687,7 +687,7 @@ class LivePreviewEngine(
         lastShown = 0; lastRead = 0L; stuckChecks = 0; sawLife = false; bufferedOnce = false; shownThisOpen = false
         bufferedAt = 0L
         progressAt = SystemClock.elapsedRealtime(); bufferedPercent = 0f; bufferingWatch.reset()
-        vlcPositionMs = 0L; heldPositionMs = null
+        vlcPositionMs = 0L; heldPositionMs = null; pausedArchive.reset()
         vlcLengthMs = 0L; vlcSeekable = false; main.removeCallbacks(seekRun)
         loss.reset(); steadyAt = 0L
         _streamFacts.value = null // the last channel's facts are not this one's
@@ -1043,8 +1043,9 @@ class LivePreviewEngine(
                 // Nothing moved during a pause, and that is no stall: the count of quiet seconds starts here.
                 if (!_isPlaying.value) progressAt = SystemClock.elapsedRealtime()
                 _isPlaying.value = true
+                pausedArchive.onPlay()
             }
-            MediaPlayer.Event.TimeChanged -> { vlcPositionMs = e.timeChanged; showVideoTime(e.timeChanged) }
+            MediaPlayer.Event.TimeChanged -> if (!startedOver(e.timeChanged)) { vlcPositionMs = e.timeChanged; showVideoTime(e.timeChanged) }
             MediaPlayer.Event.LengthChanged -> { vlcLengthMs = e.lengthChanged; checkFinished() }
             MediaPlayer.Event.SeekableChanged -> { vlcSeekable = e.seekable; checkFinished() }
             // The tracks are read again with the first picture: when they were added the size was still 0×0.
@@ -1054,9 +1055,21 @@ class LivePreviewEngine(
             MediaPlayer.Event.EndReached -> ended()
             MediaPlayer.Event.Stopped -> { _isPlaying.value = false }
             // A pause is said by its own event; without it the player's pause key kept showing "playing".
-            MediaPlayer.Event.Paused -> { _isPlaying.value = false }
+            MediaPlayer.Event.Paused -> { _isPlaying.value = false; if (fromStart) pausedArchive.onPause() }
             else -> Unit
         }
+    }
+
+    private val pausedArchive = PausedArchiveClock(SystemClock::elapsedRealtime)
+
+    /** The archive began anew after a pause (see [PausedArchiveClock]): it is opened again where it was paused. */
+    private fun startedOver(to: Long): Boolean {
+        if (!fromStart || !pausedArchive.startedOver(from = vlcPositionMs, to = to)) return false
+        val left = vlcPositionMs
+        heldPositionMs = left
+        if (resumeAtMoment?.invoke(true) != true) { heldPositionMs = null; return false }
+        LiveDiagnosticsLog.event("the archive started over after a pause, back to ${left / MS_PER_SEC}s")
+        return true
     }
 
     // ---- a finished video in a channel's place ------------------------------------------------------------
