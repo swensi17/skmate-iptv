@@ -43,7 +43,7 @@ async function walk(name, dist, ua, extra = "") {
     await press("PageDown", "PageDown"); await until("страницы листаются", async () => /Канал 36/.test(await text(".pick"))); await shot("5-page");
     await press("PageUp", "PageUp"); await a.key("Enter", 900); await until("меню канала", title(/Канал 4/)); await shot("5b-channel-menu"); if (!/^Смотреть/.test((await text(".d-name")))) { bad++; console.log("  FAIL меню начинается не со Смотреть"); } await press("ArrowDown", "Enter"); await until("избранное добавлено", async () => /избранн/i.test(await text(".d-note")));
     await press("ArrowLeft"); await until("категории", title(/Категории/)); await shot("6-categories");
-    await press("ArrowUp", "ArrowUp", "ArrowUp", "ArrowUp", "ArrowUp"); for (let i = 0; i < 9 && !/Избранн/.test(await text(".pick")); i++) await press("ArrowDown");
+    for (let i = 0; i < 9 && !/Избранн/.test(await text(".pick")); i++) await press("ArrowUp");
     await press("Enter"); await until("в избранном канал", async () => /Канал 4/.test(await text(".d-row"))); await press("Escape");
     await press("red"); await until("программа", title(/Программа/)); await until("передачи", async () => (await text(".d-row")).length > 100); await shot("7-programme");
     await press("ArrowUp", "ArrowUp", "Enter"); await until("архив играет", async () => /utc=/.test(TV.seen[TV.seen.length - 1]) && await plays(), 20000); await sleep(400); await shot("8-archive");
