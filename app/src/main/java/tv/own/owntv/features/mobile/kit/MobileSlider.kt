@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
@@ -99,7 +100,7 @@ internal fun MobileSlider(icon: OwnTVIcon, label: String, value: Float, onMove: 
         )
         Text(
             stringResource(R.string.common_percent, (value * WHOLE).roundToInt()), style = MobileType.Line, color = StageColors.Muted, textAlign = TextAlign.End, maxLines = 1,
-            modifier = Modifier.width(44.dp),
+            overflow = TextOverflow.Ellipsis, modifier = Modifier.width(44.dp),
         )
     }
 }
