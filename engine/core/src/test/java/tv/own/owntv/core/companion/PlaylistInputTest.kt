@@ -1,7 +1,9 @@
 package tv.own.owntv.core.companion
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PlaylistInputTest {
@@ -56,5 +58,16 @@ class PlaylistInputTest {
         assertNull(PlaylistInput.login("x".repeat(129)))
         assertEquals("Дом", PlaylistInput.name("До\u0007м"))
         assertEquals(60, PlaylistInput.name("я".repeat(80)).length)
+    }
+
+    /** A chat's link: it holds an http address, and was taken for one. */
+    @Test
+    fun `another player's own link is told from an address`() {
+        listOf("portal::[key:1234]http://host.tv/list", " PORTAL::http://a.b", "[key:1]http://a.b", "acestream://abc").forEach {
+            assertTrue(it, PlaylistInput.isForeign(it))
+        }
+        listOf("", "http://a.b/x::y", "HTTPS://a.b", "a.b/list.m3u", "a.b:8080/list?u=http://c.d", "/storage/list.m3u").forEach {
+            assertFalse(it, PlaylistInput.isForeign(it))
+        }
     }
 }

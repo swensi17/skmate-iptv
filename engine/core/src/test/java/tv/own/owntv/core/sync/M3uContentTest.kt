@@ -2,6 +2,7 @@ package tv.own.owntv.core.sync
 
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.model.MediaType
@@ -56,6 +57,39 @@ class M3uContentTest {
         }
     }
 
+    /** The examples of the TV web app, packages/core/src/m3u/kind.test.ts: both apps sort a list the same way. */
+    @Test
+    fun `a list is sorted as in the web app`() {
+        fun sorted(name: String, group: String, extra: String = "", content: M3uContent = M3uContent.AUTO) =
+            kind("""group-title="$group"$extra,$name""", "http://a/0.m3u8", content)
+        assertEquals(MediaType.MOVIE, sorted("Блиндаж (2024)", "Фильмы"))
+        assertEquals(MediaType.SERIES, sorted("Друзья 1 сезон 5 серия", "Сериалы"))
+        assertEquals(MediaType.SERIES, sorted("Friends S01E05", "Series"))
+        assertEquals(MediaType.SERIES, sorted("Friends 1x05", "Series"))
+        for ((name, group, extra) in listOf(
+            Triple("Первый канал", "Эфирные", ""), Triple("Дом Кино HD", "Кино", ""), Triple("VF Сериалы", "Сериалы", ""),
+            Triple("Кинозал (2024)", "Кинозалы", """ tvg-id="k1""""), Triple("ТВ 1000", "Фильмы", """ tvg-rec="7""""),
+            Triple("Итоги (2024)", "Новости", ""),
+        )) assertEquals(name, MediaType.LIVE, sorted(name, group, extra))
+    }
+
+    @Test
+    fun `a list of films and series is parted into both`() {
+        fun media(inf: String, url: String = "http://a/0.m3u8") = kind(inf, url, M3uContent.MOVIES)
+        assertEquals(MediaType.MOVIE, media("""group-title="ТВ",Первый"""))
+        assertEquals(MediaType.MOVIE, media("""group-title="Кино",Сигма"""))
+        assertEquals(MediaType.SERIES, media("""group-title="Кино",Друзья S01E02"""))
+        assertEquals(MediaType.SERIES, media("""type="series" group-title="Драма",Друзья""", "http://a/1.mp4"))
+        assertEquals(MediaType.SERIES, media(",Pilot", "http://x.test/series/u/p/77.mp4"))
+    }
+
+    @Test
+    fun `a tag is read in any case, and a series group wins over a film's tag`() {
+        assertEquals(MediaType.SERIES, kind("""TVG-TYPE="Series",Кухня""", "http://x.test/a/1.mkv"))
+        assertEquals(MediaType.MOVIE, kind("""type="Movie",Sintel""", "http://x.test/a/1.m3u8"))
+        assertEquals(MediaType.SERIES, kind("""type="movie" group-title="Сериалы",Кухня S02E05""", "http://x.test/a/1.mkv"))
+    }
+
     @Test
     fun `the choice is kept in the section switches, and an older list reads as auto`() {
         fun source(c: M3uContent) = SourceEntity(
@@ -64,6 +98,11 @@ class M3uContentTest {
         for (c in M3uContent.entries) assertEquals(c, M3uContent.of(source(c)))
         assertEquals(M3uContent.AUTO, M3uContent.of(SourceEntity(name = "a", type = SourceType.M3U, url = "http://x")))
         assertEquals(M3uContent.AUTO, M3uContent.of(source(M3uContent.AUTO).copy(syncSeries = false)))
+        // Films as 2.9.25 kept them: the same choice, still to be written the new way.
+        val old = source(M3uContent.MOVIES).copy(syncSeries = false)
+        assertEquals(M3uContent.MOVIES to true, M3uContent.of(old) to M3uContent.filmsOnly(old))
+        assertFalse(M3uContent.filmsOnly(source(M3uContent.MOVIES)))
+        assertFalse(M3uContent.filmsOnly(old.copy(type = SourceType.XTREAM)))
     }
 
     @Test

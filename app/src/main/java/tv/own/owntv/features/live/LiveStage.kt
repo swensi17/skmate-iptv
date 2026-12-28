@@ -1019,24 +1019,38 @@ internal fun LiveCategories(
     paused: Boolean = false,
     /** The list beside the categories follows the cursor: called when focus rests on a group, the sheet staying. */
     onFollow: ((Int) -> Unit)? = null,
+    /** Whose playlists stand in the list as lines of their own: those with channels, films or series. */
+    section: tv.own.owntv.core.model.MediaType = tv.own.owntv.core.model.MediaType.LIVE,
+    /** Another playlist is open: all it has comes up, the open category may have nothing of it. */
+    onPlaylist: () -> Unit = {},
 ) {
     var localQuery by remember { mutableStateOf("") }
     val query = searchQuery ?: localQuery
     val setQuery: (String) -> Unit = onSearchQueryChange ?: { localQuery = it }
-    val visible = remember(entries, query) {
+    val heads = rememberPlaylistHeads(section, listState, searching = query.isNotBlank(), onOpen = onPlaylist)
+    val headsFolded = heads.isFolded
+    val visible = remember(entries, query, headsFolded) {
         val q = query.trim()
-        if (q.isEmpty()) entries.indices.toList() else entries.indices.filter { entries[it].label.contains(q, ignoreCase = true) }
+        when {
+            headsFolded -> emptyList()
+            q.isEmpty() -> entries.indices.toList()
+            else -> entries.indices.filter { entries[it].label.contains(q, ignoreCase = true) }
+        }
     }
     val rowFocusers = remember(visible.size) { List(visible.size) { FocusRequester() } }
     val searchFocus = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
+    // TV-box look: a search field only where there are enough groups to need one.
+    val searchShown = !tv.own.owntv.features.shell.TvBoxNav || entries.size > CATEGORY_SEARCH_MIN || query.isNotEmpty()
+    val firstRow = heads.order.above.size + if (searchShown) 1 else 0
     // CH+/− in the categories changes the selection; the highlight follows it there.
     var hasFocus by remember { mutableStateOf(false) }
     LaunchedEffect(selectedIndex) {
         val pos = visible.indexOf(selectedIndex)
         // With the list following the cursor the "selection" is the row already under it: leave it where it is.
+        if (heads.focused) return@LaunchedEffect
         if (!hasFocus || pos < 0 || onFollow != null) return@LaunchedEffect
-        runCatching { listState.scrollToItem(pos + 1) } // +1: the search field is item 0
+        runCatching { listState.scrollToItem(pos + firstRow) }
         withFrameNanos { }
         runCatching { rowFocusers[pos].requestFocus() }
     }
@@ -1045,7 +1059,7 @@ internal fun LiveCategories(
         visible.indexOf(target).takeIf { it >= 0 }?.let { pos ->
             // A row further than the screen (a CH± jump) is not composed yet: scroll to it first.
             if (!runCatching { rowFocusers[pos].requestFocus() }.getOrDefault(false)) {
-                runCatching { listState.scrollToItem(pos + 1) } // +1: the search field is item 0
+                runCatching { listState.scrollToItem(pos + firstRow) }
                 withFrameNanos { }
                 runCatching { rowFocusers[pos].requestFocus() }
             }
@@ -1140,10 +1154,10 @@ internal fun LiveCategories(
                 .focusProperties {
                     onEnter = {
                         val pos = visible.indexOf(selectedIndex)
-                        val target = if (pos in rowFocusers.indices) rowFocusers[pos] else searchFocus
+                        val target = rowFocusers.getOrNull(pos) ?: heads.openFocus ?: searchFocus
                         if (!runCatching { target.requestFocus() }.getOrDefault(false)) {
                             scope.launch {
-                                runCatching { listState.scrollToItem(if (pos >= 0) pos + 1 else 0) }
+                                runCatching { listState.scrollToItem(if (pos >= 0) pos + firstRow else 0) }
                                 withFrameNanos { }
                                 runCatching { target.requestFocus() }
                             }
@@ -1154,8 +1168,7 @@ internal fun LiveCategories(
                 .focusGroup(),
             contentPadding = PaddingValues(listSide, 4.mpx, listSide, if (edgeRows) ListFoot else 8.mpx),
         ) {
-            // TV-box look: a search field only where there are enough groups to need one.
-            if (!tv.own.owntv.features.shell.TvBoxNav || entries.size > CATEGORY_SEARCH_MIN || query.isNotEmpty()) item(key = "__search__") {
+            if (searchShown) item(key = "__search__") {
                 StageSearchField(
                     query = query,
                     onQueryChange = setQuery,
@@ -1171,6 +1184,7 @@ internal fun LiveCategories(
                     horizontalPadding = if (sheet) 16.mpx else 18.mpx,
                 )
             }
+            heads.rows(this, above = true, sheet = sheet, modifier = rightKey)
             visible.forEachIndexed { pos, index ->
                 val entry = entries[index]
                 if (index == firstGroup && query.isBlank()) {
@@ -1210,6 +1224,7 @@ internal fun LiveCategories(
                     }
                 }
             }
+            heads.rows(this, above = false, sheet = sheet, modifier = rightKey)
         }
         }
     }

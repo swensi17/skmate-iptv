@@ -117,6 +117,7 @@ fun CategoryBrowserOverlay(
             .then(if (tv.own.owntv.features.shell.TvBoxNav) Modifier else Modifier.gradientWash(false, 0f to shade.copy(alpha = 0.72f), 0.38f to shade.copy(alpha = 0.45f), 0.62f to Color.Transparent)),
     ) {
         LiveCategories(
+            onPlaylist = { onFollow?.invoke(LiveKey.All) },
             entries = entries,
             selectedIndex = selectedIndex,
             groupsHeading = groupsHeading,

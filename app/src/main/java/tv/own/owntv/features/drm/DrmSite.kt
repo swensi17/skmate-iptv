@@ -13,7 +13,7 @@ import org.json.JSONObject
 internal const val DRM_BRIDGE = 1
 
 /** The number of the page inside the app: assets/drm/page.json. */
-internal const val DRM_PAGE = 2
+internal const val DRM_PAGE = 3
 
 private const val JS = "drm.js"
 private const val WHAT = "lite-android"

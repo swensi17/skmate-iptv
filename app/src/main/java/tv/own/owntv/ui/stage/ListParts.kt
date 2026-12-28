@@ -6,6 +6,8 @@ import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -18,11 +20,16 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
+import kotlin.math.floor
 import kotlin.math.roundToInt
 
 /** The app's vertical list: a LazyColumn that starts with a whole row, the next one peeking in below ([restWhole]). */
@@ -80,12 +87,13 @@ fun ListGrid(
         }
     }
     val moves = remember(state) { { state.isScrollInProgress } }
-    WithRowRoom(verticalArrangement, contentPadding) { measured ->
+    val steps = rememberGridSteps(state, verticalArrangement, contentPadding)
+    WithRowRoom(verticalArrangement, contentPadding, steps?.first) { measured ->
         LazyVerticalGrid(
             columns = columns,
             modifier = modifier.then(measured).restWhole(moves, rows),
             state = state,
-            contentPadding = contentPadding,
+            contentPadding = steps?.second ?: contentPadding,
             verticalArrangement = verticalArrangement,
             horizontalArrangement = horizontalArrangement,
             content = content,
@@ -115,7 +123,12 @@ internal fun Modifier.listScroll(state: ScrollState, end: ListEnd? = null): Modi
 @Suppress("FunctionNaming")
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun WithRowRoom(arrangement: Arrangement.Vertical, edges: PaddingValues, list: @Composable (Modifier) -> Unit) {
+private fun WithRowRoom(
+    arrangement: Arrangement.Vertical,
+    edges: PaddingValues,
+    steps: GridScroll? = null,
+    list: @Composable (Modifier) -> Unit,
+) {
     val spec = LocalBringIntoViewSpec.current
     val density = LocalDensity.current
     val gap = with(density) { arrangement.spacing.toPx() }
@@ -126,9 +139,74 @@ private fun WithRowRoom(arrangement: Arrangement.Vertical, edges: PaddingValues,
         CompositionLocalProvider(LocalListRoom provides room) { list(measured) }
     } else {
         CompositionLocalProvider(
-            LocalBringIntoViewSpec provides remember(gap, spec) { spec.over(gap) },
+            LocalBringIntoViewSpec provides (steps ?: remember(gap, spec) { spec.over(gap) }),
             LocalListRoom provides room,
         ) { list(measured) }
+    }
+}
+
+/**
+ * How a grid that keeps to its edges scrolls, and its padding with the foot that lets its last row stop on a step too;
+ * null for a grid that scrolls another way.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun rememberGridSteps(
+    state: LazyGridState,
+    arrangement: Arrangement.Vertical,
+    edges: PaddingValues,
+): Pair<GridScroll, PaddingValues>? {
+    if (LocalBringIntoViewSpec.current !is EdgeScroll) return null
+    val density = LocalDensity.current
+    val steps = with(density) {
+        val lead = edges.calculateTopPadding().roundToPx()
+        val gap = arrangement.spacing.roundToPx()
+        remember(lead, gap) { GridScroll(lead.toFloat(), gap.toFloat()) }
+    }
+    val free by remember(state, steps) {
+        derivedStateOf {
+            val info = state.layoutInfo
+            val row = info.visibleItemsInfo.maxOfOrNull { it.size.height } ?: 0
+            steps.foot(row.toFloat(), info.viewportSize.height.toFloat()).roundToInt()
+        }
+    }
+    val direction = LocalLayoutDirection.current
+    val foot = maxOf(edges.calculateBottomPadding(), with(density) { free.toDp() })
+    val padding = PaddingValues(
+        edges.calculateStartPadding(direction), edges.calculateTopPadding(), edges.calculateEndPadding(direction), foot,
+    )
+    return steps to padding
+}
+
+/**
+ * Scrolls a grid by whole rows. Its cards are half the screen high: moved only as far as the focused one needs, a row
+ * was left cut by the top edge, and since a cut row is not drawn ([restWhole]) a big hole stood in its place. [lead]
+ * is the padding over the first row, [gap] what stands between two.
+ */
+internal class GridScroll(private val lead: Float, private val gap: Float) : BringIntoViewSpec {
+    /** How many whole rows of [size] the window holds. */
+    private fun whole(size: Float, container: Float): Int =
+        ((container - lead + gap + 1f) / (size + gap)).toInt().coerceAtLeast(1)
+
+    /** What is left under the last whole row. */
+    fun foot(size: Float, container: Float): Float {
+        if (size <= 0f || container <= 0f) return 0f
+        return (container - lead + gap - whole(size, container) * (size + gap)).coerceAtLeast(0f)
+    }
+
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+        val step = size + gap
+        val rows = whole(size, containerSize)
+        // With three rows or more one is kept ahead of the cursor: a held key outran the list at its edge.
+        val ahead = if (rows > 2) 1 else 0
+        val row = floor((offset - lead) / step + ON_STEP).toInt().coerceIn(ahead, rows - 1 - ahead)
+        val distance = offset - (lead + row * step)
+        return if (abs(distance) <= 1f) 0f else distance
+    }
+
+    private companion object {
+        /** Rounding does not make a row that stands on its place one place higher. */
+        const val ON_STEP = 0.02f
     }
 }
 

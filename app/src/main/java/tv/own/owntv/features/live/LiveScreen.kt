@@ -934,6 +934,7 @@ fun LiveScreen(
 
         if (separate) {
             LiveCategories(
+                onPlaylist = { vm.select(LiveKey.All) },
                 entries = categoryEntries,
                 selectedIndex = selectedIndex,
                 groupsHeading = groupsHeading,
@@ -1541,6 +1542,7 @@ fun LiveScreen(
             ) { -it },
         ) {
             LiveCategories(
+                onPlaylist = { vm.select(LiveKey.All) },
                 entries = categoryEntries,
                 selectedIndex = selectedIndex,
                 groupsHeading = groupsHeading,
@@ -1705,6 +1707,11 @@ fun LiveScreen(
             canMove = selectedKey.keepsOwnOrder(),
             canCopy = selectedKey.leadsToCategory(),
             isHistory = selectedKey == LiveKey.History,
+            onWatch = {
+                contextChannel = null
+                vm.openFromList(ch, channels.itemSnapshotList.items.filterNotNull())
+                if (vm.opensHere(ch)) onFullscreen()
+            },
             onToggleFavorite = { vm.toggleFavorite(ch); contextChannel = null },
             onRename = { renaming = ch; contextChannel = null },
             onChangeLogo = { changingLogo = ch; contextChannel = null },
@@ -1956,6 +1963,7 @@ private fun ChannelContextMenu(
     isHistory: Boolean,
     epgMatchManual: Boolean,
     epgShiftMinutes: Int?,
+    onWatch: () -> Unit,
     onToggleFavorite: () -> Unit,
     onRename: () -> Unit,
     onChangeLogo: () -> Unit,
@@ -2001,10 +2009,16 @@ private fun ChannelContextMenu(
     val offsetValue = epgShiftMinutes?.let { liveEpgShiftLabel(it) } ?: stringResource(R.string.content_epg_offset_global_short)
     val recordings = tv.own.owntv.features.recordings.LocalRecordingsDoor.current
     val recordingsLabel = stringResource(R.string.recording_title)
+    val miniDoor = tv.own.owntv.features.shell.LocalMiniPlayerDoor.current
+    val miniLabel = stringResource(R.string.settings_mini_player)
     // Group ids = the four groups, in their order.
     val organise = 0; val watch = 1; val chan = 2; val guide = 3
+    // Always on top and under the cursor, whatever the viewer's order: an OK too many plays the channel, where it
+    // used to take it out of the favourites.
+    val watchLabel = stringResource(R.string.content_key_watch)
+    val play = MenuAction("watch", watchLabel, OwnTVIcon.PLAY, group = NO_GROUP, onClick = onWatch)
     val actions = buildList {
-        // Favourites first: the action people come to this menu for, and "Record" on top was pressed by mistake.
+        // Favourites next: the action people come to this menu for.
         val favLabel = stringResource(
             if (isFavorite) R.string.content_remove_favourite else R.string.content_add_favourite,
         )
@@ -2018,6 +2032,9 @@ private fun ChannelContextMenu(
         }
         if (onRemoveFromCategory != null) {
             add(MenuAction("remove_from_category", stringResource(R.string.content_remove_from_category), OwnTVIcon.CLOSE, group = organise, onClick = onRemoveFromCategory))
+        }
+        miniDoor?.let { door ->
+            add(MenuAction("mini_player", miniLabel, OwnTVIcon.PIP, group = watch) { onDismiss(); door.open(channel) })
         }
         if (channel.catchup) add(MenuAction("catchup", stringResource(R.string.content_catchup), OwnTVIcon.REWIND, group = watch, onClick = onCatchup))
         // Record this channel from now. The guide's Record needs a programme, so a channel
@@ -2079,8 +2096,9 @@ private fun ChannelContextMenu(
                     },
                 )
                 var previousGroup: Int? = null
-                arranged(ContentMenu.LIVE, actions).forEachIndexed { index, action ->
-                    if (action.group != previousGroup) tv.own.owntv.ui.stage.StageGroupLabel(groupLabels[action.group])
+                (listOf(play) + arranged(ContentMenu.LIVE, actions)).forEachIndexed { index, action ->
+                    val label = groupLabels.getOrNull(action.group).takeIf { action.group != previousGroup }
+                    label?.let { tv.own.owntv.ui.stage.StageGroupLabel(it) }
                     previousGroup = action.group
                     tv.own.owntv.ui.stage.StageMenuItem(
                         text = action.label,
@@ -2293,6 +2311,9 @@ private fun isOkKey(key: androidx.compose.ui.input.key.Key) =
         key == androidx.compose.ui.input.key.Key.Enter ||
         key == androidx.compose.ui.input.key.Key.NumPadEnter
 
+/** The channel menu's first line stands above the groups. */
+private const val NO_GROUP = -1
+
 /** How many recently watched channels carry the history mark in the list. */
 private const val WATCHED_MARK_LIMIT = 200
 
@@ -2317,7 +2338,8 @@ internal fun PlayerChannelMenu(
     channel: ChannelEntity,
     categoryKey: LiveKey?,
     categoryTitle: String,
-    onPlayCatchup: () -> Unit,
+    /** The channel or its archive is on: the panel the menu was opened in closes. */
+    onPlaying: () -> Unit,
     onDone: () -> Unit,
 ) {
     val favoriteIds by vm.favoriteIds.collectAsStateWithLifecycle()
@@ -2355,6 +2377,7 @@ internal fun PlayerChannelMenu(
             canMove = categoryKey.keepsOwnOrder(),
             canCopy = categoryKey.leadsToCategory(),
             isHistory = categoryKey == LiveKey.History,
+            onWatch = { vm.returnTo(channel); onPlaying() },
             onToggleFavorite = { then { vm.toggleFavorite(channel) } },
             onRename = { step = PlayerMenuStep.RENAME },
             onChangeLogo = { step = PlayerMenuStep.LOGO },
@@ -2421,10 +2444,10 @@ internal fun PlayerChannelMenu(
         PlayerMenuStep.CATCHUP -> CatchupDialog(
             channelName = channel.name,
             loadProgrammes = { vm.catchupProgrammes(channel) },
-            onPick = { prog -> vm.playCatchupProgramme(channel, prog); onPlayCatchup() },
+            onPick = { prog -> vm.playCatchupProgramme(channel, prog); onPlaying() },
             jumpOffsetsSec = remember(channel.id) { vm.catchupJumpOptions(channel) },
             jumpWindowSec = remember(channel.id) { vm.catchupWindowOf(channel) },
-            onJump = { offset -> vm.playCatchupAt(channel, offset); onPlayCatchup() },
+            onJump = { offset -> vm.playCatchupAt(channel, offset); onPlaying() },
             onDismiss = onDone,
         )
         PlayerMenuStep.SCHEDULE -> ScheduleRecordingDialog(

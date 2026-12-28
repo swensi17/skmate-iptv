@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_error_foreign_link">यह लिंक समर्थित नहीं है, m3u पता चाहिए</string>
+</resources>

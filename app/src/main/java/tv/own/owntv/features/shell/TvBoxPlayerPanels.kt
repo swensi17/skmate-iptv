@@ -98,7 +98,7 @@ internal fun TvBoxHistoryPanel(
             channel = ch,
             categoryKey = LiveKey.History,
             categoryTitle = title,
-            onPlayCatchup = { channelMenu = null; onClose() },
+            onPlaying = { channelMenu = null; onClose() },
             onDone = { channelMenu = null },
         )
     }
@@ -194,7 +194,7 @@ internal fun TvBoxPlayerPanels(
             channel = ch,
             categoryKey = categoryKey,
             categoryTitle = title,
-            onPlayCatchup = { channelMenu = null; startChannel = null; onClose() },
+            onPlaying = { channelMenu = null; startChannel = null; onClose() },
             onDone = { channelMenu = null },
         )
     }
