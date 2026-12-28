@@ -13,7 +13,7 @@ import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } fro
 import { groupsOf, type Channel } from "@skmate/core";
 import { streamWarmer, WARM_REST_MS } from "@skmate/player";
 import type { Programme } from "@skmate/epg";
-import { keepRowsWhole, focusFirst, Icon, isBack, createPager, isMenuKey, Menu, MenuItem, pagingDirection, Presence, runGate, useLayout, VirtualList } from "@skmate/ui";
+import { keepRowsWhole, focusFirst, Icon, isBack, createPager, isMenuKey, Menu, MenuItem, pagingDirection, pastEnd, Presence, runGate, useLayout, VirtualList } from "@skmate/ui";
 import { comparer } from "../state/collate";
 import { moveIn } from "../state/moveIn";
 import { arrangeCategories, besideCategory, hideCategory, loadCategories, restoreAll, saveCategories, withoutHidden, type CategoryState } from "../state/categories";
@@ -903,7 +903,7 @@ export function LiveView(p: Props) {
       document.querySelector<HTMLElement>(".home-tools [data-focus], .home-tools button, .home-tools input")?.focus();
     }
   };
-  // The categories: ▲/▼ walk them in order and stop at the ends, ▶ closes the sheet; ◀ is left to the app (the menu).
+  // The categories: ▲/▼ walk them in order (the ends: see pastEnd), ▶ closes the sheet; ◀ is left to the app (the menu).
   const catPress = useRef(createOkHold()).current;
   const [hiddenOpen, setHiddenOpen] = useState(false);
   const hiddenCount = useContext(EditsContext).hidden.length;
@@ -943,8 +943,11 @@ export function LiveView(p: Props) {
     stop(e);
     const all = Array.from((e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>("[data-focus]"));
     const at = all.indexOf(document.activeElement as HTMLElement);
-    // The categories go round: ▲ on the first lands on the last and back (a held arrow stops at the ends).
-    all[e.repeat ? Math.max(0, Math.min(all.length - 1, at + dir)) : (at + dir + all.length) % all.length]?.focus();
+    if (at + dir >= 0 && at + dir < all.length) { all[at + dir]?.focus(); return; }
+    // ▲ over the first one: the search, the order and the guide's button above; held, round to the last. ▼ on the last: the first.
+    const to = pastEnd(at, dir, all.length, { held: e.repeat, wrap: true, above: !compact });
+    if (typeof to === "number") all[to]?.focus();
+    else if (to === "leave" && dir < 0 && !compact) focusFirst(document, "live-search");
   };
   // Edge scrolling in the categories: the focused row and one more stay in view (LiveStage.kt edgeScrollSpec).
   const catList = useRef<HTMLDivElement>(null);
@@ -1024,7 +1027,7 @@ export function LiveView(p: Props) {
             ) : tiles ? (
               // A list of its own per category: the one before it must not leave its scroll behind (#3229).
               <VirtualList key={`${group}.${landed}`}
-                items={tileRows} rowHeight={tilePitch} height={LIST_HEIGHT} pageSize={3} room={1} columns wrap={p.settings.listWrap} initialIndex={Math.max(0, Math.floor(Math.max(0, back) / TILES_PER_ROW))}
+                items={tileRows} rowHeight={tilePitch} height={LIST_HEIGHT} pageSize={3} room={1} columns wrap={p.settings.listWrap} above initialIndex={Math.max(0, Math.floor(Math.max(0, back) / TILES_PER_ROW))}
                 idOf={(row) => `tr-${row[0]?.id ?? ""}`}
                 renderRow={(row, r) => (
                   <div class="ltiles">
@@ -1038,7 +1041,7 @@ export function LiveView(p: Props) {
               />
             ) : (
               <VirtualList key={`${group}.${compact ? rowsH : 0}.${orderRev}.${landed}`}
-                items={shown} rowHeight={compact ? rowC : rowPitch} height={compact ? rowsH : LIST_HEIGHT} pageSize={10} room={1} endJump={group !== ALL} wrap={p.settings.listWrap} initialIndex={Math.max(0, back)}
+                items={shown} rowHeight={compact ? rowC : rowPitch} height={compact ? rowsH : LIST_HEIGHT} pageSize={10} room={1} endJump={group !== ALL} wrap={p.settings.listWrap} above initialIndex={Math.max(0, back)}
                 toTop={compact ? t("homeToTop") : undefined}
                 idOf={(c) => `ch-${c.id}`}
                 renderRow={(c, i) => (
