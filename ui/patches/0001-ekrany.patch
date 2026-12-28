@@ -1,5 +1,5 @@
 diff --git a/web/apps/tv/src/App.tsx b/web/apps/tv/src/App.tsx
-index 4c46a7cd..25103110 100644
+index 422d953c..8f93975d 100644
 --- a/web/apps/tv/src/App.tsx
 +++ b/web/apps/tv/src/App.tsx
 @@ -51,6 +51,7 @@ import { setCategoriesPlaylist } from "./state/categories";
@@ -10,7 +10,15 @@ index 4c46a7cd..25103110 100644
  const SettingsSheet = lazyView(loadSettingsSheet);
  const SportView = lazyView(loadSportView);
  const MultiviewScreen = lazyView(loadMultiviewScreen);
-@@ -131,7 +132,7 @@ export function App() {
+@@ -72,6 +73,7 @@ import { mayStartPlaying, startStood, START_SAFE_MS } from "./state/bootGuard";
+ import { note as journalNote } from "./state/journal";
+ import { warmNameIndex } from "./state/nameIndex";
+ import { DrmGate } from "./drm/DrmGate";
++import { useBring } from "./views/Bring";
+ import { ALL_FILLED, hasSport, isShown, savedFilled, saveFilled, type Filled } from "./state/sections";
+ 
+ type Section = "live" | "movies" | "series" | "guide" | "sport" | "search";
+@@ -131,7 +133,7 @@ export function App() {
    const [multiview, setMultiview] = useState<{ grid: Grid; limit: number } | null>(null);
    const openMultiview = (c: Channel) => {
      // Said before a channel is picked for the other half: that half stayed empty (#5427, #5465).
@@ -19,7 +27,7 @@ index 4c46a7cd..25103110 100644
      const max = clampTiles(settings.multiviewTiles);
      setPlaying(null);
      setMultiview({ grid: openGrid(c, max), limit: 0 });
-@@ -206,7 +207,7 @@ export function App() {
+@@ -206,7 +208,7 @@ export function App() {
    const { compact, orient } = useLayout();
    const bottomBar = compact && orient === "portrait";
    // Updates wait for the picture to end: nothing interrupts a channel.
@@ -28,7 +36,7 @@ index 4c46a7cd..25103110 100644
    const [sheetPage, setSheetPage] = useState<Page | null>(() => (place?.sheet ? (place.sheet as Page) : null));
    useEffect(() => { savePlace({ section, guideAsLive, sheet: sheet ? sheetPage ?? "" : null }); }, [section, guideAsLive, sheet, sheetPage]);
    // Where an open settings section came from, so one step back returns there: the menu, the channel screen, or the
-@@ -260,8 +261,12 @@ export function App() {
+@@ -260,8 +262,12 @@ export function App() {
        if (e.movementX === 0 && e.movementY === 0) return;
        const nav = document.querySelector(".tb-rail");
        const inside = nav?.contains(document.activeElement);
@@ -43,7 +51,7 @@ index 4c46a7cd..25103110 100644
      };
      document.addEventListener("mousemove", onMove, { passive: true });
      return () => document.removeEventListener("mousemove", onMove);
-@@ -340,12 +345,14 @@ export function App() {
+@@ -340,12 +346,14 @@ export function App() {
      // The guide goes back to the menu it was opened from; any other place to the channels.
      if (section === "guide") { focusRail(); return true; }
      if (section !== "live") { setSection("live"); return true; }
@@ -52,14 +60,26 @@ index 4c46a7cd..25103110 100644
      // The channels: a first Back goes back into what was being watched (#5536), a second within 2 s leaves the app.
      if (Date.now() - backAt < EXIT_BACK_MS) return exitApp();
      setBackAt(Date.now());
-     backToWatched.current();
+     if (!isCompact()) backToWatched.current(); // a phone only says so: its Back led into the player and out of it for ever
      return true;
 -  }, () => { exitApp(); /* Back held about a second closes the app (MainActivity.kt:66-75) */ }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, pickingAvatar, details, multiview, sheet, sheetPage, sheetFrom, playing, section, guideAsLive]);
 +  }, () => { if (!desktop()) exitApp(); /* a window has its own button; on a TV Back held about a second closes the app (MainActivity.kt:66-75) */ }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, pickingAvatar, details, multiview, sheet, sheetPage, sheetFrom, playing, section, guideAsLive, full?.on]);
  
    // The second Back of the two comes to the player that the first one opened: before the player's own answer to it.
    useEffect(() => {
-@@ -404,6 +411,13 @@ export function App() {
+@@ -391,6 +399,11 @@ export function App() {
+     try { if (v && localStorage.getItem("skmate.ota.told") === v) v = null; else if (v) localStorage.setItem("skmate.ota.told", v); } catch { /* none */ }
+     if (v) setTimeout(() => setFlash({ icon: "refresh", text: t("otaUpdated", { v: v! }) }), 1500);
+   }, []);
++  // A playlist dropped on the window of a computer, or pasted with Ctrl+V.
++  const bring = useBring({
++    on: unlocked && book !== null && !redo && !vodPlay && !multiview, add: pl.add, addFile: pl.addFile,
++    onAdded: () => { setPlaying(null); setSheet(false); }, onError: (m) => setFlash({ icon: "warning", text: m }),
++  });
+   useEffect(() => { if (!flash) return; const id = setTimeout(() => setFlash(null), 5000); return () => clearTimeout(id); }, [flash]);
+   // A playlist that has just loaded after being added from the settings: say so, and take the viewer to the channels.
+   const wasLoading = useRef(false);
+@@ -404,6 +417,13 @@ export function App() {
      }
      wasLoading.current = loading;
    }, [pl.status.kind]);
@@ -73,7 +93,19 @@ index 4c46a7cd..25103110 100644
    const recEnd = useRecordingEnd();
    useEffect(() => {
      const e = recEnd.end;
-@@ -1202,7 +1216,7 @@ export function App() {
+@@ -949,9 +969,10 @@ export function App() {
+     </>
+   );
+   // What Settings asks: its sheet opens over a playing channel too, so its questions must be drawn there as well.
+-  const asking = !!(pinAsk || adultForgot || doomedProfile || doomed || resetting || qr);
++  const asking = !!(pinAsk || adultForgot || doomedProfile || doomed || resetting || qr || bring.open);
+   const questions = (
+     <>
++      {bring.node}
+       {qr ? <QrDialog name={qr.name} address={qr.address} onClose={() => setQr(null)} /> : null}
+       {doomedProfile ? (
+         <Confirm
+@@ -1202,7 +1223,7 @@ export function App() {
          ) : null}
        </nav>
        {/* The clock, the date and the weather (StageStatus.kt): on every screen but Settings; the menu does not move it. */}
@@ -217,29 +249,98 @@ index e1571d6f..5e3aa30e 100644
    if (!vars) return raw;
    return raw.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ""));
  }
+diff --git a/web/apps/tv/src/i18n/keys.test.ts b/web/apps/tv/src/i18n/keys.test.ts
+new file mode 100644
+index 00000000..4ccb2fa4
+--- /dev/null
++++ b/web/apps/tv/src/i18n/keys.test.ts
+@@ -0,0 +1,11 @@
++import { expect, it } from "vitest";
++import { KEY_WORD_COUNT, KEY_WORDS } from "./keys";
++import { LANGUAGES } from "./languages";
++
++it("names every key in every language, briefly", () => {
++  for (const { code } of LANGUAGES) {
++    const words = KEY_WORDS[code];
++    expect(words.length, code).toBe(KEY_WORD_COUNT);
++    for (const w of words) expect(w.length > 0 && w.length <= 64 && !/[—«»]/.test(w), `${code}: ${w}`).toBe(true);
++  }
++});
+diff --git a/web/apps/tv/src/i18n/keys.ts b/web/apps/tv/src/i18n/keys.ts
+new file mode 100644
+index 00000000..5d9c41ff
+--- /dev/null
++++ b/web/apps/tv/src/i18n/keys.ts
+@@ -0,0 +1,45 @@
++import type { LanguageCode } from "./languages";
++
++/** The keyboard and the mouse of a computer, for the page of keys and the hints on the buttons. A TV never shows them. */
++const NAMES = [
++  "title", "about", "space", "channel", "lists", "pause", "volume", "mute", "esc", "number", "paste", "file", "drop", "twice", "wheel", "right", "menu",
++] as const;
++export type KeyWord = (typeof NAMES)[number];
++
++export const KEY_WORDS: Record<LanguageCode, readonly string[]> = {
++  ru: ["Клавиши и мышь", "Как управлять с клавиатуры", "Пробел", "Сменить канал", "Списки каналов, в записи перемотка", "Пауза", "Громкость", "Выключить звук", "Выйти из полного экрана или назад", "Номер канала", "Добавить скопированный плейлист", "Файл M3U", "Перетащите в окно", "Двойной щелчок", "Колесо мыши", "Правая кнопка", "Меню канала"],
++  en: ["Keys and mouse", "How to use the keyboard", "Space", "Change the channel", "Channel lists, rewind in a recording", "Pause", "Volume", "Mute", "Leave full screen or go back", "Channel number", "Add the copied playlist", "M3U file", "Drag it into the window", "Double click", "Mouse wheel", "Right button", "Channel menu"],
++  uz: ["Tugmalar va sichqoncha", "Klaviaturadan boshqarish", "Probel", "Kanalni almashtirish", "Kanallar roʻyxati, yozuvda oʻtkazish", "Pauza", "Ovoz balandligi", "Ovozni oʻchirish", "Toʻliq ekrandan chiqish yoki orqaga", "Kanal raqami", "Nusxalangan pleylistni qoʻshish", "M3U fayl", "Oynaga tashlang", "Ikki marta bosish", "Sichqoncha gʻildiragi", "Oʻng tugma", "Kanal menyusi"],
++  tg: ["Тугмаҳо ва муш", "Идоракунӣ аз клавиатура", "Фосила", "Иваз кардани канал", "Рӯйхати каналҳо, дар сабт гузаронидан", "Таваққуф", "Баландии садо", "Хомӯш кардани садо", "Баромадан аз экрани пурра ё бозгашт", "Рақами канал", "Илова кардани плейлисти нусхашуда", "Файли M3U", "Ба равзана кашед", "Ду бор пахш кардан", "Чархи муш", "Тугмаи рост", "Менюи канал"],
++  kk: ["Пернелер мен тінтуір", "Пернетақтадан басқару", "Бос орын", "Арнаны ауыстыру", "Арналар тізімі, жазбада айналдыру", "Кідірту", "Дыбыс деңгейі", "Дыбысты өшіру", "Толық экраннан шығу немесе артқа", "Арна нөмірі", "Көшірілген плейлисті қосу", "M3U файлы", "Терезеге сүйреп әкеліңіз", "Екі рет басу", "Тінтуір дөңгелегі", "Оң жақ түйме", "Арна мәзірі"],
++  ky: ["Баскычтар жана чычкан", "Клавиатурадан башкаруу", "Боштук", "Каналды алмаштыруу", "Каналдар тизмеси, жазууда түрдүрүү", "Тыныгуу", "Үн деңгээли", "Үндү өчүрүү", "Толук экрандан чыгуу же артка", "Каналдын номери", "Көчүрүлгөн плейлистти кошуу", "M3U файлы", "Терезеге сүйрөп келиңиз", "Эки жолу басуу", "Чычкандын дөңгөлөгү", "Оң баскыч", "Каналдын менюсу"],
++  de: ["Tasten und Maus", "Bedienung mit der Tastatur", "Leertaste", "Sender wechseln", "Senderlisten, in einer Aufnahme spulen", "Pause", "Lautstärke", "Ton aus", "Vollbild verlassen oder zurück", "Sendernummer", "Kopierte Playlist hinzufügen", "M3U-Datei", "In das Fenster ziehen", "Doppelklick", "Mausrad", "Rechte Taste", "Sendermenü"],
++  fr: ["Touches et souris", "Utiliser le clavier", "Espace", "Changer de chaîne", "Listes de chaînes, avance dans un enregistrement", "Pause", "Volume", "Couper le son", "Quitter le plein écran ou revenir", "Numéro de chaîne", "Ajouter la playlist copiée", "Fichier M3U", "Glissez-le dans la fenêtre", "Double clic", "Molette", "Bouton droit", "Menu de la chaîne"],
++  es: ["Teclas y ratón", "Cómo usar el teclado", "Espacio", "Cambiar de canal", "Listas de canales, avance en una grabación", "Pausa", "Volumen", "Silenciar", "Salir de pantalla completa o volver", "Número de canal", "Añadir la lista copiada", "Archivo M3U", "Arrástrelo a la ventana", "Doble clic", "Rueda del ratón", "Botón derecho", "Menú del canal"],
++  it: ["Tasti e mouse", "Come usare la tastiera", "Spazio", "Cambia canale", "Elenchi dei canali, scorrimento in una registrazione", "Pausa", "Volume", "Disattiva audio", "Esci da schermo intero o indietro", "Numero del canale", "Aggiungi la playlist copiata", "File M3U", "Trascinalo nella finestra", "Doppio clic", "Rotella del mouse", "Tasto destro", "Menu del canale"],
++  pt: ["Teclas e mouse", "Como usar o teclado", "Espaço", "Mudar de canal", "Listas de canais, avanço em uma gravação", "Pausa", "Volume", "Silenciar", "Sair da tela cheia ou voltar", "Número do canal", "Adicionar a playlist copiada", "Arquivo M3U", "Arraste para a janela", "Clique duplo", "Roda do mouse", "Botão direito", "Menu do canal"],
++  nl: ["Toetsen en muis", "Bediening met het toetsenbord", "Spatie", "Van zender wisselen", "Zenderlijsten, spoelen in een opname", "Pauze", "Volume", "Geluid uit", "Volledig scherm verlaten of terug", "Zendernummer", "Gekopieerde afspeellijst toevoegen", "M3U-bestand", "Sleep het naar het venster", "Dubbelklik", "Muiswiel", "Rechterknop", "Zendermenu"],
++  sv: ["Tangenter och mus", "Så används tangentbordet", "Mellanslag", "Byt kanal", "Kanallistor, spola i en inspelning", "Paus", "Volym", "Ljud av", "Lämna helskärm eller gå tillbaka", "Kanalnummer", "Lägg till den kopierade spellistan", "M3U-fil", "Dra den till fönstret", "Dubbelklick", "Mushjul", "Höger knapp", "Kanalmeny"],
++  da: ["Taster og mus", "Sådan bruges tastaturet", "Mellemrum", "Skift kanal", "Kanallister, spol i en optagelse", "Pause", "Lydstyrke", "Lyd fra", "Forlad fuld skærm eller gå tilbage", "Kanalnummer", "Tilføj den kopierede playliste", "M3U-fil", "Træk den ind i vinduet", "Dobbeltklik", "Musehjul", "Højre knap", "Kanalmenu"],
++  nb: ["Taster og mus", "Slik brukes tastaturet", "Mellomrom", "Bytt kanal", "Kanallister, spol i et opptak", "Pause", "Volum", "Lyd av", "Avslutt fullskjerm eller gå tilbake", "Kanalnummer", "Legg til den kopierte spillelisten", "M3U-fil", "Dra den inn i vinduet", "Dobbeltklikk", "Musehjul", "Høyre knapp", "Kanalmeny"],
++  pl: ["Klawisze i mysz", "Obsługa z klawiatury", "Spacja", "Zmiana kanału", "Listy kanałów, przewijanie nagrania", "Pauza", "Głośność", "Wycisz", "Wyjdź z pełnego ekranu lub wstecz", "Numer kanału", "Dodaj skopiowaną playlistę", "Plik M3U", "Przeciągnij do okna", "Podwójne kliknięcie", "Kółko myszy", "Prawy przycisk", "Menu kanału"],
++  cs: ["Klávesy a myš", "Ovládání z klávesnice", "Mezerník", "Přepnout kanál", "Seznamy kanálů, převíjení v záznamu", "Pauza", "Hlasitost", "Vypnout zvuk", "Opustit celou obrazovku nebo zpět", "Číslo kanálu", "Přidat zkopírovaný playlist", "Soubor M3U", "Přetáhněte do okna", "Dvojklik", "Kolečko myši", "Pravé tlačítko", "Nabídka kanálu"],
++  hu: ["Billentyűk és egér", "Vezérlés billentyűzetről", "Szóköz", "Csatornaváltás", "Csatornalisták, felvételnél tekerés", "Szünet", "Hangerő", "Némítás", "Kilépés a teljes képernyőből vagy vissza", "Csatorna száma", "A másolt lejátszási lista hozzáadása", "M3U-fájl", "Húzza az ablakba", "Dupla kattintás", "Egérgörgő", "Jobb gomb", "Csatorna menüje"],
++  tr: ["Tuşlar ve fare", "Klavyeyle kullanım", "Boşluk", "Kanal değiştir", "Kanal listeleri, kayıtta sarma", "Duraklat", "Ses düzeyi", "Sesi kapat", "Tam ekrandan çık veya geri", "Kanal numarası", "Kopyalanan oynatma listesini ekle", "M3U dosyası", "Pencereye sürükleyin", "Çift tıklama", "Fare tekerleği", "Sağ tuş", "Kanal menüsü"],
++  eu: ["Teklak eta sagua", "Teklatua nola erabili", "Zuriunea", "Kanala aldatu", "Kanal-zerrendak, grabazioan aurreratu", "Pausa", "Bolumena", "Isilarazi", "Irten pantaila osotik edo atzera", "Kanalaren zenbakia", "Gehitu kopiatutako zerrenda", "M3U fitxategia", "Arrastatu leihora", "Klik bikoitza", "Saguaren gurpila", "Eskuineko botoia", "Kanalaren menua"],
++  ar: ["المفاتيح والفأرة", "التحكم من لوحة المفاتيح", "المسافة", "تغيير القناة", "قوائم القنوات، والتقديم في التسجيل", "إيقاف مؤقت", "مستوى الصوت", "كتم الصوت", "الخروج من ملء الشاشة أو الرجوع", "رقم القناة", "إضافة قائمة التشغيل المنسوخة", "ملف M3U", "اسحبه إلى النافذة", "نقر مزدوج", "عجلة الفأرة", "الزر الأيمن", "قائمة القناة"],
++  hi: ["कुंजियाँ और माउस", "कीबोर्ड से नियंत्रण", "स्पेस", "चैनल बदलें", "चैनल सूचियाँ, रिकॉर्डिंग में आगे-पीछे", "रोकें", "आवाज़", "आवाज़ बंद करें", "पूर्ण स्क्रीन से निकलें या वापस जाएँ", "चैनल नंबर", "कॉपी की गई प्लेलिस्ट जोड़ें", "M3U फ़ाइल", "विंडो में खींचें", "डबल क्लिक", "माउस व्हील", "दायाँ बटन", "चैनल मेनू"],
++  bn: ["কী ও মাউস", "কীবোর্ড দিয়ে নিয়ন্ত্রণ", "স্পেস", "চ্যানেল বদলান", "চ্যানেলের তালিকা, রেকর্ডিংয়ে আগে-পিছে", "বিরতি", "ভলিউম", "শব্দ বন্ধ", "পূর্ণ স্ক্রিন থেকে বের হন বা ফিরে যান", "চ্যানেল নম্বর", "কপি করা প্লেলিস্ট যোগ করুন", "M3U ফাইল", "উইন্ডোতে টেনে আনুন", "ডাবল ক্লিক", "মাউসের চাকা", "ডান বোতাম", "চ্যানেল মেনু"],
++  ml: ["കീകളും മൗസും", "കീബോർഡ് ഉപയോഗിക്കുന്ന വിധം", "സ്പേസ്", "ചാനൽ മാറ്റുക", "ചാനൽ പട്ടികകൾ, റെക്കോർഡിംഗിൽ നീക്കൽ", "താൽക്കാലികമായി നിർത്തുക", "ശബ്ദം", "ശബ്ദം ഓഫാക്കുക", "പൂർണ്ണ സ്ക്രീനിൽ നിന്ന് പുറത്തുകടക്കുക അല്ലെങ്കിൽ മടങ്ങുക", "ചാനൽ നമ്പർ", "പകർത്തിയ പ്ലേലിസ്റ്റ് ചേർക്കുക", "M3U ഫയൽ", "വിൻഡോയിലേക്ക് വലിച്ചിടുക", "ഇരട്ട ക്ലിക്ക്", "മൗസ് വീൽ", "വലത് ബട്ടൺ", "ചാനൽ മെനു"],
++  ja: ["キーとマウス", "キーボードでの操作", "スペース", "チャンネルを変更", "チャンネル一覧、録画では早送りと巻き戻し", "一時停止", "音量", "消音", "全画面を終了または戻る", "チャンネル番号", "コピーしたプレイリストを追加", "M3Uファイル", "ウィンドウにドラッグ", "ダブルクリック", "マウスホイール", "右ボタン", "チャンネルメニュー"],
++  ko: ["키와 마우스", "키보드로 조작하기", "스페이스", "채널 변경", "채널 목록, 녹화에서는 탐색", "일시정지", "음량", "음소거", "전체 화면 종료 또는 뒤로", "채널 번호", "복사한 재생목록 추가", "M3U 파일", "창으로 끌어다 놓기", "두 번 클릭", "마우스 휠", "오른쪽 버튼", "채널 메뉴"],
++  "zh-CN": ["按键和鼠标", "如何使用键盘", "空格", "切换频道", "频道列表，录像中快进快退", "暂停", "音量", "静音", "退出全屏或返回", "频道号", "添加已复制的播放列表", "M3U 文件", "拖入窗口", "双击", "鼠标滚轮", "右键", "频道菜单"],
++  "zh-TW": ["按鍵和滑鼠", "如何使用鍵盤", "空白鍵", "切換頻道", "頻道清單，錄影中快轉倒轉", "暫停", "音量", "靜音", "離開全螢幕或返回", "頻道號碼", "加入已複製的播放清單", "M3U 檔案", "拖曳到視窗", "按兩下", "滑鼠滾輪", "右鍵", "頻道選單"],
++};
++
++/** A word in the language of the page. */
++export function keyWord(word: KeyWord): string {
++  const lang = (typeof document !== "undefined" && document.documentElement.lang) || "en";
++  return (KEY_WORDS[lang as LanguageCode] ?? KEY_WORDS.en)[NAMES.indexOf(word)]!;
++}
++export const KEY_WORD_COUNT = NAMES.length;
 diff --git a/web/apps/tv/src/main.tsx b/web/apps/tv/src/main.tsx
-index d29a359f..1b843e6a 100644
+index 7ad09c45..8b4df01f 100644
 --- a/web/apps/tv/src/main.tsx
 +++ b/web/apps/tv/src/main.tsx
-@@ -8,7 +8,7 @@ import "@skmate/ui/src/ui.css";
- import "./app.css";
+@@ -9,7 +9,7 @@ import "./app.css";
  import { App } from "./App";
+ import "./views/phone.css";
  import { installIconMarks } from "./views/iconMarks";
 -import { installEdges, isCompact, fitStage, installHaptics, installLayout, installLegacySupport, installPointer, setHaptics } from "@skmate/ui";
 +import { installEdges, isCompact, fitStage, stretchStage, installHaptics, installLayout, installLegacySupport, installPointer, setHaptics } from "@skmate/ui";
  import { detectPlatform, registerRemoteKeys } from "./platform";
  import { installAndroidBack } from "./platform/android";
  import { installWebBack } from "./platform/webBack";
-@@ -23,6 +23,8 @@ import { installOtaCare } from "./state/otaCare";
+@@ -24,6 +24,9 @@ import { installOtaCare } from "./state/otaCare";
  import { installKeep, restoreKept } from "./state/keep";
  import { watchShellStore } from "./state/room";
  import { installJournal, note } from "./state/journal";
 +import { desktop } from "./state/desktop";
++import { installKeyHints } from "./views/Keys";
 +import { BAR_H, WindowBar } from "./views/WindowBar";
  import { applyAll, load } from "./state/settings";
  import { preloadHls } from "@skmate/player";
  
-@@ -44,6 +46,7 @@ installLegacySupport();
+@@ -45,6 +48,7 @@ installLegacySupport();
  registerRemoteKeys(detectPlatform());
  installIconMarks(); // every icon in the Solar set, as on Android
  installLayout(window, document, OLD_TV); // data-layout / data-input on <html>; before fitStage, which stands down in the compact layout
@@ -247,7 +348,7 @@ index d29a359f..1b843e6a 100644
  fitStage();
  installEdges(isCompact, OLD_TV ? 150 : 0); // no list or text is cut in half at its edge
  installAndroidBack();
-@@ -63,6 +66,11 @@ const start = () => {
+@@ -64,6 +68,12 @@ const start = () => {
    try { applyAll(load(), false); } catch { /* the app applies them once drawn */ }
    setHaptics(load().haptics !== false);
    render(<App />, document.getElementById("app") as HTMLElement);
@@ -255,6 +356,7 @@ index d29a359f..1b843e6a 100644
 +    const bar = document.body.appendChild(document.createElement("div"));
 +    bar.id = "winbar";
 +    render(<WindowBar />, bar);
++    installKeyHints();
 +  }
  };
  const language = () => loadLanguage(load().language);
@@ -475,7 +577,7 @@ index 00000000..b4ed714d
 +export const openSubNext = (key: string): void => { next = key; };
 +export const takeSubNext = (): string | null => { const k = next; next = null; return k; };
 diff --git a/web/apps/tv/src/state/usePlayback.ts b/web/apps/tv/src/state/usePlayback.ts
-index a23f7569..33453466 100644
+index 416be721..d22b0088 100644
 --- a/web/apps/tv/src/state/usePlayback.ts
 +++ b/web/apps/tv/src/state/usePlayback.ts
 @@ -11,7 +11,7 @@ import type { Channel } from "@skmate/core";
@@ -487,16 +589,16 @@ index a23f7569..33453466 100644
  } from "@skmate/player";
  
  export type PlayState = "loading" | "playing" | "failed";
-@@ -207,7 +207,7 @@ export function usePlayback(
+@@ -223,7 +223,7 @@ export function usePlayback(
      const log = (line: string) => { if (o.log) console.info(`[player] ${line}`); };
      // Why an engine gave up goes to the console: the one line that tells a codec problem from a dead stream.
      // Only Samsung's own player sends it: elsewhere a set agent would only push the stream off the TV's decoder.
 -    const headers = withAgent(source0.headers, detectPlatform() === "tizen" ? o.userAgent : undefined);
 +    const headers = withAgent(source0.headers, detectPlatform() === "tizen" || inDesktop() ? o.userAgent : undefined);
-     const engines = defaultEngines({ preference: o.engine, agentFirst: agentOf(headers) !== null, hlsFirst: hlsFirstHere(), bufferSeconds: o.bufferSeconds, liveBehindSeconds: o.liveBehindSeconds, ...(o.maxHeight ? { maxHeight: o.maxHeight } : {}), ...(o.silent ? { silent: true } : {}), ...(OLD_TV && o.live ? { avStartSeconds: OLD_START_SECONDS } : {}) });
+     const engines = defaultEngines({ preference: byPage ? "auto" : o.engine, agentFirst: agentOf(headers) !== null, hlsFirst: hlsFirstHere(), bufferSeconds: o.bufferSeconds, liveBehindSeconds: o.liveBehindSeconds, ...(o.maxHeight ? { maxHeight: o.maxHeight } : {}), ...(o.silent ? { silent: true } : {}), ...(OLD_TV && o.live ? { avStartSeconds: OLD_START_SECONDS } : {}) });
      // On "Auto" the player that opened this stream last time goes first (no wait for the others to give up).
      const auto = (o.engine ?? "auto") === "auto" && !o.liveBehindSeconds && !o.maxHeight;
-@@ -241,7 +241,7 @@ export function usePlayback(
+@@ -257,7 +257,7 @@ export function usePlayback(
        if (twin) { if (o.explain) leaveSecure(window); setReason("mixed"); return; }
        const known = said.map(classifyFailure).filter((r): r is FailureReason => r !== null).pop() ?? null;
        if (known) { setReason(known); return; }
@@ -505,7 +607,7 @@ index a23f7569..33453466 100644
        if (offlineNow()) return; // the screen says "no internet" already
        const url = source0.url;
        void probeFailure(url).then((r) => {
-@@ -427,7 +427,7 @@ export function usePlayback(
+@@ -443,7 +443,7 @@ export function usePlayback(
        read();
      };
  
@@ -612,7 +714,7 @@ index 00000000..155bda58
 +  }
 +}
 diff --git a/web/apps/tv/src/views/AddSource.tsx b/web/apps/tv/src/views/AddSource.tsx
-index 312827aa..3ec0f936 100644
+index 89f5b9db..370bd38c 100644
 --- a/web/apps/tv/src/views/AddSource.tsx
 +++ b/web/apps/tv/src/views/AddSource.tsx
 @@ -8,7 +8,7 @@ import { canPickFiles } from "../platform/files";
@@ -621,7 +723,7 @@ index 312827aa..3ec0f936 100644
  import { maybePlaylist, nameOfFile } from "../state/localFiles";
 -import { desktop } from "../state/desktop";
 +import { desktop, desktopWith } from "../state/desktop";
- import { canonicalMac, normalizeUrl, stalkerSource, xtreamUrl } from "../state/playlists";
+ import { canonicalMac, isVportal, normalizeUrl, stalkerSource, xtreamUrl } from "../state/playlists";
  import { SIcon, OverSheet } from "./SettingsKit";
  import { InlineField } from "./InlineField";
 @@ -93,7 +93,7 @@ export function AddSourceForm(p: {
@@ -637,21 +739,126 @@ index 312827aa..3ec0f936 100644
    const [copied, setCopied] = useState<string | null>(null);
    const linkField: FieldId = kind === "m3u" ? "url" : kind === "xtream" ? "server" : "portal";
    useEffect(() => {
--    if (choosing) return;
-+    // A computer's clipboard may hold a password: the app looks there only when asked to.
-+    if (choosing || desktop()) return;
+-    if (choosing || isCompact()) return; // a phone asks its owner before it lets a page read the clipboard: only on a tap
++    // A computer's clipboard may hold a password: the app looks there only when asked to. A phone asks its owner first.
++    if (choosing || desktop() || isCompact()) return;
      let live = true;
      void readCopiedLink().then((x) => { if (live) setCopied(x); });
      return () => { live = false; };
-@@ -168,7 +169,7 @@ export function AddSourceForm(p: {
-   // The row is always there; OK reads the clipboard at that moment (a TV may let the page read it only on a press).
-   const [pasteNote, setPasteNote] = useState(false);
+@@ -177,7 +178,7 @@ export function AddSourceForm(p: {
+     return true;
+   };
    const paste = async (f: FieldId) => {
+-    if (isCompact()) {
++    if (isCompact() && !desktop()) {
+       const got = await readCopiedPlaylist(ASK_MS);
+       if (got?.kind === "text" && takeText(got.text)) { setPasteNote(false); return; }
+       if (got?.kind !== "link") { setPasteNote(true); return; }
+@@ -185,7 +186,7 @@ export function AddSourceForm(p: {
+       typed(f, got.link);
+       return;
+     }
 -    const link = (await readCopiedLink()) ?? copied;
 +    const link = (await readCopiedLink()) ?? (desktop() ? null : copied);
      if (!link) { setPasteNote(true); return; }
      setPasteNote(false);
      setCopied(link);
+diff --git a/web/apps/tv/src/views/Bring.tsx b/web/apps/tv/src/views/Bring.tsx
+new file mode 100644
+index 00000000..16e00b8d
+--- /dev/null
++++ b/web/apps/tv/src/views/Bring.tsx
+@@ -0,0 +1,90 @@
++import { useEffect, useRef, useState } from "preact/hooks";
++import type { ComponentChildren } from "preact";
++import { Button, Icon, Popup, useOwnBack } from "@skmate/ui";
++import { t } from "../i18n";
++import { copiedPlaylist } from "../platform/clipboard";
++import { EXTENSIONS, MAX_FILE_BYTES, wanted } from "../platform/files";
++import { maybePlaylist, nameOfFile } from "../state/localFiles";
++import { OverSheet } from "./SettingsKit";
++import "./textEntry.css";
++
++/** What the window of the computer app was given (ui/bridge/window.js): a file or a text dropped on it, or Ctrl+V. */
++interface Brought { file?: File; text?: string }
++interface Asked { name: string; add: (name: string) => Promise<string | null> | string | null }
++
++const hostOf = (link: string): string => { try { return new URL(link).hostname; } catch { return ""; } };
++
++/** The name of the playlist, chosen whole: typing replaces it. Enter adds the playlist, Esc closes the window. */
++function NameWindow(p: { asked: Asked; onDone: (name: string) => void; onClose: () => void }) {
++  const root = useRef<HTMLDivElement>(null);
++  const input = useRef<HTMLInputElement>(null);
++  useOwnBack(root, p.onClose);
++  useEffect(() => { input.current?.focus(); input.current?.select(); }, [p.asked]);
++  const done = () => p.onDone(input.current?.value.trim() || p.asked.name);
++  return (
++    <OverSheet app>
++      <div ref={root}>
++        <Popup title={t("plNameTitle")} width={820} onClose={p.onClose} returnFocus
++          buttons={(
++            <>
++              <Button small className="entry-cancel" id="entry-cancel" text={t("confirmCancel")} onClick={p.onClose} />
++              <Button small className="entry-done" id="entry-done" text={t("phoneConfirmAdd")} onClick={done} />
++            </>
++          )}>
++          <label class="st-field entry-row entry-box on">
++            <span class="st-setting-icon"><Icon name="edit" size={32} /></span>
++            <span class="st-setting-body">
++              <input key={p.asked.name} ref={input} class="st-field-input solo" data-focus="entry-field" defaultValue={p.asked.name} placeholder={t("entTypeHere")}
++                autocomplete="off" spellcheck={false} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); done(); } }} />
++            </span>
++          </label>
++        </Popup>
++      </div>
++    </OverSheet>
++  );
++}
++
++/**
++ * A playlist brought to the window is added once its name is agreed to: Enter takes it, Esc adds nothing. The address is
++ * shown by its server only, as the name offered, since it may hold a login. A text that is no playlist, pasted by chance, does nothing.
++ */
++export function useBring(p: {
++  /** The screens can take a playlist now: no lock, no wizard, no film. */
++  on: boolean;
++  add: (link: string, name?: string) => string | null;
++  addFile: (fileName: string, text: string, kind?: undefined, name?: string) => Promise<string | null>;
++  onAdded: () => void;
++  onError: (message: string) => void;
++}): { open: boolean; node: ComponentChildren } {
++  const [asked, setAsked] = useState<Asked | null>(null);
++  const now = useRef(p);
++  now.current = p;
++  useEffect(() => {
++    const ofText = (name: string, text: string) => setAsked({ name: nameOfFile(name), add: (as) => now.current.addFile(name, text, undefined, as) });
++    const onBring = (e: Event) => {
++      const { file, text } = (e as CustomEvent<Brought>).detail;
++      const { on, onError } = now.current;
++      if (!on) return;
++      if (file) {
++        if (!wanted(file.name, EXTENSIONS.playlist)) { onError(t("srcFileBad")); return; }
++        if (file.size > MAX_FILE_BYTES) { onError(t("fxTooBig")); return; }
++        file.text().then((x) => { if (maybePlaylist(x)) ofText(file.name, x); else onError(t("srcFileBad")); }, () => onError(t("fxReadFail")));
++        return;
++      }
++      const found = copiedPlaylist(text);
++      if (found?.kind === "link") setAsked({ name: hostOf(found.link), add: (as) => now.current.add(found.link, as) });
++      else if (found) ofText("M3U", found.text);
++    };
++    window.addEventListener("skmate:bring", onBring);
++    return () => window.removeEventListener("skmate:bring", onBring);
++  }, []);
++  return {
++    open: asked !== null,
++    node: asked ? (
++      <NameWindow asked={asked} onClose={() => setAsked(null)} onDone={(name) => {
++        setAsked(null);
++        void Promise.resolve(asked.add(name)).then((wrong) => { if (wrong) p.onError(wrong); else p.onAdded(); });
++      }} />
++    ) : null,
++  };
++}
 diff --git a/web/apps/tv/src/views/FilmHud.tsx b/web/apps/tv/src/views/FilmHud.tsx
 index 9cc7ab5f..07c2a48a 100644
 --- a/web/apps/tv/src/views/FilmHud.tsx
@@ -679,7 +886,7 @@ index 9cc7ab5f..07c2a48a 100644
              <button key={x.id} class={`tb-tile${x.active ? " active" : ""}`} data-focus={x.id} aria-pressed={x.active} onClick={x.run}>
                <span class="tb-disc">{x.icon === "audio" || x.icon === "subtitle" ? <TrackGlyph kind={x.icon} size={32} /> : <Icon name={x.icon} size={32} />}</span>
 diff --git a/web/apps/tv/src/views/GuideView.tsx b/web/apps/tv/src/views/GuideView.tsx
-index 732aca1f..c54dbf98 100644
+index eb00dbd3..4dd27347 100644
 --- a/web/apps/tv/src/views/GuideView.tsx
 +++ b/web/apps/tv/src/views/GuideView.tsx
 @@ -4,7 +4,7 @@ import { UiContext } from "../state/UiContext";
@@ -691,28 +898,36 @@ index 732aca1f..c54dbf98 100644
  import { t } from "../i18n";
  import { channelKey } from "../state/favorites";
  import { channelNumbers } from "../state/channelNumbers";
-@@ -66,8 +66,8 @@ function labelWidth(names: readonly string[], numLeft: number): number {
+@@ -65,8 +65,8 @@ function labelWidth(names: readonly string[], numLeft: number): number {
+   return Math.round(Math.max(LABEL_MIN, Math.min(LABEL_MAX, 8 + numLeft + 78 + widest + 14)));
+ }
  const LEFT = fx(48);
- const GRID_TOP = 44 + 360 + 30;
- const ROWS_TOP = GRID_TOP + 48;
--/** Whole rows only: seven, the air under them left to the page (the eighth showed a strip of its top). */
--const VIEW_H = Math.floor((972 - ROWS_TOP + ROW_GAP) / ROW_STEP) * ROW_STEP - ROW_GAP;
-+/** Whole rows only: seven on a TV, the air under them left to the page (the eighth showed a strip of its top). */
-+const viewHOf = (stage: number): number => Math.floor((stage - ROWS_TOP + ROW_GAP) / ROW_STEP) * ROW_STEP - ROW_GAP;
+-/** Whole rows only: seven, the air under them left to the page (the eighth showed a strip of its top); fewer under a larger picture. */
+-const viewHeight = (size: PreviewSize): number => Math.floor((972 - (44 + GUIDE_WINDOW_H[size] + 30 + 48) + ROW_GAP) / ROW_STEP) * ROW_STEP - ROW_GAP;
++/** Whole rows only: seven on a TV, the air under them left to the page (the eighth showed a strip of its top); fewer under a larger picture, more in a taller window. */
++const viewHeight = (stage: number, size: PreviewSize): number => Math.floor((stage - (44 + GUIDE_WINDOW_H[size] + 30 + 48) + ROW_GAP) / ROW_STEP) * ROW_STEP - ROW_GAP;
  /** Android clips the strip 40 past its right edge, so the last cell runs a little under the screen's margin. */
  const CLIP_EXTRA = 40;
  /** Cells are kept this far beyond the view, so a step of the cursor rarely has to build new ones. */
-@@ -146,7 +146,8 @@ function GuideGrid(p: Props) {
+@@ -118,7 +118,6 @@ function GuideGrid(p: Props) {
+   const { settings, channels, favorites, status } = p;
+   const { data, now } = useContext(GuideContext);
+   const pvSize = previewSizeOf(settings);
+-  const VIEW_H = viewHeight(pvSize);
+   const ui = useContext(UiContext);
+   const marks = ui.marks;
+   const onLogo = ui.numbers && ui.onLogo !== false;
+@@ -147,7 +146,8 @@ function GuideGrid(p: Props) {
      return guideWindow(now, Math.max(last, data.horizon));
    }, [rows, data, halfHour]);
    const maxX = Math.max(0, Math.round(pxAt(win.end, win.start) - TIMELINE_W));
 -  const maxY = Math.max(0, rows.length * ROW_STEP - ROW_GAP - VIEW_H);
-+  const viewH = viewHOf(useStageHeight());
++  const viewH = viewHeight(useStageHeight(), pvSize);
 +  const maxY = Math.max(0, rows.length * ROW_STEP - ROW_GAP - viewH);
  
    // --- Focus, cursor and the two scrolls (refs mirror them, so a held key counts from where the last press went) ---
    const startRow = Math.max(0, lastTuned ? rows.findIndex((c) => c.id === lastTuned) : 0);
-@@ -155,7 +156,8 @@ function GuideGrid(p: Props) {
+@@ -156,7 +156,8 @@ function GuideGrid(p: Props) {
    const [gridFocused, setGridFocused] = useState(false);
    const [cursor, setCursor] = useState(0);
    const [scrollX, setScrollX] = useState(0);
@@ -722,7 +937,7 @@ index 732aca1f..c54dbf98 100644
    const [menu, setMenu] = useState<MenuFor>(null);
    const [tick, setTick] = useState(0);
    const st = useRef({ row, cursor, scrollX, scrollY, cellMode });
-@@ -188,7 +190,7 @@ function GuideGrid(p: Props) {
+@@ -189,7 +190,7 @@ function GuideGrid(p: Props) {
      const was = prev[st.current.row];
      const at = was ? rows.indexOf(was) : -1;
      if (at >= 0 && at !== st.current.row) {
@@ -731,7 +946,7 @@ index 732aca1f..c54dbf98 100644
        st.current.row = at;
        st.current.scrollY = y;
        setRow(at);
-@@ -247,7 +249,7 @@ function GuideGrid(p: Props) {
+@@ -248,7 +249,7 @@ function GuideGrid(p: Props) {
      logoGate.busy();
      st.current.row = to;
      setRow(to);
@@ -740,7 +955,7 @@ index 732aca1f..c54dbf98 100644
      st.current.scrollY = y;
      setScrollY(y);
    };
-@@ -353,10 +355,11 @@ function GuideGrid(p: Props) {
+@@ -354,10 +355,11 @@ function GuideGrid(p: Props) {
    }, []);
  
    // The rows get callbacks that never change, so `memo` skips every row whose own props did not move.
@@ -753,7 +968,7 @@ index 732aca1f..c54dbf98 100644
    }), []);
  
    // A pointer: a cell takes the cursor (and a second click on it is OK); a channel's label watches it.
-@@ -370,7 +373,27 @@ function GuideGrid(p: Props) {
+@@ -371,7 +373,27 @@ function GuideGrid(p: Props) {
      setCellMode(true);
      showCursor(t0);
    };
@@ -782,7 +997,7 @@ index 732aca1f..c54dbf98 100644
  
    // --- What the top shows: the programme under the cursor on the focused row (Android: `selected`) ---
    const topChannel = rows[Math.min(row, rows.length - 1)] ?? null;
-@@ -398,7 +421,7 @@ function GuideGrid(p: Props) {
+@@ -399,7 +421,7 @@ function GuideGrid(p: Props) {
  
    // --- Rows and cells in view ---
    const first = Math.max(0, Math.floor(scrollY / ROW_STEP) - 1);
@@ -791,7 +1006,7 @@ index 732aca1f..c54dbf98 100644
    const shownRows: number[] = [];
    for (let i = first; i <= last; i++) shownRows.push(i);
    const nowX = pxAt(now, win.start) - scrollX;
-@@ -443,12 +466,13 @@ function GuideGrid(p: Props) {
+@@ -444,12 +466,13 @@ function GuideGrid(p: Props) {
            <div class="gd-day" style={{ width: `${labelW - 24}px` }}>{dayLabel(dayAt)}</div>
            {syncing ? <div class="gd-sync" role="status"><span class="gd-sync-spin"><Ticks /></span>{status.text}</div> : null}
            <Ruler start={win.start} end={win.end} now={now} scrollX={scrollX} tw={TIMELINE_W} />
@@ -807,7 +1022,7 @@ index 732aca1f..c54dbf98 100644
                      {/* The number on the logo's corner, as in the channel list (Settings › channel number on the logo), or before it. */}
                      {onLogo ? null : <span class="gd-num" style={{ width: `${numW}px` }}>{numberOf.get(c.id) ?? ""}</span>}
                      <span class="gd-logo">
-@@ -467,8 +491,8 @@ function GuideGrid(p: Props) {
+@@ -468,8 +491,8 @@ function GuideGrid(p: Props) {
            {/* A soft edge where the strips go under the channel column: one still gradient over them, never repainted with a scroll. */}
            <div class="gd-fade" aria-hidden="true" style={{ left: `${GX}px` }} />
            <div
@@ -818,7 +1033,7 @@ index 732aca1f..c54dbf98 100644
              onFocus={() => {
                setGridFocused(true);
                if (st.current.cursor < win.start || st.current.cursor >= win.end) { stepped.current = false; setCursor(0); }
-@@ -484,7 +508,7 @@ function GuideGrid(p: Props) {
+@@ -485,7 +508,7 @@ function GuideGrid(p: Props) {
                      key={c.id} index={i} channel={c} list={data.of(c.id)} ws={win.start} we={win.end} now={now} scrollX={scrollX} tw={TIMELINE_W}
                      reading={!data.stored(c.id)}
                      lit={sel && lit} cursor={sel && gridFocused ? (cellMode || cursor > 0 ? cursor : now) : -1} tick={tick}
@@ -827,7 +1042,7 @@ index 732aca1f..c54dbf98 100644
                    />
                  );
                })}
-@@ -581,10 +605,11 @@ interface StripProps {
+@@ -582,10 +605,11 @@ interface StripProps {
    tick: number;
    reminded: (c: Channel, p: Programme) => boolean;
    onCell: (i: number, p: Programme | null, at: number) => void;
@@ -840,7 +1055,7 @@ index 732aca1f..c54dbf98 100644
    const cells = cellsIn(list, ws, we, scrollX - OVERSCAN_X, scrollX + TIMELINE_W + OVERSCAN_X);
    const top = index * ROW_STEP;
    const focusOn = cursor >= 0 ? programmeAt(list, cursor) : null;
-@@ -626,6 +651,7 @@ const Strip = memo(function Strip({ index, channel, list, ws, we, now, scrollX,
+@@ -627,6 +651,7 @@ const Strip = memo(function Strip({ index, channel, list, ws, we, now, scrollX,
            <div
              key={p.start} class={`gd-cell${focused ? " cur" : isNow ? " now" : ""}${past ? " past" : ""}`}
              style={{ left: `${x}px`, width: `${w}px` }} onClick={() => onCell(index, p, p.start)}
@@ -849,18 +1064,21 @@ index 732aca1f..c54dbf98 100644
              {textW > 44 ? (
                <div class="gd-in" style={tx > vx ? { paddingLeft: `${16 + tx - vx}px` } : undefined}>
 diff --git a/web/apps/tv/src/views/HelpPages.tsx b/web/apps/tv/src/views/HelpPages.tsx
-index ad94d8c9..7bf48428 100644
+index ad94d8c9..d6373ec0 100644
 --- a/web/apps/tv/src/views/HelpPages.tsx
 +++ b/web/apps/tv/src/views/HelpPages.tsx
-@@ -1,6 +1,7 @@
+@@ -1,6 +1,10 @@
++import type { ComponentChildren } from "preact";
  import { useEffect, useMemo, useRef, useState } from "preact/hooks";
  import { focusFirst, useOwnBack } from "@skmate/ui";
  import { t, type Key } from "../i18n";
 +import { desktop } from "../state/desktop";
++import { keyWord } from "../i18n/keys";
++import { KeyTable } from "./Keys";
  import { highlight, parseAnswer, type AnswerLine } from "./helpAnswer";
  import { OverSheet, SRow, useSheet } from "./SettingsKit";
  
-@@ -33,6 +34,9 @@ const TOPICS: Topic[] = [
+@@ -33,6 +37,9 @@ const TOPICS: Topic[] = [
    { label: "sa_help_section_trouble", items: [{ icon: "DOWNLOADS", n: 7 }, { icon: "PLAY", n: 8 }, { icon: "WARNING", n: 9 }, { icon: "BACKUP", n: 14 }] },
  ];
  
@@ -870,15 +1088,39 @@ index ad94d8c9..7bf48428 100644
  const q = (n: number) => t(`sa_help_q${n}` as Key);
  const a = (n: number) => t(`sa_help_a${n}` as Key);
  const d = (n: number) => t(`sa_help_d${n}` as Key);
-@@ -43,7 +47,7 @@ export function HelpPage() {
+@@ -42,11 +49,14 @@ const lang = () => (typeof document !== "undefined" && document.documentElement.
+ export function HelpPage() {
    const sheet = useSheet();
    const [open, setOpen] = useState<{ topic: Topic; item: Item } | null>(null);
++  const [keys, setKeys] = useState(false);
    const topics = useMemo(() => TOPICS.map((tp) => ({
 -    tp, items: tp.items.map((it) => ({ it, title: q(it.n) })).sort((x, y) => x.title.localeCompare(y.title, lang())),
 +    tp, items: tp.items.filter(asked).map((it) => ({ it, title: q(it.n) })).sort((x, y) => x.title.localeCompare(y.title, lang())),
    })), [lang()]);
    return (
      <div class="hlp-page">
++      {desktop() ? <SRow id="help-keys" icon="CODE" title={keyWord("title")} line={keyWord("about")} onOk={() => setKeys(true)} /> : null}
++      {keys ? <HelpCard question={keyWord("title")} about="" answer="" onClose={() => { setKeys(false); sheet.focus("help-keys"); }}><KeyTable /></HelpCard> : null}
+       {topics.map(({ tp, items }) => [
+         <div key={tp.label} class="hlp-topic">{t(tp.label)}</div>,
+         ...items.map(({ it, title }) => (
+@@ -66,7 +76,7 @@ export function HelpPage() {
+  * at the top right, what this is in one paragraph, where to go, the steps numbered 1, 2, 3 and one closing paragraph.
+  * ▲ ▼ scroll a long answer; OK on ✕, Back or a click beside it close it and the focus returns to the question.
+  */
+-function HelpCard(p: { question: string; about: string; answer: string; onClose: () => void }) {
++function HelpCard(p: { question: string; about: string; answer: string; onClose: () => void; children?: ComponentChildren }) {
+   const root = useRef<HTMLDivElement>(null);
+   const text = useRef<HTMLDivElement>(null);
+   useOwnBack(root, p.onClose);
+@@ -93,6 +103,7 @@ function HelpCard(p: { question: string; about: string; answer: string; onClose:
+             <div class="hlp-text" ref={text}>
+               {p.about ? <div class="hlp-line plain">{p.about}</div> : null}
+               {parts.lines.map((l, i) => <Line key={i} line={l} />)}
++              {p.children}
+             </div>
+           </div>
+         </div>
 diff --git a/web/apps/tv/src/views/HomeStatus.tsx b/web/apps/tv/src/views/HomeStatus.tsx
 index f60e0a49..31a0afe2 100644
 --- a/web/apps/tv/src/views/HomeStatus.tsx
@@ -900,8 +1142,63 @@ index f60e0a49..31a0afe2 100644
        {w ? <WeatherIcon w={w} /> : null}
        <div class="home-status-lines">
          <Rolling class="home-status-sub" text={dateText(now)} style={color(look?.clockDateColor)} />
+diff --git a/web/apps/tv/src/views/Keys.tsx b/web/apps/tv/src/views/Keys.tsx
+new file mode 100644
+index 00000000..ba921595
+--- /dev/null
++++ b/web/apps/tv/src/views/Keys.tsx
+@@ -0,0 +1,49 @@
++import { t } from "../i18n";
++import { keyWord as w } from "../i18n/keys";
++import "./keys.css";
++
++/** The keys and the mouse of a computer, in the help (HelpPages.tsx). Only the Windows and Linux app shows it. */
++export function KeyTable() {
++  const rows: [string[], string][] = [
++    [["↑", "↓"], w("channel")],
++    [["←", "→"], w("lists")],
++    [["0-9"], w("number")],
++    [[w("space")], w("pause")],
++    [["+", "-", w("wheel")], w("volume")],
++    [["M"], w("mute")],
++    [["F", "F11", w("twice")], t("fullScreen")],
++    [["Esc"], w("esc")],
++    [["Backspace"], t("wzBack")],
++    [[w("right")], w("menu")],
++    [["Ctrl+F"], t("navSearch")],
++    [["Ctrl+V"], w("paste")],
++    [[w("file")], w("drop")],
++  ];
++  return (
++    <dl class="keys">
++      {rows.map(([keys, what]) => [
++        <dt key={`k-${keys[0]}`}>{keys.map((k) => <kbd key={k}>{k}</kbd>)}</dt>,
++        <dd key={`w-${keys[0]}`}>{what}</dd>,
++      ])}
++    </dl>
++  );
++}
++
++/** Buttons that have a key: where they are, the key, and the name of a button that shows only a sign. */
++const HINTS: [string, () => string, (() => string)?][] = [
++  [".wb-key.full, [data-focus=\"tb-full\"]", () => "F"],
++  [".wb-back, [data-focus=\"tb-back\"], [data-focus=\"vod-out\"]", () => "Backspace"],
++  ["[data-focus=\"tp-pause\"], [data-focus=\"vod-play\"]", () => w("space"), () => w("pause")],
++  ["[data-focus=\"nav-search\"]", () => "Ctrl+F"],
++];
++
++/** The hint of a button under the mouse names its key: "Full screen (F)". */
++export function installKeyHints(): void {
++  document.addEventListener("mouseover", (e) => {
++    const button = e.target instanceof Element ? e.target.closest("button") : null;
++    const hint = button && HINTS.find(([at]) => button.matches(at));
++    if (!button || !hint) return;
++    const title = `${hint[2]?.() ?? button.getAttribute("aria-label") ?? button.textContent ?? ""} (${hint[1]()})`;
++    if (button.title !== title) button.title = title;
++  }, true);
++}
 diff --git a/web/apps/tv/src/views/LinkDialog.tsx b/web/apps/tv/src/views/LinkDialog.tsx
-index 5312409b..051c7d18 100644
+index 95e11345..14e0eded 100644
 --- a/web/apps/tv/src/views/LinkDialog.tsx
 +++ b/web/apps/tv/src/views/LinkDialog.tsx
 @@ -2,7 +2,7 @@ import { createPortal } from "@skmate/ui";
@@ -912,7 +1209,7 @@ index 5312409b..051c7d18 100644
 +import { desktopWith, type CompanionEvent, type CompanionPayload } from "../state/desktop";
  import { canLan, openLan } from "../state/lanPair";
  import { openDrop } from "../state/mqttDrop";
- import { canSeal } from "../state/pairCrypto";
+ import { canOpen } from "../state/pairCrypto";
 @@ -48,7 +48,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
     */
    const [incoming, setIncoming] = useState<CompanionPayload | null>(null);
@@ -1021,7 +1318,7 @@ index 5312409b..051c7d18 100644
    );
  }
 diff --git a/web/apps/tv/src/views/LiveView.tsx b/web/apps/tv/src/views/LiveView.tsx
-index 30f29f06..ab3e8bd4 100644
+index d2a7f0eb..95d16211 100644
 --- a/web/apps/tv/src/views/LiveView.tsx
 +++ b/web/apps/tv/src/views/LiveView.tsx
 @@ -13,8 +13,9 @@ import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } fro
@@ -1035,7 +1332,7 @@ index 30f29f06..ab3e8bd4 100644
  import { moveIn } from "../state/moveIn";
  import { arrangeCategories, besideCategory, hideCategory, loadCategories, restoreAll, saveCategories, withoutHidden, type CategoryState } from "../state/categories";
  import { CategoryMenu, MoveOrder, RestoreConfirm } from "./CategoryMenu";
-@@ -60,7 +61,6 @@ const ROW_C = 64;
+@@ -61,7 +62,6 @@ const ROW_C = 64;
  const WIDE_MIN = 900;
  /** The list runs from 186 (toolbar 118 + 48 + 20) to the bottom of the stage. */
  const LIST_TOP = 186;
@@ -1043,8 +1340,8 @@ index 30f29f06..ab3e8bd4 100644
  /** Focus resting this long on a row moves the preview to it (LiveScreen.kt PreviewDwellMs). */
  const DWELL_MS = 1000;
  const TYPING_PAUSE_MS = 180;
-@@ -365,7 +365,8 @@ export function LiveView(p: Props) {
-   const shape = cols || compact;
+@@ -391,7 +391,8 @@ export function LiveView(p: Props) {
+   const pvSize = compact ? 0 : previewSizeOf(p.settings);
    const rowsBox = useRef<HTMLDivElement>(null);
    const chipsBox = useRef<HTMLDivElement>(null);
 -  const [rowsH, setRowsH] = useState(LIST_HEIGHT);
@@ -1053,7 +1350,7 @@ index 30f29f06..ab3e8bd4 100644
    const groups = useMemo(() => groupsOf(p.channels), [p.channels]);
    // The viewer's own order inside a group or the favourites (channel menu › Move); each save draws the list anew.
    const [order, setOrder] = useState(loadChannelOrder);
-@@ -433,14 +434,15 @@ export function LiveView(p: Props) {
+@@ -459,7 +460,8 @@ export function LiveView(p: Props) {
    const textK = textScale(p.settings.fontSize);
    /** Compact: a row grows with the text past 120 %, so a name never touches the bar of the row above. */
    const rowC = ROW_C + Math.max(0, Math.round((p.settings.fontSize - 120) / 2));
@@ -1063,15 +1360,16 @@ index 30f29f06..ab3e8bd4 100644
    const counted = !tiles && listRows > 0;
    const rowScale = counted ? Math.min(1.2, Math.max(0.45, rowPitch / ROW_PITCH)) : 1;
    // A counted row may not grow: its text stops growing instead, so the lines never run into the next row.
-   const lineScale = counted ? Math.min(rowScale, Math.max(0.45, textFit(rowPitch, textK))) : 1;
+@@ -467,7 +469,7 @@ export function LiveView(p: Props) {
    const tileShown = wantRows > 0 ? wantRows : TILES_AUTO;
-   const TILES_PER_ROW = tileColumns(tileShown);
--  const tilePitch = Math.floor(LIST_HEIGHT / Math.ceil(tileShown / TILES_PER_ROW));
-+  const tilePitch = Math.floor(listH / Math.ceil(tileShown / TILES_PER_ROW));
+   // A larger window takes room from the list: fewer tiles across, each as big as before.
+   const TILES_PER_ROW = tilesAcross(tileColumns(tileShown), pvSize);
+-  const tilePitch = Math.floor(LIST_HEIGHT / Math.ceil(tileShown / tileColumns(tileShown)));
++  const tilePitch = Math.floor(listH / Math.ceil(tileShown / tileColumns(tileShown)));
    const tileScale = Math.min(1.15, Math.max(0.5, (tilePitch - 12) / 184));
    const [lineProg, setLineProg] = useState<Programme | null>(null);
    // The list stays shrunk only while the focus is in the programme column (its days included).
-@@ -822,7 +824,7 @@ export function LiveView(p: Props) {
+@@ -858,7 +860,7 @@ export function LiveView(p: Props) {
      // Compact: ▲ from the toolbar reaches the category chips (the TV has none: ▲ goes nowhere).
      if (key(e, "ArrowUp", 38)) { stop(e); if (compact) focusFirst(document, `chip:${group}`); return; }
      if (key(e, "ArrowDown", 40)) { stop(e); if (!focusCurrentRow()) focusFirst(document); return; }
@@ -1080,7 +1378,7 @@ index 30f29f06..ab3e8bd4 100644
      if (key(e, "ArrowRight", 39) && id === "live-more") { stop(e); }
    };
    // A row: ◀ the categories, ▶ the schedule under the preview, ▼ past the last row nowhere (▲ past the first: the toolbar).
-@@ -939,6 +941,12 @@ export function LiveView(p: Props) {
+@@ -978,6 +980,12 @@ export function LiveView(p: Props) {
          <h1 class="home-title">{t("navLive")}</h1>
          <div class="home-list">
            <div class="home-tools" onKeyDown={onToolsKey as unknown as (e: Event) => void} onFocusIn={() => clearTimeout(timer.current)}>
@@ -1093,7 +1391,7 @@ index 30f29f06..ab3e8bd4 100644
              <SearchEntry id="live-search" value={query} placeholder={t("homeSearchIn", { name: groupLabel })}
                entryTitle={t("homeSearchIn", { name: groupLabel })} entryHint={t("searchChannelsHint")}
                results=".home-rows .vlist"
-@@ -972,7 +980,7 @@ export function LiveView(p: Props) {
+@@ -1011,7 +1019,7 @@ export function LiveView(p: Props) {
              ) : tiles ? (
                // A list of its own per category: the one before it must not leave its scroll behind (#3229).
                <VirtualList key={`${group}.${landed}`}
@@ -1102,7 +1400,7 @@ index 30f29f06..ab3e8bd4 100644
                  idOf={(row) => `tr-${row[0]?.id ?? ""}`}
                  renderRow={(row, r) => (
                    <div class="ltiles">
-@@ -986,7 +994,7 @@ export function LiveView(p: Props) {
+@@ -1025,7 +1033,7 @@ export function LiveView(p: Props) {
                />
              ) : (
                <VirtualList key={`${group}.${compact ? rowsH : 0}.${orderRev}.${landed}`}
@@ -1111,7 +1409,7 @@ index 30f29f06..ab3e8bd4 100644
                  toTop={compact ? t("homeToTop") : undefined}
                  idOf={(c) => `ch-${c.id}`}
                  renderRow={(c, i) => (
-@@ -1051,7 +1059,7 @@ export function LiveView(p: Props) {
+@@ -1090,7 +1098,7 @@ export function LiveView(p: Props) {
                  out.push(
                      <button key={`g:${g.key}`} class={`st-focusable home-cat${g.key === group ? " sel" : ""}`} data-focus={`g:${g.key}`}
                        {...(compact && hasCatMenu(g.key) ? holdProps(() => setCatLayer({ kind: "menu", name: g.key })) : {})}
@@ -1121,7 +1419,7 @@ index 30f29f06..ab3e8bd4 100644
                        <GroupIcon id={g.key} size={28} />
                        <span class="home-cat-name">{g.label}</span>
 diff --git a/web/apps/tv/src/views/PlayerPanel.tsx b/web/apps/tv/src/views/PlayerPanel.tsx
-index e7ad676d..5b312896 100644
+index 7fa75d58..e4452d72 100644
 --- a/web/apps/tv/src/views/PlayerPanel.tsx
 +++ b/web/apps/tv/src/views/PlayerPanel.tsx
 @@ -1,16 +1,16 @@
@@ -1143,7 +1441,7 @@ index e7ad676d..5b312896 100644
  import { t, type Key } from "../i18n";
  import { channelKey } from "../state/favorites";
  import { GuideContext } from "../state/GuideContext";
-@@ -53,13 +53,12 @@ const MENU_W = 84;
+@@ -54,13 +54,12 @@ const MENU_W = 84;
  /** A channel row is 92 high with 4 between; the list fills the column under its title (36 + 31 + 14 above, 10 below). */
  const ROW = 92;
  /** The room the list has; it holds whole rows, taller ones for a large text size. */
@@ -1159,7 +1457,7 @@ index e7ad676d..5b312896 100644
  /** DwellTiming: a channel rests 1.5 s before 3-2-1. */
  const CHANNEL_QUIET_MS = 1500;
  const CATEGORY_FOLLOW_MS = 450;
-@@ -160,7 +159,11 @@ export function PlayerPanel(p: {
+@@ -161,7 +160,11 @@ export function PlayerPanel(p: {
    /** Settings › player › "Programme beside the channel list" (2.7.1): three columns. */
    columns?: boolean;
  }) {
@@ -1172,7 +1470,7 @@ index e7ad676d..5b312896 100644
    const ui = useContext(UiContext);
    const { data } = useContext(GuideContext);
    const now = useTick(30_000);
-@@ -491,7 +494,7 @@ export function PlayerPanel(p: {
+@@ -494,7 +497,7 @@ export function PlayerPanel(p: {
              <div class="tp-rows">
                {list.length === 0 ? <div class="tp-none">{t("recentEmpty")}</div> : (
                  <VirtualList
@@ -1181,7 +1479,7 @@ index e7ad676d..5b312896 100644
                    initialIndex={focused ? places.get(focused.id) ?? 0 : start}
                    idOf={(c) => `pc-${c.id}`}
                    renderRow={(c, i) => {
-@@ -500,7 +503,7 @@ export function PlayerPanel(p: {
+@@ -503,7 +506,7 @@ export function PlayerPanel(p: {
                      return (
                        <PanelRow showPlaylist={mixed} channel={c} index={i} number={perGroup || (catKey === "~fav" && !history) ? i + 1 : numberOf.get(c.id) ?? i + 1} now={now} playing={c.id === p.playing.id} opened={head?.id === c.id}
                          lit={lit && !colActive && guideCh === null} count={counting ? dwell.n : 0} countFrom={counting ? dwell.startedAt : 0}
@@ -1190,7 +1488,7 @@ index e7ad676d..5b312896 100644
                      );
                    }}
                  />
-@@ -523,7 +526,7 @@ export function PlayerPanel(p: {
+@@ -526,7 +529,7 @@ export function PlayerPanel(p: {
            <div class="tp-cats">
              <div class="tp-cats-title">{t("tbCategories")}</div>
              <VirtualList
@@ -1199,7 +1497,7 @@ index e7ad676d..5b312896 100644
                initialIndex={Math.max(0, cats.findIndex((c) => c.key === catKey))}
                idOf={(c) => `pg:${c.key}`} skip={(c) => !!c.head}
                renderRow={(c) => c.head ? <div class="tp-cats-head">{c.label}</div> : (
-@@ -590,6 +593,8 @@ const PanelRow = memoRow(function PanelRow(p: {
+@@ -593,6 +596,8 @@ const PanelRow = memoRow(function PanelRow(p: {
    /** The list mixes playlists: the row names its own. */
    showPlaylist: boolean;
    onFocus: () => void; onClick: () => void;
@@ -1208,7 +1506,7 @@ index e7ad676d..5b312896 100644
  }) {
    const ui = useContext(UiContext);
    const plMark = ui.marks && p.showPlaylist ? markOf(ui.marks, p.channel.id) : null;
-@@ -598,7 +603,8 @@ const PanelRow = memoRow(function PanelRow(p: {
+@@ -601,7 +606,8 @@ const PanelRow = memoRow(function PanelRow(p: {
    const settled = useSettled(); // a skeleton under a held ▲ ▼ (see runGate)
    const on = ui.program && settled ? data.nowNext(c.id, p.now) : { now: null, next: null, progress: 0 };
    return (
@@ -1219,7 +1517,7 @@ index e7ad676d..5b312896 100644
        {ui.logos ? <span class="tp-row-logo">{settled ? <ChannelLogo channel={c} /> : <span class="logo-tile wait" />}{ui.numbers && ui.onLogo !== false ? <span class="lrow-num">{p.number}</span> : null}</span> : null}
        <span class="tp-row-text">
 diff --git a/web/apps/tv/src/views/PlayerView.tsx b/web/apps/tv/src/views/PlayerView.tsx
-index a94a9546..bbebaf09 100644
+index 435570b5..92b894a9 100644
 --- a/web/apps/tv/src/views/PlayerView.tsx
 +++ b/web/apps/tv/src/views/PlayerView.tsx
 @@ -26,7 +26,8 @@ const onTizen = typeof navigator !== "undefined" && detectPlatform() === "tizen"
@@ -1232,7 +1530,7 @@ index a94a9546..bbebaf09 100644
  import { GuideContext } from "../state/GuideContext";
  import { logoOf } from "./logoPick";
  import type { Settings } from "../state/settings";
-@@ -453,6 +454,11 @@ export function PlayerView(p: Props) {
+@@ -454,6 +455,11 @@ export function PlayerView(p: Props) {
      if (s !== "tiles") { lastTile.current = null; setToolsOpen(false); }
      hud.current.passive = passive; hud.current.shown = true; hud.current.step = s; setShown(true); setStep(s); wake(s !== "info");
    };
@@ -1244,7 +1542,7 @@ index a94a9546..bbebaf09 100644
    const hide = () => { lastTile.current = null; clearTimeout(hideTimer.current); hud.current.shown = false; setShown(false); };
    // Every channel opened shows the info, which then goes by itself; a paused picture (TV-box) keeps it.
    useEffect(() => { const kept = keepKey(channel.id); show(kept ? "seek" : "info"); if (kept) setTimeout(() => focusFirst(document, kept), 60); return () => clearTimeout(hideTimer.current); }, [channel.id, archive?.url]);
-@@ -775,7 +781,7 @@ export function PlayerView(p: Props) {
+@@ -776,7 +782,7 @@ export function PlayerView(p: Props) {
    // ---- Recording (the Windows app only), the mini window and full screen where they exist ----
    const recId = channelKey(channel);
    const recording = useRecording(recId);
@@ -1253,7 +1551,7 @@ index a94a9546..bbebaf09 100644
    const toggleRecord = () => {
      const now = at.now;
      if (recording) stopRecording(recId);
-@@ -851,7 +857,10 @@ export function PlayerView(p: Props) {
+@@ -852,7 +858,10 @@ export function PlayerView(p: Props) {
      ...(canExit() ? [{ id: "tb-exit", icon: "power" as IconName, label: t("sa_common_exit"), run: () => { hide(); p.onExit(); exitApp(); } }] : []),
    ];
    // Every button switched off: no row at all, the whole set came back instead (#5513).
@@ -1265,7 +1563,7 @@ index a94a9546..bbebaf09 100644
    // 2.6.0 TvBoxRecentRow: the guide, the history, then up to 10 channels watched before this one.
    const recentRow = p.recents.filter((c) => c.id !== channel.id).slice(0, RECENT_MAX);
    const rowCards: RowCard[] = recentRow.length === 0 || !settings.playerRecents ? [] : [
-@@ -890,7 +899,7 @@ export function PlayerView(p: Props) {
+@@ -891,7 +900,7 @@ export function PlayerView(p: Props) {
    useEffect(() => {
      if (!shown || step !== "tiles" || inert) return;
      const onRow = rowCards.length > 0 && !toolsOpen && !lastTile.current;
@@ -1274,7 +1572,7 @@ index a94a9546..bbebaf09 100644
      lastTile.current = null;
      if (id) setTimeout(() => focusFirst(document, id), 16);
    }, [shown, step, inert, toolsOpen]);
-@@ -993,6 +1002,8 @@ export function PlayerView(p: Props) {
+@@ -994,6 +1003,8 @@ export function PlayerView(p: Props) {
          if (!e.repeat) show("tiles");
          return;
        }
@@ -1283,7 +1581,7 @@ index a94a9546..bbebaf09 100644
        const passiveArrow = shown && step === "info" && hud.current.passive && (k === "up" || k === "down" || k === "left" || k === "right");
        if (passiveArrow) hide();
        const hidden = !shown || passiveArrow;
-@@ -1054,7 +1065,7 @@ export function PlayerView(p: Props) {
+@@ -1055,7 +1066,7 @@ export function PlayerView(p: Props) {
            if (k !== "ok") wake(true); else if (!e.repeat) { if (paused) playPause(); else hide(); }
            return;
          }
@@ -1292,7 +1590,7 @@ index a94a9546..bbebaf09 100644
          if (onRow && k === "up") { swallow(e); if (canWind) { keptKey = { id: "tp-pause", at: Date.now(), of: channel.id }; show("seek"); } else wake(true); return; }
          if (!onRow && k === "up" && rowCards.length > 0) { swallow(e); setToolsOpen(false); setTimeout(() => focusFirst(document, rowCards[0]?.id), 16); wake(true); return; }
          if (k === "left" || k === "right") {
-@@ -1130,7 +1141,9 @@ export function PlayerView(p: Props) {
+@@ -1131,7 +1142,9 @@ export function PlayerView(p: Props) {
        const tile = tiles.find((x) => x.id === id) ?? rowCards.find((x) => x.id === id);
        if (el?.dataset.focus === id && tile) { e.preventDefault(); if (id.startsWith("tr-")) tile.run(); else runTile(tile as TileDef); }
      };
@@ -1303,7 +1601,7 @@ index a94a9546..bbebaf09 100644
      document.addEventListener("keydown", onKey, true);
      document.addEventListener("keyup", onKeyUp, true);
      document.addEventListener("mousemove", onMove, true);
-@@ -1301,7 +1314,9 @@ export function PlayerView(p: Props) {
+@@ -1302,7 +1315,9 @@ export function PlayerView(p: Props) {
      // A phone has no remote to step down to the tiles: a touch brings the info and the tiles together.
      // On a phone the info that came up by itself (a new channel) turns into the controls instead of going away.
      if (compactLayout()) { if (hud.current.shown && hud.current.step === "tiles") hide(); else show("tiles"); return; }
@@ -1314,7 +1612,7 @@ index a94a9546..bbebaf09 100644
    };
  
    return (
-@@ -1357,7 +1372,7 @@ export function PlayerView(p: Props) {
+@@ -1358,7 +1373,7 @@ export function PlayerView(p: Props) {
              <div class="tb-col" data-text={String(Math.min(3, Math.max(0, settings.infoText | 0)))}>
                {info}
                {step === "tiles" && rowCards.length > 0 ? <RecentRow cards={rowCards} now={tick} /> : null}
@@ -1371,13 +1669,13 @@ index 1dff787e..fdb52f9d 100644
  }
  
 diff --git a/web/apps/tv/src/views/SettingsSheet.tsx b/web/apps/tv/src/views/SettingsSheet.tsx
-index 44db6dc2..429a64e3 100644
+index 904c54c3..1ab403a1 100644
 --- a/web/apps/tv/src/views/SettingsSheet.tsx
 +++ b/web/apps/tv/src/views/SettingsSheet.tsx
 @@ -1,9 +1,10 @@
 +import { takeSubNext } from "../state/settingsPlace";
  import { useEffect, useMemo, useRef, useState, useContext } from "preact/hooks";
- import { keepRowsWhole, Drawer, focusFirst, Icon, isBack, useLayout, useOwnBack, typingOwnsBack } from "@skmate/ui";
+ import { keepRowsWhole, Drawer, focusFirst, Icon, isBack, isLongPress, useLayout, useOwnBack, typingOwnsBack } from "@skmate/ui";
  import type { GuideData, SourceOutcome } from "@skmate/epg";
  import type { Channel, PlaylistKind } from "@skmate/core";
  import { t, type Key } from "../i18n";
@@ -1489,7 +1787,7 @@ index ee81fd0b..2dd006b4 100644
    };
    return (
 diff --git a/web/apps/tv/src/views/VodView.tsx b/web/apps/tv/src/views/VodView.tsx
-index 0539835e..d73559fa 100644
+index da79bbb1..7f6b513c 100644
 --- a/web/apps/tv/src/views/VodView.tsx
 +++ b/web/apps/tv/src/views/VodView.tsx
 @@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/ho
@@ -1616,7 +1914,7 @@ index 00000000..1a5cec5f
 +  );
 +}
 diff --git a/web/apps/tv/src/views/guide.css b/web/apps/tv/src/views/guide.css
-index cb9dbe58..4bf4ba9c 100644
+index 371b3385..daa2ff24 100644
 --- a/web/apps/tv/src/views/guide.css
 +++ b/web/apps/tv/src/views/guide.css
 @@ -5,7 +5,7 @@
@@ -1628,8 +1926,20 @@ index cb9dbe58..4bf4ba9c 100644
    font-family: var(--st-font); color: var(--st-text); animation: gd-enter 260ms var(--st-ease) both; }
  @keyframes gd-enter { from { opacity: 0.7; transform: translateY(43px); } to { opacity: 1; transform: none; } }
  
+diff --git a/web/apps/tv/src/views/keys.css b/web/apps/tv/src/views/keys.css
+new file mode 100644
+index 00000000..6cf52dd2
+--- /dev/null
++++ b/web/apps/tv/src/views/keys.css
+@@ -0,0 +1,6 @@
++/* The keys of a computer in the help window: the key on the left, what it does on the right. */
++.keys { display: grid; grid-template-columns: max-content 1fr; align-items: center; column-gap: 32px; row-gap: 12px; margin: 0; }
++.keys dt { display: flex; flex-wrap: wrap; column-gap: 10px; }
++.keys dd { margin: 0; font-size: 24px; line-height: 1.3; color: var(--st-text); }
++.keys kbd { min-width: 44px; padding: 5px 14px; border-radius: 10px; background: rgba(var(--st-ink-rgb), 0.1); color: var(--st-text);
++  font: 700 22px/1.4 var(--st-font); text-align: center; white-space: nowrap; }
 diff --git a/web/apps/tv/src/views/screens.css b/web/apps/tv/src/views/screens.css
-index 4749af4a..6be0d7f4 100644
+index 12eae2c0..59c51f69 100644
 --- a/web/apps/tv/src/views/screens.css
 +++ b/web/apps/tv/src/views/screens.css
 @@ -13,7 +13,7 @@
@@ -1677,7 +1987,7 @@ index 4749af4a..6be0d7f4 100644
    display: flex; flex-direction: column; justify-content: center; text-align: center; }
  .sr-none-t { font-size: 30px; font-weight: 800; line-height: 1.267; max-height: 2.533em; overflow: hidden; overflow-wrap: break-word; }
  .sr-none-b { margin-top: 10px; font-size: 19px; line-height: 1.55; color: var(--st-muted); }
-@@ -266,7 +266,7 @@
+@@ -273,7 +273,7 @@
  .sr-sched::-webkit-scrollbar { display: none; }
  
  /* The search results are on their way: the round spinner and one line, in the free space under the tabs (was a sweeping line). */
@@ -2012,7 +2322,7 @@ index 3612f513..e4651826 100644
    const [wanted, setWanted] = useState<number | null>(p.autofocus ? p.initialIndex ?? 0 : null);
    const box = useRef<HTMLDivElement>(null);
 diff --git a/web/packages/ui/src/index.ts b/web/packages/ui/src/index.ts
-index b3efaaec..63a9abdb 100644
+index d5dc3781..cb2aa5ce 100644
 --- a/web/packages/ui/src/index.ts
 +++ b/web/packages/ui/src/index.ts
 @@ -1,5 +1,6 @@
@@ -2020,8 +2330,8 @@ index b3efaaec..63a9abdb 100644
  export * from "./stage";
 +export * from "./stageHeight";
  export * from "./layout";
+ export * from "./msx";
  export * from "./edges";
- export * from "./wholeRows";
 diff --git a/web/packages/ui/src/stage.test.ts b/web/packages/ui/src/stage.test.ts
 index f5b46ffd..da0588d3 100644
 --- a/web/packages/ui/src/stage.test.ts
