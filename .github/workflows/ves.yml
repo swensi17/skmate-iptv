@@ -69,7 +69,7 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, 'без экрана') && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 110
-    strategy: { fail-fast: false, max-parallel: 14, matrix: { v: [ m-corner26, m-corner26-old, m-telstar26, m-telfind26 ] } }
+    strategy: { fail-fast: false, max-parallel: 14, matrix: { v: [ m-telopt26 ] } }
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       ANDROID_AVD_HOME: /home/runner/avd

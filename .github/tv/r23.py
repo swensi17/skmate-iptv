@@ -961,6 +961,10 @@ def telfind26():
     key(4,wait=2); key(4,wait=2); sh(f'wm size 2560x1600; wm density 320'); time.sleep(4); front(); go('^Поиск|[|]Поиск',wait=3); snap('se-tablet'); sh('input text 5'); time.sleep(4); snap('se-tablet-5'); ok('alive',alive()); journal('telfind')
 def telopt26():
     hidem(); phone(U+'h.m3u'); tab('Настройки')
+    def out():
+        for i in range(4):
+            key(4,wait=2); r=still_dump()
+            if r is not None and 'Назад' not in texts(r) and find(r,'^Настройки') is not None: break
     def top():
         for i in range(4): sh('input swipe 540 700 540 2000 200'); time.sleep(1)
     def page(pat,tag,do=()):
@@ -968,11 +972,11 @@ def telopt26():
         if not go(pat,scroll=9): ok('opens '+tag,False); return
         snap(tag)
         for i,q in enumerate(do): go(q,scroll=3,wait=1.5); raws(f'{tag}-{i}')
-        sh('input swipe 540 1800 540 700 500'); time.sleep(2); snap(tag+'-low'); key(4,wait=2); ok(tag+': still alive',alive())
-    page('^Вид списка каналов','op-rows',('^Размер','^Крупны','^Текущая передача')); page('^Звук и субтитры','op-sub',('^Настроить субтитры','^Цвет','^Ж[её]лт','^Размер','^Крупны','^Положение')); 
+        sh('input swipe 540 1800 540 700 500'); time.sleep(2); snap(tag+'-low'); out(); ok(tag+': still alive',alive())
+    page('^Вид списка каналов','op-rows',('^Размер','^Большой','^Текущая передача')); page('^Звук и субтитры','op-sub',('^Настроить субтитры','^Цвет','^Ж[её]лт','^Размер','^Большой','^Положение')); 
     top(); ok('own brightness',go('^Своя яркость',scroll=9,wait=2)); r=snap('op-bright'); n=find(r,'^Яркость')
     if n is not None: b=box(n); y=(b[1]+b[3])//2; sh(f'input swipe {b[0]+300} {y} {b[2]-40} {y} 700'); raws('op-bright-high'); sh(f'input swipe {b[2]-60} {y} {b[0]+60} {y} 700'); raws('op-bright-low'); say('prefs',sh(f'cat {D}/shared_prefs/phone_player.xml')); ok('the brightness is kept','brightness' in sh(f'cat {D}/shared_prefs/phone_player.xml'))
-    go('^Скрывать кнопки через',scroll=3); raws('op-hide'); go('^10',wait=2); snap('op-hide-set'); page('^Жесты','op-touch',('^Скорость жестов',)); page('^Буфер и задержка','op-delay'); page('^DNS','op-dns',('^Cloudflare',)); top(); see1('^DNS',9); snap('op-net')
+    go('^Скрывать кнопки через',scroll=3); raws('op-hide'); go('^10 ',wait=2); snap('op-hide-set'); page('^Жесты','op-touch',('^Скорость жестов',)); page('^Буфер и задержка','op-delay'); page('^DNS','op-dns',('^Cloudflare',)); top(); see1('^DNS',9); snap('op-net')
     tab('Каналы'); snap('op-list'); go('Армения 5([|]|$)',wait=8); sh('settings put system user_rotation 1'); time.sleep(5); w=sh('dumpsys window windows | grep -a "sbrt="'); say('window brightness',w[:300]); ok('full screen has its own brightness','sbrt=' in w,w[:200]); sh('settings put system user_rotation 0'); time.sleep(3); w=sh('dumpsys window windows | grep -a "sbrt="'); say('after',w[:200]); ok('and gives it back','sbrt=' not in w or 'sbrt=-1' in w,w[:200])
     light(); time.sleep(3); snap('op-light'); go('^Поиск|[|]Поиск',wait=3); snap('op-light-find'); ok('alive',alive()); journal('telopt')
 def whole_(tag):
