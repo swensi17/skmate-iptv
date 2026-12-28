@@ -913,6 +913,68 @@ def tellang25():
         n=b[-1] if b else None
         if n is not None: tap(n); snap(f'la-{tag}-set'); sh('input swipe 540 1800 540 700 500'); time.sleep(2); snap(f'la-{tag}-set-2')
     sh('wm size 2560x1600; wm density 320'); put('owntv_locale','<string name="ui_language">ru</string>'); front(); snap('la-tablet'); r=still_dump(); n=find(r,'Настройки'); n is not None and tap(n); snap('la-tablet-set'); go(r'(^|[|])Каналы'); go('^Россия 1',wait=9); snap('la-tablet-play'); ok('alive',alive()); journal('tellang')
+def touchdev():
+    o=sh('getevent -lp'); d=None
+    for l in o.split('\n'):
+        m=re.search(r'add device \d+: (\S+)',l)
+        if m: d=m[1]
+        m=re.search(r'ABS_MT_POSITION_X.*max (\d+)',l)
+        if m and d: return d,int(m[1])
+    return None
+def twice(x,y,w=1080,h=2400):
+    t=touchdev()
+    if t:
+        d,mx=t; k=min(1920/w,1080/h); X=int(((1920-w*k)/2+x*k)/1920*mx); Y=int(((1080-h*k)/2+y*k)/1080*mx)
+        one=f'sendevent {d} 3 47 0;sendevent {d} 3 57 7;sendevent {d} 3 53 {X};sendevent {d} 3 54 {Y};sendevent {d} 3 58 50;sendevent {d} 1 330 1;sendevent {d} 0 0 0;sleep 0.03;sendevent {d} 3 57 -1;sendevent {d} 1 330 0;sendevent {d} 0 0 0;'
+        sh(one+'sleep 0.07;'+one)
+    else: sh(f'(input tap {x} {y} &); sleep 0.11; input tap {x} {y}')
+def two(pat):
+    n=see1(pat); b=box(n); twice(b[0]+(b[2]-b[0])//2,(b[1]+b[3])//2)
+def said(pat,tag=None):
+    for i in range(3):
+        r=dump(); t='' if r is None else texts(r)
+        if re.search(pat,t): return True
+        time.sleep(.4)
+    return False
+def light(): sh('cmd uimode night no; settings put secure ui_night_mode 1')
+def moves_on(): [sh(f'settings put global {a}_scale 1') for a in ('animator_duration','transition_animation','window_animation')]
+def telstar26():
+    moves_on(); hidem(); phone(U+'h.m3u'); say('touch',touchdev()); snap('st-main'); r=still_dump(); s=find(r,'Поиск'); ok('a magnifier over the lists',s is not None and box(s)[1]<400 and box(s)[0]>700,None if s is None else box(s))
+    m=len(srv()); two('^Армения 3'); raws('st-on-0'); time.sleep(.2); raws('st-on-1'); time.sleep(3); snap('st-on'); ok('two taps do not open the channel',not opens(m),opens(m)[-2:])
+    two('^Армения 3'); raws('st-off-0'); g=said('Убрано из избранного'); raws('st-off-1'); ok('taken off, and it says so',g); go('Вернуть',wait=1); raws('st-undo'); time.sleep(2); snap('st-undone')
+    m=len(srv()); go('^Армения 5',wait=8); ok('one tap still opens',bool(opens(m)),opens(m)[-1:]); key(4,wait=3); snap('st-mini')
+    if longtap('^Армения 7'): go('^Скрыть',wait=.6); raws('st-hide'); g=said('Скрыто'); ok('hidden is said',g); r=still_dump(); gone_=find(r,'^Армения 7') is None; go('Вернуть',wait=4); r=snap('st-hide-undo'); ok('hidden and brought back',gone_ and find(r,'^Армения 7') is not None)
+    if longtap('^Армения 9'): go('^Скрыть',wait=1.2); raws('st-sheet'); sh('input swipe 540 230 540 20 120'); time.sleep(.8); raws('st-sheet-away'); ok('a push up sends it away',not re.search('Вернуть',texts(dump()) or ''))
+    r=still_dump(); n=find(r,'Закрыть'); b=box(n) if n is not None else None; say('close',b)
+    if b:
+        x,y=(b[0]+b[2])//2,(b[1]+b[3])//2; sh(f'rm -f /sdcard/c.mp4; (screenrecord --time-limit 5 --bit-rate 8000000 /sdcard/c.mp4 &) ; sleep 1.5; input swipe {x} {y} {x} {y} 500; sleep 5'); subprocess.run(['adb','pull','/sdcard/c.mp4','out/close.mp4']); subprocess.run('ffmpeg -loglevel error -y -i out/close.mp4 -vf fps=12,scale=270:-1,tile=10x4 -frames:v 1 out/f-st-close.jpg; rm -f out/close.mp4',shell=True); snap('st-closed'); ok('the mini player is gone',find(still_dump(),'Закрыть') is None)
+    go(r'[|]Категории|^Категории',wait=3)
+    if longtap('^Молдова'): go('^Скрыть',wait=1); raws('st-cat'); go('Вернуть',wait=4); r=snap('st-cat-back'); ok('a category comes back',find(r,'^Молдова') is not None)
+    ok('alive',alive()); journal('telstar')
+def find26(pre):
+    go('^Поиск|[|]Поиск',wait=3); snap(pre+'-start'); sh('input text 5'); time.sleep(.15); raws(pre+'-wait-0'); time.sleep(.3); raws(pre+'-wait-1'); time.sleep(4); r=snap(pre+'-5'); ok(pre+': found',find(r,'Армения 5|Россия 5|Франция 5') is not None,texts(r)[:200])
+    key(123); key(67,67,wait=1); sh('input text zzqx'); time.sleep(5); raws(pre+'-none'); key(*[67]*6,wait=.2); time.sleep(2); raws(pre+'-again')
+def telfind26():
+    moves_on(); hidem(); phone(U+'h.m3u'); find26('se'); key(4,wait=2); key(4,wait=2); front(); go('^Поиск|[|]Поиск',wait=3); sh('input text 7'); time.sleep(4); n=see1('Армения 7',0)
+    if n is not None: tap(n); time.sleep(8); snap('se-play'); key(4,wait=2); key(4,wait=2); go('^Поиск|[|]Поиск',wait=3); key(67,wait=2); snap('se-recent')
+    sh('settings put system user_rotation 1'); time.sleep(5); snap('se-side'); sh('settings put system user_rotation 0'); time.sleep(4)
+    key(4,wait=2); key(4,wait=2); sh(f'wm size 2560x1600; wm density 320'); time.sleep(4); front(); go('^Поиск|[|]Поиск',wait=3); snap('se-tablet'); sh('input text 5'); time.sleep(4); snap('se-tablet-5'); ok('alive',alive()); journal('telfind')
+def telopt26():
+    hidem(); phone(U+'h.m3u'); tab('Настройки')
+    def top():
+        for i in range(4): sh('input swipe 540 700 540 2000 200'); time.sleep(1)
+    def page(pat,tag,do=()):
+        top()
+        if not go(pat,scroll=9): ok('opens '+tag,False); return
+        snap(tag)
+        for i,q in enumerate(do): go(q,scroll=3,wait=1.5); raws(f'{tag}-{i}')
+        sh('input swipe 540 1800 540 700 500'); time.sleep(2); snap(tag+'-low'); key(4,wait=2); ok(tag+': still alive',alive())
+    page('^Вид списка каналов','op-rows',('^Размер','^Крупны','^Текущая передача')); page('^Звук и субтитры','op-sub',('^Настроить субтитры','^Цвет','^Ж[её]лт','^Размер','^Крупны','^Положение')); 
+    top(); ok('own brightness',go('^Своя яркость',scroll=9,wait=2)); r=snap('op-bright'); n=find(r,'^Яркость')
+    if n is not None: b=box(n); y=(b[1]+b[3])//2; sh(f'input swipe {b[0]+300} {y} {b[2]-40} {y} 700'); raws('op-bright-high'); sh(f'input swipe {b[2]-60} {y} {b[0]+60} {y} 700'); raws('op-bright-low'); say('prefs',sh(f'cat {D}/shared_prefs/phone_player.xml')); ok('the brightness is kept','brightness' in sh(f'cat {D}/shared_prefs/phone_player.xml'))
+    go('^Скрывать кнопки через',scroll=3); raws('op-hide'); go('^10',wait=2); snap('op-hide-set'); page('^Жесты','op-touch',('^Скорость жестов',)); page('^Буфер и задержка','op-delay'); page('^DNS','op-dns',('^Cloudflare',)); top(); see1('^DNS',9); snap('op-net')
+    tab('Каналы'); snap('op-list'); go('^Армения 5',wait=8); sh('settings put system user_rotation 1'); time.sleep(5); w=sh('dumpsys window windows | grep -a "sbrt="'); say('window brightness',w[:300]); ok('full screen has its own brightness','sbrt=' in w,w[:200]); sh('settings put system user_rotation 0'); time.sleep(3); w=sh('dumpsys window windows | grep -a "sbrt="'); say('after',w[:200]); ok('and gives it back','sbrt=' not in w or 'sbrt=-1' in w,w[:200])
+    light(); time.sleep(3); snap('op-light'); go('^Поиск|[|]Поиск',wait=3); snap('op-light-find'); ok('alive',alive()); journal('telopt')
 back28=back16; exit28=exit16
 still(True); sh('wm size 1920x1080; wm density 285'); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(20)
 for f in sys.argv[1].split(','): say('=====',f); part(globals()[f])
