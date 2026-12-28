@@ -990,7 +990,7 @@ def lite26():
     m=len(srv()); held(); shot('lt-menu'); key(23,wait=9); o=opens(m); shot('lt-watch'); ok('Lite: the first line of the menu opens the channel',bool(o),o); ok('and it is no favourite',pull().execute('select count(*) from favorites').fetchone()==(0,)); start(); time.sleep(12)
     key(23,wait=9); key(23,wait=4); shot('lt-list'); held(); key(*[20]*4,wait=.6); shot('lt-mini-line'); key(23,wait=3); shot('lt-mini-on'); key(4,wait=3); shot('lt-mini-list'); start(); time.sleep(12); key(23,wait=9); key(23,wait=5); shot('lt-mini-restart')
     # a category carried down, both playlists have it
-    start(); time.sleep(12); key(21,wait=3); shot('lt-cats'); key(20,wait=1); held(); shot('lt-cat-menu'); key(23,wait=3); shot('lt-cat-move'); key(20,wait=1); shot('lt-cat-down'); key(23,wait=3); shot('lt-cat-done'); time.sleep(5); shot('lt-cat-later'); start(); time.sleep(12); key(21,wait=3); shot('lt-cat-restart')
+    start(); time.sleep(20); key(23,wait=4); shot('lt-list-again'); key(21,wait=3); shot('lt-cats'); key(20,wait=1); held(); shot('lt-cat-menu'); key(23,wait=3); shot('lt-cat-move'); key(20,wait=1); shot('lt-cat-down'); key(23,wait=3); shot('lt-cat-done'); time.sleep(5); shot('lt-cat-later'); start(); time.sleep(20); key(23,wait=4); shot('lt-list-again'); key(21,wait=3); shot('lt-cat-restart')
     say('order',adb('exec-out',f'cat {D}/files/datastore/owntv_customizations.preferences_pb',out=True)[:600])
 def fill(place,text):
     # the fields of the form have no words of their own for the walker: counted down from the kind of the playlist
