@@ -52,7 +52,7 @@ it("keeps the archive place of a channel with a small numeric id when the record
 describe("the guide shift", () => {
   afterEach(() => applyLanguage("ru"));
   it("names the hours in the app's language", () => {
-    applyLanguage("ru"); expect(hoursLabel(180)).toBe("+3 ч");
+    applyLanguage("ru"); expect(hoursLabel(180)).toBe("+3 ч"); expect([hoursLabel(3), hoursLabel(-30)]).toEqual(["+3 мин", "−30 мин"]);
     applyLanguage("en"); expect(hoursLabel(-120)).toBe("−2 h");
   });
 });

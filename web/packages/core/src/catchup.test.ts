@@ -91,6 +91,10 @@ describe("forM3u", () => {
     expect(forM3u("http://x", "flussonic", undefined, start, end)).toBeNull();
   });
 
+  it("asks an Xtream panel for the whole programme when the guide has seconds (#5718)", () => {
+    const at = Date.UTC(2026, 11, 27, 20, 0, 45);
+    expect(forM3u("http://x:8080/live/u/p/1234.ts", "xc", undefined, at, Date.UTC(2026, 11, 27, 20, 30, 30), "UTC")).toContain("start=2026-12-27:20-00&duration=31");
+  });
   it("rebuilds the Xtream timeshift endpoint for xc", () => {
     expect(forM3u("http://x:8080/live/u/p/1234.ts", "xc", undefined, start, end, "UTC"))
       .toBe("http://x:8080/streaming/timeshift.php?username=u&password=p&stream=1234&start=2021-01-01:00-00&duration=60");

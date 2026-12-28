@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { approachStep, archiveSeekTarget, archiveStepSec, behindAt, freshTick, holdSpeed, holdStepSec, leftProgramme, liveRewindStepOf, programmeMarks, seekWindow } from "./archiveSeek";
+import { approachStep, archiveSeekTarget, archiveStepSec, behindAt, freshTick, holdSpeed, holdStepSec, leftProgramme, liveRewindStepOf, pieceAfter, programmeMarks, seekWindow } from "./archiveSeek";
 
 describe("the timeline's steps (Android ArchiveSeekStepTest)", () => {
   it("grows the step with the level", () => {
@@ -111,5 +111,14 @@ describe("a held channel key", () => {
     expect(heldZapDue(0, 0)).toBe(true);
     expect(heldZapDue(3, HELD_ZAP_MS - 1)).toBe(false);
     expect(heldZapDue(3, HELD_ZAP_MS)).toBe(true);
+  });
+});
+
+describe("the end of a piece of the archive (#5718)", () => {
+  it("goes on from the programme's end when it ran out a moment short of it, and from where it ended otherwise", () => {
+    const stop = 1_000_000_000;
+    expect(pieceAfter(stop - 700, stop)).toBe(stop);
+    expect(pieceAfter(stop - 60_000, stop)).toBe(stop - 60_000); // cut short by the provider: nothing is jumped over
+    expect(pieceAfter(stop + 5_000, stop)).toBe(stop + 5_000);
   });
 });
