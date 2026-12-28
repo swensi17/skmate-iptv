@@ -2,6 +2,7 @@
 
 package tv.own.owntv.features.title
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -26,13 +27,17 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -140,13 +145,22 @@ private fun ListButton(name: String, count: Int, onClick: () -> Unit) = StageSur
     }
 }
 
-/** A button for each list; OK unfolds it under the row, OK again folds it. One is open at a time. */
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * A button for each list; OK unfolds it under the row, OK again folds it. One is open at a time. The cursor does not go
+ * into what unfolds, so the page moves up to it by itself: at the foot of the screen it opened out of sight.
+ */
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 private fun Lists(lists: List<Pair<Int, List<String>>>) {
     if (lists.isEmpty()) return
     var open by remember { mutableStateOf<Int?>(null) }
-    Column(verticalArrangement = Arrangement.spacedBy(20.mpx)) {
+    val inView = remember { BringIntoViewRequester() }
+    LaunchedEffect(open) {
+        if (open == null) return@LaunchedEffect
+        withFrameNanos { }
+        runCatching { inView.bringIntoView() }
+    }
+    Column(Modifier.bringIntoViewRequester(inView), verticalArrangement = Arrangement.spacedBy(20.mpx)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(16.mpx), verticalArrangement = Arrangement.spacedBy(12.mpx)) {
             lists.forEach { (name, all) ->
                 ListButton(stringResource(name), all.size) { open = if (open == name) null else name }
