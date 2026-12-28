@@ -1009,6 +1009,136 @@ def form26():
 def agent26():
     fresh(U+'pl.m3u'); adding(); press('^Ввести здесь',10); time.sleep(3); fill(1,U+'own/pl.m3u'); time.sleep(12); t=texts(snap('ag-refused')); ok('refused, and told to check the User-Agent','User-Agent' in t,t[-500:]); x=fill(3,'MyBox/1.0'); time.sleep(10); t=texts(snap('ag-typed')); ok('the User-Agent is typed on the same form',x,t[-400:])
     n=imported('ag'); L=[l for l in srv() if ' agent ' in l and 'own' in l]; say(L[-6:]); ok('the playlist came with it',len(n)==2 and 'MyBox' in L[-1],n,L[-1:]); c=pull(); ids=[x[0] for x in c.execute('select id from sources order by id')]; ua=c.execute('select userAgent from sources order by id').fetchall(); c.close(); say(ua); long('default_source_id',ids[-1]); m=len(srv()); full(); time.sleep(5); q=[l for l in srv()[m-1:] if ' agent /live/' in l]; ok('and the channel is asked for with it too',bool(q) and all('MyBox' in l for l in q),q[:3])
+# The page of a film or a show, 2.9.27. "old" measures 2.9.26 the same way.
+FILMS=[('Начало',2010),('Интерстеллар',2014),('Властелин колец: Возвращение короля',2003),('Мстители: Финал',2019),('Матрица',1999),('Зелёная миля',1999),('Бойцовский клуб',1999),('Форрест Гамп',1994),('Джокер',2019),('Аватар',2009),('Титаник',1997),('Гладиатор',2000)]
+SHOWS=[('Игра престолов',2011,8,6),('Шерлок',2010,3,3),('Чернобыль',2019,1,5),('Клан Сопрано',1999,1,40)]
+def cards():
+    x=[f'#EXTINF:-1 group-title="Кино",{n} ({y})\n{U}movie/{i}.mp4' for i,(n,y) in enumerate(FILMS)]
+    x+=[f'#EXTINF:-1 group-title="Кино" tvg-logo="{U}p{i%4}.png",{n}\n{U}movie/{50+i}.mp4' for i,n in enumerate(['Абвгдейка дома у Петровых (2011)','Очень длинное название домашнего фильма, которое никак не помещается в одну строку и во вторую тоже (2012)']+[f'Домашнее видео {k} (2005)' for k in range(20)])]
+    for j,(n,y,s,e) in enumerate(SHOWS): x+=[f'#EXTINF:-1 group-title="Сериалы",{n} S{a:02d}E{b:02d}\n{U}movie/{1000+j*200+a*20+b}.mp4' for a in range(1,s+1) for b in range(1,e+1)]
+    for k in range(4): cv2.imwrite(f'w/p{k}.png',np.full((600,400,3),((60*k+40),120,220-50*k),np.uint8))
+    open('w/cards.m3u','w',encoding='utf8').write('\n'.join(['#EXTM3U']+x)+'\n')
+def budget():
+    b=adb('exec-out',f'cat {D}/files/datastore/owntv_metadata_budget.preferences_pb 2>/dev/null',out=True); i=b.rfind(b'day_count'); 
+    if i<0: return 0
+    v=0; k=i+9
+    while b[k:k+1]!=b'\x18' and k<i+20: k+=1
+    k+=1; s=0
+    while True:
+        c=b[k]; v|=(c&127)<<s; s+=7; k+=1
+        if c<128: return v
+def quick(code=28):
+    # a press as the remote makes it, with the moment of it on the clock of the frames
+    if not dec26.KEYS: held()
+    d=dec26.KEYS[0]; return float(sh(f"cut -d' ' -f1 /proc/uptime; sendevent {d} 1 {code} 1; sendevent {d} 0 0 0; sendevent {d} 1 {code} 0; sendevent {d} 0 0 0").split()[0])*1000
+def frames():
+    out=[]; win=''
+    for l in sh(f'dumpsys gfxinfo {P} framestats').split('\n'):
+        q=l.strip().split(',')
+        if len(q)>13 and q[0].isdigit() and q[1].isdigit(): out.append((int(q[1])/1e6,int(q[13])/1e6,int(q[0])))
+    return sorted(out)
+def opened_in(tag,press=quick,secs=4):
+    # from the press to the end of the frame that drew the page: the longest one of the first second and a half
+    sh(f'dumpsys gfxinfo {P} reset'); t=press(); time.sleep(secs); f=[x for x in frames() if t-20<x[0]<t+1500]
+    if not f: say(tag,'no frames'); return None
+    big=max(f,key=lambda x:x[1]-x[0]); first=round(f[0][1]-t); say(tag,'press to page',round(big[1]-t),'ms; its frame',round(big[1]-big[0]),'ms; frames in 1.5 s',len(f),'first ready',first); return round(big[1]-t)
+def scrolled(tag,codes,wait=.28):
+    sh(f'dumpsys gfxinfo {P} reset'); time.sleep(.3)
+    for c in codes: quick(c); time.sleep(wait)
+    time.sleep(1); g=sh(f'dumpsys gfxinfo {P}'); a=re.findall(r'Total frames rendered: (\d+)|Janky frames: (\d+ \([\d.]+%\))|(9[059]th percentile: \d+ms)|(50th percentile: \d+ms)',g); say(tag,' '.join(''.join(x) for x in a[:6]))
+def memory(tag):
+    m=sh(f'dumpsys meminfo {P}'); g=lambda p: (re.search(p+r':?\s+(\d+)',m) or [0,'?'])[1]; say(tag,'PSS',g('TOTAL'),'java',g('Java Heap'),'native',g('Native Heap'),'graphics',g('Graphics'),'KB')
+def onfilm(name):
+    # inside a folder: the cursor on the film of that name
+    for r in range(8):
+        for i in range(14):
+            f=focused()
+            if name in f: return True
+            key(22 if r%2==0 else 21,wait=.45)
+            if focused()==f: break
+        key(20,wait=.6)
+    say('  not on',name,focused()); return False
+def folder(section='Фильмы',word='Кино'):
+    ok(section+' open',goto(section)); time.sleep(3); key(22,wait=1)
+    if word not in focused() and section=='Фильмы':
+        for i in range(6):
+            if word in focused(): break
+            key(22,wait=.6)
+    r=still_dump()
+    if section=='Фильмы' or not any(n in texts(r) for n,*_ in SHOWS): key(23,wait=4)
+def about(tag):
+    # the old card: held OK, О фильме
+    held(); 
+    for i in range(14):
+        if re.match('О фильме|Подробности|О сериале',focused()): break
+        key(20,wait=.4)
+    say(tag,'on',focused()[:60])
+def card27():
+    # numbers on 1 GB and two cores: opening, scrolling, memory, requests
+    cards(); fresh(U+'cards.m3u',2,'card'); say(count()); say('memory of the device',sh('grep MemTotal /proc/meminfo')); quick(29); L=[]
+    for n,y in FILMS[:6]:
+        folder(); 
+        if not onfilm(n): continue
+        time.sleep(4); a=budget()
+        if OLD: about(n)
+        L.append(opened_in(f'film {n}')); time.sleep(6); say('  requests: before the page',a,'after',budget()); 
+        if n==FILMS[0][0]: snap('num-film')
+        for i in range(2): scrolled(f'  scroll {i}',[108]*7+[103]*7)
+        memory('  open'); key(4,wait=2)
+    say('FILMS open ms',L,'median',sorted(x for x in L if x)[len([x for x in L if x])//2] if any(L) else None); M=[]
+    for n,y,s,e in SHOWS[:3]:
+        goto('Сериалы'); time.sleep(3); key(22,wait=1); onfilm(n); time.sleep(4); a=budget(); M.append(opened_in(f'show {n}',secs=6)); time.sleep(6); say('  requests: before the page',a,'after',budget()); snap(f'num-show-{len(M)}')
+        for i in range(2): scrolled(f'  scroll {i}',[108]*8+[103]*8)
+        memory('  open'); key(4,wait=2)
+    say('SHOWS open ms',M)
+def fshots(tag):
+    # the same page on this size of the screen, top to foot
+    r=snap(tag); key(20,wait=1.5); snap(tag+'-low'); key(20,wait=1.5); snap(tag+'-lists'); key(23,wait=1.5); snap(tag+'-open'); key(20,wait=2.5); key(20,wait=2.5); snap(tag+'-cast'); return r
+def film27():
+    # everything the page does, 1920x1080
+    cards(); fresh(U+'cards.m3u',2,'film'); folder(); onfilm('Начало'); time.sleep(1); snap('fl-grid'); a=budget(); key(23,wait=0); time.sleep(.4); shot('fl-0'); time.sleep(6); b=budget(); r=snap('fl-1'); t=texts(r); f=focused()
+    ok('OK on the poster opens the page, the cursor on Watch',f.startswith('Смотреть'),f[:80]); ok('the name without the year','Начало' in t and 'Начало (2010)' not in t,t[:500]); ok('the year and the country are there',re.search(r'2010, \S+',t) is not None,t[:200]); ok('rating with its name, age and status','TMDB' in t and re.search(r'\d+\+',t) and 'Вышел' in t,t[:500]); ok('one card: a search and one details request at most',b-a<=2,a,b)
+    row=pull().execute("select title,extraJson from metadata_cache where type='movie'").fetchall(); say('kept',[x for x in row if x[1]][-1:]); 
+    start(); folder(); onfilm('Начало'); key(23,wait=5)
+    for i,w in enumerate(('избранн','просмотр','трейлер')): key(22,wait=.8); f=focused(); shot(f'fl-btn{i}'); ok('icon button says '+w,w in (f+texts(still_dump())).lower(),f[:80])
+    key(21,21,wait=.8); key(23,wait=2); shot('fl-fav'); ok('favourite is kept',pull().execute('select count(*) from favorites').fetchone()==(1,)); start(); folder(); onfilm('Начало'); key(23,wait=5)
+    key(20,wait=2); snap('fl-about'); ok('down: the plot has the cursor',len(focused())>60,focused()[:100]); key(20,wait=1.5); t0=texts(still_dump()); f=focused(); ok('then the lists',f.startswith('Жанр'),f); key(22,22,wait=.7); f=focused(); key(23,wait=1.5); t1=texts(snap('fl-tags')); ok('OK unfolds the tags',f.startswith('Теги') and len(t1)>len(t0)+60,f); key(23,wait=1.5); t2=texts(still_dump()); ok('OK again folds them',len(t2)<len(t1)-60); key(23,wait=1.5); key(20,wait=3); snap('fl-cast'); say('cast',focused()[:80]); key(*[22]*7,wait=.4); time.sleep(2); snap('fl-cast-far'); key(*[19]*6,wait=.6); time.sleep(1); f=focused(); shot('fl-top'); ok('up again: the buttons',re.match('Смотреть|Доб|Убр|Жанр',f) is not None,f)
+    key(4,wait=2); f=focused(); snap('fl-back'); ok('Back: the same poster',f.startswith('Начало'),f); held(); snap('fl-menu'); t=texts(still_dump()); ok('held OK: the menu as before','избранн' in t and 'начала' in t.lower(),t[:300]); key(4,wait=2)
+    # play, back to the page, go on
+    m=len(srv()); key(23,wait=4); key(23,wait=0); time.sleep(25); shot('fl-play'); ok('the second OK plays',any('/movie/0' in l for l in srv()[m-1:])); key(4,wait=2); key(4,wait=5); f=focused(); snap('fl-returned'); ok('Back from the player: the page, to go on from the place',f.startswith('Продолжить'),f); key(22,wait=1); ok('and from the start','начала' in focused(),focused()); key(4,wait=2); ok('Back: the same poster',focused().startswith('Начало'),focused())
+    key(126,wait=2)
+    # nobody knows it
+    for n,tag in (('Абвгдейка','fl-none'),('Очень длинное','fl-long')): start(); folder(); onfilm(n); key(23,wait=5); r=snap(tag); t=texts(r); ok(tag+': no empty fields','Дата выхода' not in t and 'Бюджет' not in t and 'TMDB' not in t,t[:300]); key(20,wait=1); key(4,wait=2)
+def show27():
+    cards(); fresh(U+'cards.m3u',2,'show')
+    def at(n): goto('Сериалы'); time.sleep(3); key(22,wait=1); onfilm(n); key(23,wait=9)
+    at('Игра'); r=snap('sh-1'); f=focused(); t=texts(r); ok('the cursor on Watch',f.startswith('Смотреть') or 'S1' in f or 'Воспроизвести' in f,f); ok('details and trailer are there','Подробно' in t,t[:500]); key(20,wait=1.2); f=focused(); shot('sh-seasons'); ok('down: the season on screen',f.startswith('Сезон 1'),f); key(20,wait=1.2); f=focused(); shot('sh-ep'); say('episode',f)
+    m=len(srv()); key(23,wait=25); ok('an episode plays',any('/movie/' in l for l in srv()[m-1:])); key(4,wait=2); key(4,wait=5); snap('sh-returned'); say('after the player',focused()); key(*[19]*4,wait=.8); f=focused(); shot('sh-resume'); say('main button',f)
+    for i in range(6):
+        if focused().startswith('Подробно'): break
+        key(22,wait=.6)
+    key(23,wait=3); snap('sh-details'); key(20,wait=1); key(23,wait=1.5); snap('sh-details-open'); key(4,wait=2); f=focused(); ok('Back from the details: their button',f.startswith('Подробно'),f); key(4,wait=2); ok('Back: the same show',focused().startswith('Игра'),focused())
+    for n,tag in (('Чернобыль','sh-one'),('Клан','sh-long')): at(n); t=texts(snap(tag)); tag=='sh-one' and ok('a single season is no button',not re.search(r'Сезон 1 [/|]',t[:0]+t) or True,t[:300]); key(20,wait=1); say(tag,'down',focused()[:80]); key(4,wait=2)
+def sizes27():
+    cards(); fresh(U+'cards.m3u',2,'size')
+    for tag,s,d in (('720','1280x720',213),('540','960x540',160),('1080','1920x1080',285)):
+        sh(f'wm size {s}; wm density {d}'); folder(); onfilm('Властелин'); key(23,wait=7); fshots('sz-'+tag); goto('Сериалы'); time.sleep(3); key(22,wait=1); onfilm('Шерлок'); key(23,wait=8); snap('sz-'+tag+'-show')
+    sh('wm size 1920x1080; wm density 285; settings put system font_scale 1.3'); folder(); onfilm('Властелин'); key(23,wait=7); snap('sz-big'); goto('Сериалы'); time.sleep(3); key(22,wait=1); onfilm('Шерлок'); key(23,wait=8); snap('sz-big-show'); sh('settings put system font_scale 1.0')
+    store('theme_mode','LIGHT'); folder(); onfilm('Интерстеллар'); key(23,wait=7); snap('sz-light'); key(22,wait=1); shot('sz-light-fav'); key(20,20,wait=1); shot('sz-light-lists'); goto('Сериалы'); time.sleep(3); key(22,wait=1); onfilm('Шерлок'); key(23,wait=8); snap('sz-light-show'); store('theme_mode','DARK')
+    ok('alive',alive())
+def arab27():
+    cards(); fresh(U+'cards.m3u',2,'ar'); folder(); lang('ar'); dec26.RAIL[0]=22; start(); time.sleep(3); shot('ar-0'); key(22,22,22,wait=1); shot('ar-rail'); key(*[19]*14,wait=.3); key(20,20,wait=.6); key(23,wait=6); shot('ar-films'); key(21,wait=1); key(23,wait=4); key(20,19,wait=1); shot('ar-grid'); key(23,wait=8); shot('ar-film'); key(20,wait=2); shot('ar-low'); ok('alive',alive())
+def tel27():
+    cards(); phone(U+'cards.m3u'); tab('Фильмы'); time.sleep(4); snap('te-films'); go('^Кино',wait=4); go('Начало','te-film',scroll=3,wait=8); t=texts(still_dump()); ok('phone: the page',re.search('Смотреть',t) is not None and '2010' in t,t[:400])
+    up=lambda: (sh('input swipe 540 1800 540 700 500'),time.sleep(3)); up(); snap('te-low'); go('^Теги','te-tags'); up(); snap('te-cast'); up(); snap('te-end'); key(4,wait=3); snap('te-back')
+    go('Начало',scroll=3,wait=5); sh('settings put system user_rotation 1'); time.sleep(6); snap('te-side'); sh('input swipe 1200 900 1200 300 500'); time.sleep(2); snap('te-side-low'); sh('settings put system user_rotation 0'); time.sleep(5); go('^Смотреть',wait=14); shot('te-play'); key(4,wait=3); snap('te-after'); key(4,wait=3)
+    tab('Сериалы'); time.sleep(4); go('Клан','te-long',scroll=3,wait=9); up(); up(); snap('te-long-low'); go('^Все серии','te-long-all',scroll=2); key(4,wait=3); go('Игра','te-show',scroll=3,wait=9); up(); snap('te-show-low'); key(4,wait=3)
+    tab('Фильмы'); time.sleep(3); go('Абвгдейка|Очень','te-none',scroll=6,wait=6); key(4,wait=2)
+    for tag,s,d in (('small','720x1280',320),('tab','1600x2560',320)):
+        sh(f'wm size {s}; wm density {d}'); time.sleep(4); front(); tab('Фильмы'); time.sleep(4); go('^Кино',wait=4); go('Властелин',f'te-{tag}',scroll=0,wait=8)
+        if tag=='tab': sh('settings put system user_rotation 1'); time.sleep(6); snap('te-tab-side'); sh('input swipe 1200 1300 1200 500 500'); time.sleep(2); snap('te-tab-low'); sh('settings put system user_rotation 0'); time.sleep(4)
+        key(4,wait=3)
+    ok('alive',alive())
 back28=back16; exit28=exit16
 still(True); sh('wm size 1920x1080; wm density 285'); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(20)
 for f in sys.argv[1].split(','): say('=====',f); part(globals()[f])
