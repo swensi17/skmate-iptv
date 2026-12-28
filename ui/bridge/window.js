@@ -9,7 +9,9 @@ async function read() {
   full = now;
   listeners.forEach((l) => l(full));
 }
-const toggle = () => ask("fullscreen_set", { on: !full }).then(read);
+// Плеер, из которого ушли на весь экран: там Esc сначала возвращает окно. Весь экран до канала Esc не трогает.
+let filled = null;
+const toggle = () => { filled = full ? null : player(); return ask("fullscreen_set", { on: !full }).then(read); };
 const watchers = new Set();
 const win = (what) => ask("window_ask", { ask: { what } });
 const tellWindow = () => win("state").then((is) => watchers.forEach((l) => l(is)));
@@ -49,6 +51,8 @@ window.skmateDesktop = {
 // ---- Клавиатура: клавиши компьютера переводятся в то, что экраны телевизора уже понимают ----
 const typing = (el = document.activeElement) => el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && !/^(checkbox|radio|button|range|file)$/.test(el.type));
 const player = () => document.querySelector(".player:not(.closing)");
+// Дизайн Lite: канал на весь экран, когда его списки закрыты.
+const lite = () => { const p = document.querySelector(".drm .d-panel"); return !!p && !p.offsetHeight; };
 const over = () => document.querySelector("[data-modal], .st-sheet:not(.out), .tp:not(.out)");
 const ours = new WeakSet();
 function press(key, repeat = false) {
@@ -72,16 +76,20 @@ addEventListener("keydown", (e) => {
     if (e.code === "KeyF" && !e.repeat && !player() && !over()) document.querySelector('[data-focus="nav-search"]')?.click();
     return;
   }
-  if (typing() || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (typing()) return;
+  if (e.ctrlKey && e.code === "KeyV") { drop(e); if (!e.repeat) navigator.clipboard?.readText().then((text) => bring({ text }), () => undefined); return; }
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.key === "Escape" && full && filled && filled === player() && !over()) { drop(e); if (!e.repeat) toggle(); return; }
   if (e.key === "Backspace") { drop(e); press("Escape", e.repeat); return; }
-  if (e.key === " " && player() && !over()) { drop(e); if (!e.repeat) press("MediaPlayPause"); return; }
+  if (e.key === " " && (player() || lite()) && !over()) { drop(e); if (!e.repeat) press("MediaPlayPause"); return; }
   if (e.key === "+" || e.key === "=") { drop(e); louder(5); return; }
   if (e.key === "-") { drop(e); louder(-5); return; }
+  if (e.code === "KeyF") { drop(e); if (!e.repeat) toggle(); return; }
   if (e.code === "KeyM") { drop(e); if (!e.repeat) hush(); }
 }, true);
 addEventListener("keyup", (e) => { if (e.key === "Alt") drop(e); }, true);
 // Пробел, взятый на нажатии, не должен нажать кнопку под курсором, когда его отпустят.
-addEventListener("keyup", (e) => { if (e.key === " " && !typing() && player() && !over()) drop(e); }, true);
+addEventListener("keyup", (e) => { if (e.key === " " && !typing() && (player() || lite()) && !over()) drop(e); }, true);
 
 // ---- Громкость программы: её держит плеер, здесь клавиши, колесо и подпись ----
 const mpv = window.skmateMpv;
@@ -94,7 +102,7 @@ const picture = (e) => { const p = player(); return !!p && p.contains(e.target) 
 let turned = 0;
 addEventListener("wheel", (e) => {
   if (e.ctrlKey) { e.preventDefault(); return; } // масштаб страницы
-  if (!e.deltaY || !picture(e)) return;
+  if (!e.deltaY || !(picture(e) || (lite() && !over()))) return;
   e.preventDefault();
   // Тачпад шлёт мелкие шаги десятками: один шаг громкости на щелчок колеса.
   turned += e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
@@ -105,6 +113,18 @@ addEventListener("dblclick", (e) => { if (picture(e)) toggle(); }, true);
 // Кнопка «назад» на мыши.
 addEventListener("mouseup", (e) => { if (e.button === 3) { drop(e); press("Escape"); } }, true);
 addEventListener("dragstart", (e) => e.preventDefault(), true);
+
+// ---- Плейлист, который бросили в окно или вставили Ctrl+V: страница спросит название и добавит (`views/Bring.tsx`) ----
+const bring = (detail) => dispatchEvent(new CustomEvent("skmate:bring", { detail }));
+const carries = (e) => [...(e.dataTransfer?.types ?? [])].some((t) => /^(Files|text\/(uri-list|plain))$/.test(t));
+// Без этого страница ушла бы на брошенный файл или ссылку.
+for (const type of ["dragenter", "dragover"]) addEventListener(type, (e) => { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = carries(e) ? "copy" : "none"; }, true);
+addEventListener("drop", (e) => {
+  drop(e);
+  const file = e.dataTransfer?.files[0];
+  const text = e.dataTransfer?.getData("text/uri-list") || e.dataTransfer?.getData("text/plain");
+  if (file) bring({ file }); else if (text) bring({ text });
+}, true);
 
 // Курсор прячется над каналом, если мышь не двигали.
 let still = 0;

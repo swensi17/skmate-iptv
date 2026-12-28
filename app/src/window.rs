@@ -9,7 +9,7 @@ use std::{
     },
 };
 use tauri::{
-    AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
+    AppHandle, Manager, Monitor, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
     WindowEvent, window::Color,
 };
 
@@ -58,6 +58,40 @@ impl Kept {
         };
         areas.iter().any(|a| shared(self.x, self.w, a.x, a.w) >= 120 && shared(self.y, 40, a.y, a.h) >= 20)
     }
+
+    fn middle_in(&self, a: Area) -> bool {
+        let (x, y) = (i64::from(self.x) + i64::from(self.w / 2), i64::from(self.y) + i64::from(self.h / 2));
+        let within = |v: i64, from: i32, len: u32| v >= i64::from(from) && v < i64::from(from) + i64::from(len);
+        within(x, a.x, a.w) && within(y, a.y, a.h)
+    }
+
+    /// Окно больше экрана: экран сменили на меньший. Тогда оно встаёт в его пределы, иначе остаётся где было.
+    fn fitted(self, a: Area) -> Self {
+        if self.w <= a.w && self.h <= a.h {
+            return self;
+        }
+        let (w, h) = (self.w.min(a.w), self.h.min(a.h));
+        let into = |at: i32, len: u32, from: i32, all: u32| at.clamp(from, from + (all - len) as i32);
+        Self { x: into(self.x, w, a.x, a.w), y: into(self.y, h, a.y, a.h), w, h, ..self }
+    }
+
+    /// Развёрнутое окно унесли на другой экран: обычное встаёт посередине того же, чтобы открыться там же.
+    fn moved_to(self, a: Area) -> Self {
+        if self.middle_in(a) {
+            return self;
+        }
+        let k = Self { w: self.w.min(a.w), h: self.h.min(a.h), ..self };
+        Self { x: a.x + ((a.w - k.w) / 2) as i32, y: a.y + ((a.h - k.h) / 2) as i32, ..k }
+    }
+}
+
+/// Самое маленькое окно в точках страницы.
+const LEAST: (f64, f64) = (960.0, 540.0);
+
+/// Самое маленькое окно в точках экрана. При масштабе 200% на экране 1920×1080 обычное вышло бы за его край.
+fn least(area: Area, scale: f64) -> (u32, u32) {
+    let fit = (f64::from(area.w) * 0.85 / LEAST.0).min(f64::from(area.h) * 0.85 / LEAST.1).min(scale);
+    ((LEAST.0 * fit).round() as u32, (LEAST.1 * fit).round() as u32)
 }
 
 /// Размер первого окна: 1280×720, а на маленьком экране девять десятых свободного места.
@@ -66,14 +100,15 @@ fn first_size(area: Area, scale: f64) -> (u32, u32) {
     ((WIDTH * fit).round() as u32, (HEIGHT * fit).round() as u32)
 }
 
-fn areas(window: &WebviewWindow) -> Vec<Area> {
-    let all = window.available_monitors().unwrap_or_default();
-    all.iter()
-        .map(|m| {
-            let r = m.work_area();
-            Area { x: r.position.x, y: r.position.y, w: r.size.width, h: r.size.height }
-        })
-        .collect()
+fn area(m: &Monitor) -> Area {
+    let r = m.work_area();
+    Area { x: r.position.x, y: r.position.y, w: r.size.width, h: r.size.height }
+}
+
+/// Самое маленькое окно зависит от экрана, на котором оно стоит, и от его масштаба.
+fn limit(window: &WebviewWindow, m: &Monitor) {
+    let (w, h) = least(area(m), m.scale_factor());
+    let _ = window.set_min_size(Some(PhysicalSize::new(w, h)));
 }
 
 fn read(file: &Path) -> Option<Kept> {
@@ -83,16 +118,23 @@ fn read(file: &Path) -> Option<Kept> {
 
 /// Ошибки здесь не мешают смотреть: окно откроется там, где решит система.
 fn place(window: &WebviewWindow, kept: Option<Kept>) {
-    let areas = areas(window);
+    let all = window.available_monitors().unwrap_or_default();
+    let areas: Vec<_> = all.iter().map(area).collect();
     if let Some(k) = kept.filter(|k| k.reachable(&areas)) {
-        let _ = window.set_size(PhysicalSize::new(k.w, k.h));
+        // Экран, на котором окно стоит серединой, а если её не видно, то хотя бы полосой.
+        let on = areas.iter().position(|a| k.middle_in(*a)).or_else(|| areas.iter().position(|a| k.reachable(&[*a])));
+        let k = on.map_or(k, |i| k.fitted(areas[i]));
+        if let Some(i) = on {
+            limit(window, &all[i]);
+        }
+        // Сначала место: у другого экрана может быть свой масштаб, и переезд изменил бы размер.
         let _ = window.set_position(PhysicalPosition::new(k.x, k.y));
+        let _ = window.set_size(PhysicalSize::new(k.w, k.h));
     } else {
         let main = window.primary_monitor().ok().flatten();
         if let Some(m) = main {
-            let r = m.work_area();
-            let area = Area { x: r.position.x, y: r.position.y, w: r.size.width, h: r.size.height };
-            let (w, h) = first_size(area, m.scale_factor());
+            limit(window, &m);
+            let (w, h) = first_size(area(&m), m.scale_factor());
             let _ = window.set_size(PhysicalSize::new(w, h));
         }
         let _ = window.center();
@@ -131,6 +173,9 @@ fn save(window: &WebviewWindow, kept: &Mutex<Kept>, file: &Path) {
     if k.w == 0 {
         return;
     }
+    if window.is_maximized().unwrap_or(false) || window.is_fullscreen().unwrap_or(false) {
+        k = window.current_monitor().ok().flatten().map_or(k, |m| k.moved_to(area(&m)));
+    }
     k.fullscreen = window.is_fullscreen().unwrap_or(false);
     k.pinned = PINNED.load(Ordering::Relaxed);
     k.maximized = window.is_maximized().unwrap_or(false) && !k.fullscreen;
@@ -144,7 +189,7 @@ pub fn open(app: &AppHandle, paths: &Paths, bridge: &str) -> tauri::Result<Webvi
     let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html?layout=tv".into()))
         .title("SkMate IPTV")
         .inner_size(WIDTH, HEIGHT)
-        .min_inner_size(960.0, 540.0)
+        .min_inner_size(LEAST.0, LEAST.1)
         // Полосу с кнопками рисует страница: у системной нет места для «поверх окон» и полного экрана.
         .decorations(false)
         .visible(false)
@@ -152,6 +197,8 @@ pub fn open(app: &AppHandle, paths: &Paths, bridge: &str) -> tauri::Result<Webvi
         // Страница прозрачна там, где под ней картинка.
         .background_color(Color(0, 0, 0, 0))
         .initialization_script(bridge)
+        // Файл, брошенный в окно, получает страница, а не Tauri.
+        .disable_drag_drop_handler()
         .build()?;
     let file: PathBuf = paths.data.join("window.json");
     let old = read(&file);
@@ -160,8 +207,14 @@ pub fn open(app: &AppHandle, paths: &Paths, bridge: &str) -> tauri::Result<Webvi
     window.show()?;
     let _ = window.set_focus();
     let (w, kept) = (window.clone(), Mutex::new(old.unwrap_or_default()));
+    follow(&window, &kept);
     window.on_window_event(move |e| match e {
         WindowEvent::Resized(_) | WindowEvent::Moved(_) => follow(&w, &kept),
+        WindowEvent::ScaleFactorChanged { .. } => {
+            if let Ok(Some(m)) = w.current_monitor() {
+                limit(&w, &m);
+            }
+        }
         WindowEvent::Focused(false) | WindowEvent::CloseRequested { .. } => save(&w, &kept, &file),
         _ => {}
     });
@@ -286,6 +339,33 @@ mod tests {
         assert!(k.reachable(&[SCREEN, Area { x: 1920, y: 0, w: 1920, h: 1040 }]));
         assert!(!Kept { y: -400, x: 0, ..k }.reachable(&[SCREEN]));
         assert!(Kept { x: -8, y: 0, ..k }.reachable(&[SCREEN]));
+    }
+
+    #[test]
+    fn a_window_bigger_than_the_screen_is_brought_inside() {
+        let k = Kept { x: 300, y: 200, w: 2560, h: 1440, ..Default::default() }.fitted(SCREEN);
+        assert_eq!((k.x, k.y, k.w, k.h), (0, 0, 1920, 1040));
+        // Край за экраном выбрал человек.
+        let own = Kept { x: 1000, y: 300, w: 1280, h: 756, ..Default::default() };
+        assert_eq!(own.fitted(SCREEN), own);
+    }
+
+    #[test]
+    fn a_maximized_window_opens_on_the_screen_it_was_left_on() {
+        let right = Area { x: 1920, ..SCREEN };
+        let k = Kept { x: 100, y: 100, w: 1280, h: 756, maximized: true, ..Default::default() };
+        assert_eq!(k.moved_to(SCREEN), k);
+        let there = k.moved_to(right);
+        assert!(there.middle_in(right) && there.maximized);
+        assert_eq!((there.w, there.h), (1280, 756));
+    }
+
+    #[test]
+    fn the_smallest_window_fits_a_scaled_screen() {
+        assert_eq!(least(SCREEN, 1.0), (960, 540));
+        assert_eq!(least(SCREEN, 1.5), (1440, 810));
+        let (w, h) = least(SCREEN, 2.0);
+        assert!(w < 1920 && h <= 936);
     }
 
     #[test]

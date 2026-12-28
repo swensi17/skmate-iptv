@@ -38,7 +38,7 @@ jobs:
     needs: build
     name: ${{ matrix.os }} ${{ matrix.part }}
     runs-on: ${{ matrix.os }}
-    strategy: { fail-fast: false, matrix: { os: [ windows-latest, ubuntu-24.04 ], part: [ spisok, pleer, okno, ekrany, ekrany1080, lite ] } }
+    strategy: { fail-fast: false, matrix: { os: [ windows-latest, ubuntu-24.04 ], part: [ spisok, pleer, okno, udobno, ekrany, ekrany1080, lite ] } }
     steps:
       - uses: actions/checkout@v7
       - shell: bash

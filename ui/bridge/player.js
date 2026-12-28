@@ -118,6 +118,16 @@ window.webapis.avplay = {
 
 if (sound.volume !== 100) ask({ do: "volume", value: sound.volume });
 
+// Экран не гаснет, пока идёт канал. На Windows об этом просит систему сам mpv, на Linux он рисует в чужое окно и не может.
+if (navigator.userAgent.includes("Linux") && navigator.wakeLock) {
+  let lock = null;
+  setInterval(async () => {
+    const on = state === "PLAYING" && !document.hidden;
+    if (on && (!lock || lock.released)) lock = await navigator.wakeLock.request("screen").catch(() => null);
+    else if (!on && lock) { const was = lock; lock = null; was.release(); }
+  }, 5000);
+}
+
 let box = [0, 0, 1, 0.5625];
 let fill = false;
 function place() {

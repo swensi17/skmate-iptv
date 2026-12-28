@@ -1,0 +1,304 @@
+diff --git a/web/apps/tv/src/App.tsx b/web/apps/tv/src/App.tsx
+index 2510311..09ab7f4 100644
+--- a/web/apps/tv/src/App.tsx
++++ b/web/apps/tv/src/App.tsx
+@@ -73,6 +73,7 @@ import { mayStartPlaying, startStood, START_SAFE_MS } from "./state/bootGuard";
+ import { note as journalNote } from "./state/journal";
+ import { warmNameIndex } from "./state/nameIndex";
+ import { DrmGate } from "./drm/DrmGate";
++import { useBring } from "./views/Bring";
+ import { ALL_FILLED, hasSport, isShown, savedFilled, saveFilled, type Filled } from "./state/sections";
+ 
+ type Section = "live" | "movies" | "series" | "guide" | "sport" | "search";
+@@ -398,6 +399,11 @@ export function App() {
+     try { if (v && localStorage.getItem("skmate.ota.told") === v) v = null; else if (v) localStorage.setItem("skmate.ota.told", v); } catch { /* none */ }
+     if (v) setTimeout(() => setFlash({ icon: "refresh", text: t("otaUpdated", { v: v! }) }), 1500);
+   }, []);
++  // A playlist dropped on the window of a computer, or pasted with Ctrl+V.
++  const bring = useBring({
++    on: unlocked && book !== null && !redo && !vodPlay && !multiview, add: pl.add, addFile: pl.addFile,
++    onAdded: () => { setPlaying(null); setSheet(false); }, onError: (m) => setFlash({ icon: "warning", text: m }),
++  });
+   useEffect(() => { if (!flash) return; const id = setTimeout(() => setFlash(null), 5000); return () => clearTimeout(id); }, [flash]);
+   // A playlist that has just loaded after being added from the settings: say so, and take the viewer to the channels.
+   const wasLoading = useRef(false);
+@@ -963,9 +969,10 @@ export function App() {
+     </>
+   );
+   // What Settings asks: its sheet opens over a playing channel too, so its questions must be drawn there as well.
+-  const asking = !!(pinAsk || adultForgot || doomedProfile || doomed || resetting || qr);
++  const asking = !!(pinAsk || adultForgot || doomedProfile || doomed || resetting || qr || bring.open);
+   const questions = (
+     <>
++      {bring.node}
+       {qr ? <QrDialog name={qr.name} address={qr.address} onClose={() => setQr(null)} /> : null}
+       {doomedProfile ? (
+         <Confirm
+diff --git a/web/apps/tv/src/i18n/keys.test.ts b/web/apps/tv/src/i18n/keys.test.ts
+new file mode 100644
+index 0000000..4ccb2fa
+--- /dev/null
++++ b/web/apps/tv/src/i18n/keys.test.ts
+@@ -0,0 +1,11 @@
++import { expect, it } from "vitest";
++import { KEY_WORD_COUNT, KEY_WORDS } from "./keys";
++import { LANGUAGES } from "./languages";
++
++it("names every key in every language, briefly", () => {
++  for (const { code } of LANGUAGES) {
++    const words = KEY_WORDS[code];
++    expect(words.length, code).toBe(KEY_WORD_COUNT);
++    for (const w of words) expect(w.length > 0 && w.length <= 64 && !/[—«»]/.test(w), `${code}: ${w}`).toBe(true);
++  }
++});
+diff --git a/web/apps/tv/src/i18n/keys.ts b/web/apps/tv/src/i18n/keys.ts
+new file mode 100644
+index 0000000..5d9c41f
+--- /dev/null
++++ b/web/apps/tv/src/i18n/keys.ts
+@@ -0,0 +1,45 @@
++import type { LanguageCode } from "./languages";
++
++/** The keyboard and the mouse of a computer, for the page of keys and the hints on the buttons. A TV never shows them. */
++const NAMES = [
++  "title", "about", "space", "channel", "lists", "pause", "volume", "mute", "esc", "number", "paste", "file", "drop", "twice", "wheel", "right", "menu",
++] as const;
++export type KeyWord = (typeof NAMES)[number];
++
++export const KEY_WORDS: Record<LanguageCode, readonly string[]> = {
++  ru: ["Клавиши и мышь", "Как управлять с клавиатуры", "Пробел", "Сменить канал", "Списки каналов, в записи перемотка", "Пауза", "Громкость", "Выключить звук", "Выйти из полного экрана или назад", "Номер канала", "Добавить скопированный плейлист", "Файл M3U", "Перетащите в окно", "Двойной щелчок", "Колесо мыши", "Правая кнопка", "Меню канала"],
++  en: ["Keys and mouse", "How to use the keyboard", "Space", "Change the channel", "Channel lists, rewind in a recording", "Pause", "Volume", "Mute", "Leave full screen or go back", "Channel number", "Add the copied playlist", "M3U file", "Drag it into the window", "Double click", "Mouse wheel", "Right button", "Channel menu"],
++  uz: ["Tugmalar va sichqoncha", "Klaviaturadan boshqarish", "Probel", "Kanalni almashtirish", "Kanallar roʻyxati, yozuvda oʻtkazish", "Pauza", "Ovoz balandligi", "Ovozni oʻchirish", "Toʻliq ekrandan chiqish yoki orqaga", "Kanal raqami", "Nusxalangan pleylistni qoʻshish", "M3U fayl", "Oynaga tashlang", "Ikki marta bosish", "Sichqoncha gʻildiragi", "Oʻng tugma", "Kanal menyusi"],
++  tg: ["Тугмаҳо ва муш", "Идоракунӣ аз клавиатура", "Фосила", "Иваз кардани канал", "Рӯйхати каналҳо, дар сабт гузаронидан", "Таваққуф", "Баландии садо", "Хомӯш кардани садо", "Баромадан аз экрани пурра ё бозгашт", "Рақами канал", "Илова кардани плейлисти нусхашуда", "Файли M3U", "Ба равзана кашед", "Ду бор пахш кардан", "Чархи муш", "Тугмаи рост", "Менюи канал"],
++  kk: ["Пернелер мен тінтуір", "Пернетақтадан басқару", "Бос орын", "Арнаны ауыстыру", "Арналар тізімі, жазбада айналдыру", "Кідірту", "Дыбыс деңгейі", "Дыбысты өшіру", "Толық экраннан шығу немесе артқа", "Арна нөмірі", "Көшірілген плейлисті қосу", "M3U файлы", "Терезеге сүйреп әкеліңіз", "Екі рет басу", "Тінтуір дөңгелегі", "Оң жақ түйме", "Арна мәзірі"],
++  ky: ["Баскычтар жана чычкан", "Клавиатурадан башкаруу", "Боштук", "Каналды алмаштыруу", "Каналдар тизмеси, жазууда түрдүрүү", "Тыныгуу", "Үн деңгээли", "Үндү өчүрүү", "Толук экрандан чыгуу же артка", "Каналдын номери", "Көчүрүлгөн плейлистти кошуу", "M3U файлы", "Терезеге сүйрөп келиңиз", "Эки жолу басуу", "Чычкандын дөңгөлөгү", "Оң баскыч", "Каналдын менюсу"],
++  de: ["Tasten und Maus", "Bedienung mit der Tastatur", "Leertaste", "Sender wechseln", "Senderlisten, in einer Aufnahme spulen", "Pause", "Lautstärke", "Ton aus", "Vollbild verlassen oder zurück", "Sendernummer", "Kopierte Playlist hinzufügen", "M3U-Datei", "In das Fenster ziehen", "Doppelklick", "Mausrad", "Rechte Taste", "Sendermenü"],
++  fr: ["Touches et souris", "Utiliser le clavier", "Espace", "Changer de chaîne", "Listes de chaînes, avance dans un enregistrement", "Pause", "Volume", "Couper le son", "Quitter le plein écran ou revenir", "Numéro de chaîne", "Ajouter la playlist copiée", "Fichier M3U", "Glissez-le dans la fenêtre", "Double clic", "Molette", "Bouton droit", "Menu de la chaîne"],
++  es: ["Teclas y ratón", "Cómo usar el teclado", "Espacio", "Cambiar de canal", "Listas de canales, avance en una grabación", "Pausa", "Volumen", "Silenciar", "Salir de pantalla completa o volver", "Número de canal", "Añadir la lista copiada", "Archivo M3U", "Arrástrelo a la ventana", "Doble clic", "Rueda del ratón", "Botón derecho", "Menú del canal"],
++  it: ["Tasti e mouse", "Come usare la tastiera", "Spazio", "Cambia canale", "Elenchi dei canali, scorrimento in una registrazione", "Pausa", "Volume", "Disattiva audio", "Esci da schermo intero o indietro", "Numero del canale", "Aggiungi la playlist copiata", "File M3U", "Trascinalo nella finestra", "Doppio clic", "Rotella del mouse", "Tasto destro", "Menu del canale"],
++  pt: ["Teclas e mouse", "Como usar o teclado", "Espaço", "Mudar de canal", "Listas de canais, avanço em uma gravação", "Pausa", "Volume", "Silenciar", "Sair da tela cheia ou voltar", "Número do canal", "Adicionar a playlist copiada", "Arquivo M3U", "Arraste para a janela", "Clique duplo", "Roda do mouse", "Botão direito", "Menu do canal"],
++  nl: ["Toetsen en muis", "Bediening met het toetsenbord", "Spatie", "Van zender wisselen", "Zenderlijsten, spoelen in een opname", "Pauze", "Volume", "Geluid uit", "Volledig scherm verlaten of terug", "Zendernummer", "Gekopieerde afspeellijst toevoegen", "M3U-bestand", "Sleep het naar het venster", "Dubbelklik", "Muiswiel", "Rechterknop", "Zendermenu"],
++  sv: ["Tangenter och mus", "Så används tangentbordet", "Mellanslag", "Byt kanal", "Kanallistor, spola i en inspelning", "Paus", "Volym", "Ljud av", "Lämna helskärm eller gå tillbaka", "Kanalnummer", "Lägg till den kopierade spellistan", "M3U-fil", "Dra den till fönstret", "Dubbelklick", "Mushjul", "Höger knapp", "Kanalmeny"],
++  da: ["Taster og mus", "Sådan bruges tastaturet", "Mellemrum", "Skift kanal", "Kanallister, spol i en optagelse", "Pause", "Lydstyrke", "Lyd fra", "Forlad fuld skærm eller gå tilbage", "Kanalnummer", "Tilføj den kopierede playliste", "M3U-fil", "Træk den ind i vinduet", "Dobbeltklik", "Musehjul", "Højre knap", "Kanalmenu"],
++  nb: ["Taster og mus", "Slik brukes tastaturet", "Mellomrom", "Bytt kanal", "Kanallister, spol i et opptak", "Pause", "Volum", "Lyd av", "Avslutt fullskjerm eller gå tilbake", "Kanalnummer", "Legg til den kopierte spillelisten", "M3U-fil", "Dra den inn i vinduet", "Dobbeltklikk", "Musehjul", "Høyre knapp", "Kanalmeny"],
++  pl: ["Klawisze i mysz", "Obsługa z klawiatury", "Spacja", "Zmiana kanału", "Listy kanałów, przewijanie nagrania", "Pauza", "Głośność", "Wycisz", "Wyjdź z pełnego ekranu lub wstecz", "Numer kanału", "Dodaj skopiowaną playlistę", "Plik M3U", "Przeciągnij do okna", "Podwójne kliknięcie", "Kółko myszy", "Prawy przycisk", "Menu kanału"],
++  cs: ["Klávesy a myš", "Ovládání z klávesnice", "Mezerník", "Přepnout kanál", "Seznamy kanálů, převíjení v záznamu", "Pauza", "Hlasitost", "Vypnout zvuk", "Opustit celou obrazovku nebo zpět", "Číslo kanálu", "Přidat zkopírovaný playlist", "Soubor M3U", "Přetáhněte do okna", "Dvojklik", "Kolečko myši", "Pravé tlačítko", "Nabídka kanálu"],
++  hu: ["Billentyűk és egér", "Vezérlés billentyűzetről", "Szóköz", "Csatornaváltás", "Csatornalisták, felvételnél tekerés", "Szünet", "Hangerő", "Némítás", "Kilépés a teljes képernyőből vagy vissza", "Csatorna száma", "A másolt lejátszási lista hozzáadása", "M3U-fájl", "Húzza az ablakba", "Dupla kattintás", "Egérgörgő", "Jobb gomb", "Csatorna menüje"],
++  tr: ["Tuşlar ve fare", "Klavyeyle kullanım", "Boşluk", "Kanal değiştir", "Kanal listeleri, kayıtta sarma", "Duraklat", "Ses düzeyi", "Sesi kapat", "Tam ekrandan çık veya geri", "Kanal numarası", "Kopyalanan oynatma listesini ekle", "M3U dosyası", "Pencereye sürükleyin", "Çift tıklama", "Fare tekerleği", "Sağ tuş", "Kanal menüsü"],
++  eu: ["Teklak eta sagua", "Teklatua nola erabili", "Zuriunea", "Kanala aldatu", "Kanal-zerrendak, grabazioan aurreratu", "Pausa", "Bolumena", "Isilarazi", "Irten pantaila osotik edo atzera", "Kanalaren zenbakia", "Gehitu kopiatutako zerrenda", "M3U fitxategia", "Arrastatu leihora", "Klik bikoitza", "Saguaren gurpila", "Eskuineko botoia", "Kanalaren menua"],
++  ar: ["المفاتيح والفأرة", "التحكم من لوحة المفاتيح", "المسافة", "تغيير القناة", "قوائم القنوات، والتقديم في التسجيل", "إيقاف مؤقت", "مستوى الصوت", "كتم الصوت", "الخروج من ملء الشاشة أو الرجوع", "رقم القناة", "إضافة قائمة التشغيل المنسوخة", "ملف M3U", "اسحبه إلى النافذة", "نقر مزدوج", "عجلة الفأرة", "الزر الأيمن", "قائمة القناة"],
++  hi: ["कुंजियाँ और माउस", "कीबोर्ड से नियंत्रण", "स्पेस", "चैनल बदलें", "चैनल सूचियाँ, रिकॉर्डिंग में आगे-पीछे", "रोकें", "आवाज़", "आवाज़ बंद करें", "पूर्ण स्क्रीन से निकलें या वापस जाएँ", "चैनल नंबर", "कॉपी की गई प्लेलिस्ट जोड़ें", "M3U फ़ाइल", "विंडो में खींचें", "डबल क्लिक", "माउस व्हील", "दायाँ बटन", "चैनल मेनू"],
++  bn: ["কী ও মাউস", "কীবোর্ড দিয়ে নিয়ন্ত্রণ", "স্পেস", "চ্যানেল বদলান", "চ্যানেলের তালিকা, রেকর্ডিংয়ে আগে-পিছে", "বিরতি", "ভলিউম", "শব্দ বন্ধ", "পূর্ণ স্ক্রিন থেকে বের হন বা ফিরে যান", "চ্যানেল নম্বর", "কপি করা প্লেলিস্ট যোগ করুন", "M3U ফাইল", "উইন্ডোতে টেনে আনুন", "ডাবল ক্লিক", "মাউসের চাকা", "ডান বোতাম", "চ্যানেল মেনু"],
++  ml: ["കീകളും മൗസും", "കീബോർഡ് ഉപയോഗിക്കുന്ന വിധം", "സ്പേസ്", "ചാനൽ മാറ്റുക", "ചാനൽ പട്ടികകൾ, റെക്കോർഡിംഗിൽ നീക്കൽ", "താൽക്കാലികമായി നിർത്തുക", "ശബ്ദം", "ശബ്ദം ഓഫാക്കുക", "പൂർണ്ണ സ്ക്രീനിൽ നിന്ന് പുറത്തുകടക്കുക അല്ലെങ്കിൽ മടങ്ങുക", "ചാനൽ നമ്പർ", "പകർത്തിയ പ്ലേലിസ്റ്റ് ചേർക്കുക", "M3U ഫയൽ", "വിൻഡോയിലേക്ക് വലിച്ചിടുക", "ഇരട്ട ക്ലിക്ക്", "മൗസ് വീൽ", "വലത് ബട്ടൺ", "ചാനൽ മെനു"],
++  ja: ["キーとマウス", "キーボードでの操作", "スペース", "チャンネルを変更", "チャンネル一覧、録画では早送りと巻き戻し", "一時停止", "音量", "消音", "全画面を終了または戻る", "チャンネル番号", "コピーしたプレイリストを追加", "M3Uファイル", "ウィンドウにドラッグ", "ダブルクリック", "マウスホイール", "右ボタン", "チャンネルメニュー"],
++  ko: ["키와 마우스", "키보드로 조작하기", "스페이스", "채널 변경", "채널 목록, 녹화에서는 탐색", "일시정지", "음량", "음소거", "전체 화면 종료 또는 뒤로", "채널 번호", "복사한 재생목록 추가", "M3U 파일", "창으로 끌어다 놓기", "두 번 클릭", "마우스 휠", "오른쪽 버튼", "채널 메뉴"],
++  "zh-CN": ["按键和鼠标", "如何使用键盘", "空格", "切换频道", "频道列表，录像中快进快退", "暂停", "音量", "静音", "退出全屏或返回", "频道号", "添加已复制的播放列表", "M3U 文件", "拖入窗口", "双击", "鼠标滚轮", "右键", "频道菜单"],
++  "zh-TW": ["按鍵和滑鼠", "如何使用鍵盤", "空白鍵", "切換頻道", "頻道清單，錄影中快轉倒轉", "暫停", "音量", "靜音", "離開全螢幕或返回", "頻道號碼", "加入已複製的播放清單", "M3U 檔案", "拖曳到視窗", "按兩下", "滑鼠滾輪", "右鍵", "頻道選單"],
++};
++
++/** A word in the language of the page. */
++export function keyWord(word: KeyWord): string {
++  const lang = (typeof document !== "undefined" && document.documentElement.lang) || "en";
++  return (KEY_WORDS[lang as LanguageCode] ?? KEY_WORDS.en)[NAMES.indexOf(word)]!;
++}
++export const KEY_WORD_COUNT = NAMES.length;
+diff --git a/web/apps/tv/src/main.tsx b/web/apps/tv/src/main.tsx
+index 1b843e6..2d8116f 100644
+--- a/web/apps/tv/src/main.tsx
++++ b/web/apps/tv/src/main.tsx
+@@ -24,6 +24,7 @@ import { installKeep, restoreKept } from "./state/keep";
+ import { watchShellStore } from "./state/room";
+ import { installJournal, note } from "./state/journal";
+ import { desktop } from "./state/desktop";
++import { installKeyHints } from "./views/Keys";
+ import { BAR_H, WindowBar } from "./views/WindowBar";
+ import { applyAll, load } from "./state/settings";
+ import { preloadHls } from "@skmate/player";
+@@ -70,6 +71,7 @@ const start = () => {
+     const bar = document.body.appendChild(document.createElement("div"));
+     bar.id = "winbar";
+     render(<WindowBar />, bar);
++    installKeyHints();
+   }
+ };
+ const language = () => loadLanguage(load().language);
+diff --git a/web/apps/tv/src/views/Bring.tsx b/web/apps/tv/src/views/Bring.tsx
+new file mode 100644
+index 0000000..1547279
+--- /dev/null
++++ b/web/apps/tv/src/views/Bring.tsx
+@@ -0,0 +1,60 @@
++import { useEffect, useRef, useState } from "preact/hooks";
++import type { ComponentChildren } from "preact";
++import { t } from "../i18n";
++import { copiedPlaylist } from "../platform/clipboard";
++import { EXTENSIONS, MAX_FILE_BYTES, wanted } from "../platform/files";
++import { maybePlaylist, nameOfFile } from "../state/localFiles";
++import { TextEntry } from "./TextEntry";
++
++/** What the window of the computer app was given (ui/bridge/window.js): a file or a text dropped on it, or Ctrl+V. */
++interface Brought { file?: File; text?: string }
++interface Asked { name: string; from: string; add: (name: string) => Promise<string | null> | string | null }
++
++const hostOf = (link: string): string => { try { return new URL(link).hostname; } catch { return ""; } };
++
++/**
++ * A playlist brought to the window is added once its name is agreed to: Enter takes it, Esc adds nothing. The address is
++ * shown by its server only, since it may hold a login. A text that is no playlist, pasted by chance, does nothing.
++ */
++export function useBring(p: {
++  /** The screens can take a playlist now: no lock, no wizard, no film. */
++  on: boolean;
++  add: (link: string, name?: string) => string | null;
++  addFile: (fileName: string, text: string, kind?: undefined, name?: string) => Promise<string | null>;
++  onAdded: () => void;
++  onError: (message: string) => void;
++}): { open: boolean; node: ComponentChildren } {
++  const [asked, setAsked] = useState<Asked | null>(null);
++  const now = useRef(p);
++  now.current = p;
++  useEffect(() => {
++    const ofText = (name: string, text: string) => setAsked({ name: nameOfFile(name), from: "", add: (as) => now.current.addFile(name, text, undefined, as) });
++    const onBring = (e: Event) => {
++      const { file, text } = (e as CustomEvent<Brought>).detail;
++      const { on, onError } = now.current;
++      if (!on) return;
++      if (file) {
++        if (!wanted(file.name, EXTENSIONS.playlist)) { onError(t("srcFileBad")); return; }
++        if (file.size > MAX_FILE_BYTES) { onError(t("fxTooBig")); return; }
++        file.text().then((x) => { if (maybePlaylist(x)) ofText(file.name, x); else onError(t("srcFileBad")); }, () => onError(t("fxReadFail")));
++        return;
++      }
++      const found = copiedPlaylist(text);
++      if (found?.kind === "link") setAsked({ name: hostOf(found.link), from: hostOf(found.link), add: (as) => now.current.add(found.link, as) });
++      else if (found) ofText("M3U", found.text);
++    };
++    window.addEventListener("skmate:bring", onBring);
++    return () => window.removeEventListener("skmate:bring", onBring);
++  }, []);
++  return {
++    open: asked !== null,
++    node: asked ? (
++      <TextEntry key={asked.name} title={t("plNameTitle")} hint={asked.from} value={asked.name} icon="playlist" onCancel={() => setAsked(null)}
++        onDone={(name, how) => {
++          setAsked(null);
++          if (how === "back") return;
++          void Promise.resolve(asked.add(name || asked.name)).then((wrong) => { if (wrong) p.onError(wrong); else p.onAdded(); });
++        }} />
++    ) : null,
++  };
++}
+diff --git a/web/apps/tv/src/views/HelpPages.tsx b/web/apps/tv/src/views/HelpPages.tsx
+index 7bf4842..d6373ec 100644
+--- a/web/apps/tv/src/views/HelpPages.tsx
++++ b/web/apps/tv/src/views/HelpPages.tsx
+@@ -1,7 +1,10 @@
++import type { ComponentChildren } from "preact";
+ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+ import { focusFirst, useOwnBack } from "@skmate/ui";
+ import { t, type Key } from "../i18n";
+ import { desktop } from "../state/desktop";
++import { keyWord } from "../i18n/keys";
++import { KeyTable } from "./Keys";
+ import { highlight, parseAnswer, type AnswerLine } from "./helpAnswer";
+ import { OverSheet, SRow, useSheet } from "./SettingsKit";
+ 
+@@ -46,11 +49,14 @@ const lang = () => (typeof document !== "undefined" && document.documentElement.
+ export function HelpPage() {
+   const sheet = useSheet();
+   const [open, setOpen] = useState<{ topic: Topic; item: Item } | null>(null);
++  const [keys, setKeys] = useState(false);
+   const topics = useMemo(() => TOPICS.map((tp) => ({
+     tp, items: tp.items.filter(asked).map((it) => ({ it, title: q(it.n) })).sort((x, y) => x.title.localeCompare(y.title, lang())),
+   })), [lang()]);
+   return (
+     <div class="hlp-page">
++      {desktop() ? <SRow id="help-keys" icon="CODE" title={keyWord("title")} line={keyWord("about")} onOk={() => setKeys(true)} /> : null}
++      {keys ? <HelpCard question={keyWord("title")} about="" answer="" onClose={() => { setKeys(false); sheet.focus("help-keys"); }}><KeyTable /></HelpCard> : null}
+       {topics.map(({ tp, items }) => [
+         <div key={tp.label} class="hlp-topic">{t(tp.label)}</div>,
+         ...items.map(({ it, title }) => (
+@@ -70,7 +76,7 @@ export function HelpPage() {
+  * at the top right, what this is in one paragraph, where to go, the steps numbered 1, 2, 3 and one closing paragraph.
+  * ▲ ▼ scroll a long answer; OK on ✕, Back or a click beside it close it and the focus returns to the question.
+  */
+-function HelpCard(p: { question: string; about: string; answer: string; onClose: () => void }) {
++function HelpCard(p: { question: string; about: string; answer: string; onClose: () => void; children?: ComponentChildren }) {
+   const root = useRef<HTMLDivElement>(null);
+   const text = useRef<HTMLDivElement>(null);
+   useOwnBack(root, p.onClose);
+@@ -97,6 +103,7 @@ function HelpCard(p: { question: string; about: string; answer: string; onClose:
+             <div class="hlp-text" ref={text}>
+               {p.about ? <div class="hlp-line plain">{p.about}</div> : null}
+               {parts.lines.map((l, i) => <Line key={i} line={l} />)}
++              {p.children}
+             </div>
+           </div>
+         </div>
+diff --git a/web/apps/tv/src/views/Keys.tsx b/web/apps/tv/src/views/Keys.tsx
+new file mode 100644
+index 0000000..ba92159
+--- /dev/null
++++ b/web/apps/tv/src/views/Keys.tsx
+@@ -0,0 +1,49 @@
++import { t } from "../i18n";
++import { keyWord as w } from "../i18n/keys";
++import "./keys.css";
++
++/** The keys and the mouse of a computer, in the help (HelpPages.tsx). Only the Windows and Linux app shows it. */
++export function KeyTable() {
++  const rows: [string[], string][] = [
++    [["↑", "↓"], w("channel")],
++    [["←", "→"], w("lists")],
++    [["0-9"], w("number")],
++    [[w("space")], w("pause")],
++    [["+", "-", w("wheel")], w("volume")],
++    [["M"], w("mute")],
++    [["F", "F11", w("twice")], t("fullScreen")],
++    [["Esc"], w("esc")],
++    [["Backspace"], t("wzBack")],
++    [[w("right")], w("menu")],
++    [["Ctrl+F"], t("navSearch")],
++    [["Ctrl+V"], w("paste")],
++    [[w("file")], w("drop")],
++  ];
++  return (
++    <dl class="keys">
++      {rows.map(([keys, what]) => [
++        <dt key={`k-${keys[0]}`}>{keys.map((k) => <kbd key={k}>{k}</kbd>)}</dt>,
++        <dd key={`w-${keys[0]}`}>{what}</dd>,
++      ])}
++    </dl>
++  );
++}
++
++/** Buttons that have a key: where they are, the key, and the name of a button that shows only a sign. */
++const HINTS: [string, () => string, (() => string)?][] = [
++  [".wb-key.full, [data-focus=\"tb-full\"]", () => "F"],
++  [".wb-back, [data-focus=\"tb-back\"], [data-focus=\"vod-out\"]", () => "Backspace"],
++  ["[data-focus=\"tp-pause\"], [data-focus=\"vod-play\"]", () => w("space"), () => w("pause")],
++  ["[data-focus=\"nav-search\"]", () => "Ctrl+F"],
++];
++
++/** The hint of a button under the mouse names its key: "Full screen (F)". */
++export function installKeyHints(): void {
++  document.addEventListener("mouseover", (e) => {
++    const button = e.target instanceof Element ? e.target.closest("button") : null;
++    const hint = button && HINTS.find(([at]) => button.matches(at));
++    if (!button || !hint) return;
++    const title = `${hint[2]?.() ?? button.getAttribute("aria-label") ?? button.textContent ?? ""} (${hint[1]()})`;
++    if (button.title !== title) button.title = title;
++  }, true);
++}
+diff --git a/web/apps/tv/src/views/keys.css b/web/apps/tv/src/views/keys.css
+new file mode 100644
+index 0000000..6cf52dd
+--- /dev/null
++++ b/web/apps/tv/src/views/keys.css
+@@ -0,0 +1,6 @@
++/* The keys of a computer in the help window: the key on the left, what it does on the right. */
++.keys { display: grid; grid-template-columns: max-content 1fr; align-items: center; column-gap: 32px; row-gap: 12px; margin: 0; }
++.keys dt { display: flex; flex-wrap: wrap; column-gap: 10px; }
++.keys dd { margin: 0; font-size: 24px; line-height: 1.3; color: var(--st-text); }
++.keys kbd { min-width: 44px; padding: 5px 14px; border-radius: 10px; background: rgba(var(--st-ink-rgb), 0.1); color: var(--st-text);
++  font: 700 22px/1.4 var(--st-font); text-align: center; white-space: nowrap; }

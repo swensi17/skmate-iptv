@@ -15,4 +15,6 @@ bash tools/mpv-windows.sh target/release # только Windows: libmpv-2.dll р
 cargo build --release -p skmate-iptv
 ```
 
+Без установки: положите рядом с `skmate-iptv.exe` пустой файл `portable`, и все данные будут храниться в папке `data` рядом с программой.
+
 Лицензия GPL-3.0.

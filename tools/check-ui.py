@@ -1,5 +1,5 @@
 """Окно и экраны собранной программы (--features check): настоящая мышь и клавиатура, снимки каждого экрана.
-check-ui.py <программа> <папка> <часть> <hd.ts>; части: spisok, pleer, okno, ekrany, ekrany1080, lite"""
+check-ui.py <программа> <папка> <часть> <hd.ts>; части: spisok, pleer, okno, udobno, ekrany, ekrany1080, lite"""
 import ctypes, http.server, json, os, queue, re, shutil, subprocess, sys, threading, time, psutil
 sys.stdout.reconfigure(encoding="utf-8")
 exe, out, part, clip = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]), sys.argv[3], os.path.abspath(sys.argv[4])
@@ -69,7 +69,7 @@ def until(code, wait=10):
 
 if WIN:
     from ctypes import wintypes as w
-    u, g = ctypes.WinDLL("user32"), ctypes.WinDLL("gdi32"); u.SetProcessDPIAware()
+    u, g = ctypes.WinDLL("user32"), ctypes.WinDLL("gdi32"); u.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4)) # точки настоящие при любом масштабе
     VK = {"Up": 38, "Down": 40, "Left": 37, "Right": 39, "Return": 13, "Escape": 27, "BackSpace": 8, "space": 32, "F11": 122, "alt": 18, "ctrl": 17, "Home": 36, "plus": 0xBB, "minus": 0xBD}
     class KI(ctypes.Structure): _fields_ = [("vk", w.WORD), ("scan", w.WORD), ("flags", w.DWORD), ("time", w.DWORD), ("extra", ctypes.c_size_t), ("pad", ctypes.c_ulong * 2)]
     class INPUT(ctypes.Structure): _fields_ = [("type", w.DWORD), ("ki", KI)]
@@ -105,6 +105,26 @@ if WIN:
         for ch in s: send(0, ord(ch), 4); send(0, ord(ch), 6); time.sleep(.02)
     def clipboard(s): subprocess.run(["powershell", "-NoProfile", "-Command", "Set-Clipboard -Value $env:CLIP"], env=os.environ | {"CLIP": s}, timeout=30)
     def close(): u.PostMessageW(hwnd(), 0x10, 0, 0)
+    def scale(percent):
+        """Масштаб экрана, как в параметрах Windows: шаги от рекомендованного. Возвращает тот, что получился."""
+        n, m = w.UINT(), w.UINT(); u.GetDisplayConfigBufferSizes(2, ctypes.byref(n), ctypes.byref(m))
+        paths, modes = ctypes.create_string_buffer(72 * n.value), ctypes.create_string_buffer(64 * m.value); u.QueryDisplayConfig(2, ctypes.byref(n), paths, ctypes.byref(m), modes, None)
+        import struct
+        who = paths.raw[:12]; info = ctypes.create_string_buffer(struct.pack("<iI", -3, 32) + who + bytes(12), 32)
+        if u.DisplayConfigGetDeviceInfo(info): return None
+        low, _, high = struct.unpack("<iii", info.raw[20:32]); steps = [100, 125, 150, 175, 200, 225, 250, 300, 350, 400, 450, 500]
+        to = max(low, min(high, low + steps.index(percent))); u.DisplayConfigSetDeviceInfo(ctypes.create_string_buffer(struct.pack("<iI", -4, 24) + who + struct.pack("<i", to), 24)); time.sleep(2)
+        return steps[to - low]
+    def dropped(path):
+        """Настоящее перетаскивание: маленькое окно отдаёт файл, как проводник, мышь несёт его в программу."""
+        code = """Add-Type -AssemblyName System.Windows.Forms; $f = New-Object Windows.Forms.Form; $f.FormBorderStyle = 'None'; $f.StartPosition = 'Manual'; $f.Left = 1500; $f.Top = 700; $f.Width = 200; $f.Height = 200; $f.TopMost = $true
+        $f.Add_MouseDown({ $d = New-Object Windows.Forms.DataObject; $c = New-Object Collections.Specialized.StringCollection; [void]$c.Add($env:DROP); $d.SetFileDropList($c); [void]$f.DoDragDrop($d, 'Copy'); $f.Close() }); [void]$f.ShowDialog()"""
+        q = subprocess.Popen(["powershell", "-NoProfile", "-STA", "-Command", code], env=os.environ | {"DROP": path}); time.sleep(5)
+        X, Y, W, H = client(); u.SetCursorPos(1600, 800); time.sleep(.3); u.mouse_event(2, 0, 0, 0, 0); time.sleep(.4)
+        for i in range(1, 21): u.SetCursorPos(int(1600 + (X + W / 2 - 1600) * i / 20), int(800 + (Y + H / 2 - 800) * i / 20)); u.mouse_event(1, 0, 0, 0, 0); time.sleep(.05)
+        time.sleep(.5); u.mouse_event(4, 0, 0, 0, 0)
+        try: q.wait(10)
+        except subprocess.TimeoutExpired: q.kill()
     # На машине проверки панель задач закрывает низ окна 1920x1080 вместе с кнопками.
     if os.environ.get("GITHUB_ACTIONS"): u.ShowWindow(u.FindWindowW("Shell_TrayWnd", None), 0)
     def minimize(): u.ShowWindow(hwnd(), 6)
@@ -386,6 +406,55 @@ try:
         say(got != "прочитано", "без нажатия буфер молча не читается", f"{got}, вопросов {len(asks())}"); whole("bufer-bez-nazhatiya")
         stop()
         start(state={"x": 9000, "y": 5000, "w": 1100, "h": 640}); X = client(); say(X[0] < 1900 and X[1] < 1000, "окно с отключённого монитора вернулось", str(X)); stop()
+    elif part == "udobno":
+        start(state=size | {"w": 1100, "h": 640}); seed(); opened(); small = client(); wide = lambda: client()[2] > small[2]
+        lists = lambda: js("JSON.parse(Object.entries(localStorage).find(([k]) => /playlists/.test(k) && !/seq/i.test(k))[1])"); print("плейлисты", lists())
+        many = lambda: js("Object.entries(localStorage).filter(([k, v]) => /playlists/.test(k) && v.includes('two.m3u')).length")
+        # Клавиши плеера.
+        need(play("Канал 2 "), "канал не играет"); time.sleep(4)
+        key("f"); time.sleep(1.2); say(wide(), "F на весь экран"); shot("f-ves-ekran"); key("Escape"); time.sleep(1.2); say(client()[2:] == small[2:] and js("T.player()"), "Esc возвращает окно, канал играет", str(client()))
+        move(.5, .4); until("!!T.where('.tb-tile')", 3); hints = {}
+        for name, sel in {"весь экран": ".wb-key.full", "назад": '[data-focus="tb-back"]', "пауза": '[data-focus="tp-pause"]'}.items():
+            at = js(f"T.where({json.dumps(sel)})")
+            if at: move(*at); time.sleep(.2); hints[name] = js(f"document.querySelector({json.dumps(sel)}).title")
+        say(hints.get("весь экран") == "На весь экран (F)" and hints.get("назад") == "Назад (Backspace)", "подсказки называют клавиши", json.dumps(hints, ensure_ascii=False)); time.sleep(1.5); whole("podskazka")
+        if WIN:
+            ask = lambda: subprocess.run(["powercfg", "/requests"], capture_output=True).stdout.decode("oem", "replace")
+            a = ask(); print(a); say("skmate" in a.split("SYSTEM")[0].lower(), "пока идёт канал, экран не гаснет"); key("space"); time.sleep(3); say("skmate" not in ask().split("SYSTEM")[0].lower(), "на паузе экран может погаснуть"); key("space")
+        else: print("просьба не гасить экран:", js("(async () => { try { const l = await navigator.wakeLock.request('screen'); await l.release(); return 'есть'; } catch (e) { return String(e); } })()"))
+        leave("BackSpace"); time.sleep(1); key("f"); time.sleep(1.2); say(wide(), "F работает и в списке"); play("Канал 3 "); time.sleep(3)
+        for _ in range(2):
+            if js("T.player()"): key("Escape"); time.sleep(1.5)
+        say(wide() and not js("T.player()"), "весь экран со списка: Esc возвращает к списку", str(client())); key("Escape"); time.sleep(1.5); say(client()[2:] == small[2:], "и только потом окно", str(client()))
+        # Плейлист из буфера и из файла.
+        clipboard("просто текст"); key("ctrl+v"); time.sleep(1); say(not js("!!T.where('[data-focus=\"entry-field\"]')"), "случайный текст ничего не открывает")
+        clipboard(B + "/pl-two.m3u"); key("ctrl+v"); say(bool(until("!!T.where('[data-focus=\"entry-field\"]')", 5)), "Ctrl+V спрашивает название"); whole("vstavka"); key("Escape"); time.sleep(1); say(many() == 0, "Esc ничего не добавляет")
+        key("ctrl+v"); until("!!T.where('[data-focus=\"entry-field\"]')", 5); key("ctrl+a"); typed("дача"); key("Return"); time.sleep(4); say(many() == 1 and "дача" in json.dumps(lists(), ensure_ascii=False), "плейлист из буфера добавлен", json.dumps(lists(), ensure_ascii=False)); shot("vstavka-kanaly")
+        if WIN:
+            f = os.path.join(out, "Мой список.m3u8"); open(f, "w", encoding="utf-8").write("#EXTM3U\n#EXTINF:-1,Из файла\n" + B + "/live/77.ts\n"); dropped(f)
+            say(bool(until("!!T.where('[data-focus=\"entry-field\"]')", 6)) and js("document.querySelector('[data-focus=\"entry-field\"]').value") == "Мой список", "файл можно перетащить в окно"); whole("peretaskivanie"); front(); key("Return"); time.sleep(3); say("Из файла" in js("T.text()"), "каналы из файла видны"); shot("peretaskivanie-kanaly")
+        # Страница клавиш.
+        rail("settings"); until('!!document.querySelector(".st-sheet:not(.out)")'); js("document.querySelector('[data-focus=\"sheet-help\"]').click()"); time.sleep(1); shot("pomoshch")
+        click('[data-focus="help-keys"]'); time.sleep(.5); say(js("document.querySelectorAll('.keys kbd').length") > 15, "список клавиш в помощи"); shot("klavishi"); key("Escape"); time.sleep(.5); key("Escape"); time.sleep(.5); key("Escape"); time.sleep(.5)
+        if WIN:
+            # Второй запуск, когда впереди другое окно.
+            other = subprocess.Popen(["notepad"]); time.sleep(2); say(u.GetForegroundWindow() != hwnd(), "впереди чужое окно"); two = subprocess.Popen([exe]); two.wait(20); time.sleep(1); say(u.GetForegroundWindow() == hwnd(), "второй запуск поднимает окно вперёд"); other.kill()
+        stop()
+        if WIN:
+            r = w.RECT(); area = lambda: (u.SystemParametersInfoW(48, 0, ctypes.byref(r), 0), (r.right, r.bottom))[1]
+            for percent in (125, 150, 200):
+                got = scale(percent); print("масштаб", percent, "получился", got, "экран", area())
+                if got != percent: continue
+                try: os.remove(os.path.join(data, "window.json"))
+                except OSError: pass
+                start(); time.sleep(3); X = client(); W, H = area(); say(X[0] >= 0 and X[1] >= 0 and X[0] + X[2] <= W + 2 and X[1] + X[3] <= H + 2, f"{percent}%: окно целиком на экране", str(X)); say(js("devicePixelRatio") == percent / 100, f"{percent}%: страница знает масштаб", str(js("devicePixelRatio")))
+                resize(300, 200); time.sleep(.6); print("самое маленькое", client()); shot(f"masshtab-{percent}-malenkoe"); resize(X[2], X[3]); time.sleep(.6)
+                say(bool(play("Из файла")), f"{percent}%: щелчок попадает в канал"); time.sleep(3); move(.5, .4); shot(f"masshtab-{percent}", 1); whole(f"masshtab-{percent}-ekran"); key("Escape"); time.sleep(1); X = client(); stop()
+                start(); time.sleep(1); Y = client(); say(max(abs(a - b) for a, b in zip(X, Y)) <= 2, f"{percent}%: место и размер те же после перезапуска", f"{X} {Y}"); stop()
+            scale(100)
+            # Файл portable рядом с программой.
+            own = os.path.join(out, "perenos"); os.makedirs(own); [shutil.copy(os.path.join(os.path.dirname(exe), f), own) for f in os.listdir(os.path.dirname(exe)) if f.endswith((".exe", ".dll"))]; open(os.path.join(own, "portable.txt"), "w").close()
+            p = subprocess.Popen([os.path.join(own, os.path.basename(exe))]); time.sleep(8); say(os.path.exists(os.path.join(own, "data", "web")), "с файлом portable данные рядом с программой"); [q.kill() for q in psutil.Process(p.pid).children(recursive=True) + [p]]; time.sleep(2); shutil.rmtree(own, ignore_errors=True)
     else:
         big = part.endswith("1080")
         start(state=size | ({"x": 0, "y": 0, "w": 1920, "h": 1080} if big else {})); seed(**({"design": "drm"} if part == "lite" else {})); opened()
