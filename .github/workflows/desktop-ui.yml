@@ -1,8 +1,8 @@
 name: Окно и экраны
 on:
   push:
-    branches: [ desktop, desktop-ui ]
-concurrency: { group: 'desktop-ui-check', cancel-in-progress: true }
+    branches: [ desktop, desktop-ui, desktop-proby-26 ]
+concurrency: { group: 'desktop-ui-${{ github.ref }}', cancel-in-progress: true }
 permissions: { contents: read, actions: read }
 jobs:
   web:
