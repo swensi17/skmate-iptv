@@ -1,5 +1,5 @@
 /*
- * Samsung's way to the service inside its -qr package (platform/tizen/service): the same calls and answers as over LG's
+ * Samsung's way to the service inside its -wifi package (platform/tizen/service): the same calls and answers as over LG's
  * bus, so that lanPair.ts does not know which TV it is on. The app launches the service with a port and two random marks
  * inside the launch request, then asks it over 127.0.0.1 with its own mark and believes only answers with the service's.
  */

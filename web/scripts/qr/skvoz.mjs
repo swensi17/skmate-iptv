@@ -2,7 +2,7 @@
 // Luna bus, and the phone's page in a second tab that types a playlist and sends it. Chrome is started with every outside
 // name unresolvable, so nothing but the two local addresses can answer.
 //   node scripts/qr/skvoz.mjs <chrome> <address of the running app> [folder for pictures] [--lan]
-// SAMSUNG=1: a Samsung TV, with the very service file of the -qr package; the browser asks it over 127.0.0.1 itself.
+// SAMSUNG=1: a Samsung TV, with the very service file of the -wifi package; the browser asks it over 127.0.0.1 itself.
 // NO_SERVICE=1: the older package. SILENT=1: a service that does not answer, then answers when the window asks again.
 // --lan: the machine's real home address instead of 127.0.0.1. Needs release/webos-service (npm run package) or makes it.
 import { spawn } from "node:child_process";
@@ -120,8 +120,11 @@ try {
   if (process.env.NO_SERVICE) {
     await tv.until(`document.querySelector('.link-scrim') && !document.querySelector('[data-focus="link-way"]')`, "окно без домашней сети");
     must(!(await tv.run(`/192\\.168|127\\.0/.test(document.querySelector('.link-scrim').innerText)`)), "старый пакет: окно идёт через интернет");
-    const line = await tv.until(`document.querySelector('.link-scrim .code-pack')?.innerText`, "строка про пакет");
-    must(line.includes(samsung ? "SkMate-IPTV-tizen-qr" : "SkMate-IPTV-webos"), line);
+    if (samsung) must(!(await tv.run(`!!document.querySelector('.link-scrim .code-pack')`)), "samsung: пробный пакет не советуется");
+    else {
+      const line = await tv.until(`document.querySelector('.link-scrim .code-pack')?.innerText`, "строка про пакет");
+      must(line.includes("SkMate-IPTV-webos"), line);
+    }
     await sleep(500);
     await tv.shot("staryj-paket");
     await end(0);

@@ -1,5 +1,5 @@
 /*
- * The Samsung service (SkMateIPTV.Service, only in the -qr package): opens the page for a phone while the app shows its
+ * The Samsung service (SkMateIPTV.Service, only in the -wifi package): opens the page for a phone while the app shows its
  * QR. The page and its rules are the LG ones (webos/service/server.js); here is only the way the app speaks to it.
  * Samsung has no bus like LG's Luna, so it is a port on 127.0.0.1, which every page and app of the TV can reach.
  *

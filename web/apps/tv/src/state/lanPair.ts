@@ -6,12 +6,12 @@ import { type Bridge, type BridgeMaker, tizenBridge } from "./tizenBridge";
 
 /*
  * A playlist from a phone over the home Wi-Fi alone: the package's own service (LG: platform/webos/service, over its bus;
- * Samsung: platform/tizen/service in the -qr package, tizenBridge.ts) opens a page on the TV while the QR is on the screen,
+ * Samsung: platform/tizen/service in the -wifi package, tizenBridge.ts) opens a page on the TV while the QR is on the screen,
  * and the phone sends to it. No internet and no server of ours. The key is made here and goes into the QR after the "#";
  * the service gets only its mark and hands over sealed boxes.
  *
  * The app's code comes over the air, the service only with the package: on an older package the TV answers that there is
- * no such service, and the window goes on to the QR through the internet and names the package that has it (lanPackage).
+ * no such service, and the window goes on to the QR through the internet and names the package that has it on LG (lanPackage).
  * A TV that says nothing is only slow: the internet's QR comes meanwhile (`slow`), and the next window asks again.
  */
 
@@ -36,8 +36,11 @@ function makerHere(): BridgeMaker | null {
 
 /** Whether the home network is worth trying: an LG or Samsung TV whose package is not known to lack the service. */
 export const canLan = (): boolean => !absent && makerHere() !== null && typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function";
-/** The package to install once for the QR of the home network; null unless the TV said that this one has no service. */
-export const lanPackage = (): string | null => (!absent || !makerHere() ? null : makerHere() === tizenBridge() ? "SkMate-IPTV-tizen-qr" : "SkMate-IPTV-webos");
+/**
+ * The package to install once for the QR of the home network; null unless the TV said that this one has no service. On
+ * Samsung nothing is advised yet: the package with the service is with the testers (platform/tizen/qr.mjs).
+ */
+export const lanPackage = (): string | null => (!absent || !makerHere() || makerHere() === tizenBridge() ? null : "SkMate-IPTV-webos");
 /** For tests: as after a start. */
 export function forgetLan(): void { absent = false; }
 

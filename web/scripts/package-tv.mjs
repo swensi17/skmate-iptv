@@ -2,7 +2,7 @@
 //   SkMate-IPTV-web-vX.Y.Z.zip      the app for any web server (GitHub Pages, a NAS, a hosted TV app)
 //   SkMate-IPTV-tizen-vX.Y.Z.wgt    Samsung Tizen widget, unsigned: sign it with your own Samsung
 //                                   certificate (Tizen Studio) before it installs on a TV
-//   SkMate-IPTV-tizen-qr-vX.Y.Z.wgt  the same with the service for the QR of the home Wi-Fi, Tizen 3 and newer, for testers
+//   SkMate-IPTV-tizen-wifi-vX.Y.Z.wgt  the same with the service for the QR of the home Wi-Fi, Tizen 3 and newer, for testers
 //                                   (platform/tizen/qr.mjs says what differs and why)
 //   webos/ and webos-service/       the webOS app and its service (the page a phone opens over the home Wi-Fi); both go into the
 //                                   .ipk: `ares-package --no-minify web/release/webos web/release/webos-service`
@@ -160,7 +160,7 @@ const wgt = {
 writeFileSync(join(out, `SkMate-IPTV-tizen-v${version}.wgt`), zip(wgt));
 // The same app under the same id, with the service: installs over the ordinary one, and that one over it.
 const bytes = (s) => new TextEncoder().encode(s);
-writeFileSync(join(out, `SkMate-IPTV-tizen-qr-v${version}.wgt`), zip({ ...wgt, "config.xml": bytes(qrConfig(config)), [SERVICE_FILE]: bytes(qrService()) }));
+writeFileSync(join(out, `SkMate-IPTV-tizen-wifi-v${version}.wgt`), zip({ ...wgt, "config.xml": bytes(qrConfig(config)), [SERVICE_FILE]: bytes(qrService()) }));
 
 const webos = join(out, "webos");
 for (const [name, data] of Object.entries(tv)) { mkdirSync(dirname(join(webos, name)), { recursive: true }); writeFileSync(join(webos, name), data); }

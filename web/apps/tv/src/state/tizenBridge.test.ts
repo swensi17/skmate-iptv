@@ -114,7 +114,7 @@ describe("the page on a Samsung TV", () => {
       const a = listen();
       expect(await a.until("failed", 500)).toBe("absent");
       expect(canLan()).toBe(false);
-      expect(lanPackage()).toBe("SkMate-IPTV-tizen-qr");
+      expect(lanPackage()).toBeNull(); // only testers have the package with the service so far
       expect(a.said).toHaveLength(1);
     }
   });

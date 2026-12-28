@@ -1,4 +1,4 @@
-// What the second Samsung package (SkMate-IPTV-tizen-qr-vX.Y.Z.wgt) has over the ordinary one: the service that opens a page
+// What the second Samsung package (SkMate-IPTV-tizen-wifi-vX.Y.Z.wgt) has over the ordinary one: the service that opens a page
 // for a phone over the home Wi-Fi. Everything else is the same, the package's id too, so it installs over the ordinary
 // one and back. The ordinary package stays without it: a service may keep a package from installing on the oldest sets.
 import { readFileSync } from "node:fs";

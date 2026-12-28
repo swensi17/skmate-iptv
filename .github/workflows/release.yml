@@ -11,7 +11,7 @@ name: Release
 #                                   https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk
 #   SkMate-IPTV-web-vX.Y.Z.zip      the web version for any web server
 #   SkMate-IPTV-tizen-vX.Y.Z.wgt    Samsung Tizen widget (unsigned: sign with your Samsung certificate)
-#   SkMate-IPTV-tizen-qr-vX.Y.Z.wgt  the same with the service for the QR of the home Wi-Fi (Tizen 3+, for testers)
+#   SkMate-IPTV-tizen-wifi-vX.Y.Z.wgt  the same with the service for the QR of the home Wi-Fi (Tizen 3+, for testers)
 #   uz.skmate.iptv_X.Y.Z_all.ipk    LG webOS package (installs in Developer Mode)
 #   SkMate-IPTV-Setup-X.Y.Z.exe     Windows installer (desktop/, job "desktop"), with latest.yml and the
 #                                   .blockmap the installed app reads to update itself
@@ -165,7 +165,7 @@ jobs:
         run: |
           set -euo pipefail
           FILES=(dist/SkMate-IPTV-v$NAME-arm.apk dist/SkMate-IPTV-v$NAME-x86_64.apk dist/SkMate-IPTV.apk dist/SHA256SUMS.txt)
-          FILES+=(dist/SkMate-IPTV-web-v$NAME.zip dist/SkMate-IPTV-tizen-v$NAME.wgt dist/SkMate-IPTV-tizen-qr-v$NAME.wgt dist/uz.skmate.iptv_${NAME}_all.ipk)
+          FILES+=(dist/SkMate-IPTV-web-v$NAME.zip dist/SkMate-IPTV-tizen-v$NAME.wgt dist/SkMate-IPTV-tizen-wifi-v$NAME.wgt dist/uz.skmate.iptv_${NAME}_all.ipk)
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${FILES[@]}" --clobber
             gh release edit "$TAG" --notes-file dist/RELEASE_NOTES.md
