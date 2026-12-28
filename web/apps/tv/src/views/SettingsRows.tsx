@@ -7,7 +7,7 @@ import { bigDropAll } from "../state/fetchPlaylist";
 import { guideKv } from "../state/useGuide";
 import { clearJournal, entriesNow, lineOf } from "../state/journal";
 import { currentReport, sendReport } from "../state/report";
-import { fullOrder, moveTile, PLAYER_TILES, tilesHere } from "../state/playerTiles";
+import { fullOrder, moveTile, PLAYER_TILES, tileOff, tilesHere, toggleTile } from "../state/playerTiles";
 import { measureMemory, sizeLabel, type MemoryUse } from "../state/memory";
 import { ColorWindow } from "./ColorWindow";
 import type { ComponentChildren } from "preact";
@@ -547,7 +547,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   // A phone only (a TV, a remote and a mouse never vibrate): the light buzz under the finger (packages/ui haptics).
   const touchHere = typeof document !== "undefined" && document.documentElement.dataset.layout === "compact";
   const buttons = tilesHere(), tilesOff = (s.playerTilesOff ?? []).concat(s.multiview ? [] : ["tb-mv"]);
-  add({ key: "vp_tiles_edit", icon: "GRID", title: t("ptTitle"), find: t("ptDesc"), end: <span class="set-hex">{buttons.filter((x) => tilesOff.indexOf(x) < 0).length} / {buttons.length}</span>, editor: () => <TilesEditor s={s} set={set} close={close} /> });
+  add({ key: "vp_tiles_edit", icon: "GRID", title: t("ptTitle"), find: t("ptDesc"), end: <span class="set-hex">{buttons.filter((x) => !tileOff(tilesOff, x)).length} / {buttons.length}</span>, editor: () => <TilesEditor s={s} set={set} close={close} /> });
   add({ key: "app_memory", icon: "TRASH", title: t("memTitle"), find: t("memDesc"), editor: () => <MemoryEditor ask={c.ask} close={close} /> });
   add({ key: "app_journal", icon: "CODE", title: t("jrTitle"), find: t("jrDesc"), editor: () => <JournalEditor ask={c.ask} close={close} language={s.language} /> });
   add({ key: "app_haptics", icon: "MOTION", title: t("sa_settings_haptics"), find: t("sa_settings_haptics_desc"), end: sw(s.haptics), hidden: !touchHere,
@@ -674,9 +674,10 @@ function TilesEditor(p: { s: Settings; set: RowsCtx["set"]; close: () => void })
   useEffect(() => { setTimeout(() => focusFirst(document, `pt-${order[0]}`), 0); }, []);
 
   const toggle = (id: string) => {
-    const kept = (p.s.playerTilesOff ?? []).filter((x) => x !== id);
-    const show = off.includes(id);
-    p.set({ playerTilesOff: show ? kept : [...kept, id], ...(show && id === "tb-mv" ? { multiview: true } : {}) });
+    const show = tileOff(off, id);
+    // Several channels at once, off by their own switch, count as hidden here.
+    const next = toggleTile(p.s.playerTilesOff ?? [], id, show, here.filter((x) => x !== "tb-mv" || p.s.multiview));
+    p.set({ playerTilesOff: next, ...(show && id === "tb-mv" ? { multiview: true } : {}) });
   };
   /** One place up or down; false at an end. */
   const move = (id: string, d: -1 | 1): boolean => {
@@ -736,7 +737,7 @@ function TilesEditor(p: { s: Settings; set: RowsCtx["set"]; close: () => void })
       {order.map((id, i) => {
         const def = PLAYER_TILES.find((x) => x.id === id);
         if (!def) return null;
-        const hidden = off.includes(id);
+        const hidden = tileOff(off, id);
         const arrowProps = (d: -1 | 1) => ({
           onKeyDown: (e: KeyboardEvent) => {
             if (e.key !== "Enter" && e.keyCode !== 13) return;
