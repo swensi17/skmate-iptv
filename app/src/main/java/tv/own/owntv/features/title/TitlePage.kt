@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -53,6 +52,7 @@ import tv.own.owntv.features.shell.components.TvBoxMenuFill
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.TrailerPlayerScreen
 import tv.own.owntv.ui.components.trapAllFocusExit
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.theme.DevicePerf
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.MotionPrefs
@@ -141,7 +141,7 @@ private class BackKey(private val onBack: () -> Unit) {
 @Composable
 private fun TitleList(state: LazyListState, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) =
     CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
-        LazyColumn(Modifier.fillMaxSize(), state, content = content)
+        ListColumn(Modifier.fillMaxSize(), state, content = content)
     }
 
 /** At the top end of the page, [across] wide, and up with it as it scrolls. */
