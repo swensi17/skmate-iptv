@@ -431,14 +431,16 @@ fun AddSourceScreen(
     // What is wrong with what was typed, shown in red under the form; nothing for an empty field.
     val hasScheme = { url: String -> url.contains("://") }
     val errorScheme = stringResource(R.string.setup_error_address_scheme)
+    val errorForeign = stringResource(R.string.setup_error_foreign_link)
     val errorPortal = stringResource(R.string.setup_error_portal_address)
     val errorMac = stringResource(R.string.setup_error_mac, stringResource(R.string.setup_mac_invalid))
     val errors = when (kind) {
         SourceKind.XTREAM -> listOfNotNull(
-            errorScheme.takeIf { server.isNotBlank() && !hasScheme(PlaylistInput.typed(server)) },
+            errorForeign.takeIf { PlaylistInput.isForeign(server) }
+                ?: errorScheme.takeIf { server.isNotBlank() && !hasScheme(PlaylistInput.typed(server)) },
         )
         SourceKind.M3U -> listOfNotNull(
-            errorScheme.takeIf {
+            errorForeign.takeIf { PlaylistInput.isForeign(m3uUrl) } ?: errorScheme.takeIf {
                 m3uUrl.isNotBlank() && !m3uUrl.startsWith("/") && !hasScheme(PlaylistInput.typed(m3uUrl))
             },
         )
@@ -461,7 +463,7 @@ fun AddSourceScreen(
     }
     val connectivity: tv.own.owntv.core.network.ConnectivityObserver = koinInject()
     var check by remember { mutableStateOf<SourceCheck>(SourceCheck.Idle) }
-    LaunchedEffect(kind, m3uUrl, server, username, password, portalUrl, mac, checkReady) {
+    LaunchedEffect(kind, m3uUrl, server, username, password, portalUrl, mac, userAgent, checkReady) {
         check = SourceCheck.Idle
         if (!checkReady) return@LaunchedEffect
         kotlinx.coroutines.delay(CheckPauseMs)
@@ -612,6 +614,14 @@ fun AddSourceScreen(
         placeholder = if (full) kindName else ownName,
     )
 
+    // Asked when adding too: some servers let in only the player they know, and such a playlist failed its first
+    // download before there was a source to edit.
+    @Composable
+    fun agentField() = field(
+        stringResource(R.string.setup_user_agent_optional), userAgent, { userAgent = it },
+        placeholder = stringResource(R.string.setup_user_agent_example),
+    )
+
     // A link copied on the TV (or sent to it) goes into the field with one press: a remote has no Ctrl+V.
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
 
@@ -737,7 +747,10 @@ fun AddSourceScreen(
                 }
                 field(stringResource(R.string.setup_username), username, { username = it })
                 field(stringResource(if (editing) R.string.setup_password_keep else R.string.setup_password), password, { password = it }, password = true)
-                if (!full) nameField()
+                if (!full) {
+                    nameField()
+                    agentField()
+                }
             }
             SourceKind.M3U -> {
                 field(
@@ -746,7 +759,10 @@ fun AddSourceScreen(
                     about = stringResource(R.string.settings_help_playlist_url), trailing = checkMark,
                 )
                 pasteRow(m3uUrl) { m3uUrl = it }
-                if (!full) nameField()
+                if (!full) {
+                    nameField()
+                    agentField()
+                }
                 M3uContentRow(m3uContent, { m3uContent = it }, toSubmit) { title, text ->
                     help(title, text, changeKeys)
                 }
@@ -803,7 +819,7 @@ fun AddSourceScreen(
         if (full) {
 
         StageSettingsHeading(stringResource(R.string.settings_form_optional), null)
-        field(stringResource(R.string.setup_user_agent_optional), userAgent, { userAgent = it }, placeholder = stringResource(R.string.setup_user_agent_example))
+        agentField()
         field(stringResource(R.string.setup_referer_optional), referer, { referer = it }, placeholder = stringResource(R.string.setup_referer_example))
         val refreshTitle = stringResource(R.string.setup_auto_refresh)
         StageSettingRow(

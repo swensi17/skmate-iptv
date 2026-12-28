@@ -152,8 +152,8 @@ class M3uParser {
                         groupTitle = attrs.attr("group-title") ?: nextGroup,
                         tvgId = attrs.attr("tvg-id"),
                         tvgChno = attrs.attr("tvg-chno")?.toIntOrNull(),
-                        type = attrs.attr("type"),
-                        tvgType = attrs.attr("tvg-type"),
+                        type = attrs.attr("type")?.trim()?.lowercase(),
+                        tvgType = attrs.attr("tvg-type")?.trim()?.lowercase(),
                         // `tvg-rec="N"` alone (no catchup type) is N days of archive in the `shift` convention
                         // (?utc=…&lutc=…), as the players that set it read it; it used to mean no archive at all.
                         catchup = catchup ?: timeshiftDays?.let { "shift" }
@@ -328,7 +328,7 @@ class M3uParser {
      * Extracts every `key="value"` attribute from an EXTINF/EXTM3U line in one left-to-right scan
      * (the old per-key `indexOf` re-scanned the line ~10× per entry — the dominant parse cost on huge
      * playlists — and could also mis-match a key that is a suffix of another, e.g. `type` inside
-     * `tvg-type="…"`). Keys are matched exactly and case-sensitively, as before.
+     * `tvg-type="…"`). Keys come in lower case, whatever the list wrote.
      */
     private fun parseAttrs(line: String): Map<String, String> {
         var eq = line.indexOf("=\"")
@@ -342,7 +342,7 @@ class M3uParser {
                 val c = line[keyStart - 1]
                 if (c.isLetterOrDigit() || c == '-' || c == '_') keyStart-- else break
             }
-            if (keyStart < eq) map[line.substring(keyStart, eq)] = line.substring(eq + 2, valueEnd)
+            if (keyStart < eq) map[line.substring(keyStart, eq).lowercase()] = line.substring(eq + 2, valueEnd)
             eq = line.indexOf("=\"", valueEnd + 1)
         }
         return map

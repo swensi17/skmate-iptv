@@ -28,6 +28,9 @@ import androidx.compose.ui.unit.dp
  */
 private const val ZOOM_CROP_FACTOR = 1.2f
 
+/** 135%: cuts the bars some channels send inside their picture, as on the TV web apps and the computer. */
+private const val ZOOM_135_FACTOR = 1.35f
+
 @Composable
 fun Modifier.videoZoom(
     zoom: ZoomMode,
@@ -59,7 +62,7 @@ fun Modifier.videoZoom(
                 aspectRatio(aspect)
             }
         }
-        ZoomMode.FILL -> {
+        ZoomMode.FILL, ZoomMode.SCALE_135 -> {
             // TV-style "zoom/crop": take the letterboxed FIT box, then scale it up by a fixed factor so
             // it overflows the container on every side; the parent's clipToBounds() crops the excess.
             // Always visible, even when the video's native aspect already matches the container's (unlike
@@ -69,7 +72,8 @@ fun Modifier.videoZoom(
             val fitWidthDriven = aspect >= containerAspect
             val fitW = if (fitWidthDriven) cw.value else ch.value * aspect
             val fitH = if (fitWidthDriven) cw.value / aspect else ch.value
-            requiredWidth((fitW * ZOOM_CROP_FACTOR).dp).requiredHeight((fitH * ZOOM_CROP_FACTOR).dp)
+            val factor = if (zoom == ZoomMode.FILL) ZOOM_CROP_FACTOR else ZOOM_135_FACTOR
+            requiredWidth((fitW * factor).dp).requiredHeight((fitH * factor).dp)
         }
         else -> {
             // Target box aspect for the view; the surface stretches to fill it.

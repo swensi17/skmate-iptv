@@ -1,6 +1,8 @@
 package tv.own.owntv.features.movies
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -14,6 +16,7 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -33,6 +36,7 @@ import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveCategoryEntry
+import tv.own.owntv.features.live.edgeScrollSpec
 import tv.own.owntv.features.shell.TvBoxNav
 import tv.own.owntv.features.shell.components.VodHeader
 import tv.own.owntv.features.shell.components.VodPosterArt
@@ -45,6 +49,7 @@ import tv.own.owntv.ui.theme.mpx
 
 /** The groups of an M3U playlist: a picture from the group itself, its name and how many films it holds. */
 @Suppress("FunctionNaming", "LongParameterList")
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun VodFolders(
     page: FolderPage,
@@ -97,18 +102,20 @@ internal fun VodFolders(
                 .width(fx(HEADER_W)),
         )
         val tileW = (screenW - fx(EDGE_L) - fx(EDGE_R) - GAP.mpx * (PER_ROW - 1)) / PER_ROW
-        ListGrid(
-            state = grid,
-            columns = GridCells.Fixed(PER_ROW),
-            horizontalArrangement = Arrangement.spacedBy(GAP.mpx),
-            verticalArrangement = Arrangement.spacedBy(ROW_GAP.mpx),
-            contentPadding = PaddingValues(fx(EDGE_L), RING.mpx, fx(EDGE_R), ListFoot),
-            modifier = Modifier.padding(top = GRID_TOP.mpx).fillMaxSize(),
-        ) {
-            itemsIndexed(
-                page.tiles, key = { _, t -> t.item.key.toString() }, contentType = { _, _ -> "folder" },
-            ) { i, tile ->
-                FolderTile(tile, page, tileW, if (i == at) Modifier.focusRequester(tileFocus) else Modifier)
+        CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
+            ListGrid(
+                state = grid,
+                columns = GridCells.Fixed(PER_ROW),
+                horizontalArrangement = Arrangement.spacedBy(GAP.mpx),
+                verticalArrangement = Arrangement.spacedBy(ROW_GAP.mpx),
+                contentPadding = PaddingValues(fx(EDGE_L), RING.mpx, fx(EDGE_R), ListFoot),
+                modifier = Modifier.padding(top = GRID_TOP.mpx).fillMaxSize(),
+            ) {
+                itemsIndexed(
+                    page.tiles, key = { _, t -> t.item.key.toString() }, contentType = { _, _ -> "folder" },
+                ) { i, tile ->
+                    FolderTile(tile, page, tileW, if (i == at) Modifier.focusRequester(tileFocus) else Modifier)
+                }
             }
         }
     }

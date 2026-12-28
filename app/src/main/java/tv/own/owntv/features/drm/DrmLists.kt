@@ -56,10 +56,6 @@ internal class DrmLists(
     /** The category itself, never "all" in its place: it is about to be changed. */
     fun keyOf(category: String): LiveKey? = rails[category]?.key
 
-    /** The playlist's and the viewer's own categories, in their order. */
-    fun own(): List<String> =
-        rails.filterValues { it.key is LiveKey.Folder || it.key is LiveKey.Custom }.keys.toList()
-
     @OptIn(FlowPreview::class)
     suspend fun run(say: (String) -> Unit) {
         val outside = shell.map { it.playlists to it.loading }.distinctUntilChanged()

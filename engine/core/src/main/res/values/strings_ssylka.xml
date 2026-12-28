@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Under the address field: a link of another player's own kind was pasted. -->
+    <string name="setup_error_foreign_link">This link is not supported, an m3u address is needed</string>
+</resources>

@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import tv.own.owntv.core.customize.CustomizedCategory
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveViewModel
 
@@ -42,16 +43,20 @@ internal class DrmArrange(
     private suspend fun moveCategory(ask: DrmAsk.MoveCategory, key: LiveKey) {
         vm.enterCategoryMoveMode(key)
         val now = withTimeoutOrNull(READ_WITHIN_MS) { vm.categoryMoveState.filterNotNull().first() } ?: return
-        // The same list on both sides, or nothing is moved: two playlists can have categories of one name.
-        val own = lists.own()
-        if (own.size == now.rows.size && own.getOrNull(now.activeIndex) == ask.category) {
-            vm.moveCategory(now.activeIndex, placeFor(own, now.activeIndex, ask.before))
-            vm.commitCategoryMove()
-        } else {
+        val rows = now.rows.map { it.railKey() }
+        val before = ask.before?.let(lists::keyOf)
+        // The row it was put before may be gone by now: then everything stays where it was.
+        if (rows.getOrNull(now.activeIndex) != key || (ask.before != null && before !in rows)) {
             vm.cancelCategoryMove()
+            return
         }
+        vm.moveCategory(now.activeIndex, placeFor(rows, now.activeIndex, before))
+        vm.commitCategoryMove()
     }
 }
+
+private fun CustomizedCategory.railKey(): LiveKey? =
+    categoryId?.let { LiveKey.Folder(it) } ?: customId?.let { LiveKey.Custom(it) }
 
 /** Where the item at [from] stands once it is put before [before]; the end without one. */
 internal fun <T> placeFor(items: List<T>, from: Int, before: T?): Int {
