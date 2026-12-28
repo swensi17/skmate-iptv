@@ -98,8 +98,8 @@
     <string name="content_duration_minutes"><xliff:g id="minutes">%1$d</xliff:g> p</string>
     <string name="content_rating">★ <xliff:g id="rating">%1$.1f</xliff:g></string>
     <string name="content_metadata_separator">"  •  "</string>
-    <string name="content_season_episode"><xliff:g id="season">%1$d</xliff:g>. évad · <xliff:g id="episode">%2$d</xliff:g>. rész</string>
-    <string name="content_season_episode_title"><xliff:g id="season">%1$d</xliff:g>. évad · <xliff:g id="episode">%2$d</xliff:g>. rész <xliff:g id="title">%3$s</xliff:g></string>
+    <string name="content_season_episode"><xliff:g id="season">%1$d</xliff:g>. évad, <xliff:g id="episode">%2$d</xliff:g>. rész</string>
+    <string name="content_season_episode_title"><xliff:g id="season">%1$d</xliff:g>. évad, <xliff:g id="episode">%2$d</xliff:g>. rész <xliff:g id="title">%3$s</xliff:g></string>
     <string name="content_season"><xliff:g id="season">%1$d</xliff:g>. évad</string>
     <string name="content_no_epg">Nincs EPG</string>
     <string name="content_live_day_time_range"><xliff:g id="day">%1$s</xliff:g> <xliff:g id="start">%2$s</xliff:g> – <xliff:g id="stop">%3$s</xliff:g></string>

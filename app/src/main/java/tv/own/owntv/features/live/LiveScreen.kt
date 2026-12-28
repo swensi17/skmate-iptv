@@ -57,6 +57,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.layout.layout
@@ -929,7 +930,7 @@ fun LiveScreen(
         val pushed = if (tvBox) listPush else 0.dp
         val listWidth = (if (previewShown) listW else row - (listX - margin)) - listSqueeze - pushed
         val rowParts = rowPartsFor(listW - if (tvBox && categoriesOpen) sheetW else 0.dp)
-        SideEffect { guideInListPlace = !threeColumns && guideChannel != null }
+        SideEffect { guideInListPlace = !threeColumns && !categoriesOpen && guideChannel != null }
         tv.own.owntv.features.shell.MiniPlayerKeepsClear(tvBox && categoriesOpen, sheetW)
 
         if (separate) {
@@ -1424,7 +1425,10 @@ fun LiveScreen(
             val restedGuide = tv.own.owntv.ui.components.rememberRested(guideChannel)
             androidx.compose.runtime.CompositionLocalProvider(LocalWatchedArchive provides watchedArchive) {
             LiveGuideSideHost(
-                channel = restedGuide.takeIf { threeColumns && !inGuide && guideChannel != null } ?: guideChannel,
+                // Gone in the same frame the categories open: a frame later it stood in the channels' place.
+                channel = (restedGuide.takeIf { threeColumns && !inGuide && guideChannel != null } ?: guideChannel)
+                    .takeUnless { categoriesOpen },
+                beside = threeColumns,
                 scheduleFor = vm::scheduleFor,
                 archiveFor = vm::catchupProgrammes,
                 onWatch = { target ->
@@ -1472,6 +1476,8 @@ fun LiveScreen(
                         .padding(start = listX, top = 112.mpx, bottom = ListFoot)
                         .fillMaxHeight()
                         .width(listWidth)
+                        // It slides in from the picture's side: never over the picture.
+                        .clipToBounds()
                         .sduiZone("programme")
                 },
                 // What a programme is about lives in the pane beside, never twice under the line too.

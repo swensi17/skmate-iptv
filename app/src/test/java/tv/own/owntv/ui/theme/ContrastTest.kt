@@ -7,7 +7,6 @@ import org.junit.Test
 import tv.own.owntv.core.theme.AccentColor
 import tv.own.owntv.core.theme.ThemeMode
 import tv.own.owntv.core.theme.colours
-import tv.own.owntv.features.shell.components.PanelFocusFill
 import tv.own.owntv.ui.stage.LightFocusFill
 import tv.own.owntv.ui.stage.SheetFocusFill
 
@@ -36,9 +35,7 @@ class ContrastTest {
 
     @Test
     fun `the name of the channel on air reads on the lit row of the player's list`() = accents.forEach { accent ->
-        val bars = listOf(null, Color.Black).map { PanelFocusFill } +
-            grounds.map { DarkGround.shifted(PanelFocusFill, Color(it.ground)) }
-        bars.forEach { bar -> reads("playing", accent.liveColour().legibleOn(bar), bar, TEXT_CONTRAST) }
+        listOf(SheetFocusFill, Color(0xFFDDE0E4)).forEach { bar -> reads("playing", accent.liveColour().legibleOn(bar), bar, TEXT_CONTRAST) }
     }
 
     @Test

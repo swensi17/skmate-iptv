@@ -1242,6 +1242,14 @@ private fun ChannelLine(
     val type = channelRowType(programmeFirst, withProgramme = fit.programme && now != null)
     val nameStyle = stageText((type.name * fit.text).toInt(), type.nameWeight)
     val programmeStyle = stageText((type.programme * fit.text).toInt(), type.programmeWeight)
+    // On the light bar the line, the countdown and the mark of a missing logo take the light theme's ink.
+    val palette = tv.own.owntv.ui.theme.LocalStagePalette.current
+    val live = tv.own.owntv.ui.theme.liveAccent
+    val liveHere = if (focused) playingInk(c.focus) else live
+    androidx.compose.runtime.CompositionLocalProvider(
+        tv.own.owntv.ui.theme.LocalStagePalette provides if (focused) tv.own.owntv.ui.theme.StagePalette.Light else palette,
+        tv.own.owntv.ui.theme.LocalLiveAccent provides liveHere,
+    ) {
     // The archive as on the channels screen: the blue tag in the row's top-right corner, the name stopping short of it.
     androidx.compose.foundation.layout.Box(modifier.fillMaxWidth()) {
     Row(
@@ -1332,6 +1340,7 @@ private fun ChannelLine(
         )
     }
     }
+    }
 }
 
 /** The live colour as it reads on [ground]: the lit row's bar or the panel itself. */
@@ -1392,17 +1401,17 @@ internal fun tvBoxPanelColors(): TvBoxPanelColors =
     if (tv.own.owntv.ui.theme.LocalStagePalette.current.isLight) {
         TvBoxPanelColors(Color(0xF2EEF1F4), Color(0xFF16181D), Color(0xCC16181D), Color(0x8C16181D), Color(0xFFDDE0E4), Color(0xFF16181D), Color(0x1A000000))
     } else {
-        // Dark: the side menu's grey (TvBoxMenuFill), the focus bar a step lighter on it.
+        // Dark: the side menu's grey (TvBoxMenuFill), the focus the same light bar as in the channels list.
         TvBoxPanelColors(
             fill = tv.own.owntv.ui.theme.DarkGround.fill(Color(0xF2232629)),
             text = Color.White, soft = Color.White.copy(alpha = 0.8f), faint = Color.White.copy(alpha = 0.55f),
-            focus = tv.own.owntv.ui.theme.DarkGround.raised(PanelFocusFill), focusInk = Color.White,
+            focus = tv.own.owntv.ui.stage.SheetFocusFill, focusInk = PanelFocusInk,
             line = Color(0x1FFFFFFF),
         )
     }
 
-/** The player panel's focus bar in the dark theme. */
-internal val PanelFocusFill = Color(0xFF3A3F45)
+/** The words on the light bar of the focused row, in the dark theme. */
+private val PanelFocusInk = Color(0xFF121212)
 private const val SCHEDULE_SETTLE_MS = 250L
 private const val SIDE_GAP = 24
 private const val SIDE_REFOCUS_MS = 40L
