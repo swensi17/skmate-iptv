@@ -33,6 +33,13 @@ class SettingsSearchCoverageTest {
         source.substring(from, to)
     }
 
+    /** The functions the search block calls for one entry each (`designSearchEntry(…)`): their titles are found too. */
+    private val searchEntryHelpers: String by lazy {
+        Regex("""private fun (\w+SearchEntry)\(.*?\n\}""", RegexOption.DOT_MATCHES_ALL).findAll(source)
+            .filter { "${it.groupValues[1]}(" in searchBlock }
+            .joinToString("\n") { it.value }
+    }
+
     /**
      * Tabs deliberately absent from search. Backup and Local sync live under ⋯ More, not Settings, and
      * the code says so: a result that lands somewhere the row is not is worse than no result.
@@ -122,7 +129,8 @@ class SettingsSearchCoverageTest {
         assertTrue("could not read the root rows", rootRows.size > 20)
 
         fun normalize(res: String) = res.removePrefix("R.string.").removePrefix("settings_").removePrefix("quick_")
-        val present = Regex("""R\.string\.[a-z_0-9]+""").findAll(searchBlock).map { normalize(it.value) }.toSet()
+        val present = Regex("""R\.string\.[a-z_0-9]+""").findAll(searchBlock + searchEntryHelpers)
+            .map { normalize(it.value) }.toSet()
         assertEquals(
             "settings root rows with no search entry — they cannot be found by name",
             emptyList<String>(),
