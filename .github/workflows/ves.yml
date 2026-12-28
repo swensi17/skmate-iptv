@@ -1,8 +1,8 @@
 name: Ves
 on:
   push:
-    branches: [ proverka-25 ]
-concurrency: { group: ves-25, cancel-in-progress: true }
+    branches: [ proverka-25, proverka-26-tv ]
+concurrency: { group: "ves-${{ github.ref_name }}", cancel-in-progress: true }
 permissions:
   contents: read
   actions: read
