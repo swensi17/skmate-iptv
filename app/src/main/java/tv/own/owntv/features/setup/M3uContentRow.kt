@@ -1,6 +1,5 @@
 package tv.own.owntv.features.setup
 
-import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -27,18 +26,18 @@ internal fun M3uContentRow(
         icon = OwnTVIcon.GRID,
         title = title,
         desc = text,
-        value = SettingValue.Choice(stringResource(value.labelRes)),
+        value = SettingValue.Choice(value.label()),
         onClick = { onChange(all[(value.ordinal + 1) % all.size]) },
         modifier = modifier,
         help = help(title, text),
     )
 }
 
-@get:StringRes
-private val M3uContent.labelRes: Int
-    get() = when (this) {
-        M3uContent.AUTO -> R.string.settings_auto
-        M3uContent.LIVE -> R.string.setup_live_tv
-        M3uContent.MOVIES -> R.string.setup_movies
-        M3uContent.SERIES -> R.string.setup_series
-    }
+/** Films come with their series: the app tells one from the other itself. */
+@Composable
+private fun M3uContent.label(): String = when (this) {
+    M3uContent.AUTO -> stringResource(R.string.settings_auto)
+    M3uContent.LIVE -> stringResource(R.string.setup_live_tv)
+    M3uContent.MOVIES -> stringResource(R.string.setup_movies) + " + " + stringResource(R.string.setup_series)
+    M3uContent.SERIES -> stringResource(R.string.setup_series)
+}

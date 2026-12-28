@@ -369,6 +369,7 @@
 1	file-path	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	remote-backup-export
 1	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	serverUrl
 1	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	stalker
+1	json	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	url
 1	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	username
 1	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	xtream
 2	empty	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpProtocol.kt	\0
@@ -692,6 +693,7 @@
 1	log	core/src/main/java/tv/own/owntv/core/companion/PickedPlaylist.kt	The picked playlist was not kept
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PlaylistInput.kt	\0
 3	url	core/src/main/java/tv/own/owntv/core/companion/PlaylistInput.kt	://
+1	regex	core/src/main/java/tv/own/owntv/core/companion/PlaylistInput.kt	^(?:[a-z][a-z0-9_-]*::|\\[|(?!https?://)[a-z][a-z0-9+.-]*://)
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PlaylistInput.kt	^[A-Za-z0-9.-]+:\\d{1,5}(/.*)?$
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PlaylistInput.kt	http
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PlaylistInput.kt	http://$s
@@ -6114,7 +6116,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/sync/LocalPlaylistFile.kt	r
 1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	/movie/[^/]+/[^/]+/\\d+(\\.\\w+)?(\\?.*)?$
 1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	/series/[^/]+/[^/]+/\\d+(\\.\\w+)?(\\?.*)?$
-1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	[(\\[](19|20)\\d\\d[)\\]]
+1	regex	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	[(\\[/]\\s*(?:19|20)\\d\\d\\s*(?:[)\\],/]|$)
 1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	cinema
 1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	dizi
 1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	film
@@ -6122,8 +6124,11 @@
 1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	serial
 1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	series
 1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	tv show
+1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	tvshow
 1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	vod
-1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	мультфильм
+1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	кино
+1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	медиатек
+1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	мульт
 1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	сериал
 1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uContent.kt	фильм
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uReclassifiedLive.kt	M3U reclassified live prune sourceId=$sourceId removed=${stale.size} ms=${SystemClock.elapsedRealtime() - start}
@@ -6135,10 +6140,11 @@
 1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	${show.name.substringAfterLast(',').trim()}$KEY_SEPARATOR$group
 1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	${show.name}$KEY_SEPARATOR$group
 1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	${show.name}$KEY_SEPARATOR${show.group.orEmpty()}
+1	regex	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	(?:^|\\s)\\d{1,2}x\\d{2,3}(?:\\s|$)
 1	regex	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	(?i)\\b(\\d{1,2})x(\\d{1,3})\\b
 1	regex	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	(?i)\\bS(\\d{1,4})\\s*[.\\-_ ]?\\s*E(\\d{1,4})\\b
 1	regex	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	(?i)\\bSeason\\s*(\\d{1,4})\\s*[.,:\\-_ ]*\\s*(?:Episode|Ep\\.?)\\s*(\\d{1,4})\\b
-1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	(\\d{1,3})\\s*[-–]?\\s*(?:й\\s*)?сезон[\\s.,:\\-–]*(\\d{1,4})\\s*[-–]?\\s*(?:я\\s*)?серия
+1	regex	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	(\\d{1,3})\\s*[-–]?\\s*(?:й\\s*)?сезон[\\s.,:\\-–]*(\\d{1,4})\\s*[-–]?\\s*(?:я\\s*)?сери[яи]
 1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	/
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	M3U categories flush sourceId=${s.id} rows=${pendingCategories.size} ms=${SystemClock.elapsedRealtime() - start}
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	M3U channel flush sourceId=${s.id} rows=${channels.size} dbInserted=${upsert.inserted}
@@ -6163,10 +6169,12 @@
 2	log	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	ms=${SystemClock.elapsedRealtime() - start}
 1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	series
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	totalShows=$seriesProcessed ms=${SystemClock.elapsedRealtime() - start}
-1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	сезон\\s*(\\d{1,3})[\\s.,:\\-–]*серия\\s*(\\d{1,4})
+1	regex	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	сезон\\s*(\\d{1,3})[\\s.,:\\-–]*сери[яи]\\s*(\\d{1,4})
 1	sql	core/src/main/java/tv/own/owntv/core/sync/M3uVodResort.kt	%.$it%
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uVodResort.kt	M3uVodResort
+1	log	core/src/main/java/tv/own/owntv/core/sync/M3uVodResort.kt	films and series were not split
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uVodResort.kt	m3uVodResort check failed
+1	log	core/src/main/java/tv/own/owntv/core/sync/M3uVodResort.kt	m3uVodResort sourceId=${source.id} — episodes among the films, re-syncing
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uVodResort.kt	m3uVodResort sourceId=${source.id} — video files in Live TV, re-syncing
 2	empty	core/src/main/java/tv/own/owntv/core/sync/StalkerSyncer.kt	\0
 1	log	core/src/main/java/tv/own/owntv/core/sync/StalkerSyncer.kt	$label backfill cat=${row.categoryRemoteId} page=$p

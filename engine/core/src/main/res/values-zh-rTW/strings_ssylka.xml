@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_error_foreign_link">不支援此連結，需要 m3u 網址</string>
+</resources>

@@ -768,6 +768,7 @@ fun MoviesScreen(
                     showChevron = false, modifier = Modifier.padding(start = fx(84), top = 52.mpx).width(fx(860)),
                 )
                 LiveCategories(
+                    section = tv.own.owntv.core.model.MediaType.MOVIE,
                     searchQuery = vm.categoryQuery.collectAsStateWithLifecycle().value,
                     onSearchQueryChange = vm::setCategoryQuery,
                     entries = categoryEntries,
@@ -940,6 +941,7 @@ fun MoviesScreen(
             val sheetW = if (panelShares != null && cinematic) screenW * (cinematicSheetPct / 100f) else fx(450)
             tv.own.owntv.features.shell.MiniPlayerKeepsClear(true, sheetW + fx(24))
             LiveCategories(
+                section = tv.own.owntv.core.model.MediaType.MOVIE,
                 searchQuery = vm.categoryQuery.collectAsStateWithLifecycle().value,
                 onSearchQueryChange = vm::setCategoryQuery,
                 entries = categoryEntries,

@@ -1202,7 +1202,10 @@ class LiveViewModel(
     fun hideCategory(key: LiveKey) {
         railItems.value.beside(key)?.takeIf { _selected.value == key }?.let(::select)
         viewModelScope.launch {
-            categoryEditor.hide(currentProfileId() ?: return@launch, MediaType.LIVE, key)
+            val pid = currentProfileId() ?: return@launch
+            // Every playlist's group of the name: the next one of them would take the place of the first.
+            val all = (key as? LiveKey.Folder)?.let { f -> folderIds(f.id).map { LiveKey.Folder(it) } } ?: listOf(key)
+            all.forEach { categoryEditor.hide(pid, MediaType.LIVE, it) }
         }
     }
 

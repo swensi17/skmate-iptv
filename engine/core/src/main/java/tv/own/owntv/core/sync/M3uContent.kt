@@ -2,6 +2,7 @@ package tv.own.owntv.core.sync
 
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.parser.M3uEntry
 
 /**
@@ -12,15 +13,25 @@ enum class M3uContent(val live: Boolean, val movies: Boolean, val series: Boolea
     /** Every entry goes where its tag, its file, its address or its group says. */
     AUTO(true, true, true),
     LIVE(true, false, false),
-    MOVIES(false, true, false),
+
+    /** Films and series: an episode by its tag, its address or its name, the rest are films. */
+    MOVIES(false, true, true),
     SERIES(false, false, true),
     ;
 
     companion object {
         /** A mix no choice makes (a backup from elsewhere) reads as [AUTO]. */
-        fun of(source: SourceEntity?): M3uContent = entries.firstOrNull {
-            source != null && it.live == source.syncLive && it.movies == source.syncMovies && it.series == source.syncSeries
-        } ?: AUTO
+        fun of(source: SourceEntity?): M3uContent = when {
+            source == null -> AUTO
+            filmsOnly(source) -> MOVIES
+            else -> entries.firstOrNull {
+                it.live == source.syncLive && it.movies == source.syncMovies && it.series == source.syncSeries
+            } ?: AUTO
+        }
+
+        /** [MOVIES] as it was kept up to 2.9.25, when it put the episodes among the films too. */
+        fun filmsOnly(source: SourceEntity): Boolean =
+            source.type == SourceType.M3U && !source.syncLive && source.syncMovies && !source.syncSeries
     }
 }
 
@@ -33,15 +44,20 @@ internal class M3uSorter(private val content: M3uContent) {
 
     fun kindOf(e: M3uEntry): MediaType = when (content) {
         M3uContent.LIVE -> MediaType.LIVE
-        M3uContent.MOVIES -> MediaType.MOVIE
+        M3uContent.MOVIES -> if (e.isSeries || isEpisode(e)) MediaType.SERIES else MediaType.MOVIE
         M3uContent.SERIES -> MediaType.SERIES
         M3uContent.AUTO -> if (e.isVod) filed(e) else streamed(e)
     }
 
-    /** Tagged as a film or a series, or a single video file. A tag wins over everything else. */
+    private fun isEpisode(e: M3uEntry): Boolean = XTREAM_SERIES in e.streamUrl || M3uSyncer.namesEpisode(e.name)
+
+    /**
+     * Tagged as a film or a series, or a single video file. A film's tag loses only to a group of series and a name
+     * with an episode together: whole libraries come with one tag for everything.
+     */
     private fun filed(e: M3uEntry): MediaType {
         val untagged = e.type == null && e.tvgType == null
-        val episode = untagged && (XTREAM_SERIES in e.streamUrl || M3uSyncer.namesEpisode(e.name))
+        val episode = isEpisode(e) && (untagged || groupOf(e.groupTitle).series)
         return if (e.isSeries || episode) MediaType.SERIES else MediaType.MOVIE
     }
 
@@ -55,7 +71,7 @@ internal class M3uSorter(private val content: M3uContent) {
         val episode = (group.films || group.series) && M3uSyncer.namesEpisode(e.name)
         return when {
             XTREAM_SERIES in e.streamUrl || episode -> MediaType.SERIES
-            XTREAM_MOVIE in e.streamUrl || (group.films && YEAR in e.name) -> MediaType.MOVIE
+            XTREAM_MOVIE in e.streamUrl || ((group.films || group.series) && YEAR in e.name) -> MediaType.MOVIE
             else -> MediaType.LIVE
         }
     }
@@ -74,8 +90,10 @@ internal class M3uSorter(private val content: M3uContent) {
         /** `http://host/movie/user/password/123.m3u8` and its series twin, the way a panel hands them out. */
         val XTREAM_MOVIE = Regex("""/movie/[^/]+/[^/]+/\d+(\.\w+)?(\?.*)?$""")
         val XTREAM_SERIES = Regex("""/series/[^/]+/[^/]+/\d+(\.\w+)?(\?.*)?$""")
-        val YEAR = Regex("""[(\[](19|20)\d\d[)\]]""")
-        val FILM_WORDS = listOf("фильм", "мультфильм", "movie", "film", "vod", "cinema")
-        val SERIES_WORDS = listOf("сериал", "series", "serial", "dizi", "tv show")
+
+        // The same words and the same year as in the TV web app (packages/core, m3u/kind.ts).
+        val YEAR = Regex("""[(\[/]\s*(?:19|20)\d\d\s*(?:[)\],/]|$)""")
+        val FILM_WORDS = listOf("фильм", "кино", "мульт", "медиатек", "movie", "film", "vod", "cinema")
+        val SERIES_WORDS = listOf("сериал", "series", "serial", "dizi", "tv show", "tvshow")
     }
 }

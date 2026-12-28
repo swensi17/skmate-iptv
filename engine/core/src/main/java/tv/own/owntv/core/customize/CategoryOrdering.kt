@@ -6,6 +6,7 @@ import tv.own.owntv.core.database.dao.CategoryDao
 import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.entity.CategoryEntity
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.live.mergeFoldersByName
 import tv.own.owntv.core.model.MediaType
 
 /**
@@ -39,12 +40,14 @@ data class CategoryMove(
     val rows: List<CustomizedCategory>,
     val activeIndex: Int,
     val targetKey: String,
+    /** A row standing for the same-named groups of several playlists: its key to the keys of all of them. */
+    val together: Map<String, List<String>> = emptyMap(),
 ) {
     /** Displayed names, in the order the move has them now. */
     val items: List<String> get() = rows.map { it.displayName }
 
     /** Stable keys, in the order the move has them now — what [CustomizationStore.setCategoryOrder] takes. */
-    val keys: List<String> get() = rows.map { it.key }
+    val keys: List<String> get() = rows.flatMap { together[it.key] ?: listOf(it.key) }
 
     /** The same move one step [kind]-ward, or null when it would run off the end. */
     fun moved(kind: MoveKind): CategoryMove? {
@@ -58,6 +61,21 @@ data class CategoryMove(
             val index = rows.indexOfFirst { it.key == targetKey }
             if (index < 0) return null
             return CategoryMove(rows, index, targetKey)
+        }
+
+        /**
+         * [begin] on a rail that shows the same-named groups of several playlists as one: a row a name, and the
+         * groups behind it move together. Moved by itself, one of them left the others where they were, and the
+         * rail went on showing the name at their place.
+         */
+        fun beginMerged(rows: List<CustomizedCategory>, targetKey: String): CategoryMove? {
+            val byId = rows.filter { it.categoryId != null }.associateBy { it.categoryId }
+            val groups = mergeFoldersByName(byId.values.map { it.categoryId!! to it.displayName })
+            val together = groups.values.filter { it.size > 1 }
+                .map { ids -> ids.map { byId.getValue(it).key } }.associateBy { it.first() }
+            val behind = together.values.flatMap { it.drop(1) }.toSet()
+            val target = together.entries.firstOrNull { targetKey in it.value }?.key ?: targetKey
+            return begin(rows.filter { it.key !in behind }, target)?.copy(together = together)
         }
     }
 }
@@ -91,7 +109,7 @@ class CategoryRailEditor(
         alphaRest: Boolean,
     ): List<CustomizedCategory> = categoryDao.observe(sourceIds, type).first().railCategories(
         customize.observe(profileId, type).first(),
-        kids = profileDao.getById(profileId)?.isKids == true,
+        kids = AdultCategoryClassifier.hidesAdult(profileDao.getById(profileId)?.isKids == true),
         alphaRest = alphaRest,
     )
 
@@ -106,10 +124,12 @@ class CategoryRailEditor(
         type: MediaType,
         alphaRest: Boolean,
         key: LiveKey,
-    ): CategoryMove? = CategoryMove.begin(
-        rows(profileId, sourceIds, type, alphaRest),
-        customizationKey(key) ?: return null,
-    )
+    ): CategoryMove? {
+        val target = customizationKey(key) ?: return null
+        val rows = rows(profileId, sourceIds, type, alphaRest)
+        // Only Live TV shows the same-named groups of several playlists as one.
+        return if (type == MediaType.LIVE) CategoryMove.beginMerged(rows, target) else CategoryMove.begin(rows, target)
+    }
 
     /** Moves a category one step and stores the result — the phone's menu. */
     suspend fun move(
