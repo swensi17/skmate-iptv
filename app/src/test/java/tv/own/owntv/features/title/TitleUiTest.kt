@@ -74,5 +74,8 @@ class TitleUiTest {
         assertEquals(1f, Shade.Wide.at(0.9f, 1f), 0.001f)
         assertTrue(Shade.Wide.at(0.9f, 0.2f) < 0.3f)
         assertTrue(Shade.Tall.at(0.1f, 0.2f) < 0.2f)
+        // The clock's corner is covered in the light theme, the middle of the picture is as it was.
+        assertTrue(Shade.WideLight.at(0.8f, 0.1f) > 0.85f)
+        assertEquals(Shade.Wide.at(0.8f, 0.5f), Shade.WideLight.at(0.8f, 0.5f), 0.001f)
     }
 }
