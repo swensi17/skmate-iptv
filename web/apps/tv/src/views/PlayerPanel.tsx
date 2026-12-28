@@ -132,6 +132,8 @@ export function PlayerPanel(p: {
   preview: boolean;
   /** Settings › switch by itself: off, resting on a channel never counts down. */
   dwell?: boolean;
+  /** Settings › Recently watched: in that list the channel the cursor rests on plays, whatever [dwell] says. */
+  recentPreview?: boolean;
   /** The picture is opening a channel: a spinner in its window. */
   loading: boolean;
   /** OK on a channel: it plays and the panel closes. */
@@ -290,13 +292,14 @@ export function PlayerPanel(p: {
   // The same number as on the channels screen (the place in the whole playlist), or the place in this list when that is chosen.
   const numberOf = channelNumbers(p.catalog);
   const perGroup = loadSettings().numberPerGroup === true;
-  const dwell = useDwell(focused?.id ?? null, !history && p.preview && p.dwell === true && listActive && !!focused && focused.id !== p.playing.id,
+  const follows = (p.recentPreview === true && (history || catKey === "~recent")) || (!history && p.preview && p.dwell === true);
+  const dwell = useDwell(focused?.id ?? null, follows && listActive && !!focused && focused.id !== p.playing.id,
     CHANNEL_QUIET_MS, () => { if (focused) p.onPreview(focused, list); });
   // Not opened by resting: the channel under the cursor is woken for the OK to come.
   useEffect(() => {
-    if (focused && listActive && !(p.preview && p.dwell === true) && focused.id !== p.playing.id) streamWarmer.soon(focused.url, focused.headers, WARM_REST_MS);
+    if (focused && listActive && !follows && focused.id !== p.playing.id) streamWarmer.soon(focused.url, focused.headers, WARM_REST_MS);
     return () => streamWarmer.forget();
-  }, [focused?.id, listActive]);
+  }, [focused?.id, listActive, follows]);
 
   // ---- Under the picture (2.5.3): the focused channel once it rests (120 ms), its programme with its poster and story.
   const [head, setHead] = useState<Channel | null>(p.playing);

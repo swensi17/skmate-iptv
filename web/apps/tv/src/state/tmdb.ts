@@ -26,6 +26,8 @@ export interface ProgrammeArt {
   year: number | null;
   overview: string | null;
   type: ArtKind;
+  /** A wide still of it, for a card that lies on its side; null when TMDB has none. */
+  stillUrl?: string | null;
 }
 
 /** The settings the lookup reads (Settings: metadata on, own key, language; the posters switch). */
@@ -41,6 +43,8 @@ export const IMAGE_BASE = "https://image.tmdb.org/t/p";
 const POSTER_SIZE = "w185";
 /** The whole-screen look (Android w780): w500 still fills the 86 % high viewer of a 1080p TV, at a third of the bytes. */
 const LARGE_SIZE = "w500";
+/** The recently watched cards are 184 wide. */
+const STILL_SIZE = "w300";
 export const largePosterUrl = (a: ProgrammeArt): string => a.posterUrl.replace(`/${POSTER_SIZE}/`, `/${LARGE_SIZE}/`);
 
 /* ---------- ProgrammeTitle.parse: a guide title made searchable ---------- */
@@ -121,7 +125,7 @@ export function titleScore(query: string, localized: string, original: string | 
 const EXACT_SCORE = 0.99;
 const HINTED_SCORE = 0.74;
 
-export interface Result { id: number; type: ArtKind; title: string; original: string | null; year: number | null; overview: string | null; poster: string | null; popularity: number; animation: boolean }
+export interface Result { id: number; type: ArtKind; title: string; original: string | null; year: number | null; overview: string | null; poster: string | null; still?: string | null; popularity: number; animation: boolean }
 
 /** TmdbProvider.parseResults: a search answer as candidates (adult ones are never taken). */
 export function parseResults(type: ArtKind, body: unknown): Result[] {
@@ -140,6 +144,7 @@ export function parseResults(type: ArtKind, body: unknown): Result[] {
       popularity: typeof o.popularity === "number" ? o.popularity : 0,
       // TMDB's genre 16 is Animation: a cartoon or an animated series.
       animation: Array.isArray(o.genre_ids) && (o.genre_ids as unknown[]).includes(16),
+      ...(str("backdrop_path") ? { still: str("backdrop_path") } : {}),
     });
   }
   return out;
@@ -159,7 +164,8 @@ export function bestMatch(q: ProgrammeTitle, lists: readonly Result[][]): Progra
   }
   if (!best) return null;
   const r = best.r;
-  return { posterUrl: `${IMAGE_BASE}/${POSTER_SIZE}${r.poster}`, title: r.title, year: r.year, overview: r.overview, type: r.type };
+  return { posterUrl: `${IMAGE_BASE}/${POSTER_SIZE}${r.poster}`, title: r.title, year: r.year, overview: r.overview, type: r.type,
+    ...(r.still ? { stillUrl: `${IMAGE_BASE}/${STILL_SIZE}${r.still}` } : {}) };
 }
 
 /* ---------- The key, the allowance, the lookup ---------- */
@@ -219,6 +225,26 @@ const CACHE_SIZE = 300;
 const cache = new Map<string, ProgrammeArt | null>();
 /** Calls in flight, so two screens asking for one title ask TMDB once. */
 const pending = new Map<string, Promise<ProgrammeArt | null | undefined>>();
+
+/** The still (else the poster) of what is titled [title], once its picture is here; null meanwhile and for what is no film. */
+export function useProgrammeStill(title: string | null, s: ArtSettings): string | null {
+  const [got, setGot] = useState<{ title: string | null; url: string | null }>({ title: null, url: null });
+  const lang = langFor(s), on = s.metadataOn && s.programmePosters;
+  useEffect(() => {
+    if (!title || !on) return;
+    let live = true;
+    const id = setTimeout(() => {
+      if (Date.now() < downUntil) return;
+      void lookupArt(title, s).then(async (art) => {
+        if (!live || !art) return;
+        const url = (art.stillUrl ? await loadPoster(art.stillUrl) : null) ?? await loadPoster(art.posterUrl);
+        if (live && url) setGot({ title, url });
+      });
+    }, peekArt(title, s) ? 0 : ART_SETTLE_MS);
+    return () => { live = false; clearTimeout(id); };
+  }, [title, lang, on, s.tmdbKey]);
+  return on && got.title === title ? got.url : null;
+}
 
 const keyOf = (lang: string, q: ProgrammeTitle) => `${lang}|${q.kind ?? ""}|${q.title.toLowerCase()}`;
 const uiLanguage = () => (typeof document !== "undefined" && document.documentElement.lang) || "en";
