@@ -397,6 +397,11 @@ fun LiveScreen(
                 androidx.compose.runtime.snapshotFlow(read).first { it }
             }
             withFrameNanos { }
+            // Rows read meanwhile may have moved the one asked for off the screen.
+            if (effectiveListState.layoutInfo.visibleItemsInfo.none { it.index == i }) {
+                runCatching { effectiveListState.scrollToItem(i) }
+                withFrameNanos { }
+            }
             runCatching { rowFocus(i).requestFocus() }
             stepTarget = null
         }
@@ -1416,6 +1421,9 @@ fun LiveScreen(
                                     },
                                     onLongClick = { contextChannel = channel; contextChannelId = channel.id },
                                 )
+                            } else {
+                                // Not read yet: it takes a row's room, or a jump to the end slid back to the rows read.
+                                Spacer(Modifier.fillMaxWidth().height(shownRowH ?: baseRow))
                             }
                         }
                     }
