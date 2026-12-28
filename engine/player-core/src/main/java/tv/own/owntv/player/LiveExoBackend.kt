@@ -61,6 +61,9 @@ internal class LiveExoBackend(
         /** [network]: the server or the connection failed, which libVLC would meet as well; otherwise the stream or the decoder. */
         fun onExoError(why: String, network: Boolean)
         fun onExoEnded()
+
+        /** The player moved to another place by itself: a server that cannot send from the middle began again. */
+        fun onExoMoved(fromMs: Long, toMs: Long)
     }
 
     /** What the watchdog reads each second, as libVLC's counters are read on the other path. */
@@ -130,11 +133,18 @@ internal class LiveExoBackend(
         override fun onTracksChanged(tracks: Tracks) = listener.onExoTracks()
         override fun onVideoSizeChanged(videoSize: VideoSize) = listener.onExoTracks()
 
+        override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
+            if (reason == Player.DISCONTINUITY_REASON_INTERNAL) listener.onExoMoved(oldPosition.positionMs, newPosition.positionMs)
+        }
+
         override fun onPlayerError(error: PlaybackException) {
             val p = player ?: return
+            val behind = error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW
             when {
+                // An archive paused past its window: its edge is another moment, so it is opened again at its own.
+                behind && archive -> listener.onExoError("behind the archive's window", network = true)
                 // A live window that moved on while the box caught up: back to the live edge, not an error.
-                error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW -> {
+                behind -> {
                     LiveDiagnosticsLog.event("system player: behind the live window, back to the edge")
                     p.seekToDefaultPosition(); p.prepare()
                 }
@@ -170,6 +180,7 @@ internal class LiveExoBackend(
      */
     /** Where the next prepare starts, not at the live edge: 0 for an archive, the last place for a finished video. */
     private var startAtMs: Long? = null
+    private var archive = false
 
     fun open(
         url: String,
@@ -186,6 +197,7 @@ internal class LiveExoBackend(
     ) {
         this.url = url
         this.startAtMs = startAtMs
+        archive = startAtMs == 0L
         this.mime = mimeHint
         triedHls = mimeHint == MimeTypes.APPLICATION_M3U8
         decoderName = null

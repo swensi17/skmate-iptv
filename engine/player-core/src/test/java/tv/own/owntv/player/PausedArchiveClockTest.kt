@@ -27,6 +27,11 @@ class PausedArchiveClockTest {
         assertFalse(clock.startedOver(from = 1_500_000L, to = 1_499_000L))
     }
 
+    @Test fun `a step back in the middle of the recording is no start over`() {
+        pauseFor(300_000L)
+        assertFalse(clock.startedOver(from = 1_500_000L, to = 1_200_000L))
+    }
+
     @Test fun `a clock that begins anew without a pause is left alone`() {
         clock.onPlay()
         assertFalse(clock.startedOver(from = 1_500_000L, to = 0L))

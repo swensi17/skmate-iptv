@@ -143,9 +143,12 @@ class LiveTimeshift(
      * The provider's archive on screen stopped arriving: open it again at the moment it showed. Its address starts
      * where the rewind began, so opening that again threw the viewer back to there. A second stop at the same moment
      * with a picture in between ([played]) is a hole in the recording: the archive goes on past it.
+     * One already on its way there, or where the viewer has just wound to, is left to arrive.
      * False when no rewind into a provider's archive is on screen.
      */
     fun resume(ch: ChannelEntity, played: Boolean): Boolean {
+        val coming = loadJob?.isActive == true && rewoundId == ch.id && _offsetSec.value != null
+        if (coming && ch.catchup) return true
         val base = archiveBaseWall
         if (base == null || _offsetSec.value == null || !ch.catchup) return resumeFailed(ch)
         val watching = base + playback.positionMs
