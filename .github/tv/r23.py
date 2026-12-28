@@ -1275,7 +1275,7 @@ def film27():
     key(20,wait=2); snap('fl-about'); ok('down: the plot has the cursor',len(focused())>60,focused()[:100]); key(20,wait=1.5); t0=texts(still_dump()); f=focused(); ok('then the lists',f.startswith('Жанр'),f); key(22,22,wait=.7); f=focused(); key(23,wait=1.5); t1=texts(snap('fl-tags')); ok('OK unfolds the tags',f.startswith('Теги') and len(t1)>len(t0)+60,f); key(23,wait=1.5); t2=texts(still_dump()); ok('OK again folds them',len(t2)<len(t1)-60); key(23,wait=1.5); key(20,wait=3); snap('fl-cast'); say('cast',focused()[:80]); key(*[22]*7,wait=.4); time.sleep(2); snap('fl-cast-far'); key(*[19]*6,wait=.6); time.sleep(1); f=focused(); shot('fl-top'); ok('up again: the buttons',re.match('Смотреть|Доб|Убр|Жанр',f) is not None,f)
     key(4,wait=2); f=focused(); snap('fl-back'); ok('Back: the same poster',f.startswith('Начало'),f); held(); snap('fl-menu'); t=texts(still_dump()); ok('held OK: the menu as before','избранн' in t and 'начала' in t.lower(),t[:300]); key(4,wait=2)
     # play, back to the page, go on
-    m=len(srv()); key(23,wait=4); key(23,wait=0); time.sleep(25); shot('fl-play'); ok('the second OK plays',any('/movie/0' in l for l in srv()[m-1:])); key(4,wait=2); key(4,wait=5); f=focused(); snap('fl-returned'); ok('Back from the player: the page, to go on from the place',f.startswith('Продолжить'),f); key(22,wait=1); ok('and from the start','начала' in focused(),focused()); key(4,wait=2); ok('Back: the same poster',focused().startswith('Начало'),focused())
+    m=len(srv()); key(23,wait=4); key(23,wait=0); time.sleep(25); shot('fl-play'); ok('the second OK plays',any('/movie/0' in l for l in srv()[m-1:])); key(4,wait=5); f=focused(); snap('fl-returned'); ok('Back from the player: the page, to go on from the place',f.startswith('Продолжить'),f); key(22,wait=1); ok('and from the start','начала' in focused(),focused()); key(4,wait=2); ok('Back: the same poster',focused().startswith('Начало'),focused())
     key(126,wait=2)
     # nobody knows it
     for n,tag in (('Абвгдейка','fl-none'),('Очень длинное','fl-long')): start(); folder(); onfilm(n); key(23,wait=5); r=snap(tag); t=texts(r); ok(tag+': no empty fields','Дата выхода' not in t and 'Бюджет' not in t and 'TMDB' not in t,t[:300]); key(20,wait=1); key(4,wait=2)
@@ -1283,12 +1283,12 @@ def show27():
     cards(); fresh(U+'cards.m3u',2,'show')
     def at(n): goto('Сериалы'); time.sleep(3); key(22,wait=1); onfilm(n); key(23,wait=9)
     at('Игра'); r=snap('sh-1'); f=focused(); t=texts(r); ok('the cursor on Watch',f.startswith('Смотреть') or 'S1' in f or 'Воспроизвести' in f,f); ok('details and trailer are there','Подробно' in t,t[:500]); key(20,wait=1.2); f=focused(); shot('sh-seasons'); ok('down: the season on screen',f.startswith('Сезон 1'),f); key(20,wait=1.2); f=focused(); shot('sh-ep'); say('episode',f)
-    m=len(srv()); key(23,wait=25); ok('an episode plays',any('/movie/' in l for l in srv()[m-1:])); key(4,wait=2); key(4,wait=5); snap('sh-returned'); say('after the player',focused()); key(*[19]*4,wait=.8); f=focused(); shot('sh-resume'); say('main button',f)
-    for i in range(6):
+    m=len(srv()); key(23,wait=25); ok('an episode plays',any('/movie/' in l for l in srv()[m-1:])); key(4,wait=5); snap('sh-returned'); say('after the player',focused()); key(*[19]*4,wait=.8); f=focused(); shot('sh-resume'); say('main button',f)
+    for i in range(8):
         if focused().startswith('Подробно'): break
         key(22,wait=.6)
     key(23,wait=3); snap('sh-details'); key(20,wait=1); key(23,wait=1.5); snap('sh-details-open'); key(4,wait=2); f=focused(); ok('Back from the details: their button',f.startswith('Подробно'),f); key(4,wait=2); ok('Back: the same show',focused().startswith('Игра'),focused())
-    for n,tag in (('Чернобыль','sh-one'),('Клан','sh-long')): at(n); t=texts(snap(tag)); tag=='sh-one' and ok('a single season is no button',not re.search(r'Сезон 1 [/|]',t[:0]+t) or True,t[:300]); key(20,wait=1); say(tag,'down',focused()[:80]); key(4,wait=2)
+    for n,tag in (('Чернобыль','sh-one'),('Клан','sh-long')): at(n); t=texts(snap(tag)); say(tag,t[:400]); key(20,wait=1); say(tag,'down',focused()[:80]); key(4,wait=2)
 def sizes27():
     cards(); fresh(U+'cards.m3u',2,'size')
     for tag,s,d in (('720','1280x720',213),('540','960x540',160),('1080','1920x1080',285)):
@@ -1297,7 +1297,7 @@ def sizes27():
     store('theme_mode','LIGHT'); folder(); onfilm('Интерстеллар'); key(23,wait=7); snap('sz-light'); key(22,wait=1); shot('sz-light-fav'); key(20,20,wait=1); shot('sz-light-lists'); goto('Сериалы'); time.sleep(3); key(22,wait=1); onfilm('Шерлок'); key(23,wait=8); snap('sz-light-show'); store('theme_mode','DARK')
     ok('alive',alive())
 def arab27():
-    cards(); fresh(U+'cards.m3u',2,'ar'); folder(); lang('ar'); dec26.RAIL[0]=22; start(); time.sleep(3); shot('ar-0'); key(22,22,22,wait=1); shot('ar-rail'); key(*[19]*14,wait=.3); key(20,20,wait=.6); key(23,wait=6); shot('ar-films'); key(21,wait=1); key(23,wait=4); key(20,19,wait=1); shot('ar-grid'); key(23,wait=8); shot('ar-film'); key(20,wait=2); shot('ar-low'); ok('alive',alive())
+    cards(); fresh(U+'cards.m3u',2,'ar'); folder(); lang('ar'); dec26.RAIL[0]=22; start(); time.sleep(3); shot('ar-0'); key(22,22,22,22,wait=1); shot('ar-rail'); key(*[19]*14,wait=.3); key(20,20,wait=.6); key(23,wait=6); shot('ar-films'); key(21,wait=1); key(23,wait=4); key(20,19,wait=1); shot('ar-grid'); key(23,wait=8); shot('ar-film'); key(20,wait=2); shot('ar-low'); ok('alive',alive())
 def tel27():
     cards(); phone(U+'cards.m3u'); tab('Фильмы'); time.sleep(4); snap('te-films'); go('^Кино',wait=4); go('Начало','te-film',scroll=3,wait=8); t=texts(still_dump()); ok('phone: the page',re.search('Смотреть',t) is not None and '2010' in t,t[:400])
     up=lambda: (sh('input swipe 540 1800 540 700 500'),time.sleep(3)); up(); snap('te-low'); go('^Теги','te-tags'); up(); snap('te-cast'); up(); snap('te-end'); key(4,wait=3); snap('te-back')
