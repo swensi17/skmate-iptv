@@ -956,10 +956,10 @@ def pls26():
                 key(d,wait=.4)
         say('no line',name,focused()); return False
     for name,l in (('Плейлист Б','Б'),('Плейлист А','А'),('Все плейлисты','АБ')):
-        x=line(name); key(23,wait=4); f=focused(); t=texts(snap('pls-open-'+l)); ok(f'{name}: its channels are there at once','Здесь нет каналов' not in t,t[:200]); ok(f'{name}: opened, the cursor stays on it',x and f.startswith(name),f[:100]); ok(f'{name}: groups of its own',('Только Б' in t)==('Б' in l),t[:400])
-        key(23,wait=2); t=texts(snap('pls-fold-'+l)); ok(f'{name}: folded','Новости' not in t and 'Спорт' not in t,t[:300]); key(23,wait=2); key(22,wait=3); onrow(); key(*[19]*20,wait=.05); key(20,wait=1); b=seen(18); ok(f'{name}: its channels',only(b,l),len(b),sorted(b)[:3]); key(*[19]*20,wait=.05); key(21,wait=3)
+        start(); onrow(); key(21,wait=3); x=line(name); key(23,wait=4); f=focused(); t=texts(snap('pls-open-'+l)); ok(f'{name}: its channels are there at once','Здесь нет каналов' not in t,t[:200]); ok(f'{name}: opened, the cursor stays on it',x and f.startswith(name),f[:100]); ok(f'{name}: groups of its own',('Только Б' in t)==('Б' in l),t[:400])
+        key(23,wait=2); t=texts(snap('pls-fold-'+l)); ok(f'{name}: folded','Новости' not in t and 'Спорт' not in t,t[:300]); key(23,wait=2); key(22,wait=3); onrow(); key(*[19]*20,wait=.05); key(20,wait=1); b=seen(18); ok(f'{name}: its channels',only(b,l),len(b),sorted(b)[:3])
     # a group both of them have, carried down (5778)
-    long('default_source_id',-1); start(); key(20,19); key(21,wait=3); line('Новости'); held1(); snap('pls-move-menu')
+    long('default_source_id',-1); start(); onrow(); key(21,wait=3); line('Новости'); held1(); snap('pls-move-menu')
     for i in range(8):
         if focused().startswith('Переместить'): break
         key(20,wait=.5)
