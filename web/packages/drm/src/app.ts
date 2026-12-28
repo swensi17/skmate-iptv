@@ -231,6 +231,15 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
       case "menu": show1(menuPage(ctx)); return;
       case "playlists": ctx.open(playlistsPage(ctx)); return;
       case "settings": ctx.open(settingsPage(ctx)); return;
+      // It was a line of the settings alone, and people looked for it on the remote (#5764).
+      case "mini": {
+        const on = prefs.get().picture !== "window";
+        prefs.set({ picture: on ? "window" : "full" });
+        ctx.restyle();
+        show1(channelsPage(ctx, homeOf(ctx, p.category, p.id).key));
+        say(`${words.mini}: ${on ? words.on : words.off}`);
+        return;
+      }
       case "audio": case "subs": ctx.open(tracksPage(ctx, a)); return;
       default:
     }

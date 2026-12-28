@@ -3,11 +3,11 @@ import type { KeyName } from "./keys";
 /** What a key can do. The words for each are in strings (the same names). */
 export type Action =
   | "none" | "list" | "all" | "chMenu" | "guide" | "search" | "categories" | "programme" | "records" | "menu" | "info" | "favorites" | "recents" | "playlists" | "settings"
-  | "lastChannel" | "addFav" | "pause" | "restart" | "aspect" | "audio" | "subs" | "back1" | "ahead1" | "chNext" | "chPrev";
+  | "lastChannel" | "addFav" | "pause" | "restart" | "aspect" | "audio" | "subs" | "mini" | "back1" | "ahead1" | "chNext" | "chPrev";
 
 export const ACTIONS: readonly Action[] = [
   "none", "list", "all", "favorites", "recents", "categories", "programme", "records", "guide", "search", "info", "chMenu", "menu", "playlists", "settings",
-  "lastChannel", "addFav", "pause", "restart", "aspect", "audio", "subs", "back1", "ahead1", "chNext", "chPrev",
+  "lastChannel", "addFav", "pause", "restart", "aspect", "audio", "subs", "mini", "back1", "ahead1", "chNext", "chPrev",
 ];
 
 /** "okHold": OK kept down. */
