@@ -68,7 +68,7 @@ import tv.own.owntv.ui.theme.StageColors
 
 /** How the page stands in a window of this size: a poster beside the words, or all in one column under the picture. */
 @Immutable
-private class PageShape(val wide: Boolean, val poster: Dp, val top: Dp, val picture: Dp, val least: Dp)
+private class PageShape(val wide: Boolean, val poster: Dp, val top: Dp, val picture: Dp, val least: Dp, val tablet: Boolean = false)
 
 private fun shapeFor(width: Dp, height: Dp, picture: Boolean): PageShape {
     if (width < WideFrom) {
@@ -78,7 +78,7 @@ private fun shapeFor(width: Dp, height: Dp, picture: Boolean): PageShape {
     val across = min(width * 0.73f, height * 0.95f * PICTURE_RATIO)
     return PageShape(
         wide = true, poster = min(260.dp, min(width * 0.21f, height * 0.62f * POSTER_RATIO)),
-        top = height * 0.06f, across, least = if (picture) across / PICTURE_RATIO * 0.86f else 0.dp,
+        top = height * 0.06f, across, least = if (picture) across / PICTURE_RATIO * 0.86f else 0.dp, tablet = height >= TabletFrom,
     )
 }
 
@@ -116,7 +116,7 @@ internal fun VodPage(
             MobileList(Modifier.fillMaxSize(), list, PaddingValues(bottom = 24.dp)) {
                 item(key = "head") { if (shape.wide) WideHead(ui, actions, seasons, shape) else TallHead(ui, actions, seasons, shape) }
                 more()
-                details(ui)
+                details(ui, factsAbove = shape.tablet)
             }
         }
     }
@@ -148,6 +148,7 @@ private fun WideHead(ui: TitleUi, actions: TitleActions?, seasons: String?, shap
             Origin(ui)
             Name(ui.title, if (shape.poster < 180.dp) TALL_NAME else WIDE_NAME)
             Words(ui, seasons, Modifier.padding(top = 10.dp))
+            if (shape.tablet) Facts(ui.facts)
             actions?.let { PlayButtons(it, Modifier.padding(top = 18.dp), whole = false) }
         }
     }
@@ -207,13 +208,15 @@ private fun PlayButtons(actions: TitleActions, modifier: Modifier, whole: Boolea
     }
 }
 
-private fun LazyListScope.details(ui: TitleUi) {
-    if (!ui.hasDetails) return
-    item(key = "about") {
+/** [factsAbove]: the dates and the money stand beside the poster already. */
+private fun LazyListScope.details(ui: TitleUi, factsAbove: Boolean) {
+    val facts = if (factsAbove) emptyList() else ui.facts
+    val said = !ui.plot.isNullOrBlank() || facts.isNotEmpty() || ui.lists.isNotEmpty()
+    if (said) item(key = "about") {
         Column(Modifier.fillMaxWidth().padding(start = Edge, end = Edge, top = 20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(R.string.title_details), style = MobileType.Title, color = StageColors.Text)
             ui.plot?.takeIf { it.isNotBlank() }?.let { MobileText(it, MobileType.Body, StageColors.Body, Modifier.fillMaxWidth()) }
-            Facts(ui.facts)
+            Facts(facts)
             Lists(ui.lists)
         }
     }
@@ -275,6 +278,7 @@ private fun Cast(cast: List<CastMember>) {
 
 private val Edge = 16.dp
 private val WideFrom = 600.dp
+private val TabletFrom = 520.dp
 private const val POSTER_RATIO = 2f / 3f
 private const val PICTURE_RATIO = 16f / 9f
 private const val TALL_NAME = 24
