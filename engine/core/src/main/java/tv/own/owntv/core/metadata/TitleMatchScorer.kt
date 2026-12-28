@@ -35,7 +35,8 @@ object TitleMatchScorer {
         return hits.filter { it.year == year && !isCyrillic(it.title) && !isCyrillic(it.originalTitle.orEmpty()) }.maxByOrNull { it.popularity }
     }
 
-    private fun isCyrillic(text: String): Boolean = CYRILLIC.containsMatchIn(text)
+    /** By the letters themselves: a script class in a Regex is refused by Android and stops the app. */
+    private fun isCyrillic(text: String): Boolean = text.any { it in CYRILLIC }
 
     private fun titleSimilarity(query: String, candidate: String): Double {
         val title = fold(candidate)
@@ -64,7 +65,7 @@ object TitleMatchScorer {
         return intersection / (left.size + right.size - intersection)
     }
 
-    private val CYRILLIC = Regex("""\p{IsCyrillic}""")
+    private val CYRILLIC = '\u0400'..'\u04FF'
     private val WORD_SPLIT = Regex("""\s+""")
     private val NOT_A_WORD = Regex("""[^\p{L}\p{M}\p{N}]+""")
 }
