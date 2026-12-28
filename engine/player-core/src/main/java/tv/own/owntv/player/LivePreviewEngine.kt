@@ -842,7 +842,7 @@ class LivePreviewEngine(
                 // Filling the buffer after a move to this player is the start, not the provider's stall.
                 if (hasPlayed && bufferedOnce && _stalledSinceMs.value == null && !pictureComesBack) {
                     _stalledSinceMs.value = SystemClock.elapsedRealtime()
-                    noteStall()
+                    noteStall(playingFor())
                 }
                 _buffering.value = true
                 _audioOnlyMedia.value = false
@@ -1013,9 +1013,12 @@ class LivePreviewEngine(
 
     private val stalledUrls = HashSet<String>()
 
-    private fun noteStall() {
+    private fun playingFor(): Long = SystemClock.elapsedRealtime() - playedAt
+
+    /** [playedMs]: see [StallMeter.onStall]. */
+    private fun noteStall(playedMs: Long? = null) {
         currentUrl?.let { stalledUrls += it; warmer.blame(it); readyChannel.blame(it); if (!fromStart) startBuffer.onStall(it) }
-        stalls.onStall()
+        stalls.onStall(playedMs)
         _networkLevel.value = stalls.level()
     }
 
@@ -1028,7 +1031,7 @@ class LivePreviewEngine(
                 if (e.buffering > bufferedPercent || !_buffering.value) progressAt = SystemClock.elapsedRealtime()
                 bufferedPercent = e.buffering
                 // The first picture can come before the buffer is full: filling it then is the start, not a stall.
-                if (hasPlayed && bufferedOnce && _stalledSinceMs.value == null) { _stalledSinceMs.value = SystemClock.elapsedRealtime(); noteStall() }
+                if (hasPlayed && bufferedOnce && _stalledSinceMs.value == null) { _stalledSinceMs.value = SystemClock.elapsedRealtime(); noteStall(playingFor()) }
                 _buffering.value = true
                 // Loading is shown by its own spinner; "sound only" is a verdict on a stream that plays.
                 _audioOnlyMedia.value = false
