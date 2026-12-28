@@ -136,7 +136,7 @@
 :root[data-layout="compact"] .film-all { width: 100%; margin-top: 2px; font-size: 15px; }
 :root[data-layout="compact"] .film-h { margin-bottom: 4px; font-size: var(--fs-title); }
 :root[data-layout="compact"] .film-read { margin: 0 0 20px; padding: 0; border-radius: 0; }
-:root[data-layout="compact"] .film-plot { max-width: 68ch; font-size: 16px; line-height: 1.5; }
+:root[data-layout="compact"] .film-plot { max-width: none; font-size: 16px; line-height: 1.5; }
 :root[data-layout="compact"] .film-plot + .film-cells { margin-top: 18px; }
 :root[data-layout="compact"] .film-cells > div { margin: 0 28px 12px 0; }
 :root[data-layout="compact"] .film-cells dt, :root[data-layout="compact"] .film-cells dd { margin: 0; font-size: 15px; line-height: 1.45; }
