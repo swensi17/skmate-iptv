@@ -44,6 +44,7 @@ import androidx.core.view.WindowCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import tv.own.owntv.R
+import tv.own.owntv.features.mobile.MobileWindowNotices
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.MotionPrefs
@@ -167,7 +168,10 @@ internal fun MobileRisingWindow(title: String, onGone: () -> Unit, widest: Dp = 
                 isAppearanceLightStatusBars = light
             }
         }
-        Rising(motion, title, onGone, widest) { content(motion::leave) }
+        Box(Modifier.fillMaxSize()) {
+            Rising(motion, title, onGone, widest) { content(motion::leave) }
+            MobileWindowNotices(Modifier.align(Alignment.TopCenter))
+        }
     }
 }
 

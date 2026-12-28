@@ -30,12 +30,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -145,14 +147,42 @@ private class NoticeMotion(private val scope: CoroutineScope) {
 }
 
 /**
+ * The windows opened over the app, the last one on top. A message is shown in that one only: in the app's own window it
+ * would lie under the page, and its way back would never be seen.
+ */
+internal object NoticeWindows {
+    private val open = mutableStateListOf<Any>()
+    val top: Any? get() = open.lastOrNull()
+
+    fun opened(window: Any) {
+        open += window
+    }
+
+    fun closed(window: Any) {
+        open -= window
+    }
+}
+
+/** [MobileNotices] of a window over the app, for as long as it is there. */
+@Composable
+internal fun MobileWindowNotices(modifier: Modifier = Modifier) {
+    val window = remember { Any() }
+    DisposableEffect(window) {
+        NoticeWindows.opened(window)
+        onDispose { NoticeWindows.closed(window) }
+    }
+    MobileNotices(modifier, window)
+}
+
+/**
  * The app's short messages, the same ones the TV shows at its top: a sheet that comes down from the top edge, waits
- * and goes back up by itself or under a finger.
+ * and goes back up by itself or under a finger. [window] is the one it is drawn in, null for the app's own.
  */
 @Composable
-internal fun MobileNotices(modifier: Modifier = Modifier) {
+internal fun MobileNotices(modifier: Modifier = Modifier, window: Any? = null) {
     val scope = rememberCoroutineScope()
     val motion = remember(scope) { NoticeMotion(scope) }
-    val waiting = TvNotices.items.filter { it.kind != FAILURE }
+    val waiting = if (NoticeWindows.top === window) TvNotices.items.filter { it.kind != FAILURE } else emptyList()
     val next = waiting.firstOrNull()
     var notice by remember { mutableStateOf<TvNotices.Notice?>(null) }
     LaunchedEffect(next?.id) {

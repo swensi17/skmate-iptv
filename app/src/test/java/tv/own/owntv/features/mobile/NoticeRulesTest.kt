@@ -4,6 +4,7 @@ import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.features.mobile.kit.sliderShare
@@ -49,5 +50,20 @@ class NoticeRulesTest {
         assertEquals(0.75f, sliderShare(25f, 100, rtl = true), 0f)
         assertEquals(1f, sliderShare(500f, 100, rtl = false), 0f)
         assertEquals(0f, sliderShare(5f, 0, rtl = false), 0f)
+    }
+
+    @Test
+    fun `a message is shown in the window on top`() {
+        val page = Any()
+        val over = Any()
+        assertEquals(null, NoticeWindows.top)
+        NoticeWindows.opened(page)
+        NoticeWindows.opened(over)
+        assertSame(over, NoticeWindows.top)
+        // The lower one may be put away first.
+        NoticeWindows.closed(page)
+        assertSame(over, NoticeWindows.top)
+        NoticeWindows.closed(over)
+        assertEquals(null, NoticeWindows.top)
     }
 }
