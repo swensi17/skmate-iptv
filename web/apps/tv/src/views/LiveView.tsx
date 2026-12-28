@@ -989,7 +989,7 @@ export function LiveView(p: Props) {
     if (box && el) box.scrollLeft = Math.max(0, el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2);
   }, [compact, group, groupItems.length]);
   const chooseChip = (key: string) => { if (key !== group) { memory.channel = preview?.id ?? null; setGroup(key); } };
-  const playing = (p.settings.preview || manual) && !p.paused ? preview?.id ?? null : null;
+  const playing = (p.settings.preview || manualAll) && !p.paused ? preview?.id ?? null : null;
   const empty = shown.length === 0;
   // Back from the player with the picture going on: the list stands at once beside it.
   const [over] = useState(() => !!preview && canTake(preview.url));
@@ -1079,7 +1079,7 @@ export function LiveView(p: Props) {
             onUpcoming={(c, prog) => p.onUpcoming?.(c, prog, shown)} />
         ) : null}
         {sidePane ? (
-          <PreviewPane channel={p.paused ? null : preview} left={p.left ?? null} onLeftAt={(at) => { leftAt.current = at; }} away={away} pinned={manual} settings={p.settings}
+          <PreviewPane channel={p.paused ? null : preview} left={p.left ?? null} onLeftAt={(at) => { leftAt.current = at; }} away={away} pinned={manualAll} settings={p.settings}
             number={preview ? (perGroup || group === FAV ? (perGroup ? shown : favs).findIndex((c) => c.id === preview.id) + 1 || undefined : numbers.get(preview.id)) : undefined}
             onBack={cardLeave}
             onProgramme={(c, prog) => p.onUpcoming?.(c, prog, shown)} prog={guideActive ? lineProg : null} progOf={guideCh ?? preview}
