@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { buildBackup, parseBackup, restoreBackup } from "./backup";
 import { newKey } from "./pairCrypto";
 import { copyLink, openCopy, sealCopy, TooBig } from "./phoneCopy";
 import type { RelayCode } from "./phoneRelay";
@@ -24,4 +25,17 @@ it("one too large is said so", async () => {
 it("the key and the secret stay behind the #, which no server gets", () => {
   const c = code();
   for (const way of ["save", "load"] as const) expect(copyLink(c, way).split("#")[0]).not.toMatch(new RegExp(`${c.key}|s/=|s%2F`));
+});
+
+it("everything set up comes back after the app was removed: profiles, playlists, favourites, history, settings (#5552, #5566, #5568)", async () => {
+  const store = (m: Map<string, string>) => ({ get length() { return m.size; }, key: (i: number) => [...m.keys()][i] ?? null, getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v); }, removeItem: (k: string) => { m.delete(k); } });
+  const mine: Array<[string, string]> = ["profiles.v1", "playlists.v1", "playlists.v1@p2", "settings.v1", "settings.v1@p2", "favorites.v1", "history.v1", "channelOrder.v1", "channelEdits.v1", "liveCategories.v1", "reminders.v1", "progress.v1", "vodFavorites.v1", "itemPrefs.v1", "engineFor.v1", "archiveResume.v1"]
+    .map((k) => [`skmate.${k}`, JSON.stringify({ k, name: "Первый канал", list: Array.from({ length: 300 }, (_, i) => `канал ${i} ${k}`) })]);
+  const old = new Map([...mine, ["skmate.cache.1", "#EXTM3U"], ["skmate.ota.v1", "{}"]]);
+  const c = code();
+  const file = await openCopy(c, await sealCopy(c, JSON.stringify(buildBackup(store(old)), null, 1)));
+  const anew = new Map([["skmate.settings.v1", "{}"], ["skmate.ota.v1", "this one's"]]);
+  expect(restoreBackup(parseBackup(file!)!, store(anew))).toBe(mine.length);
+  for (const [k, v] of mine) expect(anew.get(k)).toBe(v);
+  expect(anew.get("skmate.ota.v1")).toBe("this one's");
 });
