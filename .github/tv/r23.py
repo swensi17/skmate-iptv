@@ -1329,10 +1329,11 @@ def names_(r,top):
         b=box(n)
         if b[1]>=top and re.search(NAMES+'|^(Телегид|История|Мини)',label(n).strip('|')): out.append((b[1]//60,b[0],label(n).strip('|')[:24]))
     return out
-def where():
+def where(r=None):
     # what the cursor is on: the search field has no words of its own, so its place names it
     for i in range(3):
-        r=dump(); f=[] if r is None else [n for n in r.iter('node') if n.get('focused')=='true']
+        if r is None or i: r=dump()
+        f=[] if r is None else [n for n in r.iter('node') if n.get('focused')=='true']
         if f: break
         time.sleep(2)
     if not f: return '?'
@@ -1346,7 +1347,7 @@ def order27():
         # the row hides by itself: opened anew for each look
         out=[]
         for n in steps:
-            full(); key(23,wait=1.5); key(*[22]*n,wait=.25); r=shot(f'order-{tag}-{n}'); out.append(where()); say(tag,n,'cursor',out[-1],'cards',names_(r,900))
+            full(); time.sleep(6); key(23,wait=.7); key(*[22]*n,wait=.15); r=dump(); out.append(where(r)); sh('input keyevent 22; input keyevent 21'); shot(f'order-{tag}-{n}'); say(tag,n,'cursor',out[-1],'cards',names_(r,900))
         return out
     a=row('usual'); ok('the usual row begins with the guide','Телегид' in a[0],a[0]); ok('the history is next','История' in a[1],a[1])
     store('player_tiles','RECENTS,GUIDE,-HISTORY'); b=row('recents')
@@ -1377,6 +1378,40 @@ def up27():
             key(19,wait=1.2); s.append(where())
         snap(f'up-{tag}-cats-tools'); say(tag,'from the categories',s); ok(tag+': up from the first category leads to the buttons','КНОПКИ' in s[-1],s[-1])
     walk('plain',False); walk('loop',True); ok('alive',alive()); journal('up27')
+def logo27():
+    # the viewer's own logos: a folder matched by names, one picked by hand, one gone, one broken, the usual one back
+    D='/sdcard/Logos'; sh(f'rm -rf {D}; mkdir -p {D}'); fresh(U+'pl.m3u'); sh(f'pm grant {P} android.permission.READ_EXTERNAL_STORAGE')
+    def pic(name,c):
+        im=np.zeros((300,500,3),np.uint8); im[:]=c; cv2.imwrite('lg.png',im); adb('push','lg.png','/sdcard/lg.png'); sh(f'mv /sdcard/lg.png "{D}/{name}"')
+    pic('Первый канал 1.png',(0,0,255)); pic('россия 1 2.png',(0,200,0)); pic('Матч ТВ 3.PNG',(255,0,0)); pic('Другой.png',(0,255,255)); sh(f'echo text > "{D}/ТНТ4 4.png"')
+    for i in range(30): pic(f'Разное {i}.png',(200,100+i,50))
+    def rows():
+        # the colours of the first four logos in the list
+        im=cv2.imdecode(np.frombuffer(adb('exec-out','screencap -p',out=True),np.uint8),1); r=dump(); out=[]
+        for k in (1,2,3,4):
+            ns=[n for n in ([] if r is None else r.iter('node')) if re.search(rf'(Первый канал|Россия 1 HD|Матч ТВ|ТНТ4 HD) {k}[|]?$',label(n)) and box(n)[0]<900]
+            if not ns or im is None: out.append('?'); continue
+            b=box(ns[0]); y=(b[1]+b[3])//2; c=im[y-6:y+6,100:190].reshape(-1,3); m=np.median(c,0).astype(int); out.append('red' if m[2]>200 and m[1]<90 else 'green' if m[1]>150 and m[2]<90 and m[0]<90 else 'blue' if m[0]>200 and m[1]<90 else 'yellow' if m[1]>200 and m[2]>200 and m[0]<90 else str(list(m)))
+        return out
+    start(); a=rows(); snap('lg-none'); say('before',a)
+    # the folder by the remote, through the settings
+    goto(SET); key(*[19]*15,wait=.3); r=to('^Внешний вид|^Оформление|^Вид','^Папка логотипов'); snap('lg-row'); say('row',focused()[:200]); ok('the folder is in the settings',r)
+    if r: key(23,wait=4); snap('lg-browse'); say('browser',focused()[:200]); key(4,wait=2); key(4,wait=2)
+    store('channel_logo_folder',D); start(); time.sleep(4); b=rows(); snap('lg-folder'); ok('the folder\'s logos by names',b[:3]==['red','green','blue'],b); ok('a broken one: the usual logo',b[3]==a[3],b[3],a[3])
+    def ways():
+        start(); key(20,wait=2); say('on',where()); key(82,wait=2.5); r=to('^Логотип канала'); key(23,wait=2.5); return r
+    ok('the menu has the logo',ways()); r=snap('lg-ways'); t=texts(r); ok('all the ways are there',all(w in t for w in ('Из файла','Из папки','Из телегида','По ссылке')),t[-400:]); say('first',focused()[:80])
+    to('^Из папки'); key(23,wait=4); r=snap('lg-pick'); t=texts(r); f=focused(); ok('the like one is first','Первый канал 1' in f,f); ok('the others after it','Разное' in t and 'Все логотипы' in t,t[-500:])
+    for i in range(40):
+        if 'Другой' in focused(): break
+        key(20,wait=.4)
+    key(23,wait=4); c=rows(); snap('lg-set'); ok('the picked one is on the channel',c[0]=='yellow' and c[1]=='green',c)
+    sh(f'mv {D} /sdcard/Gone'); start(); time.sleep(4); d=rows(); snap('lg-gone'); ok('the folder is gone: the picked one stays, the others are usual',d[0]=='yellow' and d[1]==a[1],d)
+    sh(f'mv /sdcard/Gone {D}'); start(); time.sleep(4); e=rows(); ok('the folder is back',e[:3]==['yellow','green','blue'],e)
+    ways(); to('^По ссылке'); key(23,wait=3); snap('lg-link'); key(4,wait=1.5); snap('lg-link-back'); key(4,wait=1.5); say('after',where())
+    ways(); to('^Из файла'); key(23,wait=5); snap('lg-file'); say('on top',sh('dumpsys activity activities | grep -E "mResumedActivity|ResumedActivity"')[:200]); key(4,wait=2)
+    ways(); r=to('^Вернуть обычный'); ok('the usual one can be taken back',r); key(23,wait=4); g=rows(); snap('lg-usual'); ok('without the own one: the folder\'s again',g[0]=='red',g)
+    ok('alive',alive()); journal('logo27')
 def pauza27():
     # a recording paused for long goes on from its place, though the server dropped it and sends only from the start (5886)
     fresh(U+'pl.m3u'); bring(); seamless(); calm(); store('live_keys','LEFT=REWIND,RIGHT=FORWARD'); u=lambda x: int(re.search(r'utc=(\d+)',x)[1])
