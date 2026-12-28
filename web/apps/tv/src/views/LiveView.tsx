@@ -400,6 +400,9 @@ export function LiveView(p: Props) {
   // The viewer's own order inside a group or the favourites (channel menu › Move); each save draws the list anew.
   const [order, setOrder] = useState(loadChannelOrder);
   const [orderRev, setOrderRev] = useState(0);
+  // Favourites that moved to a new address take their places along: the order saved for them is read again.
+  const orderFavs = useRef(p.favorites);
+  if (orderFavs.current !== p.favorites) { orderFavs.current = p.favorites; setOrder(loadChannelOrder()); }
   const [moving, setMoving] = useState<Channel | null>(null);
   const favs = useMemo(() => orderChannels(p.channels.filter((c) => isFavorite(p.favorites, c)), order[FAV]), [p.channels, p.favorites, order]);
   const perGroup = p.settings.numberPerGroup === true;

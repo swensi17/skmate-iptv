@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Channel } from "@skmate/core";
-import { mergeOrder, orderChannels } from "./channelOrder";
+import { followOrder, mergeOrder, orderChannels } from "./channelOrder";
+import { favKey, migrateFavorites } from "./favorites";
 
 const ch = (n: string): Channel => ({ id: n, name: n, url: `http://x/${n}`, group: "g" } as Channel);
 
@@ -26,6 +27,18 @@ describe("channel order", () => {
     const saved = ["http://x/c?token=1", "http://x/a?token=1"];
     expect(orderChannels(now, saved).map((c) => c.name)).toEqual(["c", "a", "b"]);
     expect(mergeOrder(saved, now.map((c) => c.url))).toEqual(now.map((c) => c.url));
+  });
+
+  it("goes with the favourites to their new addresses", () => {
+    const before = [ch("a"), ch("b"), ch("c")];
+    const now = before.map((c) => ({ ...c, url: `http://x/new-${c.name}` }));
+    const moved = new Map<string, string>();
+    const favs = migrateFavorites(new Set(before.map(favKey)), now, moved);
+    expect(favs?.size).toBe(3);
+    const order = followOrder(["http://x/c", "http://other/z", "http://x/a", "http://x/b"], moved);
+    expect(order).toEqual(["http://x/new-c", "http://other/z", "http://x/new-a", "http://x/new-b"]);
+    expect(orderChannels(now, order).map((c) => c.name)).toEqual(["c", "a", "b"]);
+    expect(followOrder(order, moved)).toBe(order);
   });
 
   it("does not guess when only the query tells the channels apart", () => {
