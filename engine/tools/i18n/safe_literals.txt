@@ -3394,7 +3394,6 @@
 1	regex	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	телемагазин|реклам|малахов|(?:euro)?news|(?:euro)?sport|weather)\\p{L}*|
 5	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleMatchScorer.kt	\0
 1	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleMatchScorer.kt	[^\\p{L}\\p{M}\\p{N}]+
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/TitleMatchScorer.kt	\\p{IsCyrillic}
 1	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleMatchScorer.kt	\\s+
 12	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	\0
 1	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	(?:EN|ENG|FR|FRA|DE|GER|ES|ESP|PT|BR|IT|ITA|NL|PL|TR|AR|RU|RUS|UA|UK|US|USA|GR|RO|BG|HU|CZ|SK|SE|NO|DK|FI|
