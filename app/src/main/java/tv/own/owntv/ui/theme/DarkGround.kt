@@ -13,9 +13,6 @@ object DarkGround {
     /** [grey], a page or panel fill of the dark theme, in the theme in use, keeping its opacity. */
     fun fill(grey: Color): Color = shifted(grey, colour)
 
-    /** The same for a [grey] that must stay above the page, the focus bar: on black it is left as it is. */
-    fun raised(grey: Color): Color = if (colour == Color.Black) grey else fill(grey)
-
     /** On a coloured [ground] a grey keeps its step from the page's own; on black everything is black. */
     internal fun shifted(grey: Color, ground: Color?): Color = when (ground) {
         null -> grey

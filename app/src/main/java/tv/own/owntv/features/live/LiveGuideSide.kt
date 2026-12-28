@@ -473,6 +473,8 @@ internal fun LiveGuideSideHost(
     onRightEdge: (() -> Unit)? = null,
     /** A column that stands beside the list: Back belongs to it only while it has the focus. */
     stay: Boolean = false,
+    /** Stands between the channels and the picture: it comes up in place, a slide would run over the picture. */
+    beside: Boolean = false,
     onLine: (tv.own.owntv.core.parser.XtEpgEntry?) -> Unit = {},
     onMenu: ((ChannelEntity) -> Unit)? = null,
 ) {
@@ -481,12 +483,23 @@ internal fun LiveGuideSideHost(
     // The channel stays drawn while the panel slides out, after the caller has let it go.
     var shown by remember { mutableStateOf(channel) }
     if (channel != null) shown = channel
+    // A column that leaves has already lost its place to the wider list and picture: it goes at once.
+    var column by remember { mutableStateOf(beside) }
+    if (channel != null) column = beside
+    val fadeIn = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(fade))
     androidx.compose.animation.AnimatedVisibility(
         visible = channel != null,
-        enter = androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(slide)) { it / GUIDE_SLIDE_PART } +
-            androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(fade)),
-        exit = androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(slide)) { it / GUIDE_SLIDE_PART } +
-            androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(fade)),
+        enter = if (column) {
+            fadeIn
+        } else {
+            androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(slide)) { it / GUIDE_SLIDE_PART } + fadeIn
+        },
+        exit = if (column) {
+            androidx.compose.animation.ExitTransition.None
+        } else {
+            androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(slide)) { it / GUIDE_SLIDE_PART } +
+                androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(fade))
+        },
         modifier = modifier,
     ) {
         val ch = shown ?: return@AnimatedVisibility
