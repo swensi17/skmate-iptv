@@ -37,6 +37,7 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.tv.material3.Text
 import kotlinx.coroutines.launch
 import tv.own.owntv.R
+import tv.own.owntv.core.content.EpisodeOrder
 import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.PlaybackProgressEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
@@ -113,14 +114,16 @@ internal fun MobileSeriesPage(show: SeriesEntity, playback: MobilePlayback, onBa
     val ui = rememberTitleUi(info, show.backdropUrl, meta, series = true, BACKDROP)
     val favourite = show.id in favourites
     var whole by rememberSaveable(show.id) { mutableStateOf(false) }
-    val next = episodes.firstOrNull { it.id == state.nextUp }
+    val resume by vm.resumeMode.collectAsStateWithLifecycle()
+    val next = remember(episodes, state.nextUp) { toPlay(episodes, state.nextUp) }
     // Specials are not counted as a season.
     val seasons = remember(episodes) { episodes.map { it.seasonNumber }.distinct().count { it > 0 } }
     VodPage(
         ui, picture = ui.backdrop != null || mode.enrich,
         actions = next?.let {
             TitleActions(
-                resumeMs = state.progress[it.id]?.positionMs?.takeIf { at -> at >= RESUME_FROM_MS },
+                resumeMs = state.progress[it.id]?.positionMs
+                    ?.takeIf { at -> it.id !in state.done && at >= RESUME_FROM_MS && resume != SettingsRepository.ResumeMode.NEVER },
                 onPlay = { at -> playback.episode(it, at) }, favourite = favourite, onFavourite = { vm.toggleFavorite(show) },
             )
         },
@@ -129,6 +132,10 @@ internal fun MobileSeriesPage(show: SeriesEntity, playback: MobilePlayback, onBa
         more = { episodeRows(state, vm, whole, onAll = { whole = true }) { ep -> scope.launch { playback.episode(ep, vm.startOf(ep)) } } },
     )
 }
+
+/** What the button on the page plays: the next to watch, or, once all of them are seen, the show from its start. */
+internal fun toPlay(episodes: List<EpisodeEntity>, nextUp: Long?): EpisodeEntity? =
+    episodes.firstOrNull { it.id == nextUp } ?: episodes.minWithOrNull(EpisodeOrder.episodes)
 
 /** Where an episode picked from the list starts: from its saved place, unless the settings say never. */
 private suspend fun SeriesViewModel.startOf(episode: EpisodeEntity): Long =
@@ -173,7 +180,7 @@ private fun LazyListScope.episodeRows(
     onAll: () -> Unit,
     onPlay: (EpisodeEntity) -> Unit,
 ) {
-    val seasons = state.episodes.map { it.seasonNumber }.distinct().sorted()
+    val seasons = inOrder(state.episodes.map { it.seasonNumber })
     if (state.episodes.isEmpty()) {
         item {
             if (state.loading) MobileLoading() else MobileEmpty(state.failure ?: stringResource(R.string.content_no_episodes), if (state.failure != null) MobileArt.LINK else MobileArt.SHOWS)
@@ -184,7 +191,7 @@ private fun LazyListScope.episodeRows(
     if (seasons.size > 1) {
         item {
             MobileChipStrip(
-                seasons, seasons.indexOf(season), { stringResource(R.string.content_season, it) }, vm::selectSeason,
+                seasons, seasons.indexOf(season), { if (it == 0) stringResource(R.string.content_season_specials) else stringResource(R.string.content_season, it) }, vm::selectSeason,
                 Modifier.fillMaxWidth(), PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             ) { it }
         }
@@ -202,6 +209,9 @@ private fun LazyListScope.episodeRows(
         }
     }
 }
+
+/** The seasons as they are watched, the specials (season 0) after the rest. */
+internal fun inOrder(seasons: List<Int>): List<Int> = seasons.distinct().sortedBy { if (it == 0) Int.MAX_VALUE else it }
 
 /** Eight of [all] with the one at [next] among the first of them; a season not much longer than that stays whole. */
 internal fun <T> around(all: List<T>, next: Int): List<T> {
