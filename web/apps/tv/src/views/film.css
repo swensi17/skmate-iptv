@@ -44,7 +44,7 @@
 .film-mark.on:focus { color: var(--st-plate-blue); }
 :root[data-theme="light"] .film-btn:focus { background: var(--st-accent); color: var(--st-on-accent); }
 /* On the plate of the accent its own colour says nothing: a chosen mark has a line around it. */
-:root[data-theme="light"] .film-mark.on:focus { box-shadow: inset 0 0 0 4px var(--st-on-accent); }
+:root[data-theme="light"] .film-mark.on:focus { box-shadow: inset 0 0 0 5px var(--st-accent), inset 0 0 0 9px var(--st-on-accent); }
 :root[data-theme="light"] .film-ep:focus .film-ep-n, :root[data-theme="light"] .film-ep:focus .film-ep-done { color: var(--st-on-accent); }
 :root[data-theme="light"] .film-ep:focus .vd-ep-bar, :root[data-theme="light"] .film-list:focus .film-count { background: rgba(255, 255, 255, .25); color: var(--st-on-accent); }
 :root[data-theme="light"] .film-ep:focus .vd-ep-bar span { background: var(--st-on-accent); }
