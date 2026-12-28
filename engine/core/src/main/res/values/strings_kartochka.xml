@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <!-- The section with the plot, dates, money and cast of a film or a show. -->
     <string name="title_details">Details</string>
     <string name="title_release_date">Release date</string>
@@ -19,5 +19,5 @@
     <!-- The state of a show: no more seasons. -->
     <string name="title_ended">Ended</string>
     <string name="title_canceled">Canceled</string>
-    <string name="title_all_episodes">All episodes of the season: %1$d</string>
+    <string name="title_all_episodes">All episodes of the season: <xliff:g id="count" example="24">%1$d</xliff:g></string>
 </resources>

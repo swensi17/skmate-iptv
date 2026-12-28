@@ -84,7 +84,8 @@ object UiLimits {
     val REQUIRED = setOf(PlayerControl.VOLUME, PlayerControl.AUDIO, PlayerControl.SUBTITLES)
 
     /** The live tile row keeps the way into Settings, so a layout can always be undone from the player. */
-    val LIVE_TILE_IDS: List<String> get() = tv.own.owntv.core.settings.PlayerTile.entries.map { it.name }
+    val LIVE_TILE_IDS: List<String>
+        get() = (tv.own.owntv.core.settings.PlayerTile.entries - tv.own.owntv.core.settings.PlayerTile.RECENTS).map { it.name }
     const val LIVE_REQUIRED = "SETTINGS"
     val SHAPES = listOf("ROUNDED", "CIRCLE", "SQUARE")
     const val MIN_CONTRAST = 3.0

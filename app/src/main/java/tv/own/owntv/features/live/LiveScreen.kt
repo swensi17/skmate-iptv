@@ -52,6 +52,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -108,6 +109,7 @@ import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.features.shell.sideKey
+import tv.own.owntv.features.shell.isUpPress
 import tv.own.owntv.features.shell.towardsMenu
 import tv.own.owntv.features.touch.TouchNav
 
@@ -403,9 +405,22 @@ fun LiveScreen(
         tv.own.owntv.features.settings.cyclicScrollFlow()
     }.collectAsStateWithLifecycle(false)
 
-    /** The edge of a looping list: one press goes to the far end, a held key stops where it is. */
-    fun wrapAround(e: androidx.compose.ui.input.key.KeyEvent, target: Int, count: Int): Boolean =
-        cyclic && count > 1 && e.nativeKeyEvent.repeatCount == 0 && run { stepTo(target); true }
+    /** ▲ or ▼ on the row at [index]. False leaves the key to the focus search, which goes up to the buttons. */
+    fun stepList(e: androidx.compose.ui.input.key.KeyEvent, index: Int, up: Boolean): Boolean {
+        val held = e.nativeKeyEvent.repeatCount > 0
+        val step = listStep(stepTarget ?: index, channels.itemCount, up, cyclic, held)
+        if (step is ListStep.Row) stepTo(step.index)
+        return step is ListStep.Row
+    }
+
+    /** ▲ on the buttons over a looping list: its last channel. Tiles never looped. */
+    fun closeCircle(e: androidx.compose.ui.input.key.KeyEvent): Boolean {
+        val tiles = tv.own.owntv.ui.theme.ChannelViewPrefs.mode == tv.own.owntv.ui.theme.ChannelViewPrefs.TILES
+        val last = overTools(channels.itemCount, cyclic, held = e.nativeKeyEvent.repeatCount > 0)
+        if (last == null || tiles) return false
+        stepTo(last)
+        return true
+    }
 
     // Land focus back on the long-pressed channel's row (or a sensible fallback if it's gone).
     suspend fun restoreToContextRow() {
@@ -668,6 +683,13 @@ fun LiveScreen(
             }
         }
         return true
+    }
+    // ▲ over the categories goes to the buttons over the channels, where the pane would put the cursor on a channel.
+    val toTools = remember { booleanArrayOf(false) }
+    fun focusTools() {
+        toTools[0] = true
+        runCatching { listSearchFocus.requestFocus() }
+        toTools[0] = false
     }
     val categoriesVisible = lockedKey == null && (separate || categoriesOpen)
     val railCounts by (if (categoriesVisible) vm.railCounts else remember { kotlinx.coroutines.flow.MutableStateFlow(emptyMap<LiveKey, Int>()) })
@@ -945,6 +967,7 @@ fun LiveScreen(
                 onLongSelect = onCategoryLongSelect,
                 paused = contextCategory != null || categoryMoveState != null,
                 onNavigateRight = { focusChannelList() },
+                onNavigateUp = ::focusTools,
                 focusRequester = railFocus,
                 focusRowIndex = railFocusRow,
                 onRowFocused = { railFocusRow = null },
@@ -1062,10 +1085,14 @@ fun LiveScreen(
                             },
                         ),
                     )
-                    // Entering this pane lands on a channel row, never the search field.
+                    // Entering this pane lands on a channel row, never the search field, unless ▲ asked for it.
                     .focusProperties {
                         onEnter = {
-                            if (targetChannelId == null || !focusCurrentRow()) runCatching { firstItemFocus.requestFocus() }
+                            if (toTools[0]) {
+                                runCatching { listSearchFocus.requestFocus() }
+                            } else if (targetChannelId == null || !focusCurrentRow()) {
+                                runCatching { firstItemFocus.requestFocus() }
+                            }
                         }
                     }
                     // Held Up/Down never escape the list; pinned (More) keeps Up for its tabs.
@@ -1091,6 +1118,8 @@ fun LiveScreen(
                         .then(if (tv.own.owntv.features.shell.TvBoxNav) Modifier.fillMaxWidth().padding(end = 4.mpx) else Modifier)
                         // Up to the tools: a row focus only passed over does not take the preview.
                         .onFocusChanged { if (it.hasFocus) pendingPreview.value = null }
+                        // The top of a looping list: ▲ goes on to its last channel.
+                        .onKeyEvent { e -> e.isUpPress && !searchEditing && lockedKey == null && closeCircle(e) }
                         .focusGroup(),
                 ) {
                     tv.own.owntv.ui.stage.StageSearchField(
@@ -1354,8 +1383,8 @@ fun LiveScreen(
                                             }
                                             // ▲/▼ step by row number, not by focus search: a held key outran the
                                             // lazy list at the edge or a page boundary and stopped.
-                                            androidx.compose.ui.input.key.Key.DirectionDown -> (stepTarget ?: index).let { from -> from + 1 < channels.itemCount && run { stepTo(from + 1); true } } || wrapAround(e, 0, channels.itemCount)
-                                            androidx.compose.ui.input.key.Key.DirectionUp -> (stepTarget ?: index).let { from -> from > 0 && run { stepTo(from - 1); true } } || wrapAround(e, channels.itemCount - 1, channels.itemCount)
+                                            Key.DirectionDown -> stepList(e, index, up = false)
+                                            Key.DirectionUp -> stepList(e, index, up = true)
                                             else -> false
                                         }
                                     },
@@ -1563,6 +1592,7 @@ fun LiveScreen(
                     null
                 },
                 onNavigateRight = { categoriesOpen = false; focusChannelList() },
+                onNavigateUp = { categoriesOpen = false; focusTools() },
                 focusRequester = railFocus,
                 focusRowIndex = railFocusRow,
                 onRowFocused = { railFocusRow = null },

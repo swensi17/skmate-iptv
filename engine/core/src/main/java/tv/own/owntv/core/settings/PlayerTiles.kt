@@ -13,6 +13,9 @@ enum class PlayerTile {
     SUBTITLES,
     SETTINGS,
     MINI_PLAYER,
+
+    /** The channels watched before, as cards: they stand in the row under the info, never among the tools. */
+    RECENTS,
     MULTIVIEW,
     AUDIO_ONLY,
     SLEEP_TIMER,
@@ -58,6 +61,16 @@ data class PlayerTileLayout(val order: List<PlayerTile> = PlayerTile.entries, va
     fun <T> withExtra(tiles: List<T>, extra: List<T>): List<T> {
         if (extra.isEmpty() || tiles.isEmpty() || shown.lastOrNull() != PlayerTile.EXIT) return tiles + extra
         return tiles.dropLast(1) + extra + tiles.last()
+    }
+
+    /**
+     * The cards of the row that holds the recently watched channels: those before the channels and those after them, in
+     * the viewer's order. One taken away, or with nothing to do on this channel, leaves no gap.
+     */
+    fun <T : Any> aroundRecents(cards: Map<PlayerTile, T?>): Pair<List<T>, List<T>> {
+        val at = all.indexOf(PlayerTile.RECENTS)
+        fun pick(tiles: List<PlayerTile>): List<T> = tiles.filter { it !in hidden }.mapNotNull { cards[it] }
+        return pick(all.take(at)) to pick(all.drop(at + 1))
     }
 
     /** "GUIDE,-HISTORY,…": the order, a hidden tile with a minus; empty for the usual layout. */

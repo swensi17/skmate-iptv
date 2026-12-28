@@ -2094,7 +2094,7 @@
     <string name="report_save_failed">Saqlab boʻlmadi</string>
     <string name="report_what_short">Havola, parol va nomlarsiz</string>
     <string name="settings_cyclic_scroll">Aylanma varaqlash</string>
-    <string name="settings_cyclic_scroll_desc">Oxirgi kanalda ▼ birinchisiga, birinchisida ▲ oxirgisiga oʻtkazadi</string>
+    <string name="settings_cyclic_scroll_desc">Oxirgi kanalda ▼ birinchisiga oʻtkazadi. Birinchisida ▲ roʻyxat ustidagi tugmalarga, yana ▲ oxirgisiga oʻtkazadi</string>
     <string name="settings_video_output">Videoni OpenGL orqali chiqarish</string>
     <string name="settings_video_output_description">Oʻchiq: tasvir VLC for Android dagidek bevosita ekranga chiqadi. Bu pristavkada kanallar slayd-shoudek uzilib ketsa, yoqing; tasvir yashil boʻlib qolsa, qaytarib oʻchiring.</string>
     <string name="settings_video_output_restart_message">Video chiqarish SkMate IPTV qayta ishga tushgach almashadi.</string>
