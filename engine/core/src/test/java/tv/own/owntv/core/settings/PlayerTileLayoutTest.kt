@@ -53,6 +53,33 @@ class PlayerTileLayoutTest {
         assertEquals(PlayerTile.SEARCH, PlayerTileLayout.decode(first.encode()).shown.first())
     }
 
+    private val cards = mapOf(PlayerTile.GUIDE to "guide", PlayerTile.HISTORY to "history", PlayerTile.MINI_PLAYER to "mini")
+
+    @Test
+    fun theRecentRowIsAsItWasUntilTheOrderIsChanged() {
+        val usual = listOf("guide", "history", "mini") to emptyList<String>()
+        assertEquals(usual, PlayerTileLayout.DEFAULT.aroundRecents(cards))
+        // An order saved before the channels had a place of their own keeps them after the cards too.
+        val saved = PlayerTileLayout.decode("HISTORY,GUIDE,MINI_PLAYER,ASPECT,EXIT")
+        assertEquals(listOf("history", "guide", "mini") to emptyList<String>(), saved.aroundRecents(cards))
+        assertEquals(PlayerTile.EXIT, saved.shown.last())
+    }
+
+    @Test
+    fun theRecentChannelsCanStandFirst() {
+        val first = PlayerTileLayout.DEFAULT.moved(PlayerTile.RECENTS, -PlayerTile.entries.size)
+        val back = PlayerTileLayout.decode(first.encode())
+        assertEquals(emptyList<String>() to listOf("guide", "history", "mini"), back.aroundRecents(cards))
+        val second = PlayerTileLayout.DEFAULT.moved(PlayerTile.RECENTS, 1 - PlayerTile.entries.indexOf(PlayerTile.RECENTS))
+        assertEquals(listOf("guide") to listOf("history", "mini"), second.aroundRecents(cards))
+    }
+
+    @Test
+    fun aHiddenOrMissingCardLeavesNoGapInTheRecentRow() {
+        val layout = PlayerTileLayout.DEFAULT.toggled(PlayerTile.GUIDE)
+        assertEquals(listOf("mini") to emptyList<String>(), layout.aroundRecents(cards + (PlayerTile.HISTORY to null)))
+    }
+
     @Test
     fun anExtraTileStandsBeforeAnExitThatIsLast() {
         val usual = PlayerTileLayout.DEFAULT

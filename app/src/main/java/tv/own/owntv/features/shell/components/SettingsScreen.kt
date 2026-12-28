@@ -114,7 +114,7 @@ import tv.own.owntv.ui.theme.primary
 
 internal enum class TileTone { PRIMARY, SECONDARY, TERTIARY }
 
-private enum class SettingsTab { ROOT, LANGUAGE, SOURCES, EPG, BACKUP, LOCAL_SYNC, CUSTOMIZE, HOME, NETWORK, DNS, TG_REMOTE, MCP, METADATA, OPEN_SUBTITLES, WEATHER, CH_NAV, PANEL_WIDTH, GUIDE_WIDTH, GLASS_EFFECT, CONTENT_MENUS, FONTS, BROWSING, SUBTITLE_STYLE, SPORTS, STORAGE, REPORT, VERSIONS }
+private enum class SettingsTab { ROOT, LANGUAGE, SOURCES, EPG, BACKUP, LOCAL_SYNC, CUSTOMIZE, HOME, NETWORK, DNS, TG_REMOTE, MCP, METADATA, OPEN_SUBTITLES, WEATHER, CH_NAV, PANEL_WIDTH, GUIDE_WIDTH, GLASS_EFFECT, CONTENT_MENUS, FONTS, BROWSING, SUBTITLE_STYLE, PLAYER_TILES, SPORTS, STORAGE, REPORT, VERSIONS }
 
 @Composable
 internal fun surroundModeLabel(mode: SurroundMode): String = stringResource(
@@ -472,6 +472,10 @@ fun SettingsScreen(
             SettingsTab.GUIDE_WIDTH -> { tv.own.owntv.features.settings.GuideWidthSettingsScreen(onBack = { tab = SettingsTab.ROOT }, modifier = modifier) }
             SettingsTab.GLASS_EFFECT -> { GlassEffectSettingsScreen(onBack = { tab = SettingsTab.ROOT }, modifier = modifier) }
             SettingsTab.SUBTITLE_STYLE -> tv.own.owntv.features.settings.SubtitleStylePage(onBack = { tab = SettingsTab.ROOT }, modifier = modifier)
+            SettingsTab.PLAYER_TILES -> tv.own.owntv.features.settings.PlayerTilesPage(
+                onBack = { tab = SettingsTab.ROOT },
+                modifier = modifier,
+            )
             SettingsTab.BROWSING -> tv.own.owntv.features.settings.BrowsingListsSettingsScreen(onBack = { tab = SettingsTab.ROOT }, modifier = modifier)
             SettingsTab.SPORTS -> tv.own.owntv.features.sports.SportsSettingsScreen(onBack = { tab = SettingsTab.ROOT }, modifier = modifier)
             SettingsTab.FONTS -> tv.own.owntv.features.settings.FontSettingsScreen(
@@ -1081,8 +1085,9 @@ fun SettingsScreen(
         val group = key?.let(groupOfKey::get)
         if (searchQuery.isBlank() && group != null) selectedGroup = group
         // Subtitle appearance's row sits in the Sound & subtitles rows, below the fold: the page comes
-        // back at the top, so put the offset it had back while focus lands.
-        if (lastTab == SettingsTab.SUBTITLE_STYLE && searchQuery.isBlank()) {
+        // back at the top, so put the offset it had back while focus lands. The player's tiles the same.
+        val fromRows = lastTab == SettingsTab.SUBTITLE_STYLE || lastTab == SettingsTab.PLAYER_TILES
+        if (fromRows && searchQuery.isBlank()) {
             tv.own.owntv.ui.components.restoreAfterDialogClose(target, pageScroll, savedScrollPx)
             lastTab = null
             return@LaunchedEffect
@@ -1296,6 +1301,10 @@ fun SettingsScreen(
             ) { open(SettingsTab.GLASS_EFFECT) },
             SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_content_menus_title), stringResource(R.string.settings_search_keywords_customize), OwnTVIcon.MENU, TileTone.PRIMARY) { open(SettingsTab.CONTENT_MENUS) },
             SettingsSearchEntry(tv.own.owntv.features.settings.videoRowPath("vp_sub_style"), stringResource(R.string.settings_subtitle_appearance), stringResource(R.string.settings_search_keywords_subtitle_appearance), OwnTVIcon.SUBTITLE, TileTone.TERTIARY) { open(SettingsTab.SUBTITLE_STYLE) },
+            SettingsSearchEntry(
+                tv.own.owntv.features.settings.videoRowPath("vp_tiles"), stringResource(R.string.settings_player_tiles),
+                stringResource(R.string.settings_search_keywords_video), OwnTVIcon.LIST_GRID, TileTone.TERTIARY,
+            ) { open(SettingsTab.PLAYER_TILES) },
             SettingsSearchEntry(tv.own.owntv.features.settings.videoRowPath("vp_live_latency"), stringResource(R.string.settings_live_latency), stringResource(R.string.settings_search_keywords_latency), OwnTVIcon.LIVE_TV, TileTone.TERTIARY) { jumpVideo("vp_live_latency", false) },
             SettingsSearchEntry(tv.own.owntv.features.settings.videoRowPath("vp_logging"), stringResource(R.string.settings_detailed_playback_logging), stringResource(R.string.settings_search_keywords_detailed_logging), OwnTVIcon.CODE, TileTone.SECONDARY) { jumpVideo("vp_logging", false) },
             SettingsSearchEntry(stringResource(R.string.settings_breadcrumb, stringResource(R.string.settings_group_app), stringResource(R.string.settings_group_network)), stringResource(R.string.common_proxy), stringResource(R.string.settings_search_keywords_proxy), OwnTVIcon.NETWORK, TileTone.SECONDARY) { open(SettingsTab.NETWORK) },
@@ -1376,7 +1385,7 @@ fun SettingsScreen(
         // rather than listing them a second time.
         val bespokeVideoKeys = setOf(
             "vp_live_preview", "vp_preview_audio", "vp_channel_numbers", "vp_mini", "vp_afr",
-            "vp_surround", "vp_sub_style", "vp_live_latency", "vp_logging",
+            "vp_surround", "vp_sub_style", "vp_live_latency", "vp_logging", "vp_tiles",
         )
         // …and every OTHER player-group row, taken straight from the catalogue those groups already draw
         // from. Twenty-four settings had no entry of any kind — Multiview, the engine pickers, the seek
@@ -1518,6 +1527,10 @@ fun SettingsScreen(
         // Subtitle appearance is a page of its own, opened from the Sound & subtitles rows.
         tv.own.owntv.features.settings.LocalOpenSubtitleStyle provides { saveScroll(); open(SettingsTab.SUBTITLE_STYLE) },
         tv.own.owntv.features.settings.LocalSubtitleStyleRowFocus provides rowFocus.getValue(SettingsTab.SUBTITLE_STYLE),
+        tv.own.owntv.features.settings.LocalPlayerTilesLink provides tv.own.owntv.features.settings.PlayerTilesLink(
+            open = { saveScroll(); open(SettingsTab.PLAYER_TILES) },
+            rowFocus = rowFocus.getValue(SettingsTab.PLAYER_TILES),
+        ),
     ) {
         StageSettingsPage(
             panel = panel,

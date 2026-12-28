@@ -193,6 +193,7 @@ private val RemovedVideoRows = setOf(
 /** Every row of this screen that can be pinned to Quick, in the order the sections show them. */
 private val PLAYER_CLOCK_TITLE = R.string.settings_player_clock
 private val PLAYER_CLOCK_DESC = R.string.settings_player_clock_description
+private val PLAYER_TILES_DESC = R.string.settings_player_tiles_description
 private val RECENTS_TITLE = R.string.settings_player_recents
 private val RECENTS_DESC = R.string.settings_player_recents_description
 private val COLUMNS_TITLE = R.string.settings_player_panel_columns
@@ -221,6 +222,7 @@ internal val VIDEO_QUICK_ROWS: List<VideoQuickRef> = listOf(
     VideoQuickRef("vp_tunneled", SECTION_PICTURE, OwnTVIcon.VIDEO, R.string.settings_tunneled_playback, R.string.settings_tunneled_playback_description),
     VideoQuickRef("vp_zoom", SECTION_PICTURE, OwnTVIcon.ASPECT, R.string.settings_default_zoom, R.string.settings_default_zoom_description),
     VideoQuickRef("vp_reset_zoom", SECTION_PICTURE, OwnTVIcon.ASPECT, R.string.settings_reset_saved_zoom, R.string.settings_reset_saved_zoom_description),
+    VideoQuickRef("vp_tiles", SECTION_CONTROLS, OwnTVIcon.LIST_GRID, R.string.settings_player_tiles, PLAYER_TILES_DESC),
     VideoQuickRef("vp_clock", SECTION_CONTROLS, OwnTVIcon.CLOCK, PLAYER_CLOCK_TITLE, PLAYER_CLOCK_DESC),
     VideoQuickRef(
         "vp_corner_clock", SECTION_CONTROLS, OwnTVIcon.CLOCK,
@@ -425,6 +427,7 @@ internal fun videoQuickBinding(key: String, vm: SettingsViewModel): VideoQuickBi
             val on by vm.playerPanelColumns.collectAsStateWithLifecycle()
             toggle(onOff(on), on) { vm.setPlayerPanelColumns(!on) }
         }
+        "vp_tiles" -> link(null)
         "vp_recents" -> {
             val on by vm.playerRecents.collectAsStateWithLifecycle()
             toggle(onOff(on), on) { vm.setPlayerRecents(!on) }
@@ -1409,6 +1412,17 @@ internal fun VideoPlayerGroupRows(
         }
                     }
                     SECTION_CONTROLS -> {
+        LocalPlayerTilesLink.current?.let { page ->
+            KeyedSettingRow(
+                quickKey = "vp_tiles",
+                icon = OwnTVIcon.LIST_GRID,
+                title = stringResource(R.string.settings_player_tiles),
+                desc = stringResource(R.string.settings_player_tiles_description),
+                value = SettingValue.Opens(null),
+                modifier = Modifier.focusRequester(page.rowFocus),
+                onClick = page.open,
+            )
+        }
         KeyedSettingRow(
             quickKey = "vp_clock",
             icon = OwnTVIcon.CLOCK,
@@ -2810,6 +2824,12 @@ internal fun subtitlePositionName(position: SubtitleStyle.Position): String = st
         SubtitleStyle.Position.BOTTOM_RIGHT -> R.string.player_mini_bottom_right
     },
 )
+
+/** The way to the page of the player's tiles: [open] shows it, and Back lands on the row that holds [rowFocus]. */
+internal class PlayerTilesLink(val open: () -> Unit, val rowFocus: FocusRequester)
+
+/** Provided by the Settings screen to the player's own rows. */
+internal val LocalPlayerTilesLink = androidx.compose.runtime.staticCompositionLocalOf<PlayerTilesLink?> { null }
 
 /** Opens Subtitle appearance's page; provided by the Settings screen. */
 val LocalOpenSubtitleStyle = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }

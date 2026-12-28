@@ -50,17 +50,6 @@ fun ChNavSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val chosenKeys by vm.liveKeys.collectAsStateWithLifecycle()
     val rewinds by vm.liveLeftRightRewinds.collectAsStateWithLifecycle()
     val liveKeys = remember(chosenKeys, rewinds) { chosenKeys.withRewinds(rewinds) }
-    val tiles by vm.playerTiles.collectAsStateWithLifecycle()
-    val tileFocus = remember { tv.own.owntv.core.settings.PlayerTile.entries.associateWith { FocusRequester() } }
-    // A moved tile's row keeps the cursor once the saved order has caught up with the move.
-    var movedTile by remember { mutableStateOf<Pair<tv.own.owntv.core.settings.PlayerTile, Int>?>(null) }
-    LaunchedEffect(tiles, movedTile) {
-        val (t, at) = movedTile ?: return@LaunchedEffect
-        if (tiles.all.indexOf(t) != at) return@LaunchedEffect
-        movedTile = null
-        kotlinx.coroutines.delay(16)
-        runCatching { tileFocus.getValue(t).requestFocus() }
-    }
     var pendingLiveKey by remember { mutableStateOf(LiveKey.OK) }
     val liveKeyFocus = remember { LiveKey.entries.associateWith { FocusRequester() } }
     val firstFocus = remember { FocusRequester() }
@@ -151,50 +140,7 @@ fun ChNavSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         )
 
         val sorted = bindings.sortedWith(compareBy<RemoteShortcutBinding> { it.keyCode }.thenBy { it.press.ordinal })
-        // The tiles under a channel: OK shows or hides one, ◀ ▶ move it along the row.
-        StageSettingsHeading(stringResource(R.string.settings_player_tiles), tiles.all.size)
-        val tilesAbout = stringResource(R.string.settings_player_tiles_description)
-        val tileHints = listOf(
-            stringResource(R.string.common_ok) to stringResource(R.string.settings_player_tiles_key_show),
-            "◀ ▶" to stringResource(R.string.settings_player_tiles_key_move),
-            back to layout,
-        )
-        val shownText = stringResource(R.string.settings_player_tiles_shown)
-        val hiddenText = stringResource(R.string.settings_player_tiles_hidden)
-        tiles.all.forEachIndexed { i, tile ->
-            // Keyed by the tile, so its row (and the cursor on it) moves with it rather than staying put.
-            androidx.compose.runtime.key(tile) {
-            val title = playerTileLabel(tile)
-            val on = tile !in tiles.hidden
-            val focus = tileFocus.getValue(tile)
-            StageSettingRow(
-                icon = playerTileIcon(tile),
-                title = title,
-                desc = "${i + 1} · ${if (on) shownText else hiddenText}",
-                value = SettingValue.Switch(on),
-                onClick = { vm.setPlayerTiles(tiles.toggled(tile)) },
-                onStep = { step ->
-                    val next = tiles.moved(tile, step)
-                    vm.setPlayerTiles(next)
-                    // The row follows its tile to the new place.
-                    movedTile = tile to next.all.indexOf(tile)
-                },
-                modifier = Modifier.focusRequester(focus),
-                help = SettingHelp(title, tilesAbout, hints = tileHints),
-            )
-            }
-        }
-        if (!tiles.isDefault) {
-            val tilesResetTitle = stringResource(R.string.settings_player_tiles_reset)
-            StageSettingRow(
-                icon = OwnTVIcon.REFRESH,
-                title = tilesResetTitle,
-                desc = null,
-                value = null,
-                onClick = { vm.setPlayerTiles(tv.own.owntv.core.settings.PlayerTileLayout.DEFAULT) },
-                help = SettingHelp(tilesResetTitle, tilesAbout, hints = pageHints),
-            )
-        }
+        PlayerTileRows(vm, back to layout)
         StageSettingsHeading(stringResource(R.string.settings_remote_shortcuts_assignments), sorted.size)
         val separator = dotSeparator()
         sorted.forEach { binding ->

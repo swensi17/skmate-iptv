@@ -206,11 +206,12 @@ const val TV_BOX_RECENT_MAX = 10
 internal fun TvBoxRecentRow(
     recents: List<TvBoxRecent>,
     firstFocus: FocusRequester,
-    /** Cards before the channels (the guide, the history), drawn the same way with their mark and name. */
-    lead: List<TvBoxAction> = emptyList(),
+    /** Cards before the channels and after them (the guide, the history), drawn the same way. */
+    beside: Pair<List<TvBoxAction>, List<TvBoxAction>> = emptyList<TvBoxAction>() to emptyList(),
     onFocusIn: (Boolean) -> Unit,
     onPick: (TvBoxRecent) -> Unit,
 ) {
+    val (lead, tail) = beside
     val direction = androidx.compose.ui.platform.LocalLayoutDirection.current
     Column(
         Modifier.fillMaxWidth().onFocusChanged { onFocusIn(it.hasFocus) },
@@ -234,7 +235,7 @@ internal fun TvBoxRecentRow(
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = RECENT_EDGE.mpx, vertical = RECENT_EDGE.mpx),
         ) {
             items(lead.size, key = { "lead$it" }) { i ->
-                recentLeadCard(lead[i], first = i == 0, firstFocus = firstFocus)
+                recentLeadCard(lead[i], first = i == 0, last = false, firstFocus = firstFocus)
             }
             items(recents.size, key = { recents[it].id }) { i ->
                 val r = recents[i]
@@ -264,8 +265,8 @@ internal fun TvBoxRecentRow(
                                 ok && e.type == KeyEventType.KeyUp -> { if (okDown) { okDown = false; onPick(r) }; true }
                                 else -> {
                                     val head = i == 0 && lead.isEmpty()
-                                    e.type == KeyEventType.KeyDown &&
-                                        leavesRow(e.key, first = head, last = i == recents.lastIndex, direction)
+                                    val foot = i == recents.lastIndex && tail.isEmpty()
+                                    e.type == KeyEventType.KeyDown && leavesRow(e.key, head, foot, direction)
                                 }
                             }
                         }
@@ -303,6 +304,9 @@ internal fun TvBoxRecentRow(
                     }
                 }
             }
+            items(tail.size, key = { "tail$it" }) { i ->
+                recentLeadCard(tail[i], first = false, last = i == tail.lastIndex, firstFocus = firstFocus)
+            }
         }
     }
 }
@@ -314,9 +318,9 @@ private fun recentGrowSpec() = androidx.compose.animation.core.tween<Float>(
 
 private const val RECENT_GROW_MS = 170
 
-/** One of the cards before the channels: its mark over its name on the matte grey, in the channels' size. */
+/** One of the cards beside the channels: its mark over its name on the matte grey, in the channels' size. */
 @Composable
-private fun recentLeadCard(action: TvBoxAction, first: Boolean, firstFocus: FocusRequester) {
+private fun recentLeadCard(action: TvBoxAction, first: Boolean, last: Boolean, firstFocus: FocusRequester) {
     val interaction = remember { MutableInteractionSource() }
     val focused = interaction.collectIsFocusedAsState().value
     val direction = androidx.compose.ui.platform.LocalLayoutDirection.current
@@ -337,7 +341,7 @@ private fun recentLeadCard(action: TvBoxAction, first: Boolean, firstFocus: Focu
                 when {
                     ok && e.type == KeyEventType.KeyDown -> { if (e.nativeKeyEvent.repeatCount == 0) okDown = true; true }
                     ok && e.type == KeyEventType.KeyUp -> { if (okDown) { okDown = false; action.onClick() }; true }
-                    else -> e.type == KeyEventType.KeyDown && leavesRow(e.key, first, last = false, direction)
+                    else -> e.type == KeyEventType.KeyDown && leavesRow(e.key, first, last, direction)
                 }
             }
             .focusable(interactionSource = interaction)
