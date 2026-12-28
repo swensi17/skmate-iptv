@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -116,7 +117,13 @@ internal class PlaylistHeads(
 
 /** The playlists for a category list of [section], or none where there is one playlist or no choice between them. */
 @Composable
-internal fun rememberPlaylistHeads(section: MediaType, listState: LazyListState, searching: Boolean): PlaylistHeads {
+internal fun rememberPlaylistHeads(
+    section: MediaType,
+    listState: LazyListState,
+    searching: Boolean,
+    onOpen: () -> Unit,
+): PlaylistHeads {
+    val opened by rememberUpdatedState(onOpen)
     val settings: SettingsRepository = koinInject()
     val sourceDao: SourceDao = koinInject()
     val scope = rememberCoroutineScope()
@@ -130,6 +137,7 @@ internal fun rememberPlaylistHeads(section: MediaType, listState: LazyListState,
         val order = headOrder(if (searching) emptyList() else names.keys.toList(), active)
         PlaylistHeads(names, order, cursor) { id ->
             picked = id
+            opened()
             scope.launch { settings.setDefaultSource(id) }
         }
     }

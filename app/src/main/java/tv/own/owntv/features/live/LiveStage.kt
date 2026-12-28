@@ -1021,11 +1021,13 @@ internal fun LiveCategories(
     onFollow: ((Int) -> Unit)? = null,
     /** Whose playlists stand in the list as lines of their own: those with channels, films or series. */
     section: tv.own.owntv.core.model.MediaType = tv.own.owntv.core.model.MediaType.LIVE,
+    /** Another playlist is open: all it has comes up, the open category may have nothing of it. */
+    onPlaylist: () -> Unit = {},
 ) {
     var localQuery by remember { mutableStateOf("") }
     val query = searchQuery ?: localQuery
     val setQuery: (String) -> Unit = onSearchQueryChange ?: { localQuery = it }
-    val heads = rememberPlaylistHeads(section, listState, searching = query.isNotBlank())
+    val heads = rememberPlaylistHeads(section, listState, searching = query.isNotBlank(), onOpen = onPlaylist)
     val headsFolded = heads.isFolded
     val visible = remember(entries, query, headsFolded) {
         val q = query.trim()
