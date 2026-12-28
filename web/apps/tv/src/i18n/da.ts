@@ -131,6 +131,7 @@ export const da: Record<keyof typeof en, string> = {
   playlistErrTimeout: "Serveren svarer for langsomt",
   playlistErrCors: "Afspilningslistens server tillader ikke åbning i en browser. Installer appen på tv'et, eller brug et andet link",
   playlistBadUrl: "Angiv et link, der starter med http eller https",
+  playlistVportal: "Appen åbner ikke vportal-links. Angiv et M3U-link",
   confirmDeleteTitle: "Slet afspilningslisten?",
   confirmCancel: "Annuller",
   emptyTitle: "Ingen kanaler endnu",

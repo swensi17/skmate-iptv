@@ -131,6 +131,7 @@ export const zhTW: Record<keyof typeof en, string> = {
   playlistErrTimeout: "伺服器回應逾時",
   playlistErrCors: "播放清單伺服器不允許從瀏覽器開啟。請在電視上安裝應用程式或使用其他連結",
   playlistBadUrl: "請輸入以 http 或 https 開頭的連結",
+  playlistVportal: "應用程式無法開啟 vportal 連結。請輸入 M3U 連結",
   confirmDeleteTitle: "要刪除播放清單嗎？",
   confirmCancel: "取消",
   emptyTitle: "尚無頻道",

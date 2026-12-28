@@ -131,6 +131,7 @@ export const it: Record<keyof typeof en, string> = {
   playlistErrTimeout: "Il server risponde troppo lentamente",
   playlistErrCors: "Il server della playlist non consente di aprirla da un browser. Installa l'app sul televisore o usa un altro link",
   playlistBadUrl: "Inserisci un link che inizi con http o https",
+  playlistVportal: "L'app non apre i link vportal. Inserisci un link M3U",
   confirmDeleteTitle: "Eliminare la playlist?",
   confirmCancel: "Annulla",
   emptyTitle: "Ancora nessun canale",

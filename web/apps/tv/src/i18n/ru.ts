@@ -129,6 +129,7 @@ export const ru = {
   playlistErrTimeout: "Сервер отвечает слишком долго",
   playlistErrCors: "Сервер не даёт открыть плейлист в браузере, установите приложение на телевизор или возьмите другую ссылку",
   playlistBadUrl: "Введите ссылку, которая начинается с http или https",
+  playlistVportal: "Ссылки vportal приложение не открывает. Нужна ссылка M3U",
   confirmDeleteTitle: "Удалить плейлист?",
   confirmCancel: "Отмена",
   emptyTitle: "Пока нет каналов",

@@ -131,6 +131,7 @@ export const sv: Record<keyof typeof en, string> = {
   playlistErrTimeout: "Servern svarar för långsamt",
   playlistErrCors: "Spellistans server tillåter inte att den öppnas i en webbläsare. Installera appen på tv:n eller använd en annan länk",
   playlistBadUrl: "Ange en länk som börjar med http eller https",
+  playlistVportal: "Appen öppnar inte vportal-länkar. Ange en M3U-länk",
   confirmDeleteTitle: "Ta bort spellistan?",
   confirmCancel: "Avbryt",
   emptyTitle: "Inga kanaler än",

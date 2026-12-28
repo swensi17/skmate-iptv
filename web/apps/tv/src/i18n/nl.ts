@@ -131,6 +131,7 @@ export const nl: Record<keyof typeof en, string> = {
   playlistErrTimeout: "De server antwoordt te traag",
   playlistErrCors: "De server van de afspeellijst staat openen in een browser niet toe. Installeer de app op de tv of gebruik een andere link",
   playlistBadUrl: "Vul een link in die begint met http of https",
+  playlistVportal: "De app opent geen vportal-links. Vul een M3U-link in",
   confirmDeleteTitle: "Afspeellijst verwijderen?",
   confirmCancel: "Annuleren",
   emptyTitle: "Nog geen zenders",

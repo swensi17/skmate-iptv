@@ -131,6 +131,7 @@ export const nb: Record<keyof typeof en, string> = {
   playlistErrTimeout: "Serveren svarer for tregt",
   playlistErrCors: "Serveren til spillelisten tillater ikke åpning i en nettleser. Installer appen på TV-en eller bruk en annen lenke",
   playlistBadUrl: "Skriv inn en lenke som starter med http eller https",
+  playlistVportal: "Appen åpner ikke vportal-lenker. Skriv inn en M3U-lenke",
   confirmDeleteTitle: "Slette spillelisten?",
   confirmCancel: "Avbryt",
   emptyTitle: "Ingen kanaler ennå",

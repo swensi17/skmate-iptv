@@ -131,6 +131,7 @@ export const hu: Record<keyof typeof en, string> = {
   playlistErrTimeout: "A kiszolgáló túl lassan válaszol",
   playlistErrCors: "A lejátszási lista kiszolgálója nem engedi a böngészőből való megnyitást. Telepítse az alkalmazást a tévére, vagy használjon másik linket",
   playlistBadUrl: "http-vel vagy https-sel kezdődő hivatkozást adj meg",
+  playlistVportal: "Az alkalmazás nem nyit meg vportal hivatkozást. Adj meg M3U hivatkozást",
   confirmDeleteTitle: "Törlöd a listát?",
   confirmCancel: "Mégse",
   emptyTitle: "Még nincsenek csatornák",

@@ -131,6 +131,7 @@ export const ja: Record<keyof typeof en, string> = {
   playlistErrTimeout: "サーバーの応答が遅すぎます",
   playlistErrCors: "プレイリストのサーバーがブラウザからの接続を許可していません。テレビにアプリを入れるか、別のリンクを使ってください",
   playlistBadUrl: "http または https で始まるリンクを入力してください",
+  playlistVportal: "vportal のリンクは開けません。M3U のリンクを入力してください",
   confirmDeleteTitle: "プレイリストを削除しますか？",
   confirmCancel: "キャンセル",
   emptyTitle: "まだチャンネルがありません",

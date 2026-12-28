@@ -9,7 +9,7 @@ import { useFilePicker } from "./useFilePicker";
 import { useNaming } from "./useNaming";
 import { maybePlaylist, nameOfFile } from "../state/localFiles";
 import { desktop } from "../state/desktop";
-import { canonicalMac, normalizeUrl, stalkerSource, xtreamUrl } from "../state/playlists";
+import { canonicalMac, isVportal, normalizeUrl, stalkerSource, xtreamUrl } from "../state/playlists";
 import { SIcon, OverSheet } from "./SettingsKit";
 import { InlineField } from "./InlineField";
 import { kindWords, nextKind } from "./EditPlaylist";
@@ -145,7 +145,7 @@ export function AddSourceForm(p: {
   const submit = () => {
     if (!canStart) return;
     const link = kind === "m3u" ? normalizeUrl(v.url) : kind === "xtream" ? xtreamUrl(v.server, v.user, v.pass) : stalkerSource(v.portal, v.mac);
-    if (!link) { setSent(t(kind === "m3u" ? "playlistBadUrl" : kind === "xtream" ? "xtBad" : "sa_setup_error_portal_address")); return; }
+    if (!link) { setSent(t(kind === "m3u" ? (isVportal(v.url) ? "playlistVportal" : "playlistBadUrl") : kind === "xtream" ? "xtBad" : "sa_setup_error_portal_address")); return; }
     const err = p.onSubmit(link, name.trim() || undefined, kind === "m3u" ? has : undefined);
     setSent(err);
     if (!err) setV((x) => ({ ...x, url: "", pass: "" }));

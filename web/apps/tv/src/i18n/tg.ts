@@ -133,6 +133,7 @@ export const tg: Record<keyof typeof en, string> = {
   playlistErrTimeout: "Сервер хеле дер ҷавоб медиҳад",
   playlistErrCors: "Сервер кушодани плейлистро дар браузер намемонад, барномаро дар телевизор насб кунед ё пайванди дигар гиред",
   playlistBadUrl: "Пайвандеро нависед, ки бо http ё https сар мешавад",
+  playlistVportal: "Барнома пайвандҳои vportal-ро намекушояд. Пайванди M3U нависед",
   confirmDeleteTitle: "Плейлист нест карда шавад?",
   confirmCancel: "Бекор кардан",
   emptyTitle: "Ҳоло канал нест",
