@@ -639,7 +639,10 @@ export function LiveView(p: Props) {
   // Preview off (the default, as on Android's weak devices), or on without Auto-switch in the list (Android 2.8.7: listing
   // must not tune every row it passes): the mini window keeps its channel while the cursor walks; OK on another channel
   // puts that one in the window, OK on the one in the window opens it full screen. With Auto-switch it follows the cursor.
-  const manual = !p.settings.preview || p.settings.panelDwell !== true;
+  const manualAll = !p.settings.preview || p.settings.panelDwell !== true;
+  // The recently watched have a switch of their own (Settings › Вид экрана › Недавно просмотренные).
+  const recentLive = manualAll && p.settings.recentPreview && group === RECENT;
+  const manual = manualAll && !recentLive;
   const [preview, setPreview] = useState<Channel | null>(() => (manual ? shown.find((c) => c.id === pinnedId) ?? null : back >= 0 ? shown[back] : shown[0]) ?? null);
   previewNow.current = preview?.id ?? null;
   useEffect(() => { if (dwelled && !manual) setPreview(dwelled); }, [dwelled]);
@@ -647,10 +650,10 @@ export function LiveView(p: Props) {
   // The preview turned on in the settings (the sheet over this screen): it starts at once on the channel the cursor was
   // on (else the remembered or the first one), not only after the cursor moves again.
   useEffect(() => {
-    if (manual || shown.length === 0) return;
+    if (manualAll || shown.length === 0) return;
     const on = focusedRef.current ?? (back >= 0 ? shown[back] : shown[0]) ?? null;
     if (on && preview?.id !== on.id) { setPreview(on); setAway(false); }
-  }, [manual]);
+  }, [manualAll]);
   // A playlist that arrives after the screen opened: the preview starts on the remembered (or the first) channel.
   useEffect(() => { if (!preview && shown.length > 0) setPreview((manual ? shown.find((c) => c.id === pinnedId) ?? null : back >= 0 ? shown[back] : shown[0]) ?? null); }, [shown.length > 0]);
   /** OK on a channel row. */
@@ -808,7 +811,11 @@ export function LiveView(p: Props) {
     clearTimeout(timer.current);
     // Not opened by resting: its stream is woken, so OK shows the picture at once (wake.ts).
     if (manual) { if (c.id !== preview?.id) streamWarmer.soon(c.url, c.headers, WARM_REST_MS); }
-    else timer.current = setTimeout(() => setDwelled(c), DWELL_MS);
+    else timer.current = setTimeout(() => {
+      setDwelled(c);
+      // It stays in the window when the viewer goes on to another list.
+      if (recentLive) { pinnedId = c.id; setPreview(c); }
+    }, DWELL_MS);
   };
 
   // 2.6.9 (#651): the list beside follows the category the cursor rests on, after a short pause (not on every step),

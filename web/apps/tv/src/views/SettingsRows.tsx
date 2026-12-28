@@ -381,7 +381,6 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   const rowsLabel = (n: ChannelRows) => (n === 0 ? t("sa_settings_channel_rows_auto") : String(n));
   add({ key: "vp_channel_rows", icon: "GRID", title: t("sa_settings_channel_rows"), line: rowsLabel(s.channelRows), editor: choice(CHANNEL_ROWS.map((n) => ({ value: n, label: rowsLabel(n), recommended: n === 0 })), s.channelRows, (v) => set({ channelRows: v })) });
   add({ key: "vp_columns", icon: "LIST_GRID", title: t("sa_settings_player_panel_columns"), find: t("sa_settings_player_panel_columns_description"), end: sw(s.threeColumns), ok: () => set({ threeColumns: !s.threeColumns }) });
-  add({ key: "vp_recents", icon: "HISTORY", title: t("sa_settings_player_recents"), find: t("sa_settings_player_recents_description"), end: sw(s.playerRecents), ok: () => set({ playerRecents: !s.playerRecents }) });
   add({ key: "vp_info_clock", icon: "CLOCK", title: t("sa_settings_info_clock"), find: t("sa_settings_info_clock_description"), end: sw(s.infoClock), ok: () => set({ infoClock: !s.infoClock }) });
   const places = [t("setClockCornerRight"), t("setClockCornerLeft"), t("setClockCornerBottomRight")];
   const place = places[s.infoClockPlace] ? s.infoClockPlace : 0;
@@ -417,6 +416,8 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
     add({ key, icon, title: t(title), line: labels[s[field]] ?? labels[0], ok: () => at(1), step: at, hidden: !s.playerClock || hidden, pin: false });
   };
   add({ key: "vp_recents", icon: "HISTORY", title: t("setPlayerRecents"), find: t("setPlayerRecentsDesc"), end: sw(s.playerRecents), ok: () => set({ playerRecents: !s.playerRecents }) });
+  add({ key: "recent_pictures", icon: "IMAGE", title: t("recentPictures"), find: t("recentPicturesDesc"), end: sw(s.recentPictures), ok: () => set({ recentPictures: !s.recentPictures }), hidden: !s.playerRecents || !s.metadataOn });
+  add({ key: "recent_preview", icon: "LIVE_TV", title: t("recentPreview"), find: t("recentPreviewDesc"), end: sw(s.recentPreview), ok: () => set({ recentPreview: !s.recentPreview }) });
   look("clock_corner", "MOVE", "setClockCorner", ["setClockCornerRight", "setClockCornerLeft", "setClockCornerBottomRight", "setClockCornerBottomLeft"].map((k) => t(k as Key)), "clockCorner");
   look("clock_size", "ZOOM", "sa_settings_clock_size", ["sa_settings_clock_size_s", "sa_settings_clock_size_m", "sa_settings_clock_size_l"], "clockSize");
   look("clock_weight", "THEME", "sa_settings_clock_weight", ["sa_settings_clock_weight_regular", "sa_settings_clock_weight_bold"], "clockWeight");
@@ -920,7 +921,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
     { h: "sa_settings_part_lists" }, "tab_PANEL_WIDTH", "browsing_lists", "tab_CONTENT_MENUS", "tab_WEATHER",
     { h: "sa_settings_part_categories" }, "cat_all", "cat_archive",
     { h: "sa_settings_part_channels_list" }, "vp_channel_numbers", "vp_number_on_logo", "vp_big_program", "vp_days_look", "vp_days_color", "vp_number_per_group", "vp_live_preview", "vp_open_now", "vp_panel_dwell", "vp_preview_audio", "vp_preview_size", "vp_columns", "vp_channel_view", "vp_channel_rows", "vp_list_wrap",
-    { h: "groupRecent" }, "cat_recent", "vp_recents", "recent_limit", "recent_clear"],
+    { h: "groupRecent" }, "cat_recent", "vp_recents", "recent_pictures", "recent_preview", "recent_limit", "recent_clear"],
   content: ["tab_CUSTOMIZE", "tab_SPORTS"],
   player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_engine", "vp_surround", "vp_external", "vp_mini", "vp_vod_buffer",
     { h: "sa_settings_vp_cat_controls" }, "vp_tiles_edit", "vp_clock", "clock_corner", "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha", "vp_info_clock", "vp_info_clock_place", "vp_info_first", "vp_info_stream", "vp_info_story", "vp_info_text", "vp_info_hide"],

@@ -44,7 +44,7 @@ import {
 import { PlayerPanel, type DockRect, type Go, type PanelTab } from "./PlayerPanel";
 import { aboutText, ProgrammePoster } from "./ProgrammeArt";
 import { engineLabel, LiveFacts, StreamCorner, useStreamFacts } from "./StreamCorner";
-import { useProgrammeArt, type ArtSettings } from "../state/tmdb";
+import { useProgrammeArt, useProgrammeStill, type ArtSettings } from "../state/tmdb";
 import { arrangeTiles, leadTiles, canPip as canPipHere } from "../state/playerTiles";
 import { canTake, dress } from "../state/handOver";
 import { isVolumeKey } from "../platform/volumeKeys";
@@ -1185,6 +1185,7 @@ export function PlayerView(p: Props) {
     metadataOn: settings.metadataOn, tmdbKey: settings.tmdbKey, tmdbLanguage: settings.tmdbLanguage, programmePosters: settings.programmePosters,
   }), [settings.metadataOn, settings.tmdbKey, settings.tmdbLanguage, settings.programmePosters]);
   const art = useProgrammeArt(cur && watching < cur.stop ? cur.title : null, artSettings);
+  const cardArt = useMemo<ArtSettings>(() => ({ ...artSettings, programmePosters: settings.recentPictures }), [artSettings, settings.recentPictures]);
   const about = art ? aboutText(art) : "";
   // The poster stands from the title to the last line, whatever the text size: its width follows the text's height (2:3).
   const textBox = useRef<HTMLDivElement>(null);
@@ -1360,7 +1361,7 @@ export function PlayerView(p: Props) {
             </div>
             <div class="tb-col" data-text={String(Math.min(3, Math.max(0, settings.infoText | 0)))}>
               {info}
-              {step === "tiles" && rowCards.length > 0 ? <RecentRow cards={rowCards} now={tick} /> : null}
+              {step === "tiles" && rowCards.length > 0 ? <RecentRow cards={rowCards} now={tick} art={cardArt} /> : null}
               {step === "tiles" && tiles.length > 0 && (toolsOpen || rowCards.length === 0 || compactLayout()) ? (
                 <div class="tb-tiles" role="toolbar">
                   {tiles.map((x) => (
@@ -1383,7 +1384,7 @@ export function PlayerView(p: Props) {
           <PlayerPanel
             kind={panel ?? "channels"} archive={panelArchive} everything={panelAll} closing={out} columns={settings.threeColumns} wrap={settings.listWrap}
             channels={channels} catalog={catalog} playing={channel} at={archive ? watching : null} recents={p.recents} favorites={p.favorites} onFav={p.onFav} interests={settings.interests}
-            preview={settings.preview} dwell={settings.panelDwell} loading={opensLong}
+            preview={settings.preview} dwell={settings.panelDwell} recentPreview={settings.recentPreview} loading={opensLong}
             onPick={(c, list) => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); if (c.id !== channel.id) p.onPick(c, list); }}
             onLive={archive ? () => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); p.onLive(); } : undefined}
             onPreview={(c, list) => { if (!startOfPanel.current) startOfPanel.current = { c: channel, list: channels, at: momentNow() }; p.onPick(c, list); }}
@@ -1436,26 +1437,28 @@ export function PlayerView(p: Props) {
 }
 
 /** The recently watched row under the info (2.6.0 TvBoxRecentRow): matte cards in the logo's colour, what is on. */
-function RecentRow({ cards, now }: { cards: RowCard[]; now: number }) {
+function RecentRow({ cards, now, art }: { cards: RowCard[]; now: number; art: ArtSettings }) {
   return (
     <div class="tr-wrap">
       <div class="tr-title">{t("tbRecent")}</div>
       <div class="tr-row" role="toolbar">
-        {cards.map((c) => <RecentCard key={c.id} card={c} now={now} />)}
+        {cards.map((c) => <RecentCard key={c.id} card={c} now={now} art={art} />)}
       </div>
     </div>
   );
 }
 
-function RecentCard({ card, now }: { card: RowCard; now: number }) {
+function RecentCard({ card, now, art }: { card: RowCard; now: number; art: ArtSettings }) {
   const guide = useContext(GuideContext);
   const ch = card.channel;
   const tint = useLogoTint(ch ? logoOf(ch, guide.data, guide.logos) : undefined);
   const on = ch ? guide.data.nowNext(ch.id, now).now : null;
+  const picture = useProgrammeStill(on ? on.title : null, art);
   const done = on ? Math.max(0, Math.min(1, (now - on.start) / Math.max(1, on.stop - on.start))) : 0;
   return (
-    <button class={`tr-card${ch ? "" : " lead"}`} data-focus={card.id} style={tint ? { background: tint } : undefined}
+    <button class={`tr-card${ch ? "" : " lead"}${picture ? " pic" : ""}`} data-focus={card.id} style={tint ? { background: tint } : undefined}
       onClick={(ev) => { if ((ev as MouseEvent).detail > 0) card.run(); }}>
+      {picture ? <img class="tr-pic" src={picture} alt="" decoding="async" /> : null}
       {ch ? <span class="tr-logo"><ChannelLogo channel={ch} /></span> : <Icon name={card.icon ?? "list"} size={40} />}
       <span class="tr-name">{on ? on.title : card.label}</span>
       {on ? <span class="tr-bar"><i style={{ width: `${(done * 100).toFixed(1)}%` }} /></span> : null}
