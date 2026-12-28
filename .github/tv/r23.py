@@ -1323,7 +1323,7 @@ def tel27():
     ok('alive',alive())
 def pauza27():
     # a recording paused for long goes on from its place, though the server dropped it and sends only from the start (5886)
-    seamless(); calm(); store('live_keys','LEFT=REWIND,RIGHT=FORWARD'); u=lambda x: int(re.search(r'utc=(\d+)',x)[1])
+    fresh(U+'pl.m3u'); bring(); seamless(); calm(); store('live_keys','LEFT=REWIND,RIGHT=FORWARD'); u=lambda x: int(re.search(r'utc=(\d+)',x)[1])
     for m in ('eof','len'):
         open('w/pauza','w').write(m); full(); n=len(srv()); key(*[21]*12,wait=1); time.sleep(12); a=[x for x in opens(n) if 'utc=' in x]
         if not a: ok(f'pause {m}: the archive opens',False,opens(n)); continue
