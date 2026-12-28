@@ -12,4 +12,14 @@ class SeasonOrderTest {
 
     @Test
     fun `a show of specials only keeps them`() = assertEquals(listOf(0), seasonsInOrder(listOf(0), descending = true))
+
+    @Test
+    fun `the cursor of a hidden episode goes to the one in its place`() {
+        val season = listOf(1L, 2L, 3L)
+        assertEquals(1, placeOfHidden(season, listOf(1L, 3L), 2L))
+        assertEquals("the last one leaves it to the one before", 1, placeOfHidden(season, listOf(1L, 2L), 3L))
+        assertEquals("nothing is left", -1, placeOfHidden(listOf(1L), emptyList(), 1L))
+        assertEquals("it is still there", null, placeOfHidden(season, season, 2L))
+        assertEquals("the cursor was in another season", null, placeOfHidden(season, listOf(7L), 9L))
+    }
 }
