@@ -5,7 +5,7 @@ import { t } from "../i18n";
 import { desktop, type CompanionEvent, type CompanionPayload } from "../state/desktop";
 import { canLan, openLan } from "../state/lanPair";
 import { openDrop } from "../state/mqttDrop";
-import { canSeal } from "../state/pairCrypto";
+import { canOpen } from "../state/pairCrypto";
 import { dropPhoneCode, patiently, phoneCode, phoneLink, type RelayCode, relayWait, spareCode, untilCode } from "../state/phoneRelay";
 import { leaveWay, refreshWays } from "../state/ways";
 import { SheetHead } from "./SheetHead";
@@ -121,7 +121,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
       try {
         for (;;) {
           soon();
-          if (canSeal()) { clearTimeout(beside); beside = setTimeout(askBrokers, SPARE_AFTER_MS); }
+          if (canOpen()) { clearTimeout(beside); beside = setTimeout(askBrokers, SPARE_AFTER_MS); }
           // Asked again by itself while the window is open (#5407); the text and Retry are there meanwhile.
           const c = await untilCode(() => phoneCode(fresh, stop?.signal), () => live && !spare, () => { if (!spare) say(); });
           if (!live || !c || spare) return;
