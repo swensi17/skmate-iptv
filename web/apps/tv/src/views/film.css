@@ -137,6 +137,7 @@
 :root[data-layout="compact"] .film-h { margin-bottom: 4px; font-size: var(--fs-title); }
 :root[data-layout="compact"] .film-read { margin: 0 0 20px; padding: 0; border-radius: 0; }
 :root[data-layout="compact"] .film-plot { max-width: none; font-size: 16px; line-height: 1.5; }
+:root[data-layout="compact"] .film-cells-top { display: none; }
 :root[data-layout="compact"] .film-plot + .film-cells { margin-top: 18px; }
 :root[data-layout="compact"] .film-cells > div { margin: 0 28px 12px 0; }
 :root[data-layout="compact"] .film-cells dt, :root[data-layout="compact"] .film-cells dd { margin: 0; font-size: 15px; line-height: 1.45; }
@@ -165,6 +166,12 @@
   :root[data-layout="compact"] .film-top { grid-template-columns: 240px minmax(0, 1fr); padding-top: 48px; }
   :root[data-layout="compact"] .film-poster, :root[data-layout="compact"] .film-poster .poster-img { width: 240px; height: 360px; }
   :root[data-layout="compact"] .film-name { font-size: 44px; }
+  :root[data-layout="compact"] .film-tagline { margin-top: 10px; font-size: 17px; }
+  :root[data-layout="compact"] .film-chips { margin-top: 14px; }
+  :root[data-layout="compact"] .film-meta { margin-top: 10px; font-size: 16px; }
+  :root[data-layout="compact"] .film-cells-top { display: flex; margin-top: 20px; }
+  :root[data-layout="compact"] .film-cells-top dt, :root[data-layout="compact"] .film-cells-top dd { font-size: 16px; }
+  :root[data-layout="compact"] .film-read .film-cells, :root[data-layout="compact"] .film-about.bare > .film-h:first-child { display: none; }
   :root[data-layout="compact"] .film-name.mid { font-size: 34px; }
   :root[data-layout="compact"] .film-name.long { font-size: 27px; }
 }
