@@ -173,7 +173,8 @@ private fun Name(name: String, most: Int) {
 @Composable
 private fun Words(ui: TitleUi, seasons: String?, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        ui.tagline?.let { Text(it, style = MobileType.Body, color = StageColors.Body, maxLines = 3, overflow = TextOverflow.Ellipsis) }
+        // On a tablet a longer line ran over the picture, where it is not covered any more.
+        ui.tagline?.let { Text(it, Modifier.widthIn(max = 480.dp), style = MobileType.Body, color = StageColors.Body, maxLines = 3, overflow = TextOverflow.Ellipsis) }
         val marks = ui.marks()
         if (marks.isNotEmpty()) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -211,7 +212,7 @@ private fun LazyListScope.details(ui: TitleUi) {
     item(key = "about") {
         Column(Modifier.fillMaxWidth().padding(start = Edge, end = Edge, top = 20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(R.string.title_details), style = MobileType.Title, color = StageColors.Text)
-            ui.plot?.takeIf { it.isNotBlank() }?.let { MobileText(it, MobileType.Body, StageColors.Body, Modifier.widthIn(max = 580.dp)) }
+            ui.plot?.takeIf { it.isNotBlank() }?.let { MobileText(it, MobileType.Body, StageColors.Body, Modifier.fillMaxWidth()) }
             Facts(ui.facts)
             Lists(ui.lists)
         }

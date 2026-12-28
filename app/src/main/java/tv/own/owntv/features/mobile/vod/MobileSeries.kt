@@ -185,7 +185,7 @@ private fun LazyListScope.episodeRows(
         item {
             MobileChipStrip(
                 seasons, seasons.indexOf(season), { stringResource(R.string.content_season, it) }, vm::selectSeason,
-                Modifier.widthIn(max = 720.dp).fillMaxWidth(), PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                Modifier.fillMaxWidth(), PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             ) { it }
         }
     } else {
@@ -216,7 +216,7 @@ private const val FEW_EPISODES = 8
 private fun EpisodeRow(episode: EpisodeEntity, progress: Float, done: Boolean, next: Boolean, onClick: () -> Unit) {
     val accent = mobileAccent
     Row(
-        Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 8.dp).heightIn(min = 60.dp).clip(RoundedCornerShape(12.dp))
+        Modifier.fillMaxWidth().padding(horizontal = 8.dp).heightIn(min = 60.dp).clip(RoundedCornerShape(12.dp))
             .then(if (next) Modifier.background(accent.copy(alpha = 0.12f)) else Modifier)
             .clickable(onClick = felt(action = onClick)).padding(horizontal = 8.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
