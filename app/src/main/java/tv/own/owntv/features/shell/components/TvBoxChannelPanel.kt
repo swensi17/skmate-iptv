@@ -1247,7 +1247,8 @@ private fun ChannelLine(
     val live = tv.own.owntv.ui.theme.liveAccent
     val liveHere = if (focused) playingInk(c.focus) else live
     androidx.compose.runtime.CompositionLocalProvider(
-        tv.own.owntv.ui.theme.LocalStagePalette provides if (focused) tv.own.owntv.ui.theme.StagePalette.Light else palette,
+        tv.own.owntv.ui.theme.LocalStagePalette provides
+            if (focused) tv.own.owntv.ui.theme.StagePalette.Light else palette,
         tv.own.owntv.ui.theme.LocalLiveAccent provides liveHere,
     ) {
     // The archive as on the channels screen: the blue tag in the row's top-right corner, the name stopping short of it.
@@ -1405,13 +1406,11 @@ internal fun tvBoxPanelColors(): TvBoxPanelColors =
         TvBoxPanelColors(
             fill = tv.own.owntv.ui.theme.DarkGround.fill(Color(0xF2232629)),
             text = Color.White, soft = Color.White.copy(alpha = 0.8f), faint = Color.White.copy(alpha = 0.55f),
-            focus = tv.own.owntv.ui.stage.SheetFocusFill, focusInk = PanelFocusInk,
+            focus = tv.own.owntv.ui.stage.SheetFocusFill, focusInk = tv.own.owntv.ui.theme.StagePalette.Light.text,
             line = Color(0x1FFFFFFF),
         )
     }
 
-/** The words on the light bar of the focused row, in the dark theme. */
-private val PanelFocusInk = Color(0xFF121212)
 private const val SCHEDULE_SETTLE_MS = 250L
 private const val SIDE_GAP = 24
 private const val SIDE_REFOCUS_MS = 40L

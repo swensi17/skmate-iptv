@@ -35,7 +35,9 @@ class ContrastTest {
 
     @Test
     fun `the name of the channel on air reads on the lit row of the player's list`() = accents.forEach { accent ->
-        listOf(SheetFocusFill, Color(0xFFDDE0E4)).forEach { bar -> reads("playing", accent.liveColour().legibleOn(bar), bar, TEXT_CONTRAST) }
+        listOf(SheetFocusFill, Color(0xFFDDE0E4)).forEach { bar ->
+            reads("playing", accent.liveColour().legibleOn(bar), bar, TEXT_CONTRAST)
+        }
     }
 
     @Test
