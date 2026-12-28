@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_undo">Rückgängig</string>
+    <string name="tel_fav_removed">Aus Favoriten entfernt</string>
+    <string name="tel_own_brightness">Eigene Player-Helligkeit</string>
+    <string name="tel_own_brightness_line">Im Vollbild, wird gemerkt</string>
+    <string name="tel_hide_buttons">Tasten ausblenden nach</string>
+    <string name="tel_drag_speed">Gestentempo</string>
+    <string name="tel_rows">Aussehen der Senderliste</string>
+    <string name="tel_row_programme">Laufende Sendung</string>
+    <string name="tel_search_start">Sender, Sendung oder Film eingeben</string>
+    <string name="tel_search_busy">Suche läuft…</string>
+</resources>

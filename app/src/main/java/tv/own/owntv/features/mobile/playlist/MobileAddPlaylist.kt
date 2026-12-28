@@ -207,7 +207,7 @@ private fun ImportDone(view: ImportView.Done, onDone: () -> Unit) {
     FeelOnce(MobileHaptics.DONE)
     val found = listOfNotNull(view.summary, rest).joinToString("\n").ifBlank { null }
     LaunchedEffect(Unit) {
-        TvNotices.show(title, found, millis = DONE_MS)
+        TvNotices.show(title, found, millis = DONE_MS, done = true)
         onDone()
     }
     MobileLoading()

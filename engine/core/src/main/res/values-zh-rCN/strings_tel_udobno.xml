@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_undo">撤销</string>
+    <string name="tel_fav_removed">已从收藏中移除</string>
+    <string name="tel_own_brightness">播放器独立亮度</string>
+    <string name="tel_own_brightness_line">全屏时使用，并会记住</string>
+    <string name="tel_hide_buttons">自动隐藏按钮</string>
+    <string name="tel_drag_speed">手势速度</string>
+    <string name="tel_rows">频道列表外观</string>
+    <string name="tel_row_programme">当前节目</string>
+    <string name="tel_search_start">输入频道、节目或电影</string>
+    <string name="tel_search_busy">正在搜索…</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_undo">元に戻す</string>
+    <string name="tel_fav_removed">お気に入りから削除しました</string>
+    <string name="tel_own_brightness">プレーヤー専用の明るさ</string>
+    <string name="tel_own_brightness_line">全画面で使用、記憶されます</string>
+    <string name="tel_hide_buttons">ボタンを隠すまで</string>
+    <string name="tel_drag_speed">ジェスチャーの速さ</string>
+    <string name="tel_rows">チャンネル一覧の表示</string>
+    <string name="tel_row_programme">放送中の番組</string>
+    <string name="tel_search_start">チャンネル、番組、映画を入力</string>
+    <string name="tel_search_busy">検索中…</string>
+</resources>

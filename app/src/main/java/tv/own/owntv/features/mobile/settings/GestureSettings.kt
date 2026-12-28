@@ -20,9 +20,11 @@ import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.mobile.kit.MobileScroll
 import tv.own.owntv.features.mobile.kit.MobileText
 import tv.own.owntv.features.mobile.kit.MobileType
+import tv.own.owntv.features.mobile.player.DragSpeed
 import tv.own.owntv.features.mobile.player.GesturePrefs
 import tv.own.owntv.features.mobile.player.PlayerAction
 import tv.own.owntv.features.mobile.player.PlayerGesture
+import tv.own.owntv.features.mobile.player.ScreenPrefs
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.StageColors
 
@@ -37,6 +39,9 @@ internal fun MobileGestures(onBack: () -> Unit) {
             Note(R.string.mobile_gestures_air)
             GestureCard(R.string.mobile_gesture_updown, PlayerGesture.UP_DOWN_LEFT, PlayerGesture.UP_DOWN_CENTER, PlayerGesture.UP_DOWN_RIGHT)
             Note(R.string.mobile_gestures_full)
+            MobileCard(modifier = Modifier.padding(top = 12.dp)) {
+                PickRow(OwnTVIcon.MOTION, stringResource(R.string.tel_drag_speed), ScreenPrefs.dragSpeed, DragSpeed.entries, { stringResource(it.label()) }, onPick = ScreenPrefs::dragAt)
+            }
             if (GesturePrefs.changed) {
                 MobileCard(modifier = Modifier.padding(top = 12.dp)) {
                     MobileRow(stringResource(R.string.mobile_gestures_reset), GesturePrefs::reset, icon = OwnTVIcon.REFRESH, touch = MobileHaptics.DONE)
@@ -58,6 +63,12 @@ private fun GestureCard(@StringRes title: Int, vararg gestures: PlayerGesture) =
 private fun Note(@StringRes text: Int) = MobileText(
     stringResource(text), MobileType.Line, StageColors.Muted, Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(start = 28.dp, end = 28.dp, top = 8.dp),
 )
+
+private fun DragSpeed.label(): Int = when (this) {
+    DragSpeed.SLOW -> R.string.motion_speed_slow
+    DragSpeed.NORMAL -> R.string.motion_speed_normal
+    DragSpeed.FAST -> R.string.motion_speed_fast
+}
 
 private fun PlayerGesture.label(): Int = when (this) {
     PlayerGesture.TAP_LEFT, PlayerGesture.DOUBLE_LEFT, PlayerGesture.UP_DOWN_LEFT -> R.string.mobile_zone_left

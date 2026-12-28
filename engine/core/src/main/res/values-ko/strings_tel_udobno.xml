@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_undo">되돌리기</string>
+    <string name="tel_fav_removed">즐겨찾기에서 삭제됨</string>
+    <string name="tel_own_brightness">플레이어 전용 밝기</string>
+    <string name="tel_own_brightness_line">전체 화면에 적용되고 기억됩니다</string>
+    <string name="tel_hide_buttons">버튼 숨기기까지</string>
+    <string name="tel_drag_speed">제스처 속도</string>
+    <string name="tel_rows">채널 목록 모양</string>
+    <string name="tel_row_programme">현재 프로그램</string>
+    <string name="tel_search_start">채널, 프로그램 또는 영화 입력</string>
+    <string name="tel_search_busy">검색 중…</string>
+</resources>

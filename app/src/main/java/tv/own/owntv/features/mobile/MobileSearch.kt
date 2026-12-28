@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,11 +27,8 @@ import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.content.SearchResults
 import tv.own.owntv.core.database.entity.ChannelEntity
-import tv.own.owntv.features.mobile.kit.MobileArt
-import tv.own.owntv.features.mobile.kit.MobileEmpty
 import tv.own.owntv.features.mobile.kit.MobileGroup
 import tv.own.owntv.features.mobile.kit.MobileList
-import tv.own.owntv.features.mobile.kit.MobileLoading
 import tv.own.owntv.features.mobile.kit.MobileRisingPage
 import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.mobile.kit.MobileSearchField
@@ -40,6 +38,8 @@ import tv.own.owntv.features.mobile.kit.lowWindow
 import tv.own.owntv.features.mobile.live.ChannelRowState
 import tv.own.owntv.features.mobile.live.MobileChannelMenu
 import tv.own.owntv.features.mobile.live.MobileChannelRow
+import tv.own.owntv.features.mobile.live.QuickTaps
+import tv.own.owntv.features.mobile.live.rememberFavouriteTap
 import tv.own.owntv.features.mobile.live.rememberMinute
 import tv.own.owntv.features.mobile.vod.MobilePoster
 import tv.own.owntv.features.mobile.vod.PosterCard
@@ -53,20 +53,20 @@ internal fun MobileSearch(playback: MobilePlayback, nav: MobileNav) {
     val vm: SearchViewModel = koinViewModel()
     val query by vm.query.collectAsStateWithLifecycle()
     val results by vm.results.collectAsStateWithLifecycle()
-    val busy by vm.busy.collectAsStateWithLifecycle()
+    val waiting by vm.waiting.collectAsStateWithLifecycle()
     val recent by vm.recentSearches.collectAsStateWithLifecycle()
     var menuFor by remember { mutableStateOf<ChannelEntity?>(null) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { if (query.isBlank()) runCatching { focus.requestFocus() } }
     MobileRisingPage(stringResource(R.string.common_nav_search), nav::back, widest = RowsWidth) {
         Column(Modifier.fillMaxSize()) {
-            MobileSearchField(query, vm::setQuery, Modifier.padding(horizontal = 16.dp, vertical = 4.dp).focusRequester(focus))
+            MobileSearchField(
+                query, vm::setQuery, Modifier.padding(horizontal = 16.dp, vertical = 4.dp).focusRequester(focus),
+                hint = stringResource(R.string.search_field_hint),
+            )
             when {
-                !SearchViewModel.isSearchable(query) -> MobileList {
-                    if (recent.isNotEmpty()) item { MobileGroup(stringResource(R.string.search_recent)) }
-                    items(recent) { MobileRow(it, { vm.setQuery(it) }, icon = OwnTVIcon.HISTORY) }
-                }
-                results.isEmpty -> if (busy) MobileLoading() else MobileEmpty(stringResource(R.string.search_nothing_found, query), MobileArt.SEARCH)
+                !SearchViewModel.isSearchable(query) -> SearchStart(recent, vm::setQuery, vm::clearRecentSearches)
+                results.isEmpty -> if (waiting) SearchWait() else SearchNothing(query)
                 else -> Results(results, playback, onOpen = { vm.rememberCurrentQuery(); nav.open(it) }, onPlayed = vm::rememberCurrentQuery) { menuFor = it }
             }
         }
@@ -90,30 +90,36 @@ private fun Results(
     val minute = rememberMinute()
     val channels = results.channels.map { it.channel }
     LaunchedEffect(channels) { if (channels.isNotEmpty()) live.ensureNowPlaying(channels) }
-    MobileList(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 8.dp)) {
-        if (channels.isNotEmpty()) item { MobileGroup(stringResource(R.string.search_channels)) }
-        items(channels, key = { "c${it.id}" }) { channel ->
-            MobileChannelRow(
-                channel,
-                ChannelRowState(
-                    now[channel.id], minute, playing = false, channel.id in favourites, recording = false, number = false,
-                    playlist = playlists[channel.sourceId],
-                ),
-                onOpen = { onPlayed(); playback.channel(channel, channels) }, onMenu = { onMenu(channel) }, Modifier.padding(horizontal = 8.dp),
-            )
-        }
-        posters(R.string.common_nav_movies, results.movies, { it.id }, { PosterCard(it.name, it.posterUrl, it.year?.toString(), it.rating) }) {
-            onOpen(MobileRoute.Movie(it))
-        }
-        posters(R.string.common_nav_series, results.series, { it.id }, { PosterCard(it.name, it.posterUrl, it.year?.toString(), it.rating) }) {
-            onOpen(MobileRoute.Series(it))
-        }
-        if (results.programmes.isNotEmpty()) item { MobileGroup(stringResource(R.string.search_on_tv)) }
-        items(results.programmes, key = { "p${it.channel.id}:${it.programme.startMs}" }) { found ->
-            MobileRow(
-                found.programme.title, { playback.programmeOf(found.channel) }, line = "${time(found.programme.startMs)} \u00b7 ${found.channel.name}",
-                icon = OwnTVIcon.EPG,
-            )
+    val star = rememberFavouriteTap(live)
+    val state = rememberLazyListState()
+    KeyboardAway(state)
+    QuickTaps {
+        MobileList(Modifier.fillMaxSize(), state, contentPadding = PaddingValues(bottom = 8.dp)) {
+            if (channels.isNotEmpty()) item { MobileGroup(stringResource(R.string.search_channels)) }
+            items(channels, key = { "c${it.id}" }) { channel ->
+                MobileChannelRow(
+                    channel,
+                    ChannelRowState(
+                        now[channel.id], minute, playing = false, channel.id in favourites, recording = false, number = false,
+                        playlist = playlists[channel.sourceId],
+                    ),
+                    onOpen = { onPlayed(); playback.channel(channel, channels) }, onMenu = { onMenu(channel) }, Modifier.padding(horizontal = 8.dp),
+                    onFavourite = { star(channel) },
+                )
+            }
+            posters(R.string.common_nav_movies, results.movies, { it.id }, { PosterCard(it.name, it.posterUrl, it.year?.toString(), it.rating) }) {
+                onOpen(MobileRoute.Movie(it))
+            }
+            posters(R.string.common_nav_series, results.series, { it.id }, { PosterCard(it.name, it.posterUrl, it.year?.toString(), it.rating) }) {
+                onOpen(MobileRoute.Series(it))
+            }
+            if (results.programmes.isNotEmpty()) item { MobileGroup(stringResource(R.string.search_on_tv)) }
+            items(results.programmes, key = { "p${it.channel.id}:${it.programme.startMs}" }) { found ->
+                MobileRow(
+                    found.programme.title, { playback.programmeOf(found.channel) }, line = "${time(found.programme.startMs)} \u00b7 ${found.channel.name}",
+                    icon = OwnTVIcon.EPG,
+                )
+            }
         }
     }
 }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_undo">Angre</string>
+    <string name="tel_fav_removed">Fjernet fra favoritter</string>
+    <string name="tel_own_brightness">Egen lysstyrke i avspilleren</string>
+    <string name="tel_own_brightness_line">I fullskjerm, huskes</string>
+    <string name="tel_hide_buttons">Skjul knapper etter</string>
+    <string name="tel_drag_speed">Hastighet for bevegelser</string>
+    <string name="tel_rows">Kanallistens utseende</string>
+    <string name="tel_row_programme">Pågående program</string>
+    <string name="tel_search_start">Skriv kanal, program eller film</string>
+    <string name="tel_search_busy">Søker…</string>
+</resources>

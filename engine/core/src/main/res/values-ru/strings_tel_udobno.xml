@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_undo">Вернуть</string>
+    <string name="tel_fav_removed">Убрано из избранного</string>
+    <string name="tel_own_brightness">Своя яркость в плеере</string>
+    <string name="tel_own_brightness_line">На весь экран, запоминается</string>
+    <string name="tel_hide_buttons">Скрывать кнопки через</string>
+    <string name="tel_drag_speed">Скорость жестов</string>
+    <string name="tel_rows">Вид списка каналов</string>
+    <string name="tel_row_programme">Текущая передача</string>
+    <string name="tel_search_start">Введите канал, передачу или фильм</string>
+    <string name="tel_search_busy">Ищу…</string>
+</resources>

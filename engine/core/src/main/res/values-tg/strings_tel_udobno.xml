@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_undo">Баргардондан</string>
+    <string name="tel_fav_removed">Аз дӯстдошта гирифта шуд</string>
+    <string name="tel_own_brightness">Равшании худи плеер</string>
+    <string name="tel_own_brightness_line">Дар экрани пурра, дар ёд мемонад</string>
+    <string name="tel_hide_buttons">Пинҳон кардани тугмаҳо баъди</string>
+    <string name="tel_drag_speed">Суръати ишораҳо</string>
+    <string name="tel_rows">Намуди рӯйхати каналҳо</string>
+    <string name="tel_row_programme">Барномаи ҷорӣ</string>
+    <string name="tel_search_start">Канал, барнома ё филмро нависед</string>
+    <string name="tel_search_busy">Меҷӯям…</string>
+</resources>

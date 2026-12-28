@@ -89,9 +89,9 @@ internal object PlayerGestures {
         else -> null
     }
 
-    /** A level (0..1) after the finger moved [dy] pixels; up is more. */
-    fun level(start: Float, dy: Float, height: Float): Float =
-        if (height <= 0f) start else (start - dy / height * LEVEL_PER_HEIGHT).coerceIn(0f, 1f)
+    /** A level (0..1) after the finger moved [dy] pixels; up is more, [speed] times as much. */
+    fun level(start: Float, dy: Float, height: Float, speed: Float = 1f): Float =
+        if (height <= 0f) start else (start - dy / height * LEVEL_PER_HEIGHT * speed).coerceIn(0f, 1f)
 
     /** How far a sideways move of [dx] winds a film of [durationMs] (0 when unknown). */
     fun seekMs(dx: Float, width: Float, durationMs: Long): Long {

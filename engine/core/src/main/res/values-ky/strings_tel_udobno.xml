@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_undo">Кайтаруу</string>
+    <string name="tel_fav_removed">Тандалмалардан алынды</string>
+    <string name="tel_own_brightness">Плеердин өз жарыктыгы</string>
+    <string name="tel_own_brightness_line">Толук экранда, эсте калат</string>
+    <string name="tel_hide_buttons">Баскычтарды жашыруу</string>
+    <string name="tel_drag_speed">Жаңсоо ылдамдыгы</string>
+    <string name="tel_rows">Каналдар тизмесинин көрүнүшү</string>
+    <string name="tel_row_programme">Азыркы берүү</string>
+    <string name="tel_search_start">Канал, берүү же фильм жазыңыз</string>
+    <string name="tel_search_busy">Издеп жатам…</string>
+</resources>

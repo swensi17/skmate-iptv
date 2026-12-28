@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_undo">തിരികെ കൊണ്ടുവരിക</string>
+    <string name="tel_fav_removed">പ്രിയപ്പെട്ടവയിൽ നിന്ന് നീക്കി</string>
+    <string name="tel_own_brightness">പ്ലെയറിന് സ്വന്തം തെളിച്ചം</string>
+    <string name="tel_own_brightness_line">പൂർണ്ണ സ്ക്രീനിൽ, ഓർത്തുവയ്ക്കും</string>
+    <string name="tel_hide_buttons">ബട്ടണുകൾ മറയ്ക്കാൻ</string>
+    <string name="tel_drag_speed">ആംഗ്യ വേഗം</string>
+    <string name="tel_rows">ചാനൽ പട്ടികയുടെ രൂപം</string>
+    <string name="tel_row_programme">ഇപ്പോഴത്തെ പരിപാടി</string>
+    <string name="tel_search_start">ചാനൽ, പരിപാടി അല്ലെങ്കിൽ സിനിമ എഴുതുക</string>
+    <string name="tel_search_busy">തിരയുന്നു…</string>
+</resources>

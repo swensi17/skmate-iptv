@@ -34,7 +34,7 @@ internal fun RecordingNews(playback: MobilePlayback) {
             when {
                 said == null -> Unit
                 said.failed -> showFailure(said.title)
-                else -> TvNotices.show(said.title, said.text, NEWS_MS, action = TvNotices.Action(open) { playback.recording(news.recording) })
+                else -> TvNotices.show(said.title, said.text, NEWS_MS, action = TvNotices.Action(open) { playback.recording(news.recording) }, done = true)
             }
         }
     }

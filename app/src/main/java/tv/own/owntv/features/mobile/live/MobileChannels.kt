@@ -98,6 +98,7 @@ private fun ChannelList(
     val playlists by vm.providerNames.collectAsStateWithLifecycle()
     val nowMs = rememberMinute()
     var menuFor by remember { mutableStateOf<ChannelEntity?>(null) }
+    val star = rememberFavouriteTap(vm)
     val archive by vm.catchupActive.collectAsStateWithLifecycle()
     if (docked) FollowEffect(playing?.id, channels, state)
     NowPlayingEffect(vm, channels, state, nowMs)
@@ -106,27 +107,30 @@ private fun ChannelList(
         if (refresh is LoadState.Loading) MobileLoading(modifier) else MobileEmpty(emptyText(query), if (query.isBlank()) MobileArt.CHANNELS else MobileArt.SEARCH, modifier)
         return
     }
-    MobileList(modifier.fillMaxSize(), state = state, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)) {
-        items(channels.itemCount, key = channels.itemKey { it.id }) { index ->
-            val channel = channels[index]
-            if (channel == null) {
-                // Not read yet, but it takes its place: with a channel hidden the list is read anew and must not move.
-                Spacer(Modifier.height(ChannelRowHeight))
-                return@items
+    QuickTaps {
+        MobileList(modifier.fillMaxSize(), state = state, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)) {
+            items(channels.itemCount, key = channels.itemKey { it.id }) { index ->
+                val channel = channels[index]
+                if (channel == null) {
+                    // Not read yet, but it takes its place: with a channel hidden the list is read anew and must not move.
+                    Spacer(Modifier.height(ChannelRowHeight))
+                    return@items
+                }
+                MobileChannelRow(
+                    channel,
+                    ChannelRowState(
+                        now = now[channel.id], nowMs = nowMs, playing = playback.shown && playback.live && playing?.id == channel.id,
+                        favourite = channel.id in favourites, recording = channel.id in recording, number = numbers,
+                        playlist = playlists[channel.sourceId],
+                    ),
+                    onOpen = {
+                        val here = docked && playback.shown && playback.live && !archive && playing?.id == channel.id
+                        if (here) playback.whole() else playback.channel(channel, channels.itemSnapshotList.items)
+                    },
+                    onMenu = { menuFor = channel },
+                    onFavourite = { star(channel) },
+                )
             }
-            MobileChannelRow(
-                channel,
-                ChannelRowState(
-                    now = now[channel.id], nowMs = nowMs, playing = playback.shown && playback.live && playing?.id == channel.id,
-                    favourite = channel.id in favourites, recording = channel.id in recording, number = numbers,
-                    playlist = playlists[channel.sourceId],
-                ),
-                onOpen = {
-                    val here = docked && playback.shown && playback.live && !archive && playing?.id == channel.id
-                    if (here) playback.whole() else playback.channel(channel, channels.itemSnapshotList.items)
-                },
-                onMenu = { menuFor = channel },
-            )
         }
     }
     menuFor?.let { channel ->

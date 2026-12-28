@@ -25,10 +25,12 @@ import tv.own.owntv.core.database.entity.RecordingEntity
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.subtitles.SubtitleController
 import tv.own.owntv.features.live.LiveViewModel
+import tv.own.owntv.features.mobile.live.ListPrefs
 import tv.own.owntv.features.mobile.live.TagPrefs
 import tv.own.owntv.features.mobile.player.DockPrefs
 import tv.own.owntv.features.mobile.player.GesturePrefs
 import tv.own.owntv.features.mobile.player.PlayFace
+import tv.own.owntv.features.mobile.player.ScreenPrefs
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.recordings.RecordingsViewModel
 import tv.own.owntv.features.series.SeriesViewModel
@@ -91,9 +93,14 @@ internal class MobilePlayback(
     var docks = false
     var dockInSight = false
 
+    /** Grows whenever the player is opened: what was on its way out by then stays. */
+    var opened = 0
+        private set
+
     /** The whole screen, from the place beside the list. */
     fun whole() {
         if (mode == PlayerMode.NONE) return
+        opened++
         expanded = true
         mode = PlayerMode.FULLSCREEN
     }
@@ -114,6 +121,7 @@ internal class MobilePlayback(
     val shown: Boolean get() = mode != PlayerMode.NONE
 
     private fun open(from: MainSection) {
+        opened++
         guideOf = null
         if (from != MainSection.LIVE_TV) models.live.clearLiveOnExo()
         if (from != MainSection.MOVIES && from != MainSection.SERIES && from != MainSection.RECORDINGS) subtitles.clear()
@@ -191,6 +199,7 @@ internal class MobilePlayback(
     }
 
     fun restore() {
+        opened++
         if (docks && live) whole() else if (mode == PlayerMode.MINI) mode = PlayerMode.FULLSCREEN
     }
 
@@ -227,6 +236,8 @@ internal fun rememberMobilePlayback(shell: ShellViewModel): MobilePlayback {
     DockPrefs.init(context)
     TagPrefs.init(context)
     BarPrefs.init(context)
+    ListPrefs.init(context)
+    ScreenPrefs.init(context)
     return remember(player) { MobilePlayback(models, player, subtitles, scope) }
 }
 

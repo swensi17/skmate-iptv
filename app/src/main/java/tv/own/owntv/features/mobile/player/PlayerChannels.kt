@@ -48,6 +48,8 @@ import tv.own.owntv.features.mobile.kit.slidesAway
 import tv.own.owntv.features.mobile.live.ChannelRowState
 import tv.own.owntv.features.mobile.live.MobileChannelMenu
 import tv.own.owntv.features.mobile.live.MobileChannelRow
+import tv.own.owntv.features.mobile.live.QuickTaps
+import tv.own.owntv.features.mobile.live.rememberFavouriteTap
 import tv.own.owntv.features.mobile.live.rememberMinute
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.LocalStagePalette
@@ -69,6 +71,7 @@ internal fun PlayerChannelList(playback: MobilePlayback, onProgramme: (ChannelEn
     val playlists by live.providerNames.collectAsStateWithLifecycle()
     val nowMs = rememberMinute()
     var menuFor by remember { mutableStateOf<ChannelEntity?>(null) }
+    val star = rememberFavouriteTap(live)
     val state = rememberLazyListState()
     val at = channels.indexOfFirst { it.id == playing?.id }
     LaunchedEffect(channels.size, at >= 0) { if (at > 0) state.scrollToItem(at - 1) }
@@ -79,18 +82,21 @@ internal fun PlayerChannelList(playback: MobilePlayback, onProgramme: (ChannelEn
             live.ensureNowPlaying(channels.subList(first.coerceAtMost(channels.size), last.coerceAtMost(channels.size)))
         }
     }
-    MobileList(modifier.fillMaxSize(), state = state, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)) {
-        itemsIndexed(channels, key = { _, c -> c.id }) { _, channel ->
-            MobileChannelRow(
-                channel,
-                ChannelRowState(
-                    now = now[channel.id], nowMs = nowMs, playing = channel.id == playing?.id,
-                    favourite = channel.id in favourites, recording = channel.id in recording, number = numbers,
-                    playlist = playlists[channel.sourceId],
-                ),
-                onOpen = { playback.channel(channel, channels) },
-                onMenu = { menuFor = channel },
-            )
+    QuickTaps {
+        MobileList(modifier.fillMaxSize(), state = state, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)) {
+            itemsIndexed(channels, key = { _, c -> c.id }) { _, channel ->
+                MobileChannelRow(
+                    channel,
+                    ChannelRowState(
+                        now = now[channel.id], nowMs = nowMs, playing = channel.id == playing?.id,
+                        favourite = channel.id in favourites, recording = channel.id in recording, number = numbers,
+                        playlist = playlists[channel.sourceId],
+                    ),
+                    onOpen = { playback.channel(channel, channels) },
+                    onMenu = { menuFor = channel },
+                    onFavourite = { star(channel) },
+                )
+            }
         }
     }
     menuFor?.let { MobileChannelMenu(it, playback, onProgramme, onDismiss = { menuFor = null }) }

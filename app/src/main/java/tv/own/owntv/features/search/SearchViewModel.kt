@@ -76,10 +76,12 @@ class SearchViewModel(
             if (!SearchViewModel.isSearchable(q)) {
                 _busy.value = false
                 emit(SearchResults())
+                settled.value = q
             } else {
                 _busy.value = true
                 try {
                     emit(withContext(Dispatchers.Default) { search(q) })
+                    settled.value = q
                 } finally {
                     _busy.value = false
                 }
@@ -90,6 +92,15 @@ class SearchViewModel(
     /** True from the moment a typed query is being looked up until its results are in. */
     private val _busy = MutableStateFlow(false)
     val busy: StateFlow<Boolean> = _busy.asStateFlow()
+
+    /** The query the results belong to. */
+    private val settled = MutableStateFlow("")
+
+    /** What is typed has no answer yet, from the very first letter: [busy] starts only once the typing rests. */
+    val waiting: StateFlow<Boolean> = combine(_query, settled) { typed, answered ->
+        isSearchable(typed) && typed.trim() != answered
+    }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     fun setQuery(q: String) {
         if (q.trim() != _query.value.trim()) lastFocusKey = null

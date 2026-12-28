@@ -57,7 +57,7 @@ import tv.own.owntv.player.errorHeadline
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.formatTimestamp
 
-private const val HIDE_AFTER_MS = 3_500L
+private const val SECOND_MS = 1_000L
 private const val HINT_MS = 700L
 private const val SHADE = 0.45f
 
@@ -70,7 +70,7 @@ internal fun PlayerControls(playback: MobilePlayback, state: PlayerState, onBack
     LaunchedEffect(state.controls, state.touched, playing) {
         // Paused, the buttons stay: the way back to playing must be in sight.
         if (state.controls && playing) {
-            delay(HIDE_AFTER_MS)
+            delay(ScreenPrefs.hideSecs * SECOND_MS)
             state.showControls(false)
         }
     }

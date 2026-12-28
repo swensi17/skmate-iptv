@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_undo">Desfazer</string>
+    <string name="tel_fav_removed">Removido dos favoritos</string>
+    <string name="tel_own_brightness">Brilho próprio do player</string>
+    <string name="tel_own_brightness_line">Em tela cheia, fica salvo</string>
+    <string name="tel_hide_buttons">Ocultar botões após</string>
+    <string name="tel_drag_speed">Velocidade dos gestos</string>
+    <string name="tel_rows">Aparência da lista de canais</string>
+    <string name="tel_row_programme">Programa atual</string>
+    <string name="tel_search_start">Digite um canal, programa ou filme</string>
+    <string name="tel_search_busy">Buscando…</string>
+</resources>

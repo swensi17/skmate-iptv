@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_undo">Qaytarish</string>
+    <string name="tel_fav_removed">Sevimlilardan olindi</string>
+    <string name="tel_own_brightness">Pleyerning oʻz yorqinligi</string>
+    <string name="tel_own_brightness_line">Toʻliq ekranda, eslab qolinadi</string>
+    <string name="tel_hide_buttons">Tugmalarni yashirish</string>
+    <string name="tel_drag_speed">Imo-ishora tezligi</string>
+    <string name="tel_rows">Kanallar roʻyxati koʻrinishi</string>
+    <string name="tel_row_programme">Hozirgi dastur</string>
+    <string name="tel_search_start">Kanal, dastur yoki film yozing</string>
+    <string name="tel_search_busy">Qidiryapman…</string>
+</resources>
