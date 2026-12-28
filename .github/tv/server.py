@@ -44,6 +44,18 @@ class H(http.server.BaseHTTPRequestHandler):
             self.send_response(200); self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b); return
         i=int(p[6:].split('.')[0]); d=open('two.ts' if i==900 else f'c{i%4}.ts','rb').read(); rate=len(d)/LEN
         print(f'{t:.3f} open {i} {self.path.partition("?")[2]}'.rstrip(),flush=True)
+        if 'utc=' in self.path and os.path.exists('pauza'):
+            # a recording from its first second, whatever range is asked; a viewer who stops reading for 8 s is dropped
+            m=open('pauza').read().strip(); self.connection.settimeout(8); self.send_response(200); self.send_header('Content-Type','video/mp2t')
+            if m=='len': self.send_header('Content-Length',str(int(rate*3600)//188*188))
+            self.end_headers(); pos=0; print(f'{t:.3f} archive {m} range {self.headers.get("Range")}',flush=True)
+            try:
+                while True:
+                    want=int((time.time()-t+2)*rate)//188*188
+                    while pos<want: q=pos%len(d); n=min(want-pos,len(d)-q,18800); self.wfile.write(d[q:q+n]); pos+=n
+                    time.sleep(.02)
+            except OSError as e: print(f'{time.time():.3f} archive dropped at {pos/rate:.1f}s {type(e).__name__}',flush=True)
+            self.close_connection=True; return
         self.send_response(200); self.send_header('Content-Type','video/mp2t'); self.end_headers()
         # half a second of what has just been on air, then as it comes
         pos=int(((t-T0)%LEN)*rate); start=pos=pos-pos%188; ahead=0.5

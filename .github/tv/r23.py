@@ -1,3 +1,4 @@
+import os
 # The complaints about 2.9.21, each on the minified apk; "old" runs the same on the published one.
 import json,sqlite3,cv2,numpy as np
 from dec26 import *
@@ -1060,6 +1061,12 @@ def onfilm(name):
     say('  not on',name,focused()); return False
 def folder(section='Фильмы',word='Кино'):
     ok(section+' open',goto(section)); time.sleep(3); key(22,wait=1)
+    if section=='Фильмы' and 'Начало (2010)' in texts(still_dump()):
+        # the section shows the posters at once: from the first of them
+        for i in range(14):
+            if 'Начало' in focused(): return
+            key(21,wait=.45)
+        return
     if word not in focused() and section=='Фильмы':
         for i in range(6):
             if word in focused(): break
@@ -1314,6 +1321,15 @@ def tel27():
         if tag=='tab': sh('settings put system user_rotation 1'); time.sleep(6); snap('te-tab-side'); sh('input swipe 1200 1300 1200 500 500'); time.sleep(2); snap('te-tab-low'); sh('settings put system user_rotation 0'); time.sleep(4)
         key(4,wait=3)
     ok('alive',alive())
+def pauza27():
+    # a recording paused for long goes on from its place, though the server dropped it and sends only from the start (5886)
+    seamless(); calm(); store('live_keys','LEFT=REWIND,RIGHT=FORWARD'); u=lambda x: int(re.search(r'utc=(\d+)',x)[1])
+    for m in ('eof','len'):
+        open('w/pauza','w').write(m); full(); n=len(srv()); key(*[21]*12,wait=1); time.sleep(12); a=[x for x in opens(n) if 'utc=' in x]
+        if not a: ok(f'pause {m}: the archive opens',False,opens(n)); continue
+        time.sleep(60); shot(f'pa-{m}-before'); sh('input keyevent 127'); time.sleep(45); shot(f'pa-{m}-paused'); n=len(srv()); sh('input keyevent 126'); time.sleep(75); r=[x.split(' ',1)[1] for x in srv()[n-1:] if 'archive' in x or 'utc=' in x]; b=[x for x in opens(n) if 'utc=' in x]
+        say(m,'first',a[-1:],'after',r); key(23,wait=0); snap(f'pa-{m}-after'); ok(f'pause {m}: the server had dropped it',any('dropped' in x for x in srv()),srv()[-6:]); ok(f'pause {m}: it goes on from its place',bool(b) and u(b[-1])-u(a[-1])>=50,[u(x)-u(a[-1]) for x in b])
+    os.remove('w/pauza'); store('live_keys',''); say(sh('logcat -d | grep -iE "started over|reconnect|http.*(error|connect)" | tail -40')); ok('alive',alive())
 back28=back16; exit28=exit16
 still(True); sh('wm size 1920x1080; wm density 285'); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(20)
 for f in sys.argv[1].split(','): say('=====',f); part(globals()[f])
