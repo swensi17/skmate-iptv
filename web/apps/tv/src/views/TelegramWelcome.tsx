@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { focusFirst, Popup, PopupButton, Qr, SocialIcon } from "@skmate/ui";
+import { focusFirst, Popup, PopupButton, Qr, SocialIcon, useLayout } from "@skmate/ui";
 import { OverSheet } from "./SettingsKit";
 import { t } from "../i18n";
 
@@ -31,6 +31,7 @@ export function TelegramWelcome({ quiet }: { quiet: boolean }) {
     }, 4000);
     return () => clearTimeout(id);
   }, [quiet]);
+  const { compact } = useLayout();
   const shown = open && quiet;
   useEffect(() => { if (shown) setTimeout(() => focusFirst(document, "tgw-ok"), 60); }, [shown]);
   if (!shown) return null;
@@ -40,11 +41,14 @@ export function TelegramWelcome({ quiet }: { quiet: boolean }) {
       <Popup label={t("tgWelcomeTitle")} width={620} onClose={done} returnFocus>
         <div class="tgw">
           {/* The mark covers the middle: the code's error correction (level M) reads round it. */}
-          <div class="set-qr-box tgw-qr"><Qr text={`https://t.me/${CHAT_HANDLE}`} size={232} /><span class="tgw-mark"><SocialIcon mark="telegram" /></span></div>
+          {compact ? <span class="tgw-logo"><SocialIcon mark="telegram" /></span>
+            : <div class="set-qr-box tgw-qr"><Qr text={`https://t.me/${CHAT_HANDLE}`} size={232} /><span class="tgw-mark"><SocialIcon mark="telegram" /></span></div>}
           <div class="tgw-title">{t("tgWelcomeTitle")}</div>
           <div class="tgw-body">{t("tgWelcomeBody")}</div>
-          <div class="tgw-handle">@{CHAT_HANDLE}</div>
-          <div class="tgw-addr">t.me/{CHAT_HANDLE}</div>
+          {/* A phone opens the chat itself: a link instead of the code. */}
+          {compact ? <a class="tgw-handle tgw-link" href={`https://t.me/${CHAT_HANDLE}`} target="_blank" rel="noopener" onClick={done}>@{CHAT_HANDLE}</a> : (
+            <><div class="tgw-handle">@{CHAT_HANDLE}</div><div class="tgw-addr">t.me/{CHAT_HANDLE}</div></>
+          )}
           <PopupButton id="tgw-ok" compact text={t("tgWelcomeOk")} onClick={done} />
         </div>
       </Popup>

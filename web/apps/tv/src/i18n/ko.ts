@@ -131,6 +131,7 @@ export const ko: Record<keyof typeof en, string> = {
   playlistErrTimeout: "서버 응답이 너무 느립니다",
   playlistErrCors: "재생목록 서버가 브라우저에서 여는 것을 허용하지 않습니다. TV에 앱을 설치하거나 다른 링크를 사용하세요",
   playlistBadUrl: "http 또는 https로 시작하는 링크를 입력하세요",
+  playlistVportal: "vportal 링크는 열 수 없습니다. M3U 링크를 입력하세요",
   confirmDeleteTitle: "플레이리스트를 삭제할까요?",
   confirmCancel: "취소",
   emptyTitle: "아직 채널이 없습니다",

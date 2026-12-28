@@ -131,6 +131,7 @@ export const ar: Record<keyof typeof en, string> = {
   playlistErrTimeout: "الخادم يتأخر كثيرًا في الرد",
   playlistErrCors: "خادم القائمة لا يسمح بفتحها من المتصفح. ثبّت التطبيق على التلفاز أو استخدم رابطًا آخر",
   playlistBadUrl: "أدخل رابطًا يبدأ بـ http أو https",
+  playlistVportal: "التطبيق لا يفتح روابط vportal. أدخل رابط M3U",
   confirmDeleteTitle: "حذف القائمة؟",
   confirmCancel: "إلغاء",
   emptyTitle: "لا توجد قنوات بعد",

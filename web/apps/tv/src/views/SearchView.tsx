@@ -29,6 +29,7 @@ import { PreviewVideo } from "./PreviewPane";
 import { SearchField } from "./SearchField";
 import { CHAT_HANDLE } from "./TelegramWelcome";
 import "./screens.css";
+import { previewClass, previewSizeOf } from "./previewSize";
 
 /*
  * Search as the Android app's TV-box Search screen (features/search/SearchScreen.kt): before anything is typed, a
@@ -361,7 +362,7 @@ export function SearchView({ channels, favorites, onOpen, onArchive, vod, onOpen
   const shownEntries = entries.slice(0, limit);
 
   return (
-    <div class={`screen sr${searching ? " results" : ""}`}>
+    <div class={`screen sr${searching ? " results" : ""}${compact ? "" : previewClass(previewSizeOf(settings))}`}>
       {/* Keys: the heading takes the caption's place when the results come, and without them Preact paired the new
           heading with the old field and made the field anew, which ended the typing in it. */}
       {searching || compact ? (

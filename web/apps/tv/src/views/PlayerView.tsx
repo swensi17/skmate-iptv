@@ -1,7 +1,7 @@
 import { knowSegment, liveLagKnown, measureLiveLag } from "../state/liveLag";
 import { note } from "../state/journal";
 import { freshAddress } from "../state/followList";
-import { approachStep, behindAt, freshTick, openedAt, REACH_MARGIN_S, archiveSeekTarget, archiveStepSec, fracIn, heldZapDue, HOLD_GAP_MS, holdStepSec, liveRewindStepOf, leftProgramme, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
+import { approachStep, behindAt, freshTick, openedAt, pieceAfter, REACH_MARGIN_S, archiveSeekTarget, archiveStepSec, fracIn, heldZapDue, HOLD_GAP_MS, holdStepSec, liveRewindStepOf, leftProgramme, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
 import { keepArchivePlace, INSIDE_WAIT_MS, insidePiece, sameAddress, SCRUB_FROM } from "../state/archiveResume";
 import { leftArchive, programmeAt, recordedAt, scrubUrl } from "../state/leftArchive";
 import { SeekTimeline } from "./SeekTimeline";
@@ -32,7 +32,7 @@ import { logoOf } from "./logoPick";
 import type { Settings } from "../state/settings";
 import { UiContext } from "../state/UiContext";
 import { warmNext, warmOnly } from "../state/warmNext";
-import { usePlayback } from "../state/usePlayback";
+import { pageInWindow, usePlayback } from "../state/usePlayback";
 import { useLongLoading } from "../state/useLongLoading";
 import { clock } from "../time";
 import { InfoChannelMark } from "./InfoChannelMark";
@@ -222,7 +222,7 @@ export function PlayerView(p: Props) {
   const own = useRef<HTMLVideoElement | null>(null);
   useLayoutEffect(() => { own.current = video.current; }, []); // before usePlayback puts the one that came over in its place
   /** The channel already plays in the list's window: its picture goes on here. */
-  const passes = !archive && liveBehind === 0;
+  const passes = !archive && liveBehind === 0 && !pageInWindow({ small: true, engine: engineOverride ?? settings.engine, userAgent: settings.userAgent }, target.headers);
   const [came] = useState(() => passes && canTake(target.url));
   /** A recording opened again that cannot be wound to where it was: the archive from that moment. */
   const lostRef = useRef<(s: number) => void>(() => undefined);
@@ -236,6 +236,7 @@ export function PlayerView(p: Props) {
     trackKey: itemKey,
     explain: true,
     live: !archive,
+    small: panel !== null, // not [dock]: that one goes only after the list has slid away, and a picked channel opened twice
     // Left for the channel list, the picture goes on in the window there.
     gives: passes,
     // Opened from there, it comes from the window.
@@ -262,7 +263,7 @@ export function PlayerView(p: Props) {
   useEffect(() => { if (state === "failed" && liveBehind > 0) setLiveBehind(0); }, [state, liveBehind]);
 
   // A recording from the guide plays in the same TV-box player as live, from the programme's start (as Android).
-  const scrubFrom = archive ? SCRUB_FROM.get(archive.url) ?? archive.programme.start : undefined;
+  const scrubFrom = archive ? SCRUB_FROM.get(archive.url) ?? openedAt(archive.url, archive.programme.start) : undefined;
   const programmes = guide.data.of(channel.id);
 
   // Position in a recording, read once a second.
@@ -641,7 +642,7 @@ export function PlayerView(p: Props) {
   useEffect(() => {
     const el = video.current;
     if (!el || scrubFrom === undefined) return;
-    const onEnded = () => applyScrub(scrubFrom + el.currentTime * 1000, true);
+    const onEnded = () => applyScrub(pieceAfter(scrubFrom + el.currentTime * 1000, archive?.programme.stop ?? 0), true);
     el.addEventListener("ended", onEnded);
     return () => el.removeEventListener("ended", onEnded);
   }, [scrubFrom, archive?.url]);

@@ -1,4 +1,6 @@
 import { runGate } from "./runGate";
+import { isCompact, isTextField } from "./layout";
+import { isLongPress } from "./touch";
 import { nextFocus, type Box, type Direction } from "./spatial";
 
 /** Remote-control key codes of the TV platforms; the browser's own arrows are handled by `key`. */
@@ -114,7 +116,7 @@ export function installDpad(onBack: () => boolean, onLongBack?: () => void): () 
   };
   // A right click is Back for a mouse, as the Back key is for a remote.
   // A long press on a touch screen sends the same event: that is not a Back, and must not open the browser menu either.
-  const onContext = (e: MouseEvent) => { e.preventDefault(); if (document.documentElement.getAttribute("data-input") !== "touch") onBack(); };
+  const onContext = (e: MouseEvent) => { if (isLongPress(e)) return; e.preventDefault(); onBack(); };
   // A repeat that outruns the screen is dropped (MainActivity.kt:85-107) in the capture phase, before any row sees it.
   const vertical = (e: KeyboardEvent) => e.keyCode === 38 || e.keyCode === 40;
   const pace = (e: KeyboardEvent) => {
@@ -141,9 +143,11 @@ export function installDpad(onBack: () => boolean, onLongBack?: () => void): () 
 /**
  * Puts focus on the first (or the named) focusable element of a freshly shown screen. The name is compared as
  * text, not put into a selector: a group called `HD "Orig"` must not break the lookup.
+ * Under a finger a text field is left alone: focused, it would bring up the soft keyboard nobody asked for.
  */
 export function focusFirst(root: ParentNode = document, id?: string): void {
   const all = Array.from(root.querySelectorAll<HTMLElement>("[data-focus]"));
   const el = id === undefined ? all[0] : all.find((e) => e.dataset.focus === id);
+  if (el && isCompact() && isTextField(el) && document.documentElement.getAttribute("data-input") === "touch") return;
   el?.focus();
 }

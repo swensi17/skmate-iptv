@@ -7,6 +7,7 @@ import "@skmate/ui/src/tokens.css";
 import "@skmate/ui/src/ui.css";
 import "./app.css";
 import { App } from "./App";
+import "./views/phone.css";
 import { installIconMarks } from "./views/iconMarks";
 import { installEdges, isCompact, fitStage, installHaptics, installLayout, installLegacySupport, installPointer, setHaptics } from "@skmate/ui";
 import { detectPlatform, registerRemoteKeys } from "./platform";

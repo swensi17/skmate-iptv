@@ -15,7 +15,12 @@ window itself, sizes are CSS px of the device, input is a finger.
 5. A coarse pointer (touch) or a smaller side under 900 CSS px: `compact`. Otherwise `tv`.
 
 `index.html` has a tiny inline script with the part it can know before the first paint (1, 2, 3, touch screen) and it
-only sets the viewport meta (`width=device-width, initial-scale=1, viewport-fit=cover`; the TV keeps `width=1920`).
+only sets the viewport meta (`width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content`;
+the TV keeps `width=1920`).
+
+**Media Station X** is a television whatever its size (`msx.ts`): `?msx=1` and the mark `skmate.msx` kept from it. A phone's
+own browser that once opened that address is not: there the mark is ignored and removed. The rules are written twice, in
+`msx.ts` and in the inline script of `index.html`; `msx.test.ts` runs both over the same list of devices.
 
 `installLayout()` writes these attributes on `<html>` and keeps them current on resize / rotation / input:
 
@@ -24,7 +29,8 @@ only sets the viewport meta (`width=device-width, initial-scale=1, viewport-fit=
 | `data-layout` | `tv` / `compact` | the layout |
 | `data-orient` | `portrait` / `landscape` | height > width is portrait |
 | `data-size` | `phone` / `tablet` | smaller side under 600 CSS px = phone (use in compact only) |
-| `data-input` | `touch` / `key` / `mouse` | the input used last (a TV starts as `key`, a touch device as `touch`) |
+| `data-input` | `touch` / `key` / `mouse` | the input used last (a TV starts as `key`, a touch device as `touch`). Typing with a phone's keyboard stays `touch` |
+| `data-kb` | absent / `on` / `over` | compact only: the soft keyboard is up. `over` = it lies over the page (iPhone), then `--kb-top` / `--kb-h` say what is in sight and `#app` takes that part |
 
 ## From TypeScript
 
@@ -64,6 +70,17 @@ Example:
 :root[data-layout="compact"] .lrow { min-height: var(--row-c); }
 :root[data-layout="compact"][data-orient="landscape"] .live { flex-direction: row; }
 ```
+
+## Typing on a phone
+
+- `InlineField` is two components: `RemoteField` (a row that OK turns into a text box) and `TouchField` (compact: always a real
+  `<input>`, 17 px so that an iPhone does not zoom, with a cross or an eye). What is typed is handed on at once (`onLive`), so a
+  button under the form is live before the field is left.
+- iPhone raises the keyboard only for a focus made inside the tap itself: `useLayoutEffect`, not `setTimeout`.
+- `contextmenu` means Back on a TV mouse, but a finger's long press sends it too: ask `isLongPress(e)` first.
+- A held finger opens a menu (`longPress.ts`) and its lifting is cancelled on the touched node, or it presses the line that came up under it.
+- Fixes for phones that belong to no single screen are in `views/phone.css`, loaded last, every rule under `html:root[data-layout="compact"]`.
+- The browser's Back is the app's Back (`webBack.ts`); only a second Back while the note about leaving is shown leaves the site.
 
 ## Tokens (`tokens.css`, defined on `:root[data-layout="compact"]`)
 

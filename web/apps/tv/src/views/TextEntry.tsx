@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import "./pin.css";
-import { Button, Icon, isBack, isCompact, Popup, type IconName } from "@skmate/ui";
+import { Button, Icon, isBack, isCompact, isLongPress, Popup, type IconName } from "@skmate/ui";
 import { OverSheet } from "./SettingsKit";
 import { keepVisible } from "./keepVisible";
 import { t } from "../i18n";
@@ -55,6 +55,8 @@ export function TextEntry(p: {
   const doneRef = useRef(done);
   doneRef.current = done;
 
+  // A phone: at once, still inside the tap, or an iPhone does not bring its keyboard up.
+  useLayoutEffect(() => { if (isCompact()) input.current?.focus(); }, []);
   useEffect(() => {
     const el = input.current;
     if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
@@ -69,7 +71,7 @@ export function TextEntry(p: {
       const inField = document.activeElement instanceof HTMLInputElement;
       if (isBack(e) && !(inField && e.key === "Backspace")) { e.preventDefault(); e.stopImmediatePropagation(); doneRef.current("back"); }
     };
-    const onContext = (e: MouseEvent) => { e.preventDefault(); e.stopImmediatePropagation(); if (document.documentElement.getAttribute("data-input") !== "touch") p.onCancel(); }; // a long press is not a right click
+    const onContext = (e: MouseEvent) => { e.stopImmediatePropagation(); if (isLongPress(e)) return; e.preventDefault(); p.onCancel(); }; // a long press is not a right click: it opens Paste
     document.addEventListener("keydown", onKey, true);
     document.addEventListener("contextmenu", onContext, true);
     return () => {

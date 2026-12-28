@@ -131,6 +131,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   playlistErrTimeout: "服务器响应超时",
   playlistErrCors: "播放列表服务器不允许从浏览器打开。请在电视上安装应用或使用其他链接",
   playlistBadUrl: "请输入以 http 或 https 开头的链接",
+  playlistVportal: "应用无法打开 vportal 链接。请输入 M3U 链接",
   confirmDeleteTitle: "删除此播放列表？",
   confirmCancel: "取消",
   emptyTitle: "还没有频道",

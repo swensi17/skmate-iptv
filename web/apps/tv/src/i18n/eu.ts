@@ -131,6 +131,7 @@ export const eu: Record<keyof typeof en, string> = {
   playlistErrTimeout: "Zerbitzariak gehiegi behar du erantzuteko",
   playlistErrCors: "Zerrendaren zerbitzariak ez du nabigatzailetik irekitzen uzten. Instalatu aplikazioa telebistan edo erabili beste esteka bat",
   playlistBadUrl: "Idatzi http edo https-rekin hasten den esteka",
+  playlistVportal: "Aplikazioak ez ditu vportal estekak irekitzen. Idatzi M3U esteka bat",
   confirmDeleteTitle: "Zerrenda ezabatu?",
   confirmCancel: "Utzi",
   emptyTitle: "Oraindik ez dago kanalik",

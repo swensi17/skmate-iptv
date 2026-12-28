@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addPlaylist, canonicalMac, isStalker, nameFromUrl, nextActive, normalizeUrl, playlistFromSearch, removePlaylist, stalkerSource, updatePlaylist, ALL_PLAYLISTS, joinPlaylists, splitLists } from "./playlists";
+import { addPlaylist, canonicalMac, isStalker, isVportal, nameFromUrl, nextActive, normalizeUrl, playlistFromSearch, removePlaylist, stalkerSource, updatePlaylist, ALL_PLAYLISTS, joinPlaylists, splitLists } from "./playlists";
 import { channelKey, toggle } from "./favorites";
 import { fetchPlaylist, looksLikeM3U, PlaylistError } from "./fetchPlaylist";
 
@@ -8,6 +8,8 @@ describe("playlist links", () => {
     expect(normalizeUrl("example.com/list.m3u")).toBe("http://example.com/list.m3u");
     expect(normalizeUrl("https://a.b/c")).toBe("https://a.b/c");
     expect(normalizeUrl("ftp://a.b/c")).toBeNull();
+    const vportal = "portal::[key:0000]http://tv.example/x"; // no playlist, and said so in its own words (#5802)
+    expect([normalizeUrl(vportal), isVportal(vportal), isVportal("http://portal.example/list.m3u")]).toEqual([null, true, false]);
     expect(normalizeUrl("   ")).toBeNull();
   });
   it("names a playlist by host and file", () => {

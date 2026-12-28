@@ -12,7 +12,8 @@
 import { gcmOpen } from "./gcm";
 
 const ALG = "AES-GCM";
-const aad = (code: string): Uint8Array => new TextEncoder().encode(`skmate-pair-v1:${code}`);
+/** ASCII alone, by hand: the 2016 Samsung has no TextEncoder. */
+const aad = (code: string): Uint8Array => new Uint8Array(`skmate-pair-v1:${code}`.split("").map((c) => c.charCodeAt(0)));
 
 export function toB64u(bytes: Uint8Array): string {
   let s = "";
@@ -32,7 +33,14 @@ export function fromB64u(s: string): Uint8Array | null {
   }
 }
 
-/** Whether this engine can seal and open (every TV since 2016 can; the oldest light build cannot, and then no key is made). */
+/**
+ * Whether this TV can open what a phone sealed for it: random numbers for the key are enough, gcm.ts does the rest. A TV
+ * with no crypto.subtle (Tizen 2.4, a page the engine does not count as secure) used to get no key, so its code was
+ * asked for over HTTPS alone, and where HTTPS hangs there was never a code at all (#5407, #5780).
+ */
+export const canOpen = (): boolean => typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function" && typeof TextDecoder !== "undefined";
+
+/** Whether the engine itself can seal (every TV since 2017 can; the oldest light build cannot). */
 export function canSeal(): boolean {
   const c = typeof crypto !== "undefined" ? crypto : undefined;
   return !!(c && c.subtle && typeof c.subtle.importKey === "function" && typeof c.getRandomValues === "function" && typeof TextEncoder !== "undefined" && typeof TextDecoder !== "undefined");

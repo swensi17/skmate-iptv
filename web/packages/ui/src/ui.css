@@ -447,6 +447,10 @@ label.st-field { cursor: text; }
   position: fixed; left: 0; top: 0; right: 0; bottom: 0; width: auto; height: auto;
   transform: none; overflow: hidden;
 }
+/* An iPhone's keyboard lies over the page: the app takes the part still in sight, and what is pinned to the window in it
+   (a transform makes #app the box of its fixed children) stays there too. See trackKeyboard in layout.ts. */
+:root[data-layout="compact"][data-kb="over"] #app { top: var(--kb-top, 0px); bottom: auto; height: var(--kb-h, 100%); transform: translateY(0); }
+:root[data-layout="compact"] { -webkit-text-size-adjust: 100%; }
 /* The popups, sheets and menus use the whole window with a margin, whatever width they were drawn for on the TV. */
 :root[data-layout="compact"] .st-popup-layer { padding: calc(var(--u) * 2 + var(--safe-top)) calc(var(--u) * 2 + var(--safe-right)) calc(var(--u) * 2 + var(--safe-bottom)) calc(var(--u) * 2 + var(--safe-left)); }
 :root[data-layout="compact"] .st-popup { width: 100%; max-width: 560px; max-height: 100%; padding: 20px 4px; border-radius: var(--r-card); font-size: var(--fs-body); }

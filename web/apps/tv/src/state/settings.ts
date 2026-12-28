@@ -1,4 +1,4 @@
-import { applyMotion, setChNavConfig, setStageZoom, type MotionSetting } from "@skmate/ui";
+import { applyMotion, readMsx, setChNavConfig, setStageZoom, type MotionSetting } from "@skmate/ui";
 import { OLD_TV } from "../platform/oldTv";
 import { contrast, inkOn, legible } from "./contrast";
 import { applyLook, fontStack, setVar } from "./look";
@@ -362,10 +362,7 @@ const PREVIEW_RESET_KEY = "skmate.preview273";
  * only a channel the viewer picks plays (MSX has its own player around ours). Remembered for the next starts.
  */
 export function inMsx(): boolean {
-  try {
-    if (typeof location !== "undefined" && /[?&]msx(=|&|$)/.test(location.search)) { localStorage.setItem("skmate.msx", "1"); return true; }
-    return localStorage.getItem("skmate.msx") === "1";
-  } catch { return false; }
+  return typeof location === "undefined" ? false : readMsx(typeof window === "undefined" ? globalThis as unknown as Window : window);
 }
 
 export type ChannelView = "list" | "compact" | "tiles";

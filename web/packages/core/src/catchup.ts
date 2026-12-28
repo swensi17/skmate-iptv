@@ -248,7 +248,9 @@ function xtreamStart(ms: number, tz?: ArchiveZone): string {
 function xtreamStyle(liveUrl: string, startMs: number, endMs: number, tz?: ArchiveZone): string | null {
   const g = XC_LIVE_URL.exec(liveUrl.split("?")[0] as string);
   if (!g) return null;
-  const durationMin = Math.max(1, Math.floor((endMs - startMs) / 60_000));
+  // The start is written to the minute, so the length is counted from that minute and up: a guide with seconds in it
+  // (20:00:45 to 20:30:30) got a recording that ended a minute and a half before the programme did (#5718).
+  const durationMin = Math.max(1, Math.ceil((endMs - Math.floor(startMs / 60_000) * 60_000) / 60_000));
   return `${g[1]}/streaming/timeshift.php?username=${g[2]}&password=${g[3]}&stream=${g[4]}&start=${xtreamStart(startMs, tz)}&duration=${durationMin}`;
 }
 

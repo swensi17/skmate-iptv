@@ -9,11 +9,11 @@ const apart = (a: Place, b: Place) => a.x + a.w <= b.x || b.x + b.w <= a.x || a.
 describe("the places", () => {
   for (const [w, h] of SIZES) {
     it(`nothing is cut and nothing overlaps at ${w}x${h}`, () => {
-      for (const text of [0.6, 1, 1.2, 1.4, 1.82]) for (const lines of LINES) for (const window of [false, true]) for (const side of ["left", "right"] as const) for (const feet of [1, 2]) {
+      for (const text of [0.6, 1, 1.2, 1.4, 1.82]) for (const lines of LINES) for (const window of [false, true]) for (const side of ["left", "right"] as const) for (const feet of [1, 2]) for (const big of window ? [0, 1, 2] : [0]) {
         const em = fitAll({ w, h, text, lines, window, side }, 0).em;
         const foot = Math.round((0.36 + 1.5 * feet) * em);
-        const f = fitAll({ w, h, text, lines, window, side }, foot);
-        const what = `${w}x${h} text ${text} lines ${lines} window ${window} feet ${feet}`;
+        const f = fitAll({ w, h, text, lines, window, side, big }, foot);
+        const what = `${w}x${h} text ${text} lines ${lines} window ${window} big ${big} feet ${feet}`;
         expect(f.list.h, what).toBe(f.rows * f.row);
         expect(f.rows, what).toBeGreaterThanOrEqual(3);
         expect(f.row, what).toBeGreaterThanOrEqual(Math.min(w, h) < 500 ? 22 : 19);
@@ -35,6 +35,10 @@ describe("the places", () => {
   });
   it("holds every number of rows the viewer may ask for on a TV, and on an Android one, which says 960x540", () => {
     for (const [w, h] of [[1920, 1080], [1280, 720], [960, 540]] as const) for (const lines of LINES) expect(fitAll({ w, h, text: 1, lines, window: false, side: "left" }, Math.round((1.86 * h) / 45)).rows).toBe(lines);
+  });
+  it("gives the window beside a list the size chosen in the app (#5787)", () => {
+    const [a, b, c] = [0, 1, 2].map((big) => fitAll({ w: 1920, h: 1080, text: 1, lines: 18, window: true, side: "left", big }, 45).box!.w) as [number, number, number];
+    expect(a).toBeGreaterThan(700); expect(b).toBeGreaterThan(a + 80); expect(c).toBeGreaterThan(b + 80);
   });
   it("gives larger letters fewer rows", () => {
     const at = (text: number) => fitAll({ w: 1920, h: 1080, text, lines: 18, window: false, side: "left" }, 45);

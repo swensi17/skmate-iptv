@@ -421,6 +421,18 @@
 /* Three columns: the programme steps aside, the channels reach up to the picture and stop 24 short of it: the picture
    starts at 1132 (stage 1728 − 36 − 560), the list at 440 (the categories): 1132 − 440 − 24. */
 .tp-cols .tp-list.narrow { width: 668px; }
+/* A larger preview window (Settings, previewSize.ts): the list and the programme give it their room, as on the channels screen. */
+.tp-home.pv-1 .tp-list, .tp-home.pv-1 .tp-guide { width: 611px; }
+.tp-home.pv-2 .tp-list, .tp-home.pv-2 .tp-guide { width: 437px; }
+.tp-cols.pv-1 .tp-list { width: 420px; }
+.tp-cols.pv-1 .tp-mid { left: 444px; width: 544px; }
+.tp-cols.pv-2 .tp-list { width: 400px; }
+.tp-cols.pv-2 .tp-mid { left: 424px; width: 424px; }
+.tp-cols.pv-1.tp-guide-on .tp-list, .tp-cols.pv-2.tp-guide-on .tp-list { width: 160px; }
+.tp-cols.pv-1.tp-guide-on .tp-mid { left: 184px; width: 804px; }
+.tp-cols.pv-2.tp-guide-on .tp-mid { left: 184px; width: 664px; }
+.tp-cols.pv-1 .tp-list.narrow { width: 548px; }
+.tp-cols.pv-2 .tp-list.narrow { width: 408px; }
 /* ЭФИР: the word in a capsule; "С начала" says its name under itself while the cursor is on it. */
 .tp-key.live { width: auto; padding: 0 20px; font-size: 18px; font-weight: 700; white-space: nowrap; }
 .tp-key.live > .tp-dot { flex: none; margin-right: 9px; }

@@ -248,8 +248,8 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
     /** The room of the heading and the keys. */
     get across(): { x: number; w: number } | null { return fit && fit.column ? fit.across : null; },
     /** The sizes for this window and these settings. */
-    fit(p: Prefs, w: number, h: number, scale: number, x: number, y: number): void {
-      wants = { w, h, text: scale, lines: p.lines, window: p.picture === "window", side: p.side };
+    fit(p: Prefs, w: number, h: number, scale: number, x: number, y: number, big = 0): void {
+      wants = { w, h, text: scale, lines: p.lines, window: p.picture === "window", side: p.side, big };
       logos = p.logos; numbers = p.numbers; corner = { x, y };
       arrange(true);
       if (page) { rows(list.at); settle(); calls.picture(box, true); }

@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ffffff">
@@ -16,7 +16,8 @@
 <style>
   :root { color-scheme: light; --bg: #ffffff; --text: #1b1c1f; --muted: #5f6670; --line: #8a9099; --brand: #57c6f3; --brand-text: #0a86bd; --on-brand: #062433; --soft: #f1f4f8; --bad: #d93025; --ok: #188038; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { height: 100%; }
+  html, body { height: 100%; -webkit-text-size-adjust: 100%; }
+  body { height: 100dvh; }
   body { margin: 0; display: flex; flex-direction: column; background: var(--bg); color: var(--text);
     font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
   header { display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top) + 18px) 20px 6px; }
@@ -66,6 +67,14 @@
   .go:disabled { cursor: default; }
   .tab:focus { outline: none; }
   .tab:focus-visible, .go:focus-visible { outline: 2px solid var(--brand-text); outline-offset: 2px; border-radius: 12px; }
+  /* The phone's keyboard is up: the whole page scrolls, so the field and the button under it are both within reach. */
+  @media (max-width: 639px) and (max-height: 460px) {
+    html, body { height: auto; }
+    body { min-height: 100%; }
+    main { flex: none; overflow: visible; padding-top: 10px; }
+    .digits { height: 56px; font-size: 38px; margin-bottom: 8px; }
+  }
+  @media (max-width: 359px) { .digits { font-size: 40px; letter-spacing: 11px; padding-left: 11px; } }
   /* A phone: the page is the form. A computer or a tablet: the same form as a card in the middle, never taller than the window. */
   .card { display: contents; }
   @media (min-width: 640px) {
@@ -83,7 +92,7 @@
     main { padding-top: 8px; }
     .digits { height: 56px; margin-bottom: 8px; font-size: 38px; }
     .seg { margin-bottom: 16px; }
-    .tab { height: 38px; }
+    .tab { height: 44px; }
     .f { margin-bottom: 14px; }
     .f input { height: 48px; }
     .f span { top: 12px; }
@@ -320,6 +329,19 @@
   ["code", "tk", "server", "user", "pass", "url", "name"].forEach(function (id) { $(id).addEventListener("input", refresh); });
   code.addEventListener("input", function () { var was = code.value; code.value = was.replace(/\D/g, "").slice(0, 6); if (code.value.length === 6 && was.length <= 6) haptic("tick"); });
   refresh();
+
+  // The keyboard's own key (Next, Done): on to the next empty field, and after the last one the keyboard goes.
+  document.querySelector("main").addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" || e.isComposing) return;
+    e.preventDefault();
+    var all = [].filter.call(document.querySelectorAll("main input"), function (x) { return x.offsetParent; }), i = all.indexOf(e.target);
+    var next = all.slice(i + 1).filter(function (x) { return !x.value && x.id !== "name"; })[0];
+    if (next) next.focus(); else e.target.blur();
+  });
+  document.querySelector("main").addEventListener("focusin", function (e) {
+    var t = e.target;
+    setTimeout(function () { if (document.activeElement === t && t.scrollIntoView) t.scrollIntoView({ block: "center" }); }, 350);
+  });
 
   function pick(k) {
     kind = k; seg.setAttribute("data-k", k);

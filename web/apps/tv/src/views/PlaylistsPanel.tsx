@@ -2,7 +2,7 @@ import { kindOf, PLAYLIST_KINDS, type PlaylistKind } from "@skmate/core";
 import { fromEntries } from "../state/library";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { PL_EVERY, RefreshRows } from "./refreshRows";
-import { focusFirst, Icon, Popup, Presence, useOwnBack } from "@skmate/ui";
+import { focusFirst, Icon, Popup, Presence, useLayout, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { desktop, type CompanionPayload } from "../state/desktop";
 import { isLocal, maybePlaylist, nameOfFile } from "../state/localFiles";
@@ -10,7 +10,7 @@ import { freeName, nameFromUrl, splitLists, stalkerSource, xtreamUrl, type Playl
 import type { Status } from "../state/usePlaylists";
 import { EditPlaylist, kindWords } from "./EditPlaylist";
 import { LinkDialog } from "./LinkDialog";
-import { readCopiedPlaylist } from "../platform/clipboard";
+import { ASK_MS, readCopiedPlaylist } from "../platform/clipboard";
 import { ChoiceList, EditorLayer, SIcon, SNote, SRow, useSheet, useSheetBack, OverSheet } from "./SettingsKit";
 import { useFilePicker } from "./useFilePicker";
 import { useNaming } from "./useNaming";
@@ -69,7 +69,10 @@ function AddSource(p: {
 
 /** "From your phone", "From the clipboard", "From a file" and "Type it here", each with its short line (AddSourceChooserScreen.kt). */
 function ChooserRows(p: { onPhone: () => void; onType: () => void; onFile: (fileName: string, text: string, name?: string) => Promise<string | null>; onLink: (link: string, name: string) => string | null; names: PlaylistStore["list"] }) {
-  useEffect(() => { const h = setTimeout(() => focusFirst(document, "pl-ch-phone"), 30); return () => clearTimeout(h); }, []);
+  const { compact, size } = useLayout();
+  // On the phone itself there is nothing to scan from a TV: it types and pastes right here (the same as in Wizard.tsx).
+  const here = compact && size === "phone" && !desktop();
+  useEffect(() => { const h = setTimeout(() => focusFirst(document, here ? "pl-ch-paste" : "pl-ch-phone"), 30); return () => clearTimeout(h); }, []);
   const [pasteErr, setPasteErr] = useState<string | null>(null);
   const [pasting, setPasting] = useState(false);
   const from = useRef("pl-ch-file");
@@ -84,7 +87,7 @@ function ChooserRows(p: { onPhone: () => void; onType: () => void; onFile: (file
   const paste = async () => {
     if (pasting) return;
     setPasting(true); setPasteErr(null);
-    const got = await readCopiedPlaylist();
+    const got = await (compact ? readCopiedPlaylist(ASK_MS) : readCopiedPlaylist());
     setPasting(false);
     if (!got) { setPasteErr(t("pasteNone")); return; }
     from.current = "pl-ch-paste";
@@ -94,14 +97,14 @@ function ChooserRows(p: { onPhone: () => void; onType: () => void; onFile: (file
   const end = <span class="sw-chevron"><Icon name="chevron" size={20} /></span>;
   return (
     <div class="src-form">
-      <FormRow id="pl-ch-phone" icon="PHONE" title={t("sa_setup_from_phone")} line={t("sa_settings_line_add_from_phone")} end={end} onClick={p.onPhone} />
-      <FormRow id="pl-ch-paste" icon="DOWNLOADS" title={t("pasteFrom")} line={pasting ? t("playlistLoading") : t("pasteFromLine")}
+      {here ? null : <FormRow id="pl-ch-phone" icon="PHONE" title={t("sa_setup_from_phone")} line={t("sa_settings_line_add_from_phone")} end={end} onClick={p.onPhone} />}
+      <FormRow id="pl-ch-paste" icon="DOWNLOADS" title={t("pasteFrom")} line={pasting ? t("playlistLoading") : t(compact ? "cardPasteLine" : "pasteFromLine")}
         onClick={() => void paste()} />
       {canPickFiles() ? <FormRow id="pl-ch-file" icon="FOLDER" title={t("plFilePick")} line={t("plKindHintFile")} onClick={file.open} /> : null}
       {file.node}
       {naming.node}
       {pasteErr ? <div class="src-field-error"><span>{pasteErr}</span></div> : null}
-      <FormRow id="pl-ch-type" icon="PENCIL" title={t("sa_settings_add_type_here")} line={t("sa_settings_line_add_type_here")} end={end} onClick={p.onType} />
+      <FormRow id="pl-ch-type" icon="PENCIL" title={t("sa_settings_add_type_here")} line={t(compact ? "cardTypeLine" : "sa_settings_line_add_type_here")} end={end} onClick={p.onType} />
     </div>
   );
 }

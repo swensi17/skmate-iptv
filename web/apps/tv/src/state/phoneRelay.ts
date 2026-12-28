@@ -1,5 +1,5 @@
 import type { CompanionPayload } from "./desktop";
-import { canSeal, canType, newKey, newTyped, openSealed, typedKey } from "./pairCrypto";
+import { canOpen, canType, newKey, newTyped, openSealed, typedKey } from "./pairCrypto";
 import { FIRST_WAY, refreshWays, rememberWay, type Way, waysNow } from "./ways";
 
 /*
@@ -144,8 +144,8 @@ const LIVE_MIN_S = 45;
 export function cachedCode(now = Date.now()): RelayCode | null {
   try {
     const c = JSON.parse(localStorage.getItem(CACHE_KEY) ?? "null") as RelayCode | null;
-    // A TV that can seal takes no kept code without a key (one from an older build): it would be sent in the clear.
-    return c && /^\d{6}$/.test(c.code) && typeof c.secret === "string" && c.until - now / 1000 > LIVE_MIN_S && (!canSeal() || (typeof c.key === "string" && (typeof c.typed === "string" || c.plain === true))) ? c : null;
+    // A TV that can open a box takes no kept code without a key (one from an older build): it would be sent in the clear.
+    return c && /^\d{6}$/.test(c.code) && typeof c.secret === "string" && c.until - now / 1000 > LIVE_MIN_S && (!canOpen() || (typeof c.key === "string" && (typeof c.typed === "string" || c.plain === true))) ? c : null;
   } catch {
     return null;
   }
@@ -156,8 +156,8 @@ export async function phoneCode(fresh = false, signal?: AbortSignal): Promise<Re
   const kept = fresh ? null : cachedCode();
   if (kept) return kept;
   // Plain HTTP only for a sealed playlist, and without the short key: that one is not for a line others can listen to.
-  const c = await relayCode(canSeal(), signal);
-  if (canSeal()) { c.key = newKey(); if (!c.plain) c.typed = (await canType()) ? newTyped() : ""; }
+  const c = await relayCode(canOpen(), signal);
+  if (canOpen()) { c.key = newKey(); if (!c.plain) c.typed = (await canType()) ? newTyped() : ""; }
   try { localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch { /* this session only */ }
   return c;
 }

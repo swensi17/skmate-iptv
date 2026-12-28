@@ -48,6 +48,14 @@ export function behindAt(now: number, place: { from: number; position: number; l
  */
 export const openedAt = (url: string, target: number): number => (/\d{4}-\d\d-\d\d:\d\d-\d\d(?!-?\d)/.test(url) ? Math.floor(target / 60_000) * 60_000 : target);
 
+/**
+ * Where the next piece of the archive starts once one has run out at [at]. A piece is asked for as long as its programme
+ * ([stop]) and ends a moment short of it: counted from there, the next one was the programme's last minute over again
+ * (an address goes by whole minutes), so what followed began with the end of what had just been seen.
+ */
+export const pieceAfter = (at: number, stop: number): number => (at < stop && stop - at <= PIECE_SHORT_MS ? stop : at);
+const PIECE_SHORT_MS = 20_000;
+
 /** Kept off the very end of the archive: the piece is opened a moment after the key, and by then its start had fallen out. */
 export const REACH_MARGIN_S = 120;
 

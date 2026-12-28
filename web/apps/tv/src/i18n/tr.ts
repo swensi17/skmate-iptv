@@ -131,6 +131,7 @@ export const tr: Record<keyof typeof en, string> = {
   playlistErrTimeout: "Sunucu çok geç yanıt veriyor",
   playlistErrCors: "Liste sunucusu tarayıcıdan açılmasına izin vermiyor. Uygulamayı TV'ye yükleyin veya başka bir bağlantı kullanın",
   playlistBadUrl: "http veya https ile başlayan bir bağlantı girin",
+  playlistVportal: "Uygulama vportal bağlantılarını açmaz. M3U bağlantısı girin",
   confirmDeleteTitle: "Liste silinsin mi?",
   confirmCancel: "İptal",
   emptyTitle: "Henüz kanal yok",

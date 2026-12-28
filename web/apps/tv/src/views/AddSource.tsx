@@ -1,7 +1,7 @@
 import { Fragment } from "preact";
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { focusFirst, Icon, isBack, Popup, useOwnBack, type IconName, typingOwnsBack } from "@skmate/ui";
+import { focusFirst, Icon, isBack, isCompact, Popup, useOwnBack, type IconName, typingOwnsBack } from "@skmate/ui";
 import type { PlaylistKind } from "@skmate/core";
 import { t, type Key } from "../i18n";
 import { canPickFiles } from "../platform/files";
@@ -9,11 +9,11 @@ import { useFilePicker } from "./useFilePicker";
 import { useNaming } from "./useNaming";
 import { maybePlaylist, nameOfFile } from "../state/localFiles";
 import { desktop } from "../state/desktop";
-import { canonicalMac, normalizeUrl, stalkerSource, xtreamUrl } from "../state/playlists";
+import { canonicalMac, isVportal, normalizeUrl, stalkerSource, xtreamUrl } from "../state/playlists";
 import { SIcon, OverSheet } from "./SettingsKit";
 import { InlineField } from "./InlineField";
 import { kindWords, nextKind } from "./EditPlaylist";
-import { readCopiedLink } from "../platform/clipboard";
+import { ASK_MS, copiedPlaylist, readCopiedLink, readCopiedPlaylist } from "../platform/clipboard";
 
 /*
  * Add a source in two steps. First the kind, a menu of big rows (M3U playlist, Xtream, Stalker where it works). Then
@@ -145,7 +145,7 @@ export function AddSourceForm(p: {
   const submit = () => {
     if (!canStart) return;
     const link = kind === "m3u" ? normalizeUrl(v.url) : kind === "xtream" ? xtreamUrl(v.server, v.user, v.pass) : stalkerSource(v.portal, v.mac);
-    if (!link) { setSent(t(kind === "m3u" ? "playlistBadUrl" : kind === "xtream" ? "xtBad" : "sa_setup_error_portal_address")); return; }
+    if (!link) { setSent(t(kind === "m3u" ? (isVportal(v.url) ? "playlistVportal" : "playlistBadUrl") : kind === "xtream" ? "xtBad" : "sa_setup_error_portal_address")); return; }
     const err = p.onSubmit(link, name.trim() || undefined, kind === "m3u" ? has : undefined);
     setSent(err);
     if (!err) setV((x) => ({ ...x, url: "", pass: "" }));
@@ -160,14 +160,31 @@ export function AddSourceForm(p: {
   const [copied, setCopied] = useState<string | null>(null);
   const linkField: FieldId = kind === "m3u" ? "url" : kind === "xtream" ? "server" : "portal";
   useEffect(() => {
-    if (choosing) return;
+    if (choosing || isCompact()) return; // a phone asks its owner before it lets a page read the clipboard: only on a tap
     let live = true;
     void readCopiedLink().then((x) => { if (live) setCopied(x); });
     return () => { live = false; };
   }, [choosing, kind]);
   // The row is always there; OK reads the clipboard at that moment (a TV may let the page read it only on a press).
   const [pasteNote, setPasteNote] = useState(false);
+  /** A whole M3U playlist as text (copied or pasted into the address) goes in as a playlist file. */
+  const takeText = (text: string): boolean => {
+    const add = p.onFile;
+    const got = add && kind === "m3u" ? copiedPlaylist(text) : null;
+    if (!add || got?.kind !== "text") return false;
+    if (name.trim()) void add("playlist.m3u", got.text, has, name.trim()).then(setSent);
+    else naming.ask(t("plMine"), (as) => add("playlist.m3u", got.text, has, as));
+    return true;
+  };
   const paste = async (f: FieldId) => {
+    if (isCompact()) {
+      const got = await readCopiedPlaylist(ASK_MS);
+      if (got?.kind === "text" && takeText(got.text)) { setPasteNote(false); return; }
+      if (got?.kind !== "link") { setPasteNote(true); return; }
+      setPasteNote(false);
+      typed(f, got.link);
+      return;
+    }
     const link = (await readCopiedLink()) ?? copied;
     if (!link) { setPasteNote(true); return; }
     setPasteNote(false);
@@ -203,7 +220,8 @@ export function AddSourceForm(p: {
       {FIELDS_OF[kind].map((f) => (
         <Fragment key={`${kind}-${f}`}>
           <InlineField id={id(`f-${f}`)} label={t(FIELDS[f].title)} value={v[f]} placeholder={FIELDS[f].example ? t(FIELDS[f].example!) : ""} secret={FIELDS[f].secret}
-            shown={shown} inputMode={FIELDS[f].mode} onKey={(e) => toGo(e, FIELDS[f].secret)} onCommit={(x) => typed(f, x)} />
+            shown={shown} onLive={f === "server" ? (x) => { setV((o) => ({ ...o, server: x })); setSent(null); } : undefined}
+            onPasteText={f === "url" ? takeText : undefined} inputMode={FIELDS[f].mode} onKey={(e) => toGo(e, FIELDS[f].secret)} onCommit={(x) => typed(f, x)} />
           {errorOf(f) ? <FieldError text={errorOf(f)!} /> : null}
           {f === linkField ? (
             <>

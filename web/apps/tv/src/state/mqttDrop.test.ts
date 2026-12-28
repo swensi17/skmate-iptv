@@ -54,7 +54,7 @@ function phone(search: string, key: string, code: number | "refused", list: unkn
     return code === "refused" ? Promise.reject(new TypeError("net")) : Promise.resolve({ status: code });
   };
   let done = false;
-  const document = { getElementById: el, querySelectorAll: () => [], documentElement: {}, body: { classList: { add: () => { done = true; }, remove: () => undefined } } };
+  const document = { getElementById: el, querySelector: () => el("main"), querySelectorAll: () => [], documentElement: {}, body: { classList: { add: () => { done = true; }, remove: () => undefined } } };
   new Function("window", "document", "navigator", "location", "fetch", "matchMedia", "WebSocket", script)({ crypto: globalThis.crypto, TextEncoder, WebSocket: Line }, document, { language: "ru", onLine: true }, { search, hash: `#k=${key}` }, fetch, () => ({ matches: true }), Line);
   el("server").value = "http://srv.tv:8080"; el("user").value = "u"; el("pass").value = "secret-word";
   return { el, sent, get done() { return done; }, async send(ms: number) { el("go").onclick!(); for (let i = 0; i < ms / 20 && !done && el("st").textContent === ""; i++) await wait(20); } };

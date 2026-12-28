@@ -133,6 +133,7 @@ export const uz: Record<keyof typeof en, string> = {
   playlistErrTimeout: "Server juda uzoq javob beryapti",
   playlistErrCors: "Server pleylistni brauzerda ochishga ruxsat bermayapti, ilovani televizorga oʻrnating yoki boshqa havola oling",
   playlistBadUrl: "http yoki https bilan boshlanadigan havolani kiriting",
+  playlistVportal: "Ilova vportal havolalarini ochmaydi. M3U havolasini kiriting",
   confirmDeleteTitle: "Pleylist oʻchirilsinmi?",
   confirmCancel: "Bekor qilish",
   emptyTitle: "Hozircha kanal yoʻq",

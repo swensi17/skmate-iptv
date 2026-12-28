@@ -131,6 +131,7 @@ export const ml: Record<keyof typeof en, string> = {
   playlistErrTimeout: "സെർവർ മറുപടി നൽകാൻ വൈകുന്നു",
   playlistErrCors: "പ്ലേലിസ്റ്റ് സെർവർ ബ്രൗസറിൽ നിന്ന് തുറക്കാൻ അനുവദിക്കുന്നില്ല. ടിവിയിൽ ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക അല്ലെങ്കിൽ മറ്റൊരു ലിങ്ക് ഉപയോഗിക്കുക",
   playlistBadUrl: "http അല്ലെങ്കിൽ https-ൽ തുടങ്ങുന്ന ലിങ്ക് നൽകുക",
+  playlistVportal: "ആപ്പ് vportal ലിങ്കുകൾ തുറക്കില്ല. M3U ലിങ്ക് നൽകുക",
   confirmDeleteTitle: "പ്ലേലിസ്റ്റ് ഇല്ലാതാക്കണോ?",
   confirmCancel: "റദ്ദാക്കുക",
   emptyTitle: "ഇതുവരെ ചാനലുകളില്ല",

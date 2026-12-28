@@ -20,14 +20,23 @@
           if (m) c = m[1] === "compact";
           else if (/web0s|webos|tizen/i.test(navigator.userAgent)) c = false;
           else c = !!w.Capacitor || !!(w.matchMedia && w.matchMedia("(pointer: coarse)").matches);
-          // Media Station X's WebView is small (960x540) but it is a television: never the compact layout there.
-          var msx = /[?&]msx=1/.test(w.location.search);
-          try { if (msx) w.localStorage.setItem("skmate.msx", "1"); else msx = w.localStorage.getItem("skmate.msx") === "1"; } catch (e) {}
-          if (msx) c = false;
-          if (c) vp.setAttribute("content", "width=device-width, initial-scale=1, viewport-fit=cover");
+          // Media Station X's WebView is small (960x540) but it is a television: never the compact layout there. A phone's
+          // own browser that once opened that address is not one (packages/ui/src/msx.ts, the same rules).
+          var ua = navigator.userAgent, touches = navigator.maxTouchPoints || 0, s = w.screen, framed = true, kept = false, msx;
+          try { framed = w.top !== w.self; } catch (e) {}
+          try { kept = w.localStorage.getItem("skmate.msx") === "1"; } catch (e) {}
+          var phone = !framed && touches > 0 && !!(w.matchMedia && w.matchMedia("(pointer: coarse)").matches)
+            && !/\b(TV|BRAVIA|AFT[A-Z]+|CrKey|Shield)\b|SmartTV|GoogleTV|MiTV|MiBOX|web0s|webos|tizen/i.test(ua)
+            && (/iPhone|iPod|iPad/.test(ua) || (/Macintosh/.test(ua) && touches > 1)
+              || (/Android/.test(ua) && /Mobile/.test(ua) && !!s && Math.min(s.width, s.height) > 0 && Math.min(s.width, s.height) < 600));
+          var view = /; wv\)/.test(ua) || (/iPhone|iPod|iPad/.test(ua) && !/Safari\//.test(ua));
+          msx = /[?&]msx(=|&|$)/.test(w.location.search) ? !phone || view : kept && !phone;
+          try { if (phone) { if (kept) w.localStorage.removeItem("skmate.msx"); } else if (msx) w.localStorage.setItem("skmate.msx", "1"); } catch (e) {}
+          if (msx) c = m ? c : false;
+          if (c) vp.setAttribute("content", "width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content");
           // An Android WebView (Media Station X) lays the page out 1920 wide but does not zoom it out: the picture comes
           // twice too large and cut. There the page takes the real width and the stage is fitted to it (fitStage).
-          if (msx || /; wv\)/.test(navigator.userAgent))
+          else if (msx || /; wv\)/.test(ua))
             vp.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no");
         } catch (e) {}
       })();

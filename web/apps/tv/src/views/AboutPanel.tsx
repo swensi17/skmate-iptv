@@ -1,4 +1,4 @@
-import { SocialIcon, type SocialMark } from "@skmate/ui";
+import { SocialIcon, useLayout, type SocialMark } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { packageVersion } from "../state/rollback";
 import { InfoCard, SIcon } from "./SettingsKit";
@@ -16,9 +16,11 @@ const LINKS: Link[] = [
 
 /**
  * О приложении (MorePages.kt AboutPage): the thanks with an outlined red heart, the four link cards (no fill, the
- * focus plate only, a line before each; OK shows the address as a QR code), the line before the disclaimer.
+ * focus plate only, a line before each; OK shows the address as a QR code, on a phone opens it), the line before the
+ * disclaimer.
  */
 export function AboutPanel({ onQr }: { onQr: (name: string, address: string) => void }) {
+  const { compact } = useLayout();
   // The TV's own lists (Homebrew Channel, Dev Manager) show the package's number, which stays when the app updates itself (#5458).
   const app = __APP_VERSION__.split("-")[0] as string, pkg = packageVersion()?.split("-")[0];
   return (
@@ -32,7 +34,7 @@ export function AboutPanel({ onQr }: { onQr: (name: string, address: string) => 
         <div key={l.address}>
           <div class="set-divider inset24" />
           <InfoCard id={`about-${l.address}`} plain title={l.name} label={t(l.what)} body={l.address}
-            lead={<span class="set-mark"><SocialIcon mark={l.mark} /></span>} onOk={() => onQr(l.name, l.address)} />
+            lead={<span class="set-mark"><SocialIcon mark={l.mark} /></span>} onOk={() => { if (compact) window.open(`https://${l.address}`, "_blank", "noopener"); else onQr(l.name, l.address); }} />
         </div>
       ))}
       <div class="set-divider inset24" />

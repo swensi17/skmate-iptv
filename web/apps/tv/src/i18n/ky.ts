@@ -133,6 +133,7 @@ export const ky: Record<keyof typeof en, string> = {
   playlistErrTimeout: "Сервер өтө көпкө жооп берет",
   playlistErrCors: "Сервер плейлистти браузерден ачтырбайт, телевизорго колдонмону орнотуңуз же башка шилтеме алыңыз",
   playlistBadUrl: "http же https менен башталган шилтемени киргизиңиз",
+  playlistVportal: "Колдонмо vportal шилтемелерин ачпайт. M3U шилтемесин киргизиңиз",
   confirmDeleteTitle: "Плейлист өчүрүлсүнбү?",
   confirmCancel: "Жокко чыгаруу",
   emptyTitle: "Азырынча канал жок",

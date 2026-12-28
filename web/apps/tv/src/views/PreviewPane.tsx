@@ -9,7 +9,7 @@ import { t } from "../i18n";
 import { Spinner } from "./Spinner";
 import type { Settings } from "../state/settings";
 import { canTake, dress } from "../state/handOver";
-import { usePlayback } from "../state/usePlayback";
+import { pageInWindow, usePlayback } from "../state/usePlayback";
 import { useLongLoading } from "../state/useLongLoading";
 import { GuideContext } from "../state/GuideContext";
 import { clock } from "../time";
@@ -281,9 +281,9 @@ export function PreviewVideo({ channel, settings, stage, recording, onAt, onLost
   const own = useRef<HTMLVideoElement | null>(null);
   // Before usePlayback puts the one that came over in its place.
   useLayoutEffect(() => { own.current = video.current; }, []);
-  const passes = stage === true && !recording;
+  const passes = stage === true && !recording && !pageInWindow({ small: true, engine: settings.engine, userAgent: settings.userAgent }, target.headers);
   const { state, reason } = usePlayback(video, target, {
-    userAgent: settings.userAgent, engine: settings.engine, bufferSeconds: 10, openTimeoutMs: settings.openTimeout * 1000, autoRestart: false, live: !recording, silent: !settings.previewAudio, takes: passes, gives: passes,
+    userAgent: settings.userAgent, engine: settings.engine, bufferSeconds: 10, openTimeoutMs: settings.openTimeout * 1000, autoRestart: false, live: !recording, silent: !settings.previewAudio, small: true, takes: passes, gives: passes,
   }, spare);
   const waits = useLongLoading(state === "loading", target.url, settings.zapSpinner);
   // The element drawn below; [video] may be one that came over, and it is to look the same.

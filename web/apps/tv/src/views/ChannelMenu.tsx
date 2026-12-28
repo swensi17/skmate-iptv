@@ -1,7 +1,7 @@
 import { createPortal } from "@skmate/ui";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { isAdultCategory, isAdultChannel, type Channel } from "@skmate/core";
-import { Drawer, focusFirst, Icon, isBack } from "@skmate/ui";
+import { Drawer, focusFirst, Icon, isBack, isLongPress } from "@skmate/ui";
 import { t } from "../i18n";
 import { ChannelLogo } from "./ChannelLogo";
 import { likeness, normalizeForEpg } from "@skmate/epg";
@@ -51,7 +51,7 @@ function useLayerKeys(root: { current: HTMLElement | null }, onBack: () => void)
       all[at < 0 ? 0 : Math.max(0, Math.min(all.length - 1, at + dir))]?.focus();
     };
     const onUp = (e: KeyboardEvent) => { const box = root.current; if (!box || box.classList.contains("out")) return; if (isEnter(e)) armed = true; e.stopPropagation(); };
-    const onContext = (e: MouseEvent) => { const box = root.current; if (!box || box.classList.contains("out")) return; e.preventDefault(); e.stopPropagation(); back.current(); };
+    const onContext = (e: MouseEvent) => { const box = root.current; if (!box || box.classList.contains("out")) return; e.stopPropagation(); if (isLongPress(e)) return; e.preventDefault(); back.current(); };
     window.addEventListener("keydown", onDown, true);
     window.addEventListener("keyup", onUp, true);
     window.addEventListener("contextmenu", onContext, true);
@@ -64,9 +64,11 @@ function useLayerKeys(root: { current: HTMLElement | null }, onBack: () => void)
 }
 
 /** How far a channel's guide may be moved, in hours (Android: the channel menu's "EPG time shift"). */
+/** In minutes first: a channel that runs a little behind its guide, so a recording opens on the end of the programme before (#5718). */
+const SHIFT_MINUTES = [1, 2, 3, 4, 5, 10, 15, 30, -1, -2, -3, -4, -5, -10, -15, -30];
 const SHIFT_HOURS = [-12, -10, -8, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 8, 10, 12];
-/** "+3 ч" in the app's language: the hours of its own "3 ч 05 мин". */
-export const hoursLabel = (min: number) => `${min > 0 ? "+" : min < 0 ? "−" : ""}${(t("gssHoursMinutes", { h: Math.abs(min) / 60, m: "|" }).split("|")[0] ?? "").trim()}`;
+/** "+3 ч" in the app's language: the hours of its own "3 ч 05 мин"; less than an hour as "+3 мин". */
+export const hoursLabel = (min: number) => `${min > 0 ? "+" : min < 0 ? "−" : ""}${min !== 0 && Math.abs(min) < 60 ? t("gssMinutes", { n: Math.abs(min) }) : (t("gssHoursMinutes", { h: Math.abs(min) / 60, m: "|" }).split("|")[0] ?? "").trim()}`;
 
 /**
  * The menu of one channel, opened by a long OK on its row (Android live/LiveScreen.kt ChannelContextMenu): a menu card
@@ -93,7 +95,7 @@ export function ChannelMenu(p: {
   const back = () => { if (step === "menu") p.onClose(); else setStep("menu"); };
   useLayerKeys(root, back);
   useEffect(() => {
-    if (step === "menu") focusFirst(root.current ?? document, "cm-fav");
+    if (step === "menu") focusFirst(root.current ?? document, "cm-watch");
     else if (step === "clear") focusFirst(root.current ?? document, "cmr-no");
     else if (step === "epg" || step === "shift") setTimeout(() => (root.current?.querySelector<HTMLElement>(".on[data-focus]") ?? root.current?.querySelector<HTMLElement>("[data-focus]"))?.focus(), 0);
   }, [step]);
@@ -164,7 +166,7 @@ export function ChannelMenu(p: {
           <div class="st-menu-list ch-menu-list">
             {item("cms-0", "CLOCK", t("cmCommon"), () => done({ shiftMin: undefined }), p.channel.guideShiftMin ? hoursLabel(p.channel.guideShiftMin) : undefined, own.shiftMin === undefined)}
             {/* The playlist moves this channel by itself (tvg-shift): not at all is then a choice too. */}
-            {(p.channel.guideShiftMin ? [0, ...SHIFT_HOURS] : SHIFT_HOURS).map((h) => item(`cms-h${h}`, "CLOCK", hoursLabel(h * 60), () => done({ shiftMin: h * 60 }), undefined, own.shiftMin === h * 60))}
+            {(p.channel.guideShiftMin ? [0] : []).concat(SHIFT_MINUTES, SHIFT_HOURS.map((h) => h * 60)).map((m) => item(`cms-m${m}`, "CLOCK", hoursLabel(m), () => done({ shiftMin: m }), undefined, own.shiftMin === m))}
           </div>
         ) : step === "clear" ? (
           <div class="st-menu-list ch-menu-list">
@@ -173,15 +175,15 @@ export function ChannelMenu(p: {
           </div>
         ) : (
           <div class="st-menu-list ch-menu-list">
-            {/* LiveScreen.kt ChannelContextMenu: the WATCH group, favourite first («Добавить в избранное» / «Удалить из избранного»). */}
+            {/* Watch first and under the cursor: favourite stood there, and people took channels out of it by a slip of the thumb (#5823). */}
             <div class="st-menu-group">{t("homeMenuWatch")}</div>
+            <button class="st-focusable st-menu-item" data-focus="cm-watch" onClick={p.onWatch}>
+              <Icon name="play" size={28} /><span class="st-menu-item-text">{t("remindWatch")}</span>
+            </button>
             <button class="st-focusable st-menu-item" data-focus="cm-fav" aria-pressed={p.favorite} onClick={p.onFav}>
               <Icon name="favorite" size={28} /><span class="st-menu-item-text">{t(p.favorite ? "homeRemoveFavourite" : "homeAddFavourite")}</span>
             </button>
             {p.onMove ? item("cm-move", "MOVE", t("cmMove"), p.onMove, p.moveOwn ? p.channel.group : undefined) : null}
-            <button class="st-focusable st-menu-item" data-focus="cm-watch" onClick={p.onWatch}>
-              <Icon name="play" size={28} /><span class="st-menu-item-text">{t("remindWatch")}</span>
-            </button>
             <button class="st-focusable st-menu-item" data-focus="cm-epg" onClick={p.onSchedule}>
               <Icon name="epg" size={28} /><span class="st-menu-item-text">{t("navGuide")}</span>
             </button>

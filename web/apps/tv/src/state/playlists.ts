@@ -28,6 +28,9 @@ export function freeName(base: string, list: ReadonlyArray<{ name: string }>): s
   return name;
 }
 
+/** A provider's own "portal::[key:…]http…" address: a closed format of one service, not a playlist (#5802). The viewer is told so. */
+export const isVportal = (input: string): boolean => /^\s*portal::/i.test(input);
+
 /** Accepts only http(s) links; everything else is not a playlist the TV can fetch. */
 export function normalizeUrl(input: string): string | null {
   const s = input.trim();

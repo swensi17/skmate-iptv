@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { canType, fromB64u, newKey, newTyped, openSealed, seal, toB64u, typedKey } from "./pairCrypto";
+import { canOpen, canSeal, canType, fromB64u, newKey, newTyped, openSealed, seal, toB64u, typedKey } from "./pairCrypto";
 
 describe("the phone's playlist sealed end to end", () => {
   const payload = { kind: "xtream", server: "http://srv.example:8080", user: "me", password: "p@ss w0rd", name: "Дом" };
@@ -13,6 +13,17 @@ describe("the phone's playlist sealed end to end", () => {
   it("makes the same key from a typed one everywhere (Android checks this very value)", async () => {
     expect(await typedKey("ABCD2345", "123456")).toBe("WV_76QQZqP96HaqbUovNJCPtdqoy8uNRbfutwtg3RYU");
     expect(newTyped()).toMatch(/^[A-HJ-NP-Z2-9]{8}$/);
+  });
+  it("has a key and opens on a TV with neither crypto.subtle nor TextEncoder (Samsung, #5780)", async () => {
+    const key = newKey(), box = await seal(key, "123456", payload), engine = crypto;
+    vi.stubGlobal("crypto", { getRandomValues: (a: Uint8Array) => engine.getRandomValues(a) });
+    vi.stubGlobal("TextEncoder", undefined);
+    try {
+      expect([canOpen(), canSeal()]).toEqual([true, false]);
+      expect(newKey()).toHaveLength(43);
+      expect(await openSealed(key, "123456", box.n, box.b)).toEqual(payload);
+      expect(await openSealed(key, "123457", box.n, box.b)).toBeNull();
+    } finally { vi.unstubAllGlobals(); }
   });
   it("opens on a TV whose engine refuses to (LG 2016, #5300), at any length, and still for nobody else", async () => {
     const key = newKey();

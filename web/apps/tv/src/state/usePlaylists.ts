@@ -8,7 +8,7 @@ import { desktop } from "./desktop";
 import { note } from "./journal";
 import { textOf } from "./textOf";
 import { saveHas } from "./films";
-import { addPlaylist, updatePlaylist, isStalker, xtreamGuide, loadStore, nextActive, normalizeUrl, playlistFromSearch, removePlaylist, saveStore, ALL_PLAYLISTS, joinPlaylists, splitLists, type PlaylistEntry, type PlaylistStore } from "./playlists";
+import { addPlaylist, updatePlaylist, isStalker, isVportal, xtreamGuide, loadStore, nextActive, normalizeUrl, playlistFromSearch, removePlaylist, saveStore, ALL_PLAYLISTS, joinPlaylists, splitLists, type PlaylistEntry, type PlaylistStore } from "./playlists";
 
 export type Status = { kind: "idle" } | { kind: "loading" } | { kind: "error"; message: string };
 
@@ -321,7 +321,7 @@ export function usePlaylists(every = -1) {
   /** Returns an error text when the link is not usable, null when the playlist was added. */
   const add = useCallback((input: string, name?: string, kind?: PlaylistKind): string | null => {
     const url = isStalker(input) ? input : normalizeUrl(input);
-    if (!url) return t("playlistBadUrl");
+    if (!url) return t(isVportal(input) ? "playlistVportal" : "playlistBadUrl");
     setStore((s) => {
       const list = addPlaylist(s.list, url, name, kind);
       const id = list.find((p) => p.url === url)?.id ?? null;
@@ -348,7 +348,7 @@ export function usePlaylists(every = -1) {
     const old = store.list.find((p) => p.id === id);
     if (!old) return null;
     const url = isLocal(old.url) ? old.url : isStalker(input) ? input : normalizeUrl(input);
-    if (!url) return t("playlistBadUrl");
+    if (!url) return t(isVportal(input) ? "playlistVportal" : "playlistBadUrl");
     const list = updatePlaylist(store.list, id, name, url, kind);
     if (!list) return t("playlistBadUrl");
     if (url !== old.url) cacheDrop(id); // another link is another list: the copy kept for the old one is not shown

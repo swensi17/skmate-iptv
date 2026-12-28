@@ -1,6 +1,6 @@
 import { ALL, FAV, type DrmChannel } from "../contract";
 import type { Ctx, Page } from "../page";
-import { brief, categoryOf, channelAt, indexIn, sizeOf } from "./channels";
+import { brief, categoryOf, channelAt, indexIn, sizeOf, watch } from "./channels";
 import { itemsPage, type Item } from "./menu";
 import { programmePage } from "./programme";
 
@@ -62,6 +62,7 @@ export function channelMenu(ctx: Ctx, c: DrmChannel, key: string): Page {
   };
   return itemsPage(ctx, c.name, () => {
     const out: Item[] = [
+      { name: w.watch, icon: "play", run: () => watch(ctx, c, key) }, // first: people took channels out of the favourites by a slip of the thumb (#5823)
       { name: w.addFav, icon: "heart", run: () => { favour(ctx, c); ctx.back(); } },
       { name: w.programme, icon: "list", run: () => ctx.swap(programmePage(ctx, c, false)) },
     ];

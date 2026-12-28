@@ -30,6 +30,7 @@ import { editKey } from "../state/channelEdits";
 import { MoveOrder } from "./CategoryMenu";
 import { moveIn } from "../state/moveIn";
 import { NoGuide } from "./PreviewPane";
+import { COLS_WINDOW_W, HOME_WINDOW, previewClass, type PreviewSize, previewSizeOf } from "./previewSize";
 import { DaysTag } from "./DaysTag";
 import { useFocusInside } from "./focusInside";
 import { Marquee, PlaylistCorner, Title } from "./ChannelRow";
@@ -70,20 +71,20 @@ const RUN_MS = 350;
 export interface DockRect { x: number; y: number; w: number; h: number }
 
 /** The picture's corner while the panel is open: right of the list (and of the categories), 36 from the top. */
-/** Three columns (2.7.1, as TiviMate): the picture's width at the right, the programme between it and the list. */
-const COLS_PICTURE_W = 560;
-/** The channels screen's preview card (home.css .hp-pane / .hp-card), in the same stage pixels. */
-const HOME_PREVIEW = { x: 882, y: 120, w: 821, h: 462 };
+/** Where the channels screen's preview card is from the top (home.css .hp-pane), in the same stage pixels. */
+const HOME_TOP = 120;
 const COLS_LIST_W = 440;
 const COLS_GUIDE_W = 644;
-export function dockRect(inset: number, menu: number, cols = false): DockRect {
+export function dockRect(inset: number, menu: number, cols = false, size: PreviewSize = 0): DockRect {
   if (cols) {
-    const w = COLS_PICTURE_W;
+    // Three columns (2.7.1, as TiviMate): the picture at the right, the programme between it and the list.
+    const w = COLS_WINDOW_W[size];
     // With the categories open all three columns slide right together (Android); the picture goes partly off.
     return { x: STAGE_W - 36 - w + inset + menu, y: DOCK_TOP, w, h: Math.round((w * 9) / 16) };
   }
   // One layout with the channels screen (2.7.2): the picture exactly where and as big as the screen's preview.
-  return { x: HOME_PREVIEW.x + inset + menu, y: HOME_PREVIEW.y, w: HOME_PREVIEW.w, h: HOME_PREVIEW.h };
+  const { x, w } = HOME_WINDOW[size];
+  return { x: Math.round(x) + inset + menu, y: HOME_TOP, w: Math.round(w), h: Math.round((w * 9) / 16) };
 }
 
 /** The picture [by] px narrower, still 16:9: no black bars above and below it. */
@@ -221,12 +222,14 @@ export function PlayerPanel(p: {
   const inset = catsOpen ? CATS_W : 0;
   const menu = menuOpen ? MENU_W : 0;
   const cols = !!p.columns && !history;
-  // The categories only narrow the list: the picture and what is under it keep their place and size.
-  const full = dockRect(0, 0, cols);
+  // The categories narrow the list; a large window (Settings › preview window) is the usual one meanwhile, as on the channels screen.
+  const chosen = phone() ? 0 : previewSizeOf(loadSettings());
+  const size = catsOpen && !cols ? 0 : chosen;
+  const full = dockRect(0, 0, cols, size);
   // The side menu pushes the screen right: the picture and what is under it give up its width, nothing leaves the edge.
   const dock = narrowed(full, menu); // the group is pushed by the menu as a whole (tp-group), the picture with it
   // Before the first draw: the panel was seen with the picture still full screen behind its hole.
-  useLayoutEffect(() => { p.onDock(narrowed(dockRect(0, menu, cols), menu)); }, [menu, cols]);
+  useLayoutEffect(() => { p.onDock(narrowed(dockRect(0, menu, cols, size), menu)); }, [menu, cols, size]);
   useLayoutEffect(() => () => p.onDock(null), []);
 
   // Focus is kept by channel: on opening, and back from the categories, the playing one.
@@ -449,7 +452,7 @@ export function PlayerPanel(p: {
   const underTop = dock.y + dock.h + 24;
   const underBox = { left: `${dock.x}px`, top: `${underTop}px`, width: `${dock.w}px` };
   return (
-    <div class={`tp${p.closing ? " out" : ""}${cols ? " tp-cols" : " tp-home"}${!cols && guideCh ? " tp-home-guide" : ""}${cols && colActive ? " tp-guide-on" : ""}`} role="dialog" aria-label={title}>
+    <div class={`tp${p.closing ? " out" : ""}${cols ? " tp-cols" : " tp-home"}${previewClass(size)}${!cols && guideCh ? " tp-home-guide" : ""}${cols && colActive ? " tp-guide-on" : ""}`} role="dialog" aria-label={title}>
       {guideCh ? (
         <div class="tp-guide">
           <GuideSide channel={guideCh} at={recordedAt(guideCh)} art={p.art} active onClose={closeGuide} onLeave={closeGuide} onLine={setCardProg} onRight={() => focusFirst(document, "tc-0")}

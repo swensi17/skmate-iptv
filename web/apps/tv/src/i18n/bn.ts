@@ -131,6 +131,7 @@ export const bn: Record<keyof typeof en, string> = {
   playlistErrTimeout: "সার্ভার উত্তর দিতে খুব দেরি করছে",
   playlistErrCors: "প্লেলিস্টের সার্ভার ব্রাউজার থেকে খুলতে দেয় না। টিভিতে অ্যাপ ইনস্টল করুন বা অন্য লিংক ব্যবহার করুন",
   playlistBadUrl: "http বা https দিয়ে শুরু হওয়া লিংক দিন",
+  playlistVportal: "অ্যাপ vportal লিংক খোলে না। M3U লিংক দিন",
   confirmDeleteTitle: "প্লেলিস্ট মুছবেন?",
   confirmCancel: "বাতিল",
   emptyTitle: "এখনও কোনো চ্যানেল নেই",

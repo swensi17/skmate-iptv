@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ffffff">
@@ -16,7 +16,8 @@
 <style>
   :root { color-scheme: light; --bg: #ffffff; --text: #1b1c1f; --muted: #5f6670; --brand: #57c6f3; --brand-text: #0a86bd; --on-brand: #062433; --soft: #f1f4f8; --bad: #d93025; --ok: #188038; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { height: 100%; }
+  html, body { height: 100%; -webkit-text-size-adjust: 100%; }
+  body { height: 100dvh; }
   body { margin: 0; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
   header { padding: calc(env(safe-area-inset-top) + 18px) 20px 6px; }
   .logo { display: block; width: clamp(72px, 21vw, 92px); height: auto; aspect-ratio: 468 / 104; }
