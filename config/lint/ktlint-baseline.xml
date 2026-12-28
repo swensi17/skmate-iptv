@@ -815,11 +815,11 @@
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="199" column="1" source="standard:spacing-between-declarations-with-annotations" />
         <error line="201" column="32" source="standard:annotation" />
-        <error line="962" column="19" source="standard:wrapping" />
-        <error line="965" column="27" source="standard:wrapping" />
-        <error line="1042" column="18" source="standard:wrapping" />
-        <error line="1043" column="94" source="standard:wrapping" />
-        <error line="1450" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="967" column="19" source="standard:wrapping" />
+        <error line="970" column="27" source="standard:wrapping" />
+        <error line="1047" column="18" source="standard:wrapping" />
+        <error line="1048" column="94" source="standard:wrapping" />
+        <error line="1455" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/stage/StageControls.kt">
         <error line="3" column="1" source="standard:import-ordering" />
