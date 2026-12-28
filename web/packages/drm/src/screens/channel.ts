@@ -1,7 +1,7 @@
 import { ALL, FAV, type DrmChannel } from "../contract";
 import type { Ctx, Page } from "../page";
 import { brief, categoryOf, channelAt, indexIn, sizeOf, watch } from "./channels";
-import { itemsPage, type Item } from "./menu";
+import { itemsPage, miniWord, type Item } from "./menu";
 import { programmePage } from "./programme";
 
 /** Lists with an order of their own: the favourites and the playlist's groups. "All", recent and archive follow the playlist. */
@@ -69,6 +69,7 @@ export function channelMenu(ctx: Ctx, c: DrmChannel, key: string): Page {
     if (c.days > 0) out.push({ name: w.records, icon: "history", run: () => ctx.swap(programmePage(ctx, c, true)) });
     if (cat.key === key && orderly(key) && n > 1 && place >= 0) out.push({ name: w.move, icon: "move", run: move });
     out.push({ name: w.hide, icon: "hide", run: () => { ctx.host.hide(c.id); ctx.note(`${brief(c.name)}: ${w.hidden}`); ctx.back(); } });
+    out.push({ name: w.mini, icon: "tv", value: miniWord(ctx), run: () => ctx.run("mini") });
     if (on) out.push({ name: w.audio, icon: "audio", run: () => ctx.run("audio") }, { name: w.subs, icon: "subs", run: () => ctx.run("subs") });
     return out;
   }, { left: false, start: 0 });
