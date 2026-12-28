@@ -24,6 +24,11 @@ class H(http.server.BaseHTTPRequestHandler):
         except OSError: print(f'{time.time():.3f} dud {ms} closed after {time.time()-t:.1f}',flush=True)
     def do_GET(self):
         t=time.time(); p=self.path.split('?')[0]
+        print(f'{t:.3f} agent {p} {self.headers.get("User-Agent")}',flush=True)
+        if p.startswith('/own/'):
+            # this one lets in the player it knows and no other
+            if 'MyBox' not in (self.headers.get('User-Agent') or ''): self.send_error(403); return
+            p=self.path='/'+p[5:]
         if p.startswith('/dud/'): self.dud(int(p[5:].split('.')[0]),t); return
         if p.startswith('/movie/'):
             b=open('film.mp4','rb').read(); g=re.match(r'bytes=(\d+)-(\d*)',self.headers.get('Range') or ''); a=int(g[1]) if g else 0; z=int(g[2]) if g and g[2] else len(b)-1

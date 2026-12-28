@@ -913,6 +913,80 @@ def tellang25():
         n=b[-1] if b else None
         if n is not None: tap(n); snap(f'la-{tag}-set'); sh('input swipe 540 1800 540 700 500'); time.sleep(2); snap(f'la-{tag}-set-2')
     sh('wm size 2560x1600; wm density 320'); put('owntv_locale','<string name="ui_language">ru</string>'); front(); snap('la-tablet'); r=still_dump(); n=find(r,'Настройки'); n is not None and tap(n); snap('la-tablet-set'); go(r'(^|[|])Каналы'); go('^Россия 1',wait=9); snap('la-tablet-play'); ok('alive',alive()); journal('tellang')
+# --- the chat of 28.12, on a television
+def held1():
+    held(); return dump() or dump()
+def docked():
+    # the small window at the corner: colours there, the list beside it
+    i=picture(); a=i[780:1000:3,1420:1860:3].astype(int); return round(float((a.max(2)-a.min(2)).mean()),1)
+def men26():
+    fresh(U+'pl.m3u'); start(); key(20,19); r=held1(); snap('men-0'); f=focused(); ok('the menu of a channel: Watch has the cursor',f.startswith('Смотреть'),f[:120]); key(20,wait=1); g=focused(); ok('favourite is the second line','избранн' in g,g[:120]); snap('men-1')
+    key(19,wait=1); m=len(srv()); key(23,wait=9); o=opens(m); snap('men-watch'); ok('OK on it: the channel is on, the list is away',bool(o) and not onlist(),o); fav=pull().execute('select count(*) from favorites').fetchone(); ok('and it is not a favourite',fav==(0,),fav)
+    def bymenu(tag):
+        start(); key(20,19,wait=1); held1(); g=''
+        for i in range(12):
+            g=focused()
+            if g.startswith('Мини-плеер'): break
+            key(20,wait=.5)
+        snap(tag+'-menu'); ok(tag+': the mini player is in the menu',g.startswith('Мини-плеер'),g[:100]); m=len(srv()); key(23,wait=10); snap(tag+'-on'); c=docked(); ok(tag+': the small picture is on, the list beside it',c>40 and onlist(),c,opens(m)); return c
+    bymenu('men-mini'); key(20,20,wait=1); snap('men-mini-moved')
+    store('mini_player_style','OFF'); bymenu('men-off')
+    full(); key(23,wait=3); snap('men-hud'); say('hud',focused()); key(22,wait=1); say(focused()); key(22,wait=1); f=focused(); snap('men-hud-mini'); say('third',f); key(23,wait=6); snap('men-hud-on'); c=docked(); ok('player: OK, right, right, OK docks it',c>40 and onlist(),c,f)
+    # the zoom
+    full(); store('live_keys','OK=ASPECT'); full(); key(23,wait=3); t=texts(snap('men-zoom')); ok('135% is among the zooms','135%' in t,t[:400])
+    for i in range(9):
+        if '135%' in focused(): break
+        key(20,wait=.5)
+    a=picture(); key(23,wait=2); key(4,wait=2); time.sleep(5); b=picture(); cv2.imwrite(OUT+'/men-zoom-on.jpg',cv2.resize(b,(960,540))); store('live_keys','')
+def pls26():
+    g=['Новости','Спорт','Кино']; e=lambda l,b: '\n'.join(['#EXTM3U']+[f'#EXTINF:-1 group-title="{g[i%3] if l!="Б" or i%3 else "Только Б"}",{l}-канал {i}\n{U}live/{b+i}.ts' for i in range(18)])+'\n'
+    open('w/a.m3u','w',encoding='utf8').write(e('А',0)); open('w/b.m3u','w',encoding='utf8').write(e('Б',100)); fresh(U+'a.m3u'); start(); key(20,19); key(21,wait=3); t=texts(snap('pls-one')); ok('one playlist: no line for it','Плейлист' not in t and 'Все плейлисты' not in t,t[:300])
+    ids=add(('Плейлист Б',U+'b.m3u',1,1)); long('default_source_id',-1); start(); key(20,19); a=seen(18); ok('all together: channels of both',only(a,'АБ'),len(a)); key(*[19]*20,wait=.05); key(21,wait=3); r=snap('pls-all'); t=texts(r); f=focused(); say('cursor',f)
+    ok('all: every playlist is a line',all(x in t for x in ('Плейлист А','Плейлист Б','Все плейлисты')),t[:400])
+    def line(name):
+        for d in (19,20):
+            for i in range(16):
+                f=focused()
+                if f.startswith(name): return True
+                key(d,wait=.4)
+        say('no line',name,focused()); return False
+    for name,l in (('Плейлист Б','Б'),('Плейлист А','А'),('Все плейлисты','АБ')):
+        x=line(name); key(23,wait=4); f=focused(); t=texts(snap('pls-open-'+l)); ok(f'{name}: opened, the cursor stays on it',x and f.startswith(name),f[:100]); ok(f'{name}: groups of its own',('Только Б' in t)==('Б' in l),t[:400])
+        key(23,wait=2); t=texts(snap('pls-fold-'+l)); ok(f'{name}: folded','Новости' not in t and 'Спорт' not in t,t[:300]); key(23,wait=2); key(22,wait=3); b=seen(18); ok(f'{name}: its channels',only(b,l),len(b),sorted(b)[:3]); key(*[19]*20,wait=.05); key(21,wait=3)
+    # a group both of them have, carried down (5778)
+    long('default_source_id',-1); start(); key(20,19); key(21,wait=3); line('Новости'); held1(); snap('pls-move-menu')
+    for i in range(8):
+        if focused().startswith('Переместить'): break
+        key(20,wait=.5)
+    key(23,wait=3); key(20,wait=1); snap('pls-move-down'); key(23,wait=4); r=snap('pls-moved'); t=texts(r); ok('a group of two playlists moved down stays there',0<t.find('Спорт')<t.find('Новости'),t[:400]); start(); key(20,19); key(21,wait=3); t=texts(snap('pls-moved-restart')); ok('and after a restart',0<t.find('Спорт')<t.find('Новости'),t[:400])
+def med26():
+    x=[f'#EXTINF:-1 group-title="Фильмы | Папка {k}" tvg-logo="{U}p{k%4}.png",Фильм {k}-{i} (20{10+i})\n{U}movie/{k*10+i}.mp4' for k in range(40) for i in range(3)]+[f'#EXTINF:-1 group-title="Сериалы",Кухня S01E{i:02d}\n{U}movie/{900+i}.mp4' for i in range(1,9)]+[f'#EXTINF:-1 group-title="Кино",Метод 1x{i:02d}\n{U}movie/{950+i}.mp4' for i in range(1,5)]
+    for k in range(4): cv2.imwrite(f'w/p{k}.png',np.full((600,400,3),((60*k+40),120,220-50*k),np.uint8))
+    open('w/med.m3u','w',encoding='utf8').write('\n'.join(['#EXTM3U']+x)+'\n'); fresh(U+'med.m3u',2,'med'); r=count(); ok('films and series of one playlist: each in its own place',r['channels']==0 and r['movies']==120 and r['series']==2 and r['episodes']==12,r)
+    ok('films open',goto('Фильмы')); time.sleep(3); key(22,wait=1)
+    def gap(tag):
+        r=still_dump(); f=[box(n) for n in r.iter('node') if n.get('focused')=='true']; i=picture(); y=bands(i,100,1700,95,1075); top=int(y[0])+95 if len(y) else 0; cv2.imwrite(f'{OUT}/{tag}.jpg',cv2.resize(i,(960,540)),[1,80]); say(tag,'first picture at',top,'cursor',f[-1:],focused()[:60]); return top,f[-1] if f else None
+    a=gap('med-0'); T=a[0]; bad=[]
+    for i in range(1,8):
+        key(20,wait=2); g=gap(f'med-down{i}'); (abs(g[0]-T)>12 or not g[1] or g[1][3]>1080) and bad.append((i,g))
+    for i in range(1,8):
+        key(19,wait=2); g=gap(f'med-up{i}'); (abs(g[0]-T)>12) and bad.append((-i,g))
+    ok('folders: whole rows from the top wherever the cursor goes',not bad,T,bad); key(23,wait=5); snap('med-titles'); goto('Сериалы'); snap('med-series')
+    # the other look of the library
+    store('vod_layout','SEPARATE'); goto('Фильмы'); time.sleep(3); key(22,22,wait=1); gap('med-sep0'); key(20,20,20,wait=1.5); gap('med-sep3'); key(20,20,20,wait=1.5); gap('med-sep6'); store('vod_layout','CINEMATIC')
+def lite26():
+    g=['Новости','Спорт','Кино','Детские']; e=lambda l,b: '\n'.join(['#EXTM3U']+[f'#EXTINF:-1 group-title="{g[i%4]}",{l}-канал {i}\n{U}live/{b+i}.ts' for i in range(24)])+'\n'
+    open('w/a.m3u','w',encoding='utf8').write(e('А',0)); open('w/b.m3u','w',encoding='utf8').write(e('Б',100)); fresh(U+'a.m3u'); add(('Плейлист Б',U+'b.m3u',1,1)); long('default_source_id',-1); store('drm_prefs',json.dumps({'keys':{'blue':'categories'}})); store('design','DRM'); start(); time.sleep(12); snap('lt-0')
+    key(23,wait=8); snap('lt-list'); m=len(srv()); held(); snap('lt-menu'); key(23,wait=8); o=opens(m); snap('lt-watch'); ok('Lite: the first line of the menu opens the channel',bool(o) or not pull().execute('select count(*) from favorites').fetchone()[0],o); start(); time.sleep(12)
+    key(23,wait=5); key(23,wait=5); key(23,wait=5); held(); key(*[20]*5,wait=.6); snap('lt-mini-line'); key(23,wait=5); snap('lt-mini-1'); say('kept',adb('exec-out',f'cat {D}/files/datastore/owntv_settings.preferences_pb',out=True)[-400:])
+    # a category carried down
+    key(21,wait=3); snap('lt-cats'); key(*[20]*2,wait=.6); snap('lt-cats-2')
+def form26():
+    fresh(U+'pl.m3u'); adding(); snap('fr-kinds'); press('^Ввести здесь',10); time.sleep(3); snap('fr-form'); press('^M3U|^Ссылка',4); snap('fr-m3u')
+    typed('^Адрес|^URL|лейлист|^Ссылка','portal::[key:1234]http://host.tv/list'); time.sleep(3); t=texts(snap('fr-portal')); ok('a link of another kind: said at once','Такая ссылка не поддерживается' in t,t[:600]); r=still_dump(); f=[label(n) for n in r.iter('node') if 'User-Agent' in label(n)]; say('agent row',f)
+def agent26():
+    fresh(U+'pl.m3u'); adding(); press('^Ввести здесь',10); time.sleep(3); typed('^Адрес|^URL|лейлист|^Ссылка',U+'own/pl.m3u'); time.sleep(12); t=texts(snap('ag-refused')); ok('refused, and told to check the User-Agent','User-Agent' in t,t[-500:]); x=typed('^User-Agent','MyBox/1.0'); time.sleep(10); t=texts(snap('ag-typed')); ok('the User-Agent is typed on the same form',x,t[-400:])
+    n=imported('ag'); L=[l for l in srv() if ' agent ' in l and 'own' in l]; say(L[-6:]); ok('the playlist came with it',len(n)==2 and 'MyBox' in L[-1],n,L[-1:]); c=pull(); ids=[x[0] for x in c.execute('select id from sources order by id')]; ua=c.execute('select userAgent from sources order by id').fetchall(); c.close(); say(ua); long('default_source_id',ids[-1]); m=len(srv()); full(); time.sleep(5); q=[l for l in srv()[m-1:] if ' agent /live/' in l]; ok('and the channel is asked for with it too',bool(q) and all('MyBox' in l for l in q),q[:3])
 back28=back16; exit28=exit16
 still(True); sh('wm size 1920x1080; wm density 285'); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(20)
 for f in sys.argv[1].split(','): say('=====',f); part(globals()[f])
