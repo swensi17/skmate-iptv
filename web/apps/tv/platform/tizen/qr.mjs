@@ -6,6 +6,9 @@ import { fileURLToPath } from "node:url";
 import { lanPage } from "../lan/page.mjs";
 
 export const SERVICE_FILE = "service/service.js";
+/** The row on the home screen (src/state/homeRow.ts): a service of its own, the TV starts it by itself too. */
+export const PREVIEW_FILE = "service/preview.js";
+export const previewService = () => readFileSync(fileURLToPath(new URL("service/preview.js", import.meta.url)), "utf8").replace(/\r\n/g, "\n");
 
 /**
  * The config.xml of the package with the service, from the ordinary one:
@@ -22,7 +25,11 @@ export function qrConfig(config) {
   let out = put(config, /required_version="[^"]*"/, 'required_version="3.0"');
   out = put(out, /(\n *)(<feature name="http:\/\/tizen\.org\/feature\/screen\.size\.all"\/>)/, '$1$2$1<feature name="http://tizen.org/feature/web.service"/>');
   out = put(out, /(\n *)<tizen:profile name="tv"\/>/, `$1<tizen:privilege name="http://tizen.org/privilege/application.launch"/>$1<tizen:profile name="tv-samsung"/>` +
-    `$1<tizen:service id="${id}.Service">$1  <tizen:content src="${SERVICE_FILE}"/>$1  <tizen:name>SkMate QR</tizen:name>$1  <tizen:description>The page a phone opens over the home Wi-Fi, only while the QR is on the screen</tizen:description>$1</tizen:service>`);
+    `$1<tizen:service id="${id}.Service">$1  <tizen:content src="${SERVICE_FILE}"/>$1  <tizen:name>SkMate QR</tizen:name>$1  <tizen:description>The page a phone opens over the home Wi-Fi, only while the QR is on the screen</tizen:description>$1</tizen:service>` +
+    `$1<tizen:service id="${id}.Preview" auto-restart="false">$1  <tizen:content src="${PREVIEW_FILE}"/>$1  <tizen:name>SkMate Preview</tizen:name>$1  <tizen:icon src="icon.png"/>` +
+    `$1  <tizen:description>The recently watched channels on the home screen</tizen:description>$1  <tizen:category name="http://tizen.org/category/service"/>$1</tizen:service>` +
+    `$1<tizen:metadata key="http://samsung.com/tv/metadata/use.preview" value="bg_service"/>` +
+    `$1<tizen:app-control>$1  <tizen:src name="index.html" reload="disable"/>$1  <tizen:operation name="http://samsung.com/appcontrol/operation/eden_resume"/>$1</tizen:app-control>`);
   return out;
 }
 

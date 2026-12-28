@@ -1441,6 +1441,8 @@ export const hu: Record<keyof typeof en, string> = {
   recentPicturesDesc: "Jelenet a filmből vagy sorozatból a logó helyett az élő adás alatti sorban",
   recentPreview: "Legutóbbi csatornák az ablakban",
   recentPreviewDesc: "Állj meg egy csatornán, és elindul a kis ablakban",
+  homeRow: "Legutóbbiak a tévé kezdőképernyőjén",
+  homeRowDesc: "Jelöld ki a SkMate-et a kezdőképernyőn, és megjelennek a csatornák",
   sa_settings_skip_counts: "Ugrások mérete",
   sa_settings_ch_nav_up: "CH+ / Visszatekerés ugrás (az első felé)",
   sa_settings_ch_nav_up_description: "Hány elemet ugrik felfelé egy CH+/RW gombnyomás. A hosszú nyomás mindig az első elemre visz.",

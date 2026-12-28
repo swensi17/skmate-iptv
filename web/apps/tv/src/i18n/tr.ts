@@ -1441,6 +1441,8 @@ export const tr: Record<keyof typeof en, string> = {
   recentPicturesDesc: "Canlı yayının altındaki sırada logo yerine filmden veya diziden bir kare",
   recentPreview: "Son kanallar pencerede",
   recentPreviewDesc: "Bir kanalda durun, küçük pencerede oynar",
+  homeRow: "TV ana ekranında son izlenenler",
+  homeRowDesc: "Ana ekranda SkMate üzerine gelin, kanallar görünür",
   sa_settings_skip_counts: "Atlama sayıları",
   sa_settings_ch_nav_up: "CH+ / Geri sarma atlaması (başa doğru)",
   sa_settings_ch_nav_up_description: "CH+/RW tuşuna bir kez basıldığında kaç öge yukarı atlanacağı. Uzun basıldığında her zaman ilk ögeye gidilir.",

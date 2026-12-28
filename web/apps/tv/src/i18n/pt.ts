@@ -1441,6 +1441,8 @@ export const pt: Record<keyof typeof en, string> = {
   recentPicturesDesc: "Uma cena do filme ou da série em vez do logotipo na linha sob o ao vivo",
   recentPreview: "Canais recentes na janela",
   recentPreviewDesc: "Pare em um canal e ele toca na janela pequena",
+  homeRow: "Recentes na tela inicial da TV",
+  homeRowDesc: "Destaque o SkMate na tela inicial para ver os canais",
   sa_settings_skip_counts: "Contagens de salto",
   sa_settings_ch_nav_up: "Salto com CH+ / Retroceder (em direção ao primeiro)",
   sa_settings_ch_nav_up_description: "Quantos itens são percorridos para cima ao pressionar CH+/RW uma vez. Manter pressionado sempre vai para o primeiro item.",

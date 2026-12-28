@@ -1441,6 +1441,8 @@ export const bn: Record<keyof typeof en, string> = {
   recentPicturesDesc: "লাইভের নিচের সারিতে লোগোর বদলে সিনেমা বা সিরিজের ছবি",
   recentPreview: "সাম্প্রতিক চ্যানেল উইন্ডোতে",
   recentPreviewDesc: "চ্যানেলে থামুন, সেটি ছোট উইন্ডোতে চলবে",
+  homeRow: "টিভির হোম স্ক্রিনে সাম্প্রতিক চ্যানেল",
+  homeRowDesc: "হোম স্ক্রিনে SkMate বাছুন, চ্যানেলগুলো দেখা যাবে",
   sa_settings_skip_counts: "এড়িয়ে যাওয়ার সংখ্যা",
   sa_settings_ch_nav_up: "CH+ / রিওয়াইন্ড এড়িয়ে যাওয়া (প্রথমটির দিকে)",
   sa_settings_ch_nav_up_description: "CH+/RW একবার চাপলে কতটি আইটেম ওপরের দিকে যাবে। দীর্ঘক্ষণ চাপলে সব সময় প্রথম আইটেমে যাবে।",

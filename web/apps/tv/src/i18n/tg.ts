@@ -1431,6 +1431,8 @@ export const tg: Record<keyof typeof en, string> = {
   recentPicturesDesc: "Кадри филм ё сериал ба ҷои логотип дар қатори зери эфир",
   recentPreview: "Каналҳои охирин фавран дар равзана",
   recentPreviewDesc: "Дар канал истед, он дар равзанаи хурд фаъол мешавад",
+  homeRow: "Каналҳои охирин дар экрани асосии ТВ",
+  homeRowDesc: "Дар экрани асосӣ ба SkMate гузаред, каналҳо пайдо мешаванд",
   sa_settings_skip_counts: "Шумораи унсурҳои гузаронда",
   sa_settings_ch_nav_up: "Гузариш бо CH+ / Гардондан ба қафо (ба аввал)",
   sa_settings_ch_nav_up_description: "Як пахши CH+/RW чанд унсур ба боло мебарад. Пахши дароз ҳамеша ба унсури аввал мегузарад.",

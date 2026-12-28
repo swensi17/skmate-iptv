@@ -1441,6 +1441,8 @@ export const ar: Record<keyof typeof en, string> = {
   recentPicturesDesc: "لقطة من الفيلم أو المسلسل بدل الشعار في الصف أسفل البث",
   recentPreview: "القنوات الأخيرة في النافذة",
   recentPreviewDesc: "توقف على قناة لتعمل في النافذة الصغيرة",
+  homeRow: "القنوات الأخيرة على الشاشة الرئيسية للتلفزيون",
+  homeRowDesc: "حدد SkMate على الشاشة الرئيسية لتظهر القنوات",
   sa_settings_skip_counts: "أعداد التخطي",
   sa_settings_ch_nav_up: "تخطي CH+ / الترجيع (نحو الأول)",
   sa_settings_ch_nav_up_description: "عدد العناصر التي تتخطاها ضغطة واحدة على CH+/RW إلى أعلى. يؤدي الضغط المطوّل دائمًا إلى الانتقال إلى العنصر الأول.",

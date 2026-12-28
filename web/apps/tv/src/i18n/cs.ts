@@ -1441,6 +1441,8 @@ export const cs: Record<keyof typeof en, string> = {
   recentPicturesDesc: "Záběr z filmu nebo seriálu místo loga v řadě pod vysíláním",
   recentPreview: "Poslední kanály rovnou v okně",
   recentPreviewDesc: "Zastavte se na kanálu a spustí se v malém okně",
+  homeRow: "Nedávné na domovské obrazovce TV",
+  homeRowDesc: "Najeďte na SkMate na domovské obrazovce a uvidíte kanály",
   sa_settings_skip_counts: "Počty přeskakovaných položek",
   sa_settings_ch_nav_up: "Přeskok CH+ / Převíjení zpět (směrem k první položce)",
   sa_settings_ch_nav_up_description: "O kolik položek se přeskočí nahoru při jednom stisknutí CH+/RW. Dlouhé stisknutí vždy přejde na první položku.",

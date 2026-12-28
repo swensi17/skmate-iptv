@@ -1441,6 +1441,8 @@ export const de: Record<keyof typeof en, string> = {
   recentPicturesDesc: "Szenenbild des Films oder der Serie statt Logo in der Reihe unter dem Live-Bild",
   recentPreview: "Letzte Sender im Fenster",
   recentPreviewDesc: "Auf einem Sender stehen bleiben, dann läuft er im kleinen Fenster",
+  homeRow: "Zuletzt gesehen auf dem TV-Startbildschirm",
+  homeRowDesc: "SkMate auf dem Startbildschirm markieren, dann erscheinen die Sender",
   sa_settings_skip_counts: "Sprungweiten",
   sa_settings_ch_nav_up: "Sprungweite für CH+ / Zurückspulen (zum ersten Element)",
   sa_settings_ch_nav_up_description: "Wie viele Elemente mit einem Druck auf CH+/RW nach oben gesprungen wird. Durch langes Drücken wird immer zum ersten Element gesprungen.",

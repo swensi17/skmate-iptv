@@ -1,0 +1,145 @@
+/*
+ * The recently watched channels as tiles on the Samsung home screen, over the app's icon (Smart Hub Preview). Only the
+ * -wifi package has the service that hands them to the TV (platform/tizen/service/preview.js), and says so in its index.html.
+ * A tile holds the channel's name, its logo and a short mark of it, never its address: that one may hold a login.
+ */
+import { useEffect, useRef } from "preact/hooks";
+import type { Channel } from "@skmate/core";
+import { historyKey } from "./history";
+
+export interface Tile { title: string; image_ratio: string; image_url: string; action_data: string; is_playable: boolean; position: number }
+export const MAX_TILES = 10;
+/** Without a logo the TV can draw. */
+export const OWN_PICTURE = "https://skmate.uz/icon.png";
+/** Samsung asks for ten minutes between two rows; leaving the app does not wait. */
+const EVERY_MS = 600_000;
+const SETTLE_MS = 5_000;
+const LOGO_MS = 6_000;
+const SENT = "skmate.homeRow.v1";
+const TAKEN = "skmate.homeTile";
+
+interface AppControlData { key: string; value: string[] }
+interface HomeTizen {
+  application: {
+    launchAppControl(control: unknown, id: string, done: () => void, failed: () => void): void;
+    getCurrentApplication(): { appInfo?: { packageId?: string }; getRequestedAppControl?(): { appControl?: { data?: AppControlData[] } } | null };
+  };
+  ApplicationControl: new (operation: string, uri: null, mime: string | null, category: null, data: unknown[]) => unknown;
+  ApplicationControlData: new (key: string, value: string[]) => unknown;
+}
+const tizenHere = (): HomeTizen | null => {
+  const g = globalThis as unknown as { tizen?: HomeTizen; __SKMATE_HOME_ROW__?: boolean };
+  return g.__SKMATE_HOME_ROW__ && typeof g.tizen?.application?.launchAppControl === "function" ? g.tizen : null;
+};
+export const hasHomeRow = (): boolean => tizenHere() !== null;
+
+/** A channel's mark: two FNV-1a sums of its key, the second over a changed start. */
+export function markOf(c: Channel): string {
+  const key = historyKey(c);
+  const sum = (start: number) => { let h = start; for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16_777_619); return (h >>> 0).toString(36); };
+  return `${sum(2_166_136_261)}-${sum(50_331_653)}`;
+}
+
+/** The nearest of the shapes the TV has. */
+export function ratioOf(w: number, h: number): string {
+  const r = w / h;
+  return r > 1.54 ? "16by9" : r > 1.16 ? "4by3" : r > 0.82 ? "1by1" : "2by3";
+}
+
+/** The TV loads the picture itself: only from the web, and only PNG or JPG. */
+export const drawable = (logo: string | null | undefined): logo is string => !!logo && /^https?:\/\//i.test(logo) && !/\.(svg|webp|gif|avif|ico)(\?|#|$)/i.test(logo);
+
+export function tilesOf(list: readonly Channel[], shape: (logo: string) => string | null): Tile[] {
+  return list.slice(0, MAX_TILES).map((c, i) => {
+    const ratio = drawable(c.logo) ? shape(c.logo) : null;
+    return { title: c.name, image_ratio: ratio ?? "1by1", image_url: ratio ? c.logo as string : OWN_PICTURE, action_data: JSON.stringify({ channel: markOf(c) }), is_playable: true, position: i };
+  });
+}
+
+/** The mark inside what a chosen tile brings, or null: the TV wraps the tile's own data as {"values": "..."} under PAYLOAD. */
+export function chosen(data: readonly AppControlData[] | undefined): string | null {
+  for (const d of data ?? []) {
+    if (d.key !== "PAYLOAD") continue;
+    try {
+      let v = JSON.parse(d.value[0] ?? "") as { values?: unknown; channel?: unknown };
+      if (typeof v.values === "string") v = JSON.parse(v.values) as typeof v;
+      if (typeof v.channel === "string" && v.channel.length < 40) return v.channel;
+    } catch { /* not ours */ }
+  }
+  return null;
+}
+function requested(): string | null {
+  try { return chosen(tizenHere()?.application.getCurrentApplication().getRequestedAppControl?.()?.appControl?.data); } catch { return null; }
+}
+
+/** A reload of the page (after the TV's sleep, another profile) still hears the request of its start: taken once only. */
+function firstRequest(): string | null {
+  const mark = requested();
+  try {
+    if (mark && sessionStorage.getItem(TAKEN) === mark) return null;
+    if (mark) sessionStorage.setItem(TAKEN, mark);
+  } catch { /* taken again after a reload */ }
+  return mark;
+}
+
+const shapes = new Map<string, string | null>();
+function measure(url: string): Promise<void> {
+  if (shapes.has(url)) return Promise.resolve();
+  return new Promise((done) => {
+    const img = new Image();
+    const end = (r: string | null) => { clearTimeout(id); img.onload = img.onerror = null; shapes.set(url, r); done(); };
+    const id = setTimeout(() => end(null), LOGO_MS);
+    img.onload = () => end(img.naturalWidth > 0 && img.naturalHeight > 0 ? ratioOf(img.naturalWidth, img.naturalHeight) : null);
+    img.onerror = () => end(null);
+    img.src = url;
+  });
+}
+
+function hand(json: string): void {
+  const t = tizenHere();
+  if (!t) return;
+  try {
+    const own = t.application.getCurrentApplication().appInfo?.packageId || "SkMateIPTV";
+    const data = new t.ApplicationControlData("skmate-row", [json]);
+    t.application.launchAppControl(new t.ApplicationControl("http://tizen.org/appcontrol/operation/pick", null, "image/jpeg", null, [data]), `${own}.Preview`,
+      () => { try { localStorage.setItem(SENT, JSON.stringify({ at: Date.now(), json })); } catch { /* sent again next time */ } }, () => undefined);
+  } catch { /* the TV has no such row */ }
+}
+const sent = (): { at: number; json: string } => { try { const v = JSON.parse(localStorage.getItem(SENT) ?? "") as { at: number; json: string }; return v && typeof v.json === "string" ? v : { at: 0, json: "" }; } catch { return { at: 0, json: "" }; } };
+
+/**
+ * Keeps the row up to date. [list] is null while it is not known yet, and empty when nothing may be shown there.
+ * [open] hears the mark of a chosen tile, at the start and while the app runs.
+ */
+export function useHomeRow(list: readonly Channel[] | null, busy: boolean, name: string, open: (mark: string) => void): void {
+  const now = useRef<string | null>(null);
+  const opens = useRef(open);
+  opens.current = open;
+  useEffect(() => {
+    if (!hasHomeRow()) return;
+    const first = firstRequest();
+    if (first) opens.current(first);
+    const again = () => { const m = requested(); if (m) { try { sessionStorage.setItem(TAKEN, m); } catch { /* as above */ } opens.current(m); } };
+    const left = () => { if (document.hidden && now.current !== null && now.current !== sent().json) hand(now.current); };
+    window.addEventListener("appcontrol", again);
+    window.addEventListener("pagehide", left);
+    document.addEventListener("visibilitychange", left);
+    return () => { window.removeEventListener("appcontrol", again); window.removeEventListener("pagehide", left); document.removeEventListener("visibilitychange", left); };
+  }, []);
+  useEffect(() => {
+    if (!list || !hasHomeRow()) return;
+    let live = true, id: ReturnType<typeof setTimeout> | undefined;
+    const some = list.slice(0, MAX_TILES);
+    const row = () => JSON.stringify({ sections: some.length ? [{ title: name, tiles: tilesOf(some, (u) => shapes.get(u) ?? null) }] : [] });
+    if (!some.length) now.current = row();
+    void Promise.all(some.map((c) => (drawable(c.logo) ? measure(c.logo) : undefined))).then(() => {
+      if (!live) return;
+      now.current = row();
+      if (busy) return; // nothing is started beside a playing channel: the row goes out on leaving
+      const last = sent();
+      if (last.json === now.current) return;
+      id = setTimeout(() => { if (now.current) hand(now.current); }, some.length ? Math.max(SETTLE_MS, Math.min(EVERY_MS, last.at + EVERY_MS - Date.now())) : 0);
+    });
+    return () => { live = false; clearTimeout(id); };
+  }, [list, busy, name]);
+}

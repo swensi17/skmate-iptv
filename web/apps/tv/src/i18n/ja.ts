@@ -1441,6 +1441,8 @@ export const ja: Record<keyof typeof en, string> = {
   recentPicturesDesc: "ライブ映像の下の列で、ロゴの代わりに映画やドラマの場面を表示",
   recentPreview: "最近のチャンネルをウィンドウで再生",
   recentPreviewDesc: "チャンネルで止まると小さなウィンドウで再生します",
+  homeRow: "テレビのホーム画面に最近のチャンネル",
+  homeRowDesc: "ホーム画面で SkMate を選ぶとチャンネルが表示されます",
   sa_settings_skip_counts: "スキップ数",
   sa_settings_ch_nav_up: "CH+ / 巻き戻しのスキップ数（先頭方向）",
   sa_settings_ch_nav_up_description: "CH+/RWを1回押したときに上方向へ移動する項目数です。長押しすると常に先頭の項目へ移動します。",

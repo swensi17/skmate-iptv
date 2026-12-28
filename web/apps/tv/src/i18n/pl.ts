@@ -1441,6 +1441,8 @@ export const pl: Record<keyof typeof en, string> = {
   recentPicturesDesc: "Kadr z filmu lub serialu zamiast logo w rzędzie pod obrazem na żywo",
   recentPreview: "Ostatnie kanały od razu w oknie",
   recentPreviewDesc: "Zatrzymaj się na kanale, a włączy się w małym oknie",
+  homeRow: "Ostatnie na ekranie głównym telewizora",
+  homeRowDesc: "Zaznacz SkMate na ekranie głównym, aby zobaczyć kanały",
   sa_settings_skip_counts: "Liczba pomijanych elementów",
   sa_settings_ch_nav_up: "Skok CH+ / Przewijanie wstecz (w stronę początku)",
   sa_settings_ch_nav_up_description: "Liczba elementów przeskakiwanych w górę po jednym naciśnięciu CH+/RW. Długie naciśnięcie zawsze przechodzi do pierwszego elementu.",

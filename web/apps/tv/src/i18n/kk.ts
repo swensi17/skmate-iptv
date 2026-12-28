@@ -1431,6 +1431,8 @@ export const kk: Record<keyof typeof en, string> = {
   recentPicturesDesc: "Эфир астындағы қатарда логотиптің орнына фильм не сериал кадры",
   recentPreview: "Соңғы арналар бірден терезеде",
   recentPreviewDesc: "Арнада тоқтаңыз, ол кіші терезеде қосылады",
+  homeRow: "ТД басты экранындағы соңғы арналар",
+  homeRowDesc: "Басты экранда SkMate үстіне келіңіз, арналар шығады",
   sa_settings_skip_counts: "Өткізілетін элемент саны",
   sa_settings_ch_nav_up: "CH+ / Артқа айналдыру арқылы өту (басына)",
   sa_settings_ch_nav_up_description: "CH+/RW бір басқанда қанша элемент жоғары жылжиды. Ұзақ басу әрдайым бірінші элементке өтеді.",

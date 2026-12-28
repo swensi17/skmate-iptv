@@ -1431,6 +1431,8 @@ export const uz: Record<keyof typeof en, string> = {
   recentPicturesDesc: "Efir ostidagi qatorda logotip oʻrniga film yoki serial kadri",
   recentPreview: "Yaqinda koʻrilganlar darhol oynada",
   recentPreviewDesc: "Kanalda toʻxtang, u kichik oynada yonadi",
+  homeRow: "TV bosh ekranida oxirgi kanallar",
+  homeRowDesc: "Bosh ekranda SkMate ustiga keling, kanallar chiqadi",
   sa_settings_skip_counts: "Oʻtkazib yuboriladigan elementlar soni",
   sa_settings_ch_nav_up: "CH+ / Orqaga oʻtkazish qadami (boshiga)",
   sa_settings_ch_nav_up_description: "CH+/RW bir marta bosilganda nechta element yuqoriga siljiydi. Uzoq bosish doim birinchi elementga oʻtkazadi.",
