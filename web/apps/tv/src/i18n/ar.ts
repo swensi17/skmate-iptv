@@ -180,7 +180,7 @@ export const ar: Record<keyof typeof en, string> = {
   vodStartOver: "المشاهدة من البداية",
   vodSeason: "الموسم {n}",
   vodSpecials: "حلقات خاصة",
-  vodSE: "م{s} · ح{e}",
+  vodSE: "م{s}، ح{e}",
   vodWatched: "تمت المشاهدة",
   vodNoEpisodes: "لا تتوفر حلقات.",
   vodEpisodesFailed: "تعذّر تحميل الحلقات من المزوّد ({error}).",

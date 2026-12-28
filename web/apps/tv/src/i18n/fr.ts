@@ -180,7 +180,7 @@ export const fr: Record<keyof typeof en, string> = {
   vodStartOver: "Reprendre depuis le début",
   vodSeason: "Saison {n}",
   vodSpecials: "Épisodes spéciaux",
-  vodSE: "S{s} · E{e}",
+  vodSE: "S{s}, E{e}",
   vodWatched: "Vu",
   vodNoEpisodes: "Aucun épisode disponible.",
   vodEpisodesFailed: "Impossible de charger les épisodes depuis le fournisseur ({error}).",

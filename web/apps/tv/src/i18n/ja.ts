@@ -180,7 +180,7 @@ export const ja: Record<keyof typeof en, string> = {
   vodStartOver: "最初から再生",
   vodSeason: "シーズン{n}",
   vodSpecials: "特別編",
-  vodSE: "S{s} · E{e}",
+  vodSE: "S{s}, E{e}",
   vodWatched: "視聴済み",
   vodNoEpisodes: "利用可能なエピソードはありません。",
   vodEpisodesFailed: "プロバイダーからエピソードを読み込めませんでした（{error}）。",

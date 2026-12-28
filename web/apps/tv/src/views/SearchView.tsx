@@ -556,7 +556,7 @@ const ResultRow = memo(function ResultRow(p: { entry: Entry; first: boolean; now
   } else {
     const item = e.k === "mv" ? e.movie : e.show;
     title = item.name;
-    line = [item.year ? String(item.year) : null, item.rating && item.rating > 0 ? `★ ${item.rating.toFixed(1)}` : null].filter((x) => !!x).join(" · ");
+    line = [item.year ? String(item.year) : null, item.rating && item.rating > 0 ? `★ ${item.rating.toFixed(1)}` : null].filter((x) => !!x).join(", ");
     lead = <span class="sr-poster"><Plate src={item.poster} icon={e.k === "mv" ? "movies" : "series"} /></span>;
   }
   return (
@@ -614,7 +614,7 @@ function Panel(p: { entry: Entry; now: number; playing: Channel | null; settings
           <div class="sr-vod-title">{item.name}</div>
         </div>
         <div class="sr-info">
-          <div class="sr-info-d">{[item.year ? String(item.year) : null, item.rating && item.rating > 0 ? `★ ${item.rating.toFixed(1)}` : null].filter((x) => !!x).join(" · ")}</div>
+          <div class="sr-info-d">{[item.year ? String(item.year) : null, item.rating && item.rating > 0 ? `★ ${item.rating.toFixed(1)}` : null].filter((x) => !!x).join(", ")}</div>
           {item.plot ? <div class="sr-info-s vod">{item.plot}</div> : null}
         </div>
       </aside>

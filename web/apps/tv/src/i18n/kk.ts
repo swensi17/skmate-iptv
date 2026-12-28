@@ -182,7 +182,7 @@ export const kk: Record<keyof typeof en, string> = {
   vodStartOver: "Басынан көру",
   vodSeason: "{n}-маусым",
   vodSpecials: "Арнайы шығарылым",
-  vodSE: "{s}-маусым · {e}-бөлім",
+  vodSE: "{s}-маусым, {e}-бөлім",
   vodWatched: "Көрілді",
   vodNoEpisodes: "Бөлімдер әзірге жоқ",
   vodEpisodesFailed: "Бөлімдер жүктелмеді ({error})",

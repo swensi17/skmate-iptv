@@ -182,7 +182,7 @@ export const tg: Record<keyof typeof en, string> = {
   vodStartOver: "Аз аввал дидан",
   vodSeason: "Мавсими {n}",
   vodSpecials: "Барориши махсус",
-  vodSE: "Мавсими {s} · Қисми {e}",
+  vodSE: "Мавсими {s}, қисми {e}",
   vodWatched: "Дида шуд",
   vodNoEpisodes: "Ҳоло қисм нест",
   vodEpisodesFailed: "Қисмҳо бор нашуданд ({error})",

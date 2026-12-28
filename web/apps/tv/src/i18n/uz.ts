@@ -182,7 +182,7 @@ export const uz: Record<keyof typeof en, string> = {
   vodStartOver: "Boshidan koʻrish",
   vodSeason: "{n}-fasl",
   vodSpecials: "Maxsus sonlar",
-  vodSE: "{s}-fasl · {e}-qism",
+  vodSE: "{s}-fasl, {e}-qism",
   vodWatched: "Koʻrilgan",
   vodNoEpisodes: "Hozircha qism yoʻq",
   vodEpisodesFailed: "Qismlar yuklanmadi ({error})",

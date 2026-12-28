@@ -180,7 +180,7 @@ export const bn: Record<keyof typeof en, string> = {
   vodStartOver: "শুরু থেকে দেখা",
   vodSeason: "সিজন {n}",
   vodSpecials: "বিশেষ পর্ব",
-  vodSE: "S{s} · E{e}",
+  vodSE: "S{s}, E{e}",
   vodWatched: "দেখা হয়েছে",
   vodNoEpisodes: "কোনো পর্ব উপলভ্য নেই।",
   vodEpisodesFailed: "সরবরাহকারীর কাছ থেকে পর্বগুলো লোড করা যায়নি ({error})।",

@@ -180,7 +180,7 @@ export const pt: Record<keyof typeof en, string> = {
   vodStartOver: "Assistir do início",
   vodSeason: "Temporada {n}",
   vodSpecials: "Especiais",
-  vodSE: "T{s} · E{e}",
+  vodSE: "T{s}, E{e}",
   vodWatched: "Assistido",
   vodNoEpisodes: "Nenhum episódio disponível.",
   vodEpisodesFailed: "Não foi possível carregar os episódios do provedor ({error}).",

@@ -260,7 +260,7 @@ export function VodView(p: {
                 {resume.map((r) => (
                   <button class="poster wide" key={`${r.itemId}|${r.episodeId ?? ""}`} data-focus={`vod-cont-${r.itemId}`} onClick={() => p.onContinue(r)}>
                     <Poster src={r.poster} name={r.name} />
-                    <span class="poster-name">{r.name}{r.episodeLabel ? ` · ${r.episodeLabel}` : ""}</span>
+                    <span class="poster-name">{r.name}{r.episodeLabel ? `, ${r.episodeLabel}` : ""}</span>
                     <span class="poster-bar"><span style={{ width: `${Math.round((r.positionMs / r.durationMs) * 100)}%` }} /></span>
                   </button>
                 ))}

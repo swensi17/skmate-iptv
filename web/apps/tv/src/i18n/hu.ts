@@ -180,7 +180,7 @@ export const hu: Record<keyof typeof en, string> = {
   vodStartOver: "Újrakezdés",
   vodSeason: "{n}. évad",
   vodSpecials: "Különkiadások",
-  vodSE: "{s}. évad · {e}. rész",
+  vodSE: "{s}. évad, {e}. rész",
   vodWatched: "Megnézve",
   vodNoEpisodes: "Nincs elérhető epizód.",
   vodEpisodesFailed: "Nem sikerült betölteni az epizódokat a szolgáltatótól ({error}).",

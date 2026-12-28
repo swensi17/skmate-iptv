@@ -180,7 +180,7 @@ export const ml: Record<keyof typeof en, string> = {
   vodStartOver: "ആദ്യം മുതൽ",
   vodSeason: "സീസൺ {n}",
   vodSpecials: "പ്രത്യേക എപ്പിസോഡുകൾ",
-  vodSE: "S{s} · E{e}",
+  vodSE: "S{s}, E{e}",
   vodWatched: "കണ്ടു",
   vodNoEpisodes: "എപ്പിസോഡുകളൊന്നും ലഭ്യമല്ല.",
   vodEpisodesFailed: "ദാതാവിൽ നിന്ന് എപ്പിസോഡുകൾ ലോഡ് ചെയ്യാനായില്ല ({error}).",

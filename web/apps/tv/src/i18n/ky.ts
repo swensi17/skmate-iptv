@@ -182,7 +182,7 @@ export const ky: Record<keyof typeof en, string> = {
   vodStartOver: "Башынан көрүү",
   vodSeason: "{n}-сезон",
   vodSpecials: "Атайын чыгарылыштар",
-  vodSE: "{s}-сезон · {e}-серия",
+  vodSE: "{s}-сезон, {e}-серия",
   vodWatched: "Көрүлдү",
   vodNoEpisodes: "Азырынча серия жок",
   vodEpisodesFailed: "Сериялар жүктөлгөн жок ({error})",
