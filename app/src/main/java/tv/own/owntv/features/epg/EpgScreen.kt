@@ -82,6 +82,7 @@ import tv.own.owntv.ui.stage.StageButton
 import tv.own.owntv.ui.stage.stageFocusLook
 import tv.own.owntv.ui.stage.StageSearchField
 import tv.own.owntv.ui.stage.StageTool
+import tv.own.owntv.ui.theme.NumberingPrefs
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.textColumn
@@ -244,6 +245,9 @@ fun EpgScreen(
     var overlayPick by remember { mutableStateOf(overlayKey) }
     val liveKey = if (overlay) overlayPick ?: LiveKey.All else liveSelected
     val categoryKey: LiveKey? = if (liveMode) liveKey.takeUnless { it == LiveKey.All } else categoryFilter
+    // The numbers are those of the channel list: places in the group shown, when that is what the settings say.
+    val byPlace = NumberingPrefs.byPlace(categoryKey)
+    val numbered = { ch: ChannelEntity? -> NumberingPrefs.numbered(ch, state.channels, categoryKey) }
     // The guide over the player borrows the section's filter: given back on the way out.
     if (overlay) {
         androidx.compose.runtime.DisposableEffect(Unit) {
@@ -549,7 +553,9 @@ fun EpgScreen(
         val videoChannel = if (effectivePreview) previewChannel ?: topChannel else topChannel
         if (!overlay) GuideVideo(
             channel = videoChannel,
-            channelLine = videoChannel?.let { listOfNotNull(it.number?.toString(), ProviderTags.parse(it.name).name).joinToString(" · ") },
+            channelLine = numbered(videoChannel)?.let {
+                listOfNotNull(it.number?.toString(), ProviderTags.parse(it.name).name).joinToString(" · ")
+            },
             nowTitle = videoChannel?.let { ch -> programmeAt(vm.cachedProgrammes(ch), liveNow)?.takeIf { liveNow < it.stopMs }?.title },
             previewEngine = liveVm.previewEngine,
             showVideo = effectivePreview && previewArmed,
@@ -674,8 +680,9 @@ fun EpgScreen(
                     val gx = fx(48) + labelW
                     val rulerH = roomFor(40.mpx, 17.mpxSp)
                     // The number column fits the longest channel number (38 = three digits).
-                    val numberWidth = remember(state.channels) {
-                        maxOf(38f, (state.channels.maxOfOrNull { it.number?.toString()?.length ?: 0 } ?: 0) * 11f)
+                    val numberWidth = remember(state.channels, byPlace) {
+                        val last = if (byPlace) state.channels.size else state.channels.maxOfOrNull { it.number ?: 0 }
+                        maxOf(38f, (last ?: 0).toString().length * 11f)
                     }.textColumn()
                     if (tv.own.owntv.features.shell.TvBoxNav) {
                         Text(
@@ -731,7 +738,7 @@ fun EpgScreen(
                                 val focus = guideRowFocusArgs(index, focusedRow, cursorTime, inCellMode, gridHasFocus)
                                 GuideRow(
                                     vm = vm,
-                                    channel = channel,
+                                    channel = if (byPlace) channel.copy(number = index + 1) else channel,
                                     name = rowName(channel),
                                     labelWidth = labelW,
                                     numberWidth = numberWidth,
@@ -830,7 +837,7 @@ fun EpgScreen(
             title = p.title,
             subtitle = listOf(
                 stringResource(R.string.content_live_time_range_plain, formatTime(p.startMs), formatTime(p.stopMs)),
-                listOfNotNull(ch.number?.toString(), ProviderTags.parse(ch.name).name).joinToString(" "),
+                listOfNotNull(numbered(ch)?.number?.toString(), ProviderTags.parse(ch.name).name).joinToString(" "),
             ).joinToString(" · "),
             actions = actionsFor(ch, p),
             leadMinutes = leadMinutes,
@@ -856,7 +863,7 @@ fun EpgScreen(
     }
     channelMenuFor?.let { ch ->
         GuideChannelMenu(
-            channel = ch,
+            channel = numbered(ch) ?: ch,
             isFavorite = ch.id in vm.favoriteChannelIds.collectAsStateWithLifecycle().value,
             epgOffsetValue = vm.currentEpgShift(ch)?.let { liveEpgShiftLabel(it) } ?: stringResource(R.string.content_epg_offset_global_short),
             onWatch = { watch(ch) },
