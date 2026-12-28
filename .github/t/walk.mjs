@@ -26,13 +26,11 @@ async function walk(name, dist, ua, extra = "") {
     for (let i = 0; i < 16 && !/settings/.test(await a.ev(`document.activeElement.getAttribute("data-focus")||""`)); i++) await press("ArrowDown");
     await press("Enter"); await sleep(1500);
     const foc = () => a.ev(`(document.activeElement.textContent||"").slice(0,80)`);
-    for (let i = 0; i < 25 && !/Вид экрана/.test(await foc()); i++) await press("ArrowDown");
-    await press("Enter"); await sleep(700);
     for (let i = 0; i < 30 && !/^Дизайн/.test(await foc()); i++) await press("ArrowDown");
     await shot("0-setting"); console.log("  строка:", await foc());
-    if (!/Обычная версия/.test(await foc())) { bad++; console.log("  FAIL в строке не обычная версия"); }
+    if (!/^Дизайн/.test(await foc())) { bad++; console.log("  FAIL нет строки Дизайн"); }
     await press("Enter"); await until("выбор версии", async () => /Обычная версия/.test(await foc()) && !/^Дизайн/.test(await foc()) && /Простой список каналов/.test(await a.ev("document.body.innerText"))); await shot("0b-choice");
-    await press("ArrowDown"); if (!/^Lite версия/.test(await foc())) { bad++; console.log("  FAIL под курсором не Lite", await foc()); } await press("Enter"); await sleep(1500);
+    for (const k of ["ArrowDown", "ArrowRight"]) if (!/^Lite версия/.test(await foc())) await press(k); if (!/^Lite версия/.test(await foc())) { bad++; console.log("  FAIL под курсором не Lite", await foc()); } await press("Enter"); await sleep(1500);
     await until("дизайн drm включён", async () => (await design()) === "drm" && await a.ev(`!!document.querySelector(".drm")`));
     await shot("1-setting-drm");
     await until("настройки закрылись сами", async () => !(await a.ev(`!!document.querySelector(".st-sheet-body")`)));
@@ -43,7 +41,7 @@ async function walk(name, dist, ua, extra = "") {
     if (!(await plays())) { bad++; console.log("  FAIL видео не играет под списком"); } await shot("4-list-over");
     await press("info"); await until("описание", () => a.ev(`!!document.querySelector(".d-side.big")`)); await shot("4b-about"); await press("Escape"); await sleep(300);
     await press("PageDown", "PageDown"); await until("страницы листаются", async () => /Канал 36/.test(await text(".pick"))); await shot("5-page");
-    await press("PageUp", "PageUp"); await a.key("Enter", 900); await until("меню канала", title(/Канал 4/)); await shot("5b-channel-menu"); await press("Enter"); await until("избранное добавлено", async () => /избранн/i.test(await text(".d-note")));
+    await press("PageUp", "PageUp"); await a.key("Enter", 900); await until("меню канала", title(/Канал 4/)); await shot("5b-channel-menu"); if (!/^Смотреть/.test((await text(".d-name")))) { bad++; console.log("  FAIL меню начинается не со Смотреть"); } await press("ArrowDown", "Enter"); await until("избранное добавлено", async () => /избранн/i.test(await text(".d-note")));
     await press("ArrowLeft"); await until("категории", title(/Категории/)); await shot("6-categories");
     await press("ArrowUp", "ArrowUp", "ArrowUp", "ArrowUp", "ArrowUp"); for (let i = 0; i < 9 && !/Избранн/.test(await text(".pick")); i++) await press("ArrowDown");
     await press("Enter"); await until("в избранном канал", async () => /Канал 4/.test(await text(".d-row"))); await press("Escape");

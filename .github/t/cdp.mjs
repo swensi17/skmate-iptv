@@ -1,6 +1,6 @@
 // Shared helper: serves a built app and drives it in headless Chrome over CDP. import { open } from "./cdp.mjs"
 import http from "node:http"; import fs from "node:fs"; import path from "node:path"; import os from "node:os"; import { spawn } from "node:child_process";
-const CHROME = "google-chrome";
+const CHROME = process.env.CHROME ?? "google-chrome";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2" };
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** open({dist, width, height, dpr, mobile, seed (JS run before the page), ua, args}) -> {ev, key, shot, size, reload, errors, send, close} */
