@@ -1,7 +1,7 @@
 name: Плеер
 on:
   push:
-    branches: [ desktop, desktop-player ]
+    branches: [ desktop, desktop-player, desktop-proby-26 ]
 concurrency: { group: 'desktop-pleer-${{ github.ref }}', cancel-in-progress: true }
 permissions: { contents: read, actions: read }
 jobs:
