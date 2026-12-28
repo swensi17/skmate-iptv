@@ -130,7 +130,7 @@ internal class DrmPicture(
     private fun nextZoom(): String {
         val next = ZoomMode.entries[(engine.zoomMode.value.ordinal + 1) % ZoomMode.entries.size]
         engine.setZoomModeByUser(next)
-        return words[next.labelRes]
+        return words.zoom(next)
     }
 
     private fun tracks(audio: Boolean) = (if (audio) engine.audioTracks() else engine.textTracks())

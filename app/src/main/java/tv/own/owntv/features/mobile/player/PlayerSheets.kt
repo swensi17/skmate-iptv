@@ -23,6 +23,7 @@ import tv.own.owntv.player.PlaybackEngine
 import tv.own.owntv.player.SleepTimer
 import tv.own.owntv.player.TrackOption
 import tv.own.owntv.player.ZoomMode
+import tv.own.owntv.player.label
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.displayLabel
 
@@ -48,7 +49,7 @@ internal fun PlayerSheets(playback: MobilePlayback, state: PlayerState) {
         PlayerSheet.ZOOM -> {
             val mode by engine.zoomMode.collectAsStateWithLifecycle()
             MobileChoiceSheet(
-                stringResource(R.string.player_tool_aspect), ZoomMode.entries.map { it to stringResource(it.labelRes) }, mode,
+                stringResource(R.string.player_tool_aspect), ZoomMode.entries.map { it to it.label() }, mode,
                 engine::setZoomModeByUser, close,
             )
         }
@@ -67,7 +68,7 @@ private fun MoreSheet(playback: MobilePlayback, state: PlayerState) {
     val zoom by engine.zoomMode.collectAsStateWithLifecycle()
     val speed by engine.speed.collectAsStateWithLifecycle()
     val live by playback.models.live.catchupActive.collectAsStateWithLifecycle()
-    val zoomLabel = stringResource(zoom.labelRes)
+    val zoomLabel = zoom.label()
     MobileListSheet(playback.titles().title, { if (state.sheet == PlayerSheet.MORE) state.sheet = null }) { close ->
         fun open(label: Int, icon: OwnTVIcon, sheet: PlayerSheet, line: String? = null) = item {
             MobileRow(stringResource(label), { close { state.sheet = sheet } }, line = line, icon = icon)

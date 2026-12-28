@@ -35,6 +35,7 @@ import tv.own.owntv.features.settings.videoQualityLabel
 import tv.own.owntv.player.LivePlayerChoice
 import tv.own.owntv.player.ZoomMode
 import tv.own.owntv.player.engine.VlcEngine
+import tv.own.owntv.player.label
 import tv.own.owntv.ui.components.OwnTVIcon
 
 @Composable
@@ -105,7 +106,7 @@ private fun BrightnessRows() {
 private const val SEEN_MS = 1_200L
 
 @Composable
-private fun zoomLabel(name: String): String = stringResource((ZoomMode.entries.firstOrNull { it.name == name } ?: ZoomMode.FIT).labelRes)
+private fun zoomLabel(name: String): String = (ZoomMode.entries.firstOrNull { it.name == name } ?: ZoomMode.FIT).label()
 
 private fun SettingsRepository.ResumeMode.label(): Int = when (this) {
     SettingsRepository.ResumeMode.AUTO -> R.string.settings_resume_always
