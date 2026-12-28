@@ -207,8 +207,6 @@ internal fun PersonPhoto(name: String, url: String?, size: Dp, letters: TextStyl
 
 internal fun initials(name: String): String = name.split(' ').mapNotNull { it.firstOrNull() }.take(2).joinToString("").uppercase()
 
-/** About 75 letters. */
-
 /** The highlight reaches this far past the words, which stand under the heading. */
 private const val PLOT_EDGE = 16
 private const val PLOT_LINES = 7
