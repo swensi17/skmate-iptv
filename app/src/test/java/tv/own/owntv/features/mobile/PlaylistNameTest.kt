@@ -21,4 +21,13 @@ class PlaylistNameTest {
         assertFalse(PlaylistDraft(address = "https://example.com/list.m3u").saved)
         assertFalse(PlaylistDraft().saved)
     }
+
+    @Test fun `another player's link is not taken as a playlist`() {
+        val copied = PlaylistDraft(address = "portal::[key:1]http://host.tv")
+        assertTrue(copied.foreign)
+        assertFalse(copied.complete(editing = false))
+        assertTrue(copied.complete(editing = true))
+        assertTrue(PlaylistDraft(address = "host.tv/list.m3u").complete(editing = false))
+        assertTrue(PlaylistDraft(address = "/data/user/0/app/files/list.m3u").complete(editing = false))
+    }
 }

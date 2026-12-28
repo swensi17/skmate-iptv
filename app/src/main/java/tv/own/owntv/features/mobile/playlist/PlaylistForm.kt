@@ -64,11 +64,12 @@ internal fun PlaylistForm(
 @Composable
 private fun AddressFields(draft: PlaylistDraft, editing: Boolean, onChange: (PlaylistDraft) -> Unit) {
     val address = { typed: String -> onChange(draft.copy(address = typed.trim())) }
+    val foreign = if (draft.foreign && !editing) stringResource(R.string.setup_error_foreign_link) else null
     when (draft.type) {
         SourceType.XTREAM -> {
             MobileField(
                 stringResource(R.string.setup_server_url), draft.address, address, example = stringResource(R.string.setup_server_example),
-                keyboard = KeyboardType.Uri,
+                keyboard = KeyboardType.Uri, problem = foreign,
             )
             MobileField(stringResource(R.string.setup_username), draft.login, { onChange(draft.copy(login = it.trim())) }, keyboard = KeyboardType.Ascii)
             PasswordField(draft, editing, onChange)
@@ -85,6 +86,7 @@ private fun AddressFields(draft: PlaylistDraft, editing: Boolean, onChange: (Pla
         }
         else -> MobileField(
             stringResource(R.string.mobile_playlist_link), draft.address, address, example = "https://", keyboard = KeyboardType.Uri,
+            problem = foreign,
         )
     }
 }

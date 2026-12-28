@@ -4,6 +4,7 @@ import android.util.Log
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.network.HttpClient
+import tv.own.owntv.core.parser.HeaderSuffix
 import tv.own.owntv.core.parser.M3uParser
 import tv.own.owntv.core.parser.XtreamClient
 import tv.own.owntv.core.stalker.StalkerAuthManager
@@ -107,7 +108,8 @@ class ProbeChannelSource(
     private suspend fun m3uUrls(source: SourceEntity, count: Int): List<String> {
         val urls = mutableListOf<String>()
         runCatching {
-            http.get(source.url, source.userAgent) { input ->
+            val address = HeaderSuffix.split(source.url)
+            http.get(address.url, source.userAgent, headers = address.headers) { input ->
                 M3uParser().parse(input) { entry ->
                     val looksVod = entry.type?.contains(VOD, ignoreCase = true) == true ||
                         entry.tvgType?.contains(VOD, ignoreCase = true) == true

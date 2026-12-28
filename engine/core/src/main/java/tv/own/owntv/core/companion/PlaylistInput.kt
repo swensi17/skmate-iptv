@@ -13,7 +13,7 @@ object PlaylistInput {
 
     /** Marks that a copied link brings along and no one sees. */
     private val INVISIBLE = setOf('\u200B', '\u200E', '\u200F', '\uFEFF')
-    private val FOREIGN = Regex("^(?:[a-z][a-z0-9_-]*::|\\[|(?!https?://)[a-z][a-z0-9+.-]*://)", RegexOption.IGNORE_CASE)
+    private val FOREIGN = Regex("^(?:[a-z][a-z0-9_-]*::|\\[|key:(?!\\d{1,5}(?:/|$))|(?!https?://)[a-z][a-z0-9+.-]*://)", RegexOption.IGNORE_CASE)
     private val HOST_PORT = Regex("^[A-Za-z0-9.-]+:\\d{1,5}(/.*)?$")
 
     /**
@@ -54,8 +54,8 @@ object PlaylistInput {
     }
 
     /**
-     * True for a link of another player's own kind (`portal::[key:…]http…`, `acestream://…`): it holds an address, so
-     * it passed for one, and the import then failed without saying why.
+     * True for a link of another player's own kind (`portal::[key:…]http…`, `key:…]http…`, `acestream://…`): it holds
+     * an address, so it passed for one, and the import then failed without saying why.
      */
     fun isForeign(raw: String): Boolean {
         val s = raw.trim { it.isWhitespace() || it in INVISIBLE }
