@@ -17,6 +17,8 @@ const MARK = "skmateBack";
 const OPEN = "[data-modal], .st-sheet:not(.out), .player:not(.closing), .home-cats.open";
 /** A history step this soon after a Back key is that same press, already handled. */
 const SAME_PRESS_MS = 400;
+/** The note "press Back again" stands this long (App.tsx EXIT_BACK_MS). */
+const EXIT_MS = 2200;
 const BACK_KEYS = new Set(["Escape", "Backspace", "GoBack", "BrowserBack", "XF86Back"]);
 const BACK_CODES = new Set([8, 27, 461, 10009]);
 
@@ -30,6 +32,8 @@ export function installWebBack(w: Window = window, platform = detectPlatform(), 
     } catch { /* a sandboxed frame without history: Back stays the browser's */ }
   };
   // MSX: a key while something is open puts the entry back, so the next Back closes it; at the top Back leaves as usual.
+  // A finger that held a row (its menu opens without a click) counts too.
+  const lift = (e: Event) => { if (!msx) e.target?.addEventListener("touchend", () => setTimeout(arm, 0), { once: true, passive: true }); };
   const touch = () => { if (msx ? doc.querySelector(OPEN) : doc.documentElement.getAttribute("data-input") === "touch") arm(); };
   let lastKey = -Infinity;
   const key = (e: KeyboardEvent) => {
@@ -44,13 +48,19 @@ export function installWebBack(w: Window = window, platform = detectPlatform(), 
     }
     w.clearTimeout(timer);
     // After the panel has had its moment to go: the entry returns only while there is still something to close.
-    timer = w.setTimeout(() => { if (doc.querySelector(OPEN)) arm(); }, 350);
+    // On a phone it returns at once: only a second Back while the note about leaving stands goes to the page before.
+    timer = w.setTimeout(() => {
+      if (doc.querySelector(OPEN) || (!msx && !doc.querySelector(".home-exit-toast"))) arm();
+      else if (!msx) timer = w.setTimeout(arm, EXIT_MS);
+    }, msx ? 350 : 120);
   };
   doc.addEventListener("click", touch, true);
+  doc.addEventListener("touchstart", lift, { capture: true, passive: true });
   w.addEventListener("keydown", key, true);
   w.addEventListener("popstate", pop);
   return () => {
     doc.removeEventListener("click", touch, true);
+    doc.removeEventListener("touchstart", lift, true);
     w.removeEventListener("keydown", key, true);
     w.removeEventListener("popstate", pop);
     w.clearTimeout(timer);

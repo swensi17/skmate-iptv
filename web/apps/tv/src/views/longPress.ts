@@ -24,6 +24,11 @@ export function holdProps(onHold: () => void): {
       cancel();
       const t = e.touches[0];
       if (!t || e.touches.length > 1) return;
+      // The menu is open under the finger by the time it leaves: without this it presses the line that came up there.
+      // Listened to on what was touched itself: a running title is drawn anew meanwhile, and its touch no longer reaches the row.
+      e.target?.addEventListener("touchend", (end) => {
+        if (firedAt !== 0 && end.cancelable) { end.preventDefault(); firedAt = 0; }
+      }, { once: true, passive: false });
       startX = t.clientX; startY = t.clientY; firedAt = 0;
       timer = setTimeout(() => { timer = undefined; firedAt = Date.now(); haptic("press"); onHold(); }, HOLD_MS);
     },

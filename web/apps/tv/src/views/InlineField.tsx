@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "preact/hooks";
-import { focusFirst, isBack } from "@skmate/ui";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { focusFirst, Icon, isBack, useLayout } from "@skmate/ui";
 import { SIcon } from "./SettingsKit";
+import { keepVisible } from "./keepVisible";
 import { moveFrom } from "./TextEntry";
 import { t } from "../i18n";
 
@@ -16,7 +17,7 @@ export type CommitHow = "ok" | "back" | "up" | "down" | "away";
  * keyboard's Done keeps the text, so does Back (Android: the field just stops being edited); ▲ / ▼ keep it and go
  * on to the row above or below. Passing by with the cursor never raises the keyboard.
  */
-export function InlineField(p: {
+interface FieldProps {
   id: string;
   label: string;
   value: string;
@@ -36,12 +37,91 @@ export function InlineField(p: {
   /** The text so far, on every key (a code that is complete can be acted on at once). */
   onInput?: (v: string) => void;
   onCommit: (value: string, how: CommitHow) => void;
+  /** Phone: what is typed so far where [onCommit] would do more than keep it (a link is split only once it is whole). */
+  onLive?: (value: string) => void;
+  /** Phone: a text pasted here that is not for this field (a whole M3U playlist); true = taken, the field stays as it was. */
+  onPasteText?: (text: string) => boolean;
   /** Keys on the row while it is not being typed into (▶ to the next control, a secret's ▶). */
   onKey?: (e: KeyboardEvent) => void;
   /** Starts typing as soon as it is drawn (a step whose only job is this field). */
   autoOpen?: boolean;
   className?: string;
-}) {
+}
+
+export function InlineField(p: FieldProps) {
+  const { compact } = useLayout();
+  return compact ? <TouchField {...p} /> : <RemoteField {...p} />;
+}
+
+/** The other text fields of the same form, in the order they are read. */
+function nextField(el: HTMLElement): HTMLInputElement | null {
+  const form = el.closest(".src-form, .sw-body, .pe-rows");
+  const all = form ? Array.from(form.querySelectorAll<HTMLInputElement>("input.in-field-input")) : [];
+  const next = all[all.indexOf(el as HTMLInputElement) + 1];
+  return next && next.value === "" ? next : null;
+}
+
+/**
+ * The same row on a phone or tablet: the text box is always there, so a tap puts the caret into it by itself (an iPhone
+ * brings its keyboard up only for a field that took the focus inside the tap) and nothing is swapped under the finger.
+ * What is typed counts at once: the button under the form is ready before the keyboard is put away.
+ */
+function TouchField(p: FieldProps) {
+  const [draft, setDraft] = useState(p.value);
+  const [shown, setShown] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  /** What was handed on lately: it comes back as [value] a moment later and must not overwrite newer letters. */
+  const sent = useRef<string[]>([]);
+  useEffect(() => { if (sent.current.indexOf(p.value) < 0) setDraft(p.value); }, [p.value]);
+  useLayoutEffect(() => { if (p.autoOpen) input.current?.focus(); }, []);
+  const hand = (v: string, whole: boolean) => {
+    const text = v.trim();
+    sent.current = [...sent.current.slice(-20), text];
+    if (whole || !p.onLive) p.onCommit(text, whole ? "ok" : "away"); else p.onLive(text);
+  };
+  return (
+    <label class={`sw-row sw-field src-row in-field touch${p.className ? ` ${p.className}` : ""}`}>
+      <span class="sw-field-icon"><SIcon name={p.icon ?? "PENCIL"} size={28} /></span>
+      <span class="sw-row-body">
+        <span class="sw-row-title">{p.label}</span>
+        <input
+          ref={input} class="in-field-input" data-focus={p.id} data-own-back aria-label={p.label} value={draft} placeholder={p.placeholder ?? t("entTypeHere")}
+          type={p.secret && !shown ? "password" : "text"} inputMode={p.inputMode} maxLength={p.maxLength} enterKeyHint="done"
+          autocomplete={p.secret ? "new-password" : "off"} autocorrect="off" autocapitalize="off" spellcheck={false}
+          onFocus={(e) => { const el = e.currentTarget as HTMLInputElement; el.enterKeyHint = nextField(el) ? "next" : "done"; keepVisible(e); }}
+          onPaste={(e) => { if (p.onPasteText?.((e as ClipboardEvent).clipboardData?.getData("text") ?? "")) e.preventDefault(); }}
+          onInput={(e) => {
+            const el = e.currentTarget as HTMLInputElement;
+            const v = p.filter ? p.filter(el.value) : el.value;
+            if (v !== el.value) el.value = v;
+            setDraft(v);
+            p.onInput?.(v);
+            hand(v, (e as InputEvent).inputType === "insertFromPaste");
+          }}
+          onBlur={() => { if (input.current) { const v = input.current.value; if (p.onLive || v.trim() !== p.value) hand(v, true); sent.current = []; setDraft(v.trim()); } }}
+          onKeyDown={(e) => {
+            e.stopPropagation(); // the screen's own keys leave the typing alone
+            const el = e.currentTarget as HTMLInputElement;
+            if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); const next = nextField(el); if (next) next.focus(); else el.blur(); return; }
+            if (isBack(e) && e.key !== "Backspace") { e.preventDefault(); el.blur(); }
+          }}
+          onKeyUp={(e) => e.stopPropagation()}
+        />
+      </span>
+      {p.secret ? (
+        <button type="button" class="in-eye" aria-label={p.label} aria-pressed={shown} onMouseDown={(e) => e.preventDefault() /* the keyboard stays */} onClick={(e) => { e.preventDefault(); setShown((s) => !s); }}>
+          <SIcon name={shown ? "EYE" : "EYE_OFF"} size={24} />
+        </button>
+      ) : draft !== "" ? (
+        <button type="button" class="in-clear" aria-label={t("searchReset")} onMouseDown={(e) => e.preventDefault()} onClick={(e) => { e.preventDefault(); setDraft(""); p.onInput?.(""); hand("", false); input.current?.focus(); }}>
+          <Icon name="close" size={20} />
+        </button>
+      ) : null}
+    </label>
+  );
+}
+
+function RemoteField(p: FieldProps) {
   const [editing, setEditing] = useState(!!p.autoOpen);
   const [draft, setDraft] = useState(p.value);
   const input = useRef<HTMLInputElement>(null);

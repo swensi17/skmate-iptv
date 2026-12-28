@@ -61,3 +61,41 @@ describe("Back from Media Station X", () => {
     expect(p.history.pushState).not.toHaveBeenCalled();
   });
 });
+
+describe("Back from a phone's browser", () => {
+  /** The page with touch input; [open]: a panel is up; [toast]: the note about leaving stands. */
+  const phone = (now: { open: boolean; toast: boolean }) => {
+    vi.useFakeTimers();
+    const p = page();
+    const w = p.w as unknown as { document: { documentElement: unknown; querySelector: unknown; activeElement: unknown }; setTimeout: unknown; clearTimeout: unknown };
+    w.document.documentElement = { getAttribute: () => "touch" };
+    w.document.querySelector = (q: string) => (q === ".home-exit-toast" ? now.toast : now.open) ? {} : null;
+    w.document.activeElement = { dispatchEvent: (e: FakeKey) => { e.defaultPrevented = true; p.escapes.push(e.init.key); return true; } };
+    w.setTimeout = setTimeout; w.clearTimeout = clearTimeout;
+    installWebBack(p.w, "browser", false);
+    return p;
+  };
+  afterEach(() => vi.useRealTimers());
+
+  it("a held finger counts as a touch: its menu closes, the site stays", () => {
+    const p = phone({ open: true, toast: false });
+    let up = () => {};
+    p.fire("touchstart", { target: { addEventListener: (_t: string, f: () => void) => { up = f; } } });
+    up(); vi.advanceTimersByTime(10);
+    expect(p.history.state).toBeTruthy();
+    p.back();
+    expect(p.escapes).toEqual(["Escape"]);
+  });
+
+  it("stands guard again after every Back, except while the note about leaving is shown", () => {
+    const now = { open: false, toast: false }, p = phone(now);
+    p.fire("click");
+    p.back(); vi.advanceTimersByTime(150);
+    expect(p.history.state).toBeTruthy();
+    now.toast = true;
+    p.back(); vi.advanceTimersByTime(150);
+    expect(p.history.state).toBeNull();
+    vi.advanceTimersByTime(2300);
+    expect(p.history.state).toBeTruthy();
+  });
+});

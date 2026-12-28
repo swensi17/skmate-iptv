@@ -25,7 +25,7 @@ import { AddSourceForm } from "./AddSource";
 import { Ticks } from "./Spinner";
 import { SyncDialog } from "./SyncDialog";
 import { InlineField } from "./InlineField";
-import { readCopiedPlaylist } from "../platform/clipboard";
+import { ASK_MS, readCopiedPlaylist } from "../platform/clipboard";
 import { WelcomeTv } from "./WelcomeTv";
 import "./wizard.css";
 
@@ -289,7 +289,7 @@ function StepNumbers({ current }: { current: number }) {
  */
 export function Wizard(p: Props) {
   const pl = p.playlists;
-  const { compact } = useLayout();
+  const { compact, size } = useLayout();
   // Restoring a backup reads a file (a browser, the Windows app); a sync talks to another SkMate (the Windows app). A
   // TV's own browser can do neither, so there the setup choice would offer one card only and is left out.
   const canPickFile = canPickFiles();
@@ -507,7 +507,9 @@ export function Wizard(p: Props) {
   const [pasteErr, setPasteErr] = useState<string | null>(null);
   const naming = useNaming(setPasteErr, () => focusFirst(document, "sw-card-paste"));
   const pasteCopied = async () => {
-    const got = await readCopiedPlaylist();
+    const got = await readCopiedPlaylist(compact ? ASK_MS : undefined);
+    // A phone that gives a page nothing to read: the address field, where a long press pastes.
+    if (!got && compact) { go("type"); return; }
     if (!got) { setPasteErr(t("pasteNone")); return; }
     setPasteErr(null);
     if (got.kind === "link") naming.ask(nameFromUrl(got.link), (nm) => addLink(got.link, "playlist", nm));
@@ -590,7 +592,8 @@ export function Wizard(p: Props) {
     body = (
       <Cards cards={[
         // A phone fills the form: on the Windows app over the Wi-Fi, on a TV through the SkMate service (phoneRelay).
-        { id: "sw-card-remote", icon: "phone" as const, title: t("cardRemote"), line: t("cardRemoteLine"), onClick: () => { setRemoteError(null); go("remote"); } },
+        // On the phone itself there is nothing to scan: it types and pastes right here.
+        ...(compact && size === "phone" && !app ? [] : [{ id: "sw-card-remote", icon: "phone" as const, title: t("cardRemote"), line: t("cardRemoteLine"), onClick: () => { setRemoteError(null); go("remote"); } }]),
         // What was copied on this TV goes in at once: a link as a playlist address, an M3U text as a playlist file.
         { id: "sw-card-paste", icon: "downloads" as const, title: t("cardPaste"), line: pasteErr ?? t("cardPasteLine"), onClick: () => void pasteCopied() },
         { id: "sw-card-type", icon: "edit", title: t("cardType"), line: t("cardTypeLine"), onClick: () => go("type") },

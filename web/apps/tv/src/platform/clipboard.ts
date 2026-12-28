@@ -1,3 +1,6 @@
+/** A phone asks its owner first: that takes a person a moment. */
+export const ASK_MS = 30_000;
+
 /**
  * The link copied on this device, if the browser lets the page read it (webOS, Tizen and Chromium do once the app
  * is in front; a browser may ask first or refuse). Anything that is not a single http(s) link reads as nothing, and

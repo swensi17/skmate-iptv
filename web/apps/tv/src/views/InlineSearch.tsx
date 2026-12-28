@@ -11,12 +11,15 @@ export function InlineSearch(p: { id: string; value: string; placeholder: string
   const [draft, setDraft] = useState(p.value);
   const timer = useRef(0);
   const input = useRef<HTMLInputElement>(null);
-  useEffect(() => { setDraft(p.value); }, [p.value]);
+  // What was handed on comes back as [value], maybe trimmed, maybe after more letters: only a value from elsewhere is taken.
+  const sent = useRef(p.value);
+  useEffect(() => { if (p.value.trim() !== sent.current.trim()) { sent.current = p.value; setDraft(p.value); } }, [p.value]);
   useEffect(() => () => clearTimeout(timer.current), []);
   const send = (v: string, wait: number) => {
     clearTimeout(timer.current);
-    if (wait === 0) p.onChange(v);
-    else timer.current = window.setTimeout(() => p.onChange(v), wait);
+    const hand = () => { sent.current = v; p.onChange(v); };
+    if (wait === 0) hand();
+    else timer.current = window.setTimeout(hand, wait);
   };
   return (
     <label class="in-search">
@@ -27,12 +30,12 @@ export function InlineSearch(p: { id: string; value: string; placeholder: string
         onInput={(e) => { const v = (e.target as HTMLInputElement).value; setDraft(v); send(v, p.delay ?? 350); }}
         onKeyDown={(e) => {
           e.stopPropagation(); // the screen's own keys (digits for a channel, arrows) leave the typing alone
-          if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); send(draft, 0); input.current?.blur(); }
+          if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); send(input.current?.value ?? draft, 0); input.current?.blur(); }
         }}
         onKeyUp={(e) => e.stopPropagation()}
       />
       {draft !== "" ? (
-        <button type="button" class="in-clear" aria-label={t("searchReset")} onClick={(e) => { e.preventDefault(); setDraft(""); send("", 0); input.current?.focus(); }}>
+        <button type="button" class="in-clear" aria-label={t("searchReset")} onMouseDown={(e) => e.preventDefault()} onClick={(e) => { e.preventDefault(); setDraft(""); send("", 0); input.current?.focus(); }}>
           <Icon name="close" size={20} />
         </button>
       ) : null}

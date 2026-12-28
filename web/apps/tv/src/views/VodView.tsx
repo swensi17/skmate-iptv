@@ -11,7 +11,7 @@ import { hueOf, monogram } from "../text";
 import { LoadingState } from "./Spinner";
 import { SearchEntry } from "./EntryRow";
 import { useGatedImage } from "./gatedImage";
-import { posterGrid, wholeRows } from "./posterGrid";
+import { phoneRows, posterGrid } from "./posterGrid";
 import "./screens.css";
 
 /**
@@ -166,7 +166,7 @@ export function VodView(p: {
   }, [compact, orient]);
   const grid = compact && size.w > 0 ? posterGrid(size.w, size.fs) : null;
   const perRow = grid?.perRow ?? PER_ROW;
-  const rowH = grid ? wholeRows(grid.rowH, size.h) : ROW_H;
+  const rowH = grid ? phoneRows(grid.rowH, size.h) : ROW_H;
   const asFolders = !!p.source?.folders && cats.length > 1;
   const folders = useMemo(() => (asFolders && !inside && cat === null && settled.trim() === "" && items ? foldersOf(items, cats, allLabel) : null),
     [asFolders, inside, cat, settled, items, cats, allLabel]);

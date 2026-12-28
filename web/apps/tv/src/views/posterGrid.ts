@@ -15,5 +15,11 @@ export function posterGrid(width: number, fs: number): PosterGrid {
   return { perRow, posterH, rowH: posterH + text + 22 };
 }
 
+/** A phone: whole rows only where little is left over; a wide gap between posters looks broken, a cut row says there is more. */
+export function phoneRows(rowH: number, height: number): number {
+  const whole = wholeRows(rowH, height);
+  return whole - rowH <= 24 ? whole : rowH;
+}
+
 /** A row's height so that the list of [height] holds whole rows only: what is left over goes between them. */
 export const wholeRows = (rowH: number, height: number): number => (height > rowH ? Math.floor(height / Math.floor(height / rowH)) : rowH);
