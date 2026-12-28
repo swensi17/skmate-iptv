@@ -114,6 +114,10 @@ _CATALOGUE_ONLY = [
     _locale("th", "th", "th", "values-th", tier=2, script="Thai", packaged=False, pickerVisible=False),
     _locale("uk", "uk", "uk", "values-uk", tier=2, script="Cyrl", packaged=False, pickerVisible=False),
     _locale("vi", "vi", "vi", "values-vi", tier=2, packaged=False, pickerVisible=False),
+    _locale("uz", "uz", "uz", "values-uz", tier=2, packaged=False, pickerVisible=False),
+    _locale("tg", "tg", "tg", "values-tg", tier=2, script="Cyrl", packaged=False, pickerVisible=False),
+    _locale("kk", "kk", "kk", "values-kk", tier=2, script="Cyrl", packaged=False, pickerVisible=False),
+    _locale("ky", "ky", "ky", "values-ky", tier=2, script="Cyrl", packaged=False, pickerVisible=False),
     _locale("eu", "eu", "eu", "values-eu", tier=2, packaged=False, pickerVisible=False),
 ]
 _FULL_TIER1.extend(_CATALOGUE_ONLY)
@@ -487,7 +491,7 @@ class TestValidateStrings(unittest.TestCase):
         tags = {row["languageTag"] for row in payload["locales"]}
         self.assertNotIn("en-US", tags)
         self.assertNotIn("en-GB", tags)
-        self.assertEqual(len(tags), 43)  # original 24 plus 19 catalogue-only community targets
+        self.assertEqual(len(tags), 47)  # original 24, 19 community targets, uz tg kk ky
 
     def test_requested_catalogue_metadata_and_zero_resource_status(self):
         catalogue = json.loads((ROOT / "tools/i18n/locales.json").read_text())
