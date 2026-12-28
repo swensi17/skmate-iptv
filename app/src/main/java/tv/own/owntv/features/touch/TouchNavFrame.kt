@@ -123,6 +123,18 @@ private fun Buttons(ink: Color) {
     }
 }
 
+/** Back for a page in a window of its own, which covers the buttons beside the screen. Seen only under a finger. */
+@Composable
+internal fun TouchBack(modifier: Modifier, onBack: () -> Unit) {
+    if (!TouchNav.buttons) return
+    val real = Density(LocalConfiguration.current.densityDpi / DISPLAY_BASE_DPI)
+    CompositionLocalProvider(LocalDensity provides real) {
+        Box(modifier.padding(12.dp).clip(RoundedCornerShape(16.dp)).background(OverPictureFill)) {
+            TouchButton(OwnTVIcon.BACK, stringResource(R.string.common_back), Color.White, onBack)
+        }
+    }
+}
+
 /** Never takes the focus: the screen beside it keeps its place for Back and for the remote. */
 @Composable
 private fun TouchButton(icon: OwnTVIcon, label: String, ink: Color, onClick: () -> Unit) {

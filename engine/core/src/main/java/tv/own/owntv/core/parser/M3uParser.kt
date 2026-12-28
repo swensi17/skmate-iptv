@@ -196,10 +196,10 @@ class M3uParser {
                 else -> {
                     // A URL line completes the pending channel. It may carry a `|Key=Value&Key=Value`
                     // suffix, which belongs to the request, not to the URL.
-                    val pipe = pipeSuffixAt(line)
+                    val pipe = HeaderSuffix.at(line)
                     val url = if (pipe > 0) line.substring(0, pipe) else line
                     if (pipe > 0) {
-                        val fromUrl = parseAmpersandHeaders(line.substring(pipe + 1))
+                        val fromUrl = HeaderSuffix.parse(line.substring(pipe + 1))
                         if (fromUrl.isNotEmpty()) {
                             // The suffix sits on the URL itself, so it wins over a directive above it.
                             val map = pendingHeaders ?: LinkedHashMap<String, String>(4).also { pendingHeaders = it }
@@ -427,7 +427,7 @@ class M3uParser {
             val eq = prop.indexOf('=')
             val key = if (eq > 0) prop.substring(0, eq).trim().lowercase() else ""
             if (eq > 0 && (key.endsWith(".stream_headers") || key.endsWith(".stream_header") || key.endsWith(".manifest_headers"))) {
-                parseAmpersandHeaders(prop.substring(eq + 1)).takeIf { it.isNotEmpty() }
+                HeaderSuffix.parse(prop.substring(eq + 1)).takeIf { it.isNotEmpty() }
             } else {
                 null
             }
@@ -459,43 +459,6 @@ class M3uParser {
         }
         val value = prop.substring(eq + 1).trim()
         return if (value.isEmpty()) null else key to value
-    }
-
-    /** `User-Agent=Foo&Referer=Bar` (percent-encoded values) → header map. Shared by the KODIPROP
-     *  headers property and the `url|…` pipe suffix, which use the same encoding. */
-    private fun parseAmpersandHeaders(raw: String): Map<String, String> {
-        val text = raw.trim()
-        if (text.isEmpty()) return emptyMap()
-        val out = LinkedHashMap<String, String>(4)
-        text.split('&').forEach { pair ->
-            val eq = pair.indexOf('=')
-            if (eq <= 0) return@forEach
-            val name = StreamHeaders.canonicalName(pair.substring(0, eq)) ?: return@forEach
-            val value = decodeUrlComponent(pair.substring(eq + 1)).trim()
-            if (value.isNotEmpty()) out[name] = value
-        }
-        return out
-    }
-
-    /** Percent-decoding that can never throw: a malformed escape is kept verbatim, because losing the
-     *  whole header is worse than one odd character. */
-    private fun decodeUrlComponent(value: String): String =
-        if (value.indexOf('%') < 0 && value.indexOf('+') < 0) {
-            value
-        } else {
-            runCatching { java.net.URLDecoder.decode(value, "UTF-8") }.getOrDefault(value)
-        }
-
-    /**
-     * Index of the `|` that starts a header suffix on a URL line, or -1. Only a pipe *after* the
-     * scheme counts — a `|` inside a path or query is left alone, and a line without one costs a
-     * single [String.indexOf].
-     */
-    private fun pipeSuffixAt(line: String): Int {
-        val pipe = line.indexOf('|')
-        if (pipe <= 0) return -1
-        val scheme = line.indexOf("://")
-        return if (scheme in 0 until pipe && line.indexOf('=', pipe) > pipe) pipe else -1
     }
 
     private companion object {

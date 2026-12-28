@@ -842,7 +842,7 @@ class LivePreviewEngine(
                 // Filling the buffer after a move to this player is the start, not the provider's stall.
                 if (hasPlayed && bufferedOnce && _stalledSinceMs.value == null && !pictureComesBack) {
                     _stalledSinceMs.value = SystemClock.elapsedRealtime()
-                    noteStall()
+                    noteStall(playingFor())
                 }
                 _buffering.value = true
                 _audioOnlyMedia.value = false
@@ -866,6 +866,10 @@ class LivePreviewEngine(
         override fun onExoFirstFrame() { if (onExo) onFirstPicture() }
         override fun onExoTracks() { if (onExo) readTracks() }
         override fun onExoEnded() { if (onExo) ended() }
+
+        override fun onExoMoved(fromMs: Long, toMs: Long) {
+            if (onExo && fromStart && heldPositionMs == null && PausedArchiveClock.toStart(fromMs, toMs)) backTo(fromMs)
+        }
 
         override fun onExoError(why: String, network: Boolean) {
             if (!onExo) return
@@ -1009,9 +1013,12 @@ class LivePreviewEngine(
 
     private val stalledUrls = HashSet<String>()
 
-    private fun noteStall() {
+    private fun playingFor(): Long = SystemClock.elapsedRealtime() - playedAt
+
+    /** [playedMs]: see [StallMeter.onStall]. */
+    private fun noteStall(playedMs: Long? = null) {
         currentUrl?.let { stalledUrls += it; warmer.blame(it); readyChannel.blame(it); if (!fromStart) startBuffer.onStall(it) }
-        stalls.onStall()
+        stalls.onStall(playedMs)
         _networkLevel.value = stalls.level()
     }
 
@@ -1024,7 +1031,7 @@ class LivePreviewEngine(
                 if (e.buffering > bufferedPercent || !_buffering.value) progressAt = SystemClock.elapsedRealtime()
                 bufferedPercent = e.buffering
                 // The first picture can come before the buffer is full: filling it then is the start, not a stall.
-                if (hasPlayed && bufferedOnce && _stalledSinceMs.value == null) { _stalledSinceMs.value = SystemClock.elapsedRealtime(); noteStall() }
+                if (hasPlayed && bufferedOnce && _stalledSinceMs.value == null) { _stalledSinceMs.value = SystemClock.elapsedRealtime(); noteStall(playingFor()) }
                 _buffering.value = true
                 // Loading is shown by its own spinner; "sound only" is a verdict on a stream that plays.
                 _audioOnlyMedia.value = false
@@ -1065,10 +1072,14 @@ class LivePreviewEngine(
     /** The archive began anew after a pause (see [PausedArchiveClock]): it is opened again where it was paused. */
     private fun startedOver(to: Long): Boolean {
         if (!fromStart || !pausedArchive.startedOver(from = vlcPositionMs, to = to)) return false
-        val left = vlcPositionMs
+        return backTo(vlcPositionMs)
+    }
+
+    /** The recording itself is whole there, so the moment is asked for as it is, not taken for a hole to step over. */
+    private fun backTo(left: Long): Boolean {
         heldPositionMs = left
-        if (resumeAtMoment?.invoke(true) != true) { heldPositionMs = null; return false }
-        LiveDiagnosticsLog.event("the archive started over after a pause, back to ${left / MS_PER_SEC}s")
+        if (resumeAtMoment?.invoke(false) != true) { heldPositionMs = null; return false }
+        LiveDiagnosticsLog.event("the archive started over, back to ${left / MS_PER_SEC}s")
         return true
     }
 
@@ -1091,7 +1102,7 @@ class LivePreviewEngine(
     private fun forgetFinished() {
         videoClock.reset()
         askedFinished = null
-        main.removeCallbacks(seekRun)
+        main.removeCallbacks(seekRun); main.removeCallbacks(askRun)
         _finishedVideo.value = false; _position.value = 0L; _duration.value = 0L
     }
 
@@ -1105,6 +1116,14 @@ class LivePreviewEngine(
         if (videoClock.known) { noteFinished(vlcLengthMs); return }
         if (askedFinished == url) return
         askedFinished = url
+        // The question is one more viewing to a provider that counts them, as the look at the fields is.
+        val personal = tv.own.owntv.core.live.PersonalAddress.isPersonal(url)
+        if (personal) main.postDelayed(askRun, FIELDS_AFTER_PERSONAL_MS) else askFinished(url)
+    }
+
+    private val askRun = Runnable { if (backgrounded) askedFinished = null else currentUrl?.let(::askFinished) }
+
+    private fun askFinished(url: String) {
         val agent = streamAgent()
         val parsed = tv.own.owntv.core.network.StreamHeaders.decode(headers)
         Thread({

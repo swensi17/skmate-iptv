@@ -63,10 +63,10 @@ class PlaylistInputTest {
     /** A chat's link: it holds an http address, and was taken for one. */
     @Test
     fun `another player's own link is told from an address`() {
-        listOf("portal::[key:1234]http://host.tv/list", " PORTAL::http://a.b", "[key:1]http://a.b", "acestream://abc").forEach {
+        listOf("portal::[key:1234]http://host.tv/list", " PORTAL::http://a.b", "[key:1]http://a.b", "key:1]http://a.b", "acestream://abc").forEach {
             assertTrue(it, PlaylistInput.isForeign(it))
         }
-        listOf("", "http://a.b/x::y", "HTTPS://a.b", "a.b/list.m3u", "a.b:8080/list?u=http://c.d", "/storage/list.m3u").forEach {
+        listOf("", "http://a.b/x::y", "HTTPS://a.b", "a.b/list.m3u", "key:8080/list", "a.b:8080/list?u=http://c.d", "/storage/list.m3u").forEach {
             assertFalse(it, PlaylistInput.isForeign(it))
         }
     }

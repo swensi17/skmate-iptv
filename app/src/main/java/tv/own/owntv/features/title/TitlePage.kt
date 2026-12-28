@@ -49,6 +49,7 @@ import kotlinx.coroutines.launch
 import tv.own.owntv.features.live.edgeScrollSpec
 import tv.own.owntv.features.shell.TvBoxNav
 import tv.own.owntv.features.shell.components.TvBoxMenuFill
+import tv.own.owntv.features.touch.TouchBack
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.TrailerPlayerScreen
 import tv.own.owntv.ui.components.trapAllFocusExit
@@ -122,7 +123,10 @@ private fun TitleWindow(onExit: () -> Unit, content: @Composable BoxScope.() -> 
     OwnTVPopup(onDismissRequest = onExit, stageLayout = true, stageScaled = false) {
         val back = remember(onExit) { BackKey(onExit) }
         CompositionLocalProvider(LocalInkFocus provides true) {
-            Box(Modifier.fillMaxSize().background(titlePageColor).onPreviewKeyEvent(back::take).trapAllFocusExit(), content = content)
+            Box(Modifier.fillMaxSize().background(titlePageColor).onPreviewKeyEvent(back::take).trapAllFocusExit()) {
+                content()
+                TouchBack(Modifier.align(Alignment.TopStart), onExit)
+            }
         }
     }
 
@@ -144,7 +148,7 @@ private class BackKey(private val onBack: () -> Unit) {
 @Composable
 private fun TitleList(state: LazyListState, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) =
     CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
-        ListColumn(Modifier.fillMaxSize(), state, content = content)
+        ListColumn(Modifier.fillMaxSize(), state, large = true, content = content)
     }
 
 /** At the top end of the page, [across] wide, and up with it as it scrolls. */

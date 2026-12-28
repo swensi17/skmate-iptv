@@ -24,9 +24,14 @@ internal class StallMeter(private val now: () -> Long) {
     /** Extra network buffer, in seconds, the current level asks for. */
     fun extraSecs(): Int = level() * SECS_PER_LEVEL
 
-    /** One stall happened. True when it raised the level. */
-    fun onStall(): Boolean {
+    /**
+     * One stall happened. True when it raised the level. [playedMs]: how long the channel had been playing, or null
+     * for a dropped connection. A stall right after the start says that the start buffer was short for this provider,
+     * not that the network is weak: three channels switched in a row could say "weak network" on a wired box.
+     */
+    fun onStall(playedMs: Long? = null): Boolean {
         decay()
+        if (playedMs != null && playedMs < SETTLE_MS) return false
         val t = now()
         stalls.addLast(t)
         while (stalls.isNotEmpty() && t - stalls.first() > WINDOW_MS) stalls.removeFirst()
@@ -48,6 +53,7 @@ internal class StallMeter(private val now: () -> Long) {
     companion object {
         const val WINDOW_MS = 120_000L
         const val QUIET_MS = 600_000L
+        const val SETTLE_MS = 10_000L
         const val STALLS_TO_RAISE = 3
         const val MAX_LEVEL = 3
         const val SECS_PER_LEVEL = 4

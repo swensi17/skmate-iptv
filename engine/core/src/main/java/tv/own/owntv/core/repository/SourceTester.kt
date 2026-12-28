@@ -7,6 +7,7 @@ import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.network.HttpClient
 import tv.own.owntv.core.parser.XtreamClient
+import tv.own.owntv.core.parser.HeaderSuffix
 import tv.own.owntv.core.parser.XtreamM3uLink
 import tv.own.owntv.core.parser.startsAsPlaylist
 import tv.own.owntv.core.stalker.StalkerAuthManager
@@ -124,7 +125,8 @@ class SourceTester(
         }
         return try {
             // Some providers answer an expired line with an HTML error page instead of a status code.
-            val playlist = http.get(XtreamM3uLink.clean(source.url), source.userAgent) { startsAsPlaylist(it) }
+            val address = HeaderSuffix.split(XtreamM3uLink.clean(source.url))
+            val playlist = http.get(address.url, source.userAgent, headers = address.headers) { startsAsPlaylist(it) }
             if (playlist) SourceTestResult.Ok() else SourceTestResult.NotPlaylist
         } catch (e: Exception) {
             if (e is HttpClient.HttpStatusException && (e.code == 401 || e.code == 403)) SourceTestResult.Denied(e.code) else classify(e)

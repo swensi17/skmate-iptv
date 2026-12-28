@@ -1424,19 +1424,28 @@ private fun EpisodeView(
         if (hideWatched) seasonEpisodes.filterNot { it.id in completedIds } else seasonEpisodes
     }
 
+    /** The button that plays, else the first episode; a show with neither keeps its options at hand. */
+    fun focusPage() {
+        listOf(playFocus, firstEpFocus, moreFocus).firstOrNull { runCatching { it.requestFocus() }.getOrDefault(false) }
+    }
+
     // Opening a show: the cursor is on the button that plays the next episode, and the list under it stands at the
     // last watched one. Waits for !loading so the seeded last-watched id/season from the VM is settled. When entering
     // via player-return, mark done WITHOUT focusing — the restore below owns focus.
     LaunchedEffect(loading, seasonEpisodes.isNotEmpty(), restoreFocus) {
         if (initialFocused) return@LaunchedEffect
         if (restoreFocus) { initialFocused = true; return@LaunchedEffect }
-        if (!loading && visibleEpisodes.isNotEmpty()) {
+        if (loading) return@LaunchedEffect
+        if (episodes.isEmpty()) {
+            // Nothing came of it, or it has not begun to load: the episodes take the cursor when they are here.
+            delay(NO_EPISODES_MS)
+            focusPage()
+        } else {
             initialFocused = true
             val idx = lastPlayedId?.let { id -> visibleEpisodes.indexOfFirst { it.id == id } } ?: -1
             delay(80)
             if (idx >= 0) runCatching { scrollEpisodes(idx) }
-            val onPlay = runCatching { playFocus.requestFocus() }.getOrDefault(false)
-            if (!onPlay) runCatching { firstEpFocus.requestFocus() }
+            focusPage()
         }
     }
 
@@ -1453,6 +1462,7 @@ private fun EpisodeView(
     val chNavUpSkip by settingsVm.chNavUpSkip.collectAsStateWithLifecycle()
     val chNavDownSkip by settingsVm.chNavDownSkip.collectAsStateWithLifecycle()
     var epPaneFocused by remember { mutableStateOf(false) }
+    var pageFocused by remember { mutableStateOf(false) }
     var resumePrompt by remember { mutableStateOf<Pair<EpisodeEntity, Long>?>(null) }
     val startEpisode: (EpisodeEntity) -> Unit = { ep ->
         scope.launch {
@@ -1465,16 +1475,40 @@ private fun EpisodeView(
         }
     }
 
-    // Returning from fullscreen: scroll to and focus the episode you were watching.
-    LaunchedEffect(restoreFocus, visibleEpisodes.size) {
-        if (!restoreFocus) return@LaunchedEffect
+    // Returning from fullscreen: scroll to and focus the episode you were watching. Watched to the end and hidden
+    // now, it leaves the cursor to the button that plays the next one.
+    LaunchedEffect(restoreFocus, visibleEpisodes.size, loading) {
+        if (!restoreFocus || (loading && episodes.isEmpty())) return@LaunchedEffect
         val idx = lastPlayedId?.let { id -> visibleEpisodes.indexOfFirst { it.id == id } } ?: -1
         if (idx >= 0) {
             runCatching { scrollEpisodes(idx) }
             delay(60)
             runCatching { selFocus.requestFocus() }
+        } else {
+            delay(60)
+            focusPage()
         }
         onRestored()
+    }
+
+    // An episode marked watched is hidden from under the cursor: the one that took its place has it.
+    val shownIds = remember { arrayOf(emptyList<Long>()) }
+    LaunchedEffect(visibleEpisodes) {
+        val before = shownIds[0]
+        val now = visibleEpisodes.map { it.id }
+        shownIds[0] = now
+        val at = placeOfHidden(before, now, selectedEpisode?.id) ?: return@LaunchedEffect
+        repeat(2) { withFrameNanos { } }
+        if (pageFocused || contextEpisode != null || detailsEpisode != null) return@LaunchedEffect
+        val next = visibleEpisodes.getOrNull(at)
+        if (next == null) {
+            focusPage()
+        } else {
+            contextEpisodeId = next.id
+            runCatching { scrollEpisodes(at) }
+            withFrameNanos { }
+            if (!runCatching { epContextFocus.requestFocus() }.getOrDefault(false)) focusPage()
+        }
     }
 
     // A new order or season starts at its top; the first run is the opening, which focuses its own episode.
@@ -1516,7 +1550,10 @@ private fun EpisodeView(
     }
 
     BoxWithConstraints(
-        modifier = modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) onChildFocused() },
+        modifier = modifier.fillMaxSize().onFocusChanged {
+            pageFocused = it.hasFocus
+            if (it.hasFocus) onChildFocused()
+        },
     ) {
         // Horizontal geometry is a fraction of the 1920 design width, so every zoom reflows.
         val screenW = maxWidth
@@ -2048,3 +2085,10 @@ private fun episodeLine(aired: String?, durationSecs: Int?, secondsLeft: Int?, w
 ).joinToString(", ")
 
 private val FromAboveOrBelow = setOf(FocusDirection.Down, FocusDirection.Up)
+
+/** Where the cursor goes when the episode [at] has left the list: the same place, the last one at the end, -1: none. */
+internal fun placeOfHidden(before: List<Long>, now: List<Long>, at: Long?): Int? =
+    if (at == null || at in now) null else before.indexOf(at).takeIf { it >= 0 }?.coerceAtMost(now.lastIndex)
+
+/** How long a show without episodes waits for them before the cursor goes to its options. */
+private const val NO_EPISODES_MS = 400L

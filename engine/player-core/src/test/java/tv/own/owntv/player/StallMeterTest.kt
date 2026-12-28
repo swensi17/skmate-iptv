@@ -29,6 +29,16 @@ class StallMeterTest {
         assertEquals(0, meter.level())
     }
 
+    @Test fun stallsOfChannelsJustSwitchedOnAreNoWeakNetwork() {
+        repeat(6) { assertFalse(meter.onStall(playedMs = 2_000L)); t += 5_000 }
+        assertEquals(0, meter.level())
+    }
+
+    @Test fun stallsOfAChannelThatHasSettledStillCount() {
+        repeat(2) { assertFalse(meter.onStall(playedMs = 60_000L)); t += 5_000 }
+        assertTrue(meter.onStall(playedMs = StallMeter.SETTLE_MS))
+    }
+
     @Test fun levelStopsAtTheCeiling() {
         repeat(30) { meter.onStall(); t += 1_000 }
         assertEquals(StallMeter.MAX_LEVEL, meter.level())

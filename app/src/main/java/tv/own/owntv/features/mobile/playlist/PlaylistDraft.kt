@@ -2,6 +2,7 @@
 
 package tv.own.owntv.features.mobile.playlist
 
+import tv.own.owntv.core.companion.PlaylistInput
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.settings.PlaylistRefresh
@@ -27,8 +28,11 @@ internal data class PlaylistDraft(
     /** The MAC address was typed, but is not one. */
     val macWrong: Boolean get() = type == SourceType.STALKER && mac.isNotBlank() && StalkerClient.canonicalizeMac(mac) == null
 
-    /** Nothing left to fill in. [editing]: a saved password stays when its field is empty. */
-    fun complete(editing: Boolean): Boolean = address.isNotBlank() && when (type) {
+    /** Another player's own link: no playlist comes from it. A portal's address has its own rules. */
+    val foreign: Boolean get() = type != SourceType.STALKER && !saved && PlaylistInput.isForeign(address)
+
+    /** Nothing left to fill in. [editing]: a saved password stays when its field is empty, and an address that works is not judged. */
+    fun complete(editing: Boolean): Boolean = address.isNotBlank() && (editing || !foreign) && when (type) {
         SourceType.M3U -> true
         SourceType.XTREAM -> login.isNotBlank() && (editing || password.isNotBlank())
         SourceType.STALKER -> StalkerClient.canonicalizeMac(mac) != null

@@ -26,6 +26,7 @@ import tv.own.owntv.core.network.HttpClient
 import tv.own.owntv.core.drm.DrmConfig
 import tv.own.owntv.core.player.ManifestType
 import tv.own.owntv.core.network.StreamHeaders
+import tv.own.owntv.core.parser.HeaderSuffix
 import tv.own.owntv.core.parser.M3uParser
 
 /**
@@ -463,7 +464,8 @@ internal class M3uSyncer(
             val header = if (isLocal) {
                 localFile.open(s.url).use { input -> m3u.parse(input, onEntry) }
             } else {
-                http.get(s.url, s.userAgent, reportBytes, maxAttempts = M3U_DOWNLOAD_ATTEMPTS) { input -> m3u.parse(input, onEntry) }
+                val address = HeaderSuffix.split(s.url)
+                http.get(address.url, s.userAgent, reportBytes, M3U_DOWNLOAD_ATTEMPTS, address.headers) { input -> m3u.parse(input, onEntry) }
             }
             // A login page or an error text answered with HTTP 200: nothing below may touch what is stored.
             if (!header.isPlaylist) throw NotAPlaylistException()
