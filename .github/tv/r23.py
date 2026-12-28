@@ -940,11 +940,11 @@ def light(): sh('cmd uimode night no; settings put secure ui_night_mode 1')
 def moves_on(): [sh(f'settings put global {a}_scale 1') for a in ('animator_duration','transition_animation','window_animation')]
 def telstar26():
     moves_on(); hidem(); phone(U+'h.m3u'); say('touch',touchdev()); snap('st-main'); r=still_dump(); s=find(r,'Поиск'); ok('a magnifier over the lists',s is not None and box(s)[1]<400 and box(s)[0]>700,None if s is None else box(s))
-    m=len(srv()); two('^Армения 3'); raws('st-on-0'); time.sleep(.2); raws('st-on-1'); time.sleep(3); snap('st-on'); ok('two taps do not open the channel',not opens(m),opens(m)[-2:])
-    two('^Армения 3'); raws('st-off-0'); g=said('Убрано из избранного'); raws('st-off-1'); ok('taken off, and it says so',g); go('Вернуть',wait=1); raws('st-undo'); time.sleep(2); snap('st-undone')
-    m=len(srv()); go('^Армения 5',wait=8); ok('one tap still opens',bool(opens(m)),opens(m)[-1:]); key(4,wait=3); snap('st-mini')
-    if longtap('^Армения 7'): go('^Скрыть',wait=.6); raws('st-hide'); g=said('Скрыто'); ok('hidden is said',g); r=still_dump(); gone_=find(r,'^Армения 7') is None; go('Вернуть',wait=4); r=snap('st-hide-undo'); ok('hidden and brought back',gone_ and find(r,'^Армения 7') is not None)
-    if longtap('^Армения 9'): go('^Скрыть',wait=1.2); raws('st-sheet'); sh('input swipe 540 230 540 20 120'); time.sleep(.8); raws('st-sheet-away'); ok('a push up sends it away',not re.search('Вернуть',texts(dump()) or ''))
+    m=len(srv()); two('Армения 3([|]|$)'); raws('st-on-0'); time.sleep(.2); raws('st-on-1'); time.sleep(3); snap('st-on'); ok('two taps do not open the channel',not opens(m),opens(m)[-2:])
+    two('Армения 3([|]|$)'); raws('st-off-0'); g=said('Убрано из избранного'); raws('st-off-1'); ok('taken off, and it says so',g); go('Вернуть',wait=1); raws('st-undo'); time.sleep(2); snap('st-undone')
+    m=len(srv()); go('Армения 5([|]|$)',wait=8); ok('one tap still opens',bool(opens(m)),opens(m)[-1:]); key(4,wait=3); snap('st-mini')
+    if longtap('Армения 7([|]|$)'): go('^Скрыть',wait=.6); raws('st-hide'); g=said('Скрыто'); ok('hidden is said',g); r=still_dump(); gone_=find(r,'Армения 7([|]|$)') is None; go('Вернуть',wait=4); r=snap('st-hide-undo'); ok('hidden and brought back',gone_ and find(r,'Армения 7([|]|$)') is not None)
+    if longtap('Армения 9([|]|$)'): go('^Скрыть',wait=1.2); raws('st-sheet'); sh('input swipe 540 230 540 20 120'); time.sleep(.8); raws('st-sheet-away'); ok('a push up sends it away',not re.search('Вернуть',texts(dump()) or ''))
     r=still_dump(); n=find(r,'Закрыть'); b=box(n) if n is not None else None; say('close',b)
     if b:
         x,y=(b[0]+b[2])//2,(b[1]+b[3])//2; sh(f'rm -f /sdcard/c.mp4; (screenrecord --time-limit 5 --bit-rate 8000000 /sdcard/c.mp4 &) ; sleep 1.5; input swipe {x} {y} {x} {y} 500; sleep 5'); subprocess.run(['adb','pull','/sdcard/c.mp4','out/close.mp4']); subprocess.run('ffmpeg -loglevel error -y -i out/close.mp4 -vf fps=12,scale=270:-1,tile=10x4 -frames:v 1 out/f-st-close.jpg; rm -f out/close.mp4',shell=True); snap('st-closed'); ok('the mini player is gone',find(still_dump(),'Закрыть') is None)
@@ -955,7 +955,7 @@ def find26(pre):
     go('^Поиск|[|]Поиск',wait=3); snap(pre+'-start'); sh('input text 5'); time.sleep(.15); raws(pre+'-wait-0'); time.sleep(.3); raws(pre+'-wait-1'); time.sleep(4); r=snap(pre+'-5'); ok(pre+': found',find(r,'Армения 5|Россия 5|Франция 5') is not None,texts(r)[:200])
     key(123); key(67,67,wait=1); sh('input text zzqx'); time.sleep(5); raws(pre+'-none'); key(*[67]*6,wait=.2); time.sleep(2); raws(pre+'-again')
 def telfind26():
-    moves_on(); hidem(); phone(U+'h.m3u'); find26('se'); key(4,wait=2); key(4,wait=2); front(); go('^Поиск|[|]Поиск',wait=3); sh('input text 7'); time.sleep(4); n=see1('Армения 7',0)
+    hidem(); phone(U+'h.m3u'); find26('se'); key(4,wait=2); key(4,wait=2); front(); go('^Поиск|[|]Поиск',wait=3); sh('input text 7'); time.sleep(4); n=see1('Армения 7([|]|$)',0)
     if n is not None: tap(n); time.sleep(8); snap('se-play'); key(4,wait=2); key(4,wait=2); go('^Поиск|[|]Поиск',wait=3); key(67,wait=2); snap('se-recent')
     sh('settings put system user_rotation 1'); time.sleep(5); snap('se-side'); sh('settings put system user_rotation 0'); time.sleep(4)
     key(4,wait=2); key(4,wait=2); sh(f'wm size 2560x1600; wm density 320'); time.sleep(4); front(); go('^Поиск|[|]Поиск',wait=3); snap('se-tablet'); sh('input text 5'); time.sleep(4); snap('se-tablet-5'); ok('alive',alive()); journal('telfind')
@@ -973,7 +973,7 @@ def telopt26():
     top(); ok('own brightness',go('^Своя яркость',scroll=9,wait=2)); r=snap('op-bright'); n=find(r,'^Яркость')
     if n is not None: b=box(n); y=(b[1]+b[3])//2; sh(f'input swipe {b[0]+300} {y} {b[2]-40} {y} 700'); raws('op-bright-high'); sh(f'input swipe {b[2]-60} {y} {b[0]+60} {y} 700'); raws('op-bright-low'); say('prefs',sh(f'cat {D}/shared_prefs/phone_player.xml')); ok('the brightness is kept','brightness' in sh(f'cat {D}/shared_prefs/phone_player.xml'))
     go('^Скрывать кнопки через',scroll=3); raws('op-hide'); go('^10',wait=2); snap('op-hide-set'); page('^Жесты','op-touch',('^Скорость жестов',)); page('^Буфер и задержка','op-delay'); page('^DNS','op-dns',('^Cloudflare',)); top(); see1('^DNS',9); snap('op-net')
-    tab('Каналы'); snap('op-list'); go('^Армения 5',wait=8); sh('settings put system user_rotation 1'); time.sleep(5); w=sh('dumpsys window windows | grep -a "sbrt="'); say('window brightness',w[:300]); ok('full screen has its own brightness','sbrt=' in w,w[:200]); sh('settings put system user_rotation 0'); time.sleep(3); w=sh('dumpsys window windows | grep -a "sbrt="'); say('after',w[:200]); ok('and gives it back','sbrt=' not in w or 'sbrt=-1' in w,w[:200])
+    tab('Каналы'); snap('op-list'); go('Армения 5([|]|$)',wait=8); sh('settings put system user_rotation 1'); time.sleep(5); w=sh('dumpsys window windows | grep -a "sbrt="'); say('window brightness',w[:300]); ok('full screen has its own brightness','sbrt=' in w,w[:200]); sh('settings put system user_rotation 0'); time.sleep(3); w=sh('dumpsys window windows | grep -a "sbrt="'); say('after',w[:200]); ok('and gives it back','sbrt=' not in w or 'sbrt=-1' in w,w[:200])
     light(); time.sleep(3); snap('op-light'); go('^Поиск|[|]Поиск',wait=3); snap('op-light-find'); ok('alive',alive()); journal('telopt')
 def whole_(tag):
     # how much of the screen's height and width the picture takes, once the buttons are gone
