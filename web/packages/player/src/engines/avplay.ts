@@ -232,15 +232,26 @@ export class AvPlayEngine implements PlayerEngine {
    */
   private mirror(video: HTMLVideoElement, av: AvPlay): void {
     const state = (): string => { try { return av.getState?.() ?? ""; } catch { return ""; } };
+    // Paused for long, or behind another app: the TV may have closed its player. It is a pause still, at its place, or the
+    // viewer's play would be taken for one more pause.
+    const gone = (): boolean => /^(NONE|IDLE)$/.test(state());
+    let held = false;
     const own = (name: string, d: PropertyDescriptor) => { try { Object.defineProperty(video, name, { configurable: true, ...d }); } catch { /* a locked element */ } };
     own("currentTime", {
-      get: () => { if (this.over) return this.at; try { return (av.getCurrentTime?.() ?? 0) / 1000; } catch { return 0; } },
+      get: () => { if (this.over || held && gone()) return this.at; try { return (av.getCurrentTime?.() ?? 0) / 1000; } catch { return 0; } },
       set: (t: number) => { this.over = false; try { av.seekTo?.(Math.max(0, t * 1000), () => undefined, () => undefined); } catch { /* refused */ } },
     });
     own("duration", { get: () => { try { const ms = av.getDuration?.() ?? 0; return ms > 0 ? ms / 1000 : Infinity; } catch { return Infinity; } } });
-    own("paused", { get: () => state() === "PAUSED" });
-    own("pause", { value: () => { try { av.pause?.(); } catch { /* not playing */ } video.dispatchEvent(new Event("pause")); } });
-    own("play", { value: () => { try { av.play(); } catch { /* not ready */ } video.dispatchEvent(new Event("play")); return Promise.resolve(); } });
+    own("paused", { get: () => state() === "PAUSED" || held && gone() });
+    own("pause", { value: () => { this.at = video.currentTime || this.at; held = true; try { av.pause?.(); } catch { /* not playing */ } video.dispatchEvent(new Event("pause")); } });
+    own("play", { value: () => {
+      const closed = gone(); // then play() goes nowhere
+      held = false;
+      try { av.play(); } catch { /* not ready */ }
+      video.dispatchEvent(new Event("play"));
+      if (closed) this.fail("closed while paused");
+      return Promise.resolve();
+    } });
     this.mirrored = video;
   }
 
