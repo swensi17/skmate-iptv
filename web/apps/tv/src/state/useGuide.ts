@@ -13,7 +13,7 @@ import {
 } from "@skmate/epg";
 import { t } from "../i18n";
 import { guardedOpener, guideOpener } from "./guideTransport";
-import { restingOpener, restUntil } from "./guideRest";
+import { LONGEST_REST, restingOpener, restUntil } from "./guideRest";
 import { dropOldBuilds } from "./otaStore";
 import { onGuideLeaves, roomHeld } from "./updateRoom";
 import { fileDrop, filePut, fileRead, SHORT_GUIDE } from "./localFiles";
@@ -434,7 +434,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
     const missed = (silent = false) => {
       const wait = missWait(misses.current.of === missKey ? misses.current : NO_MISSES, silent);
       misses.current = { of: missKey, n: wait.n, quick: wait.quick, until: Date.now() + wait.ms };
-      if (!silent) { syncedThisRun = true; return; }
+      if (!silent) return;
       clearTimeout(soon.current);
       if (wait.ms < MISS_WAITS[0]) soon.current = setTimeout(() => setHourTick((n) => n + 1), wait.ms + 100);
     };
@@ -519,7 +519,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
         if (nextSource) setSkipped((cur) => [...cur, ...gone]);
       }
       // A refresh that found nothing must not wipe a guide that worked: the old one stays then.
-      if (result.data.linked === 0) { if (!nextSource) missed(noneAnswered(result.outcomes)); await writer.abort(); return; }
+      if (result.data.linked === 0) { if (!nextSource) missed(noneAnswered(result.outcomes.filter((o) => restUntil(o.source.url) === 0))); await writer.abort(); return; }
       // Nor may one whose source failed or broke off halfway, when it knows clearly fewer channels than the guide kept,
       // as long as that one still has something to show.
       const kept0 = meta.current;
@@ -528,6 +528,8 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
         if (keepOld(here(dataNow.current.links), here(result.data.links), ranOut(dataNow.current, channels, Date.now()))) {
           note("guide", "a source failed: the guide kept stays");
           missed();
+          // The one that asked to be left alone is what is missing: until it may be asked, the same would come again.
+          misses.current = { ...misses.current, until: Math.max(misses.current.until, ...result.outcomes.map((o) => restUntil(o.source.url))) };
           await writer.abort();
           return;
         }
@@ -613,8 +615,9 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
     const m = meta.current;
     const persistent = kvRef.current?.persistent ?? false;
     const kept = keptSpan({ persistent, small: !!kvRef.current?.small || smallKept() !== null }, settings.guideDays, archiveDepthMs(channels));
-    // A server asked to be left alone: a guide that still has something to show stays until then.
-    if (m !== null && !m.partial && linkedHere > 0 && (!m.srcs || m.srcs === chosen) && sources.some((s) => restUntil(s.url) > 0) && !ranOut(data, channels, Date.now())) return;
+    // The servers asked to be left alone: a guide that still has something to show stays until then. While one of
+    // several rests the others are read all the same: it held up every renewal chosen in Settings (#5548).
+    if (m !== null && !m.partial && linkedHere > 0 && (!m.srcs || m.srcs === chosen) && sources.every((s) => restUntil(s.url) > 0) && !ranOut(data, channels, Date.now())) return;
     const stale = data.linked === 0 || linkedHere === 0 || (persistent && m === null) || (m !== null && m.partial === true)
       // Settings › guide update (2.6.9): never by itself (0), once at each start (-1), or every N hours.
       || (settings.epgEvery > 0 && (Date.now() - data.updatedAt > settings.epgEvery * 3_600_000 || fromAhead(data.updatedAt, Date.now())))
@@ -637,7 +640,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       || (m !== null && persistent && !!m.srcs && m.srcs !== chosen)
       || (m !== null && persistent && m.chans !== undefined && m.chans !== channelsPrint(channels) && Date.now() - data.updatedAt > RELINK_GAP);
     // A playlist no guide knows was downloaded for again every ten minutes: each miss in a row waits longer. "Update now" does not wait.
-    if (stale && (misses.current.of !== missKey || Date.now() >= misses.current.until)) void sync();
+    if (stale && (misses.current.of !== missKey || missOver(misses.current.until, Date.now()))) void sync();
   }, [restored, active?.id, channels, sources.length, chosen, reach, settings.guideDays, settings.epgEvery, hourTick, freed, linkedHere === 0, skipped.length]);
 
   const clear = useCallback(() => {
@@ -671,9 +674,12 @@ export function missWait(was: { n: number; quick: number }, silent: boolean): { 
   return { n: was.n + 1, quick: was.quick, ms: MISS_WAITS[Math.min(was.n, MISS_WAITS.length - 1)] as number };
 }
 
+/** Whether the wait until [until] is over; one longer than any there is was written by a clock that ran ahead since. */
+export const missOver = (until: number, now: number): boolean => now >= until || until - now > LONGEST_REST;
+
 /** Whether not one source was reached: an answer with an error ("HTTP 404") is an answer. */
 export const noneAnswered = (list: ReadonlyArray<Pick<SourceOutcome, "ok" | "error">>): boolean =>
-  list.length > 0 && list.every((o) => !o.ok && /^no answer$|failed to fetch|networkerror|load failed/i.test(o.error ?? ""));
+  list.length > 0 && list.every((o) => !o.ok && /^no answer$|failed to fetch|network ?error|network request failed|load failed/i.test(o.error ?? ""));
 
 /** A guide dated later than now, read while the TV's clock ran ahead: by its age it would never be renewed. */
 export const fromAhead = (at: number, now: number): boolean => at - now > 3_600_000;
