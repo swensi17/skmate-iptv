@@ -11,20 +11,26 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, 'только старое') && !contains(github.event.head_commit.message, 'apk=') && !contains(github.event.head_commit.message, 'сборка') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { part: [ i18n, engine, app, lint ] } }
+    strategy: { fail-fast: false, matrix: { part: [ i18n, style, engine, app, lint ] } }
     steps:
       - uses: actions/checkout@v7
       - if: matrix.part != 'i18n'
         uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: '21' }
-      - if: matrix.part != 'i18n'
+      - if: matrix.part != 'i18n' && matrix.part != 'style'
         uses: gradle/actions/setup-gradle@v6
       - if: matrix.part == 'i18n'
         run: |
           a=0; python3 tools/i18n/check_hardcoded_strings.py verify --bootstrap || a=1
           python3 tools/i18n/check_text_overflow.py || a=1; python3 tools/i18n/check_number_locale.py || a=1
           cd engine; python3 tools/i18n/validate_strings.py --report text | tail -5; [ ${PIPESTATUS[0]} = 0 ] || a=1; python3 tools/i18n/gen_supported_locales.py check || a=1
-          python3 tools/i18n/check_hardcoded_strings.py verify --bootstrap || a=1; exit $a
+          python3 tools/i18n/check_hardcoded_strings.py verify --bootstrap || a=1; python3 tools/i18n/test_i18n_tools.py || a=1; exit $a
+      - if: matrix.part == 'style'
+        run: |
+          curl -fsSL -o ktlint https://github.com/pinterest/ktlint/releases/download/1.8.0/ktlint; curl -fsSL -o detekt.jar https://github.com/detekt/detekt/releases/download/v1.23.8/detekt-cli-1.23.8-all.jar
+          echo "a3fd620207d5c40da6ca789b95e7f823c54e854b7fade7f613e91096a3706d75  ktlint" | sha256sum -c -; echo "2ce2ff952e150baf28a29cda70a363b0340b3e81a55f43e51ec5edffc3d066c1  detekt.jar" | sha256sum -c -
+          chmod +x ktlint; a=0; ./ktlint --baseline=config/lint/ktlint-baseline.xml "app/src/**/*.kt" "baselineprofile/src/**/*.kt" || a=1
+          java -jar detekt.jar --input app/src/main/java,app/src/test --baseline config/lint/detekt-baseline.xml --build-upon-default-config || a=1; exit $a
       - if: matrix.part == 'engine'
         run: chmod +x gradlew; ./gradlew -p engine :core:testDebugUnitTest :player-core:testDebugUnitTest --continue
       - if: matrix.part == 'app'
