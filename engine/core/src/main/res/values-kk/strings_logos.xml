@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logo_from_file">Файлдан</string>
+    <string name="logo_from_folder">Қалтадан</string>
+    <string name="logo_from_link">Сілтеме арқылы</string>
+    <string name="logo_usual">Әдеттегі логотипті қайтару</string>
+    <string name="logo_guide_none">Телегидте логотип жоқ</string>
+    <string name="logo_bad_file">Суретті ашу мүмкін болмады</string>
+    <string name="logo_folder">Логотиптер қалтасы</string>
+    <string name="logo_folder_line">Логотиптер арналарға файл атымен сәйкестенеді</string>
+    <string name="logo_folder_pick">Қалтаны таңдау</string>
+    <string name="logo_folder_clear">Қалтаны қолданбау</string>
+    <string name="logo_folder_empty">Қалтада логотип жоқ</string>
+    <string name="logo_folder_none">Көрсетілмеген</string>
+    <string name="logo_search">Логотип іздеу</string>
+    <string name="logo_all">Барлық логотиптер</string>
+</resources>

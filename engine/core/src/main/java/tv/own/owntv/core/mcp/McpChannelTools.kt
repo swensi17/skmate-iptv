@@ -12,6 +12,7 @@ import tv.own.owntv.core.database.dao.FavoriteDao
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.FavoriteEntity
+import tv.own.owntv.core.epg.OwnLogo
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository
 
@@ -113,7 +114,7 @@ internal class McpChannelTools(
             val key = CustomizeKeys.channel(ch)
             val o = JSONObject().put("id", ch.id).put("name", custom.itemNames[key] ?: ch.name)
             if (custom.itemNames.containsKey(key)) o.put("providerName", ch.name)
-            (custom.itemLogos[key] ?: ch.logoUrl)?.let { o.put("logo", it) }
+            (custom.itemLogos[key]?.takeIf(OwnLogo::isLink) ?: ch.logoUrl)?.let { o.put("logo", it) }
             ch.categoryId?.let { id -> names.getOrPut(id) { categoryDao.getById(id)?.name.orEmpty() }; o.put("categoryId", id) }
             if (key in custom.hiddenItems) o.put("hidden", true)
             if (favoriteDao.exists(profile, MediaType.LIVE, ch.id)) o.put("favorite", true)

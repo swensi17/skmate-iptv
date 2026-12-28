@@ -93,12 +93,62 @@ internal fun EpgMatchDialog(
     onPick: (String) -> Unit,
     onClear: () -> Unit,
     onDismiss: () -> Unit,
+) = PickByNameDialog(
+    look = PickLook(
+        title = stringResource(R.string.content_match_epg),
+        subtitle = if (currentMatch != null) {
+            stringResource(R.string.content_epg_match_prompt_current, channelName, currentMatch)
+        } else {
+            stringResource(R.string.content_epg_match_prompt, channelName)
+        },
+        search = stringResource(R.string.content_search_guide_channels).trimEnd('…'),
+        all = stringResource(R.string.content_category_all_channels),
+        empty = stringResource(R.string.content_no_epg_data),
+        nothing = { stringResource(R.string.content_no_guide_channels, it) },
+        line = { epg -> epg.epgChannelId.takeIf { epg.displayName != null } },
+        logo = { EpgLogoStore.iconForGuideId(it.epgChannelId) },
+    ),
+    current = currentMatch,
+    load = loadChannels,
+    onPick = onPick,
+    onDismiss = onDismiss,
+    second = if (currentMatch != null) R.string.content_clear_match to onClear else null,
+)
+
+/** The words of [PickByNameDialog], and what a row of it says and shows. */
+@Suppress("LongParameterList")
+internal class PickLook(
+    val title: String,
+    val subtitle: String,
+    val search: String,
+    /** The heading over the whole list, under the similar ones. */
+    val all: String,
+    /** Said when there is nothing to pick from, and when nothing answers what was typed. */
+    val empty: String,
+    val nothing: @Composable (query: String) -> String,
+    val line: (GuideCandidate) -> String? = { null },
+    val logo: (GuideCandidate) -> String?,
+)
+
+/**
+ * Pick by name and by sight from a long list: the similar ones first, then all of them from A to Z, with a search.
+ * [second] is a button beside Close.
+ */
+@Suppress("FunctionNaming", "LongParameterList")
+@Composable
+internal fun PickByNameDialog(
+    look: PickLook,
+    current: String?,
+    load: suspend (String) -> GuidePick,
+    onPick: (String) -> Unit,
+    onDismiss: () -> Unit,
+    second: Pair<Int, () -> Unit>? = null,
 ) {
     var query by remember { mutableStateOf("") }
     val results by produceState<GuidePick?>(initialValue = null, query) {
         // The pause is for typing; the list the window opens with is not kept waiting.
         if (value != null) delay(TYPING_PAUSE_MS)
-        value = runCatching { loadChannels(query) }.getOrDefault(GuidePick())
+        value = runCatching { load(query) }.getOrDefault(GuidePick())
     }
     BackHandler { onDismiss() }
 
@@ -122,27 +172,21 @@ internal fun EpgMatchDialog(
         ) {
             StageMenu(Modifier.width(640.mpx).trapAllFocusExit().focusGroup()) {
                 StageMenuHeader(
-                    title = stringResource(R.string.content_match_epg),
-                    subtitle = if (currentMatch != null) {
-                        stringResource(R.string.content_epg_match_prompt_current, channelName, currentMatch)
-                    } else {
-                        stringResource(R.string.content_epg_match_prompt, channelName)
-                    },
+                    title = look.title,
+                    subtitle = look.subtitle,
                 )
                 StageSearchField(
                     query = query, onQueryChange = { query = it },
-                    placeholder = stringResource(R.string.content_search_guide_channels).trimEnd('…'),
+                    placeholder = look.search,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 8.mpx).focusRequester(searchFocus),
                 )
                 Spacer(Modifier.height(12.mpx))
-                GuidePickBody(results, query, currentMatch, firstItemFocus, onPick)
+                GuidePickBody(look, results, query, current, firstItemFocus, onPick)
                 Row(
                     Modifier.fillMaxWidth().padding(top = 14.mpx),
                     horizontalArrangement = Arrangement.spacedBy(12.mpx, Alignment.End),
                 ) {
-                    if (currentMatch != null) {
-                        DialogButton(R.string.content_clear_match, onClear)
-                    }
+                    second?.let { (label, action) -> DialogButton(label, action) }
                     DialogButton(R.string.content_close, onDismiss, tinted = true)
                 }
             }
@@ -154,9 +198,10 @@ private fun Modifier.askedFor(focus: FocusRequester, here: Boolean): Modifier =
     if (here) focusRequester(focus) else this
 
 /** The list itself, or what stands in its place while it loads and when it is empty. */
-@Suppress("FunctionNaming")
+@Suppress("FunctionNaming", "LongParameterList")
 @Composable
 private fun GuidePickBody(
+    look: PickLook,
     pick: GuidePick?,
     query: String,
     currentMatch: String?,
@@ -168,15 +213,11 @@ private fun GuidePickBody(
             OwnTVSpinner(sizeDp = 24)
         }
         pick.isEmpty -> Text(
-            if (query.isBlank()) {
-                stringResource(R.string.content_no_epg_data)
-            } else {
-                stringResource(R.string.content_no_guide_channels, query)
-            },
+            if (query.isBlank()) look.empty else look.nothing(query),
             style = stageText(EMPTY, PLAIN), color = StageColors.Muted,
             modifier = Modifier.padding(horizontal = 14.mpx, vertical = 12.mpx),
         )
-        else -> GuidePickList(pick, whole = query.isBlank(), currentMatch, firstFocus, onPick)
+        else -> GuidePickList(look, pick, whole = query.isBlank(), currentMatch, firstFocus, onPick)
     }
 }
 
@@ -238,9 +279,10 @@ private class LetterJump(
     }
 }
 
-@Suppress("FunctionNaming")
+@Suppress("FunctionNaming", "LongParameterList")
 @Composable
 private fun GuidePickList(
+    look: PickLook,
     pick: GuidePick,
     whole: Boolean,
     currentMatch: String?,
@@ -264,19 +306,19 @@ private fun GuidePickList(
         ) {
             itemsIndexed(pick.similar, key = { _, c -> "~" + c.epgChannelId }) { i, epg ->
                 GuidePickRow(
-                    epg, currentMatch, onPick,
+                    look, epg, currentMatch, onPick,
                     Modifier.onFocusChanged { if (it.hasFocus) jump.row = -1 }
                         .askedFor(firstFocus, i == 0),
                 )
             }
             if (headed) {
                 item(key = "~") {
-                    AllChannelsHeading()
+                    AllHeading(look.all)
                 }
             }
             itemsIndexed(pick.others, key = { _, c -> c.epgChannelId }) { i, epg ->
                 GuidePickRow(
-                    epg, currentMatch, onPick,
+                    look, epg, currentMatch, onPick,
                     Modifier.onFocusChanged { if (it.hasFocus) jump.row = i }
                         .askedFor(firstFocus, i == 0 && pick.similar.isEmpty())
                         .askedFor(jump.rowFocus, i == jump.landing),
@@ -297,8 +339,8 @@ private fun DialogButton(label: Int, onClick: () -> Unit, tinted: Boolean = fals
 
 @Suppress("FunctionNaming")
 @Composable
-private fun AllChannelsHeading() = Text(
-    stringResource(R.string.content_category_all_channels),
+private fun AllHeading(text: String) = Text(
+    text,
     style = stageText(HEADING, BOLD), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
     modifier = Modifier.sheetBleed().padding(horizontal = sheetRowInset(14.mpx)).padding(top = 14.mpx, bottom = 8.mpx),
 )
@@ -338,16 +380,22 @@ private fun Letters(jump: LetterJump) {
 
 @Suppress("FunctionNaming")
 @Composable
-private fun GuidePickRow(epg: GuideCandidate, currentMatch: String?, onPick: (String) -> Unit, modifier: Modifier) {
+private fun GuidePickRow(
+    look: PickLook,
+    epg: GuideCandidate,
+    currentMatch: String?,
+    onPick: (String) -> Unit,
+    modifier: Modifier,
+) {
     StageMenuItem(
         text = epg.displayName ?: epg.epgChannelId,
-        value = epg.epgChannelId.takeIf { epg.displayName != null },
+        value = look.line(epg),
         checked = epg.epgChannelId == currentMatch,
         onClick = { onPick(epg.epgChannelId) },
-        // The guide channel's own logo, so the right one is picked by sight.
+        // Its own logo, so the right one is picked by sight.
         leading = {
             ChannelLogoTile(
-                logoUrl = EpgLogoStore.iconForGuideId(epg.epgChannelId),
+                logoUrl = look.logo(epg),
                 modifier = Modifier.size(width = 56.mpx, height = 40.mpx),
             ) {
                 OwnTVIcon(OwnTVIcon.LIVE_TV, tint = StageColors.Dim, modifier = Modifier.size(28.mpx))

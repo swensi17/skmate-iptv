@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logo_from_file">Ze souboru</string>
+    <string name="logo_from_folder">Ze složky</string>
+    <string name="logo_from_link">Odkazem</string>
+    <string name="logo_usual">Vrátit obvyklé logo</string>
+    <string name="logo_guide_none">V programu není logo</string>
+    <string name="logo_bad_file">Obrázek se nepodařilo otevřít</string>
+    <string name="logo_folder">Složka s logy</string>
+    <string name="logo_folder_line">Loga se přiřadí kanálům podle názvu souboru</string>
+    <string name="logo_folder_pick">Vybrat složku</string>
+    <string name="logo_folder_clear">Nepoužívat složku</string>
+    <string name="logo_folder_empty">Ve složce nejsou loga</string>
+    <string name="logo_folder_none">Nenastaveno</string>
+    <string name="logo_search">Hledat logo</string>
+    <string name="logo_all">Všechna loga</string>
+</resources>

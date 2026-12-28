@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logo_from_file">फ़ाइल से</string>
+    <string name="logo_from_folder">फ़ोल्डर से</string>
+    <string name="logo_from_link">लिंक से</string>
+    <string name="logo_usual">सामान्य लोगो वापस लाएं</string>
+    <string name="logo_guide_none">गाइड में लोगो नहीं है</string>
+    <string name="logo_bad_file">तस्वीर नहीं खुल सकी</string>
+    <string name="logo_folder">लोगो फ़ोल्डर</string>
+    <string name="logo_folder_line">लोगो फ़ाइल के नाम से चैनलों पर लगते हैं</string>
+    <string name="logo_folder_pick">फ़ोल्डर चुनें</string>
+    <string name="logo_folder_clear">फ़ोल्डर इस्तेमाल न करें</string>
+    <string name="logo_folder_empty">फ़ोल्डर में लोगो नहीं हैं</string>
+    <string name="logo_folder_none">सेट नहीं है</string>
+    <string name="logo_search">लोगो खोजें</string>
+    <string name="logo_all">सभी लोगो</string>
+</resources>

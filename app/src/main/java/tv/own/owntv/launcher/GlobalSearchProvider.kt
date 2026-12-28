@@ -21,7 +21,7 @@ import tv.own.owntv.core.database.dao.ChannelDao
 import tv.own.owntv.core.database.dao.EpgDao
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.epg.EpgShift
-import tv.own.owntv.core.epg.displayLogoUrl
+import tv.own.owntv.core.epg.linkedLogoUrl
 import tv.own.owntv.core.launcher.LauncherDeepLink
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.repository.activeProfileSources
@@ -85,7 +85,7 @@ class GlobalSearchProvider : ContentProvider() {
                                 ch.id,
                                 name,
                                 onAir ?: found.categoryName,
-                                ch.displayLogoUrl,
+                                ch.linkedLogoUrl,
                                 link.toString(),
                                 "application/vnd.skmate.channel",
                                 1,

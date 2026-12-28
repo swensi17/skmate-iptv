@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logo_from_file">Depuis un fichier</string>
+    <string name="logo_from_folder">Depuis le dossier</string>
+    <string name="logo_from_link">Par lien</string>
+    <string name="logo_usual">Revenir au logo habituel</string>
+    <string name="logo_guide_none">Aucun logo dans le guide</string>
+    <string name="logo_bad_file">Impossible d\'ouvrir l\'image</string>
+    <string name="logo_folder">Dossier de logos</string>
+    <string name="logo_folder_line">Les logos sont associés selon le nom du fichier</string>
+    <string name="logo_folder_pick">Choisir un dossier</string>
+    <string name="logo_folder_clear">Ne pas utiliser de dossier</string>
+    <string name="logo_folder_empty">Aucun logo dans le dossier</string>
+    <string name="logo_folder_none">Non défini</string>
+    <string name="logo_search">Rechercher un logo</string>
+    <string name="logo_all">Tous les logos</string>
+</resources>

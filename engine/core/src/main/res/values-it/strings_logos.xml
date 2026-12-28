@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logo_from_file">Da file</string>
+    <string name="logo_from_folder">Dalla cartella</string>
+    <string name="logo_from_link">Da link</string>
+    <string name="logo_usual">Torna al logo abituale</string>
+    <string name="logo_guide_none">La guida non ha un logo</string>
+    <string name="logo_bad_file">Impossibile aprire l\'immagine</string>
+    <string name="logo_folder">Cartella dei loghi</string>
+    <string name="logo_folder_line">I loghi si abbinano ai canali per nome del file</string>
+    <string name="logo_folder_pick">Scegli cartella</string>
+    <string name="logo_folder_clear">Non usare una cartella</string>
+    <string name="logo_folder_empty">Nessun logo nella cartella</string>
+    <string name="logo_folder_none">Non impostata</string>
+    <string name="logo_search">Cerca logo</string>
+    <string name="logo_all">Tutti i loghi</string>
+</resources>

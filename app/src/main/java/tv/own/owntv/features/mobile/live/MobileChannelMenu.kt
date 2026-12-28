@@ -34,6 +34,9 @@ import tv.own.owntv.ui.components.OwnTVSpinner
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.ui.theme.StageColors
 
+/** The menu itself, or the sheet that takes its place. */
+private enum class MenuPart { MENU, ABOUT, LOGO }
+
 /** What can be done with a channel: opened by holding its row or by its three dots. */
 @Composable
 internal fun MobileChannelMenu(
@@ -47,15 +50,15 @@ internal fun MobileChannelMenu(
     val recording by vm.recordingChannelIds.collectAsStateWithLifecycle()
     val isFavourite = channel.id in favourites
     val isRecording = channel.id in recording
-    var about by remember { mutableStateOf(false) }
-    var going by remember { mutableStateOf(false) }
-    if (about) {
-        MobileAboutSheet(channel, vm, onDismiss)
+    var part by remember { mutableStateOf(MenuPart.MENU) }
+    var going by remember { mutableStateOf(MenuPart.MENU) }
+    if (part != MenuPart.MENU) {
+        if (part == MenuPart.ABOUT) MobileAboutSheet(channel, vm, onDismiss) else MobileLogoSheet(channel, vm, onDismiss)
         return
     }
     val hidden = stringResource(R.string.settings_customize_hidden)
     val back = stringResource(R.string.tel_undo)
-    MobileListSheet(channel.name, { if (going) about = true else onDismiss() }) { close ->
+    MobileListSheet(channel.name, { if (going == MenuPart.MENU) onDismiss() else part = going }) { close ->
         item {
             MobileRow(stringResource(R.string.content_key_watch), { close { playback.switchTo(channel) } }, icon = OwnTVIcon.PLAY)
         }
@@ -67,7 +70,7 @@ internal fun MobileChannelMenu(
             )
         }
         item {
-            MobileRow(stringResource(R.string.content_media_overview), { going = true; close {} }, icon = OwnTVIcon.INFO)
+            MobileRow(stringResource(R.string.content_media_overview), { going = MenuPart.ABOUT; close {} }, icon = OwnTVIcon.INFO)
         }
         item {
             FavouriteRow(isFavourite, { vm.toggleFavorite(channel) }, close)
@@ -78,6 +81,9 @@ internal fun MobileChannelMenu(
                 { close { if (isRecording) vm.stopRecordingOn(channel) else vm.recordNow(channel) } },
                 line = recordLine(playback, channel), icon = OwnTVIcon.REC,
             )
+        }
+        item {
+            MobileRow(stringResource(R.string.content_channel_logo), { going = MenuPart.LOGO; close {} }, icon = OwnTVIcon.IMAGE)
         }
         item {
             MobileRow(stringResource(R.string.content_hide_channel), { close { vm.hideChannel(channel); saidHidden(hidden, channel.name, back) { vm.unhideChannel(channel) } } }, icon = OwnTVIcon.EYE_OFF)

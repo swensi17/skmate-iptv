@@ -1186,7 +1186,7 @@ class LiveViewModel(
         }
     }
 
-    /** Current own logo of [channel], or "" when it shows the guide's / playlist's. */
+    /** What [channel] was given instead of its usual logo: an address or the guide's mark; "" for nothing. */
     fun ownChannelLogo(channel: ChannelEntity): String =
         tv.own.owntv.core.epg.EpgLogoStore.custom[CustomizeKeys.channel(channel)].orEmpty()
 
@@ -1310,10 +1310,16 @@ class LiveViewModel(
      *  the ones resembling [channel] first, then all of them from A to Z. */
     suspend fun availableEpgChannels(channel: ChannelEntity, query: String): tv.own.owntv.core.epg.GuidePick {
         if (currentProfileId() == null) return tv.own.owntv.core.epg.GuidePick()
-        // A renamed channel is looked for by the playlist's name too.
-        val names = listOfNotNull(channel.name, channelDao.getById(channel.id)?.name)
-        return guideCandidates.forPicker(names, query)
+        return guideCandidates.forPicker(namesOf(channel), query)
     }
+
+    /** A renamed channel is looked for by the playlist's name too. */
+    private suspend fun namesOf(channel: ChannelEntity): List<String> =
+        listOfNotNull(channel.name, channelDao.getById(channel.id)?.name)
+
+    /** The viewer's folder of logos for the "From the folder" window, those called like [channel] first. */
+    suspend fun folderLogos(channel: ChannelEntity, query: String): tv.own.owntv.core.epg.GuidePick =
+        tv.own.owntv.core.epg.EpgLogoStore.folderAt(settings.logoFolder.first()).pick(namesOf(channel), query)
 
     /** List view or Guide view: what Live TV shows, and so what it opens in next time. */
     val liveView: StateFlow<SettingsRepository.LiveView> = settings.liveView

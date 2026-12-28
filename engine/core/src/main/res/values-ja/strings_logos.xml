@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logo_from_file">ファイルから</string>
+    <string name="logo_from_folder">フォルダから</string>
+    <string name="logo_from_link">リンクで</string>
+    <string name="logo_usual">通常のロゴに戻す</string>
+    <string name="logo_guide_none">番組表にロゴがありません</string>
+    <string name="logo_bad_file">画像を開けませんでした</string>
+    <string name="logo_folder">ロゴのフォルダ</string>
+    <string name="logo_folder_line">ファイル名でチャンネルに合わせます</string>
+    <string name="logo_folder_pick">フォルダを選択</string>
+    <string name="logo_folder_clear">フォルダを使わない</string>
+    <string name="logo_folder_empty">フォルダにロゴがありません</string>
+    <string name="logo_folder_none">未設定</string>
+    <string name="logo_search">ロゴを検索</string>
+    <string name="logo_all">すべてのロゴ</string>
+</resources>

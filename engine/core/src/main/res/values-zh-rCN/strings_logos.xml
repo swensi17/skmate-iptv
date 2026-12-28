@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logo_from_file">从文件</string>
+    <string name="logo_from_folder">从文件夹</string>
+    <string name="logo_from_link">通过链接</string>
+    <string name="logo_usual">恢复默认台标</string>
+    <string name="logo_guide_none">节目单中没有台标</string>
+    <string name="logo_bad_file">无法打开图片</string>
+    <string name="logo_folder">台标文件夹</string>
+    <string name="logo_folder_line">按文件名为频道匹配台标</string>
+    <string name="logo_folder_pick">选择文件夹</string>
+    <string name="logo_folder_clear">不使用文件夹</string>
+    <string name="logo_folder_empty">文件夹中没有台标</string>
+    <string name="logo_folder_none">未设置</string>
+    <string name="logo_search">搜索台标</string>
+    <string name="logo_all">所有台标</string>
+</resources>

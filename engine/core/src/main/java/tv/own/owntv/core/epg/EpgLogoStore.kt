@@ -3,16 +3,22 @@ package tv.own.owntv.core.epg
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tv.own.owntv.core.customize.CustomizationStore
@@ -38,7 +44,9 @@ import tv.own.owntv.core.settings.SettingsRepository
  * of its own `tvg-id` — the same channel the guide shows for it. The active profile's Live TV matches are
  * followed for that.
  *
- * [source] (Settings › Channel logo source) says which of the two places comes first for every channel.
+ * [source] (Settings › Channel logo source) says which of the two places comes first for every channel. Before both
+ * stand a logo the viewer gave the channel ([custom]) and, after it, the file of its name in the viewer's folder of
+ * logos ([folder]).
  *
  * All of it is Compose state, so choosing another source, flipping a toggle or finishing an EPG sync recomposes
  * every logo on screen: another address is another picture, nothing of the old one is kept.
@@ -63,9 +71,18 @@ object EpgLogoStore {
     /** The active profile's Live TV matches; empty until [start] has read them. */
     internal var matches by mutableStateOf(EpgMatchResolver(emptyMap()))
 
-    /** The active profile's own channel logos (Live TV → channel menu → Channel logo): item key → URL. */
+    /** The active profile's own channel logos (Live TV → channel menu → Channel logo): item key → address or [OwnLogo.GUIDE]. */
     var custom by mutableStateOf<Map<String, String>>(emptyMap())
         internal set
+
+    /** The viewer's folder of logos (Settings › Logo folder); empty with none set, or while it cannot be read. */
+    var folder by mutableStateOf(LogoFolder.NONE)
+        internal set
+
+    /** Files of [folder] that did not open: their channels show the logo they had before. */
+    internal var unreadable by mutableStateOf<Set<String>>(emptySet())
+
+    private val again = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     private class Loaded(
         val source: LogoSource,
@@ -82,6 +99,7 @@ object EpgLogoStore {
         epgDao: EpgDao,
         customize: CustomizationStore,
         guides: EpgSourceStore,
+        files: LogoFiles,
         sharedGuides: () -> Set<String>,
     ) {
         scope.launch {
@@ -110,7 +128,22 @@ object EpgLogoStore {
                     // Its lookup tables are built once per lineup: off the main thread, not in the first frame.
                     val resolver = withContext(Dispatchers.Default) { it.epgMatchResolver.also(EpgMatchResolver::warm) }
                     matches = resolver
-                    custom = it.itemLogos
+                    custom = files.shown(it.itemLogos)
+                }
+        }
+        scope.launch {
+            combine(
+                settings.logoFolder.distinctUntilChanged(),
+                merge(files.drives(), again).onStart { emit(Unit) },
+            ) { place, _ -> place }
+                .conflate()
+                .collect { place ->
+                    val read = files.folder(place, folder)
+                    // The same names again leave what did not open aside: it would be asked for without end.
+                    if (read !== folder) {
+                        folder = read
+                        unreadable = emptySet()
+                    }
                 }
         }
     }
@@ -145,9 +178,38 @@ object EpgLogoStore {
     /** The logo a guide channel itself carries (Match EPG lists them), from any connected guide. */
     fun iconForGuideId(epgChannelId: String): String? = epgChannelId.trim().lowercase().let { id -> icons[id] ?: guideIcons[id] }
 
+    /** Look into [folder] again: it was picked anew, or a file of it is gone. */
+    fun readFolderAgain() {
+        again.tryEmit(Unit)
+    }
+
+    /** [folder] once it is the one at [place]: a folder just picked takes a moment to be read. */
+    suspend fun folderAt(place: String): LogoFolder = snapshotFlow { folder }.first { it.place == place }
+
+    /** The picture at [address] did not open. One of [folder] steps aside, and the folder is looked at again. */
+    fun onLogoFailed(address: String) {
+        if (address in unreadable || folder.logos.none { it.address == address }) return
+        unreadable = unreadable + address
+        readFolderAgain()
+    }
+
     /** The user's own logo for [channel]. */
-    private fun ownFor(channel: ChannelEntity): String? =
-        if (custom.isEmpty()) null else custom[tv.own.owntv.core.customize.CustomizeKeys.channel(channel)]
+    private fun ownFor(channel: ChannelEntity): String? {
+        if (custom.isEmpty()) return null
+        val own = custom[tv.own.owntv.core.customize.CustomizeKeys.channel(channel)] ?: return null
+        return if (own == OwnLogo.GUIDE) guideLogoFor(channel) else own
+    }
+
+    /** The logo of the guide channel [channel] is matched to, whichever guide has one; its own `tvg-id` comes after. */
+    fun guideLogoFor(channel: ChannelEntity): String? =
+        listOfNotNull(matches.epgIdFor(channel), channel.epgChannelId).firstNotNullOfOrNull(::iconForGuideId)
+
+    /** The file of the channel's name in [folder]: the name on screen first, then the playlist's. */
+    private fun folderLogoFor(channel: ChannelEntity): String? {
+        if (folder.isEmpty) return null
+        val address = folder.find(channel.name) ?: folder.find(channel.matchName)
+        return address?.takeIf { it !in unreadable }
+    }
 
     /** The feed icon for [channel], or null when there is none / no feed has logos enabled. */
     private fun iconFor(channel: ChannelEntity): String? {
@@ -158,9 +220,9 @@ object EpgLogoStore {
         return icons[own.trim().lowercase()]
     }
 
-    /** What [channel] shows, in the order the user chose ([source]). */
+    /** What [channel] shows: the user's own logo, the folder's, then in the order the user chose ([source]). */
     fun logoFor(channel: ChannelEntity): String? {
-        ownFor(channel)?.let { return it }
+        (ownFor(channel) ?: folderLogoFor(channel))?.let { return it }
         val playlist = channel.logoUrl?.takeIf { it.isNotBlank() }
         return when (source) {
             LogoSource.AUTO -> iconFor(channel) ?: playlist ?: guideIconFor(channel)
@@ -183,9 +245,13 @@ object EpgLogoStore {
 }
 
 /**
- * The logo to show for this channel: the user's own one when set, then the playlist's or a guide's in the order
- * chosen in Settings ([EpgLogoStore.logoFor]). Use this everywhere a channel logo is displayed or handed to the
- * player — `logoUrl` alone always means "what the playlist said".
+ * The logo to show for this channel: the user's own one when set, the file of its name in the folder of logos, then
+ * the playlist's or a guide's in the order chosen in Settings ([EpgLogoStore.logoFor]). Use this everywhere a channel
+ * logo is displayed or handed to the player — `logoUrl` alone always means "what the playlist said".
  */
 val ChannelEntity.displayLogoUrl: String?
     get() = EpgLogoStore.logoFor(this)
+
+/** The logo as a link another app can open (a system search): a picture on this device is not one, the playlist's is. */
+val ChannelEntity.linkedLogoUrl: String?
+    get() = displayLogoUrl?.takeIf(OwnLogo::isLink) ?: logoUrl

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logo_from_file">파일에서</string>
+    <string name="logo_from_folder">폴더에서</string>
+    <string name="logo_from_link">링크로</string>
+    <string name="logo_usual">기본 로고로 되돌리기</string>
+    <string name="logo_guide_none">편성표에 로고가 없습니다</string>
+    <string name="logo_bad_file">이미지를 열 수 없습니다</string>
+    <string name="logo_folder">로고 폴더</string>
+    <string name="logo_folder_line">파일 이름에 따라 채널에 로고가 적용됩니다</string>
+    <string name="logo_folder_pick">폴더 선택</string>
+    <string name="logo_folder_clear">폴더 사용 안 함</string>
+    <string name="logo_folder_empty">폴더에 로고가 없습니다</string>
+    <string name="logo_folder_none">지정 안 됨</string>
+    <string name="logo_search">로고 검색</string>
+    <string name="logo_all">모든 로고</string>
+</resources>

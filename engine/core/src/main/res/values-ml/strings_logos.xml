@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logo_from_file">ഫയലിൽ നിന്ന്</string>
+    <string name="logo_from_folder">ഫോൾഡറിൽ നിന്ന്</string>
+    <string name="logo_from_link">ലിങ്ക് വഴി</string>
+    <string name="logo_usual">സാധാരണ ലോഗോ തിരികെ വയ്ക്കുക</string>
+    <string name="logo_guide_none">ഗൈഡിൽ ലോഗോ ഇല്ല</string>
+    <string name="logo_bad_file">ചിത്രം തുറക്കാനായില്ല</string>
+    <string name="logo_folder">ലോഗോ ഫോൾഡർ</string>
+    <string name="logo_folder_line">ഫയലിന്റെ പേരനുസരിച്ച് ചാനലുകൾക്ക് ലോഗോ ലഭിക്കും</string>
+    <string name="logo_folder_pick">ഫോൾഡർ തിരഞ്ഞെടുക്കുക</string>
+    <string name="logo_folder_clear">ഫോൾഡർ ഉപയോഗിക്കേണ്ട</string>
+    <string name="logo_folder_empty">ഫോൾഡറിൽ ലോഗോകളില്ല</string>
+    <string name="logo_folder_none">സജ്ജമാക്കിയിട്ടില്ല</string>
+    <string name="logo_search">ലോഗോ തിരയുക</string>
+    <string name="logo_all">എല്ലാ ലോഗോകളും</string>
+</resources>

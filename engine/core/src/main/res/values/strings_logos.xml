@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Channel logo window: pick a picture on this device. -->
+    <string name="logo_from_file">From a file</string>
+    <!-- Channel logo window: pick one from the folder of logos. -->
+    <string name="logo_from_folder">From the folder</string>
+    <!-- Channel logo window: type the address of a picture. -->
+    <string name="logo_from_link">By link</string>
+    <!-- Channel logo window: drop the chosen logo, show the usual one again. -->
+    <string name="logo_usual">Back to the usual logo</string>
+    <!-- Channel logo window, under the way that takes the logo from the TV guide: there is none for this channel. -->
+    <string name="logo_guide_none">The guide has no logo</string>
+    <!-- Channel logo window: the chosen file is not a picture or cannot be read. -->
+    <string name="logo_bad_file">Could not open the picture</string>
+    <!-- Setting: a folder with pictures for channels. -->
+    <string name="logo_folder">Logo folder</string>
+    <!-- Under the setting above: a picture goes to the channel with the same name. -->
+    <string name="logo_folder_line">Logos go to channels by file name</string>
+    <!-- Button: choose the folder of logos. -->
+    <string name="logo_folder_pick">Choose folder</string>
+    <!-- Button: stop using the folder of logos. -->
+    <string name="logo_folder_clear">Do not use a folder</string>
+    <!-- The folder of logos has no pictures. -->
+    <string name="logo_folder_empty">No logos in the folder</string>
+    <!-- Value of the setting: no folder of logos chosen. -->
+    <string name="logo_folder_none">Not set</string>
+    <!-- Search field over the list of logos. -->
+    <string name="logo_search">Search logos</string>
+    <!-- Heading over the whole list of logos, under the similar ones. -->
+    <string name="logo_all">All logos</string>
+</resources>

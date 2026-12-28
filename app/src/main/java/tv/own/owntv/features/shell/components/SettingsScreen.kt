@@ -183,6 +183,7 @@ fun SettingsScreen(
     var showZoom by remember { mutableStateOf(false) }
     var showAppIcon by remember { mutableStateOf(false) }
     var showPopupSize by remember { mutableStateOf(false) }
+    var showLogoFolder by remember { mutableStateOf(false) }
     var showTheme by remember { mutableStateOf(false) }
     var showAccent by remember { mutableStateOf(false) }
     var showFocusHighlight by remember { mutableStateOf(false) }
@@ -244,6 +245,7 @@ fun SettingsScreen(
     val zoomRowFocus = remember { FocusRequester() }
     val appIconRowFocus = remember { FocusRequester() }
     val popupSizeRowFocus = remember { FocusRequester() }
+    val logoFolderRowFocus = remember { FocusRequester() }
     val updateRowFocus = remember { FocusRequester() }
     val catchupRowFocus = remember { FocusRequester() }
     val catchupSourcesRowFocus = remember { FocusRequester() }
@@ -289,13 +291,22 @@ fun SettingsScreen(
         }
         onStartConsumed()
     }
-    val anyDialogOpen = showZoom || showPopupSize || showTheme || showAccent || showUpdate || showCatchupTime || showCatchupSources || showCatchupSourceValue || showEpgOffset || showGuideDays || showAnimations || showStartup || showStartupChannelPicker || showAfrWarning || showLivePreviewPanelWarning || showBgImageChooser || showBgPicker || showAmbientGlow || showFocusHighlight || showBgRemote || showVodLayout || showNavigation || showLiveLayout || stageSettings.open != null
+    val anyDialogOpen = showZoom || showPopupSize || showLogoFolder || showTheme || showAccent || showUpdate ||
+        showCatchupTime || showCatchupSources || showCatchupSourceValue || showEpgOffset || showGuideDays ||
+        showAnimations || showStartup || showStartupChannelPicker || showAfrWarning || showLivePreviewPanelWarning ||
+        showBgImageChooser || showBgPicker || showAmbientGlow || showFocusHighlight || showBgRemote || showVodLayout ||
+        showNavigation || showLiveLayout || stageSettings.open != null
     // When a dialog closes, restore focus to the row that opened it. NOTE: this restore crosses
     // INTO the root focus group from outside (the dialog), but onEnter does NOT fire for programmatic
     // requestsFocus (only for directional entry) — so dialogReturn must be cleared HERE, not in onEnter.
     // If it's left set, the next directional entry (e.g. sidebar→here) would re-route to a stale row.
     var dialogReturn by remember { mutableStateOf<FocusRequester?>(null) }
-    LaunchedEffect(showZoom, showPopupSize, showTheme, showAccent, showUpdate, showCatchupTime, showCatchupSources, showCatchupSourceValue, showEpgOffset, showGuideDays, showAnimations, showStartup, showStartupChannelPicker, showAfrWarning, showLivePreviewPanelWarning, showBgImageChooser, showBgPicker, showAmbientGlow, showFocusHighlight, showBgRemote, showVodLayout, showNavigation, showLiveLayout, stageSettings.open) {
+    LaunchedEffect(
+        showZoom, showPopupSize, showLogoFolder, showTheme, showAccent, showUpdate, showCatchupTime, showCatchupSources,
+        showCatchupSourceValue, showEpgOffset, showGuideDays, showAnimations, showStartup, showStartupChannelPicker,
+        showAfrWarning, showLivePreviewPanelWarning, showBgImageChooser, showBgPicker, showAmbientGlow,
+        showFocusHighlight, showBgRemote, showVodLayout, showNavigation, showLiveLayout, stageSettings.open,
+    ) {
         // Only after a popup really closed: on first composition there is no opener, and holding a stale
         // offset for the settle frames bounced the page.
         if (!anyDialogOpen && dialogReturn != null) {
@@ -307,6 +318,7 @@ fun SettingsScreen(
     }
     val settingsVm: SettingsViewModel = koinViewModel()
     val listLogoScale by settingsVm.listLogoScale.collectAsStateWithLifecycle()
+    val logoFolder by settingsVm.logoFolder.collectAsStateWithLifecycle()
     val logoSource by settingsVm.logoSource.collectAsStateWithLifecycle()
     val appIcon by settingsVm.appIcon.collectAsStateWithLifecycle()
     val brandAccent by settingsVm.brandAccentTriangle.collectAsStateWithLifecycle()
@@ -714,6 +726,15 @@ fun SettingsScreen(
             value = SettingValue.Segmented(tv.own.owntv.features.settings.logoSourceLabels(), logoSource.ordinal),
             onStep = settingsVm::stepLogoSource,
             onClick = { settingsVm.stepLogoSource(1) },
+        ),
+        RootRow(
+            "logo_folder", TileTone.SECONDARY, OwnTVIcon.FOLDER,
+            title = stringResource(R.string.logo_folder),
+            desc = stringResource(R.string.logo_folder_line),
+            chip = tv.own.owntv.features.settings.logoFolderName(logoFolder),
+            chipTone = TileTone.SECONDARY,
+            focus = logoFolderRowFocus,
+            onClick = { saveScroll(); dialogReturn = logoFolderRowFocus; showLogoFolder = true },
         ),
         RootRow(
             "popup_size", TileTone.SECONDARY, OwnTVIcon.PIP,
@@ -1221,6 +1242,15 @@ fun SettingsScreen(
         ) { searchQuery = ""; searchMode = false; selectedGroup = SettingsGroup.APPEARANCE.ordinal },
         SettingsSearchEntry(
             stringResource(R.string.settings_group_appearance),
+            stringResource(R.string.logo_folder),
+            stringResource(R.string.logo_folder_line),
+            OwnTVIcon.FOLDER,
+            TileTone.SECONDARY,
+            chip = tv.own.owntv.features.settings.logoFolderName(logoFolder),
+            chipTone = TileTone.SECONDARY,
+        ) { saveScroll(); dialogReturn = searchFieldFocus; showLogoFolder = true },
+        SettingsSearchEntry(
+            stringResource(R.string.settings_group_appearance),
             stringResource(R.string.settings_list_logo_size),
             stringResource(R.string.settings_list_logo_size_description),
             OwnTVIcon.IMAGE,
@@ -1700,6 +1730,11 @@ fun SettingsScreen(
             chosen = appIcon,
             onPick = settingsVm::setAppIcon,
             onDismiss = { showAppIcon = false },
+        )
+    }
+    if (showLogoFolder) {
+        tv.own.owntv.features.settings.LogoFolderDialog(
+            logoFolder, onSet = settingsVm::setLogoFolder, onDismiss = { showLogoFolder = false },
         )
     }
     if (showPopupSize) {

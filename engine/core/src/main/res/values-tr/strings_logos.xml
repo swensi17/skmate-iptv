@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logo_from_file">Dosyadan</string>
+    <string name="logo_from_folder">Klasörden</string>
+    <string name="logo_from_link">Bağlantıyla</string>
+    <string name="logo_usual">Normal logoya dön</string>
+    <string name="logo_guide_none">Rehberde logo yok</string>
+    <string name="logo_bad_file">Resim açılamadı</string>
+    <string name="logo_folder">Logo klasörü</string>
+    <string name="logo_folder_line">Logolar dosya adına göre kanallarla eşleşir</string>
+    <string name="logo_folder_pick">Klasör seç</string>
+    <string name="logo_folder_clear">Klasör kullanma</string>
+    <string name="logo_folder_empty">Klasörde logo yok</string>
+    <string name="logo_folder_none">Ayarlanmadı</string>
+    <string name="logo_search">Logo ara</string>
+    <string name="logo_all">Tüm logolar</string>
+</resources>
