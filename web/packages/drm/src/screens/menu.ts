@@ -44,13 +44,17 @@ export function itemsPage(ctx: Ctx, title: string, items: () => Item[], more: { 
   };
 }
 
-export function menuPage(ctx: Ctx): Page {
+/** What the menu begins with, whatever plays. */
+const FIRST = ["settings", "favorites", "recents", "categories", "guide", "search"] as const;
+
+/** [from]: the line the cursor stands on at first. */
+export function menuPage(ctx: Ctx, from: (typeof FIRST)[number] = "settings"): Page {
   const w = ctx.words;
   const p = ctx.host.play();
   const line = (a: Action, name: string): Item => ({ name, icon: a === "pause" ? (p.paused ? "play" : "pause") : ICON[a], key: keyFor(ctx.prefs.get().keys, a, ctx.host.colours, ctx.prefs.get().seen), run: () => ctx.run(a) });
   const over = (run: () => void) => () => { ctx.toPicture(); run(); };
   return itemsPage(ctx, w.menu, () => {
-    const out: Item[] = [line("settings", w.settings), line("favorites", w.favorites), line("recents", w.recents), line("categories", w.categories), line("guide", w.guide), line("search", w.search)];
+    const out: Item[] = FIRST.map((a) => line(a, w[a]));
     if (p.id) {
       out.push(line("programme", w.programme), line("records", w.records));
       if (p.archive) out.push({ name: w.live, icon: "tv", run: over(() => ctx.host.live()) });
@@ -61,7 +65,7 @@ export function menuPage(ctx: Ctx): Page {
     out.push(line("playlists", w.playlists));
     out.push({ name: w.skmate, icon: "home", about: w.skmateAbout, run: () => ctx.host.leave() }, { name: w.exit, icon: "exit", run: () => ctx.host.exit() });
     return out;
-  }, { left: false, start: 0 });
+  }, { left: false, start: FIRST.indexOf(from) });
 }
 
 export function playlistsPage(ctx: Ctx): Page {
