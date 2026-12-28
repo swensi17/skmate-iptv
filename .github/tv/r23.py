@@ -883,8 +883,10 @@ def telrec25():
     if longtap(NAMES): raws('pl-rec-on'); sh('input tap 400 1945'); time.sleep(6); raws('pl-rec-off')
     if not tab('Записи'): tab('Настройки'); go('^Записи',scroll=8)
     snap('pl-recs'); 
-    if longtap(NAMES): snap('pl-rec-menu'); go('^Сохранить в галерею',wait=2); snap('pl-gal'); answer(); time.sleep(8); snap('pl-gal-2'); say('gallery',sh('ls -lR /sdcard/Movies /sdcard/DCIM | tail -12'),sh('content query --uri content://media/external/video/media --projection _data:_size:duration')); 
-    if longtap(NAMES): go('^Сохранить без звука',wait=10); snap('pl-silent'); q=sh('content query --uri content://media/external/video/media --projection _data:_size:duration'); say('gallery',q); ok('phone: two files in the gallery',q.count('_data')>=2,q)
+    sh('input tap 976 790'); time.sleep(3); snap('pl-rec-menu')
+    if True: go('^Сохранить в галерею',wait=2); snap('pl-gal'); answer(); time.sleep(8); snap('pl-gal-2'); say('gallery',sh('ls -lR /sdcard/Movies /sdcard/DCIM | tail -12'),sh('content query --uri content://media/external/video/media --projection _data:_size:duration')); 
+    sh('input tap 976 790'); time.sleep(3); snap('pl-rec-menu-2')
+    if True: go('^Сохранить без звука',wait=10); snap('pl-silent'); q=sh('content query --uri content://media/external/video/media --projection _data:_size:duration'); say('gallery',q); ok('phone: two files in the gallery',q.count('_data')>=2,q)
     ok('alive',alive()); journal('telrec')
 def telaway25():
     seamless()
