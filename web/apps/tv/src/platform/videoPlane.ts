@@ -64,6 +64,8 @@ export function installVideoPlane(root: HTMLElement = document.documentElement, 
   let strips: HTMLDivElement[] = [];
   let pageColor = "";
   let frames: HTMLElement[] = [];
+  /** The pictures the page was open over last. */
+  let stood: HTMLElement[] = [];
   // A weak Tizen box paid a style walk up twelve ancestors for every picture twice a second, over playing video and the
   // list scrolling: a picture that stays where it was keeps its answer, and the walk runs again on an event or every 2 s.
   // Only a picture that is seen: one still fading in was taken for hidden for those 2 s, its sound playing already.
@@ -122,13 +124,15 @@ export function installVideoPlane(root: HTMLElement = document.documentElement, 
     const framed = samsung && !light && holes.length === 1;
     if (light) strips = frameAround(strips, holes.length ? first : null, pageColor || "#232629");
     else if (samsung) { strips = frameAround(strips, framed ? first : null, "var(--page)"); root.classList[framed ? "add" : "remove"]("video-framed"); }
+    const before = stood;
+    stood = open;
     if (!holes.length) { root.classList.remove("video-on"); root.style.removeProperty("--video-hole"); return; }
     root.style.setProperty("--video-hole", `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${holes.join(", ")})`);
     root.classList.add("video-on");
     // A Samsung live stream may name its size only after "playing": the hole opens then, later than the redraws that
     // follow "playing", and the plane stayed blank under it until something else on the page was drawn (#4398).
     // So does a picture that moved: into the channel list's window and back (#5273).
-    open.forEach((v) => repaintVideo(v));
+    open.forEach((v) => repaintVideo(v, undefined, before.indexOf(v) >= 0));
   };
   for (const ev of ["playing", "pause", "ended", "emptied", "error", "abort", "loadeddata", "resize"]) document.addEventListener(ev, heard, true);
   window.addEventListener("resize", () => sync());

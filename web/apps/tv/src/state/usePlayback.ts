@@ -380,6 +380,8 @@ export function usePlayback(
       broke(`failed (error ${el.error.code})`, never ? 0 : undefined);
     };
     let stopRepaint: () => void = () => undefined;
+    /** The picture has been on the screen: here, or on the one it came from. */
+    let stood = over !== null;
     const onPlaying = () => {
       broken = false;
       finished = false;
@@ -394,7 +396,8 @@ export function usePlayback(
       steady = setTimeout(() => { restarts.current = 0; if (played.current) played.current.back = 0; }, STEADY_MS);
       // Samsung: the picture's plane is drawn again once it plays and for a while after (sound with no picture, #1730).
       stopRepaint();
-      stopRepaint = repaintOpening(el);
+      stopRepaint = repaintOpening(el, detectPlatform(), stood);
+      stood = true;
     };
     // The place in a recording. Not while it is being opened again: the time counts from its start until it is wound.
     const resumeAt = o.live === false && place.current?.url === channel.url && place.current.at >= RESUME_FROM_S ? place.current.at : 0;
