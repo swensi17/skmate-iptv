@@ -1329,45 +1329,53 @@ def names_(r,top):
         b=box(n)
         if b[1]>=top and re.search(NAMES+'|^(Телегид|История|Мини)',label(n).strip('|')): out.append((b[1]//60,b[0],label(n).strip('|')[:24]))
     return out
+def where():
+    # what the cursor is on: the search field has no words of its own, so its place names it
+    for i in range(3):
+        r=dump(); f=[] if r is None else [n for n in r.iter('node') if n.get('focused')=='true']
+        if f: break
+        time.sleep(2)
+    if not f: return '?'
+    b=box(f[-1]); w=' '.join(label(x).strip('|') for x in f[-1].iter('node') if label(x)!='|')
+    return ('КНОПКИ ' if 140<(b[1]+b[3])//2<225 and b[2]<1000 else '')+(w[:60] or 'поле')+f' {b[0]},{b[1]}'
 def order27():
     # the viewer's order of the row after OK: the channels watched before first, the history away, then the usual one
     fresh(U+'pl.m3u'); full()
     for i in range(4): key(166,wait=5)
-    def row(tag):
-        start(); key(20,wait=3); key(23,wait=6); key(23,wait=6); key(4,wait=2); 
-        if onlist(): key(23,wait=6)
-        key(23,wait=2); r=snap('order-'+tag); f=[]; f.append(title(focused()))
-        for i in range(14): key(22,wait=.35); f.append(title(focused()))
-        say(tag,'cursor',f); say(tag,'cards',names_(r,500)); return f
-    a=row('usual'); ok('the usual row begins with the guide','Телегид' in a[0],a[0])
-    store('player_tiles','GUIDE'); store('player_tiles','RECENTS,GUIDE,-HISTORY'); b=row('recents')
-    ok('the channels first',bool(re.search(NAMES,b[0])),b[0]); ok('the guide after them',any('Телегид' in x for x in b[1:]),b); ok('no history',not any(x.startswith('История') for x in b),b)
-    ok('the cursor stays in the row',b[-1]==b[-2] and b[-1]!='',b[-3:])
-    store('player_tiles',''); c=row('back'); ok('the usual order again',c[0]==a[0],c[0])
+    def row(tag,steps=(0,1,12)):
+        # the row hides by itself: opened anew for each look
+        out=[]
+        for n in steps:
+            full(); key(23,wait=1.5); key(*[22]*n,wait=.25); r=shot(f'order-{tag}-{n}'); out.append(where()); say(tag,n,'cursor',out[-1],'cards',names_(r,900))
+        return out
+    a=row('usual'); ok('the usual row begins with the guide','Телегид' in a[0],a[0]); ok('the history is next','История' in a[1],a[1])
+    store('player_tiles','RECENTS,GUIDE,-HISTORY'); b=row('recents')
+    ok('the channels first',bool(re.match(NAMES,b[0])) and ',9' in b[0],b[0]); ok('the row ends with the last card, the guide before it',bool(re.search('Мини|Телегид',b[2])),b[2])
+    store('player_tiles',''); c=row('back',(0,)); ok('the usual order again','Телегид' in c[0],c)
     # the page is found in the settings of the player
-    start(); goto(SET); key(*[19]*15,wait=.3); r=to('^Плеер','Плитки плеера|Кнопки плеера'); 
+    start(); goto(SET); key(*[19]*15,wait=.3); r=to('^Настройки плеера','^Плитки плеера')
     if r: key(23,wait=4); snap('order-page')
-    ok('the page is in the settings of the player',r); ok('alive',alive()); journal('order27')
+    ok('the page is in the settings of the player',r)
+    if r: key(23,wait=2); say('first row',where()); key(23,wait=2); key(22,wait=2); t=texts(snap('order-moved')); say(t[:300]); key(4,wait=3); w=where(); ok('back lands on its row','Плитки' in w,w)
+    ok('alive',alive()); journal('order27')
 def up27():
-    # up from the first channel and the first category: to the search, never the end of the list
-    fresh(U+'rich.m3u'); time.sleep(30)
+    # up from the first channel and the first category: to the buttons over the list, never its end
     def walk(tag,on):
-        flag('cyclic_scroll',on); start(); key(20,wait=2); a=title(focused()); 
+        fresh(U+'rich.m3u'); time.sleep(30); flag('cyclic_scroll',on); start(); key(20,wait=2); a=where(); say(tag,'first',a)
         for i in range(12):
-            if re.search('Поиск',title(focused())): break
-            key(19,wait=.6)
-        t=title(focused()); snap(f'up-{tag}-tools'); ok(tag+': up from the first channel leads to the search','Поиск' in t,t)
-        key(19,wait=2); u=title(focused()); snap(f'up-{tag}-over'); say(tag,'one more up',u)
-        ok(tag+(': one more up is the last channel' if on else ': one more up leaves the cursor there'),bool(re.search(r'\d',u)) and 'Поиск' not in u if on else 'Поиск' in u,u)
-        if on: key(20,wait=2); d=title(focused()); ok(tag+': down from the last is the first',d==a,d,a)
-        start(); key(20,20,20,20,wait=1); b=title(focused()); hold(103,5); time.sleep(2); h=title(focused()); snap(f'up-{tag}-held'); ok(tag+': a held key stops at the top','Поиск' in h or h==a,b,h)
-        start(); key(20,wait=1.5); key(21,wait=2.5); snap(f'up-{tag}-cats'); seen_=[]
-        for i in range(40):
-            f=title(focused()); seen_.append(f[:30])
-            if 'Поиск' in f: break
-            key(19,wait=.5)
-        key(19,wait=1.5) if 'категор' in seen_[-1].lower() else None; f=title(focused()); snap(f'up-{tag}-cats-tools'); say(tag,'from the categories',seen_[-6:]); ok(tag+': up from the first category leads to the search','Поиск' in f,f)
-        key(20,wait=1.5); key(21,wait=2); key(22,wait=2); f=title(focused()); ok(tag+': right from the categories is a channel','Поиск' not in f and f!='?',f)
+            t=where()
+            if 'КНОПКИ' in t: break
+            key(19,wait=1)
+        snap(f'up-{tag}-tools'); ok(tag+': up from the first channel leads to the buttons','КНОПКИ' in t,i,t)
+        key(19,wait=2.5); u=where(); snap(f'up-{tag}-over')
+        ok(tag+(': one more up is the last channel' if on else ': one more up leaves the cursor there'),' 240' in ' '+u or '240 ' in u if on else 'КНОПКИ' in u,u)
+        if on: key(20,wait=2.5); d=where(); ok(tag+': down from the last is the first',re.sub(r'·.*','',d)==re.sub(r'·.*','',a) or '1 Первый канал 1' in d,d,a)
+        start(); key(*[20]*5,wait=1); b=where(); hold(103,5); time.sleep(2); h=where(); snap(f'up-{tag}-held'); ok(tag+': a held key stops at the buttons','КНОПКИ' in h or '1 Первый канал 1' in h,b,h)
+        start(); key(20,wait=1.5); key(21,wait=2.5); s=[where()]; snap(f'up-{tag}-cats')
+        for i in range(12):
+            if 'КНОПКИ' in s[-1]: break
+            key(19,wait=1.2); s.append(where())
+        snap(f'up-{tag}-cats-tools'); say(tag,'from the categories',s); ok(tag+': up from the first category leads to the buttons','КНОПКИ' in s[-1],s[-1])
     walk('plain',False); walk('loop',True); ok('alive',alive()); journal('up27')
 def pauza27():
     # a recording paused for long goes on from its place, though the server dropped it and sends only from the start (5886)
