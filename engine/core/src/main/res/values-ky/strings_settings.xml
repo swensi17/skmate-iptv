@@ -2094,7 +2094,7 @@
     <string name="report_save_failed">Сакталган жок</string>
     <string name="report_what_short">Шилтемесиз, сырсөзсүз жана аталышсыз</string>
     <string name="settings_cyclic_scroll">Тегерете барактоо</string>
-    <string name="settings_cyclic_scroll_desc">▼ акыркы каналдан биринчисине, ▲ биринчисинен акыркысына өтөт</string>
+    <string name="settings_cyclic_scroll_desc">▼ акыркы каналдан биринчисине өтөт. ▲ биринчисинен тизменин үстүндөгү баскычтарга, дагы бир ▲ акыркысына өтөт</string>
     <string name="settings_video_output">OpenGL аркылуу видео чыгаруу</string>
     <string name="settings_video_output_description">Өчүк: сүрөт VLC for Android сыяктуу экранга түз чыгат. Бул приставкада каналдар слайд-шоудай үзүлсө, күйгүзүңүз; сүрөт жашыл болуп калса, кайра өчүрүңүз.</string>
     <string name="settings_video_output_restart_message">Видео чыгаруу SkMate IPTV кайра ачылганда алмашат.</string>

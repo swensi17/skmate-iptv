@@ -66,6 +66,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.pluralStringResource
@@ -91,6 +92,7 @@ import tv.own.owntv.core.parser.EpgDetails
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.features.home.timeLeftText
 import tv.own.owntv.features.shell.awayFromMenu
+import tv.own.owntv.features.shell.isUpPress
 import tv.own.owntv.features.shell.towardsMenu
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.ChannelSpinner
@@ -994,7 +996,8 @@ private const val FOLLOW_REST_MS = 450L
  * category is accent text plus the dot (sheet) or the 4 px bar (column).
  *
  * Focus rules: entering lands on the open category, never a row only browsed;
- * vertical exits are trapped; Right hands focus to the channel list ([onNavigateRight]).
+ * vertical exits are trapped, but ▲ at the very top goes to [onNavigateUp];
+ * Right hands focus to the channel list ([onNavigateRight]).
  */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
@@ -1008,6 +1011,8 @@ internal fun LiveCategories(
     onLongSelect: (Int) -> Unit,
     onNavigateRight: () -> Unit,
     modifier: Modifier = Modifier,
+    /** ▲ with nothing above in the list: the buttons over the channels beside it. Null keeps the cursor here. */
+    onNavigateUp: (() -> Unit)? = null,
     focusRequester: FocusRequester? = null,
     focusRowIndex: Int? = null,
     onRowFocused: () -> Unit = {},
@@ -1046,6 +1051,7 @@ internal fun LiveCategories(
     }
     val rowFocusers = remember(visible.size) { List(visible.size) { FocusRequester() } }
     val searchFocus = remember { FocusRequester() }
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     val scope = rememberCoroutineScope()
     // TV-box look: a search field only where there are enough groups to need one.
     val searchShown = !tv.own.owntv.features.shell.TvBoxNav || entries.size > CATEGORY_SEARCH_MIN || query.isNotEmpty()
@@ -1158,6 +1164,14 @@ internal fun LiveCategories(
                 .weight(1f)
                 .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
                 .onFocusChanged { hasFocus = it.hasFocus }
+                // One press at the top leads out; a key held through the list stops there.
+                .onKeyEvent { e ->
+                    val once = e.isUpPress && e.nativeKeyEvent.repeatCount == 0
+                    if (onNavigateUp == null || !once) return@onKeyEvent false
+                    val moved = focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Up)
+                    if (!moved && listState.firstVisibleItemIndex == 0) onNavigateUp()
+                    true
+                }
                 .focusProperties {
                     onEnter = {
                         val pos = visible.indexOf(selectedIndex)

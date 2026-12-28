@@ -2094,7 +2094,7 @@
     <string name="report_save_failed">Захира нашуд</string>
     <string name="report_what_short">Бе пайванд, парол ва ном</string>
     <string name="settings_cyclic_scroll">Варақзании даврӣ</string>
-    <string name="settings_cyclic_scroll_desc">▼ дар канали охирин ба аввал мегузарад, ▲ дар аввал ба охирин</string>
+    <string name="settings_cyclic_scroll_desc">▼ дар канали охирин ба аввал мегузарад. ▲ дар аввал ба тугмаҳои болои рӯйхат, боз ▲ ба охирин</string>
     <string name="settings_video_output">Баромади видео тавассути OpenGL</string>
     <string name="settings_video_output_description">Хомӯш: тасвир мустақим ба экран меравад, мисли VLC for Android. Агар каналҳо дар ин приставка канда-канда, мисли слайд-шоу раванд, фаъол кунед; агар тасвир сабз шавад, боз хомӯш кунед.</string>
     <string name="settings_video_output_restart_message">Баромади видео пас аз оғози нави SkMate IPTV иваз мешавад.</string>
