@@ -5,6 +5,7 @@ package tv.own.owntv.features.title
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -41,6 +42,9 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
@@ -127,8 +131,8 @@ private fun Facts(facts: List<Pair<Int, String>>) {
 
 /** The name and, on a plate of its own, how many are in it. */
 @Composable
-private fun ListButton(name: String, count: Int, onClick: () -> Unit) = StageSurface(
-    onClick, StageRadii.Button, Modifier.height(roomFor(68.mpx, 24.mpxSp)), StageFocus.PRIMARY,
+private fun ListButton(name: String, count: Int, modifier: Modifier, onClick: () -> Unit) = StageSurface(
+    onClick, StageRadii.Button, modifier.height(roomFor(68.mpx, 24.mpxSp)), StageFocus.PRIMARY,
     idle = Modifier.background(StageColors.ControlFill, RoundedCornerShape(StageRadii.Button)),
 ) { focused ->
     val ink = if (focused) stageAccent.onAccent else StageColors.Text
@@ -155,15 +159,20 @@ private fun Lists(lists: List<Pair<Int, List<String>>>) {
     if (lists.isEmpty()) return
     var open by remember { mutableStateOf<Int?>(null) }
     val inView = remember { BringIntoViewRequester() }
+    val first = remember { FocusRequester() }
     LaunchedEffect(open) {
         if (open == null) return@LaunchedEffect
         withFrameNanos { }
         runCatching { inView.bringIntoView() }
     }
     Column(Modifier.bringIntoViewRequester(inView), verticalArrangement = Arrangement.spacedBy(20.mpx)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(16.mpx), verticalArrangement = Arrangement.spacedBy(12.mpx)) {
-            lists.forEach { (name, all) ->
-                ListButton(stringResource(name), all.size) { open = if (open == name) null else name }
+        // The words above are as wide as the page: from their middle the cursor went past the first button.
+        FlowRow(
+            Modifier.focusProperties { onEnter = { runCatching { first.requestFocus() } } }.focusGroup(),
+            horizontalArrangement = Arrangement.spacedBy(16.mpx), verticalArrangement = Arrangement.spacedBy(12.mpx),
+        ) {
+            lists.forEachIndexed { at, (name, all) ->
+                ListButton(stringResource(name), all.size, if (at == 0) Modifier.focusRequester(first) else Modifier) { open = if (open == name) null else name }
             }
         }
         lists.firstOrNull { it.first == open }?.let { (_, all) ->
