@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_undo">Annuler</string>
+    <string name="tel_fav_removed">Retiré des favoris</string>
+    <string name="tel_own_brightness">Luminosité propre au lecteur</string>
+    <string name="tel_own_brightness_line">En plein écran, mémorisée</string>
+    <string name="tel_hide_buttons">Masquer les boutons après</string>
+    <string name="tel_drag_speed">Vitesse des gestes</string>
+    <string name="tel_rows">Aspect de la liste des chaînes</string>
+    <string name="tel_row_programme">Programme en cours</string>
+    <string name="tel_search_start">Saisissez une chaîne, un programme ou un film</string>
+    <string name="tel_search_busy">Recherche…</string>
+</resources>

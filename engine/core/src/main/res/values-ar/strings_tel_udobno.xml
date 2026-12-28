@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_undo">تراجع</string>
+    <string name="tel_fav_removed">أزيلت من المفضلة</string>
+    <string name="tel_own_brightness">سطوع خاص بالمشغل</string>
+    <string name="tel_own_brightness_line">في وضع ملء الشاشة، ويُحفظ</string>
+    <string name="tel_hide_buttons">إخفاء الأزرار بعد</string>
+    <string name="tel_drag_speed">سرعة الإيماءات</string>
+    <string name="tel_rows">شكل قائمة القنوات</string>
+    <string name="tel_row_programme">البرنامج الحالي</string>
+    <string name="tel_search_start">اكتب اسم قناة أو برنامج أو فيلم</string>
+    <string name="tel_search_busy">جارٍ البحث…</string>
+</resources>

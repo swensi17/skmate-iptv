@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import tv.own.owntv.core.content.AdultCategoryClassifier
 import tv.own.owntv.core.content.AdultLock
 import tv.own.owntv.core.customize.CustomizationStore
@@ -225,6 +226,14 @@ internal class GroupsViewModel(
             val shelf = shelfOf(ref).first() ?: return@launch
             val keys = shelf.keys(ref)
             if (keys.isNotEmpty()) change(shelf, keys)
+        }
+    }
+
+    /** Out of the lists; [said] gets the way back, which outlives the menu it was chosen in. */
+    fun hide(ref: GroupRef, said: (undo: () -> Unit) -> Unit) = edit(ref) { shelf, keys ->
+        customize.setCategoriesHidden(shelf.profile, ref.type, keys, true)
+        withContext(Dispatchers.Main) {
+            said { viewModelScope.launch { customize.setCategoriesHidden(shelf.profile, ref.type, keys, false) } }
         }
     }
 

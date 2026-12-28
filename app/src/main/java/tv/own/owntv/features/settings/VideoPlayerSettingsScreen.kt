@@ -674,10 +674,17 @@ internal val LocalQuickPin = androidx.compose.runtime.staticCompositionLocalOf<Q
 private val SUB_PREVIEW_BRUSH = androidx.compose.ui.graphics.Brush.linearGradient(
     listOf(Color(0xFF2E4A6B), Color(0xFF7A5C3E), Color(0xFF3B6B4A)),
 )
-private val SUB_SIZES = listOf(0.8f to R.string.settings_subtitle_small, 1.0f to R.string.settings_subtitle_normal, 1.3f to R.string.settings_subtitle_large, 1.6f to R.string.settings_subtitle_extra_large)
+
+@Suppress("MagicNumber")
+internal val SUB_SIZES = listOf(
+    0.8f to R.string.settings_subtitle_small,
+    1.0f to R.string.settings_subtitle_normal,
+    1.3f to R.string.settings_subtitle_large,
+    1.6f to R.string.settings_subtitle_extra_large,
+)
 
 @Composable
-private fun langName(code: String): String = when (code) {
+internal fun langName(code: String): String = when (code) {
     "" -> stringResource(R.string.settings_none_auto)
     TrackLanguages.ORIGINAL -> stringResource(R.string.settings_language_original)
     else -> TrackLanguages.displayName(code, LocalConfiguration.current.locales[0])
@@ -685,14 +692,14 @@ private fun langName(code: String): String = when (code) {
 
 /** No preference first, then (audio only) the title's original language, then every language by name. */
 @Composable
-private fun languageOptions(withOriginal: Boolean): List<Pair<String, String>> {
+internal fun languageOptions(withOriginal: Boolean): List<Pair<String, String>> {
     val display = LocalConfiguration.current.locales[0]
     val codes = listOf("") + listOfNotNull(TrackLanguages.ORIGINAL.takeIf { withOriginal }) +
         remember(display) { TrackLanguages.sortedFor(display) }
     return codes.map { it to langName(it) }
 }
 
-private fun nearestSubSize(scale: Float) = SUB_SIZES.minByOrNull { kotlin.math.abs(it.first - scale) } ?: SUB_SIZES[1]
+internal fun nearestSubSize(scale: Float) = SUB_SIZES.minByOrNull { kotlin.math.abs(it.first - scale) } ?: SUB_SIZES[1]
 
 @Composable
 private fun subSizeName(scale: Float): String = stringResource(
@@ -725,7 +732,7 @@ private fun resumeModeLabelRes(mode: tv.own.owntv.core.settings.SettingsReposito
     tv.own.owntv.core.settings.SettingsRepository.ResumeMode.NEVER -> R.string.settings_resume_never
 }
 
-private fun liveLatencyLabelRes(mode: tv.own.owntv.core.settings.LiveLatency): Int = when (mode) {
+internal fun liveLatencyLabelRes(mode: tv.own.owntv.core.settings.LiveLatency): Int = when (mode) {
     tv.own.owntv.core.settings.LiveLatency.LOW -> R.string.settings_live_latency_low
     tv.own.owntv.core.settings.LiveLatency.BALANCED -> R.string.settings_live_latency_balanced
     tv.own.owntv.core.settings.LiveLatency.STABLE -> R.string.settings_live_latency_stable
@@ -2767,7 +2774,7 @@ internal fun StepperDialog(
 }
 
 /** The quick text-color presets offered above the full picker (label → "#RRGGBB"). */
-private val SUB_COLOR_PRESETS: List<Pair<Int, String>> = listOf(
+internal val SUB_COLOR_PRESETS: List<Pair<Int, String>> = listOf(
     R.string.settings_subtitle_color_white to "#FFFFFF",
     R.string.settings_subtitle_color_yellow to "#FFEB3B",
     R.string.settings_subtitle_color_cyan to "#4FC3F7",
@@ -2776,7 +2783,7 @@ private val SUB_COLOR_PRESETS: List<Pair<Int, String>> = listOf(
 )
 
 @Composable
-private fun subOpacityLabel(pct: Int): String = when {
+internal fun subOpacityLabel(pct: Int): String = when {
     !SubtitleStyle.hasOpacity(pct) -> stringResource(R.string.settings_subtitle_default)
     pct == SubtitleStyle.OPACITY_MIN -> stringResource(R.string.settings_subtitle_background_none)
     pct == SubtitleStyle.OPACITY_MAX -> stringResource(R.string.settings_subtitle_background_solid)
@@ -2791,7 +2798,7 @@ private fun subColorLabel(hex: String): String = if (SubtitleStyle.hasColor(hex)
 }
 
 @Composable
-private fun subtitlePositionName(position: SubtitleStyle.Position): String = stringResource(
+internal fun subtitlePositionName(position: SubtitleStyle.Position): String = stringResource(
     when (position) {
         SubtitleStyle.Position.DEFAULT -> R.string.settings_subtitle_default
         SubtitleStyle.Position.TOP_LEFT -> R.string.player_mini_top_left

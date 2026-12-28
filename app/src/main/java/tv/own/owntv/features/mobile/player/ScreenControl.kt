@@ -89,6 +89,7 @@ internal fun FullScreenEffect(full: Boolean, turn: Boolean, screen: ScreenContro
             bars?.hide(WindowInsetsCompat.Type.systemBars())
         }
     }
+    LaunchedEffect(full) { if (full && ScreenPrefs.ownBrightness) screen.brightness = ScreenPrefs.brightness }
     DisposableEffect(full) {
         onDispose {
             if (full) {

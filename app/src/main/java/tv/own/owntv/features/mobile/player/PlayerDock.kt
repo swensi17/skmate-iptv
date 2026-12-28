@@ -72,7 +72,7 @@ internal fun DockTitle(playback: MobilePlayback) {
             key(playing.id) { FavouriteStar(set, { playback.models.live.toggleFavorite(playing) }) }
         }
         MobileIconButton(OwnTVIcon.EXPAND, stringResource(R.string.multiview_tile_fullscreen), playback::whole)
-        MobileIconButton(OwnTVIcon.CLOSE, stringResource(R.string.content_close), playback::close)
+        MobileIconButton(OwnTVIcon.CLOSE, stringResource(R.string.content_close), playback::close, held = StageColors.Danger)
     }
 }
 

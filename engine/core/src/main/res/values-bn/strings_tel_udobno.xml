@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_undo">ফিরিয়ে আনুন</string>
+    <string name="tel_fav_removed">পছন্দ থেকে সরানো হয়েছে</string>
+    <string name="tel_own_brightness">প্লেয়ারের নিজস্ব উজ্জ্বলতা</string>
+    <string name="tel_own_brightness_line">পূর্ণ স্ক্রিনে, মনে রাখা হয়</string>
+    <string name="tel_hide_buttons">বোতাম লুকাবে</string>
+    <string name="tel_drag_speed">সোয়াইপের গতি</string>
+    <string name="tel_rows">চ্যানেল তালিকার চেহারা</string>
+    <string name="tel_row_programme">এখনকার অনুষ্ঠান</string>
+    <string name="tel_search_start">চ্যানেল, অনুষ্ঠান বা সিনেমা লিখুন</string>
+    <string name="tel_search_busy">খোঁজা হচ্ছে…</string>
+</resources>

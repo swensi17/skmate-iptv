@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_undo">Geri al</string>
+    <string name="tel_fav_removed">Favorilerden kaldırıldı</string>
+    <string name="tel_own_brightness">Oynatıcıya özel parlaklık</string>
+    <string name="tel_own_brightness_line">Tam ekranda, hatırlanır</string>
+    <string name="tel_hide_buttons">Düğmeleri gizleme süresi</string>
+    <string name="tel_drag_speed">Hareket hızı</string>
+    <string name="tel_rows">Kanal listesi görünümü</string>
+    <string name="tel_row_programme">Şu anki program</string>
+    <string name="tel_search_start">Kanal, program veya film yazın</string>
+    <string name="tel_search_busy">Aranıyor…</string>
+</resources>

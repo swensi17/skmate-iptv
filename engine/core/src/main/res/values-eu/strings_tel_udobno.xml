@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tel_undo">Desegin</string>
+    <string name="tel_fav_removed">Gogokoetatik kenduta</string>
+    <string name="tel_own_brightness">Erreproduzigailuaren distira propioa</string>
+    <string name="tel_own_brightness_line">Pantaila osoan, gogoratu egiten da</string>
+    <string name="tel_hide_buttons">Ezkutatu botoiak</string>
+    <string name="tel_drag_speed">Keinuen abiadura</string>
+    <string name="tel_rows">Kanalen zerrendaren itxura</string>
+    <string name="tel_row_programme">Uneko saioa</string>
+    <string name="tel_search_start">Idatzi kanala, saioa edo filma</string>
+    <string name="tel_search_busy">Bilatzen…</string>
+</resources>

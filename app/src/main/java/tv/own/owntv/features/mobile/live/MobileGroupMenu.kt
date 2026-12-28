@@ -83,12 +83,18 @@ internal fun GroupMenu(ref: GroupRef, name: String, onDismiss: () -> Unit, onHid
 private fun LazyListScope.groupRows(vm: GroupsViewModel, ref: GroupRef, group: GroupState, onHide: () -> Unit, steps: MenuSteps, close: (() -> Unit) -> Unit) {
     item { MobileRow(stringResource(R.string.content_rename), { steps.go(MenuStep.NAME, close) }, icon = OwnTVIcon.PENCIL) }
     item {
+        val hidden = stringResource(R.string.settings_customize_hidden)
+        val back = stringResource(R.string.tel_undo)
         MobileRow(
             stringResource(if (group.shown) R.string.mobile_group_hide else R.string.common_show),
             {
                 close {
-                    if (group.shown) onHide()
-                    vm.setShown(ref, !group.shown)
+                    if (group.shown) {
+                        onHide()
+                        vm.hide(ref) { undo -> saidHidden(hidden, group.ownName ?: group.name, back, undo) }
+                    } else {
+                        vm.setShown(ref, true)
+                    }
                 }
             },
             icon = OwnTVIcon.EYE_OFF,

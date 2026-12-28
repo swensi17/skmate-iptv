@@ -18,6 +18,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,17 +35,21 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.parser.XtEpgEntry
+import tv.own.owntv.features.mobile.kit.FavouriteBurst
 import tv.own.owntv.features.mobile.kit.FavouriteMark
+import tv.own.owntv.features.mobile.kit.MobileHaptics
 import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.mobileAccent
+import tv.own.owntv.features.mobile.kit.rememberTouch
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.StageColors
@@ -57,7 +66,7 @@ internal data class ChannelRowState(
     val playlist: String? = null,
 )
 
-internal val ChannelRowHeight = 68.dp
+internal val ChannelRowHeight: Dp get() = ListPrefs.size.height
 private const val LARGE_TYPE = 1.15f
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -68,18 +77,32 @@ internal fun MobileChannelRow(
     onOpen: () -> Unit,
     onMenu: () -> Unit,
     modifier: Modifier = Modifier,
+    onFavourite: () -> Unit = {},
 ) {
     val accent = mobileAccent
+    val feel = rememberTouch()
+    var taps by remember { mutableIntStateOf(0) }
+    // Told at the tap itself: the list learns of it a moment later.
+    var lit by remember { mutableStateOf(false) }
+    val twice = {
+        lit = !state.favourite
+        taps++
+        feel(if (lit) MobileHaptics.DONE else MobileHaptics.OFF)
+        onFavourite()
+    }
     // Large type leaves half a name on one line.
     val nameLines = if (LocalDensity.current.fontScale > LARGE_TYPE) 2 else 1
     Row(
         modifier.fillMaxWidth().heightIn(min = ChannelRowHeight).clip(RoundedCornerShape(16.dp))
             .then(if (state.playing) Modifier.background(accent.copy(alpha = 0.14f)) else Modifier)
-            .combinedClickable(onLongClick = onMenu, onClick = felt(action = onOpen))
+            .combinedClickable(onLongClick = onMenu, onDoubleClick = if (ListPrefs.doubleTap) twice else null, onClick = felt(action = onOpen))
             .padding(start = 8.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        MobileChannelLogo(channel, Modifier.size(width = 64.dp, height = 48.dp))
+        Box {
+            MobileChannelLogo(channel, Modifier.size(ListPrefs.size.logoWidth, ListPrefs.size.logoHeight))
+            FavouriteBurst(taps, lit, Modifier.matchParentSize().clip(RoundedCornerShape(10.dp)))
+        }
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -90,7 +113,7 @@ internal fun MobileChannelRow(
                 if (channel.catchup) OwnTVIcon(OwnTVIcon.CATCHUP, StageColors.Dim, Modifier.padding(start = 6.dp).size(14.dp))
                 if (state.recording) OwnTVIcon(OwnTVIcon.REC, StageColors.Danger, Modifier.padding(start = 6.dp).size(14.dp), filled = true)
             }
-            if (state.now != null) NowLine(state.now, state.nowMs, state.playing, state.playlist) else state.playlist?.let { PlaylistName(it) }
+            if (state.now != null && ListPrefs.programme) NowLine(state.now, state.nowMs, state.playing, state.playlist) else state.playlist?.let { PlaylistName(it) }
         }
         MobileIconButton(OwnTVIcon.MORE, stringResource(R.string.content_key_menu), onMenu, tint = StageColors.Muted)
     }

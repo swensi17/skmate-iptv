@@ -169,13 +169,13 @@ internal class PlayerState(
     override fun drag(drag: PlayerDrag, moved: Offset, width: Float, height: Float) {
         when (drag) {
             PlayerDrag.BRIGHTNESS -> {
-                val level = PlayerGestures.level(startLevel, moved.y, height)
+                val level = PlayerGestures.level(startLevel, moved.y, height, ScreenPrefs.dragSpeed.factor)
                 screen.brightness = level
                 notch((level * LEVEL_NOTCHES).roundToInt())
                 hint = PlayerHint.Level(OwnTVIcon.SUN, level)
             }
             PlayerDrag.VOLUME -> {
-                val level = PlayerGestures.level(startLevel, moved.y, height)
+                val level = PlayerGestures.level(startLevel, moved.y, height, ScreenPrefs.dragSpeed.factor)
                 screen.volume = level
                 notch((level * LEVEL_NOTCHES).roundToInt())
                 hint = PlayerHint.Level(if (level <= 0f) OwnTVIcon.VOLUME_MUTE else OwnTVIcon.VOLUME_HIGH, level)
@@ -239,6 +239,8 @@ internal class PlayerState(
                 motion.release()
             }
             PlayerDrag.EXPAND -> if (PlayerGestures.expands(moved.y, height)) playback.expanded = true
+            // Chosen by hand it stays for the next time.
+            PlayerDrag.BRIGHTNESS -> if (ScreenPrefs.ownBrightness) ScreenPrefs.keepBrightness(screen.brightness)
             else -> Unit
         }
         gestures++
