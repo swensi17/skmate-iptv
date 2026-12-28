@@ -10,8 +10,11 @@ export interface Item { name: string; value?: string; icon?: IconName; /** A sam
 export const ICON: { [a in Action]?: IconName } = {
   settings: "settings", favorites: "heart", addFav: "heart", recents: "clock", categories: "folder", guide: "guide", search: "search", programme: "list", records: "history",
   list: "list", all: "tv", chMenu: "list", menu: "home", info: "guide", none: "hide", pause: "pause", back1: "history", ahead1: "play", chNext: "swap", chPrev: "swap",
-  lastChannel: "swap", restart: "refresh", audio: "audio", subs: "subs", aspect: "aspect", playlists: "playlist",
+  lastChannel: "swap", restart: "refresh", audio: "audio", subs: "subs", aspect: "aspect", mini: "tv", playlists: "playlist",
 };
+
+/** Whether the picture goes to its small window beside a list. */
+export const miniWord = (ctx: Ctx): string => (ctx.prefs.get().picture === "window" ? ctx.words.on : ctx.words.off);
 
 /** A page of plain lines: the menu, the settings, the playlists, the tracks. */
 export function itemsPage(ctx: Ctx, title: string, items: () => Item[], more: { hints?: Hint[]; start?: number; left?: boolean; empty?: string; over?: string; /** What is chosen stands under the name. */ two?: boolean } = {}): Page {
@@ -53,6 +56,7 @@ export function menuPage(ctx: Ctx): Page {
       if (p.archive) out.push({ name: w.live, icon: "tv", run: over(() => ctx.host.live()) });
       out.push(line("lastChannel", w.lastChannel), line("addFav", w.addFav), line("pause", p.paused ? w.resume : w.pause), line("restart", w.restart));
       out.push(line("audio", w.audio), line("subs", w.subs), line("aspect", w.aspect));
+      out.push(Object.assign(line("mini", w.mini), { value: miniWord(ctx) }));
     }
     out.push(line("playlists", w.playlists));
     out.push({ name: w.skmate, icon: "home", about: w.skmateAbout, run: () => ctx.host.leave() }, { name: w.exit, icon: "exit", run: () => ctx.host.exit() });
