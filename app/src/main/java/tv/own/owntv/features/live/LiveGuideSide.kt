@@ -487,17 +487,18 @@ internal fun LiveGuideSideHost(
     var column by remember { mutableStateOf(beside) }
     if (channel != null) column = beside
     val fadeIn = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(fade))
+    val slideSpec = androidx.compose.animation.core.tween<androidx.compose.ui.unit.IntOffset>(slide)
     androidx.compose.animation.AnimatedVisibility(
         visible = channel != null,
         enter = if (column) {
             fadeIn
         } else {
-            androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(slide)) { it / GUIDE_SLIDE_PART } + fadeIn
+            androidx.compose.animation.slideInHorizontally(slideSpec) { it / GUIDE_SLIDE_PART } + fadeIn
         },
         exit = if (column) {
             androidx.compose.animation.ExitTransition.None
         } else {
-            androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(slide)) { it / GUIDE_SLIDE_PART } +
+            androidx.compose.animation.slideOutHorizontally(slideSpec) { it / GUIDE_SLIDE_PART } +
                 androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(fade))
         },
         modifier = modifier,
