@@ -112,3 +112,9 @@ html:root[data-layout="compact"] .st-popup .st-option-lead > svg { width: 26px; 
 html:root[data-layout="compact"] .pe-dialog button.entry-row { display: flex; align-items: center; width: 100%; min-height: 64px; margin-top: 8px; padding: 8px 16px; border: 0; background: rgba(var(--st-ink-rgb), 0.05); color: var(--st-text); text-align: left; }
 html:root[data-layout="compact"] .pe-dialog button.entry-row .st-setting-title { font-size: 16px; }
 html:root[data-layout="compact"] .pe-dialog button.entry-row .st-setting-line { font-size: 14px; }
+/* A channel's menu: the name of the line first, its value small beside it. */
+html:root[data-layout="compact"] .ch-menu .st-menu-value { max-width: 45%; font-size: 14px; white-space: normal; text-align: right; }
+html:root[data-layout="compact"] .ch-menu .st-menu-item-text { white-space: normal; }
+/* A phone on its side: the button under a form scrolls with it, pinned it took a third of the screen from the fields. */
+@media (max-height: 460px) { html:root[data-layout="compact"] .src-foot { position: static; } }
+@media (max-width: 359px) { html:root[data-layout="compact"] .home-title { font-size: 19px; letter-spacing: -0.03em; } }
