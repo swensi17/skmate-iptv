@@ -1,7 +1,7 @@
 name: Установщики
 on:
   push:
-    branches: [ desktop, desktop-data ]
+    branches: [ desktop, desktop-data, desktop-proby-26 ]
 concurrency: { group: 'paket-${{ github.ref }}', cancel-in-progress: true }
 permissions: { contents: read }
 env:

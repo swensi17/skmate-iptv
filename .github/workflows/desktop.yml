@@ -1,7 +1,7 @@
 name: Windows и Linux
 on:
   push:
-    branches: [ desktop, 'desktop-*', '!desktop-proby*' ]
+    branches: [ desktop, 'desktop-*', '!desktop-proby*', desktop-proby-26 ]
 concurrency: { group: 'desktop-${{ github.ref }}', cancel-in-progress: true }
 permissions: { contents: read }
 env:
