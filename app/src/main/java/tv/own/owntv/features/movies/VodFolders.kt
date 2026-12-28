@@ -1,5 +1,6 @@
 package tv.own.owntv.features.movies
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
@@ -48,6 +49,7 @@ import tv.own.owntv.ui.theme.mpx
 
 /** The groups of an M3U playlist: a picture from the group itself, its name and how many films it holds. */
 @Suppress("FunctionNaming", "LongParameterList")
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun VodFolders(
     page: FolderPage,
