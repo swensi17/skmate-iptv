@@ -32,7 +32,11 @@ import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.roundToInt
 
-/** The app's vertical list: a LazyColumn that starts with a whole row, the next one peeking in below ([restWhole]). */
+/**
+ * The app's vertical list: a LazyColumn that starts with a whole row, the next one peeking in below ([restWhole]).
+ * [large]: its items are sections of a page, as high as the screen, and one is not left out for its cut edge: only the
+ * texts and rows marked in it ([wholePart]) are.
+ */
 @Suppress("FunctionNaming", "LongParameterList")
 @Composable
 fun ListColumn(
@@ -41,6 +45,7 @@ fun ListColumn(
     contentPadding: PaddingValues = PaddingValues(0.dp),
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+    large: Boolean = false,
     content: LazyListScope.() -> Unit,
 ) {
     val rows = remember(state) {
@@ -52,10 +57,15 @@ fun ListColumn(
             }
         }
     }
-    val moves = remember(state) { { state.isScrollInProgress } }
+    val moves = remember(state) {
+        {
+            // The places of the rows are read too, so that a step of a list of large items draws it anew.
+            state.layoutInfo.totalItemsCount < 0 || state.isScrollInProgress
+        }
+    }
     WithRowRoom(verticalArrangement, contentPadding) { measured ->
         LazyColumn(
-            modifier = modifier.then(measured).restWhole(moves, rows),
+            modifier = modifier.then(measured).restWhole(moves, rows.takeUnless { large }),
             state = state,
             contentPadding = contentPadding,
             verticalArrangement = verticalArrangement,

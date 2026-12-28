@@ -51,7 +51,9 @@ import tv.own.owntv.core.metadata.CastMember
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StageSurface
+import tv.own.owntv.ui.stage.TextLines
 import tv.own.owntv.ui.stage.roomFor
+import tv.own.owntv.ui.stage.wholePart
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
@@ -67,7 +69,7 @@ internal fun LazyListScope.titleDetails(ui: TitleUi, edge: Dp, onEnter: () -> Un
     if (!ui.hasDetails) return
     item(key = "about") {
         Column(Modifier.onEnter(onEnter).padding(start = edge, end = edge, top = 44.mpx)) {
-            Text(stringResource(R.string.title_details), style = stageText(36, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.title_details), Modifier.wholePart(), style = stageText(36, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             ui.plot?.takeIf { it.isNotBlank() }?.let { Plot(it) }
         }
     }
@@ -89,6 +91,7 @@ private fun Modifier.onEnter(action: () -> Unit): Modifier = onFocusChanged { if
 private fun Plot(text: String) {
     var open by remember(text) { mutableStateOf(false) }
     var cut by remember(text) { mutableStateOf(false) }
+    val lines = remember { TextLines() }
     val touch = remember { MutableInteractionSource() }
     val focused by touch.collectIsFocusedAsState()
     Text(
@@ -96,10 +99,10 @@ private fun Plot(text: String) {
         Modifier.offset(x = -PLOT_EDGE.mpx).fillMaxWidth()
             .background(if (focused) StageColors.Ink.copy(alpha = HELD) else StageColors.Ink.copy(alpha = 0f), RoundedCornerShape(12.mpx))
             .clickable(touch, indication = null) { if (cut) open = !open }
-            .padding(horizontal = PLOT_EDGE.mpx, vertical = 12.mpx),
+            .padding(horizontal = PLOT_EDGE.mpx, vertical = 12.mpx).wholePart(lines),
         style = stageText(24, 400).copy(lineHeight = 1.5.em), color = StageColors.Body,
         maxLines = if (open) Int.MAX_VALUE else PLOT_LINES, overflow = TextOverflow.Ellipsis,
-        onTextLayout = { if (!open) cut = it.hasVisualOverflow },
+        onTextLayout = { lines.take(it); if (!open) cut = it.hasVisualOverflow },
     )
 }
 
@@ -109,7 +112,7 @@ private fun Facts(facts: List<Pair<Int, String>>) {
     if (facts.isEmpty()) return
     FlowRow(horizontalArrangement = Arrangement.spacedBy(88.mpx), verticalArrangement = Arrangement.spacedBy(20.mpx)) {
         facts.forEach { (name, value) ->
-            Column(Modifier.widthIn(max = 640.mpx), verticalArrangement = Arrangement.spacedBy(6.mpx)) {
+            Column(Modifier.wholePart().widthIn(max = 640.mpx), verticalArrangement = Arrangement.spacedBy(6.mpx)) {
                 Text(stringResource(name), style = stageText(20, 600), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(value, style = stageText(24, 700), color = StageColors.Text)
             }
@@ -206,8 +209,6 @@ internal fun PersonPhoto(name: String, url: String?, size: Dp, letters: TextStyl
 }
 
 internal fun initials(name: String): String = name.split(' ').mapNotNull { it.firstOrNull() }.take(2).joinToString("").uppercase()
-
-/** About 75 letters. */
 
 /** The highlight reaches this far past the words, which stand under the heading. */
 private const val PLOT_EDGE = 16
