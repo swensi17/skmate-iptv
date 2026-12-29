@@ -1471,7 +1471,7 @@ def back28():
     store('back_to_channel',False); full(); tolist(); key(4,wait=.1); shot('b28-ask'); time.sleep(6); ok('chosen: one press stays in the list',on() and listed()); snap('b28-stays')
     sh('input keyevent 4; sleep 0.6; input keyevent 4'); time.sleep(4); ok('chosen: the second press closes the app',not on())
     store('back_to_channel',True); full(); tolist(); key(4,wait=7); ok('and back to the usual again',on() and not listed())
-    store('live_keys','BACK=CHANNEL_LIST'); full(); shot('b28-job-0'); key(4,wait=4); t=texts(still_dump()); snap('b28-job'); ok("a job on Back: the player's list opens over the picture",len(re.findall(NAMES,t))>=5 and not listed(),t[:200])
+    store('live_keys','BACK=CHANNEL_LIST'); full(); shot('b28-job-0'); key(4,wait=4); t=texts(still_dump()); snap('b28-job'); ok("a job on Back: the player's list opens over the picture",len(re.findall(NAMES,t))>=5 and 'Ваши каналы' not in t,t[:200])
     key(4,wait=4); ok('a job on Back: the second one leaves the picture',on() and listed()); store('live_keys','')
     for w,k in (('Exit',111),('Back',4)):
         start(); a=menu16(); key(k,wait=3); t=texts(still_dump()); snap('b28-menu-'+w); ok(w+' closes the menu of a channel and only it',a and 'Упорядочить' not in t and on(),a,t[:100])
