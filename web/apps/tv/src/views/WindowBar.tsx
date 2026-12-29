@@ -1,5 +1,6 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
+import { backKey } from "../platform/android";
 import { t } from "../i18n";
 import { desktop, useFullScreen } from "../state/desktop";
 import { useWatched } from "../state/windowBar";
@@ -33,6 +34,13 @@ export function WindowBar() {
   const [is, setIs] = useState({ pinned: false, maximized: false });
   const [near, setNear] = useState(false);
   useEffect(() => win?.watch(setIs), []);
+  // The side button of a mouse is Back, as in a browser; the page itself has no history to go through.
+  useEffect(() => {
+    if (!win) return;
+    const side = (e: MouseEvent) => { if (e.button !== 3 && e.button !== 4) return; e.preventDefault(); if (e.type === "mouseup" && e.button === 3) backKey(); };
+    addEventListener("mousedown", side, true); addEventListener("mouseup", side, true);
+    return () => { removeEventListener("mousedown", side, true); removeEventListener("mouseup", side, true); };
+  }, []);
   const over = !!full?.on;
   useEffect(() => {
     if (document.documentElement.classList.contains("win-full") !== over) { document.documentElement.classList.toggle("win-full", over); dispatchEvent(new Event("resize")); } // the stage takes the bar's place
