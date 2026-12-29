@@ -1,11 +1,11 @@
-import { ALL_PLAYLISTS } from "./state/playlists";
+import { isLibrary, ALL_PLAYLISTS } from "./state/playlists";
 import { resumeMoment, SCRUB_FROM } from "./state/archiveResume";
 import { leftArchive, type LeftArchive } from "./state/leftArchive";
 import { openedAt } from "./views/archiveSeek";
 import { Ticks } from "./views/Spinner";
 import { lazyView, preloadViews } from "./views/lazyView";
 import { Guard } from "./views/Guard";
-import { loadMultiviewScreen, loadSearchView, loadSettingsSheet, loadSportView, loadVodDetails, loadVodPlayer, loadVodView } from "./views/screens";
+import { loadMultiviewScreen, loadSearchView, loadSettingsSheet, loadSportView, loadVodDetails, loadVodPlayer, loadVodView, loadKinoView } from "./views/screens";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { archiveUrl, canRemind, canResume, clampTiles, nextEpisode, previousEpisode, openGrid, type Grid, type Episode, type Movie, type Show, hashPin, validPin, verifyPin, adultResetLeftAfter, ADULT_RESET_MS, ADULT_RESET_TICK_MS, type Channel, type Reminder } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
@@ -63,6 +63,7 @@ import { episodeLabel } from "./views/episodeLabel";
 const VodDetails = lazyView(loadVodDetails);
 const VodPlayer = lazyView(loadVodPlayer);
 const VodView = lazyView(loadVodView);
+const KinoView = lazyView(loadKinoView);
 import { vodKindsOf, fromEntries, vodSourceOf } from "./state/library";
 import { useCinema } from "./state/useCinema";
 import { FILMS, isFilmId, joinSources, useFilms } from "./state/films";
@@ -77,10 +78,14 @@ import { mayStartPlaying, startStood, START_SAFE_MS } from "./state/bootGuard";
 import { note as journalNote } from "./state/journal";
 import { warmNameIndex } from "./state/nameIndex";
 import { DrmGate } from "./drm/DrmGate";
+import type { VodSource } from "./state/library";
+import { clipOf, isKino, KINO_PLACE, kinoSource, stillOf, useKinoOff, type KinoItem } from "./state/kino";
+import { TrailerPlayer } from "./views/TrailerPlayer";
+import { kinoWords } from "./views/kinoWords";
 import { ALL_FILLED, hasSport, isShown, savedFilled, saveFilled, type Filled } from "./state/sections";
 
-type Section = "live" | "movies" | "series" | "guide" | "sport" | "search";
-const SECTIONS: readonly Section[] = ["live", "movies", "series", "guide", "sport", "search"];
+type Section = "kino" | "live" | "movies" | "series" | "guide" | "sport" | "search";
+const SECTIONS: readonly Section[] = ["kino", "live", "movies", "series", "guide", "sport", "search"];
 /**
  * The side menu (Android StageRail.kt, TV-box look): Home (the channels), Sport, Guide, Search, then the gear
  * (Settings, as a sheet). Films, series and downloads are not in the TV-box menu (StageRail.kt TvBoxHiddenSections).
@@ -99,9 +104,12 @@ const VOD_NAV: Array<[Section, StageIconName, Key]> = [
   ["movies", "movies", "sa_common_nav_movies"],
   ["series", "series", "sa_common_nav_series"],
 ];
-const FULL_NAV = [NAV[0]!, NAV[1]!, ...VOD_NAV, ...NAV.slice(2)];
+/** The film hall stands by Search on every device, whatever the playlist holds. */
+const KINO_NAV: [Section, StageIconName, Key] = ["kino", "kino", "sa_common_nav_movies"];
+const FULL_NAV = [NAV[0]!, NAV[1]!, ...VOD_NAV, NAV[2]!, KINO_NAV, NAV[3]!];
 const navWith = (has: Filled, always: boolean) => FULL_NAV.filter(([id]) => isShown(id, has, always));
 /** A second Back on the channels screen within this leaves the app (OwnTVShell.kt ExitBackWindowMs). */
+const kinoHall = kinoSource();
 const EXIT_BACK_MS = 2000;
 /** A sleep this long means the TV was switched off: on power-on the app starts over (see the wake effect). */
 const TV_OFF_MS = 10 * 60_000;
@@ -420,8 +428,10 @@ export function App() {
     const loading = pl.status.kind === "loading";
     if (wasLoading.current && !loading) {
       if (pl.status.kind === "idle" && pl.channels.length > 0 && sheet && sheetPage === "playlists") {
-        setFlash({ icon: "playlist", text: `${pl.active?.name ?? ""} · ${t("channelsCount", { n: pl.channels.length })}` });
+        const lib = !!pl.active && isLibrary(pl.active);
+        setFlash({ icon: lib ? "movies" : "playlist", text: `${pl.active?.name ?? ""} · ${lib ? kinoWords().title : t("channelsCount", { n: pl.channels.length })}` });
         setSheet(false);
+        if (lib) goTo("kino");
       }
     }
     wasLoading.current = loading;
@@ -569,15 +579,21 @@ export function App() {
   const cinemaOn = !!pl.active && !ownKinds.movies && !ownKinds.series;
   const cinema = useCinema(channels, settings, cinemaOn, section === "movies" || section === "series");
   // The playlists marked "Films + Series" are there whichever one is open (#5443).
-  const films = useFilms(pl.films, settings.plEvery, pl.renewed, hideAdult);
-  const vod = useMemo(() => joinSources(cinemaOn ? cinema.source : vodOwn, films.source), [cinemaOn, cinema.source, vodOwn, films.source]);
-  const vodSafe = useMemo(() => joinSources(vodOwn, films.source), [vodOwn, films.source]);
+  // A library switched off is nowhere; the only playlist there is, a library too, is in the hall beside being opened as any other.
+  const kinoAway = useKinoOff();
+  const filmShare = useMemo(() => (sheet && pl.channels.length > 0 ? pl.channels.filter((c) => c.media !== undefined).length / pl.channels.length : 0), [sheet, pl.channels]);
+  const libraries = useMemo(() => pl.store.list.filter((x) => isLibrary(x) && kinoAway.indexOf(x.id) < 0), [pl.store.list, kinoAway]);
+  const films = useFilms(libraries, settings.plEvery, pl.renewed, hideAdult);
+  const filmsHere = pl.films.length > 0 ? films.source : null;
+  const vod = useMemo(() => joinSources(cinemaOn ? cinema.source : vodOwn, filmsHere), [cinemaOn, cinema.source, vodOwn, filmsHere]);
+  const vodSafe = useMemo(() => joinSources(vodOwn, filmsHere), [vodOwn, filmsHere]);
+  const sourceOf = (id: string): VodSource => (isKino(id) ? kinoHall : isFilmId(id) && films.source ? films.source : vod as VodSource);
   // The sections with nothing in them leave the side menu; until the list is read they are as in the last run.
   const sport = useMemo(() => hasSport(channels), [channels]);
   const filledOf = pl.active?.url ?? "";
   const known = useMemo(() => savedFilled(filledOf), [filledOf]);
   const listed = !!pl.active && pl.loaded && pl.channels.length > 0;
-  const movies = films.has.movies || (cinemaOn ? cinema.has.movies : ownKinds.movies), series = films.has.series || (cinemaOn ? cinema.has.series : ownKinds.series);
+  const movies = (filmsHere !== null && films.has.movies) || (cinemaOn ? cinema.has.movies : ownKinds.movies), series = (filmsHere !== null && films.has.series) || (cinemaOn ? cinema.has.series : ownKinds.series);
   const filled = useMemo<Filled>(() => (listed ? { movies, series, sport } : known ?? ALL_FILLED), [listed, movies, series, sport, known]);
   useEffect(() => { if (listed) saveFilled(filledOf, filled); }, [listed, filledOf, filled]);
   /** A card of a cinema channel opens the channel itself; any other the film's or the show's page. */
@@ -605,14 +621,15 @@ export function App() {
     }, () => undefined);
     return () => { live = false; };
   }, [vodSafe, hideAdult]);
+  const inLibrary = (id: string | undefined) => libraries.some((p) => id !== undefined && id.slice(-p.id.length - 1) === `@${p.id}`);
   const continueRow = useMemo(() => {
-    const mine = (id: string | undefined) => pl.films.some((p) => id !== undefined && id.slice(-p.id.length - 1) === `@${p.id}`);
-    const kept = pl.films.length > 0 ? continueWatching(FILMS).filter((r) => mine(r.kind === "movie" ? r.itemId : r.episodeId)) : [];
+    const mine = inLibrary;
+    const kept = libraries.length > 0 ? continueWatching(FILMS).filter((r) => mine(r.kind === "movie" ? r.itemId : r.episodeId)) : [];
     const all = kept.length > 0 ? continueWatching(playlistId).concat(kept).sort((a, b) => b.at - a.at).slice(0, 10) : continueWatching(playlistId);
     if (!hideAdult) return all;
     const ids = safeCats && safeCats.of === vodSafe ? safeCats.ids : null;
     return ids ? all.filter((r) => !r.item.category || ids.has(`${r.kind}|${r.item.category}`)) : [];
-  }, [playlistId, progressTick, hideAdult, safeCats, vodSafe, pl.films]);
+  }, [playlistId, progressTick, hideAdult, safeCats, vodSafe, libraries]);
   /** The films and shows marked on their page. */
   const [filmMarks, setFilmMarks] = useState<string[]>([]);
   useEffect(() => { setFilmMarks(loadFilmMarks()); }, [book?.activeId]);
@@ -981,7 +998,7 @@ export function App() {
           onAddPlaylist={pl.add} onAddPlaylistFile={pl.addFile} onSelectPlaylist={pl.select} onRefreshPlaylist={pl.refresh} onEditPlaylist={pl.update} onAskDeletePlaylist={setDeleting}
           onAskReset={() => setResetting(true)}
           guide={{ data: guide.data, status: guide.status, outcomes: guide.outcomes, linked: guide.linkedHere, onRefresh: () => void guide.sync(true), onClear: guide.clear }}
-          channelCount={pl.channels.length} active={pl.active} headerGuides={pl.headerGuides}
+          channelCount={pl.channels.length} filmShare={filmShare} active={pl.active} headerGuides={pl.headerGuides}
           book={book ?? firstBook("", true)} onSwitchProfile={switchTo} onAddProfile={addOne}
           onRenameProfile={(name) => { const b = bookNow.current; if (b) updateBook(renameProfile(b, b.activeId, name)); }} onAskDeleteProfile={askDeleteProfile}
           onSetPin={() => withOwnPin(askNewPin)} /* a set PIN is asked for first: a child could put another in its place */ onRemovePin={removePin} onToggleKids={toggleKids} onToggleAdultLock={toggleAdultLock} onChangeAdultPin={changeAdultPin} onCancelAdultReset={cancelAdultReset}
@@ -1052,6 +1069,15 @@ export function App() {
         </RecentContext.Provider></EditsContext.Provider></GuideContext.Provider>
         {overPicture}
       </UiContext.Provider>
+    );
+  }
+
+  const clip = vodPlay ? clipOf(vodPlay.url) : null;
+  if (vodPlay && clip) {
+    const over = () => { setVodPlay(null); setProgressTick((n) => n + 1); };
+    return (
+      <TrailerPlayer key={clip} keys={[clip]} name={vodPlay.title} still={stillOf(vodPlay.meta.item as KinoItem) ?? null} onClose={over}
+        film={{ startMs: vodPlay.startMs, subtitle: vodPlay.subtitle, onTime: (positionMs, durationMs) => saveProgress(vodPlay.key, { ...vodPlay.meta, positionMs, durationMs, at: Date.now() }), onEnd: () => { if (vodPlay.next) vodPlay.next.play(); else over(); } }} />
     );
   }
 
@@ -1179,9 +1205,10 @@ export function App() {
             onOpen={(item) => openVod(item, section === "movies" ? "movie" : "series")}
             onContinue={(r) => setDetails({ item: r.item, kind: r.kind })} />
         ) : null}
-        {vod ? filmsOpened(details).map((d, i, all) => (
-          <VodDetails key={`film${i}`} item={d.item} kind={d.kind} source={vod} settings={settings} progressOf={progressOf(d.kind)} covered={i < all.length - 1}
-            library={{ source: vod, onOpen: (item, kind) => openVod(item, kind, d) }}
+        {section === "kino" ? <KinoView own={films.source} lists={libraries} onSources={() => openSheet("playlists", "screen")} continued={continueWatching(KINO_PLACE).filter((r) => isKino(r.itemId) || (libraries.length > 0 && inLibrary(r.kind === "movie" ? r.itemId : r.episodeId)))} onOpen={(item, kind) => setDetails({ item, kind })} onContinue={(r) => setDetails({ item: r.item, kind: r.kind })} /> : null}
+        {vod || details ? filmsOpened(details).map((d, i, all) => (
+          <VodDetails key={`film${i}`} item={d.item} kind={d.kind} source={sourceOf(d.item.id)} settings={settings} progressOf={progressOf(d.kind)} covered={i < all.length - 1}
+            library={{ source: sourceOf(d.item.id), onOpen: (item, kind) => openVod(item, kind, d) }}
             favorite={isMarked(filmMarks, placeOf(d.item.id), d.kind, d.item.id)}
             onFavorite={() => setFilmMarks(toggleFilmMark(placeOf(d.item.id), d.kind, d.item.id))}
             onWatched={(on, minutes) => markWatched(d.item as Movie, on, minutes)}
@@ -1230,9 +1257,9 @@ export function App() {
         {compact ? null : <img class="tb-rail-logo" src={skLogo} alt="" onClick={() => goTo("live")} />}
         <div class="tb-rail-mid">
           {nav.map(([id, icon, label]) => (
-            <button class={`st-focusable tb-rail-item${railSection === id && !sheet ? " active" : ""}`} key={id} data-focus={`nav-${id}`} aria-label={t(label)} aria-current={railSection === id && !sheet} onClick={() => goTo(id)}>
+            <button class={`st-focusable tb-rail-item${railSection === id && !sheet ? " active" : ""}`} key={id} data-focus={`nav-${id}`} aria-label={id === "kino" ? kinoWords().title : t(label)} aria-current={railSection === id && !sheet} onClick={() => goTo(id)}>
               <StageIcon name={icon} size={32} />
-              {compact ? <span class="tb-rail-label">{t(id === "guide" ? "navGuide" : label)}</span> : null}
+              {compact ? <span class="tb-rail-label">{id === "kino" ? kinoWords().nav : t(id === "guide" ? "navGuide" : label)}</span> : null}
             </button>
           ))}
           <button class={`st-focusable tb-rail-item${sheet ? " active" : ""}`} data-focus="nav-settings" aria-label={t("homeNavMore")} aria-current={sheet}
