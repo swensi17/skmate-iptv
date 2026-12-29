@@ -1,5 +1,6 @@
 import { leaveSecure } from "../platform/msxPlain";
 import { note } from "./journal";
+import { isUnder, lies, under } from "./underPicture";
 import { cameThrough, canTake, give, lostOnTheWay, runs, take, want } from "./handOver";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { OLD_TV, offlineNow } from "../platform/oldTv";
@@ -222,6 +223,8 @@ export function usePlayback(
   gives.current = o.gives === true;
   /** An element that came over from another screen: the page's own tree does not know it, so it is taken off by hand. */
   const came = useRef<HTMLVideoElement | null>(null);
+  /** The page's own element, whose place it has. */
+  const home = useRef<HTMLVideoElement | null>(null);
   useEffect(() => { gone.current = false; return () => { gone.current = true; }; }, []);
 
   // Before the page is drawn, not after: the screens change, and between two draws the picture lay nowhere (#5696).
@@ -231,7 +234,14 @@ export function usePlayback(
     if (!own || away) return;
     const over = o.takes ? take(channel.url, own, (id) => id !== "avplay" || !o.silent) : null;
     if (over) video.current = came.current = over.el;
-    const el = over ? over.el : own;
+    if (!came.current || over) home.current = own;
+    // A TV that loses the picture when its element moves: it stands in one place under the page (state/underPicture.ts).
+    if (!over && (o.gives || o.takes) && isUnder() && !lies(own) && home.current) {
+      const was = came.current;
+      video.current = came.current = under(home.current);
+      was?.parentNode?.removeChild(was);
+    }
+    const el = video.current as HTMLVideoElement;
     /** On the https site a plain http stream is only allowed by its https twin; null everywhere else. */
     const twin = secureTwin(source0.url);
     const log = (line: string) => { if (o.log) console.info(`[player] ${line}`); };

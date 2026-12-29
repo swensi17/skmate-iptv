@@ -1,5 +1,6 @@
 import { pictureMoved, type PlayerEngine } from "@skmate/player";
 import { note } from "./journal";
+import { goUnder, lies, sit } from "./underPicture";
 
 /**
  * The picture that plays goes over from the full screen into the preview's window, and from there to the full screen
@@ -38,6 +39,7 @@ function drop(): void {
   clearTimeout(k.timer);
   k.close();
   k.holder.parentNode?.removeChild(k.holder);
+  if (lies(k.el)) k.el.parentNode?.removeChild(k.el);
 }
 
 /** The screen it played on goes: [h] is kept if the one coming wants it, else closed. */
@@ -49,7 +51,7 @@ export function give(h: HandedOver): void {
   holder.setAttribute("aria-hidden", "true");
   holder.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden;";
   document.body.appendChild(holder);
-  put(h, () => holder.appendChild(h.el));
+  if (!lies(h.el)) put(h, () => holder.appendChild(h.el));
   kept = { ...h, holder, timer: setTimeout(drop, KEEP_MS) };
   // The screens change in one go, the old one first or last: once it is done the answer is known.
   if (wanted !== h.url) { const mine = kept; void Promise.resolve().then(() => { if (kept === mine && wanted !== h.url) drop(); }); }
@@ -62,6 +64,12 @@ export function take(url: string, own: HTMLVideoElement, fits: (engineId: string
   if (k.url !== url || !own.parentNode || !fits(k.engine.id)) { drop(); return null; }
   kept = null;
   clearTimeout(k.timer);
+  if (lies(k.el)) {
+    dress(k.el, own);
+    k.holder.parentNode?.removeChild(k.holder);
+    sit(k.el, own);
+    return k;
+  }
   dress(k.el, own);
   put(k, () => own.parentNode?.insertBefore(k.el, own));
   own.style.display = "none"; // stays where it is: the page's own tree is counted by it
@@ -72,11 +80,12 @@ export function take(url: string, own: HTMLVideoElement, fits: (engineId: string
 
 /** [el] looks and sounds as [own] does; what Samsung's player set on it (hidden) stays. */
 export function dress(el: HTMLVideoElement, own: HTMLVideoElement): void {
+  if (el.muted !== own.muted) el.muted = own.muted;
+  if (lies(el)) return; // its box follows [own] by itself
   if (el.className !== own.className) el.className = own.className;
   const s = el.style;
   s.objectFit = own.style.objectFit;
   for (const k of ["transform", "left", "top", "width", "height"] as const) { const v = own.style[k] || ""; if (s[k] !== v) s[k] = v; }
-  if (el.muted !== own.muted) el.muted = own.muted;
 }
 
 /** The browser pauses an element that is moved: it plays on at once. */
@@ -88,8 +97,10 @@ function put(h: HandedOver, move: () => void): void {
 
 /** The picture did not go on after it moved: a TV that does so twice in a row opens each screen's own stream from then on. */
 export function lostOnTheWay(url: string, engine: string): void {
-  off = ++lost >= LOST_MOST;
-  note("player", `${url} stood still after it moved into the window on ${engine}: opened again${off ? ", no more moves" : ""}`);
+  const most = ++lost >= LOST_MOST, stays = most && goUnder();
+  if (stays) lost = 0;
+  off = most && !stays;
+  note("player", `${url} stood still after it moved into the window on ${engine}: opened again${stays ? ", it stays in one place from now on" : off ? ", no more moves" : ""}`);
 }
 /** The picture went on after it moved. */
 export function cameThrough(): void { lost = 0; }

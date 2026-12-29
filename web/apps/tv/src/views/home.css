@@ -228,6 +228,9 @@ html[data-rtl] #app .mq-tail { unicode-bidi: isolate; }
 :root[data-platform="tizen"] .hp-card video.hp-video { transition: none; }
 /* Under the picture nothing of the page may lie, as in the player: for its first seconds the picture is drawn anew over
    and over (repaint.ts), and between two frames the card with the channel's logo showed through it (Tizen 4, #4857). */
+/* The picture lies under the page (state/underPicture.ts): its window is open over it, as over the TV's own plane. */
+.hp-card[data-under] { background: transparent; border-radius: 0; }
+.hp-card[data-under] .hp-logo, .hp-card[data-under] .hp-skeleton { visibility: hidden; }
 :root[data-platform="tizen"] .hp-card[data-see] { background: transparent; border-radius: 0; }
 :root[data-platform="tizen"] .hp-card[data-see] .hp-logo { visibility: hidden; }
 /* Short of data for a moment: the picture stands, the card does not close over it. */

@@ -1,0 +1,77 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("./journal", () => ({ note: () => undefined }));
+let platform = "webos";
+vi.mock("../platform", () => ({ detectPlatform: () => platform }));
+import { canTake, give, lostOnTheWay, resetHandOver, runs, take, want } from "./handOver";
+import { goUnder, isUnder, lies, resetUnder, under } from "./underPicture";
+
+/** Elements that know their parent and count how often they were put somewhere. */
+class Node {
+  parentNode: Node | null = null;
+  kids: Node[] = [];
+  attrs = new Set<string>();
+  style: Record<string, string> = {};
+  className = "";
+  puts = 0;
+  paused = false; readyState = 4; currentTime = 3; muted = false;
+  box = { left: 0, top: 0, width: 1920, height: 1080 };
+  get parentElement(): Node | null { return this.parentNode; }
+  get firstChild(): Node | null { return this.kids[0] ?? null; }
+  getBoundingClientRect() { return this.box; }
+  cloneNode() { return new Node(); }
+  setAttribute(n: string) { this.attrs.add(n); }
+  removeAttribute(n: string) { this.attrs.delete(n); }
+  hasAttribute(n: string) { return this.attrs.has(n); }
+  play() { return Promise.resolve(); }
+  removeChild(n: Node) { this.kids = this.kids.filter((x) => x !== n); n.parentNode = null; }
+  appendChild(n: Node) { n.parentNode?.removeChild(n); this.kids.push(n); n.parentNode = this; n.puts++; }
+  insertBefore(n: Node) { this.appendChild(n); }
+}
+const el = (n: Node) => n as unknown as HTMLVideoElement;
+const screen = (box: Partial<Node["box"]> = {}) => { const c = new Node(), own = new Node(); own.box = { ...own.box, ...box }; c.appendChild(own); return { c, own }; };
+
+describe("a TV that loses the picture as it moves (#5959, #6080)", () => {
+  let kept: Map<string, string>;
+  beforeEach(() => {
+    platform = "webos";
+    kept = new Map();
+    vi.useFakeTimers();
+    vi.stubGlobal("localStorage", { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { kept.set(k, v); } });
+    vi.stubGlobal("document", { body: new Node(), createElement: () => new Node(), addEventListener() {}, removeEventListener() {} });
+  });
+  afterEach(() => { resetHandOver(); resetUnder(); vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  it("after two in a row it stays in one place, at the next starts too; lost there as well, that is given up", () => {
+    lostOnTheWay("a", "native");
+    expect(isUnder()).toBe(false);
+    lostOnTheWay("a", "native");
+    expect(isUnder()).toBe(true);
+    runs("a");
+    expect(canTake("a")).toBe(true);
+    expect(kept.get("skmate.pictureUnder")).toBe("1");
+    lostOnTheWay("a", "native"); lostOnTheWay("a", "native");
+    expect([isUnder(), canTake("a"), goUnder()]).toEqual([false, false, false]);
+  });
+  it("only on LG", () => {
+    platform = "tizen";
+    lostOnTheWay("a", "native"); lostOnTheWay("a", "native");
+    expect([isUnder(), canTake("a")]).toEqual([false, false]);
+  });
+  it("goes from the full screen into the window without being moved, its box alone follows", async () => {
+    const full = screen(), card = screen({ left: 1200, top: 100, width: 640, height: 360 });
+    const v = under(el(full.own)) as unknown as Node;
+    expect([v.style.width, full.c.hasAttribute("data-under")]).toEqual(["1920px", true]);
+    const close = vi.fn();
+    runs("a"); want("a");
+    give({ url: "a", el: el(v), engine: { id: "native" } as never, close });
+    expect(take("a", el(card.own), () => true)?.el).toBe(el(v));
+    await Promise.resolve(); await Promise.resolve();
+    expect([v.puts, lies(v as never), v.style.left, v.style.width]).toEqual([1, true, "1200px", "640px"]);
+    expect([full.c.hasAttribute("data-under"), card.c.hasAttribute("data-under")]).toEqual([false, true]);
+    card.own.box = { ...card.own.box, top: 40 }; // the pane scrolls
+    vi.advanceTimersByTime(100);
+    expect(v.style.top).toBe("40px");
+    expect(close).not.toHaveBeenCalled();
+  });
+});
