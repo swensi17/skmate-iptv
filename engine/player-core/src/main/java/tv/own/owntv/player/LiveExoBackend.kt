@@ -97,6 +97,27 @@ internal class LiveExoBackend(
     var decoderName: String? = null
         private set
 
+    /** The picture height the viewer chose for this channel; null leaves it to the player. A height not offered is only a limit. */
+    var quality: Int? = null
+        set(value) { field = value; applyQuality() }
+
+    private fun applyQuality() {
+        val p = player ?: return
+        val pick = quality
+        val now = p.trackSelectionParameters
+        val next = now.buildUpon()
+            .apply {
+                if (pick == null) clearVideoSizeConstraints() else setMaxVideoSize(Int.MAX_VALUE, pick)
+                clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+                pick?.let { VideoQuality.overrideFor(p.currentTracks, it) }?.let { addOverride(it) }
+            }
+            .build()
+        // Every choice of tracks comes back here through [Player.Listener.onTracksChanged]: the same one is not made twice.
+        if (next != now) p.trackSelectionParameters = next
+    }
+
+    fun videoHeights(): List<Int> = player?.let { VideoQuality.heightsOf(it.currentTracks) }.orEmpty()
+
     val active: Boolean get() = player != null && url != null
 
     /** The decoder's output format of the last picture drawn: its buffer and crop, for the problem report. */
@@ -130,7 +151,10 @@ internal class LiveExoBackend(
 
         override fun onIsPlayingChanged(isPlaying: Boolean) = listener.onExoPlaying(isPlaying)
         override fun onRenderedFirstFrame() = listener.onExoFirstFrame()
-        override fun onTracksChanged(tracks: Tracks) = listener.onExoTracks()
+        override fun onTracksChanged(tracks: Tracks) {
+            applyQuality()
+            listener.onExoTracks()
+        }
         override fun onVideoSizeChanged(videoSize: VideoSize) = listener.onExoTracks()
 
         override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
@@ -209,6 +233,7 @@ internal class LiveExoBackend(
         if (surface != null) p.setVideoSurface(surface) else p.clearVideoSurface()
         decodePicture(!soundAlone)
         setVolume(volume)
+        applyQuality()
         prepare(p, mimeHint)
     }
 

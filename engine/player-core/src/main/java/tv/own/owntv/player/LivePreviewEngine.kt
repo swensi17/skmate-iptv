@@ -518,6 +518,10 @@ class LivePreviewEngine(
         _currentMeta.value = meta
         recallAudio(meta.trackKey ?: meta.contentKey)
         audioDelay.open(meta.contentKey)
+        val key = meta.contentKey ?: url
+        qualityKey = key
+        _videoQualityPick.value = channelQuality.of(key)
+        if (!continues) _videoQualities.value = emptyList()
         // The same archive or saved copy opened further on after a drop keeps what is known about it: how long it has
         // been away, and the decoder it needed.
         if (!continues) {
@@ -551,11 +555,13 @@ class LivePreviewEngine(
         _softwareDecoding.value = software
         // A weak box never asks an adaptive stream for more than 1080p: 4K only filled its memory. On small cores
         // the software decoder asks for 720p at most, all they can decode in time.
-        val maxHeight = maxVideoHeight ?: when {
+        val boxLimit = when {
             software && weakCpu -> SOFTWARE_WEAK_MAX_HEIGHT
             lowSpec -> LOW_SPEC_MAX_HEIGHT
             else -> null
         }
+        val maxHeight = maxVideoHeight ?: VideoQuality.lower(_videoQualityPick.value, boxLimit)
+        _videoQualities.value = emptyList() // libVLC names no variants of an adaptive stream, it only takes a limit
         val caching = cachingMs().also { openedCaching = it }
         val resumeAt = videoClock.resumeAt()
         val agent = streamAgent()
@@ -807,6 +813,7 @@ class LivePreviewEngine(
             else -> null
         }
         LiveDiagnosticsLog.event("system player: opening")
+        exo().quality = _videoQualityPick.value.takeIf { maxVideoHeight == null }
         exo().open(
             url, agent, systemHeaders(), mime, surface,
             volume = if (muted) 0f else _volume.value / PERCENT, bufferMs = cachingMs().also { openedCaching = it },
@@ -906,6 +913,7 @@ class LivePreviewEngine(
                 kbps = was?.kbps,
             )
         }
+        _videoQualities.value = backend.videoHeights()
         audioTracks = backend.audioTracks()
         textTracks = emptyList()
         _audioCount.value = audioTracks.size
@@ -1769,6 +1777,22 @@ class LivePreviewEngine(
     @Volatile private var maxVideoHeight: Int? = null
 
     fun setMaxVideoHeight(height: Int?) { maxVideoHeight = height }
+
+    // ---- the picture size of an adaptive channel, kept for the channel ------------------------------------
+
+    private val channelQuality by lazy { ChannelQuality.of(context) }
+    private var qualityKey: String? = null
+    private val _videoQualities = MutableStateFlow<List<Int>>(emptyList())
+    override val videoQualities: StateFlow<List<Int>> = _videoQualities.asStateFlow()
+    private val _videoQualityPick = MutableStateFlow<Int?>(null)
+    override val videoQualityPick: StateFlow<Int?> = _videoQualityPick.asStateFlow()
+
+    override fun selectVideoQuality(height: Int?) {
+        _videoQualityPick.value = height
+        qualityKey?.let { channelQuality.remember(it, height) }
+        exoBackend?.quality = height
+    }
+
     fun setTunnelingAllowed(allowed: Boolean) { tunnelAllowed = allowed }
 
     /**

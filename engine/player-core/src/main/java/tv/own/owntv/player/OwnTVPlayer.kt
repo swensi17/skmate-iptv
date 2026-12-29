@@ -4434,6 +4434,8 @@ class OwnTVPlayer(
     val videoQualityPick: StateFlow<Int?> = _videoQualityPick.asStateFlow()
     /** The file the pick was made on; a different one starts at Auto again. */
     @Volatile private var qualityPickUrl: String? = null
+    private val channelQuality by lazy { ChannelQuality.of(context) }
+    private fun qualityKey(): String = _currentMeta.value.contentKey ?: currentUrl.orEmpty()
     /** mpv's video tracks of the loaded file, id to height — read on its event thread. */
     @Volatile private var mpvVideoTracks: List<Pair<Int, Int>> = emptyList()
 
@@ -4444,6 +4446,7 @@ class OwnTVPlayer(
     fun selectVideoQuality(height: Int?) {
         _videoQualityPick.value = height
         qualityPickUrl = currentUrl
+        if (isLiveContent) channelQuality.remember(qualityKey(), height)
         if (exoActive) { exoEngine?.selectVideoQuality(height); return }
         if (initialized) mpvAsync { applyMpvVideoQuality() }
     }
@@ -5080,7 +5083,11 @@ class OwnTVPlayer(
                 _subTrackList.value = queryTracks("sub")
                 mpv?.let { m ->
                     mpvVideoTracks = queryVideoTracks(m)
-                    if (qualityPickUrl != currentUrl) _videoQualityPick.value = null
+                    if (qualityPickUrl != currentUrl) {
+                        // A film starts at Auto again, a channel at what was chosen for it.
+                        _videoQualityPick.value = if (isLiveContent) channelQuality.of(qualityKey()) else null
+                        qualityPickUrl = currentUrl
+                    }
                     _videoQualities.value = VideoQuality.heights(mpvVideoTracks.map { it.second })
                     m.applyMpvVideoQuality()
                 }
