@@ -104,11 +104,7 @@ class ImportFinalizer(
     suspend fun attachGuides(source: SourceEntity) {
         runCatching {
             val isStalker = source.type == tv.own.owntv.core.model.SourceType.STALKER
-            val own = when {
-                !source.epgUrl.isNullOrBlank() -> source.epgUrl
-                source.type == tv.own.owntv.core.model.SourceType.XTREAM -> xtreamGuideUrl(source)
-                else -> null
-            }
+            val own = tv.own.owntv.core.epg.PlaylistGuides.ownGuides(source)
             val wanted = guideDefaults().forPlaylist(source.name, if (isStalker) null else source.url, own)
                 .filterNot { isStalker && it.name == source.name }
             val known = epgSourceStore.getAll().map { it.url }
@@ -120,13 +116,6 @@ class ImportFinalizer(
                 Log.i(TAG, "attached guide '${guide.name}' to sourceId=${source.id}")
             }
         }.onFailure { Log.w(TAG, "Unable to attach guides for sourceId=${source.id}", it) }
-    }
-
-    /** The Xtream panel's own guide, the same address the panel's `xmltv.php` serves (XtreamClient.xmltvUrl). */
-    private fun xtreamGuideUrl(s: SourceEntity): String {
-        val u = java.net.URLEncoder.encode(s.username.orEmpty(), "UTF-8")
-        val p = java.net.URLEncoder.encode(s.password.orEmpty(), "UTF-8")
-        return "${s.url.trimEnd('/')}/xmltv.php?username=$u&password=$p"
     }
 
     /** Current content counts for a source (no EPG) — for the success message and the Playlists list rows. */
