@@ -7,7 +7,7 @@ import type { VodSource } from "./library";
 import { scoped } from "./scope";
 
 /*
- * The film hall every device has, whatever playlist is open: one list from SkMate's server, read once a day and kept.
+ * The film hall every device has, whatever playlist is open: one list from SkMate's server, kept, and read again when it changed.
  * Its films come from two kinds of places: the studios' own channels, played in YouTube's embedded player, and free
  * films of the Internet Archive, played as any film. The list alone is asked; a picture loads when its row is near.
  * The libraries the viewer added stand among them: a list of well-known films tells their genre, country and studio.
@@ -29,7 +29,7 @@ export const NO_PICK: KinoPick = { type: "all", genre: null, decade: null, count
 /** Where the films of the open playlist come from, and the films marked as favourites among the categories. */
 export const HERE = "here", FAVS = "\u2665";
 
-const SERVER = "https://nutrokstore.xyz/skmate/tv/kino/", ADDRESS = `${SERVER}v1.json`, KNOWN = `${SERVER}known.json`, KEPT = "skmate.kino.v1", DAY = 86_400_000;
+const SERVER = "https://nutrokstore.xyz/skmate/tv/kino/", ADDRESS = `${SERVER}v1.json`, KNOWN = `${SERVER}known.json`, KEPT = "skmate.kino.v1";
 const MARK = "f:kino:";
 /** The same place the films of other playlists keep their progress in. */
 export const KINO_PLACE = FILMS;
@@ -59,19 +59,35 @@ const read = (text: string): KinoHall => {
     sets: (got.sets ?? []).map((x) => ({ id: x[0] as string, name: x[1] as string, look: x[2] as string })),
   };
 };
-/** The hall's own list: the kept one at once, a fresh one when that is a day old. */
+/** The server's mark of the list in [kept]: it changes the moment a film is added to the list or taken out of it. */
+let mark = "", news: Promise<KinoHall | null> | null = null;
+const keep = (v: string, text: string): void => { try { localStorage.setItem(KEPT, JSON.stringify({ v, text })); } catch { /* no room: asked at the next start */ } };
+/** The hall's own list: the kept one at once, the server's when there is none. What changed since comes by [kinoNews]. */
 export function kinoHall(ask: (url: string) => Promise<string> = asked): Promise<KinoHall> {
   kept ??= (async () => {
-    let had: { at: number; text: string } | null = null;
-    try { had = JSON.parse(localStorage.getItem(KEPT) ?? "null") as { at: number; text: string } | null; } catch { /* asked again */ }
-    if (had && Date.now() - had.at < DAY) try { return read(had.text); } catch { /* asked again */ }
     try {
-      const text = await ask(ADDRESS), films = read(text);
-      try { localStorage.setItem(KEPT, JSON.stringify({ at: Date.now(), text })); } catch { /* no room: asked at the next start */ }
-      return films;
-    } catch (e) { if (had) return read(had.text); throw e; }
+      const had = JSON.parse(localStorage.getItem(KEPT) ?? "null") as { v?: string; text: string } | null;
+      if (had) { const hall = read(had.text); mark = had.v ?? ""; return hall; }
+    } catch { /* asked again */ }
+    const text = await ask(ADDRESS), hall = read(text);
+    keep("", text);
+    return hall;
   })().catch((e: unknown) => { kept = null; throw e; });
   return kept;
+}
+/** Asks for the list's mark, a few bytes, and for the list only when that is another one. Null: nothing new. */
+export function kinoNews(ask: (url: string) => Promise<string> = asked): Promise<KinoHall | null> {
+  news ??= (async () => {
+    await kinoHall(ask).catch(() => null);
+    const { v } = JSON.parse(await ask(`${SERVER}version`)) as { v?: string };
+    if (!v || v === mark) return null;
+    const text = await ask(`${ADDRESS}?v=${v}`), hall = read(text);
+    mark = v;
+    kept = Promise.resolve(hall);
+    keep(v, text);
+    return hall;
+  })().then((x) => { news = null; return x; }, (e: unknown) => { news = null; throw e; });
+  return news;
 }
 
 export const kinoFilms = (): Promise<KinoItem[]> => kinoHall().then((h) => h.films);

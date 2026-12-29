@@ -83,4 +83,37 @@ describe("the film hall", () => {
     expect(picked(all, { ...NO_PICK, cat: "XXX" }).map((x) => x.id)).toEqual(["a1"]);
     expect(picked(all, { ...NO_PICK, cat: FAVS }, (x) => x.id === "x2").map((x) => x.id)).toEqual(["x2"]);
   });
+
+  it("a film added or taken out on the server is seen at the next question, and nothing is loaded without a change", async () => {
+    vi.resetModules();
+    const box = new Map<string, string>();
+    vi.stubGlobal("localStorage", { getItem: (k: string) => box.get(k) ?? null, setItem: (k: string, v: string) => void box.set(k, v) });
+    let films = [film(1), film(2)], v = "a", asked: string[] = [], down = false;
+    const ask = async (url: string) => {
+      asked.push(url.split("/").pop() as string);
+      if (down) throw new Error("no network");
+      return url.endsWith("version") ? JSON.stringify({ v }) : JSON.stringify({ films });
+    };
+    const first = await import("./kino");
+    expect((await first.kinoHall(ask)).films).toHaveLength(2);
+    expect((await first.kinoNews(ask))?.films).toHaveLength(2);
+    asked = [];
+    expect(await first.kinoNews(ask)).toBeNull();
+    expect(asked).toEqual(["version"]);
+    films = [film(2)]; v = "b";
+    expect((await first.kinoNews(ask))?.films.map((x) => x.name)).toEqual(["Фильм 2"]);
+    expect((await first.kinoFilms()).map((x) => x.name)).toEqual(["Фильм 2"]);
+    down = true;
+    await expect(first.kinoNews(ask)).rejects.toThrow();
+    // The next start shows the kept list at once, without the network, and asks only for the mark after that.
+    vi.resetModules();
+    const second = await import("./kino");
+    asked = [];
+    expect((await second.kinoHall(ask)).films).toHaveLength(1);
+    expect(asked).toEqual([]);
+    down = false;
+    expect(await second.kinoNews(ask)).toBeNull();
+    expect(asked).toEqual(["version"]);
+    vi.unstubAllGlobals();
+  });
 });
