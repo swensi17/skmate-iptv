@@ -371,7 +371,7 @@ export function App() {
     // A phone only says so: its Back led into the player and out of it for ever. So does a viewer who wants it as before (#5997).
     if (settings.backToLive && !isCompact()) backToWatched.current();
     return true;
-  }, () => { if (!desktop()) exitApp(); /* a window has its own button; on a TV Back held about a second closes the app (MainActivity.kt:66-75) */ }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, pickingAvatar, details, multiview, sheet, sheetPage, sheetFrom, playing, section, guideAsLive, full?.on, settings.backToLive]);
+  }, () => { if (!desktop()) exitApp(); /* a window has its own button; on a TV Back held about a second closes the app (MainActivity.kt:66-75) */ }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, pickingAvatar, details, multiview, sheet, sheetPage, sheetFrom, playing, section, guideAsLive, settings.backToLive, full?.on]);
 
   // The second Back of the two comes to the player that the first one opened: before the player's own answer to it.
   useEffect(() => {
