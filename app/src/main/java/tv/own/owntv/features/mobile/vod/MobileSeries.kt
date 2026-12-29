@@ -41,6 +41,7 @@ import tv.own.owntv.core.content.EpisodeOrder
 import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.PlaybackProgressEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
+import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.mobile.MobilePlayback
@@ -73,6 +74,7 @@ internal fun MobileSeries(playback: MobilePlayback, wide: Boolean, onManage: () 
     val favourites by vm.favoriteIds.collectAsStateWithLifecycle()
     val progress by vm.seriesProgress.collectAsStateWithLifecycle()
     val cached by vm.cachedPosters.collectAsStateWithLifecycle()
+    val picks by vm.picks.collectAsStateWithLifecycle()
     val series = vm.series.collectAsLazyPagingItems()
     val categories = shownCategories(MediaType.SERIES, rail, counts, selected, R.string.content_category_all_series, onManage, vm::select)
     MobilePosterSection(
@@ -81,12 +83,13 @@ internal fun MobileSeries(playback: MobilePlayback, wide: Boolean, onManage: () 
         art = if (query.isBlank()) MobileArt.SHOWS else MobileArt.SEARCH, listKey = selected to query, id = { it.id },
         card = { show ->
             PosterCard(
-                if ((show.year ?: show.parsedYear) == null) show.name else nameWithoutYear(show.name), show.posterUrl?.takeIf { it.isNotBlank() } ?: cached[show.id], (show.year ?: show.parsedYear)?.toString(),
+                if ((show.year ?: show.parsedYear) == null) show.name else nameWithoutYear(show.name), show.posterUrl?.takeIf { it.isNotBlank() } ?: cached[show.id] ?: picks.posters[show.id], (show.year ?: show.parsedYear)?.toString(),
                 show.rating, progress[show.id] ?: 0f, show.id in favourites,
             )
         },
         onOpen = onOpen,
         onVisible = { shown -> vm.onPosterlessVisible(shown.filter { it.posterUrl.isNullOrBlank() }) },
+        rows = if (selected == LiveKey.All && query.isBlank()) picks.rows else emptyList(),
     )
 }
 

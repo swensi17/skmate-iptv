@@ -19,12 +19,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
@@ -40,9 +46,11 @@ import androidx.paging.compose.itemKey
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.picks.PickRow
 import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.kit.MobileEmpty
 import tv.own.owntv.features.mobile.kit.MobileLoading
+import tv.own.owntv.features.mobile.kit.MobileStrip
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.mobileAccent
@@ -53,6 +61,10 @@ import tv.own.owntv.features.mobile.live.MobileCategoryList
 import tv.own.owntv.features.mobile.live.MobileCategoryStrip
 import tv.own.owntv.features.mobile.live.MobileProgress
 import tv.own.owntv.features.mobile.live.categoriesWidth
+import tv.own.owntv.features.movies.key
+import tv.own.owntv.features.movies.leadOf
+import tv.own.owntv.features.movies.over
+import tv.own.owntv.features.movies.title
 import tv.own.owntv.features.shell.components.vodRating
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.StageColors
@@ -88,9 +100,10 @@ internal fun <T : Any> MobilePosterSection(
     card: (T) -> PosterCard,
     onOpen: (T) -> Unit,
     onVisible: (List<T>) -> Unit,
+    rows: List<PickRow<T>> = emptyList(),
 ) {
     val grid: @Composable (Modifier) -> Unit = { modifier ->
-        CategoryPages(categories, onSelect, modifier) { PosterGrid(items, empty, art, listKey, id, card, onOpen, onVisible, Modifier) }
+        CategoryPages(categories, onSelect, modifier) { PosterGrid(items, empty, art, listKey, id, card, onOpen, onVisible, Modifier, rows, stringResource(categories.allLabel)) }
     }
     if (wide) {
         Row(Modifier.fillMaxSize()) {
@@ -116,15 +129,19 @@ private fun <T : Any> PosterGrid(
     onOpen: (T) -> Unit,
     onVisible: (List<T>) -> Unit,
     modifier: Modifier,
+    rows: List<PickRow<T>>,
+    under: String,
 ) {
     if (items.itemCount == 0) {
         if (items.loadState.refresh is LoadState.Loading) MobileLoading(modifier) else MobileEmpty(empty, art, modifier)
         return
     }
     val state = remember(listKey) { LazyGridState() }
+    val lead by rememberUpdatedState(leadOf(rows))
+    upToPicks(state, lead)
     LaunchedEffect(state, items) {
-        snapshotFlow { state.isScrollInProgress to state.layoutInfo.visibleItemsInfo.map { it.index } }.collect { (moving, shown) ->
-            if (!moving) onVisible(shown.mapNotNull { if (it < items.itemCount) items.peek(it) else null })
+        snapshotFlow { state.isScrollInProgress to state.layoutInfo.visibleItemsInfo.map { it.index - lead } }.collect { (moving, shown) ->
+            if (!moving) onVisible(shown.mapNotNull { if (it in 0 until items.itemCount) items.peek(it) else null })
         }
     }
     BoxWithConstraints(modifier.fillMaxSize()) {
@@ -137,6 +154,7 @@ private fun <T : Any> PosterGrid(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(GAP.dp), verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            pickStrips(rows, under, id, card, onOpen)
             items(items.itemCount, key = items.itemKey { id(it) }) { index ->
                 val item = items[index]
                 if (item == null) {
@@ -150,6 +168,42 @@ private fun <T : Any> PosterGrid(
     }
 }
 
+/** The rows come after the titles and stand over them: a list still at its top goes up to them. */
+@Composable
+private fun upToPicks(state: LazyGridState, lead: Int) = LaunchedEffect(state, lead > 0) {
+    val atTop = state.firstVisibleItemIndex <= lead && state.firstVisibleItemScrollOffset == 0
+    if (lead > 0 && atTop) state.scrollToItem(0)
+}
+
+/** The rows of picks over the titles, each running out under the edge of the screen. */
+private fun <T> LazyGridScope.pickStrips(
+    rows: List<PickRow<T>>,
+    under: String,
+    id: (T) -> Long,
+    card: (T) -> PosterCard,
+    onOpen: (T) -> Unit,
+) {
+    if (rows.isEmpty()) return
+    items(rows.size, key = { "pick:" + rows[it].key }, span = { GridItemSpan(maxLineSpan) }, contentType = { "picks" }) { i ->
+        val row = rows[i]
+        Column {
+            StripHeading(row.title())
+            MobileStrip(
+                Modifier.over(16.dp, 16.dp), contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(GAP.dp),
+            ) {
+                items(row.items, key = id) { MobilePoster(card(it), { onOpen(it) }, Modifier.width(StripPoster)) }
+            }
+        }
+    }
+    item(key = "picks-under", span = { GridItemSpan(maxLineSpan) }, contentType = "heading") { StripHeading(under) }
+}
+
+@Composable
+private fun StripHeading(text: String) =
+    Text(text, Modifier.padding(bottom = 8.dp), style = MobileType.Heading, color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+
+private val StripPoster = 116.dp
 private val LowGrid = 280.dp
 private const val SIDES = 32f
 private const val GAP = 12f

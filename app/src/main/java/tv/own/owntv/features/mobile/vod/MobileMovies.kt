@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.PlaybackProgressEntity
+import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.kit.MobileArt
@@ -30,6 +31,7 @@ internal fun MobileMovies(playback: MobilePlayback, wide: Boolean, onManage: () 
     val favourites by vm.favoriteIds.collectAsStateWithLifecycle()
     val progress by vm.movieProgress.collectAsStateWithLifecycle()
     val cached by vm.cachedPosters.collectAsStateWithLifecycle()
+    val picks by vm.picks.collectAsStateWithLifecycle()
     val movies = vm.movies.collectAsLazyPagingItems()
     val categories = shownCategories(MediaType.MOVIE, rail, counts, selected, R.string.content_category_all_movies, onManage, vm::select)
     MobilePosterSection(
@@ -38,12 +40,13 @@ internal fun MobileMovies(playback: MobilePlayback, wide: Boolean, onManage: () 
         art = if (query.isBlank()) MobileArt.FILMS else MobileArt.SEARCH, listKey = selected to query, id = { it.id },
         card = { movie ->
             PosterCard(
-                if ((movie.year ?: movie.parsedYear) == null) movie.name else nameWithoutYear(movie.name), movie.posterUrl?.takeIf { it.isNotBlank() } ?: cached[movie.id], (movie.year ?: movie.parsedYear)?.toString(),
+                if ((movie.year ?: movie.parsedYear) == null) movie.name else nameWithoutYear(movie.name), movie.posterUrl?.takeIf { it.isNotBlank() } ?: cached[movie.id] ?: picks.posters[movie.id], (movie.year ?: movie.parsedYear)?.toString(),
                 movie.rating, progress[movie.id].share(), movie.id in favourites,
             )
         },
         onOpen = onOpen,
         onVisible = { shown -> vm.onPosterlessVisible(shown.filter { it.posterUrl.isNullOrBlank() }) },
+        rows = if (selected == LiveKey.All && query.isBlank()) picks.rows else emptyList(),
     )
 }
 

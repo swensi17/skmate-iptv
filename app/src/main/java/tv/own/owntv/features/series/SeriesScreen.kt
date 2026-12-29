@@ -173,6 +173,14 @@ import tv.own.owntv.ui.components.rememberTargetId
 import tv.own.owntv.ui.format.localizedInteger
 import tv.own.owntv.ui.format.rememberAirDateFormatter
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.features.movies.PickCard
+import tv.own.owntv.features.movies.PickFrame
+import tv.own.owntv.features.movies.PickKeys
+import tv.own.owntv.features.movies.PickShelf
+import tv.own.owntv.features.movies.leadOf
+import tv.own.owntv.features.movies.pickRows
+import tv.own.owntv.features.movies.posterOf
+import tv.own.owntv.features.movies.showPicksWhenFree
 import tv.own.owntv.features.shell.sideKey
 import tv.own.owntv.features.shell.towardsMenu
 
@@ -363,8 +371,13 @@ private fun SeriesGrid(
     }
     // The List view scrolls a LazyListState, the grids (Cinematic and Separate) a LazyGridState.
     val usesList = viewMode == SettingsRepository.VodViewMode.LIST
+    // Rows of the playlist's own titles stand over all of them, in the grid itself: its places are [lead] further on.
+    val picks by vm.picks.collectAsStateWithLifecycle()
+    val pickRows = if (cinematic && selectedKey == LiveKey.All && searchQuery.isBlank()) picks.rows else emptyList()
+    remember(pickRows) { vm.pickPlace.hold(pickRows) { it.id } }
+    val lead by androidx.compose.runtime.rememberUpdatedState(leadOf(pickRows))
     suspend fun scrollToIndex(i: Int) {
-        runCatching { if (usesList) effectiveListState.scrollToItem(i) else effectiveGridState.scrollToItem(i) }
+        runCatching { if (usesList) effectiveListState.scrollToItem(i) else effectiveGridState.scrollToItem(i + lead) }
     }
     val stepper = remember { VodStepper(scope) { effectiveListState } }
     val playlistMarks by vm.playlistMarks.collectAsStateWithLifecycle()
@@ -385,9 +398,9 @@ private fun SeriesGrid(
     LaunchedEffect(effectiveGridState, effectiveListState, viewMode, series) {
         val grid = !usesList
         snapshotFlow {
-            val indices = if (grid) effectiveGridState.layoutInfo.visibleItemsInfo.map { it.index }
+            val indices = if (grid) effectiveGridState.layoutInfo.visibleItemsInfo.map { it.index - lead }
             else effectiveListState.layoutInfo.visibleItemsInfo.map { it.index }
-            indices.filter { it < series.itemCount }
+            indices.filter { it in 0 until series.itemCount }
                 .mapNotNull { series.peek(it) }
                 .filter { it.posterUrl.isNullOrBlank() }
         }.distinctUntilChanged().collect { vm.onPosterlessVisible(it) }
@@ -399,6 +412,16 @@ private fun SeriesGrid(
     LaunchedEffect(restoreShowId, series.itemCount) {
         val showId = restoreShowId ?: return@LaunchedEffect
         if (series.itemCount == 0) return@LaunchedEffect
+        if (pickRows.isNotEmpty() && vm.pickPlace.last) {
+            effectiveGridState.scrollToItem(vm.pickPlace.rowIndex())
+            // The shell changes the canvas at the same time, as below: the cursor is held on its poster for a while.
+            repeat(40) {
+                withFrameNanos { }
+                if (!gridPaneFocused) vm.pickPlace.land()
+            }
+            onRestoredSelected()
+            return@LaunchedEffect
+        }
         // By position, placeholders included: `items` drops pages not loaded yet and shifts the index.
         var idx = series.itemSnapshotList.indexOfFirst { it?.id == showId }
         if (idx < 0 && restoreShowIndex in 0 until series.itemCount) {
@@ -463,7 +486,7 @@ private fun SeriesGrid(
         if (moveItem != null || creatingCategory || moveState != null) return@LaunchedEffect
 
         val targetId = contextSeriesId
-        if (targetId == null) { contextSeriesIndex = -1; return@LaunchedEffect }
+        if (targetId == null || vm.pickPlace.land()) { contextSeriesIndex = -1; return@LaunchedEffect }
         val idx = series.itemSnapshotList.indexOfFirst { it?.id == targetId }
         if (idx >= 0) {
             scrollToIndex(idx)
@@ -485,17 +508,24 @@ private fun SeriesGrid(
         contextSeriesIndex = -1
     }
 
+    showPicksWhenFree(pickRows, effectiveGridState, vm.pickPlace) { !gridPaneFocused }
+
     // The show the cursor was on: after a long-press it carries contextFocus instead of gridSelFocus
     // (gridFocusTarget prefers it), so both are tried before the first show (fix playbook 6).
     fun focusCurrentTitle(): Boolean =
-        runCatching { gridSelFocus.requestFocus() }.getOrDefault(false) ||
+        vm.pickPlace.land() ||
+            runCatching { gridSelFocus.requestFocus() }.getOrDefault(false) ||
             runCatching { contextFocus.requestFocus() }.getOrDefault(false) ||
             runCatching { firstItemFocus.requestFocus() }.getOrDefault(false)
     // From the categories to the shows: the remembered one, else the first; the search field when empty.
     fun focusTitles() {
         val targetId = if (rememberSeries) perCategorySeriesIds[selectedKey] ?: selectedSeries?.id else selectedSeries?.id
         scope.launch {
-            if (series.itemCount > 0) {
+            if (pickRows.isNotEmpty() && vm.pickPlace.last) {
+                effectiveGridState.scrollToItem(vm.pickPlace.rowIndex())
+                withFrameNanos { }
+                vm.pickPlace.land()
+            } else if (series.itemCount > 0) {
                 val rows = series.itemSnapshotList
                 val targetIdx = targetId?.let { id -> rows.indexOfFirst { it?.id == id }.takeIf { it >= 0 } } ?: 0
                 scrollToIndex(targetIdx)
@@ -594,6 +624,7 @@ private fun SeriesGrid(
     )
     val openMenu: (tv.own.owntv.core.database.entity.SeriesEntity, Int) -> Unit = { show, index -> contextSeries = show; contextSeriesId = show.id; contextSeriesIndex = index }
     val onShowFocus: (tv.own.owntv.core.database.entity.SeriesEntity) -> Unit = { show ->
+        vm.pickPlace.last = false
         vm.onSeriesFocused(show)
         if (rememberSeries) perCategorySeriesIds[selectedKey] = show.id
     }
@@ -606,7 +637,7 @@ private fun SeriesGrid(
         val idx = if (sel != null) series.itemSnapshotList.indexOfFirst { it?.id == sel.id } else -1
         if (idx >= 0) idx
         else if (usesList) effectiveListState.firstVisibleItemIndex
-        else effectiveGridState.firstVisibleItemIndex
+        else (effectiveGridState.firstVisibleItemIndex - lead).coerceAtLeast(0)
     }
     // The toolbar and the titles: one focus group, entered on a title, never the search field.
     val paneModifier = Modifier
@@ -629,7 +660,8 @@ private fun SeriesGrid(
                     val from = cursorRow()
                     scope.launch {
                         val item = series.peekRow(idx)
-                        if (usesList) effectiveListState.pageTo(from, idx) else effectiveGridState.pageTo(from, idx)
+                        if (usesList) effectiveListState.pageTo(from, idx)
+                        else if (lead > 0) scrollToIndex(idx) else effectiveGridState.pageTo(from, idx)
                         withFrameNanos { }
                         if (item != null) {
                             // The remembered show is the focus target, so it must move with the jump.
@@ -645,7 +677,7 @@ private fun SeriesGrid(
         )
         .focusProperties {
             onEnter = {
-                val landed = (targetSeriesId.value != null && focusCurrentTitle()) ||
+                val landed = vm.pickPlace.land() || (targetSeriesId.value != null && focusCurrentTitle()) ||
                     runCatching { firstItemFocus.requestFocus() }.getOrDefault(false)
                 // Landed on a title: stop the default entry, which would go on to the search field.
                 if (landed) cancelFocusChange()
@@ -675,6 +707,7 @@ private fun SeriesGrid(
             true
         } else false
     }
+    val allTitle = stringResource(R.string.content_category_all_series)
     val emptyText = if (searchQuery.isNotBlank()) stringResource(R.string.content_no_series_found, searchQuery.trim()) else stringResource(R.string.content_no_series_here)
     // Nothing at all to list: where films and series come from, said once under the empty line.
     val libraryHint = if (searchQuery.isBlank()) stringResource(R.string.content_vod_no_library_hint) else null
@@ -758,6 +791,17 @@ private fun SeriesGrid(
                                 contentPadding = PaddingValues(fx(84), VodFit.RING.mpx, fx(64), ListFoot),
                                 modifier = Modifier.fillMaxWidth().weight(1f),
                             ) {
+                                pickRows(
+                                    PickShelf(pickRows, vm.pickPlace) { s ->
+                                        val poster = picks.posterOf(s.id, s.posterUrl)
+                                        PickCard(s.id, s.name, poster, s.rating, seriesProgress[s.id])
+                                    },
+                                    PickFrame(posterW, posterH, fx(84), fx(64)), allTitle,
+                                    keys = PickKeys(
+                                        onOpen = { onOpenAt(-1); vm.openSeries(it) }, onFocus = vm::onSeriesFocused,
+                                        onMenu = { openMenu(it, -1) }, onLeft = { categoriesOpen = true; true },
+                                    ),
+                                )
                                 items(count = series.itemCount, key = series.rowKey { it.id }, contentType = series.rowType("series")) { index ->
                                     val show = series.rowAt(index) ?: return@items
                                     StagePoster(

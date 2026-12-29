@@ -54,7 +54,10 @@ internal fun rememberVodFolders(
     if (!on || !shown) return null
     val covers by vm.folderCovers.collectAsStateWithLifecycle()
     val current by vm.selectedKey.collectAsStateWithLifecycle()
-    return FolderPage(folderTiles(entries), covers, current) { key ->
+    val picks by vm.picks.collectAsStateWithLifecycle()
+    // A folder whose films bring no picture takes the poster of a film TMDB knows in it.
+    val pictures = remember(covers, picks.folders) { picks.folders + covers }
+    return FolderPage(folderTiles(entries), pictures, current) { key ->
         fromFolder.value = true
         vm.openFolder(key)
     }

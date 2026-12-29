@@ -194,7 +194,12 @@ fun MoviesScreen(
     if (lockedKey == null) {
         val folders = rememberVodFolders(vm, contentFocus, fromFolder)
         if (folders != null) {
-            VodFolders(folders, contentFocus, onChildFocused, restoreFocus, onRestored, onEntryHook, modifier)
+            folderPicks(vm, onFullscreen, restoreFocus) { shelf, onFilm ->
+                VodFolders(
+                    folders, contentFocus, onChildFocused, restoreFocus, onRestored, onEntryHook, modifier,
+                    shelf, onFilm,
+                )
+            }
             return
         }
     }
@@ -296,10 +301,19 @@ fun MoviesScreen(
     LaunchedEffect(selectedKey, rememberMovies) {
         if (!rememberMovies) { runCatching { gridState.scrollToItem(0) }; runCatching { listState.scrollToItem(0) } }
     }
+    // With the groups as folders the rows stand over those ([VodFolders]).
+    val m3uOnly by vm.m3uOnly.collectAsStateWithLifecycle()
+    val onFolders = m3uOnly && railItems.count { it.key is LiveKey.Folder } > 1
     // The List view scrolls a LazyListState, the grids (Cinematic and Separate) a LazyGridState.
     val usesList = viewMode == SettingsRepository.VodViewMode.LIST
+    // Rows of the playlist's own titles stand over all of them, in the grid itself: its places are [lead] further on.
+    val picks by vm.picks.collectAsStateWithLifecycle()
+    val picksFit = cinematic && selectedKey == LiveKey.All && searchQuery.isBlank() && !onFolders
+    val pickRows = if (picksFit) picks.rows else emptyList()
+    val shelf = rememberFilmShelf(vm, pickRows)
+    val lead by androidx.compose.runtime.rememberUpdatedState(leadOf(pickRows))
     suspend fun scrollToIndex(i: Int) {
-        runCatching { if (usesList) effectiveListState.scrollToItem(i) else effectiveGridState.scrollToItem(i) }
+        runCatching { if (usesList) effectiveListState.scrollToItem(i) else effectiveGridState.scrollToItem(i + lead) }
     }
     val stepper = remember { VodStepper(scope) { effectiveListState } }
     val playlistMarks by vm.playlistMarks.collectAsStateWithLifecycle()
@@ -321,9 +335,9 @@ fun MoviesScreen(
     LaunchedEffect(effectiveGridState, effectiveListState, viewMode, movies) {
         val grid = !usesList
         snapshotFlow {
-            val info = if (grid) effectiveGridState.layoutInfo.visibleItemsInfo.map { it.index }
+            val info = if (grid) effectiveGridState.layoutInfo.visibleItemsInfo.map { it.index - lead }
             else effectiveListState.layoutInfo.visibleItemsInfo.map { it.index }
-            info.filter { it < movies.itemCount }
+            info.filter { it in 0 until movies.itemCount }
                 .mapNotNull { movies.peek(it) }
                 .filter { it.posterUrl.isNullOrBlank() }
         }.distinctUntilChanged().collect { vm.onPosterlessVisible(it) }
@@ -331,6 +345,13 @@ fun MoviesScreen(
     // Returning from the player: scroll to and focus the movie you just played (waits for the grid to load).
     LaunchedEffect(restoreFocus, movies.itemCount) {
         if (!restoreFocus || movies.itemCount == 0) return@LaunchedEffect
+        if (pickRows.isNotEmpty() && vm.pickPlace.last) {
+            effectiveGridState.scrollToItem(vm.pickPlace.rowIndex())
+            delay(60)
+            vm.pickPlace.land()
+            onRestored()
+            return@LaunchedEffect
+        }
         val sel = selectedMovie
         val idx = if (sel != null) movies.itemSnapshotList.indexOfFirst { it?.id == sel.id } else -1
         if (idx >= 0) {
@@ -376,6 +397,7 @@ fun MoviesScreen(
     //     category is now empty do we let focus leave (there's nothing here to land on).
     suspend fun backToContextTitle() {
         val targetId = contextMovieId
+        if (targetId != null && vm.pickPlace.land()) { contextMovieIndex = -1; return }
         if (targetId == null) { contextMovieIndex = -1; return }
         val idx = movies.itemSnapshotList.indexOfFirst { it?.id == targetId }
         if (idx >= 0) {
@@ -434,17 +456,24 @@ fun MoviesScreen(
         backToContextTitle()
     }
 
+    showPicksWhenFree(pickRows, effectiveGridState, vm.pickPlace) { !gridPaneFocused }
+
     // The title the cursor was on: after a long-press it carries contextFocus instead of selFocus
     // (gridFocusTarget prefers it), so both are tried before the first title (fix playbook 6).
     fun focusCurrentTitle(): Boolean =
-        runCatching { selFocus.requestFocus() }.getOrDefault(false) ||
+        vm.pickPlace.land() ||
+            runCatching { selFocus.requestFocus() }.getOrDefault(false) ||
             runCatching { contextFocus.requestFocus() }.getOrDefault(false) ||
             runCatching { firstItemFocus.requestFocus() }.getOrDefault(false)
     // From the categories to the titles: the remembered movie, else the first; the search field when empty.
     fun focusTitles() {
         val targetId = if (rememberMovies) perCategoryMovieIds[selectedKey] ?: selectedMovie?.id else selectedMovie?.id
         scope.launch {
-            if (movies.itemCount > 0) {
+            if (pickRows.isNotEmpty() && vm.pickPlace.last) {
+                effectiveGridState.scrollToItem(vm.pickPlace.rowIndex())
+                withFrameNanos { }
+                vm.pickPlace.land()
+            } else if (movies.itemCount > 0) {
                 val rows = movies.itemSnapshotList
                 val targetIdx = targetId?.let { id -> rows.indexOfFirst { it?.id == id }.takeIf { it >= 0 } } ?: 0
                 scrollToIndex(targetIdx)
@@ -552,6 +581,7 @@ fun MoviesScreen(
     )
     val openMenu: (MovieEntity, Int) -> Unit = { movie, index -> contextMovie = movie; contextMovieId = movie.id; contextMovieIndex = index }
     val onMovieFocus: (MovieEntity) -> Unit = { movie ->
+        vm.pickPlace.last = false
         vm.onMovieFocused(movie)
         if (rememberMovies) perCategoryMovieIds[selectedKey] = movie.id
     }
@@ -564,7 +594,7 @@ fun MoviesScreen(
         val idx = if (sel != null) movies.itemSnapshotList.indexOfFirst { it?.id == sel.id } else -1
         if (idx >= 0) idx
         else if (usesList) effectiveListState.firstVisibleItemIndex
-        else effectiveGridState.firstVisibleItemIndex
+        else (effectiveGridState.firstVisibleItemIndex - lead).coerceAtLeast(0)
     }
     // The toolbar and the titles: one focus group, entered on a title, never the search field.
     val paneModifier = Modifier
@@ -587,7 +617,8 @@ fun MoviesScreen(
                     val from = cursorRow()
                     scope.launch {
                         val item = movies.peekRow(idx)
-                        if (usesList) effectiveListState.pageTo(from, idx) else effectiveGridState.pageTo(from, idx)
+                        if (usesList) effectiveListState.pageTo(from, idx)
+                        else if (lead > 0) scrollToIndex(idx) else effectiveGridState.pageTo(from, idx)
                         withFrameNanos { }
                         if (item != null) {
                             // The remembered title is the focus target, so it must move with the jump.
@@ -603,7 +634,7 @@ fun MoviesScreen(
         )
         .focusProperties {
             onEnter = {
-                val landed = (targetMovieId.value != null && focusCurrentTitle()) ||
+                val landed = vm.pickPlace.land() || (targetMovieId.value != null && focusCurrentTitle()) ||
                     runCatching { firstItemFocus.requestFocus() }.getOrDefault(false)
                 // Landed on a title: stop the default entry, which would go on to the search field.
                 if (landed) cancelFocusChange()
@@ -633,6 +664,7 @@ fun MoviesScreen(
             true
         } else false
     }
+    val allTitle = stringResource(R.string.content_category_all_movies)
     val emptyText = if (searchQuery.isNotBlank()) stringResource(R.string.content_no_movies_found, searchQuery.trim()) else stringResource(R.string.content_no_movies_here)
     // Nothing at all to list: where films and series come from, said once under the empty line.
     val libraryHint = if (searchQuery.isBlank()) stringResource(R.string.content_vod_no_library_hint) else null
@@ -716,6 +748,14 @@ fun MoviesScreen(
                                 contentPadding = PaddingValues(fx(84), VodFit.RING.mpx, fx(64), ListFoot),
                                 modifier = Modifier.fillMaxWidth().weight(1f),
                             ) {
+                                pickRows(
+                                    shelf, PickFrame(posterW, posterH, fx(84), fx(64)), allTitle,
+                                    keys = PickKeys(
+                                        onOpen = { page = it }, onFocus = vm::onMovieFocused,
+                                        onMenu = { openMenu(it, -1) },
+                                        onLeft = { categoriesOpen = true; true },
+                                    ),
+                                )
                                 items(count = movies.itemCount, key = movies.rowKey { it.id }, contentType = movies.rowType("movie")) { index ->
                                     val movie = movies.rowAt(index) ?: return@items
                                     val prog = movieProgress[movie.id]

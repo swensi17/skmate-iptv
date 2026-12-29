@@ -13,6 +13,7 @@ import tv.own.owntv.core.database.entity.ContentHashProjection
 import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.SeasonEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
+import tv.own.owntv.core.picks.PickSource
 
 /** Series browsing plus the Show → Season → Episode hierarchy. */
 @Dao
@@ -38,7 +39,6 @@ interface SeriesDao {
         upsertSeriesReturnIdsNormalized(series.map(SeriesEntity::withProviderCatalogMetadata))
 
     /** Like [upsertSeasons] but returns the row ids — the M3U series import needs them for episodes. */
-import tv.own.owntv.core.picks.PickSource
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertSeasonsReturnIds(seasons: List<SeasonEntity>): List<Long>
 

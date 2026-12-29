@@ -76,7 +76,11 @@ import tv.own.owntv.core.customize.restoreCategoryToDefault
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.live.beside
 import tv.own.owntv.core.repository.activeProfileSources
+import tv.own.owntv.core.picks.PickHides
+import tv.own.owntv.core.picks.PickScope
+import tv.own.owntv.core.picks.Picks
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.features.movies.PickPlace
 import tv.own.owntv.player.MediaMeta
 import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.player.PlaylistItem
@@ -87,6 +91,7 @@ import tv.own.owntv.core.live.parseLiveKey
 import tv.own.owntv.core.live.serialize
 import tv.own.owntv.core.metadata.MetadataImages
 
+@Suppress("LongParameterList")
 class SeriesViewModel(
     private val seriesDao: SeriesDao,
     /** Lets the browse screen tell core's drain which category to fill first. */
@@ -110,6 +115,7 @@ class SeriesViewModel(
     private val externalPlayerLauncher: tv.own.owntv.core.player.ExternalPlayerLauncher,
     private val streamUrlResolver: tv.own.owntv.core.stalker.StreamUrlResolver,
     private val subtitleController: tv.own.owntv.core.subtitles.SubtitleController,
+    private val filmPicks: tv.own.owntv.core.picks.SeriesPicks,
 ) : ViewModel() {
 
     /** The categories' search text, held here so it survives the player (see LiveViewModel). */
@@ -248,6 +254,18 @@ class SeriesViewModel(
     private data class CustState(val cust: SectionCustomizations, val hiddenCats: Set<Long>)
     private val custResolved: StateFlow<CustState> = combine(custom, hiddenCategoryIds) { c, h -> CustState(c, h) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CustState(SectionCustomizations(), emptySet()))
+
+    /** Rows of the playlist's own titles above the rest; empty until they are made, off the main thread. */
+    val picks: StateFlow<Picks<SeriesEntity>> = filmPicks
+        .rows(
+            combine(ctx, custResolved) { c, cs ->
+                PickScope(c.sourceIds, cs.hiddenCats, PickHides(cs.cust.hiddenItems.keys, cs.cust.itemNames))
+            },
+        )
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Picks())
+
+    /** Where the cursor stands in them. */
+    internal val pickPlace = PickPlace()
 
     /** List ordering for this section (Provider order vs A–Z), persisted in DataStore. */
     val sortMode: StateFlow<SettingsRepository.SortMode> = settings.sortSeries
