@@ -1854,7 +1854,6 @@
     <string name="versions_restore">5. Minden visszaállítása</string>
     <string name="versions_restore_desc">Az első képernyőn válaszd a mentést, majd a Download mappában ezt: <xliff:g id="file">%1$s</xliff:g>. Engedélyezd a fájlok elérését, ha kéri. Az újabb beállítások kimaradnak.</string>
     <string name="versions_storage_failed">Nem sikerült írni a Download mappába.</string>
-    <string name="live_screen_title">Az Ön csatornái</string>
     <string name="content_preview_pick_channel">Válasszon csatornát, és itt megjelenik</string>
     <string name="content_no_guide">Ehhez a csatornához nincs műsorújság</string>
     <string name="content_no_guide_short">Nincs műsorújság</string>

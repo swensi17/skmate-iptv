@@ -1854,7 +1854,6 @@
     <string name="versions_restore">5. Få alt tilbage</string>
     <string name="versions_restore_desc">Vælg en sikkerhedskopi på den første skærm og derefter <xliff:g id="file">%1$s</xliff:g> i mappen Download. Tillad adgang til filer, hvis du bliver spurgt. Nyere indstillinger springes over.</string>
     <string name="versions_storage_failed">Kunne ikke skrive til mappen Download.</string>
-    <string name="live_screen_title">Dine kanaler</string>
     <string name="content_preview_pick_channel">Vælg en kanal for at se den her</string>
     <string name="content_no_guide">Ingen tv-guide til denne kanal</string>
     <string name="content_no_guide_short">Ingen tv-guide</string>

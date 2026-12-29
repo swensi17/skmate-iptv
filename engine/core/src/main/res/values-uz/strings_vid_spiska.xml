@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_look_title">Kanallar roʻyxati koʻrinishi</string>
+    <string name="live_look_rows">Ekrandagi kanallar</string>
+    <string name="live_look_rows_auto">Avto</string>
+    <string name="live_look_window">Oldindan koʻrish oynasi</string>
+    <string name="live_look_window_normal">Oddiy</string>
+    <string name="live_look_window_large">Katta</string>
+    <string name="live_look_window_huge">Juda katta</string>
+</resources>

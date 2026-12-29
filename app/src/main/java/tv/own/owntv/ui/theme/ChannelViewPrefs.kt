@@ -48,7 +48,12 @@ object ChannelViewPrefs {
     }
 
     fun nextRows() {
-        rows = rowChoices[(rowChoices.indexOf(rows) + 1) % rowChoices.size]
+        chooseRows(rowChoices[(rowChoices.indexOf(rows) + 1) % rowChoices.size])
+    }
+
+    /** [count] is one of [rowChoices]. */
+    fun chooseRows(count: Int) {
+        rows = count
         prefs?.edit()?.putInt(KEY_ROWS, rows)?.apply()
     }
 

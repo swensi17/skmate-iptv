@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_look_title">Ansicht der Senderliste</string>
+    <string name="live_look_rows">Sender auf dem Bildschirm</string>
+    <string name="live_look_rows_auto">Auto</string>
+    <string name="live_look_window">Vorschaufenster</string>
+    <string name="live_look_window_normal">Normal</string>
+    <string name="live_look_window_large">Groß</string>
+    <string name="live_look_window_huge">Sehr groß</string>
+</resources>

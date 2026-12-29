@@ -551,7 +551,6 @@
     <string name="sports_broadcasts_find_first">Телебағдарламадан осы матч бар арналарды көру үшін Арналарды табу батырмасын басыңыз.</string>
     <string name="sports_broadcasts_none">Дерек жоқ</string>
     <string name="sports_move_instructions">▲/▼ таңдау · OK алу не қою · Соңында Сақтау</string>
-    <string name="live_screen_title">Арналарыңыз</string>
     <string name="live_sort_title">Арналарды сұрыптау</string>
     <string name="live_sort_alpha_desc">Я–А</string>
     <string name="live_sort_alpha_desc_hint">Я-дан А-ға</string>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_look_title">Вид списка каналов</string>
+    <string name="live_look_rows">Каналов на экране</string>
+    <string name="live_look_rows_auto">Авто</string>
+    <string name="live_look_window">Окно предпросмотра</string>
+    <string name="live_look_window_normal">Обычное</string>
+    <string name="live_look_window_large">Большое</string>
+    <string name="live_look_window_huge">Очень большое</string>
+</resources>

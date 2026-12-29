@@ -1816,7 +1816,6 @@
     <string name="versions_restore">5. 恢复一切</string>
     <string name="versions_restore_desc">在第一个界面选择备份，然后选 Download 文件夹中的 <xliff:g id="file">%1$s</xliff:g>。如有提示，请允许访问文件。旧版本没有的设置会被跳过。</string>
     <string name="versions_storage_failed">无法写入 Download 文件夹。</string>
-    <string name="live_screen_title">您的频道</string>
     <string name="content_preview_pick_channel">选择一个频道即可在此预览</string>
     <string name="content_no_guide">此频道没有节目表</string>
     <string name="content_no_guide_short">没有节目表</string>

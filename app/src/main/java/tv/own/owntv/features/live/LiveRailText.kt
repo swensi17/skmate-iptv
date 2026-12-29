@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.live.ProviderTags
 
 /** Built-in rail labels are presentation text; category names remain provider/profile data. */
 @Composable
@@ -15,4 +16,11 @@ fun LiveRailItem.displayLabel(@StringRes allLabelRes: Int = R.string.content_cat
     LiveKey.All -> stringResource(allLabelRes)
     is LiveKey.Folder -> stringResource(allLabelRes)
     is LiveKey.Custom -> stringResource(allLabelRes)
+}
+
+/** The name over the list of this category: a group of the playlist without its tags. */
+@Composable
+internal fun LiveRailItem.headerLabel(): String {
+    val label = displayLabel()
+    return if (key is LiveKey.Folder || key is LiveKey.Custom) ProviderTags.parse(label).name else label
 }

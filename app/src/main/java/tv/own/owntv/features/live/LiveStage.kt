@@ -133,12 +133,15 @@ import tv.own.owntv.ui.theme.stageText
 
 private val Tabular = "tnum"
 
-/** "Live TV" 46/800, then the crumb: "‹ **Sky Cinema** · 9 channels" (no ‹ when the column is on screen). */
+/** The open category 46/800, as over the list in the player, then its channels (no ‹ when the column is on screen). */
 @Composable
 internal fun LiveHeader(category: String, count: Int, showChevron: Boolean, modifier: Modifier = Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(22.mpx), verticalAlignment = Alignment.Bottom) {
-        Text(stringResource(R.string.live_screen_title), style = stageText(46, 800, (-1).mpxSp), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        // TV-box look: just the title; the group shows in the categories, no ‹ group · count line.
+        Text(
+            category, Modifier.weight(1f, fill = false), style = stageText(46, 800, (-1).mpxSp),
+            color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+        // TV-box look: just the title, no ‹ · count line.
         if (!tv.own.owntv.features.shell.TvBoxNav) Row(
             Modifier.padding(bottom = 3.mpx),
             horizontalArrangement = Arrangement.spacedBy(12.mpx),
@@ -146,11 +149,7 @@ internal fun LiveHeader(category: String, count: Int, showChevron: Boolean, modi
         ) {
             if (showChevron) OwnTVIcon(OwnTVIcon.CHEVRON_LEFT, StageColors.Muted, Modifier.size(20.mpx))
             Text(
-                category, style = stageText(20, 700), color = stageAccent.accent,
-                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
-            )
-            Text(
-                "· " + pluralStringResource(R.plurals.content_live_channel_count, count, count),
+                pluralStringResource(R.plurals.content_live_channel_count, count, count),
                 style = stageText(20, 500), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
@@ -296,7 +295,8 @@ internal fun LiveStageRow(
                 )
                 // The channel on air shows only its playing mark: a heart beside it says nothing new.
                 if (isFavorite && !(playing && tvBox)) {
-                    OwnTVIcon(OwnTVIcon.FAVORITE, stageAccent.accent, Modifier.size(textIcon(22.mpx)), filled = true)
+                    val ink = if (focused) StageColors.FxText else StageColors.Text
+                    OwnTVIcon(OwnTVIcon.FAVORITE, ink, Modifier.size(textIcon(22.mpx)), filled = true)
                 }
                 // Room for the playlist's name in the corner below: the lines stop short of it.
                 if (!tvBox && mark != null) Spacer(Modifier.width(PLAYLIST_NAME_WIDTH.mpx))

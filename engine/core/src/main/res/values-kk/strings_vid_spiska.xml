@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_look_title">Арналар тізімінің түрі</string>
+    <string name="live_look_rows">Экрандағы арна саны</string>
+    <string name="live_look_rows_auto">Авто</string>
+    <string name="live_look_window">Алдын ала көру терезесі</string>
+    <string name="live_look_window_normal">Қалыпты</string>
+    <string name="live_look_window_large">Үлкен</string>
+    <string name="live_look_window_huge">Өте үлкен</string>
+</resources>

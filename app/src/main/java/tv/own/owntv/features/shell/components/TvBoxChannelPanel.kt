@@ -228,6 +228,7 @@ fun TvBoxChannelPanel(
     val cyclic by remember { tv.own.owntv.features.settings.cyclicScrollFlow() }.collectAsStateWithLifecycle(false)
     var wrapTick by remember { mutableStateOf(0) }
     val rowAction = LocalChannelRowAction.current
+    val look = LocalPanelLook.current
     // Where a page key puts the list; -1 = the usual place above the row (the list's other end).
     val pagedTop = remember { intArrayOf(-1) }
     LaunchedEffect(wrapTick) {
@@ -245,13 +246,13 @@ fun TvBoxChannelPanel(
         if (active && !menuOpen[0] && channels.any { it.id == currentId }) focusedId = currentId
         if (active) menuOpen[0] = false
     }
-    LaunchedEffect(channels, active) {
+    LaunchedEffect(channels, active, tv.own.owntv.ui.theme.ChannelViewPrefs.rows) {
         // Only scroll when the focused row is off screen: the list re-emits as programmes load.
         // A list that no longer holds the focused channel is another one: its rows on screen say nothing.
         val visible = channels.any { it.id == focusedId } &&
             listState.layoutInfo.visibleItemsInfo.any { it.index == focusedIndex }
         if (!visible) runCatching { listState.scrollToItem((focusedIndex - 3).coerceAtLeast(0)) }
-        if (!active) return@LaunchedEffect
+        if (!active || look?.isHere == true) return@LaunchedEffect
         delay(16)
         runCatching { firstFocus.requestFocus() }
     }
@@ -293,7 +294,7 @@ fun TvBoxChannelPanel(
     // as the categories (see rememberDwellCountdown), only a shorter quiet moment.
     val countdown = tv.own.owntv.ui.components.rememberDwellCountdown(
         focusKey = focused?.id,
-        armed = active && focused != null && focused.id != currentId && onPreview != null,
+        armed = active && look?.isHere != true && focused != null && focused.id != currentId && onPreview != null,
         paused = false,
         quietMs = tv.own.owntv.ui.components.DwellTiming.ChannelQuietMs,
         stepMs = tv.own.owntv.ui.components.DwellTiming.StepMs,
@@ -465,16 +466,20 @@ fun TvBoxChannelPanel(
                         else if (e.towardsMenu) {
                             if (onOpenCategories != null) onOpenCategories() else onDismiss()
                             true
+                        } else if (look?.isFocused == true) {
+                            look.take(e) { runCatching { firstFocus.requestFocus() } }
                         } else if (e.type == KeyEventType.KeyDown && (
                                 (e.key == Key.DirectionDown && focusedRow.value >= channels.lastIndex) ||
                                     (e.key == Key.DirectionUp && focusedRow.value <= 0)
                                 )
                         ) {
                             // The list's ends are walls: never out of it into the programme or the picture.
-                            // Looping lists: one press goes to the far end, a held key stops here.
+                            // Looping lists: one press goes to the far end. Else, and with ▲ held, the button is above.
                             if (cyclic && channels.size > 1 && e.nativeKeyEvent.repeatCount == 0) {
                                 focusedId = channels[if (e.key == Key.DirectionDown) 0 else channels.lastIndex].id
                                 wrapTick++
+                            } else if (e.key == Key.DirectionUp) {
+                                runCatching { look?.button?.requestFocus() }
                             }
                             true
                         } else if (e.awayFromMenu) {
@@ -485,13 +490,14 @@ fun TvBoxChannelPanel(
                     }
                     .padding(top = 36.mpx),
             ) {
-                Text(title, style = stageText(24, 700), color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 28.mpx))
+                panelTitle(title, look?.takeUnless { threeColumns && inSide })
                 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
                 androidx.compose.foundation.layout.BoxWithConstraints(
                     Modifier.fillMaxWidth().weight(1f).padding(top = 14.mpx),
                 ) {
                 // The number of channels on screen is one setting for this list and the channels screen.
-                val chosen = chosenRowHeight(maxHeight, CHANNEL_ROW_GAP.mpx).takeUnless { threeColumns && inSide }
+                val chosen = chosenRowHeight(maxHeight, CHANNEL_ROW_GAP.mpx, overPlayer = true)
+                    .takeUnless { threeColumns && inSide }
                 val lineHeight = chosen ?: tv.own.owntv.features.live.usualRowHeight(maxHeight, CHANNEL_ROW_GAP.mpx)
                 val follow = tv.own.owntv.features.live.edgeScrollSpec
                 androidx.compose.runtime.CompositionLocalProvider(

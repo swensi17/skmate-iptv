@@ -2050,7 +2050,7 @@
     <string name="settings_part_live_list">Тізімдегі арналар</string>
     <string name="settings_part_guide_look">Бағдарлама түрі</string>
     <string name="settings_player_panel_dwell">Тізімде арнаны автоауыстыру</string>
-    <string name="settings_player_panel_dwell_description">Плеер үстіндегі тізімде арна 3-2-1 санақтан кейін, Арналарыңыз экранында бірден оң жақ терезеде қосылады. Өшірулі: парақтағанда ештеңе ауыспайды, Арналарыңыз экранында бірінші OK арнаны оң жақ терезеде қосады, екіншісі толық экранға ашады.</string>
+    <string name="settings_player_panel_dwell_description">Курсор астындағы арна өзі қосылады: плеер үстінде 3-2-1 санақтан кейін, басты экранда бірден. Өшірулі: тек OK арқылы</string>
     <string name="settings_festive">Жаңа жылдық безендіру</string>
     <string name="settings_festive_description">25 қарашадан 14 қаңтарға дейін арналар экранындағы қар ұшқындары</string>
     <string name="settings_adult_change_pin">18+ PIN өзгерту</string>

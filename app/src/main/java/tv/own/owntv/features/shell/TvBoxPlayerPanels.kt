@@ -25,10 +25,17 @@ import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.core.settings.RemoteShortcutAction
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.live.LiveViewModel
+import tv.own.owntv.features.live.ListLookMenu
+import tv.own.owntv.features.live.LookStep
 import tv.own.owntv.features.live.displayLabel
+import tv.own.owntv.features.live.headerLabel
+import tv.own.owntv.features.live.rememberListLook
 import tv.own.owntv.features.shell.components.CategoryContextMenu
 import tv.own.owntv.features.shell.components.LocalChannelRowAction
+import tv.own.owntv.features.shell.components.LocalPanelLook
 import tv.own.owntv.features.shell.components.LocalRowPlaylists
+import tv.own.owntv.features.shell.components.PanelLook
+import tv.own.owntv.features.shell.components.TvBoxPanels
 import tv.own.owntv.features.shell.components.TvBoxCategoryColumn
 import tv.own.owntv.features.shell.components.TvBoxChannelPanel
 
@@ -133,6 +140,7 @@ internal fun TvBoxPlayerPanels(
     var startChannel by remember { mutableStateOf<ChannelEntity?>(null) }
     var categoryMenu by remember { mutableStateOf<LiveRailItem?>(null) }
     var channelMenu by remember { mutableStateOf<ChannelEntity?>(null) }
+    val look = remember { PanelLook() }
     if (zapChannels.isNotEmpty()) {
         val playingGuide by liveVm.zapGuide.collectAsStateWithLifecycle()
         val watched by liveVm.watchedArchive.collectAsStateWithLifecycle()
@@ -144,13 +152,15 @@ internal fun TvBoxPlayerPanels(
         CompositionLocalProvider(
             LocalChannelRowAction provides remember(liveVm) { starKey(liveVm) },
             LocalRowPlaylists provides rowPlaylists(liveVm, zapChannels),
+            LocalPanelLook provides look,
         ) {
         TvBoxChannelPanel(
             channels = remember(zapChannels, categoryKey) {
                 tv.own.owntv.ui.theme.NumberingPrefs.placed(zapChannels, categoryKey)
             },
             currentId = previewChannel?.id,
-            title = title,
+            // Named as on the channels screen.
+            title = railItems.firstOrNull { it.key == categoryKey }?.headerLabel() ?: title,
             nowProgrammes = nowProgrammes,
             scheduleFor = liveVm::scheduleFor,
             playingGuide = playingGuide,
@@ -197,6 +207,13 @@ internal fun TvBoxPlayerPanels(
             onPlaying = { channelMenu = null; startChannel = null; onClose() },
             onDone = { channelMenu = null },
         )
+    }
+    if (look.isOpen) {
+        val here = rememberListLook(liveVm, hasWindow = !TvBoxPanels.threeColumns)
+        ListLookMenu(here, LookStep.MAIN) {
+            look.isOpen = false
+            runCatching { look.button.requestFocus() }
+        }
     }
     if (categoriesOpen) {
         TvBoxCategoryColumn(

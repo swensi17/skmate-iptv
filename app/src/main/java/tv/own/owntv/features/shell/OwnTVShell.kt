@@ -73,7 +73,6 @@ import tv.own.owntv.core.launcher.LauncherIntegrationRepository
 import tv.own.owntv.core.launcher.LauncherLaunch
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.nav.MainSection
-import tv.own.owntv.core.picks.LibraryTitle
 import tv.own.owntv.core.settings.RemoteShortcutAction
 import tv.own.owntv.core.settings.RemoteShortcutBindings
 import tv.own.owntv.core.settings.SettingsRepository.MiniPlayerStyle
@@ -101,7 +100,6 @@ import tv.own.owntv.features.shell.components.IncompleteRestoreDialog
 import tv.own.owntv.features.shell.components.SettingsScreen
 import tv.own.owntv.features.shell.components.SolidAmbientBackdrop
 import tv.own.owntv.features.title.LocalTitleDoor
-import tv.own.owntv.features.title.rememberTitleDoor
 import tv.own.owntv.features.update.UpdateDialog
 import tv.own.owntv.features.update.UpdateStatusToast
 import tv.own.owntv.player.MiniPlayer
@@ -1417,14 +1415,10 @@ fun OwnTVShell(
                 if (full) dockPlayer() else playerMode = PlayerMode.MINI
             }
         },
-        LocalTitleDoor provides rememberTitleDoor(movieVm.pickScope, seriesVm.pickScope) { title ->
+        LocalTitleDoor provides shellTitleDoor(movieVm, seriesVm) { section ->
             if (playerMode == PlayerMode.FULLSCREEN) exitPlayerNow()
             restoreFocus = true
-            when (title) {
-                is LibraryTitle.Film -> movieVm.showPage(title.film)
-                is LibraryTitle.Show -> seriesVm.openSeries(title.show)
-            }
-            onSelectSection(if (title is LibraryTitle.Film) MainSection.MOVIES else MainSection.SERIES)
+            onSelectSection(section)
         },
         tv.own.owntv.features.shell.components.LocalClockWeather provides (weatherInfo to weatherFahrenheit),
         tv.own.owntv.ui.components.LocalChannelSpinner provides channelSpinner,

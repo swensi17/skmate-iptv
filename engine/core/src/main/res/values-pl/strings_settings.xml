@@ -1933,7 +1933,6 @@
     <string name="versions_restore">5. Przywróć wszystko</string>
     <string name="versions_restore_desc">Na pierwszym ekranie wybierz kopię, a potem <xliff:g id="file">%1$s</xliff:g> w folderze Download. Zezwól na dostęp do plików, jeśli pojawi się pytanie. Nowsze ustawienia są pomijane.</string>
     <string name="versions_storage_failed">Nie udało się zapisać w folderze Download.</string>
-    <string name="live_screen_title">Twoje kanały</string>
     <string name="content_preview_pick_channel">Wybierz kanał, aby obejrzeć go tutaj</string>
     <string name="content_no_guide">Brak programu TV dla tego kanału</string>
     <string name="content_no_guide_short">Brak programu TV</string>

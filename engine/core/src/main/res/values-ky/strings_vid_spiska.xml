@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_look_title">Тизменин көрүнүшү</string>
+    <string name="live_look_rows">Экрандагы каналдар</string>
+    <string name="live_look_rows_auto">Авто</string>
+    <string name="live_look_window">Алдын ала көрүү терезеси</string>
+    <string name="live_look_window_normal">Кадимки</string>
+    <string name="live_look_window_large">Чоң</string>
+    <string name="live_look_window_huge">Өтө чоң</string>
+</resources>

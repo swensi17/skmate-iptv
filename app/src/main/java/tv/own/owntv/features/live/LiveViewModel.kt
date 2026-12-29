@@ -1756,6 +1756,38 @@ class LiveViewModel(
         loadWindowAround = ::buildZapList,
         categoryName = { id -> categoryDao.getById(id)?.name },
     )
+    init {
+        // Put in another order, the player's list and CH± follow the channels screen at once.
+        viewModelScope.launch { sortMode.drop(1).collect { zapList.reorder(::channelsUnder) } }
+    }
+
+    /** How large the window beside the channels is, on the channels screen and over the player. */
+    internal val previewSize: StateFlow<PreviewSize> = combine(
+        settings.panelWidthEnabled(tv.own.owntv.core.settings.PanelSection.LIVE), settings.liveStageWidths,
+    ) { on, widths -> PreviewSize.of(widths.takeIf { on }) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PreviewSize.NORMAL)
+
+    internal fun setPreviewSize(size: PreviewSize) {
+        viewModelScope.launch {
+            val saved = settings.liveStageWidths.first()
+            settings.setLiveStageWidths(enabled = true, size.into(saved))
+        }
+    }
+
+    /**
+     * The channels of [key] in the order chosen for the channels screen, by its own query; null in the playlist's order,
+     * which every list below reads by itself, and for the recently watched, which keep theirs.
+     */
+    private suspend fun inChosenOrder(key: LiveKey): List<ChannelEntity>? {
+        val sort = sortMode.value.forLive()
+        val hasOwnOrder = sort == SettingsRepository.SortMode.PLAYLIST || key == LiveKey.History
+        if (hasOwnOrder || ctx.value.profileId < 0) return null
+        val whole = PagingSource.LoadParams.Refresh<Int>(null, ZAP_LIST_LIMIT, placeholdersEnabled = false)
+        val page = pagingSource(key, ctx.value, "", sort).load(whole) as? PagingSource.LoadResult.Page
+        val cs = settledRules()
+        return page?.data?.listed(cs.cust) { isListed(it, cs, key) }
+    }
+
     val canZap: StateFlow<Boolean> = zapList.canZap
     val zapChannels: StateFlow<List<ChannelEntity>> = zapList.channels
     val zapListTitle: StateFlow<String?> = zapList.title
@@ -1804,6 +1836,7 @@ class LiveViewModel(
     private suspend fun channelsInRail(key: LiveKey): List<ChannelEntity> {
         val c = ctx.value
         if (c.profileId < 0) return emptyList()
+        inChosenOrder(key)?.let { return it }
         if (key == LiveKey.History) {
             return historyChannels(HistoryLimit.rows(historyLimit.value, ZAP_LIST_LIMIT)).map { it.channel }
         }
@@ -1832,7 +1865,10 @@ class LiveViewModel(
     }
 
     /** One custom category in its rail order, with the hide/rename treatment the Live list gives it. */
-    private suspend fun channelsInCustom(key: LiveKey.Custom): List<ChannelEntity> {
+    private suspend fun channelsInCustom(key: LiveKey.Custom): List<ChannelEntity> =
+        inChosenOrder(key) ?: customAsKept(key)
+
+    private suspend fun customAsKept(key: LiveKey.Custom): List<ChannelEntity> {
         val c = ctx.value
         if (c.profileId < 0) return emptyList()
         val cs = settledRules()
@@ -1842,7 +1878,10 @@ class LiveViewModel(
     }
 
     /** One provider category, in its manual order — the in-player category browser's pick. */
-    private suspend fun channelsInCategory(categoryId: Long): List<ChannelEntity> {
+    private suspend fun channelsInCategory(categoryId: Long): List<ChannelEntity> =
+        inChosenOrder(LiveKey.Folder(categoryId)) ?: categoryAsKept(categoryId)
+
+    private suspend fun categoryAsKept(categoryId: Long): List<ChannelEntity> {
         val pid = currentProfileId() ?: return emptyList()
         val ctxKey = folderContextKeys.value[categoryId] ?: ""
         // A folder merging same-named folders of several playlists zaps through all of them.
@@ -1863,11 +1902,17 @@ class LiveViewModel(
         }
     }
 
+    /** The channels of [channel]'s own folder in the chosen order; null where that list does not hold it. */
+    private suspend fun inOrderAround(channel: ChannelEntity): List<ChannelEntity>? =
+        inChosenOrder(channel.categoryId?.let { LiveKey.Folder(it) } ?: LiveKey.All)
+            ?.takeIf { all -> all.any { it.id == channel.id } }
+
     /** [channel]'s own provider category, with the same hide/rename treatment the browsing lists get,
      *  so the in-player overlay matches what the user sees everywhere else. */
     private suspend fun channelsAroundChannel(channel: ChannelEntity): List<ChannelEntity> {
         val catId = channel.categoryId
         val pid = currentProfileId()
+        inOrderAround(channel)?.let { return it }
         val raw = withContext(Dispatchers.IO) {
             if (catId != null && pid != null) {
                 channelDao.snapshotByCategoryManual(catId, pid, folderContextKeys.value[catId] ?: "", ZAP_LIST_LIMIT)
@@ -2439,6 +2484,7 @@ class LiveViewModel(
      *  hidden-channel/category filtering and custom names applied. Pure builder: it mutates nothing,
      *  so [LiveZapList] can discard a stale or cancelled result. */
     private suspend fun buildZapList(channel: ChannelEntity): List<ChannelEntity> = withContext(Dispatchers.IO) {
+        inOrderAround(channel)?.let { return@withContext it }
         val (cust, hiddenCats) = settledRules()
         val half = ZAP_WINDOW_HALF
         val afterRaw: List<ChannelEntity>

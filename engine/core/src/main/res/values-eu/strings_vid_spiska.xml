@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_look_title">Kanal-zerrendaren ikuspegia</string>
+    <string name="live_look_rows">Kanalak pantailan</string>
+    <string name="live_look_rows_auto">Automatikoa</string>
+    <string name="live_look_window">Aurrebista-leihoa</string>
+    <string name="live_look_window_normal">Normala</string>
+    <string name="live_look_window_large">Handia</string>
+    <string name="live_look_window_huge">Oso handia</string>
+</resources>

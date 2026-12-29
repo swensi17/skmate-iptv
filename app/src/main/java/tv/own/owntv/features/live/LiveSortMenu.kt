@@ -20,7 +20,7 @@ import tv.own.owntv.ui.stage.StageMenuItem
 import tv.own.owntv.ui.stage.StageTool
 import tv.own.owntv.ui.theme.mpx
 
-private fun liveSortName(mode: SortMode): Int = when (mode) {
+internal fun liveSortName(mode: SortMode): Int = when (mode) {
     SortMode.ALPHA -> R.string.settings_sort_alpha
     SortMode.ALPHA_DESC -> R.string.live_sort_alpha_desc
     SortMode.NUMBER -> R.string.live_sort_number
@@ -85,6 +85,8 @@ internal fun LiveMoreMenu(
     onAdult: () -> Unit = {},
     /** "Recently watched": how many to show, and emptying it. */
     onHistory: () -> Unit,
+    look: ListLook,
+    onLook: (LookStep) -> Unit,
 ) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
@@ -109,6 +111,7 @@ internal fun LiveMoreMenu(
             value = stringResource(R.string.live_recent_hint),
             onClick = { onDismiss(); onHistory() },
         )
+        lookItems(look, Modifier, onLook)
         SmartPick.entries.forEach { pick ->
             StageMenuItem(
                 text = stringResource(R.string.live_pick_now, stringResource(pickName(pick))),

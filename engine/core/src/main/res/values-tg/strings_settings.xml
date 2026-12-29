@@ -2050,7 +2050,7 @@
     <string name="settings_part_live_list">Каналҳо дар рӯйхат</string>
     <string name="settings_part_guide_look">Намуди барнома</string>
     <string name="settings_player_panel_dwell">Ивази худкори канал дар рӯйхат</string>
-    <string name="settings_player_panel_dwell_description">Дар рӯйхати болои плеер канал пас аз ҳисоби 3-2-1 сар мешавад, дар экрани Каналҳои шумо якбора дар равзанаи рост. Хомӯш: ҳангоми варақзанӣ чизе иваз намешавад, дар экрани Каналҳои шумо OK-и аввал каналро дар равзанаи рост сар мекунад, дуюм онро дар тамоми экран мекушояд.</string>
+    <string name="settings_player_panel_dwell_description">Канали зери курсор худ сар мешавад: дар болои плеер пас аз ҳисоби 3-2-1, дар экрани асосӣ якбора. Хомӯш: танҳо бо OK</string>
     <string name="settings_festive">Ороиши солинавӣ</string>
     <string name="settings_festive_description">Барфпораҳо дар экрани каналҳо аз 25 ноябр то 14 январ</string>
     <string name="settings_adult_change_pin">Ивази PIN-и 18+</string>

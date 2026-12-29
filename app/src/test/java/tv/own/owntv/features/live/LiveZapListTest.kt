@@ -366,4 +366,17 @@ class LiveZapListTest {
         h.releaseWindow = false
         h.stop()
     }
+
+    @Test
+    fun `another order takes the whole list, and keeps a part a part`() {
+        val all = listOf(channel(1), channel(2), channel(3))
+        val other = all.asReversed()
+        assertEquals(listOf(3L, 2L, 1L), inOrderOf(all, other, 2).map { it.id })
+        // What a search found stays what it was, only turned round.
+        assertEquals(listOf(3L, 1L), inOrderOf(listOf(channel(1), channel(3)), other, 1).map { it.id })
+        // Nothing read, or the channel on air is not in it: no channel is lost.
+        assertEquals(all, inOrderOf(all, emptyList(), 2))
+        val without = listOf(channel(3), channel(2), channel(9))
+        assertEquals(listOf(3L, 2L, 1L), inOrderOf(all, without, 1).map { it.id })
+    }
 }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_look_title">Vy för kanallistan</string>
+    <string name="live_look_rows">Kanaler på skärmen</string>
+    <string name="live_look_rows_auto">Auto</string>
+    <string name="live_look_window">Förhandsfönster</string>
+    <string name="live_look_window_normal">Normalt</string>
+    <string name="live_look_window_large">Stort</string>
+    <string name="live_look_window_huge">Extra stort</string>
+</resources>

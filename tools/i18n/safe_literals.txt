@@ -318,6 +318,8 @@
 2	technical	app/src/main/java/tv/own/owntv/features/live/EpgMatchDialog.kt	~
 1	technical	app/src/main/java/tv/own/owntv/features/live/HistoryMenu.kt	$limit
 2	compiler	app/src/main/java/tv/own/owntv/features/live/HistoryMenu.kt	FunctionNaming
+1	technical	app/src/main/java/tv/own/owntv/features/live/ListLookMenu.kt	FunctionNaming
+1	technical	app/src/main/java/tv/own/owntv/features/live/ListLookMenu.kt	LongParameterList
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveChannelPlayer.kt	$name · $percent%
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveChannelPlayer.kt	FunctionNaming
 1	empty	app/src/main/java/tv/own/owntv/features/live/LiveGuideSide.kt	\0
@@ -406,10 +408,10 @@
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	textSkeleton
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	textSkeletonPulse
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	tnum
-2	technical	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	·
+1	technical	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	·
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	· $left
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveTiles.kt	tiles
-8	empty	app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt	\0
+9	technical	app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt	\0
 1	regex	app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt	"$word"*
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt	#$it
 1	log	app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt	LiveEngine
@@ -2244,6 +2246,9 @@
 1	performance	app/src/main/java/tv/own/owntv/ui/components/GuideLoading.kt	guide-loading-alpha
 1	empty	app/src/main/java/tv/own/owntv/ui/components/NumberInputDialog.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVAvatar.kt	\0
+1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	C2 14 6.01943 16.5914 8.96173 18.9109C10 19.7294 11 20.5 12 20.5Z
+1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	C22 4.27416 16.4998 0.825464 12 5.50063C7.50016 0.825464 2 4.27416 2 9.1371
+1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M12 20.5C13 20.5 14 19.7294 15.0383 18.9109C17.9806 16.5914 22 14 22 9.1371
 1	mime	app/src/main/java/tv/own/owntv/ui/components/PicturePicker.kt	image/*
 1	compiler	app/src/main/java/tv/own/owntv/ui/components/PlayingMark.kt	FunctionNaming
 1	url	app/src/main/java/tv/own/owntv/ui/components/ProgrammeArtView.kt	/$LARGE_SIZE/
@@ -2259,13 +2264,13 @@
 1	empty	app/src/main/java/tv/own/owntv/ui/components/StorageBrowser.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/ui/components/TimeWheel.kt	▲
 1	technical	app/src/main/java/tv/own/owntv/ui/components/TimeWheel.kt	▼
-1	log	app/src/main/java/tv/own/owntv/ui/components/TrailerPlayerScreen.kt	TrailerPlayer
-1	uri	app/src/main/java/tv/own/owntv/ui/components/TrailerPlayerScreen.kt	https://www.youtube.com/watch?v=$videoKey
-1	technical	app/src/main/java/tv/own/owntv/ui/components/TrailerPlayerScreen.kt	tnum
-1	log	app/src/main/java/tv/own/owntv/ui/components/TrailerPlayerScreen.kt	trailer error key=${keys[keyIndex]} error=$error
+1	technical	app/src/main/java/tv/own/owntv/ui/components/TrailerHud.kt	LongParameterList
+2	technical	app/src/main/java/tv/own/owntv/ui/components/TrailerHud.kt	tnum
+1	technical	app/src/main/java/tv/own/owntv/ui/components/TrailerHud.kt	◀ ▶
+1	technical	app/src/main/java/tv/own/owntv/ui/components/TrailerPlayerScreen.kt	FunctionNaming
 1	log	app/src/main/java/tv/own/owntv/ui/components/TrailerPlayerScreen.kt	trailerHud
-1	uri	app/src/main/java/tv/own/owntv/ui/components/TrailerPlayerScreen.kt	vnd.youtube:$videoKey
-1	technical	app/src/main/java/tv/own/owntv/ui/components/TrailerPlayerScreen.kt	◀ ▶
+1	technical	app/src/main/java/tv/own/owntv/ui/components/TrailerReel.kt	TrailerPlayer
+1	technical	app/src/main/java/tv/own/owntv/ui/components/TrailerReel.kt	trailer error key=${keys[at]} error=$error
 1	log	app/src/main/java/tv/own/owntv/ui/components/TvImeMetrics.kt	frame=$rect imeBottom=$imeBottom
 1	compiler	app/src/main/java/tv/own/owntv/ui/components/TvNotices.kt	FunctionNaming
 1	technical	app/src/main/java/tv/own/owntv/ui/format/TimeFormat.kt	Hm

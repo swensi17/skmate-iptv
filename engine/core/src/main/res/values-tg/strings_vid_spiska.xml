@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_look_title">Намуди рӯйхати каналҳо</string>
+    <string name="live_look_rows">Каналҳо дар экран</string>
+    <string name="live_look_rows_auto">Худкор</string>
+    <string name="live_look_window">Равзанаи пешнамоиш</string>
+    <string name="live_look_window_normal">Муқаррарӣ</string>
+    <string name="live_look_window_large">Калон</string>
+    <string name="live_look_window_huge">Хеле калон</string>
+</resources>

@@ -199,6 +199,21 @@ class LiveZapList(
         if (list === window && whole.size > window.size) replace(whole)
     }
 
+    /** The lists stand in another order now: [load] reads one by its key. What is in them stays. */
+    fun reorder(load: suspend (LiveKey) -> List<ChannelEntity>) {
+        val before = list
+        val from = _key.value ?: return
+        scope.launch {
+            val now = inOrderOf(before, load(from), playingChannelId()?.let(::placeOf))
+            val under = left
+            val leftNow = under?.key?.let { inOrderOf(under.list, load(it), playingChannelId()?.let(::placeOf)) }
+            if (list === before) replace(now)
+            if (under != null && leftNow != null && left === under) {
+                left = Left(leftNow, under.categoryId, under.title, under.key)
+            }
+        }
+    }
+
     /** Publish a list without touching the context around it — the guarded rebuild's landing point. */
     private fun replace(loaded: List<ChannelEntity>) {
         list = loaded
@@ -354,4 +369,17 @@ class LiveZapList(
     private companion object {
         const val TAG = "LiveZapList"
     }
+}
+
+/**
+ * [before] as its whole category [now] stands. A part of it (what a search found) stays that part; a list cut at its
+ * limit is read anew, unless [playing] fell out of it.
+ */
+internal fun inOrderOf(before: List<ChannelEntity>, now: List<ChannelEntity>, playing: Long?): List<ChannelEntity> {
+    val isPart = before.size < now.size
+    val losesPlaying = before.any { it.id == playing } && now.none { it.id == playing }
+    if (now.isNotEmpty() && !isPart && !losesPlaying) return now
+    val places = HashMap<Long, Int>(now.size)
+    now.forEachIndexed { i, channel -> places[channel.id] = i }
+    return before.sortedBy { places[it.id] ?: Int.MAX_VALUE }
 }

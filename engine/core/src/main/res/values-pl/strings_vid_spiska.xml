@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_look_title">Widok listy kanałów</string>
+    <string name="live_look_rows">Kanały na ekranie</string>
+    <string name="live_look_rows_auto">Auto</string>
+    <string name="live_look_window">Okno podglądu</string>
+    <string name="live_look_window_normal">Normalne</string>
+    <string name="live_look_window_large">Duże</string>
+    <string name="live_look_window_huge">Bardzo duże</string>
+</resources>

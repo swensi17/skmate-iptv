@@ -2010,7 +2010,6 @@
     <string name="versions_restore">5. استعادة كل شيء</string>
     <string name="versions_restore_desc">في الشاشة الأولى اختر نسخة احتياطية ثم <xliff:g id="file">%1$s</xliff:g> في مجلد Download. اسمح بالوصول إلى الملفات إن طُلب ذلك. الإعدادات الأحدث يتم تخطيها.</string>
     <string name="versions_storage_failed">تعذّرت الكتابة في مجلد Download.</string>
-    <string name="live_screen_title">قنواتك</string>
     <string name="content_preview_pick_channel">اختر قناة لمعاينتها هنا</string>
     <string name="content_no_guide">لا يوجد دليل برامج لهذه القناة</string>
     <string name="content_no_guide_short">لا يوجد دليل برامج</string>

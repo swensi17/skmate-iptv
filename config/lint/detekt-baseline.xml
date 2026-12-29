@@ -178,7 +178,6 @@
     <ID>CyclomaticComplexMethod:SyncStatusPill.kt$@Composable private fun SyncLine.text(): String</ID>
     <ID>CyclomaticComplexMethod:TelegramRemote.kt$TelegramRemote$private fun ensureLoop()</ID>
     <ID>CyclomaticComplexMethod:TelegramRemoteScreen.kt$@Composable private fun PairingCard(state: TelegramRemote.State)</ID>
-    <ID>CyclomaticComplexMethod:TrailerPlayerScreen.kt$@Composable private fun TrailerPlayerContent(videoKey: String, title: String?, onExit: () -&gt; Unit)</ID>
     <ID>CyclomaticComplexMethod:TvBoxChannelPanel.kt$@Composable fun TvBoxChannelPanel( channels: List&lt;ChannelEntity&gt;, currentId: Long?, title: String, nowProgrammes: Map&lt;Long, XtEpgEntry&gt;, scheduleFor: suspend (ChannelEntity) -&gt; EpgNowNext?, playingGuide: EpgNowNext?, onSelect: (ChannelEntity) -&gt; Unit, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, watchedAt: Map&lt;Long, Long&gt;? = null, onOpenCategories: (() -&gt; Unit)? = null, /** Focus resting on a channel: show it in the picture above the guide (the channel list, not history). */ onPreview: ((ChannelEntity) -&gt; Unit)? = null, /** Room on the left for the categories column; the panel moves right by it. */ inset: Dp = 0.mpx, /** The categories column is open, or on its way: the picture takes the programme's room. */ categoriesOpen: Boolean = false, /** Held OK on a channel: its menu, as on the channels screen. */ onChannelMenu: ((ChannelEntity) -&gt; Unit)? = null, /** The side menu's push: the panel is moved by it from outside; the picture's window narrows by it to stay * on screen, as the picture does. */ menuShift: Dp = 0.mpx, /** False while the categories beside it have focus: the panel shows, but takes no keys or focus. */ active: Boolean = true, /** The picture is opening a channel: a spinner in the middle of the picture's window. */ loading: Boolean = false, /** How far the picture has moved into its corner (0 = full screen, 1 = docked): the window follows it. */ dockProgress: () -&gt; Float = { 1f }, /** A channel's aired programmes still in its archive, newest first; null where the panel offers none. */ archiveFor: (suspend (ChannelEntity) -&gt; List&lt;tv.own.owntv.core.database.entity.EpgProgrammeEntity&gt;)? = null, /** OK on an aired programme under the picture: play it from the archive. */ onPlayArchive: ((ChannelEntity, tv.own.owntv.core.database.entity.EpgProgrammeEntity) -&gt; Unit)? = null, )</ID>
     <ID>CyclomaticComplexMethod:TvBoxChannelPanel.kt$@Composable internal fun aroundPoster( posterW: Int, title: String?, fullAbout: String, ink: Color, soft: Color, modifier: Modifier = Modifier, poster: @Composable () -&gt; Unit, )</ID>
     <ID>CyclomaticComplexMethod:TvBoxChannelPanel.kt$@Composable private fun ChannelLine( channel: ChannelEntity, now: XtEpgEntry?, playing: Boolean, trailing: String?, nowMs: Long, countdown: Int, onFocus: () -&gt; Unit, onClick: () -&gt; Unit, modifier: Modifier = Modifier, onLongClick: (() -&gt; Unit)? = null, logosOnly: Boolean = false, lit: Boolean = false, )</ID>
@@ -775,9 +774,6 @@
     <ID>FunctionNaming:Theme.kt$@Composable fun OwnTVTheme( themeMode: ThemeMode, accent: AccentColor, systemInDarkTheme: Boolean, customAccent: String = "", focusHighlight: String = "", focusBorderWidthDp: Int = 2, animationLevel: AnimationLevel = AnimationLevel.FULL, mainFontFamily: AppFontFamily = AppFontFamily.PLUS_JAKARTA_SANS, popupFontFamily: AppFontFamily = AppFontFamily.PLUS_JAKARTA_SANS, popupFontSizePercent: Int = PopupFontScale.DEFAULT, popupSizePercent: Int = PopupSizeScale.DEFAULT, content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:TimeWheel.kt$@Composable internal fun TimeWheel( value: String, onUp: () -&gt; Unit, onDown: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:TimeshiftResumeDialog.kt$@Composable fun TimeshiftResumeDialog(onResume: () -&gt; Unit, onGoLive: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:TrailerPlayerScreen.kt$@Composable fun TrailerPlayerScreen(videoKey: String, title: String? = null, onExit: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:TrailerPlayerScreen.kt$@Composable private fun TrailerBlockedDialog(onOpen: () -&gt; Unit, onCancel: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:TrailerPlayerScreen.kt$@Composable private fun TrailerPlayerContent(videoKey: String, title: String?, onExit: () -&gt; Unit)</ID>
     <ID>FunctionNaming:TvBoxChannelPanel.kt$@Composable fun TvBoxChannelPanel( channels: List&lt;ChannelEntity&gt;, currentId: Long?, title: String, nowProgrammes: Map&lt;Long, XtEpgEntry&gt;, scheduleFor: suspend (ChannelEntity) -&gt; EpgNowNext?, playingGuide: EpgNowNext?, onSelect: (ChannelEntity) -&gt; Unit, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, watchedAt: Map&lt;Long, Long&gt;? = null, onOpenCategories: (() -&gt; Unit)? = null, /** Focus resting on a channel: show it in the picture above the guide (the channel list, not history). */ onPreview: ((ChannelEntity) -&gt; Unit)? = null, /** Room on the left for the categories column; the panel moves right by it. */ inset: Dp = 0.mpx, /** The categories column is open, or on its way: the picture takes the programme's room. */ categoriesOpen: Boolean = false, /** Held OK on a channel: its menu, as on the channels screen. */ onChannelMenu: ((ChannelEntity) -&gt; Unit)? = null, /** The side menu's push: the panel is moved by it from outside; the picture's window narrows by it to stay * on screen, as the picture does. */ menuShift: Dp = 0.mpx, /** False while the categories beside it have focus: the panel shows, but takes no keys or focus. */ active: Boolean = true, /** The picture is opening a channel: a spinner in the middle of the picture's window. */ loading: Boolean = false, /** How far the picture has moved into its corner (0 = full screen, 1 = docked): the window follows it. */ dockProgress: () -&gt; Float = { 1f }, /** A channel's aired programmes still in its archive, newest first; null where the panel offers none. */ archiveFor: (suspend (ChannelEntity) -&gt; List&lt;tv.own.owntv.core.database.entity.EpgProgrammeEntity&gt;)? = null, /** OK on an aired programme under the picture: play it from the archive. */ onPlayArchive: ((ChannelEntity, tv.own.owntv.core.database.entity.EpgProgrammeEntity) -&gt; Unit)? = null, )</ID>
     <ID>FunctionNaming:TvBoxChannelPanel.kt$@Composable private fun Bar(progress: Float, width: Dp, base: Color, thick: Boolean = false)</ID>
     <ID>FunctionNaming:TvBoxChannelPanel.kt$@Composable private fun ChannelLine( channel: ChannelEntity, now: XtEpgEntry?, playing: Boolean, trailing: String?, nowMs: Long, countdown: Int, onFocus: () -&gt; Unit, onClick: () -&gt; Unit, modifier: Modifier = Modifier, onLongClick: (() -&gt; Unit)? = null, logosOnly: Boolean = false, lit: Boolean = false, )</ID>
@@ -947,7 +943,6 @@
     <ID>LongMethod:SubtitleSearchScreen.kt$@Composable fun SubtitleSearchScreen( onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:SyncStatusPill.kt$@Composable fun SyncStatusPill(modifier: Modifier = Modifier)</ID>
     <ID>LongMethod:SyncStatusPill.kt$@Composable private fun SyncLine.text(): String</ID>
-    <ID>LongMethod:TrailerPlayerScreen.kt$@Composable private fun TrailerPlayerContent(videoKey: String, title: String?, onExit: () -&gt; Unit)</ID>
     <ID>LongMethod:TvBoxChannelPanel.kt$@Composable fun TvBoxChannelPanel( channels: List&lt;ChannelEntity&gt;, currentId: Long?, title: String, nowProgrammes: Map&lt;Long, XtEpgEntry&gt;, scheduleFor: suspend (ChannelEntity) -&gt; EpgNowNext?, playingGuide: EpgNowNext?, onSelect: (ChannelEntity) -&gt; Unit, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, watchedAt: Map&lt;Long, Long&gt;? = null, onOpenCategories: (() -&gt; Unit)? = null, /** Focus resting on a channel: show it in the picture above the guide (the channel list, not history). */ onPreview: ((ChannelEntity) -&gt; Unit)? = null, /** Room on the left for the categories column; the panel moves right by it. */ inset: Dp = 0.mpx, /** The categories column is open, or on its way: the picture takes the programme's room. */ categoriesOpen: Boolean = false, /** Held OK on a channel: its menu, as on the channels screen. */ onChannelMenu: ((ChannelEntity) -&gt; Unit)? = null, /** The side menu's push: the panel is moved by it from outside; the picture's window narrows by it to stay * on screen, as the picture does. */ menuShift: Dp = 0.mpx, /** False while the categories beside it have focus: the panel shows, but takes no keys or focus. */ active: Boolean = true, /** The picture is opening a channel: a spinner in the middle of the picture's window. */ loading: Boolean = false, /** How far the picture has moved into its corner (0 = full screen, 1 = docked): the window follows it. */ dockProgress: () -&gt; Float = { 1f }, /** A channel's aired programmes still in its archive, newest first; null where the panel offers none. */ archiveFor: (suspend (ChannelEntity) -&gt; List&lt;tv.own.owntv.core.database.entity.EpgProgrammeEntity&gt;)? = null, /** OK on an aired programme under the picture: play it from the archive. */ onPlayArchive: ((ChannelEntity, tv.own.owntv.core.database.entity.EpgProgrammeEntity) -&gt; Unit)? = null, )</ID>
     <ID>LongMethod:TvBoxChannelPanel.kt$@Composable internal fun aroundPoster( posterW: Int, title: String?, fullAbout: String, ink: Color, soft: Color, modifier: Modifier = Modifier, poster: @Composable () -&gt; Unit, )</ID>
     <ID>LongMethod:TvBoxChannelPanel.kt$@Composable private fun ChannelLine( channel: ChannelEntity, now: XtEpgEntry?, playing: Boolean, trailing: String?, nowMs: Long, countdown: Int, onFocus: () -&gt; Unit, onClick: () -&gt; Unit, modifier: Modifier = Modifier, onLongClick: (() -&gt; Unit)? = null, logosOnly: Boolean = false, lit: Boolean = false, )</ID>
@@ -2806,26 +2801,6 @@
     <ID>MagicNumber:TimeWheel.kt$28</ID>
     <ID>MagicNumber:TimeWheel.kt$700</ID>
     <ID>MagicNumber:TimeWheel.kt$800</ID>
-    <ID>MagicNumber:TrailerPlayerScreen.kt$0.5</ID>
-    <ID>MagicNumber:TrailerPlayerScreen.kt$10</ID>
-    <ID>MagicNumber:TrailerPlayerScreen.kt$10f</ID>
-    <ID>MagicNumber:TrailerPlayerScreen.kt$14</ID>
-    <ID>MagicNumber:TrailerPlayerScreen.kt$15</ID>
-    <ID>MagicNumber:TrailerPlayerScreen.kt$18</ID>
-    <ID>MagicNumber:TrailerPlayerScreen.kt$1920f</ID>
-    <ID>MagicNumber:TrailerPlayerScreen.kt$20</ID>
-    <ID>MagicNumber:TrailerPlayerScreen.kt$3</ID>
-    <ID>MagicNumber:TrailerPlayerScreen.kt$30</ID>
-    <ID>MagicNumber:TrailerPlayerScreen.kt$320</ID>
-    <ID>MagicNumber:TrailerPlayerScreen.kt$400</ID>
-    <ID>MagicNumber:TrailerPlayerScreen.kt$46</ID>
-    <ID>MagicNumber:TrailerPlayerScreen.kt$5</ID>
-    <ID>MagicNumber:TrailerPlayerScreen.kt$6</ID>
-    <ID>MagicNumber:TrailerPlayerScreen.kt$60</ID>
-    <ID>MagicNumber:TrailerPlayerScreen.kt$700</ID>
-    <ID>MagicNumber:TrailerPlayerScreen.kt$8</ID>
-    <ID>MagicNumber:TrailerPlayerScreen.kt$800</ID>
-    <ID>MagicNumber:TrailerPlayerScreen.kt$84</ID>
     <ID>MagicNumber:TvBoxChannelPanel.kt$0x1A000000</ID>
     <ID>MagicNumber:TvBoxChannelPanel.kt$0x1FFFFFFF</ID>
     <ID>MagicNumber:TvBoxChannelPanel.kt$0x8C16181D</ID>
@@ -3737,7 +3712,6 @@
     <ID>MaxLineLength:LiveStage.kt$Text(now.title, style = stageText(42, 800, (-0.5).mpxSp), color = StageColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:LiveStage.kt$Text(sheetTitle, style = stageText(26, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))</ID>
     <ID>MaxLineLength:LiveStage.kt$Text(stringResource(R.string.content_preview_pick_channel), style = stageText(19, 600), color = StageColors.Muted)</ID>
-    <ID>MaxLineLength:LiveStage.kt$Text(stringResource(R.string.live_screen_title), style = stageText(46, 800, (-1).mpxSp), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:LiveStage.kt$Text(text, style = stageText(22, 600), color = StageColors.Muted, textAlign = androidx.compose.ui.text.style.TextAlign.Center)</ID>
     <ID>MaxLineLength:LiveStage.kt$androidx.compose.runtime</ID>
     <ID>MaxLineLength:LiveStage.kt$animationSpec = androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween&lt;Float&gt;(1300, easing = androidx.compose.animation.core.LinearEasing))</ID>
@@ -5529,20 +5503,6 @@
     <ID>MaxLineLength:TimeWheel.kt$Text("▼", style = tv.own.owntv.ui.theme.stageText(14, 700), color = if (editing) a.accent else Color.Transparent)</ID>
     <ID>MaxLineLength:TimeWheel.kt$Text(value, style = tv.own.owntv.ui.theme.stageText(28, 800), color = if (editing) a.accent else tv.own.owntv.ui.theme.StageColors.Text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, textAlign = TextAlign.Center)</ID>
     <ID>MaxLineLength:TimeWheel.kt$idle = if (editing) Modifier.background(a.accent.copy(alpha = 0.18f), RoundedCornerShape(16.mpx)) else Modifier.background(StageColors.Ink.copy(alpha = 0.06f), RoundedCornerShape(16.mpx))</ID>
-    <ID>MaxLineLength:TrailerPlayerScreen.kt$Column</ID>
-    <ID>MaxLineLength:TrailerPlayerScreen.kt$Row</ID>
-    <ID>MaxLineLength:TrailerPlayerScreen.kt$StageButton(stringResource(R.string.common_cancel), onClick = onCancel, height = 56.mpx, textSize = 19)</ID>
-    <ID>MaxLineLength:TrailerPlayerScreen.kt$Text(quality.name, style = stageText(15, 700), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
-    <ID>MaxLineLength:TrailerPlayerScreen.kt$androidx.compose.runtime</ID>
-    <ID>MaxLineLength:TrailerPlayerScreen.kt$stringResource(R.string.common_ok) to stringResource(if (playing) R.string.home_trending_pause else R.string.home_trending_play)</ID>
-    <ID>MaxLineLength:TrailerPlayerScreen.kt$stringResource(R.string.home_trending_trailer).uppercase(androidx.compose.ui.text.intl.Locale.current.platformLocale)</ID>
-    <ID>MaxLineLength:TrailerPlayerScreen.kt$stringResource(R.string.player_trailer_blocked_body)</ID>
-    <ID>MaxLineLength:TrailerPlayerScreen.kt$stringResource(R.string.player_trailer_blocked_title)</ID>
-    <ID>MaxLineLength:TrailerPlayerScreen.kt$stringResource(R.string.player_trailer_open_youtube)</ID>
-    <ID>MaxLineLength:TrailerPlayerScreen.kt$stringResource(R.string.player_trailer_progress, formatSec(currentSec), formatSec(durationSec))</ID>
-    <ID>MaxLineLength:TrailerPlayerScreen.kt$style = stageText(14, 800, 0.12.em)</ID>
-    <ID>MaxLineLength:TrailerPlayerScreen.kt$style = stageText(15, 800, 0.12.em)</ID>
-    <ID>MaxLineLength:TrailerPlayerScreen.kt$val keys = remember(videoKey) { tv.own.owntv.core.metadata.TrailerKeys.split(videoKey).ifEmpty { listOf(videoKey) } }</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$"(В ролях|Реж\\.|Режисс[её]ры?|Продюсеры?|Авторы сценария|Сценари[йс]ты?|Сценарий|Композиторы?|Операторы?|Художники?|Монтаж)\\s*:"</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$.</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$Column</ID>

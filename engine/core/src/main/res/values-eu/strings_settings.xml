@@ -1854,7 +1854,6 @@
     <string name="versions_restore">5. Berreskuratu dena</string>
     <string name="versions_restore_desc">Lehen pantailan hautatu babeskopia eta gero <xliff:g id="file">%1$s</xliff:g> Download karpetan. Baimendu fitxategietarako sarbidea eskatzen badu. Ezarpen berriagoak saltatu egiten dira.</string>
     <string name="versions_storage_failed">Ezin izan da Download karpetan idatzi.</string>
-    <string name="live_screen_title">Zure kateak</string>
     <string name="content_preview_pick_channel">Aukeratu kate bat hemen ikusteko</string>
     <string name="content_no_guide">Kate honek ez du telebista-gidarik</string>
     <string name="content_no_guide_short">Telebista-gidarik ez</string>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_look_title">Vista da lista de canais</string>
+    <string name="live_look_rows">Canais no ecrã</string>
+    <string name="live_look_rows_auto">Auto</string>
+    <string name="live_look_window">Janela de prévia</string>
+    <string name="live_look_window_normal">Normal</string>
+    <string name="live_look_window_large">Grande</string>
+    <string name="live_look_window_huge">Muito grande</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_look_title">ചാനൽ പട്ടികയുടെ കാഴ്ച</string>
+    <string name="live_look_rows">സ്ക്രീനിലെ ചാനലുകൾ</string>
+    <string name="live_look_rows_auto">സ്വയം</string>
+    <string name="live_look_window">പ്രിവ്യൂ വിൻഡോ</string>
+    <string name="live_look_window_normal">സാധാരണ</string>
+    <string name="live_look_window_large">വലുത്</string>
+    <string name="live_look_window_huge">വളരെ വലുത്</string>
+</resources>

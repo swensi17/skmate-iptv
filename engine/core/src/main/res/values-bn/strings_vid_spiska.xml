@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_look_title">চ্যানেল তালিকার ধরন</string>
+    <string name="live_look_rows">পর্দায় চ্যানেল</string>
+    <string name="live_look_rows_auto">স্বয়ংক্রিয়</string>
+    <string name="live_look_window">প্রিভিউ উইন্ডো</string>
+    <string name="live_look_window_normal">স্বাভাবিক</string>
+    <string name="live_look_window_large">বড়</string>
+    <string name="live_look_window_huge">অনেক বড়</string>
+</resources>
