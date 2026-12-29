@@ -225,7 +225,8 @@ internal class GridScroll(
      * with the nearest row on top that leaves the row of the cursor whole.
      */
     private fun toRow(rows: List<Strip>, offset: Float, size: Float, container: Float): Float {
-        val own = rows.firstOrNull { it.top <= offset + 1f && it.bottom >= offset + size - 1f } ?: Strip(offset, offset + size)
+        val own = rows.firstOrNull { it.top <= offset + 1f && it.bottom >= offset + size - 1f }
+            ?: Strip(offset, offset + size)
         val top = rows.map { it.top }
             .filter { it < own.top && lead + own.bottom - it <= container + 1f }
             .plus(own.top)

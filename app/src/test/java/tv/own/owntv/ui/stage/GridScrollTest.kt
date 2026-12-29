@@ -70,7 +70,8 @@ class GridScrollTest {
             repeat(3) {
                 scrolled += uneven.calculateScrollDistance(tops[i] + heading - scrolled, picks[i] - heading, container)
             }
-            val window = wholeWindow(container, picks.indices.map { Strip(tops[it] - scrolled, tops[it] + picks[it] - scrolled) })
+            val strips = picks.indices.map { Strip(tops[it] - scrolled, tops[it] + picks[it] - scrolled) }
+            val window = wholeWindow(container, strips)
             val row = tops[i] - scrolled
             assertTrue("row $i is drawn whole", row >= window.top - 1f && row + picks[i] <= container + 1f)
             assertTrue("no hole over the rows", window.top <= lead)
