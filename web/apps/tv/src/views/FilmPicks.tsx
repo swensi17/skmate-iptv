@@ -1,3 +1,4 @@
+import { nameAndYear } from "../state/filmFacts";
 import { RunName } from "./RunName";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { ComponentChildren } from "preact";
@@ -74,15 +75,15 @@ export function useFilmPicks(items: readonly Item[] | null, type: ArtKind, s: Pi
 
 /** One film of a collection, as everywhere else in the library. */
 function PickCard(p: { row: Collection; it: Item; known: ReadonlyMap<Item, Known>; onOpen: (it: Item, id: string) => void; seen?: boolean; left?: string }) {
-  const it = p.it, id = `vod-in-${p.row.id}-${it.id}`, k = p.known.get(it), year = it.year ?? k?.year, seen = p.seen !== false;
+  const it = p.it, id = `vod-in-${p.row.id}-${it.id}`, k = p.known.get(it), n = nameAndYear(it.name, it.year ?? k?.year), seen = p.seen !== false;
   return (
     <button class="poster" data-focus={seen ? id : undefined} disabled={!seen} style={p.left ? { left: p.left } : undefined}
       onClick={() => p.onOpen(it.poster || !k?.poster ? it : { ...it, poster: knownPoster(k) }, id)}>
       <span class="poster-frame">
         <Poster src={it.poster ?? knownPoster(k)} name={it.name} logo={(it as { logo?: boolean }).logo} />
-        {year ? <span class="poster-year">{year}</span> : null}
       </span>
-      <RunName class="poster-name" text={it.name} />
+      <RunName class="poster-name" text={n.name} />
+      {n.year ? <span class="poster-meta">{n.year}</span> : null}
     </button>
   );
 }
