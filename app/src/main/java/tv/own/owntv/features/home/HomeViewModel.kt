@@ -219,9 +219,7 @@ class HomeViewModel(
         } ?: return null
         val watched = progressDao.get(pid, MediaType.EPISODE, episode.id)
         val next = if (watched?.isWatchedToEnd() == true) {
-            val all = seriesDao.episodesBySeriesOnce(show.id)
-                .sortedWith(tv.own.owntv.core.content.EpisodeOrder.episodes)
-            all.getOrNull(all.indexOfFirst { it.id == episode.id } + 1)
+            tv.own.owntv.core.content.EpisodeOrder.after(seriesDao.episodesBySeriesOnce(show.id), episode.id)
         } else {
             null
         }

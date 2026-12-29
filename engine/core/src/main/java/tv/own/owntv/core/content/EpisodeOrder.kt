@@ -19,6 +19,34 @@ object EpisodeOrder {
     val episodes: Comparator<EpisodeEntity> =
         compareBy<EpisodeEntity> { rank(it.seasonNumber) }.thenBy { it.episodeNumber }
 
+    /**
+     * [episodes] as they are played, in their own order: one episode under two addresses, as playlists list a spare
+     * copy, stands once, by the copy [current] when it is that one. The lists on screen show both.
+     */
+    fun played(episodes: List<EpisodeEntity>, current: Long): List<EpisodeEntity> {
+        val playing = episodes.firstOrNull { it.id == current }?.let(::sameEpisode)
+        val seen = HashSet<Any>()
+        return episodes.filter { e ->
+            val key = sameEpisode(e)
+            when {
+                key == null || e.id == current -> true
+                key == playing -> false
+                else -> seen.add(key)
+            }
+        }
+    }
+
+    /** What copies of one episode share; null for an episode without a number, which is nobody's copy. */
+    private fun sameEpisode(e: EpisodeEntity): Any? =
+        if (e.episodeNumber > 0) Triple(e.seasonNumber, e.episodeNumber, e.name) else null
+
+    /** The episode watched after [current], or null after the last. */
+    fun after(episodes: List<EpisodeEntity>, current: Long): EpisodeEntity? {
+        val order = played(episodes.sortedWith(this.episodes), current)
+        val at = order.indexOfFirst { it.id == current }
+        return if (at < 0) null else order.getOrNull(at + 1)
+    }
+
     /** The season a show opens on: its first regular season, or the Specials when that is all it has. */
     fun openingSeason(seasons: Iterable<Int>): Int? = seasons.minByOrNull(::rank)
 
