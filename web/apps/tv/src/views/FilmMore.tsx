@@ -6,7 +6,7 @@ import type { FactsSettings } from "../state/filmFacts";
 import { filmsOfActor, moreOf, type Found, type MoreRow } from "../state/filmMore";
 import type { VodKind, VodSource } from "../state/library";
 import { foundPoster } from "./FilmPicks";
-import { pressed } from "./pressed";
+import { pointing } from "./pressed";
 import { Poster } from "./VodView";
 
 type Open = (item: Movie | Show, kind: VodKind) => void;
@@ -35,7 +35,7 @@ export function FilmRow(p: { id: string; name: string; items: readonly Found[]; 
   useLayoutEffect(look, [p.items]);
   const onFocusIn = (e: FocusEvent) => {
     const el = strip.current, on = (e.target as HTMLElement).closest<HTMLElement>(".film-card");
-    if (!el || !on || pressed()) return;
+    if (!el || !on || pointing()) return;
     const from = on.offsetLeft, to = from + on.offsetWidth;
     if (from < el.scrollLeft) el.scrollLeft = from;
     else if (to > el.scrollLeft + el.clientWidth) el.scrollLeft = to - el.clientWidth;

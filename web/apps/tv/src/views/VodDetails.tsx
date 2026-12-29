@@ -10,7 +10,7 @@ import { monogram } from "../text";
 import type { Settings } from "../state/settings";
 import { trailerHere } from "../state/filmExtras";
 import { FilmTrailer } from "./FilmTrailer";
-import { pressed } from "./pressed";
+import { pointing } from "./pressed";
 import { ActorFilms, FilmMore } from "./FilmMore";
 import { useGatedImage } from "./gatedImage";
 import { clockOf } from "./VodPlayer";
@@ -221,9 +221,9 @@ export function VodDetails(p: {
   const onFocusIn = (e: FocusEvent) => {
     const box = scroller.current, el = e.target as HTMLElement;
     if (compact || !box || !el || el === box) return;
+    if (pointing()) { setLow(box.scrollTop > 80); return; }
     if (el.closest(".film-top")) { box.scrollTop = 0; setLow(false); return; }
     setLow(true);
-    if (pressed()) return;
     const b = box.getBoundingClientRect(), r = el.getBoundingClientRect();
     const k = box.offsetHeight ? b.height / box.offsetHeight : 1; // the stage is scaled
     const top = (r.top - b.top) / k, bottom = (r.bottom - b.top) / k, over = 150, under = 90;
