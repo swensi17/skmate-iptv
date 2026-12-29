@@ -34,4 +34,8 @@ internal object VlcTracks {
      */
     fun details(sounds: List<IMedia.AudioTrack>, listed: Int): List<String?> =
         if (sounds.size == listed) sounds.map { SoundTrackText.detail(it.codec, it.channels) } else List(listed) { null }
+
+    /** The language of each of them, on the same terms. */
+    fun languages(sounds: List<IMedia.AudioTrack>, listed: Int): List<String?> =
+        if (sounds.size == listed) sounds.map { it.language?.ifBlank { null } } else List(listed) { null }
 }

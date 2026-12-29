@@ -1,5 +1,7 @@
 package tv.own.owntv.player
 
+import java.util.Locale
+
 /** Words for a list of sound tracks: two of one language, or of none, still read as two different ones. */
 object SoundTrackText {
     private const val SEPARATOR = " · "
@@ -25,6 +27,29 @@ object SoundTrackText {
     internal fun codecName(codec: String?): String? {
         val c = codec?.lowercase()?.removePrefix("audio/")?.trim()?.ifEmpty { null } ?: return null
         return CODECS.firstOrNull { c.startsWith(it.first) }?.second
+    }
+
+    /** libVLC's way of naming: "Track 2 - [Russian]", "Dubbing - [Russian]", "Track 2". */
+    private val VLC_LANGUAGE = Regex("\\s*-\\s*\\[[^\\]]+\\]$")
+    private val VLC_NUMBER = Regex("Track \\d+")
+    private val COUNTER = Regex("\\s*\\d+$")
+
+    /**
+     * What a track is called in the menu: its language and, after it, the stream's own name ("Русский · Дубляж"). A name
+     * that already says the language stays alone. Null when the stream says neither.
+     */
+    fun shown(label: String, code: String?, display: Locale): String? {
+        val language = trackLanguageName(code, display)
+        val own = label.trim().let { if (language == null) it else it.replace(VLC_LANGUAGE, "") }
+            .takeUnless { it.isEmpty() || VLC_NUMBER.matches(it) }
+        if (own == null || language == null) return own ?: language
+        val word = own.replace(COUNTER, "")
+        val spellings = listOf(display, Locale.ENGLISH, Locale.getDefault(), Locale.forLanguageTag(code.orEmpty()))
+        return when {
+            spellings.any { word.equals(trackLanguageName(code, it), ignoreCase = true) } -> language + own.removePrefix(word)
+            titleNames(own, code.orEmpty(), display) -> own
+            else -> language + SEPARATOR + own
+        }
     }
 
     /**

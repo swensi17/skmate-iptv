@@ -29,6 +29,30 @@ class TrackMemoryTest {
         assertNull(TrackMemory.audioToSelect(tracks, null))
     }
 
+    @Test fun withNothingPickedTheLanguageOfTheSettingsThenOfTheApp() {
+        val ru = java.util.Locale.forLanguageTag("ru-RU")
+        assertEquals("deu", audioPreference("deu", ru))
+        assertEquals("rus", audioPreference("", ru))
+        assertEquals("nor", audioPreference("", java.util.Locale.forLanguageTag("nb-NO")))
+        // The title's own language is not the app's.
+        assertEquals("", audioPreference(tv.own.owntv.core.player.TrackLanguages.ORIGINAL, ru))
+        val film = listOf(t(1, "eng", selected = true), t(2, "rus"))
+        assertEquals(2, TrackMemory.audioToSelect(film, audioPreference("", ru))?.mpvId)
+    }
+
+    @Test fun aTrackWithNoLanguageIsKnownByItsName() {
+        val tracks = listOf(named(1, "Track 1 - [English]", selected = true), named(2, "Track 2 - [Russian]"))
+        assertEquals(2, TrackMemory.audioToSelect(tracks, "rus")?.mpvId)
+        assertEquals(2, TrackMemory.audioToSelect(listOf(named(1, "Original", selected = true), named(2, "Русская озвучка")), "rus")?.mpvId)
+        assertNull(TrackMemory.audioToSelect(listOf(named(1, "Дубляж", selected = true), named(2, "Оригинал")), "rus"))
+    }
+
+    @Test fun aSoundTheBoxCannotPlayIsNeverChosenForTheViewer() {
+        val tracks = listOf(t(1, "eng", selected = true), t(2, "rus").copy(playable = false), t(3, "rus"))
+        assertEquals(3, TrackMemory.audioToSelect(tracks, "rus")?.mpvId)
+        assertNull(TrackMemory.audioToSelect(tracks.take(2), "rus"))
+    }
+
     @Test fun subtitlesOffOnlyActsWhenOneIsOn() {
         val on = listOf(t(1, "eng", selected = true))
         val off = listOf(t(1, "eng"))

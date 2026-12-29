@@ -328,6 +328,7 @@ class LivePreviewEngine(
             }.collect { liveBufferSecs = it }
         }
         settingsScope.launch { settings.livePrerollSecs.collect { prerollSecs = it } }
+        settingsScope.launch { settings.preferredAudioLang.collect { audioWish = it } }
         // Some boxes paint a hardware-decoded stream as green noise. Frames still arrive, so the stuck-picture
         // fallback never fires: the setting is the viewer's way out and must reach live, not only films.
         settingsScope.launch { settings.hwDecoding.collect { hardwareOff = !it } }
@@ -695,7 +696,7 @@ class LivePreviewEngine(
         // Nor its sound and subtitle tracks: the engine that opens this one lists its own.
         audioTracks = emptyList(); textTracks = emptyList(); _audioCount.value = 0; _subCount.value = 0
         audioPickedThisOpen = false
-        if (rememberedAudio != null) audioRecalled = false
+        audioRecalled = false
         subtitleRecalled = false
         _pictureReady.value = false
         if (!keepPicture) {
@@ -1217,8 +1218,9 @@ class LivePreviewEngine(
         val listed = p.audioTracks?.filter { it.id >= 0 }.orEmpty()
         val names = SoundTrackText.distinct(listed.map { it.name })
         val details = VlcTracks.details(sounds, listed.size)
+        val languages = VlcTracks.languages(sounds, listed.size)
         return listed.mapIndexed { i, t ->
-            TrackOption(names[i], t.id, t.id == p.audioTrack, typeIndex = i, detail = details[i])
+            TrackOption(names[i], t.id, t.id == p.audioTrack, lang = languages[i], typeIndex = i, detail = details[i])
         }
     }
 
@@ -1907,6 +1909,12 @@ class LivePreviewEngine(
     @Volatile private var rememberedAudio: String? = null
     @Volatile private var audioRecalled = true
 
+    /** What was remembered for this channel is known: until then no language is chosen for the viewer. */
+    @Volatile private var audioAnswered = true
+
+    /** Settings: the language to hear, see [audioPreference]. */
+    @Volatile private var audioWish = ""
+
     /** The sound track, by its place in the list, picked on the system player that libVLC is to start on; -1 for none. */
     @Volatile private var audioOnVlc = -1
 
@@ -1917,7 +1925,7 @@ class LivePreviewEngine(
     private fun audioChosen(): Boolean = audioPickedThisOpen || rememberedAudio != null
 
     private fun recallAudio(key: String?) {
-        audioKey = key; rememberedAudio = null; audioRecalled = key == null; audioOnVlc = -1
+        audioKey = key; rememberedAudio = null; audioRecalled = false; audioAnswered = key == null; audioOnVlc = -1
         subtitleChoice = null; subtitleRecalled = false
         if (key == null) return
         settingsScope.launch {
@@ -1928,9 +1936,11 @@ class LivePreviewEngine(
                     subtitleChoice = saved.second
                     player?.let { readTracks() }
                 }
-                if (audioKey != key || rememberedAudio != null) return@post // picked by the viewer meanwhile
+                if (audioKey != key) return@post
+                audioAnswered = true
+                if (rememberedAudio != null) return@post // picked by the viewer meanwhile
                 rememberedAudio = name
-                if (name == null) audioRecalled = true else player?.let { readTracks() }
+                if (onExo || player != null) readTracks()
             }
         }
     }
@@ -1956,10 +1966,16 @@ class LivePreviewEngine(
         rememberedAudioPick()?.let { p.audioTrack = it.mpvId; readTracksNow(p) }
     }
 
-    /** The remembered sound track, once per open, when it is there and not already playing. */
+    /**
+     * The remembered sound track, once per open, when it is there and not already playing. With none remembered, the
+     * one in the viewer's language.
+     */
     private fun rememberedAudioPick(): TrackOption? {
-        val name = rememberedAudio ?: return null
-        if (audioRecalled || audioTracks.size < 2) return null
+        if (!audioAnswered || audioRecalled || audioTracks.size < 2) return null
+        val name = rememberedAudio
+        if (name == null) {
+            return TrackMemory.audioToSelect(audioTracks, audioPreference(audioWish))?.also { audioRecalled = true }
+        }
         audioRecalled = true
         val track = audioTracks.firstOrNull { it.label == name } ?: audioTracks.firstOrNull { it.label.equals(name, true) }
         return track?.takeIf { !it.selected }

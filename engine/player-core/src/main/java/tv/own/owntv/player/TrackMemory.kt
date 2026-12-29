@@ -15,9 +15,14 @@ internal object TrackMemory {
     /** The audio track to switch to, or null when none matches or a matching one is already playing. */
     fun audioToSelect(tracks: List<TrackOption>, lang: String?): TrackOption? {
         if (lang.isNullOrBlank()) return null
-        if (tracks.any { it.selected && subtitleLanguageMatches(lang, it.lang) }) return null
-        return tracks.firstOrNull { subtitleLanguageMatches(lang, it.lang) }
+        if (tracks.any { it.selected && it.speaks(lang) }) return null
+        return tracks.firstOrNull { it.playable && it.speaks(lang) }
     }
+
+    /** By its own language, else, with none in the stream, by the words of its name. */
+    private fun TrackOption.speaks(wanted: String): Boolean =
+        if (lang.isNullOrBlank() || lang.equals("und", ignoreCase = true)) titleNames(label, wanted)
+        else subtitleLanguageMatches(wanted, lang)
 
     sealed interface SubtitleAction {
         data object None : SubtitleAction

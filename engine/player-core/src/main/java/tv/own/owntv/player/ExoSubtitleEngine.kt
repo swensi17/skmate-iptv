@@ -1039,6 +1039,7 @@ class ExoSubtitleEngine(
                         lang = format.language,
                         typeIndex = id,
                         labelKind = TrackLabelKind.AUDIO,
+                        playable = group.isTrackSupported(i),
                         detail = SoundTrackText.detail(format.sampleMimeType, format.channelCount),
                     ),
                 )

@@ -1227,7 +1227,7 @@ class OwnTVPlayer(
         // "no preference", which is exactly what a cleared setting means.
         playbackSettings.field { it.preferredAudioLang }.onEach { lang ->
             prefAudioLang = lang
-            if (initialized) mpvAsync { setPropertyString("alang", mpvLanguageList(TrackLanguages.forEngine(lang))) }
+            if (initialized) mpvAsync { setPropertyString("alang", mpvLanguageList(audioPreference(lang))) }
         }.launchIn(scope)
         playbackSettings.field { it.preferredSubLang }.onEach { lang ->
             prefSubLang = lang
@@ -2054,7 +2054,7 @@ class OwnTVPlayer(
         // already and ExoPlayer would open on its default track: apply it again to ExoPlayer's list.
         // (The subtitle on screen is carried across explicitly — see [sub].)
         trackRecall?.audioDone = false
-        engine.prefAudioLang = TrackLanguages.forEngine(prefAudioLang)
+        engine.prefAudioLang = audioPreference(prefAudioLang)
         engine.prefSubLang = prefSubLang
         // Carry this item's request identity across the handoff — a stream that needs a custom
         // UA/Referer on mpv needs exactly the same on ExoPlayer.
@@ -2676,7 +2676,7 @@ class OwnTVPlayer(
             setOptionString("audio-delay", audioDelaySec.toString())
             // On mpv, night mode and volume levelling as FFmpeg filters (AudioDynamics.mpvFilter).
             setOptionString("af", mpvAudioFilter)
-            mpvLanguageList(TrackLanguages.forEngine(prefAudioLang)).takeIf { it.isNotBlank() }?.let { setOptionString("alang", it) }
+            mpvLanguageList(audioPreference(prefAudioLang)).takeIf { it.isNotBlank() }?.let { setOptionString("alang", it) }
             if (prefSubLang.isNotBlank()) setOptionString("slang", mpvLanguageList(prefSubLang))
             setOptionString("subs-with-matching-audio", if (prefSubLang.isBlank()) "no" else "yes")
             // HDR passthrough: signal the source colorspace (incl. HDR10/HLG) to the display surface.
@@ -3803,7 +3803,8 @@ class OwnTVPlayer(
                 withTimeoutOrNull(ORIGINAL_LANGUAGE_WAIT_MS) { runCatching { originalLanguage.of(key) }.getOrNull() }
             } else null
             if (trackRecall !== recall) return@launch // a newer load started while we were reading
-            recall.audio = remembered?.first ?: original
+            // Nothing picked here before: the viewer's language, also by a track's name, which the engine does not read.
+            recall.audio = remembered?.first ?: original ?: audioPreference(prefAudioLang)
             recall.sub = remembered?.second
             recall.loaded = true
             applyRememberedTracks()
