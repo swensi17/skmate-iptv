@@ -76,6 +76,7 @@ import tv.own.owntv.features.title.playLabel
 import tv.own.owntv.features.title.rememberFilmTrailer
 import tv.own.owntv.features.title.watchedLabel
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.TrailerPlayerScreen
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StageColors
 
@@ -102,6 +103,10 @@ internal fun phoneTrailer(ui: TitleUi?, meta: MetadataCacheEntity?, watching: Bo
         meta?.trailerKey?.takeIf { !watching && LocalPagePlace.current.top && ui?.backdrop != null }, touch = true,
     )
 
+/** The trailer the button opens; not [isOffered] with TMDB off, and over a film in the player. */
+internal fun MetadataCacheEntity?.trailerToWatch(isOffered: Boolean): String? =
+    this?.trailerKey?.takeIf { isOffered && it.isNotBlank() }
+
 /**
  * The page of a film or a show: its picture, what it is and what can be done with it, then whatever [rows] adds, then
  * the rest of what is known. [picture]: whether a picture is there or may still come. [seasons] goes before the genres.
@@ -117,6 +122,8 @@ internal fun VodPage(
     seasons: String? = null,
     /** The trailer to run behind the page ([rememberFilmTrailer]); what is played from [rows] stops it first. */
     clip: FilmTrailer? = null,
+    /** The trailer to watch, asked for by its button; null: no button. */
+    clipKey: String? = null,
     more: MoreUi? = null,
     rows: LazyListScope.() -> Unit = {},
 ) {
@@ -124,13 +131,12 @@ internal fun VodPage(
     MobileFullPage(
         "", onBack,
         actions = {
+            // What comes later stands first: the ones at the edge keep their places.
+            clipKey?.let { key -> trailerButton(key, ui, clip) }
+            favouriteButton(favourite, onFavourite)
             actions?.watched?.let {
                 MobileIconButton(OwnTVIcon.CHECK, watchedLabel(it), actions.onWatched, tint = if (it) mobileAccent else StageColors.Muted)
             }
-            MobileIconButton(
-                OwnTVIcon.FAVORITE, favouriteLabel(favourite), onFavourite,
-                tint = if (favourite) mobileAccent else StageColors.Muted, filled = favourite,
-            )
         },
     ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -145,6 +151,23 @@ internal fun VodPage(
             }
         }
     }
+}
+
+/** White and whole once the title is a favourite. */
+@Composable
+private fun favouriteButton(on: Boolean, onToggle: () -> Unit) = MobileIconButton(
+    OwnTVIcon.FAVORITE, favouriteLabel(on), onToggle, tint = if (on) StageColors.Text else StageColors.Muted, filled = on,
+)
+
+/** The trailer over the page. The clip behind the page stops first: a phone has one decoder to give. */
+@Composable
+private fun trailerButton(key: String, ui: TitleUi, clip: FilmTrailer?) {
+    var isOpen by rememberSaveable(key) { mutableStateOf(false) }
+    MobileIconButton(OwnTVIcon.PLAY_CIRCLE, stringResource(R.string.content_play_trailer), {
+        clip?.stop()
+        isOpen = true
+    })
+    if (isOpen) TrailerPlayerScreen(key, ui.title, ui.backdrop) { isOpen = false }
 }
 
 @Composable

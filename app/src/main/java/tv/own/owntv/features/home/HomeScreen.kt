@@ -188,6 +188,7 @@ fun HomeScreen(
     val trendingToast = rememberInAppToast()
     var trailerVideoKey by remember { mutableStateOf<String?>(null) }
     var trailerTitle by remember { mutableStateOf<String?>(null) }
+    var trailerStill by remember { mutableStateOf<String?>(null) }
     var detailsItem by remember { mutableStateOf<TrendingHomeItem?>(null) }
     var detailsMetadata by remember { mutableStateOf<MetadataCacheEntity?>(null) }
     var detailsTmdbWins by remember { mutableStateOf(false) }
@@ -464,6 +465,7 @@ fun HomeScreen(
                                     onTrailer = { item ->
                                         vm.stopPreview()
                                         trailerTitle = item.snapshot.localizedTitle
+                                        trailerStill = trendingBackdrop(item)
                                         trailerVideoKey = item.snapshot.trailerKey
                                     },
                                     onDetails = { item ->
@@ -657,7 +659,7 @@ fun HomeScreen(
     }
 
     trailerVideoKey?.let { key ->
-        TrailerPlayerScreen(videoKey = key, title = trailerTitle) {
+        TrailerPlayerScreen(key, trailerTitle, trailerStill) {
             trailerVideoKey = null
             homeScope.launch {
                 kotlinx.coroutines.delay(60)

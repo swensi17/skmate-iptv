@@ -236,6 +236,7 @@ fun MoviesScreen(
     // In-app trailer playback; non-null = fullscreen player open with this YouTube key.
     var trailerVideoKey by remember { mutableStateOf<String?>(null) }
     var trailerTitle by remember { mutableStateOf<String?>(null) }
+    var trailerStill by remember { mutableStateOf<String?>(null) }
     // Downloaded subtitles for the movie whose context menu is open; drives the
     // "Delete subtitles" action + its popup. Reloaded on menu open and after each delete.
     var contextMovieSubs by remember { mutableStateOf<List<tv.own.owntv.core.database.dao.LinkedSubtitle>>(emptyList()) }
@@ -1048,7 +1049,12 @@ fun MoviesScreen(
         val canMove = selectedKey is LiveKey.Folder || selectedKey is LiveKey.Custom || selectedKey == LiveKey.Favorites
         val actions = buildList {
             add(MenuAction("play_trailer", stringResource(R.string.content_play_trailer), OwnTVIcon.PLAY_CIRCLE, group = VodGroupWatch) {
-                trailerKey?.let { contextMovie = null; trailerTitle = m.name; trailerVideoKey = it }
+                trailerKey?.let {
+                    contextMovie = null
+                    trailerTitle = m.name
+                    trailerStill = m.backdropUrl
+                    trailerVideoKey = it
+                }
             })
             // One-off external playback, independent of the global "External player" toggle.
             add(MenuAction("play_external", stringResource(R.string.content_play_external_short), OwnTVIcon.EXTERNAL, group = VodGroupWatch) {
@@ -1207,7 +1213,7 @@ fun MoviesScreen(
         }
     }
     trailerVideoKey?.let { key ->
-        TrailerPlayerScreen(videoKey = key, title = trailerTitle, onExit = { trailerVideoKey = null })
+        TrailerPlayerScreen(key, trailerTitle, trailerStill, onExit = { trailerVideoKey = null })
     }
 
     // Move mode overlay.

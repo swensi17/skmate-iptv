@@ -41,7 +41,7 @@ internal fun MobileRowsSettings(vm: SettingsViewModel, onBack: () -> Unit) = Mob
         MobileCard(modifier = Modifier.padding(top = 12.dp)) {
             LogoFolderRow(vm)
             SwitchRow(
-                OwnTVIcon.STAR, stringResource(R.string.mobile_gesture_double), ListPrefs.doubleTap, stringResource(R.string.content_add_favourite),
+                OwnTVIcon.FAVORITE, stringResource(R.string.mobile_gesture_double), ListPrefs.doubleTap, stringResource(R.string.content_add_favourite),
                 onChange = ListPrefs::useDoubleTap,
             )
         }

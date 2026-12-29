@@ -74,6 +74,7 @@ internal fun MobileMoviePage(movie: MovieEntity, playback: MobilePlayback, onBac
         favourite = actions.favourite, onFavourite = actions.onFavourite, onBack = onBack,
         more = phoneMore(PageOf(movie, null, meta?.tmdbId), mode.enrich, place),
         clip = phoneTrailer(ui.takeIf { mode.enrich }, meta, onGoOn != null),
+        clipKey = meta.trailerToWatch(mode.enrich && onGoOn == null),
     )
 }
 

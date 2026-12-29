@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,7 +38,6 @@ import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.core.content.EpisodeOrder
 import tv.own.owntv.core.database.entity.EpisodeEntity
-import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.database.entity.PlaybackProgressEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.live.LiveKey
@@ -47,7 +45,6 @@ import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.picks.PageOf
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.mobile.MobilePlayback
-import tv.own.owntv.features.mobile.kit.LocalPagePlace
 import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.kit.MobileButton
 import tv.own.owntv.features.mobile.kit.MobileChipStrip
@@ -124,7 +121,9 @@ internal fun MobileSeriesPage(show: SeriesEntity, playback: MobilePlayback, onBa
     val next = current ?: remember(episodes, state.nextUp) { toPlay(episodes, state.nextUp) }
     // Specials are not counted as a season.
     val seasons = remember(episodes) { episodes.map { it.seasonNumber }.distinct().count { it > 0 } }
-    val clip = phoneTrailer(ui.takeIf { mode.enrich }, meta, over != null)
+    val inPlayer = over != null
+    val offered = mode.enrich.and(!inPlayer)
+    val clip = phoneTrailer(ui.takeIf { mode.enrich }, meta, inPlayer)
     VodPage(
         ui, picture = ui.backdrop != null || mode.enrich,
         actions = next?.let {
@@ -137,7 +136,7 @@ internal fun MobileSeriesPage(show: SeriesEntity, playback: MobilePlayback, onBa
         },
         favourite = favourite, onFavourite = { vm.toggleFavorite(show) }, onBack = onBack,
         seasons = if (seasons > 0) pluralStringResource(R.plurals.home_trending_seasons, seasons, seasons) else null,
-        clip = clip,
+        clip = clip, clipKey = meta.trailerToWatch(offered),
         more = phoneMore(PageOf(null, show, meta?.tmdbId), mode.enrich, place),
         rows = {
             episodeRows(state, vm, whole, onAll = { whole = true }) { ep ->

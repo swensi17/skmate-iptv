@@ -53,7 +53,6 @@ import tv.own.owntv.features.mobile.kit.MobileLoading
 import tv.own.owntv.features.mobile.kit.MobileStrip
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.felt
-import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.kit.posterColumns
 import tv.own.owntv.features.mobile.live.CategoryPages
 import tv.own.owntv.features.mobile.live.MobileCategories
@@ -216,7 +215,7 @@ internal fun MobilePoster(card: PosterCard, onClick: () -> Unit, modifier: Modif
         Box(Modifier.fillMaxWidth().aspectRatio(POSTER_RATIO)) {
             PosterArt(card.poster, Modifier.fillMaxSize())
             if (card.favourite) {
-                OwnTVIcon(OwnTVIcon.FAVORITE, mobileAccent, Modifier.align(Alignment.TopEnd).padding(8.dp).size(18.dp), filled = true)
+                OwnTVIcon(OwnTVIcon.FAVORITE, Color.White, Modifier.align(Alignment.TopEnd).padding(8.dp).size(18.dp), filled = true)
             }
             card.rating?.takeIf { it > 0 }?.let { RatingMark(it, Modifier.align(Alignment.TopStart).padding(6.dp)) }
             if (card.progress > 0f) MobileProgress(card.progress, Modifier.align(Alignment.BottomCenter).padding(8.dp))

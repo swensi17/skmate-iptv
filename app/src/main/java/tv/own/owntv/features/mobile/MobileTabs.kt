@@ -19,7 +19,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
  */
 internal enum class MobileTab(val section: MainSection, @param:StringRes val label: Int, val icon: OwnTVIcon) {
     CHANNELS(MainSection.LIVE_TV, R.string.search_channels, OwnTVIcon.LIVE_TV),
-    FAVOURITES(MainSection.LIVE_TV, R.string.content_category_favorites, OwnTVIcon.STAR),
+    FAVOURITES(MainSection.LIVE_TV, R.string.content_category_favorites, OwnTVIcon.FAVORITE),
     MOVIES(MainSection.MOVIES, R.string.common_nav_movies, OwnTVIcon.MOVIES),
     SERIES(MainSection.SERIES, R.string.common_nav_series, OwnTVIcon.SERIES),
     RECORDINGS(MainSection.RECORDINGS, R.string.recording_title, OwnTVIcon.REC),

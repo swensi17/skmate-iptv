@@ -315,8 +315,6 @@
     <string name="multiview_sound_only_note">Faqat ovoz, baribir provayderning bitta oqimini egallaydi</string>
     <string name="player_trailer_skip">10 s ga oʻtkazish</string>
     <string name="player_trailer_blocked_title">Bu treylerni SkMate IPTV da koʻrib boʻlmaydi</string>
-    <string name="player_trailer_blocked_body">Egasi faqat YouTube da koʻrishga ruxsat bergan.</string>
-    <string name="player_trailer_open_youtube">YouTube da ochish</string>
     <string name="player_error_title_signal">Kanal javob bermayapti</string>
     <string name="player_error_title_internet">Internet yoʻq</string>
     <string name="player_error_title_device">Videoni koʻrsatib boʻlmadi</string>

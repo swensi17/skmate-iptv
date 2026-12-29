@@ -314,7 +314,5 @@
     <string name="multiview_sound_only_note">ശബ്ദം മാത്രം — എന്നാലും ദാതാവിന്റെ ഒരു സ്ട്രീം ഉപയോഗിക്കുന്നു</string>
     <string name="player_trailer_skip">10 സെ. നീക്കുക</string>
     <string name="player_trailer_blocked_title">ഈ ട്രെയിലർ SkMate IPTV-യിൽ പ്ലേ ചെയ്യാനാകില്ല</string>
-    <string name="player_trailer_blocked_body">ഉടമ YouTube-ൽ മാത്രം പ്ലേ ചെയ്യാൻ അനുവദിക്കുന്നു.</string>
-    <string name="player_trailer_open_youtube">YouTube-ൽ തുറക്കുക</string>
     <string name="player_av_sync_unavailable">ഇപ്പോൾ പ്രവർത്തിക്കുന്ന പ്ലെയറിന് ചിത്രത്തിനനുസരിച്ച് ശബ്ദം നീക്കാനാവില്ല.</string>
 </resources>
