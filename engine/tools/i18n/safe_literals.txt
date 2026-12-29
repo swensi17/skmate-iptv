@@ -6228,6 +6228,7 @@
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	M3U series flush sourceId=${s.id} final=$final shows=${shows.size} dbInserted=${inserts.size}
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	M3U truncated-name rescue: ${rescued.size} row(s) relinked to their full name
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	Not a playlist: no EXTM3U or EXTINF in the answer
+1	regex	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	^(\\d{1,4})(?:$|[.)]\\s*\\D)
 3	technical	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	channels
 1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	channels_fts
 1	url	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	content://

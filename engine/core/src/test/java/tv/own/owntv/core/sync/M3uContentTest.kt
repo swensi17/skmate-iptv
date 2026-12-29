@@ -83,6 +83,50 @@ class M3uContentTest {
         assertEquals(MediaType.SERIES, media(",Pilot", "http://x.test/series/u/p/77.mp4"))
     }
 
+    /** A library as people share it: 3000 lines, a group per show, a space after the comma, an option before the address. */
+    @Test
+    fun `a library named by its groups comes apart into films and shows`() {
+        val text = buildString {
+            append("\uFEFF#EXTM3U\n\n")
+            fun line(group: String, name: String, url: String) {
+                append("#EXTINF:-1 group-title=\"$group\" tvg-logo=\"http://x.test/p.jpg\", $name \n")
+                append("#EXTVLCOPT:http-user-agent=Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)\n $url \n")
+            }
+            for (i in 1..1500) line("Фильмы", "Картина $i, часть вторая (${1950 + i % 70})", "http://x.test/f/$i.mp4.m3u8?i=1_2&s=v1")
+            for (s in 1..30) for (e in 1..40) line("Как делают вещи", "$s сезон $e серия", "http://x.test/k/$s-$e.m3u8")
+            for (i in 1..163) if (i != 57) line("КОТ И МЫШЬ", "$i", "http://x.test/t/$i.mp4")
+            line("Боевики", "300", "http://x.test/b/300.mp4")
+            line("Список", "1. Сигма (1999)", "http://x.test/b/1.mp4")
+        }
+        for (content in listOf(M3uContent.AUTO, M3uContent.MOVIES)) {
+            val sorter = M3uSorter(content)
+            val kinds = HashMap<Pair<String?, MediaType>, Int>()
+            val shows = HashSet<String>()
+            val spaced = ArrayList<String>()
+            val agents = HashSet<String?>()
+            runBlocking {
+                M3uParser().parse(text.byteInputStream()) { e ->
+                    val kind = sorter.kindOf(e)
+                    kinds.merge(e.groupTitle to kind, 1, Int::plus)
+                    if (kind == MediaType.SERIES) shows += M3uSyncer.parseM3uEpisode(e.name, e.groupTitle).show
+                    if (e.name != e.name.trim() || e.streamUrl != e.streamUrl.trim()) spaced += e.name
+                    agents += e.headers["User-Agent"]
+                }
+            }
+            assertEquals(
+                mapOf(
+                    ("Фильмы" to MediaType.MOVIE) to 1500, ("Как делают вещи" to MediaType.SERIES) to 1200,
+                    ("КОТ И МЫШЬ" to MediaType.SERIES) to 162, ("Боевики" to MediaType.MOVIE) to 1,
+                    ("Список" to MediaType.MOVIE) to 1,
+                ),
+                kinds.toMap(),
+            )
+            assertEquals(setOf("Как делают вещи", "КОТ И МЫШЬ"), shows)
+            assertEquals(emptyList<String>(), spaced)
+            assertEquals(setOf("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)"), agents)
+        }
+    }
+
     @Test
     fun `a tag is read in any case, and a series group wins over a film's tag`() {
         assertEquals(MediaType.SERIES, kind("""TVG-TYPE="Series",Кухня""", "http://x.test/a/1.mkv"))
