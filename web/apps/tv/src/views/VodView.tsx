@@ -1,3 +1,4 @@
+import { RunName } from "./RunName";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { comparer } from "../state/collate";
 import type { Movie, Show, VodCategory } from "@skmate/core";
@@ -274,7 +275,7 @@ export function VodView(p: {
             <Poster src={f.poster ?? folderArt.get(f.id)} name={f.name} />
             <span class="poster-year">{f.count}</span>
           </span>
-          <span class="poster-name">{f.name}</span>
+          <RunName class="poster-name" text={f.name} />
         </button>
       ))}
     </div>
@@ -290,7 +291,7 @@ export function VodView(p: {
             {it.year ? <span class="poster-year">{it.year}</span> : null}
             <ChannelMark name={(it as { channelName?: string }).channelName} logo={(it as { channelLogo?: string }).channelLogo} />
           </span>
-          <span class="poster-name">{it.name}</span>
+          <RunName class="poster-name" text={it.name} />
           {it.rating ? <span class="poster-meta">{t("vodRating", { r: it.rating.toFixed(1) })}</span> : null}
         </button>
       ))}

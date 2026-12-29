@@ -3,6 +3,7 @@
  * engine may never come, and the settings or the search would stay empty without a word.
  */
 import { DrmView } from "../drm/DrmView";
+import { KinoView } from "./KinoView";
 import { MultiviewScreen } from "./MultiviewScreen";
 import { SearchView } from "./SearchView";
 import { SettingsSheet } from "./SettingsSheet";
@@ -17,5 +18,6 @@ export const loadSportView = () => Promise.resolve(SportView);
 export const loadMultiviewScreen = () => Promise.resolve(MultiviewScreen);
 export const loadVodDetails = () => Promise.resolve(VodDetails);
 export const loadVodPlayer = () => Promise.resolve(VodPlayer);
+export const loadKinoView = () => Promise.resolve(KinoView);
 export const loadVodView = () => Promise.resolve(VodView);
 export const loadDrmView = () => Promise.resolve(DrmView);

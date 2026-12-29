@@ -26,7 +26,7 @@ export function trailerUrl(key: string, direct: boolean, origin: string): string
  * A film's trailer over its page, in YouTube's own player with our keys: OK stops and goes on, ◀ ▶ step ten seconds,
  * Back returns to the film. The frame takes no focus and no clicks, so nothing in it leads out of the app.
  */
-export function TrailerPlayer(p: { keys: readonly string[]; name: string; still: string | null; onClose: () => void }) {
+export function TrailerPlayer(p: { keys: readonly string[]; name: string; still: string | null; onClose: () => void; /** A whole film: it goes on from its place, its time is told, and its end is the end of a part. */ film?: { startMs: number; subtitle?: string | undefined; onTime: (positionMs: number, durationMs: number) => void; onEnd: () => void } }) {
   const [n, setN] = useState(0);
   const [begun, setBegun] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -52,6 +52,11 @@ export function TrailerPlayer(p: { keys: readonly string[]; name: string; still:
   };
   const close = useRef(p.onClose);
   close.current = p.onClose;
+  const film = useRef(p.film);
+  film.current = p.film;
+  const told = useRef(0);
+  const tellPlace = () => { const s = now.current; if (film.current && s.length > 0 && s.at > 1) film.current.onTime(Math.round(s.at * 1000), Math.round(s.length * 1000)); };
+  useEffect(() => () => tellPlace(), []);
   const toggle = () => { tell(now.current.paused ? "playVideo" : "pauseVideo"); show(); };
   const seek = (to: number) => {
     const s = now.current;
@@ -97,12 +102,13 @@ export function TrailerPlayer(p: { keys: readonly string[]; name: string; still:
       if (typeof info.currentTime === "number" && Date.now() - s.seeked > SEEN_MS / 5) {
         if (Math.floor(info.currentTime) !== Math.floor(s.at)) setAt(info.currentTime);
         s.at = info.currentTime;
+        if (on && Date.now() - told.current > 10_000) { told.current = Date.now(); tellPlace(); }
       }
       if (info.playerState === 1 && !s.words) { s.words = true; tell("setOption", ["captions", "track", {}]); tell("unloadModule", ["captions"]); }
       if (info.playerState !== undefined && info.playerState !== 1) s.words = false;
-      if (info.playerState === 1) { if (!on) { on = true; clearTimeout(late); clearTimeout(mute); setBegun(true); } s.paused = false; setPaused(false); show(); }
+      if (info.playerState === 1) { if (!on) { on = true; clearTimeout(late); clearTimeout(mute); setBegun(true); if (film.current && film.current.startMs > 0) seek(film.current.startMs / 1000); } s.paused = false; setPaused(false); show(); }
       else if (info.playerState === 2) { s.paused = true; setPaused(true); setHud(true); }
-      else if (info.playerState === 0 && on) { over = true; close.current(); }
+      else if (info.playerState === 0 && on) { over = true; if (film.current) { tellPlace(); film.current.onEnd(); } else close.current(); }
     };
     window.addEventListener("message", hear);
     return () => { over = true; clearTimeout(late); clearTimeout(mute); window.removeEventListener("message", hear); };
@@ -141,6 +147,7 @@ export function TrailerPlayer(p: { keys: readonly string[]; name: string; still:
           onLoad={() => { say({ event: "listening" }); tell("addEventListener", ["onError"]); }} />
       ) : null}
       {!begun ? <div class="trl-wait">{p.still ? <img src={p.still} alt="" /> : null}{key ? <div class="spinner"><Ticks /></div> : <div class="trl-none" role="status">{t("filmTrailerBlocked")}</div>}</div> : null}
+      {p.film && (hud || paused) ? <div class="trl-name"><b>{p.name}</b>{p.film.subtitle ? <span>{p.film.subtitle}</span> : null}</div> : null}
       <div class="trl-top">
         {quiet && begun ? <button type="button" class="trl-btn" aria-label={t("pfAudio")} onClick={(e) => { e.stopPropagation(); sound(); }}><Icon name="volume_mute" size={30} /></button> : null}
         <button type="button" class="trl-btn" aria-label={t("sa_settings_close")} onClick={(e) => { e.stopPropagation(); p.onClose(); }}><Icon name="close" size={30} /></button>

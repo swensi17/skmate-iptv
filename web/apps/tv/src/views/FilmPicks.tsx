@@ -1,3 +1,4 @@
+import { RunName } from "./RunName";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { ComponentChildren } from "preact";
 import type { Movie, Show } from "@skmate/core";
@@ -81,7 +82,7 @@ function PickCard(p: { row: Collection; it: Item; known: ReadonlyMap<Item, Known
         <Poster src={it.poster ?? knownPoster(k)} name={it.name} logo={(it as { logo?: boolean }).logo} />
         {year ? <span class="poster-year">{year}</span> : null}
       </span>
-      <span class="poster-name">{it.name}</span>
+      <RunName class="poster-name" text={it.name} />
     </button>
   );
 }

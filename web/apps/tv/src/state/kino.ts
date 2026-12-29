@@ -1,0 +1,262 @@
+import type { Episode, Movie, Show } from "@skmate/core";
+import { useEffect, useState } from "preact/hooks";
+import { FILMS } from "./films";
+import { askedTitles, plainName } from "./filmFacts";
+import type { VodSource } from "./library";
+import { scoped } from "./scope";
+
+/*
+ * The film hall every device has, whatever playlist is open: one list from SkMate's server, read once a day and kept.
+ * Its films come from two kinds of places: the studios' own channels, played in YouTube's embedded player, and free
+ * films of the Internet Archive, played as any film. The list alone is asked; a picture loads when its row is near.
+ * The libraries the viewer added stand among them: a list of well-known films tells their genre, country and studio.
+ */
+
+export interface KinoFilm { id: string; k: "m" | "s"; n: string; y: number; g: string[]; c: string[]; m: number | null; r: number | null; v: number; /** How much it is looked for now: 1000 and more for the films of this week. */ h?: number; p: string; b: string | null; d: string; s: string; o?: string[]; x?: string[]; yt?: string[]; u?: string[] }
+/** A film in one part is a [Movie], in several a [Show] whose [film] says TMDB knows it as one film. */
+export type KinoItem = (Movie | Show) & { film?: boolean; kino: KinoFilm };
+export interface KinoRow { id: string; name: string; look: "poster" | "wide" | "top" | "big"; items: KinoItem[] }
+/** A studio (its mark) or a collection (a still of its best film): OK shows its films alone. */
+export interface KinoTile { id: string; name: string; pic: string; of: "studio" | "set"; /** The posters of its three best films. */ fan?: string[]; /** How many titles, and how many of them are series. */ n?: number; shows?: number }
+export interface KinoTiles { id: string; name: string; look: "studio" | "tile" | "fan"; tiles: KinoTile[] }
+/** [group]: "ru" for the studios of the USSR and Russia, "kid" for those of children's films. */
+export interface KinoMark { id: string; name: string; pic: string; group?: string }
+export interface KinoHall { films: KinoItem[]; studios: KinoMark[]; sets: Array<{ id: string; name: string; look: string }> }
+export type KinoOrder = "known" | "new" | "old" | "best" | "az";
+export interface KinoPick { type: "all" | "movies" | "series" | "toons"; genre: string | null; decade: number | null; country: string | null; studio: string | null; set: string | null; from: string | null; order: KinoOrder }
+export const NO_PICK: KinoPick = { type: "all", genre: null, decade: null, country: null, studio: null, set: null, from: null, order: "known" };
+
+const SERVER = "https://nutrokstore.xyz/skmate/tv/kino/", ADDRESS = `${SERVER}v1.json`, KNOWN = `${SERVER}known.json`, KEPT = "skmate.kino.v1", DAY = 86_400_000;
+const MARK = "f:kino:";
+/** The same place the films of other playlists keep their progress in. */
+export const KINO_PLACE = FILMS;
+export const isKino = (id: string): boolean => id.slice(0, MARK.length) === MARK;
+/** "yt:key" plays in the embedded player. */
+export const clipOf = (url: string): string | null => (url.slice(0, 3) === "yt:" ? url.slice(3) : null);
+/** The studios' marks, made to be read on a dark card. */
+const MARKS = SERVER.replace(/kino\/$/, "logo/kn-");
+const picture = (size: string, path: string) => `https://image.tmdb.org/t/p/${size}${path}`;
+export const kindOf = (it: KinoItem): "movie" | "series" => ("url" in it ? "movie" : "series");
+export const stillOf = (it: KinoItem, size = "w780"): string | undefined => (it.kino?.b ? picture(size, it.kino.b) : undefined);
+
+const urls = (f: KinoFilm): string[] => f.yt ? f.yt.map((k) => `yt:${k}`) : f.u ?? [];
+export function toItem(f: KinoFilm): KinoItem {
+  const all = urls(f), base = { id: MARK + f.id, name: f.n, category: f.g[0] ?? "", poster: picture("w342", f.p), plot: f.d, year: f.y, ...(f.r ? { rating: f.r } : {}), kino: f };
+  return f.k === "m" && all.length === 1 ? { ...base, url: all[0] as string } : { ...base, film: f.k === "m" };
+}
+export const partsOf = (it: KinoItem): Episode[] => urls(it.kino).map((url, i) => ({ id: `${it.id}:${i + 1}`, season: 1, episode: i + 1, title: "", url }));
+
+const asked = (url: string): Promise<string> => fetch(url).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); });
+let kept: Promise<KinoHall> | null = null;
+const read = (text: string): KinoHall => {
+  const got = JSON.parse(text) as { films: KinoFilm[]; studios?: string[][]; sets?: string[][] };
+  return {
+    films: got.films.filter((f) => f.id && f.n && f.p && urls(f).length > 0).map(toItem),
+    studios: (got.studios ?? []).map((x) => ({ id: x[0] as string, name: x[1] as string, pic: x[2] ? `${MARKS}${x[0]}.png` : "", group: x[3] ?? "" })),
+    sets: (got.sets ?? []).map((x) => ({ id: x[0] as string, name: x[1] as string, look: x[2] as string })),
+  };
+};
+/** The hall's own list: the kept one at once, a fresh one when that is a day old. */
+export function kinoHall(ask: (url: string) => Promise<string> = asked): Promise<KinoHall> {
+  kept ??= (async () => {
+    let had: { at: number; text: string } | null = null;
+    try { had = JSON.parse(localStorage.getItem(KEPT) ?? "null") as { at: number; text: string } | null; } catch { /* asked again */ }
+    if (had && Date.now() - had.at < DAY) try { return read(had.text); } catch { /* asked again */ }
+    try {
+      const text = await ask(ADDRESS), films = read(text);
+      try { localStorage.setItem(KEPT, JSON.stringify({ at: Date.now(), text })); } catch { /* no room: asked at the next start */ }
+      return films;
+    } catch (e) { if (had) return read(had.text); throw e; }
+  })().catch((e: unknown) => { kept = null; throw e; });
+  return kept;
+}
+
+export const kinoFilms = (): Promise<KinoItem[]> => kinoHall().then((h) => h.films);
+
+/** Of the hall's own places: the studios' channels and the free films. A viewer's library goes by its playlist's id. */
+export const OURS = ["studios", "world"] as const;
+const OFF = "skmate.kinoOff.v1", heard = new Set<() => void>();
+export const kinoOff = (): string[] => { try { const x = JSON.parse(localStorage.getItem(scoped(OFF)) ?? "[]") as unknown; return Array.isArray(x) ? (x as string[]) : []; } catch { return []; } };
+export function setKinoOff(id: string, off: boolean): void {
+  const rest = kinoOff().filter((x) => x !== id);
+  try { localStorage.setItem(scoped(OFF), JSON.stringify(off ? [...rest, id] : rest)); } catch { /* for this time only */ }
+  heard.forEach((f) => f());
+}
+export function useKinoOff(): string[] {
+  const [off, set] = useState(kinoOff);
+  useEffect(() => { const f = () => set(kinoOff()); heard.add(f); return () => { heard.delete(f); }; }, []);
+  return off;
+}
+
+/** A well-known film: kind, name, original name, year, genres, countries, mark, votes, poster, still, studios, collections. */
+export type KnownFilm = ["m" | "s", string, string | 0, number, string[], string[], number, number, string, string | 0, string[], string[], number?];
+let index: Promise<Map<string, KnownFilm[]>> | null = null;
+export function indexOf(films: readonly KnownFilm[]): Map<string, KnownFilm[]> {
+  const by = new Map<string, KnownFilm[]>();
+  for (const f of films) for (const n of f[2] ? [f[1], f[2]] : [f[1]]) { const k = f[0] + plainName(n), l = by.get(k); if (l) l.push(f); else by.set(k, [f]); }
+  return by;
+}
+const knownFilms = (): Promise<Map<string, KnownFilm[]>> => (index ??= asked(KNOWN).then((x) => indexOf((JSON.parse(x) as { films: KnownFilm[] }).films)).catch(() => { index = null; return new Map(); }));
+/** One film of a viewer's library as the hall shows it; its id, link and progress stay its own. */
+export function ownItem(it: Movie | Show, known: ReadonlyMap<string, KnownFilm[]>): KinoItem {
+  const k = "url" in it ? "m" : "s", said = askedTitles(it.name, it.year ?? null), y = said.year ?? 0;
+  let f: KnownFilm | undefined;
+  for (const n of said.titles) { f = (known.get(k + plainName(n)) ?? []).find((x) => !y || Math.abs(x[3] - y) <= 1); if (f) break; }
+  const mark = it.rating && it.rating <= 10 ? it.rating : null, at = it.id.lastIndexOf("@");
+  return { ...it, name: f ? f[1] : (said.titles[0] ?? it.name), ...(it.poster || !f ? {} : { poster: picture("w342", f[8]) }),
+    kino: { id: it.id, k, n: it.name, y: f ? f[3] : y, g: f ? f[4] : [], c: f ? f[5] : [], m: null, r: f ? f[6] || null : mark, v: f ? f[7] : 0, p: f ? f[8] : "", b: f && f[9] ? f[9] : null, d: "", s: at < 0 ? "" : it.id.slice(at + 1), o: f ? f[10] : [], x: f ? f[11] : [], h: f ? f[12] ?? 0 : 0 } };
+}
+const pause = () => new Promise<void>((r) => setTimeout(r, 0));
+const owned = new WeakMap<VodSource, Promise<KinoItem[]>>();
+/** The viewer's libraries for the hall, made once and in short slices: the keys stay quick with a hundred thousand films. */
+export function ownFilms(source: VodSource): Promise<KinoItem[]> {
+  const had = owned.get(source);
+  if (had) return had;
+  const work = (async () => {
+    const [m, s, known] = await Promise.all([source.movies(null), source.shows(null), knownFilms()]);
+    const out: KinoItem[] = [];
+    let from = Date.now();
+    for (const list of [m, s] as Array<Array<Movie | Show>>) for (const it of list) {
+      out.push(ownItem(it, known));
+      if (Date.now() - from > 10) { await pause(); from = Date.now(); }
+    }
+    return out;
+  })().catch((e: unknown) => { owned.delete(source); throw e; });
+  owned.set(source, work);
+  return work;
+}
+
+/** A snowy evening in the plot does not make these a New Year film. */
+const DARK = ["ужасы", "криминал", "военный", "триллер", "история"], WARM = ["комедия", "семейный", "мультфильм", "фэнтези", "мелодрама"];
+const has = (it: KinoItem, g: string) => it.kino.g.indexOf(g) >= 0;
+const toon = (it: KinoItem) => has(it, "мультфильм");
+/** What is loved: the mark weighs as much as those who gave it. */
+const worths = new WeakMap<KinoItem, number>();
+const worth = (it: KinoItem): number => { let n = worths.get(it); if (n === undefined) worths.set(it, n = (it.kino.r ?? 0) * Math.log(2 + it.kino.v)); return n; };
+export function ordered(items: readonly KinoItem[], order: KinoOrder): KinoItem[] {
+  const by: Record<KinoOrder, (a: KinoItem, b: KinoItem) => number> = {
+    known: (a, b) => worth(b) - worth(a), new: (a, b) => b.kino.y - a.kino.y, old: (a, b) => a.kino.y - b.kino.y,
+    best: (a, b) => (b.kino.r ?? 0) - (a.kino.r ?? 0) || b.kino.v - a.kino.v, az: (a, b) => a.name.localeCompare(b.name),
+  };
+  return items.slice().sort(by[order]);
+}
+export function picked(items: readonly KinoItem[], p: KinoPick): KinoItem[] {
+  return ordered(items.filter((it) => (p.type === "all" || (p.type === "toons" ? toon(it) : !toon(it) && (p.type === "series") === (it.kino.k === "s")))
+    && (p.genre === null || has(it, p.genre)) && (p.decade === null || Math.floor(it.kino.y / 10) * 10 === p.decade) && (p.country === null || it.kino.c.indexOf(p.country) >= 0) && (p.studio === null || (it.kino.o ?? []).indexOf(p.studio) >= 0)
+    && (p.set === null || (it.kino.x ?? []).indexOf(p.set) >= 0) && (p.from === null || it.kino.s === p.from)), p.order);
+}
+export const isPicked = (p: KinoPick): boolean => p.type !== "all" || p.genre !== null || p.decade !== null || p.country !== null || p.studio !== null || p.set !== null || p.from !== null || p.order !== "known";
+/** The values a filter offers, the most common first; a value of one or two films is no choice. */
+export function choices<T extends string | number>(items: readonly KinoItem[], of: (it: KinoItem) => readonly T[], least = 3): T[] {
+  const n = new Map<T, number>();
+  for (const it of items) for (const v of of(it)) n.set(v, (n.get(v) ?? 0) + 1);
+  return Array.from(n.entries()).filter(([, c]) => c >= least).sort((a, b) => b[1] - a[1]).map(([v]) => v);
+}
+
+const LEAST = 6, MOST = 20, TILES = 40, FAN = 3;
+/** One film in several qualities, or in two libraries, stands in a row once. */
+const twin = (it: KinoItem) => `${it.name.toLowerCase()}|${it.kino.y}`;
+/** From the middle of December to the middle of January. */
+const holidays = (d: Date) => (d.getMonth() === 11 && d.getDate() > 10) || (d.getMonth() === 0 && d.getDate() < 15);
+/** The rows of the first page: the ten, the studios, then genres, large pictures and collections between them. A film stands in one row only. */
+export function rowsOf(items: readonly KinoItem[], words: Record<string, string>, hall: Pick<KinoHall, "studios" | "sets"> = { studios: [], sets: [] }, now = new Date()): Array<KinoRow | KinoTiles> {
+  const all = ordered(items, "known"), used = new Set<string>(), rows: Array<KinoRow | KinoTiles> = [];
+  const add = (id: string, look: KinoRow["look"], list: readonly KinoItem[], most = MOST) => {
+    const own: KinoItem[] = [], here = new Set<string>();
+    for (const it of list) {
+      const one = twin(it);
+      if (used.has(one) || here.has(one) || ((look === "wide" || look === "big") && !it.kino.b)) continue;
+      here.add(one); own.push(it);
+      if (own.length === most) break;
+    }
+    if (own.length < LEAST) return;
+    here.forEach((x) => used.add(x));
+    rows.push({ id, name: words[id] ?? id, look, items: own });
+  };
+  interface Had { n: number; shows: number; toons: number; magic: number; heat: number; best: KinoItem | null; fan: string[] }
+  const count = new Map<string, Had>(), seen = new Set<string>();
+  for (const it of all) {
+    if (seen.has(twin(it))) continue;
+    seen.add(twin(it));
+    const kid = toon(it) || has(it, "семейный"), magic = has(it, "фэнтези");
+    for (const k of (it.kino.o ?? []).concat(it.kino.x ?? [])) {
+      let c = count.get(k);
+      if (!c) count.set(k, c = { n: 0, shows: 0, toons: 0, magic: 0, heat: 0, best: null, fan: [] });
+      c.n++;
+      if (it.kino.k === "s") c.shows++;
+      if (kid) c.toons++;
+      if (magic) c.magic++;
+      if (c.n <= 5) c.heat += it.kino.h ?? 0;
+      c.best ??= it.kino.b ? it : null;
+      if (c.fan.length < FAN * 4 && it.poster) c.fan.push(it.poster);
+    }
+  }
+  const shown = new Set<string>(), front = new Set<string>(), stands = new Set<string>();
+  const tiles = (id: string, look: KinoTiles["look"], list: KinoTile[], least = 4) => { if (list.length >= least) rows.push({ id, name: words[id] ?? id, look, tiles: list.slice(0, TILES) }); };
+  const n = (id: string) => count.get(id)?.n ?? 0, share = (id: string, of: "toons" | "magic") => (count.get(id)?.[of] ?? 0) / Math.max(1, n(id));
+  /** Three posters of one collection: the film in front has not stood in front of another. */
+  const three = (id: string): string[] => {
+    const own = count.get(id)?.fan ?? [], first = own.find((x) => !front.has(x)) ?? own[0];
+    if (!first) return own;
+    front.add(first);
+    return [first, ...own.filter((x) => x !== first)].slice(0, FAN);
+  };
+  /** Collections as posters over posters; one stands in one row only, the most looked for first. */
+  const fans = (id: string, list: ReadonlyArray<{ id: string; name: string; studio?: boolean }>, least: number, most = MOST) => {
+    const own = list.filter((x) => !stands.has(x.id) && n(x.id) >= least && (count.get(x.id)?.fan.length ?? 0) >= FAN).sort((a, b) => (count.get(b.id)?.heat ?? 0) - (count.get(a.id)?.heat ?? 0) || n(b.id) - n(a.id)).slice(0, most);
+    if (own.length < 2) return;
+    own.forEach((x) => stands.add(x.id));
+    tiles(id, "fan", own.map((x) => ({ id: x.id, name: x.name, pic: "", of: x.studio ? "studio" as const : "set" as const, fan: three(x.id), n: n(x.id), shows: count.get(x.id)?.shows ?? 0 })), 2);
+  };
+  const made = (group: string) => hall.studios.filter((s) => (s.group ?? "") === group).map((s) => ({ id: s.id, name: s.name, studio: true }));
+  const looks = (look: string) => hall.sets.filter((s) => look.split(" ").indexOf(s.look) >= 0);
+  /** A film is the picture of one collection only. */
+  const sets = (id: string, look: string, least: number) => tiles(id, "tile", hall.sets.filter((s) => look.split(" ").indexOf(s.look) >= 0 && n(s.id) >= least).sort((a, b) => n(b.id) - n(a.id)).map((s) => {
+    const best = all.find((it) => it.kino.b && !shown.has(it.kino.b) && (it.kino.x ?? []).indexOf(s.id) >= 0) ?? count.get(s.id)?.best;
+    if (best?.kino.b) shown.add(best.kino.b);
+    return { id: s.id, name: s.name, pic: (best && stillOf(best)) ?? "", of: "set" as const };
+  }).filter((x) => x.pic));
+  const world = (it: KinoItem) => it.kino.s === "world";
+  const adult = all.filter((it) => !toon(it)), main = adult.filter((it) => !world(it));
+  /** What is looked for this week, of what is liked; without that knowledge the order of the liked stays. */
+  add("top", "top", main.filter((it) => it.kino.k === "m" && (it.kino.r ?? 0) >= 6.5).sort((a, b) => (b.kino.h ?? 0) - (a.kino.h ?? 0)), 10);
+  tiles("studios", "studio", hall.studios.filter((s) => n(s.id) >= 2).sort((a, b) => n(b.id) - n(a.id)).map((s) => ({ id: s.id, name: s.name, pic: s.pic, of: "studio" as const })), 3);
+  if (holidays(now)) add("holiday", "big", all.filter((it) => (it.kino.x ?? []).indexOf("k-new") >= 0 && !DARK.some((g) => has(it, g)) && WARM.some((g) => has(it, g))), 12);
+  fans("now", looks("now"), 3);
+  add("latest", "poster", ordered(main, "new").filter((it) => it.kino.y >= now.getFullYear() - 1 && it.kino.v > 0));
+  add("comedy", "poster", main.filter((it) => has(it, "комедия")));
+  add("kids", "big", all.filter((it) => !world(it) && (has(it, "семейный") || toon(it))), 14);
+  fans("kidsets", [...made("kid"), ...looks("set universe").filter((s) => share(s.id, "toons") >= 0.6)], 3);
+  sets("sets", "theme era", 4);
+  fans("home", made("ru"), 3);
+  add("love", "poster", main.filter((it) => has(it, "мелодрама")));
+  add("crime", "poster", main.filter((it) => has(it, "детектив") || has(it, "криминал")));
+  fans("shows", looks("show"), 4, 24);
+  fans("sagas", looks("universe"), 3);
+  add("war", "wide", main.filter((it) => has(it, "военный")));
+  fans("magic", looks("set universe").filter((s) => share(s.id, "magic") >= 0.6), 3);
+  sets("lands", "land", 4);
+  add("adventure", "poster", main.filter((it) => has(it, "приключения") || has(it, "боевик")));
+  add("fantasy", "poster", main.filter((it) => has(it, "фантастика") || has(it, "фэнтези")));
+  fans("abroad", made(""), 4);
+  sets("people", "person", 3);
+  add("series", "poster", adult.filter((it) => it.kino.k === "s"));
+  add("world", "wide", all.filter(world));
+  fans("parts", looks("set"), 3, TILES);
+  add("drama", "poster", main.filter((it) => has(it, "драма")));
+  add("toons", "poster", all.filter(toon));
+  add("fresh", "poster", ordered(main, "new").filter((it) => it.kino.y >= 1992));
+  add("rest", "poster", all.filter((it) => it.kino.v === 0));
+  return rows;
+}
+
+/** The hall as a library: a film's page shows its actors' films and films like it from here. */
+export function kinoSource(): VodSource {
+  const of = async (movie: boolean, cat: string | null) => (await kinoFilms()).filter((it) => (kindOf(it) === "movie") === movie && (cat === null || it.category === cat));
+  return {
+    categories: async () => choices(await kinoFilms(), (it) => (it.category ? [it.category] : []), 1).map((g) => ({ id: g, name: g })),
+    movies: async (c) => (await of(true, c)) as Movie[],
+    shows: async (c) => of(false, c),
+    episodes: async (show) => partsOf(show as KinoItem),
+  };
+}

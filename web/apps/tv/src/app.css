@@ -294,6 +294,8 @@ html[data-rtl] #app * { unicode-bidi: plaintext; }
 .poster-img { width: 220px; height: 320px; border-radius: var(--radius); object-fit: cover; background: var(--control); flex: none; }
 .poster-img.badge { font-size: 56px; }
 .poster:focus .badge { background: rgba(0,0,0,.14); color: var(--focus-text); }
+.run-name { display: block; }
+.run-name > .run-one { display: block; -webkit-line-clamp: none; overflow: hidden; white-space: nowrap; }
 .poster-name { font-size: 22px; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .poster-meta { font-size: 20px; color: var(--muted); }
 .poster:focus .poster-meta { color: var(--focus-text); opacity: .85; }

@@ -82,6 +82,8 @@ function FieldError({ text }: { text: string }) {
 
 export function AddSourceForm(p: {
   idPrefix: string;
+  /** A library of films: only a link or a file, and what is in it is known. */
+  library?: boolean;
   /** A playlist is loading: adding another now would only restart it. */
   busy?: boolean;
   /** Gets the link and the typed name ("" none), and says what was wrong, if anything. */
@@ -98,9 +100,9 @@ export function AddSourceForm(p: {
   const [kind, setKind] = useState<Kind>("m3u");
   useEffect(() => { p.onKind?.(kind); }, [kind]);
   /** The first step: which kind of source. */
-  const [choosing, setChoosing] = useState(true);
+  const [choosing, setChoosing] = useState(!p.library);
   const [name, setName] = useState("");
-  const [has, setHas] = useState<PlaylistKind>("auto");
+  const [has, setHas] = useState<PlaylistKind>(p.library ? "movies" : "auto");
   const [v, setV] = useState<Record<FieldId, string>>({ url: "", server: "", user: "", pass: "", portal: "", mac: "" });
   const [shown, setShown] = useState(false);
   const [sent, setSent] = useState<string | null>(null);
@@ -116,7 +118,7 @@ export function AddSourceForm(p: {
   useEffect(() => { const h = setTimeout(() => focusFirst(document, choosing ? id(`kind-${kind}`) : id(`f-${FIELDS_OF[kind][0]}`)), 30); return () => clearTimeout(h); }, [choosing]);
 
   // Back on the form returns to the kinds (before the window's own Back, which would close it); an open entry keeps its own.
-  const inForm = !choosing;
+  const inForm = !choosing && !p.library;
   useEffect(() => {
     if (!inForm) return;
     const onKey = (e: KeyboardEvent) => {
@@ -221,8 +223,8 @@ export function AddSourceForm(p: {
   }
   return (
     <div class="src-form">
-      <FormRow id={id("type")} icon={KIND_ICON[kind]} title={t("sa_settings_source_type")} line={t(KIND_LABEL[kind])} end={chevron}
-        onClick={() => { setChoosing(true); setSent(null); }} />
+      {p.library ? null : <FormRow id={id("type")} icon={KIND_ICON[kind]} title={t("sa_settings_source_type")} line={t(KIND_LABEL[kind])} end={chevron}
+        onClick={() => { setChoosing(true); setSent(null); }} />}
       <InlineField id={id("name")} label={t("playlistName")} value={name} placeholder="" maxLength={60} onKey={(e) => toGo(e)}
         onCommit={(x) => setName(x.slice(0, 60))} />
       {FIELDS_OF[kind].map((f) => (
@@ -240,7 +242,7 @@ export function AddSourceForm(p: {
           ) : null}
         </Fragment>
       ))}
-      {kind === "m3u" ? <FormRow id={id("has")} icon="MOVIES" title={t("plHas")} line={kindWords(has)} onKey={(e) => toGo(e)} onClick={() => setHas(nextKind(has))} /> : null}
+      {kind === "m3u" && !p.library ? <FormRow id={id("has")} icon="MOVIES" title={t("plHas")} line={kindWords(has)} onKey={(e) => toGo(e)} onClick={() => setHas(nextKind(has))} /> : null}
       {kind === "m3u" && canPickFile ? (
         <>
           <FormRow id={id("file")} icon="FOLDER" title={t("plFilePick")} line={t("plKindHintFile")} onClick={filePick.open} onKey={(e) => toGo(e)} />

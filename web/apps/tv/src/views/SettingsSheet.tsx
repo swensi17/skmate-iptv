@@ -101,6 +101,7 @@ interface Props {
   onAskReset: () => void;
   guide: { data: GuideData; status: GuideStatus; outcomes: SourceOutcome[]; linked: number; onRefresh: () => void; onClear: () => void };
   channelCount: number;
+  filmShare: number;
   active: PlaylistEntry | null;
   headerGuides: string[];
   book: ProfileBook;
@@ -316,7 +317,7 @@ export function SettingsSheet(p: Props) {
   };
 
   const playlists = () => (
-    <PlaylistsPanel store={p.store} status={p.status} channelCount={p.channelCount} onAdd={p.onAddPlaylist} onAddFile={p.onAddPlaylistFile}
+    <PlaylistsPanel store={p.store} status={p.status} channelCount={p.channelCount} filmShare={p.filmShare} onAdd={p.onAddPlaylist} onAddFile={p.onAddPlaylistFile}
       onSelect={p.onSelectPlaylist} onEdit={p.onEditPlaylist} onAskDelete={p.onAskDeletePlaylist}
       every={s.plEvery} onEvery={(v) => p.onChange({ ...s, plEvery: v })} onRefresh={p.onRefreshPlaylist} />
   );

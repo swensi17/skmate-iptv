@@ -2,19 +2,21 @@ import { kindOf, PLAYLIST_KINDS, type PlaylistKind } from "@skmate/core";
 import { fromEntries } from "../state/library";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { PL_EVERY, RefreshRows } from "./refreshRows";
-import { focusFirst, Icon, Popup, Presence, useLayout, useOwnBack } from "@skmate/ui";
+import { focusFirst, Icon, Popup, Presence, Toggle, useLayout, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { desktop, type CompanionPayload } from "../state/desktop";
 import { isLocal, maybePlaylist, nameOfFile } from "../state/localFiles";
-import { freeName, nameFromUrl, splitLists, stalkerSource, xtreamUrl, type PlaylistStore } from "../state/playlists";
+import { freeName, isLibrary, nameFromUrl, splitLists, stalkerSource, xtreamUrl, type PlaylistStore } from "../state/playlists";
 import type { Status } from "../state/usePlaylists";
 import { EditPlaylist, kindWords } from "./EditPlaylist";
 import { LinkDialog } from "./LinkDialog";
 import { ASK_MS, readCopiedPlaylist } from "../platform/clipboard";
-import { ChoiceList, EditorLayer, SIcon, SNote, SRow, useSheet, useSheetBack, OverSheet } from "./SettingsKit";
+import { ChoiceList, EditorLayer, SIcon, SHeading, SNote, SRow, useSheet, useSheetBack, OverSheet } from "./SettingsKit";
 import { useFilePicker } from "./useFilePicker";
 import { useNaming } from "./useNaming";
 import { canPickFiles } from "../platform/files";
+import { OURS, setKinoOff, useKinoOff } from "../state/kino";
+import { kinoWords } from "./kinoWords";
 import { AddSourceForm, FormRow, KIND_MARK, SourceWindow, type Kind } from "./AddSource";
 
 interface Props {
@@ -22,6 +24,8 @@ interface Props {
   status: Status;
   /** How many channels the playlist in use has now (0 while it loads). */
   channelCount: number;
+  /** How much of it is films and series, 0 to 1. */
+  filmShare: number;
   onAdd: (input: string, name?: string, kind?: PlaylistKind) => string | null;
   onAddFile: (fileName: string, text: string, kind?: PlaylistKind, name?: string) => Promise<string | null>;
   onSelect: (id: string) => void;
@@ -46,20 +50,21 @@ function sourceOf(url: string): string {
  * the list shows the new one in use.
  */
 function AddSource(p: {
-  closing: boolean; busy: boolean; chooser: boolean; onPhone: () => void; onChooser: () => void; onClose: () => void; onDone: () => void;
+  closing: boolean; busy: boolean; chooser: boolean; /** A library of films is added, not a playlist of channels. */ library: boolean; onPhone: () => void; onChooser: () => void; onClose: () => void; onDone: () => void;
   onAdd: (link: string, name?: string, kind?: PlaylistKind) => string | null; onAddFile: Props["onAddFile"]; names: PlaylistStore["list"];
 }) {
   const [kind, setKind] = useState<Kind>("m3u");
+  const KINO = kinoWords(), what = p.library ? KINO.add as string : t("sa_setup_add_source"), as: PlaylistKind | undefined = p.library ? "movies" : undefined;
   return (
-    <SourceWindow closing={p.closing} parents={p.chooser ? [t("sa_settings_playlists")] : [t("sa_setup_add_source")]} onClose={p.onClose}
-      title={p.chooser ? t("sa_setup_add_source") : t("sa_settings_add_type_here")}
-      icon={p.chooser ? "playlist" : KIND_MARK[kind]} description={t("sa_setup_byo_source_description")}>
+    <SourceWindow closing={p.closing} parents={p.chooser ? [t("sa_settings_playlists")] : [what]} onClose={p.onClose}
+      title={p.chooser ? what : t("sa_settings_add_type_here")}
+      icon={p.library ? "movies" : p.chooser ? "playlist" : KIND_MARK[kind]} description={p.library ? KINO.addHint : t("sa_setup_byo_source_description")}>
       {p.chooser ? (
-        <ChooserRows onPhone={p.onPhone} onType={p.onChooser}
-          onFile={async (fileName, text, name) => { const err = await p.onAddFile(fileName, text, undefined, name); if (!err) p.onDone(); return err; }}
-          onLink={(link, name) => { const err = p.onAdd(link, name); if (!err) p.onDone(); return err; }} names={p.names} />
+        <ChooserRows library={p.library} onPhone={p.onPhone} onType={p.onChooser}
+          onFile={async (fileName, text, name) => { const err = await p.onAddFile(fileName, text, as, name); if (!err) p.onDone(); return err; }}
+          onLink={(link, name) => { const err = p.onAdd(link, name, as); if (!err) p.onDone(); return err; }} names={p.names} />
       ) : (
-        <AddSourceForm idPrefix="pl" busy={p.busy} onKind={setKind}
+        <AddSourceForm idPrefix="pl" library={p.library} busy={p.busy} onKind={setKind}
           onSubmit={(link, name, has) => { const err = p.onAdd(link, name, has); if (!err) p.onDone(); return err; }}
           onFile={async (fileName, text, has, name) => { const err = await p.onAddFile(fileName, text, has, name); if (!err) p.onDone(); return err; }} />
       )}
@@ -68,7 +73,7 @@ function AddSource(p: {
 }
 
 /** "From your phone", "From the clipboard", "From a file" and "Type it here", each with its short line (AddSourceChooserScreen.kt). */
-function ChooserRows(p: { onPhone: () => void; onType: () => void; onFile: (fileName: string, text: string, name?: string) => Promise<string | null>; onLink: (link: string, name: string) => string | null; names: PlaylistStore["list"] }) {
+function ChooserRows(p: { library: boolean; onPhone: () => void; onType: () => void; onFile: (fileName: string, text: string, name?: string) => Promise<string | null>; onLink: (link: string, name: string) => string | null; names: PlaylistStore["list"] }) {
   const { compact, size } = useLayout();
   // On the phone itself there is nothing to scan from a TV: it types and pastes right here (the same as in Wizard.tsx).
   const here = compact && size === "phone" && !desktop();
@@ -104,7 +109,7 @@ function ChooserRows(p: { onPhone: () => void; onType: () => void; onFile: (file
       {file.node}
       {naming.node}
       {pasteErr ? <div class="src-field-error"><span>{pasteErr}</span></div> : null}
-      <FormRow id="pl-ch-type" icon="PENCIL" title={t("sa_settings_add_type_here")} line={t(compact ? "cardTypeLine" : "sa_settings_line_add_type_here")} end={end} onClick={p.onType} />
+      <FormRow id="pl-ch-type" icon="PENCIL" title={t("sa_settings_add_type_here")} line={p.library ? undefined : t(compact ? "cardTypeLine" : "sa_settings_line_add_type_here")} end={end} onClick={p.onType} />
     </div>
   );
 }
@@ -139,6 +144,9 @@ export function PlaylistsPanel(p: Props) {
   // A playlist from a phone, as on Android: the phone opens this computer's address and sends the form (Windows app).
   const [editing, setEditing] = useState<string | null>(null);
   const [remote, setRemote] = useState(false);
+  /** "Add a library" was pressed: what comes, from here or from a phone, goes among the films. */
+  const [library, setLibrary] = useState(false);
+  const off = useKinoOff(), KINO = kinoWords();
   const [remoteError, setRemoteError] = useState<string | null>(null);
   // null: closed; "choose": the two ways (a phone or here); "type": the form.
   const [adding, setAdding] = useState<"choose" | "type" | null>(null);
@@ -149,8 +157,9 @@ export function PlaylistsPanel(p: Props) {
   useSheetBack(choosing, () => { setChoosing(false); back("pl-show"); });
   const take = async (x: CompanionPayload) => {
     let err: string | null;
-    if (x.type === "m3u" && x.playlistContent.trim()) err = await p.onAddFile(x.playlistFileName || "playlist.m3u", x.playlistContent, undefined, x.name.trim() || (x.playlistFileName ? undefined : freeName(t("plMine"), p.store.list)));
-    else if (x.type === "m3u") err = p.onAdd(x.server, x.name.trim() || undefined);
+    const as: PlaylistKind | undefined = library ? "movies" : undefined;
+    if (x.type === "m3u" && x.playlistContent.trim()) err = await p.onAddFile(x.playlistFileName || "playlist.m3u", x.playlistContent, as, x.name.trim() || (x.playlistFileName ? undefined : freeName(t("plMine"), p.store.list)));
+    else if (x.type === "m3u") err = p.onAdd(x.server, x.name.trim() || undefined, as);
     else {
       const link = x.type === "xtream" ? xtreamUrl(x.server, x.user, x.pass) : stalkerSource(x.portalUrl, x.mac);
       err = link ? p.onAdd(link, x.name.trim() || undefined) : t(x.type === "xtream" ? "xtBad" : "stkMacBad");
@@ -167,6 +176,8 @@ export function PlaylistsPanel(p: Props) {
     if (!newOne) return;
     if (p.status.kind === "error" || newOne.kind || !fromEntries(newOne.url)) { setFresh(null); return; }
     if (p.status.kind !== "idle" || p.store.activeId !== newOne.id || p.channelCount === 0) return;
+    // Films alone, or all but: a library, whichever button it came by.
+    if (p.filmShare >= 0.9) { setFresh(null); p.onEdit(newOne.id, newOne.name, newOne.url, "movies"); return; }
     const id = setTimeout(() => { setFresh(null); setAsking(newOne.id); }, 400);
     return () => clearTimeout(id);
   }, [newOne, p.status.kind, p.store.activeId, p.channelCount]);
@@ -184,9 +195,9 @@ export function PlaylistsPanel(p: Props) {
   }, [p.store.list.length]);
 
   // A playlist of films is not one to show the channels of: its films are in their sections.
-  const { live, films } = splitLists(p.store.list);
+  const { live } = splitLists(p.store.list), films = p.store.list.filter((x) => isLibrary(x));
   const lineOf = (id: string, url: string): { text: string; error?: boolean } => {
-    const where = films.some((x) => x.id === id) ? `${kindWords("movies")}  ·  ${sourceOf(url)}` : sourceOf(url);
+    const where = sourceOf(url);
     if (p.store.activeId !== id) return { text: where };
     if (p.status.kind === "loading") return { text: t("playlistLoading") };
     if (p.status.kind === "error") return { text: p.status.message, error: true };
@@ -200,7 +211,7 @@ export function PlaylistsPanel(p: Props) {
       {live.length > 1 ? (
         <SRow id="pl-show" icon="LIST" title={t("sa_settings_show_playlist")} line={active?.name ?? ""} marked={choosing} onOk={() => setChoosing(true)} />
       ) : null}
-      {p.store.list.map((pl) => {
+      {p.store.list.filter((x) => !isLibrary(x)).map((pl) => {
         const st = lineOf(pl.id, pl.url);
         return (
           <SRow key={pl.id} id={`pl-${pl.id}`} icon="PLAYLIST" title={pl.name} line={st.text} className={st.error ? "pl-bad" : undefined}
@@ -210,7 +221,11 @@ export function PlaylistsPanel(p: Props) {
       {p.store.list.length > 0 ? (
         <RefreshRows id="pl-refresh" value={p.every} choices={PL_EVERY} busy={p.status.kind === "loading"} onPick={p.onEvery} onNow={p.onRefresh} />
       ) : null}
-      <SRow id="pl-add-open" icon="ADD" title={t("sa_settings_sources_add")} onOk={() => setAdding("choose")} />
+      <SRow id="pl-add-open" icon="ADD" title={t("emptyAdd")} onOk={() => { setLibrary(false); setAdding("choose"); }} />
+      <SHeading text={KINO.libraries as string} />
+      {OURS.map((x) => <SRow key={x} id={`pl-kino-${x}`} icon="MOVIES" title={KINO[`from-${x}`] as string} end={<Toggle on={off.indexOf(x) < 0} />} onOk={() => setKinoOff(x, off.indexOf(x) < 0)} />)}
+      {films.map((x) => <SRow key={x.id} id={`pl-${x.id}`} icon="MOVIES" title={x.name} line={lineOf(x.id, x.url).text} end={<Toggle on={off.indexOf(x.id) < 0} />} onOk={() => setActions(x.id)} />)}
+      <SRow id="pl-add-library" icon="ADD" title={KINO.add as string} line={KINO.addHint} onOk={() => { setLibrary(true); setAdding("choose"); }} />
       {choosing ? (
         <EditorLayer title={t("sa_settings_show_playlist")}>
           <ChoiceList value={p.store.activeId} options={live.map((x) => ({ value: x.id as string | null, label: x.name }))}
@@ -219,6 +234,7 @@ export function PlaylistsPanel(p: Props) {
       ) : null}
       {acting ? (
         <ActionsPopup title={acting.name} onClose={() => setActions(null)} actions={[
+          ...(isLibrary(acting) ? [{ icon: "MOVIES", text: KINO[off.indexOf(acting.id) < 0 ? "off" : "on"] as string, run: () => setKinoOff(acting.id, off.indexOf(acting.id) < 0) }] : []),
           ...(p.store.activeId !== acting.id && live.some((x) => x.id === acting.id) ? [{ icon: "PLAYLIST", text: t("sa_settings_show_playlist"), run: () => p.onSelect(acting.id) }] : []),
           { icon: "PENCIL", text: t("sa_settings_sources_edit"), run: () => setEditing(acting.id) },
           { icon: "TRASH", text: t("sa_settings_sources_delete"), danger: true, run: () => p.onAskDelete(acting.id) },
@@ -235,9 +251,9 @@ export function PlaylistsPanel(p: Props) {
       ) : null}
       <Presence show={adding !== null}>
         {(out) => (
-          <AddSource closing={out} busy={p.status.kind === "loading"} chooser={adding === "choose"}
+          <AddSource closing={out} busy={p.status.kind === "loading"} chooser={adding === "choose"} library={library}
             onPhone={() => { setAdding(null); setRemoteError(null); setRemote(true); }} onChooser={() => setAdding("type")}
-            onClose={() => { if (adding === "type") { setAdding("choose"); return; } setAdding(null); setTimeout(() => back("pl-add-open"), 0); }}
+            onClose={() => { if (adding === "type") { setAdding("choose"); return; } setAdding(null); setTimeout(() => back(library ? "pl-add-library" : "pl-add-open"), 0); }}
             onDone={() => setAdding(null)}
             onAdd={p.onAdd} onAddFile={p.onAddFile} names={p.store.list} />
         )}
