@@ -5,7 +5,7 @@
 const RU: Record<string, string> = {
   title: "Медиатека", nav: "Кино", all: "Всё", movies: "Фильмы", series: "Сериалы", toons: "Мультфильмы", genre: "Жанр", decade: "Годы", country: "Страна", known: "Популярные", new: "Сначала новые", old: "Сначала старые", best: "Высокий рейтинг", az: "По алфавиту", order: "Порядок",
   any: "Любой", reset: "Сбросить", none: "Таких фильмов нет", top: "Топ-10", comedy: "Комедии", kids: "Для всей семьи", love: "Мелодрамы", crime: "Детективы", war: "Военное кино", adventure: "Приключения", world: "Мировая классика", drama: "Драмы", fresh: "После 1992 года", offline: "Список фильмов не загрузился",
-  studios: "Студии", brands: "Коллекции студий", lands: "Кино мира", sets: "Подборки", sagas: "Киновселенные и серии", people: "Режиссёры", holiday: "Новогоднее кино", latest: "Новинки", fantasy: "Фантастика", rest: "Ещё фильмы", part: "Часть {n}", count: "Фильмов: {n}",
+  studios: "Студии", now: "Сейчас в топе", kidsets: "Детские коллекции", home: "Студии СССР и России", abroad: "Зарубежные студии", shows: "Подборки сериалов", magic: "Волшебство и фэнтези", parts: "Серии фильмов", lands: "Кино мира", sets: "Подборки", sagas: "Киновселенные", people: "Режиссёры", holiday: "Новогоднее кино", latest: "Новинки", fantasy: "Фантастика", rest: "Ещё фильмы", part: "Часть {n}", count: "Фильмов: {n}", countShows: "Сериалов: {n}", countAll: "Фильмов и сериалов: {n}",
   from: "Источник", everywhere: "Все источники", "from-studios": "Киностудии", "from-world": "Мировая классика", setUp: "Настроить", empty: "Источники выключены",
   libraries: "Медиатеки", add: "Добавить медиатеку", addHint: "Ссылка на фильмы и сериалы", on: "Включить", off: "Выключить",
   ussr: "СССР",
@@ -13,7 +13,7 @@ const RU: Record<string, string> = {
 const EN: Record<string, string> = {
   title: "Library", nav: "Films", all: "All", movies: "Movies", series: "Series", toons: "Cartoons", genre: "Genre", decade: "Years", country: "Country", known: "Popular", new: "Newest first", old: "Oldest first", best: "Top rated", az: "A to Z", order: "Order",
   any: "Any", reset: "Reset", none: "No such films", top: "Top 10", comedy: "Comedies", kids: "For the whole family", love: "Romance", crime: "Detective stories", war: "War films", adventure: "Adventure", world: "World classics", drama: "Drama", fresh: "After 1992", offline: "The list of films did not load",
-  studios: "Studios", brands: "Studio collections", lands: "Cinema of the world", sets: "Collections", sagas: "Film universes and series", people: "Directors", holiday: "New Year films", latest: "New releases", fantasy: "Science fiction and fantasy", rest: "More films", part: "Part {n}", count: "Films: {n}",
+  studios: "Studios", now: "In the top now", kidsets: "Children's collections", home: "Studios of the USSR and Russia", abroad: "World studios", shows: "Series collections", magic: "Magic and fantasy", parts: "Film series", lands: "Cinema of the world", sets: "Collections", sagas: "Film universes", people: "Directors", holiday: "New Year films", latest: "New releases", fantasy: "Science fiction and fantasy", rest: "More films", part: "Part {n}", count: "Films: {n}", countShows: "Series: {n}", countAll: "Films and series: {n}",
   from: "Source", everywhere: "All sources", "from-studios": "Film studios", "from-world": "World classics", setUp: "Set up", empty: "The sources are off",
   libraries: "Libraries", add: "Add a library", addHint: "A link to films and series", on: "Turn on", off: "Turn off", ussr: "USSR",
 };

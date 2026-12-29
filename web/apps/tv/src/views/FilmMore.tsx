@@ -1,3 +1,4 @@
+import { RunName } from "./RunName";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { Movie, Show } from "@skmate/core";
 import { Icon } from "@skmate/ui";
@@ -49,7 +50,7 @@ export function FilmRow(p: { id: string; name: string; items: readonly Found[]; 
           const art = f.item.poster ?? foundPoster(f.item);
           return (<button type="button" class="film-card" key={`${f.kind}${f.item.id}`} data-focus={`fm-${p.id}-${f.kind}-${f.item.id}`} onClick={() => p.onOpen(art && !f.item.poster ? { ...f.item, poster: art } : f.item, f.kind)}>
             {near ? <Poster src={art} name={f.item.name} /> : <span class="poster-img" />}
-            <span class="film-card-name">{f.item.name}</span>
+            <RunName class="film-card-name" text={f.item.name} />
           </button>);
         })}
       </div>

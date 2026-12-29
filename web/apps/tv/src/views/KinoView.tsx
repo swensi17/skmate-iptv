@@ -7,6 +7,7 @@ import type { VodSource } from "../state/library";
 import type { Progress } from "../state/progress";
 import { LoadingState } from "./Spinner";
 import { SearchEntry } from "./EntryRow";
+import { RunName } from "./RunName";
 import { Poster } from "./VodView";
 import { kinoWords } from "./kinoWords";
 import "./kino.css";
@@ -25,9 +26,9 @@ function Card(p: { it: KinoItem; id: string; look: KinoRow["look"]; place?: numb
       <span class="kn-pic">
         <Poster src={p.look === "wide" ? stillOf(p.it) : p.look === "big" ? stillOf(p.it, "w1280") : p.it.poster} name={p.it.name} />
         {f.r ? <span class="kn-rate">{f.r.toFixed(1)}</span> : null}
-        {p.look === "big" ? <span class="kn-over"><span class="kn-name">{p.it.name}</span><span class="kn-sub">{sub}</span></span> : null}
+        {p.look === "big" ? <span class="kn-over"><RunName class="kn-name" text={p.it.name} /><span class="kn-sub">{sub}</span></span> : null}
       </span>
-      {p.look === "big" ? null : <><span class="kn-name">{p.it.name}</span><span class="kn-sub">{sub}</span></>}
+      {p.look === "big" ? null : <><RunName class="kn-name" text={p.it.name} /><span class="kn-sub">{sub}</span></>}
     </button>
   );
 }
@@ -38,15 +39,15 @@ function Tile(p: { tile: KinoTile; id: string; look: KinoTiles["look"]; onOpen: 
   if (p.look === "fan") return (
     <button class="kn-card kn-f" data-focus={p.id} onClick={() => p.onOpen(p.tile)}>
       <span class="kn-pic">{(p.tile.fan ?? []).map((x, i) => <img key={i} class={`f${i}`} src={x} alt="" loading="lazy" decoding="async" />)}</span>
-      <span class="kn-name">{p.tile.name}</span>
-      <span class="kn-sub">{(kinoWords().count as string).replace("{n}", String(p.tile.n ?? 0))}</span>
+      <RunName class="kn-name" text={p.tile.name} />
+      <span class="kn-sub">{(kinoWords()[!p.tile.shows ? "count" : p.tile.shows === p.tile.n ? "countShows" : "countAll"] as string).replace("{n}", String(p.tile.n ?? 0))}</span>
     </button>
   );
   return (
     <button class={`kn-card ${LOOK[p.look]}`} data-focus={p.id} aria-label={p.tile.name} onClick={() => p.onOpen(p.tile)}>
       <span class="kn-pic">
         {none ? null : <img src={p.tile.pic} alt="" loading="lazy" decoding="async" onError={() => setBad(true)} />}
-        {p.look === "tile" || none ? <span class="kn-over"><span class="kn-name">{p.tile.name}</span></span> : null}
+        {p.look === "tile" || none ? <span class="kn-over"><RunName class="kn-name" text={p.tile.name} /></span> : null}
       </span>
     </button>
   );
@@ -221,7 +222,7 @@ export function KinoView(p: { /** The viewer's libraries that are on, and what t
                   {p.continued.map((r) => (
                     <button class="kn-card kn-w" key={r.itemId} data-focus={`kn-cont-${r.itemId}`} onClick={() => p.onContinue(r)}>
                       <span class="kn-pic"><Poster src={stillOf(r.item as KinoItem) ?? r.poster} name={r.name} /><span class="kn-bar"><i style={{ width: `${Math.round((r.positionMs / r.durationMs) * 100)}%` }} /></span></span>
-                      <span class="kn-name">{r.name}</span>
+                      <RunName class="kn-name" text={r.name} />
                     </button>
                   ))}
                 </div>

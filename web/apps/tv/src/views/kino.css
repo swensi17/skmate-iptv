@@ -4,8 +4,11 @@
 .kn-page::-webkit-scrollbar { display: none; }
 .kino h2 { margin: 0 0 20px; text-align: left; }
 .kn-tools { display: flex; flex: none; align-items: center; margin-bottom: 18px; }
-.kn-tools > :first-child { flex: 0 0 360px; margin-right: 16px; }
-.kn-chips { display: flex; min-width: 0; }
+/* The search takes the room that is left, the filters stand at the right edge. */
+.kn-tools > :first-child { flex: 1 1 260px; width: auto; min-width: 220px; max-width: none; margin-right: 40px; }
+.kn-chips { display: flex; flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.kn-chips::-webkit-scrollbar { display: none; }
+.kn-chips > :last-child { margin-right: 0; }
 .kn-chip { display: inline-flex; align-items: center; flex: none; height: 56px; margin-right: 12px; padding: 0 22px; border: 0; border-radius: 14px; background: var(--st-control-solid); color: var(--st-text); font: 600 22px/1 var(--st-font); cursor: pointer; }
 .kn-chip > span + svg { margin-left: 12px; transform: rotate(90deg); opacity: .7; }
 .kn-chip > svg + span { margin-left: 10px; }
@@ -40,14 +43,16 @@
 .kn-card.kn-c .kn-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .kn-card.kn-s .kn-pic img { max-width: 164px; max-height: 78px; }
 /* The best film stands in front, two more look out from behind it. */
-.kn-row.kn-f .kn-strip { min-height: 326px; }
+.kn-row.kn-f .kn-strip { min-height: 340px; padding-top: 22px; }
 .kn-card.kn-f { width: 336px; }
-.kn-card.kn-f .kn-pic { height: 236px; }
-.kn-card.kn-f .kn-pic img { position: absolute; top: 24px; width: 118px; height: 177px; border-radius: 10px; object-fit: cover; }
-.kn-card.kn-f .kn-pic .f0 { left: 101px; top: 14px; width: 134px; height: 201px; z-index: 1; box-shadow: 0 6px 20px rgba(0, 0, 0, .5); }
-.kn-card.kn-f .kn-pic .f1 { left: 18px; opacity: .72; }
-.kn-card.kn-f .kn-pic .f2 { right: 18px; opacity: .72; }
-.kn-over { position: absolute; left: 0; right: 0; bottom: 0; padding: 72px 20px 16px; background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, .84)); color: #fff; }
+.kn-card.kn-f .kn-pic { height: 222px; overflow: visible; background: #30363b linear-gradient(#383f45, #2a2f34); }
+/* Turned by a flat slant, which is drawn once and asks nothing of a weak TV: no 3D layers, nothing moves. */
+.kn-card.kn-f .kn-pic img { position: absolute; top: 26px; width: 104px; height: 172px; border-radius: 10px; object-fit: cover; }
+.kn-card.kn-f .kn-pic .f0 { left: 99px; top: -14px; width: 138px; height: 207px; z-index: 1; box-shadow: 0 10px 22px rgba(0, 0, 0, .55); }
+.kn-card.kn-f .kn-pic .f1 { left: 10px; transform: skewY(-6deg); opacity: .8; }
+.kn-card.kn-f .kn-pic .f2 { right: 10px; transform: skewY(6deg); opacity: .8; }
+/* A hair past the edges: the picture under it must not shine through as a thin line. */
+.kn-over { position: absolute; left: -1px; right: -1px; bottom: -2px; padding: 72px 21px 18px; background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, .84)); color: #fff; }
 .kn-over .kn-name { margin: 0; font-size: 26px; }
 .kn-over .kn-sub { color: rgba(255, 255, 255, .8); }
 .kn-card.kn-s .kn-over { top: 0; display: flex; align-items: center; justify-content: center; padding: 0 12px; background: none; }
@@ -73,7 +78,7 @@
 :root[data-layout="compact"] .kn-page { margin: 0; padding: calc(14px + var(--safe-top, 0px)) var(--pad-r) 24px var(--pad-x); overscroll-behavior: contain; }
 :root[data-layout="compact"] .kn-page h2 { margin: 0 0 12px; font-size: 26px; }
 :root[data-layout="compact"] .kn-tools { display: block; margin-bottom: 18px; }
-:root[data-layout="compact"] .kn-tools > :first-child { margin: 0 0 10px; }
+:root[data-layout="compact"] .kn-tools > :first-child { max-width: none; margin: 0 0 10px; }
 :root[data-layout="compact"] .kn-chips { margin: 0 calc(-1 * var(--pad-r)) 0 calc(-1 * var(--pad-x)); padding: 0 var(--pad-r) 0 var(--pad-x); overflow-x: auto; scrollbar-width: none; }
 :root[data-layout="compact"] .kn-chips::-webkit-scrollbar { display: none; }
 :root[data-layout="compact"] .kn-chip { height: 40px; margin-right: 8px; padding: 0 16px; border-radius: 12px; font-size: 15px; }
@@ -105,12 +110,12 @@
 :root[data-layout="compact"] .kn-card.kn-c .kn-pic { height: 113px; border-radius: 10px; }
 :root[data-layout="compact"] .kn-card.kn-s .kn-pic { height: 76px; border-radius: 10px; }
 :root[data-layout="compact"] .kn-card.kn-s .kn-pic img { max-width: 92px; max-height: 42px; }
-:root[data-layout="compact"] .kn-row.kn-f .kn-strip { min-height: 196px; }
+:root[data-layout="compact"] .kn-row.kn-f .kn-strip { min-height: 200px; padding-top: 14px; }
 :root[data-layout="compact"] .kn-card.kn-f { width: 200px; }
-:root[data-layout="compact"] .kn-card.kn-f .kn-pic { height: 142px; border-radius: 10px; }
-:root[data-layout="compact"] .kn-card.kn-f .kn-pic img { top: 15px; width: 70px; height: 105px; border-radius: 7px; }
-:root[data-layout="compact"] .kn-card.kn-f .kn-pic .f0 { left: 60px; top: 9px; width: 80px; height: 120px; }
-:root[data-layout="compact"] .kn-card.kn-f .kn-pic .f1 { left: 11px; }
-:root[data-layout="compact"] .kn-card.kn-f .kn-pic .f2 { right: 11px; }
+:root[data-layout="compact"] .kn-card.kn-f .kn-pic { height: 134px; border-radius: 10px; }
+:root[data-layout="compact"] .kn-card.kn-f .kn-pic img { top: 16px; width: 62px; height: 103px; border-radius: 7px; }
+:root[data-layout="compact"] .kn-card.kn-f .kn-pic .f0 { left: 59px; top: -8px; width: 82px; height: 123px; }
+:root[data-layout="compact"] .kn-card.kn-f .kn-pic .f1 { left: 6px; }
+:root[data-layout="compact"] .kn-card.kn-f .kn-pic .f2 { right: 6px; }
 :root[data-layout="compact"] .kn-over { padding: 36px 12px 10px; }
 :root[data-layout="compact"] .kn-over .kn-name { margin: 0; font-size: 16px; }

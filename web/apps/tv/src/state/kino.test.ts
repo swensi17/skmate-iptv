@@ -56,4 +56,18 @@ describe("the film hall", () => {
     expect(kinoOff()).toEqual([]);
     vi.unstubAllGlobals();
   });
+  it("collections stand by kind, the most looked for first, each in one row", () => {
+    const made = (from: number, o: Partial<KinoFilm>) => [0, 1, 2, 3].map((i) => film(from + i, { p: `/${from + i}.jpg`, ...o }));
+    const items = [
+      ...made(1, { o: ["mosfilm"], h: 1 }), ...made(11, { o: ["ctb"], h: 50 }), ...made(21, { o: ["hbo"] }), ...made(31, { o: ["a24"] }),
+      ...made(41, { x: ["s-1"], g: ["мультфильм"] }), ...made(51, { o: ["pixar"], g: ["мультфильм"] }), ...made(61, { k: "s", x: ["sh-adv"] }), ...made(71, { k: "s", x: ["sh-med"] }),
+    ].map(toItem);
+    const mark = (id: string, group = "") => ({ id, name: id, pic: "", group }), hall = { studios: [mark("mosfilm", "ru"), mark("ctb", "ru"), mark("hbo"), mark("a24"), mark("pixar", "kid")], sets: [{ id: "s-1", name: "Шрек", look: "set" }, { id: "sh-adv", name: "Приключения", look: "show" }, { id: "sh-med", name: "Про врачей", look: "show" }] };
+    const of = (id: string) => (rowsOf(items, {}, hall, new Date(2026, 5, 1)).find((r) => r.id === id) as KinoTiles | undefined)?.tiles;
+    expect(of("home")?.map((x) => x.id)).toEqual(["ctb", "mosfilm"]);
+    expect(of("abroad")?.map((x) => x.id).sort()).toEqual(["a24", "hbo"]);
+    expect(of("kidsets")?.map((x) => x.id).sort()).toEqual(["pixar", "s-1"]);
+    expect(of("shows")?.map((x) => [x.n, x.shows, x.fan?.length])).toEqual([[4, 4, 3], [4, 4, 3]]);
+    expect(of("parts")).toBeUndefined();
+  });
 });
