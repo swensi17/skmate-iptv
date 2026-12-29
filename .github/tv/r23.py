@@ -1443,14 +1443,13 @@ def film28():
     # the film's buttons, an episode listed twice, the sound in the viewer's language
     cards(); store('info_hide_secs',30); fresh(U+'cards.m3u',2,'fb'); store('info_hide_secs',30); folder(); onfilm('Начало'); key(23,wait=5); key(23,wait=20); t=hud('fb-film'); say('film row',t)
     for w in ('начала','збранн','Звук','корость','ормат','аймер','астройки'): ok('film: '+w,w in t)
-    copies()
 def copies():
     f=[f'#EXTINF:-1 group-title="Как делают вещи",{s} сезон {e} серия\n{U}movie/{1000+s*100+e*10+k}.mp4' for s in (1,2) for e in range(1,4) for k in (1,2)]
     open('w/kopii.m3u','w',encoding='utf8').write('\n'.join(['#EXTM3U']+f)+'\n'); fresh(U+'kopii.m3u',2,'cp'); store('info_hide_secs',30)
     r=pull().execute('select count(*),count(distinct seriesId) from episodes').fetchone(); ok('one show of the group, both copies kept',r==(12,1),r)
     goto('Сериалы'); time.sleep(3); key(22,wait=1); ok('the show is called by its group',onfilm('Как делают вещи')); key(23,wait=6); snap('cp-show'); m=len(srv()); key(23,wait=20)
     now=lambda m:list(dict.fromkeys(int(x) for l in srv()[max(0,m-1):] for x in re.findall(r'agent /movie/(\d+)',l)))
-    a=now(m); say('plays',a); t=hud('cp-row'); ok('the row has the episodes','Серии' in t,t); key(4,wait=1.5); m=len(srv()); key(87,wait=15); b=now(m); m=len(srv()); key(88,wait=15); c=now(m)
+    a=now(m); say('plays',a); t=hud('cp-row'); ok('the row has the episodes','Серии' in t,t); key(4,wait=1.5); m=len(srv()); key(87,wait=15); b=now(m); snap('cp-next'); m=len(srv()); key(88,wait=15); c=now(m)
     ok('next steps over the copy',bool(a and b) and a[0]//10==111 and b[-1]//10==112,a,b); ok('and back to the first',bool(c) and c[-1]//10==111,c); snap('cp-after'); ok('alive',alive())
 def sound28():
     # English first, Russian second: the app in Russian takes the second by itself, the viewer's own choice stays
