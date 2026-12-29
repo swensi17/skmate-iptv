@@ -635,7 +635,7 @@ internal class M3uSyncer(
 
         /** The same, with a season or its letter in it: no channel is called so. */
         internal fun namesSeason(name: String): Boolean =
-            M3U_EPISODES.any { it !== M3U_EPISODE_NXN && it.containsMatchIn(name) }
+            name.any(Char::isDigit) && M3U_EPISODES.any { it !== M3U_EPISODE_NXN && it.containsMatchIn(name) }
 
         /** "12", "3.Title", "3) Title": the number a part of a show stands under. */
         private val M3U_PART = Regex("""^(\d{1,4})(?:$|[.)]\s*\D)""")
