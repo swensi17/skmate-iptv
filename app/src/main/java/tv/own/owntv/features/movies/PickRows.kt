@@ -38,8 +38,10 @@ import tv.own.owntv.core.picks.PickKind
 import tv.own.owntv.core.picks.PickRow
 import tv.own.owntv.core.picks.Picks
 import tv.own.owntv.features.shell.components.VodPosterArt
-import tv.own.owntv.features.shell.components.vodRating
+import tv.own.owntv.features.shell.components.posterAbout
 import tv.own.owntv.features.shell.sideKey
+import tv.own.owntv.features.title.shownName
+import tv.own.owntv.features.title.shownYear
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.stage.StagePoster
 import tv.own.owntv.ui.theme.StageColors
@@ -51,6 +53,7 @@ internal data class PickCard(
     val id: Long,
     val title: String,
     val poster: String?,
+    val year: Int?,
     val rating: Double?,
     val progress: Float? = null,
     val watched: Boolean = false,
@@ -66,7 +69,7 @@ internal fun rememberFilmShelf(vm: MovieViewModel, rows: List<PickRow<MovieEntit
         PickShelf(rows, vm.pickPlace) { m ->
             val seen = progress[m.id]
             PickCard(
-                m.id, m.name, picks.posterOf(m.id, m.posterUrl), m.rating,
+                m.id, m.shownName, picks.posterOf(m.id, m.posterUrl), m.shownYear, m.rating,
                 seen?.takeIf { it.durationMs > 0 }?.let { it.positionMs.toFloat() / it.durationMs },
                 seen != null && vm.isMovieCompleted(seen),
             )
@@ -192,7 +195,7 @@ private fun <T> pickLine(
             }
             StagePoster(
                 title = shown.title,
-                rating = shown.rating?.takeIf { it > 0 }?.let(::vodRating),
+                about = posterAbout(shown.year, shown.rating),
                 width = frame.width, height = frame.height,
                 progress = shown.progress, watched = shown.watched,
                 onClick = {

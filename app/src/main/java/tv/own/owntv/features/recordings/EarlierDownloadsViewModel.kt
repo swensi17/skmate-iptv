@@ -37,6 +37,8 @@ import tv.own.owntv.core.player.enginePinKey
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.storage.missingFiles
 import tv.own.owntv.features.shell.components.cinematicQualityBadges
+import tv.own.owntv.features.title.shownName
+import tv.own.owntv.features.title.shownYear
 import tv.own.owntv.player.OwnTVPlayer
 
 /** The films and episodes the active profile saved with an earlier version: listed, played from the disk, deleted. */
@@ -141,8 +143,8 @@ class EarlierDownloadsViewModel(
     private suspend fun lookUp(d: DownloadEntity): DownloadDetails? = when (d.mediaType) {
         MediaType.MOVIE -> movieDao.getById(d.itemId)?.let { m ->
             DownloadDetails(
-                title = m.name, artUrl = m.backdropUrl ?: m.posterUrl,
-                year = m.year ?: m.parsedYear, runtimeSecs = m.durationSecs,
+                title = m.shownName, artUrl = m.backdropUrl ?: m.posterUrl,
+                year = m.shownYear, runtimeSecs = m.durationSecs,
                 quality = cinematicQualityBadges(m.qualityRank, null).firstOrNull(),
             )
         }

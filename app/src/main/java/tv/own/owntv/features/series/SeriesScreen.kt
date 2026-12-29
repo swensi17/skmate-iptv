@@ -48,7 +48,6 @@ import tv.own.owntv.features.shell.components.cinematicQualityBadges
 import tv.own.owntv.features.shell.components.vodCategoryEntries
 import tv.own.owntv.features.shell.components.vodCount
 import tv.own.owntv.features.shell.components.vodLine
-import tv.own.owntv.features.shell.components.vodRating
 import tv.own.owntv.features.shell.components.vodSortLabel
 import tv.own.owntv.features.shell.components.vodRuntime
 import tv.own.owntv.features.title.LateButtons
@@ -181,8 +180,12 @@ import tv.own.owntv.features.movies.leadOf
 import tv.own.owntv.features.movies.pickRows
 import tv.own.owntv.features.movies.posterOf
 import tv.own.owntv.features.movies.showPicksWhenFree
+import tv.own.owntv.features.shell.components.posterAbout
 import tv.own.owntv.features.shell.sideKey
 import tv.own.owntv.features.shell.towardsMenu
+import tv.own.owntv.features.title.nameOver
+import tv.own.owntv.features.title.shownName
+import tv.own.owntv.features.title.shownYear
 
 @Composable
 fun SeriesScreen(
@@ -790,7 +793,7 @@ private fun SeriesGrid(
                                 pickRows(
                                     PickShelf(pickRows, vm.pickPlace) { s ->
                                         val poster = picks.posterOf(s.id, s.posterUrl)
-                                        PickCard(s.id, s.name, poster, s.rating, seriesProgress[s.id])
+                                        PickCard(s.id, s.shownName, poster, s.shownYear, s.rating, seriesProgress[s.id])
                                     },
                                     PickFrame(posterW, posterH, fx(84), fx(64)), allTitle,
                                     keys = PickKeys(
@@ -801,8 +804,8 @@ private fun SeriesGrid(
                                 items(count = series.itemCount, key = series.rowKey { it.id }, contentType = series.rowType("series")) { index ->
                                     val show = series.rowAt(index) ?: return@items
                                     StagePoster(
-                                        title = show.name,
-                                        rating = show.rating?.takeIf { it > 0 }?.let(::vodRating),
+                                        title = show.shownName,
+                                        about = posterAbout(show.shownYear, show.rating),
                                         width = posterW, height = posterH,
                                         progress = seriesProgress[show.id],
                                         onClick = { onOpenAt(index); vm.openSeries(show) },
@@ -918,8 +921,8 @@ private fun SeriesGrid(
                             items(count = series.itemCount, key = series.rowKey { it.id }, contentType = series.rowType("series")) { index ->
                                 val show = series.rowAt(index) ?: return@items
                                 VodListRow(
-                                    title = show.name,
-                                    line = vodLine(show.year, show.rating, null),
+                                    title = show.shownName,
+                                    line = vodLine(show.shownYear, show.rating, null),
                                     posterUrl = posterOf(show),
                                     placeholder = OwnTVIcon.SERIES,
                                     progress = seriesProgress[show.id],
@@ -969,8 +972,8 @@ private fun SeriesGrid(
                             items(count = series.itemCount, key = series.rowKey { it.id }, contentType = series.rowType("series")) { index ->
                                 val show = series.rowAt(index) ?: return@items
                                 StagePoster(
-                                    title = show.name,
-                                    rating = show.rating?.takeIf { it > 0 }?.let(::vodRating),
+                                    title = show.shownName,
+                                    about = posterAbout(show.shownYear, show.rating),
                                     width = posterW, height = posterW * 1.5f,
                                     compact = true,
                                     progress = seriesProgress[show.id],
@@ -1110,9 +1113,9 @@ private fun SeriesGrid(
             }
         }
         VodOptionsMenu(
-            title = s.name,
+            title = s.shownName,
             subtitle = listOfNotNull(
-                s.year?.toString(),
+                s.shownYear?.toString(),
                 s.categoryId?.let { id -> categoryEntries.firstOrNull { it.item.key == LiveKey.Folder(id) }?.label },
             ).joinToString(", ").ifBlank { null },
             posterUrl = posterOf(s),
@@ -1315,7 +1318,7 @@ private fun buildSeriesDetails(
     val backdrop = tv.own.owntv.core.metadata.MetadataImages.backdrop(meta?.backdropPath)
         ?: s.backdropUrl?.takeIf { it.isNotBlank() }
     val plot = if (tmdbWins) meta?.overview ?: s.plot else s.plot?.takeIf { it.isNotBlank() } ?: meta?.overview
-    val year = if (tmdbWins) meta?.year ?: s.year else s.year ?: meta?.year
+    val year = if (tmdbWins) meta?.year ?: s.shownYear else s.shownYear ?: meta?.year
     val rating = if (tmdbWins) meta?.rating?.takeIf { it > 0 } ?: s.rating?.takeIf { it > 0 }
         else s.rating?.takeIf { it > 0 } ?: meta?.rating?.takeIf { it > 0 }
     val metaLine = listOfNotNull(
@@ -1323,7 +1326,7 @@ private fun buildSeriesDetails(
         rating?.let { stringResource(R.string.content_rating, it) },
     ).joinToString(", ")
     return tv.own.owntv.features.shell.components.MediaDetailsUi(
-        title = s.name,
+        title = nameOver(s.name, year),
         backdropUrl = backdrop,
         logoUrl = tv.own.owntv.core.metadata.MetadataImages.logo(meta?.logoPath),
         posterUrl = poster,
@@ -1440,7 +1443,7 @@ private fun EpisodeView(
     LaunchedEffect(series.id) { vm.onSeriesFocused(series) }
     val seriesMeta = selectedSeriesMeta?.takeIf { it.seriesId == series.id }?.cache
     val info = remember(series, seriesMeta, metadataMode.tmdbWins) {
-        seriesTitleInfo(series, seriesMeta, metadataMode.tmdbWins).let { it.copy(year = it.year ?: series.parsedYear) }
+        seriesTitleInfo(series, seriesMeta, metadataMode.tmdbWins)
     }
     val about = rememberTitleUi(info, series.backdropUrl, seriesMeta, series = true, titleBackdropSize)
     val showTrailer = seriesMeta?.trailerKey?.takeIf { metadataMode.enrich }
@@ -1974,7 +1977,7 @@ private fun EpisodeView(
             }
         }
         VodOptionsMenu(
-            title = series.name,
+            title = nameOver(series.name, info.year),
             subtitle = listOfNotNull(info.year?.toString(), categoryName).joinToString(", ").ifBlank { null },
             posterUrl = info.posterUrl,
             x = 1300f,
@@ -2086,13 +2089,14 @@ internal fun seriesTitleInfo(
     val providerPlot = series.plot?.takeIf { it.isNotBlank() }
     val providerPoster = series.posterUrl?.takeIf { it.isNotBlank() }
     val tmdbPoster = tv.own.owntv.core.metadata.MetadataImages.poster(meta?.posterPath)
+    val year = if (tmdbWins) meta?.year ?: series.shownYear else series.shownYear ?: meta?.year
     return VodTitleInfo(
-        title = series.name,
+        title = nameOver(series.name, year),
         logoUrl = tv.own.owntv.core.metadata.MetadataImages.logo(meta?.logoPath),
         backdropUrl = tv.own.owntv.core.metadata.MetadataImages.backdrop(meta?.backdropPath, size = "w1280")
             ?: series.backdropUrl?.takeIf { it.isNotBlank() },
         posterUrl = if (tmdbWins) tmdbPoster ?: providerPoster else providerPoster ?: tmdbPoster,
-        year = if (tmdbWins) meta?.year ?: series.year else series.year ?: meta?.year,
+        year = year,
         genres = jsonStringList(meta?.genresJson),
         runtimeSecs = null,
         rating = if (tmdbWins) meta?.rating?.takeIf { it > 0 } ?: series.rating?.takeIf { it > 0 }

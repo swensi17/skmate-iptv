@@ -55,7 +55,7 @@ internal fun playingShowPage(vm: SeriesViewModel, player: PlaybackEngine, onDism
     val meta = found?.takeIf { it.seriesId == show.id }?.cache
     val place = remember(show.id) { MorePlace() }
     val info = remember(show, meta, mode.tmdbWins) {
-        seriesTitleInfo(show, meta, mode.tmdbWins).let { it.copy(year = it.year ?: show.parsedYear) }
+        seriesTitleInfo(show, meta, mode.tmdbWins)
     }
     TitlePage(
         ui = rememberTitleUi(info, show.backdropUrl, meta, series = true, titleBackdropSize),

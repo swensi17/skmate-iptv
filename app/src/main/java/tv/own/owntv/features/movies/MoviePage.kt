@@ -83,7 +83,7 @@ internal fun rememberMovieUi(
     val cached by vm.cachedPosters.collectAsStateWithLifecycle()
     val info = remember(movie, meta, mode.tmdbWins, cached) {
         movieTitleInfo(movie, meta, mode.tmdbWins).let {
-            it.copy(year = it.year ?: movie.parsedYear, posterUrl = it.posterUrl ?: cached[movie.id])
+            it.copy(posterUrl = it.posterUrl ?: cached[movie.id])
         }
     }
     return rememberTitleUi(info, movie.backdropUrl, meta, series = false, backdropSize)

@@ -63,6 +63,8 @@ import tv.own.owntv.features.title.TitleActions
 import tv.own.owntv.features.title.comeBackMs
 import tv.own.owntv.features.title.goOnLabel
 import tv.own.owntv.features.title.rememberTitleUi
+import tv.own.owntv.features.title.shownName
+import tv.own.owntv.features.title.shownYear
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.StageColors
 
@@ -85,8 +87,8 @@ internal fun MobileSeries(playback: MobilePlayback, wide: Boolean, onManage: () 
         art = if (query.isBlank()) MobileArt.SHOWS else MobileArt.SEARCH, listKey = selected to query, id = { it.id },
         card = { show ->
             PosterCard(
-                if ((show.year ?: show.parsedYear) == null) show.name else nameWithoutYear(show.name), show.posterUrl?.takeIf { it.isNotBlank() } ?: cached[show.id] ?: picks.posters[show.id], (show.year ?: show.parsedYear)?.toString(),
-                show.rating, progress[show.id] ?: 0f, show.id in favourites,
+                show.shownName, show.posterUrl?.takeIf { it.isNotBlank() } ?: cached[show.id] ?: picks.posters[show.id], posterLine(show.shownYear, show.rating),
+                progress[show.id] ?: 0f, show.id in favourites,
             )
         },
         onOpen = onOpen,
@@ -110,7 +112,7 @@ internal fun MobileSeriesPage(show: SeriesEntity, playback: MobilePlayback, onBa
     val cached by vm.cachedPosters.collectAsStateWithLifecycle()
     val info = remember(show, meta, mode.tmdbWins, cached) {
         seriesTitleInfo(show, meta, mode.tmdbWins).let {
-            it.copy(year = it.year ?: show.parsedYear, posterUrl = it.posterUrl ?: cached[show.id], plot = meta?.overview?.takeIf { text -> text.isNotBlank() } ?: it.plot)
+            it.copy(posterUrl = it.posterUrl ?: cached[show.id], plot = meta?.overview?.takeIf { text -> text.isNotBlank() } ?: it.plot)
         }
     }
     val ui = rememberTitleUi(info, show.backdropUrl, meta, series = true, BACKDROP)

@@ -68,20 +68,18 @@ import tv.own.owntv.features.shell.components.vodRating
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.StageColors
 
-private val YearAtEnd = Regex("""\s*[(\[](?:19|20)\d\d[)\]]\s*$""")
-
-/** The name as it stands over a line with the year: not a second time with it. */
-internal fun nameWithoutYear(name: String): String = name.replace(YearAtEnd, "").ifBlank { name }
-
 /** One film or show as the grid draws it. */
 internal data class PosterCard(
     val title: String,
     val poster: String?,
     val line: String? = null,
-    val rating: Double? = null,
     val progress: Float = 0f,
     val favourite: Boolean = false,
 )
+
+/** "2014, \u2605 8.4" under a name: what is known of the two, null when nothing is. */
+internal fun posterLine(year: Int?, rating: Double?): String? =
+    listOfNotNull(year?.toString(), rating?.takeIf { it > 0 }?.let { "\u2605 " + vodRating(it) }).joinToString(", ").ifEmpty { null }
 
 private const val POSTER_RATIO = 2f / 3f
 
@@ -217,7 +215,6 @@ internal fun MobilePoster(card: PosterCard, onClick: () -> Unit, modifier: Modif
             if (card.favourite) {
                 OwnTVIcon(OwnTVIcon.FAVORITE, Color.White, Modifier.align(Alignment.TopEnd).padding(8.dp).size(18.dp), filled = true)
             }
-            card.rating?.takeIf { it > 0 }?.let { RatingMark(it, Modifier.align(Alignment.TopStart).padding(6.dp)) }
             if (card.progress > 0f) MobileProgress(card.progress, Modifier.align(Alignment.BottomCenter).padding(8.dp))
         }
         Text(
@@ -228,14 +225,6 @@ internal fun MobilePoster(card: PosterCard, onClick: () -> Unit, modifier: Modif
             Text(it, style = MobileType.Label, color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(2.dp))
         }
     }
-}
-
-@Composable
-private fun RatingMark(rating: Double, modifier: Modifier) {
-    Text(
-        vodRating(rating), style = MobileType.Label, color = Color.White,
-        modifier = modifier.background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp),
-    )
 }
 
 /** A poster, over a sign that shows while (or when) there is no picture: the name stands beside it anyway. */

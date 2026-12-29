@@ -56,6 +56,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -63,6 +64,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.unit.em
 import androidx.tv.material3.Text
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.marqueeOverflow
 import tv.own.owntv.ui.theme.StageAccent
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.BarInk
@@ -1090,10 +1092,11 @@ fun StageTile(
 // ---------------------------------------------------------------------------------------------
 
 /**
- * `.pc`: a poster card — artwork with rounded corners and a soft drop shadow, the rating chip in its
- * corner, a one-line title below. Focused: the card lifts to 1.08 from 50% 40%, the POSTER ring and
+ * `.pc`: a poster card — artwork with rounded corners and a soft drop shadow, a one-line title
+ * below. Focused: the card lifts to 1.08 from 50% 40%, the POSTER ring and
  * glow go round the artwork only, and the title turns white/700.
  */
+@Suppress("FunctionNaming", "LongParameterList")
 @Composable
 fun StagePoster(
     title: String,
@@ -1101,12 +1104,13 @@ fun StagePoster(
     width: Dp,
     height: Dp,
     modifier: Modifier = Modifier,
-    rating: String? = null,
     onLongClick: (() -> Unit)? = null,
-    /** The Separate grid's smaller posters: 15.5 px title, the 66×28 chip. */
+    /** The Separate grid's smaller posters: 15.5 px title. */
     compact: Boolean = false,
     /** More › Favourites: a muted line under the title ("Movie"); the title is then 18/700 white. */
     line: String? = null,
+    /** The year and the rating under the name, which keeps its own look. */
+    about: AnnotatedString? = null,
     /** How far the title has been watched: the 6 px accent bar along the artwork's bottom, as on `.ep`. */
     progress: Float? = null,
     /** A finished title: the `.ep` ✓ badge in the top corner instead of a bar. */
@@ -1141,7 +1145,6 @@ fun StagePoster(
                 .clip(RoundedCornerShape(r)),
         ) {
             artwork()
-            if (rating != null) StageRatingChip(rating, Modifier.padding(8.mpx), small = compact)
             if (watched) {
                 Box(
                     Modifier.align(Alignment.TopEnd).padding(8.mpx).size(textIcon(if (compact) 26.mpx else 30.mpx))
@@ -1163,9 +1166,12 @@ fun StagePoster(
             style = if (line != null) stageText(18, 700) else stageText(if (compact) 15.5f else 17f, if (focused) 700 else 600),
             color = if (focused || line != null) stageTone(Color.White, StageColors.Text) else StageColors.Muted,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            overflow = marqueeOverflow(focused),
+            modifier = Modifier.focusMarquee(focused),
         )
-        if (line != null) Text(line, style = stageText(15, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        (about ?: line?.let(::AnnotatedString))?.let {
+            Text(it, style = stageText(15, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 
@@ -1225,7 +1231,11 @@ fun StageStill(
             }
         }
         Spacer(Modifier.height(12.mpx))
-        Text(title, style = stageText(titleSize, 700), color = stageTone(Color(0xFFE6EEEA), StageColors.Text), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            title, style = stageText(titleSize, 700),
+            color = stageTone(Color(0xFFE6EEEA), StageColors.Text), maxLines = 1,
+            overflow = marqueeOverflow(focused), modifier = Modifier.focusMarquee(focused),
+        )
         if (line != null) {
             Spacer(Modifier.height((if (lineSize >= 16) 4 else 3).mpx))
             Text(line, style = stageText(lineSize, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -1373,23 +1383,6 @@ fun StageMenuChoice(
                 )
             }
         }
-    }
-}
-
-/** `.pc .rt`: "★ 7.8" on near-black in the poster's top-left corner; [small] = 66×28 at 14 px. */
-@Composable
-fun StageRatingChip(rating: String, modifier: Modifier = Modifier, small: Boolean = false) {
-    Row(
-        modifier
-            .height(if (small) roomFor(28.mpx, 14.mpxSp) else roomFor(32.mpx, 15.mpxSp))
-            .defaultMinSize(minWidth = if (small) 66.mpx else 76.mpx)
-            .background(Color(8, 12, 14).copy(alpha = 0.92f), RoundedCornerShape(10.mpx))
-            .padding(horizontal = 10.mpx),
-        horizontalArrangement = Arrangement.spacedBy(6.mpx),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        StageIcon(OwnTVIcon.STAR, StageColors.RatingStar, if (small) 14.mpx else 15.mpx, filled = true)
-        Text(rating, style = stageText(if (small) 14 else 15, 800), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

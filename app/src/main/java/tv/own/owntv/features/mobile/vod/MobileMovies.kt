@@ -23,6 +23,8 @@ import tv.own.owntv.features.movies.movieMetaForPage
 import tv.own.owntv.features.movies.rememberMovieActions
 import tv.own.owntv.features.movies.rememberMovieUi
 import tv.own.owntv.features.title.MorePlace
+import tv.own.owntv.features.title.shownName
+import tv.own.owntv.features.title.shownYear
 
 @Composable
 internal fun MobileMovies(playback: MobilePlayback, wide: Boolean, onManage: () -> Unit, onOpen: (MovieEntity) -> Unit) {
@@ -43,8 +45,8 @@ internal fun MobileMovies(playback: MobilePlayback, wide: Boolean, onManage: () 
         art = if (query.isBlank()) MobileArt.FILMS else MobileArt.SEARCH, listKey = selected to query, id = { it.id },
         card = { movie ->
             PosterCard(
-                if ((movie.year ?: movie.parsedYear) == null) movie.name else nameWithoutYear(movie.name), movie.posterUrl?.takeIf { it.isNotBlank() } ?: cached[movie.id] ?: picks.posters[movie.id], (movie.year ?: movie.parsedYear)?.toString(),
-                movie.rating, progress[movie.id].share(), movie.id in favourites,
+                movie.shownName, movie.posterUrl?.takeIf { it.isNotBlank() } ?: cached[movie.id] ?: picks.posters[movie.id], posterLine(movie.shownYear, movie.rating),
+                progress[movie.id].share(), movie.id in favourites,
             )
         },
         onOpen = onOpen,

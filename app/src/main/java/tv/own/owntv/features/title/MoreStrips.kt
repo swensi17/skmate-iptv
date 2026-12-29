@@ -23,6 +23,7 @@ import tv.own.owntv.core.picks.LibraryTitle
 import tv.own.owntv.core.picks.MoreKind
 import tv.own.owntv.core.picks.MoreRow
 import tv.own.owntv.features.shell.components.VodPosterArt
+import tv.own.owntv.features.shell.components.posterAbout
 import tv.own.owntv.features.shell.sideKey
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.stage.StagePoster
@@ -78,7 +79,8 @@ private fun strip(id: String, name: String, titles: List<LibraryTitle>, more: Mo
             itemsIndexed(titles, key = { _, title -> title.key(id) }, contentType = { _, _ -> "poster" }) { i, title ->
                 val key = title.key(id)
                 StagePoster(
-                    title = title.name, width = WIDE.mpx, height = TALL.mpx,
+                    title = title.shownName, about = posterAbout(title.shownYear, title.rating),
+                    width = WIDE.mpx, height = TALL.mpx,
                     onClick = {
                         place.at = key
                         more.open(title)

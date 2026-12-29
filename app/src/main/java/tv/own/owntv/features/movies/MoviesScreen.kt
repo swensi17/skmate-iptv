@@ -30,6 +30,7 @@ import tv.own.owntv.features.shell.components.VodHeader
 import tv.own.owntv.features.shell.components.VodEmptyState
 import tv.own.owntv.features.shell.components.VodFit
 import tv.own.owntv.features.shell.components.VodHero
+import tv.own.owntv.features.shell.components.posterAbout
 import tv.own.owntv.features.shell.components.vodFit
 import tv.own.owntv.features.shell.components.VodListRow
 import tv.own.owntv.features.shell.components.VodOptionsMenu
@@ -42,8 +43,10 @@ import tv.own.owntv.features.shell.components.cinematicQualityBadges
 import tv.own.owntv.features.shell.components.vodCategoryEntries
 import tv.own.owntv.features.shell.components.vodCount
 import tv.own.owntv.features.shell.components.vodLine
-import tv.own.owntv.features.shell.components.vodRating
 import tv.own.owntv.features.shell.components.vodSortLabel
+import tv.own.owntv.features.title.nameOver
+import tv.own.owntv.features.title.shownName
+import tv.own.owntv.features.title.shownYear
 import tv.own.owntv.ui.components.nearestRead
 import tv.own.owntv.ui.components.pageTo
 import tv.own.owntv.ui.components.pageView
@@ -762,8 +765,8 @@ fun MoviesScreen(
                                     val prog = movieProgress[movie.id]
                                     val done = prog?.let { vm.isMovieCompleted(it) } == true
                                     StagePoster(
-                                        title = movie.name,
-                                        rating = movie.rating?.takeIf { it > 0 }?.let(::vodRating),
+                                        title = movie.shownName,
+                                        about = posterAbout(movie.shownYear, movie.rating),
                                         width = posterW, height = posterH,
                                         progress = prog?.takeIf { it.durationMs > 0 }?.let { it.positionMs.toFloat() / it.durationMs },
                                         watched = done,
@@ -882,8 +885,8 @@ fun MoviesScreen(
                                 val prog = movieProgress[movie.id]
                                 val done = prog?.let { vm.isMovieCompleted(it) } == true
                                 VodListRow(
-                                    title = movie.name,
-                                    line = vodLine(movie.year, movie.rating, movie.durationSecs),
+                                    title = movie.shownName,
+                                    line = vodLine(movie.shownYear, movie.rating, movie.durationSecs),
                                     posterUrl = posterOf(movie),
                                     placeholder = OwnTVIcon.MOVIES,
                                     progress = if (done || prog == null || prog.durationMs <= 0) null else prog.positionMs.toFloat() / prog.durationMs,
@@ -935,8 +938,8 @@ fun MoviesScreen(
                                 val prog = movieProgress[movie.id]
                                 val done = prog?.let { vm.isMovieCompleted(it) } == true
                                 StagePoster(
-                                    title = movie.name,
-                                    rating = movie.rating?.takeIf { it > 0 }?.let(::vodRating),
+                                    title = movie.shownName,
+                                    about = posterAbout(movie.shownYear, movie.rating),
                                     width = posterW, height = posterW * 1.5f,
                                     compact = true,
                                     progress = prog?.takeIf { it.durationMs > 0 }?.let { it.positionMs.toFloat() / it.durationMs },
@@ -1107,9 +1110,9 @@ fun MoviesScreen(
             })
         }
         VodOptionsMenu(
-            title = m.name,
+            title = m.shownName,
             subtitle = listOfNotNull(
-                m.year?.toString(),
+                m.shownYear?.toString(),
                 m.categoryId?.let { id -> categoryEntries.firstOrNull { it.item.key == LiveKey.Folder(id) }?.label },
             ).joinToString(", ").ifBlank { null },
             posterUrl = posterOf(m),
@@ -1317,13 +1320,14 @@ internal fun movieTitleInfo(
     val providerPlot = movie.plot?.takeIf { it.isNotBlank() }
     val providerPoster = movie.posterUrl?.takeIf { it.isNotBlank() }
     val tmdbPoster = tv.own.owntv.core.metadata.MetadataImages.poster(meta?.posterPath)
+    val year = if (tmdbWins) meta?.year ?: movie.shownYear else movie.shownYear ?: meta?.year
     return VodTitleInfo(
-        title = movie.name,
+        title = nameOver(movie.name, year),
         logoUrl = tv.own.owntv.core.metadata.MetadataImages.logo(meta?.logoPath),
         backdropUrl = tv.own.owntv.core.metadata.MetadataImages.backdrop(meta?.backdropPath, size = "w1280")
             ?: movie.backdropUrl?.takeIf { it.isNotBlank() },
         posterUrl = if (tmdbWins) tmdbPoster ?: providerPoster else providerPoster ?: tmdbPoster,
-        year = if (tmdbWins) meta?.year ?: movie.year else movie.year ?: meta?.year,
+        year = year,
         genres = jsonList(meta?.genresJson),
         runtimeSecs = movie.durationSecs?.takeIf { it > 0 },
         rating = if (tmdbWins) meta?.rating?.takeIf { it > 0 } ?: movie.rating?.takeIf { it > 0 }

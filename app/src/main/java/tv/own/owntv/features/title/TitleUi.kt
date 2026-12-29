@@ -22,7 +22,6 @@ import tv.own.owntv.core.metadata.HeadlineTitle
 import tv.own.owntv.core.metadata.MetadataExtras
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.settings.SettingsRepository
-import tv.own.owntv.features.mobile.vod.nameWithoutYear
 import tv.own.owntv.features.shell.components.VodTitleInfo
 import tv.own.owntv.features.shell.components.vodRating
 import tv.own.owntv.ui.format.rememberAirDateFormatter
@@ -89,7 +88,7 @@ internal fun rememberTitleUi(
         val extras = MetadataExtras.parse(meta?.extraJson) ?: MetadataExtras()
         val released = AirDate.of(null, extras.date)
         TitleUi(
-            title = HeadlineTitle.of(info.title).let { if (info.year == null) it else nameWithoutYear(it) },
+            title = nameOver(HeadlineTitle.of(info.title), info.year),
             poster = info.posterUrl,
             backdrop = backdrop?.takeIf { it.isNotBlank() } ?: MetadataImages.backdrop(meta?.backdropPath, backdropSize),
             year = info.year,

@@ -35,8 +35,11 @@ import tv.own.owntv.features.title.MorePlace
 import tv.own.owntv.features.title.MoreUi
 import tv.own.owntv.features.title.TitleDoor
 import tv.own.owntv.features.title.key
+import tv.own.owntv.features.title.rating
 import tv.own.owntv.features.title.rememberMore
 import tv.own.owntv.features.title.rememberTitleDoor
+import tv.own.owntv.features.title.shownName
+import tv.own.owntv.features.title.shownYear
 import tv.own.owntv.features.title.title
 import tv.own.owntv.ui.theme.StageColors
 
@@ -81,7 +84,8 @@ private fun strip(id: String, name: String, titles: List<LibraryTitle>, more: Mo
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             items(titles, key = { it.key(id) }) { title ->
-                MobilePoster(PosterCard(title.name, title.poster), { more.open(title) }, Modifier.width(116.dp))
+                val card = PosterCard(title.shownName, title.poster, posterLine(title.shownYear, title.rating))
+                MobilePoster(card, { more.open(title) }, Modifier.width(116.dp))
             }
         }
     }

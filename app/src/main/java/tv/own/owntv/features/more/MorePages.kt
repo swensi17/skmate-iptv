@@ -118,6 +118,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import tv.own.owntv.features.home.durationText
 import tv.own.owntv.features.shell.overMiniPlayer
+import tv.own.owntv.features.title.nameOver
+import tv.own.owntv.features.title.shownName
+import tv.own.owntv.features.title.shownYear
 
 // ---------------------------------------------------------------------------------------------
 // Shared parts
@@ -455,11 +458,13 @@ internal fun FavouritesPage(
                     val movie = item as? tv.own.owntv.core.database.entity.MovieEntity
                     val series = item as? tv.own.owntv.core.database.entity.SeriesEntity
                     val id = movie?.id ?: series!!.id
-                    val name = movie?.name ?: series!!.name
+                    val name = movie?.shownName ?: series!!.shownName
+                    val year = movie?.shownYear ?: series?.shownYear
+                    val kind = stringResource(if (movie != null) R.string.search_movie else R.string.search_series)
                     val f = focusOf(type, id)
                     StagePoster(
                         title = name,
-                        line = stringResource(if (type == MediaType.MOVIE) R.string.search_movie else R.string.search_series),
+                        line = listOfNotNull(kind, year?.toString()).joinToString(", "),
                         onClick = { if (movie != null) onPlayMovie(id) else onOpenSeries(id) },
                         onLongClick = { returnTo = f; menu = Triple(type, id, name) },
                         width = 200.mpx, height = 300.mpx,
@@ -600,7 +605,7 @@ internal fun HistoryPage(
                             }
                         }
                     },
-                    title = e.title,
+                    title = if (e.type == MediaType.MOVIE) nameOver(e.title, e.year) else e.title,
                     line = line,
                     extra = {
                         if (e.durationMs > 0 && e.positionMs > 0) {

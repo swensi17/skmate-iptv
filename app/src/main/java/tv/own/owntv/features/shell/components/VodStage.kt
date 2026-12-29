@@ -412,6 +412,10 @@ internal fun VodDetailsCard(info: VodTitleInfo?, hints: List<Pair<String, String
     }
 }
 
+/** "2014, ★ 8.4" under a poster's name; null when neither is known. */
+@Composable
+internal fun posterAbout(year: Int?, rating: Double?): AnnotatedString? = vodLine(year, rating, null).takeIf { it.isNotEmpty() }
+
 /** "2026, ★ 8.4, 1 h 30 min" under a list row's title: only the parts the title has. */
 @Composable
 internal fun vodLine(year: Int?, rating: Double?, runtimeSecs: Int?): AnnotatedString {
