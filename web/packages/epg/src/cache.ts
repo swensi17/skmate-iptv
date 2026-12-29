@@ -4,7 +4,7 @@ import { GuideData, type GuideBacking } from "./store";
 import type { GuideSink } from "./sync";
 import type { Programme } from "./xmltv";
 import { breathe } from "./yielder";
-import { BRIEF_SPARE, Briefs, groupOf, SLOT_MS, slotOf } from "./briefs";
+import { BRIEF_BUDGET, BRIEF_SPARE, Briefs, DESC_MAX, groupOf, SLOT_MS, slotOf, TAIL_BUDGET, wholeText } from "./briefs";
 
 /*
  * The guide kept in IndexedDB, as the Android app keeps it in its database: every day the viewer chose (Settings ›
@@ -18,6 +18,7 @@ import { BRIEF_SPARE, Briefs, groupOf, SLOT_MS, slotOf } from "./briefs";
  *   m|pid                          GuideMeta: links, logos, which blocks hold rows
  *   b|pid|gen|block|seq            programmes ending in that 6-hour block, from one batch of the download
  *   x|pid|gen|slot|group|seq       descriptions of programmes starting in that 3-hour slot, a quarter of the channels
+ *   x|pid|gen|T<slot>|group|0      what the short descriptions of that slot leave out (briefs.ts)
  * A new download writes its own gen, and its last write swaps the meta and drops every other gen at once.
  */
 
@@ -25,8 +26,6 @@ const HOUR = 3_600_000;
 export const DAY_MS = 24 * HOUR;
 /** Programmes are stored by the 6-hour block they end in: the smallest piece read into memory. */
 export const BLOCK_MS = 6 * HOUR;
-/** A description is kept whole up to this length (#883: shown in full now); only a runaway text is cut. */
-export const DESC_MAX = 1500;
 /** A programme that is over stays stored this long (Android RECENT_PAST_MS)... */
 export const STORED_PAST_MS = 6 * HOUR;
 /** ...and in memory this long: the grid shows two hours back. */
@@ -126,6 +125,8 @@ export class GuideWriter implements GuideSink {
   private count = 0;
   private withDesc = true;
   private briefs: Briefs;
+  /** What the short descriptions leave out; none while whole ones are kept. */
+  private tails: Briefs | null = null;
   private swept = false;
   private readonly ids = new Set<string>();
   private readonly blockSet = new Set<number>();
@@ -155,7 +156,12 @@ export class GuideWriter implements GuideSink {
   constructor(private kv: GuideKv, private readonly pid: string, readonly gen: number = Date.now()) { this.disk = kv; this.briefs = new Briefs(gen, BRIEF_SPARE); }
 
   /** A TV with little room: only short descriptions of the hours ahead, within a fixed size (see [Briefs]). */
-  brief(back = 0, budget?: number): void { this.withDesc = false; this.briefs = new Briefs(this.gen, budget, back); }
+  brief(back = 0, budget?: number): void {
+    this.withDesc = false;
+    // A size given is all there is: a fifth of it goes to the rests.
+    this.briefs = new Briefs(this.gen, budget === undefined ? BRIEF_BUDGET : budget * 0.8, back);
+    this.tails = budget !== undefined || this.kv.persistent ? new Briefs(this.gen, budget === undefined ? TAIL_BUDGET : budget * 0.2, back, true) : null;
+  }
 
   /** The store took neither the whole descriptions nor the short ones: the next guide is to bring short ones alone. */
   lost = false;
@@ -171,6 +177,7 @@ export class GuideWriter implements GuideSink {
     const flat = rows.get(id);
     if (flat) flat.push(p.start, p.stop, p.title); else rows.set(id, [p.start, p.stop, p.title]);
     this.briefs.add(id, p);
+    this.tails?.add(id, p);
     if (this.withDesc && p.desc && p.stop > this.descFrom && p.start < this.descUntil) {
       const key = `${slotOf(p.start)}|${groupOf(id)}`;
       let d = this.descs.get(key);
@@ -321,7 +328,16 @@ export class GuideWriter implements GuideSink {
     if (this.withDesc) return meta;
     const full = await addDescs(this.kv, this.pid, meta, this.briefs.records().map((r): DescPut => [r.slot, `${r.group}|0`, pack(r.rows)]), this.briefs.until);
     this.lost = !full.desc && this.briefs.size > 0;
+    if (full.desc) await this.putTails();
     return full;
+  }
+
+  /** The rests go in last, the nearest hours first, as many as fit: without them a description is the short one. */
+  private async putTails(): Promise<void> {
+    for (const r of this.tails?.records() ?? []) {
+      await breathe();
+      try { await this.kv.write([[`${descPrefix(this.pid)}${this.gen}|T${r.slot}|${r.group}|0`, pack(r.rows)]]); } catch (e) { if (isQuotaError(e)) return; throw e; }
+    }
   }
 
   /**
@@ -676,6 +692,15 @@ export class GuideCache {
     return table.then((t) => t.get(epgId)?.get(raw));
   }
 
+  /** The same with what a short description left out, for the one who reads it whole; nothing of it is kept in memory. */
+  async describeWhole(epgId: string, start: number): Promise<string | undefined> {
+    const brief = await this.describe(epgId, start);
+    if (!brief || brief.charAt(brief.length - 1) !== "…") return brief;
+    const raw = start - this.shiftMin * 60_000;
+    const tail = (await this.readTable(`T${slotOf(raw)}|${groupOf(epgId)}`).catch(() => null))?.get(epgId)?.get(raw);
+    return tail ? wholeText(brief, tail) : brief;
+  }
+
   private async readTable(key: string): Promise<Map<string, Map<number, string>>> {
     const out = new Map<string, Map<number, string>>();
     await this.kv.scan(`x|${safe(this.pid)}|${this.meta.gen}|${key}|`, (_k, v) => {
@@ -696,7 +721,7 @@ export class GuideCache {
    * asks for hours that are not in memory (the owner then calls [ensure] and takes a new snapshot).
    */
   snapshot(now: number, onNeed?: (from: number, to: number) => void): GuideData {
-    const backing: GuideBacking = { need: (from, to) => onNeed?.(from, to), describe: (epg, start) => this.describe(epg, start), find: (q, limit) => this.findTitles(q, limit), channel: (epg) => this.channel(epg) };
+    const backing: GuideBacking = { need: (from, to) => onNeed?.(from, to), describe: (epg, start) => this.describe(epg, start), describeWhole: (epg, start) => this.describeWhole(epg, start), find: (q, limit) => this.findTitles(q, limit), channel: (epg) => this.channel(epg) };
     const merged = new Map<string, Programme[]>();
     const owned = new Set<string>();
     const order = Array.from(this.pieces.keys()).sort((a, b) => a - b);
