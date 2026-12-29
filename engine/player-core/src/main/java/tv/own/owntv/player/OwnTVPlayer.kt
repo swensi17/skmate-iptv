@@ -69,7 +69,11 @@ data class TrackOption(
     val playable: Boolean = true,
     /** What the sound is, "5.1 · Dolby Digital": the line under the name ([SoundTrackText.detail]). */
     val detail: String? = null,
-)
+    /** The stream marks it as a commentary or a description for the blind. */
+    val commentary: Boolean = false,
+) {
+    internal fun isCommentary(): Boolean = commentary || SoundTrackText.isCommentary(label, lang)
+}
 
 /** Image-based subtitle codecs. They carry no text, so the app-drawn (direct render) overlay can't show
  *  them on mpv's direct path. On VOD we hand playback to ExoPlayer, which renders them on its own layer. */
@@ -3785,6 +3789,7 @@ class OwnTVPlayer(
     private class TrackRecall(val key: String) {
         var loaded = false
         var audio: String? = null
+        var wish = ""
         var sub: String? = null
         var audioDone = false
         var subDone = false
@@ -3804,7 +3809,8 @@ class OwnTVPlayer(
             } else null
             if (trackRecall !== recall) return@launch // a newer load started while we were reading
             // Nothing picked here before: the viewer's language, also by a track's name, which the engine does not read.
-            recall.audio = remembered?.first ?: original ?: audioPreference(prefAudioLang)
+            recall.audio = remembered?.first
+            recall.wish = original ?: audioPreference(prefAudioLang)
             recall.sub = remembered?.second
             recall.loaded = true
             applyRememberedTracks()
@@ -3818,7 +3824,8 @@ class OwnTVPlayer(
         val audio = _audioTrackList.value
         if (!recall.audioDone && audio.isNotEmpty()) {
             recall.audioDone = true
-            TrackMemory.audioToSelect(audio, recall.audio)?.let { applyAudioTrack(it.mpvId) }
+            TrackMemory.audioToSelect(audio, recall.audio, recall.wish)?.takeIf { it.playable }
+                ?.let { applyAudioTrack(it.mpvId) }
         }
         val subs = _subTrackList.value
         if (!recall.subDone && subs.isNotEmpty()) {
@@ -3835,13 +3842,13 @@ class OwnTVPlayer(
 
     // A pick by the user closes that half of the recall too, so a database answer arriving after it
     // cannot undo it.
-    private fun rememberAudioLang(lang: String?) {
+    private fun rememberAudio(track: TrackOption?) {
         val recall = trackRecall ?: return
         recall.audioDone = true
         val key = recall.key
-        if (lang.isNullOrBlank()) return
-        recall.audio = lang // what an engine switch later in this load re-applies
-        scope.launch { playbackPrefs.rememberAudioLang(key, lang) }
+        val choice = track?.let(TrackMemory::choiceOf) ?: return
+        recall.audio = choice // what an engine switch later in this load re-applies
+        scope.launch { playbackPrefs.rememberAudioLang(key, choice) }
     }
 
     private fun rememberSubtitleLang(lang: String?) {
@@ -4668,6 +4675,7 @@ class OwnTVPlayer(
                     labelKind = if (type == "sub") TrackLabelKind.SUBTITLE else TrackLabelKind.AUDIO,
                     detail = SoundTrackText.detail(codec, m.getPropertyInt("track-list/$i/demux-channel-count"))
                         .takeIf { type == "audio" },
+                    commentary = m.getPropertyBoolean("track-list/$i/visual-impaired") ?: false,
                 ),
             )
             typeIndex++
@@ -4675,10 +4683,10 @@ class OwnTVPlayer(
         return out
     }
 
-    /** The user picked an audio track in the HUD — applied, and remembered by language (v44). */
+    /** The user picked an audio track in the HUD: applied, and remembered for this item ([TrackMemory.choiceOf]). */
     fun selectAudio(mpvId: Int) {
         applyAudioTrack(mpvId)
-        rememberAudioLang(_audioTrackList.value.find { it.mpvId == mpvId }?.lang)
+        rememberAudio(_audioTrackList.value.find { it.mpvId == mpvId })
     }
 
     private fun applyAudioTrack(mpvId: Int) {

@@ -472,7 +472,8 @@
     <string name="settings_shared">Жалпы</string>
     <string name="settings_open_subtitles_access_priority">SkMate IPTV ортақ Worker-ін қолдану үшін екі өрісті де бос қалдырыңыз. Өз Worker URL мекенжайыңыз тікелей API кілтінен басым. Аккаунт сеанстары әр профильде бөлек қалады.</string>
     <string name="settings_remove_custom_access">Өз қатынасыңызды жою</string>
-    <string name="settings_preferred_audio_language">Қалаулы дыбыс тілі</string>
+    <string name="settings_preferred_audio_language">Дыбыс тілі</string>
+    <string name="settings_language_as_app">Қолданбадағыдай</string>
     <string name="settings_audio_sync">Дыбысты синхрондау</string>
     <string name="settings_audio_sync_description">Бейнемен сәйкестендіру үшін дыбысты алға не артқа жылжытыңыз. Екі плеерде де жұмыс істейді (mpv және ExoPlayer).</string>
     <string name="settings_output_audio_delay">Осы шығыстың кідірісі</string>

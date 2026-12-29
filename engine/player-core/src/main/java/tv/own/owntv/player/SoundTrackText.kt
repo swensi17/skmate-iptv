@@ -29,6 +29,18 @@ object SoundTrackText {
         return CODECS.firstOrNull { c.startsWith(it.first) }?.second
     }
 
+    /** What a described or commented sound calls itself, in the names streams carry. */
+    private val COMMENTARY = Regex(
+        "тифло|комментар|незряч|слабовидящ|commentar|kommentar|descripti|described|visual(ly)? impaired|\\baudio desc|\\bad\\b",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /** The codes broadcasters give such a sound in place of a language. */
+    private val COMMENTARY_CODES = setOf("qad", "nar")
+
+    internal fun isCommentary(label: String, code: String?): Boolean =
+        code?.lowercase() in COMMENTARY_CODES || COMMENTARY.containsMatchIn(label)
+
     /** libVLC's way of naming: "Track 2 - [Russian]", "Dubbing - [Russian]", "Track 2". */
     private val VLC_LANGUAGE = Regex("\\s*-\\s*\\[[^\\]]+\\]$")
     private val VLC_NUMBER = Regex("Track \\d+")

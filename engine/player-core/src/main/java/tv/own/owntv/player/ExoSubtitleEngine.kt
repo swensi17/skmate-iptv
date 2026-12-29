@@ -1041,6 +1041,7 @@ class ExoSubtitleEngine(
                         labelKind = TrackLabelKind.AUDIO,
                         playable = group.isTrackSupported(i),
                         detail = SoundTrackText.detail(format.sampleMimeType, format.channelCount),
+                        commentary = isCommentary(format),
                     ),
                 )
                 sels.add(AudioSel(id, group.mediaTrackGroup, i))

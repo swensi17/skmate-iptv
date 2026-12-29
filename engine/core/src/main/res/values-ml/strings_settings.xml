@@ -472,7 +472,8 @@
     <string name="settings_shared">പങ്കിട്ടത്</string>
     <string name="settings_open_subtitles_access_priority">SkMate IPTV-യുടെ പങ്കിട്ട Worker ഉപയോഗിക്കാൻ രണ്ടും ശൂന്യമായി വിടുക. കസ്റ്റം Worker URL-ന് നേരിട്ടുള്ള API കീയേക്കാൾ മുൻഗണനയുണ്ട്. അക്കൗണ്ട് സെഷനുകൾ പ്രൊഫൈൽ പ്രത്യേകമായി തുടരും.</string>
     <string name="settings_remove_custom_access">കസ്റ്റം ആക്‌സസ് നീക്കുക</string>
-    <string name="settings_preferred_audio_language">മുൻഗണനയുള്ള ഓഡിയോ ഭാഷ</string>
+    <string name="settings_preferred_audio_language">ഓഡിയോ ഭാഷ</string>
+    <string name="settings_language_as_app">ആപ്പിലേതുപോലെ</string>
     <string name="settings_audio_sync">ഓഡിയോ സമന്വയിപ്പിക്കൽ</string>
     <string name="settings_audio_sync_description">വീഡിയോയുമായി പൊരുത്തപ്പെടുത്താൻ ഓഡിയോ നേരത്തെയോ വൈകിയോ ആക്കുക. രണ്ട് പ്ലെയറുകളിലും (mpv, ExoPlayer) പ്രവർത്തിക്കും.</string>
     <string name="settings_output_audio_delay">ഈ ഔട്ട്‌പുട്ടിനുള്ള കാലതാമസം</string>

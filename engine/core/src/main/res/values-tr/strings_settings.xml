@@ -471,7 +471,8 @@
     <string name="settings_shared">Paylaşılan</string>
     <string name="settings_open_subtitles_access_priority">SkMate IPTV’nin paylaşılan Worker’ını kullanmak için ikisini de boş bırakın. Özel bir Worker URL’si, doğrudan API anahtarına göre önceliklidir. Hesap oturumları profile özel kalır.</string>
     <string name="settings_remove_custom_access">Özel erişimi kaldır</string>
-    <string name="settings_preferred_audio_language">Tercih edilen ses dili</string>
+    <string name="settings_preferred_audio_language">Ses dili</string>
+    <string name="settings_language_as_app">Uygulamadaki gibi</string>
     <string name="settings_audio_sync">Ses eşitleme</string>
     <string name="settings_audio_sync_description">Görüntüyle eşleşmesi için sesi öne veya geriye kaydırın. Her iki oynatıcıda da çalışır (mpv ve ExoPlayer).</string>
     <string name="settings_output_audio_delay">Bu çıkış için gecikme</string>

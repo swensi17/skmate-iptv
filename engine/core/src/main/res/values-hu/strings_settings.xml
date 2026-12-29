@@ -511,7 +511,8 @@
     <string name="settings_open_subtitles_connected">Csatlakoztatva</string>
     <string name="settings_open_subtitles_reset_in"><xliff:g id="hours">%1$d</xliff:g> ó <xliff:g id="minutes">%2$d</xliff:g> p múlva</string>
     <string name="settings_open_subtitles_description">Jelentkezz be feliratok kereséséhez és letöltéséhez, valamint a letöltött feliratok kezeléséhez. Profilonként; ingyenes opensubtitles.com-fiók szükséges.</string>
-    <string name="settings_preferred_audio_language">Előnyben részesített hangnyelv</string>
+    <string name="settings_preferred_audio_language">Hang nyelve</string>
+    <string name="settings_language_as_app">Mint az alkalmazásban</string>
     <string name="settings_audio_sync">Hangszinkron</string>
     <string name="settings_audio_sync_description">A hang előre- vagy hátracsúsztatása a képhez igazításhoz. Mindkét lejátszóval működik (mpv és ExoPlayer).</string>
     <string name="settings_output_audio_delay">Késleltetés ehhez a kimenethez</string>

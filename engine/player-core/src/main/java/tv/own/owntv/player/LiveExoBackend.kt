@@ -36,6 +36,10 @@ import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory
 import java.util.concurrent.atomic.AtomicLong
 
+/** The stream marks this sound as a commentary or a description for the blind. */
+internal fun isCommentary(f: androidx.media3.common.Format): Boolean =
+    f.roleFlags and (C.ROLE_FLAG_COMMENTARY or C.ROLE_FLAG_DESCRIBES_VIDEO) != 0
+
 /**
  * The system player for live channels: ExoPlayer on the box's own MediaCodec decoders, the path most Android TV
  * players take. [LivePreviewEngine] plays live on libVLC and hands a channel to this one only where libVLC drops
@@ -194,6 +198,8 @@ internal class LiveExoBackend(
         lowSpec: Boolean,
         startAtMs: Long? = null,
         tunneled: Boolean = false,
+        /** The language to start in, so the sound does not change a moment later; null for the stream's own. */
+        hear: String? = null,
     ) {
         this.url = url
         this.startAtMs = startAtMs
@@ -205,6 +211,8 @@ internal class LiveExoBackend(
         bytes = AtomicLong(0L)
         warm(userAgent, headers, bufferMs, softwareFirst, lowSpec, tunneled)
         val p = player ?: return
+        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
+            .clearOverridesOfType(C.TRACK_TYPE_AUDIO).setPreferredAudioLanguage(hear).build()
         this.surface = surface
         if (surface != null) p.setVideoSurface(surface) else p.clearVideoSurface()
         decodePicture(!soundAlone)
@@ -406,6 +414,7 @@ internal class LiveExoBackend(
                 names[i], i, group.isTrackSelected(track), lang = f.language, typeIndex = i,
                 playable = group.isTrackSupported(track),
                 detail = SoundTrackText.detail(f.sampleMimeType, f.channelCount),
+                commentary = isCommentary(f),
             )
         }
     }

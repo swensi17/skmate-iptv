@@ -97,7 +97,7 @@ class PlaybackPrefsStore(
             ?.let { it.audioLang to it.subtitleLang }
     }.getOrNull()
 
-    /** Remember a deliberate audio-track pick by its language. */
+    /** Remember a deliberate audio-track pick: its language and name, or either alone. */
     suspend fun rememberAudioLang(trackKey: String, lang: String) {
         runCatching { dao.setAudioLang(settings.activeProfileId.first(), trackKey, lang) }
     }

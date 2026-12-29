@@ -474,7 +474,8 @@
     <string name="settings_shared">Condiviso</string>
     <string name="settings_open_subtitles_access_priority">Lascia entrambi i campi vuoti per usare il Worker condiviso di SkMate IPTV. Un URL Worker personalizzato ha priorità su una chiave API diretta. Le sessioni dell’account restano specifiche per profilo.</string>
     <string name="settings_remove_custom_access">Rimuovi accesso personalizzato</string>
-    <string name="settings_preferred_audio_language">Lingua audio preferita</string>
+    <string name="settings_preferred_audio_language">Lingua audio</string>
+    <string name="settings_language_as_app">Come nell’app</string>
     <string name="settings_audio_sync">Sincronizzazione audio</string>
     <string name="settings_audio_sync_description">Anticipa o ritarda l\'audio per sincronizzarlo con il video. Funziona con entrambi i player (mpv ed ExoPlayer).</string>
     <string name="settings_output_audio_delay">Ritardo per questa uscita</string>

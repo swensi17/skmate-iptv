@@ -25,6 +25,7 @@ import tv.own.owntv.features.mobile.kit.MobileScroll
 import tv.own.owntv.features.settings.SUB_COLOR_PRESETS
 import tv.own.owntv.features.settings.SUB_SIZES
 import tv.own.owntv.features.settings.SettingsViewModel
+import tv.own.owntv.features.settings.audioLangName
 import tv.own.owntv.features.settings.langName
 import tv.own.owntv.features.settings.languageOptions
 import tv.own.owntv.features.settings.nearestSubSize
@@ -43,7 +44,7 @@ internal fun MobileSubtitleSettings(vm: SettingsViewModel, onBack: () -> Unit) =
         MobileCard {
             ChoiceRow(
                 OwnTVIcon.AUDIO, stringResource(R.string.settings_preferred_audio_language), vm.preferredAudioLang, languageOptions(withOriginal = true).map { it.first },
-                { langName(it) }, onPick = vm::setPreferredAudioLang,
+                { audioLangName(it) }, onPick = vm::setPreferredAudioLang,
             )
             ChoiceRow(
                 OwnTVIcon.LANGUAGE, stringResource(R.string.settings_preferred_subtitle_language), vm.preferredSubLang, languageOptions(withOriginal = false).map { it.first },

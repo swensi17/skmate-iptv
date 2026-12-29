@@ -7771,6 +7771,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:adaptive-livedelay=$ARCHIVE_LIVE_DELAY_MS
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:adaptive-maxbuffer=${maxOf(LOW_SPEC_HLS_BUFFER_MS, caching)}
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:adaptive-maxheight=$it
+1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:audio-language=${mpvLanguageList(it)}
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:deinterlace-mode=yadif2x
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:deinterlace=-1
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:deinterlace=0
@@ -7938,7 +7939,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/MpvLoadOptions.kt	video-sync
 1	technical	player-core/src/main/java/tv/own/owntv/player/MpvLoadOptions.kt	wait_keyframe=1
 2	technical	player-core/src/main/java/tv/own/owntv/player/MpvLoadOptions.kt	yes
-11	empty	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	\0
+12	empty	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	\0
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	$STREAM_RECONNECT_OPTIONS,$LIVE_TS_RECONNECT_OPTIONS
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	$reason — archive rescue: reopening mid-GOP catch-up in software decode
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	$reason — rescue rung 1: hwdec=mediacodec-copy (GL compositing)
@@ -8293,6 +8294,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$i/selected
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$i/title
 3	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$i/type
+1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$i/visual-impaired
 3	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/count
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	trimmed probe found no audio — re-probing fully
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	ua=${if (currentUserAgent.isNullOrBlank()) "default" else "custom"}
@@ -8580,12 +8582,15 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	mpeg
 1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	mpeg aac
 1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	mpga
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	nar
 1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	opus
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	qad
 1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	true-hd
 1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	truehd
 1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	vnd.dts
 1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	vorbis
 1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	·
+1	regex	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	тифло|комментар|незряч|слабовидящ|commentar|kommentar|descripti|described|visual(ly)? impaired|\\baudio desc|\\bad\\b
 3	empty	player-core/src/main/java/tv/own/owntv/player/StartBuffer.kt	\0
 1	technical	player-core/src/main/java/tv/own/owntv/player/StartBuffer.kt	%02x
 1	technical	player-core/src/main/java/tv/own/owntv/player/StartBuffer.kt	,
@@ -8690,6 +8695,10 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleShift.kt	vtt
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleShift.kt	webvtt
 2	technical	player-core/src/main/java/tv/own/owntv/player/SurfaceFrameRate.kt	DEPRECATION
+1	technical	player-core/src/main/java/tv/own/owntv/player/TrackMemory.kt	#${typeIndex + 1}
+1	technical	player-core/src/main/java/tv/own/owntv/player/TrackMemory.kt	${track.lang}|${track.name()}
+1	regex	player-core/src/main/java/tv/own/owntv/player/TrackMemory.kt	([A-Za-z]{2,3}(?:-[A-Za-z0-9-]+)?)\\|(.+)
+1	technical	player-core/src/main/java/tv/own/owntv/player/TrackMemory.kt	[A-Za-z]{2,3}(?:-[A-Za-z0-9-]+)?
 1	technical	player-core/src/main/java/tv/own/owntv/player/TrackMemory.kt	und
 1	technical	player-core/src/main/java/tv/own/owntv/player/VideoQuality.kt	video/
 1	technical	player-core/src/main/java/tv/own/owntv/player/VlcFonts.kt	.cache-
