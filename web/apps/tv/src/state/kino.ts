@@ -32,6 +32,8 @@ export const KINO_PLACE = FILMS;
 export const isKino = (id: string): boolean => id.slice(0, MARK.length) === MARK;
 /** "yt:key" plays in the embedded player. */
 export const clipOf = (url: string): string | null => (url.slice(0, 3) === "yt:" ? url.slice(3) : null);
+/** The studios' marks, made to be read on a dark card. */
+const MARKS = SERVER.replace(/kino\/$/, "logo/kn-");
 const picture = (size: string, path: string) => `https://image.tmdb.org/t/p/${size}${path}`;
 export const kindOf = (it: KinoItem): "movie" | "series" => ("url" in it ? "movie" : "series");
 export const stillOf = (it: KinoItem, size = "w780"): string | undefined => (it.kino?.b ? picture(size, it.kino.b) : undefined);
@@ -49,7 +51,7 @@ const read = (text: string): KinoHall => {
   const got = JSON.parse(text) as { films: KinoFilm[]; studios?: string[][]; sets?: string[][] };
   return {
     films: got.films.filter((f) => f.id && f.n && f.p && urls(f).length > 0).map(toItem),
-    studios: (got.studios ?? []).map((x) => ({ id: x[0] as string, name: x[1] as string, pic: x[2] ? picture("w300", x[2]) : "" })),
+    studios: (got.studios ?? []).map((x) => ({ id: x[0] as string, name: x[1] as string, pic: x[2] ? `${MARKS}${x[0]}.png` : "" })),
     sets: (got.sets ?? []).map((x) => ({ id: x[0] as string, name: x[1] as string, look: x[2] as string })),
   };
 };
