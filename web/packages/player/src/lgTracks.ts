@@ -4,7 +4,7 @@
  * does list them (`sourceInfo`), and picks and draws them itself. Asked as other open players for webOS do it (Lampa,
  * Stremio): the element's `mediaId` names the pipeline. A TV or a page without the service tells nothing, as before.
  */
-import { elementTracks, type TrackOption, type TrackSource } from "./tracks";
+import { elementTracks, namedBy, saidLanguage, type TrackOption, type TrackSource } from "./tracks";
 
 /** Ids at and above this name a subtitle track of the TV's own, not a text track of the element. */
 export const LG_SUBTITLE_BASE = 2000;
@@ -30,9 +30,19 @@ export function lgSubtitles(answer: string): Array<{ lang: string }> | null {
   } catch { return null; }
 }
 
+/** The languages of the sound tracks in the same answer: the element of many LG models counts them and names none (#6017). */
+export function lgAudio(answer: string): Array<{ lang: string }> {
+  try {
+    const info = (JSON.parse(answer) as { sourceInfo?: { programInfo?: Array<{ audioTrackInfo?: Array<{ language?: string }> }> } }).sourceInfo;
+    return (info?.programInfo?.[0]?.audioTrackInfo ?? []).map((t) => ({ lang: saidLanguage(t.language) }));
+  } catch { return []; }
+}
+
 /** The TV's subtitles for the stream [video] is opening. Made before the address is set, so an earlier pipeline is not taken for this one's. */
 export class LgSubtitles {
   private list: Array<{ lang: string }> = [];
+  /** The sound tracks as the TV names them. */
+  sounds: Array<{ lang: string }> = [];
   private shown: number | null = null;
   private id = "";
   private timer: ReturnType<typeof setInterval> | null = null;
@@ -78,6 +88,7 @@ export class LgSubtitles {
       const list = lgSubtitles(text);
       if (!list || !this.id) return;
       this.list = list;
+      this.sounds = lgAudio(text);
       this.told.forEach((f) => f());
     });
   }
@@ -111,6 +122,7 @@ export class LgSubtitles {
     this.listener = null;
     this.id = "";
     this.list = [];
+    this.sounds = [];
     this.told = [];
   }
 }
@@ -119,7 +131,7 @@ export class LgSubtitles {
 export function lgTracks(video: HTMLVideoElement, tv: LgSubtitles): TrackSource {
   const own = elementTracks(video);
   return {
-    audio: () => own.audio(),
+    audio: () => namedBy(own.audio(), tv.sounds),
     subtitles: () => { const subs = own.subtitles(); return subs.length > 0 ? subs : tv.options(); },
     selectAudio: (id) => own.selectAudio(id),
     selectSubtitle(id) {

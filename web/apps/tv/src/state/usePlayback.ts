@@ -9,7 +9,7 @@ import { watchAway, watchWake } from "./wake";
 import { repaintOpening } from "../platform/repaint";
 import type { Channel } from "@skmate/core";
 import {
-  agentOf, audioToSelect, classifyFailure, defaultEngines, engineMemory, itemPrefs, PlayerLadder, probeFailure, secureTwin, TWIN_TIMEOUT_MS, subtitleAction, SUBTITLES_OFF,
+  agentOf, audioInLanguage, audioToSelect, fetchRenditions, namedBy, classifyFailure, defaultEngines, engineMemory, itemPrefs, PlayerLadder, probeFailure, secureTwin, TWIN_TIMEOUT_MS, subtitleAction, SUBTITLES_OFF,
   type EngineFacts, type EnginePreference, type FailureReason, type PlayerEngine, type TrackOption, type TrackSource,
   probeStream, streamWarmer, BUSY_RX, LIMIT_RX, falseStart, heldFor, putLast,
   pictureMoved,
@@ -82,6 +82,8 @@ export interface PlaybackOptions {
    * engines did not say. Only the screens that show a reason ask (the player, a film); a preview or a tile does not.
    */
   explain?: boolean;
+  /** A film: sound tracks the TV lists without a name are named by the film's own HLS playlist, asked once. */
+  nameTracks?: boolean;
   /**
    * A live channel: after the TV wakes from a sleep (switched off with the remote, the app kept frozen) it is tuned
    * again at the broadcast's edge instead of running on from what was buffered at switch-off. Absent for a recording
@@ -215,6 +217,8 @@ export function usePlayback(
   heightRef.current = o.maxHeight;
   const keyRef = useRef(o.trackKey);
   keyRef.current = o.trackKey;
+  /** The address whose sound the viewer has picked by hand: nothing is chosen for them there. */
+  const byHand = useRef<string | null>(null);
 
   /** The screen itself goes, not only this stream. Set before the stream's own clean-up below: it is told by it. */
   const gone = useRef(false);
@@ -450,18 +454,26 @@ export function usePlayback(
 
     // The tracks of the engine that plays; a remembered language is applied once per half (TrackMemory).
     let unwatch: (() => void) | null = null;
-    const recall = { audioDone: false, subDone: false };
+    const recall = { audioDone: false, languageDone: false, subDone: false };
+    let names: readonly TrackOption[] = [];
     const attach = (src: TrackSource) => {
       trackSource.current = src;
       const prefs = keyRef.current ? itemPrefs.get(keyRef.current) : null;
       const read = () => {
         if (!alive) return;
-        const audio = src.audio();
+        let audio = namedBy(src.audio(), names);
         const subs = src.subtitles();
         if (!recall.audioDone && audio.length > 0) {
           recall.audioDone = true;
           const pick = audioToSelect(audio, prefs?.audio, prefs?.audioName);
           if (pick) { log(`audio: remembered '${prefs?.audio ?? prefs?.audioName}' → track ${pick.id}`); src.selectAudio(pick.id); }
+        }
+        // Nobody chose: the track in the app's own language, once the stream says which is which (#5906). Not remembered:
+        // another language of the app picks another track.
+        if (!recall.languageDone && keyRef.current && audio.length > 1 && audio.some((x) => x.lang)) {
+          recall.languageDone = true;
+          const own = prefs?.audio || prefs?.audioName || byHand.current === channel.url ? null : audioInLanguage(audio, document.documentElement.lang);
+          if (own) { log(`audio: the app's language '${own.lang}' → track ${own.id}`); src.selectAudio(own.id); audio = namedBy(src.audio(), names); }
         }
         if (!recall.subDone && subs.length > 0) {
           recall.subDone = true;
@@ -473,6 +485,20 @@ export function usePlayback(
       };
       unwatch = src.watch(read);
       read();
+      if (o.nameTracks && playingEngine.current?.id === "native") {
+        let looked = false;
+        const look = () => {
+          const audio = src.audio();
+          if (!alive || looked || audio.length < 2) return;
+          looked = true;
+          if (audio.some((x) => x.label || x.lang)) return;
+          fetchRenditions(source.url, headers).then((found) => { if (alive && found.audio.length === audio.length) { names = found.audio; read(); } }).catch(() => undefined);
+        };
+        // The TV's own service may name them a moment later: the playlist is asked only if it did not.
+        const later = setTimeout(look, 2_500);
+        const stop = unwatch;
+        unwatch = () => { clearTimeout(later); stop(); };
+      }
     };
 
     const source = { url: twin ?? source0.url, ...(headers ? { headers } : {}), ...(o.live === false ? { fromStart: true } : {}) };
@@ -627,6 +653,7 @@ export function usePlayback(
   // A pick in the dialog: applied now, and remembered for this item by its language (Android rememberAudioLang).
   const selectAudio = useCallback((t: TrackOption) => {
     trackSource.current?.selectAudio(t.id);
+    byHand.current = about.current;
     if (keyRef.current) itemPrefs.rememberAudio(keyRef.current, t.lang, t.label);
   }, []);
   const selectSubtitle = useCallback((t: TrackOption | null) => {

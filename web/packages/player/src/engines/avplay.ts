@@ -1,7 +1,7 @@
 import { PlayFailure, type PlayerEngine, type Source } from "../engine";
 import { afterPaint, onPictureMoved } from "../place";
 import type { EngineFacts } from "../facts";
-import type { TrackOption, TrackSource } from "../tracks";
+import { saidLanguage, type TrackOption, type TrackSource } from "../tracks";
 
 /*
  * Samsung's own player (webapis.avplay, Tizen): the one way to choose the sound of a raw MPEG-TS stream with several
@@ -76,7 +76,9 @@ export function avTrackOption(t: AvTrack, n: number, selected: boolean): TrackOp
     const m = /language"?\s*[:=]\s*"?([A-Za-z-]{2,8})/.exec(t.extra_info || "");
     lang = m ? (m[1] as string) : "";
   }
-  return { id: t.index, label: label || lang || `${n + 1}`, lang, selected };
+  lang = saidLanguage(lang);
+  // With no name and no language its number stands for a name: the choice is remembered by it.
+  return { id: t.index, label: label || (lang ? "" : `${n + 1}`), lang, selected };
 }
 
 /** The object and the page's (empty, hidden) video carry this while the picture stands: the page is see-through over it (platform/videoPlane.ts). */

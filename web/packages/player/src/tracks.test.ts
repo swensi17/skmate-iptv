@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  audioRenditions, subtitleRenditions, fetchRenditions, audioToSelect, CAPTION_ID_BASE, elementTracks, hlsTracks, languageIdentity, languageMatches, showAudioTile, showSubtitleTile,
+  audioRenditions, subtitleRenditions, fetchRenditions, audioInLanguage, audioToSelect, namedBy, saidLanguage, CAPTION_ID_BASE, elementTracks, hlsTracks, languageIdentity, languageMatches, showAudioTile, showSubtitleTile,
   subtitleAction, SUBTITLES_OFF, type HlsTrackApi, type TrackOption,
 } from "./tracks";
 
@@ -180,5 +180,29 @@ describe("fetchRenditions (#822)", () => {
     expect(await fetchRenditions("http://x/live/78")).toEqual({ audio: [], subs: [] });
     expect(await fetchRenditions("http://x/live/78")).toEqual({ audio: [], subs: [] });
     expect(no).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("the sound in the app's language (#5906) and the names of tracks (#6017)", () => {
+  const track = (id: number, lang: string, selected = false, label = "") => ({ id, label, lang, selected });
+  it("takes the app's language whatever way the stream writes it", () => {
+    const list = [track(0, "eng", true), track(1, "rus"), track(2, "ukr")];
+    expect(audioInLanguage(list, "ru")?.id).toBe(1);
+    expect(audioInLanguage([track(0, "eng", true), track(1, "ger")], "de")?.id).toBe(1);
+    expect(audioInLanguage([track(0, "eng", true), track(1, "nor")], "nb")?.id).toBe(1);
+  });
+  it("leaves alone what plays in it already, a film without it, and one track", () => {
+    expect(audioInLanguage([track(0, "ru", true), track(1, "ru")], "ru")).toBeNull();
+    expect(audioInLanguage([track(0, "eng", true), track(1, "fra")], "ru")).toBeNull();
+    expect(audioInLanguage([track(0, "eng"), track(1, "")], "")).toBeNull();
+    expect(audioInLanguage([track(0, "rus")], "ru")).toBeNull();
+  });
+  it("names nameless tracks by the playlist only when it speaks of the same ones", () => {
+    const bare = [track(0, "", true), track(1, "")];
+    const names = [{ label: "Дубляж", lang: "ru" }, { label: "", lang: "und" }];
+    expect(namedBy(bare, names)).toEqual([track(0, "ru", true, "Дубляж"), track(1, "")]);
+    expect(namedBy(bare, names.slice(0, 1))).toEqual(bare);
+    expect(namedBy([track(0, "en", true), track(1, "")], names)[0]?.lang).toBe("en");
+    expect(["und", "(null)", "mul", "ru"].map(saidLanguage)).toEqual(["", "", "", "ru"]);
   });
 });

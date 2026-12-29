@@ -55,6 +55,18 @@ export function languageIdentity(code: string): string {
   return ONE_TO_THREE[t] ?? t;
 }
 
+/** A language as a stream tells it, "" for the ways of saying "not known". */
+export function saidLanguage(lang: string | null | undefined): string {
+  const l = (lang ?? "").trim();
+  return /^(und|undefined|unknown|unk|mis|mul|zxx|qaa|none|\(?null\)?)$/i.test(l) ? "" : l;
+}
+
+/** The names a playlist gives to the tracks a TV lists without any: only when there are as many, in the same order. */
+export function namedBy(tracks: readonly TrackOption[], names: ReadonlyArray<{ label?: string; lang: string }>): TrackOption[] {
+  if (names.length !== tracks.length || tracks.some((x) => x.label.trim() || x.lang.trim())) return tracks.slice();
+  return tracks.map((x, i) => ({ ...x, label: names[i]?.label ?? "", lang: saidLanguage(names[i]?.lang) }));
+}
+
 /** Android subtitleLanguageMatches: ISO 639-1/2 and regional tags match one another (eng, en, en-US). */
 export function languageMatches(preferred: string, actual: string | null | undefined): boolean {
   if (!preferred.trim() || !actual || !actual.trim()) return false;
@@ -73,6 +85,17 @@ export function audioToSelect(tracks: readonly TrackOption[], lang: string | nul
   const n = name.trim();
   const track = tracks.find((x) => x.label === n) ?? tracks.find((x) => x.label.toLowerCase() === n.toLowerCase());
   return track && !track.selected ? track : null;
+}
+
+/**
+ * The track in the app's own language, for one who never chose (#5906): only with a choice to make, and only once the
+ * stream names its languages. null: nothing to switch, it plays already or there is none.
+ */
+export function audioInLanguage(tracks: readonly TrackOption[], appLanguage: string | null | undefined): TrackOption | null {
+  if (tracks.length < 2 || !appLanguage) return null;
+  // The app speaks Bokmål; streams mostly say just "Norwegian".
+  const asks = languageIdentity(appLanguage) === "nob" && !tracks.some((x) => languageMatches(appLanguage, x.lang)) ? "no" : appLanguage;
+  return audioToSelect(tracks, asks);
 }
 
 export type SubtitleAction = { kind: "none" } | { kind: "off" } | { kind: "select"; track: TrackOption };
@@ -150,7 +173,7 @@ export function elementTracks(video: HTMLVideoElement): TrackSource {
       const out: TrackOption[] = [];
       for (let i = 0; i < list.length; i++) {
         const t = list[i] as AudioTrackLike;
-        out.push({ id: i, label: t.label || "", lang: t.language || "", selected: !!t.enabled });
+        out.push({ id: i, label: t.label || "", lang: saidLanguage(t.language), selected: !!t.enabled });
       }
       return out;
     },
