@@ -1456,8 +1456,8 @@ def sound28():
     # English first, Russian second: the app in Russian takes the second by itself, the viewer's own choice stays
     subprocess.run('ffmpeg -y -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=440 -f lavfi -i sine=880 -t 60 -map 0:v -map 1:a -map 2:a -c:v libx264 -preset veryfast -profile:v main -bf 0 -g 50 -sc_threshold 0 -b:v 2500k -c:a aac -metadata:s:a:0 language=eng -metadata:s:a:1 language=rus -f mpegts w/two.ts',shell=True)
     open('w/zvuk.m3u','w',encoding='utf8').write(f'#EXTM3U\n#EXTINF:-1 group-title="Кино",Две дорожки\n{U}live/900.ts\n#EXTINF:-1 group-title="Кино",Другой\n{U}live/1.ts\n')
-    for eng in ('','EXOPLAYER','MPV'):
-        fresh(U+'zvuk.m3u'); store('info_hide_secs',30); eng and store('live_engine',eng); full(); time.sleep(6); t=hud('sd-'+(eng or 'usual')); say('row',t); say('tracks',sh("logcat -d | grep -iE 'audio.*(track|lang)|TrackMemory' | tail -12"))
+    for eng in ('','EXO_ONLY','MPV_ONLY','VLC'):
+        fresh(U+'zvuk.m3u'); store('info_hide_secs',30); eng.endswith('ONLY') and store('live_engine',eng); eng=='VLC' and bring(); full(); time.sleep(6); t=hud('sd-'+(eng or 'usual')); say('row',t); say('tracks',sh("logcat -d | grep -iE 'audio.*(track|lang)|TrackMemory' | tail -12"))
         for i in range(14):
             if 'Звук' in focused(): break
             key(21,wait=.4)
