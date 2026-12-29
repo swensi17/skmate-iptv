@@ -125,6 +125,8 @@ export function ownFilms(source: VodSource): Promise<KinoItem[]> {
   return work;
 }
 
+/** A snowy evening in the plot does not make these a New Year film. */
+const DARK = ["ужасы", "криминал", "военный", "триллер", "история"], WARM = ["комедия", "семейный", "мультфильм", "фэнтези", "мелодрама"];
 const has = (it: KinoItem, g: string) => it.kino.g.indexOf(g) >= 0;
 const toon = (it: KinoItem) => has(it, "мультфильм");
 /** What is loved: the mark weighs as much as those who gave it. */
@@ -191,7 +193,7 @@ export function rowsOf(items: readonly KinoItem[], words: Record<string, string>
   const adult = all.filter((it) => !toon(it)), main = adult.filter((it) => !world(it));
   add("top", "top", main.filter((it) => it.kino.k === "m"), 10);
   tiles("studios", "studio", hall.studios.filter((s) => n(s.id) >= 2).sort((a, b) => n(b.id) - n(a.id)).map((s) => ({ id: s.id, name: s.name, pic: s.pic, of: "studio" as const })), 3);
-  if (holidays(now)) add("holiday", "big", all.filter((it) => (it.kino.x ?? []).indexOf("k-new") >= 0), 12);
+  if (holidays(now)) add("holiday", "big", all.filter((it) => (it.kino.x ?? []).indexOf("k-new") >= 0 && !DARK.some((g) => has(it, g)) && WARM.some((g) => has(it, g))), 12);
   add("latest", "poster", ordered(main, "new").filter((it) => it.kino.y >= now.getFullYear() - 1 && it.kino.v > 0));
   add("comedy", "poster", main.filter((it) => has(it, "комедия")));
   add("kids", "big", all.filter((it) => !world(it) && (has(it, "семейный") || toon(it))), 14);
