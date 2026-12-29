@@ -235,8 +235,8 @@ internal class GridScroll(
     }
 
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
-        val rows = uneven()
-        if (rows.isNotEmpty()) return toRow(rows, offset, size, containerSize).takeIf { abs(it) > 1f } ?: 0f
+        val shelves = uneven()
+        if (shelves.isNotEmpty()) return toRow(shelves, offset, size, containerSize).takeIf { abs(it) > 1f } ?: 0f
         val step = size + gap
         val rows = whole(size, containerSize)
         // With three rows or more one is kept ahead of the cursor: a held key outran the list at its edge.
