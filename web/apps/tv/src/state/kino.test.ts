@@ -4,6 +4,13 @@ import { choices, clipOf, FAVS, HERE, indexOf, isPicked, kindOf, kinoOff, NO_PIC
 const film = (n: number, o: Partial<KinoFilm> = {}): KinoFilm => ({ id: `m${n}`, k: "m", n: `Фильм ${n}`, y: 1950 + n, g: ["комедия"], c: ["SU"], m: 90, r: 7, v: 100 - n, p: "/p.jpg", b: "/b.jpg", d: "", s: "Мосфильм", yt: [`key${n}`], ...o });
 
 describe("the film hall", () => {
+  it("a programme from a site opens in the site's player and keeps its own picture", () => {
+    const it1 = toItem(film(7, { yt: undefined, l: ["web:https://rutube.ru/play/embed/1", "yt:abc"], k: "s", p: "https://pic.rutube.ru/1.jpg" }));
+    expect(partsOf(it1).map((x) => clipOf(x.url))).toEqual(["https://rutube.ru/play/embed/1", "abc"]);
+    expect(it1.poster).toBe("https://pic.rutube.ru/1.jpg");
+    const mine = toItem(film(8, { w: "mine", v: 0, r: null })), row = rowsOf([mine, ...Array.from({ length: 30 }, (_, i) => toItem(film(i + 10)))], {}).find((x) => x.id === "added") as KinoRow;
+    expect(row.items).toEqual([mine]);
+  });
   it("a film in one part plays at once, one in two is opened by its parts", () => {
     const one = toItem(film(1)), two = toItem(film(2, { yt: ["a", "b"] }));
     expect(kindOf(one)).toBe("movie");
