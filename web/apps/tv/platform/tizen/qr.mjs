@@ -7,6 +7,7 @@ import { lanPage } from "../lan/page.mjs";
 
 export const SERVICE_FILE = "service/service.js";
 /** The row on the home screen (src/state/homeRow.ts): a service of its own, the TV starts it by itself too. */
+export const WIDE_ICON = "icon-wide.png";
 export const PREVIEW_FILE = "service/preview.js";
 export const previewService = () => readFileSync(fileURLToPath(new URL("service/preview.js", import.meta.url)), "utf8").replace(/\r\n/g, "\n");
 
@@ -30,6 +31,8 @@ export function qrConfig(config) {
     `$1  <tizen:description>The recently watched channels on the home screen</tizen:description>$1  <tizen:category name="http://tizen.org/category/service"/>$1</tizen:service>` +
     `$1<tizen:metadata key="http://samsung.com/tv/metadata/use.preview" value="bg_service"/>` +
     `$1<tizen:app-control>$1  <tizen:src name="index.html" reload="disable"/>$1  <tizen:operation name="http://samsung.com/appcontrol/operation/eden_resume"/>$1</tizen:app-control>`);
+  // The home bar of 2016-2021 draws the icon 16:9 and pulls a square one wide; a set that takes the first icon gets the wide one.
+  out = put(out, /(\n *)<icon src="icon\.png"\/>/, `$1<icon src="${WIDE_ICON}" width="1280" height="720"/>$1<icon src="icon.png" width="512" height="512"/>`);
   return out;
 }
 
