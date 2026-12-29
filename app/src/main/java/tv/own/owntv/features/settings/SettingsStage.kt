@@ -51,6 +51,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.utf16CodePoint
@@ -1679,7 +1680,8 @@ fun StageFieldRow(
                                     if (it.type == KeyEventType.KeyUp) stop()
                                     true
                                 } else false
-                            },
+                            }
+                            .onKeyEvent { keepsTyping(it.key) },
                         // The typed text a size up from a row's line, so a field reads as something to fill in.
                         textStyle = lineStyle.copy(
                             fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
@@ -1717,6 +1719,14 @@ fun StageFieldRow(
         }
     }
 }
+
+/**
+ * An arrow the open field had no use for. Many TV keyboards pass on the presses at their own edge: ◀ then opened the
+ * side menu, ▼ went to the next row, and either one closed the keyboard over a half-typed address. Typing ends with
+ * Back or Done.
+ */
+internal fun keepsTyping(key: Key): Boolean =
+    key == Key.DirectionLeft || key == Key.DirectionRight || key == Key.DirectionUp || key == Key.DirectionDown
 
 /** One action of a list page's focused item, drawn in the panel: Edit, Re-sync, Hide… */
 class StageAction(

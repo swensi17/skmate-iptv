@@ -374,7 +374,7 @@ private fun SeriesGrid(
     // Rows of the playlist's own titles stand over all of them, in the grid itself: its places are [lead] further on.
     val picks by vm.picks.collectAsStateWithLifecycle()
     val pickRows = if (cinematic && selectedKey == LiveKey.All && searchQuery.isBlank()) picks.rows else emptyList()
-    remember(pickRows) { vm.pickPlace.hold(pickRows) { it.id } }
+    remember(pickRows) { vm.pickPlace.also { place -> place.hold(pickRows) { it.id } } }
     val lead by androidx.compose.runtime.rememberUpdatedState(leadOf(pickRows))
     suspend fun scrollToIndex(i: Int) {
         runCatching { if (usesList) effectiveListState.scrollToItem(i) else effectiveGridState.scrollToItem(i + lead) }

@@ -125,8 +125,8 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     // neighbour (same index slot, else new last row, else first row) instead of letting focus escape
     // outside the menu.
     LaunchedEffect(sources) {
-        val targetId = contextId ?: return@LaunchedEffect
-        if (sources.any { it.id == targetId }) return@LaunchedEffect
+        val formOpen = showAdd || editingSource != null
+        if (!rowIsGone(formOpen, contextId, sources.map { it.id })) return@LaunchedEffect
         withFrameNanos { }
         if (sources.isEmpty()) {
             contextId = null; contextIndex = -1

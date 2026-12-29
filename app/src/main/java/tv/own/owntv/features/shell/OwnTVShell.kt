@@ -1241,7 +1241,9 @@ fun OwnTVShell(
             }
             if (entry?.invoke() == true) { contentFocusPending = false; return@LaunchedEffect }
         }
-        runCatching { contentAreaFocus.requestFocus() }
+        // The settings sheet takes focus itself. Asked for here three seconds later, it was taken from the field the
+        // viewer was already typing in, and the keyboard closed.
+        if (selectedSection != MainSection.SETTINGS) runCatching { contentAreaFocus.requestFocus() }
         contentFocusPending = false
     }
     val openPlayerMenu = {

@@ -75,6 +75,8 @@ class RestWholeTest {
         val own = setOf(
             "ListParts.kt", "PhoneWelcomeScreen.kt", "SduiRenderer.kt", "TvBoxFit.kt",
             "WholeRows.kt", "MobileProfiles.kt", "MobilePosterGrid.kt",
+            // One long text that turns its own pages, not a list.
+            "WholeText.kt",
         )
         val plain = Regex("""\bLazyColumn\s*[({]|\bLazyVerticalGrid\s*\(|\bverticalScroll\s*\(""")
         val found = root.walk().filter { it.extension == "kt" && it.name !in own }.flatMap { file ->
