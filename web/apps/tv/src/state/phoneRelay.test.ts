@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cachedCode, dropPhoneCode, patiently, phoneCode, untilCode, relayCode, relayWait, sanePayload } from "./phoneRelay";
-import { newKey, seal, typedKey } from "./pairCrypto";
+import { cachedCode, dropPhoneCode, patiently, phoneCode, untilCode, relayCode, relayWait, filePayload, sanePayload } from "./phoneRelay";
+import { packText } from "@skmate/epg";
+import { newKey, seal, toB64u, typedKey } from "./pairCrypto";
 import { forgetWays, WAYS_URL } from "./ways";
 
 const store = new Map<string, string>();
@@ -44,6 +45,26 @@ describe("what the TV lets in from a phone", () => {
     expect(sanePayload({ kind: "xtream", server: "http://h.com", user: "u", password: "p".repeat(200) })).toBe(false);
     expect(sanePayload({ kind: "xtream", server: "abc", user: "u", password: "p" })).toBe(false);
     expect(sanePayload({ kind: "backup" })).toBe(false);
+  });
+});
+
+describe("a playlist that is a file on the phone", () => {
+  const M3U = "#EXTM3U\n#EXTINF:-1,Первый\nhttp://a.b/1\n";
+  it("comes as text or packed, with its name", async () => {
+    expect(await filePayload({ kind: "file", file: "мой.m3u8", name: "", text: M3U })).toMatchObject({ type: "m3u", server: "", name: "", playlistFileName: "мой.m3u8", playlistContent: M3U });
+    const long = M3U + "#EXTINF:-1,Канал\nhttp://a.b/2\n".repeat(5000);
+    expect((await filePayload({ kind: "file", file: "a.m3u", name: "Дом", gz: toB64u(await packText(long)) }))?.playlistContent).toBe(long);
+  });
+  it("is refused when it is no playlist", async () => {
+    for (const p of [{ kind: "file", text: "<html>" }, { kind: "file", gz: "AAAA" }, { kind: "file" }, { kind: "m3u", text: M3U }] as Array<Record<string, string>>) expect(await filePayload(p)).toBeNull();
+  });
+  it("reaches the TV sealed in the box of a backup, and opens with this code's key alone", async () => {
+    const key = newKey(), box = { sealed: 1, ...(await seal(key, "123456", { kind: "file", file: "a.m3u", name: "", text: M3U })) };
+    const answer = vi.spyOn(globalThis, "fetch").mockImplementation(async () => ({ status: 200, json: async () => ({ payload: { kind: "backup", text: JSON.stringify(box) } }) }) as unknown as Response);
+    const c = { code: "123456", secret: "s", until: Date.now() / 1000 + 300, key };
+    expect(await relayWait(c)).toMatchObject({ playlistContent: M3U });
+    expect(await relayWait({ ...c, key: newKey() })).toBe("gone");
+    answer.mockRestore();
   });
 });
 
