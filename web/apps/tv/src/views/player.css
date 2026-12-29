@@ -376,14 +376,15 @@
 .pv-about-card > .pv-about-in { flex: 0 1 auto; }
 .pv-about-words { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
 .pv-about-words > * { flex: none; }
-.pv-about-words > .pv-about-desc { flex: 0 1 auto; min-height: 60px; }
+.pv-about-words > .pv-about-desc { flex: 0 1 auto; min-height: 60px; padding-right: 8px; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .28) transparent; }
 .pv-about-words > .pv-about-title { margin-top: 10px; }
 .pv-about-poster { flex: none; display: block; width: 220px; height: 330px; margin-right: 28px; border-radius: 12px; object-fit: cover; animation: fade-in 200ms linear; }
 /* A phone: the words run round the poster and on under it. */
-:root[data-layout="compact"] .pv-about-in { display: block; overflow-x: hidden; overflow-y: auto; }
-:root[data-layout="compact"] .pv-about-words { display: block; max-height: none; }
-:root[data-layout="compact"] .pv-about-words > .pv-about-desc { display: block; max-height: none; overflow: visible; margin-top: 10px; }
-:root[data-layout="compact"] .pv-about-words > .pv-about-title { display: block; overflow: visible; }
+:root[data-layout="compact"] .pv-about-card.art { padding: 20px; }
+:root[data-layout="compact"] .pv-about-in { display: block; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+:root[data-layout="compact"] .pv-about-words { display: block; }
+:root[data-layout="compact"] .pv-about-words > .pv-about-desc { display: block; overflow: visible; margin-top: 10px; padding-right: 0; font-size: 17px; }
+:root[data-layout="compact"] .pv-about-words > .pv-about-title { display: block; overflow: visible; font-size: 24px; }
 :root[data-layout="compact"] .pv-about-poster { float: left; width: 112px; height: 168px; margin: 4px 16px 8px 0; border-radius: 10px; }
 .pv-about-time { margin-top: 8px; font-size: 18px; color: rgba(255, 255, 255, .7); }
 .pv-about-desc { margin-top: 16px; font-size: 19px; line-height: 1.5; color: rgba(255, 255, 255, .85); overflow-x: hidden; overflow-y: auto; }
