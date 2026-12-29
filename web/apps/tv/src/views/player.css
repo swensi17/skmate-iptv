@@ -371,10 +371,22 @@
 .pv-about-name { flex: 1 1 0%; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pv-about-title { margin-top: 14px; font-size: 30px; font-weight: 800; line-height: 1.2; overflow-wrap: break-word; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 :root[data-layout="compact"] .pv-about { padding: 0 16px; }
-.pv-about-top { display: flex; align-items: flex-end; }
-.pv-about-words { flex: 1 1 0%; min-width: 0; }
-.pv-about-poster { flex: none; width: 160px; height: 240px; margin-right: 26px; border-radius: 12px; object-fit: cover; animation: fade-in 200ms linear; }
-:root[data-layout="compact"] .pv-about-poster { width: 92px; height: 138px; margin-right: 16px; border-radius: 10px; }
+/* A film: the poster on the left, the words beside it from its top edge; the description takes the rest of that column. */
+.pv-about-card.art { width: 860px; }
+.pv-about-in { display: flex; min-height: 0; }
+.pv-about-card > .pv-about-in { flex: 0 1 auto; }
+.pv-about-words { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+.pv-about-words > * { flex: none; }
+.pv-about-words > .pv-about-desc { flex: 0 1 auto; min-height: 60px; padding-right: 8px; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .28) transparent; }
+.pv-about-words > .pv-about-title { margin-top: 10px; }
+.pv-about-poster { flex: none; display: block; width: 220px; height: 330px; margin-right: 28px; border-radius: 12px; object-fit: cover; animation: fade-in 200ms linear; }
+/* A phone: the words run round the poster and on under it. */
+:root[data-layout="compact"] .pv-about-card.art { padding: 20px; }
+:root[data-layout="compact"] .pv-about-in { display: block; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+:root[data-layout="compact"] .pv-about-words { display: block; }
+:root[data-layout="compact"] .pv-about-words > .pv-about-desc { display: block; overflow: visible; margin-top: 10px; padding-right: 0; font-size: 17px; }
+:root[data-layout="compact"] .pv-about-words > .pv-about-title { display: block; overflow: visible; font-size: 24px; }
+:root[data-layout="compact"] .pv-about-poster { float: left; width: 112px; height: 168px; margin: 4px 16px 8px 0; border-radius: 10px; }
 .pv-about-time { margin-top: 8px; font-size: 18px; color: rgba(255, 255, 255, .7); }
 .pv-about-desc { margin-top: 16px; font-size: 19px; line-height: 1.5; color: rgba(255, 255, 255, .85); overflow-x: hidden; overflow-y: auto; }
 /* The rest of the card stays whole; the description takes what is left and runs under the arrows. */
@@ -384,7 +396,7 @@
 .pv-about-close:focus { background: #fff; color: #16181d; }
 /* A low window (a phone on its side): the title gives way, so the next programme still fits. */
 @media (max-height: 600px) {
-  .pv-about-poster { display: none; }
+  .pv-about-poster, :root[data-layout="compact"] .pv-about-poster { width: 92px; height: 138px; }
   .pv-about-title { -webkit-line-clamp: 2; }
   .pv-about-card { padding-top: 16px; padding-bottom: 14px; }
   .pv-about-card > .pv-about-desc { margin-top: 8px; min-height: 40px; }

@@ -1,5 +1,6 @@
+import { unpackText } from "@skmate/epg";
 import type { CompanionPayload } from "./desktop";
-import { canOpen, canType, newKey, newTyped, openSealed, typedKey } from "./pairCrypto";
+import { canOpen, canType, fromB64u, newKey, newTyped, openSealed, typedKey } from "./pairCrypto";
 import { FIRST_WAY, refreshWays, rememberWay, type Way, waysNow } from "./ways";
 
 /*
@@ -21,8 +22,8 @@ export interface RelayCode {
   way?: string; base?: string;
 }
 
-/** The link in the QR. The key goes after the "#": a browser never sends that part to a server, so only the phone that scans this gets it. */
-export const phoneLink = (c: RelayCode): string => `${PHONE_PAGE}?${c.code ? `c=${c.code}&` : ""}s=${c.way ?? FIRST_WAY.id}${c.key ? `#k=${c.key}` : ""}`;
+/** The link in the QR; "f=1": this app takes a playlist's file too. The key goes after the "#": a browser never sends that part to a server, so only the phone that scans this gets it. */
+export const phoneLink = (c: RelayCode): string => `${PHONE_PAGE}?${c.code ? `c=${c.code}&` : ""}s=${c.way ?? FIRST_WAY.id}${c.key ? `${c.code ? "&f=1" : ""}#k=${c.key}` : ""}`;
 
 /** A QR with no code of any server, for a broker alone (mqttDrop.ts): server 0 is none of ways.json's. */
 export const spareCode = (): RelayCode => ({ code: "", secret: "", until: Date.now() / 1000 + LIFE_S, key: newKey(), way: "0" });
@@ -199,18 +200,43 @@ export function sanePayload(p: Record<string, string>): boolean {
   return saneUrl(p.server) && user !== "" && pass !== "" && user.length <= MAX_LOGIN && pass.length <= MAX_LOGIN && !CTRL.test(user) && !CTRL.test(pass);
 }
 
+/** A playlist's file is not larger than this, unpacked (the page has the same limit). */
+const MAX_FILE = 20 * 1024 * 1024;
+
+/** The playlist inside a file's box (public/add): {kind: "file", file, name, text} or gz, its raw deflate; null for anything else. */
+export async function filePayload(p: Record<string, string>): Promise<CompanionPayload | null> {
+  if (p.kind !== "file") return null;
+  let text = p.text ?? "";
+  if (p.gz) {
+    const packed = fromB64u(p.gz);
+    try { text = packed && packed.length > 0 ? await unpackText(packed) : ""; } catch { return null; }
+  }
+  if (text.length > MAX_FILE || !(/^\s*#EXTM3U/i.test(text.slice(0, 1000)) || text.indexOf("#EXTINF") >= 0)) return null;
+  const clean = (s: string | undefined, most: number) => (s ?? "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, most);
+  return { ...toPayload({ kind: "m3u", name: clean(p.name, 60) }), playlistContent: text, playlistFileName: clean(p.file, 120) || "playlist.m3u" };
+}
+
 /** What the phone sent, as the companion's payload (a playlist; anything else is not for this screen and waits on). */
 export async function relayWait(c: RelayCode, signal?: AbortSignal): Promise<CompanionPayload | null | "gone"> {
   let p = await relayWaitRaw(c, signal);
   if (p === null || p === "gone") return p;
   if (c.key) {
+    // A file comes in the box of a backup, the one the service lets be large.
+    let n = p.n ?? "", b = p.b ?? "", file = false;
+    if (p.kind === "backup") {
+      try {
+        const box = JSON.parse(p.text ?? "") as { sealed?: unknown; n?: unknown; b?: unknown };
+        if (box.sealed === 1 && typeof box.n === "string" && typeof box.b === "string") { n = box.n; b = box.b; file = true; }
+      } catch { /* a backup of another TV */ }
+    }
     // A code with a key takes only what was sealed with it: a plain payload (from someone who guessed the number) or a
     // box that does not open is not a playlist of this TV's owner; the code is over, and a new one is made.
-    if (p.kind !== "enc") return "gone";
-    let opened = await openSealed(c.key, c.code, p.n ?? "", p.b ?? "");
+    if (p.kind !== "enc" && !file) return "gone";
+    let opened = await openSealed(c.key, c.code, n, b);
     // Typed on a computer: sealed with the short key instead of the QR's.
     const short = !opened && c.typed ? await typedKey(c.typed, c.code) : null;
-    if (short) opened = await openSealed(short, c.code, p.n ?? "", p.b ?? "");
+    if (short) opened = await openSealed(short, c.code, n, b);
+    if (file) return (opened && await filePayload(opened)) ?? "gone";
     if (!opened || (opened.kind !== "m3u" && opened.kind !== "xtream")) return "gone";
     p = opened;
   } else if (p.kind === "enc") {

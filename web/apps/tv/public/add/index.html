@@ -43,8 +43,20 @@
   .seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin: 4px 0 22px; padding: 4px; border-radius: 14px; background: var(--soft); }
   .bubble { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 10px; background: var(--brand); transition: transform .28s cubic-bezier(.4, 0, .2, 1); }
   .seg[data-k="m3u"] .bubble { transform: translateX(100%); }
+  .seg.three { grid-template-columns: 1fr 1fr 1fr; }
+  .seg.three .bubble { width: calc(33.333% - 2.67px); }
+  .seg[data-k="file"] .bubble { transform: translateX(200%); }
   .tab { position: relative; z-index: 1; height: 44px; border: 0; background: none; color: var(--muted); font-weight: 600; font-size: 16px; font-family: inherit; transition: color .2s; }
   .tab.on { color: var(--on-brand); }
+  /* The playlist's file: the whole row opens the phone's own files. */
+  .pickf { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin: 0 0 18px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+  .pickf svg { flex: none; width: 24px; height: 24px; color: var(--brand-text); }
+  .pickf b { display: block; font-weight: 500; overflow-wrap: anywhere; }
+  .pickf small { display: block; font-size: 13px; color: var(--muted); }
+  .pickf small:empty { display: none; }
+  .pickf.bad { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
+  .pickf:focus-within { border-color: var(--brand-text); box-shadow: 0 0 0 1px var(--brand-text); }
+  .pickf input { position: absolute; width: 1px; height: 1px; opacity: 0; }
   /* The button is always at the bottom of the screen, with nothing but the safe edge under it. */
   .bar { padding: 8px 20px calc(env(safe-area-inset-bottom) + 14px); background: var(--bg); }
   .st { margin: 0 0 10px; font-size: 14px; text-align: center; color: var(--bad); }
@@ -121,6 +133,7 @@
     <span class="bubble"></span>
     <button type="button" class="tab on" data-k="xtream">Xtream</button>
     <button type="button" class="tab" data-k="m3u" data-t="link">Ссылка</button>
+    <button type="button" class="tab" id="tabf" data-k="file" data-t="file" hidden>Файл</button>
   </div>
   <div id="xtream">
     <label class="f"><input id="server" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder=" "><span data-t="server">Сервер</span></label>
@@ -131,6 +144,12 @@
   <div id="m3u" hidden>
     <label class="f"><input id="url" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder=" "><span data-t="url">Адрес плейлиста</span></label>
     <div class="err" id="e-url" hidden data-t="badLink">Проверьте ссылку: это должен быть веб-адрес</div>
+  </div>
+  <div id="file" hidden>
+    <label class="pickf" id="pickf"><input id="fi" type="file">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+      <span><b id="fn" data-t="pickFile">Выберите файл m3u или m3u8</b><small id="fs"></small></span></label>
+    <div class="err" id="e-file" role="alert" hidden></div>
   </div>
   <label class="f"><input id="name" maxlength="60" placeholder=" "><span data-t="name">Название (необязательно)</span></label>
 </main>
@@ -149,11 +168,11 @@
 <script>
 (function () {
   var en = !/^(ru|uk|be|kk|uz|ky|tg)/i.test(navigator.language || "");
-  var T = { typed: "Key on the TV screen", afterTyped: "Confirm on the TV. If its code changed instead, the key was mistyped: enter the new code and key.", afterOpen: "Confirm on the TV. If nothing shows there, update the app on the TV or scan its QR.", confirm: "Confirm on the TV", tag: "Playlist to TV", link: "Link", server: "Server", user: "Login", pass: "Password", url: "Playlist address",
+  var T = { file: "File", pickFile: "Choose an m3u or m3u8 file", fileBad: "This is not a playlist. Choose an m3u or m3u8 file.", fileBig: "The file is too large. Send the playlist as a link.", fileOld: "Update your browser to send this file.", fileRead: "The phone could not read this file.", channels: "Channels: ", typed: "Key on the TV screen", afterTyped: "Confirm on the TV. If its code changed instead, the key was mistyped: enter the new code and key.", afterOpen: "Confirm on the TV. If nothing shows there, update the app on the TV or scan its QR.", confirm: "Confirm on the TV", tag: "Playlist to TV", link: "Link", server: "Server", user: "Login", pass: "Password", url: "Playlist address",
     name: "Name (optional)", oldBrowser: "Update your browser to send securely.", tagDefault: "Playlist to TV", badAddr: "Check the address, e.g. http://server.com:8080", badLink: "Check the link: it must be a web address", send: "Send to the TV", sent: "Sent", again: "Send another",
     unknown: "This code no longer works. Open the window on the TV again and scan the new QR.", busy: "Too many tries, wait a few minutes.",
     bad: "Check the address.", off: "The phone has no internet. Connect it and send again.", net: "The phone could not reach the SkMate service. Turn on a VPN, or switch between Wi-Fi and mobile data, and send again. Or type the playlist in on the TV itself.", seal: "The link is damaged. Scan the QR on the TV again.", sending: "Sending…" };
-  var R = { confirm: "Подтвердите на телевизоре", afterTyped: "Подтвердите на телевизоре. Если вместо этого там сменился код, ключ введён с ошибкой: введите новые код и ключ.", afterOpen: "Подтвердите на телевизоре. Если там ничего не появилось, обновите на нём приложение или отсканируйте QR.", unknown: "Этот код больше не действует. Откройте окно на телевизоре заново и отсканируйте новый QR.", busy: "Слишком много попыток, подождите несколько минут.",
+  var R = { pickFile: "Выберите файл m3u или m3u8", fileBad: "Это не плейлист. Выберите файл m3u или m3u8.", fileBig: "Файл слишком большой. Отправьте плейлист ссылкой.", fileOld: "Обновите браузер, чтобы отправить этот файл.", fileRead: "Телефон не смог прочитать файл.", channels: "Каналов: ", confirm: "Подтвердите на телевизоре", afterTyped: "Подтвердите на телевизоре. Если вместо этого там сменился код, ключ введён с ошибкой: введите новые код и ключ.", afterOpen: "Подтвердите на телевизоре. Если там ничего не появилось, обновите на нём приложение или отсканируйте QR.", unknown: "Этот код больше не действует. Откройте окно на телевизоре заново и отсканируйте новый QR.", busy: "Слишком много попыток, подождите несколько минут.",
     bad: "Проверьте адрес.", off: "На телефоне нет интернета. Подключите его и отправьте ещё раз.", net: "Телефон не смог связаться с сервисом SkMate. Включите VPN или переключитесь с Wi-Fi на мобильный интернет (или обратно) и отправьте ещё раз. Либо введите плейлист прямо на телевизоре.", seal: "Ссылка повреждена, отсканируйте QR на телевизоре заново.", sending: "Отправляем…", send: "Отправить на телевизор", oldBrowser: "Обновите браузер: без него нельзя отправить безопасно.", tagDefault: "Плейлист на ТВ" };
   if (en) { document.documentElement.lang = "en"; document.getElementById("code").setAttribute("aria-label", "Code on the TV screen"); document.querySelectorAll("[data-t]").forEach(function (el) { var k = el.getAttribute("data-t"); if (T[k]) el.textContent = T[k]; }); }
   var say = function (k) { return en ? T[k] : R[k]; };
@@ -310,10 +329,49 @@
   var okText = function (v, max) { return v.length > 0 && v.length <= max && !CTRL.test(v); };
   var cleanName = function (v) { return v.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 60); };
 
+  // A playlist that is a file on the phone (a TV's browser opens no files of its own). It goes packed and sealed, as a
+  // backup does (public/copy), so an app that takes one says so in its QR (&f=1); a typed code does not tell, and there
+  // the tab is shown too. Never without a key: the service would see the file.
+  var FILE_MOST = 20 * 1024 * 1024, BOX_MOST = 5900000, chosen = null;
+  function fileTab() {
+    var on = canSeal && !bare && (key ? /[?&]f=1(&|$)/.test(location.search) : !q);
+    $("tabf").hidden = !on; seg.classList.toggle("three", on);
+  }
+  function fileSaid(k) { $("e-file").textContent = k ? say(k) : ""; $("e-file").hidden = !k; $("pickf").classList.toggle("bad", !!k); }
+  /** The text of a playlist: UTF-8, or the old Russian encoding many of them still have. */
+  function decode(buf) {
+    try { return new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch (e) { return new TextDecoder("windows-1251").decode(buf); }
+  }
+  function takeFile(f) {
+    chosen = null; fileSaid(""); $("fs").textContent = "";
+    $("fn").textContent = f ? f.name : say("pickFile"); refresh();
+    if (!f) return Promise.resolve();
+    if (f.size > FILE_MOST) { fileSaid("fileBig"); return Promise.resolve(); }
+    return new Response(f).arrayBuffer().then(function (buf) {
+      if ($("fn").textContent !== f.name) return;
+      var text = decode(buf).replace(/^\ufeff/, ""), n = (text.match(/^\s*#EXTINF/gm) || []).length;
+      if (!/^\s*#EXTM3U/i.test(text) && !n) { fileSaid("fileBad"); return; }
+      chosen = { name: f.name.replace(/[\u0000-\u001f\u007f\/\\]/g, "").slice(-80) || "playlist.m3u", text: text };
+      $("fs").textContent = n ? say("channels") + n : ""; refresh();
+    }).catch(function () { fileSaid("fileRead"); });
+  }
+  $("fi").addEventListener("change", function () { takeFile($("fi").files && $("fi").files[0]); });
+  /** The file inside its box: {kind: "file", file, name, text} or, longer, gz: raw deflate in base64url. */
+  function filePayload(name) {
+    var base = { kind: "file", file: chosen.name, name: name };
+    if (chosen.text.length <= 40000) { base.text = chosen.text; return Promise.resolve(base); }
+    var z;
+    try { z = new CompressionStream("deflate-raw"); } catch (e) { return Promise.reject(new Error("fileOld")); }
+    return new Response(new Blob([chosen.text]).stream().pipeThrough(z)).arrayBuffer().then(function (b) {
+      if (b.byteLength * 1.79 > BOX_MOST) throw new Error("fileBig");
+      base.gz = b64u(new Uint8Array(b)); return base;
+    });
+  }
+
   // The button is live only when the code and what the chosen tab needs are filled in properly.
   function ready() {
     var c = bare || code.value.replace(/\D/g, "").length === 6;
-    var f = kind === "xtream" ? validUrl($("server").value) && okText($("user").value.trim(), 128) && okText($("pass").value, 128) : validUrl($("url").value);
+    var f = kind === "xtream" ? validUrl($("server").value) && okText($("user").value.trim(), 128) && okText($("pass").value, 128) : kind === "file" ? chosen && (key || typed().length === 8) : validUrl($("url").value);
     return c && !!f && (typed().length === 8 || !typed());
   }
   function refresh() { go.disabled = !ready(); st.textContent = ""; }
@@ -346,7 +404,7 @@
   function pick(k) {
     kind = k; seg.setAttribute("data-k", k);
     document.querySelectorAll(".tab").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-k") === k); });
-    $("xtream").hidden = k !== "xtream"; $("m3u").hidden = k !== "m3u";
+    $("xtream").hidden = k !== "xtream"; $("m3u").hidden = k !== "m3u"; $("file").hidden = k !== "file";
     refresh();
   }
   document.querySelectorAll(".tab").forEach(function (t) { t.onclick = function () { if (t.getAttribute("data-k") !== kind) haptic("tick"); pick(t.getAttribute("data-k")); }; });
@@ -367,6 +425,7 @@
   function reset() {
     clearTimeout(timer);
     ["code", "tk", "server", "user", "pass", "url", "name"].forEach(function (id) { $(id).value = ""; });
+    $("fi").value = ""; takeFile(null);
     code.hidden = !!key && code.hidden; if (!code.hidden) way = ""; setTag();    // the code was used: a next playlist needs the TV's new one, so the field is there for it
     document.body.classList.remove("sent");
     ["e-server", "e-url"].forEach(function (e) { $(e).hidden = true; });
@@ -374,11 +433,13 @@
     go.textContent = say("send"); refresh();
   }
   $("again").onclick = reset;
+  fileTab();
 
   go.onclick = function () {
     if (!ready()) return;
     haptic("tick");
-    var payload = kind === "m3u"
+    var asFile = kind === "file";
+    var payload = asFile ? null : kind === "m3u"
       ? { kind: "m3u", url: validUrl($("url").value), name: cleanName($("name").value) }
       : { kind: "xtream", server: validUrl($("server").value).replace(/\/+$/, ""), user: $("user").value.trim(), password: $("pass").value, name: cleanName($("name").value) };
     go.disabled = true; go.textContent = say("sending");
@@ -390,7 +451,7 @@
     // A network that swallows the request says nothing at all: after 12 s that is an answer too, and is not waited for twice.
     var post = function (base, body, left) {
       var silent = false, late;
-      return Promise.race([new Promise(function (ok, no) { late = setTimeout(function () { silent = true; no(new Error("silent")); }, 12000); }), fetch("https://" + base + "/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: sendCode, payload: body }) })])
+      return Promise.race([new Promise(function (ok, no) { late = setTimeout(function () { silent = true; no(new Error("silent")); }, asFile ? 150000 : 12000); }), fetch("https://" + base + "/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: sendCode, payload: body }) })])
         .then(function (r) { clearTimeout(late); return r.status; })
         .catch(function (e) { clearTimeout(late); if (left > 0 && !silent) return soon(1500).then(function () { return post(base, body, left - 1); }); throw e; });
     };
@@ -411,17 +472,19 @@
           clearTimeout(late);
           if (n >= to.length || has(200)) return;
           post(to[n++].base, body, 1).then(heard, function () { heard(0); });
-          late = setTimeout(next, 4000);
+          if (!asFile) late = setTimeout(next, 4000);   // a file is slow to go, not lost
         };
         next();
       });
     };
     // A key the browser cannot read (a link cut short on the way) is said as such, not as a network fault.
-    (key || short ? seal(payload, sendCode).catch(function (e) { why = "seal"; throw e; }) : Promise.resolve(payload))
+    (asFile ? filePayload(cleanName($("name").value)).catch(function (e) { why = /^file/.test(e.message) ? e.message : "fileRead"; throw e; }).then(function (p) { return seal(p, sendCode); })
+      .then(function (box) { return { kind: "backup", text: JSON.stringify({ sealed: 1, n: box.n, b: box.b }) }; })
+      : key || short ? seal(payload, sendCode).catch(function (e) { why = "seal"; throw e; }) : Promise.resolve(payload))
       .then(function (body) {
         if (bare) return drop(payload);
         var main = Promise.race([listed, soon(4000)]).then(function () { return send(body); });
-        if (!relayed) return main;
+        if (!relayed || asFile) return main;   // a broker takes no file
         // No answer from the code's server for 5 s, or none at all: the brokers beside it. What the server does say stands.
         return new Promise(function (ok, no) {
           var left = 2, asked = false, lost = function (e) { if (--left === 0) no(e); };

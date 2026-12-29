@@ -208,8 +208,10 @@ export function fsProvider(): FsProvider | null {
 }
 
 /** Whether a "choose a file" row makes sense here: a browser or a Tizen with file access. On webOS the row did nothing. */
-export function canPickFiles(): boolean {
+export function canPickFiles(ua: string = navigator.userAgent): boolean {
   const p = detectPlatform();
+  // The browser of a TV of another make (Philips, Hisense, Vewd) opens no dialog for a file either: the phone sends it.
+  if (p === "browser" && !/Android/i.test(ua) && /HbbTV|NETTV|Smart-?TV|Philips|VIDAA|\bOMI\/|\bOPR\/[^ ]+ .*\bTV\b/i.test(ua)) return false;
   return p !== "webos" && (p !== "tizen" || fsProvider() !== null);
 }
 

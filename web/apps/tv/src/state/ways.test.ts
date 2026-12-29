@@ -69,7 +69,7 @@ describe("a code from several servers (#5426, #5435)", () => {
     await vi.advanceTimersByTimeAsync(1_600);
     const c = await got;
     expect(c).toMatchObject({ code: "222222", way: "2", base: "codes.example/pair" });
-    expect(phoneLink(c)).toBe(`https://skmate.uz/add/?c=222222&s=2#k=${c.key}`);
+    expect(phoneLink(c)).toBe(`https://skmate.uz/add/?c=222222&s=2&f=1#k=${c.key}`);
     expect(await relayWaitRaw(c)).toMatchObject({ code: "222222" });
     expect(asked[asked.length - 1]![0]).toBe("https://codes.example/pair/wait");
   });
@@ -122,7 +122,7 @@ describe("a code from several servers (#5426, #5435)", () => {
     const old = { code: "123456", secret: "s", until: Date.now() / 1000 + 300, key: "k" };
     await relayWaitRaw(old);
     expect(asked[0]![0]).toBe("https://nutrokstore.xyz/skmate/tv/pair/wait");
-    expect(phoneLink(old)).toBe("https://skmate.uz/add/?c=123456&s=1#k=k");
+    expect(phoneLink(old)).toBe("https://skmate.uz/add/?c=123456&s=1&f=1#k=k");
   });
 });
 

@@ -37,4 +37,9 @@ describe("files", () => {
   it("offers a file row in a browser", () => {
     expect(canPickFiles()).toBe(true);
   });
+  it("offers none in a TV's own browser, which opens no dialog", () => {
+    for (const ua of ["Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.150 Safari/537.36 OPR/46.0.2207.0 OMI/4.21.0.273.DIA6.149 Model/Philips-MT5802", "Mozilla/5.0 (Linux; U; Linux; ja-jp; DTV; TSBNetTV/T3E01CD.0203.DDD) HbbTV/1.1.1"]) expect(canPickFiles(ua)).toBe(false);
+    expect(canPickFiles("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0 Safari/537.36 Edg/140.0")).toBe(true);
+    expect(canPickFiles("Mozilla/5.0 (Linux; Android 12; SmartTV) Chrome/120.0")).toBe(true);
+  });
 });
