@@ -25,7 +25,7 @@ export type KinoOrder = "known" | "new" | "old" | "best" | "az";
 export interface KinoPick { type: "all" | "movies" | "series" | "toons"; genre: string | null; decade: number | null; country: string | null; studio: string | null; set: string | null; from: string | null; order: KinoOrder }
 export const NO_PICK: KinoPick = { type: "all", genre: null, decade: null, country: null, studio: null, set: null, from: null, order: "known" };
 
-const ADDRESS = "/kino/v1.json", KNOWN = "/kino/known.json", KEPT = "skmate.kino.v1", DAY = 86_400_000;
+const SERVER = "https://nutrokstore.xyz/skmate/tv/kino/", ADDRESS = `${SERVER}v1.json`, KNOWN = `${SERVER}known.json`, KEPT = "skmate.kino.v1", DAY = 86_400_000;
 const MARK = "f:kino:";
 /** The same place the films of other playlists keep their progress in. */
 export const KINO_PLACE = FILMS;
