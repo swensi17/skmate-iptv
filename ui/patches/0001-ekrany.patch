@@ -1376,10 +1376,10 @@ index f32b0406..dcd6c8bc 100644
            ))}
 diff --git a/web/apps/tv/src/views/FilmPicks.tsx b/web/apps/tv/src/views/FilmPicks.tsx
 new file mode 100644
-index 00000000..d02b47f4
+index 00000000..58ac6e4a
 --- /dev/null
 +++ b/web/apps/tv/src/views/FilmPicks.tsx
-@@ -0,0 +1,87 @@
+@@ -0,0 +1,90 @@
 +import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 +import type { Movie, Show } from "@skmate/core";
 +import { Icon } from "@skmate/ui";
@@ -1393,6 +1393,9 @@ index 00000000..d02b47f4
 +const NONE: Picks = { rows: [], known: new Map() };
 +/** The rows of the library shown last: they stand at once when it is opened again. */
 +let last: { of: readonly Item[]; lang: string; picks: Picks } | null = null;
++
++/** The poster of a film the playlist gives none for, once the library was looked through. */
++export const foundPoster = (it: Item): string | undefined => knownPoster(last?.picks.known.get(it));
 +
 +/** The rows [items] give; [steady]: the viewer is already among the posters below, which must not jump. */
 +export function useFilmPicks(items: readonly Item[] | null, type: ArtKind, s: Pick<ArtSettings, "metadataOn" | "tmdbKey" | "tmdbLanguage"> & { filmPicks: boolean }, on: boolean, steady: () => boolean): Picks {
@@ -2435,10 +2438,10 @@ index eb0937e8..5bb88b9b 100644
                      <button key={x.id} class={`tb-tile${x.active ? " active" : ""}`} data-focus={x.id} aria-pressed={x.active} onClick={(ev) => { if ((ev as MouseEvent).detail > 0) runTile(x); }}>
 diff --git a/web/apps/tv/src/views/PosterPage.tsx b/web/apps/tv/src/views/PosterPage.tsx
 new file mode 100644
-index 00000000..9d7fe9f0
+index 00000000..c87410b2
 --- /dev/null
 +++ b/web/apps/tv/src/views/PosterPage.tsx
-@@ -0,0 +1,89 @@
+@@ -0,0 +1,91 @@
 +import type { ComponentChildren, RefObject } from "preact";
 +import { useLayoutEffect, useRef, useState } from "preact/hooks";
 +
@@ -2457,12 +2460,14 @@ index 00000000..9d7fe9f0
 +  /** What scrolls: the screen itself. */
 +  page: RefObject<HTMLElement>;
 +  initialIndex: number;
++  /** Back to that row: it is shown even when much stands over the first one, and waits drawn for the focus. */
++  back?: boolean;
 +  idOf: (row: T) => string;
 +  renderRow: (row: T) => ComponentChildren;
 +}) {
 +  const box = useRef<HTMLDivElement>(null);
 +  const [win, setWin] = useState({ first: p.initialIndex - AHEAD, last: p.initialIndex + AHEAD });
-+  const focused = useRef<number | null>(null);
++  const focused = useRef<number | null>(p.back ? p.initialIndex : null);
 +  const wanted = useRef<{ row: number; column: number } | null>(null);
 +  const look = () => {
 +    const page = p.page.current, el = box.current;
@@ -2474,7 +2479,7 @@ index 00000000..9d7fe9f0
 +  useLayoutEffect(() => {
 +    const page = p.page.current, el = box.current;
 +    if (!page || !el) return;
-+    page.scrollTop = p.initialIndex > 0 ? el.offsetTop + p.initialIndex * p.rowHeight - (page.clientHeight - p.rowHeight) / 2 : 0;
++    page.scrollTop = p.back || p.initialIndex > 0 ? el.offsetTop + p.initialIndex * p.rowHeight - (page.clientHeight - p.rowHeight) / 2 : 0;
 +    look();
 +    const size = new ResizeObserver(look);
 +    size.observe(page);
@@ -2541,7 +2546,7 @@ index 0df9bbcb..0fc29d67 100644
        onBlur={(e) => { held.current = null; stopMarquee(e.currentTarget as HTMLElement); }}
      >
 diff --git a/web/apps/tv/src/views/SettingsPages.tsx b/web/apps/tv/src/views/SettingsPages.tsx
-index 641a9412..9fed19df 100644
+index 641a9412..52433b44 100644
 --- a/web/apps/tv/src/views/SettingsPages.tsx
 +++ b/web/apps/tv/src/views/SettingsPages.tsx
 @@ -4,6 +4,8 @@ import { useState } from "preact/hooks";
@@ -2553,29 +2558,18 @@ index 641a9412..9fed19df 100644
  import type { Settings } from "../state/settings";
  import { FONTS, fontName } from "./SettingsRows";
  import { BigStepper, ChoiceList, InfoCard, SHeading, SIcon, SNote, SRow, tf, useSheet, useSheetBack, EditorLayer, type RowProps } from "./SettingsKit";
-@@ -409,9 +411,11 @@ export function MetadataPage({ s, set }: P) {
-         { id: "md-source", icon: "MOVIES", title: t("sa_settings_metadata_source"), line: t(s.metadataOn ? "sa_settings_metadata_provider_plus_tmdb" : "sa_settings_metadata_provider_only"), onOk: () => setOpen("source") },
-         ...(s.metadataOn ? [
-           { id: "md-language", icon: "LANGUAGE", title: t("sa_settings_metadata_language"), line: langName(s.tmdbLanguage), onOk: () => setOpen("language") } as Line,
-+          ...(desktop() ? [{ id: "md-trailer", icon: "AUTOPLAY_NEXT", title: pcWords().trailer, end: <Toggle on={s.filmTrailer} />, onOk: () => set({ filmTrailer: !s.filmTrailer }) } as Line] : []),
-           { h: "sa_settings_metadata_connection" } as Line,
-           { id: "md-key", icon: "GEAR", title: t("sa_settings_metadata_remote_advanced"), line: t(s.tmdbKey ? "sa_settings_tier_key" : "sa_settings_shared"), onOk: () => setTyping(true) } as Line,
-         ] : []),
-+        ...(desktop() ? [{ id: "md-picks", icon: "MOVIES", title: pcWords().picks, end: <Toggle on={s.filmPicks} />, onOk: () => set({ filmPicks: !s.filmPicks }) } as Line] : []),
-         { note: t("sa_settings_tmdb_attribution") },
-       ]} />
-       <Presence show={typing}>
 diff --git a/web/apps/tv/src/views/SettingsRows.tsx b/web/apps/tv/src/views/SettingsRows.tsx
-index 9ff0085d..971d967b 100644
+index 9ff0085d..823f2c1d 100644
 --- a/web/apps/tv/src/views/SettingsRows.tsx
 +++ b/web/apps/tv/src/views/SettingsRows.tsx
-@@ -1,4 +1,5 @@
+@@ -1,4 +1,6 @@
++import { pcWords } from "../i18n/pcWords";
  import { decodersOf, detectPlatform } from "../platform";
 +import { desktop } from "../state/desktop";
  import { rollbackTarget } from "../state/rollback";
  import { RollbackList } from "./RollbackList";
  import { LIVE_REWIND_CHOICES, liveRewindStepOf } from "./archiveSeek";
-@@ -171,6 +172,16 @@ function PerPlaylist<V>(p: {
+@@ -171,6 +173,16 @@ function PerPlaylist<V>(p: {
    );
  }
  
@@ -2592,7 +2586,17 @@ index 9ff0085d..971d967b 100644
  /** Every row, by key. Built on each render from the current settings (a few dozen small objects). */
  export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef> {
    const { s, set } = c;
-@@ -580,6 +591,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
+@@ -358,6 +370,9 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
+   add({ key: "tab_CUSTOMIZE", icon: "SORT", title: t("sa_settings_customize"), line: t("sa_settings_line_customize"), hidden: true });
+   // 2.5.4: «Метаданные (TMDB)» sits after the categories row (SettingsScreen.kt tab_METADATA).
+   add({ key: "tab_METADATA", icon: "IMAGE", title: t("sa_settings_metadata"), line: t(s.metadataOn ? "sa_settings_metadata_provider_plus_tmdb" : "sa_settings_metadata_provider_only") });
++  // A computer alone has them: the trailer behind a film's page and the rows of films over the categories.
++  add({ key: "film_trailer", icon: "PLAY", title: pcWords().trailer, find: "tmdb youtube", end: sw(s.filmTrailer), hidden: !desktop(), ok: () => set({ filmTrailer: !s.filmTrailer }) });
++  add({ key: "film_picks", icon: "MOVIES", title: pcWords().picks, find: "tmdb", end: sw(s.filmPicks), hidden: !desktop(), ok: () => set({ filmPicks: !s.filmPicks }) });
+ 
+   // ---- Настройки плеера
+   const extParts = [s.extLive && t("sa_common_nav_live_tv"), s.extMovies && t("sa_common_nav_movies"), s.extSeries && t("sa_common_nav_series")].filter(Boolean) as string[];
+@@ -580,6 +595,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
  
    const out: Record<string, RowDef> = {};
    for (const r of list) out[r.key] = r;
@@ -2600,6 +2604,16 @@ index 9ff0085d..971d967b 100644
    return out;
  }
  
+@@ -929,7 +945,8 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
+     { h: "sa_settings_part_lists" }, "tab_PANEL_WIDTH", "browsing_lists", "tab_CONTENT_MENUS", "tab_WEATHER",
+     { h: "sa_settings_part_categories" }, "cat_all", "cat_archive",
+     { h: "sa_settings_part_channels_list" }, "vp_channel_numbers", "vp_number_on_logo", "vp_big_program", "vp_days_look", "vp_days_color", "vp_number_per_group", "vp_live_preview", "vp_open_now", "vp_panel_dwell", "vp_preview_audio", "vp_preview_size", "vp_columns", "vp_channel_view", "vp_channel_rows", "vp_list_wrap",
+-    { h: "groupRecent" }, "cat_recent", "vp_recents", "recent_pictures", "recent_preview", "home_row", "recent_limit", "recent_clear"],
++    { h: "groupRecent" }, "cat_recent", "vp_recents", "recent_pictures", "recent_preview", "home_row", "recent_limit", "recent_clear",
++    ...(desktop() ? [{ h: "sa_common_nav_movies" } as Item, "film_trailer", "film_picks"] : [])],
+   content: ["tab_CUSTOMIZE", "tab_SPORTS"],
+   player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_engine", "vp_audio_lang", "vp_surround", "vp_external", "vp_mini", "vp_vod_buffer",
+     { h: "sa_settings_vp_cat_controls" }, "vp_tiles_edit", "vp_clock", "clock_corner", "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha", "vp_info_clock", "vp_info_clock_place", "vp_info_first", "vp_info_stream", "vp_info_story", "vp_info_text", "vp_info_hide"],
 diff --git a/web/apps/tv/src/views/SettingsSheet.tsx b/web/apps/tv/src/views/SettingsSheet.tsx
 index 904c54c3..1ab403a1 100644
 --- a/web/apps/tv/src/views/SettingsSheet.tsx
@@ -2859,7 +2873,7 @@ index 8cdbec63..72a5853b 100644
          <EpisodesDialog episodes={p.series.episodes} current={p.series.current} places={p.series.places} onClose={closeDialog}
            onPick={(e) => { if (e.id === p.series?.current) { closeDialog(); return; } setDialog(null); report(); p.series?.play(e); }} />
 diff --git a/web/apps/tv/src/views/VodView.tsx b/web/apps/tv/src/views/VodView.tsx
-index d59e574c..13a4e935 100644
+index d59e574c..03d55cdb 100644
 --- a/web/apps/tv/src/views/VodView.tsx
 +++ b/web/apps/tv/src/views/VodView.tsx
 @@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/ho
@@ -2877,7 +2891,7 @@ index d59e574c..13a4e935 100644
  import { SearchEntry } from "./EntryRow";
 +import { desktop } from "../state/desktop";
 +import { PosterPage } from "./PosterPage";
-+import { PickRow, useFilmPicks } from "./FilmPicks";
++import { foundPoster, PickRow, useFilmPicks } from "./FilmPicks";
 +import { pcWords } from "../i18n/pcWords";
 +import type { Settings } from "../state/settings";
  import { useGatedImage } from "./gatedImage";
@@ -2936,7 +2950,7 @@ index d59e574c..13a4e935 100644
    }, [items, folders, cat]);
    // Back from a folder: to the folders, not out of Films.
    const toFolders = useRef<(() => boolean) | null>(null);
-@@ -221,26 +240,59 @@ export function VodView(p: {
+@@ -221,26 +240,71 @@ export function VodView(p: {
      for (let i = 0; i < shown.length; i += perRow) out.push(shown.slice(i, i + perRow));
      return out;
    }, [shown, perRow]);
@@ -2957,12 +2971,24 @@ index d59e574c..13a4e935 100644
      ? (settled.trim() ? t("vodNoMoviesFound", { q: settled.trim() }) : t("vodNoMovies"))
      : (settled.trim() ? t("vodNoSeriesFound", { q: settled.trim() }) : t("vodNoSeries"));
  
++  /** A folder of films without pictures takes the first one found. */
++  const folderArt = useMemo(() => {
++    const by = new Map<string | null, string>();
++    if (folders && picks.known.size > 0) for (const it of items ?? []) {
++      if (by.has(it.category)) continue;
++      const art = foundPoster(it);
++      if (!art) continue;
++      by.set(it.category, art);
++      if (!by.has(null)) by.set(null, art);
++    }
++    return by;
++  }, [folders, picks.known]);
 +  const folderRow = (r: Folder[]) => (
 +                <div class="poster-row">
 +                  {r.map((f) => (
 +                    <button class="poster" key={f.id ?? ""} data-focus={`vod-folder-${f.id ?? ""}`} onClick={() => openFolder(f)}>
 +                      <span class="poster-frame">
-+                        <Poster src={f.poster} name={f.name} />
++                        <Poster src={f.poster ?? folderArt.get(f.id)} name={f.name} />
 +                        <span class="poster-year">{f.count}</span>
 +                      </span>
 +                      <span class="poster-name">{f.name}</span>
@@ -2977,7 +3003,7 @@ index d59e574c..13a4e935 100644
 +                      {/* The year large in the top left corner, the channel (a cinema hall) in the bottom right, both on the
 +                          poster; under it only the film's own name, and the rating if the provider gives one. */}
 +                      <span class="poster-frame">
-+                        <Poster src={it.poster} name={it.name} logo={(it as { logo?: boolean }).logo} />
++                        <Poster src={it.poster ?? foundPoster(it)} name={it.name} logo={(it as { logo?: boolean }).logo} />
 +                        {it.year ? <span class="poster-year">{it.year}</span> : null}
 +                        <ChannelMark name={(it as { channelName?: string }).channelName} logo={(it as { channelLogo?: string }).channelLogo} />
 +                      </span>
@@ -2999,7 +3025,7 @@ index d59e574c..13a4e935 100644
            onDone={(v) => { setQuery(v); setSettled(v); }} />
          {/* One button that says the order in use; OK opens a small window with the four orders. */}
          <button class="st-focusable vod-sort" data-focus="vod-sort" onClick={() => setSorting(true)}>
-@@ -267,27 +319,23 @@ export function VodView(p: {
+@@ -267,27 +331,23 @@ export function VodView(p: {
                </div>
              </div>
            ) : null}
@@ -3011,7 +3037,7 @@ index d59e574c..13a4e935 100644
            {items === null ? (
              <LoadingState class="vod-state" title={t("playlistLoading")} />
 +          ) : folders && pc ? (
-+            <PosterPage key={`${p.kind}|folders`} rows={folderRows} rowHeight={ROW_H} page={root} idOf={(r) => `vod-folders-${r[0]?.id ?? ""}`} renderRow={folderRow}
++            <PosterPage key={`${p.kind}|folders`} rows={folderRows} rowHeight={ROW_H} page={root} idOf={(r) => `vod-folders-${r[0]?.id ?? ""}`} renderRow={folderRow} back={left.current !== null}
 +              initialIndex={Math.max(0, folderRows.findIndex((r) => r.some((f) => `vod-folder-${f.id ?? ""}` === left.current)))} />
            ) : folders ? (
              <VirtualList
@@ -3037,12 +3063,12 @@ index d59e574c..13a4e935 100644
              />
            ) : rows.length === 0 ? (
              // Android a3d4cabf VodEmptyState, larger and without the circle: the mark, a short line, the hint, in the middle.
-@@ -296,27 +344,14 @@ export function VodView(p: {
+@@ -296,27 +356,14 @@ export function VodView(p: {
                <div class="empty-title">{(error ? t("playlistErrNetwork") : empty).replace(/[.。।]$/, "")}</div>
                {error ? <div class="empty-hint">{error}</div> : !settled.trim() ? <div class="empty-hint">{t("vodNoLibraryHint", { path: `${t("sa_common_nav_settings")} › ${t("sa_settings_short_sources")}` })}</div> : null}
              </div>
 +          ) : pc ? (
-+            <PosterPage key={`${p.kind}|${cat}|${settled}|${sort}`} rows={rows} rowHeight={ROW_H} page={root} idOf={(r) => `vod-row-${r[0]?.id ?? ""}`} renderRow={posterRow}
++            <PosterPage key={`${p.kind}|${cat}|${settled}|${sort}`} rows={rows} rowHeight={ROW_H} page={root} idOf={(r) => `vod-row-${r[0]?.id ?? ""}`} renderRow={posterRow} back={backRow >= 0}
 +              initialIndex={Math.max(0, backRow)} />
            ) : (
              <VirtualList
@@ -3348,6 +3374,20 @@ index 30a4ba73..cfde2144 100644
  .sr-loading .empty-title { max-width: 560px; font-size: 24px; line-height: 1.333; font-weight: 700; color: var(--st-muted); }
  .sr-loading .state-spin { transform: scale(0.8); }
  
+diff --git a/web/apps/tv/src/views/settingsPages.test.ts b/web/apps/tv/src/views/settingsPages.test.ts
+index 7d5f59f8..54fb6244 100644
+--- a/web/apps/tv/src/views/settingsPages.test.ts
++++ b/web/apps/tv/src/views/settingsPages.test.ts
+@@ -3,7 +3,8 @@ import { GROUP_ITEMS } from "./SettingsRows";
+ import src from "./SettingsRows.tsx?raw";
+ 
+ /** Rows kept off the pages on purpose: the quick menu's own switches, a row the web cannot offer, and the metadata page left out with the rows that do not work yet. */
+-const ELSEWHERE = new Set(["quick_autoplay", "quick_channel_numbers", "quick_check_update", "quick_hdr", "quick_live_preview", "quick_preview_sound", "vp_hw", "tab_METADATA"]);
++const ELSEWHERE = new Set(["quick_autoplay", "quick_channel_numbers", "quick_check_update", "quick_hdr", "quick_live_preview", "quick_preview_sound", "vp_hw", "tab_METADATA",
++  "film_trailer", "film_picks"]); // a computer alone lists these two
+ 
+ describe("the settings pages", () => {
+   it("list every row that is made: a row on no page is never seen (seek posters, info clock and text size, user-agent were)", () => {
 diff --git a/web/apps/tv/src/views/windowBar.css b/web/apps/tv/src/views/windowBar.css
 new file mode 100644
 index 00000000..b665fa08
