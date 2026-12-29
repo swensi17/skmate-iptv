@@ -506,6 +506,7 @@
     <string name="settings_subtitle_normal">Normalne</string>
     <string name="settings_subtitle_large">Duże</string>
     <string name="settings_subtitle_extra_large">Bardzo duże</string>
+    <string name="settings_live_latency_none">Bez bufora</string>
     <string name="settings_live_latency_low">Małe opóźnienie</string>
     <string name="settings_live_latency_balanced">Zrównoważone</string>
     <string name="settings_live_latency_stable">Stabilne</string>

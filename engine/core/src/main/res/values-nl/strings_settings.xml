@@ -502,6 +502,7 @@
     <string name="settings_subtitle_normal">Normaal</string>
     <string name="settings_subtitle_large">Groot</string>
     <string name="settings_subtitle_extra_large">Extra groot</string>
+    <string name="settings_live_latency_none">Geen buffer</string>
     <string name="settings_live_latency_low">Lage latentie</string>
     <string name="settings_live_latency_balanced">Gebalanceerd</string>
     <string name="settings_live_latency_stable">Stabiel</string>

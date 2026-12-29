@@ -502,6 +502,7 @@
     <string name="settings_subtitle_normal">স্বাভাবিক</string>
     <string name="settings_subtitle_large">বড়</string>
     <string name="settings_subtitle_extra_large">অতিরিক্ত বড়</string>
+    <string name="settings_live_latency_none">বাফার ছাড়া</string>
     <string name="settings_live_latency_low">কম বিলম্ব</string>
     <string name="settings_live_latency_balanced">ভারসাম্যপূর্ণ</string>
     <string name="settings_live_latency_stable">স্থিতিশীল</string>

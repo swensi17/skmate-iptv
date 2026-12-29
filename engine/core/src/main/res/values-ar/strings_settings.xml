@@ -510,6 +510,7 @@
     <string name="settings_subtitle_normal">عادي</string>
     <string name="settings_subtitle_large">كبير</string>
     <string name="settings_subtitle_extra_large">كبير جدًا</string>
+    <string name="settings_live_latency_none">بدون تخزين مؤقت</string>
     <string name="settings_live_latency_low">زمن انتقال منخفض</string>
     <string name="settings_live_latency_balanced">متوازن</string>
     <string name="settings_live_latency_stable">مستقر</string>

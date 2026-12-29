@@ -500,6 +500,7 @@
     <string name="settings_subtitle_normal">標準</string>
     <string name="settings_subtitle_large">大</string>
     <string name="settings_subtitle_extra_large">特大</string>
+    <string name="settings_live_latency_none">バッファなし</string>
     <string name="settings_live_latency_low">低遅延</string>
     <string name="settings_live_latency_balanced">バランス</string>
     <string name="settings_live_latency_stable">安定</string>

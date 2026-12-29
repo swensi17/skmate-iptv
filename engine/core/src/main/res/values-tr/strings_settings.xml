@@ -501,6 +501,7 @@
     <string name="settings_subtitle_normal">Normal</string>
     <string name="settings_subtitle_large">Büyük</string>
     <string name="settings_subtitle_extra_large">Çok Büyük</string>
+    <string name="settings_live_latency_none">Arabellek yok</string>
     <string name="settings_live_latency_low">Düşük gecikme</string>
     <string name="settings_live_latency_balanced">Dengeli</string>
     <string name="settings_live_latency_stable">Kararlı</string>

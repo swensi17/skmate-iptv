@@ -502,6 +502,7 @@
     <string name="settings_subtitle_normal">Муқаррарӣ</string>
     <string name="settings_subtitle_large">Калон</string>
     <string name="settings_subtitle_extra_large">Хеле калон</string>
+    <string name="settings_live_latency_none">Бе буфер</string>
     <string name="settings_live_latency_low">Таъхири кам</string>
     <string name="settings_live_latency_balanced">Мувозинатнок</string>
     <string name="settings_live_latency_stable">Устувор</string>

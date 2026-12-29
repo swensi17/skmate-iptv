@@ -506,6 +506,7 @@
     <string name="settings_subtitle_normal">Обычный</string>
     <string name="settings_subtitle_large">Большой</string>
     <string name="settings_subtitle_extra_large">Очень большой</string>
+    <string name="settings_live_latency_none">Без буфера</string>
     <string name="settings_live_latency_low">Низкая задержка</string>
     <string name="settings_live_latency_balanced">Сбалансированный</string>
     <string name="settings_live_latency_stable">Стабильный</string>

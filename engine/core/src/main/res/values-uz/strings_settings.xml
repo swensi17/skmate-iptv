@@ -502,6 +502,7 @@
     <string name="settings_subtitle_normal">Oddiy</string>
     <string name="settings_subtitle_large">Katta</string>
     <string name="settings_subtitle_extra_large">Juda katta</string>
+    <string name="settings_live_latency_none">Bufersiz</string>
     <string name="settings_live_latency_low">Past kechikish</string>
     <string name="settings_live_latency_balanced">Muvozanatli</string>
     <string name="settings_live_latency_stable">Barqaror</string>

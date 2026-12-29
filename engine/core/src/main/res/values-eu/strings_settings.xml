@@ -600,6 +600,7 @@
     <string name="settings_subtitle_normal">Normala</string>
     <string name="settings_subtitle_large">Handia</string>
     <string name="settings_subtitle_extra_large">Oso handia</string>
+    <string name="settings_live_latency_none">Bufferrik gabe</string>
     <string name="settings_live_latency_low">Latentzia baxua</string>
     <string name="settings_live_latency_balanced">Orekatua</string>
     <string name="settings_live_latency_stable">Egonkorra</string>

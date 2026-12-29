@@ -502,6 +502,7 @@
     <string name="settings_subtitle_normal">Кадимки</string>
     <string name="settings_subtitle_large">Чоң</string>
     <string name="settings_subtitle_extra_large">Өтө чоң</string>
+    <string name="settings_live_latency_none">Буферсиз</string>
     <string name="settings_live_latency_low">Аз кечигүү</string>
     <string name="settings_live_latency_balanced">Теңдештирилген</string>
     <string name="settings_live_latency_stable">Туруктуу</string>

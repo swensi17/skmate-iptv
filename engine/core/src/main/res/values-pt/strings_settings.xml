@@ -504,6 +504,7 @@
     <string name="settings_subtitle_normal">Normal</string>
     <string name="settings_subtitle_large">Grande</string>
     <string name="settings_subtitle_extra_large">Extragrande</string>
+    <string name="settings_live_latency_none">Sem buffer</string>
     <string name="settings_live_latency_low">Baixa latência</string>
     <string name="settings_live_latency_balanced">Equilibrado</string>
     <string name="settings_live_latency_stable">Estável</string>

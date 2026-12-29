@@ -1042,6 +1042,8 @@
     <string name="settings_subtitle_large">Large</string>
     <!-- Translators: Subtitle size option: extra large. -->
     <string name="settings_subtitle_extra_large">Extra Large</string>
+    <!-- Translators: Live latency option: the smallest buffer a player can start on. -->
+    <string name="settings_live_latency_none">No buffer</string>
     <!-- Translators: Live latency option: low latency (smaller buffer). -->
     <string name="settings_live_latency_low">Low latency</string>
     <!-- Translators: Live latency option: balanced (recommended). -->

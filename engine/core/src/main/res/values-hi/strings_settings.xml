@@ -502,6 +502,7 @@
     <string name="settings_subtitle_normal">सामान्य</string>
     <string name="settings_subtitle_large">बड़ा</string>
     <string name="settings_subtitle_extra_large">बहुत बड़ा</string>
+    <string name="settings_live_latency_none">बिना बफ़र</string>
     <string name="settings_live_latency_low">कम विलंबता</string>
     <string name="settings_live_latency_balanced">संतुलित</string>
     <string name="settings_live_latency_stable">स्थिर</string>

@@ -506,6 +506,7 @@
     <string name="settings_subtitle_normal">Normální</string>
     <string name="settings_subtitle_large">Velké</string>
     <string name="settings_subtitle_extra_large">Velmi velké</string>
+    <string name="settings_live_latency_none">Bez vyrovnávací paměti</string>
     <string name="settings_live_latency_low">Nízká latence</string>
     <string name="settings_live_latency_balanced">Vyvážená</string>
     <string name="settings_live_latency_stable">Stabilní</string>

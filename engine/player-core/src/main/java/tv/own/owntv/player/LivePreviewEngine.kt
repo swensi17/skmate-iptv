@@ -969,7 +969,8 @@ class LivePreviewEngine(
         val stalled = reconnects > 0 || currentUrl?.let { it in stalledUrls } == true
         val weak = if (stalled) LOW_SPEC_STALLED_CACHE_MS else LOW_SPEC_CACHE_MS
         val base = LiveBuffer.startMs(secs, preroll, autoMs = if (lowSpec) weak else DEFAULT_CACHE_MS)
-        val heavy = if (currentUrl?.let { it in heavyMemory } == true) HEAVY_EXTRA_MS else 0
+        // Without a buffer means without this one too: only a stall still deepens it.
+        val heavy = if (secs != LiveBuffer.NONE_SECS && currentUrl?.let { it in heavyMemory } == true) HEAVY_EXTRA_MS else 0
         // The viewer said nothing, and the channel is neither weak nor 4K: a server that has long played without a
         // stall starts on less ([StartBuffer]).
         openedStep = if (secs == null && preroll == 0 && !stalled && heavy == 0) startStep() else 0

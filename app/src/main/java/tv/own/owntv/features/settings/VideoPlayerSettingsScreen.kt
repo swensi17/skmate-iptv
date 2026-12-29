@@ -737,6 +737,7 @@ private fun resumeModeLabelRes(mode: tv.own.owntv.core.settings.SettingsReposito
 }
 
 internal fun liveLatencyLabelRes(mode: tv.own.owntv.core.settings.LiveLatency): Int = when (mode) {
+    tv.own.owntv.core.settings.LiveLatency.NONE -> R.string.settings_live_latency_none
     tv.own.owntv.core.settings.LiveLatency.LOW -> R.string.settings_live_latency_low
     tv.own.owntv.core.settings.LiveLatency.BALANCED -> R.string.settings_live_latency_balanced
     tv.own.owntv.core.settings.LiveLatency.STABLE -> R.string.settings_live_latency_stable
@@ -2017,8 +2018,8 @@ internal fun VideoPlayerGroupRows(
                 val mode = tv.own.owntv.core.settings.LiveLatency.fromName(name)
                 dialog = Dialog.NONE
                 when (mode) {
-                    // "Low latency" — warn before applying; Cancel leaves the current choice untouched.
-                    tv.own.owntv.core.settings.LiveLatency.LOW ->
+                    // "No buffer" and "Low latency": warn before applying; Cancel leaves the current choice untouched.
+                    tv.own.owntv.core.settings.LiveLatency.NONE, tv.own.owntv.core.settings.LiveLatency.LOW ->
                         lowWarning = Pair({ vm.setLiveLatencyMode(mode) }, {})
                     // "Custom" — enter the seconds first. The mode is committed by the stepper itself, not
                     // here: switching on open meant backing out of the number dialog still left the user on
@@ -2217,7 +2218,8 @@ internal fun VideoPlayerGroupRows(
                     }
                     // Same rules as the global picker: Low is acknowledged first, Custom asks for the
                     // seconds and is committed by the stepper rather than on opening it.
-                    name == tv.own.owntv.core.settings.LiveLatency.LOW.name ->
+                    name == tv.own.owntv.core.settings.LiveLatency.NONE.name ||
+                        name == tv.own.owntv.core.settings.LiveLatency.LOW.name ->
                         lowWarning = Pair(
                             { src?.let { vm.setSourceLiveLatency(it.id, name, FOLLOW_GLOBAL_LATENCY_SECS) }; latencySource = null },
                             { latencySource = null },

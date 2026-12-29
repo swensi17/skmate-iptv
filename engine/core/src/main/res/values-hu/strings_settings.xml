@@ -541,6 +541,7 @@
     <string name="settings_subtitle_normal">Normál</string>
     <string name="settings_subtitle_large">Nagy</string>
     <string name="settings_subtitle_extra_large">Extra nagy</string>
+    <string name="settings_live_latency_none">Puffer nélkül</string>
     <string name="settings_live_latency_low">Alacsony késleltetés</string>
     <string name="settings_live_latency_balanced">Kiegyensúlyozott</string>
     <string name="settings_live_latency_stable">Stabil</string>

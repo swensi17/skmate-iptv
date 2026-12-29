@@ -502,6 +502,7 @@
     <string name="settings_subtitle_normal">Қалыпты</string>
     <string name="settings_subtitle_large">Үлкен</string>
     <string name="settings_subtitle_extra_large">Өте үлкен</string>
+    <string name="settings_live_latency_none">Буферсіз</string>
     <string name="settings_live_latency_low">Төмен кідіріс</string>
     <string name="settings_live_latency_balanced">Теңгерімді</string>
     <string name="settings_live_latency_stable">Тұрақты</string>

@@ -502,6 +502,7 @@
     <string name="settings_subtitle_normal">Normal</string>
     <string name="settings_subtitle_large">Stor</string>
     <string name="settings_subtitle_extra_large">Ekstra stor</string>
+    <string name="settings_live_latency_none">Ingen buffer</string>
     <string name="settings_live_latency_low">Lav forsinkelse</string>
     <string name="settings_live_latency_balanced">Balansert</string>
     <string name="settings_live_latency_stable">Stabil</string>

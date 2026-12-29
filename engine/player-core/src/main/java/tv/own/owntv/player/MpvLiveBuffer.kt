@@ -14,9 +14,12 @@ internal object MpvLiveBuffer {
 
     data class Secs(val readahead: String, val cache: String)
 
+    /** mpv with nothing read ahead stops at every packet that is late. */
+    private const val MIN_SECS = 1
+
     /** [latencySecs] is the Live latency choice (null = Balanced); the pre-roll is a floor, or its gate could never be met. */
     fun resolve(latencySecs: Int?, prerollSecs: Int, budget: PlayerBudget): Secs {
-        val secs = latencySecs?.let { maxOf(it, prerollSecs).toString() }
+        val secs = latencySecs?.let { maxOf(it, prerollSecs, MIN_SECS).toString() }
             ?: return Secs(budget.readaheadSecs, budget.cacheSecs)
         return Secs(secs, secs)
     }
