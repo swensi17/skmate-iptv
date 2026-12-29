@@ -61,6 +61,8 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
   /** The first list was opened by Back: the next Back is on the way out. */
   let leaving = false;
   let started = false;
+  /** What played when the first channel was tried under an open list: Back from the list returns to it. */
+  let origin: { id: string; category: string; at: number | null } | null = null;
   /** The list the design opened with, not touched yet: a channel the app starts by itself takes its place. */
   let fresh = false;
   let playing: string | null = null;
@@ -162,7 +164,14 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
       screen.open(u.page, at !== undefined ? at : u.at); aside();
       if (name) screen.expect(name);
     },
-    toPicture() { leaving = false; under = []; screen.close(); aside(); showBar(); },
+    tryOut(id, category) {
+      const p = host.play();
+      if (p.id === id && !p.archive && p.phase !== "failed" && p.phase !== "idle") return false;
+      if (!origin && p.id !== null) origin = { id: p.id, category: p.category, at: p.archive ? host.moment() : null };
+      host.open(id, category);
+      return true;
+    },
+    toPicture() { leaving = false; origin = null; under = []; screen.close(); aside(); showBar(); },
     redraw: (page, name) => screen.arrive(page || null, name || ""),
     row: () => screen.at,
     restyle() { style(); fitNow(); screen.hints(); },
@@ -184,6 +193,13 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     const plain = emOf(w, h, scale * Math.max(0.6, Math.min(1.5, host.popup ? host.popup() : 1)));
     bar.fit(w > h ? Math.max(plain, Math.min(plain * 1.25, w / 34, h / 20)) : plain);
     aside();
+  };
+  /** Back from the list the channels were tried under. */
+  const goHome = (): void => {
+    const o = origin, p = host.play();
+    ctx.toPicture();
+    if (!o || (o.id === p.id && !p.archive === (o.at === null))) return;
+    if (o.at === null || !host.openAt(o.id, o.at, true)) host.open(o.id, o.category);
   };
   /** A list opened by a key: over the picture it is the first page, over a page it takes its place. */
   const show1 = (page: Page): void => { leaving = false; under = []; open(page); };
@@ -302,6 +318,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     if (screen.page) {
       // Nothing plays under the first list: Back there is on the way out.
       if (under.length === 0 && host.play().phase === "idle") leaveOrAsk();
+      else if (under.length === 0 && origin) goHome();
       else if (under.length === 0 && leaving) { leaving = false; screen.close(); aside(); leaveOrAsk(); }
       else ctx.back();
       return;
@@ -401,7 +418,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     const p = host.play();
     flag(root, "on", p.id !== null && p.phase === "playing");
     if (p.id !== null && fresh) { fresh = false; under = []; screen.close(); }
-    if (p.id !== playing) { playing = p.id; wind = null; if (story && !screen.page) host.picture(null, false); story = false; bar.story(null); if (p.id && !screen.page) showBar(); if (p.id) host.want([p.id]); }
+    if (p.id !== playing) { playing = p.id; if (screen.page && prefs.get().stay) screen.refresh(); wind = null; if (story && !screen.page) host.picture(null, false); story = false; bar.story(null); if (p.id && !screen.page) showBar(); if (p.id) host.want([p.id]); }
     // An error stays on the screen until something is done about it.
     if (p.phase === "failed" || p.paused) barTill = Date.now() + 3600000; else if (barTill > Date.now() + 60000) barTill = Date.now() + prefs.get().info * 1000;
     paintBar();

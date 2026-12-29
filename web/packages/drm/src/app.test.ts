@@ -76,6 +76,27 @@ describe("the remote", () => {
     vi.advanceTimersByTime(6000);
     expect(r.all("d-bar")).toHaveLength(0);
   });
+  it("plays under the list and returns to the first channel on Back, when OK is set to keep the list (#5975)", () => {
+    const f = fake(100, { loadPrefs: () => '{"stay":true}' }), r = start(f.host);
+    tap("ok"); expect(title(r)).toBe("All · 100"); // nothing played before: there is nothing to return to
+    tap("ok"); expect(title(r)).toBe(null); // it plays already: the second OK is the whole screen
+    tap("ok"); expect(title(r)).toBe("All · 100");
+    tap("down", "down", "ok"); expect(title(r)).toBe("All · 100");
+    tap("down", "ok"); expect(title(r)).toBe("All · 100");
+    expect(f.log.filter((x) => x.startsWith("open"))).toEqual(["open c0 ~all", "open c2 ~all", "open c3 ~all"]);
+    tap("back"); expect(title(r)).toBe(null);
+    expect(f.host.play().id).toBe("c0");
+    tap("ok", "down", "ok", "ok"); expect(title(r)).toBe(null);
+    expect(f.host.play().id).toBe("c1"); // chosen: nothing to return to any more
+    tap("ok", "back"); expect(f.host.play().id).toBe("c1");
+  });
+  it("returns to the recording the list was opened over", () => {
+    const f = fake(100, { loadPrefs: () => '{"stay":true}' });
+    start(f.host);
+    tap("ok", "ok"); f.host.openAt("c0", Date.now() - 5400000, true); f.log.length = 0;
+    tap("ok", "down", "ok", "back");
+    expect(f.log.filter((x) => /^(open|at) /.test(x))).toEqual(["open c1 ~all", expect.stringMatching(/^at c0 -/)]);
+  });
   it("shows as many channels as the app's own settings say, until another number is chosen here (#5976)", () => {
     let rows = 10; const f = fake(100, { rows: () => rows, text: () => 1.2 }), r = start(f.host);
     expect(names(r).filter((x) => x)).toHaveLength(10);

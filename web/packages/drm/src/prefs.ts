@@ -22,6 +22,8 @@ export interface Prefs {
   dim: number;
   /** Left and right in a list: to the categories and the programme, or a page back and on. */
   arrows: "go" | "page";
+  /** OK in a list of channels: the channel over the whole screen, or under the list, which stays. */
+  stay: boolean;
   logos: boolean;
   /** The channels' numbers. */
   numbers: boolean;
@@ -41,7 +43,7 @@ export const LINES = [5, 7, 10, 12, 14, 15, 16, 18, 20, 22, 25];
 export const DIMS = [55, 65, 75, 85, 100];
 export const INFO_SECONDS = [3, 5, 8, 12];
 
-export const defaults = (): Prefs => ({ lines: 16, rows: -1, picture: "full", side: "left", palette: 4, accent: 0, cursor: 0, sub: 0, dim: 75, arrows: "go", logos: true, numbers: true, programme: true, info: 5, keys: {}, seen: [] });
+export const defaults = (): Prefs => ({ lines: 16, rows: -1, picture: "full", side: "left", palette: 4, accent: 0, cursor: 0, sub: 0, dim: 75, arrows: "go", stay: false, logos: true, numbers: true, programme: true, info: 5, keys: {}, seen: [] });
 
 const oneOf = <T>(v: unknown, list: readonly T[], or: T): T => (list.indexOf(v as T) >= 0 ? (v as T) : or);
 
@@ -56,7 +58,7 @@ export function parsePrefs(raw: string | null): Prefs {
   return {
     lines: oneOf(o.lines, LINES, d.lines), rows: typeof o.rows === "number" && o.rows >= 0 ? o.rows : d.rows, picture: oneOf(o.picture, ["full", "window"] as const, d.picture), side: oneOf(o.side, ["left", "right"] as const, d.side),
     palette: oneOf(o.palette, THEME_ORDER, d.palette), accent: ACCENTS[o.accent as number] ? (o.accent as number) : 0,
-    cursor: oneOf(o.cursor, [1, 2, 3], 0), sub: oneOf(o.sub, [1, 2, 3], 0), dim: oneOf(o.dim, DIMS, d.dim), arrows: oneOf(o.arrows, ["go", "page"] as const, d.arrows),
+    cursor: oneOf(o.cursor, [1, 2, 3], 0), sub: oneOf(o.sub, [1, 2, 3], 0), dim: oneOf(o.dim, DIMS, d.dim), arrows: oneOf(o.arrows, ["go", "page"] as const, d.arrows), stay: o.stay === true,
     logos: o.logos !== false, numbers: o.numbers !== false, programme: o.programme !== false, info: oneOf(o.info, INFO_SECONDS, d.info), keys,
     seen: Array.isArray(o.seen) ? RARE.filter((k) => (o.seen as unknown[]).indexOf(k) >= 0) : [],
   };
