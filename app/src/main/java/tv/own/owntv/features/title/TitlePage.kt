@@ -78,21 +78,24 @@ internal fun TitlePage(ui: TitleUi, actions: TitleActions, trailerKey: String?, 
     var trailer by remember { mutableStateOf<Boolean?>(null) }
     val play = remember { FocusRequester() }
     val trailerButton = remember { FocusRequester() }
+    // Not over the film in the player: that one has the device's decoder.
+    val clip = rememberFilmTrailer(trailerKey.takeIf { actions.goOn == null && ui.backdrop != null }, touch = false)
     TitleWindow(onExit) {
         val page = titlePageColor
         val list = rememberLazyListState()
         val moves = rememberScreenMoves(list)
         LaunchedEffect(Unit) { landOn(play) }
+        holdTrailer(clip) { trailer == true || list.isScrolled }
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val across = maxWidth
             val tall = maxHeight
-            BackdropBehind(ui.backdrop, page, list, across * PICTURE_WIDTH)
+            BackdropBehind(ui.backdrop, page, list, across * PICTURE_WIDTH, clip = clip)
             TitleList(list) {
                 item(key = "head") {
                     Head(ui, actions.watched == true, across, tall) {
                         val shown = TitleActions(
-                            actions.resumeMs, actions.onPlay, actions.favourite, actions.onFavourite, actions.watched, actions.onWatched,
-                            onTrailer = if (trailerKey == null) null else ({ trailer = true }),
+                            actions.resumeMs, clip.before(actions.onPlay), actions.favourite, actions.onFavourite, actions.watched, actions.onWatched,
+                            onTrailer = trailerKey?.let { { clip.before { trailer = true }(0) } },
                             goOn = actions.goOn,
                         )
                         TitleButtons(shown, play, trailerButton, Modifier.onFocusChanged { if (it.hasFocus) moves.top() })
@@ -153,12 +156,21 @@ private fun TitleList(state: LazyListState, content: androidx.compose.foundation
     }
 
 /** At the top end of the page, [across] wide, and up with it as it scrolls. */
+@Suppress("LongParameterList")
 @Composable
-internal fun BoxScope.BackdropBehind(url: String?, page: Color, list: LazyListState, across: Dp, shade: Shade = Shade.Wide) = TitleBackdrop(
+internal fun BoxScope.BackdropBehind(
+    url: String?,
+    page: Color,
+    list: LazyListState,
+    across: Dp,
+    shade: Shade = Shade.Wide,
+    clip: FilmTrailer? = null,
+) = TitleBackdrop(
     url, page, shade,
     Modifier.align(Alignment.TopEnd).width(across).aspectRatio(PICTURE_RATIO).graphicsLayer {
         translationY = if (list.firstVisibleItemIndex == 0) -list.firstVisibleItemScrollOffset.toFloat() else -size.height
     },
+    clip,
 )
 
 /** The poster and beside it the buttons at its foot with the words right over them: what comes later grows upwards. */

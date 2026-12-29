@@ -69,6 +69,7 @@ internal fun MobileMoviePage(movie: MovieEntity, playback: MobilePlayback, onBac
         ui.copy(plot = meta?.overview?.takeIf { it.isNotBlank() } ?: ui.plot),
         picture = ui.backdrop != null || mode.enrich, actions = actions,
         favourite = actions.favourite, onFavourite = actions.onFavourite, onBack = onBack,
+        clip = phoneTrailer(ui.takeIf { mode.enrich }, meta, watching),
     )
 }
 

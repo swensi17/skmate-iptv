@@ -124,6 +124,7 @@ internal fun MobileSeriesPage(show: SeriesEntity, playback: MobilePlayback, onBa
     val next = current ?: remember(episodes, state.nextUp) { toPlay(episodes, state.nextUp) }
     // Specials are not counted as a season.
     val seasons = remember(episodes) { episodes.map { it.seasonNumber }.distinct().count { it > 0 } }
+    val clip = phoneTrailer(ui.takeIf { mode.enrich }, meta, onAnother != null)
     VodPage(
         ui, picture = ui.backdrop != null || mode.enrich,
         actions = next?.let {
@@ -136,8 +137,10 @@ internal fun MobileSeriesPage(show: SeriesEntity, playback: MobilePlayback, onBa
         },
         favourite = favourite, onFavourite = { vm.toggleFavorite(show) }, onBack = onBack,
         seasons = if (seasons > 0) pluralStringResource(R.plurals.home_trending_seasons, seasons, seasons) else null,
+        clip = clip,
         more = {
             episodeRows(state, vm, whole, onAll = { whole = true }) { ep ->
+                clip?.stop()
                 if (ep.id == current?.id) onBack() else scope.launch { playPicked(ep, playback, onAnother) }
             }
         },

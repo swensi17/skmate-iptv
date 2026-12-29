@@ -165,7 +165,10 @@ internal class TitleActions(
     val onTrailer: (() -> Unit)? = null,
     /** Opened over the title while it plays: what the main button says, for it only goes back there. */
     val goOn: String? = null,
-)
+) {
+    /** The same, only played by [play]. */
+    fun withPlay(play: (Long) -> Unit) = TitleActions(resumeMs, play, favourite, onFavourite, watched, onWatched, onTrailer, goOn)
+}
 
 @Composable
 internal fun favouriteLabel(on: Boolean): String =

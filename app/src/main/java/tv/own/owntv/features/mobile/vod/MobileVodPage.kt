@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
 import tv.own.owntv.R
+import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.metadata.CastMember
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.features.mobile.kit.MobileButton
@@ -54,13 +55,18 @@ import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.shell.components.vodRuntime
 import tv.own.owntv.features.title.BackdropBehind
+import tv.own.owntv.features.title.FilmTrailer
 import tv.own.owntv.features.title.PersonPhoto
 import tv.own.owntv.features.title.Shade
 import tv.own.owntv.features.title.TitleActions
 import tv.own.owntv.features.title.TitleUi
+import tv.own.owntv.features.title.before
 import tv.own.owntv.features.title.favouriteLabel
+import tv.own.owntv.features.title.holdTrailer
+import tv.own.owntv.features.title.isScrolled
 import tv.own.owntv.features.title.marks
 import tv.own.owntv.features.title.playLabel
+import tv.own.owntv.features.title.rememberFilmTrailer
 import tv.own.owntv.features.title.watchedLabel
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.LocalStagePalette
@@ -82,6 +88,11 @@ private fun shapeFor(width: Dp, height: Dp, picture: Boolean): PageShape {
     )
 }
 
+/** The trailer behind the page [ui], null when TMDB is off. Not over a film in the player: that one has the decoder. */
+@Composable
+internal fun phoneTrailer(ui: TitleUi?, meta: MetadataCacheEntity?, watching: Boolean): FilmTrailer? =
+    rememberFilmTrailer(meta?.trailerKey?.takeIf { !watching && ui?.backdrop != null }, touch = true)
+
 /**
  * The page of a film or a show: its picture, what it is and what can be done with it, then whatever [more] adds, then
  * the rest of what is known. [picture]: whether a picture is there or may still come. [seasons] goes before the genres.
@@ -95,8 +106,11 @@ internal fun VodPage(
     onFavourite: () -> Unit,
     onBack: () -> Unit,
     seasons: String? = null,
+    /** The trailer to run behind the page ([rememberFilmTrailer]); what is played from [more] stops it first. */
+    clip: FilmTrailer? = null,
     more: LazyListScope.() -> Unit = {},
 ) {
+    val shown = actions?.withPlay(clip.before(actions.onPlay))
     MobileFullPage(
         "", onBack,
         actions = {
@@ -112,9 +126,10 @@ internal fun VodPage(
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val shape = shapeFor(maxWidth, maxHeight, picture)
             val list = rememberLazyListState()
-            BackdropBehind(ui.backdrop, LocalStagePalette.current.page, list, shape.picture, if (shape.wide) Shade.Wide else Shade.Tall)
+            holdTrailer(clip) { list.isScrolled }
+            BackdropBehind(ui.backdrop, LocalStagePalette.current.page, list, shape.picture, if (shape.wide) Shade.Wide else Shade.Tall, clip)
             MobileList(Modifier.fillMaxSize(), list, PaddingValues(bottom = 24.dp)) {
-                item(key = "head") { if (shape.wide) WideHead(ui, actions, seasons, shape) else TallHead(ui, actions, seasons, shape) }
+                item(key = "head") { if (shape.wide) WideHead(ui, shown, seasons, shape) else TallHead(ui, shown, seasons, shape) }
                 more()
                 details(ui, factsAbove = shape.tablet)
             }

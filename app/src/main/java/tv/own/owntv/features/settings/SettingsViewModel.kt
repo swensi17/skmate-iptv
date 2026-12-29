@@ -411,6 +411,22 @@ class SettingsViewModel(
 
     fun setPlayerAbout(enabled: Boolean) { viewModelScope.launch { settings.setPlayerAbout(enabled) } }
 
+    /** Rows of the playlist's own films over the groups of Films and Series. */
+    val filmPicks: StateFlow<Boolean> = settings.filmPicks
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
+    fun setFilmPicks(on: Boolean) {
+        viewModelScope.launch { settings.setFilmPicks(on) }
+    }
+
+    /** The trailer behind a film's page; null: the viewer has not said, a phone shows it and a TV does not. */
+    val filmTrailer: StateFlow<Boolean?> = settings.filmTrailer
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun setFilmTrailer(on: Boolean) {
+        viewModelScope.launch { settings.setFilmTrailer(on) }
+    }
+
     val playerStreamFacts: StateFlow<Boolean> = settings.playerStreamFacts
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
