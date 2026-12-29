@@ -1535,4 +1535,6 @@ export const tg: Record<keyof typeof en, string> = {
   plReasonMixed: "Канал танҳо бо http кор мекунад. Инро кушоед: http://skmate.uz",
   surroundTitle: "Садои 5.1 ба пурқувваткунанда",
   surroundDesc: "Дар танзими садои телевизор интихоб мешавад",
+  vodAbout: "Тавсиф",
+  vodSpeed: "Суръат",
 };

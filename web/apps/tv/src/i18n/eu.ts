@@ -1545,4 +1545,6 @@ export const eu: Record<keyof typeof en, string> = {
   plReasonMixed: "Nabigatzaileak kanal hau blokeatzen du: helbidea ez da segurua (http). SkMate IPTV aplikazioan badabil",
   surroundTitle: "5.1 soinua anplifikadorera",
   surroundDesc: "Telebistaren soinu-ezarpenetan aukeratzen da",
+  vodAbout: "Deskribapena",
+  vodSpeed: "Abiadura",
 };

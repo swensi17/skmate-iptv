@@ -1545,4 +1545,6 @@ export const hu: Record<keyof typeof en, string> = {
   plReasonMixed: "A böngésző letiltja ezt a csatornát: a címe nem biztonságos (http). A SkMate IPTV alkalmazásban működik",
   surroundTitle: "5.1 hang az erősítőre",
   surroundDesc: "A tévé hangbeállításaiban választható ki",
+  vodAbout: "Leírás",
+  vodSpeed: "Sebesség",
 };

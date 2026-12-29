@@ -95,9 +95,10 @@
 
 /* The tile row (TvBoxLiveHud.kt): spread evenly, a 64 disc (white on focus) over an 18 px caption. */
 .tb-tiles { display: flex; align-items: flex-start; pointer-events: auto; }
-/* A film has two to four of them: together in the middle, not spread over the screen. */
-.tb-tiles.vod-tiles { justify-content: center; }
-:root:not([data-layout="compact"]) .tb-tiles.vod-tiles > .tb-tile { flex: 0 0 200px; }
+/* A film's tiles stand together in the middle, not spread over the screen: 200 wide, narrower when there are many. */
+.tb-tiles.vod-tiles > .tb-tile { max-width: 200px; }
+.tb-tiles.vod-tiles > .tb-tile:first-child { margin-left: auto; }
+.tb-tiles.vod-tiles > .tb-tile:last-child { margin-right: auto; }
 .tb-tile { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none; outline: none; font-family: inherit; cursor: pointer; color: rgba(255, 255, 255, .86); }
 .tb-disc { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
 .tb-tile-label { max-width: 100%; margin-top: 18px; padding: 0 4px; box-sizing: border-box; font-size: 18px; font-weight: 500; line-height: 1.3; color: rgba(255, 255, 255, .78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -383,6 +384,18 @@
   .pv-about-card > .pv-about-desc { margin-top: 8px; min-height: 40px; }
   .pv-about-next { margin-top: 8px; padding-top: 8px; }
 }
+/* The episodes, chosen over the film: the seasons in one row that slides, the season's episodes under it. */
+.vod-seasons { display: flex; margin: 0 -8px 14px; padding: 8px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.vod-seasons::-webkit-scrollbar { display: none; }
+.vod-seasons > .vod-season { flex: none; box-sizing: border-box; height: 56px; padding: 0 22px; border: 2px solid transparent; border-radius: 14px; background: rgba(var(--st-ink-rgb), .08); color: var(--st-text); font: inherit; font-size: 21px; font-weight: 600; cursor: pointer; }
+.vod-seasons > .vod-season + .vod-season { margin-left: 10px; }
+.vod-seasons > .vod-season.on:not(:focus) { border-color: var(--st-accent); }
+.vod-eps .vlist { margin: 0 -12px; }
+.vod-eps .vlist .st-option { width: 100%; margin: 0; }
+:root[data-layout="compact"] .vod-eps .vlist { margin: 0; }
+html:root[data-layout="compact"] .st-popup.vod-eps .vlist .st-option { width: 100%; margin: 0; }
+html:root[data-layout="compact"] .st-popup.vod-eps .vlist .st-option-title { white-space: nowrap; }
+:root[data-layout="compact"] .vod-seasons > .vod-season { height: 44px; padding: 0 16px; font-size: 15px; }
 
 /* #735: the programme column in the player's channel panel, over the picture's side */
 .tp-guide { position: absolute; top: 0; right: 0; bottom: 0; left: 700px; z-index: 6; background: var(--st-page, #1d1f23); }

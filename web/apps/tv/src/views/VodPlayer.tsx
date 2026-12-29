@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { NEXT_EPISODE_AT_END_MS, NEXT_EPISODE_CARD_MS, type Channel } from "@skmate/core";
+import { NEXT_EPISODE_AT_END_MS, NEXT_EPISODE_CARD_MS, type Channel, type Episode, type Movie, type Show } from "@skmate/core";
 import { Button, focusFirst, isBack, Presence } from "@skmate/ui";
 import { t } from "../i18n";
-import { remoteKey } from "../platform";
+import { canExit, exitApp, remoteKey } from "../platform";
+import { lookupFacts } from "../state/filmFacts";
 import type { Settings } from "../state/settings";
 import { defaultZoom, itemPrefs, showAudioTile, showSubtitleTile, type ZoomMode } from "@skmate/player";
+import { refuseSpeed, setVodSpeed, SPEED_LOOK_MS, speedHolds, speedOffered, vodSpeed } from "../state/speed";
 import { setVodSleep, sleepFor, sleepLeft, vodSleep, type VodSleep } from "../state/sleep";
 import { usePlayback } from "../state/usePlayback";
 import {
   AspectDialog, compactLayout, CornerClock, infoClockPlace, hms, Loading, PauseMark, PlayerError, SleepDialog, TrackDialog, useZoomStyle,
 } from "./PlayerChrome";
 import { FilmHud, type FilmTile } from "./FilmHud";
+import { AboutFilm, EpisodesDialog, SpeedDialog, speedText } from "./FilmWindows";
 import "./player.css";
 
 /** 1:05:09 or 5:09. */
@@ -37,7 +40,15 @@ interface Props {
   prev?: { label: string; play: () => void } | null;
   /** The film, or the whole series, whose zoom and audio / subtitle choice are remembered (Android trackKey). */
   trackKey?: string;
-  /** A reminder asks over the film: the keys are its. */
+  /** What plays, for its description. */
+  item?: Movie | Show;
+  kind?: "movie" | "series";
+  /** The episodes of the series and the way to another of them (the window of the Episodes button). */
+  series?: { episodes: readonly Episode[]; current: string; places: () => (id: string) => { positionMs: number; durationMs: number } | undefined; play: (e: Episode) => void } | null;
+  favorite?: boolean;
+  onFavorite?: () => void;
+  onOpenSettings?: () => void;
+  /** A reminder or the settings are over the film: the keys are theirs. */
   suspended?: boolean;
 }
 
@@ -50,7 +61,7 @@ export function VodPlayer(p: Props) {
   const video = useRef<HTMLVideoElement>(null);
   const target = useMemo<Channel>(() => ({ id: p.url, name: p.title, url: p.url, group: "", ...(p.headers ? { headers: p.headers } : {}) }), [p.url]);
   const itemKey = p.trackKey ?? p.url;
-  const { state, paused, retry, togglePause, tracks, selectAudio, selectSubtitle, reason } = usePlayback(video, target, {
+  const { state, engine, paused, retry, togglePause, tracks, selectAudio, selectSubtitle, reason } = usePlayback(video, target, {
     // Settings › films and archive buffer: seconds ahead, 0 = Auto (hls.js' own amount).
     userAgent: p.settings.userAgent, engine: p.settings.engine, bufferSeconds: p.settings.vodBuffer, openTimeoutMs: p.settings.openTimeout * 1000, autoRestart: p.settings.autoRestart,
     log: p.settings.playbackLog, trackKey: itemKey, explain: true, nameTracks: true,
@@ -62,7 +73,7 @@ export function VodPlayer(p: Props) {
   // Zoom: the default unless one was picked for this film or series (OwnTVPlayer setZoomModeByUser).
   const [aspect, setAspect] = useState<ZoomMode>(() => itemPrefs.get(itemKey)?.zoom ?? defaultZoom(p.settings.zoomMode, p.settings.aspect));
   const pickZoom = (z: ZoomMode) => { setAspect(z); itemPrefs.rememberZoom(itemKey, z); };
-  const [dialog, setDialog] = useState<"aspect" | "sleep" | "audio" | "subs" | null>(null);
+  const [dialog, setDialog] = useState<"aspect" | "sleep" | "audio" | "subs" | "episodes" | "speed" | "about" | null>(null);
   const [sleep, setSleepState] = useState<VodSleep>(vodSleep);
   const setSleep = (v: VodSleep) => { setVodSleep(v); setSleepState(v); };
   // Settings › autoplay next episode (OwnTVPlayer advanceAfterNaturalEnd): off, an episode ends where it ends. So it does
@@ -126,6 +137,57 @@ export function VodPlayer(p: Props) {
   // Not from under an open window: the card takes the remote once that is closed.
   useEffect(() => { if (card && !dialog) focusFirst(document, "vod-next-now"); }, [card, dialog === null]);
 
+  // The speed: told to the element again whenever a player opens on it (a new source starts at 1). A decoder that takes
+  // the number and plays on at its own is found by the clock, and the button leaves.
+  const [rate, setRateState] = useState(() => vodSpeed(itemKey));
+  const setRate = (v: number) => { setVodSpeed(itemKey, v); setRateState(v); };
+  const canSpeed = speedOffered(engine, dur);
+  useEffect(() => {
+    const el = video.current;
+    if (!el || !canSpeed || !engine) return;
+    let since: { wall: number; media: number } | null = null;
+    const fresh = () => { since = null; };
+    const say = () => { fresh(); try { if (el.playbackRate !== rate) el.playbackRate = rate; } catch { /* judged by the clock */ } };
+    say();
+    const events = ["waiting", "pause", "seeking", "seeked"];
+    el.addEventListener("loadedmetadata", say);
+    el.addEventListener("playing", say);
+    events.forEach((e) => el.addEventListener(e, fresh));
+    const look = rate === 1 ? undefined : setInterval(() => {
+      if (el.paused || el.seeking || document.hidden) { since = null; return; }
+      const now = { wall: Date.now(), media: el.currentTime * 1000 };
+      if (!since) { since = now; return; }
+      if (now.wall - since.wall < SPEED_LOOK_MS) return;
+      const holds = speedHolds(rate, now.media - since.media, now.wall - since.wall);
+      clearInterval(look);
+      if (!holds) { refuseSpeed(engine); setRate(1); try { el.playbackRate = 1; } catch { /* it never took it */ } }
+    }, 500);
+    return () => {
+      clearInterval(look);
+      el.removeEventListener("loadedmetadata", say);
+      el.removeEventListener("playing", say);
+      events.forEach((e) => el.removeEventListener(e, fresh));
+    };
+  }, [rate, canSpeed, engine]);
+
+  // What it is about: the provider's words, else TMDB's (the film's page has usually asked already).
+  const [story, setStory] = useState(p.item?.plot ?? "");
+  const plays = state === "playing";
+  useEffect(() => {
+    if (!plays || !p.item || !p.kind) return;
+    let live = true;
+    void lookupFacts(p.item, p.kind === "series" ? "tv" : "movie", p.settings).then((f) => { if (live && f?.overview) setStory(f.overview); });
+    return () => { live = false; };
+  }, [plays, p.item]);
+
+  // The settings (or a question) are gone from over the film: the remote is back on the controls.
+  const covered = useRef(false);
+  useEffect(() => {
+    if (p.suspended) { covered.current = true; return; }
+    if (covered.current && state !== "failed" && !card) show("vod-settings");
+    covered.current = false;
+  }, [p.suspended]);
+
   // Sleep timer: the end of the film, or so many minutes.
   useEffect(() => {
     if (sleep === null || sleep === "end") return;
@@ -185,10 +247,17 @@ export function VodPlayer(p: Props) {
   const failed = state === "failed";
   // As on a channel: the sound with a choice to make, the subtitles with any.
   const tiles: FilmTile[] = [
+    ...(compactLayout() && dur > 0 ? [{ id: "vod-restart", icon: "restart" as const, label: t("playerStartOver"), run: () => pick(0) }] : []),
+    ...(p.series && p.series.episodes.length > 1 ? [{ id: "vod-episodes", icon: "list" as const, label: t("sa_content_episodes"), run: () => setDialog("episodes") }] : []),
+    ...(p.onFavorite ? [{ id: "vod-fav", icon: p.favorite ? "favorite" as const : "star" as const, label: t(p.favorite ? "tbFavorited" : "tbFavorite"), active: p.favorite, run: () => { p.onFavorite?.(); wake(); } }] : []),
     ...(showSubtitleTile(tracks.subs) ? [{ id: "vod-subs", icon: "subtitle" as const, label: t("pfSubtitles"), run: () => setDialog("subs") }] : []),
     ...(showAudioTile(tracks.audio) ? [{ id: "vod-audio", icon: "audio" as const, label: t("pfAudio"), run: () => setDialog("audio") }] : []),
+    ...(canSpeed ? [{ id: "vod-speed", icon: "speed" as const, label: rate === 1 ? t("vodSpeed") : speedText(rate), active: rate !== 1, run: () => setDialog("speed") }] : []),
     { id: "vod-aspect", icon: "aspect", label: t("tbAspect"), active: aspect !== "fit", run: () => setDialog("aspect") },
     { id: "vod-sleep", icon: "clock", label: t("tbSleep"), active: sleep !== null, run: () => setDialog("sleep") },
+    ...(story ? [{ id: "vod-about", icon: "info" as const, label: t("vodAbout"), run: () => setDialog("about") }] : []),
+    ...(p.onOpenSettings ? [{ id: "vod-settings", icon: "settings" as const, label: t("navSettings"), run: () => { clearTimeout(hide.current); setShown(false); p.onOpenSettings?.(); } }] : []),
+    ...(canExit() ? [{ id: "vod-exit", icon: "power" as const, label: t("sa_common_exit"), run: () => { leave(); exitApp(); } }] : []),
   ];
   const go = (to: { label: string; play: () => void } | null | undefined) => (to ? { label: to.label, run: () => { report(); to.play(); } } : null);
   // A mouse or an air remote: moving it brings the controls, a click on the picture itself shows or hides them.
@@ -214,7 +283,7 @@ export function VodPlayer(p: Props) {
             title={p.title} subtitle={p.subtitle ?? null} position={pos} duration={dur} paused={paused}
             clock={infoClockPlace(p.settings)} textSize={Math.min(3, Math.max(0, p.settings.infoText | 0))} tiles={tiles}
             onBack={leave} onPlayPause={() => { togglePause(); wake(); }} onWind={(f) => { seek(f ? stepS : -stepS); wake(); }} onPick={pick}
-            prev={go(p.prev)} next={go(p.next)} />
+            prev={go(p.prev)} next={go(p.next)} onStartOver={() => pick(0)} />
         )}
       </Presence>
       {card && p.next ? (
@@ -232,6 +301,12 @@ export function VodPlayer(p: Props) {
       {dialog === "audio" || dialog === "subs" ? (
         <TrackDialog kind={dialog === "audio" ? "audio" : "subtitle"} tracks={dialog === "audio" ? tracks.audio : tracks.subs} onClose={closeDialog}
           onPick={(x) => { closeDialog(); if (dialog === "audio") { if (x) selectAudio(x); } else selectSubtitle(x); }} />
+      ) : null}
+      {dialog === "speed" ? <SpeedDialog value={rate} onClose={closeDialog} onPick={(v) => { setRate(v); closeDialog(); }} /> : null}
+      {dialog === "about" ? <AboutFilm title={p.title} line={p.subtitle ?? null} story={story} onClose={closeDialog} /> : null}
+      {dialog === "episodes" && p.series ? (
+        <EpisodesDialog episodes={p.series.episodes} current={p.series.current} places={p.series.places} onClose={closeDialog}
+          onPick={(e) => { if (e.id === p.series?.current) { closeDialog(); return; } setDialog(null); report(); p.series?.play(e); }} />
       ) : null}
       {dialog === "sleep" ? (
         <SleepDialog leftMs={sleepLeft(sleep, Date.now(), left)} endLabel={dur > 0 ? t("tbSleepEndMovie") : null} onClose={closeDialog}

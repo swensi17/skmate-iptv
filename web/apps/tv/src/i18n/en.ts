@@ -1545,4 +1545,6 @@ export const en: Record<keyof typeof ru, string> = {
   plReasonMixed: "This channel works over http only. Open http://skmate.uz",
   surroundTitle: "5.1 sound to a receiver",
   surroundDesc: "Set in the TV's own sound settings",
+  vodAbout: "Description",
+  vodSpeed: "Speed",
 };
