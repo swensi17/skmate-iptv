@@ -2,7 +2,6 @@ import type { en } from "./en";
 
 export const kk: Record<keyof typeof en, string> = {
   appName: "SkMate IPTV",
-  navLive: "Арналарыңыз",
   navSearch: "Іздеу",
   navSettings: "Баптаулар",
   fullScreen: "Толық экранға",
@@ -104,6 +103,8 @@ export const kk: Record<keyof typeof en, string> = {
   filmHoursMinutes: "{h} сағ {m} мин",
   filmAllEpisodes: "Маусымның барлық сериясы: {n}",
   filmWatched: "Көрілген деп белгілеу",
+  filmTrailerPlay: "Трейлер",
+  filmTrailerBlocked: "Бұл трейлерді SkMate IPTV-де ойнату мүмкін емес",
   filmUnwatched: "Көрілмеген деп белгілеу",
   filmCast: "Рөлдерде",
   filmParts: "Басқа бөлімдері",
@@ -678,7 +679,7 @@ export const kk: Record<keyof typeof en, string> = {
   sa_settings_live_left_right_desc: "Басқару элементтері жасырулы кезде сол және оң батырмалар арналар тізімі мен тарихты ашудың орнына айналдыруға болатын арнаны (архив не Эфирді кідірту және айналдыру көшірмесі) артқа және алға айналдырады.",
   sa_settings_live_rewind_step: "Эфирді айналдыру қадамы",
   sa_settings_panel_dwell: "Тізімде арнаны автоауыстыру",
-  sa_settings_panel_dwell_desc: "Плеер үстіндегі тізімде арна 3-2-1 санақтан кейін, Арналарыңыз экранында бірден оң жақ терезеде қосылады. Өшірулі: парақтағанда ештеңе ауыспайды, арна тек OK арқылы қосылады",
+  sa_settings_panel_dwell_desc: "Курсор астындағы арна өзі қосылады: плеер үстінде 3-2-1 санақтан кейін, басты экранда бірден. Өшірулі: тек OK арқылы",
   wizTermsContact: "Сұрақтар мен қате туралы хабар: t.me/skmatetv чаты және github.com/swensi17/skmate-iptv.",
   wizTermsConfirm: "Қабылдау батырмасын басып, осы шарттарды оқығаныңызды және келісетініңізді растайсыз.",
   wizTermsAccept: "Қабылдау",

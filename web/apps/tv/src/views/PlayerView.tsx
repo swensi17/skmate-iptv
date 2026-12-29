@@ -816,7 +816,7 @@ export function PlayerView(p: Props) {
     { id: "tb-list", icon: "list", label: t("tbChannels"), run: () => openPanel("channels") },
     ...(p.recents.length > 0 ? [{ id: "tb-history", icon: "history" as IconName, label: t("tbHistory"), run: () => openPanel("history") }] : []),
     ...(previous ? [{ id: "tb-prev", icon: "skip_previous" as IconName, label: t("tbPrevChannel"), run: goPrevious }] : []),
-    { id: "tb-fav", icon: favorite ? "favorite" : "star", label: t(favorite ? "tbFavorited" : "tbFavorite"), run: () => p.onFav(channel), active: favorite },
+    { id: "tb-fav", icon: favorite ? "favorite_fill" : "favorite", label: t(favorite ? "tbFavorited" : "tbFavorite"), run: () => p.onFav(channel), active: favorite },
     ...(canRecord ? [{ id: "tb-rec", icon: "record" as IconName, label: t(recording ? "tbRecordStop" : "tbRecord"), run: toggleRecord, active: recording }] : []),
     // Audio with a choice to make (more than one track), subtitles with any (PlayerHud.kt:903-904).
     ...(showAudioTile(audioList) ? [{ id: "tb-audio", icon: "volume_high" as IconName, glyph: "audio" as const, label: t("pfAudio"), run: () => setDialog("audio") }]
@@ -1372,7 +1372,9 @@ export function PlayerView(p: Props) {
             onUpcoming={p.onUpcoming}
             onGo={(to) => { hud.current.panel = null; setPanel(null); p.onGo(to); }}
             onSettings={() => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); p.onOpenSettings?.(); }}
-            onDock={setDock}
+            onDock={setDock} settings={settings} onLook={(s) => p.onChangeSettings?.(s)}
+            // The same list in another order: CH+ and CH- go as it reads now.
+            onOrder={(list) => { if (!archive) p.onPick(channel, list); }}
             art={artSettings}
             // The channel's archive under the picture (2.5.3): OK on an aired programme plays it, the panel closes.
             onArchive={(c, prog, list) => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); p.onArchiveOf?.(c, prog, list); }}

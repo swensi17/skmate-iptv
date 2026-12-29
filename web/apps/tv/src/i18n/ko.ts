@@ -2,7 +2,6 @@ import type { en } from "./en";
 
 export const ko: Record<keyof typeof en, string> = {
   appName: "SkMate IPTV",
-  navLive: "내 채널",
   navSearch: "검색",
   navSettings: "설정",
   fullScreen: "전체 화면",
@@ -102,6 +101,8 @@ export const ko: Record<keyof typeof en, string> = {
   filmHoursMinutes: "{h}시간 {m}분",
   filmAllEpisodes: "시즌 전체 회차: {n}",
   filmWatched: "시청함으로 표시",
+  filmTrailerPlay: "예고편",
+  filmTrailerBlocked: "이 예고편은 SkMate IPTV에서 재생할 수 없습니다",
   filmUnwatched: "시청하지 않음으로 표시",
   filmCast: "출연진",
   filmParts: "시리즈의 다른 작품",

@@ -20,6 +20,37 @@
 .film-scroll { position: absolute; left: 0; top: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 0 96px 96px; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
 .film-scroll::-webkit-scrollbar { display: none; }
 
+/* --- The trailer over the page (TrailerPlayer.tsx): always dark --- */
+.trl { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 60; overflow: hidden; background: #000; color: #fff; outline: none; cursor: none; }
+.trl.hud { cursor: default; }
+.trl iframe { position: absolute; left: 50%; top: 50%; border: 0; pointer-events: none; }
+.trl-wait { position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; background: #000; }
+.trl-wait img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: .35; }
+.trl-wait .spinner, .trl-none { position: relative; }
+.trl-none { max-width: 900px; padding: 0 32px; font: 600 32px/1.35 var(--st-font); text-align: center; }
+.trl-top, .trl-low { position: absolute; left: 0; right: 0; display: flex; align-items: center; box-sizing: border-box; padding: 40px 64px; opacity: 0; transition: opacity 200ms linear; pointer-events: none; }
+.trl.hud .trl-top, .trl.hud .trl-low { opacity: 1; pointer-events: auto; }
+.trl-top { top: 0; justify-content: flex-end; }
+.trl-btn + .trl-btn { margin-left: 16px; }
+/* Over YouTube's own mark in the corner, never on it. */
+.trl-low { bottom: 0; padding: 120px 64px 96px; background: linear-gradient(to top, rgba(0, 0, 0, .7), rgba(0, 0, 0, 0)); }
+.trl-low > svg { flex: none; }
+.trl-btn { flex: none; display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 30px; background: rgba(255, 255, 255, .14); color: #fff; cursor: pointer; }
+.trl-btn:hover { background: rgba(255, 255, 255, .28); }
+:root[data-trailer] .home-status { visibility: hidden; }
+.trl-line { flex: 1 1 0%; margin: 0 28px; padding: 16px 0; cursor: pointer; }
+.trl-line i { display: block; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .3); overflow: hidden; }
+.trl-line b { display: block; height: 100%; background: #fff; }
+.trl-time { flex: none; font: 600 24px var(--st-font); font-variant-numeric: tabular-nums; }
+:root[data-layout="compact"] .trl { position: fixed; }
+:root[data-layout="compact"] .trl-top { padding: calc(12px + var(--safe-top, 0px)) 16px 12px; }
+:root[data-layout="compact"] .trl-low { padding: 40px 16px calc(64px + var(--safe-bottom, 0px)); }
+:root[data-layout="compact"] .trl-btn { width: 44px; height: 44px; }
+:root[data-layout="compact"] .trl-line { margin: 0 14px; }
+:root[data-layout="compact"] .trl-line i { height: 4px; }
+:root[data-layout="compact"] .trl-time { font-size: 14px; }
+:root[data-layout="compact"] .trl-none { font-size: 18px; }
+
 /* --- The first screen: the poster and, beside it, everything needed before pressing Play --- */
 .film-top { display: flex; align-items: stretch; padding-top: 170px; min-height: 582px; margin-bottom: 44px; }
 .film-poster { flex: none; width: 388px; height: 582px; margin-right: 68px; }
@@ -47,11 +78,14 @@
 .film-btn > svg + span { margin-left: 18px; }
 .film-mark { position: relative; width: 100px; padding: 0; }
 .film-mark.on { color: var(--st-blue); }
+.film-mark.whole, .film-mark.whole.on { color: var(--st-text); } /* a favourite: the heart is filled */
 .film-btn:focus { background: var(--st-focus-fill); color: #121212; }
 .film-mark.on:focus { color: var(--st-plate-blue); }
+.film-mark.whole.on:focus { color: #121212; }
+:root[data-theme="light"] .film-mark.whole.on:focus { color: var(--st-on-accent); }
 :root[data-theme="light"] .film-btn:focus { background: var(--st-accent); color: var(--st-on-accent); }
 /* On the plate of the accent its own colour says nothing: a chosen mark has a line around it. */
-:root[data-theme="light"]:not([data-layout="compact"]) .film-mark.on:focus::after { content: ""; position: absolute; left: 5px; top: 5px; right: 5px; bottom: 5px; border: 4px solid var(--st-on-accent); border-radius: 13px; }
+:root[data-theme="light"]:not([data-layout="compact"]) .film-mark.on:not(.whole):focus::after { content: ""; position: absolute; left: 5px; top: 5px; right: 5px; bottom: 5px; border: 4px solid var(--st-on-accent); border-radius: 13px; }
 :root[data-theme="light"] .film-ep:focus .film-ep-n, :root[data-theme="light"] .film-ep:focus .film-ep-done { color: var(--st-on-accent); }
 :root[data-theme="light"] .film-ep:focus .vd-ep-bar, :root[data-theme="light"] .film-list:focus .film-count { background: rgba(255, 255, 255, .25); color: var(--st-on-accent); }
 :root[data-theme="light"] .film-ep:focus .vd-ep-bar span { background: var(--st-on-accent); }
@@ -151,6 +185,7 @@ button.film-person:focus .film-face { box-shadow: 0 0 0 4px var(--st-accent); }
 /* A finger leaves the focus where it tapped: there it says nothing. */
 :root[data-layout="compact"][data-input="touch"] .film-btn:not(.film-play):not(.on):focus { background: var(--st-control-solid); color: var(--st-text); }
 :root[data-layout="compact"][data-input="touch"] .film-mark.on:focus { background: var(--st-control-solid); color: var(--st-blue); }
+:root[data-layout="compact"][data-input="touch"] .film-mark.whole.on:focus { color: var(--st-text); }
 :root[data-layout="compact"] .film-btn:active { opacity: .7; }
 :root[data-layout="compact"]:not([data-input="touch"]) .film-btn:focus { box-shadow: 0 0 0 2px var(--st-page), 0 0 0 4px var(--st-accent); }
 :root[data-layout="compact"] .film-eps { margin-bottom: 28px; }

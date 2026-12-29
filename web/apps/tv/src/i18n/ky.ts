@@ -2,7 +2,6 @@ import type { en } from "./en";
 
 export const ky: Record<keyof typeof en, string> = {
   appName: "SkMate IPTV",
-  navLive: "Каналдарыңыз",
   navSearch: "Издөө",
   navSettings: "Жөндөөлөр",
   fullScreen: "Толук экранда",
@@ -104,6 +103,8 @@ export const ky: Record<keyof typeof en, string> = {
   filmHoursMinutes: "{h} с {m} мүн",
   filmAllEpisodes: "Сезондун бардык сериялары: {n}",
   filmWatched: "Көрүлдү деп белгилөө",
+  filmTrailerPlay: "Трейлер",
+  filmTrailerBlocked: "Бул трейлерди SkMate IPTV’де ойнотууга болбойт",
   filmUnwatched: "Көрүлгөн жок деп белгилөө",
   filmCast: "Ролдордо",
   filmParts: "Башка бөлүктөрү",
@@ -678,7 +679,7 @@ export const ky: Record<keyof typeof en, string> = {
   sa_settings_live_left_right_desc: "Башкаруу баскычтары жашырылганда, солго жана оңго каналдар тизмесин жана тарыхты ачпай, түрүүгө мүмкүн каналдарды (архив же “Эфирди тындыруу жана түрүү” көчүрмөсү) артка жана алдыга түрөт.",
   sa_settings_live_rewind_step: "Эфирди түрүү кадамы",
   sa_settings_panel_dwell: "Тизмеде каналды автоматтык которуу",
-  sa_settings_panel_dwell_desc: "Плеердин үстүндөгү тизмеде канал 3-2-1 саноодон кийин, “Каналдарыңыз” экранында оң терезеде дароо күйөт. Өчүк: барактаганда эч нерсе которулбайт, канал OK менен гана күйөт",
+  sa_settings_panel_dwell_desc: "Курсордун астындагы канал өзү күйөт: плеердин үстүндө 3-2-1 саноодон кийин, башкы экранда дароо. Өчүк: OK менен гана",
   wizTermsContact: "Суроолор жана ката тууралуу кабарлар: t.me/skmatetv чаты жана github.com/swensi17/skmate-iptv.",
   wizTermsConfirm: "“Кабыл алуу” басып, бул шарттарды окуганыңызды жана макул экениңизди ырастайсыз.",
   wizTermsAccept: "Кабыл алуу",

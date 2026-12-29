@@ -2,7 +2,6 @@ import type { en } from "./en";
 
 export const zhCN: Record<keyof typeof en, string> = {
   appName: "SkMate IPTV",
-  navLive: "我的频道",
   navSearch: "搜索",
   navSettings: "设置",
   fullScreen: "全屏",
@@ -102,6 +101,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   filmHoursMinutes: "{h} 小时 {m} 分钟",
   filmAllEpisodes: "本季全部剧集：{n}",
   filmWatched: "标记为已观看",
+  filmTrailerPlay: "预告片",
+  filmTrailerBlocked: "此预告片无法在 SkMate IPTV 中播放",
   filmUnwatched: "标记为未观看",
   filmCast: "演职人员",
   filmParts: "系列其他作品",

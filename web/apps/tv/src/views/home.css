@@ -1,5 +1,5 @@
 /*
- * The channels screen ("Ваши каналы"), the side menu and the clock: Android's TV-box look, 1:1 in design px (= mpx) on
+ * The channels screen (the open category), the side menu and the clock: Android's TV-box look, 1:1 in design px (= mpx) on
  * the 1728×972 stage. Sources: features/live/LiveScreen.kt (layout), LiveStage.kt (header, row, stage, categories),
  * features/shell/components/StageRail.kt (menu), StageStatus.kt (clock), ui/stage/* (focus, tools, search).
  * Horizontal positions are Android's fx() fractions of the screen: fx(n) = 1728·n/1920 (margin fx(28) = 25.2,
@@ -95,7 +95,7 @@ main.content.menu-pushed .home-side.pv-1 .hp-card { height: 535.5px; }
 main.content.menu-pushed .home-side.pv-2 .hp-pane { width: 1125.8px; }
 main.content.menu-pushed .home-side.pv-2 .hp-card { height: 633.25px; }
 
-/* "Ваши каналы" 46/800, level with the clock (LiveStage.kt LiveHeader, LiveScreen.kt: x fx(48), top 28). */
+/* The open category 46/800, level with the clock (LiveStage.kt LiveHeader, LiveScreen.kt: x fx(48), top 28). */
 .home-title { position: absolute; left: 43.2px; top: 28px; width: 808.2px; margin: 0; font-size: 46px; font-weight: 800; letter-spacing: -1px;
   line-height: normal; color: var(--st-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -179,7 +179,7 @@ html[data-rtl] #app .mq-tail { unicode-bidi: isolate; }
    on the lit row the blue sinks into the highlight, so it takes the lit row's own ink. */
 :root:not([data-layout="compact"]) .lrow-playing { position: absolute; right: 16px; bottom: 8px; padding-left: 0; }
 .lrow:focus .lrow-playing, .lrow.st-lit .lrow-playing { color: var(--st-fx-line); }
-.lrow-fav { display: flex; color: var(--st-accent); }
+.lrow-fav { display: flex; color: inherit; }
 
 /* The logo plate (LivePlate): the logo as it is, contained; a grey plate with the TV glyph when there is none. */
 .logo-tile { display: flex; align-items: center; justify-content: center; border-radius: var(--st-r-plate); }
@@ -469,7 +469,7 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 .ltile:focus .ltile-bar { background: rgba(18, 18, 18, .16); }
 .ltile:focus .ltile-bar i { background: #121212; }
 .ltile-playing, .ltile-fav { position: absolute; right: 10px; bottom: 14px; display: flex; color: var(--st-blue); }
-.ltile-fav { color: #ff5c6c; }
+.ltile-fav { color: #fff; }
 
 /* =====================================================================================================================
    Compact layout (tablet, phone): the shell (menu bar), the channels screen, the clock. See docs/responsive.md.

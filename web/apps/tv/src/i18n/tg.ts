@@ -2,7 +2,6 @@ import type { en } from "./en";
 
 export const tg: Record<keyof typeof en, string> = {
   appName: "SkMate IPTV",
-  navLive: "Каналҳои шумо",
   navSearch: "Ҷустуҷӯ",
   navSettings: "Танзимот",
   fullScreen: "Дар тамоми экран",
@@ -104,6 +103,8 @@ export const tg: Record<keyof typeof en, string> = {
   filmHoursMinutes: "{h} соат {m} дақ",
   filmAllEpisodes: "Ҳамаи қисмҳои мавсим: {n}",
   filmWatched: "Дидашуда қайд кардан",
+  filmTrailerPlay: "Трейлер",
+  filmTrailerBlocked: "Ин трейлерро дар SkMate IPTV пахш кардан мумкин нест",
   filmUnwatched: "Надидашуда қайд кардан",
   filmCast: "Дар нақшҳо",
   filmParts: "Қисмҳои дигар",
@@ -678,7 +679,7 @@ export const tg: Record<keyof typeof en, string> = {
   sa_settings_live_left_right_desc: "Вақте тугмаҳои идора пинҳонанд, чап ва рост каналҳоеро, ки гардондан мумкин (бойгонӣ ё нусхаи Таваққуф ва гардондани эфир), ба қафо ва пеш мегардонанд, ба ҷойи кушодани рӯйхати каналҳо ва таърих.",
   sa_settings_live_rewind_step: "Қадами гардондани эфир",
   sa_settings_panel_dwell: "Ивази худкори канал дар рӯйхат",
-  sa_settings_panel_dwell_desc: "Дар рӯйхати болои плеер канал пас аз ҳисоби 3-2-1 сар мешавад, дар экрани Каналҳои шумо якбора дар равзанаи рост. Хомӯш: ҳангоми варақзанӣ чизе иваз намешавад, канал танҳо бо OK сар мешавад",
+  sa_settings_panel_dwell_desc: "Канали зери курсор худ сар мешавад: дар болои плеер пас аз ҳисоби 3-2-1, дар экрани асосӣ якбора. Хомӯш: танҳо бо OK",
   wizTermsContact: "Саволҳо ва хабари хатоҳо: чати t.me/skmatetv ва github.com/swensi17/skmate-iptv.",
   wizTermsConfirm: "Бо пахши Қабул кардан шумо тасдиқ мекунед, ки ин шартҳоро хондед ва бо онҳо розӣ ҳастед.",
   wizTermsAccept: "Қабул кардан",

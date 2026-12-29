@@ -2,7 +2,6 @@ import type { en } from "./en";
 
 export const uz: Record<keyof typeof en, string> = {
   appName: "SkMate IPTV",
-  navLive: "Kanallaringiz",
   navSearch: "Qidiruv",
   navSettings: "Sozlamalar",
   fullScreen: "Toʻliq ekran",
@@ -104,6 +103,8 @@ export const uz: Record<keyof typeof en, string> = {
   filmHoursMinutes: "{h} soat {m} daq",
   filmAllEpisodes: "Mavsumning barcha qismlari: {n}",
   filmWatched: "Koʻrilgan deb belgilash",
+  filmTrailerPlay: "Treyler",
+  filmTrailerBlocked: "Bu treylerni SkMate IPTV da koʻrib boʻlmaydi",
   filmUnwatched: "Koʻrilmagan deb belgilash",
   filmCast: "Rollarda",
   filmParts: "Boshqa qismlari",
@@ -678,7 +679,7 @@ export const uz: Record<keyof typeof en, string> = {
   sa_settings_live_left_right_desc: "Boshqaruv elementlari yashirin paytda chap va oʻng tugmalar kanallar roʻyxati va tarixni ochish oʻrniga oʻtkazish mumkin boʻlgan kanallarni (arxiv yoki “Efirda pauza va oʻtkazish” nusxasi) orqaga va oldinga oʻtkazadi.",
   sa_settings_live_rewind_step: "Efirda oʻtkazish qadami",
   sa_settings_panel_dwell: "Roʻyxatda kanalni avtoalmashtirish",
-  sa_settings_panel_dwell_desc: "Pleyer ustidagi roʻyxatda kanal 3-2-1 sanogʻidan keyin, “Kanallaringiz” ekranida darhol oʻngdagi oynada yonadi. Oʻchiq: varaqlaganda hech narsa almashmaydi, kanal faqat OK bilan yonadi",
+  sa_settings_panel_dwell_desc: "Kursor ostidagi kanal oʻzi yonadi: pleyer ustida 3-2-1 sanogʻidan keyin, bosh ekranda darhol. Oʻchiq: faqat OK bilan",
   wizTermsContact: "Savol va xato haqidagi xabarlar: t.me/skmatetv chati va github.com/swensi17/skmate-iptv.",
   wizTermsConfirm: "“Qabul qilish” ni bosib, bu shartlarni oʻqiganingizni va ularga rozi ekaningizni tasdiqlaysiz.",
   wizTermsAccept: "Qabul qilish",
