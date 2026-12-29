@@ -2,7 +2,7 @@
 import json,os,statistics
 from dec26 import *
 import dec26
-LIGHT=os.environ.get('TV')=='speed-2'
+LIGHT=os.environ.get('TV')!='speed-1'
 OUTF=open('out/speed.txt','a',encoding='utf8')
 def rec(v,k,x): print('NUM',v,k,x,flush=True); print(v,k,json.dumps(x,ensure_ascii=False),file=OUTF,flush=True)
 def frames(secs,act):

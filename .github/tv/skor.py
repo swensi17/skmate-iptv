@@ -20,17 +20,7 @@ def device(code):
 def ev(dev,code,v): return f'sendevent {dev} 1 {code} {v}; sendevent {dev} 0 0 0; '
 def hold(code,secs): d=device(code); sh(ev(d,code,1)+f'sleep {secs}; '+ev(d,code,0))
 def taps(code,n): d=device(code); sh(f'for i in $(seq {n}); do '+ev(d,code,1)+'sleep 0.06; '+ev(d,code,0)+'sleep 0.14; done')
-PAGE={}
-def layout():
-    # which scan code reaches the app as a page key: by the device's own key layout
-    f=set(re.findall(r'KeyLayoutFile: (\S+)',sh('dumpsys input'))); t=sh('cat '+' '.join(f)) if f else ''; say('key layouts',f)
-    for up,down in (('CHANNEL_UP','CHANNEL_DOWN'),('PAGE_UP','PAGE_DOWN'),('MEDIA_REWIND','MEDIA_FAST_FORWARD')):
-        c=[(re.search(rf'^key\s+(\d+)\s+{k}\b',t,re.M) or [0,0])[1] for k in (up,down)]; say(up,c)
-        if all(c) and all(device(int(x)) for x in c) and not PAGE: PAGE.update(up=int(c[0]),down=int(c[1]))
-    say('page keys',PAGE)
-def page(way,n):
-    if PAGE: taps(PAGE[way],n)
-    else: sh('input keyevent '+' '.join(['166' if way=='up' else '167']*n))
+def page(way,n): sh('input keyevent '+' '.join(['166' if way=='up' else '167']*n))
 def pid(): return sh(f'pidof {P}').split()[0]
 def cpu(p):
     # processor time of every thread, ms
@@ -69,8 +59,8 @@ def row():
         time.sleep(1)
 def rows_on(): r=dump(); return 0 if r is None else len(NAME.findall(' '.join(label(n) for n in r.iter('node'))))
 def once(act,settle=1):
-    p=pid(); a=row(); c=cpu(p); sh(f'dumpsys gfxinfo {P} reset >/dev/null'); act(); time.sleep(settle); g=sh(f'dumpsys gfxinfo {P} framestats'); s=spent(c,cpu(p),p); b=row()
-    m=re.search(r'Total frames rendered: (\d+)',g); x=cut(g); x.update(frames=int(m[1]) if m else -1,at=[a,b],rows=abs(b-a) if a and b else None,cpu={k:(round(v) if k!='top' else v) for k,v in s.items()}); return x
+    p=pid(); a=row(); t0=time.time(); c=cpu(p); sh(f'dumpsys gfxinfo {P} reset >/dev/null'); act(); took=time.time()-t0; time.sleep(settle); g=sh(f'dumpsys gfxinfo {P} framestats'); s=spent(c,cpu(p),p); b=row()
+    m=re.search(r'Total frames rendered: (\d+)',g); x=cut(g); x.update(frames=int(m[1]) if m else -1,at=[a,b],secs=round(took,1),rows=abs(b-a) if a and b else None,cpu={k:(round(v) if k!='top' else v) for k,v in s.items()}); return x
 def told(v,tag,r):
     for x in r: rec(v,tag+' . one',x)
     z=[x for x in r if x['rows']]
@@ -95,7 +85,7 @@ def tools():
     global SP
     z=sorted(glob.glob(os.environ.get('ANDROID_HOME','')+'/ndk/*/simpleperf/bin/android/x86_64/simpleperf'))
     if z: adb('push',z[-1],'/data/local/tmp/simpleperf'); sh('chmod 755 /data/local/tmp/simpleperf; setprop security.perf_harden 0'); SP=z[-1]
-    say('simpleperf',SP); layout()
+    say('simpleperf',SP)
 def compiled(): sh(f'am force-stop {P}'); say(sh(f'cmd package compile -m speed-profile -f {P}'),sh(f'dumpsys package {P} | grep -E "status=|compilation" | head -3'))
 def ready(v,first):
     adb('uninstall',P); say(v,adb('install',f'a/{v}.apk')); sh('logcat -c'); t=time.time(); dec26.WARM=False
@@ -114,19 +104,51 @@ def measure(v,n,last):
     hold(108,2); r=[once(lambda:hold(108 if i%2==0 else 103,5)) for i in range(8)]; told(v,'list',r); snap(f'sp-{v}{n}-list')
     r=[once(lambda:page('down' if i%2==0 else 'up',25)) for i in range(4)]; told(v,'page key, 25 presses',r)
     a=row(); page('down',1); time.sleep(1); rec(v,'one press of the page key, from and to',[a,row()]); page('up',1); time.sleep(1); rec(v,'and one up',row())
-    if last and not late(): profile(v,'list')
     if late(): return
     if panel():
         snap(f'sp-{v}{n}-over'); hold(108,2); r=[]
         for i in range(6): r.append(once(lambda:hold(108 if i%2==0 else 103,5)))
         told(v,'over the picture',r); snap(f'sp-{v}{n}-over2')
-        if last and not late(): profile(v,'over')
     store('live_keys','')
+# --- nothing lost: the cursor is where the presses took it, and every row on the screen is there
+def press(codes,gap=.07):
+    d=device(108); sh(''.join(ev(d,c,1)+'sleep 0.04; '+ev(d,c,0)+f'sleep {gap}; ' for c in codes)); time.sleep(1.5)
+def seen():
+    r=dump(); return [] if r is None else [int(x) for x in NAME.findall(' '.join(label(n) for n in r.iter('node') if NAME.match(label(n)) and 'Передача' not in label(n)))]
+def moving(tag,code,secs):
+    # pictures taken while the key is still held
+    import threading
+    t=threading.Thread(target=hold,args=(code,secs)); t.start(); time.sleep(1)
+    for i in range(3):
+        b=adb('exec-out','screencap -p',out=True); im=cv2.imdecode(np.frombuffer(b,np.uint8),1)
+        if im is not None: cv2.imwrite(f'out/m-{tag}-{i}.jpg',cv2.resize(im,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA),[1,82])
+    t.join(); time.sleep(1.5)
+def state(v,k,want=None):
+    a=row(); z=seen(); whole=len(z)>=7 and all(y-x==1 for x,y in zip(z,z[1:])); good=a is not None and (want is None or a==want) and whole
+    say('PASS' if good else 'FAIL',v,k,'row',a,'want',want,'rows on screen',z,'' if a else 'focus: '+focused()[:150]); print('PASS' if good else 'FAIL',v,k,a,want,z,file=OUTF,flush=True); shot(f'f-c-{v}-{re.sub("[^a-z0-9]+","-",k)}'); return a
+def walk_list(v,where):
+    import random
+    rnd=random.Random(7); hold(108,2.5); time.sleep(1.5); a=state(v,where+' start') or 0
+    for i in range(3):
+        c=[rnd.choice((108,108,103)) for _ in range(24)]+[103,108]*6; press(c,.03 if i==2 else .07); a=state(v,f'{where} quick presses {i}',a+c.count(108)-c.count(103)) or a
+    for i in range(3): hold(108,1.2); hold(103,.8)
+    time.sleep(1.5); state(v,where+' turned round')
+    moving(f'{v}-{where}-down',108,5); state(v,where+' after down'); moving(f'{v}-{where}-up',103,3); state(v,where+' after up')
+def check(v):
+    ready(v,False); still(False); store('cyclic_scroll',False); start(); walk_list(v,'list')
+    hold(103,9); time.sleep(1.5); say(v,'top, held up: focus',focused()[:120]); shot(f'f-c-{v}-top'); key(20,wait=1.5); state(v,'list from the top down',None)
+    store('cyclic_scroll',True); start(); key(20,wait=1); hold(103,2); time.sleep(1); say(v,'over the list',focused()[:120])
+    key(19,wait=3); a=state(v,'list circle to the last',20000)
+    if a==20000: key(20,wait=2); state(v,'list circle to the first',1); hold(103,1); key(19,wait=3); state(v,'list last again',20000)
+    moving(f'{v}-end-up',103,4); b=state(v,'list up from the end'); hold(108,7); time.sleep(1.5); state(v,'list held down stops at the end',20000)
+    if panel():
+        walk_list(v,'over'); hold(103,9); time.sleep(1.5); state(v,'over top, held up',1); key(19,wait=3); a=state(v,'over circle to the last'); moving(f'{v}-over-end-up',103,3); state(v,'over up from the end'); hold(108,6); time.sleep(1.5); state(v,'over held down stops at the end',a); key(20,wait=3); state(v,'over circle to the first',1)
+    c=sh('logcat -d -b crash'); say('CRASH' if P in c else 'no crash',v); P in c and open(f'out/crash-{v}.txt','w').write(c)
 def main(order):
-    os.path.exists('g/mapping.txt') and subprocess.run('xz -T0 -3 -c g/mapping.txt > out/mapping.xz',shell=True)
+    os.environ.get('TV')=='speed-2' and os.path.exists('g/mapping.txt') and subprocess.run('xz -T0 -3 -c g/mapping.txt > out/mapping.xz',shell=True)
     f='.github/tv/order.txt'; order=open(f).read().split() if os.path.exists(f) else order
     for v in {x for x in order if x.isdigit()}: subprocess.run(['gh','run','download',v,'-R',os.environ['GITHUB_REPOSITORY'],'-n','apk','-D','h'+v]); os.replace(f'h{v}/new.apk',f'a/{v}.apk')
     tools()
     for n,v in enumerate(order):
         if late(): say('out of time before',v); break
-        part(lambda:measure(v,n,v not in order[n+1:] and v!='old'))
+        part(lambda:check(v) if os.environ.get('TV')=='speed-4' else measure(v,n,False))
