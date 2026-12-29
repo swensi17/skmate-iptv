@@ -124,15 +124,17 @@ private fun <T> kinoStrip(
     key: (T) -> String,
     isFirst: Boolean = true,
     card: @Composable (T, Modifier) -> Unit,
-) = Column(Modifier.wholePart()) {
+) = Column {
+    // The heading and the cards are parts of their own: the cards stay in sight when only the heading is cut.
     Text(
-        name, Modifier.padding(start = edges.start, end = edges.end).height(HEADING_TALL.mpx), style = stageText(HEADING, BOLD),
+        name, Modifier.wholePart().padding(start = edges.start, end = edges.end).height(HEADING_TALL.mpx), style = stageText(HEADING, BOLD),
         color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
     )
     val density = LocalDensity.current
     val side = remember(edges, density) { with(density) { AlongRow(edges.start.toPx(), edges.end.toPx()) } }
     CompositionLocalProvider(LocalBringIntoViewSpec provides side) {
         LazyRow(
+            Modifier.wholePart(),
             state = place.strip(id),
             contentPadding = PaddingValues(start = edges.start, end = edges.end, top = UNDER_HEADING.mpx),
             horizontalArrangement = Arrangement.spacedBy(GAP.mpx),
@@ -184,6 +186,21 @@ private class AlongRow(private val before: Float, private val after: Float) : Br
 internal class RowOnTop(private val over: Float, private val pointer: Pointer) : BringIntoViewSpec {
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
         if (pointer.isOn) 0f else offset - over
+}
+
+/**
+ * The room under the last row: the list ends with a row on top, not with one cut and so not drawn. The last rows that
+ * fit together stand under [lead]; [rows] are the heights of those in sight, the last row of the list the last of them.
+ */
+internal fun footUnder(rows: List<Float>, gap: Float, lead: Float, window: Float, least: Float): Float {
+    val room = window - lead - least
+    var tall = 0f
+    for (row in rows.asReversed()) {
+        val more = if (tall > 0f) tall + gap + row else row
+        if (more > room) break
+        tall = more
+    }
+    return if (tall > 0f) window - lead - tall else least
 }
 
 /** A film: a poster, a still, or a large still with the name over it. */

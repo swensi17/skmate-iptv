@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -30,6 +31,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -287,13 +290,34 @@ private fun KinoHallRows(
     // The row of what is being watched comes in over the first one, out of sight.
     LaunchedEffect(going.isNotEmpty()) { if (going.isNotEmpty() && place.list.firstVisibleItemIndex <= 1) place.list.scrollToItem(0) }
     val pointer = remember { Pointer() }
-    val over = with(LocalDensity.current) { (RowHead + LIST_TOP.mpx).toPx() }
+    val density = LocalDensity.current
+    val over = with(density) { (RowHead + LIST_TOP.mpx).toPx() }
+    val foot by rememberFoot(place.list)
     CompositionLocalProvider(LocalBringIntoViewSpec provides remember(over, pointer) { RowOnTop(over, pointer) }) {
         ListColumn(
             Modifier.fillMaxSize().pointed(pointer), place.list,
-            contentPadding = PaddingValues(top = LIST_TOP.mpx, bottom = LIST_FOOT.mpx),
+            contentPadding = PaddingValues(top = LIST_TOP.mpx, bottom = with(density) { foot.toDp() }),
             verticalArrangement = Arrangement.spacedBy(ROWS_GAP.mpx), large = true,
         ) { kinoRows(going, rows, keys, edges) }
+    }
+}
+
+/** See [footUnder]; till the last row is in sight nobody sees the foot. */
+@Composable
+private fun rememberFoot(list: LazyListState): State<Float> {
+    val density = LocalDensity.current
+    val lead = with(density) { LIST_TOP.mpx.toPx() }
+    val least = with(density) { LIST_FOOT.mpx.toPx() }
+    return remember(list, lead, least) {
+        derivedStateOf {
+            val info = list.layoutInfo
+            val rows = info.visibleItemsInfo
+            if (rows.lastOrNull()?.index != info.totalItemsCount - 1) {
+                least
+            } else {
+                footUnder(rows.map { it.size.toFloat() }, info.mainAxisItemSpacing.toFloat(), lead, info.viewportSize.height.toFloat(), least)
+            }
+        }
     }
 }
 

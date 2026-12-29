@@ -171,7 +171,7 @@ private fun rememberGridSteps(
     val steps = with(density) {
         val lead = edges.calculateTopPadding().roundToPx()
         val gap = arrangement.spacing.roundToPx()
-        remember(lead, gap) { GridScroll(lead.toFloat(), gap.toFloat()) }
+        remember(state, lead, gap) { GridScroll(lead.toFloat(), gap.toFloat()) { state.unevenRows() } }
     }
     val free by remember(state, steps) {
         derivedStateOf {
@@ -188,12 +188,28 @@ private fun rememberGridSteps(
     return steps to padding
 }
 
+/** The rows in sight when one of them takes the whole width of a grid of several columns; else none. */
+private fun LazyGridState.unevenRows(): List<Strip> {
+    val info = layoutInfo
+    val items = info.visibleItemsInfo
+    if (info.maxSpan < 2 || items.none { it.size.width * 2 > info.viewportSize.width }) return emptyList()
+    return items.map {
+        val top = (it.offset.y - info.viewportStartOffset).toFloat()
+        Strip(top, top + it.size.height)
+    }.distinct()
+}
+
 /**
  * Scrolls a grid by whole rows. Its cards are half the screen high: moved only as far as the focused one needs, a row
  * was left cut by the top edge, and since a cut row is not drawn ([restWhole]) a big hole stood in its place. [lead]
- * is the padding over the first row, [gap] what stands between two.
+ * is the padding over the first row, [gap] what stands between two. [uneven]: the rows in sight where they are not all
+ * of one height, as a row of posters with its heading over the cards of the grid.
  */
-internal class GridScroll(private val lead: Float, private val gap: Float) : BringIntoViewSpec {
+internal class GridScroll(
+    private val lead: Float,
+    private val gap: Float,
+    private val uneven: () -> List<Strip> = { emptyList() },
+) : BringIntoViewSpec {
     /** How many whole rows of [size] the window holds. */
     private fun whole(size: Float, container: Float): Int =
         ((container - lead + gap + 1f) / (size + gap)).toInt().coerceAtLeast(1)
@@ -204,7 +220,23 @@ internal class GridScroll(private val lead: Float, private val gap: Float) : Bri
         return (container - lead + gap - whole(size, container) * (size + gap)).coerceAtLeast(0f)
     }
 
+    /**
+     * Steps of one height left a higher row cut by its heading, and the whole of it was not drawn. Here the list stops
+     * with the nearest row on top that leaves the row of the cursor whole.
+     */
+    private fun toRow(rows: List<Strip>, offset: Float, size: Float, container: Float): Float {
+        val own = rows.firstOrNull { it.top <= offset + 1f && it.bottom >= offset + size - 1f }
+            ?: Strip(offset, offset + size)
+        val top = rows.map { it.top }
+            .filter { it < own.top && lead + own.bottom - it <= container + 1f }
+            .plus(own.top)
+            .minBy { abs(it - lead) }
+        return top - lead
+    }
+
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+        val rows = uneven()
+        if (rows.isNotEmpty()) return toRow(rows, offset, size, containerSize).takeIf { abs(it) > 1f } ?: 0f
         val step = size + gap
         val rows = whole(size, containerSize)
         // With three rows or more one is kept ahead of the cursor: a held key outran the list at its edge.
