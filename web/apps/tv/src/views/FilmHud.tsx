@@ -81,7 +81,7 @@ export function FilmHud(p: {
           </span>
           <span class="tpk-side end" />
         </div>
-        <div class="tb-tiles film" role="toolbar">
+        <div class="tb-tiles vod-tiles" role="toolbar">
           {p.tiles.map((x) => (
             <button key={x.id} class={`tb-tile${x.active ? " active" : ""}`} data-focus={x.id} aria-pressed={x.active} onClick={x.run}>
               <span class="tb-disc">{x.icon === "audio" || x.icon === "subtitle" ? <TrackGlyph kind={x.icon} size={32} /> : <Icon name={x.icon} size={32} />}</span>
