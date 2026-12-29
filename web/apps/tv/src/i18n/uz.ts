@@ -1535,4 +1535,6 @@ export const uz: Record<keyof typeof en, string> = {
   plReasonMixed: "Kanal faqat http orqali ishlaydi. http://skmate.uz ni oching",
   surroundTitle: "5.1 ovoz kuchaytirgichga",
   surroundDesc: "Televizor ovoz sozlamalarida tanlanadi",
+  vodAbout: "Tavsif",
+  vodSpeed: "Tezlik",
 };

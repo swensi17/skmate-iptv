@@ -1545,4 +1545,6 @@ export const ja: Record<keyof typeof en, string> = {
   plReasonMixed: "ブラウザーがこのチャンネルをブロックしています。アドレスが安全ではありません (http)。SkMate IPTV アプリでは再生できます",
   surroundTitle: "アンプへの5.1音声",
   surroundDesc: "テレビの音声設定で選択します",
+  vodAbout: "あらすじ",
+  vodSpeed: "再生速度",
 };
