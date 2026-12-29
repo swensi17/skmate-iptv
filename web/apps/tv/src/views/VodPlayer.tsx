@@ -95,7 +95,9 @@ export function VodPlayer(p: Props) {
   const autoNext = p.settings.autoPlayNext && !!p.next && sleep !== "end";
   const last = useRef(p.startMs);
   const hide = useRef<ReturnType<typeof setTimeout>>();
-  const report = () => { const el = video.current; if (el && Number.isFinite(el.duration)) p.onProgress(el.currentTime * 1000, el.duration * 1000); };
+  /** The place the film is still to be taken to (ms): a player may tell the length only after it has begun, and takes no place before. */
+  const due = useRef(0);
+  const report = () => { const el = video.current; if (el && due.current === 0 && Number.isFinite(el.duration)) p.onProgress(el.currentTime * 1000, el.duration * 1000); };
 
   const pausedNow = useRef(paused);
   pausedNow.current = paused;
@@ -115,14 +117,22 @@ export function VodPlayer(p: Props) {
     setDialog(null);
     if (!card && state !== "failed") show(from ? `vod-${from}` : undefined);
   };
-  useEffect(() => { setDismissed(false); last.current = p.startMs; setPos(p.startMs); show("vod-play"); }, [p.url]);
+  useEffect(() => { setDismissed(false); last.current = p.startMs; due.current = 0; setPos(p.startMs); show("vod-play"); }, [p.url]);
 
   // Each time an engine has the picture (the first time, or after a restart) it goes to the place reached.
   useEffect(() => {
     const el = video.current;
     if (!el) return;
-    const onMeta = () => { if (last.current > 1000 && Number.isFinite(el.duration)) el.currentTime = last.current / 1000; };
+    const goThere = () => {
+      if (due.current === 0 || !Number.isFinite(el.duration)) return;
+      const to = due.current / 1000;
+      due.current = 0;
+      el.currentTime = to;
+    };
+    const onMeta = () => { due.current = last.current > 1000 ? last.current : 0; goThere(); };
     const onTime = () => {
+      goThere();
+      if (due.current > 0) return;
       if (el.currentTime > 0) last.current = el.currentTime * 1000;
       setPos(Math.floor(el.currentTime) * 1000); // by whole seconds, as it is shown: four draws a second were for nothing
       if (Number.isFinite(el.duration)) setDur(el.duration * 1000);
@@ -220,6 +230,7 @@ export function VodPlayer(p: Props) {
   const seek = (by: number) => {
     const el = video.current;
     if (!el || !Number.isFinite(el.duration)) return;
+    due.current = 0;
     el.currentTime = Math.max(0, Math.min(el.duration - 1, el.currentTime + by));
     setPos(el.currentTime * 1000);
   };

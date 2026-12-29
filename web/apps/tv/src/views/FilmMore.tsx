@@ -5,12 +5,25 @@ import { t } from "../i18n";
 import type { FactsSettings } from "../state/filmFacts";
 import { filmsOfActor, moreOf, type Found, type MoreRow } from "../state/filmMore";
 import type { VodKind, VodSource } from "../state/library";
+import { foundPoster } from "./FilmPicks";
+import { pressed } from "./pressed";
 import { Poster } from "./VodView";
 
 type Open = (item: Movie | Show, kind: VodKind) => void;
 
 /** One row of posters of a film's page: the remote goes along it, a finger slides it, a mouse has a key at each end. */
-export function FilmRow(p: { id: string; name: string; items: readonly Found[]; onOpen: Open }) {
+export function FilmRow(p: { id: string; name: string; items: readonly Found[]; onOpen: Open; /** Opened by a press: brought into view whole. */ show?: boolean }) {
+  const box = useRef<HTMLElement>(null);
+  // The posters of a row far below wait: asked for with the page, they went before the faces the viewer looks at.
+  const [near, setNear] = useState(!!p.show || typeof IntersectionObserver !== "function");
+  useEffect(() => {
+    const el = box.current;
+    if (near || !el) return;
+    const seen = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) setNear(true); }, { root: el.closest(".film-scroll"), rootMargin: "200px 0px" });
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, [near]);
+  useEffect(() => { if (p.show) box.current?.scrollIntoView({ block: "nearest" }); }, []);
   const strip = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState({ left: false, right: false });
   const look = () => {
@@ -22,22 +35,23 @@ export function FilmRow(p: { id: string; name: string; items: readonly Found[]; 
   useLayoutEffect(look, [p.items]);
   const onFocusIn = (e: FocusEvent) => {
     const el = strip.current, on = (e.target as HTMLElement).closest<HTMLElement>(".film-card");
-    if (!el || !on) return;
+    if (!el || !on || pressed()) return;
     const from = on.offsetLeft, to = from + on.offsetWidth;
     if (from < el.scrollLeft) el.scrollLeft = from;
     else if (to > el.scrollLeft + el.clientWidth) el.scrollLeft = to - el.clientWidth;
   };
   const turn = (by: number) => { const el = strip.current; if (el) el.scrollLeft += by * el.clientWidth; };
   return (
-    <section class="film-more">
+    <section class="film-more" ref={box}>
       <h3 class="film-h">{p.name}</h3>
       <div class="film-strip" ref={strip} onScroll={look} onFocusIn={onFocusIn}>
-        {p.items.map((f) => (
-          <button type="button" class="film-card" key={`${f.kind}${f.item.id}`} data-focus={`fm-${p.id}-${f.kind}-${f.item.id}`} onClick={() => p.onOpen(f.item, f.kind)}>
-            <Poster src={f.item.poster} name={f.item.name} />
+        {p.items.map((f) => {
+          const art = f.item.poster ?? foundPoster(f.item);
+          return (<button type="button" class="film-card" key={`${f.kind}${f.item.id}`} data-focus={`fm-${p.id}-${f.kind}-${f.item.id}`} onClick={() => p.onOpen(art && !f.item.poster ? { ...f.item, poster: art } : f.item, f.kind)}>
+            {near ? <Poster src={art} name={f.item.name} /> : <span class="poster-img" />}
             <span class="film-card-name">{f.item.name}</span>
-          </button>
-        ))}
+          </button>);
+        })}
       </div>
       {more.left ? <button type="button" class="vod-turn left" tabIndex={-1} aria-label={p.name} onClick={() => turn(-1)}><Icon name="chevron" size={28} /></button> : null}
       {more.right ? <button type="button" class="vod-turn right" tabIndex={-1} aria-label={p.name} onClick={() => turn(1)}><Icon name="chevron" size={28} /></button> : null}
@@ -57,7 +71,7 @@ export function ActorFilms(p: Of & { person: { id: number; name: string } }) {
   }, [p.person.id, p.item.id, p.source]);
   if (!got || got.of !== p.person.id) return <div class="film-none" role="status">{t("playlistLoading")}</div>;
   if (got.list.length === 0) return <div class="film-none" role="status">{t("filmActorNone", { name: p.person.name })}</div>;
-  return <FilmRow id="actor" key={p.person.id} name={p.person.name} items={got.list} onOpen={p.onOpen} />;
+  return <FilmRow id="actor" key={p.person.id} name={p.person.name} items={got.list} onOpen={p.onOpen} show />;
 }
 
 /** The other parts, films like it and the rest of its category. [tmdb]: undefined while it is not known which film it is. */

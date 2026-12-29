@@ -51,7 +51,7 @@ export function inLibrary(list: readonly Known[], index: TitleIndex, but?: Item)
       })[0];
       if (hit) break;
     }
-    if (!hit || hit === but || out.indexOf(hit) >= 0) continue;
+    if (!hit || hit === but || out.some((x) => x.id === (hit as Item).id)) continue;
     const art = hit.poster ? undefined : knownPoster(k);
     out.push(art ? { ...hit, poster: art } : hit);
     if (out.length === MOST) break;
