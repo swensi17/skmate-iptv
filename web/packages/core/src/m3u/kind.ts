@@ -1,3 +1,4 @@
+import { numberedGroups } from "../vod";
 import type { Channel } from "./parse";
 
 /**
@@ -32,10 +33,12 @@ function guess(c: Channel): "movie" | "series" | undefined {
 /** [entries] sorted by [kind]; the very same list and entries where nothing changes. */
 export function asKind(entries: readonly Channel[], kind: PlaylistKind | ((c: Channel) => PlaylistKind)): Channel[] {
   let out: Channel[] | null = null;
+  // "Том и Джерри" with 163 films called "1" to "163": one series. Streams stay channels unless the viewer said "films".
+  const numbered = numberedGroups(entries);
   for (let i = 0; i < entries.length; i++) {
     const c = entries[i] as Channel;
     const k = typeof kind === "string" ? kind : kind(c);
-    const media = k === "live" ? undefined : k === "movies" ? (c.media === "series" || EPISODE.test(c.name) ? "series" : "movie") : guess(c);
+    const media = k === "live" ? undefined : k === "movies" ? (c.media === "series" || EPISODE.test(c.name) || numbered.has(c.group) ? "series" : "movie") : numbered.has(c.group) && c.media === "movie" ? "series" : guess(c);
     if (media === c.media) { if (out) out.push(c); continue; }
     out ??= entries.slice(0, i);
     const next: Channel = { ...c };

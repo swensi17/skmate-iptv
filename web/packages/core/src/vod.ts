@@ -60,17 +60,40 @@ const RU_AFTER = /(\d{1,4})\s*(?:-?й\s*)?сезон[.,:\-_ ]*(\d{1,4})\s*(?:-?�
 const RU_BEFORE = /сезон\s*(\d{1,4})[.,:\-_ ]*сери[яи]\s*(\d{1,4})/i;
 const trimMarks = (s: string): string => s.replace(/^[ \-._:]+|[ \-._:]+$/g, "");
 
-/** "Stranger Things S01E05 - The Flea…" → show, season 1, episode 5, its title; no marker → season 1, episode 0. */
-export function parseEpisodeName(name: string): { show: string; season: number; episode: number; title: string | null } {
+/**
+ * "Stranger Things S01E05 - The Flea…" → show, season 1, episode 5, its title; no marker → season 1, episode 0.
+ * [group]: whose episode "1 сезон 2 серия" is when the name itself does not say.
+ */
+export function parseEpisodeName(name: string, group = ""): { show: string; season: number; episode: number; title: string | null } {
   for (const re of [SXXEYY, WORDS, NXN, RU_AFTER, RU_BEFORE]) {
     const m = re.exec(name);
     if (!m) continue;
-    const show = trimMarks(name.slice(0, m.index));
+    const show = trimMarks(name.slice(0, m.index)) || trimMarks(group);
     if (show === "") continue;
     const title = trimMarks(name.slice(m.index + m[0].length));
     return { show, season: Number(m[1]), episode: Number(m[2]), title: title || null };
   }
   return { show: trimMarks(name), season: 1, episode: 0, title: null };
+}
+
+const NUMBER = /^\d{1,4}$/;
+/**
+ * The groups that are one series written as "1", "2", "3" and so on: nothing but different numbers in them, three at
+ * least. A film called "1917" or a series called "24" stands among other names and stays what it is.
+ */
+export function numberedGroups(entries: readonly Channel[]): Set<string> {
+  const names = new Map<string, Set<string> | null>();
+  for (const c of entries) {
+    if (!c.group) continue;
+    const seen = names.get(c.group);
+    if (seen === null) continue;
+    const name = c.name.trim();
+    if (!NUMBER.test(name) || seen?.has(name)) names.set(c.group, null);
+    else if (seen) seen.add(name); else names.set(c.group, new Set([name]));
+  }
+  const out = new Set<string>();
+  names.forEach((seen, group) => { if (seen && seen.size >= 3) out.add(group); });
+  return out;
 }
 
 /** An episode the provider numbered 0 takes its place in its season (Android's numberBlankEpisodes). */
@@ -91,18 +114,23 @@ export function inWatchingOrder<T extends { season: number; episode: number }>(e
 export const seasonsOf = (episodes: readonly { season: number }[]): number[] =>
   [...new Set(episodes.map((e) => e.season))].sort((a, b) => rank(a) - rank(b));
 
+/** One episode under two addresses, as playlists list a spare copy: the player steps over it, the list shows both. */
+type Numbered = { season: number; episode: number; title?: string };
+const sameEpisode = (a: Numbered, b: Numbered): boolean => a.episode > 0 && a.season === b.season && a.episode === b.episode && (a.title ?? "") === (b.title ?? "");
+
 /** The episode after [current] in watching order, or null after the last. */
 export function nextEpisode<T extends { id: string; season: number; episode: number }>(episodes: readonly T[], current: string): T | null {
   const order = inWatchingOrder(episodes);
   const i = order.findIndex((e) => e.id === current);
-  return i >= 0 ? order[i + 1] ?? null : null;
+  return i < 0 ? null : order.slice(i + 1).find((e) => !sameEpisode(e, order[i] as T)) ?? null;
 }
 
 /** The episode before [current] in watching order, or null before the first (Media Previous on a series). */
 export function previousEpisode<T extends { id: string; season: number; episode: number }>(episodes: readonly T[], current: string): T | null {
   const order = inWatchingOrder(episodes);
-  const i = order.findIndex((e) => e.id === current);
-  return i > 0 ? order[i - 1] ?? null : null;
+  const at = order.find((e) => e.id === current);
+  const before = at && order.slice(0, order.indexOf(at)).filter((e) => !sameEpisode(e, at)).pop();
+  return before ? order.find((e) => sameEpisode(e, before)) ?? null : null;
 }
 
 // --- An M3U's films and series ---
@@ -123,11 +151,12 @@ export function m3uLibrary(entries: readonly Channel[]): Library {
   const movies: Movie[] = [];
   const shows = new Map<string, Show>();
   const episodes = new Map<string, Episode[]>();
+  const numbered = numberedGroups(entries.filter((c) => c.media === "series"));
   for (const c of entries) {
     if (c.media === "movie") {
       movies.push({ id: c.id, name: c.name, category: c.group, url: c.url, ...(c.logo ? { poster: c.logo } : {}), ...(c.headers ? { headers: c.headers } : {}) });
     } else if (c.media === "series") {
-      const e = parseEpisodeName(c.name);
+      const e = numbered.has(c.group) ? { show: c.group.trim(), season: 1, episode: Number(c.name), title: null } : parseEpisodeName(c.name, c.group);
       const key = e.show.toLowerCase();
       if (!shows.has(key)) shows.set(key, { id: key, name: e.show, category: c.group, ...(c.logo ? { poster: c.logo } : {}) });
       const list = episodes.get(key) ?? [];

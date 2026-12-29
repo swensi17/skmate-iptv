@@ -16,9 +16,10 @@
       })();
       (function () {
         try {
-          var w = window, vp = document.getElementById("vp"), m = /[?&]layout=(tv|compact)(&|$)/.exec(w.location.search), c;
+          var w = window, vp = document.getElementById("vp"), m = /[?&]layout=(tv|compact)(&|$)/.exec(w.location.search), c,
+            tv = /\b(TV|BRAVIA|AFT[A-Z]+|CrKey|Shield)\b|SmartTV|GoogleTV|MiTV|MiBOX|web0s|webos|tizen|NETTV|SmartTvA|WhaleTV|TitanOS|HbbTV|VIDAA/i;
           if (m) c = m[1] === "compact";
-          else if (/web0s|webos|tizen/i.test(navigator.userAgent)) c = false;
+          else if (tv.test(navigator.userAgent)) c = false;
           else c = !!w.Capacitor || !!(w.matchMedia && w.matchMedia("(pointer: coarse)").matches);
           // Media Station X's WebView is small (960x540) but it is a television: never the compact layout there. A phone's
           // own browser that once opened that address is not one (packages/ui/src/msx.ts, the same rules).
@@ -26,7 +27,7 @@
           try { framed = w.top !== w.self; } catch (e) {}
           try { kept = w.localStorage.getItem("skmate.msx") === "1"; } catch (e) {}
           var phone = !framed && touches > 0 && !!(w.matchMedia && w.matchMedia("(pointer: coarse)").matches)
-            && !/\b(TV|BRAVIA|AFT[A-Z]+|CrKey|Shield)\b|SmartTV|GoogleTV|MiTV|MiBOX|web0s|webos|tizen/i.test(ua)
+            && !tv.test(ua)
             && (/iPhone|iPod|iPad/.test(ua) || (/Macintosh/.test(ua) && touches > 1)
               || (/Android/.test(ua) && /Mobile/.test(ua) && !!s && Math.min(s.width, s.height) > 0 && Math.min(s.width, s.height) < 600));
           var view = /; wv\)/.test(ua) || (/iPhone|iPod|iPad/.test(ua) && !/Safari\//.test(ua));
@@ -36,7 +37,7 @@
           if (c) vp.setAttribute("content", "width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content");
           // An Android WebView (Media Station X) lays the page out 1920 wide but does not zoom it out: the picture comes
           // twice too large and cut. There the page takes the real width and the stage is fitted to it (fitStage).
-          else if (msx || /; wv\)/.test(ua))
+          else if (msx || /; wv\)/.test(ua) || /Android/.test(ua))
             vp.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no");
         } catch (e) {}
       })();

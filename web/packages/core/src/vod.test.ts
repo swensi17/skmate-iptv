@@ -141,4 +141,12 @@ describe("previousEpisode", () => {
     expect(previousEpisode(eps, "a")).toBeNull();
     expect(previousEpisode(eps, "zzz")).toBeNull();
   });
+  it("steps over a spare copy of the same episode", () => {
+    const eps = [["a", 1], ["a2", 1], ["b", 2], ["b2", 2], ["c", 3]].map(([id, episode]) => ({ id: id as string, season: 1, episode: episode as number, title: "" }));
+    expect(nextEpisode(eps, "a")?.id).toBe("b");
+    expect(nextEpisode(eps, "b2")?.id).toBe("c");
+    expect(previousEpisode(eps, "c")?.id).toBe("b");
+    expect(previousEpisode(eps, "b2")?.id).toBe("a");
+    expect(previousEpisode(eps, "a2")).toBeNull();
+  });
 });

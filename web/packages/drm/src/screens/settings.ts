@@ -36,6 +36,7 @@ export function settingsPage(ctx: Ctx): Page {
       { name: w.setProgramme, icon: "guide", value: yes(s.programme), turn: () => put({ programme: !s.programme }) },
       { name: w.secControl, head: true },
       { name: w.setArrows, icon: "swap", value: s.arrows === "go" ? w.arrowsGo : w.arrowsPage, turn: () => put({ arrows: s.arrows === "go" ? "page" : "go" }) },
+      { name: w.setOk, icon: "tv", value: s.stay ? w.okStay : w.okOpen, turn: () => put({ stay: !s.stay }) },
       { name: w.setInfo, icon: "clock", value: `${s.info} ${w.sec}`, turn: (d) => put({ info: turned(INFO_SECONDS, s.info, d) }) },
       { name: w.setKeys, icon: "settings", value: `OK · ${actionWord(ctx, actionOf(s.keys, "ok"))}`, run: () => ctx.open(keysPage(ctx)) },
       { name: "SkMate", head: true },

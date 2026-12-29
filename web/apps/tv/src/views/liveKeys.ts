@@ -78,3 +78,10 @@ export function liveJobRepeats(job: LiveJob): boolean {
 export const BACK_TWICE_MS = 2500;
 export const backLeaves = (map: Record<string, string> | undefined, last: number, now: number): boolean =>
   liveKeyJob(map, "back") === "leave" || now - last < BACK_TWICE_MS;
+
+/**
+ * Whether Back on the channel list over the picture leaves the picture too: the list was opened by Back itself. Not when
+ * other channels were put on from the list meanwhile: then Back brings the first one again, as from a list opened with OK (#5975).
+ */
+export const listBackLeaves = (byBack: boolean, openedByBack: boolean, start: string | null, playing: string): boolean =>
+  byBack && openedByBack && (start === null || start === playing);

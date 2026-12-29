@@ -1,15 +1,18 @@
 import { leaveSecure } from "../platform/msxPlain";
 import { note } from "./journal";
+import { isUnder, lies, under } from "./underPicture";
 import { cameThrough, canTake, give, lostOnTheWay, runs, take, want } from "./handOver";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { OLD_TV, offlineNow } from "../platform/oldTv";
 import { detectPlatform, LEAVING } from "../platform";
 import { BROKE_TRIES, brokeWait, PausePlace, PictureWatch, QUICK_REVIVES, REVIVES, reviveWait, stallWait, STEADY_MS, WATCH_MS } from "./stall";
 import { watchAway, watchWake } from "./wake";
+import { channelKey } from "./favorites";
+import { onSoundSetting, soundWanted } from "./soundSetting";
 import { repaintOpening } from "../platform/repaint";
 import type { Channel } from "@skmate/core";
 import {
-  agentOf, audioToSelect, classifyFailure, defaultEngines, engineMemory, itemPrefs, PlayerLadder, probeFailure, secureTwin, TWIN_TIMEOUT_MS, subtitleAction, SUBTITLES_OFF,
+  agentOf, fetchRenditions, namedBy, SoundChoice, classifyFailure, defaultEngines, engineMemory, itemPrefs, PlayerLadder, probeFailure, secureTwin, TWIN_TIMEOUT_MS, subtitleAction, SUBTITLES_OFF,
   type EngineFacts, type EnginePreference, type FailureReason, type PlayerEngine, type TrackOption, type TrackSource,
   probeStream, streamWarmer, BUSY_RX, LIMIT_RX, falseStart, heldFor, putLast,
   pictureMoved,
@@ -82,6 +85,8 @@ export interface PlaybackOptions {
    * engines did not say. Only the screens that show a reason ask (the player, a film); a preview or a tile does not.
    */
   explain?: boolean;
+  /** A film: sound tracks the TV lists without a name are named by the film's own HLS playlist, asked once. */
+  nameTracks?: boolean;
   /**
    * A live channel: after the TV wakes from a sleep (switched off with the remote, the app kept frozen) it is tuned
    * again at the broadcast's edge instead of running on from what was buffered at switch-off. Absent for a recording
@@ -136,7 +141,7 @@ export function releaseVideo(el: HTMLVideoElement): void {
 }
 
 const sameTracks = (a: readonly TrackOption[], b: readonly TrackOption[]) =>
-  a.length === b.length && a.every((x, i) => { const y = b[i] as TrackOption; return x.id === y.id && x.selected === y.selected && x.label === y.label && x.lang === y.lang; });
+  a.length === b.length && a.every((x, i) => { const y = b[i] as TrackOption; return x.id === y.id && x.codec === y.codec && x.selected === y.selected && x.label === y.label && x.lang === y.lang; });
 
 /** The playlist's headers, with [agent] as the User-Agent where they name none. */
 export function withAgent(headers: Record<string, string> | undefined, agent: string | undefined): Record<string, string> | undefined {
@@ -215,6 +220,11 @@ export function usePlayback(
   heightRef.current = o.maxHeight;
   const keyRef = useRef(o.trackKey);
   keyRef.current = o.trackKey;
+  // The preview and a tile name no key, but the sound picked for the channel is heard in them too: the same one as over the whole screen.
+  const soundKey = useRef("");
+  soundKey.current = o.trackKey ?? channelKey(channel);
+  /** What chooses the sound of the stream that plays. */
+  const sound = useRef<SoundChoice | null>(null);
 
   /** The screen itself goes, not only this stream. Set before the stream's own clean-up below: it is told by it. */
   const gone = useRef(false);
@@ -222,6 +232,8 @@ export function usePlayback(
   gives.current = o.gives === true;
   /** An element that came over from another screen: the page's own tree does not know it, so it is taken off by hand. */
   const came = useRef<HTMLVideoElement | null>(null);
+  /** The page's own element, whose place it has. */
+  const home = useRef<HTMLVideoElement | null>(null);
   useEffect(() => { gone.current = false; return () => { gone.current = true; }; }, []);
 
   // Before the page is drawn, not after: the screens change, and between two draws the picture lay nowhere (#5696).
@@ -231,7 +243,14 @@ export function usePlayback(
     if (!own || away) return;
     const over = o.takes ? take(channel.url, own, (id) => id !== "avplay" || !o.silent) : null;
     if (over) video.current = came.current = over.el;
-    const el = over ? over.el : own;
+    if (!came.current || over) home.current = own;
+    // A TV that loses the picture when its element moves: it stands in one place under the page (state/underPicture.ts).
+    if (!over && (o.gives || o.takes) && isUnder() && !lies(own) && home.current) {
+      const was = came.current;
+      video.current = came.current = under(home.current);
+      was?.parentNode?.removeChild(was);
+    }
+    const el = video.current as HTMLVideoElement;
     /** On the https site a plain http stream is only allowed by its https twin; null everywhere else. */
     const twin = secureTwin(source0.url);
     const log = (line: string) => { if (o.log) console.info(`[player] ${line}`); };
@@ -448,21 +467,29 @@ export function usePlayback(
     el.addEventListener("ended", onEnded);
     el.addEventListener("error", onError);
 
-    // The tracks of the engine that plays; a remembered language is applied once per half (TrackMemory).
+    // The sound: the engine asks for it while it opens, so the wrong language is not heard first; the list is looked at
+    // again once it plays, for a TV that names its tracks late or did not take the first word.
+    const choice = () => { sound.current = new SoundChoice(itemPrefs.get(soundKey.current), soundWanted()); };
+    choice();
+    const nextSound = (list: TrackOption[], anew = false): TrackOption | null => {
+      const pick = alive ? sound.current?.next(list, anew) ?? null : null;
+      if (pick) log(`audio: '${pick.lang || pick.label}' → track ${pick.id}`);
+      return pick;
+    };
+    // The tracks of the engine that plays; the remembered subtitles are applied once (TrackMemory).
     let unwatch: (() => void) | null = null;
-    const recall = { audioDone: false, subDone: false };
+    const recall = { subDone: false };
+    let names: readonly TrackOption[] = [];
     const attach = (src: TrackSource) => {
       trackSource.current = src;
       const prefs = keyRef.current ? itemPrefs.get(keyRef.current) : null;
       const read = () => {
         if (!alive) return;
-        const audio = src.audio();
+        let audio = namedBy(src.audio(), names);
+        const pick = nextSound(audio);
+        // The switch may tell of itself at once, and this runs inside of itself: the list is read after it.
+        if (pick) { src.selectAudio(pick.id); audio = namedBy(src.audio(), names); }
         const subs = src.subtitles();
-        if (!recall.audioDone && audio.length > 0) {
-          recall.audioDone = true;
-          const pick = audioToSelect(audio, prefs?.audio, prefs?.audioName);
-          if (pick) { log(`audio: remembered '${prefs?.audio ?? prefs?.audioName}' → track ${pick.id}`); src.selectAudio(pick.id); }
-        }
         if (!recall.subDone && subs.length > 0) {
           recall.subDone = true;
           const act = subtitleAction(subs, prefs?.sub);
@@ -471,11 +498,26 @@ export function usePlayback(
         }
         setTracks((cur) => (sameTracks(cur.audio, audio) && sameTracks(cur.subs, subs) ? cur : { audio, subs }));
       };
-      unwatch = src.watch(read);
+      const stopWatching = src.watch(read), stopSetting = onSoundSetting(() => { choice(); read(); });
+      unwatch = () => { stopWatching(); stopSetting(); };
       read();
+      if (o.nameTracks && playingEngine.current?.id === "native") {
+        let looked = false;
+        const look = () => {
+          const audio = src.audio();
+          if (!alive || looked || audio.length < 2) return;
+          looked = true;
+          if (audio.some((x) => x.label || x.lang)) return;
+          fetchRenditions(source.url, headers).then((found) => { if (alive && found.audio.length === audio.length) { names = found.audio; read(); } }).catch(() => undefined);
+        };
+        // The TV's own service may name them a moment later: the playlist is asked only if it did not.
+        const later = setTimeout(look, 2_500);
+        const stop = unwatch;
+        unwatch = () => { clearTimeout(later); stop(); };
+      }
     };
 
-    const source = { url: twin ?? source0.url, ...(headers ? { headers } : {}), ...(o.live === false ? { fromStart: true } : {}) };
+    const source = { url: twin ?? source0.url, ...(headers ? { headers } : {}), ...(o.live === false ? { fromStart: true } : {}), sound: nextSound };
     const sinceLast = Date.now() - lastTuneAt;
     if (!over) lastTuneAt = Date.now(); // nothing is opened: the next channel need not wait for it
     const settle = zapSettle(sinceLast, detectPlatform() === "tizen");
@@ -546,9 +588,9 @@ export function usePlayback(
         const due = Date.now() + ARRIVED_MS;
         arrival = setTimeout(() => {
           if (!alive || held.current) return;
-          if (el.currentTime !== from) { cameThrough(); return; }
+          if (el.currentTime !== from) { cameThrough(o.small === true); return; }
           if (Date.now() - due > ARRIVED_LATE_MS) { look(); return; }
-          lostOnTheWay(source0.url, over.engine.id);
+          lostOnTheWay(source0.url, over.engine.id, o.small === true);
           setAttempt((n) => n + 1);
         }, ARRIVED_MS);
       };
@@ -626,8 +668,10 @@ export function usePlayback(
 
   // A pick in the dialog: applied now, and remembered for this item by its language (Android rememberAudioLang).
   const selectAudio = useCallback((t: TrackOption) => {
+    sound.current?.byHand();
     trackSource.current?.selectAudio(t.id);
-    if (keyRef.current) itemPrefs.rememberAudio(keyRef.current, t.lang, t.label);
+    const all = trackSource.current?.audio() ?? [], at = all.findIndex((x) => x.id === t.id);
+    itemPrefs.rememberAudio(soundKey.current, t.lang, t.label, ...(at >= 0 ? [at, all.length] as const : []));
   }, []);
   const selectSubtitle = useCallback((t: TrackOption | null) => {
     trackSource.current?.selectSubtitle(t ? t.id : null);

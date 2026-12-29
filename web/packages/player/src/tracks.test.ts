@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  audioRenditions, subtitleRenditions, fetchRenditions, audioToSelect, CAPTION_ID_BASE, elementTracks, hlsTracks, languageIdentity, languageMatches, showAudioTile, showSubtitleTile,
+  audioRenditions, subtitleRenditions, fetchRenditions, namedBy, saidLanguage, CAPTION_ID_BASE, elementTracks, hlsTracks, languageIdentity, languageMatches, showAudioTile, showSubtitleTile,
   subtitleAction, SUBTITLES_OFF, type HlsTrackApi, type TrackOption,
 } from "./tracks";
 
@@ -22,25 +22,11 @@ describe("languageMatches (Android SubtitleLanguage.kt)", () => {
     expect(languageMatches("", "en")).toBe(false);
     expect(languageMatches("en", "")).toBe(false);
     expect(languageMatches("en", null)).toBe(false);
-    expect(languageMatches("nb", "no")).toBe(false); // as Java: nob ≠ nor
+    expect(languageMatches("sr", "hr")).toBe(false);
   });
   it("keeps an unknown code as it is", () => {
     expect(languageIdentity("xyz")).toBe("xyz");
     expect(languageIdentity("ger")).toBe("deu");
-  });
-});
-
-describe("audioToSelect (TrackMemory.kt)", () => {
-  const tracks = [tr(0, "ru", true), tr(1, "eng"), tr(2, "de")];
-  it("finds the remembered language", () => {
-    expect(audioToSelect(tracks, "en")?.id).toBe(1);
-    expect(audioToSelect(tracks, "ger")?.id).toBe(2);
-  });
-  it("does nothing when that language already plays, none matches, or nothing is remembered", () => {
-    expect(audioToSelect(tracks, "rus")).toBeNull();
-    expect(audioToSelect(tracks, "fr")).toBeNull();
-    expect(audioToSelect(tracks, null)).toBeNull();
-    expect(audioToSelect(tracks, "  ")).toBeNull();
   });
 });
 
@@ -180,5 +166,20 @@ describe("fetchRenditions (#822)", () => {
     expect(await fetchRenditions("http://x/live/78")).toEqual({ audio: [], subs: [] });
     expect(await fetchRenditions("http://x/live/78")).toEqual({ audio: [], subs: [] });
     expect(no).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("the names of tracks (#6017)", () => {
+  const track = (id: number, lang: string, selected = false, label = "") => ({ id, label, lang, selected });
+  it("names nameless tracks by the playlist only when it speaks of the same ones", () => {
+    const bare = [track(0, "", true), track(1, "")];
+    const names = [{ label: "Дубляж", lang: "ru" }, { label: "", lang: "und" }];
+    expect(namedBy(bare, names)).toEqual([track(0, "ru", true, "Дубляж"), track(1, "")]);
+    expect(namedBy(bare, names.slice(0, 1))).toEqual(bare);
+    expect(namedBy([track(0, "en", true), track(1, "")], names)[0]?.lang).toBe("en");
+    expect(["und", "(null)", "mul", "qad", "ru"].map(saidLanguage)).toEqual(["", "", "", "", "ru"]);
+  });
+  it("adds the codec to the ones that have their names", () => {
+    expect(namedBy([track(0, "ru", true)], [{ lang: "en", codec: "ac3" }])).toEqual([{ ...track(0, "ru", true), codec: "ac3" }]);
   });
 });

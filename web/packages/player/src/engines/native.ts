@@ -27,10 +27,17 @@ export class NativeEngine implements PlayerEngine {
       const off = () => {
         video.removeEventListener("playing", onPlaying);
         video.removeEventListener("error", onError);
+        unwatch();
         // Left before its metadata came: the next channel, on the same element, must not be sent to the start of its window.
         if (toStart) video.removeEventListener("loadedmetadata", toStart);
         if (this.off === off) this.off = null;
       };
+      // The TV lists the sounds before the picture stands: the right one is on from the first word.
+      const own = source.sound ? this.tracks() : null;
+      const listed = () => { const sound = source.sound?.(own?.audio() ?? []); if (own && sound) own.selectAudio(sound.id); };
+      const stopListening = own?.watch(listed);
+      if (own) video.addEventListener("loadedmetadata", listed);
+      const unwatch = () => { stopListening?.(); video.removeEventListener("loadedmetadata", listed); };
       const onPlaying = () => { off(); this.inside?.playing(); resolve(); };
       // An old TV engine reports the emptied element of the channel left a moment ago as an error after the new address
       // is set; by then the element has no error of its own, and that one is not this stream's failure.

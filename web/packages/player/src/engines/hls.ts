@@ -4,6 +4,7 @@ import { PlayFailure, type PlayerEngine, type Source } from "../engine";
 import { isDenyClip } from "../diagnose";
 import { codecName, type EngineFacts } from "../facts";
 import { hlsTracks, type HlsTrackApi, type TrackSource } from "../tracks";
+import { leastBuffer, mostAhead } from "../least";
 import { lineFor, warmer, warmLoader } from "../warm";
 
 /** How many times the whole decoder is rebuilt, and how many times one decoder tries to heal itself. */
@@ -167,8 +168,8 @@ export class HlsJsEngine implements PlayerEngine {
       const reject = (f: PlayFailure) => { if (plays) { if (!this.stopped) this.onBroken?.(f.message); } else refuse(f); };
       const hls: Hls = new HlsLib({
         debug: debugOn(),
-        ...(this.options.bufferSeconds ? { maxBufferLength: this.options.bufferSeconds, maxMaxBufferLength: this.options.bufferSeconds * 2 } : {}),
-        ...(this.options.liveBehindSeconds ? { liveSyncDuration: this.options.liveBehindSeconds, backBufferLength: TIMESHIFT_BACK_BUFFER_S } : { backBufferLength: LIVE_BACK_BUFFER_S }),
+        ...(this.options.bufferSeconds ? { maxBufferLength: this.options.bufferSeconds, maxMaxBufferLength: mostAhead(this.options.bufferSeconds) } : {}),
+        ...(this.options.liveBehindSeconds ? { liveSyncDuration: this.options.liveBehindSeconds, backBufferLength: TIMESHIFT_BACK_BUFFER_S } : { backBufferLength: LIVE_BACK_BUFFER_S, ...(leastBuffer(this.options.bufferSeconds) ? { liveSyncDurationCount: 1 } : {}) }),
         // Known already: the first fragment is not spent on measuring it either (hls.js loads one of the lowest level,
         // throws it away and only then asks for the picture it will show).
         ...(bandwidth > 0 ? { abrEwmaDefaultEstimate: bandwidth, testBandwidth: false } : {}),
@@ -257,6 +258,12 @@ export class HlsJsEngine implements PlayerEngine {
         if (cap) hls.autoLevelCapping = capLevelFor(data.levels.map((l) => l.height), cap);
         playWithSound(video);
       });
+      // Said while hls.js is still choosing: only this track's playlist and pieces are asked for, not the default's first.
+      hls.on(HlsLib.Events.AUDIO_TRACKS_UPDATED, () => {
+        const own = plays ? null : this.tracks();
+        const sound = own && source.sound?.(own.audio(), true);
+        if (own && sound) own.selectAudio(sound.id);
+      });
       hls.loadSource(source.url);
       hls.attachMedia(video);
     });
@@ -267,7 +274,7 @@ export class HlsJsEngine implements PlayerEngine {
     const c = this.hls?.config;
     if (!c || !seconds) return;
     c.maxBufferLength = seconds;
-    c.maxMaxBufferLength = seconds * 2;
+    c.maxMaxBufferLength = mostAhead(seconds);
   }
 
   limitHeight(lines: number | undefined): void {

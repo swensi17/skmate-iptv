@@ -17,12 +17,13 @@ import { festiveSeason } from "./Festive";
 import { t, type Key } from "../i18n";
 import { LANGUAGES } from "../i18n/languages";
 import { SearchIndex, type Channel } from "@skmate/core";
-import { itemPrefs } from "@skmate/player";
+import { itemPrefs, SOUND_OF_APP, SOUND_OF_STREAM } from "@skmate/player";
+import { languageChoices } from "../i18n/trackLanguages";
 import { historyKey } from "../state/history";
 import { FOCUS_PRESETS } from "../state/look";
 import { hasHomeRow, homeRowAnswer } from "../state/homeRow";
 import type { PlaylistEntry } from "../state/playlists";
-import { ACCENTS, accentColor, bufferFor, CHANNEL_ROWS, clampZoom, type ChannelRows, type ChannelView, type Settings, TONES } from "../state/settings";
+import { ACCENTS, accentColor, bufferFor, CHANNEL_ROWS, clampZoom, type ChannelRows, type ChannelView, type Settings, TONES, type UpdateCheck, updateCheckOf, withUpdateCheck } from "../state/settings";
 import { BigStepper, ChoiceList, onOffText, SIcon, pl, SwitchList, tf, useSheet, useSheetBack, type Choice } from "./SettingsKit";
 import { Presence } from "@skmate/ui";
 import { TextEntry } from "./TextEntry";
@@ -110,7 +111,7 @@ const OFFSETS: number[] = Array.from({ length: (840 + 720) / 15 + 1 }, (_, i) =>
 
 const leadLabel = (n: number) => (n === 0 ? t("sa_settings_reminder_at_start") : tf("sa_content_remind_before", tf("sa_player_duration_minutes", n)));
 const latencyLabel = (l: string, custom: number) =>
-  l === "low" ? t("sa_settings_live_latency_low") : l === "stable" ? t("sa_settings_live_latency_stable") : l === "custom" ? secs(custom) : t("sa_settings_live_latency_balanced");
+  l === "none" ? t("noBuffer") : l === "low" ? t("sa_settings_live_latency_low") : l === "stable" ? t("sa_settings_live_latency_stable") : l === "custom" ? secs(custom) : t("sa_settings_live_latency_balanced");
 const vodBufferLabel = (n: number) => (n === 0 ? t("sa_settings_vod_network_auto") : n % 60 === 0 ? tf("sa_player_duration_minutes", n / 60) : secs(n));
 const timeoutLabel = (n: number) => (n === 0 ? t("sa_common_never") : secs(n));
 
@@ -135,7 +136,8 @@ const STARTUPS: Array<{ v: Settings["startup"]; k: Key }> = [
   { v: "home", k: "sa_settings_startup_home" }, { v: "last", k: "sa_settings_startup_last_channel" },
   { v: "favorites", k: "sa_settings_startup_favorites" }, { v: "channel", k: "sa_settings_startup_specific_channel" },
 ];
-const EVERY: Array<{ v: Settings["updateEvery"]; k: Key }> = [
+const EVERY: Array<{ v: UpdateCheck; k: Key }> = [
+  { v: "never", k: "sa_common_never" },
   { v: "start", k: "sa_update_every_start" }, { v: "6h", k: "sa_update_every_6h" }, { v: "day", k: "sa_update_every_day" },
 ];
 
@@ -448,7 +450,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   const setLatency = (v: Settings["liveLatency"], custom = s.liveCustomSec) => set({ liveLatency: v, liveCustomSec: custom, buffer: bufferFor(v, custom) });
   const latencyOptions = (follow: boolean): Array<Choice<string | undefined>> => [
     ...(follow ? [{ value: undefined, label: t("sa_settings_live_preroll_follow") }] : []),
-    { value: "low", label: t("sa_settings_live_latency_low") }, { value: "balanced", label: t("sa_settings_live_latency_balanced"), recommended: true },
+    { value: "none", label: t("noBuffer") }, { value: "low", label: t("sa_settings_live_latency_low") }, { value: "balanced", label: t("sa_settings_live_latency_balanced"), recommended: true },
     { value: "stable", label: t("sa_settings_live_latency_stable") }, { value: "custom", label: t("sa_settings_live_latency_custom") },
   ];
   const lowWarning = (yes: () => void, no?: () => void) => c.ask({
@@ -499,6 +501,10 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   ];
   add({ key: "vp_engine", icon: "PLAY_CIRCLE", title: t("setEngine"), line: engines.find((o) => o.value === s.engine)?.label ?? t("sa_settings_auto"),
     editor: choice(engines.map((o) => ({ ...o, recommended: o.value === "auto" })), s.engine, (v) => set({ engine: v })) });
+  // Android vp_audio_lang: the sound track that begins by itself; one picked in the player for a channel or a film goes before it.
+  const sounds = [{ value: SOUND_OF_APP, label: t("audioLangApp"), recommended: true }, { value: SOUND_OF_STREAM, label: t("audioLangStream") }, ...languageChoices().map((x) => ({ value: x.code, label: x.name }))];
+  add({ key: "vp_audio_lang", icon: "AUDIO", title: t("sa_settings_preferred_audio_language"), line: sounds.find((o) => o.value === s.audioLang)?.label ?? s.audioLang, find: t("pfAudioTrack"),
+    editor: choice(sounds, s.audioLang, (v) => set({ audioLang: v })) });
   // The TV's own output decides (#4928): said where people look for a switch.
   add({ key: "vp_surround", icon: "AUDIO", title: t("surroundTitle"), line: t("surroundDesc"), find: "Pass Through", hidden: detectPlatform() === "browser" });
   add({ key: "vp_vod_buffer", icon: "DOWNLOADS", title: t("sa_settings_vod_buffer"), line: vodBufferLabel(s.vodBuffer),
@@ -562,10 +568,10 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   const back = typeof window === "undefined" ? null : rollbackTarget(__APP_BUILD__);
   add({ key: "update_back", icon: "HISTORY", title: t("setRollback"), line: t("memClearDesc"), find: t("setRollbackDesc"), hidden: !back, pin: false,
     editor: () => (back ? <RollbackList kept={back} onClose={close} /> : null) });
-  add({ key: "update_startup", icon: "REFRESH", title: t("sa_settings_update_startup"), find: t("sa_settings_line_when_app_opens"), end: sw(s.updateOnStart), ok: () => set({ updateOnStart: !s.updateOnStart }) });
   add({ key: "update_auto", icon: "REFRESH", title: t("sa_settings_update_auto"), find: t("sa_settings_update_auto_desc"), end: sw(s.autoUpdate), ok: () => set({ autoUpdate: !s.autoUpdate }) });
-  add({ key: "update_every", icon: "CLOCK", title: t("sa_settings_update_every"), line: t(EVERY.find((x) => x.v === s.updateEvery)?.k ?? "sa_update_every_6h"),
-    ok: () => set({ updateEvery: cyc(EVERY.map((x) => x.v), s.updateEvery, 1) }) });
+  const looks = updateCheckOf(s);
+  add({ key: "update_every", icon: "CLOCK", title: t("sa_settings_update_every"), line: t(EVERY.find((x) => x.v === looks)?.k ?? "sa_update_every_6h"), find: t("sa_settings_update_startup"),
+    editor: choice(EVERY.map((x) => ({ value: x.v, label: t(x.k) })), looks, (v) => set(withUpdateCheck(v))) });
   add({ key: "update_window", icon: "CLOCK", title: t("sa_settings_update_window"), line: t(s.updateWindow === "night" ? "sa_update_window_night" : "sa_update_window_any"),
     ok: () => set({ updateWindow: s.updateWindow === "night" ? "any" : "night" }) });
   add({ key: "tab_NETWORK", icon: "NETWORK", title: t("sa_common_proxy"), line: s.proxyOn && s.proxy ? hostOf(s.proxy) : t("sa_common_off") });
@@ -610,7 +616,7 @@ function LatencyEditor(p: {
   return (
     <ChoiceList value={p.s.liveLatency as string | undefined} options={p.options} onClose={p.close}
       onPick={(v) => {
-        if (v === "low") { p.close(); p.lowWarning(() => p.setLatency("low")); return; }
+        if (v === "low" || v === "none") { p.close(); p.lowWarning(() => p.setLatency(v)); return; }
         if (v === "custom") { setCustom(p.s.liveCustomSec || 8); return; }
         p.setLatency(v as Settings["liveLatency"]); p.close();
       }} />
@@ -925,7 +931,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
     { h: "sa_settings_part_channels_list" }, "vp_channel_numbers", "vp_number_on_logo", "vp_big_program", "vp_days_look", "vp_days_color", "vp_number_per_group", "vp_live_preview", "vp_open_now", "vp_panel_dwell", "vp_preview_audio", "vp_preview_size", "vp_columns", "vp_channel_view", "vp_channel_rows", "vp_list_wrap",
     { h: "groupRecent" }, "cat_recent", "vp_recents", "recent_pictures", "recent_preview", "home_row", "recent_limit", "recent_clear"],
   content: ["tab_CUSTOMIZE", "tab_SPORTS"],
-  player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_engine", "vp_surround", "vp_external", "vp_mini", "vp_vod_buffer",
+  player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_engine", "vp_audio_lang", "vp_surround", "vp_external", "vp_mini", "vp_vod_buffer",
     { h: "sa_settings_vp_cat_controls" }, "vp_tiles_edit", "vp_clock", "clock_corner", "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha", "vp_info_clock", "vp_info_clock_place", "vp_info_first", "vp_info_stream", "vp_info_story", "vp_info_text", "vp_info_hide"],
   picture: [{ h: "sa_settings_vp_cat_picture", first: true }, "vp_zoom", "vp_reset_zoom", { h: "sa_settings_vp_cat_frame_rate" }, "vp_afr", "vp_afr_pause", "vp_afr_resolution"],
   live: [{ h: "sa_settings_vp_cat_live_tuning", first: true }, "vp_live_preview", "vp_panel_dwell", "vp_live_latency", "vp_latency_sources", "vp_zap_spinner", "vp_tune_timeout", "vp_tune_timeout_sources", "vp_user_agent", "vp_live_left_right", "vp_rewind_step"],
@@ -934,7 +940,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
     // that says it is only in the Android TV app.
     { h: "sa_recording_settings_group" }, "rec_reserve", "rec_watching", "rec_pre_roll", "rec_post_roll"],
   app: [{ h: "sa_settings_app_group", first: true }, "tab_LANGUAGE", "app_startup", "app_haptics", "app_memory", "app_journal",
-    { h: "sa_settings_part_updates" }, "check_updates", "update_startup", "update_auto", "update_every", "update_window", "update_back",
+    { h: "sa_settings_part_updates" }, "check_updates", "update_every", "update_auto", "update_window", "update_back",
     { h: "sa_settings_group_network" }, "tab_NETWORK", "tab_DNS",
     { h: "sa_settings_part_diagnostics" }, "vp_logging"],
 };

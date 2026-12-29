@@ -53,6 +53,11 @@ export function typingOwnsBack(): boolean {
   return !!a && a.tagName === "INPUT" && a.hasAttribute("data-own-back");
 }
 
+/** ▲ or ▼. */
+export function isVertical(e: KeyboardEvent): boolean {
+  return e.key === "ArrowUp" || e.key === "ArrowDown" || e.keyCode === 38 || e.keyCode === 40;
+}
+
 export function isBack(e: KeyboardEvent): boolean {
   return e.keyCode === KEY.BACK_WEBOS || e.keyCode === KEY.BACK_TIZEN || e.key === "Escape" || e.key === "BrowserBack";
 }

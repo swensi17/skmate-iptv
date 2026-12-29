@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
-import { focusFirst, Icon, isBack, useLayout } from "@skmate/ui";
+import { focusFirst, Icon, isBack, isVertical, useLayout } from "@skmate/ui";
 import { SIcon } from "./SettingsKit";
 import { keepVisible } from "./keepVisible";
 import { moveFrom } from "./TextEntry";
@@ -100,6 +100,8 @@ function TouchField(p: FieldProps) {
           }}
           onBlur={() => { if (input.current) { const v = input.current.value; if (p.onLive || v.trim() !== p.value) hand(v, true); sent.current = []; setDraft(v.trim()); } }}
           onKeyDown={(e) => {
+            // ▲ ▼ of a remote or a keyboard go on to the row above or below: a television drawn like a tablet stuck here.
+            if (isVertical(e)) return;
             e.stopPropagation(); // the screen's own keys leave the typing alone
             const el = e.currentTarget as HTMLInputElement;
             if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); const next = nextField(el); if (next) next.focus(); else el.blur(); return; }
