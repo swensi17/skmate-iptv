@@ -1199,12 +1199,11 @@ private fun scheduleLine(
             )
         }
     }
-    // The focused programme tells what it is about, as a guide does: a few lines, the rest cut off.
+    // The focused programme tells what it is about, as a guide does: a long text turns its pages.
     if (about != null) {
-        Text(
-            about, style = stageText(ABOUT_TEXT, MEDIUM), color = c.focusInk.copy(alpha = ABOUT_ALPHA),
-            maxLines = ABOUT_LINES, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(bottom = ABOUT_BOTTOM.mpx),
+        tv.own.owntv.ui.components.wholeText(
+            about, stageText(ABOUT_TEXT, MEDIUM), c.focusInk.copy(alpha = ABOUT_ALPHA),
+            lines = 0..ABOUT_LINES, modifier = Modifier.padding(bottom = ABOUT_BOTTOM.mpx),
         )
     }
     }
@@ -1214,7 +1213,7 @@ private fun scheduleLine(
 private const val OPEN_MS = 350L
 private const val ABOUT_TEXT = 18
 private const val ABOUT_ALPHA = 0.78f
-private const val ABOUT_LINES = 4
+private const val ABOUT_LINES = 8
 private const val ABOUT_BOTTOM = 14
 
 private const val AIRED_LINES = 3000

@@ -699,7 +699,10 @@ private fun sideLine(
                     modifier = Modifier.padding(bottom = 14.mpx),
                 ) { tv.own.owntv.ui.components.programmePoster(posterUrl, POSTER_W.mpx) }
             } else if (about != null) {
-                Text(about, style = stageText(ABOUT_TEXT, 500), color = soft, modifier = Modifier.padding(bottom = 14.mpx))
+                tv.own.owntv.ui.components.wholeText(
+                    about, stageText(ABOUT_TEXT, 500), soft, lines = 0..ABOUT_LINES,
+                    modifier = Modifier.padding(bottom = 14.mpx),
+                )
             }
         }
     }
@@ -776,6 +779,7 @@ private const val LINE_TEXT = 22
 private const val TIME_W = 96
 private const val LIVE_TEXT = 14
 private const val ABOUT_TEXT = 18
+private const val ABOUT_LINES = 8
 private const val POSTER_W = 84
 private const val POSTER_SETTLE_MS = 400L
 private const val DAYS_W = 150
