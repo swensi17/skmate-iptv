@@ -103,6 +103,7 @@
 .tb-disc { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
 .tb-tile-label { max-width: 100%; margin-top: 18px; padding: 0 4px; box-sizing: border-box; font-size: 18px; font-weight: 500; line-height: 1.3; color: rgba(255, 255, 255, .78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tb-tile.active { color: var(--st-blue); }
+.tb-tile.active[data-focus="tb-fav"], .tb-tile.active[data-focus="vod-fav"] { color: #fff; } /* the filled heart says it */
 .tb-tile:focus .tb-disc { background: var(--st-focus-plate, #fff); color: #16181d; }
 .tb-tile:focus .tb-tile-label { font-weight: 700; color: #fff; }
 
@@ -188,6 +189,11 @@
 /* The channel column: 640 wide, 36 from the top, title 24/700 at 28 in. */
 .tp-list { position: absolute; left: 0; top: 0; bottom: 0; width: 640px; padding-top: 36px; box-sizing: border-box; }
 .tp-title { padding: 0 28px; font-size: 24px; font-weight: 700; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The list's own menu, on the title's line. */
+.tp-look { position: absolute; right: 16px; top: 28px; }
+.tp-look.st-tool { height: 44px; padding: 0 12px; }
+.tp-look ~ .tp-rows { position: relative; }
+.tp-list > .tp-title { padding-right: 76px; }
 .tp-rows { margin-top: 14px; padding: 0; }
 .tp-rows .vlist { overflow: hidden; }
 /* A row: 92 high (4 between), padding 16, logo 72×52, focus the dark bar #3A3F45 with white text. */
@@ -422,7 +428,7 @@ html:root[data-layout="compact"] .st-popup.vod-eps .vlist .st-option-title { whi
    room up to the picture, whose size never changes. */
 .tp-guide-on .tp-list { width: 160px; }
 .tp-guide-on .tp-mid { left: 184px; width: 924px; }
-.tp-guide-on .tp-title { visibility: hidden; }
+.tp-guide-on .tp-title, .tp-guide-on .tp-look { visibility: hidden; }
 .tp-guide-on .tp-row-text, .tp-guide-on .tp-row-end { display: none; }
 :root[data-motion="off"] .tp-cols .tp-list, :root[data-motion="off"] .tp-cols .tp-mid { transition: none; }
 /* The archive as on the channels list: the blue tag in the row's top-right corner, the name stopping short of it. */
@@ -598,6 +604,9 @@ html:root[data-layout="compact"] .st-popup.vod-eps .vlist .st-option-title { whi
 :root[data-layout="compact"] .tp-close { display: flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 40px; margin-left: auto;
   padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .12); color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 :root[data-layout="compact"] .tp-close:active { background: rgba(255, 255, 255, .25); }
+:root[data-layout="compact"] .tp-list > .tp-title { padding-right: 16px; }
+:root[data-layout="compact"] .tp-look { right: 64px; top: calc(18px + var(--safe-top, 0px)); }
+:root[data-layout="compact"] .tp-look.st-tool { width: 40px; height: 40px; min-height: 0; padding: 0; justify-content: center; border-radius: 50%; }
 :root[data-layout="compact"] .tp-rows { margin-top: 8px; }
 :root[data-layout="compact"] .tp-row { height: 100%; }
 /* Phone: a round pause / play in the middle of the picture while the shutters are out; the paused mark gives way to it. */

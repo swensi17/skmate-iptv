@@ -295,7 +295,7 @@ export function VodPlayer(p: Props) {
   const tiles: FilmTile[] = [
     ...(compactLayout() && dur > 0 ? [{ id: "vod-restart", icon: "restart" as const, label: t("playerStartOver"), run: () => pick(0) }] : []),
     ...(p.series && p.series.episodes.length > 1 ? [{ id: "vod-episodes", icon: "list" as const, label: t("sa_content_episodes"), run: () => setDialog("episodes") }] : []),
-    ...(p.onFavorite ? [{ id: "vod-fav", icon: p.favorite ? "favorite" as const : "star" as const, label: t(p.favorite ? "tbFavorited" : "tbFavorite"), active: p.favorite, run: () => { p.onFavorite?.(); wake(); } }] : []),
+    ...(p.onFavorite ? [{ id: "vod-fav", icon: p.favorite ? "favorite_fill" as const : "favorite" as const, label: t(p.favorite ? "tbFavorited" : "tbFavorite"), active: p.favorite, run: () => { p.onFavorite?.(); wake(); } }] : []),
     ...((pc ? tracks.subs.length > 0 : showSubtitleTile(tracks.subs)) ? [{ id: "vod-subs", icon: "subtitle" as const, label: t("pfSubtitles"), run: () => setDialog("subs") }] : []),
     ...(showAudioTile(tracks.audio) || askSound || (pc && tracks.audio.length > 0) ? [{ id: "vod-audio", icon: "audio" as const, label: t("pfAudio"), run: askSound ?? (() => setDialog("audio")) }] : []),
     ...(canSpeed ? [{ id: "vod-speed", icon: "speed" as const, label: rate === 1 ? t("vodSpeed") : speedText(rate), active: rate !== 1, run: () => setDialog("speed") }] : []),

@@ -2,7 +2,6 @@ import type { en } from "./en";
 
 export const sv: Record<keyof typeof en, string> = {
   appName: "SkMate IPTV",
-  navLive: "Dina kanaler",
   navSearch: "Sök",
   navSettings: "Inställningar",
   fullScreen: "Helskärm",
@@ -102,6 +101,8 @@ export const sv: Record<keyof typeof en, string> = {
   filmHoursMinutes: "{h} tim {m} min",
   filmAllEpisodes: "Säsongens alla avsnitt: {n}",
   filmWatched: "Markera som sedd",
+  filmTrailerPlay: "Trailer",
+  filmTrailerBlocked: "Den här trailern kan inte spelas i SkMate IPTV",
   filmUnwatched: "Markera som osedd",
   filmCast: "Medverkande",
   filmParts: "Andra delar",

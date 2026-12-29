@@ -1,5 +1,8 @@
 import { isFavorite } from "../state/favorites";
-import { load as loadSettings } from "../state/settings";
+import { COMPACT_ROWS, type Settings } from "../state/settings";
+import { sorted, type Sort, useSort } from "../state/listSort";
+import { ListLook, type LookStep } from "./ListLook";
+import { OLD_TV } from "../platform/oldTv";
 import { rowNeed, rowZoom, textScale } from "./rowFit";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { createPortal } from "@skmate/ui";
@@ -10,7 +13,7 @@ import { loadCategories, withoutHidden } from "../state/categories";
 import { channelNumbers } from "../state/channelNumbers";
 import { followList } from "../state/followList";
 import type { Programme } from "@skmate/epg";
-import { focusFirst, Icon, isBack, memoRow, runGate, useSettled, useStageHeight, VirtualList, type IconName } from "@skmate/ui";
+import { focusFirst, Icon, isBack, memoRow, pastEnd, Presence, runGate, useSettled, useStageHeight, VirtualList, type IconName } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { channelKey } from "../state/favorites";
 import { GuideContext } from "../state/GuideContext";
@@ -22,7 +25,7 @@ import { PosterViewer, ProgDetails } from "./ProgrammeArt";
 import { hasLines } from "./dayLines";
 import { GuideSide } from "./GuideSide";
 import { categoryList, rememberLivePlace } from "./LiveView";
-import { GroupIcon } from "./GroupIcon";
+import { GroupIcon, StageIcon } from "./GroupIcon";
 import { createOkHold } from "../okHold";
 import { ChannelMenu } from "./ChannelMenu";
 import { FAV_ORDER, loadChannelOrder, mergeOrder, orderChannels, saveChannelOrder } from "../state/channelOrder";
@@ -148,6 +151,11 @@ export function PlayerPanel(p: {
   /** Settings › channel list loops: ▼ on the last channel goes to the first. */
   wrap?: boolean;
   onDock: (rect: DockRect | null) => void;
+  settings: Settings;
+  /** The list's own menu: channels on screen, the window's size; the channels screen keeps the same ones. */
+  onLook: (s: Settings) => void;
+  /** The list that plays was put in another order. */
+  onOrder: (list: readonly Channel[]) => void;
   /** TMDB and the posters switch: the poster and story of a film or series on air under the picture (2.5.3). */
   art: ArtSettings;
   /** OK on an aired programme under the picture: it plays from the archive and the panel closes (2.5.3). */
@@ -165,10 +173,14 @@ export function PlayerPanel(p: {
 }) {
   const stageH = useStageHeight();
   const listRoom = stageH - LIST_EDGES;
-  // Read once: the settings open over a closed panel, and reading them on every step was a fifth of its script on a slow TV.
-  const saved = useMemo(loadSettings, []);
+  const saved = p.settings;
+  const [sort, setSort] = useSort();
+  const [look, setLook] = useState<LookStep | null>(null);
+  const lookRef = useRef(false);
+  lookRef.current = look !== null;
+  const closeLook = () => { setLook(null); setTimeout(() => focusFirst(document, "pl-look"), 30); };
   // Settings › channels on screen: the same number here as on the channels screen (#5976).
-  const wantRows = phone() ? 0 : saved.channelRows ?? 0;
+  const wantRows = phone() ? 0 : saved.channelRows || (saved.channelView === "compact" && !p.columns && !OLD_TV ? COMPACT_ROWS : 0);
   const textK = textScale(saved.fontSize);
   const row = wantRows > 0 ? Math.floor(listRoom / wantRows) : wholeRows(Math.max(ROW, rowNeed(textK)), listRoom);
   const fit = wantRows > 0 ? rowZoom(row, textK) : null;
@@ -201,11 +213,17 @@ export function PlayerPanel(p: {
     return list;
   }, [p.catalog, p.favorites, p.recents, p.interests, orderRev]);
   // The category the playing list is: the one picked here last, else the playing channel's own group, else all.
-  const whole = p.everything ? cats.find((c) => c.key === "~all")?.channels ?? p.catalog : null;
+  const inOrder = (channels: readonly Channel[], by: Sort = sort) => sorted(channels, by, p.recents);
+  const whole = useMemo(() => (p.everything ? inOrder(cats.find((c) => c.key === "~all")?.channels ?? p.catalog) : null), []);
+  // The same channels, in whatever order they stand.
+  const playingList = (c: CatItem) => {
+    if (c.head || c.channels.length !== p.channels.length) return false;
+    const ids = new Set(p.channels.map((x) => x.id));
+    return c.channels.every((x) => ids.has(x.id));
+  };
   const initialKey = useMemo(() => {
     if (whole) return "~all";
     const has = (key: string | null) => key !== null && cats.some((c) => c.key === key && c.channels.some((x) => x.id === p.playing.id));
-    const playingList = (c: CatItem) => !c.head && c.channels.length === p.channels.length && c.channels.every((x, i) => x.id === p.channels[i]?.id);
     // The one picked here only while it is still the list that plays: a category just looked through is not (#3333).
     if (has(memory.key) && cats.some((c) => c.key === memory.key && playingList(c))) return memory.key as string;
     // The list the channel plays from is one of the categories (Favourites, Recently watched, a group): the panel names
@@ -259,7 +277,7 @@ export function PlayerPanel(p: {
   const shownKey = history ? "~recent" : catKey;
   const moveOwn = shownKey !== "~fav" && shownKey.charAt(0) === "~";
   const moveKey = (c: Channel) => moveIn(shownKey, c.group, false, (key) => (key === shownKey ? list : cats.find((x) => x.key === key)?.channels ?? []).length);
-  const moveList = !movingCh ? [] : moveOwn ? cats.find((x) => x.key === moveKey(movingCh))?.channels ?? [] : list;
+  const moveList = movingCh ? cats.find((x) => x.key === moveKey(movingCh))?.channels ?? [] : [];
   const endMove = (ids?: string[]) => {
     const c = movingCh;
     setMovingCh(null);
@@ -271,7 +289,7 @@ export function PlayerPanel(p: {
       const key = moveKey(c) ?? c.group;
       const at = key === "~fav" ? FAV_ORDER : key;
       saveChannelOrder({ ...order, [at]: mergeOrder(order[at], next.map(editKey)) });
-      if (!moveOwn) setList(next);
+      if (!moveOwn) setList(inOrder(next));
       setOrderRev((n) => n + 1);
     }
     setFocused(c);
@@ -342,8 +360,9 @@ export function PlayerPanel(p: {
     if (!item) return;
     memory.key = key;
     setCatKey(key);
-    setList(item.channels);
-    setFocused(landing(item.channels));
+    const next = inOrder(item.channels);
+    setList(next);
+    setFocused(landing(next));
   };
   useEffect(() => {
     if (!catsOpen || menuOpen || catFocus === null || catFocus === catKey) return;
@@ -356,8 +375,9 @@ export function PlayerPanel(p: {
     if (!item) return;
     memory.key = key;
     setCatKey(key);
-    setList(item.channels);
-    setFocused(landing(item.channels));
+    const next = inOrder(item.channels);
+    setList(next);
+    setFocused(landing(next));
     setCatsOpen(false);
   };
 
@@ -390,9 +410,15 @@ export function PlayerPanel(p: {
         }
         return;
       }
+      // The list's menu over the panel: the remote walks it, Back closes it alone.
+      if (lookRef.current) { if (back) { e.stopPropagation(); e.preventDefault(); closeLook(); } return; }
+      const onLook = (document.activeElement as HTMLElement | null)?.dataset.focus === "pl-look";
+      if (onLook && (up || down || right)) { e.stopPropagation(); e.preventDefault(); if (down) focusFirst(document, `pc-${focused?.id}`); return; }
       // OK on a channel: a press tunes it on release, a hold opens its programme with the archive (#761, #768).
       const onRow = (document.activeElement as HTMLElement | null)?.dataset.focus?.startsWith("pc-");
-      // ▲ on the first channel stays there too: the programme beside is reached by ▶ only.
+      // ▲ on the first channel: the list's own button over it, as on the channels screen (a list that loops: the held ▲).
+      if (up && onRow && !history && !menuOpen && !catsOpen && (document.activeElement as HTMLElement).dataset.focus === `pc-${list[0]?.id}`
+        && pastEnd(0, -1, list.length, { held: e.repeat, wrap: !!p.wrap, above: true, chosen: true }) === "leave") { e.stopPropagation(); e.preventDefault(); focusFirst(document, "pl-look"); return; }
       // The ends are walls, unless the list loops: then the list itself takes a fresh press round (#4011).
       const wall = !p.wrap || e.repeat || list.length < 2;
       if (up && wall && onRow && !menuOpen && !catsOpen && list.length > 0 && (document.activeElement as HTMLElement).dataset.focus === `pc-${list[0]!.id}`) { e.stopPropagation(); e.preventDefault(); return; }
@@ -439,13 +465,13 @@ export function PlayerPanel(p: {
       }
     };
     const onKeyUp = (e: KeyboardEvent) => {
-      if (!(e.key === "Enter" || e.keyCode === 13) || movingRef.current) return;
+      if (!(e.key === "Enter" || e.keyCode === 13) || movingRef.current || lookRef.current) return;
       if (okHold.up(() => { if (focused) choose(focused); })) { e.stopPropagation(); e.preventDefault(); }
     };
     document.addEventListener("keydown", onKey, true);
     document.addEventListener("keyup", onKeyUp, true);
     return () => { document.removeEventListener("keydown", onKey, true); document.removeEventListener("keyup", onKeyUp, true); };
-  }, [p.wrap, menuOpen, catsOpen, history, catKey, list, focused, p.playing.id, p.preview, head, cols]);
+  }, [p.wrap, menuOpen, catsOpen, history, catKey, list, focused, p.playing.id, p.preview, head, cols, look]);
 
   const rail = (go: Go | "home" | "settings") => {
     if (go === "home") { setMenuOpen(false); p.onDismiss(); return; } // Home is the picture itself
@@ -484,6 +510,19 @@ export function PlayerPanel(p: {
           onSchedule={() => { const c = menuCh; setMenuCh(null); setTimeout(() => { if (!hasLines(c, data.of(c.id))) { focusFirst(document, `pc-${c.id}`); return; } if (cols) setColActive(true); else setGuideCh(c); }, 30); }}
         />
       ) : null}
+      <Presence show={look !== null}>
+        {(out) => (
+          <ListLook step={look ?? "main"} onStep={setLook} onClose={closeLook} closing={out} settings={saved} onSettings={p.onLook} sort={sort}
+            onSort={(v) => {
+              setSort(v);
+              const cat = cats.find((c) => c.key === catKey);
+              if (!cat) return;
+              const next = inOrder(cat.channels, v);
+              setList(next);
+              if (playingList(cat)) p.onOrder(next);
+            }} />
+        )}
+      </Presence>
       {movingCh ? createPortal(
         <MoveOrder title={t("cmMove")} names={moveList.map((c) => c.id)} labels={new Map(moveList.map((c) => [c.id, c.name]))}
           start={Math.max(0, moveList.findIndex((c) => c.id === movingCh.id))} closing={false} onCancel={() => endMove()} onSave={(ids) => endMove(ids)} />,
@@ -504,10 +543,15 @@ export function PlayerPanel(p: {
           {p.loading ? <div class="tp-spin" style={{ left: `${dock.x}px`, top: `${dock.y}px`, width: `${dock.w}px`, height: `${dock.h}px` }}><div class="spinner"><Ticks /></div></div> : null}
           <div class={`tp-list tp-shift${catsOpen ? " narrow" : ""}`} style={{ transform: `translateX(${inset}px)` }}>
             <div class="tp-title">{title}{phone() ? <button class="tp-close" aria-label={t("sa_settings_close")} onClick={() => p.onDismiss()}><Icon name="close" size={22} /></button> : null}</div>
+            {history ? null : (
+              <button class="st-focusable st-tool boxed tp-look" data-focus="pl-look" aria-label={t("sa_settings_channel_view")} onClick={() => setLook(phone() ? "sort" : "main")}>
+                <StageIcon name="more" size={20} />
+              </button>
+            )}
             <div class={`tp-rows${fit?.tight ? " rows-tight" : ""}`}>
               {list.length === 0 ? <div class="tp-none">{t("recentEmpty")}</div> : (
                 <VirtualList
-                  key={`${p.kind}|${catKey}|${listActive}|${orderRev}`} items={list} rowHeight={phone() ? ROW_PHONE : row} height={phone() ? phoneListH() : Math.floor(listRoom / row) * row} wrap={p.wrap} room={1} autofocus={listActive}
+                  key={`${p.kind}|${catKey}|${listActive}|${orderRev}|${row}|${sort}`} items={list} rowHeight={phone() ? ROW_PHONE : row} height={phone() ? phoneListH() : Math.floor(listRoom / row) * row} wrap={p.wrap} room={1} autofocus={listActive}
                   initialIndex={focused ? places.get(focused.id) ?? 0 : start}
                   idOf={(c) => `pc-${c.id}`}
                   renderRow={(c, i) => {

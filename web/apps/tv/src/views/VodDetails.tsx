@@ -8,8 +8,9 @@ import type { VodSource } from "../state/library";
 import type { Progress } from "../state/progress";
 import { monogram } from "../text";
 import type { Settings } from "../state/settings";
-import { trailerHere } from "../state/filmExtras";
+import { trailerButton, trailerHere } from "../state/filmExtras";
 import { FilmTrailer } from "./FilmTrailer";
+import { TrailerPlayer } from "./TrailerPlayer";
 import { pointing } from "./pressed";
 import { ActorFilms, FilmMore } from "./FilmMore";
 import { useGatedImage } from "./gatedImage";
@@ -44,8 +45,8 @@ const STATE = { released: "filmReleased", soon: "filmSoon", canceled: "filmCance
 /** A square button of the row under the title: a mark alone, its words for the reader and on a long look. */
 function IconButton(p: { id: string; icon: IconName; label: string; on: boolean; onClick: () => void }) {
   return (
-    <button type="button" class={`film-btn film-mark${p.on ? " on" : ""}`} data-focus={p.id} aria-label={p.label} title={p.label} aria-pressed={p.on} onClick={p.onClick}>
-      <Icon name={p.icon} size={30} />
+    <button type="button" class={`film-btn film-mark${p.icon === "favorite" ? " whole" : ""}${p.on ? " on" : ""}`} data-focus={p.id} aria-label={p.label} title={p.label} aria-pressed={p.on} onClick={p.onClick}>
+      <Icon name={p.icon === "favorite" && p.on ? "favorite_fill" : p.icon} size={30} />
     </button>
   );
 }
@@ -200,7 +201,20 @@ export function VodDetails(p: {
   }, [p.item.id, episodes === null, failed]);
 
   const { facts, still, asked } = useFilmFacts(p.item, p.kind === "movie" ? "movie" : "tv", p.settings, compact);
-  const clips = !p.watching && !p.covered && p.settings.filmTrailer && p.settings.motion !== "off" && trailerHere() ? facts?.trailers ?? [] : [];
+  // The Trailer button: the clip over the page, with sound; the one behind it gives up the decoder first.
+  const [clip, setClip] = useState(false);
+  const trailers = !p.watching && trailerButton() ? facts?.trailers ?? [] : [];
+  const closeClip = () => { setClip(false); setTimeout(() => focusFirst(root.current ?? document, "vd-trailer"), 30); };
+  // The way to YouTube is opened while the page is read: the clip starts sooner.
+  useEffect(() => {
+    if (trailers.length === 0) return;
+    const link = document.createElement("link");
+    link.rel = "preconnect";
+    link.href = "https://www.youtube-nocookie.com";
+    document.head.appendChild(link);
+    return () => link.remove();
+  }, [trailers.length > 0]);
+  const clips = !clip && !p.watching && !p.covered && p.settings.filmTrailer && p.settings.motion !== "off" && trailerHere() ? facts?.trailers ?? [] : [];
   const seasons = useMemo(() => (episodes ? seasonsOf(episodes) : []), [episodes]);
   const inSeason = useMemo(() => (episodes ?? []).filter((e) => e.season === season), [episodes, season]);
   // Where Play goes in a show: the first episode not watched to the end (Android's watching order).
@@ -292,6 +306,9 @@ export function VodDetails(p: {
                   <button type="button" class="film-btn" data-focus={failed ? "vd-close" : "vd-play"} onClick={p.onClose}>{t("sa_settings_close")}</button>
                 </>
               )}
+              {trailers.length > 0 ? (
+                <button type="button" class="film-btn" data-focus="vd-trailer" onClick={() => setClip(true)}><Icon name="movies" size={30} /><span>{t("filmTrailerPlay")}</span></button>
+              ) : null}
               <IconButton id="vd-fav" icon="favorite" on={p.favorite} label={t(p.favorite ? "homeRemoveFavourite" : "homeAddFavourite")} onClick={p.onFavorite} />
               {movie && !p.watching ? <IconButton id="vd-watched" icon="check" on={watched} label={t(watched ? "filmUnwatched" : "filmWatched")} onClick={() => p.onWatched(!watched, facts?.minutes ?? null)} /> : null}
             </div>
@@ -334,6 +351,7 @@ export function VodDetails(p: {
           films={lib && p.settings.metadataOn ? (person) => <ActorFilms person={person} {...lib} /> : undefined} />
         {lib ? <FilmMore {...lib} tmdb={facts ? facts.id : asked ? null : undefined} on={near} /> : null}
       </div>
+      {clip ? <TrailerPlayer keys={trailers} name={name} still={still} onClose={closeClip} /> : null}
     </div>
   );
 }

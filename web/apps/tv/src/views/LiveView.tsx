@@ -14,7 +14,8 @@ import { groupsOf, type Channel } from "@skmate/core";
 import { streamWarmer, WARM_REST_MS } from "@skmate/player";
 import type { Programme } from "@skmate/epg";
 import { keepRowsWhole, focusFirst, Icon, isBack, createPager, isMenuKey, Menu, MenuItem, pagingDirection, pastEnd, Presence, runGate, useLayout, useStageHeight, VirtualList } from "@skmate/ui";
-import { comparer } from "../state/collate";
+import { sorted, useSort } from "../state/listSort";
+import { ListLook, LookItems, SORT_TEXT } from "./ListLook";
 import { desktop } from "../state/desktop";
 import { moveIn } from "../state/moveIn";
 import { arrangeCategories, besideCategory, hideCategory, loadCategories, restoreAll, saveCategories, withoutHidden, type CategoryState } from "../state/categories";
@@ -41,10 +42,10 @@ import { SearchEntry } from "./EntryRow";
 import { SIcon } from "./SettingsKit";
 import { holdProps, holdSpent } from "./longPress";
 import "./home.css";
-import { markScale, rowNeed, rowZoom, textFit, textScale, tileText } from "./rowFit";
+import { rowNeed, rowZoom, textScale, tileText } from "./rowFit";
 
 /*
- * The channels screen ("Ваши каналы"), Android's Live TV in the TV-box look: features/live/LiveScreen.kt (state, keys,
+ * The channels screen (the open category), Android's Live TV in the TV-box look: features/live/LiveScreen.kt (state, keys,
  * layout) and LiveStage.kt (header, rows, stage, categories). Geometry in design px (= Android mpx) on the 1728×972
  * stage; horizontal positions are Android's fx() fractions of the screen width (fx(n) = 1728·n/1920).
  */
@@ -71,17 +72,6 @@ const CATEGORY_SEARCH_MIN = 20;
 const CATEGORY_FOLLOW_MS = 450;
 
 /** LiveSort.kt LiveSortModes, in Android's order. */
-type Sort = "provider" | "az" | "za" | "number" | "recent";
-const SORTS: Sort[] = ["provider", "az", "za", "number", "recent"];
-const SORT_KEY = "skmate.liveSort";
-const SORT_TEXT: Record<Sort, { name: Parameters<typeof t>[0]; hint: Parameters<typeof t>[0] }> = {
-  provider: { name: "homeSortProviderOrder", hint: "homeSortProviderOrderHint" },
-  az: { name: "homeSortAlpha", hint: "homeSortAlphaHint" },
-  za: { name: "homeSortAlphaDesc", hint: "homeSortAlphaDescHint" },
-  number: { name: "homeSortNumber", hint: "homeSortNumberHint" },
-  recent: { name: "homeSortRecent", hint: "homeSortRecentHint" },
-};
-
 /** "On now" picks of the ⋯ menu (core/content/SmartPicks.kt): words looked for in what is on air. */
 type Pick = "sport" | "movies" | "news" | "kids";
 const PICKS: Array<{ id: Pick; label: Parameters<typeof t>[0]; words: string[] }> = [
@@ -332,15 +322,13 @@ export function primeLive(o: { favorites: boolean; rememberGroup: boolean; remem
   lastKey = typeof last.channel === "string" ? last.channel : null;
 }
 
-function loadSort(): Sort {
-  try { const v = localStorage.getItem(SORT_KEY) as Sort | null; return v && SORTS.includes(v) ? v : "provider"; } catch { return "provider"; }
-}
-
 interface Props {
   channels: Channel[];
   favorites: ReadonlySet<string>;
   status: Status;
   settings: Settings;
+  /** The ⋯ menu sets how the lists look. */
+  onSettings: (s: Settings) => void;
   onOpen: (c: Channel, list: readonly Channel[]) => void;
   onFav: (c: Channel) => void;
   /** The recording the player was left in: it plays on in the pane, OK on its channel opens it full screen again. */
@@ -418,7 +406,7 @@ export function LiveView(p: Props) {
   const [catLayer, setCatLayer] = useState<null | { kind: "menu" | "restore" | "move"; name: string }>(null);
   const setCats = (c: CategoryState) => { saveCategories(c, p.playlistId ?? null); setCatsState(c); };
   const closeCatLayer = (refocus = true) => { const n = catLayer?.name; setCatLayer(null); if (refocus && n) setTimeout(() => focusFirst(document, `g:${n}`), 0); };
-  const [sort, setSortState] = useState<Sort>(loadSort);
+  const [sort, setSort] = useSort();
   const [query, setQueryState] = useState(memory.query);
   const [settled, setSettled] = useState(memory.query);
   const groupNow = useRef(group);
@@ -434,7 +422,6 @@ export function LiveView(p: Props) {
     memory.channel = null;
     setGroup(ALL);
   }, [groups, group, cats, partial]);
-  const setSort = (v: Sort) => { try { localStorage.setItem(SORT_KEY, v); } catch { /* this session only */ } setSortState(v); };
   const setQuery = (q: string) => { memory.query = q; memory.channel = null; setQueryState(q); };
   const [catsOpen, setCatsOpen] = useState(false);
   // The panel's hundreds of rows, unseen until ◀, were built in the frames the first list waited for (#5512).
@@ -447,7 +434,7 @@ export function LiveView(p: Props) {
     return () => clearTimeout(timer);
   }, [catsBuilt, catsOpen, p.channels.length === 0]);
   const [catQuery, setCatQuery] = useState("");
-  const [menu, setMenu] = useState<null | "sort" | "more" | Pick>(null);
+  const [menu, setMenu] = useState<null | "sort" | "more" | "rows" | "size" | Pick>(null);
   // The row under the cursor, kept out of state: a key press must not redraw the whole screen (a weak TV feels each one).
   // Only whether it has left the preview's channel is state: the preview's picture stops while it has (one decoder).
   const focusedRef = useRef<Channel | null>(null);
@@ -478,11 +465,8 @@ export function LiveView(p: Props) {
   const rowC = ROW_C + Math.max(0, Math.round((p.settings.fontSize - 120) / 2));
   // The usual rows share the list's height out between them: no empty strip under the last one.
   const rowPitch = !tiles && listRows > 0 ? Math.max(38, Math.floor(listH / listRows)) : wholeRows(Math.max(ROW_PITCH, rowNeed(textK)), listH - 8);
-  const counted = !tiles && listRows > 0;
-  const oldZoom = OLD_TV && counted ? rowZoom(rowPitch, textK) : null;
-  const rowScale = counted ? Math.min(1.2, Math.max(0.45, rowPitch / ROW_PITCH)) : 1;
-  // A counted row may not grow: its text stops growing instead, so the lines never run into the next row.
-  const lineScale = counted ? Math.min(rowScale, Math.max(0.45, textFit(rowPitch, textK))) : 1;
+  // A set number of rows: each is drawn smaller or larger as a whole, exactly as in the list over the picture.
+  const zoom = !tiles && !compact && listRows > 0 ? rowZoom(rowPitch, textK) : null;
   const tileShown = wantRows > 0 ? wantRows : TILES_AUTO;
   // A larger window takes room from the list: fewer tiles across, each as big as before.
   const TILES_PER_ROW = tilesAcross(tileColumns(tileShown), pvSize);
@@ -560,16 +544,7 @@ export function LiveView(p: Props) {
   // The answer of the last Done / pause is still being worked out: the list gives way to a spinner, then the result appears at once.
   const searching = settled.trim() !== "" && (answer === null || answer.q !== settled.trim());
   const found = settled.trim() === "" ? base : (answer ? answer.list : base);
-  const shown = useMemo(() => {
-    if (sort === "provider" || sort === "number" || settled.trim() !== "") return found;
-    if (sort === "recent") {
-      const order = new Map(p.recents.map((c, i) => [c.id, i]));
-      return found.map((c, i) => ({ c, i })).sort((a, b) => (order.get(a.c.id) ?? 1e9) - (order.get(b.c.id) ?? 1e9) || a.i - b.i).map((x) => x.c);
-    }
-    const byName = comparer("ru");
-    const copy = [...found].sort((a, b) => byName(a.name, b.name));
-    return sort === "az" ? copy : copy.reverse();
-  }, [found, sort, settled, p.recents]);
+  const shown = useMemo(() => (settled.trim() !== "" ? found : sorted(found, sort, p.recents)) as Channel[], [found, sort, settled, p.recents]);
   const mixed = useMemo(() => mixesPlaylists(shown), [shown]);
   if (settled.trim() !== "" && !searching) filtered = shown;
   const tileRows = useMemo(() => { const out: Channel[][] = []; for (let i = 0; i < shown.length; i += TILES_PER_ROW) out.push(shown.slice(i, i + TILES_PER_ROW)); return out; }, [shown]);
@@ -1004,7 +979,7 @@ export function LiveView(p: Props) {
   return (
     <div class={`screen home${over ? " over" : ""}`}>
       <div class={`home-side${compact && sidePane ? " with-pane" : ""}${shape ? " home-3col" : ""}${!shape && guideCh ? " home-guide" : ""}${catsOpen ? " pushed" : ""}${shape && guideActive ? " guide-on" : ""}${pvClass}`} onFocusIn={() => { if (catsRef.current) setCatsOpen(false); }}>
-        <h1 class="home-title">{t("navLive")}</h1>
+        <h1 class="home-title">{groupLabel}</h1>
         <div class="home-list">
           <div class="home-tools" onKeyDown={onToolsKey as unknown as (e: Event) => void} onFocusIn={() => clearTimeout(timer.current)}>
             {/* A remote opens the categories with ◀; a mouse has no such key. */}
@@ -1037,7 +1012,7 @@ export function LiveView(p: Props) {
               ))}
             </div>
           ) : null}
-          <div class={`home-rows${oldZoom ? ` rows-zoom${oldZoom.tight ? " rows-tight" : ""}` : rowScale < 0.7 && !tiles ? " lrow-short" : ""}`} style={tiles ? { "--th": `${tilePitch - 12}px`, "--ts": String(tileScale), "--tt": String(tileText(tilePitch - 12, tileScale, p.settings.fontSize)), "--tc": String(TILES_PER_ROW) } : !oldZoom && (rowPitch !== ROW_PITCH || lineScale !== 1) ? { "--lh": `${rowPitch}px`, "--ls": String(rowScale), "--lt": String(lineScale), ...(counted && !OLD_TV ? { "--fs": String(markScale(textK, lineScale, rowScale)) } : null) } : undefined} key={listKey} ref={rowsBox} onKeyDown={onListKey as unknown as (e: Event) => void}>
+          <div class={`home-rows${zoom ? ` rows-zoom${zoom.tight ? " rows-tight" : ""}` : ""}`} style={tiles ? { "--th": `${tilePitch - 12}px`, "--ts": String(tileScale), "--tt": String(tileText(tilePitch - 12, tileScale, p.settings.fontSize)), "--tc": String(TILES_PER_ROW) } : !zoom && rowPitch !== ROW_PITCH ? { "--lh": `${rowPitch}px`, "--ls": "1", "--lt": "1" } : undefined} key={listKey} ref={rowsBox} onKeyDown={onListKey as unknown as (e: Event) => void}>
             {p.channels.length === 0 ? <ListSkeleton /> : searching ? <LoadingState title={t("gssSearching")} /> : empty ? (
               <div class="home-empty">
                 <StageIcon name="tv" size={72} />
@@ -1064,7 +1039,7 @@ export function LiveView(p: Props) {
                 toTop={compact ? t("homeToTop") : undefined}
                 idOf={(c) => `ch-${c.id}`}
                 renderRow={(c, i) => (
-                  <ChannelRow variant="live" zoom={oldZoom?.zoom} showPlaylist={mixed} onMove={startMove} canMove={canMove} moveOwn={moveOwn} channel={c} index={i} number={perGroup ? undefined : group === FAV ? favNumbers.get(c.id) : numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
+                  <ChannelRow variant="live" zoom={zoom?.zoom} showPlaylist={mixed} onMove={startMove} canMove={canMove} moveOwn={moveOwn} channel={c} index={i} number={perGroup ? undefined : group === FAV ? favNumbers.get(c.id) : numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
                     previewing={sidePane && playing === c.id} opened={shape && guideActive && (guideCh ?? preview)?.id === c.id} watched={watchedIds.has(c.id)}
                     onOpen={(ch) => okChannel(ch, !cols)} onFav={p.onFav} onFocus={onFocusChannel}
                     onSchedule={compact ? (ch) => { clearTimeout(timer.current); setGuideCh(ch); setGuideActive(true); } : undefined} />
@@ -1175,15 +1150,10 @@ export function LiveView(p: Props) {
             start={Math.max(0, moveList.findIndex((c) => c.id === moving?.id))} closing={out} onCancel={() => endMove()} onSave={(ids) => endMove(ids)} />
         )}
       </Presence>
-      <Presence show={menu === "sort"}>
+      <Presence show={menu === "sort" || menu === "rows" || menu === "size"}>
         {(out) => (
-          <Menu title={t("homeSortTitle")} subtitle={t("homeSortApplies")} width={560} onClose={closeMenu} closing={out} className="home-menu">
-            {SORTS.map((s) => (
-              <MenuItem key={s} id={`sort-${s}`} icon="sort" text={t(SORT_TEXT[s].name)} value={s === sort ? undefined : t(SORT_TEXT[s].hint)}
-                checked={s === sort} onClick={() => { setSort(s); closeMenu(); }} />
-            ))}
-            <FocusOnOpen id={`sort-${sort}`} />
-          </Menu>
+          <ListLook step={menu === "rows" || menu === "size" ? menu : "sort"} onStep={() => {}} onClose={closeMenu} closing={out}
+            settings={p.settings} onSettings={p.onSettings} sort={sort} onSort={setSort} />
         )}
       </Presence>
       <Presence show={menu === "more"}>
@@ -1199,6 +1169,7 @@ export function LiveView(p: Props) {
                 value={p.adultLocked ? t("sa_profiles_pin") : undefined}
                 onClick={() => { setMenu(null); setTimeout(() => { focusFirst(document, menuFrom); p.onAdult?.(); }, 0); }} />
             ) : null}
+            {compact ? null : <LookItems settings={p.settings} onStep={(x) => setMenu(x as "rows" | "size")} />}
             <MenuItem id="more-hidden" lead={<SIcon name="EYE_OFF" size={28} />} text={t("cmHidden")} value={hiddenCount > 0 ? String(hiddenCount) : undefined}
               onClick={() => { setMenu(null); setHiddenOpen(true); }} />
             <FocusOnOpen id="pick-sport" />
@@ -1208,7 +1179,7 @@ export function LiveView(p: Props) {
       <Presence show={hiddenOpen}>
         {(out) => <HiddenChannels closing={out} onClose={() => { setHiddenOpen(false); setTimeout(() => focusFirst(document, menuFrom), 0); }} />}
       </Presence>
-      <Presence show={menu !== null && menu !== "sort" && menu !== "more"}>
+      <Presence show={menu !== null && menu !== "sort" && menu !== "more" && menu !== "rows" && menu !== "size"}>
         {(out) => {
           const pick = PICKS.find((x) => x.id === menu);
           return (

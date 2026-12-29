@@ -2,7 +2,6 @@ import type { en } from "./en";
 
 export const cs: Record<keyof typeof en, string> = {
   appName: "SkMate IPTV",
-  navLive: "Vaše kanály",
   navSearch: "Hledat",
   navSettings: "Nastavení",
   fullScreen: "Celá obrazovka",
@@ -102,6 +101,8 @@ export const cs: Record<keyof typeof en, string> = {
   filmHoursMinutes: "{h} h {m} min",
   filmAllEpisodes: "Všechny díly série: {n}",
   filmWatched: "Označit jako zhlédnuté",
+  filmTrailerPlay: "Upoutávka",
+  filmTrailerBlocked: "Tento trailer nelze v SkMate IPTV přehrát",
   filmUnwatched: "Označit jako nezhlédnuté",
   filmCast: "Obsazení",
   filmParts: "Další díly",

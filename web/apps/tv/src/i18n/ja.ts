@@ -2,7 +2,6 @@ import type { en } from "./en";
 
 export const ja: Record<keyof typeof en, string> = {
   appName: "SkMate IPTV",
-  navLive: "マイチャンネル",
   navSearch: "検索",
   navSettings: "設定",
   fullScreen: "全画面",
@@ -102,6 +101,8 @@ export const ja: Record<keyof typeof en, string> = {
   filmHoursMinutes: "{h}時間{m}分",
   filmAllEpisodes: "シーズンの全エピソード: {n}",
   filmWatched: "視聴済みにする",
+  filmTrailerPlay: "予告編",
+  filmTrailerBlocked: "この予告編は SkMate IPTV では再生できません",
   filmUnwatched: "未視聴にする",
   filmCast: "出演者",
   filmParts: "シリーズの他の作品",

@@ -2,7 +2,6 @@ import type { ru } from "./ru";
 
 export const en: Record<keyof typeof ru, string> = {
   appName: "SkMate IPTV",
-  navLive: "Your channels",
   navSearch: "Search",
   navSettings: "Settings",
   fullScreen: "Full screen",
@@ -102,6 +101,8 @@ export const en: Record<keyof typeof ru, string> = {
   filmHoursMinutes: "{h} h {m} min",
   filmAllEpisodes: "All episodes of the season: {n}",
   filmWatched: "Mark as watched",
+  filmTrailerPlay: "Trailer",
+  filmTrailerBlocked: "This trailer can’t play in SkMate IPTV",
   filmUnwatched: "Mark as unwatched",
   filmCast: "Cast",
   filmParts: "Other parts",
@@ -680,7 +681,7 @@ export const en: Record<keyof typeof ru, string> = {
   sa_settings_live_left_right_desc: "With the controls hidden, Left and Right rewind and go forward on channels you can rewind (catch-up, or saved by Pause and rewind live TV), instead of opening the channel list and history.",
   sa_settings_live_rewind_step: "Live rewind step",
   sa_settings_panel_dwell: "Switch channel in the list by itself",
-  sa_settings_panel_dwell_desc: "In the list over the player a channel plays after a 3-2-1 countdown, on Your channels at once in the pane. Off: scrolling switches nothing, a channel plays only on OK",
+  sa_settings_panel_dwell_desc: "The channel under the cursor plays by itself: over the player after a 3-2-1 countdown, on the main screen at once. Off: only on OK",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",
   wizTermsConfirm: "By pressing Accept you confirm that you have read these terms and agree to them.",
   wizTermsAccept: "Accept",

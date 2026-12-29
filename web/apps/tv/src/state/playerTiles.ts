@@ -9,7 +9,7 @@ export const PLAYER_TILES: ReadonlyArray<{ id: string; label: Key; icon: IconNam
   { id: "tb-list", label: "tbChannels", icon: "list" },
   { id: "tb-history", label: "tbHistory", icon: "history" },
   { id: "tb-prev", label: "tbPrevChannel", icon: "skip_previous" },
-  { id: "tb-fav", label: "tbFavorite", icon: "star" },
+  { id: "tb-fav", label: "tbFavorite", icon: "favorite" },
   { id: "tb-rec", label: "tbRecord", icon: "record" },
   { id: "tb-audio", label: "pfAudio", icon: "volume_high" },
   { id: "tb-subs", label: "pfSubtitles", icon: "info" },
