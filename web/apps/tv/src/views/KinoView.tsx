@@ -11,7 +11,7 @@ import { Poster } from "./VodView";
 import { kinoWords } from "./kinoWords";
 import "./kino.css";
 
-const LOOK = { poster: "kn-v", wide: "kn-w", top: "kn-t", big: "kn-b", studio: "kn-s", tile: "kn-c" } as const;
+const LOOK = { poster: "kn-v", wide: "kn-w", top: "kn-t", big: "kn-b", studio: "kn-s", tile: "kn-c", fan: "kn-f" } as const;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 type Asked = "from" | "type" | "genre" | "decade" | "country" | "order";
 /** Where the hall was left: a film opened from it returns there. */
@@ -35,6 +35,13 @@ function Card(p: { it: KinoItem; id: string; look: KinoRow["look"]; place?: numb
 /** A studio's mark, or a collection's still with its name over it. */
 function Tile(p: { tile: KinoTile; id: string; look: KinoTiles["look"]; onOpen: (x: KinoTile) => void }) {
   const [bad, setBad] = useState(false), none = bad || !p.tile.pic;
+  if (p.look === "fan") return (
+    <button class="kn-card kn-f" data-focus={p.id} onClick={() => p.onOpen(p.tile)}>
+      <span class="kn-pic">{(p.tile.fan ?? []).map((x, i) => <img key={i} class={`f${i}`} src={x} alt="" loading="lazy" decoding="async" />)}</span>
+      <span class="kn-name">{p.tile.name}</span>
+      <span class="kn-sub">{(kinoWords().count as string).replace("{n}", String(p.tile.n ?? 0))}</span>
+    </button>
+  );
   return (
     <button class={`kn-card ${LOOK[p.look]}`} data-focus={p.id} aria-label={p.tile.name} onClick={() => p.onOpen(p.tile)}>
       <span class="kn-pic">

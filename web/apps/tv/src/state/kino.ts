@@ -17,8 +17,8 @@ export interface KinoFilm { id: string; k: "m" | "s"; n: string; y: number; g: s
 export type KinoItem = (Movie | Show) & { film?: boolean; kino: KinoFilm };
 export interface KinoRow { id: string; name: string; look: "poster" | "wide" | "top" | "big"; items: KinoItem[] }
 /** A studio (its mark) or a collection (a still of its best film): OK shows its films alone. */
-export interface KinoTile { id: string; name: string; pic: string; of: "studio" | "set" }
-export interface KinoTiles { id: string; name: string; look: "studio" | "tile"; tiles: KinoTile[] }
+export interface KinoTile { id: string; name: string; pic: string; of: "studio" | "set"; /** The posters of its three best films. */ fan?: string[]; /** How many films. */ n?: number }
+export interface KinoTiles { id: string; name: string; look: "studio" | "tile" | "fan"; tiles: KinoTile[] }
 export interface KinoMark { id: string; name: string; pic: string }
 export interface KinoHall { films: KinoItem[]; studios: KinoMark[]; sets: Array<{ id: string; name: string; look: string }> }
 export type KinoOrder = "known" | "new" | "old" | "best" | "az";
@@ -148,7 +148,7 @@ export function choices<T extends string | number>(items: readonly KinoItem[], o
   return Array.from(n.entries()).filter(([, c]) => c >= least).sort((a, b) => b[1] - a[1]).map(([v]) => v);
 }
 
-const LEAST = 6, MOST = 20, TILES = 24;
+const LEAST = 6, MOST = 20, TILES = 40, FAN = 3;
 /** One film in several qualities, or in two libraries, stands in a row once. */
 const twin = (it: KinoItem) => `${it.name.toLowerCase()}|${it.kino.y}`;
 /** From the middle of December to the middle of January. */
@@ -168,17 +168,19 @@ export function rowsOf(items: readonly KinoItem[], words: Record<string, string>
     here.forEach((x) => used.add(x));
     rows.push({ id, name: words[id] ?? id, look, items: own });
   };
-  const count = new Map<string, { n: number; best: KinoItem | null }>(), seen = new Set<string>();
+  const count = new Map<string, { n: number; best: KinoItem | null; fan: string[] }>(), seen = new Set<string>();
   for (const it of all) {
     if (seen.has(twin(it))) continue;
     seen.add(twin(it));
-    for (const k of (it.kino.o ?? []).concat(it.kino.x ?? [])) { const c = count.get(k); if (!c) count.set(k, { n: 1, best: it.kino.b ? it : null }); else { c.n++; c.best ??= it.kino.b ? it : null; } }
+    for (const k of (it.kino.o ?? []).concat(it.kino.x ?? [])) { const c = count.get(k); const c1 = c ?? { n: 0, best: null, fan: [] }; if (!c) count.set(k, c1); c1.n++; c1.best ??= it.kino.b ? it : null; if (c1.fan.length < FAN && it.poster) c1.fan.push(it.poster); }
   }
   const shown = new Set<string>();
   const tiles = (id: string, look: KinoTiles["look"], list: KinoTile[], least = 4) => { if (list.length >= least) rows.push({ id, name: words[id] ?? id, look, tiles: list.slice(0, TILES) }); };
   const n = (id: string) => count.get(id)?.n ?? 0;
+  /** Films of one place, a poster over a poster. */
+  const fans = (id: string, list: ReadonlyArray<{ id: string; name: string }>, of: KinoTile["of"], least: number) => tiles(id, "fan", list.filter((x) => n(x.id) >= least).map((x) => ({ id: x.id, name: x.name, pic: "", of, fan: count.get(x.id)?.fan ?? [], n: n(x.id) })).filter((x) => x.fan.length === FAN), 2);
   /** A film is the picture of one collection only. */
-  const sets = (id: string, look: string, least: number) => tiles(id, "tile", hall.sets.filter((s) => s.look === look && n(s.id) >= least).sort((a, b) => n(b.id) - n(a.id)).map((s) => {
+  const sets = (id: string, look: string, least: number) => tiles(id, "tile", hall.sets.filter((s) => look.split(" ").indexOf(s.look) >= 0 && n(s.id) >= least).sort((a, b) => n(b.id) - n(a.id)).map((s) => {
     const best = all.find((it) => it.kino.b && !shown.has(it.kino.b) && (it.kino.x ?? []).indexOf(s.id) >= 0) ?? count.get(s.id)?.best;
     if (best?.kino.b) shown.add(best.kino.b);
     return { id: s.id, name: s.name, pic: (best && stillOf(best)) ?? "", of: "set" as const };
@@ -191,11 +193,13 @@ export function rowsOf(items: readonly KinoItem[], words: Record<string, string>
   add("latest", "poster", ordered(main, "new").filter((it) => it.kino.y >= now.getFullYear() - 1 && it.kino.v > 0));
   add("comedy", "poster", main.filter((it) => has(it, "комедия")));
   add("kids", "big", all.filter((it) => !world(it) && (has(it, "семейный") || toon(it))), 14);
-  sets("sets", "theme", 4);
+  sets("sets", "theme era", 4);
+  fans("brands", hall.studios.slice().sort((a, b) => n(b.id) - n(a.id)), "studio", 4);
   add("love", "poster", main.filter((it) => has(it, "мелодрама")));
   add("crime", "poster", main.filter((it) => has(it, "детектив") || has(it, "криминал")));
-  sets("sagas", "set", 2);
+  fans("sagas", hall.sets.filter((s) => s.look === "universe").concat(hall.sets.filter((s) => s.look === "set").sort((a, b) => n(b.id) - n(a.id))), "set", 3);
   add("war", "wide", main.filter((it) => has(it, "военный")));
+  sets("lands", "land", 4);
   add("adventure", "poster", main.filter((it) => has(it, "приключения") || has(it, "боевик")));
   add("fantasy", "poster", main.filter((it) => has(it, "фантастика") || has(it, "фэнтези")));
   sets("people", "person", 3);
