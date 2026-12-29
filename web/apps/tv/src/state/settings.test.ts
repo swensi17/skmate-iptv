@@ -107,3 +107,15 @@ describe("the channel list's views (Android 7897594f)", () => {
     expect(DEFAULTS.channelRows).toBe(0);
   });
 });
+
+describe("one row for looking for updates (#5977)", () => {
+  it("says what the two kept settings do, and keeps them as they are", async () => {
+    const { updateCheckOf, withUpdateCheck, pinsNow, DEFAULTS } = await import("./settings");
+    expect(updateCheckOf({ updateOnStart: true, updateEvery: "start" })).toBe("start");
+    expect(updateCheckOf({ updateOnStart: false, updateEvery: "start" })).toBe("never");
+    expect(updateCheckOf({ updateOnStart: false, updateEvery: "day" })).toBe("day");
+    expect(updateCheckOf(DEFAULTS)).toBe("6h");
+    for (const v of ["never", "start", "6h", "day"] as const) expect(updateCheckOf(withUpdateCheck(v))).toBe(v);
+    expect(pinsNow(["a", "update_startup", "update_every"])).toEqual(["a", "update_every"]);
+  });
+});

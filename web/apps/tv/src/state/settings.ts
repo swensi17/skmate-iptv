@@ -373,6 +373,20 @@ export function inMsx(): boolean {
   return typeof location === "undefined" ? false : readMsx(typeof window === "undefined" ? globalThis as unknown as Window : window);
 }
 
+export type UpdateCheck = "never" | Settings["updateEvery"];
+/** When a new version is looked for, as the one row says it: the two settings were two rows that said the same (#5977). */
+export function updateCheckOf(s: Pick<Settings, "updateOnStart" | "updateEvery">): UpdateCheck {
+  return s.updateEvery === "start" && !s.updateOnStart ? "never" : s.updateEvery;
+}
+export function withUpdateCheck(v: UpdateCheck): Pick<Settings, "updateOnStart" | "updateEvery"> {
+  return v === "never" ? { updateOnStart: false, updateEvery: "start" } : { updateOnStart: true, updateEvery: v };
+}
+/** The quick settings with the row that is gone turned into the one that took its place. */
+export function pinsNow(pinned: readonly string[]): string[] {
+  const list = pinned.map((k) => (k === "update_startup" ? "update_every" : k));
+  return list.filter((k, i) => list.indexOf(k) === i);
+}
+
 export type ChannelView = "list" | "compact" | "tiles";
 export type ChannelRows = 0 | 5 | 7 | 10 | 15 | 20;
 export const CHANNEL_ROWS: readonly ChannelRows[] = [0, 5, 7, 10, 15, 20];
@@ -430,6 +444,7 @@ export function load(): Settings {
     }
     // 2.9.x: the tiles are one of three views; a viewer who had them on keeps them.
     if (stored && (stored as { channelTiles?: boolean }).channelTiles === true && stored.channelView === undefined) stored.channelView = "tiles";
+    if (stored && Array.isArray(stored.quickPinned)) stored.quickPinned = pinsNow(stored.quickPinned);
     let got: Settings = stored ? { ...base, ...stored } : base;
     if (OLD_TV && localStorage.getItem("skmate.oldGuide278") === null) {
       try { localStorage.setItem("skmate.oldGuide278", "1"); } catch { /* no storage */ }
