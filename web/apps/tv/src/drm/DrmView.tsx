@@ -89,6 +89,7 @@ export function DrmView(p: DrmViewProps) {
       text: () => now.current.settings.fontSize / 100,
       popup: () => (now.current.settings.popupFontSize / 100) * (now.current.settings.popupSize / 100),
       window: () => previewSizeOf(now.current.settings),
+      rows: () => now.current.settings.channelRows ?? 0,
       language: () => document.documentElement.lang || "en",
       colours: detectPlatform() !== "tizen", // a Samsung remote has had none since 2016: they are named once one is pressed
     };
@@ -133,7 +134,7 @@ export function DrmView(p: DrmViewProps) {
   };
 
   useEffect(() => { emit.current("data"); }, [p.channels, p.favorites, p.recents, p.playlists, p.activeId, p.loading, p.error, p.settings, rev]);
-  useEffect(() => { emit.current("look"); }, [p.settings.fontSize, p.settings.popupFontSize, p.settings.popupSize, p.settings.previewSize]);
+  useEffect(() => { emit.current("look"); }, [p.settings.fontSize, p.settings.popupFontSize, p.settings.popupSize, p.settings.previewSize, p.settings.channelRows]);
   useEffect(() => { emit.current("guide"); }, [p.guide, p.now]);
   useEffect(() => { app.current?.suspend(p.suspended); }, [p.suspended]);
   // The design draws outside #app. The shell of the TV packages looks into #app after 20 seconds and takes an empty
