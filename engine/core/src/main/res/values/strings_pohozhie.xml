@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <!-- Heading of a row of films under the page of a film: the other films of the same story. -->
     <string name="title_parts">Other parts</string>
     <!-- Heading of a row of films under the page of a film. -->
     <string name="title_like">Similar</string>
     <!-- Shown under the cast when the library has nothing else with the actor. %1$s is the name. -->
-    <string name="title_actor_none">No other titles with %1$s in your library</string>
+    <string name="title_actor_none">No other titles with <xliff:g id="actor">%1$s</xliff:g> in your library</string>
 </resources>
