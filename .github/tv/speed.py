@@ -40,8 +40,13 @@ def measure(v,n,first):
     if LIGHT:
         # only what the remote feels, many times over: the arrow held down the list and up again
         rec(v,'cold start, ms',[cold()[0] for i in range(6)]); start(); key(20,20,wait=.5); r=[frames(1,lambda:hold(108 if i%2==0 else 103,5)) for i in range(10)]
-        for k in ('p50','p90','frames'): rec(v,'arrow held ten times, '+k,[x[k] for x in r])
-        rec(v,'arrow held, middle p50',statistics.median([x['p50'] for x in r])); return
+        def out(tag,r):
+            for x in r: x['janky %']=round(100*x['janky']/max(1,x['frames']),1)
+            for k in ('p50','p90','p95','p99','janky %','frames'): z=[x[k] for x in r]; rec(v,f'{tag}, {k}',[statistics.median(z),(min if k=='frames' else max)(z),z])
+        out('arrow held on the list',r); snap(f'sp-{v}-list')
+        out('page key held on the list',[frames(1,lambda:hold(109 if i%2==0 else 104,3)) for i in range(6)])
+        store('live_keys','OK=CHANNEL_LIST'); full(); key(23,wait=4); key(20,20,wait=.5); snap(f'sp-{v}-over')
+        out('arrow held over the live picture',[frames(1,lambda:hold(108 if i%2==0 else 103,5)) for i in range(8)]); snap(f'sp-{v}-over2'); store('live_keys',''); return
     c=[cold() for i in range(6)]; rec(v,'cold start, ms',[x[0] for x in c]); rec(v,'cold start steps',c[-1][1]); rec(v,'cold start skipped frames',[x[2] for x in c])
     put('owntv_locale','<string name="ui_language">de</string>'); c=[cold() for i in range(6)]; rec(v,'cold start in German, ms',[x[0] for x in c]); rec(v,'words on it',words(4)); snap(f'sp-{v}-german'); put('owntv_locale','<string name="ui_language"></string>'); start()
     snap(f'sp-{v}-list'); m=sh(f'dumpsys meminfo {P} | grep -m1 -E "TOTAL"').split(); rec(v,'memory on the list, MB',int(m[1])//1024 if len(m)>1 and m[1].isdigit() else -1)
