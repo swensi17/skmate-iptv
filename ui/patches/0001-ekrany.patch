@@ -1,8 +1,8 @@
 diff --git a/web/apps/tv/src/App.tsx b/web/apps/tv/src/App.tsx
-index abf9be4..2b4fa0a 100644
+index 66b678ac..24e47180 100644
 --- a/web/apps/tv/src/App.tsx
 +++ b/web/apps/tv/src/App.tsx
-@@ -51,6 +51,7 @@ import { setCategoriesPlaylist } from "./state/categories";
+@@ -55,6 +55,7 @@ import { setCategoriesPlaylist } from "./state/categories";
  import { PlayerView } from "./views/PlayerView";
  const SearchView = lazyView(loadSearchView);
  import type { Page } from "./views/SettingsSheet";
@@ -10,7 +10,7 @@ index abf9be4..2b4fa0a 100644
  const SettingsSheet = lazyView(loadSettingsSheet);
  const SportView = lazyView(loadSportView);
  const MultiviewScreen = lazyView(loadMultiviewScreen);
-@@ -73,6 +74,7 @@ import { mayStartPlaying, startStood, START_SAFE_MS } from "./state/bootGuard";
+@@ -77,6 +78,7 @@ import { mayStartPlaying, startStood, START_SAFE_MS } from "./state/bootGuard";
  import { note as journalNote } from "./state/journal";
  import { warmNameIndex } from "./state/nameIndex";
  import { DrmGate } from "./drm/DrmGate";
@@ -18,7 +18,7 @@ index abf9be4..2b4fa0a 100644
  import { ALL_FILLED, hasSport, isShown, savedFilled, saveFilled, type Filled } from "./state/sections";
  
  type Section = "live" | "movies" | "series" | "guide" | "sport" | "search";
-@@ -132,7 +134,7 @@ export function App() {
+@@ -137,7 +139,7 @@ export function App() {
    const [multiview, setMultiview] = useState<{ grid: Grid; limit: number } | null>(null);
    const openMultiview = (c: Channel) => {
      // Said before a channel is picked for the other half: that half stayed empty (#5427, #5465).
@@ -27,7 +27,7 @@ index abf9be4..2b4fa0a 100644
      const max = clampTiles(settings.multiviewTiles);
      setPlaying(null);
      setMultiview({ grid: openGrid(c, max), limit: 0 });
-@@ -207,7 +209,7 @@ export function App() {
+@@ -212,7 +214,7 @@ export function App() {
    const { compact, orient } = useLayout();
    const bottomBar = compact && orient === "portrait";
    // Updates wait for the picture to end: nothing interrupts a channel.
@@ -36,7 +36,7 @@ index abf9be4..2b4fa0a 100644
    const [sheetPage, setSheetPage] = useState<Page | null>(() => (place?.sheet ? (place.sheet as Page) : null));
    useEffect(() => { savePlace({ section, guideAsLive, sheet: sheet ? sheetPage ?? "" : null }); }, [section, guideAsLive, sheet, sheetPage]);
    // Where an open settings section came from, so one step back returns there: the menu, the channel screen, or the
-@@ -261,8 +263,12 @@ export function App() {
+@@ -268,8 +270,12 @@ export function App() {
        if (e.movementX === 0 && e.movementY === 0) return;
        const nav = document.querySelector(".tb-rail");
        const inside = nav?.contains(document.activeElement);
@@ -51,7 +51,7 @@ index abf9be4..2b4fa0a 100644
      };
      document.addEventListener("mousemove", onMove, { passive: true });
      return () => document.removeEventListener("mousemove", onMove);
-@@ -341,12 +347,14 @@ export function App() {
+@@ -357,13 +363,15 @@ export function App() {
      // The guide goes back to the menu it was opened from; any other place to the channels.
      if (section === "guide") { focusRail(); return true; }
      if (section !== "live") { setSection("live"); return true; }
@@ -60,14 +60,15 @@ index abf9be4..2b4fa0a 100644
      // The channels: a first Back goes back into what was being watched (#5536), a second within 2 s leaves the app.
      if (Date.now() - backAt < EXIT_BACK_MS) return exitApp();
      setBackAt(Date.now());
-     if (!isCompact()) backToWatched.current(); // a phone only says so: its Back led into the player and out of it for ever
+     // A phone only says so: its Back led into the player and out of it for ever. So does a viewer who wants it as before (#5997).
+     if (settings.backToLive && !isCompact()) backToWatched.current();
      return true;
--  }, () => { exitApp(); /* Back held about a second closes the app (MainActivity.kt:66-75) */ }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, pickingAvatar, details, multiview, sheet, sheetPage, sheetFrom, playing, section, guideAsLive]);
-+  }, () => { if (!desktop()) exitApp(); /* a window has its own button; on a TV Back held about a second closes the app (MainActivity.kt:66-75) */ }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, pickingAvatar, details, multiview, sheet, sheetPage, sheetFrom, playing, section, guideAsLive, full?.on]);
+-  }, () => { exitApp(); /* Back held about a second closes the app (MainActivity.kt:66-75) */ }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, pickingAvatar, details, multiview, sheet, sheetPage, sheetFrom, playing, section, guideAsLive, settings.backToLive]);
++  }, () => { if (!desktop()) exitApp(); /* a window has its own button; on a TV Back held about a second closes the app (MainActivity.kt:66-75) */ }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, pickingAvatar, details, multiview, sheet, sheetPage, sheetFrom, playing, section, guideAsLive, full?.on, settings.backToLive]);
  
    // The second Back of the two comes to the player that the first one opened: before the player's own answer to it.
    useEffect(() => {
-@@ -392,6 +400,11 @@ export function App() {
+@@ -409,6 +417,11 @@ export function App() {
      try { if (v && localStorage.getItem("skmate.ota.told") === v) v = null; else if (v) localStorage.setItem("skmate.ota.told", v); } catch { /* none */ }
      if (v) setTimeout(() => setFlash({ icon: "refresh", text: t("otaUpdated", { v: v! }) }), 1500);
    }, []);
@@ -79,7 +80,7 @@ index abf9be4..2b4fa0a 100644
    useEffect(() => { if (!flash) return; const id = setTimeout(() => setFlash(null), 5000); return () => clearTimeout(id); }, [flash]);
    // A playlist that has just loaded after being added from the settings: say so, and take the viewer to the channels.
    const wasLoading = useRef(false);
-@@ -405,6 +418,13 @@ export function App() {
+@@ -422,6 +435,13 @@ export function App() {
      }
      wasLoading.current = loading;
    }, [pl.status.kind]);
@@ -93,7 +94,7 @@ index abf9be4..2b4fa0a 100644
    const recEnd = useRecordingEnd();
    useEffect(() => {
      const e = recEnd.end;
-@@ -957,9 +977,10 @@ export function App() {
+@@ -998,9 +1018,10 @@ export function App() {
      </>
    );
    // What Settings asks: its sheet opens over a playing channel too, so its questions must be drawn there as well.
@@ -105,7 +106,7 @@ index abf9be4..2b4fa0a 100644
        {qr ? <QrDialog name={qr.name} address={qr.address} onClose={() => setQr(null)} /> : null}
        {doomedProfile ? (
          <Confirm
-@@ -1214,7 +1235,7 @@ export function App() {
+@@ -1266,7 +1287,7 @@ export function App() {
          ) : null}
        </nav>
        {/* The clock, the date and the weather (StageStatus.kt): on every screen but Settings; the menu does not move it. */}
@@ -116,7 +117,7 @@ index abf9be4..2b4fa0a 100644
        <Presence show={picking}>
 diff --git a/web/apps/tv/src/i18n/desktop.ts b/web/apps/tv/src/i18n/desktop.ts
 new file mode 100644
-index 0000000..76a6d19
+index 00000000..76a6d19c
 --- /dev/null
 +++ b/web/apps/tv/src/i18n/desktop.ts
 @@ -0,0 +1,106 @@
@@ -227,7 +228,7 @@ index 0000000..76a6d19
 +}
 +export const linesOfTheTv = (): string[] => [...OF_THE_TV];
 diff --git a/web/apps/tv/src/i18n/index.ts b/web/apps/tv/src/i18n/index.ts
-index e1571d6..5e3aa30 100644
+index e1571d6f..5e3aa30e 100644
 --- a/web/apps/tv/src/i18n/index.ts
 +++ b/web/apps/tv/src/i18n/index.ts
 @@ -1,3 +1,5 @@
@@ -251,7 +252,7 @@ index e1571d6..5e3aa30 100644
  }
 diff --git a/web/apps/tv/src/i18n/keys.test.ts b/web/apps/tv/src/i18n/keys.test.ts
 new file mode 100644
-index 0000000..4ccb2fa
+index 00000000..4ccb2fa4
 --- /dev/null
 +++ b/web/apps/tv/src/i18n/keys.test.ts
 @@ -0,0 +1,11 @@
@@ -268,7 +269,7 @@ index 0000000..4ccb2fa
 +});
 diff --git a/web/apps/tv/src/i18n/keys.ts b/web/apps/tv/src/i18n/keys.ts
 new file mode 100644
-index 0000000..5d9c41f
+index 00000000..5d9c41ff
 --- /dev/null
 +++ b/web/apps/tv/src/i18n/keys.ts
 @@ -0,0 +1,45 @@
@@ -318,7 +319,7 @@ index 0000000..5d9c41f
 +}
 +export const KEY_WORD_COUNT = NAMES.length;
 diff --git a/web/apps/tv/src/main.tsx b/web/apps/tv/src/main.tsx
-index 7ad09c4..8b4df01 100644
+index 7ad09c45..8b4df01f 100644
 --- a/web/apps/tv/src/main.tsx
 +++ b/web/apps/tv/src/main.tsx
 @@ -9,7 +9,7 @@ import "./app.css";
@@ -362,7 +363,7 @@ index 7ad09c4..8b4df01 100644
  const language = () => loadLanguage(load().language);
  /** The linked stylesheet is in (the legacy build carries no second copy of it): the first frame is never drawn bare. */
 diff --git a/web/apps/tv/src/platform/index.ts b/web/apps/tv/src/platform/index.ts
-index 28af7c1..dc3066d 100644
+index 28af7c19..dc3066d0 100644
 --- a/web/apps/tv/src/platform/index.ts
 +++ b/web/apps/tv/src/platform/index.ts
 @@ -1,3 +1,4 @@
@@ -386,7 +387,7 @@ index 28af7c1..dc3066d 100644
    const w = window as unknown as { tizen?: TizenApp; webOS?: WebOsApi; PalmSystem?: PalmSystemApi; parent?: Window; top?: Window };
    // The page may sit in a frame of another app (Media Station X opens a site in one): the Tizen API is then on the frame above.
 diff --git a/web/apps/tv/src/platform/videoPlane.test.ts b/web/apps/tv/src/platform/videoPlane.test.ts
-index 8a04469..e4a367f 100644
+index 8a044697..e4a367f5 100644
 --- a/web/apps/tv/src/platform/videoPlane.test.ts
 +++ b/web/apps/tv/src/platform/videoPlane.test.ts
 @@ -10,7 +10,7 @@ function page() {
@@ -431,7 +432,7 @@ index 8a04469..e4a367f 100644
      vi.useFakeTimers();
      const p = page();
 diff --git a/web/apps/tv/src/platform/videoPlane.ts b/web/apps/tv/src/platform/videoPlane.ts
-index 1ad1eb8..6ef4026 100644
+index 14ce5207..b6264355 100644
 --- a/web/apps/tv/src/platform/videoPlane.ts
 +++ b/web/apps/tv/src/platform/videoPlane.ts
 @@ -1,5 +1,5 @@
@@ -461,7 +462,7 @@ index 1ad1eb8..6ef4026 100644
  /** Ticks between full checks of what hides a picture (the rest reuse the last answer while it has not moved). */
  const DEEP_EVERY = 4;
  
-@@ -103,7 +116,7 @@ export function installVideoPlane(root: HTMLElement = document.documentElement,
+@@ -105,7 +118,7 @@ export function installVideoPlane(root: HTMLElement = document.documentElement,
        const isShown = !deep && known && known.shown && known.at === at ? true : shown(v, r);
        seen.set(v, { at, shown: isShown });
        if (!isShown) continue;
@@ -470,9 +471,9 @@ index 1ad1eb8..6ef4026 100644
        open.push(v);
        if (!first) first = { x1, y1, x2, y2 };
      }
-@@ -123,7 +136,7 @@ export function installVideoPlane(root: HTMLElement = document.documentElement,
-     if (light) strips = frameAround(strips, holes.length ? first : null, pageColor || "#232629");
-     else if (samsung) { strips = frameAround(strips, framed ? first : null, "var(--page)"); root.classList[framed ? "add" : "remove"]("video-framed"); }
+@@ -127,7 +140,7 @@ export function installVideoPlane(root: HTMLElement = document.documentElement,
+     const before = stood;
+     stood = open;
      if (!holes.length) { root.classList.remove("video-on"); root.style.removeProperty("--video-hole"); return; }
 -    root.style.setProperty("--video-hole", `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${holes.join(", ")})`);
 +    root.style.setProperty("--video-hole", inDesktop() ? `path(evenodd, "M0 0H32000V32000H0Z${holes.join("")}")` : `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${holes.join(", ")})`);
@@ -480,7 +481,7 @@ index 1ad1eb8..6ef4026 100644
      // A Samsung live stream may name its size only after "playing": the hole opens then, later than the redraws that
      // follow "playing", and the plane stayed blank under it until something else on the page was drawn (#4398).
 diff --git a/web/apps/tv/src/state/desktop.ts b/web/apps/tv/src/state/desktop.ts
-index da7fcce..6dd3ba4 100644
+index da7fcce2..6dd3ba49 100644
 --- a/web/apps/tv/src/state/desktop.ts
 +++ b/web/apps/tv/src/state/desktop.ts
 @@ -11,6 +11,12 @@ export interface RecordingUpdate {
@@ -509,10 +510,10 @@ index da7fcce..6dd3ba4 100644
  /** Full screen in the Windows app: whether it is on and the switch; null where there is no window to switch. */
  export function useFullScreen(): { on: boolean; toggle: () => void } | null {
 diff --git a/web/apps/tv/src/state/fetchPlaylist.ts b/web/apps/tv/src/state/fetchPlaylist.ts
-index 71f7e6b..dc1b7ef 100644
+index 01501bd8..389a5e86 100644
 --- a/web/apps/tv/src/state/fetchPlaylist.ts
 +++ b/web/apps/tv/src/state/fetchPlaylist.ts
-@@ -107,6 +107,9 @@ async function fetchPlaylistInner(url: string, fetchFn: typeof fetch = fetch, ti
+@@ -117,6 +117,9 @@ async function fetchPlaylistInner(url: string, fetchFn: typeof fetch = fetch, ti
      const plain = failed ? plainOwn(url) : null;
      if (plain) { try { return await readText(plain, fetchFn, timeoutMs); } catch { /* the first failure stands */ } }
      if (e instanceof PlaylistError) throw e;
@@ -523,10 +524,10 @@ index 71f7e6b..dc1b7ef 100644
      // it cannot be read, but it succeeds when the server is there, so then the server only refuses the browser.
      if (await reachable(url, fetchFn)) {
 diff --git a/web/apps/tv/src/state/guideTransport.ts b/web/apps/tv/src/state/guideTransport.ts
-index 50adb89..16ca670 100644
+index e617c8df..37de58a2 100644
 --- a/web/apps/tv/src/state/guideTransport.ts
 +++ b/web/apps/tv/src/state/guideTransport.ts
-@@ -50,7 +50,8 @@ export function guideOpener(proxy: string, follow = true): (url: string, init?:
+@@ -53,7 +53,8 @@ export function guideOpener(proxy: string, follow = true): (url: string, init?:
      } catch (e) {
        if (init?.signal?.aborted) throw e;
        // An address that is only a signpost (a redirect without CORS headers): ask our server where it ends, read it there.
@@ -535,9 +536,9 @@ index 50adb89..16ca670 100644
 +      if (follow && !known && !(e as { net?: string } | null)?.net) {
          const end = await resolveEnd(url);
          if (end && !init?.signal?.aborted) {
-           try { return await fetch(end, init); } catch { /* the proxy, if there is one, then the first failure */ }
+           try { return await fetch(pageUrl(end), init); } catch { /* the proxy, if there is one, then the first failure */ }
 diff --git a/web/apps/tv/src/state/playerTiles.ts b/web/apps/tv/src/state/playerTiles.ts
-index cd7e858..33c957a 100644
+index a735b94f..81758576 100644
 --- a/web/apps/tv/src/state/playerTiles.ts
 +++ b/web/apps/tv/src/state/playerTiles.ts
 @@ -1,7 +1,7 @@
@@ -568,7 +569,7 @@ index cd7e858..33c957a 100644
  const KNOWN = PLAYER_TILES.map((x) => x.id);
 diff --git a/web/apps/tv/src/state/settingsPlace.ts b/web/apps/tv/src/state/settingsPlace.ts
 new file mode 100644
-index 0000000..b4ed714
+index 00000000..b4ed714d
 --- /dev/null
 +++ b/web/apps/tv/src/state/settingsPlace.ts
 @@ -0,0 +1,4 @@
@@ -577,19 +578,19 @@ index 0000000..b4ed714
 +export const openSubNext = (key: string): void => { next = key; };
 +export const takeSubNext = (): string | null => { const k = next; next = null; return k; };
 diff --git a/web/apps/tv/src/state/usePlayback.ts b/web/apps/tv/src/state/usePlayback.ts
-index 416be72..d22b008 100644
+index fad76df1..3459f1c5 100644
 --- a/web/apps/tv/src/state/usePlayback.ts
 +++ b/web/apps/tv/src/state/usePlayback.ts
-@@ -11,7 +11,7 @@ import type { Channel } from "@skmate/core";
+@@ -14,7 +14,7 @@ import type { Channel } from "@skmate/core";
  import {
-   agentOf, audioToSelect, classifyFailure, defaultEngines, engineMemory, itemPrefs, PlayerLadder, probeFailure, secureTwin, TWIN_TIMEOUT_MS, subtitleAction, SUBTITLES_OFF,
+   agentOf, fetchRenditions, namedBy, SoundChoice, classifyFailure, defaultEngines, engineMemory, itemPrefs, PlayerLadder, probeFailure, secureTwin, TWIN_TIMEOUT_MS, subtitleAction, SUBTITLES_OFF,
    type EngineFacts, type EnginePreference, type FailureReason, type PlayerEngine, type TrackOption, type TrackSource,
 -  probeStream, streamWarmer, BUSY_RX, LIMIT_RX, falseStart, heldFor, putLast,
 +  probeStream, streamWarmer, BUSY_RX, LIMIT_RX, falseStart, heldFor, putLast, inDesktop,
+   pictureMoved,
  } from "@skmate/player";
  
- export type PlayState = "loading" | "playing" | "failed";
-@@ -223,7 +223,7 @@ export function usePlayback(
+@@ -256,7 +256,7 @@ export function usePlayback(
      const log = (line: string) => { if (o.log) console.info(`[player] ${line}`); };
      // Why an engine gave up goes to the console: the one line that tells a codec problem from a dead stream.
      // Only Samsung's own player sends it: elsewhere a set agent would only push the stream off the TV's decoder.
@@ -598,7 +599,7 @@ index 416be72..d22b008 100644
      const engines = defaultEngines({ preference: byPage ? "auto" : o.engine, agentFirst: agentOf(headers) !== null, hlsFirst: hlsFirstHere(), bufferSeconds: o.bufferSeconds, liveBehindSeconds: o.liveBehindSeconds, ...(o.maxHeight ? { maxHeight: o.maxHeight } : {}), ...(o.silent ? { silent: true } : {}), ...(OLD_TV && o.live ? { avStartSeconds: OLD_START_SECONDS } : {}) });
      // On "Auto" the player that opened this stream last time goes first (no wait for the others to give up).
      const auto = (o.engine ?? "auto") === "auto" && !o.liveBehindSeconds && !o.maxHeight;
-@@ -257,7 +257,7 @@ export function usePlayback(
+@@ -290,7 +290,7 @@ export function usePlayback(
        if (twin) { if (o.explain) leaveSecure(window); setReason("mixed"); return; }
        const known = said.map(classifyFailure).filter((r): r is FailureReason => r !== null).pop() ?? null;
        if (known) { setReason(known); return; }
@@ -607,23 +608,23 @@ index 416be72..d22b008 100644
        if (offlineNow()) return; // the screen says "no internet" already
        const url = source0.url;
        void probeFailure(url).then((r) => {
-@@ -443,7 +443,7 @@ export function usePlayback(
-       read();
+@@ -517,7 +517,7 @@ export function usePlayback(
+       }
      };
  
--    const source = { url: twin ?? source0.url, ...(headers ? { headers } : {}), ...(o.live === false ? { fromStart: true } : {}) };
-+    const source = { url: twin ?? source0.url, ...(headers ? { headers } : {}), ...(o.live === false ? { fromStart: true } : {}), live: o.live === true };
+-    const source = { url: twin ?? source0.url, ...(headers ? { headers } : {}), ...(o.live === false ? { fromStart: true } : {}), sound: nextSound };
++    const source = { url: twin ?? source0.url, ...(headers ? { headers } : {}), ...(o.live === false ? { fromStart: true } : {}), live: o.live === true, sound: nextSound };
      const sinceLast = Date.now() - lastTuneAt;
-     lastTuneAt = Date.now();
+     if (!over) lastTuneAt = Date.now(); // nothing is opened: the next channel need not wait for it
      const settle = zapSettle(sinceLast, detectPlatform() === "tizen");
 diff --git a/web/apps/tv/src/state/warmNext.ts b/web/apps/tv/src/state/warmNext.ts
-index d17db34..dd66bca 100644
+index b4793f3f..7ec1dfe8 100644
 --- a/web/apps/tv/src/state/warmNext.ts
 +++ b/web/apps/tv/src/state/warmNext.ts
 @@ -1,5 +1,5 @@
  import type { Channel } from "@skmate/core";
--import { engineMemory, warmUp, warmer, type EnginePreference } from "@skmate/player";
-+import { engineMemory, inDesktop, warmUp, warmer, type EnginePreference } from "@skmate/player";
+-import { engineMemory, pageUrl, warmUp, warmer, type EnginePreference } from "@skmate/player";
++import { engineMemory, inDesktop, pageUrl, warmUp, warmer, type EnginePreference } from "@skmate/player";
  import { OLD_TV } from "../platform/oldTv";
  
  /** The picture plays this long before the next channel is looked at: the channel just opened has the line to itself first. */
@@ -638,7 +639,7 @@ index d17db34..dd66bca 100644
      void mayWarm(next.url).then((ok) => { if (ok && !off) void warmUp({ url: next.url, ...(next.headers ? { headers: next.headers } : {}) }); });
 diff --git a/web/apps/tv/src/state/windowBar.test.ts b/web/apps/tv/src/state/windowBar.test.ts
 new file mode 100644
-index 0000000..d4ed12c
+index 00000000..d4ed12cc
 --- /dev/null
 +++ b/web/apps/tv/src/state/windowBar.test.ts
 @@ -0,0 +1,22 @@
@@ -666,7 +667,7 @@ index 0000000..d4ed12c
 +});
 diff --git a/web/apps/tv/src/state/windowBar.ts b/web/apps/tv/src/state/windowBar.ts
 new file mode 100644
-index 0000000..155bda5
+index 00000000..155bda58
 --- /dev/null
 +++ b/web/apps/tv/src/state/windowBar.ts
 @@ -0,0 +1,43 @@
@@ -714,7 +715,7 @@ index 0000000..155bda5
 +  }
 +}
 diff --git a/web/apps/tv/src/views/AddSource.tsx b/web/apps/tv/src/views/AddSource.tsx
-index 89f5b9d..370bd38 100644
+index 89f5b9db..370bd38c 100644
 --- a/web/apps/tv/src/views/AddSource.tsx
 +++ b/web/apps/tv/src/views/AddSource.tsx
 @@ -8,7 +8,7 @@ import { canPickFiles } from "../platform/files";
@@ -765,7 +766,7 @@ index 89f5b9d..370bd38 100644
      setCopied(link);
 diff --git a/web/apps/tv/src/views/Bring.tsx b/web/apps/tv/src/views/Bring.tsx
 new file mode 100644
-index 0000000..16e00b8
+index 00000000..16e00b8d
 --- /dev/null
 +++ b/web/apps/tv/src/views/Bring.tsx
 @@ -0,0 +1,90 @@
@@ -860,21 +861,21 @@ index 0000000..16e00b8
 +  };
 +}
 diff --git a/web/apps/tv/src/views/FilmHud.tsx b/web/apps/tv/src/views/FilmHud.tsx
-index 9cc7ab5..07c2a48 100644
+index f32b0406..873c4b4e 100644
 --- a/web/apps/tv/src/views/FilmHud.tsx
 +++ b/web/apps/tv/src/views/FilmHud.tsx
 @@ -1,6 +1,7 @@
  import { useState } from "preact/hooks";
- import { Icon } from "@skmate/ui";
+ import { Icon, type IconName } from "@skmate/ui";
  import { t } from "../i18n";
 +import { desktop } from "../state/desktop";
  import { compactLayout, hms, type InfoClockPlace, TrackGlyph } from "./PlayerChrome";
  import { SeekTimeline } from "./SeekTimeline";
  import { StreamCorner } from "./StreamCorner";
-@@ -82,6 +83,13 @@ export function FilmHud(p: {
-           <span class="tpk-side end" />
+@@ -91,6 +92,13 @@ export function FilmHud(p: {
+           </span>
          </div>
-         <div class="tb-tiles film" role="toolbar">
+         <div class="tb-tiles vod-tiles" role="toolbar">
 +          {/* A mouse has no Back key: on a computer the way out of the film stands first in the row. */}
 +          {desktop() ? (
 +            <button class="tb-tile" data-focus="vod-out" onClick={p.onBack}>
@@ -884,9 +885,9 @@ index 9cc7ab5..07c2a48 100644
 +          ) : null}
            {p.tiles.map((x) => (
              <button key={x.id} class={`tb-tile${x.active ? " active" : ""}`} data-focus={x.id} aria-pressed={x.active} onClick={x.run}>
-               <span class="tb-disc">{x.icon === "audio" || x.icon === "subtitle" ? <TrackGlyph kind={x.icon} size={32} /> : <Icon name={x.icon} size={32} />}</span>
+               <span class="tb-disc">{x.icon === "audio" || x.icon === "subtitle" ? <TrackGlyph kind={x.icon} size={32} /> : x.icon === "restart" ? <TransportIcon name="restart" /> : <Icon name={x.icon} size={32} />}</span>
 diff --git a/web/apps/tv/src/views/GuideView.tsx b/web/apps/tv/src/views/GuideView.tsx
-index eb00dbd..4dd2734 100644
+index 2604fa02..78d03f6b 100644
 --- a/web/apps/tv/src/views/GuideView.tsx
 +++ b/web/apps/tv/src/views/GuideView.tsx
 @@ -4,7 +4,7 @@ import { UiContext } from "../state/UiContext";
@@ -897,7 +898,7 @@ index eb00dbd..4dd2734 100644
 +import { Button, createPager, focusFirst, memo, focusWithoutScroll, Icon, isBack, isMenuKey, logoGate, Menu, MenuItem, useLayout, useOwnBack, useStageHeight } from "@skmate/ui";
  import { t } from "../i18n";
  import { channelKey } from "../state/favorites";
- import { channelNumbers } from "../state/channelNumbers";
+ import { channelNumbers, placesInGroups } from "../state/channelNumbers";
 @@ -65,8 +65,8 @@ function labelWidth(names: readonly string[], numLeft: number): number {
    return Math.round(Math.max(LABEL_MIN, Math.min(LABEL_MAX, 8 + numLeft + 78 + widest + 14)));
  }
@@ -1064,7 +1065,7 @@ index eb00dbd..4dd2734 100644
              {textW > 44 ? (
                <div class="gd-in" style={tx > vx ? { paddingLeft: `${16 + tx - vx}px` } : undefined}>
 diff --git a/web/apps/tv/src/views/HelpPages.tsx b/web/apps/tv/src/views/HelpPages.tsx
-index ad94d8c..d6373ec 100644
+index ad94d8c9..d6373ec0 100644
 --- a/web/apps/tv/src/views/HelpPages.tsx
 +++ b/web/apps/tv/src/views/HelpPages.tsx
 @@ -1,6 +1,10 @@
@@ -1122,7 +1123,7 @@ index ad94d8c..d6373ec 100644
            </div>
          </div>
 diff --git a/web/apps/tv/src/views/HomeStatus.tsx b/web/apps/tv/src/views/HomeStatus.tsx
-index f60e0a4..31a0afe 100644
+index f60e0a49..31a0afe2 100644
 --- a/web/apps/tv/src/views/HomeStatus.tsx
 +++ b/web/apps/tv/src/views/HomeStatus.tsx
 @@ -206,14 +206,14 @@ function Rolling({ text, class: cls, style }: { text: string; class: string; sty
@@ -1144,7 +1145,7 @@ index f60e0a4..31a0afe 100644
          <Rolling class="home-status-sub" text={dateText(now)} style={color(look?.clockDateColor)} />
 diff --git a/web/apps/tv/src/views/Keys.tsx b/web/apps/tv/src/views/Keys.tsx
 new file mode 100644
-index 0000000..ba92159
+index 00000000..ba921595
 --- /dev/null
 +++ b/web/apps/tv/src/views/Keys.tsx
 @@ -0,0 +1,49 @@
@@ -1198,7 +1199,7 @@ index 0000000..ba92159
 +  }, true);
 +}
 diff --git a/web/apps/tv/src/views/LinkDialog.tsx b/web/apps/tv/src/views/LinkDialog.tsx
-index 95e1134..14e0ede 100644
+index 128bb7b8..3c445eb6 100644
 --- a/web/apps/tv/src/views/LinkDialog.tsx
 +++ b/web/apps/tv/src/views/LinkDialog.tsx
 @@ -2,7 +2,7 @@ import { createPortal } from "@skmate/ui";
@@ -1207,21 +1208,21 @@ index 95e1134..14e0ede 100644
  import { t } from "../i18n";
 -import { desktop, type CompanionEvent, type CompanionPayload } from "../state/desktop";
 +import { desktopWith, type CompanionEvent, type CompanionPayload } from "../state/desktop";
- import { canLan, openLan } from "../state/lanPair";
+ import { canLan, lanPackage, openLan } from "../state/lanPair";
  import { openDrop } from "../state/mqttDrop";
  import { canOpen } from "../state/pairCrypto";
-@@ -48,7 +48,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+@@ -56,7 +56,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
     */
    const [incoming, setIncoming] = useState<CompanionPayload | null>(null);
-   /** Where the phone is: on the TV's own Wi-Fi, or anywhere with internet. */
--  const [near, setNear] = useState(() => !desktop() && p.mode === "add" && canLan());
-+  const [near, setNear] = useState(() => !desktopWith("companion") && p.mode === "add" && canLan());
-   /** The TV can open its own page: the button between the two is there. */
-   const [canNear, setCanNear] = useState(near);
-   /** The page on the Wi-Fi was open its ten minutes and is closed. */
-@@ -80,12 +80,12 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
-     return () => { document.removeEventListener("visibilitychange", seen); clearTimeout(again); shut?.(); };
-   }, [round, near]);
+   /** The page on the TV's own Wi-Fi is being opened or is open. */
+-  const [home, setHome] = useState(() => !desktop() && p.mode === "add" && canLan());
++  const [home, setHome] = useState(() => !desktopWith("companion") && p.mode === "add" && canLan());
+   /** The code through the internet is asked for or is there; both are on while the TV's service is slow to start. */
+   const [net, setNet] = useState(!home);
+   const netNow = useRef(net);
+@@ -107,12 +107,12 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+     return () => { document.removeEventListener("visibilitychange", seen); clearTimeout(again); clearTimeout(wait); shut?.(); };
+   }, [round, home]);
    // What came was not added (the text under the window says why): its code is used up, so a new one is shown.
 -  const refused = !desktop() && !!p.children;
 +  const refused = !desktopWith("companion") && !!p.children;
@@ -1229,21 +1230,21 @@ index 95e1134..14e0ede 100644
    // Through the internet: the code and the wait go through the SkMate service, a new code each ten minutes, and a
    // broker of ours, once the list has one, listens beside it for a phone whose provider closes the service.
    useEffect(() => {
--    if (desktop() || p.mode !== "add" || near) return;
-+    if (desktopWith("companion") || p.mode !== "add" || near) return;
-     let live = true;
-     // The held wait is cut when the window closes: a playlist sent later must reach the next wait, not a dead one.
-     const stop = typeof AbortController === "function" ? new AbortController() : null;
-@@ -148,7 +148,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
-     return () => { live = false; clearTimeout(late); clearTimeout(beside); shut?.(); stop?.abort(); };
-   }, [round, near]);
+-    if (desktop() || p.mode !== "add" || !net) return;
++    if (desktopWith("companion") || p.mode !== "add" || !net) return;
+     /** False as soon as the window went over to the home QR, before this effect is undone. */
+     let on = true;
+     const alive = () => on && netNow.current;
+@@ -177,7 +177,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+     return () => { on = false; clearTimeout(late); clearTimeout(beside); shut?.(); stop?.abort(); };
+   }, [round, net]);
    useEffect(() => {
 -    const app = desktop();
 +    const app = desktopWith("companion");
      if (!app) return;
      let live = true;
      setLink(null);
-@@ -162,13 +162,13 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+@@ -191,18 +191,18 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
    }, [round]);
    const root = useReturnFocus();
    useOwnBack(root, p.onClose);
@@ -1255,12 +1256,18 @@ index 95e1134..14e0ede 100644
    const typeHere = p.onManual ? (
      <button class="st-focusable code-new" data-focus="link-manual" onClick={p.onManual}><Icon name="edit" size={26} /><span>{t("wizTypeHere")}</span></button>
    ) : null;
+   /** To the other QR and anew: a page or a code that did not come gets another try. */
+   const way = (toHome: boolean) => { setFailed(false); setOver(false); setLink(null); setHome(toHome); toNet(!toHome); setRound((n) => n + 1); };
+   // Said by the TV itself: this package has no service. Not before that, and not where no package has one.
+-  const lacks = !canNear && !desktop() && p.mode === "add" ? lanPackage() : null;
++  const lacks = !canNear && !desktopWith("companion") && p.mode === "add" ? lanPackage() : null;
+   const lack = lacks ? <div class="code-pack">{t("phoneNeedPackage", { file: lacks })}</div> : null;
 -  const otherWay = canNear && !desktop() ? (
 +  const otherWay = canNear && !desktopWith("companion") ? (
-     <button class="st-focusable code-new" data-focus="link-way" onClick={() => { setFailed(false); setOver(false); setLink(null); setNear(!near); }}>
+     <button class="st-focusable code-new" data-focus="link-way" onClick={() => way(!near)}>
        <Icon name={near ? "language" : "home"} size={26} /><span>{t(near ? "phoneOtherNet" : "phoneSameNet")}</span>
      </button>
-@@ -177,8 +177,8 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+@@ -211,8 +211,8 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
    // the Windows app shows this, and there the page is sized by Electron's zoom, not by scaling #app.
    return createPortal(
      <div class="scrim link-scrim" data-modal ref={root} onClick={p.onClose}>
@@ -1271,25 +1278,25 @@ index 95e1134..14e0ede 100644
          {incoming ? (
            <div class="link-confirm">
              <div class="link-confirm-t">{t("phoneConfirmTitle")}</div>
-@@ -186,7 +186,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+@@ -220,7 +220,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
              {incoming.name ? <div class="link-confirm-name">{incoming.name}</div> : null}
            </div>
          ) : failed ? (
--          <div class="dialog-body" style={{ textAlign: "center" }}>{desktop() ? t("cpUnauthorized") : t(online ? "phoneNoServer" : "phoneNoLink", { add: t("sa_settings_sources_add") })}</div>
-+          <div class="dialog-body" style={{ textAlign: "center" }}>{desktopWith("companion") ? t("cpUnauthorized") : t(online ? "phoneNoServer" : "phoneNoLink", { add: t("sa_settings_sources_add") })}</div>
+-          <div class="dialog-body" style={{ textAlign: "center" }}>{desktop() ? t("cpUnauthorized") : t(online ? "phoneNoServer" : "phoneNoLink", { add: t("sa_settings_sources_add") })}{lack}</div>
++          <div class="dialog-body" style={{ textAlign: "center" }}>{desktopWith("companion") ? t("cpUnauthorized") : t(online ? "phoneNoServer" : "phoneNoLink", { add: t("sa_settings_sources_add") })}{lack}</div>
          ) : relay && over ? (
            <>
              <div class="code-over">{t("phoneTimeOver", { code: t("sa_settings_tg_remote_new_code") })}</div>
-@@ -205,7 +205,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+@@ -239,7 +239,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
              {otherWay}
              {typeHere}
            </>
 -        ) : url && !desktop() ? (
 +        ) : url && !desktopWith("companion") ? (
            <>
-             <CodeCard big qr={url} code={link.pin} until={link.until} address={link.address ? `${link.address} · PIN ${link.pin}` : undefined} hint={t(link.address ? "phoneNearHint" : "phoneScanHint")} />
+             <CodeCard big qr={url} code={link.pin} until={link.until} address={link.address ? `${link.address} · PIN ${link.pin}` : undefined} hint={link.address ? unseen ? t("phoneNoPage", { button: t("phoneOtherNet") }) : t("phoneNearHint") : t("phoneScanHint")} />
              {link.typed ? <div class="code-pc">{t("phoneFromPc")} <b>{link.typed.slice(0, 4)} {link.typed.slice(4)}</b></div> : null}
-@@ -220,8 +220,8 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+@@ -255,8 +255,8 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
              <div class="qr-code"><Qr text={url} size={300} /></div>
              <div class="link-text">
                <div class="link-url">{link.urls.map((u) => <div key={u}>{u.replace(/\/$/, "")}</div>)}</div>
@@ -1300,16 +1307,16 @@ index 95e1134..14e0ede 100644
              </div>
            </div>
          ) : (
-@@ -238,7 +238,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+@@ -273,7 +273,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
            ) : (
              <>
                {failed && p.onManual ? <button class="btn primary" data-focus="link-manual" onClick={p.onManual}>{t("wizTypeHere")}</button> : null}
--              {failed && canNear && !desktop() ? <button class="btn" data-focus="link-way" onClick={() => setNear(true)}>{t("phoneSameNet")}</button> : null}
-+              {failed && canNear && !desktopWith("companion") ? <button class="btn" data-focus="link-way" onClick={() => setNear(true)}>{t("phoneSameNet")}</button> : null}
+-              {failed && canNear && !desktop() ? <button class="btn" data-focus="link-way" onClick={() => way(true)}>{t("phoneSameNet")}</button> : null}
++              {failed && canNear && !desktopWith("companion") ? <button class="btn" data-focus="link-way" onClick={() => way(true)}>{t("phoneSameNet")}</button> : null}
                {failed ? <button class="btn" data-focus="link-retry" onClick={() => setRound((n) => n + 1)}>{t("playerRetry")}</button> : null}
                <button class="btn" data-focus="link-done" onClick={p.onClose}>{t("done")}</button>
              </>
-@@ -247,6 +247,6 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+@@ -282,6 +282,6 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
        </div>
      </div>,
      // A TV draws its whole interface in the scaled stage (#app): the dialog goes there to be sized with it.
@@ -1318,15 +1325,15 @@ index 95e1134..14e0ede 100644
    );
  }
 diff --git a/web/apps/tv/src/views/LiveView.tsx b/web/apps/tv/src/views/LiveView.tsx
-index d2a7f0e..95d1621 100644
+index a27e44ec..273f87c9 100644
 --- a/web/apps/tv/src/views/LiveView.tsx
 +++ b/web/apps/tv/src/views/LiveView.tsx
 @@ -13,8 +13,9 @@ import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } fro
  import { groupsOf, type Channel } from "@skmate/core";
  import { streamWarmer, WARM_REST_MS } from "@skmate/player";
  import type { Programme } from "@skmate/epg";
--import { keepRowsWhole, focusFirst, Icon, isBack, createPager, isMenuKey, Menu, MenuItem, pagingDirection, Presence, runGate, useLayout, VirtualList } from "@skmate/ui";
-+import { keepRowsWhole, focusFirst, Icon, isBack, createPager, isMenuKey, Menu, MenuItem, pagingDirection, Presence, runGate, useLayout, useStageHeight, VirtualList } from "@skmate/ui";
+-import { keepRowsWhole, focusFirst, Icon, isBack, createPager, isMenuKey, Menu, MenuItem, pagingDirection, pastEnd, Presence, runGate, useLayout, VirtualList } from "@skmate/ui";
++import { keepRowsWhole, focusFirst, Icon, isBack, createPager, isMenuKey, Menu, MenuItem, pagingDirection, pastEnd, Presence, runGate, useLayout, useStageHeight, VirtualList } from "@skmate/ui";
  import { comparer } from "../state/collate";
 +import { desktop } from "../state/desktop";
  import { moveIn } from "../state/moveIn";
@@ -1340,7 +1347,7 @@ index d2a7f0e..95d1621 100644
  /** Focus resting this long on a row moves the preview to it (LiveScreen.kt PreviewDwellMs). */
  const DWELL_MS = 1000;
  const TYPING_PAUSE_MS = 180;
-@@ -391,7 +391,8 @@ export function LiveView(p: Props) {
+@@ -395,7 +395,8 @@ export function LiveView(p: Props) {
    const pvSize = compact ? 0 : previewSizeOf(p.settings);
    const rowsBox = useRef<HTMLDivElement>(null);
    const chipsBox = useRef<HTMLDivElement>(null);
@@ -1350,7 +1357,7 @@ index d2a7f0e..95d1621 100644
    const groups = useMemo(() => groupsOf(p.channels), [p.channels]);
    // The viewer's own order inside a group or the favourites (channel menu › Move); each save draws the list anew.
    const [order, setOrder] = useState(loadChannelOrder);
-@@ -459,7 +460,8 @@ export function LiveView(p: Props) {
+@@ -475,7 +476,8 @@ export function LiveView(p: Props) {
    const textK = textScale(p.settings.fontSize);
    /** Compact: a row grows with the text past 120 %, so a name never touches the bar of the row above. */
    const rowC = ROW_C + Math.max(0, Math.round((p.settings.fontSize - 120) / 2));
@@ -1358,9 +1365,9 @@ index d2a7f0e..95d1621 100644
 +  // The usual rows share the list's height out between them: no empty strip under the last one.
 +  const rowPitch = !tiles && listRows > 0 ? Math.max(38, Math.floor(listH / listRows)) : wholeRows(Math.max(ROW_PITCH, rowNeed(textK)), listH - 8);
    const counted = !tiles && listRows > 0;
+   const oldZoom = OLD_TV && counted ? rowZoom(rowPitch, textK) : null;
    const rowScale = counted ? Math.min(1.2, Math.max(0.45, rowPitch / ROW_PITCH)) : 1;
-   // A counted row may not grow: its text stops growing instead, so the lines never run into the next row.
-@@ -467,7 +469,7 @@ export function LiveView(p: Props) {
+@@ -484,7 +486,7 @@ export function LiveView(p: Props) {
    const tileShown = wantRows > 0 ? wantRows : TILES_AUTO;
    // A larger window takes room from the list: fewer tiles across, each as big as before.
    const TILES_PER_ROW = tilesAcross(tileColumns(tileShown), pvSize);
@@ -1369,7 +1376,7 @@ index d2a7f0e..95d1621 100644
    const tileScale = Math.min(1.15, Math.max(0.5, (tilePitch - 12) / 184));
    const [lineProg, setLineProg] = useState<Programme | null>(null);
    // The list stays shrunk only while the focus is in the programme column (its days included).
-@@ -858,7 +860,7 @@ export function LiveView(p: Props) {
+@@ -882,7 +884,7 @@ export function LiveView(p: Props) {
      // Compact: ▲ from the toolbar reaches the category chips (the TV has none: ▲ goes nowhere).
      if (key(e, "ArrowUp", 38)) { stop(e); if (compact) focusFirst(document, `chip:${group}`); return; }
      if (key(e, "ArrowDown", 40)) { stop(e); if (!focusCurrentRow()) focusFirst(document); return; }
@@ -1378,7 +1385,7 @@ index d2a7f0e..95d1621 100644
      if (key(e, "ArrowRight", 39) && id === "live-more") { stop(e); }
    };
    // A row: ◀ the categories, ▶ the schedule under the preview, ▼ past the last row nowhere (▲ past the first: the toolbar).
-@@ -978,6 +980,12 @@ export function LiveView(p: Props) {
+@@ -1005,6 +1007,12 @@ export function LiveView(p: Props) {
          <h1 class="home-title">{t("navLive")}</h1>
          <div class="home-list">
            <div class="home-tools" onKeyDown={onToolsKey as unknown as (e: Event) => void} onFocusIn={() => clearTimeout(timer.current)}>
@@ -1391,25 +1398,25 @@ index d2a7f0e..95d1621 100644
              <SearchEntry id="live-search" value={query} placeholder={t("homeSearchIn", { name: groupLabel })}
                entryTitle={t("homeSearchIn", { name: groupLabel })} entryHint={t("searchChannelsHint")}
                results=".home-rows .vlist"
-@@ -1011,7 +1019,7 @@ export function LiveView(p: Props) {
+@@ -1038,7 +1046,7 @@ export function LiveView(p: Props) {
              ) : tiles ? (
                // A list of its own per category: the one before it must not leave its scroll behind (#3229).
                <VirtualList key={`${group}.${landed}`}
--                items={tileRows} rowHeight={tilePitch} height={LIST_HEIGHT} pageSize={3} room={1} columns wrap={p.settings.listWrap} initialIndex={Math.max(0, Math.floor(Math.max(0, back) / TILES_PER_ROW))}
-+                items={tileRows} rowHeight={tilePitch} height={listH} pageSize={3} room={1} columns wrap={p.settings.listWrap} initialIndex={Math.max(0, Math.floor(Math.max(0, back) / TILES_PER_ROW))}
+-                items={tileRows} rowHeight={tilePitch} height={LIST_HEIGHT} pageSize={3} room={1} columns wrap={p.settings.listWrap} above initialIndex={Math.max(0, Math.floor(Math.max(0, back) / TILES_PER_ROW))}
++                items={tileRows} rowHeight={tilePitch} height={listH} pageSize={3} room={1} columns wrap={p.settings.listWrap} above initialIndex={Math.max(0, Math.floor(Math.max(0, back) / TILES_PER_ROW))}
                  idOf={(row) => `tr-${row[0]?.id ?? ""}`}
                  renderRow={(row, r) => (
                    <div class="ltiles">
-@@ -1025,7 +1033,7 @@ export function LiveView(p: Props) {
+@@ -1052,7 +1060,7 @@ export function LiveView(p: Props) {
                />
              ) : (
                <VirtualList key={`${group}.${compact ? rowsH : 0}.${orderRev}.${landed}`}
--                items={shown} rowHeight={compact ? rowC : rowPitch} height={compact ? rowsH : LIST_HEIGHT} pageSize={10} room={1} endJump={group !== ALL} wrap={p.settings.listWrap} initialIndex={Math.max(0, back)}
-+                items={shown} rowHeight={compact ? wholeRows(rowC, rowsH) : rowPitch} height={compact ? rowsH : listH} pageSize={10} room={1} endJump={group !== ALL} wrap={p.settings.listWrap} initialIndex={Math.max(0, back)}
+-                items={shown} rowHeight={compact ? rowC : rowPitch} height={compact ? rowsH : LIST_HEIGHT} pageSize={10} room={1} endJump={group !== ALL} wrap={p.settings.listWrap} above initialIndex={Math.max(0, back)}
++                items={shown} rowHeight={compact ? wholeRows(rowC, rowsH) : rowPitch} height={compact ? rowsH : listH} pageSize={10} room={1} endJump={group !== ALL} wrap={p.settings.listWrap} above initialIndex={Math.max(0, back)}
                  toTop={compact ? t("homeToTop") : undefined}
                  idOf={(c) => `ch-${c.id}`}
                  renderRow={(c, i) => (
-@@ -1090,7 +1098,7 @@ export function LiveView(p: Props) {
+@@ -1117,7 +1125,7 @@ export function LiveView(p: Props) {
                  out.push(
                      <button key={`g:${g.key}`} class={`st-focusable home-cat${g.key === group ? " sel" : ""}`} data-focus={`g:${g.key}`}
                        {...(compact && hasCatMenu(g.key) ? holdProps(() => setCatLayer({ kind: "menu", name: g.key })) : {})}
@@ -1419,14 +1426,14 @@ index d2a7f0e..95d1621 100644
                        <GroupIcon id={g.key} size={28} />
                        <span class="home-cat-name">{g.label}</span>
 diff --git a/web/apps/tv/src/views/PlayerPanel.tsx b/web/apps/tv/src/views/PlayerPanel.tsx
-index 7fa75d5..e4452d7 100644
+index 74a6e2d8..bed6350c 100644
 --- a/web/apps/tv/src/views/PlayerPanel.tsx
 +++ b/web/apps/tv/src/views/PlayerPanel.tsx
 @@ -1,16 +1,16 @@
  import { isFavorite } from "../state/favorites";
  import { load as loadSettings } from "../state/settings";
 -import { wholeRows } from "./posterGrid";
- import { rowNeed, textScale } from "./rowFit";
+ import { rowNeed, rowZoom, textScale } from "./rowFit";
  import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
  import { createPortal } from "@skmate/ui";
 +import { wholeRows } from "./posterGrid";
@@ -1457,21 +1464,27 @@ index 7fa75d5..e4452d7 100644
  /** DwellTiming: a channel rests 1.5 s before 3-2-1. */
  const CHANNEL_QUIET_MS = 1500;
  const CATEGORY_FOLLOW_MS = 450;
-@@ -161,7 +160,11 @@ export function PlayerPanel(p: {
+@@ -163,13 +162,17 @@ export function PlayerPanel(p: {
    /** Settings › player › "Programme beside the channel list" (2.7.1): three columns. */
    columns?: boolean;
  }) {
--  const row = wholeRows(Math.max(ROW, rowNeed(textScale(loadSettings().fontSize))), LIST_ROOM);
 +  const stageH = useStageHeight();
 +  const listRoom = stageH - LIST_EDGES;
-+  const row = wholeRows(Math.max(ROW, rowNeed(textScale(loadSettings().fontSize))), listRoom);
+   // Read once: the settings open over a closed panel, and reading them on every step was a fifth of its script on a slow TV.
+   const saved = useMemo(loadSettings, []);
+   // Settings › channels on screen: the same number here as on the channels screen (#5976).
+   const wantRows = phone() ? 0 : saved.channelRows ?? 0;
+   const textK = textScale(saved.fontSize);
+-  const row = wantRows > 0 ? Math.floor(LIST_ROOM / wantRows) : wholeRows(Math.max(ROW, rowNeed(textK)), LIST_ROOM);
++  const row = wantRows > 0 ? Math.floor(listRoom / wantRows) : wholeRows(Math.max(ROW, rowNeed(textK)), listRoom);
+   const fit = wantRows > 0 ? rowZoom(row, textK) : null;
 +  const catRow = wholeRows(56, stageH - CATS_EDGES);
 +  const catsH = Math.floor((stageH - CATS_EDGES) / catRow) * catRow;
    const ui = useContext(UiContext);
    const { data } = useContext(GuideContext);
    const now = useTick(30_000);
-@@ -494,7 +497,7 @@ export function PlayerPanel(p: {
-             <div class="tp-rows">
+@@ -503,7 +506,7 @@ export function PlayerPanel(p: {
+             <div class={`tp-rows${fit?.tight ? " rows-tight" : ""}`}>
                {list.length === 0 ? <div class="tp-none">{t("recentEmpty")}</div> : (
                  <VirtualList
 -                  key={`${p.kind}|${catKey}|${listActive}|${orderRev}`} items={list} rowHeight={phone() ? ROW_PHONE : row} height={phone() ? phoneListH() : Math.floor(LIST_ROOM / row) * row} wrap={p.wrap} room={1} autofocus={listActive}
@@ -1479,16 +1492,16 @@ index 7fa75d5..e4452d7 100644
                    initialIndex={focused ? places.get(focused.id) ?? 0 : start}
                    idOf={(c) => `pc-${c.id}`}
                    renderRow={(c, i) => {
-@@ -503,7 +506,7 @@ export function PlayerPanel(p: {
+@@ -512,7 +515,7 @@ export function PlayerPanel(p: {
                      return (
-                       <PanelRow showPlaylist={mixed} channel={c} index={i} number={perGroup || (catKey === "~fav" && !history) ? i + 1 : numberOf.get(c.id) ?? i + 1} now={now} playing={c.id === p.playing.id} opened={head?.id === c.id}
+                       <PanelRow zoom={fit?.zoom} showPlaylist={mixed} channel={c} index={i} number={perGroup || (catKey === "~fav" && !history) ? i + 1 : numberOf.get(c.id) ?? i + 1} now={now} playing={c.id === p.playing.id} opened={head?.id === c.id}
                          lit={lit && !colActive && guideCh === null} count={counting ? dwell.n : 0} countFrom={counting ? dwell.startedAt : 0}
 -                        onFocus={() => setFocused(c)} onClick={() => choose(c)} />
 +                        onFocus={() => setFocused(c)} onClick={() => choose(c)} onMenu={() => { setFocused(c); setMenuCh(c); }} />
                      );
                    }}
                  />
-@@ -526,7 +529,7 @@ export function PlayerPanel(p: {
+@@ -535,7 +538,7 @@ export function PlayerPanel(p: {
            <div class="tp-cats">
              <div class="tp-cats-title">{t("tbCategories")}</div>
              <VirtualList
@@ -1497,7 +1510,7 @@ index 7fa75d5..e4452d7 100644
                initialIndex={Math.max(0, cats.findIndex((c) => c.key === catKey))}
                idOf={(c) => `pg:${c.key}`} skip={(c) => !!c.head}
                renderRow={(c) => c.head ? <div class="tp-cats-head">{c.label}</div> : (
-@@ -593,6 +596,8 @@ const PanelRow = memoRow(function PanelRow(p: {
+@@ -604,6 +607,8 @@ const PanelRow = memoRow(function PanelRow(p: {
    /** The list mixes playlists: the row names its own. */
    showPlaylist: boolean;
    onFocus: () => void; onClick: () => void;
@@ -1506,18 +1519,18 @@ index 7fa75d5..e4452d7 100644
  }) {
    const ui = useContext(UiContext);
    const plMark = ui.marks && p.showPlaylist ? markOf(ui.marks, p.channel.id) : null;
-@@ -601,7 +606,8 @@ const PanelRow = memoRow(function PanelRow(p: {
-   const settled = useSettled(); // a skeleton under a held ▲ ▼ (see runGate)
-   const on = ui.program && settled ? data.nowNext(c.id, p.now) : { now: null, next: null, progress: 0 };
+@@ -612,7 +617,8 @@ const PanelRow = memoRow(function PanelRow(p: {
+   const settled = useSettled(); // under a held ▲ ▼ the words alone, the logo and the archive tag after (see runGate)
+   const on = ui.program ? data.nowNext(c.id, p.now) : { now: null, next: null, progress: 0 };
    return (
--    <button class={`st-row tp-row${ui.program && (on.now || on.next || !settled) ? " has-prog" : ""}${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`pc-${c.id}`} onFocus={p.onFocus} onClick={p.onClick}>
-+    <button class={`st-row tp-row${ui.program && (on.now || on.next || !settled) ? " has-prog" : ""}${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`pc-${c.id}`} onFocus={p.onFocus} onClick={p.onClick}
+-    <button class={`st-row tp-row${ui.program && (on.now || on.next) ? " has-prog" : ""}${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`pc-${c.id}`} style={zoomStyle(p.zoom)} onFocus={p.onFocus} onClick={p.onClick}>
++    <button class={`st-row tp-row${ui.program && (on.now || on.next || !settled) ? " has-prog" : ""}${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`pc-${c.id}`} style={zoomStyle(p.zoom)} onFocus={p.onFocus} onClick={p.onClick}
 +      onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); p.onMenu(); }}>
        {/* The number on the logo's top right corner, as on the channels screen (one look for both lists). */}
        {ui.logos ? <span class="tp-row-logo">{settled ? <ChannelLogo channel={c} /> : <span class="logo-tile wait" />}{ui.numbers && ui.onLogo !== false ? <span class="lrow-num">{p.number}</span> : null}</span> : null}
        <span class="tp-row-text">
 diff --git a/web/apps/tv/src/views/PlayerView.tsx b/web/apps/tv/src/views/PlayerView.tsx
-index 435570b..92b894a 100644
+index eb0937e8..819b217c 100644
 --- a/web/apps/tv/src/views/PlayerView.tsx
 +++ b/web/apps/tv/src/views/PlayerView.tsx
 @@ -26,7 +26,8 @@ const onTizen = typeof navigator !== "undefined" && detectPlatform() === "tizen"
@@ -1530,7 +1543,7 @@ index 435570b..92b894a 100644
  import { GuideContext } from "../state/GuideContext";
  import { logoOf } from "./logoPick";
  import type { Settings } from "../state/settings";
-@@ -454,6 +455,11 @@ export function PlayerView(p: Props) {
+@@ -448,6 +449,11 @@ export function PlayerView(p: Props) {
      if (s !== "tiles") { lastTile.current = null; setToolsOpen(false); }
      hud.current.passive = passive; hud.current.shown = true; hud.current.step = s; setShown(true); setStep(s); wake(s !== "info");
    };
@@ -1542,7 +1555,7 @@ index 435570b..92b894a 100644
    const hide = () => { lastTile.current = null; clearTimeout(hideTimer.current); hud.current.shown = false; setShown(false); };
    // Every channel opened shows the info, which then goes by itself; a paused picture (TV-box) keeps it.
    useEffect(() => { const kept = keepKey(channel.id); show(kept ? "seek" : "info"); if (kept) setTimeout(() => focusFirst(document, kept), 60); return () => clearTimeout(hideTimer.current); }, [channel.id, archive?.url]);
-@@ -776,7 +782,7 @@ export function PlayerView(p: Props) {
+@@ -770,7 +776,7 @@ export function PlayerView(p: Props) {
    // ---- Recording (the Windows app only), the mini window and full screen where they exist ----
    const recId = channelKey(channel);
    const recording = useRecording(recId);
@@ -1551,7 +1564,7 @@ index 435570b..92b894a 100644
    const toggleRecord = () => {
      const now = at.now;
      if (recording) stopRecording(recId);
-@@ -852,7 +858,10 @@ export function PlayerView(p: Props) {
+@@ -832,7 +838,10 @@ export function PlayerView(p: Props) {
      ...(canExit() ? [{ id: "tb-exit", icon: "power" as IconName, label: t("sa_common_exit"), run: () => { hide(); p.onExit(); exitApp(); } }] : []),
    ];
    // Every button switched off: no row at all, the whole set came back instead (#5513).
@@ -1563,7 +1576,7 @@ index 435570b..92b894a 100644
    // 2.6.0 TvBoxRecentRow: the guide, the history, then up to 10 channels watched before this one.
    const recentRow = p.recents.filter((c) => c.id !== channel.id).slice(0, RECENT_MAX);
    const rowCards: RowCard[] = recentRow.length === 0 || !settings.playerRecents ? [] : [
-@@ -891,7 +900,7 @@ export function PlayerView(p: Props) {
+@@ -873,7 +882,7 @@ export function PlayerView(p: Props) {
    useEffect(() => {
      if (!shown || step !== "tiles" || inert) return;
      const onRow = rowCards.length > 0 && !toolsOpen && !lastTile.current;
@@ -1572,7 +1585,7 @@ index 435570b..92b894a 100644
      lastTile.current = null;
      if (id) setTimeout(() => focusFirst(document, id), 16);
    }, [shown, step, inert, toolsOpen]);
-@@ -994,6 +1003,8 @@ export function PlayerView(p: Props) {
+@@ -976,6 +985,8 @@ export function PlayerView(p: Props) {
          if (!e.repeat) show("tiles");
          return;
        }
@@ -1581,7 +1594,7 @@ index 435570b..92b894a 100644
        const passiveArrow = shown && step === "info" && hud.current.passive && (k === "up" || k === "down" || k === "left" || k === "right");
        if (passiveArrow) hide();
        const hidden = !shown || passiveArrow;
-@@ -1055,7 +1066,7 @@ export function PlayerView(p: Props) {
+@@ -1037,7 +1048,7 @@ export function PlayerView(p: Props) {
            if (k !== "ok") wake(true); else if (!e.repeat) { if (paused) playPause(); else hide(); }
            return;
          }
@@ -1590,7 +1603,7 @@ index 435570b..92b894a 100644
          if (onRow && k === "up") { swallow(e); if (canWind) { keptKey = { id: "tp-pause", at: Date.now(), of: channel.id }; show("seek"); } else wake(true); return; }
          if (!onRow && k === "up" && rowCards.length > 0) { swallow(e); setToolsOpen(false); setTimeout(() => focusFirst(document, rowCards[0]?.id), 16); wake(true); return; }
          if (k === "left" || k === "right") {
-@@ -1131,7 +1142,9 @@ export function PlayerView(p: Props) {
+@@ -1113,7 +1124,9 @@ export function PlayerView(p: Props) {
        const tile = tiles.find((x) => x.id === id) ?? rowCards.find((x) => x.id === id);
        if (el?.dataset.focus === id && tile) { e.preventDefault(); if (id.startsWith("tr-")) tile.run(); else runTile(tile as TileDef); }
      };
@@ -1601,7 +1614,7 @@ index 435570b..92b894a 100644
      document.addEventListener("keydown", onKey, true);
      document.addEventListener("keyup", onKeyUp, true);
      document.addEventListener("mousemove", onMove, true);
-@@ -1302,7 +1315,9 @@ export function PlayerView(p: Props) {
+@@ -1285,7 +1298,9 @@ export function PlayerView(p: Props) {
      // A phone has no remote to step down to the tiles: a touch brings the info and the tiles together.
      // On a phone the info that came up by itself (a new channel) turns into the controls instead of going away.
      if (compactLayout()) { if (hud.current.shown && hud.current.step === "tiles") hide(); else show("tiles"); return; }
@@ -1612,17 +1625,17 @@ index 435570b..92b894a 100644
    };
  
    return (
-@@ -1358,7 +1373,7 @@ export function PlayerView(p: Props) {
+@@ -1341,7 +1356,7 @@ export function PlayerView(p: Props) {
              <div class="tb-col" data-text={String(Math.min(3, Math.max(0, settings.infoText | 0)))}>
                {info}
-               {step === "tiles" && rowCards.length > 0 ? <RecentRow cards={rowCards} now={tick} /> : null}
+               {step === "tiles" && rowCards.length > 0 ? <RecentRow cards={rowCards} now={tick} art={cardArt} /> : null}
 -              {step === "tiles" && tiles.length > 0 && (toolsOpen || rowCards.length === 0 || compactLayout()) ? (
 +              {step === "tiles" && tiles.length > 0 && (toolsOpen || rowCards.length === 0 || compactLayout() || desktop() !== null) ? (
                  <div class="tb-tiles" role="toolbar">
                    {tiles.map((x) => (
                      <button key={x.id} class={`tb-tile${x.active ? " active" : ""}`} data-focus={x.id} aria-pressed={x.active} onClick={(ev) => { if ((ev as MouseEvent).detail > 0) runTile(x); }}>
 diff --git a/web/apps/tv/src/views/SettingsKit.tsx b/web/apps/tv/src/views/SettingsKit.tsx
-index 0df9bbc..0fc29d6 100644
+index 0df9bbcb..0fc29d67 100644
 --- a/web/apps/tv/src/views/SettingsKit.tsx
 +++ b/web/apps/tv/src/views/SettingsKit.tsx
 @@ -149,6 +149,7 @@ export function SRow(p: RowProps) {
@@ -1634,7 +1647,7 @@ index 0df9bbc..0fc29d6 100644
        onBlur={(e) => { held.current = null; stopMarquee(e.currentTarget as HTMLElement); }}
      >
 diff --git a/web/apps/tv/src/views/SettingsRows.tsx b/web/apps/tv/src/views/SettingsRows.tsx
-index 1dff787..fdb52f9 100644
+index 9ff0085d..971d967b 100644
 --- a/web/apps/tv/src/views/SettingsRows.tsx
 +++ b/web/apps/tv/src/views/SettingsRows.tsx
 @@ -1,4 +1,5 @@
@@ -1643,7 +1656,7 @@ index 1dff787..fdb52f9 100644
  import { rollbackTarget } from "../state/rollback";
  import { RollbackList } from "./RollbackList";
  import { LIVE_REWIND_CHOICES, liveRewindStepOf } from "./archiveSeek";
-@@ -166,6 +167,16 @@ function PerPlaylist<V>(p: {
+@@ -171,6 +172,16 @@ function PerPlaylist<V>(p: {
    );
  }
  
@@ -1660,7 +1673,7 @@ index 1dff787..fdb52f9 100644
  /** Every row, by key. Built on each render from the current settings (a few dozen small objects). */
  export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef> {
    const { s, set } = c;
-@@ -568,6 +579,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
+@@ -580,6 +591,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
  
    const out: Record<string, RowDef> = {};
    for (const r of list) out[r.key] = r;
@@ -1669,7 +1682,7 @@ index 1dff787..fdb52f9 100644
  }
  
 diff --git a/web/apps/tv/src/views/SettingsSheet.tsx b/web/apps/tv/src/views/SettingsSheet.tsx
-index 904c54c..1ab403a 100644
+index 904c54c3..1ab403a1 100644
 --- a/web/apps/tv/src/views/SettingsSheet.tsx
 +++ b/web/apps/tv/src/views/SettingsSheet.tsx
 @@ -1,9 +1,10 @@
@@ -1706,7 +1719,7 @@ index 904c54c..1ab403a 100644
        case "about": return <AboutPanel onQr={p.onQr} />;
        case "playlists": return playlists();
 diff --git a/web/apps/tv/src/views/StreamCorner.tsx b/web/apps/tv/src/views/StreamCorner.tsx
-index e1f2c60..0492844 100644
+index b77ed1fe..6243d6b1 100644
 --- a/web/apps/tv/src/views/StreamCorner.tsx
 +++ b/web/apps/tv/src/views/StreamCorner.tsx
 @@ -59,7 +59,7 @@ export function factParts(f: StreamFacts): string[] {
@@ -1719,7 +1732,7 @@ index e1f2c60..0492844 100644
  
  /** Each figure of the stream in the same thin white frame (2.5.9), figures of even width so the tags keep their place. */
 diff --git a/web/apps/tv/src/views/SyncDialog.tsx b/web/apps/tv/src/views/SyncDialog.tsx
-index 02c9df9..04bfc3d 100644
+index 02c9df93..04bfc3dc 100644
 --- a/web/apps/tv/src/views/SyncDialog.tsx
 +++ b/web/apps/tv/src/views/SyncDialog.tsx
 @@ -2,7 +2,7 @@ import { createPortal } from "@skmate/ui";
@@ -1750,19 +1763,19 @@ index 02c9df9..04bfc3d 100644
      if (!address.trim() || !/^\d{6}$/.test(pin.trim())) { setNote({ text: t("syncUnauthorized"), error: true }); return; }
      setBusy(true);
 diff --git a/web/apps/tv/src/views/VodPlayer.tsx b/web/apps/tv/src/views/VodPlayer.tsx
-index ee81fd0..2dd006b 100644
+index 8cdbec63..03513ded 100644
 --- a/web/apps/tv/src/views/VodPlayer.tsx
 +++ b/web/apps/tv/src/views/VodPlayer.tsx
-@@ -6,6 +6,8 @@ import { remoteKey } from "../platform";
- import type { Settings } from "../state/settings";
+@@ -8,6 +8,8 @@ import type { Settings } from "../state/settings";
  import { defaultZoom, itemPrefs, showAudioTile, showSubtitleTile, type ZoomMode } from "@skmate/player";
+ import { refuseSpeed, setVodSpeed, SPEED_LOOK_MS, speedHolds, speedOffered, vodSpeed } from "../state/speed";
  import { setVodSleep, sleepFor, sleepLeft, vodSleep, type VodSleep } from "../state/sleep";
 +import { desktop } from "../state/desktop";
 +import { PictureMouse, useWatchedInBar } from "../state/windowBar";
+ import { playerFor, rememberPlayer, useSoundAsk } from "../state/soundPlayer";
  import { usePlayback } from "../state/usePlayback";
  import {
-   AspectDialog, compactLayout, CornerClock, infoClockPlace, hms, Loading, PauseMark, PlayerError, SleepDialog, TrackDialog, useZoomStyle,
-@@ -145,6 +147,11 @@ export function VodPlayer(p: Props) {
+@@ -211,6 +213,11 @@ export function VodPlayer(p: Props) {
    const dismiss = () => { setDismissed(true); if (shown) show("vod-play"); };
    const pick = (ms: number) => { const el = video.current; if (el) seek(ms / 1000 - el.currentTime); wake(); };
    const leave = () => { setVodSleep(null); report(); p.onExit(); };
@@ -1774,7 +1787,7 @@ index ee81fd0..2dd006b 100644
  
    useEffect(() => {
      const onKey = (e: KeyboardEvent) => {
-@@ -193,9 +200,10 @@ export function VodPlayer(p: Props) {
+@@ -266,9 +273,10 @@ export function VodPlayer(p: Props) {
    const go = (to: { label: string; play: () => void } | null | undefined) => (to ? { label: to.label, run: () => { report(); to.play(); } } : null);
    // A mouse or an air remote: moving it brings the controls, a click on the picture itself shows or hides them.
    const free = !failed && !card && dialog === null && !p.suspended;
@@ -1787,7 +1800,7 @@ index ee81fd0..2dd006b 100644
    };
    return (
 diff --git a/web/apps/tv/src/views/VodView.tsx b/web/apps/tv/src/views/VodView.tsx
-index d59e574..b15b0c1 100644
+index d59e574c..b15b0c10 100644
 --- a/web/apps/tv/src/views/VodView.tsx
 +++ b/web/apps/tv/src/views/VodView.tsx
 @@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/ho
@@ -1836,7 +1849,7 @@ index d59e574..b15b0c1 100644
                  <div class="poster-row">
 diff --git a/web/apps/tv/src/views/WindowBar.tsx b/web/apps/tv/src/views/WindowBar.tsx
 new file mode 100644
-index 0000000..1a5cec5
+index 00000000..1a5cec5f
 --- /dev/null
 +++ b/web/apps/tv/src/views/WindowBar.tsx
 @@ -0,0 +1,73 @@
@@ -1914,7 +1927,7 @@ index 0000000..1a5cec5
 +  );
 +}
 diff --git a/web/apps/tv/src/views/guide.css b/web/apps/tv/src/views/guide.css
-index 371b338..daa2ff2 100644
+index 371b3385..daa2ff24 100644
 --- a/web/apps/tv/src/views/guide.css
 +++ b/web/apps/tv/src/views/guide.css
 @@ -5,7 +5,7 @@
@@ -1928,7 +1941,7 @@ index 371b338..daa2ff2 100644
  
 diff --git a/web/apps/tv/src/views/keys.css b/web/apps/tv/src/views/keys.css
 new file mode 100644
-index 0000000..6cf52dd
+index 00000000..6cf52dd2
 --- /dev/null
 +++ b/web/apps/tv/src/views/keys.css
 @@ -0,0 +1,6 @@
@@ -1939,7 +1952,7 @@ index 0000000..6cf52dd
 +.keys kbd { min-width: 44px; padding: 5px 14px; border-radius: 10px; background: rgba(var(--st-ink-rgb), 0.1); color: var(--st-text);
 +  font: 700 22px/1.4 var(--st-font); text-align: center; white-space: nowrap; }
 diff --git a/web/apps/tv/src/views/screens.css b/web/apps/tv/src/views/screens.css
-index 30a4ba7..76b5146 100644
+index 30a4ba73..76b5146c 100644
 --- a/web/apps/tv/src/views/screens.css
 +++ b/web/apps/tv/src/views/screens.css
 @@ -13,7 +13,7 @@
@@ -1998,7 +2011,7 @@ index 30a4ba7..76b5146 100644
  
 diff --git a/web/apps/tv/src/views/windowBar.css b/web/apps/tv/src/views/windowBar.css
 new file mode 100644
-index 0000000..b665fa0
+index 00000000..b665fa08
 --- /dev/null
 +++ b/web/apps/tv/src/views/windowBar.css
 @@ -0,0 +1,30 @@
@@ -2033,7 +2046,7 @@ index 0000000..b665fa0
 +.home-status.press:hover { background: rgba(var(--st-ink-rgb), .09); }
 +.home-status.press:active { background: rgba(var(--st-ink-rgb), .15); }
 diff --git a/web/apps/tv/src/views/wizard.css b/web/apps/tv/src/views/wizard.css
-index 32a5664..00f945f 100644
+index 32a56645..00f945f8 100644
 --- a/web/apps/tv/src/views/wizard.css
 +++ b/web/apps/tv/src/views/wizard.css
 @@ -174,6 +174,8 @@ html.sw-open .loading { display: none; }
@@ -2046,7 +2059,7 @@ index 32a5664..00f945f 100644
  .terms-title { flex: none; font-size: 40px; font-weight: 800; color: var(--st-text); }
  .terms-text { flex: 1 1 0%; min-height: 0; width: 100%; margin-top: 28px; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; text-align: left; }
 diff --git a/web/packages/player/src/engine.ts b/web/packages/player/src/engine.ts
-index bec1262..577c9f4 100644
+index 6cd5044f..c7ebb65c 100644
 --- a/web/packages/player/src/engine.ts
 +++ b/web/packages/player/src/engine.ts
 @@ -10,6 +10,8 @@ export interface Source {
@@ -2055,20 +2068,22 @@ index bec1262..577c9f4 100644
    fromStart?: boolean;
 +  /** A live channel (true), a film or a recording (false); absent: not said. Read by the Windows and Linux app alone. */
 +  live?: boolean;
- }
- 
- export type FailReason = "error" | "timeout" | "unsupported";
+   /**
+    * The sound track to begin with, asked as soon as the engine knows the list: before the first of it is heard. null: as it
+    * is. [anew]: the stream has just been opened, whatever was tried on it before.
 diff --git a/web/packages/player/src/engines/avplay.ts b/web/packages/player/src/engines/avplay.ts
-index 4f8a093..0f07936 100644
+index e5bb047c..15d398ef 100644
 --- a/web/packages/player/src/engines/avplay.ts
 +++ b/web/packages/player/src/engines/avplay.ts
-@@ -1,4 +1,5 @@
+@@ -1,6 +1,6 @@
  import { PlayFailure, type PlayerEngine, type Source } from "../engine";
-+import type { EngineFacts } from "../facts";
- import { afterPaint, onPictureMoved } from "../place";
- import type { TrackOption, TrackSource } from "../tracks";
+-import { afterPaint, onPictureMoved } from "../place";
+ import type { EngineFacts } from "../facts";
++import { afterPaint, onPictureMoved } from "../place";
+ import { saidLanguage, type TrackOption, type TrackSource } from "../tracks";
  
-@@ -27,6 +28,9 @@ interface AvPlay {
+ /*
+@@ -28,6 +28,9 @@ interface AvPlay {
    getCurrentStreamInfo?(): AvTrack[];
    setSelectTrack(type: string, index: number): void;
    getState?(): string;
@@ -2078,7 +2093,7 @@ index 4f8a093..0f07936 100644
    setStreamingProperty?(name: string, value: string): void;
    setBufferingParam?(option: string, unit: string, amount: number): void;
  }
-@@ -43,9 +47,13 @@ export function agentOf(headers: Record<string, string> | undefined): string | n
+@@ -44,9 +47,13 @@ export function agentOf(headers: Record<string, string> | undefined): string | n
  }
  
  function isTizen(): boolean {
@@ -2093,17 +2108,16 @@ index 4f8a093..0f07936 100644
  /** Samsung's webapis.js, where the page did not load it (a shell from before 2.7.1 has no tag for it). */
  let loading: Promise<void> | null = null;
  export function loadWebapis(): Promise<void> {
-@@ -110,6 +118,9 @@ function streamSize(av: AvPlay): { w: number; h: number } | null {
+@@ -114,6 +121,8 @@ function streamSize(av: AvPlay): { w: number; h: number } | null {
    } catch { return null; }
  }
  
 +/** No subtitles, said to the Windows and Linux app's player. */
 +const NO_TRACK = -1;
-+
- type Box = [number, number, number, number];
- /**
-  * The largest box of the picture's own shape inside [b]. Null for a size not known and for SD, whose pixels are not
-@@ -150,7 +161,7 @@ export class AvPlayEngine implements PlayerEngine {
+ /** What the TV tells of the stream it plays: the page's element is empty meanwhile, and the info named the player alone (#5843). */
+ export function avFacts(current: readonly AvTrack[] | null | undefined): EngineFacts | null {
+   const of = (type: string, name: string): string =>
+@@ -163,7 +172,7 @@ export class AvPlayEngine implements PlayerEngine {
      // The page's players cannot send a User-Agent (a browser drops it); Samsung's own can (USER_AGENT), so a stream that
      // asks for one is opened here. Other headers (Referer) it cannot send: such a stream is left to the others.
      const keys = Object.keys(source.headers ?? {}).map((k) => k.toLowerCase());
@@ -2112,7 +2126,7 @@ index 4f8a093..0f07936 100644
    }
  
    async start(video: HTMLVideoElement, source: Source): Promise<void> {
-@@ -164,6 +175,7 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -177,6 +186,7 @@ export class AvPlayEngine implements PlayerEngine {
      const av = avplay();
      if (!av) throw new PlayFailure(this.id, "unsupported", "no webapis.avplay");
      this.video = video;
@@ -2120,7 +2134,7 @@ index 4f8a093..0f07936 100644
      const host = video.parentElement;
      if (!host) throw new PlayFailure(this.id, "unsupported", "no box");
      if (owner && owner !== this) owner.stop();
-@@ -179,7 +191,8 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -192,7 +202,8 @@ export class AvPlayEngine implements PlayerEngine {
        try {
          av.open(source.url);
          const agent = agentOf(source.headers);
@@ -2130,7 +2144,7 @@ index 4f8a093..0f07936 100644
          // Only before prepare, and only the start: after a stall the TV loads as much as it always did.
          if (this.startSeconds) { try { av.setBufferingParam?.("PLAYER_BUFFER_FOR_PLAY", "PLAYER_BUFFER_SIZE_IN_SECOND", this.startSeconds); } catch { /* refused: its own amount */ } }
          av.setListener({
-@@ -187,6 +200,7 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -200,6 +211,7 @@ export class AvPlayEngine implements PlayerEngine {
            // Short of data while it plays (it says so while opening too, when the spinner is there anyway).
            onbufferingstart: () => { if (plays) { this.buffering = true; this.tell("waiting"); } },
            onbufferingcomplete: () => { if (this.buffering) { this.buffering = false; this.tell("playing"); } },
@@ -2138,7 +2152,7 @@ index 4f8a093..0f07936 100644
            onstreamcompleted: () => { if (this.stopped) return; this.over = true; this.tell("ended"); },
            // About twice a second; the page's own element says it four times, once is enough for a clock.
            oncurrentplaytime: () => { const at = Date.now(); if (at - this.toldAt >= 1000) { this.toldAt = at; this.tell("timeupdate"); } },
-@@ -198,7 +212,7 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -211,7 +223,7 @@ export class AvPlayEngine implements PlayerEngine {
            if (this.stopped) { reject(new PlayFailure(this.id, "error", "replaced by a newer request")); return; }
            try {
              // A recording from its first second (see Source.fromStart); a TV that refuses plays where it opened.
@@ -2146,8 +2160,8 @@ index 4f8a093..0f07936 100644
 +            if (source.fromStart && !av.setSource) { try { av.seekTo?.(0, () => undefined, () => undefined); } catch { /* refused */ } }
              av.play();
              plays = true;
-             // The picture lies on the plane under the page: from now on the page is see-through over it.
-@@ -211,6 +225,7 @@ export class AvPlayEngine implements PlayerEngine {
+             // The TV takes a sound track only once it plays (AVPlay API): asked at once, before the first of it is heard.
+@@ -228,6 +240,7 @@ export class AvPlayEngine implements PlayerEngine {
              this.mirror(video, av);
              this.unfollow = onPictureMoved(() => this.follow());
              this.timer = setInterval(() => { this.place(); if (!this.over) { const t = video.currentTime; if (t > 0) this.at = t; } }, 400); // the box moves (the panel's corner, full screen)
@@ -2155,7 +2169,7 @@ index 4f8a093..0f07936 100644
              resolve();
              // What the page's element would say by itself: a film goes on from its saved place at the first, the spinner
              // goes at the second, its clock follows the time, the next episode or piece of an archive starts at the end.
-@@ -238,19 +253,43 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -259,6 +272,12 @@ export class AvPlayEngine implements PlayerEngine {
        set: (t: number) => { this.over = false; try { av.seekTo?.(Math.max(0, t * 1000), () => undefined, () => undefined); } catch { /* refused */ } },
      });
      own("duration", { get: () => { try { const ms = av.getDuration?.() ?? 0; return ms > 0 ? ms / 1000 : Infinity; } catch { return Infinity; } } });
@@ -2165,9 +2179,10 @@ index 4f8a093..0f07936 100644
 +      own("readyState", { get: () => 4 });
 +    }
 +    if (av.setMuted) { const say = () => { if (!this.stopped) av.setMuted?.(video.muted); }; video.addEventListener("volumechange", say); this.hush = () => video.removeEventListener("volumechange", say); }
-     own("paused", { get: () => state() === "PAUSED" });
-     own("pause", { value: () => { try { av.pause?.(); } catch { /* not playing */ } video.dispatchEvent(new Event("pause")); } });
-     own("play", { value: () => { try { av.play(); } catch { /* not ready */ } video.dispatchEvent(new Event("play")); return Promise.resolve(); } });
+     own("paused", { get: () => state() === "PAUSED" || held && gone() });
+     own("pause", { value: () => { this.at = video.currentTime || this.at; held = true; try { av.pause?.(); } catch { /* not playing */ } video.dispatchEvent(new Event("pause")); } });
+     own("play", { value: () => {
+@@ -272,13 +291,26 @@ export class AvPlayEngine implements PlayerEngine {
      this.mirrored = video;
    }
  
@@ -2192,15 +2207,10 @@ index 4f8a093..0f07936 100644
 +    this.unwatch = () => { box.disconnect(); window.removeEventListener("resize", go); };
 +  }
 +
-+  facts(): EngineFacts | null {
-+    const f = desktop()?.facts();
-+    return f ? { codec: f.video, fps: f.fps } : null;
-+  }
-+
    private toldAt = 0;
    private buffering = false;
    private tell(name: string): void { if (!this.stopped) this.video?.dispatchEvent(new Event(name)); }
-@@ -320,14 +359,14 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -348,14 +380,14 @@ export class AvPlayEngine implements PlayerEngine {
      const obj = this.object;
      const fill = v ? getComputedStyle(v).objectFit === "fill" : false;
      const k = 1920 / Math.max(1, window.innerWidth || 1920);
@@ -2217,7 +2227,7 @@ index 4f8a093..0f07936 100644
      if (held) box = held;
      else if (fill !== this.filled) {
        try { av.setDisplayMethod?.(fill ? "PLAYER_DISPLAY_MODE_FULL_SCREEN" : "PLAYER_DISPLAY_MODE_LETTER_BOX"); this.filled = fill; } catch { /* older models */ }
-@@ -345,7 +384,11 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -373,7 +405,11 @@ export class AvPlayEngine implements PlayerEngine {
      }
      // Kept only once the TV took it: refused (not ready), the same box is asked for again.
      this.stood = r;
@@ -2230,7 +2240,13 @@ index 4f8a093..0f07936 100644
      // A picture grown past the screen (a crop) is refused for its negative corner: then the part on the screen.
      const x = Math.max(0, box[0]), y = Math.max(0, box[1]);
      if (this.show(av, [x, y, Math.min(1920, box[0] + box[2]) - x, Math.min(1080, box[1] + box[3]) - y])) this.rect = key;
-@@ -395,6 +438,7 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -423,10 +459,13 @@ export class AvPlayEngine implements PlayerEngine {
+   }
+ 
+   facts(): EngineFacts | null {
++    const pc = desktop();
++    if (pc) { const f = pc.facts(); return f ? { codec: f.video, fps: f.fps } : null; }
+     try { return avFacts(avplay()?.getCurrentStreamInfo?.()); } catch { return null; }
    }
  
    tracks(): TrackSource | null {
@@ -2238,7 +2254,7 @@ index 4f8a093..0f07936 100644
      const read = (): TrackOption[] => {
        const av = avplay();
        if (!av) return [];
-@@ -405,16 +449,22 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -437,16 +476,22 @@ export class AvPlayEngine implements PlayerEngine {
          try { current = (av.getCurrentStreamInfo?.() || []).find((t) => t.type === "AUDIO")?.index ?? null; } catch { current = null; }
        }
        const audio = all.filter((t) => t.type === "AUDIO");
@@ -2263,7 +2279,7 @@ index 4f8a093..0f07936 100644
        watch: (fn) => {
          this.listeners.push(fn);
          const t = setTimeout(fn, 1500); // some models list the tracks a moment after playing starts
-@@ -432,6 +482,8 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -464,6 +509,8 @@ export class AvPlayEngine implements PlayerEngine {
      this.stood = null;
      clearInterval(this.looking);
      this.looking = undefined;
@@ -2273,10 +2289,10 @@ index 4f8a093..0f07936 100644
      this.filled = false;
      this.chosen = null;
 diff --git a/web/packages/player/src/index.ts b/web/packages/player/src/index.ts
-index cc67d0d..60d7132 100644
+index ad8a46d6..0d841ea6 100644
 --- a/web/packages/player/src/index.ts
 +++ b/web/packages/player/src/index.ts
-@@ -53,10 +53,14 @@ export interface EngineOptions {
+@@ -54,10 +54,14 @@ export interface EngineOptions {
  /** The engines in the order they are tried. By default the TV's own decoder first, then hls.js for `.m3u8`, then mpegts.js for raw `.ts`. */
  export function defaultEngines(options: EngineOptions = {}): PlayerEngine[] {
    const all = enginesFor(options);
@@ -2293,7 +2309,7 @@ index cc67d0d..60d7132 100644
    const hls = new HlsJsEngine({ bufferSeconds: options.bufferSeconds, liveBehindSeconds: options.liveBehindSeconds, maxHeight: options.maxHeight });
    if (options.liveBehindSeconds) return [hls];
 diff --git a/web/packages/player/src/wake.ts b/web/packages/player/src/wake.ts
-index 23e63d9..a920c02 100644
+index 23e63d91..a920c028 100644
 --- a/web/packages/player/src/wake.ts
 +++ b/web/packages/player/src/wake.ts
 @@ -112,6 +112,7 @@ export class StreamWarmer {
@@ -2305,10 +2321,10 @@ index 23e63d9..a920c02 100644
      this.timer = setTimeout(() => this.go(url), Math.max(after, this.lastAt + WARM_GAP_MS - this.now()));
    }
 diff --git a/web/packages/ui/src/VirtualList.tsx b/web/packages/ui/src/VirtualList.tsx
-index 3612f51..e465182 100644
+index 83f51ab9..461310bc 100644
 --- a/web/packages/ui/src/VirtualList.tsx
 +++ b/web/packages/ui/src/VirtualList.tsx
-@@ -50,7 +50,11 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
+@@ -49,7 +49,11 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
    // A pixel less where there is more below: on a scaled stage the edge falls between pixels, and a line of the next row showed.
    const shownH = !p.peek && p.items.length * p.rowHeight > viewH ? viewH - 1 : viewH;
    const [rawTop, setTop] = useState(() => centerTop(p.initialIndex ?? 0, p.rowHeight, viewH, p.items.length));
@@ -2322,7 +2338,7 @@ index 3612f51..e465182 100644
    const [wanted, setWanted] = useState<number | null>(p.autofocus ? p.initialIndex ?? 0 : null);
    const box = useRef<HTMLDivElement>(null);
 diff --git a/web/packages/ui/src/index.ts b/web/packages/ui/src/index.ts
-index d5dc378..cb2aa5c 100644
+index d5dc3781..cb2aa5ce 100644
 --- a/web/packages/ui/src/index.ts
 +++ b/web/packages/ui/src/index.ts
 @@ -1,5 +1,6 @@
@@ -2333,7 +2349,7 @@ index d5dc378..cb2aa5c 100644
  export * from "./msx";
  export * from "./edges";
 diff --git a/web/packages/ui/src/stage.test.ts b/web/packages/ui/src/stage.test.ts
-index f5b46ff..da0588d 100644
+index f5b46ffd..da0588d3 100644
 --- a/web/packages/ui/src/stage.test.ts
 +++ b/web/packages/ui/src/stage.test.ts
 @@ -1,5 +1,5 @@
@@ -2363,7 +2379,7 @@ index f5b46ff..da0588d 100644
    it("centres the box on whole pixels, so an odd window does not blur it", () => {
      expect(stageOffset(1728, 972)).toEqual({ left: 0, top: 0 });
 diff --git a/web/packages/ui/src/stage.ts b/web/packages/ui/src/stage.ts
-index 147bc3f..3dba368 100644
+index 147bc3f2..3dba368e 100644
 --- a/web/packages/ui/src/stage.ts
 +++ b/web/packages/ui/src/stage.ts
 @@ -1,10 +1,32 @@
@@ -2441,7 +2457,7 @@ index 147bc3f..3dba368 100644
        const app = typeof win.document.getElementById === "function" ? win.document.getElementById("app") : null;
 diff --git a/web/packages/ui/src/stageHeight.ts b/web/packages/ui/src/stageHeight.ts
 new file mode 100644
-index 0000000..f28e666
+index 00000000..f28e6668
 --- /dev/null
 +++ b/web/packages/ui/src/stageHeight.ts
 @@ -0,0 +1,12 @@
@@ -2458,7 +2474,7 @@ index 0000000..f28e666
 +  return h;
 +}
 diff --git a/web/packages/ui/src/tokens.css b/web/packages/ui/src/tokens.css
-index 13b371f..eedbe8f 100644
+index 13b371f0..eedbe8fa 100644
 --- a/web/packages/ui/src/tokens.css
 +++ b/web/packages/ui/src/tokens.css
 @@ -194,7 +194,7 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; color: var(
