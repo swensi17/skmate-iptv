@@ -17,7 +17,8 @@ import { festiveSeason } from "./Festive";
 import { t, type Key } from "../i18n";
 import { LANGUAGES } from "../i18n/languages";
 import { SearchIndex, type Channel } from "@skmate/core";
-import { itemPrefs } from "@skmate/player";
+import { itemPrefs, SOUND_OF_APP, SOUND_OF_STREAM } from "@skmate/player";
+import { languageChoices } from "../i18n/trackLanguages";
 import { historyKey } from "../state/history";
 import { FOCUS_PRESETS } from "../state/look";
 import { hasHomeRow, homeRowAnswer } from "../state/homeRow";
@@ -499,6 +500,10 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   ];
   add({ key: "vp_engine", icon: "PLAY_CIRCLE", title: t("setEngine"), line: engines.find((o) => o.value === s.engine)?.label ?? t("sa_settings_auto"),
     editor: choice(engines.map((o) => ({ ...o, recommended: o.value === "auto" })), s.engine, (v) => set({ engine: v })) });
+  // Android vp_audio_lang: the sound track that begins by itself; one picked in the player for a channel or a film goes before it.
+  const sounds = [{ value: SOUND_OF_APP, label: t("audioLangApp"), recommended: true }, { value: SOUND_OF_STREAM, label: t("audioLangStream") }, ...languageChoices().map((x) => ({ value: x.code, label: x.name }))];
+  add({ key: "vp_audio_lang", icon: "AUDIO", title: t("sa_settings_preferred_audio_language"), line: sounds.find((o) => o.value === s.audioLang)?.label ?? s.audioLang, find: t("pfAudioTrack"),
+    editor: choice(sounds, s.audioLang, (v) => set({ audioLang: v })) });
   // The TV's own output decides (#4928): said where people look for a switch.
   add({ key: "vp_surround", icon: "AUDIO", title: t("surroundTitle"), line: t("surroundDesc"), find: "Pass Through", hidden: detectPlatform() === "browser" });
   add({ key: "vp_vod_buffer", icon: "DOWNLOADS", title: t("sa_settings_vod_buffer"), line: vodBufferLabel(s.vodBuffer),
@@ -925,7 +930,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
     { h: "sa_settings_part_channels_list" }, "vp_channel_numbers", "vp_number_on_logo", "vp_big_program", "vp_days_look", "vp_days_color", "vp_number_per_group", "vp_live_preview", "vp_open_now", "vp_panel_dwell", "vp_preview_audio", "vp_preview_size", "vp_columns", "vp_channel_view", "vp_channel_rows", "vp_list_wrap",
     { h: "groupRecent" }, "cat_recent", "vp_recents", "recent_pictures", "recent_preview", "home_row", "recent_limit", "recent_clear"],
   content: ["tab_CUSTOMIZE", "tab_SPORTS"],
-  player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_engine", "vp_surround", "vp_external", "vp_mini", "vp_vod_buffer",
+  player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_engine", "vp_audio_lang", "vp_surround", "vp_external", "vp_mini", "vp_vod_buffer",
     { h: "sa_settings_vp_cat_controls" }, "vp_tiles_edit", "vp_clock", "clock_corner", "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha", "vp_info_clock", "vp_info_clock_place", "vp_info_first", "vp_info_stream", "vp_info_story", "vp_info_text", "vp_info_hide"],
   picture: [{ h: "sa_settings_vp_cat_picture", first: true }, "vp_zoom", "vp_reset_zoom", { h: "sa_settings_vp_cat_frame_rate" }, "vp_afr", "vp_afr_pause", "vp_afr_resolution"],
   live: [{ h: "sa_settings_vp_cat_live_tuning", first: true }, "vp_live_preview", "vp_panel_dwell", "vp_live_latency", "vp_latency_sources", "vp_zap_spinner", "vp_tune_timeout", "vp_tune_timeout_sources", "vp_user_agent", "vp_live_left_right", "vp_rewind_step"],

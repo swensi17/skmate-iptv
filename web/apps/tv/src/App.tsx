@@ -11,6 +11,7 @@ import { archiveUrl, canRemind, clampTiles, nextEpisode, previousEpisode, openGr
 import type { Programme } from "@skmate/epg";
 import { isCompact, Icon, installDpad, isBack, pagingDirection, Presence, setHaptics, useLayout, watchFrames, type IconName } from "@skmate/ui";
 import { applyLanguage, loadLanguage, t, type Key } from "./i18n";
+import { setSoundSetting, soundSettingChanged } from "./state/soundSetting";
 import skLogo from "./assets/skmate-sk.png";
 import { FAV_ORDER, followOrder, loadChannelOrder, saveChannelOrder } from "./state/channelOrder";
 import { channelKey, favKey, loadFavorites, migrateFavorites, saveFavorites, toggle } from "./state/favorites";
@@ -248,6 +249,8 @@ export function App() {
   // The playlist was read again and changed (or "Update now"): the guide follows it (#668).
   useEffect(() => { if (pl.renewed > 0) void guide.sync(); }, [pl.renewed]);
   applyLanguage(settings.language); // before anything is drawn: the whole screen speaks one language
+  setSoundSetting(settings.audioLang);
+  useEffect(() => { soundSettingChanged(); }, [settings.audioLang, settings.language]);
   // Another language chosen: its table is fetched, then the screen is drawn again in it.
   const [langReady, setLangReady] = useState(0);
   // Settings › vibration (and a profile or a reset that changes it) reaches the phone's buzz at once.

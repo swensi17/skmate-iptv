@@ -23,6 +23,12 @@ describe("backup", () => {
     expect(Object.keys(b.items).sort()).toEqual(["skmate.favorites.v1@p1", "skmate.playlists.v1", "skmate.settings.v1"]);
     expect(b.at).toBe(5);
   });
+  it("takes the sound along: its language, the tracks picked and the player they are heard on", () => {
+    const kept = { "skmate.settings.v1": '{"audioLang":"rus"}', "skmate.itemPrefs.v1": '{"a":{"audio":"rus"}}', "skmate.hlsSubs.a": "1", "skmate.avplay.a": "1" };
+    const target = fakeStore({});
+    restoreBackup(parseBackup(JSON.stringify(buildBackup(fakeStore(kept))))!, target);
+    for (const k of Object.keys(kept)) expect(target.getItem(k)).toBe(kept[k as keyof typeof kept]);
+  });
   it("round-trips through text and restores into a store", () => {
     const text = JSON.stringify(buildBackup(fakeStore(data)));
     const back = parseBackup(text);

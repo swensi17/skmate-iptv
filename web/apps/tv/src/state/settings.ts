@@ -239,6 +239,8 @@ export interface Settings {
   tuneTimeoutPerPlaylist: Record<string, number>;
   /** Films and archive buffer, seconds (0 = auto) (stored). */
   vodBuffer: number;
+  /** Android preferredAudioLang: "app" (the app's own language), "stream" (as it comes) or an ISO 639-2 code. */
+  audioLang: string;
   /** Mini player (stored). */
   miniSize: number;
   miniPos: string;
@@ -301,7 +303,7 @@ export const DEFAULTS: Settings = {
   extLive: false, extMovies: false, extSeries: false,
   playerRecents: true, recentPictures: true, recentPreview: false, homeRow: true, recentLimit: 0, threeColumns: false, channelView: "list", channelRows: 0, playerTiles: [], playerTilesOff: [], haptics: true, festive: false, playerClock: false, infoClock: true, infoClockPlace: 0, zapSpinner: true, logoSource: "auto", infoStory: true, infoShowFirst: false, infoStream: true, previewSize: 0, daysLook: 0, daysColor: 0, infoText: 0, userAgent: "", clockSize: 1, clockWeight: 1, clockBg: 1, clockColor: 0, clockAlpha: 1, clockCorner: 0,
   zoomMode: "fit", afr: false, afrPause: 0, afrResolution: false,
-  liveLatency: "balanced", liveCustomSec: 8, latencyPerPlaylist: {}, tuneTimeout: 30, tuneTimeoutPerPlaylist: {}, vodBuffer: 0,
+  liveLatency: "balanced", liveCustomSec: 8, latencyPerPlaylist: {}, tuneTimeout: 30, tuneTimeoutPerPlaylist: {}, vodBuffer: 0, audioLang: "app",
   miniSize: 25, miniPos: "br", startup: "home", startupChannel: "", startupChannelName: "",
   clockTimeColor: "", clockDateColor: "", clockWeatherColor: "", proxyOn: true, dnsOn: false, dnsServer: "", playbackLog: false,
   adultLock: false, programmePosters: true, seekPosters: true, catAll: true, catRecent: true, catArchive: true,
