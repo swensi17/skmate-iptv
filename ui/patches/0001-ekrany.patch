@@ -1,5 +1,5 @@
 diff --git a/web/apps/tv/src/App.tsx b/web/apps/tv/src/App.tsx
-index c9ddb382..f5e191aa 100644
+index 371c994a..265da712 100644
 --- a/web/apps/tv/src/App.tsx
 +++ b/web/apps/tv/src/App.tsx
 @@ -55,6 +55,7 @@ import { setCategoriesPlaylist } from "./state/categories";
@@ -573,7 +573,7 @@ index e617c8df..37de58a2 100644
          if (end && !init?.signal?.aborted) {
            try { return await fetch(pageUrl(end), init); } catch { /* the proxy, if there is one, then the first failure */ }
 diff --git a/web/apps/tv/src/state/playerTiles.ts b/web/apps/tv/src/state/playerTiles.ts
-index a735b94f..81758576 100644
+index 98352e72..63efbc82 100644
 --- a/web/apps/tv/src/state/playerTiles.ts
 +++ b/web/apps/tv/src/state/playerTiles.ts
 @@ -1,7 +1,7 @@
@@ -955,7 +955,7 @@ index f32b0406..dcd6c8bc 100644
              </button>
            ))}
 diff --git a/web/apps/tv/src/views/GuideView.tsx b/web/apps/tv/src/views/GuideView.tsx
-index c17190e7..fef252fd 100644
+index 00ef62a1..da305f0c 100644
 --- a/web/apps/tv/src/views/GuideView.tsx
 +++ b/web/apps/tv/src/views/GuideView.tsx
 @@ -4,7 +4,7 @@ import { UiContext } from "../state/UiContext";
@@ -1337,21 +1337,22 @@ index dd4e7403..a8bdef51 100644
    );
  }
 diff --git a/web/apps/tv/src/views/LiveView.tsx b/web/apps/tv/src/views/LiveView.tsx
-index 11427946..8851ec1c 100644
+index 7603c745..95d2d389 100644
 --- a/web/apps/tv/src/views/LiveView.tsx
 +++ b/web/apps/tv/src/views/LiveView.tsx
-@@ -13,8 +13,9 @@ import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } fro
+@@ -13,9 +13,10 @@ import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } fro
  import { groupsOf, type Channel } from "@skmate/core";
  import { streamWarmer, WARM_REST_MS } from "@skmate/player";
  import type { Programme } from "@skmate/epg";
 -import { keepRowsWhole, focusFirst, Icon, isBack, createPager, isMenuKey, Menu, MenuItem, pagingDirection, pastEnd, Presence, runGate, useLayout, VirtualList } from "@skmate/ui";
 +import { keepRowsWhole, focusFirst, Icon, isBack, createPager, isMenuKey, Menu, MenuItem, pagingDirection, pastEnd, Presence, runGate, useLayout, useStageHeight, VirtualList } from "@skmate/ui";
- import { comparer } from "../state/collate";
+ import { sorted, useSort } from "../state/listSort";
+ import { ListLook, LookItems, SORT_TEXT } from "./ListLook";
 +import { desktop } from "../state/desktop";
  import { moveIn } from "../state/moveIn";
  import { arrangeCategories, besideCategory, hideCategory, loadCategories, restoreAll, saveCategories, withoutHidden, type CategoryState } from "../state/categories";
  import { CategoryMenu, MoveOrder, RestoreConfirm } from "./CategoryMenu";
-@@ -61,7 +62,6 @@ const ROW_C = 64;
+@@ -62,7 +63,6 @@ const ROW_C = 64;
  const WIDE_MIN = 900;
  /** The list runs from 186 (toolbar 118 + 48 + 20) to the bottom of the stage. */
  const LIST_TOP = 186;
@@ -1359,7 +1360,7 @@ index 11427946..8851ec1c 100644
  /** Focus resting this long on a row moves the preview to it (LiveScreen.kt PreviewDwellMs). */
  const DWELL_MS = 1000;
  const TYPING_PAUSE_MS = 180;
-@@ -395,7 +395,8 @@ export function LiveView(p: Props) {
+@@ -383,7 +383,8 @@ export function LiveView(p: Props) {
    const pvSize = compact ? 0 : previewSizeOf(p.settings);
    const rowsBox = useRef<HTMLDivElement>(null);
    const chipsBox = useRef<HTMLDivElement>(null);
@@ -1369,17 +1370,15 @@ index 11427946..8851ec1c 100644
    const groups = useMemo(() => groupsOf(p.channels), [p.channels]);
    // The viewer's own order inside a group or the favourites (channel menu › Move); each save draws the list anew.
    const [order, setOrder] = useState(loadChannelOrder);
-@@ -475,7 +476,8 @@ export function LiveView(p: Props) {
+@@ -462,13 +463,14 @@ export function LiveView(p: Props) {
    const textK = textScale(p.settings.fontSize);
    /** Compact: a row grows with the text past 120 %, so a name never touches the bar of the row above. */
    const rowC = ROW_C + Math.max(0, Math.round((p.settings.fontSize - 120) / 2));
 -  const rowPitch = !tiles && listRows > 0 ? Math.max(38, Math.floor(LIST_HEIGHT / listRows)) : wholeRows(Math.max(ROW_PITCH, rowNeed(textK)), LIST_HEIGHT - 8);
 +  // The usual rows share the list's height out between them: no empty strip under the last one.
 +  const rowPitch = !tiles && listRows > 0 ? Math.max(38, Math.floor(listH / listRows)) : wholeRows(Math.max(ROW_PITCH, rowNeed(textK)), listH - 8);
-   const counted = !tiles && listRows > 0;
-   const oldZoom = OLD_TV && counted ? rowZoom(rowPitch, textK) : null;
-   const rowScale = counted ? Math.min(1.2, Math.max(0.45, rowPitch / ROW_PITCH)) : 1;
-@@ -484,7 +486,7 @@ export function LiveView(p: Props) {
+   // A set number of rows: each is drawn smaller or larger as a whole, exactly as in the list over the picture.
+   const zoom = !tiles && !compact && listRows > 0 ? rowZoom(rowPitch, textK) : null;
    const tileShown = wantRows > 0 ? wantRows : TILES_AUTO;
    // A larger window takes room from the list: fewer tiles across, each as big as before.
    const TILES_PER_ROW = tilesAcross(tileColumns(tileShown), pvSize);
@@ -1388,7 +1387,7 @@ index 11427946..8851ec1c 100644
    const tileScale = Math.min(1.15, Math.max(0.5, (tilePitch - 12) / 184));
    const [lineProg, setLineProg] = useState<Programme | null>(null);
    // The list stays shrunk only while the focus is in the programme column (its days included).
-@@ -882,7 +884,7 @@ export function LiveView(p: Props) {
+@@ -857,7 +859,7 @@ export function LiveView(p: Props) {
      // Compact: ▲ from the toolbar reaches the category chips (the TV has none: ▲ goes nowhere).
      if (key(e, "ArrowUp", 38)) { stop(e); if (compact) focusFirst(document, `chip:${group}`); return; }
      if (key(e, "ArrowDown", 40)) { stop(e); if (!focusCurrentRow()) focusFirst(document); return; }
@@ -1397,8 +1396,8 @@ index 11427946..8851ec1c 100644
      if (key(e, "ArrowRight", 39) && id === "live-more") { stop(e); }
    };
    // A row: ◀ the categories, ▶ the schedule under the preview, ▼ past the last row nowhere (▲ past the first: the toolbar).
-@@ -1005,6 +1007,12 @@ export function LiveView(p: Props) {
-         <h1 class="home-title">{t("navLive")}</h1>
+@@ -980,6 +982,12 @@ export function LiveView(p: Props) {
+         <h1 class="home-title">{groupLabel}</h1>
          <div class="home-list">
            <div class="home-tools" onKeyDown={onToolsKey as unknown as (e: Event) => void} onFocusIn={() => clearTimeout(timer.current)}>
 +            {/* A remote opens the categories with ◀; a mouse has no such key. */}
@@ -1410,7 +1409,7 @@ index 11427946..8851ec1c 100644
              <SearchEntry id="live-search" value={query} placeholder={t("homeSearchIn", { name: groupLabel })}
                entryTitle={t("homeSearchIn", { name: groupLabel })} entryHint={t("searchChannelsHint")}
                results=".home-rows .vlist"
-@@ -1038,7 +1046,7 @@ export function LiveView(p: Props) {
+@@ -1013,7 +1021,7 @@ export function LiveView(p: Props) {
              ) : tiles ? (
                // A list of its own per category: the one before it must not leave its scroll behind (#3229).
                <VirtualList key={`${group}.${landed}`}
@@ -1419,7 +1418,7 @@ index 11427946..8851ec1c 100644
                  idOf={(row) => `tr-${row[0]?.id ?? ""}`}
                  renderRow={(row, r) => (
                    <div class="ltiles">
-@@ -1052,7 +1060,7 @@ export function LiveView(p: Props) {
+@@ -1027,7 +1035,7 @@ export function LiveView(p: Props) {
                />
              ) : (
                <VirtualList key={`${group}.${compact ? rowsH : 0}.${orderRev}.${landed}`}
@@ -1483,12 +1482,13 @@ index 9b57f653..e3fb5678 100644
  
  /** TrackOptionText.kt displayLabel: the stream's label, else the language's name, else "Audio N" / "Subtitle N". */
 diff --git a/web/apps/tv/src/views/PlayerPanel.tsx b/web/apps/tv/src/views/PlayerPanel.tsx
-index 7f08c435..ce7df604 100644
+index ad8c9a30..59a0176d 100644
 --- a/web/apps/tv/src/views/PlayerPanel.tsx
 +++ b/web/apps/tv/src/views/PlayerPanel.tsx
-@@ -1,16 +1,16 @@
- import { isFavorite } from "../state/favorites";
- import { load as loadSettings } from "../state/settings";
+@@ -3,17 +3,17 @@ import { COMPACT_ROWS, type Settings } from "../state/settings";
+ import { sorted, type Sort, useSort } from "../state/listSort";
+ import { ListLook, type LookStep } from "./ListLook";
+ import { OLD_TV } from "../platform/oldTv";
 -import { wholeRows } from "./posterGrid";
  import { rowNeed, rowZoom, textScale } from "./rowFit";
  import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
@@ -1500,12 +1500,12 @@ index 7f08c435..ce7df604 100644
  import { channelNumbers } from "../state/channelNumbers";
  import { followList } from "../state/followList";
  import type { Programme } from "@skmate/epg";
--import { focusFirst, Icon, isBack, memoRow, runGate, useSettled, VirtualList, type IconName } from "@skmate/ui";
-+import { focusFirst, Icon, isBack, memoRow, runGate, useSettled, useStageHeight, VirtualList, type IconName } from "@skmate/ui";
+-import { focusFirst, Icon, isBack, memoRow, pastEnd, Presence, runGate, useSettled, VirtualList, type IconName } from "@skmate/ui";
++import { focusFirst, Icon, isBack, memoRow, pastEnd, Presence, runGate, useSettled, useStageHeight, VirtualList, type IconName } from "@skmate/ui";
  import { t, type Key } from "../i18n";
  import { channelKey } from "../state/favorites";
  import { GuideContext } from "../state/GuideContext";
-@@ -55,13 +55,12 @@ const MENU_W = 84;
+@@ -58,13 +58,12 @@ const MENU_W = 84;
  /** A channel row is 92 high with 4 between; the list fills the column under its title (36 + 31 + 14 above, 10 below). */
  const ROW = 92;
  /** The room the list has; it holds whole rows, taller ones for a large text size. */
@@ -1521,16 +1521,18 @@ index 7f08c435..ce7df604 100644
  /** DwellTiming: a channel rests 1.5 s before 3-2-1. */
  const CHANNEL_QUIET_MS = 1500;
  const CATEGORY_FOLLOW_MS = 450;
-@@ -164,13 +163,17 @@ export function PlayerPanel(p: {
+@@ -172,6 +171,8 @@ export function PlayerPanel(p: {
    /** Settings › player › "Programme beside the channel list" (2.7.1): three columns. */
    columns?: boolean;
  }) {
 +  const stageH = useStageHeight();
 +  const listRoom = stageH - LIST_EDGES;
-   // Read once: the settings open over a closed panel, and reading them on every step was a fifth of its script on a slow TV.
-   const saved = useMemo(loadSettings, []);
+   const saved = p.settings;
+   const [sort, setSort] = useSort();
+   const [look, setLook] = useState<LookStep | null>(null);
+@@ -181,8 +182,10 @@ export function PlayerPanel(p: {
    // Settings › channels on screen: the same number here as on the channels screen (#5976).
-   const wantRows = phone() ? 0 : saved.channelRows ?? 0;
+   const wantRows = phone() ? 0 : saved.channelRows || (saved.channelView === "compact" && !p.columns && !OLD_TV ? COMPACT_ROWS : 0);
    const textK = textScale(saved.fontSize);
 -  const row = wantRows > 0 ? Math.floor(LIST_ROOM / wantRows) : wholeRows(Math.max(ROW, rowNeed(textK)), LIST_ROOM);
 +  const row = wantRows > 0 ? Math.floor(listRoom / wantRows) : wholeRows(Math.max(ROW, rowNeed(textK)), listRoom);
@@ -1540,16 +1542,16 @@ index 7f08c435..ce7df604 100644
    const ui = useContext(UiContext);
    const { data } = useContext(GuideContext);
    const now = useTick(30_000);
-@@ -504,7 +507,7 @@ export function PlayerPanel(p: {
+@@ -548,7 +551,7 @@ export function PlayerPanel(p: {
              <div class={`tp-rows${fit?.tight ? " rows-tight" : ""}`}>
                {list.length === 0 ? <div class="tp-none">{t("recentEmpty")}</div> : (
                  <VirtualList
--                  key={`${p.kind}|${catKey}|${listActive}|${orderRev}`} items={list} rowHeight={phone() ? ROW_PHONE : row} height={phone() ? phoneListH() : Math.floor(LIST_ROOM / row) * row} wrap={p.wrap} room={1} autofocus={listActive}
-+                  key={`${p.kind}|${catKey}|${listActive}|${orderRev}`} items={list} rowHeight={phone() ? ROW_PHONE : row} height={phone() ? phoneListH() : Math.floor(listRoom / row) * row} wrap={p.wrap} room={1} autofocus={listActive}
+-                  key={`${p.kind}|${catKey}|${listActive}|${orderRev}|${row}|${sort}`} items={list} rowHeight={phone() ? ROW_PHONE : row} height={phone() ? phoneListH() : Math.floor(LIST_ROOM / row) * row} wrap={p.wrap} room={1} autofocus={listActive}
++                  key={`${p.kind}|${catKey}|${listActive}|${orderRev}|${row}|${sort}`} items={list} rowHeight={phone() ? ROW_PHONE : row} height={phone() ? phoneListH() : Math.floor(listRoom / row) * row} wrap={p.wrap} room={1} autofocus={listActive}
                    initialIndex={focused ? places.get(focused.id) ?? 0 : start}
                    idOf={(c) => `pc-${c.id}`}
                    renderRow={(c, i) => {
-@@ -536,7 +539,7 @@ export function PlayerPanel(p: {
+@@ -580,7 +583,7 @@ export function PlayerPanel(p: {
            <div class="tp-cats">
              <div class="tp-cats-title">{t("tbCategories")}</div>
              <VirtualList
@@ -1558,7 +1560,7 @@ index 7f08c435..ce7df604 100644
                initialIndex={Math.max(0, cats.findIndex((c) => c.key === catKey))}
                idOf={(c) => `pg:${c.key}`} skip={(c) => !!c.head}
                renderRow={(c) => c.head ? <div class="tp-cats-head">{c.label}</div> : (
-@@ -614,7 +617,7 @@ const PanelRow = memoRow(function PanelRow(p: {
+@@ -658,7 +661,7 @@ const PanelRow = memoRow(function PanelRow(p: {
    const settled = useSettled(); // under a held ▲ ▼ the words alone, the logo and the archive tag after (see runGate)
    const on = ui.program ? data.nowNext(c.id, p.now) : { now: null, next: null, progress: 0 };
    return (
@@ -1568,7 +1570,7 @@ index 7f08c435..ce7df604 100644
        {/* The number on the logo's top right corner, as on the channels screen (one look for both lists). */}
        {ui.logos ? <span class="tp-row-logo">{settled ? <ChannelLogo channel={c} /> : <span class="logo-tile wait" />}{ui.numbers && ui.onLogo !== false ? <span class="lrow-num">{p.number}</span> : null}</span> : null}
 diff --git a/web/apps/tv/src/views/PlayerView.tsx b/web/apps/tv/src/views/PlayerView.tsx
-index f7a79ce8..3ea02e0a 100644
+index 70e86eb7..2e0c1ac6 100644
 --- a/web/apps/tv/src/views/PlayerView.tsx
 +++ b/web/apps/tv/src/views/PlayerView.tsx
 @@ -28,7 +28,8 @@ const onTv = onTizen || (typeof navigator !== "undefined" && detectPlatform() ==
@@ -1820,7 +1822,7 @@ index 02c9df93..04bfc3dc 100644
      if (!address.trim() || !/^\d{6}$/.test(pin.trim())) { setNote({ text: t("syncUnauthorized"), error: true }); return; }
      setBusy(true);
 diff --git a/web/apps/tv/src/views/VodPlayer.tsx b/web/apps/tv/src/views/VodPlayer.tsx
-index 16004e31..55713573 100644
+index 238c65cc..a2bfa2ad 100644
 --- a/web/apps/tv/src/views/VodPlayer.tsx
 +++ b/web/apps/tv/src/views/VodPlayer.tsx
 @@ -7,12 +7,15 @@ import type { Settings } from "../state/settings";
@@ -1864,7 +1866,7 @@ index 16004e31..55713573 100644
    const tiles: FilmTile[] = [
      ...(compactLayout() && dur > 0 ? [{ id: "vod-restart", icon: "restart" as const, label: t("playerStartOver"), run: () => pick(0) }] : []),
      ...(p.series && p.series.episodes.length > 1 ? [{ id: "vod-episodes", icon: "list" as const, label: t("sa_content_episodes"), run: () => setDialog("episodes") }] : []),
-     ...(p.onFavorite ? [{ id: "vod-fav", icon: p.favorite ? "favorite" as const : "star" as const, label: t(p.favorite ? "tbFavorited" : "tbFavorite"), active: p.favorite, run: () => { p.onFavorite?.(); wake(); } }] : []),
+     ...(p.onFavorite ? [{ id: "vod-fav", icon: p.favorite ? "favorite_fill" as const : "favorite" as const, label: t(p.favorite ? "tbFavorited" : "tbFavorite"), active: p.favorite, run: () => { p.onFavorite?.(); wake(); } }] : []),
 -    ...(showSubtitleTile(tracks.subs) ? [{ id: "vod-subs", icon: "subtitle" as const, label: t("pfSubtitles"), run: () => setDialog("subs") }] : []),
 -    ...(showAudioTile(tracks.audio) || askSound ? [{ id: "vod-audio", icon: "audio" as const, label: t("pfAudio"), run: askSound ?? (() => setDialog("audio")) }] : []),
 +    ...((pc ? tracks.subs.length > 0 : showSubtitleTile(tracks.subs)) ? [{ id: "vod-subs", icon: "subtitle" as const, label: t("pfSubtitles"), run: () => setDialog("subs") }] : []),
@@ -2067,10 +2069,10 @@ index 00000000..96fa61ea
 +/** Keep on top: a pin on a 16 by 16 field, in lines. */
 +export const PIN = "M5.6 2.2h4.8M6.4 2.2v4L4.3 8.6v1.1h7.4V8.6L9.6 6.2v-4M8 9.7v4.1";
 diff --git a/web/apps/tv/src/views/player.css b/web/apps/tv/src/views/player.css
-index a65e6c37..0a49f9dd 100644
+index e75fb3a3..5460daf5 100644
 --- a/web/apps/tv/src/views/player.css
 +++ b/web/apps/tv/src/views/player.css
-@@ -615,3 +615,6 @@ html:root[data-layout="compact"] .st-popup.vod-eps .vlist .st-option-title { whi
+@@ -624,3 +624,6 @@ html:root[data-layout="compact"] .st-popup.vod-eps .vlist .st-option-title { whi
  :root[data-layout="compact"] .tb-line .tb-ch { display: flex; align-items: center; font-size: 15px; }
  :root[data-layout="compact"] .tb-ch-name, :root[data-layout="compact"] span.tb-next-title { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
  :root[data-layout="compact"] .tb-ch-name.mq-run, :root[data-layout="compact"] span.tb-title.mq-run, :root[data-layout="compact"] span.tb-next-title.mq-run { text-overflow: clip; }
