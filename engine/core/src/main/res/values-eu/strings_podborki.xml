@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picks_now">Orain ikusten</string>
+    <string name="picks_new">Berriak</string>
+    <string name="picks_best">Balorazio onena</string>
+    <string name="picks_added">Duela gutxi gehituak</string>
+    <string name="picks_all">Kategoria guztiak</string>
+    <string name="settings_film_trailer">Trailerra filmaren orrian</string>
+    <string name="settings_film_picks">Bildumak filmetan eta serieetan</string>
+</resources>

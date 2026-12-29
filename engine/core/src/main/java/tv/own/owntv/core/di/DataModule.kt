@@ -146,6 +146,20 @@ val dataModule = module {
     }
     // Films and series of a playlist made of cinema channels: TMDB's word on their titles, kept for a month.
     single { tv.own.owntv.core.metadata.CinemaLookup(androidContext(), get(), get()) }
+    // Rows of the playlist's own films and series; TMDB's best known ones are kept in a file for three days.
+    single { tv.own.owntv.core.picks.FilmCatalogStore(androidContext(), get()) }
+    single {
+        val locales = get<tv.own.owntv.core.i18n.LocaleStore>()
+        tv.own.owntv.core.picks.MoviePicks(get(), get(), get(), get()) {
+            locales.currentTag.value.ifBlank { java.util.Locale.getDefault().language }
+        }
+    }
+    single {
+        val locales = get<tv.own.owntv.core.i18n.LocaleStore>()
+        tv.own.owntv.core.picks.SeriesPicks(get(), get(), get(), get()) {
+            locales.currentTag.value.ifBlank { java.util.Locale.getDefault().language }
+        }
+    }
     // Gates the TMDB Trending download to once every 5–8 days per playlist and holds the shared
     // candidate list; deliberately DataStore, not Room (derived state, no migration, no backup).
     single { tv.own.owntv.core.trending.TrendingScheduleStore(androidContext()) }

@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.Flow
 import tv.own.owntv.core.catalog.withProviderCatalogMetadata
 import tv.own.owntv.core.database.entity.ContentHashProjection
 import tv.own.owntv.core.database.entity.MovieEntity
+import tv.own.owntv.core.picks.PickSource
 
 /** One category's current item count for a source (re-sync delta check). */
 data class CategoryItemCount(val categoryId: Long, val itemCount: Int)
@@ -223,6 +224,13 @@ interface MovieDao {
             "WHERE sourceId IN (:sourceIds) AND categoryId IS NOT NULL AND posterUrl LIKE 'http%' GROUP BY categoryId",
     )
     fun observeCovers(sourceIds: List<Long>): Flow<List<CategoryCover>>
+
+    /** What the rows of picks ask, in pieces: by the row's own number, so the next piece starts where this ended. */
+    @Query(
+        "SELECT id, categoryId, name, canonicalTitle, parsedYear, rating, addedAt FROM movies " +
+            "WHERE id > :after AND +sourceId IN (:sourceIds) ORDER BY id LIMIT :limit",
+    )
+    suspend fun pickSources(sourceIds: List<Long>, after: Long, limit: Int): List<PickSource>
 
     @Query("SELECT COUNT(*) FROM movies WHERE sourceId IN (:sourceIds)")
     fun countAll(sourceIds: List<Long>): Flow<Int>

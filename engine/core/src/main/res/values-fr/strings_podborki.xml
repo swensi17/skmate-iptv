@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picks_now">Regardés en ce moment</string>
+    <string name="picks_new">Nouveautés</string>
+    <string name="picks_best">Les mieux notés</string>
+    <string name="picks_added">Ajoutés récemment</string>
+    <string name="picks_all">Toutes les catégories</string>
+    <string name="settings_film_trailer">Bande-annonce sur la page du film</string>
+    <string name="settings_film_picks">Sélections dans films et séries</string>
+</resources>

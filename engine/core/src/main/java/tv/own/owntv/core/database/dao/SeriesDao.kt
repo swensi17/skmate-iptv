@@ -38,6 +38,7 @@ interface SeriesDao {
         upsertSeriesReturnIdsNormalized(series.map(SeriesEntity::withProviderCatalogMetadata))
 
     /** Like [upsertSeasons] but returns the row ids — the M3U series import needs them for episodes. */
+import tv.own.owntv.core.picks.PickSource
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertSeasonsReturnIds(seasons: List<SeasonEntity>): List<Long>
 
@@ -222,6 +223,13 @@ interface SeriesDao {
             "WHERE sourceId IN (:sourceIds) AND categoryId IS NOT NULL GROUP BY categoryId",
     )
     fun observeCountsByCategory(sourceIds: List<Long>): Flow<List<CategoryItemCount>>
+
+    /** What the rows of picks ask, in pieces: by the row's own number, so the next piece starts where this ended. */
+    @Query(
+        "SELECT id, categoryId, name, canonicalTitle, parsedYear, rating, addedAt FROM series " +
+            "WHERE id > :after AND +sourceId IN (:sourceIds) ORDER BY id LIMIT :limit",
+    )
+    suspend fun pickSources(sourceIds: List<Long>, after: Long, limit: Int): List<PickSource>
 
     @Query("SELECT COUNT(*) FROM series WHERE sourceId IN (:sourceIds)")
     fun countAll(sourceIds: List<Long>): Flow<Int>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picks_now">Сейчас смотрят</string>
+    <string name="picks_new">Новинки</string>
+    <string name="picks_best">Высокий рейтинг</string>
+    <string name="picks_added">Недавно добавлены</string>
+    <string name="picks_all">Все категории</string>
+    <string name="settings_film_trailer">Трейлер на странице фильма</string>
+    <string name="settings_film_picks">Подборки в фильмах и сериалах</string>
+</resources>

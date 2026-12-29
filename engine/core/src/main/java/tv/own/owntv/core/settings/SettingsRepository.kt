@@ -456,6 +456,8 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val PLAYER_GLASS_PANEL = booleanPreferencesKey("player_glass_panel")
         val PLAYER_ABOUT = booleanPreferencesKey("player_about")
         val PLAYER_STREAM_FACTS = booleanPreferencesKey("player_stream_facts")
+        val FILM_PICKS = booleanPreferencesKey("film_picks")
+        val FILM_TRAILER = booleanPreferencesKey("film_trailer")
         val PLAYER_PROGRAMME_FIRST = booleanPreferencesKey("player_programme_first")
         val PLAYER_INFO_TEXT = intPreferencesKey("player_info_text")
         val PLAYER_PANEL_COLUMNS = booleanPreferencesKey("player_panel_columns")
@@ -2949,6 +2951,20 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         context.dataStore.edit { it[Keys.PLAYER_STREAM_FACTS] = enabled }
     }
 
+    /** Rows of the playlist's own films by what they are, above the groups of Films and Series. */
+    val filmPicks: Flow<Boolean> = prefsFlow { it[Keys.FILM_PICKS] ?: true }
+
+    suspend fun setFilmPicks(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.FILM_PICKS] = enabled }
+    }
+
+    /** The trailer behind a film's own page, without sound; null while the viewer has not said, then the device decides. */
+    val filmTrailer: Flow<Boolean?> = prefsFlow { it[Keys.FILM_TRAILER] }
+
+    suspend fun setFilmTrailer(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.FILM_TRAILER] = enabled }
+    }
+
     /** The programme's text in the live player's channel info (title, times, what follows), in percent. */
     val playerInfoText: Flow<Int> = prefsFlow { it[Keys.PLAYER_INFO_TEXT] ?: INFO_TEXT_MIN }
 
@@ -3593,7 +3609,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             Keys.INFO_HIDE_SECS)
         val bools = listOf(
             Keys.GUIDE_SHOW_EMPTY, Keys.GUIDE_PREVIEW, Keys.ADULT_LOCK,
-            Keys.LIVE_PREVIEW, Keys.LIVE_PREVIEW_AUDIO, Keys.LIVE_PREVIEW_AUDIO_SET, Keys.PROGRAMME_POSTERS, Keys.SEEK_POSTER, Keys.CAT_ALL, Keys.CAT_RECENT, Keys.CAT_ARCHIVE, Keys.HERO_PREVIEW, Keys.PREFER_SDR, Keys.AUTO_FRAME_RATE, Keys.AFR_MATCH_RESOLUTION, Keys.AUTO_FRAME_RATE_PROMPTED, Keys.PLAYER_CLOCK, Keys.PLAYER_RECENTS, Keys.PLAYER_CORNER_CLOCK, Keys.PLAYER_GLASS_PANEL, Keys.CHANNEL_SPINNER, Keys.PLAYER_ABOUT, Keys.PLAYER_STREAM_FACTS, Keys.PLAYER_PROGRAMME_FIRST, Keys.PLAYER_PANEL_COLUMNS, Keys.PLAYER_PANEL_DWELL, Keys.FESTIVE, Keys.ANDROID_TV_HOME, Keys.HW_DECODING, Keys.SOFTWARE_DECODE_ABOVE_1080P,
+            Keys.LIVE_PREVIEW, Keys.LIVE_PREVIEW_AUDIO, Keys.LIVE_PREVIEW_AUDIO_SET, Keys.PROGRAMME_POSTERS, Keys.FILM_PICKS, Keys.FILM_TRAILER, Keys.SEEK_POSTER, Keys.CAT_ALL, Keys.CAT_RECENT, Keys.CAT_ARCHIVE, Keys.HERO_PREVIEW, Keys.PREFER_SDR, Keys.AUTO_FRAME_RATE, Keys.AFR_MATCH_RESOLUTION, Keys.AUTO_FRAME_RATE_PROMPTED, Keys.PLAYER_CLOCK, Keys.PLAYER_RECENTS, Keys.PLAYER_CORNER_CLOCK, Keys.PLAYER_GLASS_PANEL, Keys.CHANNEL_SPINNER, Keys.PLAYER_ABOUT, Keys.PLAYER_STREAM_FACTS, Keys.PLAYER_PROGRAMME_FIRST, Keys.PLAYER_PANEL_COLUMNS, Keys.PLAYER_PANEL_DWELL, Keys.FESTIVE, Keys.ANDROID_TV_HOME, Keys.HW_DECODING, Keys.SOFTWARE_DECODE_ABOVE_1080P,
             Keys.VOD_PREFER_EXO, Keys.MEASURED_STREAM_STATS, Keys.DETAILED_DIAGNOSTICS, Keys.DIRECT_TUNE, Keys.CYCLIC_SCROLL, Keys.BACK_TO_CHANNEL, Keys.LIVE_LEFT_RIGHT_REWINDS, Keys.EXTERNAL_PLAYER,
             Keys.EXTERNAL_PLAYER_LIVE, Keys.EXTERNAL_PLAYER_MOVIES, Keys.EXTERNAL_PLAYER_SERIES, Keys.UPDATE_CHECK_ON_START, Keys.CLOSE_ON_SLEEP, Keys.SURROUND_SOUND, Keys.AUTO_PLAY_NEXT, Keys.PROXY_ENABLED,
             Keys.WEATHER_ENABLED, Keys.WEATHER_FAHRENHEIT, Keys.RESUME_LAST_CHANNEL, Keys.METADATA_ENABLED, Keys.CH_NAV_ENABLED,

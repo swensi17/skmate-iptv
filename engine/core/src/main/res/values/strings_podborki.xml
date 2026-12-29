@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Heading of a row of films or series: what people watch this week. -->
+    <string name="picks_now">Watched now</string>
+    <!-- Heading of a row of films or series of the last years. -->
+    <string name="picks_new">New</string>
+    <!-- Heading of a row of films or series with the highest ratings. -->
+    <string name="picks_best">Top rated</string>
+    <!-- Heading of a row of films or series put in the playlist lately. -->
+    <string name="picks_added">Recently added</string>
+    <!-- Heading over all the groups of films or series. -->
+    <string name="picks_all">All categories</string>
+    <!-- Switch: the trailer plays without sound behind the page of a film. -->
+    <string name="settings_film_trailer">Trailer on the film page</string>
+    <!-- Switch: rows of films above the groups. -->
+    <string name="settings_film_picks">Collections in films and series</string>
+</resources>

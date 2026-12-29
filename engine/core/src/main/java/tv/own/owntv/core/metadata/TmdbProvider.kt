@@ -172,6 +172,17 @@ class TmdbProvider(
         return parseResults(type, json, includeAdult)
     }
 
+    override suspend fun listing(path: String, query: Map<String, String>): String? {
+        val ep = resolveEndpoint()
+        val url = buildString {
+            append(ep.baseUrl).append("/3/").append(path).append("?")
+            append(query.entries.joinToString("&") { (name, value) -> "$name=" + enc(value) })
+            append(ep.langParam())
+            ep.apiKey?.takeIf { it.isNotBlank() }?.let { append("&api_key=").append(enc(it)) }
+        }
+        return fetch(ep.copy(metered = false), url, "list $path")
+    }
+
     override suspend fun movieDetails(tmdbId: Int): MovieDetails? {
         if (tmdbId <= 0) return null
         val ep = resolveEndpoint()

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picks_now">지금 많이 보는 작품</string>
+    <string name="picks_new">신작</string>
+    <string name="picks_best">높은 평점</string>
+    <string name="picks_added">최근 추가</string>
+    <string name="picks_all">모든 카테고리</string>
+    <string name="settings_film_trailer">영화 페이지 예고편</string>
+    <string name="settings_film_picks">영화와 시리즈 모음</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picks_now">Şu an izlenenler</string>
+    <string name="picks_new">Yeniler</string>
+    <string name="picks_best">En yüksek puanlılar</string>
+    <string name="picks_added">Son eklenenler</string>
+    <string name="picks_all">Tüm kategoriler</string>
+    <string name="settings_film_trailer">Film sayfasında fragman</string>
+    <string name="settings_film_picks">Film ve dizilerde koleksiyonlar</string>
+</resources>
