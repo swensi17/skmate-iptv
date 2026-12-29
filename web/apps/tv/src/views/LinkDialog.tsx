@@ -216,7 +216,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
         {incoming ? (
           <div class="link-confirm">
             <div class="link-confirm-t">{t("phoneConfirmTitle")}</div>
-            <div class="link-confirm-url">{incoming.type === "xtream" ? `${incoming.server} · ${incoming.user}` : incoming.server}</div>
+            <div class="link-confirm-url">{incoming.type === "xtream" ? `${incoming.server} · ${incoming.user}` : incoming.server || incoming.playlistFileName}</div>
             {incoming.name ? <div class="link-confirm-name">{incoming.name}</div> : null}
           </div>
         ) : failed ? (

@@ -3,13 +3,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { hashPin, kindOf, PLAYLIST_KINDS, type PlaylistKind } from "@skmate/core";
 import { fromEntries } from "../state/library";
 import { kindWords } from "./EditPlaylist";
-import { Button, Drawer, focusFirst, Icon, isBack, Option, Popup, Presence, Segmented, Stepper, Toggle, useLayout, type IconName, typingOwnsBack } from "@skmate/ui";
+import { Button, Drawer, focusFirst, Icon, isBack, isLongPress, Option, Popup, Presence, Segmented, Stepper, Toggle, useLayout, type IconName, typingOwnsBack } from "@skmate/ui";
 import { applyLanguage, t, type Key } from "../i18n";
 import { LANGUAGES, resolveLanguage } from "../i18n/languages";
 import logo from "../assets/skmate-logo.png";
 import designFull from "../assets/design-full.jpg";
 import designLite from "../assets/design-lite.jpg";
 import { canPickFiles } from "../platform/files";
+import { backKey } from "../platform/android";
 import { useFilePicker } from "./useFilePicker";
 import { useNaming } from "./useNaming";
 import { parseBackup, restoreBackup } from "../state/backup";
@@ -268,16 +269,17 @@ function Designs({ onPick }: { onPick: (d: Settings["design"]) => void }) {
 }
 
 /** The numbered steps at the top right: done and current in SkMate blue, the current one named, later ones grey rings. */
-function StepNumbers({ current }: { current: number }) {
+function StepNumbers({ current, onPick }: { current: number; onPick: (i: number) => (() => void) | null }) {
   return (
     <div class="sw-steps">
-      {STEPS.map((k, i) => (
-        <div key={k} class={`sw-step${i <= current ? " on" : ""}`}>
+      {STEPS.map((k, i) => { const pick = i === current ? null : onPick(i); return (
+        // For a mouse or a finger: not a stop for the arrows (no data-focus), a remote goes by the buttons below.
+        <div key={k} class={`sw-step${i <= current ? " on" : ""}${pick ? " go" : ""}`} title={t(k)} onMouseDown={(e) => e.preventDefault()} onClick={pick ?? undefined}>
           {i > 0 ? <span class="sw-step-line" /> : null}
           <span class="sw-step-num">{i + 1}</span>
           {i === current ? <span class="sw-step-name" key={`n${current}`}>{t(k)}</span> : null}
         </div>
-      ))}
+      ); })}
     </div>
   );
 }
@@ -403,6 +405,15 @@ export function Wizard(p: Props) {
   };
   const backRef = useRef(backOf[page]);
   backRef.current = backOf[page];
+  // From the playlist a mouse goes back a step; the remote's Back does nothing there, so it skips nothing by chance.
+  const mouseBack = useRef<(() => void) | null>(null);
+  mouseBack.current = page === "playlist" ? () => go(p.hasProfile ? "design" : "profile") : null;
+  /** Where a number at the top leads; null for one that leads nowhere yet. */
+  const stepTo = (i: number): (() => void) | null => {
+    const to = (["welcome", "display", p.hasProfile ? null : hasChoice ? "choice" : "profile", "playlist", null] as const)[i];
+    if (!to) return i === 4 && page === "playlist" ? finish : null; // the last one from the playlist is Skip
+    return () => { if (page === "importing" || page === "failed") cancelImport(); go(to); };
+  };
   // The language panel and the low-zoom question live inside the wizard: Back closes them first.
   const overlayBack = useRef<() => void>(() => undefined);
   overlayBack.current = () => {
@@ -420,8 +431,18 @@ export function Wizard(p: Props) {
       e.preventDefault();
       if (top === box) backRef.current?.(); else overlayBack.current();
     };
+    // A right click is Back here too, as everywhere in the app.
+    const onContext = (e: MouseEvent) => {
+      const modals = document.querySelectorAll("[data-modal]");
+      const top = modals[modals.length - 1], box = root.current;
+      if (!box || !top || !(top === box || box.contains(top)) || isLongPress(e)) return;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      if (top === box) (backRef.current ?? mouseBack.current)?.(); else overlayBack.current();
+    };
     document.addEventListener("keydown", onKey, true);
-    return () => document.removeEventListener("keydown", onKey, true);
+    document.addEventListener("contextmenu", onContext, true);
+    return () => { document.removeEventListener("keydown", onKey, true); document.removeEventListener("contextmenu", onContext, true); };
   }, []);
   // Closed (a redo from the settings): the focus goes to the screen under it, never nowhere.
   useEffect(() => () => {
@@ -658,7 +679,12 @@ export function Wizard(p: Props) {
   return (
     <div class="setup-wizard" data-modal ref={root}>
       <img class="sw-logo" src={logo} alt="skmate" />
-      <StepNumbers current={STEP_OF[page]} />
+      <StepNumbers current={STEP_OF[page]} onPick={stepTo} />
+      {/* A computer: Back always stands at the same place on top. */}
+      {desktop() && (backOf[page] || mouseBack.current) ? (
+        <button class="top-back sw-top-back" type="button" tabIndex={-1} onMouseDown={(e) => e.preventDefault()} onClick={() => { if (page === "playlist") mouseBack.current?.(); else backKey(); }}>
+          <Icon name="back" size={22} /><span>{t("wizBack")}</span></button>
+      ) : null}
 
       {page === "remote" ? (
         <LinkDialog mode="add" title={t("wizRemote")} hints={[t("wizRemoteHint")]} onClose={() => go("playlist")} onManual={() => go("type")}

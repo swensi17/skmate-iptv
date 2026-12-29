@@ -74,13 +74,15 @@ export function AboutFilm(p: { title: string; line: string | null; story: string
   useEffect(() => { const id = setTimeout(() => focusFirst(document, "about-close"), 16); return () => clearTimeout(id); }, []);
   // A text longer than the card runs under ▲ ▼; the remote stays on the close button.
   const text = useRef<HTMLDivElement>(null);
+  /** On a narrow screen the words run round the poster, and all of it moves together. */
+  const whole = useRef<HTMLDivElement>(null);
   // A picture that does not come leaves no hole: the words stand as they did.
   const pic = useGatedImage(p.poster, true);
   const art = p.poster && pic.ready && !pic.failed;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const k = remoteKey(e), el = text.current;
-      if (!el || (k !== "up" && k !== "down") || el.scrollHeight <= el.clientHeight + 1) return;
+      const k = remoteKey(e), el = [text.current, whole.current].filter((x) => x && x.scrollHeight > x.clientHeight + 1)[0];
+      if (!el || (k !== "up" && k !== "down")) return;
       e.stopPropagation(); e.preventDefault();
       el.scrollTop += (k === "down" ? 1 : -1) * Math.round(el.clientHeight * 0.6);
     };
@@ -89,15 +91,15 @@ export function AboutFilm(p: { title: string; line: string | null; story: string
   }, []);
   return (
     <div class="pv-about" data-modal role="dialog" aria-label={p.title} onClick={p.onClose}>
-      <div class="pv-about-card" onClick={(e) => e.stopPropagation()}>
-        <div class="pv-about-top">
+      <div class={`pv-about-card${art ? " art" : ""}`} onClick={(e) => e.stopPropagation()}>
+        <div class="pv-about-in" ref={whole}>
           {art ? <img class="pv-about-poster" src={pic.from} alt="" decoding="async" onLoad={() => pic.finish(true)} onError={() => pic.finish(false)} /> : null}
           <div class="pv-about-words">
             <div class="pv-about-ch"><span class="pv-about-name">{p.line ?? t("vodAbout")}</span></div>
             <div class="pv-about-title">{p.title}</div>
+            <div class="pv-about-desc" ref={text}>{p.story}</div>
           </div>
         </div>
-        <div class="pv-about-desc" ref={text}>{p.story}</div>
         <button class="st-focusable pv-about-close" data-focus="about-close" aria-label={t("sa_settings_close")} onClick={p.onClose}><Icon name="close" size={22} /></button>
       </div>
     </div>

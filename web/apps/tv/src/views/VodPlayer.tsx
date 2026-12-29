@@ -192,7 +192,11 @@ export function VodPlayer(p: Props) {
   useEffect(() => {
     if (!plays || !p.item || !p.kind) return;
     let live = true;
-    void lookupFacts(p.item, p.kind === "series" ? "tv" : "movie", p.settings).then((f) => { if (!live || !f) return; if (f.overview) setStory(f.overview); if (f.poster && !p.item?.poster) setPoster(posterUrl(f.poster)); });
+    void lookupFacts(p.item, p.kind === "series" ? "tv" : "movie", p.settings).then((f) => {
+      if (!live || !f) return;
+      if (f.overview) setStory(f.overview);
+      if (f.poster && !p.item?.poster) setPoster(posterUrl(f.poster));
+    });
     return () => { live = false; };
   }, [plays, p.item]);
 
