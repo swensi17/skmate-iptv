@@ -6,7 +6,7 @@ import { Ticks } from "./views/Spinner";
 import { lazyView, preloadViews } from "./views/lazyView";
 import { Guard } from "./views/Guard";
 import { loadMultiviewScreen, loadSearchView, loadSettingsSheet, loadSportView, loadVodDetails, loadVodPlayer, loadVodView, loadKinoView } from "./views/screens";
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { archiveUrl, canRemind, canResume, clampTiles, nextEpisode, previousEpisode, openGrid, type Grid, type Episode, type Movie, type Show, hashPin, validPin, verifyPin, adultResetLeftAfter, ADULT_RESET_MS, ADULT_RESET_TICK_MS, type Channel, type Reminder } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
 import { isCompact, Icon, installDpad, isBack, pagingDirection, Presence, setHaptics, useLayout, watchFrames, type IconName } from "@skmate/ui";
@@ -69,7 +69,7 @@ import { vodKindsOf, fromEntries, vodSourceOf } from "./state/library";
 import { useCinema } from "./state/useCinema";
 import { FILMS, isFilmId, joinSources, useFilms } from "./state/films";
 import { continueWatching, loadProgress, migrateStoredProgress, progressKey, saveProgress, setWatched, type Progress } from "./state/progress";
-import { isMarked, loadFilmMarks, markedOf, toggleFilmMark } from "./state/filmMarks";
+import { filmMarkOf, isMarked, loadFilmMarks, markedOf, toggleFilmMark } from "./state/filmMarks";
 import { cacheGet } from "./state/fetchPlaylist";
 import { isStalker, loadStore } from "./state/playlists";
 import { markOf, playlistMarks } from "./state/playlistMark";
@@ -81,7 +81,7 @@ import { warmNameIndex } from "./state/nameIndex";
 import { DrmGate } from "./drm/DrmGate";
 import { useBring } from "./views/Bring";
 import type { VodSource } from "./state/library";
-import { clipOf, isKino, KINO_PLACE, kinoSource, stillOf, useKinoOff, type KinoItem } from "./state/kino";
+import { clipOf, HERE, isKino, kinoSource, stillOf, useKinoOff, type KinoItem } from "./state/kino";
 import { TrailerPlayer } from "./views/TrailerPlayer";
 import { kinoWords } from "./views/kinoWords";
 import { ALL_FILLED, hasSport, isShown, savedFilled, saveFilled, type Filled } from "./state/sections";
@@ -109,7 +109,8 @@ const VOD_NAV: Array<[Section, StageIconName, Key]> = [
 /** The film hall stands by Search on every device, whatever the playlist holds. */
 const KINO_NAV: [Section, StageIconName, Key] = ["kino", "kino", "sa_common_nav_movies"];
 const FULL_NAV = [NAV[0]!, NAV[1]!, ...VOD_NAV, NAV[2]!, KINO_NAV, NAV[3]!];
-const navWith = (has: Filled, always: boolean) => FULL_NAV.filter(([id]) => isShown(id, has, always));
+/** Films and series are inside the film hall, under its one item; the viewer may have their own two back. */
+const navWith = (has: Filled, always: boolean, apart: boolean) => FULL_NAV.filter(([id]) => (apart || (id !== "movies" && id !== "series")) && isShown(id, has, always));
 /** A second Back on the channels screen within this leaves the app (OwnTVShell.kt ExitBackWindowMs). */
 const kinoHall = kinoSource();
 const EXIT_BACK_MS = 2000;
@@ -597,7 +598,7 @@ export function App() {
   // channels, split by TMDB (state/cinema.ts). The visible channel list is used, so hidden and adult ones stay out.
   const ownKinds = useMemo(() => (pl.active ? vodKindsOf(pl.active.url, pl.channels) : { movies: false, series: false }), [pl.active?.url, pl.channels]);
   const cinemaOn = !!pl.active && !ownKinds.movies && !ownKinds.series;
-  const cinema = useCinema(channels, settings, cinemaOn, section === "movies" || section === "series");
+  const cinema = useCinema(channels, settings, cinemaOn, section === "movies" || section === "series" || section === "kino");
   // The playlists marked "Films + Series" are there whichever one is open (#5443).
   // A library switched off is nowhere; the only playlist there is, a library too, is in the hall beside being opened as any other.
   const kinoAway = useKinoOff();
@@ -607,6 +608,9 @@ export function App() {
   const filmsHere = pl.films.length > 0 ? films.source : null;
   const vod = useMemo(() => joinSources(cinemaOn ? cinema.source : vodOwn, filmsHere), [cinemaOn, cinema.source, vodOwn, filmsHere]);
   const vodSafe = useMemo(() => joinSources(vodOwn, filmsHere), [vodOwn, filmsHere]);
+  /** What stands in the film hall beside its own: every library, and what the open playlist has. */
+  const activeLibrary = !!pl.active && libraries.some((x) => x.id === pl.active?.id);
+  const hallOwn = useMemo(() => (activeLibrary ? films.source : joinSources(cinemaOn ? cinema.source : vodOwn, films.source)), [activeLibrary, films.source, cinemaOn, cinema.source, vodOwn]);
   const sourceOf = (id: string): VodSource => (isKino(id) ? kinoHall : isFilmId(id) && films.source ? films.source : vod as VodSource);
   // The sections with nothing in them leave the side menu; until the list is read they are as in the last run.
   const sport = useMemo(() => hasSport(channels), [channels]);
@@ -653,6 +657,9 @@ export function App() {
   /** The films and shows marked on their page. */
   const [filmMarks, setFilmMarks] = useState<string[]>([]);
   useEffect(() => { setFilmMarks(loadFilmMarks()); }, [book?.activeId]);
+  const hallMarks = useMemo(() => new Set(filmMarks), [filmMarks]);
+  const hallMarked = useCallback((it: KinoItem) => hallMarks.has(filmMarkOf(placeOf(it.id), "url" in it ? "movie" : "series", it.id)), [hallMarks, playlistId]);
+  const hallLists = useMemo(() => (pl.active && !activeLibrary && (movies || series) ? [{ id: HERE, name: pl.active.name }] : []).concat(libraries), [pl.active, activeLibrary, movies, series, libraries]);
   const markWatched = (m: Movie, on: boolean, minutes: number | null) => {
     setWatched(progressKey(placeOf(m.id), "movie", m.id), on, { at: Date.now(), kind: "movie", itemId: m.id, name: m.name, poster: m.poster, item: m }, minutes);
     setProgressTick((n) => n + 1);
@@ -943,7 +950,7 @@ export function App() {
     setSection(view === "guide" ? "guide" : "live");
   };
   /** The menu's item of the place open now (or the gear while Settings is up): where focus lands on entering the menu. */
-  const nav = navWith(filled, settings.emptySections);
+  const nav = navWith(filled, settings.emptySections, settings.vodApart);
   const railTarget = () => (sheetRef.current ? "nav-settings" : `nav-${nav.some(([id]) => id === railSection) ? railSection : "live"}`);
   const focusRail = () => { document.querySelector<HTMLElement>(`.tb-rail [data-focus="${railTarget()}"]`)?.focus(); };
   /** Closes the menu: focus back into the screen (the channels: the open categories, else the current row). */
@@ -1226,7 +1233,12 @@ export function App() {
             onOpen={(item) => openVod(item, section === "movies" ? "movie" : "series")}
             onContinue={(r) => setDetails({ item: r.item, kind: r.kind })} />
         ) : null}
-        {section === "kino" ? <KinoView own={films.source} lists={libraries} onSources={() => openSheet("playlists", "screen")} continued={continueWatching(KINO_PLACE).filter((r) => isKino(r.itemId) || (libraries.length > 0 && inLibrary(r.kind === "movie" ? r.itemId : r.episodeId)))} onOpen={(item, kind) => setDetails({ item, kind })} onContinue={(r) => setDetails({ item: r.item, kind: r.kind })} /> : null}
+        {section === "kino" ? (
+          <KinoView own={hallOwn} lists={hallLists} onSources={() => openSheet("playlists", "screen")}
+            marked={hallMarked} anyMarked={filmMarks.length > 0}
+            continued={continueWatching(FILMS).filter((r) => isKino(r.itemId)).concat(continueRow).sort((x, y) => y.at - x.at)}
+            onOpen={(item, kind) => openVod(item, kind)} onContinue={(r) => setDetails({ item: r.item, kind: r.kind })} />
+        ) : null}
         {vod || details ? filmsOpened(details).map((d, i, all) => (
           <VodDetails key={`film${i}`} item={d.item} kind={d.kind} source={sourceOf(d.item.id)} settings={settings} progressOf={progressOf(d.kind)} covered={i < all.length - 1}
             library={{ source: sourceOf(d.item.id), onOpen: (item, kind) => openVod(item, kind, d) }}

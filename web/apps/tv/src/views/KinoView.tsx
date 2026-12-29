@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/ho
 import { focusFirst, Icon, isBack, Menu, MenuItem, useLayout, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { countryName } from "../state/filmFacts";
-import { choices, isPicked, kindOf, kinoHall, NO_PICK, OURS, ownFilms, picked, rowsOf, stillOf, useKinoOff, type KinoHall, type KinoItem, type KinoOrder, type KinoPick, type KinoRow, type KinoTile, type KinoTiles } from "../state/kino";
+import { FAVS, choices, isPicked, kindOf, kinoHall, NO_PICK, OURS, ownFilms, picked, rowsOf, stillOf, useKinoOff, type KinoHall, type KinoItem, type KinoOrder, type KinoPick, type KinoRow, type KinoTile, type KinoTiles } from "../state/kino";
 import type { VodSource } from "../state/library";
 import type { Progress } from "../state/progress";
 import { LoadingState } from "./Spinner";
@@ -14,7 +14,7 @@ import "./kino.css";
 
 const LOOK = { poster: "kn-v", wide: "kn-w", top: "kn-t", big: "kn-b", studio: "kn-s", tile: "kn-c", fan: "kn-f" } as const;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-type Asked = "from" | "type" | "genre" | "decade" | "country" | "order";
+type Asked = "from" | "cat" | "type" | "genre" | "decade" | "country" | "order";
 /** Where the hall was left: a film opened from it returns there. */
 const stood: { pick: KinoPick; focus: string | null; top: number; left: Record<string, number> } = { pick: NO_PICK, focus: null, top: 0, left: {} };
 
@@ -107,7 +107,7 @@ function Choice(p: { title: string; options: Array<{ v: string | number | null; 
 
 const PAGE = 48, SET_UP = "+";
 /** The film hall: the ten, rows by genre, and the filters that turn the page into one grid. */
-export function KinoView(p: { /** The viewer's libraries that are on, and what they are called. */ own: VodSource | null; lists: ReadonlyArray<{ id: string; name: string }>; onSources: () => void; continued: readonly Progress[]; onOpen: (it: KinoItem, kind: "movie" | "series") => void; onContinue: (r: Progress) => void }) {
+export function KinoView(p: { /** Marked as a favourite on its page. */ marked: (it: KinoItem) => boolean; anyMarked: boolean; /** The viewer's libraries that are on, and what they are called. */ own: VodSource | null; lists: ReadonlyArray<{ id: string; name: string }>; onSources: () => void; continued: readonly Progress[]; onOpen: (it: KinoItem, kind: "movie" | "series") => void; onContinue: (r: Progress) => void }) {
   const W = kinoWords();
   const [hall, setHall] = useState<KinoHall | null>(null);
   const [mine, setMine] = useState<{ of: VodSource; films: KinoItem[] } | null>(null);
@@ -139,8 +139,14 @@ export function KinoView(p: { /** The viewer's libraries that are on, and what t
   }, [hall, failed, owned, off, p.own]);
   const set = (x: Partial<KinoPick>) => { stood.pick = { ...pick, ...x }; setPickState(stood.pick); setMost(PAGE); if (root.current) root.current.scrollTop = 0; };
   const rows = useMemo(() => (films ? rowsOf(films, W, hall ?? undefined) : []), [films, hall]);
+  const favs = useMemo<KinoRow | null>(() => {
+    const items = films && p.anyMarked ? films.filter((it) => !it.kino.a && p.marked(it)).slice(0, 20) : [];
+    return items.length > 0 ? { id: "favs", name: t("favorites"), look: "poster", items } : null;
+  }, [films, p.marked]);
+  /** The providers' categories, those with the most in them first. */
+  const cats = useMemo(() => (films ? choices(films, (it) => (it.kino.f && (pick.from === null || it.kino.s === pick.from) ? [it.kino.f] : []), 1) : []), [films, pick.from]);
   const q = query.trim().toLowerCase().replace(/ё/g, "е");
-  const grid = useMemo(() => (films && (isPicked(pick) || q) ? picked(films, pick).filter((it) => !q || it.name.toLowerCase().replace(/ё/g, "е").indexOf(q) >= 0) : null), [films, pick, q]);
+  const grid = useMemo(() => (films && (isPicked(pick) || q) ? picked(films, pick, p.marked).filter((it) => !q || it.name.toLowerCase().replace(/ё/g, "е").indexOf(q) >= 0) : null), [films, pick, q, pick.cat === FAVS ? p.marked : null]);
   const lang = document.documentElement.lang || "ru";
   const country = (code: string) => (code === "SU" ? W.ussr as string : countryName({ code, name: code }, lang));
   const open = (it: KinoItem) => { stood.focus = (document.activeElement as HTMLElement | null)?.dataset?.focus ?? null; stood.top = root.current?.scrollTop ?? 0; p.onOpen(it, kindOf(it)); };
@@ -178,6 +184,7 @@ export function KinoView(p: { /** The viewer's libraries that are on, and what t
   const options = (a: Asked): Array<{ v: string | number | null; name: string }> => {
     const all = grid && inside ? picked(films ?? [], { ...NO_PICK, studio: pick.studio, set: pick.set }) : films ?? [], any = { v: null, name: W.any as string };
     if (a === "from") return [{ v: null, name: W.everywhere as string }, ...ours.map((v) => ({ v, name: W[`from-${v}`] as string })), ...p.lists.map((x) => ({ v: x.id, name: x.name })), { v: SET_UP, name: W.setUp as string }];
+    if (a === "cat") return [{ v: null, name: W.every as string }, ...(p.anyMarked ? [{ v: FAVS, name: t("favorites") }] : []), ...cats.map((v) => ({ v, name: v }))];
     if (a === "type") return (["all", "movies", "series", "toons"] as const).map((v) => ({ v, name: W[v] as string }));
     if (a === "order") return (["known", "new", "old", "best", "az"] as const).map((v) => ({ v, name: W[v] as string }));
     if (a === "genre") return [any, ...choices(all, (it) => it.kino.g, 5).filter((g) => g !== "мультфильм").map((v) => ({ v, name: cap(v) }))];
@@ -186,7 +193,7 @@ export function KinoView(p: { /** The viewer's libraries that are on, and what t
   };
   const chip = (a: Asked) => {
     const v = pick[a], on = a === "type" ? v !== "all" : a === "order" ? v !== "known" : v !== null;
-    const name = a === "from" ? (v === null ? W.from : W[`from-${v}`] ?? p.lists.find((x) => x.id === v)?.name ?? W.from) : a === "type" || a === "order" ? W[v as string] : v === null ? W[a] : a === "country" ? country(v as string) : a === "decade" ? `${v}-е` : cap(v as string);
+    const name = a === "from" ? (v === null ? W.from : W[`from-${v}`] ?? p.lists.find((x) => x.id === v)?.name ?? W.from) : a === "type" || a === "order" ? W[v as string] : v === null ? W[a] : a === "cat" ? (v === FAVS ? t("favorites") : v) : a === "country" ? country(v as string) : a === "decade" ? `${v}-е` : cap(v as string);
     return <button key={a} class={`st-focusable kn-chip${on ? " on" : ""}`} data-focus={`kn-f-${a}`} onClick={() => setAsked(a)}><span>{name}</span><Icon name="chevron" size={18} /></button>;
   };
   const shut = () => { const a = asked; setAsked(null); setTimeout(() => focusFirst(document, `kn-f-${a}`), 0); };
@@ -197,8 +204,8 @@ export function KinoView(p: { /** The viewer's libraries that are on, and what t
       <div class="kn-tools">
         <SearchEntry id="kn-search" value={query} entryTitle={W.title as string} entryHint={t("searchTitlesHint")} results=".kino .kn-grid" onDone={setQuery} />
         <div class="kn-chips">
-          {(["from", "type", "genre", "decade", "country", "order"] as const).filter((a) => a !== "from" || !inside).map(chip)}
-          {isPicked(pick) ? <button class="st-focusable kn-chip clear" data-focus="kn-f-clear" onClick={() => { if (inside) leave(); else { set(NO_PICK); setTimeout(() => focusFirst(document, "kn-f-from"), 0); } }}><Icon name="close" size={18} /><span>{W.reset}</span></button> : null}
+          {(["from", "cat", "type", "genre", "decade", "country", "order"] as const).filter((a) => (a === "cat" ? !inside && (cats.length > 0 || p.anyMarked) : a !== "from" || !inside)).map(chip)}
+          {isPicked(pick) ? <button class="st-focusable kn-chip clear" data-focus="kn-f-clear" aria-label={W.reset} onClick={() => { if (inside) leave(); else { set(NO_PICK); setTimeout(() => focusFirst(document, "kn-f-from"), 0); } }}><Icon name="close" size={18} /><span>{W.reset}</span></button> : null}
         </div>
       </div>
     </>
@@ -228,6 +235,7 @@ export function KinoView(p: { /** The viewer's libraries that are on, and what t
                 </div>
               </section>
             ) : null}
+            {favs ? <Row row={favs} near onOpen={open} onTile={enter} /> : null}
             {rows.map((r, i) => <Row key={r.id} row={r} near={i < 2 || !!stood.focus && stood.focus.indexOf(`kn-${r.id}-`) === 0} onOpen={open} onTile={enter} />)}
           </>
         )}

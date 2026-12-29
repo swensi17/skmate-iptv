@@ -1,4 +1,5 @@
 import { pcWords } from "../i18n/pcWords";
+import { kinoWords } from "./kinoWords";
 import { decodersOf, detectPlatform } from "../platform";
 import { desktop } from "../state/desktop";
 import { picksHere, trailerHere } from "../state/filmExtras";
@@ -346,6 +347,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
     ) });
   const layoutAt = (d: number) => set({ liveLayout: cyc(["stage", "separate"] as const, s.liveLayout, d) });
   add({ key: "nav_empty", icon: "MOVIES", title: t("navEmpty"), find: t("navEmptyDesc"), end: sw(s.emptySections), ok: () => set({ emptySections: !s.emptySections }) });
+  add({ key: "nav_vod", icon: "SERIES", title: kinoWords().apart as string, end: sw(s.vodApart), ok: () => set({ vodApart: !s.vodApart }) });
   add({ key: "live_layout", icon: "LIVE_TV", title: t("sa_settings_live_layout"), line: t(s.liveLayout === "stage" ? "sa_settings_live_layout_stage" : "sa_settings_seg_separate"), ok: () => layoutAt(1), step: layoutAt });
   const opensAt = (d: number) => set({ liveOpensIn: cyc(["list", "guide"] as const, s.liveOpensIn, d) });
   add({ key: "live_opens_in", icon: "LIVE_TV", title: t("sa_settings_live_opens_in"), line: t(s.liveOpensIn === "list" ? "sa_settings_view_list" : "sa_settings_seg_guide"), ok: () => opensAt(1), step: opensAt });
@@ -946,7 +948,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
   appearance: [{ h: "sa_settings_part_theme", first: true }, "theme", "accent", "focus_highlight", "focus_width", "festive", "tab_GLASS_EFFECT",
     { h: "sa_settings_part_text" }, "fonts", "font_size", "logo_source", "logo_plate", "logo_folder", "logo_size", "popup_size", "ui_zoom",
     { h: "sa_settings_part_animation" }, "animations", "motion_speed", "motion_auto"],
-  layout: [{ h: "sa_settings_part_navigation", first: true }, "navigation", "nav_empty", "live_layout", "live_opens_in", "tab_CH_NAV",
+  layout: [{ h: "sa_settings_part_navigation", first: true }, "navigation", "nav_empty", "nav_vod", "live_layout", "live_opens_in", "tab_CH_NAV",
     { h: "sa_settings_part_lists" }, "tab_PANEL_WIDTH", "browsing_lists", "tab_CONTENT_MENUS", "tab_WEATHER",
     { h: "sa_settings_part_categories" }, "cat_all", "cat_archive",
     { h: "sa_settings_part_channels_list" }, "vp_channel_numbers", "vp_number_on_logo", "vp_big_program", "vp_days_look", "vp_days_color", "vp_number_per_group", "vp_live_preview", "vp_open_now", "vp_panel_dwell", "vp_preview_audio", "vp_preview_size", "vp_columns", "vp_channel_view", "vp_channel_rows", "vp_list_wrap",
