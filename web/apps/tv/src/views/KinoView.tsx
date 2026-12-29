@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/ho
 import { focusFirst, Icon, isBack, Menu, MenuItem, useLayout, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { countryName } from "../state/filmFacts";
-import { FAVS, choices, isPicked, kindOf, kinoHall, NO_PICK, OURS, ownFilms, picked, rowsOf, stillOf, useKinoOff, type KinoHall, type KinoItem, type KinoOrder, type KinoPick, type KinoRow, type KinoTile, type KinoTiles } from "../state/kino";
+import { FAVS, choices, isPicked, kindOf, kinoHall, kinoNews, NO_PICK, OURS, ownFilms, picked, rowsOf, stillOf, useKinoOff, type KinoHall, type KinoItem, type KinoOrder, type KinoPick, type KinoRow, type KinoTile, type KinoTiles } from "../state/kino";
 import type { VodSource } from "../state/library";
 import type { Progress } from "../state/progress";
 import { LoadingState } from "./Spinner";
@@ -105,7 +105,7 @@ function Choice(p: { title: string; options: Array<{ v: string | number | null; 
   );
 }
 
-const PAGE = 48, SET_UP = "+";
+const ASK_MS = 30_000, PAGE = 48, SET_UP = "+";
 /** The film hall: the ten, rows by genre, and the filters that turn the page into one grid. */
 export function KinoView(p: { /** Marked as a favourite on its page. */ marked: (it: KinoItem) => boolean; anyMarked: boolean; /** The viewer's libraries that are on, and what they are called. */ own: VodSource | null; lists: ReadonlyArray<{ id: string; name: string }>; onSources: () => void; continued: readonly Progress[]; onOpen: (it: KinoItem, kind: "movie" | "series") => void; onContinue: (r: Progress) => void }) {
   const W = kinoWords();
@@ -121,6 +121,30 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
   const compact = useLayout().layout === "compact";
   const load = () => { setFailed(false); kinoHall().then(setHall, () => setFailed(true)); };
   useEffect(load, []);
+  /** The list as it is on the server now: asked on the way in and while the page is looked at. */
+  useEffect(() => {
+    let live = true;
+    const ask = () => {
+      if (document.hidden) return;
+      kinoNews().then((fresh) => {
+        if (!live || !fresh) return;
+        const on = document.activeElement as HTMLElement | null, inRoot = !!on && !!root.current?.contains(on);
+        // Under the cursor a film may go: the one beside it takes its place.
+        const ids = inRoot ? [on, on?.nextElementSibling, on?.previousElementSibling].map((x) => (x as HTMLElement | null)?.dataset?.focus) : [];
+        setFailed(false);
+        setHall(fresh);
+        if (inRoot) setTimeout(() => {
+          if (!live || (document.activeElement && document.activeElement !== document.body)) return;
+          const all = Array.from(root.current?.querySelectorAll<HTMLElement>("[data-focus]") ?? []);
+          for (const id of [...ids, "kn-f-from"]) { const to = id && all.find((x) => x.dataset.focus === id); if (to) { to.focus(); return; } }
+        }, 80);
+      }, () => { /* asked again */ });
+    };
+    ask();
+    const timer = setInterval(ask, ASK_MS);
+    document.addEventListener("visibilitychange", ask);
+    return () => { live = false; clearInterval(timer); document.removeEventListener("visibilitychange", ask); };
+  }, []);
   useEffect(() => {
     const own = p.own;
     if (!own || mine?.of === own) return;
