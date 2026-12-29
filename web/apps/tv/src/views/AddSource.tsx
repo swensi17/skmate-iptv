@@ -1,10 +1,11 @@
 import { Fragment } from "preact";
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { focusFirst, Icon, isBack, isCompact, Popup, useOwnBack, type IconName, typingOwnsBack } from "@skmate/ui";
+import { focusFirst, Icon, isBack, isCompact, isLongPress, Popup, useOwnBack, type IconName, typingOwnsBack } from "@skmate/ui";
 import type { PlaylistKind } from "@skmate/core";
 import { t, type Key } from "../i18n";
 import { canPickFiles } from "../platform/files";
+import { backKey } from "../platform/android";
 import { useFilePicker } from "./useFilePicker";
 import { useNaming } from "./useNaming";
 import { maybePlaylist, nameOfFile } from "../state/localFiles";
@@ -124,8 +125,14 @@ export function AddSourceForm(p: {
       e.preventDefault(); e.stopImmediatePropagation();
       setChoosing(true); setSent(null);
     };
+    const onContext = (e: MouseEvent) => {
+      if (document.querySelector(".fx, .entry-page") || isLongPress(e)) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      setChoosing(true); setSent(null);
+    };
     window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
+    window.addEventListener("contextmenu", onContext, true);
+    return () => { window.removeEventListener("keydown", onKey, true); window.removeEventListener("contextmenu", onContext, true); };
   }, [inForm]);
 
   // What is wrong with what was typed; nothing for an empty field (AddSourceScreen.kt `errors`).
@@ -274,6 +281,10 @@ export function SourceWindow(p: {
     <OverSheet app>
       <div ref={root}>
         <Popup className="src-window" label={p.title} onClose={p.onClose} closing={p.closing} returnFocus>
+          {desktop() ? (
+            <button class="top-back" type="button" tabIndex={-1} onMouseDown={(e) => e.preventDefault()} onClick={() => backKey()}>
+              <Icon name="back" size={22} /><span>{t("wizBack")}</span></button>
+          ) : null}
           <div class="src-side">
             <Icon name={p.icon ?? "playlist"} size={120} />
             {p.parents.length > 0 ? <div class="src-side-path">{p.parents.join(" › ")}</div> : null}
