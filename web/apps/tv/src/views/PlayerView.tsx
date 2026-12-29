@@ -20,7 +20,7 @@ import { fetchRenditions, LG_SUBTITLE_BASE, defaultZoom, itemPrefs, pictureMoved
 import { focusFirst, haptic, Icon, isBack, Presence, type IconName } from "@skmate/ui";
 import { t } from "../i18n";
 import { canExit, detectPlatform, exitApp, remoteKey, type RemoteKey } from "../platform";
-import { backLeaves, LIVE_JOB_TILES, liveJobRepeats, liveKeyFree, liveKeyIsCustom, liveKeyJob, type LiveJob, type LiveKeyName } from "./liveKeys";
+import { backLeaves, listBackLeaves, LIVE_JOB_TILES, liveJobRepeats, liveKeyFree, liveKeyIsCustom, liveKeyJob, type LiveJob, type LiveKeyName } from "./liveKeys";
 
 const onTizen = typeof navigator !== "undefined" && detectPlatform() === "tizen";
 /** A TV whose own player opens recordings: Samsung or LG. */
@@ -1388,7 +1388,7 @@ export function PlayerView(p: Props) {
             onPick={(c, list) => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); if (c.id !== channel.id) p.onPick(c, list); }}
             onLive={archive ? () => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); p.onLive(); } : undefined}
             onPreview={(c, list) => { if (!startOfPanel.current) startOfPanel.current = { c: channel, list: channels, at: momentNow() }; p.onPick(c, list); }}
-            onDismiss={(byBack) => { const out = byBack === true && backOpened.current; closePanel(); if (out) p.onExit(); }}
+            onDismiss={(byBack) => { const out = listBackLeaves(byBack === true, backOpened.current, startOfPanel.current?.c.id ?? null, channel.id); closePanel(); if (out) p.onExit(); }}
             onUpcoming={p.onUpcoming}
             onGo={(to) => { hud.current.panel = null; setPanel(null); p.onGo(to); }}
             onSettings={() => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); p.onOpenSettings?.(); }}

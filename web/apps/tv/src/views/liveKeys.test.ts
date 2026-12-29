@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { KEY_ACTIONS } from "./SettingsPages";
 import { PLAYER_TILES } from "../state/playerTiles";
-import { backLeaves, BY_LABEL, LIVE_JOB_TILES, liveJobRepeats, liveKeyFree, liveKeyIsCustom, liveKeyJob } from "./liveKeys";
+import { backLeaves, listBackLeaves, BY_LABEL, LIVE_JOB_TILES, liveJobRepeats, liveKeyFree, liveKeyIsCustom, liveKeyJob } from "./liveKeys";
 
 describe("live keys (Settings > Remote buttons)", () => {
   it("a key left alone does its usual job (Android: OK info, up next, down previous, left list, right history)", () => {
@@ -51,5 +51,15 @@ describe("live keys (Settings > Remote buttons)", () => {
     expect(liveJobRepeats("rewind")).toBe(true);
     expect(liveJobRepeats("info")).toBe(false);
     expect(liveJobRepeats("pause")).toBe(false);
+  });
+});
+
+describe("Back on the list that Back opened (#5975)", () => {
+  it("leaves the picture, unless other channels were put on from the list", () => {
+    expect(listBackLeaves(true, true, null, "a")).toBe(true);
+    expect(listBackLeaves(true, true, "a", "a")).toBe(true); // looked at another and came back to it
+    expect(listBackLeaves(true, true, "a", "b")).toBe(false);
+    expect(listBackLeaves(true, false, null, "a")).toBe(false);
+    expect(listBackLeaves(false, true, null, "a")).toBe(false);
   });
 });
