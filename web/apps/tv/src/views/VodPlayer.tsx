@@ -3,7 +3,7 @@ import { NEXT_EPISODE_AT_END_MS, NEXT_EPISODE_CARD_MS, type Channel, type Episod
 import { Button, focusFirst, isBack, Presence } from "@skmate/ui";
 import { t } from "../i18n";
 import { canExit, exitApp, remoteKey } from "../platform";
-import { lookupFacts } from "../state/filmFacts";
+import { lookupFacts, posterUrl } from "../state/filmFacts";
 import type { Settings } from "../state/settings";
 import { defaultZoom, itemPrefs, showAudioTile, showSubtitleTile, type ZoomMode } from "@skmate/player";
 import { refuseSpeed, setVodSpeed, SPEED_LOOK_MS, speedHolds, speedOffered, vodSpeed } from "../state/speed";
@@ -176,11 +176,17 @@ export function VodPlayer(p: Props) {
 
   // What it is about: the provider's words, else TMDB's (the film's page has usually asked already).
   const [story, setStory] = useState(p.item?.plot ?? "");
+  /** The playlist's own poster, else TMDB's. */
+  const [poster, setPoster] = useState<string | undefined>(p.item?.poster);
   const plays = state === "playing";
   useEffect(() => {
     if (!plays || !p.item || !p.kind) return;
     let live = true;
-    void lookupFacts(p.item, p.kind === "series" ? "tv" : "movie", p.settings).then((f) => { if (live && f?.overview) setStory(f.overview); });
+    void lookupFacts(p.item, p.kind === "series" ? "tv" : "movie", p.settings).then((f) => {
+      if (!live || !f) return;
+      if (f.overview) setStory(f.overview);
+      if (f.poster && !p.item?.poster) setPoster(posterUrl(f.poster));
+    });
     return () => { live = false; };
   }, [plays, p.item]);
 
@@ -307,7 +313,7 @@ export function VodPlayer(p: Props) {
           onPick={(x) => { closeDialog(); if (dialog === "audio") { if (x) { if (engine === "avplay") rememberPlayer(itemKey, "avplay"); selectAudio(x); } } else selectSubtitle(x); }} />
       ) : null}
       {dialog === "speed" ? <SpeedDialog value={rate} onClose={closeDialog} onPick={(v) => { setRate(v); closeDialog(); }} /> : null}
-      {dialog === "about" ? <AboutFilm title={p.title} line={p.subtitle ?? null} story={story} onClose={closeDialog} /> : null}
+      {dialog === "about" ? <AboutFilm title={p.title} line={p.subtitle ?? null} story={story} poster={poster} onClose={closeDialog} /> : null}
       {dialog === "episodes" && p.series ? (
         <EpisodesDialog episodes={p.series.episodes} current={p.series.current} places={p.series.places} onClose={closeDialog}
           onPick={(e) => { if (e.id === p.series?.current) { closeDialog(); return; } setDialog(null); report(); p.series?.play(e); }} />

@@ -112,12 +112,16 @@ export function askedTitles(name: string, year?: number | null): { titles: strin
   return { titles: titles.length > 0 ? titles.slice(0, 2) : [name.trim()], year: year ?? (inName ? Number(inName[1]) : null) };
 }
 
+/** A name by its letters and digits alone: a playlist leaves out the colon of "Дюна: Часть вторая". */
+export const plainName = (s: string): string => fold(s).replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
 /** The film meant: its name all but exactly and, where both years are known, not more than one apart; else none. */
 export function pickResult(title: string, year: number | null, found: readonly Result[]): Result | null {
   let best: { r: Result; s: number } | null = null;
-  const q = fold(title);
+  const q = fold(title), plain = plainName(title);
   for (const r of found) {
-    const name = titleScore(q, fold(r.title), r.original ? fold(r.original) : null);
+    const same = plain !== "" && (plain === plainName(r.title) || (r.original !== null && plain === plainName(r.original)));
+    const name = same ? 1 : titleScore(q, fold(r.title), r.original ? fold(r.original) : null);
     const apart = year !== null && r.year !== null ? Math.abs(year - r.year) : null;
     // Without the year a part of the name is not enough: "Рокки" is not «Рокки 4».
     if (apart !== null ? apart > 1 || name < 0.74 : name < 0.99) continue;
