@@ -4,7 +4,11 @@ import { Button, Icon, isBack, isCompact, isLongPress, Popup, type IconName } fr
 import { OverSheet } from "./SettingsKit";
 import { keepVisible } from "./keepVisible";
 import { t } from "../i18n";
+import { OLD_TV } from "../platform/oldTv";
 import "./textEntry.css";
+
+/** How long an OK waits for the letter it may have typed. */
+const LETTER_MS = 400;
 
 /**
  * Typing one value with a remote, the way the Android app asks for text (components/TextInputDialog.kt): a popup
@@ -54,6 +58,17 @@ export function TextEntry(p: {
   const done = (how: "ok" | "back" | "up" | "down" = "ok") => p.onDone(value.trim(), how);
   const doneRef = useRef(done);
   doneRef.current = done;
+  // The keyboard of the TVs of 2014-2016 may send the page the very OK that picks a letter, and its own closing too
+  // (Tizen 2.4, #6177): the window shut on the first letter. There an OK counts only when no letter follows it and
+  // something is written, and the keyboard's Cancel puts away the keyboard alone.
+  const careful = OLD_TV && !p.plain;
+  const okTimer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(okTimer.current), []);
+  const okInField = () => {
+    if (!careful) { done(); return; }
+    clearTimeout(okTimer.current);
+    if (input.current?.value.trim()) okTimer.current = setTimeout(() => doneRef.current(), LETTER_MS);
+  };
 
   // A phone: at once, still inside the tap, or an iPhone does not bring its keyboard up.
   useLayoutEffect(() => { if (isCompact()) input.current?.focus(); }, []);
@@ -66,6 +81,7 @@ export function TextEntry(p: {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (p.closing) return;
+      if (careful && e.keyCode === 65385) { e.preventDefault(); e.stopImmediatePropagation(); return; }
       // The TV keyboard's own Done / Cancel keys (Tizen: 65376 / 65385) end the typing like OK / Back.
       if (e.keyCode === 65376 || e.keyCode === 65385) { e.preventDefault(); e.stopImmediatePropagation(); doneRef.current(e.keyCode === 65376 ? "ok" : "back"); return; }
       const inField = document.activeElement instanceof HTMLInputElement;
@@ -92,9 +108,9 @@ export function TextEntry(p: {
           ref={input} class={`st-field-input${p.label ? "" : " solo"}`} data-focus="entry-field" value={value} placeholder={t("entTypeHere")}
           type={p.type ?? "text"} inputMode={p.inputMode} enterKeyHint="done" autocomplete={p.type === "password" ? "new-password" : "off"} autocorrect="off" spellcheck={false} autocapitalize="off"
           onFocus={(e) => { setTyping(true); keepVisible(e); }} onBlur={() => setTyping(false)}
-          onInput={(e) => { const v = (e.currentTarget as HTMLInputElement).value; setValue(v); p.onInput?.(v); }}
+          onInput={(e) => { const v = (e.currentTarget as HTMLInputElement).value; clearTimeout(okTimer.current); setValue(v); p.onInput?.(v); }}
           onKeyDown={(e) => {
-            if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); done(); return; }
+            if (e.key === "Enter" || e.keyCode === 13) { if (!careful || input.current?.value.trim()) e.preventDefault(); okInField(); return; }
             if (p.leave && (e.key === "ArrowUp" || e.keyCode === 38 || e.key === "ArrowDown" || e.keyCode === 40)) {
               e.preventDefault(); e.stopPropagation();
               done(e.key === "ArrowUp" || e.keyCode === 38 ? "up" : "down");
