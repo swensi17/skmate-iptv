@@ -1,6 +1,6 @@
 # How the channel list goes under a held arrow: what the main thread does in a frame, the processor time of a step,
 # and how many rows go by in five seconds. The first number of a build's list is what a person sees.
-import glob,json,os,statistics,subprocess
+import glob,json,lzma,os,statistics,subprocess
 from dec26 import *
 import dec26
 T0=time.time(); LIMIT=float(os.environ.get('LIMIT_MIN','34'))*60
@@ -20,6 +20,17 @@ def device(code):
 def ev(dev,code,v): return f'sendevent {dev} 1 {code} {v}; sendevent {dev} 0 0 0; '
 def hold(code,secs): d=device(code); sh(ev(d,code,1)+f'sleep {secs}; '+ev(d,code,0))
 def taps(code,n): d=device(code); sh(f'for i in $(seq {n}); do '+ev(d,code,1)+'sleep 0.06; '+ev(d,code,0)+'sleep 0.14; done')
+PAGE={}
+def layout():
+    # which scan code reaches the app as a page key: by the device's own key layout
+    f=set(re.findall(r'KeyLayoutFile: (\S+)',sh('dumpsys input'))); t=sh('cat '+' '.join(f)) if f else ''; say('key layouts',f)
+    for up,down in (('CHANNEL_UP','CHANNEL_DOWN'),('PAGE_UP','PAGE_DOWN'),('MEDIA_REWIND','MEDIA_FAST_FORWARD')):
+        c=[(re.search(rf'^key\s+(\d+)\s+{k}\b',t,re.M) or [0,0])[1] for k in (up,down)]; say(up,c)
+        if all(c) and all(device(int(x)) for x in c) and not PAGE: PAGE.update(up=int(c[0]),down=int(c[1]))
+    say('page keys',PAGE)
+def page(way,n):
+    if PAGE: taps(PAGE[way],n)
+    else: sh('input keyevent '+' '.join(['166' if way=='up' else '167']*n))
 def pid(): return sh(f'pidof {P}').split()[0]
 def cpu(p):
     # processor time of every thread, ms
@@ -71,16 +82,20 @@ def told(v,tag,r):
     for k in ('main','RenderThread','other'): rec(v,f'{tag}: processor, {k}, ms a row [median, worst]',[med(lambda x:x['cpu'][k]/x['rows']),worst(lambda x:x['cpu'][k]/x['rows'],max)])
 def profile(v,tag):
     # who takes the main thread: java by samples, native by the processor clock
-    p=pid(); f=f'/data/local/tmp/{tag}.trace'; sh(f'touch {f}; chmod 666 {f}'); say(sh(f'am profile start --sampling 1000 {p} {f}')); hold(108,6); say(sh(f'am profile stop {p}')); time.sleep(5); adb('pull',f,f'out/{v}-{tag}.trace')
+    p=pid(); f=f'/data/local/tmp/{tag}.trace'; sh(f'touch {f}; chmod 666 {f}'); SP or say(sh(f'am profile start --sampling 1000 {p} {f}'))
+    if not SP: hold(108,6); say(sh(f'am profile stop {p}')); time.sleep(5); adb('pull',f,f'out/{v}-{tag}.trace')
     if SP:
-        sh('rm -f /data/local/tmp/p.data'); q=subprocess.Popen(['adb','shell',f'cd /data/local/tmp; ./simpleperf record -p {p} -e cpu-clock -f 1000 --duration 7 -o p.data 2>&1 | tail -3'],stdout=subprocess.PIPE); time.sleep(.5); hold(103,6); say(q.communicate(timeout=100)[0].decode()[-300:])
+        sh('rm -f /data/local/tmp/*.data'); q=subprocess.Popen(['adb','shell',f'cd /data/local/tmp; ./simpleperf record -t {p} -e cpu-clock -f 2000 --call-graph dwarf,16384 --duration 6 -o g.data 2>&1 | tail -3'],stdout=subprocess.PIPE); time.sleep(.5); hold(108,6); say(q.communicate(timeout=170)[0].decode()[-300:])
+        try: open(f'out/{v}-{tag}-tree.txt.xz','wb').write(lzma.compress(subprocess.run(['adb','exec-out','cd /data/local/tmp; ./simpleperf report-sample --show-callchain -i g.data 2>/dev/null'],capture_output=True,timeout=240).stdout,preset=2))
+        except Exception as e: say('no tree',repr(e))
+        q=subprocess.Popen(['adb','shell',f'cd /data/local/tmp; ./simpleperf record -p {p} -e cpu-clock -f 1000 --duration 7 -o p.data 2>&1 | tail -3'],stdout=subprocess.PIPE); time.sleep(.5); hold(103,6); say(q.communicate(timeout=100)[0].decode()[-300:])
         open(f'out/{v}-{tag}-native.txt','w',encoding='utf8').write(sh('cd /data/local/tmp; ./simpleperf report -i p.data --sort comm 2>&1 | head -40; ./simpleperf report -i p.data --sort comm,dso 2>&1 | head -60; ./simpleperf report -i p.data --sort comm,dso,symbol 2>&1 | head -260'))
 SP=None
 def tools():
     global SP
     z=sorted(glob.glob(os.environ.get('ANDROID_HOME','')+'/ndk/*/simpleperf/bin/android/x86_64/simpleperf'))
     if z: adb('push',z[-1],'/data/local/tmp/simpleperf'); sh('chmod 755 /data/local/tmp/simpleperf; setprop security.perf_harden 0'); SP=z[-1]
-    say('simpleperf',SP); say('devices',{c:device(c) for c in (108,103,104,109,402,403,168,208)})
+    say('simpleperf',SP); layout()
 def compiled(): sh(f'am force-stop {P}'); say(sh(f'cmd package compile -m speed-profile -f {P}'),sh(f'dumpsys package {P} | grep -E "status=|compilation" | head -3'))
 def ready(v,first):
     adb('uninstall',P); say(v,adb('install',f'a/{v}.apk')); sh('logcat -c'); t=time.time(); dec26.WARM=False
@@ -97,8 +112,8 @@ def panel():
 def measure(v,n,last):
     ready(v,n==0); still(False); start(); key(20,20,wait=.6); say('cursor',row())
     hold(108,2); r=[once(lambda:hold(108 if i%2==0 else 103,5)) for i in range(8)]; told(v,'list',r); snap(f'sp-{v}{n}-list')
-    r=[once(lambda:taps(109 if i%2==0 else 104,25)) for i in range(4)]; told(v,'page key, 25 presses',r)
-    x=once(lambda:hold(109,3)); rec(v,'page key held 3 s, from and to',x['at']); key(166,wait=1); hold(104,2); time.sleep(2); rec(v,'and held up',row())
+    r=[once(lambda:page('down' if i%2==0 else 'up',25)) for i in range(4)]; told(v,'page key, 25 presses',r)
+    a=row(); page('down',1); time.sleep(1); rec(v,'one press of the page key, from and to',[a,row()]); page('up',1); time.sleep(1); rec(v,'and one up',row())
     if last and not late(): profile(v,'list')
     if late(): return
     if panel():
