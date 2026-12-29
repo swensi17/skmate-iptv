@@ -331,6 +331,9 @@ export const ml: Record<keyof typeof en, string> = {
   searchTitlesHint: "സിനിമയുടെയോ സീരീസിന്റെയോ പേര്",
   searchReset: "മായ്ക്കുക",
   epgDeleteTitle: "ഈ ഗൈഡ് ഉറവിടം ഇല്ലാതാക്കണോ?",
+  epgTurnOn: "ഓണാക്കുക",
+  epgTurnOff: "ഓഫാക്കുക",
+  epgBringBack: "ഇല്ലാതാക്കിയവ തിരികെ കൊണ്ടുവരിക: {n}",
   // home (Android)
   homeSearchIn: "{name}-ൽ തിരയുക",
   homeGuideView: "ഗൈഡ് കാഴ്ച",

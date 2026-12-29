@@ -331,6 +331,9 @@ export const sv: Record<keyof typeof en, string> = {
   searchTitlesHint: "Titeln på en film eller serie",
   searchReset: "Rensa",
   epgDeleteTitle: "Ta bort den här guidekällan?",
+  epgTurnOn: "Slå på",
+  epgTurnOff: "Stäng av",
+  epgBringBack: "Återställ borttagna: {n}",
   // home (Android)
   homeSearchIn: "Sök i {name}",
   homeGuideView: "Guidevy",

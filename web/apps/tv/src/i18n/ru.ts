@@ -329,6 +329,9 @@ export const ru = {
   searchTitlesHint: "Название фильма или сериала",
   searchReset: "Сбросить",
   epgDeleteTitle: "Удалить источник телегида?",
+  epgTurnOn: "Включить",
+  epgTurnOff: "Выключить",
+  epgBringBack: "Вернуть удалённые: {n}",
   // home (Android)
   homeSearchIn: "Поиск: {name}",
   homeGuideView: "Вид телегида",

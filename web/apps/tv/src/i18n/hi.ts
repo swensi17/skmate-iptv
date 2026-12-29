@@ -331,6 +331,9 @@ export const hi: Record<keyof typeof en, string> = {
   searchTitlesHint: "फ़िल्म या सीरीज़ का नाम",
   searchReset: "साफ़ करें",
   epgDeleteTitle: "यह गाइड स्रोत हटाएँ?",
+  epgTurnOn: "चालू करें",
+  epgTurnOff: "बंद करें",
+  epgBringBack: "हटाए गए वापस लाएँ: {n}",
   // home (Android)
   homeSearchIn: "{name} में खोजें",
   homeGuideView: "गाइड व्यू",

@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { focusFirst, Popup, Presence, Toggle, useOwnBack } from "@skmate/ui";
 import type { GuideData, SourceOutcome } from "@skmate/epg";
-import { guidesForPlaylist, SHARED_GUIDES } from "@skmate/epg";
+import { bringBack, deletedGuides, deleteGuide, guideOn, listedGuides, turnGuide, turnReady, type ListedGuide } from "../state/guideChoice";
+import { guideKey } from "@skmate/core";
 import { t } from "../i18n";
 import type { PlaylistEntry } from "../state/playlists";
 import { normalizeUrl } from "../state/playlists";
 import type { Settings } from "../state/settings";
 import { guideErrorText } from "../state/guideRest";
-import { autoGuides as lightOnOld } from "../state/useGuide";
 import { EPG_EVERY, RefreshRows } from "./refreshRows";
 import type { GuideStatus } from "../state/useGuide";
 import { clock } from "../time";
@@ -58,10 +58,9 @@ export const EPG_CATALOG: Array<{ name: string; url: string }> = [
   { name: "epg.one", url: "http://epg.one/epg.xml.gz" },
 ];
 
-/** How many guides feed the channels now: those the playlist names (when automatic) and the viewer's own. */
+/** How many guides feed the channels now: those the playlist names (when automatic) and the viewer's own, less those turned off. */
 export function epgSourceCount(s: Settings, active: PlaylistEntry | null, headerGuides: string[]): number {
-  const auto = s.epgAuto && active ? lightOnOld(guidesForPlaylist(active.name, active.url, headerGuides, s.epgShared)) : [];
-  return auto.length + s.epgSources.length;
+  return listedGuides(s, active, headerGuides).filter((g) => g.on).length;
 }
 
 const bare = (url: string) => url.replace(/^https?:\/\//, "");
@@ -96,19 +95,20 @@ function Actions(p: { title: string; actions: Array<{ icon: string; text: string
 
 /**
  * Источники EPG (EpgSourcesScreen.kt in the sheet): one row per guide — the ones the playlist names, then the viewer's
- * own — with how it did under the name (OK: Обновить / Изменить / Удалить), the catalogue of public guides as one switch
+ * own — with how it did under the name and its switch (OK: Выключить / Обновить / Изменить / Удалить), the catalogue of public guides as one switch
  * each, and "Добавить EPG".
  */
 export function EpgPanel(p: Props) {
   const { settings: s } = p;
   const sheet = useSheet();
   const [error, setError] = useState<string | null>(null);
-  const [acting, setActing] = useState<{ id: string; name: string; url: string; own: boolean } | null>(null);
+  const [acting, setActing] = useState<ListedGuide | null>(null);
   const [typing, setTyping] = useState<{ id: string | null; url: string } | null>(null);
   const [asking, setAsking] = useState<string | null>(null);
-  const autoGuides = s.epgAuto && p.active ? lightOnOld(guidesForPlaylist(p.active.name, p.active.url, p.headerGuides, s.epgShared)) : [];
+  const guides = listedGuides(s, p.active, p.headerGuides);
+  const gone = deletedGuides(s, p.active, p.headerGuides);
   const syncing = p.status.kind === "syncing";
-  const doomed = s.epgSources.find((x) => x.id === asking);
+  const doomed = guides.find((x) => x.id === asking);
 
   const lineOf = (url: string): { text: string; error?: boolean } => {
     if (syncing) return { text: t("sa_settings_epg_sources_syncing_label") };
@@ -124,35 +124,22 @@ export function EpgPanel(p: Props) {
     const clean = normalizeUrl(url);
     if (!clean) { setError(t("epgBadUrl")); return; }
     setError(null);
-    p.onChange({ ...s, epgSources: withGuide(s.epgSources, id, { id: `own:${clean}`, name: bare(clean).split("/")[0] ?? clean, url: clean }) });
+    p.onChange({ ...bringBack(s, [guideKey(clean)]), epgSources: withGuide(s.epgSources, id, { id: `own:${clean}`, name: bare(clean).split("/")[0] ?? clean, url: clean }) });
     setTimeout(() => sheet.focus(`epg-own:${clean}`), 0);
   };
-  const remove = (id: string) => {
-    const at = s.epgSources.findIndex((x) => x.id === id);
-    const rest = s.epgSources.filter((x) => x.id !== id);
+  const remove = (g: ListedGuide) => {
+    const at = guides.findIndex((x) => x.id === g.id);
+    const rest = guides.filter((x) => x.id !== g.id);
     const next = rest[Math.min(at, rest.length - 1)]; // the one now in its place
-    p.onChange({ ...s, epgSources: rest });
+    p.onChange(deleteGuide(s, g.url));
     setTimeout(() => sheet.focus(next ? `epg-${next.id}` : "epg-add"), 0);
   };
-  const isShared = (url: string) => SHARED_GUIDES.some((g) => g.url === url);
-  /** A catalog guide is on when added by hand, or when it is a shared guide still left on (one switch, one truth). */
-  const catalogOn = (url: string) => s.epgSources.some((x) => x.url === url) || (isShared(url) && s.epgShared && autoGuides.some((g) => g.url === url));
-  const toggleCatalog = (url: string, name: string) => {
-    if (isShared(url)) {
-      const on = catalogOn(url);
-      p.onChange({ ...s, epgShared: !on, epgSources: s.epgSources.filter((x) => x.url !== url) });
-      return;
-    }
-    const on = s.epgSources.some((x) => x.url === url);
-    p.onChange({ ...s, epgSources: on ? s.epgSources.filter((x) => x.url !== url) : [...s.epgSources, { id: `own:${url}`, name, url }] });
-  };
-  const row = (id: string, name: string, url: string, own: boolean) => {
-    const st = lineOf(url);
-    const err = errorOf(url);
+  const row = (g: ListedGuide) => {
+    const err = g.on ? errorOf(g.url) : null;
     return (
-      <SRow key={id} id={`epg-${id}`} icon="EPG" title={name} line={st.text}
-        end={err ? <span class="set-err-end">{err}</span> : undefined}
-        onOk={() => setActing({ id, name, url, own })} />
+      <SRow key={g.id} id={`epg-${g.id}`} icon="EPG" title={g.name} line={g.on ? lineOf(g.url).text : t("sa_common_off")}
+        end={<>{err ? <span class="set-err-end">{err}</span> : null}<Toggle on={g.on} /></>}
+        onOk={() => setActing(g)} />
     );
   };
 
@@ -160,22 +147,21 @@ export function EpgPanel(p: Props) {
     <div class="epg-panel">
       <RefreshRows id="epg-refresh" value={s.epgEvery} choices={EPG_EVERY} busy={syncing}
         onPick={(v) => p.onChange({ ...s, epgEvery: v })} onNow={p.onRefresh} />
-      {autoGuides.length + s.epgSources.length === 0 ? <SNote title={t("sa_settings_epg_sources_empty")} /> : null}
-      {autoGuides.map((g) => row(`auto:${g.url}`, g.name, g.url, false))}
-      {s.epgSources.map((x) => row(x.id, x.name, x.url, true))}
+      {guides.length === 0 ? <SNote title={t("sa_settings_epg_sources_empty")} /> : null}
+      {guides.map(row)}
+      {gone.length > 0 ? <SRow id="epg-back" icon="REFRESH" title={t("epgBringBack", { n: gone.length })} onOk={() => { p.onChange(bringBack(s, gone)); setTimeout(() => sheet.focus("epg-add"), 0); }} /> : null}
       <SHeading text={t("sa_settings_epg_catalog")} />
       {EPG_CATALOG.map((g) => (
-        <SRow key={g.url} id={`epgc-${g.url}`} icon="EPG" title={g.name} end={<Toggle on={catalogOn(g.url)} />}
-          onOk={() => toggleCatalog(g.url, g.name)} />
+        <SRow key={g.url} id={`epgc-${g.url}`} icon="EPG" title={g.name} end={<Toggle on={guideOn(s, p.active, p.headerGuides, g.url)} />}
+          onOk={() => p.onChange(turnReady(s, p.active, p.headerGuides, g))} />
       ))}
       <SRow id="epg-add" icon="ADD" title={t("sa_content_epg_add")} line={error ?? undefined} className={error ? "pl-bad" : undefined} onOk={() => setTyping({ id: null, url: "" })} />
       {acting ? (
         <Actions title={acting.name} onClose={() => setActing(null)} actions={[
-          { icon: "REFRESH", text: t("sa_settings_sources_resync"), run: p.onRefresh },
-          ...(acting.own ? [
-            { icon: "PENCIL", text: t("sa_common_edit"), run: () => setTyping({ id: acting.id, url: acting.url }) },
-            { icon: "TRASH", text: t("sa_common_delete"), danger: true, run: () => setAsking(acting.id) },
-          ] : []),
+          { icon: "POWER", text: t(acting.on ? "epgTurnOff" : "epgTurnOn"), run: () => p.onChange(turnGuide(s, acting.url, !acting.on)) },
+          ...(acting.on ? [{ icon: "REFRESH", text: t("sa_settings_sources_resync"), run: p.onRefresh }] : []),
+          ...(acting.own ? [{ icon: "PENCIL", text: t("sa_common_edit"), run: () => setTyping({ id: acting.id, url: acting.url }) }] : []),
+          { icon: "TRASH", text: t("sa_common_delete"), danger: true, run: () => setAsking(acting.id) },
         ]} />
       ) : null}
       <Presence show={typing !== null}>
@@ -185,7 +171,7 @@ export function EpgPanel(p: Props) {
             onDone={(v) => { const id = typing?.id ?? null; setTyping(null); if (v.trim()) save(id, v); else setTimeout(() => sheet.focus(id ? `epg-${id}` : "epg-add"), 0); }} />
         )}
       </Presence>
-      {doomed ? <Confirm title={t("epgDeleteTitle")} body={doomed.url} confirm={t("sa_common_delete")} onConfirm={() => { setAsking(null); remove(doomed.id); }} onCancel={() => setAsking(null)} /> : null}
+      {doomed ? <Confirm title={t("epgDeleteTitle")} body={doomed.url} confirm={t("sa_common_delete")} onConfirm={() => { setAsking(null); remove(doomed); }} onCancel={() => setAsking(null)} /> : null}
     </div>
   );
 }

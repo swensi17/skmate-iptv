@@ -331,6 +331,9 @@ export const tr: Record<keyof typeof en, string> = {
   searchTitlesHint: "Bir film veya dizinin adı",
   searchReset: "Temizle",
   epgDeleteTitle: "Bu rehber kaynağı silinsin mi?",
+  epgTurnOn: "Aç",
+  epgTurnOff: "Kapat",
+  epgBringBack: "Silinenleri geri getir: {n}",
   // home (Android)
   homeSearchIn: "{name} içinde ara",
   homeGuideView: "Rehber görünümü",

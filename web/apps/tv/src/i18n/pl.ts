@@ -331,6 +331,9 @@ export const pl: Record<keyof typeof en, string> = {
   searchTitlesHint: "Tytuł filmu lub serialu",
   searchReset: "Wyczyść",
   epgDeleteTitle: "Usunąć to źródło programu?",
+  epgTurnOn: "Włącz",
+  epgTurnOff: "Wyłącz",
+  epgBringBack: "Przywróć usunięte: {n}",
   // home (Android)
   homeSearchIn: "Szukaj w: {name}",
   homeGuideView: "Widok przewodnika",

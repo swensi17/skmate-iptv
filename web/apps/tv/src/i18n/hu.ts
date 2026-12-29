@@ -331,6 +331,9 @@ export const hu: Record<keyof typeof en, string> = {
   searchTitlesHint: "Film vagy sorozat címe",
   searchReset: "Törlés",
   epgDeleteTitle: "Törli ezt a műsorújság forrást?",
+  epgTurnOn: "Bekapcsolás",
+  epgTurnOff: "Kikapcsolás",
+  epgBringBack: "Töröltek visszaállítása: {n}",
   // home (Android)
   homeSearchIn: "Keresés: {name}",
   homeGuideView: "Műsorújság nézet",

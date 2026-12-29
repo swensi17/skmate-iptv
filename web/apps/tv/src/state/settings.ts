@@ -52,6 +52,9 @@ export interface Settings {
   plEvery: number;
   /** Guides the user added. */
   epgSources: Array<{ id: string; name: string; url: string }>;
+  /** Guides turned off and deleted, by their address (core guideKey), whichever playlist names them (guideChoice.ts). */
+  epgOff: string[];
+  epgGone: string[];
   /** A proxy for guides the TV cannot reach directly; empty = none. */
   proxy: string;
   /** Height of a row in the channel lists, px. */
@@ -289,7 +292,7 @@ const KEY = "skmate.settings.v1";
 export const DEFAULTS: Settings = {
   theme: "system", motion: "auto", language: "auto", engine: "auto", aspect: "fit", buffer: 30,
   openTimeout: 12, osdSeconds: 5, showEngine: true, autoRestart: true, preview: false, openAtOnce: true, listWrap: false, bigProgram: false,
-  epgAuto: true, epgShared: true, epgEvery: 12, plEvery: -1, epgSources: [], proxy: "",
+  epgAuto: true, epgShared: true, epgEvery: 12, plEvery: -1, epgSources: [], epgOff: [], epgGone: [], proxy: "",
   rowSize: 84, uiScale: 100, showLogos: true, showNumbers: true, numberOnLogo: true, numberPerGroup: false, showProgram: true, interests: [], autoUpdate: false,
   reminderMode: "ask", reminderLead: 5, externalPlayer: "off", multiview: false, multiviewTiles: 2, multiviewWarned: false,
   quickPinned: ["quick_live_preview", "quick_preview_sound", "quick_channel_numbers", "vp_zoom", "quick_hdr", "quick_autoplay", "quick_check_update"],

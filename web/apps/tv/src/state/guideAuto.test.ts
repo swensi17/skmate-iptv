@@ -18,14 +18,21 @@ describe("the guide renewed by itself (#5548)", () => {
   let root: TestNode;
   let asked: string[] = [];
   let answer: (url: string) => { status: number; ids?: string[] } | null;
+  /** What the servers say of their file's date (null: nothing), and which of them were asked for it alone. */
+  let dated: (url: string) => string | null;
+  let heads: string[] = [];
+  let list = channels;
   let page: { hidden: boolean; heard: Set<() => void> };
   let guide: { data: { updatedAt: number; linked: number }; sync: (byHand?: boolean) => Promise<void> };
-  const settings = (epgEvery: number, urls = [A]) => ({ epgAuto: false, epgShared: false, epgEvery, epgSources: urls.map((url) => ({ id: url, name: url, url })), proxy: "", epgOffsetMin: 0, guideDays: 1, catchupPerPlaylist: {}, catchupTz: "auto", catchupOffsetMin: 0 }) as unknown as Settings;
+  const settings = (epgEvery: number, urls = [A], more: object = {}) => ({ epgAuto: false, epgShared: false, epgEvery, epgSources: urls.map((url) => ({ id: url, name: url, url })), proxy: "", epgOffsetMin: 0, guideDays: 1, catchupPerPlaylist: {}, catchupTz: "auto", catchupOffsetMin: 0, ...more }) as unknown as Settings;
 
   beforeEach(() => {
     vi.resetModules();
     vi.useFakeTimers({ now: NOW });
     asked = [];
+    heads = [];
+    list = channels;
+    dated = () => null;
     answer = () => ({ status: 200, ids: channels.map((c) => c.id) });
     page = { hidden: false, heard: new Set() };
     const kept = new Map<string, string>();
@@ -39,25 +46,32 @@ describe("the guide renewed by itself (#5548)", () => {
     vi.stubGlobal("removeEventListener", () => undefined);
     vi.stubGlobal("__APP_BUILD__", "test");
     vi.stubGlobal("localStorage", { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { kept.set(k, v); }, removeItem: (k: string) => { kept.delete(k); }, key: (i: number) => [...kept.keys()][i] ?? null, get length() { return kept.size; } });
-    vi.stubGlobal("fetch", async (address: string) => {
+    vi.stubGlobal("fetch", async (address: string, init?: { method?: string }) => {
       const url = decodeURIComponent(address.replace(/^.*__proxy\?url=/, ""));
-      asked.push(url);
+      (init?.method === "HEAD" ? heads : asked).push(url);
       const a = answer(url);
       if (!a) throw new TypeError("Failed to fetch");
       const bytes = new TextEncoder().encode(a.ids ? guideOf(a.ids) : "");
-      return { ok: a.status === 200, status: a.status, headers: { get: () => null }, body: null, arrayBuffer: async () => bytes.buffer };
+      return { ok: a.status === 200, status: a.status, headers: { get: (n: string) => (n === "Last-Modified" ? dated(url) : null) }, body: null, arrayBuffer: async () => bytes.buffer };
     });
     root = (document as unknown as { createElement: (n: string) => TestNode }).createElement("div");
   });
-  afterEach(() => { render(null, root as unknown as Element); vi.unstubAllGlobals(); vi.useRealTimers(); });
+  afterEach(() => { vi.doUnmock("@skmate/epg"); render(null, root as unknown as Element); vi.unstubAllGlobals(); vi.useRealTimers(); });
 
   const pass = async (ms: number) => { for (let left = ms; left > 0; left -= MIN) { await vi.advanceTimersByTimeAsync(Math.min(left, MIN)); } for (let i = 0; i < 40; i++) await vi.advanceTimersByTimeAsync(20); };
   const open = async (s: Settings) => {
     const { useGuide } = await import("./useGuide");
     const active = { id: "1", name: "A", url: "http://p.example/a" } as never, none: string[] = [];
-    const Probe = () => { guide = useGuide(channels, active, none, s) as never; return null; };
+    const Probe = () => { guide = useGuide(list, active, none, s) as never; return null; };
     render(h(Probe, null), root as unknown as Element);
-    await pass(5_000);
+    await pass(30_000);
+  };
+  /** A TV whose store lasts: the same one after each start. */
+  const lasting = async () => {
+    const { MemoryKv } = await import("@skmate/epg");
+    const store = Object.assign(new MemoryKv(), { persistent: true });
+    vi.doMock("@skmate/epg", async (real) => ({ ...(await real<typeof import("@skmate/epg")>()), openGuideKv: async () => store }));
+    vi.resetModules();
   };
   /** Off for [ms] and on again: the app starts anew on a TV (App.tsx, watchWake), the clock has gone on. */
   const off = async (ms: number, s: Settings) => {
@@ -152,5 +166,65 @@ describe("the guide renewed by itself (#5548)", () => {
     await pass(MIN);
     expect(asked.length).toBeGreaterThan(tries);
     expect(Date.now() - guide.data.updatedAt).toBeLessThan(2 * MIN);
+  });
+  it("is not downloaded at a start when the servers have the same files still", async () => {
+    await lasting();
+    dated = () => "Mon, 28 Dec 2026 03:00:00 GMT";
+    answer = (url) => ({ status: 200, ids: url === A ? ["one"] : channels.map((c) => c.id) });
+    await open(settings(-1, [A, B]));
+    await off(9 * HOUR, settings(-1, [A, B]));
+    expect([asked.length, heads.length]).toEqual([2, 2]);
+    expect(guide.data.linked).toBe(4);
+    dated = () => "Tue, 29 Dec 2026 03:00:00 GMT";
+    await off(9 * HOUR, settings(-1, [A, B]));
+    expect(asked.length).toBeGreaterThan(2);
+  });
+  it("is downloaded at a start when the server gives its file no date", async () => {
+    await lasting();
+    await open(settings(-1));
+    await off(9 * HOUR, settings(-1));
+    expect(heads).toEqual([]); // no date from the server: nothing to compare
+    expect(asked).toHaveLength(2);
+  });
+  it("leaves the start to the channels: with a guide on screen a newer one comes later", async () => {
+    await open(settings(-1));
+    render(null, root as unknown as Element);
+    vi.resetModules();
+    vi.setSystemTime(Date.now() + 9 * HOUR);
+    const { useGuide } = await import("./useGuide");
+    const active = { id: "1", name: "A", url: "http://p.example/a" } as never, none: string[] = [], s = settings(-1);
+    const Probe = () => { guide = useGuide(list, active, none, s) as never; return null; };
+    render(h(Probe, null), root as unknown as Element);
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect([asked.length, guide.data.linked]).toEqual([1, 4]);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(asked).toHaveLength(2);
+  });
+  it("one of two turned off is not read, and turning it off downloads nothing", async () => {
+    await lasting();
+    answer = (url) => ({ status: 200, ids: url === A ? ["one"] : channels.map((c) => c.id) });
+    await open(settings(12, [A, B]));
+    expect(asked).toEqual([A, B]);
+    await off(MIN, settings(12, [A, B], { epgOff: ["b.example/guide.xml"] }));
+    expect(asked).toHaveLength(2);
+    await off(13 * HOUR, settings(12, [A, B], { epgOff: ["b.example/guide.xml"] }));
+    expect(asked.slice(2)).toEqual([A]);
+  });
+  it("keeps what it has, at the next starts too, when a source was down and the rest knew less", async () => {
+    await lasting();
+    answer = (url) => ({ status: 200, ids: url === A ? ["one"] : channels.map((c) => c.id) });
+    await open(settings(-1, [A, B]));
+    answer = (url) => (url === A ? { status: 200, ids: ["one"] } : { status: 502 });
+    await off(9 * HOUR, settings(-1, [A, B]));
+    expect([asked.length, guide.data.linked]).toEqual([4, 4]);
+    await off(HOUR, settings(-1, [A, B]));
+    expect(asked).toHaveLength(4);
+    await off(3 * HOUR, settings(-1, [A, B]));
+    expect(asked).toHaveLength(6);
+  });
+  it("films ask for no guide: the next source is read for channels alone", async () => {
+    list = channels.concat({ id: "film", name: "A film", url: "http://x/f.mp4", media: "movie" } as unknown as Channel);
+    await open(settings(12, [A, B]));
+    expect(asked).toEqual([A]);
   });
 });

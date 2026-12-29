@@ -331,6 +331,9 @@ export const eu: Record<keyof typeof en, string> = {
   searchTitlesHint: "Film edo serie baten izenburua",
   searchReset: "Garbitu",
   epgDeleteTitle: "Gidaren iturri hau ezabatu?",
+  epgTurnOn: "Aktibatu",
+  epgTurnOff: "Desaktibatu",
+  epgBringBack: "Berreskuratu ezabatuak: {n}",
   // home (Android)
   homeSearchIn: "Bilatu: {name}",
   homeGuideView: "Gida-ikuspegia",

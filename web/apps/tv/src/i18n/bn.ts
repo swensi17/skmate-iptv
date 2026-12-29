@@ -331,6 +331,9 @@ export const bn: Record<keyof typeof en, string> = {
   searchTitlesHint: "সিনেমা বা সিরিজের নাম",
   searchReset: "মুছুন",
   epgDeleteTitle: "এই গাইড উৎস মুছবেন?",
+  epgTurnOn: "চালু করুন",
+  epgTurnOff: "বন্ধ করুন",
+  epgBringBack: "মুছে ফেলা ফেরান: {n}",
   // home (Android)
   homeSearchIn: "{name}-এ খুঁজুন",
   homeGuideView: "গাইড ভিউ",

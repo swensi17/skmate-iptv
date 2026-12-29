@@ -331,6 +331,9 @@ export const ar: Record<keyof typeof en, string> = {
   searchTitlesHint: "عنوان فيلم أو مسلسل",
   searchReset: "مسح",
   epgDeleteTitle: "حذف مصدر الدليل هذا؟",
+  epgTurnOn: "تشغيل",
+  epgTurnOff: "إيقاف",
+  epgBringBack: "استعادة المحذوفة: {n}",
   // home (Android)
   homeSearchIn: "ابحث في {name}",
   homeGuideView: "عرض الدليل",

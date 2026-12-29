@@ -331,6 +331,9 @@ export const ko: Record<keyof typeof en, string> = {
   searchTitlesHint: "영화 또는 시리즈 제목",
   searchReset: "지우기",
   epgDeleteTitle: "이 편성표 소스를 삭제할까요?",
+  epgTurnOn: "켜기",
+  epgTurnOff: "끄기",
+  epgBringBack: "삭제한 항목 되돌리기: {n}",
   // home (Android)
   homeSearchIn: "{name} 검색",
   homeGuideView: "편성표 보기",

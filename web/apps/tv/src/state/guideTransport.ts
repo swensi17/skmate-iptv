@@ -1,3 +1,5 @@
+import { pictureCalm } from "./pictureCalm";
+
 /** Hosts that refused a direct request (no CORS): from then on they go straight through the proxy. */
 const needsProxy = new Set<string>();
 
@@ -81,7 +83,7 @@ function stopper(): { signal: AbortSignal; abort: () => void } {
  * kept the guide busy for good, for every playlist, until the app was started again. [cancelled] (another playlist was
  * chosen) ends the wait at once too.
  */
-export function guardedOpener(open: (url: string, init?: RequestInit) => Promise<Response>, cancelled: () => boolean, stallMs = GUIDE_STALL_MS, lookMs = 1000): (url: string) => Promise<Response> {
+export function guardedOpener(open: (url: string, init?: RequestInit) => Promise<Response>, cancelled: () => boolean, stallMs = GUIDE_STALL_MS, lookMs = 1000, method?: "HEAD"): (url: string) => Promise<Response> {
   return async (url) => {
     const ctl = stopper();
     const within = <T,>(job: Promise<T>, ms: number): Promise<T> => new Promise<T>((ok, no) => {
@@ -96,7 +98,7 @@ export function guardedOpener(open: (url: string, init?: RequestInit) => Promise
       job.then((v) => { clearInterval(timer); ok(v); }, (e) => { clearInterval(timer); no(e); });
     });
     // Past the engine's disk cache: the guide is kept in our own database, and the file of 40 MB lay on the disk once more.
-    const res = await within(open(url, { signal: ctl.signal, cache: "no-store" }), stallMs);
+    const res = await within(open(url, { signal: ctl.signal, cache: "no-store", ...(method ? { method } : {}) }), stallMs);
     const body = res.body;
     // Only what the guide's reader asks of a response (stream.ts, offthread.ts).
     return {
@@ -104,12 +106,20 @@ export function guardedOpener(open: (url: string, init?: RequestInit) => Promise
       body: body ? {
         getReader: () => {
           const reader = body.getReader();
-          return { read: () => within(reader.read(), stallMs), cancel: (why?: unknown) => reader.cancel(why) };
+          const next = () => within(reader.read(), stallMs);
+          return { read: () => { const calm = pictureCalm(); return calm ? calm.then(next) : next(); }, cancel: (why?: unknown) => reader.cancel(why) };
         },
       } : null,
       arrayBuffer: () => within(res.arrayBuffer(), WHOLE_MS),
     } as unknown as Response;
   };
+}
+
+/** What tells one copy of a guide's file from the next: its date and its mark. "" when the server says neither. */
+export function stampOf(headers: Pick<Headers, "get"> | null | undefined): string {
+  const of = (name: string) => { try { return headers?.get(name) ?? ""; } catch { return ""; } };
+  const date = of("Last-Modified"), mark = of("ETag");
+  return date || mark ? `${date}|${mark}` : "";
 }
 
 /** Playlists go the same way as guides: straight to the server, or through the proxy when the browser refuses. */

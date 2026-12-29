@@ -72,6 +72,16 @@ export interface GuideMeta {
   partial?: boolean;
   /** Which sources it was asked of (a fingerprint of the viewer's choice): another choice downloads again. */
   srcs?: string;
+  /** The guides it was asked of, by address: one turned off since asks for no download, one turned on does. */
+  asked?: string[];
+  /** Channels no guide knew: only those that are new since are a reason to link again. */
+  none?: string[];
+  /** The files it was read from as their servers told them (date and mark); "" when they said neither, "!" for one that did not answer. */
+  stamps?: Array<[string, string]>;
+  /** When the servers last said those files are still the same. */
+  seen?: number;
+  /** When a newer download was last thrown away for knowing less than this one. */
+  tried?: number;
   /** Whether descriptions were written (dropped when the disk was full). */
   desc: boolean;
   /** Descriptions reach this far (missing: a guide from before 2.9.21, which may have none). */
@@ -129,6 +139,8 @@ export class GuideWriter implements GuideSink {
   chans = "";
   /** See [GuideMeta.srcs]. */
   srcs = "";
+  /** What else is noted of this download (see [GuideMeta]). */
+  more: Pick<GuideMeta, "asked" | "none" | "stamps"> = {};
   /**
    * Descriptions are stored only for programmes touching this span: they are most of what a guide weighs on a TV's
    * disk. Titles and times are stored for every day. All of them by default.
@@ -282,7 +294,7 @@ export class GuideWriter implements GuideSink {
       v: 3, gen: this.gen, at, days, links: pairs, logos: usedLogos,
       ids: Array.from(this.ids), blocks: Array.from(this.blockSet).sort((a, b) => a - b), until: this.until, desc: this.withDesc,
       descTo: this.withDesc ? Math.min(this.descUntil, this.until) : 0,
-      past: this.past, chans: this.chans, srcs: this.srcs,
+      past: this.past, chans: this.chans, srcs: this.srcs, ...this.more,
     };
   }
 
@@ -358,6 +370,13 @@ async function addDescs(kv: GuideKv, pid: string, meta: GuideMeta, puts: readonl
 export async function readGuideMeta(kv: GuideKv, pid: string): Promise<GuideMeta | null> {
   const m = await kv.get<GuideMeta>(metaKey(pid));
   return m && m.v === 3 && Array.isArray(m.links) && Array.isArray(m.blocks) ? m : null;
+}
+
+/** Writes a note into the stored guide's meta; nothing when another download has replaced it meanwhile. */
+export async function noteGuide(kv: GuideKv, pid: string, meta: GuideMeta, note: Pick<GuideMeta, "seen" | "tried">): Promise<void> {
+  Object.assign(meta, note);
+  const now = await readGuideMeta(kv, pid);
+  if (now && now.gen === meta.gen) await kv.write([[metaKey(pid), { ...now, ...note }]]);
 }
 
 /**

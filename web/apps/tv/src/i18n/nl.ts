@@ -331,6 +331,9 @@ export const nl: Record<keyof typeof en, string> = {
   searchTitlesHint: "Titel van een film of serie",
   searchReset: "Wissen",
   epgDeleteTitle: "Deze gidsbron verwijderen?",
+  epgTurnOn: "Inschakelen",
+  epgTurnOff: "Uitschakelen",
+  epgBringBack: "Verwijderde terughalen: {n}",
   // home (Android)
   homeSearchIn: "Zoeken in {name}",
   homeGuideView: "Gidsweergave",

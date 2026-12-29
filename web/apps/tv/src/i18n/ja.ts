@@ -331,6 +331,9 @@ export const ja: Record<keyof typeof en, string> = {
   searchTitlesHint: "映画またはシリーズのタイトル",
   searchReset: "クリア",
   epgDeleteTitle: "この番組表ソースを削除しますか?",
+  epgTurnOn: "オンにする",
+  epgTurnOff: "オフにする",
+  epgBringBack: "削除したものを戻す: {n}",
   // home (Android)
   homeSearchIn: "{name}を検索",
   homeGuideView: "番組表ビュー",

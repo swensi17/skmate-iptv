@@ -331,6 +331,9 @@ export const de: Record<keyof typeof en, string> = {
   searchTitlesHint: "Titel eines Films oder einer Serie",
   searchReset: "Zurücksetzen",
   epgDeleteTitle: "Diese Guide-Quelle löschen?",
+  epgTurnOn: "Einschalten",
+  epgTurnOff: "Ausschalten",
+  epgBringBack: "Gelöschte zurückholen: {n}",
   // home (Android)
   homeSearchIn: "{name} durchsuchen",
   homeGuideView: "Guide-Ansicht",

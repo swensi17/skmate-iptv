@@ -331,6 +331,9 @@ export const cs: Record<keyof typeof en, string> = {
   searchTitlesHint: "Název filmu nebo seriálu",
   searchReset: "Vymazat",
   epgDeleteTitle: "Odstranit tento zdroj TV programu?",
+  epgTurnOn: "Zapnout",
+  epgTurnOff: "Vypnout",
+  epgBringBack: "Vrátit smazané: {n}",
   // home (Android)
   homeSearchIn: "Hledat v {name}",
   homeGuideView: "Zobrazení průvodce",

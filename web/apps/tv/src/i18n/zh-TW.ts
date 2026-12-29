@@ -331,6 +331,9 @@ export const zhTW: Record<keyof typeof en, string> = {
   searchTitlesHint: "電影或影集名稱",
   searchReset: "清除",
   epgDeleteTitle: "刪除此節目表來源?",
+  epgTurnOn: "開啟",
+  epgTurnOff: "關閉",
+  epgBringBack: "恢復已刪除：{n}",
   // home (Android)
   homeSearchIn: "搜尋{name}",
   homeGuideView: "節目表檢視",

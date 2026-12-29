@@ -331,6 +331,9 @@ export const zhCN: Record<keyof typeof en, string> = {
   searchTitlesHint: "电影或剧集名称",
   searchReset: "清除",
   epgDeleteTitle: "删除此节目单源?",
+  epgTurnOn: "开启",
+  epgTurnOff: "关闭",
+  epgBringBack: "恢复已删除：{n}",
   // home (Android)
   homeSearchIn: "搜索{name}",
   homeGuideView: "节目指南视图",
