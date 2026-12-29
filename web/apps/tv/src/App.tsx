@@ -5,7 +5,7 @@ import { openedAt } from "./views/archiveSeek";
 import { Ticks } from "./views/Spinner";
 import { lazyView, preloadViews } from "./views/lazyView";
 import { Guard } from "./views/Guard";
-import { loadMultiviewScreen, loadSearchView, loadSettingsSheet, loadSportView, loadVodDetails, loadVodPlayer, loadVodView } from "./views/screens";
+import { loadMultiviewScreen, loadSearchView, loadSettingsSheet, loadSportView, loadVodDetails, loadVodPlayer, loadVodView, loadKinoView } from "./views/screens";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { archiveUrl, canRemind, canResume, clampTiles, nextEpisode, previousEpisode, openGrid, type Grid, type Episode, type Movie, type Show, hashPin, validPin, verifyPin, adultResetLeftAfter, ADULT_RESET_MS, ADULT_RESET_TICK_MS, type Channel, type Reminder } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
@@ -63,6 +63,7 @@ import { episodeLabel } from "./views/episodeLabel";
 const VodDetails = lazyView(loadVodDetails);
 const VodPlayer = lazyView(loadVodPlayer);
 const VodView = lazyView(loadVodView);
+const KinoView = lazyView(loadKinoView);
 import { vodKindsOf, fromEntries, vodSourceOf } from "./state/library";
 import { useCinema } from "./state/useCinema";
 import { FILMS, isFilmId, joinSources, useFilms } from "./state/films";
@@ -77,10 +78,14 @@ import { mayStartPlaying, startStood, START_SAFE_MS } from "./state/bootGuard";
 import { note as journalNote } from "./state/journal";
 import { warmNameIndex } from "./state/nameIndex";
 import { DrmGate } from "./drm/DrmGate";
+import type { VodSource } from "./state/library";
+import { clipOf, isKino, KINO_PLACE, kinoSource, stillOf, type KinoItem } from "./state/kino";
+import { TrailerPlayer } from "./views/TrailerPlayer";
+import { W as KINO_WORDS } from "./views/kinoWords";
 import { ALL_FILLED, hasSport, isShown, savedFilled, saveFilled, type Filled } from "./state/sections";
 
-type Section = "live" | "movies" | "series" | "guide" | "sport" | "search";
-const SECTIONS: readonly Section[] = ["live", "movies", "series", "guide", "sport", "search"];
+type Section = "kino" | "live" | "movies" | "series" | "guide" | "sport" | "search";
+const SECTIONS: readonly Section[] = ["kino", "live", "movies", "series", "guide", "sport", "search"];
 /**
  * The side menu (Android StageRail.kt, TV-box look): Home (the channels), Sport, Guide, Search, then the gear
  * (Settings, as a sheet). Films, series and downloads are not in the TV-box menu (StageRail.kt TvBoxHiddenSections).
@@ -99,9 +104,12 @@ const VOD_NAV: Array<[Section, StageIconName, Key]> = [
   ["movies", "movies", "sa_common_nav_movies"],
   ["series", "series", "sa_common_nav_series"],
 ];
-const FULL_NAV = [NAV[0]!, NAV[1]!, ...VOD_NAV, ...NAV.slice(2)];
+/** The film hall stands by Search on every device, whatever the playlist holds. */
+const KINO_NAV: [Section, StageIconName, Key] = ["kino", "kino", "sa_common_nav_movies"];
+const FULL_NAV = [NAV[0]!, NAV[1]!, ...VOD_NAV, NAV[2]!, KINO_NAV, NAV[3]!];
 const navWith = (has: Filled, always: boolean) => FULL_NAV.filter(([id]) => isShown(id, has, always));
 /** A second Back on the channels screen within this leaves the app (OwnTVShell.kt ExitBackWindowMs). */
+const kinoHall = kinoSource();
 const EXIT_BACK_MS = 2000;
 /** A sleep this long means the TV was switched off: on power-on the app starts over (see the wake effect). */
 const TV_OFF_MS = 10 * 60_000;
@@ -1055,6 +1063,15 @@ export function App() {
     );
   }
 
+  const clip = vodPlay ? clipOf(vodPlay.url) : null;
+  if (vodPlay && clip) {
+    const over = () => { setVodPlay(null); setProgressTick((n) => n + 1); };
+    return (
+      <TrailerPlayer key={clip} keys={[clip]} name={vodPlay.title} still={stillOf(vodPlay.meta.item as KinoItem) ?? null} onClose={over}
+        film={{ startMs: vodPlay.startMs, subtitle: vodPlay.subtitle, onTime: (positionMs, durationMs) => saveProgress(vodPlay.key, { ...vodPlay.meta, positionMs, durationMs, at: Date.now() }), onEnd: () => { if (vodPlay.next) vodPlay.next.play(); else over(); } }} />
+    );
+  }
+
   if (vodPlay) {
     return (
       <UiContext.Provider value={ui}>
@@ -1179,9 +1196,10 @@ export function App() {
             onOpen={(item) => openVod(item, section === "movies" ? "movie" : "series")}
             onContinue={(r) => setDetails({ item: r.item, kind: r.kind })} />
         ) : null}
-        {vod ? filmsOpened(details).map((d, i, all) => (
-          <VodDetails key={`film${i}`} item={d.item} kind={d.kind} source={vod} settings={settings} progressOf={progressOf(d.kind)} covered={i < all.length - 1}
-            library={{ source: vod, onOpen: (item, kind) => openVod(item, kind, d) }}
+        {section === "kino" ? <KinoView continued={continueWatching(KINO_PLACE).filter((r) => isKino(r.itemId))} onOpen={(item, kind) => setDetails({ item, kind })} onContinue={(r) => setDetails({ item: r.item, kind: r.kind })} /> : null}
+        {vod || details ? filmsOpened(details).map((d, i, all) => (
+          <VodDetails key={`film${i}`} item={d.item} kind={d.kind} source={isKino(d.item.id) ? kinoHall : vod as VodSource} settings={settings} progressOf={progressOf(d.kind)} covered={i < all.length - 1}
+            library={{ source: isKino(d.item.id) ? kinoHall : vod as VodSource, onOpen: (item, kind) => openVod(item, kind, d) }}
             favorite={isMarked(filmMarks, placeOf(d.item.id), d.kind, d.item.id)}
             onFavorite={() => setFilmMarks(toggleFilmMark(placeOf(d.item.id), d.kind, d.item.id))}
             onWatched={(on, minutes) => markWatched(d.item as Movie, on, minutes)}
@@ -1230,9 +1248,9 @@ export function App() {
         {compact ? null : <img class="tb-rail-logo" src={skLogo} alt="" onClick={() => goTo("live")} />}
         <div class="tb-rail-mid">
           {nav.map(([id, icon, label]) => (
-            <button class={`st-focusable tb-rail-item${railSection === id && !sheet ? " active" : ""}`} key={id} data-focus={`nav-${id}`} aria-label={t(label)} aria-current={railSection === id && !sheet} onClick={() => goTo(id)}>
+            <button class={`st-focusable tb-rail-item${railSection === id && !sheet ? " active" : ""}`} key={id} data-focus={`nav-${id}`} aria-label={id === "kino" ? KINO_WORDS.title : t(label)} aria-current={railSection === id && !sheet} onClick={() => goTo(id)}>
               <StageIcon name={icon} size={32} />
-              {compact ? <span class="tb-rail-label">{t(id === "guide" ? "navGuide" : label)}</span> : null}
+              {compact ? <span class="tb-rail-label">{id === "kino" ? KINO_WORDS.title : t(id === "guide" ? "navGuide" : label)}</span> : null}
             </button>
           ))}
           <button class={`st-focusable tb-rail-item${sheet ? " active" : ""}`} data-focus="nav-settings" aria-label={t("homeNavMore")} aria-current={sheet}

@@ -201,7 +201,7 @@ export function VodDetails(p: {
     focusFirst(root.current ?? document, "vd-play");
   }, [p.item.id, episodes === null, failed]);
 
-  const { facts, still, asked } = useFilmFacts(p.item, p.kind === "movie" ? "movie" : "tv", p.settings, compact);
+  const { facts, still, asked } = useFilmFacts(p.item, p.kind === "movie" || (p.item as { film?: boolean }).film ? "movie" : "tv", p.settings, compact);
   // The Trailer button: the clip over the page, with sound; the one behind it gives up the decoder first.
   const [clip, setClip] = useState(false);
   const trailers = !p.watching && trailerButton() ? facts?.trailers ?? [] : [];
