@@ -24,6 +24,14 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gd-cap > span { color: #a9adb2; font-weight: 600; }
 
+/* The group of channels the grid shows, on the picture's top line (#5898). */
+.gd-group { position: absolute; left: 743.6px; top: 44px; max-width: 560px; height: 52px; padding: 0 18px; display: flex; align-items: center; border: 0; border-radius: var(--st-r-focus, 10px);
+  background: var(--st-control-solid); color: var(--st-text); font: 700 19px var(--st-font); white-space: nowrap; cursor: pointer; }
+.gd-group > svg { flex: none; }
+.gd-group > span { min-width: 0; margin: 0 10px; overflow: hidden; text-overflow: ellipsis; }
+.gd-group > svg:last-child { transform: rotate(90deg); }
+.gd.pv-1 .gd-group { left: 871.6px; }
+.gd.pv-2 .gd-group { left: 999.6px; max-width: 400px; }
 .gd-block { position: absolute; left: 743.6px; top: 120px; width: 926.8px; contain: layout; }
 .gd-eyebrow { display: flex; align-items: center; height: 23px; height: calc(23px * var(--tl, 1)); font-size: 18px; font-weight: 700; letter-spacing: 0.02em; color: var(--st-accent); white-space: nowrap; }
 .gd-eyebrow > svg { flex: none; width: calc(18px * var(--ic, 1)); height: calc(18px * var(--ic, 1)); margin-right: 10px; }

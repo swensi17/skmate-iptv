@@ -15,6 +15,7 @@ import type { Settings } from "../state/settings";
 import {
   cellsIn, cursorStep, followCursor, gapAround, guideWindow, programmeAt, pxAt, ROW_GAP, ROW_STEP, SLOT_MIN, stepScroll, timeAt,
 } from "../state/guideGrid";
+import { FAVORITE_ROWS, guideGroups, keepGuideGroup, openingGroup, rowsOf } from "../state/guideGroup";
 import { clock, dayText } from "../time";
 import { GuideCompact } from "./GuideCompact";
 import { logosOf, pickLogo } from "./logoPick";
@@ -129,11 +130,19 @@ function GuideGrid(p: Props) {
   // already linked is a row too, with a quiet bar until its programmes are written.
   // The same rows stay the same array when a fresh guide replaces the stored one, so nothing below them moves.
   const prevRows = useRef<Channel[]>([]);
+  /** One group of the channels, chosen over the grid (#5898); null: all of them. */
+  const [group, setGroup] = useState(() => openingGroup(channels, lastTuned, favorites));
+  const [picking, setPicking] = useState(false);
+  /** Another group was chosen: the grid starts at its first channel when the one in focus is not in it. */
+  const regrouped = useRef(false);
+  const every = useMemo(() => channels.filter((c) => data.stored(c.id) || (firstGuide && data.links.has(c.id))), [channels, data, firstGuide]);
   const rows = useMemo(() => {
-    const next = channels.filter((c) => data.stored(c.id) || (firstGuide && data.links.has(c.id)));
+    const own = rowsOf(every, group, favorites);
+    const next = own.length > 0 ? own as Channel[] : every; // the group has gone (another playlist)
     const prev = prevRows.current;
     return next.length === prev.length && next.every((c, i) => c === prev[i]) ? prev : next;
-  }, [channels, data, firstGuide]);
+  }, [every, group, group === FAVORITE_ROWS ? favorites : null]);
+  const groupName = group === null || rows === every ? t("homeAll") : group === FAVORITE_ROWS ? t("favorites") : group;
   const numberOf = useMemo(() => (settings.numberPerGroup === true ? placesInGroups(channels) : channelNumbers(channels)), [channels, settings.numberPerGroup]);
   const numW = Math.max(38, String(channels.length).length * 11);
   const labelW = useMemo(() => labelWidth(rows.map((c) => c.name), onLogo ? 0 : numW + 12), [rows, onLogo, numW]);
@@ -188,7 +197,10 @@ function GuideGrid(p: Props) {
     if (prev === rows || prev.length === 0) return;
     const was = prev[st.current.row];
     const at = was ? rows.indexOf(was) : -1;
-    if (at >= 0 && at !== st.current.row) {
+    const anew = regrouped.current;
+    regrouped.current = false;
+    if (at < 0 && anew) { st.current.row = 0; st.current.scrollY = 0; setRow(0); setScrollY(0); }
+    else if (at >= 0 && at !== st.current.row) {
       const y = Math.min(Math.max(0, rows.length * ROW_STEP - ROW_GAP - VIEW_H), Math.max(0, st.current.scrollY + (at - st.current.row) * ROW_STEP));
       st.current.row = at;
       st.current.scrollY = y;
@@ -277,6 +289,12 @@ function GuideGrid(p: Props) {
     setMenu(null);
     setTick((n) => n + 1);
     setTimeout(() => { if (view.current) { focusWithoutScroll(view.current); if (document.activeElement === view.current) setGridFocused(true); } }, MENU_RETURN_MS);
+  };
+
+  const pickGroup = (g: string | null) => {
+    setPicking(false);
+    if (g !== group) { regrouped.current = true; keepGuideGroup(g); setCellMode(false); setGroup(g); }
+    closeMenu();
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -441,6 +459,9 @@ function GuideGrid(p: Props) {
         </div>
       ) : (
         <>
+          <button class="st-focusable gd-group" data-focus="guide-group" onClick={() => setPicking(true)}>
+            <Icon name="list" size={22} /><span>{groupName}</span><Icon name="chevron" size={20} />
+          </button>
           <div class="gd-day" style={{ width: `${labelW - 24}px` }}>{dayLabel(dayAt)}</div>
           {syncing ? <div class="gd-sync" role="status"><span class="gd-sync-spin"><Ticks /></span>{status.text}</div> : null}
           <Ruler start={win.start} end={win.end} now={now} scrollX={scrollX} tw={TIMELINE_W} />
@@ -495,6 +516,8 @@ function GuideGrid(p: Props) {
         </>
       )}
 
+      {picking ? <GroupMenu every={every} group={rows === every ? null : group} favorites={every.some((c) => isFavorite(favorites, c))} onPick={pickGroup}
+        onClose={() => { setPicking(false); setTimeout(() => focusFirst(document, "guide-group"), 0); }} /> : null}
       {menu ? (
         <GuideMenu
           menu={menu} number={numberOf.get(menu.channel.id)} now={now}
@@ -505,6 +528,7 @@ function GuideGrid(p: Props) {
             ? () => { const m = menu; closeMenu(); lastTuned = m.channel.id; p.onArchive(m.channel, m.programme as Programme, rows); } : null}
           onRemind={menu.programme && menu.programme.start > Date.now()
             ? () => { const m = menu; closeMenu(); if (p.onRemind) p.onRemind(m.channel, m.programme as Programme); else p.onUpcoming(m.channel, m.programme as Programme, rows); } : null}
+          onGroups={() => { setMenu(null); setPicking(true); }}
           onFav={p.onFav ? () => { const m = menu; closeMenu(); p.onFav?.(m.channel); } : null}
           onClose={closeMenu}
         />
@@ -650,7 +674,7 @@ const Strip = memo(function Strip({ index, channel, list, ws, we, now, scrollX, 
 function GuideMenu(p: {
   menu: { channel: Channel; programme: Programme | null }; number: number | undefined; now: number; favorite: boolean; reminded: boolean;
   lead: number;
-  onWatch: () => void; onFromStart: (() => void) | null; onRemind: (() => void) | null; onFav: (() => void) | null; onClose: () => void;
+  onWatch: () => void; onFromStart: (() => void) | null; onRemind: (() => void) | null; onFav: (() => void) | null; onGroups: () => void; onClose: () => void;
 }) {
   const wrap = useRef<HTMLDivElement>(null);
   useOwnBack(wrap, p.onClose);
@@ -679,12 +703,26 @@ function GuideMenu(p: {
             value={!p.onFromStart && programme.start > p.now ? t("gssAfterTime", { t: clock(programme.start) }) : undefined}
             onClick={() => p.onFromStart?.()} />
         ) : null}
-        {p.onFav ? (
-          <>
-            <div class="st-menu-group">{t("gssGroupChannel")}</div>
-            <MenuItem id="gm-fav" icon="favorite" text={t(p.favorite ? "gssRemoveFav" : "gssAddFav")} onClick={() => p.onFav?.()} />
-          </>
-        ) : null}
+        <div class="st-menu-group">{t("gssGroupChannel")}</div>
+        {p.onFav ? <MenuItem id="gm-fav" icon="favorite" text={t(p.favorite ? "gssRemoveFav" : "gssAddFav")} onClick={() => p.onFav?.()} /> : null}
+        <MenuItem id="gm-groups" icon="list" text={t("homeCategories")} onClick={p.onGroups} />
+      </Menu>
+    </div>
+  );
+}
+
+/** The groups of the guide's channels, from the button over the grid (Back closes it); the chosen one is ticked. */
+function GroupMenu(p: { every: readonly Channel[]; group: string | null; favorites: boolean; onPick: (g: string | null) => void; onClose: () => void }) {
+  const wrap = useRef<HTMLDivElement>(null);
+  useOwnBack(wrap, p.onClose);
+  const groups = useMemo(() => guideGroups(p.every), [p.every]);
+  useEffect(() => { focusFirst(wrap.current ?? document, `gg-${p.group ?? ""}`); }, []);
+  return (
+    <div ref={wrap}>
+      <Menu title={t("homeCategories")} width={520} onClose={p.onClose}>
+        <MenuItem id="gg-" text={t("homeAll")} checked={p.group === null} onClick={() => p.onPick(null)} />
+        {p.favorites ? <MenuItem id={`gg-${FAVORITE_ROWS}`} text={t("favorites")} checked={p.group === FAVORITE_ROWS} onClick={() => p.onPick(FAVORITE_ROWS)} /> : null}
+        {groups.map((g) => <MenuItem key={g} id={`gg-${g}`} text={g} checked={p.group === g} onClick={() => p.onPick(g)} />)}
       </Menu>
     </div>
   );
