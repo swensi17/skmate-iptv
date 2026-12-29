@@ -81,7 +81,7 @@ internal class KinoKeys(
 /** The free edges of the page: the rows go on over them. */
 internal class KinoEdges(val start: Dp, val end: Dp)
 
-private const val GOING = "going"
+internal const val GOING = "going"
 
 /** The rows of the first page, what is being watched over them. */
 internal fun LazyListScope.kinoRows(going: List<KinoGoing>, rows: List<KinoRow>, keys: KinoKeys, edges: KinoEdges) {

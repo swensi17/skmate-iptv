@@ -2636,6 +2636,13 @@
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	yt
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	yt:
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	мультфильм
+2	empty	core/src/main/java/tv/own/owntv/core/kino/KinoKeep.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoKeep.kt	$LIST?v=$mark
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoKeep.kt	$mark $text
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoKeep.kt	.part
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoKeep.kt	v
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoKeep.kt	v1.json
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoKeep.kt	version
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoPlay.kt	$key:$part
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoPlay.kt	${if (film % KINDS == 1L) "t" else "m"}${film / KINDS}
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoPlay.kt	m
@@ -2672,14 +2679,16 @@
 3	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	фэнтези
 1	empty	core/src/main/java/tv/own/owntv/core/kino/KinoRules.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRules.kt	♥
-1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	$name is not read: ${e.message}
-1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	$name: ${e.message}
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	$what is not read: ${e.message}
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	$what: ${e.message}
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	.part
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	KinoStore
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	hall
 1	url	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	https://nutrokstore.xyz/skmate/tv/kino/
-1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	kino_$name
-1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	kino_$name.part
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	kino_$KNOWN
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	kino_hall
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	known.json
-1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	v1.json
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	news
 6	empty	core/src/main/java/tv/own/owntv/core/kino/OwnFilms.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/kino/OwnFilms.kt	$CINEMA${card.id}
 1	technical	core/src/main/java/tv/own/owntv/core/kino/OwnFilms.kt	.,:|-

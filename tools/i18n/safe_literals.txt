@@ -305,6 +305,11 @@
 1	technical	app/src/main/java/tv/own/owntv/features/home/HomeViewModel.kt	w780
 1	compiler	app/src/main/java/tv/own/owntv/features/kino/KinoArt.kt	MagicNumber
 1	compiler	app/src/main/java/tv/own/owntv/features/kino/KinoArt.kt	MaxLineLength
+1	technical	app/src/main/java/tv/own/owntv/features/kino/KinoNews.kt	$id|
+1	technical	app/src/main/java/tv/own/owntv/features/kino/KinoNews.kt	$id|${keys[it]}
+2	technical	app/src/main/java/tv/own/owntv/features/kino/KinoNews.kt	${it.id}|
+1	technical	app/src/main/java/tv/own/owntv/features/kino/KinoNews.kt	${row.id}|$it
+1	compiler	app/src/main/java/tv/own/owntv/features/kino/KinoNews.kt	FunctionNaming
 1	technical	app/src/main/java/tv/own/owntv/features/kino/KinoPages.kt	$name, ${stringResource(R.string.kino_part, reel.part + 1)}
 1	compiler	app/src/main/java/tv/own/owntv/features/kino/KinoPages.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/kino/KinoPages.kt	LongParameterList

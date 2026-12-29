@@ -13,59 +13,66 @@ import java.io.File
 import java.io.IOException
 
 /**
- * The catalogue of the film hall and the list of well-known films, from SkMate's server. Each is asked once a day and
- * kept in a file: without the network the kept one serves, of whatever age.
+ * The catalogue of the film hall and the list of well-known films, from SkMate's server. Both are kept in files:
+ * without the network the kept ones serve, of whatever age. The author changes the catalogue at any time ([news]); the
+ * well-known films are asked for once a day.
  */
 class KinoStore(context: Context, private val http: HttpClient) {
-    private class Kept<T>(val at: Long, val value: T)
+    private class Known(val at: Long, val titles: KnownTitles)
 
-    private val folder = context.filesDir
-    private val hallLock = Mutex()
+    private val knownFile = File(context.filesDir, "kino_$KNOWN")
+    private val keep = KinoKeep(File(context.filesDir, "kino_hall")) { http.getText(SERVER + it) }
     private val knownLock = Mutex()
-    private var hall: Kept<KinoHall>? = null
-    private var known: Kept<KnownTitles>? = null
+    private var known: Known? = null
 
     /** Null when it never came and does not come now. */
-    suspend fun hall(): KinoHall? = hallLock.withLock {
-        fresh("v1.json", hall, KinoReader::hallOf)?.also { hall = it }?.value
-    }
+    suspend fun hall(): KinoHall? = asked("hall") { keep.hall() }
+
+    /** The catalogue when it is another one now; null: nothing new, or no network. */
+    suspend fun news(): KinoHall? = asked("news") { keep.news() }
 
     /** Without it a viewer's films keep the names and pictures of their own playlist. */
     suspend fun known(): KnownTitles = knownLock.withLock {
-        fresh("known.json", known, KinoReader::knownOf)?.also { known = it }?.value ?: KnownTitles.None
+        val now = System.currentTimeMillis()
+        val old = known ?: withContext(Dispatchers.IO) { keptKnown() }
+        val fresh = old?.takeIf { now - it.at in 0 until DAY_MS } ?: asked(KNOWN) { loadKnown(now) } ?: old
+        known = fresh
+        fresh?.titles ?: KnownTitles.None
     }
 
-    private suspend fun <T> fresh(name: String, had: Kept<T>?, read: (String) -> T): Kept<T>? = withContext(Dispatchers.IO) {
-        val now = System.currentTimeMillis()
-        val file = File(folder, "kino_$name")
-        val old = had ?: kept(file, read)
-        if (old != null && now - old.at in 0 until DAY_MS) return@withContext old
+    private fun keptKnown(): Known? = runCatching {
+        if (knownFile.exists()) Known(knownFile.lastModified(), KinoReader.knownOf(knownFile.readText())) else null
+    }.getOrNull()
+
+    private suspend fun loadKnown(now: Long): Known {
+        val text = http.getText(SERVER + KNOWN)
+        val made = Known(now, KinoReader.knownOf(text))
+        runCatching {
+            val part = File(knownFile.path + ".part")
+            part.writeText(text)
+            part.renameTo(knownFile)
+        }
+        return made
+    }
+
+    private suspend fun <T> asked(what: String, read: suspend () -> T): T? = withContext(Dispatchers.IO) {
         try {
-            val text = http.getText(SERVER + name)
-            val made = Kept(now, read(text))
-            runCatching {
-                val part = File(folder, "kino_$name.part")
-                part.writeText(text)
-                part.renameTo(file)
-            }
-            made
+            read()
         } catch (e: CancellationException) {
             throw e
         } catch (e: IOException) {
-            Log.w(TAG, "$name: ${e.message}")
-            old
+            Log.w(TAG, "$what: ${e.message}")
+            null
         } catch (e: JSONException) {
-            Log.w(TAG, "$name is not read: ${e.message}")
-            old
+            Log.w(TAG, "$what is not read: ${e.message}")
+            null
         }
     }
-
-    private fun <T> kept(file: File, read: (String) -> T): Kept<T>? =
-        runCatching { if (file.exists()) Kept(file.lastModified(), read(file.readText())) else null }.getOrNull()
 
     private companion object {
         const val TAG = "KinoStore"
         const val SERVER = "https://nutrokstore.xyz/skmate/tv/kino/"
+        const val KNOWN = "known.json"
         const val DAY_MS = 86_400_000L
     }
 }

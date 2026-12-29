@@ -303,7 +303,7 @@ internal class KinoViewModel(
     /** While the hall is on screen the cards of cinema channels stay as they are. */
     fun hold(isOnScreen: Boolean) = catalog.hold(isOnScreen)
 
-    /** Asked for again when the hall is opened: a day later the catalogue is a new one. */
+    /** The kept catalogue at once; without one, the server's. */
     fun load() {
         viewModelScope.launch {
             if (hall.value == Hall.Failed) hall.value = Hall.Loading
@@ -314,6 +314,14 @@ internal class KinoViewModel(
             } else if (came !== had) {
                 hall.value = Hall.Came(came)
             }
+        }
+    }
+
+    /** Asks whether the author changed the catalogue, for as long as it is looked at. */
+    suspend fun watch() {
+        while (true) {
+            store.news()?.let { hall.value = Hall.Came(it) }
+            delay(ASK_MS)
         }
     }
 
@@ -425,6 +433,7 @@ internal class KinoViewModel(
     )
 
     private companion object {
+        const val ASK_MS = 30_000L
         const val STAYS_MS = 5_000L
         const val SETTLE_MS = 1_500L
         const val DEEPEST = 5

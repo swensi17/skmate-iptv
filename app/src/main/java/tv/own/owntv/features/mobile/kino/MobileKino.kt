@@ -37,6 +37,7 @@ import tv.own.owntv.features.kino.KinoReelScreen
 import tv.own.owntv.features.kino.KinoShow
 import tv.own.owntv.features.kino.KinoView
 import tv.own.owntv.features.kino.KinoViewModel
+import tv.own.owntv.features.kino.KinoWatch
 import tv.own.owntv.features.kino.kinoChips
 import tv.own.owntv.features.kino.kinoOptions
 import tv.own.owntv.features.kino.kinoValues
@@ -66,7 +67,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
 internal fun MobileKino(playback: MobilePlayback, nav: MobileNav) {
     val vm: KinoViewModel = koinViewModel()
     val view by vm.view.collectAsStateWithLifecycle()
-    LaunchedEffect(vm) { vm.load() }
+    KinoWatch(vm, nav.top == null && playback.mode != PlayerMode.FULLSCREEN)
     DisposableEffect(vm) {
         vm.hold(true)
         onDispose { vm.hold(false) }

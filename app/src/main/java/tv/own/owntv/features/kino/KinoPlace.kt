@@ -19,6 +19,9 @@ internal class KinoPlace {
 
     /** The card the cursor was on last, "row|film". */
     var at by mutableStateOf<String?>(null)
+
+    /** Whether the cursor is on the cards now. */
+    var isHeld = false
     val card = FocusRequester()
     val first = FocusRequester()
     val search = FocusRequester()

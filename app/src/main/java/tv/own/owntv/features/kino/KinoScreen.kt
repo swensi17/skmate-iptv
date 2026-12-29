@@ -115,7 +115,7 @@ internal fun KinoScreen(
     val view by vm.view.collectAsStateWithLifecycle()
     val place = vm.place
     val scope = rememberCoroutineScope()
-    LaunchedEffect(vm) { vm.load() }
+    KinoWatch(vm, !isUnderPlayer)
     DisposableEffect(vm) {
         vm.hold(true)
         onDispose { vm.hold(false) }
@@ -243,14 +243,17 @@ private fun KinoBody(
     onGoing: (KinoGoing) -> Unit,
     onFilm: (KinoItem) -> Unit,
 ) {
-    when (val show = view.show) {
-        KinoShow.Loading -> Box(Modifier.fillMaxSize(), Alignment.Center) { OwnTVSpinner() }
-        KinoShow.Offline -> KinoNote(vm.place, R.string.kino_offline, R.string.common_retry, vm::load)
-        KinoShow.Empty -> KinoNote(vm.place, R.string.kino_empty, R.string.kino_set_up, onSetUp)
-        is KinoShow.Ready -> when {
-            view.grid == null -> KinoHallRows(vm, view.rows, edges, onGoing, onFilm)
-            view.grid.isEmpty() -> KinoNote(vm.place, R.string.kino_none)
-            else -> KinoGrid(vm.place, view.grid, edges, onFilm)
+    KeepCursor(vm, view)
+    Box(Modifier.onFocusChanged { vm.place.isHeld = it.hasFocus }) {
+        when (val show = view.show) {
+            KinoShow.Loading -> Box(Modifier.fillMaxSize(), Alignment.Center) { OwnTVSpinner() }
+            KinoShow.Offline -> KinoNote(vm.place, R.string.kino_offline, R.string.common_retry, vm::load)
+            KinoShow.Empty -> KinoNote(vm.place, R.string.kino_empty, R.string.kino_set_up, onSetUp)
+            is KinoShow.Ready -> when {
+                view.grid == null -> KinoHallRows(vm, view.rows, edges, onGoing, onFilm)
+                view.grid.isEmpty() -> KinoNote(vm.place, R.string.kino_none)
+                else -> KinoGrid(vm.place, view.grid, edges, onFilm)
+            }
         }
     }
 }
@@ -377,7 +380,7 @@ private fun KinoMenu(vm: KinoViewModel, ask: KinoAsk, view: KinoView, onSetUp: (
     }
 }
 
-private const val GRID = "grid"
+internal const val GRID = "grid"
 
 /** The design is 1920 wide; the edges and the line of tools are those of Films. */
 private const val DESIGN = 1920f
