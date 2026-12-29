@@ -235,8 +235,11 @@ class LivePreviewEngine(
     override val streamChips: StateFlow<List<String>> = _streamChips.asStateFlow()
     private val _volume = MutableStateFlow(100)
     override val volume: StateFlow<Int> = _volume.asStateFlow()
-    private val _zoomMode = MutableStateFlow(ZoomMode.FIT)
-    override val zoomMode: StateFlow<ZoomMode> = _zoomMode.asStateFlow()
+    private val zoom = LiveZoom.of(
+        scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main),
+        settings = settings, prefs = playbackPrefs,
+    )
+    override val zoomMode: StateFlow<ZoomMode> = zoom.mode
     private val _audioCount = MutableStateFlow(0)
     override val audioCount: StateFlow<Int> = _audioCount.asStateFlow()
     private val _subCount = MutableStateFlow(0)
@@ -520,6 +523,7 @@ class LivePreviewEngine(
         recallAudio(meta.trackKey ?: meta.contentKey)
         audioDelay.open(meta.contentKey)
         val key = meta.contentKey ?: url
+        zoom.open(key)
         qualityKey = key
         _videoQualityPick.value = channelQuality.of(key)
         if (!continues) _videoQualities.value = emptyList()
@@ -1892,7 +1896,8 @@ class LivePreviewEngine(
         val p = player ?: return
         ctlPost { if (p.isPlaying) p.pause() else p.play() }
     }
-    override fun setZoomMode(mode: ZoomMode) { _zoomMode.value = mode }
+    override fun setZoomMode(mode: ZoomMode) = zoom.show(mode)
+    override fun setZoomModeByUser(mode: ZoomMode) = zoom.choose(mode)
     override fun adjustVolume(delta: Int) {
         _volume.value = (_volume.value + delta).coerceIn(0, 100)
         val vol = _volume.value
