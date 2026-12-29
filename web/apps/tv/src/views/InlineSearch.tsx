@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { Icon } from "@skmate/ui";
+import { Icon, isVertical } from "@skmate/ui";
 import { t } from "../i18n";
 import "./compact.css";
 
@@ -29,7 +29,8 @@ export function InlineSearch(p: { id: string; value: string; placeholder: string
         data-focus={p.id} aria-label={p.placeholder} placeholder={p.placeholder} value={draft}
         onInput={(e) => { const v = (e.target as HTMLInputElement).value; setDraft(v); send(v, p.delay ?? 350); }}
         onKeyDown={(e) => {
-          e.stopPropagation(); // the screen's own keys (digits for a channel, arrows) leave the typing alone
+          if (isVertical(e)) return; // a remote goes on to the list
+          e.stopPropagation(); // the screen's own keys (digits for a channel) leave the typing alone
           if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); send(input.current?.value ?? draft, 0); input.current?.blur(); }
         }}
         onKeyUp={(e) => e.stopPropagation()}
