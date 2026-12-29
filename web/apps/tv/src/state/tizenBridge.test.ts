@@ -93,8 +93,7 @@ describe("the page on a Samsung TV", () => {
     const status = await fetch(`${at}send`, { method: "POST", headers: { "X-Skmate-Key": lanMark(key) }, body: JSON.stringify({ v: 1, iv: iv.toString("base64url"), data: data.toString("base64url") }) }).then((r) => r.status);
     expect(status).toBe(200);
     expect(await a.until("came")).toMatchObject({ type: "m3u", server: "http://a.b/c.m3u" });
-    await sleep(700);
-    expect(await get(`${at}ping`)).toBe(0);
+    await vi.waitFor(async () => { expect(await get(`${at}ping`)).toBe(0); }, { timeout: 5_000, interval: 100 }); // it closes a moment after its answer
     expect(a.said.map((s) => s[0])).toEqual(["opened", "seen", "came"]);
   }, 15_000);
   it("closing the window closes the page; the next window gets another port and other marks", async () => {
