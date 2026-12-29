@@ -91,6 +91,67 @@ class PhoneRelayTest {
         assertNull(PhoneRelay.received(code, seal("111111", """{"kind":"m3u","url":"hello"}"""))) // not a playlist
     }
 
+    /** The large kind of the service: its text is the sealed box itself. */
+    private fun file(code: String, json: String): JSONObject {
+        val box = seal(code, json)
+        val text = JSONObject().put("sealed", 1).put("n", box.getString("n")).put("b", box.getString("b"))
+        return JSONObject().put("kind", "backup").put("text", text.toString())
+    }
+
+    private val list = "#EXTM3U\n#EXTINF:-1,Первый\nhttp://h.tv/1\n"
+    private val code = PhoneRelay.Code("111111", "s", 0L, key)
+
+    private fun deflated(text: String): String {
+        val out = java.io.ByteArrayOutputStream()
+        val raw = java.util.zip.Deflater(9, true)
+        java.util.zip.DeflaterOutputStream(out, raw).use { it.write(text.toByteArray()) }
+        return PhoneRelay.b64(out.toByteArray())
+    }
+
+    @Test
+    fun aShortFileComesAsText() {
+        val json = JSONObject().put("kind", "file").put("file", "дом.m3u8").put("name", "").put("text", "\uFEFF\n$list")
+        val got = PhoneRelay.receivedFile(code, file("111111", json.toString())) as PhoneFile.Playlist
+        assertEquals("дом.m3u8", got.file)
+        assertEquals("", got.name)
+        assertEquals("\uFEFF\n$list", String(got.bytes))
+    }
+
+    @Test
+    fun aLongFileComesDeflated() {
+        val long = "#EXTM3U\n" + (1..20_000).joinToString("") { "#EXTINF:-1,Канал $it\nhttp://h.tv/$it\n" }
+        val json = JSONObject().put("kind", "file").put("file", "tv.m3u").put("name", "Дача").put("gz", deflated(long))
+        val got = PhoneRelay.receivedFile(code, file("111111", json.toString())) as PhoneFile.Playlist
+        assertEquals("Дача", got.name)
+        assertEquals(long, String(got.bytes))
+    }
+
+    @Test
+    fun aFileThatIsNoListIsRefusedInWords() {
+        fun of(json: JSONObject) = PhoneRelay.receivedFile(code, file("111111", json.put("kind", "file").toString()))
+        assertEquals(PhoneFile.NotPlaylist, of(JSONObject().put("text", "<html>hello</html>")))
+        assertEquals(PhoneFile.NotPlaylist, of(JSONObject()))
+        assertEquals(PhoneFile.NotPlaylist, of(JSONObject().put("gz", PhoneRelay.b64(ByteArray(40) { 0x7F }))))
+        assertTrue(of(JSONObject().put("text", "#PLAYLIST\n#EXTINF:-1,A\nhttp://h/1")) is PhoneFile.Playlist)
+    }
+
+    @Test
+    fun aFileIsCountedWhileItUnpacks() {
+        val sent = JSONObject().put("kind", "file").put("gz", deflated(list + "x".repeat(5_000)))
+        assertEquals(PhoneFile.TooLarge, PhoneFile.of(sent, max = 1_000))
+        assertTrue(PhoneFile.of(sent, max = 10_000) is PhoneFile.Playlist)
+        assertEquals(PhoneFile.TooLarge, PhoneFile.of(JSONObject().put("kind", "file").put("text", list), max = 10))
+    }
+
+    @Test
+    fun aFileOfAnotherCodeOrWithNoKeyIsNotTaken() {
+        val json = JSONObject().put("kind", "file").put("text", list).toString()
+        assertNull(PhoneRelay.receivedFile(code, file("222222", json)))
+        assertNull(PhoneRelay.receivedFile(PhoneRelay.Code("111111", "s", 0L), file("111111", json)))
+        assertNull(PhoneRelay.receivedFile(code, seal("111111", playlist)))
+        assertNull(PhoneRelay.receivedFile(code, JSONObject().put("kind", "backup").put("text", list)))
+    }
+
     private val answer = 200 to JSONObject("""{"code":"123456","secret":"s","until":0}""")
     private val first = RelayWay.FIRST
     private val second = RelayWay("2", "second.example/pair")
@@ -128,7 +189,7 @@ class PhoneRelayTest {
         assertEquals(second, code.way)
         assertEquals(1_000L, currentTime)
         assertFalse(missed)
-        assertTrue(code.pageUrl.startsWith("https://skmate.uz/add/?c=123456&s=2#k="))
+        assertTrue(code.pageUrl.startsWith("https://skmate.uz/add/?c=123456&s=2&f=1#k="))
     }
 
     @Test
