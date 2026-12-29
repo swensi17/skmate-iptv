@@ -2,7 +2,6 @@ import type { en } from "./en";
 
 export const hu: Record<keyof typeof en, string> = {
   appName: "SkMate IPTV",
-  navLive: "Csatornáid",
   navSearch: "Keresés",
   navSettings: "Beállítások",
   fullScreen: "Teljes képernyő",
@@ -102,6 +101,8 @@ export const hu: Record<keyof typeof en, string> = {
   filmHoursMinutes: "{h} ó {m} perc",
   filmAllEpisodes: "Az évad összes része: {n}",
   filmWatched: "Megjelölés megtekintettként",
+  filmTrailerPlay: "Előzetes",
+  filmTrailerBlocked: "Ez az előzetes nem játszható le az SkMate IPTV-ben",
   filmUnwatched: "Megjelölés meg nem tekintettként",
   filmCast: "Szereplők",
   filmParts: "További részek",

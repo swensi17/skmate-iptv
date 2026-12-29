@@ -467,7 +467,7 @@ function GuideGrid(p: Props) {
         <div class="gd-state">
           <div class="gd-state-title">{t("gssNoGuide")}</div>
           <div class="gd-state-body">{t("guideEmptyHint")}</div>
-          <div class="gd-state-act">{p.onNoGuide ? <Button small id="guide-empty-channels" icon="live_tv" text={t("navLive")} onClick={p.onNoGuide} /> : null}<Button small id="guide-empty-refresh" icon="refresh" text={t("guideRefresh")} onClick={p.onRefresh} /></div>
+          <div class="gd-state-act">{p.onNoGuide ? <Button small id="guide-empty-channels" icon="live_tv" text={t("tbChannels")} onClick={p.onNoGuide} /> : null}<Button small id="guide-empty-refresh" icon="refresh" text={t("guideRefresh")} onClick={p.onRefresh} /></div>
         </div>
       ) : (
         <>

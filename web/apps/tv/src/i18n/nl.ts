@@ -2,7 +2,6 @@ import type { en } from "./en";
 
 export const nl: Record<keyof typeof en, string> = {
   appName: "SkMate IPTV",
-  navLive: "Jouw zenders",
   navSearch: "Zoeken",
   navSettings: "Instellingen",
   fullScreen: "Volledig scherm",
@@ -102,6 +101,8 @@ export const nl: Record<keyof typeof en, string> = {
   filmHoursMinutes: "{h} u {m} min",
   filmAllEpisodes: "Alle afleveringen van het seizoen: {n}",
   filmWatched: "Markeren als bekeken",
+  filmTrailerPlay: "Trailer",
+  filmTrailerBlocked: "Deze trailer kan niet in SkMate IPTV worden afgespeeld",
   filmUnwatched: "Markeren als niet bekeken",
   filmCast: "Rolverdeling",
   filmParts: "Andere delen",

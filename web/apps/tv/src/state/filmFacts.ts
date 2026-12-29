@@ -1,7 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import type { Movie, Show } from "@skmate/core";
 import { OLD_TV } from "../platform/oldTv";
-import { trailerHere } from "./filmExtras";
+import { trailerButton } from "./filmExtras";
 import { fold, IMAGE_BASE, keyFor, langFor, parseResults, spend, titleScore, type ArtKind, type ArtSettings, type Result } from "./tmdb";
 import { askTmdb, loadPicture, searchTmdb } from "./tmdbVia";
 
@@ -173,7 +173,7 @@ async function ask(item: Movie | Show, type: ArtKind, lang: string, key: { key: 
   if (id === null) return null;
   if (!may()) return undefined;
   const more = type === "movie" ? "credits,keywords,release_dates" : "credits,keywords,content_ratings";
-  const clips = trailerHere() ? `,videos&include_video_language=${encodeURIComponent(lang.slice(0, 2))},en` : "";
+  const clips = trailerButton() ? `,videos&include_video_language=${encodeURIComponent(lang.slice(0, 2))},en` : "";
   const res = await askTmdb(`${type}/${id}?append_to_response=${more}${clips}&${tail}`);
   return res && res.ok ? parseFacts(type, await res.json(), lang) ?? undefined : undefined;
 }

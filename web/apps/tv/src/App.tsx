@@ -1158,7 +1158,7 @@ export function App() {
       <main class={`content${section === "live" ? " home-on" : ""}${railOpen ? " menu-pushed" : ""}${sheet ? " sheet-open" : ""}`} onFocusIn={(e) => { const id = (e.target as HTMLElement).dataset?.focus; if (id) lastContent.current = id; }}>
         {section === "live" ? (
           <LiveView
-            channels={channels} favorites={favorites} status={pl.loaded ? pl.status : { kind: "loading" }} settings={liveSettings}
+            channels={channels} favorites={favorites} status={pl.loaded ? pl.status : { kind: "loading" }} settings={liveSettings} onSettings={changeFromPlayer}
             onOpen={open} onFav={toggleFavorite} left={left} onOpenLeft={openLeft} onForgetLeft={() => setLeft(null)}
             onAddPlaylist={() => openSheet("playlists", "screen")}
             playlists={pl.lives.length > 1 ? [{ id: ALL_PLAYLISTS, name: t("allPlaylists") }, ...pl.lives] : pl.lives} playlistId={pl.active?.id ?? null} onSelectPlaylist={pl.select}

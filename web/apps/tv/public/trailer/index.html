@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>SkMate IPTV</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0}</style></head><body>
+<!-- YouTube's player for the installed app: it asks for the address of the page it stands in. Only passes words between the two. -->
+<script>
+(function () {
+  var host = "https://www.youtube-nocookie.com", key = (/[?&]v=([\w-]{11})(&|$)/.exec(location.search) || [])[1];
+  if (!key || parent === window) return;
+  var f = document.createElement("iframe"), kept = [], ready = false;
+  f.allow = "autoplay; encrypted-media"; f.referrerPolicy = "strict-origin-when-cross-origin";
+  f.src = host + "/embed/" + key + "?autoplay=1&controls=0&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
+  f.onload = function () { ready = true; kept.forEach(function (m) { f.contentWindow.postMessage(m, host); }); kept = []; };
+  addEventListener("message", function (e) {
+    if (typeof e.data !== "string") return;
+    if (e.source === parent) { if (ready) f.contentWindow.postMessage(e.data, host); else kept.push(e.data); }
+    else if (e.source === f.contentWindow && e.origin === host) parent.postMessage(e.data, "*");
+  });
+  document.body.appendChild(f);
+})();
+</script></body></html>

@@ -2,7 +2,6 @@ import type { en } from "./en";
 
 export const hi: Record<keyof typeof en, string> = {
   appName: "SkMate IPTV",
-  navLive: "आपके चैनल",
   navSearch: "खोज",
   navSettings: "सेटिंग",
   fullScreen: "फ़ुल स्क्रीन",
@@ -102,6 +101,8 @@ export const hi: Record<keyof typeof en, string> = {
   filmHoursMinutes: "{h} घं {m} मि",
   filmAllEpisodes: "सीज़न के सभी एपिसोड: {n}",
   filmWatched: "देखा हुआ चिह्नित करें",
+  filmTrailerPlay: "ट्रेलर",
+  filmTrailerBlocked: "यह ट्रेलर SkMate IPTV में नहीं चल सकता",
   filmUnwatched: "न देखा हुआ चिह्नित करें",
   filmCast: "कलाकार",
   filmParts: "अन्य भाग",
