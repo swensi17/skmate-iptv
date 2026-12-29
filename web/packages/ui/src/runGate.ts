@@ -1,9 +1,9 @@
 import { useEffect, useState } from "preact/hooks";
 
 /**
- * A held ▲ ▼: the rows that come into view are drawn as a skeleton (the number, the name, a grey plate for the logo)
- * and fill in once the list stands still. Building a whole row (logo, programme, bar, tags) at every step of a held key
- * is most of a step's time on a TV of 2019, for rows nobody looks at.
+ * A held ▲ ▼: the rows that come into view have their words (the number, the name, the programme) at once, their logo and
+ * marks once the list stands still. The programme waited too up to 2.9.27: people read the list as they go and saw grey
+ * rows for the whole hold and a third of a second after it, while the programme takes next to no time to draw.
  *
  * Standing still means the key is up, not that steps are far apart: a slow step (a quarter of a second) once counted as
  * a stop, the rows filled in under the held key, and that made the next steps slow as well.

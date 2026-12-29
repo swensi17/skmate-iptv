@@ -163,7 +163,9 @@ export function PlayerPanel(p: {
   /** Settings › player › "Programme beside the channel list" (2.7.1): three columns. */
   columns?: boolean;
 }) {
-  const row = wholeRows(Math.max(ROW, rowNeed(textScale(loadSettings().fontSize))), LIST_ROOM);
+  // Read once: the settings open over a closed panel, and reading them on every step was a fifth of its script on a slow TV.
+  const saved = useMemo(loadSettings, []);
+  const row = wholeRows(Math.max(ROW, rowNeed(textScale(saved.fontSize))), LIST_ROOM);
   const ui = useContext(UiContext);
   const { data } = useContext(GuideContext);
   const now = useTick(30_000);
@@ -181,7 +183,7 @@ export function PlayerPanel(p: {
     const byName = new Map(groups.map((g) => [g.name, g.channels] as const));
     const kept = loadCategories();
     const all = withoutHidden(p.catalog, groups, kept);
-    const list: CatItem[] = categoryList(all, favs.length, p.recents.length, p.interests ?? [], kept, { groups, archived: archive.length }, loadSettings()).map((g) => ({
+    const list: CatItem[] = categoryList(all, favs.length, p.recents.length, p.interests ?? [], kept, { groups, archived: archive.length }, saved).map((g) => ({
       key: g.key, label: g.label || "—", count: g.count,
       channels: g.key === "~fav" ? favs : g.key === "~recent" ? p.recents : g.key === "~archive" ? archive : g.key === "~all" ? all
         : orderChannels(byName.get(g.key) ?? [], order[g.key]),
@@ -225,7 +227,7 @@ export function PlayerPanel(p: {
   const menu = menuOpen ? MENU_W : 0;
   const cols = !!p.columns && !history;
   // The categories narrow the list; a large window (Settings › preview window) is the usual one meanwhile, as on the channels screen.
-  const chosen = phone() ? 0 : previewSizeOf(loadSettings());
+  const chosen = phone() ? 0 : previewSizeOf(saved);
   const size = catsOpen && !cols ? 0 : chosen;
   const full = dockRect(0, 0, cols, size);
   // The side menu pushes the screen right: the picture and what is under it give up its width, nothing leaves the edge.
@@ -291,7 +293,7 @@ export function PlayerPanel(p: {
   // channel puts it in the picture (the panel stays), OK on the channel in the picture closes the panel.
   // The same number as on the channels screen (the place in the whole playlist), or the place in this list when that is chosen.
   const numberOf = channelNumbers(p.catalog);
-  const perGroup = loadSettings().numberPerGroup === true;
+  const perGroup = saved.numberPerGroup === true;
   const follows = (p.recentPreview === true && (history || catKey === "~recent")) || (!history && p.preview && p.dwell === true);
   const dwell = useDwell(focused?.id ?? null, follows && listActive && !!focused && focused.id !== p.playing.id,
     CHANNEL_QUIET_MS, () => { if (focused) p.onPreview(focused, list); });
@@ -601,10 +603,10 @@ const PanelRow = memoRow(function PanelRow(p: {
   const plMark = ui.marks && p.showPlaylist ? markOf(ui.marks, p.channel.id) : null;
   const { data } = useContext(GuideContext);
   const c = p.channel, i = p.index;
-  const settled = useSettled(); // a skeleton under a held ▲ ▼ (see runGate)
-  const on = ui.program && settled ? data.nowNext(c.id, p.now) : { now: null, next: null, progress: 0 };
+  const settled = useSettled(); // under a held ▲ ▼ the words alone, the logo and the archive tag after (see runGate)
+  const on = ui.program ? data.nowNext(c.id, p.now) : { now: null, next: null, progress: 0 };
   return (
-    <button class={`st-row tp-row${ui.program && (on.now || on.next || !settled) ? " has-prog" : ""}${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`pc-${c.id}`} onFocus={p.onFocus} onClick={p.onClick}>
+    <button class={`st-row tp-row${ui.program && (on.now || on.next) ? " has-prog" : ""}${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`pc-${c.id}`} onFocus={p.onFocus} onClick={p.onClick}>
       {/* The number on the logo's top right corner, as on the channels screen (one look for both lists). */}
       {ui.logos ? <span class="tp-row-logo">{settled ? <ChannelLogo channel={c} /> : <span class="logo-tile wait" />}{ui.numbers && ui.onLogo !== false ? <span class="lrow-num">{p.number}</span> : null}</span> : null}
       <span class="tp-row-text">
@@ -614,7 +616,7 @@ const PanelRow = memoRow(function PanelRow(p: {
             <Marquee class="tp-row-prog" text={on.now.title} on={p.lit} />
             <span class="tp-row-bar"><i style={{ width: `${Math.round(on.progress * 100)}%` }} /></span>
           </>
-        ) : !settled ? (ui.program ? <><span class="tp-row-prog sk-line">{"\u00a0"}</span><span class="tp-row-bar" /></> : null) : ui.program ? (
+        ) : ui.program ? (
           // A gap in the guide: the next programme with its time, as the column beside already lists it (#3341).
           <span class="tp-row-prog">{on.next ? `${clock(on.next.start)} ${on.next.title}` : t("tbNoGuideShort")}</span>
         ) : null}
