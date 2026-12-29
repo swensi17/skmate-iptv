@@ -1919,6 +1919,7 @@ private fun NavigationPopupHost(settingsVm: SettingsViewModel, onDismiss: () -> 
     val navHideAfterMs by settingsVm.navHideAfterMs.collectAsStateWithLifecycle()
     val navMenuMode by settingsVm.navMenuMode.collectAsStateWithLifecycle()
     val navMenuHidden by settingsVm.navMenuHidden.collectAsStateWithLifecycle()
+    val filmsApart by settingsVm.filmsApart.collectAsStateWithLifecycle()
     tv.own.owntv.features.settings.NavigationSettingsPopup(
         style = navStyle,
         onStyle = settingsVm::setNavStyle,
@@ -1934,6 +1935,8 @@ private fun NavigationPopupHost(settingsVm: SettingsViewModel, onDismiss: () -> 
         onMenuMode = settingsVm::setNavMenuMode,
         hiddenSections = navMenuHidden,
         onSectionHidden = settingsVm::setNavSectionHidden,
+        isApart = filmsApart,
+        onApart = settingsVm::setFilmsApart,
         onDismiss = onDismiss,
     )
 }

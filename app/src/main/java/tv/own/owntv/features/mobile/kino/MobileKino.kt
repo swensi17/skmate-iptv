@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
+import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.kino.KinoItem
 import tv.own.owntv.core.kino.KinoPick
 import tv.own.owntv.features.kino.KinoAsk
@@ -65,36 +67,42 @@ internal fun MobileKino(playback: MobilePlayback, nav: MobileNav) {
     val vm: KinoViewModel = koinViewModel()
     val view by vm.view.collectAsStateWithLifecycle()
     LaunchedEffect(vm) { vm.load() }
+    DisposableEffect(vm) {
+        vm.hold(true)
+        onDispose { vm.hold(false) }
+    }
     val leave = { vm.choose(KinoPick.None) }
     BackHandler(enabled = view.pick.isInside && nav.top == null, onBack = leave)
     val setUp = { nav.open(MobileRoute.Playlists) }
+    val openShow = { show: SeriesEntity -> nav.open(MobileRoute.Series(show)) }
     val open = { film: KinoItem ->
-        // A film of a library has the page it always had.
-        if (film.own == null) {
-            nav.open(MobileRoute.KinoFilm(film))
-        } else {
-            vm.find(film, { nav.open(MobileRoute.Movie(it)) }) { nav.open(MobileRoute.Series(it)) }
+        // A film of a playlist has the page it always had.
+        val channel = film.channelId
+        when {
+            channel != null -> playback.channelById(channel)
+            film.own == null -> nav.open(MobileRoute.KinoFilm(film))
+            else -> vm.find(film, { nav.open(MobileRoute.Movie(it)) }, openShow)
         }
     }
     var asked by remember { mutableStateOf<KinoAsk?>(null) }
     Column(Modifier.fillMaxSize()) {
         view.inside?.let { MobileTopBar(it, onBack = leave) }
         Tools(vm, view, onAsk = { asked = it }) { if (view.pick.isInside) leave() else vm.choose(KinoPick.None) }
-        when (val show = view.show) {
+        when (view.show) {
             KinoShow.Loading -> MobileLoading()
             KinoShow.Offline -> Note(R.string.kino_offline, R.string.common_retry, vm::load)
             KinoShow.Empty -> Note(R.string.kino_empty, R.string.kino_set_up, setUp)
             is KinoShow.Ready -> {
                 val grid = view.grid
                 when {
-                    grid == null -> PhoneRows(vm, show.rows, open) { vm.goOn(it, playback::movie) }
+                    grid == null -> PhoneRows(vm, view.rows, open) { vm.goOn(it, playback::movie, openShow) }
                     grid.isEmpty() -> Note(R.string.kino_none)
                     else -> Films(vm, grid, open)
                 }
             }
         }
     }
-    asked?.let { ask -> AskSheet(vm, ask, view.pick, setUp) { asked = null } }
+    asked?.let { ask -> AskSheet(vm, ask, view, setUp) { asked = null } }
     // A phone has one decoder to give, and one voice.
     LaunchedEffect(vm.reel != null) { if (vm.reel != null && playback.mode != PlayerMode.NONE) playback.close() }
     KinoReelScreen(vm)
@@ -126,7 +134,7 @@ private fun Tools(vm: KinoViewModel, view: KinoView, onAsk: (KinoAsk) -> Unit, o
 private fun Chips(vm: KinoViewModel, view: KinoView, onAsk: (KinoAsk) -> Unit, onReset: () -> Unit, modifier: Modifier) {
     val lists by vm.lists.collectAsStateWithLifecycle()
     val focus = LocalFocusManager.current
-    val chips = kinoChips(view.pick, lists.orEmpty())
+    val chips = kinoChips(view, lists)
     MobileStrip(modifier, contentPadding = PaddingValues(horizontal = Edge), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items(chips.size, key = { chips[it].ask }) { i ->
             val chip = chips[i]
@@ -146,12 +154,12 @@ private fun Films(vm: KinoViewModel, films: List<KinoItem>, onOpen: (KinoItem) -
 }
 
 @Composable
-private fun AskSheet(vm: KinoViewModel, ask: KinoAsk, pick: KinoPick, onSetUp: () -> Unit, onDismiss: () -> Unit) {
+private fun AskSheet(vm: KinoViewModel, ask: KinoAsk, view: KinoView, onSetUp: () -> Unit, onDismiss: () -> Unit) {
     val lists by vm.lists.collectAsStateWithLifecycle()
     val off by vm.off.collectAsStateWithLifecycle()
     var values by remember(ask) { mutableStateOf<List<Any>?>(null) }
-    LaunchedEffect(ask) { values = vm.offered { kinoValues(ask, it) } }
-    val options = kinoOptions(ask, pick, values ?: return, lists.orEmpty(), off.orEmpty())
+    LaunchedEffect(ask) { values = vm.offered { kinoValues(ask, it, view.pick.from) } }
+    val options = kinoOptions(ask, view, values ?: return, lists, off.orEmpty())
     MobileListSheet(stringResource(ask.title), onDismiss) { close ->
         items(options.size) { i ->
             val option = options[i]

@@ -7,15 +7,33 @@ enum class KinoLook { POSTER, WIDE, TOP, BIG, STUDIO, TILE, FAN }
 /** The rows by what is in them, in the order they are made; the words for them are in the resources. */
 enum class KinoRowId {
     TOP, STUDIOS, HOLIDAY, NOW, LATEST, COMEDY, KIDS, KIDSETS, SETS, HOME, LOVE, CRIME, SHOWS, SAGAS, WAR, MAGIC, LANDS,
-    ADVENTURE, FANTASY, ABROAD, PEOPLE, SERIES, WORLD, PARTS, DRAMA, TOONS, FRESH, REST,
+    ADVENTURE, FANTASY, ABROAD, PEOPLE, SERIES, WORLD, PARTS, DRAMA, TOONS,
+
+    /** A category of the viewer's playlists. */
+    FILED, FRESH, REST,
+
+    /** What the viewer marked; it stands over the others and is not made with them. */
+    FAVOURITES,
 }
 
 sealed interface KinoRow {
     val id: KinoRowId
     val look: KinoLook
+
+    /** One of its own for every row of the page. */
+    val key: String get() = id.name
 }
 
-class KinoFilms(override val id: KinoRowId, override val look: KinoLook, val items: List<KinoItem>) : KinoRow
+class KinoFilms(
+    override val id: KinoRowId,
+    override val look: KinoLook,
+    val items: List<KinoItem>,
+    /** The category the row is named by. */
+    val folder: String? = null,
+) : KinoRow {
+    override val key: String get() = if (folder == null) id.name else "${id.name}|$folder"
+}
+
 class KinoTiles(override val id: KinoRowId, override val look: KinoLook, val tiles: List<KinoTile>) : KinoRow
 
 /** A studio by its mark, or a collection by a still or by the posters of its three best films ([fan]). */
@@ -42,9 +60,10 @@ private class KinoRowMaker(items: List<KinoItem>, private val hall: KinoHall, pr
         var heat = 0
         var best: KinoItem? = null
         val fan = ArrayList<String>()
+        val kids = ArrayList<String>()
     }
 
-    private val all = ordered(items, KinoOrder.KNOWN)
+    private val all = ordered(items.filter { !it.isAdult }, KinoOrder.KNOWN)
     private val used = HashSet<String>()
     private val rows = ArrayList<KinoRow>()
     private val count = counted()
@@ -69,7 +88,9 @@ private class KinoRowMaker(items: List<KinoItem>, private val hall: KinoHall, pr
                 if (magic) had.magic++
                 if (had.films <= HOTTEST) had.heat += item.heat
                 if (had.best == null && item.hasStill) had.best = item
-                if (had.fan.size < FAN * 4 && item.poster != null) had.fan += item.poster
+                val poster = item.poster ?: continue
+                if (had.fan.size < FAN * 4) had.fan += poster
+                if (forKids && had.kids.size < FAN * 4) had.kids += poster
             }
         }
         return out
@@ -77,7 +98,7 @@ private class KinoRowMaker(items: List<KinoItem>, private val hall: KinoHall, pr
 
     private fun films(id: String) = count[id]?.films ?: 0
 
-    private fun add(id: KinoRowId, look: KinoLook, list: List<KinoItem>, most: Int = MOST) {
+    private fun add(id: KinoRowId, look: KinoLook, list: List<KinoItem>, most: Int = MOST, folder: String? = null) {
         val own = LinkedHashMap<String, KinoItem>()
         val onStill = look == KinoLook.WIDE || look == KinoLook.BIG
         for (item in list) {
@@ -87,7 +108,15 @@ private class KinoRowMaker(items: List<KinoItem>, private val hall: KinoHall, pr
         }
         if (own.size < LEAST) return
         used += own.keys
-        rows += KinoFilms(id, look, own.values.toList())
+        rows += KinoFilms(id, look, own.values.toList(), folder)
+    }
+
+    /** What no list of films knows stands as the provider filed it. */
+    private fun filed() {
+        val folders = LinkedHashMap<String, MutableList<KinoItem>>()
+        for (item in all) if (item.votes == 0 && item.folder != null) folders.getOrPut(item.folder) { ArrayList() } += item
+        folders.entries.sortedByDescending { it.value.size }.take(FOLDERS)
+            .forEach { (name, films) -> add(KinoRowId.FILED, KinoLook.POSTER, films, folder = name) }
     }
 
     private fun tiles(id: KinoRowId, look: KinoLook, list: List<KinoTile>, least: Int) {
@@ -95,8 +124,9 @@ private class KinoRowMaker(items: List<KinoItem>, private val hall: KinoHall, pr
     }
 
     /** Three posters of one collection: the film in front has not stood in front of another. */
-    private fun three(id: String): List<String> {
-        val own = count[id]?.fan.orEmpty()
+    private fun three(id: String, isForKids: Boolean): List<String> {
+        val had = count[id]
+        val own = had?.kids?.takeIf { isForKids && it.size >= FAN } ?: had?.fan.orEmpty()
         val first = own.firstOrNull { it !in front } ?: own.firstOrNull() ?: return own
         front += first
         return (listOf(first) + (own - first)).take(FAN)
@@ -109,7 +139,9 @@ private class KinoRowMaker(items: List<KinoItem>, private val hall: KinoHall, pr
             .take(most)
         if (own.size < 2) return
         stands += own.map { it.id }
-        val made = own.map { KinoTile(it.id, it.name, it.isStudio, null, three(it.id), films(it.id), count[it.id]?.shows ?: 0) }
+        val made = own.map {
+            KinoTile(it.id, it.name, it.isStudio, null, three(it.id, id == KinoRowId.KIDSETS), films(it.id), count[it.id]?.shows ?: 0)
+        }
         tiles(id, KinoLook.FAN, made, least = 2)
     }
 
@@ -175,6 +207,7 @@ private class KinoRowMaker(items: List<KinoItem>, private val hall: KinoHall, pr
         fans(KinoRowId.PARTS, looks("set"), 3, TILES)
         add(KinoRowId.DRAMA, KinoLook.POSTER, of("драма"))
         add(KinoRowId.TOONS, KinoLook.POSTER, all.filter { it.isToon })
+        filed()
         add(KinoRowId.FRESH, KinoLook.POSTER, newest.filter { it.year >= FRESH_FROM })
         add(KinoRowId.REST, KinoLook.POSTER, all.filter { it.votes == 0 })
         return rows
@@ -184,6 +217,7 @@ private class KinoRowMaker(items: List<KinoItem>, private val hall: KinoHall, pr
         const val LEAST = 6
         const val MOST = 20
         const val TILES = 40
+        const val FOLDERS = 12
         const val FAN = 3
         const val TEN = 10
         const val HOTTEST = 5

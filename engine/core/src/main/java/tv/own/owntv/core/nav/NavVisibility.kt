@@ -26,6 +26,8 @@ import tv.own.owntv.core.settings.SettingsRepository
  *   across the profile's sources, so a VOD-only playlist still hides Live in the merged view.
  *   Per-section Off flags drop a section even when cached rows for it remain.
  *
+ * In either mode Films and Series stand in the menu only without the hall or by the viewer's wish.
+ *
  * The counts come from the reactive `countAll` DAO flows, which Room re-emits on every write, so the
  * nav updates itself right after a sync with no probe call.
  */
@@ -42,11 +44,12 @@ class NavVisibility(
     /** What the nav shows right now, honouring the user's mode and hidden set. */
     fun visibleSections(): Flow<Set<MainSection>> = settings.navMenuMode
         .flatMapLatest { mode ->
-            combine(dynamicCaps(), settings.navMenuHidden) { contentBased, hidden ->
-                when (mode) {
+            combine(dynamicCaps(), settings.navMenuHidden, settings.filmsApart) { contentBased, hidden, isApart ->
+                val shown = when (mode) {
                     SettingsRepository.NavMenuMode.STATIC -> MainSection.staticVisible(hidden)
                     SettingsRepository.NavMenuMode.DYNAMIC -> contentBased - MainSection.named(hidden)
                 }
+                MainSection.underHall(shown, isApart)
             }
         }
         .distinctUntilChanged()

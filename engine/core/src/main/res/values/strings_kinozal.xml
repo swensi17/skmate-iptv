@@ -18,6 +18,12 @@
     <string name="kino_years">Years</string>
     <!-- Filter button. -->
     <string name="kino_country">Country</string>
+    <!-- Filter button: the provider's categories. -->
+    <string name="kino_category">Category</string>
+    <!-- In the list of categories: no filter. -->
+    <string name="kino_every">All</string>
+    <!-- Switch in the settings of the menu: Films and Series as items of their own beside the library. -->
+    <string name="settings_nav_films_apart">Films and series apart</string>
     <!-- Filter button: which library the films are from. -->
     <string name="kino_from">Source</string>
     <!-- Heading of the list of orders. -->

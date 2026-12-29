@@ -1,5 +1,8 @@
 package tv.own.owntv.core.kino
 
+import tv.own.owntv.core.content.CinemaCard
+import tv.own.owntv.core.content.CinemaGenre
+import tv.own.owntv.core.content.CinemaKind
 import tv.own.owntv.core.picks.plainName
 import java.util.Calendar
 import kotlin.math.abs
@@ -48,11 +51,12 @@ class KnownTitles(films: List<KnownTitle>) {
     }
 }
 
-/** What the hall asks of a title of a library: enough for a card, for sixty thousand of them. */
+/** What the hall asks of a title of a playlist: enough for a card, for sixty thousand of them. */
 data class OwnTitle(
     val id: Long,
     val sourceId: Long,
     val categoryId: Long?,
+    val remoteId: String?,
     val name: String,
     val year: Int?,
     val parsedYear: Int?,
@@ -60,13 +64,29 @@ data class OwnTitle(
     val posterUrl: String?,
 )
 
-/** A film of a viewer's library as the hall shows it; its number in the library stays its own. */
-fun ownItem(it: OwnTitle, isSeries: Boolean, known: KnownTitles): KinoItem {
+private const val CINEMA = "cinema:"
+
+/** The genre of a cinema channel as a category of the hall; [cinemaOf] tells it back. */
+fun folderOf(genre: CinemaGenre): String = CINEMA + genre.name
+
+/** Null for a category of the provider's own. */
+fun cinemaOf(folder: String): CinemaGenre? = CinemaGenre.entries.firstOrNull { folder == folderOf(it) }
+
+internal fun ownKey(id: Long, isSeries: Boolean): String = "own:${if (isSeries) "s" else "m"}:$id"
+
+/** A film of a viewer's playlist as the hall shows it; its number there stays its own. */
+fun ownItem(
+    it: OwnTitle,
+    isSeries: Boolean,
+    known: KnownTitles,
+    folder: String? = null,
+    isAdult: Boolean = false,
+): KinoItem {
     val said = askedTitles(it.name, it.year?.takeIf { y -> y > 0 } ?: it.parsedYear)
     val year = said.year ?: 0
     val film = said.titles.firstNotNullOfOrNull { known.find(isSeries, it, year) }
     return KinoItem(
-        key = "own:${if (isSeries) "s" else "m"}:${it.id}",
+        key = ownKey(it.id, isSeries),
         isSeries = isSeries,
         name = film?.name ?: said.titles.first(),
         year = film?.year ?: year,
@@ -85,5 +105,35 @@ fun ownItem(it: OwnTitle, isSeries: Boolean, known: KnownTitles): KinoItem {
         links = emptyList(),
         own = it.id,
         sourceId = it.sourceId,
+        folder = folder,
+        isAdult = isAdult,
+    )
+}
+
+/** What a cinema channel shows, as a film or a show of the hall: OK opens the channel. */
+fun cinemaItem(card: CinemaCard, known: KnownTitles): KinoItem {
+    val isSeries = card.kind == CinemaKind.SERIES
+    val film = known.find(isSeries, card.name, card.year ?: 0)
+    return KinoItem(
+        key = "$CINEMA${card.id}",
+        isSeries = isSeries,
+        name = card.name,
+        year = card.year ?: film?.year ?: 0,
+        genres = film?.genres.orEmpty(),
+        countries = film?.countries.orEmpty(),
+        minutes = null,
+        mark = film?.mark,
+        votes = film?.votes ?: 0,
+        heat = film?.heat ?: 0,
+        poster = card.posterUrl ?: film?.posterUrl,
+        stillPath = film?.still,
+        plot = "",
+        from = card.channel.sourceId.toString(),
+        studios = film?.studios.orEmpty(),
+        sets = film?.sets.orEmpty(),
+        links = emptyList(),
+        sourceId = card.channel.sourceId,
+        folder = folderOf(card.genre),
+        channelId = card.channel.id,
     )
 }

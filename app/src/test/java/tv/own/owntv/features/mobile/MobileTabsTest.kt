@@ -34,6 +34,10 @@ class MobileTabsTest {
         assertEquals(listOf(CHANNELS, MOVIES, SERIES, KINO, SETTINGS), BarRules.shown(all + MainSection.KINO, null))
         val chosen = listOf(CHANNELS, SETTINGS)
         assertEquals("a chosen bar stays", chosen, BarRules.shown(kino, chosen))
+        val films = listOf(CHANNELS, SERIES, MOVIES, SEARCH, SETTINGS)
+        val hall = listOf(CHANNELS, KINO, SEARCH, SETTINGS)
+        assertEquals("the hall in place of films", hall, BarRules.shown(kino, films))
+        assertEquals("films apart stay as chosen", films, BarRules.shown(all + MainSection.KINO, films))
     }
 
     @Test fun `a chosen bar keeps its order, without hidden sections and never without settings`() {

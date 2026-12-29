@@ -317,7 +317,9 @@ private fun CinemaGenreMenu(
 }
 
 @Composable
-private fun cinemaGenreName(g: CinemaGenre): String = stringResource(GENRE_NAMES.getValue(g))
+private fun cinemaGenreName(g: CinemaGenre): String = stringResource(g.title)
+
+internal val CinemaGenre.title: Int get() = GENRE_NAMES.getValue(this)
 
 /** The name of each genre, as the LG and Samsung app's. */
 private val GENRE_NAMES = mapOf(

@@ -291,7 +291,9 @@ class ShellViewModel(
                 // MORE is exempt for the same reason SETTINGS is: it is a pinned rail item, not a
                 // browse section, so it is never in `visible` and would otherwise be redirected away
                 // from the moment the user changed anything in Nav menu customization.
-                if (current in visible || current in NEVER_LEFT) {
+                // A film or a show opened from the hall, the search or Home has its page in a section behind the hall.
+                val shown = MainSection.shownFor(current, visible)
+                if (shown in visible || current in NEVER_LEFT) {
                     return@onEach
                 }
                 _selectedSection.value = MainSection.browseOrder.firstOrNull { it in visible } ?: MainSection.SETTINGS

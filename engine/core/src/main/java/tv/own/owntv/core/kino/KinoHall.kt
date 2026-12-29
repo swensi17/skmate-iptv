@@ -9,13 +9,13 @@ private const val MARKS = "https://nutrokstore.xyz/skmate/tv/logo/kn-"
 private const val CLIP = "yt:"
 private const val CARD_POSTER = "w342"
 
-/** The places the hall's own films come from; a viewer's library goes by its playlist's number. */
+/** The places the hall's own films come from; a viewer's playlist goes by its number. */
 const val KINO_STUDIOS = "studios"
 const val KINO_WORLD = "world"
 val KinoPlaces = listOf(KINO_STUDIOS, KINO_WORLD)
 
 /**
- * A film of the hall, ours or of a viewer's library. Genres and countries are named as the catalogue names them,
+ * A film of the hall, ours or of a viewer's playlist. Genres and countries are named as the catalogue names them,
  * in Russian and by code; [heat] is how much it is looked for now, 1000 and more for the films of this week.
  */
 class KinoItem(
@@ -41,6 +41,12 @@ class KinoItem(
     /** The row of a viewer's film in the library, and the playlist it is in. */
     val own: Long? = null,
     val sourceId: Long? = null,
+    /** The provider's category by its name, or a genre of cinema channels ([folderOf]). */
+    val folder: String? = null,
+    /** Of a category for adults: shown only when that category is asked for. */
+    val isAdult: Boolean = false,
+    /** The channel that shows it: a playlist without films has cinema channels instead. */
+    val channelId: Long? = null,
 ) {
     /** What is loved: the mark weighs as much as those who gave it. */
     val worth: Double = (mark ?: 0.0) * ln(2.0 + votes)

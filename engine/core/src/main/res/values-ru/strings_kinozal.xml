@@ -9,6 +9,9 @@
     <string name="kino_genre">Жанр</string>
     <string name="kino_years">Годы</string>
     <string name="kino_country">Страна</string>
+    <string name="kino_category">Категория</string>
+    <string name="kino_every">Все</string>
+    <string name="settings_nav_films_apart">Фильмы и сериалы отдельно</string>
     <string name="kino_from">Источник</string>
     <string name="kino_order">Порядок</string>
     <string name="kino_order_known">Популярные</string>

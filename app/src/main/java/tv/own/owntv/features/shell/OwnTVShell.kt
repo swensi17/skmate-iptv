@@ -1041,7 +1041,8 @@ fun OwnTVShell(
         }
         Unit
     }
-    val openShortcutSection: (MainSection) -> Unit = { section ->
+    val openShortcutSection: (MainSection) -> Unit = { asked ->
+        val section = MainSection.shownFor(asked, visibleSections)
         if (playerMode == PlayerMode.FULLSCREEN) {
             val live = zapSource == MainSection.LIVE_TV
             // A film docked for another section plays on in its corner there; closed, Back opens it again.
@@ -1548,7 +1549,7 @@ fun OwnTVShell(
                 state = railState,
                 size = railSize,
                 length = navLength,
-                selected = selectedSection,
+                selected = MainSection.shownFor(selectedSection, visibleSections),
                 visibleSections = visibleSections,
                 onSelect = onSelect,
                 count = { section -> railCounts[section]?.takeIf { it > 0 } },
@@ -1868,7 +1869,7 @@ fun OwnTVShell(
                             onPlayEpisode = { seriesId, epId, pos -> playEpisodeById(seriesId, epId, pos) },
                             onOpenMovie = { movie -> restoreFocus = false; movieVm.revealMovie(movie); onSelectSection(MainSection.MOVIES) },
                             onOpenSeries = { series -> seriesVm.openSeries(series); restoreFocus = true; onSelectSection(MainSection.SERIES) },
-                            onOpenSection = { onSelectSection(it) },
+                            onOpenSection = { onSelectSection(MainSection.shownFor(it, visibleSections)) },
                             onChildFocused = { focusedLayer = ShellLayer.CONTENT },
                             modifier = Modifier.fillMaxSize(),
                         )
@@ -2021,6 +2022,7 @@ fun OwnTVShell(
                                 searchReturn = MainSection.SERIES
                                 onSelectSection(MainSection.SERIES)
                             },
+                            onChannel = { id -> playChannelById(id) },
                             onSetUp = {
                                 settingsStart = tv.own.owntv.features.shell.components.SettingsStart.sources()
                                 onSelectSection(MainSection.SETTINGS)

@@ -88,24 +88,24 @@ internal fun LazyListScope.kinoRows(going: List<KinoGoing>, rows: List<KinoRow>,
     if (going.isNotEmpty()) {
         item(key = GOING, contentType = KinoLook.WIDE) {
             kinoStrip(GOING, stringResource(R.string.search_continue), going, keys.place, edges, { it.item.key }) { left, card ->
-                KinoCard(left.item, KinoLook.WIDE, card, progress = left.share) { keys.onGoing(left) }
+                KinoCard(left.item, KinoLook.WIDE, card, progress = left.share.takeIf { it > 0 }) { keys.onGoing(left) }
             }
         }
     }
     rows.forEachIndexed { at, row ->
-        item(key = row.id.name, contentType = row.look) {
-            val name = stringResource(row.id.title)
+        item(key = row.key, contentType = row.look) {
+            val name = row.named()
             val isFirst = at == 0 && going.isEmpty()
             when (row) {
-                is KinoFilms -> kinoStrip(row.id.name, name, row.items, keys.place, edges, { it.key }, isFirst) { film, card ->
+                is KinoFilms -> kinoStrip(row.key, name, row.items, keys.place, edges, { it.key }, isFirst) { film, card ->
                     if (row.look == KinoLook.TOP) {
                         TopCard(row.items.indexOf(film) + 1, film, card) { keys.onFilm(film) }
                     } else {
                         KinoCard(film, row.look, card) { keys.onFilm(film) }
                     }
                 }
-                is KinoTiles -> kinoStrip(row.id.name, name, row.tiles, keys.place, edges, { it.id }, isFirst) { tile, card ->
-                    TileCard(tile, row.look, card) { keys.onTile(tile, "${row.id.name}|${tile.id}") }
+                is KinoTiles -> kinoStrip(row.key, name, row.tiles, keys.place, edges, { it.id }, isFirst) { tile, card ->
+                    TileCard(tile, row.look, card) { keys.onTile(tile, "${row.key}|${tile.id}") }
                 }
             }
         }

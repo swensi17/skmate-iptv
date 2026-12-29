@@ -54,7 +54,7 @@ internal object BarRules {
 
     /** With nothing to show yet the channels stay: their page is the one that offers to add a playlist. */
     fun possible(visible: Set<MainSection>): List<MobileTab> {
-        val none = visible.none { it == MainSection.LIVE_TV || it == MainSection.MOVIES || it == MainSection.SERIES }
+        val none = visible.none { it == MainSection.LIVE_TV || it == MainSection.KINO || it in MainSection.filmSections }
         return MobileTab.entries.filter {
             when (it.section) {
                 MainSection.LIVE_TV -> none || it.section in visible
@@ -72,9 +72,16 @@ internal object BarRules {
             MobileTab.KINO in possible -> if (hasFilms) UsualWithAll else UsualWithKino
             else -> if (hasFilms) UsualWithFilms else Usual
         }
-        val list = wanted.filter { it in possible }
+        val list = withHall(wanted, possible).filter { it in possible }
         val full = if (MobileTab.SETTINGS in list) list else list + MobileTab.SETTINGS
         return if (full.size > 1) full else listOf(possible.first()) + full
+    }
+
+    /** Films or Series the bar no longer has: the hall that has them stands in the place of the first. */
+    private fun withHall(wanted: List<MobileTab>, possible: List<MobileTab>): List<MobileTab> {
+        if (MobileTab.KINO in wanted || MobileTab.KINO !in possible || possible.any { it in Films }) return wanted
+        val at = wanted.indexOfFirst { it in Films }
+        return if (at < 0) wanted else wanted.toMutableList().apply { set(at, MobileTab.KINO) }
     }
 
     fun canTurn(shown: List<MobileTab>, tab: MobileTab): Boolean =

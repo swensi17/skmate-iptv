@@ -633,6 +633,9 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         // Chosen flip-card icon colour (AppIcon.name). What the launcher shows is AppIconSwitcher.applied.
         val APP_ICON = stringPreferencesKey("app_icon")
         val NAV_MENU_HIDDEN = stringSetPreferencesKey("nav_menu_hidden")
+
+        // Films and Series as two more items of the menu beside the film hall.
+        val NAV_FILMS_APART = booleanPreferencesKey("nav_films_apart")
         // Stage navigation (TV): where the rail sits (NavStyle.name), what it shows (NavSize.name), its
         // length (NavLength.name), and how long the floating rail waits before hiding.
         val NAV_STYLE = stringPreferencesKey("nav_style")
@@ -1290,6 +1293,13 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         context.dataStore.edit { prefs ->
             if (hidden.isEmpty()) prefs.remove(Keys.NAV_MENU_HIDDEN) else prefs[Keys.NAV_MENU_HIDDEN] = hidden
         }
+    }
+
+    /** Films and Series stand in the menu beside the hall that has all that is in them. */
+    val filmsApart: Flow<Boolean> = prefsFlow { it[Keys.NAV_FILMS_APART] ?: false }
+
+    suspend fun setFilmsApart(isApart: Boolean) {
+        context.dataStore.edit { it[Keys.NAV_FILMS_APART] = isApart }
     }
 
     /**
@@ -3638,7 +3648,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             // How long the channel info stays up; the reader accepts only its own choices.
             Keys.INFO_HIDE_SECS)
         val bools = listOf(
-            Keys.GUIDE_SHOW_EMPTY, Keys.GUIDE_PREVIEW, Keys.ADULT_LOCK,
+            Keys.GUIDE_SHOW_EMPTY, Keys.GUIDE_PREVIEW, Keys.ADULT_LOCK, Keys.NAV_FILMS_APART,
             Keys.LIVE_PREVIEW, Keys.LIVE_PREVIEW_AUDIO, Keys.LIVE_PREVIEW_AUDIO_SET, Keys.PROGRAMME_POSTERS, Keys.FILM_PICKS, Keys.FILM_TRAILER, Keys.SEEK_POSTER, Keys.CAT_ALL, Keys.CAT_RECENT, Keys.CAT_ARCHIVE, Keys.HERO_PREVIEW, Keys.PREFER_SDR, Keys.AUTO_FRAME_RATE, Keys.AFR_MATCH_RESOLUTION, Keys.AUTO_FRAME_RATE_PROMPTED, Keys.PLAYER_CLOCK, Keys.PLAYER_RECENTS, Keys.PLAYER_CORNER_CLOCK, Keys.PLAYER_GLASS_PANEL, Keys.CHANNEL_SPINNER, Keys.PLAYER_ABOUT, Keys.PLAYER_STREAM_FACTS, Keys.PLAYER_PROGRAMME_FIRST, Keys.PLAYER_PANEL_COLUMNS, Keys.PLAYER_PANEL_DWELL, Keys.FESTIVE, Keys.ANDROID_TV_HOME, Keys.HW_DECODING, Keys.SOFTWARE_DECODE_ABOVE_1080P,
             Keys.VOD_PREFER_EXO, Keys.MEASURED_STREAM_STATS, Keys.DETAILED_DIAGNOSTICS, Keys.DIRECT_TUNE, Keys.CYCLIC_SCROLL, Keys.BACK_TO_CHANNEL, Keys.LIVE_LEFT_RIGHT_REWINDS, Keys.EXTERNAL_PLAYER,
             Keys.EXTERNAL_PLAYER_LIVE, Keys.EXTERNAL_PLAYER_MOVIES, Keys.EXTERNAL_PLAYER_SERIES, Keys.UPDATE_CHECK_ON_START, Keys.CLOSE_ON_SLEEP, Keys.SURROUND_SOUND, Keys.AUTO_PLAY_NEXT, Keys.PROXY_ENABLED,

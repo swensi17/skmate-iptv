@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tv.own.owntv.core.content.CinemaGenre
 import tv.own.owntv.core.database.entity.PlaybackProgressEntity
 import tv.own.owntv.core.model.MediaType
 import java.util.Calendar
@@ -109,7 +110,7 @@ class KinoTest {
         fun dune(year: Int, mark: Double, poster: String, studios: List<String>) =
             KnownTitle(false, "Дюна", "Dune", year, listOf("фантастика"), listOf("US"), mark, 3000, poster, null, studios, emptyList())
         val known = KnownTitles(listOf(dune(2021, 7.8, "/d.jpg", listOf("warner")), dune(1984, 6.2, "/o.jpg", emptyList())))
-        fun own(name: String) = ownItem(OwnTitle(7, 3, null, name, null, null, null, null), false, known)
+        fun own(name: String) = ownItem(OwnTitle(7, 3, null, null, name, null, null, null, null), false, known)
         val film = own("Дюна (2021) 4K")
         assertEquals("Дюна", film.name)
         assertEquals(2021, film.year)
@@ -162,6 +163,29 @@ class KinoTest {
         assertEquals(setOf("pixar", "s-1"), rows[KinoRowId.KIDSETS]?.tiles?.map { it.id }?.toSet())
         assertEquals(List(2) { Triple(4, 4, 3) }, rows[KinoRowId.SHOWS]?.tiles?.map { Triple(it.count, it.shows, it.fan.size) })
         assertNull(rows[KinoRowId.PARTS])
+    }
+
+    @Test
+    fun `the open playlist's films stand by their category, those for adults only when asked for`() {
+        fun own(id: Long, name: String, folder: String, isSeries: Boolean = false) = ownItem(
+            OwnTitle(id, 3, null, null, name, null, null, null, null), isSeries, KnownTitles.None, folder, isAdult = folder == "XXX",
+        )
+        val all = (1L..7L).map { own(it, "Фильм $it (2020)", "Кино UZ") } + own(8, "Шоу", "Сериалы UZ", isSeries = true) + own(9, "Ночь", "XXX")
+        assertEquals(listOf("Кино UZ"), kinoRows(all, KinoHall.None).map { (it as KinoFilms).folder })
+        assertEquals(8, picked(all, KinoPick(from = "3")).size)
+        assertEquals(emptyList<String>(), keys(picked(all, KinoPick.None, "ночь")))
+        assertEquals(listOf("own:s:8"), keys(picked(all, KinoPick(folder = "Сериалы UZ"))))
+        assertEquals(listOf("own:m:9"), keys(picked(all, KinoPick(folder = "XXX"))))
+        assertEquals(listOf("own:m:2"), keys(picked(all, KinoPick(folder = KINO_FAVOURITES)) { it.own == 2L }))
+        assertTrue(KinoPick(folder = "XXX").isPicked)
+        val going = goingOn(all, listOf(place(2, 0.5f, 1), place(9, 0.5f, 3)), listOf(KinoShowPlace(8, 0f, 2)))
+        assertEquals(listOf("own:s:8", "own:m:2"), going.map { it.item.key })
+    }
+
+    @Test
+    fun `a cinema channel's genre is a category told back`() {
+        for (genre in CinemaGenre.entries) assertEquals(genre, cinemaOf(folderOf(genre)))
+        assertNull(cinemaOf("HORROR"))
     }
 
     private fun place(id: Long, share: Float, at: Long) = PlaybackProgressEntity(

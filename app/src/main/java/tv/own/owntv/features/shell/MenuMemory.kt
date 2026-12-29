@@ -13,13 +13,14 @@ internal object MenuMemory {
 
     private var prefs: android.content.SharedPreferences? = null
 
-    var last: Set<MainSection> = MainSection.allBrowse
+    var last: Set<MainSection> = MainSection.underHall(MainSection.allBrowse, isApart = false)
         private set
 
     fun init(context: Context) {
         val p = context.getSharedPreferences(FILE, Context.MODE_PRIVATE).also { prefs = it }
         val kept = p.getStringSet(KEY, null)?.let(MainSection::named) ?: MainSection.allBrowse
-        last = if (p.getBoolean(KNOWS_KINO, false)) kept else kept + MainSection.KINO
+        val isNew = !p.getBoolean(KNOWS_KINO, false)
+        last = if (isNew) MainSection.underHall(kept + MainSection.KINO, isApart = false) else kept
     }
 
     fun remember(shown: Set<MainSection>) {

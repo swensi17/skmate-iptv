@@ -47,8 +47,8 @@ import tv.own.owntv.features.kino.KinoViewModel
 import tv.own.owntv.features.kino.kinoFanArt
 import tv.own.owntv.features.kino.kinoStillArt
 import tv.own.owntv.features.kino.kinoStudioArt
+import tv.own.owntv.features.kino.named
 import tv.own.owntv.features.kino.said
-import tv.own.owntv.features.kino.title
 import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileStrip
 import tv.own.owntv.features.mobile.kit.MobileType
@@ -76,12 +76,12 @@ internal fun PhoneRows(vm: KinoViewModel, rows: List<KinoRow>, onFilm: (KinoItem
         if (going.isNotEmpty()) {
             item(key = GOING, contentType = KinoLook.WIDE) {
                 Strip(GOING, stringResource(R.string.search_continue), place) {
-                    items(going, key = { it.item.key }) { WideCard(it.item, it.share) { onGoing(it) } }
+                    items(going, key = { it.item.key }) { WideCard(it.item, it.share.takeIf { share -> share > 0 }) { onGoing(it) } }
                 }
             }
         }
-        items(rows, key = { it.id.name }, contentType = { it.look }) { row ->
-            Strip(row.id.name, stringResource(row.id.title), place) {
+        items(rows, key = { it.key }, contentType = { it.look }) { row ->
+            Strip(row.key, row.named(), place) {
                 when (row) {
                     is KinoFilms -> items(row.items, key = { it.key }) { film ->
                         FilmCard(film, row.look, row.items.indexOf(film) + 1) { onFilm(film) }

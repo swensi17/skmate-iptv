@@ -232,9 +232,9 @@ interface SeriesDao {
     )
     suspend fun pickSources(sourceIds: List<Long>, after: Long, limit: Int): List<PickSource>
 
-    /** What the film hall shows of a library, in pieces as [pickSources]. */
+    /** What the film hall shows of a playlist, in pieces as [pickSources]. */
     @Query(
-        "SELECT id, sourceId, categoryId, name, year, parsedYear, rating, posterUrl FROM series " +
+        "SELECT id, sourceId, categoryId, remoteId, name, year, parsedYear, rating, posterUrl FROM series " +
             "WHERE id > :after AND +sourceId IN (:sourceIds) ORDER BY id LIMIT :limit",
     )
     suspend fun ownTitles(sourceIds: List<Long>, after: Long, limit: Int): List<OwnTitle>

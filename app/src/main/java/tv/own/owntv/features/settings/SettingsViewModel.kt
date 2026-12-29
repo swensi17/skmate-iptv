@@ -1075,6 +1075,11 @@ class SettingsViewModel(
     val navMenuHidden: StateFlow<Set<tv.own.owntv.core.nav.MainSection>> = settings.navMenuHidden
         .map { raw -> raw.mapNotNull { name -> runCatching { tv.own.owntv.core.nav.MainSection.valueOf(name) }.getOrNull() }.toSet() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+    val filmsApart: StateFlow<Boolean> = settings.filmsApart
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+    fun setFilmsApart(isApart: Boolean) {
+        viewModelScope.launch { settings.setFilmsApart(isApart) }
+    }
     fun setNavSectionHidden(section: tv.own.owntv.core.nav.MainSection, hidden: Boolean) {
         viewModelScope.launch {
             val current = navMenuHidden.first()

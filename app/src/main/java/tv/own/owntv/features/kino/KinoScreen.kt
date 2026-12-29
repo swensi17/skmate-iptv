@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -42,6 +44,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -56,6 +60,7 @@ import tv.own.owntv.core.kino.KinoGoing
 import tv.own.owntv.core.kino.KinoItem
 import tv.own.owntv.core.kino.KinoLook
 import tv.own.owntv.core.kino.KinoPick
+import tv.own.owntv.core.kino.KinoRow
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.shell.TvBoxNav
 import tv.own.owntv.features.shell.components.VOD_TOOL_H
@@ -72,7 +77,7 @@ import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.stage.ListGrid
 import tv.own.owntv.ui.stage.StageButton
-import tv.own.owntv.ui.stage.StageMenu
+import tv.own.owntv.ui.stage.StageLazyMenu
 import tv.own.owntv.ui.stage.StageMenuHeader
 import tv.own.owntv.ui.stage.StageMenuItem
 import tv.own.owntv.ui.stage.StageSearchField
@@ -86,13 +91,15 @@ import tv.own.owntv.ui.theme.stageText
 
 /**
  * The film hall on the TV: rows of films, studios and collections, or with a filter or a search one grid. The same
- * page as the LG and Samsung app's. [onPlay] takes a film the app's own player plays, [onShow] a show of a library.
+ * page as the LG and Samsung app's. [onPlay] takes a film the app's own player plays, [onShow] a show of a playlist,
+ * [onChannel] a cinema channel.
  */
 @Composable
 internal fun KinoScreen(
     movies: MovieViewModel,
     onPlay: (MovieEntity, Long) -> Unit,
     onShow: (SeriesEntity) -> Unit,
+    onChannel: (Long) -> Unit,
     onSetUp: () -> Unit,
     onChildFocused: () -> Unit,
     isUnderPlayer: Boolean,
@@ -106,6 +113,10 @@ internal fun KinoScreen(
     val place = vm.place
     val scope = rememberCoroutineScope()
     LaunchedEffect(vm) { vm.load() }
+    DisposableEffect(vm) {
+        vm.hold(true)
+        onDispose { vm.hold(false) }
+    }
     val isReady = view.show != KinoShow.Loading
     DisposableEffect(isReady) {
         onEntryHook { isReady && scope.launch { place.land() }.let { true } }
@@ -143,11 +154,11 @@ internal fun KinoScreen(
             KinoTools(vm, view, edges, onAsk = { asked = it }) {
                 if (view.pick.isInside) leave() else vm.choose(KinoPick.None)
             }
-            KinoBody(vm, view, edges, onSetUp, onGoing = { vm.goOn(it, onPlay) }) { vm.open(it, onShow) }
+            KinoBody(vm, view, edges, onSetUp, onGoing = { vm.goOn(it, onPlay, onShow) }) { vm.open(it, onShow, onChannel) }
         }
     }
     asked?.let { ask ->
-        KinoMenu(vm, ask, view.pick, onSetUp = { asked = null; onSetUp() }) { asked = null }
+        KinoMenu(vm, ask, view, onSetUp = { asked = null; onSetUp() }) { asked = null }
     }
     if (!isUnderPlayer) {
         KinoPages(vm, movies, onPlay, onShow)
@@ -172,16 +183,17 @@ private fun KinoTools(vm: KinoViewModel, view: KinoView, edges: KinoEdges, onAsk
             )
             Row(
                 Modifier.widthIn(max = most).horizontalScroll(rememberScrollState()).focusGroup(),
-                horizontalArrangement = Arrangement.spacedBy(12.mpx),
+                horizontalArrangement = Arrangement.spacedBy(CHIPS_GAP.mpx),
             ) {
-                kinoChips(view.pick, lists.orEmpty()).forEachIndexed { i, chip ->
+                kinoChips(view, lists).forEachIndexed { i, chip ->
                     key(chip.ask) {
                         ChipTool(chip.text, chip.isOn, if (i == 0) Modifier.focusRequester(from) else Modifier) { onAsk(chip.ask) }
                     }
                 }
                 if (view.pick.isPicked) {
+                    val word = stringResource(R.string.kino_reset)
                     StageTool(
-                        stringResource(R.string.kino_reset), {
+                        null, {
                             onReset()
                             // The button goes away from under the cursor.
                             if (!view.pick.isInside) scope.launch {
@@ -190,6 +202,7 @@ private fun KinoTools(vm: KinoViewModel, view: KinoView, edges: KinoEdges, onAsk
                             }
                         },
                         icon = OwnTVIcon.CLOSE, boxed = true, height = VOD_TOOL_H.mpx, textSize = VOD_TOOL_TEXT,
+                        modifier = Modifier.semantics { contentDescription = word },
                     )
                 }
             }
@@ -207,13 +220,16 @@ private fun ChipTool(text: String, isOn: Boolean, modifier: Modifier, onClick: (
         LocalStagePalette provides if (isDark) { if (palette.isLight) StagePalette.Dark else StagePalette.Light } else palette,
     ) {
         StageTool(
-            text = null, value = text, onClick = onClick, trailingIcon = OwnTVIcon.CHEVRON_DOWN, boxed = !isOn,
+            text = null, value = short(text), onClick = onClick, trailingIcon = OwnTVIcon.CHEVRON_DOWN, boxed = !isOn,
             height = VOD_TOOL_H.mpx, textSize = VOD_TOOL_TEXT,
             modifier = modifier.onFocusChanged { isHeld = it.hasFocus }
                 .then(if (isDark) Modifier.background(palette.text, RoundedCornerShape(CHIP_ROUND.mpx)) else Modifier),
         )
     }
 }
+
+/** A provider's category may be a whole sentence. */
+private fun short(text: String): String = if (text.length > CHIP_LONG) text.take(CHIP_LONG - 1).trimEnd() + Typography.ellipsis else text
 
 @Composable
 private fun KinoBody(
@@ -229,7 +245,7 @@ private fun KinoBody(
         KinoShow.Offline -> KinoNote(vm.place, R.string.kino_offline, R.string.common_retry, vm::load)
         KinoShow.Empty -> KinoNote(vm.place, R.string.kino_empty, R.string.kino_set_up, onSetUp)
         is KinoShow.Ready -> when {
-            view.grid == null -> KinoHallRows(vm, show, edges, onGoing, onFilm)
+            view.grid == null -> KinoHallRows(vm, view.rows, edges, onGoing, onFilm)
             view.grid.isEmpty() -> KinoNote(vm.place, R.string.kino_none)
             else -> KinoGrid(vm.place, view.grid, edges, onFilm)
         }
@@ -251,7 +267,7 @@ private fun KinoNote(place: KinoPlace, @StringRes text: Int, @StringRes button: 
 @Composable
 private fun KinoHallRows(
     vm: KinoViewModel,
-    show: KinoShow.Ready,
+    rows: List<KinoRow>,
     edges: KinoEdges,
     onGoing: (KinoGoing) -> Unit,
     onFilm: (KinoItem) -> Unit,
@@ -277,7 +293,7 @@ private fun KinoHallRows(
             Modifier.fillMaxSize().pointed(pointer), place.list,
             contentPadding = PaddingValues(top = LIST_TOP.mpx, bottom = LIST_FOOT.mpx),
             verticalArrangement = Arrangement.spacedBy(ROWS_GAP.mpx), large = true,
-        ) { kinoRows(going, show.rows, keys, edges) }
+        ) { kinoRows(going, rows, keys, edges) }
     }
 }
 
@@ -300,23 +316,32 @@ private fun KinoGrid(place: KinoPlace, films: List<KinoItem>, edges: KinoEdges, 
 
 /** The list of a filter over the page. */
 @Composable
-private fun KinoMenu(vm: KinoViewModel, ask: KinoAsk, pick: KinoPick, onSetUp: () -> Unit, onClose: () -> Unit) {
+private fun KinoMenu(vm: KinoViewModel, ask: KinoAsk, view: KinoView, onSetUp: () -> Unit, onClose: () -> Unit) {
     val lists by vm.lists.collectAsStateWithLifecycle()
     val off by vm.off.collectAsStateWithLifecycle()
     var values by remember(ask) { mutableStateOf<List<Any>?>(null) }
-    LaunchedEffect(ask) { values = vm.offered { kinoValues(ask, it) } }
-    val options = kinoOptions(ask, pick, values ?: return, lists.orEmpty(), off.orEmpty())
+    LaunchedEffect(ask) { values = vm.offered { kinoValues(ask, it, view.pick.from) } }
+    val options = kinoOptions(ask, view, values ?: return, lists, off.orEmpty())
+    val chosen = options.indexOfFirst { it.isChosen }.coerceAtLeast(0)
+    // The heading is the list's first row; a few options stand above the chosen one.
+    val rows = rememberLazyListState((chosen + 1 - MENU_ABOVE).coerceAtLeast(0))
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    LaunchedEffect(Unit) {
+        // The row is laid out a frame or two after the menu opens, and takes no focus before that.
+        repeat(MENU_TRIES) {
+            withFrameNanos { }
+            if (runCatching { focus.requestFocus() }.getOrDefault(false)) return@LaunchedEffect
+        }
+    }
     OwnTVPopup(onDismissRequest = onClose, stageLayout = true) {
         BackHandler(onBack = onClose)
         Box(Modifier.fillMaxSize().overMiniPlayer().background(StageColors.Scrim), Alignment.Center) {
-            StageMenu(Modifier.width(MENU_WIDE.mpx).trapAllFocusExit().focusGroup()) {
-                StageMenuHeader(title = stringResource(ask.title), subtitle = null)
-                options.forEach { option ->
+            StageLazyMenu(rows, Modifier.width(MENU_WIDE.mpx).trapAllFocusExit().focusGroup()) {
+                item { StageMenuHeader(title = stringResource(ask.title), subtitle = null) }
+                itemsIndexed(options) { i, option ->
                     StageMenuItem(
                         option.text, checked = option.isChosen,
-                        modifier = if (option.isChosen) Modifier.focusRequester(focus) else Modifier,
+                        modifier = if (i == chosen) Modifier.focusRequester(focus) else Modifier,
                         onClick = {
                             if (option.pick == null) onSetUp() else vm.choose(option.pick)
                             onClose()
@@ -341,10 +366,14 @@ private const val TITLE_TOP = 52
 private const val TITLE_TOP_TV_BOX = 28
 private const val TOOLS_TOP = 122
 private const val TOOLS_OUT = 16
-private const val TOOLS_GAP = 40
-private const val SEARCH_LEAST = 260
+private const val TOOLS_GAP = 24
+private const val CHIPS_GAP = 10
+private const val CHIP_LONG = 22
+private const val SEARCH_LEAST = 200
 private const val CHIP_ROUND = 14
 private const val LIST_TOP = 24
 private const val LIST_FOOT = 60
 private const val ROWS_GAP = 40
 private const val MENU_WIDE = 560
+private const val MENU_ABOVE = 3
+private const val MENU_TRIES = 10

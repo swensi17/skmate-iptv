@@ -1,9 +1,12 @@
 package tv.own.owntv.core.kino
 
 enum class KinoOrder { KNOWN, NEW, OLD, BEST, AZ }
+/** The films marked as favourites, among the categories of [KinoPick.folder]. */
+const val KINO_FAVOURITES = "\u2665"
+
 enum class KinoType { ALL, MOVIES, SERIES, TOONS }
 
-/** What the filters are set to; [from] is one of [KinoPlaces] or the number of a library's playlist. */
+/** What the filters are set to; [from] is one of [KinoPlaces] or the number of a playlist, [folder] a category of one. */
 data class KinoPick(
     val type: KinoType = KinoType.ALL,
     val genre: String? = null,
@@ -12,6 +15,7 @@ data class KinoPick(
     val studio: String? = null,
     val set: String? = null,
     val from: String? = null,
+    val folder: String? = null,
     val order: KinoOrder = KinoOrder.KNOWN,
 ) {
     val isPicked: Boolean get() = this != None
@@ -19,13 +23,20 @@ data class KinoPick(
     /** Inside a studio or a collection, opened from its card. */
     val isInside: Boolean get() = studio != null || set != null
 
-    fun takes(it: KinoItem): Boolean = takesType(it) &&
+    fun takes(it: KinoItem, isMarked: Boolean = false): Boolean = takesFolder(it, isMarked) &&
+        takesType(it) &&
         (genre == null || genre in it.genres) &&
         (decade == null || decadeOf(it.year) == decade) &&
         (country == null || country in it.countries) &&
         (studio == null || studio in it.studios) &&
         (set == null || set in it.sets) &&
         (from == null || it.from == from)
+
+    private fun takesFolder(it: KinoItem, isMarked: Boolean): Boolean = when (folder) {
+        null -> !it.isAdult
+        KINO_FAVOURITES -> isMarked
+        else -> it.folder == folder
+    }
 
     private fun takesType(it: KinoItem): Boolean = when (type) {
         KinoType.ALL -> true
@@ -56,9 +67,15 @@ fun ordered(items: List<KinoItem>, order: KinoOrder): List<KinoItem> = when (ord
 }
 
 /** The films [pick] takes whose name has [query] in it. */
-fun picked(items: List<KinoItem>, pick: KinoPick, query: String = ""): List<KinoItem> {
+fun picked(
+    items: List<KinoItem>,
+    pick: KinoPick,
+    query: String = "",
+    isMarked: (KinoItem) -> Boolean = { false },
+): List<KinoItem> {
     val asked = foldName(query.trim())
-    return ordered(items.filter { pick.takes(it) && (asked.isEmpty() || asked in foldName(it.name)) }, pick.order)
+    val own = items.filter { pick.takes(it, isMarked(it)) && (asked.isEmpty() || asked in foldName(it.name)) }
+    return ordered(own, pick.order)
 }
 
 /** The values a filter offers, the most common first; a value of one or two films is no choice. */

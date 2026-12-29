@@ -61,6 +61,20 @@ enum class MainSection(@param:StringRes val labelRes: Int) {
         fun named(names: Set<String>): Set<MainSection> =
             names.mapNotNull { name -> runCatching { valueOf(name) }.getOrNull() }.toSet()
 
+        /** Films and Series: the hall has all that is in them. */
+        val filmSections: Set<MainSection> = setOf(MOVIES, SERIES)
+
+        /**
+         * The menu has one item for all films, the hall. The viewer may have Films and Series beside it ([isApart]), and
+         * with the hall hidden they stand by themselves.
+         */
+        fun underHall(visible: Set<MainSection>, isApart: Boolean): Set<MainSection> =
+            if (isApart || KINO !in visible) visible else visible - filmSections
+
+        /** Where the way to [section] leads: to the hall when the menu has it instead. */
+        fun shownFor(section: MainSection, visible: Set<MainSection>): MainSection =
+            if (section in filmSections && section !in visible && KINO in visible) KINO else section
+
         /**
          * DYNAMIC-mode rule: which browse items show, given the active playlist's content caps.
          * Home and Live always (on a television the channels are the first screen, the one Back leaves from);

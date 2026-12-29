@@ -57,6 +57,18 @@ class MainSectionTest {
     }
 
     @Test
+    fun `the hall stands for films and series, without it they stand by themselves`() {
+        val all = MainSection.allBrowse
+        val under = MainSection.underHall(all, isApart = false)
+        assertEquals(all - MainSection.MOVIES - MainSection.SERIES, under)
+        assertEquals(all, MainSection.underHall(all, isApart = true))
+        assertEquals(all - MainSection.KINO, MainSection.underHall(all - MainSection.KINO, isApart = false))
+        assertEquals(MainSection.KINO, MainSection.shownFor(MainSection.SERIES, under))
+        assertEquals(MainSection.SERIES, MainSection.shownFor(MainSection.SERIES, all))
+        assertEquals(MainSection.EPG, MainSection.shownFor(MainSection.EPG, under))
+    }
+
+    @Test
     fun `static mode hides sports only when the user hid it`() {
         // An existing user's hidden set never names SPORTS, so the update shows it.
         assertTrue(MainSection.SPORTS in MainSection.staticVisible(setOf("MOVIES", "DOWNLOADS", "GONE")))

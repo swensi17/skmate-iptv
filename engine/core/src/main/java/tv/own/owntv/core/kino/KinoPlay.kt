@@ -61,24 +61,29 @@ fun nextOf(item: KinoItem, places: Map<Long, PlaybackProgressEntity>): KinoNext 
     }
 }
 
-/** A film or a show being watched: of the hall ([item], [part]) or of a library, by its own item. */
+/** Where the viewer is in a show of a playlist; [share] is 0 when the next episode is to be begun. */
+class KinoShowPlace(val id: Long, val share: Float, val at: Long)
+
+/** A film or a show being watched: of the hall ([item], [part]) or of a playlist, by its own item. */
 class KinoGoing(val item: KinoItem, val part: Int, val share: Float, val at: Long)
 
 /** What of [films] was begun and is not over, the last watched first, a film once. */
-fun goingOn(films: List<KinoItem>, places: Collection<PlaybackProgressEntity>, most: Int = 20): List<KinoGoing> {
-    val begun = places.filter { it.positionMs > 0 && !it.isSeen }.sortedByDescending { it.updatedAt }
-    if (begun.isEmpty()) return emptyList()
-    val ours = HashMap<String, KinoItem>()
-    val own = HashMap<Long, KinoItem>()
-    for (film in films) if (film.own == null) ours[film.key] = film else if (!film.isSeries) own[film.own] = film
-    val out = LinkedHashMap<String, KinoGoing>()
+fun goingOn(
+    films: List<KinoItem>,
+    places: Collection<PlaybackProgressEntity>,
+    shows: List<KinoShowPlace> = emptyList(),
+    most: Int = 20,
+): List<KinoGoing> {
+    val begun = places.filter { it.positionMs > 0 && !it.isSeen }
+    if (begun.isEmpty() && shows.isEmpty()) return emptyList()
+    val byKey = HashMap<String, KinoItem>()
+    for (film in films) if (!film.isAdult) byKey[film.key] = film
+    val out = ArrayList<KinoGoing>()
     for (place in begun) {
-        val played = playedOf(place.itemId)
-        val item = (if (played != null) ours[played.first] else own[place.itemId]) ?: continue
-        val part = played?.second ?: 0
-        if (item.own == null && part !in item.links.indices) continue
-        out.getOrPut(item.key) { KinoGoing(item, part, place.share, place.updatedAt) }
-        if (out.size == most) break
+        val (key, part) = playedOf(place.itemId) ?: (ownKey(place.itemId, isSeries = false) to 0)
+        val item = byKey[key]?.takeIf { it.own != null || part in it.links.indices } ?: continue
+        out += KinoGoing(item, part, place.share, place.updatedAt)
     }
-    return out.values.toList()
+    for (show in shows) byKey[ownKey(show.id, isSeries = true)]?.let { out += KinoGoing(it, 0, show.share, show.at) }
+    return out.sortedByDescending { it.at }.distinctBy { it.item.key }.take(most)
 }
