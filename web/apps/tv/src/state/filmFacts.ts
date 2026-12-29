@@ -13,6 +13,7 @@ import { askTmdb, loadPicture, searchTmdb } from "./tmdbVia";
  */
 
 export interface FilmFacts {
+  id: number;
   type: ArtKind;
   title: string;
   tagline: string | null;
@@ -30,7 +31,7 @@ export interface FilmFacts {
   countries: Array<{ code: string; name: string }>;
   makers: string[];
   tags: string[];
-  cast: Array<{ name: string; photo: string | null }>;
+  cast: Array<{ id: number | null; name: string; photo: string | null }>;
   poster: string | null;
   backdrop: string | null;
   /** Its trailers on YouTube, the likeliest first; asked for only where one can play. */
@@ -90,6 +91,7 @@ export function parseFacts(type: ArtKind, body: unknown, lang: string): FilmFact
   const words = o.keywords as Json | undefined;
   const runs = Array.isArray(o.episode_run_time) ? (o.episode_run_time as unknown[]) : [];
   return {
+    id: Number(o.id),
     type,
     title: text(type === "movie" ? o.title : o.name) ?? "",
     tagline: text(typeof o.tagline === "string" ? o.tagline.replace(/^[\s"«“„]+|[\s"»”“]+$/g, "") : null),
@@ -105,7 +107,7 @@ export function parseFacts(type: ArtKind, body: unknown, lang: string): FilmFact
     countries: list(o.production_countries).map((c) => ({ code: text(c.iso_3166_1) ?? "", name: text(c.name) ?? "" })).filter((c) => c.name !== ""),
     makers: names(o.production_companies),
     tags: names(words?.keywords ?? words?.results),
-    cast: list((o.credits as Json | undefined)?.cast).slice(0, CAST).map((c) => ({ name: text(c.name) ?? "", photo: text(c.profile_path) })).filter((c) => c.name !== ""),
+    cast: list((o.credits as Json | undefined)?.cast).slice(0, CAST).map((c) => ({ id: above0(c.id), name: text(c.name) ?? "", photo: text(c.profile_path) })).filter((c) => c.name !== ""),
     poster: text(o.poster_path),
     backdrop: text(o.backdrop_path),
     ...(o.videos ? { trailers: trailersOf(o.videos as Json, lang) } : {}),
@@ -205,12 +207,14 @@ export const posterUrl = (path: string): string => `${IMAGE_BASE}/w500${path}`;
 const SETTLE_MS = 300;
 
 /** The facts of [item] and its still, each as soon as it is here. */
-export function useFilmFacts(item: Movie | Show, type: ArtKind, s: FactsSettings, compact: boolean): { facts: FilmFacts | null; still: string | null } {
+export function useFilmFacts(item: Movie | Show, type: ArtKind, s: FactsSettings, compact: boolean): { facts: FilmFacts | null; still: string | null; /** TMDB has answered, or is not to be asked. */ asked: boolean } {
   const k = keyOf(item, type, langFor(s));
+  const [asked, setAsked] = useState("");
   const [got, setGot] = useState<{ k: string; facts: FilmFacts | null; still: string | null }>({ k: "", facts: null, still: null });
   useEffect(() => {
     let live = true;
     const show = (facts: FilmFacts | null | undefined) => {
+      if (live) setAsked(k);
       if (!live || !facts) return;
       setGot({ k, facts, still: null });
       if (facts.backdrop) void loadPicture(stillUrl(facts.backdrop, compact)).then((from) => { if (live && from) setGot({ k, facts, still: from }); });
@@ -220,7 +224,8 @@ export function useFilmFacts(item: Movie | Show, type: ArtKind, s: FactsSettings
     const id = setTimeout(() => { void lookupFacts(item, type, s).then(show); }, SETTLE_MS);
     return () => { live = false; clearTimeout(id); };
   }, [k, compact, s.metadataOn, s.tmdbKey]);
-  return got.k === k ? got : { facts: s.metadataOn ? cache.get(k) ?? null : null, still: null };
+  const done = asked === k || !s.metadataOn;
+  return got.k === k ? { ...got, asked: done } : { asked: done, facts: s.metadataOn ? cache.get(k) ?? null : null, still: null };
 }
 
 /* ---------- The facts as words ---------- */

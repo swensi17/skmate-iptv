@@ -49,7 +49,7 @@ describe("the page's facts", () => {
   it("reads a film", () => {
     const f = parseFacts("movie", body, "ru-RU");
     expect(f).toMatchObject({ year: 2026, state: "released", minutes: 150, budget: 400000000, age: "13+", tagline: null, genres: ["Фантастика"], makers: ["Marvel Studios"], tags: ["hero"], poster: null });
-    expect(f?.cast).toEqual([{ name: "Актёр", photo: null }]);
+    expect(f?.cast).toEqual([{ id: null, name: "Актёр", photo: null }]);
   });
   it("reads a show, and what is missing stays out", () => {
     const f = parseFacts("tv", { id: 7, name: "Сериал", first_air_date: "", status: "Returning Series", episode_run_time: [], budget: 0, vote_average: 0, keywords: { results: [{ name: "x" }] }, content_ratings: { results: [{ iso_3166_1: "RU", rating: "18+" }] } }, "ru");

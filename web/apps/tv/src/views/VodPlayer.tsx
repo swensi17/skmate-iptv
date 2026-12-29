@@ -14,6 +14,7 @@ import {
 } from "./PlayerChrome";
 import { FilmHud, type FilmTile } from "./FilmHud";
 import { VodDetails } from "./VodDetails";
+import type { VodSource } from "../state/library";
 import { EpisodesDialog, SpeedDialog, speedText } from "./FilmWindows";
 import "./player.css";
 
@@ -53,6 +54,8 @@ interface Props {
   kind?: "movie" | "series";
   /** The episodes of the series and the way to another of them (the window of the Episodes button). */
   series?: { episodes: readonly Episode[]; current: string; places: () => (id: string) => { positionMs: number; durationMs: number } | undefined; play: (e: Episode) => void } | null;
+  /** The library: what is opened from the film's page leaves the player for that film's own. */
+  library?: { source: VodSource; onOpen: (item: Movie | Show, kind: "movie" | "series") => void } | undefined;
   favorite?: boolean;
   onFavorite?: () => void;
   onOpenSettings?: () => void;
@@ -185,12 +188,14 @@ export function VodPlayer(p: Props) {
   const waits = useRef(false);
   const places = useMemo(() => (dialog === "about" ? p.series?.places() : undefined), [dialog === "about"]); // read once, as the page opens
   const openAbout = () => {
-    waits.current = state === "playing" && !paused;
-    if (waits.current) togglePause();
+    waits.current = false;
     setDialog("about");
   };
-  const closeAbout = () => {
-    if (waits.current && pausedNow.current) togglePause();
+  // One that was still loading as the page opened starts under it: it is stopped then.
+  useEffect(() => { if (dialog === "about" && state === "playing" && !paused && !waits.current) { waits.current = true; togglePause(); } }, [dialog, state, paused]);
+  /** [go]: "Continue watching" on the page. It plays on even when the film was paused before the page was opened. */
+  const closeAbout = (go = false) => {
+    if ((go || waits.current) && pausedNow.current) togglePause();
     waits.current = false;
     closeDialog();
   };
@@ -324,10 +329,11 @@ export function VodPlayer(p: Props) {
       ) : null}
       {dialog === "speed" ? <SpeedDialog value={rate} onClose={closeDialog} onPick={(v) => { setRate(v); closeDialog(); }} /> : null}
       {dialog === "about" && p.item && p.kind ? (
-        <VodDetails item={p.item} kind={p.kind} settings={p.settings} watching={{ episode: p.series?.current ?? "" }} onClose={closeAbout}
+        <VodDetails item={p.item} kind={p.kind} settings={p.settings} watching={{ episode: p.series?.current ?? "", resume: () => closeAbout(true) }} onClose={() => closeAbout()}
+          library={p.library ? { source: p.library.source, onOpen: (item, kind) => { setVodSleep(null); report(); p.library?.onOpen(item, kind); } } : undefined}
           source={{ episodes: () => Promise.resolve([...(p.series?.episodes ?? [])]) }} progressOf={(id) => places?.(id)}
-          favorite={p.favorite ?? false} onFavorite={() => p.onFavorite?.()} onWatched={() => undefined} onPlayMovie={closeAbout}
-          onPlayEpisode={(_show, _all, e) => { if (e.id === p.series?.current) closeAbout(); else { report(); p.series?.play(e); } }} />
+          favorite={p.favorite ?? false} onFavorite={() => p.onFavorite?.()} onWatched={() => undefined} onPlayMovie={() => closeAbout(true)}
+          onPlayEpisode={(_show, _all, e) => { if (e.id === p.series?.current) closeAbout(true); else { report(); p.series?.play(e); } }} />
       ) : null}
       {dialog === "episodes" && p.series ? (
         <EpisodesDialog episodes={p.series.episodes} current={p.series.current} places={p.series.places} onClose={closeDialog}

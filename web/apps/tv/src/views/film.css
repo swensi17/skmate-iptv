@@ -93,7 +93,26 @@
 .film-person { flex: none; width: 176px; margin-right: 32px; text-align: center; }
 .film-face { display: flex; align-items: center; justify-content: center; width: 144px; height: 144px; margin: 0 auto; overflow: hidden; border-radius: 72px; background: var(--st-control-solid); color: var(--st-muted); font-size: 40px; font-weight: 800; }
 .film-face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+button.film-person { margin: 0 20px 0 -12px; padding: 12px 12px 14px; width: 200px; box-sizing: border-box; border: 0; border-radius: 18px; background: none; color: inherit; font: inherit; outline: none; cursor: pointer; }
+button.film-person + button.film-person { margin-left: 0; }
+button.film-person:focus, button.film-person.on { background: var(--st-marked); }
+button.film-person:focus .film-face { box-shadow: 0 0 0 4px var(--st-accent); }
 .film-person-name { display: block; margin-top: 14px; font-size: 22px; font-weight: 600; line-height: 1.3; color: var(--st-item); overflow-wrap: break-word; }
+/* --- Under the cast: an actor's films, the other parts, films like it --- */
+.film-none { margin: 20px 0 0; font-size: 26px; line-height: 1.4; color: var(--st-item); }
+.film-more { position: relative; margin-top: 40px; }
+.film-strip { position: relative; display: flex; margin: 14px -12px 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.film-strip::-webkit-scrollbar { display: none; }
+.film-card { flex: none; width: 212px; height: 366px; margin: 0; padding: 12px; box-sizing: border-box; overflow: hidden; border: 0; border-radius: 18px; background: none; color: var(--st-item); font: 600 22px/1.3 var(--st-font); text-align: left; outline: none; cursor: pointer; }
+.film-card .poster-img { display: block; width: 188px; height: 282px; border-radius: 12px; object-fit: cover; }
+.film-card .poster-img.badge { display: flex; align-items: center; justify-content: center; font-size: 52px; }
+.film-card-name { display: block; margin-top: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.film-card:focus { background: var(--st-focus-fill); color: #121212; }
+:root[data-theme="light"] .film-card:focus { background: var(--st-accent); color: var(--st-on-accent); }
+.film-more .vod-turn { top: 180px; }
+.film-more .vod-turn.left { left: -26px; }
+.film-more .vod-turn.right { right: -26px; }
+.film-more:hover .vod-turn { opacity: 1; }
 [dir="rtl"] .film { text-align: right; }
 [dir="rtl"] .film-art::after { transform: scaleX(-1); }
 [dir="rtl"] .film-poster { margin-right: 0; margin-left: 68px; }
@@ -160,6 +179,20 @@
 :root[data-layout="compact"] .film-person { width: 84px; margin-right: 12px; }
 :root[data-layout="compact"] .film-face { width: 72px; height: 72px; border-radius: 36px; font-size: 20px; }
 :root[data-layout="compact"] .film-person-name { margin-top: 8px; font-size: 13px; }
+:root[data-layout="compact"] button.film-person { width: 84px; margin: 0 12px 0 0; padding: 0; border-radius: 12px; touch-action: manipulation; }
+:root[data-layout="compact"] button.film-person:focus, :root[data-layout="compact"] button.film-person.on { background: none; }
+:root[data-layout="compact"] button.film-person:focus .film-face { box-shadow: none; }
+:root[data-layout="compact"]:not([data-input="touch"]) button.film-person:focus .film-face, :root[data-layout="compact"] button.film-person.on .film-face { box-shadow: 0 0 0 3px var(--st-accent); }
+:root[data-layout="compact"] button.film-person .film-face { margin-top: 4px; }
+:root[data-layout="compact"] .film-none { margin-top: 14px; font-size: 15px; }
+:root[data-layout="compact"] .film-more { margin-top: 24px; }
+:root[data-layout="compact"] .film-strip { margin: 8px calc(-1 * var(--pad-r)) 0 calc(-1 * var(--pad-x)); padding: 0 var(--pad-r) 0 var(--pad-x); touch-action: pan-x pan-y; }
+:root[data-layout="compact"] .film-card { width: 112px; height: 192px; margin-right: 10px; padding: 0; border-radius: 10px; font-size: 13px; touch-action: manipulation; }
+:root[data-layout="compact"] .film-card .poster-img { width: 112px; height: 168px; border-radius: 10px; }
+:root[data-layout="compact"] .film-card .poster-img.badge { font-size: 28px; }
+:root[data-layout="compact"] .film-card-name { margin-top: 6px; }
+:root[data-layout="compact"][data-input="touch"] .film-card:focus { background: none; color: var(--st-item); }
+:root[data-layout="compact"] .film-more .vod-turn { display: none; }
 /* On its side and on a tablet: the poster on the left of everything, as on a TV. */
 @media (min-width: 640px) {
   :root[data-layout="compact"] .film-art { height: 100%; }
