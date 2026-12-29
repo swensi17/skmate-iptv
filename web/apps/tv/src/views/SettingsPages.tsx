@@ -4,6 +4,8 @@ import { useState } from "preact/hooks";
 import { Presence, Stepper, Toggle } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { LANGUAGES } from "../i18n/languages";
+import { pcWords } from "../i18n/pcWords";
+import { desktop } from "../state/desktop";
 import type { Settings } from "../state/settings";
 import { FONTS, fontName } from "./SettingsRows";
 import { BigStepper, ChoiceList, InfoCard, SHeading, SIcon, SNote, SRow, tf, useSheet, useSheetBack, EditorLayer, type RowProps } from "./SettingsKit";
@@ -409,9 +411,11 @@ export function MetadataPage({ s, set }: P) {
         { id: "md-source", icon: "MOVIES", title: t("sa_settings_metadata_source"), line: t(s.metadataOn ? "sa_settings_metadata_provider_plus_tmdb" : "sa_settings_metadata_provider_only"), onOk: () => setOpen("source") },
         ...(s.metadataOn ? [
           { id: "md-language", icon: "LANGUAGE", title: t("sa_settings_metadata_language"), line: langName(s.tmdbLanguage), onOk: () => setOpen("language") } as Line,
+          ...(desktop() ? [{ id: "md-trailer", icon: "AUTOPLAY_NEXT", title: pcWords().trailer, end: <Toggle on={s.filmTrailer} />, onOk: () => set({ filmTrailer: !s.filmTrailer }) } as Line] : []),
           { h: "sa_settings_metadata_connection" } as Line,
           { id: "md-key", icon: "GEAR", title: t("sa_settings_metadata_remote_advanced"), line: t(s.tmdbKey ? "sa_settings_tier_key" : "sa_settings_shared"), onOk: () => setTyping(true) } as Line,
         ] : []),
+        ...(desktop() ? [{ id: "md-picks", icon: "MOVIES", title: pcWords().picks, end: <Toggle on={s.filmPicks} />, onOk: () => set({ filmPicks: !s.filmPicks }) } as Line] : []),
         { note: t("sa_settings_tmdb_attribution") },
       ]} />
       <Presence show={typing}>

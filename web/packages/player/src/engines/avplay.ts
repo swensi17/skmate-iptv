@@ -31,6 +31,8 @@ interface AvPlay {
   /** The Windows and Linux app alone (ui/bridge/player.js of the branch `desktop`): its player can be muted, takes any header and a place in fractions of a dot. */
   setMuted?(on: boolean): void;
   setSource?(source: Source): void;
+  setSpeed?(rate: number): void;
+  getSpeed?(): number;
   setStreamingProperty?(name: string, value: string): void;
   setBufferingParam?(option: string, unit: string, amount: number): void;
 }
@@ -277,6 +279,7 @@ export class AvPlayEngine implements PlayerEngine {
       own("videoHeight", { get: () => desktop()?.facts()?.height ?? 0 });
       own("readyState", { get: () => 4 });
     }
+    if (av.setSpeed) own("playbackRate", { get: () => av.getSpeed?.() ?? 1, set: (v: number) => av.setSpeed?.(v) });
     if (av.setMuted) { const say = () => { if (!this.stopped) av.setMuted?.(video.muted); }; video.addEventListener("volumechange", say); this.hush = () => video.removeEventListener("volumechange", say); }
     own("paused", { get: () => state() === "PAUSED" || held && gone() });
     own("pause", { value: () => { this.at = video.currentTime || this.at; held = true; try { av.pause?.(); } catch { /* not playing */ } video.dispatchEvent(new Event("pause")); } });
@@ -297,7 +300,7 @@ export class AvPlayEngine implements PlayerEngine {
     this.hush = undefined;
     const v = this.mirrored;
     if (!v) return;
-    for (const k of ["currentTime", "duration", "paused", "pause", "play", "videoWidth", "videoHeight", "readyState"]) { try { delete (v as unknown as Record<string, unknown>)[k]; } catch { /* kept */ } }
+    for (const k of ["currentTime", "duration", "paused", "pause", "play", "videoWidth", "videoHeight", "readyState", "playbackRate"]) { try { delete (v as unknown as Record<string, unknown>)[k]; } catch { /* kept */ } }
     this.mirrored = null;
   }
 

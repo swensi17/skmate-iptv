@@ -11,7 +11,7 @@ import { fitRows, keepRowsWhole } from "./wholeRows";
  */
 export const EDGE_BOXES = [
   ".hp-pane", ".home-cats-list", ".gs-lines", ".gs-days", ".home-move-list", ".ch-menu-list", ".gc-list", ".sp-grid", ".sr-list", ".sr-sched", ".sr-idle",
-  ".vod-main", ".vod-cats", ".vd-episodes", ".mv-groups", ".set-editor", ".hlp-text", ".src-main", ".st-sheet-body", ".st-panel-body", ".st-menu-list", ".st-popup",
+  ".vod:not(.whole) .vod-main", ".vod-cats", ".vd-episodes", ".mv-groups", ".set-editor", ".hlp-text", ".src-main", ".st-sheet-body", ".st-panel-body", ".st-menu-list", ".st-popup",
   ".drawer-scroll", ".pv-about-desc", ".terms-text", ".tp-under", ".sc-list", ".set-update-notes",
 ].join(",");
 

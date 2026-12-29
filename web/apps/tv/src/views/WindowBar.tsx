@@ -3,6 +3,7 @@ import { useEffect, useState } from "preact/hooks";
 import { t } from "../i18n";
 import { desktop, useFullScreen } from "../state/desktop";
 import { useWatched } from "../state/windowBar";
+import { PIN } from "./pinMark";
 import "./windowBar.css";
 
 /** The height of the bar in a window, in the page's own pixels: the stage starts under it (main.tsx). */
@@ -19,7 +20,6 @@ const words = () => (document.documentElement.lang === "ru" ? WORDS.ru : WORDS.e
 const Mark = ({ children }: { children: ComponentChildren }) => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{children}</svg>
 );
-const PIN = "M5.6 2.2h4.8M6.4 2.2v4L4.3 8.6v1.1h7.4V8.6L9.6 6.2v-4M8 9.7v4.1";
 
 /**
  * The bar of the window on a computer, in place of the system's: keep on top and full screen stand next to Minimize. In a

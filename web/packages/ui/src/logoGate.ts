@@ -100,4 +100,4 @@ export function createLogoGate(
   };
 }
 
-export const logoGate: LogoGate = createLogoGate(undefined, undefined, undefined, runGate.isRunning);
+export const logoGate: LogoGate = createLogoGate(undefined, undefined, typeof window !== "undefined" && "skmateDesktop" in window ? 12 : undefined, runGate.isRunning);

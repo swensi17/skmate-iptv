@@ -3,12 +3,12 @@ import { NEXT_EPISODE_AT_END_MS, NEXT_EPISODE_CARD_MS, type Channel, type Episod
 import { Button, focusFirst, isBack, Presence } from "@skmate/ui";
 import { t } from "../i18n";
 import { canExit, exitApp, remoteKey } from "../platform";
-import { lookupFacts } from "../state/filmFacts";
+import { lookupFacts, posterUrl } from "../state/filmFacts";
 import type { Settings } from "../state/settings";
 import { defaultZoom, itemPrefs, showAudioTile, showSubtitleTile, type ZoomMode } from "@skmate/player";
 import { refuseSpeed, setVodSpeed, SPEED_LOOK_MS, speedHolds, speedOffered, vodSpeed } from "../state/speed";
 import { setVodSleep, sleepFor, sleepLeft, vodSleep, type VodSleep } from "../state/sleep";
-import { desktop } from "../state/desktop";
+import { desktop, useFullScreen, usePinned, useVolume } from "../state/desktop";
 import { PictureMouse, useWatchedInBar } from "../state/windowBar";
 import { playerFor, rememberPlayer, useSoundAsk } from "../state/soundPlayer";
 import { usePlayback } from "../state/usePlayback";
@@ -16,12 +16,20 @@ import {
   AspectDialog, compactLayout, CornerClock, infoClockPlace, hms, Loading, PauseMark, PlayerError, SleepDialog, TrackDialog, useZoomStyle,
 } from "./PlayerChrome";
 import { FilmHud, type FilmTile } from "./FilmHud";
+import { pcWords } from "../i18n/pcWords";
 import { AboutFilm, EpisodesDialog, SpeedDialog, speedText } from "./FilmWindows";
 import "./player.css";
 
 /** 1:05:09 or 5:09. */
 export function clockOf(ms: number): string {
   return hms(ms);
+}
+
+/** The key of the row over the tiles that stands nearest to [tile]. */
+function nearestKey(tile: HTMLElement): HTMLElement | null {
+  const mid = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; };
+  const at = mid(tile);
+  return Array.from(document.querySelectorAll<HTMLElement>(".vod-player .tp-row [data-focus]")).sort((a, b) => Math.abs(mid(a) - at) - Math.abs(mid(b) - at))[0] ?? null;
 }
 
 const SAVE_EVERY_MS = 10_000;
@@ -178,11 +186,13 @@ export function VodPlayer(p: Props) {
 
   // What it is about: the provider's words, else TMDB's (the film's page has usually asked already).
   const [story, setStory] = useState(p.item?.plot ?? "");
+  /** The playlist's own poster, else TMDB's. */
+  const [poster, setPoster] = useState<string | undefined>(p.item?.poster);
   const plays = state === "playing";
   useEffect(() => {
     if (!plays || !p.item || !p.kind) return;
     let live = true;
-    void lookupFacts(p.item, p.kind === "series" ? "tv" : "movie", p.settings).then((f) => { if (live && f?.overview) setStory(f.overview); });
+    void lookupFacts(p.item, p.kind === "series" ? "tv" : "movie", p.settings).then((f) => { if (!live || !f) return; if (f.overview) setStory(f.overview); if (f.poster && !p.item?.poster) setPoster(posterUrl(f.poster)); });
     return () => { live = false; };
   }, [plays, p.item]);
 
@@ -246,6 +256,11 @@ export function VodPlayer(p: Props) {
       if (onBar && (k === "left" || k === "right")) { swallow(); seek(k === "left" ? -stepS : stepS); wake(); return; }
       // The bar is as wide as the screen: down from it is Play, not the key at its left end.
       if (onBar && k === "down") { swallow(); focusFirst(document, "vod-play"); wake(); return; }
+      // The remote is on nothing (a click on the picture took it): the arrow lights Play up, the next one goes on from there.
+      const on = document.activeElement as HTMLElement | null, arrow = k === "up" || k === "down" || k === "left" || k === "right";
+      if (arrow && !on?.closest(".tb-hud")) { swallow(); show("vod-play"); return; }
+      // The tiles stand wider than the keys over them: up from any of them is the nearest key, not the bar past them.
+      if (k === "up" && on?.closest(".vod-tiles")) { swallow(); nearestKey(on)?.focus(); wake(); return; }
       wake(); // the arrows between the buttons and OK on one are the page's own
     };
     document.addEventListener("keydown", onKey, true);
@@ -254,17 +269,22 @@ export function VodPlayer(p: Props) {
   useEffect(() => { if (state === "failed") { const id = setTimeout(() => focusFirst(document, "vod-retry"), 150); return () => clearTimeout(id); } return undefined; }, [state]);
   useEffect(() => () => { clearTimeout(hide.current); report(); }, []);
 
-  const look = useZoomStyle(video, aspect);
+  const look = useZoomStyle(video, aspect, true);
+  const full = useFullScreen(), pinned = usePinned(), volume = useVolume();
+  const pc = desktop() ? pcWords() : null;
   const failed = state === "failed";
   // As on a channel: the sound with a choice to make, the subtitles with any.
   const tiles: FilmTile[] = [
     ...(compactLayout() && dur > 0 ? [{ id: "vod-restart", icon: "restart" as const, label: t("playerStartOver"), run: () => pick(0) }] : []),
     ...(p.series && p.series.episodes.length > 1 ? [{ id: "vod-episodes", icon: "list" as const, label: t("sa_content_episodes"), run: () => setDialog("episodes") }] : []),
     ...(p.onFavorite ? [{ id: "vod-fav", icon: p.favorite ? "favorite" as const : "star" as const, label: t(p.favorite ? "tbFavorited" : "tbFavorite"), active: p.favorite, run: () => { p.onFavorite?.(); wake(); } }] : []),
-    ...(showSubtitleTile(tracks.subs) ? [{ id: "vod-subs", icon: "subtitle" as const, label: t("pfSubtitles"), run: () => setDialog("subs") }] : []),
-    ...(showAudioTile(tracks.audio) || askSound ? [{ id: "vod-audio", icon: "audio" as const, label: t("pfAudio"), run: askSound ?? (() => setDialog("audio")) }] : []),
+    ...((pc ? tracks.subs.length > 0 : showSubtitleTile(tracks.subs)) ? [{ id: "vod-subs", icon: "subtitle" as const, label: t("pfSubtitles"), run: () => setDialog("subs") }] : []),
+    ...(showAudioTile(tracks.audio) || askSound || (pc && tracks.audio.length > 0) ? [{ id: "vod-audio", icon: "audio" as const, label: t("pfAudio"), run: askSound ?? (() => setDialog("audio")) }] : []),
     ...(canSpeed ? [{ id: "vod-speed", icon: "speed" as const, label: rate === 1 ? t("vodSpeed") : speedText(rate), active: rate !== 1, run: () => setDialog("speed") }] : []),
     { id: "vod-aspect", icon: "aspect", label: t("tbAspect"), active: aspect !== "fit", run: () => setDialog("aspect") },
+    ...(pc && volume ? [{ id: "vod-mute", icon: "volume_high" as const, label: volume.mute ? pc.unmute : pc.mute, active: volume.mute, run: () => { volume.toggle(); wake(); } }] : []),
+    ...(full ? [{ id: "vod-full", icon: full.on ? "fullscreen_exit" as const : "fullscreen" as const, label: t(full.on ? "fullScreenExit" : "fullScreen"), run: () => { full.toggle(); wake(); } }] : []),
+    ...(pc && pinned ? [{ id: "vod-pin", icon: "pin" as const, label: pc.pin, active: pinned.on, run: () => { pinned.toggle(); wake(); } }] : []),
     { id: "vod-sleep", icon: "clock", label: t("tbSleep"), active: sleep !== null, run: () => setDialog("sleep") },
     ...(story ? [{ id: "vod-about", icon: "info" as const, label: t("vodAbout"), run: () => setDialog("about") }] : []),
     ...(p.onOpenSettings ? [{ id: "vod-settings", icon: "settings" as const, label: t("navSettings"), run: () => { clearTimeout(hide.current); setShown(false); p.onOpenSettings?.(); } }] : []),
@@ -315,7 +335,7 @@ export function VodPlayer(p: Props) {
           onPick={(x) => { closeDialog(); if (dialog === "audio") { if (x) { if (engine === "avplay") rememberPlayer(itemKey, "avplay"); selectAudio(x); } } else selectSubtitle(x); }} />
       ) : null}
       {dialog === "speed" ? <SpeedDialog value={rate} onClose={closeDialog} onPick={(v) => { setRate(v); closeDialog(); }} /> : null}
-      {dialog === "about" ? <AboutFilm title={p.title} line={p.subtitle ?? null} story={story} onClose={closeDialog} /> : null}
+      {dialog === "about" ? <AboutFilm title={p.title} line={p.subtitle ?? null} story={story} poster={poster} onClose={closeDialog} /> : null}
       {dialog === "episodes" && p.series ? (
         <EpisodesDialog episodes={p.series.episodes} current={p.series.current} places={p.series.places} onClose={closeDialog}
           onPick={(e) => { if (e.id === p.series?.current) { closeDialog(); return; } setDialog(null); report(); p.series?.play(e); }} />

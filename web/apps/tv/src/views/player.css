@@ -358,6 +358,7 @@
 .tp-dot { width: 10px; height: 10px; border-radius: 50%; background: #ff3b30; }
 .tp-time { margin-left: auto; font-size: 18px; color: rgba(255, 255, 255, .78); }
 .tb-time.seeking:focus { outline: none; }
+.tb-time.seeking:focus .tb-track { background: rgba(255, 255, 255, .55); }
 .tb-time.seeking:focus .tb-dot { box-shadow: 0 0 0 7px rgba(255, 255, 255, .55); }
 
 /* #683 #695: the whole description of what is on */
@@ -370,6 +371,10 @@
 .pv-about-name { flex: 1 1 0%; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pv-about-title { margin-top: 14px; font-size: 30px; font-weight: 800; line-height: 1.2; overflow-wrap: break-word; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 :root[data-layout="compact"] .pv-about { padding: 0 16px; }
+.pv-about-top { display: flex; align-items: flex-end; }
+.pv-about-words { flex: 1 1 0%; min-width: 0; }
+.pv-about-poster { flex: none; width: 160px; height: 240px; margin-right: 26px; border-radius: 12px; object-fit: cover; animation: fade-in 200ms linear; }
+:root[data-layout="compact"] .pv-about-poster { width: 92px; height: 138px; margin-right: 16px; border-radius: 10px; }
 .pv-about-time { margin-top: 8px; font-size: 18px; color: rgba(255, 255, 255, .7); }
 .pv-about-desc { margin-top: 16px; font-size: 19px; line-height: 1.5; color: rgba(255, 255, 255, .85); overflow-x: hidden; overflow-y: auto; }
 /* The rest of the card stays whole; the description takes what is left and runs under the arrows. */
@@ -379,6 +384,7 @@
 .pv-about-close:focus { background: #fff; color: #16181d; }
 /* A low window (a phone on its side): the title gives way, so the next programme still fits. */
 @media (max-height: 600px) {
+  .pv-about-poster { display: none; }
   .pv-about-title { -webkit-line-clamp: 2; }
   .pv-about-card { padding-top: 16px; padding-bottom: 14px; }
   .pv-about-card > .pv-about-desc { margin-top: 8px; min-height: 40px; }
@@ -614,3 +620,6 @@ html:root[data-layout="compact"] .st-popup.vod-eps .vlist .st-option-title { whi
 :root[data-layout="compact"] .tb-line .tb-ch { display: flex; align-items: center; font-size: 15px; }
 :root[data-layout="compact"] .tb-ch-name, :root[data-layout="compact"] span.tb-next-title { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 :root[data-layout="compact"] .tb-ch-name.mq-run, :root[data-layout="compact"] span.tb-title.mq-run, :root[data-layout="compact"] span.tb-next-title.mq-run { text-overflow: clip; }
+/* A window wider than 2:1: the picture takes the room beside the stage. */
+.stage-wide #app:has(.player.pv), .stage-wide #app:has(.film), .stage-wide .film { overflow: visible; }
+.stage-wide .player.pv, .stage-wide .film-art { left: calc(var(--stage-side, 0px) * -1); right: auto; width: calc(100% + var(--stage-side, 0px) * 2); }

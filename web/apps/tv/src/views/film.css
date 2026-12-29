@@ -6,6 +6,12 @@
 .film-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; opacity: .62; animation: film-in 200ms linear; }
 .film-art::after { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0;
   background: linear-gradient(to top, var(--st-page) 0%, transparent 62%), linear-gradient(to right, var(--st-page) 12%, transparent 88%); }
+/* The trailer over the still, under the same wash. The still leaves while it runs: both at once showed through each other. */
+.film-clip { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; opacity: 0; transition: opacity 700ms linear; pointer-events: none; background: var(--st-page); }
+.film-clip.on { opacity: .82; }
+.film.low .film-clip.on { opacity: 0; }
+.film-clip iframe { position: absolute; left: 50%; top: 50%; border: 0; }
+.film-art:has(.film-clip.on) img { opacity: 0; transition: opacity 700ms linear; }
 @keyframes film-in { from { opacity: 0; } }
 /* Below the first screen the words matter, not the still. */
 .film.low .film-art img { opacity: .2; }

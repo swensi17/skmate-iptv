@@ -134,3 +134,22 @@ export function useRecordingEnd(): { end: RecordingUpdate | null; clear: () => v
   }, []);
   return { end, clear: () => setEnd(null) };
 }
+
+/** The window over all the others: whether it is and the switch; null where there is no window. */
+export function usePinned(): { on: boolean; toggle: () => void } | null {
+  const win = desktop()?.window;
+  const [on, setOn] = useState(false);
+  useEffect(() => win?.watch((is) => setOn(is.pinned)), []);
+  return win ? { on, toggle: () => win.pin() } : null;
+}
+
+interface Sound { volume: number; mute: boolean }
+interface OwnSound { sound(): Sound; setMute(on: boolean): void; onSound(l: (s: Sound) => void): () => void }
+/** The app's own mute, one for everything it plays; null on a TV. */
+export function useVolume(): { mute: boolean; toggle: () => void } | null {
+  const own = typeof window === "undefined" ? undefined : (window as unknown as { skmateMpv?: Partial<OwnSound> }).skmateMpv;
+  const mpv = own?.sound && own.setMute && own.onSound ? (own as OwnSound) : null;
+  const [mute, setMute] = useState(() => mpv?.sound().mute ?? false);
+  useEffect(() => { const off = mpv?.onSound((s) => setMute(s.mute)); return () => { off?.(); }; }, []);
+  return mpv ? { mute, toggle: () => mpv.setMute(!mpv.sound().mute) } : null;
+}

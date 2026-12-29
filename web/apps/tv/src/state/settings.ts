@@ -286,6 +286,10 @@ export interface Settings {
    * put in at build time from VITE_SKMATE_TMDB_KEY), and the language TMDB answers in ("" = the app's).
    */
   metadataOn: boolean;
+  /** On a computer: the trailer without sound behind the page of a film. */
+  filmTrailer: boolean;
+  /** A computer: rows of the playlist's films by what they are, over its categories. */
+  filmPicks: boolean;
   tmdbKey: string;
   tmdbLanguage: string;
 }
@@ -313,7 +317,7 @@ export const DEFAULTS: Settings = {
   miniSize: 25, miniPos: "br", startup: "home", startupChannel: "", startupChannelName: "",
   clockTimeColor: "", clockDateColor: "", clockWeatherColor: "", proxyOn: true, dnsOn: false, dnsServer: "", playbackLog: false,
   adultLock: false, programmePosters: true, seekPosters: true, catAll: true, catRecent: true, catArchive: true,
-  metadataOn: true, tmdbKey: "", tmdbLanguage: "",
+  metadataOn: true, filmTrailer: true, filmPicks: true, tmdbKey: "", tmdbLanguage: "",
 };
 
 /**

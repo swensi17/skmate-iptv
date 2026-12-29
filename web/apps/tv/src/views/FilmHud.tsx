@@ -5,9 +5,14 @@ import { desktop } from "../state/desktop";
 import { compactLayout, hms, type InfoClockPlace, TrackGlyph } from "./PlayerChrome";
 import { SeekTimeline } from "./SeekTimeline";
 import { StreamCorner } from "./StreamCorner";
+import { PIN } from "./pinMark";
 import { TransportIcon } from "./TransportIcon";
 
-export interface FilmTile { id: string; icon: IconName | "audio" | "subtitle" | "restart"; label: string; active?: boolean; run: () => void }
+export interface FilmTile { id: string; icon: IconName | "audio" | "subtitle" | "restart" | "pin"; label: string; active?: boolean; run: () => void }
+
+const PinMark = () => (
+  <svg width="32" height="32" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={PIN} /></svg>
+);
 
 /**
  * A film's controls, in the channels' look: the title and the line under it, the timeline, the keys, the tiles. Every
@@ -101,7 +106,7 @@ export function FilmHud(p: {
           ) : null}
           {p.tiles.map((x) => (
             <button key={x.id} class={`tb-tile${x.active ? " active" : ""}`} data-focus={x.id} aria-pressed={x.active} onClick={x.run}>
-              <span class="tb-disc">{x.icon === "audio" || x.icon === "subtitle" ? <TrackGlyph kind={x.icon} size={32} /> : x.icon === "restart" ? <TransportIcon name="restart" /> : <Icon name={x.icon} size={32} />}</span>
+              <span class="tb-disc">{x.icon === "audio" || x.icon === "subtitle" ? <TrackGlyph kind={x.icon} size={32} /> : x.icon === "restart" ? <TransportIcon name="restart" /> : x.icon === "pin" ? <PinMark /> : <Icon name={x.icon} size={32} />}</span>
               <span class="tb-tile-label">{x.label}</span>
             </button>
           ))}

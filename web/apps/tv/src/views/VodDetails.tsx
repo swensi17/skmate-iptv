@@ -7,6 +7,9 @@ import { askedTitles, countryName, dollars, longDate, photoUrl, posterUrl, useFi
 import type { VodSource } from "../state/library";
 import type { Progress } from "../state/progress";
 import { monogram } from "../text";
+import { desktop } from "../state/desktop";
+import type { Settings } from "../state/settings";
+import { FilmTrailer } from "./FilmTrailer";
 import { useGatedImage } from "./gatedImage";
 import { clockOf } from "./VodPlayer";
 import { Poster } from "./VodView";
@@ -134,7 +137,7 @@ export function VodDetails(p: {
   item: Movie | Show;
   kind: "movie" | "series";
   source: VodSource;
-  settings: FactsSettings;
+  settings: FactsSettings & Pick<Settings, "filmTrailer" | "motion">;
   progressOf: (id: string) => Progress | undefined;
   favorite: boolean;
   onFavorite: () => void;
@@ -174,6 +177,7 @@ export function VodDetails(p: {
   }, [p.item.id, episodes === null, failed]);
 
   const { facts, still } = useFilmFacts(p.item, p.kind === "movie" ? "movie" : "tv", p.settings, compact);
+  const clips = desktop() && p.settings.filmTrailer && p.settings.motion !== "off" ? facts?.trailers ?? [] : [];
   const seasons = useMemo(() => (episodes ? seasonsOf(episodes) : []), [episodes]);
   const inSeason = useMemo(() => (episodes ?? []).filter((e) => e.season === season), [episodes, season]);
   // Where Play goes in a show: the first episode not watched to the end (Android's watching order).
@@ -211,7 +215,7 @@ export function VodDetails(p: {
     e.preventDefault(); e.stopPropagation();
     focusFirst(document, `vd-season-${season}`);
   };
-  const onScroll = () => { const box = scroller.current; if (compact && box) setLow(box.scrollTop > 80); };
+  const onScroll = () => { const box = scroller.current; if ((compact || desktop()) && box) setLow(box.scrollTop > 80); };
 
   const lang = document.documentElement.lang || "en";
   const year = p.item.year ?? askedTitles(p.item.name).year ?? facts?.year ?? null;
@@ -228,7 +232,9 @@ export function VodDetails(p: {
 
   return (
     <div class={`film${low ? " low" : ""}`} data-modal ref={root} role="dialog" aria-label={name}>
-      <div class="film-art" aria-hidden="true">{still ? <img key={still} src={still} alt="" decoding="async" /> : null}</div>
+      <div class="film-art" aria-hidden="true">{still ? <img key={still} src={still} alt="" decoding="async" /> : null}
+        {clips.length > 0 ? <FilmTrailer key={clips[0]} keys={clips} hold={low} /> : null}
+      </div>
       <div class="film-scroll" ref={scroller} onFocusIn={onFocusIn} onKeyDown={onKeyDown} onScroll={onScroll}>
         {compact ? <button type="button" class="film-back" aria-label={t("sa_settings_close")} onClick={p.onClose}><Icon name="back" size={24} /></button> : null}
         <section class="film-top">

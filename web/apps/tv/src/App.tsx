@@ -1189,7 +1189,7 @@ export function App() {
           onRemind={(c, p) => { if (reminded(c, p)) rem.remove({ channel: remKey(c, p.start), start: p.start }); else if (canRemind(p.start, Date.now())) rem.add({ channel: historyKey(c), of: playlistOf(c, pl.active?.id ?? ""), channelName: c.name, title: p.title, start: p.start, stop: p.stop, lead: settings.reminderLead }); }} /> : null}
         {section === "sport" ? <SportView channels={channels} favorites={favorites} onOpen={open} onFav={toggleFavorite} /> : null}
         {section === "movies" || section === "series" ? (
-          <VodView kind={section === "movies" ? "movie" : "series"} playlist={pl.active?.id ?? ""} source={vod}
+          <VodView kind={section === "movies" ? "movie" : "series"} playlist={pl.active?.id ?? ""} source={vod} settings={settings}
             continueRow={continueRow.filter((r) => r.kind === (section === "movies" ? "movie" : "series"))}
             marked={(items) => markedOf(items, filmMarks, placeOf, section === "movies" ? "movie" : "series")} anyMarked={filmMarks.length > 0}
             onOpen={(item) => openVod(item, section === "movies" ? "movie" : "series")}

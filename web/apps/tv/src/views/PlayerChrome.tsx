@@ -1,3 +1,4 @@
+import { desktop } from "../state/desktop";
 import { offlineNow } from "../platform/oldTv";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { onlyLanguage, saidLanguage, soundCodecName, trackLanguage, ZOOM_MODES, zoomLook, zoomTransform, type FailureReason, type TrackOption, type ZoomMode } from "@skmate/player";
@@ -261,13 +262,21 @@ export function AspectDialog(p: { value: Aspect; onPick: (a: Aspect) => void; on
  * The <video> style of a zoom mode: `object-fit` and, for Fill/Crop, 1:1 and the forced shapes, one static scale.
  * Measured only when the mode, the picture's size or the window changes (never per frame, no layout of its own).
  */
+/** A window seldom has the shape of the picture: thin bands (a sixteenth of the side at most) go under its edges. */
+const EDGE = 1.125;
+export function edgeZoom(video: { w: number; h: number }, box: { w: number; h: number }): number {
+  if (!(video.w > 0 && video.h > 0 && box.w > 0 && box.h > 0)) return 1;
+  const by = (box.w * video.h) / (box.h * video.w), k = Math.max(by, 1 / by);
+  return k > 1.001 && k <= EDGE ? Math.ceil(k * 1000) / 1000 : 1;
+}
+
 /**
  * The video's look for [mode]. A look that only makes the picture smaller (16:9, 4:3, 2.39:1 on a wider or taller
  * stream) is the element's own box, centred, not a CSS transform: a TV draws a 4K or native picture on a hardware plane
  * placed by the element's box, which ignores transforms, so 2.39:1 changed nothing there (Tizen 10, #1670). Growing
  * looks (crop, original) stay a transform.
  */
-export function useZoomStyle(video: { current: HTMLVideoElement | null }, mode: ZoomMode): { objectFit: "contain" | "fill"; transform?: string; left?: string; top?: string; width?: string; height?: string } {
+export function useZoomStyle(video: { current: HTMLVideoElement | null }, mode: ZoomMode, edges = false): { objectFit: "contain" | "fill"; transform?: string; left?: string; top?: string; width?: string; height?: string } {
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const [win, setWin] = useState(0);
   useEffect(() => {
@@ -284,7 +293,11 @@ export function useZoomStyle(video: { current: HTMLVideoElement | null }, mode: 
     return () => { ["loadedmetadata", "resize", "emptied"].forEach((e) => el.removeEventListener(e, read)); window.removeEventListener("resize", onWin); };
   }, []);
   return useMemo(() => {
-    if (mode === "fit") return { objectFit: "contain" };
+    if (mode === "fit") {
+      const host = edges && desktop() ? video.current?.parentElement : null;
+      const k = host && size ? edgeZoom(size, { w: host.offsetWidth, h: host.offsetHeight }) : 1;
+      return k > 1 ? { objectFit: "contain", transform: `scale(${k})` } : { objectFit: "contain" };
+    }
     if (mode === "stretch") return { objectFit: "fill" };
     // The full-screen box is the player's own (the element may still sit in the docked corner while this runs).
     const host = video.current?.parentElement;
@@ -300,7 +313,7 @@ export function useZoomStyle(video: { current: HTMLVideoElement | null }, mode: 
       return { objectFit: look.objectFit, left: px((box.w - w) / 2), top: px((box.h - h) / 2), width: px(w), height: px(h) };
     }
     return { objectFit: look.objectFit, transform };
-  }, [mode, size?.w, size?.h, win]);
+  }, [mode, size?.w, size?.h, win, edges]);
 }
 
 /** TrackOptionText.kt displayLabel: the stream's label, else the language's name, else "Audio N" / "Subtitle N". */

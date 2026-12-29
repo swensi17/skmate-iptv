@@ -3,11 +3,13 @@ export const STAGE_H = 972;
 
 /**
  * A window of a computer is seldom 16:9. Taller than that, the stage grows down with it (up to half as tall again) in
- * place of empty bands above and below: the lists show more rows. Wider, it stays 972 with bands at the sides.
+ * place of empty bands above and below: the lists show more rows. Wider (a maximized window under its own bar), it gets
+ * lower the same way, down to 2:1; past that it stands in the middle.
  */
+const LEAST_H = STAGE_W / 2;
 export function heightFor(width: number, height: number): number {
   if (width <= 0 || height <= 0) return STAGE_H;
-  return Math.max(STAGE_H, Math.min(STAGE_H * 1.5, Math.round((STAGE_W * height) / width)));
+  return Math.max(LEAST_H, Math.min(STAGE_H * 1.5, Math.floor((STAGE_W * height) / width)));
 }
 let stretches = false;
 let tall = STAGE_H;
@@ -88,6 +90,12 @@ export function fitStage(root: HTMLElement = document.documentElement, win: Wind
     root.style.setProperty("--stage-scale", String(fitScale(w, h, tall)));
     root.style.setProperty("--stage-left", `${left}px`);
     root.style.setProperty("--stage-top", `${top + above}px`);
+    // What is left beside the stage in a very wide window, in its own pixels: a picture takes it too (player.css).
+    if (stretches) {
+      const side = Math.max(0, Math.round((w / fitScale(w, h, tall) - STAGE_W) / 2));
+      root.style.setProperty("--stage-side", `${side}px`);
+      root.classList.toggle("stage-wide", side > 0);
+    }
     // A browser without CSS variables (Tizen 2.4): the stage is placed by its own style.
     if (!varsWork) {
       const app = typeof win.document.getElementById === "function" ? win.document.getElementById("app") : null;

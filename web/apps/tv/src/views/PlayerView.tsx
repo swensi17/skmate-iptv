@@ -1158,7 +1158,7 @@ export function PlayerView(p: Props) {
   useEffect(() => { played.current = false; }, [channel.id]);
 
   // The picture in the docked corner is always fitted (no scale spilling over the panel); full screen has the zoom.
-  const look = useZoomStyle(video, dock ? "fit" : aspect);
+  const look = useZoomStyle(video, dock ? "fit" : aspect, !dock);
   const videoStyle = dock
     ? { ...look, left: `${dock.x}px`, top: `${dock.y}px`, width: `${dock.w}px`, height: `${dock.h}px` }
     : look;

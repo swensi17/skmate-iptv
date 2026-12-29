@@ -24,12 +24,17 @@ describe("fitScale", () => {
 describe("heightFor", () => {
   it("follows a window taller than 16:9 and leaves no band", () => {
     expect(heightFor(1280, 720)).toBe(972);
-    expect(heightFor(1920, 1040)).toBe(972);
     const tall = heightFor(1028, 720);
     expect(tall).toBe(1210);
     expect(tall * fitScale(1028, 720, tall)).toBeCloseTo(720, 0);
     expect(heightFor(600, 1200)).toBe(1458);
     expect(heightFor(0, 0)).toBe(972);
+  });
+  it("gets lower in a wider window, so nothing is left at its sides", () => {
+    expect(heightFor(1920, 1040)).toBe(936);
+    expect(fitScale(1920, 1040, heightFor(1920, 1040))).toBeCloseTo(1920 / 1728, 6);
+    expect(heightFor(1920, 1004)).toBe(903);
+    expect(heightFor(3440, 1440)).toBe(864);
   });
 });
 

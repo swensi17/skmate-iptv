@@ -13,9 +13,10 @@ const refused = new Set<string>();
 export const speedRefused = (engine: string): boolean => refused.has(engine);
 export const refuseSpeed = (engine: string): void => { refused.add(engine); };
 
-/** Samsung's own player draws beside the page and takes no speed from it; the others are the page's <video>. */
+/** Samsung's own player draws beside the page and takes no speed from it; the others are the page's <video>, and the app's player on a computer does. */
+const ownSpeed = (): boolean => typeof window !== "undefined" && !!(window as unknown as { webapis?: { avplay?: { setSpeed?: unknown } } }).webapis?.avplay?.setSpeed;
 export const speedOffered = (engine: string | null, durationMs: number): boolean =>
-  engine !== null && engine !== "avplay" && durationMs > 0 && !speedRefused(engine);
+  engine !== null && (engine !== "avplay" || ownSpeed()) && durationMs > 0 && !speedRefused(engine);
 
 /** How long the picture runs before it is judged. */
 export const SPEED_LOOK_MS = 4_000;

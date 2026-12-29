@@ -10,6 +10,11 @@ import type { Progress } from "../state/progress";
 import { hueOf, monogram } from "../text";
 import { LoadingState } from "./Spinner";
 import { SearchEntry } from "./EntryRow";
+import { desktop } from "../state/desktop";
+import { PosterPage } from "./PosterPage";
+import { PickRow, useFilmPicks } from "./FilmPicks";
+import { pcWords } from "../i18n/pcWords";
+import type { Settings } from "../state/settings";
 import { useGatedImage } from "./gatedImage";
 import { phoneRows, posterGrid } from "./posterGrid";
 import "./screens.css";
@@ -91,6 +96,7 @@ export function VodView(p: {
   /** The playlist it is of: the same one read again keeps the posters on screen until the new ones are here. */
   playlist: string;
   source: VodSource | null;
+  settings: Pick<Settings, "metadataOn" | "tmdbKey" | "tmdbLanguage" | "filmPicks">;
   continueRow: Progress[];
   /** Those of a list marked as favourites, and whether there are any marks at all. */
   marked: (items: Item[]) => Item[];
@@ -172,6 +178,18 @@ export function VodView(p: {
     window.addEventListener("resize", onSize);
     return () => { window.removeEventListener("resize", onSize); clearTimeout(late); };
   }, [compact, orient]);
+  /** On a computer the page scrolls whole, by the wheel as well; a TV slides the posters alone. */
+  const pc = !compact && desktop() !== null;
+  const onScroll = pc ? (e: Event) => { const el = e.currentTarget as HTMLElement; el.classList.toggle("low", el.scrollTop > 40); } : undefined;
+  // Back at the tools or at "Continue watching": the heading comes back with them.
+  const onFocusIn = pc ? (e: FocusEvent) => { if ((e.target as HTMLElement).closest(".vod-tools, .vod-continue")) root.current?.scrollTo({ top: 0, behavior: "smooth" });
+    // A row of a collection stands whole, with its name over it.
+    const row = (e.target as HTMLElement).closest<HTMLElement>(".vod-pick"), page = root.current;
+    if (!row || !page) return;
+    const r = row.getBoundingClientRect(), b = page.getBoundingClientRect(), k = page.offsetHeight / b.height;
+    const over = (r.top - b.top) * k - 48, under = (r.bottom - b.bottom) * k + 16;
+    if (over < 0 || under > 0) page.scrollBy({ top: over < 0 ? over : Math.min(under, over), behavior: "smooth" });
+  } : undefined;
   const grid = compact && size.w > 0 ? posterGrid(size.w, size.fs) : null;
   const perRow = grid?.perRow ?? PER_ROW;
   const rowH = grid ? phoneRows(grid.rowH, size.h) : ROW_H;
@@ -195,7 +213,7 @@ export function VodView(p: {
   useEffect(() => {
     if (!entered.current || folders || items === null || items.length === 0) return;
     entered.current = false;
-    setTimeout(() => root.current?.querySelector<HTMLElement>(".vod-main .vlist .poster")?.focus(), 0);
+    setTimeout(() => root.current?.querySelector<HTMLElement>(".vod-main .poster-row .poster")?.focus(), 0);
   }, [items, folders, cat]);
   // Back from a folder: to the folders, not out of Films.
   const toFolders = useRef<(() => boolean) | null>(null);
@@ -222,26 +240,59 @@ export function VodView(p: {
     for (let i = 0; i < shown.length; i += perRow) out.push(shown.slice(i, i + perRow));
     return out;
   }, [shown, perRow]);
+  /** Over the categories, or over all the films of a playlist without them. */
+  const picks = useFilmPicks(items, p.kind === "movie" ? "movie" : "tv", p.settings, pc && cat === null && !(asFolders && inside) && settled.trim() === "",
+    () => { const el = root.current; return !!el && (el.scrollTop > 40 || !!el.querySelector(".poster-page")?.contains(document.activeElement)); });
   // The row of the poster opened before: the list starts there and the poster takes the focus.
   const backRow = back.current ? rows.findIndex((r) => r.some((i) => `vod-${i.id}` === back.current)) : -1;
   useEffect(() => {
     if (items === null || !back.current) return;
     const id = back.current;
     back.current = null;
-    if (backRow >= 0) setTimeout(() => focusFirst(document, id), 0); else focusFirst(document, "vod-search");
+    if (backRow >= 0 || (id.startsWith("vod-in-") && picks.rows.some((c) => c.items.some((i) => id === `vod-in-${c.id}-${i.id}`)))) setTimeout(() => focusFirst(document, id), 0); else focusFirst(document, "vod-search");
   }, [items, rows]);
   const resume = cat === null && settled.trim() === "" ? p.continueRow : [];
   const empty = p.kind === "movie"
     ? (settled.trim() ? t("vodNoMoviesFound", { q: settled.trim() }) : t("vodNoMovies"))
     : (settled.trim() ? t("vodNoSeriesFound", { q: settled.trim() }) : t("vodNoSeries"));
 
+  const folderRow = (r: Folder[]) => (
+                <div class="poster-row">
+                  {r.map((f) => (
+                    <button class="poster" key={f.id ?? ""} data-focus={`vod-folder-${f.id ?? ""}`} onClick={() => openFolder(f)}>
+                      <span class="poster-frame">
+                        <Poster src={f.poster} name={f.name} />
+                        <span class="poster-year">{f.count}</span>
+                      </span>
+                      <span class="poster-name">{f.name}</span>
+                    </button>
+                  ))}
+                </div>
+              );
+  const posterRow = (r: Item[]) => (
+                <div class="poster-row">
+                  {r.map((it) => (
+                    <button class="poster" key={it.id} data-focus={`vod-${it.id}`} onClick={() => { place[p.kind].focus = `vod-${it.id}`; p.onOpen(it); }}>
+                      {/* The year large in the top left corner, the channel (a cinema hall) in the bottom right, both on the
+                          poster; under it only the film's own name, and the rating if the provider gives one. */}
+                      <span class="poster-frame">
+                        <Poster src={it.poster} name={it.name} logo={(it as { logo?: boolean }).logo} />
+                        {it.year ? <span class="poster-year">{it.year}</span> : null}
+                        <ChannelMark name={(it as { channelName?: string }).channelName} logo={(it as { channelLogo?: string }).channelLogo} />
+                      </span>
+                      <span class="poster-name">{it.name}</span>
+                      {it.rating ? <span class="poster-meta">{t("vodRating", { r: it.rating.toFixed(1) })}</span> : null}
+                    </button>
+                  ))}
+                </div>
+              );
   return (
-    <div class="screen vod" ref={root}>
+    <div class={`screen vod${pc ? " whole" : ""}`} ref={root} onScroll={onScroll} onFocusIn={onFocusIn}>
       <h2>{t(p.kind === "movie" ? "navMovies" : "navSeries")}</h2>
       {/* The search first on the left, then the order: one row over the categories and the posters, all 56 high. */}
       <div class="toolbar vod-tools">
         <SearchEntry id="vod-search" value={query} entryTitle={`${t("filterSearch")}: ${t(p.kind === "movie" ? "navMovies" : "navSeries")}`}
-          entryHint={t("searchTitlesHint")} results=".screen.vod .vod-main .vlist"
+          entryHint={t("searchTitlesHint")} results=".screen.vod .vod-main .poster-row"
           onDone={(v) => { setQuery(v); setSettled(v); }} />
         {/* One button that says the order in use; OK opens a small window with the four orders. */}
         <button class="st-focusable vod-sort" data-focus="vod-sort" onClick={() => setSorting(true)}>
@@ -268,27 +319,23 @@ export function VodView(p: {
               </div>
             </div>
           ) : null}
+          {picks.rows.map((c) => (
+            <PickRow key={c.id} row={c} known={picks.known} near={!!place[p.kind].focus?.startsWith(`vod-in-${c.id}-`)}
+              onOpen={(it, id) => { place[p.kind].focus = id; p.onOpen(it); }} />
+          ))}
+          {picks.rows.length > 0 ? <div class="setting-title vod-all">{folders ? pcWords().picksAll : allLabel}</div> : null}
           {items === null ? (
             <LoadingState class="vod-state" title={t("playlistLoading")} />
+          ) : folders && pc ? (
+            <PosterPage key={`${p.kind}|folders`} rows={folderRows} rowHeight={ROW_H} page={root} idOf={(r) => `vod-folders-${r[0]?.id ?? ""}`} renderRow={folderRow}
+              initialIndex={Math.max(0, folderRows.findIndex((r) => r.some((f) => `vod-folder-${f.id ?? ""}` === left.current)))} />
           ) : folders ? (
             <VirtualList
               key={`${p.kind}|folders|${grid ? `${perRow}.${size.h}` : ""}`} items={folderRows}
               initialIndex={Math.max(0, folderRows.findIndex((r) => r.some((f) => `vod-folder-${f.id ?? ""}` === left.current)))}
               rowHeight={rowH} height={resume.length > 0 ? rowH : grid ? size.h : listH} toTop={compact ? t("homeToTop") : undefined}
               idOf={(r) => `vod-folders-${r[0]?.id ?? ""}`}
-              renderRow={(r) => (
-                <div class="poster-row">
-                  {r.map((f) => (
-                    <button class="poster" key={f.id ?? ""} data-focus={`vod-folder-${f.id ?? ""}`} onClick={() => openFolder(f)}>
-                      <span class="poster-frame">
-                        <Poster src={f.poster} name={f.name} />
-                        <span class="poster-year">{f.count}</span>
-                      </span>
-                      <span class="poster-name">{f.name}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
+              renderRow={folderRow}
             />
           ) : rows.length === 0 ? (
             // Android a3d4cabf VodEmptyState, larger and without the circle: the mark, a short line, the hint, in the middle.
@@ -297,27 +344,14 @@ export function VodView(p: {
               <div class="empty-title">{(error ? t("playlistErrNetwork") : empty).replace(/[.。।]$/, "")}</div>
               {error ? <div class="empty-hint">{error}</div> : !settled.trim() ? <div class="empty-hint">{t("vodNoLibraryHint", { path: `${t("sa_common_nav_settings")} › ${t("sa_settings_short_sources")}` })}</div> : null}
             </div>
+          ) : pc ? (
+            <PosterPage key={`${p.kind}|${cat}|${settled}|${sort}`} rows={rows} rowHeight={ROW_H} page={root} idOf={(r) => `vod-row-${r[0]?.id ?? ""}`} renderRow={posterRow}
+              initialIndex={Math.max(0, backRow)} />
           ) : (
             <VirtualList
               key={`${p.kind}|${cat}|${settled}|${sort}|${grid ? `${perRow}.${size.h}` : ""}`} items={rows} initialIndex={Math.max(0, backRow)} rowHeight={rowH} height={resume.length > 0 ? rowH : grid ? size.h : listH} toTop={compact ? t("homeToTop") : undefined} columns pageSize={1}
               idOf={(r) => `vod-row-${r[0]?.id ?? ""}`}
-              renderRow={(r) => (
-                <div class="poster-row">
-                  {r.map((it) => (
-                    <button class="poster" key={it.id} data-focus={`vod-${it.id}`} onClick={() => { place[p.kind].focus = `vod-${it.id}`; p.onOpen(it); }}>
-                      {/* The year large in the top left corner, the channel (a cinema hall) in the bottom right, both on the
-                          poster; under it only the film's own name, and the rating if the provider gives one. */}
-                      <span class="poster-frame">
-                        <Poster src={it.poster} name={it.name} logo={(it as { logo?: boolean }).logo} />
-                        {it.year ? <span class="poster-year">{it.year}</span> : null}
-                        <ChannelMark name={(it as { channelName?: string }).channelName} logo={(it as { channelLogo?: string }).channelLogo} />
-                      </span>
-                      <span class="poster-name">{it.name}</span>
-                      {it.rating ? <span class="poster-meta">{t("vodRating", { r: it.rating.toFixed(1) })}</span> : null}
-                    </button>
-                  ))}
-                </div>
-              )}
+              renderRow={posterRow}
             />
           )}
         </div>
