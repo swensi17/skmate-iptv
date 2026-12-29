@@ -1,3 +1,4 @@
+import { nameAndYear } from "../state/filmFacts";
 import { RunName } from "./RunName";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { comparer } from "../state/collate";
@@ -281,19 +282,18 @@ export function VodView(p: {
   );
   const posterRow = (r: Item[]) => (
     <div class="poster-row">
-      {r.map((it) => (
+      {r.map((it) => { const n = nameAndYear(it.name, it.year); return (
         <button class="poster" key={it.id} data-focus={`vod-${it.id}`} onClick={() => { place[p.kind].focus = `vod-${it.id}`; p.onOpen(it); }}>
-          {/* The year large in the top left corner, the channel (a cinema hall) in the bottom right, both on the
-              poster; under it only the film's own name, and the rating if the provider gives one. */}
+          {/* On the poster only the channel (a cinema hall) in the bottom right corner; under it the film's own name,
+              then the year, said once, and the rating if the provider gives one. */}
           <span class="poster-frame">
             <Poster src={it.poster ?? foundPoster(it)} name={it.name} logo={(it as { logo?: boolean }).logo} />
-            {it.year ? <span class="poster-year">{it.year}</span> : null}
             <ChannelMark name={(it as { channelName?: string }).channelName} logo={(it as { channelLogo?: string }).channelLogo} />
           </span>
-          <RunName class="poster-name" text={it.name} />
-          {it.rating ? <span class="poster-meta">{t("vodRating", { r: it.rating.toFixed(1) })}</span> : null}
+          <RunName class="poster-name" text={n.name} />
+          {n.year || it.rating ? <span class="poster-meta">{[n.year, it.rating ? t("vodRating", { r: it.rating.toFixed(1) }) : null].filter(Boolean).join(", ")}</span> : null}
         </button>
-      ))}
+      ); })}
     </div>
   );
   const openPick = (it: Item, id: string) => { place[p.kind].focus = id; p.onOpen(it); };

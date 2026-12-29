@@ -125,6 +125,12 @@ export function askedTitles(name: string, year?: number | null): { titles: strin
   return { titles: titles.length > 0 ? titles.slice(0, 2) : [name.trim()], year: year ?? (inName ? Number(inName[1]) : null) };
 }
 
+/** What stands under a poster: the name without the year at its end, the year itself on the line below, once. */
+export function nameAndYear(name: string, year?: number | null): { name: string; year: number | null } {
+  const end = /^(.*\S)\s*[([]((?:19|20)\d\d)[)\]]\s*$/.exec(name);
+  return end ? { name: end[1] as string, year: year || Number(end[2]) } : { name, year: year || null };
+}
+
 /** What is neither a letter nor a digit, by its place in the table: a 2019 TV (Chromium 63) throws on `\p{…}`. */
 const SIGNS = /[\u0000-\u002F:-@[-`{-\u00A9\u00AB-\u00B4\u00B6-\u00B9\u00BB-\u00BF\u00D7\u00F7\u2000-\u206F\u2116\u2122\u2190-\u2BFF\u2E00-\u2E7F\u3000-\u3004\u3008-\u3020\u30FB\uD800-\uDFFF\uFE00-\uFE0F\uFF01-\uFF0F\uFF1A-\uFF20]+/g;
 /** A name by its letters and digits alone: a playlist leaves out the colon of "Дюна: Часть вторая". */
