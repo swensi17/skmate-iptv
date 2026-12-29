@@ -178,9 +178,10 @@ button.film-person:focus .film-face { box-shadow: 0 0 0 4px var(--st-accent); }
 :root[data-layout="compact"] .film-btn > svg { width: 22px; height: 22px; }
 :root[data-layout="compact"] .film-btn > svg + span { margin-left: 10px; }
 :root[data-layout="compact"] .film-play, :root[data-layout="compact"] .film-play:focus { background: var(--st-focus-fill); color: #121212; }
-:root[data-layout="compact"] .film-play { flex: 1 1 auto; }
+:root[data-layout="compact"] .film-play { flex: 999 1 auto; }
+:root[data-layout="compact"] .film-marks { display: flex; flex: 1 0 auto; }
 :root[data-layout="compact"] .film-play > span { overflow: hidden; text-overflow: ellipsis; }
-:root[data-layout="compact"] .film-mark { width: 52px; padding: 0; }
+:root[data-layout="compact"] .film-mark { flex: 1 0 52px; width: 52px; padding: 0; }
 :root[data-layout="compact"][data-theme="light"] .film-play, :root[data-layout="compact"][data-theme="light"] .film-play:focus { background: var(--st-accent); color: var(--st-on-accent); }
 /* A finger leaves the focus where it tapped: there it says nothing. */
 :root[data-layout="compact"][data-input="touch"] .film-btn:not(.film-play):not(.on):focus { background: var(--st-control-solid); color: var(--st-text); }

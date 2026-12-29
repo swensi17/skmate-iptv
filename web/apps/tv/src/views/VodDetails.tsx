@@ -10,6 +10,7 @@ import { monogram } from "../text";
 import type { Settings } from "../state/settings";
 import { trailerButton, trailerHere } from "../state/filmExtras";
 import { FilmTrailer } from "./FilmTrailer";
+import { TransportIcon } from "./TransportIcon";
 import { TrailerPlayer } from "./TrailerPlayer";
 import { pointing } from "./pressed";
 import { ActorFilms, FilmMore } from "./FilmMore";
@@ -43,10 +44,10 @@ const lengthOf = (min: number): string => (min < 60 ? t("filmMinutes", { m: min 
 const STATE = { released: "filmReleased", soon: "filmSoon", canceled: "filmCanceled", returning: "filmReturning", ended: "filmEnded" } as const;
 
 /** A square button of the row under the title: a mark alone, its words for the reader and on a long look. */
-function IconButton(p: { id: string; icon: IconName; label: string; on: boolean; onClick: () => void }) {
+function IconButton(p: { id: string; icon: IconName | "restart"; label: string; on: boolean; onClick: () => void }) {
   return (
     <button type="button" class={`film-btn film-mark${p.icon === "favorite" ? " whole" : ""}${p.on ? " on" : ""}`} data-focus={p.id} aria-label={p.label} title={p.label} aria-pressed={p.on} onClick={p.onClick}>
-      <Icon name={p.icon === "favorite" && p.on ? "favorite_fill" : p.icon} size={30} />
+      {p.icon === "restart" ? <TransportIcon name="restart" /> : <Icon name={p.icon === "favorite" && p.on ? "favorite_fill" : p.icon} size={30} />}
     </button>
   );
 }
@@ -270,6 +271,16 @@ export function VodDetails(p: {
   if (facts?.state) chips.push(<span class="film-chip" key="s">{t(STATE[facts.state])}</span>);
   const size = name.length <= 22 ? "" : name.length <= 44 ? " mid" : " long";
 
+  /** The marks after Watch. On a phone they are one group of equal squares: it goes to the next line whole, never one of them. */
+  const marks = (
+    <>
+      {compact && resumable && !p.watching ? <IconButton id="vd-start" icon="restart" on={false} label={t("vodStartOver")} onClick={() => play(0)} /> : null}
+      {trailers.length > 0 ? (compact ? <IconButton id="vd-trailer" icon="movies" on={false} label={t("filmTrailerPlay")} onClick={() => setClip(true)} />
+        : <button type="button" class="film-btn" data-focus="vd-trailer" onClick={() => setClip(true)}><Icon name="movies" size={30} /><span>{t("filmTrailerPlay")}</span></button>) : null}
+      <IconButton id="vd-fav" icon="favorite" on={p.favorite} label={t(p.favorite ? "homeRemoveFavourite" : "homeAddFavourite")} onClick={p.onFavorite} />
+      {movie && !p.watching ? <IconButton id="vd-watched" icon="check" on={watched} label={t(watched ? "filmUnwatched" : "filmWatched")} onClick={() => p.onWatched(!watched, facts?.minutes ?? null)} /> : null}
+    </>
+  );
   return (
     <div class={`film${low ? " low" : ""}`} data-modal={p.covered ? undefined : ""} style={p.covered ? { visibility: "hidden" } : undefined} ref={root} role="dialog" aria-label={name}>
       <div class="film-art" aria-hidden="true">{still ? <img key={still} src={still} alt="" decoding="async" /> : null}
@@ -297,7 +308,7 @@ export function VodDetails(p: {
                     <span>{p.watching ? (movie ? t("vodContinue") : t("vodResumeEpisode", { name: episodeLabel(nextUp as Episode) })) : resumable ? `${movie ? t("vodResume") : t("vodResumeEpisode", { name: episodeLabel(nextUp as Episode) })} ${clockOf(resumable.positionMs)}`
                       : movie ? t("homeMenuWatch") : t("vodPlayEpisode", { name: episodeLabel(nextUp as Episode) })}</span>
                   </button>
-                  {resumable && !p.watching ? <button type="button" class="film-btn" data-focus="vd-start" onClick={() => play(0)}>{t("vodStartOver")}</button> : null}
+                  {resumable && !p.watching && !compact ? <button type="button" class="film-btn" data-focus="vd-start" onClick={() => play(0)}>{t("vodStartOver")}</button> : null}
                 </>
               ) : (
                 // Nothing to play (yet): the page still holds the cursor, or the arrows moved the posters behind it.
@@ -306,11 +317,7 @@ export function VodDetails(p: {
                   <button type="button" class="film-btn" data-focus={failed ? "vd-close" : "vd-play"} onClick={p.onClose}>{t("sa_settings_close")}</button>
                 </>
               )}
-              {trailers.length > 0 ? (
-                <button type="button" class="film-btn" data-focus="vd-trailer" onClick={() => setClip(true)}><Icon name="movies" size={30} /><span>{t("filmTrailerPlay")}</span></button>
-              ) : null}
-              <IconButton id="vd-fav" icon="favorite" on={p.favorite} label={t(p.favorite ? "homeRemoveFavourite" : "homeAddFavourite")} onClick={p.onFavorite} />
-              {movie && !p.watching ? <IconButton id="vd-watched" icon="check" on={watched} label={t(watched ? "filmUnwatched" : "filmWatched")} onClick={() => p.onWatched(!watched, facts?.minutes ?? null)} /> : null}
+              {compact ? <div class="film-marks">{marks}</div> : marks}
             </div>
           </div>
         </section>
