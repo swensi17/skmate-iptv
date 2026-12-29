@@ -271,7 +271,8 @@ export function forM3u(
   const start = startMs + shift;
   const end = endMs + shift;
   if (template !== undefined && kind === "append") return joinQuery(liveUrl, fromTemplate(template, start, end, nowMs, tz));
-  if (template !== undefined) return fromTemplate(template, start, end, nowMs, tz);
+  // Only the query ("?utc=${start}") under shift, default or no type: it belongs on the live address, alone it is no address.
+  if (template !== undefined) return /^\s*[?&]/.test(template) ? joinQuery(liveUrl, fromTemplate(template.trim(), start, end, nowMs, tz)) : fromTemplate(template, start, end, nowMs, tz);
   // "append" with no template: the common ?utc=&lutc= query, as "shift" (Kodi's convention).
   if (kind === "shift" || kind === "timeshift" || kind === "default" || kind === "append") return joinQuery(liveUrl, fromTemplate(SHIFT_TEMPLATE, start, end, nowMs));
   if (kind !== undefined && (kind.startsWith("flussonic") || kind === "fs")) return flussonic(liveUrl, start, end);
