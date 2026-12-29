@@ -39,7 +39,6 @@ import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
-import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
 
 /** What the channels screen hands the tiles: the list's state, the channels and what each tile shows. */
@@ -154,7 +153,8 @@ private fun ChannelTile(
                 if (playing) {
                     tv.own.owntv.ui.components.PlayingMark(Modifier, tint = tv.own.owntv.ui.theme.liveAccent)
                 } else if (channel.id in set.favoriteIds) {
-                    OwnTVIcon(OwnTVIcon.FAVORITE, stageAccent.accent, Modifier.size(TILE_ICON.mpx), filled = true)
+                    val ink = if (focused) StageColors.FxText else StageColors.Text
+                    OwnTVIcon(OwnTVIcon.FAVORITE, ink, Modifier.size(TILE_ICON.mpx), filled = true)
                 }
             }
             if (now != null) StageProgress(progressOf(now), Modifier.fillMaxWidth(), flat = true)

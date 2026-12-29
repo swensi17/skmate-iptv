@@ -46,7 +46,7 @@ internal val REMOTE_ACTION_LOOK: Map<RemoteShortcutAction, Pair<Int, OwnTVIcon>>
     Action.REWIND to (R.string.settings_remote_button_rewind to OwnTVIcon.SEEK_BACK),
     Action.FAST_FORWARD to (R.string.settings_remote_button_fast_forward to OwnTVIcon.SEEK_FORWARD),
     Action.RESTART_CHANNEL to (R.string.settings_live_key_action_restart to OwnTVIcon.REFRESH),
-    Action.TOGGLE_FAVORITE to (R.string.player_tool_favorite to OwnTVIcon.STAR),
+    Action.TOGGLE_FAVORITE to (R.string.player_tool_favorite to OwnTVIcon.FAVORITE),
     Action.TOGGLE_RECORDING to (R.string.recording_record to OwnTVIcon.REC),
     Action.OPEN_QUALITY_CONTROLS to (R.string.player_tool_quality to OwnTVIcon.VIDEO),
     Action.OPEN_SLEEP_TIMER to (R.string.player_sleep_timer to OwnTVIcon.BEDTIME),

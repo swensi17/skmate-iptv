@@ -81,7 +81,6 @@ import tv.own.owntv.R
 import tv.own.owntv.core.i18n.HorizontalDirection
 import tv.own.owntv.core.i18n.horizontalDirection
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.theme.OwnTVTheme
 import tv.own.owntv.ui.theme.animationsOn
 
 /**
@@ -439,7 +438,6 @@ private fun AudioBtn(
     onClick: () -> Unit,
 ) {
     val a = stageAccent
-    val colors = OwnTVTheme.colors
     val d = if (big) 52.mpx else 44.mpx
     StageSurface(
         onClick = { if (enabled) onClick() },
@@ -458,7 +456,7 @@ private fun AudioBtn(
             icon,
             tint = when {
                 focused -> a.onAccent
-                favorite -> colors.favorite
+                favorite -> StageColors.Text
                 else -> stageTone(Color(0xFFE6EEEA), StageColors.ItemText)
             },
             filled = favorite || icon == OwnTVIcon.PLAY,

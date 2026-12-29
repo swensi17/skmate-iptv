@@ -1108,7 +1108,7 @@ fun PlayerHud(
                             tv.own.owntv.core.settings.PlayerTile.FAVORITE to onToggleFavorite?.let {
                                 TvBoxAction(
                                     stringResource(if (favorite) R.string.content_favorited else R.string.player_tool_favorite),
-                                    if (favorite) OwnTVIcon.FAVORITE else OwnTVIcon.STAR, it, active = favorite,
+                                    OwnTVIcon.FAVORITE, it, active = favorite,
                                 )
                             },
                             tv.own.owntv.core.settings.PlayerTile.RECORD to onRecordThis?.let {

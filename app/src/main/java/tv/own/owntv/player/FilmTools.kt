@@ -31,7 +31,7 @@ internal fun filmTools(player: PlaybackEngine, doors: FilmDoors): Map<PlayerCont
         PlayerControl.FAVOURITE to doors.favorite?.let {
             TvBoxAction(
                 stringResource(if (it.on) R.string.content_favorited else R.string.player_tool_favorite),
-                if (it.on) OwnTVIcon.FAVORITE else OwnTVIcon.STAR, it.flip, active = it.on,
+                OwnTVIcon.FAVORITE, it.flip, active = it.on,
             )
         },
         PlayerControl.MINI_PLAYER to doors.go[PlayerControl.MINI_PLAYER]?.let {

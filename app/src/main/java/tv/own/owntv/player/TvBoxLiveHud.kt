@@ -96,6 +96,8 @@ internal fun TvBoxActionRow(
             val own = look.tint.asColor()
             val tint = when {
                 focused -> onAccent
+                // A favourite is told by its whole heart, not by a colour.
+                action.active && action.icon == OwnTVIcon.FAVORITE -> own ?: ink
                 action.active -> own ?: if (bar.accent != null) accent else tv.own.owntv.ui.theme.liveAccent
                 else -> own ?: ink.copy(alpha = 0.86f)
             }
