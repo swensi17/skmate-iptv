@@ -1,8 +1,9 @@
 import { offlineNow } from "../platform/oldTv";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { ZOOM_MODES, zoomLook, zoomTransform, type FailureReason, type TrackOption, type ZoomMode } from "@skmate/player";
+import { languageIdentity, ZOOM_MODES, zoomLook, zoomTransform, type FailureReason, type TrackOption, type ZoomMode } from "@skmate/player";
 import { Icon, Option, Popup } from "@skmate/ui";
 import { t, type Key } from "../i18n";
+import { LANGUAGES } from "../i18n/languages";
 import { clock } from "../time";
 import { MarkShapes } from "./MarkShapes";
 import { SET_ICONS } from "./settingsIcons";
@@ -310,12 +311,32 @@ function languageName(code: string): string {
   if (Names) {
     try { const n = new Names([document.documentElement.lang || "en"], { type: "language" }).of(c); if (n && n.toLowerCase() !== c.toLowerCase()) return n.charAt(0).toUpperCase() + n.slice(1); } catch { /* not a tag it knows */ }
   }
-  return c.toUpperCase();
+  // An older engine: the language's name in itself, as the app's own list of languages has it.
+  const id = languageIdentity(c);
+  return LANGUAGES.find((l) => languageIdentity(l.code) === id)?.name ?? OTHER_LANGUAGES[id] ?? c.toUpperCase();
 }
+
+/** The languages films come in that the app itself does not speak, each in its own words. */
+const OTHER_LANGUAGES: Record<string, string> = {
+  ukr: "Українська", bel: "Беларуская", hye: "Հայերեն", kat: "ქართული", aze: "Azərbaycanca", heb: "עברית", fas: "فارسی", fin: "Suomi", ell: "Ελληνικά",
+  ron: "Română", bul: "Български", srp: "Српски", hrv: "Hrvatski", slk: "Slovenčina", slv: "Slovenščina", est: "Eesti", lav: "Latviešu", lit: "Lietuvių", tha: "ไทย", vie: "Tiếng Việt",
+  ind: "Indonesia", tuk: "Türkmençe", mon: "Монгол", nor: "Norsk", cat: "Català",
+};
 
 /** TrackOptionText.kt displayLabel: the stream's label, else the language's name, else "Audio N" / "Subtitle N". */
 export function trackLabel(x: TrackOption, kind: "audio" | "subtitle", index: number): string {
-  return x.label.trim() || languageName(x.lang) || t(kind === "audio" ? "pfAudioN" : "pfSubtitleN", { n: index + 1 });
+  const label = x.label.trim();
+  // "3" (a track with nothing but its place) and "rus" (its code in the place of a name) say less than what follows.
+  const bare = /^\d+$/.test(label) || (label !== "" && label.toLowerCase() === x.lang.trim().toLowerCase());
+  return (bare ? "" : label) || languageName(x.lang) || t(kind === "audio" ? "pfAudioN" : "pfSubtitleN", { n: index + 1 });
+}
+
+/** The names of a whole list: two of the same name are told apart by their language, else by a number (#6017). */
+export function trackLabels(list: readonly TrackOption[], kind: "audio" | "subtitle"): string[] {
+  const plain = list.map((x, i) => trackLabel(x, kind, i));
+  const same = (names: readonly string[], i: number) => names.filter((n) => n === names[i]).length > 1;
+  const told = plain.map((n, i) => { const lang = same(plain, i) ? languageName((list[i] as TrackOption).lang) : ""; return lang && lang !== n ? `${lang}, ${n}` : n; });
+  return told.map((n, i) => (same(told, i) ? `${n} ${told.slice(0, i + 1).filter((x) => x === n).length}` : n));
 }
 
 /**
@@ -327,6 +348,7 @@ export function TrackDialog(p: {
 }) {
   const offRow = p.kind === "subtitle";
   const chosen = p.tracks.findIndex((x) => x.selected);
+  const names = trackLabels(p.tracks, p.kind);
   useEffect(() => {
     const id = chosen >= 0 ? `trk-${chosen}` : offRow ? "trk-off" : "trk-0";
     setTimeout(() => (document.querySelector<HTMLElement>(`[data-focus="${id}"]`))?.focus(), 30);
@@ -335,7 +357,7 @@ export function TrackDialog(p: {
     <Popup title={t(p.kind === "audio" ? "pfAudioTrack" : "pfSubtitlesTitle")} width={640} onClose={p.onClose}>
       {p.tracks.length === 0 && !offRow ? <div class="pv-no-tracks">{t("pfNoTracks")}</div> : null}
       {offRow ? <Option id="trk-off" title={t("tbOff")} checked={chosen < 0} onClick={() => p.onPick(null)} /> : null}
-      {p.tracks.map((x, i) => <Option key={x.id} id={`trk-${i}`} title={trackLabel(x, p.kind, i)} checked={x.selected} onClick={() => p.onPick(x)} />)}
+      {p.tracks.map((x, i) => <Option key={x.id} id={`trk-${i}`} title={names[i] as string} checked={x.selected} onClick={() => p.onPick(x)} />)}
     </Popup>
   );
 }
