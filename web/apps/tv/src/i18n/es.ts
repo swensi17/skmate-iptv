@@ -1543,6 +1543,7 @@ export const es: Record<keyof typeof en, string> = {
   backUsual: "A la lista de canales",
   backHint: "Pulsa dos veces seguidas para salir del reproductor",
   plReasonMixed: "El navegador bloquea este canal: su dirección no es segura (http). Funciona en la aplicación SkMate IPTV",
+  languageNames: "Árabe|Bengalí|Búlgaro|Checo|Danés|Alemán|Griego|Inglés|Estonio|Persa|Finés|Francés|Hebreo|Hindi|Croata|Húngaro|Indonesio|Italiano|Japonés|Coreano|Letón|Lituano|Malayálam|Malayo|Neerlandés|Noruego|Polaco|Portugués|Rumano|Ruso|Eslovaco|Esloveno|Español|Serbio|Sueco|Tailandés|Turco|Ucraniano|Vietnamita|Chino|Bosnio|Catalán|Kurdo|Macedonio|Punyabí|Albanés|Tamil|Telugu|Filipino|Urdu|Azerbaiyano|Bielorruso|Euskera|Armenio|Georgiano|Kazajo|Kirguís|Mongol|Tártaro|Tayiko|Turcomano|Uzbeko",
   surroundTitle: "Sonido 5.1 al receptor",
   surroundDesc: "Se elige en los ajustes de sonido del televisor",
 };

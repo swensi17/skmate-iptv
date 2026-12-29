@@ -30,7 +30,7 @@ function tv() {
     getCurrentTime: () => (x.moving ? (at += 2000) : at),
     getTotalTrackInfo: () => x.total,
     getCurrentStreamInfo: () => x.current,
-    setSelectTrack() { /* not asked */ },
+    setSelectTrack(type: string, n: number) { need(`select ${type} ${n}`, "PLAYING"); },
   };
   return { av, calls, x, state: () => state };
 }
@@ -56,6 +56,18 @@ beforeEach(() => {
   vi.stubGlobal("getComputedStyle", () => ({ objectFit: fit }));
 });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+describe("the sound on Samsung's player", () => {
+  it("is chosen with the first moment it plays: the TV refuses it before", async () => {
+    t.x.total = [V, { ...A, extra_info: '{"language":"eng"}' }, { ...A, index: 2 }];
+    t.x.current = [V, t.x.total[1] as Track];
+    const e = new AvPlayEngine();
+    await e.start(screen(), { url: "u", sound: (list) => list.find((x) => x.lang === "rus") ?? null });
+    expect(t.calls[t.calls.indexOf("play") + 1]).toBe("select AUDIO 2");
+    expect(e.tracks()?.audio().map((x) => x.selected)).toEqual([false, true]);
+    e.stop();
+  });
+});
 
 describe("the box of Samsung's picture", () => {
   it("is asked for again when the TV refused it", async () => {

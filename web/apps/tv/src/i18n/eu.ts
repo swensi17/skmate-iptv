@@ -1543,6 +1543,7 @@ export const eu: Record<keyof typeof en, string> = {
   backUsual: "Kanalen zerrendara",
   backHint: "Sakatu bi aldiz jarraian erreproduzigailutik irteteko",
   plReasonMixed: "Nabigatzaileak kanal hau blokeatzen du: helbidea ez da segurua (http). SkMate IPTV aplikazioan badabil",
+  languageNames: "Arabiera|Bengalera|Bulgariera|Txekiera|Daniera|Alemana|Greziera|Ingelesa|Estoniera|Persiera|Finlandiera|Frantsesa|Hebreera|Hindia|Kroaziera|Hungariera|Indonesiera|Italiera|Japoniera|Koreera|Letoniera|Lituaniera|Malabarera|Malaysiera|Nederlandera|Norvegiera|Poloniera|Portugesa|Errumaniera|Errusiera|Eslovakiera|Esloveniera|Gaztelania|Serbiera|Suediera|Thailandiera|Turkiera|Ukrainera|Vietnamera|Txinera|Bosniera|Katalana|Kurduera|Mazedoniera|Punjabera|Albaniera|Tamilera|Telugua|Filipinera|Urdua|Azerbaijanera|Bielorrusiera|Euskara|Armeniera|Georgiera|Kazakhera|Kirgizera|Mongoliera|Tatarera|Tajikera|Turkmenera|Uzbekera",
   surroundTitle: "5.1 soinua anplifikadorera",
   surroundDesc: "Telebistaren soinu-ezarpenetan aukeratzen da",
 };

@@ -78,7 +78,8 @@ export function avTrackOption(t: AvTrack, n: number, selected: boolean): TrackOp
   }
   lang = saidLanguage(lang);
   // With no name and no language its number stands for a name: the choice is remembered by it.
-  return { id: t.index, label: label || (lang ? "" : `${n + 1}`), lang, selected };
+  const codec = /"?fourCC"?\s*[:=]\s*"?([\w-]+)/i.exec(t.extra_info || "")?.[1];
+  return { id: t.index, label: label || (lang ? "" : `${n + 1}`), lang, selected, ...(codec ? { codec } : {}) };
 }
 
 /** The object and the page's (empty, hidden) video carry this while the picture stands: the page is see-through over it (platform/videoPlane.ts). */
@@ -213,6 +214,10 @@ export class AvPlayEngine implements PlayerEngine {
             if (source.fromStart) { try { av.seekTo?.(0, () => undefined, () => undefined); } catch { /* refused */ } }
             av.play();
             plays = true;
+            // The TV takes a sound track only once it plays (AVPlay API): asked at once, before the first of it is heard.
+            const own = this.tracks();
+            const sound = own && source.sound?.(own.audio(), true);
+            if (own && sound) own.selectAudio(sound.id);
             // The picture lies on the plane under the page: from now on the page is see-through over it.
             this.shows = true;
             this.object?.setAttribute(PLANE_ATTR, "on");

@@ -257,6 +257,12 @@ export class HlsJsEngine implements PlayerEngine {
         if (cap) hls.autoLevelCapping = capLevelFor(data.levels.map((l) => l.height), cap);
         playWithSound(video);
       });
+      // Said while hls.js is still choosing: only this track's playlist and pieces are asked for, not the default's first.
+      hls.on(HlsLib.Events.AUDIO_TRACKS_UPDATED, () => {
+        const own = plays ? null : this.tracks();
+        const sound = own && source.sound?.(own.audio(), true);
+        if (own && sound) own.selectAudio(sound.id);
+      });
       hls.loadSource(source.url);
       hls.attachMedia(video);
     });

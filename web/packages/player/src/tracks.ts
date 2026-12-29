@@ -5,6 +5,9 @@
  * `audioTracks` / `textTracks` (only where the browser has them: feature-checked, never assumed).
  */
 
+import { languageIdentity, saidLanguage, trackLanguage } from "./language";
+export * from "./language";
+
 /** One audio or subtitle track (Android TrackOption): an engine-scoped id, the stream's own label and language. */
 export interface TrackOption {
   id: number;
@@ -13,6 +16,10 @@ export interface TrackOption {
   /** The language tag as the stream writes it ("en", "eng", "ger", "en-US"); "" when none. */
   lang: string;
   selected: boolean;
+  /** A sound track made for a part of the viewers (a described picture, a commentary): never chosen by itself. */
+  aside?: boolean;
+  /** The codec, where the player tells it: two tracks of one name are told apart by it. */
+  codec?: string;
 }
 
 /** What an engine can tell about its tracks and switch. */
@@ -29,42 +36,15 @@ export interface TrackSource {
 /** The stored subtitle choice meaning "the user turned subtitles off here" (PlaybackPrefsStore.SUBTITLES_OFF). */
 export const SUBTITLES_OFF = "off";
 
-/** ISO 639-2/B ("bibliographic") codes and their 639-2/T forms: broadcast tracks often carry `ger`, `fre`. */
-const B_TO_T: Record<string, string> = {
-  alb: "sqi", arm: "hye", baq: "eus", bur: "mya", chi: "zho", cze: "ces", dut: "nld", fre: "fra", geo: "kat", ger: "deu",
-  gre: "ell", ice: "isl", mac: "mkd", mao: "mri", may: "msa", per: "fas", rum: "ron", slo: "slk", tib: "bod", wel: "cym",
-};
-
-/** ISO 639-1 → 639-2/T, what Java's `Locale.isO3Language` gives Android for the two-letter tags. */
-const ONE_TO_THREE: Record<string, string> = {
-  af: "afr", am: "amh", ar: "ara", az: "aze", be: "bel", bg: "bul", bn: "ben", bo: "bod", bs: "bos", ca: "cat", cs: "ces",
-  cy: "cym", da: "dan", de: "deu", el: "ell", en: "eng", es: "spa", et: "est", eu: "eus", fa: "fas", fi: "fin", fr: "fra",
-  ga: "gle", gl: "glg", gu: "guj", he: "heb", iw: "heb", hi: "hin", hr: "hrv", hu: "hun", hy: "hye", id: "ind", in: "ind",
-  is: "isl", it: "ita", ja: "jpn", ka: "kat", kk: "kaz", km: "khm", kn: "kan", ko: "kor", ku: "kur", ky: "kir", la: "lat",
-  lo: "lao", lt: "lit", lv: "lav", mk: "mkd", ml: "mal", mn: "mon", mr: "mar", ms: "msa", my: "mya", nb: "nob", ne: "nep",
-  nl: "nld", nn: "nno", no: "nor", pa: "pan", pl: "pol", ps: "pus", pt: "por", ro: "ron", ru: "rus", si: "sin", sk: "slk",
-  sl: "slv", so: "som", sq: "sqi", sr: "srp", sv: "swe", sw: "swa", ta: "tam", te: "tel", tg: "tgk", th: "tha", tk: "tuk",
-  tl: "tgl", tr: "tur", uk: "ukr", ur: "urd", uz: "uzb", vi: "vie", yi: "yid", zh: "zho", zu: "zul",
-};
-
-/** One spelling per language: "en", "eng", "en-US" → "eng"; "ger", "de" → "deu". Unknown codes stay as they are. */
-export function languageIdentity(code: string): string {
-  const raw = code.trim().replace(/_/g, "-").toLowerCase();
-  const base = raw.split("-")[0] ?? "";
-  const t = B_TO_T[base] ?? base;
-  return ONE_TO_THREE[t] ?? t;
-}
-
-/** A language as a stream tells it, "" for the ways of saying "not known". */
-export function saidLanguage(lang: string | null | undefined): string {
-  const l = (lang ?? "").trim();
-  return /^(und|undefined|unknown|unk|mis|mul|zxx|qaa|none|\(?null\)?)$/i.test(l) ? "" : l;
-}
-
-/** The names a playlist gives to the tracks a TV lists without any: only when there are as many, in the same order. */
-export function namedBy(tracks: readonly TrackOption[], names: ReadonlyArray<{ label?: string; lang: string }>): TrackOption[] {
-  if (names.length !== tracks.length || tracks.some((x) => x.label.trim() || x.lang.trim())) return tracks.slice();
-  return tracks.map((x, i) => ({ ...x, label: names[i]?.label ?? "", lang: saidLanguage(names[i]?.lang) }));
+/** What is known of the tracks from elsewhere (the playlist, the TV's media service), for those the TV lists bare: only when there are as many, in the same order. */
+export function namedBy(tracks: readonly TrackOption[], names: ReadonlyArray<{ label?: string; lang: string; codec?: string; aside?: boolean }>): TrackOption[] {
+  if (names.length !== tracks.length) return tracks.slice();
+  const bare = !tracks.some((x) => x.label.trim() || x.lang.trim());
+  return tracks.map((x, i) => {
+    const n = names[i] as (typeof names)[number];
+    const more = { ...(n.codec && !x.codec ? { codec: n.codec } : {}), ...(n.aside ? { aside: true } : {}) };
+    return bare ? { ...x, label: n.label ?? "", lang: saidLanguage(n.lang), ...more } : { ...x, ...more };
+  });
 }
 
 /** Android subtitleLanguageMatches: ISO 639-1/2 and regional tags match one another (eng, en, en-US). */
@@ -73,29 +53,74 @@ export function languageMatches(preferred: string, actual: string | null | undef
   return languageIdentity(preferred) === languageIdentity(actual);
 }
 
-/** TrackMemory.audioToSelect: the track to switch to for [lang], or null when none matches or one already plays. */
-export function audioToSelect(tracks: readonly TrackOption[], lang: string | null | undefined, name?: string | null): TrackOption | null {
-  if (lang && lang.trim()) {
-    if (tracks.some((x) => x.selected && languageMatches(lang, x.lang))) return null;
-    const byLang = tracks.find((x) => languageMatches(lang, x.lang));
-    if (byLang) return byLang;
+/** What was picked by hand for a channel or a film (ItemPrefs): the language, the name, and the place among so many tracks. */
+export interface KeptSound { audio?: string | undefined; audioName?: string | undefined; audioAt?: number | undefined; audioOf?: number | undefined }
+
+/** Settings › Preferred audio language: the app's own, whatever the stream begins with, or a language's code (ISO 639-2). */
+export const SOUND_OF_APP = "app";
+export const SOUND_OF_STREAM = "stream";
+/** The language asked for by [setting] while the app speaks [app]; "" to leave the stream as it is. */
+export const soundLanguage = (setting: string, app: string): string => (setting === SOUND_OF_STREAM ? "" : setting === SOUND_OF_APP ? app : setting);
+
+const ASIDE_RX = /тифло|комментар|для слепых|незряч|слабовидящ|comment|descri(?:bed|ption|ptive)|visual(?:ly)? impair|narrat|(?:^|[^a-z])ad(?:$|[^a-z])/i;
+/** A track with a commentary or a description of the picture, by its own mark or its name. */
+export const isAside = (x: TrackOption): boolean => x.aside === true || ASIDE_RX.test(x.label);
+
+/** The track picked by hand before, found again in this stream; null when it is not here. */
+function keptTrack(tracks: readonly TrackOption[], kept: KeptSound): TrackOption | null {
+  const lang = kept.audio?.trim() ?? "";
+  const name = kept.audioName?.trim().toLowerCase() ?? "";
+  const place = kept.audioAt !== undefined && kept.audioOf === tracks.length ? tracks[kept.audioAt] : undefined;
+  // Neither a language nor a name was there to keep: the same place, while the tracks are still as nameless.
+  if (!lang && !name) return place && !place.label.trim() && !place.lang.trim() ? place : null;
+  let found = lang ? tracks.filter((x) => languageMatches(lang, trackLanguage(x))) : [];
+  if (name) {
+    // Another language under the same name ("Stereo") is another track.
+    const named = tracks.filter((x) => x.label.trim().toLowerCase() === name && (!lang || !trackLanguage(x) || languageMatches(lang, trackLanguage(x))));
+    if (named.length > 0) found = named;
   }
-  // Android 2.5.2 (applyRememberedAudio): a channel's track kept by its name, with a choice to make.
-  if (!name || !name.trim() || tracks.length < 2) return null;
-  const n = name.trim();
-  const track = tracks.find((x) => x.label === n) ?? tracks.find((x) => x.label.toLowerCase() === n.toLowerCase());
-  return track && !track.selected ? track : null;
+  if (found.length === 0) return null;
+  return (place && found.indexOf(place) >= 0 ? place : undefined) ?? found.find((x) => x.selected) ?? found.find((x) => !isAside(x)) ?? (found[0] as TrackOption);
 }
 
 /**
- * The track in the app's own language, for one who never chose (#5906): only with a choice to make, and only once the
- * stream names its languages. null: nothing to switch, it plays already or there is none.
+ * The one rule of the sound: the track picked by hand for this channel or film, else the one in [language], else what
+ * the stream begins with. Returns the track to switch to, null to leave everything as it is (it plays already, there is
+ * no such language, nothing to choose from).
  */
-export function audioInLanguage(tracks: readonly TrackOption[], appLanguage: string | null | undefined): TrackOption | null {
-  if (tracks.length < 2 || !appLanguage) return null;
-  // The app speaks Bokmål; streams mostly say just "Norwegian".
-  const asks = languageIdentity(appLanguage) === "nob" && !tracks.some((x) => languageMatches(appLanguage, x.lang)) ? "no" : appLanguage;
-  return audioToSelect(tracks, asks);
+export function chooseSound(tracks: readonly TrackOption[], kept: KeptSound | null | undefined, language: string): TrackOption | null {
+  if (tracks.length < 2) return null;
+  const mine = kept ? keptTrack(tracks, kept) : null;
+  if (mine) return mine.selected ? null : mine;
+  if (!language.trim()) return null;
+  const spoken = tracks.filter((x) => !isAside(x) && languageMatches(language, trackLanguage(x)));
+  return spoken.some((x) => x.selected) ? null : spoken[0] ?? null;
+}
+
+/** How often one list is switched: a TV that takes the switch and goes back is not fought with. */
+const SOUND_TRIES = 3;
+
+/** [chooseSound] over a list that comes piece by piece: asked anew when the tracks change, silent once one is picked by hand. */
+export class SoundChoice {
+  private list = "";
+  private left = 0;
+  private hand = false;
+  constructor(private readonly kept: KeptSound | null, private readonly language: string) {}
+
+  /** [anew]: the stream has just been opened (again): the tries are counted from here. */
+  next(tracks: readonly TrackOption[], anew = false): TrackOption | null {
+    if (anew) this.list = "";
+    if (this.hand || tracks.length < 2) return null;
+    const list = JSON.stringify(tracks.map((x) => [x.id, x.lang, x.label]));
+    if (list !== this.list) { this.list = list; this.left = SOUND_TRIES; }
+    if (this.left <= 0) return null;
+    const pick = chooseSound(tracks, this.kept, this.language);
+    if (pick) this.left--;
+    return pick;
+  }
+
+  /** The viewer picked one: it stays. */
+  byHand(): void { this.hand = true; }
 }
 
 export type SubtitleAction = { kind: "none" } | { kind: "off" } | { kind: "select"; track: TrackOption };
@@ -115,7 +140,7 @@ export function showSubtitleTile(subs: readonly TrackOption[]): boolean { return
 
 /* ---------- The <video> element's own lists (feature-checked: Chromium has `audioTracks` only behind a flag) ---------- */
 
-interface AudioTrackLike { id: string; label: string; language: string; enabled: boolean }
+interface AudioTrackLike { id: string; kind?: string; label: string; language: string; enabled: boolean }
 interface ListLike<T> { length: number; [i: number]: T; addEventListener?(type: string, fn: () => void): void; removeEventListener?(type: string, fn: () => void): void }
 
 function audioList(video: HTMLVideoElement): ListLike<AudioTrackLike> | null {
@@ -173,7 +198,7 @@ export function elementTracks(video: HTMLVideoElement): TrackSource {
       const out: TrackOption[] = [];
       for (let i = 0; i < list.length; i++) {
         const t = list[i] as AudioTrackLike;
-        out.push({ id: i, label: t.label || "", lang: saidLanguage(t.language), selected: !!t.enabled });
+        out.push({ id: i, label: /^\(null\)$/.test(t.label) ? "" : t.label || "", lang: saidLanguage(t.language), selected: !!t.enabled, ...(/^(commentary|descriptions|main-desc)$/.test(t.kind ?? "") ? { aside: true } : {}) });
       }
       return out;
     },
@@ -196,9 +221,12 @@ export function elementTracks(video: HTMLVideoElement): TrackSource {
 
 /* ---------- hls.js: its alternate renditions, plus the CEA-608 captions it puts on the element ---------- */
 
+/** The CHARACTERISTICS of a rendition that tells what is on the screen. */
+const DESCRIBES = /describes-video/;
+
 /** What of hls.js is used here (kept structural so the library is still loaded only when needed). */
 export interface HlsTrackApi {
-  readonly audioTracks: ReadonlyArray<{ name: string; lang?: string }>;
+  readonly audioTracks: ReadonlyArray<{ name: string; lang?: string; audioCodec?: string; characteristics?: string }>;
   audioTrack: number;
   readonly subtitleTracks: ReadonlyArray<{ name: string; lang?: string }>;
   subtitleTrack: number;
@@ -222,7 +250,8 @@ export function hlsTracks(hls: () => HlsTrackApi | null, video: HTMLVideoElement
     audio() {
       const h = hls();
       if (!h) return [];
-      return h.audioTracks.map((t, i) => ({ id: i, label: t.name || "", lang: t.lang || "", selected: i === h.audioTrack }));
+      return h.audioTracks.map((t, i) => ({ id: i, label: t.name || "", lang: t.lang || "", selected: i === h.audioTrack,
+        ...(t.audioCodec ? { codec: t.audioCodec } : {}), ...(DESCRIBES.test(t.characteristics ?? "") ? { aside: true } : {}) }));
     },
     subtitles() {
       const h = hls();
@@ -281,7 +310,7 @@ function renditionsOf(master: string, type: "AUDIO" | "SUBTITLES"): TrackOption[
     const key = `${label}|${lang}`;
     if (seen.has(key)) continue; // the same track in several groups (one per quality)
     seen.add(key);
-    out.push({ id: out.length, label, lang, selected: /DEFAULT=YES/.test(line) });
+    out.push({ id: out.length, label, lang, selected: /DEFAULT=YES/.test(line), ...(DESCRIBES.test(attr("CHARACTERISTICS")) ? { aside: true } : {}) });
   }
   return out;
 }

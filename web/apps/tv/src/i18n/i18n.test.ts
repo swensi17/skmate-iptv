@@ -42,6 +42,18 @@ describe("languages", () => {
 });
 
 describe("loading a language", () => {
+  it("names every language of sound, each once", async () => {
+    const { TRACK_LANGUAGES } = await import("./trackLanguages");
+    const { LANGUAGES } = await import("./languages");
+    const { loadLanguage } = await import("./index");
+    for (const { code } of LANGUAGES) {
+      await loadLanguage(code);
+      const names = t("languageNames").split("|");
+      expect(names.length, code).toBe(TRACK_LANGUAGES.length);
+      expect(new Set(names).size, code).toBe(names.length);
+    }
+    setLanguage("ru");
+  });
   it("fetches a language that is not in the app and shows it", async () => {
     const { loadLanguage, t } = await import("./index");
     const { de } = await import("./de");

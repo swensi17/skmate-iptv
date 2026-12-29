@@ -1,9 +1,9 @@
 import { offlineNow } from "../platform/oldTv";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { languageIdentity, ZOOM_MODES, zoomLook, zoomTransform, type FailureReason, type TrackOption, type ZoomMode } from "@skmate/player";
+import { onlyLanguage, saidLanguage, soundCodecName, trackLanguage, ZOOM_MODES, zoomLook, zoomTransform, type FailureReason, type TrackOption, type ZoomMode } from "@skmate/player";
 import { Icon, Option, Popup } from "@skmate/ui";
 import { t, type Key } from "../i18n";
-import { LANGUAGES } from "../i18n/languages";
+import { languageName } from "../i18n/trackLanguages";
 import { clock } from "../time";
 import { MarkShapes } from "./MarkShapes";
 import { SET_ICONS } from "./settingsIcons";
@@ -303,40 +303,33 @@ export function useZoomStyle(video: { current: HTMLVideoElement | null }, mode: 
   }, [mode, size?.w, size?.h, win]);
 }
 
-/** A language's own name in the app's language where the browser can say it (Intl.DisplayNames: not on Chromium 63), else its code. */
-function languageName(code: string): string {
-  const c = code.trim();
-  if (!c || c.toLowerCase() === "und") return "";
-  const Names = (Intl as unknown as { DisplayNames?: new (l: string[], o: { type: string }) => { of(c: string): string | undefined } }).DisplayNames;
-  if (Names) {
-    try { const n = new Names([document.documentElement.lang || "en"], { type: "language" }).of(c); if (n && n.toLowerCase() !== c.toLowerCase()) return n.charAt(0).toUpperCase() + n.slice(1); } catch { /* not a tag it knows */ }
-  }
-  // An older engine: the language's name in itself, as the app's own list of languages has it.
-  const id = languageIdentity(c);
-  return LANGUAGES.find((l) => languageIdentity(l.code) === id)?.name ?? OTHER_LANGUAGES[id] ?? c.toUpperCase();
-}
-
-/** The languages films come in that the app itself does not speak, each in its own words. */
-const OTHER_LANGUAGES: Record<string, string> = {
-  ukr: "Українська", bel: "Беларуская", hye: "Հայերեն", kat: "ქართული", aze: "Azərbaycanca", heb: "עברית", fas: "فارسی", fin: "Suomi", ell: "Ελληνικά",
-  ron: "Română", bul: "Български", srp: "Српски", hrv: "Hrvatski", slk: "Slovenčina", slv: "Slovenščina", est: "Eesti", lav: "Latviešu", lit: "Lietuvių", tha: "ไทย", vie: "Tiếng Việt",
-  ind: "Indonesia", tuk: "Türkmençe", mon: "Монгол", nor: "Norsk", cat: "Català",
-};
-
 /** TrackOptionText.kt displayLabel: the stream's label, else the language's name, else "Audio N" / "Subtitle N". */
 export function trackLabel(x: TrackOption, kind: "audio" | "subtitle", index: number): string {
   const label = x.label.trim();
+  if (kind === "audio") {
+    // The language first, in the app's words, and what the stream adds to it (#6017): "Русский, Дубляж".
+    const said = trackLanguage(x), lang = said ? languageName(said.length > 3 || said.length < 2 ? x.lang : said) : "";
+    const more = !onlyLanguage(label);
+    if (!lang) return more ? label : t("pfAudioN", { n: index + 1 });
+    return !more ? lang : label.toLowerCase().indexOf(lang.toLowerCase()) >= 0 ? label : `${lang}, ${label}`;
+  }
   // "3" (a track with nothing but its place) and "rus" (its code in the place of a name) say less than what follows.
   const bare = /^\d+$/.test(label) || (label !== "" && label.toLowerCase() === x.lang.trim().toLowerCase());
-  return (bare ? "" : label) || languageName(x.lang) || t(kind === "audio" ? "pfAudioN" : "pfSubtitleN", { n: index + 1 });
+  return (bare ? "" : label) || languageName(saidLanguage(x.lang)) || t("pfSubtitleN", { n: index + 1 });
 }
 
-/** The names of a whole list: two of the same name are told apart by their language, else by a number (#6017). */
+/** The names of a whole list. Alike: subtitles by the language, sound by the codec where every one has its own, else by a number (#6017). */
 export function trackLabels(list: readonly TrackOption[], kind: "audio" | "subtitle"): string[] {
   const plain = list.map((x, i) => trackLabel(x, kind, i));
-  const same = (names: readonly string[], i: number) => names.filter((n) => n === names[i]).length > 1;
-  const told = plain.map((n, i) => { const lang = same(plain, i) ? languageName((list[i] as TrackOption).lang) : ""; return lang && lang !== n ? `${lang}, ${n}` : n; });
-  return told.map((n, i) => (same(told, i) ? `${n} ${told.slice(0, i + 1).filter((x) => x === n).length}` : n));
+  const alike = (names: readonly string[], i: number) => names.map((n, j) => (n === names[i] ? j : -1)).filter((j) => j >= 0);
+  const told = plain.map((n, i) => {
+    const group = alike(plain, i);
+    if (group.length < 2) return n;
+    if (kind === "subtitle") { const lang = languageName(saidLanguage((list[i] as TrackOption).lang)); return lang && lang !== n ? `${lang}, ${n}` : n; }
+    const codecs = group.map((j) => soundCodecName(list[j]?.codec));
+    return codecs.every((c, j) => c !== "" && codecs.indexOf(c) === j) ? `${n}, ${soundCodecName(list[i]?.codec)}` : n;
+  });
+  return told.map((n, i) => { const group = alike(told, i); return group.length > 1 ? `${n} ${group.indexOf(i) + 1}` : n; });
 }
 
 /**

@@ -1543,6 +1543,7 @@ export const tr: Record<keyof typeof en, string> = {
   backUsual: "Kanal listesine",
   backHint: "Oynatıcıdan çıkmak için art arda iki kez basın",
   plReasonMixed: "Tarayıcı bu kanalı engelliyor: adresi güvenli değil (http). SkMate IPTV uygulamasında açılır",
+  languageNames: "Arapça|Bengalce|Bulgarca|Çekçe|Danca|Almanca|Yunanca|İngilizce|Estonca|Farsça|Fince|Fransızca|İbranice|Hintçe|Hırvatça|Macarca|Endonezce|İtalyanca|Japonca|Korece|Letonca|Litvanca|Malayalam dili|Malayca|Felemenkçe|Norveççe|Lehçe|Portekizce|Rumence|Rusça|Slovakça|Slovence|İspanyolca|Sırpça|İsveççe|Tayca|Türkçe|Ukraynaca|Vietnamca|Çince|Boşnakça|Katalanca|Kürtçe|Makedonca|Pencapça|Arnavutça|Tamilce|Telugu dili|Filipince|Urduca|Azerbaycan dili|Belarusça|Baskça|Ermenice|Gürcüce|Kazakça|Kırgızca|Moğolca|Tatarca|Tacikçe|Türkmence|Özbekçe",
   surroundTitle: "Amfiye 5.1 ses",
   surroundDesc: "TV'nin ses ayarlarından seçilir",
 };

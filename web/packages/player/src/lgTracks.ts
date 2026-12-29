@@ -30,11 +30,11 @@ export function lgSubtitles(answer: string): Array<{ lang: string }> | null {
   } catch { return null; }
 }
 
-/** The languages of the sound tracks in the same answer: the element of many LG models counts them and names none (#6017). */
-export function lgAudio(answer: string): Array<{ lang: string }> {
+/** The languages and codecs of the sound tracks in the same answer (`audioTrackInfo`): the element of many LG models counts them and names none (#6017). */
+export function lgAudio(answer: string): Array<{ lang: string; codec?: string }> {
   try {
-    const info = (JSON.parse(answer) as { sourceInfo?: { programInfo?: Array<{ audioTrackInfo?: Array<{ language?: string }> }> } }).sourceInfo;
-    return (info?.programInfo?.[0]?.audioTrackInfo ?? []).map((t) => ({ lang: saidLanguage(t.language) }));
+    const info = (JSON.parse(answer) as { sourceInfo?: { programInfo?: Array<{ audioTrackInfo?: Array<{ language?: string; codec?: string }> }> } }).sourceInfo;
+    return (info?.programInfo?.[0]?.audioTrackInfo ?? []).map((t) => ({ lang: saidLanguage(t.language), ...(t.codec ? { codec: t.codec } : {}) }));
   } catch { return []; }
 }
 
@@ -42,7 +42,7 @@ export function lgAudio(answer: string): Array<{ lang: string }> {
 export class LgSubtitles {
   private list: Array<{ lang: string }> = [];
   /** The sound tracks as the TV names them. */
-  sounds: Array<{ lang: string }> = [];
+  sounds: Array<{ lang: string; codec?: string }> = [];
   private shown: number | null = null;
   private id = "";
   private timer: ReturnType<typeof setInterval> | null = null;

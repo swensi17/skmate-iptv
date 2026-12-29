@@ -1543,6 +1543,7 @@ export const cs: Record<keyof typeof en, string> = {
   backUsual: "Na seznam kanálů",
   backHint: "Stiskněte dvakrát po sobě pro odchod z přehrávače",
   plReasonMixed: "Prohlížeč tento kanál blokuje: jeho adresa není zabezpečená (http). V aplikaci SkMate IPTV funguje",
+  languageNames: "Arabština|Bengálština|Bulharština|Čeština|Dánština|Němčina|Řečtina|Angličtina|Estonština|Perština|Finština|Francouzština|Hebrejština|Hindština|Chorvatština|Maďarština|Indonéština|Italština|Japonština|Korejština|Lotyština|Litevština|Malajálamština|Malajština|Nizozemština|Norština|Polština|Portugalština|Rumunština|Ruština|Slovenština|Slovinština|Španělština|Srbština|Švédština|Thajština|Turečtina|Ukrajinština|Vietnamština|Čínština|Bosenština|Katalánština|Kurdština|Makedonština|Paňdžábština|Albánština|Tamilština|Telugština|Filipínština|Urdština|Ázerbájdžánština|Běloruština|Baskičtina|Arménština|Gruzínština|Kazaština|Kyrgyzština|Mongolština|Tatarština|Tádžičtina|Turkmenština|Uzbečtina",
   surroundTitle: "Zvuk 5.1 do zesilovače",
   surroundDesc: "Vybírá se v nastavení zvuku televizoru",
 };

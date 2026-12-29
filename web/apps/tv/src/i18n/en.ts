@@ -1543,6 +1543,7 @@ export const en: Record<keyof typeof ru, string> = {
   backUsual: "To the channel list",
   backHint: "Press twice in a row to leave the player",
   plReasonMixed: "This channel works over http only. Open http://skmate.uz",
+  languageNames: "Arabic|Bangla|Bulgarian|Czech|Danish|German|Greek|English|Estonian|Persian|Finnish|French|Hebrew|Hindi|Croatian|Hungarian|Indonesian|Italian|Japanese|Korean|Latvian|Lithuanian|Malayalam|Malay|Dutch|Norwegian|Polish|Portuguese|Romanian|Russian|Slovak|Slovenian|Spanish|Serbian|Swedish|Thai|Turkish|Ukrainian|Vietnamese|Chinese|Bosnian|Catalan|Kurdish|Macedonian|Punjabi|Albanian|Tamil|Telugu|Filipino|Urdu|Azerbaijani|Belarusian|Basque|Armenian|Georgian|Kazakh|Kyrgyz|Mongolian|Tatar|Tajik|Turkmen|Uzbek",
   surroundTitle: "5.1 sound to a receiver",
   surroundDesc: "Set in the TV's own sound settings",
 };

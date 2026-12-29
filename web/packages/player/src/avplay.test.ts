@@ -3,7 +3,7 @@ import { agentOf, avFacts, AvPlayEngine, avTrackOption, defaultEngines } from ".
 
 describe("AVPlay tracks (#822)", () => {
   it("reads the language from extra_info", () => {
-    expect(avTrackOption({ index: 3, type: "AUDIO", extra_info: '{"fourCC":"AC3","language":"rus"}' }, 0, true)).toEqual({ id: 3, label: "", lang: "rus", selected: true });
+    expect(avTrackOption({ index: 3, type: "AUDIO", extra_info: '{"fourCC":"AC3","language":"rus"}' }, 0, true)).toEqual({ id: 3, label: "", lang: "rus", selected: true, codec: "AC3" });
     expect(avTrackOption({ index: 4, type: "AUDIO", extra_info: "{language: eng, bit_rate: 1}" }, 1, false).lang).toBe("eng");
     // The language is told by its name, not by the code in the place of a name (#6017).
     expect(avTrackOption({ index: 4, type: "AUDIO", extra_info: '{"language":"und"}' }, 1, false)).toEqual({ id: 4, label: "2", lang: "", selected: false });

@@ -1543,6 +1543,7 @@ export const nb: Record<keyof typeof en, string> = {
   backUsual: "Til kanallisten",
   backHint: "Trykk to ganger på rad for å forlate spilleren",
   plReasonMixed: "Nettleseren blokkerer kanalen: adressen er ikke sikker (http). Den virker i appen SkMate IPTV",
+  languageNames: "Arabisk|Bengali|Bulgarsk|Tsjekkisk|Dansk|Tysk|Gresk|Engelsk|Estisk|Persisk|Finsk|Fransk|Hebraisk|Hindi|Kroatisk|Ungarsk|Indonesisk|Italiensk|Japansk|Koreansk|Latvisk|Litauisk|Malayalam|Malayisk|Nederlandsk|Norsk|Polsk|Portugisisk|Rumensk|Russisk|Slovakisk|Slovensk|Spansk|Serbisk|Svensk|Thai|Tyrkisk|Ukrainsk|Vietnamesisk|Kinesisk|Bosnisk|Katalansk|Kurdisk|Makedonsk|Panjabi|Albansk|Tamil|Telugu|Filipino|Urdu|Aserbajdsjansk|Belarusisk|Baskisk|Armensk|Georgisk|Kasakhisk|Kirgisisk|Mongolsk|Tatarisk|Tadsjikisk|Turkmensk|Usbekisk",
   surroundTitle: "5.1-lyd til forsterkeren",
   surroundDesc: "Velges i lydinnstillingene på TV-en",
 };

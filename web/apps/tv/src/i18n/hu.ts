@@ -1543,6 +1543,7 @@ export const hu: Record<keyof typeof en, string> = {
   backUsual: "A csatornalistához",
   backHint: "Nyomja meg kétszer egymás után a lejátszó elhagyásához",
   plReasonMixed: "A böngésző letiltja ezt a csatornát: a címe nem biztonságos (http). A SkMate IPTV alkalmazásban működik",
+  languageNames: "Arab|Bangla|Bolgár|Cseh|Dán|Német|Görög|Angol|Észt|Perzsa|Finn|Francia|Héber|Hindi|Horvát|Magyar|Indonéz|Olasz|Japán|Koreai|Lett|Litván|Malajálam|Maláj|Holland|Norvég|Lengyel|Portugál|Román|Orosz|Szlovák|Szlovén|Spanyol|Szerb|Svéd|Thai|Török|Ukrán|Vietnámi|Kínai|Bosnyák|Katalán|Kurd|Macedón|Pandzsábi|Albán|Tamil|Telugu|Filippínó|Urdu|Azerbajdzsáni|Belarusz|Baszk|Örmény|Grúz|Kazah|Kirgiz|Mongol|Tatár|Tadzsik|Türkmén|Üzbég",
   surroundTitle: "5.1 hang az erősítőre",
   surroundDesc: "A tévé hangbeállításaiban választható ki",
 };
