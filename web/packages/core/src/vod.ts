@@ -114,18 +114,23 @@ export function inWatchingOrder<T extends { season: number; episode: number }>(e
 export const seasonsOf = (episodes: readonly { season: number }[]): number[] =>
   [...new Set(episodes.map((e) => e.season))].sort((a, b) => rank(a) - rank(b));
 
+/** One episode under two addresses, as playlists list a spare copy: the player steps over it, the list shows both. */
+type Numbered = { season: number; episode: number; title?: string };
+const sameEpisode = (a: Numbered, b: Numbered): boolean => a.episode > 0 && a.season === b.season && a.episode === b.episode && (a.title ?? "") === (b.title ?? "");
+
 /** The episode after [current] in watching order, or null after the last. */
 export function nextEpisode<T extends { id: string; season: number; episode: number }>(episodes: readonly T[], current: string): T | null {
   const order = inWatchingOrder(episodes);
   const i = order.findIndex((e) => e.id === current);
-  return i >= 0 ? order[i + 1] ?? null : null;
+  return i < 0 ? null : order.slice(i + 1).find((e) => !sameEpisode(e, order[i] as T)) ?? null;
 }
 
 /** The episode before [current] in watching order, or null before the first (Media Previous on a series). */
 export function previousEpisode<T extends { id: string; season: number; episode: number }>(episodes: readonly T[], current: string): T | null {
   const order = inWatchingOrder(episodes);
-  const i = order.findIndex((e) => e.id === current);
-  return i > 0 ? order[i - 1] ?? null : null;
+  const at = order.find((e) => e.id === current);
+  const before = at && order.slice(0, order.indexOf(at)).filter((e) => !sameEpisode(e, at)).pop();
+  return before ? order.find((e) => sameEpisode(e, before)) ?? null : null;
 }
 
 // --- An M3U's films and series ---
