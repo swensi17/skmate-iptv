@@ -116,14 +116,29 @@
 .screen.vod.whole .vod-all { flex: none; }
 .vod-turn { position: absolute; top: 158px; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center;
   background: var(--st-control-solid); color: var(--st-text); box-shadow: 0 4px 16px rgba(0, 0, 0, .5); cursor: pointer; opacity: 0; transition: opacity 140ms linear; }
-.vod-pick:hover .vod-turn { opacity: 1; }
+.vod-pick:hover .vod-turn, .tv-strip:hover .vod-turn { opacity: 1; }
 .vod-turn:hover { background: #e0e2e4; color: #121212; }
 .vod-turn.left { left: -20px; }
 .vod-turn.left svg { transform: rotate(180deg); }
 .vod-turn.right { right: -20px; }
 .screen.vod.whole .poster:hover:not(:focus) { background: rgba(var(--st-ink-rgb), .08); }
 .home-status { transition: opacity 160ms linear; }
-:root:has(.screen.vod.whole.low) .home-status { opacity: 0; }
+:root.vod-low .home-status { opacity: 0; }
+/* A TV: a collection is one row of the list of posters, as high as the rest: its name, then eight posters on the same
+   columns. The strip slides under a box that cuts it off at both sides; the cards beyond are not there at all. */
+.screen.vod .tv-strip { position: relative; height: 396px; }
+.screen.vod .tv-strip > .setting-title { height: 40px; margin: 0; padding: 0 8px; line-height: 34px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.screen.vod .tv-strip-box { position: relative; height: 352px; overflow: hidden; }
+.screen.vod .tv-strip-in { position: absolute; left: 0; top: 0; right: 0; height: 352px; transition: transform 160ms ease-out; }
+.screen.vod .tv-strip-in > .poster { position: absolute; top: 0; }
+.screen.vod .tv-strip .poster { width: calc(12.5% - 7px); height: 350px; box-sizing: border-box; overflow: hidden; }
+.screen.vod .tv-strip .poster-img { width: 100%; height: 268px; }
+.screen.vod .tv-strip .poster-meta { display: none; }
+.screen.vod .tv-strip .poster-row { height: 352px; padding: 0; }
+.screen.vod .tv-strip .poster-row .poster { width: calc((100% - 56px) / 8); height: 350px; }
+.screen.vod .tv-strip .vod-turn { top: 150px; }
+.screen.vod .tv-strip .vod-turn.left { left: 4px; }
+.screen.vod .tv-strip .vod-turn.right { right: 4px; }
 .screen.vod .vod-strip .poster { flex: none; }
 .screen.vod .vod-strip .poster-name { -webkit-line-clamp: 1; }
 /* Nothing to show, or an error: one block in the middle of the posters' space, the title and a short line under it. */

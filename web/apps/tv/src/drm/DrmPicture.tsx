@@ -1,12 +1,14 @@
 import { earlierArchiveUrls, flussonicRecordingUrl, pickMirrors, timeshiftPhpAlternate, type Channel } from "@skmate/core";
 import type { DrmBox } from "@skmate/drm";
 import type { Programme } from "@skmate/epg";
-import { defaultZoom, itemPrefs, pictureMoved, ZOOM_MODES, type ZoomMode } from "@skmate/player";
+import { pictureMoved, ZOOM_MODES, type ZoomMode } from "@skmate/player";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { t } from "../i18n";
 import { detectPlatform } from "../platform";
 import { keepArchivePlace, SCRUB_FROM } from "../state/archiveResume";
 import { channelKey } from "../state/favorites";
+import { channelZoom, keepChannelZoom } from "../state/channelZoom";
+import { historyKey } from "../state/history";
 import type { Settings } from "../state/settings";
 import { playerFor } from "../state/soundPlayer";
 import { usePlayback } from "../state/usePlayback";
@@ -61,7 +63,7 @@ export function DrmPicture(p: Props) {
     onLostPlace: (s) => { openAt.current(from + s * 1000); },
   }, mirrors);
   const [zoom, setZoom] = useState<ZoomMode>("fit");
-  useEffect(() => { setZoom(itemPrefs.get(key)?.zoom ?? defaultZoom(settings.zoomMode, settings.aspect)); }, [key, settings.zoomMode, settings.aspect]);
+  useEffect(() => { setZoom(channelZoom(channel, settings)); }, [historyKey(channel), settings.zoomMode, settings.aspect]);
   const look = useZoomStyle(video, p.box ? "fit" : zoom);
   const [size, setSize] = useState("");
   useEffect(() => {
@@ -110,7 +112,7 @@ export function DrmPicture(p: Props) {
     zoom() {
       const z = ZOOM_MODES[(ZOOM_MODES.indexOf(zoom) + 1) % ZOOM_MODES.length] as ZoomMode;
       setZoom(z);
-      itemPrefs.rememberZoom(key, z);
+      keepChannelZoom(channel, z);
       return t(ZOOM_LABELS[z]);
     },
     tracks: (kind) => {

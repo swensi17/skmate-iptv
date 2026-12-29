@@ -1,6 +1,7 @@
 import { pcWords } from "../i18n/pcWords";
 import { decodersOf, detectPlatform } from "../platform";
 import { desktop } from "../state/desktop";
+import { picksHere, trailerHere } from "../state/filmExtras";
 import { rollbackTarget } from "../state/rollback";
 import { RollbackList } from "./RollbackList";
 import { LIVE_REWIND_CHOICES, liveRewindStepOf } from "./archiveSeek";
@@ -371,8 +372,10 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   // 2.5.4: «Метаданные (TMDB)» sits after the categories row (SettingsScreen.kt tab_METADATA).
   add({ key: "tab_METADATA", icon: "IMAGE", title: t("sa_settings_metadata"), line: t(s.metadataOn ? "sa_settings_metadata_provider_plus_tmdb" : "sa_settings_metadata_provider_only") });
   // A computer alone has them: the trailer behind a film's page and the rows of films over the categories.
-  add({ key: "film_trailer", icon: "PLAY", title: pcWords().trailer, find: "tmdb youtube", end: sw(s.filmTrailer), hidden: !desktop(), ok: () => set({ filmTrailer: !s.filmTrailer }) });
-  add({ key: "film_picks", icon: "MOVIES", title: pcWords().picks, find: "tmdb", end: sw(s.filmPicks), hidden: !desktop(), ok: () => set({ filmPicks: !s.filmPicks }) });
+
+  // Each only where it works (state/filmExtras.ts): no collections in the light build, no trailer in an installed package.
+  add({ key: "film_trailer", icon: "PLAY", title: t("setFilmTrailer"), find: "tmdb youtube", end: sw(s.filmTrailer), hidden: !trailerHere(), ok: () => set({ filmTrailer: !s.filmTrailer }) });
+  add({ key: "film_picks", icon: "MOVIES", title: t("setFilmPicks"), find: "tmdb", end: sw(s.filmPicks), hidden: !picksHere(), ok: () => set({ filmPicks: !s.filmPicks }) });
 
   // ---- Настройки плеера
   const extParts = [s.extLive && t("sa_common_nav_live_tv"), s.extMovies && t("sa_common_nav_movies"), s.extSeries && t("sa_common_nav_series")].filter(Boolean) as string[];
@@ -408,6 +411,8 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   const logoFrom: Array<Choice<Settings["logoSource"]>> = [{ value: "auto", label: t("sa_settings_auto"), recommended: true }, { value: "playlist", label: t("setLogoSourcePlaylist") }, { value: "guide", label: t("setLogoSourceGuide") }];
   add({ key: "logo_source", icon: "IMAGE", title: t("setLogoSource"), line: logoFrom.find((o) => o.value === s.logoSource)?.label ?? t("sa_settings_auto"),
     editor: () => <><div class="set-editor-sub">{t("setLogoSourceDesc")}</div>{choice(logoFrom, s.logoSource, (v) => set({ logoSource: v }))()}</> });
+  const plates: Array<Choice<Settings["logoPlate"]>> = [{ value: "none", label: t("sa_settings_clock_bg_none"), recommended: true }, { value: "light", label: t("sa_settings_clock_bg_light") }, { value: "dark", label: t("sa_settings_clock_bg_dark") }];
+  add({ key: "logo_plate", icon: "IMAGE", title: t("setLogoPlate"), line: plates.find((o) => o.value === s.logoPlate)?.label, editor: choice(plates, s.logoPlate, (v) => set({ logoPlate: v })) });
   add({ key: "logo_folder", icon: "FOLDER", title: t("setLogoFolder"), find: t("setLogoFolderHint"), line: folderLine(), hidden: !canPickFolder(), editor: () => <LogoFolderEditor close={close} /> });
   const limits: Array<Choice<number>> = [10, 20, 30].map((n) => ({ value: n, label: String(n) }));
   limits.push({ value: 0, label: t("gssAll"), recommended: true });
@@ -939,14 +944,14 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
     "tab_GUIDE_WIDTH", { h: "sa_settings_part_programme" }, "vp_programme_posters", "vp_seek_posters"],
   design: ["design"],
   appearance: [{ h: "sa_settings_part_theme", first: true }, "theme", "accent", "focus_highlight", "focus_width", "festive", "tab_GLASS_EFFECT",
-    { h: "sa_settings_part_text" }, "fonts", "font_size", "logo_source", "logo_folder", "logo_size", "popup_size", "ui_zoom",
+    { h: "sa_settings_part_text" }, "fonts", "font_size", "logo_source", "logo_plate", "logo_folder", "logo_size", "popup_size", "ui_zoom",
     { h: "sa_settings_part_animation" }, "animations", "motion_speed", "motion_auto"],
   layout: [{ h: "sa_settings_part_navigation", first: true }, "navigation", "nav_empty", "live_layout", "live_opens_in", "tab_CH_NAV",
     { h: "sa_settings_part_lists" }, "tab_PANEL_WIDTH", "browsing_lists", "tab_CONTENT_MENUS", "tab_WEATHER",
     { h: "sa_settings_part_categories" }, "cat_all", "cat_archive",
     { h: "sa_settings_part_channels_list" }, "vp_channel_numbers", "vp_number_on_logo", "vp_big_program", "vp_days_look", "vp_days_color", "vp_number_per_group", "vp_live_preview", "vp_open_now", "vp_panel_dwell", "vp_preview_audio", "vp_preview_size", "vp_columns", "vp_channel_view", "vp_channel_rows", "vp_list_wrap",
     { h: "groupRecent" }, "cat_recent", "vp_recents", "recent_pictures", "recent_preview", "home_row", "recent_limit", "recent_clear",
-    ...(desktop() ? [{ h: "sa_common_nav_movies" } as Item, "film_trailer", "film_picks"] : [])],
+    { h: "sa_common_nav_movies" }, "film_trailer", "film_picks"],
   content: ["tab_CUSTOMIZE", "tab_SPORTS"],
   player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_engine", "vp_audio_lang", "vp_surround", "vp_external", "vp_mini", "vp_vod_buffer",
     { h: "sa_settings_vp_cat_controls" }, "vp_tiles_edit", "vp_clock", "clock_corner", "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha", "vp_info_clock", "vp_info_clock_place", "vp_info_first", "vp_info_stream", "vp_info_story", "vp_info_text", "vp_info_hide"],

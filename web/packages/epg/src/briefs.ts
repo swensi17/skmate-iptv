@@ -33,6 +33,26 @@ export function briefText(desc: string, start: number, now: number): string {
   return desc.length > max ? `${desc.slice(0, max - 1)}…` : desc;
 }
 
+/**
+ * What a short description leaves out, for the window that tells the whole of it (#6137): kept apart, of what is on and
+ * starts within these hours, and never read into memory but for the one programme asked about.
+ */
+export const TAIL_AHEAD_MS = 9 * HOUR;
+/** All the rests together, in characters; on the TVs of 2014-2016 they come out of [BRIEF_BUDGET_OLD]. */
+export const TAIL_BUDGET = 400_000;
+/** A description is kept whole up to this length (#883: shown in full now); only a runaway text is cut. */
+export const DESC_MAX = 3000;
+
+/** The rest of [desc] after [briefText], a mark first (a copy of its own: a mere slice would hold the whole text); "" when nothing was cut. */
+export function tailText(desc: string, start: number, now: number): string {
+  const max = start > now + SLOT_MS ? BRIEF_FAR : BRIEF_MAX;
+  return desc.length > max && start < now + TAIL_AHEAD_MS ? `…${desc.slice(max - 1, DESC_MAX)}` : "";
+}
+/** The two together again. */
+export const wholeText = (brief: string, tail: string): string => brief.slice(0, -1) + tail.slice(1);
+/** What a download on another thread sends of [desc] when short ones are kept: no more than is stored. */
+export const sentText = (desc: string, start: number, now: number): string => (start < now + TAIL_AHEAD_MS ? desc.slice(0, DESC_MAX) : briefText(desc, start, now));
+
 export type FlatRows = Map<string, Array<number | string>>;
 type Slot = { chars: number; own: string[]; groups: Map<number, FlatRows> };
 
@@ -48,12 +68,16 @@ export class Briefs {
   /** Programmes starting from here on have none. */
   until: number;
 
-  /** [back]: how much earlier what is on now aired in the guide (Settings › guide time shift). */
-  constructor(private readonly now: number, private readonly budget = BRIEF_BUDGET, private readonly back = 0) { this.until = now + BRIEF_AHEAD_MS; }
+  /**
+   * [back]: how much earlier what is on now aired in the guide (Settings › guide time shift).
+   * [tails]: keeps [tailText] instead, and nothing past the budget, not even of what is on.
+   */
+  constructor(private readonly now: number, private readonly budget = BRIEF_BUDGET, private readonly back = 0, private readonly tails = false) { this.until = now + BRIEF_AHEAD_MS; }
 
   add(id: string, p: Programme): void {
     if (!p.desc || p.stop <= this.now - this.back || p.start >= this.until) return;
-    const cut = briefText(p.desc, p.start, this.now);
+    const cut = (this.tails ? tailText : briefText)(p.desc, p.start, this.now);
+    if (cut === "") return;
     const known = this.texts.get(cut);
     const text = known ?? cut, more = known === undefined ? text.length : 0;
     const at = slotOf(p.start);
@@ -62,7 +86,7 @@ export class Briefs {
       let last = -Infinity;
       this.slots.forEach((_, k) => { if (k > last) last = k; });
       const far = Math.max(last, at);
-      if (far <= slotOf(this.now)) { if (p.start > this.now) return; break; }
+      if (far <= slotOf(this.now)) { if (this.tails || p.start > this.now) return; break; }
       const gone = this.slots.get(far);
       if (gone) { this.chars -= gone.chars; gone.own.forEach((x) => this.texts.delete(x)); }
       this.slots.delete(far);

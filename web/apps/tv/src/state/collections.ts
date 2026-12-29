@@ -1,4 +1,6 @@
 import type { Movie, Show } from "@skmate/core";
+import { runGate } from "@skmate/ui";
+import { desktop } from "./desktop";
 import { askedTitles, plainName } from "./filmFacts";
 import { IMAGE_BASE, keyFor, langFor, spend, type ArtKind, type ArtSettings } from "./tmdb";
 import { askTmdb } from "./tmdbVia";
@@ -27,14 +29,25 @@ const ADDED_MS = 45 * 86_400_000;
 
 const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** The films of [items] TMDB's catalogue knows; a long list is gone through in pieces, the screen lives meanwhile. */
-export async function matched(items: readonly Item[], catalog: Catalog, rest: () => Promise<void> = () => new Promise((r) => setTimeout(r, 0))): Promise<Map<Item, Known>> {
+/** A piece of the work between two frames, on a TV as on a computer. */
+const PIECE_MS = 6;
+/** The next piece once the screen has drawn, and not while a list runs under a held key. */
+export const betweenFrames = (): Promise<void> => new Promise((r) => { setTimeout(() => (runGate.isRunning() ? runGate.wait(r) : r()), 12); });
+
+/**
+ * The films of [items] TMDB's catalogue knows; a long list is gone through in pieces, the screen lives meanwhile.
+ * [years]: filled with the year each name says, so that the rows need not read the names again.
+ */
+export async function matched(items: readonly Item[], catalog: Catalog, rest: () => Promise<void> = betweenFrames, years?: Map<Item, number>): Promise<Map<Item, Known>> {
   const by = new Map<string, Known[]>();
   for (const k of catalog.films) for (const n of k.names) { const l = by.get(n); if (l) l.push(k); else by.set(n, [k]); }
   const out = new Map<Item, Known>();
+  let from = Date.now();
   for (let i = 0; i < items.length; i++) {
-    if (i > 0 && i % 1500 === 0) await rest();
+    if (i % 20 === 19 && Date.now() - from >= PIECE_MS) { await rest(); from = Date.now(); }
     const it = items[i] as Item, asked = askedTitles(it.name, it.year);
+    if (asked.year !== null) years?.set(it, asked.year);
+    if (by.size === 0) continue;
     for (const title of asked.titles) {
       const same = by.get(plainName(title));
       if (!same) continue;
@@ -48,9 +61,9 @@ export async function matched(items: readonly Item[], catalog: Catalog, rest: ()
 }
 
 /** The rows [items] give, the likeliest first; none for a small playlist. */
-export function collectionsOf(items: readonly Item[], known: ReadonlyMap<Item, Known>, genres: Record<string, string>, words: CollectionWords, now: number): Collection[] {
+export function collectionsOf(items: readonly Item[], known: ReadonlyMap<Item, Known>, genres: Record<string, string>, words: CollectionWords, now: number, said?: ReadonlyMap<Item, number>): Collection[] {
   if (items.length < SMALL) return [];
-  const year = (it: Item) => it.year ?? known.get(it)?.year ?? askedTitles(it.name).year ?? 0;
+  const year = (it: Item) => it.year ?? known.get(it)?.year ?? (said ? said.get(it) : askedTitles(it.name).year) ?? 0;
   // A provider's mark may be out of five or of a hundred: only one out of ten is believed.
   const mark = (it: Item) => known.get(it)?.mark || (it.rating && it.rating <= 10 ? it.rating : 0);
   const out: Collection[] = [];
@@ -86,7 +99,8 @@ export function collectionsOf(items: readonly Item[], known: ReadonlyMap<Item, K
 }
 
 const KEEP_MS = 3 * 86_400_000;
-const PAGES = 20, AT_ONCE = 5;
+/** A TV asks by two: more at once held up the posters and the guide on a slow line. */
+const PAGES = 20, atOnce = (): number => (desktop() ? 5 : 2);
 const BUDGET = "skmate.tmdbCatalogBudget.v1";
 const storeKey = (type: ArtKind, lang: string) => `skmate.tmdbCatalog.v1.${type}.${lang}`;
 const kept = new Map<string, Catalog>();
@@ -130,7 +144,7 @@ export function catalogOf(type: ArtKind, s: Pick<ArtSettings, "metadataOn" | "tm
     const paths = [1, 2, 3].map((n) => `trending/${type}/week?page=${n}&`);
     for (let n = 1; n <= PAGES; n++) paths.push(`discover/${type}?sort_by=vote_count.desc&include_adult=false&page=${n}&`);
     const pages: unknown[] = [];
-    for (let i = 0; i < paths.length; i += AT_ONCE) pages.push(...await Promise.all(paths.slice(i, i + AT_ONCE).map(get)));
+    for (let i = 0, n = atOnce(); i < paths.length; i += n) pages.push(...await Promise.all(paths.slice(i, i + n).map(get)));
     const by = new Map<string, Known>();
     let place = 0;
     pages.forEach((body, i) => filmsOf(type, body).forEach((k) => {

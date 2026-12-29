@@ -608,7 +608,6 @@ const PanelRow = memoRow(function PanelRow(p: {
   /** The list mixes playlists: the row names its own. */
   showPlaylist: boolean;
   onFocus: () => void; onClick: () => void;
-  /** The right button: the menu a held OK opens. */
   onMenu: () => void;
 }) {
   const ui = useContext(UiContext);

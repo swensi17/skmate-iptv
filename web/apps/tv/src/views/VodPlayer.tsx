@@ -17,6 +17,7 @@ import {
 import { FilmHud, type FilmTile } from "./FilmHud";
 import { pcWords } from "../i18n/pcWords";
 import { VodDetails } from "./VodDetails";
+import type { VodSource } from "../state/library";
 import { EpisodesDialog, SpeedDialog, speedText } from "./FilmWindows";
 import "./player.css";
 
@@ -56,6 +57,8 @@ interface Props {
   kind?: "movie" | "series";
   /** The episodes of the series and the way to another of them (the window of the Episodes button). */
   series?: { episodes: readonly Episode[]; current: string; places: () => (id: string) => { positionMs: number; durationMs: number } | undefined; play: (e: Episode) => void } | null;
+  /** The library: what is opened from the film's page leaves the player for that film's own. */
+  library?: { source: VodSource; onOpen: (item: Movie | Show, kind: "movie" | "series") => void } | undefined;
   favorite?: boolean;
   onFavorite?: () => void;
   onOpenSettings?: () => void;
@@ -95,7 +98,9 @@ export function VodPlayer(p: Props) {
   const autoNext = p.settings.autoPlayNext && !!p.next && sleep !== "end";
   const last = useRef(p.startMs);
   const hide = useRef<ReturnType<typeof setTimeout>>();
-  const report = () => { const el = video.current; if (el && Number.isFinite(el.duration)) p.onProgress(el.currentTime * 1000, el.duration * 1000); };
+  /** The place the film is still to be taken to (ms): a player may tell the length only after it has begun, and takes no place before. */
+  const due = useRef(0);
+  const report = () => { const el = video.current; if (el && due.current === 0 && Number.isFinite(el.duration)) p.onProgress(el.currentTime * 1000, el.duration * 1000); };
 
   const pausedNow = useRef(paused);
   pausedNow.current = paused;
@@ -115,14 +120,22 @@ export function VodPlayer(p: Props) {
     setDialog(null);
     if (!card && state !== "failed") show(from ? `vod-${from}` : undefined);
   };
-  useEffect(() => { setDismissed(false); last.current = p.startMs; setPos(p.startMs); show("vod-play"); }, [p.url]);
+  useEffect(() => { setDismissed(false); last.current = p.startMs; due.current = 0; setPos(p.startMs); show("vod-play"); }, [p.url]);
 
   // Each time an engine has the picture (the first time, or after a restart) it goes to the place reached.
   useEffect(() => {
     const el = video.current;
     if (!el) return;
-    const onMeta = () => { if (last.current > 1000 && Number.isFinite(el.duration)) el.currentTime = last.current / 1000; };
+    const goThere = () => {
+      if (due.current === 0 || !Number.isFinite(el.duration)) return;
+      const to = due.current / 1000;
+      due.current = 0;
+      el.currentTime = to;
+    };
+    const onMeta = () => { due.current = last.current > 1000 ? last.current : 0; goThere(); };
     const onTime = () => {
+      goThere();
+      if (due.current > 0) return;
       if (el.currentTime > 0) last.current = el.currentTime * 1000;
       setPos(Math.floor(el.currentTime) * 1000); // by whole seconds, as it is shown: four draws a second were for nothing
       if (Number.isFinite(el.duration)) setDur(el.duration * 1000);
@@ -188,12 +201,14 @@ export function VodPlayer(p: Props) {
   const waits = useRef(false);
   const places = useMemo(() => (dialog === "about" ? p.series?.places() : undefined), [dialog === "about"]); // read once, as the page opens
   const openAbout = () => {
-    waits.current = state === "playing" && !paused;
-    if (waits.current) togglePause();
+    waits.current = false;
     setDialog("about");
   };
-  const closeAbout = () => {
-    if (waits.current && pausedNow.current) togglePause();
+  // One that was still loading as the page opened starts under it: it is stopped then.
+  useEffect(() => { if (dialog === "about" && state === "playing" && !paused && !waits.current) { waits.current = true; togglePause(); } }, [dialog, state, paused]);
+  /** [go]: "Continue watching" on the page. It plays on even when the film was paused before the page was opened. */
+  const closeAbout = (go = false) => {
+    if ((go || waits.current) && pausedNow.current) togglePause();
     waits.current = false;
     closeDialog();
   };
@@ -218,6 +233,7 @@ export function VodPlayer(p: Props) {
   const seek = (by: number) => {
     const el = video.current;
     if (!el || !Number.isFinite(el.duration)) return;
+    due.current = 0;
     el.currentTime = Math.max(0, Math.min(el.duration - 1, el.currentTime + by));
     setPos(el.currentTime * 1000);
   };
@@ -338,10 +354,11 @@ export function VodPlayer(p: Props) {
       ) : null}
       {dialog === "speed" ? <SpeedDialog value={rate} onClose={closeDialog} onPick={(v) => { setRate(v); closeDialog(); }} /> : null}
       {dialog === "about" && p.item && p.kind ? (
-        <VodDetails item={p.item} kind={p.kind} settings={p.settings} watching={{ episode: p.series?.current ?? "" }} onClose={closeAbout}
+        <VodDetails item={p.item} kind={p.kind} settings={p.settings} watching={{ episode: p.series?.current ?? "", resume: () => closeAbout(true) }} onClose={() => closeAbout()}
+          library={p.library ? { source: p.library.source, onOpen: (item, kind) => { setVodSleep(null); report(); p.library?.onOpen(item, kind); } } : undefined}
           source={{ episodes: () => Promise.resolve([...(p.series?.episodes ?? [])]) }} progressOf={(id) => places?.(id)}
-          favorite={p.favorite ?? false} onFavorite={() => p.onFavorite?.()} onWatched={() => undefined} onPlayMovie={closeAbout}
-          onPlayEpisode={(_show, _all, e) => { if (e.id === p.series?.current) closeAbout(); else { report(); p.series?.play(e); } }} />
+          favorite={p.favorite ?? false} onFavorite={() => p.onFavorite?.()} onWatched={() => undefined} onPlayMovie={() => closeAbout(true)}
+          onPlayEpisode={(_show, _all, e) => { if (e.id === p.series?.current) closeAbout(true); else { report(); p.series?.play(e); } }} />
       ) : null}
       {dialog === "episodes" && p.series ? (
         <EpisodesDialog episodes={p.series.episodes} current={p.series.current} places={p.series.places} onClose={closeDialog}

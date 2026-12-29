@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { clipGrow } from "../state/clipBars";
+import { desktop } from "../state/desktop";
 
 const HOST = "https://www.youtube-nocookie.com";
 /** A page only passed through loads nothing. */
@@ -15,8 +16,8 @@ const GIVE_UP_MS = 12_000;
 /** YouTube lays cards with other clips over the last seconds: the trailer leaves before them. */
 const CARDS_S = 21;
 const SHARP = ["hd720", "hd1080", "hd1440", "hd2160", "highres"];
-/** The player's own width, in the pixels of the screen: a full HD picture, never more. */
-const WIDTH = 1728;
+/** The player's own width, in the pixels of the screen: a full HD picture, never more; on a TV's one decoder 720 lines. */
+const widest = (): number => (desktop() ? 1728 : 1280);
 
 interface Info { playerState?: number; currentTime?: number; duration?: number; playbackQuality?: string }
 
@@ -35,7 +36,7 @@ export function FilmTrailer(p: { keys: readonly string[]; hold: boolean }) {
   const [fit, setFit] = useState(1);
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
-  const width = Math.round(WIDTH / Math.max(1, window.devicePixelRatio || 1)), height = Math.round((width * 9) / 16);
+  const width = Math.round(widest() / Math.max(1, window.devicePixelRatio || 1)), height = Math.round((width * 9) / 16);
   const say = (o: object) => frame.current?.contentWindow?.postMessage(JSON.stringify({ ...o, id: 1, channel: "widget" }), HOST);
   const tell = (func: string, args: unknown[] = []) => say({ event: "command", func, args });
   useEffect(() => { const id = setTimeout(() => setN(0), SETTLE_MS); return () => clearTimeout(id); }, []);
@@ -94,10 +95,18 @@ export function FilmTrailer(p: { keys: readonly string[]; hold: boolean }) {
     document.addEventListener("visibilitychange", look);
     return () => document.removeEventListener("visibilitychange", look);
   }, [key, ready, p.hold]);
+  const runs = !!key && ready && on && !p.hold;
+  // The still leaves while the clip runs; said on the parent, which an older engine cannot ask by `:has`.
+  useLayoutEffect(() => {
+    const art = box.current?.parentElement;
+    if (!art || !runs) return;
+    art.classList.add("running");
+    return () => art.classList.remove("running");
+  }, [runs]);
   if (!key || !ready) return null;
   const ask = `autoplay=1&mute=1&controls=0&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
   return (
-    <div class={`film-clip${on && !p.hold ? " on" : ""}`} ref={box}>
+    <div class={`film-clip${runs ? " on" : ""}`} ref={box}>
       <iframe key={key} ref={frame} src={`${HOST}/embed/${key}?${ask}`} allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" tabIndex={-1} title=""
         style={{ width: `${width}px`, height: `${height}px`, transform: `translate(-50%, -50%) scale(${Math.round(fit * (grow?.by ?? 1) * 1000) / 1000})` }}
         onLoad={() => { say({ event: "listening" }); tell("addEventListener", ["onError"]); }} />
