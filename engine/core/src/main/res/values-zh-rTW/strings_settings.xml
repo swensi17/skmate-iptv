@@ -1828,4 +1828,8 @@
     <string name="settings_programme_first_desc">節目用大字，頻道用小字，兩個頻道清單都適用</string>
     <string name="settings_live_key_action_leave">離開播放器</string>
     <string name="settings_live_key_back_desc">連續按兩次一定會離開播放器，長按則關閉應用程式。</string>
+    <string name="settings_back_in_list">頻道清單中的返回鍵</string>
+    <string name="settings_back_in_list_desc">再按一次才會關閉應用程式</string>
+    <string name="settings_back_in_list_return">返回頻道</string>
+    <string name="settings_back_in_list_close">關閉應用程式</string>
 </resources>

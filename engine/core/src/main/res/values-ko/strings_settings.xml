@@ -1828,4 +1828,8 @@
     <string name="settings_programme_first_desc">프로그램은 큰 글씨, 채널은 작은 글씨로 표시합니다. 두 채널 목록에 모두 적용됩니다</string>
     <string name="settings_live_key_action_leave">플레이어 나가기</string>
     <string name="settings_live_key_back_desc">연속으로 두 번 누르면 항상 플레이어를 나가고, 길게 누르면 앱이 종료됩니다.</string>
+    <string name="settings_back_in_list">채널 목록에서 뒤로</string>
+    <string name="settings_back_in_list_desc">앱을 종료하려면 한 번 더 누릅니다</string>
+    <string name="settings_back_in_list_return">채널로 돌아가기</string>
+    <string name="settings_back_in_list_close">앱 종료</string>
 </resources>

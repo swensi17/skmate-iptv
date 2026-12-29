@@ -358,6 +358,7 @@ fun OwnTVShell(
     val multiviewEnabled by settingsRepo.multiviewEnabled.collectAsStateWithLifecycle(false)
     val recordWatchingEnabled by settingsRepo.recordWhatImWatching.collectAsStateWithLifecycle(false)
     val liveLeftRightRewinds by settingsRepo.liveLeftRightRewinds.collectAsStateWithLifecycle(false)
+    val backToChannel by settingsRepo.backToChannel.collectAsStateWithLifecycle(true)
     val liveKeys by settingsRepo.liveKeys.collectAsStateWithLifecycle(tv.own.owntv.core.settings.LiveKeyMap.DEFAULT)
     val playerTiles by settingsRepo.playerTiles.collectAsStateWithLifecycle(tv.own.owntv.core.settings.PlayerTileLayout.DEFAULT)
     val multiviewTileCount by settingsRepo.multiviewTiles.collectAsStateWithLifecycle(
@@ -1314,10 +1315,13 @@ fun OwnTVShell(
             TvBoxNav && selectedSection != MainSection.LIVE_TV -> { restoreFocus = true; onSelectSection(MainSection.LIVE_TV) }
             TvBoxNav -> {
                 val now = android.os.SystemClock.uptimeMillis()
-                if (now - lastBackAt < ExitBackWindowMs) context.findActivity()?.finish()
+                val answer = listBack(now - lastBackAt, ExitBackWindowMs, backToChannel) {
+                    liveVm.returnChannel()?.let(liveVm::opensHere) == true && backToWatching()
+                }
+                if (answer == ListBack.CLOSE_APP) context.findActivity()?.finish()
                 // Back to what was on: the channel, or its archive at the same minute. Another Back right after it
                 // closes the app, as from the list.
-                else if (liveVm.returnChannel()?.let(liveVm::opensHere) == true && backToWatching()) {
+                else if (answer == ListBack.TO_CHANNEL) {
                     returnedByBack.returned(now)
                     tv.own.owntv.ui.components.TvNotices.show(pressBackAgain, null, ExitBackWindowMs)
                 } else {

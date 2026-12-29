@@ -2163,6 +2163,10 @@
     <string name="settings_programme_first_desc">Барнома бо ҳарфи калон, канал бо хурд. Дар ҳарду рӯйхати каналҳо</string>
     <string name="settings_live_key_action_leave">Аз плеер баромадан</string>
     <string name="settings_live_key_back_desc">Пахши дуюми паиҳам ҳамеша аз плеер мебарорад, нигоҳдорӣ барномаро мепӯшад.</string>
+    <string name="settings_back_in_list">Бозгашт дар рӯйхати каналҳо</string>
+    <string name="settings_back_in_list_desc">Барои пӯшидани барнома бори дуюм пахш кунед</string>
+    <string name="settings_back_in_list_return">Бозгашт ба канал</string>
+    <string name="settings_back_in_list_close">Пӯшидани барнома</string>
     <string name="settings_line_panel_dwell">Худаш, бе OK сар мекунад; он гоҳ OK якбора дар тамоми экран</string>
     <string name="settings_search_names_live_preview">пешнамоиш мини мини-плеер миниплеер равзанаи хурд тасвир дар паҳлуи рӯйхат 3 сония ҳисоб ок mini preview ok</string>
     <string name="settings_mini_player_list_hint">То OK-и аввал каналро дар равзанаи паҳлуи рӯйхат сар кунад: <xliff:g id="path">%1$s</xliff:g> › <xliff:g id="setting">%2$s</xliff:g>.</string>

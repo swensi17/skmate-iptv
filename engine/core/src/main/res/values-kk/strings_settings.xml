@@ -2163,6 +2163,10 @@
     <string name="settings_programme_first_desc">Хабар ірі, арна ұсақ қаріппен. Екі арналар тізімінде де</string>
     <string name="settings_live_key_action_leave">Плеерден шығу</string>
     <string name="settings_live_key_back_desc">Қатарынан екінші рет басу әрдайым плеерден шығарады, ұстап тұру қолданбаны жабады.</string>
+    <string name="settings_back_in_list">Арналар тізіміндегі Артқа</string>
+    <string name="settings_back_in_list_desc">Қолданбаны жабу үшін тағы бір рет басу керек</string>
+    <string name="settings_back_in_list_return">Арнаға оралу</string>
+    <string name="settings_back_in_list_close">Қолданбаны жабу</string>
     <string name="settings_line_panel_dwell">OK-сіз өзі қосады; онда OK бірден толық экранға</string>
     <string name="settings_search_names_live_preview">превью алдын ала көру мини мини-плеер миниплеер кіші терезе сурет тізім қасында 3 секунд санақ ок mini preview ok</string>
     <string name="settings_mini_player_list_hint">Бірінші OK арнаны тізім қасындағы терезеде қосуы үшін: <xliff:g id="path">%1$s</xliff:g> › <xliff:g id="setting">%2$s</xliff:g>.</string>

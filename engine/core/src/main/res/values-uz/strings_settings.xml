@@ -2163,6 +2163,10 @@
     <string name="settings_programme_first_desc">Koʻrsatuv yirik, kanal mayda shriftda. Ikkala kanallar roʻyxatida</string>
     <string name="settings_live_key_action_leave">Pleyerdan chiqish</string>
     <string name="settings_live_key_back_desc">Ketma-ket ikkinchi bosish doim pleyerdan chiqaradi, bosib turish ilovani yopadi.</string>
+    <string name="settings_back_in_list">Kanallar roʻyxatida orqaga</string>
+    <string name="settings_back_in_list_desc">Ilovani yopish uchun yana bir marta bosiladi</string>
+    <string name="settings_back_in_list_return">Kanalga qaytish</string>
+    <string name="settings_back_in_list_close">Ilovani yopish</string>
     <string name="settings_line_panel_dwell">OK siz oʻzi yoqadi; unda OK darhol toʻliq ekranni ochadi</string>
     <string name="settings_search_names_live_preview">prevyu oldindan koʻrish mini mini-pleyer minipleyer kichik oyna oynacha tasvir roʻyxat yonida 3 soniya sanoq ok mini preview ok</string>
     <string name="settings_mini_player_list_hint">Birinchi OK kanalni roʻyxat yonidagi oynada yoqishi uchun: <xliff:g id="path">%1$s</xliff:g> › “<xliff:g id="setting">%2$s</xliff:g>”.</string>

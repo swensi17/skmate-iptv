@@ -1868,4 +1868,8 @@
     <string name="settings_programme_first_desc">Het programma in grote letters, de zender in kleine. In beide zenderlijsten</string>
     <string name="settings_live_key_action_leave">Speler verlaten</string>
     <string name="settings_live_key_back_desc">Twee keer achter elkaar drukken verlaat altijd de speler en ingedrukt houden sluit de app.</string>
+    <string name="settings_back_in_list">Terug in de zenderlijst</string>
+    <string name="settings_back_in_list_desc">De app sluit na nog een druk</string>
+    <string name="settings_back_in_list_return">Terug naar de zender</string>
+    <string name="settings_back_in_list_close">App sluiten</string>
 </resources>

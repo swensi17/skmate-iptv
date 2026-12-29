@@ -1866,4 +1866,8 @@
     <string name="settings_programme_first_desc">പരിപാടി വലിയ അക്ഷരത്തിലും ചാനൽ ചെറുതിലും. രണ്ട് ചാനൽ പട്ടികകളിലും</string>
     <string name="settings_live_key_action_leave">പ്ലെയറിൽ നിന്ന് പുറത്തുകടക്കുക</string>
     <string name="settings_live_key_back_desc">തുടർച്ചയായി രണ്ടാമതും അമർത്തിയാൽ എപ്പോഴും പ്ലെയറിൽ നിന്ന് പുറത്തുകടക്കും, അമർത്തിപ്പിടിച്ചാൽ ആപ്പ് അടയും.</string>
+    <string name="settings_back_in_list">ചാനൽ പട്ടികയിലെ ബാക്ക്</string>
+    <string name="settings_back_in_list_desc">ആപ്പ് അടയ്ക്കാൻ വീണ്ടും അമർത്തണം</string>
+    <string name="settings_back_in_list_return">ചാനലിലേക്ക് മടങ്ങുക</string>
+    <string name="settings_back_in_list_close">ആപ്പ് അടയ്ക്കുക</string>
 </resources>

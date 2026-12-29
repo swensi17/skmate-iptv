@@ -38,7 +38,18 @@ import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 
-private enum class ChNavDialog { NONE, ENABLED, UP_SKIP, DOWN_SKIP, CAPTURE, ACTION, RESET, LIVE_KEY, LIVE_RESET }
+private enum class ChNavDialog {
+    NONE,
+    ENABLED,
+    UP_SKIP,
+    DOWN_SKIP,
+    CAPTURE,
+    ACTION,
+    RESET,
+    LIVE_KEY,
+    LIVE_RESET,
+    BACK_IN_LIST,
+}
 
 @Composable
 fun ChNavSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
@@ -49,9 +60,11 @@ fun ChNavSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val bindings by vm.remoteShortcutBindings.collectAsStateWithLifecycle()
     val chosenKeys by vm.liveKeys.collectAsStateWithLifecycle()
     val rewinds by vm.liveLeftRightRewinds.collectAsStateWithLifecycle()
+    val backToChannel by vm.backToChannel.collectAsStateWithLifecycle()
     val liveKeys = remember(chosenKeys, rewinds) { chosenKeys.withRewinds(rewinds) }
     var pendingLiveKey by remember { mutableStateOf(LiveKey.OK) }
     val liveKeyFocus = remember { LiveKey.entries.associateWith { FocusRequester() } }
+    val backInListFocus = remember { FocusRequester() }
     val firstFocus = remember { FocusRequester() }
     val upSkipFocus = remember { FocusRequester() }
     val downSkipFocus = remember { FocusRequester() }
@@ -110,6 +123,17 @@ fun ChNavSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 help = SettingHelp(title, if (key == LiveKey.BACK) backAbout else liveAbout, hints = pageHints),
             )
         }
+        val inListTitle = stringResource(R.string.settings_back_in_list)
+        val inListDesc = stringResource(R.string.settings_back_in_list_desc)
+        StageSettingRow(
+            icon = liveKeyIcon(LiveKey.BACK),
+            title = inListTitle,
+            desc = inListDesc,
+            value = SettingValue.Choice(backInListLabel(backToChannel)),
+            onClick = { dialogReturn = backInListFocus; dialog = ChNavDialog.BACK_IN_LIST },
+            modifier = Modifier.focusRequester(backInListFocus),
+            help = SettingHelp(inListTitle, inListDesc, hints = pageHints),
+        )
         if (LiveKey.entries.any(liveKeys::isCustom)) {
             val liveResetTitle = stringResource(R.string.settings_live_keys_reset)
             val liveResetDesc = stringResource(R.string.settings_live_keys_reset_description)
@@ -290,6 +314,16 @@ fun ChNavSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 onDismiss = { dialog = ChNavDialog.NONE },
             )
         }
+        ChNavDialog.BACK_IN_LIST -> PickerDialog(
+            title = stringResource(R.string.settings_back_in_list),
+            options = listOf(true, false).map { it.toString() to backInListLabel(it) },
+            selected = backToChannel.toString(),
+            onSelect = { value ->
+                vm.setBackToChannel(value.toBoolean())
+                dialog = ChNavDialog.NONE
+            },
+            onDismiss = { dialog = ChNavDialog.NONE },
+        )
         ChNavDialog.LIVE_RESET -> PickerDialog(
             title = stringResource(R.string.settings_live_keys_reset),
             options = listOf(
@@ -306,6 +340,10 @@ fun ChNavSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         ChNavDialog.NONE -> Unit
     }
 }
+
+@Composable
+private fun backInListLabel(toChannel: Boolean): String =
+    stringResource(if (toChannel) R.string.settings_back_in_list_return else R.string.settings_back_in_list_close)
 
 @Composable
 private fun RemoteButtonCapturePopup(

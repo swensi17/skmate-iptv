@@ -1906,4 +1906,8 @@
     <string name="settings_programme_first_desc">L’émission en gros caractères, la chaîne en petits. Dans les deux listes de chaînes</string>
     <string name="settings_live_key_action_leave">Quitter le lecteur</string>
     <string name="settings_live_key_back_desc">Un second appui à la suite quitte toujours le lecteur, un appui long ferme l’application.</string>
+    <string name="settings_back_in_list">Retour dans la liste des chaînes</string>
+    <string name="settings_back_in_list_desc">Fermer l’application demande un second appui</string>
+    <string name="settings_back_in_list_return">Revenir à la chaîne</string>
+    <string name="settings_back_in_list_close">Fermer l’application</string>
 </resources>

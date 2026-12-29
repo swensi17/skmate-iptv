@@ -1762,4 +1762,8 @@
     <string name="settings_programme_first_desc">El programa en letra grande y el canal en pequeña. En las dos listas de canales</string>
     <string name="settings_live_key_action_leave">Salir del reproductor</string>
     <string name="settings_live_key_back_desc">Presionarlo dos veces seguidas siempre sale del reproductor y mantenerlo presionado cierra la app.</string>
+    <string name="settings_back_in_list">Atrás en la lista de canales</string>
+    <string name="settings_back_in_list_desc">Para cerrar la app hay que presionar otra vez</string>
+    <string name="settings_back_in_list_return">Volver al canal</string>
+    <string name="settings_back_in_list_close">Cerrar la app</string>
 </resources>

@@ -2041,4 +2041,8 @@
     <string name="settings_programme_first_desc">Program büyük, kanal küçük yazıyla. Her iki kanal listesinde de</string>
     <string name="settings_live_key_action_leave">Oynatıcıdan çık</string>
     <string name="settings_live_key_back_desc">Art arda ikinci basış her zaman oynatıcıdan çıkar, basılı tutmak uygulamayı kapatır.</string>
+    <string name="settings_back_in_list">Kanal listesinde geri</string>
+    <string name="settings_back_in_list_desc">Uygulama ikinci basışta kapanır</string>
+    <string name="settings_back_in_list_return">Kanala dön</string>
+    <string name="settings_back_in_list_close">Uygulamayı kapat</string>
 </resources>

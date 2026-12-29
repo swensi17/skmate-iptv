@@ -1866,4 +1866,8 @@
     <string name="settings_programme_first_desc">A műsor nagy betűkkel, a csatorna kicsikkel. Mindkét csatornalistában</string>
     <string name="settings_live_key_action_leave">Kilépés a lejátszóból</string>
     <string name="settings_live_key_back_desc">A közvetlenül megismételt gombnyomás mindig kilép a lejátszóból, a nyomva tartás bezárja az alkalmazást.</string>
+    <string name="settings_back_in_list">Vissza a csatornalistában</string>
+    <string name="settings_back_in_list_desc">Az alkalmazás bezárásához még egy gombnyomás kell</string>
+    <string name="settings_back_in_list_return">Visszatérés a csatornához</string>
+    <string name="settings_back_in_list_close">Alkalmazás bezárása</string>
 </resources>

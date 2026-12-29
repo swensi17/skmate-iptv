@@ -2163,6 +2163,10 @@
     <string name="settings_programme_first_desc">Берүү чоң шрифтте, канал кичине. Каналдардын эки тизмесинде тең</string>
     <string name="settings_live_key_action_leave">Плеерден чыгуу</string>
     <string name="settings_live_key_back_desc">Катары менен экинчи басуу дайыма плеерден чыгарат, басып туруу колдонмону жабат.</string>
+    <string name="settings_back_in_list">Каналдар тизмесинде Артка</string>
+    <string name="settings_back_in_list_desc">Колдонмону жабуу үчүн дагы бир басуу керек</string>
+    <string name="settings_back_in_list_return">Каналга кайтуу</string>
+    <string name="settings_back_in_list_close">Колдонмону жабуу</string>
     <string name="settings_line_panel_dwell">OK баспай өзү күйгүзөт; анда OK дароо толук экранга</string>
     <string name="settings_search_names_live_preview">алдын ала көрүү мини мини-плеер миниплеер кичине терезе сүрөт тизменин жанында 3 секунд саноо ок mini preview ok</string>
     <string name="settings_mini_player_list_hint">Биринчи OK каналды тизменин жанындагы терезеде күйгүзүшү үчүн: <xliff:g id="path">%1$s</xliff:g> › “<xliff:g id="setting">%2$s</xliff:g>”.</string>

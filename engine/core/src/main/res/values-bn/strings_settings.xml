@@ -1866,4 +1866,8 @@
     <string name="settings_programme_first_desc">অনুষ্ঠান বড় অক্ষরে, চ্যানেল ছোট অক্ষরে। চ্যানেলের দুই তালিকাতেই</string>
     <string name="settings_live_key_action_leave">প্লেয়ার থেকে বের হন</string>
     <string name="settings_live_key_back_desc">পরপর দ্বিতীয়বার চাপলে সবসময় প্লেয়ার থেকে বের হয়, আর চেপে ধরে রাখলে অ্যাপ বন্ধ হয়।</string>
+    <string name="settings_back_in_list">চ্যানেল তালিকায় ব্যাক</string>
+    <string name="settings_back_in_list_desc">অ্যাপ বন্ধ করতে দ্বিতীয়বার চাপতে হয়</string>
+    <string name="settings_back_in_list_return">চ্যানেলে ফিরুন</string>
+    <string name="settings_back_in_list_close">অ্যাপ বন্ধ করুন</string>
 </resources>

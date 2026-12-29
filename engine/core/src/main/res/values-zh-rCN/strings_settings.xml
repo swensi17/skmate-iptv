@@ -1828,4 +1828,8 @@
     <string name="settings_programme_first_desc">节目用大字，频道用小字，两个频道列表都适用</string>
     <string name="settings_live_key_action_leave">退出播放器</string>
     <string name="settings_live_key_back_desc">连续按两次总会退出播放器，长按则关闭应用。</string>
+    <string name="settings_back_in_list">频道列表中的返回键</string>
+    <string name="settings_back_in_list_desc">再按一次才会关闭应用</string>
+    <string name="settings_back_in_list_return">返回频道</string>
+    <string name="settings_back_in_list_close">关闭应用</string>
 </resources>

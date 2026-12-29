@@ -1946,4 +1946,8 @@
     <string name="settings_programme_first_desc">Program dużą czcionką, kanał małą. Na obu listach kanałów</string>
     <string name="settings_live_key_action_leave">Wyjdź z odtwarzacza</string>
     <string name="settings_live_key_back_desc">Drugie naciśnięcie z rzędu zawsze wychodzi z odtwarzacza, a przytrzymanie zamyka aplikację.</string>
+    <string name="settings_back_in_list">Wstecz na liście kanałów</string>
+    <string name="settings_back_in_list_desc">Zamknięcie aplikacji wymaga drugiego naciśnięcia</string>
+    <string name="settings_back_in_list_return">Wróć do kanału</string>
+    <string name="settings_back_in_list_close">Zamknij aplikację</string>
 </resources>

@@ -1907,4 +1907,8 @@
     <string name="settings_programme_first_desc">O programa em letras grandes, o canal em pequenas. Nas duas listas de canais</string>
     <string name="settings_live_key_action_leave">Sair do player</string>
     <string name="settings_live_key_back_desc">Pressionar duas vezes seguidas sempre sai do player, e manter pressionado fecha o app.</string>
+    <string name="settings_back_in_list">Voltar na lista de canais</string>
+    <string name="settings_back_in_list_desc">Fechar o app pede uma segunda pressão</string>
+    <string name="settings_back_in_list_return">Voltar ao canal</string>
+    <string name="settings_back_in_list_close">Fechar o app</string>
 </resources>

@@ -1866,4 +1866,8 @@
     <string name="settings_programme_first_desc">Programmet med stor skrift, kanalen med liten. I begge kanallistene</string>
     <string name="settings_live_key_action_leave">Gå ut av spilleren</string>
     <string name="settings_live_key_back_desc">Et nytt trykk rett etter går alltid ut av spilleren, og et langt trykk lukker appen.</string>
+    <string name="settings_back_in_list">Tilbake i kanallisten</string>
+    <string name="settings_back_in_list_desc">Appen lukkes med et nytt trykk</string>
+    <string name="settings_back_in_list_return">Gå tilbake til kanalen</string>
+    <string name="settings_back_in_list_close">Lukk appen</string>
 </resources>
