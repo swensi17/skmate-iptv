@@ -207,6 +207,7 @@ export function ChNavPage({ s, set }: P) {
         id: `k-${k}`, icon: keyIcon(k), title: t(title),
         line: s.liveKeys[k] ? `${t(wordOf(s.liveKeys[k]))}${k === "back" ? ` · ${t("backHint")}` : ""}` : tf("sa_settings_live_key_default", t(wordOf(usual))), onOk: () => setEditing(k),
       })),
+      { id: "k-list-back", icon: "CHEVRON_LEFT", title: t("backInList"), line: t(s.backToLive ? "backToLive" : "backLeaves"), onOk: () => set({ backToLive: !s.backToLive }), onStep: () => set({ backToLive: !s.backToLive }) },
       ...(custom ? [{ id: "k-reset", icon: "REFRESH", title: t("sa_settings_live_keys_reset"), line: t("sa_settings_live_keys_reset_description"), onOk: () => set({ liveKeys: {} }) } as Line] : []),
       { id: "k-on", icon: "CH_NAV", title: t("sa_settings_remote_shortcuts_enabled"), end: <Toggle on={s.chNav} />, onOk: () => set({ chNav: !s.chNav }) },
       { h: "sa_settings_remote_shortcuts_assignments" },

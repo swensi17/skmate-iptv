@@ -356,9 +356,10 @@ export function App() {
     // The channels: a first Back goes back into what was being watched (#5536), a second within 2 s leaves the app.
     if (Date.now() - backAt < EXIT_BACK_MS) return exitApp();
     setBackAt(Date.now());
-    if (!isCompact()) backToWatched.current(); // a phone only says so: its Back led into the player and out of it for ever
+    // A phone only says so: its Back led into the player and out of it for ever. So does a viewer who wants it as before (#5997).
+    if (settings.backToLive && !isCompact()) backToWatched.current();
     return true;
-  }, () => { exitApp(); /* Back held about a second closes the app (MainActivity.kt:66-75) */ }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, pickingAvatar, details, multiview, sheet, sheetPage, sheetFrom, playing, section, guideAsLive]);
+  }, () => { exitApp(); /* Back held about a second closes the app (MainActivity.kt:66-75) */ }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, pickingAvatar, details, multiview, sheet, sheetPage, sheetFrom, playing, section, guideAsLive, settings.backToLive]);
 
   // The second Back of the two comes to the player that the first one opened: before the player's own answer to it.
   useEffect(() => {
