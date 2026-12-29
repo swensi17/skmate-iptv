@@ -381,16 +381,15 @@ fun LiveScreen(
         stepTarget = i
         stepJob?.cancel()
         stepJob = scope.launch {
-            val info = effectiveListState.layoutInfo
-            val row = info.visibleItemsInfo.firstOrNull { it.index == i }
-            val step = ((info.visibleItemsInfo.firstOrNull()?.size ?: 0) + info.mainAxisItemSpacing).toFloat()
-            val delta = when {
-                row == null -> if (i > (info.visibleItemsInfo.lastOrNull()?.index ?: 0)) step else -step
-                row.offset - step < info.viewportStartOffset -> row.offset - step - info.viewportStartOffset
-                row.offset + row.size + step > info.viewportEndOffset -> row.offset + row.size + step - info.viewportEndOffset
-                else -> 0f
-            }
+            val delta = effectiveListState.scrollFor(i)
             if (delta != 0f) runCatching { effectiveListState.scrollBy(delta) }
+            // The scroll has laid the row out already, so the cursor moves in the same frame. A frame later, every row
+            // passed by a held key drew the whole screen twice: the list moved, then the cursor on it.
+            val laidOut = effectiveListState.layoutInfo.visibleItemsInfo.any { it.index == i }
+            if (laidOut && channels.peekRow(i) != null && runCatching { rowFocus(i).requestFocus() }.getOrDefault(false)) {
+                stepTarget = null
+                return@launch
+            }
             if (effectiveListState.layoutInfo.visibleItemsInfo.none { it.index == i }) runCatching { effectiveListState.scrollToItem(i) }
             // A jump to the far end of a long list lands on rows not read yet: nothing to focus until they are.
             kotlinx.coroutines.withTimeoutOrNull(STEP_LOAD_WAIT_MS) {

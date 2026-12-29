@@ -79,6 +79,7 @@ import tv.own.owntv.features.live.channelRowType
 import tv.own.owntv.features.live.chosenRowHeight
 import tv.own.owntv.features.live.rowMark
 import tv.own.owntv.features.live.rowMarkPlace
+import tv.own.owntv.features.live.scrollFor
 import tv.own.owntv.features.live.tableRule
 import tv.own.owntv.features.shell.ReadingSide
 import tv.own.owntv.features.shell.awayFromMenu
@@ -481,7 +482,15 @@ fun TvBoxChannelPanel(
                             // A list still loading has no channel to show the guide of: the key waits.
                             channels.getOrNull(focusedRow.value)?.let { sideFor = it; inSide = true; sideRefocus++ }
                             true
-                        } else false
+                        } else {
+                            // The list moves first and the cursor with it, in one frame: left to follow the cursor, the
+                            // list moved frames later, and every row passed by a held key was drawn twice.
+                            if (e.type == KeyEventType.KeyDown && (e.key == Key.DirectionDown || e.key == Key.DirectionUp)) {
+                                val to = focusedRow.value + if (e.key == Key.DirectionDown) 1 else -1
+                                listState.scrollFor(to).takeIf { it != 0f }?.let(listState::dispatchRawDelta)
+                            }
+                            false
+                        }
                     }
                     .padding(top = 36.mpx),
             ) {

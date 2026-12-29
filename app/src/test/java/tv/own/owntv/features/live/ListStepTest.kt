@@ -41,4 +41,20 @@ class ListStepTest {
         assertNull(overTools(5, cyclic = false, held = false))
         assertNull(overTools(1, cyclic = true, held = false))
     }
+
+    // Ten rows of 90 with a gap of 10 on screen: 0 to 1000.
+    private fun scroll(row: Int) = stepScroll(offset = row * 100, size = 90, step = 100f, start = 0, end = 990)
+
+    @Test
+    fun `the list stays while a row of room is left past the cursor`() {
+        assertEquals(0f, scroll(1))
+        assertEquals(0f, scroll(8))
+    }
+
+    @Test
+    fun `at either edge the list moves one whole row`() {
+        assertEquals(100f, scroll(9))
+        assertEquals(-100f, scroll(0))
+        assertEquals(200f, scroll(10))
+    }
 }
