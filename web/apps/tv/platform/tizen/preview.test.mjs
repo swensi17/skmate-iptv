@@ -12,20 +12,39 @@ const code = previewService(), ROW = JSON.stringify({ sections: [{ title: "a", t
 let root;
 beforeEach(() => { vi.useFakeTimers(); root = fs.mkdtempSync(path.join(os.tmpdir(), "skrow-")); fs.mkdirSync(path.join(root, "data")); });
 afterEach(() => { vi.useRealTimers(); fs.rmSync(root, { recursive: true, force: true }); });
-function start(row, { from = "SkMateIPTV.SkMate", preview } = {}) {
+function start(row, { from = "SkMateIPTV.SkMate", preview, asked = true } = {}) {
+  let ready = false, early = null;
   const set = { exits: 0, rows: [] }, module = { exports: {} };
   const request = row === null ? null : { callerAppId: from, appControl: { data: [{ key: "skmate-row", value: [row] }] } };
-  const tizen = { application: { getCurrentApplication: () => ({ appInfo: { packageId: "SkMateIPTV" }, exit: () => { set.exits++; }, getRequestedAppControl: () => request }) } };
+  const tizen = { application: { getCurrentApplication: () => ({ appInfo: { packageId: "SkMateIPTV" }, exit: () => { set.exits++; }, getRequestedAppControl: () => (ready ? early : null) }) } };
   const webapis = { preview: preview ?? { setPreviewData: (json, ok) => { set.rows.push(json); ok(); } } };
   vm.runInThisContext(`(function (module, exports, require, tizen, webapis, __filename) {${code}\n})`)(module, module.exports, () => fs, tizen, webapis, `${root.replace(/\\/g, "/")}/res/wgt/service/preview.js`);
-  module.exports.onStart(); module.exports.onRequest();
-  return set;
+  early = request; // the TV hands the request over after onStart
+  module.exports.onStart();
+  const before = set.rows.length + set.exits;
+  ready = true;
+  if (asked) module.exports.onRequest();
+  return Object.assign(set, { before });
 }
 
 describe("the service of the home screen's row", () => {
   it("gives the row once and ends; started by the TV it gives the last one again", () => {
     expect(start(ROW)).toMatchObject({ rows: [ROW], exits: 1 });
     expect(start(null)).toMatchObject({ rows: [ROW], exits: 1 });
+  });
+  it("waits for the request, and without one gives the last row", () => {
+    expect(start(ROW).before).toBe(0);
+    const set = start(null, { asked: false });
+    expect(set.exits).toBe(0);
+    vi.advanceTimersByTime(3_000);
+    expect(set).toMatchObject({ rows: [ROW], exits: 1 });
+  });
+  it("leaves the TV's answer for the settings", () => {
+    const answer = () => fs.readFileSync(path.join(root, "data/skmate-row-answer.txt"), "utf8");
+    start(ROW);
+    expect(answer()).toMatch(/^\d+ ok$/);
+    start(ROW, { preview: { setPreviewData: (_, _ok, no) => no({ name: "NotSupportedError" }) } });
+    expect(answer()).toMatch(/^\d+ NotSupportedError$/);
   });
   it("takes no row from another app, and none that is broken", () => {
     expect(start(ROW, { from: "Other.App" })).toMatchObject({ rows: [], exits: 1 });

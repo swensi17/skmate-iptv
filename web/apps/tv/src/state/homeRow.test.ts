@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Channel } from "@skmate/core";
-import { chosen, drawable, hasHomeRow, markOf, MAX_TILES, OWN_PICTURE, ratioOf, tilesOf } from "./homeRow";
+import { answerOf, chosen, drawable, hasHomeRow, markOf, MAX_TILES, OWN_PICTURES, ratioOf, tilesOf } from "./homeRow";
 
 const ch = (n: number, logo: string | null = `http://l.tv/${n}.png`) => ({ id: String(n), name: `Канал ${n}`, url: `http://p.tv/user/secret/${n}`, group: "", logo }) as unknown as Channel;
 afterEach(() => { vi.unstubAllGlobals(); });
@@ -14,8 +14,8 @@ describe("the row on the Samsung home screen", () => {
     expect(JSON.stringify(tiles)).not.toMatch(/secret|p\.tv/);
   });
   it("draws the app's own picture for a logo the TV cannot take", () => {
-    for (const logo of [null, "", "data:image/png;base64,AA", "http://l.tv/a.svg", "https://l.tv/a.webp?x=1"]) expect(tilesOf([ch(1, logo)], () => "16by9")[0]).toMatchObject({ image_ratio: "1by1", image_url: OWN_PICTURE });
-    expect(tilesOf([ch(1)], () => null)[0]!.image_url).toBe(OWN_PICTURE);
+    for (const logo of [null, "", "data:image/png;base64,AA", "http://l.tv/a.svg", "https://l.tv/a.webp?x=1"]) expect(tilesOf([ch(1, logo)], () => "16by9")[0]).toMatchObject({ image_ratio: "1by1", image_url: OWN_PICTURES[0] });
+    expect(tilesOf([ch(1)], () => null)[0]!.image_url).toBe(OWN_PICTURES[0]);
     expect(drawable("https://l.tv/logo?id=5")).toBe(true);
   });
   it("picks the nearest shape", () => {
@@ -27,6 +27,14 @@ describe("the row on the Samsung home screen", () => {
     expect(chosen([{ key: "PAYLOAD", value: [own] }])).toBe(markOf(ch(7)));
     for (const v of ["", "{", "null", "[]", '{"values":"{"}', '{"channel":5}']) expect(chosen([{ key: "PAYLOAD", value: [v] }])).toBeNull();
     expect(chosen(undefined)).toBeNull();
+  });
+  it("takes the picture that opens here", () => {
+    expect(tilesOf([ch(1, null)], () => null, OWN_PICTURES[1])[0]!.image_url).toBe(OWN_PICTURES[1]);
+  });
+  it("puts the TV's answer into a short line", () => {
+    expect(answerOf(`${Date.now()} ok`)).toMatch(/^OK \d/);
+    expect(answerOf(`${Date.now()} NotSupportedError`)).toMatch(/^NotSupportedError \d/);
+    expect(answerOf("")).toBe("");
   });
   it("is there only in the package with the service", () => {
     vi.stubGlobal("tizen", { application: { launchAppControl: () => undefined } });

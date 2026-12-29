@@ -20,7 +20,7 @@ import { SearchIndex, type Channel } from "@skmate/core";
 import { itemPrefs } from "@skmate/player";
 import { historyKey } from "../state/history";
 import { FOCUS_PRESETS } from "../state/look";
-import { hasHomeRow } from "../state/homeRow";
+import { hasHomeRow, homeRowAnswer } from "../state/homeRow";
 import type { PlaylistEntry } from "../state/playlists";
 import { ACCENTS, accentColor, bufferFor, CHANNEL_ROWS, clampZoom, type ChannelRows, type ChannelView, type Settings, TONES } from "../state/settings";
 import { BigStepper, ChoiceList, onOffText, SIcon, pl, SwitchList, tf, useSheet, useSheetBack, type Choice } from "./SettingsKit";
@@ -419,7 +419,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   add({ key: "vp_recents", icon: "HISTORY", title: t("setPlayerRecents"), find: t("setPlayerRecentsDesc"), end: sw(s.playerRecents), ok: () => set({ playerRecents: !s.playerRecents }) });
   add({ key: "recent_pictures", icon: "IMAGE", title: t("recentPictures"), find: t("recentPicturesDesc"), end: sw(s.recentPictures), ok: () => set({ recentPictures: !s.recentPictures }), hidden: !s.playerRecents || !s.metadataOn });
   add({ key: "recent_preview", icon: "LIVE_TV", title: t("recentPreview"), find: t("recentPreviewDesc"), end: sw(s.recentPreview), ok: () => set({ recentPreview: !s.recentPreview }) });
-  add({ key: "home_row", icon: "HOME", title: t("homeRow"), find: t("homeRowDesc"), end: sw(s.homeRow), ok: () => set({ homeRow: !s.homeRow }), hidden: !hasHomeRow() });
+  add({ key: "home_row", icon: "HOME", title: t("homeRow"), line: (s.homeRow && homeRowAnswer()) || undefined, find: t("homeRowDesc"), end: sw(s.homeRow), ok: () => set({ homeRow: !s.homeRow }), hidden: !hasHomeRow() });
   look("clock_corner", "MOVE", "setClockCorner", ["setClockCornerRight", "setClockCornerLeft", "setClockCornerBottomRight", "setClockCornerBottomLeft"].map((k) => t(k as Key)), "clockCorner");
   look("clock_size", "ZOOM", "sa_settings_clock_size", ["sa_settings_clock_size_s", "sa_settings_clock_size_m", "sa_settings_clock_size_l"], "clockSize");
   look("clock_weight", "THEME", "sa_settings_clock_weight", ["sa_settings_clock_weight_regular", "sa_settings_clock_weight_bold"], "clockWeight");
