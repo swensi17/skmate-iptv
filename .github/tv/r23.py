@@ -1466,7 +1466,7 @@ def sound28():
         f=focused(); snap('sd-'+tag); key(4,wait=2); return t,f
     full(); time.sleep(6); t,f=window('first'); ok('both sounds are listed','усск' in t and 'нглийск' in t,t[:300]); ok("the app's language plays by itself",'усск' in f,f)
     key(23,wait=3); key(19,wait=1); key(23,wait=3); t,f=window('picked'); ok('the other one is taken by hand','нглийск' in f,f)
-    key(4,wait=2); m=len(srv()); start(); key(23,wait=6); key(23,wait=6); time.sleep(6); t,f=window('again'); o=opens(m); ok('the same channel after a new start',bool(o) and ' 900' in o[-1],o); ok('and stays after a new start','нглийск' in f,f)
+    key(4,wait=2); m=len(srv()); start(); key(23,wait=7); shot('sd-start'); 'Звуковая дорожка' in texts(still_dump()) or key(23,wait=9); 'Звуковая дорожка' in texts(still_dump()) and key(4,wait=3); t,f=window('again'); o=opens(m); ok('the same channel after a new start',bool(o) and ' 900' in o[-1],o); ok('and stays after a new start','нглийск' in f,f)
     say('engine',sh("logcat -d | grep -aoiE 'opening .{0,60}(vlc|exo|mpv)[^ ]*|engine=[a-z]+' | sort | uniq -c | sort -rn | head -5")); ok('alive',alive())
 ENG28=''
 def sound28exo():
