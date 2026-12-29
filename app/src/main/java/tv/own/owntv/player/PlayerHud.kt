@@ -866,6 +866,16 @@ fun PlayerHud(
                 // Many boxes' remotes send Page Up / Page Down for their CH+ / CH- (#4083).
                 canZap && (e.key == Key.MediaNext || e.key == Key.PageUp) -> { zap(1); true }
                 canZap && (e.key == Key.MediaPrevious || e.key == Key.PageDown) -> { zap(-1); true }
+                // The next and previous episode at the first press: hidden controls took it only to show
+                // themselves, and the media session, left with the release, did nothing. Held, it steps once.
+                !canZap && nav.hasNext && e.key == Key.MediaNext -> {
+                    if (e.nativeKeyEvent.repeatCount == 0) player.next()
+                    true
+                }
+                !canZap && nav.hasPrev && e.key == Key.MediaPrevious -> {
+                    if (e.nativeKeyEvent.repeatCount == 0) player.previous()
+                    true
+                }
                 canZap && isLive && !controlsVisible && e.key == Key.DirectionUp -> { zap(1); true }
                 canZap && isLive && !controlsVisible && e.key == Key.DirectionDown -> { zap(-1); true }
                 // Left/Right with the controls hidden: reveal them on the timeline and take the first
