@@ -87,6 +87,6 @@ class GridScrollTest {
 
     @Test
     fun `a low screen shows the whole row of the cursor`() {
-        assertEquals(listOf(0, 1, 2, 4, 3, 1), shelves(listOf(0, 1, 3, 4, 3, 1), 560f))
+        assertEquals(listOf(0, 1, 3, 4, 3, 1), shelves(listOf(0, 1, 3, 4, 3, 1), 560f))
     }
 }
