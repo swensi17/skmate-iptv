@@ -1,3 +1,4 @@
+import { NO_BUFFER_S } from "@skmate/player/src/least";
 import { applyMotion, readMsx, setChNavConfig, setStageZoom, type MotionSetting } from "@skmate/ui";
 import { OLD_TV } from "../platform/oldTv";
 import { contrast, inkOn, legible } from "./contrast";
@@ -51,6 +52,9 @@ export interface Settings {
   plEvery: number;
   /** Guides the user added. */
   epgSources: Array<{ id: string; name: string; url: string }>;
+  /** Guides turned off and deleted, by their address (core guideKey), whichever playlist names them (guideChoice.ts). */
+  epgOff: string[];
+  epgGone: string[];
   /** A proxy for guides the TV cannot reach directly; empty = none. */
   proxy: string;
   /** Height of a row in the channel lists, px. */
@@ -159,6 +163,8 @@ export interface Settings {
   /** The channel list over the player switches the picture to the channel the cursor rests on (3-2-1); off, only OK does. */
   panelDwell: boolean;
   liveKeys: Record<string, string>;
+  /** Back in the channel list goes back into what was being watched (#5536); off, as before 2.9.27: Back twice leaves the app (#5997). */
+  backToLive: boolean;
   /** Remember the last category / item, for live, films, series (live applied in LiveView; films and series have no TV-box screen). */
   browseLastCat: boolean[];
   browseLastItem: boolean[];
@@ -230,7 +236,7 @@ export interface Settings {
   afrPause: number;
   afrResolution: boolean;
   /** Live buffer and delay; drives buffer. */
-  liveLatency: "low" | "balanced" | "stable" | "custom";
+  liveLatency: "none" | "low" | "balanced" | "stable" | "custom";
   liveCustomSec: number;
   /** Per playlist id: the live delay of that playlist (App liveSettingsFor). */
   latencyPerPlaylist: Record<string, string>;
@@ -288,7 +294,7 @@ const KEY = "skmate.settings.v1";
 export const DEFAULTS: Settings = {
   theme: "system", motion: "auto", language: "auto", engine: "auto", aspect: "fit", buffer: 30,
   openTimeout: 12, osdSeconds: 5, showEngine: true, autoRestart: true, preview: false, openAtOnce: true, listWrap: false, bigProgram: false,
-  epgAuto: true, epgShared: true, epgEvery: 12, plEvery: -1, epgSources: [], proxy: "",
+  epgAuto: true, epgShared: true, epgEvery: 12, plEvery: -1, epgSources: [], epgOff: [], epgGone: [], proxy: "",
   rowSize: 84, uiScale: 100, showLogos: true, showNumbers: true, numberOnLogo: true, numberPerGroup: false, showProgram: true, interests: [], autoUpdate: false,
   reminderMode: "ask", reminderLead: 5, externalPlayer: "off", multiview: false, multiviewTiles: 2, multiviewWarned: false,
   quickPinned: ["quick_live_preview", "quick_preview_sound", "quick_channel_numbers", "vp_zoom", "quick_hdr", "quick_autoplay", "quick_check_update"],
@@ -299,7 +305,7 @@ export const DEFAULTS: Settings = {
   fontFamily: "PLUS_JAKARTA_SANS", fontSize: 100, logoSize: 100, popupFontSize: 100, popupSize: 100, motionSpeed: "normal",
   weatherOn: true, weatherPlace: "", tempUnit: "c", navStyle: "docked", navSize: 0, emptySections: false, navLength: 0, liveLayout: "stage", liveOpensIn: "list", design: "skmate",
   // Android SettingsRepository: remember_cat_live / remember_last_live on, films and series off.
-  chNav: true, chNavUp: 10, chNavDown: 10, seekStep: 10, liveLeftRightRewinds: false, liveRewindStep: 30, panelDwell: false, liveKeys: {}, browseLastCat: [true, false, false], browseLastItem: [true, false, false],
+  chNav: true, chNavUp: 10, chNavDown: 10, seekStep: 10, liveLeftRightRewinds: false, liveRewindStep: 30, panelDwell: false, liveKeys: {}, backToLive: true, browseLastCat: [true, false, false], browseLastItem: [true, false, false],
   extLive: false, extMovies: false, extSeries: false,
   playerRecents: true, recentPictures: true, recentPreview: false, homeRow: true, recentLimit: 0, threeColumns: false, channelView: "list", channelRows: 0, playerTiles: [], playerTilesOff: [], haptics: true, festive: false, playerClock: false, infoClock: true, infoClockPlace: 0, zapSpinner: true, logoSource: "auto", infoStory: true, infoShowFirst: false, infoStream: true, previewSize: 0, daysLook: 0, daysColor: 0, infoText: 0, userAgent: "", clockSize: 1, clockWeight: 1, clockBg: 1, clockColor: 0, clockAlpha: 1, clockCorner: 0,
   zoomMode: "fit", afr: false, afrPause: 0, afrResolution: false,
@@ -342,7 +348,7 @@ export function clampZoom(n: number): number {
 
 /** The live delay presets as seconds the web player buffers (Android LiveLatency: low, balanced, stable, custom). */
 export function bufferFor(latency: Settings["liveLatency"], customSec: number): number {
-  return latency === "low" ? 10 : latency === "stable" ? 60 : latency === "custom" ? Math.max(1, Math.min(60, customSec)) : 30;
+  return latency === "none" ? NO_BUFFER_S : latency === "low" ? 10 : latency === "stable" ? 60 : latency === "custom" ? Math.max(1, Math.min(60, customSec)) : 30;
 }
 
 /** The accent presets' primary colour per theme (PAL:95-124); INK is the theme's own and is not overridden. */
@@ -371,6 +377,20 @@ const PREVIEW_RESET_KEY = "skmate.preview273";
  */
 export function inMsx(): boolean {
   return typeof location === "undefined" ? false : readMsx(typeof window === "undefined" ? globalThis as unknown as Window : window);
+}
+
+export type UpdateCheck = "never" | Settings["updateEvery"];
+/** When a new version is looked for, as the one row says it: the two settings were two rows that said the same (#5977). */
+export function updateCheckOf(s: Pick<Settings, "updateOnStart" | "updateEvery">): UpdateCheck {
+  return s.updateEvery === "start" && !s.updateOnStart ? "never" : s.updateEvery;
+}
+export function withUpdateCheck(v: UpdateCheck): Pick<Settings, "updateOnStart" | "updateEvery"> {
+  return v === "never" ? { updateOnStart: false, updateEvery: "start" } : { updateOnStart: true, updateEvery: v };
+}
+/** The quick settings with the row that is gone turned into the one that took its place. */
+export function pinsNow(pinned: readonly string[]): string[] {
+  const list = pinned.map((k) => (k === "update_startup" ? "update_every" : k));
+  return list.filter((k, i) => list.indexOf(k) === i);
 }
 
 export type ChannelView = "list" | "compact" | "tiles";
@@ -430,6 +450,7 @@ export function load(): Settings {
     }
     // 2.9.x: the tiles are one of three views; a viewer who had them on keeps them.
     if (stored && (stored as { channelTiles?: boolean }).channelTiles === true && stored.channelView === undefined) stored.channelView = "tiles";
+    if (stored && Array.isArray(stored.quickPinned)) stored.quickPinned = pinsNow(stored.quickPinned);
     let got: Settings = stored ? { ...base, ...stored } : base;
     if (OLD_TV && localStorage.getItem("skmate.oldGuide278") === null) {
       try { localStorage.setItem("skmate.oldGuide278", "1"); } catch { /* no storage */ }

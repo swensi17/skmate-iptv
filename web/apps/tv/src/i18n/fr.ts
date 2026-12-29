@@ -331,6 +331,9 @@ export const fr: Record<keyof typeof en, string> = {
   searchTitlesHint: "Titre d'un film ou d'une série",
   searchReset: "Effacer",
   epgDeleteTitle: "Supprimer cette source de guide ?",
+  epgTurnOn: "Activer",
+  epgTurnOff: "Désactiver",
+  epgBringBack: "Rétablir les supprimées : {n}",
   // home (Android)
   homeSearchIn: "Rechercher dans {name}",
   homeGuideView: "Vue guide",
@@ -1542,6 +1545,10 @@ export const fr: Record<keyof typeof en, string> = {
   bigProgDesc: "Le programme en grand, la chaîne en petit. Dans les deux listes de chaînes",
   backUsual: "Vers la liste des chaînes",
   backHint: "Appuyez deux fois de suite pour quitter le lecteur",
+  backInList: "Retour dans la liste des chaînes",
+  backToLive: "Revenir à la diffusion",
+  backLeaves: "Fermer l'application",
+  noBuffer: "Sans tampon",
   plReasonMixed: "Le navigateur bloque cette chaîne : son adresse n'est pas sécurisée (http). Elle fonctionne dans l'application SkMate IPTV",
   sa_settings_preferred_audio_language: "Langue audio préférée",
   audioLangApp: "Comme l'application",
@@ -1549,4 +1556,6 @@ export const fr: Record<keyof typeof en, string> = {
   languageNames: "Arabe|Bengali|Bulgare|Tchèque|Danois|Allemand|Grec|Anglais|Estonien|Persan|Finnois|Français|Hébreu|Hindi|Croate|Hongrois|Indonésien|Italien|Japonais|Coréen|Letton|Lituanien|Malayalam|Malais|Néerlandais|Norvégien|Polonais|Portugais|Roumain|Russe|Slovaque|Slovène|Espagnol|Serbe|Suédois|Thaï|Turc|Ukrainien|Vietnamien|Chinois|Bosniaque|Catalan|Kurde|Macédonien|Pendjabi|Albanais|Tamoul|Télougou|Filipino|Ourdou|Azerbaïdjanais|Biélorusse|Basque|Arménien|Géorgien|Kazakh|Kirghize|Mongol|Tatar|Tadjik|Turkmène|Ouzbek",
   surroundTitle: "Son 5.1 vers l'ampli",
   surroundDesc: "Se règle dans les paramètres audio du téléviseur",
+  vodAbout: "Description",
+  vodSpeed: "Vitesse",
 };

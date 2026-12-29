@@ -50,6 +50,7 @@ export interface WebActions {
   text(): number;
   popup(): number;
   window(): number;
+  rows(): number;
   colours: boolean;
 }
 
@@ -195,7 +196,7 @@ export function makeWebHost(state: () => WebState, picture: () => Picture | null
       state().guide.need(from, to);
       ids.forEach((id) => { const c = channel(id); if (c) done(id, dayOf(c).filter((p) => p.stop > from && p.start < to)); });
     },
-    playlist: act.playlist, reload: act.reload, loadPrefs: act.loadPrefs, savePrefs: act.savePrefs, language: act.language, text: act.text, popup: act.popup, window: act.window, colours: act.colours,
+    playlist: act.playlist, reload: act.reload, loadPrefs: act.loadPrefs, savePrefs: act.savePrefs, language: act.language, text: act.text, popup: act.popup, window: act.window, rows: act.rows, colours: act.colours,
     settings: act.settings, leave: act.leave, exit: act.exit, ready: act.ready, failed: act.failed, weak: OLD_TV,
   };
   return { host, programmes, emit(what) { if (what === "guide") ask(); listeners.forEach((f) => f(what)); } };

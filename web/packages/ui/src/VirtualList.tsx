@@ -135,7 +135,7 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
     heading.current = to;
     logoGate.busy();
     stepped(e.repeat);
-    // Hammered as fast as a held key (a held one is seen in dpad.ts): the rows coming into view are skeletons too.
+    // Hammered as fast as a held key (a held one is seen in dpad.ts): the logos of the rows coming into view wait too.
     if (snap.current) runGate.step();
     // The next row is nearly always drawn already (rows of room around the screen): it gets the focus in this very
     // task and the list draws once, for its scroll. Before, the press drew the list, waited a frame, focused, and drew

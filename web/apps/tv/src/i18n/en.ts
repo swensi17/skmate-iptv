@@ -331,6 +331,9 @@ export const en: Record<keyof typeof ru, string> = {
   searchTitlesHint: "The title of a film or series",
   searchReset: "Clear",
   epgDeleteTitle: "Delete this guide source?",
+  epgTurnOn: "Turn on",
+  epgTurnOff: "Turn off",
+  epgBringBack: "Bring back deleted: {n}",
   // home (Android)
   homeSearchIn: "Search {name}",
   homeGuideView: "Guide view",
@@ -1542,6 +1545,10 @@ export const en: Record<keyof typeof ru, string> = {
   bigProgDesc: "The programme in large type, the channel in small. In both channel lists",
   backUsual: "To the channel list",
   backHint: "Press twice in a row to leave the player",
+  backInList: "Back in the channel list",
+  backToLive: "Return to the broadcast",
+  backLeaves: "Close the app",
+  noBuffer: "No buffer",
   plReasonMixed: "This channel works over http only. Open http://skmate.uz",
   sa_settings_preferred_audio_language: "Preferred audio language",
   audioLangApp: "Same as the app",
@@ -1549,4 +1556,6 @@ export const en: Record<keyof typeof ru, string> = {
   languageNames: "Arabic|Bangla|Bulgarian|Czech|Danish|German|Greek|English|Estonian|Persian|Finnish|French|Hebrew|Hindi|Croatian|Hungarian|Indonesian|Italian|Japanese|Korean|Latvian|Lithuanian|Malayalam|Malay|Dutch|Norwegian|Polish|Portuguese|Romanian|Russian|Slovak|Slovenian|Spanish|Serbian|Swedish|Thai|Turkish|Ukrainian|Vietnamese|Chinese|Bosnian|Catalan|Kurdish|Macedonian|Punjabi|Albanian|Tamil|Telugu|Filipino|Urdu|Azerbaijani|Belarusian|Basque|Armenian|Georgian|Kazakh|Kyrgyz|Mongolian|Tatar|Tajik|Turkmen|Uzbek",
   surroundTitle: "5.1 sound to a receiver",
   surroundDesc: "Set in the TV's own sound settings",
+  vodAbout: "Description",
+  vodSpeed: "Speed",
 };

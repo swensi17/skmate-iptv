@@ -23,7 +23,7 @@ import { historyKey } from "../state/history";
 import { FOCUS_PRESETS } from "../state/look";
 import { hasHomeRow, homeRowAnswer } from "../state/homeRow";
 import type { PlaylistEntry } from "../state/playlists";
-import { ACCENTS, accentColor, bufferFor, CHANNEL_ROWS, clampZoom, type ChannelRows, type ChannelView, type Settings, TONES } from "../state/settings";
+import { ACCENTS, accentColor, bufferFor, CHANNEL_ROWS, clampZoom, type ChannelRows, type ChannelView, type Settings, TONES, type UpdateCheck, updateCheckOf, withUpdateCheck } from "../state/settings";
 import { BigStepper, ChoiceList, onOffText, SIcon, pl, SwitchList, tf, useSheet, useSheetBack, type Choice } from "./SettingsKit";
 import { Presence } from "@skmate/ui";
 import { TextEntry } from "./TextEntry";
@@ -111,7 +111,7 @@ const OFFSETS: number[] = Array.from({ length: (840 + 720) / 15 + 1 }, (_, i) =>
 
 const leadLabel = (n: number) => (n === 0 ? t("sa_settings_reminder_at_start") : tf("sa_content_remind_before", tf("sa_player_duration_minutes", n)));
 const latencyLabel = (l: string, custom: number) =>
-  l === "low" ? t("sa_settings_live_latency_low") : l === "stable" ? t("sa_settings_live_latency_stable") : l === "custom" ? secs(custom) : t("sa_settings_live_latency_balanced");
+  l === "none" ? t("noBuffer") : l === "low" ? t("sa_settings_live_latency_low") : l === "stable" ? t("sa_settings_live_latency_stable") : l === "custom" ? secs(custom) : t("sa_settings_live_latency_balanced");
 const vodBufferLabel = (n: number) => (n === 0 ? t("sa_settings_vod_network_auto") : n % 60 === 0 ? tf("sa_player_duration_minutes", n / 60) : secs(n));
 const timeoutLabel = (n: number) => (n === 0 ? t("sa_common_never") : secs(n));
 
@@ -136,7 +136,8 @@ const STARTUPS: Array<{ v: Settings["startup"]; k: Key }> = [
   { v: "home", k: "sa_settings_startup_home" }, { v: "last", k: "sa_settings_startup_last_channel" },
   { v: "favorites", k: "sa_settings_startup_favorites" }, { v: "channel", k: "sa_settings_startup_specific_channel" },
 ];
-const EVERY: Array<{ v: Settings["updateEvery"]; k: Key }> = [
+const EVERY: Array<{ v: UpdateCheck; k: Key }> = [
+  { v: "never", k: "sa_common_never" },
   { v: "start", k: "sa_update_every_start" }, { v: "6h", k: "sa_update_every_6h" }, { v: "day", k: "sa_update_every_day" },
 ];
 
@@ -449,7 +450,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   const setLatency = (v: Settings["liveLatency"], custom = s.liveCustomSec) => set({ liveLatency: v, liveCustomSec: custom, buffer: bufferFor(v, custom) });
   const latencyOptions = (follow: boolean): Array<Choice<string | undefined>> => [
     ...(follow ? [{ value: undefined, label: t("sa_settings_live_preroll_follow") }] : []),
-    { value: "low", label: t("sa_settings_live_latency_low") }, { value: "balanced", label: t("sa_settings_live_latency_balanced"), recommended: true },
+    { value: "none", label: t("noBuffer") }, { value: "low", label: t("sa_settings_live_latency_low") }, { value: "balanced", label: t("sa_settings_live_latency_balanced"), recommended: true },
     { value: "stable", label: t("sa_settings_live_latency_stable") }, { value: "custom", label: t("sa_settings_live_latency_custom") },
   ];
   const lowWarning = (yes: () => void, no?: () => void) => c.ask({
@@ -567,10 +568,10 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   const back = typeof window === "undefined" ? null : rollbackTarget(__APP_BUILD__);
   add({ key: "update_back", icon: "HISTORY", title: t("setRollback"), line: t("memClearDesc"), find: t("setRollbackDesc"), hidden: !back, pin: false,
     editor: () => (back ? <RollbackList kept={back} onClose={close} /> : null) });
-  add({ key: "update_startup", icon: "REFRESH", title: t("sa_settings_update_startup"), find: t("sa_settings_line_when_app_opens"), end: sw(s.updateOnStart), ok: () => set({ updateOnStart: !s.updateOnStart }) });
   add({ key: "update_auto", icon: "REFRESH", title: t("sa_settings_update_auto"), find: t("sa_settings_update_auto_desc"), end: sw(s.autoUpdate), ok: () => set({ autoUpdate: !s.autoUpdate }) });
-  add({ key: "update_every", icon: "CLOCK", title: t("sa_settings_update_every"), line: t(EVERY.find((x) => x.v === s.updateEvery)?.k ?? "sa_update_every_6h"),
-    ok: () => set({ updateEvery: cyc(EVERY.map((x) => x.v), s.updateEvery, 1) }) });
+  const looks = updateCheckOf(s);
+  add({ key: "update_every", icon: "CLOCK", title: t("sa_settings_update_every"), line: t(EVERY.find((x) => x.v === looks)?.k ?? "sa_update_every_6h"), find: t("sa_settings_update_startup"),
+    editor: choice(EVERY.map((x) => ({ value: x.v, label: t(x.k) })), looks, (v) => set(withUpdateCheck(v))) });
   add({ key: "update_window", icon: "CLOCK", title: t("sa_settings_update_window"), line: t(s.updateWindow === "night" ? "sa_update_window_night" : "sa_update_window_any"),
     ok: () => set({ updateWindow: s.updateWindow === "night" ? "any" : "night" }) });
   add({ key: "tab_NETWORK", icon: "NETWORK", title: t("sa_common_proxy"), line: s.proxyOn && s.proxy ? hostOf(s.proxy) : t("sa_common_off") });
@@ -615,7 +616,7 @@ function LatencyEditor(p: {
   return (
     <ChoiceList value={p.s.liveLatency as string | undefined} options={p.options} onClose={p.close}
       onPick={(v) => {
-        if (v === "low") { p.close(); p.lowWarning(() => p.setLatency("low")); return; }
+        if (v === "low" || v === "none") { p.close(); p.lowWarning(() => p.setLatency(v)); return; }
         if (v === "custom") { setCustom(p.s.liveCustomSec || 8); return; }
         p.setLatency(v as Settings["liveLatency"]); p.close();
       }} />
@@ -939,7 +940,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
     // that says it is only in the Android TV app.
     { h: "sa_recording_settings_group" }, "rec_reserve", "rec_watching", "rec_pre_roll", "rec_post_roll"],
   app: [{ h: "sa_settings_app_group", first: true }, "tab_LANGUAGE", "app_startup", "app_haptics", "app_memory", "app_journal",
-    { h: "sa_settings_part_updates" }, "check_updates", "update_startup", "update_auto", "update_every", "update_window", "update_back",
+    { h: "sa_settings_part_updates" }, "check_updates", "update_every", "update_auto", "update_window", "update_back",
     { h: "sa_settings_group_network" }, "tab_NETWORK", "tab_DNS",
     { h: "sa_settings_part_diagnostics" }, "vp_logging"],
 };

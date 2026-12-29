@@ -331,6 +331,9 @@ export const da: Record<keyof typeof en, string> = {
   searchTitlesHint: "Titlen på en film eller serie",
   searchReset: "Ryd",
   epgDeleteTitle: "Slet denne guidekilde?",
+  epgTurnOn: "Slå til",
+  epgTurnOff: "Slå fra",
+  epgBringBack: "Gendan slettede: {n}",
   // home (Android)
   homeSearchIn: "Søg i {name}",
   homeGuideView: "Guidevisning",
@@ -1542,6 +1545,10 @@ export const da: Record<keyof typeof en, string> = {
   bigProgDesc: "Programmet med stor skrift, kanalen med lille. I begge kanallister",
   backUsual: "Til kanallisten",
   backHint: "Tryk to gange i træk for at forlade afspilleren",
+  backInList: "Tilbage i kanallisten",
+  backToLive: "Tilbage til udsendelsen",
+  backLeaves: "Luk appen",
+  noBuffer: "Uden buffer",
   plReasonMixed: "Browseren blokerer kanalen: adressen er ikke sikker (http). Den virker i appen SkMate IPTV",
   sa_settings_preferred_audio_language: "Foretrukket lydsprog",
   audioLangApp: "Som i appen",
@@ -1549,4 +1556,6 @@ export const da: Record<keyof typeof en, string> = {
   languageNames: "Arabisk|Bengali|Bulgarsk|Tjekkisk|Dansk|Tysk|Græsk|Engelsk|Estisk|Persisk|Finsk|Fransk|Hebraisk|Hindi|Kroatisk|Ungarsk|Indonesisk|Italiensk|Japansk|Koreansk|Lettisk|Litauisk|Malayalam|Malajisk|Nederlandsk|Norsk|Polsk|Portugisisk|Rumænsk|Russisk|Slovakisk|Slovensk|Spansk|Serbisk|Svensk|Thai|Tyrkisk|Ukrainsk|Vietnamesisk|Kinesisk|Bosnisk|Catalansk|Kurdisk|Makedonsk|Punjabi|Albansk|Tamil|Telugu|Filippinsk|Urdu|Aserbajdsjansk|Belarusisk|Baskisk|Armensk|Georgisk|Kasakhisk|Kirgisisk|Mongolsk|Tatarisk|Tadsjikisk|Turkmensk|Usbekisk",
   surroundTitle: "5.1-lyd til forstærkeren",
   surroundDesc: "Vælges i tv'ets lydindstillinger",
+  vodAbout: "Beskrivelse",
+  vodSpeed: "Hastighed",
 };

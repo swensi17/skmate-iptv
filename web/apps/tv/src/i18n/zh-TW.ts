@@ -331,6 +331,9 @@ export const zhTW: Record<keyof typeof en, string> = {
   searchTitlesHint: "電影或影集名稱",
   searchReset: "清除",
   epgDeleteTitle: "刪除此節目表來源?",
+  epgTurnOn: "開啟",
+  epgTurnOff: "關閉",
+  epgBringBack: "恢復已刪除：{n}",
   // home (Android)
   homeSearchIn: "搜尋{name}",
   homeGuideView: "節目表檢視",
@@ -1542,6 +1545,10 @@ export const zhTW: Record<keyof typeof en, string> = {
   bigProgDesc: "節目用大字，頻道用小字，兩個頻道清單都適用",
   backUsual: "到頻道清單",
   backHint: "連按兩次可離開播放器",
+  backInList: "頻道列表中的返回鍵",
+  backToLive: "回到直播",
+  backLeaves: "關閉應用程式",
+  noBuffer: "無緩衝",
   plReasonMixed: "瀏覽器封鎖了此頻道：其位址不安全 (http)。在 SkMate IPTV 應用程式中可以播放",
   sa_settings_preferred_audio_language: "偏好的音訊語言",
   audioLangApp: "與應用程式相同",
@@ -1549,4 +1556,6 @@ export const zhTW: Record<keyof typeof en, string> = {
   languageNames: "阿拉伯文|孟加拉文|保加利亞文|捷克文|丹麥文|德文|希臘文|英文|愛沙尼亞文|波斯文|芬蘭文|法文|希伯來文|印地文|克羅埃西亞文|匈牙利文|印尼文|義大利文|日文|韓文|拉脫維亞文|立陶宛文|馬來亞拉姆文|馬來文|荷蘭文|挪威文|波蘭文|葡萄牙文|羅馬尼亞文|俄文|斯洛伐克文|斯洛維尼亞文|西班牙文|塞爾維亞文|瑞典文|泰文|土耳其文|烏克蘭文|越南文|中文|波士尼亞文|加泰蘭文|庫德文|馬其頓文|旁遮普文|阿爾巴尼亞文|坦米爾文|泰盧固文|菲律賓文|烏都文|亞塞拜然文|白俄羅斯文|巴斯克文|亞美尼亞文|喬治亞文|哈薩克文|吉爾吉斯文|蒙古文|韃靼文|塔吉克文|土庫曼文|烏茲別克文",
   surroundTitle: "5.1 聲音輸出到擴大機",
   surroundDesc: "在電視的聲音設定中選擇",
+  vodAbout: "簡介",
+  vodSpeed: "倍速",
 };

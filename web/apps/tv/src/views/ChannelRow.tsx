@@ -16,6 +16,10 @@ import { holdProps, holdSpent } from "./longPress";
 import "./channel.css";
 import { focusSurvivor, rowsAround } from "../state/hideFocus";
 
+/** One object for each size: a new one at every draw was a style to compare again. */
+const zooms: Record<string, { zoom: string }> = {};
+export const zoomStyle = (z: number | undefined): { zoom: string } | undefined => (z && z !== 1 ? (zooms[z] ??= { zoom: String(z) }) : undefined);
+
 const isEnter = (e: KeyboardEvent) => e.key === "Enter" || e.keyCode === 13;
 /** OK held this long opens the channel's menu instead of the channel. */
 
@@ -57,6 +61,8 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
   previewing?: boolean;
   /** The channel whose programme the column shows (three columns, list squeezed to logos). */
   opened?: boolean;
+  /** The whole row drawn at this size (rowFit.ts rowZoom); 1 or none: as it is. */
+  zoom?: number | undefined;
   /** Watched before (2.6.0): the history mark at the row's end. */
   watched?: boolean;
 }) {
@@ -65,9 +71,9 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
   const ui = useContext(UiContext);
   // With every playlist shown at once each list mixes them: the row says which one the channel is from (#3455, #5676).
   const plMark = ui.marks && props.showPlaylist !== false ? markOf(ui.marks, channel.id) : null;
-  // Under a held ▲ ▼ the row is a skeleton: its number and name, a grey plate and a grey line (see runGate).
+  // Under a held ▲ ▼ the row has all its words at once; its logo, archive tag and marks come when the list stands (see runGate).
   const settled = useSettled();
-  const { now: on, progress } = ui.program && settled ? data.nowNext(channel.id, now) : { now: null, progress: 0 };
+  const { now: on, progress } = ui.program ? data.nowNext(channel.id, now) : { now: null, progress: 0 };
 
   // OK is taken on its release: a short press opens the channel, a long one (the timer fires first) the menu.
   const [layer, setLayer] = useState<null | "menu" | "schedule">(null);
@@ -157,7 +163,7 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
     return (
       <>
         <button
-          class={`st-focusable st-row lrow${ui.program && (on || !settled) ? " has-prog" : ""}${props.index === 0 ? " st-row-first" : ""}${props.opened ? " opened" : ""}${channel.catchupDays ? " has-days" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`ch-${channel.id}`}
+          class={`st-focusable st-row lrow${on ? " has-prog" : ""}${props.index === 0 ? " st-row-first" : ""}${props.opened ? " opened" : ""}${channel.catchupDays ? " has-days" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`ch-${channel.id}`} style={zoomStyle(props.zoom)}
           {...(compact ? holdProps(() => { cancel(); setLayer("menu"); }) : {})}
           onClick={() => { if (holdSpent()) return; props.onOpen(channel); }}
           onFocus={() => { setLit(true); props.onFocus?.(channel); }}
@@ -173,8 +179,7 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
             {ui.numbers && ui.onLogo !== false ? <span class="lrow-num">{props.number ?? props.index + 1}</span> : null}
           </span>
           <span class="lrow-text">
-            {settled ? <Marquee class="lrow-name" text={channel.name} on={lit} /> : <span class="lrow-name">{channel.name}</span>}
-            {!settled && ui.program ? <><span class="lrow-prog sk-line">{"\u00a0"}</span><span class="lrow-bar" /></> : null}
+            <Marquee class="lrow-name" text={channel.name} on={lit} />
             {on ? <Marquee class="lrow-prog" text={on.title} tail={left ? ` · ${left}` : ""} on={lit} /> : null}
             {on ? <span class="lrow-bar">{lit || compact ? <i style={{ width: `${(progress * 100).toFixed(1)}%` }} /> : null}</span> : null}
           </span>

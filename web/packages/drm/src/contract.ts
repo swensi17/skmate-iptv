@@ -131,6 +131,8 @@ export interface DrmHost {
   text?(): number;
   /** The app's size of windows over the picture, on top of [text]: the channel's info follows it. */
   popup?(): number;
+  /** The app's "Channels on screen": 0 for Auto. "look" tells it changed. */
+  rows?(): number;
   /** The app's size of the preview window: 0 the usual one, 1 and 2 larger. "look" tells it changed. */
   window?(): number;
   /** One of the oldest TVs: beside a list nothing moves by itself but whole lines, at once. A step is slower while something glides. */

@@ -73,6 +73,8 @@ export interface Ctx {
   /** To the page under this one; with [name] its cursor stands on that row, expected at [at]. */
   back(name?: string, at?: number): void;
   toPicture(): void;
+  /** The channel plays under the list, which stays; Back from it returns the channel it was opened over. False when it plays already. */
+  tryOut(id: string, category: string): boolean;
   note(text: string): void;
   /** The page's rows changed. */
   redraw(page?: Page, name?: string): void;

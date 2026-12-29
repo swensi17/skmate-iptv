@@ -331,6 +331,9 @@ export const pl: Record<keyof typeof en, string> = {
   searchTitlesHint: "Tytuł filmu lub serialu",
   searchReset: "Wyczyść",
   epgDeleteTitle: "Usunąć to źródło programu?",
+  epgTurnOn: "Włącz",
+  epgTurnOff: "Wyłącz",
+  epgBringBack: "Przywróć usunięte: {n}",
   // home (Android)
   homeSearchIn: "Szukaj w: {name}",
   homeGuideView: "Widok przewodnika",
@@ -1542,6 +1545,10 @@ export const pl: Record<keyof typeof en, string> = {
   bigProgDesc: "Program dużą czcionką, kanał małą. Na obu listach kanałów",
   backUsual: "Do listy kanałów",
   backHint: "Naciśnij dwa razy z rzędu, aby wyjść z odtwarzacza",
+  backInList: "Wstecz na liście kanałów",
+  backToLive: "Wróć do transmisji",
+  backLeaves: "Zamknij aplikację",
+  noBuffer: "Bez bufora",
   plReasonMixed: "Przeglądarka blokuje ten kanał: jego adres nie jest bezpieczny (http). Działa w aplikacji SkMate IPTV",
   sa_settings_preferred_audio_language: "Preferowany język dźwięku",
   audioLangApp: "Jak w aplikacji",
@@ -1549,4 +1556,6 @@ export const pl: Record<keyof typeof en, string> = {
   languageNames: "Arabski|Bengalski|Bułgarski|Czeski|Duński|Niemiecki|Grecki|Angielski|Estoński|Perski|Fiński|Francuski|Hebrajski|Hindi|Chorwacki|Węgierski|Indonezyjski|Włoski|Japoński|Koreański|Łotewski|Litewski|Malajalam|Malajski|Niderlandzki|Norweski|Polski|Portugalski|Rumuński|Rosyjski|Słowacki|Słoweński|Hiszpański|Serbski|Szwedzki|Tajski|Turecki|Ukraiński|Wietnamski|Chiński|Bośniacki|Kataloński|Kurdyjski|Macedoński|Pendżabski|Albański|Tamilski|Telugu|Filipiński|Urdu|Azerbejdżański|Białoruski|Baskijski|Ormiański|Gruziński|Kazachski|Kirgiski|Mongolski|Tatarski|Tadżycki|Turkmeński|Uzbecki",
   surroundTitle: "Dźwięk 5.1 do amplitunera",
   surroundDesc: "Wybiera się w ustawieniach dźwięku telewizora",
+  vodAbout: "Opis",
+  vodSpeed: "Szybkość",
 };

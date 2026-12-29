@@ -331,6 +331,9 @@ export const cs: Record<keyof typeof en, string> = {
   searchTitlesHint: "Název filmu nebo seriálu",
   searchReset: "Vymazat",
   epgDeleteTitle: "Odstranit tento zdroj TV programu?",
+  epgTurnOn: "Zapnout",
+  epgTurnOff: "Vypnout",
+  epgBringBack: "Vrátit smazané: {n}",
   // home (Android)
   homeSearchIn: "Hledat v {name}",
   homeGuideView: "Zobrazení průvodce",
@@ -1542,6 +1545,10 @@ export const cs: Record<keyof typeof en, string> = {
   bigProgDesc: "Pořad velkým písmem, kanál malým. V obou seznamech kanálů",
   backUsual: "Na seznam kanálů",
   backHint: "Stiskněte dvakrát po sobě pro odchod z přehrávače",
+  backInList: "Zpět v seznamu kanálů",
+  backToLive: "Vrátit se k vysílání",
+  backLeaves: "Zavřít aplikaci",
+  noBuffer: "Bez vyrovnávací paměti",
   plReasonMixed: "Prohlížeč tento kanál blokuje: jeho adresa není zabezpečená (http). V aplikaci SkMate IPTV funguje",
   sa_settings_preferred_audio_language: "Preferovaný jazyk zvuku",
   audioLangApp: "Jako v aplikaci",
@@ -1549,4 +1556,6 @@ export const cs: Record<keyof typeof en, string> = {
   languageNames: "Arabština|Bengálština|Bulharština|Čeština|Dánština|Němčina|Řečtina|Angličtina|Estonština|Perština|Finština|Francouzština|Hebrejština|Hindština|Chorvatština|Maďarština|Indonéština|Italština|Japonština|Korejština|Lotyština|Litevština|Malajálamština|Malajština|Nizozemština|Norština|Polština|Portugalština|Rumunština|Ruština|Slovenština|Slovinština|Španělština|Srbština|Švédština|Thajština|Turečtina|Ukrajinština|Vietnamština|Čínština|Bosenština|Katalánština|Kurdština|Makedonština|Paňdžábština|Albánština|Tamilština|Telugština|Filipínština|Urdština|Ázerbájdžánština|Běloruština|Baskičtina|Arménština|Gruzínština|Kazaština|Kyrgyzština|Mongolština|Tatarština|Tádžičtina|Turkmenština|Uzbečtina",
   surroundTitle: "Zvuk 5.1 do zesilovače",
   surroundDesc: "Vybírá se v nastavení zvuku televizoru",
+  vodAbout: "Popis",
+  vodSpeed: "Rychlost",
 };

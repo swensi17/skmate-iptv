@@ -10,6 +10,16 @@ export const rowNeed = (k: number): number => Math.ceil(59 * k + 18);
 /** A row of a list with its own count of rows: its text shrinks to what the row holds. */
 export const textFit = (pitch: number, k: number): number => (pitch - 18) / (59 * k);
 
+/**
+ * The same where every size in a row is a plain one (the list over the picture, and all lists of the light build, which has
+ * no CSS variables): the whole row drawn at [zoom]. [tight]: too low for the programme, the name alone stays.
+ */
+export function rowZoom(pitch: number, k: number): { zoom: number; tight: boolean } {
+  const tight = pitch < 92 * 0.7;
+  const need = tight ? Math.max(70, 26 * 1.3 * k + 8) : Math.max(92, rowNeed(k));
+  return { zoom: Math.floor(Math.min(1.2, pitch / need) * 1000) / 1000, tight };
+}
+
 /** The size of the number and the archive days in a row that may not grow: past the usual size they grow no more than its name does. */
 export const markScale = (k: number, line: number, row: number): number =>
   k <= TEXT_BASE ? k : Math.min(k, Math.max(TEXT_BASE, k * line / Math.min(1, row)));

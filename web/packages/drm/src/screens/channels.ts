@@ -103,7 +103,7 @@ export function channelsPage(ctx: Ctx, key: string, from?: string | null, found?
     ok(i) {
       const c = at(i);
       if (!c) { ctx.host.settings("playlists"); return; }
-      watch(ctx, c, key);
+      if (!ctx.prefs.get().stay || !ctx.tryOut(c.id, key)) watch(ctx, c, key);
     },
     left: toCategories,
     top: () => ctx.open(menuPage(ctx, "search")),

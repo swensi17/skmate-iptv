@@ -331,6 +331,9 @@ export const nl: Record<keyof typeof en, string> = {
   searchTitlesHint: "Titel van een film of serie",
   searchReset: "Wissen",
   epgDeleteTitle: "Deze gidsbron verwijderen?",
+  epgTurnOn: "Inschakelen",
+  epgTurnOff: "Uitschakelen",
+  epgBringBack: "Verwijderde terughalen: {n}",
   // home (Android)
   homeSearchIn: "Zoeken in {name}",
   homeGuideView: "Gidsweergave",
@@ -1542,6 +1545,10 @@ export const nl: Record<keyof typeof en, string> = {
   bigProgDesc: "Het programma groot, de zender klein. In beide zenderlijsten",
   backUsual: "Naar de zenderlijst",
   backHint: "Druk twee keer achter elkaar om de speler te verlaten",
+  backInList: "Terug in de zenderlijst",
+  backToLive: "Terug naar de uitzending",
+  backLeaves: "App sluiten",
+  noBuffer: "Zonder buffer",
   plReasonMixed: "De browser blokkeert deze zender: het adres is niet beveiligd (http). In de app SkMate IPTV werkt hij",
   sa_settings_preferred_audio_language: "Voorkeurstaal voor audio",
   audioLangApp: "Zoals in de app",
@@ -1549,4 +1556,6 @@ export const nl: Record<keyof typeof en, string> = {
   languageNames: "Arabisch|Bengaals|Bulgaars|Tsjechisch|Deens|Duits|Grieks|Engels|Estisch|Perzisch|Fins|Frans|Hebreeuws|Hindi|Kroatisch|Hongaars|Indonesisch|Italiaans|Japans|Koreaans|Lets|Litouws|Malayalam|Maleis|Nederlands|Noors|Pools|Portugees|Roemeens|Russisch|Slowaaks|Sloveens|Spaans|Servisch|Zweeds|Thai|Turks|Oekraïens|Vietnamees|Chinees|Bosnisch|Catalaans|Koerdisch|Macedonisch|Punjabi|Albanees|Tamil|Telugu|Filipijns|Urdu|Azerbeidzjaans|Belarussisch|Baskisch|Armeens|Georgisch|Kazachs|Kirgizisch|Mongools|Tataars|Tadzjieks|Turkmeens|Oezbeeks",
   surroundTitle: "5.1-geluid naar de receiver",
   surroundDesc: "Kies dit in de geluidsinstellingen van de tv",
+  vodAbout: "Beschrijving",
+  vodSpeed: "Snelheid",
 };

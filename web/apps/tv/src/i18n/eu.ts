@@ -331,6 +331,9 @@ export const eu: Record<keyof typeof en, string> = {
   searchTitlesHint: "Film edo serie baten izenburua",
   searchReset: "Garbitu",
   epgDeleteTitle: "Gidaren iturri hau ezabatu?",
+  epgTurnOn: "Aktibatu",
+  epgTurnOff: "Desaktibatu",
+  epgBringBack: "Berreskuratu ezabatuak: {n}",
   // home (Android)
   homeSearchIn: "Bilatu: {name}",
   homeGuideView: "Gida-ikuspegia",
@@ -1542,6 +1545,10 @@ export const eu: Record<keyof typeof en, string> = {
   bigProgDesc: "Saioa letra handiz, kanala txikiz. Bi kanal-zerrendetan",
   backUsual: "Kanalen zerrendara",
   backHint: "Sakatu bi aldiz jarraian erreproduzigailutik irteteko",
+  backInList: "Atzera kanalen zerrendan",
+  backToLive: "Emisiora itzuli",
+  backLeaves: "Itxi aplikazioa",
+  noBuffer: "Bufferrik gabe",
   plReasonMixed: "Nabigatzaileak kanal hau blokeatzen du: helbidea ez da segurua (http). SkMate IPTV aplikazioan badabil",
   sa_settings_preferred_audio_language: "Audio-hizkuntza hobetsia",
   audioLangApp: "Aplikazioan bezala",
@@ -1549,4 +1556,6 @@ export const eu: Record<keyof typeof en, string> = {
   languageNames: "Arabiera|Bengalera|Bulgariera|Txekiera|Daniera|Alemana|Greziera|Ingelesa|Estoniera|Persiera|Finlandiera|Frantsesa|Hebreera|Hindia|Kroaziera|Hungariera|Indonesiera|Italiera|Japoniera|Koreera|Letoniera|Lituaniera|Malabarera|Malaysiera|Nederlandera|Norvegiera|Poloniera|Portugesa|Errumaniera|Errusiera|Eslovakiera|Esloveniera|Gaztelania|Serbiera|Suediera|Thailandiera|Turkiera|Ukrainera|Vietnamera|Txinera|Bosniera|Katalana|Kurduera|Mazedoniera|Punjabera|Albaniera|Tamilera|Telugua|Filipinera|Urdua|Azerbaijanera|Bielorrusiera|Euskara|Armeniera|Georgiera|Kazakhera|Kirgizera|Mongoliera|Tatarera|Tajikera|Turkmenera|Uzbekera",
   surroundTitle: "5.1 soinua anplifikadorera",
   surroundDesc: "Telebistaren soinu-ezarpenetan aukeratzen da",
+  vodAbout: "Deskribapena",
+  vodSpeed: "Abiadura",
 };

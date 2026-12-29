@@ -18,7 +18,8 @@ export interface MsxEnv {
   framed: boolean;
 }
 
-const TV_WORDS = /\b(TV|BRAVIA|AFT[A-Z]+|CrKey|Shield)\b|SmartTV|GoogleTV|MiTV|MiBOX|web0s|webos|tizen/i;
+/** A television by its own name. Philips says NETTV, SmartTvA, WhaleTV (Saphi) or TitanOS, Hisense VIDAA. */
+export const TV_WORDS = /\b(TV|BRAVIA|AFT[A-Z]+|CrKey|Shield)\b|SmartTV|GoogleTV|MiTV|MiBOX|web0s|webos|tizen|NETTV|SmartTvA|WhaleTV|TitanOS|HbbTV|VIDAA/i;
 
 /** A phone (or an iPad) held in a hand, whatever app shows the page. */
 export function isPhone(e: MsxEnv): boolean {
