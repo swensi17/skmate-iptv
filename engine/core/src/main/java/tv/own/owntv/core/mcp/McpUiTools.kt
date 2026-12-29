@@ -214,6 +214,10 @@ internal class McpUiTools(
 
         val ROLES = mapOf(
             PlayerControl.GO_LIVE to "Back to the live edge of a channel with an archive.",
+            PlayerControl.FROM_START to "Starts the film or the episode again from its beginning.",
+            PlayerControl.EPISODES to "Episode picker of the show on screen (series only).",
+            PlayerControl.DESCRIPTION to "What the film or the episode is about, when it is known.",
+            PlayerControl.SETTINGS to "Opens the app's settings; Back returns to the picture.",
             PlayerControl.VOLUME to "Opens the volume panel.",
             PlayerControl.SPEED to "Playback speed (its glyph is the current rate, e.g. 1.0x).",
             PlayerControl.SUBTITLES to "Subtitle picker; the badge shows how many tracks exist.",

@@ -124,7 +124,7 @@ private const val MAX_DIRECT_TUNE_DIGITS = 5
  *  Counted from the stall, which itself only starts once the buffer (~10s) has run dry. */
 private const val RECONNECT_NOTICE_AFTER_MS = 10_000L
 
-internal enum class HudDialog { NONE, AUDIO, SUBS, SPEED, ZOOM, QUALITY, VOLUME, SLEEP_TIMER, EXIT }
+internal enum class HudDialog { NONE, AUDIO, SUBS, SPEED, ZOOM, QUALITY, VOLUME, SLEEP_TIMER, EPISODES, ABOUT, EXIT }
 
 /** What the top-left channel OSD shows for direct tune: the digits being typed, the channel a number
  *  resolved to, or a failure message. All three render as the same card as the channel OSD. */
@@ -1195,10 +1195,14 @@ fun PlayerHud(
                         record = onRecordThis?.let { FilmSwitch(recordingThis, it) },
                         info = FilmSwitch(showInfo) { showInfo = !showInfo },
                         onReport = sendReport,
-                        leave = mapOf(
+                        go = mapOf(
+                            // Its length is known, so there is a start to go back to.
+                            PlayerControl.FROM_START to { player.seekBy(-player.position.value) }
+                                .takeIf { !isLive && duration > 0 },
                             PlayerControl.MINI_PLAYER to onPip,
                             PlayerControl.AUDIO_ONLY to onAudioMode,
                             PlayerControl.MULTIVIEW to onMultiview,
+                            PlayerControl.SETTINGS to onOpenSettings,
                         ),
                     ),
                 ),
@@ -1403,6 +1407,7 @@ fun PlayerHud(
             programmeEndMs = remember { sleepProgrammeEndMs?.invoke() },
             onDismiss = { dialog = HudDialog.NONE },
         )
+        HudDialog.EPISODES, HudDialog.ABOUT -> filmDialog(dialog) { dialog = HudDialog.NONE }
         HudDialog.EXIT -> exitFromPlayer { dialog = HudDialog.NONE }
         HudDialog.NONE -> Unit
     }

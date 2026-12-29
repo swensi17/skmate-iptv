@@ -341,6 +341,16 @@ class MovieViewModel(
     private val _playingMovie = MutableStateFlow<MovieEntity?>(null)
     val playingMovie: StateFlow<MovieEntity?> = _playingMovie.asStateFlow()
 
+    /** What the film on screen is about: the words already found for it, else the playlist's own. */
+    val playingAbout: StateFlow<String?> = _playingMovie
+        .transformLatest { m ->
+            // The playlist's words at once, the found ones may take a request.
+            emit(m?.plot)
+            val found = m?.let { runCatching { metadata.resolveMovie(it)?.overview }.getOrNull() }
+            if (!found.isNullOrBlank()) emit(found)
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     /**
      * What we handed the player, pinned at [play] time — the only thing a resume position may be
      * written against.

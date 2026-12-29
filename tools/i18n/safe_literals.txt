@@ -638,6 +638,9 @@
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/player/DockLayout.kt	MaxLineLength
 1	technical	app/src/main/java/tv/own/owntv/features/mobile/player/DockLayout.kt	beside
 1	technical	app/src/main/java/tv/own/owntv/features/mobile/player/DockLayout.kt	tablet_view
+1	technical	app/src/main/java/tv/own/owntv/features/mobile/player/FilmSheets.kt	FunctionNaming
+1	technical	app/src/main/java/tv/own/owntv/features/mobile/player/FilmSheets.kt	MatchingDeclarationName
+1	technical	app/src/main/java/tv/own/owntv/features/mobile/player/FilmSheets.kt	MaxLineLength
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/player/MobilePlayerHost.kt	CyclomaticComplexMethod
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/player/MobilePlayerHost.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/player/MobilePlayerHost.kt	LongParameterList
@@ -674,7 +677,7 @@
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/player/PlayerPlaces.kt	MatchingDeclarationName
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/player/PlayerPlaces.kt	MaxLineLength
 1	technical	app/src/main/java/tv/own/owntv/features/mobile/player/PlayerSheets.kt	${heights[i]}p
-1	technical	app/src/main/java/tv/own/owntv/features/mobile/player/PlayerSheets.kt	${speed}x
+2	technical	app/src/main/java/tv/own/owntv/features/mobile/player/PlayerSheets.kt	${speed}x
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/player/PlayerSheets.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/player/PlayerSheets.kt	MagicNumber
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/player/PlayerSheets.kt	MaxLineLength
@@ -2127,6 +2130,9 @@
 1	technical	app/src/main/java/tv/own/owntv/player/AudioNowPlayingBar.kt	liveDot
 1	technical	app/src/main/java/tv/own/owntv/player/AudioNowPlayingBar.kt	liveDotAlpha
 1	technical	app/src/main/java/tv/own/owntv/player/AudioNowPlayingBar.kt	tnum
+1	technical	app/src/main/java/tv/own/owntv/player/FilmDialogs.kt	MagicNumber
+1	technical	app/src/main/java/tv/own/owntv/player/FilmDialogs.kt	seasons
+1	technical	app/src/main/java/tv/own/owntv/player/FilmExtras.kt	${episode.episodeNumber}. $name
 1	log	app/src/main/java/tv/own/owntv/player/FrameRateController.kt	AFR apply failed: ${it.message}
 1	log	app/src/main/java/tv/own/owntv/player/FrameRateController.kt	AFR reset failed: ${it.message}
 1	log	app/src/main/java/tv/own/owntv/player/FrameRateController.kt	AFR: ${fps}fps -> mode $targetId deferred ${waitMs}ms (cooldown)

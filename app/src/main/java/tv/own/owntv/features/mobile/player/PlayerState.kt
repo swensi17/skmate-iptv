@@ -24,7 +24,7 @@ internal sealed interface PlayerHint {
     data class Zoom(val mode: ZoomMode) : PlayerHint
 }
 
-internal enum class PlayerSheet { MORE, AUDIO, SUBTITLES, ZOOM, SPEED, QUALITY, SLEEP }
+internal enum class PlayerSheet { MORE, AUDIO, SUBTITLES, ZOOM, SPEED, QUALITY, SLEEP, EPISODES, ABOUT }
 
 /** The buttons, sheets and hints over the picture, and what the touches on it do. */
 @Stable
