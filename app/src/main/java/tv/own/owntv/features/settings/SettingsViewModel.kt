@@ -658,6 +658,10 @@ class SettingsViewModel(
     val cyclicScroll: StateFlow<Boolean> = settings.cyclicScroll.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
     fun setCyclicScroll(enabled: Boolean) { viewModelScope.launch { settings.setCyclicScroll(enabled) } }
 
+    val backToChannel: StateFlow<Boolean> =
+        settings.backToChannel.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+    fun setBackToChannel(enabled: Boolean) { viewModelScope.launch { settings.setBackToChannel(enabled) } }
+
     val liveLeftRightRewinds: StateFlow<Boolean> = settings.liveLeftRightRewinds.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
     fun setLiveLeftRightRewinds(enabled: Boolean) { viewModelScope.launch { settings.setLiveLeftRightRewinds(enabled) } }
 

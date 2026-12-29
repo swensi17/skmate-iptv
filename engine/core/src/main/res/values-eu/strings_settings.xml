@@ -534,7 +534,8 @@
     <string name="settings_open_subtitles_connected">Konektatuta</string>
     <string name="settings_open_subtitles_reset_in"><xliff:g id="hours">%1$d</xliff:g>h <xliff:g id="minutes">%2$d</xliff:g>m barru</string>
     <string name="settings_open_subtitles_description">Hasi saioa azpitituluak bilatzeko eta deskargatzeko, eta deskargatutako azpitituluak kudeatzeko. Profilaka; opensubtitles.com kontu doakoa behar da.</string>
-    <string name="settings_preferred_audio_language">Audio-hizkuntza hobetsia</string>
+    <string name="settings_preferred_audio_language">Audioaren hizkuntza</string>
+    <string name="settings_language_as_app">Aplikazioan bezala</string>
     <string name="settings_audio_sync">Audio-sinkronizazioa</string>
     <string name="settings_audio_sync_description">Aurreratu edo atzeratu audioa bideoarekin bat etor dadin. Bi erreproduzigailuekin funtzionatzen du (mpv eta ExoPlayer).</string>
     <string name="settings_output_audio_delay">Irteera honen atzerapena</string>
@@ -600,6 +601,7 @@
     <string name="settings_subtitle_normal">Normala</string>
     <string name="settings_subtitle_large">Handia</string>
     <string name="settings_subtitle_extra_large">Oso handia</string>
+    <string name="settings_live_latency_none">Bufferrik gabe</string>
     <string name="settings_live_latency_low">Latentzia baxua</string>
     <string name="settings_live_latency_balanced">Orekatua</string>
     <string name="settings_live_latency_stable">Egonkorra</string>
@@ -1866,4 +1868,8 @@
     <string name="settings_programme_first_desc">Saioa letra handiz, katea txikiz. Bi kate-zerrendetan</string>
     <string name="settings_live_key_action_leave">Irten erreproduzigailutik</string>
     <string name="settings_live_key_back_desc">Jarraian bigarrenez sakatzeak beti irteten du erreproduzigailutik, eta sakatuta edukitzeak aplikazioa ixten du.</string>
+    <string name="settings_back_in_list">Atzera kateen zerrendan</string>
+    <string name="settings_back_in_list_desc">Aplikazioa ixteko, sakatu berriro</string>
+    <string name="settings_back_in_list_return">Itzuli katera</string>
+    <string name="settings_back_in_list_close">Itxi aplikazioa</string>
 </resources>

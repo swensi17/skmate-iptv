@@ -22,6 +22,11 @@ class MpvLiveBufferTest {
     }
 
     @Test
+    fun `without a buffer mpv still reads a second ahead`() {
+        assertEquals(MpvLiveBuffer.Secs("1", "1"), MpvLiveBuffer.resolve(0, prerollSecs = 0, budget))
+    }
+
+    @Test
     fun `the pre-roll is a floor under the choice`() {
         assertEquals(MpvLiveBuffer.Secs("10", "10"), MpvLiveBuffer.resolve(2, prerollSecs = 10, budget))
     }

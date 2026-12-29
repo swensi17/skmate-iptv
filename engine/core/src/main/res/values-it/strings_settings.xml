@@ -474,7 +474,8 @@
     <string name="settings_shared">Condiviso</string>
     <string name="settings_open_subtitles_access_priority">Lascia entrambi i campi vuoti per usare il Worker condiviso di SkMate IPTV. Un URL Worker personalizzato ha priorità su una chiave API diretta. Le sessioni dell’account restano specifiche per profilo.</string>
     <string name="settings_remove_custom_access">Rimuovi accesso personalizzato</string>
-    <string name="settings_preferred_audio_language">Lingua audio preferita</string>
+    <string name="settings_preferred_audio_language">Lingua audio</string>
+    <string name="settings_language_as_app">Come nell’app</string>
     <string name="settings_audio_sync">Sincronizzazione audio</string>
     <string name="settings_audio_sync_description">Anticipa o ritarda l\'audio per sincronizzarlo con il video. Funziona con entrambi i player (mpv ed ExoPlayer).</string>
     <string name="settings_output_audio_delay">Ritardo per questa uscita</string>
@@ -504,6 +505,7 @@
     <string name="settings_subtitle_normal">Normali</string>
     <string name="settings_subtitle_large">Grandi</string>
     <string name="settings_subtitle_extra_large">Molto grandi</string>
+    <string name="settings_live_latency_none">Senza buffer</string>
     <string name="settings_live_latency_low">Bassa latenza</string>
     <string name="settings_live_latency_balanced">Bilanciata</string>
     <string name="settings_live_latency_stable">Stabile</string>
@@ -1906,4 +1908,8 @@
     <string name="settings_programme_first_desc">Il programma in caratteri grandi, il canale in piccoli. In entrambi gli elenchi dei canali</string>
     <string name="settings_live_key_action_leave">Esci dal lettore</string>
     <string name="settings_live_key_back_desc">Una seconda pressione di seguito esce sempre dal lettore, tenerlo premuto chiude l’app.</string>
+    <string name="settings_back_in_list">Indietro nella lista dei canali</string>
+    <string name="settings_back_in_list_desc">Per chiudere l’app serve una seconda pressione</string>
+    <string name="settings_back_in_list_return">Torna al canale</string>
+    <string name="settings_back_in_list_close">Chiudi l’app</string>
 </resources>

@@ -472,7 +472,8 @@
     <string name="settings_shared">Жалпы</string>
     <string name="settings_open_subtitles_access_priority">SkMate IPTV ортақ Worker-ін қолдану үшін екі өрісті де бос қалдырыңыз. Өз Worker URL мекенжайыңыз тікелей API кілтінен басым. Аккаунт сеанстары әр профильде бөлек қалады.</string>
     <string name="settings_remove_custom_access">Өз қатынасыңызды жою</string>
-    <string name="settings_preferred_audio_language">Қалаулы дыбыс тілі</string>
+    <string name="settings_preferred_audio_language">Дыбыс тілі</string>
+    <string name="settings_language_as_app">Қолданбадағыдай</string>
     <string name="settings_audio_sync">Дыбысты синхрондау</string>
     <string name="settings_audio_sync_description">Бейнемен сәйкестендіру үшін дыбысты алға не артқа жылжытыңыз. Екі плеерде де жұмыс істейді (mpv және ExoPlayer).</string>
     <string name="settings_output_audio_delay">Осы шығыстың кідірісі</string>
@@ -502,6 +503,7 @@
     <string name="settings_subtitle_normal">Қалыпты</string>
     <string name="settings_subtitle_large">Үлкен</string>
     <string name="settings_subtitle_extra_large">Өте үлкен</string>
+    <string name="settings_live_latency_none">Буферсіз</string>
     <string name="settings_live_latency_low">Төмен кідіріс</string>
     <string name="settings_live_latency_balanced">Теңгерімді</string>
     <string name="settings_live_latency_stable">Тұрақты</string>
@@ -2163,6 +2165,10 @@
     <string name="settings_programme_first_desc">Хабар ірі, арна ұсақ қаріппен. Екі арналар тізімінде де</string>
     <string name="settings_live_key_action_leave">Плеерден шығу</string>
     <string name="settings_live_key_back_desc">Қатарынан екінші рет басу әрдайым плеерден шығарады, ұстап тұру қолданбаны жабады.</string>
+    <string name="settings_back_in_list">Арналар тізіміндегі Артқа</string>
+    <string name="settings_back_in_list_desc">Қолданбаны жабу үшін тағы бір рет басу керек</string>
+    <string name="settings_back_in_list_return">Арнаға оралу</string>
+    <string name="settings_back_in_list_close">Қолданбаны жабу</string>
     <string name="settings_line_panel_dwell">OK-сіз өзі қосады; онда OK бірден толық экранға</string>
     <string name="settings_search_names_live_preview">превью алдын ала көру мини мини-плеер миниплеер кіші терезе сурет тізім қасында 3 секунд санақ ок mini preview ok</string>
     <string name="settings_mini_player_list_hint">Бірінші OK арнаны тізім қасындағы терезеде қосуы үшін: <xliff:g id="path">%1$s</xliff:g> › <xliff:g id="setting">%2$s</xliff:g>.</string>

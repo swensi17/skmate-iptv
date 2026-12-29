@@ -474,7 +474,8 @@
     <string name="settings_shared">Partagé</string>
     <string name="settings_open_subtitles_access_priority">Laissez les deux champs vides pour utiliser le Worker partagé d’SkMate IPTV. Une URL de Worker personnalisée est prioritaire sur une clé d’API directe. Les sessions de compte restent propres à chaque profil.</string>
     <string name="settings_remove_custom_access">Supprimer l’accès personnalisé</string>
-    <string name="settings_preferred_audio_language">Langue audio préférée</string>
+    <string name="settings_preferred_audio_language">Langue audio</string>
+    <string name="settings_language_as_app">Comme l’application</string>
     <string name="settings_audio_sync">Synchronisation audio</string>
     <string name="settings_audio_sync_description">Avancer ou retarder l’audio pour le synchroniser avec la vidéo. Fonctionne avec les deux lecteurs (mpv et ExoPlayer).</string>
     <string name="settings_output_audio_delay">Délai pour cette sortie</string>
@@ -504,6 +505,7 @@
     <string name="settings_subtitle_normal">Normale</string>
     <string name="settings_subtitle_large">Grande</string>
     <string name="settings_subtitle_extra_large">Très grande</string>
+    <string name="settings_live_latency_none">Sans tampon</string>
     <string name="settings_live_latency_low">Faible latence</string>
     <string name="settings_live_latency_balanced">Équilibrée</string>
     <string name="settings_live_latency_stable">Stable</string>
@@ -1906,4 +1908,8 @@
     <string name="settings_programme_first_desc">L’émission en gros caractères, la chaîne en petits. Dans les deux listes de chaînes</string>
     <string name="settings_live_key_action_leave">Quitter le lecteur</string>
     <string name="settings_live_key_back_desc">Un second appui à la suite quitte toujours le lecteur, un appui long ferme l’application.</string>
+    <string name="settings_back_in_list">Retour dans la liste des chaînes</string>
+    <string name="settings_back_in_list_desc">Fermer l’application demande un second appui</string>
+    <string name="settings_back_in_list_return">Revenir à la chaîne</string>
+    <string name="settings_back_in_list_close">Fermer l’application</string>
 </resources>

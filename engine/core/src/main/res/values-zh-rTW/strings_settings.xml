@@ -470,7 +470,8 @@
     <string name="settings_shared">共用</string>
     <string name="settings_open_subtitles_access_priority">兩項都留空即使用 SkMate IPTV 的共用 Worker。自訂 Worker 網址優先於直接填寫的 API 金鑰。帳號登入狀態仍依設定檔分別儲存。</string>
     <string name="settings_remove_custom_access">移除自訂存取</string>
-    <string name="settings_preferred_audio_language">偏好的音訊語言</string>
+    <string name="settings_preferred_audio_language">音訊語言</string>
+    <string name="settings_language_as_app">與應用程式相同</string>
     <string name="settings_audio_sync">音訊同步</string>
     <string name="settings_audio_sync_description">將音訊提前或延後，以配合視訊。兩個播放器（mpv 與 ExoPlayer）皆可使用。</string>
     <string name="settings_output_audio_delay">此輸出的延遲</string>
@@ -500,6 +501,7 @@
     <string name="settings_subtitle_normal">一般</string>
     <string name="settings_subtitle_large">大</string>
     <string name="settings_subtitle_extra_large">特大</string>
+    <string name="settings_live_latency_none">無緩衝</string>
     <string name="settings_live_latency_low">低延遲</string>
     <string name="settings_live_latency_balanced">平衡</string>
     <string name="settings_live_latency_stable">穩定</string>
@@ -1828,4 +1830,8 @@
     <string name="settings_programme_first_desc">節目用大字，頻道用小字，兩個頻道清單都適用</string>
     <string name="settings_live_key_action_leave">離開播放器</string>
     <string name="settings_live_key_back_desc">連續按兩次一定會離開播放器，長按則關閉應用程式。</string>
+    <string name="settings_back_in_list">頻道清單中的返回鍵</string>
+    <string name="settings_back_in_list_desc">再按一次才會關閉應用程式</string>
+    <string name="settings_back_in_list_return">返回頻道</string>
+    <string name="settings_back_in_list_close">關閉應用程式</string>
 </resources>

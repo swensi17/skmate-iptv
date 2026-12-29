@@ -52,6 +52,17 @@ class M3uEpisodeNameTest {
     }
 
     @Test
+    fun aBareEpisodeBelongsToTheShowItsGroupIsCalledBy() {
+        fun parsed(name: String, group: String?) = M3uSyncer.parseM3uEpisode(name, group).let { listOf(it.show, it.season, it.episode, it.title) }
+        assertEquals(listOf("Как делают вещи", 14, 20, null), parsed("14 сезон 20 серия", "Как делают вещи"))
+        assertEquals(listOf("Стройки", 1, 3, "«Стена»"), parsed("1 сезон 3 серия «Стена»", "Стройки"))
+        assertEquals(listOf("Спецвыпуск", 1, 7, null), parsed("Спецвыпуск 1 сезон 7 серия", "Как делают вещи"))
+        assertEquals(listOf("Кот и мышь", 1, 12, null), parsed("12", "Кот и мышь"))
+        assertEquals(listOf("Планета", 1, 2, "Первый рубеж"), parsed("2.Первый рубеж", "Планета"))
+        assertEquals("1 сезон 5 серия", parse("1 сезон 5 серия").show)
+    }
+
+    @Test
     fun anUnmarkedNameStaysSeasonOneInPlaylistOrder() {
         val p = parse("Tales From The Crypt (1989-90s)")
         assertEquals(1, p.season)

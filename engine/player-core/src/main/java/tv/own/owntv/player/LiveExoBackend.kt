@@ -36,6 +36,10 @@ import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory
 import java.util.concurrent.atomic.AtomicLong
 
+/** The stream marks this sound as a commentary or a description for the blind. */
+internal fun isCommentary(f: androidx.media3.common.Format): Boolean =
+    f.roleFlags and (C.ROLE_FLAG_COMMENTARY or C.ROLE_FLAG_DESCRIBES_VIDEO) != 0
+
 /**
  * The system player for live channels: ExoPlayer on the box's own MediaCodec decoders, the path most Android TV
  * players take. [LivePreviewEngine] plays live on libVLC and hands a channel to this one only where libVLC drops
@@ -97,6 +101,27 @@ internal class LiveExoBackend(
     var decoderName: String? = null
         private set
 
+    /** The picture height the viewer chose for this channel; null leaves it to the player. A height not offered is only a limit. */
+    var quality: Int? = null
+        set(value) { field = value; applyQuality() }
+
+    private fun applyQuality() {
+        val p = player ?: return
+        val pick = quality
+        val now = p.trackSelectionParameters
+        val next = now.buildUpon()
+            .apply {
+                if (pick == null) clearVideoSizeConstraints() else setMaxVideoSize(Int.MAX_VALUE, pick)
+                clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+                pick?.let { VideoQuality.overrideFor(p.currentTracks, it) }?.let { addOverride(it) }
+            }
+            .build()
+        // Every choice of tracks comes back here through [Player.Listener.onTracksChanged]: the same one is not made twice.
+        if (next != now) p.trackSelectionParameters = next
+    }
+
+    fun videoHeights(): List<Int> = player?.let { VideoQuality.heightsOf(it.currentTracks) }.orEmpty()
+
     val active: Boolean get() = player != null && url != null
 
     /** The decoder's output format of the last picture drawn: its buffer and crop, for the problem report. */
@@ -130,7 +155,10 @@ internal class LiveExoBackend(
 
         override fun onIsPlayingChanged(isPlaying: Boolean) = listener.onExoPlaying(isPlaying)
         override fun onRenderedFirstFrame() = listener.onExoFirstFrame()
-        override fun onTracksChanged(tracks: Tracks) = listener.onExoTracks()
+        override fun onTracksChanged(tracks: Tracks) {
+            applyQuality()
+            listener.onExoTracks()
+        }
         override fun onVideoSizeChanged(videoSize: VideoSize) = listener.onExoTracks()
 
         override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
@@ -194,6 +222,8 @@ internal class LiveExoBackend(
         lowSpec: Boolean,
         startAtMs: Long? = null,
         tunneled: Boolean = false,
+        /** The language to start in, so the sound does not change a moment later; null for the stream's own. */
+        hear: String? = null,
     ) {
         this.url = url
         this.startAtMs = startAtMs
@@ -205,10 +235,13 @@ internal class LiveExoBackend(
         bytes = AtomicLong(0L)
         warm(userAgent, headers, bufferMs, softwareFirst, lowSpec, tunneled)
         val p = player ?: return
+        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
+            .clearOverridesOfType(C.TRACK_TYPE_AUDIO).setPreferredAudioLanguage(hear).build()
         this.surface = surface
         if (surface != null) p.setVideoSurface(surface) else p.clearVideoSurface()
         decodePicture(!soundAlone)
         setVolume(volume)
+        applyQuality()
         prepare(p, mimeHint)
     }
 
@@ -406,6 +439,7 @@ internal class LiveExoBackend(
                 names[i], i, group.isTrackSelected(track), lang = f.language, typeIndex = i,
                 playable = group.isTrackSupported(track),
                 detail = SoundTrackText.detail(f.sampleMimeType, f.channelCount),
+                commentary = isCommentary(f),
             )
         }
     }

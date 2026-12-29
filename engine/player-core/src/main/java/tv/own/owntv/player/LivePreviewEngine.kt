@@ -328,6 +328,7 @@ class LivePreviewEngine(
             }.collect { liveBufferSecs = it }
         }
         settingsScope.launch { settings.livePrerollSecs.collect { prerollSecs = it } }
+        settingsScope.launch { settings.preferredAudioLang.collect { audioWish = it } }
         // Some boxes paint a hardware-decoded stream as green noise. Frames still arrive, so the stuck-picture
         // fallback never fires: the setting is the viewer's way out and must reach live, not only films.
         settingsScope.launch { settings.hwDecoding.collect { hardwareOff = !it } }
@@ -518,6 +519,10 @@ class LivePreviewEngine(
         _currentMeta.value = meta
         recallAudio(meta.trackKey ?: meta.contentKey)
         audioDelay.open(meta.contentKey)
+        val key = meta.contentKey ?: url
+        qualityKey = key
+        _videoQualityPick.value = channelQuality.of(key)
+        if (!continues) _videoQualities.value = emptyList()
         // The same archive or saved copy opened further on after a drop keeps what is known about it: how long it has
         // been away, and the decoder it needed.
         if (!continues) {
@@ -551,11 +556,13 @@ class LivePreviewEngine(
         _softwareDecoding.value = software
         // A weak box never asks an adaptive stream for more than 1080p: 4K only filled its memory. On small cores
         // the software decoder asks for 720p at most, all they can decode in time.
-        val maxHeight = maxVideoHeight ?: when {
+        val boxLimit = when {
             software && weakCpu -> SOFTWARE_WEAK_MAX_HEIGHT
             lowSpec -> LOW_SPEC_MAX_HEIGHT
             else -> null
         }
+        val maxHeight = maxVideoHeight ?: VideoQuality.lower(_videoQualityPick.value, boxLimit)
+        _videoQualities.value = emptyList() // libVLC names no variants of an adaptive stream, it only takes a limit
         val caching = cachingMs().also { openedCaching = it }
         val resumeAt = videoClock.resumeAt()
         val agent = streamAgent()
@@ -592,6 +599,8 @@ class LivePreviewEngine(
                     addOption(":deinterlace=0")
                 }
                 addOption(":network-caching=$caching")
+                // Its first sound is already the right one; switched later, the viewer heard the other for a moment.
+                languageToOpen()?.let { addOption(":audio-language=${mpvLanguageList(it)}") }
                 addOption(":http-user-agent=$agent")
                 referer?.let { addOption(":http-referrer=$it") }
                 maxHeight?.let { addOption(":adaptive-maxheight=$it") }
@@ -695,7 +704,7 @@ class LivePreviewEngine(
         // Nor its sound and subtitle tracks: the engine that opens this one lists its own.
         audioTracks = emptyList(); textTracks = emptyList(); _audioCount.value = 0; _subCount.value = 0
         audioPickedThisOpen = false
-        if (rememberedAudio != null) audioRecalled = false
+        audioRecalled = false
         subtitleRecalled = false
         _pictureReady.value = false
         if (!keepPicture) {
@@ -807,11 +816,13 @@ class LivePreviewEngine(
             else -> null
         }
         LiveDiagnosticsLog.event("system player: opening")
+        exo().quality = _videoQualityPick.value.takeIf { maxVideoHeight == null }
         exo().open(
             url, agent, systemHeaders(), mime, surface,
             volume = if (muted) 0f else _volume.value / PERCENT, bufferMs = cachingMs().also { openedCaching = it },
             softwareFirst = hardwareOff, lowSpec = lowSpec,
             startAtMs = if (fromStart) 0L else videoClock.resumeAt().takeIf { it > 0L }, tunneled = openedTunneled,
+            hear = languageToOpen(),
         )
     }
 
@@ -906,11 +917,12 @@ class LivePreviewEngine(
                 kbps = was?.kbps,
             )
         }
+        _videoQualities.value = backend.videoHeights()
         audioTracks = backend.audioTracks()
         textTracks = emptyList()
         _audioCount.value = audioTracks.size
         _subCount.value = 0
-        rememberedAudioPick()?.let { backend.selectAudio(it.mpvId) }
+        rememberedAudioPick()?.let { if (it.playable) backend.selectAudio(it.mpvId) else hearOnVlc(it) }
     }
 
     /** The window's chips, remembered so that a frame rate learned later joins them. */
@@ -969,7 +981,8 @@ class LivePreviewEngine(
         val stalled = reconnects > 0 || currentUrl?.let { it in stalledUrls } == true
         val weak = if (stalled) LOW_SPEC_STALLED_CACHE_MS else LOW_SPEC_CACHE_MS
         val base = LiveBuffer.startMs(secs, preroll, autoMs = if (lowSpec) weak else DEFAULT_CACHE_MS)
-        val heavy = if (currentUrl?.let { it in heavyMemory } == true) HEAVY_EXTRA_MS else 0
+        // Without a buffer means without this one too: only a stall still deepens it.
+        val heavy = if (secs != LiveBuffer.NONE_SECS && currentUrl?.let { it in heavyMemory } == true) HEAVY_EXTRA_MS else 0
         // The viewer said nothing, and the channel is neither weak nor 4K: a server that has long played without a
         // stall starts on less ([StartBuffer]).
         openedStep = if (secs == null && preroll == 0 && !stalled && heavy == 0) startStep() else 0
@@ -1217,8 +1230,9 @@ class LivePreviewEngine(
         val listed = p.audioTracks?.filter { it.id >= 0 }.orEmpty()
         val names = SoundTrackText.distinct(listed.map { it.name })
         val details = VlcTracks.details(sounds, listed.size)
+        val languages = VlcTracks.languages(sounds, listed.size)
         return listed.mapIndexed { i, t ->
-            TrackOption(names[i], t.id, t.id == p.audioTrack, typeIndex = i, detail = details[i])
+            TrackOption(names[i], t.id, t.id == p.audioTrack, lang = languages[i], typeIndex = i, detail = details[i])
         }
     }
 
@@ -1768,6 +1782,22 @@ class LivePreviewEngine(
     @Volatile private var maxVideoHeight: Int? = null
 
     fun setMaxVideoHeight(height: Int?) { maxVideoHeight = height }
+
+    // ---- the picture size of an adaptive channel, kept for the channel ------------------------------------
+
+    private val channelQuality by lazy { ChannelQuality.of(context) }
+    private var qualityKey: String? = null
+    private val _videoQualities = MutableStateFlow<List<Int>>(emptyList())
+    override val videoQualities: StateFlow<List<Int>> = _videoQualities.asStateFlow()
+    private val _videoQualityPick = MutableStateFlow<Int?>(null)
+    override val videoQualityPick: StateFlow<Int?> = _videoQualityPick.asStateFlow()
+
+    override fun selectVideoQuality(height: Int?) {
+        _videoQualityPick.value = height
+        qualityKey?.let { channelQuality.remember(it, height) }
+        exoBackend?.quality = height
+    }
+
     fun setTunnelingAllowed(allowed: Boolean) { tunnelAllowed = allowed }
 
     /**
@@ -1883,19 +1913,22 @@ class LivePreviewEngine(
         tuneAgain.tryEmit(Unit)
     }
     override fun selectAudio(id: Int) {
-        rememberAudio(audioTracks.firstOrNull { it.mpvId == id }?.label)
+        rememberAudio(audioTracks.firstOrNull { it.mpvId == id })
         audioPickedThisOpen = true
         if (onExo) {
             val pick = audioTracks.firstOrNull { it.mpvId == id }
             // A track the box cannot decode: libVLC plays it, so the channel moves there on that track.
-            if (pick != null && !pick.playable) {
-                // libVLC is not here yet: the sound that plays goes on.
-                if (!SharedLibVlc.usable(context)) { VlcEngine.want(); return }
-                audioOnVlc = audioTracks.indexOf(pick); refuseSystem("sound track ${pick.label}"); return
-            }
+            if (pick != null && !pick.playable) { hearOnVlc(pick); return }
             exoBackend?.selectAudio(id); return
         }
         player?.let { p -> ctlPost { p.audioTrack = id; readTracksNow(p) } }
+    }
+
+    private fun hearOnVlc(pick: TrackOption) {
+        // libVLC is not here yet: the sound that plays goes on.
+        if (!SharedLibVlc.usable(context)) { VlcEngine.want(); return }
+        audioOnVlc = audioTracks.indexOf(pick)
+        refuseSystem("sound track ${pick.label}")
     }
 
     /**
@@ -1907,6 +1940,12 @@ class LivePreviewEngine(
     @Volatile private var rememberedAudio: String? = null
     @Volatile private var audioRecalled = true
 
+    /** What was remembered for this channel is known: until then no language is chosen for the viewer. */
+    @Volatile private var audioAnswered = true
+
+    /** Settings: the language to hear, see [audioPreference]. */
+    @Volatile private var audioWish = ""
+
     /** The sound track, by its place in the list, picked on the system player that libVLC is to start on; -1 for none. */
     @Volatile private var audioOnVlc = -1
 
@@ -1917,7 +1956,7 @@ class LivePreviewEngine(
     private fun audioChosen(): Boolean = audioPickedThisOpen || rememberedAudio != null
 
     private fun recallAudio(key: String?) {
-        audioKey = key; rememberedAudio = null; audioRecalled = key == null; audioOnVlc = -1
+        audioKey = key; rememberedAudio = null; audioRecalled = false; audioAnswered = key == null; audioOnVlc = -1
         subtitleChoice = null; subtitleRecalled = false
         if (key == null) return
         settingsScope.launch {
@@ -1928,18 +1967,35 @@ class LivePreviewEngine(
                     subtitleChoice = saved.second
                     player?.let { readTracks() }
                 }
-                if (audioKey != key || rememberedAudio != null) return@post // picked by the viewer meanwhile
+                if (audioKey != key) return@post
+                audioAnswered = true
+                if (rememberedAudio != null) return@post // picked by the viewer meanwhile
                 rememberedAudio = name
-                if (name == null) audioRecalled = true else player?.let { readTracks() }
+                if (name != null) lastHeard.put(key, name) else lastHeard.remove(key)
+                if (onExo || player != null) readTracks()
             }
         }
     }
 
-    private fun rememberAudio(name: String?) {
+    /**
+     * The picks met since the start: a channel come back to opens in its language before the database has answered.
+     * Only a hint for the opening, the database's answer still decides (another profile has its own).
+     */
+    private val lastHeard = android.util.LruCache<String, String>(HEARD_CHANNELS)
+
+    /** The language the engine is asked to begin with: the remembered track's, else the viewer's. */
+    private fun languageToOpen(): String? {
+        val kept = rememberedAudio ?: audioKey?.let(lastHeard::get)
+        val language = if (kept != null) TrackMemory.languageOf(kept) else audioPreference(audioWish)
+        return language?.ifBlank { null }
+    }
+
+    private fun rememberAudio(track: TrackOption?) {
         audioRecalled = true
-        if (name.isNullOrBlank()) return
+        val name = track?.let(TrackMemory::choiceOf) ?: return
         rememberedAudio = name // a reconnect of this channel starts on it as well
         val key = audioKey ?: return
+        lastHeard.put(key, name)
         settingsScope.launch { playbackPrefs.rememberAudioLang(key, name) }
     }
 
@@ -1956,13 +2012,16 @@ class LivePreviewEngine(
         rememberedAudioPick()?.let { p.audioTrack = it.mpvId; readTracksNow(p) }
     }
 
-    /** The remembered sound track, once per open, when it is there and not already playing. */
+    /**
+     * The remembered sound track, once per open, when it is there and not already playing. With none remembered, the
+     * one in the viewer's language.
+     */
     private fun rememberedAudioPick(): TrackOption? {
-        val name = rememberedAudio ?: return null
-        if (audioRecalled || audioTracks.size < 2) return null
-        audioRecalled = true
-        val track = audioTracks.firstOrNull { it.label == name } ?: audioTracks.firstOrNull { it.label.equals(name, true) }
-        return track?.takeIf { !it.selected }
+        if (!audioAnswered || audioRecalled || audioTracks.size < 2) return null
+        val pick = TrackMemory.audioToSelect(audioTracks, rememberedAudio, audioPreference(audioWish))
+        // Not there yet, it may still come: a stream lists its sounds one after another.
+        audioRecalled = rememberedAudio?.let { TrackMemory.remembered(audioTracks, it) != null } ?: (pick != null)
+        return pick
     }
 
     /** The subtitles last chosen on this channel: a track's name, "off", or null when nothing was. */
@@ -2011,6 +2070,9 @@ class LivePreviewEngine(
     override fun exitAudioOnly() { _audioOnly.value = false }
 
     companion object {
+        /** Channels whose sound track is kept at hand ([lastHeard]). */
+        private const val HEARD_CHANNELS = 100
+
         /** Kept for the tune controller's watchers: playback this long earns back the reconnect budget. */
         internal const val HEALTHY_MS = 60_000L
         internal const val DEATH_VERDICT_MS = 30_000L

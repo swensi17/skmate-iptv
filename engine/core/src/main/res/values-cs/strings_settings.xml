@@ -476,7 +476,8 @@
     <string name="settings_shared">Společné</string>
     <string name="settings_open_subtitles_access_priority">Pro společný Worker SkMate IPTV nechte obojí prázdné. Vlastní adresa Workeru má přednost před přímým klíčem API. Přihlášení k účtu zůstává specifické pro profil.</string>
     <string name="settings_remove_custom_access">Odebrat vlastní přístup</string>
-    <string name="settings_preferred_audio_language">Preferovaný jazyk zvuku</string>
+    <string name="settings_preferred_audio_language">Jazyk zvuku</string>
+    <string name="settings_language_as_app">Podle aplikace</string>
     <string name="settings_audio_sync">Synchronizace zvuku</string>
     <string name="settings_audio_sync_description">Posuňte zvuk dopředu nebo dozadu, aby odpovídal obrazu. Funguje v obou přehrávačích (mpv i ExoPlayer).</string>
     <string name="settings_output_audio_delay">Zpoždění pro tento výstup</string>
@@ -506,6 +507,7 @@
     <string name="settings_subtitle_normal">Normální</string>
     <string name="settings_subtitle_large">Velké</string>
     <string name="settings_subtitle_extra_large">Velmi velké</string>
+    <string name="settings_live_latency_none">Bez vyrovnávací paměti</string>
     <string name="settings_live_latency_low">Nízká latence</string>
     <string name="settings_live_latency_balanced">Vyvážená</string>
     <string name="settings_live_latency_stable">Stabilní</string>
@@ -1946,4 +1948,8 @@
     <string name="settings_programme_first_desc">Pořad velkým písmem, kanál malým. V obou seznamech kanálů</string>
     <string name="settings_live_key_action_leave">Opustit přehrávač</string>
     <string name="settings_live_key_back_desc">Druhé stisknutí za sebou vždy opustí přehrávač, podržení tlačítka zavře aplikaci.</string>
+    <string name="settings_back_in_list">Zpět v seznamu kanálů</string>
+    <string name="settings_back_in_list_desc">Zavření aplikace vyžaduje druhé stisknutí</string>
+    <string name="settings_back_in_list_return">Vrátit se na kanál</string>
+    <string name="settings_back_in_list_close">Zavřít aplikaci</string>
 </resources>

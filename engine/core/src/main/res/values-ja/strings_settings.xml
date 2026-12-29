@@ -470,7 +470,8 @@
     <string name="settings_shared">共有</string>
     <string name="settings_open_subtitles_access_priority">どちらも空欄にするとSkMate IPTVの共有Workerを使います。独自のWorker URLは直接指定したAPIキーより優先されます。アカウントのセッションはプロファイルごとに保持されます。</string>
     <string name="settings_remove_custom_access">カスタムアクセスを削除</string>
-    <string name="settings_preferred_audio_language">優先する音声言語</string>
+    <string name="settings_preferred_audio_language">音声の言語</string>
+    <string name="settings_language_as_app">アプリと同じ</string>
     <string name="settings_audio_sync">音声同期</string>
     <string name="settings_audio_sync_description">映像に合うように音声を早めたり遅らせたりします。両方のプレーヤー（mpv と ExoPlayer）で使えます。</string>
     <string name="settings_output_audio_delay">この出力の遅延</string>
@@ -500,6 +501,7 @@
     <string name="settings_subtitle_normal">標準</string>
     <string name="settings_subtitle_large">大</string>
     <string name="settings_subtitle_extra_large">特大</string>
+    <string name="settings_live_latency_none">バッファなし</string>
     <string name="settings_live_latency_low">低遅延</string>
     <string name="settings_live_latency_balanced">バランス</string>
     <string name="settings_live_latency_stable">安定</string>
@@ -1828,4 +1830,8 @@
     <string name="settings_programme_first_desc">番組名を大きく、チャンネル名を小さく表示します。両方のチャンネル一覧に適用されます</string>
     <string name="settings_live_key_action_leave">プレーヤーを閉じる</string>
     <string name="settings_live_key_back_desc">続けてもう一度押すと必ずプレーヤーを閉じ、長押しするとアプリを終了します。</string>
+    <string name="settings_back_in_list">チャンネル一覧での戻る</string>
+    <string name="settings_back_in_list_desc">アプリの終了にはもう一度押します</string>
+    <string name="settings_back_in_list_return">チャンネルに戻る</string>
+    <string name="settings_back_in_list_close">アプリを終了</string>
 </resources>

@@ -472,7 +472,8 @@
     <string name="settings_shared">Delad</string>
     <string name="settings_open_subtitles_access_priority">Lämna båda tomma för att använda SkMate IPTV:s delade Worker. En egen Worker-URL har företräde framför en direkt API-nyckel. Kontosessioner är fortfarande profilspecifika.</string>
     <string name="settings_remove_custom_access">Ta bort anpassad åtkomst</string>
-    <string name="settings_preferred_audio_language">Föredraget ljudspråk</string>
+    <string name="settings_preferred_audio_language">Ljudspråk</string>
+    <string name="settings_language_as_app">Som i appen</string>
     <string name="settings_audio_sync">Ljudsynkronisering</string>
     <string name="settings_audio_sync_description">Flytta ljudet framåt eller bakåt för att matcha videon. Fungerar i båda spelarna (mpv och ExoPlayer).</string>
     <string name="settings_output_audio_delay">Fördröjning för den här utgången</string>
@@ -502,6 +503,7 @@
     <string name="settings_subtitle_normal">Normal</string>
     <string name="settings_subtitle_large">Stor</string>
     <string name="settings_subtitle_extra_large">Extra stor</string>
+    <string name="settings_live_latency_none">Ingen buffert</string>
     <string name="settings_live_latency_low">Låg fördröjning</string>
     <string name="settings_live_latency_balanced">Balanserad</string>
     <string name="settings_live_latency_stable">Stabil</string>
@@ -1866,4 +1868,8 @@
     <string name="settings_programme_first_desc">Programmet med stor text, kanalen med liten. I båda kanallistorna</string>
     <string name="settings_live_key_action_leave">Lämna spelaren</string>
     <string name="settings_live_key_back_desc">Ett andra tryck direkt efter lämnar alltid spelaren, och ett långt tryck stänger appen.</string>
+    <string name="settings_back_in_list">Tillbaka i kanallistan</string>
+    <string name="settings_back_in_list_desc">Appen stängs med ett andra tryck</string>
+    <string name="settings_back_in_list_return">Gå tillbaka till kanalen</string>
+    <string name="settings_back_in_list_close">Stäng appen</string>
 </resources>

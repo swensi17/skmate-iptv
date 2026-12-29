@@ -51,6 +51,18 @@ class GuideDefaultsTest {
     }
 
     @Test
+    fun `a deleted playlist takes its guides along and leaves the rest`() {
+        val header = "http://a.example/1.xml.gz,http://b.example/2.xml,http://c.example/3.xml"
+        val gone = defaults.forPlaylist("Dima", "http://d.example/tv", header).filterNot { it.name == "Shared" }
+        val left = defaults.forPlaylist("Other", "http://o.example/tv", "https://b.example/2.xml.gz")
+        val listed = listOf("Dima" to "http://a.example/1.xml", "Dima" to "http://b.example/2.xml", "Mine" to "http://c.example/3.xml",
+            "Shared" to "http://example.org/ru2.xml.gz", "By hand" to "http://e.example/5.xml")
+            .mapIndexed { i, (name, url) -> EpgSource(id = -1L - i, name = name, url = url) }
+        assertEquals(listOf("http://a.example/1.xml"), GuideDefaults.toRelease(listed, gone, left).map { it.url })
+        assertEquals(2, GuideDefaults.toRelease(listed, gone, emptyList()).size)
+    }
+
+    @Test
     fun `a removed guide is not attached again under another spelling of its address`() {
         val wanted = listOf(
             DefaultGuide("TV Team", "http://epg.team/tvteam.xml", logos = false),

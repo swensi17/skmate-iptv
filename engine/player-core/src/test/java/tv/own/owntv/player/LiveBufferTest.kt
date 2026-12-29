@@ -89,9 +89,18 @@ class LiveBufferTest {
     fun `Balanced is the only preset that overrides nothing`() {
         assertNull(LiveBuffer.effectiveSeconds(LiveLatency.BALANCED, LiveBuffer.CUSTOM_DEFAULT))
         assertEquals(LiveBuffer.LOW_SECS, LiveBuffer.effectiveSeconds(LiveLatency.LOW, LiveBuffer.CUSTOM_DEFAULT))
+        assertEquals(0, LiveBuffer.effectiveSeconds(LiveLatency.NONE, LiveBuffer.CUSTOM_DEFAULT))
         assertEquals(LiveBuffer.STABLE_SECS, LiveBuffer.effectiveSeconds(LiveLatency.STABLE, LiveBuffer.CUSTOM_DEFAULT))
         assertEquals(20, LiveBuffer.effectiveSeconds(LiveLatency.CUSTOM, 20))
         assertEquals(LiveLatency.BALANCED, LiveLatency.DEFAULT)
+    }
+
+    @Test
+    fun `no buffer is shorter than any other choice, and a pre-buffer still counts`() {
+        val none = LiveBuffer.effectiveSeconds(LiveLatency.NONE, LiveBuffer.CUSTOM_DEFAULT)
+        assertEquals(0, LiveBuffer.startMs(none, prerollSecs = 0, autoMs = 1_000))
+        assertEquals(5_000, LiveBuffer.startMs(none, prerollSecs = 5, autoMs = 1_000))
+        assertTrue(LiveBuffer.isLowLatency(none))
     }
 
     @Test

@@ -480,7 +480,8 @@
     <string name="settings_shared">مشترك</string>
     <string name="settings_open_subtitles_access_priority">اترك الحقلين فارغين لاستخدام Worker المشترك من SkMate IPTV. عنوان Worker المخصص له أولوية على مفتاح API المباشر. جلسات الحساب تبقى خاصة بكل ملف شخصي.</string>
     <string name="settings_remove_custom_access">إزالة الوصول المخصص</string>
-    <string name="settings_preferred_audio_language">لغة الصوت المفضّلة</string>
+    <string name="settings_preferred_audio_language">لغة الصوت</string>
+    <string name="settings_language_as_app">كما في التطبيق</string>
     <string name="settings_audio_sync">مزامنة الصوت</string>
     <string name="settings_audio_sync_description">قدّم الصوت أو أخّره ليتطابق مع الفيديو. يعمل مع المشغّلين كليهما (mpv وExoPlayer).</string>
     <string name="settings_output_audio_delay">تأخير هذا المخرج</string>
@@ -510,6 +511,7 @@
     <string name="settings_subtitle_normal">عادي</string>
     <string name="settings_subtitle_large">كبير</string>
     <string name="settings_subtitle_extra_large">كبير جدًا</string>
+    <string name="settings_live_latency_none">بدون تخزين مؤقت</string>
     <string name="settings_live_latency_low">زمن انتقال منخفض</string>
     <string name="settings_live_latency_balanced">متوازن</string>
     <string name="settings_live_latency_stable">مستقر</string>
@@ -2022,4 +2024,8 @@
     <string name="settings_programme_first_desc">البرنامج بخط كبير والقناة بخط صغير، في قائمتي القنوات</string>
     <string name="settings_live_key_action_leave">الخروج من المشغّل</string>
     <string name="settings_live_key_back_desc">الضغط مرة ثانية على التوالي يُخرجك دائمًا من المشغّل، والضغط المطوّل يغلق التطبيق.</string>
+    <string name="settings_back_in_list">الرجوع في قائمة القنوات</string>
+    <string name="settings_back_in_list_desc">إغلاق التطبيق يحتاج إلى ضغطة ثانية</string>
+    <string name="settings_back_in_list_return">العودة إلى القناة</string>
+    <string name="settings_back_in_list_close">إغلاق التطبيق</string>
 </resources>

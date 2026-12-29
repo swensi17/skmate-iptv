@@ -426,7 +426,7 @@ internal class M3uSyncer(
                     MediaType.SERIES -> {
                         seenAsSeriesKeys.add(stableKey(seriesKeyCounters, e.name, e.groupTitle))
                         e.groupTitle?.let { queueCategory(MediaType.SERIES, it) }
-                        val parsed = parseM3uEpisode(e.name)
+                        val parsed = parseM3uEpisode(e.name, e.groupTitle)
                         val show = seriesAccumulator.getOrPut(parsed.show.lowercase()) {
                             M3uShowAccumulator(name = parsed.show, logo = e.logo, group = e.groupTitle, order = order++)
                         }
@@ -486,6 +486,7 @@ internal class M3uSyncer(
             // playlist really was emptied.
             M3uReclassifiedLive.prune(s.id, seenChannelKeys, seenAsVodKeys, channelDao, categoryDao)
             M3uReclassifiedLive.pruneMovies(s.id, seenMovieKeys, seenChannelKeys, seenAsSeriesKeys, movieDao)
+            M3uReclassifiedLive.pruneEpisodesAsShows(s.id, seenSeriesKeys, seenAsSeriesKeys, seriesDao)
             if (processed > 0 || stats.forcePrune) {
                 val pruned = support.pruneRemoteIds("M3U live", s.id, seenChannelKeys, stats, { channelDao.remoteIdsForSource(it) }) { src, ids ->
                     channelDao.deleteByRemoteIds(src, ids)
@@ -603,17 +604,24 @@ internal class M3uSyncer(
          * Splits an M3U series entry title like "Stranger Things S01E05" / "Show Season 2 Episode 3" /
          * "Show 2x03 - Pilot" into show + season + episode (+ optional episode title). Entries without
          * a recognizable pattern become season 1 with sequential episode numbers ("Tales From The
-         * Crypt (1989-90s)").
+         * Crypt (1989-90s)"). A name that is only the marker ("1 сезон 5 серия") or a number ("12", "3.Title") is an
+         * episode of the show its [group] is called by.
          */
-        internal fun parseM3uEpisode(rawName: String): ParsedM3uEpisode {
+        internal fun parseM3uEpisode(rawName: String, group: String? = null): ParsedM3uEpisode {
             val name = rawName.trim()
             for (pattern in M3U_EPISODES) {
                 val m = pattern.find(name) ?: continue
                 val show = name.substring(0, m.range.first).trim(' ', '-', '.', '_', ':')
                 val title = name.substring(m.range.last + 1).trim(' ', '-', '.', '_', ':').takeIf { it.isNotEmpty() }
-                if (show.isNotEmpty()) {
-                    return ParsedM3uEpisode(show, m.groupValues[1].toInt(), m.groupValues[2].toInt(), title)
+                val named = show.ifEmpty { group?.trim().orEmpty() }
+                if (named.isNotEmpty()) {
+                    return ParsedM3uEpisode(named, m.groupValues[1].toInt(), m.groupValues[2].toInt(), title)
                 }
+            }
+            val part = partNumber(name)
+            if (part != null && !group.isNullOrBlank()) {
+                val title = name.dropWhile(Char::isDigit).trim(' ', '.', ')').takeIf { it.isNotEmpty() }
+                return ParsedM3uEpisode(group.trim(), season = 1, episode = part, title = title)
             }
             return ParsedM3uEpisode(show = name, season = 1, episode = 0, title = null) // episode 0 → sequential
         }
@@ -623,8 +631,16 @@ internal class M3uSyncer(
 
         /** Whether a name carries an episode in full. */
         internal fun namesEpisode(name: String): Boolean =
-            M3U_EPISODE_NXN_ALONE.containsMatchIn(name) ||
-                M3U_EPISODES.any { it !== M3U_EPISODE_NXN && it.containsMatchIn(name) }
+            M3U_EPISODE_NXN_ALONE.containsMatchIn(name) || namesSeason(name)
+
+        /** The same, with a season or its letter in it: no channel is called so. */
+        internal fun namesSeason(name: String): Boolean =
+            name.any(Char::isDigit) && M3U_EPISODES.any { it !== M3U_EPISODE_NXN && it.containsMatchIn(name) }
+
+        /** "12", "3.Title", "3) Title": the number a part of a show stands under. */
+        private val M3U_PART = Regex("""^(\d{1,4})(?:$|[.)]\s*\D)""")
+
+        internal fun partNumber(name: String): Int? = M3U_PART.find(name.trim())?.groupValues?.get(1)?.toInt()
 
         /** Bound on the in-memory series accumulator — episode rows buffered before an early
          *  flush. Matched to the bulk-insert chunk so a flush is one normal-sized DB batch. */

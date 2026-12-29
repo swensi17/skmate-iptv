@@ -20,27 +20,27 @@ internal class FilmDoors(
     val record: FilmSwitch?,
     val info: FilmSwitch,
     val onReport: () -> Unit,
-    /** The ways out of the full screen: the mini player, sound only, several channels at once. */
-    val leave: Map<PlayerControl, (() -> Unit)?>,
+    /** Plain steps, null where one cannot be made now: to the start, the mini player, sound only, the settings. */
+    val go: Map<PlayerControl, (() -> Unit)?>,
 )
 
 /** Every tool a film can have, null where it has none now; the row puts them in order. */
 @Composable
 internal fun filmTools(player: PlaybackEngine, doors: FilmDoors): Map<PlayerControl, TvBoxAction?> =
-    soundAndPicture(player, doors.openDialog) + mapOf(
+    soundAndPicture(player, doors.openDialog) + aboutTheFilm(doors) + mapOf(
         PlayerControl.FAVOURITE to doors.favorite?.let {
             TvBoxAction(
                 stringResource(if (it.on) R.string.content_favorited else R.string.player_tool_favorite),
                 if (it.on) OwnTVIcon.FAVORITE else OwnTVIcon.STAR, it.flip, active = it.on,
             )
         },
-        PlayerControl.MINI_PLAYER to doors.leave[PlayerControl.MINI_PLAYER]?.let {
+        PlayerControl.MINI_PLAYER to doors.go[PlayerControl.MINI_PLAYER]?.let {
             TvBoxAction(stringResource(R.string.player_tool_mini), OwnTVIcon.PIP, it)
         },
-        PlayerControl.AUDIO_ONLY to doors.leave[PlayerControl.AUDIO_ONLY]?.let {
+        PlayerControl.AUDIO_ONLY to doors.go[PlayerControl.AUDIO_ONLY]?.let {
             TvBoxAction(stringResource(R.string.player_tool_audio_only), OwnTVIcon.HEADPHONES, it)
         },
-        PlayerControl.MULTIVIEW to doors.leave[PlayerControl.MULTIVIEW]?.let {
+        PlayerControl.MULTIVIEW to doors.go[PlayerControl.MULTIVIEW]?.let {
             TvBoxAction(stringResource(R.string.multiview_button), OwnTVIcon.LIST_GRID, it)
         },
         PlayerControl.RECORD to doors.record?.let {
@@ -48,6 +48,9 @@ internal fun filmTools(player: PlaybackEngine, doors: FilmDoors): Map<PlayerCont
                 stringResource(if (it.on) R.string.recording_stop else R.string.recording_record),
                 OwnTVIcon.REC, it.flip, active = it.on,
             )
+        },
+        PlayerControl.SETTINGS to doors.go[PlayerControl.SETTINGS]?.let {
+            TvBoxAction(stringResource(R.string.settings_title), OwnTVIcon.GEAR, it)
         },
         PlayerControl.INFO to TvBoxAction(
             stringResource(R.string.player_tool_info), OwnTVIcon.INFO, doors.info.flip, active = doors.info.on,
@@ -59,6 +62,26 @@ internal fun filmTools(player: PlaybackEngine, doors: FilmDoors): Map<PlayerCont
         PlayerControl.EXIT to
             TvBoxAction(stringResource(R.string.common_exit), OwnTVIcon.POWER, { doors.openDialog(HudDialog.EXIT) }),
     )
+
+/** What only a film or an episode has: its beginning, the show's episodes, what it is about. */
+@Composable
+private fun aboutTheFilm(doors: FilmDoors): Map<PlayerControl, TvBoxAction?> {
+    val extras = LocalFilmExtras.current
+    val about = extras?.about?.collectAsStateWithLifecycle()?.value
+    val episodes = extras?.episodes?.all?.collectAsStateWithLifecycle()?.value.orEmpty()
+    return mapOf(
+        PlayerControl.FROM_START to doors.go[PlayerControl.FROM_START]?.let {
+            TvBoxAction(stringResource(R.string.player_from_start), OwnTVIcon.REFRESH, it)
+        },
+        // A show of one episode has no other to pick.
+        PlayerControl.EPISODES to TvBoxAction(
+            stringResource(R.string.content_episodes), OwnTVIcon.SERIES, { doors.openDialog(HudDialog.EPISODES) },
+        ).takeIf { episodes.size > 1 },
+        PlayerControl.DESCRIPTION to TvBoxAction(
+            stringResource(R.string.content_media_overview), OwnTVIcon.LIST, { doors.openDialog(HudDialog.ABOUT) },
+        ).takeIf { !about.isNullOrBlank() },
+    )
+}
 
 /** The tiles that open a sheet: volume, speed, subtitles, sound, picture, quality and the sleep timer. */
 @Composable

@@ -470,7 +470,8 @@
     <string name="settings_shared">공용</string>
     <string name="settings_open_subtitles_access_priority">둘 다 비워 두면 SkMate IPTV의 공용 Worker를 사용합니다. 사용자 지정 Worker URL이 직접 입력한 API 키보다 우선합니다. 계정 세션은 프로필별로 유지됩니다.</string>
     <string name="settings_remove_custom_access">사용자 지정 액세스 제거</string>
-    <string name="settings_preferred_audio_language">선호 오디오 언어</string>
+    <string name="settings_preferred_audio_language">오디오 언어</string>
+    <string name="settings_language_as_app">앱과 동일</string>
     <string name="settings_audio_sync">오디오 동기화</string>
     <string name="settings_audio_sync_description">영상에 맞도록 오디오를 앞이나 뒤로 이동합니다. 두 플레이어(mpv와 ExoPlayer) 모두에서 작동합니다.</string>
     <string name="settings_output_audio_delay">이 출력의 지연</string>
@@ -500,6 +501,7 @@
     <string name="settings_subtitle_normal">보통</string>
     <string name="settings_subtitle_large">크게</string>
     <string name="settings_subtitle_extra_large">매우 크게</string>
+    <string name="settings_live_latency_none">버퍼 없음</string>
     <string name="settings_live_latency_low">낮은 지연 시간</string>
     <string name="settings_live_latency_balanced">균형 조정</string>
     <string name="settings_live_latency_stable">안정적</string>
@@ -1828,4 +1830,8 @@
     <string name="settings_programme_first_desc">프로그램은 큰 글씨, 채널은 작은 글씨로 표시합니다. 두 채널 목록에 모두 적용됩니다</string>
     <string name="settings_live_key_action_leave">플레이어 나가기</string>
     <string name="settings_live_key_back_desc">연속으로 두 번 누르면 항상 플레이어를 나가고, 길게 누르면 앱이 종료됩니다.</string>
+    <string name="settings_back_in_list">채널 목록에서 뒤로</string>
+    <string name="settings_back_in_list_desc">앱을 종료하려면 한 번 더 누릅니다</string>
+    <string name="settings_back_in_list_return">채널로 돌아가기</string>
+    <string name="settings_back_in_list_close">앱 종료</string>
 </resources>

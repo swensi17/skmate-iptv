@@ -472,7 +472,8 @@
     <string name="settings_shared">Delt</string>
     <string name="settings_open_subtitles_access_priority">Lad begge felter være tomme for at bruge SkMate IPTV’s delte Worker. En egen Worker-URL har forrang for en direkte API-nøgle. Kontosessioner er fortsat profilspecifikke.</string>
     <string name="settings_remove_custom_access">Fjern tilpasset adgang</string>
-    <string name="settings_preferred_audio_language">Foretrukket lydsprog</string>
+    <string name="settings_preferred_audio_language">Lydsprog</string>
+    <string name="settings_language_as_app">Som i appen</string>
     <string name="settings_audio_sync">Lydsynkronisering</string>
     <string name="settings_audio_sync_description">Forskyd lyden frem eller tilbage, så den passer til videoen. Virker i begge afspillere (mpv og ExoPlayer).</string>
     <string name="settings_output_audio_delay">Forsinkelse for denne udgang</string>
@@ -502,6 +503,7 @@
     <string name="settings_subtitle_normal">Normal</string>
     <string name="settings_subtitle_large">Stor</string>
     <string name="settings_subtitle_extra_large">Ekstra stor</string>
+    <string name="settings_live_latency_none">Ingen buffer</string>
     <string name="settings_live_latency_low">Lav forsinkelse</string>
     <string name="settings_live_latency_balanced">Balanceret</string>
     <string name="settings_live_latency_stable">Stabil</string>
@@ -1866,4 +1868,8 @@
     <string name="settings_programme_first_desc">Programmet med stor skrift, kanalen med lille. I begge kanallister</string>
     <string name="settings_live_key_action_leave">Forlad afspilleren</string>
     <string name="settings_live_key_back_desc">Et tryk mere lige efter forlader altid afspilleren, og holdes knappen nede, lukkes appen.</string>
+    <string name="settings_back_in_list">Tilbage i kanallisten</string>
+    <string name="settings_back_in_list_desc">Appen lukkes ved endnu et tryk</string>
+    <string name="settings_back_in_list_return">Gå tilbage til kanalen</string>
+    <string name="settings_back_in_list_close">Luk appen</string>
 </resources>

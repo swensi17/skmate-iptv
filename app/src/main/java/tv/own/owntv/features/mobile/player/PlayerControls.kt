@@ -99,6 +99,7 @@ private fun cutout(full: Boolean): WindowInsets = if (full) WindowInsets.display
 @Composable
 private fun TopButtons(playback: MobilePlayback, state: PlayerState, onBack: () -> Unit, modifier: Modifier) {
     val titles = playback.titles()
+    val sounds by playback.engine().audioCount.collectAsStateWithLifecycle()
     Row(modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
         MobileIconButton(
             if (state.full) OwnTVIcon.BACK else OwnTVIcon.CHEVRON_DOWN, stringResource(R.string.common_back), onBack,
@@ -116,6 +117,9 @@ private fun TopButtons(playback: MobilePlayback, state: PlayerState, onBack: () 
             MobileIconButton(
                 OwnTVIcon.LIST, stringResource(R.string.content_channel_overlay_title), { state.channels = true }, tint = Color.White,
             )
+        }
+        if (sounds > 1) {
+            MobileIconButton(OwnTVIcon.AUDIO, stringResource(R.string.player_tool_audio), { state.sheet = PlayerSheet.AUDIO }, tint = Color.White)
         }
         MobileIconButton(OwnTVIcon.MORE, stringResource(R.string.common_nav_more), { state.sheet = PlayerSheet.MORE }, tint = Color.White)
     }

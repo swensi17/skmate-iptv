@@ -285,7 +285,6 @@
 1	core/src/main/java/tv/own/owntv/core/storage/MediaTarget.kt	cannot open $uri for reading
 1	core/src/main/java/tv/own/owntv/core/subtitles/OpenSubtitlesClient.kt	$method ${pathAndQuery.substringBefore('?')} via $base -> ${e.javaClass.simpleName}: ${e.message}
 1	core/src/main/java/tv/own/owntv/core/subtitles/OpenSubtitlesClient.kt	$method ${pathAndQuery.substringBefore('?')} via $base -> HTTP ${resp.code}
-2	core/src/main/java/tv/own/owntv/core/sync/ImportFinalizer.kt	UTF-8
 1	core/src/main/java/tv/own/owntv/core/sync/ImportFinalizer.kt	Unable to attach guides for sourceId=${source.id}
 1	core/src/main/java/tv/own/owntv/core/sync/ImportFinalizer.kt	attached guide '${guide.name}' to sourceId=${source.id}
 1	core/src/main/java/tv/own/owntv/core/sync/ImportFinalizer.kt	auto_guide

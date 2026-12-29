@@ -472,7 +472,8 @@
     <string name="settings_shared">Умумӣ</string>
     <string name="settings_open_subtitles_access_priority">Барои истифодаи Worker-и умумии SkMate IPTV ҳарду майдонро холӣ гузоред. URL-и Worker-и худӣ аз калиди мустақими API афзалият дорад. Сеансҳои аккаунт барои ҳар профил алоҳида мемонанд.</string>
     <string name="settings_remove_custom_access">Дастрасии худро нест кардан</string>
-    <string name="settings_preferred_audio_language">Забони дилхоҳи садо</string>
+    <string name="settings_preferred_audio_language">Забони садо</string>
+    <string name="settings_language_as_app">Мисли барнома</string>
     <string name="settings_audio_sync">Ҳамоҳангии садо</string>
     <string name="settings_audio_sync_description">Садоро пеш ё қафо баред, то бо видео ҳамоҳанг шавад. Дар ҳарду плеер (mpv ва ExoPlayer) кор мекунад.</string>
     <string name="settings_output_audio_delay">Таъхир барои ин баромад</string>
@@ -502,6 +503,7 @@
     <string name="settings_subtitle_normal">Муқаррарӣ</string>
     <string name="settings_subtitle_large">Калон</string>
     <string name="settings_subtitle_extra_large">Хеле калон</string>
+    <string name="settings_live_latency_none">Бе буфер</string>
     <string name="settings_live_latency_low">Таъхири кам</string>
     <string name="settings_live_latency_balanced">Мувозинатнок</string>
     <string name="settings_live_latency_stable">Устувор</string>
@@ -2163,6 +2165,10 @@
     <string name="settings_programme_first_desc">Барнома бо ҳарфи калон, канал бо хурд. Дар ҳарду рӯйхати каналҳо</string>
     <string name="settings_live_key_action_leave">Аз плеер баромадан</string>
     <string name="settings_live_key_back_desc">Пахши дуюми паиҳам ҳамеша аз плеер мебарорад, нигоҳдорӣ барномаро мепӯшад.</string>
+    <string name="settings_back_in_list">Бозгашт дар рӯйхати каналҳо</string>
+    <string name="settings_back_in_list_desc">Барои пӯшидани барнома бори дуюм пахш кунед</string>
+    <string name="settings_back_in_list_return">Бозгашт ба канал</string>
+    <string name="settings_back_in_list_close">Пӯшидани барнома</string>
     <string name="settings_line_panel_dwell">Худаш, бе OK сар мекунад; он гоҳ OK якбора дар тамоми экран</string>
     <string name="settings_search_names_live_preview">пешнамоиш мини мини-плеер миниплеер равзанаи хурд тасвир дар паҳлуи рӯйхат 3 сония ҳисоб ок mini preview ok</string>
     <string name="settings_mini_player_list_hint">То OK-и аввал каналро дар равзанаи паҳлуи рӯйхат сар кунад: <xliff:g id="path">%1$s</xliff:g> › <xliff:g id="setting">%2$s</xliff:g>.</string>

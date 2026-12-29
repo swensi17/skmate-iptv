@@ -38,6 +38,7 @@ import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.kit.MobileEmpty
 import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileLoading
+import tv.own.owntv.ui.components.rowType
 
 private const val MINUTE_MS = 60_000L
 private const val AHEAD = 12
@@ -109,7 +110,7 @@ private fun ChannelList(
     }
     QuickTaps {
         MobileList(modifier.fillMaxSize(), state = state, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)) {
-            items(channels.itemCount, key = channels.itemKey { it.id }) { index ->
+            items(channels.itemCount, key = channels.itemKey { it.id }, contentType = channels.rowType("channel")) { index ->
                 val channel = channels[index]
                 if (channel == null) {
                     // Not read yet, but it takes its place: with a channel hidden the list is read anew and must not move.

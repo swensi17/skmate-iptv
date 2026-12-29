@@ -9,7 +9,6 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
-import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.PagingSource
 import androidx.paging.cachedIn
@@ -1109,9 +1108,7 @@ class LiveViewModel(
             // Customizations are applied to each fresh PagingData inside the pager chain — a PagingData
             // that the UI already collected must never be re-transformed (Paging forbids re-collection,
             // which is why hiding a channel used to crash). A customization change re-creates the pager.
-            // A small first page (60) so a group's first rows show at once on a weak box; the rest follows
-            // in pages of 50 as the list scrolls, at most 300 rows held in memory.
-            Pager(PagingConfig(pageSize = 50, prefetchDistance = 25, initialLoadSize = 60, maxSize = 300)) {
+            Pager(ListPages) {
                 pagingSource(key, c, query, sort)
             }.flow.map { paging ->
                 val cust = cs.cust
@@ -3130,22 +3127,20 @@ class LiveViewModel(
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Long, tv.own.owntv.core.parser.XtEpgEntry?>?) = size > MAX_NOW_PLAYING
     }
 
-    private val _nowPlaying = MutableStateFlow<Map<Long, tv.own.owntv.core.parser.XtEpgEntry?>>(emptyMap())
+    private val programmesOnAir = MutableStateFlow<Map<Long, tv.own.owntv.core.parser.XtEpgEntry?>>(emptyMap())
 
     /**
-     * Channel id → the programme airing now.
+     * Channel id → the programme airing now, with its start and stop for the time left and the progress.
+     * One map for every list: a second one with the titles alone made each of them draw its rows twice.
      *
      * Channels that were asked about and have no guide are held internally as null, so they are
      * not asked again on every append; that sentinel is filtered out here, so such a row simply has
      * no entry and draws no second line.
      */
-    val nowPlaying: StateFlow<Map<Long, String>> = _nowPlaying
-        .map { found -> buildMap { found.forEach { (id, p) -> if (p != null) put(id, p.title) } } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
-
-    /** [nowPlaying] with the programme's start and stop, for the Stage rows' time left and progress. */
-    val nowProgrammes: StateFlow<Map<Long, tv.own.owntv.core.parser.XtEpgEntry>> = _nowPlaying
+    val nowProgrammes: StateFlow<Map<Long, tv.own.owntv.core.parser.XtEpgEntry>> = programmesOnAir
         .map { found -> buildMap { found.forEach { (id, p) -> if (p != null) put(id, p) } } }
+        // Up to [MAX_NOW_PLAYING] channels copied on every page of a scrolling list: not on the interface thread.
+        .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     /** Every read of "now playing" in flight, dropped together when the guide under them changes. */
@@ -3165,7 +3160,7 @@ class LiveViewModel(
         resolved.forEach { (id, p) -> if (p == null) nowPlayingNullAt[id] = at else nowPlayingNullAt.remove(id) }
         synchronized(nowPlayingCache) {
             nowPlayingCache.putAll(resolved)
-            _nowPlaying.value = HashMap(nowPlayingCache)
+            programmesOnAir.value = HashMap(nowPlayingCache)
         }
     }
 
@@ -3176,7 +3171,7 @@ class LiveViewModel(
         nowPlayingReads.cancelChildren()
         nowPlayingAsks.clear()
         synchronized(nowPlayingCache) { nowPlayingCache.clear() }
-        _nowPlaying.value = emptyMap()
+        programmesOnAir.value = emptyMap()
     }
 
     /**
@@ -3246,7 +3241,7 @@ class LiveViewModel(
         epgReader.invalidate(channelId)
         synchronized(nowPlayingCache) {
             nowPlayingCache.remove(channelId)
-            _nowPlaying.value = HashMap(nowPlayingCache)
+            programmesOnAir.value = HashMap(nowPlayingCache)
         }
     }
 

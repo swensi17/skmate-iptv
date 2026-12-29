@@ -983,7 +983,8 @@
     <!-- Translators: Description of the OpenSubtitles setting. 'opensubtitles.com' is a website. -->
     <string name="settings_open_subtitles_description">Sign in to search and download subtitles, and manage downloaded subtitles. Per profile; a free opensubtitles.com account is required.</string>
     <!-- Translators: Setting label for preferred audio language. -->
-    <string name="settings_preferred_audio_language">Preferred audio language</string>
+    <string name="settings_preferred_audio_language">Audio language</string>
+    <string name="settings_language_as_app">Same as the app</string>
     <!-- Translators: Setting label for audio/video synchronization. -->
     <string name="settings_audio_sync">Audio sync</string>
     <!-- Translators: Description of the audio sync setting. -->
@@ -1042,6 +1043,8 @@
     <string name="settings_subtitle_large">Large</string>
     <!-- Translators: Subtitle size option: extra large. -->
     <string name="settings_subtitle_extra_large">Extra Large</string>
+    <!-- Translators: Live latency option: the smallest buffer a player can start on. -->
+    <string name="settings_live_latency_none">No buffer</string>
     <!-- Translators: Live latency option: low latency (smaller buffer). -->
     <string name="settings_live_latency_low">Low latency</string>
     <!-- Translators: Live latency option: balanced (recommended). -->
@@ -3653,6 +3656,10 @@
     <string name="settings_programme_first_desc">The programme in large type, the channel in small. In both channel lists</string>
     <string name="settings_live_key_action_leave">Leave the player</string>
     <string name="settings_live_key_back_desc">A second press in a row always leaves the player, and holding the button closes the app.</string>
+    <string name="settings_back_in_list">Back in the channel list</string>
+    <string name="settings_back_in_list_desc">Closing the app takes a second press</string>
+    <string name="settings_back_in_list_return">Return to the channel</string>
+    <string name="settings_back_in_list_close">Close the app</string>
     <string name="settings_line_panel_dwell">Plays without OK; OK then opens full screen at once</string>
     <string name="settings_search_names_live_preview">preview mini mini-player small window pane picture beside the list 3 seconds countdown ok</string>
     <string name="settings_mini_player_list_hint">To play a channel in a window beside the list on the first OK: <xliff:g id="path">%1$s</xliff:g> › “<xliff:g id="setting">%2$s</xliff:g>”.</string>

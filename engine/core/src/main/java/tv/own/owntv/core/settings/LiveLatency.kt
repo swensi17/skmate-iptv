@@ -11,6 +11,8 @@ package tv.own.owntv.core.settings
  * it can never regress a stream that already works.
  */
 enum class LiveLatency {
+    /** The least a player can start on; the engines keep their own floor under it. */
+    NONE,
     LOW,
     BALANCED,
     STABLE,
@@ -24,6 +26,7 @@ enum class LiveLatency {
 
 /** Maps a [LiveLatency] choice to an effective buffer size in seconds (null = keep engine defaults). */
 object LiveBuffer {
+    const val NONE_SECS = 0
     const val LOW_SECS = 2
     const val STABLE_SECS = 15
     const val CUSTOM_MIN = 1
@@ -60,6 +63,7 @@ object LiveBuffer {
 
     /** Effective live buffer in seconds for [mode]; null for [LiveLatency.BALANCED] (no override). */
     fun effectiveSeconds(mode: LiveLatency, customSecs: Int): Int? = when (mode) {
+        LiveLatency.NONE -> NONE_SECS
         LiveLatency.LOW -> LOW_SECS
         LiveLatency.STABLE -> STABLE_SECS
         LiveLatency.CUSTOM -> clampCustom(customSecs)

@@ -597,7 +597,7 @@ internal fun videoQuickBinding(key: String, vm: SettingsViewModel): VideoQuickBi
         }
         "vp_audio_lang" -> {
             val code by vm.preferredAudioLang.collectAsStateWithLifecycle()
-            link(langName(code))
+            link(audioLangName(code))
         }
         "vp_surround" -> {
             val mode by vm.surroundMode.collectAsStateWithLifecycle()
@@ -694,13 +694,18 @@ internal fun langName(code: String): String = when (code) {
     else -> TrackLanguages.displayName(code, LocalConfiguration.current.locales[0])
 }
 
+/** The language of the sound: with none picked it is the app's own. */
+@Composable
+internal fun audioLangName(code: String): String =
+    if (code.isEmpty()) stringResource(R.string.settings_language_as_app) else langName(code)
+
 /** No preference first, then (audio only) the title's original language, then every language by name. */
 @Composable
 internal fun languageOptions(withOriginal: Boolean): List<Pair<String, String>> {
     val display = LocalConfiguration.current.locales[0]
     val codes = listOf("") + listOfNotNull(TrackLanguages.ORIGINAL.takeIf { withOriginal }) +
         remember(display) { TrackLanguages.sortedFor(display) }
-    return codes.map { it to langName(it) }
+    return codes.map { it to if (withOriginal) audioLangName(it) else langName(it) }
 }
 
 internal fun nearestSubSize(scale: Float) = SUB_SIZES.minByOrNull { kotlin.math.abs(it.first - scale) } ?: SUB_SIZES[1]
@@ -737,6 +742,7 @@ private fun resumeModeLabelRes(mode: tv.own.owntv.core.settings.SettingsReposito
 }
 
 internal fun liveLatencyLabelRes(mode: tv.own.owntv.core.settings.LiveLatency): Int = when (mode) {
+    tv.own.owntv.core.settings.LiveLatency.NONE -> R.string.settings_live_latency_none
     tv.own.owntv.core.settings.LiveLatency.LOW -> R.string.settings_live_latency_low
     tv.own.owntv.core.settings.LiveLatency.BALANCED -> R.string.settings_live_latency_balanced
     tv.own.owntv.core.settings.LiveLatency.STABLE -> R.string.settings_live_latency_stable
@@ -1664,7 +1670,7 @@ internal fun VideoPlayerGroupRows(
             icon = OwnTVIcon.AUDIO,
             title = stringResource(R.string.settings_preferred_audio_language),
             desc = stringResource(R.string.settings_preferred_audio_language_description),
-            value = SettingValue.Choice(langName(audioLang)),
+            value = SettingValue.Choice(audioLangName(audioLang)),
             modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.AUDIO_LANG)),
             onClick = { savedScroll = scrollState.value; dialog = Dialog.AUDIO_LANG },
         )
@@ -2017,8 +2023,8 @@ internal fun VideoPlayerGroupRows(
                 val mode = tv.own.owntv.core.settings.LiveLatency.fromName(name)
                 dialog = Dialog.NONE
                 when (mode) {
-                    // "Low latency" — warn before applying; Cancel leaves the current choice untouched.
-                    tv.own.owntv.core.settings.LiveLatency.LOW ->
+                    // "No buffer" and "Low latency": warn before applying; Cancel leaves the current choice untouched.
+                    tv.own.owntv.core.settings.LiveLatency.NONE, tv.own.owntv.core.settings.LiveLatency.LOW ->
                         lowWarning = Pair({ vm.setLiveLatencyMode(mode) }, {})
                     // "Custom" — enter the seconds first. The mode is committed by the stepper itself, not
                     // here: switching on open meant backing out of the number dialog still left the user on
@@ -2217,7 +2223,8 @@ internal fun VideoPlayerGroupRows(
                     }
                     // Same rules as the global picker: Low is acknowledged first, Custom asks for the
                     // seconds and is committed by the stepper rather than on opening it.
-                    name == tv.own.owntv.core.settings.LiveLatency.LOW.name ->
+                    name == tv.own.owntv.core.settings.LiveLatency.NONE.name ||
+                        name == tv.own.owntv.core.settings.LiveLatency.LOW.name ->
                         lowWarning = Pair(
                             { src?.let { vm.setSourceLiveLatency(it.id, name, FOLLOW_GLOBAL_LATENCY_SECS) }; latencySource = null },
                             { latencySource = null },

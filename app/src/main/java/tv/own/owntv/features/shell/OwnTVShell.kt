@@ -358,6 +358,7 @@ fun OwnTVShell(
     val multiviewEnabled by settingsRepo.multiviewEnabled.collectAsStateWithLifecycle(false)
     val recordWatchingEnabled by settingsRepo.recordWhatImWatching.collectAsStateWithLifecycle(false)
     val liveLeftRightRewinds by settingsRepo.liveLeftRightRewinds.collectAsStateWithLifecycle(false)
+    val backToChannel by settingsRepo.backToChannel.collectAsStateWithLifecycle(true)
     val liveKeys by settingsRepo.liveKeys.collectAsStateWithLifecycle(tv.own.owntv.core.settings.LiveKeyMap.DEFAULT)
     val playerTiles by settingsRepo.playerTiles.collectAsStateWithLifecycle(tv.own.owntv.core.settings.PlayerTileLayout.DEFAULT)
     val multiviewTileCount by settingsRepo.multiviewTiles.collectAsStateWithLifecycle(
@@ -464,7 +465,6 @@ fun OwnTVShell(
     // Only resolved while the overlay is actually open. Keyed on the channel set so a zap-list change re-resolves.
     // Shares the Live list's resolved titles, so opening the overlay over a list already on screen
     // asks for nothing, and only genuinely new channels cost a query.
-    val overlayNowPlaying by liveVm.nowPlaying.collectAsStateWithLifecycle()
     LaunchedEffect(showChannelList, zapChannels) {
         if (showChannelList && zapChannels.size > 1) liveVm.ensureNowPlaying(zapChannels)
     }
@@ -487,7 +487,6 @@ fun OwnTVShell(
     // What is on them comes from the same guide reads the channel lists use: no extra request of its own.
     LaunchedEffect(recentChannels) { liveVm.ensureNowPlaying(recentChannels, onScreen = false) }
     val historyWatchedAt = remember(historyEntries) { historyEntries.associate { it.channel.id to it.watchedAt } }
-    val historyNowPlaying = overlayNowPlaying // one shared map; the history rail adds to it below
     LaunchedEffect(historyChannels) { liveVm.ensureNowPlaying(historyChannels, onScreen = false) }
     // The single most-recent resumable item, surfaced as a shared top-bar "Continue" chip.
     val continueTarget by homeVm.continueTarget.collectAsStateWithLifecycle()
@@ -1316,10 +1315,13 @@ fun OwnTVShell(
             TvBoxNav && selectedSection != MainSection.LIVE_TV -> { restoreFocus = true; onSelectSection(MainSection.LIVE_TV) }
             TvBoxNav -> {
                 val now = android.os.SystemClock.uptimeMillis()
-                if (now - lastBackAt < ExitBackWindowMs) context.findActivity()?.finish()
+                val answer = listBack(now - lastBackAt, ExitBackWindowMs, backToChannel) {
+                    liveVm.returnChannel()?.let(liveVm::opensHere) == true && backToWatching()
+                }
+                if (answer == ListBack.CLOSE_APP) context.findActivity()?.finish()
                 // Back to what was on: the channel, or its archive at the same minute. Another Back right after it
                 // closes the app, as from the list.
-                else if (liveVm.returnChannel()?.let(liveVm::opensHere) == true && backToWatching()) {
+                else if (answer == ListBack.TO_CHANNEL) {
                     returnedByBack.returned(now)
                     tv.own.owntv.ui.components.TvNotices.show(pressBackAgain, null, ExitBackWindowMs)
                 } else {
@@ -2463,6 +2465,9 @@ fun OwnTVShell(
                   // With the channel panel open the picture is in its window, and so is its error.
                   androidx.compose.runtime.CompositionLocalProvider(
                       tv.own.owntv.player.LocalFinishedVideo provides clip,
+                      tv.own.owntv.player.LocalFilmExtras provides remember(zapSource) {
+                          tv.own.owntv.player.filmExtras(zapSource, movieVm, seriesVm)
+                      },
                       tv.own.owntv.player.LocalHudErrorFrame provides (if (docked) videoDock else null),
                       tv.own.owntv.player.LocalTvBoxCornerClock provides tv.own.owntv.player.infoClockPlace(
                           cornerClock, cornerClockPos, overVideo = playerClockStyle.position.takeIf { playerClock },
@@ -2719,7 +2724,6 @@ fun OwnTVShell(
                         tv.own.owntv.features.shell.components.ChannelListOverlay(
                             channels = tv.own.owntv.ui.theme.NumberingPrefs.placed(zapChannels, zapListKey),
                             currentId = previewChannel?.id,
-                            nowPlaying = overlayNowPlaying,
                             nowProgrammes = overlayProgrammes,
                             favoriteIds = overlayFavoriteIds,
                             playlistMarks = overlayPlaylistMarks,
@@ -2742,7 +2746,6 @@ fun OwnTVShell(
                     tv.own.owntv.features.shell.components.ChannelListOverlay(
                         channels = historyChannels,
                         currentId = previewChannel?.id,
-                        nowPlaying = historyNowPlaying,
                         nowProgrammes = overlayProgrammes,
                         favoriteIds = overlayFavoriteIds,
                         playlistMarks = overlayPlaylistMarks,
@@ -3081,7 +3084,7 @@ private val FullShrinkMs: Int get() = if (tv.own.owntv.ui.theme.MotionPrefs.smoo
 private val MenuAfterExitMs: Long get() = if (tv.own.owntv.ui.theme.DevicePerf.lite) 60L else 450L
 
 /** The categories column beside the player's channel panel. */
-internal val CategoriesColumnWidth = 440.mpx
+internal val CategoriesColumnWidth = tv.own.owntv.features.shell.components.CATEGORIES_WIDTH.mpx
 
 /** The picture moving into the corner beside the channel panel, and back. */
 

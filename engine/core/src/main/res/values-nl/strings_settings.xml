@@ -472,7 +472,8 @@
     <string name="settings_shared">Gedeeld</string>
     <string name="settings_open_subtitles_access_priority">Laat beide leeg om de gedeelde Worker van SkMate IPTV te gebruiken. Een eigen Worker-URL heeft voorrang op een directe API-sleutel. Accountsessies blijven profielspecifiek.</string>
     <string name="settings_remove_custom_access">Aangepaste toegang verwijderen</string>
-    <string name="settings_preferred_audio_language">Voorkeurstaal voor audio</string>
+    <string name="settings_preferred_audio_language">Audiotaal</string>
+    <string name="settings_language_as_app">Zoals in de app</string>
     <string name="settings_audio_sync">Audiosynchronisatie</string>
     <string name="settings_audio_sync_description">Verschuif de audio naar voren of achteren zodat deze gelijkloopt met de video. Werkt met beide spelers (mpv en ExoPlayer).</string>
     <string name="settings_output_audio_delay">Vertraging voor deze uitgang</string>
@@ -502,6 +503,7 @@
     <string name="settings_subtitle_normal">Normaal</string>
     <string name="settings_subtitle_large">Groot</string>
     <string name="settings_subtitle_extra_large">Extra groot</string>
+    <string name="settings_live_latency_none">Geen buffer</string>
     <string name="settings_live_latency_low">Lage latentie</string>
     <string name="settings_live_latency_balanced">Gebalanceerd</string>
     <string name="settings_live_latency_stable">Stabiel</string>
@@ -1868,4 +1870,8 @@
     <string name="settings_programme_first_desc">Het programma in grote letters, de zender in kleine. In beide zenderlijsten</string>
     <string name="settings_live_key_action_leave">Speler verlaten</string>
     <string name="settings_live_key_back_desc">Twee keer achter elkaar drukken verlaat altijd de speler en ingedrukt houden sluit de app.</string>
+    <string name="settings_back_in_list">Terug in de zenderlijst</string>
+    <string name="settings_back_in_list_desc">De app sluit na nog een druk</string>
+    <string name="settings_back_in_list_return">Terug naar de zender</string>
+    <string name="settings_back_in_list_close">App sluiten</string>
 </resources>

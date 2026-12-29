@@ -511,7 +511,8 @@
     <string name="settings_open_subtitles_connected">Csatlakoztatva</string>
     <string name="settings_open_subtitles_reset_in"><xliff:g id="hours">%1$d</xliff:g> ó <xliff:g id="minutes">%2$d</xliff:g> p múlva</string>
     <string name="settings_open_subtitles_description">Jelentkezz be feliratok kereséséhez és letöltéséhez, valamint a letöltött feliratok kezeléséhez. Profilonként; ingyenes opensubtitles.com-fiók szükséges.</string>
-    <string name="settings_preferred_audio_language">Előnyben részesített hangnyelv</string>
+    <string name="settings_preferred_audio_language">Hang nyelve</string>
+    <string name="settings_language_as_app">Mint az alkalmazásban</string>
     <string name="settings_audio_sync">Hangszinkron</string>
     <string name="settings_audio_sync_description">A hang előre- vagy hátracsúsztatása a képhez igazításhoz. Mindkét lejátszóval működik (mpv és ExoPlayer).</string>
     <string name="settings_output_audio_delay">Késleltetés ehhez a kimenethez</string>
@@ -541,6 +542,7 @@
     <string name="settings_subtitle_normal">Normál</string>
     <string name="settings_subtitle_large">Nagy</string>
     <string name="settings_subtitle_extra_large">Extra nagy</string>
+    <string name="settings_live_latency_none">Puffer nélkül</string>
     <string name="settings_live_latency_low">Alacsony késleltetés</string>
     <string name="settings_live_latency_balanced">Kiegyensúlyozott</string>
     <string name="settings_live_latency_stable">Stabil</string>
@@ -1866,4 +1868,8 @@
     <string name="settings_programme_first_desc">A műsor nagy betűkkel, a csatorna kicsikkel. Mindkét csatornalistában</string>
     <string name="settings_live_key_action_leave">Kilépés a lejátszóból</string>
     <string name="settings_live_key_back_desc">A közvetlenül megismételt gombnyomás mindig kilép a lejátszóból, a nyomva tartás bezárja az alkalmazást.</string>
+    <string name="settings_back_in_list">Vissza a csatornalistában</string>
+    <string name="settings_back_in_list_desc">Az alkalmazás bezárásához még egy gombnyomás kell</string>
+    <string name="settings_back_in_list_return">Visszatérés a csatornához</string>
+    <string name="settings_back_in_list_close">Alkalmazás bezárása</string>
 </resources>
