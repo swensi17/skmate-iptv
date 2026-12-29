@@ -3081,7 +3081,7 @@ private val FullShrinkMs: Int get() = if (tv.own.owntv.ui.theme.MotionPrefs.smoo
 private val MenuAfterExitMs: Long get() = if (tv.own.owntv.ui.theme.DevicePerf.lite) 60L else 450L
 
 /** The categories column beside the player's channel panel. */
-internal val CategoriesColumnWidth = 440.mpx
+internal val CategoriesColumnWidth = tv.own.owntv.features.shell.components.CATEGORIES_WIDTH.mpx
 
 /** The picture moving into the corner beside the channel panel, and back. */
 

@@ -167,7 +167,7 @@ internal fun TvBoxPlayerPanels(
                 if (startChannel == null) startChannel = previewChannel
                 liveVm.ensurePlaying(ch)
             }.takeIf { previewOn && dwellOn && watched == null }, // resting on a row does not end the archive
-            inset = inset, menuShift = menuShift,
+            inset = inset, menuShift = menuShift, categoriesOpen = categoriesOpen,
             onChannelMenu = { channelMenu = it },
             // The channel's archive under the picture: OK on an aired programme plays it.
             archiveFor = liveVm::catchupProgrammes,
@@ -342,8 +342,8 @@ internal fun rememberVideoDock(
     androidx.compose.runtime.LaunchedEffect(docked) { progress.animateTo(if (docked) 1f else 0f, spec) }
     // The panel's guide open over the list: the picture steps right and narrows with it, in the guide's own time.
     val guideShift by androidx.compose.animation.core.animateDpAsState(
-        if (docked && tv.own.owntv.features.shell.components.TvBoxPanels.guideOpen) {
-            tv.own.owntv.features.shell.components.TvBoxGuideDockShift
+        if (docked) {
+            tv.own.owntv.features.shell.components.TvBoxPanels.pictureShift
         } else {
             Dp(0f)
         },
