@@ -1433,6 +1433,36 @@ def pauza27():
         time.sleep(60); shot(f'pa-{m}-before'); sh('input keyevent 127'); time.sleep(45); shot(f'pa-{m}-paused'); n=len(srv()); sh('input keyevent 126'); time.sleep(75); r=[x.split(' ',1)[1] for x in srv()[n-1:] if 'archive' in x or 'utc=' in x]; b=[x for x in opens(n) if 'utc=' in x]
         say(m,'first',a[-1:],'after',r); key(23,wait=0); snap(f'pa-{m}-after'); ok(f'pause {m}: the server had dropped it',any('dropped' in x for x in srv()),srv()[-6:]); ok(f'pause {m}: it goes on from its place',bool(b) and u(b[-1])-u(a[-1])>=50,[u(x)-u(a[-1]) for x in b])
     os.remove('w/pauza'); store('live_keys',''); say(sh('logcat -d | grep -iE "started over|reconnect|http.*(error|connect)" | tail -40')); ok('alive',alive())
+def hud(tag):
+    # the player's row: OK shows it, down goes to the tiles, right to their end
+    key(23,wait=1.5); r=still_dump(); got=[]
+    for i in range(3): got+=[label(n).split('|')[0] or label(n).split('|')[-1] for n in r.iter('node') if label(n)!='|'] if r is not None else []; key(20,wait=.8); (shot(f'{tag}-{i}')); r=still_dump()
+    for i in range(12): got.append(focused()); key(22,wait=.5)
+    shot(tag+'-end'); return ' / '.join(dict.fromkeys(got))
+def film28():
+    # the film's buttons, an episode listed twice, the sound in the viewer's language
+    cards(); store('info_hide_secs',30); fresh(U+'cards.m3u',2,'fb'); store('info_hide_secs',30); folder(); onfilm('Начало'); key(23,wait=5); key(23,wait=20); t=hud('fb-film'); say('film row',t)
+    for w in ('начала','збранн','Звук','корость','ормат','аймер','астройки'): ok('film: '+w,w in t)
+    copies()
+def copies():
+    f=[f'#EXTINF:-1 group-title="Как делают вещи",{s} сезон {e} серия\n{U}movie/{1000+s*100+e*10+k}.mp4' for s in (1,2) for e in range(1,4) for k in (1,2)]
+    open('w/kopii.m3u','w',encoding='utf8').write('\n'.join(['#EXTM3U']+f)+'\n'); fresh(U+'kopii.m3u',2,'cp'); store('info_hide_secs',30)
+    r=pull().execute('select count(*),count(distinct seriesId) from episodes').fetchone(); ok('one show of the group, both copies kept',r==(12,1),r)
+    goto('Сериалы'); time.sleep(3); key(22,wait=1); ok('the show is called by its group',onfilm('Как делают вещи')); key(23,wait=6); snap('cp-show'); m=len(srv()); key(23,wait=20)
+    now=lambda m:list(dict.fromkeys(int(x) for l in srv()[max(0,m-1):] for x in re.findall(r'agent /movie/(\d+)',l)))
+    a=now(m); say('plays',a); t=hud('cp-row'); ok('the row has the episodes','Серии' in t,t); key(4,wait=1.5); m=len(srv()); key(87,wait=15); b=now(m); m=len(srv()); key(88,wait=15); c=now(m)
+    ok('next steps over the copy',bool(a and b) and a[0]//10==111 and b[-1]//10==112,a,b); ok('and back to the first',bool(c) and c[-1]//10==111,c); snap('cp-after'); ok('alive',alive())
+def sound28():
+    # English first, Russian second: the app in Russian takes the second by itself, the viewer's own choice stays
+    subprocess.run('ffmpeg -y -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=440 -f lavfi -i sine=880 -t 60 -map 0:v -map 1:a -map 2:a -c:v libx264 -preset veryfast -profile:v main -bf 0 -g 50 -sc_threshold 0 -b:v 2500k -c:a aac -metadata:s:a:0 language=eng -metadata:s:a:1 language=rus -f mpegts w/two.ts',shell=True)
+    open('w/zvuk.m3u','w',encoding='utf8').write(f'#EXTM3U\n#EXTINF:-1 group-title="Кино",Две дорожки\n{U}live/900.ts\n#EXTINF:-1 group-title="Кино",Другой\n{U}live/1.ts\n')
+    for eng in ('','EXOPLAYER','MPV'):
+        fresh(U+'zvuk.m3u'); store('info_hide_secs',30); eng and store('live_engine',eng); full(); time.sleep(6); t=hud('sd-'+(eng or 'usual')); say('row',t); say('tracks',sh("logcat -d | grep -iE 'audio.*(track|lang)|TrackMemory' | tail -12"))
+        for i in range(14):
+            if 'Звук' in focused(): break
+            key(21,wait=.4)
+        key(23,wait=2); r=snap('sd-list-'+(eng or 'usual')); ok(f'{eng or "usual"}: both sounds are listed','усск' in texts(r) and 'нглийск' in texts(r),texts(r)[:300]); say('on',focused()); key(4,wait=1); key(4,wait=1)
+    ok('alive',alive())
 back28=back16; exit28=exit16
 still(True); sh('wm size 1920x1080; wm density 285'); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(20)
 for f in sys.argv[1].split(','): say('=====',f); part(globals()[f])
