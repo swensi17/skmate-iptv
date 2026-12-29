@@ -232,11 +232,15 @@ def fresh(url,kind=0,tag=''):
             # the walker typed into the wrong field: once more from a clean start
             sh(f'pm clear {P}'); subprocess.run(['bash','.github/tv/tvpref.sh'],capture_output=True); start()
         time.sleep(8); still(True); return
-    r=subprocess.run(['python3','.github/tv/drive.py',url,'stop'],capture_output=True,text=True); say('form',r.returncode,r.stdout[-200:]); still(True); snap(tag+'-form')
-    for i in range(12):
-        d=dump(); n=None if d is None else find(d,'^Что в плейлисте',20)
+    for t in range(3):
+        r=subprocess.run(['python3','.github/tv/drive.py',url,'stop'],capture_output=True,text=True); say('form',r.returncode,r.stdout[-200:]); still(True); snap(tag+'-form')
+        for i in range(12):
+            d=dump(); n=None if d is None else find(d,'^Что в плейлисте',20)
+            if n is not None: break
+            key(20,wait=1)
         if n is not None: break
-        key(20,wait=1)
+        # the walker took another door: once more from a clean start
+        if t<2: sh(f'pm clear {P}'); subprocess.run(['bash','.github/tv/tvpref.sh'],capture_output=True); start()
     if n is None: say('no row'); ok('choice: the row is there',False); return
     ok('choice: the row is there',True)
     for i in range(kind): tap(n); key(23,wait=1) if i==0 and 'Эфир' not in texts(dump()) and False else None
