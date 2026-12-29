@@ -378,3 +378,19 @@ describe("syncGuides: a short guide above a longer one (days asked for)", () => 
     expect(data.links.get("1")).toBe("a");
   });
 });
+
+describe("a guide that only fills holes", () => {
+  const at = Date.UTC(2026, 11, 29, 12), stamp = (h: number) => new Date(at + h * 3_600_000).toISOString().replace(/[-:T]/g, "").slice(0, 14);
+  const feed = (ids: number[]) => `<tv>${ids.map((i) => `<channel id="c${i}"><display-name>Канал ${i}</display-name></channel>`).join("")}${ids.map((i) => `<programme start="${stamp(-1)}" stop="${stamp(1)}" channel="c${i}"><title>П${i}</title></programme>`).join("")}</tv>`;
+  const all = Array.from({ length: 100 }, (_, i) => i);
+  const run = async (have: number) => {
+    const asked: string[] = [];
+    const { data } = await syncGuides({
+      sources: [{ id: "a", name: "a", url: "http://a/" }, { id: "f", name: "f", url: "http://f/", fill: true }], now: at, channels: all.map((i) => ch(`${i}`, `Канал ${i}`, { tvgId: `c${i}` })),
+      open: async (u) => { asked.push(u); return new Response(feed(u === "http://a/" ? all.slice(0, have) : all)); },
+    });
+    return { asked, on: all.filter((i) => data.nowNext(`${i}`, at).now).length };
+  };
+  it("is downloaded for many empty channels", async () => { expect(await run(70)).toEqual({ asked: ["http://a/", "http://f/"], on: 100 }); });
+  it("is not for a few", async () => { expect(await run(95)).toEqual({ asked: ["http://a/"], on: 95 }); });
+});

@@ -124,7 +124,7 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
     // Up and Down walk this list row by row, however fast they come: the row to land on may not be drawn yet, and the
     // geometry of the screen would then pick something beside the list. Only past the first or last row do they leave it.
     const past = from + step < 0 || from + step > p.items.length - 1;
-    const end = past ? pastEnd(from, step, p.items.length, { held: e.repeat, wrap: !!p.wrap, above: !!p.above }) : null;
+    const end = past ? pastEnd(from, step, p.items.length, { held: e.repeat, wrap: !!p.wrap, above: !!p.above, chosen: true }) : null;
     if (end === "leave") return;
     e.preventDefault();
     e.stopPropagation();

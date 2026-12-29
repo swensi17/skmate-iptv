@@ -15,9 +15,10 @@ let firedAt = 0;
 
 const cancel = (): void => { clearTimeout(timer); timer = undefined; };
 
-/** Touch handlers to spread on a button: [onHold] fires after a still, long touch. */
+/** Touch and mouse handlers to spread on a button: [onHold] fires after a still, long press of either. */
 export function holdProps(onHold: () => void): {
   onTouchStart: (e: TouchEvent) => void; onTouchMove: (e: TouchEvent) => void; onTouchEnd: () => void; onTouchCancel: () => void;
+  onMouseDown: (e: MouseEvent) => void; onMouseMove: (e: MouseEvent) => void; onMouseLeave: () => void;
 } {
   return {
     onTouchStart: (e) => {
@@ -38,6 +39,23 @@ export function holdProps(onHold: () => void): {
     },
     onTouchEnd: cancel,
     onTouchCancel: cancel,
+    // The left button of a mouse (or the OK of a pointer remote) held: the same menu, and the release presses nothing.
+    onMouseDown: (e) => {
+      if (e.button !== 0) return;
+      cancel();
+      startX = e.clientX; startY = e.clientY; firedAt = 0;
+      let done = false;
+      window.addEventListener("mouseup", () => {
+        cancel();
+        if (!done) return;
+        const eat = (c: Event) => { c.stopPropagation(); c.preventDefault(); };
+        window.addEventListener("click", eat, { capture: true, once: true });
+        setTimeout(() => { window.removeEventListener("click", eat, true); firedAt = 0; }, 0);
+      }, { capture: true, once: true });
+      timer = setTimeout(() => { timer = undefined; done = true; firedAt = Date.now(); onHold(); }, HOLD_MS);
+    },
+    onMouseMove: (e) => { if (timer !== undefined && Math.abs(e.clientX - startX) + Math.abs(e.clientY - startY) > SLOP) cancel(); },
+    onMouseLeave: cancel,
   };
 }
 

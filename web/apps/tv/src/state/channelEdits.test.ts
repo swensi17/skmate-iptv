@@ -48,7 +48,7 @@ describe("channel edits", () => {
     const p = { start: 1_000_000, stop: 2_000_000, title: "T" };
     const data = new GuideData(new Map([["a", "g1"]]), new Map([["g1", [p]]]));
     let e = patchEdit({}, editKey(b), { epgFrom: editKey(a) });
-    expect(editGuide(data, [a, b], {})).toBe(data);
+    expect(editGuide(data, [a, c], {})).toBe(data);
     let g = editGuide(data, [a, b], e);
     expect(g.of("b")).toEqual([p]);
     expect(g.nowNext("b", 1_500_000).now?.title).toBe("T");
@@ -118,5 +118,27 @@ describe("the guide of another channel", () => {
     const list = [{ url: "http://a.tv/1", id: "1", name: "Первый" }, { url: "http://a.tv/2?t=new", id: "2", name: "Второй" }];
     expect(followEdits(edits, list)["http://a.tv/1"]?.epgFrom).toBe("http://a.tv/2?t=new");
     expect(patchEdit(edits, "http://a.tv/1", { epgFrom: undefined, epgWas: undefined })).toEqual({});
+  });
+});
+
+describe("copies of a network for other time zones", () => {
+  const H = 3_600_000, p = { start: 100 * H, stop: 101 * H, title: "Время" };
+  const zone = (id: string, name: string, group = "Плюсовые (RU)"): Channel => ({ ...ch(id, name), group });
+  it("without a programme of its own take the network's, so many hours earlier", () => {
+    const list = [zone("n", "НТВ HD"), zone("n2", "НТВ +2"), zone("n4", "НТВ (+4) HD"), zone("x", "ТНТ +2")];
+    const g = editGuide(new GuideData(new Map([["n", "g"], ["n2", "empty"]]), new Map([["g", [p]]])), list, {});
+    expect(g.of("n2")[0]!.start).toBe(98 * H);
+    expect(g.of("n4")[0]!.start).toBe(96 * H);
+    expect(g.of("n")[0]!.start).toBe(100 * H);
+    expect(g.of("x")).toEqual([]);
+  });
+  it("keep their own programme, the viewer's shift, and names that only have a plus", () => {
+    const own = { ...p, title: "Своя" };
+    const data = new GuideData(new Map([["n", "g"], ["n2", "g2"]]), new Map([["g", [p]], ["g2", [own]]]));
+    expect(editGuide(data, [zone("n", "НТВ"), zone("n2", "НТВ +2")], {}).of("n2")).toEqual([own]);
+    const bare = new GuideData(new Map([["n", "g"]]), new Map([["g", [p]]]));
+    const n2 = zone("n2", "НТВ +2");
+    expect(editGuide(bare, [zone("n", "НТВ"), n2], patchEdit({}, editKey(n2), { shiftMin: -60 })).of("n2")[0]!.start).toBe(99 * H);
+    expect(editGuide(bare, [zone("n", "НТВ"), zone("k", "НТВ+ 2"), ch("w", "HTB +1")], {})).toBe(bare);
   });
 });

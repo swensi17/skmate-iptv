@@ -20,6 +20,7 @@ import { GuideCompact } from "./GuideCompact";
 import { logosOf, pickLogo } from "./logoPick";
 import { PreviewVideo } from "./PreviewPane";
 import { Ticks } from "./Spinner";
+import { holdProps } from "./longPress";
 import "./guide.css";
 import { GUIDE_WINDOW_H, previewClass, type PreviewSize, previewSizeOf } from "./previewSize";
 
@@ -471,7 +472,7 @@ function GuideGrid(p: Props) {
               {shownRows.map((i) => {
                 const c = rows[i] as Channel, from = marks ? markOf(marks, c.id) : null;
                 return (
-                  <div class={`gd-label${gridFocused && i === row ? " sel" : ""}`} key={c.id} style={{ top: `${i * ROW_STEP}px`, width: `${labelW}px` }} onClick={() => watch(c)} onWheel={onWheel}
+                  <div class={`gd-label${gridFocused && i === row ? " sel" : ""}`} key={c.id} style={{ top: `${i * ROW_STEP}px`, width: `${labelW}px` }} onClick={() => watch(c)} onWheel={onWheel} {...holdProps(() => menuCell(i, null))}
                     onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); menuCell(i, null); }}>
                     {/* The number on the logo's corner, as in the channel list (Settings › channel number on the logo), or before it. */}
                     {onLogo ? null : <span class="gd-num" style={{ width: `${numW}px` }}>{numberOf.get(c.id) ?? ""}</span>}
@@ -650,7 +651,7 @@ const Strip = memo(function Strip({ index, channel, list, ws, we, now, scrollX, 
         return (
           <div
             key={p.start} class={`gd-cell${focused ? " cur" : isNow ? " now" : ""}${past ? " past" : ""}`}
-            style={{ left: `${x}px`, width: `${w}px` }} onClick={() => onCell(index, p, p.start)}
+            style={{ left: `${x}px`, width: `${w}px` }} onClick={() => onCell(index, p, p.start)} {...holdProps(() => onMenu(index, p))}
             onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); onMenu(index, p); }}
           >
             {textW > 44 ? (

@@ -5,7 +5,10 @@ import { readGuide } from "./stream";
 import { XmltvScanner, type GuideChannel, type Programme } from "./xmltv";
 import { breathe } from "./yielder";
 
-export interface EpgSource { id: string; name: string; url: string }
+/** [fill]: a big guide of everything, downloaded only when the ones above leave many channels without a programme. */
+export interface EpgSource { id: string; name: string; url: string; fill?: boolean }
+/** So many empty channels, and such a part of the playlist, are worth a [EpgSource.fill] guide. */
+const FILL_FROM = 20, FILL_PART = 0.08;
 
 export interface SourceOutcome {
   source: EpgSource;
@@ -135,6 +138,7 @@ export async function syncGuides(o: SyncOptions): Promise<{ data: GuideData; out
   const covered = new Map<string, [number, number]>();
   for (const source of o.sources) {
     if ((unlinked.size === 0 && loose.size === 0 && dry().length === 0 && short().length === 0) || o.isCancelled?.()) break;
+    if (source.fill && unlinked.size + dry().length < Math.max(FILL_FROM, o.channels.length * FILL_PART)) continue;
     const outcome: SourceOutcome = { source, ok: false, guideChannels: 0, linked: 0, programmes: 0 };
     outcomes.push(outcome);
     try {

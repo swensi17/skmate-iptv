@@ -1124,7 +1124,7 @@ export function LiveView(p: Props) {
                 if (i === firstGroup && catQuery.trim() === "") out.push(<div class="home-cats-head" key="__groups__">{t("homeGroups")}</div>);
                 out.push(
                     <button key={`g:${g.key}`} class={`st-focusable home-cat${g.key === group ? " sel" : ""}`} data-focus={`g:${g.key}`}
-                      {...(compact && hasCatMenu(g.key) ? holdProps(() => setCatLayer({ kind: "menu", name: g.key })) : {})}
+                      {...(hasCatMenu(g.key) ? holdProps(() => setCatLayer({ kind: "menu", name: g.key })) : {})}
                       onContextMenu={hasCatMenu(g.key) ? ((e: Event) => { e.preventDefault(); e.stopPropagation(); setCatLayer({ kind: "menu", name: g.key }); }) : undefined}
                       aria-pressed={g.key === group} onClick={() => { if (holdSpent()) return; pickCategory(g.key); }}>
                       <GroupIcon id={g.key} size={28} />

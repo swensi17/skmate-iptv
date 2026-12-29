@@ -230,7 +230,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
   // An old TV reads one of the playlist's guides; one that failed in this run gives way to the next it names.
   const [skipped, setSkipped] = useState<readonly string[]>([]);
   const sources = useMemo<EpgSource[]>(
-    () => listedGuides(settings, active, headerGuides, OLD_TV, skipped).filter((g) => g.on).map((g) => ({ id: g.id, name: g.name, url: g.url })),
+    () => listedGuides(settings, active, headerGuides, OLD_TV, skipped).filter((g) => g.on).map((g) => ({ id: g.id, name: g.name, url: g.url, ...(g.fill ? { fill: true } : {}) })),
     [settings.epgAuto, settings.epgShared, settings.epgSources, settings.epgOff, settings.epgGone, active?.id, active?.url, headerGuides.join(","), skipped],
   );
   /** Turned off or deleted while it is being read: that download ends at once. */
