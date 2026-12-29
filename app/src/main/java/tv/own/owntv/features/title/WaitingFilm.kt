@@ -11,7 +11,7 @@ internal class WaitingFilm(
     private var isLeft = false
 
     /** Each time it plays under the page, it is stopped: a film still opening starts by itself. */
-    suspend fun hold() = isPlaying.collect { if (it && !isLeft) toggle() }
+    suspend fun hold(): Nothing = isPlaying.collect { if (it && !isLeft) toggle() }
 
     /** The button of the page: the film goes on, one the viewer had paused too. */
     fun goOn(close: () -> Unit) = end(close, on = true)
