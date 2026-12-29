@@ -21,6 +21,7 @@ import tv.own.owntv.core.metadata.CastMember
 import tv.own.owntv.core.metadata.HeadlineTitle
 import tv.own.owntv.core.metadata.MetadataExtras
 import tv.own.owntv.core.metadata.MetadataImages
+import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.mobile.vod.nameWithoutYear
 import tv.own.owntv.features.shell.components.VodTitleInfo
 import tv.own.owntv.features.shell.components.vodRating
@@ -162,6 +163,8 @@ internal class TitleActions(
     val watched: Boolean? = null,
     val onWatched: () -> Unit = {},
     val onTrailer: (() -> Unit)? = null,
+    /** Opened over the title while it plays: what the main button says, for it only goes back there. */
+    val goOn: String? = null,
 )
 
 @Composable
@@ -171,6 +174,10 @@ internal fun favouriteLabel(on: Boolean): String =
 @Composable
 internal fun watchedLabel(on: Boolean): String =
     stringResource(if (on) R.string.content_mark_unwatched else R.string.content_mark_watched)
+
+/** Where a title goes on from: null when it was barely begun, is [done], or the settings say to start anew. */
+internal fun comeBackMs(leftMs: Long?, done: Boolean, mode: SettingsRepository.ResumeMode): Long? =
+    leftMs?.takeIf { !done && it >= RESUME_FROM_MS && mode != SettingsRepository.ResumeMode.NEVER }
 
 /** Less than this is not worth coming back to. */
 internal const val RESUME_FROM_MS = 10_000L

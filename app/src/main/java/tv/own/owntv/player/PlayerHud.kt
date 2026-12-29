@@ -1417,7 +1417,7 @@ fun PlayerHud(
             programmeEndMs = remember { sleepProgrammeEndMs?.invoke() },
             onDismiss = { dialog = HudDialog.NONE },
         )
-        HudDialog.EPISODES, HudDialog.ABOUT -> filmDialog(dialog, tunedTitle) { dialog = HudDialog.NONE }
+        HudDialog.EPISODES, HudDialog.ABOUT -> filmDialog(dialog, player) { dialog = HudDialog.NONE }
         HudDialog.EXIT -> exitFromPlayer { dialog = HudDialog.NONE }
         HudDialog.NONE -> Unit
     }

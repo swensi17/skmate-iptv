@@ -93,6 +93,7 @@ internal fun TitlePage(ui: TitleUi, actions: TitleActions, trailerKey: String?, 
                         val shown = TitleActions(
                             actions.resumeMs, actions.onPlay, actions.favourite, actions.onFavourite, actions.watched, actions.onWatched,
                             onTrailer = if (trailerKey == null) null else ({ trailer = true }),
+                            goOn = actions.goOn,
                         )
                         TitleButtons(shown, play, trailerButton, Modifier.onFocusChanged { if (it.hasFocus) moves.top() })
                     }

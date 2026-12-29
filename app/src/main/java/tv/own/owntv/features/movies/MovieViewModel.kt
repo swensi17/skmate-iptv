@@ -83,7 +83,6 @@ import tv.own.owntv.core.live.afterSwitch
 import tv.own.owntv.features.search.positionOf
 import tv.own.owntv.core.live.parseLiveKey
 import tv.own.owntv.core.live.serialize
-import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.settings.SourceOverrides
 
 @Suppress("LongParameterList")
@@ -358,26 +357,6 @@ class MovieViewModel(
     // Observable so the player HUD's favorite toggle can reflect/act on the movie being played.
     private val _playingMovie = MutableStateFlow<MovieEntity?>(null)
     val playingMovie: StateFlow<MovieEntity?> = _playingMovie.asStateFlow()
-
-    /** What the film on screen is about: the words already found for it, else the playlist's own. */
-    val playingAbout: StateFlow<String?> = _playingMovie
-        .transformLatest { m ->
-            // The playlist's words at once, the found ones may take a request.
-            emit(m?.plot)
-            val found = m?.let { runCatching { metadata.resolveMovie(it)?.overview }.getOrNull() }
-            if (!found.isNullOrBlank()) emit(found)
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-
-    /** Its poster: the playlist's own, else the one found for it. */
-    val playingPoster: StateFlow<String?> = _playingMovie
-        .transformLatest { m ->
-            val own = m?.posterUrl?.ifBlank { null }
-            emit(own)
-            if (m == null || own != null) return@transformLatest
-            emit(MetadataImages.poster(runCatching { metadata.resolveMovie(m)?.posterPath }.getOrNull()))
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /**
      * What we handed the player, pinned at [play] time — the only thing a resume position may be

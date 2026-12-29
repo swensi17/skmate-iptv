@@ -3,64 +3,38 @@
 package tv.own.owntv.player
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.Text
-import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.EpisodeEntity
-import tv.own.owntv.ui.components.programmePoster
 import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.StagePopup
 import tv.own.owntv.ui.stage.StagePopupOption
 import tv.own.owntv.ui.stage.StagePopupRadio
-import tv.own.owntv.ui.stage.listScroll
-import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
-import tv.own.owntv.ui.theme.mpxSp
-import tv.own.owntv.ui.theme.stageText
 
 private const val PERCENT = 100
 private const val SEEN = 0.95f
-private const val ABOUT_STEP = 180f
-private const val ABOUT_POSTER = 220
-private const val ABOUT_WIDTH = 860
-private const val ABOUT_GAP = 28
 
 /** The windows only a film or an episode has, over its picture. */
 @Composable
-internal fun filmDialog(which: HudDialog, meta: MediaMeta, onDismiss: () -> Unit) {
+internal fun filmDialog(which: HudDialog, player: PlaybackEngine, onDismiss: () -> Unit) {
     val extras = LocalFilmExtras.current
     val episodes = extras?.episodes
     when {
         which == HudDialog.EPISODES && episodes != null -> episodesDialog(episodes, onDismiss)
-        which == HudDialog.ABOUT && extras != null -> aboutDialog(extras, meta, onDismiss)
+        which == HudDialog.ABOUT && extras != null -> extras.page(player, onDismiss)
         // The film gave way to something without them while the window was opening.
         else -> LaunchedEffect(Unit) { onDismiss() }
     }
@@ -140,67 +114,4 @@ private fun episodeRow(
         onClick = onClick, modifier = modifier, chosen = playing,
         trailing = if (playing) { f -> StagePopupRadio(true, f) } else null,
     )
-}
-
-/**
- * What the film or the episode is about. Only to read: ▲ ▼ scroll it, OK and Back close it. With a poster it stands
- * on the left from the window's top, and beside it, from the same line, the name and the text right under it.
- */
-@Composable
-private fun aboutDialog(extras: FilmExtras, meta: MediaMeta, onDismiss: () -> Unit) {
-    val about by extras.about.collectAsStateWithLifecycle()
-    val poster by extras.poster.collectAsStateWithLifecycle()
-    val scroll = rememberScrollState()
-    val focus = remember { FocusRequester() }
-    BackHandler { onDismiss() }
-    LaunchedEffect(Unit) { requestFocusRetrying(focus) }
-    val overview = stringResource(R.string.content_media_overview)
-    StagePopup(
-        onDismiss = onDismiss, title = overview.takeIf { poster == null }, eyebrow = null, scroll = false,
-        width = ABOUT_WIDTH.mpx,
-    ) {
-        val held = Modifier.weight(1f, fill = false).focusRequester(focus).readKeys(scroll, onDismiss).focusable()
-        if (poster == null) {
-            Box(held.listScroll(scroll)) { aboutText(about, Modifier.padding(vertical = 8.mpx)) }
-        } else {
-            Row(held, horizontalArrangement = Arrangement.spacedBy(ABOUT_GAP.mpx)) {
-                programmePoster(poster, ABOUT_POSTER.mpx)
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        meta.subtitle?.takeIf { it.isNotBlank() } ?: overview, style = stageText(18, 600),
-                        color = StageColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        meta.title.orEmpty(), style = stageText(34, 800), color = StageColors.Text,
-                        maxLines = 3, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 4.mpx, bottom = 14.mpx),
-                    )
-                    Box(Modifier.weight(1f, fill = false).listScroll(scroll)) { aboutText(about) }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun aboutText(about: String?, modifier: Modifier = Modifier) = Text(
-    about.orEmpty(), modifier, color = StageColors.ItemText, style = stageText(21, 400).copy(lineHeight = 32.mpxSp),
-)
-
-/** The keys of a window that is only read: ▲ ▼ scroll it, OK closes it once there is nothing to scroll. */
-@Composable
-private fun Modifier.readKeys(scroll: ScrollState, onDismiss: () -> Unit): Modifier {
-    val scope = rememberCoroutineScope()
-    return onKeyEvent { e ->
-        val by = when (e.key) {
-            Key.DirectionDown -> ABOUT_STEP
-            Key.DirectionUp -> -ABOUT_STEP
-            else -> null
-        }
-        val ok = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
-        // On release: the OK that opened the window is still held down.
-        if (ok && e.type == KeyEventType.KeyUp && scroll.maxValue == 0) onDismiss()
-        if (by != null && e.type == KeyEventType.KeyDown) scope.launch { scroll.animateScrollBy(by) }
-        by != null
-    }
 }

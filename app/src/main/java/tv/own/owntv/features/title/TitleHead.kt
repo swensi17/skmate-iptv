@@ -120,7 +120,7 @@ internal fun TitleButtons(actions: TitleActions, play: FocusRequester, trailer: 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(20.mpx), verticalArrangement = Arrangement.spacedBy(12.mpx)) {
             val resume = actions.resumeMs
             StageButton(
-                text = if (resume == null) stringResource(R.string.home_trending_play) else stringResource(R.string.content_resume_episode, formatTimestamp(resume)),
+                text = playLabel(actions),
                 onClick = { actions.onPlay(resume ?: 0L) },
                 icon = OwnTVIcon.PLAY, iconFilled = true, tinted = true, height = BUTTON.mpx, textSize = 28,
                 modifier = Modifier.focusRequester(play),
@@ -143,6 +143,12 @@ internal fun TitleButtons(actions: TitleActions, play: FocusRequester, trailer: 
         }
     }
 }
+
+/** Watch, or go on from where it was left. */
+@Composable
+internal fun playLabel(actions: TitleActions): String = actions.goOn
+    ?: actions.resumeMs?.let { stringResource(R.string.content_resume_episode, formatTimestamp(it)) }
+    ?: stringResource(R.string.home_trending_play)
 
 /** An icon alone in a square; while the cursor is on it [onHint] gets its [label]. */
 @Composable

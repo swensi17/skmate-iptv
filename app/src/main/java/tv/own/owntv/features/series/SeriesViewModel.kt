@@ -89,7 +89,6 @@ import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.live.afterSwitch
 import tv.own.owntv.core.live.parseLiveKey
 import tv.own.owntv.core.live.serialize
-import tv.own.owntv.core.metadata.MetadataImages
 
 @Suppress("LongParameterList")
 class SeriesViewModel(
@@ -379,24 +378,10 @@ class SeriesViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
-    /** What the episode on screen is about: the words found for it, the playlist's own, or the show's. */
-    val playingAbout: StateFlow<String?> = combine(_playingSeries, _playingEpisode) { s, ep -> s to ep }
-        .transformLatest { (s, ep) ->
-            // The playlist's words at once, the found ones may take a request.
-            emit(ep?.plot?.ifBlank { null } ?: s?.plot)
-            if (s == null || ep == null) return@transformLatest
-            val found = runCatching { metadata.resolveEpisode(s, ep)?.overview }.getOrNull()
-            if (!found.isNullOrBlank()) emit(found)
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-
-    /** The poster of the show: the playlist's own, else the one found for it. */
-    val playingPoster: StateFlow<String?> = _playingSeries
+    /** What TMDB knows of the show on screen, for its page over the player. */
+    val playingShowMeta: StateFlow<SeriesMeta?> = _playingSeries
         .transformLatest { s ->
-            val own = s?.posterUrl?.ifBlank { null }
-            emit(own)
-            if (s == null || own != null) return@transformLatest
-            emit(MetadataImages.poster(runCatching { metadata.resolveSeries(s)?.posterPath }.getOrNull()))
+            if (s != null) emit(SeriesMeta(s.id, runCatching { metadata.seriesForPage(s) }.getOrNull()))
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -1026,6 +1011,11 @@ class SeriesViewModel(
             }
             _episodesLoading.value = false
         }
+    }
+
+    /** For its page over the player: a show that is open stays on the season that was picked there. */
+    fun openPlaying(s: SeriesEntity) {
+        if (_openedSeries.value?.id != s.id) openSeries(s)
     }
 
     fun openSeriesById(seriesId: Long) {

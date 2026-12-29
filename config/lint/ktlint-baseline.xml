@@ -156,19 +156,19 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/movies/MovieViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
-        <error line="134" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="283" column="17" source="standard:backing-property-naming" />
-        <error line="290" column="17" source="standard:backing-property-naming" />
-        <error line="293" column="17" source="standard:backing-property-naming" />
-        <error line="300" column="5" source="standard:kdoc" />
-        <error line="305" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="306" column="17" source="standard:backing-property-naming" />
-        <error line="309" column="5" source="standard:kdoc" />
-        <error line="348" column="17" source="standard:backing-property-naming" />
-        <error line="486" column="26" source="standard:wrapping" />
-        <error line="488" column="33" source="standard:wrapping" />
-        <error line="1035" column="5" source="standard:kdoc" />
-        <error line="1036" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="133" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="282" column="17" source="standard:backing-property-naming" />
+        <error line="289" column="17" source="standard:backing-property-naming" />
+        <error line="292" column="17" source="standard:backing-property-naming" />
+        <error line="299" column="5" source="standard:kdoc" />
+        <error line="304" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="305" column="17" source="standard:backing-property-naming" />
+        <error line="308" column="5" source="standard:kdoc" />
+        <error line="347" column="17" source="standard:backing-property-naming" />
+        <error line="465" column="26" source="standard:wrapping" />
+        <error line="467" column="33" source="standard:wrapping" />
+        <error line="1014" column="5" source="standard:kdoc" />
+        <error line="1015" column="5" source="standard:spacing-between-declarations-with-comments" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt">
         <error line="5" column="1" source="standard:import-ordering" />
@@ -280,24 +280,24 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/series/SeriesViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
-        <error line="141" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="290" column="17" source="standard:backing-property-naming" />
-        <error line="296" column="17" source="standard:backing-property-naming" />
-        <error line="299" column="17" source="standard:backing-property-naming" />
-        <error line="308" column="5" source="standard:kdoc" />
-        <error line="310" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="311" column="17" source="standard:backing-property-naming" />
-        <error line="314" column="5" source="standard:kdoc" />
-        <error line="347" column="17" source="standard:backing-property-naming" />
-        <error line="662" column="26" source="standard:wrapping" />
-        <error line="664" column="33" source="standard:wrapping" />
-        <error line="926" column="5" source="standard:kdoc" />
-        <error line="928" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="929" column="17" source="standard:backing-property-naming" />
-        <error line="1070" column="5" source="standard:kdoc" />
-        <error line="1071" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1352" column="5" source="standard:kdoc" />
-        <error line="1353" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="140" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="289" column="17" source="standard:backing-property-naming" />
+        <error line="295" column="17" source="standard:backing-property-naming" />
+        <error line="298" column="17" source="standard:backing-property-naming" />
+        <error line="307" column="5" source="standard:kdoc" />
+        <error line="309" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="310" column="17" source="standard:backing-property-naming" />
+        <error line="313" column="5" source="standard:kdoc" />
+        <error line="346" column="17" source="standard:backing-property-naming" />
+        <error line="647" column="26" source="standard:wrapping" />
+        <error line="649" column="33" source="standard:wrapping" />
+        <error line="911" column="5" source="standard:kdoc" />
+        <error line="913" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="914" column="17" source="standard:backing-property-naming" />
+        <error line="1060" column="5" source="standard:kdoc" />
+        <error line="1061" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="1342" column="5" source="standard:kdoc" />
+        <error line="1343" column="5" source="standard:spacing-between-declarations-with-comments" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/AccentPopup.kt">
         <error line="3" column="1" source="standard:import-ordering" />

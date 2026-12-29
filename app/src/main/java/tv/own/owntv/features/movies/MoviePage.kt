@@ -9,23 +9,31 @@ import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.database.entity.MovieEntity
-import tv.own.owntv.core.settings.SettingsRepository
-import tv.own.owntv.features.title.RESUME_FROM_MS
 import tv.own.owntv.features.title.TitleActions
 import tv.own.owntv.features.title.TitlePage
 import tv.own.owntv.features.title.TitleUi
+import tv.own.owntv.features.title.comeBackMs
 import tv.own.owntv.features.title.rememberTitleUi
 import tv.own.owntv.features.title.titleBackdropSize
 
-/** The film's own page on the TV. [onPlay] gets the place to start from. */
+/**
+ * The film's own page on the TV. [onPlay] gets the place to start from. [goOn]: it is open over the film that plays,
+ * and the main button says this and goes back to it.
+ */
 @Composable
-internal fun MoviePage(movie: MovieEntity, vm: MovieViewModel, onPlay: (Long) -> Unit, onExit: () -> Unit) {
+internal fun MoviePage(
+    movie: MovieEntity,
+    vm: MovieViewModel,
+    onPlay: (Long) -> Unit,
+    onExit: () -> Unit,
+    goOn: String? = null,
+) {
     val meta = movieMetaForPage(movie, vm)
     val mode by vm.metadataMode.collectAsStateWithLifecycle()
     TitlePage(
         ui = rememberMovieUi(movie, meta, vm, titleBackdropSize),
-        actions = rememberMovieActions(movie, vm, onPlay),
-        trailerKey = meta?.trailerKey?.takeIf { mode.enrich },
+        actions = rememberMovieActions(movie, vm, goOn, onPlay),
+        trailerKey = meta?.trailerKey?.takeIf { mode.enrich && goOn == null },
         onExit = onExit,
     )
 }
@@ -59,17 +67,23 @@ internal fun rememberMovieUi(
 }
 
 @Composable
-internal fun rememberMovieActions(movie: MovieEntity, vm: MovieViewModel, onPlay: (Long) -> Unit): TitleActions {
+internal fun rememberMovieActions(
+    movie: MovieEntity,
+    vm: MovieViewModel,
+    goOn: String?,
+    onPlay: (Long) -> Unit,
+): TitleActions {
     val favourites by vm.favoriteIds.collectAsStateWithLifecycle()
     val progress by vm.movieProgress.collectAsStateWithLifecycle()
     val resume by vm.resumeMode.collectAsStateWithLifecycle()
     val saved = progress[movie.id]
     val watched = saved != null && vm.isMovieCompleted(saved)
     return TitleActions(
-        resumeMs = saved?.positionMs
-            ?.takeIf { !watched && it >= RESUME_FROM_MS && resume != SettingsRepository.ResumeMode.NEVER },
+        resumeMs = comeBackMs(saved?.positionMs, goOn != null || watched, resume),
         onPlay = onPlay,
         favourite = movie.id in favourites, onFavourite = { vm.toggleFavorite(movie) },
-        watched = watched, onWatched = { if (watched) vm.markMovieUnwatched(movie) else vm.markMovieWatched(movie) },
+        watched = watched.takeIf { goOn == null },
+        onWatched = { if (watched) vm.markMovieUnwatched(movie) else vm.markMovieWatched(movie) },
+        goOn = goOn,
     )
 }

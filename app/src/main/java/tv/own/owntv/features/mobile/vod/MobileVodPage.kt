@@ -60,9 +60,9 @@ import tv.own.owntv.features.title.TitleActions
 import tv.own.owntv.features.title.TitleUi
 import tv.own.owntv.features.title.favouriteLabel
 import tv.own.owntv.features.title.marks
+import tv.own.owntv.features.title.playLabel
 import tv.own.owntv.features.title.watchedLabel
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.components.formatTimestamp
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StageColors
 
@@ -199,12 +199,8 @@ private fun PlayButtons(actions: TitleActions, modifier: Modifier, whole: Boolea
     val each = if (whole) Modifier.fillMaxWidth() else Modifier
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         val resume = actions.resumeMs
-        if (resume != null) {
-            MobileButton(stringResource(R.string.content_resume_episode, formatTimestamp(resume)), { actions.onPlay(resume) }, each, icon = OwnTVIcon.PLAY)
-            MobileButton(stringResource(R.string.common_start_over), { actions.onPlay(0L) }, each, filled = false)
-        } else {
-            MobileButton(stringResource(R.string.home_trending_play), { actions.onPlay(0L) }, each, icon = OwnTVIcon.PLAY)
-        }
+        MobileButton(playLabel(actions), { actions.onPlay(resume ?: 0L) }, each, icon = OwnTVIcon.PLAY)
+        if (resume != null) MobileButton(stringResource(R.string.common_start_over), { actions.onPlay(0L) }, each, filled = false)
     }
 }
 
