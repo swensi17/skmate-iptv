@@ -2096,7 +2096,7 @@
     <string name="report_save_failed">Сақтау мүмкін болмады</string>
     <string name="report_what_short">Сілтеме, құпиясөз және атауларсыз</string>
     <string name="settings_cyclic_scroll">Айналмалы парақтау</string>
-    <string name="settings_cyclic_scroll_desc">▼ соңғы арнадан біріншіге өтеді. ▲ біріншіден тізім үстіндегі түймелерге, тағы бір ▲ соңғыға өтеді</string>
+    <string name="settings_cyclic_scroll_desc">▼ соңғы арнадан біріншіге, ▲ біріншіден соңғыға өтеді. Тізім үстіндегі түймелер үшін ▲ басып тұрыңыз</string>
     <string name="settings_video_output">Бейнені OpenGL арқылы шығару</string>
     <string name="settings_video_output_description">Өшірулі: сурет экранға тікелей шығады, VLC for Android сияқты. Осы приставкада арналар слайд-шоу сияқты секірсе, қосыңыз; сурет жасыл болып кетсе, қайта өшіріңіз.</string>
     <string name="settings_video_output_restart_message">Бейне шығару SkMate IPTV қайта іске қосылғанда ауысады.</string>
