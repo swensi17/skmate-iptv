@@ -13,7 +13,7 @@ def var(n):
     while n>127: o+=bytes([n&127|128]); n>>=7
     return o+bytes([n])
 def store(k,v):
-    k=k.encode(); v=b'\x18'+var(v) if isinstance(v,int) else b'\x2a'+var(len(v))+v.encode()
+    k=k.encode(); v=b'\x08'+bytes([v]) if isinstance(v,bool) else b'\x18'+var(v) if isinstance(v,int) else b'\x2a'+var(len(v))+v.encode()
     e=b'\x0a'+var(len(k))+k+b'\x12'+var(len(v))+v; e=b'\x0a'+var(len(e))+e
     f=f'/data/data/{P}/files/datastore/owntv_settings.preferences_pb'; sh(f'am force-stop {P}'); time.sleep(1); o=sh(f'stat -c %U:%G {f}')
     b=adb('exec-out',f'cat {f}',out=True); open('z.pb','wb').write(b+e); adb('push','z.pb',f); sh(f'chown {o} {f}; restorecon {f}')

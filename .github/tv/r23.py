@@ -1463,7 +1463,20 @@ def sound28():
             key(21,wait=.4)
         key(23,wait=2); r=snap('sd-list-'+(eng or 'usual')); ok(f'{eng or "usual"}: both sounds are listed','усск' in texts(r) and 'нглийск' in texts(r),texts(r)[:300]); say('on',focused()); key(4,wait=1); key(4,wait=1)
     ok('alive',alive())
-back28=back16; exit28=exit16
+def back28():
+    # Back in the channel list: to the channel that was on (as before), or, when chosen so, out of the app by the second press
+    fresh(U+'pl.m3u')
+    full(); ok('usual: the picture leads to the list',tolist() and on()); n=len(srv()); key(4,wait=7); snap('b28-return'); ok('usual: the list leads to the channel',on() and not listed(),opens(n))
+    tolist(); sh('input keyevent 4; sleep 0.6; input keyevent 4'); time.sleep(4); ok('usual: two presses from the list close the app',not on())
+    store('back_to_channel',False); full(); tolist(); key(4,wait=.1); shot('b28-ask'); time.sleep(6); ok('chosen: one press stays in the list',on() and listed()); snap('b28-stays')
+    sh('input keyevent 4; sleep 0.6; input keyevent 4'); time.sleep(4); ok('chosen: the second press closes the app',not on())
+    store('back_to_channel',True); full(); tolist(); key(4,wait=7); ok('and back to the usual again',on() and not listed())
+    store('live_keys','BACK=CHANNEL_LIST'); full(); shot('b28-job-0'); key(4,wait=4); t=texts(still_dump()); snap('b28-job'); ok("a job on Back: the player's list opens over the picture",len(re.findall(NAMES,t))>=5 and not listed(),t[:200])
+    key(4,wait=4); ok('a job on Back: the second one leaves the picture',on() and listed()); store('live_keys','')
+    for w,k in (('Exit',111),('Back',4)):
+        start(); a=menu16(); key(k,wait=3); t=texts(still_dump()); snap('b28-menu-'+w); ok(w+' closes the menu of a channel and only it',a and 'Упорядочить' not in t and on(),a,t[:100])
+    ok('alive',alive())
+exit28=exit16
 still(True); sh('wm size 1920x1080; wm density 285'); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(20)
 for f in sys.argv[1].split(','): say('=====',f); part(globals()[f])
 c=sh('logcat -d -b crash'); ok('no crash',P not in c,c[:1500] if P in c else ''); say('RESULT failed:',dec26.bad2 or 'none'); sys.exit(1 if dec26.bad2 else 0)
