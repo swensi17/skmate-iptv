@@ -1,38 +1,52 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
-import { focusFirst, Icon, Menu, MenuItem, useLayout, useOwnBack } from "@skmate/ui";
+import { focusFirst, Icon, isBack, Menu, MenuItem, useLayout, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { countryName } from "../state/filmFacts";
-import { choices, isPicked, kindOf, kinoFilms, NO_PICK, picked, rowsOf, stillOf, type KinoItem, type KinoOrder, type KinoPick, type KinoRow } from "../state/kino";
+import { choices, isPicked, kindOf, kinoHall, NO_PICK, OURS, ownFilms, picked, rowsOf, stillOf, useKinoOff, type KinoHall, type KinoItem, type KinoOrder, type KinoPick, type KinoRow, type KinoTile, type KinoTiles } from "../state/kino";
+import type { VodSource } from "../state/library";
 import type { Progress } from "../state/progress";
 import { LoadingState } from "./Spinner";
 import { SearchEntry } from "./EntryRow";
 import { Poster } from "./VodView";
-import { W } from "./kinoWords";
+import { kinoWords } from "./kinoWords";
 import "./kino.css";
 
-const LOOK = { poster: "kn-v", wide: "kn-w", top: "kn-t" } as const;
+const LOOK = { poster: "kn-v", wide: "kn-w", top: "kn-t", big: "kn-b", studio: "kn-s", tile: "kn-c" } as const;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-type Asked = "type" | "genre" | "decade" | "country" | "order";
+type Asked = "from" | "type" | "genre" | "decade" | "country" | "order";
 /** Where the hall was left: a film opened from it returns there. */
 const stood: { pick: KinoPick; focus: string | null; top: number; left: Record<string, number> } = { pick: NO_PICK, focus: null, top: 0, left: {} };
 
 function Card(p: { it: KinoItem; id: string; look: KinoRow["look"]; place?: number; onOpen: (it: KinoItem) => void }) {
-  const f = p.it.kino;
+  const f = p.it.kino, sub = [f.y || "", f.g[0] ?? ""].filter(Boolean).join(", ");
   return (
     <button class={`kn-card ${LOOK[p.look]}`} data-focus={p.id} onClick={() => p.onOpen(p.it)}>
       {p.look === "top" ? <span class="kn-place" aria-hidden="true">{p.place}</span> : null}
       <span class="kn-pic">
-        <Poster src={p.look === "wide" ? stillOf(p.it) : p.it.poster} name={p.it.name} />
+        <Poster src={p.look === "wide" ? stillOf(p.it) : p.look === "big" ? stillOf(p.it, "w1280") : p.it.poster} name={p.it.name} />
         {f.r ? <span class="kn-rate">{f.r.toFixed(1)}</span> : null}
+        {p.look === "big" ? <span class="kn-over"><span class="kn-name">{p.it.name}</span><span class="kn-sub">{sub}</span></span> : null}
       </span>
-      <span class="kn-name">{p.it.name}</span>
-      <span class="kn-sub">{f.y}{f.g[0] ? `, ${f.g[0]}` : ""}</span>
+      {p.look === "big" ? null : <><span class="kn-name">{p.it.name}</span><span class="kn-sub">{sub}</span></>}
+    </button>
+  );
+}
+
+/** A studio's mark, or a collection's still with its name over it. */
+function Tile(p: { tile: KinoTile; id: string; look: KinoTiles["look"]; onOpen: (x: KinoTile) => void }) {
+  const [bad, setBad] = useState(false), none = bad || !p.tile.pic;
+  return (
+    <button class={`kn-card ${LOOK[p.look]}`} data-focus={p.id} aria-label={p.tile.name} onClick={() => p.onOpen(p.tile)}>
+      <span class="kn-pic">
+        {none ? null : <img src={p.tile.pic} alt="" loading="lazy" decoding="async" onError={() => setBad(true)} />}
+        {p.look === "tile" || none ? <span class="kn-over"><span class="kn-name">{p.tile.name}</span></span> : null}
+      </span>
     </button>
   );
 }
 
 /** One row: its cards are made once it is near the window, and go with it. */
-function Row(p: { row: KinoRow; near: boolean; onOpen: (it: KinoItem) => void }) {
+function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem) => void; onTile: (x: KinoTile) => void }) {
   const box = useRef<HTMLDivElement>(null), strip = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(p.near);
   const [ends, setEnds] = useState({ left: false, right: false });
@@ -61,7 +75,8 @@ function Row(p: { row: KinoRow; near: boolean; onOpen: (it: KinoItem) => void })
         const l = on.offsetLeft - 80, r = on.offsetLeft + on.offsetWidth + 80;
         if (l < el.scrollLeft) el.scrollLeft = l; else if (r > el.scrollLeft + el.clientWidth) el.scrollLeft = r - el.clientWidth;
       }}>
-        {near ? p.row.items.map((it, i) => <Card key={it.id} it={it} id={`kn-${p.row.id}-${it.id}`} look={p.row.look} place={i + 1} onOpen={p.onOpen} />) : null}
+        {!near ? null : "tiles" in p.row ? p.row.tiles.map((x) => <Tile key={x.id} tile={x} id={`kn-${p.row.id}-${x.id}`} look={(p.row as KinoTiles).look} onOpen={p.onTile} />)
+          : p.row.items.map((it, i) => <Card key={it.id} it={it} id={`kn-${p.row.id}-${it.id}`} look={(p.row as KinoRow).look} place={i + 1} onOpen={p.onOpen} />)}
       </div>
       {ends.left ? <button type="button" class="kn-turn left" tabIndex={-1} aria-label={p.row.name} onClick={() => turn(-1)}><Icon name="chevron" size={28} /></button> : null}
       {ends.right ? <button type="button" class="kn-turn right" tabIndex={-1} aria-label={p.row.name} onClick={() => turn(1)}><Icon name="chevron" size={28} /></button> : null}
@@ -82,10 +97,13 @@ function Choice(p: { title: string; options: Array<{ v: string | number | null; 
   );
 }
 
-const PAGE = 48;
+const PAGE = 48, SET_UP = "+";
 /** The film hall: the ten, rows by genre, and the filters that turn the page into one grid. */
-export function KinoView(p: { continued: readonly Progress[]; onOpen: (it: KinoItem, kind: "movie" | "series") => void; onContinue: (r: Progress) => void }) {
-  const [films, setFilms] = useState<KinoItem[] | null>(null);
+export function KinoView(p: { /** The viewer's libraries that are on, and what they are called. */ own: VodSource | null; lists: ReadonlyArray<{ id: string; name: string }>; onSources: () => void; continued: readonly Progress[]; onOpen: (it: KinoItem, kind: "movie" | "series") => void; onContinue: (r: Progress) => void }) {
+  const W = kinoWords();
+  const [hall, setHall] = useState<KinoHall | null>(null);
+  const [mine, setMine] = useState<{ of: VodSource; films: KinoItem[] } | null>(null);
+  const off = useKinoOff();
   const [failed, setFailed] = useState(false);
   const [pick, setPickState] = useState<KinoPick>(stood.pick);
   const [asked, setAsked] = useState<Asked | null>(null);
@@ -93,43 +111,86 @@ export function KinoView(p: { continued: readonly Progress[]; onOpen: (it: KinoI
   const [most, setMost] = useState(PAGE);
   const root = useRef<HTMLDivElement>(null);
   const compact = useLayout().layout === "compact";
-  const load = () => { setFailed(false); kinoFilms().then(setFilms, () => setFailed(true)); };
+  const load = () => { setFailed(false); kinoHall().then(setHall, () => setFailed(true)); };
   useEffect(load, []);
+  useEffect(() => {
+    const own = p.own;
+    if (!own || mine?.of === own) return;
+    let live = true;
+    ownFilms(own).then((films) => { if (live) setMine({ of: own, films }); }, () => { if (live) setMine({ of: own, films: [] }); });
+    return () => { live = false; };
+  }, [p.own]);
+  const ours = OURS.filter((x) => off.indexOf(x) < 0);
+  const owned = p.own && mine?.of === p.own ? mine.films : null;
+  /** The hall's own films are there at once, a viewer's library joins them when it is read; alone, it is waited for. */
+  const films = useMemo(() => {
+    const own = owned ?? [], us = ours.length > 0 ? hall && hall.films.filter((it) => off.indexOf(it.kino.s) < 0) : [];
+    if (!us) return failed && own.length > 0 ? own : null;
+    if (ours.length === 0 && p.own && !owned) return null;
+    return own.length > 0 ? us.concat(own) : us;
+  }, [hall, failed, owned, off, p.own]);
   const set = (x: Partial<KinoPick>) => { stood.pick = { ...pick, ...x }; setPickState(stood.pick); setMost(PAGE); if (root.current) root.current.scrollTop = 0; };
-  const rows = useMemo(() => (films ? rowsOf(films, W) : []), [films]);
+  const rows = useMemo(() => (films ? rowsOf(films, W, hall ?? undefined) : []), [films, hall]);
   const q = query.trim().toLowerCase().replace(/ё/g, "е");
   const grid = useMemo(() => (films && (isPicked(pick) || q) ? picked(films, pick).filter((it) => !q || it.name.toLowerCase().replace(/ё/g, "е").indexOf(q) >= 0) : null), [films, pick, q]);
   const lang = document.documentElement.lang || "ru";
-  const country = (code: string) => (code === "SU" ? "СССР" : countryName({ code, name: code }, lang));
+  const country = (code: string) => (code === "SU" ? W.ussr as string : countryName({ code, name: code }, lang));
   const open = (it: KinoItem) => { stood.focus = (document.activeElement as HTMLElement | null)?.dataset?.focus ?? null; stood.top = root.current?.scrollTop ?? 0; p.onOpen(it, kindOf(it)); };
+  /** A studio or a collection opened from its tile: Back returns to that tile. */
+  const inside = pick.studio !== null || pick.set !== null;
+  const from = useRef<{ focus: string; top: number } | null>(null);
+  const enter = (x: KinoTile) => {
+    from.current = { focus: (document.activeElement as HTMLElement | null)?.dataset?.focus ?? "", top: root.current?.scrollTop ?? 0 };
+    set(x.of === "studio" ? { studio: x.id, set: null } : { set: x.id, studio: null });
+    setTimeout(() => root.current?.querySelector<HTMLElement>(".kn-grid .kn-card")?.focus(), 60);
+  };
+  const leave = () => {
+    const was = from.current;
+    from.current = null;
+    set(NO_PICK);
+    setTimeout(() => { if (root.current && was) root.current.scrollTop = was.top; setTimeout(() => focusFirst(document, was?.focus || "kn-f-from"), 60); }, 30);
+  };
+  const leaving = useRef(leave);
+  leaving.current = leave;
+  useEffect(() => {
+    if (!inside) return;
+    const mineNow = () => !document.querySelector("[data-modal], .entry-page, .vod-details, .film") && !!root.current && root.current.offsetParent !== null;
+    const go = (e: Event) => { if (!mineNow()) return; e.preventDefault(); e.stopImmediatePropagation(); leaving.current(); };
+    const key = (e: KeyboardEvent) => { if (isBack(e) && !(document.activeElement instanceof HTMLInputElement)) go(e); };
+    window.addEventListener("keydown", key, true);
+    window.addEventListener("contextmenu", go, true);
+    return () => { window.removeEventListener("keydown", key, true); window.removeEventListener("contextmenu", go, true); };
+  }, [inside]);
+  const insideName = pick.studio !== null ? hall?.studios.find((x) => x.id === pick.studio)?.name : pick.set !== null ? hall?.sets.find((x) => x.id === pick.set)?.name : undefined;
   useLayoutEffect(() => {
     if (!films) return;
     if (root.current) root.current.scrollTop = stood.top;
     if (stood.focus) { const id = stood.focus; stood.focus = null; setTimeout(() => focusFirst(root.current ?? document, id), 60); }
   }, [films]);
   const options = (a: Asked): Array<{ v: string | number | null; name: string }> => {
-    const all = films ?? [], any = { v: null, name: W.any as string };
+    const all = grid && inside ? picked(films ?? [], { ...NO_PICK, studio: pick.studio, set: pick.set }) : films ?? [], any = { v: null, name: W.any as string };
+    if (a === "from") return [{ v: null, name: W.everywhere as string }, ...ours.map((v) => ({ v, name: W[`from-${v}`] as string })), ...p.lists.map((x) => ({ v: x.id, name: x.name })), { v: SET_UP, name: W.setUp as string }];
     if (a === "type") return (["all", "movies", "series", "toons"] as const).map((v) => ({ v, name: W[v] as string }));
     if (a === "order") return (["known", "new", "old", "best", "az"] as const).map((v) => ({ v, name: W[v] as string }));
     if (a === "genre") return [any, ...choices(all, (it) => it.kino.g, 5).filter((g) => g !== "мультфильм").map((v) => ({ v, name: cap(v) }))];
-    if (a === "decade") return [any, ...choices(all, (it) => [Math.floor(it.kino.y / 10) * 10], 1).sort((x, y) => y - x).map((v) => ({ v, name: v >= 2000 ? `${v}-е` : `${v}-е` }))];
+    if (a === "decade") return [any, ...choices(all, (it) => (it.kino.y ? [Math.floor(it.kino.y / 10) * 10] : []), 1).sort((x, y) => y - x).map((v) => ({ v, name: `${v}-е` }))];
     return [any, ...choices(all, (it) => it.kino.c).map((v) => ({ v, name: country(v) }))];
   };
   const chip = (a: Asked) => {
     const v = pick[a], on = a === "type" ? v !== "all" : a === "order" ? v !== "known" : v !== null;
-    const name = a === "type" || a === "order" ? W[v as string] : v === null ? W[a] : a === "country" ? country(v as string) : a === "decade" ? `${v}-е` : cap(v as string);
+    const name = a === "from" ? (v === null ? W.from : W[`from-${v}`] ?? p.lists.find((x) => x.id === v)?.name ?? W.from) : a === "type" || a === "order" ? W[v as string] : v === null ? W[a] : a === "country" ? country(v as string) : a === "decade" ? `${v}-е` : cap(v as string);
     return <button key={a} class={`st-focusable kn-chip${on ? " on" : ""}`} data-focus={`kn-f-${a}`} onClick={() => setAsked(a)}><span>{name}</span><Icon name="chevron" size={18} /></button>;
   };
   const shut = () => { const a = asked; setAsked(null); setTimeout(() => focusFirst(document, `kn-f-${a}`), 0); };
   /** On a TV and a computer it stays in its place, and the clock beside it; on a phone it goes up with the page. */
   const head = (
     <>
-      <h2>{W.title}</h2>
+      <h2>{insideName ?? W.title}</h2>
       <div class="kn-tools">
         <SearchEntry id="kn-search" value={query} entryTitle={W.title as string} entryHint={t("searchTitlesHint")} results=".kino .kn-grid" onDone={setQuery} />
         <div class="kn-chips">
-          {(["type", "genre", "decade", "country", "order"] as const).map(chip)}
-          {isPicked(pick) ? <button class="st-focusable kn-chip clear" data-focus="kn-f-clear" onClick={() => { set(NO_PICK); setTimeout(() => focusFirst(document, "kn-f-type"), 0); }}><Icon name="close" size={18} /><span>{W.reset}</span></button> : null}
+          {(["from", "type", "genre", "decade", "country", "order"] as const).filter((a) => a !== "from" || !inside).map(chip)}
+          {isPicked(pick) ? <button class="st-focusable kn-chip clear" data-focus="kn-f-clear" onClick={() => { if (inside) leave(); else { set(NO_PICK); setTimeout(() => focusFirst(document, "kn-f-from"), 0); } }}><Icon name="close" size={18} /><span>{W.reset}</span></button> : null}
         </div>
       </div>
     </>
@@ -139,8 +200,9 @@ export function KinoView(p: { continued: readonly Progress[]; onOpen: (it: KinoI
       {compact ? null : head}
     <div class="kn-page" ref={root} onScroll={() => { const el = root.current; if (el && grid && el.scrollTop + el.clientHeight * 2 > el.scrollHeight && most < grid.length) setMost(most + PAGE); }}>
       {compact ? head : null}
-      {failed ? <div class="kn-note"><p>{W.offline}</p><button class="st-focusable kn-chip" data-focus="kn-again" onClick={load}><span>{t("playerRetry")}</span></button></div>
+      {failed && !films ? <div class="kn-note"><p>{W.offline}</p><button class="st-focusable kn-chip" data-focus="kn-again" onClick={load}><span>{t("playerRetry")}</span></button></div>
         : !films ? <LoadingState class="vod-state" title={t("playlistLoading")} />
+        : films.length === 0 ? <div class="kn-note"><p>{W.empty}</p><button class="st-focusable kn-chip" data-focus="kn-setup" onClick={p.onSources}><span>{W.setUp}</span></button></div>
         : grid ? (grid.length === 0 ? <div class="kn-note"><p>{W.none}</p></div>
           : <div class="kn-grid">{grid.slice(0, most).map((it) => <Card key={it.id} it={it} id={`kn-g-${it.id}`} look="poster" onOpen={open} />)}</div>)
         : (
@@ -158,11 +220,11 @@ export function KinoView(p: { continued: readonly Progress[]; onOpen: (it: KinoI
                 </div>
               </section>
             ) : null}
-            {rows.map((r, i) => <Row key={r.id} row={r} near={i < 2 || !!stood.focus && stood.focus.indexOf(`kn-${r.id}-`) === 0} onOpen={open} />)}
+            {rows.map((r, i) => <Row key={r.id} row={r} near={i < 2 || !!stood.focus && stood.focus.indexOf(`kn-${r.id}-`) === 0} onOpen={open} onTile={enter} />)}
           </>
         )}
     </div>
-      {asked ? <Choice title={W[asked === "type" ? "title" : asked] as string} options={options(asked)} now={pick[asked]} onClose={shut} onPick={(v) => { set({ [asked]: v } as Partial<KinoPick>); shut(); }} /> : null}
+      {asked ? <Choice title={W[asked === "type" ? "title" : asked] as string} options={options(asked)} now={pick[asked]} onClose={shut} onPick={(v) => { if (v === SET_UP) { setAsked(null); p.onSources(); return; } set({ [asked]: v } as Partial<KinoPick>); shut(); }} /> : null}
     </div>
   );
 }

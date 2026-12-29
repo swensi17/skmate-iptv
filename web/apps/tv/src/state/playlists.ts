@@ -127,9 +127,12 @@ export function joinPlaylists<T extends { id: string }>(parts: ReadonlyArray<{ p
   return out;
 }
 
+/** A library: a playlist the viewer said has only films and series in it. An account's own sections are not one. */
+export const isLibrary = (p: PlaylistEntry): boolean => p.kind === "movies" && !isStalker(p.url) && !xtreamGuide(p.url);
+
 /** The playlists of channels and those of films and series (state/films.ts). With no channels at all they are opened as any other. */
 export function splitLists(list: readonly PlaylistEntry[]): { live: PlaylistEntry[]; films: PlaylistEntry[] } {
-  const films = list.filter((p) => p.kind === "movies" && !isStalker(p.url) && !xtreamGuide(p.url));
+  const films = list.filter(isLibrary);
   return films.length === list.length ? { live: [...list], films: [] } : { live: list.filter((p) => films.indexOf(p) < 0), films };
 }
 

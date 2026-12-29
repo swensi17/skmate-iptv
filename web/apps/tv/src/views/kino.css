@@ -4,7 +4,7 @@
 .kn-page::-webkit-scrollbar { display: none; }
 .kino h2 { margin: 0 0 20px; text-align: left; }
 .kn-tools { display: flex; flex: none; align-items: center; margin-bottom: 18px; }
-.kn-tools > :first-child { flex: 0 0 420px; margin-right: 16px; }
+.kn-tools > :first-child { flex: 0 0 360px; margin-right: 16px; }
 .kn-chips { display: flex; min-width: 0; }
 .kn-chip { display: inline-flex; align-items: center; flex: none; height: 56px; margin-right: 12px; padding: 0 22px; border: 0; border-radius: 14px; background: var(--st-control-solid); color: var(--st-text); font: 600 22px/1 var(--st-font); cursor: pointer; }
 .kn-chip > span + svg { margin-left: 12px; transform: rotate(90deg); opacity: .7; }
@@ -19,15 +19,31 @@
 .kn-row.kn-v .kn-strip { min-height: 386px; }
 .kn-row.kn-t .kn-strip { min-height: 386px; }
 .kn-row.kn-w .kn-strip { min-height: 300px; }
+.kn-row.kn-b .kn-strip { min-height: 354px; }
+.kn-row.kn-c .kn-strip { min-height: 204px; }
+.kn-row.kn-s .kn-strip { min-height: 146px; }
 .kn-card { position: relative; display: block; flex: none; padding: 0; border: 0; background: none; color: var(--st-text); text-align: left; outline: none; box-shadow: none; cursor: pointer; }
 .kn-card:focus { background: none; color: var(--st-text); box-shadow: none; }
 .kn-card + .kn-card { margin-left: 20px; }
 .kn-card.kn-v { width: 196px; }
 .kn-card.kn-w { width: 396px; }
+.kn-card.kn-b { width: 600px; }
+.kn-card.kn-c { width: 334px; }
+.kn-card.kn-s { width: 236px; }
 .kn-card.kn-t { width: 304px; padding-left: 108px; box-sizing: border-box; }
 .kn-pic { position: relative; display: block; border-radius: 14px; overflow: hidden; background: var(--st-control-solid); }
 .kn-card.kn-v .kn-pic, .kn-card.kn-t .kn-pic { height: 294px; }
 .kn-card.kn-w .kn-pic { height: 223px; }
+.kn-card.kn-b .kn-pic { height: 338px; }
+.kn-card.kn-c .kn-pic { height: 188px; }
+.kn-card.kn-s .kn-pic { display: flex; align-items: center; justify-content: center; height: 130px; }
+.kn-card.kn-c .kn-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* The marks come in every colour: one white makes them a row. */
+.kn-card.kn-s .kn-pic img { max-width: 156px; max-height: 74px; filter: brightness(0) invert(1); }
+.kn-over { position: absolute; left: 0; right: 0; bottom: 0; padding: 72px 20px 16px; background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, .84)); color: #fff; }
+.kn-over .kn-name { margin: 0; font-size: 26px; }
+.kn-over .kn-sub { color: rgba(255, 255, 255, .8); }
+.kn-card.kn-s .kn-over { top: 0; display: flex; align-items: center; justify-content: center; padding: 0 12px; background: none; }
 .kn-pic .poster-img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .kn-pic .poster-img.badge { display: flex; align-items: center; justify-content: center; font-size: 52px; }
 .kn-card:focus .kn-pic { box-shadow: 0 0 0 4px var(--st-page), 0 0 0 8px var(--st-focus-fill); }
@@ -72,3 +88,15 @@
 :root[data-layout="compact"] .kn-rate { left: 6px; top: 6px; padding: 3px 6px; border-radius: 6px; font-size: 12px; }
 :root[data-layout="compact"] .kn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 16px 10px; margin: 0; }
 :root[data-layout="compact"] .kn-grid .kn-card { width: auto; margin: 0; }
+:root[data-layout="compact"] .kn-row.kn-b .kn-strip { min-height: 188px; }
+:root[data-layout="compact"] .kn-row.kn-c .kn-strip { min-height: 121px; }
+:root[data-layout="compact"] .kn-row.kn-s .kn-strip { min-height: 84px; }
+:root[data-layout="compact"] .kn-card.kn-b { width: 320px; }
+:root[data-layout="compact"] .kn-card.kn-c { width: 200px; }
+:root[data-layout="compact"] .kn-card.kn-s { width: 136px; }
+:root[data-layout="compact"] .kn-card.kn-b .kn-pic { height: 180px; border-radius: 12px; }
+:root[data-layout="compact"] .kn-card.kn-c .kn-pic { height: 113px; border-radius: 10px; }
+:root[data-layout="compact"] .kn-card.kn-s .kn-pic { height: 76px; border-radius: 10px; }
+:root[data-layout="compact"] .kn-card.kn-s .kn-pic img { max-width: 92px; max-height: 42px; }
+:root[data-layout="compact"] .kn-over { padding: 36px 12px 10px; }
+:root[data-layout="compact"] .kn-over .kn-name { margin: 0; font-size: 16px; }
