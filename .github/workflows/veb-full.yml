@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: |
-          if [ ${{ matrix.v }} = base ]; then git checkout -q 58bef1d8; fi
+          if [ ${{ matrix.v }} = base ]; then git fetch -q --depth 1 origin 58bef1d885ad41ae0b31bb72329ac301017ad858; git checkout -q 58bef1d885ad41ae0b31bb72329ac301017ad858; fi
           cd web; npm ci --no-audit --no-fund >/dev/null
           if [ ${{ matrix.v }} = new ]; then npm run check 2>&1 | tail -40 | sed 's/^/CHECK /'; test ${PIPESTATUS[0]} = 0; fi
           npm run build >/dev/null; npm run build:old > /dev/null
