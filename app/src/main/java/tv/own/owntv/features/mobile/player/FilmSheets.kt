@@ -2,7 +2,9 @@
 
 package tv.own.owntv.features.mobile.player
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -34,6 +36,7 @@ import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.player.episodeLine
 import tv.own.owntv.player.seasonsOf
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.programmePoster
 import tv.own.owntv.ui.theme.StageColors
 
 internal class FilmTracks(val audio: Int, val subtitles: Int, val qualities: Int, val zoom: String, val speed: String)
@@ -96,6 +99,13 @@ private fun filmAbout(playback: MobilePlayback): String? = when (playback.source
     else -> null
 }
 
+@Composable
+private fun filmPoster(playback: MobilePlayback): String? = when (playback.source) {
+    MainSection.MOVIES -> playback.models.movies.playingPoster.collectAsStateWithLifecycle().value
+    MainSection.SERIES -> playback.models.series.playingPoster.collectAsStateWithLifecycle().value
+    else -> null
+}
+
 /** The episodes of the show on screen, opened on the one that plays. */
 @Composable
 internal fun EpisodesSheet(series: SeriesViewModel, onDismiss: () -> Unit) {
@@ -133,9 +143,13 @@ internal fun EpisodesSheet(series: SeriesViewModel, onDismiss: () -> Unit) {
 @Composable
 internal fun AboutSheet(playback: MobilePlayback, onDismiss: () -> Unit) {
     val about = filmAbout(playback).orEmpty()
+    val poster = filmPoster(playback)
     MobileSheet(stringResource(R.string.content_media_overview), onDismiss) {
         MobileScroll(Modifier.weight(1f, fill = false)) {
-            MobileText(about, MobileType.Body, StageColors.Body, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                programmePoster(poster, 96.dp)
+                MobileText(about, MobileType.Body, StageColors.Body, Modifier.weight(1f))
+            }
         }
     }
 }

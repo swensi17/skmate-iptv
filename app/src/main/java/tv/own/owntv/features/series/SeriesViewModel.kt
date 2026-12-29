@@ -85,6 +85,7 @@ import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.live.afterSwitch
 import tv.own.owntv.core.live.parseLiveKey
 import tv.own.owntv.core.live.serialize
+import tv.own.owntv.core.metadata.MetadataImages
 
 class SeriesViewModel(
     private val seriesDao: SeriesDao,
@@ -368,6 +369,16 @@ class SeriesViewModel(
             if (s == null || ep == null) return@transformLatest
             val found = runCatching { metadata.resolveEpisode(s, ep)?.overview }.getOrNull()
             if (!found.isNullOrBlank()) emit(found)
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** The poster of the show: the playlist's own, else the one found for it. */
+    val playingPoster: StateFlow<String?> = _playingSeries
+        .transformLatest { s ->
+            val own = s?.posterUrl?.ifBlank { null }
+            emit(own)
+            if (s == null || own != null) return@transformLatest
+            emit(MetadataImages.poster(runCatching { metadata.resolveSeries(s)?.posterPath }.getOrNull()))
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 

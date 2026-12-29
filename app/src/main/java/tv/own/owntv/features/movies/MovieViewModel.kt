@@ -80,6 +80,7 @@ import tv.own.owntv.core.live.afterSwitch
 import tv.own.owntv.features.search.positionOf
 import tv.own.owntv.core.live.parseLiveKey
 import tv.own.owntv.core.live.serialize
+import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.settings.SourceOverrides
 
 class MovieViewModel(
@@ -348,6 +349,16 @@ class MovieViewModel(
             emit(m?.plot)
             val found = m?.let { runCatching { metadata.resolveMovie(it)?.overview }.getOrNull() }
             if (!found.isNullOrBlank()) emit(found)
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Its poster: the playlist's own, else the one found for it. */
+    val playingPoster: StateFlow<String?> = _playingMovie
+        .transformLatest { m ->
+            val own = m?.posterUrl?.ifBlank { null }
+            emit(own)
+            if (m == null || own != null) return@transformLatest
+            emit(MetadataImages.poster(runCatching { metadata.resolveMovie(m)?.posterPath }.getOrNull()))
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 

@@ -19,13 +19,14 @@ internal class FilmEpisodes(
 )
 
 /** What the player alone does not know about the film or the episode on screen. */
-internal class FilmExtras(val about: StateFlow<String?>, val episodes: FilmEpisodes?)
+internal class FilmExtras(val about: StateFlow<String?>, val poster: StateFlow<String?>, val episodes: FilmEpisodes?)
 
 /** A recording or an archive has none of it: null for those. */
 internal fun filmExtras(source: MainSection?, movies: MovieViewModel, series: SeriesViewModel) = when (source) {
-    MainSection.MOVIES -> FilmExtras(movies.playingAbout, episodes = null)
+    MainSection.MOVIES -> FilmExtras(movies.playingAbout, movies.playingPoster, episodes = null)
     MainSection.SERIES -> FilmExtras(
         series.playingAbout,
+        series.playingPoster,
         FilmEpisodes(
             show = { series.playingSeries.value?.name.orEmpty() },
             all = series.playingEpisodes, playing = series.playingEpisode, seen = series.playingSeen,

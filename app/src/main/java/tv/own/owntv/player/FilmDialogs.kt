@@ -7,6 +7,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -31,6 +32,7 @@ import androidx.tv.material3.Text
 import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.EpisodeEntity
+import tv.own.owntv.ui.components.programmePoster
 import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.StagePopup
 import tv.own.owntv.ui.stage.StagePopupOption
@@ -44,6 +46,8 @@ import tv.own.owntv.ui.theme.stageText
 private const val PERCENT = 100
 private const val SEEN = 0.95f
 private const val ABOUT_STEP = 180f
+private const val ABOUT_POSTER = 200
+private const val ABOUT_GAP = 28
 
 /** The windows only a film or an episode has, over its picture. */
 @Composable
@@ -138,6 +142,7 @@ private fun episodeRow(
 @Composable
 private fun aboutDialog(extras: FilmExtras, onDismiss: () -> Unit) {
     val about by extras.about.collectAsStateWithLifecycle()
+    val poster by extras.poster.collectAsStateWithLifecycle()
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
     val focus = remember { FocusRequester() }
@@ -160,10 +165,13 @@ private fun aboutDialog(extras: FilmExtras, onDismiss: () -> Unit) {
                 by != null
             }.focusable().listScroll(scroll),
         ) {
-            Text(
-                about.orEmpty(), style = stageText(21, 400).copy(lineHeight = 32.mpxSp), color = StageColors.ItemText,
-                modifier = Modifier.padding(vertical = 8.mpx),
-            )
+            Row(Modifier.padding(vertical = 8.mpx), horizontalArrangement = Arrangement.spacedBy(ABOUT_GAP.mpx)) {
+                programmePoster(poster, ABOUT_POSTER.mpx)
+                Text(
+                    about.orEmpty(), Modifier.weight(1f), color = StageColors.ItemText,
+                    style = stageText(21, 400).copy(lineHeight = 32.mpxSp),
+                )
+            }
         }
     }
 }
