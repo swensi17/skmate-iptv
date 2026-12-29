@@ -1456,13 +1456,26 @@ def sound28():
     # English first, Russian second: the app in Russian takes the second by itself, the viewer's own choice stays
     subprocess.run('ffmpeg -y -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=440 -f lavfi -i sine=880 -t 60 -map 0:v -map 1:a -map 2:a -c:v libx264 -preset veryfast -profile:v main -bf 0 -g 50 -sc_threshold 0 -b:v 2500k -c:a aac -metadata:s:a:0 language=eng -metadata:s:a:1 language=rus -f mpegts w/two.ts',shell=True)
     open('w/zvuk.m3u','w',encoding='utf8').write(f'#EXTM3U\n#EXTINF:-1 group-title="Кино",Две дорожки\n{U}live/900.ts\n#EXTINF:-1 group-title="Кино",Другой\n{U}live/1.ts\n')
-    for eng in ('','EXO_ONLY','MPV_ONLY','VLC'):
-        fresh(U+'zvuk.m3u'); store('info_hide_secs',30); eng.endswith('ONLY') and store('live_engine',eng); eng=='VLC' and bring(); full(); time.sleep(6); t=hud('sd-'+(eng or 'usual')); say('row',t); say('tracks',sh("logcat -d | grep -iE 'audio.*(track|lang)|TrackMemory' | tail -12"))
-        for i in range(14):
-            if 'Звук' in focused(): break
-            key(21,wait=.4)
-        key(23,wait=2); r=snap('sd-list-'+(eng or 'usual')); ok(f'{eng or "usual"}: both sounds are listed','усск' in texts(r) and 'нглийск' in texts(r),texts(r)[:300]); say('on',focused()); key(4,wait=1); key(4,wait=1)
-    ok('alive',alive())
+    # OK opens the window of the sound by itself: the cursor stands on the track that plays
+    fresh(U+'zvuk.m3u'); eng=ENG28; eng.endswith('ONLY') and store('live_engine',eng); eng=='VLC' and bring(); store('live_keys','OK=AUDIO')
+    def window(tag):
+        key(23,wait=3); t=''
+        for i in range(4):
+            t=texts(still_dump())
+            if 'Звуковая дорожка' in t: break
+            time.sleep(2)
+        f=focused(); snap('sd-'+tag); key(4,wait=2); return t,f
+    full(); time.sleep(6); t,f=window('first'); ok('both sounds are listed','усск' in t and 'нглийск' in t,t[:300]); ok("the app's language plays by itself",'усск' in f,f)
+    key(23,wait=3); key(19,wait=1); key(23,wait=3); t,f=window('picked'); ok('the other one is taken by hand','нглийск' in f,f)
+    key(4,wait=2); start(); full(); time.sleep(6); t,f=window('again'); ok('and stays after a new start','нглийск' in f,f)
+    say('engine',sh("logcat -d | grep -aoiE 'opening .{0,60}(vlc|exo|mpv)[^ ]*|engine=[a-z]+' | sort | uniq -c | sort -rn | head -5")); ok('alive',alive())
+ENG28=''
+def sound28exo():
+    global ENG28; ENG28='EXO_ONLY'; sound28()
+def sound28mpv():
+    global ENG28; ENG28='MPV_ONLY'; sound28()
+def sound28vlc():
+    global ENG28; ENG28='VLC'; sound28()
 def back28():
     # Back in the channel list: to the channel that was on (as before), or, when chosen so, out of the app by the second press
     fresh(U+'pl.m3u')
