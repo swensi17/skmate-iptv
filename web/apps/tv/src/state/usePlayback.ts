@@ -582,9 +582,9 @@ export function usePlayback(
         const due = Date.now() + ARRIVED_MS;
         arrival = setTimeout(() => {
           if (!alive || held.current) return;
-          if (el.currentTime !== from) { cameThrough(); return; }
+          if (el.currentTime !== from) { cameThrough(o.small === true); return; }
           if (Date.now() - due > ARRIVED_LATE_MS) { look(); return; }
-          lostOnTheWay(source0.url, over.engine.id);
+          lostOnTheWay(source0.url, over.engine.id, o.small === true);
           setAttempt((n) => n + 1);
         }, ARRIVED_MS);
       };

@@ -26,7 +26,7 @@ export function goUnder(): boolean {
 /** Often enough for a window that slides; between, whoever changes the place says so. */
 const FOLLOW_MS = 100;
 let host: HTMLElement | null = null;
-let seat: { el: HTMLVideoElement; own: HTMLVideoElement; stop: () => void } | null = null;
+let seat: { el: HTMLVideoElement; own: HTMLVideoElement; at: string; stop: () => void } | null = null;
 
 export const lies = (el: Node | null): boolean => el !== null && host !== null && el.parentNode === host;
 
@@ -36,9 +36,14 @@ function follow(): void {
   if (!lies(el)) { leave(); return; }
   if (!own.parentNode) return; // between two screens: where it was
   const r = own.getBoundingClientRect(), s = el.style;
-  const box = { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, objectFit: own.style.objectFit || "contain" };
-  let moved = false;
-  for (const k of ["left", "top", "width", "height", "objectFit"] as const) if (s[k] !== box[k]) { s[k] = box[k]; moved = true; }
+  // Kept as it was written: the page hands a style back in its own spelling.
+  const box = [r.left, r.top, r.width, r.height].map((n) => `${Math.round(n)}px`), fit = own.style.objectFit || "contain", at = box.join(" ") + fit;
+  const moved = seat.at !== at;
+  if (moved) {
+    seat.at = at;
+    s.left = box[0] as string; s.top = box[1] as string; s.width = box[2] as string; s.height = box[3] as string;
+    s.objectFit = fit;
+  }
   const frame = own.parentElement, plays = !el.paused && el.readyState >= 3 && el.currentTime > 0;
   if (frame && frame.hasAttribute("data-under") !== plays) { if (plays) frame.setAttribute("data-under", "on"); else frame.removeAttribute("data-under"); }
   if (moved) pictureMoved();
@@ -58,7 +63,7 @@ export function sit(el: HTMLVideoElement, own: HTMLVideoElement): void {
   const id = setInterval(follow, FOLLOW_MS);
   const off = onPictureMoved(follow);
   document.addEventListener("scroll", follow, true);
-  seat = { el, own, stop: () => { clearInterval(id); off(); document.removeEventListener("scroll", follow, true); } };
+  seat = { el, own, at: "", stop: () => { clearInterval(id); off(); document.removeEventListener("scroll", follow, true); } };
   follow();
 }
 

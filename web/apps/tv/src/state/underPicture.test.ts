@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("./journal", () => ({ note: () => undefined }));
 let platform = "webos";
 vi.mock("../platform", () => ({ detectPlatform: () => platform }));
-import { canTake, give, lostOnTheWay, resetHandOver, runs, take, want } from "./handOver";
+import { cameThrough, canTake, give, lostOnTheWay, resetHandOver, runs, take, want } from "./handOver";
 import { goUnder, isUnder, lies, resetUnder, under } from "./underPicture";
 
 /** Elements that know their parent and count how often they were put somewhere. */
@@ -52,6 +52,24 @@ describe("a TV that loses the picture as it moves (#5959, #6080)", () => {
     expect(kept.get("skmate.pictureUnder")).toBe("1");
     lostOnTheWay("a", "native"); lostOnTheWay("a", "native");
     expect([isUnder(), canTake("a"), goUnder()]).toEqual([false, false, false]);
+  });
+  it("a move that does work, back to the full screen, does not make up for the one that never does", () => {
+    lostOnTheWay("a", "native", true);
+    cameThrough(false);
+    lostOnTheWay("a", "native", true);
+    expect(isUnder()).toBe(true);
+  });
+  it("one that worked the next time was chance", () => {
+    lostOnTheWay("a", "native", true);
+    cameThrough(true);
+    lostOnTheWay("a", "native", true);
+    expect(isUnder()).toBe(false);
+  });
+  it("does not chase itself when the page spells a size its own way", () => {
+    const s = screen({ left: 0.1234567 });
+    const v = under(el(s.own)) as unknown as Node;
+    Object.defineProperty(v.style, "left", { get: () => "0.123457px", set: () => undefined });
+    expect(() => vi.advanceTimersByTime(300)).not.toThrow();
   });
   it("only on LG", () => {
     platform = "tizen";

@@ -95,14 +95,18 @@ function put(h: HandedOver, move: () => void): void {
   if (h.engine.id !== "avplay") void h.el.play()?.catch?.(() => undefined);
 }
 
+/** Where the last one was lost: into the window, or out of it. One way may do on a TV where the other never does. */
+let lostSmall = false;
+
 /** The picture did not go on after it moved: a TV that does so twice in a row opens each screen's own stream from then on. */
-export function lostOnTheWay(url: string, engine: string): void {
+export function lostOnTheWay(url: string, engine: string, small = false): void {
+  lostSmall = small;
   const most = ++lost >= LOST_MOST, stays = most && goUnder();
   if (stays) lost = 0;
   off = most && !stays;
   note("player", `${url} stood still after it moved into the window on ${engine}: opened again${stays ? ", it stays in one place from now on" : off ? ", no more moves" : ""}`);
 }
 /** The picture went on after it moved. */
-export function cameThrough(): void { lost = 0; }
+export function cameThrough(small = lostSmall): void { if (small === lostSmall) lost = 0; }
 /** Tests only. */
 export function resetHandOver(): void { drop(); off = false; lost = 0; running = wanted = null; }
