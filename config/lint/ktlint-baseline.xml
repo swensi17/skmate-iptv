@@ -115,9 +115,9 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/home/HomeViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="259" column="17" source="standard:backing-property-naming" />
-        <error line="260" column="17" source="standard:backing-property-naming" />
-        <error line="525" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="257" column="17" source="standard:backing-property-naming" />
+        <error line="258" column="17" source="standard:backing-property-naming" />
+        <error line="523" column="1" source="standard:no-blank-line-before-rbrace" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/CatchupJumpDialog.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -291,13 +291,13 @@
         <error line="328" column="17" source="standard:backing-property-naming" />
         <error line="633" column="26" source="standard:wrapping" />
         <error line="635" column="33" source="standard:wrapping" />
-        <error line="899" column="5" source="standard:kdoc" />
-        <error line="901" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="902" column="17" source="standard:backing-property-naming" />
-        <error line="1043" column="5" source="standard:kdoc" />
-        <error line="1044" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1324" column="5" source="standard:kdoc" />
-        <error line="1325" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="897" column="5" source="standard:kdoc" />
+        <error line="899" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="900" column="17" source="standard:backing-property-naming" />
+        <error line="1041" column="5" source="standard:kdoc" />
+        <error line="1042" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="1323" column="5" source="standard:kdoc" />
+        <error line="1324" column="5" source="standard:spacing-between-declarations-with-comments" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/AccentPopup.kt">
         <error line="3" column="1" source="standard:import-ordering" />
