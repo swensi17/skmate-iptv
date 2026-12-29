@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_parts">シリーズの他の作品</string>
+    <string name="title_like">類似作品</string>
+    <string name="title_actor_none">%1$s: ライブラリに他の作品はありません</string>
+</resources>

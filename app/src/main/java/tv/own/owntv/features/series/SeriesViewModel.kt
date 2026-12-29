@@ -16,79 +16,80 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import tv.own.owntv.core.content.SearchReader
 import tv.own.owntv.core.content.resumePointMs
-import tv.own.owntv.core.customize.CustomizationStore
-import tv.own.owntv.core.customize.SectionCustomizations
-import tv.own.owntv.core.customize.applyCustomizations
 import tv.own.owntv.core.customize.CategoryMove
 import tv.own.owntv.core.customize.CategoryRailEditor
-import tv.own.owntv.core.customize.railCategories
+import tv.own.owntv.core.customize.CategoryRestorePlan
+import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.customize.CustomizeKeys
+import tv.own.owntv.core.customize.SectionCustomizations
+import tv.own.owntv.core.customize.applyCustomizations
+import tv.own.owntv.core.customize.planCategoryRestore
+import tv.own.owntv.core.customize.railCategories
+import tv.own.owntv.core.customize.restoreCategoryToDefault
 import tv.own.owntv.core.database.dao.CategoryDao
 import tv.own.owntv.core.database.dao.ContentOrderDao
 import tv.own.owntv.core.database.dao.CustomCategoryDao
 import tv.own.owntv.core.database.dao.FavoriteDao
 import tv.own.owntv.core.database.dao.HistoryDao
-import tv.own.owntv.core.database.dao.ProgressDao
 import tv.own.owntv.core.database.dao.ProfileDao
+import tv.own.owntv.core.database.dao.ProgressDao
 import tv.own.owntv.core.database.dao.SeriesDao
 import tv.own.owntv.core.database.dao.SeriesSortOrderDao
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.dao.resolveExistingProfileId
+import tv.own.owntv.core.database.entity.ContentOrderEntity
 import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.FavoriteEntity
 import tv.own.owntv.core.database.entity.PlaybackProgressEntity
-import tv.own.owntv.core.database.entity.ContentOrderEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.database.entity.WatchHistoryEntity
 import tv.own.owntv.core.launcher.LauncherIntegrationRepository
-import tv.own.owntv.core.model.MediaType
-import tv.own.owntv.core.util.throttleLatest
-import tv.own.owntv.core.repository.EpisodeLoad
-import tv.own.owntv.core.repository.SeriesRepository
-import tv.own.owntv.features.customize.MoveTarget
-import tv.own.owntv.core.customize.CategoryRestorePlan
-import tv.own.owntv.core.customize.planCategoryRestore
-import tv.own.owntv.core.customize.restoreCategoryToDefault
-import tv.own.owntv.features.live.LiveRailItem
-import tv.own.owntv.features.live.beside
-import tv.own.owntv.core.repository.activeProfileSources
-import tv.own.owntv.core.picks.PickHides
-import tv.own.owntv.core.picks.PickScope
-import tv.own.owntv.core.picks.Picks
-import tv.own.owntv.core.settings.SettingsRepository
-import tv.own.owntv.features.movies.PickPlace
-import tv.own.owntv.player.MediaMeta
-import tv.own.owntv.player.OwnTVPlayer
-import tv.own.owntv.player.PlaylistItem
-import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.live.afterSwitch
 import tv.own.owntv.core.live.parseLiveKey
 import tv.own.owntv.core.live.serialize
+import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.core.picks.PickHides
+import tv.own.owntv.core.picks.PickScope
+import tv.own.owntv.core.picks.Picks
+import tv.own.owntv.core.repository.EpisodeLoad
+import tv.own.owntv.core.repository.SeriesRepository
+import tv.own.owntv.core.repository.activeProfileSources
+import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.core.util.throttleLatest
+import tv.own.owntv.features.customize.MoveTarget
+import tv.own.owntv.features.live.LiveRailItem
+import tv.own.owntv.features.live.beside
+import tv.own.owntv.features.movies.PickPlace
+import tv.own.owntv.features.title.MorePlace
+import tv.own.owntv.player.MediaMeta
+import tv.own.owntv.player.OwnTVPlayer
+import tv.own.owntv.player.PlaylistItem
+import tv.own.owntv.ui.components.OwnTVIcon
 
 @Suppress("LongParameterList")
 class SeriesViewModel(
@@ -254,14 +255,16 @@ class SeriesViewModel(
     private val custResolved: StateFlow<CustState> = combine(custom, hiddenCategoryIds) { c, h -> CustState(c, h) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CustState(SectionCustomizations(), emptySet()))
 
+    private val scopes = combine(ctx, custResolved) { c, cs ->
+        PickScope(c.sourceIds, cs.hiddenCats, PickHides(cs.cust.hiddenItems.keys, cs.cust.itemNames))
+    }
+
     /** Rows of the playlist's own titles above the rest; empty until they are made, off the main thread. */
-    val picks: StateFlow<Picks<SeriesEntity>> = filmPicks
-        .rows(
-            combine(ctx, custResolved) { c, cs ->
-                PickScope(c.sourceIds, cs.hiddenCats, PickHides(cs.cust.hiddenItems.keys, cs.cust.itemNames))
-            },
-        )
+    val picks: StateFlow<Picks<SeriesEntity>> = filmPicks.rows(scopes)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Picks())
+
+    /** The library the rows under a show's page are taken from. */
+    val pickScope: StateFlow<PickScope> = scopes.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PickScope.None)
 
     /** Where the cursor stands in them. */
     internal val pickPlace = PickPlace()
@@ -987,7 +990,25 @@ class SeriesViewModel(
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
+    /** The shows whose pages the one on screen was opened from, the last one last. */
+    private val before = ArrayList<OpenShow>()
+
+    /** The page of details to open with the show Back came to; asked for once. */
+    internal fun pageLeft(show: SeriesEntity): MorePlace? =
+        left?.takeIf { it.show.id == show.id }?.place.also { left = null }
+
+    private var left: OpenShow? = null
+
+    /** [next] from the rows under the page of [from]: Back comes to that page again. */
+    internal fun openFrom(from: OpenShow, next: SeriesEntity) {
+        val under = before + from
+        openSeries(next)
+        before += under
+    }
+
     fun openSeries(s: SeriesEntity) {
+        before.clear()
+        left = null
         _openedSeries.value = s
         _selectedSeason.value = 1 // reset season when opening a different show
         _lastPlayedEpisodeId.value = null
@@ -1040,6 +1061,14 @@ class SeriesViewModel(
     }
 
     fun closeSeries() {
+        if (before.isNotEmpty()) {
+            val under = before.dropLast(1)
+            val back = before.last()
+            openSeries(back.show)
+            before += under
+            left = back
+            return
+        }
         _openedSeries.value = null
         _episodesLoading.value = false // the show being loaded answers to nobody now
     }

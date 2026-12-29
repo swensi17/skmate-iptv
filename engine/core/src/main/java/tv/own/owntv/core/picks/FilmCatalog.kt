@@ -78,8 +78,11 @@ class FilmCatalog(val at: Long, val genres: Map<Int, String>, val films: List<Kn
         }.getOrNull()
 
         /** One page of films as TMDB gives it. */
-        fun filmsOf(series: Boolean, body: String): List<KnownFilm> {
-            val list = JSONObject(body).optJSONArray("results") ?: return emptyList()
+        fun filmsOf(series: Boolean, body: String): List<KnownFilm> = filmsIn(series, JSONObject(body).optJSONArray("results"))
+
+        /** The films of any of TMDB's lists. */
+        fun filmsIn(series: Boolean, list: JSONArray?): List<KnownFilm> {
+            if (list == null) return emptyList()
             return (0 until list.length()).mapNotNull(list::optJSONObject)
                 .filter { !it.optBoolean("adult") && it.optInt("id") > 0 }
                 .map { filmOf(series, it) }

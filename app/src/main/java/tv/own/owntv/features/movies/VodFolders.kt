@@ -77,11 +77,11 @@ internal fun folderPicks(
         hadFilm = film != null
     }
     film?.let { m ->
-        MoviePage(
+        moviePages(
             m, vm,
-            onPlay = { from ->
-                vm.play(m, from)
-                vm.playedFromPage = m.takeIf { !external }
+            onPlay = { film, from ->
+                vm.play(film, from)
+                vm.playedFromPage = film.takeIf { !external }
                 if (!external) onFullscreen()
             },
             onExit = { film = null },

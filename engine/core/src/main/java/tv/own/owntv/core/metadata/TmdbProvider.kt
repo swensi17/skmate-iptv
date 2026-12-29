@@ -350,7 +350,7 @@ class TmdbProvider(
             val c = arr.optJSONObject(i) ?: continue
             val name = c.optString("name").takeIf { it.isNotBlank() } ?: continue
             val path = c.optString("profile_path").takeIf { it.isNotBlank() && it != "null" }
-            out += CastMember(name, path)
+            out += CastMember(name, path, c.optInt("id").takeIf { it > 0 })
         }
         return out
     }

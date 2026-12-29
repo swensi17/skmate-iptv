@@ -7,31 +7,35 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.R
+import tv.own.owntv.core.picks.PageOf
 import tv.own.owntv.features.movies.MoviePage
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.series.seriesTitleInfo
 import tv.own.owntv.player.PlaybackEngine
 
-/** The film on screen waits under its own page: what comes back lets it go on, if it was going before. */
+/** The film on screen waits under its own page, one that has only begun to open too. */
 @Composable
-internal fun rememberWaitingFilm(player: PlaybackEngine): () -> Unit {
-    val wasPlaying = remember(player) { player.isPlaying.value }
-    LaunchedEffect(player) { if (wasPlaying) player.togglePlayPause() }
-    return { if (wasPlaying && !player.isPlaying.value) player.togglePlayPause() }
+internal fun rememberWaitingFilm(player: PlaybackEngine): WaitingFilm {
+    val film = remember(player) {
+        WaitingFilm(player.isPlaying.value || player.buffering.value, player.isPlaying, player::togglePlayPause)
+    }
+    LaunchedEffect(film) { film.hold() }
+    return film
 }
 
 /** The page of the library, opened from the player over the film that waits there. */
 @Composable
 internal fun playingMoviePage(vm: MovieViewModel, player: PlaybackEngine, onDismiss: () -> Unit) {
     val movie by vm.playingMovie.collectAsStateWithLifecycle()
-    val goOn = rememberWaitingFilm(player)
-    val close = {
-        onDismiss()
-        goOn()
+    val film = rememberWaitingFilm(player)
+    val on = movie
+    if (on == null) {
+        LaunchedEffect(Unit) { onDismiss() }
+        return
     }
-    movie?.let { MoviePage(it, vm, { close() }, close, goOn = stringResource(R.string.search_continue)) }
-        ?: LaunchedEffect(Unit) { onDismiss() }
+    val label = stringResource(R.string.search_continue)
+    MoviePage(on, vm, { film.goOn(onDismiss) }, { film.leave(onDismiss) }, goOn = label)
 }
 
 /** The same for an episode: the page of its show, whose button goes back to the episode. */
@@ -41,28 +45,27 @@ internal fun playingShowPage(vm: SeriesViewModel, player: PlaybackEngine, onDism
     val found by vm.playingShowMeta.collectAsStateWithLifecycle()
     val mode by vm.metadataMode.collectAsStateWithLifecycle()
     val favourites by vm.favoriteIds.collectAsStateWithLifecycle()
-    val goOn = rememberWaitingFilm(player)
+    val film = rememberWaitingFilm(player)
+    val door = LocalTitleDoor.current
     val show = playing
     if (show == null) {
         LaunchedEffect(Unit) { onDismiss() }
         return
     }
-    val close = {
-        onDismiss()
-        goOn()
-    }
     val meta = found?.takeIf { it.seriesId == show.id }?.cache
+    val place = remember(show.id) { MorePlace() }
     val info = remember(show, meta, mode.tmdbWins) {
         seriesTitleInfo(show, meta, mode.tmdbWins).let { it.copy(year = it.year ?: show.parsedYear) }
     }
     TitlePage(
         ui = rememberTitleUi(info, show.backdropUrl, meta, series = true, titleBackdropSize),
         actions = TitleActions(
-            resumeMs = null, onPlay = { close() }, favourite = show.id in favourites,
+            resumeMs = null, onPlay = { film.goOn(onDismiss) }, favourite = show.id in favourites,
             onFavourite = { vm.toggleFavorite(show) }, goOn = goOnLabel(vm),
         ),
         trailerKey = null,
-        onExit = close,
+        onExit = { film.leave(onDismiss) },
+        more = rememberMore(PageOf(null, show, meta?.tmdbId), mode.enrich, place) { door?.open?.invoke(it) },
     )
 }
 

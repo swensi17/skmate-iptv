@@ -1,13 +1,10 @@
 package tv.own.owntv.features.shell
 
-import androidx.compose.ui.platform.LocalContext
-import tv.own.owntv.features.sdui.sduiZone
-import tv.own.owntv.ui.stage.stageGlass
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.VectorConverter
-import tv.own.owntv.core.ui.findActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
-import androidx.compose.ui.zIndex
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,40 +19,44 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import kotlin.math.roundToInt
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.layout.onPlaced
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import tv.own.owntv.core.epg.displayLogoUrl
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.tv.material3.Text
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -66,53 +66,56 @@ import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
+import tv.own.owntv.core.epg.displayLogoUrl
+import tv.own.owntv.core.home.TrendingHomeItem
 import tv.own.owntv.core.launcher.LauncherDeepLink
-import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.launcher.LauncherIntegrationRepository
 import tv.own.owntv.core.launcher.LauncherLaunch
+import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.nav.MainSection
+import tv.own.owntv.core.picks.LibraryTitle
+import tv.own.owntv.core.settings.RemoteShortcutAction
+import tv.own.owntv.core.settings.RemoteShortcutBindings
+import tv.own.owntv.core.settings.SettingsRepository.MiniPlayerStyle
+import tv.own.owntv.core.theme.ThemeMode
+import tv.own.owntv.core.ui.findActivity
 import tv.own.owntv.core.update.UpdateManager
-import tv.own.owntv.features.update.UpdateDialog
-import tv.own.owntv.features.update.UpdateStatusToast
 import tv.own.owntv.features.epg.EpgScreen
 import tv.own.owntv.features.home.HomeScreen
 import tv.own.owntv.features.home.HomeViewModel
 import tv.own.owntv.features.live.LiveScreen
 import tv.own.owntv.features.live.LiveViewModel
-import tv.own.owntv.features.movies.MoviesScreen
 import tv.own.owntv.features.movies.MovieViewModel
+import tv.own.owntv.features.movies.MoviesScreen
 import tv.own.owntv.features.recordings.LocalRecordingsDoor
 import tv.own.owntv.features.recordings.RecordingsDoor
 import tv.own.owntv.features.recordings.RecordingsScreen
+import tv.own.owntv.features.sdui.sduiZone
 import tv.own.owntv.features.search.SearchScreen
 import tv.own.owntv.features.search.SearchViewModel
-import tv.own.owntv.core.home.TrendingHomeItem
 import tv.own.owntv.features.series.SeriesScreen
 import tv.own.owntv.features.series.SeriesViewModel
-import tv.own.owntv.core.settings.RemoteShortcutAction
-import tv.own.owntv.core.settings.RemoteShortcutBindings
-import tv.own.owntv.player.MiniPlayer
-import tv.own.owntv.player.MpvVideoSurface
-import tv.own.owntv.player.OwnTVPlayer
-import tv.own.owntv.player.PlayerHud
 import tv.own.owntv.features.shell.components.AvatarPickerDialog
 import tv.own.owntv.features.shell.components.ExitDialog
 import tv.own.owntv.features.shell.components.IncompleteRestoreDialog
 import tv.own.owntv.features.shell.components.SettingsScreen
 import tv.own.owntv.features.shell.components.SolidAmbientBackdrop
-import androidx.tv.material3.Text
-import androidx.compose.ui.res.stringResource
-import tv.own.owntv.core.settings.SettingsRepository.MiniPlayerStyle
-import tv.own.owntv.ui.theme.mpx
-import tv.own.owntv.ui.stage.shellFill
-import tv.own.owntv.ui.stage.stagePage
-import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.features.title.LocalTitleDoor
+import tv.own.owntv.features.title.rememberTitleDoor
+import tv.own.owntv.features.update.UpdateDialog
+import tv.own.owntv.features.update.UpdateStatusToast
+import tv.own.owntv.player.MiniPlayer
+import tv.own.owntv.player.MpvVideoSurface
+import tv.own.owntv.player.OwnTVPlayer
+import tv.own.owntv.player.PlayerHud
 import tv.own.owntv.ui.components.LocalRemoteShortcuts
+import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.RemoteShortcutEnvironment
+import tv.own.owntv.ui.stage.shellFill
+import tv.own.owntv.ui.stage.stageGlass
+import tv.own.owntv.ui.stage.stagePage
 import tv.own.owntv.ui.theme.LocalGlass
-import tv.own.owntv.core.theme.ThemeMode
-import tv.own.owntv.core.live.LiveKey
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
+import tv.own.owntv.ui.theme.mpx
 
 /** Which layer currently holds focus (drives Back navigation). */
 private enum class ShellLayer { SIDEBAR, CONTENT }
@@ -1413,6 +1416,15 @@ fun OwnTVShell(
                 // From the channels the focus stays on its row.
                 if (full) dockPlayer() else playerMode = PlayerMode.MINI
             }
+        },
+        LocalTitleDoor provides rememberTitleDoor(movieVm.pickScope, seriesVm.pickScope) { title ->
+            if (playerMode == PlayerMode.FULLSCREEN) exitPlayerNow()
+            restoreFocus = true
+            when (title) {
+                is LibraryTitle.Film -> movieVm.showPage(title.film)
+                is LibraryTitle.Show -> seriesVm.openSeries(title.show)
+            }
+            onSelectSection(if (title is LibraryTitle.Film) MainSection.MOVIES else MainSection.SERIES)
         },
         tv.own.owntv.features.shell.components.LocalClockWeather provides (weatherInfo to weatherFahrenheit),
         tv.own.owntv.ui.components.LocalChannelSpinner provides channelSpinner,

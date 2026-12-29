@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_parts">أجزاء أخرى</string>
+    <string name="title_like">مشابهة</string>
+    <string name="title_actor_none">%1$s: لا توجد أعمال أخرى في مكتبتك</string>
+</resources>

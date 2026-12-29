@@ -232,6 +232,16 @@ interface MovieDao {
     )
     suspend fun pickSources(sourceIds: List<Long>, after: Long, limit: Int): List<PickSource>
 
+    /** The titles of a group after this one, in the playlist's order. */
+    @Query(
+        "SELECT * FROM movies WHERE categoryId = :categoryId AND " +
+            "(sortOrder > :place OR (sortOrder = :place AND name > :name)) ORDER BY sortOrder, name LIMIT :limit",
+    )
+    suspend fun groupAfter(categoryId: Long, place: Int, name: String, limit: Int): List<MovieEntity>
+
+    @Query("SELECT * FROM movies WHERE categoryId = :categoryId ORDER BY sortOrder, name LIMIT :limit")
+    suspend fun groupStart(categoryId: Long, limit: Int): List<MovieEntity>
+
     @Query("SELECT COUNT(*) FROM movies WHERE sourceId IN (:sourceIds)")
     fun countAll(sourceIds: List<Long>): Flow<Int>
 

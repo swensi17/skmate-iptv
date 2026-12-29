@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_parts">시리즈의 다른 작품</string>
+    <string name="title_like">비슷한 작품</string>
+    <string name="title_actor_none">%1$s: 라이브러리에 다른 작품이 없습니다</string>
+</resources>

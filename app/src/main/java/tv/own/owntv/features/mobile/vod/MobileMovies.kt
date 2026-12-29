@@ -14,12 +14,15 @@ import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.PlaybackProgressEntity
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.core.picks.PageOf
 import tv.own.owntv.features.mobile.MobilePlayback
+import tv.own.owntv.features.mobile.kit.LocalPagePlace
 import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.live.shownCategories
 import tv.own.owntv.features.movies.movieMetaForPage
 import tv.own.owntv.features.movies.rememberMovieActions
 import tv.own.owntv.features.movies.rememberMovieUi
+import tv.own.owntv.features.title.MorePlace
 
 @Composable
 internal fun MobileMovies(playback: MobilePlayback, wide: Boolean, onManage: () -> Unit, onOpen: (MovieEntity) -> Unit) {
@@ -54,22 +57,23 @@ internal fun MobileMovies(playback: MobilePlayback, wide: Boolean, onManage: () 
 internal fun PlaybackProgressEntity?.share(): Float =
     if (this == null || durationMs <= 0) 0f else (positionMs.toFloat() / durationMs).coerceIn(0f, 1f)
 
-/** [watching]: open over the film in the player, and the button goes back to it, as [onBack] does. */
+/** [onGoOn]: open over the film in the player, and the button lets it go on. */
 @Composable
-internal fun MobileMoviePage(movie: MovieEntity, playback: MobilePlayback, onBack: () -> Unit, watching: Boolean = false) {
+internal fun MobileMoviePage(movie: MovieEntity, playback: MobilePlayback, onBack: () -> Unit, place: MorePlace, onGoOn: (() -> Unit)? = null) {
     val vm = playback.models.movies
-    val meta = movieMetaForPage(movie, vm)
+    val meta = movieMetaForPage(movie, vm, isCovered = !LocalPagePlace.current.top)
     val mode by vm.metadataMode.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val ui = rememberMovieUi(movie, meta, vm, BACKDROP)
-    val actions = rememberMovieActions(movie, vm, stringResource(R.string.search_continue).takeIf { watching }) { at ->
-        if (watching) onBack() else scope.launch { playback.movie(movie, at) }
+    val actions = rememberMovieActions(movie, vm, stringResource(R.string.search_continue).takeIf { onGoOn != null }) { at ->
+        if (onGoOn != null) onGoOn() else scope.launch { playback.movie(movie, at) }
     }
     VodPage(
         ui.copy(plot = meta?.overview?.takeIf { it.isNotBlank() } ?: ui.plot),
         picture = ui.backdrop != null || mode.enrich, actions = actions,
         favourite = actions.favourite, onFavourite = actions.onFavourite, onBack = onBack,
-        clip = phoneTrailer(ui.takeIf { mode.enrich }, meta, watching),
+        more = phoneMore(PageOf(movie, null, meta?.tmdbId), mode.enrich, place),
+        clip = phoneTrailer(ui.takeIf { mode.enrich }, meta, onGoOn != null),
     )
 }
 

@@ -247,14 +247,16 @@ class MovieViewModel(
     private val custResolved: StateFlow<CustState> = combine(custom, hiddenCategoryIds) { c, h -> CustState(c, h) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CustState(SectionCustomizations(), emptySet()))
 
+    private val scopes = combine(ctx, custResolved) { c, cs ->
+        PickScope(c.sourceIds, cs.hiddenCats, PickHides(cs.cust.hiddenItems.keys, cs.cust.itemNames))
+    }
+
     /** Rows of the playlist's own titles above the rest; empty until they are made, off the main thread. */
-    val picks: StateFlow<Picks<MovieEntity>> = filmPicks
-        .rows(
-            combine(ctx, custResolved) { c, cs ->
-                PickScope(c.sourceIds, cs.hiddenCats, PickHides(cs.cust.hiddenItems.keys, cs.cust.itemNames))
-            },
-        )
+    val picks: StateFlow<Picks<MovieEntity>> = filmPicks.rows(scopes)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Picks())
+
+    /** The library the rows under a film's page are taken from. */
+    val pickScope: StateFlow<PickScope> = scopes.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PickScope.None)
 
     /** Where the cursor stands in them. */
     internal val pickPlace = PickPlace()
@@ -600,6 +602,16 @@ class MovieViewModel(
     /** The film played from its page: the player gives its place back to that page. */
     var playedFromPage: MovieEntity? = null
 
+    /** The pages that lay one over another when it was played. */
+    internal var openFilms: List<OpenFilm> = emptyList()
+
+    /** The page of [movie] opens with the section, which comes on screen next. */
+    fun showPage(movie: MovieEntity) {
+        _selectedMovie.value = movie
+        playedFromPage = movie
+        openFilms = emptyList()
+    }
+
     /** Search's "Go to movie": the titles scroll to [reveal] and focus it, then call [revealDone]. */
     private val _reveal = MutableStateFlow<tv.own.owntv.features.search.Reveal?>(null)
     val reveal: StateFlow<tv.own.owntv.features.search.Reveal?> = _reveal.asStateFlow()
@@ -720,6 +732,7 @@ class MovieViewModel(
 
     fun play(movie: MovieEntity, startPositionMs: Long = 0) {
         playedFromPage = null
+        openFilms = emptyList()
         viewModelScope.launch {
             val pid = currentProfileId()
             if (pid != null && !tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, movie.categoryId, profileDao, categoryDao)) return@launch

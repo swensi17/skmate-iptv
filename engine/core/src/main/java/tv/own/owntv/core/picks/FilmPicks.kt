@@ -19,7 +19,6 @@ import tv.own.owntv.core.customize.CustomizeKeys
 import tv.own.owntv.core.database.dao.CategoryDao
 import tv.own.owntv.core.database.dao.MovieDao
 import tv.own.owntv.core.database.dao.SeriesDao
-import tv.own.owntv.core.database.entity.CategoryEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.metadata.CinemaLookup
@@ -28,7 +27,12 @@ import tv.own.owntv.core.settings.SettingsRepository
 import java.util.Calendar
 
 /** Whose rows they are: the playlists on screen and what the viewer has hidden in them. */
-data class PickScope(val sourceIds: List<Long>, val hiddenCategories: Set<Long>, val hides: PickHides)
+data class PickScope(val sourceIds: List<Long>, val hiddenCategories: Set<Long>, val hides: PickHides) {
+    companion object {
+        /** Before the playlists are known. */
+        val None = PickScope(emptyList(), emptySet(), PickHides(emptySet(), emptyMap()))
+    }
+}
 
 /** What the viewer hid or renamed; its own class so an unchanged one is compared, not walked. */
 data class PickHides(val items: Set<String>, val names: Map<String, String>)
@@ -100,22 +104,12 @@ open class FilmPicks<T : Any>(
         val at = catalog?.at ?: 0L
         kept?.takeIf { it.scope == scope && it.size == size && it.catalogAt == at }?.let { return it.picks }
         // Films for adults stay in their own groups, whatever their mark.
-        val away = categories.observe(scope.sourceIds, type).first()
-            .filter { isForAdults(it) }.mapTo(HashSet(scope.hiddenCategories)) { it.id }
+        val away = categories.away(scope, type)
         val now = System.currentTimeMillis()
         val sorter = PickSorter(catalog, now, Calendar.getInstance().get(Calendar.YEAR))
-        var after = 0L
-        while (true) {
-            val part = table.sources(scope.sourceIds, after, PART)
-            for (film in part) if (film.categoryId == null || film.categoryId !in away) sorter.offer(film)
-            after = part.lastOrNull()?.id ?: break
-            if (part.size < PART) break
-            yield()
-        }
+        table.each(scope.sourceIds, away, sorter::offer)
         return picksOf(scope, sorter).also { kept = Kept(scope, size, at, it) }
     }
-
-    private fun isForAdults(category: CategoryEntity) = AdultCategoryClassifier.isAdult(category, isKidsProfile = false)
 
     private suspend fun picksOf(scope: PickScope, sorter: PickSorter): Picks<T> {
         val picked = sorter.rows()
@@ -135,8 +129,27 @@ open class FilmPicks<T : Any>(
     private companion object {
         const val TAG = "FilmPicks"
         const val REST_MS = 1_500L
-        const val PART = 1_000
-        const val PART_OF_IDS = 400
+    }
+}
+
+private const val PART = 1_000
+internal const val PART_OF_IDS = 400
+
+/** The groups whose titles are not offered: those the viewer hid, and those for adults. */
+internal suspend fun CategoryDao.away(scope: PickScope, type: MediaType): Set<Long> =
+    observe(scope.sourceIds, type).first()
+        .filter { AdultCategoryClassifier.isAdult(it, isKidsProfile = false) }
+        .mapTo(HashSet(scope.hiddenCategories)) { it.id }
+
+/** Every title of [sourceIds] but those of the groups [away], in pieces: a library of any size costs the same memory. */
+internal suspend fun <T> PickTable<T>.each(sourceIds: List<Long>, away: Set<Long>, onTitle: (PickSource) -> Unit) {
+    var after = 0L
+    while (true) {
+        val part = sources(sourceIds, after, PART)
+        for (title in part) if (title.categoryId == null || title.categoryId !in away) onTitle(title)
+        after = part.lastOrNull()?.id ?: break
+        if (part.size < PART) break
+        yield()
     }
 }
 
@@ -148,6 +161,9 @@ interface PickTable<T> {
     fun id(item: T): Long
     fun key(item: T): String
     fun named(item: T, name: String): T
+
+    /** Those after [item] in its own group, in the playlist's order, and from the start of the group. */
+    suspend fun after(item: T, limit: Int): List<T>
 }
 
 class MoviePicks(
@@ -158,20 +174,28 @@ class SeriesPicks(
     dao: SeriesDao, categories: CategoryDao, catalogs: FilmCatalogStore, settings: SettingsRepository, language: () -> String,
 ) : FilmPicks<SeriesEntity>(MediaType.SERIES, SeriesPickTable(dao), categories, catalogs, settings, language)
 
-private class MoviePickTable(private val dao: MovieDao) : PickTable<MovieEntity> {
+internal class MoviePickTable(private val dao: MovieDao) : PickTable<MovieEntity> {
     override fun count(sourceIds: List<Long>) = dao.countAll(sourceIds)
     override suspend fun sources(sourceIds: List<Long>, after: Long, limit: Int) = dao.pickSources(sourceIds, after, limit)
     override suspend fun byIds(ids: List<Long>) = dao.getByIds(ids)
     override fun id(item: MovieEntity) = item.id
     override fun key(item: MovieEntity) = CustomizeKeys.movie(item)
     override fun named(item: MovieEntity, name: String) = item.copy(name = name)
+    override suspend fun after(item: MovieEntity, limit: Int): List<MovieEntity> {
+        val group = item.categoryId ?: return emptyList()
+        return dao.groupAfter(group, item.sortOrder, item.name, limit) + dao.groupStart(group, limit)
+    }
 }
 
-private class SeriesPickTable(private val dao: SeriesDao) : PickTable<SeriesEntity> {
+internal class SeriesPickTable(private val dao: SeriesDao) : PickTable<SeriesEntity> {
     override fun count(sourceIds: List<Long>) = dao.countAll(sourceIds)
     override suspend fun sources(sourceIds: List<Long>, after: Long, limit: Int) = dao.pickSources(sourceIds, after, limit)
     override suspend fun byIds(ids: List<Long>) = dao.getSeriesByIds(ids)
     override fun id(item: SeriesEntity) = item.id
     override fun key(item: SeriesEntity) = CustomizeKeys.series(item)
     override fun named(item: SeriesEntity, name: String) = item.copy(name = name)
+    override suspend fun after(item: SeriesEntity, limit: Int): List<SeriesEntity> {
+        val group = item.categoryId ?: return emptyList()
+        return dao.groupAfter(group, item.sortOrder, item.name, limit) + dao.groupStart(group, limit)
+    }
 }

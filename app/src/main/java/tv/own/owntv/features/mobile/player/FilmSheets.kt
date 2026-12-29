@@ -29,7 +29,9 @@ import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.mobile.kit.MobileSheet
 import tv.own.owntv.features.mobile.vod.MobileMoviePage
 import tv.own.owntv.features.mobile.vod.MobileSeriesPage
+import tv.own.owntv.features.mobile.vod.OverPlayer
 import tv.own.owntv.features.series.SeriesViewModel
+import tv.own.owntv.features.title.MorePlace
 import tv.own.owntv.features.title.rememberWaitingFilm
 import tv.own.owntv.player.episodeLine
 import tv.own.owntv.player.seasonsOf
@@ -126,16 +128,16 @@ internal fun EpisodesSheet(series: SeriesViewModel, onDismiss: () -> Unit) {
 internal fun FilmPage(playback: MobilePlayback, onDismiss: () -> Unit) {
     val movie by playback.models.movies.playingMovie.collectAsStateWithLifecycle()
     val show by playback.models.series.playingSeries.collectAsStateWithLifecycle()
-    val goOn = rememberWaitingFilm(playback.engine())
+    val waiting = rememberWaitingFilm(playback.engine())
     val film = movie.takeIf { playback.source == MainSection.MOVIES }
     val series = show.takeIf { playback.source == MainSection.SERIES }
-    val close = {
-        onDismiss()
-        goOn()
-    }
+    val leave = { waiting.leave(onDismiss) }
+    val goOn = { waiting.goOn(onDismiss) }
     when {
-        film != null -> MobileMoviePage(film, playback, close, watching = true)
-        series != null -> MobileSeriesPage(series, playback, close, onAnother = onDismiss)
+        film != null -> MobileMoviePage(film, playback, leave, remember(film.id) { MorePlace() }, onGoOn = goOn)
+        series != null -> MobileSeriesPage(
+            series, playback, leave, remember(series.id) { MorePlace() }, OverPlayer(goOn, onAnother = onDismiss),
+        )
         else -> LaunchedEffect(Unit) { onDismiss() }
     }
 }

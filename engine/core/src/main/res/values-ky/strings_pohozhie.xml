@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_parts">Башка бөлүктөрү</string>
+    <string name="title_like">Окшош</string>
+    <string name="title_actor_none">%1$s: медиатекаңызда башка тасмалар жок</string>
+</resources>

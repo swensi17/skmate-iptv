@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_parts">Otras partes</string>
+    <string name="title_like">Similares</string>
+    <string name="title_actor_none">%1$s: no hay más títulos en tu biblioteca</string>
+</resources>

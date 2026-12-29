@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_parts">മറ്റു ഭാഗങ്ങൾ</string>
+    <string name="title_like">സമാനമായവ</string>
+    <string name="title_actor_none">%1$s: നിങ്ങളുടെ ലൈബ്രറിയിൽ മറ്റൊന്നുമില്ല</string>
+</resources>

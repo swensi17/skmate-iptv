@@ -4,6 +4,7 @@ package tv.own.owntv.features.mobile.vod
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -19,17 +20,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -44,6 +47,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.metadata.CastMember
 import tv.own.owntv.core.metadata.MetadataImages
+import tv.own.owntv.features.mobile.kit.LocalPagePlace
 import tv.own.owntv.features.mobile.kit.MobileButton
 import tv.own.owntv.features.mobile.kit.MobileChip
 import tv.own.owntv.features.mobile.kit.MobileFullPage
@@ -52,10 +56,13 @@ import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileStrip
 import tv.own.owntv.features.mobile.kit.MobileText
 import tv.own.owntv.features.mobile.kit.MobileType
+import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.shell.components.vodRuntime
 import tv.own.owntv.features.title.BackdropBehind
+import tv.own.owntv.features.title.CAST
 import tv.own.owntv.features.title.FilmTrailer
+import tv.own.owntv.features.title.MoreUi
 import tv.own.owntv.features.title.PersonPhoto
 import tv.own.owntv.features.title.Shade
 import tv.own.owntv.features.title.TitleActions
@@ -91,10 +98,12 @@ private fun shapeFor(width: Dp, height: Dp, picture: Boolean): PageShape {
 /** The trailer behind the page [ui], null when TMDB is off. Not over a film in the player: that one has the decoder. */
 @Composable
 internal fun phoneTrailer(ui: TitleUi?, meta: MetadataCacheEntity?, watching: Boolean): FilmTrailer? =
-    rememberFilmTrailer(meta?.trailerKey?.takeIf { !watching && ui?.backdrop != null }, touch = true)
+    rememberFilmTrailer(
+        meta?.trailerKey?.takeIf { !watching && LocalPagePlace.current.top && ui?.backdrop != null }, touch = true,
+    )
 
 /**
- * The page of a film or a show: its picture, what it is and what can be done with it, then whatever [more] adds, then
+ * The page of a film or a show: its picture, what it is and what can be done with it, then whatever [rows] adds, then
  * the rest of what is known. [picture]: whether a picture is there or may still come. [seasons] goes before the genres.
  */
 @Composable
@@ -106,9 +115,10 @@ internal fun VodPage(
     onFavourite: () -> Unit,
     onBack: () -> Unit,
     seasons: String? = null,
-    /** The trailer to run behind the page ([rememberFilmTrailer]); what is played from [more] stops it first. */
+    /** The trailer to run behind the page ([rememberFilmTrailer]); what is played from [rows] stops it first. */
     clip: FilmTrailer? = null,
-    more: LazyListScope.() -> Unit = {},
+    more: MoreUi? = null,
+    rows: LazyListScope.() -> Unit = {},
 ) {
     val shown = actions?.withPlay(clip.before(actions.onPlay))
     MobileFullPage(
@@ -125,13 +135,13 @@ internal fun VodPage(
     ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val shape = shapeFor(maxWidth, maxHeight, picture)
-            val list = rememberLazyListState()
+            val list = remember { more?.place?.list ?: LazyListState() }
             holdTrailer(clip) { list.isScrolled }
             BackdropBehind(ui.backdrop, LocalStagePalette.current.page, list, shape.picture, if (shape.wide) Shade.Wide else Shade.Tall, clip)
             MobileList(Modifier.fillMaxSize(), list, PaddingValues(bottom = 24.dp)) {
                 item(key = "head") { if (shape.wide) WideHead(ui, shown, seasons, shape) else TallHead(ui, shown, seasons, shape) }
-                more()
-                details(ui, factsAbove = shape.tablet)
+                rows()
+                details(ui, factsAbove = shape.tablet, more)
             }
         }
     }
@@ -220,7 +230,7 @@ private fun PlayButtons(actions: TitleActions, modifier: Modifier, whole: Boolea
 }
 
 /** [factsAbove]: the dates and the money stand beside the poster already. */
-private fun LazyListScope.details(ui: TitleUi, factsAbove: Boolean) {
+private fun LazyListScope.details(ui: TitleUi, factsAbove: Boolean, more: MoreUi?) {
     val facts = if (factsAbove) emptyList() else ui.facts
     val said = !ui.plot.isNullOrBlank() || facts.isNotEmpty() || ui.lists.isNotEmpty()
     if (said) item(key = "about") {
@@ -232,7 +242,8 @@ private fun LazyListScope.details(ui: TitleUi, factsAbove: Boolean) {
         }
     }
     // A row of its own: the photos are asked for when it comes on screen.
-    if (ui.cast.isNotEmpty()) item(key = "cast") { Cast(ui.cast) }
+    if (ui.cast.isNotEmpty()) item(key = CAST) { Cast(ui.cast, more?.takeIf { it.hasActors }) }
+    if (more != null) phoneStrips(more)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -273,14 +284,16 @@ private fun Lists(lists: List<Pair<Int, List<String>>>) {
 }
 
 @Composable
-private fun Cast(cast: List<CastMember>) {
+private fun Cast(cast: List<CastMember>, more: MoreUi?) {
     Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.content_media_cast), Modifier.padding(horizontal = Edge), style = MobileType.Heading, color = StageColors.Text)
         MobileStrip(contentPadding = PaddingValues(horizontal = Edge), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             itemsIndexed(cast, key = { i, _ -> i }) { _, member ->
-                Column(Modifier.width(84.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val isOn = more?.place?.who == member
+                val press = if (more == null) Modifier else Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = felt { more.place.press(member) })
+                Column(press.width(84.dp).padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     PersonPhoto(member.name, MetadataImages.profile(member.profilePath), 72.dp, MobileType.Heading)
-                    Text(member.name, style = MobileType.Line, color = StageColors.Body, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(member.name, style = MobileType.Line, color = if (isOn) mobileAccent else StageColors.Body, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

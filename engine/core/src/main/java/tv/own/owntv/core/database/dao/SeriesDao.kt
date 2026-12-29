@@ -231,6 +231,16 @@ interface SeriesDao {
     )
     suspend fun pickSources(sourceIds: List<Long>, after: Long, limit: Int): List<PickSource>
 
+    /** The titles of a group after this one, in the playlist's order. */
+    @Query(
+        "SELECT * FROM series WHERE categoryId = :categoryId AND " +
+            "(sortOrder > :place OR (sortOrder = :place AND name > :name)) ORDER BY sortOrder, name LIMIT :limit",
+    )
+    suspend fun groupAfter(categoryId: Long, place: Int, name: String, limit: Int): List<SeriesEntity>
+
+    @Query("SELECT * FROM series WHERE categoryId = :categoryId ORDER BY sortOrder, name LIMIT :limit")
+    suspend fun groupStart(categoryId: Long, limit: Int): List<SeriesEntity>
+
     @Query("SELECT COUNT(*) FROM series WHERE sourceId IN (:sourceIds)")
     fun countAll(sourceIds: List<Long>): Flow<Int>
 

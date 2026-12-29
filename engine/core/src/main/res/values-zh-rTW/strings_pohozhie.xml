@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_parts">系列其他作品</string>
+    <string name="title_like">相似影片</string>
+    <string name="title_actor_none">%1$s：您的媒體庫中沒有其他作品</string>
+</resources>

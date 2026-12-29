@@ -6,11 +6,17 @@ import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.features.title.MorePlace
 
 /** A page opened over the sections. */
 internal sealed interface MobileRoute {
-    data class Movie(val movie: MovieEntity) : MobileRoute
-    data class Series(val show: SeriesEntity) : MobileRoute
+    data class Movie(val movie: MovieEntity) : MobileRoute {
+        /** How far the page was read, for the way back from one opened over it. */
+        val place = MorePlace()
+    }
+    data class Series(val show: SeriesEntity) : MobileRoute {
+        val place = MorePlace()
+    }
     data object Playlists : MobileRoute
     data object AddPlaylist : MobileRoute
     data class EditPlaylist(val source: SourceEntity) : MobileRoute

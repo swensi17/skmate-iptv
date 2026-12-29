@@ -1022,11 +1022,11 @@ fun MoviesScreen(
     }
 
     page?.let { m ->
-        MoviePage(
+        moviePages(
             m, vm,
-            onPlay = { at ->
-                vm.play(m, at)
-                vm.playedFromPage = m.takeIf { !externalPlayerOn }
+            onPlay = { film, at ->
+                vm.play(film, at)
+                vm.playedFromPage = film.takeIf { !externalPlayerOn }
                 goFullscreen()
             },
             onExit = { page = null },

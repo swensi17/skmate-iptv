@@ -244,15 +244,10 @@ fun SeriesScreen(
     var returnToIndex by remember { mutableIntStateOf(-1) }
     if (openedSeries != null) {
         tv.own.owntv.ui.stage.tallEnough(modifier.fillMaxSize(), needed = 860.mpx) {
-            EpisodeView(
-                series = openedSeries,
-                vm = vm,
-                onFullscreen = onFullscreen,
-                onChildFocused = onChildFocused,
-                restoreFocus = restoreFocus,
-                onRestored = onRestored,
-                modifier = Modifier,
-            )
+            // One show may be opened from the page of another: it begins anew.
+            androidx.compose.runtime.key(openedSeries.id) {
+                EpisodeView(openedSeries, vm, onFullscreen, onChildFocused, restoreFocus, onRestored, Modifier)
+            }
         }
     } else {
         // Not in a show → nothing episode-specific to restore; clear the flag so it doesn't linger.
@@ -1423,7 +1418,9 @@ private fun EpisodeView(
     var seriesMenuOpen by remember { mutableStateOf(false) }
     var seriesFlowOpen by remember { mutableStateOf(false) }
     var trailerVideoKey by remember { mutableStateOf<String?>(null) }
-    var showSeriesDetails by remember { mutableStateOf(false) }
+    val pageLeft = remember { vm.pageLeft(series) }
+    val detailsPlace = remember { pageLeft ?: tv.own.owntv.features.title.MorePlace() }
+    var showSeriesDetails by remember { mutableStateOf(pageLeft != null) }
     var setTmdbName by remember { mutableStateOf(false) }
     // Options target's id + its tile's FocusRequester: refocus the episode when the menu (or a window it
     // opened) closes — otherwise focus dies with the menu and falls to the rail.
@@ -1994,7 +1991,8 @@ private fun EpisodeView(
         runCatching { detailsFrom.requestFocus() }
     }
     if (showSeriesDetails) {
-        TitleDetailsPage(about, onExit = { showSeriesDetails = false })
+        val more = moreOfShow(vm, series, seriesMeta?.tmdbId, metadataMode.enrich, detailsPlace)
+        TitleDetailsPage(about, more, onExit = { showSeriesDetails = false })
     }
     if (setTmdbName) {
         var prefill by remember(series.id) { mutableStateOf<SeriesViewModel.TmdbNamePrefill?>(null) }

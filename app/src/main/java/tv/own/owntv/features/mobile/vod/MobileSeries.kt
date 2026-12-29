@@ -39,12 +39,15 @@ import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.core.content.EpisodeOrder
 import tv.own.owntv.core.database.entity.EpisodeEntity
+import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.database.entity.PlaybackProgressEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.core.picks.PageOf
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.mobile.MobilePlayback
+import tv.own.owntv.features.mobile.kit.LocalPagePlace
 import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.kit.MobileButton
 import tv.own.owntv.features.mobile.kit.MobileChipStrip
@@ -58,6 +61,7 @@ import tv.own.owntv.features.mobile.live.MobileProgress
 import tv.own.owntv.features.mobile.live.shownCategories
 import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.series.seriesTitleInfo
+import tv.own.owntv.features.title.MorePlace
 import tv.own.owntv.features.title.TitleActions
 import tv.own.owntv.features.title.comeBackMs
 import tv.own.owntv.features.title.goOnLabel
@@ -94,20 +98,16 @@ internal fun MobileSeries(playback: MobilePlayback, wide: Boolean, onManage: () 
     )
 }
 
-/** [onAnother]: open over an episode in the player; the button goes back to it, another episode leaves the page first. */
+/** A page open over an episode in the player: the button lets it go on, another episode leaves the page first. */
+internal class OverPlayer(val onGoOn: () -> Unit, val onAnother: () -> Unit)
+
 @Composable
-internal fun MobileSeriesPage(show: SeriesEntity, playback: MobilePlayback, onBack: () -> Unit, onAnother: (() -> Unit)? = null) {
+internal fun MobileSeriesPage(show: SeriesEntity, playback: MobilePlayback, onBack: () -> Unit, place: MorePlace, over: OverPlayer? = null) {
     val vm = playback.models.series
-    DisposableEffect(show.id) {
-        vm.onSeriesFocused(show)
-        if (onAnother == null) vm.openSeries(show) else vm.openPlaying(show)
-        onDispose { }
-    }
-    val found by vm.selectedSeriesMeta.collectAsStateWithLifecycle()
-    val meta = found?.takeIf { it.seriesId == show.id }?.cache
+    val meta = openShow(vm, show, fromPlayer = over != null)
     val favourites by vm.favoriteIds.collectAsStateWithLifecycle()
-    val episodes by vm.episodes.collectAsStateWithLifecycle()
-    val state = episodeListState(vm)
+    val state = episodeListState(vm, show.id)
+    val episodes = state.episodes
     val scope = rememberCoroutineScope()
     val mode by vm.metadataMode.collectAsStateWithLifecycle()
     val cached by vm.cachedPosters.collectAsStateWithLifecycle()
@@ -120,28 +120,29 @@ internal fun MobileSeriesPage(show: SeriesEntity, playback: MobilePlayback, onBa
     val favourite = show.id in favourites
     var whole by rememberSaveable(show.id) { mutableStateOf(false) }
     val playing by vm.playingEpisode.collectAsStateWithLifecycle()
-    val current = playing?.takeIf { onAnother != null }
+    val current = playing?.takeIf { over != null }
     val next = current ?: remember(episodes, state.nextUp) { toPlay(episodes, state.nextUp) }
     // Specials are not counted as a season.
     val seasons = remember(episodes) { episodes.map { it.seasonNumber }.distinct().count { it > 0 } }
-    val clip = phoneTrailer(ui.takeIf { mode.enrich }, meta, onAnother != null)
+    val clip = phoneTrailer(ui.takeIf { mode.enrich }, meta, over != null)
     VodPage(
         ui, picture = ui.backdrop != null || mode.enrich,
         actions = next?.let {
             val resume by vm.resumeMode.collectAsStateWithLifecycle()
             val left = comeBackMs(state.progress[it.id]?.positionMs, current != null || it.id in state.done, resume)
             TitleActions(
-                left, onPlay = { at -> if (current != null) onBack() else playback.episode(it, at) },
+                left, onPlay = { at -> if (over != null) over.onGoOn() else playback.episode(it, at) },
                 favourite = favourite, onFavourite = { vm.toggleFavorite(show) }, goOn = current?.let { goOnLabel(vm) },
             )
         },
         favourite = favourite, onFavourite = { vm.toggleFavorite(show) }, onBack = onBack,
         seasons = if (seasons > 0) pluralStringResource(R.plurals.home_trending_seasons, seasons, seasons) else null,
         clip = clip,
-        more = {
+        more = phoneMore(PageOf(null, show, meta?.tmdbId), mode.enrich, place),
+        rows = {
             episodeRows(state, vm, whole, onAll = { whole = true }) { ep ->
                 clip?.stop()
-                if (ep.id == current?.id) onBack() else scope.launch { playPicked(ep, playback, onAnother) }
+                if (over != null && ep.id == current?.id) over.onGoOn() else scope.launch { playPicked(ep, playback, over?.onAnother) }
             }
         },
     )
@@ -180,7 +181,7 @@ private data class EpisodeListState(
 )
 
 @Composable
-private fun episodeListState(vm: SeriesViewModel): EpisodeListState {
+private fun episodeListState(vm: SeriesViewModel, show: Long? = null): EpisodeListState {
     val episodes by vm.episodes.collectAsStateWithLifecycle()
     val season by vm.selectedSeason.collectAsStateWithLifecycle()
     val progress by vm.episodeProgress.collectAsStateWithLifecycle()
@@ -188,7 +189,10 @@ private fun episodeListState(vm: SeriesViewModel): EpisodeListState {
     val nextUp by vm.nextUpEpisodeId.collectAsStateWithLifecycle()
     val loading by vm.episodesLoading.collectAsStateWithLifecycle()
     val failure by vm.episodesFailure.collectAsStateWithLifecycle()
-    return EpisodeListState(episodes, season, progress, done, nextUp, loading, failure)
+    val opened by vm.openedSeries.collectAsStateWithLifecycle()
+    // Under the page of another show the view model holds that one's episodes.
+    val isOther = show != null && opened?.id != show
+    return EpisodeListState(if (isOther) emptyList() else episodes, season, progress, done, nextUp, loading || isOther, failure)
 }
 
 /** The episodes of the season on screen; of a long one, unless [whole], those around the next to watch: the page goes on under them. */

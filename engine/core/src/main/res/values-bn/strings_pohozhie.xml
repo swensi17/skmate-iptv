@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_parts">অন্যান্য পর্ব</string>
+    <string name="title_like">একই রকম</string>
+    <string name="title_actor_none">%1$s: আপনার লাইব্রেরিতে আর কিছু নেই</string>
+</resources>

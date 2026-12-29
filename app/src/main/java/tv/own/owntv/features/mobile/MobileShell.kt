@@ -90,9 +90,11 @@ import tv.own.owntv.features.mobile.vod.MobileMoviePage
 import tv.own.owntv.features.mobile.vod.MobileMovies
 import tv.own.owntv.features.mobile.vod.MobileSeries
 import tv.own.owntv.features.mobile.vod.MobileSeriesPage
+import tv.own.owntv.features.mobile.vod.phoneDoor
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.features.shell.ShellViewModel
+import tv.own.owntv.features.title.LocalTitleDoor
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.TvNotices
 
@@ -137,6 +139,7 @@ internal fun MobileShell(
     CloseOnLeave(playback)
     ShellBack(nav, tabs, tab, open, onExit)
     val hasChannels by live.hasLiveSources.collectAsStateWithLifecycle()
+    CompositionLocalProvider(LocalTitleDoor provides phoneDoor(playback, nav)) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val dock = if (DockPrefs.on && hasChannels) dockFor(maxWidth.value, maxHeight.value) else Dock.NONE
         val inSight = tab.section == MainSection.LIVE_TV && nav.top == null
@@ -167,6 +170,7 @@ internal fun MobileShell(
         MobileNotices(Modifier.align(Alignment.TopCenter))
         MobileFailures(Modifier.align(Alignment.Center).windowInsetsPadding(WindowInsets.safeDrawing))
         StartupUpdate(shell, quiet = stand != Stand.OPEN && nav.top == null)
+    }
     }
 }
 
@@ -344,8 +348,8 @@ private fun TabPage(content: @Composable () -> Unit) =
 private fun Page(route: MobileRoute, playback: MobilePlayback, nav: MobileNav, visible: Set<MainSection>) {
     val settings: SettingsViewModel = koinViewModel()
     when (route) {
-        is MobileRoute.Movie -> MobileMoviePage(route.movie, playback, nav::back)
-        is MobileRoute.Series -> MobileSeriesPage(route.show, playback, nav::back)
+        is MobileRoute.Movie -> MobileMoviePage(route.movie, playback, nav::back, route.place)
+        is MobileRoute.Series -> MobileSeriesPage(route.show, playback, nav::back, route.place)
         MobileRoute.Playlists -> MobilePlaylists(settings, nav)
         is MobileRoute.EditPlaylist -> MobileEditPlaylist(route.source, settings, nav::back)
         MobileRoute.AddPlaylist -> {
