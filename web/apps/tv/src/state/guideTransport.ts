@@ -1,3 +1,5 @@
+import { pageUrl } from "@skmate/player";
+
 /** Hosts that refused a direct request (no CORS): from then on they go straight through the proxy. */
 const needsProxy = new Set<string>();
 
@@ -46,14 +48,14 @@ export function guideOpener(proxy: string, follow = true): (url: string, init?: 
     if (via && (first || needsProxy.has(host))) return fetch(via + encodeURIComponent(url), init);
     const known = follow ? resolved.get(url) : null;
     try {
-      return await fetch(known ?? url, init);
+      return await fetch(pageUrl(known ?? url), init);
     } catch (e) {
       if (init?.signal?.aborted) throw e;
       // An address that is only a signpost (a redirect without CORS headers): ask our server where it ends, read it there.
       if (follow && !known) {
         const end = await resolveEnd(url);
         if (end && !init?.signal?.aborted) {
-          try { return await fetch(end, init); } catch { /* the proxy, if there is one, then the first failure */ }
+          try { return await fetch(pageUrl(end), init); } catch { /* the proxy, if there is one, then the first failure */ }
         }
       }
       if (!via) throw e;
