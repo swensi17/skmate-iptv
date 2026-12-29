@@ -117,7 +117,7 @@ internal fun VodPage(
     picture: Boolean,
     actions: TitleActions?,
     favourite: Boolean,
-    onFavourite: () -> Unit,
+    onFavourite: (() -> Unit)?,
     onBack: () -> Unit,
     seasons: String? = null,
     /** The trailer to run behind the page ([rememberFilmTrailer]); what is played from [rows] stops it first. */
@@ -133,7 +133,7 @@ internal fun VodPage(
         actions = {
             // What comes later stands first: the ones at the edge keep their places.
             clipKey?.let { key -> trailerButton(key, ui, clip) }
-            favouriteButton(favourite, onFavourite)
+            onFavourite?.let { favouriteButton(favourite, it) }
             actions?.watched?.let {
                 MobileIconButton(OwnTVIcon.CHECK, watchedLabel(it), actions.onWatched, tint = if (it) mobileAccent else StageColors.Muted)
             }

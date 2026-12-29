@@ -1,0 +1,195 @@
+@file:Suppress("FunctionNaming", "LongParameterList", "MaxLineLength")
+
+package tv.own.owntv.features.mobile.kino
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.tv.material3.Text
+import tv.own.owntv.R
+import tv.own.owntv.core.kino.KinoFilms
+import tv.own.owntv.core.kino.KinoGoing
+import tv.own.owntv.core.kino.KinoItem
+import tv.own.owntv.core.kino.KinoLook
+import tv.own.owntv.core.kino.KinoPick
+import tv.own.owntv.core.kino.KinoRow
+import tv.own.owntv.core.kino.KinoTile
+import tv.own.owntv.core.kino.KinoTiles
+import tv.own.owntv.features.kino.KinoPlace
+import tv.own.owntv.features.kino.KinoPlaceNumber
+import tv.own.owntv.features.kino.KinoShade
+import tv.own.owntv.features.kino.KinoViewModel
+import tv.own.owntv.features.kino.kinoFanArt
+import tv.own.owntv.features.kino.kinoStillArt
+import tv.own.owntv.features.kino.kinoStudioArt
+import tv.own.owntv.features.kino.said
+import tv.own.owntv.features.kino.title
+import tv.own.owntv.features.mobile.kit.MobileList
+import tv.own.owntv.features.mobile.kit.MobileStrip
+import tv.own.owntv.features.mobile.kit.MobileType
+import tv.own.owntv.features.mobile.kit.felt
+import tv.own.owntv.features.mobile.live.MobileProgress
+import tv.own.owntv.features.mobile.vod.MobilePoster
+import tv.own.owntv.features.mobile.vod.PosterArt
+import tv.own.owntv.features.mobile.vod.PosterCard
+import tv.own.owntv.features.mobile.vod.posterLine
+import tv.own.owntv.ui.theme.StageColors
+
+private const val GOING = "going"
+
+/** The rows of the hall on a phone, what is being watched over them. */
+@Composable
+internal fun PhoneRows(vm: KinoViewModel, rows: List<KinoRow>, onFilm: (KinoItem) -> Unit, onGoing: (KinoGoing) -> Unit) {
+    val going by vm.going.collectAsStateWithLifecycle()
+    val place = vm.place
+    // The row of what is being watched comes in over the first one, out of sight.
+    LaunchedEffect(going.isNotEmpty()) {
+        if (going.isNotEmpty() && place.list.firstVisibleItemIndex <= 1) place.list.scrollToItem(0)
+    }
+    val onTile = { tile: KinoTile -> vm.choose(if (tile.isStudio) KinoPick(studio = tile.id) else KinoPick(set = tile.id)) }
+    MobileList(Modifier.fillMaxSize(), place.list, PaddingValues(top = 4.dp, bottom = 24.dp)) {
+        if (going.isNotEmpty()) {
+            item(key = GOING, contentType = KinoLook.WIDE) {
+                Strip(GOING, stringResource(R.string.search_continue), place) {
+                    items(going, key = { it.item.key }) { WideCard(it.item, it.share) { onGoing(it) } }
+                }
+            }
+        }
+        items(rows, key = { it.id.name }, contentType = { it.look }) { row ->
+            Strip(row.id.name, stringResource(row.id.title), place) {
+                when (row) {
+                    is KinoFilms -> items(row.items, key = { it.key }) { film ->
+                        FilmCard(film, row.look, row.items.indexOf(film) + 1) { onFilm(film) }
+                    }
+                    is KinoTiles -> items(row.tiles, key = { it.id }) { TileCard(it, row.look) { onTile(it) } }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Strip(id: String, name: String, place: KinoPlace, cards: LazyListScope.() -> Unit) = Column(Modifier.padding(top = 16.dp)) {
+    Text(
+        name, Modifier.padding(horizontal = Edge), style = MobileType.Heading, color = StageColors.Text, maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+    MobileStrip(
+        state = place.strip(id), contentPadding = PaddingValues(start = Edge, end = Edge, top = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Gap), content = cards,
+    )
+}
+
+@Composable
+internal fun PhonePoster(film: KinoItem, modifier: Modifier, onClick: () -> Unit) = MobilePoster(
+    PosterCard(film.name, film.poster, posterLine(film.year.takeIf { it > 0 }, film.mark)), onClick, modifier,
+)
+
+@Composable
+private fun FilmCard(film: KinoItem, look: KinoLook, number: Int, onClick: () -> Unit) = when (look) {
+    KinoLook.TOP -> Box(Modifier.width(NumberWide + PosterWide)) {
+        KinoPlaceNumber(number, NumberWide, NumberTall, Modifier.height(PosterWide * TALL))
+        PhonePoster(film, Modifier.padding(start = NumberWide).width(PosterWide), onClick)
+    }
+    KinoLook.BIG -> Picture(BigWide, BigTall, onClick) {
+        kinoStillArt(film.still() ?: film.poster) {
+            Words(film.name, posterLine(film.year.takeIf { it > 0 }, film.mark))
+        }
+    }
+    KinoLook.WIDE -> WideCard(film, onClick = onClick)
+    else -> PhonePoster(film, Modifier.width(PosterWide), onClick)
+}
+
+@Composable
+private fun WideCard(film: KinoItem, progress: Float? = null, onClick: () -> Unit) =
+    Column(Modifier.width(Wide).clip(Round).clickable(onClick = felt(action = onClick))) {
+        Box(Modifier.size(Wide, WideTall)) {
+            PosterArt(film.still() ?: film.poster, Modifier.fillMaxSize())
+            progress?.let { MobileProgress(it, Modifier.align(Alignment.BottomCenter).padding(8.dp)) }
+        }
+        Text(
+            film.name, Modifier.padding(top = 6.dp, start = 2.dp, end = 2.dp), style = MobileType.Line, color = StageColors.Text,
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+        posterLine(film.year.takeIf { it > 0 }, film.mark)?.let { Quiet(it, Modifier.padding(2.dp)) }
+    }
+
+@Composable
+private fun TileCard(tile: KinoTile, look: KinoLook, onClick: () -> Unit) = when (look) {
+    KinoLook.STUDIO -> Box(Modifier.size(StudioWide, StudioTall).clickable(onClick = felt(action = onClick))) {
+        kinoStudioArt(tile, StudioWide, Corner) { Name(tile.name, Modifier.padding(horizontal = 8.dp)) }
+    }
+    // The front poster stands out over its card: nothing cuts it.
+    KinoLook.FAN -> Column(Modifier.width(FanWide).clickable(onClick = felt(action = onClick)).padding(top = 8.dp)) {
+        Box(Modifier.size(FanWide, FanTall)) { kinoFanArt(tile.fan, FanWide, Corner) }
+        Text(
+            tile.name, Modifier.padding(top = 8.dp), style = MobileType.Line, color = StageColors.Text, maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Quiet(tile.said(), Modifier.padding(top = 2.dp))
+    }
+    else -> Picture(TileWide, TileTall, onClick) { kinoStillArt(tile.pic) { Words(tile.name) } }
+}
+
+@Composable
+private fun Picture(width: Dp, height: Dp, onClick: () -> Unit, content: @Composable BoxScope.() -> Unit) =
+    Box(Modifier.size(width, height).clip(Round).clickable(onClick = felt(action = onClick)), content = content)
+
+@Composable
+private fun BoxScope.Words(name: String, line: String? = null) = Column(
+    Modifier.align(Alignment.BottomStart).fillMaxWidth().background(KinoShade)
+        .padding(start = 12.dp, end = 12.dp, top = 32.dp, bottom = 10.dp),
+) {
+    Name(name)
+    if (line != null) Text(line, style = MobileType.Label, color = Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+}
+
+@Composable
+private fun Name(text: String, modifier: Modifier = Modifier) =
+    Text(text, modifier, style = MobileType.Button, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+
+@Composable
+private fun Quiet(text: String, modifier: Modifier) =
+    Text(text, modifier, style = MobileType.Label, color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+
+private val Corner = 12.dp
+private val Round = RoundedCornerShape(Corner)
+private val PosterWide = 110.dp
+private const val TALL = 1.5f
+private val NumberWide = 48.dp
+private val NumberTall = 100.dp
+private val BigWide = 320.dp
+private val BigTall = 180.dp
+private val Wide = 240.dp
+private val WideTall = 135.dp
+private val StudioWide = 136.dp
+private val StudioTall = 76.dp
+private val TileWide = 200.dp
+private val TileTall = 113.dp
+private val FanWide = 200.dp
+private val FanTall = 134.dp

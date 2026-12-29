@@ -31,7 +31,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.model.MediaType
-import tv.own.owntv.core.repository.switchedOnSources
+import tv.own.owntv.core.repository.switchedOnPlaylists
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.stage.StageSheetItem
@@ -155,7 +155,7 @@ internal fun rememberPlaylistHeads(
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 private fun profileSources(settings: SettingsRepository, sourceDao: SourceDao): Flow<List<SourceEntity>> =
     settings.activeProfileId.flatMapLatest {
-        if (it < 0) flowOf(emptyList()) else switchedOnSources(settings, sourceDao, it)
+        if (it < 0) flowOf(emptyList()) else switchedOnPlaylists(settings, sourceDao, it)
     }
 
 private fun SourceEntity.has(section: MediaType): Boolean = when (section) {

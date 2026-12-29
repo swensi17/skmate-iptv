@@ -722,7 +722,7 @@ class MovieViewModel(
                 httpHeaders = SourceOverrides.headersWithReferer(movie.httpHeaders, source),
                 startPositionMs = savedPositionMs(movie),
             )
-            if (pid != null) {
+            if (pid != null && movie.id > 0) {
                 runCatching {
                     historyDao.record(WatchHistoryEntity(profileId = pid, mediaType = MediaType.MOVIE, itemId = movie.id))
                 }.onFailure { t -> Log.w(TAG, "external play history record failed movieId=${movie.id} profile=$pid", t) }
@@ -754,7 +754,7 @@ class MovieViewModel(
                     httpHeaders = SourceOverrides.headersWithReferer(movie.httpHeaders, source),
                     startPositionMs = startPositionMs, // the screen's Resume / Start over answer
                 )
-                if (pid != null) {
+                if (pid != null && movie.id > 0) {
                     runCatching {
                         historyDao.record(WatchHistoryEntity(profileId = pid, mediaType = MediaType.MOVIE, itemId = movie.id))
                     }.onFailure { t -> Log.w(TAG, "external play history record failed movieId=${movie.id} profile=$pid", t) }
@@ -816,6 +816,8 @@ class MovieViewModel(
             // resolved from the metadata cache when available for a stronger match.
             if (pid != null) {
                 subtitleController.setMovie(pid, movie, null)
+                // A film of the hall has no row here: only the place in it is kept.
+                if (movie.id < 0) return@launch
                 runCatching {
                     historyDao.record(WatchHistoryEntity(profileId = pid, mediaType = MediaType.MOVIE, itemId = movie.id))
                 }.onFailure { t ->

@@ -104,7 +104,7 @@ internal fun rememberMovieActions(
     return TitleActions(
         resumeMs = comeBackMs(saved?.positionMs, goOn != null || watched, resume),
         onPlay = onPlay,
-        favourite = movie.id in favourites, onFavourite = { vm.toggleFavorite(movie) },
+        favourite = movie.id in favourites, onFavourite = { vm.toggleFavorite(movie) }.takeIf { movie.id > 0 },
         watched = watched.takeIf { goOn == null },
         onWatched = { if (watched) vm.markMovieUnwatched(movie) else vm.markMovieWatched(movie) },
         goOn = goOn,

@@ -24,6 +24,7 @@ internal enum class MobileTab(val section: MainSection, @param:StringRes val lab
     SERIES(MainSection.SERIES, R.string.common_nav_series, OwnTVIcon.SERIES),
     RECORDINGS(MainSection.RECORDINGS, R.string.recording_title, OwnTVIcon.REC),
     SEARCH(MainSection.SEARCH, R.string.common_nav_search, OwnTVIcon.SEARCH),
+    KINO(MainSection.KINO, R.string.kino_nav, OwnTVIcon.KINO),
     HISTORY(MainSection.LIVE_TV, R.string.content_category_history, OwnTVIcon.HISTORY),
     SETTINGS(MainSection.SETTINGS, R.string.common_nav_settings, OwnTVIcon.SETTINGS),
     ;
@@ -47,13 +48,17 @@ internal object BarRules {
     private val Usual = listOf(MobileTab.CHANNELS, MobileTab.FAVOURITES, MobileTab.RECORDINGS, MobileTab.SEARCH, MobileTab.SETTINGS)
     private val UsualWithFilms = listOf(MobileTab.CHANNELS, MobileTab.MOVIES, MobileTab.SERIES, MobileTab.FAVOURITES, MobileTab.SETTINGS)
 
+    /** The hall takes the place of what is a touch away without a button: the recordings, the favourites. */
+    private val UsualWithKino = listOf(MobileTab.CHANNELS, MobileTab.KINO, MobileTab.FAVOURITES, MobileTab.SEARCH, MobileTab.SETTINGS)
+    private val UsualWithAll = listOf(MobileTab.CHANNELS, MobileTab.MOVIES, MobileTab.SERIES, MobileTab.KINO, MobileTab.SETTINGS)
+
     /** With nothing to show yet the channels stay: their page is the one that offers to add a playlist. */
     fun possible(visible: Set<MainSection>): List<MobileTab> {
         val none = visible.none { it == MainSection.LIVE_TV || it == MainSection.MOVIES || it == MainSection.SERIES }
         return MobileTab.entries.filter {
             when (it.section) {
                 MainSection.LIVE_TV -> none || it.section in visible
-                MainSection.MOVIES, MainSection.SERIES -> it.section in visible
+                MainSection.MOVIES, MainSection.SERIES, MainSection.KINO -> it.section in visible
                 else -> true
             }
         }
@@ -62,7 +67,11 @@ internal object BarRules {
     /** The bar for what the profile shows: the viewer's [chosen] one, or the usual. Settings are always there. */
     fun shown(visible: Set<MainSection>, chosen: List<MobileTab>?): List<MobileTab> {
         val possible = possible(visible)
-        val wanted = chosen ?: if (possible.any { it in Films }) UsualWithFilms else Usual
+        val hasFilms = possible.any { it in Films }
+        val wanted = chosen ?: when {
+            MobileTab.KINO in possible -> if (hasFilms) UsualWithAll else UsualWithKino
+            else -> if (hasFilms) UsualWithFilms else Usual
+        }
         val list = wanted.filter { it in possible }
         val full = if (MobileTab.SETTINGS in list) list else list + MobileTab.SETTINGS
         return if (full.size > 1) full else listOf(possible.first()) + full

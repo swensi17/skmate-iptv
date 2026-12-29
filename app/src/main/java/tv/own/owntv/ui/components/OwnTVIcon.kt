@@ -50,6 +50,9 @@ enum class OwnTVIcon {
     // The Sports Hub's trophy (rail, Settings → Sports).
     SPORTS,
 
+    /** A screen over rows of seats: the film hall. */
+    KINO,
+
     // "How to use": a question in a circle, so the guide is not one more ⓘ among the settings.
     HELP,
 

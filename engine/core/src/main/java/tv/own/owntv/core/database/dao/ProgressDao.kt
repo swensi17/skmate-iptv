@@ -175,7 +175,7 @@ interface ProgressDao {
     @Query(
         "DELETE FROM playback_progress WHERE " +
             "(mediaType = 'LIVE'   AND itemId NOT IN (SELECT id FROM channels)) OR " +
-            "(mediaType = 'MOVIE'  AND itemId NOT IN (SELECT id FROM movies))   OR " +
+            "(mediaType = 'MOVIE'  AND itemId > 0 AND itemId NOT IN (SELECT id FROM movies)) OR " +
             "(mediaType = 'SERIES' AND itemId NOT IN (SELECT id FROM series))",
     )
     suspend fun purgeOrphans()

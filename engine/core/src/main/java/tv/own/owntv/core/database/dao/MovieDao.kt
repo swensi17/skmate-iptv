@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.Flow
 import tv.own.owntv.core.catalog.withProviderCatalogMetadata
 import tv.own.owntv.core.database.entity.ContentHashProjection
 import tv.own.owntv.core.database.entity.MovieEntity
+import tv.own.owntv.core.kino.OwnTitle
 import tv.own.owntv.core.picks.PickSource
 
 /** One category's current item count for a source (re-sync delta check). */
@@ -231,6 +232,13 @@ interface MovieDao {
             "WHERE id > :after AND +sourceId IN (:sourceIds) ORDER BY id LIMIT :limit",
     )
     suspend fun pickSources(sourceIds: List<Long>, after: Long, limit: Int): List<PickSource>
+
+    /** What the film hall shows of a library, in pieces as [pickSources]. */
+    @Query(
+        "SELECT id, sourceId, categoryId, name, year, parsedYear, rating, posterUrl FROM movies " +
+            "WHERE id > :after AND +sourceId IN (:sourceIds) ORDER BY id LIMIT :limit",
+    )
+    suspend fun ownTitles(sourceIds: List<Long>, after: Long, limit: Int): List<OwnTitle>
 
     /** The titles of a group after this one, in the playlist's order. */
     @Query(

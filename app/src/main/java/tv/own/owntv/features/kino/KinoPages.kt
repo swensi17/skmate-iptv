@@ -1,0 +1,212 @@
+@file:Suppress("FunctionNaming", "LongParameterList", "MaxLineLength")
+
+package tv.own.owntv.features.kino
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.tv.material3.Text
+import org.koin.compose.koinInject
+import tv.own.owntv.R
+import tv.own.owntv.core.database.entity.MetadataCacheEntity
+import tv.own.owntv.core.database.entity.MovieEntity
+import tv.own.owntv.core.database.entity.PlaybackProgressEntity
+import tv.own.owntv.core.database.entity.SeriesEntity
+import tv.own.owntv.core.kino.KinoItem
+import tv.own.owntv.core.kino.asMovie
+import tv.own.owntv.core.kino.clipOf
+import tv.own.owntv.core.kino.isSeen
+import tv.own.owntv.core.kino.nextOf
+import tv.own.owntv.core.kino.playId
+import tv.own.owntv.core.kino.share
+import tv.own.owntv.core.kino.tmdbId
+import tv.own.owntv.core.picks.LibraryTitle
+import tv.own.owntv.core.picks.PageOf
+import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.features.movies.MoviePage
+import tv.own.owntv.features.movies.MovieViewModel
+import tv.own.owntv.features.movies.movieTitleInfo
+import tv.own.owntv.features.shell.components.VodPosterArt
+import tv.own.owntv.features.shell.sideKey
+import tv.own.owntv.features.title.TitleActions
+import tv.own.owntv.features.title.TitlePage
+import tv.own.owntv.features.title.TitleUi
+import tv.own.owntv.features.title.comeBackMs
+import tv.own.owntv.features.title.rememberMore
+import tv.own.owntv.features.title.rememberTitleUi
+import tv.own.owntv.features.title.titleBackdropSize
+import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.ReelFilm
+import tv.own.owntv.ui.components.TrailerPlayerScreen
+import tv.own.owntv.ui.stage.StagePoster
+import tv.own.owntv.ui.theme.StageColors
+import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.theme.stageText
+
+/** The pages opened over the hall on the TV, each under the next: Back shows the one before as it was left. */
+@Composable
+internal fun KinoPages(
+    vm: KinoViewModel,
+    movies: MovieViewModel,
+    onPlay: (MovieEntity, Long) -> Unit,
+    onShow: (SeriesEntity) -> Unit,
+) = vm.pages.forEach { page ->
+    key(page) {
+        val isCovered = page !== vm.pages.last()
+        val exit = { vm.pages.remove(page); Unit }
+        val open = { title: LibraryTitle ->
+            when (title) {
+                is LibraryTitle.Film -> vm.openOwn(title.film)
+                is LibraryTitle.Show -> onShow(title.show)
+            }
+        }
+        val own = page.own
+        if (own != null) {
+            MoviePage(own, movies, { onPlay(own, it) }, exit, place = page.place, isCovered = isCovered, onOpen = open)
+        } else if (page.item != null) {
+            HallPage(page.item, page, vm, movies, isCovered, onPlay, exit, open)
+        }
+    }
+}
+
+/** A film of the hall on the page every film has. */
+@Composable
+private fun HallPage(
+    film: KinoItem,
+    page: KinoPage,
+    vm: KinoViewModel,
+    movies: MovieViewModel,
+    isCovered: Boolean,
+    onPlay: (MovieEntity, Long) -> Unit,
+    onExit: () -> Unit,
+    onOpen: (LibraryTitle) -> Unit,
+) {
+    SideEffect { page.place.isCovered = isCovered }
+    val meta = rememberKinoMeta(film, vm)
+    val mode by movies.metadataMode.collectAsStateWithLifecycle()
+    TitlePage(
+        ui = rememberKinoUi(film, meta, titleBackdropSize),
+        actions = rememberKinoActions(film, vm, onPlay),
+        trailerKey = meta?.trailerKey?.takeIf { mode.enrich && !isCovered },
+        onExit = onExit,
+        more = rememberMore(rememberPageOf(film), mode.enrich, page.place, onOpen),
+        parts = if (film.isParted) {
+            { edge, modifier -> PartsStrip(film, vm, edge, modifier, onPlay) }
+        } else {
+            null
+        },
+    )
+}
+
+@Composable
+internal fun rememberPageOf(film: KinoItem): PageOf = remember(film) { PageOf(film.asMovie(), null, film.tmdbId) }
+
+@Composable
+internal fun rememberKinoMeta(film: KinoItem, vm: KinoViewModel): MetadataCacheEntity? =
+    produceState<MetadataCacheEntity?>(null, film.key) { value = vm.details(film) }.value
+
+/** The catalogue's own words for what TMDB does not say, or is not asked. */
+@Composable
+internal fun rememberKinoUi(film: KinoItem, meta: MetadataCacheEntity?, backdropSize: String): TitleUi {
+    val info = remember(film, meta) {
+        movieTitleInfo(film.asMovie(), meta, tmdbWins = false).let {
+            if (it.genres.isEmpty()) it.copy(genres = film.genres) else it
+        }
+    }
+    val ui = rememberTitleUi(info, film.still(backdropSize), meta, film.isSeries, backdropSize)
+    val countries = film.countries.map { kinoCountry(it) }
+    return if (ui.countries.isEmpty()) ui.copy(countries = countries) else ui
+}
+
+/** Goes on where the film was left, whichever part that is. */
+@Composable
+internal fun rememberKinoActions(film: KinoItem, vm: KinoViewModel, onPlay: (MovieEntity, Long) -> Unit): TitleActions {
+    val places by vm.places.collectAsStateWithLifecycle()
+    val resume by rememberResumeMode()
+    val next = nextOf(film, places)
+    val seen = vm.isSeen(film, places)
+    val left = comeBackMs(next.atMs, seen, resume)
+    return TitleActions(
+        resumeMs = left,
+        onPlay = { at -> vm.start(film, if (left != null && at == 0L) 0 else next.part, at, onPlay) },
+        favourite = false, onFavourite = null,
+        watched = seen,
+        onWatched = { vm.mark(film, !seen) },
+    )
+}
+
+@Composable
+private fun rememberResumeMode() = koinInject<SettingsRepository>().let { settings ->
+    remember(settings) { settings.resumeMode }.collectAsStateWithLifecycle(SettingsRepository.ResumeMode.ASK)
+}
+
+/** Where a part pressed by itself begins: where it was left, or anew once it was seen. */
+internal fun Map<Long, PlaybackProgressEntity>.placeIn(film: KinoItem, part: Int): Long =
+    this[film.playId(part)]?.takeIf { !it.isSeen }?.positionMs ?: 0
+
+@Composable
+private fun PartsStrip(film: KinoItem, vm: KinoViewModel, edge: Dp, modifier: Modifier, onPlay: (MovieEntity, Long) -> Unit) {
+    val places by vm.places.collectAsStateWithLifecycle()
+    Column(modifier, Arrangement.spacedBy(16.mpx)) {
+        Text(
+            stringResource(R.string.kino_parts), Modifier.padding(horizontal = edge), style = stageText(HEADING, BOLD),
+            color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+        LazyRow(contentPadding = PaddingValues(horizontal = edge), horizontalArrangement = Arrangement.spacedBy(PART_GAP.mpx)) {
+            items(film.links.size) { part ->
+                val at = places[film.playId(part)]
+                StagePoster(
+                    stringResource(R.string.kino_part, part + 1), { vm.start(film, part, places.placeIn(film, part), onPlay) },
+                    PART_WIDE.mpx, PART_TALL.mpx, progress = at?.share, watched = at?.isSeen == true,
+                    modifier = Modifier.onPreviewKeyEvent { e ->
+                        e.type == KeyEventType.KeyDown && when (e.sideKey) {
+                            Key.DirectionLeft -> part == 0
+                            Key.DirectionRight -> part == film.links.lastIndex
+                            else -> false
+                        }
+                    },
+                ) { VodPosterArt(film.still() ?: film.poster, OwnTVIcon.MOVIES) }
+            }
+        }
+    }
+}
+
+/** The clip of a film over everything, on the TV and on the phone; the next part follows by itself. */
+@Composable
+internal fun KinoReelScreen(vm: KinoViewModel) {
+    val reel = vm.reel ?: return
+    val name = reel.item.name
+    key(reel) {
+        TrailerPlayerScreen(
+            clipOf(reel.item.links[reel.part]).orEmpty(),
+            title = if (reel.item.isParted) "$name, ${stringResource(R.string.kino_part, reel.part + 1)}" else name,
+            still = reel.item.still("w1280"),
+            film = remember(reel) { ReelFilm(reel.startMs, { at, length -> vm.keep(reel, at, length) }) { vm.over(reel) } },
+            onExit = vm::stop,
+        )
+    }
+}
+
+private const val HEADING = 28
+private const val BOLD = 700
+private const val PART_WIDE = 320
+private const val PART_TALL = 180
+private const val PART_GAP = 26

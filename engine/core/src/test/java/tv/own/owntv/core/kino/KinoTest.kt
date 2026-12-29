@@ -5,6 +5,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tv.own.owntv.core.database.entity.PlaybackProgressEntity
+import tv.own.owntv.core.model.MediaType
 import java.util.Calendar
 import java.util.GregorianCalendar
 
@@ -160,5 +162,35 @@ class KinoTest {
         assertEquals(setOf("pixar", "s-1"), rows[KinoRowId.KIDSETS]?.tiles?.map { it.id }?.toSet())
         assertEquals(List(2) { Triple(4, 4, 3) }, rows[KinoRowId.SHOWS]?.tiles?.map { Triple(it.count, it.shows, it.fan.size) })
         assertNull(rows[KinoRowId.PARTS])
+    }
+
+    private fun place(id: Long, share: Float, at: Long) = PlaybackProgressEntity(
+        profileId = 1, mediaType = MediaType.MOVIE, itemId = id, positionMs = (share * 1000).toLong(), durationMs = 1000,
+        updatedAt = at,
+    )
+
+    @Test
+    fun `a part's number leads back to its film`() {
+        val film = Film(19, links = listOf("yt:a", "yt:b")).item()
+        assertTrue(film.playId(0) < 0)
+        assertEquals("m19" to 1, playedOf(film.playId(1)))
+        assertNull(playedOf(19))
+    }
+
+    @Test
+    fun `a film goes on with the part left, then the next, then anew`() {
+        val film = Film(19, links = listOf("yt:a", "yt:b")).item()
+        fun next(vararg places: PlaybackProgressEntity) = nextOf(film, places.associateBy { it.itemId }).let { it.part to it.atMs }
+        assertEquals(0 to 0L, next())
+        assertEquals(0 to 500L, next(place(film.playId(0), 0.5f, 1)))
+        assertEquals(1 to 0L, next(place(film.playId(0), 1f, 1)))
+        assertEquals(0 to 0L, next(place(film.playId(0), 1f, 1), place(film.playId(1), 1f, 2)))
+    }
+
+    @Test
+    fun `what was begun and is not over, the last watched first`() {
+        val films = (1..3).map { Film(it).item() }
+        val places = films.mapIndexed { i, film -> place(film.playId(0), if (i == 1) 1f else 0.5f, i.toLong()) }
+        assertEquals(listOf("m3", "m1"), goingOn(films, places).map { it.item.key })
     }
 }

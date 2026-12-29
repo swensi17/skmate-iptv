@@ -128,7 +128,9 @@ internal fun TitleButtons(actions: TitleActions, play: FocusRequester, trailer: 
             if (resume != null) {
                 StageButton(text = stringResource(R.string.player_from_start), onClick = { actions.onPlay(0L) }, height = BUTTON.mpx, textSize = 28)
             }
-            SquareButton(OwnTVIcon.FAVORITE, favouriteLabel(actions.favourite), { hint = it }, filled = actions.favourite, onClick = actions.onFavourite)
+            actions.onFavourite?.let {
+                SquareButton(OwnTVIcon.FAVORITE, favouriteLabel(actions.favourite), { h -> hint = h }, filled = actions.favourite, onClick = it)
+            }
             actions.watched?.let { SquareButton(OwnTVIcon.CHECK, watchedLabel(it), { h -> hint = h }, onClick = actions.onWatched) }
             actions.onTrailer?.let {
                 SquareButton(OwnTVIcon.PLAY_CIRCLE, stringResource(R.string.content_play_trailer), { h -> hint = h }, Modifier.focusRequester(trailer), onClick = it)

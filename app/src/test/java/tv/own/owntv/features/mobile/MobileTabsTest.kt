@@ -9,6 +9,7 @@ import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.mobile.MobileTab.CHANNELS
 import tv.own.owntv.features.mobile.MobileTab.FAVOURITES
 import tv.own.owntv.features.mobile.MobileTab.HISTORY
+import tv.own.owntv.features.mobile.MobileTab.KINO
 import tv.own.owntv.features.mobile.MobileTab.MOVIES
 import tv.own.owntv.features.mobile.MobileTab.RECORDINGS
 import tv.own.owntv.features.mobile.MobileTab.SEARCH
@@ -25,6 +26,14 @@ class MobileTabsTest {
         assertEquals("nothing to show yet", plain, BarRules.shown(emptySet(), null))
         assertEquals(listOf(CHANNELS, MOVIES, SERIES, FAVOURITES, SETTINGS), BarRules.shown(all, null))
         assertEquals(listOf(CHANNELS, SERIES, FAVOURITES, SETTINGS), BarRules.shown(all - MainSection.MOVIES, null))
+    }
+
+    @Test fun `the hall stands on the usual bar`() {
+        val kino = live + MainSection.KINO
+        assertEquals(listOf(CHANNELS, KINO, FAVOURITES, SEARCH, SETTINGS), BarRules.shown(kino, null))
+        assertEquals(listOf(CHANNELS, MOVIES, SERIES, KINO, SETTINGS), BarRules.shown(all + MainSection.KINO, null))
+        val chosen = listOf(CHANNELS, SETTINGS)
+        assertEquals("a chosen bar stays", chosen, BarRules.shown(kino, chosen))
     }
 
     @Test fun `a chosen bar keeps its order, without hidden sections and never without settings`() {

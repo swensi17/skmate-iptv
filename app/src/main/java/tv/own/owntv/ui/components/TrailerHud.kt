@@ -1,5 +1,10 @@
+@file:Suppress("MaxLineLength")
+
 package tv.own.owntv.ui.components
 
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -21,6 +26,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.intl.Locale
@@ -49,6 +55,7 @@ import tv.own.owntv.ui.theme.stageText
 internal fun BoxScope.trailerHud(
     reel: TrailerReel,
     title: String?,
+    isFilm: Boolean,
     alpha: () -> Float,
     play: FocusRequester,
     onPress: () -> Unit,
@@ -58,11 +65,13 @@ internal fun BoxScope.trailerHud(
             .gradientWash(true, 0f to Wash, 1f to Wash.copy(alpha = 0f))
             .padding(horizontal = EDGE.mpx, vertical = 56.mpx),
     ) {
-        Text(
-            stringResource(R.string.home_trending_trailer).uppercase(Locale.current.platformLocale),
-            style = stageText(EYEBROW, BOLD, TRACKING.em), color = stageAccent.accent, maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        if (!isFilm) {
+            Text(
+                stringResource(R.string.home_trending_trailer).uppercase(Locale.current.platformLocale),
+                style = stageText(EYEBROW, BOLD, TRACKING.em), color = stageAccent.accent, maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         if (!title.isNullOrBlank()) {
             Text(
                 title, Modifier.padding(top = 8.mpx), style = stageText(NAME, BOLD, (-1).mpxSp),
@@ -136,7 +145,7 @@ internal fun BoxScope.trailerTouchHud(
             reel.flip()
         }
         MobileIconButton(playIcon(reel), playName(reel), press, filled = true)
-        trackOf(reel, Modifier.weight(1f))
+        Box(Modifier.weight(1f).touched(reel, onTouch), Alignment.Center) { trackOf(reel, Modifier.fillMaxWidth()) }
         Text(timeOf(reel), style = MobileType.Line.copy(fontFeatureSettings = "tnum"), color = StageColors.Text)
     }
 }
@@ -145,6 +154,22 @@ internal fun BoxScope.trailerTouchHud(
 @Composable
 private fun Modifier.clearOf(edge: WindowInsetsSides): Modifier =
     windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + edge))
+
+/** A finger on the line of the time, high enough to hit, goes to that place. */
+private fun Modifier.touched(reel: TrailerReel, onTouch: () -> Unit): Modifier = height(TRACK_TALL.dp).pointerInput(reel) {
+    awaitEachGesture {
+        val down = awaitFirstDown()
+        fun go(x: Float) {
+            onTouch()
+            reel.goTo(x / size.width * reel.length)
+        }
+        go(down.position.x)
+        horizontalDrag(down.id) {
+            it.consume()
+            go(it.position.x)
+        }
+    }
+}
 
 /** The time runs from the left in every language. */
 @Composable
@@ -165,10 +190,7 @@ private fun timeOf(reel: TrailerReel): String =
     stringResource(R.string.player_trailer_progress, clock(reel.second), clock(reel.length))
 
 @Composable
-private fun clock(seconds: Float): String {
-    val whole = seconds.toInt().coerceAtLeast(0)
-    return stringResource(R.string.common_timestamp_minutes, whole / MINUTE, whole % MINUTE)
-}
+private fun clock(seconds: Float): String = formatTimestamp(seconds.toLong().coerceAtLeast(0) * MS)
 
 private val Wash = Color(red = 5, green = 8, blue = 10, alpha = 219)
 private const val TOP = 300
@@ -180,4 +202,5 @@ private const val TIME = 20
 private const val BOLD = 800
 private const val SEMI = 700
 private const val TRACKING = 0.12f
-private const val MINUTE = 60
+private const val MS = 1_000L
+private const val TRACK_TALL = 48

@@ -388,6 +388,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         // Per-EPG-source: use that feed's own <icon src> channel logos instead of the playlist's.
         val EPG_USE_LOGOS = stringPreferencesKey("epg_use_logos")
         val HIDDEN_SOURCES = stringPreferencesKey("playlist_hidden")
+        val LIBRARY_SOURCES = stringPreferencesKey("playlist_libraries")
         val M3U_VOD_RESORT_CHECKED = booleanPreferencesKey("m3u_vod_resort_checked")
         val REFRESH_MIGRATED = booleanPreferencesKey("refresh_migration_done")
         val EPG_REFILL_CHECKED = booleanPreferencesKey("epg_refill_checked")
@@ -2490,6 +2491,35 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     suspend fun setSourceHidden(sourceId: Long, hidden: Boolean) {
         context.dataStore.edit { prefs ->
             prefs[Keys.HIDDEN_SOURCES] = writeRefreshMap(readRefreshMap(prefs[Keys.HIDDEN_SOURCES]), sourceId, hidden.toString())
+        }
+    }
+
+    /**
+     * Playlists that are libraries: films and series only. They are never among the channels, and their titles
+     * stand beside every playlist's, whichever of those is chosen to show. No playlist added before is one.
+     */
+    val librarySourceIds: Flow<Set<Long>> = parsedFlow(Keys.LIBRARY_SOURCES) { raw ->
+        parseRefreshMap(raw)
+            .filterValues { it.toBoolean() }
+            .keys.mapNotNullTo(LinkedHashSet()) { it.toLongOrNull() }
+    }
+
+    suspend fun setSourceLibrary(sourceId: Long, isLibrary: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.LIBRARY_SOURCES] =
+                writeRefreshMap(readRefreshMap(prefs[Keys.LIBRARY_SOURCES]), sourceId, isLibrary.toString())
+        }
+    }
+
+    /** The hall's own sources a profile switched off, by [tv.own.owntv.core.kino.KinoPlaces]. */
+    fun kinoOff(profileId: Long): Flow<Set<String>> =
+        prefsFlow { it[stringSetPreferencesKey("kino_off_$profileId")].orEmpty() }
+
+    suspend fun setKinoOff(profileId: Long, place: String, isOff: Boolean) {
+        val key = stringSetPreferencesKey("kino_off_$profileId")
+        context.dataStore.edit { prefs ->
+            val off = prefs[key].orEmpty()
+            prefs[key] = if (isOff) off + place else off - place
         }
     }
 

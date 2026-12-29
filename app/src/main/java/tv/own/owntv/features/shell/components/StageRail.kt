@@ -104,7 +104,7 @@ data class NowPlayingRail(val logoUrl: String?, val audioMode: Boolean, val play
 /** The rail order: Home first, Sports then the Guide right after Live TV, Search before More, More last. */
 private val StageRailOrder = listOf(
     MainSection.HOME, MainSection.LIVE_TV, MainSection.SPORTS, MainSection.EPG,
-    MainSection.MOVIES, MainSection.SERIES, MainSection.SEARCH,
+    MainSection.MOVIES, MainSection.SERIES, MainSection.KINO, MainSection.SEARCH,
 )
 
 /** The rail's width with names: Normal 280 · Wide 340 · Extra wide 400; Compact is the 84 capsule. */
@@ -376,6 +376,7 @@ private val MainSection.stageIcon: OwnTVIcon
         MainSection.SPORTS -> OwnTVIcon.SPORTS
         MainSection.MOVIES -> OwnTVIcon.MOVIES
         MainSection.SERIES -> OwnTVIcon.SERIES
+        MainSection.KINO -> OwnTVIcon.KINO
         MainSection.RECORDINGS -> OwnTVIcon.REC
         MainSection.MORE, MainSection.SETTINGS -> OwnTVIcon.TILES
     }
@@ -577,7 +578,7 @@ internal val TvBoxHiddenSections = setOf(MainSection.HOME)
 /** The TV-box menu's order: the channels, Sport, films and series, the guide, Search. */
 private val TvBoxRailOrder = listOf(
     MainSection.LIVE_TV, MainSection.SPORTS, MainSection.MOVIES, MainSection.SERIES,
-    MainSection.EPG, MainSection.SEARCH,
+    MainSection.EPG, MainSection.KINO, MainSection.SEARCH,
 )
 
 /**

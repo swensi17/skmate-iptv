@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateListOf
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.core.kino.KinoItem
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.features.title.MorePlace
 
@@ -17,8 +18,14 @@ internal sealed interface MobileRoute {
     data class Series(val show: SeriesEntity) : MobileRoute {
         val place = MorePlace()
     }
+
+    /** A film of the hall; one of a library opens as [Movie]. */
+    data class KinoFilm(val film: KinoItem) : MobileRoute {
+        val place = MorePlace()
+    }
     data object Playlists : MobileRoute
     data object AddPlaylist : MobileRoute
+    data object AddLibrary : MobileRoute
     data class EditPlaylist(val source: SourceEntity) : MobileRoute
     data object Gestures : MobileRoute
     data object Tags : MobileRoute

@@ -158,7 +158,8 @@ internal class TitleActions(
     val resumeMs: Long?,
     val onPlay: (startMs: Long) -> Unit,
     val favourite: Boolean,
-    val onFavourite: () -> Unit,
+    /** Null for a film of the hall: the favourites are of the playlists. */
+    val onFavourite: (() -> Unit)?,
     val watched: Boolean? = null,
     val onWatched: () -> Unit = {},
     val onTrailer: (() -> Unit)? = null,

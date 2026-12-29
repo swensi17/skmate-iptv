@@ -1170,7 +1170,8 @@ fun StagePoster(
             modifier = Modifier.focusMarquee(focused),
         )
         (about ?: line?.let(::AnnotatedString))?.let {
-            Text(it, style = stageText(15, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val quiet = stageText(15, 400)
+            Text(it, style = quiet, color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

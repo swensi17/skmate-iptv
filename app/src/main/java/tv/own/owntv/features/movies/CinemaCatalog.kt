@@ -50,10 +50,14 @@ class CinemaCatalog(
     /** On while the active playlists have no films and no series of their own. */
     val on: StateFlow<Boolean> = activeProfileSources(settings, sourceDao)
         .flatMapLatest { aps ->
-            if (aps.sources.isEmpty()) {
+            // The films of a library are no reason to put away the cinema channels of a playlist.
+            val playlists = aps.sources.filter { it.id !in aps.libraries }
+            if (playlists.isEmpty()) {
                 flowOf(false)
             } else {
-                combine(movieDao.countAll(aps.movieSourceIds), seriesDao.countAll(aps.seriesSourceIds)) { m, s ->
+                val films = playlists.filter { it.syncMovies }.map { it.id }
+                val shows = playlists.filter { it.syncSeries }.map { it.id }
+                combine(movieDao.countAll(films), seriesDao.countAll(shows)) { m, s ->
                     m == 0 && s == 0
                 }
             }

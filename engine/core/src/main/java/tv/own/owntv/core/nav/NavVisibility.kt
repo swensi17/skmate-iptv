@@ -57,14 +57,16 @@ class NavVisibility(
         .flatMapLatest { pid ->
             if (pid < 0) flowOf(MainSection.allBrowse)
             else sourceRepository.observeSources(pid).flatMapLatest { sources ->
-                settings.defaultSourceId.flatMapLatest { defaultId -> capsFlow(sources, defaultId) }
+                combine(settings.defaultSourceId, settings.librarySourceIds, ::Pair).distinctUntilChanged()
+                    .flatMapLatest { (defaultId, libraries) -> capsFlow(sources, defaultId, libraries) }
             }
         }
 
-    private fun capsFlow(sources: List<SourceEntity>, defaultId: Long): Flow<Set<MainSection>> {
-        val scoped = if (defaultId > 0) sources.filter { it.id == defaultId } else sources
+    private fun capsFlow(sources: List<SourceEntity>, defaultId: Long, libraries: Set<Long>): Flow<Set<MainSection>> {
+        val scoped = if (defaultId > 0 && defaultId !in libraries) sources.filter { it.id == defaultId || it.id in libraries } else sources
+        val live = scoped.filter { it.syncLive && it.id !in libraries }
         if (scoped.isEmpty()) return flowOf(MainSection.allBrowse)
-        val liveIds = scoped.filter { it.syncLive }.map { it.id }
+        val liveIds = live.map { it.id }
         val movieIds = scoped.filter { it.syncMovies }.map { it.id }
         val seriesIds = scoped.filter { it.syncSeries }.map { it.id }
         // Empty id lists would make countAll misbehave — use a sentinel that matches nothing.
@@ -73,7 +75,7 @@ class NavVisibility(
             channelDao.countAll(liveIds.ifEmpty { empty }),
             movieDao.countAll(movieIds.ifEmpty { empty }),
             seriesDao.countAll(seriesIds.ifEmpty { empty }),
-            sports(scoped.filter { it.syncLive }),
+            sports(live),
         ) { channels, movies, series, sports ->
             MainSection.dynamicVisible(
                 hasLive = liveIds.isNotEmpty() && channels > 0,

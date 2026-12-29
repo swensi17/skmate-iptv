@@ -1,3 +1,5 @@
+@file:Suppress("LongParameterList", "MaxLineLength")
+
 package tv.own.owntv.ui.components
 
 import androidx.activity.compose.BackHandler
@@ -30,6 +32,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.nativeKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
@@ -62,19 +65,48 @@ import tv.own.owntv.ui.theme.stageText
  * A trailer inside the app, over everything: YouTube's own player as a bare picture, the app's controls over it.
  * They go a few seconds after the last key or touch and come back with the next one. Until the clip moves the
  * film's [still] is shown with a spinner. [videoKey] may hold several clips, the best first; when none plays,
- * a word about it and a button to close. The app never leaves for YouTube.
+ * a word about it and a button to close. The app never leaves for YouTube. With [film] it is no trailer but the
+ * whole film.
  */
 @Suppress("FunctionNaming")
 @Composable
-fun TrailerPlayerScreen(videoKey: String, title: String? = null, still: String? = null, onExit: () -> Unit) =
+fun TrailerPlayerScreen(
+    videoKey: String,
+    title: String? = null,
+    still: String? = null,
+    film: ReelFilm? = null,
+    onExit: () -> Unit,
+) =
     // Video keeps its dark chrome in every theme.
     CompositionLocalProvider(LocalStagePalette provides StagePalette.Dark) {
         val context = LocalContext.current
         // Shown one over another without leaving the screen: each has a player of its own.
-        val reel = remember(videoKey) { TrailerReel(TrailerKeys.split(videoKey).ifEmpty { listOf(videoKey) }) }
+        val reel = remember(videoKey) { TrailerReel(TrailerKeys.split(videoKey).ifEmpty { listOf(videoKey) }, (film?.startMs ?: 0L) / MS) }
         val view = remember(reel) { reel.view(context) }
-        DisposableEffect(reel) { onDispose { reel.release(view) } }
-        LaunchedEffect(reel.over) { if (reel.over) onExit() }
+        DisposableEffect(reel) {
+            onDispose {
+                if (!reel.over) film?.keep(reel)
+                reel.release(view)
+            }
+        }
+        LaunchedEffect(reel.over) {
+            if (!reel.over) return@LaunchedEffect
+            film?.onPlace?.invoke((reel.length * MS).toLong(), (reel.length * MS).toLong())
+            if (film != null) film.onOver() else onExit()
+        }
+        if (film != null) {
+            LaunchedEffect(reel, reel.started) {
+                while (reel.started) {
+                    delay(KEEP_MS)
+                    film.keep(reel)
+                }
+            }
+        }
+        LaunchedEffect(reel.aim) {
+            if (reel.aim == null) return@LaunchedEffect
+            delay(LAND_MS)
+            reel.land()
+        }
         LifecycleEventEffect(Lifecycle.Event.ON_STOP) { reel.pause() }
         LaunchedEffect(reel, reel.at, reel.started) {
             if (!reel.started && !reel.failed) {
@@ -82,8 +114,15 @@ fun TrailerPlayerScreen(videoKey: String, title: String? = null, still: String? 
                 reel.next()
             }
         }
-        if (view == null || reel.failed) trailerBlocked(onExit) else trailerWindow(reel, view, title, still, onExit)
+        if (view == null || reel.failed) trailerBlocked(film != null, onExit) else trailerWindow(reel, view, title, still, film != null, onExit)
     }
+
+/** A whole film in the trailer's player: where it begins, who keeps the place in it, and what comes when it is over. */
+class ReelFilm(val startMs: Long, val onPlace: (atMs: Long, lengthMs: Long) -> Unit, val onOver: () -> Unit) {
+    internal fun keep(reel: TrailerReel) {
+        if (reel.started) onPlace((reel.second * MS).toLong(), (reel.length * MS).toLong())
+    }
+}
 
 /**
  * Its own window, so that the menu and the clock never lie over the video. Whole and unclipped: the player shows video
@@ -96,6 +135,7 @@ private fun trailerWindow(
     view: YouTubePlayerView,
     title: String?,
     still: String?,
+    isFilm: Boolean,
     onExit: () -> Unit,
 ) = OwnTVPopup(onDismissRequest = onExit, stageLayout = true, stageScaled = false) {
     val play = remember { FocusRequester() }
@@ -116,7 +156,7 @@ private fun trailerWindow(
     Box(
         Modifier.fillMaxSize().background(Color.Black).onPreviewKeyEvent { e ->
             if (e.type == KeyEventType.KeyDown) stamp++
-            reel.takes(e)
+            reel.takes(e, isFilm)
         }.trapAllFocusExit().focusGroup(),
     ) {
         AndroidView(factory = { view }, modifier = Modifier.fillMaxSize())
@@ -130,16 +170,22 @@ private fun trailerWindow(
             // Gone, they take no touch.
             if (isHudUp || alpha > 0f) trailerTouchHud(reel, title, { alpha }, onTouch = { stamp++ }, onExit)
         } else {
-            trailerHud(reel, title, { alpha }, play) { stamp++ }
+            trailerHud(reel, title, isFilm, { alpha }, play) { stamp++ }
         }
     }
 }
 
-/** ◀ ▶ go ten seconds, the same way in every language; the play button is all there is to stand on, so ▲ ▼ end here. */
-private fun TrailerReel.takes(e: KeyEvent): Boolean {
+/**
+ * ◀ ▶ go ten seconds, the same way in every language, and through a film faster while they are held; the play button is
+ * all there is to stand on, so ▲ ▼ end here.
+ */
+private fun TrailerReel.takes(e: KeyEvent, isFilm: Boolean): Boolean {
     val back = e.key == Key.DirectionLeft
     val on = e.key == Key.DirectionRight
-    if (e.type == KeyEventType.KeyDown && (back || on)) jump(if (back) -JUMP else JUMP)
+    if (e.type == KeyEventType.KeyDown && (back || on)) {
+        val far = if (isFilm && e.nativeKeyEvent.repeatCount > HELD) JUMP * FASTER else JUMP
+        jump(if (back) -far else far)
+    }
     return back || on || e.key == Key.DirectionUp || e.key == Key.DirectionDown
 }
 
@@ -156,8 +202,8 @@ private fun BoxScope.trailerWait(still: String?) {
 
 /** No clip plays: the owner may keep it to YouTube, or the device has no browser engine. */
 @Composable
-private fun trailerBlocked(onExit: () -> Unit) {
-    val text = stringResource(R.string.player_trailer_blocked_title)
+private fun trailerBlocked(isFilm: Boolean, onExit: () -> Unit) {
+    val text = stringResource(if (isFilm) R.string.kino_blocked else R.string.player_trailer_blocked_title)
     if (Device.mobile) {
         MobileSheet(text, onExit) { close ->
             MobileButton(stringResource(R.string.content_close), { close {} }, Modifier.padding(SHEET_EDGE.dp))
@@ -190,6 +236,11 @@ private const val HIDE_MS = 4_000L
 private const val FIRST_HIDE_MS = 8_000L
 private const val FADE_MS = 320
 private const val JUMP = 10f
+private const val HELD = 8
+private const val FASTER = 3
+private const val MS = 1_000f
+private const val KEEP_MS = 10_000L
+private const val LAND_MS = 300L
 private const val DIM = 0.45f
 private const val SHEET_EDGE = 20
 private const val BLOCKED_WIDTH = 720

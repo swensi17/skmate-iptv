@@ -167,8 +167,8 @@
         <error line="349" column="17" source="standard:backing-property-naming" />
         <error line="467" column="26" source="standard:wrapping" />
         <error line="469" column="33" source="standard:wrapping" />
-        <error line="1027" column="5" source="standard:kdoc" />
-        <error line="1028" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="1029" column="5" source="standard:kdoc" />
+        <error line="1030" column="5" source="standard:spacing-between-declarations-with-comments" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt">
         <error line="5" column="1" source="standard:import-ordering" />
@@ -443,11 +443,11 @@
         <error line="314" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt">
-        <error line="2538" column="35" source="standard:wrapping" />
-        <error line="3085" column="19" source="standard:property-naming" />
-        <error line="3097" column="1" source="standard:kdoc" />
-        <error line="3103" column="19" source="standard:property-naming" />
-        <error line="3104" column="19" source="standard:property-naming" />
+        <error line="2574" column="35" source="standard:wrapping" />
+        <error line="3121" column="19" source="standard:property-naming" />
+        <error line="3133" column="1" source="standard:kdoc" />
+        <error line="3139" column="19" source="standard:property-naming" />
+        <error line="3140" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -814,7 +814,7 @@
         <error line="974" column="27" source="standard:wrapping" />
         <error line="1051" column="18" source="standard:wrapping" />
         <error line="1052" column="94" source="standard:wrapping" />
-        <error line="1450" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="1451" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/stage/StageControls.kt">
         <error line="3" column="1" source="standard:import-ordering" />

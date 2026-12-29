@@ -83,7 +83,7 @@ private fun FilmFavourite(playback: MobilePlayback, close: (() -> Unit) -> Unit)
     val films by movies.favoriteIds.collectAsStateWithLifecycle()
     val shows by series.favoriteIds.collectAsStateWithLifecycle()
     when (playback.source) {
-        MainSection.MOVIES -> movie?.let { FavouriteRow(it.id in films, { movies.toggleFavorite(it) }, close) }
+        MainSection.MOVIES -> movie?.takeIf { it.id > 0 }?.let { FavouriteRow(it.id in films, { movies.toggleFavorite(it) }, close) }
         MainSection.SERIES -> show?.let { FavouriteRow(it.id in shows, { series.toggleFavorite(it) }, close) }
         else -> Unit
     }

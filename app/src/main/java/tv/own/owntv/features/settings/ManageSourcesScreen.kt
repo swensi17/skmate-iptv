@@ -41,6 +41,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.mpx
 import androidx.compose.ui.focus.onFocusChanged
 import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.core.kino.KinoPlaces
 import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.sync.SyncCounts
 import tv.own.owntv.core.sync.SyncProgressCounts
@@ -59,6 +60,7 @@ import tv.own.owntv.core.setup.detailLines
 import tv.own.owntv.core.setup.headline
 import tv.own.owntv.core.settings.PlaylistAutoRefresh
 import tv.own.owntv.core.settings.PlaylistRefresh
+import tv.own.owntv.features.kino.placeTitle
 import tv.own.owntv.features.setup.playlistAutoRefreshLabel
 import tv.own.owntv.features.setup.AddSourceChooserScreen
 import tv.own.owntv.features.setup.AddSourceScreen
@@ -69,7 +71,13 @@ import tv.own.owntv.ui.components.OwnTVSpinner
 @Composable
 fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val vm: SettingsViewModel = koinViewModel()
-    val sources by vm.sources.collectAsStateWithLifecycle()
+    val all by vm.sources.collectAsStateWithLifecycle()
+    val libraryIds by vm.librarySourceIds.collectAsStateWithLifecycle()
+    val kinoOff by vm.kinoOff.collectAsStateWithLifecycle()
+    // The libraries stand under the playlists.
+    val sources = remember(all, libraryIds) { all.sortedBy { it.id in libraryIds } }
+    val playlists = remember(sources, libraryIds) { sources.filter { it.id !in libraryIds } }
+    libraryNews(vm)
     val importState by vm.importState.collectAsStateWithLifecycle()
     val progress by vm.progress.collectAsStateWithLifecycle()
     val playlistAutoRefresh by vm.playlistAutoRefresh.collectAsStateWithLifecycle()
@@ -141,7 +149,7 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     }
     // Leaving "Add source" always returns to the Remote|Manual chooser next time (and drops any
     // running Remote listener), so a prior choice never skips the chooser.
-    LaunchedEffect(showAdd) { if (!showAdd) { addMode = null; vm.stopRemoteListener() } }
+    LaunchedEffect(showAdd) { if (!showAdd) { addMode = null; vm.addsLibrary = false; vm.stopRemoteListener() } }
     // A failed import/re-sync swaps the form for an error screen — move focus onto its action button.
     LaunchedEffect(importState) {
         if (importState is SettingsViewModel.ImportState.Failed) {
@@ -241,7 +249,7 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                         remotePayload = vm.remotePayload,
                         onRemotePayloadConsumed = { vm.consumeRemotePayload() },
                         // A newly-added playlist can be made default only when others already exist.
-                        showDefaultToggle = sources.isNotEmpty(),
+                        showDefaultToggle = playlists.isNotEmpty() && !vm.addsLibrary,
                         onBack = { addMode = null },
                         modifier = Modifier,
                         initial = vm.lastFailedSource, // pre-fill on retry — no re-typing after a typo
@@ -313,29 +321,29 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 onBack = onBack,
                 handleBack = false,
             ) {
-                if (sources.isEmpty()) StageSettingsNote(stringResource(R.string.settings_sources_empty), null)
+                if (playlists.isEmpty()) StageSettingsNote(stringResource(R.string.settings_sources_empty), null)
                 // Which playlist the channels come from: all of them, or one — switched here, nothing deleted.
-                if (sources.size > 1) {
+                if (playlists.size > 1) {
                     val allLabel = stringResource(R.string.content_all_playlists)
                     val showTitle = stringResource(R.string.settings_show_playlist)
                     StageSettingRow(
                         icon = tv.own.owntv.ui.components.OwnTVIcon.LIST,
                         title = showTitle,
                         desc = null,
-                        value = SettingValue.Choice(sources.firstOrNull { it.id == defaultId }?.name ?: allLabel),
+                        value = SettingValue.Choice(playlists.firstOrNull { it.id == defaultId }?.name ?: allLabel),
                         onClick = { showPlaylistChoice = true },
                     )
                     if (showPlaylistChoice) {
                         PickerDialog(
                             title = showTitle,
-                            options = listOf("-1" to allLabel) + sources.map { it.id.toString() to it.name },
-                            selected = (sources.firstOrNull { it.id == defaultId }?.id ?: -1L).toString(),
+                            options = listOf("-1" to allLabel) + playlists.map { it.id.toString() to it.name },
+                            selected = (playlists.firstOrNull { it.id == defaultId }?.id ?: -1L).toString(),
                             onSelect = { vm.setDefaultSource(it.toLong()); showPlaylistChoice = false },
                             onDismiss = { showPlaylistChoice = false },
                         )
                     }
                 }
-                sources.forEachIndexed { index, source ->
+                val row: @Composable (Int, SourceEntity) -> Unit = { index, source ->
                     val isDefault = source.id == defaultId
                     val counts by remember(source.id) { vm.contentCounts(source.id) }.collectAsStateWithLifecycle(null)
                     val syncState by remember(source.id) { vm.syncState(source.id) }.collectAsStateWithLifecycle(CatalogSyncState.Idle)
@@ -366,6 +374,9 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                         onDelete = { contextId = source.id; contextIndex = index; confirmDelete = source },
                     )
                 }
+                playlists.forEachIndexed { index, source ->
+                    androidx.compose.runtime.key(source.id) { row(index, source) }
+                }
                 // The add row closes the list, full width like every row above it.
                 StageSettingRow(
                     icon = tv.own.owntv.ui.components.OwnTVIcon.ADD,
@@ -374,6 +385,27 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     value = null,
                     onClick = { showAdd = true },
                     modifier = Modifier.focusRequester(addFocus),
+                )
+                StageSettingsHeading(stringResource(R.string.kino_libraries), null)
+                KinoPlaces.forEach { place ->
+                    val isOn = place !in kinoOff
+                    StageSettingRow(
+                        icon = tv.own.owntv.ui.components.OwnTVIcon.KINO,
+                        title = stringResource(placeTitle(place)),
+                        desc = null,
+                        value = SettingValue.Switch(isOn),
+                        onClick = { vm.setKinoOff(place, isOn) },
+                    )
+                }
+                sources.drop(playlists.size).forEachIndexed { index, source ->
+                    androidx.compose.runtime.key(source.id) { row(playlists.size + index, source) }
+                }
+                StageSettingRow(
+                    icon = tv.own.owntv.ui.components.OwnTVIcon.ADD,
+                    title = stringResource(R.string.kino_add),
+                    desc = stringResource(R.string.kino_add_hint),
+                    value = null,
+                    onClick = { vm.addsLibrary = true; showAdd = true },
                 )
             }
         }

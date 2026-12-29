@@ -1,4 +1,4 @@
-@file:Suppress("FunctionNaming", "MagicNumber", "MaxLineLength")
+@file:Suppress("FunctionNaming", "LongParameterList", "MagicNumber", "MaxLineLength")
 
 package tv.own.owntv.features.title
 
@@ -71,7 +71,15 @@ internal val titlePageColor: Color
  * the rest is under it.
  */
 @Composable
-internal fun TitlePage(ui: TitleUi, actions: TitleActions, trailerKey: String?, onExit: () -> Unit, more: MoreUi? = null) {
+internal fun TitlePage(
+    ui: TitleUi,
+    actions: TitleActions,
+    trailerKey: String?,
+    onExit: () -> Unit,
+    more: MoreUi? = null,
+    /** A strip right under the first screen, with the page's edge: the parts of a film. */
+    parts: (@Composable (edge: Dp, modifier: Modifier) -> Unit)? = null,
+) {
     // Null until it has been watched once: only then the cursor has a button to come back to.
     var trailer by remember { mutableStateOf<Boolean?>(null) }
     val play = remember { FocusRequester() }
@@ -103,6 +111,11 @@ internal fun TitlePage(ui: TitleUi, actions: TitleActions, trailerKey: String?, 
                             goOn = actions.goOn,
                         )
                         TitleButtons(shown, play, trailerButton, Modifier.onFocusChanged { if (it.hasFocus) moves.top() })
+                    }
+                }
+                if (parts != null) {
+                    item(key = "parts") {
+                        parts(across * EDGE, Modifier.padding(top = PARTS_OVER.mpx).onFocusChanged { if (it.hasFocus) moves.below() })
                     }
                 }
                 titleDetails(ui, across * EDGE, more, moves::below)
@@ -254,4 +267,5 @@ private const val POSTER_HIGH = 0.54f
 private const val HEAD_TOP = 170f / 1080
 internal const val PICTURE_WIDTH = 1400f / 1920
 internal const val PICTURE_RATIO = 16f / 9
+private const val PARTS_OVER = 44
 private const val LAND_TRIES = 12

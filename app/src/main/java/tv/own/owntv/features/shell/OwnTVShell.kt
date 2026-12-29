@@ -82,6 +82,7 @@ import tv.own.owntv.core.update.UpdateManager
 import tv.own.owntv.features.epg.EpgScreen
 import tv.own.owntv.features.home.HomeScreen
 import tv.own.owntv.features.home.HomeViewModel
+import tv.own.owntv.features.kino.KinoScreen
 import tv.own.owntv.features.live.LiveScreen
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.movies.MovieViewModel
@@ -202,6 +203,8 @@ fun OwnTVShell(
     val pictureReturn = remember { PictureReturn<LeftPicture>() }
     val recordingsDoor = remember { RecordingsDoor() }
     var searchReturn by remember { mutableStateOf<MainSection?>(null) }
+    // Where [searchReturn] leads: Search, or the film hall a show was opened from.
+    var returnsTo by remember { mutableStateOf(MainSection.SEARCH) }
     var restoreTrendingSearchFocus by remember { mutableStateOf(false) }
     var trendingSearchActive by remember { mutableStateOf(false) }
     val player = koinInject<OwnTVPlayer>()
@@ -209,6 +212,9 @@ fun OwnTVShell(
     // mini-player's own controls. Read straight from settings so both entry points stay in sync.
     val settingsRepo = koinInject<tv.own.owntv.core.settings.SettingsRepository>()
     val remoteShortcutsEnabled by settingsRepo.chNavEnabled.collectAsStateWithLifecycle(initialValue = true)
+    // A library is not chosen to be shown: its films are beside every playlist's.
+    val libraryIds by settingsRepo.librarySourceIds.collectAsStateWithLifecycle(initialValue = emptySet())
+    val choosable = remember(playlists, libraryIds) { playlists.filter { it.id !in libraryIds } }
     val clockColors by settingsRepo.clockColors.collectAsStateWithLifecycle(initialValue = tv.own.owntv.core.settings.ClockColors())
     val remoteShortcutBindings by settingsRepo.remoteShortcutBindings.collectAsStateWithLifecycle(
         initialValue = RemoteShortcutBindings.defaults,
@@ -429,7 +435,7 @@ fun OwnTVShell(
     // the audio capsule in the top bar carries the same control as the fullscreen HUD.
     val favToggle: (() -> Unit)? = when (zapSource) {
         MainSection.LIVE_TV -> previewChannel?.let { ch -> { liveVm.toggleFavorite(ch) } }
-        MainSection.MOVIES -> playingMovie?.let { m -> { movieVm.toggleFavorite(m) } }
+        MainSection.MOVIES -> playingMovie?.takeIf { it.id > 0 }?.let { m -> { movieVm.toggleFavorite(m) } }
         MainSection.SERIES -> playingSeries?.let { s -> { seriesVm.toggleFavorite(s) } }
         else -> null
     }
@@ -450,7 +456,7 @@ fun OwnTVShell(
     } else {
         when (zapSource) {
             MainSection.LIVE_TV -> previewChannel?.sourceId
-            MainSection.MOVIES -> playingMovie?.sourceId
+            MainSection.MOVIES -> playingMovie?.sourceId?.takeIf { it > 0 }
             MainSection.SERIES -> playingSeries?.sourceId
             else -> null
         }
@@ -999,9 +1005,9 @@ fun OwnTVShell(
     // The playlist chip reflects the active filter: "All playlists" when none is chosen (id <= 0), the
     // chosen playlist's name otherwise. With a single playlist there's nothing to switch, so just its name.
     val playlistLabel = when {
-        playlists.size <= 1 -> sourceSummary ?: noSourceLabel
+        choosable.size <= 1 -> sourceSummary ?: noSourceLabel
         activePlaylistId <= 0L -> stringResource(R.string.content_all_playlists)
-        else -> playlists.firstOrNull { it.id == activePlaylistId }?.name ?: (sourceSummary ?: noSourceLabel)
+        else -> choosable.firstOrNull { it.id == activePlaylistId }?.name ?: (sourceSummary ?: noSourceLabel)
     }
     // OK on the rail item moves focus INTO the window (it is not a section and navigates nowhere).
     val enterNowPlaying = {
@@ -1069,7 +1075,7 @@ fun OwnTVShell(
             RemoteShortcutAction.OPEN_SETTINGS -> openShortcutSection(MainSection.SETTINGS)
             RemoteShortcutAction.OPEN_PROFILE_SWITCHER -> switchProfile()
             // With one playlist there is nothing to pick, and the picture stays as it is.
-            RemoteShortcutAction.OPEN_PLAYLIST_SWITCHER -> if (playlists.size > 1) {
+            RemoteShortcutAction.OPEN_PLAYLIST_SWITCHER -> if (choosable.size > 1) {
                 if (playerMode == PlayerMode.FULLSCREEN) leavePicture()
                 showPlaylistPicker = true
             }
@@ -1198,10 +1204,11 @@ fun OwnTVShell(
     // so for a series the return follows the show closing.
     fun returnToSearch() {
         searchReturn = null
-        onSelectSection(MainSection.SEARCH)
+        if (returnsTo == MainSection.KINO) restoreFocus = true
+        onSelectSection(returnsTo)
     }
     LaunchedEffect(selectedSection) {
-        if (selectedSection != MainSection.SEARCH && selectedSection != searchReturn) searchReturn = null
+        if (selectedSection != returnsTo && selectedSection != searchReturn) searchReturn = null
     }
     val openedSeries by seriesVm.openedSeries.collectAsStateWithLifecycle()
     LaunchedEffect(openedSeries == null) {
@@ -1217,7 +1224,7 @@ fun OwnTVShell(
         val entry = when (selectedSection) {
             MainSection.HOME -> homeEntry
             MainSection.EPG, MainSection.LIVE_TV -> guideEntry
-            MainSection.MOVIES, MainSection.SERIES -> vodEntry
+            MainSection.MOVIES, MainSection.SERIES, MainSection.KINO -> vodEntry
             MainSection.RECORDINGS -> recordingsEntry
             MainSection.MORE -> moreEntry
             MainSection.SPORTS -> sportsEntry
@@ -1238,6 +1245,7 @@ fun OwnTVShell(
                 MainSection.SPORTS -> sportsEntry
                 MainSection.RECORDINGS -> recordingsEntry
                 MainSection.MORE -> moreEntry
+                MainSection.KINO -> vodEntry
                 else -> null
             }
             if (entry?.invoke() == true) { contentFocusPending = false; return@LaunchedEffect }
@@ -1932,6 +1940,7 @@ fun OwnTVShell(
                             // section shows; a channel or movie is revealed in its own category.
                             onOpenSeries = { series ->
                                 seriesVm.openSeries(series)
+                                returnsTo = MainSection.SEARCH
                                 searchReturn = MainSection.SERIES
                                 onSelectSection(MainSection.SERIES)
                             },
@@ -1943,6 +1952,7 @@ fun OwnTVShell(
                             onGoToMovie = { movie ->
                                 restoreFocus = false
                                 movieVm.revealMovie(movie)
+                                returnsTo = MainSection.SEARCH
                                 searchReturn = MainSection.MOVIES
                                 onSelectSection(MainSection.MOVIES)
                             },
@@ -1992,6 +2002,32 @@ fun OwnTVShell(
                             onFullscreen = { openFullscreen() },
                             onPlayChannel = { id -> playChannelById(id) },
                             onChildFocused = { focusedLayer = ShellLayer.CONTENT },
+                            restoreFocus = restoreFocus,
+                            onRestored = { restoreFocus = false },
+                            onEntryHook = { vodEntry = it },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+
+                        selectedSection == MainSection.KINO -> KinoScreen(
+                            movies = movieVm,
+                            onPlay = { film, at ->
+                                homeVm.stopPreview()
+                                movieVm.play(film, at)
+                                if (!movieVm.externalPlayerOn.value) openFullscreen(MainSection.MOVIES)
+                            },
+                            onShow = { show ->
+                                seriesVm.openSeries(show)
+                                returnsTo = MainSection.KINO
+                                searchReturn = MainSection.SERIES
+                                onSelectSection(MainSection.SERIES)
+                            },
+                            onSetUp = {
+                                settingsStart = tv.own.owntv.features.shell.components.SettingsStart.sources()
+                                onSelectSection(MainSection.SETTINGS)
+                            },
+                            onChildFocused = { focusedLayer = ShellLayer.CONTENT },
+                            // The pages are windows of their own: none may lie over the film that plays.
+                            isUnderPlayer = playerMode == PlayerMode.FULLSCREEN,
                             restoreFocus = restoreFocus,
                             onRestored = { restoreFocus = false },
                             onEntryHook = { vodEntry = it },
@@ -2066,7 +2102,7 @@ fun OwnTVShell(
                 },
                 audioBar = audioBarContent,
                 playlistLabel = playlistLabel,
-                playlistInteractive = playlists.size > 1,
+                playlistInteractive = choosable.size > 1,
                 onPlaylistClick = { showPlaylistPicker = true },
                 // Out of reach from deep in a list: from the rail or on Home only.
                 pillsFocusable = focusedLayer == ShellLayer.SIDEBAR || clusterFocused || selectedSection == MainSection.HOME,
@@ -2083,7 +2119,7 @@ fun OwnTVShell(
                 val entry = when (selectedSection) {
                     MainSection.HOME -> homeEntry
                     MainSection.EPG, MainSection.LIVE_TV -> guideEntry
-                    MainSection.MOVIES, MainSection.SERIES -> vodEntry
+                    MainSection.MOVIES, MainSection.SERIES, MainSection.KINO -> vodEntry
                     MainSection.RECORDINGS -> recordingsEntry
                     MainSection.MORE -> moreEntry
                     MainSection.SPORTS -> sportsEntry
@@ -2108,7 +2144,7 @@ fun OwnTVShell(
                 if (playerMode == PlayerMode.FULLSCREEN) ({ runCatching { playerFocus.requestFocus() }.isSuccess }) else when (selectedSection) {
                 MainSection.HOME -> homeEntry
                 MainSection.EPG, MainSection.LIVE_TV -> guideEntry
-                MainSection.MOVIES, MainSection.SERIES -> vodEntry
+                MainSection.MOVIES, MainSection.SERIES, MainSection.KINO -> vodEntry
                 MainSection.RECORDINGS -> recordingsEntry
                 MainSection.MORE -> moreEntry
                 MainSection.SPORTS -> sportsEntry
@@ -2877,7 +2913,7 @@ fun OwnTVShell(
     if (showPlaylistPicker) {
         tv.own.owntv.ui.components.OwnTVPopup(onDismissRequest = { showPlaylistPicker = false }, stageLayout = true) {
             tv.own.owntv.features.shell.components.StagePlaylistMenu(
-                playlists = playlists,
+                playlists = choosable,
                 activeId = activePlaylistId,
                 pillLabel = playlistLabel,
                 pillBounds = playlistPillBounds,

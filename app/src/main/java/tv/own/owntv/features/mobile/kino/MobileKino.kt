@@ -1,0 +1,171 @@
+@file:Suppress("FunctionNaming", "LongParameterList", "MaxLineLength")
+
+package tv.own.owntv.features.mobile.kino
+
+import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.androidx.compose.koinViewModel
+import tv.own.owntv.R
+import tv.own.owntv.core.kino.KinoItem
+import tv.own.owntv.core.kino.KinoPick
+import tv.own.owntv.features.kino.KinoAsk
+import tv.own.owntv.features.kino.KinoReelScreen
+import tv.own.owntv.features.kino.KinoShow
+import tv.own.owntv.features.kino.KinoView
+import tv.own.owntv.features.kino.KinoViewModel
+import tv.own.owntv.features.kino.kinoChips
+import tv.own.owntv.features.kino.kinoOptions
+import tv.own.owntv.features.kino.kinoValues
+import tv.own.owntv.features.mobile.MobileNav
+import tv.own.owntv.features.mobile.MobilePlayback
+import tv.own.owntv.features.mobile.MobileRoute
+import tv.own.owntv.features.mobile.kit.MobileArt
+import tv.own.owntv.features.mobile.kit.MobileCheckRow
+import tv.own.owntv.features.mobile.kit.MobileChip
+import tv.own.owntv.features.mobile.kit.MobileEmpty
+import tv.own.owntv.features.mobile.kit.MobileGrid
+import tv.own.owntv.features.mobile.kit.MobileListSheet
+import tv.own.owntv.features.mobile.kit.MobileLoading
+import tv.own.owntv.features.mobile.kit.MobileRow
+import tv.own.owntv.features.mobile.kit.MobileSearchField
+import tv.own.owntv.features.mobile.kit.MobileStrip
+import tv.own.owntv.features.mobile.kit.MobileTopBar
+import tv.own.owntv.features.mobile.kit.MobileType
+import tv.own.owntv.features.mobile.kit.lowWindow
+import tv.own.owntv.features.mobile.kit.posterColumns
+import tv.own.owntv.features.shell.PlayerMode
+import tv.own.owntv.ui.components.OwnTVIcon
+
+/** The film hall under a finger: the same rows and filters as on the TV. */
+@Suppress("CyclomaticComplexMethod")
+@Composable
+internal fun MobileKino(playback: MobilePlayback, nav: MobileNav) {
+    val vm: KinoViewModel = koinViewModel()
+    val view by vm.view.collectAsStateWithLifecycle()
+    LaunchedEffect(vm) { vm.load() }
+    val leave = { vm.choose(KinoPick.None) }
+    BackHandler(enabled = view.pick.isInside && nav.top == null, onBack = leave)
+    val setUp = { nav.open(MobileRoute.Playlists) }
+    val open = { film: KinoItem ->
+        // A film of a library has the page it always had.
+        if (film.own == null) {
+            nav.open(MobileRoute.KinoFilm(film))
+        } else {
+            vm.find(film, { nav.open(MobileRoute.Movie(it)) }) { nav.open(MobileRoute.Series(it)) }
+        }
+    }
+    var asked by remember { mutableStateOf<KinoAsk?>(null) }
+    Column(Modifier.fillMaxSize()) {
+        view.inside?.let { MobileTopBar(it, onBack = leave) }
+        Tools(vm, view, onAsk = { asked = it }) { if (view.pick.isInside) leave() else vm.choose(KinoPick.None) }
+        when (val show = view.show) {
+            KinoShow.Loading -> MobileLoading()
+            KinoShow.Offline -> Note(R.string.kino_offline, R.string.common_retry, vm::load)
+            KinoShow.Empty -> Note(R.string.kino_empty, R.string.kino_set_up, setUp)
+            is KinoShow.Ready -> {
+                val grid = view.grid
+                when {
+                    grid == null -> PhoneRows(vm, show.rows, open) { vm.goOn(it, playback::movie) }
+                    grid.isEmpty() -> Note(R.string.kino_none)
+                    else -> Films(vm, grid, open)
+                }
+            }
+        }
+    }
+    asked?.let { ask -> AskSheet(vm, ask, view.pick, setUp) { asked = null } }
+    // A phone has one decoder to give, and one voice.
+    LaunchedEffect(vm.reel != null) { if (vm.reel != null && playback.mode != PlayerMode.NONE) playback.close() }
+    KinoReelScreen(vm)
+}
+
+@Composable
+private fun Note(@StringRes text: Int, @StringRes button: Int? = null, onPress: () -> Unit = {}) =
+    MobileEmpty(stringResource(text), MobileArt.FILMS, action = button?.let { stringResource(it) }, onAction = onPress)
+
+/** The filters run in a strip under the search, beside it in a low window. */
+@Composable
+private fun Tools(vm: KinoViewModel, view: KinoView, onAsk: (KinoAsk) -> Unit, onReset: () -> Unit) {
+    val query by vm.query.collectAsStateWithLifecycle()
+    val search: @Composable (Modifier) -> Unit = { modifier ->
+        MobileSearchField(query, vm::search, modifier, stringResource(R.string.kino_search_hint))
+    }
+    if (lowWindow) {
+        Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            search(Modifier.weight(SEARCH_SHARE).padding(start = Edge))
+            Chips(vm, view, onAsk, onReset, Modifier.weight(1f))
+        }
+    } else {
+        search(Modifier.fillMaxWidth().padding(horizontal = Edge))
+        Chips(vm, view, onAsk, onReset, Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp))
+    }
+}
+
+@Composable
+private fun Chips(vm: KinoViewModel, view: KinoView, onAsk: (KinoAsk) -> Unit, onReset: () -> Unit, modifier: Modifier) {
+    val lists by vm.lists.collectAsStateWithLifecycle()
+    val focus = LocalFocusManager.current
+    val chips = kinoChips(view.pick, lists.orEmpty())
+    MobileStrip(modifier, contentPadding = PaddingValues(horizontal = Edge), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(chips.size, key = { chips[it].ask }) { i ->
+            val chip = chips[i]
+            MobileChip(chip.text, chip.isOn, { focus.clearFocus(); onAsk(chip.ask) }, isMenu = true)
+        }
+        if (view.pick.isPicked) item(key = "reset") { MobileChip(stringResource(R.string.kino_reset), false, onReset) }
+    }
+}
+
+@Composable
+private fun Films(vm: KinoViewModel, films: List<KinoItem>, onOpen: (KinoItem) -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) {
+    val text = with(LocalDensity.current) { (MobileType.Line.lineHeight.toDp() * 2 + MobileType.Label.lineHeight.toDp()).value }
+    val columns = posterColumns(maxWidth.value - Edge.value * 2, maxHeight.value - Edge.value, text + CAPTION, Gap.value)
+    MobileGrid(columns, Modifier.fillMaxSize(), vm.place.grid, PaddingValues(Edge, 8.dp, Edge, Edge), Gap, Edge) {
+        items(films, key = { it.key }) { film -> PhonePoster(film, Modifier) { onOpen(film) } }
+    }
+}
+
+@Composable
+private fun AskSheet(vm: KinoViewModel, ask: KinoAsk, pick: KinoPick, onSetUp: () -> Unit, onDismiss: () -> Unit) {
+    val lists by vm.lists.collectAsStateWithLifecycle()
+    val off by vm.off.collectAsStateWithLifecycle()
+    var values by remember(ask) { mutableStateOf<List<Any>?>(null) }
+    LaunchedEffect(ask) { values = vm.offered { kinoValues(ask, it) } }
+    val options = kinoOptions(ask, pick, values ?: return, lists.orEmpty(), off.orEmpty())
+    MobileListSheet(stringResource(ask.title), onDismiss) { close ->
+        items(options.size) { i ->
+            val option = options[i]
+            if (option.pick == null) {
+                MobileRow(option.text, { close(onSetUp) }, icon = OwnTVIcon.SETTINGS)
+            } else {
+                MobileCheckRow(option.text, option.isChosen) { close { vm.choose(option.pick) } }
+            }
+        }
+    }
+}
+
+/** The free edge of a phone's page, and the room between two cards. */
+internal val Edge = 16.dp
+internal val Gap = 10.dp
+private const val CAPTION = 12f
+private const val SEARCH_SHARE = 0.8f

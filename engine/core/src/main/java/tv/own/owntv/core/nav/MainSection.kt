@@ -20,6 +20,9 @@ enum class MainSection(@param:StringRes val labelRes: Int) {
     MOVIES(R.string.common_nav_movies),
     SERIES(R.string.common_nav_series),
     EPG(R.string.common_nav_guide),
+
+    /** The film hall: films of studios and world classics, and the libraries of the viewer. */
+    KINO(R.string.kino_nav),
     SETTINGS(R.string.common_nav_settings), // pinned, not part of the browse set
 
     /**
@@ -43,7 +46,7 @@ enum class MainSection(@param:StringRes val labelRes: Int) {
 
     companion object {
         /** Fixed order of the browse items (Settings is pinned separately). */
-        val browseOrder: List<MainSection> = listOf(HOME, LIVE_TV, SPORTS, MOVIES, SERIES, EPG)
+        val browseOrder: List<MainSection> = listOf(HOME, LIVE_TV, SPORTS, MOVIES, SERIES, EPG, KINO)
 
         /** All browse items — the default value, so a cold start shows a full nav rather than
          *  flickering through an empty one before the first real emission lands. */
@@ -62,8 +65,8 @@ enum class MainSection(@param:StringRes val labelRes: Int) {
          * DYNAMIC-mode rule: which browse items show, given the active playlist's content caps.
          * Home and Live always (on a television the channels are the first screen, the one Back leaves from);
          * the Guide when there are channels; Sports when one of them is about sport or a team is followed;
-         * Movies/Series when their tables have rows. With nothing at all yet (no playlist, or its first import
-         * has just begun) every item shows: there is no content to judge by.
+         * Movies/Series when their tables have rows; the hall always. With nothing at all yet (no playlist, or its
+         * first import has just begun) every item shows: there is no content to judge by.
          */
         fun dynamicVisible(
             hasLive: Boolean,
@@ -77,6 +80,8 @@ enum class MainSection(@param:StringRes val labelRes: Int) {
             if (hasLive) add(EPG)
             if (hasMovies) add(MOVIES)
             if (hasSeries) add(SERIES)
+            // It has films of its own.
+            add(KINO)
         }
     }
 }

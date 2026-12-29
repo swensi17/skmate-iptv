@@ -1,4 +1,4 @@
-@file:Suppress("FunctionNaming", "MaxLineLength")
+@file:Suppress("FunctionNaming", "LongMethod", "MaxLineLength")
 
 package tv.own.owntv.features.mobile.playlist
 
@@ -15,17 +15,18 @@ import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.companion.PlaylistInput
 import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.core.kino.KinoPlaces
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.settings.PlaylistRefresh
+import tv.own.owntv.features.kino.placeTitle
 import tv.own.owntv.features.mobile.MobileNav
 import tv.own.owntv.features.mobile.MobileRoute
 import tv.own.owntv.features.mobile.kit.FormWidth
-import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.kit.MobileCheckRow
 import tv.own.owntv.features.mobile.kit.MobileConfirm
-import tv.own.owntv.features.mobile.kit.MobileEmpty
 import tv.own.owntv.features.mobile.kit.MobileFullPage
+import tv.own.owntv.features.mobile.kit.MobileGroup
 import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileListSheet
@@ -33,6 +34,7 @@ import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.mobile.kit.RowsWidth
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.settings.GuideRow
+import tv.own.owntv.features.mobile.settings.SwitchRow
 import tv.own.owntv.features.settings.EpgSourcesViewModel
 import tv.own.owntv.features.settings.EpgSyncUi
 import tv.own.owntv.features.settings.SettingsViewModel
@@ -46,6 +48,8 @@ internal fun MobilePlaylists(vm: SettingsViewModel, nav: MobileNav) {
     val expiry by vm.sourceExpiry.collectAsStateWithLifecycle()
     val hidden by vm.hiddenSourceIds.collectAsStateWithLifecycle()
     val defaultId by vm.defaultSourceId.collectAsStateWithLifecycle()
+    val libraries by vm.librarySourceIds.collectAsStateWithLifecycle()
+    val kinoOff by vm.kinoOff.collectAsStateWithLifecycle()
     val deleting by vm.deletingSourceIds.collectAsStateWithLifecycle()
     var menuFor by remember { mutableStateOf<SourceEntity?>(null) }
     var removing by remember { mutableStateOf<SourceEntity?>(null) }
@@ -56,29 +60,43 @@ internal fun MobilePlaylists(vm: SettingsViewModel, nav: MobileNav) {
         widest = RowsWidth,
     ) {
         val list = sources ?: return@MobileFullPage
-        if (list.isEmpty()) {
-            MobileEmpty(stringResource(R.string.settings_sources_empty), MobileArt.PLAYLIST, action = stringResource(R.string.setup_add_playlist), onAction = add)
-            return@MobileFullPage
+        val row: @Composable (SourceEntity) -> Unit = { source ->
+            val sync by remember(source.id) { vm.syncState(source.id) }.collectAsStateWithLifecycle(null)
+            val busy = source.id in deleting || sync?.isActive == true
+            MobileRow(
+                source.name, { menuFor = source }, icon = OwnTVIcon.PLAYLIST,
+                titleColor = if (source.id in hidden) StageColors.Dim else StageColors.Text,
+                line = listOfNotNull(
+                    source.kindName(), expiry[source.id]?.let { stringResource(R.string.settings_sources_expiry, it) },
+                    if (source.id == defaultId) stringResource(R.string.setup_default_playlist) else null,
+                ).joinToString(" \u00b7 "),
+            ) {
+                if (busy) OwnTVSpinner(sizeDp = 22, color = mobileAccent) else OwnTVIcon(OwnTVIcon.MORE, StageColors.Muted)
+            }
         }
         MobileList {
-            items(list, key = { it.id }) { source ->
-                val sync by remember(source.id) { vm.syncState(source.id) }.collectAsStateWithLifecycle(null)
-                val busy = source.id in deleting || sync?.isActive == true
-                MobileRow(
-                    source.name, { menuFor = source }, icon = OwnTVIcon.PLAYLIST,
-                    titleColor = if (source.id in hidden) StageColors.Dim else StageColors.Text,
-                    line = listOfNotNull(
-                        source.kindName(), expiry[source.id]?.let { stringResource(R.string.settings_sources_expiry, it) },
-                        if (source.id == defaultId) stringResource(R.string.setup_default_playlist) else null,
-                    ).joinToString(" \u00b7 "),
-                ) {
-                    if (busy) OwnTVSpinner(sizeDp = 22, color = mobileAccent) else OwnTVIcon(OwnTVIcon.MORE, StageColors.Muted)
+            items(list.filter { it.id !in libraries }, key = { it.id }) { row(it) }
+            if (list.all { it.id in libraries }) {
+                item(key = "add") {
+                    MobileRow(stringResource(R.string.setup_add_playlist), add, icon = OwnTVIcon.ADD, line = stringResource(R.string.settings_sources_empty))
                 }
+            }
+            item(key = "libraries") { MobileGroup(stringResource(R.string.kino_libraries)) }
+            items(KinoPlaces, key = { it }) { place ->
+                val isOn = place !in kinoOff
+                SwitchRow(OwnTVIcon.KINO, stringResource(placeTitle(place)), isOn) { vm.setKinoOff(place, isOn) }
+            }
+            items(list.filter { it.id in libraries }, key = { it.id }) { row(it) }
+            item(key = "add-library") {
+                MobileRow(
+                    stringResource(R.string.kino_add), { nav.open(MobileRoute.AddLibrary) }, icon = OwnTVIcon.ADD,
+                    line = stringResource(R.string.kino_add_hint),
+                )
             }
         }
     }
     menuFor?.let { source ->
-        PlaylistMenu(source, vm, nav, hidden = source.id in hidden, isDefault = source.id == defaultId, onDelete = { removing = source }) { menuFor = null }
+        PlaylistMenu(source, vm, nav, isLibrary = source.id in libraries, hidden = source.id in hidden, isDefault = source.id == defaultId, onDelete = { removing = source }) { menuFor = null }
     }
     removing?.let { source ->
         MobileConfirm(
@@ -103,6 +121,7 @@ private fun PlaylistMenu(
     source: SourceEntity,
     vm: SettingsViewModel,
     nav: MobileNav,
+    isLibrary: Boolean,
     hidden: Boolean,
     isDefault: Boolean,
     onDelete: () -> Unit,
@@ -110,7 +129,7 @@ private fun PlaylistMenu(
 ) = MobileListSheet(source.name, onDismiss) { close ->
     item { MobileRow(stringResource(R.string.settings_refresh_now), { close { vm.resync(source) } }, icon = OwnTVIcon.REFRESH) }
     item { MobileRow(stringResource(R.string.common_edit), { close { nav.open(MobileRoute.EditPlaylist(source)) } }, icon = OwnTVIcon.PENCIL) }
-    item {
+    if (!isLibrary) item {
         val groups = MobileRoute.Groups(MediaType.LIVE, source.id, source.name)
         MobileRow(stringResource(R.string.content_live_groups), { close { nav.open(groups) } }, icon = OwnTVIcon.LIST)
     }
@@ -120,7 +139,7 @@ private fun PlaylistMenu(
             icon = OwnTVIcon.EYE_OFF,
         )
     }
-    item {
+    if (!isLibrary) item {
         MobileCheckRow(
             stringResource(R.string.setup_default_playlist), isDefault,
         ) { close { vm.setDefaultSource(if (isDefault) NO_DEFAULT else source.id) } }

@@ -18,14 +18,14 @@ class MainSectionTest {
     @Test
     fun `sections the playlist has nothing for are not in the menu`() {
         val channelsOnly = MainSection.dynamicVisible(hasLive = true, hasMovies = false, hasSeries = false, hasSports = false)
-        assertEquals(setOf(MainSection.HOME, MainSection.LIVE_TV, MainSection.EPG), channelsOnly)
+        assertEquals(setOf(MainSection.HOME, MainSection.LIVE_TV, MainSection.EPG, MainSection.KINO), channelsOnly)
         assertEquals(MainSection.allBrowse, MainSection.dynamicVisible(true, true, true, hasSports = true))
     }
 
     @Test
     fun `films alone keep the channels screen, the television's first one`() {
         val films = MainSection.dynamicVisible(hasLive = false, hasMovies = true, hasSeries = false)
-        assertEquals(setOf(MainSection.HOME, MainSection.LIVE_TV, MainSection.MOVIES), films)
+        assertEquals(setOf(MainSection.HOME, MainSection.LIVE_TV, MainSection.MOVIES, MainSection.KINO), films)
     }
 
     @Test

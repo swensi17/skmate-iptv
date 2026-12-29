@@ -206,6 +206,7 @@ class ShellViewModel(
     /** The active (default) source's name for the sidebar; null means the profile has none. */
     val sourceSummary: StateFlow<String?> = settings.activeProfileId
         .flatMapLatest { pid -> if (pid < 0) flowOf(emptyList<tv.own.owntv.core.database.entity.SourceEntity>()) else sourceRepository.observeSources(pid) }
+        .combine(settings.librarySourceIds) { sources, libraries -> sources.filter { it.id !in libraries }.ifEmpty { sources } }
         .combine(settings.defaultSourceId) { sources, defaultId ->
             when {
                 sources.isEmpty() -> null

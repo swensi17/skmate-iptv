@@ -13,6 +13,7 @@ import tv.own.owntv.core.database.entity.ContentHashProjection
 import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.SeasonEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
+import tv.own.owntv.core.kino.OwnTitle
 import tv.own.owntv.core.picks.PickSource
 
 /** Series browsing plus the Show → Season → Episode hierarchy. */
@@ -230,6 +231,13 @@ interface SeriesDao {
             "WHERE id > :after AND +sourceId IN (:sourceIds) ORDER BY id LIMIT :limit",
     )
     suspend fun pickSources(sourceIds: List<Long>, after: Long, limit: Int): List<PickSource>
+
+    /** What the film hall shows of a library, in pieces as [pickSources]. */
+    @Query(
+        "SELECT id, sourceId, categoryId, name, year, parsedYear, rating, posterUrl FROM series " +
+            "WHERE id > :after AND +sourceId IN (:sourceIds) ORDER BY id LIMIT :limit",
+    )
+    suspend fun ownTitles(sourceIds: List<Long>, after: Long, limit: Int): List<OwnTitle>
 
     /** The titles of a group after this one, in the playlist's order. */
     @Query(

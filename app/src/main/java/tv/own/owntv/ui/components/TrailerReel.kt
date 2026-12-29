@@ -17,7 +17,7 @@ import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTube
 
 /** The clips of one trailer, the best first, in YouTube's own player: one that does not play gives way to the next. */
 @Stable
-internal class TrailerReel(private val keys: List<String>) {
+internal class TrailerReel(private val keys: List<String>, private val from: Float = 0f) {
     /** Which clip is tried now. */
     var at by mutableIntStateOf(0)
         private set
@@ -42,6 +42,10 @@ internal class TrailerReel(private val keys: List<String>) {
     var quality by mutableStateOf<PlayerConstants.PlaybackQuality?>(null)
         private set
     private var player: YouTubePlayer? = null
+
+    /** Where the viewer goes to; the player is sent there once they stop ([land]). */
+    var aim by mutableStateOf<Float?>(null)
+        private set
 
     val share: Float get() = if (length > 0f) (second / length).coerceIn(0f, 1f) else 0f
 
@@ -83,10 +87,18 @@ internal class TrailerReel(private val keys: List<String>) {
     }
 
     /** The jump is shown at once: a paused player does not tell the time. */
-    fun jump(seconds: Float) {
-        val to = (second + seconds).coerceAtLeast(0f)
+    fun jump(seconds: Float) = goTo(second + seconds)
+
+    fun goTo(place: Float) {
+        val to = place.coerceAtLeast(0f)
         second = if (length > 0f) to.coerceAtMost((length - 1f).coerceAtLeast(0f)) else to
-        player?.seekTo(second)
+        aim = second
+    }
+
+    /** A held key asks for a new place many times a second: the player gets the last of them. */
+    fun land() {
+        aim?.let { player?.seekTo(it) }
+        aim = null
     }
 
     fun release(view: YouTubePlayerView?) {
@@ -97,11 +109,12 @@ internal class TrailerReel(private val keys: List<String>) {
     private inner class Listener : AbstractYouTubePlayerListener() {
         override fun onReady(youTubePlayer: YouTubePlayer) {
             player = youTubePlayer
-            youTubePlayer.loadVideo(keys[at], 0f)
+            youTubePlayer.loadVideo(keys[at], from)
         }
 
         /** Told ten times a second; the line of the time needs whole seconds. */
         override fun onCurrentSecond(youTubePlayer: YouTubePlayer, second: Float) {
+            if (aim != null) return
             val whole = second.toInt().coerceAtLeast(0)
             if (this@TrailerReel.second.toInt() != whole) this@TrailerReel.second = whole.toFloat()
         }
