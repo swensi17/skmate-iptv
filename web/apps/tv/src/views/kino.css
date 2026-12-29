@@ -1,5 +1,6 @@
 /* The page scrolls inside the screen, so that a window over it stands where the viewer is. */
-.screen.kino { display: flex; flex-direction: column; overflow: hidden; }
+/* The page cuts its own edges: cut here as well, the frame of the first card would lose its left side. */
+.screen.kino { display: flex; flex-direction: column; overflow: visible; }
 .kn-page { flex: 1 1 0%; min-height: 0; margin: 0 -12px; padding: 0 12px 60px; box-sizing: border-box; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
 .kn-page::-webkit-scrollbar { display: none; }
 .kino h2 { margin: 0 0 20px; text-align: left; }
