@@ -1,3 +1,4 @@
+import { pcWords } from "../i18n/pcWords";
 import { decodersOf, detectPlatform } from "../platform";
 import { desktop } from "../state/desktop";
 import { rollbackTarget } from "../state/rollback";
@@ -369,6 +370,9 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   add({ key: "tab_CUSTOMIZE", icon: "SORT", title: t("sa_settings_customize"), line: t("sa_settings_line_customize"), hidden: true });
   // 2.5.4: «Метаданные (TMDB)» sits after the categories row (SettingsScreen.kt tab_METADATA).
   add({ key: "tab_METADATA", icon: "IMAGE", title: t("sa_settings_metadata"), line: t(s.metadataOn ? "sa_settings_metadata_provider_plus_tmdb" : "sa_settings_metadata_provider_only") });
+  // A computer alone has them: the trailer behind a film's page and the rows of films over the categories.
+  add({ key: "film_trailer", icon: "PLAY", title: pcWords().trailer, find: "tmdb youtube", end: sw(s.filmTrailer), hidden: !desktop(), ok: () => set({ filmTrailer: !s.filmTrailer }) });
+  add({ key: "film_picks", icon: "MOVIES", title: pcWords().picks, find: "tmdb", end: sw(s.filmPicks), hidden: !desktop(), ok: () => set({ filmPicks: !s.filmPicks }) });
 
   // ---- Настройки плеера
   const extParts = [s.extLive && t("sa_common_nav_live_tv"), s.extMovies && t("sa_common_nav_movies"), s.extSeries && t("sa_common_nav_series")].filter(Boolean) as string[];
@@ -941,7 +945,8 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
     { h: "sa_settings_part_lists" }, "tab_PANEL_WIDTH", "browsing_lists", "tab_CONTENT_MENUS", "tab_WEATHER",
     { h: "sa_settings_part_categories" }, "cat_all", "cat_archive",
     { h: "sa_settings_part_channels_list" }, "vp_channel_numbers", "vp_number_on_logo", "vp_big_program", "vp_days_look", "vp_days_color", "vp_number_per_group", "vp_live_preview", "vp_open_now", "vp_panel_dwell", "vp_preview_audio", "vp_preview_size", "vp_columns", "vp_channel_view", "vp_channel_rows", "vp_list_wrap",
-    { h: "groupRecent" }, "cat_recent", "vp_recents", "recent_pictures", "recent_preview", "home_row", "recent_limit", "recent_clear"],
+    { h: "groupRecent" }, "cat_recent", "vp_recents", "recent_pictures", "recent_preview", "home_row", "recent_limit", "recent_clear",
+    ...(desktop() ? [{ h: "sa_common_nav_movies" } as Item, "film_trailer", "film_picks"] : [])],
   content: ["tab_CUSTOMIZE", "tab_SPORTS"],
   player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_engine", "vp_audio_lang", "vp_surround", "vp_external", "vp_mini", "vp_vod_buffer",
     { h: "sa_settings_vp_cat_controls" }, "vp_tiles_edit", "vp_clock", "clock_corner", "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha", "vp_info_clock", "vp_info_clock_place", "vp_info_first", "vp_info_stream", "vp_info_story", "vp_info_text", "vp_info_hide"],

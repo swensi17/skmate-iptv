@@ -12,6 +12,9 @@ const NONE: Picks = { rows: [], known: new Map() };
 /** The rows of the library shown last: they stand at once when it is opened again. */
 let last: { of: readonly Item[]; lang: string; picks: Picks } | null = null;
 
+/** The poster of a film the playlist gives none for, once the library was looked through. */
+export const foundPoster = (it: Item): string | undefined => knownPoster(last?.picks.known.get(it));
+
 /** The rows [items] give; [steady]: the viewer is already among the posters below, which must not jump. */
 export function useFilmPicks(items: readonly Item[] | null, type: ArtKind, s: Pick<ArtSettings, "metadataOn" | "tmdbKey" | "tmdbLanguage"> & { filmPicks: boolean }, on: boolean, steady: () => boolean): Picks {
   const [picks, setPicks] = useState<Picks>(NONE);

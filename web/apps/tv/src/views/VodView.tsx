@@ -12,7 +12,7 @@ import { LoadingState } from "./Spinner";
 import { SearchEntry } from "./EntryRow";
 import { desktop } from "../state/desktop";
 import { PosterPage } from "./PosterPage";
-import { PickRow, useFilmPicks } from "./FilmPicks";
+import { foundPoster, PickRow, useFilmPicks } from "./FilmPicks";
 import { pcWords } from "../i18n/pcWords";
 import type { Settings } from "../state/settings";
 import { useGatedImage } from "./gatedImage";
@@ -256,12 +256,24 @@ export function VodView(p: {
     ? (settled.trim() ? t("vodNoMoviesFound", { q: settled.trim() }) : t("vodNoMovies"))
     : (settled.trim() ? t("vodNoSeriesFound", { q: settled.trim() }) : t("vodNoSeries"));
 
+  /** A folder of films without pictures takes the first one found. */
+  const folderArt = useMemo(() => {
+    const by = new Map<string | null, string>();
+    if (folders && picks.known.size > 0) for (const it of items ?? []) {
+      if (by.has(it.category)) continue;
+      const art = foundPoster(it);
+      if (!art) continue;
+      by.set(it.category, art);
+      if (!by.has(null)) by.set(null, art);
+    }
+    return by;
+  }, [folders, picks.known]);
   const folderRow = (r: Folder[]) => (
                 <div class="poster-row">
                   {r.map((f) => (
                     <button class="poster" key={f.id ?? ""} data-focus={`vod-folder-${f.id ?? ""}`} onClick={() => openFolder(f)}>
                       <span class="poster-frame">
-                        <Poster src={f.poster} name={f.name} />
+                        <Poster src={f.poster ?? folderArt.get(f.id)} name={f.name} />
                         <span class="poster-year">{f.count}</span>
                       </span>
                       <span class="poster-name">{f.name}</span>
@@ -276,7 +288,7 @@ export function VodView(p: {
                       {/* The year large in the top left corner, the channel (a cinema hall) in the bottom right, both on the
                           poster; under it only the film's own name, and the rating if the provider gives one. */}
                       <span class="poster-frame">
-                        <Poster src={it.poster} name={it.name} logo={(it as { logo?: boolean }).logo} />
+                        <Poster src={it.poster ?? foundPoster(it)} name={it.name} logo={(it as { logo?: boolean }).logo} />
                         {it.year ? <span class="poster-year">{it.year}</span> : null}
                         <ChannelMark name={(it as { channelName?: string }).channelName} logo={(it as { channelLogo?: string }).channelLogo} />
                       </span>
@@ -327,7 +339,7 @@ export function VodView(p: {
           {items === null ? (
             <LoadingState class="vod-state" title={t("playlistLoading")} />
           ) : folders && pc ? (
-            <PosterPage key={`${p.kind}|folders`} rows={folderRows} rowHeight={ROW_H} page={root} idOf={(r) => `vod-folders-${r[0]?.id ?? ""}`} renderRow={folderRow}
+            <PosterPage key={`${p.kind}|folders`} rows={folderRows} rowHeight={ROW_H} page={root} idOf={(r) => `vod-folders-${r[0]?.id ?? ""}`} renderRow={folderRow} back={left.current !== null}
               initialIndex={Math.max(0, folderRows.findIndex((r) => r.some((f) => `vod-folder-${f.id ?? ""}` === left.current)))} />
           ) : folders ? (
             <VirtualList
@@ -345,7 +357,7 @@ export function VodView(p: {
               {error ? <div class="empty-hint">{error}</div> : !settled.trim() ? <div class="empty-hint">{t("vodNoLibraryHint", { path: `${t("sa_common_nav_settings")} › ${t("sa_settings_short_sources")}` })}</div> : null}
             </div>
           ) : pc ? (
-            <PosterPage key={`${p.kind}|${cat}|${settled}|${sort}`} rows={rows} rowHeight={ROW_H} page={root} idOf={(r) => `vod-row-${r[0]?.id ?? ""}`} renderRow={posterRow}
+            <PosterPage key={`${p.kind}|${cat}|${settled}|${sort}`} rows={rows} rowHeight={ROW_H} page={root} idOf={(r) => `vod-row-${r[0]?.id ?? ""}`} renderRow={posterRow} back={backRow >= 0}
               initialIndex={Math.max(0, backRow)} />
           ) : (
             <VirtualList

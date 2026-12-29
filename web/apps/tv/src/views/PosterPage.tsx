@@ -16,12 +16,14 @@ export function PosterPage<T>(p: {
   /** What scrolls: the screen itself. */
   page: RefObject<HTMLElement>;
   initialIndex: number;
+  /** Back to that row: it is shown even when much stands over the first one, and waits drawn for the focus. */
+  back?: boolean;
   idOf: (row: T) => string;
   renderRow: (row: T) => ComponentChildren;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [win, setWin] = useState({ first: p.initialIndex - AHEAD, last: p.initialIndex + AHEAD });
-  const focused = useRef<number | null>(null);
+  const focused = useRef<number | null>(p.back ? p.initialIndex : null);
   const wanted = useRef<{ row: number; column: number } | null>(null);
   const look = () => {
     const page = p.page.current, el = box.current;
@@ -33,7 +35,7 @@ export function PosterPage<T>(p: {
   useLayoutEffect(() => {
     const page = p.page.current, el = box.current;
     if (!page || !el) return;
-    page.scrollTop = p.initialIndex > 0 ? el.offsetTop + p.initialIndex * p.rowHeight - (page.clientHeight - p.rowHeight) / 2 : 0;
+    page.scrollTop = p.back || p.initialIndex > 0 ? el.offsetTop + p.initialIndex * p.rowHeight - (page.clientHeight - p.rowHeight) / 2 : 0;
     look();
     const size = new ResizeObserver(look);
     size.observe(page);
