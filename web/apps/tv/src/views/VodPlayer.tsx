@@ -6,6 +6,7 @@ import { remoteKey } from "../platform";
 import type { Settings } from "../state/settings";
 import { defaultZoom, itemPrefs, showAudioTile, showSubtitleTile, type ZoomMode } from "@skmate/player";
 import { setVodSleep, sleepFor, sleepLeft, vodSleep, type VodSleep } from "../state/sleep";
+import { playerFor, rememberPlayer, useSoundAsk } from "../state/soundPlayer";
 import { usePlayback } from "../state/usePlayback";
 import {
   AspectDialog, compactLayout, CornerClock, infoClockPlace, hms, Loading, PauseMark, PlayerError, SleepDialog, TrackDialog, useZoomStyle,
@@ -50,9 +51,11 @@ export function VodPlayer(p: Props) {
   const video = useRef<HTMLVideoElement>(null);
   const target = useMemo<Channel>(() => ({ id: p.url, name: p.title, url: p.url, group: "", ...(p.headers ? { headers: p.headers } : {}) }), [p.url]);
   const itemKey = p.trackKey ?? p.url;
-  const { state, paused, retry, togglePause, tracks, selectAudio, selectSubtitle, reason } = usePlayback(video, target, {
+  /** Samsung's own player, for a sound track the page's decoder does not tell of. */
+  const [soundOn, setSoundOn] = useState(() => playerFor(itemKey));
+  const { state, engine, paused, retry, togglePause, tracks, selectAudio, selectSubtitle, reason } = usePlayback(video, target, {
     // Settings › films and archive buffer: seconds ahead, 0 = Auto (hls.js' own amount).
-    userAgent: p.settings.userAgent, engine: p.settings.engine, bufferSeconds: p.settings.vodBuffer, openTimeoutMs: p.settings.openTimeout * 1000, autoRestart: p.settings.autoRestart,
+    userAgent: p.settings.userAgent, engine: soundOn ?? p.settings.engine, bufferSeconds: p.settings.vodBuffer, openTimeoutMs: p.settings.openTimeout * 1000, autoRestart: p.settings.autoRestart,
     log: p.settings.playbackLog, trackKey: itemKey, explain: true, nameTracks: true,
   });
   const [pos, setPos] = useState(p.startMs);
@@ -63,6 +66,7 @@ export function VodPlayer(p: Props) {
   const [aspect, setAspect] = useState<ZoomMode>(() => itemPrefs.get(itemKey)?.zoom ?? defaultZoom(p.settings.zoomMode, p.settings.aspect));
   const pickZoom = (z: ZoomMode) => { setAspect(z); itemPrefs.rememberZoom(itemKey, z); };
   const [dialog, setDialog] = useState<"aspect" | "sleep" | "audio" | "subs" | null>(null);
+  const askSound = useSoundAsk({ of: p.url, state, engine, tracks: tracks.audio, toAvplay: () => setSoundOn("avplay"), open: () => setDialog("audio") });
   const [sleep, setSleepState] = useState<VodSleep>(vodSleep);
   const setSleep = (v: VodSleep) => { setVodSleep(v); setSleepState(v); };
   // Settings › autoplay next episode (OwnTVPlayer advanceAfterNaturalEnd): off, an episode ends where it ends. So it does
@@ -186,7 +190,7 @@ export function VodPlayer(p: Props) {
   // As on a channel: the sound with a choice to make, the subtitles with any.
   const tiles: FilmTile[] = [
     ...(showSubtitleTile(tracks.subs) ? [{ id: "vod-subs", icon: "subtitle" as const, label: t("pfSubtitles"), run: () => setDialog("subs") }] : []),
-    ...(showAudioTile(tracks.audio) ? [{ id: "vod-audio", icon: "audio" as const, label: t("pfAudio"), run: () => setDialog("audio") }] : []),
+    ...(showAudioTile(tracks.audio) || askSound ? [{ id: "vod-audio", icon: "audio" as const, label: t("pfAudio"), run: askSound ?? (() => setDialog("audio")) }] : []),
     { id: "vod-aspect", icon: "aspect", label: t("tbAspect"), active: aspect !== "fit", run: () => setDialog("aspect") },
     { id: "vod-sleep", icon: "clock", label: t("tbSleep"), active: sleep !== null, run: () => setDialog("sleep") },
   ];
@@ -231,7 +235,7 @@ export function VodPlayer(p: Props) {
       {dialog === "aspect" ? <AspectDialog value={aspect} onClose={closeDialog} onPick={(a) => { pickZoom(a); closeDialog(); }} /> : null}
       {dialog === "audio" || dialog === "subs" ? (
         <TrackDialog kind={dialog === "audio" ? "audio" : "subtitle"} tracks={dialog === "audio" ? tracks.audio : tracks.subs} onClose={closeDialog}
-          onPick={(x) => { closeDialog(); if (dialog === "audio") { if (x) selectAudio(x); } else selectSubtitle(x); }} />
+          onPick={(x) => { closeDialog(); if (dialog === "audio") { if (x) { if (engine === "avplay") rememberPlayer(itemKey, "avplay"); selectAudio(x); } } else selectSubtitle(x); }} />
       ) : null}
       {dialog === "sleep" ? (
         <SleepDialog leftMs={sleepLeft(sleep, Date.now(), left)} endLabel={dur > 0 ? t("tbSleepEndMovie") : null} onClose={closeDialog}

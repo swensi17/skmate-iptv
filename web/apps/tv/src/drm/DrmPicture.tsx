@@ -8,10 +8,11 @@ import { detectPlatform } from "../platform";
 import { keepArchivePlace, SCRUB_FROM } from "../state/archiveResume";
 import { channelKey } from "../state/favorites";
 import type { Settings } from "../state/settings";
+import { playerFor } from "../state/soundPlayer";
 import { usePlayback } from "../state/usePlayback";
 import { warmNext, warmOnly } from "../state/warmNext";
 import { openedAt, pieceAfter } from "../views/archiveSeek";
-import { REASON_TEXT, useZoomStyle, ZOOM_LABELS } from "../views/PlayerChrome";
+import { REASON_TEXT, trackLabels, useZoomStyle, ZOOM_LABELS } from "../views/PlayerChrome";
 import type { Picture } from "./webHost";
 
 interface Props {
@@ -53,7 +54,7 @@ export function DrmPicture(p: Props) {
   const openAt = useRef(p.openAt);
   openAt.current = p.openAt;
   const play = usePlayback(video, target, {
-    userAgent: settings.userAgent, engine: settings.engine, openTimeoutMs: settings.openTimeout * 1000, autoRestart: settings.autoRestart,
+    userAgent: settings.userAgent, engine: playerFor(key, !archive) ?? settings.engine, openTimeoutMs: settings.openTimeout * 1000, autoRestart: settings.autoRestart,
     bufferSeconds: archive ? settings.vodBuffer : settings.buffer,
     tuneBudgetMs: archive ? 0 : Math.max(0, settings.tuneTimeoutPerPlaylist[p.playlistId] ?? settings.tuneTimeout) * 1000,
     log: settings.playbackLog, trackKey: key, explain: true, live: !archive, small: p.box !== null, keeps: true,
@@ -112,7 +113,10 @@ export function DrmPicture(p: Props) {
       itemPrefs.rememberZoom(key, z);
       return t(ZOOM_LABELS[z]);
     },
-    tracks: (kind) => (kind === "audio" ? now.current.tracks.audio : now.current.tracks.subs).map((x) => ({ id: String(x.id), label: x.label, on: x.selected })),
+    tracks: (kind) => {
+      const list = kind === "audio" ? now.current.tracks.audio : now.current.tracks.subs, names = trackLabels(list, kind === "audio" ? "audio" : "subtitle");
+      return list.map((x, i) => ({ id: String(x.id), label: names[i] as string, on: x.selected }));
+    },
     pickTrack(kind, id) {
       const list = kind === "audio" ? now.current.tracks.audio : now.current.tracks.subs;
       const track = list.filter((x) => String(x.id) === id)[0] ?? null;
