@@ -127,7 +127,7 @@ internal fun BottomTabs(tabs: List<MobileTab>, selected: MobileTab, onSelect: (M
             },
         ),
     ) {
-        tabs.forEach { Tab(it, it == (aimed ?: selected), { onSelect(it) }, Modifier.weight(1f)) }
+        tabs.forEach { Tab(it, BarRules.icon(it, tabs), it == (aimed ?: selected), { onSelect(it) }, Modifier.weight(1f)) }
     }
 }
 
@@ -142,12 +142,12 @@ internal fun tabUnder(x: Float, width: Int, count: Int, rtl: Boolean): Int {
 @Composable
 internal fun SideTabs(tabs: List<MobileTab>, selected: MobileTab, onSelect: (MobileTab) -> Unit) {
     MobileScroll(Modifier.width(sideTabsWidth).padding(horizontal = 6.dp).mobilePanel().padding(vertical = 4.dp)) {
-        tabs.forEach { Tab(it, it == selected, { onSelect(it) }, Modifier.fillMaxWidth().padding(horizontal = 4.dp)) }
+        tabs.forEach { Tab(it, BarRules.icon(it, tabs), it == selected, { onSelect(it) }, Modifier.fillMaxWidth().padding(horizontal = 4.dp)) }
     }
 }
 
 @Composable
-private fun Tab(tab: MobileTab, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
+private fun Tab(tab: MobileTab, icon: OwnTVIcon, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
     // The section open is lit, the rest are dimmed: nothing else marks it. One held down lights up and gives a little.
     val touches = remember { MutableInteractionSource() }
     val held by touches.collectIsPressedAsState()
@@ -159,7 +159,7 @@ private fun Tab(tab: MobileTab, selected: Boolean, onClick: () -> Unit, modifier
             .graphicsLayer { scaleX = scale; scaleY = scale }.padding(horizontal = 2.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
-        OwnTVIcon(tab.icon, ink, Modifier.size(26.dp))
+        OwnTVIcon(icon, ink, Modifier.size(26.dp))
         if (BarPrefs.labels) MobileFitText(name, MobileType.Label, ink, Modifier.padding(top = 5.dp), least = 6.sp, align = TextAlign.Center)
     }
 }

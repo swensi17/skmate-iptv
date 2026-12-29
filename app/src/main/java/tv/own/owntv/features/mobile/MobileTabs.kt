@@ -84,6 +84,10 @@ internal object BarRules {
         return if (at < 0) wanted else wanted.toMutableList().apply { set(at, MobileTab.KINO) }
     }
 
+    /** The hall alone wears the films' own mark; [beside] Films or Series, that of a hall. */
+    fun icon(tab: MobileTab, beside: List<MobileTab>): OwnTVIcon =
+        if (tab == MobileTab.KINO && beside.none { it in Films }) MobileTab.MOVIES.icon else tab.icon
+
     fun canTurn(shown: List<MobileTab>, tab: MobileTab): Boolean =
         if (tab in shown) tab != MobileTab.SETTINGS && shown.size > LEAST else shown.size < MOST
 

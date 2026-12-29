@@ -313,6 +313,7 @@ fun StageRail(
                         .pointerInput(Unit) { detectTapGestures { onSelect(MainSection.HOME) } },
                 )
             } else RailBrand(open, onHome = { onSelect(MainSection.HOME) })
+            val hasFilms = items.any { it in MainSection.filmSections }
             val sections = @Composable {
                 if (nowPlaying != null) {
                     RailItem(
@@ -333,6 +334,8 @@ fun StageRail(
                             tvBox && section == MainSection.LIVE_TV -> OwnTVIcon.HOME
                             // TV-box look: Settings is a gear, as everywhere else on a TV.
                             tvBox && section == MainSection.MORE -> OwnTVIcon.GEAR
+                            // Alone the hall wears the films' own mark; beside Films or Series, that of a hall.
+                            section == MainSection.KINO && !hasFilms -> OwnTVIcon.MOVIES
                             else -> section.stageIcon
                         },
                         label = stringResource((if (tvBox && section == MainSection.LIVE_TV) MainSection.HOME else section).labelRes),

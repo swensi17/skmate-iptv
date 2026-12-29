@@ -40,6 +40,12 @@ class MobileTabsTest {
         assertEquals("films apart stay as chosen", films, BarRules.shown(all + MainSection.KINO, films))
     }
 
+    @Test fun `the hall alone wears the mark of films`() {
+        assertEquals(MOVIES.icon, BarRules.icon(KINO, listOf(CHANNELS, KINO, SETTINGS)))
+        assertEquals(KINO.icon, BarRules.icon(KINO, listOf(CHANNELS, MOVIES, SERIES, KINO, SETTINGS)))
+        assertEquals(SEARCH.icon, BarRules.icon(SEARCH, listOf(KINO, SEARCH)))
+    }
+
     @Test fun `a chosen bar keeps its order, without hidden sections and never without settings`() {
         assertEquals(listOf(SEARCH, CHANNELS, SETTINGS), BarRules.shown(live, listOf(SEARCH, MOVIES, CHANNELS)))
         assertEquals(listOf(CHANNELS, SETTINGS), BarRules.shown(live, listOf(MOVIES, SERIES, SETTINGS)))

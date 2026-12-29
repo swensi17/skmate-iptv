@@ -123,7 +123,8 @@ fun NavigationSettingsPopup(
                 StagePill(
                     text = stringResource(section.labelRes),
                     onClick = { onSectionHidden(section, shown) },
-                    icon = icon,
+                    // Alone the hall wears the films' own mark, as in the menu.
+                    icon = if (section == MainSection.KINO && !hasFilms) OwnTVIcon.MOVIES else icon,
                     trailingIcon = if (shown) OwnTVIcon.CHECK else OwnTVIcon.EYE_OFF,
                     dimmed = !shown,
                 )

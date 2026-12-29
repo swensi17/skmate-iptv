@@ -46,7 +46,8 @@ internal fun MobileBarSettings(visible: Set<MainSection>, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val isApart by settings.filmsApart.collectAsStateWithLifecycle(false)
     val shown = BarRules.shown(visible, BarPrefs.chosen)
-    val rest = BarRules.possible(visible) - shown.toSet()
+    val all = BarRules.possible(visible)
+    val rest = all - shown.toSet()
     MobileFullPage(stringResource(R.string.mobile_bar), onBack) {
         MobileScroll(Modifier.fillMaxSize(), Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             MobileText(
@@ -54,11 +55,11 @@ internal fun MobileBarSettings(visible: Set<MainSection>, onBack: () -> Unit) {
                 Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 28.dp, vertical = 8.dp),
             )
             MobileCard {
-                shown.forEach { key(it) { ShownRow(it, shown) } }
+                shown.forEach { key(it) { ShownRow(it, shown, BarRules.icon(it, all)) } }
             }
             if (rest.isNotEmpty()) {
                 MobileCard(modifier = Modifier.padding(top = 12.dp)) {
-                    rest.forEach { key(it) { TurnRow(it, shown) } }
+                    rest.forEach { key(it) { TurnRow(it, shown, BarRules.icon(it, all)) } }
                 }
             }
             MobileCard(modifier = Modifier.padding(top = 12.dp)) {
@@ -77,7 +78,7 @@ internal fun MobileBarSettings(visible: Set<MainSection>, onBack: () -> Unit) {
 }
 
 @Composable
-private fun ShownRow(tab: MobileTab, shown: List<MobileTab>) = TurnRow(tab, shown) {
+private fun ShownRow(tab: MobileTab, shown: List<MobileTab>, icon: OwnTVIcon) = TurnRow(tab, shown, icon) {
     val at = shown.indexOf(tab)
     Step(OwnTVIcon.CHEVRON_UP, R.string.settings_row_menu_move_up, at > 0) { BarPrefs.choose(BarRules.moved(shown, tab, -1)) }
     Step(OwnTVIcon.CHEVRON_DOWN, R.string.settings_row_menu_move_down, at < shown.lastIndex) { BarPrefs.choose(BarRules.moved(shown, tab, 1)) }
@@ -85,11 +86,11 @@ private fun ShownRow(tab: MobileTab, shown: List<MobileTab>) = TurnRow(tab, show
 
 /** The settings stay on the bar: their row has no switch and only moves. */
 @Composable
-private fun TurnRow(tab: MobileTab, shown: List<MobileTab>, steps: @Composable () -> Unit = {}) {
+private fun TurnRow(tab: MobileTab, shown: List<MobileTab>, icon: OwnTVIcon, steps: @Composable () -> Unit = {}) {
     val on = tab in shown
     val can = BarRules.canTurn(shown, tab)
     MobileRow(
-        stringResource(tab.label), if (can) ({ BarPrefs.choose(BarRules.turned(shown, tab)) }) else null, icon = tab.icon,
+        stringResource(tab.label), if (can) ({ BarPrefs.choose(BarRules.turned(shown, tab)) }) else null, icon = icon,
         touch = if (on) MobileHaptics.OFF else MobileHaptics.ON,
     ) {
         steps()
