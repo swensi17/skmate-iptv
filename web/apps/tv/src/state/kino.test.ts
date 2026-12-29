@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { choices, clipOf, indexOf, isPicked, kindOf, kinoOff, NO_PICK, ownItem, partsOf, picked, rowsOf, setKinoOff, toItem, type KinoFilm, type KinoRow, type KinoTiles } from "./kino";
+import { choices, clipOf, FAVS, HERE, indexOf, isPicked, kindOf, kinoOff, NO_PICK, ownFilms, ownItem, partsOf, picked, rowsOf, setKinoOff, toItem, type KinoFilm, type KinoRow, type KinoTiles } from "./kino";
 
 const film = (n: number, o: Partial<KinoFilm> = {}): KinoFilm => ({ id: `m${n}`, k: "m", n: `Фильм ${n}`, y: 1950 + n, g: ["комедия"], c: ["SU"], m: 90, r: 7, v: 100 - n, p: "/p.jpg", b: "/b.jpg", d: "", s: "Мосфильм", yt: [`key${n}`], ...o });
 
@@ -69,5 +69,18 @@ describe("the film hall", () => {
     expect(of("kidsets")?.map((x) => x.id).sort()).toEqual(["pixar", "s-1"]);
     expect(of("shows")?.map((x) => [x.n, x.shows, x.fan?.length])).toEqual([[4, 4, 3], [4, 4, 3]]);
     expect(of("parts")).toBeUndefined();
+  });
+  it("the open playlist's films stand by their category, those for adults only when asked for", async () => {
+    vi.stubGlobal("fetch", () => Promise.reject(new Error("no net")));
+    const movies = [1, 2, 3, 4, 5, 6, 7].map((n) => ({ id: `x${n}`, name: `Фильм ${n} (2020)`, category: "7", url: "u" })), shows = [{ id: "s1", name: "Шоу", category: "7" }];
+    const adult = { id: "a1", name: "Ночь", category: "9", url: "u" };
+    const all = await ownFilms({ folders: true, categories: async (k) => (k === "movie" ? [{ id: "7", name: "Кино UZ" }, { id: "9", name: "XXX" }] : [{ id: "7", name: "Сериалы UZ" }]), movies: async () => [...movies, adult], shows: async () => shows, episodes: async () => [] });
+    vi.unstubAllGlobals();
+    expect(all.map((x) => x.kino.s)).toEqual(all.map(() => HERE));
+    expect(rowsOf(all, {}).map((r) => r.name)).toEqual(["Кино UZ"]);
+    expect(picked(all, { ...NO_PICK, from: HERE }).length).toBe(8);
+    expect(picked(all, { ...NO_PICK, cat: "Сериалы UZ" }).map((x) => x.id)).toEqual(["s1"]);
+    expect(picked(all, { ...NO_PICK, cat: "XXX" }).map((x) => x.id)).toEqual(["a1"]);
+    expect(picked(all, { ...NO_PICK, cat: FAVS }, (x) => x.id === "x2").map((x) => x.id)).toEqual(["x2"]);
   });
 });
