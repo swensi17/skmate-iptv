@@ -5365,8 +5365,15 @@ class OwnTVPlayer(
                                 // Both are skipped on emulators (translated GL crashes) and software above
                                 // 1080p (it can't sustain it — the guard would trip; a clean error is better).
                             } else {
-                                android.util.Log.w(TAG, "direct failed — retries exhausted, showing error")
-                                scope.launch { _buffering.value = false; _error.value = PlaybackFailure.DecoderBusy }
+                                android.util.Log.w(TAG, "direct failed — retries exhausted")
+                                scope.launch {
+                                    if (gen != loadGeneration) return@launch
+                                    // The other engine opens the decoder its own way, or takes a software one: a film gets
+                                    // that try before its error, as after any other failure of mpv.
+                                    if (!isLiveContent && fallbackToExoVod(PlaybackFailure.DecoderBusy, mpvStuck = false)) return@launch
+                                    _buffering.value = false
+                                    _error.value = PlaybackFailure.DecoderBusy
+                                }
                             }
                             return@mpvAsync
                         }
