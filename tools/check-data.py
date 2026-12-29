@@ -89,7 +89,8 @@ def pick(pid):
     """Нажимает Enter на строке «Выбрать файл» и вводит путь в окне системы."""
     if os.name != "nt":
         subprocess.run(["xdotool", "key", "Return"]); time.sleep(3); shot(pid, "dialog")
-        subprocess.run(["xdotool", "type", "--delay", "30", mine]); time.sleep(1); subprocess.run(["xdotool", "key", "Return"]); return
+        # Первая косая черта открывает строку пути, и пока та появляется, следующие буквы теряются.
+        subprocess.run(["xdotool", "type", mine[0]]); time.sleep(1); subprocess.run(["xdotool", "type", "--delay", "30", mine[1:]]); time.sleep(1); subprocess.run(["xdotool", "key", "Return"]); return
     import ctypes; u = ctypes.windll.user32; u.FindWindowW.restype = u.GetDlgItem.restype = ctypes.c_void_p
     u.GetDlgItem.argtypes = [ctypes.c_void_p, ctypes.c_int]; u.SendMessageW.argtypes = u.PostMessageW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_void_p, ctypes.c_void_p]; u.SetForegroundWindow.argtypes = [ctypes.c_void_p]
     main = u.FindWindowW(None, "SkMate IPTV"); u.SetForegroundWindow(main); time.sleep(.5); u.keybd_event(13, 28, 0, 0); time.sleep(.08); u.keybd_event(13, 28, 2, 0)
