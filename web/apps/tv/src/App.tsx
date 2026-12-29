@@ -110,7 +110,9 @@ const VOD_NAV: Array<[Section, StageIconName, Key]> = [
 const KINO_NAV: [Section, StageIconName, Key] = ["kino", "kino", "sa_common_nav_movies"];
 const FULL_NAV = [NAV[0]!, NAV[1]!, ...VOD_NAV, NAV[2]!, KINO_NAV, NAV[3]!];
 /** Films and series are inside the film hall, under its one item; the viewer may have their own two back. */
-const navWith = (has: Filled, always: boolean, apart: boolean) => FULL_NAV.filter(([id]) => (apart || (id !== "movies" && id !== "series")) && isShown(id, has, always));
+const navWith = (has: Filled, always: boolean, apart: boolean) => FULL_NAV.filter(([id]) => (apart || (id !== "movies" && id !== "series")) && isShown(id, has, always))
+  // Alone it wears the films' own mark; beside Films, which has it, that of a hall.
+  .map((x): (typeof FULL_NAV)[number] => (x[0] === "kino" && !apart ? [x[0], "movies", x[2]] : x));
 /** A second Back on the channels screen within this leaves the app (OwnTVShell.kt ExitBackWindowMs). */
 const kinoHall = kinoSource();
 const EXIT_BACK_MS = 2000;
