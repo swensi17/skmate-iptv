@@ -1,7 +1,7 @@
 name: Ves
 on:
   push:
-    branches: [ proverka-27-vse ]
+    branches: [ proverka-28-skorost ]
 concurrency: { group: "ves-${{ github.sha }}", cancel-in-progress: false }
 permissions:
   contents: read
@@ -75,7 +75,7 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, 'без экрана') && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 110
-    strategy: { fail-fast: false, max-parallel: 14, matrix: { v: [ m-back28 ] } }
+    strategy: { fail-fast: false, max-parallel: 14, matrix: { v: [ speed-2 ] } }
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       ANDROID_AVD_HOME: /home/runner/avd

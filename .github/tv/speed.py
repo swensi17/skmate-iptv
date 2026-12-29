@@ -62,6 +62,7 @@ def measure(v,n,first):
 still(True); over=int(sh('grep MemTotal /proc/meminfo').split()[1])//1024-1000
 say('hog',sh(f'mkdir -p /data/local/hog; mount -t tmpfs -o size={over+20}m tmpfs /data/local/hog && dd if=/dev/zero of=/data/local/hog/z bs=1048576 count={over} 2>&1 | tail -1') if over>30 else '')
 vs=sys.argv[1].split(',')
+if LIGHT: import skor; skor.main(vs); sys.exit(0)
 for n in range(1):
     for v in vs: part(lambda:measure(v,n,n==0))
 sys.exit(0)
