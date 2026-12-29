@@ -16,6 +16,9 @@ export class MpegTsEngine implements PlayerEngine {
   private stopped = false;
   onBroken: ((why: string) => void) | undefined;
 
+  /** [least]: nothing kept ahead but what one read brings (Settings › live buffer, "No buffer"). */
+  constructor(private readonly least = false) {}
+
   supports(source: Source): boolean {
     return typeof MediaSource !== "undefined" && !/\.m3u8?(\?|$)/i.test(source.url);
   }
@@ -36,12 +39,12 @@ export class MpegTsEngine implements PlayerEngine {
           liveBufferLatencyChasing: !source.fromStart,
           // Chasing the live edge with mpegts.js' defaults (1.5 s behind, 0.5 s kept) made a TV's picture jump and
           // stall; a little more room keeps it smooth, still close to live.
-          liveBufferLatencyMaxLatency: 3.0, liveBufferLatencyMinRemain: 1.0,
+          liveBufferLatencyMaxLatency: this.least ? 1.5 : 3.0, liveBufferLatencyMinRemain: this.least ? 0.5 : 1.0,
           // A provider that redirects to its stream server: the next reads go there straight.
           reuseRedirectedURL: true,
           // A small stash smooths a provider's uneven delivery (mpegts.js documents stalls on network jitter without it);
           // 128 KB is a fraction of a second of picture, so the first frame is not held back. Played picture is let go soon: a minute of 4K behind the playhead is hundreds of MB a TV's browser has to hold.
-          enableStashBuffer: true, stashInitialSize: 128 * 1024, autoCleanupSourceBuffer: true,
+          enableStashBuffer: !this.least, stashInitialSize: 128 * 1024, autoCleanupSourceBuffer: true,
           autoCleanupMaxBackwardDuration: 20, autoCleanupMinBackwardDuration: 10,
         },
       );

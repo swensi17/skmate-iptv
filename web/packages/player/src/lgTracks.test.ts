@@ -60,6 +60,16 @@ describe("the subtitles inside a stream on LG (#5170)", () => {
     expect(calls.map((c) => c.uri)).toEqual(["subscribe"]);
   });
 
+  it("names the sound tracks the element only counts (#6017)", () => {
+    const video = Object.assign(element(), { audioTracks: [{ label: "", language: "", enabled: true }, { label: "", language: "", enabled: false }] });
+    const src = lgTracks(video, new LgSubtitles(video, Bridge));
+    expect(src.audio().map((a) => a.lang)).toEqual(["", ""]);
+    video.mediaId = "_B";
+    vi.advanceTimersByTime(300);
+    calls[0]?.b.onservicecallback?.(JSON.stringify({ sourceInfo: { programInfo: [{ audioTrackInfo: [{ language: "rus" }, { language: "(null)" }] }] } }));
+    expect(src.audio().map((a) => [a.id, a.lang, a.selected])).toEqual([[0, "rus", true], [1, "", false]]);
+  });
+
   it("keeps quiet where the TV has no such service, where the element names its own, and on a broken answer", () => {
     const video = element([{ kind: "subtitles", label: "Own", language: "en", mode: "disabled" }]);
     const tv = new LgSubtitles(video, null);

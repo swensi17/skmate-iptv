@@ -7,11 +7,13 @@ import { lazyView, preloadViews } from "./views/lazyView";
 import { Guard } from "./views/Guard";
 import { loadMultiviewScreen, loadSearchView, loadSettingsSheet, loadSportView, loadVodDetails, loadVodPlayer, loadVodView } from "./views/screens";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { archiveUrl, canRemind, clampTiles, nextEpisode, previousEpisode, openGrid, type Grid, type Episode, type Movie, type Show, hashPin, validPin, verifyPin, adultResetLeftAfter, ADULT_RESET_MS, ADULT_RESET_TICK_MS, type Channel, type Reminder } from "@skmate/core";
+import { archiveUrl, canRemind, canResume, clampTiles, nextEpisode, previousEpisode, openGrid, type Grid, type Episode, type Movie, type Show, hashPin, validPin, verifyPin, adultResetLeftAfter, ADULT_RESET_MS, ADULT_RESET_TICK_MS, type Channel, type Reminder } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
 import { isCompact, Icon, installDpad, isBack, pagingDirection, Presence, setHaptics, useLayout, watchFrames, type IconName } from "@skmate/ui";
 import { applyLanguage, loadLanguage, t, type Key } from "./i18n";
+import { setSoundSetting, soundSettingChanged } from "./state/soundSetting";
 import skLogo from "./assets/skmate-sk.png";
+import { FAV_ORDER, followOrder, loadChannelOrder, saveChannelOrder } from "./state/channelOrder";
 import { channelKey, favKey, loadFavorites, migrateFavorites, saveFavorites, toggle } from "./state/favorites";
 import { applyAll, DEFAULTS, liveSettingsFor, load, save, type Settings } from "./state/settings";
 import { GuideContext } from "./state/GuideContext";
@@ -19,8 +21,10 @@ import { EditsContext, type EditsApi } from "./state/EditsContext";
 import { RecentContext, type RecentApi } from "./state/RecentContext";
 import { applyEdits, laterShift, editGuide, editKey, isAdultFor, loadEdits, patchEdit, followEdits, saveEdits, type ChannelEdits } from "./state/channelEdits";
 import { followList } from "./state/followList";
+import { usePictures } from "./state/logoPictures";
 import { historyKey, historyResolver } from "./state/history";
 import { findSeen, playlistOf } from "./state/seen";
+import { markOf as tileMark, useHomeRow } from "./state/homeRow";
 import { useHistory } from "./state/useHistory";
 import { UiContext } from "./state/UiContext";
 import { useGuide } from "./state/useGuide";
@@ -129,6 +133,7 @@ export function App() {
   const [vodPlay, setVodPlay] = useState<{
     key: string; title: string; subtitle?: string; url: string; headers?: Record<string, string>; startMs: number;
     meta: Omit<Progress, "positionMs" | "durationMs" | "at">; next?: { label: string; play: () => void } | null; prev?: { label: string; play: () => void } | null;
+    episodes?: Episode[];
   } | null>(null);
   // The multiview: several live channels on one screen; the provider's connection limit comes with it.
   const [multiview, setMultiview] = useState<{ grid: Grid; limit: number } | null>(null);
@@ -247,6 +252,8 @@ export function App() {
   // The playlist was read again and changed (or "Update now"): the guide follows it (#668).
   useEffect(() => { if (pl.renewed > 0) void guide.sync(); }, [pl.renewed]);
   applyLanguage(settings.language); // before anything is drawn: the whole screen speaks one language
+  setSoundSetting(settings.audioLang);
+  useEffect(() => { soundSettingChanged(); }, [settings.audioLang, settings.language]);
   // Another language chosen: its table is fetched, then the screen is drawn again in it.
   const [langReady, setLangReady] = useState(0);
   // Settings › vibration (and a profile or a reset that changes it) reaches the phone's buzz at once.
@@ -276,7 +283,16 @@ export function App() {
   useEffect(() => { saveFavorites(favorites); }, [favorites]);
   // Favourites saved by the tvg-id alone move to the channel they stood for (2.6.2), once the playlist is in.
   // Once the whole list is in (not again for each part of it shown while a stored copy is read).
-  useEffect(() => { if (!pl.loaded) return; const next = migrateFavorites(favorites, pl.channels); if (next) setFavorites(next); }, [pl.channels, pl.loaded]);
+  useEffect(() => { 
+    if (!pl.loaded) return;
+    const moved = new Map<string, string>();
+    const next = migrateFavorites(favorites, pl.channels, moved);
+    if (!next) return;
+    // Their order goes with them, before the screens read it again.
+    const order = loadChannelOrder(), favs = followOrder(order[FAV_ORDER], moved);
+    if (favs && favs !== order[FAV_ORDER]) saveChannelOrder({ ...order, [FAV_ORDER]: [...favs] });
+    setFavorites(next);
+  }, [pl.channels, pl.loaded]);
   // ◀ with nothing further left on the screen opens the side menu, however the screen was entered (OwnTVShell.kt: the
   // content box's onKeyEvent calls focusRail when moveFocus(Left) fails). Seen after every other handler had its turn:
   // one that took the key stops it, and the D-pad that found a place moved the focus.
@@ -352,9 +368,10 @@ export function App() {
     // The channels: a first Back goes back into what was being watched (#5536), a second within 2 s leaves the app.
     if (Date.now() - backAt < EXIT_BACK_MS) return exitApp();
     setBackAt(Date.now());
-    if (!isCompact()) backToWatched.current(); // a phone only says so: its Back led into the player and out of it for ever
+    // A phone only says so: its Back led into the player and out of it for ever. So does a viewer who wants it as before (#5997).
+    if (settings.backToLive && !isCompact()) backToWatched.current();
     return true;
-  }, () => { if (!desktop()) exitApp(); /* a window has its own button; on a TV Back held about a second closes the app (MainActivity.kt:66-75) */ }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, pickingAvatar, details, multiview, sheet, sheetPage, sheetFrom, playing, section, guideAsLive, full?.on]);
+  }, () => { if (!desktop()) exitApp(); /* a window has its own button; on a TV Back held about a second closes the app (MainActivity.kt:66-75) */ }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, pickingAvatar, details, multiview, sheet, sheetPage, sheetFrom, playing, section, guideAsLive, full?.on, settings.backToLive]);
 
   // The second Back of the two comes to the player that the first one opened: before the player's own answer to it.
   useEffect(() => {
@@ -557,7 +574,8 @@ export function App() {
   }), [edits, edited.hidden, allChannels]);
   // The edited guide is made when the guide or the channels change, not with the minute: each minute only the time moves.
   const editedGuide = useMemo(() => editGuide(guide.data, allChannels, edits), [guide.data, allChannels, edits]);
-  const guideValue = useMemo(() => ({ data: editedGuide, now: guide.now, logos: settings.logoSource }), [editedGuide, guide.now, settings.logoSource]);
+  const pictures = usePictures();
+  const guideValue = useMemo(() => ({ data: editedGuide, now: guide.now, logos: settings.logoSource, pictures }), [editedGuide, guide.now, settings.logoSource, pictures]);
   // A provider's catalogue does not come from the channels: the list read again must not download it anew ("Update now" does).
   const vodEntries = pl.active && fromEntries(pl.active.url) ? pl.channels : NO_CHANNELS;
   const vodOwn = useMemo(() => (pl.active ? vodSourceOf(pl.active.url, vodEntries, hideAdult) : null), [pl.active?.url, vodEntries, hideAdult, pl.renewed]);
@@ -631,11 +649,13 @@ export function App() {
     const pv = previousEpisode(episodes, e.id);
     setVodPlay({
       key: progressKey(placeOf(e.id), "series", e.id), title: show.name, subtitle: `${episodeLabel(e)}${e.title ? `  ${e.title}` : ""}`, url: e.url,
-      headers: e.headers, startMs, meta: { kind: "series", itemId: show.id, name: show.name, poster: show.poster, item: show, episodeId: e.id, episodeLabel: episodeLabel(e) },
+      headers: e.headers, startMs, meta: { kind: "series", itemId: show.id, name: show.name, poster: show.poster, item: show, episodeId: e.id, episodeLabel: episodeLabel(e) }, episodes,
       next: n ? { label: `${episodeLabel(n)}${n.title ? `  ${n.title}` : ""}`, play: () => playEpisode(show, episodes, n, 0) } : null,
       prev: pv ? { label: `${episodeLabel(pv)}${pv.title ? `  ${pv.title}` : ""}`, play: () => playEpisode(show, episodes, pv, 0) } : null,
     });
   };
+  /** The places reached in the episodes, for the player's own list of them. */
+  const episodePlaces = () => { const all = loadProgress(); return (id: string): Progress | undefined => all[progressKey(placeOf(id), "series", id)]; };
   const seen = useHistory(channels, pl.active?.id ?? "", pl.store.list.length, pl.loaded, settings.recentLimit);
   const recents = seen.recents;
   const recentApi = useMemo<RecentApi>(() => {
@@ -669,11 +689,32 @@ export function App() {
     document.addEventListener("visibilitychange", left);
     return () => { window.removeEventListener("pagehide", gone); document.removeEventListener("visibilitychange", left); };
   }, []);
+  // Samsung's home screen: the recently watched channels as tiles, and the channel of the tile that was chosen there. A
+  // profile with a PIN shows nothing outside of itself, and adult channels never stand there.
+  const homeRow = useMemo(() => (!pl.loaded || !book ? null : !settings.homeRow || me?.pinHash ? [] : recents.filter((c) => !isAdultFor(c, edits))),
+    [recents, pl.loaded, !book, settings.homeRow, me?.pinHash, edits]);
+  const tileNow = useRef<string | null>(null);
+  const [tile, setTile] = useState<string | null>(null);
+  useHomeRow(homeRow, !!(playing || vodPlay || multiview), t("groupRecent"), (mark) => { tileNow.current = mark; setTile(mark); });
+  useEffect(() => {
+    if (!tile || !unlocked || book === null || redo || channels.length === 0) return;
+    const c = recents.find((x) => tileMark(x) === tile) ?? (pl.loaded ? channels.find((x) => tileMark(x) === tile) : undefined);
+    if (!c && !pl.loaded) return; // the playlist still comes in part by part
+    tileNow.current = null;
+    setTile(null);
+    if (!c) { setFlash({ icon: "warning", text: t("sa_settings_startup_channel_unavailable") }); return; }
+    startupDone.current = true;
+    setVodPlay(null);
+    setMultiview(null);
+    const list = allListFor(c, channels);
+    if (startsOnAll()) startAll.current = list;
+    setPlaying({ list, index: list.indexOf(c) });
+  }, [tile, unlocked, book, redo, channels, recents, pl.loaded]);
   // settings functions (Android): Запуск приложения, once, when the app first shows unlocked (OwnTVShell.kt): the last
   // channel or the chosen one full screen; a chosen channel that is gone says so and the channels stay.
   const startupDone = useRef(false);
   useEffect(() => {
-    if (startupDone.current || !unlocked || book === null || redo) return;
+    if (startupDone.current || tileNow.current || !unlocked || book === null || redo) return;
     const mode = settings.startup;
     if (mode !== "last" && mode !== "channel") { startupDone.current = true; return; }
     if (channels.length === 0) {
@@ -703,7 +744,7 @@ export function App() {
       return;
     }
     if (mode === "channel") setFlash({ icon: "warning", text: t("sa_settings_startup_channel_unavailable") });
-  }, [unlocked, book, redo, channels, pl.status.kind, pl.loaded]);
+  }, [unlocked, book, redo, channels, pl.status.kind, pl.loaded, tile]);
   // The start plays the last channel as soon as it is in, often while a kept copy of the playlist still comes in part by
   // part: the list it plays from is then a part of the playlist. Once the whole one is there it becomes the list, so
   // the player's channels say "All channels" and CH+/CH- walk every channel (2.8.9).
@@ -741,7 +782,7 @@ export function App() {
   useEffect(() => {
     const resume = () => {
       const s = relaunchState.current;
-      if (document.hidden || !s.unlocked || s.book === null || s.redo) return;
+      if (document.hidden || tileNow.current || !s.unlocked || s.book === null || s.redo) return;
       if (s.playing || s.vodPlay || s.multiview || s.channels.length === 0) return;
       const mode = s.settings.startup;
       const c = mode === "last" ? s.recents[0] : mode === "channel" ? historyResolver(s.channels)(s.settings.startupChannel) : undefined;
@@ -961,7 +1002,7 @@ export function App() {
           onRenameProfile={(name) => { const b = bookNow.current; if (b) updateBook(renameProfile(b, b.activeId, name)); }} onAskDeleteProfile={askDeleteProfile}
           onSetPin={() => withOwnPin(askNewPin)} /* a set PIN is asked for first: a child could put another in its place */ onRemovePin={removePin} onToggleKids={toggleKids} onToggleAdultLock={toggleAdultLock} onChangeAdultPin={changeAdultPin} onCancelAdultReset={cancelAdultReset}
           onQr={(name, address) => setQr({ name, address })}
-          update={update} onRedoWizard={() => { setSheet(false); setPlaying(null); setRedo(true); }} channels={channels}
+          update={update} onRedoWizard={() => { setSheet(false); setPlaying(null); setVodPlay(null); setRedo(true); }} channels={channels}
         />
         </Guard>
       )}
@@ -1034,15 +1075,26 @@ export function App() {
   if (vodPlay) {
     return (
       <UiContext.Provider value={ui}>
+      <GuideContext.Provider value={guideValue}><EditsContext.Provider value={editsApi}><RecentContext.Provider value={recentApi}>
         <VodPlayer
           key={vodPlay.url} title={vodPlay.title} subtitle={vodPlay.subtitle} url={vodPlay.url} headers={vodPlay.headers} startMs={vodPlay.startMs}
           settings={settings} next={vodPlay.next} prev={vodPlay.prev}
           // player functions (Android): zoom and audio/subtitle choice are remembered per film or whole series
           trackKey={`${playlistId}:${vodPlay.meta.kind}:${vodPlay.meta.itemId}`}
           onProgress={(positionMs, durationMs) => saveProgress(vodPlay.key, { ...vodPlay.meta, positionMs, durationMs, at: Date.now() })}
-          onExit={() => { setVodPlay(null); setProgressTick((n) => n + 1); }} suspended={prompt !== null}
+          onExit={() => { setVodPlay(null); setProgressTick((n) => n + 1); }} suspended={sheet || prompt !== null || asking}
+          item={vodPlay.meta.item} kind={vodPlay.meta.kind} onOpenSettings={() => openSheet(null, "menu")}
+          favorite={isMarked(filmMarks, placeOf(vodPlay.meta.itemId), vodPlay.meta.kind, vodPlay.meta.itemId)}
+          onFavorite={() => setFilmMarks(toggleFilmMark(placeOf(vodPlay.meta.itemId), vodPlay.meta.kind, vodPlay.meta.itemId))}
+          series={vodPlay.episodes ? { episodes: vodPlay.episodes, current: vodPlay.meta.episodeId ?? "", places: episodePlaces, play: (e) => {
+            const g = episodePlaces()(e.id);
+            playEpisode(vodPlay.meta.item as Show, vodPlay.episodes as Episode[], e, g && canResume(g.positionMs, g.durationMs) ? g.positionMs : 0);
+          } } : null}
         />
+        {settingsLayer}
         {overPicture}
+        {questions}
+      </RecentContext.Provider></EditsContext.Provider></GuideContext.Provider>
       </UiContext.Provider>
     );
   }

@@ -95,9 +95,10 @@
 
 /* The tile row (TvBoxLiveHud.kt): spread evenly, a 64 disc (white on focus) over an 18 px caption. */
 .tb-tiles { display: flex; align-items: flex-start; pointer-events: auto; }
-/* A film has two to four of them: together in the middle, not spread over the screen. */
-.tb-tiles.film { justify-content: center; }
-:root:not([data-layout="compact"]) .tb-tiles.film > .tb-tile { flex: 0 0 200px; }
+/* A film's tiles stand together in the middle, not spread over the screen: 200 wide, narrower when there are many. */
+.tb-tiles.vod-tiles > .tb-tile { max-width: 200px; }
+.tb-tiles.vod-tiles > .tb-tile:first-child { margin-left: auto; }
+.tb-tiles.vod-tiles > .tb-tile:last-child { margin-right: auto; }
 .tb-tile { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none; outline: none; font-family: inherit; cursor: pointer; color: rgba(255, 255, 255, .86); }
 .tb-disc { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
 .tb-tile-label { max-width: 100%; margin-top: 18px; padding: 0 4px; box-sizing: border-box; font-size: 18px; font-weight: 500; line-height: 1.3; color: rgba(255, 255, 255, .78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -337,6 +338,13 @@
 .tr-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .tr-name { max-width: 100%; font-size: 18px; font-weight: 500; color: rgba(255, 255, 255, .8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tr-card:focus .tr-name { color: #fff; font-weight: 600; }
+/* What is on, as a picture: the logo small in the corner, the title on a dark foot. */
+.tr-pic { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
+.tr-card.pic { justify-content: space-between; align-items: flex-start; }
+.tr-card.pic::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 74px; z-index: 1; background: linear-gradient(to top, rgba(0, 0, 0, .88), rgba(0, 0, 0, .6) 45%, rgba(0, 0, 0, 0)); }
+.tr-card.pic .tr-logo { position: relative; z-index: 1; width: 44px; height: 34px; padding: 3px; box-sizing: border-box; border-radius: 7px; background: rgba(0, 0, 0, .55); }
+.tr-card.pic .tr-name { position: relative; z-index: 1; color: #fff; }
+.tr-card.pic .tr-bar { z-index: 1; }
 .tr-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, .14); }
 .tr-bar i { display: block; height: 100%; background: rgba(255, 255, 255, .7); }
 .tr-wrap + .tb-tiles { margin-top: 30px; }
@@ -376,6 +384,18 @@
   .pv-about-card > .pv-about-desc { margin-top: 8px; min-height: 40px; }
   .pv-about-next { margin-top: 8px; padding-top: 8px; }
 }
+/* The episodes, chosen over the film: the seasons in one row that slides, the season's episodes under it. */
+.vod-seasons { display: flex; margin: 0 -8px 14px; padding: 8px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.vod-seasons::-webkit-scrollbar { display: none; }
+.vod-seasons > .vod-season { flex: none; box-sizing: border-box; height: 56px; padding: 0 22px; border: 2px solid transparent; border-radius: 14px; background: rgba(var(--st-ink-rgb), .08); color: var(--st-text); font: inherit; font-size: 21px; font-weight: 600; cursor: pointer; }
+.vod-seasons > .vod-season + .vod-season { margin-left: 10px; }
+.vod-seasons > .vod-season.on:not(:focus) { border-color: var(--st-accent); }
+.vod-eps .vlist { margin: 0 -12px; }
+.vod-eps .vlist .st-option { width: 100%; margin: 0; }
+:root[data-layout="compact"] .vod-eps .vlist { margin: 0; }
+html:root[data-layout="compact"] .st-popup.vod-eps .vlist .st-option { width: 100%; margin: 0; }
+html:root[data-layout="compact"] .st-popup.vod-eps .vlist .st-option-title { white-space: nowrap; }
+:root[data-layout="compact"] .vod-seasons > .vod-season { height: 44px; padding: 0 16px; font-size: 15px; }
 
 /* #735: the programme column in the player's channel panel, over the picture's side */
 .tp-guide { position: absolute; top: 0; right: 0; bottom: 0; left: 700px; z-index: 6; background: var(--st-page, #1d1f23); }

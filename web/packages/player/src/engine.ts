@@ -1,5 +1,5 @@
 import type { EngineFacts } from "./facts";
-import type { TrackSource } from "./tracks";
+import type { TrackOption, TrackSource } from "./tracks";
 
 /** What a player engine must offer; the ladder and the UI know nothing beyond this. */
 export interface Source {
@@ -12,6 +12,11 @@ export interface Source {
   fromStart?: boolean;
   /** A live channel (true), a film or a recording (false); absent: not said. Read by the Windows and Linux app alone. */
   live?: boolean;
+  /**
+   * The sound track to begin with, asked as soon as the engine knows the list: before the first of it is heard. null: as it
+   * is. [anew]: the stream has just been opened, whatever was tried on it before.
+   */
+  sound?: (tracks: TrackOption[], anew?: boolean) => TrackOption | null;
 }
 
 export type FailReason = "error" | "timeout" | "unsupported";

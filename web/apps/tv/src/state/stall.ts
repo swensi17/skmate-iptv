@@ -75,3 +75,25 @@ export class PictureWatch {
     return "frozen";
   }
 }
+
+/** So long after a pause a jump back is the TV's doing: it let the stream go meanwhile and opened it from its start. */
+const RETURN_MS = 15_000;
+const JUMP_BACK_S = 30;
+/** Where a recording was paused: played on, it must not begin again (#5886). */
+export class PausePlace {
+  private at = 0;
+  private until = 0;
+  pause(at: number): void { this.at = at; this.until = 0; }
+  play(now: number): void { this.until = this.at > 0 ? now + RETURN_MS : 0; }
+  /** The viewer winds it, or another one opens: the place is of no use. */
+  forget(): void { this.at = this.until = 0; }
+  /** The place to go back to, when the clock [at] tells that the recording has begun again; else null. */
+  look(at: number, now: number): number | null {
+    if (!this.until) return null;
+    if (now > this.until) { this.forget(); return null; }
+    if (at > this.at - JUMP_BACK_S) return null;
+    const back = this.at;
+    this.forget();
+    return back;
+  }
+}

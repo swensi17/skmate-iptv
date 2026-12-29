@@ -2,12 +2,25 @@ import { describe, expect, it } from "vitest";
 import { ACTIONS, actionOf, DEFAULT_KEYS, FREE_KEYS } from "./actions";
 import { keyName, makeKeys } from "./keys";
 import { lastOf, pageOf, pagesOf, topOf } from "./list";
-import { defaults, parsePrefs } from "./prefs";
+import { defaults, followRows, parsePrefs } from "./prefs";
 import { clampMoment, heldStep } from "./seek";
 import { WORDS } from "./strings/keys";
 import { wordsFor } from "./strings";
 import { TABLE } from "./strings/table";
 import { ACCENTS, contrast, look, shades, THEME_ORDER } from "./theme";
+
+describe("the number of channels chosen in the app", () => {
+  const p = defaults();
+  it("is followed once each time it is set, a number chosen here stays", () => {
+    expect(followRows(p, 0)).toEqual({ rows: 0 });
+    expect(followRows(p, 10)).toEqual({ rows: 10, lines: 10 });
+    expect(followRows({ ...p, lines: 22 }, 10)).toEqual({ rows: 10 });
+    expect(followRows({ ...p, lines: 22, rows: 10 }, 10)).toBe(null);
+    expect(followRows({ ...p, lines: 22, rows: 10 }, 15)).toEqual({ rows: 15, lines: 15 });
+    expect(followRows({ ...p, lines: 10, rows: 10 }, 0)).toEqual({ rows: 0, lines: 16 });
+    expect(followRows({ ...p, lines: 22, rows: 10 }, 0)).toEqual({ rows: 0 });
+  });
+});
 
 describe("pages of rows that differ in height", () => {
   const heads = [1, 6, 14, 18], head = (i: number) => heads.indexOf(i) >= 0, units = (i: number) => (head(i) ? 1 : 2);

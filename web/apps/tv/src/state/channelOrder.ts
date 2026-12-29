@@ -62,6 +62,12 @@ export function orderChannels<T extends Channel>(list: readonly T[], order: read
   return list.map((c, i) => ({ c, i, r: rank.get(saved.get(editKey(c)) ?? "") ?? 1e9 })).sort((a, b) => a.r - b.r || a.i - b.i).map((x) => x.c);
 }
 
+/** [order] with the channels that moved to another address kept in their places; the same list when none of them is in it. */
+export function followOrder(order: readonly string[] | undefined, moved: ReadonlyMap<string, string>): readonly string[] | undefined {
+  if (!order || !order.some((k) => moved.has(k))) return order;
+  return Array.from(new Set(order.map((k) => moved.get(k) ?? k)));
+}
+
 /**
  * The order to keep after the viewer arranged [shown] (the context's channels on this playlist): keys saved before for
  * channels not here now (another playlist's favourites, hidden ones) stay at the end.

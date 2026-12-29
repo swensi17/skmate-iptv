@@ -1,7 +1,7 @@
 import { PlayFailure, type PlayerEngine, type Source } from "../engine";
 import type { EngineFacts } from "../facts";
 import { afterPaint, onPictureMoved } from "../place";
-import type { TrackOption, TrackSource } from "../tracks";
+import { saidLanguage, type TrackOption, type TrackSource } from "../tracks";
 
 /*
  * Samsung's own player (webapis.avplay, Tizen): the one way to choose the sound of a raw MPEG-TS stream with several
@@ -83,7 +83,10 @@ export function avTrackOption(t: AvTrack, n: number, selected: boolean): TrackOp
     const m = /language"?\s*[:=]\s*"?([A-Za-z-]{2,8})/.exec(t.extra_info || "");
     lang = m ? (m[1] as string) : "";
   }
-  return { id: t.index, label: label || lang || `${n + 1}`, lang, selected };
+  lang = saidLanguage(lang);
+  // With no name and no language its number stands for a name: the choice is remembered by it.
+  const codec = /"?fourCC"?\s*[:=]\s*"?([\w-]+)/i.exec(t.extra_info || "")?.[1];
+  return { id: t.index, label: label || (lang ? "" : `${n + 1}`), lang, selected, ...(codec ? { codec } : {}) };
 }
 
 /** The object and the page's (empty, hidden) video carry this while the picture stands: the page is see-through over it (platform/videoPlane.ts). */
@@ -120,6 +123,14 @@ function streamSize(av: AvPlay): { w: number; h: number } | null {
 
 /** No subtitles, said to the Windows and Linux app's player. */
 const NO_TRACK = -1;
+/** What the TV tells of the stream it plays: the page's element is empty meanwhile, and the info named the player alone (#5843). */
+export function avFacts(current: readonly AvTrack[] | null | undefined): EngineFacts | null {
+  const of = (type: string, name: string): string =>
+    new RegExp(`"?\\b${name}"?\\s*[:=]\\s*"?([\\w.-]+)`, "i").exec(current?.find((t) => t.type === type)?.extra_info || "")?.[1] ?? "";
+  const n = (s: string) => (Number(s) > 0 ? Number(s) : null);
+  const codec = of("VIDEO", "fourCC"), height = n(of("VIDEO", "height")), channels = n(of("AUDIO", "channels")), bits = n(of("VIDEO", "bit_rate"));
+  return codec || height || channels ? { codec: codec || null, height, channels, kbps: bits ? Math.round(bits / 1000) : null } : null;
+}
 
 type Box = [number, number, number, number];
 /**
@@ -215,6 +226,10 @@ export class AvPlayEngine implements PlayerEngine {
             if (source.fromStart && !av.setSource) { try { av.seekTo?.(0, () => undefined, () => undefined); } catch { /* refused */ } }
             av.play();
             plays = true;
+            // The TV takes a sound track only once it plays (AVPlay API): asked at once, before the first of it is heard.
+            const own = this.tracks();
+            const sound = own && source.sound?.(own.audio(), true);
+            if (own && sound) own.selectAudio(sound.id);
             // The picture lies on the plane under the page: from now on the page is see-through over it.
             this.shows = true;
             this.object?.setAttribute(PLANE_ATTR, "on");
@@ -247,9 +262,13 @@ export class AvPlayEngine implements PlayerEngine {
    */
   private mirror(video: HTMLVideoElement, av: AvPlay): void {
     const state = (): string => { try { return av.getState?.() ?? ""; } catch { return ""; } };
+    // Paused for long, or behind another app: the TV may have closed its player. It is a pause still, at its place, or the
+    // viewer's play would be taken for one more pause.
+    const gone = (): boolean => /^(NONE|IDLE)$/.test(state());
+    let held = false;
     const own = (name: string, d: PropertyDescriptor) => { try { Object.defineProperty(video, name, { configurable: true, ...d }); } catch { /* a locked element */ } };
     own("currentTime", {
-      get: () => { if (this.over) return this.at; try { return (av.getCurrentTime?.() ?? 0) / 1000; } catch { return 0; } },
+      get: () => { if (this.over || held && gone()) return this.at; try { return (av.getCurrentTime?.() ?? 0) / 1000; } catch { return 0; } },
       set: (t: number) => { this.over = false; try { av.seekTo?.(Math.max(0, t * 1000), () => undefined, () => undefined); } catch { /* refused */ } },
     });
     own("duration", { get: () => { try { const ms = av.getDuration?.() ?? 0; return ms > 0 ? ms / 1000 : Infinity; } catch { return Infinity; } } });
@@ -259,9 +278,16 @@ export class AvPlayEngine implements PlayerEngine {
       own("readyState", { get: () => 4 });
     }
     if (av.setMuted) { const say = () => { if (!this.stopped) av.setMuted?.(video.muted); }; video.addEventListener("volumechange", say); this.hush = () => video.removeEventListener("volumechange", say); }
-    own("paused", { get: () => state() === "PAUSED" });
-    own("pause", { value: () => { try { av.pause?.(); } catch { /* not playing */ } video.dispatchEvent(new Event("pause")); } });
-    own("play", { value: () => { try { av.play(); } catch { /* not ready */ } video.dispatchEvent(new Event("play")); return Promise.resolve(); } });
+    own("paused", { get: () => state() === "PAUSED" || held && gone() });
+    own("pause", { value: () => { this.at = video.currentTime || this.at; held = true; try { av.pause?.(); } catch { /* not playing */ } video.dispatchEvent(new Event("pause")); } });
+    own("play", { value: () => {
+      const closed = gone(); // then play() goes nowhere
+      held = false;
+      try { av.play(); } catch { /* not ready */ }
+      video.dispatchEvent(new Event("play"));
+      if (closed) this.fail("closed while paused");
+      return Promise.resolve();
+    } });
     this.mirrored = video;
   }
 
@@ -283,11 +309,6 @@ export class AvPlayEngine implements PlayerEngine {
     box.observe(video);
     window.addEventListener("resize", go);
     this.unwatch = () => { box.disconnect(); window.removeEventListener("resize", go); };
-  }
-
-  facts(): EngineFacts | null {
-    const f = desktop()?.facts();
-    return f ? { codec: f.video, fps: f.fps } : null;
   }
 
   private toldAt = 0;
@@ -435,6 +456,12 @@ export class AvPlayEngine implements PlayerEngine {
       this.rect = "";
       this.place();
     }, LOOK_MS);
+  }
+
+  facts(): EngineFacts | null {
+    const pc = desktop();
+    if (pc) { const f = pc.facts(); return f ? { codec: f.video, fps: f.fps } : null; }
+    try { return avFacts(avplay()?.getCurrentStreamInfo?.()); } catch { return null; }
   }
 
   tracks(): TrackSource | null {

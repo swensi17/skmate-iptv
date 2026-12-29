@@ -76,11 +76,53 @@ describe("the remote", () => {
     vi.advanceTimersByTime(6000);
     expect(r.all("d-bar")).toHaveLength(0);
   });
+  it("plays under the list and returns to the first channel on Back, when OK is set to keep the list (#5975)", () => {
+    const f = fake(100, { loadPrefs: () => '{"stay":true}' }), r = start(f.host);
+    tap("ok"); expect(title(r)).toBe("All · 100"); // nothing played before: there is nothing to return to
+    tap("ok"); expect(title(r)).toBe(null); // it plays already: the second OK is the whole screen
+    tap("ok"); expect(title(r)).toBe("All · 100");
+    tap("down", "down", "ok"); expect(title(r)).toBe("All · 100");
+    tap("down", "ok"); expect(title(r)).toBe("All · 100");
+    expect(f.log.filter((x) => x.startsWith("open"))).toEqual(["open c0 ~all", "open c2 ~all", "open c3 ~all"]);
+    tap("back"); expect(title(r)).toBe(null);
+    expect(f.host.play().id).toBe("c0");
+    tap("ok", "down", "ok", "ok"); expect(title(r)).toBe(null);
+    expect(f.host.play().id).toBe("c1"); // chosen: nothing to return to any more
+    tap("ok", "back"); expect(f.host.play().id).toBe("c1");
+  });
+  it("returns to the recording the list was opened over", () => {
+    const f = fake(100, { loadPrefs: () => '{"stay":true}' });
+    start(f.host);
+    tap("ok", "ok"); f.host.openAt("c0", Date.now() - 5400000, true); f.log.length = 0;
+    tap("ok", "down", "ok", "back");
+    expect(f.log.filter((x) => /^(open|at) /.test(x))).toEqual(["open c1 ~all", expect.stringMatching(/^at c0 -/)]);
+  });
+  it("shows as many channels as the app's own settings say, until another number is chosen here (#5976)", () => {
+    let rows = 10; const f = fake(100, { rows: () => rows, text: () => 1.2 }), r = start(f.host);
+    expect(names(r).filter((x) => x)).toHaveLength(10);
+    rows = 15; f.tell("look"); expect(names(r).filter((x) => x)).toHaveLength(15); expect(JSON.parse(f.prefs()!)).toMatchObject({ lines: 15, rows: 15 });
+    rows = 0; f.tell("look"); expect(JSON.parse(f.prefs()!)).toMatchObject({ lines: 16, rows: 0 });
+  });
   it("turns pages with CH and steps round the ends", () => {
     const r = start(fake().host);
     tap("chDown"); expect(picked(r)).toBe("Channel 17");
-    tap("chUp", "up"); expect(picked(r)).toBe("Channel 100");
+    tap("1", "0", "0", "ok"); expect(picked(r)).toBe("Channel 100");
     tap("down"); expect(picked(r)).toBe("Channel 1");
+  });
+  it("leads from the first row up to the search and the guide, and Back returns to the list", () => {
+    const f = fake(), r = start(f.host);
+    tap("up"); expect(title(r)).toBe("Menu"); expect(picked(r)).toBe("Search");
+    tap("up"); expect(picked(r)).toBe("TV guide");
+    tap("back"); expect(title(r)).toBe("All · 100"); expect(picked(r)).toBe("Channel 1");
+    tap("left"); expect(title(r)).toBe("Categories");
+    while (picked(r) !== "Fav") tap("up");
+    tap("up"); expect(title(r)).toBe("Menu"); expect(picked(r)).toBe("Search");
+  });
+  it("does not open the menu while up is held", () => {
+    const r = start(fake().host);
+    tap("down"); app!.key("up", true, false);
+    for (let i = 0; i < 20; i++) { app!.key("up", true, true); vi.advanceTimersByTime(40); }
+    expect(title(r)).toBe("All · 100"); expect(picked(r)).toBe("Channel 1");
   });
   it("leaves no empty room under the last row of any list, and fills no page twice on the way (#2.9.24)", () => {
     vi.stubGlobal("requestAnimationFrame", (cb: () => void) => setTimeout(cb, 0));
@@ -94,7 +136,7 @@ describe("the remote", () => {
       expect(rows[rows.length - 1]!.className, what).toContain("pick");
       for (let i = 1; i < rows.length; i++) { const [a, b] = box(rows[i - 1] as FakeElement); expect(a + b, what).toBe(box(rows[i] as FakeElement)[0]); }
     };
-    tap("up"); ends("channels"); const last = names(r); expect(last[last.length - 1]).toBe("Channel 100");
+    tap("1", "0", "0", "ok"); ends("channels"); const last = names(r); expect(last[last.length - 1]).toBe("Channel 100");
     // Up through the same page: its rows do not move until the cursor leaves it.
     for (let i = 1; i < last.length; i++) { tap("up"); expect(names(r)).toEqual(last); }
     tap("up"); expect(names(r)).not.toEqual(last); expect(picked(r)).toBe(`Channel ${100 - last.length}`);
@@ -206,7 +248,7 @@ describe("the remote", () => {
     tap("blue"); hold("ok"); expect(title(r)).not.toBe("All");
     tap("back", "back"); app!.stop();
     const q = start(f.host);
-    tap("blue", "up", "up"); expect(picked(q)).toBe("Home");
+    tap("blue", "down", "down"); expect(picked(q)).toBe("Home");
     hold("ok"); expect(title(q)).toBe("Home"); tap("ok", "up", "ok"); expect(f.log).toContain("moveCategory H G");
     expect(title(q)).toBe("Categories");
     hold("ok"); tap("down", "ok"); expect(f.log.some((x) => x.startsWith("hideCategory"))).toBe(true);
@@ -236,7 +278,7 @@ describe("the remote", () => {
   it("gives a number only the room its own page needs, however long the list", () => {
     const f = fake(4134), r = start(f.host);
     const room = (): string => r.all("d-num")[0]!.style.width as string;
-    const short = room(); tap("up"); expect(picked(r)).toBe("Channel 4134");
+    const short = room(); tap("4", "1", "3", "4", "ok"); expect(picked(r)).toBe("Channel 4134");
     expect(parseFloat(short)).toBeLessThan(1.5); expect(parseFloat(room())).toBeGreaterThan(2.4);
   });
   it("marks a channel with records by the clock and the days, in the list and in the guide", () => {
@@ -518,7 +560,7 @@ describe("what comes from the app", () => {
   it("draws one page of rows however long the list is", () => {
     const r = start(fake(10000).host);
     expect(r.all("d-row")).toHaveLength(16);
-    tap("up"); expect(picked(r)).toBe("Channel 10000");
+    tap("1", "0", "0", "0", "0", "ok"); expect(picked(r)).toBe("Channel 10000");
     expect(r.all("d-row").length).toBeLessThanOrEqual(16);
   });
 });

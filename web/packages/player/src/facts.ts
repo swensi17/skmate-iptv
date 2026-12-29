@@ -23,6 +23,8 @@ export interface EngineFacts {
   kbps?: number | null;
   /** The length of the live playlist's segments, seconds, where the player has read it. */
   segmentSec?: number | null;
+  /** The picture's lines, where the page's own element stays empty (Samsung's player). */
+  height?: number | null;
 }
 
 const CODEC_NAMES: Record<string, string> = {
@@ -39,6 +41,13 @@ export function codecName(raw: string | null | undefined): string | null {
   if (!c) return null;
   return CODEC_NAMES[c] ?? c.toUpperCase();
 }
+
+/** A sound codec as people know it: "ac-3" and "AC3" are AC3, "mp4a.40.2" AAC. */
+export function soundCodecName(raw: string | null | undefined): string {
+  const c = (raw ?? "").trim().toLowerCase().split(".")[0] ?? "";
+  return SOUND_CODECS[c] ?? c.toUpperCase();
+}
+const SOUND_CODECS: Record<string, string> = { mp4a: "AAC", aac: "AAC", "ac-3": "AC3", ac3: "AC3", "ec-3": "E-AC3", eac3: "E-AC3", mp2: "MP2", mp3: "MP3", dtsc: "DTS", dts: "DTS" };
 
 /** The frame rates television uses (film, PAL, NTSC and their doubles). */
 const STANDARD_FPS = [24, 25, 30, 50, 60];
@@ -113,7 +122,7 @@ export function nextFacts(prev: StreamFacts | null, last: FactsSample | null, cu
   }
   if (kbps == null && engine?.kbps && engine.kbps > 0) kbps = Math.round(engine.kbps);
   return {
-    height: height > 0 ? height : prev?.height ?? null,
+    height: height > 0 ? height : engine?.height || (prev?.height ?? null),
     fps,
     codec: codecName(engine?.codec) ?? prev?.codec ?? null,
     channels: engine?.channels && engine.channels > 0 ? engine.channels : prev?.channels ?? null,

@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildBackup, parseBackup } from "./backup";
-import { copyTime, KEEP_COPIES, saveCopy, savedCopies, type CopyStore, type SavedCopy } from "./savedCopies";
+import { copyFault, copyTime, KEEP_COPIES, saveCopy, savedCopies, SILENT_MS, type CopyStore, type SavedCopy } from "./savedCopies";
 
 const disk = (room = Infinity) => {
   const kept = new Map<number, SavedCopy>();
@@ -65,5 +65,23 @@ describe("a copy on a TV with no room (#5560)", () => {
     await expect(saveCopy(backup(3), { ...store, put: async () => { throw new Error("UnknownError"); } }, async (n) => { steps.push(n); })).rejects.toThrow("Unknown");
     expect(steps).toEqual([]);
     expect((await savedCopies(store)).map((c) => c.at)).toEqual([2, 1]);
+  });
+});
+
+describe("why a copy was not kept", () => {
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+  it("a store that says nothing ends the wait, and is not called full", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("indexedDB", { open: () => ({}) });
+    let why: unknown = null;
+    void saveCopy(backup(1)).catch((e: unknown) => { why = e; });
+    await vi.advanceTimersByTimeAsync(2 * SILENT_MS + 1);
+    expect(why).toBeInstanceOf(Error);
+    expect(copyFault(why)).toBe("sa_settings_backup_export_error");
+  });
+  it("a full one is", () => {
+    const e = new Error("Encountered full disk while committing transaction.");
+    e.name = "QuotaExceededError";
+    expect(copyFault(e)).toBe("bkNoRoom");
   });
 });

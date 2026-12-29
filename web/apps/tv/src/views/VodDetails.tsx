@@ -61,6 +61,17 @@ function Person({ name, photo }: { name: string; photo: string | null }) {
 
 type List = "genres" | "makers" | "tags";
 
+/** When it came out, what it cost, where it was made. A tablet has them beside the poster, the rest under the text. */
+function Cells({ facts, top }: { facts: FilmFacts | null; top?: boolean }) {
+  const lang = document.documentElement.lang || "en";
+  const cells: Array<[string, string]> = [];
+  if (facts?.released) cells.push([t("filmRelease"), longDate(facts.released, lang)]);
+  if (facts?.budget) cells.push([t("filmBudget"), dollars(facts.budget, lang)]);
+  if (facts && facts.countries.length > 0) cells.push([t("filmCountries"), facts.countries.map((c) => countryName(c, lang)).join(", ")]);
+  if (cells.length === 0) return null;
+  return <dl class={`film-cells${top ? " film-cells-top" : ""}`}>{cells.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
+}
+
 /** Below the first screen: what it is about, the dates and the money, the lists, the cast. */
 function About({ facts, plot, compact, photos }: { facts: FilmFacts | null; plot: string | undefined; compact: boolean; photos: boolean }) {
   const [open, setOpen] = useState<List | null>(null);
@@ -75,25 +86,21 @@ function About({ facts, plot, compact, photos }: { facts: FilmFacts | null; plot
     return () => window.removeEventListener("resize", look);
   }, [facts, open, near]);
   useEffect(() => { if (open) words.current?.scrollIntoView({ block: "nearest" }); }, [open]);
-  const lang = document.documentElement.lang || "en";
-  const cells: Array<[string, string]> = [];
-  if (facts?.released) cells.push([t("filmRelease"), longDate(facts.released, lang)]);
-  if (facts?.budget) cells.push([t("filmBudget"), dollars(facts.budget, lang)]);
-  if (facts && facts.countries.length > 0) cells.push([t("filmCountries"), facts.countries.map((c) => countryName(c, lang)).join(", ")]);
+  const cells = !!facts && (!!facts.released || !!facts.budget || facts.countries.length > 0);
   const all: Array<[List, string, string[]]> = [["genres", t("filmGenres"), facts?.genres ?? []], ["makers", t("filmMakers"), facts?.makers ?? []], ["tags", t("filmTags"), facts?.tags ?? []]];
   const lists = all.filter(([, , v]) => v.length > 0);
   const shown = lists.filter(([k]) => k === open)[0];
   const cast = facts?.cast ?? [];
-  if (!plot && cells.length === 0 && lists.length === 0 && cast.length === 0) return null;
+  if (!plot && !cells && lists.length === 0 && cast.length === 0) return null;
   // On a TV the arrows go from one block to the next, so a text to read is a stop as well.
   const stop = (id: string) => (compact ? {} : { "data-focus": id, tabIndex: 0 });
   return (
-    <section class="film-about">
+    <section class={`film-about${plot || lists.length > 0 ? "" : " bare"}`}>
       <h3 class="film-h">{t("filmDetails")}</h3>
-      {plot || cells.length > 0 ? (
+      {plot || cells ? (
         <div class="film-read" {...stop("film-read")}>
           {plot ? <p class="film-plot">{plot}</p> : null}
-          {cells.length > 0 ? <dl class="film-cells">{cells.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl> : null}
+          <Cells facts={facts} />
         </div>
       ) : null}
       {lists.length > 0 ? (
@@ -157,7 +164,14 @@ export function VodDetails(p: {
   const { compact } = useLayout();
   const root = useReturnFocus();
   const scroller = useRef<HTMLDivElement>(null);
-  useEffect(() => { focusFirst(document, "vd-play"); }, [p.item.id, episodes === null, failed]);
+  const opened = useRef("");
+  useEffect(() => {
+    // The episodes came while the viewer was at the heart or reading below: the cursor stays where it was put.
+    const on = document.activeElement as HTMLElement | null, moved = !!on && on !== root.current && !!root.current?.contains(on);
+    if (opened.current === p.item.id && moved && !/^vd-(play|close)$/.test(on?.dataset.focus ?? "")) return;
+    opened.current = p.item.id;
+    focusFirst(document, "vd-play");
+  }, [p.item.id, episodes === null, failed]);
 
   const { facts, still } = useFilmFacts(p.item, p.kind === "movie" ? "movie" : "tv", p.settings, compact);
   const seasons = useMemo(() => (episodes ? seasonsOf(episodes) : []), [episodes]);
@@ -226,6 +240,7 @@ export function VodDetails(p: {
               {facts?.tagline ? <div class="film-tagline">{facts.tagline}</div> : null}
               {chips.length > 0 ? <div class="film-chips">{chips}</div> : null}
               {words ? <div class="film-meta">{words}</div> : null}
+              {compact ? <Cells facts={facts} top /> : null}
               {!facts && p.item.plot ? <div class="film-brief">{p.item.plot}</div> : null}
             </div>
             <div class="film-actions">

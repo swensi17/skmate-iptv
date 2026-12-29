@@ -2,6 +2,7 @@ import {
   isAdultCategory, m3uLibrary, parseXtreamCategories, parseXtreamEpisodes, parseXtreamMovies, parseXtreamShows, xtreamAccount,
   xtreamApiUrl, type Channel, type Episode, type Movie, type Show, type VodCategory, type XtreamAccount,
 } from "@skmate/core";
+import { pageUrl } from "@skmate/player";
 import { desktop } from "./desktop";
 import { isStalker } from "./playlists";
 
@@ -29,7 +30,7 @@ async function getJson(url: string): Promise<unknown> {
   const ctl = typeof AbortController === "function" ? new AbortController() : null;
   const timer = setTimeout(() => ctl?.abort(), TIMEOUT_MS);
   try {
-    const res = await fetch(url, ctl ? { signal: ctl.signal } : {});
+    const res = await fetch(pageUrl(url), ctl ? { signal: ctl.signal } : {});
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.json();
   } finally {

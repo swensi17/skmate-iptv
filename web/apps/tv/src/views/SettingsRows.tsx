@@ -8,7 +8,7 @@ import { bigDropAll } from "../state/fetchPlaylist";
 import { guideKv } from "../state/useGuide";
 import { clearJournal, entriesNow, lineOf } from "../state/journal";
 import { currentReport, sendReport } from "../state/report";
-import { fullOrder, moveTile, PLAYER_TILES, tilesHere } from "../state/playerTiles";
+import { fullOrder, moveTile, PLAYER_TILES, tileOff, tilesHere, toggleTile } from "../state/playerTiles";
 import { measureMemory, sizeLabel, type MemoryUse } from "../state/memory";
 import { ColorWindow } from "./ColorWindow";
 import type { ComponentChildren } from "preact";
@@ -18,14 +18,18 @@ import { festiveSeason } from "./Festive";
 import { t, type Key } from "../i18n";
 import { LANGUAGES } from "../i18n/languages";
 import { SearchIndex, type Channel } from "@skmate/core";
-import { itemPrefs } from "@skmate/player";
+import { itemPrefs, SOUND_OF_APP, SOUND_OF_STREAM } from "@skmate/player";
+import { languageChoices } from "../i18n/trackLanguages";
 import { historyKey } from "../state/history";
 import { FOCUS_PRESETS } from "../state/look";
+import { hasHomeRow, homeRowAnswer } from "../state/homeRow";
 import type { PlaylistEntry } from "../state/playlists";
-import { ACCENTS, accentColor, bufferFor, CHANNEL_ROWS, clampZoom, type ChannelRows, type ChannelView, type Settings, TONES } from "../state/settings";
+import { ACCENTS, accentColor, bufferFor, CHANNEL_ROWS, clampZoom, type ChannelRows, type ChannelView, type Settings, TONES, type UpdateCheck, updateCheckOf, withUpdateCheck } from "../state/settings";
 import { BigStepper, ChoiceList, onOffText, SIcon, pl, SwitchList, tf, useSheet, useSheetBack, type Choice } from "./SettingsKit";
 import { Presence } from "@skmate/ui";
 import { TextEntry } from "./TextEntry";
+import { canPickFolder } from "../platform/files";
+import { folderLine, LogoFolderEditor } from "./LogoFolder";
 
 /*
  * Every row of the Android settings groups, by its Android key (SettingsScreen.kt root rows, VideoPlayerSettingsScreen.kt
@@ -108,7 +112,7 @@ const OFFSETS: number[] = Array.from({ length: (840 + 720) / 15 + 1 }, (_, i) =>
 
 const leadLabel = (n: number) => (n === 0 ? t("sa_settings_reminder_at_start") : tf("sa_content_remind_before", tf("sa_player_duration_minutes", n)));
 const latencyLabel = (l: string, custom: number) =>
-  l === "low" ? t("sa_settings_live_latency_low") : l === "stable" ? t("sa_settings_live_latency_stable") : l === "custom" ? secs(custom) : t("sa_settings_live_latency_balanced");
+  l === "none" ? t("noBuffer") : l === "low" ? t("sa_settings_live_latency_low") : l === "stable" ? t("sa_settings_live_latency_stable") : l === "custom" ? secs(custom) : t("sa_settings_live_latency_balanced");
 const vodBufferLabel = (n: number) => (n === 0 ? t("sa_settings_vod_network_auto") : n % 60 === 0 ? tf("sa_player_duration_minutes", n / 60) : secs(n));
 const timeoutLabel = (n: number) => (n === 0 ? t("sa_common_never") : secs(n));
 
@@ -133,7 +137,8 @@ const STARTUPS: Array<{ v: Settings["startup"]; k: Key }> = [
   { v: "home", k: "sa_settings_startup_home" }, { v: "last", k: "sa_settings_startup_last_channel" },
   { v: "favorites", k: "sa_settings_startup_favorites" }, { v: "channel", k: "sa_settings_startup_specific_channel" },
 ];
-const EVERY: Array<{ v: Settings["updateEvery"]; k: Key }> = [
+const EVERY: Array<{ v: UpdateCheck; k: Key }> = [
+  { v: "never", k: "sa_common_never" },
   { v: "start", k: "sa_update_every_start" }, { v: "6h", k: "sa_update_every_6h" }, { v: "day", k: "sa_update_every_day" },
 ];
 
@@ -390,7 +395,6 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   const rowsLabel = (n: ChannelRows) => (n === 0 ? t("sa_settings_channel_rows_auto") : String(n));
   add({ key: "vp_channel_rows", icon: "GRID", title: t("sa_settings_channel_rows"), line: rowsLabel(s.channelRows), editor: choice(CHANNEL_ROWS.map((n) => ({ value: n, label: rowsLabel(n), recommended: n === 0 })), s.channelRows, (v) => set({ channelRows: v })) });
   add({ key: "vp_columns", icon: "LIST_GRID", title: t("sa_settings_player_panel_columns"), find: t("sa_settings_player_panel_columns_description"), end: sw(s.threeColumns), ok: () => set({ threeColumns: !s.threeColumns }) });
-  add({ key: "vp_recents", icon: "HISTORY", title: t("sa_settings_player_recents"), find: t("sa_settings_player_recents_description"), end: sw(s.playerRecents), ok: () => set({ playerRecents: !s.playerRecents }) });
   add({ key: "vp_info_clock", icon: "CLOCK", title: t("sa_settings_info_clock"), find: t("sa_settings_info_clock_description"), end: sw(s.infoClock), ok: () => set({ infoClock: !s.infoClock }) });
   const places = [t("setClockCornerRight"), t("setClockCornerLeft"), t("setClockCornerBottomRight")];
   const place = places[s.infoClockPlace] ? s.infoClockPlace : 0;
@@ -400,6 +404,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   const logoFrom: Array<Choice<Settings["logoSource"]>> = [{ value: "auto", label: t("sa_settings_auto"), recommended: true }, { value: "playlist", label: t("setLogoSourcePlaylist") }, { value: "guide", label: t("setLogoSourceGuide") }];
   add({ key: "logo_source", icon: "IMAGE", title: t("setLogoSource"), line: logoFrom.find((o) => o.value === s.logoSource)?.label ?? t("sa_settings_auto"),
     editor: () => <><div class="set-editor-sub">{t("setLogoSourceDesc")}</div>{choice(logoFrom, s.logoSource, (v) => set({ logoSource: v }))()}</> });
+  add({ key: "logo_folder", icon: "FOLDER", title: t("setLogoFolder"), find: t("setLogoFolderHint"), line: folderLine(), hidden: !canPickFolder(), editor: () => <LogoFolderEditor close={close} /> });
   const limits: Array<Choice<number>> = [10, 20, 30].map((n) => ({ value: n, label: String(n) }));
   limits.push({ value: 0, label: t("gssAll"), recommended: true });
   add({ key: "recent_limit", icon: "HISTORY", title: t("recentLimit"), line: s.recentLimit > 0 ? String(s.recentLimit) : t("gssAll"), editor: choice(limits, s.recentLimit, (v) => set({ recentLimit: v })) });
@@ -425,6 +430,9 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
     add({ key, icon, title: t(title), line: labels[s[field]] ?? labels[0], ok: () => at(1), step: at, hidden: !s.playerClock || hidden, pin: false });
   };
   add({ key: "vp_recents", icon: "HISTORY", title: t("setPlayerRecents"), find: t("setPlayerRecentsDesc"), end: sw(s.playerRecents), ok: () => set({ playerRecents: !s.playerRecents }) });
+  add({ key: "recent_pictures", icon: "IMAGE", title: t("recentPictures"), find: t("recentPicturesDesc"), end: sw(s.recentPictures), ok: () => set({ recentPictures: !s.recentPictures }), hidden: !s.playerRecents || !s.metadataOn });
+  add({ key: "recent_preview", icon: "LIVE_TV", title: t("recentPreview"), find: t("recentPreviewDesc"), end: sw(s.recentPreview), ok: () => set({ recentPreview: !s.recentPreview }) });
+  add({ key: "home_row", icon: "HOME", title: t("homeRow"), line: (s.homeRow && homeRowAnswer()) || undefined, find: t("homeRowDesc"), end: sw(s.homeRow), ok: () => set({ homeRow: !s.homeRow }), hidden: !hasHomeRow() });
   look("clock_corner", "MOVE", "setClockCorner", ["setClockCornerRight", "setClockCornerLeft", "setClockCornerBottomRight", "setClockCornerBottomLeft"].map((k) => t(k as Key)), "clockCorner");
   look("clock_size", "ZOOM", "sa_settings_clock_size", ["sa_settings_clock_size_s", "sa_settings_clock_size_m", "sa_settings_clock_size_l"], "clockSize");
   look("clock_weight", "THEME", "sa_settings_clock_weight", ["sa_settings_clock_weight_regular", "sa_settings_clock_weight_bold"], "clockWeight");
@@ -453,7 +461,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   const setLatency = (v: Settings["liveLatency"], custom = s.liveCustomSec) => set({ liveLatency: v, liveCustomSec: custom, buffer: bufferFor(v, custom) });
   const latencyOptions = (follow: boolean): Array<Choice<string | undefined>> => [
     ...(follow ? [{ value: undefined, label: t("sa_settings_live_preroll_follow") }] : []),
-    { value: "low", label: t("sa_settings_live_latency_low") }, { value: "balanced", label: t("sa_settings_live_latency_balanced"), recommended: true },
+    { value: "none", label: t("noBuffer") }, { value: "low", label: t("sa_settings_live_latency_low") }, { value: "balanced", label: t("sa_settings_live_latency_balanced"), recommended: true },
     { value: "stable", label: t("sa_settings_live_latency_stable") }, { value: "custom", label: t("sa_settings_live_latency_custom") },
   ];
   const lowWarning = (yes: () => void, no?: () => void) => c.ask({
@@ -504,6 +512,10 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   ];
   add({ key: "vp_engine", icon: "PLAY_CIRCLE", title: t("setEngine"), line: engines.find((o) => o.value === s.engine)?.label ?? t("sa_settings_auto"),
     editor: choice(engines.map((o) => ({ ...o, recommended: o.value === "auto" })), s.engine, (v) => set({ engine: v })) });
+  // Android vp_audio_lang: the sound track that begins by itself; one picked in the player for a channel or a film goes before it.
+  const sounds = [{ value: SOUND_OF_APP, label: t("audioLangApp"), recommended: true }, { value: SOUND_OF_STREAM, label: t("audioLangStream") }, ...languageChoices().map((x) => ({ value: x.code, label: x.name }))];
+  add({ key: "vp_audio_lang", icon: "AUDIO", title: t("sa_settings_preferred_audio_language"), line: sounds.find((o) => o.value === s.audioLang)?.label ?? s.audioLang, find: t("pfAudioTrack"),
+    editor: choice(sounds, s.audioLang, (v) => set({ audioLang: v })) });
   // The TV's own output decides (#4928): said where people look for a switch.
   add({ key: "vp_surround", icon: "AUDIO", title: t("surroundTitle"), line: t("surroundDesc"), find: "Pass Through", hidden: detectPlatform() === "browser" });
   add({ key: "vp_vod_buffer", icon: "DOWNLOADS", title: t("sa_settings_vod_buffer"), line: vodBufferLabel(s.vodBuffer),
@@ -558,7 +570,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   // A phone only (a TV, a remote and a mouse never vibrate): the light buzz under the finger (packages/ui haptics).
   const touchHere = typeof document !== "undefined" && document.documentElement.dataset.layout === "compact";
   const buttons = tilesHere(), tilesOff = (s.playerTilesOff ?? []).concat(s.multiview ? [] : ["tb-mv"]);
-  add({ key: "vp_tiles_edit", icon: "GRID", title: t("ptTitle"), find: t("ptDesc"), end: <span class="set-hex">{buttons.filter((x) => tilesOff.indexOf(x) < 0).length} / {buttons.length}</span>, editor: () => <TilesEditor s={s} set={set} close={close} /> });
+  add({ key: "vp_tiles_edit", icon: "GRID", title: t("ptTitle"), find: t("ptDesc"), end: <span class="set-hex">{buttons.filter((x) => !tileOff(tilesOff, x)).length} / {buttons.length}</span>, editor: () => <TilesEditor s={s} set={set} close={close} /> });
   add({ key: "app_memory", icon: "TRASH", title: t("memTitle"), find: t("memDesc"), editor: () => <MemoryEditor ask={c.ask} close={close} /> });
   add({ key: "app_journal", icon: "CODE", title: t("jrTitle"), find: t("jrDesc"), editor: () => <JournalEditor ask={c.ask} close={close} language={s.language} /> });
   add({ key: "app_haptics", icon: "MOTION", title: t("sa_settings_haptics"), find: t("sa_settings_haptics_desc"), end: sw(s.haptics), hidden: !touchHere,
@@ -567,10 +579,10 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   const back = typeof window === "undefined" ? null : rollbackTarget(__APP_BUILD__);
   add({ key: "update_back", icon: "HISTORY", title: t("setRollback"), line: t("memClearDesc"), find: t("setRollbackDesc"), hidden: !back, pin: false,
     editor: () => (back ? <RollbackList kept={back} onClose={close} /> : null) });
-  add({ key: "update_startup", icon: "REFRESH", title: t("sa_settings_update_startup"), find: t("sa_settings_line_when_app_opens"), end: sw(s.updateOnStart), ok: () => set({ updateOnStart: !s.updateOnStart }) });
   add({ key: "update_auto", icon: "REFRESH", title: t("sa_settings_update_auto"), find: t("sa_settings_update_auto_desc"), end: sw(s.autoUpdate), ok: () => set({ autoUpdate: !s.autoUpdate }) });
-  add({ key: "update_every", icon: "CLOCK", title: t("sa_settings_update_every"), line: t(EVERY.find((x) => x.v === s.updateEvery)?.k ?? "sa_update_every_6h"),
-    ok: () => set({ updateEvery: cyc(EVERY.map((x) => x.v), s.updateEvery, 1) }) });
+  const looks = updateCheckOf(s);
+  add({ key: "update_every", icon: "CLOCK", title: t("sa_settings_update_every"), line: t(EVERY.find((x) => x.v === looks)?.k ?? "sa_update_every_6h"), find: t("sa_settings_update_startup"),
+    editor: choice(EVERY.map((x) => ({ value: x.v, label: t(x.k) })), looks, (v) => set(withUpdateCheck(v))) });
   add({ key: "update_window", icon: "CLOCK", title: t("sa_settings_update_window"), line: t(s.updateWindow === "night" ? "sa_update_window_night" : "sa_update_window_any"),
     ok: () => set({ updateWindow: s.updateWindow === "night" ? "any" : "night" }) });
   add({ key: "tab_NETWORK", icon: "NETWORK", title: t("sa_common_proxy"), line: s.proxyOn && s.proxy ? hostOf(s.proxy) : t("sa_common_off") });
@@ -616,7 +628,7 @@ function LatencyEditor(p: {
   return (
     <ChoiceList value={p.s.liveLatency as string | undefined} options={p.options} onClose={p.close}
       onPick={(v) => {
-        if (v === "low") { p.close(); p.lowWarning(() => p.setLatency("low")); return; }
+        if (v === "low" || v === "none") { p.close(); p.lowWarning(() => p.setLatency(v)); return; }
         if (v === "custom") { setCustom(p.s.liveCustomSec || 8); return; }
         p.setLatency(v as Settings["liveLatency"]); p.close();
       }} />
@@ -686,9 +698,10 @@ function TilesEditor(p: { s: Settings; set: RowsCtx["set"]; close: () => void })
   useEffect(() => { setTimeout(() => focusFirst(document, `pt-${order[0]}`), 0); }, []);
 
   const toggle = (id: string) => {
-    const kept = (p.s.playerTilesOff ?? []).filter((x) => x !== id);
-    const show = off.includes(id);
-    p.set({ playerTilesOff: show ? kept : [...kept, id], ...(show && id === "tb-mv" ? { multiview: true } : {}) });
+    const show = tileOff(off, id);
+    // Several channels at once, off by their own switch, count as hidden here.
+    const next = toggleTile(p.s.playerTilesOff ?? [], id, show, here.filter((x) => x !== "tb-mv" || p.s.multiview));
+    p.set({ playerTilesOff: next, ...(show && id === "tb-mv" ? { multiview: true } : {}) });
   };
   /** One place up or down; false at an end. */
   const move = (id: string, d: -1 | 1): boolean => {
@@ -748,7 +761,7 @@ function TilesEditor(p: { s: Settings; set: RowsCtx["set"]; close: () => void })
       {order.map((id, i) => {
         const def = PLAYER_TILES.find((x) => x.id === id);
         if (!def) return null;
-        const hidden = off.includes(id);
+        const hidden = tileOff(off, id);
         const arrowProps = (d: -1 | 1) => ({
           onKeyDown: (e: KeyboardEvent) => {
             if (e.key !== "Enter" && e.keyCode !== 13) return;
@@ -922,15 +935,15 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
     "tab_GUIDE_WIDTH", { h: "sa_settings_part_programme" }, "vp_programme_posters", "vp_seek_posters"],
   design: ["design"],
   appearance: [{ h: "sa_settings_part_theme", first: true }, "theme", "accent", "focus_highlight", "focus_width", "festive", "tab_GLASS_EFFECT",
-    { h: "sa_settings_part_text" }, "fonts", "font_size", "logo_source", "logo_size", "popup_size", "ui_zoom",
+    { h: "sa_settings_part_text" }, "fonts", "font_size", "logo_source", "logo_folder", "logo_size", "popup_size", "ui_zoom",
     { h: "sa_settings_part_animation" }, "animations", "motion_speed", "motion_auto"],
   layout: [{ h: "sa_settings_part_navigation", first: true }, "navigation", "nav_empty", "live_layout", "live_opens_in", "tab_CH_NAV",
     { h: "sa_settings_part_lists" }, "tab_PANEL_WIDTH", "browsing_lists", "tab_CONTENT_MENUS", "tab_WEATHER",
     { h: "sa_settings_part_categories" }, "cat_all", "cat_archive",
     { h: "sa_settings_part_channels_list" }, "vp_channel_numbers", "vp_number_on_logo", "vp_big_program", "vp_days_look", "vp_days_color", "vp_number_per_group", "vp_live_preview", "vp_open_now", "vp_panel_dwell", "vp_preview_audio", "vp_preview_size", "vp_columns", "vp_channel_view", "vp_channel_rows", "vp_list_wrap",
-    { h: "groupRecent" }, "cat_recent", "vp_recents", "recent_limit", "recent_clear"],
+    { h: "groupRecent" }, "cat_recent", "vp_recents", "recent_pictures", "recent_preview", "home_row", "recent_limit", "recent_clear"],
   content: ["tab_CUSTOMIZE", "tab_SPORTS"],
-  player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_engine", "vp_surround", "vp_external", "vp_mini", "vp_vod_buffer",
+  player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_engine", "vp_audio_lang", "vp_surround", "vp_external", "vp_mini", "vp_vod_buffer",
     { h: "sa_settings_vp_cat_controls" }, "vp_tiles_edit", "vp_clock", "clock_corner", "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha", "vp_info_clock", "vp_info_clock_place", "vp_info_first", "vp_info_stream", "vp_info_story", "vp_info_text", "vp_info_hide"],
   picture: [{ h: "sa_settings_vp_cat_picture", first: true }, "vp_zoom", "vp_reset_zoom", { h: "sa_settings_vp_cat_frame_rate" }, "vp_afr", "vp_afr_pause", "vp_afr_resolution"],
   live: [{ h: "sa_settings_vp_cat_live_tuning", first: true }, "vp_live_preview", "vp_panel_dwell", "vp_live_latency", "vp_latency_sources", "vp_zap_spinner", "vp_tune_timeout", "vp_tune_timeout_sources", "vp_user_agent", "vp_live_left_right", "vp_rewind_step"],
@@ -939,7 +952,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
     // that says it is only in the Android TV app.
     { h: "sa_recording_settings_group" }, "rec_reserve", "rec_watching", "rec_pre_roll", "rec_post_roll"],
   app: [{ h: "sa_settings_app_group", first: true }, "tab_LANGUAGE", "app_startup", "app_haptics", "app_memory", "app_journal",
-    { h: "sa_settings_part_updates" }, "check_updates", "update_startup", "update_auto", "update_every", "update_window", "update_back",
+    { h: "sa_settings_part_updates" }, "check_updates", "update_every", "update_auto", "update_window", "update_back",
     { h: "sa_settings_group_network" }, "tab_NETWORK", "tab_DNS",
     { h: "sa_settings_part_diagnostics" }, "vp_logging"],
 };

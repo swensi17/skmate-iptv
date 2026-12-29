@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { agentOf, AvPlayEngine, avTrackOption, defaultEngines } from "./index";
+import { agentOf, avFacts, AvPlayEngine, avTrackOption, defaultEngines } from "./index";
 
 describe("AVPlay tracks (#822)", () => {
   it("reads the language from extra_info", () => {
-    expect(avTrackOption({ index: 3, type: "AUDIO", extra_info: '{"fourCC":"AC3","language":"rus"}' }, 0, true)).toEqual({ id: 3, label: "rus", lang: "rus", selected: true });
+    expect(avTrackOption({ index: 3, type: "AUDIO", extra_info: '{"fourCC":"AC3","language":"rus"}' }, 0, true)).toEqual({ id: 3, label: "", lang: "rus", selected: true, codec: "AC3" });
     expect(avTrackOption({ index: 4, type: "AUDIO", extra_info: "{language: eng, bit_rate: 1}" }, 1, false).lang).toBe("eng");
+    // The language is told by its name, not by the code in the place of a name (#6017).
+    expect(avTrackOption({ index: 4, type: "AUDIO", extra_info: '{"language":"und"}' }, 1, false)).toEqual({ id: 4, label: "2", lang: "", selected: false });
     expect(avTrackOption({ index: 5, type: "AUDIO", extra_info: "" }, 2, false).label).toBe("3");
   });
   it("goes first when asked for, with the TV's decoder behind it; on Auto it is the last resort", () => {
@@ -117,5 +119,19 @@ describe("a channel left while Samsung's player was still opening it", () => {
     } finally {
       [g.window, g.document] = before as [unknown, unknown];
     }
+  });
+});
+
+describe("what Samsung's player tells of the stream (#5843)", () => {
+  it("the codec, the lines, the sound's channels and the rate", () => {
+    expect(avFacts([
+      { index: 0, type: "VIDEO", extra_info: '{"fourCC":"HEVC","Width":"3840","Height":"2160","Bit_rate":"16000000"}' },
+      { index: 1, type: "AUDIO", extra_info: '{"fourCC":"AC3","language":"rus","channels":"6","bit_rate":"384000"}' },
+    ])).toEqual({ codec: "HEVC", height: 2160, channels: 6, kbps: 16000 });
+  });
+  it("nothing is made up where the TV says nothing", () => {
+    expect(avFacts([{ index: 0, type: "VIDEO", extra_info: '{"Width":"0","Height":"0"}' }])).toBeNull();
+    expect(avFacts(undefined)).toBeNull();
+    expect(avFacts([{ index: 0, type: "VIDEO", extra_info: "{fourCC: H264, Height: 576, Bit_rate: 0}" }])).toEqual({ codec: "H264", height: 576, channels: null, kbps: null });
   });
 });

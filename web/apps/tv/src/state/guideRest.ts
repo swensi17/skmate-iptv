@@ -12,7 +12,7 @@ const HOUR = 3_600_000;
 /** The wait after one, two, three and more such answers in a row, when the server does not name its own. */
 const WAITS = [HOUR, 3 * HOUR, 6 * HOUR, 12 * HOUR] as const;
 /** No server keeps the guide away for longer than this. */
-const LONGEST = 24 * HOUR;
+export const LONGEST_REST = 24 * HOUR;
 
 /** Source -> [when it may be asked again, answers of this kind in a row, the status]. */
 type Rests = Record<string, [number, number, number]>;
@@ -40,7 +40,7 @@ export function retryAfterMs(value: string | null | undefined, now: number): num
 export function restUntil(url: string, now = Date.now()): number {
   const until = read()[mark(url)]?.[0] ?? 0;
   // A TV whose clock was ahead when this was written does not wait for that day.
-  return until > now && until <= now + LONGEST ? until : 0;
+  return until > now && until <= now + LONGEST_REST ? until : 0;
 }
 
 /** Writes down what [url]'s server answered. */
@@ -50,10 +50,10 @@ export function noteAnswer(url: string, status: number, retryAfter: string | nul
   const asked = retryAfterMs(retryAfter, now);
   if (status === 429 || (status === 503 && asked > 0)) {
     const n = (all[key]?.[1] ?? 0) + 1;
-    all[key] = [now + Math.min(LONGEST, asked || (WAITS[Math.min(n, WAITS.length) - 1] as number)), n, status];
+    all[key] = [now + Math.min(LONGEST_REST, asked || (WAITS[Math.min(n, WAITS.length) - 1] as number)), n, status];
   } else if (all[key]) delete all[key];
   else return;
-  for (const k in all) if ((all[k] as Rests[string])[0] < now - 7 * LONGEST) delete all[k]; // a source no longer used
+  for (const k in all) if ((all[k] as Rests[string])[0] < now - 7 * LONGEST_REST) delete all[k]; // a source no longer used
   try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* storage full: this run only */ }
 }
 
@@ -80,7 +80,7 @@ export function guideErrorText(url: string, error: string): string | null {
   if (code === 401 || code === 403) return t("epgErrDenied");
   if (code === 404 || code === 410) return t("epgErrGone");
   if (code === 429 || code >= 500) return t("epgErrServer");
-  if (/^no answer$|failed to fetch|networkerror|load failed/i.test(error)) return t("epgErrNet");
+  if (/^no answer$|failed to fetch|network ?error|network request failed|load failed/i.test(error)) return t("epgErrNet");
   if (/quota/i.test(error)) return t("epgErrSpace");
   return null;
 }

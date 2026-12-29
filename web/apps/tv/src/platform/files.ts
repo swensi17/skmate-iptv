@@ -1,3 +1,4 @@
+import { readEnv } from "@skmate/ui";
 import { detectPlatform } from "./index";
 
 /*
@@ -22,23 +23,33 @@ export interface FsProvider {
   roots(): Promise<FsEntry[]>;
   list(path: string): Promise<FsEntry[]>;
   read(path: string): Promise<string>;
+  /** A picture as a data address. */
+  picture(path: string): Promise<string>;
 }
 
 /** A playlist or a backup is text; a file bigger than this is not one, and a TV would choke on reading it. */
 export const MAX_FILE_BYTES = 40 * 1024 * 1024;
 
-export type FileKind = "playlist" | "backup";
+/** A logo: a photograph of a camera is more than an old TV can unpack. */
+export const PICTURE_FILE_BYTES = 5 * 1024 * 1024;
+
+export type FileKind = "playlist" | "backup" | "picture";
+
+/** The largest file of a kind that is opened. */
+export const maxBytes = (kind: FileKind): number => (kind === "picture" ? PICTURE_FILE_BYTES : MAX_FILE_BYTES);
 
 /** What each kind of file may be called (lower case, with the dot). */
 export const EXTENSIONS: Record<FileKind, readonly string[]> = {
   playlist: [".m3u", ".m3u8", ".txt"],
   backup: [".json"],
+  picture: [".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"],
 };
 
 /** The `accept` of the system's file dialog for a kind. */
 export const ACCEPT: Record<FileKind, string> = {
   playlist: ".m3u,.m3u8,.txt,audio/x-mpegurl,application/vnd.apple.mpegurl",
   backup: "application/json,.json",
+  picture: "image/png,image/jpeg,image/webp,image/gif,image/svg+xml",
 };
 
 export function wanted(name: string, exts: readonly string[]): boolean {
@@ -70,7 +81,7 @@ interface TFile {
   openStream?(mode: string, ok: (s: TStream) => void, fail: (e: unknown) => void, encoding?: string): void;
   close?(): void;
 }
-interface TStream { eof: boolean; read(chars: number): string; close(): void }
+interface TStream { eof: boolean; read(chars: number): string; readBase64?(bytes: number): string; readBytes?(bytes: number): number[]; close(): void }
 interface TStorage { label: string; type: string; state: string }
 interface TFs {
   listStorages(ok: (s: TStorage[]) => void, fail: (e: unknown) => void): void;
@@ -100,6 +111,26 @@ function readStream(file: TFile): Promise<string> {
         done(parts.join(""));
       } catch (e) { try { stream.close(); } catch { /* already closed */ } fail(e); }
     }, fail, "UTF-8");
+  });
+}
+
+const MIME: Record<string, string> = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", svg: "image/svg+xml" };
+
+/** A small file whole, as a data address (FileStream.readBase64; readBytes where a set has only that). */
+export function readPicture(file: TFile): Promise<string> {
+  const mime = MIME[(/\.([a-z0-9]+)$/i.exec(file.name)?.[1] ?? "").toLowerCase()], size = file.fileSize ?? 0;
+  return new Promise<string>((done, fail) => {
+    if (size > PICTURE_FILE_BYTES) { fail(new Error("big")); return; }
+    if (!file.openStream || !mime || size <= 0) { fail(new Error("no stream")); return; }
+    file.openStream("r", (stream) => {
+      try {
+        let body = "";
+        if (stream.readBase64) body = stream.readBase64(size).replace(/\s+/g, "");
+        else if (stream.readBytes) body = btoa(stream.readBytes(size).map((b) => String.fromCharCode(b & 255)).join(""));
+        stream.close();
+        if (body) done(`data:${mime};base64,${body}`); else fail(new Error("empty"));
+      } catch (e) { try { stream.close(); } catch { /* already closed */ } fail(e); }
+    }, fail);
   });
 }
 
@@ -133,6 +164,7 @@ function tizenProvider(fs: TFs): FsProvider {
       // readAsText gave nothing (a big file on some TVs): the same file read through a stream, a piece at a time.
       return readStream(file);
     },
+    picture: (path) => open(fs, path).then(readPicture),
   };
 }
 
@@ -162,6 +194,7 @@ function demoProvider(): FsProvider {
   return {
     roots: () => wait(tree[""]!),
     list: (path) => (path in tree ? wait(tree[path]!) : Promise.reject(new Error("no folder"))),
+    picture: () => wait("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='200'%3E%3Crect width='320' height='200' fill='%23c22'/%3E%3C/svg%3E"),
     read: (path) => (path.endsWith(".json") ? wait('{"skmate":"demo"}') : path.endsWith("kids.m3u") ? wait("not a playlist") : wait(m3u)),
   };
 }
@@ -178,4 +211,17 @@ export function fsProvider(): FsProvider | null {
 export function canPickFiles(): boolean {
   const p = detectPlatform();
   return p !== "webos" && (p !== "tizen" || fsProvider() !== null);
+}
+
+/** Media Station X shows the site in a window of its own, where a television has no file dialog. */
+const inMsx = (): boolean => { try { return !!readEnv().msx; } catch { return false; } };
+
+/** Whether a picture can be chosen here: as any file, but not from Media Station X. */
+export const canPickPicture = (): boolean => canPickFiles() && (fsProvider() !== null || !inMsx());
+
+/** Whether a whole folder can be chosen: a computer's browser and the program for Windows and Linux, which is one. */
+export function canPickFolder(ua: string = navigator.userAgent, field: object | null = typeof HTMLInputElement === "undefined" ? null : HTMLInputElement.prototype): boolean {
+  if (detectPlatform(ua) !== "browser" || !field || !("webkitdirectory" in field)) return false;
+  // Phones and Android boxes have the attribute as well, and it opens nothing there.
+  return !/Android|iPhone|iPad|iPod|\bTV\b|SmartTV|CrKey/i.test(ua) && !inMsx();
 }

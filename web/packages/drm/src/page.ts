@@ -37,6 +37,8 @@ export interface Page {
   hold?(i: number): void;
   left?(i: number): void;
   right?(i: number): void;
+  /** One ▲ from its first row, where a round to the last row would hide the way to the search and the guide. */
+  top?(): void;
   /** A key's job done the page's own way; false leaves it to the design. */
   act?(a: Action, i: number): boolean;
   /** Channels whose programmes the rows show. */
@@ -71,6 +73,8 @@ export interface Ctx {
   /** To the page under this one; with [name] its cursor stands on that row, expected at [at]. */
   back(name?: string, at?: number): void;
   toPicture(): void;
+  /** The channel plays under the list, which stays; Back from it returns the channel it was opened over. False when it plays already. */
+  tryOut(id: string, category: string): boolean;
   note(text: string): void;
   /** The page's rows changed. */
   redraw(page?: Page, name?: string): void;

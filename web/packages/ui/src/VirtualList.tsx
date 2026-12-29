@@ -5,10 +5,7 @@ import { runGate } from "./runGate";
 import { supportsPreventScroll } from "./legacy";
 import { createPager, getChNavConfig, pagingDirection } from "./chNav";
 import { flingStep } from "./touch";
-import { centerTop, clampIndex, keepInside, revealTop, visibleWindow, wheelTop } from "./virtual";
-
-/** Two steps closer than this are a held key: the list does not slide between them, it follows at once. */
-const SNAP_MS = 170;
+import { centerTop, clampIndex, follows, keepInside, pastEnd, revealTop, visibleWindow, wheelTop } from "./virtual";
 
 export interface VirtualListProps<T> {
   items: readonly T[];
@@ -32,6 +29,8 @@ export interface VirtualListProps<T> {
   endJump?: boolean;
   /** ▼ on the last row lands on the first, ▲ on the first on the last (a single press; a held key stops at the end). */
   wrap?: boolean;
+  /** Buttons stand over the list: ▲ on the first row leaves it for them, and only a held ▲ goes round (see pastEnd). */
+  above?: boolean;
   /** Rows of room kept ahead of the focused row while scrolling (Android's edgeScrollSpec keeps 1). Default 0. */
   room?: number;
   /** Rows of several items (a grid): ▲ ▼ land on the same column of the next row, the nearest when it is shorter. */
@@ -69,7 +68,7 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
   /** Steps that come faster than the slide takes (a held key) snap: a slide restarted every 45 ms makes the rows wobble. */
   const lastStep = useRef(0);
   const snap = useRef(false);
-  const stepped = () => { const t = Date.now(); snap.current = t - lastStep.current < SNAP_MS; lastStep.current = t; };
+  const stepped = (held = false) => { const t = Date.now(); snap.current = follows(held, t - lastStep.current); lastStep.current = t; };
   const win = visibleWindow(top, viewH, p.rowHeight, p.items.length);
   const pager = useRef(createPager());
 
@@ -125,11 +124,12 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
     // Up and Down walk this list row by row, however fast they come: the row to land on may not be drawn yet, and the
     // geometry of the screen would then pick something beside the list. Only past the first or last row do they leave it.
     const past = from + step < 0 || from + step > p.items.length - 1;
-    if (past && p.wrap && e.repeat) { e.preventDefault(); e.stopPropagation(); return; } // a held key stops at the end
-    if (past && !(p.wrap && p.items.length > 1)) return;
+    const end = past ? pastEnd(from, step, p.items.length, { held: e.repeat, wrap: !!p.wrap, above: !!p.above }) : null;
+    if (end === "leave") return;
     e.preventDefault();
     e.stopPropagation();
-    let to = past ? (step > 0 ? 0 : p.items.length - 1) : clampIndex(from, step, p.items.length);
+    if (end === "stay") return;
+    let to = end !== null ? end : clampIndex(from, step, p.items.length);
     // A heading is stepped over; one at the very end of the list leaves the focus where it was.
     while (p.skip && p.items[to] !== undefined && p.skip(p.items[to] as T)) {
       const next = to + step;
@@ -138,8 +138,8 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
     }
     heading.current = to;
     logoGate.busy();
-    stepped();
-    // Hammered as fast as a held key (a held one is seen in dpad.ts): the rows coming into view are skeletons too.
+    stepped(e.repeat);
+    // Hammered as fast as a held key (a held one is seen in dpad.ts): the logos of the rows coming into view wait too.
     if (snap.current) runGate.step();
     // The next row is nearly always drawn already (rows of room around the screen): it gets the focus in this very
     // task and the list draws once, for its scroll. Before, the press drew the list, waited a frame, focused, and drew

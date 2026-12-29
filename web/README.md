@@ -61,13 +61,14 @@ npm run build                                # без переменной: из
 
 ## Установка на телевизор
 
-Каждый выпуск на [странице релизов](https://github.com/swensi17/skmate-iptv/releases/latest) несёт три файла веб-версии (собираются `npm run build && npm run package`, пакет LG: `ares-package --no-minify release/webos release/webos-service`):
+Каждый выпуск на [странице релизов](https://github.com/swensi17/skmate-iptv/releases/latest) несёт четыре файла веб-версии (собираются `npm run build && npm run package`, пакет LG: `ares-package --no-minify release/webos release/webos-service`):
 
 | Файл | Куда | Как поставить |
 |---|---|---|
 | `SkMate-IPTV-web-vX.Y.Z.zip` | любой веб-сервер, NAS, свой хостинг | распаковать и открыть `index.html` по адресу сервера |
 | `uz.skmate.iptv_X.Y.Z_all.ipk` | LG webOS 4+ | телевизор в Developer Mode, затем `ares-install uz.skmate.iptv_X.Y.Z_all.ipk` |
 | `SkMate-IPTV-tizen-vX.Y.Z.wgt` | Samsung Tizen 4+ | пакет без подписи: подписать своим сертификатом Samsung в Tizen Studio (`tizen package -t wgt -s <профиль>`), затем `tizen install` на телевизор в режиме разработчика |
+| `SkMate-IPTV-tizen-wifi-vX.Y.Z.wgt` | Samsung Tizen 3+, для тестировщиков | то же приложение со службой: QR с телефона работает по домашней сети. Ставится поверх обычного пакета с тем же сертификатом |
 
 Сборки для ТВ попадают и в релизы `skmate-iptv` рядом с Android: это делает отдельная синхронизация на машине автора (`tv-release-sync`), из последнего релиза `skmate-tv`.
 

@@ -20,7 +20,7 @@ import { fetchRenditions, LG_SUBTITLE_BASE, defaultZoom, itemPrefs, pictureMoved
 import { focusFirst, haptic, Icon, isBack, Presence, type IconName } from "@skmate/ui";
 import { t } from "../i18n";
 import { canExit, detectPlatform, exitApp, remoteKey, type RemoteKey } from "../platform";
-import { backLeaves, LIVE_JOB_TILES, liveJobRepeats, liveKeyFree, liveKeyIsCustom, liveKeyJob, type LiveJob, type LiveKeyName } from "./liveKeys";
+import { backLeaves, listBackLeaves, LIVE_JOB_TILES, liveJobRepeats, liveKeyFree, liveKeyIsCustom, liveKeyJob, type LiveJob, type LiveKeyName } from "./liveKeys";
 
 const onTizen = typeof navigator !== "undefined" && detectPlatform() === "tizen";
 /** A TV whose own player opens recordings: Samsung or LG. */
@@ -34,6 +34,7 @@ import type { Settings } from "../state/settings";
 import { UiContext } from "../state/UiContext";
 import { warmNext, warmOnly } from "../state/warmNext";
 import { pageInWindow, usePlayback } from "../state/usePlayback";
+import { playerFor, rememberPlayer, useSoundAsk } from "../state/soundPlayer";
 import { useLongLoading } from "../state/useLongLoading";
 import { clock } from "../time";
 import { InfoChannelMark } from "./InfoChannelMark";
@@ -45,8 +46,8 @@ import {
 import { PlayerPanel, type DockRect, type Go, type PanelTab } from "./PlayerPanel";
 import { aboutText, ProgrammePoster } from "./ProgrammeArt";
 import { engineLabel, LiveFacts, StreamCorner, useStreamFacts } from "./StreamCorner";
-import { useProgrammeArt, type ArtSettings } from "../state/tmdb";
-import { arrangeTiles, canPip as canPipHere } from "../state/playerTiles";
+import { useProgrammeArt, useProgrammeStill, type ArtSettings } from "../state/tmdb";
+import { arrangeTiles, leadTiles, canPip as canPipHere } from "../state/playerTiles";
 import { canTake, dress } from "../state/handOver";
 import { isVolumeKey } from "../platform/volumeKeys";
 import "./player.css";
@@ -197,24 +198,14 @@ export function PlayerView(p: Props) {
   // Android "Stop retrying after": the playlist's own value, else the setting (0 = never); live only (LiveTuneController).
   const tuneSecs = (p.playlistId ? settings.tuneTimeoutPerPlaylist[p.playlistId] : undefined) ?? settings.tuneTimeout;
   const itemKey = channelKey(channel);
-  // #772: a channel whose own-decoder stream has audio tracks the TV does not tell is reopened on hls.js for a track.
-  const [engineOverride, setEngineOverride] = useState<"hls" | "avplay" | null>(() => {
-    try { return onTizen && !archive && localStorage.getItem(`skmate.avplay.${channelKey(channel)}`) === "1" ? "avplay" : localStorage.getItem(`skmate.hlsSubs.${channelKey(channel)}`) === "1" ? "hls" : null; } catch { return null; }
-  });
-  /** "Sound" on Samsung for a raw stream: AVPlay is opened, the choice shows once it lists the tracks (#822). */
-  const [avAsk, setAvAsk] = useState(false);
-  const [pendingAudio, setPendingAudio] = useState<TrackOption | null>(null);
+  // #772: a channel whose own-decoder stream has audio tracks the TV does not tell is reopened on hls.js for a track,
+  // and opens there at once the next time (#935); the same for subtitles, and on Samsung for its own player.
+  const [engineOverride, setEngineOverride] = useState(() => playerFor(itemKey, !archive));
   const [renditions, setRenditions] = useState<TrackOption[]>([]);
   /** Subtitles the TV's decoder does not tell of, and the one asked for (null = off) while hls.js opens to switch them. */
   const [subRenditions, setSubRenditions] = useState<TrackOption[]>([]);
   const [pendingSub, setPendingSub] = useState<{ track: TrackOption | null } | null>(null);
-  // A channel whose sound was picked on Samsung's player opens on it again, so the remembered track applies (#935).
-  const avKey = `skmate.avplay.${itemKey}`;
-  const avRemembered = () => { try { return onTizen && !archive && localStorage.getItem(avKey) === "1"; } catch { return false; } };
-  // The same for subtitles only hls.js can switch: the choice (off too) holds the next time.
-  const hlsSubsKey = `skmate.hlsSubs.${itemKey}`;
-  const hlsSubsRemembered = () => { try { return localStorage.getItem(hlsSubsKey) === "1"; } catch { return false; } };
-  useEffect(() => { setEngineOverride(avRemembered() ? "avplay" : hlsSubsRemembered() ? "hls" : null); setPendingAudio(null); setRenditions([]); setPendingSub(null); setSubRenditions([]); setAvAsk(false); }, [channel.id, archive?.url]);
+  useEffect(() => { setEngineOverride(playerFor(itemKey, !archive)); setRenditions([]); setPendingSub(null); setSubRenditions([]); }, [channel.id, archive?.url]);
   const [panel, setPanel] = useState<PanelTab | null>(null);
   /** Where the picture stands beside the channel list; null: over the whole screen. */
   const [docked, setDock] = useState<DockRect | null>(null);
@@ -223,8 +214,11 @@ export function PlayerView(p: Props) {
   const own = useRef<HTMLVideoElement | null>(null);
   useLayoutEffect(() => { own.current = video.current; }, []); // before usePlayback puts the one that came over in its place
   /** The channel already plays in the list's window: its picture goes on here. */
-  const passes = !archive && liveBehind === 0 && !pageInWindow({ small: true, engine: engineOverride ?? settings.engine, userAgent: settings.userAgent }, target.headers);
-  const [came] = useState(() => passes && canTake(target.url));
+  const passes = !archive && liveBehind === 0
+    && !(engineOverride === "avplay" && pageInWindow({ small: true, engine: engineOverride, userAgent: settings.userAgent }, target.headers));
+  // One that plays on hls.js for its track does not go on with the window's player: that one has no such track.
+  const takes = passes && engineOverride !== "hls";
+  const [came] = useState(() => takes && canTake(target.url));
   /** A recording opened again that cannot be wound to where it was: the archive from that moment. */
   const lostRef = useRef<(s: number) => void>(() => undefined);
   const { state, engine, paused, retry, togglePause, tracks, selectAudio, selectSubtitle, reason, opening, facts: engineFacts } = usePlayback(video, target, {
@@ -241,7 +235,7 @@ export function PlayerView(p: Props) {
     // Left for the channel list, the picture goes on in the window there.
     gives: passes,
     // Opened from there, it comes from the window.
-    takes: passes,
+    takes,
     // A recording that cannot be wound (a raw stream): its address from that moment.
     onLostPlace: (s) => lostRef.current(s),
   }, mirrors);
@@ -806,13 +800,6 @@ export function PlayerView(p: Props) {
     fetchRenditions(target.url, target.headers).then((found) => { if (!live) return; if (found.audio.length > 1) setRenditions(found.audio); if (found.subs.length > 0) setSubRenditions(found.subs); }).catch(() => undefined);
     return () => { live = false; };
   }, [state, engine, target.url, soundAsked]);
-  // On hls.js now: the track picked before is chosen as soon as hls.js lists them.
-  useEffect(() => {
-    if (!pendingAudio || tracks.audio.length < 2) return;
-    const want = tracks.audio.find((t) => (t.label && t.label === pendingAudio.label) || (t.lang && t.lang === pendingAudio.lang));
-    if (want) selectAudio(want);
-    setPendingAudio(null);
-  }, [pendingAudio, tracks.audio]);
   useEffect(() => {
     if (!pendingSub || engine !== "hlsjs" || tracks.subs.length === 0) return;
     const { track } = pendingSub;
@@ -826,14 +813,7 @@ export function PlayerView(p: Props) {
   // Samsung, a stream the page's decoder plays without telling its sound (no HLS playlist to read): AVPlay can.
   // Any stream, HLS included (#917): a second sound muxed into the picture's own stream is listed by no playlist and
   // switched by neither the page's decoder nor hls.js; Samsung's own player can.
-  const avSound = onTizen && engine !== "avplay" && state === "playing" && audioList.length < 2;
-  const askSound = () => { setAvAsk(true); setEngineOverride("avplay"); };
-  useEffect(() => {
-    if (!avAsk || engine !== "avplay" || state !== "playing") return;
-    if (tracks.audio.length > 1) { setAvAsk(false); setDialog("audio"); return; }
-    const id = setTimeout(() => { setAvAsk(false); setDialog("audio"); }, 2500); // one track only: the dialog says so
-    return () => clearTimeout(id);
-  }, [avAsk, engine, state, tracks.audio.length]);
+  const askSound = useSoundAsk({ of: target.url, state, engine, tracks: audioList, toAvplay: () => setEngineOverride("avplay"), open: () => setDialog("audio") });
 
   // The tiles (PlayerHud.kt:883-912), each only where it can work here.
   const allTiles: TileDef[] = [
@@ -845,7 +825,7 @@ export function PlayerView(p: Props) {
     ...(canRecord ? [{ id: "tb-rec", icon: "record" as IconName, label: t(recording ? "tbRecordStop" : "tbRecord"), run: toggleRecord, active: recording }] : []),
     // Audio with a choice to make (more than one track), subtitles with any (PlayerHud.kt:903-904).
     ...(showAudioTile(audioList) ? [{ id: "tb-audio", icon: "volume_high" as IconName, glyph: "audio" as const, label: t("pfAudio"), run: () => setDialog("audio") }]
-      : avSound ? [{ id: "tb-audio", icon: "volume_high" as IconName, glyph: "audio" as const, label: t("pfAudio"), run: askSound }] : []),
+      : askSound ? [{ id: "tb-audio", icon: "volume_high" as IconName, glyph: "audio" as const, label: t("pfAudio"), run: askSound }] : []),
     ...(showSubtitleTile(subList) ? [{ id: "tb-subs", icon: "info" as IconName, glyph: "subtitle" as const, label: t("pfSubtitles"), run: () => setDialog("subs") }] : []),
     ...(at.now ? [{ id: "tb-about", icon: "info" as IconName, label: t("sa_settings_live_key_action_describe"), run: () => setDialog("about") }] : []),
     ...(p.onOpenSettings ? [{ id: "tb-settings", icon: "settings" as IconName, label: t("navSettings"), run: () => { hide(); p.onOpenSettings?.(); } }] : []),
@@ -865,8 +845,10 @@ export function PlayerView(p: Props) {
   // 2.6.0 TvBoxRecentRow: the guide, the history, then up to 10 channels watched before this one.
   const recentRow = p.recents.filter((c) => c.id !== channel.id).slice(0, RECENT_MAX);
   const rowCards: RowCard[] = recentRow.length === 0 || !settings.playerRecents ? [] : [
-    { id: "tr-guide", icon: "epg", label: t("tbGuide"), run: () => { hide(); p.onGo("guide"); } },
-    { id: "tr-history", icon: "history", label: t("tbHistory"), run: () => openPanel("history") },
+    ...leadTiles(settings.playerTiles ?? [], settings.playerTilesOff ?? []).map((id): RowCard => (
+      id === "tb-guide" ? { id: "tr-guide", icon: "epg", label: t("tbGuide"), run: () => { hide(); p.onGo("guide"); } }
+        : id === "tb-list" ? { id: "tr-list", icon: "list", label: t("tbChannels"), run: () => openPanel("channels") }
+          : { id: "tr-history", icon: "history", label: t("tbHistory"), run: () => openPanel("history") })),
     ...recentRow.map((c, i): RowCard => ({ id: `tr-${i}`, channel: c, label: c.name, run: () => { hide(); p.onPick(c, channels.some((x) => x.id === c.id) ? channels : catalog); } })),
   ];
   // The keys under the timeline (Android TvBoxTransport): |◀ ◀◀ ⏸ ▶▶ ▶| in the middle, "С начала" and ЭФИР on the
@@ -1195,6 +1177,7 @@ export function PlayerView(p: Props) {
     metadataOn: settings.metadataOn, tmdbKey: settings.tmdbKey, tmdbLanguage: settings.tmdbLanguage, programmePosters: settings.programmePosters,
   }), [settings.metadataOn, settings.tmdbKey, settings.tmdbLanguage, settings.programmePosters]);
   const art = useProgrammeArt(cur && watching < cur.stop ? cur.title : null, artSettings);
+  const cardArt = useMemo<ArtSettings>(() => ({ ...artSettings, programmePosters: settings.recentPictures }), [artSettings, settings.recentPictures]);
   const about = art ? aboutText(art) : "";
   // The poster stands from the title to the last line, whatever the text size: its width follows the text's height (2:3).
   const textBox = useRef<HTMLDivElement>(null);
@@ -1372,7 +1355,7 @@ export function PlayerView(p: Props) {
             </div>
             <div class="tb-col" data-text={String(Math.min(3, Math.max(0, settings.infoText | 0)))}>
               {info}
-              {step === "tiles" && rowCards.length > 0 ? <RecentRow cards={rowCards} now={tick} /> : null}
+              {step === "tiles" && rowCards.length > 0 ? <RecentRow cards={rowCards} now={tick} art={cardArt} /> : null}
               {step === "tiles" && tiles.length > 0 && (toolsOpen || rowCards.length === 0 || compactLayout() || desktop() !== null) ? (
                 <div class="tb-tiles" role="toolbar">
                   {tiles.map((x) => (
@@ -1395,11 +1378,11 @@ export function PlayerView(p: Props) {
           <PlayerPanel
             kind={panel ?? "channels"} archive={panelArchive} everything={panelAll} closing={out} columns={settings.threeColumns} wrap={settings.listWrap}
             channels={channels} catalog={catalog} playing={channel} at={archive ? watching : null} recents={p.recents} favorites={p.favorites} onFav={p.onFav} interests={settings.interests}
-            preview={settings.preview} dwell={settings.panelDwell} loading={opensLong}
+            preview={settings.preview} dwell={settings.panelDwell} recentPreview={settings.recentPreview} loading={opensLong}
             onPick={(c, list) => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); if (c.id !== channel.id) p.onPick(c, list); }}
             onLive={archive ? () => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); p.onLive(); } : undefined}
             onPreview={(c, list) => { if (!startOfPanel.current) startOfPanel.current = { c: channel, list: channels, at: momentNow() }; p.onPick(c, list); }}
-            onDismiss={(byBack) => { const out = byBack === true && backOpened.current; closePanel(); if (out) p.onExit(); }}
+            onDismiss={(byBack) => { const out = listBackLeaves(byBack === true, backOpened.current, startOfPanel.current?.c.id ?? null, channel.id); closePanel(); if (out) p.onExit(); }}
             onUpcoming={p.onUpcoming}
             onGo={(to) => { hud.current.panel = null; setPanel(null); p.onGo(to); }}
             onSettings={() => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); p.onOpenSettings?.(); }}
@@ -1421,14 +1404,17 @@ export function PlayerView(p: Props) {
             if (dialog !== "audio") {
               selectSubtitle(x);
               if (!hlsSubs) return;
-              try { localStorage.setItem(hlsSubsKey, "1"); } catch { /* not remembered */ }
+              rememberPlayer(itemKey, "hls");
               setPendingSub({ track: x }); setEngineOverride("hls"); // the TV's decoder cannot switch them: hls.js can
               return;
             }
             if (!x) return;
-            if (engine === "avplay") { try { localStorage.setItem(avKey, "1"); } catch { /* not remembered */ } }
-            if (tracks.audio.length > 1) selectAudio(x);
-            else { setPendingAudio(x); setEngineOverride("hls"); } // the TV's decoder cannot switch: hls.js can
+            if (engine === "avplay") rememberPlayer(itemKey, "avplay");
+            if (tracks.audio.length > 1) { selectAudio(x); return; }
+            // The TV's decoder cannot switch: hls.js can. It opens on this track, now and the next time.
+            itemPrefs.rememberAudio(itemKey, x.lang, x.label, renditions.indexOf(x), renditions.length);
+            rememberPlayer(itemKey, "hls");
+            setEngineOverride("hls");
           }} />
       ) : null}
       {dialog === "about" ? <AboutProgramme channel={channel} at={watching} cur={at.now} next={at.next} story={about} onClose={() => setDialog(null)} /> : null}
@@ -1448,26 +1434,28 @@ export function PlayerView(p: Props) {
 }
 
 /** The recently watched row under the info (2.6.0 TvBoxRecentRow): matte cards in the logo's colour, what is on. */
-function RecentRow({ cards, now }: { cards: RowCard[]; now: number }) {
+function RecentRow({ cards, now, art }: { cards: RowCard[]; now: number; art: ArtSettings }) {
   return (
     <div class="tr-wrap">
       <div class="tr-title">{t("tbRecent")}</div>
       <div class="tr-row" role="toolbar">
-        {cards.map((c) => <RecentCard key={c.id} card={c} now={now} />)}
+        {cards.map((c) => <RecentCard key={c.id} card={c} now={now} art={art} />)}
       </div>
     </div>
   );
 }
 
-function RecentCard({ card, now }: { card: RowCard; now: number }) {
+function RecentCard({ card, now, art }: { card: RowCard; now: number; art: ArtSettings }) {
   const guide = useContext(GuideContext);
   const ch = card.channel;
   const tint = useLogoTint(ch ? logoOf(ch, guide.data, guide.logos) : undefined);
   const on = ch ? guide.data.nowNext(ch.id, now).now : null;
+  const picture = useProgrammeStill(on ? on.title : null, art);
   const done = on ? Math.max(0, Math.min(1, (now - on.start) / Math.max(1, on.stop - on.start))) : 0;
   return (
-    <button class={`tr-card${ch ? "" : " lead"}`} data-focus={card.id} style={tint ? { background: tint } : undefined}
+    <button class={`tr-card${ch ? "" : " lead"}${picture ? " pic" : ""}`} data-focus={card.id} style={tint ? { background: tint } : undefined}
       onClick={(ev) => { if ((ev as MouseEvent).detail > 0) card.run(); }}>
+      {picture ? <img class="tr-pic" src={picture} alt="" decoding="async" /> : null}
       {ch ? <span class="tr-logo"><ChannelLogo channel={ch} /></span> : <Icon name={card.icon ?? "list"} size={40} />}
       <span class="tr-name">{on ? on.title : card.label}</span>
       {on ? <span class="tr-bar"><i style={{ width: `${(done * 100).toFixed(1)}%` }} /></span> : null}

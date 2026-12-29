@@ -2,6 +2,8 @@
 //   SkMate-IPTV-web-vX.Y.Z.zip      the app for any web server (GitHub Pages, a NAS, a hosted TV app)
 //   SkMate-IPTV-tizen-vX.Y.Z.wgt    Samsung Tizen widget, unsigned: sign it with your own Samsung
 //                                   certificate (Tizen Studio) before it installs on a TV
+//   SkMate-IPTV-tizen-wifi-vX.Y.Z.wgt  the same with the service for the QR of the home Wi-Fi, Tizen 3 and newer, for testers
+//                                   (platform/tizen/qr.mjs says what differs and why)
 //   webos/ and webos-service/       the webOS app and its service (the page a phone opens over the home Wi-Fi); both go into the
 //                                   .ipk: `ares-package --no-minify web/release/webos web/release/webos-service`
 //                                   (--no-minify: the packer would otherwise rewrite the built code)
@@ -14,6 +16,7 @@ import { zipSync } from "fflate";
 import { createHash, createPrivateKey, sign } from "node:crypto";
 import { homedir } from "node:os";
 import { lanPage } from "../apps/tv/platform/lan/page.mjs";
+import { qrConfig, qrService, PREVIEW_FILE, previewService, SERVICE_FILE, WIDE_ICON } from "../apps/tv/platform/tizen/qr.mjs";
 
 const web = fileURLToPath(new URL("..", import.meta.url));
 const app = join(web, "apps/tv");
@@ -145,7 +148,7 @@ for (const e of [embedded, embeddedOld]) for (const n in e.files) if (!tv[(e.fil
 // Tizen 2.4 and newer in one package: the light build inside covers 2.4 and 3.0.
 const config = readFileSync(join(platform, "tizen/config.xml"), "utf8").replace(/(<widget[^>]*\sversion=")[^"]*/, `$1${version}`)
   .replace(/required_version="[^"]*"/, 'required_version="2.4"');
-writeFileSync(join(out, `SkMate-IPTV-tizen-v${version}.wgt`), zip({
+const wgt = {
   ...tv,
   // Samsung's webapis (AVPlay: the sound of a raw stream, #822), only in the Tizen package.
   "index.html": new TextEncoder().encode(shellHtml.replace('<script src="nacl.min.js">', '<script src="$WEBAPIS/webapis/webapis.js"></script>\n    <script src="nacl.min.js">')),
@@ -153,7 +156,13 @@ writeFileSync(join(out, `SkMate-IPTV-tizen-v${version}.wgt`), zip({
   "nacl.min.js": naclJs,
   "config.xml": new TextEncoder().encode(config),
   "icon.png": readFileSync(join(platform, "icon-tizen.png")),
-}));
+};
+writeFileSync(join(out, `SkMate-IPTV-tizen-v${version}.wgt`), zip(wgt));
+// The same app under the same id, with the service: installs over the ordinary one, and that one over it.
+const bytes = (s) => new TextEncoder().encode(s);
+writeFileSync(join(out, `SkMate-IPTV-tizen-wifi-v${version}.wgt`), zip({ ...wgt, "config.xml": bytes(qrConfig(config)), [SERVICE_FILE]: bytes(qrService()), [PREVIEW_FILE]: bytes(previewService()), [WIDE_ICON]: readFileSync(join(platform, "icon-tizen-wide.png")),
+  // The app draws the row on the home screen only where the package has the service for it.
+  "index.html": bytes(new TextDecoder().decode(wgt["index.html"]).replace("<script>window.__SKMATE_EMBEDDED__=", "<script>window.__SKMATE_HOME_ROW__=true;window.__SKMATE_EMBEDDED__=")) }));
 
 const webos = join(out, "webos");
 for (const [name, data] of Object.entries(tv)) { mkdirSync(dirname(join(webos, name)), { recursive: true }); writeFileSync(join(webos, name), data); }

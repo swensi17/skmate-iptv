@@ -1,3 +1,4 @@
+import { allKeys } from "./idbKeys";
 import { parseM3U } from "@skmate/core";
 import { scoped } from "./scope";
 
@@ -52,6 +53,16 @@ function run<T>(mode: IDBTransactionMode, work: (s: IDBObjectStore) => IDBReques
   }));
 }
 
+function keptKeys(): Promise<string[]> {
+  return open().then((db) => new Promise<string[]>((resolve, reject) => {
+    const tx = db.transaction(STORE, "readonly");
+    let keys: string[] = [];
+    tx.oncomplete = () => { resolve(keys); db.close(); };
+    tx.onabort = tx.onerror = () => { reject(tx.error); db.close(); };
+    allKeys(tx.objectStore(STORE), (k) => { keys = k; });
+  }));
+}
+
 const keyOf = (url: string) => scoped(`skmate.file.${url}`);
 
 export function fileGet(url: string): Promise<string | null> {
@@ -67,8 +78,8 @@ export function filePut(url: string, text: string | Uint8Array): Promise<void> {
 
 /** Drops every kept text whose address begins with [prefix], in every profile; the viewer's own files stay. */
 export function filesDrop(prefix: string): Promise<void> {
-  return run<IDBValidKey[]>("readonly", (s) => s.getAllKeys())
-    .then((all) => Promise.all(all.filter((k) => String(k).indexOf(`skmate.file.${prefix}`) === 0).map((k) => run("readwrite", (s) => s.delete(k)))))
+  return keptKeys()
+    .then((all) => Promise.all(all.filter((k) => k.indexOf(`skmate.file.${prefix}`) === 0).map((k) => run("readwrite", (s) => s.delete(k)))))
     .then(() => undefined, () => undefined);
 }
 

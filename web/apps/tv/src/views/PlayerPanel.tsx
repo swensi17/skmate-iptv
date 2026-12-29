@@ -1,6 +1,6 @@
 import { isFavorite } from "../state/favorites";
 import { load as loadSettings } from "../state/settings";
-import { rowNeed, textScale } from "./rowFit";
+import { rowNeed, rowZoom, textScale } from "./rowFit";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { createPortal } from "@skmate/ui";
 import { wholeRows } from "./posterGrid";
@@ -33,7 +33,7 @@ import { NoGuide } from "./PreviewPane";
 import { COLS_WINDOW_W, HOME_WINDOW, previewClass, type PreviewSize, previewSizeOf } from "./previewSize";
 import { DaysTag } from "./DaysTag";
 import { useFocusInside } from "./focusInside";
-import { Marquee, PlaylistCorner, Title } from "./ChannelRow";
+import { Marquee, PlaylistCorner, Title, zoomStyle } from "./ChannelRow";
 import { markOf, mixesPlaylists } from "../state/playlistMark";
 import { clock } from "../time";
 import { Ticks } from "./Spinner";
@@ -131,6 +131,8 @@ export function PlayerPanel(p: {
   preview: boolean;
   /** Settings › switch by itself: off, resting on a channel never counts down. */
   dwell?: boolean;
+  /** Settings › Recently watched: in that list the channel the cursor rests on plays, whatever [dwell] says. */
+  recentPreview?: boolean;
   /** The picture is opening a channel: a spinner in its window. */
   loading: boolean;
   /** OK on a channel: it plays and the panel closes. */
@@ -162,7 +164,13 @@ export function PlayerPanel(p: {
 }) {
   const stageH = useStageHeight();
   const listRoom = stageH - LIST_EDGES;
-  const row = wholeRows(Math.max(ROW, rowNeed(textScale(loadSettings().fontSize))), listRoom);
+  // Read once: the settings open over a closed panel, and reading them on every step was a fifth of its script on a slow TV.
+  const saved = useMemo(loadSettings, []);
+  // Settings › channels on screen: the same number here as on the channels screen (#5976).
+  const wantRows = phone() ? 0 : saved.channelRows ?? 0;
+  const textK = textScale(saved.fontSize);
+  const row = wantRows > 0 ? Math.floor(listRoom / wantRows) : wholeRows(Math.max(ROW, rowNeed(textK)), listRoom);
+  const fit = wantRows > 0 ? rowZoom(row, textK) : null;
   const catRow = wholeRows(56, stageH - CATS_EDGES);
   const catsH = Math.floor((stageH - CATS_EDGES) / catRow) * catRow;
   const ui = useContext(UiContext);
@@ -182,7 +190,7 @@ export function PlayerPanel(p: {
     const byName = new Map(groups.map((g) => [g.name, g.channels] as const));
     const kept = loadCategories();
     const all = withoutHidden(p.catalog, groups, kept);
-    const list: CatItem[] = categoryList(all, favs.length, p.recents.length, p.interests ?? [], kept, { groups, archived: archive.length }, loadSettings()).map((g) => ({
+    const list: CatItem[] = categoryList(all, favs.length, p.recents.length, p.interests ?? [], kept, { groups, archived: archive.length }, saved).map((g) => ({
       key: g.key, label: g.label || "—", count: g.count,
       channels: g.key === "~fav" ? favs : g.key === "~recent" ? p.recents : g.key === "~archive" ? archive : g.key === "~all" ? all
         : orderChannels(byName.get(g.key) ?? [], order[g.key]),
@@ -226,7 +234,7 @@ export function PlayerPanel(p: {
   const menu = menuOpen ? MENU_W : 0;
   const cols = !!p.columns && !history;
   // The categories narrow the list; a large window (Settings › preview window) is the usual one meanwhile, as on the channels screen.
-  const chosen = phone() ? 0 : previewSizeOf(loadSettings());
+  const chosen = phone() ? 0 : previewSizeOf(saved);
   const size = catsOpen && !cols ? 0 : chosen;
   const full = dockRect(0, 0, cols, size);
   // The side menu pushes the screen right: the picture and what is under it give up its width, nothing leaves the edge.
@@ -292,14 +300,15 @@ export function PlayerPanel(p: {
   // channel puts it in the picture (the panel stays), OK on the channel in the picture closes the panel.
   // The same number as on the channels screen (the place in the whole playlist), or the place in this list when that is chosen.
   const numberOf = channelNumbers(p.catalog);
-  const perGroup = loadSettings().numberPerGroup === true;
-  const dwell = useDwell(focused?.id ?? null, !history && p.preview && p.dwell === true && listActive && !!focused && focused.id !== p.playing.id,
+  const perGroup = saved.numberPerGroup === true;
+  const follows = (p.recentPreview === true && (history || catKey === "~recent")) || (!history && p.preview && p.dwell === true);
+  const dwell = useDwell(focused?.id ?? null, follows && listActive && !!focused && focused.id !== p.playing.id,
     CHANNEL_QUIET_MS, () => { if (focused) p.onPreview(focused, list); });
   // Not opened by resting: the channel under the cursor is woken for the OK to come.
   useEffect(() => {
-    if (focused && listActive && !(p.preview && p.dwell === true) && focused.id !== p.playing.id) streamWarmer.soon(focused.url, focused.headers, WARM_REST_MS);
+    if (focused && listActive && !follows && focused.id !== p.playing.id) streamWarmer.soon(focused.url, focused.headers, WARM_REST_MS);
     return () => streamWarmer.forget();
-  }, [focused?.id, listActive]);
+  }, [focused?.id, listActive, follows]);
 
   // ---- Under the picture (2.5.3): the focused channel once it rests (120 ms), its programme with its poster and story.
   const [head, setHead] = useState<Channel | null>(p.playing);
@@ -494,7 +503,7 @@ export function PlayerPanel(p: {
           {p.loading ? <div class="tp-spin" style={{ left: `${dock.x}px`, top: `${dock.y}px`, width: `${dock.w}px`, height: `${dock.h}px` }}><div class="spinner"><Ticks /></div></div> : null}
           <div class={`tp-list tp-shift${catsOpen ? " narrow" : ""}`} style={{ transform: `translateX(${inset}px)` }}>
             <div class="tp-title">{title}{phone() ? <button class="tp-close" aria-label={t("sa_settings_close")} onClick={() => p.onDismiss()}><Icon name="close" size={22} /></button> : null}</div>
-            <div class="tp-rows">
+            <div class={`tp-rows${fit?.tight ? " rows-tight" : ""}`}>
               {list.length === 0 ? <div class="tp-none">{t("recentEmpty")}</div> : (
                 <VirtualList
                   key={`${p.kind}|${catKey}|${listActive}|${orderRev}`} items={list} rowHeight={phone() ? ROW_PHONE : row} height={phone() ? phoneListH() : Math.floor(listRoom / row) * row} wrap={p.wrap} room={1} autofocus={listActive}
@@ -504,7 +513,7 @@ export function PlayerPanel(p: {
                     const lit = focused?.id === c.id;
                     const counting = c.id !== p.playing.id && dwell.n > 0 && lit;
                     return (
-                      <PanelRow showPlaylist={mixed} channel={c} index={i} number={perGroup || (catKey === "~fav" && !history) ? i + 1 : numberOf.get(c.id) ?? i + 1} now={now} playing={c.id === p.playing.id} opened={head?.id === c.id}
+                      <PanelRow zoom={fit?.zoom} showPlaylist={mixed} channel={c} index={i} number={perGroup || (catKey === "~fav" && !history) ? i + 1 : numberOf.get(c.id) ?? i + 1} now={now} playing={c.id === p.playing.id} opened={head?.id === c.id}
                         lit={lit && !colActive && guideCh === null} count={counting ? dwell.n : 0} countFrom={counting ? dwell.startedAt : 0}
                         onFocus={() => setFocused(c)} onClick={() => choose(c)} onMenu={() => { setFocused(c); setMenuCh(c); }} />
                     );
@@ -593,6 +602,8 @@ const PanelRow = memoRow(function PanelRow(p: {
   count: number; countFrom: number;
   /** The number to show: the channel's place in the whole playlist (as on the channels screen), or its place in this list. */
   number: number;
+  /** The whole row drawn at this size: a set number of channels on screen. */
+  zoom?: number | undefined;
   /** The list mixes playlists: the row names its own. */
   showPlaylist: boolean;
   onFocus: () => void; onClick: () => void;
@@ -603,10 +614,10 @@ const PanelRow = memoRow(function PanelRow(p: {
   const plMark = ui.marks && p.showPlaylist ? markOf(ui.marks, p.channel.id) : null;
   const { data } = useContext(GuideContext);
   const c = p.channel, i = p.index;
-  const settled = useSettled(); // a skeleton under a held ▲ ▼ (see runGate)
-  const on = ui.program && settled ? data.nowNext(c.id, p.now) : { now: null, next: null, progress: 0 };
+  const settled = useSettled(); // under a held ▲ ▼ the words alone, the logo and the archive tag after (see runGate)
+  const on = ui.program ? data.nowNext(c.id, p.now) : { now: null, next: null, progress: 0 };
   return (
-    <button class={`st-row tp-row${ui.program && (on.now || on.next || !settled) ? " has-prog" : ""}${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`pc-${c.id}`} onFocus={p.onFocus} onClick={p.onClick}
+    <button class={`st-row tp-row${ui.program && (on.now || on.next || !settled) ? " has-prog" : ""}${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`pc-${c.id}`} style={zoomStyle(p.zoom)} onFocus={p.onFocus} onClick={p.onClick}
       onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); p.onMenu(); }}>
       {/* The number on the logo's top right corner, as on the channels screen (one look for both lists). */}
       {ui.logos ? <span class="tp-row-logo">{settled ? <ChannelLogo channel={c} /> : <span class="logo-tile wait" />}{ui.numbers && ui.onLogo !== false ? <span class="lrow-num">{p.number}</span> : null}</span> : null}
@@ -617,7 +628,7 @@ const PanelRow = memoRow(function PanelRow(p: {
             <Marquee class="tp-row-prog" text={on.now.title} on={p.lit} />
             <span class="tp-row-bar"><i style={{ width: `${Math.round(on.progress * 100)}%` }} /></span>
           </>
-        ) : !settled ? (ui.program ? <><span class="tp-row-prog sk-line">{"\u00a0"}</span><span class="tp-row-bar" /></> : null) : ui.program ? (
+        ) : ui.program ? (
           // A gap in the guide: the next programme with its time, as the column beside already lists it (#3341).
           <span class="tp-row-prog">{on.next ? `${clock(on.next.start)} ${on.next.title}` : t("tbNoGuideShort")}</span>
         ) : null}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { centerTop, clampIndex, keepInside, revealTop, visibleWindow, wheelTop } from "./virtual";
+import { centerTop, clampIndex, follows, keepInside, pastEnd, revealTop, visibleWindow, wheelTop } from "./virtual";
 
 describe("visibleWindow", () => {
   it("draws the viewport plus a buffer, never the whole list", () => {
@@ -80,5 +80,30 @@ describe("wheelTop", () => {
   });
   it("a list cut at the bottom edge still ends on its last row", () => {
     expect(wheelTop(92 * 50, 500, 92, 850, 60).top).toBe(92 * 60 - 850);
+  });
+});
+
+it("a held key moves the list without a slide, however slow the TV; a single press slides", () => {
+  expect(follows(true, 900)).toBe(true);
+  expect(follows(false, 100)).toBe(true);
+  expect(follows(false, 400)).toBe(false);
+});
+
+describe("past an end of a list", () => {
+  const how = (held: boolean, wrap: boolean, above: boolean) => ({ held, wrap, above });
+  it("a press of up on the first row goes to the buttons above, a held one round to the last (4PDA 28.12)", () => {
+    expect(pastEnd(0, -1, 40, how(false, true, true))).toBe("leave");
+    expect(pastEnd(0, -1, 40, how(true, true, true))).toBe(39);
+    expect(pastEnd(0, -1, 40, how(false, false, true))).toBe("leave");
+    expect(pastEnd(0, -1, 1, how(true, true, true))).toBe("leave");
+  });
+  it("down on the last row goes round as before, and a held key stops there", () => {
+    expect(pastEnd(39, 1, 40, how(false, true, true))).toBe(0);
+    expect(pastEnd(39, 1, 40, how(true, true, true))).toBe("stay");
+    expect(pastEnd(39, 1, 40, how(false, false, true))).toBe("leave");
+  });
+  it("a list with nothing above it goes round both ways on a press", () => {
+    expect(pastEnd(0, -1, 40, how(false, true, false))).toBe(39);
+    expect(pastEnd(0, -1, 40, how(true, true, false))).toBe("stay");
   });
 });

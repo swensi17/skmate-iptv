@@ -1,16 +1,18 @@
 import { earlierArchiveUrls, flussonicRecordingUrl, pickMirrors, timeshiftPhpAlternate, type Channel } from "@skmate/core";
 import type { DrmBox } from "@skmate/drm";
 import type { Programme } from "@skmate/epg";
-import { defaultZoom, itemPrefs, ZOOM_MODES, type ZoomMode } from "@skmate/player";
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { defaultZoom, itemPrefs, pictureMoved, ZOOM_MODES, type ZoomMode } from "@skmate/player";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { t } from "../i18n";
 import { detectPlatform } from "../platform";
 import { keepArchivePlace, SCRUB_FROM } from "../state/archiveResume";
 import { channelKey } from "../state/favorites";
 import type { Settings } from "../state/settings";
+import { playerFor } from "../state/soundPlayer";
 import { usePlayback } from "../state/usePlayback";
 import { warmNext, warmOnly } from "../state/warmNext";
-import { REASON_TEXT, useZoomStyle, ZOOM_LABELS } from "../views/PlayerChrome";
+import { openedAt, pieceAfter } from "../views/archiveSeek";
+import { REASON_TEXT, trackLabels, useZoomStyle, ZOOM_LABELS } from "../views/PlayerChrome";
 import type { Picture } from "./webHost";
 
 interface Props {
@@ -48,14 +50,14 @@ export function DrmPicture(p: Props) {
   const video = useRef<HTMLVideoElement>(null);
   const { target, mirrors } = useCopies(channel, p.catalog, archive);
   const key = channelKey(channel);
-  const from = archive ? SCRUB_FROM.get(archive.url) ?? archive.programme.start : 0;
+  const from = archive ? SCRUB_FROM.get(archive.url) ?? openedAt(archive.url, archive.programme.start) : 0;
   const openAt = useRef(p.openAt);
   openAt.current = p.openAt;
   const play = usePlayback(video, target, {
-    userAgent: settings.userAgent, engine: settings.engine, openTimeoutMs: settings.openTimeout * 1000, autoRestart: settings.autoRestart,
+    userAgent: settings.userAgent, engine: playerFor(key, !archive) ?? settings.engine, openTimeoutMs: settings.openTimeout * 1000, autoRestart: settings.autoRestart,
     bufferSeconds: archive ? settings.vodBuffer : settings.buffer,
     tuneBudgetMs: archive ? 0 : Math.max(0, settings.tuneTimeoutPerPlaylist[p.playlistId] ?? settings.tuneTimeout) * 1000,
-    log: settings.playbackLog, trackKey: key, explain: true, live: !archive, small: p.box !== null,
+    log: settings.playbackLog, trackKey: key, explain: true, live: !archive, small: p.box !== null, keeps: true,
     onLostPlace: (s) => { openAt.current(from + s * 1000); },
   }, mirrors);
   const [zoom, setZoom] = useState<ZoomMode>("fit");
@@ -111,7 +113,10 @@ export function DrmPicture(p: Props) {
       itemPrefs.rememberZoom(key, z);
       return t(ZOOM_LABELS[z]);
     },
-    tracks: (kind) => (kind === "audio" ? now.current.tracks.audio : now.current.tracks.subs).map((x) => ({ id: String(x.id), label: x.label, on: x.selected })),
+    tracks: (kind) => {
+      const list = kind === "audio" ? now.current.tracks.audio : now.current.tracks.subs, names = trackLabels(list, kind === "audio" ? "audio" : "subtitle");
+      return list.map((x, i) => ({ id: String(x.id), label: names[i] as string, on: x.selected }));
+    },
     pickTrack(kind, id) {
       const list = kind === "audio" ? now.current.tracks.audio : now.current.tracks.subs;
       const track = list.filter((x) => String(x.id) === id)[0] ?? null;
@@ -129,7 +134,7 @@ export function DrmPicture(p: Props) {
   useEffect(() => {
     const el = video.current;
     if (!el || !archive) return;
-    const ended = (): void => { openAt.current(from + el.currentTime * 1000); };
+    const ended = (): void => { openAt.current(pieceAfter(from + el.currentTime * 1000, archive.programme.stop)); };
     el.addEventListener("ended", ended);
     return () => el.removeEventListener("ended", ended);
   }, [channel.id, archive?.url]);
@@ -138,6 +143,8 @@ export function DrmPicture(p: Props) {
   useEffect(() => (play.state === "playing" && !archive && p.next ? warmNext(p.next, channel, settings.engine) : undefined), [play.state, p.next?.id, channel.id, archive?.url]);
 
   const b = p.box;
+  // Into its window and out of it: the TV's plane follows with the same draw, not at its next look.
+  useLayoutEffect(() => { pictureMoved(); }, [b?.x, b?.y, b?.w, b?.h]);
   const place = b ? { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px` } : { left: "0", top: "0", width: "100%", height: "100%" };
   return (
     <div style={{ position: "fixed", overflow: "hidden", zIndex: 50, ...place }}>

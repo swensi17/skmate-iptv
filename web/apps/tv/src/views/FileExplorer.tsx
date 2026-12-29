@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { focusFirst, isBack, Option, Popup, PopupButton, useOwnBack, VirtualList } from "@skmate/ui";
 import { t } from "../i18n";
-import { arrange, EXTENSIONS, MAX_FILE_BYTES, sizeText, type FileKind, type FsEntry, type FsProvider } from "../platform/files";
+import { arrange, EXTENSIONS, maxBytes, sizeText, type FileKind, type FsEntry, type FsProvider } from "../platform/files";
 import { OverSheet, SIcon } from "./SettingsKit";
 import { Spinner } from "./Spinner";
 import "./explorer.css";
@@ -76,10 +76,10 @@ export function FileExplorer(p: {
     if (busy) return;
     if (r.up) { up(); return; }
     if (r.dir) { setStack([...stack, { title: placeName(r), path: r.path }]); return; }
-    if ((r.size ?? 0) > MAX_FILE_BYTES) { setError(t("fxTooBig")); return; }
+    if ((r.size ?? 0) > maxBytes(p.kind)) { setError(t("fxTooBig")); return; }
     setBusy(true); setError(null);
     let text: string;
-    try { text = await p.provider.read(r.path); } catch (e) { setBusy(false); setError(t(e instanceof Error && e.message === "big" ? "fxTooBig" : "fxReadFail")); return; }
+    try { text = await (p.kind === "picture" ? p.provider.picture(r.path) : p.provider.read(r.path)); } catch (e) { setBusy(false); setError(t(e instanceof Error && e.message === "big" ? "fxTooBig" : "fxReadFail")); return; }
     const err = await p.onPick(r.name, text);
     setBusy(false);
     if (err) setError(err); else p.onClose();
@@ -92,7 +92,7 @@ export function FileExplorer(p: {
   return (
     <OverSheet app>
       <div ref={root}>
-        <Popup title={p.kind === "backup" ? t("fxBackup") : t("fxPlaylist")} body={here || t("fxPlaces")} width={1000} className="fx" onClose={p.onClose} closing={p.closing} returnFocus
+        <Popup title={t(p.kind === "backup" ? "fxBackup" : p.kind === "picture" ? "fxPicture" : "fxPlaylist")} body={here || t("fxPlaces")} width={1000} className="fx" onClose={p.onClose} closing={p.closing} returnFocus
           buttons={<PopupButton id="fx-close" primary={false} text={t("sa_settings_close")} onClick={p.onClose} />}>
           <div class="fx-body" aria-busy={entries === null || busy}>
             {entries === null || busy ? (
@@ -105,7 +105,7 @@ export function FileExplorer(p: {
                 renderRow={(r) => (
                   <Option id={`fx-${rows.indexOf(r)}`} title={r.up ? t("fxUp") : r.root ? placeName(r) : r.name}
                     subtitle={r.up ? (stack.length > 1 ? stack[stack.length - 2]!.title : t("fxPlaces")) : r.dir ? t("fxFolder") : sizeText(r.size)}
-                    lead={<SIcon name={r.up ? "BACK" : r.dir ? "FOLDER" : p.kind === "backup" ? "BACKUP" : "PLAYLIST"} size={34} />}
+                    lead={<SIcon name={r.up ? "BACK" : r.dir ? "FOLDER" : p.kind === "backup" ? "BACKUP" : p.kind === "picture" ? "IMAGE" : "PLAYLIST"} size={34} />}
                     onClick={() => void open(r)} />
                 )} />
             )}

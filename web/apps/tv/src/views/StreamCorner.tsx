@@ -98,10 +98,11 @@ export function useStreamFacts(video: { current: HTMLVideoElement | null }, engi
   useEffect(() => {
     const look = () => {
       const el = video.current;
-      if (!el || el.readyState < 2) return;
+      const told = engine();
+      if (!el || el.readyState < 2 && !told?.height) return;
       const cur = readCounters(el);
       const s = st.current;
-      const next = nextFacts(s.facts, s.last, cur, el.videoHeight, engine(), s.fps.add(cur.at, el.paused ? null : cur.frames));
+      const next = nextFacts(s.facts, s.last, cur, el.videoHeight, told, s.fps.add(cur.at, el.paused ? null : cur.frames));
       s.last = cur;
       s.facts = next;
       // Live, but at a steady beat: the figures go on screen every two seconds, the first ones at once.

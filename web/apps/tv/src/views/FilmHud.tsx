@@ -1,5 +1,5 @@
 import { useState } from "preact/hooks";
-import { Icon } from "@skmate/ui";
+import { Icon, type IconName } from "@skmate/ui";
 import { t } from "../i18n";
 import { desktop } from "../state/desktop";
 import { compactLayout, hms, type InfoClockPlace, TrackGlyph } from "./PlayerChrome";
@@ -7,7 +7,7 @@ import { SeekTimeline } from "./SeekTimeline";
 import { StreamCorner } from "./StreamCorner";
 import { TransportIcon } from "./TransportIcon";
 
-export interface FilmTile { id: string; icon: "aspect" | "clock" | "audio" | "subtitle"; label: string; active?: boolean; run: () => void }
+export interface FilmTile { id: string; icon: IconName | "audio" | "subtitle" | "restart"; label: string; active?: boolean; run: () => void }
 
 /**
  * A film's controls, in the channels' look: the title and the line under it, the timeline, the keys, the tiles. Every
@@ -30,6 +30,7 @@ export function FilmHud(p: {
   onPick: (ms: number) => void;
   prev: { label: string; run: () => void } | null;
   next: { label: string; run: () => void } | null;
+  onStartOver: () => void;
   /** Fading out. */
   out: boolean;
 }) {
@@ -80,9 +81,17 @@ export function FilmHud(p: {
             {key("vod-fwd", "fwd", "▶▶", () => p.onWind(true))}
             {p.next ? key("vod-next", "next", p.next.label, p.next.run) : null}
           </span>
-          <span class="tpk-side end" />
+          {/* Where the channels' player has it for a recording: at the right end, its words under it while it is chosen. A phone
+              has no room for it beside five keys: there it is the first tile. */}
+          <span class="tpk-side end">
+            {known && !phone ? (
+              <button class="tp-key named" data-focus="vod-restart" aria-label={t("playerStartOver")} onClick={p.onStartOver}>
+                <TransportIcon name="restart" /><span class="tp-key-name">{t("playerStartOver")}</span>
+              </button>
+            ) : null}
+          </span>
         </div>
-        <div class="tb-tiles film" role="toolbar">
+        <div class="tb-tiles vod-tiles" role="toolbar">
           {/* A mouse has no Back key: on a computer the way out of the film stands first in the row. */}
           {desktop() ? (
             <button class="tb-tile" data-focus="vod-out" onClick={p.onBack}>
@@ -92,7 +101,7 @@ export function FilmHud(p: {
           ) : null}
           {p.tiles.map((x) => (
             <button key={x.id} class={`tb-tile${x.active ? " active" : ""}`} data-focus={x.id} aria-pressed={x.active} onClick={x.run}>
-              <span class="tb-disc">{x.icon === "audio" || x.icon === "subtitle" ? <TrackGlyph kind={x.icon} size={32} /> : <Icon name={x.icon} size={32} />}</span>
+              <span class="tb-disc">{x.icon === "audio" || x.icon === "subtitle" ? <TrackGlyph kind={x.icon} size={32} /> : x.icon === "restart" ? <TransportIcon name="restart" /> : <Icon name={x.icon} size={32} />}</span>
               <span class="tb-tile-label">{x.label}</span>
             </button>
           ))}

@@ -1,5 +1,5 @@
 import type { Channel } from "@skmate/core";
-import { engineMemory, inDesktop, warmUp, warmer, type EnginePreference } from "@skmate/player";
+import { engineMemory, inDesktop, pageUrl, warmUp, warmer, type EnginePreference } from "@skmate/player";
 import { OLD_TV } from "../platform/oldTv";
 
 /** The picture plays this long before the next channel is looked at: the channel just opened has the line to itself first. */
@@ -20,7 +20,7 @@ function spare(l: { base: string; user: string; pass: string }): Promise<boolean
   const key = `${l.base}|${l.user}`;
   const had = asked.get(key);
   if (had && Date.now() - had.at < ASKED_MS) return had.spare;
-  const answer = fetch(`${l.base}/player_api.php?username=${l.user}&password=${l.pass}`)
+  const answer = fetch(pageUrl(`${l.base}/player_api.php?username=${l.user}&password=${l.pass}`))
     .then((r) => r.json() as Promise<{ user_info?: { max_connections?: string | number; active_cons?: string | number } }>)
     .then((j) => roomFor(j.user_info))
     .catch(() => false);

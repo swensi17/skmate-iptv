@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { classifyFailure, probeFailure, reasonForStatus, secureTwin } from "./diagnose";
-import { audioToSelect, type TrackOption } from "./tracks";
+import { chooseSound, type TrackOption } from "./tracks";
 import { heardIn } from "./engines/hls";
 import { codecName, nextFacts, ShownFps, standardFps } from "./facts";
 
@@ -48,10 +48,10 @@ describe("audio kept by its name (2.5.2)", () => {
     { id: 1, label: "Track 2 - [English]", lang: "", selected: false },
   ];
   it("a track without a language is found by its name", () => {
-    expect(audioToSelect(tracks, undefined, "Track 2 - [English]")?.id).toBe(1);
-    expect(audioToSelect(tracks, undefined, "track 2 - [english]")?.id).toBe(1);
-    expect(audioToSelect(tracks, undefined, "Track 1")).toBeNull(); // already playing
-    expect(audioToSelect(tracks.slice(0, 1), undefined, "Track 1")).toBeNull();
+    expect(chooseSound(tracks, { audioName: "Track 2 - [English]" }, "")?.id).toBe(1);
+    expect(chooseSound(tracks, { audioName: "track 2 - [english]" }, "")?.id).toBe(1);
+    expect(chooseSound(tracks, { audioName: "Track 1" }, "")).toBeNull(); // already playing
+    expect(chooseSound(tracks.slice(0, 1), { audioName: "Track 1" }, "")).toBeNull();
   });
 });
 

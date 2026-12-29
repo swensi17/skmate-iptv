@@ -15,6 +15,9 @@ export interface ItemPrefs {
    * and Android 2.5.2 (LivePreviewEngine.rememberAudio) keeps a channel's sound track by its name.
    */
   audioName?: string;
+  /** Its place and how many tracks there were: all there is to know a track by that has no language and no name. */
+  audioAt?: number;
+  audioOf?: number;
   /** The language of the subtitle track picked last, or SUBTITLES_OFF. */
   sub?: string;
   /** When it was last written: the oldest items go first once the store is full. */
@@ -22,6 +25,24 @@ export interface ItemPrefs {
 }
 
 interface StorageLike { getItem(k: string): string | null; setItem(k: string, v: string): void }
+
+/** What a provider changes in the address of the same stream: a signature, a time it runs out at. */
+const PASSING = /^(?:.*token.*|.*sign.*|sig|hash|md5|auth.*|exp.*|e|st|t|ts|time.*|session.*|sid|key|hdnts|hdnea|policy|jwt)$/i;
+/** A long mix of letters and digits in the path is a token too. */
+const LONG_MIX = /\/(?=[^/]*\d)(?=[^/]*[a-z])[a-z0-9_~=-]{20,}(?=\/)/gi;
+/**
+ * The key of a channel ("name|address") or a film without what changes in the address from one loading of the playlist
+ * to the next: the choice made for it went with the old token (#935). The name keeps two streams apart.
+ */
+export function lastingKey(key: string): string {
+  const at = key.search(/https?:\/\//i);
+  if (at < 0) return key;
+  const q = key.indexOf("?", at);
+  let path = q < 0 ? key.slice(at) : key.slice(at, q);
+  if (at > 0) path = path.replace(LONG_MIX, "/*");
+  const kept = q < 0 ? [] : key.slice(q + 1).split("&").filter((x) => !PASSING.test(x.split("=")[0] ?? ""));
+  return key.slice(0, at) + path + (kept.length > 0 ? `?${kept.join("&")}` : "");
+}
 
 const KEY = "skmate.itemPrefs.v1";
 /** Enough for every channel and film a household really returns to; older choices are dropped first. */
@@ -49,26 +70,25 @@ export class ItemPrefsStore {
   private patch(key: string, p: Partial<ItemPrefs>): void {
     if (!key) return;
     const all = this.read();
-    all[key] = { ...all[key], ...p, at: Date.now() };
+    const k = lastingKey(key);
+    all[k] = { ...(all[k] ?? all[key]), ...p, at: Date.now() };
+    if (k !== key) delete all[key];
     this.write(all);
   }
 
   get(key: string): ItemPrefs | null {
     if (!key) return null;
-    const p = this.read()[key];
+    const all = this.read();
+    const p = all[lastingKey(key)] ?? all[key]; // the second: written before 2.9.28
     if (!p) return null;
     return { ...p, ...(p.zoom !== undefined && !isZoomMode(p.zoom) ? { zoom: undefined } : {}) };
   }
 
   rememberZoom(key: string, zoom: ZoomMode): void { this.patch(key, { zoom }); }
-  /** A blank language is not remembered (a track that names none says nothing to match later). */
-  rememberAudio(key: string, lang: string, name = ""): void {
-    const p: Partial<ItemPrefs> = {};
-    if (lang.trim()) p.audio = lang;
-    if (name.trim()) p.audioName = name;
-    // A track with a name but no language replaces the language picked before, so the two never disagree.
-    if (!lang.trim() && name.trim()) p.audio = undefined;
-    if (p.audio !== undefined || p.audioName !== undefined) this.patch(key, p);
+  /** The track picked by hand, by all there is to know it by; one choice takes the place of the other whole. [at]: its place among [of]. */
+  rememberAudio(key: string, lang: string, name = "", at?: number, of?: number): void {
+    if (!lang.trim() && !name.trim() && at === undefined) return;
+    this.patch(key, { audio: lang.trim() ? lang : undefined, audioName: name.trim() ? name : undefined, audioAt: at, audioOf: of });
   }
   rememberSubtitle(key: string, langOrOff: string): void { if (langOrOff.trim()) this.patch(key, { sub: langOrOff }); }
 
@@ -79,7 +99,7 @@ export class ItemPrefsStore {
       const p = all[k] as ItemPrefs;
       if (p.zoom === undefined) continue;
       delete p.zoom;
-      if (p.audio === undefined && p.audioName === undefined && p.sub === undefined) delete all[k];
+      if (p.audio === undefined && p.audioName === undefined && p.audioAt === undefined && p.sub === undefined) delete all[k];
     }
     this.write(all);
   }

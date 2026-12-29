@@ -98,5 +98,7 @@ export function secureTwin(url: string, page: string | null = typeof location !=
   if (/^http:\/\/(?:localhost|127\.\d+\.\d+\.\d+|\[::1\])(?=[:/?#]|$)/i.test(url)) return null;
   return url.replace(/^http:/i, "https:");
 }
+/** [url] as this page may ask for it ([secureTwin]). */
+export const pageUrl = (url: string): string => secureTwin(url) ?? url;
 /** How long each player may try the https twin: most providers have none. */
 export const TWIN_TIMEOUT_MS = 6_000;

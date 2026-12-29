@@ -1,4 +1,5 @@
 import { readGuide } from "@skmate/epg";
+import { secureTwin } from "@skmate/player";
 
 export type FetchFailure = "network" | "http" | "invalid" | "timeout" | "cors";
 
@@ -100,6 +101,15 @@ export function plainOwn(url: string): string | null {
 }
 
 async function fetchPlaylistInner(url: string, fetchFn: typeof fetch = fetch, timeoutMs = FETCH_TIMEOUT_MS, proxy: string = PLAYLIST_PROXY): Promise<string> {
+  // skmate.uz opened over https may not ask an http address at all: the same one is asked over https, as the player does.
+  const twin = secureTwin(url);
+  if (twin) {
+    try { return await readText(twin, fetchFn, timeoutMs); } catch (e) {
+      if (e instanceof PlaylistError && (e.kind === "http" || e.kind === "invalid")) throw e;
+      if (proxy) return viaProxy(url, proxy, fetchFn, timeoutMs, e);
+      throw new PlaylistError("cors", String(e));
+    }
+  }
   try {
     return await readText(url, fetchFn, timeoutMs);
   } catch (e) {

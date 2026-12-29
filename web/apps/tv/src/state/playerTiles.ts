@@ -45,11 +45,34 @@ export function fullOrder(order: readonly string[]): string[] {
   return out;
 }
 
+/** Kept among the hidden ones once every button is off: one that comes with a later version stays off as well (#5513). */
+const ALL_OFF = "*";
+
+/** The hidden buttons after [id] is shown or hidden on a device that has the buttons of [here]. */
+export function toggleTile(off: readonly string[], id: string, show: boolean, here: readonly string[] = KNOWN): string[] {
+  const rest = (off.includes(ALL_OFF) ? KNOWN.concat(off.filter((x) => !KNOWN.includes(x))) : off).filter((x) => x !== id && x !== ALL_OFF);
+  if (show) return rest;
+  const next = [...rest, id];
+  return here.every((x) => next.includes(x)) ? [...next, ALL_OFF] : next;
+}
+
+/** Whether [id] is hidden by the viewer. */
+export const tileOff = (off: readonly string[], id: string): boolean => off.includes(ALL_OFF) || off.includes(id);
+
 /** The buttons that can be shown now, in the person's order, without the hidden ones. */
 export function arrangeTiles<T extends { id: string }>(tiles: readonly T[], order: readonly string[], off: readonly string[]): T[] {
   const rank = fullOrder(order);
   const at = (id: string) => { const i = rank.indexOf(id); return i < 0 ? rank.length : i; };
-  return tiles.map((x, i) => ({ x, i })).filter(({ x }) => !off.includes(x.id)).sort((a, b) => at(a.x.id) - at(b.x.id) || a.i - b.i).map(({ x }) => x);
+  return tiles.map((x, i) => ({ x, i })).filter(({ x }) => !tileOff(off, x.id)).sort((a, b) => at(a.x.id) - at(b.x.id) || a.i - b.i).map(({ x }) => x);
+}
+
+/**
+ * The cards before the watched channels, in the person's order: the guide and the history, and the channel list once it
+ * was put before the guide. That row is the first one OK opens, so a list moved to the front is under the cursor there too.
+ */
+export function leadTiles(order: readonly string[], off: readonly string[]): string[] {
+  const rank = fullOrder(order), list = rank.indexOf("tb-list") < rank.indexOf("tb-guide") && !tileOff(off, "tb-list");
+  return rank.filter((id) => id === "tb-guide" || id === "tb-history" || (id === "tb-list" && list));
 }
 
 /** The order after [id] moves one place up (-1) or down (1) among the buttons of [here]; the others are stepped over. */

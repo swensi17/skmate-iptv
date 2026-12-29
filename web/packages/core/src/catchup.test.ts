@@ -62,6 +62,13 @@ describe("forM3u", () => {
     expect(forM3u("http://x/live.ts", "append", "?utc=${start}", start, end)).toBe("http://x/live.ts?utc=1609459200");
   });
 
+  it("puts a source that is only a query on the live address, whatever the type says", () => {
+    for (const kind of ["default", "shift", "flussonic", undefined]) {
+      expect(forM3u("http://x/live.m3u8", kind, "?utc=${start}", start, end)).toBe("http://x/live.m3u8?utc=1609459200");
+      expect(forM3u("http://x/live.m3u8?token=a", kind, "?utc=${start}", start, end)).toBe("http://x/live.m3u8?token=a&utc=1609459200");
+    }
+  });
+
   it("gives nothing when there is nothing to build from", () => {
     expect(forM3u("http://x/live.ts", undefined, undefined, start, end)).toBeNull();
     expect(forM3u("http://x/live.ts", "vod", undefined, start, end)).toBeNull();

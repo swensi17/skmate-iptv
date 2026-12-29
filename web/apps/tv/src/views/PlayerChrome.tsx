@@ -1,8 +1,9 @@
 import { offlineNow } from "../platform/oldTv";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { ZOOM_MODES, zoomLook, zoomTransform, type FailureReason, type TrackOption, type ZoomMode } from "@skmate/player";
+import { onlyLanguage, saidLanguage, soundCodecName, trackLanguage, ZOOM_MODES, zoomLook, zoomTransform, type FailureReason, type TrackOption, type ZoomMode } from "@skmate/player";
 import { Icon, Option, Popup } from "@skmate/ui";
 import { t, type Key } from "../i18n";
+import { languageName } from "../i18n/trackLanguages";
 import { clock } from "../time";
 import { MarkShapes } from "./MarkShapes";
 import { SET_ICONS } from "./settingsIcons";
@@ -302,20 +303,33 @@ export function useZoomStyle(video: { current: HTMLVideoElement | null }, mode: 
   }, [mode, size?.w, size?.h, win]);
 }
 
-/** A language's own name in the app's language where the browser can say it (Intl.DisplayNames: not on Chromium 63), else its code. */
-function languageName(code: string): string {
-  const c = code.trim();
-  if (!c || c.toLowerCase() === "und") return "";
-  const Names = (Intl as unknown as { DisplayNames?: new (l: string[], o: { type: string }) => { of(c: string): string | undefined } }).DisplayNames;
-  if (Names) {
-    try { const n = new Names([document.documentElement.lang || "en"], { type: "language" }).of(c); if (n && n.toLowerCase() !== c.toLowerCase()) return n.charAt(0).toUpperCase() + n.slice(1); } catch { /* not a tag it knows */ }
-  }
-  return c.toUpperCase();
-}
-
 /** TrackOptionText.kt displayLabel: the stream's label, else the language's name, else "Audio N" / "Subtitle N". */
 export function trackLabel(x: TrackOption, kind: "audio" | "subtitle", index: number): string {
-  return x.label.trim() || languageName(x.lang) || t(kind === "audio" ? "pfAudioN" : "pfSubtitleN", { n: index + 1 });
+  const label = x.label.trim();
+  if (kind === "audio") {
+    // The language first, in the app's words, and what the stream adds to it (#6017): "Русский, Дубляж".
+    const said = trackLanguage(x), lang = said ? languageName(said.length > 3 || said.length < 2 ? x.lang : said) : "";
+    const more = !onlyLanguage(label);
+    if (!lang) return more ? label : t("pfAudioN", { n: index + 1 });
+    return !more ? lang : label.toLowerCase().indexOf(lang.toLowerCase()) >= 0 ? label : `${lang}, ${label}`;
+  }
+  // "3" (a track with nothing but its place) and "rus" (its code in the place of a name) say less than what follows.
+  const bare = /^\d+$/.test(label) || (label !== "" && label.toLowerCase() === x.lang.trim().toLowerCase());
+  return (bare ? "" : label) || languageName(saidLanguage(x.lang)) || t("pfSubtitleN", { n: index + 1 });
+}
+
+/** The names of a whole list. Alike: subtitles by the language, sound by the codec where every one has its own, else by a number (#6017). */
+export function trackLabels(list: readonly TrackOption[], kind: "audio" | "subtitle"): string[] {
+  const plain = list.map((x, i) => trackLabel(x, kind, i));
+  const alike = (names: readonly string[], i: number) => names.map((n, j) => (n === names[i] ? j : -1)).filter((j) => j >= 0);
+  const told = plain.map((n, i) => {
+    const group = alike(plain, i);
+    if (group.length < 2) return n;
+    if (kind === "subtitle") { const lang = languageName(saidLanguage((list[i] as TrackOption).lang)); return lang && lang !== n ? `${lang}, ${n}` : n; }
+    const codecs = group.map((j) => soundCodecName(list[j]?.codec));
+    return codecs.every((c, j) => c !== "" && codecs.indexOf(c) === j) ? `${n}, ${soundCodecName(list[i]?.codec)}` : n;
+  });
+  return told.map((n, i) => { const group = alike(told, i); return group.length > 1 ? `${n} ${group.indexOf(i) + 1}` : n; });
 }
 
 /**
@@ -327,6 +341,7 @@ export function TrackDialog(p: {
 }) {
   const offRow = p.kind === "subtitle";
   const chosen = p.tracks.findIndex((x) => x.selected);
+  const names = trackLabels(p.tracks, p.kind);
   useEffect(() => {
     const id = chosen >= 0 ? `trk-${chosen}` : offRow ? "trk-off" : "trk-0";
     setTimeout(() => (document.querySelector<HTMLElement>(`[data-focus="${id}"]`))?.focus(), 30);
@@ -335,7 +350,7 @@ export function TrackDialog(p: {
     <Popup title={t(p.kind === "audio" ? "pfAudioTrack" : "pfSubtitlesTitle")} width={640} onClose={p.onClose}>
       {p.tracks.length === 0 && !offRow ? <div class="pv-no-tracks">{t("pfNoTracks")}</div> : null}
       {offRow ? <Option id="trk-off" title={t("tbOff")} checked={chosen < 0} onClick={() => p.onPick(null)} /> : null}
-      {p.tracks.map((x, i) => <Option key={x.id} id={`trk-${i}`} title={trackLabel(x, p.kind, i)} checked={x.selected} onClick={() => p.onPick(x)} />)}
+      {p.tracks.map((x, i) => <Option key={x.id} id={`trk-${i}`} title={names[i] as string} checked={x.selected} onClick={() => p.onPick(x)} />)}
     </Popup>
   );
 }
