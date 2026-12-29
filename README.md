@@ -13,6 +13,7 @@
 node ui/build.mjs                       # экраны из ветки lg-tizen и правки из ui/patches
 bash tools/mpv-windows.sh target/release # только Windows: libmpv-2.dll рядом с программой
 cargo build --release -p skmate-iptv
+node tools/dev.mjs <папка web>          # окно с живыми экранами, правки видны сразу
 ```
 
 Без установки: положите рядом с `skmate-iptv.exe` пустой файл `portable`, и все данные будут храниться в папке `data` рядом с программой.

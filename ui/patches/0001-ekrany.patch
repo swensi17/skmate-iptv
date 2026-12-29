@@ -1,5 +1,5 @@
 diff --git a/web/apps/tv/src/App.tsx b/web/apps/tv/src/App.tsx
-index 66b678ac..31d323e8 100644
+index 66b678ac..e4f0da66 100644
 --- a/web/apps/tv/src/App.tsx
 +++ b/web/apps/tv/src/App.tsx
 @@ -55,6 +55,7 @@ import { setCategoriesPlaylist } from "./state/categories";
@@ -106,6 +106,15 @@ index 66b678ac..31d323e8 100644
        {qr ? <QrDialog name={qr.name} address={qr.address} onClose={() => setQr(null)} /> : null}
        {doomedProfile ? (
          <Confirm
+@@ -1168,7 +1189,7 @@ export function App() {
+           onRemind={(c, p) => { if (reminded(c, p)) rem.remove({ channel: remKey(c, p.start), start: p.start }); else if (canRemind(p.start, Date.now())) rem.add({ channel: historyKey(c), of: playlistOf(c, pl.active?.id ?? ""), channelName: c.name, title: p.title, start: p.start, stop: p.stop, lead: settings.reminderLead }); }} /> : null}
+         {section === "sport" ? <SportView channels={channels} favorites={favorites} onOpen={open} onFav={toggleFavorite} /> : null}
+         {section === "movies" || section === "series" ? (
+-          <VodView kind={section === "movies" ? "movie" : "series"} playlist={pl.active?.id ?? ""} source={vod}
++          <VodView kind={section === "movies" ? "movie" : "series"} playlist={pl.active?.id ?? ""} source={vod} settings={settings}
+             continueRow={continueRow.filter((r) => r.kind === (section === "movies" ? "movie" : "series"))}
+             marked={(items) => markedOf(items, filmMarks, placeOf, section === "movies" ? "movie" : "series")} anyMarked={filmMarks.length > 0}
+             onOpen={(item) => openVod(item, section === "movies" ? "movie" : "series")}
 @@ -1266,7 +1287,7 @@ export function App() {
          ) : null}
        </nav>
@@ -318,6 +327,18 @@ index 00000000..5d9c41ff
 +  return (KEY_WORDS[lang as LanguageCode] ?? KEY_WORDS.en)[NAMES.indexOf(word)]!;
 +}
 +export const KEY_WORD_COUNT = NAMES.length;
+diff --git a/web/apps/tv/src/i18n/pcWords.ts b/web/apps/tv/src/i18n/pcWords.ts
+new file mode 100644
+index 00000000..e46e7dd4
+--- /dev/null
++++ b/web/apps/tv/src/i18n/pcWords.ts
+@@ -0,0 +1,6 @@
++/** What only the player on a computer says: Russian in the Russian app, else English. */
++const WORDS = {
++  ru: { mute: "Без звука", unmute: "Вернуть звук", pin: "Поверх окон", trailer: "Трейлер на странице фильма", picks: "Подборки в фильмах и сериалах", picksNow: "Сейчас смотрят", picksNew: "Новинки", picksBest: "Высокий рейтинг", picksAdded: "Недавно добавлены", picksAll: "Все категории", back: "Назад", on: "Дальше" },
++  en: { mute: "Mute", unmute: "Unmute", pin: "Keep on top", trailer: "Trailer on the film page", picks: "Collections in films and series", picksNow: "Watched now", picksNew: "New", picksBest: "Top rated", picksAdded: "Recently added", picksAll: "All categories", back: "Back", on: "Next" },
++};
++export const pcWords = () => (document.documentElement.lang === "ru" ? WORDS.ru : WORDS.en);
 diff --git a/web/apps/tv/src/main.tsx b/web/apps/tv/src/main.tsx
 index 7ad09c45..8b4df01f 100644
 --- a/web/apps/tv/src/main.tsx
@@ -480,8 +501,326 @@ index 14ce5207..b6264355 100644
      root.classList.add("video-on");
      // A Samsung live stream may name its size only after "playing": the hole opens then, later than the redraws that
      // follow "playing", and the plane stayed blank under it until something else on the page was drawn (#4398).
+diff --git a/web/apps/tv/src/state/clipBars.test.ts b/web/apps/tv/src/state/clipBars.test.ts
+new file mode 100644
+index 00000000..104c9bcc
+--- /dev/null
++++ b/web/apps/tv/src/state/clipBars.test.ts
+@@ -0,0 +1,28 @@
++import { expect, it } from "vitest";
++import { bandsOf, growOf } from "./clipBars";
++import { leaveAt } from "../views/FilmTrailer";
++import { edgeZoom } from "../views/PlayerChrome";
++
++const frame = (lit: (x: number, y: number) => boolean) => { const a = new Uint8Array(480 * 360 * 4); for (let y = 0; y < 360; y++) for (let x = 0; x < 480; x++) if (lit(x, y)) a[(y * 480 + x) * 4] = 200; return a; };
++
++it("a wide film in a 16:9 clip grows past its bands, a full one stays", () => {
++  const wide = bandsOf(frame((_, y) => y >= 79 && y < 281)), full = bandsOf(frame((_, y) => y >= 45 && y < 315));
++  expect(growOf([wide])).toBeCloseTo((270 / 202) * 1.015, 2);
++  expect(growOf([full])).toBe(1);
++  expect(growOf([wide, full])).toBe(1); // a dark scene is no band
++});
++it("an old film's bands at the sides, black frames and frames that did not come", () => {
++  expect(growOf([bandsOf(frame((x, y) => x >= 60 && x < 420 && y >= 45 && y < 315))])).toBeCloseTo((480 / 360) * 1.015, 2);
++  expect(bandsOf(frame(() => false))).toBeNull();
++  expect(growOf([null, null])).toBe(1);
++});
++it("the trailer leaves before YouTube's cards", () => {
++  expect(leaveAt(150)).toBe(129);
++  expect(leaveAt(30)).toBe(21);
++  expect(leaveAt(0)).toBe(Infinity);
++});
++it("only thin bands go under the edges of a window", () => {
++  expect(edgeZoom({ w: 1920, h: 1080 }, { w: 1728, h: 903 })).toBeCloseTo(1.077, 2);
++  expect(edgeZoom({ w: 1920, h: 1080 }, { w: 1920, h: 1080 })).toBe(1);
++  expect(edgeZoom({ w: 640, h: 480 }, { w: 1920, h: 1080 })).toBe(1);
++});
+diff --git a/web/apps/tv/src/state/clipBars.ts b/web/apps/tv/src/state/clipBars.ts
+new file mode 100644
+index 00000000..b954b19f
+--- /dev/null
++++ b/web/apps/tv/src/state/clipBars.ts
+@@ -0,0 +1,61 @@
++/** Frames YouTube itself cut out of a clip: 480×360, the 16:9 picture in the middle. */
++const FRAMES = ["hq1", "hq2", "hq3"];
++const W = 480, H = 360, TOP = 45, WAIT_MS = 4_000;
++/** Darker than this over the whole line is a band, not a picture. */
++const DARK = 34;
++/** The widest film there is (2.76:1) in a 16:9 clip. */
++const MOST = 1.56;
++
++/** The share of the 16:9 picture that is black on each side: [x] left and right, [y] above and below. Null: all black. */
++export function bandsOf(px: ArrayLike<number>): { x: number; y: number } | null {
++  const lit = (x: number, y: number) => { const i = (y * W + x) * 4; return Math.max(px[i] ?? 0, px[i + 1] ?? 0, px[i + 2] ?? 0) > DARK; };
++  const row = (y: number) => { let n = 0; for (let x = 0; x < W; x += 4) if (lit(x, y) && ++n > 3) return true; return false; };
++  const col = (x: number) => { let n = 0; for (let y = TOP; y < H - TOP; y += 4) if (lit(x, y) && ++n > 3) return true; return false; };
++  const tall = H - 2 * TOP;
++  let top = 0, bottom = 0, left = 0, right = 0;
++  while (top < tall && !row(TOP + top)) top++;
++  if (top === tall) return null;
++  while (!row(H - TOP - 1 - bottom)) bottom++;
++  while (left < W && !col(left)) left++;
++  while (right < W && !col(W - 1 - right)) right++;
++  return { x: Math.min(left, right) / W, y: Math.min(top, bottom) / tall };
++}
++
++/** How much a clip grows for its black bands to go past the edges: the brightest frame decides, a dark scene is no band. */
++export function growOf(bands: ReadonlyArray<{ x: number; y: number } | null>): number {
++  const seen = bands.filter((b): b is { x: number; y: number } => b !== null);
++  if (seen.length === 0) return 1;
++  const x = Math.min(...seen.map((b) => b.x)), y = Math.min(...seen.map((b) => b.y));
++  const k = Math.max(1 / (1 - 2 * Math.min(x, 0.4)), 1 / (1 - 2 * Math.min(y, 0.4)));
++  // A pixel or two more: the edge of a band is soft.
++  return k < 1.01 ? 1 : Math.min(MOST, k * 1.015);
++}
++
++const known = new Map<string, number>();
++
++/** How much the clip [key] is to grow (1: it has no bands, or its frames did not come). */
++export async function clipGrow(key: string): Promise<number> {
++  const kept = known.get(key);
++  if (kept) return kept;
++  const frame = (name: string) => new Promise<{ x: number; y: number } | null>((done) => {
++    const img = new Image();
++    const late = setTimeout(() => { img.onload = img.onerror = null; done(null); }, WAIT_MS);
++    img.crossOrigin = "anonymous";
++    img.onerror = () => { clearTimeout(late); done(null); };
++    img.onload = () => {
++      clearTimeout(late);
++      try {
++        const c = document.createElement("canvas");
++        c.width = W; c.height = H;
++        const g = c.getContext("2d", { willReadFrequently: true }) as CanvasRenderingContext2D;
++        g.drawImage(img, 0, 0, W, H);
++        done(bandsOf(g.getImageData(0, 0, W, H).data));
++      } catch { done(null); }
++    };
++    img.src = `https://i.ytimg.com/vi/${key}/${name}.jpg`;
++  });
++  const bands = await Promise.all(FRAMES.map(frame));
++  const grow = growOf(bands);
++  if (bands.some((b) => b !== null)) known.set(key, grow);
++  return grow;
++}
+diff --git a/web/apps/tv/src/state/collections.test.ts b/web/apps/tv/src/state/collections.test.ts
+new file mode 100644
+index 00000000..d79d380e
+--- /dev/null
++++ b/web/apps/tv/src/state/collections.test.ts
+@@ -0,0 +1,53 @@
++import { describe, expect, it } from "vitest";
++import type { Movie } from "@skmate/core";
++import { collectionsOf, filmsOf, matched, type Catalog, type Known } from "./collections";
++import { pickResult } from "./filmFacts";
++
++const film = (name: string, more: Partial<Movie> = {}): Movie => ({ id: name, name, category: "c", url: "http://h/1.mp4", ...more });
++const known = (name: string, year: number, more: Partial<Known> = {}): Known => ({ names: [name], year, genres: [], mark: 0, poster: null, ...more });
++const words = { now: "Сейчас", fresh: "Новинки", best: "Лучшее", added: "Добавлены" };
++const now = new Date(2026, 11, 29).getTime();
++const many = (n: number, f: (i: number) => Movie) => Array.from({ length: n }, (_, i) => f(i));
++
++describe("matched", () => {
++  const catalog: Catalog = { at: 0, genres: {}, films: [known("дюна часть вторая", 2024), known("елки", 2010), known("маска", 1994), known("маска", 1985)] };
++  it("knows a film without its colon, with its quality, a year apart", async () => {
++    const a = film("Дюна: Часть вторая (2024) 4K"), b = film("Ёлки (2011)"), c = film("Ёлки (2014)");
++    const m = await matched([a, b, c], catalog);
++    expect([m.get(a)?.year, m.get(b)?.year, m.get(c)]).toEqual([2024, 2010, undefined]);
++  });
++  it("takes no film by its name alone when there are two of it", async () => {
++    const a = film("Маска"), b = film("Маска (1994)");
++    const m = await matched([a, b], catalog);
++    expect([m.get(a), m.get(b)?.year]).toEqual([undefined, 1994]);
++  });
++});
++
++describe("collectionsOf", () => {
++  it("makes rows of the playlist's own years, marks and dates without TMDB", () => {
++    const items = [...many(10, (i) => film(`Новый ${i} (2026)`)), ...many(10, (i) => film(`Старый ${i} (1990)`, { rating: 8 + i / 10 })), ...many(10, (i) => film(`Свежий ${i} (2001)`, { addedAt: now - i * 3_600_000 }))];
++    const rows = collectionsOf(items, new Map(), {}, words, now);
++    expect(rows.map((r) => r.id)).toEqual(["new", "added", "best"]);
++    expect(rows[2]!.items[0]!.name).toBe("Старый 9 (1990)");
++  });
++  it("one film in three qualities stands once, a short row is not shown, a small playlist has none", () => {
++    const items = [...many(9, (i) => film(`Кино ${i % 3} (2026) ${["4K", "HD", "FHD"][Math.floor(i / 3)]}`)), ...many(20, (i) => film(`Иное ${i} (1990)`))];
++    expect(collectionsOf(items, new Map(), {}, words, now)).toEqual([]);
++    expect(collectionsOf(many(20, (i) => film(`Новый ${i} (2026)`)), new Map(), {}, words, now)).toEqual([]);
++  });
++  it("genres by how many films they have, at most twenty in a row", () => {
++    const items = many(40, (i) => film(`Ф ${i} (2000)`)), map = new Map(items.map((x, i) => [x, known(`ф ${i}`, 2000, { genres: i < 30 ? [35] : [18], mark: 5 })] as const));
++    const rows = collectionsOf(items, map, { 35: "комедия", 18: "драма" }, words, now);
++    expect(rows.map((r) => [r.name, r.items.length])).toEqual([["Комедия", 20], ["Драма", 10]]);
++  });
++});
++
++it("filmsOf believes no mark of a handful of viewers", () => {
++  const got = filmsOf("movie", { results: [{ id: 1, title: "А", original_title: "A", release_date: "2020-01-01", vote_average: 9.9, vote_count: 3, genre_ids: [1] }, { id: 2, title: "Б", adult: true }] });
++  expect(got).toEqual([{ names: ["а", "a"], year: 2020, genres: [1], mark: 0, poster: null }]);
++});
++
++it("the film's page finds a name without its colon", () => {
++  const r = { id: 5, type: "movie" as const, title: "Дюна: Часть третья", original: "Dune: Part Three", year: 2026, overview: null, poster: null, popularity: 1, animation: false };
++  expect(pickResult("Дюна часть третья", 2026, [r])?.id).toBe(5);
++});
+diff --git a/web/apps/tv/src/state/collections.ts b/web/apps/tv/src/state/collections.ts
+new file mode 100644
+index 00000000..46ab2c29
+--- /dev/null
++++ b/web/apps/tv/src/state/collections.ts
+@@ -0,0 +1,152 @@
++import type { Movie, Show } from "@skmate/core";
++import { askedTitles, plainName } from "./filmFacts";
++import { IMAGE_BASE, keyFor, langFor, spend, type ArtKind, type ArtSettings } from "./tmdb";
++import { askTmdb } from "./tmdbVia";
++
++/*
++ * Rows of the playlist's own films by what they are: what is watched now, the new ones, the best, the genres. A playlist
++ * says little of that, so TMDB is asked for its best known films once in a few days (some twenty questions), and the
++ * playlist is looked through for them. Nothing is asked about a single film. Without TMDB the years, the marks and the
++ * dates of the playlist itself give the rows they can.
++ */
++
++type Item = Movie | Show;
++/** A film TMDB knows: [names] folded, its genres, its mark, [now]: its place among those watched this week. */
++export interface Known { names: string[]; year: number | null; genres: number[]; mark: number; poster: string | null; now?: number }
++export interface Catalog { at: number; genres: Record<string, string>; films: Known[] }
++export interface Collection { id: string; name: string; items: Item[] }
++export interface CollectionWords { now: string; fresh: string; best: string; added: string }
++
++/** Fewer do not fill a row, more are not looked through sideways. */
++const LEAST = 6, MOST = 20;
++const GENRES = 7;
++/** A playlist this small is seen whole as it is. */
++const SMALL = 24;
++const BEST = 7.5;
++const ADDED_MS = 45 * 86_400_000;
++
++const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
++
++/** The films of [items] TMDB's catalogue knows; a long list is gone through in pieces, the screen lives meanwhile. */
++export async function matched(items: readonly Item[], catalog: Catalog, rest: () => Promise<void> = () => new Promise((r) => setTimeout(r, 0))): Promise<Map<Item, Known>> {
++  const by = new Map<string, Known[]>();
++  for (const k of catalog.films) for (const n of k.names) { const l = by.get(n); if (l) l.push(k); else by.set(n, [k]); }
++  const out = new Map<Item, Known>();
++  for (let i = 0; i < items.length; i++) {
++    if (i > 0 && i % 1500 === 0) await rest();
++    const it = items[i] as Item, asked = askedTitles(it.name, it.year);
++    for (const title of asked.titles) {
++      const same = by.get(plainName(title));
++      if (!same) continue;
++      // Without a year one name may be two films: only the sole one of the name is taken.
++      const hit = asked.year === null ? (same.length === 1 ? same[0] : undefined)
++        : same.filter((k) => k.year !== null && Math.abs(k.year - (asked.year as number)) <= 1).sort((a, b) => Math.abs((a.year as number) - (asked.year as number)) - Math.abs((b.year as number) - (asked.year as number)))[0];
++      if (hit) { out.set(it, hit); break; }
++    }
++  }
++  return out;
++}
++
++/** The rows [items] give, the likeliest first; none for a small playlist. */
++export function collectionsOf(items: readonly Item[], known: ReadonlyMap<Item, Known>, genres: Record<string, string>, words: CollectionWords, now: number): Collection[] {
++  if (items.length < SMALL) return [];
++  const year = (it: Item) => it.year ?? known.get(it)?.year ?? askedTitles(it.name).year ?? 0;
++  // A provider's mark may be out of five or of a hundred: only one out of ten is believed.
++  const mark = (it: Item) => known.get(it)?.mark || (it.rating && it.rating <= 10 ? it.rating : 0);
++  const out: Collection[] = [];
++  /** One film stands in a playlist in several qualities: once is enough. */
++  const add = (id: string, name: string, list: readonly Item[]) => {
++    const seen = new Set<unknown>(), row: Item[] = [];
++    for (const it of list) {
++      const one = known.get(it) ?? plainName(askedTitles(it.name).titles[0] ?? it.name);
++      if (seen.has(one)) continue;
++      seen.add(one);
++      row.push(it);
++      if (row.length === MOST) break;
++    }
++    if (row.length >= LEAST) out.push({ id, name, items: row });
++  };
++  const all = [...items];
++  const place = (it: Item) => known.get(it)?.now ?? Infinity;
++  add("now", words.now, all.filter((it) => place(it) < Infinity).sort((a, b) => place(a) - place(b)));
++  const thisYear = new Date(now).getFullYear();
++  const years = new Map<Item, number>();
++  for (const it of all) years.set(it, year(it));
++  const yearOf = (it: Item) => years.get(it) ?? 0;
++  add("new", words.fresh, all.filter((it) => yearOf(it) >= thisYear - 1 && yearOf(it) <= thisYear + 1).sort((a, b) => yearOf(b) - yearOf(a) || mark(b) - mark(a)));
++  const lately = all.filter((it) => (it.addedAt ?? 0) > now - ADDED_MS && (it.addedAt as number) <= now + 86_400_000);
++  // A provider that filled its whole library in one day says nothing by it.
++  if (lately.length < items.length / 2) add("added", words.added, lately.sort((a, b) => (b.addedAt as number) - (a.addedAt as number)));
++  add("best", words.best, all.filter((it) => mark(it) >= BEST).sort((a, b) => mark(b) - mark(a)));
++  const byGenre = new Map<number, Item[]>();
++  known.forEach((k, it) => { for (const g of k.genres) { const l = byGenre.get(g); if (l) l.push(it); else byGenre.set(g, [it]); } });
++  [...byGenre.entries()].filter(([g]) => genres[g]).sort((a, b) => b[1].length - a[1].length).slice(0, GENRES)
++    .forEach(([g, l]) => add(`g${g}`, capital(genres[g] as string), l.sort((a, b) => mark(b) - mark(a))));
++  return out;
++}
++
++const KEEP_MS = 3 * 86_400_000;
++const PAGES = 20, AT_ONCE = 5;
++const BUDGET = "skmate.tmdbCatalogBudget.v1";
++const storeKey = (type: ArtKind, lang: string) => `skmate.tmdbCatalog.v1.${type}.${lang}`;
++const kept = new Map<string, Catalog>();
++const pending = new Map<string, Promise<Catalog | null>>();
++
++type Json = Record<string, unknown>;
++/** One page of films as TMDB gives it. */
++export function filmsOf(type: ArtKind, body: unknown): Known[] {
++  const list = (body as { results?: unknown } | null)?.results;
++  if (!Array.isArray(list)) return [];
++  return (list as Json[]).filter((o) => o && o.adult !== true && o.id).map((o) => {
++    const names = [o[type === "tv" ? "name" : "title"], o[type === "tv" ? "original_name" : "original_title"]].filter((x): x is string => typeof x === "string").map(plainName).filter(Boolean);
++    const year = parseInt(String(o[type === "tv" ? "first_air_date" : "release_date"] ?? "").slice(0, 4), 10);
++    const votes = Number(o.vote_count) || 0;
++    return {
++      names: names[0] === names[1] ? names.slice(0, 1) : names, year: Number.isFinite(year) ? year : null,
++      genres: Array.isArray(o.genre_ids) ? (o.genre_ids as unknown[]).map(Number) : [],
++      // A mark of a handful of viewers is none.
++      mark: votes >= 200 ? Math.round(Number(o.vote_average) * 10) / 10 || 0 : 0, poster: typeof o.poster_path === "string" ? o.poster_path : null,
++    };
++  });
++}
++
++/** TMDB's best known films and those watched this week; null when it does not answer. */
++export function catalogOf(type: ArtKind, s: Pick<ArtSettings, "metadataOn" | "tmdbKey" | "tmdbLanguage">, now: number = Date.now()): Promise<Catalog | null> {
++  const key = keyFor(s), lang = langFor(s), id = storeKey(type, lang);
++  if (!s.metadataOn || !key) return Promise.resolve(null);
++  let had = kept.get(id) ?? null;
++  if (!had) { try { had = JSON.parse(localStorage.getItem(id) ?? "null") as Catalog | null; if (had) kept.set(id, had); } catch { had = null; } }
++  if (had && now - had.at < KEEP_MS && had.at <= now) return Promise.resolve(had);
++  const running = pending.get(id);
++  if (running) return running;
++  const get = async (path: string): Promise<unknown> => {
++    if (key.metered && !spend(localStorage, Date.now(), BUDGET)) return null;
++    const r = await askTmdb(`${path}language=${encodeURIComponent(lang)}&api_key=${encodeURIComponent(key.key)}`).catch(() => null);
++    return r && r.ok ? r.json().catch(() => null) : null;
++  };
++  const work = (async (): Promise<Catalog | null> => {
++    const names = (await get(`genre/${type}/list?`)) as { genres?: Array<{ id: number; name: string }> } | null;
++    if (!names?.genres) return had; // closed here: twenty more questions would hang as well
++    const paths = [1, 2, 3].map((n) => `trending/${type}/week?page=${n}&`);
++    for (let n = 1; n <= PAGES; n++) paths.push(`discover/${type}?sort_by=vote_count.desc&include_adult=false&page=${n}&`);
++    const pages: unknown[] = [];
++    for (let i = 0; i < paths.length; i += AT_ONCE) pages.push(...await Promise.all(paths.slice(i, i + AT_ONCE).map(get)));
++    const by = new Map<string, Known>();
++    let place = 0;
++    pages.forEach((body, i) => filmsOf(type, body).forEach((k) => {
++      const one = `${k.names[0]}|${k.year}`, was = by.get(one);
++      if (i < 3) { if (!was) by.set(one, { ...k, now: place++ }); } else if (!was) by.set(one, k);
++    }));
++    if (by.size === 0) return had;
++    const genres: Record<string, string> = {};
++    for (const g of names.genres) genres[g.id] = g.name;
++    const made: Catalog = { at: Date.now(), genres, films: [...by.values()] };
++    kept.set(id, made);
++    if (pages.every((b) => b !== null)) { try { localStorage.setItem(id, JSON.stringify(made)); } catch { /* full: for this run */ } }
++    return made;
++  })().catch(() => had).then((v) => { pending.delete(id); return v; });
++  pending.set(id, work);
++  return work;
++}
++
++export const knownPoster = (k: Known | undefined): string | undefined => (k?.poster ? `${IMAGE_BASE}/w342${k.poster}` : undefined);
 diff --git a/web/apps/tv/src/state/desktop.ts b/web/apps/tv/src/state/desktop.ts
-index da7fcce2..6dd3ba49 100644
+index da7fcce2..90640cdb 100644
 --- a/web/apps/tv/src/state/desktop.ts
 +++ b/web/apps/tv/src/state/desktop.ts
 @@ -11,6 +11,12 @@ export interface RecordingUpdate {
@@ -509,6 +848,29 @@ index da7fcce2..6dd3ba49 100644
  
  /** Full screen in the Windows app: whether it is on and the switch; null where there is no window to switch. */
  export function useFullScreen(): { on: boolean; toggle: () => void } | null {
+@@ -125,3 +134,22 @@ export function useRecordingEnd(): { end: RecordingUpdate | null; clear: () => v
+   }, []);
+   return { end, clear: () => setEnd(null) };
+ }
++
++/** The window over all the others: whether it is and the switch; null where there is no window. */
++export function usePinned(): { on: boolean; toggle: () => void } | null {
++  const win = desktop()?.window;
++  const [on, setOn] = useState(false);
++  useEffect(() => win?.watch((is) => setOn(is.pinned)), []);
++  return win ? { on, toggle: () => win.pin() } : null;
++}
++
++interface Sound { volume: number; mute: boolean }
++interface OwnSound { sound(): Sound; setMute(on: boolean): void; onSound(l: (s: Sound) => void): () => void }
++/** The app's own mute, one for everything it plays; null on a TV. */
++export function useVolume(): { mute: boolean; toggle: () => void } | null {
++  const own = typeof window === "undefined" ? undefined : (window as unknown as { skmateMpv?: Partial<OwnSound> }).skmateMpv;
++  const mpv = own?.sound && own.setMute && own.onSound ? (own as OwnSound) : null;
++  const [mute, setMute] = useState(() => mpv?.sound().mute ?? false);
++  useEffect(() => { const off = mpv?.onSound((s) => setMute(s.mute)); return () => { off?.(); }; }, []);
++  return mpv ? { mute, toggle: () => mpv.setMute(!mpv.sound().mute) } : null;
++}
 diff --git a/web/apps/tv/src/state/fetchPlaylist.ts b/web/apps/tv/src/state/fetchPlaylist.ts
 index 01501bd8..389a5e86 100644
 --- a/web/apps/tv/src/state/fetchPlaylist.ts
@@ -523,6 +885,75 @@ index 01501bd8..389a5e86 100644
      // A blocked cross-origin request and a dead server look the same to a page. A "no-cors" request tells them apart:
      // it cannot be read, but it succeeds when the server is there, so then the server only refuses the browser.
      if (await reachable(url, fetchFn)) {
+diff --git a/web/apps/tv/src/state/filmFacts.ts b/web/apps/tv/src/state/filmFacts.ts
+index cd580c14..c44d2488 100644
+--- a/web/apps/tv/src/state/filmFacts.ts
++++ b/web/apps/tv/src/state/filmFacts.ts
+@@ -1,3 +1,4 @@
++import { desktop } from "./desktop";
+ import { useEffect, useState } from "preact/hooks";
+ import type { Movie, Show } from "@skmate/core";
+ import { OLD_TV } from "../platform/oldTv";
+@@ -32,6 +33,8 @@ export interface FilmFacts {
+   cast: Array<{ name: string; photo: string | null }>;
+   poster: string | null;
+   backdrop: string | null;
++  /** Its trailers on YouTube, the likeliest first; asked for on a computer only. */
++  trailers?: string[];
+ }
+ export type FactsSettings = Pick<ArtSettings, "metadataOn" | "tmdbKey" | "tmdbLanguage">;
+ 
+@@ -71,6 +74,13 @@ function ageOf(type: ArtKind, o: Json, lang: string): string | null {
+   return null;
+ }
+ 
++/** The studio's trailers before anyone else's, in the viewer's language before the others; a teaser when there is none. */
++export function trailersOf(videos: { results?: unknown }, lang: string): string[] {
++  const worth = (v: Json) => (v.type === "Trailer" ? 8 : 0) + (v.iso_639_1 === lang.slice(0, 2) ? 4 : 0) + (v.official === true ? 2 : 0) + (Number(v.size) >= 720 ? 1 : 0);
++  return list(videos.results).filter((v) => v.site === "YouTube" && /^[\w-]{11}$/.test(String(v.key)) && (v.type === "Trailer" || v.type === "Teaser"))
++    .sort((a, b) => worth(b) - worth(a)).slice(0, 3).map((v) => String(v.key));
++}
++
+ /** One answer of TMDB's movie/{id} or tv/{id} with everything appended; null for anything else. */
+ export function parseFacts(type: ArtKind, body: unknown, lang: string): FilmFacts | null {
+   const o = body as Json | null;
+@@ -98,6 +108,7 @@ export function parseFacts(type: ArtKind, body: unknown, lang: string): FilmFact
+     cast: list((o.credits as Json | undefined)?.cast).slice(0, CAST).map((c) => ({ name: text(c.name) ?? "", photo: text(c.profile_path) })).filter((c) => c.name !== ""),
+     poster: text(o.poster_path),
+     backdrop: text(o.backdrop_path),
++    ...(o.videos ? { trailers: trailersOf(o.videos as Json, lang) } : {}),
+   };
+ }
+ 
+@@ -112,12 +123,16 @@ export function askedTitles(name: string, year?: number | null): { titles: strin
+   return { titles: titles.length > 0 ? titles.slice(0, 2) : [name.trim()], year: year ?? (inName ? Number(inName[1]) : null) };
+ }
+ 
++/** A name by its letters and digits alone: a playlist leaves out the colon of "Дюна: Часть вторая". */
++export const plainName = (s: string): string => fold(s).replace(/[^\p{L}\p{N}]+/gu, " ").trim();
++
+ /** The film meant: its name all but exactly and, where both years are known, not more than one apart; else none. */
+ export function pickResult(title: string, year: number | null, found: readonly Result[]): Result | null {
+   let best: { r: Result; s: number } | null = null;
+-  const q = fold(title);
++  const q = fold(title), plain = plainName(title);
+   for (const r of found) {
+-    const name = titleScore(q, fold(r.title), r.original ? fold(r.original) : null);
++    const same = plain !== "" && (plain === plainName(r.title) || (r.original !== null && plain === plainName(r.original)));
++    const name = same ? 1 : titleScore(q, fold(r.title), r.original ? fold(r.original) : null);
+     const apart = year !== null && r.year !== null ? Math.abs(year - r.year) : null;
+     // Without the year a part of the name is not enough: "Рокки" is not «Рокки 4».
+     if (apart !== null ? apart > 1 || name < 0.74 : name < 0.99) continue;
+@@ -154,7 +169,8 @@ async function ask(item: Movie | Show, type: ArtKind, lang: string, key: { key:
+   if (id === null) return null;
+   if (!may()) return undefined;
+   const more = type === "movie" ? "credits,keywords,release_dates" : "credits,keywords,content_ratings";
+-  const res = await askTmdb(`${type}/${id}?append_to_response=${more}&${tail}`);
++  const clips = desktop() ? `,videos&include_video_language=${encodeURIComponent(lang.slice(0, 2))},en` : "";
++  const res = await askTmdb(`${type}/${id}?append_to_response=${more}${clips}&${tail}`);
+   return res && res.ok ? parseFacts(type, await res.json(), lang) ?? undefined : undefined;
+ }
+ 
 diff --git a/web/apps/tv/src/state/guideTransport.ts b/web/apps/tv/src/state/guideTransport.ts
 index e617c8df..37de58a2 100644
 --- a/web/apps/tv/src/state/guideTransport.ts
@@ -567,6 +998,30 @@ index a735b94f..81758576 100644
  }
  
  const KNOWN = PLAYER_TILES.map((x) => x.id);
+diff --git a/web/apps/tv/src/state/settings.ts b/web/apps/tv/src/state/settings.ts
+index 59e76852..e2e17cbe 100644
+--- a/web/apps/tv/src/state/settings.ts
++++ b/web/apps/tv/src/state/settings.ts
+@@ -286,6 +286,10 @@ export interface Settings {
+    * put in at build time from VITE_SKMATE_TMDB_KEY), and the language TMDB answers in ("" = the app's).
+    */
+   metadataOn: boolean;
++  /** On a computer: the trailer without sound behind the page of a film. */
++  filmTrailer: boolean;
++  /** A computer: rows of the playlist's films by what they are, over its categories. */
++  filmPicks: boolean;
+   tmdbKey: string;
+   tmdbLanguage: string;
+ }
+@@ -313,7 +317,7 @@ export const DEFAULTS: Settings = {
+   miniSize: 25, miniPos: "br", startup: "home", startupChannel: "", startupChannelName: "",
+   clockTimeColor: "", clockDateColor: "", clockWeatherColor: "", proxyOn: true, dnsOn: false, dnsServer: "", playbackLog: false,
+   adultLock: false, programmePosters: true, seekPosters: true, catAll: true, catRecent: true, catArchive: true,
+-  metadataOn: true, tmdbKey: "", tmdbLanguage: "",
++  metadataOn: true, filmTrailer: true, filmPicks: true, tmdbKey: "", tmdbLanguage: "",
+ };
+ 
+ /**
 diff --git a/web/apps/tv/src/state/settingsPlace.ts b/web/apps/tv/src/state/settingsPlace.ts
 new file mode 100644
 index 00000000..b4ed714d
@@ -577,6 +1032,23 @@ index 00000000..b4ed714d
 +let next: string | null = null;
 +export const openSubNext = (key: string): void => { next = key; };
 +export const takeSubNext = (): string | null => { const k = next; next = null; return k; };
+diff --git a/web/apps/tv/src/state/speed.ts b/web/apps/tv/src/state/speed.ts
+index 1f8a541a..8e03366b 100644
+--- a/web/apps/tv/src/state/speed.ts
++++ b/web/apps/tv/src/state/speed.ts
+@@ -13,9 +13,10 @@ const refused = new Set<string>();
+ export const speedRefused = (engine: string): boolean => refused.has(engine);
+ export const refuseSpeed = (engine: string): void => { refused.add(engine); };
+ 
+-/** Samsung's own player draws beside the page and takes no speed from it; the others are the page's <video>. */
++/** Samsung's own player draws beside the page and takes no speed from it; the others are the page's <video>, and the app's player on a computer does. */
++const ownSpeed = (): boolean => typeof window !== "undefined" && !!(window as unknown as { webapis?: { avplay?: { setSpeed?: unknown } } }).webapis?.avplay?.setSpeed;
+ export const speedOffered = (engine: string | null, durationMs: number): boolean =>
+-  engine !== null && engine !== "avplay" && durationMs > 0 && !speedRefused(engine);
++  engine !== null && (engine !== "avplay" || ownSpeed()) && durationMs > 0 && !speedRefused(engine);
+ 
+ /** How long the picture runs before it is judged. */
+ export const SPEED_LOOK_MS = 4_000;
 diff --git a/web/apps/tv/src/state/usePlayback.ts b/web/apps/tv/src/state/usePlayback.ts
 index fad76df1..3459f1c5 100644
 --- a/web/apps/tv/src/state/usePlayback.ts
@@ -861,10 +1333,10 @@ index 00000000..16e00b8d
 +  };
 +}
 diff --git a/web/apps/tv/src/views/FilmHud.tsx b/web/apps/tv/src/views/FilmHud.tsx
-index f32b0406..873c4b4e 100644
+index f32b0406..dcd6c8bc 100644
 --- a/web/apps/tv/src/views/FilmHud.tsx
 +++ b/web/apps/tv/src/views/FilmHud.tsx
-@@ -1,6 +1,7 @@
+@@ -1,12 +1,18 @@
  import { useState } from "preact/hooks";
  import { Icon, type IconName } from "@skmate/ui";
  import { t } from "../i18n";
@@ -872,7 +1344,19 @@ index f32b0406..873c4b4e 100644
  import { compactLayout, hms, type InfoClockPlace, TrackGlyph } from "./PlayerChrome";
  import { SeekTimeline } from "./SeekTimeline";
  import { StreamCorner } from "./StreamCorner";
-@@ -91,6 +92,13 @@ export function FilmHud(p: {
++import { PIN } from "./pinMark";
+ import { TransportIcon } from "./TransportIcon";
+ 
+-export interface FilmTile { id: string; icon: IconName | "audio" | "subtitle" | "restart"; label: string; active?: boolean; run: () => void }
++export interface FilmTile { id: string; icon: IconName | "audio" | "subtitle" | "restart" | "pin"; label: string; active?: boolean; run: () => void }
++
++const PinMark = () => (
++  <svg width="32" height="32" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={PIN} /></svg>
++);
+ 
+ /**
+  * A film's controls, in the channels' look: the title and the line under it, the timeline, the keys, the tiles. Every
+@@ -91,9 +97,16 @@ export function FilmHud(p: {
            </span>
          </div>
          <div class="tb-tiles vod-tiles" role="toolbar">
@@ -885,7 +1369,259 @@ index f32b0406..873c4b4e 100644
 +          ) : null}
            {p.tiles.map((x) => (
              <button key={x.id} class={`tb-tile${x.active ? " active" : ""}`} data-focus={x.id} aria-pressed={x.active} onClick={x.run}>
-               <span class="tb-disc">{x.icon === "audio" || x.icon === "subtitle" ? <TrackGlyph kind={x.icon} size={32} /> : x.icon === "restart" ? <TransportIcon name="restart" /> : <Icon name={x.icon} size={32} />}</span>
+-              <span class="tb-disc">{x.icon === "audio" || x.icon === "subtitle" ? <TrackGlyph kind={x.icon} size={32} /> : x.icon === "restart" ? <TransportIcon name="restart" /> : <Icon name={x.icon} size={32} />}</span>
++              <span class="tb-disc">{x.icon === "audio" || x.icon === "subtitle" ? <TrackGlyph kind={x.icon} size={32} /> : x.icon === "restart" ? <TransportIcon name="restart" /> : x.icon === "pin" ? <PinMark /> : <Icon name={x.icon} size={32} />}</span>
+               <span class="tb-tile-label">{x.label}</span>
+             </button>
+           ))}
+diff --git a/web/apps/tv/src/views/FilmPicks.tsx b/web/apps/tv/src/views/FilmPicks.tsx
+new file mode 100644
+index 00000000..d02b47f4
+--- /dev/null
++++ b/web/apps/tv/src/views/FilmPicks.tsx
+@@ -0,0 +1,87 @@
++import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
++import type { Movie, Show } from "@skmate/core";
++import { Icon } from "@skmate/ui";
++import { catalogOf, collectionsOf, knownPoster, matched, type Collection, type Known } from "../state/collections";
++import type { ArtKind, ArtSettings } from "../state/tmdb";
++import { pcWords } from "../i18n/pcWords";
++import { Poster } from "./VodView";
++
++type Item = Movie | Show;
++export interface Picks { rows: Collection[]; known: ReadonlyMap<Item, Known> }
++const NONE: Picks = { rows: [], known: new Map() };
++/** The rows of the library shown last: they stand at once when it is opened again. */
++let last: { of: readonly Item[]; lang: string; picks: Picks } | null = null;
++
++/** The rows [items] give; [steady]: the viewer is already among the posters below, which must not jump. */
++export function useFilmPicks(items: readonly Item[] | null, type: ArtKind, s: Pick<ArtSettings, "metadataOn" | "tmdbKey" | "tmdbLanguage"> & { filmPicks: boolean }, on: boolean, steady: () => boolean): Picks {
++  const [picks, setPicks] = useState<Picks>(NONE);
++  const lang = `${s.metadataOn}|${s.tmdbLanguage}|${s.tmdbKey ? 1 : 0}`;
++  const want = on && s.filmPicks && items !== null && items.length > 0;
++  useLayoutEffect(() => { setPicks(want && last && last.of === items && last.lang === lang ? last.picks : NONE); }, [items, lang, want]);
++  useEffect(() => {
++    if (!want || !items || (last && last.of === items && last.lang === lang)) return;
++    let live = true;
++    void (async () => {
++      const cat = await catalogOf(type, s);
++      if (!live) return;
++      const known = cat ? await matched(items, cat) : new Map<Item, Known>();
++      if (!live) return;
++      const w = pcWords();
++      const made = { rows: collectionsOf(items, known, cat?.genres ?? {}, { now: w.picksNow, fresh: w.picksNew, best: w.picksBest, added: w.picksAdded }, Date.now()), known };
++      last = { of: items, lang, picks: made };
++      if (!steady()) setPicks(made);
++    })();
++    return () => { live = false; };
++  }, [items, type, lang, want]);
++  return want ? picks : NONE;
++}
++
++/** One row of posters: ◀ ▶ go along it, the mouse has a key at each end. Its posters are drawn once it is near the window. */
++export function PickRow(p: { row: Collection; known: ReadonlyMap<Item, Known>; onOpen: (it: Item, id: string) => void; near?: boolean }) {
++  const box = useRef<HTMLDivElement>(null), strip = useRef<HTMLDivElement>(null);
++  const [near, setNear] = useState(!!p.near);
++  const [more, setMore] = useState({ left: false, right: false });
++  useEffect(() => {
++    const el = box.current;
++    if (!el || near) return;
++    const seen = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) setNear(true); }, { root: el.closest(".screen"), rootMargin: "900px 0px" });
++    seen.observe(el);
++    return () => seen.disconnect();
++  }, [near]);
++  const look = () => {
++    const el = strip.current;
++    if (!el) return;
++    const left = el.scrollLeft > 4, right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
++    setMore((m) => (m.left === left && m.right === right ? m : { left, right }));
++  };
++  useLayoutEffect(look, [near, p.row]);
++  const turn = (by: number) => strip.current?.scrollBy({ left: by * strip.current.clientWidth, behavior: "smooth" });
++  const onFocusIn = (e: FocusEvent) => {
++    const el = strip.current, on = (e.target as HTMLElement).closest<HTMLElement>(".poster");
++    if (!el || !on) return;
++    const from = on.offsetLeft, to = from + on.offsetWidth;
++    if (from < el.scrollLeft) el.scrollTo({ left: from, behavior: "smooth" });
++    else if (to > el.scrollLeft + el.clientWidth) el.scrollTo({ left: to - el.clientWidth, behavior: "smooth" });
++  };
++  return (
++    <section class="vod-pick" ref={box} onFocusIn={onFocusIn}>
++      <div class="setting-title">{p.row.name}</div>
++      <div class="vod-strip" ref={strip} onScroll={look}>
++        {near ? p.row.items.map((it) => {
++          const id = `vod-in-${p.row.id}-${it.id}`, k = p.known.get(it), year = it.year ?? k?.year;
++          return (
++            <button class="poster" key={it.id} data-focus={id} onClick={() => p.onOpen(it.poster || !k?.poster ? it : { ...it, poster: knownPoster(k) }, id)}>
++              <span class="poster-frame">
++                <Poster src={it.poster ?? knownPoster(k)} name={it.name} logo={(it as { logo?: boolean }).logo} />
++                {year ? <span class="poster-year">{year}</span> : null}
++              </span>
++              <span class="poster-name">{it.name}</span>
++            </button>
++          );
++        }) : null}
++      </div>
++      {more.left ? <button type="button" class="vod-turn left" tabIndex={-1} aria-label={pcWords().back} onClick={() => turn(-1)}><Icon name="chevron" size={28} /></button> : null}
++      {more.right ? <button type="button" class="vod-turn right" tabIndex={-1} aria-label={pcWords().on} onClick={() => turn(1)}><Icon name="chevron" size={28} /></button> : null}
++    </section>
++  );
++}
+diff --git a/web/apps/tv/src/views/FilmTrailer.tsx b/web/apps/tv/src/views/FilmTrailer.tsx
+new file mode 100644
+index 00000000..96340f98
+--- /dev/null
++++ b/web/apps/tv/src/views/FilmTrailer.tsx
+@@ -0,0 +1,106 @@
++import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
++import { clipGrow } from "../state/clipBars";
++
++const HOST = "https://www.youtube-nocookie.com";
++/** A page only passed through loads nothing. */
++const SETTLE_MS = 1_200;
++/** The name of the clip lies over its first seconds: it is shown after them. */
++const LEAD_S = 3.2;
++/** After a stop YouTube keeps its pause sign in the middle for some three seconds. */
++const AGAIN_S = 4;
++/** The first seconds come small and grow sharp: so long the still waits for a sharp picture. */
++const SHARP_MS = 14_000;
++/** Closed or silent here: the still stays. */
++const GIVE_UP_MS = 12_000;
++/** YouTube lays cards with other clips over the last seconds: the trailer leaves before them. */
++const CARDS_S = 21;
++const SHARP = ["hd720", "hd1080", "hd1440", "hd2160", "highres"];
++/** The player's own width, in the pixels of the screen: a full HD picture, never more. */
++const WIDTH = 1728;
++
++interface Info { playerState?: number; currentTime?: number; duration?: number; playbackQuality?: string }
++
++/** Where a clip of [duration] seconds is left: before the cards, but not before most of it was seen. */
++export const leaveAt = (duration: number): number => (duration > 0 ? Math.max(duration * 0.7, duration - CARDS_S) : Infinity);
++
++/**
++ * The film's trailer behind its page, without sound, in YouTube's own player. Shown only while it runs and is sharp, so
++ * nothing of YouTube's is ever seen over the page; it stands still while the page is read further down or the window is
++ * hidden, and is taken away before its end.
++ */
++export function FilmTrailer(p: { keys: readonly string[]; hold: boolean }) {
++  const [n, setN] = useState(-1);
++  const [on, setOn] = useState(false);
++  const [grow, setGrow] = useState<{ key: string; by: number } | null>(null);
++  const [fit, setFit] = useState(1);
++  const box = useRef<HTMLDivElement>(null);
++  const frame = useRef<HTMLIFrameElement>(null);
++  const width = Math.round(WIDTH / Math.max(1, window.devicePixelRatio || 1)), height = Math.round((width * 9) / 16);
++  const say = (o: object) => frame.current?.contentWindow?.postMessage(JSON.stringify({ ...o, id: 1, channel: "widget" }), HOST);
++  const tell = (func: string, args: unknown[] = []) => say({ event: "command", func, args });
++  useEffect(() => { const id = setTimeout(() => setN(0), SETTLE_MS); return () => clearTimeout(id); }, []);
++  const key = p.keys[n];
++  const ready = !!key && grow?.key === key;
++  useEffect(() => {
++    if (!key) return;
++    let live = true;
++    void clipGrow(key).then((by) => { if (live) setGrow({ key, by }); });
++    return () => { live = false; };
++  }, [key]);
++  // The picture covers the page whatever the window's shape.
++  useLayoutEffect(() => {
++    const el = box.current;
++    if (!el) return;
++    const measure = () => setFit(Math.max(el.clientWidth / width, el.clientHeight / height));
++    measure();
++    const seen = new ResizeObserver(measure);
++    seen.observe(el);
++    return () => seen.disconnect();
++  }, [ready, width]);
++  useEffect(() => {
++    if (!ready) return;
++    setOn(false);
++    const next = () => { setOn(false); setN((i) => i + 1); };
++    const gone = () => { setOn(false); setTimeout(() => setN(p.keys.length), 800); };
++    let late = setTimeout(next, GIVE_UP_MS), heard = false, over = false;
++    let state = -1, from = 0, at = 0, ends = Infinity, sharp = false, shown = false;
++    const hear = (e: MessageEvent) => {
++      if (over || e.source !== frame.current?.contentWindow || typeof e.data !== "string") return;
++      let d: { event?: string; info?: Info | number | null };
++      try { d = JSON.parse(e.data); } catch { return; }
++      if (d.event === "onError") { over = true; clearTimeout(late); next(); return; }
++      const info = d.info && typeof d.info === "object" ? d.info : null;
++      if (!info) return;
++      if (typeof info.currentTime === "number") at = info.currentTime;
++      if (info.duration) ends = leaveAt(info.duration);
++      if (info.playbackQuality) sharp = SHARP.indexOf(info.playbackQuality) >= 0;
++      if (info.playerState !== undefined && info.playerState !== state) {
++        state = info.playerState;
++        if (state === 1) {
++          from = at;
++          if (!heard) { heard = true; clearTimeout(late); late = setTimeout(() => { if (!shown && !sharp) { over = true; next(); } }, SHARP_MS); }
++        } else setOn(false);
++      }
++      if (state === 0 || at >= ends) { over = true; clearTimeout(late); gone(); return; }
++      if (state === 1 && (sharp || shown) && at >= LEAD_S && at - from >= (shown ? AGAIN_S : LEAD_S)) { shown = true; setOn(true); }
++    };
++    window.addEventListener("message", hear);
++    return () => { clearTimeout(late); window.removeEventListener("message", hear); };
++  }, [key, ready]);
++  useEffect(() => {
++    if (!ready) return;
++    const look = () => tell(p.hold || document.hidden ? "pauseVideo" : "playVideo");
++    look();
++    document.addEventListener("visibilitychange", look);
++    return () => document.removeEventListener("visibilitychange", look);
++  }, [key, ready, p.hold]);
++  if (!key || !ready) return null;
++  const ask = `autoplay=1&mute=1&controls=0&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
++  return (
++    <div class={`film-clip${on && !p.hold ? " on" : ""}`} ref={box}>
++      <iframe key={key} ref={frame} src={`${HOST}/embed/${key}?${ask}`} allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" tabIndex={-1} title=""
++        style={{ width: `${width}px`, height: `${height}px`, transform: `translate(-50%, -50%) scale(${Math.round(fit * (grow?.by ?? 1) * 1000) / 1000})` }}
++        onLoad={() => { say({ event: "listening" }); tell("addEventListener", ["onError"]); }} />
++    </div>
++  );
++}
+diff --git a/web/apps/tv/src/views/FilmWindows.tsx b/web/apps/tv/src/views/FilmWindows.tsx
+index d428a78d..ddc66526 100644
+--- a/web/apps/tv/src/views/FilmWindows.tsx
++++ b/web/apps/tv/src/views/FilmWindows.tsx
+@@ -4,6 +4,7 @@ import { focusFirst, Icon, Option, Popup, VirtualList } from "@skmate/ui";
+ import { t } from "../i18n";
+ import { remoteKey } from "../platform";
+ import { SPEEDS } from "../state/speed";
++import { useGatedImage } from "./gatedImage";
+ import { compactLayout } from "./PlayerChrome";
+ import { episodeLabel } from "./episodeLabel";
+ 
+@@ -69,10 +70,13 @@ export function EpisodesDialog(p: {
+ }
+ 
+ /** What the film is about: the card the channels' player has for a programme. */
+-export function AboutFilm(p: { title: string; line: string | null; story: string; onClose: () => void }) {
++export function AboutFilm(p: { title: string; line: string | null; story: string; poster?: string | undefined; onClose: () => void }) {
+   useEffect(() => { const id = setTimeout(() => focusFirst(document, "about-close"), 16); return () => clearTimeout(id); }, []);
+   // A text longer than the card runs under ▲ ▼; the remote stays on the close button.
+   const text = useRef<HTMLDivElement>(null);
++  // A picture that does not come leaves no hole: the words stand as they did.
++  const pic = useGatedImage(p.poster, true);
++  const art = p.poster && pic.ready && !pic.failed;
+   useEffect(() => {
+     const onKey = (e: KeyboardEvent) => {
+       const k = remoteKey(e), el = text.current;
+@@ -86,8 +90,13 @@ export function AboutFilm(p: { title: string; line: string | null; story: string
+   return (
+     <div class="pv-about" data-modal role="dialog" aria-label={p.title} onClick={p.onClose}>
+       <div class="pv-about-card" onClick={(e) => e.stopPropagation()}>
+-        <div class="pv-about-ch"><span class="pv-about-name">{p.line ?? t("vodAbout")}</span></div>
+-        <div class="pv-about-title">{p.title}</div>
++        <div class="pv-about-top">
++          {art ? <img class="pv-about-poster" src={pic.from} alt="" decoding="async" onLoad={() => pic.finish(true)} onError={() => pic.finish(false)} /> : null}
++          <div class="pv-about-words">
++            <div class="pv-about-ch"><span class="pv-about-name">{p.line ?? t("vodAbout")}</span></div>
++            <div class="pv-about-title">{p.title}</div>
++          </div>
++        </div>
+         <div class="pv-about-desc" ref={text}>{p.story}</div>
+         <button class="st-focusable pv-about-close" data-focus="about-close" aria-label={t("sa_settings_close")} onClick={p.onClose}><Icon name="close" size={22} /></button>
+       </div>
 diff --git a/web/apps/tv/src/views/GuideView.tsx b/web/apps/tv/src/views/GuideView.tsx
 index 2604fa02..78d03f6b 100644
 --- a/web/apps/tv/src/views/GuideView.tsx
@@ -1425,6 +2161,60 @@ index a27e44ec..273f87c9 100644
                        aria-pressed={g.key === group} onClick={() => { if (holdSpent()) return; pickCategory(g.key); }}>
                        <GroupIcon id={g.key} size={28} />
                        <span class="home-cat-name">{g.label}</span>
+diff --git a/web/apps/tv/src/views/PlayerChrome.tsx b/web/apps/tv/src/views/PlayerChrome.tsx
+index 9b57f653..e3fb5678 100644
+--- a/web/apps/tv/src/views/PlayerChrome.tsx
++++ b/web/apps/tv/src/views/PlayerChrome.tsx
+@@ -1,3 +1,4 @@
++import { desktop } from "../state/desktop";
+ import { offlineNow } from "../platform/oldTv";
+ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+ import { onlyLanguage, saidLanguage, soundCodecName, trackLanguage, ZOOM_MODES, zoomLook, zoomTransform, type FailureReason, type TrackOption, type ZoomMode } from "@skmate/player";
+@@ -261,13 +262,21 @@ export function AspectDialog(p: { value: Aspect; onPick: (a: Aspect) => void; on
+  * The <video> style of a zoom mode: `object-fit` and, for Fill/Crop, 1:1 and the forced shapes, one static scale.
+  * Measured only when the mode, the picture's size or the window changes (never per frame, no layout of its own).
+  */
++/** A window seldom has the shape of the picture: thin bands (a sixteenth of the side at most) go under its edges. */
++const EDGE = 1.125;
++export function edgeZoom(video: { w: number; h: number }, box: { w: number; h: number }): number {
++  if (!(video.w > 0 && video.h > 0 && box.w > 0 && box.h > 0)) return 1;
++  const by = (box.w * video.h) / (box.h * video.w), k = Math.max(by, 1 / by);
++  return k > 1.001 && k <= EDGE ? Math.ceil(k * 1000) / 1000 : 1;
++}
++
+ /**
+  * The video's look for [mode]. A look that only makes the picture smaller (16:9, 4:3, 2.39:1 on a wider or taller
+  * stream) is the element's own box, centred, not a CSS transform: a TV draws a 4K or native picture on a hardware plane
+  * placed by the element's box, which ignores transforms, so 2.39:1 changed nothing there (Tizen 10, #1670). Growing
+  * looks (crop, original) stay a transform.
+  */
+-export function useZoomStyle(video: { current: HTMLVideoElement | null }, mode: ZoomMode): { objectFit: "contain" | "fill"; transform?: string; left?: string; top?: string; width?: string; height?: string } {
++export function useZoomStyle(video: { current: HTMLVideoElement | null }, mode: ZoomMode, edges = false): { objectFit: "contain" | "fill"; transform?: string; left?: string; top?: string; width?: string; height?: string } {
+   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+   const [win, setWin] = useState(0);
+   useEffect(() => {
+@@ -284,7 +293,11 @@ export function useZoomStyle(video: { current: HTMLVideoElement | null }, mode:
+     return () => { ["loadedmetadata", "resize", "emptied"].forEach((e) => el.removeEventListener(e, read)); window.removeEventListener("resize", onWin); };
+   }, []);
+   return useMemo(() => {
+-    if (mode === "fit") return { objectFit: "contain" };
++    if (mode === "fit") {
++      const host = edges && desktop() ? video.current?.parentElement : null;
++      const k = host && size ? edgeZoom(size, { w: host.offsetWidth, h: host.offsetHeight }) : 1;
++      return k > 1 ? { objectFit: "contain", transform: `scale(${k})` } : { objectFit: "contain" };
++    }
+     if (mode === "stretch") return { objectFit: "fill" };
+     // The full-screen box is the player's own (the element may still sit in the docked corner while this runs).
+     const host = video.current?.parentElement;
+@@ -300,7 +313,7 @@ export function useZoomStyle(video: { current: HTMLVideoElement | null }, mode:
+       return { objectFit: look.objectFit, left: px((box.w - w) / 2), top: px((box.h - h) / 2), width: px(w), height: px(h) };
+     }
+     return { objectFit: look.objectFit, transform };
+-  }, [mode, size?.w, size?.h, win]);
++  }, [mode, size?.w, size?.h, win, edges]);
+ }
+ 
+ /** TrackOptionText.kt displayLabel: the stream's label, else the language's name, else "Audio N" / "Subtitle N". */
 diff --git a/web/apps/tv/src/views/PlayerPanel.tsx b/web/apps/tv/src/views/PlayerPanel.tsx
 index 74a6e2d8..bed6350c 100644
 --- a/web/apps/tv/src/views/PlayerPanel.tsx
@@ -1530,7 +2320,7 @@ index 74a6e2d8..bed6350c 100644
        {ui.logos ? <span class="tp-row-logo">{settled ? <ChannelLogo channel={c} /> : <span class="logo-tile wait" />}{ui.numbers && ui.onLogo !== false ? <span class="lrow-num">{p.number}</span> : null}</span> : null}
        <span class="tp-row-text">
 diff --git a/web/apps/tv/src/views/PlayerView.tsx b/web/apps/tv/src/views/PlayerView.tsx
-index eb0937e8..819b217c 100644
+index eb0937e8..5bb88b9b 100644
 --- a/web/apps/tv/src/views/PlayerView.tsx
 +++ b/web/apps/tv/src/views/PlayerView.tsx
 @@ -26,7 +26,8 @@ const onTizen = typeof navigator !== "undefined" && detectPlatform() === "tizen"
@@ -1614,6 +2404,15 @@ index eb0937e8..819b217c 100644
      document.addEventListener("keydown", onKey, true);
      document.addEventListener("keyup", onKeyUp, true);
      document.addEventListener("mousemove", onMove, true);
+@@ -1145,7 +1158,7 @@ export function PlayerView(p: Props) {
+   useEffect(() => { played.current = false; }, [channel.id]);
+ 
+   // The picture in the docked corner is always fitted (no scale spilling over the panel); full screen has the zoom.
+-  const look = useZoomStyle(video, dock ? "fit" : aspect);
++  const look = useZoomStyle(video, dock ? "fit" : aspect, !dock);
+   const videoStyle = dock
+     ? { ...look, left: `${dock.x}px`, top: `${dock.y}px`, width: `${dock.w}px`, height: `${dock.h}px` }
+     : look;
 @@ -1285,7 +1298,9 @@ export function PlayerView(p: Props) {
      // A phone has no remote to step down to the tiles: a touch brings the info and the tiles together.
      // On a phone the info that came up by itself (a new channel) turns into the controls instead of going away.
@@ -1634,6 +2433,101 @@ index eb0937e8..819b217c 100644
                  <div class="tb-tiles" role="toolbar">
                    {tiles.map((x) => (
                      <button key={x.id} class={`tb-tile${x.active ? " active" : ""}`} data-focus={x.id} aria-pressed={x.active} onClick={(ev) => { if ((ev as MouseEvent).detail > 0) runTile(x); }}>
+diff --git a/web/apps/tv/src/views/PosterPage.tsx b/web/apps/tv/src/views/PosterPage.tsx
+new file mode 100644
+index 00000000..9d7fe9f0
+--- /dev/null
++++ b/web/apps/tv/src/views/PosterPage.tsx
+@@ -0,0 +1,89 @@
++import type { ComponentChildren, RefObject } from "preact";
++import { useLayoutEffect, useRef, useState } from "preact/hooks";
++
++/** Rows drawn past each edge of the window: their posters are here before they come into view. */
++const AHEAD = 4;
++/** Room kept over and under the row in focus. */
++const AIR = 28;
++
++/**
++ * The rows of posters of a page that scrolls as a whole (the library on a computer): the heading, the search and
++ * "Continue watching" go up with them. Thousands of films are drawn as the few rows around the window. ▲ ▼ keep the column.
++ */
++export function PosterPage<T>(p: {
++  rows: readonly T[];
++  rowHeight: number;
++  /** What scrolls: the screen itself. */
++  page: RefObject<HTMLElement>;
++  initialIndex: number;
++  idOf: (row: T) => string;
++  renderRow: (row: T) => ComponentChildren;
++}) {
++  const box = useRef<HTMLDivElement>(null);
++  const [win, setWin] = useState({ first: p.initialIndex - AHEAD, last: p.initialIndex + AHEAD });
++  const focused = useRef<number | null>(null);
++  const wanted = useRef<{ row: number; column: number } | null>(null);
++  const look = () => {
++    const page = p.page.current, el = box.current;
++    if (!page || !el) return;
++    const top = page.scrollTop - el.offsetTop;
++    const first = Math.floor(top / p.rowHeight) - AHEAD, last = Math.ceil((top + page.clientHeight) / p.rowHeight) + AHEAD;
++    setWin((w) => (w.first === first && w.last === last ? w : { first, last }));
++  };
++  useLayoutEffect(() => {
++    const page = p.page.current, el = box.current;
++    if (!page || !el) return;
++    page.scrollTop = p.initialIndex > 0 ? el.offsetTop + p.initialIndex * p.rowHeight - (page.clientHeight - p.rowHeight) / 2 : 0;
++    look();
++    const size = new ResizeObserver(look);
++    size.observe(page);
++    page.addEventListener("scroll", look, { passive: true });
++    return () => { size.disconnect(); page.removeEventListener("scroll", look); };
++  }, []);
++
++  // What stands over the rows came or went: another part of them is in the window.
++  useLayoutEffect(look);
++
++  const cells = (row: number): HTMLElement[] => Array.from(box.current?.querySelectorAll<HTMLElement>(`[data-index="${row}"] [data-focus]`) ?? []);
++  const land = (): void => {
++    const to = wanted.current, all = to ? cells(to.row) : [];
++    if (!to || all.length === 0) return;
++    wanted.current = null;
++    all[Math.min(to.column, all.length - 1)]?.focus({ preventScroll: true });
++  };
++  useLayoutEffect(land);
++  const show = (row: number, fast: boolean) => {
++    const page = p.page.current, el = box.current;
++    if (!page || !el) return;
++    const top = el.offsetTop + row * p.rowHeight, from = page.scrollTop;
++    const to = top - AIR < from ? top - AIR : top + p.rowHeight + AIR > from + page.clientHeight ? top + p.rowHeight + AIR - page.clientHeight : from;
++    if (to !== from) page.scrollTo({ top: to, behavior: fast || document.documentElement.dataset.motion === "off" ? "auto" : "smooth" });
++  };
++  const onKeyDown = (e: KeyboardEvent) => {
++    const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
++    const on = (e.target as HTMLElement).closest<HTMLElement>("[data-focus]"), row = Number(on?.closest<HTMLElement>("[data-index]")?.dataset.index ?? -1);
++    if (!step || !on || row < 0 || row + step < 0) return; // up from the first row: to what stands over it
++    e.preventDefault();
++    e.stopPropagation();
++    if (row + step >= p.rows.length) return;
++    wanted.current = { row: row + step, column: Math.max(0, cells(row).indexOf(on)) };
++    show(row + step, e.repeat);
++    if (cells(row + step).length > 0) land();
++    else setWin({ first: row + step - AHEAD, last: row + step + AHEAD });
++  };
++
++  const drawn: number[] = [];
++  for (let i = Math.max(0, win.first); i <= Math.min(p.rows.length - 1, win.last); i++) drawn.push(i);
++  // The row with the focus stays, however far a wheel has gone: the next key goes on from it.
++  const kept = focused.current;
++  if (kept !== null && kept < p.rows.length && drawn.indexOf(kept) < 0) drawn.push(kept);
++  return (
++    <div class="poster-page" ref={box} style={{ height: `${p.rows.length * p.rowHeight}px` }} onKeyDown={onKeyDown}
++      onFocusIn={(e) => { focused.current = Number((e.target as HTMLElement).closest<HTMLElement>("[data-index]")?.dataset.index ?? 0); }}
++      onFocusOut={() => { focused.current = null; }}>
++      {drawn.map((i) => (
++        <div class="vrow" key={p.idOf(p.rows[i] as T)} data-index={i} style={{ top: `${i * p.rowHeight}px`, height: `${p.rowHeight}px` }}>{p.renderRow(p.rows[i] as T)}</div>
++      ))}
++    </div>
++  );
++}
 diff --git a/web/apps/tv/src/views/SettingsKit.tsx b/web/apps/tv/src/views/SettingsKit.tsx
 index 0df9bbcb..0fc29d67 100644
 --- a/web/apps/tv/src/views/SettingsKit.tsx
@@ -1646,6 +2540,31 @@ index 0df9bbcb..0fc29d67 100644
        onFocus={(e) => startMarquee(e.currentTarget as HTMLElement)}
        onBlur={(e) => { held.current = null; stopMarquee(e.currentTarget as HTMLElement); }}
      >
+diff --git a/web/apps/tv/src/views/SettingsPages.tsx b/web/apps/tv/src/views/SettingsPages.tsx
+index 641a9412..9fed19df 100644
+--- a/web/apps/tv/src/views/SettingsPages.tsx
++++ b/web/apps/tv/src/views/SettingsPages.tsx
+@@ -4,6 +4,8 @@ import { useState } from "preact/hooks";
+ import { Presence, Stepper, Toggle } from "@skmate/ui";
+ import { t, type Key } from "../i18n";
+ import { LANGUAGES } from "../i18n/languages";
++import { pcWords } from "../i18n/pcWords";
++import { desktop } from "../state/desktop";
+ import type { Settings } from "../state/settings";
+ import { FONTS, fontName } from "./SettingsRows";
+ import { BigStepper, ChoiceList, InfoCard, SHeading, SIcon, SNote, SRow, tf, useSheet, useSheetBack, EditorLayer, type RowProps } from "./SettingsKit";
+@@ -409,9 +411,11 @@ export function MetadataPage({ s, set }: P) {
+         { id: "md-source", icon: "MOVIES", title: t("sa_settings_metadata_source"), line: t(s.metadataOn ? "sa_settings_metadata_provider_plus_tmdb" : "sa_settings_metadata_provider_only"), onOk: () => setOpen("source") },
+         ...(s.metadataOn ? [
+           { id: "md-language", icon: "LANGUAGE", title: t("sa_settings_metadata_language"), line: langName(s.tmdbLanguage), onOk: () => setOpen("language") } as Line,
++          ...(desktop() ? [{ id: "md-trailer", icon: "AUTOPLAY_NEXT", title: pcWords().trailer, end: <Toggle on={s.filmTrailer} />, onOk: () => set({ filmTrailer: !s.filmTrailer }) } as Line] : []),
+           { h: "sa_settings_metadata_connection" } as Line,
+           { id: "md-key", icon: "GEAR", title: t("sa_settings_metadata_remote_advanced"), line: t(s.tmdbKey ? "sa_settings_tier_key" : "sa_settings_shared"), onOk: () => setTyping(true) } as Line,
+         ] : []),
++        ...(desktop() ? [{ id: "md-picks", icon: "MOVIES", title: pcWords().picks, end: <Toggle on={s.filmPicks} />, onOk: () => set({ filmPicks: !s.filmPicks }) } as Line] : []),
+         { note: t("sa_settings_tmdb_attribution") },
+       ]} />
+       <Presence show={typing}>
 diff --git a/web/apps/tv/src/views/SettingsRows.tsx b/web/apps/tv/src/views/SettingsRows.tsx
 index 9ff0085d..971d967b 100644
 --- a/web/apps/tv/src/views/SettingsRows.tsx
@@ -1762,20 +2681,113 @@ index 02c9df93..04bfc3dc 100644
      if (!app || busy) return;
      if (!address.trim() || !/^\d{6}$/.test(pin.trim())) { setNote({ text: t("syncUnauthorized"), error: true }); return; }
      setBusy(true);
+diff --git a/web/apps/tv/src/views/VodDetails.tsx b/web/apps/tv/src/views/VodDetails.tsx
+index a648b84d..34a61bb3 100644
+--- a/web/apps/tv/src/views/VodDetails.tsx
++++ b/web/apps/tv/src/views/VodDetails.tsx
+@@ -7,6 +7,9 @@ import { askedTitles, countryName, dollars, longDate, photoUrl, posterUrl, useFi
+ import type { VodSource } from "../state/library";
+ import type { Progress } from "../state/progress";
+ import { monogram } from "../text";
++import { desktop } from "../state/desktop";
++import type { Settings } from "../state/settings";
++import { FilmTrailer } from "./FilmTrailer";
+ import { useGatedImage } from "./gatedImage";
+ import { clockOf } from "./VodPlayer";
+ import { Poster } from "./VodView";
+@@ -134,7 +137,7 @@ export function VodDetails(p: {
+   item: Movie | Show;
+   kind: "movie" | "series";
+   source: VodSource;
+-  settings: FactsSettings;
++  settings: FactsSettings & Pick<Settings, "filmTrailer" | "motion">;
+   progressOf: (id: string) => Progress | undefined;
+   favorite: boolean;
+   onFavorite: () => void;
+@@ -174,6 +177,7 @@ export function VodDetails(p: {
+   }, [p.item.id, episodes === null, failed]);
+ 
+   const { facts, still } = useFilmFacts(p.item, p.kind === "movie" ? "movie" : "tv", p.settings, compact);
++  const clips = desktop() && p.settings.filmTrailer && p.settings.motion !== "off" ? facts?.trailers ?? [] : [];
+   const seasons = useMemo(() => (episodes ? seasonsOf(episodes) : []), [episodes]);
+   const inSeason = useMemo(() => (episodes ?? []).filter((e) => e.season === season), [episodes, season]);
+   // Where Play goes in a show: the first episode not watched to the end (Android's watching order).
+@@ -211,7 +215,7 @@ export function VodDetails(p: {
+     e.preventDefault(); e.stopPropagation();
+     focusFirst(document, `vd-season-${season}`);
+   };
+-  const onScroll = () => { const box = scroller.current; if (compact && box) setLow(box.scrollTop > 80); };
++  const onScroll = () => { const box = scroller.current; if ((compact || desktop()) && box) setLow(box.scrollTop > 80); };
+ 
+   const lang = document.documentElement.lang || "en";
+   const year = p.item.year ?? askedTitles(p.item.name).year ?? facts?.year ?? null;
+@@ -228,7 +232,9 @@ export function VodDetails(p: {
+ 
+   return (
+     <div class={`film${low ? " low" : ""}`} data-modal ref={root} role="dialog" aria-label={name}>
+-      <div class="film-art" aria-hidden="true">{still ? <img key={still} src={still} alt="" decoding="async" /> : null}</div>
++      <div class="film-art" aria-hidden="true">{still ? <img key={still} src={still} alt="" decoding="async" /> : null}
++        {clips.length > 0 ? <FilmTrailer key={clips[0]} keys={clips} hold={low} /> : null}
++      </div>
+       <div class="film-scroll" ref={scroller} onFocusIn={onFocusIn} onKeyDown={onKeyDown} onScroll={onScroll}>
+         {compact ? <button type="button" class="film-back" aria-label={t("sa_settings_close")} onClick={p.onClose}><Icon name="back" size={24} /></button> : null}
+         <section class="film-top">
 diff --git a/web/apps/tv/src/views/VodPlayer.tsx b/web/apps/tv/src/views/VodPlayer.tsx
-index 8cdbec63..03513ded 100644
+index 8cdbec63..72a5853b 100644
 --- a/web/apps/tv/src/views/VodPlayer.tsx
 +++ b/web/apps/tv/src/views/VodPlayer.tsx
-@@ -8,6 +8,8 @@ import type { Settings } from "../state/settings";
+@@ -3,17 +3,20 @@ import { NEXT_EPISODE_AT_END_MS, NEXT_EPISODE_CARD_MS, type Channel, type Episod
+ import { Button, focusFirst, isBack, Presence } from "@skmate/ui";
+ import { t } from "../i18n";
+ import { canExit, exitApp, remoteKey } from "../platform";
+-import { lookupFacts } from "../state/filmFacts";
++import { lookupFacts, posterUrl } from "../state/filmFacts";
+ import type { Settings } from "../state/settings";
  import { defaultZoom, itemPrefs, showAudioTile, showSubtitleTile, type ZoomMode } from "@skmate/player";
  import { refuseSpeed, setVodSpeed, SPEED_LOOK_MS, speedHolds, speedOffered, vodSpeed } from "../state/speed";
  import { setVodSleep, sleepFor, sleepLeft, vodSleep, type VodSleep } from "../state/sleep";
-+import { desktop } from "../state/desktop";
++import { desktop, useFullScreen, usePinned, useVolume } from "../state/desktop";
 +import { PictureMouse, useWatchedInBar } from "../state/windowBar";
  import { playerFor, rememberPlayer, useSoundAsk } from "../state/soundPlayer";
  import { usePlayback } from "../state/usePlayback";
  import {
-@@ -211,6 +213,11 @@ export function VodPlayer(p: Props) {
+   AspectDialog, compactLayout, CornerClock, infoClockPlace, hms, Loading, PauseMark, PlayerError, SleepDialog, TrackDialog, useZoomStyle,
+ } from "./PlayerChrome";
+ import { FilmHud, type FilmTile } from "./FilmHud";
++import { pcWords } from "../i18n/pcWords";
+ import { AboutFilm, EpisodesDialog, SpeedDialog, speedText } from "./FilmWindows";
+ import "./player.css";
+ 
+@@ -22,6 +25,13 @@ export function clockOf(ms: number): string {
+   return hms(ms);
+ }
+ 
++/** The key of the row over the tiles that stands nearest to [tile]. */
++function nearestKey(tile: HTMLElement): HTMLElement | null {
++  const mid = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; };
++  const at = mid(tile);
++  return Array.from(document.querySelectorAll<HTMLElement>(".vod-player .tp-row [data-focus]")).sort((a, b) => Math.abs(mid(a) - at) - Math.abs(mid(b) - at))[0] ?? null;
++}
++
+ const SAVE_EVERY_MS = 10_000;
+ 
+ interface Props {
+@@ -176,11 +186,13 @@ export function VodPlayer(p: Props) {
+ 
+   // What it is about: the provider's words, else TMDB's (the film's page has usually asked already).
+   const [story, setStory] = useState(p.item?.plot ?? "");
++  /** The playlist's own poster, else TMDB's. */
++  const [poster, setPoster] = useState<string | undefined>(p.item?.poster);
+   const plays = state === "playing";
+   useEffect(() => {
+     if (!plays || !p.item || !p.kind) return;
+     let live = true;
+-    void lookupFacts(p.item, p.kind === "series" ? "tv" : "movie", p.settings).then((f) => { if (live && f?.overview) setStory(f.overview); });
++    void lookupFacts(p.item, p.kind === "series" ? "tv" : "movie", p.settings).then((f) => { if (!live || !f) return; if (f.overview) setStory(f.overview); if (f.poster && !p.item?.poster) setPoster(posterUrl(f.poster)); });
+     return () => { live = false; };
+   }, [plays, p.item]);
+ 
+@@ -211,6 +223,11 @@ export function VodPlayer(p: Props) {
    const dismiss = () => { setDismissed(true); if (shown) show("vod-play"); };
    const pick = (ms: number) => { const el = video.current; if (el) seek(ms / 1000 - el.currentTime); wake(); };
    const leave = () => { setVodSleep(null); report(); p.onExit(); };
@@ -1787,7 +2799,45 @@ index 8cdbec63..03513ded 100644
  
    useEffect(() => {
      const onKey = (e: KeyboardEvent) => {
-@@ -266,9 +273,10 @@ export function VodPlayer(p: Props) {
+@@ -239,6 +256,11 @@ export function VodPlayer(p: Props) {
+       if (onBar && (k === "left" || k === "right")) { swallow(); seek(k === "left" ? -stepS : stepS); wake(); return; }
+       // The bar is as wide as the screen: down from it is Play, not the key at its left end.
+       if (onBar && k === "down") { swallow(); focusFirst(document, "vod-play"); wake(); return; }
++      // The remote is on nothing (a click on the picture took it): the arrow lights Play up, the next one goes on from there.
++      const on = document.activeElement as HTMLElement | null, arrow = k === "up" || k === "down" || k === "left" || k === "right";
++      if (arrow && !on?.closest(".tb-hud")) { swallow(); show("vod-play"); return; }
++      // The tiles stand wider than the keys over them: up from any of them is the nearest key, not the bar past them.
++      if (k === "up" && on?.closest(".vod-tiles")) { swallow(); nearestKey(on)?.focus(); wake(); return; }
+       wake(); // the arrows between the buttons and OK on one are the page's own
+     };
+     document.addEventListener("keydown", onKey, true);
+@@ -247,17 +269,22 @@ export function VodPlayer(p: Props) {
+   useEffect(() => { if (state === "failed") { const id = setTimeout(() => focusFirst(document, "vod-retry"), 150); return () => clearTimeout(id); } return undefined; }, [state]);
+   useEffect(() => () => { clearTimeout(hide.current); report(); }, []);
+ 
+-  const look = useZoomStyle(video, aspect);
++  const look = useZoomStyle(video, aspect, true);
++  const full = useFullScreen(), pinned = usePinned(), volume = useVolume();
++  const pc = desktop() ? pcWords() : null;
+   const failed = state === "failed";
+   // As on a channel: the sound with a choice to make, the subtitles with any.
+   const tiles: FilmTile[] = [
+     ...(compactLayout() && dur > 0 ? [{ id: "vod-restart", icon: "restart" as const, label: t("playerStartOver"), run: () => pick(0) }] : []),
+     ...(p.series && p.series.episodes.length > 1 ? [{ id: "vod-episodes", icon: "list" as const, label: t("sa_content_episodes"), run: () => setDialog("episodes") }] : []),
+     ...(p.onFavorite ? [{ id: "vod-fav", icon: p.favorite ? "favorite" as const : "star" as const, label: t(p.favorite ? "tbFavorited" : "tbFavorite"), active: p.favorite, run: () => { p.onFavorite?.(); wake(); } }] : []),
+-    ...(showSubtitleTile(tracks.subs) ? [{ id: "vod-subs", icon: "subtitle" as const, label: t("pfSubtitles"), run: () => setDialog("subs") }] : []),
+-    ...(showAudioTile(tracks.audio) || askSound ? [{ id: "vod-audio", icon: "audio" as const, label: t("pfAudio"), run: askSound ?? (() => setDialog("audio")) }] : []),
++    ...((pc ? tracks.subs.length > 0 : showSubtitleTile(tracks.subs)) ? [{ id: "vod-subs", icon: "subtitle" as const, label: t("pfSubtitles"), run: () => setDialog("subs") }] : []),
++    ...(showAudioTile(tracks.audio) || askSound || (pc && tracks.audio.length > 0) ? [{ id: "vod-audio", icon: "audio" as const, label: t("pfAudio"), run: askSound ?? (() => setDialog("audio")) }] : []),
+     ...(canSpeed ? [{ id: "vod-speed", icon: "speed" as const, label: rate === 1 ? t("vodSpeed") : speedText(rate), active: rate !== 1, run: () => setDialog("speed") }] : []),
+     { id: "vod-aspect", icon: "aspect", label: t("tbAspect"), active: aspect !== "fit", run: () => setDialog("aspect") },
++    ...(pc && volume ? [{ id: "vod-mute", icon: "volume_high" as const, label: volume.mute ? pc.unmute : pc.mute, active: volume.mute, run: () => { volume.toggle(); wake(); } }] : []),
++    ...(full ? [{ id: "vod-full", icon: full.on ? "fullscreen_exit" as const : "fullscreen" as const, label: t(full.on ? "fullScreenExit" : "fullScreen"), run: () => { full.toggle(); wake(); } }] : []),
++    ...(pc && pinned ? [{ id: "vod-pin", icon: "pin" as const, label: pc.pin, active: pinned.on, run: () => { pinned.toggle(); wake(); } }] : []),
+     { id: "vod-sleep", icon: "clock", label: t("tbSleep"), active: sleep !== null, run: () => setDialog("sleep") },
+     ...(story ? [{ id: "vod-about", icon: "info" as const, label: t("vodAbout"), run: () => setDialog("about") }] : []),
+     ...(p.onOpenSettings ? [{ id: "vod-settings", icon: "settings" as const, label: t("navSettings"), run: () => { clearTimeout(hide.current); setShown(false); p.onOpenSettings?.(); } }] : []),
+@@ -266,9 +293,10 @@ export function VodPlayer(p: Props) {
    const go = (to: { label: string; play: () => void } | null | undefined) => (to ? { label: to.label, run: () => { report(); to.play(); } } : null);
    // A mouse or an air remote: moving it brings the controls, a click on the picture itself shows or hides them.
    const free = !failed && !card && dialog === null && !p.suspended;
@@ -1799,8 +2849,17 @@ index 8cdbec63..03513ded 100644
      if (shown) { clearTimeout(hide.current); setShown(false); } else show("vod-play");
    };
    return (
+@@ -307,7 +335,7 @@ export function VodPlayer(p: Props) {
+           onPick={(x) => { closeDialog(); if (dialog === "audio") { if (x) { if (engine === "avplay") rememberPlayer(itemKey, "avplay"); selectAudio(x); } } else selectSubtitle(x); }} />
+       ) : null}
+       {dialog === "speed" ? <SpeedDialog value={rate} onClose={closeDialog} onPick={(v) => { setRate(v); closeDialog(); }} /> : null}
+-      {dialog === "about" ? <AboutFilm title={p.title} line={p.subtitle ?? null} story={story} onClose={closeDialog} /> : null}
++      {dialog === "about" ? <AboutFilm title={p.title} line={p.subtitle ?? null} story={story} poster={poster} onClose={closeDialog} /> : null}
+       {dialog === "episodes" && p.series ? (
+         <EpisodesDialog episodes={p.series.episodes} current={p.series.current} places={p.series.places} onClose={closeDialog}
+           onPick={(e) => { if (e.id === p.series?.current) { closeDialog(); return; } setDialog(null); report(); p.series?.play(e); }} />
 diff --git a/web/apps/tv/src/views/VodView.tsx b/web/apps/tv/src/views/VodView.tsx
-index d59e574c..b15b0c10 100644
+index d59e574c..13a4e935 100644
 --- a/web/apps/tv/src/views/VodView.tsx
 +++ b/web/apps/tv/src/views/VodView.tsx
 @@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/ho
@@ -1812,7 +2871,19 @@ index d59e574c..b15b0c10 100644
  import { t } from "../i18n";
  import type { VodKind, VodSource } from "../state/library";
  import { foldersOf, type Folder } from "../state/folders";
-@@ -23,7 +23,7 @@ import "./screens.css";
+@@ -10,6 +10,11 @@ import type { Progress } from "../state/progress";
+ import { hueOf, monogram } from "../text";
+ import { LoadingState } from "./Spinner";
+ import { SearchEntry } from "./EntryRow";
++import { desktop } from "../state/desktop";
++import { PosterPage } from "./PosterPage";
++import { PickRow, useFilmPicks } from "./FilmPicks";
++import { pcWords } from "../i18n/pcWords";
++import type { Settings } from "../state/settings";
+ import { useGatedImage } from "./gatedImage";
+ import { phoneRows, posterGrid } from "./posterGrid";
+ import "./screens.css";
+@@ -23,7 +28,7 @@ import "./screens.css";
  const PER_ROW = 8;
  const ROW_H = 396;
  /** The space under the toolbar (screens.css .vod-columns). */
@@ -1821,7 +2892,15 @@ index d59e574c..b15b0c10 100644
  const TYPING_PAUSE_MS = 180;
  
  export type Sort = "provider" | "az" | "added" | "rating" | "year";
-@@ -155,6 +155,7 @@ export function VodView(p: {
+@@ -91,6 +96,7 @@ export function VodView(p: {
+   /** The playlist it is of: the same one read again keeps the posters on screen until the new ones are here. */
+   playlist: string;
+   source: VodSource | null;
++  settings: Pick<Settings, "metadataOn" | "tmdbKey" | "tmdbLanguage" | "filmPicks">;
+   continueRow: Progress[];
+   /** Those of a list marked as favourites, and whether there are any marks at all. */
+   marked: (items: Item[]) => Item[];
+@@ -155,6 +161,7 @@ export function VodView(p: {
    }, [items, settled, sort, cat, cat === FAVORITES ? p.marked : null]);
    // A phone or tablet: as many posters to a row as fit, the list as tall as the room it has (rotation changes both).
    const { compact, orient } = useLayout();
@@ -1829,27 +2908,171 @@ index d59e574c..b15b0c10 100644
    const room = useRef<HTMLDivElement>(null);
    const [size, setSize] = useState({ w: 0, h: 0, fs: 1 });
    useLayoutEffect(() => {
-@@ -273,7 +274,7 @@ export function VodView(p: {
+@@ -171,6 +178,18 @@ export function VodView(p: {
+     window.addEventListener("resize", onSize);
+     return () => { window.removeEventListener("resize", onSize); clearTimeout(late); };
+   }, [compact, orient]);
++  /** On a computer the page scrolls whole, by the wheel as well; a TV slides the posters alone. */
++  const pc = !compact && desktop() !== null;
++  const onScroll = pc ? (e: Event) => { const el = e.currentTarget as HTMLElement; el.classList.toggle("low", el.scrollTop > 40); } : undefined;
++  // Back at the tools or at "Continue watching": the heading comes back with them.
++  const onFocusIn = pc ? (e: FocusEvent) => { if ((e.target as HTMLElement).closest(".vod-tools, .vod-continue")) root.current?.scrollTo({ top: 0, behavior: "smooth" });
++    // A row of a collection stands whole, with its name over it.
++    const row = (e.target as HTMLElement).closest<HTMLElement>(".vod-pick"), page = root.current;
++    if (!row || !page) return;
++    const r = row.getBoundingClientRect(), b = page.getBoundingClientRect(), k = page.offsetHeight / b.height;
++    const over = (r.top - b.top) * k - 48, under = (r.bottom - b.bottom) * k + 16;
++    if (over < 0 || under > 0) page.scrollBy({ top: over < 0 ? over : Math.min(under, over), behavior: "smooth" });
++  } : undefined;
+   const grid = compact && size.w > 0 ? posterGrid(size.w, size.fs) : null;
+   const perRow = grid?.perRow ?? PER_ROW;
+   const rowH = grid ? phoneRows(grid.rowH, size.h) : ROW_H;
+@@ -194,7 +213,7 @@ export function VodView(p: {
+   useEffect(() => {
+     if (!entered.current || folders || items === null || items.length === 0) return;
+     entered.current = false;
+-    setTimeout(() => root.current?.querySelector<HTMLElement>(".vod-main .vlist .poster")?.focus(), 0);
++    setTimeout(() => root.current?.querySelector<HTMLElement>(".vod-main .poster-row .poster")?.focus(), 0);
+   }, [items, folders, cat]);
+   // Back from a folder: to the folders, not out of Films.
+   const toFolders = useRef<(() => boolean) | null>(null);
+@@ -221,26 +240,59 @@ export function VodView(p: {
+     for (let i = 0; i < shown.length; i += perRow) out.push(shown.slice(i, i + perRow));
+     return out;
+   }, [shown, perRow]);
++  /** Over the categories, or over all the films of a playlist without them. */
++  const picks = useFilmPicks(items, p.kind === "movie" ? "movie" : "tv", p.settings, pc && cat === null && !(asFolders && inside) && settled.trim() === "",
++    () => { const el = root.current; return !!el && (el.scrollTop > 40 || !!el.querySelector(".poster-page")?.contains(document.activeElement)); });
+   // The row of the poster opened before: the list starts there and the poster takes the focus.
+   const backRow = back.current ? rows.findIndex((r) => r.some((i) => `vod-${i.id}` === back.current)) : -1;
+   useEffect(() => {
+     if (items === null || !back.current) return;
+     const id = back.current;
+     back.current = null;
+-    if (backRow >= 0) setTimeout(() => focusFirst(document, id), 0); else focusFirst(document, "vod-search");
++    if (backRow >= 0 || (id.startsWith("vod-in-") && picks.rows.some((c) => c.items.some((i) => id === `vod-in-${c.id}-${i.id}`)))) setTimeout(() => focusFirst(document, id), 0); else focusFirst(document, "vod-search");
+   }, [items, rows]);
+   const resume = cat === null && settled.trim() === "" ? p.continueRow : [];
+   const empty = p.kind === "movie"
+     ? (settled.trim() ? t("vodNoMoviesFound", { q: settled.trim() }) : t("vodNoMovies"))
+     : (settled.trim() ? t("vodNoSeriesFound", { q: settled.trim() }) : t("vodNoSeries"));
+ 
++  const folderRow = (r: Folder[]) => (
++                <div class="poster-row">
++                  {r.map((f) => (
++                    <button class="poster" key={f.id ?? ""} data-focus={`vod-folder-${f.id ?? ""}`} onClick={() => openFolder(f)}>
++                      <span class="poster-frame">
++                        <Poster src={f.poster} name={f.name} />
++                        <span class="poster-year">{f.count}</span>
++                      </span>
++                      <span class="poster-name">{f.name}</span>
++                    </button>
++                  ))}
++                </div>
++              );
++  const posterRow = (r: Item[]) => (
++                <div class="poster-row">
++                  {r.map((it) => (
++                    <button class="poster" key={it.id} data-focus={`vod-${it.id}`} onClick={() => { place[p.kind].focus = `vod-${it.id}`; p.onOpen(it); }}>
++                      {/* The year large in the top left corner, the channel (a cinema hall) in the bottom right, both on the
++                          poster; under it only the film's own name, and the rating if the provider gives one. */}
++                      <span class="poster-frame">
++                        <Poster src={it.poster} name={it.name} logo={(it as { logo?: boolean }).logo} />
++                        {it.year ? <span class="poster-year">{it.year}</span> : null}
++                        <ChannelMark name={(it as { channelName?: string }).channelName} logo={(it as { channelLogo?: string }).channelLogo} />
++                      </span>
++                      <span class="poster-name">{it.name}</span>
++                      {it.rating ? <span class="poster-meta">{t("vodRating", { r: it.rating.toFixed(1) })}</span> : null}
++                    </button>
++                  ))}
++                </div>
++              );
+   return (
+-    <div class="screen vod" ref={root}>
++    <div class={`screen vod${pc ? " whole" : ""}`} ref={root} onScroll={onScroll} onFocusIn={onFocusIn}>
+       <h2>{t(p.kind === "movie" ? "navMovies" : "navSeries")}</h2>
+       {/* The search first on the left, then the order: one row over the categories and the posters, all 56 high. */}
+       <div class="toolbar vod-tools">
+         <SearchEntry id="vod-search" value={query} entryTitle={`${t("filterSearch")}: ${t(p.kind === "movie" ? "navMovies" : "navSeries")}`}
+-          entryHint={t("searchTitlesHint")} results=".screen.vod .vod-main .vlist"
++          entryHint={t("searchTitlesHint")} results=".screen.vod .vod-main .poster-row"
+           onDone={(v) => { setQuery(v); setSettled(v); }} />
+         {/* One button that says the order in use; OK opens a small window with the four orders. */}
+         <button class="st-focusable vod-sort" data-focus="vod-sort" onClick={() => setSorting(true)}>
+@@ -267,27 +319,23 @@ export function VodView(p: {
+               </div>
+             </div>
+           ) : null}
++          {picks.rows.map((c) => (
++            <PickRow key={c.id} row={c} known={picks.known} near={!!place[p.kind].focus?.startsWith(`vod-in-${c.id}-`)}
++              onOpen={(it, id) => { place[p.kind].focus = id; p.onOpen(it); }} />
++          ))}
++          {picks.rows.length > 0 ? <div class="setting-title vod-all">{folders ? pcWords().picksAll : allLabel}</div> : null}
+           {items === null ? (
+             <LoadingState class="vod-state" title={t("playlistLoading")} />
++          ) : folders && pc ? (
++            <PosterPage key={`${p.kind}|folders`} rows={folderRows} rowHeight={ROW_H} page={root} idOf={(r) => `vod-folders-${r[0]?.id ?? ""}`} renderRow={folderRow}
++              initialIndex={Math.max(0, folderRows.findIndex((r) => r.some((f) => `vod-folder-${f.id ?? ""}` === left.current)))} />
+           ) : folders ? (
              <VirtualList
                key={`${p.kind}|folders|${grid ? `${perRow}.${size.h}` : ""}`} items={folderRows}
                initialIndex={Math.max(0, folderRows.findIndex((r) => r.some((f) => `vod-folder-${f.id ?? ""}` === left.current)))}
 -              rowHeight={rowH} height={resume.length > 0 ? rowH : grid ? size.h : LIST_H} toTop={compact ? t("homeToTop") : undefined}
 +              rowHeight={rowH} height={resume.length > 0 ? rowH : grid ? size.h : listH} toTop={compact ? t("homeToTop") : undefined}
                idOf={(r) => `vod-folders-${r[0]?.id ?? ""}`}
-               renderRow={(r) => (
-                 <div class="poster-row">
-@@ -298,7 +299,7 @@ export function VodView(p: {
+-              renderRow={(r) => (
+-                <div class="poster-row">
+-                  {r.map((f) => (
+-                    <button class="poster" key={f.id ?? ""} data-focus={`vod-folder-${f.id ?? ""}`} onClick={() => openFolder(f)}>
+-                      <span class="poster-frame">
+-                        <Poster src={f.poster} name={f.name} />
+-                        <span class="poster-year">{f.count}</span>
+-                      </span>
+-                      <span class="poster-name">{f.name}</span>
+-                    </button>
+-                  ))}
+-                </div>
+-              )}
++              renderRow={folderRow}
+             />
+           ) : rows.length === 0 ? (
+             // Android a3d4cabf VodEmptyState, larger and without the circle: the mark, a short line, the hint, in the middle.
+@@ -296,27 +344,14 @@ export function VodView(p: {
+               <div class="empty-title">{(error ? t("playlistErrNetwork") : empty).replace(/[.。।]$/, "")}</div>
+               {error ? <div class="empty-hint">{error}</div> : !settled.trim() ? <div class="empty-hint">{t("vodNoLibraryHint", { path: `${t("sa_common_nav_settings")} › ${t("sa_settings_short_sources")}` })}</div> : null}
              </div>
++          ) : pc ? (
++            <PosterPage key={`${p.kind}|${cat}|${settled}|${sort}`} rows={rows} rowHeight={ROW_H} page={root} idOf={(r) => `vod-row-${r[0]?.id ?? ""}`} renderRow={posterRow}
++              initialIndex={Math.max(0, backRow)} />
            ) : (
              <VirtualList
 -              key={`${p.kind}|${cat}|${settled}|${sort}|${grid ? `${perRow}.${size.h}` : ""}`} items={rows} initialIndex={Math.max(0, backRow)} rowHeight={rowH} height={resume.length > 0 ? rowH : grid ? size.h : LIST_H} toTop={compact ? t("homeToTop") : undefined} columns pageSize={1}
 +              key={`${p.kind}|${cat}|${settled}|${sort}|${grid ? `${perRow}.${size.h}` : ""}`} items={rows} initialIndex={Math.max(0, backRow)} rowHeight={rowH} height={resume.length > 0 ? rowH : grid ? size.h : listH} toTop={compact ? t("homeToTop") : undefined} columns pageSize={1}
                idOf={(r) => `vod-row-${r[0]?.id ?? ""}`}
-               renderRow={(r) => (
-                 <div class="poster-row">
+-              renderRow={(r) => (
+-                <div class="poster-row">
+-                  {r.map((it) => (
+-                    <button class="poster" key={it.id} data-focus={`vod-${it.id}`} onClick={() => { place[p.kind].focus = `vod-${it.id}`; p.onOpen(it); }}>
+-                      {/* The year large in the top left corner, the channel (a cinema hall) in the bottom right, both on the
+-                          poster; under it only the film's own name, and the rating if the provider gives one. */}
+-                      <span class="poster-frame">
+-                        <Poster src={it.poster} name={it.name} logo={(it as { logo?: boolean }).logo} />
+-                        {it.year ? <span class="poster-year">{it.year}</span> : null}
+-                        <ChannelMark name={(it as { channelName?: string }).channelName} logo={(it as { channelLogo?: string }).channelLogo} />
+-                      </span>
+-                      <span class="poster-name">{it.name}</span>
+-                      {it.rating ? <span class="poster-meta">{t("vodRating", { r: it.rating.toFixed(1) })}</span> : null}
+-                    </button>
+-                  ))}
+-                </div>
+-              )}
++              renderRow={posterRow}
+             />
+           )}
+         </div>
 diff --git a/web/apps/tv/src/views/WindowBar.tsx b/web/apps/tv/src/views/WindowBar.tsx
 new file mode 100644
-index 00000000..1a5cec5f
+index 00000000..c5bc4a86
 --- /dev/null
 +++ b/web/apps/tv/src/views/WindowBar.tsx
 @@ -0,0 +1,73 @@
@@ -1858,6 +3081,7 @@ index 00000000..1a5cec5f
 +import { t } from "../i18n";
 +import { desktop, useFullScreen } from "../state/desktop";
 +import { useWatched } from "../state/windowBar";
++import { PIN } from "./pinMark";
 +import "./windowBar.css";
 +
 +/** The height of the bar in a window, in the page's own pixels: the stage starts under it (main.tsx). */
@@ -1874,7 +3098,6 @@ index 00000000..1a5cec5f
 +const Mark = ({ children }: { children: ComponentChildren }) => (
 +  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{children}</svg>
 +);
-+const PIN = "M5.6 2.2h4.8M6.4 2.2v4L4.3 8.6v1.1h7.4V8.6L9.6 6.2v-4M8 9.7v4.1";
 +
 +/**
 + * The bar of the window on a computer, in place of the system's: keep on top and full screen stand next to Minimize. In a
@@ -1926,6 +3149,43 @@ index 00000000..1a5cec5f
 +    </div>
 +  );
 +}
+diff --git a/web/apps/tv/src/views/dayLines.test.ts b/web/apps/tv/src/views/dayLines.test.ts
+index eb92471d..519e1dd7 100644
+--- a/web/apps/tv/src/views/dayLines.test.ts
++++ b/web/apps/tv/src/views/dayLines.test.ts
+@@ -1,4 +1,4 @@
+-import { describe, expect, it } from "vitest";
++import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+ import type { Programme } from "@skmate/epg";
+ import { archiveLines, hasLines, windowOf, withHours } from "./dayLines";
+ import { cursorRow } from "./guideCursor";
+@@ -40,6 +40,9 @@ describe("archiveLines", () => {
+   const ch = { id: "1", name: "One", url: "http://tv.example/one/index.m3u8?token=t", group: "", catchupDays: 7, catchupType: "flussonic" };
+   const yes = () => true;
+   const span: [number, number] = [midnight - 72 * H, midnight - 48 * H];
++  // The address of an archive is made against the clock: on another day these hours are out of its reach.
++  beforeAll(() => { vi.useFakeTimers({ now }); });
++  afterAll(() => { vi.useRealTimers(); });
+ 
+   it("a day of the archive the guide has nothing for can be watched by the hour", () => {
+     expect(archiveLines(ch, [p(0, 5)], ...span, now, yes, "rec")).toHaveLength(24);
+diff --git a/web/apps/tv/src/views/film.css b/web/apps/tv/src/views/film.css
+index 01cef82e..562278a0 100644
+--- a/web/apps/tv/src/views/film.css
++++ b/web/apps/tv/src/views/film.css
+@@ -6,6 +6,12 @@
+ .film-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; opacity: .62; animation: film-in 200ms linear; }
+ .film-art::after { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+   background: linear-gradient(to top, var(--st-page) 0%, transparent 62%), linear-gradient(to right, var(--st-page) 12%, transparent 88%); }
++/* The trailer over the still, under the same wash. The still leaves while it runs: both at once showed through each other. */
++.film-clip { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; opacity: 0; transition: opacity 700ms linear; pointer-events: none; background: var(--st-page); }
++.film-clip.on { opacity: .82; }
++.film.low .film-clip.on { opacity: 0; }
++.film-clip iframe { position: absolute; left: 50%; top: 50%; border: 0; }
++.film-art:has(.film-clip.on) img { opacity: 0; transition: opacity 700ms linear; }
+ @keyframes film-in { from { opacity: 0; } }
+ /* Below the first screen the words matter, not the still. */
+ .film.low .film-art img { opacity: .2; }
 diff --git a/web/apps/tv/src/views/guide.css b/web/apps/tv/src/views/guide.css
 index 371b3385..daa2ff24 100644
 --- a/web/apps/tv/src/views/guide.css
@@ -1951,8 +3211,54 @@ index 00000000..6cf52dd2
 +.keys dd { margin: 0; font-size: 24px; line-height: 1.3; color: var(--st-text); }
 +.keys kbd { min-width: 44px; padding: 5px 14px; border-radius: 10px; background: rgba(var(--st-ink-rgb), 0.1); color: var(--st-text);
 +  font: 700 22px/1.4 var(--st-font); text-align: center; white-space: nowrap; }
+diff --git a/web/apps/tv/src/views/pinMark.ts b/web/apps/tv/src/views/pinMark.ts
+new file mode 100644
+index 00000000..96fa61ea
+--- /dev/null
++++ b/web/apps/tv/src/views/pinMark.ts
+@@ -0,0 +1,2 @@
++/** Keep on top: a pin on a 16 by 16 field, in lines. */
++export const PIN = "M5.6 2.2h4.8M6.4 2.2v4L4.3 8.6v1.1h7.4V8.6L9.6 6.2v-4M8 9.7v4.1";
+diff --git a/web/apps/tv/src/views/player.css b/web/apps/tv/src/views/player.css
+index 81a02f68..a161c796 100644
+--- a/web/apps/tv/src/views/player.css
++++ b/web/apps/tv/src/views/player.css
+@@ -358,6 +358,7 @@
+ .tp-dot { width: 10px; height: 10px; border-radius: 50%; background: #ff3b30; }
+ .tp-time { margin-left: auto; font-size: 18px; color: rgba(255, 255, 255, .78); }
+ .tb-time.seeking:focus { outline: none; }
++.tb-time.seeking:focus .tb-track { background: rgba(255, 255, 255, .55); }
+ .tb-time.seeking:focus .tb-dot { box-shadow: 0 0 0 7px rgba(255, 255, 255, .55); }
+ 
+ /* #683 #695: the whole description of what is on */
+@@ -370,6 +371,10 @@
+ .pv-about-name { flex: 1 1 0%; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+ .pv-about-title { margin-top: 14px; font-size: 30px; font-weight: 800; line-height: 1.2; overflow-wrap: break-word; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+ :root[data-layout="compact"] .pv-about { padding: 0 16px; }
++.pv-about-top { display: flex; align-items: flex-end; }
++.pv-about-words { flex: 1 1 0%; min-width: 0; }
++.pv-about-poster { flex: none; width: 160px; height: 240px; margin-right: 26px; border-radius: 12px; object-fit: cover; animation: fade-in 200ms linear; }
++:root[data-layout="compact"] .pv-about-poster { width: 92px; height: 138px; margin-right: 16px; border-radius: 10px; }
+ .pv-about-time { margin-top: 8px; font-size: 18px; color: rgba(255, 255, 255, .7); }
+ .pv-about-desc { margin-top: 16px; font-size: 19px; line-height: 1.5; color: rgba(255, 255, 255, .85); overflow-x: hidden; overflow-y: auto; }
+ /* The rest of the card stays whole; the description takes what is left and runs under the arrows. */
+@@ -379,6 +384,7 @@
+ .pv-about-close:focus { background: #fff; color: #16181d; }
+ /* A low window (a phone on its side): the title gives way, so the next programme still fits. */
+ @media (max-height: 600px) {
++  .pv-about-poster { display: none; }
+   .pv-about-title { -webkit-line-clamp: 2; }
+   .pv-about-card { padding-top: 16px; padding-bottom: 14px; }
+   .pv-about-card > .pv-about-desc { margin-top: 8px; min-height: 40px; }
+@@ -614,3 +620,6 @@ html:root[data-layout="compact"] .st-popup.vod-eps .vlist .st-option-title { whi
+ :root[data-layout="compact"] .tb-line .tb-ch { display: flex; align-items: center; font-size: 15px; }
+ :root[data-layout="compact"] .tb-ch-name, :root[data-layout="compact"] span.tb-next-title { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+ :root[data-layout="compact"] .tb-ch-name.mq-run, :root[data-layout="compact"] span.tb-title.mq-run, :root[data-layout="compact"] span.tb-next-title.mq-run { text-overflow: clip; }
++/* A window wider than 2:1: the picture takes the room beside the stage. */
++.stage-wide #app:has(.player.pv), .stage-wide #app:has(.film), .stage-wide .film { overflow: visible; }
++.stage-wide .player.pv, .stage-wide .film-art { left: calc(var(--stage-side, 0px) * -1); right: auto; width: calc(100% + var(--stage-side, 0px) * 2); }
 diff --git a/web/apps/tv/src/views/screens.css b/web/apps/tv/src/views/screens.css
-index 30a4ba73..76b5146c 100644
+index 30a4ba73..cfde2144 100644
 --- a/web/apps/tv/src/views/screens.css
 +++ b/web/apps/tv/src/views/screens.css
 @@ -13,7 +13,7 @@
@@ -1973,7 +3279,40 @@ index 30a4ba73..76b5146c 100644
  .screen.vod .vod-cats { scrollbar-width: none; padding-bottom: 0; }
  .screen.vod .vod-cats::-webkit-scrollbar { display: none; }
  .screen.vod .vod-cat { flex: none; }
-@@ -143,7 +143,7 @@
+@@ -98,6 +98,32 @@
+ .screen.vod .poster-row .poster-img.logo { padding: 54px 24px; }
+ .screen.vod .poster-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 24px; }
+ .screen.vod .vod-continue { flex: none; }
++/* A computer: the heading, the tools and the posters are one page under the wheel. The clock leaves with the heading. */
++.screen.vod.whole { position: absolute; left: 0; top: 0; right: 0; bottom: 0; height: auto; box-sizing: border-box; padding: 56px 54px 0 64px; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-gutter: stable; scrollbar-color: rgba(128, 128, 128, .5) transparent; animation: fade-in 200ms linear; }
++.screen.vod.whole .vod-columns { height: auto; min-height: calc(var(--stage-h, 972px) - 180px); }
++.screen.vod.whole .poster-page { position: relative; flex: none; margin: 0 -8px 24px; }
++/* "Continue watching" stands on the same eight columns as the posters under it. */
++.screen.vod.whole .vod-strip { gap: 8px; margin: 0 -8px; overflow-x: auto; scrollbar-width: none; }
++.screen.vod.whole .vod-strip .poster { width: calc((100% - 56px) / 8); }
++.screen.vod.whole .vod-strip .poster-img { width: 100%; height: 268px; }
++/* The collections: a name and one row that goes sideways; a key at each end for the mouse, over the posters' middle. */
++.screen.vod.whole .vod-pick { position: relative; flex: none; height: 424px; }
++.screen.vod.whole .vod-pick .vod-strip { position: relative; display: flex; height: 372px; overflow-y: hidden; scroll-snap-type: x mandatory; }
++.screen.vod.whole .vod-pick .poster { scroll-snap-align: start; }
++.screen.vod.whole .vod-pick .vod-strip::-webkit-scrollbar { display: none; }
++.screen.vod.whole .vod-pick .poster { height: 366px; box-sizing: border-box; overflow: hidden; }
++.screen.vod.whole .vod-pick .poster-name { -webkit-line-clamp: 2; }
++.screen.vod.whole .vod-all { flex: none; }
++.vod-turn { position: absolute; top: 158px; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center;
++  background: var(--st-control-solid); color: var(--st-text); box-shadow: 0 4px 16px rgba(0, 0, 0, .5); cursor: pointer; opacity: 0; transition: opacity 140ms linear; }
++.vod-pick:hover .vod-turn { opacity: 1; }
++.vod-turn:hover { background: #e0e2e4; color: #121212; }
++.vod-turn.left { left: -20px; }
++.vod-turn.left svg { transform: rotate(180deg); }
++.vod-turn.right { right: -20px; }
++.screen.vod.whole .poster:hover:not(:focus) { background: rgba(var(--st-ink-rgb), .08); }
++.home-status { transition: opacity 160ms linear; }
++:root:has(.screen.vod.whole.low) .home-status { opacity: 0; }
+ .screen.vod .vod-strip .poster { flex: none; }
+ .screen.vod .vod-strip .poster-name { -webkit-line-clamp: 1; }
+ /* Nothing to show, or an error: one block in the middle of the posters' space, the title and a short line under it. */
+@@ -143,7 +169,7 @@
  
  /* ===== Search (Android TV-box Search, features/search/SearchScreen.kt). Stage 1728×972: list x fx(64) = 57.6, list
     width fx(846) = 761.4, centred x 483.3, panel x fx(944) = 849.6, panel width fx(912) = 820.8; mpx = px. ===== */
@@ -1982,7 +3321,7 @@ index 30a4ba73..76b5146c 100644
  /* Before anything is typed: the rolling caption over the field, both in the middle of the screen. */
  .sr-caption { position: absolute; left: 483.3px; top: 322px; width: 761.4px; height: 64px; overflow: hidden; }
  .sr-cap { position: absolute; left: 0; right: 0; top: 0; height: 64px; line-height: calc(64px * 1); text-align: center; font-size: calc(40px * var(--fs-h, 1)); font-weight: 800;
-@@ -182,7 +182,7 @@
+@@ -182,7 +208,7 @@
  /* Four words side by side: with large text they grow as far as the row holds them, instead of ending in "…". */
  :root[data-big-text]:not([data-layout="compact"]) .sr-kinds .sp-tab { padding: 13px 6px; }
  :root[data-big-text]:not([data-layout="compact"]) .sr-kinds .sp-tab-l, :root[data-big-text]:not([data-layout="compact"]) .sr-kinds .sp-tab-n { font-size: calc(25px * 1); }
@@ -1991,7 +3330,7 @@ index 30a4ba73..76b5146c 100644
  .sr-list::-webkit-scrollbar { display: none; }
  .sr-list .sr-group { padding: 18px 0 8px 20px; font-size: 15px; color: var(--st-text); }
  .sr-row { position: relative; }
-@@ -201,7 +201,7 @@
+@@ -201,7 +227,7 @@
  .sr-row-l { display: block; margin-top: 4px; font-size: 18px; line-height: 1.278; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
  .sr-all { margin: 2px 0 8px; }
  /* Nothing found and the spinner stand in the middle of the space the results would fill (under the kinds, above the bottom). */
@@ -2000,7 +3339,7 @@ index 30a4ba73..76b5146c 100644
    display: flex; flex-direction: column; justify-content: center; text-align: center; }
  .sr-none-t { font-size: 30px; font-weight: 800; line-height: 1.267; max-height: 2.533em; overflow: hidden; overflow-wrap: break-word; }
  .sr-none-b { margin-top: 10px; font-size: 19px; line-height: 1.55; color: var(--st-muted); }
-@@ -261,7 +261,7 @@
+@@ -261,7 +287,7 @@
  .sr-sched::-webkit-scrollbar { display: none; }
  
  /* The search results are on their way: the round spinner and one line, in the free space under the tabs (was a sweeping line). */
@@ -2072,7 +3411,7 @@ index 6cd5044f..c7ebb65c 100644
     * The sound track to begin with, asked as soon as the engine knows the list: before the first of it is heard. null: as it
     * is. [anew]: the stream has just been opened, whatever was tried on it before.
 diff --git a/web/packages/player/src/engines/avplay.ts b/web/packages/player/src/engines/avplay.ts
-index e5bb047c..15d398ef 100644
+index e5bb047c..aa579bc3 100644
 --- a/web/packages/player/src/engines/avplay.ts
 +++ b/web/packages/player/src/engines/avplay.ts
 @@ -1,6 +1,6 @@
@@ -2083,17 +3422,19 @@ index e5bb047c..15d398ef 100644
  import { saidLanguage, type TrackOption, type TrackSource } from "../tracks";
  
  /*
-@@ -28,6 +28,9 @@ interface AvPlay {
+@@ -28,6 +28,11 @@ interface AvPlay {
    getCurrentStreamInfo?(): AvTrack[];
    setSelectTrack(type: string, index: number): void;
    getState?(): string;
 +  /** The Windows and Linux app alone (ui/bridge/player.js of the branch `desktop`): its player can be muted, takes any header and a place in fractions of a dot. */
 +  setMuted?(on: boolean): void;
 +  setSource?(source: Source): void;
++  setSpeed?(rate: number): void;
++  getSpeed?(): number;
    setStreamingProperty?(name: string, value: string): void;
    setBufferingParam?(option: string, unit: string, amount: number): void;
  }
-@@ -44,9 +47,13 @@ export function agentOf(headers: Record<string, string> | undefined): string | n
+@@ -44,9 +49,13 @@ export function agentOf(headers: Record<string, string> | undefined): string | n
  }
  
  function isTizen(): boolean {
@@ -2108,7 +3449,7 @@ index e5bb047c..15d398ef 100644
  /** Samsung's webapis.js, where the page did not load it (a shell from before 2.7.1 has no tag for it). */
  let loading: Promise<void> | null = null;
  export function loadWebapis(): Promise<void> {
-@@ -114,6 +121,8 @@ function streamSize(av: AvPlay): { w: number; h: number } | null {
+@@ -114,6 +123,8 @@ function streamSize(av: AvPlay): { w: number; h: number } | null {
    } catch { return null; }
  }
  
@@ -2117,7 +3458,7 @@ index e5bb047c..15d398ef 100644
  /** What the TV tells of the stream it plays: the page's element is empty meanwhile, and the info named the player alone (#5843). */
  export function avFacts(current: readonly AvTrack[] | null | undefined): EngineFacts | null {
    const of = (type: string, name: string): string =>
-@@ -163,7 +172,7 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -163,7 +174,7 @@ export class AvPlayEngine implements PlayerEngine {
      // The page's players cannot send a User-Agent (a browser drops it); Samsung's own can (USER_AGENT), so a stream that
      // asks for one is opened here. Other headers (Referer) it cannot send: such a stream is left to the others.
      const keys = Object.keys(source.headers ?? {}).map((k) => k.toLowerCase());
@@ -2126,7 +3467,7 @@ index e5bb047c..15d398ef 100644
    }
  
    async start(video: HTMLVideoElement, source: Source): Promise<void> {
-@@ -177,6 +186,7 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -177,6 +188,7 @@ export class AvPlayEngine implements PlayerEngine {
      const av = avplay();
      if (!av) throw new PlayFailure(this.id, "unsupported", "no webapis.avplay");
      this.video = video;
@@ -2134,7 +3475,7 @@ index e5bb047c..15d398ef 100644
      const host = video.parentElement;
      if (!host) throw new PlayFailure(this.id, "unsupported", "no box");
      if (owner && owner !== this) owner.stop();
-@@ -192,7 +202,8 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -192,7 +204,8 @@ export class AvPlayEngine implements PlayerEngine {
        try {
          av.open(source.url);
          const agent = agentOf(source.headers);
@@ -2144,7 +3485,7 @@ index e5bb047c..15d398ef 100644
          // Only before prepare, and only the start: after a stall the TV loads as much as it always did.
          if (this.startSeconds) { try { av.setBufferingParam?.("PLAYER_BUFFER_FOR_PLAY", "PLAYER_BUFFER_SIZE_IN_SECOND", this.startSeconds); } catch { /* refused: its own amount */ } }
          av.setListener({
-@@ -200,6 +211,7 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -200,6 +213,7 @@ export class AvPlayEngine implements PlayerEngine {
            // Short of data while it plays (it says so while opening too, when the spinner is there anyway).
            onbufferingstart: () => { if (plays) { this.buffering = true; this.tell("waiting"); } },
            onbufferingcomplete: () => { if (this.buffering) { this.buffering = false; this.tell("playing"); } },
@@ -2152,7 +3493,7 @@ index e5bb047c..15d398ef 100644
            onstreamcompleted: () => { if (this.stopped) return; this.over = true; this.tell("ended"); },
            // About twice a second; the page's own element says it four times, once is enough for a clock.
            oncurrentplaytime: () => { const at = Date.now(); if (at - this.toldAt >= 1000) { this.toldAt = at; this.tell("timeupdate"); } },
-@@ -211,7 +223,7 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -211,7 +225,7 @@ export class AvPlayEngine implements PlayerEngine {
            if (this.stopped) { reject(new PlayFailure(this.id, "error", "replaced by a newer request")); return; }
            try {
              // A recording from its first second (see Source.fromStart); a TV that refuses plays where it opened.
@@ -2161,7 +3502,7 @@ index e5bb047c..15d398ef 100644
              av.play();
              plays = true;
              // The TV takes a sound track only once it plays (AVPlay API): asked at once, before the first of it is heard.
-@@ -228,6 +240,7 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -228,6 +242,7 @@ export class AvPlayEngine implements PlayerEngine {
              this.mirror(video, av);
              this.unfollow = onPictureMoved(() => this.follow());
              this.timer = setInterval(() => { this.place(); if (!this.over) { const t = video.currentTime; if (t > 0) this.at = t; } }, 400); // the box moves (the panel's corner, full screen)
@@ -2169,7 +3510,7 @@ index e5bb047c..15d398ef 100644
              resolve();
              // What the page's element would say by itself: a film goes on from its saved place at the first, the spinner
              // goes at the second, its clock follows the time, the next episode or piece of an archive starts at the end.
-@@ -259,6 +272,12 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -259,6 +274,13 @@ export class AvPlayEngine implements PlayerEngine {
        set: (t: number) => { this.over = false; try { av.seekTo?.(Math.max(0, t * 1000), () => undefined, () => undefined); } catch { /* refused */ } },
      });
      own("duration", { get: () => { try { const ms = av.getDuration?.() ?? 0; return ms > 0 ? ms / 1000 : Infinity; } catch { return Infinity; } } });
@@ -2178,11 +3519,12 @@ index e5bb047c..15d398ef 100644
 +      own("videoHeight", { get: () => desktop()?.facts()?.height ?? 0 });
 +      own("readyState", { get: () => 4 });
 +    }
++    if (av.setSpeed) own("playbackRate", { get: () => av.getSpeed?.() ?? 1, set: (v: number) => av.setSpeed?.(v) });
 +    if (av.setMuted) { const say = () => { if (!this.stopped) av.setMuted?.(video.muted); }; video.addEventListener("volumechange", say); this.hush = () => video.removeEventListener("volumechange", say); }
      own("paused", { get: () => state() === "PAUSED" || held && gone() });
      own("pause", { value: () => { this.at = video.currentTime || this.at; held = true; try { av.pause?.(); } catch { /* not playing */ } video.dispatchEvent(new Event("pause")); } });
      own("play", { value: () => {
-@@ -272,13 +291,26 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -272,13 +294,26 @@ export class AvPlayEngine implements PlayerEngine {
      this.mirrored = video;
    }
  
@@ -2193,7 +3535,7 @@ index e5bb047c..15d398ef 100644
      const v = this.mirrored;
      if (!v) return;
 -    for (const k of ["currentTime", "duration", "paused", "pause", "play"]) { try { delete (v as unknown as Record<string, unknown>)[k]; } catch { /* kept */ } }
-+    for (const k of ["currentTime", "duration", "paused", "pause", "play", "videoWidth", "videoHeight", "readyState"]) { try { delete (v as unknown as Record<string, unknown>)[k]; } catch { /* kept */ } }
++    for (const k of ["currentTime", "duration", "paused", "pause", "play", "videoWidth", "videoHeight", "readyState", "playbackRate"]) { try { delete (v as unknown as Record<string, unknown>)[k]; } catch { /* kept */ } }
      this.mirrored = null;
    }
  
@@ -2210,7 +3552,7 @@ index e5bb047c..15d398ef 100644
    private toldAt = 0;
    private buffering = false;
    private tell(name: string): void { if (!this.stopped) this.video?.dispatchEvent(new Event(name)); }
-@@ -348,14 +380,14 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -348,14 +383,14 @@ export class AvPlayEngine implements PlayerEngine {
      const obj = this.object;
      const fill = v ? getComputedStyle(v).objectFit === "fill" : false;
      const k = 1920 / Math.max(1, window.innerWidth || 1920);
@@ -2227,7 +3569,7 @@ index e5bb047c..15d398ef 100644
      if (held) box = held;
      else if (fill !== this.filled) {
        try { av.setDisplayMethod?.(fill ? "PLAYER_DISPLAY_MODE_FULL_SCREEN" : "PLAYER_DISPLAY_MODE_LETTER_BOX"); this.filled = fill; } catch { /* older models */ }
-@@ -373,7 +405,11 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -373,7 +408,11 @@ export class AvPlayEngine implements PlayerEngine {
      }
      // Kept only once the TV took it: refused (not ready), the same box is asked for again.
      this.stood = r;
@@ -2240,7 +3582,7 @@ index e5bb047c..15d398ef 100644
      // A picture grown past the screen (a crop) is refused for its negative corner: then the part on the screen.
      const x = Math.max(0, box[0]), y = Math.max(0, box[1]);
      if (this.show(av, [x, y, Math.min(1920, box[0] + box[2]) - x, Math.min(1080, box[1] + box[3]) - y])) this.rect = key;
-@@ -423,10 +459,13 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -423,10 +462,13 @@ export class AvPlayEngine implements PlayerEngine {
    }
  
    facts(): EngineFacts | null {
@@ -2254,7 +3596,7 @@ index e5bb047c..15d398ef 100644
      const read = (): TrackOption[] => {
        const av = avplay();
        if (!av) return [];
-@@ -437,16 +476,22 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -437,16 +479,22 @@ export class AvPlayEngine implements PlayerEngine {
          try { current = (av.getCurrentStreamInfo?.() || []).find((t) => t.type === "AUDIO")?.index ?? null; } catch { current = null; }
        }
        const audio = all.filter((t) => t.type === "AUDIO");
@@ -2279,7 +3621,7 @@ index e5bb047c..15d398ef 100644
        watch: (fn) => {
          this.listeners.push(fn);
          const t = setTimeout(fn, 1500); // some models list the tracks a moment after playing starts
-@@ -464,6 +509,8 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -464,6 +512,8 @@ export class AvPlayEngine implements PlayerEngine {
      this.stood = null;
      clearInterval(this.looking);
      this.looking = undefined;
@@ -2337,6 +3679,19 @@ index 83f51ab9..461310bc 100644
    useEffect(() => { if (rawTop !== top && p.items.length > 0) setTop(top); }, [rawTop, top]);
    const [wanted, setWanted] = useState<number | null>(p.autofocus ? p.initialIndex ?? 0 : null);
    const box = useRef<HTMLDivElement>(null);
+diff --git a/web/packages/ui/src/edges.ts b/web/packages/ui/src/edges.ts
+index 611666b9..2ddce735 100644
+--- a/web/packages/ui/src/edges.ts
++++ b/web/packages/ui/src/edges.ts
+@@ -11,7 +11,7 @@ import { fitRows, keepRowsWhole } from "./wholeRows";
+  */
+ export const EDGE_BOXES = [
+   ".hp-pane", ".home-cats-list", ".gs-lines", ".gs-days", ".home-move-list", ".ch-menu-list", ".gc-list", ".sp-grid", ".sr-list", ".sr-sched", ".sr-idle",
+-  ".vod-main", ".vod-cats", ".vd-episodes", ".mv-groups", ".set-editor", ".hlp-text", ".src-main", ".st-sheet-body", ".st-panel-body", ".st-menu-list", ".st-popup",
++  ".vod:not(.whole) .vod-main", ".vod-cats", ".vd-episodes", ".mv-groups", ".set-editor", ".hlp-text", ".src-main", ".st-sheet-body", ".st-panel-body", ".st-menu-list", ".st-popup",
+   ".drawer-scroll", ".pv-about-desc", ".terms-text", ".tp-under", ".sc-list", ".set-update-notes",
+ ].join(",");
+ 
 diff --git a/web/packages/ui/src/index.ts b/web/packages/ui/src/index.ts
 index d5dc3781..cb2aa5ce 100644
 --- a/web/packages/ui/src/index.ts
@@ -2348,8 +3703,18 @@ index d5dc3781..cb2aa5ce 100644
  export * from "./layout";
  export * from "./msx";
  export * from "./edges";
+diff --git a/web/packages/ui/src/logoGate.ts b/web/packages/ui/src/logoGate.ts
+index 48330e8b..32a987fd 100644
+--- a/web/packages/ui/src/logoGate.ts
++++ b/web/packages/ui/src/logoGate.ts
+@@ -100,4 +100,4 @@ export function createLogoGate(
+   };
+ }
+ 
+-export const logoGate: LogoGate = createLogoGate(undefined, undefined, undefined, runGate.isRunning);
++export const logoGate: LogoGate = createLogoGate(undefined, undefined, typeof window !== "undefined" && "skmateDesktop" in window ? 12 : undefined, runGate.isRunning);
 diff --git a/web/packages/ui/src/stage.test.ts b/web/packages/ui/src/stage.test.ts
-index f5b46ffd..da0588d3 100644
+index f5b46ffd..94700da2 100644
 --- a/web/packages/ui/src/stage.test.ts
 +++ b/web/packages/ui/src/stage.test.ts
 @@ -1,5 +1,5 @@
@@ -2359,19 +3724,24 @@ index f5b46ffd..da0588d3 100644
  
  // The design box is 1728×972 (Android mpx at its default 100% UI zoom), so a 1920×1080 TV draws it ×1.111.
  describe("fitScale", () => {
-@@ -21,6 +21,18 @@ describe("fitScale", () => {
+@@ -21,6 +21,23 @@ describe("fitScale", () => {
    });
  });
  
 +describe("heightFor", () => {
 +  it("follows a window taller than 16:9 and leaves no band", () => {
 +    expect(heightFor(1280, 720)).toBe(972);
-+    expect(heightFor(1920, 1040)).toBe(972);
 +    const tall = heightFor(1028, 720);
 +    expect(tall).toBe(1210);
 +    expect(tall * fitScale(1028, 720, tall)).toBeCloseTo(720, 0);
 +    expect(heightFor(600, 1200)).toBe(1458);
 +    expect(heightFor(0, 0)).toBe(972);
++  });
++  it("gets lower in a wider window, so nothing is left at its sides", () => {
++    expect(heightFor(1920, 1040)).toBe(936);
++    expect(fitScale(1920, 1040, heightFor(1920, 1040))).toBeCloseTo(1920 / 1728, 6);
++    expect(heightFor(1920, 1004)).toBe(903);
++    expect(heightFor(3440, 1440)).toBe(864);
 +  });
 +});
 +
@@ -2379,20 +3749,22 @@ index f5b46ffd..da0588d3 100644
    it("centres the box on whole pixels, so an odd window does not blur it", () => {
      expect(stageOffset(1728, 972)).toEqual({ left: 0, top: 0 });
 diff --git a/web/packages/ui/src/stage.ts b/web/packages/ui/src/stage.ts
-index 147bc3f2..3dba368e 100644
+index 147bc3f2..72001dae 100644
 --- a/web/packages/ui/src/stage.ts
 +++ b/web/packages/ui/src/stage.ts
-@@ -1,10 +1,32 @@
+@@ -1,10 +1,34 @@
  export const STAGE_W = 1728;
  export const STAGE_H = 972;
  
 +/**
 + * A window of a computer is seldom 16:9. Taller than that, the stage grows down with it (up to half as tall again) in
-+ * place of empty bands above and below: the lists show more rows. Wider, it stays 972 with bands at the sides.
++ * place of empty bands above and below: the lists show more rows. Wider (a maximized window under its own bar), it gets
++ * lower the same way, down to 2:1; past that it stands in the middle.
 + */
++const LEAST_H = STAGE_W / 2;
 +export function heightFor(width: number, height: number): number {
 +  if (width <= 0 || height <= 0) return STAGE_H;
-+  return Math.max(STAGE_H, Math.min(STAGE_H * 1.5, Math.round((STAGE_W * height) / width)));
++  return Math.max(LEAST_H, Math.min(STAGE_H * 1.5, Math.floor((STAGE_W * height) / width)));
 +}
 +let stretches = false;
 +let tall = STAGE_H;
@@ -2417,7 +3789,7 @@ index 147bc3f2..3dba368e 100644
    // A window a pixel or two off 1920×1080 (the Windows app's zoom rounds to whole pixels) is drawn unscaled: a
    // scale of 0.999 already blurs every letter, a lost pixel at the edge does not show.
    return Math.abs(scale - 1) < 0.005 ? 1 : scale;
-@@ -14,8 +36,8 @@ export function fitScale(width: number, height: number): number {
+@@ -14,8 +38,8 @@ export function fitScale(width: number, height: number): number {
   * Where the 1920×1080 box sits so that it is centred, in whole pixels: a centre at half a pixel (an odd window size)
   * smears every letter even when the box is not scaled at all.
   */
@@ -2428,7 +3800,7 @@ index 147bc3f2..3dba368e 100644
  }
  
  /** Keeps `--stage-scale` and the box position on the root in step with the window; returns the function that stops it. */
-@@ -50,17 +72,22 @@ export function fitStage(root: HTMLElement = document.documentElement, win: Wind
+@@ -50,17 +74,28 @@ export function fitStage(root: HTMLElement = document.documentElement, win: Wind
      }
      // The window is what the TV shows, also where it is 1280×720 (HD LG sets, webOS 3): a stage drawn for 1920×1080
      // there is cut at two thirds. The package itself asks for no size (appinfo.json), or such a TV leaves it in a corner.
@@ -2452,6 +3824,12 @@ index 147bc3f2..3dba368e 100644
      root.style.setProperty("--stage-left", `${left}px`);
 -    root.style.setProperty("--stage-top", `${top}px`);
 +    root.style.setProperty("--stage-top", `${top + above}px`);
++    // What is left beside the stage in a very wide window, in its own pixels: a picture takes it too (player.css).
++    if (stretches) {
++      const side = Math.max(0, Math.round((w / fitScale(w, h, tall) - STAGE_W) / 2));
++      root.style.setProperty("--stage-side", `${side}px`);
++      root.classList.toggle("stage-wide", side > 0);
++    }
      // A browser without CSS variables (Tizen 2.4): the stage is placed by its own style.
      if (!varsWork) {
        const app = typeof win.document.getElementById === "function" ? win.document.getElementById("app") : null;

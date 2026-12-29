@@ -28,6 +28,7 @@ let duration = 0;
 let from = null;
 let tracks = [];
 let facts = null;
+let speed = 1;
 let listener = {};
 let opened = null;
 let refused = null;
@@ -88,7 +89,7 @@ window.skmateMpv = {
 
 window.webapis = window.webapis || {};
 window.webapis.avplay = {
-  open(u) { url = u; headers = {}; live = true; state = "IDLE"; at = duration = seeks = 0; from = null; tracks = []; facts = null; },
+  open(u) { this.setSpeed(1); url = u; headers = {}; live = true; state = "IDLE"; at = duration = seeks = 0; from = null; tracks = []; facts = null; },
   close() { this.stop(); state = "NONE"; },
   stop() { if (state !== "NONE" && state !== "IDLE") ask({ do: "stop" }); if (state !== "NONE") state = "IDLE"; id++; opened = refused = null; },
   prepareAsync(yes, no) {
@@ -111,6 +112,9 @@ window.webapis.avplay = {
   setSource(s) { headers = { ...s.headers }; live = s.live ?? !s.fromStart; },
   setStreamingProperty(name, value) { if (name === "USER_AGENT") headers = { ...headers, "User-Agent": value }; },
   setBufferingParam() {},
+  // Скорость фильма. Страница по этому полю понимает, что её можно менять.
+  setSpeed(value) { if (value !== speed) { speed = value; ask({ do: "speed", value }); } },
+  getSpeed: () => speed,
   setMuted(on) { muted = on; if (state !== "NONE" && state !== "IDLE") hush(); },
   getTotalTrackInfo: () => [...video(), ...tracks.map(asTrack)],
   getCurrentStreamInfo: () => [...video(), ...tracks.filter((t) => t.selected).map(asTrack)],

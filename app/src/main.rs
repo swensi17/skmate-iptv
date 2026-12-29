@@ -12,13 +12,14 @@ mod window;
 use skmate_types::{journal, paths::Paths};
 use tauri::Manager;
 
-/// Скрипт, который страница получает до своего кода.
+/// Скрипт, который страница получает до своего кода. WebView2 выполняет его и в чужих вставках страницы (трейлер), а там
+/// ему делать нечего: он забрал бы себе их запросы.
 fn bridge() -> String {
     #[allow(unused_mut)]
     let mut parts = vec![include_str!("../../ui/bridge/base.js"), player::BRIDGE, data::BRIDGE, window::BRIDGE];
     #[cfg(feature = "check")]
     parts.push(include_str!("../../ui/bridge/check.js"));
-    let mut all: String = parts.iter().map(|p| format!("(() => {{\n{p}\n}})();\n")).collect();
+    let mut all: String = parts.iter().map(|p| format!("(() => {{\nif (window !== window.top) return;\n{p}\n}})();\n")).collect();
     #[cfg(feature = "check")]
     all.push_str(&check::script());
     all.push('\n');
