@@ -9,7 +9,7 @@ import "./app.css";
 import { App } from "./App";
 import "./views/phone.css";
 import { installIconMarks } from "./views/iconMarks";
-import { installEdges, isCompact, fitStage, installHaptics, installLayout, installLegacySupport, installPointer, setHaptics } from "@skmate/ui";
+import { installEdges, isCompact, fitStage, stretchStage, installHaptics, installLayout, installLegacySupport, installPointer, setHaptics } from "@skmate/ui";
 import { detectPlatform, registerRemoteKeys } from "./platform";
 import { installAndroidBack } from "./platform/android";
 import { installWebBack } from "./platform/webBack";
@@ -24,6 +24,9 @@ import { installOtaCare } from "./state/otaCare";
 import { installKeep, restoreKept } from "./state/keep";
 import { watchShellStore } from "./state/room";
 import { installJournal, note } from "./state/journal";
+import { desktop } from "./state/desktop";
+import { installKeyHints } from "./views/Keys";
+import { BAR_H, WindowBar } from "./views/WindowBar";
 import { applyAll, load } from "./state/settings";
 import { preloadHls } from "@skmate/player";
 
@@ -45,6 +48,7 @@ installLegacySupport();
 registerRemoteKeys(detectPlatform());
 installIconMarks(); // every icon in the Solar set, as on Android
 installLayout(window, document, OLD_TV); // data-layout / data-input on <html>; before fitStage, which stands down in the compact layout
+if (desktop()) stretchStage(desktop()?.window ? () => (document.documentElement.classList.contains("win-full") ? 0 : BAR_H) : undefined);
 fitStage();
 installEdges(isCompact, OLD_TV ? 150 : 0); // no list or text is cut in half at its edge
 installAndroidBack();
@@ -64,6 +68,12 @@ const start = () => {
   try { applyAll(load(), false); } catch { /* the app applies them once drawn */ }
   setHaptics(load().haptics !== false);
   render(<App />, document.getElementById("app") as HTMLElement);
+  if (desktop()?.window) {
+    const bar = document.body.appendChild(document.createElement("div"));
+    bar.id = "winbar";
+    render(<WindowBar />, bar);
+    installKeyHints();
+  }
 };
 const language = () => loadLanguage(load().language);
 /** The linked stylesheet is in (the legacy build carries no second copy of it): the first frame is never drawn bare. */

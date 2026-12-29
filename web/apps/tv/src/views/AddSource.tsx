@@ -8,7 +8,7 @@ import { canPickFiles } from "../platform/files";
 import { useFilePicker } from "./useFilePicker";
 import { useNaming } from "./useNaming";
 import { maybePlaylist, nameOfFile } from "../state/localFiles";
-import { desktop } from "../state/desktop";
+import { desktop, desktopWith } from "../state/desktop";
 import { canonicalMac, isVportal, normalizeUrl, stalkerSource, xtreamUrl } from "../state/playlists";
 import { SIcon, OverSheet } from "./SettingsKit";
 import { InlineField } from "./InlineField";
@@ -93,7 +93,7 @@ export function AddSourceForm(p: {
   const id = (s: string) => `${p.idPrefix}-${s}`;
   const canPickFile = !!p.onFile && canPickFiles();
   // A portal wants a MAG box's headers, which only the Windows app can send (desktop/stalker.cjs).
-  const kinds: Kind[] = ["m3u", "xtream", ...(desktop() ? ["stalker" as const] : [])];
+  const kinds: Kind[] = ["m3u", "xtream", ...(desktopWith("stalker") ? ["stalker" as const] : [])];
   const [kind, setKind] = useState<Kind>("m3u");
   useEffect(() => { p.onKind?.(kind); }, [kind]);
   /** The first step: which kind of source. */
@@ -160,7 +160,8 @@ export function AddSourceForm(p: {
   const [copied, setCopied] = useState<string | null>(null);
   const linkField: FieldId = kind === "m3u" ? "url" : kind === "xtream" ? "server" : "portal";
   useEffect(() => {
-    if (choosing || isCompact()) return; // a phone asks its owner before it lets a page read the clipboard: only on a tap
+    // A computer's clipboard may hold a password: the app looks there only when asked to. A phone asks its owner first.
+    if (choosing || desktop() || isCompact()) return;
     let live = true;
     void readCopiedLink().then((x) => { if (live) setCopied(x); });
     return () => { live = false; };
@@ -177,7 +178,7 @@ export function AddSourceForm(p: {
     return true;
   };
   const paste = async (f: FieldId) => {
-    if (isCompact()) {
+    if (isCompact() && !desktop()) {
       const got = await readCopiedPlaylist(ASK_MS);
       if (got?.kind === "text" && takeText(got.text)) { setPasteNote(false); return; }
       if (got?.kind !== "link") { setPasteNote(true); return; }
@@ -185,7 +186,7 @@ export function AddSourceForm(p: {
       typed(f, got.link);
       return;
     }
-    const link = (await readCopiedLink()) ?? copied;
+    const link = (await readCopiedLink()) ?? (desktop() ? null : copied);
     if (!link) { setPasteNote(true); return; }
     setPasteNote(false);
     setCopied(link);

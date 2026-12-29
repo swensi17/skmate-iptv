@@ -149,6 +149,7 @@ export function SRow(p: RowProps) {
       data-focus={p.id} aria-disabled={p.disabled || undefined}
       onClick={(e) => { if ((e as MouseEvent).detail !== 0 && !p.disabled) p.onOk?.(); }}
       onKeyDown={onKeyDown as never} onKeyUp={onKeyUp as never}
+      onContextMenu={p.onHold ? (e) => { e.preventDefault(); e.stopPropagation(); p.onHold?.(); } : undefined}
       onFocus={(e) => startMarquee(e.currentTarget as HTMLElement)}
       onBlur={(e) => { held.current = null; stopMarquee(e.currentTarget as HTMLElement); }}
     >

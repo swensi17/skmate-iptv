@@ -50,7 +50,11 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
   // A pixel less where there is more below: on a scaled stage the edge falls between pixels, and a line of the next row showed.
   const shownH = !p.peek && p.items.length * p.rowHeight > viewH ? viewH - 1 : viewH;
   const [rawTop, setTop] = useState(() => centerTop(p.initialIndex ?? 0, p.rowHeight, viewH, p.items.length));
-  const top = keepInside(rawTop, p.rowHeight, viewH, p.items.length);
+  // The rows took another height (the window was resized): the same row stays at the top.
+  const pitch = useRef(p.rowHeight);
+  let at = rawTop;
+  if (pitch.current !== p.rowHeight) { at = Math.round(rawTop / pitch.current) * p.rowHeight; pitch.current = p.rowHeight; setTop(at); }
+  const top = keepInside(at, p.rowHeight, viewH, p.items.length);
   useEffect(() => { if (rawTop !== top && p.items.length > 0) setTop(top); }, [rawTop, top]);
   const [wanted, setWanted] = useState<number | null>(p.autofocus ? p.initialIndex ?? 0 : null);
   const box = useRef<HTMLDivElement>(null);

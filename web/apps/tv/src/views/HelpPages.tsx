@@ -1,6 +1,10 @@
+import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { focusFirst, useOwnBack } from "@skmate/ui";
 import { t, type Key } from "../i18n";
+import { desktop } from "../state/desktop";
+import { keyWord } from "../i18n/keys";
+import { KeyTable } from "./Keys";
 import { highlight, parseAnswer, type AnswerLine } from "./helpAnswer";
 import { OverSheet, SRow, useSheet } from "./SettingsKit";
 
@@ -33,6 +37,9 @@ const TOPICS: Topic[] = [
   { label: "sa_help_section_trouble", items: [{ icon: "DOWNLOADS", n: 7 }, { icon: "PLAY", n: 8 }, { icon: "WARNING", n: 9 }, { icon: "BACKUP", n: 14 }] },
 ];
 
+/** Question 14 is about files Android hides from the app; a computer has nothing of the kind. */
+const asked = (it: Item): boolean => !(desktop() && it.n === 14);
+
 const q = (n: number) => t(`sa_help_q${n}` as Key);
 const a = (n: number) => t(`sa_help_a${n}` as Key);
 const d = (n: number) => t(`sa_help_d${n}` as Key);
@@ -42,11 +49,14 @@ const lang = () => (typeof document !== "undefined" && document.documentElement.
 export function HelpPage() {
   const sheet = useSheet();
   const [open, setOpen] = useState<{ topic: Topic; item: Item } | null>(null);
+  const [keys, setKeys] = useState(false);
   const topics = useMemo(() => TOPICS.map((tp) => ({
-    tp, items: tp.items.map((it) => ({ it, title: q(it.n) })).sort((x, y) => x.title.localeCompare(y.title, lang())),
+    tp, items: tp.items.filter(asked).map((it) => ({ it, title: q(it.n) })).sort((x, y) => x.title.localeCompare(y.title, lang())),
   })), [lang()]);
   return (
     <div class="hlp-page">
+      {desktop() ? <SRow id="help-keys" icon="CODE" title={keyWord("title")} line={keyWord("about")} onOk={() => setKeys(true)} /> : null}
+      {keys ? <HelpCard question={keyWord("title")} about="" answer="" onClose={() => { setKeys(false); sheet.focus("help-keys"); }}><KeyTable /></HelpCard> : null}
       {topics.map(({ tp, items }) => [
         <div key={tp.label} class="hlp-topic">{t(tp.label)}</div>,
         ...items.map(({ it, title }) => (
@@ -66,7 +76,7 @@ export function HelpPage() {
  * at the top right, what this is in one paragraph, where to go, the steps numbered 1, 2, 3 and one closing paragraph.
  * ▲ ▼ scroll a long answer; OK on ✕, Back or a click beside it close it and the focus returns to the question.
  */
-function HelpCard(p: { question: string; about: string; answer: string; onClose: () => void }) {
+function HelpCard(p: { question: string; about: string; answer: string; onClose: () => void; children?: ComponentChildren }) {
   const root = useRef<HTMLDivElement>(null);
   const text = useRef<HTMLDivElement>(null);
   useOwnBack(root, p.onClose);
@@ -93,6 +103,7 @@ function HelpCard(p: { question: string; about: string; answer: string; onClose:
             <div class="hlp-text" ref={text}>
               {p.about ? <div class="hlp-line plain">{p.about}</div> : null}
               {parts.lines.map((l, i) => <Line key={i} line={l} />)}
+              {p.children}
             </div>
           </div>
         </div>

@@ -11,6 +11,12 @@ export interface RecordingUpdate {
 
 /** What the Windows app (desktop/preload.cjs) lends the page; absent on a TV and in a browser. */
 interface DesktopBridge {
+  /** What this build of the app has already; a missing part is not offered (branch `desktop`, ui/bridge/window.js). */
+  can?: { record?: boolean; stalker?: boolean; companion?: boolean };
+  /** The window itself, for its bar (views/WindowBar.tsx): the app draws it in place of the system's. */
+  window?: { drag(): void; minimize(): void; maximize(): void; close(): void; pin(): void; watch(listener: (is: { pinned: boolean; maximized: boolean }) => void): () => void };
+  /** Closes the window ("Decline and leave", Back on the lock screen). */
+  leave?(): void;
   toggleFullScreen(): void;
   isFullScreen(): Promise<boolean>;
   onFullScreen(listener: (on: boolean) => void): () => void;
@@ -48,7 +54,10 @@ export type CompanionEvent = { kind: "payload"; payload: CompanionPayload } | { 
 export type SyncResult = { text: string; error?: undefined } | { text?: undefined; error: "unreachable" | "unauthorized" | "bad" };
 
 /** The Windows app's bridge; null on a TV and in a browser. */
-export const desktop = (): DesktopBridge | null => (window as unknown as { skmateDesktop?: DesktopBridge }).skmateDesktop ?? null;
+export const desktop = (): DesktopBridge | null => typeof window === "undefined" ? null : (window as unknown as { skmateDesktop?: DesktopBridge }).skmateDesktop ?? null;
+
+/** The bridge while it has [part]; null where the app cannot do it yet, and the page goes the TV's way. */
+export const desktopWith = (part: "record" | "stalker" | "companion"): DesktopBridge | null => { const app = desktop(); return app && (!app.can || app.can[part]) ? app : null; };
 
 /** Full screen in the Windows app: whether it is on and the switch; null where there is no window to switch. */
 export function useFullScreen(): { on: boolean; toggle: () => void } | null {

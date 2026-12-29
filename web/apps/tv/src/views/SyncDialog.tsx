@@ -2,7 +2,7 @@ import { createPortal } from "@skmate/ui";
 import { useState } from "preact/hooks";
 import { t } from "../i18n";
 import { buildBackup, parseBackup, restoreBackup, type Backup } from "../state/backup";
-import { desktop } from "../state/desktop";
+import { desktopWith } from "../state/desktop";
 import { Confirm } from "./Confirm";
 import { LinkDialog } from "./LinkDialog";
 import { keepVisible } from "./keepVisible";
@@ -18,7 +18,7 @@ const ERRORS = { unreachable: "syncUnreachable", unauthorized: "syncUnauthorized
 export function SyncDialog({ onClose }: { onClose: () => void }) {
   // A TV has no port of its own: it connects to the other TV's code through the SkMate service (the same in every run,
   // so the hooks below keep their order).
-  if (!desktop()) return <TvSyncConnect onClose={onClose} />;
+  if (!desktopWith("companion")) return <TvSyncConnect onClose={onClose} />;
   const [address, setAddress] = useState("");
   const [pin, setPin] = useState("");
   const [note, setNote] = useState<{ text: string; error: boolean } | null>(null);
@@ -28,7 +28,7 @@ export function SyncDialog({ onClose }: { onClose: () => void }) {
   const [snapshot] = useState(mine);
 
   const run = async (method: "GET" | "POST") => {
-    const app = desktop();
+    const app = desktopWith("companion");
     if (!app || busy) return;
     if (!address.trim() || !/^\d{6}$/.test(pin.trim())) { setNote({ text: t("syncUnauthorized"), error: true }); return; }
     setBusy(true);

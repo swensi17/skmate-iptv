@@ -206,14 +206,14 @@ function Rolling({ text, class: cls, style }: { text: string; class: string; sty
 }
 
 /** The clock, the date and the weather at the top right of every screen but the full-screen player and Settings. */
-export function HomeStatus({ look }: { look?: StatusLook }) {
+export function HomeStatus({ look, onOpen }: { look?: StatusLook; onOpen?: () => void }) {
   // The whole minute: looked at often, so the clock turns on time (and right after a sleep), drawn anew once a minute.
   const [now, setNow] = useState(minuteNow);
   useEffect(() => { const id = setInterval(() => setNow(minuteNow()), 3_000); return () => clearInterval(id); }, []);
   const w = useWeather(look?.weatherOn ?? true, look?.weatherPlace ?? "");
   const color = (v: string | undefined) => { const c = statusColor(v ?? ""); return c ? { color: c } : undefined; };
   return (
-    <div class="home-status" aria-hidden="true">
+    <div class={`home-status${onOpen ? " press" : ""}`} aria-hidden="true" title={onOpen ? t("sa_settings_title_date_time_weather") : undefined} onClick={onOpen}>
       {w ? <WeatherIcon w={w} /> : null}
       <div class="home-status-lines">
         <Rolling class="home-status-sub" text={dateText(now)} style={color(look?.clockDateColor)} />

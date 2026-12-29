@@ -1,4 +1,5 @@
 import { PlayFailure, type PlayerEngine, type Source } from "../engine";
+import type { EngineFacts } from "../facts";
 import { afterPaint, onPictureMoved } from "../place";
 import type { TrackOption, TrackSource } from "../tracks";
 
@@ -27,6 +28,9 @@ interface AvPlay {
   getCurrentStreamInfo?(): AvTrack[];
   setSelectTrack(type: string, index: number): void;
   getState?(): string;
+  /** The Windows and Linux app alone (ui/bridge/player.js of the branch `desktop`): its player can be muted, takes any header and a place in fractions of a dot. */
+  setMuted?(on: boolean): void;
+  setSource?(source: Source): void;
   setStreamingProperty?(name: string, value: string): void;
   setBufferingParam?(option: string, unit: string, amount: number): void;
 }
@@ -43,8 +47,12 @@ export function agentOf(headers: Record<string, string> | undefined): string | n
 }
 
 function isTizen(): boolean {
-  return typeof window !== "undefined" && (!!(window as unknown as { tizen?: unknown }).tizen || /Tizen/i.test(navigator.userAgent));
+  return typeof window !== "undefined" && ("skmateMpv" in window || !!(window as unknown as { tizen?: unknown }).tizen || /Tizen/i.test(navigator.userAgent));
 }
+
+/** What the player of the Windows and Linux app tells of the stream; null on a TV. */
+interface DesktopPlayer { facts(): { video: string; width: number; height: number; fps: number } | null }
+const desktop = (): DesktopPlayer | null => (typeof window !== "undefined" ? (window as unknown as { skmateMpv?: DesktopPlayer }).skmateMpv ?? null : null);
 
 /** Samsung's webapis.js, where the page did not load it (a shell from before 2.7.1 has no tag for it). */
 let loading: Promise<void> | null = null;
@@ -110,6 +118,9 @@ function streamSize(av: AvPlay): { w: number; h: number } | null {
   } catch { return null; }
 }
 
+/** No subtitles, said to the Windows and Linux app's player. */
+const NO_TRACK = -1;
+
 type Box = [number, number, number, number];
 /**
  * The largest box of the picture's own shape inside [b]. Null for a size not known and for SD, whose pixels are not
@@ -150,7 +161,7 @@ export class AvPlayEngine implements PlayerEngine {
     // The page's players cannot send a User-Agent (a browser drops it); Samsung's own can (USER_AGENT), so a stream that
     // asks for one is opened here. Other headers (Referer) it cannot send: such a stream is left to the others.
     const keys = Object.keys(source.headers ?? {}).map((k) => k.toLowerCase());
-    return isTizen() && keys.every((k) => k === "user-agent");
+    return isTizen() && (desktop() !== null || keys.every((k) => k === "user-agent"));
   }
 
   async start(video: HTMLVideoElement, source: Source): Promise<void> {
@@ -164,6 +175,7 @@ export class AvPlayEngine implements PlayerEngine {
     const av = avplay();
     if (!av) throw new PlayFailure(this.id, "unsupported", "no webapis.avplay");
     this.video = video;
+    av.setMuted?.(video.muted);
     const host = video.parentElement;
     if (!host) throw new PlayFailure(this.id, "unsupported", "no box");
     if (owner && owner !== this) owner.stop();
@@ -179,7 +191,8 @@ export class AvPlayEngine implements PlayerEngine {
       try {
         av.open(source.url);
         const agent = agentOf(source.headers);
-        if (agent) { try { av.setStreamingProperty?.("USER_AGENT", agent); } catch { /* an older model: its own agent */ } }
+        if (av.setSource) av.setSource(source);
+        else if (agent) { try { av.setStreamingProperty?.("USER_AGENT", agent); } catch { /* an older model: its own agent */ } }
         // Only before prepare, and only the start: after a stall the TV loads as much as it always did.
         if (this.startSeconds) { try { av.setBufferingParam?.("PLAYER_BUFFER_FOR_PLAY", "PLAYER_BUFFER_SIZE_IN_SECOND", this.startSeconds); } catch { /* refused: its own amount */ } }
         av.setListener({
@@ -187,6 +200,7 @@ export class AvPlayEngine implements PlayerEngine {
           // Short of data while it plays (it says so while opening too, when the spinner is there anyway).
           onbufferingstart: () => { if (plays) { this.buffering = true; this.tell("waiting"); } },
           onbufferingcomplete: () => { if (this.buffering) { this.buffering = false; this.tell("playing"); } },
+          ...(av.setSource ? { ontracks: () => this.listeners.forEach((f) => f()) } : {}),
           onstreamcompleted: () => { if (this.stopped) return; this.over = true; this.tell("ended"); },
           // About twice a second; the page's own element says it four times, once is enough for a clock.
           oncurrentplaytime: () => { const at = Date.now(); if (at - this.toldAt >= 1000) { this.toldAt = at; this.tell("timeupdate"); } },
@@ -198,7 +212,7 @@ export class AvPlayEngine implements PlayerEngine {
           if (this.stopped) { reject(new PlayFailure(this.id, "error", "replaced by a newer request")); return; }
           try {
             // A recording from its first second (see Source.fromStart); a TV that refuses plays where it opened.
-            if (source.fromStart) { try { av.seekTo?.(0, () => undefined, () => undefined); } catch { /* refused */ } }
+            if (source.fromStart && !av.setSource) { try { av.seekTo?.(0, () => undefined, () => undefined); } catch { /* refused */ } }
             av.play();
             plays = true;
             // The picture lies on the plane under the page: from now on the page is see-through over it.
@@ -211,6 +225,7 @@ export class AvPlayEngine implements PlayerEngine {
             this.mirror(video, av);
             this.unfollow = onPictureMoved(() => this.follow());
             this.timer = setInterval(() => { this.place(); if (!this.over) { const t = video.currentTime; if (t > 0) this.at = t; } }, 400); // the box moves (the panel's corner, full screen)
+            if (av.setSource) this.watchBox(video);
             resolve();
             // What the page's element would say by itself: a film goes on from its saved place at the first, the spinner
             // goes at the second, its clock follows the time, the next episode or piece of an archive starts at the end.
@@ -238,17 +253,41 @@ export class AvPlayEngine implements PlayerEngine {
       set: (t: number) => { this.over = false; try { av.seekTo?.(Math.max(0, t * 1000), () => undefined, () => undefined); } catch { /* refused */ } },
     });
     own("duration", { get: () => { try { const ms = av.getDuration?.() ?? 0; return ms > 0 ? ms / 1000 : Infinity; } catch { return Infinity; } } });
+    if (desktop()) {
+      own("videoWidth", { get: () => desktop()?.facts()?.width ?? 0 });
+      own("videoHeight", { get: () => desktop()?.facts()?.height ?? 0 });
+      own("readyState", { get: () => 4 });
+    }
+    if (av.setMuted) { const say = () => { if (!this.stopped) av.setMuted?.(video.muted); }; video.addEventListener("volumechange", say); this.hush = () => video.removeEventListener("volumechange", say); }
     own("paused", { get: () => state() === "PAUSED" });
     own("pause", { value: () => { try { av.pause?.(); } catch { /* not playing */ } video.dispatchEvent(new Event("pause")); } });
     own("play", { value: () => { try { av.play(); } catch { /* not ready */ } video.dispatchEvent(new Event("play")); return Promise.resolve(); } });
     this.mirrored = video;
   }
 
+  private hush: (() => void) | undefined;
   private unmirror(): void {
+    this.hush?.();
+    this.hush = undefined;
     const v = this.mirrored;
     if (!v) return;
-    for (const k of ["currentTime", "duration", "paused", "pause", "play"]) { try { delete (v as unknown as Record<string, unknown>)[k]; } catch { /* kept */ } }
+    for (const k of ["currentTime", "duration", "paused", "pause", "play", "videoWidth", "videoHeight", "readyState"]) { try { delete (v as unknown as Record<string, unknown>)[k]; } catch { /* kept */ } }
     this.mirrored = null;
+  }
+
+  /** On a computer the window is dragged to any size: the picture goes with its box at once, not at the next look. */
+  private unwatch: (() => void) | undefined;
+  private watchBox(video: HTMLVideoElement): void {
+    const go = () => this.place();
+    const box = new ResizeObserver(go);
+    box.observe(video);
+    window.addEventListener("resize", go);
+    this.unwatch = () => { box.disconnect(); window.removeEventListener("resize", go); };
+  }
+
+  facts(): EngineFacts | null {
+    const f = desktop()?.facts();
+    return f ? { codec: f.video, fps: f.fps } : null;
   }
 
   private toldAt = 0;
@@ -320,14 +359,14 @@ export class AvPlayEngine implements PlayerEngine {
     const obj = this.object;
     const fill = v ? getComputedStyle(v).objectFit === "fill" : false;
     const k = 1920 / Math.max(1, window.innerWidth || 1920);
-    let box = [r.left, r.top, r.width, r.height].map((n) => Math.round(n * k)) as [number, number, number, number];
+    let box = [r.left, r.top, r.width, r.height].map((n) => (av.setSource ? n * k : Math.round(n * k))) as [number, number, number, number];
     const key = `${box.join(",")},${fill}`;
     if (key === this.rect || box[2] < 1 || box[3] < 1) return; // no box yet: at the next look
     // Once stretched (2.39:1, 4:3 …) the method stays while the stream plays: the channel list takes the picture into a
     // fitted window, and the method switched back and forth there left 4K black (#5273). The window is fitted by hand.
     const size = this.filled && !fill ? streamSize(av) : null;
     // A TV that tells no size: a small window is 16:9 like nearly every channel, over the screen the TV letterboxes.
-    const held = !this.filled || fill ? null : size ? fitted(box, size) : box[2] < 1900 ? box : null;
+    const held = !this.filled || fill || av.setSource ? null : size ? fitted(box, size) : box[2] < 1900 ? box : null;
     if (held) box = held;
     else if (fill !== this.filled) {
       try { av.setDisplayMethod?.(fill ? "PLAYER_DISPLAY_MODE_FULL_SCREEN" : "PLAYER_DISPLAY_MODE_LETTER_BOX"); this.filled = fill; } catch { /* older models */ }
@@ -345,7 +384,11 @@ export class AvPlayEngine implements PlayerEngine {
     }
     // Kept only once the TV took it: refused (not ready), the same box is asked for again.
     this.stood = r;
-    if (this.show(av, box)) { this.rect = key; return; }
+    if (this.show(av, box)) {
+      this.rect = key;
+      if (av.setSource) document.dispatchEvent(new Event("resize")); // the page opens over the new place now (videoPlane.ts)
+      return;
+    }
     // A picture grown past the screen (a crop) is refused for its negative corner: then the part on the screen.
     const x = Math.max(0, box[0]), y = Math.max(0, box[1]);
     if (this.show(av, [x, y, Math.min(1920, box[0] + box[2]) - x, Math.min(1080, box[1] + box[3]) - y])) this.rect = key;
@@ -395,6 +438,7 @@ export class AvPlayEngine implements PlayerEngine {
   }
 
   tracks(): TrackSource | null {
+    const playing = (type: string): number | null => (avplay()?.getCurrentStreamInfo?.() || []).find((t) => t.type === type)?.index ?? null;
     const read = (): TrackOption[] => {
       const av = avplay();
       if (!av) return [];
@@ -405,16 +449,22 @@ export class AvPlayEngine implements PlayerEngine {
         try { current = (av.getCurrentStreamInfo?.() || []).find((t) => t.type === "AUDIO")?.index ?? null; } catch { current = null; }
       }
       const audio = all.filter((t) => t.type === "AUDIO");
+      if (av.setSource) { const on = playing("AUDIO"); return audio.map((t, n) => avTrackOption(t, n, t.index === on)); }
       return audio.map((t, n) => avTrackOption(t, n, current !== null ? t.index === current : n === 0));
     };
     return {
       audio: read,
-      subtitles: () => [],
+      subtitles: () => {
+        const av = avplay();
+        if (!av?.setSource) return [];
+        const on = playing("TEXT");
+        return av.getTotalTrackInfo().filter((t) => t.type === "TEXT").map((t, n) => avTrackOption(t, n, t.index === on));
+      },
       selectAudio: (id) => {
         try { avplay()?.setSelectTrack("AUDIO", id); this.chosen = id; } catch { /* the TV refused */ }
         this.listeners.forEach((f) => f());
       },
-      selectSubtitle: () => undefined,
+      selectSubtitle: (id) => { const av = avplay(); if (av?.setSource) av.setSelectTrack("TEXT", id ?? NO_TRACK); },
       watch: (fn) => {
         this.listeners.push(fn);
         const t = setTimeout(fn, 1500); // some models list the tracks a moment after playing starts
@@ -432,6 +482,8 @@ export class AvPlayEngine implements PlayerEngine {
     this.stood = null;
     clearInterval(this.looking);
     this.looking = undefined;
+    this.unwatch?.();
+    this.unwatch = undefined;
     this.rect = "";
     this.filled = false;
     this.chosen = null;

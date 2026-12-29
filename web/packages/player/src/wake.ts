@@ -112,6 +112,7 @@ export class StreamWarmer {
   /** Wakes [url] in [after] ms, unless another channel is named or [cancel] is called first. */
   soon(url: string, headers: Record<string, string> | undefined, after: number): void {
     clearTimeout(this.timer);
+    if (typeof window !== "undefined" && "skmateMpv" in window) return; // the Windows and Linux app: one connection to a provider, always
     if (typeof AbortController === "undefined" || !canWarm(url, headers) || !this.wants(url)) return;
     this.timer = setTimeout(() => this.go(url), Math.max(after, this.lastAt + WARM_GAP_MS - this.now()));
   }

@@ -1,4 +1,5 @@
 import { decodersOf, detectPlatform } from "../platform";
+import { desktop } from "../state/desktop";
 import { rollbackTarget } from "../state/rollback";
 import { RollbackList } from "./RollbackList";
 import { LIVE_REWIND_CHOICES, liveRewindStepOf } from "./archiveSeek";
@@ -165,6 +166,16 @@ function PerPlaylist<V>(p: {
     </>
   );
 }
+
+/**
+ * What only a TV or the site has: its choice of player and decoder, its screen's refresh rate, updates of the TV build,
+ * several pictures at once, and the rows that already say they are not here. libmpv plays everything on a computer.
+ */
+const NOT_ON_DESKTOP = [
+  "quick_check_update", "check_updates", "update_back", "update_startup", "update_auto", "update_every", "update_window",
+  "vp_engine", "vp_hw", "quick_hdr", "vp_afr", "vp_afr_pause", "vp_afr_resolution", "vp_multiview", "vp_multiview_tiles", "vp_mini",
+  "rec_reserve", "rec_watching", "rec_pre_roll", "rec_post_roll",
+];
 
 /** Every row, by key. Built on each render from the current settings (a few dozen small objects). */
 export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef> {
@@ -568,6 +579,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
 
   const out: Record<string, RowDef> = {};
   for (const r of list) out[r.key] = r;
+  if (desktop()) for (const k of NOT_ON_DESKTOP) { const r = out[k]; if (r) r.hidden = true; }
   return out;
 }
 

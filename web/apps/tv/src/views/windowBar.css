@@ -1,0 +1,30 @@
+/* The bar of the window on a computer (WindowBar.tsx): in the page's own pixels, outside the stage and its scale. */
+#winbar { position: fixed; left: 0; top: 0; right: 0; height: 36px; z-index: 100; pointer-events: none; }
+.wb { display: flex; align-items: center; height: 36px; pointer-events: auto; color: var(--st-muted); background: var(--page);
+  font: 600 13px/1 var(--font); transition: opacity 160ms var(--st-ease), transform 160ms var(--st-ease); }
+.wb-name { flex: 1 1 0%; min-width: 0; height: 100%; padding: 0 16px; line-height: 36px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wb.watching .wb-name { color: var(--st-text); padding-left: 10px; }
+.wb-back { display: flex; align-items: center; gap: 6px; flex: none; height: 28px; margin-left: 6px; padding: 0 12px 0 8px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--st-text); font: inherit; }
+.wb-keys { display: flex; align-items: center; flex: none; height: 100%; }
+.wb-key { display: flex; align-items: center; justify-content: center; width: 44px; height: 36px; padding: 0; border: 0; background: transparent; color: var(--st-menu-item); }
+.wb-back:hover, .wb-key:hover { background: rgba(var(--st-ink-rgb), .1); color: var(--st-text); }
+.wb-back:active, .wb-key:active { background: rgba(var(--st-ink-rgb), .18); }
+.wb-key.on { color: var(--st-blue); }
+.wb-key.close:hover { background: #c42b1c; color: #fff; }
+.wb-key.close:active { background: #a02216; color: #fff; }
+.wb-line { flex: none; width: 1px; height: 16px; margin: 0 4px; background: rgba(var(--st-ink-rgb), .16); }
+/* On the whole screen: over the page. The lists keep their own top, so only the keys take the mouse there. */
+.wb.over { background: transparent; pointer-events: none; }
+.wb.over .wb-back, .wb.over .wb-keys { pointer-events: auto; }
+.wb.over.watching { height: 64px; padding-bottom: 28px; color: #fff; background: linear-gradient(rgba(0, 0, 0, .72), rgba(0, 0, 0, 0)); }
+.wb.over.watching .wb-key, .wb.over.watching .wb-back, .wb.over.watching .wb-name { color: #fff; }
+.wb.over.watching .wb-key.on { color: #4aa8ff; }
+.wb.over.watching .wb-key:hover, .wb.over.watching .wb-back:hover { background: rgba(255, 255, 255, .18); }
+.wb.over.watching .wb-key.close:hover { background: #c42b1c; }
+.wb.over.hidden { opacity: 0; transform: translateY(-8px); }
+.wb.over.hidden * { pointer-events: none; }
+/* The clock and the weather open their settings with the mouse. */
+.home-status.press { pointer-events: auto; cursor: pointer; padding: 8px 14px; margin: -8px -14px; border-radius: 14px; border: 0; background: transparent; font: inherit; color: inherit; text-align: inherit; }
+.home-status.press:hover { background: rgba(var(--st-ink-rgb), .09); }
+.home-status.press:active { background: rgba(var(--st-ink-rgb), .15); }

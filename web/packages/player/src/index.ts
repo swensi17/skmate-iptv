@@ -53,10 +53,14 @@ export interface EngineOptions {
 /** The engines in the order they are tried. By default the TV's own decoder first, then hls.js for `.m3u8`, then mpegts.js for raw `.ts`. */
 export function defaultEngines(options: EngineOptions = {}): PlayerEngine[] {
   const all = enginesFor(options);
-  return options.silent ? all.filter((e) => e.id !== "avplay") : all;
+  return options.silent && !inDesktop() ? all.filter((e) => e.id !== "avplay") : all;
 }
 
+/** The Windows and Linux app: libmpv plays everything under the page (branch `desktop`, ui/bridge/player.js). */
+export const inDesktop = (): boolean => typeof window !== "undefined" && "skmateMpv" in window;
+
 function enginesFor(options: EngineOptions): PlayerEngine[] {
+  if (inDesktop()) return [new AvPlayEngine()];
   const native = new NativeEngine();
   const hls = new HlsJsEngine({ bufferSeconds: options.bufferSeconds, liveBehindSeconds: options.liveBehindSeconds, maxHeight: options.maxHeight });
   if (options.liveBehindSeconds) return [hls];

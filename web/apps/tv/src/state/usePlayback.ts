@@ -11,7 +11,7 @@ import type { Channel } from "@skmate/core";
 import {
   agentOf, audioToSelect, classifyFailure, defaultEngines, engineMemory, itemPrefs, PlayerLadder, probeFailure, secureTwin, TWIN_TIMEOUT_MS, subtitleAction, SUBTITLES_OFF,
   type EngineFacts, type EnginePreference, type FailureReason, type PlayerEngine, type TrackOption, type TrackSource,
-  probeStream, streamWarmer, BUSY_RX, LIMIT_RX, falseStart, heldFor, putLast,
+  probeStream, streamWarmer, BUSY_RX, LIMIT_RX, falseStart, heldFor, putLast, inDesktop,
 } from "@skmate/player";
 
 export type PlayState = "loading" | "playing" | "failed";
@@ -223,7 +223,7 @@ export function usePlayback(
     const log = (line: string) => { if (o.log) console.info(`[player] ${line}`); };
     // Why an engine gave up goes to the console: the one line that tells a codec problem from a dead stream.
     // Only Samsung's own player sends it: elsewhere a set agent would only push the stream off the TV's decoder.
-    const headers = withAgent(source0.headers, detectPlatform() === "tizen" ? o.userAgent : undefined);
+    const headers = withAgent(source0.headers, detectPlatform() === "tizen" || inDesktop() ? o.userAgent : undefined);
     const engines = defaultEngines({ preference: byPage ? "auto" : o.engine, agentFirst: agentOf(headers) !== null, hlsFirst: hlsFirstHere(), bufferSeconds: o.bufferSeconds, liveBehindSeconds: o.liveBehindSeconds, ...(o.maxHeight ? { maxHeight: o.maxHeight } : {}), ...(o.silent ? { silent: true } : {}), ...(OLD_TV && o.live ? { avStartSeconds: OLD_START_SECONDS } : {}) });
     // On "Auto" the player that opened this stream last time goes first (no wait for the others to give up).
     const auto = (o.engine ?? "auto") === "auto" && !o.liveBehindSeconds && !o.maxHeight;
@@ -257,7 +257,7 @@ export function usePlayback(
       if (twin) { if (o.explain) leaveSecure(window); setReason("mixed"); return; }
       const known = said.map(classifyFailure).filter((r): r is FailureReason => r !== null).pop() ?? null;
       if (known) { setReason(known); return; }
-      if (!o.explain) return;
+      if (!o.explain || inDesktop()) return; // its player names the reason itself, and asking opens a second connection
       if (offlineNow()) return; // the screen says "no internet" already
       const url = source0.url;
       void probeFailure(url).then((r) => {
@@ -443,7 +443,7 @@ export function usePlayback(
       read();
     };
 
-    const source = { url: twin ?? source0.url, ...(headers ? { headers } : {}), ...(o.live === false ? { fromStart: true } : {}) };
+    const source = { url: twin ?? source0.url, ...(headers ? { headers } : {}), ...(o.live === false ? { fromStart: true } : {}), live: o.live === true };
     const sinceLast = Date.now() - lastTuneAt;
     lastTuneAt = Date.now();
     const settle = zapSettle(sinceLast, detectPlatform() === "tizen");

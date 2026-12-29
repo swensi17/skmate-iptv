@@ -10,6 +10,8 @@ export interface Source {
    * player takes such a playlist for live and starts near its end: "1 min back" played 30-40 s back (Tizen 10).
    */
   fromStart?: boolean;
+  /** A live channel (true), a film or a recording (false); absent: not said. Read by the Windows and Linux app alone. */
+  live?: boolean;
 }
 
 export type FailReason = "error" | "timeout" | "unsupported";

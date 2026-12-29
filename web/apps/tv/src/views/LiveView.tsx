@@ -13,8 +13,9 @@ import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } fro
 import { groupsOf, type Channel } from "@skmate/core";
 import { streamWarmer, WARM_REST_MS } from "@skmate/player";
 import type { Programme } from "@skmate/epg";
-import { keepRowsWhole, focusFirst, Icon, isBack, createPager, isMenuKey, Menu, MenuItem, pagingDirection, Presence, runGate, useLayout, VirtualList } from "@skmate/ui";
+import { keepRowsWhole, focusFirst, Icon, isBack, createPager, isMenuKey, Menu, MenuItem, pagingDirection, Presence, runGate, useLayout, useStageHeight, VirtualList } from "@skmate/ui";
 import { comparer } from "../state/collate";
+import { desktop } from "../state/desktop";
 import { moveIn } from "../state/moveIn";
 import { arrangeCategories, besideCategory, hideCategory, loadCategories, restoreAll, saveCategories, withoutHidden, type CategoryState } from "../state/categories";
 import { CategoryMenu, MoveOrder, RestoreConfirm } from "./CategoryMenu";
@@ -61,7 +62,6 @@ const ROW_C = 64;
 const WIDE_MIN = 900;
 /** The list runs from 186 (toolbar 118 + 48 + 20) to the bottom of the stage. */
 const LIST_TOP = 186;
-const LIST_HEIGHT = 972 - LIST_TOP;
 /** Focus resting this long on a row moves the preview to it (LiveScreen.kt PreviewDwellMs). */
 const DWELL_MS = 1000;
 const TYPING_PAUSE_MS = 180;
@@ -391,7 +391,8 @@ export function LiveView(p: Props) {
   const pvSize = compact ? 0 : previewSizeOf(p.settings);
   const rowsBox = useRef<HTMLDivElement>(null);
   const chipsBox = useRef<HTMLDivElement>(null);
-  const [rowsH, setRowsH] = useState(LIST_HEIGHT);
+  const listH = useStageHeight() - LIST_TOP;
+  const [rowsH, setRowsH] = useState(listH);
   const groups = useMemo(() => groupsOf(p.channels), [p.channels]);
   // The viewer's own order inside a group or the favourites (channel menu › Move); each save draws the list anew.
   const [order, setOrder] = useState(loadChannelOrder);
@@ -459,7 +460,8 @@ export function LiveView(p: Props) {
   const textK = textScale(p.settings.fontSize);
   /** Compact: a row grows with the text past 120 %, so a name never touches the bar of the row above. */
   const rowC = ROW_C + Math.max(0, Math.round((p.settings.fontSize - 120) / 2));
-  const rowPitch = !tiles && listRows > 0 ? Math.max(38, Math.floor(LIST_HEIGHT / listRows)) : wholeRows(Math.max(ROW_PITCH, rowNeed(textK)), LIST_HEIGHT - 8);
+  // The usual rows share the list's height out between them: no empty strip under the last one.
+  const rowPitch = !tiles && listRows > 0 ? Math.max(38, Math.floor(listH / listRows)) : wholeRows(Math.max(ROW_PITCH, rowNeed(textK)), listH - 8);
   const counted = !tiles && listRows > 0;
   const rowScale = counted ? Math.min(1.2, Math.max(0.45, rowPitch / ROW_PITCH)) : 1;
   // A counted row may not grow: its text stops growing instead, so the lines never run into the next row.
@@ -467,7 +469,7 @@ export function LiveView(p: Props) {
   const tileShown = wantRows > 0 ? wantRows : TILES_AUTO;
   // A larger window takes room from the list: fewer tiles across, each as big as before.
   const TILES_PER_ROW = tilesAcross(tileColumns(tileShown), pvSize);
-  const tilePitch = Math.floor(LIST_HEIGHT / Math.ceil(tileShown / tileColumns(tileShown)));
+  const tilePitch = Math.floor(listH / Math.ceil(tileShown / tileColumns(tileShown)));
   const tileScale = Math.min(1.15, Math.max(0.5, (tilePitch - 12) / 184));
   const [lineProg, setLineProg] = useState<Programme | null>(null);
   // The list stays shrunk only while the focus is in the programme column (its days included).
@@ -858,7 +860,7 @@ export function LiveView(p: Props) {
     // Compact: ▲ from the toolbar reaches the category chips (the TV has none: ▲ goes nowhere).
     if (key(e, "ArrowUp", 38)) { stop(e); if (compact) focusFirst(document, `chip:${group}`); return; }
     if (key(e, "ArrowDown", 40)) { stop(e); if (!focusCurrentRow()) focusFirst(document); return; }
-    if (key(e, "ArrowLeft", 37) && id === "live-search") { stop(e); openCats(); return; }
+    if (key(e, "ArrowLeft", 37) && id === (desktop() ? "live-cats" : "live-search")) { stop(e); openCats(); return; }
     if (key(e, "ArrowRight", 39) && id === "live-more") { stop(e); }
   };
   // A row: ◀ the categories, ▶ the schedule under the preview, ▼ past the last row nowhere (▲ past the first: the toolbar).
@@ -978,6 +980,12 @@ export function LiveView(p: Props) {
         <h1 class="home-title">{t("navLive")}</h1>
         <div class="home-list">
           <div class="home-tools" onKeyDown={onToolsKey as unknown as (e: Event) => void} onFocusIn={() => clearTimeout(timer.current)}>
+            {/* A remote opens the categories with ◀; a mouse has no such key. */}
+            {desktop() && !compact ? (
+              <button class="st-focusable st-tool boxed home-tool" data-focus="live-cats" aria-label={t("homeCategories")} onClick={openCats}>
+                <Icon name="list" size={22} />
+              </button>
+            ) : null}
             <SearchEntry id="live-search" value={query} placeholder={t("homeSearchIn", { name: groupLabel })}
               entryTitle={t("homeSearchIn", { name: groupLabel })} entryHint={t("searchChannelsHint")}
               results=".home-rows .vlist"
@@ -1011,7 +1019,7 @@ export function LiveView(p: Props) {
             ) : tiles ? (
               // A list of its own per category: the one before it must not leave its scroll behind (#3229).
               <VirtualList key={`${group}.${landed}`}
-                items={tileRows} rowHeight={tilePitch} height={LIST_HEIGHT} pageSize={3} room={1} columns wrap={p.settings.listWrap} initialIndex={Math.max(0, Math.floor(Math.max(0, back) / TILES_PER_ROW))}
+                items={tileRows} rowHeight={tilePitch} height={listH} pageSize={3} room={1} columns wrap={p.settings.listWrap} initialIndex={Math.max(0, Math.floor(Math.max(0, back) / TILES_PER_ROW))}
                 idOf={(row) => `tr-${row[0]?.id ?? ""}`}
                 renderRow={(row, r) => (
                   <div class="ltiles">
@@ -1025,7 +1033,7 @@ export function LiveView(p: Props) {
               />
             ) : (
               <VirtualList key={`${group}.${compact ? rowsH : 0}.${orderRev}.${landed}`}
-                items={shown} rowHeight={compact ? rowC : rowPitch} height={compact ? rowsH : LIST_HEIGHT} pageSize={10} room={1} endJump={group !== ALL} wrap={p.settings.listWrap} initialIndex={Math.max(0, back)}
+                items={shown} rowHeight={compact ? wholeRows(rowC, rowsH) : rowPitch} height={compact ? rowsH : listH} pageSize={10} room={1} endJump={group !== ALL} wrap={p.settings.listWrap} initialIndex={Math.max(0, back)}
                 toTop={compact ? t("homeToTop") : undefined}
                 idOf={(c) => `ch-${c.id}`}
                 renderRow={(c, i) => (
@@ -1090,7 +1098,7 @@ export function LiveView(p: Props) {
                 out.push(
                     <button key={`g:${g.key}`} class={`st-focusable home-cat${g.key === group ? " sel" : ""}`} data-focus={`g:${g.key}`}
                       {...(compact && hasCatMenu(g.key) ? holdProps(() => setCatLayer({ kind: "menu", name: g.key })) : {})}
-                      onContextMenu={compact && hasCatMenu(g.key) ? ((e: Event) => { e.preventDefault(); setCatLayer({ kind: "menu", name: g.key }); }) : undefined}
+                      onContextMenu={hasCatMenu(g.key) ? ((e: Event) => { e.preventDefault(); e.stopPropagation(); setCatLayer({ kind: "menu", name: g.key }); }) : undefined}
                       aria-pressed={g.key === group} onClick={() => { if (holdSpent()) return; pickCategory(g.key); }}>
                       <GroupIcon id={g.key} size={28} />
                       <span class="home-cat-name">{g.label}</span>

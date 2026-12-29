@@ -2,7 +2,7 @@ import { createPortal } from "@skmate/ui";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { focusFirst, Icon, Qr, useOwnBack, useReturnFocus } from "@skmate/ui";
 import { t } from "../i18n";
-import { desktop, type CompanionEvent, type CompanionPayload } from "../state/desktop";
+import { desktopWith, type CompanionEvent, type CompanionPayload } from "../state/desktop";
 import { canLan, openLan } from "../state/lanPair";
 import { openDrop } from "../state/mqttDrop";
 import { canOpen } from "../state/pairCrypto";
@@ -48,7 +48,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
    */
   const [incoming, setIncoming] = useState<CompanionPayload | null>(null);
   /** Where the phone is: on the TV's own Wi-Fi, or anywhere with internet. */
-  const [near, setNear] = useState(() => !desktop() && p.mode === "add" && canLan());
+  const [near, setNear] = useState(() => !desktopWith("companion") && p.mode === "add" && canLan());
   /** The TV can open its own page: the button between the two is there. */
   const [canNear, setCanNear] = useState(near);
   /** The page on the Wi-Fi was open its ten minutes and is closed. */
@@ -80,12 +80,12 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
     return () => { document.removeEventListener("visibilitychange", seen); clearTimeout(again); shut?.(); };
   }, [round, near]);
   // What came was not added (the text under the window says why): its code is used up, so a new one is shown.
-  const refused = !desktop() && !!p.children;
+  const refused = !desktopWith("companion") && !!p.children;
   useEffect(() => { if (refused) newCode(); }, [refused]);
   // Through the internet: the code and the wait go through the SkMate service, a new code each ten minutes, and a
   // broker of ours, once the list has one, listens beside it for a phone whose provider closes the service.
   useEffect(() => {
-    if (desktop() || p.mode !== "add" || near) return;
+    if (desktopWith("companion") || p.mode !== "add" || near) return;
     let live = true;
     // The held wait is cut when the window closes: a playlist sent later must reach the next wait, not a dead one.
     const stop = typeof AbortController === "function" ? new AbortController() : null;
@@ -148,7 +148,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
     return () => { live = false; clearTimeout(late); clearTimeout(beside); shut?.(); stop?.abort(); };
   }, [round, near]);
   useEffect(() => {
-    const app = desktop();
+    const app = desktopWith("companion");
     if (!app) return;
     let live = true;
     setLink(null);
@@ -162,13 +162,13 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
   }, [round]);
   const root = useReturnFocus();
   useOwnBack(root, p.onClose);
-  useEffect(() => { focusFirst(document, incoming ? "link-accept" : failed ? (p.onManual ? "link-manual" : "link-retry") : !desktop() && p.mode === "add" ? (over ? "link-new" : "link-code") : "link-done"); }, [failed, link === null, incoming === null, over, near]);
+  useEffect(() => { focusFirst(document, incoming ? "link-accept" : failed ? (p.onManual ? "link-manual" : "link-retry") : !desktopWith("companion") && p.mode === "add" ? (over ? "link-new" : "link-code") : "link-done"); }, [failed, link === null, incoming === null, over, near]);
   const url = link?.urls[0];
-  const relay = !desktop() && p.mode === "add" && !incoming && !failed; // a TV showing its code: the QR, the digits and one line
+  const relay = !desktopWith("companion") && p.mode === "add" && !incoming && !failed; // a TV showing its code: the QR, the digits and one line
   const typeHere = p.onManual ? (
     <button class="st-focusable code-new" data-focus="link-manual" onClick={p.onManual}><Icon name="edit" size={26} /><span>{t("wizTypeHere")}</span></button>
   ) : null;
-  const otherWay = canNear && !desktop() ? (
+  const otherWay = canNear && !desktopWith("companion") ? (
     <button class="st-focusable code-new" data-focus="link-way" onClick={() => { setFailed(false); setOver(false); setLink(null); setNear(!near); }}>
       <Icon name={near ? "language" : "home"} size={26} /><span>{t(near ? "phoneOtherNet" : "phoneSameNet")}</span>
     </button>
@@ -177,8 +177,8 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
   // the Windows app shows this, and there the page is sized by Electron's zoom, not by scaling #app.
   return createPortal(
     <div class="scrim link-scrim" data-modal ref={root} onClick={p.onClose}>
-      <div class={`dialog qr link${desktop() ? "" : " code"}${relay ? " bare" : ""}`} role="dialog" aria-label={p.title} onClick={(e) => e.stopPropagation()}>
-        {relay ? null : <SheetHead title={desktop() || p.mode !== "add" ? p.title : t("phoneSendTitle")} />}
+      <div class={`dialog qr link${desktopWith("companion") ? "" : " code"}${relay ? " bare" : ""}`} role="dialog" aria-label={p.title} onClick={(e) => e.stopPropagation()}>
+        {relay ? null : <SheetHead title={desktopWith("companion") || p.mode !== "add" ? p.title : t("phoneSendTitle")} />}
         {incoming ? (
           <div class="link-confirm">
             <div class="link-confirm-t">{t("phoneConfirmTitle")}</div>
@@ -186,7 +186,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
             {incoming.name ? <div class="link-confirm-name">{incoming.name}</div> : null}
           </div>
         ) : failed ? (
-          <div class="dialog-body" style={{ textAlign: "center" }}>{desktop() ? t("cpUnauthorized") : t(online ? "phoneNoServer" : "phoneNoLink", { add: t("sa_settings_sources_add") })}</div>
+          <div class="dialog-body" style={{ textAlign: "center" }}>{desktopWith("companion") ? t("cpUnauthorized") : t(online ? "phoneNoServer" : "phoneNoLink", { add: t("sa_settings_sources_add") })}</div>
         ) : relay && over ? (
           <>
             <div class="code-over">{t("phoneTimeOver", { code: t("sa_settings_tg_remote_new_code") })}</div>
@@ -205,7 +205,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
             {otherWay}
             {typeHere}
           </>
-        ) : url && !desktop() ? (
+        ) : url && !desktopWith("companion") ? (
           <>
             <CodeCard big qr={url} code={link.pin} until={link.until} address={link.address ? `${link.address} · PIN ${link.pin}` : undefined} hint={t(link.address ? "phoneNearHint" : "phoneScanHint")} />
             {link.typed ? <div class="code-pc">{t("phoneFromPc")} <b>{link.typed.slice(0, 4)} {link.typed.slice(4)}</b></div> : null}
@@ -220,8 +220,8 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
             <div class="qr-code"><Qr text={url} size={300} /></div>
             <div class="link-text">
               <div class="link-url">{link.urls.map((u) => <div key={u}>{u.replace(/\/$/, "")}</div>)}</div>
-              <div class="link-pin">{desktop() ? t("pinIs", { pin: link.pin }) : t("phoneCodeIs", { code: link.pin })}</div>
-              {(desktop() ? p.hints : [t("phoneRelayHint")]).map((h) => <div class="link-hint" key={h}>{h}</div>)}
+              <div class="link-pin">{desktopWith("companion") ? t("pinIs", { pin: link.pin }) : t("phoneCodeIs", { code: link.pin })}</div>
+              {(desktopWith("companion") ? p.hints : [t("phoneRelayHint")]).map((h) => <div class="link-hint" key={h}>{h}</div>)}
             </div>
           </div>
         ) : (
@@ -238,7 +238,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
           ) : (
             <>
               {failed && p.onManual ? <button class="btn primary" data-focus="link-manual" onClick={p.onManual}>{t("wizTypeHere")}</button> : null}
-              {failed && canNear && !desktop() ? <button class="btn" data-focus="link-way" onClick={() => setNear(true)}>{t("phoneSameNet")}</button> : null}
+              {failed && canNear && !desktopWith("companion") ? <button class="btn" data-focus="link-way" onClick={() => setNear(true)}>{t("phoneSameNet")}</button> : null}
               {failed ? <button class="btn" data-focus="link-retry" onClick={() => setRound((n) => n + 1)}>{t("playerRetry")}</button> : null}
               <button class="btn" data-focus="link-done" onClick={p.onClose}>{t("done")}</button>
             </>
@@ -247,6 +247,6 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
       </div>
     </div>,
     // A TV draws its whole interface in the scaled stage (#app): the dialog goes there to be sized with it.
-    (desktop() ? document.body : document.getElementById("app") ?? document.body),
+    (desktopWith("companion") ? document.body : document.getElementById("app") ?? document.body),
   );
 }

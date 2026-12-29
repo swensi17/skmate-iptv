@@ -51,6 +51,7 @@ import { setCategoriesPlaylist } from "./state/categories";
 import { PlayerView } from "./views/PlayerView";
 const SearchView = lazyView(loadSearchView);
 import type { Page } from "./views/SettingsSheet";
+import { openSubNext } from "./state/settingsPlace";
 const SettingsSheet = lazyView(loadSettingsSheet);
 const SportView = lazyView(loadSportView);
 const MultiviewScreen = lazyView(loadMultiviewScreen);
@@ -73,6 +74,7 @@ import { mayStartPlaying, startStood, START_SAFE_MS } from "./state/bootGuard";
 import { note as journalNote } from "./state/journal";
 import { warmNameIndex } from "./state/nameIndex";
 import { DrmGate } from "./drm/DrmGate";
+import { useBring } from "./views/Bring";
 import { ALL_FILLED, hasSport, isShown, savedFilled, saveFilled, type Filled } from "./state/sections";
 
 type Section = "live" | "movies" | "series" | "guide" | "sport" | "search";
@@ -132,7 +134,7 @@ export function App() {
   const [multiview, setMultiview] = useState<{ grid: Grid; limit: number } | null>(null);
   const openMultiview = (c: Channel) => {
     // Said before a channel is picked for the other half: that half stayed empty (#5427, #5465).
-    if (decodersOf(detectPlatform()) < 2) { setFlash({ icon: "info", text: t("tbMvDecoder") }); return; }
+    if (decodersOf(detectPlatform()) < 2 || desktop()) { setFlash({ icon: "info", text: t("tbMvDecoder") }); return; }
     const max = clampTiles(settings.multiviewTiles);
     setPlaying(null);
     setMultiview({ grid: openGrid(c, max), limit: 0 });
@@ -207,7 +209,7 @@ export function App() {
   const { compact, orient } = useLayout();
   const bottomBar = compact && orient === "portrait";
   // Updates wait for the picture to end: nothing interrupts a channel.
-  const update = useUpdates({ auto: settings.autoUpdate, onStart: settings.updateOnStart, every: settings.updateEvery, window: settings.updateWindow }, playing !== null || vodPlay !== null || multiview !== null);
+  const update = useUpdates({ auto: settings.autoUpdate && !desktop(), onStart: settings.updateOnStart && !desktop(), every: desktop() ? "start" : settings.updateEvery, window: settings.updateWindow }, playing !== null || vodPlay !== null || multiview !== null);
   const [sheetPage, setSheetPage] = useState<Page | null>(() => (place?.sheet ? (place.sheet as Page) : null));
   useEffect(() => { savePlace({ section, guideAsLive, sheet: sheet ? sheetPage ?? "" : null }); }, [section, guideAsLive, sheet, sheetPage]);
   // Where an open settings section came from, so one step back returns there: the menu, the channel screen, or the
@@ -261,8 +263,12 @@ export function App() {
       if (e.movementX === 0 && e.movementY === 0) return;
       const nav = document.querySelector(".tb-rail");
       const inside = nav?.contains(document.activeElement);
-      if (e.clientX < 24) setRailOpen(true);
-      else if (e.clientX > 120 && !inside) setRailOpen(false);
+      // In a window of another shape the stage, and the menu with it, stand away from the window's edge.
+      const scale = desktop() ? parseFloat(document.documentElement.style.getPropertyValue("--stage-scale")) || 1 : 1;
+      const from = desktop() ? parseFloat(document.documentElement.style.getPropertyValue("--stage-left")) + 864 - 864 * scale || 0 : 0;
+      // The strip shrinks with the stage: in a small window 24 px reached the categories button, which slid away from the mouse.
+      if (e.clientX < from + 24 * Math.min(1, scale)) setRailOpen(true);
+      else if (e.clientX > from + 120 && !inside) setRailOpen(false);
     };
     document.addEventListener("mousemove", onMove, { passive: true });
     return () => document.removeEventListener("mousemove", onMove);
@@ -341,12 +347,14 @@ export function App() {
     // The guide goes back to the menu it was opened from; any other place to the channels.
     if (section === "guide") { focusRail(); return true; }
     if (section !== "live") { setSection("live"); return true; }
+    // A window is closed by its own button; Escape on the channels only leaves the full screen.
+    if (full) { if (full.on) full.toggle(); return true; }
     // The channels: a first Back goes back into what was being watched (#5536), a second within 2 s leaves the app.
     if (Date.now() - backAt < EXIT_BACK_MS) return exitApp();
     setBackAt(Date.now());
     if (!isCompact()) backToWatched.current(); // a phone only says so: its Back led into the player and out of it for ever
     return true;
-  }, () => { exitApp(); /* Back held about a second closes the app (MainActivity.kt:66-75) */ }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, pickingAvatar, details, multiview, sheet, sheetPage, sheetFrom, playing, section, guideAsLive]);
+  }, () => { if (!desktop()) exitApp(); /* a window has its own button; on a TV Back held about a second closes the app (MainActivity.kt:66-75) */ }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, pickingAvatar, details, multiview, sheet, sheetPage, sheetFrom, playing, section, guideAsLive, full?.on]);
 
   // The second Back of the two comes to the player that the first one opened: before the player's own answer to it.
   useEffect(() => {
@@ -392,6 +400,11 @@ export function App() {
     try { if (v && localStorage.getItem("skmate.ota.told") === v) v = null; else if (v) localStorage.setItem("skmate.ota.told", v); } catch { /* none */ }
     if (v) setTimeout(() => setFlash({ icon: "refresh", text: t("otaUpdated", { v: v! }) }), 1500);
   }, []);
+  // A playlist dropped on the window of a computer, or pasted with Ctrl+V.
+  const bring = useBring({
+    on: unlocked && book !== null && !redo && !vodPlay && !multiview, add: pl.add, addFile: pl.addFile,
+    onAdded: () => { setPlaying(null); setSheet(false); }, onError: (m) => setFlash({ icon: "warning", text: m }),
+  });
   useEffect(() => { if (!flash) return; const id = setTimeout(() => setFlash(null), 5000); return () => clearTimeout(id); }, [flash]);
   // A playlist that has just loaded after being added from the settings: say so, and take the viewer to the channels.
   const wasLoading = useRef(false);
@@ -405,6 +418,13 @@ export function App() {
     }
     wasLoading.current = loading;
   }, [pl.status.kind]);
+  // The computer's own sound level (the wheel over the picture, + and −, M): said the way every short note is.
+  useEffect(() => {
+    if (!desktop()) return;
+    const on = (e: Event) => { const v = (e as CustomEvent<number>).detail; setFlash({ icon: v > 0 ? "volume_high" : "volume_mute", text: `${v}%` }); };
+    window.addEventListener("skmate:volume", on);
+    return () => window.removeEventListener("skmate:volume", on);
+  }, []);
   const recEnd = useRecordingEnd();
   useEffect(() => {
     const e = recEnd.end;
@@ -957,9 +977,10 @@ export function App() {
     </>
   );
   // What Settings asks: its sheet opens over a playing channel too, so its questions must be drawn there as well.
-  const asking = !!(pinAsk || adultForgot || doomedProfile || doomed || resetting || qr);
+  const asking = !!(pinAsk || adultForgot || doomedProfile || doomed || resetting || qr || bring.open);
   const questions = (
     <>
+      {bring.node}
       {qr ? <QrDialog name={qr.name} address={qr.address} onClose={() => setQr(null)} /> : null}
       {doomedProfile ? (
         <Confirm
@@ -1214,7 +1235,7 @@ export function App() {
         ) : null}
       </nav>
       {/* The clock, the date and the weather (StageStatus.kt): on every screen but Settings; the menu does not move it. */}
-      {!sheet ? <HomeStatus look={settings} /> : null}
+      {!sheet ? <HomeStatus look={settings} onOpen={desktop() ? () => { openSubNext("tab_WEATHER"); openSheet("layout", "screen"); } : undefined} /> : null}
       {exitToast}
       {settingsLayer}
       <Presence show={picking}>

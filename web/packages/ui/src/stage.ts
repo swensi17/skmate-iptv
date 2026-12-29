@@ -1,10 +1,32 @@
 export const STAGE_W = 1728;
 export const STAGE_H = 972;
 
+/**
+ * A window of a computer is seldom 16:9. Taller than that, the stage grows down with it (up to half as tall again) in
+ * place of empty bands above and below: the lists show more rows. Wider, it stays 972 with bands at the sides.
+ */
+export function heightFor(width: number, height: number): number {
+  if (width <= 0 || height <= 0) return STAGE_H;
+  return Math.max(STAGE_H, Math.min(STAGE_H * 1.5, Math.round((STAGE_W * height) / width)));
+}
+let stretches = false;
+let tall = STAGE_H;
+const watchers = new Set<(h: number) => void>();
+/** Call before `fitStage`: the stage follows the height of the window. A TV's stage never does. */
+export function stretchStage(top?: () => number): void { stretches = true; if (top) barAbove = top; }
+/** What the window keeps at its top for its own bar (views/WindowBar.tsx). */
+let barAbove: () => number = () => 0;
+/** The height of the stage now, in its own pixels. */
+export const stageHeight = (): number => tall;
+export function watchStageHeight(f: (h: number) => void): () => void {
+  watchers.add(f);
+  return () => { watchers.delete(f); };
+}
+
 /** The largest scale at which the whole design (1728×972 = Android mpx at its default 100% UI zoom: 1920 px / 1.111) fits the window, never beyond what the screen can show crisply. */
-export function fitScale(width: number, height: number): number {
+export function fitScale(width: number, height: number, tall = STAGE_H): number {
   if (width <= 0 || height <= 0) return 1;
-  const scale = Math.min(width / STAGE_W, height / STAGE_H);
+  const scale = Math.min(width / STAGE_W, height / tall);
   // A window a pixel or two off 1920×1080 (the Windows app's zoom rounds to whole pixels) is drawn unscaled: a
   // scale of 0.999 already blurs every letter, a lost pixel at the edge does not show.
   return Math.abs(scale - 1) < 0.005 ? 1 : scale;
@@ -14,8 +36,8 @@ export function fitScale(width: number, height: number): number {
  * Where the 1920×1080 box sits so that it is centred, in whole pixels: a centre at half a pixel (an odd window size)
  * smears every letter even when the box is not scaled at all.
  */
-export function stageOffset(width: number, height: number): { left: number; top: number } {
-  return { left: Math.round((width - STAGE_W) / 2), top: Math.round((height - STAGE_H) / 2) };
+export function stageOffset(width: number, height: number, tall = STAGE_H): { left: number; top: number } {
+  return { left: Math.round((width - STAGE_W) / 2), top: Math.round((height - tall) / 2) };
 }
 
 /** Keeps `--stage-scale` and the box position on the root in step with the window; returns the function that stops it. */
@@ -50,17 +72,22 @@ export function fitStage(root: HTMLElement = document.documentElement, win: Wind
     }
     // The window is what the TV shows, also where it is 1280×720 (HD LG sets, webOS 3): a stage drawn for 1920×1080
     // there is cut at two thirds. The package itself asks for no size (appinfo.json), or such a TV leaves it in a corner.
-    const w = win.innerWidth, h = win.innerHeight;
+    const above = barAbove(), w = win.innerWidth, h = win.innerHeight - above;
     // A TV's on-screen keyboard makes the window shorter while a field is being typed in. Refitting then would shrink
     // the whole interface away from the viewer; the keyboard only covers the bottom, so the stage stays as it was
     // (the entry panel keeps its field near the top for this reason) and is fitted again once the keyboard is gone.
     if (typing() && w === lastW && h < lastH) return;
     lastW = w;
     lastH = h;
-    const { left, top } = stageOffset(w, h);
-    root.style.setProperty("--stage-scale", String(fitScale(w, h)));
+    if (stretches) {
+      const next = heightFor(w, h);
+      root.style.setProperty("--stage-h", `${next}px`);
+      if (next !== tall) { tall = next; watchers.forEach((f) => f(next)); }
+    }
+    const { left, top } = stageOffset(w, h, tall);
+    root.style.setProperty("--stage-scale", String(fitScale(w, h, tall)));
     root.style.setProperty("--stage-left", `${left}px`);
-    root.style.setProperty("--stage-top", `${top}px`);
+    root.style.setProperty("--stage-top", `${top + above}px`);
     // A browser without CSS variables (Tizen 2.4): the stage is placed by its own style.
     if (!varsWork) {
       const app = typeof win.document.getElementById === "function" ? win.document.getElementById("app") : null;

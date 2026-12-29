@@ -26,7 +26,8 @@ const onTizen = typeof navigator !== "undefined" && detectPlatform() === "tizen"
 /** A TV whose own player opens recordings: Samsung or LG. */
 const onTv = onTizen || (typeof navigator !== "undefined" && detectPlatform() === "webos");
 import { channelKey } from "../state/favorites";
-import { desktop, startRecording, stopRecording, useFullScreen, useRecording } from "../state/desktop";
+import { PictureMouse, useWatchedInBar } from "../state/windowBar";
+import { desktop, desktopWith, startRecording, stopRecording, useFullScreen, useRecording } from "../state/desktop";
 import { GuideContext } from "../state/GuideContext";
 import { logoOf } from "./logoPick";
 import type { Settings } from "../state/settings";
@@ -454,6 +455,11 @@ export function PlayerView(p: Props) {
     if (s !== "tiles") { lastTile.current = null; setToolsOpen(false); }
     hud.current.passive = passive; hud.current.shown = true; hud.current.step = s; setShown(true); setStep(s); wake(s !== "info");
   };
+  const mouse = useRef(new PictureMouse());
+  const exit = useRef(p.onExit);
+  exit.current = p.onExit;
+  const leaveNow = useRef(() => { hide(); exit.current(); });
+  useWatchedInBar(channel.name, shown && !inert, leaveNow.current);
   const hide = () => { lastTile.current = null; clearTimeout(hideTimer.current); hud.current.shown = false; setShown(false); };
   // Every channel opened shows the info, which then goes by itself; a paused picture (TV-box) keeps it.
   useEffect(() => { const kept = keepKey(channel.id); show(kept ? "seek" : "info"); if (kept) setTimeout(() => focusFirst(document, kept), 60); return () => clearTimeout(hideTimer.current); }, [channel.id, archive?.url]);
@@ -776,7 +782,7 @@ export function PlayerView(p: Props) {
   // ---- Recording (the Windows app only), the mini window and full screen where they exist ----
   const recId = channelKey(channel);
   const recording = useRecording(recId);
-  const canRecord = !archive && desktop() !== null;
+  const canRecord = !archive && desktopWith("record") !== null;
   const toggleRecord = () => {
     const now = at.now;
     if (recording) stopRecording(recId);
@@ -852,7 +858,10 @@ export function PlayerView(p: Props) {
     ...(canExit() ? [{ id: "tb-exit", icon: "power" as IconName, label: t("sa_common_exit"), run: () => { hide(); p.onExit(); exitApp(); } }] : []),
   ];
   // Every button switched off: no row at all, the whole set came back instead (#5513).
-  const tiles = arrangeTiles(allTiles, settings.playerTiles ?? [], settings.playerTilesOff ?? []);
+  // A mouse has no Back key: on a computer the way out of the channel stands first in the row, always.
+  const wayOut: TileDef[] = desktop() ? [{ id: "tb-back", icon: "back", label: t("wzBack"), run: () => { hide(); p.onExit(); } }] : [];
+  const tiles = [...wayOut, ...arrangeTiles(allTiles, settings.playerTiles ?? [], settings.playerTilesOff ?? [])];
+  const firstTile = (tiles[wayOut.length] ?? tiles[0])?.id;
   // 2.6.0 TvBoxRecentRow: the guide, the history, then up to 10 channels watched before this one.
   const recentRow = p.recents.filter((c) => c.id !== channel.id).slice(0, RECENT_MAX);
   const rowCards: RowCard[] = recentRow.length === 0 || !settings.playerRecents ? [] : [
@@ -891,7 +900,7 @@ export function PlayerView(p: Props) {
   useEffect(() => {
     if (!shown || step !== "tiles" || inert) return;
     const onRow = rowCards.length > 0 && !toolsOpen && !lastTile.current;
-    const id = onRow ? rowCards[0]?.id : lastTile.current && tiles.some((x) => x.id === lastTile.current) ? lastTile.current : tiles[0]?.id;
+    const id = onRow ? rowCards[0]?.id : lastTile.current && tiles.some((x) => x.id === lastTile.current) ? lastTile.current : firstTile;
     lastTile.current = null;
     if (id) setTimeout(() => focusFirst(document, id), 16);
   }, [shown, step, inert, toolsOpen]);
@@ -994,6 +1003,8 @@ export function PlayerView(p: Props) {
         if (!e.repeat) show("tiles");
         return;
       }
+      // The space bar pauses at once, whatever is on screen (a TV shows the info first).
+      if (k === "playPause" && desktop()) { swallow(e); if (!e.repeat) playPause(); return; }
       const passiveArrow = shown && step === "info" && hud.current.passive && (k === "up" || k === "down" || k === "left" || k === "right");
       if (passiveArrow) hide();
       const hidden = !shown || passiveArrow;
@@ -1055,7 +1066,7 @@ export function PlayerView(p: Props) {
           if (k !== "ok") wake(true); else if (!e.repeat) { if (paused) playPause(); else hide(); }
           return;
         }
-        if (onRow && k === "down") { swallow(e); setToolsOpen(true); setTimeout(() => focusFirst(document, tiles[0]?.id), 16); wake(true); return; }
+        if (onRow && k === "down") { swallow(e); setToolsOpen(true); setTimeout(() => focusFirst(document, firstTile), 16); wake(true); return; }
         if (onRow && k === "up") { swallow(e); if (canWind) { keptKey = { id: "tp-pause", at: Date.now(), of: channel.id }; show("seek"); } else wake(true); return; }
         if (!onRow && k === "up" && rowCards.length > 0) { swallow(e); setToolsOpen(false); setTimeout(() => focusFirst(document, rowCards[0]?.id), 16); wake(true); return; }
         if (k === "left" || k === "right") {
@@ -1131,7 +1142,9 @@ export function PlayerView(p: Props) {
       const tile = tiles.find((x) => x.id === id) ?? rowCards.find((x) => x.id === id);
       if (el?.dataset.focus === id && tile) { e.preventDefault(); if (id.startsWith("tr-")) tile.run(); else runTile(tile as TileDef); }
     };
-    const onMove = (e: MouseEvent) => { if (!inert && (e.movementX !== 0 || e.movementY !== 0) && state !== "failed") { if (!shown) show(); else wake(); } };
+    const onMove = (e: MouseEvent) => { if (!inert && (e.movementX !== 0 || e.movementY !== 0) && state !== "failed") {
+      if (desktop() && !mouse.current.moved() && !shown) return; // a click put the buttons away: a shaking hand does not bring them
+      if (!shown || desktop() && hud.current.passive) { if (desktop()) show("tiles"); else show(); } else wake(); } };
     document.addEventListener("keydown", onKey, true);
     document.addEventListener("keyup", onKeyUp, true);
     document.addEventListener("mousemove", onMove, true);
@@ -1302,7 +1315,9 @@ export function PlayerView(p: Props) {
     // A phone has no remote to step down to the tiles: a touch brings the info and the tiles together.
     // On a phone the info that came up by itself (a new channel) turns into the controls instead of going away.
     if (compactLayout()) { if (hud.current.shown && hud.current.step === "tiles") hide(); else show("tiles"); return; }
-    if (hud.current.shown) hide(); else show("info");
+    // A mouse has no ▼ to step down with: the buttons come at once.
+    mouse.current.clicked(hud.current.shown);
+    if (hud.current.shown) hide(); else show(desktop() ? "tiles" : "info");
   };
 
   return (
@@ -1358,7 +1373,7 @@ export function PlayerView(p: Props) {
             <div class="tb-col" data-text={String(Math.min(3, Math.max(0, settings.infoText | 0)))}>
               {info}
               {step === "tiles" && rowCards.length > 0 ? <RecentRow cards={rowCards} now={tick} /> : null}
-              {step === "tiles" && tiles.length > 0 && (toolsOpen || rowCards.length === 0 || compactLayout()) ? (
+              {step === "tiles" && tiles.length > 0 && (toolsOpen || rowCards.length === 0 || compactLayout() || desktop() !== null) ? (
                 <div class="tb-tiles" role="toolbar">
                   {tiles.map((x) => (
                     <button key={x.id} class={`tb-tile${x.active ? " active" : ""}`} data-focus={x.id} aria-pressed={x.active} onClick={(ev) => { if ((ev as MouseEvent).detail > 0) runTile(x); }}>
