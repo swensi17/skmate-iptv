@@ -13,7 +13,7 @@ import { scoped } from "./scope";
  * The libraries the viewer added stand among them: a list of well-known films tells their genre, country and studio.
  */
 
-export interface KinoFilm { id: string; k: "m" | "s"; n: string; y: number; g: string[]; c: string[]; m: number | null; r: number | null; v: number; /** How much it is looked for now: 1000 and more for the films of this week. */ h?: number; p: string; b: string | null; d: string; s: string; o?: string[]; x?: string[]; yt?: string[]; u?: string[]; /** The provider's category, by name; [a]: one for adults, shown only when it is asked for. */ f?: string; a?: boolean }
+export interface KinoFilm { id: string; k: "m" | "s"; n: string; y: number; g: string[]; c: string[]; m: number | null; r: number | null; v: number; /** How much it is looked for now: 1000 and more for the films of this week. */ h?: number; p: string; b: string | null; d: string; s: string; o?: string[]; x?: string[]; yt?: string[]; u?: string[]; /** The provider's category, by name; [a]: one for adults, shown only when it is asked for. */ f?: string; a?: boolean; /** Links of several kinds, as [clipOf] reads them. */ l?: string[]; /** Its library: "mine" is what SkMate's author added by hand. */ w?: string }
 /** A film in one part is a [Movie], in several a [Show] whose [film] says TMDB knows it as one film. */
 export type KinoItem = (Movie | Show) & { film?: boolean; kino: KinoFilm };
 export interface KinoRow { id: string; name: string; look: "poster" | "wide" | "top" | "big"; items: KinoItem[] }
@@ -34,15 +34,16 @@ const MARK = "f:kino:";
 /** The same place the films of other playlists keep their progress in. */
 export const KINO_PLACE = FILMS;
 export const isKino = (id: string): boolean => id.slice(0, MARK.length) === MARK;
-/** "yt:key" plays in the embedded player. */
-export const clipOf = (url: string): string | null => (url.slice(0, 3) === "yt:" ? url.slice(3) : null);
+/** "yt:key" plays in YouTube's player, "web:address" in the player of its site. */
+export const clipOf = (url: string): string | null => (url.slice(0, 3) === "yt:" ? url.slice(3) : url.slice(0, 4) === "web:" ? url.slice(4) : null);
 /** The studios' marks, made to be read on a dark card. */
 const MARKS = SERVER.replace(/kino\/$/, "logo/kn-");
-const picture = (size: string, path: string) => `https://image.tmdb.org/t/p/${size}${path}`;
+/** A programme that TMDB does not know has a picture of its own site. */
+const picture = (size: string, path: string) => /^https?:/.test(path) ? path : `https://image.tmdb.org/t/p/${size}${path}`;
 export const kindOf = (it: KinoItem): "movie" | "series" => ("url" in it ? "movie" : "series");
 export const stillOf = (it: KinoItem, size = "w780"): string | undefined => (it.kino?.b ? picture(size, it.kino.b) : undefined);
 
-const urls = (f: KinoFilm): string[] => f.yt ? f.yt.map((k) => `yt:${k}`) : f.u ?? [];
+const urls = (f: KinoFilm): string[] => f.l ?? (f.yt ? f.yt.map((k) => `yt:${k}`) : f.u ?? []);
 export function toItem(f: KinoFilm): KinoItem {
   const all = urls(f), base = { id: MARK + f.id, name: f.n, category: f.g[0] ?? "", poster: picture("w342", f.p), plot: f.d, year: f.y, ...(f.r ? { rating: f.r } : {}), kino: f };
   return f.k === "m" && all.length === 1 ? { ...base, url: all[0] as string } : { ...base, film: f.k === "m" };
@@ -243,6 +244,9 @@ export function rowsOf(items: readonly KinoItem[], words: Record<string, string>
   const adult = all.filter((it) => !toon(it)), main = adult.filter((it) => !world(it));
   /** What is looked for this week, of what is liked; without that knowledge the order of the liked stays. */
   add("top", "top", main.filter((it) => it.kino.k === "m" && (it.kino.r ?? 0) >= 6.5).sort((a, b) => (b.kino.h ?? 0) - (a.kino.h ?? 0)), 10);
+  // Added by hand, the newest first: a programme no list of films knows would otherwise stand last.
+  const added = items.filter((it) => it.kino.w === "mine" && !it.kino.a).slice(0, MOST);
+  if (added.length > 0) rows.push({ id: "added", name: words.added ?? "added", look: "poster", items: added });
   tiles("studios", "studio", hall.studios.filter((s) => n(s.id) >= 2).sort((a, b) => n(b.id) - n(a.id)).map((s) => ({ id: s.id, name: s.name, pic: s.pic, of: "studio" as const })), 3);
   if (holidays(now)) add("holiday", "big", all.filter((it) => (it.kino.x ?? []).indexOf("k-new") >= 0 && !DARK.some((g) => has(it, g)) && WARM.some((g) => has(it, g))), 12);
   fans("now", looks("now"), 3);
