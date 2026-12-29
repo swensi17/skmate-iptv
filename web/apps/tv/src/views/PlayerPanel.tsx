@@ -32,6 +32,7 @@ import { moveIn } from "../state/moveIn";
 import { NoGuide } from "./PreviewPane";
 import { COLS_WINDOW_W, HOME_WINDOW, previewClass, type PreviewSize, previewSizeOf } from "./previewSize";
 import { DaysTag } from "./DaysTag";
+import { holdProps } from "./longPress";
 import { useFocusInside } from "./focusInside";
 import { Marquee, PlaylistCorner, Title, zoomStyle } from "./ChannelRow";
 import { markOf, mixesPlaylists } from "../state/playlistMark";
@@ -512,7 +513,7 @@ export function PlayerPanel(p: {
                     return (
                       <PanelRow zoom={fit?.zoom} showPlaylist={mixed} channel={c} index={i} number={perGroup || (catKey === "~fav" && !history) ? i + 1 : numberOf.get(c.id) ?? i + 1} now={now} playing={c.id === p.playing.id} opened={head?.id === c.id}
                         lit={lit && !colActive && guideCh === null} count={counting ? dwell.n : 0} countFrom={counting ? dwell.startedAt : 0}
-                        onFocus={() => setFocused(c)} onClick={() => choose(c)} />
+                        onFocus={() => setFocused(c)} onClick={() => choose(c)} onMenu={() => { setFocused(c); setMenuCh(c); }} />
                     );
                   }}
                 />
@@ -604,6 +605,7 @@ const PanelRow = memoRow(function PanelRow(p: {
   /** The list mixes playlists: the row names its own. */
   showPlaylist: boolean;
   onFocus: () => void; onClick: () => void;
+  onMenu: () => void;
 }) {
   const ui = useContext(UiContext);
   const plMark = ui.marks && p.showPlaylist ? markOf(ui.marks, p.channel.id) : null;
@@ -612,7 +614,8 @@ const PanelRow = memoRow(function PanelRow(p: {
   const settled = useSettled(); // under a held ▲ ▼ the words alone, the logo and the archive tag after (see runGate)
   const on = ui.program ? data.nowNext(c.id, p.now) : { now: null, next: null, progress: 0 };
   return (
-    <button class={`st-row tp-row${ui.program && (on.now || on.next) ? " has-prog" : ""}${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`pc-${c.id}`} style={zoomStyle(p.zoom)} onFocus={p.onFocus} onClick={p.onClick}>
+    <button class={`st-row tp-row${ui.program && (on.now || on.next) ? " has-prog" : ""}${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`pc-${c.id}`} style={zoomStyle(p.zoom)} onFocus={p.onFocus} onClick={p.onClick}
+      {...holdProps(p.onMenu)} onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); p.onMenu(); }}>
       {/* The number on the logo's top right corner, as on the channels screen (one look for both lists). */}
       {ui.logos ? <span class="tp-row-logo">{settled ? <ChannelLogo channel={c} /> : <span class="logo-tile wait" />}{ui.numbers && ui.onLogo !== false ? <span class="lrow-num">{p.number}</span> : null}</span> : null}
       <span class="tp-row-text">

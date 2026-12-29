@@ -135,7 +135,8 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
       <>
         <button
           class={`st-focusable ltile${on ? " has-prog" : ""}${props.previewing ? " previewing" : ""}`} data-focus={`ch-${channel.id}`}
-          onClick={() => props.onOpen(channel)}
+          {...holdProps(() => { cancel(); setLayer("menu"); })}
+          onClick={() => { if (holdSpent()) return; props.onOpen(channel); }}
           onFocus={() => { setLit(true); props.onFocus?.(channel); }}
           onBlur={() => { setLit(false); cancel(); }}
           onKeyDown={onKeyDown as unknown as (e: Event) => void}
@@ -164,7 +165,7 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
       <>
         <button
           class={`st-focusable st-row lrow${on ? " has-prog" : ""}${props.index === 0 ? " st-row-first" : ""}${props.opened ? " opened" : ""}${channel.catchupDays ? " has-days" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`ch-${channel.id}`} style={zoomStyle(props.zoom)}
-          {...(compact ? holdProps(() => { cancel(); setLayer("menu"); }) : {})}
+          {...holdProps(() => { cancel(); setLayer("menu"); })}
           onClick={() => { if (holdSpent()) return; props.onOpen(channel); }}
           onFocus={() => { setLit(true); props.onFocus?.(channel); }}
           onBlur={() => { setLit(false); cancel(); }}
@@ -203,7 +204,7 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
     <>
       <button
         class="row ch" data-focus={`ch-${channel.id}`}
-        {...(isCompact() ? holdProps(() => { cancel(); setLayer("menu"); }) : {})}
+        {...holdProps(() => { cancel(); setLayer("menu"); })}
         onClick={() => { if (holdSpent()) return; props.onOpen(channel); }}
         onFocus={() => props.onFocus?.(channel)}
         onBlur={cancel}

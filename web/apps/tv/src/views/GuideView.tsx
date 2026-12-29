@@ -21,6 +21,7 @@ import { GuideCompact } from "./GuideCompact";
 import { logosOf, pickLogo } from "./logoPick";
 import { PreviewVideo } from "./PreviewPane";
 import { Ticks } from "./Spinner";
+import { holdProps } from "./longPress";
 import "./guide.css";
 import { GUIDE_WINDOW_H, previewClass, type PreviewSize, previewSizeOf } from "./previewSize";
 
@@ -372,10 +373,11 @@ function GuideGrid(p: Props) {
   }, []);
 
   // The rows get callbacks that never change, so `memo` skips every row whose own props did not move.
-  const latest = useRef({ reminded: p.reminded, clickCell: (_i: number, _p: Programme | null, _at: number) => {} });
+  const latest = useRef({ reminded: p.reminded, clickCell: (_i: number, _p: Programme | null, _at: number) => {}, menuCell: (_i: number, _p: Programme | null) => {} });
   const stable = useMemo(() => ({
     reminded: (c: Channel, pr: Programme) => latest.current.reminded(c, pr),
     onCell: (i: number, pr: Programme | null, at: number) => latest.current.clickCell(i, pr, at),
+    onMenu: (i: number, pr: Programme | null) => latest.current.menuCell(i, pr),
   }), []);
 
   // A pointer: a cell takes the cursor (and a second click on it is OK); a channel's label watches it.
@@ -389,7 +391,17 @@ function GuideGrid(p: Props) {
     setCellMode(true);
     showCursor(t0);
   };
-  latest.current = { reminded: p.reminded, clickCell };
+  // A programme pressed long, or with the right button: the menu a held OK opens.
+  const menuCell = (i: number, prog: Programme | null) => {
+    const c = rows[i];
+    if (!c) return;
+    if (view.current && document.activeElement !== view.current) focusWithoutScroll(view.current);
+    st.current.row = i;
+    setRow(i);
+    if (prog) { stepped.current = true; setCellMode(true); setCursor(Math.max(prog.start, win.start)); }
+    setMenu({ channel: c, programme: prog ?? programmeAt(listOf(i), Date.now()) });
+  };
+  latest.current = { reminded: p.reminded, clickCell, menuCell };
 
   // --- What the top shows: the programme under the cursor on the focused row (Android: `selected`) ---
   const topChannel = rows[Math.min(row, rows.length - 1)] ?? null;
@@ -470,7 +482,8 @@ function GuideGrid(p: Props) {
               {shownRows.map((i) => {
                 const c = rows[i] as Channel, from = marks ? markOf(marks, c.id) : null;
                 return (
-                  <div class={`gd-label${gridFocused && i === row ? " sel" : ""}`} key={c.id} style={{ top: `${i * ROW_STEP}px`, width: `${labelW}px` }} onClick={() => watch(c)}>
+                  <div class={`gd-label${gridFocused && i === row ? " sel" : ""}`} key={c.id} style={{ top: `${i * ROW_STEP}px`, width: `${labelW}px` }} onClick={() => watch(c)} {...holdProps(() => menuCell(i, null))}
+                    onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); menuCell(i, null); }}>
                     {/* The number on the logo's corner, as in the channel list (Settings › channel number on the logo), or before it. */}
                     {onLogo ? null : <span class="gd-num" style={{ width: `${numW}px` }}>{numberOf.get(c.id) ?? ""}</span>}
                     <span class="gd-logo">
@@ -506,7 +519,7 @@ function GuideGrid(p: Props) {
                     key={c.id} index={i} channel={c} list={data.of(c.id)} ws={win.start} we={win.end} now={now} scrollX={scrollX} tw={TIMELINE_W}
                     reading={!data.stored(c.id)}
                     lit={sel && lit} cursor={sel && gridFocused ? (cellMode || cursor > 0 ? cursor : now) : -1} tick={tick}
-                    reminded={stable.reminded} onCell={stable.onCell}
+                    reminded={stable.reminded} onCell={stable.onCell} onMenu={stable.onMenu}
                   />
                 );
               })}
@@ -606,10 +619,11 @@ interface StripProps {
   tick: number;
   reminded: (c: Channel, p: Programme) => boolean;
   onCell: (i: number, p: Programme | null, at: number) => void;
+  onMenu: (i: number, p: Programme | null) => void;
 }
 
 /** One channel's programmes as TV-box cells (`ProgrammeStripCanvas`, TvBoxNav branch). */
-const Strip = memo(function Strip({ index, channel, list, ws, we, now, scrollX, tw: TIMELINE_W, lit, cursor, reminded, onCell, reading }: StripProps) {
+const Strip = memo(function Strip({ index, channel, list, ws, we, now, scrollX, tw: TIMELINE_W, lit, cursor, reminded, onCell, onMenu, reading }: StripProps) {
   const cells = cellsIn(list, ws, we, scrollX - OVERSCAN_X, scrollX + TIMELINE_W + OVERSCAN_X);
   const top = index * ROW_STEP;
   const focusOn = cursor >= 0 ? programmeAt(list, cursor) : null;
@@ -650,7 +664,8 @@ const Strip = memo(function Strip({ index, channel, list, ws, we, now, scrollX, 
         return (
           <div
             key={p.start} class={`gd-cell${focused ? " cur" : isNow ? " now" : ""}${past ? " past" : ""}`}
-            style={{ left: `${x}px`, width: `${w}px` }} onClick={() => onCell(index, p, p.start)}
+            style={{ left: `${x}px`, width: `${w}px` }} onClick={() => onCell(index, p, p.start)} {...holdProps(() => onMenu(index, p))}
+            onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); onMenu(index, p); }}
           >
             {textW > 44 ? (
               <div class="gd-in" style={tx > vx ? { paddingLeft: `${16 + tx - vx}px` } : undefined}>

@@ -11,13 +11,13 @@ import { lightSources, type Settings } from "./settings";
 
 type Choice = Pick<Settings, "epgAuto" | "epgShared" | "epgSources"> & Partial<Pick<Settings, "epgOff" | "epgGone">>;
 type Of = { name: string; url: string } | null;
-export interface ListedGuide { id: string; name: string; url: string; own: boolean; on: boolean }
+export interface ListedGuide { id: string; name: string; url: string; own: boolean; on: boolean; fill?: boolean }
 
 const offOf = (s: Choice): readonly string[] => s.epgOff ?? [];
 const goneOf = (s: Choice): readonly string[] => s.epgGone ?? [];
 
 function named(s: Choice, of: Of, header: readonly string[]): ListedGuide[] {
-  const auto = s.epgAuto && of ? guidesForPlaylist(of.name, of.url, header, s.epgShared).map((g) => ({ id: `auto:${g.url}`, name: g.name, url: g.url, own: false, on: true })) : [];
+  const auto = s.epgAuto && of ? guidesForPlaylist(of.name, of.url, header, s.epgShared).map((g) => ({ id: `auto:${g.url}`, name: g.name, url: g.url, own: false, on: true, ...(g.fill ? { fill: true } : {}) })) : [];
   return distinctGuides([...auto, ...s.epgSources.map((g) => ({ ...g, own: true, on: true }))], (g) => g.url);
 }
 
