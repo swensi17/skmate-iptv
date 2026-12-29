@@ -5,7 +5,7 @@ import { el, flag, show, text } from "./dom";
 import { emOf } from "./fit";
 import { keyName, makeKeys, type KeyName } from "./keys";
 import type { Ctx, Page } from "./page";
-import { makePrefs } from "./prefs";
+import { followRows, makePrefs } from "./prefs";
 import { makeScreen } from "./screen";
 import { channelMenu, favour } from "./screens/channel";
 import { categoriesPage, categoryOf, channelAt, channelsPage, homeOf, indexIn, searchPage, sizeOf } from "./screens/channels";
@@ -171,6 +171,8 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
   const style = (): void => { sheet.textContent = look(prefs.get()); };
   /** The window, less what a phone's notch and home line take, with the letters as large as the app's. */
   const fitNow = (): void => {
+    const follow = host.rows ? followRows(prefs.get(), host.rows()) : null;
+    if (follow) prefs.set(follow);
     const l = before.offsetWidth, t = before.offsetHeight, r = behind.offsetWidth, b = behind.offsetHeight;
     const w = (root.clientWidth || 1920) - l - r, h = (root.clientHeight || 1080) - t - b, scale = host.text ? host.text() : 1;
     const s = room.style, em = emOf(w, h, scale);

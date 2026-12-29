@@ -76,6 +76,12 @@ describe("the remote", () => {
     vi.advanceTimersByTime(6000);
     expect(r.all("d-bar")).toHaveLength(0);
   });
+  it("shows as many channels as the app's own settings say, until another number is chosen here (#5976)", () => {
+    let rows = 10; const f = fake(100, { rows: () => rows, text: () => 1.2 }), r = start(f.host);
+    expect(names(r).filter((x) => x)).toHaveLength(10);
+    rows = 15; f.tell("look"); expect(names(r).filter((x) => x)).toHaveLength(15); expect(JSON.parse(f.prefs()!)).toMatchObject({ lines: 15, rows: 15 });
+    rows = 0; f.tell("look"); expect(JSON.parse(f.prefs()!)).toMatchObject({ lines: 16, rows: 0 });
+  });
   it("turns pages with CH and steps round the ends", () => {
     const r = start(fake().host);
     tap("chDown"); expect(picked(r)).toBe("Channel 17");

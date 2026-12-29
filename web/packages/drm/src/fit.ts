@@ -9,6 +9,8 @@ export interface FitWants {
   text: number;
   /** Rows the viewer asked for. */
   lines: number;
+  /** As many as that whatever the text size, while they fit: the number of the app's own settings. */
+  exact?: boolean;
   window: boolean;
   side: "left" | "right";
   /** How large the window beside a list is: 0 the usual one, 1 and 2 larger (the app's own setting). */
@@ -57,7 +59,7 @@ export function fitAll(o: FitWants, foot: number): Fit {
   const inner = o.w - 2 * edge;
   const across = { x: edge, w: inner };
   const row1 = Math.max(low, Math.floor(1.58 * em));
-  const count = (room: number): number => Math.max(1, Math.min(Math.round(o.lines / text), Math.floor(room / row1)));
+  const count = (room: number): number => Math.max(1, Math.min(o.exact ? o.lines : Math.round(o.lines / text), Math.floor(room / row1)));
   if (o.wide) {
     const all = { x: edge, y: top, w: inner, h: area };
     return { em, tall, rows: 1, row: area, list: all, side: { x: edge, y: top + area, w: inner, h: 0 }, box: null, gap: px(0.2), column: null, across };

@@ -16,6 +16,10 @@ import { holdProps, holdSpent } from "./longPress";
 import "./channel.css";
 import { focusSurvivor, rowsAround } from "../state/hideFocus";
 
+/** One object for each size: a new one at every draw was a style to compare again. */
+const zooms: Record<string, { zoom: string }> = {};
+export const zoomStyle = (z: number | undefined): { zoom: string } | undefined => (z && z !== 1 ? (zooms[z] ??= { zoom: String(z) }) : undefined);
+
 const isEnter = (e: KeyboardEvent) => e.key === "Enter" || e.keyCode === 13;
 /** OK held this long opens the channel's menu instead of the channel. */
 
@@ -57,6 +61,8 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
   previewing?: boolean;
   /** The channel whose programme the column shows (three columns, list squeezed to logos). */
   opened?: boolean;
+  /** The whole row drawn at this size (rowFit.ts rowZoom); 1 or none: as it is. */
+  zoom?: number | undefined;
   /** Watched before (2.6.0): the history mark at the row's end. */
   watched?: boolean;
 }) {
@@ -157,7 +163,7 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
     return (
       <>
         <button
-          class={`st-focusable st-row lrow${on ? " has-prog" : ""}${props.index === 0 ? " st-row-first" : ""}${props.opened ? " opened" : ""}${channel.catchupDays ? " has-days" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`ch-${channel.id}`}
+          class={`st-focusable st-row lrow${on ? " has-prog" : ""}${props.index === 0 ? " st-row-first" : ""}${props.opened ? " opened" : ""}${channel.catchupDays ? " has-days" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`ch-${channel.id}`} style={zoomStyle(props.zoom)}
           {...(compact ? holdProps(() => { cancel(); setLayer("menu"); }) : {})}
           onClick={() => { if (holdSpent()) return; props.onOpen(channel); }}
           onFocus={() => { setLit(true); props.onFocus?.(channel); }}
