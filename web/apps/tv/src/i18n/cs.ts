@@ -1545,6 +1545,7 @@ export const cs: Record<keyof typeof en, string> = {
   backInList: "Zpět v seznamu kanálů",
   backToLive: "Vrátit se k vysílání",
   backLeaves: "Ukončit aplikaci",
+  noBuffer: "Bez vyrovnávací paměti",
   plReasonMixed: "Prohlížeč tento kanál blokuje: jeho adresa není zabezpečená (http). V aplikaci SkMate IPTV funguje",
   surroundTitle: "Zvuk 5.1 do zesilovače",
   surroundDesc: "Vybírá se v nastavení zvuku televizoru",

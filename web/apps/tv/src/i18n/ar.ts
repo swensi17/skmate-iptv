@@ -1545,6 +1545,7 @@ export const ar: Record<keyof typeof en, string> = {
   backInList: "زر الرجوع في قائمة القنوات",
   backToLive: "العودة إلى البث",
   backLeaves: "الخروج من التطبيق",
+  noBuffer: "بدون تخزين مؤقت",
   plReasonMixed: "المتصفح يحظر هذه القناة لأن عنوانها غير آمن (http). تعمل في تطبيق SkMate IPTV",
   surroundTitle: "صوت 5.1 إلى مكبر الصوت",
   surroundDesc: "يُختار من إعدادات الصوت في التلفزيون",

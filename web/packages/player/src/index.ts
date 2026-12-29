@@ -20,6 +20,7 @@ import { HlsJsEngine } from "./engines/hls";
 import { MpegTsEngine } from "./engines/mpegts";
 import { NativeEngine } from "./engines/native";
 import { AvPlayEngine } from "./engines/avplay";
+import { AV_LEAST_S, leastBuffer } from "./least";
 import type { PlayerEngine } from "./engine";
 
 /** Which decoder opens a channel: the TV's own, hls.js, mpegts.js, or in turn (auto). */
@@ -62,8 +63,9 @@ function enginesFor(options: EngineOptions): PlayerEngine[] {
   if (options.liveBehindSeconds) return [hls];
   // A capped picture is only possible on hls.js: it goes first, the TV's own decoder takes what hls.js cannot open.
   if (options.maxHeight && (options.preference ?? "auto") === "auto") return [hls, native, new MpegTsEngine()];
-  const mpegts = new MpegTsEngine();
-  const samsung = new AvPlayEngine(options.avStartSeconds);
+  const least = leastBuffer(options.bufferSeconds);
+  const mpegts = new MpegTsEngine(least);
+  const samsung = new AvPlayEngine(options.avStartSeconds ?? (least ? AV_LEAST_S : undefined));
   const auto = options.hlsFirst ? [hls, native, mpegts] : [native, hls, mpegts];
   // A chosen player goes first and the others follow: each takes only its own kind of address (MPEG-TS a raw `.ts`
   // stream, hls.js an `.m3u8`), so a choice of one alone left most channels black ("MPEG-TS does not work at all",

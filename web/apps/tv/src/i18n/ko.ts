@@ -1545,6 +1545,7 @@ export const ko: Record<keyof typeof en, string> = {
   backInList: "채널 목록에서 뒤로",
   backToLive: "방송으로 돌아가기",
   backLeaves: "앱 종료",
+  noBuffer: "버퍼 없음",
   plReasonMixed: "브라우저가 이 채널을 차단합니다. 주소가 안전하지 않습니다 (http). SkMate IPTV 앱에서는 재생됩니다",
   surroundTitle: "앰프로 5.1 사운드",
   surroundDesc: "TV의 사운드 설정에서 선택합니다",

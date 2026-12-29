@@ -1535,6 +1535,7 @@ export const tg: Record<keyof typeof en, string> = {
   backInList: "Бозгашт дар рӯйхати каналҳо",
   backToLive: "Бозгашт ба эфир",
   backLeaves: "Баромадан аз барнома",
+  noBuffer: "Бе буфер",
   plReasonMixed: "Канал танҳо бо http кор мекунад. Инро кушоед: http://skmate.uz",
   surroundTitle: "Садои 5.1 ба пурқувваткунанда",
   surroundDesc: "Дар танзими садои телевизор интихоб мешавад",

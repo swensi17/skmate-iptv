@@ -1,3 +1,4 @@
+import { NO_BUFFER_S } from "@skmate/player/src/least";
 import { applyMotion, readMsx, setChNavConfig, setStageZoom, type MotionSetting } from "@skmate/ui";
 import { OLD_TV } from "../platform/oldTv";
 import { contrast, inkOn, legible } from "./contrast";
@@ -232,7 +233,7 @@ export interface Settings {
   afrPause: number;
   afrResolution: boolean;
   /** Live buffer and delay; drives buffer. */
-  liveLatency: "low" | "balanced" | "stable" | "custom";
+  liveLatency: "none" | "low" | "balanced" | "stable" | "custom";
   liveCustomSec: number;
   /** Per playlist id: the live delay of that playlist (App liveSettingsFor). */
   latencyPerPlaylist: Record<string, string>;
@@ -342,7 +343,7 @@ export function clampZoom(n: number): number {
 
 /** The live delay presets as seconds the web player buffers (Android LiveLatency: low, balanced, stable, custom). */
 export function bufferFor(latency: Settings["liveLatency"], customSec: number): number {
-  return latency === "low" ? 10 : latency === "stable" ? 60 : latency === "custom" ? Math.max(1, Math.min(60, customSec)) : 30;
+  return latency === "none" ? NO_BUFFER_S : latency === "low" ? 10 : latency === "stable" ? 60 : latency === "custom" ? Math.max(1, Math.min(60, customSec)) : 30;
 }
 
 /** The accent presets' primary colour per theme (PAL:95-124); INK is the theme's own and is not overridden. */

@@ -1545,6 +1545,7 @@ export const nl: Record<keyof typeof en, string> = {
   backInList: "Terug in de zenderlijst",
   backToLive: "Terug naar de uitzending",
   backLeaves: "App verlaten",
+  noBuffer: "Zonder buffer",
   plReasonMixed: "De browser blokkeert deze zender: het adres is niet beveiligd (http). In de app SkMate IPTV werkt hij",
   surroundTitle: "5.1-geluid naar de receiver",
   surroundDesc: "Kies dit in de geluidsinstellingen van de tv",

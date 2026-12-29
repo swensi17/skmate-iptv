@@ -1535,6 +1535,7 @@ export const ky: Record<keyof typeof en, string> = {
   backInList: "Каналдар тизмесинде Артка",
   backToLive: "Эфирге кайтуу",
   backLeaves: "Колдонмодон чыгуу",
+  noBuffer: "Буферсиз",
   plReasonMixed: "Канал http аркылуу гана иштейт. http://skmate.uz ачыңыз",
   surroundTitle: "5.1 үн күчөткүчкө",
   surroundDesc: "Телевизордун үн жөндөөлөрүнөн тандалат",

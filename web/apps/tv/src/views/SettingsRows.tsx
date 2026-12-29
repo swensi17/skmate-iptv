@@ -110,7 +110,7 @@ const OFFSETS: number[] = Array.from({ length: (840 + 720) / 15 + 1 }, (_, i) =>
 
 const leadLabel = (n: number) => (n === 0 ? t("sa_settings_reminder_at_start") : tf("sa_content_remind_before", tf("sa_player_duration_minutes", n)));
 const latencyLabel = (l: string, custom: number) =>
-  l === "low" ? t("sa_settings_live_latency_low") : l === "stable" ? t("sa_settings_live_latency_stable") : l === "custom" ? secs(custom) : t("sa_settings_live_latency_balanced");
+  l === "none" ? t("noBuffer") : l === "low" ? t("sa_settings_live_latency_low") : l === "stable" ? t("sa_settings_live_latency_stable") : l === "custom" ? secs(custom) : t("sa_settings_live_latency_balanced");
 const vodBufferLabel = (n: number) => (n === 0 ? t("sa_settings_vod_network_auto") : n % 60 === 0 ? tf("sa_player_duration_minutes", n / 60) : secs(n));
 const timeoutLabel = (n: number) => (n === 0 ? t("sa_common_never") : secs(n));
 
@@ -449,7 +449,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   const setLatency = (v: Settings["liveLatency"], custom = s.liveCustomSec) => set({ liveLatency: v, liveCustomSec: custom, buffer: bufferFor(v, custom) });
   const latencyOptions = (follow: boolean): Array<Choice<string | undefined>> => [
     ...(follow ? [{ value: undefined, label: t("sa_settings_live_preroll_follow") }] : []),
-    { value: "low", label: t("sa_settings_live_latency_low") }, { value: "balanced", label: t("sa_settings_live_latency_balanced"), recommended: true },
+    { value: "none", label: t("noBuffer") }, { value: "low", label: t("sa_settings_live_latency_low") }, { value: "balanced", label: t("sa_settings_live_latency_balanced"), recommended: true },
     { value: "stable", label: t("sa_settings_live_latency_stable") }, { value: "custom", label: t("sa_settings_live_latency_custom") },
   ];
   const lowWarning = (yes: () => void, no?: () => void) => c.ask({
@@ -611,7 +611,7 @@ function LatencyEditor(p: {
   return (
     <ChoiceList value={p.s.liveLatency as string | undefined} options={p.options} onClose={p.close}
       onPick={(v) => {
-        if (v === "low") { p.close(); p.lowWarning(() => p.setLatency("low")); return; }
+        if (v === "low" || v === "none") { p.close(); p.lowWarning(() => p.setLatency(v)); return; }
         if (v === "custom") { setCustom(p.s.liveCustomSec || 8); return; }
         p.setLatency(v as Settings["liveLatency"]); p.close();
       }} />

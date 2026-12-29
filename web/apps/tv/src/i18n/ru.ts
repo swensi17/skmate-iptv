@@ -1543,6 +1543,7 @@ export const ru = {
   backInList: "Назад в списке каналов",
   backToLive: "Вернуться в эфир",
   backLeaves: "Выйти из приложения",
+  noBuffer: "Без буфера",
   plReasonMixed: "Канал работает только по http. Откройте http://skmate.uz",
   surroundTitle: "Звук 5.1 на усилитель",
   surroundDesc: "Выбирается в настройках звука телевизора",

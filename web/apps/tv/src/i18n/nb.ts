@@ -1545,6 +1545,7 @@ export const nb: Record<keyof typeof en, string> = {
   backInList: "Tilbake i kanallisten",
   backToLive: "Tilbake til sendingen",
   backLeaves: "Avslutt appen",
+  noBuffer: "Uten buffer",
   plReasonMixed: "Nettleseren blokkerer kanalen: adressen er ikke sikker (http). Den virker i appen SkMate IPTV",
   surroundTitle: "5.1-lyd til forsterkeren",
   surroundDesc: "Velges i lydinnstillingene på TV-en",

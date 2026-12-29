@@ -1545,6 +1545,7 @@ export const hi: Record<keyof typeof en, string> = {
   backInList: "चैनल सूची में वापस",
   backToLive: "प्रसारण पर लौटें",
   backLeaves: "ऐप से बाहर निकलें",
+  noBuffer: "बिना बफ़र",
   plReasonMixed: "ब्राउज़र इस चैनल को रोकता है: इसका पता सुरक्षित नहीं है (http)। SkMate IPTV ऐप में यह चलेगा",
   surroundTitle: "एम्पलीफ़ायर पर 5.1 ध्वनि",
   surroundDesc: "टीवी की ध्वनि सेटिंग में चुना जाता है",

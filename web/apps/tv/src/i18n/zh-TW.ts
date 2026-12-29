@@ -1545,6 +1545,7 @@ export const zhTW: Record<keyof typeof en, string> = {
   backInList: "頻道列表中的返回鍵",
   backToLive: "回到直播",
   backLeaves: "退出應用程式",
+  noBuffer: "無緩衝",
   plReasonMixed: "瀏覽器封鎖了此頻道：其位址不安全 (http)。在 SkMate IPTV 應用程式中可以播放",
   surroundTitle: "5.1 聲音輸出到擴大機",
   surroundDesc: "在電視的聲音設定中選擇",

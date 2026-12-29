@@ -1545,6 +1545,7 @@ export const en: Record<keyof typeof ru, string> = {
   backInList: "Back in the channel list",
   backToLive: "Return to the broadcast",
   backLeaves: "Leave the app",
+  noBuffer: "No buffer",
   plReasonMixed: "This channel works over http only. Open http://skmate.uz",
   surroundTitle: "5.1 sound to a receiver",
   surroundDesc: "Set in the TV's own sound settings",
