@@ -232,6 +232,12 @@ jobs:
         run: |
           sudo apt-get install -yq libjack-jackd2-0 libpipewire-0.3-0t64 libasound2t64
           bash start.sh stol "$(realpath sdacha/SkMate-IPTV-linux-*.AppImage)"
+      - name: Почему не загрузился mpv
+        if: matrix.file == 'AppImage' && failure()
+        run: |
+          grep -rhaiE 'mpv' ~/.local/share/uz.skmate.desktop vyhod 2>/dev/null | cut -c1-300 | tail -30 || true
+          rm -rf x; mkdir x; cd x; "$(realpath ../sdacha/SkMate-IPTV-linux-*.AppImage)" --appimage-extract > /dev/null; chmod -R a+rX squashfs-root
+          docker run --rm -v "$PWD/squashfs-root:/a:ro" chisto bash -c 'export LD_LIBRARY_PATH=/a/usr/lib:/a/usr/lib/x86_64-linux-gnu; for d in /a/usr/lib/zapas/*; do LD_LIBRARY_PATH+=:$d; done; ls -l /a/usr/lib/libmpv*; ldd -r /a/usr/lib/libmpv.so.2 2>&1 | grep -E "not found|undefined" | head -40'
       - name: deb
         if: matrix.file == 'deb'
         run: |
