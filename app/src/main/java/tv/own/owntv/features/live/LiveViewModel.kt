@@ -1298,7 +1298,7 @@ class LiveViewModel(
 
     /** The global guide shift, shown as the per-channel dialog's "follow global" default. */
     fun globalEpgShift(channel: ChannelEntity): Int =
-        tv.own.owntv.core.epg.EpgShift.defaultFor(channel, epgOffset.value)
+        tv.own.owntv.core.epg.EpgShift.defaultFor(custom.value, channel, epgOffset.value)
 
     /** The playlist's name, for the channel menu's "category · playlist" line. */
     fun sourceNameOf(sourceId: Long): String? = sourceById[sourceId]?.name

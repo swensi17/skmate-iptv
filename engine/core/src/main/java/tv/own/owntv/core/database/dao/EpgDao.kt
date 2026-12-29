@@ -234,9 +234,15 @@ interface EpgDao {
     @Query("SELECT sourceId, epgChannelId, displayName, normName, normId FROM epg_channels LIMIT :limit")
     suspend fun guideChannelNames(limit: Int): List<EpgChannelName>
 
-    /** Every guide id that actually has programmes stored — including ids no `<channel>` entry names. */
-    @Query("SELECT DISTINCT epgChannelId FROM epg_programmes LIMIT :limit")
-    suspend fun guideProgrammeChannelIds(limit: Int): List<String>
+    /**
+     * Every guide id with a programme on or after [from], including ids no `<channel>` entry names. What is over does
+     * not count: an entry with yesterday only is as empty on screen as one with nothing.
+     */
+    @Query(
+        "SELECT DISTINCT epgChannelId FROM epg_programmes " +
+            "WHERE startMs > :from - 86400000 AND stopMs > :from LIMIT :limit",
+    )
+    suspend fun guideProgrammeChannelIds(from: Long, limit: Int): List<String>
 
     /** Those of [ids] (at most 400 at a time) that some guide still has, by a `<channel>` entry or by programmes. */
     @Query(

@@ -394,8 +394,8 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt">
-        <error line="409" column="11" source="standard:property-naming" />
-        <error line="673" column="1" source="standard:kdoc" />
+        <error line="410" column="11" source="standard:property-naming" />
+        <error line="674" column="1" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
@@ -445,11 +445,11 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="2530" column="35" source="standard:wrapping" />
-        <error line="3077" column="19" source="standard:property-naming" />
-        <error line="3089" column="1" source="standard:kdoc" />
-        <error line="3095" column="19" source="standard:property-naming" />
-        <error line="3096" column="19" source="standard:property-naming" />
+        <error line="2532" column="35" source="standard:wrapping" />
+        <error line="3079" column="19" source="standard:property-naming" />
+        <error line="3091" column="1" source="standard:kdoc" />
+        <error line="3097" column="19" source="standard:property-naming" />
+        <error line="3098" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />

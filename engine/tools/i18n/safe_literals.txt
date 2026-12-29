@@ -923,6 +923,7 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	cust_${profileId}_${type.name}
 2	json	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	epgMatch
 2	preference-key	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	epgShift
+2	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	epgZone
 1	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	gone_
 2	json	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	hiddenCats
 2	json	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	hiddenItems
@@ -1547,7 +1548,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT COUNT(*) FROM epg_programmes WHERE sourceId = :sourceId
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT COUNT(*) FROM epg_programmes WHERE sourceId IN (:sourceIds)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT COUNT(DISTINCT epgChannelId) FROM epg_programmes WHERE sourceId IN (:sourceIds)
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT DISTINCT epgChannelId FROM epg_programmes LIMIT :limit
+1	technical	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT DISTINCT epgChannelId FROM epg_programmes
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT DISTINCT sourceId FROM epg_channels WHERE epgChannelId IN (:epgChannelIds) AND iconUrl IS NOT NULL AND iconUrl != ''
 1	regex	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT EXISTS(SELECT 1 FROM epg_programmes WHERE sourceId = :sourceId)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT MAX(id) FROM epg_programmes
@@ -1564,6 +1565,7 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	UNION SELECT epgChannelId FROM epg_programmes WHERE epgChannelId IN (:ids)
 1	regex	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	UPDATE epg_programmes SET description = NULL WHERE description IS NOT NULL AND (stopMs <= :from OR startMs >= :to)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	WHERE o.sourceId = :higher AND o.epgChannelId = epg_programmes.epgChannelId
+1	technical	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	WHERE startMs > :from - 86400000 AND stopMs > :from LIMIT :limit
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	WHERE startMs >= :from AND startMs < :to AND +stopMs > :minStop LIMIT :limit
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/FavoriteDao.kt	(:type = 'LIVE' AND itemId NOT IN (SELECT id FROM channels)) OR
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/FavoriteDao.kt	(:type = 'MOVIE' AND itemId NOT IN (SELECT id FROM movies)) OR
@@ -2447,18 +2449,18 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/epg/EpgSourceStore.kt	next_id
 1	technical	core/src/main/java/tv/own/owntv/core/epg/EpgSourceStore.kt	owntv_epg_sources
 1	preference-key	core/src/main/java/tv/own/owntv/core/epg/EpgSourceStore.kt	sources
-3	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$pid
+4	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$pid
 2	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$pid $it ${byKey[it]}
 1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$pid $it ${matches[it]}
 1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$pid $key $id
-1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$scanned|${(cust.epgMatches + matches).size}
+1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$scanned|$links
 1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$scanned|${cust.epgMatches.size}
 1	log	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	${gone.size} links to a removed guide dropped
 1	log	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	${outdated.size} links by name dropped: the channel's own guide id has programmes now
 1	log	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	${over.size} old guide links over the playlist's own id removed
 1	log	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	GuideAutoLink
 1	log	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	auto-link failed
-1	log	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	linked ${matches.size} channels by name, $relinked moved off empty guide entries (review left: ${outcome.review.size})
+1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	linked ${matches.size} channels by name, $moved off empty guide entries (review left: ${outcome.review.size})
 1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	|
 3	empty	core/src/main/java/tv/own/owntv/core/epg/GuideCandidates.kt	\0
 1	log	core/src/main/java/tv/own/owntv/core/epg/GuideCandidates.kt	Guide candidate limit $limit reached (named=${named.size} withProgrammes=${withProgrammes.size}) — list truncated
@@ -2475,6 +2477,7 @@
 1	url	core/src/main/java/tv/own/owntv/core/epg/GuideDefaults.kt	/
 1	url	core/src/main/java/tv/own/owntv/core/epg/GuideDefaults.kt	://
 1	file-path	core/src/main/java/tv/own/owntv/core/epg/GuideDefaults.kt	epg/guides.json
+1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideDefaults.kt	fill
 1	json	core/src/main/java/tv/own/owntv/core/epg/GuideDefaults.kt	guides
 1	json	core/src/main/java/tv/own/owntv/core/epg/GuideDefaults.kt	hosts
 1	protocol	core/src/main/java/tv/own/owntv/core/epg/GuideDefaults.kt	http
@@ -2484,6 +2487,7 @@
 1	json	core/src/main/java/tv/own/owntv/core/epg/GuideDefaults.kt	shared
 1	json	core/src/main/java/tv/own/owntv/core/epg/GuideDefaults.kt	url
 1	protocol	core/src/main/java/tv/own/owntv/core/epg/GuideDefaults.kt	www.
+2	technical	core/src/main/java/tv/own/owntv/core/epg/GuideGaps.kt	\0
 3	empty	core/src/main/java/tv/own/owntv/core/epg/GuidePick.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/epg/GuidePick.kt	#
 1	technical	core/src/main/java/tv/own/owntv/core/epg/GuidePick.kt	abvgdeziyklmnoprstufhyeiiegu
@@ -2525,6 +2529,11 @@
 2	technical	core/src/main/java/tv/own/owntv/core/epg/PlaylistGuides.kt	UTF-8
 1	technical	core/src/main/java/tv/own/owntv/core/epg/PlaylistGuides.kt	sourceId=${gone.id} deleted with ${free.size} guides
 1	technical	core/src/main/java/tv/own/owntv/core/epg/PlaylistGuides.kt	source_removed
+1	technical	core/src/main/java/tv/own/owntv/core/epg/SpareGuide.kt	SpareGuide
+1	technical	core/src/main/java/tv/own/owntv/core/epg/SpareGuide.kt	many channels have no programme: asking for '${guide.name}'
+1	technical	core/src/main/java/tv/own/owntv/core/epg/SpareGuide.kt	spare_guide
+1	technical	core/src/main/java/tv/own/owntv/core/epg/ZoneCopies.kt	$guideId|$minutes
+1	technical	core/src/main/java/tv/own/owntv/core/epg/ZoneCopies.kt	^(.*\\S)\\s+\\(?\\+\\s*(\\d{1,2})\\)?(?=\\s|$)
 1	protocol	core/src/main/java/tv/own/owntv/core/home/HomeFeed.kt	${snapshot.mediaType.name}:${snapshot.tmdbId}
 1	protocol	core/src/main/java/tv/own/owntv/core/home/HomeFeed.kt	1080p FHD
 1	protocol	core/src/main/java/tv/own/owntv/core/home/HomeFeed.kt	4K

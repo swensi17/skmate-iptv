@@ -4,7 +4,13 @@ import org.json.JSONObject
 import java.net.URI
 
 /** One guide SkMate attaches on its own (see `assets/epg/guides.json`). */
-data class DefaultGuide(val name: String, val url: String, val logos: Boolean = false)
+data class DefaultGuide(
+    val name: String,
+    val url: String,
+    val logos: Boolean = false,
+    /** Downloaded only when the guides above it leave many channels empty ([SpareGuide]). */
+    val spare: Boolean = false,
+)
 
 /**
  * The guides a playlist gets without the user typing a single address: its own (`url-tvg`), else its
@@ -15,6 +21,9 @@ class GuideDefaults(private val providers: List<Provider>, private val shared: L
 
     /** The [GuideKey]s of the guides every playlist gets: their logos give way to a guide the user added. */
     val sharedKeys: Set<String> get() = shared.mapTo(HashSet()) { GuideKey.of(it.url) }
+
+    /** The [GuideKey]s of the guides downloaded only when the others are not enough. */
+    val spareKeys: Set<String> get() = shared.filter { it.spare }.mapTo(HashSet()) { GuideKey.of(it.url) }
 
     data class Provider(val name: String, val hosts: List<String>, val guides: List<String>)
 
@@ -75,7 +84,7 @@ class GuideDefaults(private val providers: List<Provider>, private val shared: L
             val shared = root.optJSONArray("shared")?.let { arr ->
                 (0 until arr.length()).map { i ->
                     val o = arr.getJSONObject(i)
-                    DefaultGuide(o.getString("name"), o.getString("url"), o.optBoolean("logos", false))
+                    DefaultGuide(o.getString("name"), o.getString("url"), o.optBoolean("logos", false), o.optBoolean("fill", false))
                 }
             }.orEmpty()
             return GuideDefaults(providers, shared)

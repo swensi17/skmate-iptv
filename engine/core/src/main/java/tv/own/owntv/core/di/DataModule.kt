@@ -92,8 +92,13 @@ val dataModule = module {
     single { ConnectivityObserver(androidContext()) }
     single { CustomizationStore(androidContext()) }
     single { tv.own.owntv.core.epg.LogoFiles(androidContext(), get()) }
-    // settings, sourceDao, customize, channelDao, epgDao, epgRepository, profileDao
-    single { tv.own.owntv.core.epg.GuideAutoLink(get(), get(), get(), get(), get(), get(), get(), get()) }
+    single {
+        tv.own.owntv.core.epg.SpareGuide(androidContext(), get(), get()) {
+            tv.own.owntv.core.epg.GuideDefaults.read(androidContext().assets)
+        }
+    }
+    // settings, sourceDao, customize, channelDao, epgDao, epgRepository, profileDao, epgSources, spare, categoryDao
+    single { tv.own.owntv.core.epg.GuideAutoLink(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { tv.own.owntv.core.epg.EpgSourceStore(androidContext()) }
     // The screen layout an AI assistant set through MCP (empty = the standard look).
     single { tv.own.owntv.core.uispec.UiSpecStore(androidContext()) }

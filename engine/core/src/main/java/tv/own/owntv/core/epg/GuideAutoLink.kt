@@ -1,15 +1,20 @@
 package tv.own.owntv.core.epg
 
 import android.util.Log
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import tv.own.owntv.core.customize.CustomizeKeys
 import tv.own.owntv.core.customize.CustomizationStore
+import tv.own.owntv.core.customize.SectionCustomizations
+import tv.own.owntv.core.database.dao.CategoryDao
 import tv.own.owntv.core.database.dao.ChannelDao
 import tv.own.owntv.core.database.dao.EpgDao
 import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.dao.SourceDao
-import tv.own.owntv.core.database.entity.matchName
+import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.repository.EpgRepository
 import tv.own.owntv.core.settings.SettingsRepository
@@ -33,6 +38,8 @@ class GuideAutoLink(
     private val epgRepository: EpgRepository,
     private val profileDao: ProfileDao,
     private val epgSources: EpgSourceStore,
+    private val spare: SpareGuide,
+    private val categoryDao: CategoryDao,
 ) {
     private fun guideCandidates() = GuideCandidates(epgDao) { epgSources.priority() }
 
@@ -55,7 +62,8 @@ class GuideAutoLink(
         // Not until every guide has been downloaded once (or has failed). A channel whose own id lives in a
         // guide still on its way looked unmatched, was linked by name to another guide, and that link then
         // overrode the playlist's id for good: the programme shown was not what the channel played.
-        if (epgSources.getAll().any { it.lastSyncAt == null && it.lastError == null }) return 0
+        // The spare guide does not count: it may never be downloaded at all.
+        if (epgSources.getAll().any { it.lastSyncAt == null && it.lastError == null && !spare.isSpare(it) }) return 0
         clearOldLinks(pid, playlistIds)
         dropGone(pid)
         val cust = customize.observe(pid, MediaType.LIVE).first()
@@ -67,56 +75,130 @@ class GuideAutoLink(
             channelDao.countAll(playlistIds).first(),
             guideCandidates().all().size,
         ).joinToString("|")
-        if (!force && settings.guideAutoLinkKey() == "$scanned|${cust.epgMatches.size}") return 0
+        if (!force && settings.guideAutoLinkKey() == "$scanned|${cust.epgMatches.size}") {
+            askSpare(pid, playlistIds)
+            return 0
+        }
         val outcome = EpgAutoMatcher(channelDao, guideCandidates())
             .run(cust, playlistIds, applyWithoutProgrammes = true)
         val matches = outcome.applied.mapNotNull { (key, epgId) ->
             epgId.trim().lowercase().takeIf { it.isNotEmpty() }?.let { key to it }
         }.toMap()
         if (matches.isNotEmpty()) customize.update(pid, MediaType.LIVE) { it.copy(epgMatches = it.epgMatches + matches) }
+        if (matches.isNotEmpty()) {
+            remember(pid, matches)
+            // The download kept only programmes of channels linked at that moment; fill the new links from
+            // the guide file it left in the cache (no network).
+            epgRepository.storeProgrammesForIdsFromCache(matches.values.toSet())
+        }
+        val moved = relinkEmpty(pid, playlistIds) + linkZoneCopies(pid, playlistIds)
         // Counted with the links just made: without them the next launch saw a change and scanned it all again.
-        settings.setGuideAutoLinkKey("$scanned|${(cust.epgMatches + matches).size}")
-        if (matches.isEmpty()) return 0
-        remember(pid, matches)
-        // The download kept only programmes of channels linked at that moment; fill the new links from
-        // the guide file it left in the cache (no network).
-        epgRepository.storeProgrammesForIdsFromCache(matches.values.toSet())
-        val relinked = relinkEmpty(pid, playlistIds, matches)
-        Log.i(TAG, "linked ${matches.size} channels by name, $relinked moved off empty guide entries (review left: ${outcome.review.size})")
-        matches.size
+        val links = customize.observe(pid, MediaType.LIVE).first().epgMatches.size
+        settings.setGuideAutoLinkKey("$scanned|$links")
+        Log.i(TAG, "linked ${matches.size} channels by name, $moved off empty guide entries (review left: ${outcome.review.size})")
+        askSpare(pid, playlistIds)
+        matches.size + moved
     }.getOrElse {
         Log.w(TAG, "auto-link failed", it)
         0
     }
 
     /**
-     * A guide can list a channel it gives no schedule ("НТВ (+2)" beside a full "НТВ"). Which entries are
-     * empty is only known once the programmes are in, so a channel linked to one is linked again, to the
-     * best entry that has programmes, and that entry's programmes are filled the same way.
+     * A guide can list a channel it gives no schedule ("Евроспорт" with a `<channel>` and not one `<programme>`), and
+     * the playlist's own id or the link made here may point at exactly that entry. Such a channel is linked to the
+     * entry of the same name in the next guide that has programmes for it. When its own id gets a schedule again,
+     * [dropOutdated] gives it back. A link the user picked is never touched.
      */
-    private suspend fun relinkEmpty(pid: Long, playlistIds: List<Long>, linked: Map<String, String>): Int {
-        val candidates = guideCandidates().all()
-        val withProgrammes = candidates.filter { it.hasProgrammes }
-        val full = withProgrammes.mapTo(HashSet()) { it.epgChannelId.trim().lowercase() }
-        val emptyKeys = linked.filterValues { it !in full }.keys
-        if (emptyKeys.isEmpty() || withProgrammes.isEmpty()) return 0
-        val prepared = EpgMatcher.prepare(withProgrammes.map { EpgMatcher.Candidate(it.epgChannelId, it.displayName) })
-        val exact = GuideCandidates.exactIndex(withProgrammes)
-        val moved = channelDao.allForSources(playlistIds, MAX_RELINK_SCAN)
-            .filter { tv.own.owntv.core.customize.CustomizeKeys.channel(it) in emptyKeys }
-            .mapNotNull { ch ->
-                val id = exact[GuideCandidates.exactKey(ch.matchName)]?.epgChannelId
-                    ?: EpgMatcher.bestEpgMatchPrepared(ch.matchName, prepared)
-                        ?.takeIf { it.score >= EpgMatcher.AUTO_THRESHOLD }?.epgChannelId
-                    ?: return@mapNotNull null
-                tv.own.owntv.core.customize.CustomizeKeys.channel(ch) to id.trim().lowercase()
-            }.toMap()
+    private suspend fun relinkEmpty(pid: Long, playlistIds: List<Long>): Int {
+        val state = state(pid, playlistIds)
+        val dry = state.channels.filter { ch ->
+            val id = state.guideId(ch)
+            id != null && id !in state.full && state.mayRelink(ch)
+        }
+        // A download asks for these ids: with no programme by now they have none in any guide.
+        val asked = state.channels.mapNotNullTo(HashSet()) { state.guideId(it) }
+        state.channels.mapNotNullTo(asked) { it.epgChannelId?.trim()?.lowercase() }
+        val pool = state.candidates.filter { it.hasProgrammes || it.epgChannelId.trim().lowercase() !in asked }
+        val standIns = withContext(Dispatchers.Default) { GuideGaps.standIns(dry, pool) }
+        if (standIns.isEmpty()) return 0
+        epgRepository.storeProgrammesForIdsFromCache(standIns.values.flatten().toSet())
+        val full = fullIds(guideCandidates().all())
+        val moved = standIns.mapNotNull { (ch, ids) ->
+            ids.firstOrNull { it in full }?.let { CustomizeKeys.channel(ch) to it }
+        }.toMap()
         if (moved.isEmpty()) return 0
         customize.update(pid, MediaType.LIVE) { it.copy(epgMatches = it.epgMatches + moved) }
         remember(pid, moved)
-        epgRepository.storeProgrammesForIdsFromCache(moved.values.toSet())
         return moved.size
     }
+
+    /** Copies of a network for other time zones that no guide has a programme for take the network's ([ZoneCopies]). */
+    private suspend fun linkZoneCopies(pid: Long, playlistIds: List<Long>): Int {
+        val state = state(pid, playlistIds)
+        val groups = categoryDao.observe(playlistIds, MediaType.LIVE).first().associate { it.id to it.name }
+        val zones = state.candidates.associate {
+            it.epgChannelId.trim().lowercase() to EpgMatcher.tzShift(it.displayName ?: it.epgChannelId)
+        }
+        val links = withContext(Dispatchers.Default) {
+            ZoneCopies.links(state.channels.filter(state::mayRelink), { groups[it.categoryId] }) { ch, copy ->
+                state.guideId(ch)?.takeIf { id ->
+                    // Linked here by name to the network itself: right programme, wrong hours.
+                    id in state.full && (copy == null || zones[id] == copy.hours || !state.linkedHere(ch))
+                }
+            }
+        }
+        val fresh = links.mapKeys { CustomizeKeys.channel(it.key) }
+            .filter { (key, link) -> state.cust.zoneShifts[key] != link.written() || state.cust.epgMatches[key] != link.guideId }
+        if (fresh.isEmpty()) return 0
+        val matches = fresh.mapValues { it.value.guideId }
+        customize.update(pid, MediaType.LIVE) {
+            it.copy(epgMatches = it.epgMatches + matches, zoneShifts = it.zoneShifts + fresh.mapValues { e -> e.value.written() })
+        }
+        remember(pid, matches)
+        return fresh.size
+    }
+
+    /** The guides are in: are there still so many empty channels that the spare one is worth its download? */
+    private suspend fun askSpare(pid: Long, playlistIds: List<Long>) {
+        val state = state(pid, playlistIds)
+        spare.request(GuideGaps.worthSpare(state.channels) { ch -> state.guideId(ch)?.let { it in state.full } != true })
+    }
+
+    /** What the links are decided from, read once per step. [full] are the guide ids with a programme now or later. */
+    private class State(
+        val cust: SectionCustomizations,
+        val channels: List<ChannelEntity>,
+        val candidates: List<GuideCandidate>,
+        val full: Set<String>,
+        private val mine: Map<String, String>,
+    ) {
+        fun guideId(ch: ChannelEntity): String? =
+            (cust.epgMatchResolver.epgIdFor(ch) ?: ch.epgChannelId)?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
+
+        /** The guide comes from a link made by this class, or from another channel's link by name. */
+        fun linkedHere(ch: ChannelEntity): Boolean {
+            val link = cust.epgMatches[CustomizeKeys.channel(ch)]
+            return if (link == null) cust.epgMatchResolver.epgIdFor(ch) != null else mine[CustomizeKeys.channel(ch)] == link
+        }
+
+        /** Not a channel whose guide the user picked. */
+        fun mayRelink(ch: ChannelEntity): Boolean = cust.epgMatches[CustomizeKeys.channel(ch)] == null || linkedHere(ch)
+    }
+
+    private suspend fun state(pid: Long, playlistIds: List<Long>): State {
+        val candidates = guideCandidates().all()
+        return State(
+            cust = customize.observe(pid, MediaType.LIVE).first(),
+            channels = channelDao.allForSources(playlistIds, MAX_RELINK_SCAN),
+            candidates = candidates,
+            full = fullIds(candidates),
+            mine = settings.guideAutoMatches().filter { it.startsWith("$pid\t") }
+                .associate { entry -> entry.split('\t').let { it[1] to it.last() } },
+        )
+    }
+
+    private fun fullIds(candidates: List<GuideCandidate>): Set<String> =
+        candidates.filter { it.hasProgrammes }.mapTo(HashSet()) { it.epgChannelId.trim().lowercase() }
 
     /**
      * Undoes the links this class made for channels whose own id from the playlist has programmes by now:
@@ -131,7 +213,7 @@ class GuideAutoLink(
         val withProgrammes = guideCandidates().all().filter { it.hasProgrammes }
             .mapTo(HashSet()) { it.epgChannelId.trim().lowercase() }
         val outdated = channelDao.allForSources(playlistIds, MAX_RELINK_SCAN).mapNotNull { ch ->
-            val key = tv.own.owntv.core.customize.CustomizeKeys.channel(ch)
+            val key = CustomizeKeys.channel(ch)
             val linked = byKey[key] ?: return@mapNotNull null
             val own = ch.epgChannelId?.trim()?.lowercase().orEmpty()
             key.takeIf { matches[key] == linked && own != linked && own in withProgrammes }
@@ -176,7 +258,7 @@ class GuideAutoLink(
         val channels = channelDao.allForSources(playlistIds, MAX_RELINK_SCAN)
         if (channels.isEmpty()) return
         val over = linksOverOwnId(
-            channels.map { tv.own.owntv.core.customize.CustomizeKeys.channel(it) to it.epgChannelId },
+            channels.map { CustomizeKeys.channel(it) to it.epgChannelId },
             matches,
             withProgrammes,
         )

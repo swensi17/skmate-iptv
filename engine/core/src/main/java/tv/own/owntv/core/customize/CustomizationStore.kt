@@ -166,6 +166,8 @@ data class SectionCustomizations(
      *  shares the JSON map helpers). Overrides the global offset; needed when East/West feeds of the
      *  same network share one guide and only one of them is on the guide's clock. */
     val epgShifts: Map<String, String> = emptyMap(),
+    /** Time-zone copies shown by their network's guide: item key → that guide and the minutes ([ZoneCopies.Link]). */
+    val zoneShifts: Map<String, String> = emptyMap(),
     /** User-created combined categories; membership lives in Room. */
     val customCategories: List<CustomCategory> = emptyList(),
     /** Items moved OUT of a provider category into a custom category: item key → the
@@ -250,7 +252,7 @@ data class SectionCustomizations(
     val isEmpty: Boolean
         get() = hiddenCategories.isEmpty() && hiddenItems.isEmpty() && categoryNames.isEmpty() &&
             itemNames.isEmpty() && itemLogos.isEmpty() && categoryOrder.isEmpty() && epgMatches.isEmpty() &&
-            epgShifts.isEmpty() && customCategories.isEmpty() && movedFromOrigin.isEmpty() && adultMarks.isEmpty() &&
+            epgShifts.isEmpty() && zoneShifts.isEmpty() && customCategories.isEmpty() && movedFromOrigin.isEmpty() && adultMarks.isEmpty() &&
             adultGroups.isEmpty() && categoryColors.isEmpty()
 }
 
@@ -518,6 +520,7 @@ class CustomizationStore(private val context: Context) {
                 categoryOrder = o.optJSONArray("catOrder").toStringList(),
                 epgMatches = o.optJSONObject("epgMatch").toStringMap(),
                 epgShifts = o.optJSONObject("epgShift").toStringMap(),
+                zoneShifts = o.optJSONObject("epgZone").toStringMap(),
                 customCategories = o.optJSONArray("customCats").toCustomCategories(),
                 movedFromOrigin = o.optJSONObject("movedFrom").toStringMap(),
                 adultMarks = o.optJSONObject("adult").toStringMap(),
@@ -539,6 +542,7 @@ class CustomizationStore(private val context: Context) {
         put("catOrder", JSONArray(c.categoryOrder))
         put("epgMatch", JSONObject(c.epgMatches as Map<*, *>))
         put("epgShift", JSONObject(c.epgShifts as Map<*, *>))
+        put("epgZone", JSONObject(c.zoneShifts as Map<*, *>))
         put("movedFrom", JSONObject(c.movedFromOrigin as Map<*, *>))
         put(
             "customCats",
@@ -603,6 +607,7 @@ internal fun SectionCustomizations.movedToSource(old: Long, new: Long): SectionC
         categoryOrder = categoryOrder.map(::moved).distinct(),
         epgMatches = epgMatches.moved(),
         epgShifts = epgShifts.moved(),
+        zoneShifts = zoneShifts.moved(),
         movedFromOrigin = movedFromOrigin.moved().mapValues { moved(it.value) },
         adultMarks = adultMarks.moved(),
         adultGroups = adultGroups.moved(),
@@ -627,6 +632,7 @@ internal fun combineCustomizations(here: SectionCustomizations, there: SectionCu
         categoryOrder = mergeCategoryOrder(here.categoryOrder, there.categoryOrder),
         epgMatches = here.epgMatches + there.epgMatches,
         epgShifts = here.epgShifts + there.epgShifts,
+        zoneShifts = here.zoneShifts + there.zoneShifts,
         customCategories = here.customCategories + there.customCategories.filter { it.id !in customIds },
         movedFromOrigin = here.movedFromOrigin + there.movedFromOrigin,
         adultMarks = here.adultMarks + there.adultMarks,
