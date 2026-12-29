@@ -4,6 +4,7 @@ import androidx.core.net.toUri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import tv.own.owntv.core.content.EpisodeOrder
 import tv.own.owntv.core.database.dao.MovieDao
 import tv.own.owntv.core.database.dao.ProgressDao
 import tv.own.owntv.core.database.dao.SeriesDao
@@ -79,9 +80,8 @@ class LauncherRecommendationPlanner(
             return {
                 // One full episode list, usually hundreds of rows: read only for a show that is about to be listed.
                 val episodes = orderedEpisodes(show.id)
-                val currentIndex = episodes.indexOfFirst { it.id == episode.id }
-                if (complete && currentIndex == episodes.lastIndex) null
-                else episodeItem(show, episode, progress, episodes, currentIndex, complete)
+                val next = if (complete) EpisodeOrder.after(episodes, episode.id) else null
+                if (complete && next == null) null else episodeItem(show, episode, progress, next)
             }
         }
 
@@ -131,7 +131,7 @@ class LauncherRecommendationPlanner(
      * observes afterwards.
      */
     suspend fun orderedEpisodes(seriesId: Long): List<EpisodeEntity> =
-        seriesDao.episodesBySeriesOnce(seriesId).sortedWith(tv.own.owntv.core.content.EpisodeOrder.episodes)
+        seriesDao.episodesBySeriesOnce(seriesId).sortedWith(EpisodeOrder.episodes)
 
     fun movieStableKey(movie: MovieEntity): String =
         "movie:${movie.sourceId}:${movie.remoteId ?: movie.name}"
@@ -192,16 +192,14 @@ class LauncherRecommendationPlanner(
         show: SeriesEntity,
         episode: EpisodeEntity,
         progress: PlaybackProgressEntity,
-        episodes: List<EpisodeEntity>,
-        currentIndex: Int,
-        complete: Boolean,
+        /** The one to go on with, when [episode] was watched to its end. */
+        next: EpisodeEntity?,
     ): LauncherContinuationItem {
-        val target = if (complete && currentIndex >= 0) episodes.getOrNull(currentIndex + 1) else episode
-        val watchNextType = if (complete && target != null && target.id != episode.id) LauncherWatchNextType.NEXT else LauncherWatchNextType.CONTINUE
+        val watchNextType = if (next != null) LauncherWatchNextType.NEXT else LauncherWatchNextType.CONTINUE
         val sourceEpisode = episode
-        val targetEpisode = target ?: episode
-        val durationMs = if (complete && target != null && target.id != episode.id) {
-            target.durationSecs?.times(1000L) ?: progress.durationMs
+        val targetEpisode = next ?: episode
+        val durationMs = if (next != null) {
+            next.durationSecs?.times(1000L) ?: progress.durationMs
         } else {
             progress.durationMs.takeIf { it > 0 } ?: episode.durationSecs?.times(1000L) ?: 0L
         }

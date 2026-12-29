@@ -719,10 +719,8 @@ class SeriesViewModel(
             val lastWatched = prog.values.maxByOrNull { it.updatedAt }
             when {
                 lastWatched == null -> ordered.first().id
-                isEpisodeCompleted(lastWatched) -> {
-                    val idx = ordered.indexOfFirst { it.id == lastWatched.itemId }
-                    if (idx in 0 until ordered.size - 1) ordered[idx + 1].id else null
-                }
+                isEpisodeCompleted(lastWatched) ->
+                    tv.own.owntv.core.content.EpisodeOrder.after(ordered, lastWatched.itemId)?.id
                 else -> ordered.firstOrNull { it.id == lastWatched.itemId }?.id
             }
         }
@@ -1099,8 +1097,9 @@ class SeriesViewModel(
         startQueue(show, queue, episode, startPositionMs)
     }
 
-    /** Plays [queue] from [episode] without touching the page that is open. */
-    private fun startQueue(show: SeriesEntity, queue: List<EpisodeEntity>, episode: EpisodeEntity, startPositionMs: Long) {
+    /** Plays [listed] from [episode] without touching the page that is open. */
+    private fun startQueue(show: SeriesEntity, listed: List<EpisodeEntity>, episode: EpisodeEntity, startPositionMs: Long) {
+        val queue = tv.own.owntv.core.content.EpisodeOrder.played(listed, episode.id)
         _playingSeries.value = show
         _playingEpisode.value = episode
         viewModelScope.launch {

@@ -1,6 +1,7 @@
 package tv.own.owntv.core.tv
 
 import tv.own.owntv.core.brand.AppIconSwitcher
+import tv.own.owntv.core.content.EpisodeOrder
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.epg.linkedLogoUrl
 import android.annotation.SuppressLint
@@ -322,8 +323,8 @@ class TvHomeRepository(
         }
 
         val episodes = launcherPlanner.orderedEpisodes(show.id)
-        val currentIndex = episodes.indexOfFirst { it.id == episode.id }
         val isComplete = launcherPlanner.isCompleted(positionMs, durationMs)
+        val target = if (isComplete) EpisodeOrder.after(episodes, episode.id) else episode
         val currentGroupId = launcherPlanner.episodeStableKeyHash(show, episode)
         val existingCurrent = tvProviderProgramDao.find(profileId, TvProviderSurface.WATCH_NEXT, MediaType.EPISODE, currentGroupId)
         if (!launcherPlanner.isCategoryVisibleToProfile(profileId, show.categoryId)) {
@@ -341,7 +342,7 @@ class TvHomeRepository(
         val eligible = launcherPlanner.eligibleForWatchNext(positionMs, durationMs)
         logD(
             "syncEpisode profile=$profileId episodeId=$episodeId showId=${show.id} groupId=$currentGroupId existing=${existingCurrent?.providerProgramId ?: -1} " +
-                "eligible=$eligible complete=$isComplete currentIndex=$currentIndex force=$force",
+                "eligible=$eligible complete=$isComplete target=${target?.id} force=$force",
         )
         if (!isComplete && !eligible) {
             logD("syncEpisode delete profile=$profileId episodeId=$episodeId groupId=$currentGroupId reason=ineligible")
@@ -349,17 +350,8 @@ class TvHomeRepository(
             return
         }
         deleteOtherEpisodes(profileId, episodes, currentGroupId)
-        if (isComplete && currentIndex == episodes.lastIndex) {
+        if (target == null) {
             logD("syncEpisode delete profile=$profileId episodeId=$episodeId groupId=$currentGroupId reason=show-complete-last-episode")
-            deleteExisting(profileId, existingCurrent, MediaType.EPISODE, currentGroupId)
-            return
-        }
-        val targetCandidate: EpisodeEntity? = if (isComplete && currentIndex >= 0) {
-            episodes.getOrNull(currentIndex + 1)
-        } else {
-            episode
-        }
-        val target = targetCandidate ?: run {
             deleteExisting(profileId, existingCurrent, MediaType.EPISODE, currentGroupId)
             return
         }
