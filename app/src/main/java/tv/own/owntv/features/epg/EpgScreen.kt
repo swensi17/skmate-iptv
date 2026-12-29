@@ -1005,6 +1005,7 @@ private fun GuideRow(
     var okDown by remember { mutableStateOf(false) }
     LaunchedEffect(focused, cursorTime, programmes) { if (focused) onShow(programmeAt(programmes, cursorTime)) }
     val rowSelected = focused && !cellMode
+    val pxPerMin = with(LocalDensity.current) { GuideGridDefaults.PxPerMin.toPx() }
     val tvBox = tv.own.owntv.features.shell.TvBoxNav
     // The lit tile's running title: a clock that ticks only while this row has the cursor.
     val marqueeClock = remember { androidx.compose.runtime.mutableLongStateOf(0L) }
@@ -1058,6 +1059,11 @@ private fun GuideRow(
                     }
                 }
                 .focusable()
+                .guidePointer(
+                    timeAt = { x -> windowStart + guideTime(x + scrollPx(), pxPerMin) },
+                    onPick = { at -> focusRequester.requestFocus(); onCursor(at); onOk(programmeAt(programmes, at)) },
+                    onHold = { at -> focusRequester.requestFocus(); onCursor(at); onMenu(programmeAt(programmes, at)) },
+                )
                 // TV-box look: no bar over the row, the lit programme tile says where the cursor is.
                 .then(if (rowSelected && !tvBox) Modifier.stageFocusLook(tv.own.owntv.ui.stage.StageFocus.FX, 14.mpx) else Modifier),
         ) {

@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -664,7 +665,11 @@ private fun sideLine(
                     else -> false
                 }
             }
-            .clickable(interactionSource = interaction, indication = null) { onPick(line) }
+            .combinedClickable(
+                interactionSource = interaction, indication = null,
+                // A mouse held on the line; the remote's held OK is taken above.
+                onLongClick = { if (poster != null) onShowPoster(poster) else onMenu?.invoke() },
+            ) { onPick(line) }
             .padding(horizontal = 16.mpx)
             .then(if (tv.own.owntv.ui.theme.MotionPrefs.smooth) Modifier.animateContentSize() else Modifier),
     ) {
