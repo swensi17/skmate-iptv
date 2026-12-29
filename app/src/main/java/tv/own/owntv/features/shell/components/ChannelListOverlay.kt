@@ -81,7 +81,6 @@ fun ChannelListOverlay(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     nowProgrammes: Map<Long, XtEpgEntry> = emptyMap(),
-    nowPlaying: Map<Long, String> = emptyMap(),
     favoriteIds: Set<Long> = emptySet(),
     playlistMarks: Map<Long, PlaylistMark> = emptyMap(),
     title: String? = null,
@@ -213,14 +212,13 @@ fun ChannelListOverlay(
                 contentPadding = PaddingValues(horizontal = 4.mpx, vertical = 4.mpx),
                 verticalArrangement = Arrangement.spacedBy(2.mpx),
             ) {
-                itemsIndexed(channels, key = { _, ch -> ch.id }) { index, ch ->
+                itemsIndexed(channels, key = { _, ch -> ch.id }, contentType = { _, _ -> "channel" }) { index, ch ->
                     val isPlaying = index == playingIndex
                     val nowMs = remember { System.currentTimeMillis() }
                     LiveStageRow(
                         channel = ch,
-                        name = ProviderTags.parse(ch.name),
+                        name = remember(ch.name) { ProviderTags.parse(ch.name) },
                         now = nowProgrammes[ch.id],
-                        nowTitle = nowPlaying[ch.id],
                         isFavorite = ch.id in favoriteIds,
                         showNumber = showNumbers,
                         mark = playlistMarks[ch.sourceId]?.takeIf { manyPlaylists },

@@ -191,7 +191,7 @@ fun SearchScreen(
     val categoryNames by vm.categoryNames.collectAsStateWithLifecycle()
     val focusedMeta by vm.focusedMeta.collectAsStateWithLifecycle()
     val metadataMode by vm.metadataMode.collectAsStateWithLifecycle()
-    val nowPlaying by liveVm.nowPlaying.collectAsStateWithLifecycle()
+    val nowProgrammes by liveVm.nowProgrammes.collectAsStateWithLifecycle()
     val previewGuide by liveVm.zapGuide.collectAsStateWithLifecycle()
     val previewChannel by liveVm.previewChannel.collectAsStateWithLifecycle()
     val livePreviewSetting by liveVm.livePreviewEnabled.collectAsStateWithLifecycle()
@@ -466,7 +466,7 @@ fun SearchScreen(
                             val line = listOfNotNull(
                                 e.row.categoryName?.takeIf { it.isNotBlank() }?.let { ProviderTags.parse(it).name },
                                 (if (numberByPlace) placeById[ch.id] else ch.number)?.toString(),
-                                nowPlaying[ch.id],
+                                nowProgrammes[ch.id]?.title,
                             ).joinToString(sep)
                             SearchRow(
                                 title = name.name, line = AnnotatedString(line), tags = name.tags, mark = marks[ch.sourceId],

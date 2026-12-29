@@ -285,6 +285,8 @@ private fun Modifier.stageLift(focused: Boolean, style: StageFocus, episode: Boo
         style == StageFocus.POSTER -> 1.08f
         else -> 1f
     }
+    // A row that stays put keeps its layer, so a scroll moves it without drawing it anew, but needs no animation.
+    if (lift == 1f) return graphicsLayer { }
     val scale by animateFloatAsState(if (focused) lift else 1f, ownTvTween(170), label = "stageLift")
     return graphicsLayer {
         scaleX = scale

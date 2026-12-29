@@ -216,6 +216,9 @@ fun TvBoxChannelPanel(
         }
     }
     androidx.compose.runtime.SideEffect { lastIndex = focusedIndex; shownList[0] = channels }
+    // For the rows: each asks only whether it is this one. The number itself, taken into the list, had every row on
+    // screen gone through again on every step.
+    val focusedRow = androidx.compose.runtime.rememberUpdatedState(focusedIndex)
     val listState = rememberLazyListState()
     val firstFocus = remember { FocusRequester() }
     val prefs = org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
@@ -463,8 +466,8 @@ fun TvBoxChannelPanel(
                             if (onOpenCategories != null) onOpenCategories() else onDismiss()
                             true
                         } else if (e.type == KeyEventType.KeyDown && (
-                                (e.key == Key.DirectionDown && focusedIndex >= channels.lastIndex) ||
-                                    (e.key == Key.DirectionUp && focusedIndex <= 0)
+                                (e.key == Key.DirectionDown && focusedRow.value >= channels.lastIndex) ||
+                                    (e.key == Key.DirectionUp && focusedRow.value <= 0)
                                 )
                         ) {
                             // The list's ends are walls: never out of it into the programme or the picture.
@@ -476,7 +479,7 @@ fun TvBoxChannelPanel(
                             true
                         } else if (e.awayFromMenu) {
                             // A list still loading has no channel to show the guide of: the key waits.
-                            focused?.let { sideFor = it; inSide = true; sideRefocus++ }
+                            channels.getOrNull(focusedRow.value)?.let { sideFor = it; inSide = true; sideRefocus++ }
                             true
                         } else false
                     }
@@ -507,6 +510,7 @@ fun TvBoxChannelPanel(
                         // Each row reads only whether it is the focused or lit one: a step down the list redraws
                         // the two rows it changes, not every row on screen.
                         val isFocused by remember(ch.id) { derivedStateOf { focusedId == ch.id } }
+                        val takesFocus by remember(index) { derivedStateOf { focusedRow.value == index } }
                         val isLit by remember(ch.id) { derivedStateOf { sideFor?.id == ch.id } }
                         val onFocus = remember(ch.id) { { focusedId = ch.id } }
                         ChannelLine(
@@ -533,7 +537,7 @@ fun TvBoxChannelPanel(
                             },
                             logosOnly = threeColumns && inSide,
                             lit = isLit,
-                            modifier = (if (index == focusedIndex) Modifier.focusRequester(firstFocus) else Modifier)
+                            modifier = (if (takesFocus) Modifier.focusRequester(firstFocus) else Modifier)
                                 .tableRule(index < channels.lastIndex),
                         )
                     }

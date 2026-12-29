@@ -464,7 +464,6 @@ fun OwnTVShell(
     // Only resolved while the overlay is actually open. Keyed on the channel set so a zap-list change re-resolves.
     // Shares the Live list's resolved titles, so opening the overlay over a list already on screen
     // asks for nothing, and only genuinely new channels cost a query.
-    val overlayNowPlaying by liveVm.nowPlaying.collectAsStateWithLifecycle()
     LaunchedEffect(showChannelList, zapChannels) {
         if (showChannelList && zapChannels.size > 1) liveVm.ensureNowPlaying(zapChannels)
     }
@@ -487,7 +486,6 @@ fun OwnTVShell(
     // What is on them comes from the same guide reads the channel lists use: no extra request of its own.
     LaunchedEffect(recentChannels) { liveVm.ensureNowPlaying(recentChannels, onScreen = false) }
     val historyWatchedAt = remember(historyEntries) { historyEntries.associate { it.channel.id to it.watchedAt } }
-    val historyNowPlaying = overlayNowPlaying // one shared map; the history rail adds to it below
     LaunchedEffect(historyChannels) { liveVm.ensureNowPlaying(historyChannels, onScreen = false) }
     // The single most-recent resumable item, surfaced as a shared top-bar "Continue" chip.
     val continueTarget by homeVm.continueTarget.collectAsStateWithLifecycle()
@@ -2719,7 +2717,6 @@ fun OwnTVShell(
                         tv.own.owntv.features.shell.components.ChannelListOverlay(
                             channels = tv.own.owntv.ui.theme.NumberingPrefs.placed(zapChannels, zapListKey),
                             currentId = previewChannel?.id,
-                            nowPlaying = overlayNowPlaying,
                             nowProgrammes = overlayProgrammes,
                             favoriteIds = overlayFavoriteIds,
                             playlistMarks = overlayPlaylistMarks,
@@ -2742,7 +2739,6 @@ fun OwnTVShell(
                     tv.own.owntv.features.shell.components.ChannelListOverlay(
                         channels = historyChannels,
                         currentId = previewChannel?.id,
-                        nowPlaying = historyNowPlaying,
                         nowProgrammes = overlayProgrammes,
                         favoriteIds = overlayFavoriteIds,
                         playlistMarks = overlayPlaylistMarks,

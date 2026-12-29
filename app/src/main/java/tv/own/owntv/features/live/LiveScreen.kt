@@ -38,7 +38,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -67,6 +69,7 @@ import androidx.compose.ui.focus.FocusRequester as RowFocus
 import tv.own.owntv.ui.components.pageTo
 import tv.own.owntv.ui.components.pageView
 import tv.own.owntv.ui.components.peekRow
+import tv.own.owntv.ui.components.rested
 import tv.own.owntv.ui.components.rowAt
 import tv.own.owntv.ui.components.rowKey
 import tv.own.owntv.ui.components.rowType
@@ -181,14 +184,12 @@ fun LiveScreen(
     val moveState = anyMove?.takeUnless { it.overPlayer }
     val categoryMoveState by vm.categoryMoveState.collectAsStateWithLifecycle()
 
-    // Current programme title for each loaded channel (id → title), against the stored guide. Drives
-    // the small "now playing" subtitle on each channel row. Channels with no guide are absent from the
-    // map → their row shows no second line.
+    // What is on now for each loaded channel, against the stored guide. A channel with no guide is absent and
+    // its row shows no second line.
     //
     // An appended page asks only about the channels it added; the view model keeps the rest. This
     // used to re-query every loaded channel on every append and again every 60 seconds, which deep
     // in a large category was a dozen chunked queries a minute to learn nothing new.
-    val nowPlaying by vm.nowPlaying.collectAsStateWithLifecycle()
     // Read outside composition: copying every loaded channel on each recomposition cost a lot in big groups.
     LaunchedEffect(channels) {
         androidx.compose.runtime.snapshotFlow { channels.itemSnapshotList.items.filterNotNull() }
@@ -712,6 +713,17 @@ fun LiveScreen(
     // The programme under the cursor in the programme column: the stage beside tells about it.
     var guidePicked by remember { mutableStateOf<PickedProgramme?>(null) }
     LaunchedEffect(guideChannel?.id) { guidePicked = null }
+    // The programme beside follows the list once the cursor rests: a held key read the guide and the archive of every
+    // channel it passed, and drew the whole screen again on every row.
+    val underCursor = remember {
+        MutableSharedFlow<ChannelEntity>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    }
+    LaunchedEffect(underCursor) {
+        underCursor.rested().collect { ch ->
+            val here = ch.id == focusedRowId[0] && !inGuide
+            if (here && (guideChannel != null || threeColumnsNow)) guideChannel = ch
+        }
+    }
     var guideRefocus by remember { mutableIntStateOf(0) }
     var guidePoster by remember { mutableStateOf<tv.own.owntv.core.metadata.ProgrammeArt?>(null) }
     // The categories closed beside the guide: focus back into it. Another category picked: its list, not the guide.
@@ -1251,7 +1263,7 @@ fun LiveScreen(
                                     focusedRowId[0] = channel.id
                                     inGuide = false
                                     guidePicked = null
-                                    if (guideChannel != null || threeColumnsNow) guideChannel = channel
+                                    if (guideChannel != null || threeColumnsNow) underCursor.tryEmit(channel)
                                     if (tv.own.owntv.features.shell.TvBoxNav) {
                                         if (tuneOnFocus) pendingPreview.value = channel
                                         if (!tuneOnFocus) vm.onChannelHovered(channel)
@@ -1335,14 +1347,14 @@ fun LiveScreen(
                                     // The channel under the cursor answers from the preview itself, so the row
                                     // and the stage beside it can never disagree.
                                     now = liveGuide?.now?.takeIf { isPreviewed } ?: nowProgrammes[channel.id],
-                                    nowTitle = nowPlaying[channel.id],
                                     isFavorite = favoriteIds.contains(channel.id),
                                     showNumber = showChannelNumbers,
                                     mark = playlistMarks[channel.sourceId]?.takeIf { manyPlaylists },
                                     playing = isPreviewed && effectivePreview,
                                     watched = channel.id in watchedIds,
                                     logosOnly = threeColumnsNow && inGuide,
-                                    lit = channel.id == guideChannel?.id,
+                                    // Asked only where it shows: read in every row, a step down the list drew them all.
+                                    lit = threeColumnsNow && inGuide && channel.id == guideChannel?.id,
                                     rowHeight = shownRowH,
                                     modifier = Modifier.gridFocusTarget(
                                         itemId = channel.id, index = index,
@@ -1399,7 +1411,7 @@ fun LiveScreen(
                                         // tells about the channel again, not the programme picked in the column.
                                         inGuide = false
                                         guidePicked = null
-                                        if (guideChannel != null || threeColumnsNow) guideChannel = channel
+                                        if (guideChannel != null || threeColumnsNow) underCursor.tryEmit(channel)
                                         if (tv.own.owntv.features.shell.TvBoxNav) {
                                             if (tuneOnFocus) pendingPreview.value = channel
                                             if (!tuneOnFocus) vm.onChannelHovered(channel)
@@ -1457,14 +1469,10 @@ fun LiveScreen(
                 label = "guideCover",
             )
             val covered = (listWidth + gapStage) * guideCover
-            // Beside the list the column follows it once the cursor rests: a held key read the guide and the archive of
-            // every channel it passed. ▶ into the column takes the channel at once.
-            val restedGuide = tv.own.owntv.ui.components.rememberRested(guideChannel)
             androidx.compose.runtime.CompositionLocalProvider(LocalWatchedArchive provides watchedArchive) {
             LiveGuideSideHost(
                 // Gone in the same frame the categories open: a frame later it stood in the channels' place.
-                channel = (restedGuide.takeIf { threeColumns && !inGuide && guideChannel != null } ?: guideChannel)
-                    .takeUnless { categoriesOpen },
+                channel = guideChannel.takeUnless { categoriesOpen },
                 beside = threeColumns,
                 scheduleFor = vm::scheduleFor,
                 archiveFor = vm::catchupProgrammes,

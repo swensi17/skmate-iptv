@@ -168,7 +168,6 @@ internal fun LiveStageRow(
     channel: ChannelEntity,
     name: ProviderName,
     now: XtEpgEntry?,
-    nowTitle: String?,
     isFavorite: Boolean,
     showNumber: Boolean,
     mark: PlaylistMark?,
@@ -198,7 +197,7 @@ internal fun LiveStageRow(
     val showProgramme = fit.programme
     val type = channelRowType(
         tv.own.owntv.ui.theme.ChannelViewPrefs.programmeFirst,
-        withProgramme = showProgramme && (now?.title ?: nowTitle) != null,
+        withProgramme = showProgramme && now != null,
     )
     val lite = tv.own.owntv.ui.theme.DevicePerf.lite
     val archiveTag = if (tvBox && channel.catchup && trailing == null) channel.catchupDays else null
@@ -207,7 +206,7 @@ internal fun LiveStageRow(
     var rowFocused by remember { mutableStateOf(false) }
     // An assistant may have drawn the inside of the row (the list's history sheet keeps its own end group).
     val drawn = tv.own.owntv.features.sdui.rememberSduiScreen("channel_row")?.takeIf { trailing == null && !logosOnly }
-    val drawnData = drawn?.let { rowData(channel, name, now, nowTitle, isFavorite, playing, watched) }
+    val drawnData = drawn?.let { rowData(channel, name, now, isFavorite, playing, watched) }
     Box(modifier.fillMaxWidth()) {
         StageRow(
             onClick = onClick,
@@ -267,7 +266,7 @@ internal fun LiveStageRow(
                         rowPlaylistName(from.name, textScale, if (focused) StageColors.FxLine else StageColors.Dim)
                     }
                 }
-                val title = now?.title ?: nowTitle
+                val title = now?.title
                 if (title != null && showProgramme) {
                     val left = now?.let { timeLeftText(minutesLeft(it)) }
                     Spacer(Modifier.height(2.mpx))
@@ -349,7 +348,6 @@ private fun rowData(
     channel: ChannelEntity,
     name: ProviderName,
     now: XtEpgEntry?,
-    nowTitle: String?,
     isFavorite: Boolean,
     playing: Boolean,
     watched: Boolean,
@@ -361,7 +359,7 @@ private fun rowData(
             "channel.number" to channel.number?.toString().orEmpty(),
             "channel.name" to name.name,
             "channel.logo" to channel.displayLogoUrl.orEmpty(),
-            "channel.nowTitle" to (now?.title ?: nowTitle).orEmpty(),
+            "channel.nowTitle" to now?.title.orEmpty(),
             "channel.timeLeft" to left,
             "channel.progress" to (now?.let { progressOf(it) } ?: 0f),
             "channel.favorite" to isFavorite,
