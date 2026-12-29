@@ -1558,4 +1558,12 @@ export const tr: Record<keyof typeof en, string> = {
   surroundDesc: "TV'nin ses ayarlarından seçilir",
   vodAbout: "Açıklama",
   vodSpeed: "Hız",
+  picksNow: "Şimdi izlenenler",
+  picksNew: "Yeniler",
+  picksBest: "En yüksek puanlılar",
+  picksAdded: "Son eklenenler",
+  picksAll: "Tüm kategoriler",
+  setFilmTrailer: "Film sayfasında fragman",
+  setFilmPicks: "Film ve dizilerde seçkiler",
+  setLogoPlate: "Logo arka planı",
 };

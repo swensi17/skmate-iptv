@@ -1558,4 +1558,12 @@ export const cs: Record<keyof typeof en, string> = {
   surroundDesc: "Vybírá se v nastavení zvuku televizoru",
   vodAbout: "Popis",
   vodSpeed: "Rychlost",
+  picksNow: "Právě se sleduje",
+  picksNew: "Novinky",
+  picksBest: "Nejlépe hodnocené",
+  picksAdded: "Nedávno přidané",
+  picksAll: "Všechny kategorie",
+  setFilmTrailer: "Trailer na stránce filmu",
+  setFilmPicks: "Výběry ve filmech a seriálech",
+  setLogoPlate: "Podklad log",
 };

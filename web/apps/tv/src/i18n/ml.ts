@@ -1558,4 +1558,12 @@ export const ml: Record<keyof typeof en, string> = {
   surroundDesc: "ടിവിയുടെ ശബ്ദ ക്രമീകരണങ്ങളിൽ തിരഞ്ഞെടുക്കുക",
   vodAbout: "വിവരണം",
   vodSpeed: "വേഗത",
+  picksNow: "ഇപ്പോൾ കാണുന്നവ",
+  picksNew: "പുതിയവ",
+  picksBest: "ഉയർന്ന റേറ്റിംഗ്",
+  picksAdded: "അടുത്തിടെ ചേർത്തവ",
+  picksAll: "എല്ലാ വിഭാഗങ്ങളും",
+  setFilmTrailer: "സിനിമയുടെ പേജിൽ ട്രെയിലർ",
+  setFilmPicks: "സിനിമകളിലും സീരീസിലും ശേഖരങ്ങൾ",
+  setLogoPlate: "ലോഗോയുടെ പശ്ചാത്തലം",
 };

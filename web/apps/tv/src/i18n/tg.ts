@@ -1548,4 +1548,12 @@ export const tg: Record<keyof typeof en, string> = {
   surroundDesc: "Дар танзими садои телевизор интихоб мешавад",
   vodAbout: "Тавсиф",
   vodSpeed: "Суръат",
+  picksNow: "Ҳоло тамошо мекунанд",
+  picksNew: "Навҳо",
+  picksBest: "Рейтинги баланд",
+  picksAdded: "Ба наздикӣ иловашуда",
+  picksAll: "Ҳамаи категорияҳо",
+  setFilmTrailer: "Трейлер дар саҳифаи филм",
+  setFilmPicks: "Маҷмӯаҳо дар филмҳо ва сериалҳо",
+  setLogoPlate: "Замина барои логотипҳо",
 };

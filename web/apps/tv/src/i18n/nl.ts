@@ -1558,4 +1558,12 @@ export const nl: Record<keyof typeof en, string> = {
   surroundDesc: "Kies dit in de geluidsinstellingen van de tv",
   vodAbout: "Beschrijving",
   vodSpeed: "Snelheid",
+  picksNow: "Nu bekeken",
+  picksNew: "Nieuw",
+  picksBest: "Best beoordeeld",
+  picksAdded: "Onlangs toegevoegd",
+  picksAll: "Alle categorieën",
+  setFilmTrailer: "Trailer op de filmpagina",
+  setFilmPicks: "Collecties in films en series",
+  setLogoPlate: "Achtergrond van logo’s",
 };

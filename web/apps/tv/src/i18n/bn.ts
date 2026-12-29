@@ -1558,4 +1558,12 @@ export const bn: Record<keyof typeof en, string> = {
   surroundDesc: "টিভির শব্দ সেটিংসে বেছে নিতে হয়",
   vodAbout: "বিবরণ",
   vodSpeed: "গতি",
+  picksNow: "এখন দেখা হচ্ছে",
+  picksNew: "নতুন",
+  picksBest: "সেরা রেটিং",
+  picksAdded: "সম্প্রতি যোগ করা",
+  picksAll: "সব বিভাগ",
+  setFilmTrailer: "সিনেমার পাতায় ট্রেলার",
+  setFilmPicks: "সিনেমা ও সিরিজে সংগ্রহ",
+  setLogoPlate: "লোগোর পটভূমি",
 };

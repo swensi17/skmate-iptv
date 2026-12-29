@@ -1,6 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import type { Movie, Show } from "@skmate/core";
 import { OLD_TV } from "../platform/oldTv";
+import { trailerHere } from "./filmExtras";
 import { fold, IMAGE_BASE, keyFor, langFor, parseResults, spend, titleScore, type ArtKind, type ArtSettings, type Result } from "./tmdb";
 import { askTmdb, loadPicture, searchTmdb } from "./tmdbVia";
 
@@ -32,6 +33,8 @@ export interface FilmFacts {
   cast: Array<{ name: string; photo: string | null }>;
   poster: string | null;
   backdrop: string | null;
+  /** Its trailers on YouTube, the likeliest first; asked for only where one can play. */
+  trailers?: string[];
 }
 export type FactsSettings = Pick<ArtSettings, "metadataOn" | "tmdbKey" | "tmdbLanguage">;
 
@@ -71,6 +74,13 @@ function ageOf(type: ArtKind, o: Json, lang: string): string | null {
   return null;
 }
 
+/** The studio's trailers before anyone else's, in the viewer's language before the others; a teaser when there is none. */
+export function trailersOf(videos: { results?: unknown }, lang: string): string[] {
+  const worth = (v: Json) => (v.type === "Trailer" ? 8 : 0) + (v.iso_639_1 === lang.slice(0, 2) ? 4 : 0) + (v.official === true ? 2 : 0) + (Number(v.size) >= 720 ? 1 : 0);
+  return list(videos.results).filter((v) => v.site === "YouTube" && /^[\w-]{11}$/.test(String(v.key)) && (v.type === "Trailer" || v.type === "Teaser"))
+    .sort((a, b) => worth(b) - worth(a)).slice(0, 3).map((v) => String(v.key));
+}
+
 /** One answer of TMDB's movie/{id} or tv/{id} with everything appended; null for anything else. */
 export function parseFacts(type: ArtKind, body: unknown, lang: string): FilmFacts | null {
   const o = body as Json | null;
@@ -98,6 +108,7 @@ export function parseFacts(type: ArtKind, body: unknown, lang: string): FilmFact
     cast: list((o.credits as Json | undefined)?.cast).slice(0, CAST).map((c) => ({ name: text(c.name) ?? "", photo: text(c.profile_path) })).filter((c) => c.name !== ""),
     poster: text(o.poster_path),
     backdrop: text(o.backdrop_path),
+    ...(o.videos ? { trailers: trailersOf(o.videos as Json, lang) } : {}),
   };
 }
 
@@ -112,8 +123,10 @@ export function askedTitles(name: string, year?: number | null): { titles: strin
   return { titles: titles.length > 0 ? titles.slice(0, 2) : [name.trim()], year: year ?? (inName ? Number(inName[1]) : null) };
 }
 
+/** What is neither a letter nor a digit, by its place in the table: a 2019 TV (Chromium 63) throws on `\p{…}`. */
+const SIGNS = /[\u0000-\u002F:-@[-`{-\u00A9\u00AB-\u00B4\u00B6-\u00B9\u00BB-\u00BF\u00D7\u00F7\u2000-\u206F\u2116\u2122\u2190-\u2BFF\u2E00-\u2E7F\u3000-\u3004\u3008-\u3020\u30FB\uD800-\uDFFF\uFE00-\uFE0F\uFF01-\uFF0F\uFF1A-\uFF20]+/g;
 /** A name by its letters and digits alone: a playlist leaves out the colon of "Дюна: Часть вторая". */
-export const plainName = (s: string): string => fold(s).replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+export const plainName = (s: string): string => fold(s).replace(SIGNS, " ").trim();
 
 /** The film meant: its name all but exactly and, where both years are known, not more than one apart; else none. */
 export function pickResult(title: string, year: number | null, found: readonly Result[]): Result | null {
@@ -158,7 +171,8 @@ async function ask(item: Movie | Show, type: ArtKind, lang: string, key: { key: 
   if (id === null) return null;
   if (!may()) return undefined;
   const more = type === "movie" ? "credits,keywords,release_dates" : "credits,keywords,content_ratings";
-  const res = await askTmdb(`${type}/${id}?append_to_response=${more}&${tail}`);
+  const clips = trailerHere() ? `,videos&include_video_language=${encodeURIComponent(lang.slice(0, 2))},en` : "";
+  const res = await askTmdb(`${type}/${id}?append_to_response=${more}${clips}&${tail}`);
   return res && res.ok ? parseFacts(type, await res.json(), lang) ?? undefined : undefined;
 }
 

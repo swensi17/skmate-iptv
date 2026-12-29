@@ -1556,4 +1556,12 @@ export const ru = {
   surroundDesc: "Выбирается в настройках звука телевизора",
   vodAbout: "Описание",
   vodSpeed: "Скорость",
+  picksNow: "Сейчас смотрят",
+  picksNew: "Новинки",
+  picksBest: "Высокий рейтинг",
+  picksAdded: "Недавно добавлены",
+  picksAll: "Все категории",
+  setFilmTrailer: "Трейлер на странице фильма",
+  setFilmPicks: "Подборки в фильмах и сериалах",
+  setLogoPlate: "Подложка логотипов",
 } as const;

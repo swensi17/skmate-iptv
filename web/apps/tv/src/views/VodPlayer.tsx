@@ -22,6 +22,13 @@ export function clockOf(ms: number): string {
   return hms(ms);
 }
 
+/** The key of the row over the tiles that stands nearest to [tile]. */
+function nearestKey(tile: HTMLElement): HTMLElement | null {
+  const mid = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; };
+  const at = mid(tile);
+  return Array.from(document.querySelectorAll<HTMLElement>(".vod-player .tp-row [data-focus]")).sort((a, b) => Math.abs(mid(a) - at) - Math.abs(mid(b) - at))[0] ?? null;
+}
+
 const SAVE_EVERY_MS = 10_000;
 
 interface Props {
@@ -245,6 +252,11 @@ export function VodPlayer(p: Props) {
       if (onBar && (k === "left" || k === "right")) { swallow(); seek(k === "left" ? -stepS : stepS); wake(); return; }
       // The bar is as wide as the screen: down from it is Play, not the key at its left end.
       if (onBar && k === "down") { swallow(); focusFirst(document, "vod-play"); wake(); return; }
+      // The remote is on nothing (a click on the picture took it): the arrow lights Play up, the next one goes on from there.
+      const on = document.activeElement as HTMLElement | null, arrow = k === "up" || k === "down" || k === "left" || k === "right";
+      if (arrow && !on?.closest(".tb-hud")) { swallow(); show("vod-play"); return; }
+      // The tiles stand wider than the keys over them: up from any of them is the nearest key, not the bar past them.
+      if (k === "up" && on?.closest(".vod-tiles")) { swallow(); nearestKey(on)?.focus(); wake(); return; }
       wake(); // the arrows between the buttons and OK on one are the page's own
     };
     document.addEventListener("keydown", onKey, true);

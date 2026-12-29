@@ -1558,4 +1558,12 @@ export const zhCN: Record<keyof typeof en, string> = {
   surroundDesc: "在电视的声音设置中选择",
   vodAbout: "简介",
   vodSpeed: "倍速",
+  picksNow: "正在热播",
+  picksNew: "新片",
+  picksBest: "高分",
+  picksAdded: "最近添加",
+  picksAll: "全部分类",
+  setFilmTrailer: "影片页面播放预告片",
+  setFilmPicks: "电影和剧集中的合集",
+  setLogoPlate: "台标背景",
 };

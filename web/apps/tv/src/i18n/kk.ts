@@ -1548,4 +1548,12 @@ export const kk: Record<keyof typeof en, string> = {
   surroundDesc: "Теледидардың дыбыс баптауларында таңдалады",
   vodAbout: "Сипаттама",
   vodSpeed: "Жылдамдық",
+  picksNow: "Қазір көріп жатыр",
+  picksNew: "Жаңалары",
+  picksBest: "Жоғары рейтинг",
+  picksAdded: "Жақында қосылған",
+  picksAll: "Барлық санаттар",
+  setFilmTrailer: "Фильм бетіндегі трейлер",
+  setFilmPicks: "Фильмдер мен сериалдардағы топтамалар",
+  setLogoPlate: "Логотиптердің астары",
 };

@@ -1558,4 +1558,12 @@ export const fr: Record<keyof typeof en, string> = {
   surroundDesc: "Se règle dans les paramètres audio du téléviseur",
   vodAbout: "Description",
   vodSpeed: "Vitesse",
+  picksNow: "Regardés en ce moment",
+  picksNew: "Nouveautés",
+  picksBest: "Les mieux notés",
+  picksAdded: "Ajoutés récemment",
+  picksAll: "Toutes les catégories",
+  setFilmTrailer: "Bande-annonce sur la page du film",
+  setFilmPicks: "Sélections dans films et séries",
+  setLogoPlate: "Fond des logos",
 };

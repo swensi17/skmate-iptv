@@ -1558,4 +1558,12 @@ export const zhTW: Record<keyof typeof en, string> = {
   surroundDesc: "在電視的聲音設定中選擇",
   vodAbout: "簡介",
   vodSpeed: "倍速",
+  picksNow: "正在熱播",
+  picksNew: "新片",
+  picksBest: "高分",
+  picksAdded: "最近新增",
+  picksAll: "全部分類",
+  setFilmTrailer: "影片頁面播放預告片",
+  setFilmPicks: "電影和劇集中的合輯",
+  setLogoPlate: "台標背景",
 };

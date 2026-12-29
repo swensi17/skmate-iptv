@@ -1558,4 +1558,12 @@ export const ja: Record<keyof typeof en, string> = {
   surroundDesc: "テレビの音声設定で選択します",
   vodAbout: "あらすじ",
   vodSpeed: "再生速度",
+  picksNow: "話題の作品",
+  picksNew: "新作",
+  picksBest: "高評価",
+  picksAdded: "最近追加",
+  picksAll: "すべてのカテゴリ",
+  setFilmTrailer: "映画ページの予告編",
+  setFilmPicks: "映画とシリーズの特集",
+  setLogoPlate: "ロゴの背景",
 };

@@ -1558,4 +1558,12 @@ export const en: Record<keyof typeof ru, string> = {
   surroundDesc: "Set in the TV's own sound settings",
   vodAbout: "Description",
   vodSpeed: "Speed",
+  picksNow: "Watched now",
+  picksNew: "New",
+  picksBest: "Top rated",
+  picksAdded: "Recently added",
+  picksAll: "All categories",
+  setFilmTrailer: "Trailer on the film page",
+  setFilmPicks: "Collections in films and series",
+  setLogoPlate: "Logo background",
 };

@@ -1,5 +1,5 @@
 import { NO_BUFFER_S } from "@skmate/player/src/least";
-import { applyMotion, readMsx, setChNavConfig, setStageZoom, type MotionSetting } from "@skmate/ui";
+import { applyMotion, readMsx, setChNavConfig, setStageZoom, TV_WORDS, type MotionSetting } from "@skmate/ui";
 import { OLD_TV } from "../platform/oldTv";
 import { contrast, inkOn, legible } from "./contrast";
 import { applyLook, fontStack, setVar } from "./look";
@@ -206,6 +206,8 @@ export interface Settings {
   zapSpinner: boolean;
   /** Where a channel's logo is taken from first; the other place fills what it lacks, the viewer's own always wins (#4639). */
   logoSource: LogoSource;
+  /** The same plate under every logo: a light one hides the white boxes some logos come in (#6161). */
+  logoPlate: LogoPlate;
   /** The story of the film on air under the times in the player's info (#3340: some want it gone). */
   infoStory: boolean;
   /** The info plate: the programme on air in the big line, the channel under it (#3405). */
@@ -286,6 +288,10 @@ export interface Settings {
    * put in at build time from VITE_SKMATE_TMDB_KEY), and the language TMDB answers in ("" = the app's).
    */
   metadataOn: boolean;
+  /** The trailer without sound behind the page of a film, where it plays (state/filmExtras.ts). */
+  filmTrailer: boolean;
+  /** Rows of the playlist's films by what they are, over its categories. */
+  filmPicks: boolean;
   tmdbKey: string;
   tmdbLanguage: string;
 }
@@ -313,7 +319,9 @@ export const DEFAULTS: Settings = {
   miniSize: 25, miniPos: "br", startup: "home", startupChannel: "", startupChannelName: "",
   clockTimeColor: "", clockDateColor: "", clockWeatherColor: "", proxyOn: true, dnsOn: false, dnsServer: "", playbackLog: false,
   adultLock: false, programmePosters: true, seekPosters: true, catAll: true, catRecent: true, catArchive: true,
-  metadataOn: true, tmdbKey: "", tmdbLanguage: "",
+  logoPlate: "none",
+  // A TV has one decoder for everything: there the trailer is the viewer's own choice.
+  metadataOn: true, filmTrailer: typeof navigator === "undefined" || !TV_WORDS.test(navigator.userAgent), filmPicks: true, tmdbKey: "", tmdbLanguage: "",
 };
 
 /**
@@ -393,6 +401,7 @@ export function pinsNow(pinned: readonly string[]): string[] {
   return list.filter((k, i) => list.indexOf(k) === i);
 }
 
+export type LogoPlate = "none" | "light" | "dark";
 export type ChannelView = "list" | "compact" | "tiles";
 export type ChannelRows = 0 | 5 | 7 | 10 | 15 | 20;
 export const CHANNEL_ROWS: readonly ChannelRows[] = [0, 5, 7, 10, 15, 20];
@@ -541,6 +550,7 @@ export function applyAll(s: Settings, throttled: boolean): void {
   setChNavConfig({ enabled: s.chNav, up: s.chNavUp, down: s.chNavDown });
   // settings functions (Android): fonts, popup size, animation speed, focus highlight colour (state/look.ts).
   applyLook(s);
+  if (s.logoPlate === "light" || s.logoPlate === "dark") root.setAttribute("data-logo-plate", s.logoPlate); else root.removeAttribute("data-logo-plate");
   if (s.bigProgram) root.setAttribute("data-big-prog", ""); else root.removeAttribute("data-big-prog");
   setVar(root, "--st-font", fontStack(s.fontFamily));
   // Settings › logo size: the list rows' channel logos (channels screen and player panel), one value for both.

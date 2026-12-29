@@ -1558,4 +1558,12 @@ export const da: Record<keyof typeof en, string> = {
   surroundDesc: "Vælges i tv'ets lydindstillinger",
   vodAbout: "Beskrivelse",
   vodSpeed: "Hastighed",
+  picksNow: "Ses lige nu",
+  picksNew: "Nyheder",
+  picksBest: "Bedst bedømt",
+  picksAdded: "Senest tilføjet",
+  picksAll: "Alle kategorier",
+  setFilmTrailer: "Trailer på filmsiden",
+  setFilmPicks: "Samlinger i film og serier",
+  setLogoPlate: "Baggrund bag logoer",
 };

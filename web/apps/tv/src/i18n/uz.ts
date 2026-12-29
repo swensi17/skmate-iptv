@@ -1548,4 +1548,12 @@ export const uz: Record<keyof typeof en, string> = {
   surroundDesc: "Televizor ovoz sozlamalarida tanlanadi",
   vodAbout: "Tavsif",
   vodSpeed: "Tezlik",
+  picksNow: "Hozir koʻrilmoqda",
+  picksNew: "Yangilar",
+  picksBest: "Yuqori reyting",
+  picksAdded: "Yaqinda qoʻshilgan",
+  picksAll: "Barcha toifalar",
+  setFilmTrailer: "Film sahifasida treyler",
+  setFilmPicks: "Film va seriallarda toʻplamlar",
+  setLogoPlate: "Logotiplar foni",
 };

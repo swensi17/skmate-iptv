@@ -1558,4 +1558,12 @@ export const ar: Record<keyof typeof en, string> = {
   surroundDesc: "يُختار من إعدادات الصوت في التلفزيون",
   vodAbout: "الوصف",
   vodSpeed: "السرعة",
+  picksNow: "يُشاهد الآن",
+  picksNew: "جديد",
+  picksBest: "الأعلى تقييمًا",
+  picksAdded: "أُضيف مؤخرًا",
+  picksAll: "كل الفئات",
+  setFilmTrailer: "الإعلان في صفحة الفيلم",
+  setFilmPicks: "مجموعات في الأفلام والمسلسلات",
+  setLogoPlate: "خلفية الشعارات",
 };

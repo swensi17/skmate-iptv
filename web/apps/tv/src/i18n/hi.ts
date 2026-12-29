@@ -1558,4 +1558,12 @@ export const hi: Record<keyof typeof en, string> = {
   surroundDesc: "टीवी की ध्वनि सेटिंग में चुना जाता है",
   vodAbout: "विवरण",
   vodSpeed: "गति",
+  picksNow: "अभी देखे जा रहे",
+  picksNew: "नए",
+  picksBest: "सबसे अच्छी रेटिंग",
+  picksAdded: "हाल ही में जोड़े गए",
+  picksAll: "सभी श्रेणियाँ",
+  setFilmTrailer: "फ़िल्म के पेज पर ट्रेलर",
+  setFilmPicks: "फ़िल्मों और सीरीज़ में संग्रह",
+  setLogoPlate: "लोगो की पृष्ठभूमि",
 };

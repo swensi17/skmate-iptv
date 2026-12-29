@@ -1558,4 +1558,12 @@ export const hu: Record<keyof typeof en, string> = {
   surroundDesc: "A tévé hangbeállításaiban választható ki",
   vodAbout: "Leírás",
   vodSpeed: "Sebesség",
+  picksNow: "Most nézik",
+  picksNew: "Újdonságok",
+  picksBest: "Legjobbra értékelt",
+  picksAdded: "Nemrég hozzáadva",
+  picksAll: "Összes kategória",
+  setFilmTrailer: "Előzetes a film oldalán",
+  setFilmPicks: "Válogatások a filmeknél és sorozatoknál",
+  setLogoPlate: "Logók háttere",
 };

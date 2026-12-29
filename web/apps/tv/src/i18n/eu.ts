@@ -1558,4 +1558,12 @@ export const eu: Record<keyof typeof en, string> = {
   surroundDesc: "Telebistaren soinu-ezarpenetan aukeratzen da",
   vodAbout: "Deskribapena",
   vodSpeed: "Abiadura",
+  picksNow: "Orain ikusten",
+  picksNew: "Berriak",
+  picksBest: "Onenak",
+  picksAdded: "Duela gutxi gehituak",
+  picksAll: "Kategoria guztiak",
+  setFilmTrailer: "Trailerra filmaren orrian",
+  setFilmPicks: "Bildumak film eta serieetan",
+  setLogoPlate: "Logoen atzealdea",
 };

@@ -358,6 +358,7 @@
 .tp-dot { width: 10px; height: 10px; border-radius: 50%; background: #ff3b30; }
 .tp-time { margin-left: auto; font-size: 18px; color: rgba(255, 255, 255, .78); }
 .tb-time.seeking:focus { outline: none; }
+.tb-time.seeking:focus .tb-track { background: rgba(255, 255, 255, .55); }
 .tb-time.seeking:focus .tb-dot { box-shadow: 0 0 0 7px rgba(255, 255, 255, .55); }
 
 /* #683 #695: the whole description of what is on */

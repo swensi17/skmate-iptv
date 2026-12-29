@@ -1558,4 +1558,12 @@ export const ko: Record<keyof typeof en, string> = {
   surroundDesc: "TV의 사운드 설정에서 선택합니다",
   vodAbout: "줄거리",
   vodSpeed: "재생 속도",
+  picksNow: "지금 인기",
+  picksNew: "신작",
+  picksBest: "높은 평점",
+  picksAdded: "최근 추가",
+  picksAll: "모든 카테고리",
+  setFilmTrailer: "영화 페이지 예고편",
+  setFilmPicks: "영화와 시리즈 모음",
+  setLogoPlate: "로고 배경",
 };
