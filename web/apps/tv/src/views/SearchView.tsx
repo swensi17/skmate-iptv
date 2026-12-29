@@ -1,3 +1,4 @@
+import { nameAndYear } from "../state/filmFacts";
 import { Marquee, PlaylistCorner, Title } from "./ChannelRow";
 import { markOf, type PlaylistMark } from "../state/playlistMark";
 import { hasArchive } from "@skmate/core";
@@ -555,8 +556,9 @@ const ResultRow = memo(function ResultRow(p: { entry: Entry; first: boolean; now
     lead = <span class="sr-plate"><Plate src={logoOf(c, p.data, logos)} icon="live_tv" /></span>;
   } else {
     const item = e.k === "mv" ? e.movie : e.show;
-    title = item.name;
-    line = [item.year ? String(item.year) : null, item.rating && item.rating > 0 ? `★ ${item.rating.toFixed(1)}` : null].filter((x) => !!x).join(", ");
+    const n = nameAndYear(item.name, item.year);
+    title = n.name;
+    line = [n.year ? String(n.year) : null, item.rating && item.rating > 0 ? `★ ${item.rating.toFixed(1)}` : null].filter((x) => !!x).join(", ");
     lead = <span class="sr-poster"><Plate src={item.poster} icon={e.k === "mv" ? "movies" : "series"} /></span>;
   }
   return (
@@ -605,16 +607,16 @@ function Panel(p: { entry: Entry; now: number; playing: Channel | null; settings
     );
   }
   if (e.k === "mv" || e.k === "se") {
-    const item = e.k === "mv" ? e.movie : e.show;
+    const item = e.k === "mv" ? e.movie : e.show, n = nameAndYear(item.name, item.year);
     return (
       <aside class="sr-panel">
         <div class="sr-frame vod">
           <BigPoster key={item.poster} src={item.poster} />
           <span class="sr-shade" />
-          <div class="sr-vod-title">{item.name}</div>
+          <div class="sr-vod-title">{n.name}</div>
         </div>
         <div class="sr-info">
-          <div class="sr-info-d">{[item.year ? String(item.year) : null, item.rating && item.rating > 0 ? `★ ${item.rating.toFixed(1)}` : null].filter((x) => !!x).join(", ")}</div>
+          <div class="sr-info-d">{[n.year ? String(n.year) : null, item.rating && item.rating > 0 ? `★ ${item.rating.toFixed(1)}` : null].filter((x) => !!x).join(", ")}</div>
           {item.plot ? <div class="sr-info-s vod">{item.plot}</div> : null}
         </div>
       </aside>

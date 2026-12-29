@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ageMark, askedTitles, countryName, dollars, parseFacts, pickResult } from "./filmFacts";
+import { ageMark, askedTitles, countryName, dollars, nameAndYear, parseFacts, pickResult } from "./filmFacts";
 import { parseResults } from "./tmdb";
 
 describe("the name of a film in a playlist as what TMDB is asked", () => {
@@ -61,5 +61,14 @@ describe("the page's facts", () => {
     expect([ageMark("PG-13"), ageMark("TV-14"), ageMark("16"), ageMark("R"), ageMark(""), ageMark("Btl. (FSK)")]).toEqual(["13+", "14+", "16+", "R", null, null]);
     expect(dollars(1500000, "en")).toBe("$1,500,000");
     expect(countryName({ code: "", name: "Atlantis" }, "ru")).toBe("Atlantis");
+  });
+});
+
+describe("the name under a poster", () => {
+  it("leaves the year to the line below, once", () => {
+    expect(nameAndYear("Интерстеллар (2014)", 2014)).toEqual({ name: "Интерстеллар", year: 2014 });
+    expect(nameAndYear("Dune [2021] ")).toEqual({ name: "Dune", year: 2021 });
+    expect(nameAndYear("Леон", 1994)).toEqual({ name: "Леон", year: 1994 });
+    for (const n of ["1917", "Blade Runner 2049", "(2012)", "Мумия (HD)"]) expect(nameAndYear(n)).toEqual({ name: n, year: null });
   });
 });
