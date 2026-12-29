@@ -20,6 +20,31 @@ class SoundTrackTextTest {
     }
 
     @Test
+    fun `a track shows its language and its own name`() {
+        val ru = java.util.Locale.forLanguageTag("ru")
+        fun shown(label: String, lang: String?) = SoundTrackText.shown(label, lang, ru)
+        assertEquals("Русский", shown("", "rus"))
+        assertEquals("Русский · Дубляж", shown("Дубляж", "ru"))
+        assertEquals("Русский · MVO (LostFilm)", shown("MVO (LostFilm)", "rus"))
+        assertEquals("Дубляж", shown("Дубляж", null))
+        assertEquals("Немецкий", shown("", "ger"))
+        assertNull(shown("", "und"))
+        // The language is not said twice.
+        assertEquals("Русская озвучка", shown("Русская озвучка", "rus"))
+        assertEquals("Русский", shown("Russian", "rus"))
+        assertEquals("Русский 2", shown("русский 2", "rus"))
+    }
+
+    @Test
+    fun `libvlc's own words give way to the language`() {
+        val ru = java.util.Locale.forLanguageTag("ru")
+        assertEquals("Русский", SoundTrackText.shown("Track 2 - [Russian]", "rus", ru))
+        assertEquals("Русский · Дубляж", SoundTrackText.shown("Дубляж - [Russian]", "rus", ru))
+        assertEquals("Track 2 - [Russian]", SoundTrackText.shown("Track 2 - [Russian]", null, ru))
+        assertNull(SoundTrackText.shown("Track 2", null, ru))
+    }
+
+    @Test
     fun `the line under a name says the channels and the sound's own name`() {
         assertEquals("5.1 · Dolby Digital", SoundTrackText.detail("audio/ac3", 6))
         assertEquals("5.1 · Dolby Digital", SoundTrackText.detail("A52 Audio (aka AC3)", 6))

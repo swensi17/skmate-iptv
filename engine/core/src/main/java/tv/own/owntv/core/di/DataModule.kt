@@ -256,7 +256,13 @@ val dataModule = module {
         SourceRepository(
             get(), get(), get(), get(), get(), get(), get(),
             playbackQuirkDao = get(), playbackPrefsDao = get(), recordingDao = get(), reminderDao = get(), customize = get(),
+            releaseGuides = { get<tv.own.owntv.core.epg.PlaylistGuides>().release(it) },
         )
+    }
+    single {
+        tv.own.owntv.core.epg.PlaylistGuides(get(), get(), get(), get(), get()) {
+            tv.own.owntv.core.epg.GuideDefaults.read(androidContext().assets)
+        }
     }
     // settings, sourceRepository, channelDao, movieDao, seriesDao
     single { tv.own.owntv.core.nav.NavVisibility(get(), get(), get(), get(), get(), get()) }

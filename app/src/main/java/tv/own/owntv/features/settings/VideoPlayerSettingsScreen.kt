@@ -597,7 +597,7 @@ internal fun videoQuickBinding(key: String, vm: SettingsViewModel): VideoQuickBi
         }
         "vp_audio_lang" -> {
             val code by vm.preferredAudioLang.collectAsStateWithLifecycle()
-            link(langName(code))
+            link(audioLangName(code))
         }
         "vp_surround" -> {
             val mode by vm.surroundMode.collectAsStateWithLifecycle()
@@ -694,13 +694,18 @@ internal fun langName(code: String): String = when (code) {
     else -> TrackLanguages.displayName(code, LocalConfiguration.current.locales[0])
 }
 
+/** The language of the sound: with none picked it is the app's own. */
+@Composable
+internal fun audioLangName(code: String): String =
+    if (code.isEmpty()) stringResource(R.string.settings_language_as_app) else langName(code)
+
 /** No preference first, then (audio only) the title's original language, then every language by name. */
 @Composable
 internal fun languageOptions(withOriginal: Boolean): List<Pair<String, String>> {
     val display = LocalConfiguration.current.locales[0]
     val codes = listOf("") + listOfNotNull(TrackLanguages.ORIGINAL.takeIf { withOriginal }) +
         remember(display) { TrackLanguages.sortedFor(display) }
-    return codes.map { it to langName(it) }
+    return codes.map { it to if (withOriginal) audioLangName(it) else langName(it) }
 }
 
 internal fun nearestSubSize(scale: Float) = SUB_SIZES.minByOrNull { kotlin.math.abs(it.first - scale) } ?: SUB_SIZES[1]
@@ -1665,7 +1670,7 @@ internal fun VideoPlayerGroupRows(
             icon = OwnTVIcon.AUDIO,
             title = stringResource(R.string.settings_preferred_audio_language),
             desc = stringResource(R.string.settings_preferred_audio_language_description),
-            value = SettingValue.Choice(langName(audioLang)),
+            value = SettingValue.Choice(audioLangName(audioLang)),
             modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.AUDIO_LANG)),
             onClick = { savedScroll = scrollState.value; dialog = Dialog.AUDIO_LANG },
         )

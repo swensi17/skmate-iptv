@@ -476,7 +476,8 @@
     <string name="settings_shared">Společné</string>
     <string name="settings_open_subtitles_access_priority">Pro společný Worker SkMate IPTV nechte obojí prázdné. Vlastní adresa Workeru má přednost před přímým klíčem API. Přihlášení k účtu zůstává specifické pro profil.</string>
     <string name="settings_remove_custom_access">Odebrat vlastní přístup</string>
-    <string name="settings_preferred_audio_language">Preferovaný jazyk zvuku</string>
+    <string name="settings_preferred_audio_language">Jazyk zvuku</string>
+    <string name="settings_language_as_app">Podle aplikace</string>
     <string name="settings_audio_sync">Synchronizace zvuku</string>
     <string name="settings_audio_sync_description">Posuňte zvuk dopředu nebo dozadu, aby odpovídal obrazu. Funguje v obou přehrávačích (mpv i ExoPlayer).</string>
     <string name="settings_output_audio_delay">Zpoždění pro tento výstup</string>

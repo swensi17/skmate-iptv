@@ -2465,6 +2465,9 @@ fun OwnTVShell(
                   // With the channel panel open the picture is in its window, and so is its error.
                   androidx.compose.runtime.CompositionLocalProvider(
                       tv.own.owntv.player.LocalFinishedVideo provides clip,
+                      tv.own.owntv.player.LocalFilmExtras provides remember(zapSource) {
+                          tv.own.owntv.player.filmExtras(zapSource, movieVm, seriesVm)
+                      },
                       tv.own.owntv.player.LocalHudErrorFrame provides (if (docked) videoDock else null),
                       tv.own.owntv.player.LocalTvBoxCornerClock provides tv.own.owntv.player.infoClockPlace(
                           cornerClock, cornerClockPos, overVideo = playerClockStyle.position.takeIf { playerClock },

@@ -472,7 +472,8 @@
     <string name="settings_shared">Умумӣ</string>
     <string name="settings_open_subtitles_access_priority">Барои истифодаи Worker-и умумии SkMate IPTV ҳарду майдонро холӣ гузоред. URL-и Worker-и худӣ аз калиди мустақими API афзалият дорад. Сеансҳои аккаунт барои ҳар профил алоҳида мемонанд.</string>
     <string name="settings_remove_custom_access">Дастрасии худро нест кардан</string>
-    <string name="settings_preferred_audio_language">Забони дилхоҳи садо</string>
+    <string name="settings_preferred_audio_language">Забони садо</string>
+    <string name="settings_language_as_app">Мисли барнома</string>
     <string name="settings_audio_sync">Ҳамоҳангии садо</string>
     <string name="settings_audio_sync_description">Садоро пеш ё қафо баред, то бо видео ҳамоҳанг шавад. Дар ҳарду плеер (mpv ва ExoPlayer) кор мекунад.</string>
     <string name="settings_output_audio_delay">Таъхир барои ин баромад</string>

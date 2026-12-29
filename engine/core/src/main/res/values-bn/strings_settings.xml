@@ -472,7 +472,8 @@
     <string name="settings_shared">শেয়ার করা</string>
     <string name="settings_open_subtitles_access_priority">SkMate IPTV-এর শেয়ার করা Worker ব্যবহার করতে দুটিই ফাঁকা রাখুন। কাস্টম Worker URL সরাসরি API কী-এর চেয়ে অগ্রাধিকার পায়। অ্যাকাউন্ট সেশন প্রতিটি প্রোফাইলের জন্য আলাদা থাকে।</string>
     <string name="settings_remove_custom_access">কাস্টম অ্যাক্সেস সরান</string>
-    <string name="settings_preferred_audio_language">পছন্দের অডিও ভাষা</string>
+    <string name="settings_preferred_audio_language">অডিওর ভাষা</string>
+    <string name="settings_language_as_app">অ্যাপের মতো</string>
     <string name="settings_audio_sync">অডিও সিঙ্ক</string>
     <string name="settings_audio_sync_description">ভিডিওর সঙ্গে মেলাতে অডিও আগে বা পরে সরান। দুটি প্লেয়ারেই কাজ করে (mpv ও ExoPlayer)।</string>
     <string name="settings_output_audio_delay">এই আউটপুটের জন্য বিলম্ব</string>

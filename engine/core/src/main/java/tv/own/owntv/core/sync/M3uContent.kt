@@ -37,7 +37,10 @@ enum class M3uContent(val live: Boolean, val movies: Boolean, val series: Boolea
 
 /** Tells for every entry of one playlist whether it is a channel, a film or an episode. */
 internal class M3uSorter(private val content: M3uContent) {
-    private class Group(val films: Boolean, val series: Boolean)
+    private class Group(val films: Boolean, val series: Boolean) {
+        /** The number of its last numbered part, see [isNextPart]. */
+        var part = 0
+    }
 
     /** A list has thousands of entries and a few dozen groups: each name is looked at once. */
     private val groups = HashMap<String, Group>()
@@ -49,7 +52,21 @@ internal class M3uSorter(private val content: M3uContent) {
         M3uContent.AUTO -> if (e.isVod) filed(e) else streamed(e)
     }
 
-    private fun isEpisode(e: M3uEntry): Boolean = XTREAM_SERIES in e.streamUrl || M3uSyncer.namesEpisode(e.name)
+    private fun isEpisode(e: M3uEntry): Boolean =
+        XTREAM_SERIES in e.streamUrl || M3uSyncer.namesEpisode(e.name) || isNextPart(e)
+
+    /**
+     * "1", "2", "3" or "1.First steps" in a group named after the show. Only as a run from the first one: a film
+     * called "300" or "9" stands alone, and a film of a numbered list carries its year.
+     */
+    private fun isNextPart(e: M3uEntry): Boolean {
+        val group = groupOf(e.groupTitle)
+        if (e.groupTitle == null || group.films || group.series || e.type != null || e.tvgType != null) return false
+        val number = M3uSyncer.partNumber(e.name)?.takeIf { YEAR !in e.name } ?: return false
+        val next = if (group.part == 0) number == 1 else number in group.part + 1..group.part + PART_GAP
+        if (next) group.part = number
+        return next
+    }
 
     /**
      * Tagged as a film or a series, or a single video file. A film's tag loses only to a group of series and a name
@@ -63,12 +80,13 @@ internal class M3uSorter(private val content: M3uContent) {
 
     /**
      * Not a file. A channel, unless its address is a panel's film or episode, or both the group and the name
-     * say so: a group "Films" alone also holds film channels, so the name has to carry a year or an episode.
+     * say so: a group "Films" alone also holds film channels, so the name has to carry a year or an episode. A season
+     * and an episode written out are enough by themselves: a group is often called by the show.
      */
     private fun streamed(e: M3uEntry): MediaType {
         if (e.type != null || e.tvgType != null || e.catchup != null || e.tvgId != null) return MediaType.LIVE
         val group = groupOf(e.groupTitle)
-        val episode = (group.films || group.series) && M3uSyncer.namesEpisode(e.name)
+        val episode = M3uSyncer.namesSeason(e.name) || (group.films || group.series) && M3uSyncer.namesEpisode(e.name)
         return when {
             XTREAM_SERIES in e.streamUrl || episode -> MediaType.SERIES
             XTREAM_MOVIE in e.streamUrl || ((group.films || group.series) && YEAR in e.name) -> MediaType.MOVIE
@@ -86,6 +104,9 @@ internal class M3uSorter(private val content: M3uContent) {
 
     private companion object {
         val NONE = Group(films = false, series = false)
+
+        /** A few parts may be missing from the run. */
+        const val PART_GAP = 10
 
         /** `http://host/movie/user/password/123.m3u8` and its series twin, the way a panel hands them out. */
         val XTREAM_MOVIE = Regex("""/movie/[^/]+/[^/]+/\d+(\.\w+)?(\?.*)?$""")

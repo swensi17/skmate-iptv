@@ -5,6 +5,7 @@ import android.util.Log
 import tv.own.owntv.core.database.dao.CategoryDao
 import tv.own.owntv.core.database.dao.ChannelDao
 import tv.own.owntv.core.database.dao.MovieDao
+import tv.own.owntv.core.database.dao.SeriesDao
 import tv.own.owntv.core.model.MediaType
 
 /**
@@ -43,6 +44,17 @@ internal object M3uReclassifiedLive {
                 .forEach { categoryDao.deleteByRemoteIds(sourceId, MediaType.LIVE, it) }
         }
         Log.i(TAG, "M3U reclassified live prune sourceId=$sourceId removed=${stale.size} ms=${SystemClock.elapsedRealtime() - start}")
+        return stale.size
+    }
+
+    /**
+     * The shows that were one episode each ("1 сезон 5 серия" read as a show's name), now that the entry belongs to its
+     * real show. They are most of what is stored, and the shrink guard would keep them all.
+     */
+    suspend fun pruneEpisodesAsShows(sourceId: Long, seenShows: Set<String>, seenAsEpisode: Set<String>, seriesDao: SeriesDao): Int {
+        if (seenAsEpisode.isEmpty()) return 0
+        val stale = staleKeys(seriesDao.remoteIdsForSource(sourceId), seenShows, seenAsEpisode)
+        stale.chunked(SyncSupport.QUERY_CHUNK).forEach { seriesDao.deleteByRemoteIds(sourceId, it) }
         return stale.size
     }
 

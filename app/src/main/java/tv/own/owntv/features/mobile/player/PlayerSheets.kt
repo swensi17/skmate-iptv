@@ -21,6 +21,7 @@ import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.mobile.recordLine
 import tv.own.owntv.player.PlaybackEngine
 import tv.own.owntv.player.SleepTimer
+import tv.own.owntv.player.SoundTrackText
 import tv.own.owntv.player.TrackOption
 import tv.own.owntv.player.ZoomMode
 import tv.own.owntv.player.label
@@ -56,6 +57,8 @@ internal fun PlayerSheets(playback: MobilePlayback, state: PlayerState) {
         PlayerSheet.SPEED -> SpeedSheet(engine, close)
         PlayerSheet.QUALITY -> QualitySheet(engine, close)
         PlayerSheet.SLEEP -> SleepSheet(close)
+        PlayerSheet.EPISODES -> EpisodesSheet(playback.models.series, close)
+        PlayerSheet.ABOUT -> AboutSheet(playback, close)
     }
 }
 
@@ -69,16 +72,20 @@ private fun MoreSheet(playback: MobilePlayback, state: PlayerState) {
     val speed by engine.speed.collectAsStateWithLifecycle()
     val live by playback.models.live.catchupActive.collectAsStateWithLifecycle()
     val zoomLabel = zoom.label()
+    if (!playback.live) {
+        FilmSheet(playback, state, FilmTracks(audio, subtitles, qualities.size, zoomLabel, "${speed}x"))
+        return
+    }
     MobileListSheet(playback.titles().title, { if (state.sheet == PlayerSheet.MORE) state.sheet = null }) { close ->
         fun open(label: Int, icon: OwnTVIcon, sheet: PlayerSheet, line: String? = null) = item {
             MobileRow(stringResource(label), { close { state.sheet = sheet } }, line = line, icon = icon)
         }
-        if (playback.live) channelRows(playback, close)
+        channelRows(playback, close)
         if (audio > 0) open(R.string.player_tool_audio, OwnTVIcon.AUDIO, PlayerSheet.AUDIO)
         if (subtitles > 0) open(R.string.player_tool_subtitles, OwnTVIcon.SUBTITLE, PlayerSheet.SUBTITLES)
         if (qualities.size > 1) open(R.string.player_tool_quality, OwnTVIcon.VIDEO, PlayerSheet.QUALITY)
         open(R.string.player_tool_aspect, OwnTVIcon.ASPECT, PlayerSheet.ZOOM, zoomLabel)
-        if (!playback.live || live) open(R.string.player_tool_speed, OwnTVIcon.MOTION, PlayerSheet.SPEED, "${speed}x")
+        if (live) open(R.string.player_tool_speed, OwnTVIcon.MOTION, PlayerSheet.SPEED, "${speed}x")
         open(R.string.player_sleep_timer, OwnTVIcon.BEDTIME, PlayerSheet.SLEEP)
     }
 }
@@ -103,11 +110,13 @@ private fun LazyListScope.channelRows(playback: MobilePlayback, close: (() -> Un
 
 @Composable
 private fun TrackSheet(title: String, tracks: List<TrackOption>, none: String?, onPick: (TrackOption?) -> Unit, onDismiss: () -> Unit) {
+    // Two tracks of one language are told apart by a number, and by what each of them is.
+    val names = SoundTrackText.distinct(tracks.map { it.displayLabel() })
     MobileListSheet(title, onDismiss) { close ->
         if (none != null) item { MobileCheckRow(none, tracks.none { it.selected }) { close { onPick(null) } } }
         items(tracks.size) { i ->
             val track = tracks[i]
-            MobileCheckRow(track.displayLabel(), track.selected) { close { onPick(track) } }
+            MobileCheckRow(names[i], track.selected, line = track.detail) { close { onPick(track) } }
         }
     }
 }

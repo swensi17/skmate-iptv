@@ -472,7 +472,8 @@
     <string name="settings_shared">Umumiy</string>
     <string name="settings_open_subtitles_access_priority">SkMate IPTV ning umumiy Workerʼidan foydalanish uchun ikkala maydonni boʻsh qoldiring. Oʻz Worker URL manzilingiz bevosita API kalitidan ustun. Hisob seanslari har bir profil uchun alohida qoladi.</string>
     <string name="settings_remove_custom_access">Oʻz kirishingizni oʻchirish</string>
-    <string name="settings_preferred_audio_language">Afzal ovoz tili</string>
+    <string name="settings_preferred_audio_language">Ovoz tili</string>
+    <string name="settings_language_as_app">Ilovadagidek</string>
     <string name="settings_audio_sync">Ovoz sinxronligi</string>
     <string name="settings_audio_sync_description">Ovozni videoga moslash uchun oldinga yoki orqaga suring. Ikkala pleyerda ishlaydi (mpv va ExoPlayer).</string>
     <string name="settings_output_audio_delay">Shu chiqish uchun kechikish</string>

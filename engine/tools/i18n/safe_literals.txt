@@ -2506,6 +2506,11 @@
 1	url	core/src/main/java/tv/own/owntv/core/epg/OwnLogo.kt	https://
 1	protocol	core/src/main/java/tv/own/owntv/core/epg/OwnLogo.kt	saved:
 1	regex	core/src/main/java/tv/own/owntv/core/epg/OwnLogo.kt	saved:([0-9a-f]{16,64}\\.png)
+1	technical	core/src/main/java/tv/own/owntv/core/epg/PlaylistGuides.kt	${s.url.trimEnd('/')}/xmltv.php?username=$u&password=$p
+1	technical	core/src/main/java/tv/own/owntv/core/epg/PlaylistGuides.kt	PlaylistGuides
+2	technical	core/src/main/java/tv/own/owntv/core/epg/PlaylistGuides.kt	UTF-8
+1	technical	core/src/main/java/tv/own/owntv/core/epg/PlaylistGuides.kt	sourceId=${gone.id} deleted with ${free.size} guides
+1	technical	core/src/main/java/tv/own/owntv/core/epg/PlaylistGuides.kt	source_removed
 1	protocol	core/src/main/java/tv/own/owntv/core/home/HomeFeed.kt	${snapshot.mediaType.name}:${snapshot.tmdbId}
 1	protocol	core/src/main/java/tv/own/owntv/core/home/HomeFeed.kt	1080p FHD
 1	protocol	core/src/main/java/tv/own/owntv/core/home/HomeFeed.kt	4K
@@ -3093,6 +3098,7 @@
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Closes the app, after a question.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	EXIT
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Each tile is a glyph in a disc over its caption; focus lights the disc. The viewer's own order and hidden
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Episode picker of the show on screen (series only).
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Errors name the path (screens.home.children[2].style.padding) and what to change: fix and send again.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	FAVORITE
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Floating mini player.
@@ -3107,6 +3113,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Multi-picture grid.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Opens Settings: always kept, so a layout can be undone from the player.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Opens the app's search.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Opens the app's settings; Back returns to the picture.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Opens the channel list.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Opens the programme guide.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Opens the volume panel.
@@ -3133,6 +3140,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Shrinks the picture into a floating mini player.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Sleep timer.
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Sound-only mode.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Starts the film or the episode again from its beginning.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Starts the multi-picture grid (only when enabled in settings).
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Stops playback after a chosen time.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Subtitle picker; the badge shows how many tracks exist.
@@ -3144,6 +3152,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Use colours with less than 3:1 contrast against what they sit on, tiles narrower than 72, captions or icons smaller than 60-70%.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Video quality of streams that offer several.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Video quality.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	What the film or the episode is about, when it is known.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Whole screens drawn from blocks: spec = {"screens": {"<screen id>": <root block>}}. Each screen below says
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Your own icon or picture: any block icon / image takes src = an https link to a png, svg or webp.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	actions
@@ -6162,7 +6171,6 @@
 1	log	core/src/main/java/tv/own/owntv/core/sync/CatalogPriority.kt	CatalogPriority
 1	log	core/src/main/java/tv/own/owntv/core/sync/CatalogPriority.kt	pagesLeft=${row.lastPage - row.nextPage + 1}
 1	log	core/src/main/java/tv/own/owntv/core/sync/CatalogPriority.kt	priority category sourceId=${row.sourceId} type=${row.mediaType} cat=${row.categoryRemoteId}
-1	url	core/src/main/java/tv/own/owntv/core/sync/ImportFinalizer.kt	${s.url.trimEnd('/')}/xmltv.php?username=$u&password=$p
 1	log	core/src/main/java/tv/own/owntv/core/sync/ImportFinalizer.kt	ImportFinalizer
 1	log	core/src/main/java/tv/own/owntv/core/sync/ImportFinalizer.kt	Metadata eviction: cache=$cache matches=$matches
 1	log	core/src/main/java/tv/own/owntv/core/sync/ImportFinalizer.kt	Unable to register the portal guide for sourceId=${source.id}
@@ -6225,6 +6233,7 @@
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	M3U series flush sourceId=${s.id} final=$final shows=${shows.size} dbInserted=${inserts.size}
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	M3U truncated-name rescue: ${rescued.size} row(s) relinked to their full name
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	Not a playlist: no EXTM3U or EXTINF in the answer
+1	regex	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	^(\\d{1,4})(?:$|[.)]\\s*\\D)
 3	technical	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	channels
 1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	channels_fts
 1	url	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	content://
@@ -7752,7 +7761,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePlayerChoice.kt	%02x
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePlayerChoice.kt	SHA-256
 1	preference-key	player-core/src/main/java/tv/own/owntv/player/LivePlayerChoice.kt	live_player_channel
-1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	\0
+2	empty	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	\0
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	$channels.0
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	$it FPS
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${(if (onExo) exoBackend?.frameFacts() else layoutListener.last) ?: "buffer ?"},
@@ -7767,6 +7776,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:adaptive-livedelay=$ARCHIVE_LIVE_DELAY_MS
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:adaptive-maxbuffer=${maxOf(LOW_SPEC_HLS_BUFFER_MS, caching)}
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:adaptive-maxheight=$it
+1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:audio-language=${mpvLanguageList(it)}
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:deinterlace-mode=yadif2x
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:deinterlace=-1
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:deinterlace=0
@@ -7934,7 +7944,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/MpvLoadOptions.kt	video-sync
 1	technical	player-core/src/main/java/tv/own/owntv/player/MpvLoadOptions.kt	wait_keyframe=1
 2	technical	player-core/src/main/java/tv/own/owntv/player/MpvLoadOptions.kt	yes
-11	empty	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	\0
+12	empty	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	\0
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	$STREAM_RECONNECT_OPTIONS,$LIVE_TS_RECONNECT_OPTIONS
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	$reason — archive rescue: reopening mid-GOP catch-up in software decode
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	$reason — rescue rung 1: hwdec=mediacodec-copy (GL compositing)
@@ -8289,6 +8299,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$i/selected
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$i/title
 3	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$i/type
+1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$i/visual-impaired
 3	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/count
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	trimmed probe found no audio — re-probing fully
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	ua=${if (currentUserAgent.isNullOrBlank()) "default" else "custom"}
@@ -8537,6 +8548,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/SmartBuffer.kt	gib
 1	technical	player-core/src/main/java/tv/own/owntv/player/SmartBuffer.kt	kib
 1	technical	player-core/src/main/java/tv/own/owntv/player/SmartBuffer.kt	mib
+2	empty	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	\0
 1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	$name $nth
 1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	${i + 1}
 3	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	AAC
@@ -8550,7 +8562,10 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	MP3
 3	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	MPEG
 1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	Opus
+1	regex	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	Track \\d+
 1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	Vorbis
+1	regex	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	\\s*-\\s*\\[[^\\]]+\\]$
+1	regex	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	\\s*\\d+$
 1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	a/52
 1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	a/52 b
 1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	a52
@@ -8572,12 +8587,15 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	mpeg
 1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	mpeg aac
 1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	mpga
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	nar
 1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	opus
+1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	qad
 1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	true-hd
 1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	truehd
 1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	vnd.dts
 1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	vorbis
 1	technical	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	·
+1	regex	player-core/src/main/java/tv/own/owntv/player/SoundTrackText.kt	тифло|комментар|незряч|слабовидящ|commentar|kommentar|descripti|described|visual(ly)? impaired|\\baudio desc|\\bad\\b
 3	empty	player-core/src/main/java/tv/own/owntv/player/StartBuffer.kt	\0
 1	technical	player-core/src/main/java/tv/own/owntv/player/StartBuffer.kt	%02x
 1	technical	player-core/src/main/java/tv/own/owntv/player/StartBuffer.kt	,
@@ -8624,6 +8642,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleFonts.kt	sans-serif
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleLanguage.kt	\0
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleLanguage.kt	,
+1	regex	player-core/src/main/java/tv/own/owntv/player/SubtitleLanguage.kt	[^\\p{L}]+
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleLanguage.kt	alb
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleLanguage.kt	arm
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleLanguage.kt	baq
@@ -8655,6 +8674,9 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleLanguage.kt	msa
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleLanguage.kt	mya
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleLanguage.kt	nld
+1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleLanguage.kt	nno
+1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleLanguage.kt	nob
+1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleLanguage.kt	nor
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleLanguage.kt	per
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleLanguage.kt	ron
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleLanguage.kt	rum
@@ -8662,6 +8684,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleLanguage.kt	slo
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleLanguage.kt	sqi
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleLanguage.kt	tib
+1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleLanguage.kt	und
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleLanguage.kt	wel
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleLanguage.kt	zho
 2	empty	player-core/src/main/java/tv/own/owntv/player/SubtitleShift.kt	\0
@@ -8677,6 +8700,11 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleShift.kt	vtt
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleShift.kt	webvtt
 2	technical	player-core/src/main/java/tv/own/owntv/player/SurfaceFrameRate.kt	DEPRECATION
+1	technical	player-core/src/main/java/tv/own/owntv/player/TrackMemory.kt	#${typeIndex + 1}
+1	technical	player-core/src/main/java/tv/own/owntv/player/TrackMemory.kt	${track.lang}|${track.name()}
+1	regex	player-core/src/main/java/tv/own/owntv/player/TrackMemory.kt	([A-Za-z]{2,3}(?:-[A-Za-z0-9-]+)?)\\|(.+)
+1	technical	player-core/src/main/java/tv/own/owntv/player/TrackMemory.kt	[A-Za-z]{2,3}(?:-[A-Za-z0-9-]+)?
+1	technical	player-core/src/main/java/tv/own/owntv/player/TrackMemory.kt	und
 1	technical	player-core/src/main/java/tv/own/owntv/player/VideoQuality.kt	video/
 1	technical	player-core/src/main/java/tv/own/owntv/player/VlcFonts.kt	.cache-
 1	technical	player-core/src/main/java/tv/own/owntv/player/VlcFonts.kt	.cache/fontconfig

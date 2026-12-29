@@ -472,7 +472,8 @@
     <string name="settings_shared">Delt</string>
     <string name="settings_open_subtitles_access_priority">La begge stå tomme for å bruke SkMate IPTVs delte Worker. En egen Worker-URL har forrang over en direkte API-nøkkel. Kontoøkter er fortsatt profilspesifikke.</string>
     <string name="settings_remove_custom_access">Fjern egendefinert tilgang</string>
-    <string name="settings_preferred_audio_language">Foretrukket lydspråk</string>
+    <string name="settings_preferred_audio_language">Lydspråk</string>
+    <string name="settings_language_as_app">Som i appen</string>
     <string name="settings_audio_sync">Lydsynkronisering</string>
     <string name="settings_audio_sync_description">Forskyv lyden fremover eller bakover for å få den til å samsvare med videoen. Virker i begge avspillerne (mpv og ExoPlayer).</string>
     <string name="settings_output_audio_delay">Forsinkelse for denne utgangen</string>

@@ -116,6 +116,13 @@ class EpgSourceStore(private val context: Context) {
         }
     }
 
+    /** Off the list with the playlist that brought it; unlike [remove], that playlist may bring it again. */
+    suspend fun release(id: Long) {
+        context.epgStore.edit { prefs ->
+            prefs[Keys.LIST] = EpgSourceJson.write(EpgSourceJson.parse(prefs[Keys.LIST]).filterNot { it.id == id })
+        }
+    }
+
     /** Guide URLs the user removed. Automatic guide attachment (ImportFinalizer) never adds them back. */
     suspend fun dismissed(): Set<String> = context.epgStore.data.first()[Keys.DISMISSED].orEmpty()
 

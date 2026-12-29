@@ -45,6 +45,16 @@ class GuideDefaults(private val providers: List<Provider>, private val shared: L
             return wanted.filterNot { GuideKey.of(it.url) in taken }
         }
 
+        /**
+         * Those of [listed] that only a deleted playlist [brought]: no playlist [left] names them, and the user has not
+         * given them a name of their own.
+         */
+        internal fun toRelease(listed: List<EpgSource>, brought: List<DefaultGuide>, left: List<DefaultGuide>): List<EpgSource> {
+            val kept = left.mapTo(HashSet()) { GuideKey.of(it.url) }
+            val free = brought.filterNot { GuideKey.of(it.url) in kept }
+            return listed.filter { on -> free.any { GuideKey.of(it.url) == GuideKey.of(on.url) && it.name.trim() == on.name } }
+        }
+
         fun read(assets: android.content.res.AssetManager): GuideDefaults =
             assets.open(ASSET).bufferedReader().use { parse(it.readText()) }
 

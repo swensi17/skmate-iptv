@@ -32,6 +32,7 @@ class SourceRepository(
     private val recordingDao: tv.own.owntv.core.database.dao.RecordingDao,
     private val reminderDao: tv.own.owntv.core.database.dao.ReminderDao,
     private val customize: tv.own.owntv.core.customize.CustomizationStore,
+    private val releaseGuides: suspend (SourceEntity) -> Unit,
 ) {
     fun observeSources(profileId: Long): Flow<List<SourceEntity>> = sourceDao.observeForProfile(profileId)
 
@@ -95,7 +96,8 @@ class SourceRepository(
     /**
      * Deletes the playlist and everything remembered for its items: watch history and resume
      * positions, engine pins, sound-only marks, audio delays, and every profile's zoom, volume and track choices. Those rows
-     * are keyed by content, not by a foreign key, so without this they outlived the playlist forever.
+     * are keyed by content, not by a foreign key, so without this they outlived the playlist forever. The guides only
+     * this playlist brought go too.
      */
     suspend fun deleteSource(source: SourceEntity) {
         runCatching { reminderDao.deleteForSource(source.id) }
@@ -103,8 +105,10 @@ class SourceRepository(
         runCatching { recordingDao.deleteRulesForSource(source.id) }
         // Before the content goes: a row is known to be this playlist's by its channel, film or episode.
         runCatching { sourceDao.forgetWatched(source.id) }
-        runCatching { customize.playlistDeleted((sourceDao.getById(source.id) ?: source).identity(), source.id) }
+        val stored = sourceDao.getById(source.id) ?: source
+        runCatching { customize.playlistDeleted(stored.identity(), source.id) }
         sourceDao.delete(source)
+        runCatching { releaseGuides(stored) }
         runCatching { playbackQuirkDao.deleteBySource(source.id) }
         runCatching { playbackPrefsDao.deleteBySource(source.id) }
     }

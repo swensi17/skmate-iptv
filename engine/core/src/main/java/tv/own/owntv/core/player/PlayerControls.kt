@@ -57,7 +57,6 @@ enum class PlayerControl(
      * the television because falling behind inserts it and pushes the rest right.
      */
     GO_LIVE(ControlCluster.MEDIA, ControlHost.BOTH, R.string.player_tool_catchup),
-    VOLUME(ControlCluster.MEDIA, ControlHost.BOTH, R.string.player_tool_volume),
 
     /**
      * Screen brightness. Phone-only and correctly so: a television's brightness is the television's,
@@ -65,11 +64,17 @@ enum class PlayerControl(
      */
     BRIGHTNESS(ControlCluster.MEDIA, ControlHost.MOBILE_ONLY, R.string.player_tool_brightness),
 
-    /** Playback speed. Was television-only for no reason anybody could name; the phone has it too. */
-    SPEED(ControlCluster.MEDIA, ControlHost.BOTH, R.string.player_tool_speed),
+    /** The film or the episode again from its beginning. Only while it can be wound. */
+    FROM_START(ControlCluster.MEDIA, ControlHost.BOTH, R.string.player_from_start),
+
+    /** Another episode of the show on screen, without leaving the player. Series only. */
+    EPISODES(ControlCluster.MEDIA, ControlHost.BOTH, R.string.content_episodes),
+    FAVOURITE(ControlCluster.MEDIA, ControlHost.BOTH, R.string.player_tool_favorite),
     SUBTITLES(ControlCluster.MEDIA, ControlHost.BOTH, R.string.player_tool_subtitles),
     AUDIO(ControlCluster.MEDIA, ControlHost.BOTH, R.string.player_tool_audio),
-    FAVOURITE(ControlCluster.MEDIA, ControlHost.BOTH, R.string.player_tool_favorite),
+
+    /** Playback speed. Was television-only for no reason anybody could name; the phone has it too. */
+    SPEED(ControlCluster.MEDIA, ControlHost.BOTH, R.string.player_tool_speed),
 
     /** Jump back into this channel's archive. Live catch-up channels only. */
     CATCH_UP(ControlCluster.MEDIA, ControlHost.BOTH, R.string.player_tool_catchup),
@@ -101,6 +106,19 @@ enum class PlayerControl(
      */
     QUALITY(ControlCluster.TOOLS, ControlHost.BOTH, R.string.player_tool_quality),
 
+    /** What the film or the episode is about. Only when something is known. */
+    DESCRIPTION(ControlCluster.TOOLS, ControlHost.BOTH, R.string.content_media_overview),
+
+    /**
+     * Stop playing after a while. In the bar on both apps — the phone had it only on the
+     * sound-only screen and the floating window, the television not at all.
+     */
+    SLEEP_TIMER(ControlCluster.TOOLS, ControlHost.BOTH, R.string.player_sleep_timer),
+
+    /** The app's settings; the picture waits aside and Back returns to it. */
+    SETTINGS(ControlCluster.TOOLS, ControlHost.BOTH, R.string.settings_title),
+    VOLUME(ControlCluster.TOOLS, ControlHost.BOTH, R.string.player_tool_volume),
+
     /** The channel list over the picture. Phone-only today; the television reaches it with Left. */
     CHANNEL_LIST(ControlCluster.TOOLS, ControlHost.MOBILE_ONLY, R.string.content_channel_overlay_title),
 
@@ -117,12 +135,6 @@ enum class PlayerControl(
 
     /** Record the channel already playing. Only exists once the setting is on. */
     RECORD(ControlCluster.TOOLS, ControlHost.BOTH, R.string.recording_record),
-
-    /**
-     * Stop playing after a while. In the bar on both apps — the phone had it only on the
-     * sound-only screen and the floating window, the television not at all.
-     */
-    SLEEP_TIMER(ControlCluster.TOOLS, ControlHost.BOTH, R.string.player_sleep_timer),
 
     INFO(ControlCluster.TOOLS, ControlHost.BOTH, R.string.player_tool_info),
 

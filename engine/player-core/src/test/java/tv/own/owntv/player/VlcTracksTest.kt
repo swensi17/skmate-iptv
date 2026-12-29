@@ -45,6 +45,8 @@ class VlcTracksTest {
         assertEquals("5.1 · Dolby Digital", details[0])
         assertTrue(details[1].orEmpty().endsWith("AAC"))
         assertEquals(listOf(null, null, null), VlcTracks.details(both, listed = 3))
+        assertEquals(listOf("rus", "rus"), VlcTracks.languages(both, listed = 2))
+        assertEquals(listOf(null, null, null), VlcTracks.languages(both, listed = 3))
     }
 
     @Test

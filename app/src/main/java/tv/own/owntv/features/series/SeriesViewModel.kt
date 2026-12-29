@@ -340,6 +340,54 @@ class SeriesViewModel(
     private val _playingSeries = MutableStateFlow<SeriesEntity?>(null)
     val playingSeries: StateFlow<SeriesEntity?> = _playingSeries.asStateFlow()
 
+    private val _playingEpisode = MutableStateFlow<EpisodeEntity?>(null)
+    val playingEpisode: StateFlow<EpisodeEntity?> = _playingEpisode.asStateFlow()
+
+    /** Every episode of the show on screen, whichever page is open. */
+    val playingEpisodes: StateFlow<List<EpisodeEntity>> = _playingSeries
+        .flatMapLatest { s -> if (s == null) flowOf(emptyList()) else seriesDao.episodesBySeries(s.id) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** How much of each of them was watched, 0..1. */
+    val playingSeen: StateFlow<Map<Long, Float>> = combine(ctx, _playingSeries) { c, s -> c.profileId to s }
+        .flatMapLatest { (profile, s) ->
+            if (profile < 0 || s == null) flowOf(emptyList())
+            else progressDao.observeSeriesEpisodeProgress(profile, s.id)
+        }
+        .map { rows ->
+            rows.filter { it.durationMs > 0 }
+                .associate { it.itemId to (it.positionMs.toFloat() / it.durationMs).coerceIn(0f, 1f) }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /** What the episode on screen is about: the words found for it, the playlist's own, or the show's. */
+    val playingAbout: StateFlow<String?> = combine(_playingSeries, _playingEpisode) { s, ep -> s to ep }
+        .transformLatest { (s, ep) ->
+            // The playlist's words at once, the found ones may take a request.
+            emit(ep?.plot?.ifBlank { null } ?: s?.plot)
+            if (s == null || ep == null) return@transformLatest
+            val found = runCatching { metadata.resolveEpisode(s, ep)?.overview }.getOrNull()
+            if (!found.isNullOrBlank()) emit(found)
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Another episode of the show on screen, from its saved place unless the settings say never. */
+    fun playAnother(episode: EpisodeEntity) {
+        val show = _playingSeries.value?.takeIf { it.id == episode.seriesId } ?: return
+        val before = _playingEpisode.value
+        saveEpisodeProgressNow()
+        viewModelScope.launch {
+            val never = settings.resumeMode.first() == SettingsRepository.ResumeMode.NEVER
+            val at = if (never) 0L else savedPositionMs(episode)
+            val season = seriesDao.episodesBySeriesOnce(show.id)
+                .filter { it.seasonNumber == episode.seasonNumber }.sortedBy { it.episodeNumber }
+            // Stopped, or something else started, while the database was read.
+            if (_playingSeries.value?.id != show.id || _playingEpisode.value != before) return@launch
+            startQueue(show, season, episode, at)
+            pointPageAt(show, episode, before)
+        }
+    }
+
     private val _selectedSeason = MutableStateFlow(1)
     val selectedSeason: StateFlow<Int> = _selectedSeason.asStateFlow()
 
@@ -421,6 +469,7 @@ class SeriesViewModel(
                 playingEpisodeRef = PlayingEpisodeRef(
                     ep, q.profileId, tv.own.owntv.core.player.enginePinKey(q.show.sourceId, "EPISODE", ep.remoteId),
                 )
+                _playingEpisode.value = ep
                 subtitleController.setEpisode(q.profileId, q.show, ep, q.parentTmdbId)
                 pointPageAt(q.show, ep, before)
                 recordWatched(q.profileId, ep)
@@ -1053,6 +1102,7 @@ class SeriesViewModel(
     /** Plays [queue] from [episode] without touching the page that is open. */
     private fun startQueue(show: SeriesEntity, queue: List<EpisodeEntity>, episode: EpisodeEntity, startPositionMs: Long) {
         _playingSeries.value = show
+        _playingEpisode.value = episode
         viewModelScope.launch {
             val pid = currentProfileId()
             if (pid != null && !tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, show.categoryId, profileDao, categoryDao)) return@launch

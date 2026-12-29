@@ -116,6 +116,16 @@ class PlayerControlsTest {
     }
 
     @Test
+    fun `a film's tools go in the order the web app has them`() {
+        val film = listOf(
+            PlayerControl.FROM_START, PlayerControl.EPISODES, PlayerControl.FAVOURITE, PlayerControl.SUBTITLES,
+            PlayerControl.AUDIO, PlayerControl.SPEED, PlayerControl.ASPECT, PlayerControl.DESCRIPTION,
+            PlayerControl.SLEEP_TIMER, PlayerControl.SETTINGS,
+        )
+        listOf(true, false).forEach { tv -> assertEquals(film, PlayerControl.orderFor(tv).filter { it in film }) }
+    }
+
+    @Test
     fun `the order is the television's own, control for control`() {
         // The reference, written out. the television's HUD renders from this list, so if the two
         // ever disagree something moved on a shipped screen — which is exactly what this phase is
@@ -124,11 +134,12 @@ class PlayerControlsTest {
         assertEquals(
             listOf(
                 PlayerControl.GO_LIVE,
-                PlayerControl.VOLUME,
-                PlayerControl.SPEED,
+                PlayerControl.FROM_START,
+                PlayerControl.EPISODES,
+                PlayerControl.FAVOURITE,
                 PlayerControl.SUBTITLES,
                 PlayerControl.AUDIO,
-                PlayerControl.FAVOURITE,
+                PlayerControl.SPEED,
                 PlayerControl.CATCH_UP,
                 PlayerControl.PREVIOUS_CHANNEL,
                 PlayerControl.OTHER_CHANNELS,
@@ -136,11 +147,14 @@ class PlayerControlsTest {
                 PlayerControl.ENGINE,
                 PlayerControl.ASPECT,
                 PlayerControl.QUALITY,
+                PlayerControl.DESCRIPTION,
+                PlayerControl.SLEEP_TIMER,
+                PlayerControl.SETTINGS,
+                PlayerControl.VOLUME,
                 PlayerControl.MINI_PLAYER,
                 PlayerControl.AUDIO_ONLY,
                 PlayerControl.MULTIVIEW,
                 PlayerControl.RECORD,
-                PlayerControl.SLEEP_TIMER,
                 PlayerControl.INFO,
                 PlayerControl.REPORT,
                 PlayerControl.EXIT,
