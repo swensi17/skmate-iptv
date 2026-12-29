@@ -5,7 +5,7 @@ import { scoped } from "./scope";
 const KEY = "skmate.vodFavorites.v1";
 const KEEP = 500;
 
-const markOf = (place: string, kind: "movie" | "series", id: string): string => `${place}|${kind}|${id}`;
+export const filmMarkOf = (place: string, kind: "movie" | "series", id: string): string => `${place}|${kind}|${id}`;
 
 export function loadFilmMarks(): string[] {
   try {
@@ -14,11 +14,11 @@ export function loadFilmMarks(): string[] {
   } catch { return []; }
 }
 
-export const isMarked = (marks: readonly string[], place: string, kind: "movie" | "series", id: string): boolean => marks.indexOf(markOf(place, kind, id)) >= 0;
+export const isMarked = (marks: readonly string[], place: string, kind: "movie" | "series", id: string): boolean => marks.indexOf(filmMarkOf(place, kind, id)) >= 0;
 
 /** Marks or unmarks; the marks as they are now. */
 export function toggleFilmMark(place: string, kind: "movie" | "series", id: string): string[] {
-  const k = markOf(place, kind, id), was = loadFilmMarks();
+  const k = filmMarkOf(place, kind, id), was = loadFilmMarks();
   const next = was.indexOf(k) >= 0 ? was.filter((x) => x !== k) : [k, ...was].slice(0, KEEP);
   try { localStorage.setItem(scoped(KEY), JSON.stringify(next)); } catch { /* storage full: the mark is just not kept */ }
   return next;
@@ -28,6 +28,6 @@ export function toggleFilmMark(place: string, kind: "movie" | "series", id: stri
 export function markedOf<T extends Movie | Show>(items: readonly T[], marks: readonly string[], placeOf: (id: string) => string, kind: "movie" | "series"): T[] {
   const at = new Map<string, number>();
   marks.forEach((m, i) => at.set(m, i));
-  const rank = (i: T) => at.get(markOf(placeOf(i.id), kind, i.id));
+  const rank = (i: T) => at.get(filmMarkOf(placeOf(i.id), kind, i.id));
   return items.filter((i) => rank(i) !== undefined).sort((a, b) => (rank(a) as number) - (rank(b) as number));
 }
