@@ -167,6 +167,8 @@ val dataModule = module {
     }
     // Under a film's page: the other parts, films like it, those of an actor, all from the viewer's own library.
     single { tv.own.owntv.core.picks.FilmMore(get(), get(), get(), get(), get()) }
+    // The film hall: SkMate's own catalogue and the list the films of a viewer's library are known by.
+    single { tv.own.owntv.core.kino.KinoStore(androidContext(), get()) }
     // Gates the TMDB Trending download to once every 5–8 days per playlist and holds the shared
     // candidate list; deliberately DataStore, not Room (derived state, no migration, no backup).
     single { tv.own.owntv.core.trending.TrendingScheduleStore(androidContext()) }
