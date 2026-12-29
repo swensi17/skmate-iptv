@@ -136,9 +136,9 @@ function About({ facts, plot, compact, photos }: { facts: FilmFacts | null; plot
 export function VodDetails(p: {
   item: Movie | Show;
   kind: "movie" | "series";
-  source: VodSource;
+  source: Pick<VodSource, "episodes">;
   settings: FactsSettings & Pick<Settings, "filmTrailer" | "motion">;
-  progressOf: (id: string) => Progress | undefined;
+  progressOf: (id: string) => Pick<Progress, "positionMs" | "durationMs"> | undefined;
   favorite: boolean;
   onFavorite: () => void;
   /** A film marked as watched or not; [minutes]: how long it runs, when that is known. */
@@ -146,7 +146,10 @@ export function VodDetails(p: {
   onPlayMovie: (m: Movie, startMs: number) => void;
   onPlayEpisode: (show: Show, episodes: Episode[], e: Episode, startMs: number) => void;
   onClose: () => void;
+  /** Opened from the player, over the film that waits there: Play goes back to it, and no trailer runs behind. */
+  watching?: { episode: string } | undefined;
 }) {
+  const next = (list: readonly Episode[]) => list.filter((e) => e.id === p.watching?.episode)[0] ?? upNext(list, p.progressOf);
   const [episodes, setEpisodes] = useState<Episode[] | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const [season, setSeason] = useState<number | null>(null);
@@ -159,7 +162,7 @@ export function VodDetails(p: {
     let live = true;
     setEpisodes(null); setFailed(null); setSeason(null); setWhole(false);
     p.source.episodes(p.item as Show).then(
-      (list) => { if (live) { setEpisodes(list); setSeason(upNext(list, p.progressOf)?.season ?? null); } }, // the season being watched, not the first
+      (list) => { if (live) { setEpisodes(list); setSeason(next(list)?.season ?? null); } }, // the season being watched, not the first
       (e: unknown) => { if (live) { setEpisodes([]); setFailed(String(e instanceof Error ? e.message : e)); } },
     );
     return () => { live = false; };
@@ -177,11 +180,11 @@ export function VodDetails(p: {
   }, [p.item.id, episodes === null, failed]);
 
   const { facts, still } = useFilmFacts(p.item, p.kind === "movie" ? "movie" : "tv", p.settings, compact);
-  const clips = p.settings.filmTrailer && p.settings.motion !== "off" && trailerHere() ? facts?.trailers ?? [] : [];
+  const clips = !p.watching && p.settings.filmTrailer && p.settings.motion !== "off" && trailerHere() ? facts?.trailers ?? [] : [];
   const seasons = useMemo(() => (episodes ? seasonsOf(episodes) : []), [episodes]);
   const inSeason = useMemo(() => (episodes ?? []).filter((e) => e.season === season), [episodes, season]);
   // Where Play goes in a show: the first episode not watched to the end (Android's watching order).
-  const nextUp = useMemo(() => upNext(episodes ?? [], p.progressOf), [episodes]);
+  const nextUp = useMemo(() => next(episodes ?? []), [episodes]);
   const rows = whole ? inSeason : episodesAround(inSeason, nextUp?.id);
 
   const movie = p.kind === "movie" ? (p.item as Movie) : null;
@@ -189,7 +192,8 @@ export function VodDetails(p: {
   const resumable = left && canResume(left.positionMs, left.durationMs) ? left : undefined;
   const watched = !!movie && !!left && isWatched(left.positionMs, left.durationMs);
   const play = (fromMs: number) => {
-    if (movie) p.onPlayMovie(movie, fromMs);
+    if (p.watching) p.onClose();
+    else if (movie) p.onPlayMovie(movie, fromMs);
     else if (nextUp && episodes) p.onPlayEpisode(p.item as Show, episodes, nextUp, fromMs);
   };
 
@@ -254,10 +258,10 @@ export function VodDetails(p: {
                 <>
                   <button type="button" class="film-btn film-play" data-focus="vd-play" onClick={() => play(resumable ? resumable.positionMs : 0)}>
                     <Icon name="play" size={30} />
-                    <span>{resumable ? `${movie ? t("vodResume") : t("vodResumeEpisode", { name: episodeLabel(nextUp as Episode) })} ${clockOf(resumable.positionMs)}`
+                    <span>{p.watching ? (movie ? t("vodContinue") : t("vodResumeEpisode", { name: episodeLabel(nextUp as Episode) })) : resumable ? `${movie ? t("vodResume") : t("vodResumeEpisode", { name: episodeLabel(nextUp as Episode) })} ${clockOf(resumable.positionMs)}`
                       : movie ? t("homeMenuWatch") : t("vodPlayEpisode", { name: episodeLabel(nextUp as Episode) })}</span>
                   </button>
-                  {resumable ? <button type="button" class="film-btn" data-focus="vd-start" onClick={() => play(0)}>{t("vodStartOver")}</button> : null}
+                  {resumable && !p.watching ? <button type="button" class="film-btn" data-focus="vd-start" onClick={() => play(0)}>{t("vodStartOver")}</button> : null}
                 </>
               ) : (
                 // Nothing to play (yet): the page still holds the cursor, or the arrows moved the posters behind it.
@@ -267,7 +271,7 @@ export function VodDetails(p: {
                 </>
               )}
               <IconButton id="vd-fav" icon="favorite" on={p.favorite} label={t(p.favorite ? "homeRemoveFavourite" : "homeAddFavourite")} onClick={p.onFavorite} />
-              {movie ? <IconButton id="vd-watched" icon="check" on={watched} label={t(watched ? "filmUnwatched" : "filmWatched")} onClick={() => p.onWatched(!watched, facts?.minutes ?? null)} /> : null}
+              {movie && !p.watching ? <IconButton id="vd-watched" icon="check" on={watched} label={t(watched ? "filmUnwatched" : "filmWatched")} onClick={() => p.onWatched(!watched, facts?.minutes ?? null)} /> : null}
             </div>
           </div>
         </section>

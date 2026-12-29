@@ -3,7 +3,6 @@ import { NEXT_EPISODE_AT_END_MS, NEXT_EPISODE_CARD_MS, type Channel, type Episod
 import { Button, focusFirst, isBack, Presence } from "@skmate/ui";
 import { t } from "../i18n";
 import { canExit, exitApp, remoteKey } from "../platform";
-import { lookupFacts, posterUrl } from "../state/filmFacts";
 import type { Settings } from "../state/settings";
 import { defaultZoom, itemPrefs, showAudioTile, showSubtitleTile, type ZoomMode } from "@skmate/player";
 import { refuseSpeed, setVodSpeed, SPEED_LOOK_MS, speedHolds, speedOffered, vodSpeed } from "../state/speed";
@@ -14,7 +13,8 @@ import {
   AspectDialog, compactLayout, CornerClock, infoClockPlace, hms, Loading, PauseMark, PlayerError, SleepDialog, TrackDialog, useZoomStyle,
 } from "./PlayerChrome";
 import { FilmHud, type FilmTile } from "./FilmHud";
-import { AboutFilm, EpisodesDialog, SpeedDialog, speedText } from "./FilmWindows";
+import { VodDetails } from "./VodDetails";
+import { EpisodesDialog, SpeedDialog, speedText } from "./FilmWindows";
 import "./player.css";
 
 /** 1:05:09 or 5:09. */
@@ -181,21 +181,19 @@ export function VodPlayer(p: Props) {
     };
   }, [rate, canSpeed, engine]);
 
-  // What it is about: the provider's words, else TMDB's (the film's page has usually asked already).
-  const [story, setStory] = useState(p.item?.plot ?? "");
-  /** The playlist's own poster, else TMDB's. */
-  const [poster, setPoster] = useState<string | undefined>(p.item?.poster);
-  const plays = state === "playing";
-  useEffect(() => {
-    if (!plays || !p.item || !p.kind) return;
-    let live = true;
-    void lookupFacts(p.item, p.kind === "series" ? "tv" : "movie", p.settings).then((f) => {
-      if (!live || !f) return;
-      if (f.overview) setStory(f.overview);
-      if (f.poster && !p.item?.poster) setPoster(posterUrl(f.poster));
-    });
-    return () => { live = false; };
-  }, [plays, p.item]);
+  // The film's own page (VodDetails) over the player: the film waits under it, and goes on when the page is closed.
+  const waits = useRef(false);
+  const places = useMemo(() => (dialog === "about" ? p.series?.places() : undefined), [dialog === "about"]); // read once, as the page opens
+  const openAbout = () => {
+    waits.current = state === "playing" && !paused;
+    if (waits.current) togglePause();
+    setDialog("about");
+  };
+  const closeAbout = () => {
+    if (waits.current && pausedNow.current) togglePause();
+    waits.current = false;
+    closeDialog();
+  };
 
   // The settings (or a question) are gone from over the film: the remote is back on the controls.
   const covered = useRef(false);
@@ -230,7 +228,7 @@ export function VodPlayer(p: Props) {
       if (p.suspended) return; // a reminder asks over the film
       const swallow = () => { e.stopPropagation(); e.preventDefault(); };
       const k = remoteKey(e);
-      if (dialog) { if (isBack(e)) { swallow(); closeDialog(); } return; }
+      if (dialog) { if (isBack(e)) { swallow(); if (dialog === "about") closeAbout(); else closeDialog(); } return; }
       const onCard = (document.activeElement as HTMLElement | null)?.closest(".ch-next") !== null;
       if (isBack(e) && e.repeat) return; // a held Back is counted by installDpad (about a second closes the app)
       if (isBack(e)) { swallow(); if (card) dismiss(); else if (shown) { clearTimeout(hide.current); setShown(false); } else leave(); return; }
@@ -277,7 +275,7 @@ export function VodPlayer(p: Props) {
     ...(canSpeed ? [{ id: "vod-speed", icon: "speed" as const, label: rate === 1 ? t("vodSpeed") : speedText(rate), active: rate !== 1, run: () => setDialog("speed") }] : []),
     { id: "vod-aspect", icon: "aspect", label: t("tbAspect"), active: aspect !== "fit", run: () => setDialog("aspect") },
     { id: "vod-sleep", icon: "clock", label: t("tbSleep"), active: sleep !== null, run: () => setDialog("sleep") },
-    ...(story ? [{ id: "vod-about", icon: "info" as const, label: t("vodAbout"), run: () => setDialog("about") }] : []),
+    ...(p.item && p.kind ? [{ id: "vod-about", icon: "info" as const, label: t("vodAbout"), run: openAbout }] : []),
     ...(p.onOpenSettings ? [{ id: "vod-settings", icon: "settings" as const, label: t("navSettings"), run: () => { clearTimeout(hide.current); setShown(false); p.onOpenSettings?.(); } }] : []),
     ...(canExit() ? [{ id: "vod-exit", icon: "power" as const, label: t("sa_common_exit"), run: () => { leave(); exitApp(); } }] : []),
   ];
@@ -325,7 +323,12 @@ export function VodPlayer(p: Props) {
           onPick={(x) => { closeDialog(); if (dialog === "audio") { if (x) { if (engine === "avplay") rememberPlayer(itemKey, "avplay"); selectAudio(x); } } else selectSubtitle(x); }} />
       ) : null}
       {dialog === "speed" ? <SpeedDialog value={rate} onClose={closeDialog} onPick={(v) => { setRate(v); closeDialog(); }} /> : null}
-      {dialog === "about" ? <AboutFilm title={p.title} line={p.subtitle ?? null} story={story} poster={poster} onClose={closeDialog} /> : null}
+      {dialog === "about" && p.item && p.kind ? (
+        <VodDetails item={p.item} kind={p.kind} settings={p.settings} watching={{ episode: p.series?.current ?? "" }} onClose={closeAbout}
+          source={{ episodes: () => Promise.resolve([...(p.series?.episodes ?? [])]) }} progressOf={(id) => places?.(id)}
+          favorite={p.favorite ?? false} onFavorite={() => p.onFavorite?.()} onWatched={() => undefined} onPlayMovie={closeAbout}
+          onPlayEpisode={(_show, _all, e) => { if (e.id === p.series?.current) closeAbout(); else { report(); p.series?.play(e); } }} />
+      ) : null}
       {dialog === "episodes" && p.series ? (
         <EpisodesDialog episodes={p.series.episodes} current={p.series.current} places={p.series.places} onClose={closeDialog}
           onPick={(e) => { if (e.id === p.series?.current) { closeDialog(); return; } setDialog(null); report(); p.series?.play(e); }} />

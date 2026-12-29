@@ -2,6 +2,7 @@
    end. No blur, no shadows, nothing that moves by itself: one still, one wash over it, and only opacity changes.
    Margins, not flex gap (Chromium 47 and 53). */
 .film { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 10; overflow: hidden; background: var(--st-page); color: var(--st-text); font-family: var(--st-font); text-align: left; }
+.player .film { z-index: 40; } /* opened from the player */
 .film-art { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .film-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; opacity: .62; animation: film-in 200ms linear; }
 .film-art::after { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0;
