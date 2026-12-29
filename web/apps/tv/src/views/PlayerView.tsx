@@ -16,7 +16,7 @@ import {
 } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
 import { useLogoTint } from "./logoTint";
-import { fetchRenditions, LG_SUBTITLE_BASE, defaultZoom, itemPrefs, pictureMoved, showAudioTile, type TrackOption, showSubtitleTile, streamWarmer, WARM_NEXT_MS, type ZoomMode } from "@skmate/player";
+import { fetchRenditions, LG_SUBTITLE_BASE, itemPrefs, pictureMoved, showAudioTile, type TrackOption, showSubtitleTile, streamWarmer, WARM_NEXT_MS, type ZoomMode } from "@skmate/player";
 import { focusFirst, haptic, Icon, isBack, Presence, type IconName } from "@skmate/ui";
 import { t } from "../i18n";
 import { canExit, detectPlatform, exitApp, remoteKey, type RemoteKey } from "../platform";
@@ -26,6 +26,8 @@ const onTizen = typeof navigator !== "undefined" && detectPlatform() === "tizen"
 /** A TV whose own player opens recordings: Samsung or LG. */
 const onTv = onTizen || (typeof navigator !== "undefined" && detectPlatform() === "webos");
 import { channelKey } from "../state/favorites";
+import { channelZoom, keepChannelZoom } from "../state/channelZoom";
+import { historyKey } from "../state/history";
 import { desktop, startRecording, stopRecording, useFullScreen, useRecording } from "../state/desktop";
 import { GuideContext } from "../state/GuideContext";
 import { logoOf } from "./logoPick";
@@ -384,10 +386,9 @@ export function PlayerView(p: Props) {
   const sheet = p.settingsOpen === true;
   const [dialog, setDialog] = useState<"aspect" | "sleep" | "audio" | "subs" | "about" | null>(null);
   // Zoom (OwnTVPlayer setZoomModeByUser): each channel starts at the default zoom unless one was picked for it.
-  const zoomFor = (key: string): ZoomMode => itemPrefs.get(key)?.zoom ?? defaultZoom(settings.zoomMode, settings.aspect);
-  const [aspect, setAspect] = useState<ZoomMode>(() => zoomFor(itemKey));
-  useEffect(() => { setAspect(zoomFor(itemKey)); }, [itemKey, settings.zoomMode, settings.aspect]);
-  const pickZoom = (z: ZoomMode) => { setAspect(z); itemPrefs.rememberZoom(itemKey, z); };
+  const [aspect, setAspect] = useState<ZoomMode>(() => channelZoom(channel, settings));
+  useEffect(() => { setAspect(channelZoom(channel, settings)); }, [historyKey(channel), settings.zoomMode, settings.aspect]);
+  const pickZoom = (z: ZoomMode) => { setAspect(z); keepChannelZoom(channel, z); };
   const hideTimer = useRef<ReturnType<typeof setTimeout>>();
   /** The tile that opened a dialog or the sheet, focused again when it closes. */
   const lastTile = useRef<string | null>(null);
@@ -1461,7 +1462,7 @@ function AboutProgramme({ channel, at, cur, next, story, onClose }: {
   const [desc, setDesc] = useState<string | undefined>(cur?.desc);
   useEffect(() => {
     let live = true;
-    if (cur) guide.data.describe(channel.id, cur).then((d) => { if (live) setDesc(d); });
+    if (cur) guide.data.describeWhole(channel.id, cur).then((d) => { if (live) setDesc(d); });
     return () => { live = false; };
   }, [cur?.start, channel.id]);
   useEffect(() => { const id = setTimeout(() => focusFirst(document, "about-close"), 16); return () => clearTimeout(id); }, []);

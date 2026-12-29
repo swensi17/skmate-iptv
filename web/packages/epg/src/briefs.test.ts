@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BRIEF_FAR, BRIEF_MAX, briefText, Briefs, SLOT_MS } from "./briefs";
+import { BRIEF_BUDGET_OLD, BRIEF_FAR, BRIEF_MAX, briefText, Briefs, sentText, SLOT_MS, TAIL_BUDGET } from "./briefs";
 import { copyGuide, GuideCache, GuideWriter } from "./cache";
 import { MemoryKv } from "./kv";
 
@@ -59,6 +59,23 @@ describe("a guide on a TV with little room", () => {
     for (let c = 0; c < 20; c++) for (let h = 0; h < 24; h++) w.add(`c${c}`, prog(h, `${c} ${h} ${"о".repeat(300)}`));
     return { w, meta: await w.commit(new Map([["a", "c1"]]), new Map(), now, 1) };
   };
+  it("tells the whole of a long description of what is on and what follows, out of what is kept apart (#6137)", async () => {
+    for (const via of [(d: string) => d, (d: string, start: number) => sentText(d, start, now)]) {
+      const kv = new MemoryKv(), long = (h: number) => `${h} ${"slovo ".repeat(200)}konec`;
+      const w = new GuideWriter(kv, "p", now);
+      w.brief(0, BRIEF_BUDGET_OLD);
+      for (const h of [0, 1, 5, 20]) w.add("c1", { ...prog(h), desc: via(long(h), now + h * H) });
+      const c = new GuideCache(kv, "p", await w.commit(new Map([["a", "c1"]]), new Map(), now, 1));
+      expect((await c.describe("c1", now))?.length).toBe(BRIEF_MAX);
+      for (const h of [0, 1, 5]) expect(await c.describeWhole("c1", now + h * H)).toBe(long(h));
+      expect((await c.describeWhole("c1", now + 20 * H))?.length).toBe(BRIEF_FAR);
+    }
+  });
+  it("the rests never pass their size, however long the guide's texts are", () => {
+    const t = new Briefs(now, TAIL_BUDGET, 0, true);
+    for (let c = 0; c < 1500; c++) for (let h = 0; h < 9; h++) t.add(`c${c}`, prog(h, `${c} ${h} ${"о".repeat(2_000)}`));
+    expect(t.size).toBeLessThanOrEqual(TAIL_BUDGET);
+  });
   it("tells about what is on and what follows", async () => {
     const kv = new MemoryKv();
     const { meta } = await write(kv, true);

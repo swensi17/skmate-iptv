@@ -115,6 +115,10 @@ const ADULT_DEFAULT_PIN = "0000";
 /** Stands in for the channel list while it is still being read: the guide starts only on the whole list. */
 const NO_CHANNELS: Channel[] = [];
 
+/** A film's or a show's page; [under]: the page it was opened from, which Back returns to. */
+interface OpenedFilm { item: Movie | Show; kind: "movie" | "series"; under?: OpenedFilm | undefined }
+const filmsOpened = (top: OpenedFilm | null): OpenedFilm[] => { const out: OpenedFilm[] = []; for (let d: OpenedFilm | null | undefined = top; d; d = d.under) out.unshift(d); return out; };
+
 export function App() {
   // settings functions (Android): «Прямой эфир открывается в виде» Телегид = Live TV is drawn as the guide
   // (OwnTVShell.kt liveMode EpgScreen); [guideAsLive] tells that guide from the menu's own Guide.
@@ -143,7 +147,7 @@ export function App() {
     setMultiview({ grid: openGrid(c, max), limit: 0 });
     void maxConnections(pl.active?.url ?? "").then((limit) => setMultiview((cur) => (cur ? { ...cur, limit } : cur)));
   };
-  const [details, setDetails] = useState<{ item: Movie | Show; kind: "movie" | "series" } | null>(null);
+  const [details, setDetails] = useState<OpenedFilm | null>(null);
   const [settings, setSettings] = useState<Settings>(load);
   // settings functions (Android): where the channels screen starts (Запуск приложения › Избранное; Просмотр и списки
   // › the last category and channel), set before it is first drawn.
@@ -347,7 +351,7 @@ export function App() {
     if (picking) { setPicking(false); return true; }
     if (pickingAvatar) { setPickingAvatar(false); setTimeout(() => document.querySelector<HTMLElement>('.tb-rail [data-focus="nav-profile"]')?.focus(), 0); return true; }
     if (multiview) return true; // the multiview takes Back itself
-    if (details) { setDetails(null); return true; }
+    if (details) { setDetails(details.under ?? null); return true; }
     if (sheet) { sheetBack(); return true; }
     if (playing) { exitPlayer(); return true; }
     // The side menu: Back closes it, the focus goes back to the screen (OwnTVShell.kt closeMenuToContent).
@@ -577,11 +581,11 @@ export function App() {
   const filled = useMemo<Filled>(() => (listed ? { movies, series, sport } : known ?? ALL_FILLED), [listed, movies, series, sport, known]);
   useEffect(() => { if (listed) saveFilled(filledOf, filled); }, [listed, filledOf, filled]);
   /** A card of a cinema channel opens the channel itself; any other the film's or the show's page. */
-  const openVod = (item: Movie | Show, kind: "movie" | "series") => {
+  const openVod = (item: Movie | Show, kind: "movie" | "series", under?: OpenedFilm) => {
     const hit = cinema.channelOf(item);
     // The player gets the whole list, as from the channels screen: its categories are all the playlist's groups (the
     // section's list alone gave only the four or five cinema groups).
-    if (hit) open(hit.channel, allListFor(hit.channel, channels)); else setDetails({ item, kind });
+    if (hit) open(hit.channel, allListFor(hit.channel, channels)); else setDetails({ item, kind, under });
   };
   const playlistId = pl.active?.id ?? "";
   const [progressTick, setProgressTick] = useState(0);
@@ -1062,6 +1066,7 @@ export function App() {
           trackKey={`${playlistId}:${vodPlay.meta.kind}:${vodPlay.meta.itemId}`}
           onProgress={(positionMs, durationMs) => saveProgress(vodPlay.key, { ...vodPlay.meta, positionMs, durationMs, at: Date.now() })}
           onExit={() => { setVodPlay(null); setProgressTick((n) => n + 1); }} suspended={sheet || prompt !== null || asking}
+          library={vod ? { source: vod, onOpen: (item, kind) => { setVodPlay(null); setProgressTick((n) => n + 1); openVod(item, kind); } } : undefined}
           item={vodPlay.meta.item} kind={vodPlay.meta.kind} onOpenSettings={() => openSheet(null, "menu")}
           favorite={isMarked(filmMarks, placeOf(vodPlay.meta.itemId), vodPlay.meta.kind, vodPlay.meta.itemId)}
           onFavorite={() => setFilmMarks(toggleFilmMark(placeOf(vodPlay.meta.itemId), vodPlay.meta.kind, vodPlay.meta.itemId))}
@@ -1168,19 +1173,20 @@ export function App() {
           onRemind={(c, p) => { if (reminded(c, p)) rem.remove({ channel: remKey(c, p.start), start: p.start }); else if (canRemind(p.start, Date.now())) rem.add({ channel: historyKey(c), of: playlistOf(c, pl.active?.id ?? ""), channelName: c.name, title: p.title, start: p.start, stop: p.stop, lead: settings.reminderLead }); }} /> : null}
         {section === "sport" ? <SportView channels={channels} favorites={favorites} onOpen={open} onFav={toggleFavorite} /> : null}
         {section === "movies" || section === "series" ? (
-          <VodView kind={section === "movies" ? "movie" : "series"} playlist={pl.active?.id ?? ""} source={vod}
+          <VodView kind={section === "movies" ? "movie" : "series"} playlist={pl.active?.id ?? ""} source={vod} settings={settings}
             continueRow={continueRow.filter((r) => r.kind === (section === "movies" ? "movie" : "series"))}
             marked={(items) => markedOf(items, filmMarks, placeOf, section === "movies" ? "movie" : "series")} anyMarked={filmMarks.length > 0}
             onOpen={(item) => openVod(item, section === "movies" ? "movie" : "series")}
             onContinue={(r) => setDetails({ item: r.item, kind: r.kind })} />
         ) : null}
-        {details && vod ? (
-          <VodDetails item={details.item} kind={details.kind} source={vod} settings={settings} progressOf={progressOf(details.kind)}
-            favorite={isMarked(filmMarks, placeOf(details.item.id), details.kind, details.item.id)}
-            onFavorite={() => setFilmMarks(toggleFilmMark(placeOf(details.item.id), details.kind, details.item.id))}
-            onWatched={(on, minutes) => markWatched(details.item as Movie, on, minutes)}
-            onPlayMovie={playMovie} onPlayEpisode={playEpisode} onClose={() => setDetails(null)} />
-        ) : null}
+        {vod ? filmsOpened(details).map((d, i, all) => (
+          <VodDetails key={`film${i}`} item={d.item} kind={d.kind} source={vod} settings={settings} progressOf={progressOf(d.kind)} covered={i < all.length - 1}
+            library={{ source: vod, onOpen: (item, kind) => openVod(item, kind, d) }}
+            favorite={isMarked(filmMarks, placeOf(d.item.id), d.kind, d.item.id)}
+            onFavorite={() => setFilmMarks(toggleFilmMark(placeOf(d.item.id), d.kind, d.item.id))}
+            onWatched={(on, minutes) => markWatched(d.item as Movie, on, minutes)}
+            onPlayMovie={playMovie} onPlayEpisode={playEpisode} onClose={() => setDetails(d.under ?? null)} />
+        )) : null}
         {/* guide-sport-search: films and series are searched too (Android SearchScreen); OK on one opens its card. */}
         {section === "search" ? <SearchView channels={channels} marks={marks} favorites={favorites} onOpen={open} onArchive={openArchive} onUpcoming={openUpcoming} reminded={reminded} onFav={toggleFavorite}
           settings={settings} vod={vod} onOpenVod={(item, kind) => openVod(item, kind)}

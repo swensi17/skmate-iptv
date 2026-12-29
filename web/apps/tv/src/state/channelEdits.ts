@@ -1,5 +1,5 @@
 import { isAdultCategory, isAdultChannel, type Channel } from "@skmate/core";
-import { GuideData, type Programme } from "@skmate/epg";
+import { GuideData, normalizeForEpg, type Programme } from "@skmate/epg";
 import { isLogoRef } from "./logoPictures";
 import { scoped } from "./scope";
 
@@ -125,6 +125,35 @@ export function applyEdits(channels: readonly Channel[], edits: ChannelEdits): {
   return { shown, hidden };
 }
 
+/** "НТВ +2", "Первый канал (+4) HD": the network's name and the hours. A plus without a space before it is a name ("Канал+"). */
+const COPY = /^(.*\S)\s+\(?\+\s*(\d{1,2})\)?(?=\s|$)/;
+const CYRILLIC = /[а-яё]/i;
+
+/**
+ * The copies of a network for other time zones that no guide has a programme for: each takes the network's own from the
+ * same playlist. "+2" goes out two hours EARLIER than Moscow's (94 to 99 programmes of 100 in the guides that have both);
+ * a western "+1" goes out later, so only the lists in Cyrillic are read this way.
+ */
+export function zoneCopies(data: GuideData, channels: readonly Channel[]): Map<string, { epg: string; min: number }> {
+  const out = new Map<string, { epg: string; min: number }>();
+  const asked: Array<[string, string, number]> = [];
+  for (const c of channels) {
+    if (c.media || c.name.indexOf("+") < 0) continue;
+    const m = COPY.exec(c.name), h = m ? Number(m[2]) : 0;
+    if (!m || h < 1 || h > 11 || !CYRILLIC.test(c.name + c.group) || data.stored(c.id)) continue;
+    asked.push([c.id, normalizeForEpg(m[1] as string), h]);
+  }
+  if (asked.length === 0) return out;
+  const names = new Set(asked.map((a) => a[1])), base = new Map<string, string>();
+  for (const c of channels) {
+    if (c.media || COPY.test(c.name)) continue;
+    const n = normalizeForEpg(c.name), epg = names.has(n) && !base.has(n) && data.stored(c.id) ? data.links.get(c.id) : undefined;
+    if (epg) base.set(n, epg);
+  }
+  for (const [id, n, h] of asked) { const epg = base.get(n); if (epg) out.set(id, { epg, min: -60 * h }); }
+  return out;
+}
+
 /**
  * The guide as the viewer set it: a channel may show another one's guide, and be moved by some minutes. The guide
  * itself is not copied: the same object is seen through these links, so this costs nothing when nothing is set.
@@ -134,15 +163,18 @@ export function editGuide(data: GuideData, channels: readonly Channel[], edits: 
   // No edits at all (the usual case): nothing to walk but the playlist's own shifts.
   let any = channels.some((c) => c.guideShiftMin !== undefined);
   for (const _ in edits) { any = true; break; }
-  if (!any) return data;
+  const copies = zoneCopies(data, channels);
+  if (!any && copies.size === 0) return data;
   const redirects = new Map<string, string>();
   const shifts = new Map<string, number>();
   const idOf = new Map<string, string>();
   for (const c of channels) idOf.set(editKey(c), c.id);
   for (const c of channels) {
     const e = edits[editKey(c)];
-    const shift = e?.shiftMin ?? c.guideShiftMin;
+    const copy = e?.epgFrom ? undefined : copies.get(c.id);
+    const shift = e?.shiftMin ?? c.guideShiftMin ?? copy?.min;
     if (shift) shifts.set(c.id, shift);
+    if (copy) redirects.set(c.id, copy.epg);
     if (e?.epgFrom) { const from = idOf.get(e.epgFrom); const epg = from ? data.links.get(from) : undefined; if (epg) redirects.set(c.id, epg); }
   }
   if (redirects.size === 0 && shifts.size === 0) return data;

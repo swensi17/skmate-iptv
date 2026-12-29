@@ -1,7 +1,7 @@
 import type { Channel } from "@skmate/core";
 import { GuideData } from "./store";
 import { syncGuides, type EpgSource, type SourceOutcome, type Stage, type SyncOptions } from "./sync";
-import { briefText } from "./briefs";
+import { sentText } from "./briefs";
 import type { Programme } from "./xmltv";
 
 /*
@@ -76,7 +76,7 @@ export function serveGuideWorker(port: Port): void {
         return { ok: r.ok, status: r.status, body: { getReader: () => reader } } as unknown as Response;
       },
       sink: {
-        add: (id, p) => { batch.push(id, p.start, p.stop, p.title, p.desc && p.stop > o.descFrom && p.start < o.descUntil ? (o.brief ? briefText(p.desc, p.start, o.now) : p.desc) : undefined); },
+        add: (id, p) => { batch.push(id, p.start, p.stop, p.title, p.desc && p.stop > o.descFrom && p.start < o.descUntil ? (o.brief ? sentText(p.desc, p.start, o.now) : p.desc) : undefined); },
         get full() { return batch.length >= BATCH * FIELDS; },
         flush,
       },

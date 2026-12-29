@@ -15,6 +15,8 @@ export interface GuideBacking {
   need(from: number, to: number): void;
   /** The description of the programme of guide channel [epgId] starting at [start] (display time). */
   describe(epgId: string, start: number): Promise<string | undefined>;
+  /** The same, whole where a short one is kept (see GuideCache.describeWhole). */
+  describeWhole?(epgId: string, start: number): Promise<string | undefined>;
   /** Programmes of the whole stored guide whose title holds the words (see GuideCache.findTitles). */
   find?(query: string, limit?: number): Promise<Array<{ epg: string; programme: Programme }>>;
   /** All the stored programmes of one guide channel, read and not kept (see GuideCache.channel). */
@@ -73,6 +75,13 @@ export class GuideData {
     const backing = this.extent.backing;
     if (epg === undefined || !backing) return Promise.resolve(undefined);
     return backing.describe(epg, p.start).catch(() => undefined);
+  }
+
+  /** The whole description, where only its beginning is at hand (#6137). */
+  async describeWhole(channelId: string, p: Programme): Promise<string | undefined> {
+    const epg = this.links.get(channelId), read = this.extent.backing?.describeWhole;
+    const whole = epg !== undefined && read ? await read(epg, p.start).catch(() => undefined) : undefined;
+    return whole ?? this.describe(channelId, p);
   }
 
   /** The channel's whole programme, the archive's days too: from storage, for the one who asks, not kept in memory here. */

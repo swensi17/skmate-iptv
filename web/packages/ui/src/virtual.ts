@@ -53,10 +53,12 @@ export function clampIndex(index: number, delta: number, count: number): number 
  * What an arrow does past an end of a list of [count] rows, stood on [at]: the row to go to, "stay", or "leave" (the key
  * goes on to what is around the list). [wrap]: the list goes round, on a press only: a held key stops at the end.
  * [above]: there are buttons over the list, and ▲ on the first row goes to them; going round is left to the held ▲ (4PDA,
- * 28.12: a press threw people to the end of the list, and the buttons were not found).
+ * 28.12: a press threw people to the end of the list, and the buttons were not found). [chosen]: going round is the
+ * viewer's own setting, so a press goes round both ways (#6183) and the held ▲ is what leads to the buttons.
  */
-export function pastEnd(at: number, step: -1 | 1, count: number, how: { held: boolean; wrap: boolean; above: boolean }): number | "stay" | "leave" {
+export function pastEnd(at: number, step: -1 | 1, count: number, how: { held: boolean; wrap: boolean; above: boolean; chosen?: boolean }): number | "stay" | "leave" {
   if (!how.wrap) return "leave";
+  if (how.above && step < 0 && how.chosen) return how.held || count < 2 ? "leave" : count - 1;
   if (how.above && step < 0) return how.held && count > 1 && at <= 0 ? count - 1 : "leave";
   if (how.held) return "stay";
   return count > 1 ? (step > 0 ? 0 : count - 1) : "leave";

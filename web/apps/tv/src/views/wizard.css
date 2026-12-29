@@ -17,7 +17,7 @@ html.sw-open .loading { display: none; }
 
 /* The SKMATE logo top left (64 from the left, 48 from the top, 40 high) and the numbered steps top right (64, 52). */
 .sw-logo { position: absolute; left: 64px; top: 48px; height: 40px; width: auto; display: block; }
-.sw-steps { position: absolute; right: 64px; top: 52px; display: flex; align-items: center; }
+.sw-steps { position: absolute; right: 64px; top: 52px; z-index: 2; display: flex; align-items: center; }
 .sw-step { display: flex; align-items: center; }
 .sw-step + .sw-step { margin-left: 10px; }
 .sw-step-line { width: 22px; height: 2px; margin-right: 10px; background: #4a5059; }
@@ -29,6 +29,16 @@ html.sw-open .loading { display: none; }
 :root[data-theme="light"] .sw-step-num { border-color: #d9d3cb; }
 .sw-step.on .sw-step-line { background: var(--st-blue); }
 .sw-step.on .sw-step-num { background: var(--st-blue); border-color: var(--st-blue); color: var(--st-on-blue); }
+.sw-step.go { cursor: pointer; }
+.sw-step.go:hover .sw-step-num { box-shadow: 0 0 0 4px rgba(var(--st-ink-rgb), 0.14); }
+/* Back for a mouse (the program for a computer): on top at the left, in the wizard and in the page of a new source. */
+.top-back { position: absolute; left: 88px; top: 44px; z-index: 2; display: flex; align-items: center; height: 48px; padding: 0 20px 0 14px; border: 0; border-radius: 24px; outline: none; cursor: pointer;
+  background: rgba(var(--st-ink-rgb), 0.08); color: var(--st-text); font-family: var(--st-font); font-size: 18px; font-weight: 700; }
+.top-back > svg { flex: none; margin-right: 8px; }
+.top-back:hover { background: rgba(var(--st-ink-rgb), 0.16); }
+.sw-top-back { left: 276px; }
+:root[data-layout="compact"] .top-back { left: var(--pad-x); top: calc(var(--safe-top) + 6px); height: 40px; }
+:root[data-layout="compact"] .sw-top-back { display: none; }
 /* The current step's name beside its circle; it fades in as the step changes (Android also opens its width, 320 ms). */
 .sw-step-name { margin-left: 10px; font-size: 18px; font-weight: 700; color: var(--st-text); white-space: nowrap;
   animation: sw-fade 320ms cubic-bezier(0.4, 0, 0.2, 1) both; }

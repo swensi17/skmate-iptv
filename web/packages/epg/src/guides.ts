@@ -1,7 +1,7 @@
 import { distinctGuides } from "@skmate/core";
 import data from "./guides.json";
 
-export interface DefaultGuide { name: string; url: string; logos?: boolean }
+export interface DefaultGuide { name: string; url: string; logos?: boolean; /** Read only when the guides above leave many channels empty (sync.ts). */ fill?: boolean }
 interface Provider { name: string; hosts: string[]; guides: string[] }
 
 const providers = data.providers as Provider[];

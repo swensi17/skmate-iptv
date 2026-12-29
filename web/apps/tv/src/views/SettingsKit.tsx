@@ -5,6 +5,7 @@ import { useContext, useEffect, useLayoutEffect, useRef } from "preact/hooks";
 import { focusFirst, isBack } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { MarkShapes } from "./MarkShapes";
+import { holdProps } from "./longPress";
 import { SET_ICONS } from "./settingsIcons";
 
 /*
@@ -149,6 +150,8 @@ export function SRow(p: RowProps) {
       data-focus={p.id} aria-disabled={p.disabled || undefined}
       onClick={(e) => { if ((e as MouseEvent).detail !== 0 && !p.disabled) p.onOk?.(); }}
       onKeyDown={onKeyDown as never} onKeyUp={onKeyUp as never}
+      {...(p.onHold ? holdProps(p.onHold) : {})}
+      onContextMenu={p.onHold ? (e) => { e.preventDefault(); e.stopPropagation(); p.onHold?.(); } : undefined}
       onFocus={(e) => startMarquee(e.currentTarget as HTMLElement)}
       onBlur={(e) => { held.current = null; stopMarquee(e.currentTarget as HTMLElement); }}
     >

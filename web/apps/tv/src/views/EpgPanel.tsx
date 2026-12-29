@@ -56,6 +56,7 @@ export const EPG_CATALOG: Array<{ name: string; url: string }> = [
   { name: "it999 RU (epg.one)", url: "http://epg.it999.ru/ru2.xml.gz" },
   { name: "it999 Edem", url: "http://epg.it999.ru/edem.xml.gz" },
   { name: "epg.one", url: "http://epg.one/epg.xml.gz" },
+  { name: "iptvx.one", url: "https://iptvx.one/epg/epg_noarch.xml.gz" },
 ];
 
 /** How many guides feed the channels now: those the playlist names (when automatic) and the viewer's own, less those turned off. */

@@ -26,10 +26,11 @@
   </div>
   <p class="warn" id="warn" hidden data-t="warn">Вы вошли по PIN, без QR. Тот, кто следит за этой сетью Wi-Fi, сможет прочитать плейлист. В чужой сети отсканируйте QR.</p>
   <div id="form">
-    <div class="seg" id="seg" data-k="xtream" role="tablist">
+    <div class="seg three" id="seg" data-k="xtream" role="tablist">
       <span class="bubble"></span>
       <button type="button" class="tab on" data-k="xtream">Xtream</button>
       <button type="button" class="tab" data-k="m3u" data-t="link">Ссылка</button>
+      <button type="button" class="tab" data-k="file" data-t="file">Файл</button>
     </div>
     <div id="xtream">
       <label class="f"><input id="server" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder=" "><span data-t="server">Сервер</span></label>
@@ -41,7 +42,8 @@
       <label class="f"><input id="url" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder=" "><span data-t="url">Адрес плейлиста</span></label>
       <div class="err" id="e-url" hidden data-t="badLink">Проверьте ссылку: это должен быть веб-адрес</div>
     </div>
-    <label class="f"><input id="name" maxlength="60" placeholder=" "><span data-t="name">Название (необязательно)</span></label>
+    <p class="lead" id="file" hidden data-t="fileNet">Файл уходит через интернет. На телевизоре нажмите Телефон в другой сети и отсканируйте новый QR.</p>
+    <label class="f" id="namef"><input id="name" maxlength="60" placeholder=" "><span data-t="name">Название (необязательно)</span></label>
   </div>
 </main>
 <footer class="bar">
@@ -58,7 +60,7 @@
 (function () {
   "use strict";
   var en = !/^(ru|uk|be|kk|uz|ky|tg)/i.test(navigator.language || "");
-  var T = { tag: "Playlist to TV", link: "Link", server: "Server", user: "Login", pass: "Password", url: "Playlist address", name: "Name (optional)", badAddr: "Check the address, e.g. http://server.com:8080", badLink: "Check the link: it must be a web address",
+  var T = { file: "File", fileNet: "A file goes through the internet. On the TV press Phone on another network and scan the new QR.", tag: "Playlist to TV", link: "Link", server: "Server", user: "Login", pass: "Password", url: "Playlist address", name: "Name (optional)", badAddr: "Check the address, e.g. http://server.com:8080", badLink: "Check the link: it must be a web address",
     send: "Send to the TV", sending: "Sending…", sent: "Sent", confirm: "Confirm on the TV", next: "Continue", pinLead: "Enter the PIN from the TV screen",
     warn: "You came in with a PIN, without the QR. Anyone watching this Wi-Fi network could read the playlist. On someone else's network scan the QR.",
     pinBad: "Wrong PIN. Check the digits on the TV.", locked: "Too many wrong PINs. Scan the QR or press “New code” on the TV.",
@@ -100,6 +102,7 @@
   function okText(v) { return v.length > 0 && v.length <= 128 && !CTRL.test(v); }
   function ready() {
     if (asking()) return /^\d{6}$/.test(pin.value);
+    if (kind === "file") return false;
     return kind === "xtream" ? !!validUrl($("server").value) && okText($("user").value.trim()) && okText($("pass").value) : !!validUrl($("url").value);
   }
   function refresh() { go.disabled = !ready(); st.textContent = ""; }
@@ -121,6 +124,7 @@
     kind = k; $("seg").setAttribute("data-k", k);
     all(".tab", function (x) { if (x.getAttribute("data-k") === k) x.classList.add("on"); else x.classList.remove("on"); });
     $("xtream").hidden = k !== "xtream"; $("m3u").hidden = k !== "m3u";
+    $("file").hidden = k !== "file"; $("namef").hidden = $("go").hidden = k === "file";
     refresh();
   }
   all(".tab", function (t) { t.onclick = function () { pick(t.getAttribute("data-k")); }; });

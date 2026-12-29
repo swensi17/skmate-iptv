@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Programme } from "@skmate/epg";
 import { archiveLines, hasLines, windowOf, withHours } from "./dayLines";
 import { cursorRow } from "./guideCursor";
@@ -40,6 +40,9 @@ describe("archiveLines", () => {
   const ch = { id: "1", name: "One", url: "http://tv.example/one/index.m3u8?token=t", group: "", catchupDays: 7, catchupType: "flussonic" };
   const yes = () => true;
   const span: [number, number] = [midnight - 72 * H, midnight - 48 * H];
+  // The address of an archive is made against the clock: on another day these hours are out of its reach.
+  beforeAll(() => { vi.useFakeTimers({ now }); });
+  afterAll(() => { vi.useRealTimers(); });
 
   it("a day of the archive the guide has nothing for can be watched by the hour", () => {
     expect(archiveLines(ch, [p(0, 5)], ...span, now, yes, "rec")).toHaveLength(24);

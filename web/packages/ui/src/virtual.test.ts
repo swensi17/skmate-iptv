@@ -102,6 +102,13 @@ describe("past an end of a list", () => {
     expect(pastEnd(39, 1, 40, how(true, true, true))).toBe("stay");
     expect(pastEnd(39, 1, 40, how(false, false, true))).toBe("leave");
   });
+  it("going round chosen in the settings: a press goes round both ways, a held up leads to the buttons (#6183)", () => {
+    const chosen = (held: boolean, wrap = true) => ({ ...how(held, wrap, true), chosen: true });
+    expect(pastEnd(0, -1, 40, chosen(false))).toBe(39);
+    expect(pastEnd(0, -1, 40, chosen(true))).toBe("leave");
+    expect(pastEnd(39, 1, 40, chosen(false))).toBe(0);
+    expect(pastEnd(0, -1, 40, chosen(false, false))).toBe("leave");
+  });
   it("a list with nothing above it goes round both ways on a press", () => {
     expect(pastEnd(0, -1, 40, how(false, true, false))).toBe(39);
     expect(pastEnd(0, -1, 40, how(true, true, false))).toBe("stay");
