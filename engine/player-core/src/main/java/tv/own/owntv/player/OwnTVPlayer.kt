@@ -5365,7 +5365,7 @@ class OwnTVPlayer(
                                 // Both are skipped on emulators (translated GL crashes) and software above
                                 // 1080p (it can't sustain it — the guard would trip; a clean error is better).
                             } else {
-                                android.util.Log.w(TAG, "direct failed — retries exhausted")
+                                android.util.Log.w(TAG, "direct failed — retries exhausted, showing error")
                                 scope.launch {
                                     if (gen != loadGeneration) return@launch
                                     // The other engine opens the decoder its own way, or takes a software one: a film gets
