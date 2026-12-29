@@ -58,7 +58,7 @@
     await until("каналы Xtream", () => row("Икс 1"));
   }
   async function first() {
-    localStorage.setItem("skmate.settings.v1", JSON.stringify({ language: "ru", theme: "dark", epgShared: false, weatherOn: false, updateOnStart: false, metadataOn: false, preview: false }));
+    localStorage.setItem("skmate.settings.v1", JSON.stringify({ language: "ru", theme: "dark", epgShared: false, weatherOn: false, updateOnStart: false, metadataOn: false, preview: false, vodApart: true }));
     await net();
     await wizard();
     await until("телегид Xtream", () => /Передача \d/.test(text()), 240000); mark("guide", text().slice(0, 200)); await shot("guide");
@@ -67,6 +67,7 @@
     await click("cm-fav"); await until("избранное", () => (localStorage.getItem("skmate.favorites.v1") ?? "").includes("Икс 2")); await esc();
     if (at("cm-fav")) await esc();
 
+    await click("nav-kino"); await until("медиатека", () => at("kn-f-from") && at("kn-f-cat"), 60000); mark("kino");
     await click("nav-movies"); await until("фильмы Xtream", () => /Фильм \d|Боевики/.test(text())); mark("films", text().slice(0, 160)); await shot("films");
     await click("nav-series"); await until("сериалы Xtream", () => /Сериал \d|Драмы/.test(text())); mark("series");
 

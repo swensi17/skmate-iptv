@@ -1,5 +1,5 @@
 diff --git a/web/apps/tv/src/App.tsx b/web/apps/tv/src/App.tsx
-index ac57068e..2d057848 100644
+index 8cdce29f..49d39c97 100644
 --- a/web/apps/tv/src/App.tsx
 +++ b/web/apps/tv/src/App.tsx
 @@ -55,6 +55,7 @@ import { setCategoriesPlaylist } from "./state/categories";
@@ -16,9 +16,9 @@ index ac57068e..2d057848 100644
  import { DrmGate } from "./drm/DrmGate";
 +import { useBring } from "./views/Bring";
  import type { VodSource } from "./state/library";
- import { clipOf, isKino, KINO_PLACE, kinoSource, stillOf, useKinoOff, type KinoItem } from "./state/kino";
+ import { clipOf, HERE, isKino, kinoSource, stillOf, useKinoOff, type KinoItem } from "./state/kino";
  import { TrailerPlayer } from "./views/TrailerPlayer";
-@@ -149,7 +151,7 @@ export function App() {
+@@ -150,7 +152,7 @@ export function App() {
    const [multiview, setMultiview] = useState<{ grid: Grid; limit: number } | null>(null);
    const openMultiview = (c: Channel) => {
      // Said before a channel is picked for the other half: that half stayed empty (#5427, #5465).
@@ -27,7 +27,7 @@ index ac57068e..2d057848 100644
      const max = clampTiles(settings.multiviewTiles);
      setPlaying(null);
      setMultiview({ grid: openGrid(c, max), limit: 0 });
-@@ -224,7 +226,7 @@ export function App() {
+@@ -225,7 +227,7 @@ export function App() {
    const { compact, orient } = useLayout();
    const bottomBar = compact && orient === "portrait";
    // Updates wait for the picture to end: nothing interrupts a channel.
@@ -36,7 +36,7 @@ index ac57068e..2d057848 100644
    const [sheetPage, setSheetPage] = useState<Page | null>(() => (place?.sheet ? (place.sheet as Page) : null));
    useEffect(() => { savePlace({ section, guideAsLive, sheet: sheet ? sheetPage ?? "" : null }); }, [section, guideAsLive, sheet, sheetPage]);
    // Where an open settings section came from, so one step back returns there: the menu, the channel screen, or the
-@@ -280,8 +282,12 @@ export function App() {
+@@ -281,8 +283,12 @@ export function App() {
        if (e.movementX === 0 && e.movementY === 0) return;
        const nav = document.querySelector(".tb-rail");
        const inside = nav?.contains(document.activeElement);
@@ -51,7 +51,7 @@ index ac57068e..2d057848 100644
      };
      document.addEventListener("mousemove", onMove, { passive: true });
      return () => document.removeEventListener("mousemove", onMove);
-@@ -369,13 +375,15 @@ export function App() {
+@@ -370,13 +376,15 @@ export function App() {
      // The guide goes back to the menu it was opened from; any other place to the channels.
      if (section === "guide") { focusRail(); return true; }
      if (section !== "live") { setSection("live"); return true; }
@@ -68,7 +68,7 @@ index ac57068e..2d057848 100644
  
    // The second Back of the two comes to the player that the first one opened: before the player's own answer to it.
    useEffect(() => {
-@@ -421,6 +429,11 @@ export function App() {
+@@ -422,6 +430,11 @@ export function App() {
      try { if (v && localStorage.getItem("skmate.ota.told") === v) v = null; else if (v) localStorage.setItem("skmate.ota.told", v); } catch { /* none */ }
      if (v) setTimeout(() => setFlash({ icon: "refresh", text: t("otaUpdated", { v: v! }) }), 1500);
    }, []);
@@ -80,7 +80,7 @@ index ac57068e..2d057848 100644
    useEffect(() => { if (!flash) return; const id = setTimeout(() => setFlash(null), 5000); return () => clearTimeout(id); }, [flash]);
    // A playlist that has just loaded after being added from the settings: say so, and take the viewer to the channels.
    const wasLoading = useRef(false);
-@@ -436,6 +449,13 @@ export function App() {
+@@ -437,6 +450,13 @@ export function App() {
      }
      wasLoading.current = loading;
    }, [pl.status.kind]);
@@ -94,7 +94,7 @@ index ac57068e..2d057848 100644
    const recEnd = useRecordingEnd();
    useEffect(() => {
      const e = recEnd.end;
-@@ -1019,9 +1039,10 @@ export function App() {
+@@ -1026,9 +1046,10 @@ export function App() {
      </>
    );
    // What Settings asks: its sheet opens over a playing channel too, so its questions must be drawn there as well.
@@ -106,7 +106,7 @@ index ac57068e..2d057848 100644
        {qr ? <QrDialog name={qr.name} address={qr.address} onClose={() => setQr(null)} /> : null}
        {doomedProfile ? (
          <Confirm
-@@ -1299,7 +1320,7 @@ export function App() {
+@@ -1311,7 +1332,7 @@ export function App() {
          ) : null}
        </nav>
        {/* The clock, the date and the weather (StageStatus.kt): on every screen but Settings; the menu does not move it. */}
@@ -1697,17 +1697,18 @@ index 641a9412..52433b44 100644
  import { FONTS, fontName } from "./SettingsRows";
  import { BigStepper, ChoiceList, InfoCard, SHeading, SIcon, SNote, SRow, tf, useSheet, useSheetBack, EditorLayer, type RowProps } from "./SettingsKit";
 diff --git a/web/apps/tv/src/views/SettingsRows.tsx b/web/apps/tv/src/views/SettingsRows.tsx
-index 70bf2ba4..68d41d8f 100644
+index 54c8f11c..87d8aef7 100644
 --- a/web/apps/tv/src/views/SettingsRows.tsx
 +++ b/web/apps/tv/src/views/SettingsRows.tsx
-@@ -1,4 +1,6 @@
+@@ -1,5 +1,7 @@
 +import { pcWords } from "../i18n/pcWords";
+ import { kinoWords } from "./kinoWords";
  import { decodersOf, detectPlatform } from "../platform";
 +import { desktop } from "../state/desktop";
  import { picksHere, trailerHere } from "../state/filmExtras";
  import { rollbackTarget } from "../state/rollback";
  import { RollbackList } from "./RollbackList";
-@@ -172,6 +174,16 @@ function PerPlaylist<V>(p: {
+@@ -173,6 +175,16 @@ function PerPlaylist<V>(p: {
    );
  }
  
@@ -1724,7 +1725,7 @@ index 70bf2ba4..68d41d8f 100644
  /** Every row, by key. Built on each render from the current settings (a few dozen small objects). */
  export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef> {
    const { s, set } = c;
-@@ -359,6 +371,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
+@@ -361,6 +373,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
    add({ key: "tab_CUSTOMIZE", icon: "SORT", title: t("sa_settings_customize"), line: t("sa_settings_line_customize"), hidden: true });
    // 2.5.4: «Метаданные (TMDB)» sits after the categories row (SettingsScreen.kt tab_METADATA).
    add({ key: "tab_METADATA", icon: "IMAGE", title: t("sa_settings_metadata"), line: t(s.metadataOn ? "sa_settings_metadata_provider_plus_tmdb" : "sa_settings_metadata_provider_only") });
@@ -1732,7 +1733,7 @@ index 70bf2ba4..68d41d8f 100644
  
    // Each only where it works (state/filmExtras.ts): no collections in the light build, no trailer in an installed package.
    add({ key: "film_trailer", icon: "PLAY", title: t("setFilmTrailer"), find: "tmdb youtube", end: sw(s.filmTrailer), hidden: !trailerHere(), ok: () => set({ filmTrailer: !s.filmTrailer }) });
-@@ -587,6 +600,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
+@@ -589,6 +602,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
  
    const out: Record<string, RowDef> = {};
    for (const r of list) out[r.key] = r;
