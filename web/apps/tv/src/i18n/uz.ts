@@ -1537,7 +1537,7 @@ export const uz: Record<keyof typeof en, string> = {
   backHint: "Pleyerdan chiqish uchun ketma-ket ikki marta bosing",
   backInList: "Kanallar roʻyxatida Orqaga",
   backToLive: "Efirga qaytish",
-  backLeaves: "Ilovadan chiqish",
+  backLeaves: "Ilovani yopish",
   noBuffer: "Bufersiz",
   plReasonMixed: "Kanal faqat http orqali ishlaydi. http://skmate.uz ni oching",
   surroundTitle: "5.1 ovoz kuchaytirgichga",

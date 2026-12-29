@@ -1547,7 +1547,7 @@ export const tr: Record<keyof typeof en, string> = {
   backHint: "Oynatıcıdan çıkmak için art arda iki kez basın",
   backInList: "Kanal listesinde Geri",
   backToLive: "Yayına dön",
-  backLeaves: "Uygulamadan çık",
+  backLeaves: "Uygulamayı kapat",
   noBuffer: "Arabelleksiz",
   plReasonMixed: "Tarayıcı bu kanalı engelliyor: adresi güvenli değil (http). SkMate IPTV uygulamasında açılır",
   surroundTitle: "Amfiye 5.1 ses",

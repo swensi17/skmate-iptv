@@ -1547,7 +1547,7 @@ export const bn: Record<keyof typeof en, string> = {
   backHint: "প্লেয়ার থেকে বের হতে পরপর দুবার চাপুন",
   backInList: "চ্যানেল তালিকায় ব্যাক",
   backToLive: "সম্প্রচারে ফেরা",
-  backLeaves: "অ্যাপ থেকে বের হওয়া",
+  backLeaves: "অ্যাপ বন্ধ করুন",
   noBuffer: "বাফার ছাড়া",
   plReasonMixed: "ব্রাউজার এই চ্যানেল আটকায়: এর ঠিকানা নিরাপদ নয় (http)। SkMate IPTV অ্যাপে এটি চলবে",
   surroundTitle: "অ্যামপ্লিফায়ারে 5.1 শব্দ",

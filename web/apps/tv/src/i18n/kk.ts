@@ -1537,7 +1537,7 @@ export const kk: Record<keyof typeof en, string> = {
   backHint: "Плеерден шығу үшін қатарынан екі рет басыңыз",
   backInList: "Арналар тізімінде Артқа",
   backToLive: "Эфирге оралу",
-  backLeaves: "Қолданбадан шығу",
+  backLeaves: "Қолданбаны жабу",
   noBuffer: "Буферсіз",
   plReasonMixed: "Арна тек http арқылы жұмыс істейді. http://skmate.uz ашыңыз",
   surroundTitle: "Күшейткішке 5.1 дыбыс",

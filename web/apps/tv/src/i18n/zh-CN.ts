@@ -1547,7 +1547,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   backHint: "连按两次可退出播放器",
   backInList: "频道列表中的返回键",
   backToLive: "回到直播",
-  backLeaves: "退出应用",
+  backLeaves: "关闭应用",
   noBuffer: "无缓冲",
   plReasonMixed: "浏览器阻止了此频道：其地址不安全 (http)。在 SkMate IPTV 应用中可以播放",
   surroundTitle: "5.1 声音输出到功放",

@@ -1547,7 +1547,7 @@ export const hu: Record<keyof typeof en, string> = {
   backHint: "Nyomja meg kétszer egymás után a lejátszó elhagyásához",
   backInList: "Vissza a csatornalistában",
   backToLive: "Vissza az adáshoz",
-  backLeaves: "Kilépés az alkalmazásból",
+  backLeaves: "Alkalmazás bezárása",
   noBuffer: "Puffer nélkül",
   plReasonMixed: "A böngésző letiltja ezt a csatornát: a címe nem biztonságos (http). A SkMate IPTV alkalmazásban működik",
   surroundTitle: "5.1 hang az erősítőre",

@@ -1545,7 +1545,7 @@ export const ru = {
   backHint: "Нажмите дважды подряд, чтобы выйти из плеера",
   backInList: "Назад в списке каналов",
   backToLive: "Вернуться в эфир",
-  backLeaves: "Выйти из приложения",
+  backLeaves: "Закрыть приложение",
   noBuffer: "Без буфера",
   plReasonMixed: "Канал работает только по http. Откройте http://skmate.uz",
   surroundTitle: "Звук 5.1 на усилитель",

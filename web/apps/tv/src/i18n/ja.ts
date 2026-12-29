@@ -1547,7 +1547,7 @@ export const ja: Record<keyof typeof en, string> = {
   backHint: "続けて2回押すとプレーヤーを終了します",
   backInList: "チャンネル一覧での戻る",
   backToLive: "視聴中の番組に戻る",
-  backLeaves: "アプリを終了",
+  backLeaves: "アプリを閉じる",
   noBuffer: "バッファなし",
   plReasonMixed: "ブラウザーがこのチャンネルをブロックしています。アドレスが安全ではありません (http)。SkMate IPTV アプリでは再生できます",
   surroundTitle: "アンプへの5.1音声",

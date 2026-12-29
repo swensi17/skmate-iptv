@@ -1547,7 +1547,7 @@ export const eu: Record<keyof typeof en, string> = {
   backHint: "Sakatu bi aldiz jarraian erreproduzigailutik irteteko",
   backInList: "Atzera kanalen zerrendan",
   backToLive: "Emisiora itzuli",
-  backLeaves: "Aplikaziotik irten",
+  backLeaves: "Itxi aplikazioa",
   noBuffer: "Bufferrik gabe",
   plReasonMixed: "Nabigatzaileak kanal hau blokeatzen du: helbidea ez da segurua (http). SkMate IPTV aplikazioan badabil",
   surroundTitle: "5.1 soinua anplifikadorera",

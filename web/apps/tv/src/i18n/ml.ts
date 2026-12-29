@@ -1547,7 +1547,7 @@ export const ml: Record<keyof typeof en, string> = {
   backHint: "പ്ലെയറിൽ നിന്ന് പുറത്തുകടക്കാൻ തുടർച്ചയായി രണ്ടുതവണ അമർത്തുക",
   backInList: "ചാനൽ ലിസ്റ്റിൽ ബാക്ക്",
   backToLive: "സംപ്രേഷണത്തിലേക്ക് മടങ്ങുക",
-  backLeaves: "ആപ്പിൽ നിന്ന് പുറത്തുകടക്കുക",
+  backLeaves: "ആപ്പ് അടയ്ക്കുക",
   noBuffer: "ബഫർ ഇല്ലാതെ",
   plReasonMixed: "ബ്രൗസർ ഈ ചാനൽ തടയുന്നു: വിലാസം സുരക്ഷിതമല്ല (http). SkMate IPTV ആപ്പിൽ ഇത് പ്രവർത്തിക്കും",
   surroundTitle: "ആംപ്ലിഫയറിലേക്ക് 5.1 ശബ്ദം",

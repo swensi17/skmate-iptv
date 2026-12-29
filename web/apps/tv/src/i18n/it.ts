@@ -1547,7 +1547,7 @@ export const it: Record<keyof typeof en, string> = {
   backHint: "Premi due volte di seguito per uscire dal lettore",
   backInList: "Indietro nell'elenco canali",
   backToLive: "Torna alla trasmissione",
-  backLeaves: "Esci dall'app",
+  backLeaves: "Chiudi l'app",
   noBuffer: "Senza buffer",
   plReasonMixed: "Il browser blocca questo canale: il suo indirizzo non è sicuro (http). Funziona nell'app SkMate IPTV",
   surroundTitle: "Audio 5.1 all'amplificatore",
