@@ -6763,7 +6763,7 @@
 1	log	core/src/main/java/tv/own/owntv/core/tv/TvHomeRepository.kt	android.resource://${context.packageName}/$resId
 1	log	core/src/main/java/tv/own/owntv/core/tv/TvHomeRepository.kt	clearProfile profile=$profileId done
 1	log	core/src/main/java/tv/own/owntv/core/tv/TvHomeRepository.kt	clearProfile profile=$profileId rows=${rows.size}
-1	log	core/src/main/java/tv/own/owntv/core/tv/TvHomeRepository.kt	eligible=$eligible complete=$isComplete currentIndex=$currentIndex force=$force
+1	technical	core/src/main/java/tv/own/owntv/core/tv/TvHomeRepository.kt	eligible=$eligible complete=$isComplete target=${target?.id} force=$force
 1	log	core/src/main/java/tv/own/owntv/core/tv/TvHomeRepository.kt	eligible=$eligible force=$force
 1	log	core/src/main/java/tv/own/owntv/core/tv/TvHomeRepository.kt	ensureRecentLiveChannel existing row missing from platform profile=$profileId providerId=${existing.providerProgramId}
 1	log	core/src/main/java/tv/own/owntv/core/tv/TvHomeRepository.kt	ensureRecentLiveChannel publish failed profile=$profileId result=$channelId
