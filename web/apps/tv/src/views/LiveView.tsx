@@ -40,7 +40,7 @@ import { SearchEntry } from "./EntryRow";
 import { SIcon } from "./SettingsKit";
 import { holdProps, holdSpent } from "./longPress";
 import "./home.css";
-import { markScale, rowNeed, textFit, textScale, tileText } from "./rowFit";
+import { markScale, rowNeed, rowZoom, textFit, textScale, tileText } from "./rowFit";
 
 /*
  * The channels screen ("Ваши каналы"), Android's Live TV in the TV-box look: features/live/LiveScreen.kt (state, keys,
@@ -465,18 +465,19 @@ export function LiveView(p: Props) {
   const colsRef = useRef(shape);
   colsRef.current = shape;
   /** Settings › channels as tiles (#936): four in a row; with three columns the list stays a list. */
-  // The light build has no CSS variables to size a row by: it keeps the usual rows.
+  // The light build has no tiles and no short rows: a set number of channels alone, each row drawn smaller as a whole.
   const viewMode = !cols && !compact && !OLD_TV ? p.settings.channelView ?? "list" : "list";
   const tiles = viewMode === "tiles";
   // A set number of channels on screen sets the height of a row (Android ChannelViewPrefs): the rows fill the list exactly;
   // "auto" keeps the usual row, and the short-rows view has ten. In tiles the number sets the columns and the rows of tiles.
-  const wantRows = OLD_TV ? 0 : p.settings.channelRows ?? 0;
+  const wantRows = p.settings.channelRows ?? 0;
   const listRows = wantRows > 0 ? wantRows : viewMode === "compact" ? COMPACT_ROWS : 0;
   const textK = textScale(p.settings.fontSize);
   /** Compact: a row grows with the text past 120 %, so a name never touches the bar of the row above. */
   const rowC = ROW_C + Math.max(0, Math.round((p.settings.fontSize - 120) / 2));
   const rowPitch = !tiles && listRows > 0 ? Math.max(38, Math.floor(LIST_HEIGHT / listRows)) : wholeRows(Math.max(ROW_PITCH, rowNeed(textK)), LIST_HEIGHT - 8);
   const counted = !tiles && listRows > 0;
+  const oldZoom = OLD_TV && counted ? rowZoom(rowPitch, textK) : null;
   const rowScale = counted ? Math.min(1.2, Math.max(0.45, rowPitch / ROW_PITCH)) : 1;
   // A counted row may not grow: its text stops growing instead, so the lines never run into the next row.
   const lineScale = counted ? Math.min(rowScale, Math.max(0.45, textFit(rowPitch, textK))) : 1;
@@ -1028,7 +1029,7 @@ export function LiveView(p: Props) {
               ))}
             </div>
           ) : null}
-          <div class={`home-rows${rowScale < 0.7 && !tiles ? " lrow-short" : ""}`} style={tiles ? { "--th": `${tilePitch - 12}px`, "--ts": String(tileScale), "--tt": String(tileText(tilePitch - 12, tileScale, p.settings.fontSize)), "--tc": String(TILES_PER_ROW) } : rowPitch !== ROW_PITCH || lineScale !== 1 ? { "--lh": `${rowPitch}px`, "--ls": String(rowScale), "--lt": String(lineScale), ...(counted && !OLD_TV ? { "--fs": String(markScale(textK, lineScale, rowScale)) } : null) } : undefined} key={listKey} ref={rowsBox} onKeyDown={onListKey as unknown as (e: Event) => void}>
+          <div class={`home-rows${oldZoom ? ` rows-zoom${oldZoom.tight ? " rows-tight" : ""}` : rowScale < 0.7 && !tiles ? " lrow-short" : ""}`} style={tiles ? { "--th": `${tilePitch - 12}px`, "--ts": String(tileScale), "--tt": String(tileText(tilePitch - 12, tileScale, p.settings.fontSize)), "--tc": String(TILES_PER_ROW) } : !oldZoom && (rowPitch !== ROW_PITCH || lineScale !== 1) ? { "--lh": `${rowPitch}px`, "--ls": String(rowScale), "--lt": String(lineScale), ...(counted && !OLD_TV ? { "--fs": String(markScale(textK, lineScale, rowScale)) } : null) } : undefined} key={listKey} ref={rowsBox} onKeyDown={onListKey as unknown as (e: Event) => void}>
             {p.channels.length === 0 ? <ListSkeleton /> : searching ? <LoadingState title={t("gssSearching")} /> : empty ? (
               <div class="home-empty">
                 <StageIcon name="tv" size={72} />
@@ -1055,7 +1056,7 @@ export function LiveView(p: Props) {
                 toTop={compact ? t("homeToTop") : undefined}
                 idOf={(c) => `ch-${c.id}`}
                 renderRow={(c, i) => (
-                  <ChannelRow variant="live" showPlaylist={mixed} onMove={startMove} canMove={canMove} moveOwn={moveOwn} channel={c} index={i} number={perGroup ? undefined : group === FAV ? favNumbers.get(c.id) : numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
+                  <ChannelRow variant="live" zoom={oldZoom?.zoom} showPlaylist={mixed} onMove={startMove} canMove={canMove} moveOwn={moveOwn} channel={c} index={i} number={perGroup ? undefined : group === FAV ? favNumbers.get(c.id) : numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
                     previewing={sidePane && playing === c.id} opened={shape && guideActive && (guideCh ?? preview)?.id === c.id} watched={watchedIds.has(c.id)}
                     onOpen={(ch) => okChannel(ch, !cols)} onFav={p.onFav} onFocus={onFocusChannel}
                     onSchedule={compact ? (ch) => { clearTimeout(timer.current); setGuideCh(ch); setGuideActive(true); } : undefined} />

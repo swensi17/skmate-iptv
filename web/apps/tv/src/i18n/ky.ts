@@ -1542,4 +1542,6 @@ export const ky: Record<keyof typeof en, string> = {
   plReasonMixed: "Канал http аркылуу гана иштейт. http://skmate.uz ачыңыз",
   surroundTitle: "5.1 үн күчөткүчкө",
   surroundDesc: "Телевизордун үн жөндөөлөрүнөн тандалат",
+  vodAbout: "Сүрөттөмө",
+  vodSpeed: "Ылдамдык",
 };

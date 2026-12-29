@@ -30,6 +30,34 @@ describe("fetchPlaylist: a server that refuses browsers", () => {
   });
 });
 
+describe("fetchPlaylist: an http address on the secure page", () => {
+  afterEach(() => { delete g.location; });
+  const asked = (answer: (u: string) => Response) => {
+    const urls: string[] = [];
+    return { urls, fn: vi.fn(async (u: string) => { urls.push(u); return answer(u); }) as unknown as typeof fetch };
+  };
+
+  it("is asked over https", async () => {
+    g.location = { protocol: "https:" };
+    const f = asked(() => new Response("#EXTM3U\n#EXTINF:-1,A\nhttp://a/1"));
+    await expect(fetchPlaylist("http://example.com/ru/token=x", f.fn)).resolves.toContain("#EXTM3U");
+    expect(f.urls).toEqual(["https://example.com/ru/token=x"]);
+  });
+  it("says the browser is refused when there is no https there", async () => {
+    g.location = { protocol: "https:" };
+    await expect(fetchPlaylist("http://example.com/a.m3u", asked(() => { throw new TypeError("Failed to fetch"); }).fn)).rejects.toMatchObject({ kind: "cors" });
+    await expect(fetchPlaylist("http://example.com/a.m3u", asked(() => new Response("", { status: 404 })).fn)).rejects.toMatchObject({ kind: "http" });
+  });
+  it("stays as it is in a packaged app and on the http page", async () => {
+    for (const protocol of ["file:", "http:"]) {
+      g.location = { protocol };
+      const f = asked(() => new Response("#EXTM3U"));
+      await fetchPlaylist("http://example.com/a.m3u", f.fn);
+      expect(f.urls).toEqual(["http://example.com/a.m3u"]);
+    }
+  });
+});
+
 describe("fetchPlaylist: the proxy fallback", () => {
   afterEach(() => { delete g.location; });
   const PROXY = "https://p.example.workers.dev";

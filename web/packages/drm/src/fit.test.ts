@@ -40,6 +40,11 @@ describe("the places", () => {
     const [a, b, c] = [0, 1, 2].map((big) => fitAll({ w: 1920, h: 1080, text: 1, lines: 18, window: true, side: "left", big }, 45).box!.w) as [number, number, number];
     expect(a).toBeGreaterThan(700); expect(b).toBeGreaterThan(a + 80); expect(c).toBeGreaterThan(b + 80);
   });
+  it("shows the number chosen in the app at any text size it has room for (#5976: 15 at 120 % gave 13)", () => {
+    const rows = (lines: number, text: number, exact: boolean) => fitAll({ w: 1920, h: 1080, text, lines, exact, window: false, side: "left" }, 45).rows;
+    expect(rows(15, 1.2, false)).toBe(13);
+    for (const lines of [5, 7, 10, 15]) for (const text of [0.6, 1, 1.2, 1.4]) expect(rows(lines, text, true), `${lines} at ${text}`).toBe(lines);
+  });
   it("gives larger letters fewer rows", () => {
     const at = (text: number) => fitAll({ w: 1920, h: 1080, text, lines: 18, window: false, side: "left" }, 45);
     expect(at(1.4).rows).toBeLessThan(at(1).rows);

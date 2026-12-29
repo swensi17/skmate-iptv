@@ -1550,4 +1550,6 @@ export const ru = {
   plReasonMixed: "Канал работает только по http. Откройте http://skmate.uz",
   surroundTitle: "Звук 5.1 на усилитель",
   surroundDesc: "Выбирается в настройках звука телевизора",
+  vodAbout: "Описание",
+  vodSpeed: "Скорость",
 } as const;

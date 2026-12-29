@@ -1552,4 +1552,6 @@ export const tr: Record<keyof typeof en, string> = {
   plReasonMixed: "Tarayıcı bu kanalı engelliyor: adresi güvenli değil (http). SkMate IPTV uygulamasında açılır",
   surroundTitle: "Amfiye 5.1 ses",
   surroundDesc: "TV'nin ses ayarlarından seçilir",
+  vodAbout: "Açıklama",
+  vodSpeed: "Hız",
 };

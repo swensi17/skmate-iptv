@@ -1552,4 +1552,6 @@ export const cs: Record<keyof typeof en, string> = {
   plReasonMixed: "Prohlížeč tento kanál blokuje: jeho adresa není zabezpečená (http). V aplikaci SkMate IPTV funguje",
   surroundTitle: "Zvuk 5.1 do zesilovače",
   surroundDesc: "Vybírá se v nastavení zvuku televizoru",
+  vodAbout: "Popis",
+  vodSpeed: "Rychlost",
 };

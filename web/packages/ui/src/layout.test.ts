@@ -9,6 +9,13 @@ describe("decideLayout", () => {
     expect(decideLayout(env({ ua: "Mozilla/5.0 (SMART-TV; Linux; Tizen 5.0) Chrome/63", width: 800, height: 600, fine: false }))).toBe("tv");
     expect(decideLayout(env({ ua: "Mozilla/5.0 (Web0S; Linux/SmartTV) Chrome/79", coarse: true }))).toBe("tv");
   });
+  it("Philips, Hisense and Android televisions are the TV layout, however small their page is", () => {
+    for (const ua of [
+      "Mozilla/5.0 (Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/84.0.4147.62 Safari/537.36 OPR/46.0.2207.0 OMI/4.20.4.116 (Philips, PUS8309, wired) CE-HTML/1.0 NETTV/4.6.0.7 SignOn/2.0 SmartTvA/5.0.0",
+      "Mozilla/5.0 (Linux aarch64) Chrome/112.0 Safari/537.36 TitanOS/3.0 (Philips)", "Mozilla/5.0 (Linux) Chrome/88.0 Safari/537.36 VIDAA/6.0(Hisense)",
+      "Mozilla/5.0 (Linux; Android 11; BRAVIA 4K) Chrome/120 Safari/537.36",
+    ]) expect(decideLayout(env({ ua, width: 960, height: 540, fine: false, coarse: true }))).toBe("tv");
+  });
   it("a wide window with a mouse is the TV layout (the desktop app)", () => {
     expect(decideLayout(env())).toBe("tv");
     expect(decideLayout(env({ width: 1280, height: 720 }))).toBe("tv");

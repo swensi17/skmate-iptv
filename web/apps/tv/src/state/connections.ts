@@ -1,4 +1,5 @@
 import { xtreamAccount } from "@skmate/core";
+import { pageUrl } from "@skmate/player";
 
 const known = new Map<string, Promise<number>>();
 
@@ -11,7 +12,7 @@ export function maxConnections(url: string): Promise<number> {
   if (!account) return Promise.resolve(0);
   let p = known.get(url);
   if (!p) {
-    p = fetch(`${account.base}/player_api.php?username=${encodeURIComponent(account.user)}&password=${encodeURIComponent(account.pass)}`)
+    p = fetch(pageUrl(`${account.base}/player_api.php?username=${encodeURIComponent(account.user)}&password=${encodeURIComponent(account.pass)}`))
       .then((r) => r.json() as Promise<{ user_info?: { max_connections?: string | number } }>)
       .then((j) => { const n = Number(j.user_info?.max_connections); return Number.isFinite(n) && n > 0 ? n : 0; })
       .catch(() => { known.delete(url); return 0; }); // no answer now: asked again the next time

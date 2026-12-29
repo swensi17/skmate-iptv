@@ -1542,4 +1542,6 @@ export const kk: Record<keyof typeof en, string> = {
   plReasonMixed: "Арна тек http арқылы жұмыс істейді. http://skmate.uz ашыңыз",
   surroundTitle: "Күшейткішке 5.1 дыбыс",
   surroundDesc: "Теледидардың дыбыс баптауларында таңдалады",
+  vodAbout: "Сипаттама",
+  vodSpeed: "Жылдамдық",
 };

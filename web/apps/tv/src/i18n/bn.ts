@@ -1552,4 +1552,6 @@ export const bn: Record<keyof typeof en, string> = {
   plReasonMixed: "ব্রাউজার এই চ্যানেল আটকায়: এর ঠিকানা নিরাপদ নয় (http)। SkMate IPTV অ্যাপে এটি চলবে",
   surroundTitle: "অ্যামপ্লিফায়ারে 5.1 শব্দ",
   surroundDesc: "টিভির শব্দ সেটিংসে বেছে নিতে হয়",
+  vodAbout: "বিবরণ",
+  vodSpeed: "গতি",
 };

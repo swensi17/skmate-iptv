@@ -1552,4 +1552,6 @@ export const ko: Record<keyof typeof en, string> = {
   plReasonMixed: "브라우저가 이 채널을 차단합니다. 주소가 안전하지 않습니다 (http). SkMate IPTV 앱에서는 재생됩니다",
   surroundTitle: "앰프로 5.1 사운드",
   surroundDesc: "TV의 사운드 설정에서 선택합니다",
+  vodAbout: "줄거리",
+  vodSpeed: "재생 속도",
 };

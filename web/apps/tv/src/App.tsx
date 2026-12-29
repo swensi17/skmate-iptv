@@ -7,7 +7,7 @@ import { lazyView, preloadViews } from "./views/lazyView";
 import { Guard } from "./views/Guard";
 import { loadMultiviewScreen, loadSearchView, loadSettingsSheet, loadSportView, loadVodDetails, loadVodPlayer, loadVodView } from "./views/screens";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { archiveUrl, canRemind, clampTiles, nextEpisode, previousEpisode, openGrid, type Grid, type Episode, type Movie, type Show, hashPin, validPin, verifyPin, adultResetLeftAfter, ADULT_RESET_MS, ADULT_RESET_TICK_MS, type Channel, type Reminder } from "@skmate/core";
+import { archiveUrl, canRemind, canResume, clampTiles, nextEpisode, previousEpisode, openGrid, type Grid, type Episode, type Movie, type Show, hashPin, validPin, verifyPin, adultResetLeftAfter, ADULT_RESET_MS, ADULT_RESET_TICK_MS, type Channel, type Reminder } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
 import { isCompact, Icon, installDpad, isBack, pagingDirection, Presence, setHaptics, useLayout, watchFrames, type IconName } from "@skmate/ui";
 import { applyLanguage, loadLanguage, t, type Key } from "./i18n";
@@ -130,6 +130,7 @@ export function App() {
   const [vodPlay, setVodPlay] = useState<{
     key: string; title: string; subtitle?: string; url: string; headers?: Record<string, string>; startMs: number;
     meta: Omit<Progress, "positionMs" | "durationMs" | "at">; next?: { label: string; play: () => void } | null; prev?: { label: string; play: () => void } | null;
+    episodes?: Episode[];
   } | null>(null);
   // The multiview: several live channels on one screen; the provider's connection limit comes with it.
   const [multiview, setMultiview] = useState<{ grid: Grid; limit: number } | null>(null);
@@ -625,11 +626,13 @@ export function App() {
     const pv = previousEpisode(episodes, e.id);
     setVodPlay({
       key: progressKey(placeOf(e.id), "series", e.id), title: show.name, subtitle: `${episodeLabel(e)}${e.title ? `  ${e.title}` : ""}`, url: e.url,
-      headers: e.headers, startMs, meta: { kind: "series", itemId: show.id, name: show.name, poster: show.poster, item: show, episodeId: e.id, episodeLabel: episodeLabel(e) },
+      headers: e.headers, startMs, meta: { kind: "series", itemId: show.id, name: show.name, poster: show.poster, item: show, episodeId: e.id, episodeLabel: episodeLabel(e) }, episodes,
       next: n ? { label: `${episodeLabel(n)}${n.title ? `  ${n.title}` : ""}`, play: () => playEpisode(show, episodes, n, 0) } : null,
       prev: pv ? { label: `${episodeLabel(pv)}${pv.title ? `  ${pv.title}` : ""}`, play: () => playEpisode(show, episodes, pv, 0) } : null,
     });
   };
+  /** The places reached in the episodes, for the player's own list of them. */
+  const episodePlaces = () => { const all = loadProgress(); return (id: string): Progress | undefined => all[progressKey(placeOf(id), "series", id)]; };
   const seen = useHistory(channels, pl.active?.id ?? "", pl.store.list.length, pl.loaded, settings.recentLimit);
   const recents = seen.recents;
   const recentApi = useMemo<RecentApi>(() => {
@@ -976,7 +979,7 @@ export function App() {
           onRenameProfile={(name) => { const b = bookNow.current; if (b) updateBook(renameProfile(b, b.activeId, name)); }} onAskDeleteProfile={askDeleteProfile}
           onSetPin={() => withOwnPin(askNewPin)} /* a set PIN is asked for first: a child could put another in its place */ onRemovePin={removePin} onToggleKids={toggleKids} onToggleAdultLock={toggleAdultLock} onChangeAdultPin={changeAdultPin} onCancelAdultReset={cancelAdultReset}
           onQr={(name, address) => setQr({ name, address })}
-          update={update} onRedoWizard={() => { setSheet(false); setPlaying(null); setRedo(true); }} channels={channels}
+          update={update} onRedoWizard={() => { setSheet(false); setPlaying(null); setVodPlay(null); setRedo(true); }} channels={channels}
         />
         </Guard>
       )}
@@ -1048,15 +1051,26 @@ export function App() {
   if (vodPlay) {
     return (
       <UiContext.Provider value={ui}>
+      <GuideContext.Provider value={guideValue}><EditsContext.Provider value={editsApi}><RecentContext.Provider value={recentApi}>
         <VodPlayer
           key={vodPlay.url} title={vodPlay.title} subtitle={vodPlay.subtitle} url={vodPlay.url} headers={vodPlay.headers} startMs={vodPlay.startMs}
           settings={settings} next={vodPlay.next} prev={vodPlay.prev}
           // player functions (Android): zoom and audio/subtitle choice are remembered per film or whole series
           trackKey={`${playlistId}:${vodPlay.meta.kind}:${vodPlay.meta.itemId}`}
           onProgress={(positionMs, durationMs) => saveProgress(vodPlay.key, { ...vodPlay.meta, positionMs, durationMs, at: Date.now() })}
-          onExit={() => { setVodPlay(null); setProgressTick((n) => n + 1); }} suspended={prompt !== null}
+          onExit={() => { setVodPlay(null); setProgressTick((n) => n + 1); }} suspended={sheet || prompt !== null || asking}
+          item={vodPlay.meta.item} kind={vodPlay.meta.kind} onOpenSettings={() => openSheet(null, "menu")}
+          favorite={isMarked(filmMarks, placeOf(vodPlay.meta.itemId), vodPlay.meta.kind, vodPlay.meta.itemId)}
+          onFavorite={() => setFilmMarks(toggleFilmMark(placeOf(vodPlay.meta.itemId), vodPlay.meta.kind, vodPlay.meta.itemId))}
+          series={vodPlay.episodes ? { episodes: vodPlay.episodes, current: vodPlay.meta.episodeId ?? "", places: episodePlaces, play: (e) => {
+            const g = episodePlaces()(e.id);
+            playEpisode(vodPlay.meta.item as Show, vodPlay.episodes as Episode[], e, g && canResume(g.positionMs, g.durationMs) ? g.positionMs : 0);
+          } } : null}
         />
+        {settingsLayer}
         {overPicture}
+        {questions}
+      </RecentContext.Provider></EditsContext.Provider></GuideContext.Provider>
       </UiContext.Provider>
     );
   }

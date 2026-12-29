@@ -1552,4 +1552,6 @@ export const ml: Record<keyof typeof en, string> = {
   plReasonMixed: "ബ്രൗസർ ഈ ചാനൽ തടയുന്നു: വിലാസം സുരക്ഷിതമല്ല (http). SkMate IPTV ആപ്പിൽ ഇത് പ്രവർത്തിക്കും",
   surroundTitle: "ആംപ്ലിഫയറിലേക്ക് 5.1 ശബ്ദം",
   surroundDesc: "ടിവിയുടെ ശബ്ദ ക്രമീകരണങ്ങളിൽ തിരഞ്ഞെടുക്കുക",
+  vodAbout: "വിവരണം",
+  vodSpeed: "വേഗത",
 };

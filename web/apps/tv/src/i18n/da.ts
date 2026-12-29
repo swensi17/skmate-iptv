@@ -1552,4 +1552,6 @@ export const da: Record<keyof typeof en, string> = {
   plReasonMixed: "Browseren blokerer kanalen: adressen er ikke sikker (http). Den virker i appen SkMate IPTV",
   surroundTitle: "5.1-lyd til forstærkeren",
   surroundDesc: "Vælges i tv'ets lydindstillinger",
+  vodAbout: "Beskrivelse",
+  vodSpeed: "Hastighed",
 };

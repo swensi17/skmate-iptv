@@ -1552,4 +1552,6 @@ export const zhCN: Record<keyof typeof en, string> = {
   plReasonMixed: "浏览器阻止了此频道：其地址不安全 (http)。在 SkMate IPTV 应用中可以播放",
   surroundTitle: "5.1 声音输出到功放",
   surroundDesc: "在电视的声音设置中选择",
+  vodAbout: "简介",
+  vodSpeed: "倍速",
 };

@@ -16,7 +16,7 @@ import { zipSync } from "fflate";
 import { createHash, createPrivateKey, sign } from "node:crypto";
 import { homedir } from "node:os";
 import { lanPage } from "../apps/tv/platform/lan/page.mjs";
-import { qrConfig, qrService, PREVIEW_FILE, previewService, SERVICE_FILE } from "../apps/tv/platform/tizen/qr.mjs";
+import { qrConfig, qrService, PREVIEW_FILE, previewService, SERVICE_FILE, WIDE_ICON } from "../apps/tv/platform/tizen/qr.mjs";
 
 const web = fileURLToPath(new URL("..", import.meta.url));
 const app = join(web, "apps/tv");
@@ -160,7 +160,7 @@ const wgt = {
 writeFileSync(join(out, `SkMate-IPTV-tizen-v${version}.wgt`), zip(wgt));
 // The same app under the same id, with the service: installs over the ordinary one, and that one over it.
 const bytes = (s) => new TextEncoder().encode(s);
-writeFileSync(join(out, `SkMate-IPTV-tizen-wifi-v${version}.wgt`), zip({ ...wgt, "config.xml": bytes(qrConfig(config)), [SERVICE_FILE]: bytes(qrService()), [PREVIEW_FILE]: bytes(previewService()),
+writeFileSync(join(out, `SkMate-IPTV-tizen-wifi-v${version}.wgt`), zip({ ...wgt, "config.xml": bytes(qrConfig(config)), [SERVICE_FILE]: bytes(qrService()), [PREVIEW_FILE]: bytes(previewService()), [WIDE_ICON]: readFileSync(join(platform, "icon-tizen-wide.png")),
   // The app draws the row on the home screen only where the package has the service for it.
   "index.html": bytes(new TextDecoder().decode(wgt["index.html"]).replace("<script>window.__SKMATE_EMBEDDED__=", "<script>window.__SKMATE_HOME_ROW__=true;window.__SKMATE_EMBEDDED__=")) }));
 

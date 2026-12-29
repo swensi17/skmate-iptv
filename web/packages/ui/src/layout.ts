@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { readMsx } from "./msx";
+import { readMsx, TV_WORDS } from "./msx";
 
 /**
  * Which interface the app draws: the fixed 1728x972 TV stage ("tv") or one that fills the window ("compact": tablets
@@ -36,14 +36,12 @@ export const WIDE_PX = 1280; // a non-touch window at least this wide is the TV 
 export const SMALL_PX = 900; // a screen whose smaller side is under this is compact
 export const PHONE_PX = 600; // the smaller side under this is a phone
 
-const TV_UA = /web0s|webos|tizen/i;
-
 /** The pure decision. Order: the URL override, a TV's user agent, the Android shell, a wide mouse screen, then touch / small. */
 export function decideLayout(env: LayoutEnv): Layout {
   const q = /[?&]layout=(tv|compact)\b/.exec(env.search);
   if (q) return q[1] as Layout;
   if (env.msx) return "tv";
-  if (TV_UA.test(env.ua)) return "tv";
+  if (TV_WORDS.test(env.ua)) return "tv";
   if (env.capacitor) return "compact";
   if (env.width >= WIDE_PX && env.fine) return "tv";
   if (env.coarse || Math.min(env.width, env.height) < SMALL_PX) return "compact";
@@ -206,7 +204,7 @@ export function installLayout(win: Window = window, doc: Document = win.document
   // The letters of a phone's own keyboard are keys too: the finger is still the input, no remote's highlight for them.
   // Nor is the Escape the app sends itself for the browser's Back (webBack.ts): taken for a remote, the second Back left the site.
   const onKey = (e: KeyboardEvent) => {
-    if (state.compact && state.input === "touch" && (e.keyCode === 229 || isTextField(e.target) || (e.key === "Escape" && !e.isTrusted))) return;
+    if (state.compact && state.input === "touch" && (e.keyCode === 229 || (isTextField(e.target) && e.keyCode !== 38 && e.keyCode !== 40) || (e.key === "Escape" && !e.isTrusted))) return;
     set({ input: "key" }, doc);
   };
 

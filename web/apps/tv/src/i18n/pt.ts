@@ -1552,4 +1552,6 @@ export const pt: Record<keyof typeof en, string> = {
   plReasonMixed: "O navegador bloqueia este canal: o endereço não é seguro (http). Funciona na aplicação SkMate IPTV",
   surroundTitle: "Som 5.1 para o recetor",
   surroundDesc: "Escolhe-se nas definições de som da TV",
+  vodAbout: "Descrição",
+  vodSpeed: "Velocidade",
 };
