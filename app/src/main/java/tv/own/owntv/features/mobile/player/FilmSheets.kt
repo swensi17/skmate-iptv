@@ -3,10 +3,13 @@
 package tv.own.owntv.features.mobile.player
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,7 +18,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.R
@@ -140,16 +146,62 @@ internal fun EpisodesSheet(series: SeriesViewModel, onDismiss: () -> Unit) {
     }
 }
 
+/** With a poster: it, the name and the text from one line at the top, the text going on under them. */
 @Composable
 internal fun AboutSheet(playback: MobilePlayback, onDismiss: () -> Unit) {
     val about = filmAbout(playback).orEmpty()
     val poster = filmPoster(playback)
-    MobileSheet(stringResource(R.string.content_media_overview), onDismiss) {
+    val overview = stringResource(R.string.content_media_overview)
+    val pad = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+    MobileSheet(overview.takeIf { poster == null }, onDismiss) {
         MobileScroll(Modifier.weight(1f, fill = false)) {
-            Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                programmePoster(poster, 96.dp)
-                MobileText(about, MobileType.Body, StageColors.Body, Modifier.weight(1f))
+            if (poster == null) {
+                MobileText(about, MobileType.Body, StageColors.Body, pad)
+            } else {
+                val titles = playback.titles()
+                AboutByPoster(poster, titles.line?.takeIf { it.isNotBlank() } ?: overview, titles.title, about, pad)
             }
         }
     }
 }
+
+/** The text beside the poster down to its foot, by whole lines, and the rest under both the full width. */
+@Composable
+private fun AboutByPoster(poster: String, line: String, title: String, about: String, modifier: Modifier) =
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val besideWidth = maxWidth - POSTER_WIDTH - POSTER_GAP
+        val lineStyle = MobileType.Line
+        val titleStyle = MobileType.Heading
+        val body = MobileType.Body
+        val measurer = rememberTextMeasurer()
+        val density = LocalDensity.current
+        val split = remember(line, title, about, besideWidth, density, body) {
+            with(density) {
+                val wide = Constraints(maxWidth = besideWidth.roundToPx().coerceAtLeast(1))
+                val head = measurer.measure(line, lineStyle, constraints = wide).size.height +
+                    measurer.measure(title, titleStyle, constraints = wide).size.height + (HEAD_GAP * 2).roundToPx()
+                val room = (POSTER_WIDTH * POSTER_RATIO).roundToPx() - head
+                val laid = measurer.measure(about, body, constraints = wide)
+                val last = (0 until laid.lineCount).lastOrNull { laid.getLineBottom(it) <= room }
+                if (last == null) 0 else laid.getLineEnd(last)
+            }
+        }
+        val beside = about.substring(0, split).trimEnd()
+        val below = about.substring(split).trimStart()
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(POSTER_GAP)) {
+                programmePoster(poster, POSTER_WIDTH)
+                Column(Modifier.width(besideWidth), verticalArrangement = Arrangement.spacedBy(HEAD_GAP)) {
+                    MobileText(line, lineStyle, StageColors.Muted)
+                    MobileText(title, titleStyle, StageColors.Text)
+                    if (beside.isNotEmpty()) MobileText(beside, body, StageColors.Body)
+                }
+            }
+            if (below.isNotEmpty()) MobileText(below, body, StageColors.Body)
+        }
+    }
+
+private val POSTER_WIDTH = 112.dp
+private val POSTER_GAP = 16.dp
+private val HEAD_GAP = 4.dp
+private const val POSTER_RATIO = 1.5f
