@@ -170,7 +170,8 @@ const KEPT = 600;
 
 /** The address the picture [url] is known to come by; undefined for one of several ways that is not loaded yet. */
 export function knownWay(url: string): string | undefined {
-  return pictureWays(url).length > 1 ? cameBy.get(url) : url;
+  const ways = pictureWays(url);
+  return ways.length > 1 ? cameBy.get(url) : ways[0];
 }
 
 /** Loads the picture [url] by the way that answers first; null when neither does. */

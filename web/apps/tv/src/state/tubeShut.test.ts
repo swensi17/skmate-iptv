@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { forgetRutube, lookTube, PROBE_MS, rutubeStill, setTubeClosed, tubeClosed } from "./rutube";
 import { kinoHall, kinoSource, onHall, playsHere, remindRutube, rowsOf, tubeAll, tubeHere, tubeMore, tubeWhole, type KinoFilm, type KinoRow, type KinoTube } from "./kino";
 import { clipQueue } from "./clipQueue";
-import { pictureWays } from "./tmdbVia";
+import { knownWay, pictureWays } from "./tmdbVia";
 import type { Movie } from "@skmate/core";
 vi.mock("./clipFacts", () => ({ clipName: () => null, clipFacts: async () => null }));
 
@@ -10,9 +10,9 @@ const RT = (n: number) => `web:https://rutube.ru/play/embed/${n.toString(16).pad
 const key = (n: number) => `key${String(n).padStart(8, "0")}`;
 const film = (n: number, x: Partial<KinoFilm> = {}): KinoFilm => ({ id: `f${n}`, k: "m", n: `Фильм ${n}`, y: 1970, g: ["драма"], c: ["SU"], m: 90, r: 8, v: 100, p: "/a.jpg", b: null, d: "", s: "studios", o: ["ru-x"], yt: [`f${key(n).slice(1)}`], ...x });
 const clip = (n: number): [string, string, number, string] => [key(n), `Ролик ${n}`, 60, "2026-12"];
-/** Восемь фильмов: 0..5 только YouTube, 6 с rt, 7 своя ссылка, 8 две части, на Rutube одна. Каналы: старые на Rutube, ни одного, один фильм автора. */
+/** Фильмы 0..5 и 20..23 только YouTube, 6 с rt, 7 своя ссылка, 8 две части, на Rutube одна. Каналы: старые на Rutube, ни одного, один фильм автора. */
 const LIST = JSON.stringify({
-  films: [...[0, 1, 2, 3, 4, 5].map((n) => film(n, { g: ["комедия"] })), film(6, { rt: [RT(6)], rp: [RP(6)] }), film(7, { yt: undefined, u: ["https://archive.org/a.mp4"], s: "world" }), film(8, { yt: [key(81), key(82)], rt: ["", RT(82)], rp: ["", ""] })],
+  films: [...[20, 21, 22, 23, 0, 1, 2, 3, 4, 5].map((n) => film(n, { g: ["комедия"] })), film(6, { rt: [RT(6)], rp: [RP(6)] }), film(7, { yt: undefined, u: ["https://archive.org/a.mp4"], s: "world" }), film(8, { yt: [key(81), key(82)], rt: ["", RT(82)], rp: ["", ""] })],
   studios: [["ru-x", "Студия", "1", "ru"]], sets: [],
   tubes: [
     { id: "UC1", n: "Старый", c: 130, v: [clip(1), clip(2)], rn: 30, rv: [clip(50), clip(52)], rvt: [RT(50), RT(52)], rvp: [RP(50), ""] },
@@ -80,7 +80,7 @@ describe("открывается ли YouTube", () => {
 
 describe("медиатека, где YouTube закрыт", () => {
   it("открыт: видно всё, закрыт: только то, что играет, снова открыт: опять всё", async () => {
-    expect((await get()).films).toHaveLength(9);
+    expect((await get()).films).toHaveLength(13);
     expect((await get()).tubes?.map((x) => x.id)).toEqual(["UC1", "UC2", "c-0000aaaa", "c-0000bbbb"]);
     const heard = vi.fn(), off = onHall(heard);
     setTubeClosed(true);
@@ -90,7 +90,7 @@ describe("медиатека, где YouTube закрыт", () => {
     expect(await get()).toBe(shut);
     expect((await kinoSource().movies(null)).length).toBe(2); // поиск и похожие берут отсюда же
     setTubeClosed(false);
-    expect((await get()).films).toHaveLength(9);
+    expect((await get()).films).toHaveLength(13);
     expect(heard).toHaveBeenCalledTimes(2);
     off();
   });
@@ -123,7 +123,7 @@ describe("медиатека, где YouTube закрыт", () => {
   it("начатое не удаляется, а своё у зрителя видно всегда", async () => {
     const h = await get();
     setTubeClosed(true);
-    expect(h.films.map(playsHere)).toEqual([false, false, false, false, false, false, true, true, true]);
+    expect(h.films.map(playsHere)).toEqual([...Array.from({ length: 10 }, () => false), true, true, true]);
     expect(playsHere({ id: "m1", name: "Свой", url: "http://a/1.mp4" })).toBe(true);
     // Начатое давно: каталог этого ролика ещё не называл, но в записи есть rt.
     forgetRutube(); setTubeClosed(true);
@@ -137,6 +137,7 @@ describe("медиатека, где YouTube закрыт", () => {
     expect(pictureWays(url(50))).toEqual([url(50), RP(50)]);
     setTubeClosed(true);
     expect(pictureWays(url(50))).toEqual([RP(50)]);
+    expect(knownWay(url(50))).toBe(RP(50));
     expect(pictureWays(url(52))).toEqual([url(52)]);
   });
 });
