@@ -14,6 +14,7 @@ internal val REMOTE_ACTION_LOOK: Map<RemoteShortcutAction, Pair<Int, OwnTVIcon>>
     Action.OPEN_LIVE_TV to (R.string.common_nav_live_tv to OwnTVIcon.LIVE_TV),
     Action.OPEN_MOVIES to (R.string.common_nav_movies to OwnTVIcon.MOVIES),
     Action.OPEN_SERIES to (R.string.common_nav_series to OwnTVIcon.SERIES),
+    Action.OPEN_LIBRARY to (R.string.kino_title to OwnTVIcon.KINO),
     Action.OPEN_RECORDINGS to (R.string.recording_title to OwnTVIcon.REC),
     Action.OPEN_GUIDE to (R.string.common_nav_guide to OwnTVIcon.EPG),
     Action.OPEN_SEARCH to (R.string.common_nav_search to OwnTVIcon.SEARCH),

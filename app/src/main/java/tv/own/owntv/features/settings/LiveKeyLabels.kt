@@ -82,6 +82,7 @@ private val ACTION_LOOK: Map<LiveKeyAction, Pair<Int, OwnTVIcon>> = mapOf(
     LiveKeyAction.SETTINGS to (R.string.common_nav_settings to OwnTVIcon.SETTINGS),
     LiveKeyAction.PLAYLISTS to (R.string.settings_playlists to OwnTVIcon.PLAYLIST),
     LiveKeyAction.RECORDINGS to (R.string.recording_title to OwnTVIcon.REC),
+    LiveKeyAction.LIBRARY to (R.string.kino_title to OwnTVIcon.KINO),
     LiveKeyAction.AS_PRESS to (R.string.settings_live_key_action_as_press to OwnTVIcon.CHECK),
     LiveKeyAction.NOTHING to (R.string.settings_live_key_action_nothing to OwnTVIcon.CLOSE),
     LiveKeyAction.LEAVE to (R.string.settings_live_key_action_leave to OwnTVIcon.BACK),
@@ -113,6 +114,7 @@ private val TILE_LOOK: Map<Tile, Pair<Int, OwnTVIcon>> = mapOf(
     Tile.AUDIO_ONLY to (R.string.player_tool_audio_only to OwnTVIcon.HEADPHONES),
     Tile.SLEEP_TIMER to (R.string.player_sleep_timer to OwnTVIcon.BEDTIME),
     Tile.SEARCH to (R.string.common_nav_search to OwnTVIcon.SEARCH),
+    Tile.LIBRARY to (R.string.kino_title to OwnTVIcon.KINO),
     Tile.EXIT to (R.string.common_exit to OwnTVIcon.POWER),
 )
 

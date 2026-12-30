@@ -7,6 +7,7 @@ enum class RemoteShortcutAction {
     OPEN_LIVE_TV,
     OPEN_MOVIES,
     OPEN_SERIES,
+    OPEN_LIBRARY,
     OPEN_RECORDINGS,
     OPEN_GUIDE,
     OPEN_SEARCH,

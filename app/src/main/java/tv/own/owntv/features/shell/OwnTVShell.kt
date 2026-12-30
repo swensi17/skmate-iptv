@@ -1070,6 +1070,7 @@ fun OwnTVShell(
             RemoteShortcutAction.OPEN_LIVE_TV -> openShortcutSection(MainSection.LIVE_TV)
             RemoteShortcutAction.OPEN_MOVIES -> openShortcutSection(MainSection.MOVIES)
             RemoteShortcutAction.OPEN_SERIES -> openShortcutSection(MainSection.SERIES)
+            RemoteShortcutAction.OPEN_LIBRARY -> openShortcutSection(MainSection.KINO)
             RemoteShortcutAction.OPEN_RECORDINGS -> openShortcutSection(MainSection.RECORDINGS)
             RemoteShortcutAction.OPEN_GUIDE -> openShortcutSection(MainSection.EPG)
             RemoteShortcutAction.OPEN_SEARCH -> openShortcutSection(MainSection.SEARCH)
@@ -1118,11 +1119,13 @@ fun OwnTVShell(
             latestRemoteShortcutDispatch(action)
         }
     }
-    val remoteShortcutEnvironment = remember(remoteShortcutsEnabled, remoteShortcutBindings) {
+    val hasLibrary = MainSection.KINO in visibleSections
+    val remoteShortcutEnvironment = remember(remoteShortcutsEnabled, remoteShortcutBindings, hasLibrary) {
         RemoteShortcutEnvironment(
             enabled = remoteShortcutsEnabled,
             bindings = remoteShortcutBindings,
             dispatch = { action -> latestRemoteShortcutDispatch(action) },
+            hasLibrary = hasLibrary,
         )
     }
 

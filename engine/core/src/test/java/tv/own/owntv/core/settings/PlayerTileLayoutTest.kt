@@ -53,6 +53,12 @@ class PlayerTileLayoutTest {
         assertEquals(PlayerTile.SEARCH, PlayerTileLayout.decode(first.encode()).shown.first())
     }
 
+    @Test
+    fun theLibraryStandsBeforeExitForAnOrderSavedWithoutIt() {
+        val saved = PlayerTileLayout.decode("GUIDE,SEARCH,EXIT").shown
+        assertTrue(saved.indexOf(PlayerTile.LIBRARY) in 0 until saved.indexOf(PlayerTile.EXIT))
+    }
+
     private val cards = mapOf(PlayerTile.GUIDE to "guide", PlayerTile.HISTORY to "history", PlayerTile.MINI_PLAYER to "mini")
 
     @Test

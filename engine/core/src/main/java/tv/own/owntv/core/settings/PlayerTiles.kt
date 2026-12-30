@@ -21,6 +21,9 @@ enum class PlayerTile {
     SLEEP_TIMER,
     ASPECT,
     SEARCH,
+
+    /** The media library: films and series. */
+    LIBRARY,
     EXIT,
 }
 

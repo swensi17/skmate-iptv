@@ -81,6 +81,9 @@ enum class LiveKeyAction {
     PLAYLISTS,
     RECORDINGS,
 
+    /** The media library: films and series. */
+    LIBRARY,
+
     /** A held key with no job of its own: it does what a short press does, over and over where that repeats. */
     AS_PRESS,
     NOTHING,

@@ -144,4 +144,5 @@ internal val SHELL_JOBS: Map<LiveKeyAction, RemoteShortcutAction> = mapOf(
     LiveKeyAction.SETTINGS to RemoteShortcutAction.OPEN_SETTINGS,
     LiveKeyAction.PLAYLISTS to RemoteShortcutAction.OPEN_PLAYLIST_SWITCHER,
     LiveKeyAction.RECORDINGS to RemoteShortcutAction.OPEN_RECORDINGS,
+    LiveKeyAction.LIBRARY to RemoteShortcutAction.OPEN_LIBRARY,
 )

@@ -14,3 +14,11 @@ internal fun searchTile(remote: RemoteShortcutEnvironment, onLeave: () -> Unit):
         stringResource(R.string.common_nav_search), OwnTVIcon.SEARCH,
         { onLeave(); remote.dispatch(RemoteShortcutAction.OPEN_SEARCH) },
     )
+
+/** The media library from the player's tiles; null while the viewer has it switched off in the menu. */
+@Composable
+internal fun libraryTile(remote: RemoteShortcutEnvironment, onLeave: () -> Unit): TvBoxAction? =
+    TvBoxAction(
+        stringResource(R.string.kino_title), OwnTVIcon.KINO,
+        { onLeave(); remote.dispatch(RemoteShortcutAction.OPEN_LIBRARY) },
+    ).takeIf { remote.hasLibrary }

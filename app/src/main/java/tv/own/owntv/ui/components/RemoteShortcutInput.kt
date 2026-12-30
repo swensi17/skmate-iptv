@@ -8,6 +8,8 @@ data class RemoteShortcutEnvironment(
     val enabled: Boolean = false,
     val bindings: List<RemoteShortcutBinding> = emptyList(),
     val dispatch: (RemoteShortcutAction) -> Unit = {},
+    /** The menu has the media library: the player offers a way to it. */
+    val hasLibrary: Boolean = false,
 )
 
 val LocalRemoteShortcuts = staticCompositionLocalOf { RemoteShortcutEnvironment() }
