@@ -27,7 +27,7 @@ vi.mock("../state/kino", async (original) => ({ ...(await original<typeof import
 
 const proto = TestNode.prototype as unknown as Record<string, unknown>, had = { setAttribute: proto.setAttribute, addEventListener: proto.addEventListener };
 const until = (what: () => unknown) => vi.waitFor(() => { if (!what()) throw new Error("not yet"); }, { timeout: 4000, interval: 5 });
-const press = async (id: string) => { await until(() => find(root, id)); const n = find(root, id) as Live; n.on!.click!.call(n, { type: "click" }); };
+const press = async (id: string) => { await until(() => find(root, id)); const n = find(root, id) as Live; for (const type of ["click", "Click"]) n.on?.[type]?.call(n, { type }); };
 
 describe("back from a studio in the library", () => {
   beforeEach(() => {

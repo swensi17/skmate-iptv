@@ -15,7 +15,8 @@ vi.mock("./fetchPlaylist", async (original) => ({
 setFlagsFromString("--expose-gc");
 const gc = runInNewContext("gc") as () => void;
 const MB = 1024 * 1024, HEAVY = 18 * MB;
-const used = (): number => { gc(); const m = process.memoryUsage(); return (m.heapUsed + m.external) / MB; };
+// The engine keeps the string its last expression looked at, whole: any other expression lets it go.
+const used = (): number => { /a/.exec("a"); gc(); const m = process.memoryUsage(); return (m.heapUsed + m.external) / MB; };
 /** A few channels and megabytes of what is no channel: whoever holds one piece of it by a view holds all of it. */
 const heavy = (): string => `#EXTM3U url-tvg="http://guide.example/a-long-enough-address.xml.gz"\n#${"x".repeat(HEAVY)}\n${[1, 2, 3].map((n) => `#EXTINF:-1 tvg-id="channel-number-${n}-of-the-list" tvg-logo="http://logo.example/logo-number-${n}.png" catchup="default" catchup-source="http://archive.example/?utc={utc}&n=${n}" group-title="The group of the news",The channel number ${n}\n#EXTVLCOPT:http-user-agent=An agent of some length ${n}\nhttp://stream.example/live/${n}/index.m3u8`).join("\n")}\n`;
 
@@ -57,16 +58,17 @@ describe("the text of a playlist", () => {
       render(h(Probe, null), root as unknown as Element);
       const until = (what: () => unknown) => vi.waitFor(() => { if (!what()) throw new Error("not yet"); }, { timeout: 10_000, interval: 50 });
       const answer = async () => { await until(() => answers.has("http://a.example/a")); const say = answers.get("http://a.example/a")!; answers.clear(); say(heavy()); };
+      const light = () => vi.waitFor(() => { expect(used() - before).toBeLessThan(8); }, { timeout: 8000, interval: 100 });
       const before = used();
       await answer();
       await until(() => pl.loaded && pl.channels.length === 3 && pl.status.kind === "idle");
-      await until(() => used() - before < 8);
+      await light();
       const channels = pl.channels;
       pl.refresh();
       await answer();
       await until(() => pl.status.kind === "idle");
       expect(pl.channels).toBe(channels);
-      await until(() => used() - before < 8);
+      await light();
     }, 40_000);
   });
 });
