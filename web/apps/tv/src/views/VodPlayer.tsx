@@ -14,7 +14,7 @@ import { clipOf } from "../state/kino";
 import { mayGo, SKIP_WAIT_S, skipAt, useSkips } from "../state/skips";
 import { SiteFrame } from "./SiteFrame";
 import {
-  AspectDialog, compactLayout, CornerClock, infoClockPlace, hms, Loading, PauseMark, PlayerError, SleepDialog, TrackDialog, useZoomStyle,
+  AspectDialog, compactLayout, CornerClock, infoClockPlace, hms, Loading, PlayerError, SleepDialog, TrackDialog, useZoomStyle,
 } from "./PlayerChrome";
 import { FilmHud, type FilmTile } from "./FilmHud";
 import { TransportIcon } from "./TransportIcon";
@@ -305,6 +305,8 @@ export function VodPlayer(p: Props) {
       // The button is lit whenever nothing else is: OK presses it, Back sends it away.
       if (skip && !shown && k === "ok") { swallow(); if (!e.repeat) skipOn(); return; }
       if (skip && !shown && isBack(e)) { swallow(); setKept(skip.from); return; }
+      // Space stops the film and starts it whatever button is lit, the controls come with it.
+      if ((e.key === " " || e.keyCode === 32) && !onCard && state === "playing") { swallow(); if (!e.repeat) { togglePause(); show("vod-play"); } return; }
       if (isBack(e)) { swallow(); if (card) dismiss(); else if (shown) { clearTimeout(hide.current); setShown(false); } else leave(); return; }
       if (state === "failed" || onCard) return; // the error screen and the card have their own buttons
       if (shown && (k === "rewind" || k === "forward")) { swallow(); seek(k === "rewind" ? -stepS : stepS); wake(); return; }
@@ -316,7 +318,10 @@ export function VodPlayer(p: Props) {
         swallow();
         // Winding leaves the picture clear; any other key only brings the controls back (Android catch box).
         if (k === "left" || k === "right" || k === "rewind" || k === "forward") { wind(k === "left" || k === "rewind" ? -stepS : stepS); return; }
-        if (!e.repeat) show("vod-play");
+        if (e.repeat) return;
+        // OK and the pause key stop the film at once, no second press on the button.
+        if (state === "playing" && !site?.ad && (k === "ok" || k === "playPause" || k === "pause" || k === "play")) { if (k === "pause" ? !paused : k === "play" ? paused : true) togglePause(); }
+        show("vod-play");
         return;
       }
       if (k === "playPause" || k === "play" || k === "pause") { swallow(); togglePause(); wake(); return; }
@@ -375,8 +380,6 @@ export function VodPlayer(p: Props) {
       ) : null}
       {p.item && state !== "failed" && !site?.ad ? <FilmWait name={p.title} {...mark} subtitle={p.subtitle} done={site ? site.come : come} over={begun} /> : null}
       <Loading on={state === "loading" && (begun || !p.item)} />
-      {/* A phone lying down has no room for the mark over the keys, which show the pause themselves. */}
-      {paused && !failed && dialog === null && !(shown && compactLayout()) ? <PauseMark /> : null}
       <Presence show={wound.on && !shown && !failed && dialog === null}>
         {(out) => (
           <div class={`vod-wound ${wound.by < 0 ? "left" : "right"}${out ? " out" : ""}`}>

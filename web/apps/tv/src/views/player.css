@@ -24,6 +24,9 @@
 .tb-shade { position: absolute; left: 0; right: 0; bottom: 0; height: 756px;
   background: linear-gradient(rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, .245) 50%, rgba(0, 0, 0, .7) 100%); }
 .tb-hud.tiles .tb-shade { height: 1008px; }
+/* Drawn small and stretched: a shade as large as the screen is put together of parts, and a thin line shows where they meet. */
+:root:not([data-layout="compact"]) .tb-shade { right: auto; width: 240px; height: 95px; transform: scale(8); -webkit-transform-origin: 0 100%; transform-origin: 0 100%; will-change: transform; }
+:root:not([data-layout="compact"]) .tb-hud.tiles .tb-shade { height: 126px; }
 /* Padding 44 dp (79) at the sides, 36 dp (65) at the bottom, 22 dp (40) between the info and the tiles. */
 .tb-col { position: absolute; left: 79px; right: 79px; bottom: 65px; }
 .tb-col > .tb-tiles { margin-top: 40px; }
@@ -120,6 +123,8 @@
 .tb-tile:focus .tb-tile-label { font-weight: 700; color: #fff; }
 
 /* Paused: one calm mark, 96 dp (173) on #66000000, the 44 dp (79) glyph. */
+/* The controls show the pause themselves. */
+.player:has(.tb-hud:not(.out)) .pv-paused { display: none; }
 .pv-paused { position: absolute; left: 50%; top: 50%; z-index: 3; width: 173px; height: 173px; margin: -86px 0 0 -86px; border-radius: 50%; background: rgba(0, 0, 0, .4); display: flex; align-items: center; justify-content: center; color: #fff; animation: st-fade-in 160ms linear both; }
 
 /* Opening: a quiet white spinner, 48 dp (86). The line after 10 s of a stall. */
