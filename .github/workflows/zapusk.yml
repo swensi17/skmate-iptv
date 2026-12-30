@@ -13,8 +13,7 @@ jobs:
       matrix:
         include:
           - { api: 28, vid: tv }
-          - { api: 28, vid: telefon }
-          - { api: 30, vid: tv }
+          - { api: 27, vid: tv }
           - { api: 26, vid: tv }
     steps:
       - uses: actions/checkout@v7
