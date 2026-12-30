@@ -21,12 +21,36 @@ const soft = (path: string): string[] => rules(path, () => true).reduce<string[]
 }, []);
 
 describe("what slides over the TV", () => {
-  it("the settings travel their own width: over the whole screen's most of the time showed nothing", () => {
-    const text = css(UI);
-    for (const name of ["st-sheet-in", "st-sheet-out"]) {
-      const frames = new RegExp(`@keyframes ${name} \\{(.*)\\}`).exec(text)?.[1] ?? "";
-      expect(/translateX\(([^)]*)\)/.exec(frames)?.[1]).toBe("100%");
-    }
+  it("the settings are one solid screen, there and gone in the same frame", () => {
+    const own = rules(UI, (s) => /(^|\s)\.st-sheet(\.[\w-]+)*$/.test(s));
+    const main = rules(UI, (s) => s === ".st-sheet")[0]!;
+    expect(main).toMatch(/left: 0; top: 0; right: 0; bottom: 0; padding-left: 128px;/);
+    expect(main).toMatch(/background: var\(--st-sheet-fill\)/);
+    for (const r of own) expect(r).not.toMatch(/animation|transition|transform|opacity|box-shadow|will-change/);
+    expect(css(UI)).not.toMatch(/st-sheet-(in|out)\b/);
+    // Under them nothing is drawn, and nothing is taken away: the lists keep their place.
+    expect(rules("../views/home.css", (s) => s === "main.content.sheet-open")).toEqual(["main.content.sheet-open { visibility: hidden; }"]);
+  });
+  it("their rows stand in a column: 1040 wide, as wide as the screen lets for a wide page, 720 in the middle of a tablet", () => {
+    const of = (selector: string) => rules(UI, (s) => s === selector).join("\n");
+    expect(of(".st-sheet > *")).toMatch(/width: 1040px; max-width: 100%/);
+    expect(of(".st-sheet.wide")).toMatch(/padding-right: 128px/);
+    expect(of(".st-sheet.wide > *")).toMatch(/width: 100%/);
+    expect(of(':root[data-layout="compact"] .st-sheet')).toMatch(/padding: var\(--safe-top\) 0 var\(--safe-bottom\); align-items: center/);
+    expect(of(':root[data-layout="compact"] .st-sheet > *')).toMatch(/width: 100%; max-width: 720px/);
+  });
+  it("their arrow back is for a mouse and a finger only", () => {
+    const back = rules(UI, (s) => s === ".st-sheet > .st-sheet-back")[0]!;
+    expect(back).toMatch(/display: none; position: absolute; left: 56px; top: 28px; width: 56px; height: 56px/);
+    const shown = rules(UI, (s) => /data-input/.test(s) && /st-sheet-back/.test(s));
+    expect(shown).toHaveLength(1);
+    expect(shown[0]).toMatch(/^:root\[data-input="mouse"\][^,]*,\s*:root\[data-input="touch"\][^,]*\{ display: flex; \}$/);
+  });
+  it("a button in focus does not grow", () => {
+    for (const r of rules(UI, (s) => /st-p?button/.test(s) && /focus/.test(s))) expect(r).not.toMatch(/transform/);
+  });
+  it("a layer is held only while something moves", () => {
+    for (const path of [UI, "../app.css"]) expect(css(path)).not.toMatch(/will-change/);
   });
   const TV = (s: string) => s.indexOf("compact") < 0;
   it("the page stands still for the menu and the categories: neither moves it nor lays it out again", () => {
@@ -64,8 +88,11 @@ describe("what slides over the TV", () => {
     // A phone's sheet still rises: it lies over the list and nothing beside it changes.
     expect(rules("../views/home.css", (s) => s === ':root[data-layout="compact"] .home-cats.open')[0]).toMatch(/transition: transform 280ms/);
   });
+  it("the date over a film's picture is in the text's own colour", () => {
+    expect(rules("../views/home.css", (s) => s === "main.content.film-on ~ .home-status .home-status-sub")[0]).toMatch(/color: var\(--st-text\)/);
+  });
   it("casts no soft shadow", () => {
-    expect(soft("../views/home.css")).toEqual([]);
+    for (const path of ["../views/home.css", "../views/settings.css", "../app.css", UI]) expect(soft(path)).toEqual([]);
   });
 });
 

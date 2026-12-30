@@ -1,10 +1,10 @@
 import { kinoWords } from "./kinoWords";
 import { skipChoices } from "./skipChoices";
 import { decodersOf, detectPlatform } from "../platform";
-import { chosenLook, isLite, LOOKS, pickLook, type Look } from "../platform/look";
 import { picksHere, trailerHere } from "../state/filmExtras";
 import { rollbackTarget } from "../state/rollback";
 import { RollbackList } from "./RollbackList";
+import { chosenLook, isLite, LOOKS, pickLook, type Look } from "../platform/look";
 import { LIVE_REWIND_CHOICES, liveRewindStepOf } from "./archiveSeek";
 import { clearDownloads } from "../state/backup";
 import { bigDropAll } from "../state/fetchPlaylist";

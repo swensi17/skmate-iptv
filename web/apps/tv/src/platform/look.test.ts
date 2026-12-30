@@ -4,7 +4,7 @@ import { DEFAULTS, applyAll } from "../state/settings";
 import { setLanguage, t } from "../i18n";
 import { testDocument } from "../testDom";
 import { buildRows, GROUP_ITEMS, type RowsCtx } from "../views/SettingsRows";
-import { applyDeviceLook, chosenLook, isLite, LOOK_KEY, pickLook, weakDevice } from "./look";
+import { applyDeviceLook, channelStopsUnder, chosenLook, isLite, LOOK_KEY, pickLook, weakDevice } from "./look";
 
 const PC = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
 const LG4 = "Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/53.0.2785.34 Safari/537.36 WebAppManager";
@@ -65,6 +65,12 @@ describe("the look", () => {
     expect(root["data-look"]).toBe("lite");
     applyDeviceLook(rootNode() as unknown as HTMLElement, false);
     expect(root["data-look"]).toBe("full");
+  });
+  it("stops the channel under the settings where the device is weak, and always where the picture shows through", () => {
+    expect([channelStopsUnder(true, false), channelStopsUnder(false, false), channelStopsUnder(false, true)]).toEqual([true, false, true]);
+    expect(channelStopsUnder()).toBe(false);
+    pickLook("light");
+    expect(channelStopsUnder()).toBe(true);
   });
   it("stays on this device: no copy of the settings carries it", () => {
     kept.set("skmate.settings.v1", "{}");
