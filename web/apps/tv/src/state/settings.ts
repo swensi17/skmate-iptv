@@ -1,5 +1,6 @@
 import { NO_BUFFER_S } from "@skmate/player/src/least";
 import { applyMotion, readMsx, setChNavConfig, setStageZoom, TV_WORDS, type MotionSetting } from "@skmate/ui";
+import { applyDeviceLook } from "../platform/look";
 import { OLD_TV } from "../platform/oldTv";
 import { contrast, inkOn, legible } from "./contrast";
 import { applyLook, fontStack, setVar } from "./look";
@@ -561,6 +562,7 @@ export function applyAll(s: Settings, throttled: boolean): void {
   setVar(root, "--st-blue-rgb", hue ? rgbOf(hue) : null);
   if (hue) root.setAttribute("data-hue", ""); else root.removeAttribute("data-hue");
   applyMotion(s.motion, throttled);
+  applyDeviceLook(root);
   // Remote buttons: the list paging keys (CH+/CH-, rewind/forward) follow Settings › Remote buttons in every list.
   setChNavConfig({ enabled: s.chNav, up: s.chNavUp, down: s.chNavDown });
   // settings functions (Android): fonts, popup size, animation speed, focus highlight colour (state/look.ts).

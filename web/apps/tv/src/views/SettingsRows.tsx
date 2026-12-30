@@ -1,6 +1,7 @@
 import { kinoWords } from "./kinoWords";
 import { skipChoices } from "./skipChoices";
 import { decodersOf, detectPlatform } from "../platform";
+import { chosenLook, isLite, LOOKS, pickLook, type Look } from "../platform/look";
 import { picksHere, trailerHere } from "../state/filmExtras";
 import { rollbackTarget } from "../state/rollback";
 import { RollbackList } from "./RollbackList";
@@ -15,7 +16,7 @@ import { measureMemory, sizeLabel, type MemoryUse } from "../state/memory";
 import { ColorWindow } from "./ColorWindow";
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { focusFirst, haptic, Icon, setHaptics, Stepper, Toggle } from "@skmate/ui";
+import { focusFirst, haptic, Icon, isCompact, Segmented, setHaptics, Stepper, Toggle } from "@skmate/ui";
 import { festiveSeason } from "./Festive";
 import { t, type Key } from "../i18n";
 import { LANGUAGES } from "../i18n/languages";
@@ -132,6 +133,7 @@ const ACCENT_NAMES: Record<Settings["accent"], Key> = {
 const ACCENT_ORDER: Array<Settings["accent"]> = ["teal", "blue", "violet", "green", "amber", "ink"];
 const FOCUS_WIDTHS: Key[] = ["sa_settings_focus_width_thin", "sa_settings_focus_width_normal", "sa_settings_focus_width_thick", "sa_settings_focus_width_extra"];
 const NAV_SIZES: Key[] = ["sa_settings_nav_size_compact", "sa_settings_nav_size_normal", "sa_settings_nav_size_wide", "sa_settings_nav_size_extra_wide"];
+const LOOK_NAMES: Record<Look, Key> = { auto: "sa_settings_auto", light: "lookLight", full: "lookFull" };
 const SPEEDS: Array<{ v: Settings["motionSpeed"]; k: Key }> = [
   { v: "fast", k: "sa_motion_speed_fast" }, { v: "normal", k: "sa_motion_speed_normal" }, { v: "slow", k: "sa_motion_speed_slow" },
 ];
@@ -311,6 +313,15 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
     key: "ui_zoom", icon: "ZOOM", title: t("sa_settings_ui_zoom"), find: t("sa_settings_ui_zoom_description"),
     end: <Stepper value={pct(clampZoom(s.uiScale))} onStep={(d) => zoomTo(s.uiScale + d * 5)} />, step: (d) => zoomTo(s.uiScale + d * 5),
     editor: () => <BigStepper value={pct(clampZoom(s.uiScale))} onDone={close} onStep={(d) => zoomTo(s.uiScale + d * 5)} />,
+  });
+  // How much is drawn. Kept beside the settings (platform/look.ts); an empty change draws the app again with it at once.
+  const drawn = chosenLook(), drawnAs = LOOKS.map((v) => ({ value: v, label: t(LOOK_NAMES[v]) }));
+  const lookTo = (v: Look) => { pickLook(v); set({}); };
+  add({
+    key: "interface_look", icon: "LAYERS", title: t("lookTitle"), find: drawnAs.map((x) => x.label).join(" "),
+    line: drawn === "auto" ? t(isLite() ? "lookNowLight" : "lookNowFull") : undefined,
+    end: isCompact() ? <span class="set-hex">{t(LOOK_NAMES[drawn])}</span> : <Segmented options={drawnAs.map((x) => x.label)} selected={LOOKS.indexOf(drawn)} />,
+    step: (d) => lookTo(cyc(LOOKS, drawn, d)), editor: choice(drawnAs, drawn, lookTo),
   });
   const animOn = s.motion !== "off";
   const motionAuto = s.motion === "auto" || (s.motion === "off" && c.throttled);
@@ -936,7 +947,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
   design: ["design"],
   appearance: [{ h: "sa_settings_part_theme", first: true }, "theme", "accent", "focus_highlight", "focus_width", "festive", "tab_GLASS_EFFECT",
     { h: "sa_settings_part_text" }, "fonts", "font_size", "logo_source", "logo_plate", "logo_folder", "logo_size", "popup_size", "ui_zoom",
-    { h: "sa_settings_part_animation" }, "animations", "motion_speed", "motion_auto"],
+    { h: "sa_settings_part_animation" }, "interface_look", "animations", "motion_speed", "motion_auto"],
   layout: [{ h: "sa_settings_part_navigation", first: true }, "navigation", "nav_empty", "nav_vod", "live_layout", "live_opens_in", "tab_CH_NAV",
     { h: "sa_settings_part_lists" }, "tab_PANEL_WIDTH", "browsing_lists", "tab_CONTENT_MENUS", "tab_WEATHER",
     { h: "sa_settings_part_categories" }, "cat_all", "cat_archive",
