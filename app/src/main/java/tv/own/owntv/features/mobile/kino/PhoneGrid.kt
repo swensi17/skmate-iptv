@@ -116,7 +116,8 @@ internal fun PhoneGrid(
 
 @Composable
 internal fun ShelfGrid(rows: List<KinoRow>, going: List<KinoGoing>, shelf: PhoneShelf, actions: ShelfActions) {
-    val keys = remember(rows, going.isEmpty()) { listOfNotNull(GOING.takeIf { going.isNotEmpty() }) + rows.map { it.key } }
+    val isGoing = going.isNotEmpty()
+    val keys = remember(rows, isGoing) { listOfNotNull(GOING.takeIf { isGoing }) + rows.map { it.key } }
     val shown = shelf.of(keys) ?: return
     val grid = shelf.grid(shown)
     // Read further, the row stays the one shown when another comes in before it.

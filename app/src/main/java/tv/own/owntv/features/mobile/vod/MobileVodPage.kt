@@ -159,7 +159,7 @@ internal fun VodPage(
             val list = remember { more?.place?.list ?: LazyListState() }
             holdTrailer(clip) { list.isScrolled }
             if (!DevicePerf.lite) {
-                BackdropBehind(ui.backdrop, LocalStagePalette.current.page, list, shape.picture, if (shape.wide) PhoneShade.Wide else PhoneShade.Tall, clip)
+                BackdropBehind(ui.backdrop, LocalStagePalette.current.page, list, shape.picture, if (shape.wide) Shade.Wide else Shade.Tall, clip)
             }
             MobileList(Modifier.fillMaxSize(), list, PaddingValues(bottom = 24.dp)) {
                 item(key = "head") {
@@ -401,17 +401,6 @@ private fun Cast(cast: List<CastMember>, more: MoreUi?) {
             }
         }
     }
-}
-
-/** One even veil over the whole picture, dense enough for the words that lie on it whatever the picture is. */
-internal object PhoneShade {
-    /** Beside the poster stand the small words too. */
-    val Wide = even(0.8f)
-
-    /** Only the name and what is over it. */
-    val Tall = even(0.68f)
-
-    private fun even(dense: Float) = Shade(across = listOf(0f to dense, 1f to dense), down = listOf(0f to 0f, 1f to 0f))
 }
 
 private val Edge = 16.dp
