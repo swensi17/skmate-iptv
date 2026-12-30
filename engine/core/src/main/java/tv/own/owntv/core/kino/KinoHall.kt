@@ -147,13 +147,13 @@ object KinoReader {
 
     /** A page of the clips of the channel named [channel] that is about [genres]. */
     fun clipsOf(text: String, genres: List<String> = emptyList(), channel: String = ""): List<KinoItem> =
-        clipsOf(JSONObject(text).optJSONArray("v"), genres, channel)
+        clipsOf(JSONObject(text), genres, channel)
 
     /** A film the author chose himself is shown whatever its year. */
     private fun tubeOf(o: JSONObject, films: Map<String, KinoItem>): KinoTube? {
         val genres = o.optJSONArray("g").strings()
         val name = o.optString("n")
-        val clips = clipsOf(o.optJSONArray("v"), genres, name)
+        val clips = clipsOf(o, genres, name)
         val chosen = o.optJSONArray("f").strings().distinct().mapNotNull(films::get)
         val id = o.optString("id")
         if (id.isEmpty() || (clips.isEmpty() && chosen.isEmpty())) return null
@@ -161,38 +161,51 @@ object KinoReader {
     }
 
     /** In a category of several channels each clip says by its fifth word what its channel is about. */
-    private fun clipsOf(rows: JSONArray?, genres: List<String>, channel: String): List<KinoItem> =
-        rows.each(JSONArray::optJSONArray).mapNotNull { row ->
+    private fun clipsOf(o: JSONObject, genres: List<String>, channel: String): List<KinoItem> {
+        val rows = o.optJSONArray("v")
+        val spares = sparesOf(o, rows?.length() ?: 0)
+        // By the place in the list as it came: a row that is no clip still has its own copy beside it.
+        return rows.each { at -> optJSONArray(at)?.let { it to spares.getOrNull(at) } }.mapNotNull { (row, spare) ->
             val key = row.optString(0)
             val name = row.optString(1)
-            val cameOut = row.opt(3) as? String ?: ""
-            if (key.isEmpty() || name.isEmpty()) null else clipOf(key, name to channel, row.optInt(2), cameOut, genresOf(row) ?: genres)
+            if (key.isEmpty() || name.isEmpty()) null else clipOf(row, channel, genresOf(row) ?: genres, spare)
         }
+    }
+
+    /** The copies on Rutube of [count] videos; a list of another length says nothing of which is which. */
+    private fun sparesOf(o: JSONObject, count: Int): List<String> =
+        o.optJSONArray("rt").each { opt(it) as? String ?: "" }.takeIf { it.size == count }.orEmpty()
 
     private fun genresOf(row: JSONArray): List<String>? = (row.opt(OWN_GENRES) as? String)?.split(',')?.filter { it.isNotEmpty() }
 
-    private fun clipOf(key: String, of: Pair<String, String>, seconds: Int, cameOut: String, genres: List<String>) = KinoItem(
-        key = KinoItem.CLIP_KEY + key,
-        isSeries = false,
-        name = ClipTitle.of(of.first, of.second),
-        year = cameOut.take(YEAR).toIntOrNull() ?: 0,
-        genres = genres,
-        countries = emptyList(),
-        minutes = null,
-        mark = null,
-        votes = 0,
-        heat = 0,
-        poster = "$CLIP_STILLS$key/hqdefault.jpg",
-        stillPath = "$CLIP_STILLS$key/maxresdefault.jpg",
-        plot = "",
-        from = KINO_STUDIOS,
-        studios = emptyList(),
-        sets = emptyList(),
-        links = listOf(CLIP + key),
-        seconds = seconds,
-        cameOut = cameOut,
-        raw = of.first,
-    )
+    private fun clipOf(row: JSONArray, channel: String, genres: List<String>, spare: String?): KinoItem {
+        val key = row.optString(0)
+        val name = row.optString(1)
+        val cameOut = row.opt(3) as? String ?: ""
+        return KinoItem(
+            key = KinoItem.CLIP_KEY + key,
+            isSeries = false,
+            name = ClipTitle.of(name, channel),
+            year = cameOut.take(YEAR).toIntOrNull() ?: 0,
+            genres = genres,
+            countries = emptyList(),
+            minutes = null,
+            mark = null,
+            votes = 0,
+            heat = 0,
+            poster = "$CLIP_STILLS$key/hqdefault.jpg",
+            stillPath = "$CLIP_STILLS$key/maxresdefault.jpg",
+            plot = "",
+            from = KINO_STUDIOS,
+            studios = emptyList(),
+            sets = emptyList(),
+            links = listOf(CLIP + key),
+            seconds = row.optInt(2),
+            cameOut = cameOut,
+            raw = name,
+            spares = listOfNotNull(spare),
+        )
+    }
 
     private fun filmOf(o: JSONObject): KinoItem? {
         val links = linksOf(o)
@@ -219,8 +232,7 @@ object KinoReader {
             sets = o.optJSONArray("x").strings(),
             links = links,
             isMine = o.optString("w") == "mine",
-            // Of another length it says nothing of which part is which.
-            spares = o.optJSONArray("rt").each { opt(it) as? String ?: "" }.takeIf { it.size == links.size }.orEmpty(),
+            spares = sparesOf(o, links.size),
         )
     }
 

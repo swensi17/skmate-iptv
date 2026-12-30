@@ -228,4 +228,48 @@ class KinoTubeTest {
         assertEquals(3, named(clips, " ").size)
         assertTrue(KinoPick(tube = "a").isInside)
     }
+
+    private fun rutube(id: Int) = "https://rutube.ru/play/embed/$id"
+
+    /** Clips of [ids], every even one with its copy on Rutube. */
+    private fun paired(ids: IntRange) =
+        """"v":[${rows(ids)}],"rt":[${ids.joinToString(",") { if (it % 2 == 0) "\"web:${rutube(it)}\"" else "\"\"" }}]"""
+
+    private fun spares(clips: List<KinoItem>) = clips.associate { it.key to it.spareOf(0) }
+
+    @Test
+    fun `the copies on Rutube come with the catalogue, a page and the whole channel`() = runBlocking {
+        val tube = hall(""","tubes":[{"id":"a","n":"Канал","c":130,${paired(1..20)}}]""").tubes.single()
+        assertEquals(rutube(2), tube.clips[1].spareOf(0))
+        assertNull(tube.clips[0].spareOf(0))
+        val pages = KinoTubePages { name -> if (name.endsWith("-0.json")) "{${paired(1..60)}}" else "{${paired(1..130)}}" }
+        val want = (1..130).associate { "tube-key$it" to if (it % 2 == 0) rutube(it) else null }
+        pages.more(tube)
+        assertEquals(want.filterKeys { it.removePrefix("tube-key").toInt() <= 60 }, spares(pages.had.value.clipsOf(tube)))
+        pages.all(tube)
+        assertEquals(want, spares(pages.had.value.clipsOf(tube)))
+    }
+
+    @Test
+    fun `a copy stays with its clip beside a broken row, and a list of another length is none`() {
+        fun clips(rt: String) = KinoReader.clipsOf("""{"v":[["","Без ключа",5,0],7,["a","Первый",5,0],["b","Второй",5,0]]$rt}""")
+        val (first, second) = clips(""","rt":["web:${rutube(1)}","","web:${rutube(3)}",null]""")
+        assertEquals(rutube(3), first.spareOf(0))
+        assertNull(second.spareOf(0))
+        for (rt in listOf("", ""","rt":["web:${rutube(3)}","web:${rutube(4)}"]""", ""","rt":"web"""")) {
+            assertTrue(rt, clips(rt).all { it.spareOf(0) == null })
+        }
+    }
+
+    @Test
+    fun `a clip gone on with keeps its copy`() {
+        val tube = hall(""","tubes":[{"id":"a","n":"Канал","c":130,${paired(1..20)}}]""").tubes.single()
+        val clip = tube.clips[1]
+        val place = PlaybackProgressEntity(
+            profileId = 1, mediaType = MediaType.MOVIE, itemId = clip.playId(0),
+            positionMs = 30_000, durationMs = 120_000, updatedAt = 1,
+        )
+        val going = goingOn(tube.clips, listOf(place)).single()
+        assertEquals(rutube(2), going.item.spareOf(going.part))
+    }
 }
