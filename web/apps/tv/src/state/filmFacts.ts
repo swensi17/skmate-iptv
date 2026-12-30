@@ -218,6 +218,8 @@ async function ask(item: Movie | Show, type: ArtKind, lang: string, key: { key: 
 export function lookupFacts(item: Movie | Show, type: ArtKind, s: FactsSettings, budget = BUDGET): Promise<FilmFacts | null | undefined> {
   const key = keyFor(s);
   if (!s.metadataOn || !key) return Promise.resolve(undefined);
+  // A channel's video is no film: a film of the same name would lend it its cast and poster.
+  if ((item as { kino?: { w?: string } }).kino?.w === "tube") return Promise.resolve(null);
   const lang = langFor(s), k = keyOf(item, type, lang);
   if (cache.has(k)) return Promise.resolve(cache.get(k));
   const running = pending.get(k);

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/ho
 import { focusFirst, Icon, isBack, Menu, MenuItem, useLayout, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { countryName, lookedAt } from "../state/filmFacts";
-import { FAVS, choices, isPicked, kindOf, kinoHall, kinoNews, NO_PICK, OURS, ownFilms, picked, rowsOf, stillOf, useKinoOff, type KinoHall, type KinoItem, type KinoOrder, type KinoPick, type KinoRow, type KinoTile, type KinoTiles } from "../state/kino";
+import { FAVS, choices, isPicked, kindOf, kinoHall, kinoNews, NO_PICK, OURS, ownFilms, picked, rowsOf, stillOf, tubeHere, tubeMore, useKinoOff, type KinoHall, type KinoItem, type KinoOrder, type KinoPick, type KinoRow, type KinoTile, type KinoTiles, type KinoTube } from "../state/kino";
 import type { VodSource } from "../state/library";
 import type { Progress } from "../state/progress";
 import { LoadingState } from "./Spinner";
@@ -18,15 +18,25 @@ type Asked = "from" | "cat" | "type" | "genre" | "decade" | "country" | "order";
 /** Where the hall was left: a film opened from it returns there. */
 const stood: { pick: KinoPick; focus: string | null; top: number; left: Record<string, number> } = { pick: NO_PICK, focus: null, top: 0, left: {} };
 
+const twoOf = (n: number) => (n < 10 ? `0${n}` : String(n));
+/** "52:46", "1:03:10". */
+const lengthOf = (s: number) => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return `${h ? `${h}:${twoOf(m)}` : m}:${twoOf(s % 60)}`; };
+/** "2026-12" as "декабрь 2026"; of an old video only the year is known. */
+function monthOf(at: string): string {
+  if (at.length < 7) return at;
+  try { return new Date(`${at}-15T12:00:00Z`).toLocaleDateString(document.documentElement.lang || "ru", { month: "long", year: "numeric" }).replace(/\s*г\.$/, ""); } catch { return at.slice(0, 4); }
+}
+
 function Card(p: { it: KinoItem; id: string; look: KinoRow["look"]; place?: number; onOpen: (it: KinoItem) => void }) {
-  const f = p.it.kino, sub = [f.y || "", f.g[0] ?? ""].filter(Boolean).join(", ");
-  const ahead = () => { if (!f.a) lookedAt(p.it, f.k === "m" ? "movie" : "tv"); };
+  const f = p.it.kino, sub = f.at !== undefined ? monthOf(f.at) : [f.y || "", f.g[0] ?? ""].filter(Boolean).join(", ");
+  const ahead = () => { if (!f.a && f.t === undefined) lookedAt(p.it, f.k === "m" ? "movie" : "tv"); };
   return (
     <button class={`kn-card ${LOOK[p.look]}${p.look !== "top" ? "" : p.place === 1 ? " one" : p.place === 10 ? " ten" : ""}`} data-focus={p.id} onClick={() => p.onOpen(p.it)} onFocus={ahead} onPointerEnter={ahead}>
       {p.look === "top" ? <span class="kn-place" data-n={p.place} aria-hidden="true">{p.place}</span> : null}
       <span class="kn-pic">
-        <Poster src={p.look === "wide" ? stillOf(p.it) : p.look === "big" ? stillOf(p.it, "w1280") : p.it.poster} name={p.it.name} />
+        <Poster src={f.t !== undefined ? p.it.poster : p.look === "wide" ? stillOf(p.it) : p.look === "big" ? stillOf(p.it, "w1280") : p.it.poster} name={p.it.name} />
         {f.r ? <span class="kn-rate">{f.r.toFixed(1)}</span> : null}
+        {f.t ? <span class="kn-time">{lengthOf(f.t)}</span> : null}
         {p.look === "big" ? <span class="kn-over"><RunName class="kn-name" text={p.it.name} /><span class="kn-sub">{sub}</span></span> : null}
       </span>
       {p.look === "big" ? null : <><RunName class="kn-name" text={p.it.name} /><span class="kn-sub">{sub}</span></>}
@@ -55,7 +65,7 @@ function Tile(p: { tile: KinoTile; id: string; look: KinoTiles["look"]; onOpen: 
 }
 
 /** One row: its cards are made once it is near the window, and go with it. */
-function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem) => void; onTile: (x: KinoTile) => void }) {
+function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem) => void; onTile: (x: KinoTile) => void; onTube: (x: KinoTube) => void }) {
   const box = useRef<HTMLDivElement>(null), strip = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(p.near);
   const [ends, setEnds] = useState({ left: false, right: false });
@@ -86,6 +96,14 @@ function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem
       }}>
         {!near ? null : "tiles" in p.row ? p.row.tiles.map((x) => <Tile key={x.id} tile={x} id={`kn-${p.row.id}-${x.id}`} look={(p.row as KinoTiles).look} onOpen={p.onTile} />)
           : p.row.items.map((it, i) => <Card key={it.id} it={it} id={`kn-${p.row.id}-${it.id}`} look={(p.row as KinoRow).look} place={i + 1} onOpen={p.onOpen} />)}
+        {near && "tube" in p.row && p.row.tube && p.row.tube.count > p.row.items.length ? (
+          <button class="kn-card kn-w kn-all" data-focus={`kn-${p.row.id}-all`} onClick={() => p.onTube((p.row as KinoRow).tube as KinoTube)}>
+            <span class="kn-pic">
+              {p.row.items.slice(0, 1).map((it) => <img key={it.id} src={it.poster} alt="" loading="lazy" decoding="async" />)}
+              <span class="kn-veil"><b>{kinoWords().clips}</b><span>{p.row.tube.count}</span></span>
+            </span>
+          </button>
+        ) : null}
       </div>
       {ends.left ? <button type="button" class="kn-turn left" tabIndex={-1} aria-label={p.row.name} onClick={() => turn(-1)}><Icon name="chevron" size={28} /></button> : null}
       {ends.right ? <button type="button" class="kn-turn right" tabIndex={-1} aria-label={p.row.name} onClick={() => turn(1)}><Icon name="chevron" size={28} /></button> : null}
@@ -99,7 +117,7 @@ function Choice(p: { title: string; options: Array<{ v: string | number | null; 
   useEffect(() => { setTimeout(() => focusFirst(document, `kn-opt-${p.now ?? "any"}`), 0); }, []);
   return (
     <div ref={box}>
-      <Menu title={p.title} width={460} onClose={p.onClose}>
+      <Menu title={p.title} width={p.options.length > 7 ? 860 : 560} className={p.options.length > 7 ? "kn-choice two" : "kn-choice"} onClose={p.onClose}>
         {p.options.map((o) => <MenuItem key={String(o.v)} id={`kn-opt-${o.v ?? "any"}`} text={o.name} checked={o.v === p.now} onClick={() => p.onPick(o.v)} />)}
       </Menu>
     </div>
@@ -118,6 +136,9 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
   const [asked, setAsked] = useState<Asked | null>(null);
   const [query, setQuery] = useState("");
   const [most, setMost] = useState(PAGE);
+  /** The channel opened whole, and a mark that changes with every page of it. */
+  const [tubeRound, setTubeRound] = useState(0), [tubeFailed, setTubeFailed] = useState(false);
+  const tube = pick.tube ? hall?.tubes?.find((x) => x.id === pick.tube) ?? null : null;
   const root = useRef<HTMLDivElement>(null);
   const compact = useLayout().layout === "compact";
   const load = () => { setFailed(false); kinoHall().then(setHall, () => setFailed(true)); };
@@ -163,7 +184,7 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
     return own.length > 0 ? us.concat(own) : us;
   }, [hall, failed, owned, off, p.own]);
   const set = (x: Partial<KinoPick>) => { stood.pick = { ...pick, ...x }; setPickState(stood.pick); setMost(PAGE); if (root.current) root.current.scrollTop = 0; };
-  const rows = useMemo(() => (films ? rowsOf(films, W, hall ?? undefined) : []), [films, hall]);
+  const rows = useMemo(() => (films ? rowsOf(films, W, hall ? (off.indexOf("studios") < 0 ? hall : { ...hall, tubes: [] }) : undefined) : []), [films, hall, off]);
   const favs = useMemo<KinoRow | null>(() => {
     const items = films && p.anyMarked ? films.filter((it) => !it.kino.a && p.marked(it)).slice(0, 20) : [];
     return items.length > 0 ? { id: "favs", name: t("favorites"), look: "poster", items } : null;
@@ -171,13 +192,27 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
   /** The providers' categories, those with the most in them first. */
   const cats = useMemo(() => (films ? choices(films, (it) => (it.kino.f && (pick.from === null || it.kino.s === pick.from) ? [it.kino.f] : []), 1) : []), [films, pick.from]);
   const q = query.trim().toLowerCase().replace(/ё/g, "е");
-  const grid = useMemo(() => (films && (isPicked(pick) || q) ? picked(films, pick, p.marked).filter((it) => !q || it.name.toLowerCase().replace(/ё/g, "е").indexOf(q) >= 0) : null), [films, pick, q, pick.cat === FAVS ? p.marked : null]);
+  const grid = useMemo(() => (tube ? tubeHere(tube).filter((it) => !q || it.name.toLowerCase().replace(/ё/g, "е").indexOf(q) >= 0) : films && (isPicked({ ...pick, tube: null }) || q) ? picked(films, pick, p.marked).filter((it) => !q || it.name.toLowerCase().replace(/ё/g, "е").indexOf(q) >= 0) : null), [films, pick, q, pick.cat === FAVS ? p.marked : null, tube, tubeRound]);
+  /** A page of the channel, read as its end comes near; a search looks through all of it. */
+  const more = () => {
+    if (!tube) return;
+    const x = tube;
+    tubeMore(x).then((rest) => { setTubeFailed(false); setTubeRound((n) => n + 1); if (rest) wantMore.current?.(); }, () => setTubeFailed(true));
+  };
+  const wantMore = useRef<(() => void) | null>(null);
+  wantMore.current = () => { const el = root.current; if (q || (el && el.scrollTop + el.clientHeight * 3 > el.scrollHeight)) more(); };
+  useEffect(() => { if (tube) more(); }, [tube, q]);
   const lang = document.documentElement.lang || "ru";
-  const country = (code: string) => (code === "SU" ? W.ussr as string : countryName({ code, name: code }, lang));
+  const country = (code: string) => (W[`land-${code}`] ?? countryName({ code, name: code }, lang));
   const open = (it: KinoItem) => { stood.focus = (document.activeElement as HTMLElement | null)?.dataset?.focus ?? null; stood.top = root.current?.scrollTop ?? 0; p.onOpen(it, kindOf(it)); };
   /** A studio or a collection opened from its tile: Back returns to that tile. */
-  const inside = pick.studio !== null || pick.set !== null;
+  const inside = pick.studio !== null || pick.set !== null || !!tube;
   const from = useRef<{ focus: string; top: number } | null>(null);
+  const enterTube = (x: KinoTube) => {
+    from.current = { focus: (document.activeElement as HTMLElement | null)?.dataset?.focus ?? "", top: root.current?.scrollTop ?? 0 };
+    set({ ...NO_PICK, tube: x.id });
+    setTimeout(() => root.current?.querySelector<HTMLElement>(".kn-grid .kn-card")?.focus(), 60);
+  };
   const enter = (x: KinoTile) => {
     from.current = { focus: (document.activeElement as HTMLElement | null)?.dataset?.focus ?? "", top: root.current?.scrollTop ?? 0 };
     set(x.of === "studio" ? { studio: x.id, set: null } : { set: x.id, studio: null });
@@ -200,14 +235,14 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
     window.addEventListener("contextmenu", go, true);
     return () => { window.removeEventListener("keydown", key, true); window.removeEventListener("contextmenu", go, true); };
   }, [inside]);
-  const insideName = pick.studio !== null ? hall?.studios.find((x) => x.id === pick.studio)?.name : pick.set !== null ? hall?.sets.find((x) => x.id === pick.set)?.name : undefined;
+  const insideName = tube ? tube.name : pick.studio !== null ? hall?.studios.find((x) => x.id === pick.studio)?.name : pick.set !== null ? hall?.sets.find((x) => x.id === pick.set)?.name : undefined;
   useLayoutEffect(() => {
     if (!films) return;
     if (root.current) root.current.scrollTop = stood.top;
     if (stood.focus) { const id = stood.focus; stood.focus = null; setTimeout(() => focusFirst(root.current ?? document, id), 60); }
   }, [films]);
   const options = (a: Asked): Array<{ v: string | number | null; name: string }> => {
-    const all = grid && inside ? picked(films ?? [], { ...NO_PICK, studio: pick.studio, set: pick.set }) : films ?? [], any = { v: null, name: W.any as string };
+    const all = grid && inside ? picked(films ?? [], { ...NO_PICK, studio: pick.studio, set: pick.set }) : films ?? [], any = { v: null, name: W[`any-${a}`] ?? W.any as string };
     if (a === "from") return [{ v: null, name: W.everywhere as string }, ...ours.map((v) => ({ v, name: W[`from-${v}`] as string })), ...p.lists.map((x) => ({ v: x.id, name: x.name })), { v: SET_UP, name: W.setUp as string }];
     if (a === "cat") return [{ v: null, name: W.every as string }, ...(p.anyMarked ? [{ v: FAVS, name: t("favorites") }] : []), ...cats.map((v) => ({ v, name: v }))];
     if (a === "type") return (["all", "movies", "series", "toons"] as const).map((v) => ({ v, name: W[v] as string }));
@@ -229,8 +264,8 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
       <div class="kn-tools">
         <SearchEntry id="kn-search" value={query} entryTitle={W.title as string} entryHint={t("searchTitlesHint")} results=".kino .kn-grid" onDone={setQuery} />
         <div class="kn-chips">
-          {(["from", "cat", "type", "genre", "decade", "country", "order"] as const).filter((a) => (a === "cat" ? !inside && (cats.length > 0 || p.anyMarked) : a !== "from" || !inside)).map(chip)}
-          {isPicked(pick) ? <button class="st-focusable kn-chip clear" data-focus="kn-f-clear" aria-label={W.reset} onClick={() => { if (inside) leave(); else { set(NO_PICK); setTimeout(() => focusFirst(document, "kn-f-from"), 0); } }}><Icon name="close" size={18} /><span>{W.reset}</span></button> : null}
+          {(["from", "cat", "type", "genre", "decade", "country", "order"] as const).filter((a) => !tube && (a === "cat" ? !inside && (cats.length > 0 || p.anyMarked) : a !== "from" || !inside)).map(chip)}
+          {isPicked(pick) || tube ? <button class="st-focusable kn-chip clear" data-focus="kn-f-clear" aria-label={tube ? t("sa_settings_close") : W.reset} onClick={() => { if (inside) leave(); else { set(NO_PICK); setTimeout(() => focusFirst(document, "kn-f-from"), 0); } }}><Icon name="close" size={18} /><span>{tube ? t("sa_settings_close") : W.reset}</span></button> : null}
         </div>
       </div>
     </>
@@ -238,13 +273,16 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
   return (
     <div class="screen kino">
       {compact ? null : head}
-    <div class="kn-page" ref={root} onScroll={() => { const el = root.current; if (el && grid && el.scrollTop + el.clientHeight * 2 > el.scrollHeight && most < grid.length) setMost(most + PAGE); }}>
+    <div class="kn-page" ref={root} onScroll={() => { const el = root.current; if (!el || !grid) return; if (tube) wantMore.current?.(); if (el.scrollTop + el.clientHeight * 2 > el.scrollHeight && most < grid.length) setMost(most + PAGE); }}>
       {compact ? head : null}
       {failed && !films ? <div class="kn-note"><p>{W.offline}</p><button class="st-focusable kn-chip" data-focus="kn-again" onClick={load}><span>{t("playerRetry")}</span></button></div>
         : !films ? <LoadingState class="vod-state" title={t("playlistLoading")} />
         : films.length === 0 ? <div class="kn-note"><p>{W.empty}</p><button class="st-focusable kn-chip" data-focus="kn-setup" onClick={p.onSources}><span>{W.setUp}</span></button></div>
-        : grid ? (grid.length === 0 ? <div class="kn-note"><p>{W.none}</p></div>
-          : <div class="kn-grid">{grid.slice(0, most).map((it) => <Card key={it.id} it={it} id={`kn-g-${it.id}`} look="poster" onOpen={open} />)}</div>)
+        : grid ? (grid.length === 0 ? <div class="kn-note"><p>{tube ? W.clipsNone : W.none}</p></div>
+          : <>
+            <div class={`kn-grid${tube ? " wide" : ""}`}>{grid.slice(0, most).map((it) => <Card key={it.id} it={it} id={`kn-g-${it.id}`} look={tube ? "wide" : "poster"} onOpen={open} />)}</div>
+            {tubeFailed && tube ? <div class="kn-note"><button class="st-focusable kn-chip" data-focus="kn-again" onClick={more}><span>{t("playerRetry")}</span></button></div> : null}
+          </>)
         : (
           <>
             {p.continued.length > 0 ? (
@@ -260,8 +298,8 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
                 </div>
               </section>
             ) : null}
-            {favs ? <Row row={favs} near onOpen={open} onTile={enter} /> : null}
-            {rows.map((r, i) => <Row key={r.id} row={r} near={i < 2 || !!stood.focus && stood.focus.indexOf(`kn-${r.id}-`) === 0} onOpen={open} onTile={enter} />)}
+            {favs ? <Row row={favs} near onOpen={open} onTile={enter} onTube={enterTube} /> : null}
+            {rows.map((r, i) => <Row key={r.id} row={r} near={i < 2 || !!stood.focus && stood.focus.indexOf(`kn-${r.id}-`) === 0} onOpen={open} onTile={enter} onTube={enterTube} />)}
           </>
         )}
     </div>
