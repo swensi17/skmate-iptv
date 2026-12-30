@@ -46,7 +46,7 @@ private const val FILL_MS = 220
 private const val HIGHEST = 1.35f
 private const val LOWEST = 0.92f
 
-/** The star's jump and how much of it is filled. What it starts with stands still. */
+/** The heart's jump and how much of it is filled. What it starts with stands still. */
 @Stable
 private class StarMotion(on: Boolean) {
     val size = Animatable(1f)
@@ -87,14 +87,14 @@ private fun rememberStar(on: Boolean): StarMotion {
     return star
 }
 
-/** The star alone: an outline that fills with the accent and jumps when the channel becomes a favourite. */
+/** The heart alone: an outline that fills with white and jumps when the channel becomes a favourite. */
 @Composable
 internal fun FavouriteGlyph(on: Boolean, modifier: Modifier = Modifier, outline: Color = StageColors.Muted) {
     val star = rememberStar(on)
     Box(modifier.graphicsLayer { scaleX = star.size.value; scaleY = star.size.value }) {
-        OwnTVIcon(OwnTVIcon.STAR, outline, Modifier.fillMaxSize().graphicsLayer { alpha = 1f - star.fill.value })
+        OwnTVIcon(OwnTVIcon.FAVORITE, outline, Modifier.fillMaxSize().graphicsLayer { alpha = 1f - star.fill.value })
         OwnTVIcon(
-            OwnTVIcon.STAR, mobileAccent, filled = true,
+            OwnTVIcon.FAVORITE, StageColors.Text, filled = true,
             modifier = Modifier.fillMaxSize().graphicsLayer {
                 scaleX = star.fill.value
                 scaleY = star.fill.value
@@ -104,7 +104,7 @@ internal fun FavouriteGlyph(on: Boolean, modifier: Modifier = Modifier, outline:
     }
 }
 
-/** The small star in a channel's row: only a favourite has one, and a new one jumps in. */
+/** The small heart in a channel's row: only a favourite has one, and a new one jumps in. */
 @Composable
 internal fun FavouriteMark(on: Boolean, modifier: Modifier = Modifier) {
     val was = remember { mutableStateOf(on) }
@@ -131,7 +131,7 @@ internal fun FavouriteStar(on: Boolean, onToggle: () -> Unit, modifier: Modifier
     ) { FavouriteGlyph(on, Modifier.size(24.dp)) }
 }
 
-/** The same in a menu: the star is seen filling, then the menu goes by [close]. */
+/** The same in a menu: the heart is seen filling, then the menu goes by [close]. */
 @Composable
 internal fun FavouriteRow(on: Boolean, onToggle: () -> Unit, close: (() -> Unit) -> Unit) {
     val scope = rememberCoroutineScope()
@@ -160,7 +160,7 @@ private const val BURST_FROM = 0.3f
 private const val BURST_HIGH = 1.2f
 private const val BURST_GROUND = 0.82f
 
-/** The star over a channel's picture after two taps: it jumps in, stands a moment and melts. [times] counts the taps. */
+/** The heart over a channel's picture after two taps: it jumps in, stands a moment and melts. [times] counts the taps. */
 @Composable
 internal fun FavouriteBurst(times: Int, on: Boolean, modifier: Modifier = Modifier) {
     val way = remember { Animatable(1f) }
@@ -177,7 +177,7 @@ internal fun FavouriteBurst(times: Int, on: Boolean, modifier: Modifier = Modifi
         modifier.graphicsLayer { alpha = burstAlpha(way.value) }.background(ground.copy(alpha = BURST_GROUND)), contentAlignment = Alignment.Center,
     ) {
         OwnTVIcon(
-            OwnTVIcon.STAR, if (on) mobileAccent else StageColors.Muted, filled = on,
+            OwnTVIcon.FAVORITE, if (on) StageColors.Text else StageColors.Muted, filled = on,
             modifier = Modifier.size(30.dp).graphicsLayer {
                 val size = burstSize(way.value, on)
                 scaleX = size

@@ -67,8 +67,8 @@ fun EpgSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, startOnA
     // When the deleted row vanishes from `sources`, move focus to the nearest surviving neighbour
     // (same index slot, else new last row) instead of letting it escape the menu.
     LaunchedEffect(sources) {
-        val targetId = contextId ?: return@LaunchedEffect
-        if (sources.any { it.id == targetId }) return@LaunchedEffect
+        // The list is read again after every download, also under the open form: the field being typed in keeps focus.
+        if (!rowIsGone(formOpen = adding || editing != null, contextId, sources.map { it.id })) return@LaunchedEffect
         withFrameNanos { }
         if (sources.isEmpty()) {
             contextId = null; contextIndex = -1
@@ -189,6 +189,10 @@ fun EpgSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, startOnA
         )
     }
 }
+
+/** Whether the row the viewer stood on has left the list. Under an open form there is no list to return to. */
+internal fun rowIsGone(formOpen: Boolean, contextId: Long?, listed: List<Long>): Boolean =
+    !formOpen && contextId != null && contextId !in listed
 
 /** The choices of [LogoSource], in its order. */
 @Composable

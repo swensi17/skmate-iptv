@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_look_title">채널 목록 보기</string>
+    <string name="live_look_rows">화면의 채널 수</string>
+    <string name="live_look_rows_auto">자동</string>
+    <string name="live_look_window">미리보기 창</string>
+    <string name="live_look_window_normal">보통</string>
+    <string name="live_look_window_large">크게</string>
+    <string name="live_look_window_huge">아주 크게</string>
+</resources>

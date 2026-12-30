@@ -689,16 +689,15 @@ private fun programmeAbout(art: tv.own.owntv.core.metadata.ProgrammeArt) {
     )
 }
 
-/** The "Description" key: the guide's text, else the film's overview, as long as it is. */
+/** The "Description" key: the guide's text, else the film's overview, whole. */
 @Composable
 private fun fullAbout(guide: String?, art: tv.own.owntv.core.metadata.ProgrammeArt?) {
     val separator = stringResource(R.string.content_epg_bits_separator)
     val text = guide?.takeIf { it.isNotBlank() }
         ?: listOfNotNull(art?.year?.toString(), art?.overview).joinToString(separator)
     if (text.isBlank()) return
-    Text(
-        text,
-        style = infoText(ABOUT_TEXT, 500), color = Soft, maxLines = FULL_ABOUT_LINES, overflow = TextOverflow.Ellipsis,
+    tv.own.owntv.ui.components.wholeText(
+        text, infoText(ABOUT_TEXT, 500), Soft, lines = 0..FULL_ABOUT_LINES,
         modifier = Modifier.widthIn(max = ABOUT_WIDTH.mpx),
     )
 }

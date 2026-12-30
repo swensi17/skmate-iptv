@@ -31,14 +31,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -55,7 +52,9 @@ import tv.own.owntv.features.shell.components.VOD_TOOL_H
 import tv.own.owntv.features.shell.components.VOD_TOOL_TEXT
 import tv.own.owntv.features.shell.components.VodEmptyState
 import tv.own.owntv.features.shell.components.VodPosterArt
+import tv.own.owntv.features.shell.components.posterAbout
 import tv.own.owntv.features.shell.overMiniPlayer
+import tv.own.owntv.features.title.nameOver
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.trapAllFocusExit
@@ -216,7 +215,8 @@ internal fun CinemaScreen(
                 ) {
                     itemsIndexed(shown, key = { _, c -> c.id }, contentType = { _, _ -> "cinema" }) { index, card ->
                         StagePoster(
-                            title = card.name,
+                            title = nameOver(card.name, card.year),
+                            about = posterAbout(card.year, null),
                             width = posterW, height = posterH,
                             onClick = {
                                 place.focusId = card.id
@@ -253,30 +253,12 @@ internal fun CinemaScreen(
     }
 }
 
-/** The poster with its corners: the year at the top left, the channel's logo at the bottom right, each on a shade. */
+/** The poster with the channel's logo at the bottom right, on a shade. */
 @Suppress("FunctionNaming")
 @Composable
 private fun CinemaPosterArt(card: CinemaCard, icon: OwnTVIcon, posterW: Dp) {
     Box(Modifier.fillMaxSize()) {
         VodPosterArt(card.posterUrl, icon)
-        card.year?.let { year ->
-            Text(
-                year.toString(),
-                style = stageText(YEAR_TEXT, YEAR_WEIGHT).copy(shadow = yearShadow),
-                color = Color.White,
-                modifier = Modifier.align(Alignment.TopStart)
-                    .drawBehind {
-                        drawRect(
-                            Brush.radialGradient(
-                                listOf(Color.Black.copy(alpha = YEAR_SHADE), Color.Transparent),
-                                center = Offset.Zero,
-                                radius = size.maxDimension,
-                            ),
-                        )
-                    }
-                    .padding(start = 12.mpx, top = 10.mpx, end = 36.mpx, bottom = 22.mpx),
-            )
-        }
         // Without a logo the corner stays empty: the channel's name would only repeat the title under the poster.
         card.channelLogo?.let { logo ->
             var broken by remember(logo) { mutableStateOf(false) }
@@ -335,7 +317,9 @@ private fun CinemaGenreMenu(
 }
 
 @Composable
-private fun cinemaGenreName(g: CinemaGenre): String = stringResource(GENRE_NAMES.getValue(g))
+private fun cinemaGenreName(g: CinemaGenre): String = stringResource(g.title)
+
+internal val CinemaGenre.title: Int get() = GENRE_NAMES.getValue(this)
 
 /** The name of each genre, as the LG and Samsung app's. */
 private val GENRE_NAMES = mapOf(
@@ -360,16 +344,10 @@ private val GENRE_NAMES = mapOf(
     CinemaGenre.HALLS to R.string.content_cinema_halls,
 )
 
-/** The year's shadow, so it reads over any picture. */
-private val yearShadow = Shadow(Color.Black.copy(alpha = LOGO_SHADE_FOOT), Offset(0f, YEAR_SHADOW_DY), YEAR_SHADOW_BLUR)
-
 /** Under the channel's logo: clear at the top, dark at the poster's foot. */
 private val logoShade = Brush.verticalGradient(
     listOf(Color.Transparent, Color.Black.copy(alpha = LOGO_SHADE_MID), Color.Black.copy(alpha = LOGO_SHADE_FOOT)),
 )
-private const val YEAR_SHADE = 0.6f
-private const val YEAR_SHADOW_DY = 2f
-private const val YEAR_SHADOW_BLUR = 6f
 private const val LOGO_SHADE_MID = 0.45f
 private const val LOGO_SHADE_FOOT = 0.85f
 
@@ -389,8 +367,6 @@ private const val PER_ROW = 6
 private const val POSTER_RATIO = 1.5f
 private const val GAP = 26
 private const val TOOL_TOP = 122
-private const val YEAR_TEXT = 24
-private const val YEAR_WEIGHT = 800
 private const val LOGO_H = 52
 private const val LOGO_SHARE = 0.46f
 private const val MENU_W = 560

@@ -2050,7 +2050,7 @@
     <string name="settings_part_live_list">Roʻyxatdagi kanallar</string>
     <string name="settings_part_guide_look">Dastur koʻrinishi</string>
     <string name="settings_player_panel_dwell">Roʻyxatda kanalni avtoalmashtirish</string>
-    <string name="settings_player_panel_dwell_description">Pleyer ustidagi roʻyxatda kanal 3-2-1 sanogʻidan keyin, “Kanallaringiz” ekranida darhol oʻngdagi oynada yonadi. Oʻchiq: varaqlaganda hech narsa almashmaydi, “Kanallaringiz” ekranida birinchi OK kanalni oʻngdagi oynada yoqadi, ikkinchisi toʻliq ekranda ochadi.</string>
+    <string name="settings_player_panel_dwell_description">Kursor ostidagi kanal oʻzi yonadi: pleyer ustida 3-2-1 sanogʻidan keyin, bosh ekranda darhol. Oʻchiq: faqat OK bilan</string>
     <string name="settings_festive">Yangi yil bezagi</string>
     <string name="settings_festive_description">25-noyabrdan 14-yanvargacha kanallar ekranida qor parchalari</string>
     <string name="settings_adult_change_pin">18+ PIN ni almashtirish</string>
@@ -2096,7 +2096,7 @@
     <string name="report_save_failed">Saqlab boʻlmadi</string>
     <string name="report_what_short">Havola, parol va nomlarsiz</string>
     <string name="settings_cyclic_scroll">Aylanma varaqlash</string>
-    <string name="settings_cyclic_scroll_desc">Oxirgi kanalda ▼ birinchisiga oʻtkazadi. Birinchisida ▲ roʻyxat ustidagi tugmalarga, yana ▲ oxirgisiga oʻtkazadi</string>
+    <string name="settings_cyclic_scroll_desc">Oxirgi kanalda ▼ birinchisiga, birinchisida ▲ oxirgisiga oʻtkazadi. Roʻyxat ustidagi tugmalar uchun ▲ ni bosib turing</string>
     <string name="settings_video_output">Videoni OpenGL orqali chiqarish</string>
     <string name="settings_video_output_description">Oʻchiq: tasvir VLC for Android dagidek bevosita ekranga chiqadi. Bu pristavkada kanallar slayd-shoudek uzilib ketsa, yoqing; tasvir yashil boʻlib qolsa, qaytarib oʻchiring.</string>
     <string name="settings_video_output_restart_message">Video chiqarish SkMate IPTV qayta ishga tushgach almashadi.</string>

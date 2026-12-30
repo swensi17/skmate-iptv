@@ -31,7 +31,7 @@ internal fun filmTools(player: PlaybackEngine, doors: FilmDoors): Map<PlayerCont
         PlayerControl.FAVOURITE to doors.favorite?.let {
             TvBoxAction(
                 stringResource(if (it.on) R.string.content_favorited else R.string.player_tool_favorite),
-                if (it.on) OwnTVIcon.FAVORITE else OwnTVIcon.STAR, it.flip, active = it.on,
+                OwnTVIcon.FAVORITE, it.flip, active = it.on,
             )
         },
         PlayerControl.MINI_PLAYER to doors.go[PlayerControl.MINI_PLAYER]?.let {
@@ -67,7 +67,6 @@ internal fun filmTools(player: PlaybackEngine, doors: FilmDoors): Map<PlayerCont
 @Composable
 private fun aboutTheFilm(doors: FilmDoors): Map<PlayerControl, TvBoxAction?> {
     val extras = LocalFilmExtras.current
-    val about = extras?.about?.collectAsStateWithLifecycle()?.value
     val episodes = extras?.episodes?.all?.collectAsStateWithLifecycle()?.value.orEmpty()
     return mapOf(
         PlayerControl.FROM_START to doors.go[PlayerControl.FROM_START]?.let {
@@ -79,7 +78,7 @@ private fun aboutTheFilm(doors: FilmDoors): Map<PlayerControl, TvBoxAction?> {
         ).takeIf { episodes.size > 1 },
         PlayerControl.DESCRIPTION to TvBoxAction(
             stringResource(R.string.content_media_overview), OwnTVIcon.LIST, { doors.openDialog(HudDialog.ABOUT) },
-        ).takeIf { !about.isNullOrBlank() },
+        ).takeIf { extras != null },
     )
 }
 

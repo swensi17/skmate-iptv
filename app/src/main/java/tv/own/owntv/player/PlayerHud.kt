@@ -1108,7 +1108,7 @@ fun PlayerHud(
                             tv.own.owntv.core.settings.PlayerTile.FAVORITE to onToggleFavorite?.let {
                                 TvBoxAction(
                                     stringResource(if (favorite) R.string.content_favorited else R.string.player_tool_favorite),
-                                    if (favorite) OwnTVIcon.FAVORITE else OwnTVIcon.STAR, it, active = favorite,
+                                    OwnTVIcon.FAVORITE, it, active = favorite,
                                 )
                             },
                             tv.own.owntv.core.settings.PlayerTile.RECORD to onRecordThis?.let {
@@ -1417,7 +1417,7 @@ fun PlayerHud(
             programmeEndMs = remember { sleepProgrammeEndMs?.invoke() },
             onDismiss = { dialog = HudDialog.NONE },
         )
-        HudDialog.EPISODES, HudDialog.ABOUT -> filmDialog(dialog) { dialog = HudDialog.NONE }
+        HudDialog.EPISODES, HudDialog.ABOUT -> filmDialog(dialog, player) { dialog = HudDialog.NONE }
         HudDialog.EXIT -> exitFromPlayer { dialog = HudDialog.NONE }
         HudDialog.NONE -> Unit
     }

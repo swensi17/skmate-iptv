@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.Spacer
  * Size and Length (Docked + Compact adds Widen on focus), Menu items (Dynamic / Static; Static lists the sections as toggles) and, for Floating
  * only, the hide delay. OK on a value row steps to its next choice.
  */
+@Suppress("CyclomaticComplexMethod", "FunctionNaming", "LongMethod", "LongParameterList")
 @Composable
 fun NavigationSettingsPopup(
     style: NavStyle,
@@ -52,6 +53,8 @@ fun NavigationSettingsPopup(
     onMenuMode: (NavMenuMode) -> Unit,
     hiddenSections: Set<MainSection>,
     onSectionHidden: (MainSection, Boolean) -> Unit,
+    isApart: Boolean,
+    onApart: (Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val first = remember { FocusRequester() }
@@ -113,16 +116,27 @@ fun NavigationSettingsPopup(
             horizontalArrangement = Arrangement.spacedBy(12.mpx),
             verticalArrangement = Arrangement.spacedBy(12.mpx),
         ) {
-            MenuSections.forEach { (section, icon) ->
+            // With the hall in the menu Films and Series stand there only by the switch below.
+            val hasFilms = isApart || MainSection.KINO in hiddenSections
+            MenuSections.filter { hasFilms || it.first !in MainSection.filmSections }.forEach { (section, icon) ->
                 val shown = section !in hiddenSections
                 StagePill(
                     text = stringResource(section.labelRes),
                     onClick = { onSectionHidden(section, shown) },
-                    icon = icon,
+                    // Alone the hall wears the films' own mark, as in the menu.
+                    icon = if (section == MainSection.KINO && !hasFilms) OwnTVIcon.MOVIES else icon,
                     trailingIcon = if (shown) OwnTVIcon.CHECK else OwnTVIcon.EYE_OFF,
                     dimmed = !shown,
                 )
             }
+        }
+        if (MainSection.KINO !in hiddenSections) {
+            StagePopupOption(
+                title = stringResource(R.string.settings_nav_films_apart),
+                value = stringResource(if (isApart) R.string.common_on else R.string.common_off),
+                onClick = { onApart(!isApart) },
+                leading = { OwnTVIcon(OwnTVIcon.SERIES, StageColors.Text, Modifier.size(21.mpx)) },
+            )
         }
         if (style == NavStyle.FLOATING) {
             StagePopupOption(
@@ -150,6 +164,7 @@ private val MenuSections = listOf(
     MainSection.EPG to OwnTVIcon.EPG,
     MainSection.MOVIES to OwnTVIcon.MOVIES,
     MainSection.SERIES to OwnTVIcon.SERIES,
+    MainSection.KINO to OwnTVIcon.KINO,
 )
 
 internal val NavSize.labelRes: Int

@@ -93,6 +93,8 @@ internal fun MobileChip(
     onHold: (() -> Unit)? = null,
     look: ChipLook = ChipLook.Usual,
     mark: ChipMark? = null,
+    /** It opens a list: an arrow after the name says so. */
+    isMenu: Boolean = false,
 ) {
     val paint = chipPaint(selected, look, mark?.color)
     val fill by animateColorAsState(paint.fill, tween(MotionPrefs.dur(CHIP_MS)), label = "chip")
@@ -111,7 +113,8 @@ internal fun MobileChip(
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
     ) {
         mark?.icon?.let { OwnTVIcon(it, ink, Modifier.padding(end = 6.dp).size(if (look.size == ChipSize.LARGE) 20.dp else 16.dp), filled = selected) }
-        Text(label, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis, color = ink)
+        Text(label, Modifier.weight(1f, fill = false), style = style, maxLines = 1, overflow = TextOverflow.Ellipsis, color = ink)
+        if (isMenu) OwnTVIcon(OwnTVIcon.CHEVRON_DOWN, ink, Modifier.padding(start = 4.dp).size(16.dp))
     }
 }
 

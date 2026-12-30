@@ -26,15 +26,15 @@ internal data class VodFit(val hero: Float, val poster: Float) {
         const val GRID_GAP = 8f
         const val RING = 20f
 
-        /** The toolbar with those gaps, then under a poster its title's gap, the lift and the screen's edge. */
+        /** The toolbar with those gaps, then under a poster the gap of its name, the lift and the screen's edge. */
         private const val TOOLS = VOD_TOOL_H + GRID_GAP + RING
         private const val UNDER_POSTER = 12f + 32f
-        private const val TITLE_LINE = 17f * 1.35f
+        private const val TITLE_LINES = (17f + 16f) * 1.35f
         private const val LEAST_HERO = 90f
         private const val LEAST_POSTER = 150f
 
         fun of(height: Float, wantedHero: Float, font: Float): VodFit {
-            val rest = height - HEADER - TOOLS - UNDER_POSTER - TITLE_LINE * font
+            val rest = height - HEADER - TOOLS - UNDER_POSTER - TITLE_LINES * font
             val hero = (rest - POSTER).coerceAtMost(wantedHero)
             return if (hero >= LEAST_HERO) {
                 VodFit(hero, POSTER)

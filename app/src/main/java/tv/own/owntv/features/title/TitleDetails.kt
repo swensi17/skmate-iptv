@@ -6,7 +6,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -14,23 +13,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,23 +34,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.em
 import androidx.tv.material3.Text
-import coil3.compose.AsyncImage
 import tv.own.owntv.R
-import tv.own.owntv.core.metadata.CastMember
-import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.stage.TextLines
@@ -74,8 +60,12 @@ import tv.own.owntv.ui.theme.stageText
  * What else is known, from [edge] on: the plot, the facts, the lists and the people. The last are a row of their own, so
  * that their photos are asked for only when it comes on screen. [onEnter]: the cursor came down here.
  */
-internal fun LazyListScope.titleDetails(ui: TitleUi, edge: Dp, onEnter: () -> Unit) {
-    if (!ui.hasDetails) return
+internal fun LazyListScope.titleDetails(ui: TitleUi, edge: Dp, more: MoreUi?, onEnter: () -> Unit) {
+    if (ui.hasDetails) known(ui, edge, more, onEnter)
+    if (more != null) moreStrips(more, edge, Modifier.onEnter(onEnter))
+}
+
+private fun LazyListScope.known(ui: TitleUi, edge: Dp, more: MoreUi?, onEnter: () -> Unit) {
     item(key = "about") {
         Column(Modifier.onEnter(onEnter).padding(start = edge, end = edge, top = 44.mpx)) {
             Text(stringResource(R.string.title_details), Modifier.wholePart(), style = stageText(36, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -90,7 +80,7 @@ internal fun LazyListScope.titleDetails(ui: TitleUi, edge: Dp, onEnter: () -> Un
             }
         }
     }
-    if (ui.cast.isNotEmpty()) item(key = "cast") { Cast(ui.cast, edge, Modifier.onEnter(onEnter)) }
+    if (ui.cast.isNotEmpty()) item(key = CAST) { Cast(ui.cast, edge, more?.takeIf { it.hasActors }, Modifier.onEnter(onEnter)) }
 }
 
 private fun Modifier.onEnter(action: () -> Unit): Modifier = onFocusChanged { if (it.hasFocus) action() }
@@ -188,53 +178,8 @@ private fun Lists(lists: List<Pair<Int, List<String>>>) {
     }
 }
 
-@Composable
-private fun Cast(cast: List<CastMember>, edge: Dp, modifier: Modifier) {
-    Column(modifier.padding(top = 36.mpx, bottom = 56.mpx), verticalArrangement = Arrangement.spacedBy(20.mpx)) {
-        Text(
-            stringResource(R.string.content_media_cast), Modifier.padding(start = edge),
-            style = stageText(28, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
-        )
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.mpx), contentPadding = PaddingValues(horizontal = edge - 12.mpx)) {
-            itemsIndexed(cast, key = { i, _ -> i }) { _, member -> Person(member) }
-        }
-    }
-}
-
-/** The cursor goes over the people only to bring the far ones in sight. */
-@Composable
-private fun Person(member: CastMember) {
-    val touch = remember { MutableInteractionSource() }
-    val focused by touch.collectIsFocusedAsState()
-    Column(
-        Modifier.width(176.mpx).background(if (focused) StageColors.Ink.copy(alpha = HELD) else StageColors.Ink.copy(alpha = 0f), RoundedCornerShape(12.mpx))
-            .focusable(interactionSource = touch).padding(12.mpx),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.mpx),
-    ) {
-        PersonPhoto(member.name, MetadataImages.profile(member.profilePath), 120.mpx, stageText(30, 800))
-        Text(
-            member.name, style = stageText(18, 600), color = if (focused) stageAccent.accent else StageColors.Body,
-            textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-/** A round photo, or the first letters of the name. */
-@Composable
-internal fun PersonPhoto(name: String, url: String?, size: Dp, letters: TextStyle) {
-    Box(Modifier.size(size).clip(CircleShape).background(StageColors.ControlFill), contentAlignment = Alignment.Center) {
-        if (url == null) {
-            Text(initials(name), style = letters, color = StageColors.Muted)
-        } else {
-            AsyncImage(url, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        }
-    }
-}
-
-internal fun initials(name: String): String = name.split(' ').mapNotNull { it.firstOrNull() }.take(2).joinToString("").uppercase()
-
 /** The highlight reaches this far past the words, which stand under the heading. */
 private const val PLOT_EDGE = 16
 private const val PLOT_LINES = 7
-private const val HELD = 0.12f
+internal const val HELD = 0.12f
 private const val CHIP = 0.08f

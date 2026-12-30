@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_look_title">عرض قائمة القنوات</string>
+    <string name="live_look_rows">عدد القنوات على الشاشة</string>
+    <string name="live_look_rows_auto">تلقائي</string>
+    <string name="live_look_window">نافذة المعاينة</string>
+    <string name="live_look_window_normal">عادية</string>
+    <string name="live_look_window_large">كبيرة</string>
+    <string name="live_look_window_huge">كبيرة جدًا</string>
+</resources>

@@ -1749,7 +1749,6 @@
     <string name="versions_restore">5. Trazer tudo de volta</string>
     <string name="versions_restore_desc">No primeiro ecrã, escolha uma cópia e depois <xliff:g id="file">%1$s</xliff:g> na pasta Download. Permita o acesso aos ficheiros se for pedido. As definições mais recentes são ignoradas.</string>
     <string name="versions_storage_failed">Não foi possível escrever na pasta Download.</string>
-    <string name="live_screen_title">Os seus canais</string>
     <string name="content_preview_pick_channel">Escolha um canal para o ver aqui</string>
     <string name="content_no_guide">Este canal não tem guia de TV</string>
     <string name="content_no_guide_short">Sem guia de TV</string>

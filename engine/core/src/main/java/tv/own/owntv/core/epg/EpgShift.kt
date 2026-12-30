@@ -22,10 +22,16 @@ object EpgShift {
 
     /** Minutes to move [ch]'s guide by: the per-channel override if set, else [defaultFor]. */
     fun minutesFor(cust: SectionCustomizations, ch: ChannelEntity, globalMinutes: Int): Int =
-        forKey(cust, CustomizeKeys.channel(ch), defaultFor(ch, globalMinutes))
+        forKey(cust, CustomizeKeys.channel(ch), defaultFor(cust, ch, globalMinutes))
 
-    /** Without an override: the global offset and the playlist's own `tvg-shift` of the channel together. */
-    fun defaultFor(ch: ChannelEntity, globalMinutes: Int): Int = globalMinutes + ch.guideShiftMin
+    /**
+     * Without an override: the global offset and the channel's own shift together. That is the playlist's `tvg-shift`,
+     * else what a time-zone copy takes with its network's guide ([ZoneCopies]).
+     */
+    fun defaultFor(cust: SectionCustomizations, ch: ChannelEntity, globalMinutes: Int): Int {
+        val own = if (ch.guideShiftMin != 0) ch.guideShiftMin else ZoneCopies.minutesFor(cust, CustomizeKeys.channel(ch))
+        return globalMinutes + own
+    }
 
     /** [minutesFor] for a pre-computed customization key. */
     fun forKey(cust: SectionCustomizations, itemKey: String, globalMinutes: Int): Int =

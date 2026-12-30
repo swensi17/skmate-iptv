@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_look_title">Visning af kanalliste</string>
+    <string name="live_look_rows">Kanaler på skærmen</string>
+    <string name="live_look_rows_auto">Auto</string>
+    <string name="live_look_window">Forhåndsvisning</string>
+    <string name="live_look_window_normal">Normal</string>
+    <string name="live_look_window_large">Stor</string>
+    <string name="live_look_window_huge">Ekstra stor</string>
+</resources>

@@ -13,6 +13,8 @@ import tv.own.owntv.core.database.entity.ContentHashProjection
 import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.SeasonEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
+import tv.own.owntv.core.kino.OwnTitle
+import tv.own.owntv.core.picks.PickSource
 
 /** Series browsing plus the Show → Season → Episode hierarchy. */
 @Dao
@@ -222,6 +224,30 @@ interface SeriesDao {
             "WHERE sourceId IN (:sourceIds) AND categoryId IS NOT NULL GROUP BY categoryId",
     )
     fun observeCountsByCategory(sourceIds: List<Long>): Flow<List<CategoryItemCount>>
+
+    /** What the rows of picks ask, in pieces: by the row's own number, so the next piece starts where this ended. */
+    @Query(
+        "SELECT id, categoryId, name, canonicalTitle, parsedYear, rating, addedAt FROM series " +
+            "WHERE id > :after AND +sourceId IN (:sourceIds) ORDER BY id LIMIT :limit",
+    )
+    suspend fun pickSources(sourceIds: List<Long>, after: Long, limit: Int): List<PickSource>
+
+    /** What the film hall shows of a playlist, in pieces as [pickSources]. */
+    @Query(
+        "SELECT id, sourceId, categoryId, remoteId, name, year, parsedYear, rating, posterUrl FROM series " +
+            "WHERE id > :after AND +sourceId IN (:sourceIds) ORDER BY id LIMIT :limit",
+    )
+    suspend fun ownTitles(sourceIds: List<Long>, after: Long, limit: Int): List<OwnTitle>
+
+    /** The titles of a group after this one, in the playlist's order. */
+    @Query(
+        "SELECT * FROM series WHERE categoryId = :categoryId AND " +
+            "(sortOrder > :place OR (sortOrder = :place AND name > :name)) ORDER BY sortOrder, name LIMIT :limit",
+    )
+    suspend fun groupAfter(categoryId: Long, place: Int, name: String, limit: Int): List<SeriesEntity>
+
+    @Query("SELECT * FROM series WHERE categoryId = :categoryId ORDER BY sortOrder, name LIMIT :limit")
+    suspend fun groupStart(categoryId: Long, limit: Int): List<SeriesEntity>
 
     @Query("SELECT COUNT(*) FROM series WHERE sourceId IN (:sourceIds)")
     fun countAll(sourceIds: List<Long>): Flow<Int>

@@ -655,11 +655,18 @@
 1	technical	core/src/main/java/tv/own/owntv/core/companion/MqttMail.kt	skmate-mail-v1 tv
 1	technical	core/src/main/java/tv/own/owntv/core/companion/MqttMail.kt	skmate/
 1	technical	core/src/main/java/tv/own/owntv/core/companion/MqttMail.kt	{"ok":true}
+1	technical	core/src/main/java/tv/own/owntv/core/companion/PhoneFile.kt	#EXTINF
+1	technical	core/src/main/java/tv/own/owntv/core/companion/PhoneFile.kt	#EXTM3U
+2	technical	core/src/main/java/tv/own/owntv/core/companion/PhoneFile.kt	file
+1	technical	core/src/main/java/tv/own/owntv/core/companion/PhoneFile.kt	gz
+1	technical	core/src/main/java/tv/own/owntv/core/companion/PhoneFile.kt	kind
+1	technical	core/src/main/java/tv/own/owntv/core/companion/PhoneFile.kt	name
+1	technical	core/src/main/java/tv/own/owntv/core/companion/PhoneFile.kt	text
 2	empty	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	\0
-1	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	#k=${b64(it)}
 2	protocol	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	$AAD_PREFIX$code
 1	technical	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	$PAGE?c=$code$at
 1	technical	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	$base/$path
+1	technical	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	&f=1#k=${b64(it)}
 1	technical	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	&s=${way.id}
 1	protocol	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	ABCDEFGHJKLMNPQRSTUVWXYZ23456789
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	AES
@@ -667,11 +674,12 @@
 2	protocol	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	HmacSHA256
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	application/json
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	b
+1	technical	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	backup
 3	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	code
 2	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	enc
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	https://skmate.uz/add/
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	key
-3	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	kind
+4	technical	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	kind
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	m3u
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	n
 2	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	name
@@ -680,9 +688,11 @@
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	password
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	payload
 1	preference-key	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	plain
+1	technical	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	sealed
 3	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	secret
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	server
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	skmate-pair-v1:
+1	technical	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	text
 1	preference-key	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	typed
 2	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	until
 1	regex	core/src/main/java/tv/own/owntv/core/companion/PhoneRelay.kt	url
@@ -898,10 +908,9 @@
 1	empty	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	$new:
 1	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	$old:
+1	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	$sourceId:${remoteId ?: name}
 1	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	${c.sourceId}:${c.remoteId ?: c.name}
 1	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	${ch.sourceId}:${ch.remoteId ?: ch.name}
-1	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	${m.sourceId}:${m.remoteId ?: m.name}
-1	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	${s.sourceId}:${s.remoteId ?: s.name}
 2	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	0
 6	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	1
 2	regex	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	adult
@@ -913,6 +922,7 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	cust_${profileId}_${type.name}
 2	json	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	epgMatch
 2	preference-key	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	epgShift
+2	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	epgZone
 1	technical	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	gone_
 2	json	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	hiddenCats
 2	json	core/src/main/java/tv/own/owntv/core/customize/CustomizationStore.kt	hiddenItems
@@ -1537,7 +1547,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT COUNT(*) FROM epg_programmes WHERE sourceId = :sourceId
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT COUNT(*) FROM epg_programmes WHERE sourceId IN (:sourceIds)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT COUNT(DISTINCT epgChannelId) FROM epg_programmes WHERE sourceId IN (:sourceIds)
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT DISTINCT epgChannelId FROM epg_programmes LIMIT :limit
+1	technical	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT DISTINCT epgChannelId FROM epg_programmes
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT DISTINCT sourceId FROM epg_channels WHERE epgChannelId IN (:epgChannelIds) AND iconUrl IS NOT NULL AND iconUrl != ''
 1	regex	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT EXISTS(SELECT 1 FROM epg_programmes WHERE sourceId = :sourceId)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT MAX(id) FROM epg_programmes
@@ -1554,12 +1564,13 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	UNION SELECT epgChannelId FROM epg_programmes WHERE epgChannelId IN (:ids)
 1	regex	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	UPDATE epg_programmes SET description = NULL WHERE description IS NOT NULL AND (stopMs <= :from OR startMs >= :to)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	WHERE o.sourceId = :higher AND o.epgChannelId = epg_programmes.epgChannelId
+1	technical	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	WHERE startMs > :from - 86400000 AND stopMs > :from LIMIT :limit
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	WHERE startMs >= :from AND startMs < :to AND +stopMs > :minStop LIMIT :limit
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/FavoriteDao.kt	(:type = 'LIVE' AND itemId NOT IN (SELECT id FROM channels)) OR
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/FavoriteDao.kt	(:type = 'MOVIE' AND itemId NOT IN (SELECT id FROM movies)) OR
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/FavoriteDao.kt	(:type = 'SERIES' AND itemId NOT IN (SELECT id FROM series))
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/FavoriteDao.kt	(mediaType = 'LIVE' AND itemId NOT IN (SELECT id FROM channels)) OR
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/FavoriteDao.kt	(mediaType = 'MOVIE' AND itemId NOT IN (SELECT id FROM movies)) OR
+1	technical	core/src/main/java/tv/own/owntv/core/database/dao/FavoriteDao.kt	(mediaType = 'MOVIE' AND itemId > 0 AND itemId NOT IN (SELECT id FROM movies)) OR
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/FavoriteDao.kt	(mediaType = 'SERIES' AND itemId NOT IN (SELECT id FROM series))
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/FavoriteDao.kt	)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/FavoriteDao.kt	COALESCE(c.name, m.name, s.name) AS name,
@@ -1592,7 +1603,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/HistoryDao.kt	(:type = 'MOVIE' AND itemId NOT IN (SELECT id FROM movies)) OR
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/HistoryDao.kt	(:type = 'SERIES' AND itemId NOT IN (SELECT id FROM series)) OR
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/HistoryDao.kt	(mediaType = 'LIVE' AND itemId NOT IN (SELECT id FROM channels)) OR
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/HistoryDao.kt	(mediaType = 'MOVIE' AND itemId NOT IN (SELECT id FROM movies)) OR
+1	technical	core/src/main/java/tv/own/owntv/core/database/dao/HistoryDao.kt	(mediaType = 'MOVIE' AND itemId > 0 AND itemId NOT IN (SELECT id FROM movies)) OR
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/HistoryDao.kt	(mediaType = 'SERIES' AND itemId NOT IN (SELECT id FROM series))
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/HistoryDao.kt	)
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/HistoryDao.kt	AND itemId IN (SELECT id FROM episodes WHERE seriesId = :seriesId)
@@ -1643,6 +1654,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	SELECT * FROM metadata_match WHERE localKey = :localKey LIMIT 1
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MetadataDao.kt	SELECT * FROM metadata_match WHERE localKey IN (:keys)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	(SELECT rowid FROM movies_fts WHERE movies_fts MATCH :ftsQuery)
+1	technical	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	(sortOrder > :place OR (sortOrder = :place AND name > :name)) ORDER BY sortOrder, name LIMIT :limit
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	AND (categoryId IS NULL OR categoryId NOT IN (:excludedCategoryIds))
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	AND id IN (SELECT rowid FROM movies_fts WHERE movies_fts MATCH :ftsQuery) ORDER BY name ASC LIMIT :limit
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	AND id IN (SELECT rowid FROM movies_fts WHERE movies_fts MATCH :query) ORDER BY name ASC
@@ -1661,12 +1673,14 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	ORDER BY (CASE WHEN o.position IS NULL THEN 1 ELSE 0 END), o.position, m.sortOrder, m.name LIMIT :limit
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	ORDER BY sortOrder ASC, name ASC, id ASC
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	ORDER BY sortOrder ASC, name ASC, id ASC LIMIT :limit
+1	technical	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE categoryId = :categoryId AND
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE categoryId = :categoryId AND (name LIKE '%' || :query || '%' OR id IN (SELECT rowid FROM movies_fts WHERE movies_fts MATCH :fts)) ORDER BY addedAt DESC, sortOrder DESC, id DESC
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE categoryId = :categoryId AND (name LIKE '%' || :query || '%' OR id IN (SELECT rowid FROM movies_fts WHERE movies_fts MATCH :fts)) ORDER BY sortOrder ASC, name ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE categoryId = :categoryId ORDER BY addedAt DESC, sortOrder DESC, id DESC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE categoryId = :categoryId ORDER BY name ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE categoryId = :categoryId ORDER BY rating DESC, name ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE categoryId = :categoryId ORDER BY sortOrder ASC, name ASC
+1	technical	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE categoryId = :categoryId ORDER BY sortOrder, name LIMIT :limit
 1	regex	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE categoryId = :categoryId ORDER BY year IS NULL, year DESC, name ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE id = :id
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE id IN (:ids)
@@ -1692,7 +1706,9 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT categoryId, COUNT(*) AS itemCount FROM movies
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT categoryId, COUNT(*) AS itemCount FROM movies WHERE sourceId = :sourceId AND categoryId IS NOT NULL GROUP BY categoryId
 1	technical	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT categoryId, posterUrl, MIN(sortOrder) AS place FROM movies
+1	technical	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT id, categoryId, name, canonicalTitle, parsedYear, rating, addedAt FROM movies
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT id, sourceId, categoryId, name, year, remoteId, sortOrder, canonicalTitle,
+1	technical	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT id, sourceId, categoryId, remoteId, name, year, parsedYear, rating, posterUrl FROM movies
 10	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT m.* FROM movies m
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT m.* FROM movies m INNER JOIN favorites f ON f.itemId = m.id AND f.mediaType = 'MOVIE'
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT m.* FROM movies m INNER JOIN watch_history h ON h.itemId = m.id AND h.mediaType = 'MOVIE'
@@ -1712,6 +1728,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE h.profileId = :profileId AND m.sourceId IN (:sourceIds) ORDER BY h.watchedAt DESC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE h.profileId = :profileId AND m.sourceId IN (:sourceIds) ORDER BY h.watchedAt DESC LIMIT :limit
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE h.profileId = :profileId ORDER BY h.watchedAt DESC LIMIT :limit
+2	technical	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE id > :after AND +sourceId IN (:sourceIds) ORDER BY id LIMIT :limit
 3	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE m.categoryId = :categoryId
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE m.sourceId IN (:sourceIds) AND h.itemId IS NULL ORDER BY f.addedAt DESC LIMIT :limit
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE sourceId = :sourceId AND id IN
@@ -1757,7 +1774,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	(:type = 'MOVIE' AND itemId NOT IN (SELECT id FROM movies)) OR
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	(:type = 'SERIES' AND itemId NOT IN (SELECT id FROM series)) OR
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	(mediaType = 'LIVE' AND itemId NOT IN (SELECT id FROM channels)) OR
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	(mediaType = 'MOVIE' AND itemId NOT IN (SELECT id FROM movies)) OR
+1	technical	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	(mediaType = 'MOVIE' AND itemId > 0 AND itemId NOT IN (SELECT id FROM movies)) OR
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	(mediaType = 'SERIES' AND itemId NOT IN (SELECT id FROM series))
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	)
 4	sql	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	AND itemId IN (SELECT id FROM episodes WHERE seriesId = :seriesId)
@@ -1825,6 +1842,7 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ReminderDao.kt	SELECT * FROM programme_reminders WHERE id = :id
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ReminderDao.kt	SELECT * FROM programme_reminders WHERE profileId = :profileId ORDER BY startMs ASC
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	(SELECT rowid FROM series_fts WHERE series_fts MATCH :ftsQuery)
+1	technical	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	(sortOrder > :place OR (sortOrder = :place AND name > :name)) ORDER BY sortOrder, name LIMIT :limit
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	AND (categoryId IS NULL OR categoryId NOT IN (:excludedCategoryIds))
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	AND id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :ftsQuery) ORDER BY name ASC LIMIT :limit
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	AND id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :query) ORDER BY name ASC
@@ -1850,12 +1868,14 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM episodes WHERE seriesId = :seriesId AND seasonNumber = :season AND episodeNumber = :episode LIMIT 1
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM episodes WHERE seriesId = :seriesId ORDER BY seasonNumber ASC, episodeNumber ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM seasons WHERE seriesId = :seriesId ORDER BY seasonNumber ASC
+1	technical	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE categoryId = :categoryId AND
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE categoryId = :categoryId AND (name LIKE '%' || :query || '%' OR id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :fts)) ORDER BY addedAt DESC, sortOrder DESC, id DESC
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE categoryId = :categoryId AND (name LIKE '%' || :query || '%' OR id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :fts)) ORDER BY sortOrder ASC, name ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE categoryId = :categoryId ORDER BY addedAt DESC, sortOrder DESC, id DESC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE categoryId = :categoryId ORDER BY name ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE categoryId = :categoryId ORDER BY rating DESC, name ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE categoryId = :categoryId ORDER BY sortOrder ASC, name ASC
+1	technical	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE categoryId = :categoryId ORDER BY sortOrder, name LIMIT :limit
 1	regex	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE categoryId = :categoryId ORDER BY year IS NULL, year DESC, name ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE id = :id
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE id IN (:ids)
@@ -1881,7 +1901,9 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT COUNT(DISTINCT seasonNumber) FROM episodes WHERE seriesId = :seriesId AND seasonNumber > 0
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT categoryId, COUNT(*) AS itemCount FROM series
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT categoryId, COUNT(*) AS itemCount FROM series WHERE sourceId = :sourceId AND categoryId IS NOT NULL GROUP BY categoryId
+1	technical	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT id, categoryId, name, canonicalTitle, parsedYear, rating, addedAt FROM series
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT id, sourceId, categoryId, name, year, remoteId, sortOrder, canonicalTitle,
+1	technical	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT id, sourceId, categoryId, remoteId, name, year, parsedYear, rating, posterUrl FROM series
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT remoteId FROM series WHERE sourceId = :sourceId AND categoryId = :categoryId AND remoteId IS NOT NULL
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT remoteId FROM series WHERE sourceId = :sourceId AND categoryId IN (:categoryIds) AND remoteId IS NOT NULL
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT remoteId FROM series WHERE sourceId = :sourceId AND remoteId IS NOT NULL
@@ -1903,6 +1925,7 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	WHERE h.profileId = :profileId AND s.sourceId IN (:sourceIds) AND (s.name LIKE '%' || :query || '%' OR s.id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :fts)) ORDER BY h.watchedAt DESC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	WHERE h.profileId = :profileId AND s.sourceId IN (:sourceIds) ORDER BY h.watchedAt DESC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	WHERE h.profileId = :profileId AND s.sourceId IN (:sourceIds) ORDER BY h.watchedAt DESC LIMIT :limit
+2	technical	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	WHERE id > :after AND +sourceId IN (:sourceIds) ORDER BY id LIMIT :limit
 3	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	WHERE s.categoryId = :categoryId
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	WHERE s.sourceId IN (:sourceIds) AND h.itemId IS NULL ORDER BY f.addedAt DESC LIMIT :limit
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	WHERE seriesId IN (:seriesIds) AND seasonNumber > 0 GROUP BY seriesId
@@ -2433,18 +2456,18 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/epg/EpgSourceStore.kt	next_id
 1	technical	core/src/main/java/tv/own/owntv/core/epg/EpgSourceStore.kt	owntv_epg_sources
 1	preference-key	core/src/main/java/tv/own/owntv/core/epg/EpgSourceStore.kt	sources
-3	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$pid
+4	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$pid
 2	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$pid $it ${byKey[it]}
 1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$pid $it ${matches[it]}
 1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$pid $key $id
-1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$scanned|${(cust.epgMatches + matches).size}
+1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$scanned|$links
 1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$scanned|${cust.epgMatches.size}
 1	log	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	${gone.size} links to a removed guide dropped
 1	log	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	${outdated.size} links by name dropped: the channel's own guide id has programmes now
 1	log	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	${over.size} old guide links over the playlist's own id removed
 1	log	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	GuideAutoLink
 1	log	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	auto-link failed
-1	log	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	linked ${matches.size} channels by name, $relinked moved off empty guide entries (review left: ${outcome.review.size})
+1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	linked ${matches.size} channels by name, $moved off empty guide entries (review left: ${outcome.review.size})
 1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	|
 3	empty	core/src/main/java/tv/own/owntv/core/epg/GuideCandidates.kt	\0
 1	log	core/src/main/java/tv/own/owntv/core/epg/GuideCandidates.kt	Guide candidate limit $limit reached (named=${named.size} withProgrammes=${withProgrammes.size}) — list truncated
@@ -2461,6 +2484,7 @@
 1	url	core/src/main/java/tv/own/owntv/core/epg/GuideDefaults.kt	/
 1	url	core/src/main/java/tv/own/owntv/core/epg/GuideDefaults.kt	://
 1	file-path	core/src/main/java/tv/own/owntv/core/epg/GuideDefaults.kt	epg/guides.json
+1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideDefaults.kt	fill
 1	json	core/src/main/java/tv/own/owntv/core/epg/GuideDefaults.kt	guides
 1	json	core/src/main/java/tv/own/owntv/core/epg/GuideDefaults.kt	hosts
 1	protocol	core/src/main/java/tv/own/owntv/core/epg/GuideDefaults.kt	http
@@ -2470,6 +2494,7 @@
 1	json	core/src/main/java/tv/own/owntv/core/epg/GuideDefaults.kt	shared
 1	json	core/src/main/java/tv/own/owntv/core/epg/GuideDefaults.kt	url
 1	protocol	core/src/main/java/tv/own/owntv/core/epg/GuideDefaults.kt	www.
+2	technical	core/src/main/java/tv/own/owntv/core/epg/GuideGaps.kt	\0
 3	empty	core/src/main/java/tv/own/owntv/core/epg/GuidePick.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/epg/GuidePick.kt	#
 1	technical	core/src/main/java/tv/own/owntv/core/epg/GuidePick.kt	abvgdeziyklmnoprstufhyeiiegu
@@ -2511,6 +2536,11 @@
 2	technical	core/src/main/java/tv/own/owntv/core/epg/PlaylistGuides.kt	UTF-8
 1	technical	core/src/main/java/tv/own/owntv/core/epg/PlaylistGuides.kt	sourceId=${gone.id} deleted with ${free.size} guides
 1	technical	core/src/main/java/tv/own/owntv/core/epg/PlaylistGuides.kt	source_removed
+1	technical	core/src/main/java/tv/own/owntv/core/epg/SpareGuide.kt	SpareGuide
+1	technical	core/src/main/java/tv/own/owntv/core/epg/SpareGuide.kt	many channels have no programme: asking for '${guide.name}'
+1	technical	core/src/main/java/tv/own/owntv/core/epg/SpareGuide.kt	spare_guide
+1	technical	core/src/main/java/tv/own/owntv/core/epg/ZoneCopies.kt	$guideId|$minutes
+1	technical	core/src/main/java/tv/own/owntv/core/epg/ZoneCopies.kt	^(.*\\S)\\s+\\(?\\+\\s*(\\d{1,2})\\)?(?=\\s|$)
 1	protocol	core/src/main/java/tv/own/owntv/core/home/HomeFeed.kt	${snapshot.mediaType.name}:${snapshot.tmdbId}
 1	protocol	core/src/main/java/tv/own/owntv/core/home/HomeFeed.kt	1080p FHD
 1	protocol	core/src/main/java/tv/own/owntv/core/home/HomeFeed.kt	4K
@@ -2571,6 +2601,112 @@
 1	compiler	core/src/main/java/tv/own/owntv/core/i18n/LocaleStore.kt	UseKtx
 1	technical	core/src/main/java/tv/own/owntv/core/i18n/LocaleStore.kt	owntv_locale
 1	preference-key	core/src/main/java/tv/own/owntv/core/i18n/LocaleStore.kt	ui_language
+2	empty	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	$IMAGES$CARD_POSTER$it
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	$IMAGES$size$path
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	$MARKS$id.png
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	${name.lowercase()}|$year
+2	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	/
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	b
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	c
+2	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	d
+2	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	films
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	g
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	h
+1	url	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	https://
+1	url	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	https://image.tmdb.org/t/p/
+1	url	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	https://nutrokstore.xyz/skmate/tv/logo/kn-
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	id
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	k
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	l
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	m
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	mine
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	n
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	o
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	p
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	r
+3	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	s
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	sets
+2	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	studios
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	u
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	v
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	w
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	w342
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	w780
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	web:
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	world
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	x
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	y
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	yt
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	yt:
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	мультфильм
+2	empty	core/src/main/java/tv/own/owntv/core/kino/KinoKeep.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoKeep.kt	$LIST?v=$mark
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoKeep.kt	$mark $text
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoKeep.kt	.part
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoKeep.kt	v
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoKeep.kt	v1.json
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoKeep.kt	version
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoPlay.kt	$key:$part
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoPlay.kt	m${film / KINDS}
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoPlay.kt	t${film / KINDS}
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoPlay.kt	w1280
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoPlay.kt	x
+1	empty	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	${id.name}|$folder
+1	compiler	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	LongMethod
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	era
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	k-new
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	kid
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	land
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	now
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	person
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	ru
+3	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	set
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	show
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	theme
+3	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	universe
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	боевик
+2	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	военный
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	детектив
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	драма
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	история
+2	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	комедия
+2	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	криминал
+2	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	мелодрама
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	мультфильм
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	приключения
+3	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	семейный
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	триллер
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	ужасы
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	фантастика
+3	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	фэнтези
+1	empty	core/src/main/java/tv/own/owntv/core/kino/KinoRules.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRules.kt	♥
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	$what is not read: ${e.message}
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	$what: ${e.message}
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	.part
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	KinoStore
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	hall
+1	url	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	https://nutrokstore.xyz/skmate/tv/kino/
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	kino_$KNOWN
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	kino_hall
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	known.json
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	news
+6	empty	core/src/main/java/tv/own/owntv/core/kino/OwnFilms.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/kino/OwnFilms.kt	$CINEMA${card.id}
+1	technical	core/src/main/java/tv/own/owntv/core/kino/OwnFilms.kt	.,:|-
+1	technical	core/src/main/java/tv/own/owntv/core/kino/OwnFilms.kt	[(\\[]\\s*((?:19|20)\\d\\d)\\b[^)\\]]*[)\\]]
+1	technical	core/src/main/java/tv/own/owntv/core/kino/OwnFilms.kt	[\\s.,|-]((?:19|20)\\d\\d)\\s*$
+1	technical	core/src/main/java/tv/own/owntv/core/kino/OwnFilms.kt	\\b(?:2160p|1080p|720p|480p|4k|8k|uhd|fhd|hdr10?|hd|sd|h\\.?26[45]|hevc|x26[45]|web-?dl|webrip|bdrip|blu-?ray|dub|sub|multi|imax)\\b
+1	technical	core/src/main/java/tv/own/owntv/core/kino/OwnFilms.kt	\\s*[(\\[][^)\\]]*[)\\]]
+1	technical	core/src/main/java/tv/own/owntv/core/kino/OwnFilms.kt	\\s+
+1	technical	core/src/main/java/tv/own/owntv/core/kino/OwnFilms.kt	\\s+[/|]\\s+
+1	technical	core/src/main/java/tv/own/owntv/core/kino/OwnFilms.kt	^\\s*[A-Z]{2,3}\\s*[|:-]\\s+
+1	technical	core/src/main/java/tv/own/owntv/core/kino/OwnFilms.kt	cinema:
+2	technical	core/src/main/java/tv/own/owntv/core/kino/OwnFilms.kt	m
+1	technical	core/src/main/java/tv/own/owntv/core/kino/OwnFilms.kt	own:${if (isSeries) "s" else "m"}:$id
+2	technical	core/src/main/java/tv/own/owntv/core/kino/OwnFilms.kt	s
 3	uri	core/src/main/java/tv/own/owntv/core/launcher/LauncherDeepLink.kt	episode
 2	uri	core/src/main/java/tv/own/owntv/core/launcher/LauncherDeepLink.kt	episodeRemoteId
 6	uri	core/src/main/java/tv/own/owntv/core/launcher/LauncherDeepLink.kt	itemId
@@ -3341,6 +3477,7 @@
 2	json	core/src/main/java/tv/own/owntv/core/metadata/CinemaLookup.kt	year
 1	empty	core/src/main/java/tv/own/owntv/core/metadata/HeadlineTitle.kt	\0
 1	regex	core/src/main/java/tv/own/owntv/core/metadata/HeadlineTitle.kt	^\\s*\\|?\\s*[A-Z0-9+]{1,8}\\s*\\|\\s*
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/MetadataCast.kt	i
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/MetadataExtras.kt	${it.groupValues[1]}+
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/MetadataExtras.kt	17+
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/MetadataExtras.kt	18+
@@ -3470,7 +3607,9 @@
 1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	w92
 5	empty	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	\0
 2	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	$base,en,null
-4	protocol	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	&api_key=
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	$name=
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	&
+5	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	&api_key=
 1	protocol	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	&first_air_date_year=$year
 1	protocol	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	&include_adult=
 1	protocol	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	&include_image_language=
@@ -3478,13 +3617,14 @@
 2	protocol	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	&language=
 1	protocol	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	&year=$year
 1	protocol	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	.svg
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	/3/
 1	protocol	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	/3/movie/
 1	protocol	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	/3/search/movie
 1	protocol	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	/3/search/tv
 1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	/3/trending/
 2	protocol	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	/3/tv/
 1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	/day
-3	protocol	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	?
+4	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	?
 1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	?append_to_response=
 1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	?append_to_response=credits,external_ids,videos,images,content_ratings,keywords
 1	uri	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	?append_to_response=credits,external_ids,videos,images,release_dates,keywords
@@ -3515,11 +3655,12 @@
 1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	https://image.tmdb.org/t/p
 1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	https://owntv-tmdb-meta.xiannero.workers.dev
 1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	https://tmdb.owntv.me
-4	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	id
+5	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	id
 1	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	images
 3	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	imdb_id
 2	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	iso_639_1
 1	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	key
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	list $path
 1	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	logos
 1	protocol	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	movie
 6	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	name
@@ -3928,6 +4069,77 @@
 1	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamM3uLink.kt	output
 1	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamM3uLink.kt	password
 1	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamM3uLink.kt	username
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalog.kt	$name|${f.year}
+2	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalog.kt	/
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalog.kt	adult
+2	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalog.kt	at
+2	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalog.kt	films
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalog.kt	first_air_date
+2	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalog.kt	g
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalog.kt	genre_ids
+3	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalog.kt	genres
+2	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalog.kt	id
+2	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalog.kt	m
+2	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalog.kt	n
+2	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalog.kt	name
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalog.kt	original_name
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalog.kt	original_title
+3	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalog.kt	p
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalog.kt	poster_path
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalog.kt	release_date
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalog.kt	results
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalog.kt	title
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalog.kt	vote_average
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalog.kt	vote_count
+3	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalog.kt	w
+3	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalog.kt	y
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalog.kt	|
+2	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalogStore.kt	$it
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalogStore.kt	_
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalogStore.kt	discover/$type
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalogStore.kt	false
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalogStore.kt	film_catalog_$key.json
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalogStore.kt	genre/$type/list
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalogStore.kt	include_adult
+2	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalogStore.kt	movie
+2	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalogStore.kt	page
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalogStore.kt	sort_by
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalogStore.kt	trending/$type/week
+2	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalogStore.kt	tv
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmCatalogStore.kt	vote_count.desc
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmMore.kt	$n
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmMore.kt	$type/${page.tmdbId}
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmMore.kt	${if (page.isSeries) "tv" else "movie"}/$id/credits
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmMore.kt	,
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmMore.kt	append_to_response
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmMore.kt	collection/$it
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmMore.kt	discover/$type
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmMore.kt	false
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmMore.kt	include_adult
+2	technical	core/src/main/java/tv/own/owntv/core/picks/FilmMore.kt	movie
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmMore.kt	page
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmMore.kt	person/$it/combined_credits
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmMore.kt	recommendations,similar
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmMore.kt	sort_by
+2	technical	core/src/main/java/tv/own/owntv/core/picks/FilmMore.kt	tv
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmMore.kt	vote_count.desc
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmMore.kt	with_genres
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmPicks.kt	FilmPicks
+1	technical	core/src/main/java/tv/own/owntv/core/picks/FilmPicks.kt	picks of $type: ${e.message}
+1	technical	core/src/main/java/tv/own/owntv/core/picks/MoreRules.kt	${names.firstOrNull()}|$year
+1	technical	core/src/main/java/tv/own/owntv/core/picks/MoreRules.kt	belongs_to_collection
+2	technical	core/src/main/java/tv/own/owntv/core/picks/MoreRules.kt	cast
+1	technical	core/src/main/java/tv/own/owntv/core/picks/MoreRules.kt	genres
+3	technical	core/src/main/java/tv/own/owntv/core/picks/MoreRules.kt	id
+1	technical	core/src/main/java/tv/own/owntv/core/picks/MoreRules.kt	media_type
+1	technical	core/src/main/java/tv/own/owntv/core/picks/MoreRules.kt	movie
+1	technical	core/src/main/java/tv/own/owntv/core/picks/MoreRules.kt	name
+1	technical	core/src/main/java/tv/own/owntv/core/picks/MoreRules.kt	parts
+1	technical	core/src/main/java/tv/own/owntv/core/picks/MoreRules.kt	recommendations
+1	technical	core/src/main/java/tv/own/owntv/core/picks/MoreRules.kt	results
+1	technical	core/src/main/java/tv/own/owntv/core/picks/MoreRules.kt	similar
+1	technical	core/src/main/java/tv/own/owntv/core/picks/MoreRules.kt	tv
+1	technical	core/src/main/java/tv/own/owntv/core/picks/MoreRules.kt	vote_count
 1	technical	core/src/main/java/tv/own/owntv/core/player/AudioOnlyStore.kt	LIVE
 1	preference-key	core/src/main/java/tv/own/owntv/core/player/AudioOnlyStore.kt	keys
 1	technical	core/src/main/java/tv/own/owntv/core/player/AudioOnlyStore.kt	moved_to_db_v44
@@ -4520,6 +4732,8 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	external_player_movies
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	external_player_series
 1	regex	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	festive_decor_281
+1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	film_picks
+1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	film_trailer
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	font_jakarta_migrated
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	font_size_percent
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	gesture_sensitivity_pct
@@ -4547,6 +4761,7 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	hw_decoding
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	info_hide_secs
 2	json	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	itemId
+2	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	kino_off_$profileId
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	last_backup_at
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	last_backup_bytes
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	last_backup_encrypted
@@ -4593,6 +4808,7 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	multiview_tiles
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	multiview_warning_accepted
 2	json	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	name
+1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	nav_films_apart
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	nav_hide_after_ms
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	nav_length
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	nav_menu_hidden
@@ -4643,6 +4859,7 @@
 1	regex	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_tiles
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	playlist_auto_refresh
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	playlist_hidden
+1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	playlist_libraries
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	popup_font_family
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	popup_font_size_percent
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	popup_size_percent

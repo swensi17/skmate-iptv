@@ -26,6 +26,8 @@ import tv.own.owntv.core.settings.SettingsRepository
  *   across the profile's sources, so a VOD-only playlist still hides Live in the merged view.
  *   Per-section Off flags drop a section even when cached rows for it remain.
  *
+ * In either mode Films and Series stand in the menu only without the hall or by the viewer's wish.
+ *
  * The counts come from the reactive `countAll` DAO flows, which Room re-emits on every write, so the
  * nav updates itself right after a sync with no probe call.
  */
@@ -42,11 +44,12 @@ class NavVisibility(
     /** What the nav shows right now, honouring the user's mode and hidden set. */
     fun visibleSections(): Flow<Set<MainSection>> = settings.navMenuMode
         .flatMapLatest { mode ->
-            combine(dynamicCaps(), settings.navMenuHidden) { contentBased, hidden ->
-                when (mode) {
+            combine(dynamicCaps(), settings.navMenuHidden, settings.filmsApart) { contentBased, hidden, isApart ->
+                val shown = when (mode) {
                     SettingsRepository.NavMenuMode.STATIC -> MainSection.staticVisible(hidden)
                     SettingsRepository.NavMenuMode.DYNAMIC -> contentBased - MainSection.named(hidden)
                 }
+                MainSection.underHall(shown, isApart)
             }
         }
         .distinctUntilChanged()
@@ -57,14 +60,16 @@ class NavVisibility(
         .flatMapLatest { pid ->
             if (pid < 0) flowOf(MainSection.allBrowse)
             else sourceRepository.observeSources(pid).flatMapLatest { sources ->
-                settings.defaultSourceId.flatMapLatest { defaultId -> capsFlow(sources, defaultId) }
+                combine(settings.defaultSourceId, settings.librarySourceIds, ::Pair).distinctUntilChanged()
+                    .flatMapLatest { (defaultId, libraries) -> capsFlow(sources, defaultId, libraries) }
             }
         }
 
-    private fun capsFlow(sources: List<SourceEntity>, defaultId: Long): Flow<Set<MainSection>> {
-        val scoped = if (defaultId > 0) sources.filter { it.id == defaultId } else sources
+    private fun capsFlow(sources: List<SourceEntity>, defaultId: Long, libraries: Set<Long>): Flow<Set<MainSection>> {
+        val scoped = if (defaultId > 0 && defaultId !in libraries) sources.filter { it.id == defaultId || it.id in libraries } else sources
+        val live = scoped.filter { it.syncLive && it.id !in libraries }
         if (scoped.isEmpty()) return flowOf(MainSection.allBrowse)
-        val liveIds = scoped.filter { it.syncLive }.map { it.id }
+        val liveIds = live.map { it.id }
         val movieIds = scoped.filter { it.syncMovies }.map { it.id }
         val seriesIds = scoped.filter { it.syncSeries }.map { it.id }
         // Empty id lists would make countAll misbehave — use a sentinel that matches nothing.
@@ -73,7 +78,7 @@ class NavVisibility(
             channelDao.countAll(liveIds.ifEmpty { empty }),
             movieDao.countAll(movieIds.ifEmpty { empty }),
             seriesDao.countAll(seriesIds.ifEmpty { empty }),
-            sports(scoped.filter { it.syncLive }),
+            sports(live),
         ) { channels, movies, series, sports ->
             MainSection.dynamicVisible(
                 hasLive = liveIds.isNotEmpty() && channels > 0,

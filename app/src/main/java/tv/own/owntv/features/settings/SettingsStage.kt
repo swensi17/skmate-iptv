@@ -51,6 +51,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.utf16CodePoint
@@ -181,6 +182,11 @@ class SettingsPanelState {
 
     /** The row that opened [editor]: focus goes back to it when the list closes. */
     var opener: FocusRequester? = null
+
+    /** An editor went: focus goes to its row, unless the next step's editor has taken its place. */
+    fun backToOpener() {
+        if (editor == null) opener?.let { row -> runCatching { row.requestFocus() } }
+    }
 }
 
 val LocalSettingsPanel = staticCompositionLocalOf<SettingsPanelState?> { null }
@@ -384,7 +390,7 @@ fun StageSettingsPage(
                         .stageGlass(30.mpx)
                         .padding(26.mpx),
                 ) {
-                    if (editor != null) SettingPanelEditor(editor, help, onClosed = { panel.opener?.let { r -> runCatching { r.requestFocus() } } })
+                    if (editor != null) SettingPanelEditor(editor, help, onClosed = panel::backToOpener)
                     else {
                         // A row that brings its own picture (Popup size's sample) shows it in place of the page's.
                         if (panelTop != null && help?.extra == null) panelTop()
@@ -475,7 +481,7 @@ private fun SettingsSidePage(
                         if (current != null && editor != null) {
                             SettingPanelEditor(
                                 current, panel.help,
-                                onClosed = { panel.opener?.let { r -> runCatching { r.requestFocus() } } },
+                                onClosed = panel::backToOpener,
                             )
                         }
                     }
@@ -760,8 +766,22 @@ private fun androidx.compose.foundation.layout.ColumnScope.SettingPanelEditor(ed
         )
         Box(Modifier.padding(top = 22.mpx, bottom = 16.mpx).fillMaxWidth().height(1.mpx).background(StageColors.Ink.copy(alpha = 0.1f)))
     } else Box(Modifier.height(12.mpx))
-    editor.content(this, help)
+    // A second step (a playlist, then its value) is a list of its own, not the first one with other rows in it: kept
+    // as one, it never asked for the focus.
+    androidx.compose.runtime.key(editor.owner) { editor.content(this, help) }
 }
+
+/** The editor's own control takes the focus: at once when it is placed, on a slow box a few frames later. */
+private suspend fun FocusRequester.land() {
+    kotlinx.coroutines.delay(EDITOR_PLACED_MS)
+    repeat(EDITOR_LAND_FRAMES) {
+        if (runCatching { requestFocus() }.getOrDefault(false)) return
+        androidx.compose.runtime.withFrameNanos { }
+    }
+}
+
+private const val EDITOR_PLACED_MS = 60L
+private const val EDITOR_LAND_FRAMES = 20
 
 /**
  * A choice list in the panel: CHOICES as focusable rows — focus starts on the current one, ▲ ▼ move,
@@ -782,8 +802,7 @@ fun androidx.compose.foundation.layout.ColumnScope.PanelChoices(picker: PanelPic
     val list = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = rowAbove(selIndex))
     androidx.compose.runtime.LaunchedEffect(Unit) {
         // The list is composed in the frame the row is clicked; focus it once it is placed.
-        kotlinx.coroutines.delay(60)
-        runCatching { (if (picker.searchable) search else first).requestFocus() }
+        (if (picker.searchable) search else first).land()
     }
     if (!sheet) SettingPanelHeading(stringResource(R.string.settings_panel_choices))
     Column(
@@ -879,7 +898,7 @@ fun PanelStepper(
     val a = stageAccent
     val sheet = tv.own.owntv.ui.theme.LocalInSettingsSheet.current
     val first = remember { FocusRequester() }
-    androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { first.requestFocus() } }
+    androidx.compose.runtime.LaunchedEffect(Unit) { first.land() }
     preview?.let { Box(Modifier.fillMaxWidth().padding(bottom = 18.mpx), contentAlignment = Alignment.Center) { it() } }
     Column(Modifier.trapAllFocusExit().focusGroup()) {
         StageSurface(
@@ -922,7 +941,7 @@ fun PanelStepper(
 @Composable
 fun PanelSwitches(items: List<Triple<String, Boolean, () -> Unit>>, onDone: () -> Unit) {
     val first = remember { FocusRequester() }
-    androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { first.requestFocus() } }
+    androidx.compose.runtime.LaunchedEffect(Unit) { first.land() }
     Column(Modifier.trapAllFocusExit().focusGroup()) {
         items.forEachIndexed { i, (label, on, toggle) ->
             tv.own.owntv.ui.stage.StagePopupOption(
@@ -1661,7 +1680,8 @@ fun StageFieldRow(
                                     if (it.type == KeyEventType.KeyUp) stop()
                                     true
                                 } else false
-                            },
+                            }
+                            .onKeyEvent { keepsTyping(it.key) },
                         // The typed text a size up from a row's line, so a field reads as something to fill in.
                         textStyle = lineStyle.copy(
                             fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
@@ -1699,6 +1719,14 @@ fun StageFieldRow(
         }
     }
 }
+
+/**
+ * An arrow the open field had no use for. Many TV keyboards pass on the presses at their own edge: ◀ then opened the
+ * side menu, ▼ went to the next row, and either one closed the keyboard over a half-typed address. Typing ends with
+ * Back or Done.
+ */
+internal fun keepsTyping(key: Key): Boolean =
+    key == Key.DirectionLeft || key == Key.DirectionRight || key == Key.DirectionUp || key == Key.DirectionDown
 
 /** One action of a list page's focused item, drawn in the panel: Edit, Re-sync, Hide… */
 class StageAction(

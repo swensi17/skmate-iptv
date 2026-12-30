@@ -551,7 +551,6 @@
     <string name="sports_broadcasts_find_first">Ёфтани каналҳоро пахш кунед, то каналҳои барномаи ТВ-ро бо ин матч бинед.</string>
     <string name="sports_broadcasts_none">Маълумот нест</string>
     <string name="sports_move_instructions">▲/▼ интихоб · OK гирифтан ё мондан · Дар охир Захира кардан</string>
-    <string name="live_screen_title">Каналҳои шумо</string>
     <string name="live_sort_title">Тартиби каналҳо</string>
     <string name="live_sort_alpha_desc">Я–А</string>
     <string name="live_sort_alpha_desc_hint">Аз Я то А</string>

@@ -551,7 +551,6 @@
     <string name="sports_broadcasts_find_first">Teledasturda shu oʻyin bor kanallarni koʻrish uchun “Kanallarni topish” ni bosing.</string>
     <string name="sports_broadcasts_none">Maʼlumot yoʻq</string>
     <string name="sports_move_instructions">▲/▼ tanlash · OK olish yoki qoʻyish · Oxirida “Saqlash”</string>
-    <string name="live_screen_title">Kanallaringiz</string>
     <string name="live_sort_title">Kanallarni saralash</string>
     <string name="live_sort_alpha_desc">Z-A</string>
     <string name="live_sort_alpha_desc_hint">Z dan A gacha</string>

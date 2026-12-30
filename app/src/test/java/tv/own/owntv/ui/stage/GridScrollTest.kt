@@ -1,6 +1,8 @@
 package tv.own.owntv.ui.stage
 
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** A grid of tall cards stops on whole rows: no hole over them, wherever the cursor goes. */
@@ -50,5 +52,41 @@ class GridScrollTest {
     fun `one row that fits stands under the top edge`() {
         assertEquals(0f, steps.calculateScrollDistance(top(0), row, 420f))
         assertEquals(row + gap, steps.calculateScrollDistance(top(1), row, 420f))
+    }
+
+    /** Rows of posters with a heading, the heading of the folders, the folders: where each stands in the whole list. */
+    private val picks = listOf(516f, 516f, 48f, 396f, 396f, 396f, 396f)
+    private val tops = picks.runningFold(lead) { top, height -> top + height + gap }
+
+    /** Moves the cursor to the poster of a row (under its heading) or to a folder and gives what is on top at rest. */
+    private fun shelves(path: List<Int>, container: Float = window): List<Int> {
+        var scrolled = 0f
+        val uneven = GridScroll(lead, gap) {
+            picks.indices.map { Strip(tops[it] - scrolled, tops[it] + picks[it] - scrolled) }
+                .filter { it.bottom > 0f && it.top < container }
+        }
+        return path.map { i ->
+            val heading = if (picks[i] == 516f) 48f else 0f
+            repeat(3) {
+                scrolled += uneven.calculateScrollDistance(tops[i] + heading - scrolled, picks[i] - heading, container)
+            }
+            val strips = picks.indices.map { Strip(tops[it] - scrolled, tops[it] + picks[it] - scrolled) }
+            val window = wholeWindow(container, strips)
+            val row = tops[i] - scrolled
+            assertTrue("row $i is drawn whole", row >= window.top - 1f && row + picks[i] <= container + 1f)
+            assertTrue("no hole over the rows", window.top <= lead)
+            tops.indexOfFirst { abs(it - scrolled - lead) <= 1f }
+        }
+    }
+
+    @Test
+    fun `a row of posters is not hidden by its cut heading`() {
+        assertEquals(listOf(0, 1, 2, 2, 4), shelves(listOf(0, 1, 3, 4, 5)))
+        assertEquals("back up", listOf(0, 1, 2, 2, 1, 0), shelves(listOf(0, 1, 3, 4, 1, 0)))
+    }
+
+    @Test
+    fun `a low screen shows the whole row of the cursor`() {
+        assertEquals(listOf(0, 1, 3, 4, 3, 1), shelves(listOf(0, 1, 3, 4, 3, 1), 560f))
     }
 }

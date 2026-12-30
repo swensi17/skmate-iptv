@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picks_now">ഇപ്പോൾ കാണുന്നത്</string>
+    <string name="picks_new">പുതിയവ</string>
+    <string name="picks_best">ഉയർന്ന റേറ്റിംഗ്</string>
+    <string name="picks_added">അടുത്തിടെ ചേർത്തവ</string>
+    <string name="picks_all">എല്ലാ വിഭാഗങ്ങളും</string>
+    <string name="settings_film_trailer">സിനിമയുടെ പേജിൽ ട്രെയിലർ</string>
+    <string name="settings_film_picks">സിനിമകളിലും സീരീസിലും ശേഖരങ്ങൾ</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picks_now">Nu bekeken</string>
+    <string name="picks_new">Nieuw</string>
+    <string name="picks_best">Hoogst gewaardeerd</string>
+    <string name="picks_added">Onlangs toegevoegd</string>
+    <string name="picks_all">Alle categorieën</string>
+    <string name="settings_film_trailer">Trailer op de filmpagina</string>
+    <string name="settings_film_picks">Collecties in films en series</string>
+</resources>

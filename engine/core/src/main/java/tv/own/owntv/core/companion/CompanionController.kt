@@ -439,6 +439,15 @@ class CompanionController(
         return file.takeIf { keepPlaylist(it, open) }?.also { pruneUploads(dir) }?.absolutePath
     }
 
+    /** A playlist file from the phone through the service, kept as the page's uploads are and handed on; false when it could not be kept. */
+    suspend fun deliver(file: PhoneFile.Playlist): Boolean {
+        val asked = CompanionPayload(type = tv.own.owntv.core.model.SourceType.M3U, name = file.name, playlistFileName = file.file)
+        val saved = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { saveUpload(asked) { it.writeBytes(file.bytes) } }
+        if (saved.server.isEmpty()) return false
+        deliver(saved)
+        return true
+    }
+
     /** A playlist that came another way (the SkMate service, [PhoneRelay]): handed on exactly as the page's own. */
     fun deliver(payload: CompanionPayload) {
         _lastPayload.value = payload

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picks_now">अभी देखा जा रहा है</string>
+    <string name="picks_new">नया</string>
+    <string name="picks_best">सबसे ऊंची रेटिंग</string>
+    <string name="picks_added">हाल ही में जोड़े गए</string>
+    <string name="picks_all">सभी श्रेणियां</string>
+    <string name="settings_film_trailer">फ़िल्म के पेज पर ट्रेलर</string>
+    <string name="settings_film_picks">फ़िल्मों और सीरीज़ में संग्रह</string>
+</resources>

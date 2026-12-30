@@ -1816,7 +1816,6 @@
     <string name="versions_restore">5. 還原一切</string>
     <string name="versions_restore_desc">在第一個畫面選擇備份，然後選 Download 資料夾中的 <xliff:g id="file">%1$s</xliff:g>。如有提示，請允許存取檔案。舊版本沒有的設定會被略過。</string>
     <string name="versions_storage_failed">無法寫入 Download 資料夾。</string>
-    <string name="live_screen_title">您的頻道</string>
     <string name="content_preview_pick_channel">選擇頻道即可在此預覽</string>
     <string name="content_no_guide">此頻道沒有節目表</string>
     <string name="content_no_guide_short">沒有節目表</string>

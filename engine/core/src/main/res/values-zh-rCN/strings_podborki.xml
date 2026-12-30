@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picks_now">正在热播</string>
+    <string name="picks_new">新片</string>
+    <string name="picks_best">高分作品</string>
+    <string name="picks_added">最近添加</string>
+    <string name="picks_all">所有分类</string>
+    <string name="settings_film_trailer">影片页面播放预告片</string>
+    <string name="settings_film_picks">电影和剧集中的合集</string>
+</resources>

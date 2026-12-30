@@ -48,7 +48,8 @@ object PhoneRelay {
         val pageUrl: String
             get() {
                 val at = if (way.id == RelayWay.FIRST.id) "" else "&s=${way.id}"
-                return "$PAGE?c=$code$at" + (key?.let { "#k=${b64(it)}" } ?: "")
+                // f=1: this app takes a file as well, so the page offers it. A file is only taken sealed.
+                return "$PAGE?c=$code$at" + (key?.let { "&f=1#k=${b64(it)}" } ?: "")
             }
     }
 
@@ -59,6 +60,9 @@ object PhoneRelay {
         /** The code is over: take a new one. */
         data object Gone : Wait
         data class Got(val payload: CompanionPayload) : Wait
+
+        /** A playlist file: the list, or why it was not taken. The code is used up either way. */
+        class GotFile(val file: PhoneFile) : Wait
     }
 
     /** The app's client with the waits of a held request: it carries the app's own roots, proxy and DNS. */
@@ -167,7 +171,9 @@ object PhoneRelay {
                 when {
                     // Something came that is not a playlist this TV takes: the service would hand it out again at
                     // once, so the code is done with and a new one is taken, rather than asking again in a loop.
-                    sent != null -> withContext(Dispatchers.Default) { received(c, sent) }?.let { Wait.Got(it) } ?: Wait.Gone
+                    sent != null -> withContext(Dispatchers.Default) {
+                        receivedFile(c, sent)?.let { Wait.GotFile(it) } ?: received(c, sent)?.let { Wait.Got(it) }
+                    } ?: Wait.Gone
                     System.currentTimeMillis() > c.untilMs -> Wait.Gone
                     else -> Wait.Nothing
                 }
@@ -183,12 +189,28 @@ object PhoneRelay {
     internal fun received(c: Code, sent: JSONObject): CompanionPayload? {
         val key = c.key ?: return if (sent.optString("kind") == "enc") null else toPayload(sent)
         if (sent.optString("kind") != "enc") return null
-        val nonce = sent.optString("n")
-        val box = sent.optString("b")
-        val open = runCatching { open(key, c.code, nonce, box) }.getOrNull()
-            ?: c.typed?.let { runCatching { open(typedKey(it, c.code), c.code, nonce, box) }.getOrNull() }
-            ?: return null
+        val open = unseal(key, c, sent) ?: return null
         return runCatching { toPayload(JSONObject(open)) }.getOrNull()
+    }
+
+    /**
+     * A playlist file, or null when something else came. The service has a kind for large things, "backup": its text is
+     * the JSON of a sealed box, the same as [received] opens, and without a key nothing is taken from it.
+     */
+    internal fun receivedFile(c: Code, sent: JSONObject): PhoneFile? {
+        val key = c.key?.takeIf { sent.optString("kind") == "backup" } ?: return null
+        return runCatching {
+            val box = JSONObject(sent.optString("text"))
+            if (box.optInt("sealed") != 1) null else unseal(key, c, box)?.let { PhoneFile.of(JSONObject(it)) }
+        }.getOrNull()
+    }
+
+    /** What is in the box `{n, b}`, opened with the QR's key or the one typed on a computer. */
+    private fun unseal(key: ByteArray, c: Code, sealed: JSONObject): String? {
+        val nonce = sealed.optString("n")
+        val box = sealed.optString("b")
+        return runCatching { open(key, c.code, nonce, box) }.getOrNull()
+            ?: c.typed?.let { runCatching { open(typedKey(it, c.code), c.code, nonce, box) }.getOrNull() }
     }
 
     /** The sealed box's JSON text: AES-256-GCM, 12-byte nonce, the 128-bit tag at the end, "skmate-pair-v1:" + code as AAD. */

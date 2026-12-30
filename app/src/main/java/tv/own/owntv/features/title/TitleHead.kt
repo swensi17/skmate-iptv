@@ -120,7 +120,7 @@ internal fun TitleButtons(actions: TitleActions, play: FocusRequester, trailer: 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(20.mpx), verticalArrangement = Arrangement.spacedBy(12.mpx)) {
             val resume = actions.resumeMs
             StageButton(
-                text = if (resume == null) stringResource(R.string.home_trending_play) else stringResource(R.string.content_resume_episode, formatTimestamp(resume)),
+                text = playLabel(actions),
                 onClick = { actions.onPlay(resume ?: 0L) },
                 icon = OwnTVIcon.PLAY, iconFilled = true, tinted = true, height = BUTTON.mpx, textSize = 28,
                 modifier = Modifier.focusRequester(play),
@@ -128,7 +128,9 @@ internal fun TitleButtons(actions: TitleActions, play: FocusRequester, trailer: 
             if (resume != null) {
                 StageButton(text = stringResource(R.string.player_from_start), onClick = { actions.onPlay(0L) }, height = BUTTON.mpx, textSize = 28)
             }
-            SquareButton(OwnTVIcon.FAVORITE, favouriteLabel(actions.favourite), { hint = it }, filled = actions.favourite, onClick = actions.onFavourite)
+            actions.onFavourite?.let {
+                SquareButton(OwnTVIcon.FAVORITE, favouriteLabel(actions.favourite), { h -> hint = h }, filled = actions.favourite, onClick = it)
+            }
             actions.watched?.let { SquareButton(OwnTVIcon.CHECK, watchedLabel(it), { h -> hint = h }, onClick = actions.onWatched) }
             actions.onTrailer?.let {
                 SquareButton(OwnTVIcon.PLAY_CIRCLE, stringResource(R.string.content_play_trailer), { h -> hint = h }, Modifier.focusRequester(trailer), onClick = it)
@@ -143,6 +145,12 @@ internal fun TitleButtons(actions: TitleActions, play: FocusRequester, trailer: 
         }
     }
 }
+
+/** Watch, or go on from where it was left. */
+@Composable
+internal fun playLabel(actions: TitleActions): String = actions.goOn
+    ?: actions.resumeMs?.let { stringResource(R.string.content_resume_episode, formatTimestamp(it)) }
+    ?: stringResource(R.string.home_trending_play)
 
 /** An icon alone in a square; while the cursor is on it [onHint] gets its [label]. */
 @Composable

@@ -30,6 +30,7 @@ import tv.own.owntv.features.shell.components.VodHeader
 import tv.own.owntv.features.shell.components.VodEmptyState
 import tv.own.owntv.features.shell.components.VodFit
 import tv.own.owntv.features.shell.components.VodHero
+import tv.own.owntv.features.shell.components.posterAbout
 import tv.own.owntv.features.shell.components.vodFit
 import tv.own.owntv.features.shell.components.VodListRow
 import tv.own.owntv.features.shell.components.VodOptionsMenu
@@ -42,8 +43,10 @@ import tv.own.owntv.features.shell.components.cinematicQualityBadges
 import tv.own.owntv.features.shell.components.vodCategoryEntries
 import tv.own.owntv.features.shell.components.vodCount
 import tv.own.owntv.features.shell.components.vodLine
-import tv.own.owntv.features.shell.components.vodRating
 import tv.own.owntv.features.shell.components.vodSortLabel
+import tv.own.owntv.features.title.nameOver
+import tv.own.owntv.features.title.shownName
+import tv.own.owntv.features.title.shownYear
 import tv.own.owntv.ui.components.nearestRead
 import tv.own.owntv.ui.components.pageTo
 import tv.own.owntv.ui.components.pageView
@@ -194,7 +197,12 @@ fun MoviesScreen(
     if (lockedKey == null) {
         val folders = rememberVodFolders(vm, contentFocus, fromFolder)
         if (folders != null) {
-            VodFolders(folders, contentFocus, onChildFocused, restoreFocus, onRestored, onEntryHook, modifier)
+            folderPicks(vm, onFullscreen, restoreFocus) { shelf, onFilm ->
+                VodFolders(
+                    folders, contentFocus, onChildFocused, restoreFocus, onRestored, onEntryHook, modifier,
+                    shelf, onFilm,
+                )
+            }
             return
         }
     }
@@ -231,6 +239,7 @@ fun MoviesScreen(
     // In-app trailer playback; non-null = fullscreen player open with this YouTube key.
     var trailerVideoKey by remember { mutableStateOf<String?>(null) }
     var trailerTitle by remember { mutableStateOf<String?>(null) }
+    var trailerStill by remember { mutableStateOf<String?>(null) }
     // Downloaded subtitles for the movie whose context menu is open; drives the
     // "Delete subtitles" action + its popup. Reloaded on menu open and after each delete.
     var contextMovieSubs by remember { mutableStateOf<List<tv.own.owntv.core.database.dao.LinkedSubtitle>>(emptyList()) }
@@ -296,10 +305,19 @@ fun MoviesScreen(
     LaunchedEffect(selectedKey, rememberMovies) {
         if (!rememberMovies) { runCatching { gridState.scrollToItem(0) }; runCatching { listState.scrollToItem(0) } }
     }
+    // With the groups as folders the rows stand over those ([VodFolders]).
+    val m3uOnly by vm.m3uOnly.collectAsStateWithLifecycle()
+    val onFolders = m3uOnly && railItems.count { it.key is LiveKey.Folder } > 1
     // The List view scrolls a LazyListState, the grids (Cinematic and Separate) a LazyGridState.
     val usesList = viewMode == SettingsRepository.VodViewMode.LIST
+    // Rows of the playlist's own titles stand over all of them, in the grid itself: its places are [lead] further on.
+    val picks by vm.picks.collectAsStateWithLifecycle()
+    val picksFit = cinematic && selectedKey == LiveKey.All && searchQuery.isBlank() && !onFolders
+    val pickRows = if (picksFit) picks.rows else emptyList()
+    val shelf = rememberFilmShelf(vm, pickRows)
+    val lead by androidx.compose.runtime.rememberUpdatedState(leadOf(pickRows))
     suspend fun scrollToIndex(i: Int) {
-        runCatching { if (usesList) effectiveListState.scrollToItem(i) else effectiveGridState.scrollToItem(i) }
+        runCatching { if (usesList) effectiveListState.scrollToItem(i) else effectiveGridState.scrollToItem(i + lead) }
     }
     val stepper = remember { VodStepper(scope) { effectiveListState } }
     val playlistMarks by vm.playlistMarks.collectAsStateWithLifecycle()
@@ -321,9 +339,9 @@ fun MoviesScreen(
     LaunchedEffect(effectiveGridState, effectiveListState, viewMode, movies) {
         val grid = !usesList
         snapshotFlow {
-            val info = if (grid) effectiveGridState.layoutInfo.visibleItemsInfo.map { it.index }
+            val info = if (grid) effectiveGridState.layoutInfo.visibleItemsInfo.map { it.index - lead }
             else effectiveListState.layoutInfo.visibleItemsInfo.map { it.index }
-            info.filter { it < movies.itemCount }
+            info.filter { it in 0 until movies.itemCount }
                 .mapNotNull { movies.peek(it) }
                 .filter { it.posterUrl.isNullOrBlank() }
         }.distinctUntilChanged().collect { vm.onPosterlessVisible(it) }
@@ -331,6 +349,13 @@ fun MoviesScreen(
     // Returning from the player: scroll to and focus the movie you just played (waits for the grid to load).
     LaunchedEffect(restoreFocus, movies.itemCount) {
         if (!restoreFocus || movies.itemCount == 0) return@LaunchedEffect
+        if (pickRows.isNotEmpty() && vm.pickPlace.last) {
+            effectiveGridState.scrollToItem(vm.pickPlace.rowIndex())
+            delay(60)
+            vm.pickPlace.land()
+            onRestored()
+            return@LaunchedEffect
+        }
         val sel = selectedMovie
         val idx = if (sel != null) movies.itemSnapshotList.indexOfFirst { it?.id == sel.id } else -1
         if (idx >= 0) {
@@ -376,6 +401,7 @@ fun MoviesScreen(
     //     category is now empty do we let focus leave (there's nothing here to land on).
     suspend fun backToContextTitle() {
         val targetId = contextMovieId
+        if (targetId != null && vm.pickPlace.land()) { contextMovieIndex = -1; return }
         if (targetId == null) { contextMovieIndex = -1; return }
         val idx = movies.itemSnapshotList.indexOfFirst { it?.id == targetId }
         if (idx >= 0) {
@@ -434,17 +460,24 @@ fun MoviesScreen(
         backToContextTitle()
     }
 
+    showPicksWhenFree(pickRows, effectiveGridState, vm.pickPlace) { !gridPaneFocused }
+
     // The title the cursor was on: after a long-press it carries contextFocus instead of selFocus
     // (gridFocusTarget prefers it), so both are tried before the first title (fix playbook 6).
     fun focusCurrentTitle(): Boolean =
-        runCatching { selFocus.requestFocus() }.getOrDefault(false) ||
+        vm.pickPlace.land() ||
+            runCatching { selFocus.requestFocus() }.getOrDefault(false) ||
             runCatching { contextFocus.requestFocus() }.getOrDefault(false) ||
             runCatching { firstItemFocus.requestFocus() }.getOrDefault(false)
     // From the categories to the titles: the remembered movie, else the first; the search field when empty.
     fun focusTitles() {
         val targetId = if (rememberMovies) perCategoryMovieIds[selectedKey] ?: selectedMovie?.id else selectedMovie?.id
         scope.launch {
-            if (movies.itemCount > 0) {
+            if (pickRows.isNotEmpty() && vm.pickPlace.last) {
+                effectiveGridState.scrollToItem(vm.pickPlace.rowIndex())
+                withFrameNanos { }
+                vm.pickPlace.land()
+            } else if (movies.itemCount > 0) {
                 val rows = movies.itemSnapshotList
                 val targetIdx = targetId?.let { id -> rows.indexOfFirst { it?.id == id }.takeIf { it >= 0 } } ?: 0
                 scrollToIndex(targetIdx)
@@ -552,6 +585,7 @@ fun MoviesScreen(
     )
     val openMenu: (MovieEntity, Int) -> Unit = { movie, index -> contextMovie = movie; contextMovieId = movie.id; contextMovieIndex = index }
     val onMovieFocus: (MovieEntity) -> Unit = { movie ->
+        vm.pickPlace.last = false
         vm.onMovieFocused(movie)
         if (rememberMovies) perCategoryMovieIds[selectedKey] = movie.id
     }
@@ -564,7 +598,7 @@ fun MoviesScreen(
         val idx = if (sel != null) movies.itemSnapshotList.indexOfFirst { it?.id == sel.id } else -1
         if (idx >= 0) idx
         else if (usesList) effectiveListState.firstVisibleItemIndex
-        else effectiveGridState.firstVisibleItemIndex
+        else (effectiveGridState.firstVisibleItemIndex - lead).coerceAtLeast(0)
     }
     // The toolbar and the titles: one focus group, entered on a title, never the search field.
     val paneModifier = Modifier
@@ -587,7 +621,8 @@ fun MoviesScreen(
                     val from = cursorRow()
                     scope.launch {
                         val item = movies.peekRow(idx)
-                        if (usesList) effectiveListState.pageTo(from, idx) else effectiveGridState.pageTo(from, idx)
+                        if (usesList) effectiveListState.pageTo(from, idx)
+                        else if (lead > 0) scrollToIndex(idx) else effectiveGridState.pageTo(from, idx)
                         withFrameNanos { }
                         if (item != null) {
                             // The remembered title is the focus target, so it must move with the jump.
@@ -603,7 +638,7 @@ fun MoviesScreen(
         )
         .focusProperties {
             onEnter = {
-                val landed = (targetMovieId.value != null && focusCurrentTitle()) ||
+                val landed = vm.pickPlace.land() || (targetMovieId.value != null && focusCurrentTitle()) ||
                     runCatching { firstItemFocus.requestFocus() }.getOrDefault(false)
                 // Landed on a title: stop the default entry, which would go on to the search field.
                 if (landed) cancelFocusChange()
@@ -633,6 +668,7 @@ fun MoviesScreen(
             true
         } else false
     }
+    val allTitle = stringResource(R.string.content_category_all_movies)
     val emptyText = if (searchQuery.isNotBlank()) stringResource(R.string.content_no_movies_found, searchQuery.trim()) else stringResource(R.string.content_no_movies_here)
     // Nothing at all to list: where films and series come from, said once under the empty line.
     val libraryHint = if (searchQuery.isBlank()) stringResource(R.string.content_vod_no_library_hint) else null
@@ -716,13 +752,21 @@ fun MoviesScreen(
                                 contentPadding = PaddingValues(fx(84), VodFit.RING.mpx, fx(64), ListFoot),
                                 modifier = Modifier.fillMaxWidth().weight(1f),
                             ) {
+                                pickRows(
+                                    shelf, PickFrame(posterW, posterH, fx(84), fx(64)), allTitle,
+                                    keys = PickKeys(
+                                        onOpen = { page = it }, onFocus = vm::onMovieFocused,
+                                        onMenu = { openMenu(it, -1) },
+                                        onLeft = { categoriesOpen = true; true },
+                                    ),
+                                )
                                 items(count = movies.itemCount, key = movies.rowKey { it.id }, contentType = movies.rowType("movie")) { index ->
                                     val movie = movies.rowAt(index) ?: return@items
                                     val prog = movieProgress[movie.id]
                                     val done = prog?.let { vm.isMovieCompleted(it) } == true
                                     StagePoster(
-                                        title = movie.name,
-                                        rating = movie.rating?.takeIf { it > 0 }?.let(::vodRating),
+                                        title = movie.shownName,
+                                        about = posterAbout(movie.shownYear, movie.rating),
                                         width = posterW, height = posterH,
                                         progress = prog?.takeIf { it.durationMs > 0 }?.let { it.positionMs.toFloat() / it.durationMs },
                                         watched = done,
@@ -841,8 +885,8 @@ fun MoviesScreen(
                                 val prog = movieProgress[movie.id]
                                 val done = prog?.let { vm.isMovieCompleted(it) } == true
                                 VodListRow(
-                                    title = movie.name,
-                                    line = vodLine(movie.year, movie.rating, movie.durationSecs),
+                                    title = movie.shownName,
+                                    line = vodLine(movie.shownYear, movie.rating, movie.durationSecs),
                                     posterUrl = posterOf(movie),
                                     placeholder = OwnTVIcon.MOVIES,
                                     progress = if (done || prog == null || prog.durationMs <= 0) null else prog.positionMs.toFloat() / prog.durationMs,
@@ -894,8 +938,8 @@ fun MoviesScreen(
                                 val prog = movieProgress[movie.id]
                                 val done = prog?.let { vm.isMovieCompleted(it) } == true
                                 StagePoster(
-                                    title = movie.name,
-                                    rating = movie.rating?.takeIf { it > 0 }?.let(::vodRating),
+                                    title = movie.shownName,
+                                    about = posterAbout(movie.shownYear, movie.rating),
                                     width = posterW, height = posterW * 1.5f,
                                     compact = true,
                                     progress = prog?.takeIf { it.durationMs > 0 }?.let { it.positionMs.toFloat() / it.durationMs },
@@ -982,11 +1026,11 @@ fun MoviesScreen(
     }
 
     page?.let { m ->
-        MoviePage(
+        moviePages(
             m, vm,
-            onPlay = { at ->
-                vm.play(m, at)
-                vm.playedFromPage = m.takeIf { !externalPlayerOn }
+            onPlay = { film, at ->
+                vm.play(film, at)
+                vm.playedFromPage = film.takeIf { !externalPlayerOn }
                 goFullscreen()
             },
             onExit = { page = null },
@@ -1008,7 +1052,12 @@ fun MoviesScreen(
         val canMove = selectedKey is LiveKey.Folder || selectedKey is LiveKey.Custom || selectedKey == LiveKey.Favorites
         val actions = buildList {
             add(MenuAction("play_trailer", stringResource(R.string.content_play_trailer), OwnTVIcon.PLAY_CIRCLE, group = VodGroupWatch) {
-                trailerKey?.let { contextMovie = null; trailerTitle = m.name; trailerVideoKey = it }
+                trailerKey?.let {
+                    contextMovie = null
+                    trailerTitle = m.name
+                    trailerStill = m.backdropUrl
+                    trailerVideoKey = it
+                }
             })
             // One-off external playback, independent of the global "External player" toggle.
             add(MenuAction("play_external", stringResource(R.string.content_play_external_short), OwnTVIcon.EXTERNAL, group = VodGroupWatch) {
@@ -1061,9 +1110,9 @@ fun MoviesScreen(
             })
         }
         VodOptionsMenu(
-            title = m.name,
+            title = m.shownName,
             subtitle = listOfNotNull(
-                m.year?.toString(),
+                m.shownYear?.toString(),
                 m.categoryId?.let { id -> categoryEntries.firstOrNull { it.item.key == LiveKey.Folder(id) }?.label },
             ).joinToString(", ").ifBlank { null },
             posterUrl = posterOf(m),
@@ -1167,7 +1216,7 @@ fun MoviesScreen(
         }
     }
     trailerVideoKey?.let { key ->
-        TrailerPlayerScreen(videoKey = key, title = trailerTitle, onExit = { trailerVideoKey = null })
+        TrailerPlayerScreen(key, trailerTitle, trailerStill, onExit = { trailerVideoKey = null })
     }
 
     // Move mode overlay.
@@ -1271,13 +1320,14 @@ internal fun movieTitleInfo(
     val providerPlot = movie.plot?.takeIf { it.isNotBlank() }
     val providerPoster = movie.posterUrl?.takeIf { it.isNotBlank() }
     val tmdbPoster = tv.own.owntv.core.metadata.MetadataImages.poster(meta?.posterPath)
+    val year = if (tmdbWins) meta?.year ?: movie.shownYear else movie.shownYear ?: meta?.year
     return VodTitleInfo(
-        title = movie.name,
+        title = nameOver(movie.name, year),
         logoUrl = tv.own.owntv.core.metadata.MetadataImages.logo(meta?.logoPath),
         backdropUrl = tv.own.owntv.core.metadata.MetadataImages.backdrop(meta?.backdropPath, size = "w1280")
             ?: movie.backdropUrl?.takeIf { it.isNotBlank() },
         posterUrl = if (tmdbWins) tmdbPoster ?: providerPoster else providerPoster ?: tmdbPoster,
-        year = if (tmdbWins) meta?.year ?: movie.year else movie.year ?: meta?.year,
+        year = year,
         genres = jsonList(meta?.genresJson),
         runtimeSecs = movie.durationSecs?.takeIf { it > 0 },
         rating = if (tmdbWins) meta?.rating?.takeIf { it > 0 } ?: movie.rating?.takeIf { it > 0 }

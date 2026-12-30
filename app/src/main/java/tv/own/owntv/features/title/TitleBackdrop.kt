@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
@@ -67,11 +68,18 @@ internal class Shade(val across: List<Pair<Float, Float>>, val down: List<Pair<F
  * The picture behind a title, going into the [page] at its edges. The veil is one small image made once and stretched:
  * no layer of its own, no blur, one quad a frame. The picture comes in once, and at once on a weak device.
  * Without a [page] the picture itself goes thin there: the shell's light ground is no plain colour, and a plain veil
- * ended on it with a line. That takes a layer, drawn once for a picture that stands still.
+ * ended on it with a line. That takes a layer, drawn once for a picture that stands still. While [clip] runs the
+ * picture gives way to it, under the same veil.
  */
 @Suppress("FunctionNaming")
 @Composable
-internal fun TitleBackdrop(url: String?, page: Color?, shade: Shade, modifier: Modifier = Modifier) {
+internal fun TitleBackdrop(
+    url: String?,
+    page: Color?,
+    shade: Shade,
+    modifier: Modifier = Modifier,
+    clip: FilmTrailer? = null,
+) {
     if (url.isNullOrBlank()) return
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val veil = remember(page, shade, rtl) { veil(page ?: Color.Black, shade, rtl) }
@@ -81,14 +89,21 @@ internal fun TitleBackdrop(url: String?, page: Color?, shade: Shade, modifier: M
         ImageRequest.Builder(context).data(url).crossfade(fade).build()
     }
     Box(
-        modifier.then(if (page == null) Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen } else Modifier).drawWithContent {
+        // A clip grown past its black bands stays within the picture.
+        modifier.then(if (clip != null) Modifier.clipToBounds() else Modifier).then(if (page == null) Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen } else Modifier).drawWithContent {
             drawContent()
             val whole = IntSize(ceil(size.width).toInt(), ceil(size.height).toInt())
             drawImage(veil, dstSize = whole, blendMode = if (page == null) BlendMode.DstOut else BlendMode.SrcOver)
         },
         contentAlignment = Alignment.Center,
     ) {
-        AsyncImage(request, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = FaceHigh)
+        var still: Modifier = Modifier.fillMaxSize()
+        if (clip != null) {
+            trailerPicture(clip)
+            val left = stillOver(clip)
+            still = still.graphicsLayer { alpha = left() }
+        }
+        AsyncImage(request, contentDescription = null, still, contentScale = ContentScale.Crop, alignment = FaceHigh)
     }
 }
 

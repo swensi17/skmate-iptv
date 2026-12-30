@@ -43,7 +43,10 @@ import tv.own.owntv.features.mobile.live.rememberFavouriteTap
 import tv.own.owntv.features.mobile.live.rememberMinute
 import tv.own.owntv.features.mobile.vod.MobilePoster
 import tv.own.owntv.features.mobile.vod.PosterCard
+import tv.own.owntv.features.mobile.vod.posterLine
 import tv.own.owntv.features.search.SearchViewModel
+import tv.own.owntv.features.title.shownName
+import tv.own.owntv.features.title.shownYear
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 
@@ -107,10 +110,10 @@ private fun Results(
                     onFavourite = { star(channel) },
                 )
             }
-            posters(R.string.common_nav_movies, results.movies, { it.id }, { PosterCard(it.name, it.posterUrl, it.year?.toString(), it.rating) }) {
+            posters(R.string.common_nav_movies, results.movies, { it.id }, { PosterCard(it.shownName, it.posterUrl, posterLine(it.shownYear, it.rating)) }) {
                 onOpen(MobileRoute.Movie(it))
             }
-            posters(R.string.common_nav_series, results.series, { it.id }, { PosterCard(it.name, it.posterUrl, it.year?.toString(), it.rating) }) {
+            posters(R.string.common_nav_series, results.series, { it.id }, { PosterCard(it.shownName, it.posterUrl, posterLine(it.shownYear, it.rating)) }) {
                 onOpen(MobileRoute.Series(it))
             }
             if (results.programmes.isNotEmpty()) item { MobileGroup(stringResource(R.string.search_on_tv)) }

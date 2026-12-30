@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picks_now">Most nézik</string>
+    <string name="picks_new">Újdonságok</string>
+    <string name="picks_best">Legjobbra értékelt</string>
+    <string name="picks_added">Nemrég hozzáadva</string>
+    <string name="picks_all">Minden kategória</string>
+    <string name="settings_film_trailer">Előzetes a film oldalán</string>
+    <string name="settings_film_picks">Válogatások a filmeknél és sorozatoknál</string>
+</resources>

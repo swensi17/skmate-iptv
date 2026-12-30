@@ -19,6 +19,7 @@ import tv.own.owntv.core.database.entity.EpgChannelName
 data class GuideCandidate(
     val epgChannelId: String,
     val displayName: String?,
+    /** On now or still to come. */
     val hasProgrammes: Boolean,
     /**
      * The matcher's normalized forms, read from storage where the sync wrote them (v41) and computed
@@ -70,7 +71,7 @@ class GuideCandidates(
     suspend fun all(limit: Int = MAX_CANDIDATES): List<GuideCandidate> = withContext(Dispatchers.IO) {
         val startedAt = SystemClock.elapsedRealtime()
         val named = epgDao.guideChannelNames(limit)
-        val withProgrammes = epgDao.guideProgrammeChannelIds(limit)
+        val withProgrammes = epgDao.guideProgrammeChannelIds(System.currentTimeMillis(), limit)
         val queriedAt = SystemClock.elapsedRealtime()
         val order = priority()
         val candidates = merge(named, withProgrammes) { order?.rankOf(it) ?: Int.MAX_VALUE }

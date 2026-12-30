@@ -19,11 +19,12 @@ import tv.own.owntv.ui.components.OwnTVIcon
  */
 internal enum class MobileTab(val section: MainSection, @param:StringRes val label: Int, val icon: OwnTVIcon) {
     CHANNELS(MainSection.LIVE_TV, R.string.search_channels, OwnTVIcon.LIVE_TV),
-    FAVOURITES(MainSection.LIVE_TV, R.string.content_category_favorites, OwnTVIcon.STAR),
+    FAVOURITES(MainSection.LIVE_TV, R.string.content_category_favorites, OwnTVIcon.FAVORITE),
     MOVIES(MainSection.MOVIES, R.string.common_nav_movies, OwnTVIcon.MOVIES),
     SERIES(MainSection.SERIES, R.string.common_nav_series, OwnTVIcon.SERIES),
     RECORDINGS(MainSection.RECORDINGS, R.string.recording_title, OwnTVIcon.REC),
     SEARCH(MainSection.SEARCH, R.string.common_nav_search, OwnTVIcon.SEARCH),
+    KINO(MainSection.KINO, R.string.kino_nav, OwnTVIcon.KINO),
     HISTORY(MainSection.LIVE_TV, R.string.content_category_history, OwnTVIcon.HISTORY),
     SETTINGS(MainSection.SETTINGS, R.string.common_nav_settings, OwnTVIcon.SETTINGS),
     ;
@@ -47,13 +48,17 @@ internal object BarRules {
     private val Usual = listOf(MobileTab.CHANNELS, MobileTab.FAVOURITES, MobileTab.RECORDINGS, MobileTab.SEARCH, MobileTab.SETTINGS)
     private val UsualWithFilms = listOf(MobileTab.CHANNELS, MobileTab.MOVIES, MobileTab.SERIES, MobileTab.FAVOURITES, MobileTab.SETTINGS)
 
+    /** The hall takes the place of what is a touch away without a button: the recordings, the favourites. */
+    private val UsualWithKino = listOf(MobileTab.CHANNELS, MobileTab.KINO, MobileTab.FAVOURITES, MobileTab.SEARCH, MobileTab.SETTINGS)
+    private val UsualWithAll = listOf(MobileTab.CHANNELS, MobileTab.MOVIES, MobileTab.SERIES, MobileTab.KINO, MobileTab.SETTINGS)
+
     /** With nothing to show yet the channels stay: their page is the one that offers to add a playlist. */
     fun possible(visible: Set<MainSection>): List<MobileTab> {
-        val none = visible.none { it == MainSection.LIVE_TV || it == MainSection.MOVIES || it == MainSection.SERIES }
+        val none = visible.none { it == MainSection.LIVE_TV || it == MainSection.KINO || it in MainSection.filmSections }
         return MobileTab.entries.filter {
             when (it.section) {
                 MainSection.LIVE_TV -> none || it.section in visible
-                MainSection.MOVIES, MainSection.SERIES -> it.section in visible
+                MainSection.MOVIES, MainSection.SERIES, MainSection.KINO -> it.section in visible
                 else -> true
             }
         }
@@ -62,11 +67,26 @@ internal object BarRules {
     /** The bar for what the profile shows: the viewer's [chosen] one, or the usual. Settings are always there. */
     fun shown(visible: Set<MainSection>, chosen: List<MobileTab>?): List<MobileTab> {
         val possible = possible(visible)
-        val wanted = chosen ?: if (possible.any { it in Films }) UsualWithFilms else Usual
-        val list = wanted.filter { it in possible }
+        val hasFilms = possible.any { it in Films }
+        val wanted = chosen ?: when {
+            MobileTab.KINO in possible -> if (hasFilms) UsualWithAll else UsualWithKino
+            else -> if (hasFilms) UsualWithFilms else Usual
+        }
+        val list = withHall(wanted, possible).filter { it in possible }
         val full = if (MobileTab.SETTINGS in list) list else list + MobileTab.SETTINGS
         return if (full.size > 1) full else listOf(possible.first()) + full
     }
+
+    /** Films or Series the bar no longer has: the hall that has them stands in the place of the first. */
+    private fun withHall(wanted: List<MobileTab>, possible: List<MobileTab>): List<MobileTab> {
+        if (MobileTab.KINO in wanted || MobileTab.KINO !in possible || possible.any { it in Films }) return wanted
+        val at = wanted.indexOfFirst { it in Films }
+        return if (at < 0) wanted else wanted.toMutableList().apply { set(at, MobileTab.KINO) }
+    }
+
+    /** The hall alone wears the films' own mark; [beside] Films or Series, that of a hall. */
+    fun icon(tab: MobileTab, beside: List<MobileTab>): OwnTVIcon =
+        if (tab == MobileTab.KINO && beside.none { it in Films }) MobileTab.MOVIES.icon else tab.icon
 
     fun canTurn(shown: List<MobileTab>, tab: MobileTab): Boolean =
         if (tab in shown) tab != MobileTab.SETTINGS && shown.size > LEAST else shown.size < MOST

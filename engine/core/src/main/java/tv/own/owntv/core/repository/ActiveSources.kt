@@ -22,10 +22,16 @@ import tv.own.owntv.core.settings.SettingsRepository
  *
  * Per-section accessors ([liveSourceIds] / [movieSourceIds] / [seriesSourceIds]) further hide sources
  * whose enabledScope marks that section Off — cache stays on disk, rows just don't surface.
+ *
+ * The [libraries] among them have no channels, and are here whichever playlist is chosen.
  */
-data class ActiveProfileSources(val profileId: Long, val sources: List<SourceEntity>) {
+data class ActiveProfileSources(
+    val profileId: Long,
+    val sources: List<SourceEntity>,
+    val libraries: Set<Long> = emptySet(),
+) {
     val sourceIds: List<Long> get() = sources.map { it.id }
-    val liveSourceIds: List<Long> get() = sources.filter { it.syncLive }.map { it.id }
+    val liveSourceIds: List<Long> get() = sources.filter { it.syncLive && it.id !in libraries }.map { it.id }
     val movieSourceIds: List<Long> get() = sources.filter { it.syncMovies }.map { it.id }
     val seriesSourceIds: List<Long> get() = sources.filter { it.syncSeries }.map { it.id }
 
@@ -50,20 +56,34 @@ fun activeProfileSources(
             if (pid < 0) {
                 flowOf(ActiveProfileSources(pid, emptyList()))
             } else {
-                combine(sourceDao.observeForProfile(pid), settings.defaultSourceId, settings.hiddenSourceIds) { all, defaultId, hidden ->
+                combine(
+                    sourceDao.observeForProfile(pid),
+                    settings.defaultSourceId,
+                    settings.hiddenSourceIds,
+                    settings.librarySourceIds,
+                ) { all, defaultId, hidden, libraries ->
                     // A playlist switched off is not shown at all, whichever is chosen to show.
-                    val srcs = all.filter { it.id !in hidden }
-                    val filtered = if (defaultId > 0 && srcs.any { it.id == defaultId }) {
-                        srcs.filter { it.id == defaultId }
-                    } else {
-                        srcs
-                    }
+                    val filtered = shownOf(all.filter { it.id !in hidden }, defaultId, libraries)
                     filtered.forEach(::seedSessionLimit)
-                    ActiveProfileSources(pid, filtered)
+                    ActiveProfileSources(pid, filtered, libraries)
                 }
             }
         }
         .distinctUntilChanged()
+
+/** The chosen playlist, or all of them, and every library beside. */
+internal fun shownOf(on: List<SourceEntity>, chosen: Long, libraries: Set<Long>): List<SourceEntity> =
+    if (chosen > 0 && chosen !in libraries && on.any { it.id == chosen }) {
+        on.filter { it.id == chosen || it.id in libraries }
+    } else {
+        on
+    }
+
+/** [switchedOnSources] without the libraries: the playlists one can be chosen from. */
+fun switchedOnPlaylists(settings: SettingsRepository, sourceDao: SourceDao, profileId: Long): Flow<List<SourceEntity>> =
+    combine(switchedOnSources(settings, sourceDao, profileId), settings.librarySourceIds) { on, libraries ->
+        on.filter { it.id !in libraries }
+    }.distinctUntilChanged()
 
 /**
  * The profile's playlists that are switched on, whichever of them is chosen to show: what the history, "continue"
@@ -113,14 +133,10 @@ suspend fun activeSourceIds(
 ): List<Long> {
     val hidden = settings.hiddenSourceIds.first()
     val all = sourceDao.observeForProfile(profileId).first().filter { it.id !in hidden }
-    val defaultId = settings.defaultSourceId.first()
-    val filtered = if (defaultId > 0 && all.any { it.id == defaultId }) {
-        all.filter { it.id == defaultId }
-    } else {
-        all
-    }
+    val libraries = settings.librarySourceIds.first()
+    val filtered = shownOf(all, settings.defaultSourceId.first(), libraries)
     val scoped = when (section) {
-        MediaType.LIVE -> filtered.filter { it.syncLive }
+        MediaType.LIVE -> filtered.filter { it.syncLive && it.id !in libraries }
         MediaType.MOVIE -> filtered.filter { it.syncMovies }
         MediaType.SERIES, MediaType.EPISODE -> filtered.filter { it.syncSeries }
         null -> filtered

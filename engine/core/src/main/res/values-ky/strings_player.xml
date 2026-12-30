@@ -315,8 +315,6 @@
     <string name="multiview_sound_only_note">Үн гана, баары бир провайдердин бир агымын ээлейт</string>
     <string name="player_trailer_skip">10 сек түрүү</string>
     <string name="player_trailer_blocked_title">Бул трейлерди SkMate IPTV’де ойнотууга болбойт</string>
-    <string name="player_trailer_blocked_body">Ээси YouTube’да гана ойнотууга уруксат берет.</string>
-    <string name="player_trailer_open_youtube">YouTube’да ачуу</string>
     <string name="player_error_title_signal">Канал жооп бербей жатат</string>
     <string name="player_error_title_internet">Интернет жок</string>
     <string name="player_error_title_device">Видео көрсөтүлбөй жатат</string>

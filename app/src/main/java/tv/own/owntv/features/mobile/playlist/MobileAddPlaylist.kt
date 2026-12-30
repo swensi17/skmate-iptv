@@ -65,7 +65,13 @@ import tv.own.owntv.ui.theme.StageColors
  * playlist added, [onBackground] while it is still loading; [onBack] without one.
  */
 @Composable
-internal fun MobileAddPlaylist(import: PlaylistImport, onDone: () -> Unit, onBackground: () -> Unit, onBack: () -> Unit) {
+internal fun MobileAddPlaylist(
+    import: PlaylistImport,
+    onDone: () -> Unit,
+    onBackground: () -> Unit,
+    onBack: () -> Unit,
+    title: String = stringResource(R.string.setup_add_playlist),
+) {
     var draft by remember { mutableStateOf<PlaylistDraft?>(null) }
     val view = import.view()
     val names = defaultNames()
@@ -82,7 +88,7 @@ internal fun MobileAddPlaylist(import: PlaylistImport, onDone: () -> Unit, onBac
     val form = draft
     // A swipe must not stop a playlist that is loading, and between the steps the page itself stays.
     val idle = view == ImportView.Idle
-    MobileFullPage(stringResource(R.string.setup_add_playlist), back, swipes = idle, slides = idle && form == null, widest = if (form == null) Dp.Unspecified else FormWidth) {
+    MobileFullPage(title, back, swipes = idle, slides = idle && form == null, widest = if (form == null) Dp.Unspecified else FormWidth) {
         when (view) {
             is ImportView.Running -> ImportRunning(view, onBackground, back)
             is ImportView.Done -> ImportDone(view, onDone)

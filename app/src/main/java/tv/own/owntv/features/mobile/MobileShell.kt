@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -48,6 +49,8 @@ import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.live.LiveViewModel
+import tv.own.owntv.features.mobile.kino.MobileKino
+import tv.own.owntv.features.mobile.kino.MobileKinoPage
 import tv.own.owntv.features.mobile.kit.LocalPagePlace
 import tv.own.owntv.features.mobile.kit.LocalSwipeEdges
 import tv.own.owntv.features.mobile.kit.MobileFullPage
@@ -90,9 +93,12 @@ import tv.own.owntv.features.mobile.vod.MobileMoviePage
 import tv.own.owntv.features.mobile.vod.MobileMovies
 import tv.own.owntv.features.mobile.vod.MobileSeries
 import tv.own.owntv.features.mobile.vod.MobileSeriesPage
+import tv.own.owntv.features.mobile.vod.phoneDoor
 import tv.own.owntv.features.settings.SettingsViewModel
+import tv.own.owntv.features.settings.libraryNews
 import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.features.shell.ShellViewModel
+import tv.own.owntv.features.title.LocalTitleDoor
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.TvNotices
 
@@ -134,9 +140,11 @@ internal fun MobileShell(
     DeepLinks(playback, nav, link, profile, select, onLinkConsumed)
     MobileSessionEffects(playback)
     PendingGuideEffect(settings)
+    libraryNews(settings)
     CloseOnLeave(playback)
     ShellBack(nav, tabs, tab, open, onExit)
     val hasChannels by live.hasLiveSources.collectAsStateWithLifecycle()
+    CompositionLocalProvider(LocalTitleDoor provides phoneDoor(playback, nav)) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val dock = if (DockPrefs.on && hasChannels) dockFor(maxWidth.value, maxHeight.value) else Dock.NONE
         val inSight = tab.section == MainSection.LIVE_TV && nav.top == null
@@ -167,6 +175,7 @@ internal fun MobileShell(
         MobileNotices(Modifier.align(Alignment.TopCenter))
         MobileFailures(Modifier.align(Alignment.Center).windowInsetsPadding(WindowInsets.safeDrawing))
         StartupUpdate(shell, quiet = stand != Stand.OPEN && nav.top == null)
+    }
     }
 }
 
@@ -285,7 +294,7 @@ private fun SectionPages(tabs: List<MobileTab>, tab: MobileTab, onSelect: (Mobil
 
 /** The section's name, and the search at its end: over a list it is always there, whatever stands on the bar below. */
 @Composable
-private fun SectionBar(tabs: List<MobileTab>, tab: MobileTab, nav: MobileNav) = MobileTopBar(stringResource(tab.label)) {
+private fun SectionBar(tabs: List<MobileTab>, tab: MobileTab, nav: MobileNav) = MobileTopBar(stringResource(if (tab == MobileTab.KINO) R.string.kino_title else tab.label)) {
     if (tab.section == MainSection.LIVE_TV && MobileTab.RECORDINGS !in tabs) {
         MobileIconButton(OwnTVIcon.REC, stringResource(R.string.recording_title), { nav.open(MobileRoute.Recordings) })
     }
@@ -322,6 +331,7 @@ private fun Section(
                         when (tab.section) {
                             MainSection.MOVIES -> MobileMovies(playback, columns, { nav.open(MobileRoute.Groups(MediaType.MOVIE)) }) { nav.open(MobileRoute.Movie(it)) }
                             MainSection.SERIES -> MobileSeries(playback, columns, { nav.open(MobileRoute.Groups(MediaType.SERIES)) }) { nav.open(MobileRoute.Series(it)) }
+                            MainSection.KINO -> MobileKino(playback, nav)
                             MainSection.SETTINGS -> MobileSettings(settings, playback.models.live, nav, onSwitchProfile)
                             MainSection.RECORDINGS -> TabPage { MobileRecordings(playback, nav::back) }
                             MainSection.SEARCH -> TabPage { MobileSearch(playback, nav) }
@@ -344,15 +354,24 @@ private fun TabPage(content: @Composable () -> Unit) =
 private fun Page(route: MobileRoute, playback: MobilePlayback, nav: MobileNav, visible: Set<MainSection>) {
     val settings: SettingsViewModel = koinViewModel()
     when (route) {
-        is MobileRoute.Movie -> MobileMoviePage(route.movie, playback, nav::back)
-        is MobileRoute.Series -> MobileSeriesPage(route.show, playback, nav::back)
+        is MobileRoute.Movie -> MobileMoviePage(route.movie, playback, nav::back, route.place)
+        is MobileRoute.Series -> MobileSeriesPage(route.show, playback, nav::back, route.place)
+        is MobileRoute.KinoFilm -> MobileKinoPage(route.film, playback, nav::back, route.place)
         MobileRoute.Playlists -> MobilePlaylists(settings, nav)
         is MobileRoute.EditPlaylist -> MobileEditPlaylist(route.source, settings, nav::back)
-        MobileRoute.AddPlaylist -> {
+        MobileRoute.AddPlaylist, MobileRoute.AddLibrary -> {
+            val isLibrary = route == MobileRoute.AddLibrary
+            DisposableEffect(isLibrary) {
+                settings.addsLibrary = isLibrary
+                onDispose { settings.addsLibrary = false }
+            }
             val import = remember(settings) { SettingsImport(settings) }
             val done = { settings.resetImport(); nav.back() }
             // The import runs in the view model: leaving the page does not stop it.
-            MobileAddPlaylist(import, onDone = done, onBackground = nav::back, onBack = nav::back)
+            MobileAddPlaylist(
+                import, onDone = done, onBackground = nav::back, onBack = nav::back,
+                title = stringResource(if (isLibrary) R.string.kino_add else R.string.setup_add_playlist),
+            )
         }
         is MobileRoute.Groups -> MobileGroups(route.playlist, route.name, route.section, nav::back)
         MobileRoute.Gestures -> MobileGestures(nav::back)

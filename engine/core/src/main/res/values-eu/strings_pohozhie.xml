@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_parts">Beste atalak</string>
+    <string name="title_like">Antzekoak</string>
+    <string name="title_actor_none">%1$s: ez dago beste izenbururik zure liburutegian</string>
+</resources>

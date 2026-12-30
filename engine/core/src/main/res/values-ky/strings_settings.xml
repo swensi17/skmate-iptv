@@ -2050,7 +2050,7 @@
     <string name="settings_part_live_list">Тизмедеги каналдар</string>
     <string name="settings_part_guide_look">Программанын көрүнүшү</string>
     <string name="settings_player_panel_dwell">Тизмеде каналды автоматтык которуу</string>
-    <string name="settings_player_panel_dwell_description">Плеердин үстүндөгү тизмеде канал 3-2-1 саноодон кийин, “Каналдарыңыз” экранында оң жактагы терезеде дароо күйөт. Өчүк: барактаганда эч нерсе которулбайт, “Каналдарыңыз” экранында биринчи OK каналды оң терезеде күйгүзөт, экинчиси толук экранга ачат.</string>
+    <string name="settings_player_panel_dwell_description">Курсордун астындагы канал өзү күйөт: плеердин үстүндө 3-2-1 саноодон кийин, башкы экранда дароо. Өчүк: OK менен гана</string>
     <string name="settings_festive">Жаңы жылдык жасалга</string>
     <string name="settings_festive_description">25-ноябрдан 14-январга чейин каналдар экранында кар бүртүктөрү</string>
     <string name="settings_adult_change_pin">18+ PIN алмаштыруу</string>
@@ -2096,7 +2096,7 @@
     <string name="report_save_failed">Сакталган жок</string>
     <string name="report_what_short">Шилтемесиз, сырсөзсүз жана аталышсыз</string>
     <string name="settings_cyclic_scroll">Тегерете барактоо</string>
-    <string name="settings_cyclic_scroll_desc">▼ акыркы каналдан биринчисине өтөт. ▲ биринчисинен тизменин үстүндөгү баскычтарга, дагы бир ▲ акыркысына өтөт</string>
+    <string name="settings_cyclic_scroll_desc">▼ акыркы каналдан биринчисине, ▲ биринчисинен акыркысына өтөт. Тизменин үстүндөгү баскычтар үчүн ▲ басып туруңуз</string>
     <string name="settings_video_output">OpenGL аркылуу видео чыгаруу</string>
     <string name="settings_video_output_description">Өчүк: сүрөт VLC for Android сыяктуу экранга түз чыгат. Бул приставкада каналдар слайд-шоудай үзүлсө, күйгүзүңүз; сүрөт жашыл болуп калса, кайра өчүрүңүз.</string>
     <string name="settings_video_output_restart_message">Видео чыгаруу SkMate IPTV кайра ачылганда алмашат.</string>

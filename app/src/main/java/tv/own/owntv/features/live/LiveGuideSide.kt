@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -664,7 +665,11 @@ private fun sideLine(
                     else -> false
                 }
             }
-            .clickable(interactionSource = interaction, indication = null) { onPick(line) }
+            .combinedClickable(
+                interactionSource = interaction, indication = null,
+                // A mouse held on the line; the remote's held OK is taken above.
+                onLongClick = { if (poster != null) onShowPoster(poster) else onMenu?.invoke() },
+            ) { onPick(line) }
             .padding(horizontal = 16.mpx)
             .then(if (tv.own.owntv.ui.theme.MotionPrefs.smooth) Modifier.animateContentSize() else Modifier),
     ) {
@@ -699,7 +704,10 @@ private fun sideLine(
                     modifier = Modifier.padding(bottom = 14.mpx),
                 ) { tv.own.owntv.ui.components.programmePoster(posterUrl, POSTER_W.mpx) }
             } else if (about != null) {
-                Text(about, style = stageText(ABOUT_TEXT, 500), color = soft, modifier = Modifier.padding(bottom = 14.mpx))
+                tv.own.owntv.ui.components.wholeText(
+                    about, stageText(ABOUT_TEXT, 500), soft, lines = 0..ABOUT_LINES,
+                    modifier = Modifier.padding(bottom = 14.mpx),
+                )
             }
         }
     }
@@ -776,6 +784,7 @@ private const val LINE_TEXT = 22
 private const val TIME_W = 96
 private const val LIVE_TEXT = 14
 private const val ABOUT_TEXT = 18
+private const val ABOUT_LINES = 8
 private const val POSTER_W = 84
 private const val POSTER_SETTLE_MS = 400L
 private const val DAYS_W = 150

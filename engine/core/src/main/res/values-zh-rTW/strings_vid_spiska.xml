@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_look_title">頻道清單樣式</string>
+    <string name="live_look_rows">螢幕上的頻道數</string>
+    <string name="live_look_rows_auto">自動</string>
+    <string name="live_look_window">預覽視窗</string>
+    <string name="live_look_window_normal">正常</string>
+    <string name="live_look_window_large">大</string>
+    <string name="live_look_window_huge">特大</string>
+</resources>

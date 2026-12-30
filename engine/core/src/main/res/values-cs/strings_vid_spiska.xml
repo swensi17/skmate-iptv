@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_look_title">Vzhled seznamu kanálů</string>
+    <string name="live_look_rows">Kanálů na obrazovce</string>
+    <string name="live_look_rows_auto">Auto</string>
+    <string name="live_look_window">Okno náhledu</string>
+    <string name="live_look_window_normal">Normální</string>
+    <string name="live_look_window_large">Velké</string>
+    <string name="live_look_window_huge">Velmi velké</string>
+</resources>

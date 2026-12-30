@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_look_title">Weergave van de zenderlijst</string>
+    <string name="live_look_rows">Zenders op het scherm</string>
+    <string name="live_look_rows_auto">Auto</string>
+    <string name="live_look_window">Voorbeeldvenster</string>
+    <string name="live_look_window_normal">Normaal</string>
+    <string name="live_look_window_large">Groot</string>
+    <string name="live_look_window_huge">Extra groot</string>
+</resources>

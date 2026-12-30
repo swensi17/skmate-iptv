@@ -251,6 +251,29 @@ class SettingsViewModel(
         viewModelScope.launch { settings.setSourceHidden(id, hidden) }
     }
 
+    /** Playlists that are libraries: they stand apart from those with channels. */
+    val librarySourceIds: StateFlow<Set<Long>> = settings.librarySourceIds
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
+    /** The hall's own sources this profile switched off. */
+    val kinoOff: StateFlow<Set<String>> = settings.activeProfileId
+        .flatMapLatest { settings.kinoOff(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
+    fun setKinoOff(place: String, isOff: Boolean) {
+        viewModelScope.launch { settings.setKinoOff(settings.activeProfileId.first(), place, isOff) }
+    }
+
+    /** The next playlist added is a library: the viewer said so. */
+    var addsLibrary = false
+
+    private val _newLibrary = MutableStateFlow<String?>(null)
+
+    /** The name of a playlist that has just become a library, until it is told. */
+    val newLibrary: StateFlow<String?> = _newLibrary.asStateFlow()
+
+    fun libraryTold() { _newLibrary.value = null }
+
     fun setDefaultSource(id: Long) {
         viewModelScope.launch { settings.setDefaultSource(id) }
     }
@@ -410,6 +433,22 @@ class SettingsViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
     fun setPlayerAbout(enabled: Boolean) { viewModelScope.launch { settings.setPlayerAbout(enabled) } }
+
+    /** Rows of the playlist's own films over the groups of Films and Series. */
+    val filmPicks: StateFlow<Boolean> = settings.filmPicks
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
+    fun setFilmPicks(on: Boolean) {
+        viewModelScope.launch { settings.setFilmPicks(on) }
+    }
+
+    /** The trailer behind a film's page; null: the viewer has not said, a phone shows it and a TV does not. */
+    val filmTrailer: StateFlow<Boolean?> = settings.filmTrailer
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun setFilmTrailer(on: Boolean) {
+        viewModelScope.launch { settings.setFilmTrailer(on) }
+    }
 
     val playerStreamFacts: StateFlow<Boolean> = settings.playerStreamFacts
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
@@ -1036,6 +1075,11 @@ class SettingsViewModel(
     val navMenuHidden: StateFlow<Set<tv.own.owntv.core.nav.MainSection>> = settings.navMenuHidden
         .map { raw -> raw.mapNotNull { name -> runCatching { tv.own.owntv.core.nav.MainSection.valueOf(name) }.getOrNull() }.toSet() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+    val filmsApart: StateFlow<Boolean> = settings.filmsApart
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+    fun setFilmsApart(isApart: Boolean) {
+        viewModelScope.launch { settings.setFilmsApart(isApart) }
+    }
     fun setNavSectionHidden(section: tv.own.owntv.core.nav.MainSection, hidden: Boolean) {
         viewModelScope.launch {
             val current = navMenuHidden.first()
@@ -1553,9 +1597,11 @@ class SettingsViewModel(
             val pid = profileDao.resolveExistingProfileId(settings.activeProfileId.first()) ?: return@launch
             Log.d(TAG, "runImport profile=$pid")
             importer.useProfile(pid)
+            importer.asLibrary = addsLibrary
             block()
             val done = importer.state.value as? SourceImporter.ImportState.Success ?: return@launch
             tv.own.owntv.features.setup.AddSourceDraft.clear()
+            if (done.isLibrary) _newLibrary.value = done.source?.name
             Log.d(TAG, "runImport sync success sourceId=${done.source?.id} profile=$pid")
             // The playlist's guide is already downloading in the background (ImportFinalizer queued it), and the
             // channels say so while it comes in: nothing to ask, the screen just closes.

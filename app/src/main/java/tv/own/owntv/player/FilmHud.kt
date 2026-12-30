@@ -53,6 +53,7 @@ import tv.own.owntv.core.uispec.UiSpecStore
 import tv.own.owntv.features.shell.components.Timeline
 import tv.own.owntv.features.shell.components.timedLine
 import tv.own.owntv.features.shell.components.transportKey
+import tv.own.owntv.features.title.nameWithoutYear
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.ui.theme.MotionPrefs
@@ -120,11 +121,12 @@ internal fun filmHud(
 @Composable
 private fun filmText(player: PlaybackEngine, place: FilmPlace, facts: StreamFacts?) {
     val meta by player.currentMeta.collectAsStateWithLifecycle()
-    val title = meta.shownTitle().orEmpty()
+    val year = meta.year?.takeIf { it.isNotBlank() }
+    val title = meta.shownTitle().orEmpty().let { if (year == null) it else nameWithoutYear(it) }
     val watching = place.watchingMs()
     val time = rememberSystemTimeFormatter()
     val under = listOfNotNull(
-        meta.year?.takeIf { it.isNotBlank() },
+        year,
         meta.localizedSubtitle()?.takeIf { it.isNotBlank() },
         meta.shownSeason(),
         (place.duration / MINUTE_MS).toInt().takeIf { it > 0 }

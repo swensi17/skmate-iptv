@@ -99,6 +99,8 @@ import tv.own.owntv.features.shell.components.VodTitleInfo
 import tv.own.owntv.features.shell.components.vodRating
 import tv.own.owntv.features.shell.components.vodRuntime
 import tv.own.owntv.features.shell.overMiniPlayer
+import tv.own.owntv.features.title.shownName
+import tv.own.owntv.features.title.shownYear
 import tv.own.owntv.ui.components.BlurredPoster
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.format.localizedInteger
@@ -499,16 +501,20 @@ fun SearchScreen(
                             )
                         }
                         is Entry.Movie -> SearchRow(
-                            title = e.movie.name,
-                            line = vodRowLine(e.movie.year, e.movie.rating, e.movie.categoryId?.let { categoryNames[it] }),
+                            title = e.movie.shownName,
+                            line = vodRowLine(
+                                e.movie.shownYear, e.movie.rating, e.movie.categoryId?.let { categoryNames[it] },
+                            ),
                             tags = emptyList(), mark = marks[e.movie.sourceId],
                             onClick = { goTo(e) },
                             leading = { SmallPoster(e.movie.posterUrl, OwnTVIcon.MOVIES) },
                             modifier = rowModifier,
                         )
                         is Entry.Series -> SearchRow(
-                            title = e.series.name,
-                            line = vodRowLine(e.series.year, e.series.rating, e.series.categoryId?.let { categoryNames[it] }),
+                            title = e.series.shownName,
+                            line = vodRowLine(
+                                e.series.shownYear, e.series.rating, e.series.categoryId?.let { categoryNames[it] },
+                            ),
                             tags = emptyList(), mark = marks[e.series.sourceId],
                             onClick = { goTo(e) },
                             leading = { SmallPoster(e.series.posterUrl, OwnTVIcon.SERIES) },

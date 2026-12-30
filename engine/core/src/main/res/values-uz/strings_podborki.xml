@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picks_now">Hozir koʻrilmoqda</string>
+    <string name="picks_new">Yangilar</string>
+    <string name="picks_best">Yuqori reyting</string>
+    <string name="picks_added">Yaqinda qoʻshilgan</string>
+    <string name="picks_all">Barcha toifalar</string>
+    <string name="settings_film_trailer">Film sahifasida treyler</string>
+    <string name="settings_film_picks">Film va seriallarda toʻplamlar</string>
+</resources>

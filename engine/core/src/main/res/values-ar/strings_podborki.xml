@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picks_now">يُشاهد الآن</string>
+    <string name="picks_new">جديد</string>
+    <string name="picks_best">الأعلى تقييمًا</string>
+    <string name="picks_added">أضيفت مؤخرًا</string>
+    <string name="picks_all">كل الفئات</string>
+    <string name="settings_film_trailer">المقطع الدعائي في صفحة الفيلم</string>
+    <string name="settings_film_picks">مجموعات في الأفلام والمسلسلات</string>
+</resources>

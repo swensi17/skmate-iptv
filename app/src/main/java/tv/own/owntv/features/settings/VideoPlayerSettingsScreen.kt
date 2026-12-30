@@ -940,7 +940,9 @@ internal fun VideoPlayerGroupRows(
             // The warning popup has no row of its own — it always returns to the Live latency row.
             // Re-assert this here because the picker→popup transition lets focus dip back into the
             // list, firing onEnter and clearing dialogReturn before the popup grabs focus.
-            dialogReturn = dialogRowFocus.getValue(Dialog.LIVE_LATENCY)
+            // Asked for one playlist, it returns to the row of the playlists.
+            val from = if (latencySource != null) Dialog.LIVE_LATENCY_SOURCES else Dialog.LIVE_LATENCY
+            dialogReturn = dialogRowFocus.getValue(from)
         } else if (dialogReturn != null) {
             // Only after a popup really closed: on the page's first composition savedScroll is 0, and
             // holding it there for the settle frames bounced a page coming back scrolled to the top.

@@ -35,6 +35,7 @@ import tv.own.owntv.features.mobile.player.DockPrefs
 import tv.own.owntv.features.mobile.player.dockFor
 import tv.own.owntv.features.settings.LanguageSettingsViewModel
 import tv.own.owntv.features.settings.SettingsViewModel
+import tv.own.owntv.features.title.rememberTrailerAble
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StageColors
@@ -62,10 +63,21 @@ internal fun AppearanceSettings(vm: SettingsViewModel, nav: MobileNav) {
         if (dockFor(window.screenWidthDp.toFloat(), window.screenHeightDp.toFloat()) != Dock.NONE) {
             SwitchRow(OwnTVIcon.LIVE_TV, stringResource(R.string.mobile_dock), DockPrefs.on, stringResource(R.string.mobile_dock_line), DockPrefs::set)
         }
+        FilmRows(vm)
         val context = LocalContext.current
         PickRow(OwnTVIcon.PHONE, stringResource(R.string.settings_device_mode), Device.mode, DeviceMode.entries, { stringResource(it.label()) }) {
             Device.choose(context, it)
         }
+    }
+}
+
+/** What Films and Series show besides the playlist itself. */
+@Composable
+private fun FilmRows(vm: SettingsViewModel) {
+    val trailer by vm.filmTrailer.collectAsStateWithLifecycle()
+    SwitchRow(OwnTVIcon.LIST_GRID, stringResource(R.string.settings_film_picks), vm.filmPicks, onChange = vm::setFilmPicks)
+    if (rememberTrailerAble()) {
+        SwitchRow(OwnTVIcon.MOVIES, stringResource(R.string.settings_film_trailer), trailer != false, onChange = vm::setFilmTrailer)
     }
 }
 

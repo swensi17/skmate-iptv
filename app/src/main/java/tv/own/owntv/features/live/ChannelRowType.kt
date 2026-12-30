@@ -28,10 +28,15 @@ internal fun channelRowType(programmeFirst: Boolean, withProgramme: Boolean): Ch
         ChannelRowType(ROW_LARGE_TEXT, ROW_BOLD, ROW_SMALL_TEXT, ROW_PLAIN)
     }
 
-/** The row's height for the chosen number of channels in [room]; null keeps the usual row. */
+/**
+ * The row's height for the chosen number of channels in [room]; null keeps the usual row. [overPlayer]: that list
+ * has no tiles, and the number chosen for them is its rows.
+ */
 @Composable
-internal fun chosenRowHeight(room: Dp, gap: Dp): Dp? {
-    val rows = chosenRows(ChannelViewPrefs.mode, ChannelViewPrefs.rows)
+internal fun chosenRowHeight(room: Dp, gap: Dp, overPlayer: Boolean = false): Dp? {
+    val saved = ChannelViewPrefs.mode
+    val mode = if (overPlayer && saved == ChannelViewPrefs.TILES) ChannelViewPrefs.LIST else saved
+    val rows = chosenRows(mode, ChannelViewPrefs.rows)
     if (rows == 0) return null
     val height = with(LocalDensity.current) { rowHeightFor(rows, room.toPx().toInt(), gap.roundToPx()).toDp() }
     return height.coerceAtLeast(MIN_ROW_HEIGHT.mpx)

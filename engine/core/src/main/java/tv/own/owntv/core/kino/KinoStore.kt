@@ -1,0 +1,78 @@
+package tv.own.owntv.core.kino
+
+import android.content.Context
+import android.util.Log
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import org.json.JSONException
+import tv.own.owntv.core.network.HttpClient
+import java.io.File
+import java.io.IOException
+
+/**
+ * The catalogue of the film hall and the list of well-known films, from SkMate's server. Both are kept in files:
+ * without the network the kept ones serve, of whatever age. The author changes the catalogue at any time ([news]); the
+ * well-known films are asked for once a day.
+ */
+class KinoStore(context: Context, private val http: HttpClient) {
+    private class Known(val at: Long, val titles: KnownTitles)
+
+    private val knownFile = File(context.filesDir, "kino_$KNOWN")
+    private val keep = KinoKeep(File(context.filesDir, "kino_hall")) { http.getText(SERVER + it) }
+    private val knownLock = Mutex()
+    private var known: Known? = null
+
+    /** Null when it never came and does not come now. */
+    suspend fun hall(): KinoHall? = asked("hall") { keep.hall() }
+
+    /** The catalogue when it is another one now; null: nothing new, or no network. */
+    suspend fun news(): KinoHall? = asked("news") { keep.news() }
+
+    /** Without it a viewer's films keep the names and pictures of their own playlist. */
+    suspend fun known(): KnownTitles = knownLock.withLock {
+        val now = System.currentTimeMillis()
+        val old = known ?: withContext(Dispatchers.IO) { keptKnown() }
+        val fresh = old?.takeIf { now - it.at in 0 until DAY_MS } ?: asked(KNOWN) { loadKnown(now) } ?: old
+        known = fresh
+        fresh?.titles ?: KnownTitles.None
+    }
+
+    private fun keptKnown(): Known? = runCatching {
+        if (knownFile.exists()) Known(knownFile.lastModified(), KinoReader.knownOf(knownFile.readText())) else null
+    }.getOrNull()
+
+    private suspend fun loadKnown(now: Long): Known {
+        val text = http.getText(SERVER + KNOWN)
+        val made = Known(now, KinoReader.knownOf(text))
+        runCatching {
+            val part = File(knownFile.path + ".part")
+            part.writeText(text)
+            part.renameTo(knownFile)
+        }
+        return made
+    }
+
+    private suspend fun <T> asked(what: String, read: suspend () -> T): T? = withContext(Dispatchers.IO) {
+        try {
+            read()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: IOException) {
+            Log.w(TAG, "$what: ${e.message}")
+            null
+        } catch (e: JSONException) {
+            Log.w(TAG, "$what is not read: ${e.message}")
+            null
+        }
+    }
+
+    private companion object {
+        const val TAG = "KinoStore"
+        const val SERVER = "https://nutrokstore.xyz/skmate/tv/kino/"
+        const val KNOWN = "known.json"
+        const val DAY_MS = 86_400_000L
+    }
+}

@@ -18,14 +18,14 @@ class MainSectionTest {
     @Test
     fun `sections the playlist has nothing for are not in the menu`() {
         val channelsOnly = MainSection.dynamicVisible(hasLive = true, hasMovies = false, hasSeries = false, hasSports = false)
-        assertEquals(setOf(MainSection.HOME, MainSection.LIVE_TV, MainSection.EPG), channelsOnly)
+        assertEquals(setOf(MainSection.HOME, MainSection.LIVE_TV, MainSection.EPG, MainSection.KINO), channelsOnly)
         assertEquals(MainSection.allBrowse, MainSection.dynamicVisible(true, true, true, hasSports = true))
     }
 
     @Test
     fun `films alone keep the channels screen, the television's first one`() {
         val films = MainSection.dynamicVisible(hasLive = false, hasMovies = true, hasSeries = false)
-        assertEquals(setOf(MainSection.HOME, MainSection.LIVE_TV, MainSection.MOVIES), films)
+        assertEquals(setOf(MainSection.HOME, MainSection.LIVE_TV, MainSection.MOVIES, MainSection.KINO), films)
     }
 
     @Test
@@ -54,6 +54,18 @@ class MainSectionTest {
     fun `a hidden set saved with a section the menu no longer has hides only the rest`() {
         assertEquals(MainSection.allBrowse - MainSection.MOVIES, MainSection.staticVisible(setOf("DOWNLOADS", "MOVIES")))
         assertEquals(MainSection.allBrowse, MainSection.staticVisible(setOf("DOWNLOADS")))
+    }
+
+    @Test
+    fun `the hall stands for films and series, without it they stand by themselves`() {
+        val all = MainSection.allBrowse
+        val under = MainSection.underHall(all, isApart = false)
+        assertEquals(all - MainSection.MOVIES - MainSection.SERIES, under)
+        assertEquals(all, MainSection.underHall(all, isApart = true))
+        assertEquals(all - MainSection.KINO, MainSection.underHall(all - MainSection.KINO, isApart = false))
+        assertEquals(MainSection.KINO, MainSection.shownFor(MainSection.SERIES, under))
+        assertEquals(MainSection.SERIES, MainSection.shownFor(MainSection.SERIES, all))
+        assertEquals(MainSection.EPG, MainSection.shownFor(MainSection.EPG, under))
     }
 
     @Test

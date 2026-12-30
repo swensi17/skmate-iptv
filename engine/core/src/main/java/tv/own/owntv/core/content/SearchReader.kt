@@ -18,6 +18,7 @@ import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.epg.EpgDedupe
 import tv.own.owntv.core.epg.EpgShift
+import tv.own.owntv.core.epg.ZoneCopies
 import tv.own.owntv.core.live.epgKeyOf
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.repository.ActiveProfileSources
@@ -238,7 +239,9 @@ class SearchReader(
         // still finds its rows; the exact window is applied after the shift, on the user's clock. No
         // wider than that: rows that ended before it would use up [PROGRAMME_ROWS] and push out what
         // is on now.
-        val widestShift = (cust.epgShifts.values.mapNotNull { it.toIntOrNull() } + globalShift).maxOf { kotlin.math.abs(it) }
+        val zones = cust.zoneShifts.keys.map { ZoneCopies.minutesFor(cust, it) }
+        val shifts = cust.epgShifts.values.mapNotNull { it.toIntOrNull() } + zones + globalShift
+        val widestShift = shifts.maxOf { kotlin.math.abs(it) }
         val slack = maxOf(PROGRAMME_SHIFT_SLACK_MS, widestShift * 60_000L)
         val rows = variants.likeForms()
             .flatMap { q ->

@@ -5,9 +5,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class VodFitTest {
-    /** The foot of the first row of posters, its title and the ring round it included. */
+    /** The foot of the first row of posters, its two lines and the ring round it included. */
     private fun foot(fit: VodFit, font: Float) =
-        VodFit.HEADER + fit.hero + VOD_TOOL_H + 28f + fit.poster + 12f + 32f + 17f * 1.35f * font
+        VodFit.HEADER + fit.hero + VOD_TOOL_H + 28f + fit.poster + 12f + 32f + (17f + 16f) * 1.35f * font
 
     @Test
     fun `at the usual size nothing changes`() {

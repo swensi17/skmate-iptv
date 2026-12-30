@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_look_title">チャンネル一覧の表示</string>
+    <string name="live_look_rows">画面に表示するチャンネル数</string>
+    <string name="live_look_rows_auto">自動</string>
+    <string name="live_look_window">プレビュー画面</string>
+    <string name="live_look_window_normal">標準</string>
+    <string name="live_look_window_large">大</string>
+    <string name="live_look_window_huge">特大</string>
+</resources>

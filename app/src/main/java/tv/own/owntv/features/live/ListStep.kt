@@ -13,12 +13,12 @@ internal sealed interface ListStep {
 }
 
 /**
- * ▲ ([up]) or ▼ from the channel at [from] of [count]. ▲ on the first one always leads to the buttons over the list,
- * in a looping list ([cyclic]) too: it went to the last channel there, and the buttons could not be reached. From them
- * one more ▲ closes the circle, see [overTools].
+ * ▲ ([up]) or ▼ from the channel at [from] of [count]. A looping list ([cyclic]) is the viewer's own choice: a press
+ * goes round both ways, and the [held] ▲ leads to the buttons over the list, as a press does without it.
  */
 internal fun listStep(from: Int, count: Int, up: Boolean, cyclic: Boolean, held: Boolean): ListStep = when {
     up && from > 0 -> ListStep.Row(from - 1)
+    up && cyclic && !held && count > 1 -> ListStep.Row(count - 1)
     up -> ListStep.Tools
     from + 1 < count -> ListStep.Row(from + 1)
     cyclic && !held && count > 1 -> ListStep.Row(0)

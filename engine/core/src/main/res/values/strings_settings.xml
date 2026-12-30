@@ -3541,7 +3541,7 @@
     <string name="settings_part_live_list">Channels in the list</string>
     <string name="settings_part_guide_look">How the guide looks</string>
     <string name="settings_player_panel_dwell">Switch channels in the list by itself</string>
-    <string name="settings_player_panel_dwell_description">In the list over the player a channel plays after a 3-2-1 countdown, on Your channels at once in the pane. Off: scrolling switches nothing, on Your channels the first OK plays a channel in the window on the right, the second opens it full screen.</string>
+    <string name="settings_player_panel_dwell_description">The channel under the cursor plays by itself: over the player after a 3-2-1 countdown, on the main screen at once. Off: only on OK</string>
     <string name="settings_festive">New Year decoration</string>
     <string name="settings_festive_description">Snow on the channels screen from 25 November to 14 January</string>
     <string name="settings_adult_change_pin">Change the 18+ PIN</string>
@@ -3587,7 +3587,7 @@
     <string name="report_save_failed">Could not save</string>
     <string name="report_what_short">No links, passwords or names</string>
     <string name="settings_cyclic_scroll">Looping lists</string>
-    <string name="settings_cyclic_scroll_desc">▼ on the last channel goes to the first. ▲ on the first goes to the buttons above the list, ▲ again to the last</string>
+    <string name="settings_cyclic_scroll_desc">▼ on the last channel goes to the first, ▲ on the first to the last. Hold ▲ for the buttons above the list</string>
     <string name="settings_video_output">Video through OpenGL</string>
     <string name="settings_video_output_description">Off: the picture goes to the screen directly, as in VLC for Android. Turn it on if live channels stutter on this box like a slideshow; if the picture turns green, turn it off again.</string>
     <string name="settings_video_output_restart_message">The video output changes after SkMate IPTV restarts.</string>

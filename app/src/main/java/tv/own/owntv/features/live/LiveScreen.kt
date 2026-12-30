@@ -1874,6 +1874,9 @@ fun LiveScreen(
         )
     }
 
+    var lookStep by remember { mutableStateOf<LookStep?>(null) }
+    // Three columns and the separate panels have widths of their own.
+    val look = rememberListLook(vm, hasWindow = !threeColumnsNow && !separate)
     if (moreOpen) {
         LiveMoreMenu(
             x = 760f, top = 190.mpx, fixing = fixingGuide,
@@ -1893,7 +1896,11 @@ fun LiveScreen(
             adultLocked = adultLocked.takeIf { tv.own.owntv.core.content.AdultLock.isEnabled },
             onAdult = { if (adultLocked) adultPinOpen = true else vm.lockAdult() },
             onHistory = { historyFromTool = false; historyOpen = true },
+            look = look, onLook = { lookStep = it; moreOpen = false },
         )
+    }
+    lookStep?.let { step ->
+        ListLookMenu(look, step) { lookStep = null; runCatching { moreToolFocus.requestFocus() } }
     }
     if (historyOpen || contextCategory?.key == LiveKey.History) {
         HistoryMenuHost(

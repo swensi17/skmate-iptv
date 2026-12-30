@@ -72,6 +72,9 @@ import tv.own.owntv.core.customize.restoreCategoryToDefault
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.live.beside
 import tv.own.owntv.core.repository.activeProfileSources
+import tv.own.owntv.core.picks.PickHides
+import tv.own.owntv.core.picks.PickScope
+import tv.own.owntv.core.picks.Picks
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -82,6 +85,7 @@ import tv.own.owntv.core.live.parseLiveKey
 import tv.own.owntv.core.live.serialize
 import tv.own.owntv.core.settings.SourceOverrides
 
+@Suppress("LongParameterList")
 class MovieViewModel(
     private val movieDao: MovieDao,
     /** Lets the browse screen tell core's drain which category to fill first. */
@@ -103,6 +107,7 @@ class MovieViewModel(
     private val externalPlayerLauncher: tv.own.owntv.core.player.ExternalPlayerLauncher,
     private val streamUrlResolver: tv.own.owntv.core.stalker.StreamUrlResolver,
     private val subtitleController: tv.own.owntv.core.subtitles.SubtitleController,
+    private val filmPicks: tv.own.owntv.core.picks.MoviePicks,
 ) : ViewModel() {
 
     /** The categories' search text, held here so it survives the player (see LiveViewModel). */
@@ -242,6 +247,20 @@ class MovieViewModel(
     private val custResolved: StateFlow<CustState> = combine(custom, hiddenCategoryIds) { c, h -> CustState(c, h) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CustState(SectionCustomizations(), emptySet()))
 
+    private val scopes = combine(ctx, custResolved) { c, cs ->
+        PickScope(c.sourceIds, cs.hiddenCats, PickHides(cs.cust.hiddenItems.keys, cs.cust.itemNames))
+    }
+
+    /** Rows of the playlist's own titles above the rest; empty until they are made, off the main thread. */
+    val picks: StateFlow<Picks<MovieEntity>> = filmPicks.rows(scopes)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Picks())
+
+    /** The library the rows under a film's page are taken from. */
+    val pickScope: StateFlow<PickScope> = scopes.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PickScope.None)
+
+    /** Where the cursor stands in them. */
+    internal val pickPlace = PickPlace()
+
     /** List ordering for this section (Provider order vs A–Z), persisted in DataStore. */
     val sortMode: StateFlow<SettingsRepository.SortMode> = settings.sortMovies
         .stateIn(viewModelScope, SharingStarted.Eagerly, SettingsRepository.SortMode.ALPHA)
@@ -340,16 +359,6 @@ class MovieViewModel(
     // Observable so the player HUD's favorite toggle can reflect/act on the movie being played.
     private val _playingMovie = MutableStateFlow<MovieEntity?>(null)
     val playingMovie: StateFlow<MovieEntity?> = _playingMovie.asStateFlow()
-
-    /** What the film on screen is about: the words already found for it, else the playlist's own. */
-    val playingAbout: StateFlow<String?> = _playingMovie
-        .transformLatest { m ->
-            // The playlist's words at once, the found ones may take a request.
-            emit(m?.plot)
-            val found = m?.let { runCatching { metadata.resolveMovie(it)?.overview }.getOrNull() }
-            if (!found.isNullOrBlank()) emit(found)
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /**
      * What we handed the player, pinned at [play] time — the only thing a resume position may be
@@ -593,6 +602,16 @@ class MovieViewModel(
     /** The film played from its page: the player gives its place back to that page. */
     var playedFromPage: MovieEntity? = null
 
+    /** The pages that lay one over another when it was played. */
+    internal var openFilms: List<OpenFilm> = emptyList()
+
+    /** The page of [movie] opens with the section, which comes on screen next. */
+    fun showPage(movie: MovieEntity) {
+        _selectedMovie.value = movie
+        playedFromPage = movie
+        openFilms = emptyList()
+    }
+
     /** Search's "Go to movie": the titles scroll to [reveal] and focus it, then call [revealDone]. */
     private val _reveal = MutableStateFlow<tv.own.owntv.features.search.Reveal?>(null)
     val reveal: StateFlow<tv.own.owntv.features.search.Reveal?> = _reveal.asStateFlow()
@@ -703,7 +722,7 @@ class MovieViewModel(
                 httpHeaders = SourceOverrides.headersWithReferer(movie.httpHeaders, source),
                 startPositionMs = savedPositionMs(movie),
             )
-            if (pid != null) {
+            if (pid != null && movie.id > 0) {
                 runCatching {
                     historyDao.record(WatchHistoryEntity(profileId = pid, mediaType = MediaType.MOVIE, itemId = movie.id))
                 }.onFailure { t -> Log.w(TAG, "external play history record failed movieId=${movie.id} profile=$pid", t) }
@@ -713,6 +732,7 @@ class MovieViewModel(
 
     fun play(movie: MovieEntity, startPositionMs: Long = 0) {
         playedFromPage = null
+        openFilms = emptyList()
         viewModelScope.launch {
             val pid = currentProfileId()
             if (pid != null && !tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, movie.categoryId, profileDao, categoryDao)) return@launch
@@ -734,7 +754,7 @@ class MovieViewModel(
                     httpHeaders = SourceOverrides.headersWithReferer(movie.httpHeaders, source),
                     startPositionMs = startPositionMs, // the screen's Resume / Start over answer
                 )
-                if (pid != null) {
+                if (pid != null && movie.id > 0) {
                     runCatching {
                         historyDao.record(WatchHistoryEntity(profileId = pid, mediaType = MediaType.MOVIE, itemId = movie.id))
                     }.onFailure { t -> Log.w(TAG, "external play history record failed movieId=${movie.id} profile=$pid", t) }
@@ -796,6 +816,8 @@ class MovieViewModel(
             // resolved from the metadata cache when available for a stronger match.
             if (pid != null) {
                 subtitleController.setMovie(pid, movie, null)
+                // A film of the hall has no row here: only the place in it is kept.
+                if (movie.id < 0) return@launch
                 runCatching {
                     historyDao.record(WatchHistoryEntity(profileId = pid, mediaType = MediaType.MOVIE, itemId = movie.id))
                 }.onFailure { t ->

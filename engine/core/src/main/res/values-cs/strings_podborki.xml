@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picks_now">Právě se sleduje</string>
+    <string name="picks_new">Novinky</string>
+    <string name="picks_best">Nejlépe hodnocené</string>
+    <string name="picks_added">Nedávno přidané</string>
+    <string name="picks_all">Všechny kategorie</string>
+    <string name="settings_film_trailer">Trailer na stránce filmu</string>
+    <string name="settings_film_picks">Výběry ve filmech a seriálech</string>
+</resources>

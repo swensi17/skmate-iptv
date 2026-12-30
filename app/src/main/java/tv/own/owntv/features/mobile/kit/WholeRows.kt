@@ -11,12 +11,18 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 // Under a finger a row cut by the edge is what says that the list goes on: nothing here hides or moves it.
@@ -30,6 +36,21 @@ internal fun MobileList(
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
     content: LazyListScope.() -> Unit,
 ) = LazyColumn(modifier, state, contentPadding, horizontalAlignment = horizontalAlignment, content = content)
+
+/** Posters in even columns. */
+@Composable
+internal fun MobileGrid(
+    columns: Int,
+    modifier: Modifier = Modifier,
+    state: LazyGridState = rememberLazyGridState(),
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    gap: Dp = 0.dp,
+    rowGap: Dp = gap,
+    content: LazyGridScope.() -> Unit,
+) = LazyVerticalGrid(
+    GridCells.Fixed(columns), modifier, state, contentPadding,
+    horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(rowGap), content = content,
+)
 
 /** A strip of chips or posters. */
 @Composable

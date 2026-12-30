@@ -8,6 +8,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tv.own.owntv.core.companion.MqttMail
+import tv.own.owntv.core.companion.PhoneFile
 import tv.own.owntv.core.companion.PhoneRelay
 import tv.own.owntv.core.companion.RelayWays
 import androidx.compose.runtime.mutableStateOf
@@ -68,7 +69,13 @@ fun RemoteSetupScreen(
     var chosen by remember { mutableStateOf(false) }
     var round by remember { mutableIntStateOf(0) }
     val far = chosen || state is CompanionServerState.Failed
-    val relay = rememberPhoneRelay(far, round, companion::deliver)
+    // Why the file the phone sent was not taken; a new code or a good file takes it away.
+    var refused by remember { mutableStateOf<Int?>(null) }
+    val relay = rememberPhoneRelay(far, round, companion::deliver) { file ->
+        val lost = file is PhoneFile.Playlist && !companion.deliver(file)
+        refused = if (lost) R.string.companion_could_not_read else refusalOf(file)
+        refused == null
+    }
     // A QR already on the screen is not taken away because Wi-Fi came up a moment later.
     LaunchedEffect(far, relay?.qr) {
         if (far && !chosen && relay?.qr != null) {
@@ -77,8 +84,8 @@ fun RemoteSetupScreen(
         }
     }
     RemoteWindow(
-        state, far, relay, onBack,
-        onNewCode = { if (far) round++ else onStartListener(CompanionLink.DEFAULT_PORT) },
+        state, far, relay, refused, onBack,
+        onNewCode = { refused = null; if (far) round++ else onStartListener(CompanionLink.DEFAULT_PORT) },
         onOther = {
             chosen = !far
             if (chosen) onStopListener() else onStartListener(CompanionLink.DEFAULT_PORT)
@@ -94,6 +101,7 @@ private fun RemoteWindow(
     state: CompanionServerState,
     far: Boolean,
     relay: RelayShown?,
+    refused: Int?,
     onBack: () -> Unit,
     onNewCode: () -> Unit,
     onOther: () -> Unit,
@@ -119,7 +127,7 @@ private fun RemoteWindow(
         },
         back = { StagePopupBack(onBack, Modifier.focusRequester(backFocus)) },
     ) {
-        if (far) RelayStatus(relay) else StageCompanionStatus(state)
+        if (far) RelayStatus(relay, refused) else StageCompanionStatus(state)
     }
 }
 
@@ -133,14 +141,17 @@ private fun WindowButton(label: Int, onClick: () -> Unit) =
 /** The QR of the way through the internet, beside it the digits and the time they still live, or why there is none. */
 @Suppress("FunctionNaming")
 @Composable
-private fun RelayStatus(relay: RelayShown?) {
+private fun RelayStatus(relay: RelayShown?, refused: Int?) {
     val body = stageText(LINE_TEXT, LINE_WEIGHT)
     if (relay == null) {
         Text(stringResource(R.string.remote_no_service), style = body, color = StageColors.Text)
         return
     }
     QrBeside(relay.qr) {
-        Text(stringResource(R.string.remote_setup_point_camera), style = body, color = StageColors.Text)
+        Text(
+            stringResource(refused ?: R.string.remote_setup_point_camera), style = body,
+            color = if (refused == null) StageColors.Text else StageColors.Danger,
+        )
         if (!relay.byKeyOnly) RelayCode(relay.code)
         relay.code?.typed?.let { key ->
             Text(
@@ -188,7 +199,13 @@ private class RelayShown(val code: PhoneRelay.Code?, val qr: Bitmap?, val byKeyO
  * there are any, are tried beside it.
  */
 @Composable
-private fun rememberPhoneRelay(on: Boolean, round: Int, onPayload: (CompanionPayload) -> Unit): RelayShown? {
+private fun rememberPhoneRelay(
+    on: Boolean,
+    round: Int,
+    onPayload: (CompanionPayload) -> Unit,
+    /** True when the file was taken; otherwise another one is waited for. */
+    onFile: suspend (PhoneFile) -> Boolean,
+): RelayShown? {
     var shown by remember { mutableStateOf<RelayShown?>(RelayShown(null, null)) }
     val context = androidx.compose.ui.platform.LocalContext.current
     val prefs = remember { context.getSharedPreferences(RELAY_PREFS, android.content.Context.MODE_PRIVATE) }
@@ -211,9 +228,11 @@ private fun rememberPhoneRelay(on: Boolean, round: Int, onPayload: (CompanionPay
                 onPayload(payload)
                 all.coroutineContext[kotlinx.coroutines.Job]?.cancelChildren()
             }
+            suspend fun gotFile(file: PhoneFile): Boolean =
+                onFile(file).also { taken -> if (taken) mail?.cancel() }
             launch {
                 val onCode: (RelayShown) -> Unit = { if (shown?.byKeyOnly != true) shown = it }
-                waitAtService(client, ways, prefs, onPayload = ::got, onCode = onCode) {
+                waitAtService(client, ways, prefs, onPayload = ::got, onFile = ::gotFile, onCode = onCode) {
                     if (mail == null) {
                         shown = null
                         mail = all.launch {
@@ -227,6 +246,13 @@ private fun rememberPhoneRelay(on: Boolean, round: Int, onPayload: (CompanionPay
     return shown
 }
 
+/** The words for a file that is not taken; null for a list. */
+private fun refusalOf(file: PhoneFile): Int? = when (file) {
+    is PhoneFile.Playlist -> null
+    PhoneFile.NotPlaylist -> R.string.mobile_file_not_playlist
+    PhoneFile.TooLarge -> R.string.companion_file_too_large
+}
+
 /** One code of the service after another, until the phone sends a playlist. */
 @Suppress("LongParameterList")
 private suspend fun waitAtService(
@@ -234,6 +260,7 @@ private suspend fun waitAtService(
     ways: RelayWays,
     prefs: android.content.SharedPreferences,
     onPayload: (CompanionPayload) -> Unit,
+    onFile: suspend (PhoneFile) -> Boolean,
     onCode: (RelayShown) -> Unit,
     onMiss: () -> Unit,
 ) {
@@ -241,19 +268,35 @@ private suspend fun waitAtService(
         val code = PhoneRelay.restore(prefs, RELAY_MIN_LEFT_MS)
             ?: PhoneRelay.codeOnceReachable(client, ways, onMiss = onMiss).also { PhoneRelay.save(prefs, it) }
         onCode(RelayShown(code, withContext(Dispatchers.Default) { CompanionLink.renderQr(code.pageUrl) }))
-        while (System.currentTimeMillis() < code.untilMs) {
-            val got = runCatching { PhoneRelay.wait(client, code) }
-                .getOrElse {
-                    delay(RELAY_RETRY_SHORT_MS)
-                    PhoneRelay.Wait.Nothing
-                }
-            if (got is PhoneRelay.Wait.Got) {
-                PhoneRelay.save(prefs, null) // used: the next opening takes a new code
-                onPayload(got.payload)
-                return
+        if (takenBy(client, prefs, code, onPayload, onFile)) return
+    }
+}
+
+/** Waits on [code] while it lives; true when something was taken and nothing more is waited for. */
+private suspend fun takenBy(
+    client: okhttp3.OkHttpClient,
+    prefs: android.content.SharedPreferences,
+    code: PhoneRelay.Code,
+    onPayload: (CompanionPayload) -> Unit,
+    onFile: suspend (PhoneFile) -> Boolean,
+): Boolean {
+    var got: PhoneRelay.Wait = PhoneRelay.Wait.Nothing
+    while (got == PhoneRelay.Wait.Nothing && System.currentTimeMillis() < code.untilMs) {
+        got = runCatching { PhoneRelay.wait(client, code) }
+            .getOrElse {
+                delay(RELAY_RETRY_SHORT_MS)
+                PhoneRelay.Wait.Nothing
             }
-            if (got == PhoneRelay.Wait.Gone) { PhoneRelay.save(prefs, null); break }
+    }
+    // Used or over: the next opening takes a new code.
+    PhoneRelay.save(prefs, null)
+    return when (got) {
+        is PhoneRelay.Wait.Got -> {
+            onPayload(got.payload)
+            true
         }
+        is PhoneRelay.Wait.GotFile -> onFile(got.file)
+        PhoneRelay.Wait.Gone, PhoneRelay.Wait.Nothing -> false
     }
 }
 

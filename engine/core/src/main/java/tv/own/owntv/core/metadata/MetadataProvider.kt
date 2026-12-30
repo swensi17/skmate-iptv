@@ -224,6 +224,12 @@ interface MetadataProvider {
     /** Search TV shows by cleaned [title] (+ optional first-air [year]). Same null-vs-empty contract as [searchMovie]. */
     suspend fun searchTv(title: String, year: Int? = null, includeAdult: Boolean = false): List<MetadataSearchResult>?
 
+    /**
+     * The answer to one of TMDB's lists as it came, such as "genre/movie/list", in the viewer's language; null when
+     * there is none. For what is asked rarely and kept for days: it does not count towards the lookups' allowance.
+     */
+    suspend fun listing(path: String, query: Map<String, String>): String? = null
+
     /** Full details for a resolved movie id; null on network/parse failure. */
     suspend fun movieDetails(tmdbId: Int): MovieDetails?
 

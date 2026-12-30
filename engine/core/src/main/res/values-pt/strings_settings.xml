@@ -1894,7 +1894,6 @@
     <string name="versions_restore">5. Trazer tudo de volta</string>
     <string name="versions_restore_desc">Na primeira tela, escolha um backup e depois <xliff:g id="file">%1$s</xliff:g> na pasta Download. Permita o acesso aos arquivos se for pedido. Configurações mais novas são ignoradas.</string>
     <string name="versions_storage_failed">Não foi possível gravar na pasta Download.</string>
-    <string name="live_screen_title">Seus canais</string>
     <string name="content_preview_pick_channel">Escolha um canal para vê-lo aqui</string>
     <string name="content_no_guide">Este canal não tem guia de TV</string>
     <string name="content_no_guide_short">Sem guia de TV</string>

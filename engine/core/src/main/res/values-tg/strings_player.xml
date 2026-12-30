@@ -315,8 +315,6 @@
     <string name="multiview_sound_only_note">Танҳо садо, ба ҳар ҳол як ҷараёни провайдерро банд мекунад</string>
     <string name="player_trailer_skip">Гузариш 10 с</string>
     <string name="player_trailer_blocked_title">Ин трейлерро дар SkMate IPTV пахш кардан мумкин нест</string>
-    <string name="player_trailer_blocked_body">Соҳибаш пахшро танҳо дар YouTube иҷозат медиҳад.</string>
-    <string name="player_trailer_open_youtube">Дар YouTube кушодан</string>
     <string name="player_error_title_signal">Канал ҷавоб намедиҳад</string>
     <string name="player_error_title_internet">Интернет нест</string>
     <string name="player_error_title_device">Видеоро нишон додан намешавад</string>

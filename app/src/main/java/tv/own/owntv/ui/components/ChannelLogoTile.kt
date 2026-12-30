@@ -72,6 +72,7 @@ fun ChannelLogoTile(
     var loaded by remember(logoUrl) { mutableStateOf<Boolean?>(null) }
     var ink by remember(logoUrl) { mutableStateOf(logoUrl?.let(logoInk::get) ?: LOGO_INK_NONE) }
     var pending by remember(logoUrl) { mutableStateOf<Bitmap?>(null) }
+    val crop = remember(logoUrl) { mutableStateOf(logoUrl?.let(logoCrops::get)) }
     val showLogo = !logoUrl.isNullOrBlank() && loaded != false
 
     // Measuring means reading every sampled pixel, so it happens off the main thread, once per logo
@@ -79,12 +80,17 @@ fun ChannelLogoTile(
     LaunchedEffect(logoUrl, pending) {
         val bitmap = pending ?: return@LaunchedEffect
         val url = logoUrl ?: return@LaunchedEffect
-        val measured = withContext(Dispatchers.Default) {
-            if (bitmap.isRecycled) LOGO_INK_NONE else bitmap.measureInk()
+        val (measured, framed) = withContext(Dispatchers.Default) {
+            if (bitmap.isRecycled) LOGO_INK_NONE to null else bitmap.measureInk() to bitmap.framed()
         }
         // One int per logo, but a catalog can hold six figures of them. Start over rather than grow
         // without limit; re-measuring a logo the user scrolls back to costs a fraction of a frame.
-        if (logoInk.size > MAX_MEASURED_LOGOS) logoInk.clear()
+        if (logoInk.size > MAX_MEASURED_LOGOS) {
+            logoInk.clear()
+            logoCrops.clear()
+        }
+        if (framed != null) logoCrops[url] = framed
+        crop.value = framed
         logoInk[url] = measured
         ink = measured
         pending = null
@@ -127,6 +133,13 @@ fun ChannelLogoTile(
                 contentDescription = null,
                 contentScale = contentScale,
                 modifier = imageModifier,
+                // The white frame some providers draw round a logo is left out as it is drawn: nothing loads twice.
+                transform = remember(logoUrl) {
+                    { state: AsyncImagePainter.State ->
+                        val loadedNow = state as? AsyncImagePainter.State.Success
+                        loadedNow?.copy(painter = CroppedLogo(loadedNow.painter, crop)) ?: state
+                    }
+                },
                 onState = { state ->
                     when (state) {
                         is AsyncImagePainter.State.Success -> {
@@ -156,6 +169,15 @@ private const val LogoDecodePx = 160
 
 /** Mean ink colour per logo URL, measured once per app run. [LOGO_INK_NONE] means "leave it alone". */
 private val logoInk = ConcurrentHashMap<String, Int>()
+
+/** The logos drawn inside a white field, and where in it; kept as long as [logoInk]. */
+private val logoCrops = ConcurrentHashMap<String, LogoCrop>()
+
+private fun Bitmap.framed(): LogoCrop? {
+    val pixels = IntArray(width * height)
+    getPixels(pixels, 0, width, 0, 0, width, height)
+    return whiteFrame(pixels, width, height)
+}
 
 /** A logo that needs no treatment: fully opaque artwork, or one with nothing to measure. */
 private const val LOGO_INK_NONE = 0

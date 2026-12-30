@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picks_now">Ҳоло тамошо мекунанд</string>
+    <string name="picks_new">Навгониҳо</string>
+    <string name="picks_best">Рейтинги баланд</string>
+    <string name="picks_added">Ба наздикӣ илова шуд</string>
+    <string name="picks_all">Ҳамаи категорияҳо</string>
+    <string name="settings_film_trailer">Трейлер дар саҳифаи филм</string>
+    <string name="settings_film_picks">Маҷмӯаҳо дар филмҳо ва сериалҳо</string>
+</resources>

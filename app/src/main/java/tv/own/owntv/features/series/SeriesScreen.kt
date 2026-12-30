@@ -48,7 +48,6 @@ import tv.own.owntv.features.shell.components.cinematicQualityBadges
 import tv.own.owntv.features.shell.components.vodCategoryEntries
 import tv.own.owntv.features.shell.components.vodCount
 import tv.own.owntv.features.shell.components.vodLine
-import tv.own.owntv.features.shell.components.vodRating
 import tv.own.owntv.features.shell.components.vodSortLabel
 import tv.own.owntv.features.shell.components.vodRuntime
 import tv.own.owntv.features.title.LateButtons
@@ -173,8 +172,20 @@ import tv.own.owntv.ui.components.rememberTargetId
 import tv.own.owntv.ui.format.localizedInteger
 import tv.own.owntv.ui.format.rememberAirDateFormatter
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.features.movies.PickCard
+import tv.own.owntv.features.movies.PickFrame
+import tv.own.owntv.features.movies.PickKeys
+import tv.own.owntv.features.movies.PickShelf
+import tv.own.owntv.features.movies.leadOf
+import tv.own.owntv.features.movies.pickRows
+import tv.own.owntv.features.movies.posterOf
+import tv.own.owntv.features.movies.showPicksWhenFree
+import tv.own.owntv.features.shell.components.posterAbout
 import tv.own.owntv.features.shell.sideKey
 import tv.own.owntv.features.shell.towardsMenu
+import tv.own.owntv.features.title.nameOver
+import tv.own.owntv.features.title.shownName
+import tv.own.owntv.features.title.shownYear
 
 @Composable
 fun SeriesScreen(
@@ -236,15 +247,10 @@ fun SeriesScreen(
     var returnToIndex by remember { mutableIntStateOf(-1) }
     if (openedSeries != null) {
         tv.own.owntv.ui.stage.tallEnough(modifier.fillMaxSize(), needed = 860.mpx) {
-            EpisodeView(
-                series = openedSeries,
-                vm = vm,
-                onFullscreen = onFullscreen,
-                onChildFocused = onChildFocused,
-                restoreFocus = restoreFocus,
-                onRestored = onRestored,
-                modifier = Modifier,
-            )
+            // One show may be opened from the page of another: it begins anew.
+            androidx.compose.runtime.key(openedSeries.id) {
+                EpisodeView(openedSeries, vm, onFullscreen, onChildFocused, restoreFocus, onRestored, Modifier)
+            }
         }
     } else {
         // Not in a show → nothing episode-specific to restore; clear the flag so it doesn't linger.
@@ -313,6 +319,7 @@ private fun SeriesGrid(
     // In-app trailer playback; non-null = fullscreen player open with this YouTube key.
     var trailerVideoKey by remember { mutableStateOf<String?>(null) }
     var trailerTitle by remember { mutableStateOf<String?>(null) }
+    var trailerStill by remember { mutableStateOf<String?>(null) }
     // Fullscreen TMDB details window; null = closed.
     var detailsSeries by remember { mutableStateOf<tv.own.owntv.core.database.entity.SeriesEntity?>(null) }
     // Id + list position of the series the context menu was opened on. The id re-focuses the same item
@@ -363,8 +370,13 @@ private fun SeriesGrid(
     }
     // The List view scrolls a LazyListState, the grids (Cinematic and Separate) a LazyGridState.
     val usesList = viewMode == SettingsRepository.VodViewMode.LIST
+    // Rows of the playlist's own titles stand over all of them, in the grid itself: its places are [lead] further on.
+    val picks by vm.picks.collectAsStateWithLifecycle()
+    val pickRows = if (cinematic && selectedKey == LiveKey.All && searchQuery.isBlank()) picks.rows else emptyList()
+    remember(pickRows) { vm.pickPlace.also { place -> place.hold(pickRows) { it.id } } }
+    val lead by androidx.compose.runtime.rememberUpdatedState(leadOf(pickRows))
     suspend fun scrollToIndex(i: Int) {
-        runCatching { if (usesList) effectiveListState.scrollToItem(i) else effectiveGridState.scrollToItem(i) }
+        runCatching { if (usesList) effectiveListState.scrollToItem(i) else effectiveGridState.scrollToItem(i + lead) }
     }
     val stepper = remember { VodStepper(scope) { effectiveListState } }
     val playlistMarks by vm.playlistMarks.collectAsStateWithLifecycle()
@@ -385,9 +397,9 @@ private fun SeriesGrid(
     LaunchedEffect(effectiveGridState, effectiveListState, viewMode, series) {
         val grid = !usesList
         snapshotFlow {
-            val indices = if (grid) effectiveGridState.layoutInfo.visibleItemsInfo.map { it.index }
+            val indices = if (grid) effectiveGridState.layoutInfo.visibleItemsInfo.map { it.index - lead }
             else effectiveListState.layoutInfo.visibleItemsInfo.map { it.index }
-            indices.filter { it < series.itemCount }
+            indices.filter { it in 0 until series.itemCount }
                 .mapNotNull { series.peek(it) }
                 .filter { it.posterUrl.isNullOrBlank() }
         }.distinctUntilChanged().collect { vm.onPosterlessVisible(it) }
@@ -399,6 +411,16 @@ private fun SeriesGrid(
     LaunchedEffect(restoreShowId, series.itemCount) {
         val showId = restoreShowId ?: return@LaunchedEffect
         if (series.itemCount == 0) return@LaunchedEffect
+        if (pickRows.isNotEmpty() && vm.pickPlace.last) {
+            effectiveGridState.scrollToItem(vm.pickPlace.rowIndex())
+            // The shell changes the canvas at the same time, as below: the cursor is held on its poster for a while.
+            repeat(40) {
+                withFrameNanos { }
+                if (!gridPaneFocused) vm.pickPlace.land()
+            }
+            onRestoredSelected()
+            return@LaunchedEffect
+        }
         // By position, placeholders included: `items` drops pages not loaded yet and shifts the index.
         var idx = series.itemSnapshotList.indexOfFirst { it?.id == showId }
         if (idx < 0 && restoreShowIndex in 0 until series.itemCount) {
@@ -463,7 +485,7 @@ private fun SeriesGrid(
         if (moveItem != null || creatingCategory || moveState != null) return@LaunchedEffect
 
         val targetId = contextSeriesId
-        if (targetId == null) { contextSeriesIndex = -1; return@LaunchedEffect }
+        if (targetId == null || vm.pickPlace.land()) { contextSeriesIndex = -1; return@LaunchedEffect }
         val idx = series.itemSnapshotList.indexOfFirst { it?.id == targetId }
         if (idx >= 0) {
             scrollToIndex(idx)
@@ -485,17 +507,24 @@ private fun SeriesGrid(
         contextSeriesIndex = -1
     }
 
+    showPicksWhenFree(pickRows, effectiveGridState, vm.pickPlace) { !gridPaneFocused }
+
     // The show the cursor was on: after a long-press it carries contextFocus instead of gridSelFocus
     // (gridFocusTarget prefers it), so both are tried before the first show (fix playbook 6).
     fun focusCurrentTitle(): Boolean =
-        runCatching { gridSelFocus.requestFocus() }.getOrDefault(false) ||
+        vm.pickPlace.land() ||
+            runCatching { gridSelFocus.requestFocus() }.getOrDefault(false) ||
             runCatching { contextFocus.requestFocus() }.getOrDefault(false) ||
             runCatching { firstItemFocus.requestFocus() }.getOrDefault(false)
     // From the categories to the shows: the remembered one, else the first; the search field when empty.
     fun focusTitles() {
         val targetId = if (rememberSeries) perCategorySeriesIds[selectedKey] ?: selectedSeries?.id else selectedSeries?.id
         scope.launch {
-            if (series.itemCount > 0) {
+            if (pickRows.isNotEmpty() && vm.pickPlace.last) {
+                effectiveGridState.scrollToItem(vm.pickPlace.rowIndex())
+                withFrameNanos { }
+                vm.pickPlace.land()
+            } else if (series.itemCount > 0) {
                 val rows = series.itemSnapshotList
                 val targetIdx = targetId?.let { id -> rows.indexOfFirst { it?.id == id }.takeIf { it >= 0 } } ?: 0
                 scrollToIndex(targetIdx)
@@ -594,6 +623,7 @@ private fun SeriesGrid(
     )
     val openMenu: (tv.own.owntv.core.database.entity.SeriesEntity, Int) -> Unit = { show, index -> contextSeries = show; contextSeriesId = show.id; contextSeriesIndex = index }
     val onShowFocus: (tv.own.owntv.core.database.entity.SeriesEntity) -> Unit = { show ->
+        vm.pickPlace.last = false
         vm.onSeriesFocused(show)
         if (rememberSeries) perCategorySeriesIds[selectedKey] = show.id
     }
@@ -606,7 +636,7 @@ private fun SeriesGrid(
         val idx = if (sel != null) series.itemSnapshotList.indexOfFirst { it?.id == sel.id } else -1
         if (idx >= 0) idx
         else if (usesList) effectiveListState.firstVisibleItemIndex
-        else effectiveGridState.firstVisibleItemIndex
+        else (effectiveGridState.firstVisibleItemIndex - lead).coerceAtLeast(0)
     }
     // The toolbar and the titles: one focus group, entered on a title, never the search field.
     val paneModifier = Modifier
@@ -629,7 +659,8 @@ private fun SeriesGrid(
                     val from = cursorRow()
                     scope.launch {
                         val item = series.peekRow(idx)
-                        if (usesList) effectiveListState.pageTo(from, idx) else effectiveGridState.pageTo(from, idx)
+                        if (usesList) effectiveListState.pageTo(from, idx)
+                        else if (lead > 0) scrollToIndex(idx) else effectiveGridState.pageTo(from, idx)
                         withFrameNanos { }
                         if (item != null) {
                             // The remembered show is the focus target, so it must move with the jump.
@@ -645,7 +676,7 @@ private fun SeriesGrid(
         )
         .focusProperties {
             onEnter = {
-                val landed = (targetSeriesId.value != null && focusCurrentTitle()) ||
+                val landed = vm.pickPlace.land() || (targetSeriesId.value != null && focusCurrentTitle()) ||
                     runCatching { firstItemFocus.requestFocus() }.getOrDefault(false)
                 // Landed on a title: stop the default entry, which would go on to the search field.
                 if (landed) cancelFocusChange()
@@ -675,6 +706,7 @@ private fun SeriesGrid(
             true
         } else false
     }
+    val allTitle = stringResource(R.string.content_category_all_series)
     val emptyText = if (searchQuery.isNotBlank()) stringResource(R.string.content_no_series_found, searchQuery.trim()) else stringResource(R.string.content_no_series_here)
     // Nothing at all to list: where films and series come from, said once under the empty line.
     val libraryHint = if (searchQuery.isBlank()) stringResource(R.string.content_vod_no_library_hint) else null
@@ -758,11 +790,22 @@ private fun SeriesGrid(
                                 contentPadding = PaddingValues(fx(84), VodFit.RING.mpx, fx(64), ListFoot),
                                 modifier = Modifier.fillMaxWidth().weight(1f),
                             ) {
+                                pickRows(
+                                    PickShelf(pickRows, vm.pickPlace) { s ->
+                                        val poster = picks.posterOf(s.id, s.posterUrl)
+                                        PickCard(s.id, s.shownName, poster, s.shownYear, s.rating, seriesProgress[s.id])
+                                    },
+                                    PickFrame(posterW, posterH, fx(84), fx(64)), allTitle,
+                                    keys = PickKeys(
+                                        onOpen = { onOpenAt(-1); vm.openSeries(it) }, onFocus = vm::onSeriesFocused,
+                                        onMenu = { openMenu(it, -1) }, onLeft = { categoriesOpen = true; true },
+                                    ),
+                                )
                                 items(count = series.itemCount, key = series.rowKey { it.id }, contentType = series.rowType("series")) { index ->
                                     val show = series.rowAt(index) ?: return@items
                                     StagePoster(
-                                        title = show.name,
-                                        rating = show.rating?.takeIf { it > 0 }?.let(::vodRating),
+                                        title = show.shownName,
+                                        about = posterAbout(show.shownYear, show.rating),
                                         width = posterW, height = posterH,
                                         progress = seriesProgress[show.id],
                                         onClick = { onOpenAt(index); vm.openSeries(show) },
@@ -878,8 +921,8 @@ private fun SeriesGrid(
                             items(count = series.itemCount, key = series.rowKey { it.id }, contentType = series.rowType("series")) { index ->
                                 val show = series.rowAt(index) ?: return@items
                                 VodListRow(
-                                    title = show.name,
-                                    line = vodLine(show.year, show.rating, null),
+                                    title = show.shownName,
+                                    line = vodLine(show.shownYear, show.rating, null),
                                     posterUrl = posterOf(show),
                                     placeholder = OwnTVIcon.SERIES,
                                     progress = seriesProgress[show.id],
@@ -929,8 +972,8 @@ private fun SeriesGrid(
                             items(count = series.itemCount, key = series.rowKey { it.id }, contentType = series.rowType("series")) { index ->
                                 val show = series.rowAt(index) ?: return@items
                                 StagePoster(
-                                    title = show.name,
-                                    rating = show.rating?.takeIf { it > 0 }?.let(::vodRating),
+                                    title = show.shownName,
+                                    about = posterAbout(show.shownYear, show.rating),
                                     width = posterW, height = posterW * 1.5f,
                                     compact = true,
                                     progress = seriesProgress[show.id],
@@ -1023,7 +1066,12 @@ private fun SeriesGrid(
         val canMove = selectedKey is LiveKey.Folder || selectedKey is LiveKey.Custom || selectedKey == LiveKey.Favorites
         val actions = buildList {
             add(MenuAction("play_trailer", stringResource(R.string.content_play_trailer), OwnTVIcon.PLAY_CIRCLE, group = VodGroupWatch) {
-                trailerKey?.let { contextSeries = null; trailerTitle = s.name; trailerVideoKey = it }
+                trailerKey?.let {
+                    contextSeries = null
+                    trailerTitle = s.name
+                    trailerStill = s.backdropUrl
+                    trailerVideoKey = it
+                }
             })
             add(MenuAction("favourite", stringResource(if (favoriteIds.contains(s.id)) R.string.content_remove_favourite else R.string.content_add_favourite), OwnTVIcon.FAVORITE, group = VodGroupLibrary) {
                 vm.toggleFavorite(s); contextSeries = null
@@ -1065,9 +1113,9 @@ private fun SeriesGrid(
             }
         }
         VodOptionsMenu(
-            title = s.name,
+            title = s.shownName,
             subtitle = listOfNotNull(
-                s.year?.toString(),
+                s.shownYear?.toString(),
                 s.categoryId?.let { id -> categoryEntries.firstOrNull { it.item.key == LiveKey.Folder(id) }?.label },
             ).joinToString(", ").ifBlank { null },
             posterUrl = posterOf(s),
@@ -1165,7 +1213,7 @@ private fun SeriesGrid(
         }
     }
     trailerVideoKey?.let { key ->
-        TrailerPlayerScreen(videoKey = key, title = trailerTitle, onExit = { trailerVideoKey = null })
+        TrailerPlayerScreen(key, trailerTitle, trailerStill, onExit = { trailerVideoKey = null })
     }
 
     // Move mode overlay.
@@ -1270,7 +1318,7 @@ private fun buildSeriesDetails(
     val backdrop = tv.own.owntv.core.metadata.MetadataImages.backdrop(meta?.backdropPath)
         ?: s.backdropUrl?.takeIf { it.isNotBlank() }
     val plot = if (tmdbWins) meta?.overview ?: s.plot else s.plot?.takeIf { it.isNotBlank() } ?: meta?.overview
-    val year = if (tmdbWins) meta?.year ?: s.year else s.year ?: meta?.year
+    val year = if (tmdbWins) meta?.year ?: s.shownYear else s.shownYear ?: meta?.year
     val rating = if (tmdbWins) meta?.rating?.takeIf { it > 0 } ?: s.rating?.takeIf { it > 0 }
         else s.rating?.takeIf { it > 0 } ?: meta?.rating?.takeIf { it > 0 }
     val metaLine = listOfNotNull(
@@ -1278,7 +1326,7 @@ private fun buildSeriesDetails(
         rating?.let { stringResource(R.string.content_rating, it) },
     ).joinToString(", ")
     return tv.own.owntv.features.shell.components.MediaDetailsUi(
-        title = s.name,
+        title = nameOver(s.name, year),
         backdropUrl = backdrop,
         logoUrl = tv.own.owntv.core.metadata.MetadataImages.logo(meta?.logoPath),
         posterUrl = poster,
@@ -1379,7 +1427,9 @@ private fun EpisodeView(
     var seriesMenuOpen by remember { mutableStateOf(false) }
     var seriesFlowOpen by remember { mutableStateOf(false) }
     var trailerVideoKey by remember { mutableStateOf<String?>(null) }
-    var showSeriesDetails by remember { mutableStateOf(false) }
+    val pageLeft = remember { vm.pageLeft(series) }
+    val detailsPlace = remember { pageLeft ?: tv.own.owntv.features.title.MorePlace() }
+    var showSeriesDetails by remember { mutableStateOf(pageLeft != null) }
     var setTmdbName by remember { mutableStateOf(false) }
     // Options target's id + its tile's FocusRequester: refocus the episode when the menu (or a window it
     // opened) closes — otherwise focus dies with the menu and falls to the rail.
@@ -1393,7 +1443,7 @@ private fun EpisodeView(
     LaunchedEffect(series.id) { vm.onSeriesFocused(series) }
     val seriesMeta = selectedSeriesMeta?.takeIf { it.seriesId == series.id }?.cache
     val info = remember(series, seriesMeta, metadataMode.tmdbWins) {
-        seriesTitleInfo(series, seriesMeta, metadataMode.tmdbWins).let { it.copy(year = it.year ?: series.parsedYear) }
+        seriesTitleInfo(series, seriesMeta, metadataMode.tmdbWins)
     }
     val about = rememberTitleUi(info, series.backdropUrl, seriesMeta, series = true, titleBackdropSize)
     val showTrailer = seriesMeta?.trailerKey?.takeIf { metadataMode.enrich }
@@ -1927,7 +1977,7 @@ private fun EpisodeView(
             }
         }
         VodOptionsMenu(
-            title = series.name,
+            title = nameOver(series.name, info.year),
             subtitle = listOfNotNull(info.year?.toString(), categoryName).joinToString(", ").ifBlank { null },
             posterUrl = info.posterUrl,
             x = 1300f,
@@ -1950,7 +2000,8 @@ private fun EpisodeView(
         runCatching { detailsFrom.requestFocus() }
     }
     if (showSeriesDetails) {
-        TitleDetailsPage(about, onExit = { showSeriesDetails = false })
+        val more = moreOfShow(vm, series, seriesMeta?.tmdbId, metadataMode.enrich, detailsPlace)
+        TitleDetailsPage(about, more, onExit = { showSeriesDetails = false })
     }
     if (setTmdbName) {
         var prefill by remember(series.id) { mutableStateOf<SeriesViewModel.TmdbNamePrefill?>(null) }
@@ -1966,7 +2017,9 @@ private fun EpisodeView(
             )
         }
     }
-    trailerVideoKey?.let { key -> TrailerPlayerScreen(videoKey = key, title = series.name, onExit = { trailerVideoKey = null }) }
+    trailerVideoKey?.let { key ->
+        TrailerPlayerScreen(key, series.name, about.backdrop, onExit = { trailerVideoKey = null })
+    }
 
     // Per-episode "Delete subtitles" popup — individual deletion; closes when none remain.
     if (showEpisodeDeleteSubs) {
@@ -2036,13 +2089,14 @@ internal fun seriesTitleInfo(
     val providerPlot = series.plot?.takeIf { it.isNotBlank() }
     val providerPoster = series.posterUrl?.takeIf { it.isNotBlank() }
     val tmdbPoster = tv.own.owntv.core.metadata.MetadataImages.poster(meta?.posterPath)
+    val year = if (tmdbWins) meta?.year ?: series.shownYear else series.shownYear ?: meta?.year
     return VodTitleInfo(
-        title = series.name,
+        title = nameOver(series.name, year),
         logoUrl = tv.own.owntv.core.metadata.MetadataImages.logo(meta?.logoPath),
         backdropUrl = tv.own.owntv.core.metadata.MetadataImages.backdrop(meta?.backdropPath, size = "w1280")
             ?: series.backdropUrl?.takeIf { it.isNotBlank() },
         posterUrl = if (tmdbWins) tmdbPoster ?: providerPoster else providerPoster ?: tmdbPoster,
-        year = if (tmdbWins) meta?.year ?: series.year else series.year ?: meta?.year,
+        year = year,
         genres = jsonStringList(meta?.genresJson),
         runtimeSecs = null,
         rating = if (tmdbWins) meta?.rating?.takeIf { it > 0 } ?: series.rating?.takeIf { it > 0 }

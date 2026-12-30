@@ -13,6 +13,12 @@ class GuideTimelineTest {
     }
 
     @Test
+    fun `a press falls on the moment under it`() {
+        assertEquals(0L, guideTime(0f, pxPerMin = 4f))
+        assertEquals(30 * 60_000L, guideTime(120f, pxPerMin = 4f))
+    }
+
+    @Test
     fun `a tile that began earlier starts at the edge of the hours`() {
         assertEquals(0f, tileFrom(-120f))
         assertEquals(64f, tileFrom(64f))

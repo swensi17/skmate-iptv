@@ -83,7 +83,7 @@ private fun StopWithPlaylist(playback: MobilePlayback, playlists: List<SourceEnt
     val show by playback.models.series.playingSeries.collectAsStateWithLifecycle()
     val source = when (playback.source.takeIf { playback.shown }) {
         MainSection.LIVE_TV -> channel?.sourceId
-        MainSection.MOVIES -> movie?.sourceId
+        MainSection.MOVIES -> movie?.sourceId?.takeIf { it > 0 }
         MainSection.SERIES -> show?.sourceId
         else -> null
     }

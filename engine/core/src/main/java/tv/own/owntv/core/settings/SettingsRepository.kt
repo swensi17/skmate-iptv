@@ -388,6 +388,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         // Per-EPG-source: use that feed's own <icon src> channel logos instead of the playlist's.
         val EPG_USE_LOGOS = stringPreferencesKey("epg_use_logos")
         val HIDDEN_SOURCES = stringPreferencesKey("playlist_hidden")
+        val LIBRARY_SOURCES = stringPreferencesKey("playlist_libraries")
         val M3U_VOD_RESORT_CHECKED = booleanPreferencesKey("m3u_vod_resort_checked")
         val REFRESH_MIGRATED = booleanPreferencesKey("refresh_migration_done")
         val EPG_REFILL_CHECKED = booleanPreferencesKey("epg_refill_checked")
@@ -456,6 +457,8 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val PLAYER_GLASS_PANEL = booleanPreferencesKey("player_glass_panel")
         val PLAYER_ABOUT = booleanPreferencesKey("player_about")
         val PLAYER_STREAM_FACTS = booleanPreferencesKey("player_stream_facts")
+        val FILM_PICKS = booleanPreferencesKey("film_picks")
+        val FILM_TRAILER = booleanPreferencesKey("film_trailer")
         val PLAYER_PROGRAMME_FIRST = booleanPreferencesKey("player_programme_first")
         val PLAYER_INFO_TEXT = intPreferencesKey("player_info_text")
         val PLAYER_PANEL_COLUMNS = booleanPreferencesKey("player_panel_columns")
@@ -630,6 +633,9 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         // Chosen flip-card icon colour (AppIcon.name). What the launcher shows is AppIconSwitcher.applied.
         val APP_ICON = stringPreferencesKey("app_icon")
         val NAV_MENU_HIDDEN = stringSetPreferencesKey("nav_menu_hidden")
+
+        // Films and Series as two more items of the menu beside the film hall.
+        val NAV_FILMS_APART = booleanPreferencesKey("nav_films_apart")
         // Stage navigation (TV): where the rail sits (NavStyle.name), what it shows (NavSize.name), its
         // length (NavLength.name), and how long the floating rail waits before hiding.
         val NAV_STYLE = stringPreferencesKey("nav_style")
@@ -1287,6 +1293,13 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         context.dataStore.edit { prefs ->
             if (hidden.isEmpty()) prefs.remove(Keys.NAV_MENU_HIDDEN) else prefs[Keys.NAV_MENU_HIDDEN] = hidden
         }
+    }
+
+    /** Films and Series stand in the menu beside the hall that has all that is in them. */
+    val filmsApart: Flow<Boolean> = prefsFlow { it[Keys.NAV_FILMS_APART] ?: false }
+
+    suspend fun setFilmsApart(isApart: Boolean) {
+        context.dataStore.edit { it[Keys.NAV_FILMS_APART] = isApart }
     }
 
     /**
@@ -2491,6 +2504,35 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         }
     }
 
+    /**
+     * Playlists that are libraries: films and series only. They are never among the channels, and their titles
+     * stand beside every playlist's, whichever of those is chosen to show. No playlist added before is one.
+     */
+    val librarySourceIds: Flow<Set<Long>> = parsedFlow(Keys.LIBRARY_SOURCES) { raw ->
+        parseRefreshMap(raw)
+            .filterValues { it.toBoolean() }
+            .keys.mapNotNullTo(LinkedHashSet()) { it.toLongOrNull() }
+    }
+
+    suspend fun setSourceLibrary(sourceId: Long, isLibrary: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.LIBRARY_SOURCES] =
+                writeRefreshMap(readRefreshMap(prefs[Keys.LIBRARY_SOURCES]), sourceId, isLibrary.toString())
+        }
+    }
+
+    /** The hall's own sources a profile switched off, by [tv.own.owntv.core.kino.KinoPlaces]. */
+    fun kinoOff(profileId: Long): Flow<Set<String>> =
+        prefsFlow { it[stringSetPreferencesKey("kino_off_$profileId")].orEmpty() }
+
+    suspend fun setKinoOff(profileId: Long, place: String, isOff: Boolean) {
+        val key = stringSetPreferencesKey("kino_off_$profileId")
+        context.dataStore.edit { prefs ->
+            val off = prefs[key].orEmpty()
+            prefs[key] = if (isOff) off + place else off - place
+        }
+    }
+
     suspend fun setEpgUseLogos(sourceId: Long, enabled: Boolean) {
         context.dataStore.edit { prefs ->
             prefs[Keys.EPG_USE_LOGOS] = writeRefreshMap(readRefreshMap(prefs[Keys.EPG_USE_LOGOS]), sourceId, enabled.toString())
@@ -2947,6 +2989,20 @@ class SettingsRepository(private val context: Context, private val localeStore: 
 
     suspend fun setPlayerStreamFacts(enabled: Boolean) {
         context.dataStore.edit { it[Keys.PLAYER_STREAM_FACTS] = enabled }
+    }
+
+    /** Rows of the playlist's own films by what they are, above the groups of Films and Series. */
+    val filmPicks: Flow<Boolean> = prefsFlow { it[Keys.FILM_PICKS] ?: true }
+
+    suspend fun setFilmPicks(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.FILM_PICKS] = enabled }
+    }
+
+    /** The trailer behind a film's own page, without sound; null while the viewer has not said, then the device decides. */
+    val filmTrailer: Flow<Boolean?> = prefsFlow { it[Keys.FILM_TRAILER] }
+
+    suspend fun setFilmTrailer(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.FILM_TRAILER] = enabled }
     }
 
     /** The programme's text in the live player's channel info (title, times, what follows), in percent. */
@@ -3592,8 +3648,8 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             // How long the channel info stays up; the reader accepts only its own choices.
             Keys.INFO_HIDE_SECS)
         val bools = listOf(
-            Keys.GUIDE_SHOW_EMPTY, Keys.GUIDE_PREVIEW, Keys.ADULT_LOCK,
-            Keys.LIVE_PREVIEW, Keys.LIVE_PREVIEW_AUDIO, Keys.LIVE_PREVIEW_AUDIO_SET, Keys.PROGRAMME_POSTERS, Keys.SEEK_POSTER, Keys.CAT_ALL, Keys.CAT_RECENT, Keys.CAT_ARCHIVE, Keys.HERO_PREVIEW, Keys.PREFER_SDR, Keys.AUTO_FRAME_RATE, Keys.AFR_MATCH_RESOLUTION, Keys.AUTO_FRAME_RATE_PROMPTED, Keys.PLAYER_CLOCK, Keys.PLAYER_RECENTS, Keys.PLAYER_CORNER_CLOCK, Keys.PLAYER_GLASS_PANEL, Keys.CHANNEL_SPINNER, Keys.PLAYER_ABOUT, Keys.PLAYER_STREAM_FACTS, Keys.PLAYER_PROGRAMME_FIRST, Keys.PLAYER_PANEL_COLUMNS, Keys.PLAYER_PANEL_DWELL, Keys.FESTIVE, Keys.ANDROID_TV_HOME, Keys.HW_DECODING, Keys.SOFTWARE_DECODE_ABOVE_1080P,
+            Keys.GUIDE_SHOW_EMPTY, Keys.GUIDE_PREVIEW, Keys.ADULT_LOCK, Keys.NAV_FILMS_APART,
+            Keys.LIVE_PREVIEW, Keys.LIVE_PREVIEW_AUDIO, Keys.LIVE_PREVIEW_AUDIO_SET, Keys.PROGRAMME_POSTERS, Keys.FILM_PICKS, Keys.FILM_TRAILER, Keys.SEEK_POSTER, Keys.CAT_ALL, Keys.CAT_RECENT, Keys.CAT_ARCHIVE, Keys.HERO_PREVIEW, Keys.PREFER_SDR, Keys.AUTO_FRAME_RATE, Keys.AFR_MATCH_RESOLUTION, Keys.AUTO_FRAME_RATE_PROMPTED, Keys.PLAYER_CLOCK, Keys.PLAYER_RECENTS, Keys.PLAYER_CORNER_CLOCK, Keys.PLAYER_GLASS_PANEL, Keys.CHANNEL_SPINNER, Keys.PLAYER_ABOUT, Keys.PLAYER_STREAM_FACTS, Keys.PLAYER_PROGRAMME_FIRST, Keys.PLAYER_PANEL_COLUMNS, Keys.PLAYER_PANEL_DWELL, Keys.FESTIVE, Keys.ANDROID_TV_HOME, Keys.HW_DECODING, Keys.SOFTWARE_DECODE_ABOVE_1080P,
             Keys.VOD_PREFER_EXO, Keys.MEASURED_STREAM_STATS, Keys.DETAILED_DIAGNOSTICS, Keys.DIRECT_TUNE, Keys.CYCLIC_SCROLL, Keys.BACK_TO_CHANNEL, Keys.LIVE_LEFT_RIGHT_REWINDS, Keys.EXTERNAL_PLAYER,
             Keys.EXTERNAL_PLAYER_LIVE, Keys.EXTERNAL_PLAYER_MOVIES, Keys.EXTERNAL_PLAYER_SERIES, Keys.UPDATE_CHECK_ON_START, Keys.CLOSE_ON_SLEEP, Keys.SURROUND_SOUND, Keys.AUTO_PLAY_NEXT, Keys.PROXY_ENABLED,
             Keys.WEATHER_ENABLED, Keys.WEATHER_FAHRENHEIT, Keys.RESUME_LAST_CHANNEL, Keys.METADATA_ENABLED, Keys.CH_NAV_ENABLED,

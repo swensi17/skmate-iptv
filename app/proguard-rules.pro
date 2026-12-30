@@ -35,3 +35,8 @@
 # signature; R8 must keep both or a release build cannot tell an int setting from a text one.
 -keepattributes Signature
 -keepclassmembers class tv.own.owntv.core.settings.SettingsRepository$Keys { *; }
+
+# The page of a site's player calls these by name (SiteView).
+-keepclassmembers class tv.own.owntv.ui.components.SiteView$Ear {
+    @android.webkit.JavascriptInterface <methods>;
+}

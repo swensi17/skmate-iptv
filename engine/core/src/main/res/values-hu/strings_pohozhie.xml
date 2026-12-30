@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_parts">További részek</string>
+    <string name="title_like">Hasonlók</string>
+    <string name="title_actor_none">%1$s: nincs más cím a könyvtáradban</string>
+</resources>

@@ -1,5 +1,6 @@
 package tv.own.owntv.player
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import kotlinx.coroutines.flow.StateFlow
 import tv.own.owntv.core.content.EpisodeOrder
@@ -8,6 +9,8 @@ import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.series.SeriesViewModel
+import tv.own.owntv.features.title.playingMoviePage
+import tv.own.owntv.features.title.playingShowPage
 
 /** The show on screen: its episodes, the one that plays, how much of each was seen (0..1), and the way to another. */
 internal class FilmEpisodes(
@@ -19,19 +22,22 @@ internal class FilmEpisodes(
 )
 
 /** What the player alone does not know about the film or the episode on screen. */
-internal class FilmExtras(val about: StateFlow<String?>, val episodes: FilmEpisodes?)
+internal class FilmExtras(
+    val episodes: FilmEpisodes?,
+    /** Its own page from the library, over the player. */
+    val page: @Composable (player: PlaybackEngine, onDismiss: () -> Unit) -> Unit,
+)
 
 /** A recording or an archive has none of it: null for those. */
 internal fun filmExtras(source: MainSection?, movies: MovieViewModel, series: SeriesViewModel) = when (source) {
-    MainSection.MOVIES -> FilmExtras(movies.playingAbout, episodes = null)
+    MainSection.MOVIES -> FilmExtras(episodes = null) { player, close -> playingMoviePage(movies, player, close) }
     MainSection.SERIES -> FilmExtras(
-        series.playingAbout,
         FilmEpisodes(
             show = { series.playingSeries.value?.name.orEmpty() },
             all = series.playingEpisodes, playing = series.playingEpisode, seen = series.playingSeen,
             play = series::playAnother,
         ),
-    )
+    ) { player, close -> playingShowPage(series, player, close) }
     else -> null
 }
 

@@ -1854,7 +1854,6 @@
     <string name="versions_restore">5. सब कुछ वापस लाएँ</string>
     <string name="versions_restore_desc">पहली स्क्रीन पर बैकअप चुनें और फिर Download फ़ोल्डर में <xliff:g id="file">%1$s</xliff:g>। पूछने पर फ़ाइलों की अनुमति दें। नई सेटिंग छोड़ दी जाती हैं।</string>
     <string name="versions_storage_failed">Download फ़ोल्डर में लिखा नहीं जा सका।</string>
-    <string name="live_screen_title">आपके चैनल</string>
     <string name="content_preview_pick_channel">यहाँ देखने के लिए कोई चैनल चुनें</string>
     <string name="content_no_guide">इस चैनल की टीवी गाइड नहीं है</string>
     <string name="content_no_guide_short">टीवी गाइड नहीं है</string>

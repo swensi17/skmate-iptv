@@ -84,6 +84,8 @@ class SourceImporter(
             val invalidLocale: Boolean = false,
             /** The source as it stands after the sync — the host uses it to offer a guide sync. */
             val source: SourceEntity? = null,
+            /** Films and series alone: it went among the libraries. */
+            val isLibrary: Boolean = false,
         ) : ImportState
         data class Failed(val failure: SetupFailure) : ImportState
         /** Encrypted backup needs the backup password before restoring; [retry] after a wrong attempt.
@@ -104,6 +106,9 @@ class SourceImporter(
      * partial content.
      */
     var backgroundHandoff = false
+
+    /** "Add a library" was pressed: the next playlist goes among the libraries, whatever it has beside films. */
+    var asLibrary = false
 
     private var createdProfileId = -1L
     private var createdProfileName = ""
@@ -314,7 +319,14 @@ class SourceImporter(
                 is SyncResult.Success -> {
                     // Just the playlist content — EPG is added separately (Settings → EPG sources).
                     val counts = importFinalizer.finalize(source, deferIndexes = freshSync)
-                    if (makeDefault) settings.setDefaultSource(source.id)
+                    // A playlist the viewer has already is never moved on its own.
+                    val isLibrary = if (asLibrary) {
+                        counts.hasFilms || remainder.movies || remainder.series
+                    } else {
+                        freshSync && source.type == SourceType.M3U && counts.isFilmsOnly
+                    }
+                    if (isLibrary) settings.setSourceLibrary(source.id, true)
+                    if (makeDefault && !isLibrary) settings.setDefaultSource(source.id)
                     val syncedSource = sourceDao.getById(source.id) ?: source
                     if (enqueueRemainder) enqueueRemainderSync(source, contentTypes, enabledScope)
                     if (freshSync && !remainder.hasAny) catalogSyncScheduler.enqueueContentIndexBuild(reason = "fresh_add")
@@ -323,6 +335,7 @@ class SourceImporter(
                         warnings = result.warnings,
                         remainder = remainder,
                         source = syncedSource,
+                        isLibrary = isLibrary,
                     )
                     runCatching { launcherIntegrationRepository.refreshProfile(profileId) }
                 }
@@ -540,3 +553,11 @@ class SourceImporter(
         const val STALKER_TEST_SOURCE_ID = -1L
     }
 }
+
+private val SyncCounts.hasFilms: Boolean get() = movies + series > 0
+
+/** Nine titles of ten are films or series: a library, not a playlist of channels. */
+internal val SyncCounts.isFilmsOnly: Boolean
+    get() = hasFilms && (movies + series) >= FILMS_ALONE * (channels + movies + series)
+
+private const val FILMS_ALONE = 0.9

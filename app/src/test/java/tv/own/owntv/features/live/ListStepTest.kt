@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** ▲ and ▼ in the channel list: the buttons over it are always one ▲ from the first channel. */
+/** ▲ and ▼ in the channel list: a press goes round a looping one, the held ▲ leads to the buttons over it. */
 class ListStepTest {
 
     private fun up(from: Int, cyclic: Boolean = false, held: Boolean = false) =
@@ -14,9 +14,16 @@ class ListStepTest {
         listStep(from, 5, up = false, cyclic, held)
 
     @Test
-    fun `up on the first channel leads to the buttons, looping or not`() {
+    fun `up on the first channel leads to the buttons, in a looping list to the last one`() {
         assertEquals(ListStep.Tools, up(0))
-        assertEquals(ListStep.Tools, up(0, cyclic = true))
+        assertEquals(ListStep.Tools, up(0, held = true))
+        assertEquals(ListStep.Row(4), up(0, cyclic = true))
+    }
+
+    @Test
+    fun `the held up of a looping list leads to the buttons`() {
+        assertEquals(ListStep.Tools, up(0, cyclic = true, held = true))
+        assertEquals(ListStep.Tools, listStep(0, 1, up = true, cyclic = true, held = false))
     }
 
     @Test

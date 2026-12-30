@@ -4,7 +4,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** One credited actor: the name shown, plus the TMDB profile photo path (null when TMDB has no photo). */
-data class CastMember(val name: String, val profilePath: String? = null)
+/** [id]: the person's number at TMDB; null in what an older version kept. */
+data class CastMember(val name: String, val profilePath: String? = null, val id: Int? = null)
 
 /**
  * Serialization for the cached `castJson` column.
@@ -27,6 +28,7 @@ object MetadataCast {
 
     private const val KEY_NAME = "n"
     private const val KEY_PROFILE = "p"
+    private const val KEY_ID = "i"
 
     fun parse(json: String?): List<CastMember> {
         if (json.isNullOrBlank()) return emptyList()
@@ -39,7 +41,7 @@ object MetadataCast {
                 if (obj != null) {
                     val name = obj.optString(KEY_NAME).takeIf { it.isNotBlank() } ?: continue
                     val path = obj.optString(KEY_PROFILE).takeIf { it.isNotBlank() && it != "null" }
-                    out += CastMember(name, path)
+                    out += CastMember(name, path, obj.optInt(KEY_ID).takeIf { it > 0 })
                 } else {
                     val name = arr.optString(i).takeIf { it.isNotBlank() } ?: continue
                     out += CastMember(name)
@@ -54,7 +56,8 @@ object MetadataCast {
             put(
                 JSONObject()
                     .put(KEY_NAME, member.name)
-                    .apply { member.profilePath?.let { put(KEY_PROFILE, it) } },
+                    .apply { member.profilePath?.let { put(KEY_PROFILE, it) } }
+                    .apply { member.id?.let { put(KEY_ID, it) } },
             )
         }
     }.toString()

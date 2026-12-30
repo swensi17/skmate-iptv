@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_parts">Andre deler</string>
+    <string name="title_like">Lignende</string>
+    <string name="title_actor_none">%1$s: ingen andre titler i biblioteket ditt</string>
+</resources>

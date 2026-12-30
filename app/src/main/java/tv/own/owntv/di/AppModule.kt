@@ -13,6 +13,7 @@ import tv.own.owntv.features.customize.CustomizeItemsViewModel
 import tv.own.owntv.features.customize.CustomizeViewModel
 import tv.own.owntv.features.epg.EpgViewModel
 import tv.own.owntv.features.home.HomeViewModel
+import tv.own.owntv.features.kino.KinoViewModel
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.mobile.live.GroupsViewModel
 import tv.own.owntv.features.more.MoreCountsViewModel
@@ -120,6 +121,7 @@ val appModule = module {
         )
     }
     viewModelOf(::MovieViewModel)
+    viewModelOf(::KinoViewModel)
     viewModelOf(::SportsViewModel)
     viewModelOf(::SportsSettingsViewModel)
     viewModelOf(::SeriesViewModel)

@@ -1854,7 +1854,6 @@
     <string name="versions_restore">5. সব ফিরিয়ে আনুন</string>
     <string name="versions_restore_desc">প্রথম স্ক্রিনে ব্যাকআপ বাছুন, তারপর Download ফোল্ডারে <xliff:g id="file">%1$s</xliff:g>। চাইলে ফাইলের অনুমতি দিন। নতুনতর সেটিং বাদ যায়।</string>
     <string name="versions_storage_failed">Download ফোল্ডারে লেখা যায়নি।</string>
-    <string name="live_screen_title">আপনার চ্যানেল</string>
     <string name="content_preview_pick_channel">এখানে প্রিভিউ দেখতে একটি চ্যানেল বেছে নিন</string>
     <string name="content_no_guide">এই চ্যানেলের টিভি গাইড নেই</string>
     <string name="content_no_guide_short">টিভি গাইড নেই</string>

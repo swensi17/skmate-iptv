@@ -206,6 +206,7 @@ class ShellViewModel(
     /** The active (default) source's name for the sidebar; null means the profile has none. */
     val sourceSummary: StateFlow<String?> = settings.activeProfileId
         .flatMapLatest { pid -> if (pid < 0) flowOf(emptyList<tv.own.owntv.core.database.entity.SourceEntity>()) else sourceRepository.observeSources(pid) }
+        .combine(settings.librarySourceIds) { sources, libraries -> sources.filter { it.id !in libraries }.ifEmpty { sources } }
         .combine(settings.defaultSourceId) { sources, defaultId ->
             when {
                 sources.isEmpty() -> null
@@ -290,7 +291,9 @@ class ShellViewModel(
                 // MORE is exempt for the same reason SETTINGS is: it is a pinned rail item, not a
                 // browse section, so it is never in `visible` and would otherwise be redirected away
                 // from the moment the user changed anything in Nav menu customization.
-                if (current in visible || current in NEVER_LEFT) {
+                // A film or a show opened from the hall, the search or Home has its page in a section behind the hall.
+                val shown = MainSection.shownFor(current, visible)
+                if (shown in visible || current in NEVER_LEFT) {
                     return@onEach
                 }
                 _selectedSection.value = MainSection.browseOrder.firstOrNull { it in visible } ?: MainSection.SETTINGS

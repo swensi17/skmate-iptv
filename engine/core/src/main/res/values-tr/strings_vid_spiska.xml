@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_look_title">Kanal listesi görünümü</string>
+    <string name="live_look_rows">Ekrandaki kanallar</string>
+    <string name="live_look_rows_auto">Otomatik</string>
+    <string name="live_look_window">Önizleme penceresi</string>
+    <string name="live_look_window_normal">Normal</string>
+    <string name="live_look_window_large">Büyük</string>
+    <string name="live_look_window_huge">Çok büyük</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picks_now">Азыр көрүп жатышат</string>
+    <string name="picks_new">Жаңылары</string>
+    <string name="picks_best">Жогорку рейтинг</string>
+    <string name="picks_added">Жакында кошулган</string>
+    <string name="picks_all">Бардык категориялар</string>
+    <string name="settings_film_trailer">Фильм барагындагы трейлер</string>
+    <string name="settings_film_picks">Фильмдер менен сериалдардагы топтомдор</string>
+</resources>

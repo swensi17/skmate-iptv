@@ -1893,7 +1893,6 @@
     <string name="versions_restore">5. Recuperarlo todo</string>
     <string name="versions_restore_desc">En la primera pantalla elige una copia y después <xliff:g id="file">%1$s</xliff:g> en la carpeta Download. Permite el acceso a los archivos si lo pide. Los ajustes más nuevos se omiten.</string>
     <string name="versions_storage_failed">No se pudo escribir en la carpeta Download.</string>
-    <string name="live_screen_title">Tus canales</string>
     <string name="content_preview_pick_channel">Elige un canal para verlo aquí</string>
     <string name="content_no_guide">Este canal no tiene guía de TV</string>
     <string name="content_no_guide_short">Sin guía de TV</string>

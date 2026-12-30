@@ -1,4 +1,4 @@
-@file:Suppress("FunctionNaming", "MagicNumber", "MaxLineLength")
+@file:Suppress("FunctionNaming", "LongParameterList", "MagicNumber", "MaxLineLength")
 
 package tv.own.owntv.features.title
 
@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -46,7 +45,6 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.min
 import kotlinx.coroutines.launch
-import tv.own.owntv.features.live.edgeScrollSpec
 import tv.own.owntv.features.shell.TvBoxNav
 import tv.own.owntv.features.shell.components.TvBoxMenuFill
 import tv.own.owntv.features.touch.TouchBack
@@ -73,58 +71,90 @@ internal val titlePageColor: Color
  * the rest is under it.
  */
 @Composable
-internal fun TitlePage(ui: TitleUi, actions: TitleActions, trailerKey: String?, onExit: () -> Unit) {
+internal fun TitlePage(
+    ui: TitleUi,
+    actions: TitleActions,
+    trailerKey: String?,
+    onExit: () -> Unit,
+    more: MoreUi? = null,
+    /** A strip right under the first screen, with the page's edge: the parts of a film. */
+    parts: (@Composable (edge: Dp, modifier: Modifier) -> Unit)? = null,
+) {
     // Null until it has been watched once: only then the cursor has a button to come back to.
     var trailer by remember { mutableStateOf<Boolean?>(null) }
     val play = remember { FocusRequester() }
     val trailerButton = remember { FocusRequester() }
-    TitleWindow(onExit) {
+    // Not over the film in the player: that one has the device's decoder.
+    val clip = rememberFilmTrailer(trailerKey.takeIf { actions.goOn == null && ui.backdrop != null }, touch = false)
+    TitleWindow(onExit) { pointer ->
         val page = titlePageColor
-        val list = rememberLazyListState()
-        val moves = rememberScreenMoves(list)
-        LaunchedEffect(Unit) { landOn(play) }
+        val list = remember { more?.place?.list ?: LazyListState() }
+        val moves = rememberScreenMoves(list, pointer)
+        val isCovered = more?.place?.isCovered == true
+        LaunchedEffect(isCovered) { if (!isCovered) landOn(more.cardLeft, play) }
+        holdTrailer(clip) { trailer == true || list.isScrolled }
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val across = maxWidth
             val tall = maxHeight
-            BackdropBehind(ui.backdrop, page, list, across * PICTURE_WIDTH)
+            BackdropBehind(ui.backdrop, page, list, across * PICTURE_WIDTH, clip = clip)
             TitleList(list) {
                 item(key = "head") {
                     Head(ui, actions.watched == true, across, tall) {
+                        // Back from the film the cursor is on the button, not on a poster it was on before.
+                        val leave = { from: Long ->
+                            more?.place?.at = null
+                            actions.onPlay(from)
+                        }
                         val shown = TitleActions(
-                            actions.resumeMs, actions.onPlay, actions.favourite, actions.onFavourite, actions.watched, actions.onWatched,
-                            onTrailer = if (trailerKey == null) null else ({ trailer = true }),
+                            actions.resumeMs, clip.before { leave(it) }, actions.favourite, actions.onFavourite, actions.watched, actions.onWatched,
+                            onTrailer = trailerKey?.let { { clip.before { trailer = true }(0) } },
+                            goOn = actions.goOn,
                         )
                         TitleButtons(shown, play, trailerButton, Modifier.onFocusChanged { if (it.hasFocus) moves.top() })
                     }
                 }
-                titleDetails(ui, across * EDGE, moves::below)
+                if (parts != null) {
+                    item(key = "parts") {
+                        parts(across * EDGE, Modifier.padding(top = PARTS_OVER.mpx).onFocusChanged { if (it.hasFocus) moves.below() })
+                    }
+                }
+                titleDetails(ui, across * EDGE, more, moves::below)
             }
         }
         if (trailer == true && trailerKey != null) {
-            TrailerPlayerScreen(videoKey = trailerKey, title = ui.title, onExit = { trailer = false })
+            TrailerPlayerScreen(trailerKey, ui.title, ui.backdrop, onExit = { trailer = false })
         }
-        LaunchedEffect(trailer) { if (trailer == false) landOn(trailerButton) }
+        LaunchedEffect(trailer) { if (trailer == false) landOn(null, trailerButton) }
     }
 }
+
+/** The poster the page was left by, when it comes on screen again. */
+private val MoreUi?.cardLeft: FocusRequester? get() = this?.place?.let { place -> place.card.takeIf { place.at != null } }
 
 /** What is known of a show, on a page of its own over its episodes. */
 @Composable
-internal fun TitleDetailsPage(ui: TitleUi, onExit: () -> Unit) = TitleWindow(onExit) {
+internal fun TitleDetailsPage(ui: TitleUi, more: MoreUi?, onExit: () -> Unit) = TitleWindow(onExit) { _ ->
     val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { landOn(first) }
+    LaunchedEffect(Unit) { landOn(more.cardLeft, first) }
     BoxWithConstraints(Modifier.fillMaxSize().focusRequester(first).focusGroup()) {
         val edge = maxWidth * EDGE
-        TitleList(rememberLazyListState()) { titleDetails(ui, edge) {} }
+        TitleList(remember { more?.place?.list ?: LazyListState() }) { titleDetails(ui, edge, more) {} }
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun TitleWindow(onExit: () -> Unit, content: @Composable BoxScope.() -> Unit) =
+private fun TitleWindow(onExit: () -> Unit, content: @Composable BoxScope.(Pointer) -> Unit) =
     OwnTVPopup(onDismissRequest = onExit, stageLayout = true, stageScaled = false) {
         val back = remember(onExit) { BackKey(onExit) }
-        CompositionLocalProvider(LocalInkFocus provides true) {
-            Box(Modifier.fillMaxSize().background(titlePageColor).onPreviewKeyEvent(back::take).trapAllFocusExit()) {
-                content()
+        val pointer = remember { Pointer() }
+        val sight = remember(pointer) { StillUnderPointer(pointer) }
+        CompositionLocalProvider(LocalInkFocus provides true, LocalBringIntoViewSpec provides sight) {
+            Box(
+                Modifier.fillMaxSize().background(titlePageColor).pointed(pointer).onPreviewKeyEvent(back::take)
+                    .trapAllFocusExit(),
+            ) {
+                content(pointer)
                 TouchBack(Modifier.align(Alignment.TopStart), onExit)
             }
         }
@@ -144,20 +174,26 @@ private class BackKey(private val onBack: () -> Unit) {
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun TitleList(state: LazyListState, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) =
-    CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
-        ListColumn(Modifier.fillMaxSize(), state, large = true, content = content)
-    }
+    ListColumn(Modifier.fillMaxSize(), state, large = true, content = content)
 
 /** At the top end of the page, [across] wide, and up with it as it scrolls. */
+@Suppress("LongParameterList")
 @Composable
-internal fun BoxScope.BackdropBehind(url: String?, page: Color, list: LazyListState, across: Dp, shade: Shade = Shade.Wide) = TitleBackdrop(
+internal fun BoxScope.BackdropBehind(
+    url: String?,
+    page: Color,
+    list: LazyListState,
+    across: Dp,
+    shade: Shade = Shade.Wide,
+    clip: FilmTrailer? = null,
+) = TitleBackdrop(
     url, page, shade,
     Modifier.align(Alignment.TopEnd).width(across).aspectRatio(PICTURE_RATIO).graphicsLayer {
         translationY = if (list.firstVisibleItemIndex == 0) -list.firstVisibleItemScrollOffset.toFloat() else -size.height
     },
+    clip,
 )
 
 /** The poster and beside it the buttons at its foot with the words right over them: what comes later grows upwards. */
@@ -179,7 +215,11 @@ private fun Head(ui: TitleUi, watched: Boolean, across: Dp, tall: Dp, buttons: @
 }
 
 /** The page goes by screens: the first with the buttons, the second from the plot on. */
-private class ScreenMoves(private val scope: kotlinx.coroutines.CoroutineScope, private val list: LazyListState) {
+private class ScreenMoves(
+    private val scope: kotlinx.coroutines.CoroutineScope,
+    private val list: LazyListState,
+    private val pointer: Pointer,
+) {
     fun top() = to(0)
 
     /** The first screen leaves whole: no strip of the poster over what is being read. */
@@ -188,6 +228,7 @@ private class ScreenMoves(private val scope: kotlinx.coroutines.CoroutineScope, 
     }
 
     private fun to(item: Int) {
+        if (pointer.isOn) return
         scope.launch {
             // After the scroll of the focus itself: this one is the last word.
             withFrameNanos { }
@@ -197,17 +238,23 @@ private class ScreenMoves(private val scope: kotlinx.coroutines.CoroutineScope, 
 }
 
 @Composable
-private fun rememberScreenMoves(list: LazyListState): ScreenMoves {
+private fun rememberScreenMoves(list: LazyListState, pointer: Pointer): ScreenMoves {
     val scope = rememberCoroutineScope()
-    return remember(list, scope) { ScreenMoves(scope, list) }
+    return remember(list, scope, pointer) { ScreenMoves(scope, list, pointer) }
 }
 
 /** The window has the keys a frame or two after it is on screen. */
-private suspend fun landOn(target: FocusRequester) {
+private suspend fun landOn(first: FocusRequester?, other: FocusRequester) {
+    if (first != null && takes(first)) return
+    takes(other)
+}
+
+private suspend fun takes(target: FocusRequester): Boolean {
     repeat(LAND_TRIES) {
         withFrameNanos { }
-        if (runCatching { target.requestFocus() }.getOrDefault(false)) return
+        if (runCatching { target.requestFocus() }.getOrDefault(false)) return true
     }
+    return false
 }
 
 private const val EDGE = 84f / 1920
@@ -220,4 +267,5 @@ private const val POSTER_HIGH = 0.54f
 private const val HEAD_TOP = 170f / 1080
 internal const val PICTURE_WIDTH = 1400f / 1920
 internal const val PICTURE_RATIO = 16f / 9
+private const val PARTS_OVER = 44
 private const val LAND_TRIES = 12

@@ -551,7 +551,6 @@
     <string name="update_downloaded">Güncelleme indirildi</string>
     <string name="update_background">Arka planda iniyor: izlemeye devam edin, hazır olunca haber vereceğiz.</string>
     <string name="update_conflict">Bu güncelleme yüklü uygulamaya uymuyor (farklı imza veya daha eski sürüm). Bunun yerine sürüm sayfasından yükleyin.</string>
-    <string name="live_screen_title">Kanallarınız</string>
     <string name="live_sort_title">Kanalları sırala</string>
     <string name="live_sort_alpha_desc">Z–A</string>
     <string name="live_sort_alpha_desc_hint">Z\'den A\'ya</string>

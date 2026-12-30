@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_look_title">चैनल सूची का रूप</string>
+    <string name="live_look_rows">स्क्रीन पर चैनल</string>
+    <string name="live_look_rows_auto">स्वचालित</string>
+    <string name="live_look_window">पूर्वावलोकन विंडो</string>
+    <string name="live_look_window_normal">सामान्य</string>
+    <string name="live_look_window_large">बड़ी</string>
+    <string name="live_look_window_huge">बहुत बड़ी</string>
+</resources>

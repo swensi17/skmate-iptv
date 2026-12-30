@@ -303,6 +303,8 @@ fun EpgScreen(
     // cursor stays on its channel. A category just picked starts from its first row instead.
     var focusedId by remember { mutableStateOf<Long?>(null) }
     var toFirstRow by remember { mutableStateOf(false) }
+    // A group was picked and the cursor has not landed yet: with nothing in it, it lands on the button there.
+    var groupPicked by remember { mutableStateOf(false) }
     var gridHasFocus by remember { mutableStateOf(false) }
     LaunchedEffect(state.channels, state.filter) {
         if (toFirstRow) {
@@ -317,7 +319,7 @@ fun EpgScreen(
         }
     }
     var cursorTime by remember { mutableStateOf(0L) }
-    // Row stage (false): ▲ ▼ move between channels, ◀ leaves for the menu. Cell stage (true): ◀ ▶ go
+    // Row stage (false): ▲ ▼ move between channels, ◀ opens the groups. Cell stage (true): ◀ ▶ go
     // through the programmes. Without it, reaching the channel list meant ◀ past every programme.
     var inCellMode by remember { mutableStateOf(false) }
     // The cursor stands on what is on now, and goes along with the clock; false on a time the viewer chose.
@@ -505,7 +507,11 @@ fun EpgScreen(
         onDispose { onEntryHook?.invoke(null) }
     }
 
-    BackHandler(enabled = sheetOpen) { sheetOpen = false; runCatching { categoryTool.requestFocus() } }
+    BackHandler(enabled = sheetOpen) {
+        sheetOpen = false
+        // The TV-box guide has no control line: the groups were opened from the grid.
+        if (tv.own.owntv.features.shell.TvBoxNav) focusGrid() else runCatching { categoryTool.requestFocus() }
+    }
     LaunchedEffect(sheetOpen) {
         if (sheetOpen) { withFrameNanos { }; runCatching { sheetFocus.requestFocus() } } else sheetHadFocus = false
     }
@@ -675,7 +681,23 @@ fun EpgScreen(
                     body = epgMessageText(EpgMessage.MismatchedIds),
                     action = stringResource(R.string.content_epg_match_button), actionIcon = OwnTVIcon.EPG, onAction = vm::autoMatchEpg,
                 )
-                state.channels.isEmpty() -> GuideEmpty(title = state.message?.let { epgMessageText(it) } ?: stringResource(R.string.content_epg_no_guide))
+                // A group with nothing in the guide: the way to another one stands right here.
+                state.channels.isEmpty() -> {
+                    val again = remember { FocusRequester() }
+                    LaunchedEffect(Unit) {
+                        if (!groupPicked) return@LaunchedEffect
+                        groupPicked = false
+                        withFrameNanos { }
+                        runCatching { again.requestFocus() }
+                    }
+                    GuideEmpty(
+                        title = state.message?.let { epgMessageText(it) }
+                            ?: stringResource(R.string.content_epg_no_guide),
+                        action = stringResource(R.string.content_live_groups).takeIf { categoryKey != null },
+                        actionIcon = OwnTVIcon.LIST,
+                        actionFocus = again, onAction = { sheetOpen = true },
+                    )
+                }
                 else -> {
                     val gx = fx(48) + labelW
                     val rulerH = roomFor(40.mpx, 17.mpxSp)
@@ -717,6 +739,7 @@ fun EpgScreen(
                                 .padding(start = fx(48), end = fx(64), top = rulerH + 8.mpx, bottom = ListFoot)
                                 .fillMaxSize()
                                 .onFocusChanged { gridHasFocus = it.hasFocus }
+                                .groupsKey({ !inCellMode }) { sheetOpen = true }
                                 .guidePaging(
                                     focused = { gridHasFocus },
                                     lastIndex = { state.channels.lastIndex },
@@ -757,6 +780,7 @@ fun EpgScreen(
                                     recordingStarts = recordingsByChannel[channel.id].orEmpty(),
                                     reminderStarts = remindersByChannel[channel.id].orEmpty(),
                                     onFocused = {
+                                        groupPicked = false
                                         focusedRow = index
                                         focusedId = channel.id
                                         if (cursorTime !in state.windowStart until state.windowEnd) cursorToNow()
@@ -806,6 +830,7 @@ fun EpgScreen(
                 onSelect = { idx ->
                     railItems.getOrNull(idx)?.key?.let { key ->
                         toFirstRow = key != (categoryKey ?: LiveKey.All)
+                        groupPicked = toFirstRow
                         if (overlay) overlayPick = key
                         if (liveMode) liveVm.select(key) else vm.setCategoryFilter(key)
                     }
@@ -980,6 +1005,7 @@ private fun GuideRow(
     var okDown by remember { mutableStateOf(false) }
     LaunchedEffect(focused, cursorTime, programmes) { if (focused) onShow(programmeAt(programmes, cursorTime)) }
     val rowSelected = focused && !cellMode
+    val pxPerMin = with(LocalDensity.current) { GuideGridDefaults.PxPerMin.toPx() }
     val tvBox = tv.own.owntv.features.shell.TvBoxNav
     // The lit tile's running title: a clock that ticks only while this row has the cursor.
     val marqueeClock = remember { androidx.compose.runtime.mutableLongStateOf(0L) }
@@ -1018,7 +1044,7 @@ private fun GuideRow(
                             true
                         }
                         Key.Menu -> { if (down) onMenu(programmeAt(progs, cursorTime)); true }
-                        // Row stage: the side of the menu leaves for it, the other steps into the programmes.
+                        // Row stage: the side of the menu is [groupsKey]'s, the other steps into the row.
                         // Inside a row the keys are physical: the timeline runs left to right in every language.
                         Key.DirectionLeft, Key.DirectionRight -> {
                             val inside = cellMode || e.sideKey == Key.DirectionRight
@@ -1033,6 +1059,11 @@ private fun GuideRow(
                     }
                 }
                 .focusable()
+                .guidePointer(
+                    timeAt = { x -> windowStart + guideTime(x + scrollPx(), pxPerMin) },
+                    onPick = { at -> focusRequester.requestFocus(); onCursor(at); onOk(programmeAt(programmes, at)) },
+                    onHold = { at -> focusRequester.requestFocus(); onCursor(at); onMenu(programmeAt(programmes, at)) },
+                )
                 // TV-box look: no bar over the row, the lit programme tile says where the cursor is.
                 .then(if (rowSelected && !tvBox) Modifier.stageFocusLook(tv.own.owntv.ui.stage.StageFocus.FX, 14.mpx) else Modifier),
         ) {
@@ -1071,9 +1102,27 @@ private fun GuideRow(
     }
 }
 
+/**
+ * TV-box look: from the row stage the side of the menu opens the groups, and the menu comes after them, as in the
+ * channel list. A held key that has just come out of the programmes does not run on into them.
+ */
+private fun Modifier.groupsKey(atRow: () -> Boolean, onGroups: () -> Unit): Modifier = onPreviewKeyEvent { e ->
+    val ours = tv.own.owntv.features.shell.TvBoxNav && atRow() && e.sideKey == Key.DirectionLeft
+    if (ours && e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) onGroups()
+    ours
+}
+
 /** An empty guide: what is missing, and — with no EPG added — the way to add one. */
+@Suppress("FunctionNaming", "LongParameterList")
 @Composable
-private fun GuideEmpty(title: String, body: String? = null, action: String? = null, actionIcon: OwnTVIcon = OwnTVIcon.ADD, onAction: () -> Unit = {}) {
+private fun GuideEmpty(
+    title: String,
+    body: String? = null,
+    action: String? = null,
+    actionIcon: OwnTVIcon = OwnTVIcon.ADD,
+    actionFocus: FocusRequester = remember { FocusRequester() },
+    onAction: () -> Unit = {},
+) {
     Box(Modifier.fillMaxSize().padding(bottom = 80.mpx), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(title, style = stageText(24, 700), color = StageColors.Text, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 900.mpx))
@@ -1082,7 +1131,10 @@ private fun GuideEmpty(title: String, body: String? = null, action: String? = nu
             }
             if (action != null) {
                 Spacer(Modifier.height(24.mpx))
-                StageButton(action, onClick = onAction, icon = actionIcon, height = 56.mpx, textSize = 19)
+                StageButton(
+                    action, onClick = onAction, icon = actionIcon, height = 56.mpx, textSize = 19,
+                    modifier = Modifier.focusRequester(actionFocus),
+                )
             }
         }
     }
@@ -1091,7 +1143,7 @@ private fun GuideEmpty(title: String, body: String? = null, action: String? = nu
 /**
  * How to move, under the programme beside the video (in place of action buttons,
  * which could not be reached without leaving the channel — they are all in Hold OK's menu). At row level:
- * OK Browse · ▲▼ Channels · ◀ Menu · Hold OK Options; inside a row: OK Watch · ◀ ▶ Programs · Back Channels.
+ * OK Browse · ▲▼ Channels · ◀ Groups · Hold OK Options; inside a row: OK Watch · ◀ ▶ Programs · Back Channels.
  */
 @Composable
 private fun GuideKeyHints(cellMode: Boolean) {
@@ -1106,7 +1158,7 @@ private fun GuideKeyHints(cellMode: Boolean) {
         listOf(
             stringResource(R.string.common_ok) to stringResource(R.string.content_key_browse),
             "▲ ▼" to stringResource(R.string.content_key_channels),
-            "◀" to stringResource(R.string.content_key_menu),
+            "◀" to stringResource(R.string.content_live_groups),
             stringResource(R.string.content_key_hold_ok) to stringResource(R.string.content_key_options),
         )
     }

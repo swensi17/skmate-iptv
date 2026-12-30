@@ -72,7 +72,7 @@ private fun MotionPrefs.Part.icon(): OwnTVIcon = when (this) {
     MotionPrefs.Part.PLAYER -> OwnTVIcon.PLAY_CIRCLE
     MotionPrefs.Part.PAGES -> OwnTVIcon.LAYERS
     MotionPrefs.Part.PRESS -> OwnTVIcon.LIST
-    MotionPrefs.Part.FAVOURITE -> OwnTVIcon.STAR
+    MotionPrefs.Part.FAVOURITE -> OwnTVIcon.FAVORITE
 }
 
 private fun TouchForce.label(): Int = when (this) {

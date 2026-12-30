@@ -67,6 +67,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -112,6 +113,10 @@ import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
 import java.util.Locale
+import tv.own.owntv.features.shell.components.posterAbout
+import tv.own.owntv.features.title.nameOver
+import tv.own.owntv.features.title.shownName
+import tv.own.owntv.features.title.shownYear
 
 /*
  * Home, Stage (hero, rows, pager). With Trending drawn full-bleed, the top of the screen
@@ -188,6 +193,7 @@ fun HomeScreen(
     val trendingToast = rememberInAppToast()
     var trailerVideoKey by remember { mutableStateOf<String?>(null) }
     var trailerTitle by remember { mutableStateOf<String?>(null) }
+    var trailerStill by remember { mutableStateOf<String?>(null) }
     var detailsItem by remember { mutableStateOf<TrendingHomeItem?>(null) }
     var detailsMetadata by remember { mutableStateOf<MetadataCacheEntity?>(null) }
     var detailsTmdbWins by remember { mutableStateOf(false) }
@@ -464,6 +470,7 @@ fun HomeScreen(
                                     onTrailer = { item ->
                                         vm.stopPreview()
                                         trailerTitle = item.snapshot.localizedTitle
+                                        trailerStill = trendingBackdrop(item)
                                         trailerVideoKey = item.snapshot.trailerKey
                                     },
                                     onDetails = { item ->
@@ -580,7 +587,8 @@ fun HomeScreen(
                                 title = row.displayTitle(),
                                 items = state.favoriteMovies,
                                 key = { it.id },
-                                name = { it.name },
+                                name = { it.shownName },
+                                about = { posterAbout(it.shownYear, it.rating) },
                                 poster = { it.posterUrl },
                                 start = contentStart,
                                 onItemClick = onOpenMovie,
@@ -594,7 +602,8 @@ fun HomeScreen(
                                 title = row.displayTitle(),
                                 items = state.favoriteSeries,
                                 key = { it.id },
-                                name = { it.name },
+                                name = { it.shownName },
+                                about = { posterAbout(it.shownYear, it.rating) },
                                 poster = { it.posterUrl },
                                 start = contentStart,
                                 onItemClick = onOpenSeries,
@@ -657,7 +666,7 @@ fun HomeScreen(
     }
 
     trailerVideoKey?.let { key ->
-        TrailerPlayerScreen(videoKey = key, title = trailerTitle) {
+        TrailerPlayerScreen(key, trailerTitle, trailerStill) {
             trailerVideoKey = null
             homeScope.launch {
                 kotlinx.coroutines.delay(60)
@@ -1226,7 +1235,8 @@ private fun ContinuePosterRow(
         ) {
             itemsIndexed(items, key = { _, item -> item.stableKey }) { index, item ->
                 StagePoster(
-                    title = item.title,
+                    title = nameOver(item.title, item.year),
+                    about = posterAbout(item.year, null),
                     onClick = { onItemClick(item) },
                     width = 196.mpx,
                     height = 294.mpx,
@@ -1243,12 +1253,14 @@ private fun ContinuePosterRow(
 }
 
 /** Favourite films or shows, in the user's Favorites order. OK opens the item, not a resume. */
+@Suppress("FunctionNaming", "LongParameterList")
 @Composable
 private fun <T> FavoritePosterRow(
     title: String,
     items: List<T>,
     key: (T) -> Long,
     name: (T) -> String,
+    about: @Composable (T) -> AnnotatedString?,
     poster: (T) -> String?,
     start: Dp,
     onItemClick: (T) -> Unit,
@@ -1267,6 +1279,7 @@ private fun <T> FavoritePosterRow(
             itemsIndexed(items, key = { _, item -> key(item) }) { index, item ->
                 StagePoster(
                     title = name(item),
+                    about = about(item),
                     onClick = { onItemClick(item) },
                     width = 196.mpx,
                     height = 294.mpx,
@@ -1310,13 +1323,13 @@ private fun TrendingPosterRow(
             itemsIndexed(items, key = { _, item -> item.stableKey }) { index, item ->
                 StagePoster(
                     title = when (item) {
-                        is TrendingHomeItem.Movie -> item.movie.name
-                        is TrendingHomeItem.Series -> item.series.name
+                        is TrendingHomeItem.Movie -> item.movie.shownName
+                        is TrendingHomeItem.Series -> item.series.shownName
                     },
+                    about = posterAbout(item.snapshot.year, item.snapshot.rating),
                     onClick = { onItemClick(item) },
                     width = 196.mpx,
                     height = 294.mpx,
-                    rating = item.snapshot.rating?.let(::ratingText),
                     modifier = Modifier
                         .then(if (index == 0 && firstItemFocusRequester != null) Modifier.focusRequester(firstItemFocusRequester) else Modifier)
                         .tracked(track = track)
@@ -1364,7 +1377,7 @@ private fun TrendingHomeItem.toDetailsUi(meta: MetadataCacheEntity?, tmdbWins: B
     }
     val tmdbPlot = meta?.overview?.takeIf { it.isNotBlank() } ?: snapshot.overview
     return MediaDetailsUi(
-        title = providerTitle,
+        title = nameOver(providerTitle, snapshot.year),
         subtitle = stringResource(if (this is TrendingHomeItem.Movie) R.string.home_trending_movie else R.string.home_trending_series),
         backdropUrl = MetadataImages.backdrop(meta?.backdropPath ?: snapshot.backdropPath, size = "w1280") ?: providerBackdrop,
         posterUrl = if (tmdbWins) {

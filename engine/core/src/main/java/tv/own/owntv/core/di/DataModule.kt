@@ -92,8 +92,13 @@ val dataModule = module {
     single { ConnectivityObserver(androidContext()) }
     single { CustomizationStore(androidContext()) }
     single { tv.own.owntv.core.epg.LogoFiles(androidContext(), get()) }
-    // settings, sourceDao, customize, channelDao, epgDao, epgRepository, profileDao
-    single { tv.own.owntv.core.epg.GuideAutoLink(get(), get(), get(), get(), get(), get(), get(), get()) }
+    single {
+        tv.own.owntv.core.epg.SpareGuide(androidContext(), get(), get()) {
+            tv.own.owntv.core.epg.GuideDefaults.read(androidContext().assets)
+        }
+    }
+    // settings, sourceDao, customize, channelDao, epgDao, epgRepository, profileDao, epgSources, spare, categoryDao
+    single { tv.own.owntv.core.epg.GuideAutoLink(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { tv.own.owntv.core.epg.EpgSourceStore(androidContext()) }
     // The screen layout an AI assistant set through MCP (empty = the standard look).
     single { tv.own.owntv.core.uispec.UiSpecStore(androidContext()) }
@@ -146,6 +151,25 @@ val dataModule = module {
     }
     // Films and series of a playlist made of cinema channels: TMDB's word on their titles, kept for a month.
     single { tv.own.owntv.core.metadata.CinemaLookup(androidContext(), get(), get()) }
+    // Rows of the playlist's own films and series; TMDB's best known ones are kept in a file for three days.
+    single { tv.own.owntv.core.picks.FilmCatalogStore(androidContext(), get()) }
+    single {
+        val locales = get<tv.own.owntv.core.i18n.LocaleStore>()
+        tv.own.owntv.core.picks.MoviePicks(get(), get(), get(), get()) {
+            locales.currentTag.value.ifBlank { java.util.Locale.getDefault().language }
+        }
+    }
+    single {
+        val locales = get<tv.own.owntv.core.i18n.LocaleStore>()
+        tv.own.owntv.core.picks.SeriesPicks(get(), get(), get(), get()) {
+            locales.currentTag.value.ifBlank { java.util.Locale.getDefault().language }
+        }
+    }
+    // Under a film's page: the other parts, films like it, those of an actor, all from the viewer's own library.
+    single { tv.own.owntv.core.picks.FilmMore(get(), get(), get(), get(), get()) }
+    // The film hall: SkMate's own catalogue and the list the films of a viewer's library are known by.
+    single { tv.own.owntv.core.kino.KinoStore(androidContext(), get()) }
+    single { tv.own.owntv.core.kino.KinoLibrary(get(), get(), get(), get(), get()) }
     // Gates the TMDB Trending download to once every 5–8 days per playlist and holds the shared
     // candidate list; deliberately DataStore, not Room (derived state, no migration, no backup).
     single { tv.own.owntv.core.trending.TrendingScheduleStore(androidContext()) }

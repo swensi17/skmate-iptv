@@ -110,6 +110,8 @@ class ImportFinalizer(
             val known = epgSourceStore.getAll().map { it.url }
             for (guide in tv.own.owntv.core.epg.GuideDefaults.toAttach(wanted, known, epgSourceStore.dismissed())) {
                 val added = epgSourceStore.add(guide.name, guide.url, source.userAgent.takeIf { guide.name == source.name })
+                // On the list, but downloaded only if the others leave many channels empty (SpareGuide).
+                if (guide.spare) continue
                 settings.setEpgAutoRefresh(added.id, tv.own.owntv.core.settings.EpgRefresh(tv.own.owntv.core.settings.EpgAutoRefresh.HOURS_24))
                 if (guide.logos) settings.setEpgUseLogos(added.id, true)
                 epgSyncScheduler.enqueueSync(added.id, reason = "auto_guide", policy = androidx.work.ExistingWorkPolicy.KEEP)

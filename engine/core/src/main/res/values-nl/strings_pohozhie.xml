@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_parts">Andere delen</string>
+    <string name="title_like">Vergelijkbaar</string>
+    <string name="title_actor_none">%1$s: geen andere titels in je bibliotheek</string>
+</resources>

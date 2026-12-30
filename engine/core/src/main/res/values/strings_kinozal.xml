@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Heading of the section with films to watch at once: the app's own and the viewer's libraries. -->
+    <string name="kino_title">Library</string>
+    <!-- The section's name in the menu and in the tab bar. -->
+    <string name="kino_nav">Films</string>
+    <!-- Filter by type: everything. -->
+    <string name="kino_all">All</string>
+    <!-- Filter by type. -->
+    <string name="kino_movies">Movies</string>
+    <!-- Filter by type, and the heading of a row. -->
+    <string name="kino_series">Series</string>
+    <!-- Filter by type, and the heading of a row. -->
+    <string name="kino_toons">Cartoons</string>
+    <!-- Filter button. -->
+    <string name="kino_genre">Genre</string>
+    <!-- Filter button: the decade of a film. -->
+    <string name="kino_years">Years</string>
+    <!-- Filter button. -->
+    <string name="kino_country">Country</string>
+    <!-- Filter button: the provider's categories. -->
+    <string name="kino_category">Category</string>
+    <!-- In the list of categories: no filter. -->
+    <string name="kino_every">All</string>
+    <!-- Switch in the settings of the menu: Films and Series as items of their own beside the library. -->
+    <string name="settings_nav_films_apart">Films and series apart</string>
+    <!-- Filter button: which library the films are from. -->
+    <string name="kino_from">Source</string>
+    <!-- Heading of the list of orders. -->
+    <string name="kino_order">Order</string>
+    <!-- Order of films: the best known first. -->
+    <string name="kino_order_known">Popular</string>
+    <!-- Order of films. -->
+    <string name="kino_order_new">Newest first</string>
+    <!-- Order of films. -->
+    <string name="kino_order_old">Oldest first</string>
+    <!-- Order of films. -->
+    <string name="kino_order_best">Top rated</string>
+    <!-- Order of films. -->
+    <string name="kino_order_az">A to Z</string>
+    <!-- In a list of genres, years or countries: no filter. -->
+    <string name="kino_any">Any</string>
+    <!-- Button: takes every filter off. -->
+    <string name="kino_reset">Reset</string>
+    <!-- Shown when nothing fits the filters. -->
+    <string name="kino_none">No such films</string>
+    <!-- Shown with a Retry button. -->
+    <string name="kino_offline">The list of films did not load</string>
+    <!-- Shown with a Set up button when every library is switched off. -->
+    <string name="kino_empty">The sources are off</string>
+    <!-- Button: opens the settings of the libraries. -->
+    <string name="kino_set_up">Set up</string>
+    <!-- In the list of sources. -->
+    <string name="kino_everywhere">All sources</string>
+    <!-- A source of films: the channels of film studios. -->
+    <string name="kino_from_studios">Film studios</string>
+    <!-- A source of films, and the heading of a row. -->
+    <string name="kino_from_world">World classics</string>
+    <!-- Placeholder of the search field. -->
+    <string name="kino_search_hint">Films and series</string>
+    <!-- Heading in the playlists' settings. -->
+    <string name="kino_libraries">Libraries</string>
+    <!-- Button in the playlists' settings. -->
+    <string name="kino_add">Add a library</string>
+    <!-- Under the button that adds a library. -->
+    <string name="kino_add_hint">A link to films and series</string>
+    <!-- Short message over the name of a playlist that has only films in it. -->
+    <string name="kino_added">Now a library</string>
+    <!-- A country of films. -->
+    <string name="kino_ussr">USSR</string>
+    <!-- Heading of a row. -->
+    <string name="kino_row_top">Top 10</string>
+    <!-- Heading of a row. -->
+    <string name="kino_row_added">Recently added</string>
+    <!-- Heading of a row. -->
+    <string name="kino_row_studios">Studios</string>
+    <!-- Heading of a row. -->
+    <string name="kino_row_holiday">New Year films</string>
+    <!-- Heading of a row. -->
+    <string name="kino_row_now">In the top now</string>
+    <!-- Heading of a row. -->
+    <string name="kino_row_latest">New releases</string>
+    <!-- Heading of a row. -->
+    <string name="kino_row_comedy">Comedies</string>
+    <!-- Heading of a row. -->
+    <string name="kino_row_kids">For the whole family</string>
+    <!-- Heading of a row. -->
+    <string name="kino_row_kidsets">Children\'s collections</string>
+    <!-- Heading of a row. -->
+    <string name="kino_row_sets">Collections</string>
+    <!-- Heading of a row. -->
+    <string name="kino_row_home">Studios of the USSR and Russia</string>
+    <!-- Heading of a row. -->
+    <string name="kino_row_love">Romance</string>
+    <!-- Heading of a row. -->
+    <string name="kino_row_crime">Detective stories</string>
+    <!-- Heading of a row. -->
+    <string name="kino_row_shows">Series collections</string>
+    <!-- Heading of a row. -->
+    <string name="kino_row_sagas">Film universes</string>
+    <!-- Heading of a row. -->
+    <string name="kino_row_war">War films</string>
+    <!-- Heading of a row. -->
+    <string name="kino_row_magic">Magic and fantasy</string>
+    <!-- Heading of a row. -->
+    <string name="kino_row_lands">Cinema of the world</string>
+    <!-- Heading of a row. -->
+    <string name="kino_row_adventure">Adventure</string>
+    <!-- Heading of a row. -->
+    <string name="kino_row_fantasy">Science fiction and fantasy</string>
+    <!-- Heading of a row. -->
+    <string name="kino_row_abroad">World studios</string>
+    <!-- Heading of a row. -->
+    <string name="kino_row_people">Directors</string>
+    <!-- Heading of a row. -->
+    <string name="kino_row_parts">Film series</string>
+    <!-- Heading of a row. -->
+    <string name="kino_row_drama">Drama</string>
+    <!-- Heading of a row. -->
+    <string name="kino_row_fresh">After 1992</string>
+    <!-- Heading of a row. -->
+    <string name="kino_row_rest">More films</string>
+    <!-- Heading over the parts of one film. -->
+    <string name="kino_parts">Parts</string>
+    <!-- A part of a film in several. -->
+    <string name="kino_part">Part <xliff:g id="number">%1$d</xliff:g></string>
+    <!-- Under a collection. -->
+    <string name="kino_count">Films: <xliff:g id="number">%1$d</xliff:g></string>
+    <!-- Under a collection. -->
+    <string name="kino_count_shows">Series: <xliff:g id="number">%1$d</xliff:g></string>
+    <!-- Under a collection. -->
+    <string name="kino_count_all">Films and series: <xliff:g id="number">%1$d</xliff:g></string>
+    <!-- A decade, as 1960s. -->
+    <string name="kino_decade"><xliff:g id="number">%1$d</xliff:g>s</string>
+    <!-- Shown when no clip of a film plays. -->
+    <string name="kino_blocked">This film does not play here</string>
+</resources>

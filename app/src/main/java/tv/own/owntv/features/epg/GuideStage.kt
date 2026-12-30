@@ -192,7 +192,10 @@ internal fun programmeDetailsLine(p: EpgProgrammeEntity): String? {
         .takeIf { it.isNotEmpty() }?.joinToString(" · ")
 }
 
-/** The programme block beside the video: eyebrow (accent, clock), title 60/800, details, 2-line synopsis. */
+/**
+ * The programme block beside the video: eyebrow (accent, clock), title 60/800, details,
+ * the synopsis two lines at a time.
+ */
 @Composable
 internal fun GuideProgrammeBlock(
     eyebrow: String?,
@@ -219,10 +222,9 @@ internal fun GuideProgrammeBlock(
             )
         }
         if (details != null) Text(details, style = stageText(19, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(
-            synopsis.orEmpty(),
-            style = stageText(19, 400).copy(lineHeight = (19 * 1.5f).mpxSp), color = stageTone(Color(0xFFCCD6D2), StageColors.Body),
-            maxLines = 2, minLines = 2, overflow = TextOverflow.Ellipsis,
+        tv.own.owntv.ui.components.wholeText(
+            synopsis.orEmpty(), stageText(19, 400),
+            stageTone(Color(0xFFCCD6D2), StageColors.Body), lines = 2..2,
             modifier = Modifier.widthIn(max = 1000.mpx).padding(top = 12.mpx, bottom = 20.mpx),
         )
     }

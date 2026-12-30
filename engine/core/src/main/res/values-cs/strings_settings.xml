@@ -1933,7 +1933,6 @@
     <string name="versions_restore">5. Vrátit vše zpět</string>
     <string name="versions_restore_desc">Na první obrazovce zvolte zálohu a pak <xliff:g id="file">%1$s</xliff:g> ve složce Download. Povolte přístup k souborům, pokud se zeptá. Novější nastavení se přeskočí.</string>
     <string name="versions_storage_failed">Do složky Download se nepodařilo zapsat.</string>
-    <string name="live_screen_title">Vaše kanály</string>
     <string name="content_preview_pick_channel">Vyberte kanál a zobrazí se tu náhled</string>
     <string name="content_no_guide">Pro tento kanál není TV program</string>
     <string name="content_no_guide_short">Bez TV programu</string>

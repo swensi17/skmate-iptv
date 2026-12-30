@@ -784,6 +784,7 @@ fun SettingsScreen(
         navigationRootRow(settingsVm, navigationRowFocus) { saveScroll(); dialogReturn = navigationRowFocus; showNavigation = true },
         liveLayoutRootRow(settingsVm, liveLayoutRowFocus) { saveScroll(); dialogReturn = liveLayoutRowFocus; showLiveLayout = true },
         *stageLayoutRows(settingsVm, stageSettings) { saveScroll(); dialogReturn = it }.toTypedArray(),
+        *filmRootRows(settingsVm).toTypedArray(),
         RootRow(
             "vod_layout", TileTone.PRIMARY, OwnTVIcon.LIST_GRID,
             title = stringResource(R.string.settings_vod_layout),
@@ -1499,7 +1500,7 @@ fun SettingsScreen(
         // Few rows answer to other names too: "Recently watched" is looked for as "history", the channel playing
         // beside the list as "mini" or "window".
         val recentsNamed = searchWordStarts(stringResource(R.string.settings_search_keywords_recent), needle)
-        (entries + recentsEntry + videoEntries + screenRowEntries)
+        (entries + recentsEntry + filmSearchEntries(settingsVm) + videoEntries + screenRowEntries)
             .filter { e ->
                 val named = (recentsNamed && e === recentsEntry) || searchWordStarts(e.otherNames, needle)
                 named || e.title.lowercase().contains(needle)
@@ -1918,6 +1919,7 @@ private fun NavigationPopupHost(settingsVm: SettingsViewModel, onDismiss: () -> 
     val navHideAfterMs by settingsVm.navHideAfterMs.collectAsStateWithLifecycle()
     val navMenuMode by settingsVm.navMenuMode.collectAsStateWithLifecycle()
     val navMenuHidden by settingsVm.navMenuHidden.collectAsStateWithLifecycle()
+    val filmsApart by settingsVm.filmsApart.collectAsStateWithLifecycle()
     tv.own.owntv.features.settings.NavigationSettingsPopup(
         style = navStyle,
         onStyle = settingsVm::setNavStyle,
@@ -1933,6 +1935,8 @@ private fun NavigationPopupHost(settingsVm: SettingsViewModel, onDismiss: () -> 
         onMenuMode = settingsVm::setNavMenuMode,
         hiddenSections = navMenuHidden,
         onSectionHidden = settingsVm::setNavSectionHidden,
+        isApart = filmsApart,
+        onApart = settingsVm::setFilmsApart,
         onDismiss = onDismiss,
     )
 }
@@ -2277,6 +2281,41 @@ private fun recentsRootRow(focus: FocusRequester, onClick: () -> Unit): RootRow 
     focus = focus,
     onClick = onClick,
 )
+
+/** Layout: the picks in Films and Series, and the trailer behind a film's page where the device can run one. */
+@Composable
+private fun filmRootRows(vm: SettingsViewModel): List<RootRow> {
+    val picks by vm.filmPicks.collectAsStateWithLifecycle()
+    val trailer by vm.filmTrailer.collectAsStateWithLifecycle()
+    return listOfNotNull(
+        switchRootRow(
+            "film_picks", OwnTVIcon.LIST_GRID, stringResource(R.string.settings_film_picks), picks, vm::setFilmPicks,
+        ),
+        switchRootRow(
+            "film_trailer", OwnTVIcon.MOVIES, stringResource(R.string.settings_film_trailer), trailer == true,
+            vm::setFilmTrailer,
+        ).takeIf { tv.own.owntv.features.title.rememberTrailerAble() },
+    )
+}
+
+@Composable
+private fun switchRootRow(key: String, icon: OwnTVIcon, title: String, on: Boolean, onSet: (Boolean) -> Unit): RootRow = RootRow(
+    key, TileTone.PRIMARY, icon,
+    title = title,
+    chip = stringResource(if (on) R.string.common_on else R.string.common_off),
+    chipTone = if (on) TileTone.PRIMARY else TileTone.SECONDARY,
+    value = SettingValue.Switch(on),
+    onClick = { onSet(!on) },
+)
+
+/** [filmRootRows] in the settings search. */
+@Composable
+private fun filmSearchEntries(vm: SettingsViewModel): List<SettingsSearchEntry> = filmRootRows(vm).map { row ->
+    SettingsSearchEntry(
+        stringResource(R.string.settings_group_layout), row.title, stringResource(R.string.settings_search_keywords_vod_layout),
+        row.icon, row.tone, chip = row.chip, chipTone = row.chipTone, showChevron = false, onClick = row.onClick,
+    )
+}
 
 /** [recentsRootRow] in the settings search. */
 @Composable
@@ -3140,6 +3179,10 @@ private fun closeOnSleepSearchEntry(vm: SettingsViewModel, title: String): Setti
 /** The settings that live inside a sub-screen, findable by their own names; each opens its screen. */
 @Composable
 private fun subScreenSearchEntries(open: (SettingsTab) -> Unit): List<SettingsSearchEntry> = listOf(
+        SettingsSearchEntry(
+            stringResource(R.string.settings_group_sources), stringResource(R.string.kino_add),
+            stringResource(R.string.settings_search_keywords_playlists), OwnTVIcon.KINO, TileTone.PRIMARY,
+        ) { open(SettingsTab.SOURCES) },
         SettingsSearchEntry(stringResource(R.string.settings_group_sources), stringResource(R.string.settings_epg_sources_auto_refresh_title), stringResource(R.string.settings_search_keywords_epg), OwnTVIcon.EPG, TileTone.SECONDARY) { open(SettingsTab.EPG) },
         SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.home_row_now_trending), stringResource(R.string.settings_search_keywords_home), OwnTVIcon.HOME, TileTone.SECONDARY) { open(SettingsTab.HOME) },
         SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.home_trending_style), stringResource(R.string.settings_search_keywords_home), OwnTVIcon.HOME, TileTone.SECONDARY) { open(SettingsTab.HOME) },
