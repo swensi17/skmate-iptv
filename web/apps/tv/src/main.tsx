@@ -25,6 +25,7 @@ import { installKeep, restoreKept } from "./state/keep";
 import { watchShellStore } from "./state/room";
 import { installJournal, note } from "./state/journal";
 import { desktop } from "./state/desktop";
+import { installSystemKeys } from "./state/windowBar";
 import { installKeyHints } from "./views/Keys";
 import { BAR_H, WindowBar } from "./views/WindowBar";
 import { applyAll, load } from "./state/settings";
@@ -47,6 +48,7 @@ document.documentElement.setAttribute("data-platform", detectPlatform());
 installLegacySupport();
 registerRemoteKeys(detectPlatform());
 installIconMarks(); // every icon in the Solar set, as on Android
+installSystemKeys(); // before every other listener of keys
 installLayout(window, document, OLD_TV); // data-layout / data-input on <html>; before fitStage, which stands down in the compact layout
 if (desktop()) stretchStage(desktop()?.window ? () => (document.documentElement.classList.contains("win-full") ? 0 : BAR_H) : undefined);
 fitStage();
