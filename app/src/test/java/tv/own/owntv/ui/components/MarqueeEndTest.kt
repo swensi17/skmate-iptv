@@ -4,6 +4,9 @@ import android.app.Application
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.text.TextLayoutResult
@@ -23,13 +26,14 @@ class MarqueeEndTest {
     @get:Rule
     val screen = createAndroidComposeRule<ComponentActivity>()
     private var laid: TextLayoutResult? = null
+    private var name by mutableStateOf("A name too long to be seen whole")
 
     private fun open(passes: Int? = null) {
         screen.mainClock.autoAdvance = false
         val line = if (passes == null) Modifier.focusMarquee(true) else Modifier.focusMarquee(true, passes)
         screen.setContent {
             BasicText(
-                "A name too long to be seen whole", Modifier.width(ROOM.dp).then(line), onTextLayout = { laid = it },
+                name, Modifier.width(ROOM.dp).then(line), onTextLayout = { laid = it },
                 maxLines = 1, overflow = marqueeOverflow(true),
             )
         }
@@ -48,6 +52,25 @@ class MarqueeEndTest {
         assertFalse("half the way", isCut())
         screen.mainClock.advanceTimeBy(whole)
         assertTrue("the end", isCut())
+    }
+
+    private fun goRound() {
+        val whole = marqueeMs(ROOM, laid!!.size.width, 30f, 2)
+        screen.mainClock.advanceTimeBy(whole * 3 / 2)
+    }
+
+    @Test
+    fun `another name under the cursor goes round as the first did`() {
+        open()
+        goRound()
+        assertTrue("the first has stopped", isCut())
+        screen.mainClock.advanceTimeBy(60_000)
+        assertTrue("and stands", isCut())
+        screen.runOnIdle { name = "The programme that comes after it has a name still longer" }
+        screen.mainClock.advanceTimeBy(500)
+        assertFalse("the second goes", isCut())
+        goRound()
+        assertTrue("and stops too", isCut())
     }
 
     @Test
