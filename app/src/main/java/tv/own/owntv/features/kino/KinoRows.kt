@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -130,6 +131,8 @@ private fun <T> kinoStrip(
         name, Modifier.wholePart().padding(start = edges.start, end = edges.end).height(HEADING_TALL.mpx), style = stageText(HEADING, BOLD),
         color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
     )
+    val head = items.firstOrNull()?.let(key)
+    LaunchedEffect(head) { place.begun(id, head) }
     val density = LocalDensity.current
     val side = remember(edges, density) { with(density) { AlongRow(edges.start.toPx(), edges.end.toPx()) } }
     CompositionLocalProvider(LocalBringIntoViewSpec provides side) {
@@ -163,7 +166,7 @@ internal fun Modifier.known(key: String, place: KinoPlace, isFirst: Boolean): Mo
     }
     return zIndex(if (isHeld) 1f else 0f).then(asked).onFocusChanged {
         isHeld = it.hasFocus
-        if (it.hasFocus) place.at = key
+        if (it.hasFocus) place.came(key)
     }.then(this)
 }
 

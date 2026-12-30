@@ -73,13 +73,17 @@ internal fun PhoneRows(vm: KinoViewModel, rows: List<KinoRow>, onFilm: (KinoItem
     MobileList(Modifier.fillMaxSize(), place.list, PaddingValues(top = 4.dp, bottom = 24.dp)) {
         if (going.isNotEmpty()) {
             item(key = GOING, contentType = KinoLook.WIDE) {
-                Strip(GOING, stringResource(R.string.search_continue), place) {
+                Strip(GOING, stringResource(R.string.search_continue), place, going.first().item.key) {
                     items(going, key = { it.item.key }) { WideCard(it.item, it.share.takeIf { share -> share > 0 }) { onGoing(it) } }
                 }
             }
         }
         items(rows, key = { it.key }, contentType = { it.look }) { row ->
-            Strip(row.key, row.named(), place) {
+            val head = when (row) {
+                is KinoFilms -> row.items.firstOrNull()?.key
+                is KinoTiles -> row.tiles.firstOrNull()?.id
+            }
+            Strip(row.key, row.named(), place, head) {
                 when (row) {
                     is KinoFilms -> items(row.items, key = { it.key }) { film ->
                         FilmCard(film, row.look, row.items.indexOf(film) + 1) { onFilm(film) }
@@ -92,7 +96,14 @@ internal fun PhoneRows(vm: KinoViewModel, rows: List<KinoRow>, onFilm: (KinoItem
 }
 
 @Composable
-private fun Strip(id: String, name: String, place: KinoPlace, cards: LazyListScope.() -> Unit) = Column(Modifier.padding(top = 16.dp)) {
+private fun Strip(
+    id: String,
+    name: String,
+    place: KinoPlace,
+    head: String?,
+    cards: LazyListScope.() -> Unit,
+) = Column(Modifier.padding(top = 16.dp)) {
+    LaunchedEffect(head) { place.begun(id, head) }
     Text(
         name, Modifier.padding(horizontal = Edge), style = MobileType.Heading, color = StageColors.Text, maxLines = 1,
         overflow = TextOverflow.Ellipsis,
