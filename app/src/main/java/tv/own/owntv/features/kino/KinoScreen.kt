@@ -290,8 +290,8 @@ private fun KinoHallRows(
             onGoing = onGoing,
         )
     }
-    // The row of what is being watched comes in over the first one, out of sight.
-    LaunchedEffect(going.isNotEmpty()) { if (going.isNotEmpty() && place.list.firstVisibleItemIndex <= 1) place.list.scrollToItem(0) }
+    val head = if (going.isNotEmpty()) GOING else rows.firstOrNull()?.key
+    LaunchedEffect(head) { place.headed(head) }
     val pointer = remember { Pointer() }
     val density = LocalDensity.current
     val over = with(density) { (RowHead + LIST_TOP.mpx).toPx() }

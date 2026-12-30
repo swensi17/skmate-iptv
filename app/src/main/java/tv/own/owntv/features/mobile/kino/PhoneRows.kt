@@ -67,10 +67,8 @@ private const val GOING = "going"
 internal fun PhoneRows(vm: KinoViewModel, rows: List<KinoRow>, onFilm: (KinoItem) -> Unit, onGoing: (KinoGoing) -> Unit) {
     val going by vm.going.collectAsStateWithLifecycle()
     val place = vm.place
-    // The row of what is being watched comes in over the first one, out of sight.
-    LaunchedEffect(going.isNotEmpty()) {
-        if (going.isNotEmpty() && place.list.firstVisibleItemIndex <= 1) place.list.scrollToItem(0)
-    }
+    val head = if (going.isNotEmpty()) GOING else rows.firstOrNull()?.key
+    LaunchedEffect(head) { place.headed(head) }
     val onTile = { tile: KinoTile -> vm.choose(if (tile.isStudio) KinoPick(studio = tile.id) else KinoPick(set = tile.id)) }
     MobileList(Modifier.fillMaxSize(), place.list, PaddingValues(top = 4.dp, bottom = 24.dp)) {
         if (going.isNotEmpty()) {
