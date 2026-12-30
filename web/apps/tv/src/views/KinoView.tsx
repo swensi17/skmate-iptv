@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/ho
 import { focusFirst, Icon, isBack, Menu, MenuItem, runGate, useLayout, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { countryName, lookedAt } from "../state/filmFacts";
-import { FAVS, choices, isClip, isKnownClip, isPicked, kindOf, kinoHall, kinoNews, lengthOf, NO_PICK, onHall, OURS, ownFilms, picked, rowsOf, shelfHere, stillOf, tubeAll, tubeHere, tubeMore, useKinoOff, type KinoHall, type KinoItem, type KinoOrder, type KinoPick, type KinoRow, type KinoTile, type KinoTiles, type KinoTube } from "../state/kino";
+import { FAVS, choices, isClip, isKnownClip, isPicked, kindOf, kinoHall, kinoNews, lengthOf, NO_PICK, onHall, OURS, ownFilms, picked, rowsOf, shelfHere, bigStill, stillOf, tubeAll, tubeHere, tubeMore, useKinoOff, type KinoHall, type KinoItem, type KinoOrder, type KinoPick, type KinoRow, type KinoTile, type KinoTiles, type KinoTube } from "../state/kino";
 import { lookTube } from "../state/rutube";
 import type { VodSource } from "../state/library";
 import type { Progress } from "../state/progress";
@@ -38,7 +38,7 @@ function Card(p: { it: KinoItem; id: string; look: KinoRow["look"]; place?: numb
     <button class={`kn-card ${LOOK[p.look]}${p.look !== "top" ? "" : p.place === 1 ? " one" : p.place === 10 ? " ten" : ""}`} data-focus={p.id} onClick={() => p.onOpen(p.it)} onFocus={ahead} onPointerEnter={ahead}>
       {p.look === "top" ? <span class="kn-place" data-n={p.place} aria-hidden="true">{p.place}</span> : null}
       <span class="kn-pic">
-        <Poster src={f.t !== undefined ? p.it.poster : p.look === "wide" ? stillOf(p.it, "w500") : p.look === "big" ? stillOf(p.it, "w1280") : p.it.poster} name={p.it.name} />
+        <Poster src={f.t !== undefined ? p.it.poster : p.look === "wide" ? stillOf(p.it, "w500") : p.look === "big" ? stillOf(p.it, bigStill()) : p.it.poster} name={p.it.name} />
         {f.r ? <span class="kn-rate">{f.r.toFixed(1)}</span> : null}
         {f.t ? <span class="kn-time">{lengthOf(f.t)}</span> : null}
         {p.look === "big" ? <span class="kn-over"><RunName class="kn-name" text={p.it.name} /><span class="kn-sub">{sub}</span></span> : null}

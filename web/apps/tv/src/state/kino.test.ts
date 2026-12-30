@@ -204,3 +204,10 @@ describe("каналы YouTube", () => {
     vi.useRealTimers(); vi.unstubAllGlobals();
   });
 });
+
+describe("the still of a large card", () => {
+  it("is 780 wide on a TV, the larger one only on a finer screen", async () => {
+    const { bigStill } = await import("./kino");
+    expect([1280, 1920, 2560, 3840].map(bigStill)).toEqual(["w780", "w780", "w1280", "w1280"]);
+  });
+});
