@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.launcher.LauncherIntegrationRepository
+import tv.own.owntv.core.live.Turn
 import tv.own.owntv.core.live.yieldToViewer
 import tv.own.owntv.core.network.ConnectivityObserver
 import tv.own.owntv.core.util.isTransientSyncError
@@ -21,7 +22,6 @@ import tv.own.owntv.core.sync.SyncContentTypes
 import tv.own.owntv.core.sync.SyncResult
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.model.HomeRow
-import kotlin.coroutines.EmptyCoroutineContext
 
 class CatalogSyncWorker(
     context: Context,
@@ -64,11 +64,14 @@ class CatalogSyncWorker(
         }
         // An automatic refresh lets the app open and playback end first; every wait has its limit.
         val automatic = reason == tv.own.owntv.core.sync.AutoRefresh.REASON
+        var turn = Turn(failures = runAttemptCount)
         if (automatic) {
-            if (!viewerFirst.awaitTurn(CatalogSyncScheduler.workName(sourceId), hasData = source.lastSyncAt != null)) {
+            val came = viewerFirst.awaitTurn(CatalogSyncScheduler.workName(sourceId), source.lastSyncAt, runAttemptCount)
+            if (came == null) {
                 Log.i(TAG, "auto refresh puts itself off sourceId=$sourceId")
                 return Result.retry()
             }
+            turn = came
             // Minutes may have passed: the playlist could have been edited, synced by hand or deleted.
             source = sourceRepository.getById(sourceId) ?: return Result.failure()
         }
@@ -90,8 +93,7 @@ class CatalogSyncWorker(
         }
 
         val syncStartedAt = SystemClock.elapsedRealtime()
-        val pauses = if (automatic) viewerFirst.pauses() else EmptyCoroutineContext
-        val result = withContext(pauses) {
+        val result = withContext(turn.pauses) {
             sourceRepository.sync(source, onProgress = { stage ->
                 progressPublisher.publish(stage)
             }, contentTypes = contentTypes, forcePrune = forcePrune)
@@ -120,7 +122,7 @@ class CatalogSyncWorker(
                 // A guide sync filters the feed to the channels the user owned when it *started*,
                 // so channels this pass just added have no programmes. Repair them from the cached
                 // feed (no network). A no-op for the usual case where nothing new appeared.
-                withContext(pauses) { yieldToViewer() }
+                withContext(turn.pauses) { yieldToViewer() }
                 val gapFillStartedAt = SystemClock.elapsedRealtime()
                 runCatching { epgRepository.fillGuideGapsForSource(source.id) }
                     .onSuccess { if (it > 0) Log.i(TAG, "Guide gap fill sourceId=${source.id} channels=$it ms=${SystemClock.elapsedRealtime() - gapFillStartedAt}") }
@@ -168,7 +170,7 @@ class CatalogSyncWorker(
             is SyncResult.Failed -> {
                 // A network blip / server 5xx shouldn't leave the catalog stale until the next
                 // scheduled window — ask WorkManager to retry with backoff. Auth/URL failures stay terminal.
-                if (isTransientSyncError(result.message, connectivity.isOnlineNow()) && runAttemptCount < MAX_RETRY_ATTEMPTS) {
+                if (isTransientSyncError(result.message, connectivity.isOnlineNow()) && turn.failures < MAX_RETRY_ATTEMPTS) {
                     Log.w(TAG, "Sync failed transiently for source ${source.id} attempt=$runAttemptCount — will retry: ${result.message}")
                     Result.retry()
                 } else {

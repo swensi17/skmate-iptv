@@ -369,7 +369,7 @@ val dataModule = module {
     // class doc: that one is the connection budget, this one is a playback signal.
     single { tv.own.owntv.core.live.WatchSession() }
     // Holds the automatic refreshes back while the app opens and while something plays.
-    single { tv.own.owntv.core.live.ViewerFirst(get()) }
+    single { tv.own.owntv.core.live.ViewerFirst(get(), tv.own.owntv.core.live.StoredWaits(androidContext())) }
     // Files an earlier version saved. createdAtStart: what it left running has to be put away even when the
     // Recordings screen is never opened.
     single(createdAtStart = true) { EarlierDownloads(androidContext(), get()) }
