@@ -1489,6 +1489,49 @@ def back28():
         start(); a=menu16(); key(k,wait=3); t=texts(still_dump()); snap('b28-menu-'+w); ok(w+' closes the menu of a channel and only it',a and 'Упорядочить' not in t and on(),a,t[:100])
     ok('alive',alive())
 exit28=exit16
+
+def hall():
+    # the films of the library: name -> source
+    import urllib.request,json
+    q=urllib.request.Request('https://nutrokstore.xyz/skmate/tv/kino/v1.json',headers={'User-Agent':'Mozilla/5.0'}); d=json.loads(urllib.request.urlopen(q,timeout=30).read()); return d['films']
+def tohall():
+    for n in (1,2,3,0):
+        start(); away(n); t=texts(still_dump())
+        if 'Источник' in t and 'Топ-10' in t: return True
+        say('  place',n,t[:200])
+    snap('kn-lost'); return False
+def differs(tag,secs=5):
+    a=picture(); shot(tag+'-a'); time.sleep(secs); b=picture(); shot(tag+'-b'); return a is not None and b is not None and float((np.abs(a.astype(int)-b.astype(int)).max(2)>24).mean())
+def kino30():
+    F=hall(); say('films',len(F),[k for k in F[0]]); name=lambda x:x.get('n') or x.get('t') or ''; world={name(x) for x in F if x.get('s')=='world'}; say('world',len(world),list(world)[:5])
+    cards(); fresh(U+'cards.m3u',2,'kn'); ok('the library is one place in the menu',tohall()); time.sleep(6); r=snap('kn-top'); t=texts(r); ok('the rows are there','Топ-10' in t and 'Студии' in t,t[:400]); memory('kn')
+    seen=[]; was=''
+    for i in range(24):
+        key(20,wait=1.2); f=focused(); seen.append(f[:60])
+        if i<8 or i%5==0: snap(f'kn-row{i}')
+        if f==was: break
+        was=f
+    say('down',seen); ok('the cursor goes down the rows',len(set(seen))>10,len(set(seen))); memory('kn-foot')
+    for i in range(len(seen)+2): key(19,wait=.35)
+    snap('kn-up'); ok('and up again to the head',re.search('Поиск|Источник|Фильмы и сериалы',focused()) is not None,focused()[:80])
+    # the source: world classics, the first film plays
+    n=find(still_dump(),'^Источник'); ok('the filter of sources',n is not None)
+    if n is not None: tap(n); snap('kn-from'); ok('world classics are a source',press('^Мировая классика',10)); time.sleep(4); snap('kn-world')
+    for i in range(5):
+        f=focused()
+        if any(w and w in f for w in world): break
+        key(20,wait=1)
+    f=focused(); ok('a classic film has the cursor',any(w and w in f for w in world),f[:100]); key(23,wait=7); r=snap('kn-page'); f=focused(); ok('its page, the cursor on Watch','мотреть' in f or 'родолжить' in f,f[:80])
+    key(23,wait=25); d=differs('kn-play'); ok('a classic plays',d>.01,d); key(4,wait=2); 'мотреть' in texts(still_dump()) or 'родолжить' in texts(still_dump()) or key(4,wait=3); snap('kn-after'); key(4,wait=3); f=focused(); ok('Back: the same card',any(w and w in f for w in world),f[:100]); snap('kn-grid')
+    # a film of a studio: YouTube may refuse the address of this machine, so the picture only
+    ok('the hall again',tohall()); n=find(still_dump(),'^Источник'); n is not None and (tap(n),press('^Киностудии',10)); time.sleep(4); key(20,wait=1); key(20,wait=1); say('studio film',focused()[:80]); key(23,wait=7); snap('kn-studio'); key(23,wait=25); say('moves',differs('kn-tube')); say(texts(still_dump())[:300]); key(4,4,wait=3); ok('alive',alive())
+def tel30():
+    cards(); phone(U+'cards.m3u'); snap('tk-start'); ok('the tab of the library',tab('Кино|Медиатека')); time.sleep(8); r=snap('tk-top'); t=texts(r); ok('the rows are there','Топ-10' in t,t[:400])
+    for i in range(5): sh('input swipe 540 1800 540 700 500'); time.sleep(3); snap(f'tk-{i}')
+    sh('input swipe 540 700 540 2200 200;'*4); time.sleep(3); ok('the sources',go('^Источник|[|]Источник','tk-from',wait=3)); ok('world classics',go('^Мировая классика','tk-world',wait=5))
+    F=hall(); w=[x.get('n') or x.get('t') or '' for x in F if x.get('s')=='world']; r=still_dump(); hit=next((n for n in r.iter('node') if any(x and label(n).split('|')[0].startswith(x) for x in w)),None); ok('a film to open',hit is not None)
+    if hit is not None: tap(hit); time.sleep(5); snap('tk-page'); ok('watch',go('мотреть',None,wait=25)); d=differs('tk-play'); ok('a classic plays on the phone',d>.01,d); key(4,wait=3); snap('tk-after')
+    ok('alive',alive())
 still(True); sh('wm size 1920x1080; wm density 285'); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(20)
 for f in sys.argv[1].split(','): say('=====',f); part(globals()[f])
 c=sh('logcat -d -b crash'); ok('no crash',P not in c,c[:1500] if P in c else ''); say('RESULT failed:',dec26.bad2 or 'none'); sys.exit(1 if dec26.bad2 else 0)
