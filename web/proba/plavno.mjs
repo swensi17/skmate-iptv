@@ -7,15 +7,15 @@ const [dist, tag, out] = process.argv.slice(2), T = 1000 / 60;
 const early = `${process.env.OLD ? "delete window.IntersectionObserver;delete window.IntersectionObserverEntry;" : ""}(()=>{
 let row=null,ids=new Map();const idOf=e=>{if(!e)return 0;if(!ids.has(e))ids.set(e,ids.size+1);return ids.get(e)};
 document.addEventListener("keydown",e=>{m.keys.push(performance.now())},true);
-const m=window.__s={keys:[],fr:[],foc:[],blank:0,wait:0,looks:0,run:0};
+const m=window.__s={way:[],keys:[],fr:[],foc:[],blank:0,wait:0,looks:0,run:0};
 const page=()=>document.querySelector(".kn-page");
-document.addEventListener("focusin",e=>{const c=e.target.closest&&e.target.closest(".kn-card");m.foc.push(c?Array.prototype.indexOf.call(document.querySelectorAll(".kn-row"),c.closest(".kn-row")):-1)},true);
-m.go=()=>{m.fr=[];m.foc=[];m.keys=[];m.blank=m.wait=m.looks=0;const id=++m.run;
+document.addEventListener("focusin",e=>{const c=e.target.closest&&e.target.closest(".kn-card");m.way.push((e.target.closest&&e.target.closest(".kn-row")?"р"+(1+Array.prototype.indexOf.call(document.querySelectorAll(".kn-row"),e.target.closest(".kn-row"))):"ВНЕ:"+(e.target.dataset&&e.target.dataset.focus||e.target.tagName)));m.foc.push(c?Array.prototype.indexOf.call(document.querySelectorAll(".kn-row"),c.closest(".kn-row")):-1)},true);
+m.go=()=>{m.fr=[];m.foc=[];m.way=[];m.keys=[];m.blank=m.wait=m.looks=0;const id=++m.run;
  const f=t=>{if(id!==m.run)return;const p=page(),s=document.activeElement&&document.activeElement.closest(".kn-strip");row=document.activeElement&&document.activeElement.closest(".kn-row");m.fr.push([t,p?p.scrollTop:0,s?s.scrollLeft:0,idOf(document.activeElement),idOf(row),row?row.getBoundingClientRect().top:0]);requestAnimationFrame(f)};requestAnimationFrame(f);
  const l=()=>{if(id!==m.run)return;const p=page();if(p){const b=p.getBoundingClientRect(),on=x=>{const r=x.getBoundingClientRect();return r.bottom>b.top+20&&r.top<b.bottom-20&&r.left<b.right&&r.right>b.left};m.looks++;
   for(const r of p.querySelectorAll(".kn-row"))if(on(r)&&!r.querySelector(".kn-card"))m.blank++;
   for(const w of p.querySelectorAll(".poster-img.wait"))if(on(w))m.wait++}setTimeout(l,100)};l()};
-m.stop=()=>{m.run++;return{keys:m.keys,at:Array.prototype.indexOf.call(document.querySelectorAll(".kn-row"),row)+1,of:document.querySelectorAll(".kn-row").length,fr:m.fr,foc:m.foc,blank:m.blank,wait:m.wait,looks:m.looks}};
+m.stop=()=>{m.run++;return{way:m.way,keys:m.keys,at:Array.prototype.indexOf.call(document.querySelectorAll(".kn-row"),row)+1,of:document.querySelectorAll(".kn-row").length,fr:m.fr,foc:m.foc,blank:m.blank,wait:m.wait,looks:m.looks}};
 document.addEventListener("DOMContentLoaded",()=>{const s=document.createElement("style");s.textContent="html[data-glide] .kn-page,html[data-glide] .kn-strip{scroll-behavior:smooth}";document.head.appendChild(s)})})();`;
 fs.copyFileSync(new URL("./v1.json", import.meta.url), "v1.json"); fs.writeFileSync("version", JSON.stringify({ v: "1" }));
 const L = await lab({ dist, N: 300, port: 8951, boot: 100, first: 1, early, set: { preview: false } }), q = L.ev;
@@ -52,7 +52,7 @@ function walk(s, ax, glide) {
       if (still || !glide) { let k = null; while (ks.length && ks[0] <= fr[i][0]) k = ks.shift(); if (k !== null) late.push(fr[i][0] - k); } still = 0; } else still++;
     if (ax === 1 && fr[i][4] && fr[i][4] === fr[i - 1][4]) { const off = Math.abs(fr[i][5] - fr[i - 1][5] + d); if (off > 1) { slid++; slidMax = Math.max(slidMax, off); } } }
   late.sort((a, b) => a - b); const abs = step.map((x) => Math.round(Math.abs(x))).sort((a, b) => a - b);
-  return { "шагов": step.length, "шаг медиана, px": abs[abs.length >> 1] ?? 0, "шаг наименьший, px": abs[0] ?? 0, "шаг наибольший, px": abs[abs.length - 1] ?? 0, "сдвиг без нажатия": glide ? null : self, "ряд съехал сам": slid, "съехал на, px": Math.round(slidMax), "от нажатия до сдвига, мс": late.length ? Math.round(late[late.length >> 1]) : null, "то же худшее, мс": late.length ? Math.round(late[late.length - 1]) : null, "ряд в конце": s.at, "рядов всего": s.of, list: step.map(Math.round) };
+  return { "шагов": step.length, "шаг медиана, px": abs[abs.length >> 1] ?? 0, "шаг наименьший, px": abs[0] ?? 0, "шаг наибольший, px": abs[abs.length - 1] ?? 0, "сдвиг без нажатия": glide ? null : self, "ряд съехал сам": slid, "съехал на, px": Math.round(slidMax), "от нажатия до сдвига, мс": late.length ? Math.round(late[late.length >> 1]) : null, "то же худшее, мс": late.length ? Math.round(late[late.length - 1]) : null, "ряд в конце": s.at, "рядов всего": s.of, list: step.map(Math.round), way: s.way };
 }
 const R = {};
 async function pass(mode, kind) {
@@ -75,11 +75,16 @@ async function pass(mode, kind) {
 try {
   await until('[data-focus="nav-kino"]'); await L.send("Performance.enable"); await sleep(3000);
   await q(`document.querySelector('[data-focus="nav-kino"]').click()`); await until(".kn-card"); await sleep(1500);
-  await q(`document.querySelector('[data-focus^="kn-top-"],.kn-card').focus()`); await hold("ArrowDown", 16); await hold("ArrowUp", 18); await sleep(1500); // картинки уже в кеше
+  await q(`document.querySelector('[data-focus^="kn-top-"],.kn-card').focus()`); await sleep(1000);
+  // Первый проход: ряды ещё не созданы, картинок нет. Дальше 2.9.31 держит всё созданное, поэтому её цена видна только здесь.
+  const cold = async (name, act, way) => { const a = await task(), c = chrome(); await q("__s.go();0"); await act(); const s = await q("__s.stop()"), b = await task(), ms = (k) => Math.round((b[k] - a[k]) * 1000);
+    const o = { ...rough(s.fr, 1, way), ...walk(s, 1, false), "пустых рядов": s.blank, "пустых картинок": s.wait, "главный поток, мс": ms("TaskDuration"), "стили и раскладка, мс": ms("RecalcStyleDuration") + ms("LayoutDuration"), "весь Chrome, мс": chrome() - c };
+    (R["первый"] ??= {})[name] = o; for (const k in o) console.log(`== ${tag} ПЕРВЫЙ ${name} ${k} ${Array.isArray(o[k]) ? o[k].join(" ") : o[k]}`); };
+  await cold("шаги вниз", () => taps("ArrowDown", 8), 1); await cold("зажата вниз", () => hold("ArrowDown", 16), 1); await cold("зажата вверх", () => hold("ArrowUp", 34), -1); await sleep(1500); // картинки уже в кеше
   const t = Date.now(), order = Number(process.env.TURN || 0) % 2 ? ["плавно", "сразу"] : ["сразу", "плавно"];
   for (const kind of ["ход", "нагрузка"]) for (const mode of order) await pass(mode, kind);
   console.log(`== ${tag} замер шёл ${Math.round((Date.now() - t) / 1000)} с, ошибок ${L.errors.length}`);
-  for (const [name] of SEGS) for (const k of Object.keys(R["сразу"][name])) if (k === "list") console.log(`== ${tag} ${name} ШАГИ сразу ${R["сразу"][name].list.join(" ")} | плавно ${R["плавно"][name].list.join(" ")}`); else console.log(`== ${tag} ${name.padEnd(14)} ${k.padEnd(24)} сразу ${String(R["сразу"][name][k]).padStart(6)}   плавно ${String(R["плавно"][name][k]).padStart(6)}`);
+  for (const [name] of SEGS) for (const k of Object.keys(R["сразу"][name])) if (k === "way") console.log(`== ${tag} ${name} ФОКУС ${R["сразу"][name].way.join(" ")}`); else if (k === "list") console.log(`== ${tag} ${name} ШАГИ сразу ${R["сразу"][name].list.join(" ")} | плавно ${R["плавно"][name].list.join(" ")}`); else console.log(`== ${tag} ${name.padEnd(14)} ${k.padEnd(24)} сразу ${String(R["сразу"][name][k]).padStart(6)}   плавно ${String(R["плавно"][name][k]).padStart(6)}`);
   await L.shot(`${out.replace(".json", "")}-plavno.jpg`);
 } catch (e) { console.log(tag, "ERR", e.stack); process.exitCode = 1; } finally { fs.writeFileSync(out, JSON.stringify(R)); ws.close(); await L.close(); }
 process.exit(process.exitCode ?? 0);
