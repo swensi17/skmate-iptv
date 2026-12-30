@@ -35,7 +35,7 @@ jobs:
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/r.ks"; export KEYSTORE_FILE="$RUNNER_TEMP/r.ks"
           chmod +x gradlew; ./gradlew -q :app:assembleX86_64Release; rm -f "$RUNNER_TEMP/r.ks"
-          mkdir keep; find app/build/outputs/apk; cp app/build/outputs/apk/x86_64/release/*.apk keep/${{ matrix.ref.name }}.apk; cp app/build/outputs/mapping/x86_64Release/mapping.txt keep/${{ matrix.ref.name }}.map
+          mkdir keep; find app/build/outputs/apk; cp app/build/outputs/apk/x86_64/release/*.apk keep/${{ matrix.ref.name }}.apk; cp app/build/outputs/mapping/x86_64Release/mapping.txt keep/${{ matrix.ref.name }}.map; for i in 0 1; do cp app/build/outputs/apk/x86_64/release/baselineProfiles/$i/*.dm keep/${{ matrix.ref.name }}.$i.dm; done
       - uses: actions/upload-artifact@v7
         with: { name: "apk-${{ matrix.ref.name }}", path: keep }
   tv:
