@@ -9,6 +9,7 @@ import androidx.work.WorkManager
 import androidx.work.workDataOf
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import tv.own.owntv.core.sync.AutoRefresh
 import tv.own.owntv.core.sync.SyncContentTypes
@@ -51,6 +52,12 @@ class CatalogSyncScheduler(private val context: Context) {
 
         WorkManager.getInstance(context)
             .enqueueUniqueWork(workName(sourceId), policy, request)
+    }
+
+    /** For a refresh asked for by hand that must not restart one already running, see [policyWhenAsked]. */
+    suspend fun policyWhenAsked(sourceId: Long): ExistingWorkPolicy {
+        val jobs = WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(workName(sourceId)).first()
+        return policyWhenAsked(jobs.filterNot { it.state.isFinished }.map { it.tags to it.progress.keyValueMap.isEmpty() })
     }
 
     fun cancelSync(sourceId: Long) {

@@ -125,7 +125,7 @@ class ShellViewModel(
 
     /**
      * The playlist menu's "Resync now": the same sync as Settings › Sources › Resync now, for
-     * [sources]. KEEP, so a playlist already syncing carries on instead of starting over.
+     * [sources]. A playlist already syncing carries on instead of starting over.
      */
     fun resync(sources: List<tv.own.owntv.core.database.entity.SourceEntity>) {
         viewModelScope.launch {
@@ -137,7 +137,7 @@ class ShellViewModel(
                     reason = "manual_resync",
                     contentTypes = tv.own.owntv.core.sync.SyncContentTypes.enabledOf(source),
                     baseItemCount = counts.channels + counts.movies + counts.series,
-                    policy = androidx.work.ExistingWorkPolicy.KEEP,
+                    policy = catalogSyncScheduler.policyWhenAsked(source.id),
                 )
             }
         }

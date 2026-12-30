@@ -81,6 +81,17 @@ internal const val TAG_AUTOMATIC = "automatic-refresh"
 /** An automatic refresh waits minutes for its turn: it is on the screen once it reports something, not before. */
 internal fun showsAsSyncing(tags: Set<String>, noProgress: Boolean): Boolean = TAG_AUTOMATIC !in tags || !noProgress
 
+/**
+ * How a refresh the user asked for joins the unfinished [jobs] of its source (their tags, and whether nothing was
+ * reported yet): it takes the place of an automatic one that only waits, a running one carries on.
+ */
+internal fun policyWhenAsked(jobs: List<Pair<Set<String>, Boolean>>): ExistingWorkPolicy =
+    if (jobs.any { (tags, noProgress) -> !showsAsSyncing(tags, noProgress) }) {
+        ExistingWorkPolicy.REPLACE
+    } else {
+        ExistingWorkPolicy.KEEP
+    }
+
 sealed interface EpgSyncState {
     data object Idle : EpgSyncState
     data class Syncing(val channels: Int = 0, val programmes: Int = 0, val baseProgrammes: Int = 0) : EpgSyncState
