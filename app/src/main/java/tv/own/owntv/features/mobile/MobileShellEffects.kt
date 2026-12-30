@@ -50,7 +50,7 @@ internal fun BackgroundWork(playback: MobilePlayback, playlists: List<SourceEnti
     val epg: EpgViewModel = koinViewModel()
     LaunchedEffect(Unit) {
         delay(GUIDE_AFTER_MS)
-        epg.load()
+        epg.loadWindow()
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { live.onAppResumed() }
     val unavailable = stringResource(R.string.content_epg_catchup_unavailable)
