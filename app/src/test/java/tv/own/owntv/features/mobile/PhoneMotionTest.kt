@@ -55,7 +55,6 @@ class PhoneMotionTest {
 
     @After
     fun strongAgain() {
-        MotionPrefs.isWeakBox = false
         MotionPrefs.animationsOn = true
         lookOf(isLight = false)
     }
@@ -83,7 +82,7 @@ class PhoneMotionTest {
 
     @Test
     fun `a weak phone slides a page in and out shortly`() {
-        MotionPrefs.isWeakBox = true
+        lookOf(isLight = true)
         assertEquals(1f, open(), 0f)
         screen.mainClock.advanceTimeBy(SHORT_MS)
         assertEquals(0f, motion.share, 0f)
@@ -118,7 +117,7 @@ class PhoneMotionTest {
 
     @Test
     fun `a page stands where the finger is`() {
-        MotionPrefs.isWeakBox = true
+        lookOf(isLight = true)
         open()
         screen.mainClock.advanceTimeBy(SHORT_MS)
         screen.runOnUiThread {

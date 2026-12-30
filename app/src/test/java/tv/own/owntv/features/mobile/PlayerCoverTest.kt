@@ -49,7 +49,7 @@ class PlayerCoverTest {
 
     @After
     fun strongAgain() {
-        MotionPrefs.isWeakBox = false
+        lookOf(isLight = false)
         MotionPrefs.animationsOn = true
     }
 
@@ -111,7 +111,7 @@ class PlayerCoverTest {
 
     @Test
     fun `a weak phone moves them away too`() {
-        MotionPrefs.isWeakBox = true
+        lookOf(isLight = true)
         show(hasFailed = false)
         val frames = framesToGo()
         assertTrue("$frames frames", frames > FEW)

@@ -1,10 +1,15 @@
 package tv.own.owntv.features.mobile.kit
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -13,6 +18,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.ui.theme.LocalStagePalette
+import tv.own.owntv.ui.theme.MotionPrefs
 
 /** A line along the top edge or, with [atTop] off, the bottom one: it parts a plate from what is behind it. */
 @Composable
@@ -49,3 +55,14 @@ internal class PageCover {
 /** Not drawn while [isHidden]; it stays where it is, with its list as it was read. */
 internal fun Modifier.drawnUnless(isHidden: () -> Boolean): Modifier =
     drawWithContent { if (!isHidden()) drawContent() }
+
+/**
+ * A share that goes to [target] in [ms], to be read while drawing. The time is asked for only when it starts to move:
+ * the watch over dropped frames takes every such question for a motion.
+ */
+@Composable
+internal fun movingShare(target: Float, part: MotionPrefs.Part, ms: Int): State<Float> {
+    val share = remember { Animatable(target) }
+    LaunchedEffect(target) { if (share.value != target) share.animateTo(target, tween(MotionPrefs.partMs(part, ms))) }
+    return share.asState()
+}

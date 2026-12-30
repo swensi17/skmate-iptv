@@ -2,8 +2,6 @@
 
 package tv.own.owntv.features.mobile.kit
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -86,7 +84,7 @@ internal fun MobileIconButton(
     val touches = remember { MutableInteractionSource() }
     val pressed by touches.collectIsPressedAsState()
     val isHeld = held != null && (pressed || lit)
-    val on = animateFloatAsState(if (isHeld) 1f else 0f, tween(MotionPrefs.partMs(MotionPrefs.Part.PRESS, HELD_MS)), label = "held")
+    val on = movingShare(if (isHeld) 1f else 0f, MotionPrefs.Part.PRESS, HELD_MS)
     val flip = mirrored && LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
         modifier.size(48.dp).clip(CircleShape).then(if (held == null) Modifier else Modifier.drawBehind { drawCircle(held, alpha = HELD_GROUND * on.value) })
@@ -131,7 +129,7 @@ private const val SWITCH_MS = 120
 
 @Composable
 internal fun MobileSwitch(on: Boolean) {
-    val way = animateFloatAsState(if (on) 1f else 0f, tween(MotionPrefs.partMs(MotionPrefs.Part.PRESS, SWITCH_MS)), label = "switch")
+    val way = movingShare(if (on) 1f else 0f, MotionPrefs.Part.PRESS, SWITCH_MS)
     val dir = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
     Box(
         Modifier.size(width = 48.dp, height = 28.dp).clip(CircleShape)

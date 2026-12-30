@@ -42,6 +42,7 @@ import tv.own.owntv.R
 import tv.own.owntv.features.live.LiveRevivalEffect
 import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.engine
+import tv.own.owntv.features.mobile.kit.PageCover
 import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.rememberTouch
 import tv.own.owntv.features.mobile.mobilePanelColor
@@ -51,6 +52,7 @@ import tv.own.owntv.ui.components.TimeshiftResumeDialog
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StagePalette
 import tv.own.owntv.ui.theme.videoOnWholeScreen
+
 
 /**
  * The player over the app. One picture moves between the strip, the page and the whole screen, see [PlayerMotion];
@@ -63,7 +65,7 @@ internal fun MobilePlayerHost(playback: MobilePlayback, stands: PlayerStands, co
     SideEffect { activity?.pipEligible = playback.shown }
     val screen = rememberScreenControl()
     val scope = rememberCoroutineScope()
-    val motion = remember(scope) { PlayerMotion(scope) { playback.strip } }
+    val motion = remember(scope) { PlayerMotion(scope) { playback.stripMotion } }
     if (!playback.shown) {
         SideEffect { motion.idle() }
         FullScreenEffect(full = false, turn = false, screen)

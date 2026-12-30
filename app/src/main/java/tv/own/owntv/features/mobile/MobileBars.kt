@@ -2,8 +2,6 @@
 
 package tv.own.owntv.features.mobile
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -67,6 +65,7 @@ import tv.own.owntv.features.mobile.kit.MobileScroll
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.lowWindow
+import tv.own.owntv.features.mobile.kit.movingShare
 import tv.own.owntv.features.mobile.kit.rememberTouch
 import tv.own.owntv.features.mobile.player.PlayButton
 import tv.own.owntv.features.mobile.player.titles
@@ -147,7 +146,7 @@ private fun Tab(tab: MobileTab, icon: OwnTVIcon, selected: Boolean, onClick: () 
     val touches = remember { MutableInteractionSource() }
     val held by touches.collectIsPressedAsState()
     val ink = if (selected || held) StageColors.Text else StageColors.Muted
-    val scale = animateFloatAsState(if (held) HELD_SCALE else 1f, tween(MotionPrefs.partMs(MotionPrefs.Part.PRESS, LIT_MS)))
+    val scale = movingShare(if (held) HELD_SCALE else 1f, MotionPrefs.Part.PRESS, LIT_MS)
     val name = stringResource(tab.label)
     Column(
         modifier.heightIn(min = if (BarPrefs.labels) 60.dp else 52.dp).clickable(touches, indication = null, role = Role.Tab, onClick = felt(action = onClick)).semantics { this.selected = selected; if (!BarPrefs.labels) contentDescription = name }
@@ -178,9 +177,9 @@ internal fun MiniStrip(playback: MobilePlayback, onSlot: (Rect?) -> Unit) {
     val low = lowWindow
     val motion = rememberStripMotion(playback)
     DisposableEffect(motion) {
-        playback.strip = motion
+        playback.stripMotion = motion
         onDispose {
-            playback.strip = null
+            playback.stripMotion = null
             onSlot(null)
         }
     }

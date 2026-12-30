@@ -142,9 +142,9 @@ internal class PlayerMotion(private val scope: CoroutineScope, private val strip
 
     /** Let go too early: back up. */
     fun release() {
+        if (pull <= 0f) return
         val ms = MotionPrefs.partMs(MotionPrefs.Part.PLAYER, BACK_MS)
-        if (ms == 0) pull = 0f
-        if (pull > 0f) back = scope.launch { animate(pull, 0f, animationSpec = tween(ms)) { v, _ -> pull = v } }
+        back = scope.launch { animate(pull, 0f, animationSpec = tween(ms)) { v, _ -> pull = v } }
     }
 
     /** A finger takes the player, also on its way back up. */

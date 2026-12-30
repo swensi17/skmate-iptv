@@ -113,7 +113,7 @@ private const val OUT_MS = 140
 private const val IN_MS = 150
 
 /** Whether a page opened by a button comes in from the side, or stands in its place at once. */
-private val isSlidIn: Boolean get() = MotionPrefs.moves(MotionPrefs.Part.PAGES)
+private val isSlidIn: Boolean get() = MotionPrefs.partMs(MotionPrefs.Part.PAGES, IN_MS) > 0
 
 /** Away from its place, [moved] pixels towards the end of the line; before it is what lies at the start. */
 @Stable
