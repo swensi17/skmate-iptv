@@ -299,7 +299,7 @@ private fun KinoHallRows(
         )
     }
     val head = if (going.isNotEmpty()) GOING else rows.firstOrNull()?.key
-    LaunchedEffect(head) { place.headed(head) }
+    LaunchedEffect(head) { place.headed(head, if (going.isNotEmpty()) going.first().item.key else rows.firstOrNull()?.firstCard()) }
     val pointer = remember { Pointer() }
     val density = LocalDensity.current
     val over = with(density) { (RowHead + LIST_TOP.mpx).toPx() }

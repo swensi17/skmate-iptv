@@ -166,7 +166,12 @@ internal fun Modifier.known(key: String, place: KinoPlace, isFirst: Boolean): Mo
     }
     return zIndex(if (isHeld) 1f else 0f).then(asked).onFocusChanged {
         isHeld = it.hasFocus
-        if (it.hasFocus) place.at = key
+        if (it.hasFocus) {
+            place.at = key
+            place.held = key
+        } else if (place.held == key) {
+            place.held = null
+        }
     }.then(this)
 }
 

@@ -20,6 +20,9 @@ internal class KinoPlace {
     /** The card the cursor was on last, "row|film". */
     var at by mutableStateOf<String?>(null)
 
+    /** The card the cursor is on now. */
+    var held: String? = null
+
     /** Whether the cursor is on the cards now. */
     var isHeld = false
     val card = FocusRequester()
@@ -74,18 +77,29 @@ internal class KinoPlace {
 
     /**
      * The rows begin with [now]. One that comes in over the first row would stay out of sight, for the list holds on to
-     * the row on top: it is shown, and the cursor goes to it when the viewer has not moved it yet.
+     * the row on top: it is shown, and the cursor goes to its [card] when the viewer has not moved it yet.
      */
-    suspend fun headed(now: String?) {
+    suspend fun headed(now: String?, card: String? = null) {
         val was = head
         head = now
         val isOnTop = list.beginsWith(was)
         val isChanged = now != null && was != null && now != was
         if (!isChanged || !isOnTop) return
         // The cursor may be in the menu by now: it comes back to the new first card then.
-        if (!isTouched) at = null
+        val to = card?.takeIf { !isTouched }?.let { now + DIVIDER + it }
+        if (to != null) at = to
         list.scrollToItem(0)
-        if (!isTouched && isHeld) land()
+        if (to != null && isHeld) move(to)
+    }
+
+    /** The card the cursor leaves answers for the new one till it is drawn anew: asked until the cursor is there. */
+    private suspend fun move(to: String) {
+        repeat(TRIES) {
+            withFrameNanos { }
+            if (held == to || isTouched) return
+            at = to
+            takes(card)
+        }
     }
 
     /** The same along a row that begins with [now], unless the cursor is in it. */

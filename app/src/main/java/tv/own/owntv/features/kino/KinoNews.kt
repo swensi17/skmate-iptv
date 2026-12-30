@@ -50,6 +50,12 @@ internal fun besideGone(at: String, old: List<KinoLine>, now: List<KinoLine>): S
         }
 }
 
+/** The key of the first card of the row. */
+internal fun KinoRow.firstCard(): String? = when (this) {
+    is KinoFilms -> items.firstOrNull()?.key
+    is KinoTiles -> tiles.firstOrNull()?.id
+}
+
 internal fun linesOf(view: KinoView, going: List<KinoGoing>): List<KinoLine> {
     view.grid?.let { films -> return listOf(KinoLine(GRID, films.map { it.key })) }
     val rows = view.rows.map { row ->
