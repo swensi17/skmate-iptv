@@ -103,7 +103,7 @@ internal class KinoPlace {
         if (now != null) heads[row] = now
         val strip = strip(row)
         val isAtStart = strip.firstVisibleItemIndex == 0 || strip.layoutInfo.visibleItemsInfo.firstOrNull()?.key == was
-        val isHere = at?.startsWith("$row|") == true
+        val isHere = at?.startsWith(row + DIVIDER) == true
         val isMoved = was != null && was != now && isAtStart
         if (isMoved && !isHere) strip.scrollToItem(0)
     }
@@ -122,6 +122,7 @@ internal class KinoPlace {
     private fun takes(target: FocusRequester) = runCatching { target.requestFocus() }.getOrDefault(false)
 
     private companion object {
+        const val DIVIDER = '|'
         const val TRIES = 14
         const val PATIENCE = 6
     }
