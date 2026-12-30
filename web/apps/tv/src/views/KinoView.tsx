@@ -10,6 +10,7 @@ import { LoadingState } from "./Spinner";
 import { SearchEntry } from "./EntryRow";
 import { RunName } from "./RunName";
 import { Poster } from "./VodView";
+import { whenNear } from "../state/whenNear";
 import { KinoGrid } from "./KinoGrid";
 import { kinoWords } from "./kinoWords";
 import "./kino.css";
@@ -103,9 +104,7 @@ function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem
   useEffect(() => {
     const el = box.current;
     if (!el || near) return;
-    const seen = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) setNear(true); }, { root: el.closest(".kn-page"), rootMargin: "700px 0px" });
-    seen.observe(el);
-    return () => seen.disconnect();
+    return whenNear(el, el.closest(".kn-page"), 700, () => setNear(true));
   }, [near]);
   return (
     <section class={`kn-row ${LOOK[p.row.look]}`} ref={box}>
