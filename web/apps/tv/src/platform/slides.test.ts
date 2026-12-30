@@ -21,13 +21,16 @@ const soft = (path: string): string[] => rules(path, () => true).reduce<string[]
 }, []);
 
 describe("what slides over the TV", () => {
-  it("the settings are one solid screen, there and gone in the same frame", () => {
+  it("the settings are one solid screen, there and gone in the same frame, only their rows arrive", () => {
     const own = rules(UI, (s) => /(^|\s)\.st-sheet(\.[\w-]+)*$/.test(s));
     const main = rules(UI, (s) => s === ".st-sheet")[0]!;
     expect(main).toMatch(/left: 0; top: 0; right: 0; bottom: 0; padding-left: 128px;/);
     expect(main).toMatch(/background: var\(--st-sheet-fill\)/);
     for (const r of own) expect(r).not.toMatch(/animation|transition|transform|opacity|box-shadow|will-change/);
     expect(css(UI)).not.toMatch(/st-sheet-(in|out)\b/);
+    // The rows' arrival costs more than it gives before Chromium 56: only an engine that knows "sticky" has it.
+    expect(rules(UI, (s) => s === ".st-sheet > *").filter((r) => /animation/.test(r))).toHaveLength(1);
+    expect(css(UI)).toMatch(/@supports \(position: sticky\) \{ \.st-sheet > \* \{ animation: st-come 140ms var\(--st-ease\) backwards; \} \}/);
     // Under them nothing is drawn, and nothing is taken away: the lists keep their place.
     expect(rules("../views/home.css", (s) => s === "main.content.sheet-open")).toEqual(["main.content.sheet-open { visibility: hidden; }"]);
   });
@@ -61,13 +64,13 @@ describe("what slides over the TV", () => {
     // Only the categories stand aside for the menu, or it would cover their names.
     const beside = rules("../views/home.css", (s) => /menu-pushed/.test(s));
     expect(beside).toHaveLength(1);
-    expect(beside[0]).toMatch(/\.home-cats \{ left: 83px; \}$/);
+    expect(beside[0]).toMatch(/\.home-cats\.open \{ transform: translateX\(83px\); \}$/);
   });
   it("the menu slides alone, opaque, 84 wide with a line at its edge", () => {
     const [own, open] = [rules("../views/home.css", (s) => s === "nav.tb-rail")[0]!, rules("../views/home.css", (s) => s === "nav.tb-rail.open")[0]!];
     expect(own).toMatch(/width: 84px/);
     expect(own).toMatch(/background: var\(--st-page\); box-shadow: inset -1px 0 0 rgba\(var\(--st-ink-rgb\), 0\.16\)/);
-    expect(own).toMatch(/transition: transform 300ms var\(--st-ease\);/);
+    expect(own).toMatch(/transition: transform 160ms var\(--st-ease\);/);
     expect(own + open).not.toMatch(/opacity|will-change/);
     // A press beside it reaches this and nothing under it; the menu is over it.
     const away = rules("../views/home.css", (s) => s === ".tb-rail-away")[0]!, z = (r: string) => Number(/z-index: (\d+)/.exec(r)?.[1]);
@@ -75,18 +78,32 @@ describe("what slides over the TV", () => {
     expect(away).not.toMatch(/background/);
     expect(z(own)).toBeGreaterThan(z(away));
   });
-  it("the categories come in one frame, over the list", () => {
-    const own = rules("../views/home.css", (s) => /^\.home-(cats|side)(\.open)?$/.test(s));
-    expect(own.length).toBeGreaterThanOrEqual(3);
-    for (const r of own) expect(r).not.toMatch(/transition/);
-    const cats = rules("../views/home.css", (s) => s === ".home-cats")[0]!;
+  it("the categories slide over the list with the menu's own pace, there for the focus from the first frame", () => {
+    const cats = rules("../views/home.css", (s) => s === ".home-cats")[0]!, open = rules("../views/home.css", (s) => s === ".home-cats.open")[0]!;
+    expect(cats).toMatch(/transition: transform 160ms var\(--st-ease\), visibility 0s linear 160ms/);
+    expect(open).toMatch(/transition: transform 160ms var\(--st-ease\), visibility 0s;/);
+    expect(cats + open).not.toMatch(/opacity|will-change/);
+    // With motion off nothing of it is left waiting out of sight either.
+    expect(rules("../views/home.css", (s) => s === ':root[data-motion="off"] .home-cats')[0]).toMatch(/transition: none/);
     expect(cats).toMatch(/width: 405px/);
     expect(cats).toMatch(/background: var\(--st-page\); box-shadow: inset -1px 0 0 rgba\(var\(--st-ink-rgb\), 0\.16\)/);
     // A press beside them closes them; no wash on a TV, none on a weak phone.
     expect(rules("../views/home.css", (s) => s === ".home-cats-scrim")[0]).not.toMatch(/background/);
     expect(rules("../views/home.css", (s) => /data-look="lite"\] \.home-cats-scrim$/.test(s))[0]).toMatch(/background: none/);
     // A phone's sheet still rises: it lies over the list and nothing beside it changes.
-    expect(rules("../views/home.css", (s) => s === ':root[data-layout="compact"] .home-cats.open')[0]).toMatch(/transition: transform 280ms/);
+    expect(rules("../views/home.css", (s) => s === ':root[data-layout="compact"] .home-cats.open')[0]).toMatch(/transition: transform 180ms/);
+    expect(rules("../views/home.css", (s) => /home-cats-scrim/.test(s)).join("")).not.toMatch(/transition|opacity/);
+  });
+  const SHEETS = [UI, "../app.css", "../views/home.css", "../views/settings.css", "../views/channel.css"];
+  it("moves by transform and opacity alone", () => {
+    for (const path of SHEETS) {
+      const text = css(path).replace(/\/\*[\s\S]*?\*\//g, "");
+      for (const k of text.match(/@keyframes [\w-]+ \{(?:[^{}]*\{[^{}]*\})*\s*\}/g) ?? []) for (const d of k.match(/[\w-]+(?=:)/g) ?? []) expect([k, ["transform", "opacity"].indexOf(d) >= 0]).toEqual([k, true]);
+      for (const t of text.match(/transition: [^;}]+/g) ?? []) for (const one of t.slice(12).replace(/\([^()]*\)/g, "").split(",")) expect([t, /^\s*(none|transform|opacity|visibility 0s)\b/.test(one)]).toEqual([t, true]);
+    }
+  });
+  it("never fades a layer as large as the screen", () => {
+    for (const path of SHEETS) for (const r of rules(path, (s) => /(-layer|-scrim|\.scrim|\.screen|\.player|\.wizard|\.guide|\.ch-menu|::before)(\.\w+)*$/.test(s))) expect(r).not.toMatch(/animation: (st-fade|fade|enter|st-come)/);
   });
   it("the date over a film's picture is in the text's own colour", () => {
     expect(rules("../views/home.css", (s) => s === "main.content.film-on ~ .home-status .home-status-sub")[0]).toMatch(/color: var\(--st-text\)/);

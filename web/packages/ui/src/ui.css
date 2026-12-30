@@ -109,20 +109,15 @@ button.st-focusable { border: 0; font-family: var(--st-font); text-align: left; 
 
 /* ===== Layers ===== */
 .st-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 10; contain: paint; }
-/* A weak device (motion "auto" and slow frames measured, data-motion="off"): the side panels, popups and menus
-   still arrive with a short move or fade instead of cutting in (Android MotionPrefs.layerMs, 140 ms). They animate only
-   transform and opacity, a layer the compositor moves without laying anything out. "Off" chosen in the settings stays
-   instant. */
-:root[data-motion="off"][data-motion-pref="auto"] .st-panel-layer::before, :root[data-motion="off"][data-motion-pref="auto"] .st-panel-layer.closing::before,
-:root[data-motion="off"][data-motion-pref="auto"] .st-side-panel, :root[data-motion="off"][data-motion-pref="auto"] .st-side-panel.out,
-:root[data-motion="off"][data-motion-pref="auto"] .st-popup-layer, :root[data-motion="off"][data-motion-pref="auto"] .st-popup-layer.closing,
-:root[data-motion="off"][data-motion-pref="auto"] .st-menu-layer, :root[data-motion="off"][data-motion-pref="auto"] .st-menu-layer.closing {
-  animation-duration: 140ms !important;
-}
+/* What comes over the screen comes at once with its wash; only the panel, the card or the rows on it move, for 160 ms at most,
+   by transform and by opacity on a part of the screen: nothing is laid out or painted again on the way. Motion switched off,
+   by the viewer or by the page that dropped frames (motion.ts), stops all of it (tokens.css). "backwards", not "both": once in
+   place, no layer is kept. */
 @keyframes st-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes st-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes st-come { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
-/* --- The settings (SettingsStage.kt SettingsSheet): one solid screen, there and gone in the same frame. The column of
+/* --- The settings (SettingsStage.kt SettingsSheet): one solid screen, there and gone in the same frame, its rows arriving on it. The column of
    rows begins at 128, clear of the menu (84); to the right of it there is nothing. --- */
 .st-sheet-layer { background: none; }
 .st-sheet {
@@ -135,6 +130,9 @@ button.st-focusable { border: 0; font-family: var(--st-font); text-align: left; 
   --st-accent-on-plate: var(--st-blue);
 }
 .st-sheet > * { width: 1040px; max-width: 100%; box-sizing: border-box; }
+/* Not on Chromium 47-55 (Tizen 3, webOS 4), which has no "sticky": measured there, the layer for this held back the first
+   frame of the settings by 24 ms, as long again as it takes to draw them. The menu and the categories cost the same moving or not. */
+@supports (position: sticky) { .st-sheet > * { animation: st-come 140ms var(--st-ease) backwards; } }
 .st-sheet.wide { padding-right: 128px; }
 .st-sheet.wide > * { width: 100%; }
 /* The way back for the pointer and the finger: the remote has a key of its own and never comes here. */
@@ -152,18 +150,17 @@ button.st-focusable { border: 0; font-family: var(--st-font); text-align: left; 
 .st-sheet-body::-webkit-scrollbar { display: none; }
 
 /* --- StageSidePanel: short single-choice lists over a dimmed screen --- */
-.st-panel-layer::before { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: var(--st-side-panel-scrim);
-  animation: st-fade-in var(--st-panel-ms) var(--st-ease) both; }
-.st-panel-layer.closing::before { animation: st-fade-out var(--st-panel-ms) var(--st-ease) both; }
+.st-panel-layer::before { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: var(--st-side-panel-scrim); }
+.st-panel-layer.closing::before { display: none; }
 .st-side-panel {
   position: absolute; right: 0; top: 0; bottom: 0; width: 620px; max-width: 100%;
   display: flex; flex-direction: column; padding: 48px 0;
   background: var(--st-side-panel-fill); color: var(--st-text); font-family: var(--st-font);
-  animation: st-panel-in var(--st-panel-ms) var(--st-ease) both;
+  animation: st-panel-in 160ms var(--st-ease) backwards;
 }
-.st-side-panel.out { animation: st-panel-out var(--st-panel-ms) var(--st-ease) both; }
-@keyframes st-panel-in { from { transform: translateX(100%); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes st-panel-out { from { transform: none; opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+.st-side-panel.out { animation: st-panel-out 160ms var(--st-ease) both; }
+@keyframes st-panel-in { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes st-panel-out { from { transform: none; } to { transform: translateX(100%); } }
 .st-panel-head { flex: none; }
 .st-panel-title { padding: 0 30px; margin-bottom: 24px; font-size: 34px; font-weight: 800; color: var(--st-text); }
 .st-panel-title.with-sub { margin-bottom: 8px; }
@@ -172,9 +169,10 @@ button.st-focusable { border: 0; font-family: var(--st-font); text-align: left; 
 .st-panel-body::-webkit-scrollbar { display: none; }
 
 /* --- StagePopup (a dialog) --- */
-.st-popup-layer { z-index: 60; display: flex; align-items: center; justify-content: center; background: var(--st-scrim);
-  animation: st-fade-in var(--st-popup-ms) linear both; }
-.st-popup-layer.closing { animation: st-fade-out var(--st-popup-ms) linear both; }
+.st-popup-layer { z-index: 60; display: flex; align-items: center; justify-content: center; background: var(--st-scrim); }
+.st-popup-layer.closing, .st-menu-layer.closing { background: none; }
+.st-popup, .st-menu { animation: st-come 140ms var(--st-ease) backwards; }
+.st-popup-layer.closing .st-popup, .st-menu-layer.closing .st-menu { animation: st-fade-out 100ms linear both; }
 /* While the TV keyboard is up Android moves the panel to the top (40 from the edge), so the field stays in view. */
 .st-popup-layer.top { align-items: flex-start; padding-top: 40px; }
 .st-popup {
@@ -210,8 +208,7 @@ button.st-focusable { border: 0; font-family: var(--st-font); text-align: left; 
 .st-divider { height: 1px; margin: 18px 0; background: var(--st-divider); }
 
 /* --- StageMenu: ☰ menus, the channel menu, the playlist switcher --- */
-.st-menu-layer { z-index: 40; background: var(--st-scrim); animation: st-fade-in var(--st-popup-ms) linear both; }
-.st-menu-layer.closing { animation: st-fade-out var(--st-popup-ms) linear both; }
+.st-menu-layer { z-index: 40; background: var(--st-scrim); }
 .st-menu-layer.center { display: flex; align-items: center; justify-content: center; }
 .st-menu {
   display: flex; flex-direction: column; max-height: 965px; /* the screen less 64 dp, as Android keeps */
@@ -405,7 +402,6 @@ label.st-field { cursor: text; }
  * their screens to the st-* classes above; these stay until nothing uses them.
  * =================================================================================================================== */
 .row:focus, .btn:focus { background: var(--focus-fill); color: var(--focus-text); outline: none; }
-.row, .btn { transition: background-color 120ms linear, color 120ms linear; }
 
 .row { display: flex; align-items: center; gap: 24px; height: 84px; padding: 0 28px; border-radius: var(--st-r-focus); color: var(--text); font-size: 28px; font-weight: 600; outline: none; border: 0; background: none; width: 100%; text-align: left; cursor: pointer; }
 .row .sub { color: var(--muted); font-size: 22px; font-weight: 500; }

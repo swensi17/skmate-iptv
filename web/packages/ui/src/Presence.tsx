@@ -1,7 +1,7 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 
-/** As long as the longest of the ways out that name no time of their own: the side panel's (--st-panel-ms). */
+/** Longer than any way out that names no time of its own (the longest is a phone's sheet, 200). */
 export const EXIT_MS = 240;
 let slower = 1;
 /** Settings › animation speed: the way out takes so many times its usual time, and what leaves is kept as long. */
