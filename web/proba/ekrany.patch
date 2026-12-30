@@ -1,0 +1,2682 @@
+diff --git a/web/apps/tv/src/App.tsx b/web/apps/tv/src/App.tsx
+index 6e2e2345..e3ba1800 100644
+--- a/web/apps/tv/src/App.tsx
++++ b/web/apps/tv/src/App.tsx
+@@ -56,6 +56,7 @@ import { setCategoriesPlaylist } from "./state/categories";
+ import { PlayerView } from "./views/PlayerView";
+ const SearchView = lazyView(loadSearchView);
+ import type { Page } from "./views/SettingsSheet";
++import { openSubNext } from "./state/settingsPlace";
+ const SettingsSheet = lazyView(loadSettingsSheet);
+ const SportView = lazyView(loadSportView);
+ const MultiviewScreen = lazyView(loadMultiviewScreen);
+@@ -79,6 +80,7 @@ import { mayStartPlaying, startStood, START_SAFE_MS } from "./state/bootGuard";
+ import { note as journalNote } from "./state/journal";
+ import { warmNameIndex } from "./state/nameIndex";
+ import { DrmGate } from "./drm/DrmGate";
++import { useBring } from "./views/Bring";
+ import type { VodSource } from "./state/library";
+ import { factsBy } from "./state/filmFacts";
+ import { isClip, clipOf, HERE, begunOnce, isKino, kinoNews, kinoSource, playsHere, stillOf, useKinoOff, type KinoItem } from "./state/kino";
+@@ -163,7 +165,7 @@ export function App() {
+   const [multiview, setMultiview] = useState<{ grid: Grid; limit: number } | null>(null);
+   const openMultiview = (c: Channel) => {
+     // Said before a channel is picked for the other half: that half stayed empty (#5427, #5465).
+-    if (decodersOf(detectPlatform()) < 2) { setFlash({ icon: "info", text: t("tbMvDecoder") }); return; }
++    if (decodersOf(detectPlatform()) < 2 || desktop()) { setFlash({ icon: "info", text: t("tbMvDecoder") }); return; }
+     const max = clampTiles(settings.multiviewTiles);
+     setPlaying(null);
+     setMultiview({ grid: openGrid(c, max), limit: 0 });
+@@ -244,7 +246,7 @@ export function App() {
+   const { compact, orient } = useLayout();
+   const bottomBar = compact && orient === "portrait";
+   // Updates wait for the picture to end: nothing interrupts a channel.
+-  const update = useUpdates({ auto: settings.autoUpdate, onStart: settings.updateOnStart, every: settings.updateEvery, window: settings.updateWindow }, playing !== null || vodPlay !== null || multiview !== null);
++  const update = useUpdates({ auto: settings.autoUpdate && !desktop(), onStart: settings.updateOnStart && !desktop(), every: desktop() ? "start" : settings.updateEvery, window: settings.updateWindow }, playing !== null || vodPlay !== null || multiview !== null);
+   const [sheetPage, setSheetPage] = useState<Page | null>(() => (place?.sheet ? (place.sheet as Page) : null));
+   useEffect(() => { savePlace({ section, guideAsLive, sheet: sheet ? sheetPage ?? "" : null }); }, [section, guideAsLive, sheet, sheetPage]);
+   // Where an open settings section came from, so one step back returns there: the menu, the channel screen, or the
+@@ -310,8 +312,12 @@ export function App() {
+       if (e.movementX === 0 && e.movementY === 0) return;
+       const nav = document.querySelector(".tb-rail");
+       const inside = nav?.contains(document.activeElement);
+-      if (e.clientX < 24) setRailOpen(true);
+-      else if (e.clientX > 120 && !inside) setRailOpen(false);
++      // In a window of another shape the stage, and the menu with it, stand away from the window's edge.
++      const scale = desktop() ? parseFloat(document.documentElement.style.getPropertyValue("--stage-scale")) || 1 : 1;
++      const from = desktop() ? parseFloat(document.documentElement.style.getPropertyValue("--stage-left")) + 864 - 864 * scale || 0 : 0;
++      // The strip shrinks with the stage: in a small window 24 px reached the categories button, which slid away from the mouse.
++      if (e.clientX < from + 24 * Math.min(1, scale)) setRailOpen(true);
++      else if (e.clientX > from + 120 && !inside) setRailOpen(false);
+     };
+     document.addEventListener("mousemove", onMove, { passive: true });
+     return () => document.removeEventListener("mousemove", onMove);
+@@ -398,13 +404,15 @@ export function App() {
+     // The guide goes back to the menu it was opened from; any other place to the channels.
+     if (section === "guide") { focusRail(); return true; }
+     if (section !== "live") { setSection("live"); return true; }
++    // A window is closed by its own button; Escape on the channels only leaves the full screen.
++    if (full) { if (full.on) full.toggle(); return true; }
+     // The channels: a first Back goes back into what was being watched (#5536), a second within 2 s leaves the app.
+     if (Date.now() - backAt < EXIT_BACK_MS) return exitApp();
+     setBackAt(Date.now());
+     // A phone only says so: its Back led into the player and out of it for ever. So does a viewer who wants it as before (#5997).
+     if (settings.backToLive && !isCompact()) backToWatched.current();
+     return true;
+-  }, () => { exitApp(); /* Back held about a second closes the app (MainActivity.kt:66-75) */ }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, pickingAvatar, details, multiview, sheet, sheetPage, sheetFrom, playing, section, guideAsLive, settings.backToLive]);
++  }, () => { if (!desktop()) exitApp(); /* a window has its own button; on a TV Back held about a second closes the app (MainActivity.kt:66-75) */ }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, pickingAvatar, details, multiview, sheet, sheetPage, sheetFrom, playing, full?.on, section, guideAsLive, settings.backToLive]);
+ 
+   // Whether Back has something to do here besides windows and players: platform/webBack.ts asks, Media Station X closes the
+   // app on a Back nobody waits for. From the menu over the guide it leaves: there Back would only go round.
+@@ -457,6 +465,11 @@ export function App() {
+     try { if (v && localStorage.getItem("skmate.ota.told") === v) v = null; else if (v) localStorage.setItem("skmate.ota.told", v); } catch { /* none */ }
+     if (v) setTimeout(() => setFlash({ icon: "refresh", text: t("otaUpdated", { v: v! }) }), 1500);
+   }, []);
++  // A playlist dropped on the window of a computer, or pasted with Ctrl+V.
++  const bring = useBring({
++    on: unlocked && book !== null && !redo && !vodPlay && !multiview, add: pl.add, addFile: pl.addFile,
++    onAdded: () => { setPlaying(null); setSheet(false); }, onError: (m) => setFlash({ icon: "warning", text: m }),
++  });
+   useEffect(() => { if (!flash) return; const id = setTimeout(() => setFlash(null), 5000); return () => clearTimeout(id); }, [flash]);
+   // A playlist that has just loaded after being added from the settings: say so, and take the viewer to the channels.
+   const wasLoading = useRef(false);
+@@ -472,6 +485,13 @@ export function App() {
+     }
+     wasLoading.current = loading;
+   }, [pl.status.kind]);
++  // The computer's own sound level (the wheel over the picture, + and −, M): said the way every short note is.
++  useEffect(() => {
++    if (!desktop()) return;
++    const on = (e: Event) => { const v = (e as CustomEvent<number>).detail; setFlash({ icon: v > 0 ? "volume_high" : "volume_mute", text: `${v}%` }); };
++    window.addEventListener("skmate:volume", on);
++    return () => window.removeEventListener("skmate:volume", on);
++  }, []);
+   const recEnd = useRecordingEnd();
+   useEffect(() => {
+     const e = recEnd.end;
+@@ -1119,9 +1139,10 @@ export function App() {
+     </>
+   );
+   // What Settings asks: its sheet opens over a playing channel too, so its questions must be drawn there as well.
+-  const asking = !!(pinAsk || adultForgot || doomedProfile || doomed || resetting || qr);
++  const asking = !!(pinAsk || adultForgot || doomedProfile || doomed || resetting || qr || bring.open);
+   const questions = (
+     <>
++      {bring.node}
+       {qr ? <QrDialog name={qr.name} address={qr.address} onClose={() => setQr(null)} /> : null}
+       {doomedProfile ? (
+         <Confirm
+@@ -1409,7 +1430,7 @@ export function App() {
+         ) : null}
+       </nav>
+       {/* The clock, the date and the weather (StageStatus.kt): on every screen but Settings; the menu does not move it. */}
+-      {!sheet ? <HomeStatus look={settings} /> : null}
++      {!sheet ? <HomeStatus look={settings} onOpen={desktop() ? () => { openSubNext("tab_WEATHER"); openSheet("layout", "screen"); } : undefined} /> : null}
+       {exitToast}
+       {settingsLayer}
+       <Presence show={picking}>
+diff --git a/web/apps/tv/src/i18n/desktop.ts b/web/apps/tv/src/i18n/desktop.ts
+new file mode 100644
+index 00000000..76a6d19c
+--- /dev/null
++++ b/web/apps/tv/src/i18n/desktop.ts
+@@ -0,0 +1,106 @@
++import type { Key } from "./index";
++
++/** Whole lines for a computer, Russian and English: here the other side of sync is just "a device". */
++export const ON_COMPUTER: { ru: Partial<Record<Key, string>>; en: Partial<Record<Key, string>> } = {
++  ru: {
++    pasteFromLine: "Ссылка или плейлист, скопированные на этом компьютере",
++    sa_settings_short_sync: "Синхронизация",
++    sa_more_sync_mode_description: "Другие устройства смогут найти этот компьютер",
++    syHostTitle: "Код этого компьютера",
++    syHostHint: "На другом устройстве откройте синхронизацию, нажмите Подключиться и введите этот код. Код действует 10 минут.",
++    syCodeLabel: "Код другого устройства",
++    syConnectHint: "Включите режим синхронизации на другом устройстве: оно покажет код из шести цифр",
++    sySend: "Отправить данные этого компьютера",
++    syTake: "Забрать данные с того устройства",
++    syWaiting: "Подтвердите на другом устройстве",
++    syConfirmThere: "Данные отправлены. Подтвердите их на другом устройстве",
++    syPullTitle: "Другое устройство просит данные этого",
++    syApplyBody: "Плейлисты, избранное и настройки с другого устройства заменят здешние, приложение перезапустится.",
++    syMatch: "Код запроса должен совпадать на обоих устройствах",
++    sa_more_backup_never_body: "{1}, {2}, {3} и все настройки хранятся только на этом компьютере.",
++    sa_more_backup_restore_here: "Восстановить из файла на этом компьютере",
++    sa_more_backup_save_here: "Сохранить копию на этом компьютере",
++    bkLastBody: "Копии хранятся на этом компьютере, пока установлено приложение",
++    bkSavedHere: "Копия сохранена на этом компьютере",
++    bkNoRoom: "Копия не сохранилась: на компьютере мало свободного места",
++    sa_about_thanks_body: "Спасибо за использование SkMate IPTV. Мы делаем его быстрее и чище.",
++    sa_help_d33: "Профиль хранит избранное, историю и настройки каждого зрителя отдельно.",
++    tbMvDecoder: "Несколько каналов сразу здесь не показать",
++  },
++  en: {
++    pasteFromLine: "A link or playlist copied on this computer",
++    sa_settings_short_sync: "Sync",
++    syHostTitle: "This computer's code",
++    syHostHint: "On the other device open sync, choose Connect and enter this code. The code works for 10 minutes.",
++    syCodeLabel: "The other device's code",
++    syConnectHint: "Turn on sync mode on the other device: it shows a six-digit code",
++    sySend: "Send this computer's data",
++    syTake: "Take that device's data",
++    syWaiting: "Confirm on the other device",
++    syConfirmThere: "Data sent. Confirm it on the other device",
++    syPullTitle: "Another device asks for this computer's data",
++    syApplyBody: "Playlists, favourites and settings from the other device replace the ones here, and the app restarts.",
++    syMatch: "The request code must match on both devices",
++    sa_more_backup_never_body: "{1}, {2}, {3} and every customization live only on this computer.",
++    sa_more_backup_restore_here: "Restore from a file on this computer",
++    sa_more_backup_save_here: "Save a copy on this computer",
++    bkLastBody: "Backups stay on this computer while the app is installed",
++    bkSavedHere: "Backup saved on this computer",
++    bkNoRoom: "The backup was not saved: the computer is low on storage",
++    sa_help_d33: "A profile keeps favorites, history and settings separate for each person.",
++    tbMvDecoder: "Several channels at once are not available here",
++  },
++};
++
++/** Every line that speaks of the TV the app runs on. A line about television itself ("TV shows") is not here. */
++const OF_THE_TV = new Set<string>([
++  ...Object.keys(ON_COMPUTER.ru).filter((k) => k !== "sa_about_thanks_body" && k !== "sa_help_d33"),
++  "stkMacRefused", "cpPinDescription", "cpSendToTv", "cpSavedHeading", "phoneNoLink", "phoneNoServer", "aboutPackage", "updWhySlow",
++  "epgErrSpace", "wizRemoteHint", "sa_help_a11", "sa_help_a19", "sa_help_a31", "sa_help_a36", "sa_help_a37", "sa_help_d36", "sa_help_d37",
++  "sa_help_q11", "sa_help_q36", "sa_help_q37", "sa_web_dns_title", "sa_web_proxy_entry", "sa_settings_large_skips_warning",
++  "adultResetBody", "surroundDesc", "sa_settings_line_animations",
++]);
++
++type Rule = [RegExp, string];
++/** The TV's name turned into the computer's, with what agrees with it in the language. The order matters. */
++const WORDS: Record<string, Rule[]> = {
++  ru: [[/«(\{add\})»/g, "$1"], [/Синхронизация ТВ/g, "Синхронизация"], [/слабых ТВ-приставках/g, "слабых компьютерах"], [/засыпаете под телевизор/g, "засыпаете под фильм"], [/этом ТВ/g, "этом компьютере"], [/телевизор/g, "компьютер"], [/Телевизор/g, "Компьютер"]],
++  en: [[/TV sync/g, "Sync"], [/TV boxes/g, "computers"], [/TV/g, "computer"]],
++  de: [[/TV-Sync/g, "Synchronisierung"], [/TV-Boxen/g, "Computern"], [/Fernseher/g, "Computer"], [/TV/g, "Computer"]],
++  nl: [[/tv-sync(hronisatie)?/gi, "Synchronisatie"], [/tv-(box|kast)(en|jes)/gi, "computers"], [/\btv['’]s/gi, "computers"], [/\bTv\b/g, "Computer"], [/\btv\b/gi, "computer"]],
++  sv: [[/TV-synk/gi, "Synkronisering"], [/tv-boxar/gi, "datorer"], [/(^|[.!?] |• |✓ )TV:n(s?)/gi, "$1Datorn$2"], [/TV:n(s?)/g, "datorn$1"], [/tv:n(s?)/g, "datorn$1"], [/tv:arna/gi, "datorerna"], [/tv-apparater/gi, "datorer"], [/\btv:?ar\b/gi, "datorer"], [/\btv(?![a-zåäö])/gi, "dator"]],
++  da: [[/TV-synk(ronisering)?/gi, "Synkronisering"], [/tv-bokse/gi, "computere"], [/([Dd])ette tv/g, "$1enne computer"], [/([Dd])et (nye|gamle) tv/g, "$1en $2 computer"], [/([Dd])et andet tv/g, "$1en anden computer"], [/([Ee])t andet tv/g, "$1n anden computer"], [/: det viser/g, ": den viser"], [/([Dd])et tv/g, "$1en computer"], [/([Dd])it tv/g, "$1in computer"], [/(begge|to) tv(?!['’a-z])/gi, "$1 computere"], [/(^|[.!?] |• |✓ )tv['’]et(s?)/gi, "$1Computeren$2"], [/tv['’]et(s?)/gi, "computeren$1"], [/tv['’]er/gi, "computere"], [/(tv|computer)['’]s/gi, "computers"], [/\btv\b/gi, "computer"]],
++  nb: [[/TV-synk(ronisering)?/g, "Synkronisering"], [/TV-bokser/g, "datamaskiner"], [/(^|[.!?] |• )TV-en/g, "$1Datamaskinen"], [/TV-en(e?s?)/g, "datamaskinen$1"], [/TV-er/g, "datamaskiner"], [/TV/g, "datamaskin"]],
++  fr: [[/Synchro(nisation)? TV/g, "Synchronisation"], [/box TV|boîtiers( TV)?/g, "ordinateurs"], [/([Cc])e téléviseur/g, "$1et ordinateur"], [/nouveau téléviseur/g, "nouvel ordinateur"], [/vieux téléviseur/g, "vieil ordinateur"], [/\ble (téléviseur|TV)\b/g, "l’ordinateur"], [/Le téléviseur/g, "L’ordinateur"], [/\bdu téléviseur/g, "de l’ordinateur"], [/\bau téléviseur/g, "à l’ordinateur"], [/\bla (télé(?![a-zé])|TV)/g, "l’ordinateur"], [/La TV/g, "L’ordinateur"], [/téléviseur/g, "ordinateur"], [/TV/g, "ordinateur"]],
++  es: [[/Sincronización de TV/g, "Sincronización"], [/TV box(es)?|reproductores/g, "equipos"], [/televisores/g, "equipos"], [/televisor/g, "equipo"], [/\ba la TV/g, "al equipo"], [/de la tele\b/g, "del equipo"], [/\bla TV/g, "el equipo"], [/tu TV/g, "tu equipo"], [/TV/g, "equipo"]],
++  it: [[/Sincronizzazione TV/g, "Sincronizzazione"], [/box TV/g, "computer"], [/televisor[ei]/g, "computer"], [/([Qq])uesta TV/g, "$1uesto computer"], [/alla tua TV/g, "al tuo computer"], [/l([’'])altra TV/g, "l$1altro computer"], [/\b(a|su|de|da|ne)lla TV/g, "$1l computer"], [/\bla TV/g, "il computer"], [/TV/g, "computer"]],
++  pt: [[/Sincronização de TV/g, "Sincronização"], [/TV boxes|TV Boxes|caixas de TV/g, "computadores"], [/([NnDd])esta TV/g, "$1este computador"], [/([Ee])sta TV/g, "$1ste computador"], [/([Dd])aquela TV/g, "$1aquele computador"], [/na outra TV: ela/g, "no outro computador: ele"], [/dados desta$/gm, "dados deste"], [/A nova TV/g, "O novo computador"], [/conectada, a TV é controlada/g, "conectado, o computador é controlado"], [/\b([NnDd])a outra TV/g, "$1o outro computador"], [/\ba outra TV/g, "o outro computador"], [/([Oo])utra TV/g, "$1utro computador"], [/([NnDd])a TV antiga/g, "$1o computador antigo"], [/([NnDd])a TV nova/g, "$1o computador novo"], [/A TV nova/g, "O computador novo"], [/própria TV/g, "próprio computador"], [/da próprio/g, "do próprio"], [/\b([nd])as duas TVs/g, "$1os dois computadores"], [/As duas TVs/g, "Os dois computadores"], [/duas TVs/g, "dois computadores"], [/TVs/g, "computadores"], [/\bsua TV/g, "seu computador"], [/\b([NnDd])a TV/g, "$1o computador"], [/à TV/g, "ao computador"], [/\ba TV/g, "o computador"], [/\bA TV/g, "O computador"], [/TV/g, "computador"]],
++  pl: [[/Synchronizacja TV/g, "Synchronizacja"], [/(przystawkach|boksach)( TV)?/g, "komputerach"], [/telewizor/g, "komputer"], [/Telewizor/g, "Komputer"], [/tym TV/g, "tym komputerze"], [/TV/g, "komputer"]],
++  cs: [[/data této$/gm, "data tohoto"], [/Synchronizace TV/g, "Synchronizace"], [/TV boxech/g, "počítačích"], [/této (televizi|TV)/g, "tomto počítači"], [/této televize/g, "tohoto počítače"], [/([Dd])ruhé televizi/g, "$1ruhém počítači"], [/druhé televize/g, "druhého počítače"], [/staré televizi/g, "starém počítači"], [/samotné televizi/g, "samotném počítači"], [/\bté televize/g, "toho počítače"], [/jiné televize/g, "jiného počítače"], [/Jiná televize/g, "Jiný počítač"], [/Nová televize/g, "Nový počítač"], [/Tato televize/g, "Tento počítač"], [/Obě televize/g, "Oba počítače"], [/dvě televize/g, "dva počítače"], [/dvěma televizemi/g, "dvěma počítači"], [/televizích/g, "počítačích"], [/televizorech/g, "počítačích"], [/Televize se nespojila/g, "Počítač se nespojil"], [/\b(do|u) (televizoru|televize|TV)/g, "$1 počítače"], [/\b([NnVv]a?) (televizoru|televizi)/g, "$1 počítači"], [/televizoru/g, "počítače"], [/Televiz(e|or)/g, "Počítač"], [/televiz(e|i|or)/g, "počítač"], [/TV/g, "počítač"]],
++  hu: [[/TV-szinkron(izálás|izáció)?/gi, "Szinkronizálás"], [/(TV-|tévé)boxokon/gi, "számítógépeken"], [/TV-ken/g, "számítógépeken"], [/TV-dre/g, "számítógépedre"], [/TV-(re|be|ben|ről|hez)/g, "számítógép$1"], [/TV-(n|t)(?![a-z])/g, "számítógépe$1"], [/tévé(n|re|t|nek|k|ken|knek|ről|hez|vel|ket|ről)?(?![a-záéíóöőúüű])/g, "számítógép~$1"], [/Tévé(n|re|t|nek)?(?![a-záéíóöőúüű])/g, "Számítógép~$1"], [/(tévén|tévé)(lévő)/g, "számítógépen $2"], [/TV/g, "számítógép"], [/~(n|t|k(en|et|nek)?)(?![a-záéíóöőúüű])/g, "e$1"], [/~vel/g, "pel"], [/~/g, ""]],
++  tr: [[/TV (senkronizasyonu|eşitleme(si)?|eşitlemesi)/gi, "Eşitleme"], [/TV kutularında/gi, "bilgisayarlarda"], [/TV['’]nizde/g, "bilgisayarınızda"], [/TV['’]nize/g, "bilgisayarınıza"], [/televizyon da |televizyon de /g, "bilgisayar da "], [/TV de /g, "bilgisayar da "], [/TV['’]lerde/g, "bilgisayarlarda"], [/(TV['’]n|[Tt]elevizyonun)(in)?/g, "bilgisayarın"], [/(TV['’]y|[Tt]elevizyon)(e|a)(?![a-zçğıöşü])/g, "bilgisayara"], [/TV['’]yi|[Tt]elevizyonu(?![a-zçğıöşü])/g, "bilgisayarı"], [/TV['’]de(n|ki)?/g, "bilgisayarda$1"], [/[Tt]elevizyonda(n|ki)?/g, "bilgisayarda$1"], [/(^|[.!?] |• |✓ )(TV|Televizyon)/g, "$1Bilgisayar"], [/TV|televizyon/g, "bilgisayar"], [/(^|[.!?] |• |✓ )bilgisayar/g, "$1Bilgisayar"]],
++  eu: [[/(Telebista|TB) sinkroniza(zioa|tzea)/g, "Sinkronizazioa"], [/telebista (?=zure|Telegram|kontrolatzen)/g, "ordenagailua "], [/telebista-kutxetan/g, "ordenagailuetan"], [/telebistet/g, "ordenagailuet"], [/Telebistet/g, "Ordenagailuet"], [/telebisten/g, "ordenagailuen"], [/telebistara(?!k)/g, "ordenagailura"], [/telebista(k|n|ren|ri|rekin|rena|rentzat)(?![a-z])/g, "ordenagailua$1"], [/Telebista(k|n|ren|ri)(?![a-z])/g, "Ordenagailua$1"], [/telebista/g, "ordenagailu"], [/Telebista/g, "Ordenagailu"]],
++  uz: [[/TV sinxronlash/g, "Sinxronlash"], [/TV-pristavka/g, "kompyuter"], [/TV (?=da)/g, "kompyuter"], [/televizor/g, "kompyuter"], [/Televizor/g, "Kompyuter"], [/\bTV\b/g, "kompyuter"]],
++  tg: [[/Ҳамоҳангсозии ТВ/g, "Ҳамоҳангсозӣ"], [/ТВ-приставкаҳои/g, "компютерҳои"], [/телевизор/g, "компютер"], [/Телевизор/g, "Компютер"], [/ин ТВ/g, "ин компютер"]],
++  kk: [[/ТВ синхрондау/g, "Синхрондау"], [/ТВ-приставкада/g, "компьютерде"], [/ТВ-дағы/g, "компьютердегі"], [/ТВ-ға/g, "компьютерге"], [/([Тт])еледидар(лар)?(дағы|да|дың|дан|ды|ға)?(?![а-яәғқңөұүһі])/g, "$1~$2$3"], [/~лар/g, "~лер"], [/(~(?:лер)?)дағы/g, "$1дегі"], [/(~(?:лер)?)дан/g, "$1ден"], [/(~(?:лер)?)дың/g, "$1дің"], [/(~(?:лер)?)ды/g, "$1ді"], [/(~(?:лер)?)да(?![а-яәғқңөұүһі])/g, "$1де"], [/(~(?:лер)?)ға/g, "$1ге"], [/Т~/g, "Компьютер"], [/т~/g, "компьютер"]],
++  ky: [[/ТВ синхрондоо/g, "Синхрондоо"], [/ТВ-приставкаларда/g, "компьютерлерде"], [/ТВдеги/g, "компьютердеги"], [/ТВге/g, "компьютерге"], [/([Тт])елевизор/g, "$1~"], [/~лордо/g, "~лерде"], [/~дукундай/g, "~дикиндей"], [/~догу/g, "~деги"], [/~дон/g, "~ден"], [/~дун/g, "~дин"], [/~ду/g, "~ди"], [/~до/g, "~де"], [/~го/g, "~ге"], [/Т~/g, "Компьютер"], [/т~/g, "компьютер"]],
++  ja: [[/テレビボックス|TVボックス/g, "パソコン"], [/テレビ(の)?同期/g, "同期"], [/テレビ/g, "パソコン"], [/TV/g, "パソコン"]],
++  ko: [[/TV 동기화/g, "동기화"], [/TV 박스/g, "컴퓨터"], [/TV|텔레비전/g, "컴퓨터"]],
++  "zh-CN": [[/电视同步/g, "同步"], [/电视盒子?/g, "电脑"], [/电视/g, "电脑"], [/\bTV\b/g, "电脑"]],
++  "zh-TW": [[/電視同步/g, "同步"], [/電視盒/g, "電腦"], [/電視/g, "電腦"], [/\bTV\b/g, "電腦"]],
++  ar: [[/مزامنة التلفاز/g, "المزامنة"], [/تلفاز|تلفزيون/g, "كمبيوتر"]],
++  hi: [[/टीवी सिंक/g, "सिंक"], [/टीवी बॉक्स|TV बॉक्स/g, "कंप्यूटर"], [/टीवी|TV/g, "कंप्यूटर"]],
++  bn: [[/দুটি টিভি(?= সিঙ্ক)/g, "দুটি কম্পিউটার"], [/টিভি সিঙ্ক/g, "সিঙ্ক"], [/(টিভি|TV) বক্সে/g, "কম্পিউটারে"], [/(টিভি|TV-?)তে/g, "কম্পিউটারে"], [/টিভির/g, "কম্পিউটারের"], [/টিভিকে/g, "কম্পিউটারকে"], [/টিভি|TV/g, "কম্পিউটার"]],
++  ml: [[/ടിവി സമന്വയം/g, "സമന്വയം"], [/ടിവി ബോക്സുകളിൽ/g, "കമ്പ്യൂട്ടറുകളിൽ"], [/ടിവിയുടെ/g, "കമ്പ്യൂട്ടറിന്റെ"], [/ടിവിയെ/g, "കമ്പ്യൂട്ടറിനെ"], [/ടിവിക്കായി/g, "കമ്പ്യൂട്ടറിനായി"], [/ടിവിക്ക്/g, "കമ്പ്യൂട്ടറിന്"], [/ടിവിയി/g, "കമ്പ്യൂട്ടറി"], [/ടിവിയു/g, "കമ്പ്യൂട്ടറു"], [/ടിവികൾ/g, "കമ്പ്യൂട്ടറുകൾ"], [/ടിവികള/g, "കമ്പ്യൂട്ടറുകള"], [/ടിവി/g, "കമ്പ്യൂട്ടർ"]],
++};
++/** The phone apps of LG and Samsung do not type on a computer: the sentence about them is left out. */
++const PHONE_APPS = /\s*[^.。।]*LG ThinQ[^.。।]*[.。।]?\s*$/;
++
++/** A line as a computer says it. [code] is the language [line] is in. */
++export function onComputer(key: string, line: string, code: string): string {
++  const own = code === "ru" || code === "en" ? ON_COMPUTER[code][key as Key] : undefined;
++  if (own !== undefined) return own;
++  if (!OF_THE_TV.has(key)) return line;
++  return (WORDS[code] ?? []).reduce((text, [from, to]) => text.replace(from, to), line.replace(PHONE_APPS, ""));
++}
++export const linesOfTheTv = (): string[] => [...OF_THE_TV];
+diff --git a/web/apps/tv/src/i18n/index.ts b/web/apps/tv/src/i18n/index.ts
+index e1571d6f..5e3aa30e 100644
+--- a/web/apps/tv/src/i18n/index.ts
++++ b/web/apps/tv/src/i18n/index.ts
+@@ -1,3 +1,5 @@
++import { desktop } from "../state/desktop";
++import { onComputer } from "./desktop";
+ import { en } from "./en";
+ import { isRtl, resolveLanguage, type LanguageCode } from "./languages";
+ import { ru } from "./ru";
+@@ -69,8 +71,11 @@ export function applyLanguage(choice: string): void {
+   }
+ }
+ 
++/** The language the shown table is in: English stands in for one still being fetched. */
++const tableCode = (): string => (Object.keys(loaded) as LanguageCode[]).find((code) => loaded[code] === table) ?? "en";
++
+ export function t(key: Key, vars?: Record<string, string | number>): string {
+-  const raw = table[key];
++  const raw = desktop() ? onComputer(key, table[key], tableCode()) : table[key];
+   if (!vars) return raw;
+   return raw.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ""));
+ }
+diff --git a/web/apps/tv/src/i18n/keys.test.ts b/web/apps/tv/src/i18n/keys.test.ts
+new file mode 100644
+index 00000000..4ccb2fa4
+--- /dev/null
++++ b/web/apps/tv/src/i18n/keys.test.ts
+@@ -0,0 +1,11 @@
++import { expect, it } from "vitest";
++import { KEY_WORD_COUNT, KEY_WORDS } from "./keys";
++import { LANGUAGES } from "./languages";
++
++it("names every key in every language, briefly", () => {
++  for (const { code } of LANGUAGES) {
++    const words = KEY_WORDS[code];
++    expect(words.length, code).toBe(KEY_WORD_COUNT);
++    for (const w of words) expect(w.length > 0 && w.length <= 64 && !/[—«»]/.test(w), `${code}: ${w}`).toBe(true);
++  }
++});
+diff --git a/web/apps/tv/src/i18n/keys.ts b/web/apps/tv/src/i18n/keys.ts
+new file mode 100644
+index 00000000..5d9c41ff
+--- /dev/null
++++ b/web/apps/tv/src/i18n/keys.ts
+@@ -0,0 +1,45 @@
++import type { LanguageCode } from "./languages";
++
++/** The keyboard and the mouse of a computer, for the page of keys and the hints on the buttons. A TV never shows them. */
++const NAMES = [
++  "title", "about", "space", "channel", "lists", "pause", "volume", "mute", "esc", "number", "paste", "file", "drop", "twice", "wheel", "right", "menu",
++] as const;
++export type KeyWord = (typeof NAMES)[number];
++
++export const KEY_WORDS: Record<LanguageCode, readonly string[]> = {
++  ru: ["Клавиши и мышь", "Как управлять с клавиатуры", "Пробел", "Сменить канал", "Списки каналов, в записи перемотка", "Пауза", "Громкость", "Выключить звук", "Выйти из полного экрана или назад", "Номер канала", "Добавить скопированный плейлист", "Файл M3U", "Перетащите в окно", "Двойной щелчок", "Колесо мыши", "Правая кнопка", "Меню канала"],
++  en: ["Keys and mouse", "How to use the keyboard", "Space", "Change the channel", "Channel lists, rewind in a recording", "Pause", "Volume", "Mute", "Leave full screen or go back", "Channel number", "Add the copied playlist", "M3U file", "Drag it into the window", "Double click", "Mouse wheel", "Right button", "Channel menu"],
++  uz: ["Tugmalar va sichqoncha", "Klaviaturadan boshqarish", "Probel", "Kanalni almashtirish", "Kanallar roʻyxati, yozuvda oʻtkazish", "Pauza", "Ovoz balandligi", "Ovozni oʻchirish", "Toʻliq ekrandan chiqish yoki orqaga", "Kanal raqami", "Nusxalangan pleylistni qoʻshish", "M3U fayl", "Oynaga tashlang", "Ikki marta bosish", "Sichqoncha gʻildiragi", "Oʻng tugma", "Kanal menyusi"],
++  tg: ["Тугмаҳо ва муш", "Идоракунӣ аз клавиатура", "Фосила", "Иваз кардани канал", "Рӯйхати каналҳо, дар сабт гузаронидан", "Таваққуф", "Баландии садо", "Хомӯш кардани садо", "Баромадан аз экрани пурра ё бозгашт", "Рақами канал", "Илова кардани плейлисти нусхашуда", "Файли M3U", "Ба равзана кашед", "Ду бор пахш кардан", "Чархи муш", "Тугмаи рост", "Менюи канал"],
++  kk: ["Пернелер мен тінтуір", "Пернетақтадан басқару", "Бос орын", "Арнаны ауыстыру", "Арналар тізімі, жазбада айналдыру", "Кідірту", "Дыбыс деңгейі", "Дыбысты өшіру", "Толық экраннан шығу немесе артқа", "Арна нөмірі", "Көшірілген плейлисті қосу", "M3U файлы", "Терезеге сүйреп әкеліңіз", "Екі рет басу", "Тінтуір дөңгелегі", "Оң жақ түйме", "Арна мәзірі"],
++  ky: ["Баскычтар жана чычкан", "Клавиатурадан башкаруу", "Боштук", "Каналды алмаштыруу", "Каналдар тизмеси, жазууда түрдүрүү", "Тыныгуу", "Үн деңгээли", "Үндү өчүрүү", "Толук экрандан чыгуу же артка", "Каналдын номери", "Көчүрүлгөн плейлистти кошуу", "M3U файлы", "Терезеге сүйрөп келиңиз", "Эки жолу басуу", "Чычкандын дөңгөлөгү", "Оң баскыч", "Каналдын менюсу"],
++  de: ["Tasten und Maus", "Bedienung mit der Tastatur", "Leertaste", "Sender wechseln", "Senderlisten, in einer Aufnahme spulen", "Pause", "Lautstärke", "Ton aus", "Vollbild verlassen oder zurück", "Sendernummer", "Kopierte Playlist hinzufügen", "M3U-Datei", "In das Fenster ziehen", "Doppelklick", "Mausrad", "Rechte Taste", "Sendermenü"],
++  fr: ["Touches et souris", "Utiliser le clavier", "Espace", "Changer de chaîne", "Listes de chaînes, avance dans un enregistrement", "Pause", "Volume", "Couper le son", "Quitter le plein écran ou revenir", "Numéro de chaîne", "Ajouter la playlist copiée", "Fichier M3U", "Glissez-le dans la fenêtre", "Double clic", "Molette", "Bouton droit", "Menu de la chaîne"],
++  es: ["Teclas y ratón", "Cómo usar el teclado", "Espacio", "Cambiar de canal", "Listas de canales, avance en una grabación", "Pausa", "Volumen", "Silenciar", "Salir de pantalla completa o volver", "Número de canal", "Añadir la lista copiada", "Archivo M3U", "Arrástrelo a la ventana", "Doble clic", "Rueda del ratón", "Botón derecho", "Menú del canal"],
++  it: ["Tasti e mouse", "Come usare la tastiera", "Spazio", "Cambia canale", "Elenchi dei canali, scorrimento in una registrazione", "Pausa", "Volume", "Disattiva audio", "Esci da schermo intero o indietro", "Numero del canale", "Aggiungi la playlist copiata", "File M3U", "Trascinalo nella finestra", "Doppio clic", "Rotella del mouse", "Tasto destro", "Menu del canale"],
++  pt: ["Teclas e mouse", "Como usar o teclado", "Espaço", "Mudar de canal", "Listas de canais, avanço em uma gravação", "Pausa", "Volume", "Silenciar", "Sair da tela cheia ou voltar", "Número do canal", "Adicionar a playlist copiada", "Arquivo M3U", "Arraste para a janela", "Clique duplo", "Roda do mouse", "Botão direito", "Menu do canal"],
++  nl: ["Toetsen en muis", "Bediening met het toetsenbord", "Spatie", "Van zender wisselen", "Zenderlijsten, spoelen in een opname", "Pauze", "Volume", "Geluid uit", "Volledig scherm verlaten of terug", "Zendernummer", "Gekopieerde afspeellijst toevoegen", "M3U-bestand", "Sleep het naar het venster", "Dubbelklik", "Muiswiel", "Rechterknop", "Zendermenu"],
++  sv: ["Tangenter och mus", "Så används tangentbordet", "Mellanslag", "Byt kanal", "Kanallistor, spola i en inspelning", "Paus", "Volym", "Ljud av", "Lämna helskärm eller gå tillbaka", "Kanalnummer", "Lägg till den kopierade spellistan", "M3U-fil", "Dra den till fönstret", "Dubbelklick", "Mushjul", "Höger knapp", "Kanalmeny"],
++  da: ["Taster og mus", "Sådan bruges tastaturet", "Mellemrum", "Skift kanal", "Kanallister, spol i en optagelse", "Pause", "Lydstyrke", "Lyd fra", "Forlad fuld skærm eller gå tilbage", "Kanalnummer", "Tilføj den kopierede playliste", "M3U-fil", "Træk den ind i vinduet", "Dobbeltklik", "Musehjul", "Højre knap", "Kanalmenu"],
++  nb: ["Taster og mus", "Slik brukes tastaturet", "Mellomrom", "Bytt kanal", "Kanallister, spol i et opptak", "Pause", "Volum", "Lyd av", "Avslutt fullskjerm eller gå tilbake", "Kanalnummer", "Legg til den kopierte spillelisten", "M3U-fil", "Dra den inn i vinduet", "Dobbeltklikk", "Musehjul", "Høyre knapp", "Kanalmeny"],
++  pl: ["Klawisze i mysz", "Obsługa z klawiatury", "Spacja", "Zmiana kanału", "Listy kanałów, przewijanie nagrania", "Pauza", "Głośność", "Wycisz", "Wyjdź z pełnego ekranu lub wstecz", "Numer kanału", "Dodaj skopiowaną playlistę", "Plik M3U", "Przeciągnij do okna", "Podwójne kliknięcie", "Kółko myszy", "Prawy przycisk", "Menu kanału"],
++  cs: ["Klávesy a myš", "Ovládání z klávesnice", "Mezerník", "Přepnout kanál", "Seznamy kanálů, převíjení v záznamu", "Pauza", "Hlasitost", "Vypnout zvuk", "Opustit celou obrazovku nebo zpět", "Číslo kanálu", "Přidat zkopírovaný playlist", "Soubor M3U", "Přetáhněte do okna", "Dvojklik", "Kolečko myši", "Pravé tlačítko", "Nabídka kanálu"],
++  hu: ["Billentyűk és egér", "Vezérlés billentyűzetről", "Szóköz", "Csatornaváltás", "Csatornalisták, felvételnél tekerés", "Szünet", "Hangerő", "Némítás", "Kilépés a teljes képernyőből vagy vissza", "Csatorna száma", "A másolt lejátszási lista hozzáadása", "M3U-fájl", "Húzza az ablakba", "Dupla kattintás", "Egérgörgő", "Jobb gomb", "Csatorna menüje"],
++  tr: ["Tuşlar ve fare", "Klavyeyle kullanım", "Boşluk", "Kanal değiştir", "Kanal listeleri, kayıtta sarma", "Duraklat", "Ses düzeyi", "Sesi kapat", "Tam ekrandan çık veya geri", "Kanal numarası", "Kopyalanan oynatma listesini ekle", "M3U dosyası", "Pencereye sürükleyin", "Çift tıklama", "Fare tekerleği", "Sağ tuş", "Kanal menüsü"],
++  eu: ["Teklak eta sagua", "Teklatua nola erabili", "Zuriunea", "Kanala aldatu", "Kanal-zerrendak, grabazioan aurreratu", "Pausa", "Bolumena", "Isilarazi", "Irten pantaila osotik edo atzera", "Kanalaren zenbakia", "Gehitu kopiatutako zerrenda", "M3U fitxategia", "Arrastatu leihora", "Klik bikoitza", "Saguaren gurpila", "Eskuineko botoia", "Kanalaren menua"],
++  ar: ["المفاتيح والفأرة", "التحكم من لوحة المفاتيح", "المسافة", "تغيير القناة", "قوائم القنوات، والتقديم في التسجيل", "إيقاف مؤقت", "مستوى الصوت", "كتم الصوت", "الخروج من ملء الشاشة أو الرجوع", "رقم القناة", "إضافة قائمة التشغيل المنسوخة", "ملف M3U", "اسحبه إلى النافذة", "نقر مزدوج", "عجلة الفأرة", "الزر الأيمن", "قائمة القناة"],
++  hi: ["कुंजियाँ और माउस", "कीबोर्ड से नियंत्रण", "स्पेस", "चैनल बदलें", "चैनल सूचियाँ, रिकॉर्डिंग में आगे-पीछे", "रोकें", "आवाज़", "आवाज़ बंद करें", "पूर्ण स्क्रीन से निकलें या वापस जाएँ", "चैनल नंबर", "कॉपी की गई प्लेलिस्ट जोड़ें", "M3U फ़ाइल", "विंडो में खींचें", "डबल क्लिक", "माउस व्हील", "दायाँ बटन", "चैनल मेनू"],
++  bn: ["কী ও মাউস", "কীবোর্ড দিয়ে নিয়ন্ত্রণ", "স্পেস", "চ্যানেল বদলান", "চ্যানেলের তালিকা, রেকর্ডিংয়ে আগে-পিছে", "বিরতি", "ভলিউম", "শব্দ বন্ধ", "পূর্ণ স্ক্রিন থেকে বের হন বা ফিরে যান", "চ্যানেল নম্বর", "কপি করা প্লেলিস্ট যোগ করুন", "M3U ফাইল", "উইন্ডোতে টেনে আনুন", "ডাবল ক্লিক", "মাউসের চাকা", "ডান বোতাম", "চ্যানেল মেনু"],
++  ml: ["കീകളും മൗസും", "കീബോർഡ് ഉപയോഗിക്കുന്ന വിധം", "സ്പേസ്", "ചാനൽ മാറ്റുക", "ചാനൽ പട്ടികകൾ, റെക്കോർഡിംഗിൽ നീക്കൽ", "താൽക്കാലികമായി നിർത്തുക", "ശബ്ദം", "ശബ്ദം ഓഫാക്കുക", "പൂർണ്ണ സ്ക്രീനിൽ നിന്ന് പുറത്തുകടക്കുക അല്ലെങ്കിൽ മടങ്ങുക", "ചാനൽ നമ്പർ", "പകർത്തിയ പ്ലേലിസ്റ്റ് ചേർക്കുക", "M3U ഫയൽ", "വിൻഡോയിലേക്ക് വലിച്ചിടുക", "ഇരട്ട ക്ലിക്ക്", "മൗസ് വീൽ", "വലത് ബട്ടൺ", "ചാനൽ മെനു"],
++  ja: ["キーとマウス", "キーボードでの操作", "スペース", "チャンネルを変更", "チャンネル一覧、録画では早送りと巻き戻し", "一時停止", "音量", "消音", "全画面を終了または戻る", "チャンネル番号", "コピーしたプレイリストを追加", "M3Uファイル", "ウィンドウにドラッグ", "ダブルクリック", "マウスホイール", "右ボタン", "チャンネルメニュー"],
++  ko: ["키와 마우스", "키보드로 조작하기", "스페이스", "채널 변경", "채널 목록, 녹화에서는 탐색", "일시정지", "음량", "음소거", "전체 화면 종료 또는 뒤로", "채널 번호", "복사한 재생목록 추가", "M3U 파일", "창으로 끌어다 놓기", "두 번 클릭", "마우스 휠", "오른쪽 버튼", "채널 메뉴"],
++  "zh-CN": ["按键和鼠标", "如何使用键盘", "空格", "切换频道", "频道列表，录像中快进快退", "暂停", "音量", "静音", "退出全屏或返回", "频道号", "添加已复制的播放列表", "M3U 文件", "拖入窗口", "双击", "鼠标滚轮", "右键", "频道菜单"],
++  "zh-TW": ["按鍵和滑鼠", "如何使用鍵盤", "空白鍵", "切換頻道", "頻道清單，錄影中快轉倒轉", "暫停", "音量", "靜音", "離開全螢幕或返回", "頻道號碼", "加入已複製的播放清單", "M3U 檔案", "拖曳到視窗", "按兩下", "滑鼠滾輪", "右鍵", "頻道選單"],
++};
++
++/** A word in the language of the page. */
++export function keyWord(word: KeyWord): string {
++  const lang = (typeof document !== "undefined" && document.documentElement.lang) || "en";
++  return (KEY_WORDS[lang as LanguageCode] ?? KEY_WORDS.en)[NAMES.indexOf(word)]!;
++}
++export const KEY_WORD_COUNT = NAMES.length;
+diff --git a/web/apps/tv/src/main.tsx b/web/apps/tv/src/main.tsx
+index 109c97bd..a0981424 100644
+--- a/web/apps/tv/src/main.tsx
++++ b/web/apps/tv/src/main.tsx
+@@ -10,7 +10,7 @@ import "./app.css";
+ import { App } from "./App";
+ import "./views/phone.css";
+ import { installIconMarks } from "./views/iconMarks";
+-import { installEdges, isCompact, fitStage, installHaptics, installLayout, installLegacySupport, installPointer, setHaptics } from "@skmate/ui";
++import { installEdges, isCompact, fitStage, stretchStage, installHaptics, installLayout, installLegacySupport, installPointer, setHaptics } from "@skmate/ui";
+ import { detectPlatform, registerRemoteKeys } from "./platform";
+ import { installAndroidBack } from "./platform/android";
+ import { installWebBack } from "./platform/webBack";
+@@ -26,6 +26,10 @@ import { installOtaCare } from "./state/otaCare";
+ import { installKeep, restoreKept } from "./state/keep";
+ import { watchShellStore } from "./state/room";
+ import { installJournal, note } from "./state/journal";
++import { desktop } from "./state/desktop";
++import { installSystemKeys } from "./state/windowBar";
++import { installKeyHints } from "./views/Keys";
++import { BAR_H, WindowBar } from "./views/WindowBar";
+ import { applyAll, load } from "./state/settings";
+ import { preloadHls } from "@skmate/player";
+ 
+@@ -47,7 +51,9 @@ installLegacySupport();
+ installObservers();
+ registerRemoteKeys(detectPlatform());
+ installIconMarks(); // every icon in the Solar set, as on Android
++installSystemKeys(); // before every other listener of keys
+ installLayout(window, document, OLD_TV); // data-layout / data-input on <html>; before fitStage, which stands down in the compact layout
++if (desktop()) stretchStage(desktop()?.window ? () => (document.documentElement.classList.contains("win-full") ? 0 : BAR_H) : undefined);
+ fitStage();
+ installEdges(isCompact, OLD_TV ? 150 : 0); // no list or text is cut in half at its edge
+ installAndroidBack();
+diff --git a/web/apps/tv/src/platform/index.ts b/web/apps/tv/src/platform/index.ts
+index 92beb926..022df37e 100644
+--- a/web/apps/tv/src/platform/index.ts
++++ b/web/apps/tv/src/platform/index.ts
+@@ -1,3 +1,4 @@
++import { desktop } from "../state/desktop";
+ import { startStood } from "../state/bootGuard";
+ import { capacitorApp } from "./android";
+ 
+@@ -111,10 +112,12 @@ export const leaveAskedAt = (): number => leaveAsked;
+ export function exitApp(platform: PlatformId = detectPlatform()): boolean {
+   leaveAsked = Date.now();
+   startStood(); // leaving by choice is not a start that was cut off
++  const app = desktop();
++  if (app?.leave) { app.leave(); return true; }
+   // The Android shell (Capacitor): its App plugin closes the app. `platform` is "browser" there (no TV user agent).
+   if (platform === "browser") {
+-    const app = capacitorApp();
+-    if (app) { try { app.exitApp(); return true; } catch { /* fall through */ } }
++    const shell = capacitorApp();
++    if (shell) { try { shell.exitApp(); return true; } catch { /* fall through */ } }
+   }
+   const w = window as unknown as { tizen?: TizenApp; webOS?: WebOsApi; PalmSystem?: PalmSystemApi; parent?: Window; top?: Window };
+   // The page may sit in a frame of another app (Media Station X opens a site in one): the Tizen API is then on the frame above.
+diff --git a/web/apps/tv/src/platform/videoPlane.test.ts b/web/apps/tv/src/platform/videoPlane.test.ts
+index 8a044697..e4a367f5 100644
+--- a/web/apps/tv/src/platform/videoPlane.test.ts
++++ b/web/apps/tv/src/platform/videoPlane.test.ts
+@@ -10,7 +10,7 @@ function page() {
+   const classes = new Set<string>();
+   const heard: Record<string, (e: unknown) => void> = {};
+   const css = { display: "block", visibility: "visible", opacity: "1" };
+-  const marks: Record<string, string> = {}, own: Record<string, string> = {};
++  const marks: Record<string, string> = {}, own: Record<string, string> = {}, vars: Record<string, string> = {};
+   const frame = { parentElement: null, setAttribute: (n: string, v: string) => { marks[n] = v; }, removeAttribute: (n: string) => { delete marks[n]; } };
+   const video = {
+     paused: false, ended: false, readyState: 4, currentTime: 0, videoWidth: 0, parentElement: frame, getAttribute: (n: string) => own[n] ?? null,
+@@ -19,12 +19,12 @@ function page() {
+   };
+   const root = {
+     classList: { add: (c: string) => classes.add(c), remove: (c: string) => classes.delete(c), contains: (c: string) => classes.has(c) },
+-    style: { setProperty: () => undefined, removeProperty: () => undefined },
++    style: { setProperty: (n: string, v: string) => { vars[n] = v; }, removeProperty: () => undefined },
+   } as unknown as HTMLElement;
+   vi.stubGlobal("document", { hidden: false, getElementsByTagName: () => [video], addEventListener: (n: string, f: (e: unknown) => void) => { heard[n] = f; } });
+   vi.stubGlobal("window", { innerWidth: 1920, innerHeight: 1080, getComputedStyle: () => css, addEventListener: () => undefined });
+   installVideoPlane(root, false);
+-  return { root, has: (c: string) => classes.has(c), video, own, marks, css, on: () => classes.has("video-on"), say: (n: string) => heard[n]?.({ type: n, target: video }) };
++  return { root, has: (c: string) => classes.has(c), video, own, marks, vars, css, on: () => classes.has("video-on"), say: (n: string) => heard[n]?.({ type: n, target: video }) };
+ }
+ 
+ describe("installVideoPlane", () => {
+@@ -80,6 +80,16 @@ describe("installVideoPlane", () => {
+     expect(repaint).toHaveBeenCalledTimes(2);
+   });
+ 
++  it("cuts a round hole of its own in the Windows and Linux app", () => {
++    const p = page();
++    vi.stubGlobal("window", { ...window, skmateMpv: {}, getComputedStyle: () => ({ ...p.css, borderTopLeftRadius: "28px" }) });
++    (p.video.parentElement as unknown as { offsetWidth: number }).offsetWidth = 912;
++    p.video.videoWidth = 1920;
++    p.video.at = { left: 490, top: 66, right: 946, bottom: 323, width: 456, height: 257 }; // half of the page's size: so are the corners
++    p.say("playing");
++    expect(p.vars["--video-hole"]).toBe('path(evenodd, "M0 0H32000V32000H0ZM504 66H932A14 14 0 0 1 946 80V309A14 14 0 0 1 932 323H504A14 14 0 0 1 490 309V80A14 14 0 0 1 504 66Z")');
++  });
++
+   it("follows the picture the moment it is told, not half a second later (#5696)", () => {
+     vi.useFakeTimers();
+     const p = page();
+diff --git a/web/apps/tv/src/platform/videoPlane.ts b/web/apps/tv/src/platform/videoPlane.ts
+index 14ce5207..b6264355 100644
+--- a/web/apps/tv/src/platform/videoPlane.ts
++++ b/web/apps/tv/src/platform/videoPlane.ts
+@@ -1,5 +1,5 @@
+ import { OLD_TV } from "./oldTv";
+-import { onPictureMoved, PLANE_ATTR } from "@skmate/player";
++import { inDesktop, onPictureMoved, PLANE_ATTR } from "@skmate/player";
+ import { repaintVideo } from "./repaint";
+ import { detectPlatform } from "./index";
+ 
+@@ -56,6 +56,19 @@ function frameAround(strips: HTMLDivElement[], r: { x1: number; y1: number; x2:
+   return out;
+ }
+ 
++/**
++ * The Windows and Linux app cuts each picture as a figure of its own, with the round corners of the window it stands in:
++ * one broken line around all of them left a dash at the corner it came from. [v] fills its parent.
++ */
++function roundHole(v: HTMLElement, x1: number, y1: number, x2: number, y2: number): string {
++  const box = v.parentElement;
++  const scale = box && box.offsetWidth ? (x2 - x1) / box.offsetWidth : 1; // the page is drawn for 1920 and scaled
++  const round = box ? parseFloat(window.getComputedStyle(box).borderTopLeftRadius) : 0;
++  const r = Math.min((round || 0) * scale, (x2 - x1) / 2, (y2 - y1) / 2);
++  const turn = (x: number, y: number) => `A${r} ${r} 0 0 1 ${x} ${y}`;
++  return `M${x1 + r} ${y1}H${x2 - r}${turn(x2, y1 + r)}V${y2 - r}${turn(x2 - r, y2)}H${x1 + r}${turn(x1, y2 - r)}V${y1 + r}${turn(x1 + r, y1)}Z`;
++}
++
+ /** Ticks between full checks of what hides a picture (the rest reuse the last answer while it has not moved). */
+ const DEEP_EVERY = 4;
+ 
+@@ -105,7 +118,7 @@ export function installVideoPlane(root: HTMLElement = document.documentElement,
+       const isShown = !deep && known && known.shown && known.at === at ? true : shown(v, r);
+       seen.set(v, { at, shown: isShown });
+       if (!isShown) continue;
+-      holes.push(`${x1}px ${y1}px, ${x1}px ${y2}px, ${x2}px ${y2}px, ${x2}px ${y1}px, ${x1}px ${y1}px`);
++      holes.push(inDesktop() ? roundHole(v, x1, y1, x2, y2) : `${x1}px ${y1}px, ${x1}px ${y2}px, ${x2}px ${y2}px, ${x2}px ${y1}px, ${x1}px ${y1}px`);
+       open.push(v);
+       if (!first) first = { x1, y1, x2, y2 };
+     }
+@@ -127,7 +140,7 @@ export function installVideoPlane(root: HTMLElement = document.documentElement,
+     const before = stood;
+     stood = open;
+     if (!holes.length) { root.classList.remove("video-on"); root.style.removeProperty("--video-hole"); return; }
+-    root.style.setProperty("--video-hole", `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${holes.join(", ")})`);
++    root.style.setProperty("--video-hole", inDesktop() ? `path(evenodd, "M0 0H32000V32000H0Z${holes.join("")}")` : `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${holes.join(", ")})`);
+     root.classList.add("video-on");
+     // A Samsung live stream may name its size only after "playing": the hole opens then, later than the redraws that
+     // follow "playing", and the plane stayed blank under it until something else on the page was drawn (#4398).
+diff --git a/web/apps/tv/src/state/desktop.ts b/web/apps/tv/src/state/desktop.ts
+index da7fcce2..90640cdb 100644
+--- a/web/apps/tv/src/state/desktop.ts
++++ b/web/apps/tv/src/state/desktop.ts
+@@ -11,6 +11,12 @@ export interface RecordingUpdate {
+ 
+ /** What the Windows app (desktop/preload.cjs) lends the page; absent on a TV and in a browser. */
+ interface DesktopBridge {
++  /** What this build of the app has already; a missing part is not offered (branch `desktop`, ui/bridge/window.js). */
++  can?: { record?: boolean; stalker?: boolean; companion?: boolean };
++  /** The window itself, for its bar (views/WindowBar.tsx): the app draws it in place of the system's. */
++  window?: { drag(): void; minimize(): void; maximize(): void; close(): void; pin(): void; watch(listener: (is: { pinned: boolean; maximized: boolean }) => void): () => void };
++  /** Closes the window ("Decline and leave", Back on the lock screen). */
++  leave?(): void;
+   toggleFullScreen(): void;
+   isFullScreen(): Promise<boolean>;
+   onFullScreen(listener: (on: boolean) => void): () => void;
+@@ -48,7 +54,10 @@ export type CompanionEvent = { kind: "payload"; payload: CompanionPayload } | {
+ export type SyncResult = { text: string; error?: undefined } | { text?: undefined; error: "unreachable" | "unauthorized" | "bad" };
+ 
+ /** The Windows app's bridge; null on a TV and in a browser. */
+-export const desktop = (): DesktopBridge | null => (window as unknown as { skmateDesktop?: DesktopBridge }).skmateDesktop ?? null;
++export const desktop = (): DesktopBridge | null => typeof window === "undefined" ? null : (window as unknown as { skmateDesktop?: DesktopBridge }).skmateDesktop ?? null;
++
++/** The bridge while it has [part]; null where the app cannot do it yet, and the page goes the TV's way. */
++export const desktopWith = (part: "record" | "stalker" | "companion"): DesktopBridge | null => { const app = desktop(); return app && (!app.can || app.can[part]) ? app : null; };
+ 
+ /** Full screen in the Windows app: whether it is on and the switch; null where there is no window to switch. */
+ export function useFullScreen(): { on: boolean; toggle: () => void } | null {
+@@ -125,3 +134,22 @@ export function useRecordingEnd(): { end: RecordingUpdate | null; clear: () => v
+   }, []);
+   return { end, clear: () => setEnd(null) };
+ }
++
++/** The window over all the others: whether it is and the switch; null where there is no window. */
++export function usePinned(): { on: boolean; toggle: () => void } | null {
++  const win = desktop()?.window;
++  const [on, setOn] = useState(false);
++  useEffect(() => win?.watch((is) => setOn(is.pinned)), []);
++  return win ? { on, toggle: () => win.pin() } : null;
++}
++
++interface Sound { volume: number; mute: boolean }
++interface OwnSound { sound(): Sound; setMute(on: boolean): void; onSound(l: (s: Sound) => void): () => void }
++/** The app's own mute, one for everything it plays; null on a TV. */
++export function useVolume(): { mute: boolean; toggle: () => void } | null {
++  const own = typeof window === "undefined" ? undefined : (window as unknown as { skmateMpv?: Partial<OwnSound> }).skmateMpv;
++  const mpv = own?.sound && own.setMute && own.onSound ? (own as OwnSound) : null;
++  const [mute, setMute] = useState(() => mpv?.sound().mute ?? false);
++  useEffect(() => { const off = mpv?.onSound((s) => setMute(s.mute)); return () => { off?.(); }; }, []);
++  return mpv ? { mute, toggle: () => mpv.setMute(!mpv.sound().mute) } : null;
++}
+diff --git a/web/apps/tv/src/state/fetchPlaylist.ts b/web/apps/tv/src/state/fetchPlaylist.ts
+index 01501bd8..389a5e86 100644
+--- a/web/apps/tv/src/state/fetchPlaylist.ts
++++ b/web/apps/tv/src/state/fetchPlaylist.ts
+@@ -117,6 +117,9 @@ async function fetchPlaylistInner(url: string, fetchFn: typeof fetch = fetch, ti
+     const plain = failed ? plainOwn(url) : null;
+     if (plain) { try { return await readText(plain, fetchFn, timeoutMs); } catch { /* the first failure stands */ } }
+     if (e instanceof PlaylistError) throw e;
++    // The Windows and Linux app says itself what happened (branch `desktop`, ui/bridge/data.js): nothing is blocked there.
++    const net = (e as { net?: string } | null)?.net;
++    if (net) throw new PlaylistError(net === "timeout" ? "timeout" : "network", String(e));
+     // A blocked cross-origin request and a dead server look the same to a page. A "no-cors" request tells them apart:
+     // it cannot be read, but it succeeds when the server is there, so then the server only refuses the browser.
+     if (await reachable(url, fetchFn)) {
+diff --git a/web/apps/tv/src/state/guideTransport.ts b/web/apps/tv/src/state/guideTransport.ts
+index e617c8df..37de58a2 100644
+--- a/web/apps/tv/src/state/guideTransport.ts
++++ b/web/apps/tv/src/state/guideTransport.ts
+@@ -53,7 +53,8 @@ export function guideOpener(proxy: string, follow = true): (url: string, init?:
+     } catch (e) {
+       if (init?.signal?.aborted) throw e;
+       // An address that is only a signpost (a redirect without CORS headers): ask our server where it ends, read it there.
+-      if (follow && !known) {
++      // The Windows and Linux app follows redirects itself: its failure (`net`) is the address's own.
++      if (follow && !known && !(e as { net?: string } | null)?.net) {
+         const end = await resolveEnd(url);
+         if (end && !init?.signal?.aborted) {
+           try { return await fetch(pageUrl(end), init); } catch { /* the proxy, if there is one, then the first failure */ }
+diff --git a/web/apps/tv/src/state/playerTiles.ts b/web/apps/tv/src/state/playerTiles.ts
+index 1f7ec02f..8637021a 100644
+--- a/web/apps/tv/src/state/playerTiles.ts
++++ b/web/apps/tv/src/state/playerTiles.ts
+@@ -1,7 +1,7 @@
+ import type { IconName } from "@skmate/ui";
+ import type { Key } from "../i18n";
+ import { canExit } from "../platform";
+-import { desktop } from "./desktop";
++import { desktop, desktopWith } from "./desktop";
+ 
+ /** The buttons under the picture in the player, in their default order. The person may hide them and move them (Settings › Player). */
+ export const PLAYER_TILES: ReadonlyArray<{ id: string; label: Key; icon: IconName }> = [
+@@ -26,14 +26,14 @@ export const PLAYER_TILES: ReadonlyArray<{ id: string; label: Key; icon: IconNam
+ ];
+ 
+ /** Picture in picture: a browser and a tablet have it, a TV does not. */
+-export const canPip = (): boolean => typeof document !== "undefined" && (document as unknown as { pictureInPictureEnabled?: boolean }).pictureInPictureEnabled === true;
++export const canPip = (): boolean => desktop() === null && typeof document !== "undefined" && (document as unknown as { pictureInPictureEnabled?: boolean }).pictureInPictureEnabled === true;
+ 
+ /**
+  * The buttons this device can have at all. Record and full screen are the Windows app's; offered on a TV, they were
+  * chosen and never came (webOS 25, #4861).
+  */
+ export function tilesHere(app = desktop() !== null, pip = canPip(), exit = canExit()): string[] {
+-  return KNOWN.filter((id) => (id === "tb-rec" || id === "tb-full" ? app : id === "tb-mini" ? pip : id === "tb-exit" ? exit : true));
++  return KNOWN.filter((id) => (id === "tb-rec" ? app && (desktop() === null || desktopWith("record") !== null) : id === "tb-full" ? app : id === "tb-mv" ? desktop() === null : id === "tb-mini" ? pip : id === "tb-exit" ? exit : true));
+ }
+ 
+ const KNOWN = PLAYER_TILES.map((x) => x.id);
+diff --git a/web/apps/tv/src/state/settingsPlace.ts b/web/apps/tv/src/state/settingsPlace.ts
+new file mode 100644
+index 00000000..b4ed714d
+--- /dev/null
++++ b/web/apps/tv/src/state/settingsPlace.ts
+@@ -0,0 +1,4 @@
++/** The next opening of the settings goes straight to this subpage of its page (the clock, pressed with a mouse). */
++let next: string | null = null;
++export const openSubNext = (key: string): void => { next = key; };
++export const takeSubNext = (): string | null => { const k = next; next = null; return k; };
+diff --git a/web/apps/tv/src/state/speed.ts b/web/apps/tv/src/state/speed.ts
+index 1f8a541a..8e03366b 100644
+--- a/web/apps/tv/src/state/speed.ts
++++ b/web/apps/tv/src/state/speed.ts
+@@ -13,9 +13,10 @@ const refused = new Set<string>();
+ export const speedRefused = (engine: string): boolean => refused.has(engine);
+ export const refuseSpeed = (engine: string): void => { refused.add(engine); };
+ 
+-/** Samsung's own player draws beside the page and takes no speed from it; the others are the page's <video>. */
++/** Samsung's own player draws beside the page and takes no speed from it; the others are the page's <video>, and the app's player on a computer does. */
++const ownSpeed = (): boolean => typeof window !== "undefined" && !!(window as unknown as { webapis?: { avplay?: { setSpeed?: unknown } } }).webapis?.avplay?.setSpeed;
+ export const speedOffered = (engine: string | null, durationMs: number): boolean =>
+-  engine !== null && engine !== "avplay" && durationMs > 0 && !speedRefused(engine);
++  engine !== null && (engine !== "avplay" || ownSpeed()) && durationMs > 0 && !speedRefused(engine);
+ 
+ /** How long the picture runs before it is judged. */
+ export const SPEED_LOOK_MS = 4_000;
+diff --git a/web/apps/tv/src/state/usePlayback.ts b/web/apps/tv/src/state/usePlayback.ts
+index fad76df1..3459f1c5 100644
+--- a/web/apps/tv/src/state/usePlayback.ts
++++ b/web/apps/tv/src/state/usePlayback.ts
+@@ -14,7 +14,7 @@ import type { Channel } from "@skmate/core";
+ import {
+   agentOf, fetchRenditions, namedBy, SoundChoice, classifyFailure, defaultEngines, engineMemory, itemPrefs, PlayerLadder, probeFailure, secureTwin, TWIN_TIMEOUT_MS, subtitleAction, SUBTITLES_OFF,
+   type EngineFacts, type EnginePreference, type FailureReason, type PlayerEngine, type TrackOption, type TrackSource,
+-  probeStream, streamWarmer, BUSY_RX, LIMIT_RX, falseStart, heldFor, putLast,
++  probeStream, streamWarmer, BUSY_RX, LIMIT_RX, falseStart, heldFor, putLast, inDesktop,
+   pictureMoved,
+ } from "@skmate/player";
+ 
+@@ -256,7 +256,7 @@ export function usePlayback(
+     const log = (line: string) => { if (o.log) console.info(`[player] ${line}`); };
+     // Why an engine gave up goes to the console: the one line that tells a codec problem from a dead stream.
+     // Only Samsung's own player sends it: elsewhere a set agent would only push the stream off the TV's decoder.
+-    const headers = withAgent(source0.headers, detectPlatform() === "tizen" ? o.userAgent : undefined);
++    const headers = withAgent(source0.headers, detectPlatform() === "tizen" || inDesktop() ? o.userAgent : undefined);
+     const engines = defaultEngines({ preference: byPage ? "auto" : o.engine, agentFirst: agentOf(headers) !== null, hlsFirst: hlsFirstHere(), bufferSeconds: o.bufferSeconds, liveBehindSeconds: o.liveBehindSeconds, ...(o.maxHeight ? { maxHeight: o.maxHeight } : {}), ...(o.silent ? { silent: true } : {}), ...(OLD_TV && o.live ? { avStartSeconds: OLD_START_SECONDS } : {}) });
+     // On "Auto" the player that opened this stream last time goes first (no wait for the others to give up).
+     const auto = (o.engine ?? "auto") === "auto" && !o.liveBehindSeconds && !o.maxHeight;
+@@ -290,7 +290,7 @@ export function usePlayback(
+       if (twin) { if (o.explain) leaveSecure(window); setReason("mixed"); return; }
+       const known = said.map(classifyFailure).filter((r): r is FailureReason => r !== null).pop() ?? null;
+       if (known) { setReason(known); return; }
+-      if (!o.explain) return;
++      if (!o.explain || inDesktop()) return; // its player names the reason itself, and asking opens a second connection
+       if (offlineNow()) return; // the screen says "no internet" already
+       const url = source0.url;
+       void probeFailure(url).then((r) => {
+@@ -517,7 +517,7 @@ export function usePlayback(
+       }
+     };
+ 
+-    const source = { url: twin ?? source0.url, ...(headers ? { headers } : {}), ...(o.live === false ? { fromStart: true } : {}), sound: nextSound };
++    const source = { url: twin ?? source0.url, ...(headers ? { headers } : {}), ...(o.live === false ? { fromStart: true } : {}), live: o.live === true, sound: nextSound };
+     const sinceLast = Date.now() - lastTuneAt;
+     if (!over) lastTuneAt = Date.now(); // nothing is opened: the next channel need not wait for it
+     const settle = zapSettle(sinceLast, detectPlatform() === "tizen");
+diff --git a/web/apps/tv/src/state/warmNext.ts b/web/apps/tv/src/state/warmNext.ts
+index b4793f3f..7ec1dfe8 100644
+--- a/web/apps/tv/src/state/warmNext.ts
++++ b/web/apps/tv/src/state/warmNext.ts
+@@ -1,5 +1,5 @@
+ import type { Channel } from "@skmate/core";
+-import { engineMemory, pageUrl, warmUp, warmer, type EnginePreference } from "@skmate/player";
++import { engineMemory, inDesktop, pageUrl, warmUp, warmer, type EnginePreference } from "@skmate/player";
+ import { OLD_TV } from "../platform/oldTv";
+ 
+ /** The picture plays this long before the next channel is looked at: the channel just opened has the line to itself first. */
+@@ -50,7 +50,7 @@ function onHls(url: string, engine: EnginePreference): boolean {
+ 
+ /** Makes [next] ready for CH+ / CH- after a while of [playing]; the answer calls it off. */
+ export function warmNext(next: Channel, playing: Channel, engine: EnginePreference): () => void {
+-  if (OLD_TV || next.url === playing.url || !/\.m3u8(\?|$)/i.test(next.url) || !onHls(next.url, engine)) return () => undefined;
++  if (OLD_TV || inDesktop() || next.url === playing.url || !/\.m3u8(\?|$)/i.test(next.url) || !onHls(next.url, engine)) return () => undefined;
+   let off = false;
+   const id = setTimeout(() => {
+     void mayWarm(next.url).then((ok) => { if (ok && !off) void warmUp({ url: next.url, ...(next.headers ? { headers: next.headers } : {}) }); });
+diff --git a/web/apps/tv/src/state/windowBar.test.ts b/web/apps/tv/src/state/windowBar.test.ts
+new file mode 100644
+index 00000000..af958bbf
+--- /dev/null
++++ b/web/apps/tv/src/state/windowBar.test.ts
+@@ -0,0 +1,33 @@
++import { expect, it } from "vitest";
++import { PASSING_MS, PictureMouse, REST_MS, systemKey } from "./windowBar";
++
++it("moving the mouse brings the buttons, but not after a click put them away", () => {
++  let at = 1_000_000;
++  const m = new PictureMouse(() => at);
++  expect(m.moved()).toBe(true);
++  m.clicked(true);
++  for (let i = 0; i < 30; i++) { at += 900; expect(m.moved()).toBe(false); }
++  m.clicked(false);
++  expect(m.moved()).toBe(true);
++});
++
++it("a mouse that has rested brings them again", () => {
++  let at = 1_000_000;
++  const m = new PictureMouse(() => at);
++  m.clicked(true);
++  at += REST_MS - 1; expect(m.moved()).toBe(false);
++  at += REST_MS - 1; expect(m.moved()).toBe(false);
++  at += REST_MS; expect(m.moved()).toBe(true);
++  at += 10; expect(m.moved()).toBe(true);
++});
++
++it("a screenshot does not bring the buttons: neither its keys nor the mouse right after it", () => {
++  for (const key of ["Meta", "Shift", "PrintScreen", "Control", "Alt"]) expect(systemKey({ key, metaKey: false, shiftKey: false })).toBe(true);
++  expect(systemKey({ key: "S", metaKey: true, shiftKey: true })).toBe(true);
++  for (const key of ["Enter", "ArrowLeft", "S"]) expect(systemKey({ key, metaKey: false, shiftKey: key === "S" })).toBe(false);
++  let at = 1_000_000, turned = at;
++  const m = new PictureMouse(() => at, () => turned);
++  at += PASSING_MS - 1; expect(m.moved()).toBe(false);
++  at += 1; expect(m.moved()).toBe(true);
++  turned = at; expect(m.moved()).toBe(false);
++});
+diff --git a/web/apps/tv/src/state/windowBar.ts b/web/apps/tv/src/state/windowBar.ts
+new file mode 100644
+index 00000000..1e7c4757
+--- /dev/null
++++ b/web/apps/tv/src/state/windowBar.ts
+@@ -0,0 +1,59 @@
++import { useEffect, useState } from "preact/hooks";
++import { desktop } from "./desktop";
++
++/** What is on the whole screen now: its name for the bar of the window, the way out, and whether its own buttons show. */
++export interface Watched { name: string; leave: () => void; shown: boolean }
++
++let now: Watched | null = null;
++const listeners = new Set<(w: Watched | null) => void>();
++const tell = (w: Watched | null) => { now = w; listeners.forEach((l) => l(w)); };
++
++/** The player tells the bar of the window about itself, while it is open. Nothing on a TV. */
++export function useWatchedInBar(name: string, shown: boolean, leave: () => void): void {
++  useEffect(() => { if (desktop()) tell({ name, shown, leave }); }, [name, shown, leave]);
++  useEffect(() => () => tell(null), []);
++}
++
++export function useWatched(): Watched | null {
++  const [w, setW] = useState(now);
++  useEffect(() => { listeners.add(setW); setW(now); return () => { listeners.delete(setW); }; }, []);
++  return w;
++}
++
++/** A mouse left alone this long has been put down: moving it again is a wish to see the buttons. */
++export const REST_MS = 10_000;
++
++/** The keys of a screenshot and those that do nothing alone: no screen of ours is to answer them. */
++export function systemKey(e: Pick<KeyboardEvent, "key" | "metaKey" | "shiftKey">): boolean {
++  return ["Shift", "Control", "Alt", "AltGraph", "Meta", "OS", "PrintScreen", "CapsLock", "NumLock"].indexOf(e.key) >= 0 || (e.metaKey && e.shiftKey);
++}
++/** The window has just been left or come back to (a screenshot, another window): the mouse passes over the picture, it asks for nothing. */
++export const PASSING_MS = 2_500;
++let turned = -Infinity;
++/** Before every other listener of keys. */
++export function installSystemKeys(w: Window = window): void {
++  w.addEventListener("keydown", (e) => { if (systemKey(e)) e.stopImmediatePropagation(); }, true);
++  const turn = (e: Event) => { if (e.target === w) turned = Date.now(); };
++  w.addEventListener("blur", turn);
++  w.addEventListener("focus", turn);
++}
++
++/**
++ * The mouse over a picture. The buttons it brought are put away by a click, and a hand that only shakes must not bring
++ * them back: after a click they wait for the next one, or for a mouse that has rested for [REST_MS].
++ */
++export class PictureMouse {
++  private quiet = false;
++  private last = 0;
++  constructor(private clock: () => number = () => Date.now(), private left: () => number = () => turned) {}
++  /** A click: did it put the buttons away? */
++  clicked(away: boolean): void { this.quiet = away; this.last = this.clock(); }
++  /** A move: may it bring the buttons? */
++  moved(): boolean {
++    const at = this.clock();
++    if (at - this.left() < PASSING_MS) return false;
++    if (at - this.last >= REST_MS) this.quiet = false;
++    this.last = at;
++    return !this.quiet;
++  }
++}
+diff --git a/web/apps/tv/src/views/AddSource.tsx b/web/apps/tv/src/views/AddSource.tsx
+index 42a9bdc8..85345392 100644
+--- a/web/apps/tv/src/views/AddSource.tsx
++++ b/web/apps/tv/src/views/AddSource.tsx
+@@ -9,7 +9,7 @@ import { backKey } from "../platform/android";
+ import { useFilePicker } from "./useFilePicker";
+ import { useNaming } from "./useNaming";
+ import { maybePlaylist, nameOfFile } from "../state/localFiles";
+-import { desktop } from "../state/desktop";
++import { desktop, desktopWith } from "../state/desktop";
+ import { canonicalMac, isVportal, normalizeUrl, stalkerSource, xtreamUrl } from "../state/playlists";
+ import { SIcon, OverSheet } from "./SettingsKit";
+ import { InlineField } from "./InlineField";
+@@ -96,7 +96,7 @@ export function AddSourceForm(p: {
+   const id = (s: string) => `${p.idPrefix}-${s}`;
+   const canPickFile = !!p.onFile && canPickFiles();
+   // A portal wants a MAG box's headers, which only the Windows app can send (desktop/stalker.cjs).
+-  const kinds: Kind[] = ["m3u", "xtream", ...(desktop() ? ["stalker" as const] : [])];
++  const kinds: Kind[] = ["m3u", "xtream", ...(desktopWith("stalker") ? ["stalker" as const] : [])];
+   const [kind, setKind] = useState<Kind>("m3u");
+   useEffect(() => { p.onKind?.(kind); }, [kind]);
+   /** The first step: which kind of source. */
+@@ -169,7 +169,8 @@ export function AddSourceForm(p: {
+   const [copied, setCopied] = useState<string | null>(null);
+   const linkField: FieldId = kind === "m3u" ? "url" : kind === "xtream" ? "server" : "portal";
+   useEffect(() => {
+-    if (choosing || isCompact()) return; // a phone asks its owner before it lets a page read the clipboard: only on a tap
++    // A computer's clipboard may hold a password: the app looks there only when asked to. A phone asks its owner first.
++    if (choosing || desktop() || isCompact()) return;
+     let live = true;
+     void readCopiedLink().then((x) => { if (live) setCopied(x); });
+     return () => { live = false; };
+@@ -186,7 +187,7 @@ export function AddSourceForm(p: {
+     return true;
+   };
+   const paste = async (f: FieldId) => {
+-    if (isCompact()) {
++    if (isCompact() && !desktop()) {
+       const got = await readCopiedPlaylist(ASK_MS);
+       if (got?.kind === "text" && takeText(got.text)) { setPasteNote(false); return; }
+       if (got?.kind !== "link") { setPasteNote(true); return; }
+@@ -194,7 +195,7 @@ export function AddSourceForm(p: {
+       typed(f, got.link);
+       return;
+     }
+-    const link = (await readCopiedLink()) ?? copied;
++    const link = (await readCopiedLink()) ?? (desktop() ? null : copied);
+     if (!link) { setPasteNote(true); return; }
+     setPasteNote(false);
+     setCopied(link);
+diff --git a/web/apps/tv/src/views/Bring.tsx b/web/apps/tv/src/views/Bring.tsx
+new file mode 100644
+index 00000000..16e00b8d
+--- /dev/null
++++ b/web/apps/tv/src/views/Bring.tsx
+@@ -0,0 +1,90 @@
++import { useEffect, useRef, useState } from "preact/hooks";
++import type { ComponentChildren } from "preact";
++import { Button, Icon, Popup, useOwnBack } from "@skmate/ui";
++import { t } from "../i18n";
++import { copiedPlaylist } from "../platform/clipboard";
++import { EXTENSIONS, MAX_FILE_BYTES, wanted } from "../platform/files";
++import { maybePlaylist, nameOfFile } from "../state/localFiles";
++import { OverSheet } from "./SettingsKit";
++import "./textEntry.css";
++
++/** What the window of the computer app was given (ui/bridge/window.js): a file or a text dropped on it, or Ctrl+V. */
++interface Brought { file?: File; text?: string }
++interface Asked { name: string; add: (name: string) => Promise<string | null> | string | null }
++
++const hostOf = (link: string): string => { try { return new URL(link).hostname; } catch { return ""; } };
++
++/** The name of the playlist, chosen whole: typing replaces it. Enter adds the playlist, Esc closes the window. */
++function NameWindow(p: { asked: Asked; onDone: (name: string) => void; onClose: () => void }) {
++  const root = useRef<HTMLDivElement>(null);
++  const input = useRef<HTMLInputElement>(null);
++  useOwnBack(root, p.onClose);
++  useEffect(() => { input.current?.focus(); input.current?.select(); }, [p.asked]);
++  const done = () => p.onDone(input.current?.value.trim() || p.asked.name);
++  return (
++    <OverSheet app>
++      <div ref={root}>
++        <Popup title={t("plNameTitle")} width={820} onClose={p.onClose} returnFocus
++          buttons={(
++            <>
++              <Button small className="entry-cancel" id="entry-cancel" text={t("confirmCancel")} onClick={p.onClose} />
++              <Button small className="entry-done" id="entry-done" text={t("phoneConfirmAdd")} onClick={done} />
++            </>
++          )}>
++          <label class="st-field entry-row entry-box on">
++            <span class="st-setting-icon"><Icon name="edit" size={32} /></span>
++            <span class="st-setting-body">
++              <input key={p.asked.name} ref={input} class="st-field-input solo" data-focus="entry-field" defaultValue={p.asked.name} placeholder={t("entTypeHere")}
++                autocomplete="off" spellcheck={false} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); done(); } }} />
++            </span>
++          </label>
++        </Popup>
++      </div>
++    </OverSheet>
++  );
++}
++
++/**
++ * A playlist brought to the window is added once its name is agreed to: Enter takes it, Esc adds nothing. The address is
++ * shown by its server only, as the name offered, since it may hold a login. A text that is no playlist, pasted by chance, does nothing.
++ */
++export function useBring(p: {
++  /** The screens can take a playlist now: no lock, no wizard, no film. */
++  on: boolean;
++  add: (link: string, name?: string) => string | null;
++  addFile: (fileName: string, text: string, kind?: undefined, name?: string) => Promise<string | null>;
++  onAdded: () => void;
++  onError: (message: string) => void;
++}): { open: boolean; node: ComponentChildren } {
++  const [asked, setAsked] = useState<Asked | null>(null);
++  const now = useRef(p);
++  now.current = p;
++  useEffect(() => {
++    const ofText = (name: string, text: string) => setAsked({ name: nameOfFile(name), add: (as) => now.current.addFile(name, text, undefined, as) });
++    const onBring = (e: Event) => {
++      const { file, text } = (e as CustomEvent<Brought>).detail;
++      const { on, onError } = now.current;
++      if (!on) return;
++      if (file) {
++        if (!wanted(file.name, EXTENSIONS.playlist)) { onError(t("srcFileBad")); return; }
++        if (file.size > MAX_FILE_BYTES) { onError(t("fxTooBig")); return; }
++        file.text().then((x) => { if (maybePlaylist(x)) ofText(file.name, x); else onError(t("srcFileBad")); }, () => onError(t("fxReadFail")));
++        return;
++      }
++      const found = copiedPlaylist(text);
++      if (found?.kind === "link") setAsked({ name: hostOf(found.link), add: (as) => now.current.add(found.link, as) });
++      else if (found) ofText("M3U", found.text);
++    };
++    window.addEventListener("skmate:bring", onBring);
++    return () => window.removeEventListener("skmate:bring", onBring);
++  }, []);
++  return {
++    open: asked !== null,
++    node: asked ? (
++      <NameWindow asked={asked} onClose={() => setAsked(null)} onDone={(name) => {
++        setAsked(null);
++        void Promise.resolve(asked.add(name)).then((wrong) => { if (wrong) p.onError(wrong); else p.onAdded(); });
++      }} />
++    ) : null,
++  };
++}
+diff --git a/web/apps/tv/src/views/FilmHud.tsx b/web/apps/tv/src/views/FilmHud.tsx
+index f03a0ecf..8f305334 100644
+--- a/web/apps/tv/src/views/FilmHud.tsx
++++ b/web/apps/tv/src/views/FilmHud.tsx
+@@ -1,13 +1,19 @@
+ import { useState } from "preact/hooks";
+ import { Icon, type IconName } from "@skmate/ui";
+ import { t } from "../i18n";
++import { desktop } from "../state/desktop";
+ import { Marquee } from "./ChannelRow";
+ import { compactLayout, hms, type InfoClockPlace, TrackGlyph } from "./PlayerChrome";
+ import { SeekTimeline } from "./SeekTimeline";
+ import { StreamCorner } from "./StreamCorner";
++import { PIN } from "./pinMark";
+ import { TransportIcon } from "./TransportIcon";
+ 
+-export interface FilmTile { id: string; icon: IconName | "audio" | "subtitle" | "skip"; label: string; active?: boolean; run: () => void }
++export interface FilmTile { id: string; icon: IconName | "audio" | "subtitle" | "skip" | "pin"; label: string; active?: boolean; run: () => void }
++
++const PinMark = () => (
++  <svg width="32" height="32" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={PIN} /></svg>
++);
+ 
+ /** A triangle against a line, drawn as the menus' marks are. */
+ const SkipMark = () => (
+@@ -102,9 +108,16 @@ export function FilmHud(p: {
+           </span>
+         </div>
+         <div class="tb-tiles vod-tiles" role="toolbar">
++          {/* A mouse has no Back key: on a computer the way out of the film stands first in the row. */}
++          {desktop() ? (
++            <button class="tb-tile" data-focus="vod-out" onClick={p.onBack}>
++              <span class="tb-disc"><Icon name="back" size={32} /></span>
++              <span class="tb-tile-label">{t("wzBack")}</span>
++            </button>
++          ) : null}
+           {p.tiles.map((x) => (
+             <button key={x.id} class={`tb-tile${x.active ? " active" : ""}`} data-focus={x.id} aria-pressed={x.active} onClick={x.run}>
+-              <span class="tb-disc">{x.icon === "audio" || x.icon === "subtitle" ? <TrackGlyph kind={x.icon} size={32} /> : x.icon === "skip" ? <SkipMark /> : <Icon name={x.icon} size={32} />}</span>
++              <span class="tb-disc">{x.icon === "audio" || x.icon === "subtitle" ? <TrackGlyph kind={x.icon} size={32} /> : x.icon === "skip" ? <SkipMark /> : x.icon === "pin" ? <PinMark /> : <Icon name={x.icon} size={32} />}</span>
+               <span class="tb-tile-label">{x.label}</span>
+             </button>
+           ))}
+diff --git a/web/apps/tv/src/views/GuideView.tsx b/web/apps/tv/src/views/GuideView.tsx
+index 00ef62a1..da305f0c 100644
+--- a/web/apps/tv/src/views/GuideView.tsx
++++ b/web/apps/tv/src/views/GuideView.tsx
+@@ -4,7 +4,7 @@ import { UiContext } from "../state/UiContext";
+ import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
+ import { hasArchive, type Channel } from "@skmate/core";
+ import type { GuideData, Programme } from "@skmate/epg";
+-import { Button, createPager, focusFirst, memo, focusWithoutScroll, Icon, isBack, isMenuKey, logoGate, Menu, MenuItem, useLayout, useOwnBack } from "@skmate/ui";
++import { Button, createPager, focusFirst, memo, focusWithoutScroll, Icon, isBack, isMenuKey, logoGate, Menu, MenuItem, useLayout, useOwnBack, useStageHeight } from "@skmate/ui";
+ import { t } from "../i18n";
+ import { channelKey } from "../state/favorites";
+ import { channelNumbers, placesInGroups } from "../state/channelNumbers";
+@@ -67,8 +67,8 @@ function labelWidth(names: readonly string[], numLeft: number): number {
+   return Math.round(Math.max(LABEL_MIN, Math.min(LABEL_MAX, 8 + numLeft + 78 + widest + 14)));
+ }
+ const LEFT = fx(48);
+-/** Whole rows only: seven, the air under them left to the page (the eighth showed a strip of its top); fewer under a larger picture. */
+-const viewHeight = (size: PreviewSize): number => Math.floor((972 - (44 + GUIDE_WINDOW_H[size] + 30 + 48) + ROW_GAP) / ROW_STEP) * ROW_STEP - ROW_GAP;
++/** Whole rows only: seven on a TV, the air under them left to the page (the eighth showed a strip of its top); fewer under a larger picture, more in a taller window. */
++const viewHeight = (stage: number, size: PreviewSize): number => Math.floor((stage - (44 + GUIDE_WINDOW_H[size] + 30 + 48) + ROW_GAP) / ROW_STEP) * ROW_STEP - ROW_GAP;
+ /** Android clips the strip 40 past its right edge, so the last cell runs a little under the screen's margin. */
+ const CLIP_EXTRA = 40;
+ /** Cells are kept this far beyond the view, so a step of the cursor rarely has to build new ones. */
+@@ -120,7 +120,6 @@ function GuideGrid(p: Props) {
+   const { settings, channels, favorites, status } = p;
+   const { data, now } = useContext(GuideContext);
+   const pvSize = previewSizeOf(settings);
+-  const VIEW_H = viewHeight(pvSize);
+   const ui = useContext(UiContext);
+   const marks = ui.marks;
+   const onLogo = ui.numbers && ui.onLogo !== false;
+@@ -157,7 +156,8 @@ function GuideGrid(p: Props) {
+     return guideWindow(now, Math.max(last, data.horizon));
+   }, [rows, data, halfHour]);
+   const maxX = Math.max(0, Math.round(pxAt(win.end, win.start) - TIMELINE_W));
+-  const maxY = Math.max(0, rows.length * ROW_STEP - ROW_GAP - VIEW_H);
++  const viewH = viewHeight(useStageHeight(), pvSize);
++  const maxY = Math.max(0, rows.length * ROW_STEP - ROW_GAP - viewH);
+ 
+   // --- Focus, cursor and the two scrolls (refs mirror them, so a held key counts from where the last press went) ---
+   const startRow = Math.max(0, lastTuned ? rows.findIndex((c) => c.id === lastTuned) : 0);
+@@ -166,7 +166,8 @@ function GuideGrid(p: Props) {
+   const [gridFocused, setGridFocused] = useState(false);
+   const [cursor, setCursor] = useState(0);
+   const [scrollX, setScrollX] = useState(0);
+-  const [scrollY, setScrollY] = useState(() => stepScroll(startRow, 0, VIEW_H, maxY));
++  const [scrollY, setScrollY] = useState(() => stepScroll(startRow, 0, viewH, maxY));
++  useEffect(() => { if (st.current.scrollY > maxY) { st.current.scrollY = maxY; setScrollY(maxY); } }, [maxY]);
+   const [menu, setMenu] = useState<MenuFor>(null);
+   const [tick, setTick] = useState(0);
+   const st = useRef({ row, cursor, scrollX, scrollY, cellMode });
+@@ -202,7 +203,7 @@ function GuideGrid(p: Props) {
+     regrouped.current = false;
+     if (at < 0 && anew) { st.current.row = 0; st.current.scrollY = 0; setRow(0); setScrollY(0); }
+     else if (at >= 0 && at !== st.current.row) {
+-      const y = Math.min(Math.max(0, rows.length * ROW_STEP - ROW_GAP - VIEW_H), Math.max(0, st.current.scrollY + (at - st.current.row) * ROW_STEP));
++      const y = Math.min(Math.max(0, rows.length * ROW_STEP - ROW_GAP - viewH), Math.max(0, st.current.scrollY + (at - st.current.row) * ROW_STEP));
+       st.current.row = at;
+       st.current.scrollY = y;
+       setRow(at);
+@@ -261,7 +262,7 @@ function GuideGrid(p: Props) {
+     logoGate.busy();
+     st.current.row = to;
+     setRow(to);
+-    const y = stepScroll(to, st.current.scrollY, VIEW_H, maxY);
++    const y = stepScroll(to, st.current.scrollY, viewH, maxY);
+     st.current.scrollY = y;
+     setScrollY(y);
+   };
+@@ -401,6 +402,16 @@ function GuideGrid(p: Props) {
+     if (prog) { stepped.current = true; setCellMode(true); setCursor(Math.max(prog.start, win.start)); }
+     setMenu({ channel: c, programme: prog ?? programmeAt(listOf(i), Date.now()) });
+   };
++  // The wheel slides the channels, with Shift (or a sideways wheel) the hours; the cursor stays on its row.
++  const onWheel = (e: WheelEvent) => {
++    if (menu) return;
++    e.preventDefault();
++    logoGate.busy();
++    const unit = e.deltaMode === 1 ? 33 : 1;
++    const dx = (e.shiftKey && e.deltaX === 0 ? e.deltaY : e.deltaX) * unit, dy = e.shiftKey ? 0 : e.deltaY * unit;
++    if (dx) { const x = Math.min(maxX, Math.max(0, Math.round(st.current.scrollX + dx * 2))); st.current.scrollX = x; setScrollX(x); }
++    if (dy) { const y = Math.min(maxY, Math.max(0, st.current.scrollY + Math.sign(dy) * ROW_STEP * Math.max(1, Math.round(Math.abs(dy) / 60)))); st.current.scrollY = y; setScrollY(y); }
++  };
+   latest.current = { reminded: p.reminded, clickCell, menuCell };
+ 
+   // --- What the top shows: the programme under the cursor on the focused row (Android: `selected`) ---
+@@ -429,7 +440,7 @@ function GuideGrid(p: Props) {
+ 
+   // --- Rows and cells in view ---
+   const first = Math.max(0, Math.floor(scrollY / ROW_STEP) - 1);
+-  const last = Math.min(rows.length - 1, Math.floor((scrollY + VIEW_H) / ROW_STEP) + 1);
++  const last = Math.min(rows.length - 1, Math.floor((scrollY + viewH) / ROW_STEP) + 1);
+   const shownRows: number[] = [];
+   for (let i = first; i <= last; i++) shownRows.push(i);
+   const nowX = pxAt(now, win.start) - scrollX;
+@@ -477,12 +488,12 @@ function GuideGrid(p: Props) {
+           <div class="gd-day" style={{ width: `${labelW - 24}px` }}>{dayLabel(dayAt)}</div>
+           {syncing ? <div class="gd-sync" role="status"><span class="gd-sync-spin"><Ticks /></span>{status.text}</div> : null}
+           <Ruler start={win.start} end={win.end} now={now} scrollX={scrollX} tw={TIMELINE_W} />
+-          <div class="gd-labels" style={{ width: `${labelW}px` }}>
++          <div class="gd-labels" style={{ width: `${labelW}px`, height: `${viewH}px` }}>
+             <div class="gd-plane" style={{ transform: `translate3d(0,${-scrollY}px,0)` }}>
+               {shownRows.map((i) => {
+                 const c = rows[i] as Channel, from = marks ? markOf(marks, c.id) : null;
+                 return (
+-                  <div class={`gd-label${gridFocused && i === row ? " sel" : ""}`} key={c.id} style={{ top: `${i * ROW_STEP}px`, width: `${labelW}px` }} onClick={() => watch(c)} {...holdProps(() => menuCell(i, null))}
++                  <div class={`gd-label${gridFocused && i === row ? " sel" : ""}`} key={c.id} style={{ top: `${i * ROW_STEP}px`, width: `${labelW}px` }} onClick={() => watch(c)} onWheel={onWheel} {...holdProps(() => menuCell(i, null))}
+                     onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); menuCell(i, null); }}>
+                     {/* The number on the logo's corner, as in the channel list (Settings › channel number on the logo), or before it. */}
+                     {onLogo ? null : <span class="gd-num" style={{ width: `${numW}px` }}>{numberOf.get(c.id) ?? ""}</span>}
+@@ -502,8 +513,8 @@ function GuideGrid(p: Props) {
+           {/* A soft edge where the strips go under the channel column: one still gradient over them, never repainted with a scroll. */}
+           <div class="gd-fade" aria-hidden="true" style={{ left: `${GX}px` }} />
+           <div
+-            class="gd-view" style={{ left: `${GX}px`, width: `${TIMELINE_W + CLIP_EXTRA}px` }} ref={view} tabIndex={-1} data-focus="guide-grid" aria-label={t("navGuide")}
+-            onKeyDown={onKeyDown} onKeyUp={onKeyUp}
++            class="gd-view" style={{ left: `${GX}px`, width: `${TIMELINE_W + CLIP_EXTRA}px`, height: `${viewH}px` }} ref={view} tabIndex={-1} data-focus="guide-grid" aria-label={t("navGuide")}
++            onKeyDown={onKeyDown} onKeyUp={onKeyUp} onWheel={onWheel}
+             onFocus={() => {
+               setGridFocused(true);
+               if (st.current.cursor < win.start || st.current.cursor >= win.end) { stepped.current = false; setCursor(0); }
+diff --git a/web/apps/tv/src/views/HelpPages.tsx b/web/apps/tv/src/views/HelpPages.tsx
+index ad94d8c9..d6373ec0 100644
+--- a/web/apps/tv/src/views/HelpPages.tsx
++++ b/web/apps/tv/src/views/HelpPages.tsx
+@@ -1,6 +1,10 @@
++import type { ComponentChildren } from "preact";
+ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+ import { focusFirst, useOwnBack } from "@skmate/ui";
+ import { t, type Key } from "../i18n";
++import { desktop } from "../state/desktop";
++import { keyWord } from "../i18n/keys";
++import { KeyTable } from "./Keys";
+ import { highlight, parseAnswer, type AnswerLine } from "./helpAnswer";
+ import { OverSheet, SRow, useSheet } from "./SettingsKit";
+ 
+@@ -33,6 +37,9 @@ const TOPICS: Topic[] = [
+   { label: "sa_help_section_trouble", items: [{ icon: "DOWNLOADS", n: 7 }, { icon: "PLAY", n: 8 }, { icon: "WARNING", n: 9 }, { icon: "BACKUP", n: 14 }] },
+ ];
+ 
++/** Question 14 is about files Android hides from the app; a computer has nothing of the kind. */
++const asked = (it: Item): boolean => !(desktop() && it.n === 14);
++
+ const q = (n: number) => t(`sa_help_q${n}` as Key);
+ const a = (n: number) => t(`sa_help_a${n}` as Key);
+ const d = (n: number) => t(`sa_help_d${n}` as Key);
+@@ -42,11 +49,14 @@ const lang = () => (typeof document !== "undefined" && document.documentElement.
+ export function HelpPage() {
+   const sheet = useSheet();
+   const [open, setOpen] = useState<{ topic: Topic; item: Item } | null>(null);
++  const [keys, setKeys] = useState(false);
+   const topics = useMemo(() => TOPICS.map((tp) => ({
+-    tp, items: tp.items.map((it) => ({ it, title: q(it.n) })).sort((x, y) => x.title.localeCompare(y.title, lang())),
++    tp, items: tp.items.filter(asked).map((it) => ({ it, title: q(it.n) })).sort((x, y) => x.title.localeCompare(y.title, lang())),
+   })), [lang()]);
+   return (
+     <div class="hlp-page">
++      {desktop() ? <SRow id="help-keys" icon="CODE" title={keyWord("title")} line={keyWord("about")} onOk={() => setKeys(true)} /> : null}
++      {keys ? <HelpCard question={keyWord("title")} about="" answer="" onClose={() => { setKeys(false); sheet.focus("help-keys"); }}><KeyTable /></HelpCard> : null}
+       {topics.map(({ tp, items }) => [
+         <div key={tp.label} class="hlp-topic">{t(tp.label)}</div>,
+         ...items.map(({ it, title }) => (
+@@ -66,7 +76,7 @@ export function HelpPage() {
+  * at the top right, what this is in one paragraph, where to go, the steps numbered 1, 2, 3 and one closing paragraph.
+  * ▲ ▼ scroll a long answer; OK on ✕, Back or a click beside it close it and the focus returns to the question.
+  */
+-function HelpCard(p: { question: string; about: string; answer: string; onClose: () => void }) {
++function HelpCard(p: { question: string; about: string; answer: string; onClose: () => void; children?: ComponentChildren }) {
+   const root = useRef<HTMLDivElement>(null);
+   const text = useRef<HTMLDivElement>(null);
+   useOwnBack(root, p.onClose);
+@@ -93,6 +103,7 @@ function HelpCard(p: { question: string; about: string; answer: string; onClose:
+             <div class="hlp-text" ref={text}>
+               {p.about ? <div class="hlp-line plain">{p.about}</div> : null}
+               {parts.lines.map((l, i) => <Line key={i} line={l} />)}
++              {p.children}
+             </div>
+           </div>
+         </div>
+diff --git a/web/apps/tv/src/views/HomeStatus.tsx b/web/apps/tv/src/views/HomeStatus.tsx
+index f60e0a49..31a0afe2 100644
+--- a/web/apps/tv/src/views/HomeStatus.tsx
++++ b/web/apps/tv/src/views/HomeStatus.tsx
+@@ -206,14 +206,14 @@ function Rolling({ text, class: cls, style }: { text: string; class: string; sty
+ }
+ 
+ /** The clock, the date and the weather at the top right of every screen but the full-screen player and Settings. */
+-export function HomeStatus({ look }: { look?: StatusLook }) {
++export function HomeStatus({ look, onOpen }: { look?: StatusLook; onOpen?: () => void }) {
+   // The whole minute: looked at often, so the clock turns on time (and right after a sleep), drawn anew once a minute.
+   const [now, setNow] = useState(minuteNow);
+   useEffect(() => { const id = setInterval(() => setNow(minuteNow()), 3_000); return () => clearInterval(id); }, []);
+   const w = useWeather(look?.weatherOn ?? true, look?.weatherPlace ?? "");
+   const color = (v: string | undefined) => { const c = statusColor(v ?? ""); return c ? { color: c } : undefined; };
+   return (
+-    <div class="home-status" aria-hidden="true">
++    <div class={`home-status${onOpen ? " press" : ""}`} aria-hidden="true" title={onOpen ? t("sa_settings_title_date_time_weather") : undefined} onClick={onOpen}>
+       {w ? <WeatherIcon w={w} /> : null}
+       <div class="home-status-lines">
+         <Rolling class="home-status-sub" text={dateText(now)} style={color(look?.clockDateColor)} />
+diff --git a/web/apps/tv/src/views/Keys.tsx b/web/apps/tv/src/views/Keys.tsx
+new file mode 100644
+index 00000000..ba921595
+--- /dev/null
++++ b/web/apps/tv/src/views/Keys.tsx
+@@ -0,0 +1,49 @@
++import { t } from "../i18n";
++import { keyWord as w } from "../i18n/keys";
++import "./keys.css";
++
++/** The keys and the mouse of a computer, in the help (HelpPages.tsx). Only the Windows and Linux app shows it. */
++export function KeyTable() {
++  const rows: [string[], string][] = [
++    [["↑", "↓"], w("channel")],
++    [["←", "→"], w("lists")],
++    [["0-9"], w("number")],
++    [[w("space")], w("pause")],
++    [["+", "-", w("wheel")], w("volume")],
++    [["M"], w("mute")],
++    [["F", "F11", w("twice")], t("fullScreen")],
++    [["Esc"], w("esc")],
++    [["Backspace"], t("wzBack")],
++    [[w("right")], w("menu")],
++    [["Ctrl+F"], t("navSearch")],
++    [["Ctrl+V"], w("paste")],
++    [[w("file")], w("drop")],
++  ];
++  return (
++    <dl class="keys">
++      {rows.map(([keys, what]) => [
++        <dt key={`k-${keys[0]}`}>{keys.map((k) => <kbd key={k}>{k}</kbd>)}</dt>,
++        <dd key={`w-${keys[0]}`}>{what}</dd>,
++      ])}
++    </dl>
++  );
++}
++
++/** Buttons that have a key: where they are, the key, and the name of a button that shows only a sign. */
++const HINTS: [string, () => string, (() => string)?][] = [
++  [".wb-key.full, [data-focus=\"tb-full\"]", () => "F"],
++  [".wb-back, [data-focus=\"tb-back\"], [data-focus=\"vod-out\"]", () => "Backspace"],
++  ["[data-focus=\"tp-pause\"], [data-focus=\"vod-play\"]", () => w("space"), () => w("pause")],
++  ["[data-focus=\"nav-search\"]", () => "Ctrl+F"],
++];
++
++/** The hint of a button under the mouse names its key: "Full screen (F)". */
++export function installKeyHints(): void {
++  document.addEventListener("mouseover", (e) => {
++    const button = e.target instanceof Element ? e.target.closest("button") : null;
++    const hint = button && HINTS.find(([at]) => button.matches(at));
++    if (!button || !hint) return;
++    const title = `${hint[2]?.() ?? button.getAttribute("aria-label") ?? button.textContent ?? ""} (${hint[1]()})`;
++    if (button.title !== title) button.title = title;
++  }, true);
++}
+diff --git a/web/apps/tv/src/views/LinkDialog.tsx b/web/apps/tv/src/views/LinkDialog.tsx
+index dd4e7403..a8bdef51 100644
+--- a/web/apps/tv/src/views/LinkDialog.tsx
++++ b/web/apps/tv/src/views/LinkDialog.tsx
+@@ -2,7 +2,7 @@ import { createPortal } from "@skmate/ui";
+ import { useEffect, useRef, useState } from "preact/hooks";
+ import { focusFirst, Icon, Qr, useOwnBack, useReturnFocus } from "@skmate/ui";
+ import { t } from "../i18n";
+-import { desktop, type CompanionEvent, type CompanionPayload } from "../state/desktop";
++import { desktopWith, type CompanionEvent, type CompanionPayload } from "../state/desktop";
+ import { canLan, lanPackage, openLan } from "../state/lanPair";
+ import { openDrop } from "../state/mqttDrop";
+ import { canOpen } from "../state/pairCrypto";
+@@ -56,7 +56,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+    */
+   const [incoming, setIncoming] = useState<CompanionPayload | null>(null);
+   /** The page on the TV's own Wi-Fi is being opened or is open. */
+-  const [home, setHome] = useState(() => !desktop() && p.mode === "add" && canLan());
++  const [home, setHome] = useState(() => !desktopWith("companion") && p.mode === "add" && canLan());
+   /** The code through the internet is asked for or is there; both are on while the TV's service is slow to start. */
+   const [net, setNet] = useState(!home);
+   const netNow = useRef(net);
+@@ -107,12 +107,12 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+     return () => { document.removeEventListener("visibilitychange", seen); clearTimeout(again); clearTimeout(wait); shut?.(); };
+   }, [round, home]);
+   // What came was not added (the text under the window says why): its code is used up, so a new one is shown.
+-  const refused = !desktop() && !!p.children;
++  const refused = !desktopWith("companion") && !!p.children;
+   useEffect(() => { if (refused) newCode(); }, [refused]);
+   // Through the internet: the code and the wait go through the SkMate service, a new code each ten minutes, and a
+   // broker of ours, once the list has one, listens beside it for a phone whose provider closes the service.
+   useEffect(() => {
+-    if (desktop() || p.mode !== "add" || !net) return;
++    if (desktopWith("companion") || p.mode !== "add" || !net) return;
+     /** False as soon as the window went over to the home QR, before this effect is undone. */
+     let on = true;
+     const alive = () => on && netNow.current;
+@@ -177,7 +177,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+     return () => { on = false; clearTimeout(late); clearTimeout(beside); shut?.(); stop?.abort(); };
+   }, [round, net]);
+   useEffect(() => {
+-    const app = desktop();
++    const app = desktopWith("companion");
+     if (!app) return;
+     let live = true;
+     setLink(null);
+@@ -191,18 +191,18 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+   }, [round]);
+   const root = useReturnFocus();
+   useOwnBack(root, p.onClose);
+-  useEffect(() => { focusFirst(document, incoming ? "link-accept" : failed ? (p.onManual ? "link-manual" : "link-retry") : !desktop() && p.mode === "add" ? (over ? "link-new" : "link-code") : "link-done"); }, [failed, link === null, incoming === null, over, near]);
++  useEffect(() => { focusFirst(document, incoming ? "link-accept" : failed ? (p.onManual ? "link-manual" : "link-retry") : !desktopWith("companion") && p.mode === "add" ? (over ? "link-new" : "link-code") : "link-done"); }, [failed, link === null, incoming === null, over, near]);
+   const url = link?.urls[0];
+-  const relay = !desktop() && p.mode === "add" && !incoming && !failed; // a TV showing its code: the QR, the digits and one line
++  const relay = !desktopWith("companion") && p.mode === "add" && !incoming && !failed; // a TV showing its code: the QR, the digits and one line
+   const typeHere = p.onManual ? (
+     <button class="st-focusable code-new" data-focus="link-manual" onClick={p.onManual}><Icon name="edit" size={26} /><span>{t("wizTypeHere")}</span></button>
+   ) : null;
+   /** To the other QR and anew: a page or a code that did not come gets another try. */
+   const way = (toHome: boolean) => { setFailed(false); setOver(false); setLink(null); setHome(toHome); toNet(!toHome); setRound((n) => n + 1); };
+   // Said by the TV itself: this package has no service. Not before that, and not where no package has one.
+-  const lacks = !canNear && !desktop() && p.mode === "add" ? lanPackage() : null;
++  const lacks = !canNear && !desktopWith("companion") && p.mode === "add" ? lanPackage() : null;
+   const lack = lacks ? <div class="code-pack">{t("phoneNeedPackage", { file: lacks })}</div> : null;
+-  const otherWay = canNear && !desktop() ? (
++  const otherWay = canNear && !desktopWith("companion") ? (
+     <button class="st-focusable code-new" data-focus="link-way" onClick={() => way(!near)}>
+       <Icon name={near ? "language" : "home"} size={26} /><span>{t(near ? "phoneOtherNet" : "phoneSameNet")}</span>
+     </button>
+@@ -211,8 +211,8 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+   // the Windows app shows this, and there the page is sized by Electron's zoom, not by scaling #app.
+   return createPortal(
+     <div class="scrim link-scrim" data-modal ref={root} onClick={p.onClose}>
+-      <div class={`dialog qr link${desktop() ? "" : " code"}${relay ? " bare" : ""}`} role="dialog" aria-label={p.title} onClick={(e) => e.stopPropagation()}>
+-        {relay ? null : <SheetHead title={desktop() || p.mode !== "add" ? p.title : t("phoneSendTitle")} />}
++      <div class={`dialog qr link${desktopWith("companion") ? "" : " code"}${relay ? " bare" : ""}`} role="dialog" aria-label={p.title} onClick={(e) => e.stopPropagation()}>
++        {relay ? null : <SheetHead title={desktopWith("companion") || p.mode !== "add" ? p.title : t("phoneSendTitle")} />}
+         {incoming ? (
+           <div class="link-confirm">
+             <div class="link-confirm-t">{t("phoneConfirmTitle")}</div>
+@@ -220,7 +220,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+             {incoming.name ? <div class="link-confirm-name">{incoming.name}</div> : null}
+           </div>
+         ) : failed ? (
+-          <div class="dialog-body" style={{ textAlign: "center" }}>{desktop() ? t("cpUnauthorized") : t(online ? "phoneNoServer" : "phoneNoLink", { add: t("sa_settings_sources_add") })}{lack}</div>
++          <div class="dialog-body" style={{ textAlign: "center" }}>{desktopWith("companion") ? t("cpUnauthorized") : t(online ? "phoneNoServer" : "phoneNoLink", { add: t("sa_settings_sources_add") })}{lack}</div>
+         ) : relay && over ? (
+           <>
+             <div class="code-over">{t("phoneTimeOver", { code: t("sa_settings_tg_remote_new_code") })}</div>
+@@ -239,7 +239,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+             {otherWay}
+             {typeHere}
+           </>
+-        ) : url && !desktop() ? (
++        ) : url && !desktopWith("companion") ? (
+           <>
+             <CodeCard big qr={url} code={link.pin} until={link.until} address={link.address ? `${link.address} · PIN ${link.pin}` : undefined} hint={link.address ? unseen ? t("phoneNoPage", { button: t("phoneOtherNet") }) : t("phoneNearHint") : t("phoneScanHint")} />
+             {link.typed ? <div class="code-pc">{t("phoneFromPc")} <b>{link.typed.slice(0, 4)} {link.typed.slice(4)}</b></div> : null}
+@@ -255,8 +255,8 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+             <div class="qr-code"><Qr text={url} size={300} /></div>
+             <div class="link-text">
+               <div class="link-url">{link.urls.map((u) => <div key={u}>{u.replace(/\/$/, "")}</div>)}</div>
+-              <div class="link-pin">{desktop() ? t("pinIs", { pin: link.pin }) : t("phoneCodeIs", { code: link.pin })}</div>
+-              {(desktop() ? p.hints : [t("phoneRelayHint")]).map((h) => <div class="link-hint" key={h}>{h}</div>)}
++              <div class="link-pin">{desktopWith("companion") ? t("pinIs", { pin: link.pin }) : t("phoneCodeIs", { code: link.pin })}</div>
++              {(desktopWith("companion") ? p.hints : [t("phoneRelayHint")]).map((h) => <div class="link-hint" key={h}>{h}</div>)}
+             </div>
+           </div>
+         ) : (
+@@ -273,7 +273,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+           ) : (
+             <>
+               {failed && p.onManual ? <button class="btn primary" data-focus="link-manual" onClick={p.onManual}>{t("wizTypeHere")}</button> : null}
+-              {failed && canNear && !desktop() ? <button class="btn" data-focus="link-way" onClick={() => way(true)}>{t("phoneSameNet")}</button> : null}
++              {failed && canNear && !desktopWith("companion") ? <button class="btn" data-focus="link-way" onClick={() => way(true)}>{t("phoneSameNet")}</button> : null}
+               {failed ? <button class="btn" data-focus="link-retry" onClick={() => setRound((n) => n + 1)}>{t("playerRetry")}</button> : null}
+               <button class="btn" data-focus="link-done" onClick={p.onClose}>{t("done")}</button>
+             </>
+@@ -282,6 +282,6 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
+       </div>
+     </div>,
+     // A TV draws its whole interface in the scaled stage (#app): the dialog goes there to be sized with it.
+-    (desktop() ? document.body : document.getElementById("app") ?? document.body),
++    (desktopWith("companion") ? document.body : document.getElementById("app") ?? document.body),
+   );
+ }
+diff --git a/web/apps/tv/src/views/LiveView.tsx b/web/apps/tv/src/views/LiveView.tsx
+index 22b62a77..cb2c695c 100644
+--- a/web/apps/tv/src/views/LiveView.tsx
++++ b/web/apps/tv/src/views/LiveView.tsx
+@@ -13,9 +13,10 @@ import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } fro
+ import { groupsOf, type Channel } from "@skmate/core";
+ import { streamWarmer, WARM_REST_MS } from "@skmate/player";
+ import type { Programme } from "@skmate/epg";
+-import { keepRowsWhole, focusFirst, Icon, isBack, createPager, isMenuKey, Menu, MenuItem, pagingDirection, pastEnd, Presence, runGate, useLayout, VirtualList } from "@skmate/ui";
++import { keepRowsWhole, focusFirst, Icon, isBack, createPager, isMenuKey, Menu, MenuItem, pagingDirection, pastEnd, Presence, runGate, useLayout, useStageHeight, VirtualList } from "@skmate/ui";
+ import { sorted, useSort } from "../state/listSort";
+ import { ListLook, LookItems, SORT_TEXT } from "./ListLook";
++import { desktop } from "../state/desktop";
+ import { moveIn } from "../state/moveIn";
+ import { arrangeCategories, besideCategory, hideCategory, loadCategories, restoreAll, saveCategories, withoutHidden, type CategoryState } from "../state/categories";
+ import { CategoryMenu, MoveOrder, RestoreConfirm } from "./CategoryMenu";
+@@ -62,7 +63,6 @@ const ROW_C = 64;
+ const WIDE_MIN = 900;
+ /** The list runs from 186 (toolbar 118 + 48 + 20) to the bottom of the stage. */
+ const LIST_TOP = 186;
+-const LIST_HEIGHT = 972 - LIST_TOP;
+ /** Focus resting this long on a row moves the preview to it (LiveScreen.kt PreviewDwellMs). */
+ const DWELL_MS = 1000;
+ const TYPING_PAUSE_MS = 180;
+@@ -383,7 +383,8 @@ export function LiveView(p: Props) {
+   const pvSize = compact ? 0 : previewSizeOf(p.settings);
+   const rowsBox = useRef<HTMLDivElement>(null);
+   const chipsBox = useRef<HTMLDivElement>(null);
+-  const [rowsH, setRowsH] = useState(LIST_HEIGHT);
++  const listH = useStageHeight() - LIST_TOP;
++  const [rowsH, setRowsH] = useState(listH);
+   const groups = useMemo(() => groupsOf(p.channels), [p.channels]);
+   // The viewer's own order inside a group or the favourites (channel menu › Move); each save draws the list anew.
+   const [order, setOrder] = useState(loadChannelOrder);
+@@ -462,13 +463,14 @@ export function LiveView(p: Props) {
+   const textK = textScale(p.settings.fontSize);
+   /** Compact: a row grows with the text past 120 %, so a name never touches the bar of the row above. */
+   const rowC = ROW_C + Math.max(0, Math.round((p.settings.fontSize - 120) / 2));
+-  const rowPitch = !tiles && listRows > 0 ? Math.max(38, Math.floor(LIST_HEIGHT / listRows)) : wholeRows(Math.max(ROW_PITCH, rowNeed(textK)), LIST_HEIGHT - 8);
++  // The usual rows share the list's height out between them: no empty strip under the last one.
++  const rowPitch = !tiles && listRows > 0 ? Math.max(38, Math.floor(listH / listRows)) : wholeRows(Math.max(ROW_PITCH, rowNeed(textK)), listH - 8);
+   // A set number of rows: each is drawn smaller or larger as a whole, exactly as in the list over the picture.
+   const zoom = !tiles && !compact && listRows > 0 ? rowZoom(rowPitch, textK) : null;
+   const tileShown = wantRows > 0 ? wantRows : TILES_AUTO;
+   // A larger window takes room from the list: fewer tiles across, each as big as before.
+   const TILES_PER_ROW = tilesAcross(tileColumns(tileShown), pvSize);
+-  const tilePitch = Math.floor(LIST_HEIGHT / Math.ceil(tileShown / tileColumns(tileShown)));
++  const tilePitch = Math.floor(listH / Math.ceil(tileShown / tileColumns(tileShown)));
+   const tileScale = Math.min(1.15, Math.max(0.5, (tilePitch - 12) / 184));
+   const [lineProg, setLineProg] = useState<Programme | null>(null);
+   // The list stays shrunk only while the focus is in the programme column (its days included).
+@@ -857,7 +859,7 @@ export function LiveView(p: Props) {
+     // Compact: ▲ from the toolbar reaches the category chips (the TV has none: ▲ goes nowhere).
+     if (key(e, "ArrowUp", 38)) { stop(e); if (compact) focusFirst(document, `chip:${group}`); return; }
+     if (key(e, "ArrowDown", 40)) { stop(e); if (!focusCurrentRow()) focusFirst(document); return; }
+-    if (key(e, "ArrowLeft", 37) && id === "live-search") { stop(e); openCats(); return; }
++    if (key(e, "ArrowLeft", 37) && id === (desktop() ? "live-cats" : "live-search")) { stop(e); openCats(); return; }
+     if (key(e, "ArrowRight", 39) && id === "live-more") { stop(e); }
+   };
+   // A row: ◀ the categories, ▶ the schedule under the preview, ▼ past the last row nowhere (▲ past the first: the toolbar).
+@@ -982,6 +984,12 @@ export function LiveView(p: Props) {
+         <h1 class="home-title">{groupLabel}</h1>
+         <div class="home-list">
+           <div class="home-tools" onKeyDown={onToolsKey as unknown as (e: Event) => void} onFocusIn={() => clearTimeout(timer.current)}>
++            {/* A remote opens the categories with ◀; a mouse has no such key. */}
++            {desktop() && !compact ? (
++              <button class="st-focusable st-tool boxed home-tool" data-focus="live-cats" aria-label={t("homeCategories")} onClick={openCats}>
++                <Icon name="list" size={22} />
++              </button>
++            ) : null}
+             <SearchEntry id="live-search" value={query} placeholder={t("homeSearchIn", { name: groupLabel })}
+               entryTitle={t("homeSearchIn", { name: groupLabel })} entryHint={t("searchChannelsHint")}
+               results=".home-rows .vlist"
+@@ -1015,7 +1023,7 @@ export function LiveView(p: Props) {
+             ) : tiles ? (
+               // A list of its own per category: the one before it must not leave its scroll behind (#3229).
+               <VirtualList key={`${group}.${landed}`}
+-                items={tileRows} rowHeight={tilePitch} height={LIST_HEIGHT} pageSize={3} room={1} columns wrap={p.settings.listWrap} above initialIndex={Math.max(0, Math.floor(Math.max(0, back) / TILES_PER_ROW))}
++                items={tileRows} rowHeight={tilePitch} height={listH} pageSize={3} room={1} columns wrap={p.settings.listWrap} above initialIndex={Math.max(0, Math.floor(Math.max(0, back) / TILES_PER_ROW))}
+                 idOf={(row) => `tr-${row[0]?.id ?? ""}`}
+                 renderRow={(row, r) => (
+                   <div class="ltiles">
+@@ -1029,7 +1037,7 @@ export function LiveView(p: Props) {
+               />
+             ) : (
+               <VirtualList key={`${group}.${compact ? rowsH : 0}.${orderRev}.${landed}`}
+-                items={shown} rowHeight={compact ? rowC : rowPitch} height={compact ? rowsH : LIST_HEIGHT} pageSize={10} room={1} endJump={group !== ALL} wrap={p.settings.listWrap} above initialIndex={Math.max(0, back)}
++                items={shown} rowHeight={compact ? wholeRows(rowC, rowsH) : rowPitch} height={compact ? rowsH : listH} pageSize={10} room={1} endJump={group !== ALL} wrap={p.settings.listWrap} above initialIndex={Math.max(0, back)}
+                 toTop={compact ? t("homeToTop") : undefined}
+                 idOf={(c) => `ch-${c.id}`}
+                 renderRow={(c, i) => (
+diff --git a/web/apps/tv/src/views/PlayerChrome.tsx b/web/apps/tv/src/views/PlayerChrome.tsx
+index 72605ee7..88f3b93e 100644
+--- a/web/apps/tv/src/views/PlayerChrome.tsx
++++ b/web/apps/tv/src/views/PlayerChrome.tsx
+@@ -1,3 +1,4 @@
++import { desktop } from "../state/desktop";
+ import { offlineNow } from "../platform/oldTv";
+ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+ import { onlyLanguage, saidLanguage, soundCodecName, trackLanguage, ZOOM_MODES, zoomLook, zoomTransform, type FailureReason, type TrackOption, type ZoomMode } from "@skmate/player";
+@@ -261,13 +262,21 @@ export function AspectDialog(p: { value: Aspect; onPick: (a: Aspect) => void; on
+  * The <video> style of a zoom mode: `object-fit` and, for Fill/Crop, 1:1 and the forced shapes, one static scale.
+  * Measured only when the mode, the picture's size or the window changes (never per frame, no layout of its own).
+  */
++/** A window seldom has the shape of the picture: thin bands (a sixteenth of the side at most) go under its edges. */
++const EDGE = 1.125;
++export function edgeZoom(video: { w: number; h: number }, box: { w: number; h: number }): number {
++  if (!(video.w > 0 && video.h > 0 && box.w > 0 && box.h > 0)) return 1;
++  const by = (box.w * video.h) / (box.h * video.w), k = Math.max(by, 1 / by);
++  return k > 1.001 && k <= EDGE ? Math.ceil(k * 1000) / 1000 : 1;
++}
++
+ /**
+  * The video's look for [mode]. A look that only makes the picture smaller (16:9, 4:3, 2.39:1 on a wider or taller
+  * stream) is the element's own box, centred, not a CSS transform: a TV draws a 4K or native picture on a hardware plane
+  * placed by the element's box, which ignores transforms, so 2.39:1 changed nothing there (Tizen 10, #1670). Growing
+  * looks (crop, original) stay a transform.
+  */
+-export function useZoomStyle(video: { current: HTMLVideoElement | null }, mode: ZoomMode): { objectFit: "contain" | "fill"; transform?: string; left?: string; top?: string; width?: string; height?: string } {
++export function useZoomStyle(video: { current: HTMLVideoElement | null }, mode: ZoomMode, edges = false): { objectFit: "contain" | "fill"; transform?: string; left?: string; top?: string; width?: string; height?: string } {
+   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+   const [win, setWin] = useState(0);
+   useEffect(() => {
+@@ -284,7 +293,11 @@ export function useZoomStyle(video: { current: HTMLVideoElement | null }, mode:
+     return () => { ["loadedmetadata", "resize", "emptied"].forEach((e) => el.removeEventListener(e, read)); window.removeEventListener("resize", onWin); };
+   }, []);
+   return useMemo(() => {
+-    if (mode === "fit") return { objectFit: "contain" };
++    if (mode === "fit") {
++      const host = edges && desktop() ? video.current?.parentElement : null;
++      const k = host && size ? edgeZoom(size, { w: host.offsetWidth, h: host.offsetHeight }) : 1;
++      return k > 1 ? { objectFit: "contain", transform: `scale(${k})` } : { objectFit: "contain" };
++    }
+     if (mode === "stretch") return { objectFit: "fill" };
+     // The full-screen box is the player's own (the element may still sit in the docked corner while this runs).
+     const host = video.current?.parentElement;
+@@ -300,7 +313,7 @@ export function useZoomStyle(video: { current: HTMLVideoElement | null }, mode:
+       return { objectFit: look.objectFit, left: px((box.w - w) / 2), top: px((box.h - h) / 2), width: px(w), height: px(h) };
+     }
+     return { objectFit: look.objectFit, transform };
+-  }, [mode, size?.w, size?.h, win]);
++  }, [mode, size?.w, size?.h, win, edges]);
+ }
+ 
+ /** TrackOptionText.kt displayLabel: the stream's label, else the language's name, else "Audio N" / "Subtitle N". */
+diff --git a/web/apps/tv/src/views/PlayerPanel.tsx b/web/apps/tv/src/views/PlayerPanel.tsx
+index 15bc85a9..52ac4729 100644
+--- a/web/apps/tv/src/views/PlayerPanel.tsx
++++ b/web/apps/tv/src/views/PlayerPanel.tsx
+@@ -3,17 +3,17 @@ import { COMPACT_ROWS, type Settings } from "../state/settings";
+ import { sorted, type Sort, useSort } from "../state/listSort";
+ import { ListLook, type LookStep } from "./ListLook";
+ import { OLD_TV } from "../platform/oldTv";
+-import { wholeRows } from "./posterGrid";
+ import { rowNeed, rowZoom, textScale } from "./rowFit";
+ import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
+ import { createPortal } from "@skmate/ui";
++import { wholeRows } from "./posterGrid";
+ import { groupsOf, type Channel } from "@skmate/core";
+ import { streamWarmer, WARM_REST_MS } from "@skmate/player";
+ import { loadCategories, withoutHidden } from "../state/categories";
+ import { channelNumbers } from "../state/channelNumbers";
+ import { followList } from "../state/followList";
+ import type { Programme } from "@skmate/epg";
+-import { focusFirst, Icon, isBack, memoRow, pastEnd, Presence, runGate, useSettled, VirtualList, type IconName } from "@skmate/ui";
++import { focusFirst, Icon, isBack, memoRow, pastEnd, Presence, runGate, useSettled, useStageHeight, VirtualList, type IconName } from "@skmate/ui";
+ import { t, type Key } from "../i18n";
+ import { channelKey } from "../state/favorites";
+ import { GuideContext } from "../state/GuideContext";
+@@ -59,13 +59,12 @@ const MENU_W = 84;
+ /** A channel row is 92 high with 4 between; the list fills the column under its title (36 + 31 + 14 above, 10 below). */
+ const ROW = 92;
+ /** The room the list has; it holds whole rows, taller ones for a large text size. */
+-const LIST_ROOM = 972 - 36 - 31 - 14 - 10;
++const LIST_EDGES = 36 + 31 + 14 + 10;
+ /** A phone (layout "compact"): lower rows as on the channels screen, the list as tall as the screen allows. */
+ const ROW_PHONE = 68;
+ const phone = (): boolean => typeof document !== "undefined" && document.documentElement.dataset.layout === "compact";
+ const phoneListH = (): number => Math.max(ROW_PHONE * 3, Math.floor((window.innerHeight - 72) / ROW_PHONE) * ROW_PHONE);
+-const CATS_ROOM = 972 - 30 - 50 - 10, CAT_ROW = wholeRows(56, CATS_ROOM);
+-const CATS_H = Math.floor(CATS_ROOM / CAT_ROW) * CAT_ROW;
++const CATS_EDGES = 30 + 50 + 10;
+ /** DwellTiming: a channel rests 1.5 s before 3-2-1. */
+ const CHANNEL_QUIET_MS = 1500;
+ const CATEGORY_FOLLOW_MS = 450;
+@@ -173,6 +172,8 @@ export function PlayerPanel(p: {
+   /** Settings › player › "Programme beside the channel list" (2.7.1): three columns. */
+   columns?: boolean;
+ }) {
++  const stageH = useStageHeight();
++  const listRoom = stageH - LIST_EDGES;
+   const saved = p.settings;
+   const [sort, setSort] = useSort();
+   const [look, setLook] = useState<LookStep | null>(null);
+@@ -182,8 +183,10 @@ export function PlayerPanel(p: {
+   // Settings › channels on screen: the same number here as on the channels screen (#5976).
+   const wantRows = phone() ? 0 : saved.channelRows || (saved.channelView === "compact" && !p.columns && !OLD_TV ? COMPACT_ROWS : 0);
+   const textK = textScale(saved.fontSize);
+-  const row = wantRows > 0 ? Math.floor(LIST_ROOM / wantRows) : wholeRows(Math.max(ROW, rowNeed(textK)), LIST_ROOM);
++  const row = wantRows > 0 ? Math.floor(listRoom / wantRows) : wholeRows(Math.max(ROW, rowNeed(textK)), listRoom);
+   const fit = wantRows > 0 ? rowZoom(row, textK) : null;
++  const catRow = wholeRows(56, stageH - CATS_EDGES);
++  const catsH = Math.floor((stageH - CATS_EDGES) / catRow) * catRow;
+   const ui = useContext(UiContext);
+   const { data } = useContext(GuideContext);
+   const now = useTick(30_000);
+@@ -556,7 +559,7 @@ export function PlayerPanel(p: {
+             <div class={`tp-rows${fit?.tight ? " rows-tight" : ""}`}>
+               {list.length === 0 ? <div class="tp-none">{t("recentEmpty")}</div> : (
+                 <VirtualList
+-                  key={`${p.kind}|${catKey}|${listActive}|${orderRev}|${row}|${sort}`} items={list} rowHeight={phone() ? ROW_PHONE : row} height={phone() ? phoneListH() : Math.floor(LIST_ROOM / row) * row} wrap={p.wrap} room={1} autofocus={listActive}
++                  key={`${p.kind}|${catKey}|${listActive}|${orderRev}|${row}|${sort}`} items={list} rowHeight={phone() ? ROW_PHONE : row} height={phone() ? phoneListH() : Math.floor(listRoom / row) * row} wrap={p.wrap} room={1} autofocus={listActive}
+                   initialIndex={focused ? places.get(focused.id) ?? 0 : start}
+                   idOf={(c) => `pc-${c.id}`}
+                   renderRow={(c, i) => {
+@@ -588,7 +591,7 @@ export function PlayerPanel(p: {
+           <div class="tp-cats">
+             <div class="tp-cats-title">{t("tbCategories")}</div>
+             <VirtualList
+-              key="cats" items={cats} rowHeight={CAT_ROW} height={CATS_H} autofocus={!menuOpen} wrap
++              key="cats" items={cats} rowHeight={catRow} height={catsH} autofocus={!menuOpen} wrap
+               initialIndex={Math.max(0, cats.findIndex((c) => c.key === catKey))}
+               idOf={(c) => `pg:${c.key}`} skip={(c) => !!c.head}
+               renderRow={(c) => c.head ? <div class="tp-cats-head">{c.label}</div> : (
+@@ -666,7 +669,7 @@ const PanelRow = memoRow(function PanelRow(p: {
+   const settled = useSettled(); // under a held ▲ ▼ the words alone, the logo and the archive tag after (see runGate)
+   const on = ui.program ? data.nowNext(c.id, p.now) : { now: null, next: null, progress: 0 };
+   return (
+-    <button class={`st-row tp-row${ui.program && (on.now || on.next) ? " has-prog" : ""}${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`pc-${c.id}`} style={zoomStyle(p.zoom)} onFocus={p.onFocus} onClick={p.onClick}
++    <button class={`st-row tp-row${ui.program && (on.now || on.next || !settled) ? " has-prog" : ""}${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`pc-${c.id}`} style={zoomStyle(p.zoom)} onFocus={p.onFocus} onClick={p.onClick}
+       {...holdProps(p.onMenu)} onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); p.onMenu(); }}>
+       {/* The number on the logo's top right corner, as on the channels screen (one look for both lists). */}
+       {ui.logos ? <span class="tp-row-logo">{settled ? <ChannelLogo channel={c} /> : <span class="logo-tile wait" />}{ui.numbers && ui.onLogo !== false ? <span class="lrow-num">{p.number}</span> : null}</span> : null}
+diff --git a/web/apps/tv/src/views/PlayerView.tsx b/web/apps/tv/src/views/PlayerView.tsx
+index 07080432..b844d638 100644
+--- a/web/apps/tv/src/views/PlayerView.tsx
++++ b/web/apps/tv/src/views/PlayerView.tsx
+@@ -28,7 +28,8 @@ const onTv = onTizen || (typeof navigator !== "undefined" && detectPlatform() ==
+ import { channelKey } from "../state/favorites";
+ import { channelZoom, keepChannelZoom } from "../state/channelZoom";
+ import { historyKey } from "../state/history";
+-import { desktop, startRecording, stopRecording, useFullScreen, useRecording } from "../state/desktop";
++import { PictureMouse, useWatchedInBar } from "../state/windowBar";
++import { desktop, desktopWith, startRecording, stopRecording, useFullScreen, useRecording } from "../state/desktop";
+ import { GuideContext } from "../state/GuideContext";
+ import { logoOf } from "./logoPick";
+ import type { Settings } from "../state/settings";
+@@ -450,6 +451,11 @@ export function PlayerView(p: Props) {
+     if (s !== "tiles") { lastTile.current = null; setToolsOpen(false); }
+     hud.current.passive = passive; hud.current.shown = true; hud.current.step = s; setShown(true); setStep(s); wake(s !== "info");
+   };
++  const mouse = useRef(new PictureMouse());
++  const exit = useRef(p.onExit);
++  exit.current = p.onExit;
++  const leaveNow = useRef(() => { hide(); exit.current(); });
++  useWatchedInBar(channel.name, shown && !inert, leaveNow.current);
+   const hide = () => { lastTile.current = null; clearTimeout(hideTimer.current); hud.current.shown = false; setShown(false); };
+   // Every channel opened shows the info, which then goes by itself; a paused picture (TV-box) keeps it.
+   useEffect(() => { const kept = keepKey(channel.id); show(kept ? "seek" : "info"); if (kept) setTimeout(() => focusFirst(document, kept), 60); return () => clearTimeout(hideTimer.current); }, [channel.id, archive?.url]);
+@@ -772,7 +778,7 @@ export function PlayerView(p: Props) {
+   // ---- Recording (the Windows app only), the mini window and full screen where they exist ----
+   const recId = channelKey(channel);
+   const recording = useRecording(recId);
+-  const canRecord = !archive && desktop() !== null;
++  const canRecord = !archive && desktopWith("record") !== null;
+   const toggleRecord = () => {
+     const now = at.now;
+     if (recording) stopRecording(recId);
+@@ -836,7 +842,10 @@ export function PlayerView(p: Props) {
+     ...(canExit() ? [{ id: "tb-exit", icon: "power" as IconName, label: t("sa_common_exit"), run: () => { hide(); p.onExit(); exitApp(); } }] : []),
+   ];
+   // Every button switched off: no row at all, the whole set came back instead (#5513).
+-  const tiles = arrangeTiles(allTiles, settings.playerTiles ?? [], settings.playerTilesOff ?? []);
++  // A mouse has no Back key: on a computer the way out of the channel stands first in the row, always.
++  const wayOut: TileDef[] = desktop() ? [{ id: "tb-back", icon: "back", label: t("wzBack"), run: () => { hide(); p.onExit(); } }] : [];
++  const tiles = [...wayOut, ...arrangeTiles(allTiles, settings.playerTiles ?? [], settings.playerTilesOff ?? [])];
++  const firstTile = (tiles[wayOut.length] ?? tiles[0])?.id;
+   // 2.6.0 TvBoxRecentRow: the guide, the history, then up to 10 channels watched before this one.
+   const recentRow = p.recents.filter((c) => c.id !== channel.id).slice(0, RECENT_MAX);
+   const rowCards: RowCard[] = recentRow.length === 0 || !settings.playerRecents ? [] : [
+@@ -877,7 +886,7 @@ export function PlayerView(p: Props) {
+   useEffect(() => {
+     if (!shown || step !== "tiles" || inert) return;
+     const onRow = rowCards.length > 0 && !toolsOpen && !lastTile.current;
+-    const id = onRow ? rowCards[0]?.id : lastTile.current && tiles.some((x) => x.id === lastTile.current) ? lastTile.current : tiles[0]?.id;
++    const id = onRow ? rowCards[0]?.id : lastTile.current && tiles.some((x) => x.id === lastTile.current) ? lastTile.current : firstTile;
+     lastTile.current = null;
+     if (id) setTimeout(() => focusFirst(document, id), 16);
+   }, [shown, step, inert, toolsOpen]);
+@@ -980,6 +989,8 @@ export function PlayerView(p: Props) {
+         if (!e.repeat) show("tiles");
+         return;
+       }
++      // The space bar pauses at once, whatever is on screen (a TV shows the info first).
++      if (k === "playPause" && desktop()) { swallow(e); if (!e.repeat) playPause(); return; }
+       const passiveArrow = shown && step === "info" && hud.current.passive && (k === "up" || k === "down" || k === "left" || k === "right");
+       if (passiveArrow) hide();
+       const hidden = !shown || passiveArrow;
+@@ -1041,7 +1052,7 @@ export function PlayerView(p: Props) {
+           if (k !== "ok") wake(true); else if (!e.repeat) { if (paused) playPause(); else hide(); }
+           return;
+         }
+-        if (onRow && k === "down") { swallow(e); setToolsOpen(true); setTimeout(() => focusFirst(document, tiles[0]?.id), 16); wake(true); return; }
++        if (onRow && k === "down") { swallow(e); setToolsOpen(true); setTimeout(() => focusFirst(document, firstTile), 16); wake(true); return; }
+         if (onRow && k === "up") { swallow(e); if (canWind) { keptKey = { id: "tp-pause", at: Date.now(), of: channel.id }; show("seek"); } else wake(true); return; }
+         if (!onRow && k === "up" && rowCards.length > 0) { swallow(e); setToolsOpen(false); setTimeout(() => focusFirst(document, rowCards[0]?.id), 16); wake(true); return; }
+         if (k === "left" || k === "right") {
+@@ -1117,7 +1128,9 @@ export function PlayerView(p: Props) {
+       const tile = tiles.find((x) => x.id === id) ?? rowCards.find((x) => x.id === id);
+       if (el?.dataset.focus === id && tile) { e.preventDefault(); if (id.startsWith("tr-")) tile.run(); else runTile(tile as TileDef); }
+     };
+-    const onMove = (e: MouseEvent) => { if (!inert && (e.movementX !== 0 || e.movementY !== 0) && state !== "failed") { if (!shown) show(); else wake(); } };
++    const onMove = (e: MouseEvent) => { if (!inert && (e.movementX !== 0 || e.movementY !== 0) && state !== "failed") {
++      if (desktop() && !mouse.current.moved() && !shown) return; // a click put the buttons away: a shaking hand does not bring them
++      if (!shown || desktop() && hud.current.passive) { if (desktop()) show("tiles"); else show(); } else wake(); } };
+     document.addEventListener("keydown", onKey, true);
+     document.addEventListener("keyup", onKeyUp, true);
+     document.addEventListener("mousemove", onMove, true);
+@@ -1149,7 +1162,7 @@ export function PlayerView(p: Props) {
+   useEffect(() => { played.current = false; }, [channel.id]);
+ 
+   // The picture in the docked corner is always fitted (no scale spilling over the panel); full screen has the zoom.
+-  const look = useZoomStyle(video, dock ? "fit" : aspect);
++  const look = useZoomStyle(video, dock ? "fit" : aspect, !dock);
+   const videoStyle = dock
+     ? { ...look, left: `${dock.x}px`, top: `${dock.y}px`, width: `${dock.w}px`, height: `${dock.h}px` }
+     : look;
+@@ -1289,7 +1302,9 @@ export function PlayerView(p: Props) {
+     // A phone has no remote to step down to the tiles: a touch brings the info and the tiles together.
+     // On a phone the info that came up by itself (a new channel) turns into the controls instead of going away.
+     if (compactLayout()) { if (hud.current.shown && hud.current.step === "tiles") hide(); else show("tiles"); return; }
+-    if (hud.current.shown) hide(); else show("info");
++    // A mouse has no ▼ to step down with: the buttons come at once.
++    mouse.current.clicked(hud.current.shown);
++    if (hud.current.shown) hide(); else show(desktop() ? "tiles" : "info");
+   };
+ 
+   return (
+@@ -1344,7 +1359,7 @@ export function PlayerView(p: Props) {
+             <div class="tb-col" data-text={String(Math.min(3, Math.max(0, settings.infoText | 0)))}>
+               {info}
+               {step === "tiles" && rowCards.length > 0 ? <RecentRow cards={rowCards} now={tick} art={cardArt} /> : null}
+-              {step === "tiles" && tiles.length > 0 && (toolsOpen || rowCards.length === 0 || compactLayout()) ? (
++              {step === "tiles" && tiles.length > 0 && (toolsOpen || rowCards.length === 0 || compactLayout() || desktop() !== null) ? (
+                 <div class="tb-tiles" role="toolbar">
+                   {tiles.map((x) => (
+                     <button key={x.id} class={`tb-tile${x.active ? " active" : ""}`} data-focus={x.id} aria-pressed={x.active} onClick={(ev) => { if ((ev as MouseEvent).detail > 0) runTile(x); }}>
+diff --git a/web/apps/tv/src/views/SettingsPages.tsx b/web/apps/tv/src/views/SettingsPages.tsx
+index 7d396d2f..30c4921a 100644
+--- a/web/apps/tv/src/views/SettingsPages.tsx
++++ b/web/apps/tv/src/views/SettingsPages.tsx
+@@ -4,6 +4,8 @@ import { useState } from "preact/hooks";
+ import { Presence, Stepper, Toggle } from "@skmate/ui";
+ import { t, type Key } from "../i18n";
+ import { LANGUAGES } from "../i18n/languages";
++import { pcWords } from "../i18n/pcWords";
++import { desktop } from "../state/desktop";
+ import type { Settings } from "../state/settings";
+ import { FONTS, fontName } from "./SettingsRows";
+ import { BigStepper, ChoiceList, InfoCard, SHeading, SIcon, SNote, SRow, tf, useSheet, useSheetBack, EditorLayer, type RowProps } from "./SettingsKit";
+diff --git a/web/apps/tv/src/views/SettingsRows.tsx b/web/apps/tv/src/views/SettingsRows.tsx
+index da8b789b..f3df3a92 100644
+--- a/web/apps/tv/src/views/SettingsRows.tsx
++++ b/web/apps/tv/src/views/SettingsRows.tsx
+@@ -1,6 +1,8 @@
++import { pcWords } from "../i18n/pcWords";
+ import { kinoWords } from "./kinoWords";
+ import { skipChoices } from "./skipChoices";
+ import { decodersOf, detectPlatform } from "../platform";
++import { desktop } from "../state/desktop";
+ import { picksHere, trailerHere } from "../state/filmExtras";
+ import { rollbackTarget } from "../state/rollback";
+ import { RollbackList } from "./RollbackList";
+@@ -176,6 +178,16 @@ function PerPlaylist<V>(p: {
+   );
+ }
+ 
++/**
++ * What only a TV or the site has: its choice of player and decoder, its screen's refresh rate, updates of the TV build,
++ * several pictures at once, and the rows that already say they are not here. libmpv plays everything on a computer.
++ */
++const NOT_ON_DESKTOP = [
++  "quick_check_update", "check_updates", "update_back", "update_startup", "update_auto", "update_every", "update_window",
++  "vp_engine", "vp_hw", "quick_hdr", "vp_afr", "vp_afr_pause", "vp_afr_resolution", "vp_multiview", "vp_multiview_tiles", "vp_mini",
++  "rec_reserve", "rec_watching", "rec_pre_roll", "rec_post_roll",
++];
++
+ /** Every row, by key. Built on each render from the current settings (a few dozen small objects). */
+ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef> {
+   const { s, set } = c;
+@@ -373,6 +385,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
+   add({ key: "tab_CUSTOMIZE", icon: "SORT", title: t("sa_settings_customize"), line: t("sa_settings_line_customize"), hidden: true });
+   // 2.5.4: «Метаданные (TMDB)» sits after the categories row (SettingsScreen.kt tab_METADATA).
+   add({ key: "tab_METADATA", icon: "IMAGE", title: t("sa_settings_metadata"), line: t(s.metadataOn ? "sa_settings_metadata_provider_plus_tmdb" : "sa_settings_metadata_provider_only") });
++  // A computer alone has them: the trailer behind a film's page and the rows of films over the categories.
+ 
+   // Each only where it works (state/filmExtras.ts): no collections in the light build, no trailer in an installed package.
+   add({ key: "film_trailer", icon: "PLAY", title: t("setFilmTrailer"), find: "tmdb youtube", end: sw(s.filmTrailer), hidden: !trailerHere(), ok: () => set({ filmTrailer: !s.filmTrailer }) });
+@@ -603,6 +616,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
+ 
+   const out: Record<string, RowDef> = {};
+   for (const r of list) out[r.key] = r;
++  if (desktop()) for (const k of NOT_ON_DESKTOP) { const r = out[k]; if (r) r.hidden = true; }
+   return out;
+ }
+ 
+diff --git a/web/apps/tv/src/views/SettingsSheet.tsx b/web/apps/tv/src/views/SettingsSheet.tsx
+index 5c0c4d1c..93754e77 100644
+--- a/web/apps/tv/src/views/SettingsSheet.tsx
++++ b/web/apps/tv/src/views/SettingsSheet.tsx
+@@ -1,9 +1,10 @@
++import { takeSubNext } from "../state/settingsPlace";
+ import { useEffect, useMemo, useRef, useState, useContext } from "preact/hooks";
+ import { keepRowsWhole, Drawer, focusFirst, Icon, isBack, isLongPress, useLayout, useOwnBack, typingOwnsBack } from "@skmate/ui";
+ import type { GuideData, SourceOutcome } from "@skmate/epg";
+ import type { Channel, PlaylistKind } from "@skmate/core";
+ import { t, type Key } from "../i18n";
+-import { desktop, usePlayers } from "../state/desktop";
++import { desktopWith, usePlayers } from "../state/desktop";
+ import type { PlaylistEntry, PlaylistStore } from "../state/playlists";
+ import type { ProfileBook } from "../state/scope";
+ import type { Settings } from "../state/settings";
+@@ -223,7 +224,9 @@ export function SettingsSheet(p: Props) {
+ 
+   // A page opens on its first control; back on the list, the focus is on the line just left.
+   useEffect(() => {
+-    setSub(null); setEditor(null); setQuery("");
++    const straight = takeSubNext();
++    setSub(straight); setEditor(null); setQuery("");
++    if (straight) return;
+     if (page) left.current = page === "playlists" ? left.current : page;
+     setTimeout(() => {
+       if (body.current) body.current.scrollTop = 0;
+@@ -335,7 +338,7 @@ export function SettingsSheet(p: Props) {
+           onToggleAdultLock={p.onToggleAdultLock} onChangeAdultPin={p.onChangeAdultPin} onCancelAdultReset={p.onCancelAdultReset} />
+       );
+       case "backup": return <BackupPanel playlists={p.store.list.length} />;
+-      case "sync": return <SyncPage onDesktop={desktop() ? () => setSyncing(true) : null} />;
++      case "sync": return <SyncPage onDesktop={desktopWith("companion") ? () => setSyncing(true) : null} />;
+       case "help": return <HelpPage />;
+       case "about": return <AboutPanel onQr={p.onQr} />;
+       case "playlists": return playlists();
+diff --git a/web/apps/tv/src/views/StreamCorner.tsx b/web/apps/tv/src/views/StreamCorner.tsx
+index b77ed1fe..6243d6b1 100644
+--- a/web/apps/tv/src/views/StreamCorner.tsx
++++ b/web/apps/tv/src/views/StreamCorner.tsx
+@@ -59,7 +59,7 @@ export function factParts(f: StreamFacts): string[] {
+ 
+ /** The player's name on its tag: what it plays, not the library's name. */
+ export function engineLabel(id: string): string {
+-  return id === "hlsjs" ? "HLS" : id === "mpegts" ? "MPEG-TS" : id === "avplay" ? "AVPlay" : id.toUpperCase();
++  return id === "hlsjs" ? "HLS" : id === "mpegts" ? "MPEG-TS" : id === "avplay" ? ("skmateMpv" in window ? "MPV" : "AVPlay") : id.toUpperCase();
+ }
+ 
+ /** Each figure of the stream in the same thin white frame (2.5.9), figures of even width so the tags keep their place. */
+diff --git a/web/apps/tv/src/views/SyncDialog.tsx b/web/apps/tv/src/views/SyncDialog.tsx
+index 02c9df93..04bfc3dc 100644
+--- a/web/apps/tv/src/views/SyncDialog.tsx
++++ b/web/apps/tv/src/views/SyncDialog.tsx
+@@ -2,7 +2,7 @@ import { createPortal } from "@skmate/ui";
+ import { useState } from "preact/hooks";
+ import { t } from "../i18n";
+ import { buildBackup, parseBackup, restoreBackup, type Backup } from "../state/backup";
+-import { desktop } from "../state/desktop";
++import { desktopWith } from "../state/desktop";
+ import { Confirm } from "./Confirm";
+ import { LinkDialog } from "./LinkDialog";
+ import { keepVisible } from "./keepVisible";
+@@ -18,7 +18,7 @@ const ERRORS = { unreachable: "syncUnreachable", unauthorized: "syncUnauthorized
+ export function SyncDialog({ onClose }: { onClose: () => void }) {
+   // A TV has no port of its own: it connects to the other TV's code through the SkMate service (the same in every run,
+   // so the hooks below keep their order).
+-  if (!desktop()) return <TvSyncConnect onClose={onClose} />;
++  if (!desktopWith("companion")) return <TvSyncConnect onClose={onClose} />;
+   const [address, setAddress] = useState("");
+   const [pin, setPin] = useState("");
+   const [note, setNote] = useState<{ text: string; error: boolean } | null>(null);
+@@ -28,7 +28,7 @@ export function SyncDialog({ onClose }: { onClose: () => void }) {
+   const [snapshot] = useState(mine);
+ 
+   const run = async (method: "GET" | "POST") => {
+-    const app = desktop();
++    const app = desktopWith("companion");
+     if (!app || busy) return;
+     if (!address.trim() || !/^\d{6}$/.test(pin.trim())) { setNote({ text: t("syncUnauthorized"), error: true }); return; }
+     setBusy(true);
+diff --git a/web/apps/tv/src/views/VodPlayer.tsx b/web/apps/tv/src/views/VodPlayer.tsx
+index b2938e13..2b17453d 100644
+--- a/web/apps/tv/src/views/VodPlayer.tsx
++++ b/web/apps/tv/src/views/VodPlayer.tsx
+@@ -7,6 +7,8 @@ import type { Settings } from "../state/settings";
+ import { defaultZoom, itemPrefs, showAudioTile, showSubtitleTile, type ZoomMode } from "@skmate/player";
+ import { refuseSpeed, setVodSpeed, SPEED_LOOK_MS, speedHolds, speedOffered, vodSpeed } from "../state/speed";
+ import { setVodSleep, sleepFor, sleepLeft, vodSleep, type VodSleep } from "../state/sleep";
++import { desktop, useFullScreen, usePinned, useVolume } from "../state/desktop";
++import { PictureMouse, useWatchedInBar } from "../state/windowBar";
+ import { playerFor, rememberPlayer, useSoundAsk } from "../state/soundPlayer";
+ import { usePlayback } from "../state/usePlayback";
+ import { useSite } from "../state/useSite";
+@@ -330,6 +332,11 @@ export function VodPlayer(p: Props) {
+   const dismiss = () => { setDismissed(true); if (shown) show("vod-play"); };
+   const pick = (ms: number) => { const el = video.current; if (el) seek(ms / 1000 - el.currentTime); wake(); };
+   const leave = () => { setVodSleep(null); report(); p.onExit(); };
++  const mouse = useRef(new PictureMouse());
++  const leaving = useRef(leave);
++  leaving.current = dialog === "about" ? closeAbout : leave; // the bar's Back leaves the page first
++  const leaveNow = useRef(() => leaving.current());
++  useWatchedInBar(p.title, shown, leaveNow.current);
+ 
+   useEffect(() => {
+     const onKey = (e: KeyboardEvent) => {
+@@ -386,7 +393,9 @@ export function VodPlayer(p: Props) {
+   useEffect(() => { if (state === "failed") { const id = setTimeout(() => focusFirst(document, "vod-retry"), 150); return () => clearTimeout(id); } return undefined; }, [state]);
+   useEffect(() => () => { clearTimeout(hide.current); clearTimeout(windEnd.current); report(); }, []);
+ 
+-  const look = useZoomStyle(video, aspect);
++  const look = useZoomStyle(video, aspect, true);
++  const full = useFullScreen(), pinned = usePinned(), volume = useVolume();
++  const pc = desktop() ? pcWords() : null;
+   const words = pcWords();
+   const failed = state === "failed" && !p.onFailed;
+   // As on a channel: the sound with a choice to make, the subtitles with any.
+@@ -395,12 +404,15 @@ export function VodPlayer(p: Props) {
+   const tiles: FilmTile[] = [
+     ...(p.series && p.series.episodes.length > 1 ? [{ id: "vod-episodes", icon: "list" as const, label: t("sa_content_episodes"), run: () => setDialog("episodes") }] : []),
+     ...(p.onFavorite ? [{ id: "vod-fav", icon: p.favorite ? "favorite_fill" as const : "favorite" as const, label: t(p.favorite ? "tbFavorited" : "tbFavorite"), active: p.favorite, run: () => { p.onFavorite?.(); wake(); } }] : []),
+-    ...(showSubtitleTile(tracks.subs) ? [{ id: "vod-subs", icon: "subtitle" as const, label: t("pfSubtitles"), run: () => setDialog("subs") }] : []),
+-    ...(showAudioTile(tracks.audio) || askSound ? [{ id: "vod-audio", icon: "audio" as const, label: t("pfAudio"), run: askSound ?? (() => setDialog("audio")) }] : []),
++    ...((pc ? tracks.subs.length > 0 : showSubtitleTile(tracks.subs)) ? [{ id: "vod-subs", icon: "subtitle" as const, label: t("pfSubtitles"), run: () => setDialog("subs") }] : []),
++    ...(showAudioTile(tracks.audio) || askSound || (pc && tracks.audio.length > 0) ? [{ id: "vod-audio", icon: "audio" as const, label: t("pfAudio"), run: askSound ?? (() => setDialog("audio")) }] : []),
+     ...(marks && marks.parts.length > 0 && p.onSkipParts ? [{ id: "vod-skips", icon: "skip" as const, label: kinoWords().skipTile as string, run: () => setDialog("skips") }] : []),
+     ...(canSpeed ? [{ id: "vod-speed", icon: "speed" as const, label: rate === 1 ? t("vodSpeed") : speedText(rate), active: rate !== 1, run: () => setDialog("speed") }] : []),
+     { id: "vod-aspect", icon: "aspect", label: t("tbAspect"), active: aspect !== "fit", run: () => setDialog("aspect") },
+-    ...(site && (!phone || site.muted) ? [{ id: "vod-mute", icon: site.muted ? "volume_mute" as const : "volume_high" as const, label: phone ? t("pfAudio") : site.muted ? words.unmute : words.mute, active: site.muted, run: () => { site.setMuted(!site.muted); wake(); } }] : []),
++    ...(site && (!phone || site.muted) ? [{ id: "vod-mute", icon: site.muted ? "volume_mute" as const : "volume_high" as const, label: phone ? t("pfAudio") : site.muted ? words.unmute : words.mute, active: site.muted, run: () => { site.setMuted(!site.muted); wake(); } }]
++      : pc && volume ? [{ id: "vod-mute", icon: "volume_high" as const, label: volume.mute ? pc.unmute : pc.mute, active: volume.mute, run: () => { volume.toggle(); wake(); } }] : []),
++    ...(full ? [{ id: "vod-full", icon: full.on ? "fullscreen_exit" as const : "fullscreen" as const, label: t(full.on ? "fullScreenExit" : "fullScreen"), run: () => { full.toggle(); wake(); } }] : []),
++    ...(pc && pinned ? [{ id: "vod-pin", icon: "pin" as const, label: pc.pin, active: pinned.on, run: () => { pinned.toggle(); wake(); } }] : []),
+     { id: "vod-sleep", icon: "clock", label: t("tbSleep"), active: sleep !== null, run: () => setDialog("sleep") },
+     ...(p.item && p.kind && !p.trailer && !phone ? [{ id: "vod-about", icon: "info" as const, label: t("vodAbout"), run: openAbout }] : []),
+     ...(p.onOpenSettings && !phone ? [{ id: "vod-settings", icon: "settings" as const, label: t("navSettings"), run: () => { clearTimeout(hide.current); setShown(false); p.onOpenSettings?.(); } }] : []),
+@@ -409,9 +421,10 @@ export function VodPlayer(p: Props) {
+   const go = (to: { label: string; play: () => void } | null | undefined) => (to ? { label: to.label, run: () => { report(); to.play(); } } : null);
+   // A mouse or an air remote: moving it brings the controls, a click on the picture itself shows or hides them.
+   const free = !failed && !card && dialog === null && !p.suspended && !site?.ad;
+-  const onMove = (e: MouseEvent) => { if (free && document.documentElement.getAttribute("data-input") !== "touch" && (e.movementX !== 0 || e.movementY !== 0)) { if (!shown) show("vod-play"); else wake(); } };
++  const onMove = (e: MouseEvent) => { if (free && document.documentElement.getAttribute("data-input") !== "touch" && (e.movementX !== 0 || e.movementY !== 0)) { if (desktop() && !mouse.current.moved() && !shown) return; if (!shown) show("vod-play"); else wake(); } };
+   const onPicture = (e: MouseEvent) => {
+     if (!free || (e.target as HTMLElement | null)?.closest("button, .tb-time, .ch-next, .vod-skip, [data-modal]")) return;
++    mouse.current.clicked(shown);
+     if (shown) { clearTimeout(hide.current); setShown(false); } else show("vod-play");
+   };
+   return (
+diff --git a/web/apps/tv/src/views/VodView.tsx b/web/apps/tv/src/views/VodView.tsx
+index cc20a0bb..606f5667 100644
+--- a/web/apps/tv/src/views/VodView.tsx
++++ b/web/apps/tv/src/views/VodView.tsx
+@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/ho
+ import { comparer } from "../state/collate";
+ import type { Movie, Show, VodCategory } from "@skmate/core";
+ import { StageIcon } from "./GroupIcon";
+-import { focusFirst, Icon, isBack, Menu, MenuItem, typingOwnsBack, useLayout, useOwnBack, VirtualList } from "@skmate/ui";
++import { focusFirst, Icon, isBack, Menu, MenuItem, typingOwnsBack, useLayout, useOwnBack, useStageHeight, VirtualList } from "@skmate/ui";
+ import { t } from "../i18n";
+ import type { VodKind, VodSource } from "../state/library";
+ import { foldersOf, type Folder } from "../state/folders";
+@@ -31,7 +31,7 @@ import "./screens.css";
+ const PER_ROW = 8;
+ const ROW_H = 396;
+ /** The space under the toolbar (screens.css .vod-columns). */
+-const LIST_H = 792;
++const LIST_TOP = 972 - 792;
+ const TYPING_PAUSE_MS = 180;
+ 
+ export type Sort = "provider" | "az" | "added" | "rating" | "year";
+@@ -167,6 +167,7 @@ export function VodView(p: {
+   }, [items, settled, sort, cat, cat === FAVORITES ? p.marked : null]);
+   // A phone or tablet: as many posters to a row as fit, the list as tall as the room it has (rotation changes both).
+   const { compact, orient } = useLayout();
++  const listH = useStageHeight() - LIST_TOP;
+   const room = useRef<HTMLDivElement>(null);
+   const [size, setSize] = useState({ w: 0, h: 0, fs: 1 });
+   useLayoutEffect(() => {
+@@ -372,7 +373,7 @@ export function VodView(p: {
+           {items === null ? (
+             <LoadingState class="vod-state" title={t("playlistLoading")} />
+           ) : tvRows ? (
+-            <VirtualList key={`${p.kind}|tv|${folders ? "folders" : sort}`} items={tvRows} initialIndex={tvFrom} rowHeight={ROW_H} height={LIST_H} columns idOf={(r) => r.id} renderRow={tvRow} />
++            <VirtualList key={`${p.kind}|tv|${folders ? "folders" : sort}`} items={tvRows} initialIndex={tvFrom} rowHeight={ROW_H} height={listH} columns idOf={(r) => r.id} renderRow={tvRow} />
+           ) : folders && pc ? (
+             <PosterPage key={`${p.kind}|folders`} rows={folderRows} rowHeight={ROW_H} page={root} idOf={(r) => `vod-folders-${r[0]?.id ?? ""}`} renderRow={folderRow} back={left.current !== null}
+               initialIndex={Math.max(0, folderRows.findIndex((r) => r.some((f) => `vod-folder-${f.id ?? ""}` === left.current)))} />
+@@ -380,7 +381,7 @@ export function VodView(p: {
+             <VirtualList
+               key={`${p.kind}|folders|${grid ? `${perRow}.${size.h}` : ""}`} items={folderRows}
+               initialIndex={Math.max(0, folderRows.findIndex((r) => r.some((f) => `vod-folder-${f.id ?? ""}` === left.current)))}
+-              rowHeight={rowH} height={resume.length > 0 ? rowH : grid ? size.h : LIST_H} toTop={compact ? t("homeToTop") : undefined}
++              rowHeight={rowH} height={resume.length > 0 ? rowH : grid ? size.h : listH} toTop={compact ? t("homeToTop") : undefined}
+               idOf={(r) => `vod-folders-${r[0]?.id ?? ""}`}
+               renderRow={folderRow}
+             />
+@@ -396,7 +397,7 @@ export function VodView(p: {
+               initialIndex={Math.max(0, backRow)} />
+           ) : (
+             <VirtualList
+-              key={`${p.kind}|${cat}|${settled}|${sort}|${grid ? `${perRow}.${size.h}` : ""}`} items={rows} initialIndex={Math.max(0, backRow)} rowHeight={rowH} height={resume.length > 0 ? rowH : grid ? size.h : LIST_H} toTop={compact ? t("homeToTop") : undefined} columns pageSize={1}
++              key={`${p.kind}|${cat}|${settled}|${sort}|${grid ? `${perRow}.${size.h}` : ""}`} items={rows} initialIndex={Math.max(0, backRow)} rowHeight={rowH} height={resume.length > 0 ? rowH : grid ? size.h : listH} toTop={compact ? t("homeToTop") : undefined} columns pageSize={1}
+               idOf={(r) => `vod-row-${r[0]?.id ?? ""}`}
+               renderRow={posterRow}
+             />
+diff --git a/web/apps/tv/src/views/WindowBar.tsx b/web/apps/tv/src/views/WindowBar.tsx
+new file mode 100644
+index 00000000..47af3b57
+--- /dev/null
++++ b/web/apps/tv/src/views/WindowBar.tsx
+@@ -0,0 +1,81 @@
++import type { ComponentChildren } from "preact";
++import { useEffect, useState } from "preact/hooks";
++import { backKey } from "../platform/android";
++import { t } from "../i18n";
++import { desktop, useFullScreen } from "../state/desktop";
++import { useWatched } from "../state/windowBar";
++import { PIN } from "./pinMark";
++import "./windowBar.css";
++
++/** The height of the bar in a window, in the page's own pixels: the stage starts under it (main.tsx). */
++export const BAR_H = 36;
++/** Near enough to the top edge of a full-screen picture to ask for the bar. */
++const NEAR = 64;
++
++const WORDS = {
++  ru: { pin: "Поверх всех окон", unpin: "Не держать поверх окон", min: "Свернуть", max: "Развернуть", restore: "Вернуть размер", close: "Закрыть" },
++  en: { pin: "Keep on top", unpin: "Stop keeping on top", min: "Minimize", max: "Maximize", restore: "Restore", close: "Close" },
++};
++const words = () => (document.documentElement.lang === "ru" ? WORDS.ru : WORDS.en);
++
++const Mark = ({ children }: { children: ComponentChildren }) => (
++  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{children}</svg>
++);
++
++/**
++ * The bar of the window on a computer, in place of the system's: keep on top and full screen stand next to Minimize. In a
++ * window it is always there. On the whole screen it lies over the page: always over the lists, and over a picture only
++ * while the mouse is near the top or the player's own buttons show.
++ */
++export function WindowBar() {
++  const win = desktop()?.window;
++  const full = useFullScreen();
++  const watched = useWatched();
++  const [is, setIs] = useState({ pinned: false, maximized: false });
++  const [near, setNear] = useState(false);
++  useEffect(() => win?.watch(setIs), []);
++  // The side button of a mouse is Back, as in a browser; the page itself has no history to go through.
++  useEffect(() => {
++    if (!win) return;
++    const side = (e: MouseEvent) => { if (e.button !== 3 && e.button !== 4) return; e.preventDefault(); if (e.type === "mouseup" && e.button === 3) backKey(); };
++    addEventListener("mousedown", side, true); addEventListener("mouseup", side, true);
++    return () => { removeEventListener("mousedown", side, true); removeEventListener("mouseup", side, true); };
++  }, []);
++  const over = !!full?.on;
++  useEffect(() => {
++    if (document.documentElement.classList.contains("win-full") !== over) { document.documentElement.classList.toggle("win-full", over); dispatchEvent(new Event("resize")); } // the stage takes the bar's place
++    if (!over) { setNear(false); return; }
++    const onMove = (e: MouseEvent) => setNear(e.clientY < NEAR);
++    const gone = () => setNear(false);
++    document.addEventListener("mousemove", onMove, true);
++    document.documentElement.addEventListener("mouseleave", gone);
++    return () => { document.removeEventListener("mousemove", onMove, true); document.documentElement.removeEventListener("mouseleave", gone); };
++  }, [over]);
++  if (!win || !full) return null;
++  const w = words();
++  const key = (cls: string, label: string, run: () => void, mark: ComponentChildren, on?: boolean) => (
++    // Not a stop for the arrows (no data-focus), and a press leaves the focus where it was on the page.
++    <button class={`wb-key ${cls}${on ? " on" : ""}`} type="button" tabIndex={-1} title={label} aria-label={label} aria-pressed={on} onClick={run}><Mark>{mark}</Mark></button>
++  );
++  const hidden = over && !!watched && !near && !watched.shown;
++  return (
++    <div class={`wb${over ? " over" : ""}${watched ? " watching" : ""}${hidden ? " hidden" : ""}`} onMouseDown={(e) => e.preventDefault()}>
++      {watched ? (
++        <button class="wb-back" type="button" tabIndex={-1} onClick={() => watched.leave()}><Mark><path d="M9.8 3.2 5 8l4.8 4.8" /></Mark>{t("wzBack")}</button>
++      ) : null}
++      <div class="wb-name" onMouseDown={(e) => { if (e.button !== 0 || over) return; if (e.detail === 2) win.maximize(); else win.drag(); }}>
++        {watched ? watched.name : over ? "" : "SkMate IPTV"}
++      </div>
++      <div class="wb-keys">
++        {key("pin", is.pinned ? w.unpin : w.pin, win.pin, <path d={PIN} fill={is.pinned ? "currentColor" : "none"} />, is.pinned)}
++        {key("full", t(over ? "fullScreenExit" : "fullScreen"), full.toggle,
++          over ? <path d="M6.2 2.6v3.6H2.6M9.8 2.6v3.6h3.6M6.2 13.4V9.8H2.6M9.8 13.4V9.8h3.6" /> : <path d="M2.6 6V2.6H6M10 2.6h3.4V6M13.4 10v3.4H10M6 13.4H2.6V10" />)}
++        <i class="wb-line" />
++        {key("min", w.min, win.minimize, <path d="M3 8h10" />)}
++        {over ? null : key("max", is.maximized ? w.restore : w.max, win.maximize,
++          is.maximized ? <path d="M5.4 5.2V3.2h7.4v7.4h-2M3.2 5.4h7.4v7.4H3.2z" /> : <rect x="3.2" y="3.2" width="9.6" height="9.6" rx="1" />)}
++        {key("close", w.close, win.close, <path d="m3.6 3.6 8.8 8.8M12.4 3.6l-8.8 8.8" />)}
++      </div>
++    </div>
++  );
++}
+diff --git a/web/apps/tv/src/views/guide.css b/web/apps/tv/src/views/guide.css
+index 0a787621..b4c513c7 100644
+--- a/web/apps/tv/src/views/guide.css
++++ b/web/apps/tv/src/views/guide.css
+@@ -5,7 +5,7 @@
+  */
+ 
+ /* The whole stage, whatever padding the content area has. Enter: PanelEnter(fromY = 24 dp, startAlpha = 0.7), 260 ms. */
+-.screen.gd { position: absolute; left: 0; top: 0; width: 1728px; height: 972px; padding: 0; overflow: hidden;
++.screen.gd { position: absolute; left: 0; top: 0; width: 1728px; height: 972px; height: var(--stage-h, 972px); padding: 0; overflow: hidden;
+   font-family: var(--st-font); color: var(--st-text); animation: gd-enter 260ms var(--st-ease) both; }
+ @keyframes gd-enter { from { opacity: 0.7; transform: translateY(43px); } to { opacity: 1; transform: none; } }
+ 
+diff --git a/web/apps/tv/src/views/keys.css b/web/apps/tv/src/views/keys.css
+new file mode 100644
+index 00000000..dbeb5f49
+--- /dev/null
++++ b/web/apps/tv/src/views/keys.css
+@@ -0,0 +1,6 @@
++/* The keys of a computer in the help window: the key on the left, what it does on the right. */
++.keys { display: grid; grid-template-columns: max-content 1fr; align-items: center; column-gap: 32px; row-gap: 12px; margin: 0; }
++.keys dt { display: flex; flex-wrap: wrap; column-gap: 10px; }
++.keys dd { margin: 0; font-size: 24px; line-height: 1.3; color: var(--st-text); }
++.keys kbd { min-width: 44px; padding: 5px 14px; border-radius: var(--st-r-focus); background: rgba(var(--st-ink-rgb), 0.1); color: var(--st-text);
++  font: 700 22px/1.4 var(--st-font); text-align: center; white-space: nowrap; }
+diff --git a/web/apps/tv/src/views/pinMark.ts b/web/apps/tv/src/views/pinMark.ts
+new file mode 100644
+index 00000000..96fa61ea
+--- /dev/null
++++ b/web/apps/tv/src/views/pinMark.ts
+@@ -0,0 +1,2 @@
++/** Keep on top: a pin on a 16 by 16 field, in lines. */
++export const PIN = "M5.6 2.2h4.8M6.4 2.2v4L4.3 8.6v1.1h7.4V8.6L9.6 6.2v-4M8 9.7v4.1";
+diff --git a/web/apps/tv/src/views/player.css b/web/apps/tv/src/views/player.css
+index 330fbae7..adb2cad1 100644
+--- a/web/apps/tv/src/views/player.css
++++ b/web/apps/tv/src/views/player.css
+@@ -700,3 +700,6 @@ button.tp-time:focus > i { color: rgba(22, 24, 29, .62); }
+ :root[data-layout="compact"] .tb-line .tb-ch { display: flex; align-items: center; font-size: 15px; }
+ :root[data-layout="compact"] .tb-ch-name, :root[data-layout="compact"] span.tb-next-title { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+ :root[data-layout="compact"] .tb-ch-name.mq-run, :root[data-layout="compact"] span.tb-title.mq-run, :root[data-layout="compact"] span.tb-next-title.mq-run { text-overflow: clip; }
++/* A window wider than 2:1: the picture takes the room beside the stage. */
++.stage-wide #app:has(.player.pv), .stage-wide #app:has(.film), .stage-wide .film { overflow: visible; }
++.stage-wide .player.pv, .stage-wide .film-art { left: calc(var(--stage-side, 0px) * -1); right: auto; width: calc(100% + var(--stage-side, 0px) * 2); }
+diff --git a/web/apps/tv/src/views/screens.css b/web/apps/tv/src/views/screens.css
+index 2eb7f6e9..dfd9b5c3 100644
+--- a/web/apps/tv/src/views/screens.css
++++ b/web/apps/tv/src/views/screens.css
+@@ -13,7 +13,7 @@
+ 
+ /* ===== Sport (Android TV-box Sports board, features/sports/SportsBoard.kt). Stage 1728×972: the board is 1560/1920 of
+    the width, so 162 on each side; mpx = px. Margins, not flex gap (Chromium 63). ===== */
+-.screen.sp { position: absolute; left: 0; top: 0; width: 1728px; height: 972px; padding: 0; display: flex; flex-direction: column;
++.screen.sp { position: absolute; left: 0; top: 0; width: 1728px; height: 972px; height: var(--stage-h, 972px); padding: 0; display: flex; flex-direction: column;
+   font-family: var(--st-font); color: var(--st-text); }
+ .sp-head { flex: none; padding: 36px 162px 0; }
+ .sp-title { text-align: left; font-size: calc(46px * var(--fs-h, 1)); font-weight: 800; letter-spacing: -1px; line-height: 1.261; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@@ -64,7 +64,7 @@
+ /* The title on the clock's line (its centre at 60, as on the channels screen), then one row of tools, then the columns. */
+ .screen.vod h2 { text-align: left; margin-top: -24px; margin-bottom: 20px; }
+ /* The space under the toolbar to the bottom of the 1728×972 stage. */
+-.screen.vod .vod-columns { height: 792px; }
++.screen.vod .vod-columns { height: 792px; height: calc(var(--stage-h, 972px) - 180px); }
+ .screen.vod .vod-cats { scrollbar-width: none; padding-bottom: 0; }
+ .screen.vod .vod-cats::-webkit-scrollbar { display: none; }
+ .screen.vod .vod-cat { flex: none; }
+@@ -100,7 +100,7 @@
+ .screen.vod .vod-continue { flex: none; }
+ /* A computer: the heading, the tools and the posters are one page under the wheel. The clock leaves with the heading. */
+ .screen.vod.whole { position: absolute; left: 0; top: 0; right: 0; bottom: 0; height: auto; box-sizing: border-box; padding: 56px 54px 0 64px; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-gutter: stable; scrollbar-color: rgba(128, 128, 128, .5) transparent; animation: fade-in 200ms linear; }
+-.screen.vod.whole .vod-columns { height: auto; min-height: 792px; }
++.screen.vod.whole .vod-columns { height: auto; min-height: calc(var(--stage-h, 972px) - 180px); }
+ .screen.vod.whole .poster-page { position: relative; flex: none; margin: 0 -8px 24px; }
+ /* "Continue watching" stands on the same eight columns as the posters under it. */
+ .screen.vod.whole .vod-strip { gap: 8px; margin: 0 -8px; overflow-x: auto; scrollbar-width: none; }
+@@ -186,7 +186,7 @@
+ 
+ /* ===== Search (Android TV-box Search, features/search/SearchScreen.kt). Stage 1728×972: list x fx(64) = 57.6, list
+    width fx(846) = 761.4, centred x 483.3, panel x fx(944) = 849.6, panel width fx(912) = 820.8; mpx = px. ===== */
+-.screen.sr { position: absolute; left: 0; top: 0; width: 1728px; height: 972px; padding: 0; font-family: var(--st-font); color: var(--st-text); }
++.screen.sr { position: absolute; left: 0; top: 0; width: 1728px; height: 972px; height: var(--stage-h, 972px); padding: 0; font-family: var(--st-font); color: var(--st-text); }
+ /* Before anything is typed: the rolling caption over the field, both in the middle of the screen. */
+ .sr-caption { position: absolute; left: 483.3px; top: 322px; width: 761.4px; height: 64px; overflow: hidden; }
+ .sr-cap { position: absolute; left: 0; right: 0; top: 0; height: 64px; line-height: calc(64px * 1); text-align: center; font-size: calc(40px * var(--fs-h, 1)); font-weight: 800;
+@@ -225,7 +225,7 @@
+ /* Four words side by side: with large text they grow as far as the row holds them, instead of ending in "…". */
+ :root[data-big-text]:not([data-layout="compact"]) .sr-kinds .sp-tab { padding: 13px 6px; }
+ :root[data-big-text]:not([data-layout="compact"]) .sr-kinds .sp-tab-l, :root[data-big-text]:not([data-layout="compact"]) .sr-kinds .sp-tab-n { font-size: calc(25px * 1); }
+-.sr-list { position: absolute; left: 57.6px; top: 268px; width: 761.4px; height: 694px; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
++.sr-list { position: absolute; left: 57.6px; top: 268px; width: 761.4px; height: 694px; height: calc(var(--stage-h, 972px) - 278px); overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+ .sr-list::-webkit-scrollbar { display: none; }
+ .sr-list .sr-group { padding: 18px 0 8px 20px; font-size: 15px; color: var(--st-text); }
+ .sr-row { position: relative; }
+@@ -244,7 +244,7 @@
+ .sr-row-l { display: block; margin-top: 4px; font-size: 18px; line-height: 1.278; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+ .sr-all { margin: 2px 0 8px; }
+ /* Nothing found and the spinner stand in the middle of the space the results would fill (under the kinds, above the bottom). */
+-.sr-none { position: absolute; left: 57.6px; top: 268px; width: 761.4px; height: 624px; box-sizing: border-box; padding: 0 40px 60px;
++.sr-none { position: absolute; left: 57.6px; top: 268px; width: 761.4px; height: 624px; height: calc(var(--stage-h, 972px) - 348px); box-sizing: border-box; padding: 0 40px 60px;
+   display: flex; flex-direction: column; justify-content: center; text-align: center; }
+ .sr-none-t { font-size: 30px; font-weight: 800; line-height: 1.267; max-height: 2.533em; overflow: hidden; overflow-wrap: break-word; }
+ .sr-none-b { margin-top: 10px; font-size: 19px; line-height: 1.55; color: var(--st-muted); }
+@@ -301,7 +301,7 @@
+ .sr-sched::-webkit-scrollbar { display: none; }
+ 
+ /* The search results are on their way: the round spinner and one line, in the free space under the tabs (was a sweeping line). */
+-.sr-loading.empty-idle { position: absolute; left: 57.6px; top: 268px; width: 761.4px; height: 624px; box-sizing: border-box; padding-bottom: 60px; }
++.sr-loading.empty-idle { position: absolute; left: 57.6px; top: 268px; width: 761.4px; height: 624px; height: calc(var(--stage-h, 972px) - 348px); box-sizing: border-box; padding-bottom: 60px; }
+ .sr-loading .empty-title { max-width: 560px; font-size: 24px; line-height: 1.333; font-weight: 700; color: var(--st-muted); }
+ .sr-loading .state-spin { transform: scale(0.8); }
+ 
+diff --git a/web/apps/tv/src/views/settingsPages.test.ts b/web/apps/tv/src/views/settingsPages.test.ts
+index 7d5f59f8..54fb6244 100644
+--- a/web/apps/tv/src/views/settingsPages.test.ts
++++ b/web/apps/tv/src/views/settingsPages.test.ts
+@@ -3,7 +3,8 @@ import { GROUP_ITEMS } from "./SettingsRows";
+ import src from "./SettingsRows.tsx?raw";
+ 
+ /** Rows kept off the pages on purpose: the quick menu's own switches, a row the web cannot offer, and the metadata page left out with the rows that do not work yet. */
+-const ELSEWHERE = new Set(["quick_autoplay", "quick_channel_numbers", "quick_check_update", "quick_hdr", "quick_live_preview", "quick_preview_sound", "vp_hw", "tab_METADATA"]);
++const ELSEWHERE = new Set(["quick_autoplay", "quick_channel_numbers", "quick_check_update", "quick_hdr", "quick_live_preview", "quick_preview_sound", "vp_hw", "tab_METADATA",
++  "film_trailer", "film_picks"]); // a computer alone lists these two
+ 
+ describe("the settings pages", () => {
+   it("list every row that is made: a row on no page is never seen (seek posters, info clock and text size, user-agent were)", () => {
+diff --git a/web/apps/tv/src/views/windowBar.css b/web/apps/tv/src/views/windowBar.css
+new file mode 100644
+index 00000000..0e139d2d
+--- /dev/null
++++ b/web/apps/tv/src/views/windowBar.css
+@@ -0,0 +1,30 @@
++/* The bar of the window on a computer (WindowBar.tsx): in the page's own pixels, outside the stage and its scale. */
++#winbar { position: fixed; left: 0; top: 0; right: 0; height: 36px; z-index: 100; pointer-events: none; }
++.wb { display: flex; align-items: center; height: 36px; pointer-events: auto; color: var(--st-muted); background: var(--page);
++  font: 600 13px/1 var(--font); transition: opacity 160ms var(--st-ease), transform 160ms var(--st-ease); }
++.wb-name { flex: 1 1 0%; min-width: 0; height: 100%; padding: 0 16px; line-height: 36px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
++.wb.watching .wb-name { color: var(--st-text); padding-left: 10px; }
++.wb-back { display: flex; align-items: center; gap: 6px; flex: none; height: 28px; margin-left: 6px; padding: 0 12px 0 8px; border: 0; border-radius: var(--st-r-focus);
++  background: transparent; color: var(--st-text); font: inherit; }
++.wb-keys { display: flex; align-items: center; flex: none; height: 100%; }
++.wb-key { display: flex; align-items: center; justify-content: center; width: 44px; height: 36px; padding: 0; border: 0; background: transparent; color: var(--st-menu-item); }
++.wb-back:hover, .wb-key:hover { background: rgba(var(--st-ink-rgb), .1); color: var(--st-text); }
++.wb-back:active, .wb-key:active { background: rgba(var(--st-ink-rgb), .18); }
++.wb-key.on { color: var(--st-blue); }
++.wb-key.close:hover { background: #c42b1c; color: #fff; }
++.wb-key.close:active { background: #a02216; color: #fff; }
++.wb-line { flex: none; width: 1px; height: 16px; margin: 0 4px; background: rgba(var(--st-ink-rgb), .16); }
++/* On the whole screen: over the page. The lists keep their own top, so only the keys take the mouse there. */
++.wb.over { background: transparent; pointer-events: none; }
++.wb.over .wb-back, .wb.over .wb-keys { pointer-events: auto; }
++.wb.over.watching { height: 64px; padding-bottom: 28px; color: #fff; background: linear-gradient(rgba(0, 0, 0, .72), rgba(0, 0, 0, 0)); }
++.wb.over.watching .wb-key, .wb.over.watching .wb-back, .wb.over.watching .wb-name { color: #fff; }
++.wb.over.watching .wb-key.on { color: #4aa8ff; }
++.wb.over.watching .wb-key:hover, .wb.over.watching .wb-back:hover { background: rgba(255, 255, 255, .18); }
++.wb.over.watching .wb-key.close:hover { background: #c42b1c; }
++.wb.over.hidden { opacity: 0; transform: translateY(-8px); }
++.wb.over.hidden * { pointer-events: none; }
++/* The clock and the weather open their settings with the mouse. */
++.home-status.press { pointer-events: auto; cursor: pointer; padding: 8px 14px; margin: -8px -14px; border-radius: var(--st-r-focus); border: 0; background: transparent; font: inherit; color: inherit; text-align: inherit; }
++.home-status.press:hover { background: rgba(var(--st-ink-rgb), .09); }
++.home-status.press:active { background: rgba(var(--st-ink-rgb), .15); }
+diff --git a/web/apps/tv/src/views/wizard.css b/web/apps/tv/src/views/wizard.css
+index 8583fe81..bf798fbb 100644
+--- a/web/apps/tv/src/views/wizard.css
++++ b/web/apps/tv/src/views/wizard.css
+@@ -184,6 +184,8 @@ html.sw-open .loading { display: none; }
+   --st-text: #f1f2f3; --st-muted: #a9adb2; --st-ink-rgb: 255, 255, 255; --st-control: rgba(255, 255, 255, 0.06);
+   color: var(--st-text);
+ }
++/* A window wider than 16:9: the bands beside the terms are the same dark grey, whatever the theme. */
++html:has(.terms) { background: #232629; }
+ .terms-col { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 1100px; height: 100%; padding: 56px 0 40px; }
+ .terms-title { flex: none; font-size: 40px; font-weight: 800; color: var(--st-text); }
+ .terms-text { flex: 1 1 0%; min-height: 0; width: 100%; margin-top: 28px; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; text-align: left; }
+diff --git a/web/packages/player/src/engine.ts b/web/packages/player/src/engine.ts
+index 6cd5044f..c7ebb65c 100644
+--- a/web/packages/player/src/engine.ts
++++ b/web/packages/player/src/engine.ts
+@@ -10,6 +10,8 @@ export interface Source {
+    * player takes such a playlist for live and starts near its end: "1 min back" played 30-40 s back (Tizen 10).
+    */
+   fromStart?: boolean;
++  /** A live channel (true), a film or a recording (false); absent: not said. Read by the Windows and Linux app alone. */
++  live?: boolean;
+   /**
+    * The sound track to begin with, asked as soon as the engine knows the list: before the first of it is heard. null: as it
+    * is. [anew]: the stream has just been opened, whatever was tried on it before.
+diff --git a/web/packages/player/src/engines/avplay.ts b/web/packages/player/src/engines/avplay.ts
+index 7bd6dbdd..03b1f02e 100644
+--- a/web/packages/player/src/engines/avplay.ts
++++ b/web/packages/player/src/engines/avplay.ts
+@@ -1,6 +1,6 @@
+ import { PlayFailure, type PlayerEngine, type Source } from "../engine";
+-import { afterPaint, onPictureMoved } from "../place";
+ import type { EngineFacts } from "../facts";
++import { afterPaint, onPictureMoved } from "../place";
+ import { saidLanguage, type TrackOption, type TrackSource } from "../tracks";
+ 
+ /*
+@@ -28,6 +28,11 @@ interface AvPlay {
+   getCurrentStreamInfo?(): AvTrack[];
+   setSelectTrack(type: string, index: number): void;
+   getState?(): string;
++  /** The Windows and Linux app alone (ui/bridge/player.js of the branch `desktop`): its player can be muted, takes any header and a place in fractions of a dot. */
++  setMuted?(on: boolean): void;
++  setSource?(source: Source): void;
++  setSpeed?(rate: number): void;
++  getSpeed?(): number;
+   setStreamingProperty?(name: string, value: string): void;
+   setBufferingParam?(option: string, unit: string, amount: number): void;
+ }
+@@ -44,9 +49,13 @@ export function agentOf(headers: Record<string, string> | undefined): string | n
+ }
+ 
+ function isTizen(): boolean {
+-  return typeof window !== "undefined" && (!!(window as unknown as { tizen?: unknown }).tizen || /Tizen/i.test(navigator.userAgent));
++  return typeof window !== "undefined" && ("skmateMpv" in window || !!(window as unknown as { tizen?: unknown }).tizen || /Tizen/i.test(navigator.userAgent));
+ }
+ 
++/** What the player of the Windows and Linux app tells of the stream; null on a TV. */
++interface DesktopPlayer { facts(): { video: string; width: number; height: number; fps: number } | null }
++const desktop = (): DesktopPlayer | null => (typeof window !== "undefined" ? (window as unknown as { skmateMpv?: DesktopPlayer }).skmateMpv ?? null : null);
++
+ /** Samsung's webapis.js, where the page did not load it (a shell from before 2.7.1 has no tag for it). */
+ let loading: Promise<void> | null = null;
+ export function loadWebapis(): Promise<void> {
+@@ -114,6 +123,8 @@ function streamSize(av: AvPlay): { w: number; h: number } | null {
+   } catch { return null; }
+ }
+ 
++/** No subtitles, said to the Windows and Linux app's player. */
++const NO_TRACK = -1;
+ /** What the TV tells of the stream it plays: the page's element is empty meanwhile, and the info named the player alone (#5843). */
+ export function avFacts(current: readonly AvTrack[] | null | undefined): EngineFacts | null {
+   const of = (type: string, name: string): string =>
+@@ -173,7 +184,7 @@ export class AvPlayEngine implements PlayerEngine {
+     // The page's players cannot send a User-Agent (a browser drops it); Samsung's own can (USER_AGENT), so a stream that
+     // asks for one is opened here. Other headers (Referer) it cannot send: such a stream is left to the others.
+     const keys = Object.keys(source.headers ?? {}).map((k) => k.toLowerCase());
+-    return isTizen() && keys.every((k) => k === "user-agent");
++    return isTizen() && (desktop() !== null || keys.every((k) => k === "user-agent"));
+   }
+ 
+   async start(video: HTMLVideoElement, source: Source): Promise<void> {
+@@ -187,6 +198,7 @@ export class AvPlayEngine implements PlayerEngine {
+     const av = avplay();
+     if (!av) throw new PlayFailure(this.id, "unsupported", "no webapis.avplay");
+     this.video = video;
++    av.setMuted?.(video.muted);
+     const host = video.parentElement;
+     if (!host) throw new PlayFailure(this.id, "unsupported", "no box");
+     if (owner && owner !== this) owner.stop();
+@@ -202,7 +214,8 @@ export class AvPlayEngine implements PlayerEngine {
+       try {
+         av.open(source.url);
+         const agent = agentOf(source.headers);
+-        if (agent) { try { av.setStreamingProperty?.("USER_AGENT", agent); } catch { /* an older model: its own agent */ } }
++        if (av.setSource) av.setSource(source);
++        else if (agent) { try { av.setStreamingProperty?.("USER_AGENT", agent); } catch { /* an older model: its own agent */ } }
+         // Only before prepare, and only the start: after a stall the TV loads as much as it always did.
+         if (this.startSeconds) { try { av.setBufferingParam?.("PLAYER_BUFFER_FOR_PLAY", "PLAYER_BUFFER_SIZE_IN_SECOND", this.startSeconds); } catch { /* refused: its own amount */ } }
+         av.setListener({
+@@ -211,6 +224,7 @@ export class AvPlayEngine implements PlayerEngine {
+           onbufferingstart: () => { if (plays) { this.buffering = true; this.tell("waiting"); } },
+           onbufferingprogress: (percent: unknown) => { if (!plays && !this.stopped) { try { this.video?.dispatchEvent(new CustomEvent("skmate-come", { detail: percent })); } catch { /* the oldest TVs: the name stands as it is */ } } },
+           onbufferingcomplete: () => { if (this.buffering) { this.buffering = false; this.tell("playing"); } },
++          ...(av.setSource ? { ontracks: () => this.listeners.forEach((f) => f()) } : {}),
+           onstreamcompleted: () => { if (this.stopped) return; this.over = true; this.tell("ended"); },
+           // About twice a second; the page's own element says it four times, once is enough for a clock.
+           oncurrentplaytime: () => { const at = Date.now(); if (at - this.toldAt >= 1000) { this.toldAt = at; this.tell("timeupdate"); } },
+@@ -222,7 +236,7 @@ export class AvPlayEngine implements PlayerEngine {
+           if (this.stopped) { reject(new PlayFailure(this.id, "error", "replaced by a newer request")); return; }
+           try {
+             // A recording from its first second (see Source.fromStart); a TV that refuses plays where it opened.
+-            if (source.fromStart) { try { av.seekTo?.(0, () => undefined, () => undefined); } catch { /* refused */ } }
++            if (source.fromStart && !av.setSource) { try { av.seekTo?.(0, () => undefined, () => undefined); } catch { /* refused */ } }
+             av.play();
+             plays = true;
+             // The TV takes a sound track only once it plays (AVPlay API): asked at once, before the first of it is heard.
+@@ -239,6 +253,7 @@ export class AvPlayEngine implements PlayerEngine {
+             this.mirror(video, av);
+             this.unfollow = onPictureMoved(() => this.follow());
+             this.timer = setInterval(() => { this.place(); if (!this.over) { const t = video.currentTime; if (t > 0) this.at = t; } }, 400); // the box moves (the panel's corner, full screen)
++            if (av.setSource) this.watchBox(video);
+             resolve();
+             // What the page's element would say by itself: a film goes on from its saved place at the first, the spinner
+             // goes at the second, its clock follows the time, the next episode or piece of an archive starts at the end.
+@@ -270,6 +285,13 @@ export class AvPlayEngine implements PlayerEngine {
+       set: (t: number) => { this.over = false; try { av.seekTo?.(Math.max(0, t * 1000), () => undefined, () => undefined); } catch { /* refused */ } },
+     });
+     own("duration", { get: () => { try { const ms = av.getDuration?.() ?? 0; return ms > 0 ? ms / 1000 : Infinity; } catch { return Infinity; } } });
++    if (desktop()) {
++      own("videoWidth", { get: () => desktop()?.facts()?.width ?? 0 });
++      own("videoHeight", { get: () => desktop()?.facts()?.height ?? 0 });
++      own("readyState", { get: () => 4 });
++    }
++    if (av.setSpeed) own("playbackRate", { get: () => av.getSpeed?.() ?? 1, set: (v: number) => av.setSpeed?.(v) });
++    if (av.setMuted) { const say = () => { if (!this.stopped) av.setMuted?.(video.muted); }; video.addEventListener("volumechange", say); this.hush = () => video.removeEventListener("volumechange", say); }
+     own("paused", { get: () => state() === "PAUSED" || held && gone() });
+     own("pause", { value: () => { this.at = video.currentTime || this.at; held = true; try { av.pause?.(); } catch { /* not playing */ } video.dispatchEvent(new Event("pause")); } });
+     own("play", { value: () => {
+@@ -283,13 +305,26 @@ export class AvPlayEngine implements PlayerEngine {
+     this.mirrored = video;
+   }
+ 
++  private hush: (() => void) | undefined;
+   private unmirror(): void {
++    this.hush?.();
++    this.hush = undefined;
+     const v = this.mirrored;
+     if (!v) return;
+-    for (const k of ["currentTime", "duration", "paused", "pause", "play"]) { try { delete (v as unknown as Record<string, unknown>)[k]; } catch { /* kept */ } }
++    for (const k of ["currentTime", "duration", "paused", "pause", "play", "videoWidth", "videoHeight", "readyState", "playbackRate"]) { try { delete (v as unknown as Record<string, unknown>)[k]; } catch { /* kept */ } }
+     this.mirrored = null;
+   }
+ 
++  /** On a computer the window is dragged to any size: the picture goes with its box at once, not at the next look. */
++  private unwatch: (() => void) | undefined;
++  private watchBox(video: HTMLVideoElement): void {
++    const go = () => this.place();
++    const box = new ResizeObserver(go);
++    box.observe(video);
++    window.addEventListener("resize", go);
++    this.unwatch = () => { box.disconnect(); window.removeEventListener("resize", go); };
++  }
++
+   private toldAt = 0;
+   private buffering = false;
+   private tell(name: string): void { if (!this.stopped) this.video?.dispatchEvent(new Event(name)); }
+@@ -359,14 +394,14 @@ export class AvPlayEngine implements PlayerEngine {
+     const obj = this.object;
+     const fill = v ? getComputedStyle(v).objectFit === "fill" : false;
+     const k = 1920 / Math.max(1, window.innerWidth || 1920);
+-    let box = [r.left, r.top, r.width, r.height].map((n) => Math.round(n * k)) as [number, number, number, number];
++    let box = [r.left, r.top, r.width, r.height].map((n) => (av.setSource ? n * k : Math.round(n * k))) as [number, number, number, number];
+     const key = `${box.join(",")},${fill}`;
+     if (key === this.rect || box[2] < 1 || box[3] < 1) return; // no box yet: at the next look
+     // Once stretched (2.39:1, 4:3 …) the method stays while the stream plays: the channel list takes the picture into a
+     // fitted window, and the method switched back and forth there left 4K black (#5273). The window is fitted by hand.
+     const size = this.filled && !fill ? streamSize(av) : null;
+     // A TV that tells no size: a small window is 16:9 like nearly every channel, over the screen the TV letterboxes.
+-    const held = !this.filled || fill ? null : size ? fitted(box, size) : box[2] < 1900 ? box : null;
++    const held = !this.filled || fill || av.setSource ? null : size ? fitted(box, size) : box[2] < 1900 ? box : null;
+     if (held) box = held;
+     else if (fill !== this.filled) {
+       try { av.setDisplayMethod?.(fill ? "PLAYER_DISPLAY_MODE_FULL_SCREEN" : "PLAYER_DISPLAY_MODE_LETTER_BOX"); this.filled = fill; } catch { /* older models */ }
+@@ -384,7 +419,11 @@ export class AvPlayEngine implements PlayerEngine {
+     }
+     // Kept only once the TV took it: refused (not ready), the same box is asked for again.
+     this.stood = r;
+-    if (this.show(av, box)) { this.rect = key; return; }
++    if (this.show(av, box)) {
++      this.rect = key;
++      if (av.setSource) document.dispatchEvent(new Event("resize")); // the page opens over the new place now (videoPlane.ts)
++      return;
++    }
+     // A picture grown past the screen (a crop) is refused for its negative corner: then the part on the screen.
+     const x = Math.max(0, box[0]), y = Math.max(0, box[1]);
+     if (this.show(av, [x, y, Math.min(1920, box[0] + box[2]) - x, Math.min(1080, box[1] + box[3]) - y])) this.rect = key;
+@@ -434,10 +473,13 @@ export class AvPlayEngine implements PlayerEngine {
+   }
+ 
+   facts(): EngineFacts | null {
++    const pc = desktop();
++    if (pc) { const f = pc.facts(); return f ? { codec: f.video, fps: f.fps } : null; }
+     try { return avFacts(avplay()?.getCurrentStreamInfo?.()); } catch { return null; }
+   }
+ 
+   tracks(): TrackSource | null {
++    const playing = (type: string): number | null => (avplay()?.getCurrentStreamInfo?.() || []).find((t) => t.type === type)?.index ?? null;
+     const read = (): TrackOption[] => {
+       const av = avplay();
+       if (!av) return [];
+@@ -448,16 +490,22 @@ export class AvPlayEngine implements PlayerEngine {
+         try { current = (av.getCurrentStreamInfo?.() || []).find((t) => t.type === "AUDIO")?.index ?? null; } catch { current = null; }
+       }
+       const audio = all.filter((t) => t.type === "AUDIO");
++      if (av.setSource) { const on = playing("AUDIO"); return audio.map((t, n) => avTrackOption(t, n, t.index === on)); }
+       return audio.map((t, n) => avTrackOption(t, n, current !== null ? t.index === current : n === 0));
+     };
+     return {
+       audio: read,
+-      subtitles: () => [],
++      subtitles: () => {
++        const av = avplay();
++        if (!av?.setSource) return [];
++        const on = playing("TEXT");
++        return av.getTotalTrackInfo().filter((t) => t.type === "TEXT").map((t, n) => avTrackOption(t, n, t.index === on));
++      },
+       selectAudio: (id) => {
+         try { avplay()?.setSelectTrack("AUDIO", id); this.chosen = id; } catch { /* the TV refused */ }
+         this.listeners.forEach((f) => f());
+       },
+-      selectSubtitle: () => undefined,
++      selectSubtitle: (id) => { const av = avplay(); if (av?.setSource) av.setSelectTrack("TEXT", id ?? NO_TRACK); },
+       watch: (fn) => {
+         this.listeners.push(fn);
+         const t = setTimeout(fn, 1500); // some models list the tracks a moment after playing starts
+@@ -496,6 +544,8 @@ export class AvPlayEngine implements PlayerEngine {
+     this.stood = null;
+     clearInterval(this.looking);
+     this.looking = undefined;
++    this.unwatch?.();
++    this.unwatch = undefined;
+     this.rect = "";
+     this.filled = false;
+     this.chosen = null;
+diff --git a/web/packages/player/src/index.ts b/web/packages/player/src/index.ts
+index ad8a46d6..0d841ea6 100644
+--- a/web/packages/player/src/index.ts
++++ b/web/packages/player/src/index.ts
+@@ -54,10 +54,14 @@ export interface EngineOptions {
+ /** The engines in the order they are tried. By default the TV's own decoder first, then hls.js for `.m3u8`, then mpegts.js for raw `.ts`. */
+ export function defaultEngines(options: EngineOptions = {}): PlayerEngine[] {
+   const all = enginesFor(options);
+-  return options.silent ? all.filter((e) => e.id !== "avplay") : all;
++  return options.silent && !inDesktop() ? all.filter((e) => e.id !== "avplay") : all;
+ }
+ 
++/** The Windows and Linux app: libmpv plays everything under the page (branch `desktop`, ui/bridge/player.js). */
++export const inDesktop = (): boolean => typeof window !== "undefined" && "skmateMpv" in window;
++
+ function enginesFor(options: EngineOptions): PlayerEngine[] {
++  if (inDesktop()) return [new AvPlayEngine()];
+   const native = new NativeEngine();
+   const hls = new HlsJsEngine({ bufferSeconds: options.bufferSeconds, liveBehindSeconds: options.liveBehindSeconds, maxHeight: options.maxHeight });
+   if (options.liveBehindSeconds) return [hls];
+diff --git a/web/packages/player/src/wake.ts b/web/packages/player/src/wake.ts
+index 23e63d91..a920c028 100644
+--- a/web/packages/player/src/wake.ts
++++ b/web/packages/player/src/wake.ts
+@@ -112,6 +112,7 @@ export class StreamWarmer {
+   /** Wakes [url] in [after] ms, unless another channel is named or [cancel] is called first. */
+   soon(url: string, headers: Record<string, string> | undefined, after: number): void {
+     clearTimeout(this.timer);
++    if (typeof window !== "undefined" && "skmateMpv" in window) return; // the Windows and Linux app: one connection to a provider, always
+     if (typeof AbortController === "undefined" || !canWarm(url, headers) || !this.wants(url)) return;
+     this.timer = setTimeout(() => this.go(url), Math.max(after, this.lastAt + WARM_GAP_MS - this.now()));
+   }
+diff --git a/web/packages/ui/src/VirtualList.tsx b/web/packages/ui/src/VirtualList.tsx
+index 6b4da209..be410d48 100644
+--- a/web/packages/ui/src/VirtualList.tsx
++++ b/web/packages/ui/src/VirtualList.tsx
+@@ -52,7 +52,11 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
+   // A pixel less where there is more below: on a scaled stage the edge falls between pixels, and a line of the next row showed.
+   const shownH = !p.peek && p.items.length * p.rowHeight > viewH ? viewH - 1 : viewH;
+   const [rawTop, setTop] = useState(() => centerTop(p.initialIndex ?? 0, p.rowHeight, viewH, p.items.length));
+-  const top = keepInside(rawTop, p.rowHeight, viewH, p.items.length);
++  // The rows took another height (the window was resized): the same row stays at the top.
++  const pitch = useRef(p.rowHeight);
++  let at = rawTop;
++  if (pitch.current !== p.rowHeight) { at = Math.round(rawTop / pitch.current) * p.rowHeight; pitch.current = p.rowHeight; setTop(at); }
++  const top = keepInside(at, p.rowHeight, viewH, p.items.length);
+   useEffect(() => { if (rawTop !== top && p.items.length > 0) setTop(top); }, [rawTop, top]);
+   const [wanted, setWanted] = useState<number | null>(p.autofocus ? p.initialIndex ?? 0 : null);
+   const box = useRef<HTMLDivElement>(null);
+diff --git a/web/packages/ui/src/edges.ts b/web/packages/ui/src/edges.ts
+index 611666b9..2ddce735 100644
+--- a/web/packages/ui/src/edges.ts
++++ b/web/packages/ui/src/edges.ts
+@@ -11,7 +11,7 @@ import { fitRows, keepRowsWhole } from "./wholeRows";
+  */
+ export const EDGE_BOXES = [
+   ".hp-pane", ".home-cats-list", ".gs-lines", ".gs-days", ".home-move-list", ".ch-menu-list", ".gc-list", ".sp-grid", ".sr-list", ".sr-sched", ".sr-idle",
+-  ".vod-main", ".vod-cats", ".vd-episodes", ".mv-groups", ".set-editor", ".hlp-text", ".src-main", ".st-sheet-body", ".st-panel-body", ".st-menu-list", ".st-popup",
++  ".vod:not(.whole) .vod-main", ".vod-cats", ".vd-episodes", ".mv-groups", ".set-editor", ".hlp-text", ".src-main", ".st-sheet-body", ".st-panel-body", ".st-menu-list", ".st-popup",
+   ".drawer-scroll", ".pv-about-desc", ".terms-text", ".tp-under", ".sc-list", ".set-update-notes",
+ ].join(",");
+ 
+diff --git a/web/packages/ui/src/index.ts b/web/packages/ui/src/index.ts
+index 083a0bc6..a0cdb554 100644
+--- a/web/packages/ui/src/index.ts
++++ b/web/packages/ui/src/index.ts
+@@ -1,5 +1,6 @@
+ export * from "./spatial";
+ export * from "./stage";
++export * from "./stageHeight";
+ export * from "./layout";
+ export * from "./msx";
+ export * from "./edges";
+diff --git a/web/packages/ui/src/logoGate.ts b/web/packages/ui/src/logoGate.ts
+index 48330e8b..32a987fd 100644
+--- a/web/packages/ui/src/logoGate.ts
++++ b/web/packages/ui/src/logoGate.ts
+@@ -100,4 +100,4 @@ export function createLogoGate(
+   };
+ }
+ 
+-export const logoGate: LogoGate = createLogoGate(undefined, undefined, undefined, runGate.isRunning);
++export const logoGate: LogoGate = createLogoGate(undefined, undefined, typeof window !== "undefined" && "skmateDesktop" in window ? 12 : undefined, runGate.isRunning);
+diff --git a/web/packages/ui/src/stage.test.ts b/web/packages/ui/src/stage.test.ts
+index f5b46ffd..94700da2 100644
+--- a/web/packages/ui/src/stage.test.ts
++++ b/web/packages/ui/src/stage.test.ts
+@@ -1,5 +1,5 @@
+ import { describe, expect, it, vi } from "vitest";
+-import { fitScale, fitStage, stageOffset } from "./stage";
++import { heightFor, fitScale, fitStage, stageOffset } from "./stage";
+ 
+ // The design box is 1728×972 (Android mpx at its default 100% UI zoom), so a 1920×1080 TV draws it ×1.111.
+ describe("fitScale", () => {
+@@ -21,6 +21,23 @@ describe("fitScale", () => {
+   });
+ });
+ 
++describe("heightFor", () => {
++  it("follows a window taller than 16:9 and leaves no band", () => {
++    expect(heightFor(1280, 720)).toBe(972);
++    const tall = heightFor(1028, 720);
++    expect(tall).toBe(1210);
++    expect(tall * fitScale(1028, 720, tall)).toBeCloseTo(720, 0);
++    expect(heightFor(600, 1200)).toBe(1458);
++    expect(heightFor(0, 0)).toBe(972);
++  });
++  it("gets lower in a wider window, so nothing is left at its sides", () => {
++    expect(heightFor(1920, 1040)).toBe(936);
++    expect(fitScale(1920, 1040, heightFor(1920, 1040))).toBeCloseTo(1920 / 1728, 6);
++    expect(heightFor(1920, 1004)).toBe(903);
++    expect(heightFor(3440, 1440)).toBe(864);
++  });
++});
++
+ describe("stageOffset", () => {
+   it("centres the box on whole pixels, so an odd window does not blur it", () => {
+     expect(stageOffset(1728, 972)).toEqual({ left: 0, top: 0 });
+diff --git a/web/packages/ui/src/stage.ts b/web/packages/ui/src/stage.ts
+index 147bc3f2..72001dae 100644
+--- a/web/packages/ui/src/stage.ts
++++ b/web/packages/ui/src/stage.ts
+@@ -1,10 +1,34 @@
+ export const STAGE_W = 1728;
+ export const STAGE_H = 972;
+ 
++/**
++ * A window of a computer is seldom 16:9. Taller than that, the stage grows down with it (up to half as tall again) in
++ * place of empty bands above and below: the lists show more rows. Wider (a maximized window under its own bar), it gets
++ * lower the same way, down to 2:1; past that it stands in the middle.
++ */
++const LEAST_H = STAGE_W / 2;
++export function heightFor(width: number, height: number): number {
++  if (width <= 0 || height <= 0) return STAGE_H;
++  return Math.max(LEAST_H, Math.min(STAGE_H * 1.5, Math.floor((STAGE_W * height) / width)));
++}
++let stretches = false;
++let tall = STAGE_H;
++const watchers = new Set<(h: number) => void>();
++/** Call before `fitStage`: the stage follows the height of the window. A TV's stage never does. */
++export function stretchStage(top?: () => number): void { stretches = true; if (top) barAbove = top; }
++/** What the window keeps at its top for its own bar (views/WindowBar.tsx). */
++let barAbove: () => number = () => 0;
++/** The height of the stage now, in its own pixels. */
++export const stageHeight = (): number => tall;
++export function watchStageHeight(f: (h: number) => void): () => void {
++  watchers.add(f);
++  return () => { watchers.delete(f); };
++}
++
+ /** The largest scale at which the whole design (1728×972 = Android mpx at its default 100% UI zoom: 1920 px / 1.111) fits the window, never beyond what the screen can show crisply. */
+-export function fitScale(width: number, height: number): number {
++export function fitScale(width: number, height: number, tall = STAGE_H): number {
+   if (width <= 0 || height <= 0) return 1;
+-  const scale = Math.min(width / STAGE_W, height / STAGE_H);
++  const scale = Math.min(width / STAGE_W, height / tall);
+   // A window a pixel or two off 1920×1080 (the Windows app's zoom rounds to whole pixels) is drawn unscaled: a
+   // scale of 0.999 already blurs every letter, a lost pixel at the edge does not show.
+   return Math.abs(scale - 1) < 0.005 ? 1 : scale;
+@@ -14,8 +38,8 @@ export function fitScale(width: number, height: number): number {
+  * Where the 1920×1080 box sits so that it is centred, in whole pixels: a centre at half a pixel (an odd window size)
+  * smears every letter even when the box is not scaled at all.
+  */
+-export function stageOffset(width: number, height: number): { left: number; top: number } {
+-  return { left: Math.round((width - STAGE_W) / 2), top: Math.round((height - STAGE_H) / 2) };
++export function stageOffset(width: number, height: number, tall = STAGE_H): { left: number; top: number } {
++  return { left: Math.round((width - STAGE_W) / 2), top: Math.round((height - tall) / 2) };
+ }
+ 
+ /** Keeps `--stage-scale` and the box position on the root in step with the window; returns the function that stops it. */
+@@ -50,17 +74,28 @@ export function fitStage(root: HTMLElement = document.documentElement, win: Wind
+     }
+     // The window is what the TV shows, also where it is 1280×720 (HD LG sets, webOS 3): a stage drawn for 1920×1080
+     // there is cut at two thirds. The package itself asks for no size (appinfo.json), or such a TV leaves it in a corner.
+-    const w = win.innerWidth, h = win.innerHeight;
++    const above = barAbove(), w = win.innerWidth, h = win.innerHeight - above;
+     // A TV's on-screen keyboard makes the window shorter while a field is being typed in. Refitting then would shrink
+     // the whole interface away from the viewer; the keyboard only covers the bottom, so the stage stays as it was
+     // (the entry panel keeps its field near the top for this reason) and is fitted again once the keyboard is gone.
+     if (typing() && w === lastW && h < lastH) return;
+     lastW = w;
+     lastH = h;
+-    const { left, top } = stageOffset(w, h);
+-    root.style.setProperty("--stage-scale", String(fitScale(w, h)));
++    if (stretches) {
++      const next = heightFor(w, h);
++      root.style.setProperty("--stage-h", `${next}px`);
++      if (next !== tall) { tall = next; watchers.forEach((f) => f(next)); }
++    }
++    const { left, top } = stageOffset(w, h, tall);
++    root.style.setProperty("--stage-scale", String(fitScale(w, h, tall)));
+     root.style.setProperty("--stage-left", `${left}px`);
+-    root.style.setProperty("--stage-top", `${top}px`);
++    root.style.setProperty("--stage-top", `${top + above}px`);
++    // What is left beside the stage in a very wide window, in its own pixels: a picture takes it too (player.css).
++    if (stretches) {
++      const side = Math.max(0, Math.round((w / fitScale(w, h, tall) - STAGE_W) / 2));
++      root.style.setProperty("--stage-side", `${side}px`);
++      root.classList.toggle("stage-wide", side > 0);
++    }
+     // A browser without CSS variables (Tizen 2.4): the stage is placed by its own style.
+     if (!varsWork) {
+       const app = typeof win.document.getElementById === "function" ? win.document.getElementById("app") : null;
+diff --git a/web/packages/ui/src/stageHeight.ts b/web/packages/ui/src/stageHeight.ts
+new file mode 100644
+index 00000000..f28e6668
+--- /dev/null
++++ b/web/packages/ui/src/stageHeight.ts
+@@ -0,0 +1,12 @@
++import { useEffect, useState } from "preact/hooks";
++import { stageHeight, watchStageHeight } from "./stage";
++
++/** Preact hook: the height of the stage; the component is drawn again when the window changes it. */
++export function useStageHeight(): number {
++  const [h, setH] = useState(stageHeight);
++  useEffect(() => {
++    setH(stageHeight()); // it may have changed between the first draw and this effect
++    return watchStageHeight(setH);
++  }, []);
++  return h;
++}
+diff --git a/web/packages/ui/src/tokens.css b/web/packages/ui/src/tokens.css
+index fdbb4dee..bc25139a 100644
+--- a/web/packages/ui/src/tokens.css
++++ b/web/packages/ui/src/tokens.css
+@@ -196,7 +196,7 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; color: var(
+ html { background: var(--page); }
+ body { background: transparent; }
+ /* The design box is 1728×972 in Android mpx (Android draws at 90% and runs at 100% UI zoom, so 1 mpx = 1.111 px on a 1920 TV); `fitStage` scales this box to whatever window or TV it runs in. */
+-#app { position: absolute; left: var(--stage-left, 0px); top: var(--stage-top, 0px); width: 1728px; height: 972px; transform: scale(calc(var(--stage-scale, 1) * var(--ui-zoom, 1))); transform-origin: center center; overflow: hidden; }
++#app { position: absolute; left: var(--stage-left, 0px); top: var(--stage-top, 0px); width: 1728px; height: 972px; height: var(--stage-h, 972px); transform: scale(calc(var(--stage-scale, 1) * var(--ui-zoom, 1))); transform-origin: center center; overflow: hidden; }
+ * { box-sizing: border-box; }
+ 
+ /* ===== Compact layout (tablets, phones): see docs/responsive.md =====
