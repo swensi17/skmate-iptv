@@ -1,6 +1,7 @@
 package tv.own.owntv.ui.components
 
 import android.graphics.Bitmap
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -147,7 +148,7 @@ fun ChannelLogoTile(
                             loaded = true
                             val url = logoUrl
                             if (url != null && !logoInk.containsKey(url)) {
-                                pending = (state.result.image as? BitmapImage)?.bitmap
+                                pending = (state.result.image as? BitmapImage)?.bitmap?.takeIf { canBeRead(it.config) }
                             }
                         }
                         is AsyncImagePainter.State.Error -> {
@@ -173,6 +174,13 @@ private val logoInk = ConcurrentHashMap<String, Int>()
 
 /** The logos drawn inside a white field, and where in it; kept as long as [logoInk]. */
 private val logoCrops = ConcurrentHashMap<String, LogoCrop>()
+
+/**
+ * A logo asked for as a measured one lies in the memory of the GPU, and its pixels cannot be read: that is an error
+ * that closes the app. It comes to be measured when the memory of measured logos was emptied while it was loading.
+ */
+internal fun canBeRead(config: Bitmap.Config?): Boolean =
+    Build.VERSION.SDK_INT < Build.VERSION_CODES.O || config != Bitmap.Config.HARDWARE
 
 private fun Bitmap.framed(): LogoCrop? {
     val pixels = IntArray(width * height)
