@@ -1497,7 +1497,7 @@ def hall():
 def tohall():
     for n in (1,2,3,0):
         start(); away(n); t=texts(still_dump())
-        if 'Источник' in t and 'Топ-10' in t: return True
+        if 'Источник' in t and 'Категория' in t: snap('kn-first'); return True
         say('  place',n,t[:200])
     snap('kn-lost'); return False
 def moving30(tag,secs=100):
