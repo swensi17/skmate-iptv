@@ -2,7 +2,7 @@ package tv.own.owntv.features.mobile
 
 import android.app.Application
 import androidx.activity.ComponentActivity
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
@@ -15,12 +15,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import tv.own.owntv.features.mobile.vod.MobilePoster
 import tv.own.owntv.features.mobile.vod.PosterCard
 
 /** The posters of a row are of one height, whatever is written under them: the row does not jump as it is scrolled. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [34])
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PosterHeightTest {
     @get:Rule
     val screen = createAndroidComposeRule<ComponentActivity>()
@@ -33,9 +35,9 @@ class PosterHeightTest {
         )
         val tall = IntArray(cards.size)
         screen.setContent {
-            Column {
+            Row {
                 cards.forEachIndexed { i, card ->
-                    MobilePoster(card, {}, Modifier.width(110.dp).onSizeChanged { tall[i] = it.height }, isLow)
+                    MobilePoster(card, {}, Modifier.width(90.dp).onSizeChanged { tall[i] = it.height }, isLow)
                 }
             }
         }
