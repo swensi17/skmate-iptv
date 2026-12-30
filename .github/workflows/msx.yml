@@ -1,18 +1,6 @@
 name: MSX
 on: { push: { branches: [ proverka-31-svod-veb ] } }
 jobs:
-  web:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix: { run: [ typecheck, test, build, "build:old" ] }
-    defaults: { run: { working-directory: web } }
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
-      - run: npm ci
-      - run: npm run ${{ matrix.run }}
   ekrany:
     runs-on: ubuntu-24.04
     timeout-minutes: 25

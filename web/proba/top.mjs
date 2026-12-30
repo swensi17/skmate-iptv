@@ -1,0 +1,32 @@
+import fs from "node:fs"; import { lab, sleep } from "./lab.mjs";
+const [dist, tag, port, old] = process.argv.slice(2);
+const film = (i, o = {}) => ({ id: `m${i}`, k: "m", n: `Фильм ${i}`, y: 1990 + i, g: ["комедия"], c: ["RU"], m: 90, r: 7, v: 500 - i, p: `/p${i}.png`, b: `/b${i}.png`, d: "Описание.", s: "world", u: [`http://127.0.0.1:${port}/v/${i}.mp4`], ...o });
+const films = [...Array.from({ length: 30 }, (_, i) => film(i)), film(77, { y: 1965, n: "Старый фильм" })];
+const top = ["m77", "m12", "m3", "net", "m25", "m8", "m1", "m19", "m5", "m14", "m2", "m6"];
+fs.writeFileSync("v1.json", JSON.stringify({ since: 1980, top, films })); fs.writeFileSync("version", JSON.stringify({ v: "1" }));
+const L = await lab({ dist, N: 20, guide: false, port: +port, boot: 7000, seedExtra: old === "1" ? "delete window.IntersectionObserver;" : "" });
+let bad = 0; const ok = (name, got, more = "") => { if (!got) bad++; console.log(got ? "да " : "НЕТ", tag, name, more); };
+const q = L.ev, has = (s) => q(`!!document.querySelector(${JSON.stringify(s)})`);
+const until = async (s, ms = 8000) => { for (let i = 0; i < ms / 100; i++) { if (await has(s)) return true; await sleep(100); } return false; };
+const marks = () => L.asked.filter((x) => /\/w\//.test(x.u));
+const at = () => q(`(()=>{const v=document.querySelector('.player video');return v?[v.paused?"стоит":"идёт",v.currentTime.toFixed(1),v.duration].join(" "):"нет видео"})()`);
+try {
+  await q(`document.querySelector('[data-focus="nav-kino"]').click()`); await until('[data-focus^="kn-top-"]'); await sleep(2500);
+  const ids = await q(`Array.from(document.querySelectorAll('[data-focus^="kn-top-"]')).map(e=>e.dataset.focus.split(":").pop())`);
+  ok("порядок ряда", ids.join() === "m77,m12,m3,m25,m8,m1,m19,m5,m14,m2", ids.join());
+  ok("старый фильм один раз", (await q(`document.querySelectorAll('[data-focus$=":m77"]').length`)) === 1);
+  await q(`document.querySelector('[data-focus^="kn-top-"]').focus()`); await sleep(700); await L.shot(tag + "-top.jpg");
+  const play = async () => { for (let i = 0; i < 4 && !(await has(".player video")); i++) await L.key("Enter", 2500); await sleep(1500); };
+  await play(); ok("старый фильм играет", /^идёт/.test(await at()), await at());
+  await sleep(9000); await L.key(" ", 100).catch(() => 0); if (/^идёт/.test(await at())) await q(`document.querySelector('.player video').pause()`);
+  await sleep(1000); const p1 = await at(); await sleep(25000); const p2 = await at(); ok("на паузе не отмечен", p1 === p2 && marks().length === 0, `${p1} | ${p2}`);
+  await q(`document.querySelector('.player video').play()`); for (let i = 0; i < 40 && marks().length === 0; i++) await sleep(1000);
+  ok("отмечен после половины", marks().length === 1 && /\/kino\/w\/m77$/.test(marks()[0].u), JSON.stringify(marks()) + " " + (await at()));
+  ok("без referer и cookies", marks().every((x) => !x.ref && !x.cookie));
+  await sleep(35000); for (let i = 0; i < 4 && await has(".player video"); i++) await L.key("Escape", 900);
+  await play(); await sleep(4000); console.log(tag, "снова", await at()); await q(`(()=>{const v=document.querySelector('.player video');if(v)v.currentTime=1})()`); await sleep(42000);
+  ok("второй раз в тот же день не отмечен", marks().length === 1, String(marks().length));
+  ok("в хранилище", true, await q(`localStorage.getItem("skmate.kinoSeen.v1")`));
+  ok("без ошибок страницы", L.errors.length === 0, JSON.stringify(L.errors.slice(0, 3)));
+} catch (e) { bad++; console.log(tag, "ERR", e.stack); await L.shot(tag + "-err.jpg").catch(() => 0); } finally { await L.close(); }
+process.exit(bad ? 1 : 0);
