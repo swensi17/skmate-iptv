@@ -116,7 +116,7 @@ const SHOWN = 9;
 function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem) => void; onTile: (x: KinoTile) => void; onTube: (x: KinoTube) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(p.near);
-  const [whole, setWhole] = useState(!!stood.left[p.row.id]);
+  const [whole, setWhole] = useState(p.near);
   const high = useRef(0);
   useEffect(() => (near && !whole ? runGate.wait(() => setWhole(true)) : undefined), [near, whole]);
   const upTo = <T,>(all: readonly T[]) => (whole ? all : all.slice(0, SHOWN));
