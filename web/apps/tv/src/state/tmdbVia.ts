@@ -1,7 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { mayLackLetsEncrypt } from "../platform/fetchXhr";
 import { note } from "./journal";
-import { rutubeStill } from "./rutube";
+import { rutubeStill, tubeClosed } from "./rutube";
 
 /*
  * The way to TMDB. Its picture server (and for some its search) is closed to a part of the viewers: a provider's DNS
@@ -117,7 +117,7 @@ export function pictureWays(url: string, now: number = Date.now()): string[] {
   const mark = LOGO.exec(url);
   if (mark) { const copy = `${scheme()}${COPY}logo/${mark[1]}`; return viaServer("marks", now) ? [copy, url] : [url, copy]; }
   const still = rutubeStill(url);
-  if (still) return viaServer("stills", now) ? [still, url] : [url, still];
+  if (still) return tubeClosed(now) ? [still] : viaServer("stills", now) ? [still, url] : [url, still];
   const own = straight(url), other = serverPicture(own);
   if (!other) return [url];
   const copy = `${scheme()}${COPIED}${own.slice(own.lastIndexOf("/") + 1)}`;

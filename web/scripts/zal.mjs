@@ -13,8 +13,8 @@ const TV = "https://nutrokstore.xyz/skmate/tv/", PICTURES = "https://nutrokstore
 const MOST = 80 * 1024 * 1024, GAP_MS = 110, PAGE = 60;
 /** Больше ничего у каталога нет: новое поле сначала смотрит человек. */
 const TOP = ["v", "places", "studios", "sets", "films", "since", "tubes", "rows", "hid", "names"];
-const FILM = ["id", "k", "n", "y", "g", "c", "m", "r", "v", "h", "p", "b", "d", "s", "w", "o", "x", "yt", "u", "l", "rt"];
-const TUBE = ["id", "n", "p", "c", "g", "f", "v", "rt"];
+const FILM = ["id", "k", "n", "y", "g", "c", "m", "r", "v", "h", "p", "b", "d", "s", "w", "o", "x", "yt", "u", "l", "rt", "rp"];
+const TUBE = ["id", "n", "p", "c", "g", "f", "v", "rt", "rp", "rn", "rv", "rvt", "rvp"];
 
 const out = resolve(process.argv[2] ?? "zal");
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -48,7 +48,7 @@ async function catalog() {
       if (!t.c) continue;
       for (const page of ["all", ...Array.from({ length: Math.ceil(t.c / PAGE) }, (_, i) => i)]) {
         const name = `tube-${t.id}-${page}.json`, body = await must(`${TV}kino/${name}?v=${v}`);
-        only(name, JSON.parse(body.toString()), ["c", "v", "rt"]);
+        only(name, JSON.parse(body.toString()), ["c", "v", "rt", "rp"]);
         files.set(name, body);
       }
     }

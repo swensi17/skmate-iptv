@@ -15,6 +15,7 @@ import { TransportIcon } from "./TransportIcon";
 import { pointing } from "./pressed";
 import { ActorFilms, FilmMore, FilmRow } from "./FilmMore";
 import { isClip, kindOf } from "../state/kino";
+import { useTubeClosed } from "../state/rutube";
 import { useClipFacts, viewsText } from "../state/clipFacts";
 import { kinoWords } from "./kinoWords";
 import { useGatedImage } from "./gatedImage";
@@ -228,7 +229,8 @@ export function VodDetails(p: {
   /** What its site says of a video: it stands where a film has TMDB's word. */
   const site = useClipFacts(p.item), said = site.facts;
   const plot = said?.text || facts?.overview || p.item.plot;
-  const trailers = p.onTrailer && !p.watching && trailerButton() ? facts?.trailers ?? [] : [];
+  const noTube = useTubeClosed();
+  const trailers = !noTube && p.onTrailer && !p.watching && trailerButton() ? facts?.trailers ?? [] : [];
   const openTrailer = () => { seenOf = p.item.id; p.onTrailer?.(name, trailers); };
   // The way to YouTube is opened while the page is read: the clip starts sooner.
   useEffect(() => {
@@ -239,7 +241,7 @@ export function VodDetails(p: {
     document.head.appendChild(link);
     return () => link.remove();
   }, [trailers.length > 0]);
-  const clips = !p.watching && !p.covered && p.settings.filmTrailer && p.settings.motion !== "off" && trailerHere() ? facts?.trailers ?? [] : [];
+  const clips = !noTube && !p.watching && !p.covered && p.settings.filmTrailer && p.settings.motion !== "off" && trailerHere() ? facts?.trailers ?? [] : [];
   const seasons = useMemo(() => (episodes ? seasonsOf(episodes) : []), [episodes]);
   const inSeason = useMemo(() => (episodes ?? []).filter((e) => e.season === season), [episodes, season]);
   // Where Play goes in a show: the first episode not watched to the end (Android's watching order).
@@ -305,7 +307,7 @@ export function VodDetails(p: {
       {resumable && !p.watching ? <IconButton id="vd-start" icon="restart" on={false} label={t("vodStartOver")} onClick={() => play(0)} /> : null}
       {trailers.length > 0 ? (compact ? <IconButton id="vd-trailer" icon="movies" on={false} label={t("filmTrailerPlay")} onClick={openTrailer} />
         : <button type="button" class="film-btn" data-focus="vd-trailer" onClick={openTrailer}><Icon name="movies" size={30} /><span>{t("filmTrailerPlay")}</span></button>)
-        : wait && p.onTrailer && !p.watching && trailerButton() ? <i class="film-bone film-bone-btn" aria-hidden="true" /> : null}
+        : wait && !noTube && p.onTrailer && !p.watching && trailerButton() ? <i class="film-bone film-bone-btn" aria-hidden="true" /> : null}
       <IconButton id="vd-fav" icon="favorite" on={p.favorite} label={t(p.favorite ? "homeRemoveFavourite" : "homeAddFavourite")} onClick={p.onFavorite} />
       {movie && !p.watching ? <IconButton id="vd-watched" icon="check" on={watched} label={t(watched ? "filmUnwatched" : "filmWatched")} onClick={() => p.onWatched(!watched, facts?.minutes ?? null)} /> : null}
     </>

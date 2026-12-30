@@ -27,9 +27,9 @@ describe("тот же ролик на Rutube", () => {
   });
 
   it("ролик канала помнит свой адрес, и его кадр берётся с Rutube", () => {
-    const it = clipItem(["fffffffffff", "Ролик", 60, "2026-12"], [], "", `web:${RT}`);
+    const it = clipItem(["fffffffffff", "Ролик", 60, "2026-12"], [], "", `web:${RT}`, "https://pic.rutubelist.ru/1.jpg");
     expect(it.kino.rt).toEqual([`web:${RT}`]);
-    expect(rutubeStill("https://i.ytimg.com/vi/fffffffffff/hqdefault.jpg")).toBe(`https://rutube.ru/api/video/${ID}/thumbnail/?redirect=1`);
+    expect(rutubeStill("https://i.ytimg.com/vi/fffffffffff/hqdefault.jpg")).toBe("https://pic.rutubelist.ru/1.jpg");
     expect(rutubeStill("https://i.ytimg.com/vi/ggggggggggg/hqdefault.jpg")).toBeNull();
   });
 

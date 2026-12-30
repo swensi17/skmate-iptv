@@ -3,7 +3,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/ho
 import { focusFirst, Icon, isBack, Menu, MenuItem, useLayout, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { countryName, lookedAt } from "../state/filmFacts";
-import { FAVS, choices, isClip, isKnownClip, isPicked, kindOf, kinoHall, kinoNews, lengthOf, NO_PICK, OURS, ownFilms, picked, rowsOf, shelfHere, stillOf, tubeAll, tubeHere, tubeMore, useKinoOff, type KinoHall, type KinoItem, type KinoOrder, type KinoPick, type KinoRow, type KinoTile, type KinoTiles, type KinoTube } from "../state/kino";
+import { FAVS, choices, isClip, isKnownClip, isPicked, kindOf, kinoHall, kinoNews, lengthOf, NO_PICK, onHall, OURS, ownFilms, picked, rowsOf, shelfHere, stillOf, tubeAll, tubeHere, tubeMore, useKinoOff, type KinoHall, type KinoItem, type KinoOrder, type KinoPick, type KinoRow, type KinoTile, type KinoTiles, type KinoTube } from "../state/kino";
+import { lookTube } from "../state/rutube";
 import type { VodSource } from "../state/library";
 import type { Progress } from "../state/progress";
 import { LoadingState } from "./Spinner";
@@ -173,26 +174,38 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
   /** The list as it is on the server now: asked on the way in and while the page is looked at. */
   useEffect(() => {
     let live = true;
-    const ask = () => {
-      if (document.hidden) return;
-      kinoNews().then((fresh) => {
+    const take = (fresh: KinoHall | null) => {
         if (!live || !fresh) return;
-        const on = document.activeElement as HTMLElement | null, inRoot = !!on && !!root.current?.contains(on);
+        const on = document.activeElement as HTMLElement | null, inRoot = !!on && !!root.current?.contains(on), was = inRoot ? on.getBoundingClientRect() : null;
         // Under the cursor a film may go: the one beside it takes its place.
         const ids = inRoot ? [on, on?.nextElementSibling, on?.previousElementSibling].map((x) => (x as HTMLElement | null)?.dataset?.focus) : [];
         setFailed(false);
         setHall(fresh);
+        // Rows and cards that came or went before it do not move the one under the cursor.
+        if (inRoot && was) setTimeout(() => {
+          const page = root.current, strip = on.closest<HTMLElement>(".kn-strip"), at = gridNow.current?.findIndex((it) => `kn-g-${it.id}` === ids[0]) ?? -1;
+          if (!live || !page) return;
+          if (page.contains(on)) { const r = on.getBoundingClientRect(); page.scrollTop += r.top - was.top; if (strip) strip.scrollLeft += r.left - was.left; return; }
+          const cards = Array.from(page.querySelectorAll<HTMLElement>(".kn-grid .kn-card")), first = cards[0], cols = first ? cards.filter((x) => x.offsetTop === first.offsetTop).length : 0, under = cards[cols];
+          if (at >= 0 && first && under) page.scrollTop += page.querySelector(".kn-grid")!.previousElementSibling!.getBoundingClientRect().top - was.top + Math.floor(at / cols) * (under.offsetTop - first.offsetTop);
+        }, 0);
         if (inRoot) setTimeout(() => {
           if (!live || (document.activeElement && document.activeElement !== document.body)) return;
           const all = Array.from(root.current?.querySelectorAll<HTMLElement>("[data-focus]") ?? []);
           for (const id of [...ids, "kn-f-from"]) { const to = id && all.find((x) => x.dataset.focus === id); if (to) { to.focus(); return; } }
         }, 80);
-      }, () => { /* asked again */ });
     };
+    const ask = () => {
+      if (document.hidden) return;
+      kinoNews().then(take, () => { /* asked again */ });
+      void lookTube(kinoNews);
+    };
+    // YouTube closed here or opened again: the same list without what cannot be played, or whole.
+    const off = onHall(() => { kinoHall().then(take, () => undefined); });
     ask();
     const timer = setInterval(ask, ASK_MS);
     document.addEventListener("visibilitychange", ask);
-    return () => { live = false; clearInterval(timer); document.removeEventListener("visibilitychange", ask); };
+    return () => { live = false; off(); clearInterval(timer); document.removeEventListener("visibilitychange", ask); };
   }, []);
   useEffect(() => {
     const own = p.own;
@@ -222,6 +235,8 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
   const pool = useMemo(() => (films && hall?.tubes && off.indexOf("studios") < 0 ? films.filter((it) => !(it.kino.w === "mine" && isKnownClip(hall, it))).concat(...hall.tubes.map((x) => tubeHere(x) as KinoItem[])) : films), [films, hall, off, tubeRound]);
   const q = query.trim().toLowerCase().replace(/ё/g, "е");
   const grid = useMemo(() => (tube ? shelfHere(tube).filter((it) => !q || it.name.toLowerCase().replace(/ё/g, "е").indexOf(q) >= 0) : pool && (isPicked({ ...pick, tube: null }) || q) ? picked(pool, pick, p.marked).filter((it) => !q || it.name.toLowerCase().replace(/ё/g, "е").indexOf(q) >= 0) : null), [pool, pick, q, pick.cat === FAVS ? p.marked : null, tube, tubeRound]);
+  const gridNow = useRef(grid);
+  gridNow.current = grid;
   /** A page of the channel, read as its end comes near; a search looks through all of it. */
   const more = () => {
     if (!tube) return;

@@ -80,8 +80,9 @@ import { warmNameIndex } from "./state/nameIndex";
 import { DrmGate } from "./drm/DrmGate";
 import type { VodSource } from "./state/library";
 import { factsBy } from "./state/filmFacts";
-import { isClip, clipOf, HERE, begunOnce, isKino, kinoSource, stillOf, useKinoOff, type KinoItem } from "./state/kino";
+import { isClip, clipOf, HERE, begunOnce, isKino, kinoNews, kinoSource, playsHere, stillOf, useKinoOff, type KinoItem } from "./state/kino";
 import { clipQueue } from "./state/clipQueue";
+import { lookTube, useTubeClosed } from "./state/rutube";
 import { FilmClip } from "./views/TrailerPlayer";
 import { talkOf } from "./views/clips";
 import { kinoWords } from "./views/kinoWords";
@@ -590,6 +591,9 @@ export function App() {
   // The playlists marked "Films + Series" are there whichever one is open (#5443).
   // A library switched off is nowhere; the only playlist there is, a library too, is in the hall beside being opened as any other.
   const kinoAway = useKinoOff();
+  // Whether YouTube opens here is known before the hall is entered.
+  useTubeClosed();
+  useEffect(() => { const id = setTimeout(() => { void lookTube(kinoNews); }, 3_000); return () => clearTimeout(id); }, []);
   const filmShare = useMemo(() => (sheet && pl.channels.length > 0 ? pl.channels.filter((c) => c.media !== undefined).length / pl.channels.length : 0), [sheet, pl.channels]);
   const libraries = useMemo(() => pl.store.list.filter((x) => isLibrary(x) && kinoAway.indexOf(x.id) < 0), [pl.store.list, kinoAway]);
   const films = useFilms(libraries, settings.plEvery, pl.renewed, hideAdult);
@@ -1243,7 +1247,7 @@ export function App() {
         {section === "kino" ? (
           <KinoView own={hallOwn} lists={hallLists} onSources={() => openSheet("playlists", "screen")}
             marked={hallMarked} anyMarked={filmMarks.length > 0}
-            continued={begunOnce(continueWatching(FILMS).filter((r) => isKino(r.itemId)).concat(continueRow).sort((x, y) => y.at - x.at))}
+            continued={begunOnce(continueWatching(FILMS).filter((r) => isKino(r.itemId) && playsHere(r.item)).concat(continueRow).sort((x, y) => y.at - x.at))}
             onOpen={(item, kind) => openVod(item, kind)} onContinue={(r) => setDetails({ item: r.item, kind: r.kind })} />
         ) : null}
         {vod || details ? filmsOpened(details).map((d, i, all) => (
