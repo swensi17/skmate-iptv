@@ -64,15 +64,18 @@ internal class FilmSkips(
         private set
     private var met: Met? = null
 
+    /** The remote on the two buttons. */
+    val keys = SkipKeys(this)
+
     /** The part that plays on, by the viewer's word. */
     private var kept: Double? = null
     private val left = mutableSetOf<Double>()
-    private var isHeld = false
 
     /** Another film: nothing of the one before counts. */
     fun begin(now: SkipMarks?) {
         marks = now?.takeIf { it.parts.isNotEmpty() }
         kept = null
+        keys.forget()
         left.clear()
         clear()
     }
@@ -89,7 +92,10 @@ internal class FilmSkips(
 
     fun look(at: Double, length: Double, isPlaying: Boolean) {
         val part = marks?.partAt(at, length)?.takeIf { mode.takes(it.kind) != null }
-        if (part == null) kept = null
+        if (part == null) {
+            kept = null
+            keys.forget()
+        }
         if (part == null || !canShow || kept == part.from) {
             clear()
             return
@@ -98,6 +104,7 @@ internal class FilmSkips(
             ?: Met(part.from, at, mode, goesItself(part)).also { met = it }
         val stood = (at - now.at).coerceAtLeast(0.0)
         offer = part
+        keys.greet(part)
         waited = stood.takeIf { now.isAuto }
         if (now.isAuto && isPlaying && stood >= WAIT) leave()
     }
@@ -120,15 +127,6 @@ internal class FilmSkips(
     fun keep() {
         kept = offer?.from
         clear()
-    }
-
-    /** OK over a clear picture presses the button; held on, it does nothing more. */
-    fun takesOk(repeat: Int): Boolean {
-        if (repeat == 0) {
-            isHeld = canShow && offer != null
-            if (isHeld) leave()
-        }
-        return isHeld
     }
 
     companion object {
