@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
@@ -39,7 +40,8 @@ private fun running(passes: Int): Modifier {
         delay(marqueeMs(room, line, with(density) { Speed.toPx() }, passes))
         isOver = true
     }
-    if (isOver) return Modifier
+    // The name may change under the cursor, as the next programme begins: the new one goes round as well.
+    if (isOver) return Modifier.onOtherLine { isOver = false }
     return Modifier
         .onSizeChanged { room = it.width }
         .basicMarquee(
@@ -50,6 +52,18 @@ private fun running(passes: Int): Modifier {
             velocity = Speed,
         )
         .onSizeChanged { line = it.width }
+}
+
+/** Tells when the line that stands here gives way to one of another length. */
+@Composable
+private fun Modifier.onOtherLine(told: () -> Unit): Modifier {
+    val first = remember { intArrayOf(0) }
+    return layout { measurable, constraints ->
+        val whole = measurable.maxIntrinsicWidth(constraints.maxHeight)
+        if (first[0] == 0) first[0] = whole else if (first[0] != whole) told()
+        val line = measurable.measure(constraints)
+        layout(line.width, line.height) { line.place(0, 0) }
+    }
 }
 
 /** How long a line of [line] pixels goes round in [room], [speed] pixels a second. */
